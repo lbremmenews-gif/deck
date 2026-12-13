@@ -440,7 +440,7 @@ namespace Deck.Net
         /// <summary>Tests : gestes de robots joués un par un depuis le début.</summary>
         public int PacedSteps { get; private set; }
         private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
-        private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 6 s
+        private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 12 s
         private int _botNext;         // à qui le tour : les robots jouent chacun leur tour
 
         private bool Paced => BotPace > 0f && _auth != null && _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Combat;
@@ -464,7 +464,7 @@ namespace Deck.Net
             // (comme en solo, retour des bêta-testeurs du 11 décembre : les anges frappaient « avant que les robots jouent leurs cartes »).
             if (Deck.UI.LocalGameController.BotsAfterMe && _auth.Players.Any(p => !_botPlayers.Contains(p) && !_autoPlayers.Contains(p) && _auth.Game.SeatCanAct(p)))
             { _botAt = now + 0.2f; _botWaitFrom = now; return; }
-            if (ScreenBusy != null && ScreenBusy() > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }
+            if (ScreenBusy != null && ScreenBusy() > 0.5f && now - _botWaitFrom < Deck.UI.LocalGameController.BotScreenWait) { _botAt = now + 0.1f; return; }
             List<int> bots = _botPlayers.Union(_autoPlayers).OrderBy(p => p).ToList();
             bool acted = false;
             for (int k = 0; k < bots.Count && !acted; k++)

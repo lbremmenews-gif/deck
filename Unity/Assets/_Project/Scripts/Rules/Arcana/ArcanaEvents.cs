@@ -179,8 +179,16 @@ namespace Deck.Rules.Arcana
         public bool Judged;
         public int NewPossessed = -1;
         public Dictionary<int, string> JudgeRelics = new Dictionary<int, string>();
+        /// Les pièces données à la place d'une relique (joueur → pièces), et la carte que reçoit l'innocent jugé (« opprobre »).
+        public Dictionary<int, int> JudgeGold = new Dictionary<int, int>();
+        public string JudgeCard;
         /// Le thermomètre du Gala : sang froid (public).
         public bool ColdRead;
+        /// L'écran du compte rendu, en peu de mots (Loïc, 12 déc.) : le tampon sur le désigné, la phrase courte, ce qui reste à dire.
+        /// Null ou vide : l'écran prend les lignes (Lines) telles quelles.
+        public string Stamp = "";
+        public string Verdict = "";
+        public List<string> Short;
     }
 
     public sealed partial class ArcanaRun

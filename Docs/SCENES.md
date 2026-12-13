@@ -137,6 +137,20 @@ anges couverts d'yeux, écriteau) est dans `scenes/_carte.js` (`window.CARTE`), 
 - Tous les comptes rendus sont dans `scenes/lieu_rapports.js` (fonction `rapport`, mode `Info` : la maquette dessine CONTINUER).
 - Test au clic : lot Y (`-deck-click-lots Y`) ; le Péage est aussi vérifié au lot M. Sans les images d'un lieu, l'écran d'avant reprend.
 
+## Le compte rendu d'un vote en images (12 décembre, au soir)
+
+Retour de Loïc sur le résultat du Jugement (« ce genre d'écran avec que du texte est illisible », « moins de mots », « agréable à voir »).
+Les résultats de vote qui n'ont pas de lieu de la carte ne passent plus par la grande feuille couverte de lignes : `DrawNoticeV2` appelle
+`DrawReportCard` (`CombatScreen.Report.cs`) dès que l'avis porte une fiche (`NoticeV.HasCard`) : ruban du titre, les quatre cartes de héros
+avec les signes de ceux qui ont voté pour chacun au-dessus (ou une pastille du nombre de voix pour un vote secret), le désigné grandi avec
+un tampon (DÉLIVRÉ en vert, INNOCENT en rouge), une phrase courte sur une bande de papier, ce que chacun reçoit en petites cartes (dessin,
+nom, une ligne, signe du joueur), et au plus trois lignes courtes. Les votes à options montrent les options en tickets, la gagnante en avant.
+La fiche est remplie par les règles : `ArcanaGame.EventCard` (événements votés), `ArcanaGame.TribunalCard` (tribunal), champs `Stamp`,
+`Verdict`, `Short` de `EventOutcome` (Jugement : `ArcanaComplots.ResolveJudgement`). Les lignes longues de l'ancien avis restent dans
+`NoticeV.lines` (journal, robots, tests). Maquette sans Unity : `python3 outils/compterendu.py <sortie.png> jugement|innocent`.
+La salle du Jugement (`scenes/jugement.js`) a été repeinte en tribunal intérieur : marbre rose, vitraux du soir, colonnes à œil, rosace à
+œil, bancs vides, robe du juge sans personne, bouc d'or sur le pupitre.
+
 ## Le test au clic
 
 `-deck-click-lots L` : chaque lieu se charge (décor, pièces, bruits), chaque calque passe par toutes ses images, les 19 événements s'ouvrent l'un après

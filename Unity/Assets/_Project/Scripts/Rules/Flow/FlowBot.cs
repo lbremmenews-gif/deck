@@ -19,6 +19,8 @@ namespace Deck.Rules.Flow
 
         /// Faux : les robots n'achètent jamais « Oublier une carte » à l'hôtel (pour mesurer ce que cela change).
         public static bool ForgetCards = true;
+        /// « Le Grand Oubli » : un robot l'achète quand son deck a au moins TrimAt cartes (0 : jamais), et garde ce que le jeu lui propose.
+        public static int TrimAt = 30;
 
         /// La carte qu'un robot oublie à l'hôtel : une Malédiction d'abord ; sinon, si son deck a au moins 15 cartes et garde encore
         /// 3 cartes de base non améliorées, l'une d'elles (une attaque avant une parade). -1 : rien à oublier.
@@ -195,6 +197,9 @@ namespace Deck.Rules.Flow
                         ShopItemV night = v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "soin" && !x.full && x.price <= v.gold);
                         if (night != null && seat != null && seat.hp * 2 < seat.maxHp) return FlowIntent.Of(p, IntentKind.Buy, night.index);
                         if (flask != null && seat.fioles.Count == 0) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
+                        // Le Grand Oubli quand le deck a trop grossi : il garde les cartes que le jeu lui coche d'avance.
+                        ShopItemV trim = TrimAt > 0 ? v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "grand_oubli" && !x.full && x.price <= v.gold && x.keepHint.Count == x.keep) : null;
+                        if (trim != null && v.deck.Count >= TrimAt) return new FlowIntent { player = p, kind = (int)IntentKind.Buy, a = trim.index, pts = trim.keepHint.ToArray() };
                         // Deck sans limite (11 déc.) : plus rien ne sort tout seul. Le robot paie pour oublier une Malédiction, ou une carte de base
                         // quand son deck grossit, avant d'acheter une carte (une carte de plus délaie son deck).
                         ShopItemV forget = ForgetCards ? v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "retrait" && x.price <= v.gold) : null;

@@ -59,6 +59,8 @@ namespace Deck.Sim
             var revAt = new int[8]; var revOk = new int[8]; int gamesNoRev = 0, wonNoRev = 0, gamesRevOk = 0, wonRevOk = 0, trophies = 0;
             // le combat de la Révélation : PV de la table à l'entrée et à la sortie (en % de ses PV max), PV du révélé, manches
             long revHpIn = 0, revHpOut = 0, revBossHp = 0, revRounds = 0; int revFights = 0, revDone = 0;
+            // le Carole Hotel : passages (un par joueur), deck et or à l'arrivée ; le Grand Oubli : achats et cartes oubliées ; decks à la fin
+            long hVisits = 0, hDeck = 0, hGold = 0, tBought = 0, tCut = 0, deckEnd = 0;
             var revByHost = new SortedDictionary<string, int[]>();
             // le combat final : PV de la table à l'entrée et à la sortie (en % de ses PV max), PV de Melchisédech, manches, héros à terre,
             // et qui gagne selon le héros qui tient Melchisédech (son hôte)
@@ -212,6 +214,8 @@ namespace Deck.Sim
                 for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; }
                 if (g.SabDone > 3 + g.SabRestored || g.FogDone > ArcanaGame.BallSabotages) Console.WriteLine("TROP DE SABOTAGES graine " + seed + " : cases " + g.SabDone + ", rendus " + g.SabRestored + ", boule " + g.FogDone);
                 sDone += g.SabDone; sFog += g.FogDone; sBread += g.BreadsBroken; sBack += g.SabRestored; tMaps += g.TreasureMaps; tTaken += g.TreasuresTaken; tSpoiled += g.TreasuresSpoiled;
+                hVisits += g.HotelSeatVisits; hDeck += g.HotelDeckSum; hGold += g.HotelGoldSum; tBought += g.TrimsBought; tCut += g.TrimCut;
+                deckEnd += g.Run.Party.Sum(l => l.Deck.Count);
                 mPulls += g.SlotPulls; mJack += g.SlotJackpots; mJackGold += g.SlotJackpotGold; mBites += g.SlotBites; mRig += g.SlotRigBites; mRigs += g.SlotRigs; mIn += g.SlotGoldIn; mOut += g.SlotGoldOut;
                 if (g.RevelationUsed)
                 {
@@ -265,6 +269,7 @@ namespace Deck.Sim
             Console.WriteLine("    la table gagne          : sans Révélation " + (100 * wonNoRev / Math.Max(1, gamesNoRev)) + " % (" + gamesNoRev + " parties), après une Révélation vaincue " + (100 * wonRevOk / Math.Max(1, gamesRevOk)) + " % (" + gamesRevOk + " parties) ; trophées portés à la fin : " + (trophies * 100 / games) / 100.0 + " par partie");
             Console.WriteLine("  Carte au trésor           : " + (tMaps * 100 / games) / 100.0 + " par partie, trésor pris " + (100 * tTaken / Math.Max(1, tMaps)) + " % des fois, gâté " + (100 * tSpoiled / Math.Max(1, tMaps)) + " %");
             Console.WriteLine("  sabotages du possédé      : cases " + (sDone * 100 / games) / 100.0 + " par partie, boule " + (sFog * 100 / games) / 100.0 + " ; Pain rompu " + (sBread * 100 / games) / 100.0 + " par partie, sabotages rendus " + (sBack * 100 / games) / 100.0);
+            if (hVisits > 0) Console.WriteLine("  Carole Hotel              : " + (hVisits * 10 / games / 4) / 10.0 + " passages par joueur, il arrive avec " + (hDeck * 10 / hVisits) / 10.0 + " cartes et " + (hGold / hVisits) + " pièces ; Grand Oubli : " + (tBought * 100 / games) + " achats pour 100 parties, " + (tBought == 0 ? 0 : tCut * 10 / tBought / 10.0) + " cartes oubliées à chaque fois ; decks à la fin : " + (deckEnd * 10 / games / 4) / 10.0 + " cartes");
             Console.WriteLine("  le Manchot                : " + (mPulls * 10 / games) / 10.0 + " tirages par partie, cagnotte tombée " + (mJack * 100 / games) + " fois sur 100 parties (" + (mJack == 0 ? 0 : mJackGold / mJack) + " pièces en moyenne), morsures " + (mBites * 100 / games) + " pour 100 parties dont " + (mRig * 100 / games) + " par le lézard du possédé (glissé " + (mRigs * 100 / games) + " fois pour 100 parties) ; pièces rendues " + (mIn == 0 ? 0 : 100 * mOut / mIn) + " pour 100 misées (sans les fioles ni les PV)");
             Console.WriteLine("  le Diable de la 145       : " + (dSales * 100 / games) / 100.0 + " places vendues par partie (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => dFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + dFloors[i])) + ") ; la table gagne " + (100 * dWon / Math.Max(1, dGames)) + " % des parties avec une vente (" + dGames + "), " + (100 * noSaleWon / Math.Max(1, noSaleGames)) + " % sans (" + noSaleGames + ")");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);

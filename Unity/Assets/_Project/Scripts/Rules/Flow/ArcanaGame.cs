@@ -68,9 +68,15 @@ namespace Deck.Rules.Flow
         private int _evStage;
         private bool _evSecret;
         private readonly List<string> _evLines = new List<string>();
+        // le compte rendu du vote en images (EventCard) et, dans _evLines, où s'arrêtent les lignes qu'il montre déjà ; puis le compte rendu affiché
+        private NoticeV _evCard, _noticeCard;
+        private int _evMark;
         private readonly List<string> _usedEvents = new List<string>();
         // hôtel
         private sealed class ShopItem { public string Kind; public ArcanaCard Card; public Mention Mention; public Fiole Fiole; public int Price; public bool Sold; }
+        /// Pour le simulateur : passages à l'hôtel (un par joueur), taille des decks et or à l'arrivée, Grands Oublis achetés et cartes oubliées.
+        public int HotelSeatVisits, TrimsBought, TrimCut;
+        public long HotelDeckSum, HotelGoldSum;
         private int[] _hotelAction = new int[0];
         private bool[] _hotelReady = new bool[0];
         private List<ShopItem>[] _shop = new List<ShopItem>[0];
@@ -238,6 +244,7 @@ namespace Deck.Rules.Flow
         {
             _noticeId++;
             _noticeTitle = title;
+            _noticeCard = null;
             _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
             foreach (string s in _noticeLines) Say("compte_rendu", s);
             // le Conseil relit les comptes rendus du chapitre (événements, épreuves) pour en débattre
@@ -588,6 +595,10 @@ namespace Deck.Rules.Flow
                 {
                     int from = _events.Count;
                     PumpEvent(d.Table, e);
+                    // un coup du révélé sur un héros de la table : la table voit le coup de sa carte, comme celui d'un héros, plus un coup
+                    // de la Main du Paradis (retour de Loïc du 13 décembre)
+                    if (e.Kind == AEvent.Damaged && e.Actor >= 0 && d.Table.Foe(e.Actor) == d.Body && d.Table.Hero(e.Target) != null && from < _events.Count && _events[from].kind == "Damaged")
+                        _events[from].hit = RogueHitName(d, b, j);
                     // le révélé n'est pas à cette table : il ne lit pas ces lignes (le Lecteur, lui, parle pour tout le monde)
                     for (int n = from; n < _events.Count; n++)
                         if (_events[n].vis == 0 && _events[n].kind != "voix_off") { _events[n].vis = 2; _events[n].forPlayer = rogue; }
@@ -607,6 +618,9 @@ namespace Deck.Rules.Flow
                 if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor == d.Rogue.Id && e.Target >= 0 && d.Solo.Foe(e.Target) != null)
                     fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
                         : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(_lastSoloCard) ? null : _lastSoloCard, string.IsNullOrEmpty(_lastSoloCard) ? "" : d.Rogue.Class.Id, d.Rogue.Shadow);
+                // le coup d'une ombre sur lui : il voit le coup de la carte du héros loyal qu'elle remplace (retour de Loïc du 13 décembre)
+                else if (e.Kind == AEvent.Damaged && e.Actor >= 0 && d.Solo.Hero(e.Target) != null && d.Solo.Foe(e.Actor) is FoeUnit shade && d.Shades.Contains(shade))
+                    fe.hit = ShadeHitName(d, shade, a, i);
                 _events.Add(fe);
                 // ce que la table voit de lui : la carte qu'il joue (ses coups, eux, arrivent par le combat de la table)
                 if (e.Kind == AEvent.CardPlayed && e.Actor == d.Rogue.Id)
@@ -615,6 +629,40 @@ namespace Deck.Rules.Flow
             }
         }
         private string _lastSoloCard = "";
+
+        // Un coup en duel part d'un combat et arrive dans l'autre avant la ligne du coup d'origine (ArcanaCombat.HitFoe : Duel.Strike,
+        // puis Damaged). L'effet de la carte (feu, ombre, venin…) est écrit sur le coup d'origine : on le lit plus loin dans l'autre journal.
+
+        /// Le coup que dessine un coup du révélé sur un héros de la table : celui de sa dernière carte (b : le journal du révélé, dès j).
+        private string RogueHitName(ArcanaDuel d, List<ArcanaEvent> b, int j)
+        {
+            string vfx = null;
+            for (int n = j; n < b.Count; n++)
+            {
+                ArcanaEvent x = b[n];
+                if (x.Kind == AEvent.CardPlayed) break;
+                if (x.Kind == AEvent.Damaged && x.Actor == d.Rogue.Id && d.Solo.Foe(x.Target) != null) { vfx = x.Vfx; break; }
+            }
+            bool card = !string.IsNullOrEmpty(_lastSoloCard);
+            return FlowContent.HitOfKey(vfx) ?? FlowContent.HitOf(card ? _lastSoloCard : null, card ? d.Rogue.Class.Id : "", d.Rogue.Shadow);
+        }
+
+        /// Le coup que dessine l'ombre d'un héros loyal sur le révélé : celui de la dernière carte de ce héros (a : le journal de la table, dès i).
+        private string ShadeHitName(ArcanaDuel d, FoeUnit shade, List<ArcanaEvent> a, int i)
+        {
+            HeroUnit real = d.RealOf(d.Solo, shade);
+            if (real == null) return "coup";
+            string vfx = null;
+            for (int n = i; n < a.Count; n++)
+            {
+                ArcanaEvent x = a[n];
+                if (x.Kind == AEvent.CardPlayed) break;
+                if (x.Kind == AEvent.Damaged && x.Actor == real.Id && x.Target == d.Body.Id) { vfx = x.Vfx; break; }
+            }
+            _lastCardOf.TryGetValue(real.Id, out string last);
+            bool card = !string.IsNullOrEmpty(last);
+            return FlowContent.HitOfKey(vfx) ?? FlowContent.HitOf(card ? last : null, card ? real.Class?.Id ?? "" : "", real.Shadow);
+        }
 
         private void PumpEvent(ArcanaCombat k, ArcanaEvent e)
         {
@@ -973,6 +1021,7 @@ namespace Deck.Rules.Flow
         private void BeginTreasure(string title, string text)
         {
             if (!_inTreasure) _evLines.Clear();
+            _evCard = null;
             _inTreasure = true;
             Phase = FlowPhase.Event;
             _evSecret = false; _extraCast = false; _eventCardTier = -1; _evVote = null;
@@ -998,6 +1047,7 @@ namespace Deck.Rules.Flow
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
             _extraCast = false;
             _evLines.Clear();
+            _evCard = null;
             _evBallot = Enumerable.Repeat(-2, N).ToArray();
             if (secret) _ev = FlowContent.SecretEvent(Chapter);
             else
@@ -1147,6 +1197,7 @@ namespace Deck.Rules.Flow
                 }
                 foreach (string s in o.Lines)
                     if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
+                _evCard = EventCard(o, r, pub); _evMark = _evLines.Count;
                 if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
                 if (_ev.Personal || _ev.Doors) { }
                 else if (r.Tie) Narrate("vote_egalite");
@@ -1233,6 +1284,32 @@ namespace Deck.Rules.Flow
 
         public const int ClueConsolation = 15;
 
+        /// <summary>
+        /// Le compte rendu d'un vote d'événement en images (Loïc, 12 déc. : « ce genre d'écran avec que du texte est illisible, rends ça plus
+        /// simple avec moins de mots ») : la voix de chacun, le désigné ou l'option qui l'emporte, ce que chacun reçoit, et peu de mots.
+        /// Null quand il n'y a rien à montrer ainsi (Les Backrooms, un choix de chacun pour soi) : l'écran garde les lignes.
+        /// </summary>
+        private NoticeV EventCard(EventOutcome o, VoteResult r, bool pub)
+        {
+            if (_ev == null || _ev.Doors || _ev.Personal) return null;
+            var c = new NoticeV();
+            bool designate = _ev.Mode == VoteMode.Designate;
+            if (pub) for (int i = 0; i < N; i++) c.votes.Add(_evBallot[i] >= 0 ? _evBallot[i] : -1);
+            else for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) c.tally.Add(r.Tally[i]);
+            if (designate) c.focus = o.Designated >= 0 ? o.Designated : r.Winner;
+            else { foreach (VoteOption op in _ev.Options) c.choices.Add(op.Label); c.winner = r.Winner; }
+            c.stamp = o.Stamp ?? ""; c.verdict = o.Verdict ?? "";
+            foreach (KeyValuePair<int, string> kv in o.JudgeRelics)
+                if (Cat.Relics.TryGetValue(kv.Value, out Relic rel)) c.gifts.Add(new GiftV { player = kv.Key, kind = "relique", id = rel.Id, name = rel.Name, text = rel.Text });
+            foreach (KeyValuePair<int, int> kv in o.JudgeGold) c.gifts.Add(new GiftV { player = kv.Key, kind = "or", name = kv.Value + " pièces", text = "Rien à sa taille." });
+            if (o.JudgeCard != null && c.focus >= 0 && Cat.Cards.TryGetValue(o.JudgeCard, out ArcanaCard cd))
+                c.gifts.Add(new GiftV { player = c.focus, kind = "carte", id = cd.Id, name = cd.Name, text = "Une Malédiction dans son deck." });
+            c.gifts.Sort((a, b) => a.player.CompareTo(b.player));
+            if (o.Short != null) c.rest.AddRange(o.Short);
+            else foreach (string s in o.Lines) if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) c.rest.Add(s);
+            return c;
+        }
+
         private void FinishEvent(int winner)
         {
             if (_inTreasure)
@@ -1246,6 +1323,8 @@ namespace Deck.Rules.Flow
                 return;
             }
             Notice(_ev.Name, _evLines);
+            if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); _noticeCard = _evCard; }
+            _evCard = null;
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
             bool fight = _fightAfterEvent; _fightAfterEvent = false;
@@ -1282,8 +1361,10 @@ namespace Deck.Rules.Flow
                 }
                 foreach (Fiole f in Run.FioleStock(2)) items.Add(new ShopItem { Kind = "fiole", Fiole = f, Price = Run.FiolePrice(f) });
                 items.Add(new ShopItem { Kind = "retrait", Price = FlowContent.RemovePrice });
+                if (Cat.Balance.TrimKeep > 0) items.Add(new ShopItem { Kind = "grand_oubli", Price = Cat.Balance.TrimPrice });
                 items.Add(new ShopItem { Kind = "soin", Price = Cat.Balance.HotelNightPrice });
                 _shop[i] = items;
+                HotelSeatVisits++; HotelDeckSum += Run.Party[i].Deck.Count; HotelGoldSum += Run.Party[i].Gold;
             }
             SlotVisit();   // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
             DevilVisit();  // le Diable de la chambre 145, dans le couloir (ArcanaGame.Devil.cs)
@@ -1317,6 +1398,18 @@ namespace Deck.Rules.Flow
                         else if (item.Kind == "mention")
                         {
                             if (it.b < 0 || it.b >= l.Deck.Count || !Run.BuyMention(p, it.b, item.Mention.Id)) return false;
+                        }
+                        else if (item.Kind == "grand_oubli")
+                        {
+                            // le Grand Oubli : pts = les places des cartes gardées (exactement Balance.TrimKeep)
+                            int before = l.Deck.Count;
+                            if (!Run.Trim(p, it.pts)) return false;
+                            l.Gold -= item.Price;
+                            int cut = before - l.Deck.Count;
+                            TrimsBought++; TrimCut += cut;
+                            // pour lui seul : actor = lui, amount = les cartes oubliées
+                            _events.Add(new FlowEvent { kind = "grand_oubli", vis = 1, forPlayer = p, actor = p, amount = cut, key = "grand_oubli",
+                                text = "Salem prend " + cut + " cartes et les range au fond de son armoire. Il t'en reste " + l.Deck.Count + "." });
                         }
                         else if (item.Kind == "soin")
                         {
@@ -1423,8 +1516,33 @@ namespace Deck.Rules.Flow
             AfterVerdict(r, lines);
             _trib = null;
             Notice("Le tribunal", lines);
+            _noticeCard = TribunalCard(r, lines);
             AfterHotel();
             return true;
+        }
+
+        /// Le compte rendu du tribunal en images : le compte de chacun au-dessus de sa carte (vote secret, on ne dit pas qui), le condamné
+        /// soulevé et tamponné, une phrase courte, ce qu'il reste à dire.
+        private NoticeV TribunalCard(TribunalResult r, List<string> lines)
+        {
+            var c = new NoticeV();
+            for (int i = 0; i < N; i++) c.tally.Add(i < r.Tally.Length ? r.Tally[i] : 0);
+            if (!r.Convicted) { c.verdict = "Pas de majorité. Personne n'est condamné."; }
+            else if (r.WasPossessed)
+            {
+                c.focus = r.Accused; c.stamp = "DÉLIVRÉ"; c.verdict = "C'était lui.";
+                c.rest.Add("Il en sort. La table souffle et se soigne.");
+                c.rest.Add("Mais Melchisédech est entré dans une autre âme.");
+            }
+            else
+            {
+                c.focus = r.Accused; c.stamp = "INNOCENT"; c.verdict = "Ce n'était pas lui.";
+                if (Cat.Cards.TryGetValue("opprobre", out ArcanaCard cd)) c.gifts.Add(new GiftV { player = r.Accused, kind = "carte", id = cd.Id, name = cd.Name, text = "Une Malédiction dans son deck." });
+                c.rest.Add("La Dîme monte.");
+            }
+            if (r.Abstentions > 0) c.rest.Add("Fiches blanches : " + r.Abstentions + ".");
+            foreach (string l in lines) if (l.StartsWith("Les fiches de la Taupe")) c.rest.Add("Les fiches de la Taupe ne valent plus rien : on les brûle.");
+            return c;
         }
 
         // ================= Fin =================
@@ -1762,6 +1880,13 @@ namespace Deck.Rules.Flow
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
+            if (_noticeCard != null)
+            {
+                NoticeV c = _noticeCard, n = v.notice;
+                n.votes = new List<int>(c.votes); n.choices = new List<string>(c.choices); n.tally = new List<int>(c.tally);
+                n.focus = c.focus; n.winner = c.winner; n.stamp = c.stamp; n.verdict = c.verdict; n.rest = new List<string>(c.rest);
+                n.gifts = c.gifts.Select(g => new GiftV { player = g.player, kind = g.kind, id = g.id, name = g.name, text = g.text }).ToList();
+            }
 
             // la carte du chapitre (toujours envoyée : l'onglet CARTE s'ouvre à tout moment)
             foreach (MapNode n in Nodes)
@@ -1861,6 +1986,14 @@ namespace Deck.Rules.Flow
                         sv.id = "nuit"; sv.name = "Une nuit de plus"; sv.heal = NightHeal(seat);
                         sv.text = "La Taupe te garde ta chambre : +" + sv.heal + " PV. Une fois par passage.";
                         sv.full = Run.Party[seat].Hp >= Run.MaxHpOf(seat);
+                    }
+                    else if (s.Kind == "grand_oubli")
+                    {
+                        int n = Cat.Balance.TrimKeep;
+                        sv.id = "grand_oubli"; sv.name = "Le Grand Oubli"; sv.keep = n;
+                        sv.text = "Ne garde que " + n + " cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.";
+                        sv.full = me.Deck.Count <= n;
+                        if (!sv.full && !s.Sold) sv.keepHint = Run.TrimHint(seat);
                     }
                     else { sv.id = "retrait"; sv.name = "Oublier une carte"; sv.text = "Retire une carte de ton deck, pour de bon."; sv.needsCard = true; }
                     v.hotel.shop.Add(sv);
@@ -1974,8 +2107,12 @@ namespace Deck.Rules.Flow
                 if (h.Possessed)
                 {
                     c.voices = h.Voices;
+                    // chaque Voix dit ce qu'elle peut viser (des anges ou des héros) : l'écran ne propose que ces cibles
                     for (int i = 0; i < FlowContent.VoiceNames.Length; i++)
-                        c.voiceOptions.Add(new OptionV { index = i, label = FlowContent.VoiceNames[i], text = FlowContent.VoiceTexts[i], allowed = h.Voices > 0 });
+                    {
+                        List<int> aims = k.VoiceTargets((ShadowOp)i);
+                        c.voiceOptions.Add(new OptionV { index = i, label = FlowContent.VoiceNames[i], text = FlowContent.VoiceTexts[i], allowed = h.Voices > 0 && aims.Count > 0, targets = aims });
+                    }
                 }
             }
             foreach (FoeView f in pv.Foes)

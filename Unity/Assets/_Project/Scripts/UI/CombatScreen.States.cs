@@ -319,8 +319,9 @@ namespace Deck.UI
                 float barY = uw.h * 0.5f + 26f;
                 float top = rowY - uw.center.y;
                 float slot = StateSlot(uw);
-                // sous le héros le plus à gauche : l'orbe d'énergie (ses pointes commencent vers y 835) ; ailleurs, la main (vers y 925)
-                float floor = uw.center.x - slot * 0.5f < 230f ? 828f : 915f;
+                // sous le héros le plus à gauche : l'orbe d'énergie (160 depuis le 13 décembre : ses pointes commencent vers y 819) ;
+                // ailleurs, la main (vers y 925)
+                float floor = uw.center.x - slot * 0.5f < 245f ? 812f : 915f;
                 if (!h.alive)
                 {
                     // à terre : le crâne posé par UpdateUnit reste seul, à sa place d'origine sous la barre

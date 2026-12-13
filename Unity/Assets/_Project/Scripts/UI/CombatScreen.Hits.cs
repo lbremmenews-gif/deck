@@ -23,7 +23,7 @@ namespace Deck.UI
         private float _hitBase = -10f;
 
         /// <summary>Pour le test : une planche de coup de héros a été posée, et l'instant de son dernier impact.</summary>
-        public int DebugHeroHits;
+        public int DebugHeroHits, DebugHitsMirrored;
         public float DebugLastHeroHitAt = -10f;
         public string DebugLastHeroHit = "";
 
@@ -76,6 +76,9 @@ namespace Deck.UI
             ri.enabled = false;
             float k = uw.w / 250f;
             Place(rt, uw.shownCenter.x, uw.center.y - 70f * k, 640f * k, 800f * k);
+            // Les planches sont dessinées pour un coup venu de la gauche (les héros frappent les anges, à droite). En duel, une carte de
+            // la moitié gauche (un héros chez la table, une ombre chez le révélé) est frappée depuis la droite : la planche se retourne.
+            if (!uw.right) { rt.localScale = new Vector3(-1f, 1f, 1f); DebugHitsMirrored++; }
             var fx = new Fx { rt = rt, t0 = t0, life = HitFrames / HitFps + 0.05f };
             fx.tick = (f, t) =>
             {

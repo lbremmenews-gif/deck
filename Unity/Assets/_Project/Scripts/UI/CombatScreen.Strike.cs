@@ -13,12 +13,35 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private const float StrikeFps = 12f, StrikeElan = 0.35f;
+        private const float StrikeFps = 12f, StrikeElan = 0.45f;
         private const int StrikeImpact = 5, StrikeFrames = 16, StrikeCols = 4, StrikeRows = 4;
+        // Le tour des anges, un ange à la fois (retour de Loïc du 12 décembre : « les animations des attaques des ennemis sont trop
+        // rapides, ça rend l'écran illisible, et les attaques se superposent ») :
+        //  - l'image d'impact est tenue 2 images de plus (le coup se lit) ; tout passe à 12 i/s, plus de coups suivants en double vitesse ;
+        //  - un coup sur une carte coupe le précédent sur la même carte : jamais deux planches l'une sur l'autre ;
+        //  - le coup suivant d'un même ange part 4 images après l'impact du précédent ; sur toute la table, une carte après l'autre
+        //    (0,15 s) : une cascade qui se lit (les planches débordent de leur carte, c'est voulu : poussière, éclats) ; arrêt sur image et éclair
+        //    au premier coup de la vague seulement (douze éclairs crème lavaient l'écran) ;
+        //  - l'ange suivant attend que le coup du précédent soit fini, puis une petite pause.
+        private const int StrikeHold = 2, StrikeShown = 12;
+        private const float StrikeRepeatGap = 4f / 12f, StrikeAllStagger = 0.15f;
+        /// <summary>La pause entre deux anges, une fois le coup du précédent fini (secondes d'écran).</summary>
+        public const float FoePause = 0.25f;
+        private static float StrikeImpactTime => StrikeImpact / StrikeFps;
+        /// <summary>Durée d'une planche jouée en entier, impact tenu compris.</summary>
+        private static float StrikeLife => (StrikeFrames + StrikeHold) / StrikeFps;
+        /// <summary>La part d'un coup qui compte (élan du coup, impact tenu, éclaboussure) : l'ange suivant part après.</summary>
+        private static float StrikeShownTime => StrikeShown / StrikeFps;
         private static readonly Dictionary<string, Texture2D> StrikeSheets = new Dictionary<string, Texture2D>();
 
         private float _dimFrom = -10f, _dimTo = -10f, _strikesUntil = -10f;
         private bool _strikeFast;
+        /// <summary>Heure d'écran à partir de laquelle l'ennemi suivant peut prendre son moment (fin du précédent + pause).</summary>
+        private float _foeFree = -10f;
+        /// <summary>La dernière planche de coup posée sur chaque carte (le coup suivant sur la même carte la coupe).</summary>
+        private readonly Dictionary<int, Fx> _strikeOn = new Dictionary<int, Fx>();
+        /// <summary>Une seule tache de blessure à la fois sur une carte de héros : jusqu'à quand dure la sienne.</summary>
+        private readonly Dictionary<int, float> _woundUntil = new Dictionary<int, float>();
 
         /// <summary>Une suite de coups d'un même ange dans un même lot d'événements.</summary>
         private sealed class StrikeSeq
@@ -30,6 +53,130 @@ namespace Deck.UI
             public readonly List<int> targets = new List<int>();
             public readonly Dictionary<int, int> reps = new Dictionary<int, int>();
             public float lastHit;
+            /// <summary>Écart entre deux vagues de coups (une vague : un coup sur chaque cible) ; fin de la part visible du dernier coup.</summary>
+            public float wavePeriod, end;
+            /// <summary>Numéro du moment de cet ennemi (tests).</summary>
+            public int slot;
+        }
+
+        /// <summary>Tests : les moments des ennemis, dans l'ordre (qui, début, fin en heure d'écran, avec des coups dessinés ou non).</summary>
+        public readonly List<(int who, float from, float to, bool strikes)> DebugFoeSlots = new List<(int, float, float, bool)>();
+        private readonly List<(int slot, int target, Fx fx)> _debugStrikeFx = new List<(int, int, Fx)>();
+
+        private void NoteFoeSlot(int who, float from, float to, bool strikes)
+        {
+            DebugFoeSlots.Add((who, from, to, strikes));
+            if (DebugFoeSlots.Count > 48) DebugFoeSlots.RemoveAt(0);
+        }
+
+        /// <summary>
+        /// Tests : deux planches de coup à l'écran en même temps qui ne devraient pas l'être (deux ennemis différents, ou deux coups sur
+        /// la même carte). Vide si tout passe l'un après l'autre.
+        /// </summary>
+        public string DebugStrikeOverlaps()
+        {
+            var bad = new List<string>();
+            for (int i = 0; i < _debugStrikeFx.Count; i++)
+                for (int j = i + 1; j < _debugStrikeFx.Count; j++)
+                {
+                    var a = _debugStrikeFx[i]; var b = _debugStrikeFx[j];
+                    if (a.slot == b.slot && a.target != b.target) continue; // une vague sur toute la table : chaque coup dans sa carte
+                    float from = Mathf.Max(a.fx.t0, b.fx.t0), to = Mathf.Min(a.fx.t0 + a.fx.life, b.fx.t0 + b.fx.life);
+                    if (to - from > 0.03f) bad.Add((a.slot == b.slot ? "même carte " : "deux ennemis ") + a.target + "/" + b.target + " (" + (to - from).ToString("0.00") + " s)");
+                }
+            return string.Join(", ", bad);
+        }
+
+        /// <summary>Tests : oublie les moments et les planches notés (avant un tour des anges à vérifier).</summary>
+        public void DebugClearFoeSlots() { DebugFoeSlots.Clear(); _debugStrikeFx.Clear(); }
+
+        /// <summary>L'heure où l'ennemi suivant peut commencer : après ce qui est déjà montré, et après le moment de l'ennemi précédent.</summary>
+        private float FoeSlotStart(float now, float cursor) => Mathf.Max(Mathf.Max(now + 0.15f, cursor), _foeFree);
+
+        /// <summary>L'ennemi qui agit sort du voile pendant tout son moment.</summary>
+        private void Lift(int unitId, float until)
+        {
+            if (_unitsById.TryGetValue(unitId, out UnitW uw)) uw.liftUntil = Mathf.Max(uw.liftUntil, until);
+        }
+
+        /// <summary>Le voile de la scène (20 %) couvre le moment d'un ennemi.</summary>
+        private void DimFoeSlot(float from, float until)
+        {
+            _dimFrom = Mathf.Min(_dimFrom < Now - 5f ? from : _dimFrom, from);
+            _dimTo = Mathf.Max(_dimTo, until);
+        }
+
+        /// <summary>Tests : moments d'ennemis sans coup dessiné (armure, force, soin, malédiction, sonné) ouverts à l'écran.</summary>
+        public int DebugFoeOtherActs;
+        private int _foeSlotN;
+        private const int NoFoeActor = int.MinValue;
+
+        /// <summary>
+        /// Les intentions des anges telles qu'on les voyait pendant la manche (la vue d'avant le lot), dans leur ordre : le soin des anges
+        /// et les Membres fantômes glissés ne nomment pas leur auteur ; on le retrouve par son intention annoncée.
+        /// </summary>
+        private readonly List<(int id, string kinds)> _foeIntents = new List<(int, string)>();
+
+        private void KeepFoeIntents(PlayerView old)
+        {
+            if (old == null || !old.hasFlow || old.flow == null || old.flow.combat == null) return;
+            _foeIntents.Clear();
+            foreach (var f in old.flow.combat.foes)
+            {
+                var ks = new List<string>();
+                foreach (var it in f.intents) ks.Add(it.kind);
+                _foeIntents.Add((f.id, "," + string.Join(",", ks) + ","));
+            }
+        }
+
+        private bool IsFoeUnit(int id) => id >= 0 && (FoeView(id) != null || (_unitsById.TryGetValue(id, out UnitW uw) && uw.monster));
+
+        /// <summary>Le premier ange pas encore passé ce tour dont l'intention annonçait ce geste (soin, encombre…) ; -1 si personne.</summary>
+        private int GuessFoeActor(string kind, HashSet<int> acted)
+        {
+            foreach (var (id, kinds) in _foeIntents)
+                if (!acted.Contains(id) && (kinds.Contains("," + kind + ",") || kinds.Contains("," + kind + "_"))) return id;
+            return -1;
+        }
+
+        /// <summary>
+        /// Pendant le tour des anges : qui fait cette ligne (-1 : un ange qu'on ne sait pas nommer), et la famille d'une ligne sans auteur
+        /// (soin, encombre ; les lignes suivantes de la même famille restent dans le même moment). NoFoeActor : la ligne suit le moment en cours.
+        /// </summary>
+        private int FoeActorOf(EventLine l, HashSet<int> acted, out string guess)
+        {
+            guess = null;
+            if (IsFoeUnit(l.sourceId)) return l.sourceId;
+            if (l.sourceId >= 0) return NoFoeActor;
+            bool onFoe = IsFoeUnit(l.targetId);
+            if (onFoe && (l.kind == "Blocked" || l.kind == "Buffed" || l.kind == "Stunned")) return l.targetId;
+            if (onFoe && l.kind == "Healed") { guess = "soin"; return GuessFoeActor("soin", acted); }
+            if (!onFoe && l.kind == "Cursed" && l.vfx == "parasite") { guess = "encombre"; return GuessFoeActor("encombre", acted); }
+            return NoFoeActor;
+        }
+
+        private readonly List<UnityEngine.EventSystems.RaycastResult> _rayHits = new List<UnityEngine.EventSystems.RaycastResult>();
+
+        /// <summary>Le clic tombe sur un bouton ou sur une carte de ma main : ce n'est pas un « dépêche-toi » (il n'accélère pas les coups).</summary>
+        private bool ClickOnSomething(Vector2 pos)
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null) return false;
+            var ped = new UnityEngine.EventSystems.PointerEventData(es) { position = pos };
+            _rayHits.Clear();
+            es.RaycastAll(ped, _rayHits);
+            if (_rayHits.Count == 0 || _rayHits[0].gameObject == null) return false;
+            Transform top = _rayHits[0].gameObject.transform;
+            return top.GetComponentInParent<Selectable>() != null || (_hand != null && top.IsChildOf(_hand));
+        }
+
+        /// <summary>Blessé : l'encre de sa classe (3,6 s), une seule à la fois sur une carte. Avant, chaque coup en ajoutait une : trois coups, trois taches l'une sur l'autre.</summary>
+        private void WoundVfx(int heroId)
+        {
+            float now = Now;
+            if (_woundUntil.TryGetValue(heroId, out float until) && now < until) return;
+            _woundUntil[heroId] = now + 3.6f - GreyboxUI.VfxLead;
+            ShowClassVfx(heroId, false);
         }
 
         private static Texture2D StrikeSheet(string name)
@@ -65,6 +212,13 @@ namespace Deck.UI
             Deck.Rules.Flow.FoeV foe = FoeView(s.src);
             s.name = foe == null ? "" : s.all && !string.IsNullOrEmpty(foe.strikeAll) ? foe.strikeAll : foe.strike;
             if (StrikeSheet(s.name) == null) s.name = StrikeSheet("main") != null ? "main" : ""; // coup pas encore dessiné : la grande main
+            // Le rythme de la suite : une vague = un coup sur chaque cible, une carte après l'autre ; la vague suivante part 4 images
+            // après le dernier impact de la précédente. La fin de la suite dit quand l'ennemi suivant peut prendre son moment.
+            int waves = 1;
+            foreach (int c in counts.Values) waves = Mathf.Max(waves, c);
+            float span = s.all ? (s.targets.Count - 1) * StrikeAllStagger : 0f;
+            s.wavePeriod = span + StrikeImpactTime + StrikeRepeatGap;
+            s.end = start + StrikeElan + (waves - 1) * s.wavePeriod + span + StrikeShownTime;
             return s;
         }
 
@@ -74,33 +228,38 @@ namespace Deck.UI
             int rep = s.reps.TryGetValue(l.targetId, out int r) ? r : 0;
             s.reps[l.targetId] = rep + 1;
             int k = s.all ? Mathf.Max(0, s.targets.IndexOf(l.targetId)) : 0;
-            // Le premier coup à vitesse normale, les suivants deux fois plus vite.
-            float first = (StrikeImpact / StrikeFps) + 0.35f;
-            float later = first * 0.5f;
-            float t0 = s.start + StrikeElan + (rep == 0 ? 0f : first + (rep - 1) * later) + k * 0.08f;
-            float speed = rep == 0 ? 1f : 2f;
-            float hit = t0 + StrikeImpact / StrikeFps / speed;
+            // vague « rep », carte k : tout à 12 i/s (avant, les coups suivants partaient deux fois plus vite, par-dessus le premier)
+            float t0 = s.start + StrikeElan + rep * s.wavePeriod + k * StrikeAllStagger;
+            float hit = t0 + StrikeImpactTime;
             int target = l.targetId, amount = l.amount;
             string name = s.name;
-            if (!string.IsNullOrEmpty(name)) SpawnStrike(name, target, t0, speed);
-            At(hit, () => StrikeImpactAt(target, amount, name));
+            if (!string.IsNullOrEmpty(name)) SpawnStrike(name, target, t0, s.slot);
+            bool lead = k == 0;
+            At(hit, () => StrikeImpactAt(target, amount, name, lead));
             s.lastHit = Mathf.Max(s.lastHit, hit);
-            _strikesUntil = Mathf.Max(_strikesUntil, hit + 0.6f);
+            _strikesUntil = Mathf.Max(_strikesUntil, t0 + StrikeShownTime);
             return hit;
         }
 
-        /// <summary>L'élan : la scène s'assombrit de 20 %, l'ange avance vers la table et joue son action.</summary>
+        /// <summary>
+        /// L'élan : la scène s'assombrit de 20 %, l'ange qui frappe sort du voile pour tout son moment, puis avance vers la table ;
+        /// son pas en avant tombe sur le premier impact.
+        /// </summary>
         private void StrikeElanAt(StrikeSeq s)
         {
             int src = s.src;
-            float from = s.start;
-            At(from, () => { StartAttack(src, Now); Act(src, 0); Sfx.Play("ange_elan", 0.6f); });
-            _dimFrom = Mathf.Min(_dimFrom < Now - 5f ? from : _dimFrom, from);
-            _dimTo = Mathf.Max(_dimTo, from + 1.6f);
+            float from = s.start, until = s.end;
+            At(from, () => { Lift(src, until); Sfx.Play("ange_elan", 0.6f); });
+            float lunge = Mathf.Max(from, from + StrikeElan + StrikeImpactTime - Deck.Vfx.CardFlipbook.HitTime);
+            At(lunge, () => { StartAttack(src, Now); Act(src, 0); });
+            DimFoeSlot(from, until);
         }
 
-        /// <summary>La planche du coup, ancrée sur la carte du héros (boîte x 195..445, y 275..665 de l'image).</summary>
-        private void SpawnStrike(string name, int targetId, float t0, float speed)
+        /// <summary>
+        /// La planche du coup, ancrée sur la carte du héros (boîte x 195..445, y 275..665 de l'image). Un coup sur une carte coupe
+        /// la planche précédente de cette carte (jamais deux planches l'une sur l'autre).
+        /// </summary>
+        private void SpawnStrike(string name, int targetId, float t0, int slot)
         {
             Texture2D sheet = StrikeSheet(name);
             if (sheet == null || !_unitsById.TryGetValue(targetId, out UnitW uw)) return;
@@ -110,13 +269,19 @@ namespace Deck.UI
             ri.uvRect = new Rect(0, 0, 0, 0);
             float k = uw.w / 250f;
             Place(rt, uw.center.x, uw.center.y - 70f * k, 640f * k, 800f * k);
-            float life = StrikeFrames / StrikeFps / speed + 0.05f;
-            var fx = new Fx { rt = rt, t0 = t0, life = life };
+            var fx = new Fx { rt = rt, t0 = t0, life = StrikeLife + 0.05f };
+            if (_strikeOn.TryGetValue(targetId, out Fx prev) && prev.rt != null && prev.t0 < t0) prev.life = Mathf.Min(prev.life, t0 - prev.t0);
+            _strikeOn[targetId] = fx;
+            _debugStrikeFx.Add((slot, targetId, fx));
+            if (_debugStrikeFx.Count > 96) _debugStrikeFx.RemoveAt(0);
             fx.tick = (f, t) =>
             {
                 if (t < 0f) { ri.enabled = false; return; }
                 ri.enabled = true;
-                int fr = Mathf.Clamp(Mathf.FloorToInt(t * StrikeFps * speed), 0, StrikeFrames - 1);
+                // l'image d'impact tenue StrikeHold images de plus
+                int d = Mathf.FloorToInt(t * StrikeFps);
+                int fr = d <= StrikeImpact ? d : d <= StrikeImpact + StrikeHold ? StrikeImpact : d - StrikeHold;
+                fr = Mathf.Clamp(fr, 0, StrikeFrames - 1);
                 int col = fr % StrikeCols, row = fr / StrikeCols;
                 ri.uvRect = new Rect(col / (float)StrikeCols, 1f - (row + 1) / (float)StrikeRows, 1f / StrikeCols, 1f / StrikeRows);
                 if (_unitsById.TryGetValue(targetId, out UnitW u) && u.root != null)
@@ -126,15 +291,15 @@ namespace Deck.UI
         }
 
         /// <summary>L'impact : arrêt sur image, secousse selon les dégâts, éclair, carte écrasée qui recule, poussière ; fissures si l'Armure a tout pris.</summary>
-        private void StrikeImpactAt(int targetId, int amount, string name)
+        private void StrikeImpactAt(int targetId, int amount, string name, bool lead = true)
         {
             if (!_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (Application.isPlaying)
             {
-                Juice.HitStop(0.09f);
+                if (lead) Juice.HitStop(0.09f);
                 Juice.Shake(name == "poing" ? 28f : amount <= 0 ? 4f : amount < 10 ? 6f : amount <= 20 ? 12f : 18f, name == "poing" ? 0.55f : 0.3f);
                 if (name == "poing") Juice.HitStop(0.12f);
-                Juice.Flash(UiKit.Cream, 0.45f, 1f / 12f);
+                if (lead) Juice.Flash(UiKit.Cream, 0.45f, 1f / 12f);
             }
             if (amount > 0)
             {
@@ -192,7 +357,7 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>À chaque image : le voile de l'élan, et l'accélération (clic ou Espace : × 3) pendant les coups.</summary>
+        /// <summary>À chaque image : le voile de l'élan, et l'accélération (clic ou Espace : × 2, × 3 avant que les coups ne ralentissent) pendant les coups.</summary>
         private void TickStrikes(float dt)
         {
             float now = Now;
@@ -202,8 +367,11 @@ namespace Deck.UI
             if (!Application.isPlaying) return;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if ((mouse != null && mouse.leftButton.wasPressedThisFrame) || (kb != null && kb.spaceKey.wasPressedThisFrame)) { _strikeFast = true; DebugStrikeFastSeen = true; }
-            if (_strikeFast) _timeShift += dt * 2f;
+            // Espace, ou un clic sur la table : « dépêche-toi ». Un clic sur une carte de ma main ou sur un bouton n'accélère plus rien :
+            // je prépare mon tour pendant les coups, et ils restaient illisibles (× 3 à chaque clic).
+            bool click = mouse != null && mouse.leftButton.wasPressedThisFrame && !ClickOnSomething(mouse.position.ReadValue());
+            if (click || (kb != null && kb.spaceKey.wasPressedThisFrame)) { _strikeFast = true; DebugStrikeFastSeen = true; }
+            if (_strikeFast) _timeShift += dt;
         }
     }
 }

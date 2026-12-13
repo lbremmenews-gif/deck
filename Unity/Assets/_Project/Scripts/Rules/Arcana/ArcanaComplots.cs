@@ -21,7 +21,12 @@ namespace Deck.Rules.Arcana
             int d = Math.Max(0, Math.Min(Party.Count - 1, o.Winner));
             o.Designated = d;
             o.Lines.Add(Party[d].Name + " est jugé.");
-            if (Possessed < 0) { o.Lines.Add("Le juge regarde l'accusé longtemps, puis la salle. « Il n'y a personne à juger ici. » Il s'en va."); return; }
+            if (Possessed < 0)
+            {
+                o.Lines.Add("Le juge regarde l'accusé longtemps, puis la salle. « Il n'y a personne à juger ici. » Il s'en va.");
+                o.Stamp = "PERSONNE"; o.Verdict = "« Il n'y a personne à juger ici. »"; o.Short = new List<string> { "Le juge s'en va." };
+                return;
+            }
             if (d == Possessed)
             {
                 o.Judged = true;
@@ -31,11 +36,13 @@ namespace Deck.Rules.Arcana
                 DimeGauge = Math.Max(0, DimeGauge - 1);
                 l.VoiceDelta = 0;
                 o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée qui aurait honte. Il est délivré : il revient parmi vous avec son jeu du premier jour.");
+                o.Stamp = "DÉLIVRÉ"; o.Verdict = "C'était lui.";
+                o.Short = new List<string> { "Il revient avec son jeu du premier jour." };
                 for (int i = 0; i < Party.Count; i++)
                 {
                     if (i == d) continue;
                     string rel = JudgeRelic(i);
-                    if (rel == null) { Party[i].Gold += b.JudgeGold; o.Lines.Add(Party[i].Name + " ne trouve rien à sa taille : " + b.JudgeGold + " pièces à la place."); continue; }
+                    if (rel == null) { Party[i].Gold += b.JudgeGold; o.JudgeGold[i] = b.JudgeGold; o.Lines.Add(Party[i].Name + " ne trouve rien à sa taille : " + b.JudgeGold + " pièces à la place."); continue; }
                     GiveRelic(i, rel);
                     o.JudgeRelics[i] = rel;
                     o.Lines.Add(Party[i].Name + " reçoit « " + Catalog.Relics[rel].Name + " ». " + Catalog.Relics[rel].Text);
@@ -47,6 +54,7 @@ namespace Deck.Rules.Arcana
                 o.NewPossessed = next;
                 if (Fez >= 0 && Fez == next) { o.WhisperTo = Fez; o.Whisper = b.FezMovedLine; }
                 o.Lines.Add("Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.");
+                o.Short.Add("Mais Melchisédech est entré dans l'un de vous quatre. Personne ne sait qui.");
                 return;
             }
             o.Spoiled = true;
@@ -54,6 +62,9 @@ namespace Deck.Rules.Arcana
             Dime += b.JudgeWrongDime; DimeGauge += b.JudgeWrongDime;
             Party[d].Deck.Add(new CardInst { Def = Catalog.Cards["opprobre"] });
             o.Lines.Add("Ce n'était pas lui. Le marteau tombe quand même : « Opprobre » entre dans son deck, et la Dîme monte de " + b.JudgeWrongDime + ". Quelque part, quelqu'un se retient de rire.");
+            o.Stamp = "INNOCENT"; o.Verdict = "Ce n'était pas lui.";
+            o.JudgeCard = "opprobre";
+            o.Short = new List<string> { "La Dîme monte de " + b.JudgeWrongDime + ". Quelque part, quelqu'un se retient de rire." };
         }
 
         /// Une relique ordinaire, jamais portée, que ce joueur peut utiliser (null s'il n'y en a plus).

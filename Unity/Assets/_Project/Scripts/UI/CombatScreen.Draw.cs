@@ -276,7 +276,7 @@ namespace Deck.UI
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (!show || mouse == null)
             {
-                if (_pencil != null && _pencil.gameObject.activeSelf) { _pencil.gameObject.SetActive(false); Cursor.visible = true; }
+                if (_pencil != null && _pencil.gameObject.activeSelf) { _pencil.gameObject.SetActive(false); GameCursor.Pencil = false; }
                 return;
             }
             if (_pencil == null)
@@ -289,7 +289,7 @@ namespace Deck.UI
                 rt.sizeDelta = new Vector2(40f, 100f);
             }
             Sprite sp = _art != null ? _art.Ui("crayon_" + Flow.classId) : null;
-            if (sp == null) { _pencil.gameObject.SetActive(false); return; }
+            if (sp == null) { if (_pencil.gameObject.activeSelf) { _pencil.gameObject.SetActive(false); GameCursor.Pencil = false; } return; }
             _pencil.sprite = sp;
             Canvas cv = _topStage.GetComponentInParent<Canvas>();
             Camera cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
@@ -297,7 +297,7 @@ namespace Deck.UI
             _pencil.rectTransform.anchoredPosition = lp;
             _pencil.rectTransform.SetAsLastSibling();
             if (!_pencil.gameObject.activeSelf) _pencil.gameObject.SetActive(true);
-            Cursor.visible = false;
+            GameCursor.Pencil = true; // le crayon remplace la main d'ange (et la souris de Windows) le temps de dessiner
         }
 
         /// <summary>Pour les essais : la feuille de carte affichée (celle de la carte ouverte en priorité).</summary>
