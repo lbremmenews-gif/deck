@@ -1856,10 +1856,183 @@
       });
     });
   }
+  // NAPOLÉON, le cochon de la Suite présidentielle du Carole Hotel (arcane IV, l'Empereur ; demande de Loïc du 13 décembre au soir :
+  // « ajoutons dans le Carole Hotel la possibilité, en payant cher aussi, comme pour le Diable, de pouvoir devenir le chef, étonne-moi »).
+  // Il trône dans sa baignoire à pattes de lion, pleine de bulletins de vote et de pièces, en peignoir rouge brodé d'un N, bicorne sur la tête,
+  // cigare au bec, et tend la couronne de Chef sur son coussin, étiquette « 250 ». Un canard en caoutchouc couronné garde le rebord.
+  // Repos (boucle d'une seconde) : la fumée du cigare monte, le coussin et le canard se balancent, l'éclat de la couronne clignote.
+  // Action : la couronne quitte le coussin et rayonne, des bulletins s'envolent de la baignoire, il sourit de toutes ses dents.
+  // Règles : Prototype/Rules/Flow/ArcanaGame.Suite.cs.
+  function napoleon(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, lt = loopT(P);
+    const PIG = '#e7a493', PIG2 = '#c97a6c', SNOUT = '#f2bdae', WALL = '#2b4f8f', WALL2 = '#244579', BRASS = '#d9a531', ENAMEL = '#f4ecd8', ROBE = RED, GOLD = YELLOW, HOOF = '#3a2b2c';
+    const bob = 2.2 * osc(P, 1) * live + 4 * P.hop * (P.act > 0 ? 1 : 0);
+    card(ctx, 404, 'IV', 'NAPOLÉON', WALL, r => {
+      // le papier peint de la Suite : rayures impériales et abeilles d'or
+      for (let x = 66; x < 480; x += 64) line(ctx, r, [[x, 96], [x + 2, 600]], 22, WALL2, 1.5);
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) {
+        const bx = 98 + i * 106 + (j % 2) * 53, by = 172 + j * 80;
+        blob(ctx, r, bx - 7, by - 7, 6, 4, CREAM, 1.8); blob(ctx, r, bx + 7, by - 7, 6, 4, CREAM, 1.8); blob(ctx, r, bx, by, 6.5, 9, GOLD, 2.2);
+        line(ctx, r, [[bx - 5, by + 1], [bx + 5, by + 1]], 1.8, INK, 0.2);
+      }
+      // les rideaux de velours, tenus par des embrasses dorées, la frange d'or en haut
+      [-1, 1].forEach(m => {
+        const X = v => 256 + m * v;
+        shape(ctx, r, [[X(220), 96], [X(150), 96], [X(176), 210], [X(196), 300], [X(222), 330], [X(232), 290], [X(226), 200]], ROBE, 5);
+        line(ctx, r, [[X(176), 120], [X(196), 250]], 2.4, INK, 0.8); line(ctx, r, [[X(204), 110], [X(212), 230]], 2.4, INK, 0.8);
+        blob(ctx, r, X(206), 300, 13, 10, GOLD, 3.5);
+      });
+      shape(ctx, r, [[40, 96], [472, 96], [472, 128], [40, 128]], ROBE, 4);
+      for (let i = 0; i < 11; i++) { const x = 56 + i * 40; shape(ctx, r, [[x - 12, 128], [x + 12, 128], [x, 148]], GOLD, 2.6); }
+      // la plinthe et la moquette du Carole, ses losanges de laiton
+      shape(ctx, r, [[40, 584], [472, 580], [472, 604], [40, 608]], '#3a2b2c', 4);
+      shape(ctx, r, [[40, 604], [472, 600], [472, 700], [40, 700]], '#7d2a22', 4);
+      for (let i = 0; i < 6; i++) { const x = 66 + i * 76; shape(ctx, r, [[x, 662], [x + 24, 648], [x + 48, 662], [x + 24, 676]], BRASS, 2.5); }
+      // l'ombre de la baignoire sur la moquette
+      ctx.save(); ctx.globalAlpha = 0.35; blob(ctx, r, 262, 650, 196, 14, INK, 0); ctx.restore();
+      // les pattes de lion de la baignoire
+      [[122, -1], [402, 1]].forEach(f => {
+        const x = f[0], m = f[1];
+        shape(ctx, r, [[x - 15, 584], [x + 15, 584], [x + 12 + 5 * m, 616], [x + 20 * m + 10, 638], [x - 16, 640], [x - 13, 616]], GOLD, 4);
+        [[-12, 636], [0, 638], [12, 636]].forEach(q => blob(ctx, r, x + q[0] + 4 * m, q[1], 7, 6, GOLD, 3));
+      });
+      // l'intérieur de la baignoire, derrière lui
+      blob(ctx, r, 262, 468, 186, 24, '#d8cdb2', 4);
+      // le corps : le peignoir de velours rouge, col châle doré, le N brodé
+      grp(ctx, 262, 470, 0, 0, bob, 1, 1, () => {
+        shape(ctx, r, [[166, 370], [346, 370], [380, 476], [136, 476]], ROBE, 6);
+        hatch(ctx, r, 154, 430, 164, 470, 4, 16, 1.3); hatch(ctx, r, 362, 430, 352, 470, 4, 16, 1.8);
+        shape(ctx, r, [[230, 372], [282, 372], [256, 438]], SNOUT, 3.5);
+        shape(ctx, r, [[200, 370], [232, 370], [256, 444], [248, 476], [216, 442]], GOLD, 4);
+        shape(ctx, r, [[312, 370], [280, 370], [256, 444], [264, 476], [296, 442]], GOLD, 4);
+        shape(ctx, r, [[296, 404], [334, 402], [336, 438], [298, 440]], ROBE, 3);
+        line(ctx, r, [[304, 432], [305, 410], [326, 432], [327, 409]], 4, GOLD, 0.3);
+      });
+      // la tête : grosse et ronde, le bicorne posé dessus de travers
+      grp(ctx, 244, 300, 0.03 * osc(P, 1, 1.3) * live - 0.05 * P.an + 0.04 * P.st, -8, bob * 1.2 - 4 * P.act, 1, 1, () => {
+        // les oreilles, qui retombent vers l'avant
+        shape(ctx, r, [[176, 236], [146, 196], [150, 252], [180, 270]], PIG, 4.5); shape(ctx, r, [[170, 238], [154, 214], [158, 252]], PIG2, 0);
+        shape(ctx, r, [[324, 236], [356, 196], [352, 252], [322, 270]], PIG, 4.5); shape(ctx, r, [[330, 238], [348, 214], [344, 252]], PIG2, 0);
+        shape(ctx, r, ellipsePts(250, 290, 90, 82, 34), PIG, 6.5);
+        ctx.save(); ctx.globalAlpha = 0.55; blob(ctx, r, 186, 316, 18, 12, PIG2, 0); blob(ctx, r, 314, 316, 18, 12, PIG2, 0); ctx.restore();
+        // les yeux mi-clos, contents d'eux : à l'action, grands ouverts
+        [[214, 268], [288, 268]].forEach((e, i) => {
+          const op = P.act > 0.2 ? 1 : blink(P, 404 + i);
+          const lid = 0.55 - 0.45 * Math.min(1, P.act * 1.6);
+          const openEye = rr => {
+            shape(ctx, rr, ellipsePts(e[0], e[1], 15, 10, 16), CREAM, 3.5);
+            blob(ctx, rr, e[0] + 2, e[1] + 2, 5.5, 5.5, INK, 0);
+            shape(ctx, rr, [[e[0] - 17, e[1] - 1], [e[0] - 15, e[1] - 10], [e[0], e[1] - 13], [e[0] + 15, e[1] - 10], [e[0] + 17, e[1] - 1], [e[0] + 17, e[1] - 12 + 20 * lid], [e[0] - 17, e[1] - 12 + 20 * lid]], PIG, 3);
+          };
+          if (op < 0.25) { closedLike(ctx, r, openEye, rr => line(ctx, rr, [[e[0] - 16, e[1] + 2], [e[0], e[1] + 6], [e[0] + 16, e[1] + 2]], 3.5, INK, 0.4)); return; }
+          openEye(r);
+        });
+        // les sourcils : l'un levé, l'autre froncé
+        line(ctx, r, [[196, 246], [214, 240], [232, 246]], 4, INK, 0.4); line(ctx, r, [[272, 248], [290, 248 - 6 * (1 - P.act)], [306, 240 - 4 * P.act]], 4, INK, 0.4);
+        // le groin
+        blob(ctx, r, 250, 312, 38, 27, SNOUT, 5);
+        blob(ctx, r, 238, 312, 6.5, 10, '#6e3a3a', 0); blob(ctx, r, 262, 312, 6.5, 10, '#6e3a3a', 0);
+        // la bouche : un rictus qui remonte du côté du cigare ; à l'action, un grand sourire plein de dents
+        if (P.act > 0.25) { shape(ctx, r, [[204, 344], [296, 346], [282, 368], [218, 368]], '#5a2733', 3.5); for (let i = 0; i < 7; i++) shape(ctx, r, [[209 + i * 12, 345], [219 + i * 12, 345], [214 + i * 12, 355]], i === 4 ? GOLD : ENAMEL, 1.5); }
+        else line(ctx, r, [[206, 344], [230, 354], [262, 356], [290, 350]], 3.5, '#5a2733', 0.5);
+        // le cigare, au coin gauche de la bouche, sa bague d'or, son bout qui rougeoie
+        grp(ctx, 212, 348, 0.2 + 0.25 * P.act, 0, 0, 1, 1, () => {
+          shape(ctx, r, [[214, 342], [150, 340], [148, 352], [214, 356]], '#7a4a30', 3.5);
+          shape(ctx, r, [[196, 341], [186, 341], [186, 354], [196, 355]], GOLD, 2);
+          blob(ctx, r, 148, 346, 4.5, 6, '#4a3530', 2);
+          const glow = 0.6 + 0.4 * osc(P, 1, 0.4) * live;
+          ctx.save(); ctx.globalAlpha = glow; blob(ctx, r, 146, 346, 4, 5, '#f08a3a', 0); ctx.restore();
+        });
+        // le bicorne, de travers, galonné d'or, sa cocarde
+        grp(ctx, 250, 214, -0.12 + 0.06 * P.hop * (P.act > 0 ? 1 : 0), 0, -8 * P.hop * (P.act > 0 ? 1 : 0), 1, 1, () => {
+          shape(ctx, r, [[126, 222], [160, 190], [210, 168], [250, 160], [292, 168], [340, 190], [374, 222], [330, 230], [250, 238], [170, 230]], INK, 5);
+          line(ctx, r, [[134, 220], [170, 228], [250, 234], [330, 228], [366, 220]], 4, GOLD, 0.4);
+          shape(ctx, r, [[176, 196], [216, 128], [250, 120], [284, 128], [324, 196], [250, 186]], INK, 5);
+          line(ctx, r, [[186, 190], [220, 136], [250, 128], [280, 136], [314, 190]], 3.5, GOLD, 0.4);
+          blob(ctx, r, 300, 170, 15, 15, BLUE, 3); blob(ctx, r, 300, 170, 10, 10, CREAM, 2); blob(ctx, r, 300, 170, 5, 5, RED, 0);
+        });
+      });
+      // le bras droit : il tend la couronne sur son coussin ; à l'action, il la pousse vers nous
+      const up = 26 * P.act + 10 * P.an, hx = 396, hy = 356 - up + 2 * osc(P, 1, 0.6) * live;
+      limb(ctx, r, [[340, 392 + bob], [404, 418 - up * 0.5], [hx, hy + 22]], 26, ROBE);
+      blob(ctx, r, hx, hy + 22, 18, 9, GOLD, 4);
+      shape(ctx, r, [[hx - 13, hy + 2], [hx + 13, hy + 2], [hx + 12, hy + 22], [hx - 12, hy + 22]], PIG, 4);
+      // le coussin de velours, ses glands d'or, l'étiquette du prix qui pend dessous
+      const cx = hx - 8, cy = hy - 6;
+      { const tx = cx + 30, ty = cy + 62 + 3 * osc(P, 1, 2.1) * live;
+        line(ctx, r, [[cx + 50, cy + 18], [tx + 4, ty - 14]], 2, INK, 0.3);
+        shape(ctx, r, [[tx - 30, ty - 14], [tx + 26, ty - 14], [tx + 34, ty], [tx + 26, ty + 14], [tx - 30, ty + 14]], CREAM, 3);
+        blob(ctx, r, tx + 22, ty, 3, 3, INK, 0);
+        ctx.save(); ctx.fillStyle = INK; ctx.font = 'bold 20px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('250', tx - 4, ty + 1); ctx.restore(); }
+      shape(ctx, r, [[cx - 60, cy + 6], [cx - 46, cy - 10], [cx + 46, cy - 12], [cx + 60, cy + 4], [cx + 48, cy + 18], [cx - 48, cy + 20]], ROBE, 4.5);
+      [[cx - 28, cy + 4], [cx, cy + 3], [cx + 28, cy + 2]].forEach(q => blob(ctx, r, q[0], q[1], 2.6, 2.6, GOLD, 0));
+      [[cx - 60, cy + 6, -1], [cx + 60, cy + 4, 1]].forEach((q, i) => {
+        const sw = 4 * osc(P, 1, i * 1.7) * live;
+        line(ctx, r, [[q[0], q[1]], [q[0] + 4 * q[2] + sw, q[1] + 18]], 3, GOLD, 0.3);
+        shape(ctx, r, [[q[0] + 4 * q[2] + sw - 6, q[1] + 16], [q[0] + 4 * q[2] + sw + 6, q[1] + 16], [q[0] + 4 * q[2] + sw + 8, q[1] + 32], [q[0] + 4 * q[2] + sw - 8, q[1] + 32]], GOLD, 2.6);
+      });
+      // la couronne de Chef, posée sur le coussin : à l'action elle s'en détache, grandit et rayonne
+      { const kx = cx, ky = cy - 22 - 22 * P.act, ks = 1 + 0.22 * P.act;
+        if (P.act > 0.05) rays(ctx, r, kx, ky - 8, 44, 66 + 24 * P.act, 84 + 30 * P.act, 14, CREAM, GOLD, 2.2);
+        grp(ctx, kx, ky, 0, 0, 0, ks, ks, () => {
+          shape(ctx, r, [[kx - 40, ky + 12], [kx - 46, ky - 26], [kx - 22, ky - 6], [kx, ky - 36], [kx + 22, ky - 6], [kx + 46, ky - 26], [kx + 40, ky + 12]], GOLD, 4.5);
+          [[kx - 46, ky - 28], [kx, ky - 38], [kx + 46, ky - 28]].forEach(q => blob(ctx, r, q[0], q[1], 4.6, 4.6, GOLD, 2.4));
+          blob(ctx, r, kx, ky + 2, 6.5, 6.5, RED, 2.6); blob(ctx, r, kx - 24, ky + 4, 4.5, 4.5, BLUE, 2.2); blob(ctx, r, kx + 24, ky + 4, 4.5, 4.5, BLUE, 2.2);
+        });
+        // l'éclat qui court sur la couronne : il naît et s'éteint une fois par seconde
+        const tw = live ? Math.max(0, Math.sin(lt * TAU1)) : 0.6, sx = kx + 30, sy = ky - 20;
+        ctx.save(); ctx.globalAlpha = Math.min(1, tw * 1.2 + P.act);
+        const s = 4 + 9 * tw + 8 * P.act;
+        shape(ctx, r, [[sx, sy - s * 1.6], [sx + s * 0.32, sy - s * 0.32], [sx + s * 1.6, sy], [sx + s * 0.32, sy + s * 0.32], [sx, sy + s * 1.6], [sx - s * 0.32, sy + s * 0.32], [sx - s * 1.6, sy], [sx - s * 0.32, sy - s * 0.32]], CREAM, 2);
+        ctx.restore(); }
+      // la baignoire : émail crème, rebord roulé, un bandeau d'or et le médaillon au N ; les bulletins et les pièces débordent
+      shape(ctx, r, [[70, 474], [454, 474], [446, 540], [420, 578], [380, 594], [144, 594], [104, 578], [78, 540]], ENAMEL, 6);
+      shape(ctx, r, [[80, 496], [444, 496], [442, 510], [82, 510]], GOLD, 2.6);
+      hatch(ctx, r, 104, 556, 150, 586, 5, 14, 2.4); hatch(ctx, r, 420, 556, 380, 586, 5, 14, 0.8);
+      blob(ctx, r, 262, 546, 30, 30, GOLD, 4); blob(ctx, r, 262, 546, 22, 22, ROBE, 2.6);
+      line(ctx, r, [[252, 558], [253, 535], [271, 558], [272, 534]], 4, GOLD, 0.3);
+      [-1, 1].forEach(m => { for (let k = 0; k < 4; k++) { const a = Math.PI / 2 + m * (0.5 + k * 0.42), x = 262 + Math.cos(a) * 40, y = 546 + Math.sin(a) * 36; blob(ctx, r, x, y, 7, 4, GREEN, 2); } });
+      shape(ctx, r, [[62, 466], [462, 466], [462, 482], [62, 482]], ENAMEL, 5);
+      // les bulletins entassés sur le rebord, croix rouges ou cases vides, et les pièces d'or
+      const BAL = [[150, 456, 0.25], [178, 448, -0.15], [330, 452, -0.25], [362, 448, 0.15], [394, 458, -0.4], [428, 452, 0.25]];
+      BAL.forEach((b, i) => grp(ctx, b[0], b[1], b[2], 0, 0, 1, 1, () => {
+        shape(ctx, r, [[b[0] - 18, b[1] - 12], [b[0] + 18, b[1] - 12], [b[0] + 18, b[1] + 12], [b[0] - 18, b[1] + 12]], CREAM, 2.6);
+        if (i % 2) { line(ctx, r, [[b[0] - 7, b[1] - 6], [b[0] + 7, b[1] + 6]], 3, RED, 0.3); line(ctx, r, [[b[0] + 7, b[1] - 6], [b[0] - 7, b[1] + 6]], 3, RED, 0.3); }
+        else { shape(ctx, r, [[b[0] - 6, b[1] - 6], [b[0] + 6, b[1] - 6], [b[0] + 6, b[1] + 6], [b[0] - 6, b[1] + 6]], null, 2); }
+      }));
+      [[238, 462], [300, 460], [446, 468], [380, 468]].forEach(q => { blob(ctx, r, q[0], q[1], 11, 8, GOLD, 3); blob(ctx, r, q[0], q[1], 5, 3.5, null, 1.6); });
+      // le bras gauche, posé sur le rebord ; la patte et ses deux sabots pendent dehors
+      limb(ctx, r, [[170, 392 + bob], [118, 430], [96, 468]], 26, ROBE);
+      blob(ctx, r, 94, 474, 18, 9, GOLD, 4);
+      shape(ctx, r, [[80, 478], [108, 478], [106, 506], [82, 506]], PIG, 4); line(ctx, r, [[94, 492], [94, 506]], 3, INK, 0.3);
+      shape(ctx, r, [[80, 504], [93, 504], [93, 518], [80, 516]], HOOF, 3); shape(ctx, r, [[95, 504], [108, 504], [108, 516], [95, 518]], HOOF, 3);
+      // le canard en caoutchouc couronné, sur le rebord, qui se dandine
+      grp(ctx, 214, 462, 0.12 * osc(P, 1, 2.6) * live, 0, -2 * Math.abs(osc(P, 1, 2.6)) * live, 1, 1, () => {
+        blob(ctx, r, 214, 448, 20, 14, GOLD, 3.5); blob(ctx, r, 204, 428, 11, 11, GOLD, 3.5);
+        shape(ctx, r, [[196, 428], [182, 430], [194, 436]], '#e07a2a', 2.2); blob(ctx, r, 202, 424, 2.2, 2.2, INK, 0);
+        shape(ctx, r, [[194, 418], [194, 408], [199, 412], [203, 405], [207, 412], [212, 408], [212, 418]], GOLD, 2);
+      });
+      // la fumée du cigare : trois bouffées qui montent, grossissent et s'effacent ; la boucle se referme sans saut
+      for (let i = 0; i < 3; i++) {
+        const ph = ((lt * (live ? 1 : 0)) + i / 3) % 1, a = Math.sin(ph * Math.PI);
+        const sxp = 136 - 22 * ph + 6 * Math.sin(ph * TAU1 + i), syp = 330 - 150 * ph - 30 * P.act;
+        ctx.save(); ctx.globalAlpha = 0.85 * a; blob(ctx, r, sxp, syp, 9 + 14 * ph, 7 + 10 * ph, CREAM, 3); ctx.restore();
+      }
+      // à l'action : des bulletins s'envolent de la baignoire, de part et d'autre
+      if (P.act > 0.05) [[120, -1, -0.6, 150], [176, -1, 0.5, 210], [360, 1, -0.4, 200], [420, 1, 0.7, 140]].forEach(b => {
+        const u = Math.min(1, P.act * 1.15), x = b[0] + b[1] * 34 * u, y = 446 - b[3] * u;
+        grp(ctx, x, y, b[2] * u * 3, 0, 0, 1, 1, () => {
+          shape(ctx, r, [[x - 16, y - 11], [x + 16, y - 11], [x + 16, y + 11], [x - 16, y + 11]], CREAM, 2.6);
+          line(ctx, r, [[x - 6, y - 5], [x + 6, y + 5]], 3, RED, 0.3); line(ctx, r, [[x + 6, y - 5], [x - 6, y + 5]], 3, RED, 0.3);
+        });
+      });
+    });
+  }
   const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice, taupe: mole, colporteur: peddler,
     epouvantail: scarecrow, moissonneur: reaper, eclusier: lockkeeper, luminaire: lamp, jardinier: gardener, raccrocheur: rehanger, piquet: stake, reflet: mirror, harpe: harp, braise: emberA, guetteur: watcher, guichetier: teller, tamponneur: stamper, oeil_ferme: sleeper, convive: guest, blanc: blank };
   ALL.poisson = fish; ALL.chien = dog;
   ALL.diable = devil;   // le Diable de la chambre 145 (planche flip_diable)
+  ALL.napoleon = napoleon;   // Napoléon de la Suite présidentielle (planche flip_napoleon)
   ALL.main = (c, P) => godHand(c, P, 5); ALL.main_4 = (c, P) => godHand(c, P, 4); ALL.main_3 = (c, P) => godHand(c, P, 3); ALL.main_2 = (c, P) => godHand(c, P, 2); ALL.main_poing = (c, P) => godHand(c, P, 1); ALL.main_index = (c, P) => godHand(c, P, 'index');
   window.cardNames = Object.keys(ALL);
   // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)
