@@ -244,7 +244,9 @@ namespace Deck.Rules.Flow
 
         // ----- Les coups des héros : quelle animation se dessine sur la carte de l'ange quand une carte le touche -----
         /// Les noms de tous les coups de héros dessinés (une planche chacun, Resources/Hits/touche_<nom>.png).
-        public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage", "assaut" };
+        public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage", "assaut",
+            // Chien et Poisson (retour de Loïc du 13 décembre : le Chien mordait avec la gueule du Serpent, le Poisson frappait avec la patte du Crapaud)
+            "patte", "morsure", "nageoire", "bulle", "vague" };
 
         private static readonly Dictionary<string, string> Hits = new Dictionary<string, string>
         {
@@ -262,7 +264,11 @@ namespace Deck.Rules.Flow
             { "eclipse", "ombre" }, { "ombre_portee", "ombre" }, { "serres", "ombre" }, { "office_des_tenebres", "ombre" },
             // Serpent : les crocs par défaut ; le crachat ; le feu
             { "crachat", "venin" }, { "deluge", "venin" }, { "dernier_souffle", "venin" }, { "fond_du_sac", "lancer" }, { "coup_de_queue", "coup" },
-            { "etincelle", "feu" }, { "braise", "feu" }, { "cendres", "feu" }, { "brasier", "feu" }, { "combustion", "feu" }, { "feu_follet", "feu" }, { "bucher", "feu" }
+            { "etincelle", "feu" }, { "braise", "feu" }, { "cendres", "feu" }, { "brasier", "feu" }, { "combustion", "feu" }, { "feu_follet", "feu" }, { "bucher", "feu" },
+            // Chien : la patte par défaut ; ce qui mord (ses morsures elles-mêmes se lisent à leur clé « morsure_chien »)
+            { "a_la_gorge", "morsure" }, { "la_rage", "morsure" },
+            // Poisson : la nageoire par défaut ; l'eau qui déferle (ses bulles qui éclatent se lisent à leur clé « bulle »)
+            { "ecume", "vague" }, { "gerbe_d_eau", "vague" }, { "fond_de_l_eau", "vague" }, { "grand_bleu", "vague" }
         };
 
         /// Le coup dessiné pour cette carte : celui de la carte s'il y en a un, sinon celui de la classe.
@@ -276,8 +282,10 @@ namespace Deck.Rules.Flow
                 case "cierge_rouge": case "souffle_rouge": case "combustion": return "feu";
                 case "souffle_noir": case "ombre": return "ombre";
                 case "ouroboros": return "venin";
-                case "morsure_familier": case "morsure_chien": return "crocs";
-                case "bulle": case "peche": return "choc";
+                case "morsure_familier": return "crocs";
+                case "morsure_chien": return "morsure";
+                case "bulle": return "bulle";
+                case "peche": return "vague";
                 case "mat": case "doigts": return "lancer";
                 case "maree": return "choc";
                 default: return null;
@@ -294,7 +302,8 @@ namespace Deck.Rules.Flow
                 case ArcanaContent.Crapaud: return "langue";
                 case ArcanaContent.Hibou: return shadow ? "ombre" : "bec";
                 case ArcanaContent.Serpent: return "crocs";
-                case ArcanaContent.Chien: return "crocs";
+                case ArcanaContent.Chien: return "patte";
+                case ArcanaContent.Poisson: return "nageoire";
                 default: return "coup";
             }
         }

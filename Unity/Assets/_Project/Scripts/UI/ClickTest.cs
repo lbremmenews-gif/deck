@@ -182,6 +182,7 @@ namespace Deck.UI
                 if (lots.Contains("CU")) yield return LotCurseur(me);
                 if (lots.Contains("FD")) yield return LotFonds(me);
                 if (lots.Contains("VX")) { _parkPointer = true; yield return LotVoix(me); _parkPointer = false; }
+                if (lots.Contains("CH")) yield return LotCoupsChienPoisson(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -6246,6 +6247,91 @@ namespace Deck.UI
                 }
                 if (!done) BeauMiss("combat_final_melchisedech, fin_de_partie_victoire (aucune partie courte n'arrive au combat final)");
             }
+        }
+
+        // ------------------------------------------------------------------ lot CH : les coups du Chien et du Poisson (retour de Loïc du 13 décembre)
+        /// <summary>
+        /// Lot CH : « pourquoi les attaques du chien sur les anges, c'est les crocs et la bouche bleue qui descend d'en haut du serpent ? ».
+        /// Le Chien puis le Poisson jouent de vraies cartes d'attaque : chaque coup neuf est capturé à son impact, et aucun ne doit être celui
+        /// d'une autre classe. Puis les cinq planches neuves (patte, morsure, nageoire, bulle, vague) jouées une à une : avant, impact, après.
+        /// </summary>
+        private IEnumerator LotCoupsChienPoisson(int me)
+        {
+            bool full = _c.fullGame, req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;
+            _c.fullGame = false;
+            string dir = "../coups-chien-poisson/";
+            var others = new[] { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin" };
+            var mine = new Dictionary<string, string[]> { { "chien", new[] { "patte", "morsure" } }, { "poisson", new[] { "nageoire", "bulle", "vague" } } };
+            int lastSeat = me;
+            foreach (string cls in new[] { "chien", "poisson" })
+            {
+                GameLaunch.Requested = true; GameLaunch.ClassId = cls;
+                _c.NewGame(7);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int seat = _c.Authority.Players.FirstOrDefault(p => (View(p).flow?.classId ?? "") == cls);
+                Check((View(seat).flow?.classId ?? "") == cls, "lot CH : un siège joue le " + cls + " (" + (View(seat).flow?.classId ?? "?") + ")");
+                System.Func<PlayerView, bool> ready = v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hasFlow && v.flow.combat != null && v.flow.combat.hand.Any(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0));
+                bool at = _c.AdvanceUntil(seat, ready, 8000) && !View(seat).over;
+                Check(at, "lot CH : le " + cls + " arrive en combat avec une attaque en main");
+                if (!at) continue;
+                lastSeat = seat;
+                _c.SelectSeat(seat); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                // de vraies cartes : jusqu'à trois attaques de sa main, chacune sur un ange
+                var seen = new List<string>();
+                for (int k = 0; k < 3; k++)
+                {
+                    PlayerView v = View(seat);
+                    if (v.phase != "Combat" || v.over || v.endedTurn) break;
+                    var cv = v.flow?.combat;
+                    var atk = cv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0);
+                    var foe = cv?.foes.FirstOrDefault(f => f.alive);
+                    if (atk == null || foe == null) break;
+                    Debug.Log("[CLIC] lot CH : le " + cls + " joue « " + atk.id + " »");
+                    float last = Screen.DebugLastHeroHitAt;
+                    _c.SubmitAs(PlayerIntent.Flow(seat, Deck.Rules.Flow.IntentKind.PlayCard, atk.index, foe.id, -1));
+                    float t0 = Time.realtimeSinceStartup;
+                    while (Time.realtimeSinceStartup - t0 < 3.5f)
+                    {
+                        yield return null;
+                        if (Screen.DebugLastHeroHitAt == last) continue;
+                        last = Screen.DebugLastHeroHitAt;
+                        string n = Screen.DebugLastHeroHit;
+                        if (seen.Contains(n)) continue;
+                        seen.Add(n);
+                        yield return Shot(dir + "unity_vrai_" + cls + "_" + atk.id + "_" + n + ".png", false);
+                    }
+                    yield return new WaitForSecondsRealtime(0.4f);
+                }
+                Debug.Log("[CLIC] lot CH : coups vus pour le " + cls + " : " + string.Join(", ", seen));
+                Check(seen.Count > 0 && seen.All(n => System.Array.IndexOf(mine[cls], n) >= 0), "lot CH : les cartes du " + cls + " frappent avec ses propres coups (vus : " + string.Join(", ", seen) + ")");
+                Check(!seen.Any(n => System.Array.IndexOf(others, n) >= 0), "lot CH : aucun coup d'une autre classe chez le " + cls);
+            }
+            // les cinq planches neuves, une à une, sur un ange : juste avant l'impact, à l'impact, puis ce qui reste sur la carte
+            if (View(lastSeat).phase == "Combat" && !View(lastSeat).over)
+            {
+                _forcing = true;
+                foreach (string n in new[] { "patte", "morsure", "nageoire", "bulle", "vague" })
+                {
+                    float t = Screen.DebugPlayHit(n, 12);
+                    Check(t > 0f, "lot CH : la planche « " + n + " » se joue sur un ange");
+                    if (t <= 0f) continue;
+                    float r0 = Time.realtimeSinceStartup;
+                    while (Screen.DebugNow < t - 0.07f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                    yield return Shot(dir + "unity_touche_" + n + "_1_avant.png", false);
+                    while (Screen.DebugNow < t && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                    yield return Shot(dir + "unity_touche_" + n + "_2_impact.png", false);
+                    while (Screen.DebugNow < t + 0.3f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                    yield return Shot(dir + "unity_touche_" + n + "_3_apres.png", false);
+                    Check(Screen.DebugLastHeroHit == n, "lot CH : l'impact de « " + n + " » a eu lieu (dernier : " + Screen.DebugLastHeroHit + ")");
+                    yield return new WaitForSecondsRealtime(0.9f);
+                }
+                _forcing = false;
+            }
+            else Check(false, "lot CH : plus de combat pour jouer les planches neuves");
+            GameLaunch.Requested = req0; GameLaunch.ClassId = cls0;
+            _c.fullGame = full;
+            _c.SelectSeat(me);
         }
 
         private readonly List<string> _hitsShot = new List<string>();

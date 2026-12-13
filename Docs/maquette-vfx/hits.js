@@ -144,6 +144,148 @@
   };
   INFO.feu = { nom: 'Le Feu', quoi: 'une boule de feu arrive de la gauche, éclate, et la carte flambe par le bas' };
 
+  // ---------- Chien ---------- (retour de Loïc du 13 décembre : le Chien mordait avec la gueule bleue du Serpent qui tombe d'en haut)
+  // Ses couleurs sont celles de sa carte : pelage FLESH, tache bleue autour de l'œil, oreille rouge, collier rouge à pointes jaunes, casquette à hélice.
+  const FLESH = K.FLESH, PAD = '#3b3038', TEAL = '#3f8f9a', WATER = '#c3d4e2';
+  const CLAWS = [[-60, -78], [-22, -104], [22, -104], [60, -78]];
+  // dessous de la patte : coussinet, quatre doigts (aussi l'empreinte laissée sur la carte)
+  const pawPads = (ctx, r, col, lw) => { K.shape(ctx, r, [[-44, 20], [-30, -8], [0, -16], [30, -8], [44, 20], [24, 46], [0, 38], [-24, 46]], col, lw); [[-58, -34], [-22, -62], [22, -62], [58, -34]].forEach(q => K.blob(ctx, r, q[0], q[1], 15, 19, col, lw)); };
+  const paw = (ctx, r) => {
+    K.line(ctx, r, [[0, 50], [-30, 260], [-60, 600]], 118, INK, 0.5); K.line(ctx, r, [[0, 50], [-30, 260], [-60, 600]], 106, FLESH, 0.5);   // l'avant-patte, qui sort par la gauche
+    CLAWS.forEach(q => K.shape(ctx, r, [[q[0] - 8, q[1] + 8], [q[0], q[1] - 20], [q[0] + 8, q[1] + 8]], CREAM, 3));
+    K.blob(ctx, r, 0, -8, 92, 84, FLESH, 7); pawPads(ctx, r, PAD, 3);
+  };
+  const tuft = (ctx, r, x, y, rot, a) => fade(ctx, a, () => at(ctx, x, y, rot, 1, () => K.shape(ctx, r, [[-16, 0], [0, -12], [18, -6], [6, 2], [20, 10], [-2, 9]], FLESH, 3)));
+  const PX = 285, PY = 430, PR = 1.0, PK = 1.08;   // où la patte s'abat (l'empreinte reste là)
+  H.patte = (ctx, f, r) => {
+    const px = key(f, [[0, -40], [1, 120], [2, 236], [3, PX], [4, PX + 4], [5, 180], [6, 10], [7, -260]]),
+          py = key(f, [[0, 250], [1, 300], [2, 380], [3, PY], [4, PY + 10], [5, 400], [6, 380], [7, 360]]),
+          rot = key(f, [[0, 0.45], [2, 0.85], [3, PR], [4, PR + 0.04], [6, 0.7]]), k = key(f, [[0, 0.85], [2, 0.98], [3, PK], [4, PK - 0.03], [6, 0.9]]);
+    // ce qui reste sur la carte : l'empreinte à l'encre, et quatre griffures au bout des doigts
+    if (f >= 4) fade(ctx, key(f, [[4, 1], [8, 1], [11, 0]]), () => at(ctx, PX, PY, PR, PK, () => {
+      const g = key(f, [[4, 16], [6, 44]]);
+      CLAWS.forEach(q => { const L = Math.hypot(q[0], q[1]), ux = q[0] / L, uy = q[1] / L, a = 26, b = 26 + g;
+        K.line(ctx, r, [[q[0] + ux * a, q[1] + uy * a], [q[0] + ux * b, q[1] + uy * b]], 11, INK, 0.4); K.line(ctx, r, [[q[0] + ux * (a + 3), q[1] + uy * (a + 3)], [q[0] + ux * (b - 3), q[1] + uy * (b - 3)]], 4, RED, 0.4); });
+      fade(ctx, 0.88, () => pawPads(ctx, r, INK, 0)); }));
+    if (f === 3) star(ctx, r, PX + 30, PY - 10, 1.6, YELLOW);
+    if (f === 4) star(ctx, r, PX + 30, PY - 10, 1.0, YELLOW);
+    if (f >= 3 && f <= 9) [[-2.3, 0.2], [-1.3, 1.4], [-0.4, 2.6], [0.9, 3.4], [2.2, 4.6]].forEach((q, i) => { const d = 90 + (f - 3) * (30 + i * 4); tuft(ctx, r, PX + 20 + Math.cos(q[0]) * d, PY + Math.sin(q[0]) * d + (f - 3) * (f - 3) * 2.5, q[1] + (f - 3) * 0.5, key(f, [[3, 1], [7, 1], [9, 0]])); });
+    if (f <= 6) { if (f <= 2) streaks(ctx, r, px - 120, py + 40, 170, 4, 0.3, 36); at(ctx, px, py, rot, k, () => paw(ctx, r)); }
+  };
+  INFO.patte = { nom: 'La Patte', quoi: 'la patte du chien s\'abat à plat sur la carte, y laisse son empreinte et quatre coups de griffe' };
+
+  // la tête du chien de profil, tournée vers la droite : charnière de la mâchoire en 0, 0 ; o = ouverture (radians) ; t = l'hélice qui tourne
+  const dogHead = (ctx, r, o, t) => {
+    K.shape(ctx, r, [[-120, -60], [-30, 20], [-50, 170], [-420, 240], [-460, -20]], FLESH, 7);                     // le cou
+    K.shape(ctx, r, [[-160, -40], [-112, -26], [-124, 160], [-176, 150]], RED, 6);                                // le collier
+    [-10, 40, 90, 136].forEach(y => K.shape(ctx, r, [[-166, y - 12], [-198, y], [-168, y + 12]], YELLOW, 3.5));    // ses pointes
+    K.blob(ctx, r, -60, -84, 122, 100, FLESH, 7);                                                                 // le crâne
+    // dedans de la gueule, puis la mâchoire du bas (dents vers le haut), puis le museau (dents vers le bas, truffe)
+    const lo = o * 0.55, up = -o * 0.42, rp = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+    if (o > 0.05) { K.shape(ctx, r, [[-20, -6], rp(200, -4, up), rp(170, 10, lo)], '#5a1f24', 4); at(ctx, 0, 0, lo, 1, () => K.blob(ctx, r, 104, -4, 46, 14, RED, 4)); }
+    at(ctx, 0, 0, lo, 1, () => {
+      for (let x = 40; x <= 130; x += 22) K.shape(ctx, r, [[x - 8, 2], [x, -14], [x + 8, 2]], CREAM, 2.5);
+      K.shape(ctx, r, [[146, 2], [156, -30], [166, 2]], CREAM, 3);                                                 // le croc du bas
+      K.shape(ctx, r, [[-24, -4], [150, 0], [180, 12], [166, 42], [20, 52], [-30, 32]], FLESH, 6);
+    });
+    at(ctx, 0, 0, up, 1, () => {
+      for (let x = 34; x <= 150; x += 22) K.shape(ctx, r, [[x - 8, -6], [x, 10], [x + 8, -6]], CREAM, 2.5);
+      K.shape(ctx, r, [[166, -6], [176, 30], [186, -6]], CREAM, 3);                                                // le croc du haut
+      K.shape(ctx, r, [[-50, -70], [140, -76], [204, -62], [222, -30], [206, -6], [-30, -4]], FLESH, 7);
+      K.blob(ctx, r, 150, -30, 52, 22, CREAM, 0);                                                                  // le museau clair
+      [[140, -26], [158, -18], [176, -28]].forEach(q => K.blob(ctx, r, q[0], q[1], 2.8, 2.8, INK, 0));
+      K.blob(ctx, r, 212, -54, 22, 18, INK, 0); K.blob(ctx, r, 206, -60, 6, 4, CREAM, 0);                         // la truffe
+    });
+    // l'œil dans sa tache bleue, le sourcil fâché ; l'oreille rouge qui pend
+    K.blob(ctx, r, 4, -116, 36, 32, BLUE, 4); K.blob(ctx, r, 8, -116, 16, 18, CREAM, 3); K.blob(ctx, r, 14, -114, 7, 9, INK, 0);
+    K.line(ctx, r, [[-26, -148], [34, -132]], 6, INK, 0.3);
+    K.shape(ctx, r, [[-70, -170], [-140, -160], [-180, -64], [-158, -4], [-118, -26], [-98, -110]], RED, 6);
+    // la casquette à hélice : calotte à quartiers, visière vers l'avant, hélice qui tourne
+    const cx = -66, cy = -172, dome = (a0, a1) => { const p = []; for (let k = 0; k <= 8; k++) { const a = a0 + (a1 - a0) * k / 8; p.push([cx - Math.cos(a) * 84, cy - Math.sin(a) * 74]); } return p; }, q = Math.PI / 4;
+    [[0, q, RED], [q, 2 * q, YELLOW], [2 * q, 3 * q, BLUE], [3 * q, 4 * q, RED]].forEach(w => K.shape(ctx, r, dome(w[0], w[1]).concat([[cx, cy]]), w[2], 5));
+    K.line(ctx, r, dome(0, Math.PI), 6, INK, 0.4);
+    K.shape(ctx, r, [[cx + 40, cy - 6], [cx + 150, cy + 2], [cx + 140, cy + 22], [cx + 40, cy + 16]], BLUE, 5);
+    K.line(ctx, r, [[cx, cy - 74], [cx, cy - 100]], 6, INK, 0.3);
+    const sp = Math.cos(t), w = 20 + 44 * Math.abs(sp);
+    at(ctx, cx, cy - 102, 0.12 * sp, 1, () => { K.blob(ctx, r, -w * 0.55, 0, w * 0.55, 11, YELLOW, 5); K.blob(ctx, r, w * 0.55, 0, w * 0.55, 11, RED, 5); });
+    K.blob(ctx, r, cx, cy - 102, 9, 9, CREAM, 4);
+  };
+  const BITE = [[250, 452, 0], [276, 450, 0], [302, 449, 0], [328, 449, 0], [354, 450, 0], [384, 452, 1], [258, 496, 0], [284, 498, 0], [310, 499, 0], [336, 498, 0], [366, 496, 1]];
+  H.morsure = (ctx, f, r) => {
+    const hx = key(f, [[0, -130], [1, 20], [2, 130], [3, 196], [4, 192], [5, 202], [6, 194], [7, 150], [8, -40], [9, -320]]),
+          o = key(f, [[0, 0.5], [1, 0.8], [2, 1.0], [3, 0], [6, 0.02], [7, 0.6], [8, 0.4], [9, 0.3]]),
+          rot = f === 4 ? -0.07 : f === 5 ? 0.07 : f === 6 ? -0.04 : 0, hy = 474 + (f === 4 ? -6 : f === 5 ? 6 : 0);
+    // les trous des dents, quand il lâche ; la bave qui tombe
+    if (f >= 7) fade(ctx, key(f, [[7, 1], [9, 1], [11, 0]]), () => BITE.forEach(q => { K.blob(ctx, r, q[0], q[1], q[2] ? 10 : 7, q[2] ? 13 : 9, INK, 0); if (q[2]) { K.line(ctx, r, [[q[0], q[1] + 6], [q[0] + 1, q[1] + 6 + key(f, [[7, 8], [11, 40]])]], 6, INK, 0.3); K.line(ctx, r, [[q[0], q[1] + 6], [q[0] + 1, q[1] + 4 + key(f, [[7, 8], [11, 40]])]], 3, RED, 0.3); } }));
+    if (f === 3) { star(ctx, r, 400, 470, 1.5, YELLOW); star(ctx, r, 230, 470, 0.8, YELLOW); }
+    if (f >= 4 && f <= 6) [[208, 300, -0.5], [430, 290, 0.5], [214, 650, 0.5], [436, 660, -0.5]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => { K.line(ctx, r, [[-22, -8], [22, -8]], 5, INK, 0.3); K.line(ctx, r, [[-14, 8], [14, 8]], 5, INK, 0.3); }));
+    if (f >= 4 && f <= 10) fade(ctx, key(f, [[4, 1], [10, 0]]), () => [[340, 0], [300, 1]].forEach((q, i) => { const y = 524 + (f - 4) * (26 + i * 8); K.line(ctx, r, [[q[0], 512], [q[0] + 2, y - 10]], 5, WATER, 0.3); K.blob(ctx, r, q[0] + 2, y, 8, 11, WATER, 3); }));
+    if (f <= 8) { if (f <= 2) streaks(ctx, r, hx - 140, hy - 40, 200, 4, 0, 40); at(ctx, hx, hy, rot, 1, () => dogHead(ctx, r, o, f * 1.7)); }
+  };
+  INFO.morsure = { nom: 'La Morsure', quoi: 'la tête du chien arrive de la gauche, gueule ouverte, mord la carte, la secoue et la lâche : il reste les trous des dents' };
+
+  // ---------- Poisson ---------- (il frappait avec la grosse patte verte du Crapaud)
+  // Ses couleurs sont celles de sa carte : corps rouge, queue et nageoires jaunes, eau du bocal ; le bleu canard de son cadre pour la vague.
+  const drop = (ctx, r, x, y, k) => K.shape(ctx, r, [[x, y - 14 * k], [x + 9 * k, y + 2 * k], [x + 6 * k, y + 10 * k], [x - 6 * k, y + 10 * k], [x - 9 * k, y + 2 * k]], WATER, 3);
+  const bubble = (ctx, r, x, y, R, a) => fade(ctx, a === undefined ? 1 : a, () => { fade(ctx, 0.45, () => K.blob(ctx, r, x, y, R, R, WATER, 0)); ringLine(ctx, r, x, y, R, R, Math.max(2, R * 0.05), CREAM);
+    K.line(ctx, r, K.ellipsePts(x, y, R * 0.66, R * 0.66, 8, Math.PI * 1.08, Math.PI * 1.42), Math.max(3, R * 0.1), CREAM, 0.3); K.blob(ctx, r, x + R * 0.36, y - R * 0.4, R * 0.09, R * 0.09, CREAM, 0); });
+  const fishTail = (ctx, r) => {
+    K.shape(ctx, r, [[-220, -86], [-160, -146], [-90, -134], [-80, -76]], YELLOW, 6);                                     // la nageoire du dos
+    K.shape(ctx, r, [[-300, -92], [-40, -72], [22, -34], [32, 0], [22, 34], [-40, 72], [-300, 92]], RED, 7);              // le bout du corps
+    [-210, -150, -90].forEach(x => K.line(ctx, r, [[x, -46], [x + 16, 0], [x, 46]], 3, INK, 0.3));
+    K.shape(ctx, r, [[10, 0], [120, -150], [270, -176], [206, -70], [236, 0], [206, 70], [270, 176], [120, 150]], YELLOW, 7);   // la queue
+    [[226, -146], [200, -62], [200, 62], [226, 146]].forEach(q => K.line(ctx, r, [[36, 0], q], 3, INK, 0.4));
+  };
+  const TX = 96, TY = 470, TK = 1.08;   // où la queue s'abat
+  H.nageoire = (ctx, f, r) => {
+    const rot = key(f, [[0, -1.4], [1, -1.0], [2, -0.5], [3, 0], [4, 0.05], [5, -0.3], [6, -0.85], [7, -1.3]]),
+          px = key(f, [[0, -40], [3, TX], [4, TX + 4], [6, -70], [7, -220]]), py = key(f, [[0, 390], [3, TY], [5, 440], [7, 400]]);
+    // la trace mouillée de la queue, qui coule
+    if (f >= 4) fade(ctx, key(f, [[4, 0.55], [8, 0.55], [11, 0]]), () => at(ctx, TX, TY, 0, TK, () => K.shape(ctx, r, [[60, 0], [120, -150], [270, -176], [206, -70], [236, 0], [206, 70], [270, 176], [120, 150]], WATER, 0)));
+    if (f >= 4) fade(ctx, key(f, [[4, 1], [8, 1], [11, 0]]), () => [[250, 1.0], [300, 1.5], [350, 0.8], [400, 1.2]].forEach(q => { const L = key(f, [[4, 6], [10, 110 * q[1]]]); K.line(ctx, r, [[q[0], 560], [q[0] + 2, 560 + L]], 10, INK, 0.4); K.line(ctx, r, [[q[0], 560], [q[0] + 2, 560 + L]], 6, WATER, 0.4); drop(ctx, r, q[0] + 2, 572 + L, 0.9); }));
+    if (f === 3) { star(ctx, r, 396, 470, 1.6, WATER); star(ctx, r, 396, 470, 0.8, CREAM); }
+    if (f >= 3 && f <= 9) fade(ctx, key(f, [[3, 1], [7, 1], [9, 0]]), () => [-2.6, -2.0, -1.5, -1.0, -0.5, 0.1, 0.6, -2.9, -0.2, -1.7].forEach((an, i) => { const d = 120 + (f - 3) * (34 + (i % 4) * 9); drop(ctx, r, 330 + Math.cos(an) * d, 470 + Math.sin(an) * d * 0.9 + (f - 3) * (f - 3) * 7, 1.0 + (i % 3) * 0.25); }));
+    if (f >= 5) [[260, 0], [360, 1], [310, 2]].forEach((q, i) => { const y = 600 - (f - 5 - i * 0.6) * 60; if (f - 5 >= i * 0.6 && y > 300) bubble(ctx, r, q[0] + Math.sin(f + i) * 8, y, 10 + i * 4, key(f, [[5, 1], [11, 0.3]])); });
+    if (f <= 6) { if (f <= 2) streaks(ctx, r, px - 60, py - 160, 160, 3, -0.9 + f * 0.4, 34); at(ctx, px, py, rot, TK, () => fishTail(ctx, r)); }
+  };
+  INFO.nageoire = { nom: 'La Nageoire', quoi: 'la queue jaune du poisson gifle la carte à plat ; l\'eau gicle, la trace mouillée coule' };
+
+  H.bulle = (ctx, f, r) => {
+    if (f <= 2) { const x = key(f, [[0, 40], [1, 150], [2, 262]]), y = key(f, [[0, 520], [1, 462], [2, 478]]), R = key(f, [[0, 42], [1, 64], [2, 90]]);
+      [[1, 16], [2, 10], [3, 7]].forEach(q => bubble(ctx, r, x - R - q[0] * 34, y + 18 * Math.sin(q[0] + f), q[1]));
+      at(ctx, x, y, 0, 1, () => { ctx.scale(1 + 0.06 * Math.sin(f * 2.1), 1 - 0.06 * Math.sin(f * 2.1)); bubble(ctx, r, 0, 0, R); }); }
+    if (f === 3) { star(ctx, r, CX, CY, 1.8, WATER); bubble(ctx, r, CX, CY, 70, 0.8); }
+    if (f >= 3 && f <= 5) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.1, d0 = 104 + (f - 3) * 40; K.line(ctx, r, [[CX + Math.cos(a) * d0, CY + Math.sin(a) * d0], [CX + Math.cos(a) * (d0 + 34), CY + Math.sin(a) * (d0 + 34)]], 5, INK, 0.3); }
+    if (f >= 4 && f <= 8) fade(ctx, key(f, [[4, 1], [8, 0]]), () => { for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 0.4, d = 110 + (f - 4) * 44, s = 0.5; K.line(ctx, r, K.ellipsePts(CX, CY, d, d, 4, a - s / 2, a + s / 2), 9, INK, 0.3); K.line(ctx, r, K.ellipsePts(CX, CY, d, d, 4, a - s / 2, a + s / 2), 4, CREAM, 0.3); } splat(ctx, r, CX, CY, key(f, [[4, 1.4], [8, 2.6]]), WATER, 12); });
+    if (f >= 4 && f <= 11) [[250, 640, 0], [390, 650, 1], [320, 660, 2], [280, 620, 3]].forEach((q, i) => { const g = f - 4 - i; if (g < 0) return; const y = q[1] - g * 64; if (g >= 4 || y < CT + 20) { if (g === 4) star(ctx, r, q[0], y + 64, 0.25, CREAM); return; } bubble(ctx, r, q[0] + Math.sin(g * 1.7 + i) * 10, y, 11 + (i % 2) * 6); });
+  };
+  INFO.bulle = { nom: 'La Bulle', quoi: 'une bulle arrive de la gauche en tremblant, grossit et éclate sur la carte ; des petites bulles remontent et crèvent' };
+
+  // une vague qui roule vers la droite : x = sa crête, h = sa hauteur au-dessus du bas
+  const wave = (ctx, r, x, h, base) => {
+    K.shape(ctx, r, [[x - 560, base], [x - 560, base - h * 0.34], [x - 320, base - h * 0.52], [x - 150, base - h * 0.84], [x - 40, base - h], [x + 56, base - h * 0.96], [x + 100, base - h * 0.8], [x + 74, base - h * 0.66], [x + 30, base - h * 0.74], [x - 4, base - h * 0.56], [x + 34, base - h * 0.28], [x + 70, base]], TEAL, 7);
+    K.shape(ctx, r, [[x - 120, base - h * 0.78], [x - 30, base - h * 0.9], [x + 30, base - h * 0.74], [x - 4, base - h * 0.56], [x + 20, base - h * 0.3], [x - 60, base - h * 0.4]], WATER, 0);
+    [0.25, 0.45].forEach(t => K.line(ctx, r, [[x - 500, base - h * t], [x - 300, base - h * (t + 0.12)], [x - 140, base - h * (t + 0.28)]], 3, INK, 1.5));
+    [[-150, 0.86, 22], [-90, 0.95, 26], [-30, 1.01, 28], [36, 0.98, 24], [86, 0.84, 20], [80, 0.7, 14]].forEach(q => K.blob(ctx, r, x + q[0], base - h * q[1], q[2], q[2] * 0.8, CREAM, 4));
+  };
+  H.vague = (ctx, f, r) => {
+    const base = CB + 70;
+    if (f <= 2) wave(ctx, r, key(f, [[0, 40], [1, 160], [2, 262]]), key(f, [[0, 300], [1, 390], [2, 450]]), base);
+    if (f === 3) { wave(ctx, r, 330, 280, base); star(ctx, r, 330, 360, 1.9, WATER); star(ctx, r, 330, 360, 1.0, CREAM); }
+    if (f >= 3 && f <= 8) fade(ctx, key(f, [[3, 1], [6, 1], [8, 0]]), () => [[-2.7, 1], [-2.2, 1.2], [-1.8, 0.9], [-1.3, 1.3], [-0.8, 1.0], [-0.4, 1.2], [-2.0, 0.8], [-1.0, 0.8]].forEach((q, i) => { const d = 140 + (f - 3) * 46 * q[1]; drop(ctx, r, 330 + Math.cos(q[0]) * d, 360 + Math.sin(q[0]) * d + (f - 3) * (f - 3) * 9, 1.1 + (i % 3) * 0.2); }));
+    if (f >= 4) fade(ctx, key(f, [[4, 1], [8, 1], [11, 0]]), () => {
+      // l'eau retombe en filets qui ondulent, l'écume glisse sur la carte, puis la flaque se retire
+      const lv = key(f, [[4, 150], [6, 110], [9, 60], [11, 40]]), env = x => Math.max(0, Math.sin(Math.PI * (x - 120) / 400));
+      fade(ctx, 0.85, () => { for (let i = 0; i < 5; i++) { const x = 228 + i * 46, top = key(f, [[4, CT + 10], [7, CT + 120], [10, CB - 160]]) + ((i * 37) % 5) * 14, bot = CB - lv * env(x) + 10;
+        if (bot - top < 30) continue; const pts = [[x, top], [x + 7 * Math.sin(f + i), (top * 2 + bot) / 3], [x - 6 * Math.sin(f + i), (top + bot * 2) / 3], [x + 2, bot]];
+        K.line(ctx, r, pts, 13, INK, 1.5); K.line(ctx, r, pts, 8, WATER, 1.5); K.blob(ctx, r, x, top, 7, 6, WATER, 3); } });
+      const pool = [[110, CB + 36]]; for (let k = 0; k <= 16; k++) { const x = 120 + k * 25; pool.push([x, CB - lv * env(x) + 6 * Math.sin(k * 1.3 + f)]); } pool.push([530, CB + 36]);
+      K.shape(ctx, r, pool, TEAL, 6); K.line(ctx, r, pool.slice(3, 15).map(q => [q[0], q[1] + 22 + lv * 0.15]), 3, WATER, 1.5);
+      [[170, 0.6], [230, 0.9], [300, 1], [370, 0.9], [440, 0.6]].forEach((q, i) => K.blob(ctx, r, q[0], CB - lv * env(q[0]) - 4 + (i % 2) * 6, 22 * q[1], 13 * q[1], CREAM, 4));
+      if (f <= 8) [[250, 330], [330, 300], [400, 350], [290, 390], [370, 420]].forEach((q, i) => K.blob(ctx, r, q[0], q[1] + (f - 4) * 34, 16 - i * 1.5, 11 - i, CREAM, 3)); });
+  };
+  INFO.vague = { nom: 'La Vague', quoi: 'une vague roule depuis la gauche, se brise sur la carte en gerbe d\'écume, puis l\'eau retombe et se retire' };
+
   // ---------- Pour tous ----------
   H.coup = (ctx, f, r) => {
     if (f <= 2) { streaks(ctx, r, 120 + f * 60, CY, 170, 5, 0, 30); K.blob(ctx, r, 150 + f * 70, CY, 30 + f * 6, 26 + f * 5, INK, 0); }
