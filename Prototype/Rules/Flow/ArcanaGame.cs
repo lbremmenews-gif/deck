@@ -135,11 +135,13 @@ namespace Deck.Rules.Flow
             if (Started || N == 0) return;
             Started = true;
             foreach (HeroLoadout l in Run.Party) l.Gold = Opt.StartGold;
+            Run.Plate = Opt.Plate && Opt.Grid;   // « Finis ton assiette » (ArcanaGame.Plate.cs)
             if (ForcedPossessed >= 0 && ForcedPossessed < N) Run.SetPossessed(ForcedPossessed); else Run.PickPossessed();
             Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             for (int i = 0; i < N; i++)
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");
             Jingle("jingle_possession");
+            PlateStart();
             InitClues();
             InitCouncil();
             // L'Enlèvement n'arrive qu'à peu près une partie sur cinq : s'il est dû, l'ovni passe dans la première moitié de la partie.
@@ -465,7 +467,7 @@ namespace Deck.Rules.Flow
             {
                 case IntentKind.PlayCard: ok = hero != BossId && k.Play(hero, it.a, it.b, it.c); break;
                 case IntentKind.EndTurn: ok = hero != BossId && EndTurnOf(k, it.player, hero); break;
-                case IntentKind.UseVoice: ok = hero != BossId && it.a >= 0 && it.a <= (int)ShadowOp.Malefice && k.UseVoice(hero, (ShadowOp)it.a, it.b); if (ok) NoteVoice(it.player, 1); break;
+                case IntentKind.UseVoice: ok = hero != BossId && it.a >= 0 && it.a <= (int)(PlateOn ? ShadowOp.MauvaisOeil : ShadowOp.Malefice) && k.UseVoice(hero, (ShadowOp)it.a, it.b); if (ok) NoteVoice(it.player, 1); break;
                 case IntentKind.UseFiole: ok = hero != BossId && k.UseFiole(hero, it.a, it.b); break;
                 case IntentKind.BossPlay: ok = hero == BossId && k.BossPlayCard(it.a, it.b, it.c == 1); break;
                 case IntentKind.BossCommit: ok = hero == BossId && k.BossCommit(); break;
@@ -503,6 +505,7 @@ namespace Deck.Rules.Flow
                 // Son tour finit tout seul avec celui du dernier héros libre ; s'il n'en reste aucun, il le finit lui-même.
                 if (h.Jailed > 0 && k.Heroes.Any(x => x != h && x.Alive && !x.Ended && x.Jailed == 0)) return false;
                 int voices = h.Voices;
+                if (st == BotStyle.Traitre && k == Combat) PlateBot(k, h, rng);   // « Finis ton assiette » : ses Bêtises de combat
                 if (!ArcanaBot.PlayOne(k, hero, st, rng)) EndTurnOf(k, seat, hero);
                 if (h.Voices < voices) NoteVoice(seat, voices - h.Voices);
                 Pump();
@@ -575,6 +578,7 @@ namespace Deck.Rules.Flow
             if (k == null) return;
             if (Duel != null) PumpDuel();
             else foreach (ArcanaEvent e in k.Drain()) PumpEvent(k, e);
+            PlateLog(k); PlateAnnounce();
             if (k.Over && Phase == FlowPhase.Combat) EndCombat();
         }
 
@@ -844,8 +848,8 @@ namespace Deck.Rules.Flow
             if (BestRound > 0)
                 list.Add(new AwardV { key = "meilleur_tour", title = "LE MEILLEUR TOUR", player = -1, amount = BestRound, text = "La table : " + BestRound + " dégâts en un seul tour." });
             if (Run.Possessed >= 0)
-                list.Add(new AwardV { key = "pretre", title = "L'ORDONNÉ", player = Run.Possessed, amount = Run.DimeGauge,
-                    text = Name(Run.Possessed) + " : Dîme à " + Run.DimeGauge + (DevilBoughtHost ? ", place achetée au Diable."
+                list.Add(new AwardV { key = "pretre", title = PlateOn ? "LA CUILLÈRE" : "L'ORDONNÉ", player = Run.Possessed, amount = Run.DimeGauge,
+                    text = Name(Run.Possessed) + (PlateOn ? " : " + Run.Spoons.Count + " cuillère" + (Run.Spoons.Count > 1 ? "s" : "") + " dans l'assiette" : " : Dîme à " + Run.DimeGauge) + (DevilBoughtHost ? ", place achetée au Diable."
                         : Run.Exorcisms > 0 ? ", " + Run.Exorcisms + " délivrance" + (Run.Exorcisms > 1 ? "s" : "") + " avant lui." : ", jamais pris.") });
             return list;
         }
@@ -1501,6 +1505,7 @@ namespace Deck.Rules.Flow
             else if (r.WasPossessed)
             {
                 lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech. Il en sort. La table souffle et se soigne.");
+                if (PlateOn && Run.LastSpat > 0) lines.Add("Melchisédech recrache " + Run.LastSpat + " cuillère" + (Run.LastSpat > 1 ? "s" : "") + ". Il en reste " + Run.Spoons.Count + " dans son assiette.");
                 lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
@@ -1509,7 +1514,7 @@ namespace Deck.Rules.Flow
             }
             else
             {
-                lines.Add(Run.Party[r.Accused].Name + " n'avait rien mangé. Il reçoit l'Opprobre, et la Dîme monte.");
+                lines.Add(Run.Party[r.Accused].Name + " n'avait rien mangé. Il reçoit l'Opprobre" + (PlateOn ? ", et Melchisédech mange une cuillère : l'Agneau." : ", et la Dîme monte."));
                 Narrate("tribunal_erreur");
             }
             Jingle("jingle_verdict");
@@ -1532,13 +1537,14 @@ namespace Deck.Rules.Flow
             {
                 c.focus = r.Accused; c.stamp = "DÉLIVRÉ"; c.verdict = "C'était lui.";
                 c.rest.Add("Il en sort. La table souffle et se soigne.");
+                if (PlateOn && Run.LastSpat > 0) c.rest.Add("Melchisédech recrache " + Run.LastSpat + " cuillère" + (Run.LastSpat > 1 ? "s" : "") + ".");
                 c.rest.Add("Mais Melchisédech est entré dans une autre âme.");
             }
             else
             {
                 c.focus = r.Accused; c.stamp = "INNOCENT"; c.verdict = "Ce n'était pas lui.";
                 if (Cat.Cards.TryGetValue("opprobre", out ArcanaCard cd)) c.gifts.Add(new GiftV { player = r.Accused, kind = "carte", id = cd.Id, name = cd.Name, text = "Une Malédiction dans son deck." });
-                c.rest.Add("La Dîme monte.");
+                c.rest.Add(PlateOn ? "Melchisédech mange une cuillère : l'Agneau." : "La Dîme monte.");
             }
             if (r.Abstentions > 0) c.rest.Add("Fiches blanches : " + r.Abstentions + ".");
             foreach (string l in lines) if (l.StartsWith("Les fiches de la Taupe")) c.rest.Add("Les fiches de la Taupe ne valent plus rien : on les brûle.");
@@ -1566,6 +1572,13 @@ namespace Deck.Rules.Flow
         // ================= Intentions =================
 
         public bool Apply(FlowIntent it)
+        {
+            bool ok = ApplyCore(it);
+            if (ok) PlateAnnounce();   // l'assiette est publique : chaque cuillère se dit à la table
+            return ok;
+        }
+
+        private bool ApplyCore(FlowIntent it)
         {
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
@@ -1882,6 +1895,7 @@ namespace Deck.Rules.Flow
             if (!Started || seat < 0 || seat >= N) return v;
             HeroLoadout me = Run.Party[seat];
             bool poss = seat == Run.Possessed;
+            FillPlate(v, seat);
             v.possessed = poss; v.gold = me.Gold; v.hp = me.Hp; v.maxHp = Run.MaxHpOf(seat); v.classId = me.ClassId;
             v.voiceChat = Phase == FlowPhase.Tribunal || Phase == FlowPhase.Trial || Phase == FlowPhase.Council || (Phase == FlowPhase.Event && _ev != null && _ev.Vocal);
             for (int i = 0; i < N; i++)
@@ -2050,6 +2064,7 @@ namespace Deck.Rules.Flow
                 // tentait un achat refusé à l'hôtel et repartait aussitôt, sans rien acheter ni passer au Manchot (vu au Sim le 10 décembre)
                 s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat && !GridOn;
                 if (Run.Objective != null && Phase == FlowPhase.Combat) { s.objectiveName = Run.Objective.Name; s.objectiveText = Run.Objective.Text; }
+                if (PlateOn) { FillPlateSecret(s, seat); s.finalNotes.AddRange(Run.FinalLoadout().Notes); return v; }
                 List<PossessedBuy> open = Run.Shop();
                 int idx = 0;
                 foreach (PossessedBuy b in Cat.Buys.Values)
@@ -2121,8 +2136,16 @@ namespace Deck.Rules.Flow
                 if (h.Possessed)
                 {
                     c.voices = h.Voices;
+                    // « Finis ton assiette » : plus de Voix, les deux Bêtises de combat (index 5 la Ronce, 6 le Mauvais Œil), sur un héros
+                    if (PlateOn && k.PlateMode)
+                        foreach (ShadowOp op in new[] { ShadowOp.Ronce, ShadowOp.MauvaisOeil })
+                        {
+                            List<int> aims = k.VoiceTargets(op);
+                            int bet = op == ShadowOp.Ronce ? BetiseRonce : BetiseOeil;
+                            c.voiceOptions.Add(new OptionV { index = (int)op, label = BetiseNames[bet], text = BetiseText(bet), allowed = h.Voices > 0 && aims.Count > 0, targets = aims });
+                        }
                     // chaque Voix dit ce qu'elle peut viser (des anges ou des héros) : l'écran ne propose que ces cibles
-                    for (int i = 0; i < FlowContent.VoiceNames.Length; i++)
+                    else for (int i = 0; i < FlowContent.VoiceNames.Length; i++)
                     {
                         List<int> aims = k.VoiceTargets((ShadowOp)i);
                         c.voiceOptions.Add(new OptionV { index = i, label = FlowContent.VoiceNames[i], text = FlowContent.VoiceTexts[i], allowed = h.Voices > 0 && aims.Count > 0, targets = aims });

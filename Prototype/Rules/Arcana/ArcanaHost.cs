@@ -128,6 +128,9 @@ namespace Deck.Rules.Arcana
                     break;
                 case MoveOp.Veil:
                     break;   // déjà fait au moment où la carte a été posée
+                case MoveOp.Bramble:
+                    BrambleMove(f, m);
+                    break;
                 case MoveOp.Scorch:
                     foreach (HeroUnit h in AliveHeroes.ToList()) h.Burn += m.Amount;
                     Emit(AEvent.Cursed, actor: f.Id, amount: m.Amount, vfx: "brulure_heros", text: f.Name + " passe la langue sur la table : " + m.Amount + " Brûlures sur chaque héros.");
@@ -245,6 +248,7 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Eel: return "va devenir Glissant (" + m.Amount + ")";
                 case MoveOp.Hunt: return "va faire de " + who + " sa Proie (+" + m.Amount + " par coup)";
                 case MoveOp.Fetch: return "va rejouer la carte posée juste avant";
+                case MoveOp.Bramble: return "va semer " + m.Amount + " Ronce" + (m.Amount > 1 ? "s" : "") + " dans la pioche de chaque héros";
                 default: return null;
             }
         }
@@ -292,6 +296,9 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Fetch:
                     title = "Rapporte";
                     return name + " va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.";
+                case MoveOp.Bramble:
+                    title = "Roncier";
+                    return name + " va semer " + m.Amount + " Ronce" + (m.Amount > 1 ? "s" : "") + " dans la pioche de chaque héros. Une Ronce en main à la fin du tour fait perdre " + B.RonceHpLoss + " PV ; on l'arrache pour " + B.RonceCost + " énergie.";
                 default: return null;
             }
         }

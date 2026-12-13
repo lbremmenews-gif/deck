@@ -151,12 +151,15 @@ namespace Deck.Rules.Flow
         public bool Backrooms = true;
         /// « Le Jugement » : une fois par étage de la grande carte (sauf l'étage du tribunal), la table désigne qui elle juge. Faux : jamais.
         public bool Judgement = true;
+        /// « Finis ton assiette » (refonte du possédé du 13 décembre, sur la grande carte) : Bêtises, assiette, Faim et Murmure à la place
+        /// des objectifs, de la Dîme, des Voix et du Conseil (ArcanaGame.Plate.cs, Arcana/ArcanaPlate.cs). Faux : le possédé d'avant.
+        public bool Plate;
 
         /// La grande carte : plus de chapitres, une carte de cases face cachée, un Chef et sa Lanterne (ArcanaGame.Map.cs).
         public bool Grid;
         public GrandMapRules Map = new GrandMapRules();
         public static FlowOptions Full() => new FlowOptions();
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Plate = true, Council = false };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -636,6 +639,19 @@ namespace Deck.Rules.Flow
         public List<string> seals = new List<string>();
         public List<string> pending = new List<string>();
         public List<string> finalNotes = new List<string>();
+        // « Finis ton assiette » (plate) : l'assiette de Melchisédech, les quatre Bêtises, la Faim et le Murmure (ArcanaGame.Plate.cs).
+        // Les anciens champs (dime, objectif, boutique) restent vides.
+        public bool plate;
+        public int spoons, plateSize;     // l'assiette : cuillères mangées, places (12)
+        public int floorSpoons, hunger;   // la Faim : cuillères mangées à cet étage, et combien il en veut par étage
+        public bool hungry;               // s'il n'en mange pas assez d'ici la Porte de cet étage, il fera un caprice (un vrai indice crié à la table)
+        public string rules = "";         // la règle du possédé, en une page
+        public List<BetiseV> betises = new List<BetiseV>();
+        public bool betiseReady;          // une Bêtise est faisable maintenant : le bouton de l'onglet sombre rougeoie
+        public string whisper = "";       // le Murmure : la bulle rouge (vide : rien à souffler)
+        public int whisperBetise = -1;    // la Bêtise soufflée (ArcanaGame.Betise*), -1 : un simple rappel
+        public int whisperTarget = -1;    // en combat : l'id du héros soufflé ; sur la carte : la direction (Piège) ; -1 sinon
+        public List<SpoonV> spoonList = new List<SpoonV>();   // ce qu'il a déjà mangé, dans l'ordre
     }
 
     [Serializable]
@@ -902,6 +918,9 @@ namespace Deck.Rules.Flow
         public bool lastChapter;
         public int dime;
         public int dimeMax;
+        public bool plate;                // « Finis ton assiette » : dime et dimeMax sont l'assiette publique de Melchisédech (cuillères sur 12)
+        public List<int> cleared = new List<int>();     // les sièges qu'un caprice de Melchisédech a innocentés (publics, vrais)
+        public List<SpoonV> repas = new List<SpoonV>(); // le Repas : au combat final (et à la fin), chaque cuillère, montrée à toute la table
         public bool possessed;            // toi, maintenant
         public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;

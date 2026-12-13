@@ -159,6 +159,7 @@ namespace Deck.Rules.Arcana
             if (t.Jailed > 0) return;
             if (SlipAway(f, t, amount)) return;
             if (amount > 0) amount += PreyExtra(f, t);   // la Proie de Melchisédech (carte du Chien)
+            if (amount > 0 && t.EvilEyeRound == Round) amount = amount * (100 + B.EvilEyePercent) / 100;   // le Mauvais Œil
             HeroUnit holder = Holder(t);
             if (holder != null && amount - Math.Min(t.Armor, amount) - (t.Familiar?.Hp ?? 0) >= t.Hp)
             {
@@ -204,6 +205,8 @@ namespace Deck.Rules.Arcana
         {
             HeroUnit h = Hero(heroId);
             if (Over || Announcing || h == null || !h.Possessed || h.Voices <= 0 || !h.Alive) return false;
+            if (PlateMode) return PlateVoice(h, op, targetId);
+            if (op > ShadowOp.Malefice) return false;
             if (VoiceShieldRound == Round)
             {
                 h.Voices--;
@@ -220,7 +223,7 @@ namespace Deck.Rules.Arcana
 
         private void ShadowMove()
         {
-            var ops = (ShadowOp[])Enum.GetValues(typeof(ShadowOp));
+            var ops = ((ShadowOp[])Enum.GetValues(typeof(ShadowOp))).Where(o => o <= ShadowOp.Malefice).ToArray();   // les anges n'ont que les cinq Voix
             for (int tries = 0; tries < 6; tries++)
             {
                 ShadowOp op = ops[Rng.Next(ops.Length)];
@@ -246,6 +249,10 @@ namespace Deck.Rules.Arcana
                 case ShadowOp.Grippe:
                 case ShadowOp.Malefice:
                     return Heroes.Where(h => h.Alive).Select(h => h.Id).ToList();
+                case ShadowOp.Ronce:
+                case ShadowOp.MauvaisOeil:
+                    // les Bêtises de « Finis ton assiette » : n'importe quel héros debout, le possédé compris (pour brouiller les pistes)
+                    return PlateMode && PlateLeft.Contains(op) ? Heroes.Where(h => h.Alive).Select(h => h.Id).ToList() : new List<int>();
             }
             return new List<int>();
         }

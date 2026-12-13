@@ -18,6 +18,8 @@ namespace Deck.Rules.Arcana
         /// Le siège (index dans la partie) du joueur qui tient Melchisédech.
         public int Player = -1;
         public int HpPercent = 100;
+        /// Les PV de base de Melchisédech (0 : Balance.FinalHp). « Finis ton assiette » : Balance.PlateFinalHp.
+        public int BaseHp;
         /// Difficulté du chapitre final (100 pour la partie courte).
         public int TierHpPercent = 100;
         public int TierDamagePercent = 100;
@@ -77,7 +79,7 @@ namespace Deck.Rules.Arcana
         public static int FinalBossHp(Balance b, int heroes, BossLoadout bl)
         {
             int n = Math.Max(1, Math.Min(4, heroes));
-            return Math.Max(1, b.FinalHp * b.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * b.FoeHpPercent / 100);
+            return Math.Max(1, (bl.BaseHp > 0 ? bl.BaseHp : b.FinalHp) * b.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * b.FoeHpPercent / 100);
         }
 
         /// Le combat final : les héros (sans le possédé) contre Melchisédech, tenu par le possédé.
@@ -181,6 +183,12 @@ namespace Deck.Rules.Arcana
             else if (s.VeilAll) hidden = true;
             else if (hidden) s.HiddenLeft--;
             int target = c.NeedsTarget ? targetHeroId : -1;
+            if (c.VictimClass != null)
+            {
+                // une carte cuillère : elle vise le héros que le possédé a puni ; s'il n'est plus là, quelqu'un d'autre
+                target = VictimOf(c);
+                if (target < 0) target = FreeHeroes.OrderBy(_ => Rng.Next(1000)).Select(x => x.Id).DefaultIfEmpty(-1).First();
+            }
             var play = new BossPlay { Card = c, Target = target, Hidden = hidden };
             s.Committed.Add(play);
             string txt = "Melchisédech annonce « " + c.Name + " » : " + PlayText(play) + ".";
@@ -233,6 +241,7 @@ namespace Deck.Rules.Arcana
             bool sees = h.Has(PassiveKind.RevealIntents);
             int total = 0;
             foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees);
+            if (h.EvilEyeRound == Round) total = total * (100 + B.EvilEyePercent) / 100;   // le Mauvais Œil
             return total;
         }
 
@@ -240,6 +249,14 @@ namespace Deck.Rules.Arcana
         private int HiddenGuess(FoeUnit f) => Math.Max(4, FoeHit(f, 8));
 
         /// Le texte d'une carte posée (la Balle du Chien dit ce qu'elle rapporte).
+        /// Le héros debout que vise une carte cuillère (sa classe), -1 s'il n'est plus là (ou s'il tient Melchisédech).
+        public int VictimOf(BossCard c)
+        {
+            if (c?.VictimClass == null) return -1;
+            HeroUnit v = Heroes.FirstOrDefault(h => h.Alive && h.Class?.Id == c.VictimClass && h.Jailed <= 0);
+            return v?.Id ?? -1;
+        }
+
         public string PlayText(BossPlay p)
         {
             if (p.Card.Move.Op != MoveOp.Fetch) return MoveText(Boss.Unit, p.Card.Move, p.Target);
