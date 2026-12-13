@@ -7019,8 +7019,8 @@ namespace Deck.UI
             yield return Click(Screen.DebugTargetStage("grid:conteste"));
             yield return new WaitForSecondsRealtime(0.5f);
             var c1 = View(loyal).flow.grid.contest;
-            Check(c1 != null && !c1.lied && c1.by == loyal && c1.ball == read && run.Party[loyal].Hp == System.Math.Max(1, hp0 - game.ContestHurt),
-                "lot TC : le second clic conteste ; le Chef avait dit vrai, le contestataire perd " + game.ContestHurt + " PV (" + hp0 + " → " + run.Party[loyal].Hp + ")");
+            Check(c1 != null && !c1.lied && c1.by == loyal && c1.ball == read && run.Party[loyal].Hp == System.Math.Max(1, hp0 - Deck.Rules.Flow.ArcanaGame.ContestHurt),
+                "lot TC : le second clic conteste ; le Chef avait dit vrai, le contestataire perd " + Deck.Rules.Flow.ArcanaGame.ContestHurt + " PV (" + hp0 + " → " + run.Party[loyal].Hp + ")");
             Settle(); yield return new WaitForSecondsRealtime(0.5f);
             Check(Screen.DebugContestCard && Screen.DebugContestBall == read, "lot TC : la scène « Je conteste ! » montre la boule à toute la table (" + Screen.DebugContestBall + " pas)");
             { float ts = Time.realtimeSinceStartup; while (!Screen.DebugContestStamped && Time.realtimeSinceStartup - ts < 4f) yield return null; }
