@@ -58,9 +58,7 @@ namespace Deck.Rules.Arcana
         Gobble, Swallow, Knife,
         /// Refonte du 10 décembre (La Longue Nuit du Hibou) : FreeKept, ses cartes Veille en main ne coûtent rien ce tour ;
         /// AgeKept, ses cartes Veille en main gagnent Amount tours (comme si elles étaient restées en main plus longtemps).
-        FreeKept, AgeKept,
-        /// « Finis ton assiette » : la Ronce. Uproot : la carte jouée quitte le deck pour de bon (on l'arrache).
-        Uproot
+        FreeKept, AgeKept
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -210,11 +208,14 @@ namespace Deck.Rules.Arcana
         /// DarkBubble : une bulle de Amount sur un héros, qui éclate à la fin de son prochain tour. Eel : Glissant Amount (les prochaines Attaques ratent).
         /// Hunt : un héros devient la Proie (chaque coup lui fait +Amount). Fetch : rejoue la carte posée juste avant.
         Shell, Anvil, Steal, Pawn, Swoop, Veil, Scorch, Bellows, DarkBubble, Eel, Hunt, Fetch,
-        /// « Finis ton assiette » (13 décembre) : le Roncier, carte cuillère de Melchisédech. Amount Ronce(s) sur la pioche de chaque héros.
-        Bramble }
+        /// Les trois yeux de Melchisédech au combat final (refonte du possédé du 13 décembre, ArcanaEyes.cs). Glare : l'Œil qui frappe,
+        /// ce tour-ci ses coups font double dégâts au héros visé (posé dès l'annonce). Mend : l'Œil qui réveille, lui ou l'ange le plus
+        /// blessé à ses côtés regagne Amount % de la vie qu'il a perdue.
+        Glare, Mend }
 
-    /// Les Voix du possédé (anciennes règles) ; Ronce et MauvaisOeil : les deux Bêtises de combat de « Finis ton assiette » (ArcanaPlate.cs).
-    public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice, Ronce, MauvaisOeil }
+    /// Les Voix du possédé (anciennes règles) ; OeilFrappe et OeilReveil : les deux yeux de Melchisédech qui s'ouvrent en combat
+    /// (refonte du possédé du 13 décembre, ArcanaEyes.cs).
+    public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice, OeilFrappe, OeilReveil }
 
     public sealed class Move
     {
@@ -268,8 +269,8 @@ namespace Deck.Rules.Arcana
         public string Flavor;
         /// Carte d'hôte : la classe du héros que Melchisédech porte quand il a cette carte (null : une carte à lui).
         public string HostClass;
-        /// Carte cuillère (« Finis ton assiette ») qui vise toujours le même héros : la classe de sa victime (null : aucune).
-        public string VictimClass;
+        /// Gardée en main d'un tour à l'autre jusqu'à ce qu'il la joue, sans compter dans sa main (les yeux du combat final).
+        public bool Retain;
     }
 
     public enum BuyKind { Benir, Aiguiser, Renfort, Sacre, Voix, SceauChair, SceauColere, SceauHate, SceauTrone, SceauSilence }
@@ -463,18 +464,14 @@ namespace Deck.Rules.Arcana
         public int LoucheOfferPercent = 22;
         public int AccordOfferPercent = 18;
         public int VoiceCharges = 3;
-        /// « Finis ton assiette » (refonte du possédé, 13 décembre, ArcanaPlate.cs). L'assiette de Melchisédech a PlateSize places ;
-        /// il veut HungerSpoons cuillères par étage (sinon caprice). La Ronce coûte RonceCost à arracher et fait perdre RonceHpLoss PV
-        /// en fin de tour si elle est en main. Le Mauvais Œil : +EvilEyePercent % aux coups d'ange sur le héros visé, ce tour-là.
-        /// Démasqué : Melchisédech recrache SpitPercent % de ses cuillères (arrondi au-dessus). La Cène : CeneBread PV par morceau,
-        /// CenePoison PV de moins pour le morceau empoisonné.
-        public int PlateSize = 12, HungerSpoons = 2, RonceCost = 1, RonceHpLoss = 3, EvilEyePercent = 50, SpitPercent = 50;
+        /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, ArcanaEyes.cs). L'Œil qui frappe : +EvilEyePercent % aux coups
+        /// sur le héros visé, ce tour-là (100 : double dégâts). L'Œil qui réveille : l'ange visé regagne WakePercent % de la vie qu'il a perdue.
+        /// La Cène : CeneBread PV par morceau de pain, CenePoison PV de moins pour le morceau empoisonné.
+        public int EvilEyePercent = 100, WakePercent = 50;
         public int CeneBread = 6, CenePoison = 6;
-        /// Les PV de base de Melchisédech dans « Finis ton assiette » (FinalHp sinon) : sans Règne ni Dîme, il entre plus gros, et ses cuillères font le reste.
-        public int PlateFinalHp = 800;
-        /// Les cartes cuillères de Melchisédech (0 énergie, Mue) : Ronces semées par le Roncier, Force d'« Il se ressert », PV du Dessert,
-        /// dégâts (par coup, deux coups) d'« Une cuillère pour… », dégâts de l'Agneau.
-        public int SpoonBramble = 1, SpoonForce = 2, DessertHeal = 120, SpoonHit = 9, LambHit = 22;
+        /// Les PV de base de Melchisédech avec les trois yeux (FinalHp sinon) : plus de Règne, d'Alliance, de Dîme ni de Sceaux ;
+        /// à la place, les yeux qui lui restent, dans sa main dès le premier tour.
+        public int EyesFinalHp = 900;
         /// L'Assaut général (l'ancien « Grand Arcane ») : dès qu'un ange a été marqué par tous les héros debout,
         /// il perd AssaultPercent % de ses PV max (AssaultBossPercent pour un boss), il est sonné un tour (un boss est Affaibli
         /// ArcaneWeakTurns tours), et chaque héros debout pioche AssaultDraw carte. Les Marques restent ; il faut le marquer à nouveau.

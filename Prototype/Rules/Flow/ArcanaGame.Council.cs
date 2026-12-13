@@ -85,8 +85,8 @@ namespace Deck.Rules.Flow
         {
             if (CouncilOn) { StartCouncil(); return; }
             // la grande carte sans Conseil : on remonte sur la carte (l'étage suivant), sans hôtel d'entre deux chapitres.
-            // « Finis ton assiette » : le Conseil n'existe plus, ses Atouts se trouvent derrière la Porte.
-            if (GridOn) { if (PlateOn) DoorAtouts(); BackToMap(); return; }
+            // les trois yeux : le Conseil n'existe plus, ses Atouts se trouvent derrière la Porte.
+            if (GridOn) { if (EyesOn) DoorAtouts(); BackToMap(); return; }
             StartHotel(true);
         }
 

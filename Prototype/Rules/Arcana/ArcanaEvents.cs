@@ -154,8 +154,8 @@ namespace Deck.Rules.Arcana
         /// PRIVÉ, jamais montré à la table : le joueur qui a gâché ou réduit la récompense (-1 si personne, ou si c'était un accident).
         /// Sert aux indices (miettes) et aux robots.
         public int SpoiledBy = -1;
-        /// « Finis ton assiette » : le possédé jugé (le Jugement) fait recracher ces cuillères à Melchisédech.
-        public int Spat;
+        /// Les trois yeux : l'œil que Melchisédech a perdu quand le Jugement a démasqué le possédé (-1 : aucun).
+        public int EyeBurst = -1;
         /// « L'Offrande » : combien ont gardé (public), sans dire qui.
         public int Kept;
         /// L'enquête : nombre de pistes vraies que toute la table lit. Le déroulé (fil des indices) les écrit.
@@ -239,8 +239,8 @@ namespace Deck.Rules.Arcana
                 if (ev.Spoiled != null)
                 {
                     // La confiance : le possédé désigné peut gâcher (ça lui coûte de la Dîme) ; un honnête échoue parfois aussi.
-                    bool betray = o.Designated == Possessed && vote.Spoil && (Plate || Dime >= Catalog.Balance.SpoilCost);
-                    if (betray) { if (Plate) EatSpoon(SpoonFond, -1); else Dime -= Catalog.Balance.SpoilCost; o.SpoiledBy = Possessed; }
+                    bool betray = o.Designated == Possessed && vote.Spoil && (Eyes || Dime >= Catalog.Balance.SpoilCost);   // les trois yeux : gratuit
+                    if (betray) { if (!Eyes) Dime -= Catalog.Balance.SpoilCost; o.SpoiledBy = Possessed; }
                     if (betray || Rng.Next(100) < ev.MishapPercent) { opt = ev.Spoiled; o.Spoiled = true; }
                 }
             }
@@ -305,7 +305,7 @@ namespace Deck.Rules.Arcana
                 // Rien de public ne dit si le dénoncé était possédé : seule la bourse secrète bouge, et lui seul le sait.
                 bool was = i == Possessed;
                 o.Lines.Add(Party[i].Name + " a été dénoncé " + tally[i] + " fois : une Malédiction (Stigmate) entre dans son deck.");
-                if (Plate) continue;   // « Finis ton assiette » : plus de bourse secrète (l'assiette est publique, elle trahirait le dénoncé)
+                if (Eyes) continue;   // les trois yeux : plus de bourse secrète
                 if (was) Dime = Math.Max(0, Dime - 1); else if (Possessed >= 0) Dime++;
                 o.Lines.Add("Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'était un innocent, elle en gagne 1. Le guichet ne dit pas lequel.");
                 if (Possessed >= 0)
@@ -366,7 +366,7 @@ namespace Deck.Rules.Arcana
                 case EvOp.CurseAll: foreach (HeroLoadout p in Party) p.Deck.Add(new CardInst { Def = Catalog.Cards[fx.CardId ?? "stigmate"] }); break;
                 case EvOp.GoldAll: foreach (HeroLoadout p in Party) p.Gold = Math.Max(0, p.Gold + fx.Amount); break;
                 case EvOp.Dime:
-                    if (Plate) { for (int i = 0; i < fx.Amount; i++) EatSpoon(SpoonMiette, -1); break; }   // « Finis ton assiette » : des miettes pour Melchisédech
+                    if (Eyes) { for (int i = 0; i < fx.Amount; i++) ReopenEye(); break; }   // les trois yeux : la table a raté, un œil déjà ouvert se rouvre
                     DimeGauge = Math.Max(0, DimeGauge + fx.Amount);
                     if (Possessed >= 0) Dime = Math.Max(0, Dime + fx.Amount);
                     break;
@@ -410,9 +410,9 @@ namespace Deck.Rules.Arcana
                 int d = Math.Max(0, Math.Min(n - 1, vote.BallotOf(i)));
                 o.Doors[i] = d; behind[d].Add(i); o.Counts[d]++;
             }
-            if (Possessed >= 0 && vote.Spoil && (Plate || Dime >= b.SpoilCost) && behind[o.Doors[Possessed]].Count >= 2)
+            if (Possessed >= 0 && vote.Spoil && (Eyes || Dime >= b.SpoilCost) && behind[o.Doors[Possessed]].Count >= 2)
             {
-                if (Plate) EatSpoon(SpoonFond, -1); else Dime -= b.SpoilCost;
+                if (!Eyes) Dime -= b.SpoilCost;
                 o.SpoiledBy = Possessed; o.DryDoor = o.Doors[Possessed];
             }
             else if (Rng.Next(100) < b.BackroomsMishapPercent)

@@ -135,6 +135,14 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("PACKSET")) != null)
                 foreach (string part in v.Split(';')) { string[] kv = part.Split('='); var st = cat.Styles[kv[0]]; st.Pack.Clear(); st.Pack.AddRange(kv[1].Split(',')); }
             // TWEAK=id.cost=1;id.pv=4;id.0.n=8;id.1.per=3 : retoucher des cartes pour un essai (coût, valeur de pouvoir, montant ou pas d'un effet).
+            // B=EyesFinalHp=800;WakePercent=40 : changer des réglages de Balance pour un essai (les champs entiers, par leur nom).
+            if ((v = Environment.GetEnvironmentVariable("B")) != null)
+                foreach (string part in v.Split(';').Where(p => p.Contains('=')))
+                {
+                    string[] kv = part.Split('='); var fi = typeof(Balance).GetField(kv[0]);
+                    if (fi == null || fi.FieldType != typeof(int)) throw new ArgumentException("B : pas de réglage entier " + kv[0]);
+                    fi.SetValue(cat.Balance, int.Parse(kv[1]));
+                }
             if ((v = Environment.GetEnvironmentVariable("SAISIE")) != null) cat.Balance.SeizeNow = v != "0";
             if ((v = Environment.GetEnvironmentVariable("SKIN")) != null) cat.Balance.SkinRegrows = v != "0";
             if ((v = Environment.GetEnvironmentVariable("RODAGE")) != null) foreach (var cd in cat.Cards.Values) if (cd.BreakIn > 0) cd.BreakIn = int.Parse(v);

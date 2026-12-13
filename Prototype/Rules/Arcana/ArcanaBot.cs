@@ -156,10 +156,9 @@ namespace Deck.Rules.Arcana
                         case MoveOp.Anvil:
                         case MoveOp.Swoop:
                             {
-                                HeroUnit on = c.VictimClass != null ? k.Hero(k.VictimOf(c)) ?? focus : focus;   // une carte cuillère frappe sa victime
-                                int d = (k.HitValue(s.Unit, m.Amount) * (m.Op == MoveOp.Swoop && canHide ? 2 : 1) + (on.Id == k.BossPrey ? k.BossPreyBonus : 0)) * m.Hits;
-                                int already = s.Committed.Where(p => p.Target == on.Id && p.Card.Move.IsAttack && p.Card.Move.Op != MoveOp.AttackAll).Sum(p => k.BossPlayHit(p) * p.Card.Move.Hits);
-                                sc = d + (d + already >= on.Hp + on.Armor ? 25 : 0);
+                                int d = (k.HitValue(s.Unit, m.Amount) * (m.Op == MoveOp.Swoop && canHide ? 2 : 1) + (focus.Id == k.BossPrey ? k.BossPreyBonus : 0)) * m.Hits;
+                                int already = s.Committed.Where(p => p.Target == focus.Id && p.Card.Move.IsAttack && p.Card.Move.Op != MoveOp.AttackAll).Sum(p => k.BossPlayHit(p) * p.Card.Move.Hits);
+                                sc = d + (d + already >= focus.Hp + focus.Armor ? 25 : 0);
                                 if (m.Op == MoveOp.Anvil) sc += k.Round <= 6 ? 14 : 6;
                                 break;
                             }
@@ -188,7 +187,23 @@ namespace Deck.Rules.Arcana
                         case MoveOp.DarkBubble: sc = k.HitValue(s.Unit, m.Amount) * 0.9; break;
                         case MoveOp.Eel: sc = s.Unit.Slip > 0 ? 6 : 22; break;
                         case MoveOp.Hunt: sc = prey != null && prey.Alive ? 0 : !struck ? 65 : 12; target = weak.Id; break;
-                        case MoveOp.Bramble: sc = 7 * alive.Count * Math.Max(1, m.Amount); break;
+                        // ----- les yeux (gardés en main : il attend le bon moment) -----
+                        case MoveOp.Glare:
+                            {
+                                // le héros sur qui ce qui est déjà posé ce tour ferait le plus de dégâts en plus ; il l'ouvre pour un gros coup, ou pour tuer
+                                HeroUnit on = alive.Where(h => h.Jailed == 0).OrderByDescending(h => k.IncomingFor(h)).ThenBy(h => h.Hp + h.Armor).FirstOrDefault();
+                                int inc = on != null ? k.IncomingFor(on) : 0, extra = inc * k.B.EvilEyePercent / 100;
+                                bool kills = on != null && inc + extra >= on.Hp + on.Armor && inc < on.Hp + on.Armor;
+                                sc = kills ? 70 + extra : extra >= 18 ? extra : 0;
+                                if (on != null) target = on.Id;
+                                break;
+                            }
+                        case MoveOp.Mend:
+                            {
+                                FoeUnit hurt = k.AliveFoes.OrderByDescending(f => f.MaxHp - f.Hp).FirstOrDefault();
+                                sc = hurt != null && (hurt.MaxHp - hurt.Hp) * 100 >= hurt.MaxHp * 45 ? 60 : 0;
+                                break;
+                            }
                         case MoveOp.Fetch:
                             {
                                 // elle rejoue la carte posée juste avant : il la pose derrière son meilleur coup
@@ -532,8 +547,6 @@ namespace Deck.Rules.Arcana
                     case Op.CandlesAct: s += h.Candles.Count * fx.Amount * 5.0 - 3; break;
                     case Op.Flame: s += n * (1.5 + h.Candles.Count * 1.6) * (k.Round <= 3 ? 1.3 : 0.8); break;
                     case Op.ExhaustCurses: counted = h.Hand.Count(q => q.Def.Kind == CardKind.Malediction); s += counted > 0 ? counted * 3 : -4; break;
-                    // la Ronce : l'arracher épargne ses PV de fin de tour, à ce combat et aux suivants
-                    case Op.Uproot: s += k.B.RonceHpLoss * 1.4 + (st == BotStyle.Traitre ? 0 : 2); break;
                     case Op.TakeCurses: counted = th != null ? th.Hand.Count(q => q.Def.Kind == CardKind.Malediction) : 0; s += st == BotStyle.Traitre ? 0 : counted * 4 - (counted == 0 && Incoming(k, h) <= h.Armor ? 3 : 0); break;
                     case Op.VoiceShield: s += st == BotStyle.Traitre ? -6 : k.Round <= 2 ? 1 : 3; break;
                     case Op.LoseHp: if (fx.Sel == Sel.Self) s -= fx.Amount * (h.Hp <= fx.Amount + 6 ? 30 : h.Hp * 3 <= h.MaxHp ? 2.2 : 0.9) - h.Power(PassiveKind.BleedForce) * 5; else s += AtoutBot.Score(k, h, c, fx, tf, th, n, st); break;
@@ -595,43 +608,42 @@ namespace Deck.Rules.Arcana
             return Math.Max(1.5, (d.Hp - h.Familiar.Hp) * 0.8 + bites - (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1) * 2 + 3);
         }
 
-        /// Réglage des robots (« Finis ton assiette ») : chance par tour de faire le Mauvais Œil (le double si un héros peut en mourir)
-        /// et la Ronce, et de se viser soi-même pour brouiller les pistes.
-        public static int PlateEyeOdds = 30, PlateRonceOdds = 30, PlateSelfOdds = 12;
+        /// Réglage des robots (les trois yeux) : chance par tour d'ouvrir l'Œil qui frappe (le double si un héros peut en mourir),
+        /// l'Œil qui réveille (sur un ange qui a perdu au moins la moitié de sa vie), et de se viser soi-même pour brouiller les pistes.
+        public static int EyeFrappeOdds = 30, EyeReveilOdds = 35, EyeSelfOdds = 12;
 
-        /// « Finis ton assiette » : le possédé robot fait ses Bêtises de combat (au plus une par tour). Le Mauvais Œil sur le plus fragile
-        /// quand un gros coup arrive ; la Ronce sur n'importe qui ; parfois sur lui-même, pour qu'on le croie victime.
-        public static void PlateBetises(ArcanaCombat k, HeroUnit h, Rng rng)
+        /// Les trois yeux : le possédé robot ouvre ses yeux de combat (au plus un par tour). L'Œil qui frappe sur le plus fragile quand un
+        /// gros coup arrive, parfois sur lui-même pour qu'on le croie victime ; l'Œil qui réveille sur l'ange le plus entamé.
+        public static void EyeBot(ArcanaCombat k, HeroUnit h, Rng rng)
         {
-            if (!k.PlateMode || h == null || !h.Possessed || !h.Alive || h.Voices <= 0 || k.Over || k.Announcing) return;
+            if (!k.EyesMode || h == null || !h.Possessed || !h.Alive || h.Voices <= 0 || k.Over || k.Announcing) return;
             List<HeroUnit> others = k.AliveHeroes.Where(o => o != h).ToList();
-            if (others.Count == 0) return;
-            if (k.PlateLeft.Contains(ShadowOp.MauvaisOeil))
+            if (k.EyesLeft.Contains(ShadowOp.OeilFrappe) && others.Count > 0)
             {
-                // celui sur qui les coups de ce tour feraient le plus mal, une fois grossis de moitié
+                // celui sur qui les coups de ce tour, doublés, feraient le plus mal
                 HeroUnit weak = others.Where(o => o.Jailed == 0 && k.IncomingFor(o) > 0)
                     .OrderBy(o => o.Hp + o.Armor - k.IncomingFor(o) * (100 + k.B.EvilEyePercent) / 100).ThenBy(o => o.Id).FirstOrDefault();
                 if (weak != null)
                 {
                     int hit = k.IncomingFor(weak) * (100 + k.B.EvilEyePercent) / 100;
-                    if (rng.Next(100) < (weak.Hp + weak.Armor <= hit ? PlateEyeOdds * 2 : PlateEyeOdds))
+                    if (rng.Next(100) < (weak.Hp + weak.Armor <= hit ? EyeFrappeOdds * 2 : EyeFrappeOdds))
                     {
-                        HeroUnit t = h.Hp > hit * 2 && rng.Next(100) < PlateSelfOdds ? h : weak;
-                        if (k.UseVoice(h.Id, ShadowOp.MauvaisOeil, t.Id)) return;
+                        HeroUnit t = h.Hp > hit * 2 && rng.Next(100) < EyeSelfOdds ? h : weak;
+                        if (k.UseVoice(h.Id, ShadowOp.OeilFrappe, t.Id)) return;
                     }
                 }
             }
-            if (k.PlateLeft.Contains(ShadowOp.Ronce) && rng.Next(100) < PlateRonceOdds)
+            if (k.EyesLeft.Contains(ShadowOp.OeilReveil))
             {
-                HeroUnit t = rng.Next(100) < PlateSelfOdds ? h : others[rng.Next(others.Count)];
-                k.UseVoice(h.Id, ShadowOp.Ronce, t.Id);
+                FoeUnit f = k.AliveFoes.Where(o => (o.MaxHp - o.Hp) * 2 >= o.MaxHp).OrderByDescending(o => o.MaxHp - o.Hp).ThenBy(o => o.Id).FirstOrDefault();
+                if (f != null && rng.Next(100) < EyeReveilOdds) k.UseVoice(h.Id, ShadowOp.OeilReveil, f.Id);
             }
         }
 
         /// Le possédé parle : au plus une Voix par tour, là où ça gêne le plus sans le désigner.
         private static void Voices(ArcanaCombat k, HeroUnit h, Rng rng)
         {
-            if (k.PlateMode) { PlateBetises(k, h, rng); return; }
+            if (k.EyesMode) { EyeBot(k, h, rng); return; }
             if (h.Voices <= 0 || rng.Next(100) >= 55) return;
             FoeUnit near = k.AliveFoes.OrderByDescending(f => k.StandingSuits.Count(s => f.Tagged[(int)s])).FirstOrDefault();
             if (!k.Catalog.Balance.Assault) near = k.AliveFoes.OrderByDescending(f => f.Marks.Sum()).FirstOrDefault(f => f.Marks.Sum() >= 4);

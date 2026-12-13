@@ -59,7 +59,6 @@ namespace Deck.Rules.Arcana
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.StartHp = h.Hp;
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
-            h.Loadout = l;
             h.EnergyNext = l.FirstTurnEnergy + l.Anointed + (l.AnointFights > 0 ? 1 : 0);
             h.Deck.AddRange(l.Deck);
             foreach (string r in l.Relics) if (Catalog.Relics.TryGetValue(r, out Relic rel)) h.Relics.Add(rel);
@@ -905,11 +904,6 @@ namespace Deck.Rules.Arcana
                         int cut = Math.Max(1, tf.Hp * pct / 100);
                         LoseHp(tf, cut, "neuf_heures", tf.Name + " est coupé : " + cut + " PV.");
                     }
-                    break;
-                case Op.Uproot:
-                    // la Ronce (« Finis ton assiette ») : on l'arrache, elle ne reviendra pas de la partie
-                    if (!h.Cut.Contains(c)) h.Cut.Add(c);
-                    Emit(AEvent.Exhausted, actor: h.Id, target: h.Id, card: c.Def.Id, vfx: "ronce_arrachee", text: h.Name + " arrache la Ronce : elle quitte son deck pour de bon.");
                     break;
                 case Op.CutCard:
                     {

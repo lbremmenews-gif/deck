@@ -90,9 +90,8 @@ namespace Deck.Rules.Arcana
         public HeroClass Class;
         public bool Possessed;
         public int Voices;
-        /// Le bagage de partie d'où vient ce héros (pour qu'une Ronce plantée en combat reste dans son deck après). Null : aucun.
-        public HeroLoadout Loadout;
-        /// Le Mauvais Œil (« Finis ton assiette ») : le tour où il a été désigné ; ce tour-là, les coups d'ange sur lui font +EvilEyePercent %.
+        /// L'Œil qui frappe (les trois yeux de Melchisédech, ArcanaEyes.cs) : le tour où il a été désigné ; ce tour-là, les coups d'ange
+        /// sur lui font +EvilEyePercent % (le double).
         public int EvilEyeRound = -1;
         /// PV perdus ce combat par les cartes du héros lui-même (Saignée, Sang Brûlant...).
         public int SelfBled;

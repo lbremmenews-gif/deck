@@ -13,10 +13,11 @@ namespace Deck.Rules.Tests
     /// Chaque Voix dit maintenant ce qu'elle peut viser (OptionV.targets).
     public class VoixEcranTests
     {
-        /// Une partie sur la grande carte, arrêtée au premier tour du premier combat, quand le possédé peut parler.
+        /// Une partie sur la grande carte (le possédé d'avant les trois yeux, qui a des Voix), arrêtée au premier tour du premier combat,
+        /// quand le possédé peut parler.
         private static ArcanaGame InCombat(ulong seed = 5)
         {
-            ArcanaGame g = GridFlowTests.NewGame(seed);
+            ArcanaGame g = GridFlowTests.NewGame(seed, GridFlowTests.OldPossessed());
             bool ok = GridFlowTests.Play(g, seed, x => x.Phase == FlowPhase.Combat && x.Combat != null && !x.Combat.Over && !x.Combat.Announcing
                 && x.ViewFor(x.Run.Possessed).combat.voices > 0);
             Assert.True(ok, "Pas de combat atteint.");

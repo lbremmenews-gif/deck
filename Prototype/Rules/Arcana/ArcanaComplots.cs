@@ -33,16 +33,16 @@ namespace Deck.Rules.Arcana
                 HeroLoadout l = Party[d];
                 l.Deck = Catalog.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Catalog.Cards[id] }).ToList();
                 Exorcisms++; FormerPossessed.Add(d); Reign = 0;
-                if (Plate) o.Spat = SpitHalf();   // « Finis ton assiette » : il recrache la moitié de ses cuillères
+                if (Eyes) o.EyeBurst = BurstEye();   // les trois yeux : Melchisédech perd un œil pour toujours
                 else { Dime /= Math.Max(1, b.DimeInheritDivisor); DimeGauge = Math.Max(0, DimeGauge - 1); }
                 l.VoiceDelta = 0;
                 o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée qui aurait honte. Il est délivré : il revient parmi vous avec son jeu du premier jour.");
                 o.Stamp = "DÉLIVRÉ"; o.Verdict = "C'était lui.";
                 o.Short = new List<string> { "Il revient avec son jeu du premier jour." };
-                if (Plate && o.Spat > 0)
+                if (Eyes)
                 {
-                    string spit = "Melchisédech recrache " + o.Spat + " cuillère" + (o.Spat > 1 ? "s" : "") + ". Il en reste " + Spoons.Count + " dans son assiette.";
-                    o.Lines.Add(spit); o.Short.Add(spit);
+                    string burst = BurstLine(o.EyeBurst);
+                    o.Lines.Add(burst); o.Short.Add(burst);
                 }
                 for (int i = 0; i < Party.Count; i++)
                 {
@@ -65,10 +65,10 @@ namespace Deck.Rules.Arcana
             }
             o.Spoiled = true;
             WrongVerdicts++;
-            if (Plate) EatSpoon(SpoonAgneau, d);   // « Finis ton assiette » : un innocent condamné, c'est l'Agneau
+            if (Eyes) RegainEye();   // les trois yeux : un innocent condamné rend un œil à Melchisédech
             else { Dime += b.JudgeWrongDime; DimeGauge += b.JudgeWrongDime; }
             Party[d].Deck.Add(new CardInst { Def = Catalog.Cards["opprobre"] });
-            string up = Plate ? "Melchisédech mange une cuillère : l'Agneau." : "La Dîme monte de " + b.JudgeWrongDime + ".";
+            string up = Eyes ? RegainLine(LastRegain) : "La Dîme monte de " + b.JudgeWrongDime + ".";
             o.Lines.Add("Ce n'était pas lui. Le marteau tombe quand même : « Opprobre » entre dans son deck. " + up + " Quelque part, quelqu'un se retient de rire.");
             o.Stamp = "INNOCENT"; o.Verdict = "Ce n'était pas lui.";
             o.JudgeCard = "opprobre";
@@ -96,8 +96,8 @@ namespace Deck.Rules.Arcana
             bool cold;
             if (d == Possessed)
             {
-                bool warm = vote.Spoil && (Plate || Dime >= b.SpoilCost);
-                if (warm) { if (Plate) EatSpoon(SpoonFond, -1); else Dime -= b.SpoilCost; o.SpoiledBy = Possessed; }
+                bool warm = vote.Spoil && (Eyes || Dime >= b.SpoilCost);   // les trois yeux : le double fond ne coûte plus rien
+                if (warm) { if (!Eyes) Dime -= b.SpoilCost; o.SpoiledBy = Possessed; }
                 cold = !warm;
             }
             else cold = Rng.Next(100) < b.ColdMishapPercent;

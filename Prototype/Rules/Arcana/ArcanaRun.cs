@@ -91,7 +91,6 @@ namespace Deck.Rules.Arcana
         {
             Possessed = player;
             if (FirstPossessed < 0) FirstPossessed = player;
-            HostChangedThisFloor = true;   // « Finis ton assiette » : pas de caprice à la Porte d'un étage où l'hôte a changé (remis à zéro à chaque étage)
             for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
         }
 
@@ -128,13 +127,13 @@ namespace Deck.Rules.Arcana
             _wagered = Wager;
             if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }
             Objective = null;
-            if (Plate)
+            if (Eyes)
             {
-                // « Finis ton assiette » : plus d'objectif secret ; le possédé a ici ses Bêtises de combat encore libres à cet étage (ArcanaPlate.cs)
-                k.PlateMode = true;
-                if (!BetiseUsed[SpoonRonce]) k.PlateLeft.Add(ShadowOp.Ronce);
-                if (!BetiseUsed[SpoonOeil]) k.PlateLeft.Add(ShadowOp.MauvaisOeil);
-                foreach (HeroUnit h in k.Heroes) h.Voices = h.Possessed ? k.PlateLeft.Count : 0;
+                // les trois yeux : plus d'objectif secret ni de Voix ; le possédé a ici ses yeux de combat encore fermés à cet étage (ArcanaEyes.cs)
+                k.EyesMode = true;
+                if (EyeReady(EyeFrappe)) k.EyesLeft.Add(ShadowOp.OeilFrappe);
+                if (EyeReady(EyeReveil)) k.EyesLeft.Add(ShadowOp.OeilReveil);
+                foreach (HeroUnit h in k.Heroes) h.Voices = h.Possessed ? k.EyesLeft.Count : 0;
             }
             else if (Possessed >= 0 && Catalog.Objectives.Count > 0)
             {
@@ -191,7 +190,7 @@ namespace Deck.Rules.Arcana
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }
             FiolesAfterCombat(k, rep);
-            if (Possessed >= 0 && Plate) Reign++;   // « Finis ton assiette » : plus de Dîme ni d'objectif
+            if (Possessed >= 0 && Eyes) Reign++;   // les trois yeux : plus de Dîme ni d'objectif
             else if (Possessed >= 0)
             {
                 rep.ObjectiveDone = ObjectiveMet(k);
@@ -212,7 +211,7 @@ namespace Deck.Rules.Arcana
         public bool Buy(int player, string buyId)
         {
             if (player != Possessed || Possessed < 0 || !Catalog.Buys.TryGetValue(buyId, out PossessedBuy buy)) return false;
-            if (Plate || Dime < buy.Cost) return false;
+            if (Eyes || Dime < buy.Cost) return false;
             if (buy.Seal && Seals.Contains(buy.Id)) return false;
             if (buy.Kind == BuyKind.Voix && Party[Possessed].VoiceDelta > 0) return false;
             Dime -= buy.Cost;
@@ -235,33 +234,34 @@ namespace Deck.Rules.Arcana
             if (Chapter > 0) { bl.TierHpPercent = b.FinalLongHpPercent; bl.TierDamagePercent = b.FinalLongDamagePercent; }
             else { bl.TierHpPercent = b.FinalShortHpPercent; bl.TierDamagePercent = b.FinalShortDamagePercent; }
             if (Steps >= 0) { bl.TierHpPercent = b.AwakeFinalHp + Steps * b.AwakeFinalHpStep; bl.TierDamagePercent = b.AwakeFinalDamage + Steps * b.AwakeFinalDamageStep; }
-            int reign = Plate ? 0 : Math.Min(Reign, b.ReignMax);
-            if (Plate)
+            int reign = Eyes ? 0 : Math.Min(Reign, b.ReignMax);
+            if (Eyes)
             {
-                // « Finis ton assiette » : plus de bonus invisibles (Règne, Alliance, Dîme, Sceaux). Chaque cuillère est une carte de sa main.
-                bl.BaseHp = b.PlateFinalHp;
-                bl.ExtraCards.AddRange(PlateCards());
-                int n = Spoons.Count;
-                bl.Notes.Add(n == 0 ? "Le Repas : son assiette est vide. Il n'a rien mangé."
-                    : "Le Repas : " + n + " cuillère" + (n > 1 ? "s" : "") + " dans son assiette, autant de cartes dans son jeu" + (n >= b.PlateSize ? ", et le Dessert." : "."));
+                // les trois yeux : plus de bonus invisibles (Règne, Alliance, Dîme, Sceaux). Les yeux qui lui restent sont dans sa main dès le premier tour.
+                bl.BaseHp = b.EyesFinalHp;
+                bl.EyeCards.AddRange(FinalEyeCards());
+                int n = bl.EyeCards.Count;
+                bl.Notes.Add(n == 0 ? "Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle."
+                    : n == EyeCount ? "Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour."
+                    : "Melchisédech ouvre une dernière fois " + (n == 1 ? "le seul œil qui lui reste" : "les deux yeux qui lui restent") + " : " + string.Join(" et ", bl.EyeCards.Select(id => Catalog.BossCards[id].Name)) + ", dans sa main dès le premier tour.");
             }
             if (reign > 0)
             {
                 bl.HpPercent += reign * b.ReignHpPercent;
                 bl.Notes.Add("Règne de " + reign + " combat" + (reign > 1 ? "s" : "") + " sans être démasqué : +" + reign * b.ReignHpPercent + " % de PV.");
             }
-            if (Covenant && !Plate)
+            if (Covenant && !Eyes)
             {
                 bl.Force += b.CovenantForce;
                 bl.ExtraCards.Add(b.CovenantCard);
                 bl.Notes.Add("Pour toujours, jamais démasqué depuis le début : +" + b.CovenantForce + " Force et la carte « " + Catalog.BossCards[b.CovenantCard].Name + " ».");
             }
-            if (Dime > 0 && !Plate)
+            if (Dime > 0 && !Eyes)
             {
                 bl.HpPercent += Dime * b.UnspentDimeHpPercent;
                 bl.Notes.Add("Dîme non dépensée (" + Dime + ") : +" + Dime * b.UnspentDimeHpPercent + " % de PV.");
             }
-            foreach (string id in Plate ? new List<string>() : Seals)
+            foreach (string id in Eyes ? new List<string>() : Seals)
             {
                 PossessedBuy s = Catalog.Buys[id];
                 switch (s.Kind)
@@ -589,14 +589,13 @@ namespace Deck.Rules.Arcana
             {
                 Exorcisms++;
                 FormerPossessed.Add(Possessed);
-                if (Plate) SpitHalf();   // démasqué : Melchisédech recrache la moitié de ses cuillères (LastSpat)
+                if (Eyes) BurstEye();   // démasqué : Melchisédech perd un œil pour toujours (LastBurst)
                 else
                 {
                     DimeGauge = Math.Max(0, DimeGauge - 1);
                     Dime /= Math.Max(1, b.DimeInheritDivisor);
                 }
                 Reign = 0;
-                HostChangedThisFloor = true;
                 Party[Possessed].VoiceDelta = 0;
                 for (int i = 0; i < Party.Count; i++) Rest(i);
                 Possessed = r.NewPossessed;
@@ -606,7 +605,7 @@ namespace Deck.Rules.Arcana
             else
             {
                 WrongVerdicts++;
-                if (Plate) EatSpoon(SpoonAgneau, r.Accused);   // un innocent condamné : l'Agneau
+                if (Eyes) RegainEye();   // un innocent condamné : Melchisédech retrouve un œil (LastRegain)
                 else
                 {
                     Dime += b.DimeWrongVerdict;

@@ -13,6 +13,14 @@ namespace Deck.Rules.Tests
     {
         private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
 
+        /// La grande carte avec le possédé d'avant les trois yeux (sabotages de cases, boule troublée, Dîme, Voix, Conseil).
+        internal static FlowOptions OldPossessed()
+        {
+            FlowOptions o = FlowOptions.GrandMap();
+            o.Eyes = false; o.Council = true;
+            return o;
+        }
+
         internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4)
         {
             var g = new ArcanaGame(ArcanaContent.Build(), seed, opt ?? FlowOptions.GrandMap());
@@ -328,7 +336,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(FlowPhase.GrandMap, g.Phase);
             GridAnnounceV a = Assert.Single(g.ViewFor(1).grid.announces);
             Assert.Equal(truth + 2, a.val); Assert.Equal(2, a.by);
-            Assert.Equal(1, g.Run.Possessed >= 0 ? g.Run.Dime : 1);
+            Assert.Equal(0, g.Run.Dime);   // les trois yeux : plus de Dîme à l'élection
             // le vote de direction : tout le monde au nord
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
             Assert.Equal(1, g.Grid.Steps);
@@ -338,7 +346,7 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Le_possede_sabote_les_cases_voisines_une_seule_fois_chacune()
         {
-            ArcanaGame g = NewGame(51);
+            ArcanaGame g = NewGame(51, OldPossessed());
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
             Play(g, 51, x => x.Phase == FlowPhase.GrandMap);
             GrandMap m = g.Grid;
@@ -386,7 +394,7 @@ namespace Deck.Rules.Tests
         {
             // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les règles tenaient
             // (une fois chacun), mais les Autels d'origine ressemblaient à « Gâter » : la table lit maintenant le compte et l'origine.
-            ArcanaGame g = NewGame(51);
+            ArcanaGame g = NewGame(51, OldPossessed());
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
             Play(g, 51, x => x.Phase == FlowPhase.GrandMap);
             GrandMap m = g.Grid;
@@ -410,7 +418,7 @@ namespace Deck.Rules.Tests
             Assert.Contains(lv.lines, l => l.Contains("Le possédé avait gâté cette case") && l.Contains("une fois par partie"));
 
             // un Autel d'origine : la table lit que ce n'est pas lui
-            ArcanaGame h = NewGame(51);
+            ArcanaGame h = NewGame(51, OldPossessed());
             Play(h, 51, x => x.Phase == FlowPhase.GrandMap);
             MapCase a = h.Grid.Toward(0);
             a.Done = false; a.Rigged = false; a.Sabotaged = false; a.Kind = CaseKind.Piege; a.Mask = CaseKind.Nuee;
@@ -424,7 +432,7 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Le_possede_trouble_la_boule_deux_fois_par_partie_au_plus()
         {
-            ArcanaGame g = NewGame(52);
+            ArcanaGame g = NewGame(52, OldPossessed());
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
             Assert.Equal(FlowPhase.Election, g.Phase);
             Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, ArcanaGame.CoupBall)));
@@ -444,7 +452,7 @@ namespace Deck.Rules.Tests
         public void Un_sabotage_annonce_a_toute_la_table_que_quelque_chose_d_horrible_va_se_passer()
         {
             // Demande de Loïc du 9 décembre : la table lit la phrase, sans savoir qui ni quoi.
-            ArcanaGame g = NewGame(52);
+            ArcanaGame g = NewGame(52, OldPossessed());
             int poss = g.Run.Possessed;
             g.Drain();
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));

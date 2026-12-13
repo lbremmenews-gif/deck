@@ -18,7 +18,7 @@ namespace Deck.Rules.Arcana
         /// Le siège (index dans la partie) du joueur qui tient Melchisédech.
         public int Player = -1;
         public int HpPercent = 100;
-        /// Les PV de base de Melchisédech (0 : Balance.FinalHp). « Finis ton assiette » : Balance.PlateFinalHp.
+        /// Les PV de base de Melchisédech (0 : Balance.FinalHp). Les trois yeux : Balance.EyesFinalHp.
         public int BaseHp;
         /// Difficulté du chapitre final (100 pour la partie courte).
         public int TierHpPercent = 100;
@@ -36,6 +36,8 @@ namespace Deck.Rules.Arcana
         public List<string> TableNotes = new List<string>();
         public List<string> Escort = new List<string>();
         public List<string> ExtraCards = new List<string>();
+        /// Les trois yeux : les yeux qui lui restent, dans sa main dès le premier tour et gardés jusqu'à ce qu'il les joue (BossCard.Retain).
+        public List<string> EyeCards = new List<string>();
         /// La classe du héros qui porte Melchisédech : ses cartes d'hôte entrent dans le deck (ArcanaHost.cs). Null : aucune.
         public string HostClass;
         /// D'où viennent les bonus, en clair (pour l'écran du possédé et la révélation finale).
@@ -99,6 +101,7 @@ namespace Deck.Rules.Arcana
             if (bl.HostClass != null && Catalog.HostDeck.TryGetValue(bl.HostClass, out List<string> host))
                 foreach (string id in host) Boss.Draw.Add(Catalog.BossCards[id]);
             ShuffleBoss(Boss.Draw);
+            foreach (string id in bl.EyeCards) if (Catalog.BossCards.TryGetValue(id, out BossCard eye)) Boss.Hand.Add(eye);
             PrepareHeroes();
             Emit(AEvent.CombatStarted, text: Encounter.Name);
             foreach (string note in bl.Notes) Emit(AEvent.Buffed, target: unit.Id, vfx: "sceau", text: note);
@@ -137,7 +140,8 @@ namespace Deck.Rules.Arcana
             s.HiddenLeft = B.BossHiddenPerTurn;
             s.VeilAll = false;
             s.Committed.Clear();
-            for (int i = 0; i < s.HandSize; i++)
+            // les cartes gardées (les yeux du combat final) restent en main sans compter dans sa main
+            for (int i = s.Hand.Count(x => x.Retain); s.Hand.Count < s.HandSize + i; )
             {
                 if (s.Draw.Count == 0)
                 {
@@ -180,15 +184,12 @@ namespace Deck.Rules.Arcana
             s.Energy -= c.Cost;
             // Les Yeux du Hibou : la carte elle-même se voit (la table sait pourquoi elle ne voit plus rien), les suivantes sont cachées d'office.
             if (c.Move.Op == MoveOp.Veil) { hidden = false; s.VeilAll = true; }
+            else if (c.Move.Op == MoveOp.Glare) hidden = false;   // l'Œil qui frappe se voit toujours : la table doit pouvoir protéger le héros visé
             else if (s.VeilAll) hidden = true;
             else if (hidden) s.HiddenLeft--;
             int target = c.NeedsTarget ? targetHeroId : -1;
-            if (c.VictimClass != null)
-            {
-                // une carte cuillère : elle vise le héros que le possédé a puni ; s'il n'est plus là, quelqu'un d'autre
-                target = VictimOf(c);
-                if (target < 0) target = FreeHeroes.OrderBy(_ => Rng.Next(1000)).Select(x => x.Id).DefaultIfEmpty(-1).First();
-            }
+            // l'Œil qui frappe : posé sur le héros dès l'annonce, pour que la table le voie et le protège pendant son tour
+            if (c.Move.Op == MoveOp.Glare && Hero(target) is HeroUnit eyed) eyed.EvilEyeRound = Round;
             var play = new BossPlay { Card = c, Target = target, Hidden = hidden };
             s.Committed.Add(play);
             string txt = "Melchisédech annonce « " + c.Name + " » : " + PlayText(play) + ".";
@@ -209,8 +210,10 @@ namespace Deck.Rules.Arcana
         {
             BossSeat s = Boss;
             if (s == null || !Announcing) return false;
-            s.Discard.AddRange(s.Hand);
+            List<BossCard> kept = s.Hand.Where(x => x.Retain).ToList();   // les yeux restent en main jusqu'à ce qu'il les ouvre
+            s.Discard.AddRange(s.Hand.Where(x => !x.Retain));
             s.Hand.Clear();
+            s.Hand.AddRange(kept);
             s.Announcing = false;
             Emit(AEvent.TurnEnded, actor: s.Unit.Id, text: "Melchisédech a parlé. À la table de jouer.");
             return true;
@@ -227,7 +230,7 @@ namespace Deck.Rules.Arcana
                 _bossHiddenNow = p.Hidden;
                 DoMove(s.Unit, p.Card.Move, p.Target);
                 _bossHiddenNow = false;
-                if (p.Card.Move.Op != MoveOp.Fetch && p.Card.Move.Op != MoveOp.Veil) _bossLast = p;
+                if (p.Card.Move.Op != MoveOp.Fetch && p.Card.Move.Op != MoveOp.Veil && p.Card.Move.Op != MoveOp.Glare) _bossLast = p;
                 (p.Card.Exhaust ? s.Exhausted : s.Discard).Add(p.Card);
             }
             _bossLast = null;
@@ -241,7 +244,7 @@ namespace Deck.Rules.Arcana
             bool sees = h.Has(PassiveKind.RevealIntents);
             int total = 0;
             foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees);
-            if (h.EvilEyeRound == Round) total = total * (100 + B.EvilEyePercent) / 100;   // le Mauvais Œil
+            if (h.EvilEyeRound == Round) total = total * (100 + B.EvilEyePercent) / 100;   // l'Œil qui frappe
             return total;
         }
 
@@ -249,14 +252,6 @@ namespace Deck.Rules.Arcana
         private int HiddenGuess(FoeUnit f) => Math.Max(4, FoeHit(f, 8));
 
         /// Le texte d'une carte posée (la Balle du Chien dit ce qu'elle rapporte).
-        /// Le héros debout que vise une carte cuillère (sa classe), -1 s'il n'est plus là (ou s'il tient Melchisédech).
-        public int VictimOf(BossCard c)
-        {
-            if (c?.VictimClass == null) return -1;
-            HeroUnit v = Heroes.FirstOrDefault(h => h.Alive && h.Class?.Id == c.VictimClass && h.Jailed <= 0);
-            return v?.Id ?? -1;
-        }
-
         public string PlayText(BossPlay p)
         {
             if (p.Card.Move.Op != MoveOp.Fetch) return MoveText(Boss.Unit, p.Card.Move, p.Target);

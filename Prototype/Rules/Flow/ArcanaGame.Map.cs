@@ -204,7 +204,7 @@ namespace Deck.Rules.Flow
             if (chief >= 0) { Grid.Appoint(chief); Grid.Since = k.Mandate; }   // nouvel étage : on réélit tout de suite
             _gNightSaid = false; _gStage = 0;
             _strokes.Clear();
-            Run.PlateNewFloor(floor);   // « Finis ton assiette » : les Bêtises reviennent, la Faim repart de zéro
+            EyesNewFloor();   // les trois yeux : ceux qu'il n'a pas perdus se rouvrent
             if (_gLostArm >= 0) Grid.PlaceRepousse();
             GridSteps();
             GridRegion(Grid.Pos);
@@ -258,8 +258,6 @@ namespace Deck.Rules.Flow
         {
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
             Combat = null; Final = false; Duel = null; _thenHotel = false;
-            // « Finis ton assiette » : la Porte est passée et Melchisédech a encore faim : il fait un caprice, avant le jugement de l'étage
-            if (_gDoorWon && HungerDue()) { Caprice(); return; }
             if (_gDoorWon && JudgementDue(false) && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
             if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
             if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
@@ -334,7 +332,7 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++) parts.Add(NameOf(i) + " : " + (_gVotes[i] < 0 ? "blanc" : NameOf(_gVotes[i])));
             Say("election", string.Join(", ", parts) + ". " + NameOf(chief) + " est Chef.", 0, -1, "chef_elu");
             // la Dîme ne vient plus des combats : une par élection
-            if (Run.Possessed >= 0 && !PlateOn) { Run.Dime++; Run.DimeGauge++; Say("dime", "Une élection : la Dîme monte de 1.", 1, Run.Possessed); }
+            if (Run.Possessed >= 0 && !EyesOn) { Run.Dime++; Run.DimeGauge++; Say("dime", "Une élection : la Dîme monte de 1.", 1, Run.Possessed); }
             StartLantern();
             return true;
         }
@@ -617,7 +615,6 @@ namespace Deck.Rules.Flow
             int bonus = Grid.BossBonusHp + (Grid.NightFallen ? Grid.K.BossHpNight : 0);
             GridSteps();
             StartCombat(NodeKind.Boss);
-            Repas();   // « Finis ton assiette » : il montre son assiette, cuillère par cuillère
             ArcanaCombat k = Combat;
             if (k != null && bonus > 0)
             {
@@ -831,7 +828,7 @@ namespace Deck.Rules.Flow
             HeroLoadout l = Run.Party[was];
             l.Deck = Cat.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Cat.Cards[id] }).ToList();
             Run.Exorcisms++; Run.FormerPossessed.Add(was); Run.Reign = 0; Run.Dime /= 2;
-            int spat = Run.SpitHalf();   // « Finis ton assiette » : démasqué, il recrache la moitié de ses cuillères
+            int burst = Run.BurstEye();   // les trois yeux : vaincu et délivré, il fait perdre un œil à Melchisédech
             // Le trophée : chacun de ses vainqueurs garde un bout de sa queue (les tombés aussi). Lui, rien. Donné avant le nouveau tirage :
             // le prochain hôte peut donc en porter un, comme n'importe quelle relique.
             List<int> trophy = RevealTrophy ? Run.GiveTrophy(was) : new List<int>();
@@ -847,7 +844,7 @@ namespace Deck.Rules.Flow
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
             Jingle("jingle_verdict");
             var told = new List<string> { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour." };
-            if (spat > 0) told.Add("Melchisédech recrache " + spat + " cuillère" + (spat > 1 ? "s" : "") + ". Il en reste " + Run.Spoons.Count + " dans son assiette.");
+            if (EyesOn) told.Add(ArcanaRun.BurstLine(burst));
             if (trophy.Count > 0) told.Add("Vous l'avez tiré par la queue, et elle vous est restée dans les mains. Chacun de ses vainqueurs en garde un bout : « " + tr.Name + " ». " + tr.Text);
             told.Add("Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.");
             Notice("La Révélation", told.ToArray());
@@ -957,8 +954,8 @@ namespace Deck.Rules.Flow
         /// Après la case du 2e pas de l'étage (GridResume) ; sinon, au plus tard une fois la Porte de l'étage gagnée, avant de monter.
         private bool JudgementDue(bool early = true) => Opt.Judgement && Grid != null && !_gInFinal && N >= 3 && Run.Possessed >= 0 && (!early || Grid.Steps >= 2)
             && !_gJudged.Contains(Grid.Floor) && !(Opt.Tribunal && Grid.Floor == Grid.K.TribunalFloor)
-            // « Finis ton assiette » : un seul jugement par étage, à la fin, juste après la Porte (et le caprice) ; pas à l'étage dont la Porte mène au tribunal
-            && !(PlateOn && (early || (Opt.Tribunal && Grid.Floor + 1 == Grid.K.TribunalFloor)));
+            // les trois yeux : un seul jugement par étage, à la fin, juste après la Porte ; pas à l'étage dont la Porte mène au tribunal
+            && !(EyesOn && (early || (Opt.Tribunal && Grid.Floor + 1 == Grid.K.TribunalFloor)));
 
         /// Après « Le Jugement » : si la table a jugé le possédé, Melchisédech change d'âme (déjà fait par ArcanaRun.ResolveJudgement).
         /// Comme après la Révélation, le nouveau possédé n'hérite pas des sabotages de cases ; chacun lit en secret s'il est le nouvel hôte.
@@ -998,7 +995,7 @@ namespace Deck.Rules.Flow
         /// a = le sabotage (0 gâter, 1 ange majeur, 2 fausser la Porte), b = la direction de la case voisine visée.
         private bool GridCoup(int p, int sab, int dir)
         {
-            if (PlateOn) return PlateCoup(p, sab, dir);   // « Finis ton assiette » : le Piège et la Boule troublée, une fois par étage
+            if (EyesOn) return EyeCoup(p, sab, dir);   // les trois yeux : l'Œil qui piège, une fois par étage
             if (GridOn && p == Run.Possessed && sab == CoupBall)
             {
                 if (!BallCan()) return false;
@@ -1029,16 +1026,16 @@ namespace Deck.Rules.Flow
 
         /// Ce qu'il reste au possédé pour toute la partie : les trois sabotages de cases pas encore faits, plus les boules à troubler.
         /// Public (Loïc, 10 décembre au soir, croyait qu'il pouvait les refaire) : la table voit le compte baisser, sans savoir lequel est parti.
-        /// « Finis ton assiette » : les Bêtises encore libres à cet étage (les quatre).
-        public int SabLeft => PlateOn ? Run.BetiseUsed.Count(u => !u) : _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft);
+        /// Les trois yeux : les yeux qu'il peut encore ouvrir à cet étage.
+        public int SabLeft => EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Count(i => Run.EyeReady(i)) : _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft);
         private string SabLeftLine()
         {
             int n = SabLeft;
-            if (PlateOn) return n <= 0 ? "C'était sa dernière Bêtise de l'étage." : "Il lui en reste " + n + " à cet étage.";
+            if (EyesOn) return n <= 0 ? "Melchisédech a ouvert tous ses yeux à cet étage." : n == 1 ? "Il lui reste un œil à ouvrir à cet étage." : "Il lui reste " + n + " yeux à ouvrir à cet étage.";
             return n <= 0 ? "C'était son dernier sabotage de la partie." : "Il ne lui en reste que " + n + " pour toute la partie.";
         }
         /// Une ligne pour le compte rendu d'une case sabotée : lequel c'était, et qu'il ne reviendra pas.
-        private string SabSpent(int sab) => PlateOn ? "C'était « Le Piège », une Bêtise du possédé : une cuillère pour Melchisédech." : "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
+        private string SabSpent(int sab) => EyesOn ? "C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant." : "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
 
         /// « La Carte au trésor » (demande de Loïc du 9 décembre au soir) : un parchemin marque une case lointaine, visible de toute la table.
         /// Y aller coûte des pas (les anges se renforcent), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
@@ -1058,19 +1055,19 @@ namespace Deck.Rules.Flow
         private void BrokenBread()
         {
             BreadsBroken++;
-            List<int> used = PlateOn ? Enumerable.Range(0, 4).Where(i => Run.BetiseUsed[i]).ToList() : Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
+            List<int> used = EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Where(i => Run.EyeUsed[i] && !Run.EyeLost[i]).ToList() : Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
             bool back1 = used.Count > 0 && Run.Possessed >= 0;
             if (back1)
             {
                 int back = used[Rng.Next(used.Count)];
-                if (PlateOn) Run.BetiseUsed[back] = false; else _gSabUsed[back] = false;
+                if (EyesOn) Run.EyeUsed[back] = false; else _gSabUsed[back] = false;
                 SabRestored++;
-                Say("sabotage", PlateOn ? "Tu retrouves une Bêtise de cet étage : " + BetiseNames[back] + "." : "Tu retrouves un sabotage : " + SabNames[back] + ".", 1, Run.Possessed, "sabotage_rendu");
+                Say("sabotage", EyesOn ? ArcanaRun.EyeNames[back] + " se rouvre : tu peux t'en servir encore une fois à cet étage." : "Tu retrouves un sabotage : " + SabNames[back] + ".", 1, Run.Possessed, "sabotage_rendu");
             }
             // le compte des sabotages est public : la table sait donc s'il en a retrouvé un (pas lequel)
             Info("Le Pain rompu", new[] { "Une table mise, un pain rompu, encore tiède. L'un de vous a déjà mangé ici.",
-                back1 ? (PlateOn ? "Le possédé vient de retrouver une Bêtise déjà faite. " : "Le possédé vient de retrouver un sabotage déjà usé. ") + SabLeftLine()
-                    : PlateOn ? "Le possédé n'a encore fait aucune Bêtise à cet étage : le pain ne lui rend rien." : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
+                back1 ? (EyesOn ? "Un œil de Melchisédech déjà ouvert se rouvre. " : "Le possédé vient de retrouver un sabotage déjà usé. ") + SabLeftLine()
+                    : EyesOn ? "Melchisédech n'a encore ouvert aucun œil à cet étage : le pain ne lui rend rien." : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
         }
 
         // ---------------------------------------------------------------- la vue
@@ -1118,7 +1115,7 @@ namespace Deck.Rules.Flow
             if (poss)
             {
                 g.doorX = m.Door.X; g.doorY = m.Door.Y; g.dime = Run.Dime;
-                if (PlateOn) PlateCoups(g);
+                if (EyesOn) EyeCoups(g);
                 else
                 {
                     for (int k = 0; k < 3; k++)

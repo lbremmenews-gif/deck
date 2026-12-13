@@ -76,17 +76,21 @@ namespace Deck.Sim
             FlowBot.DevilBuyers = Environment.GetEnvironmentVariable("DIABLE") == "1";
             if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_HUMEUR"), out int dWhim)) FlowBot.DevilWhim = dWhim;
             int dSales = 0, dDoors = 0, dGames = 0, dWon = 0, noSaleGames = 0, noSaleWon = 0; var dFloors = new int[8];
-            // « Finis ton assiette » : cuillères à l'entrée du combat final, Dessert, caprices, Bêtises (combat / carte), cuillères recrachées,
-            // cuillères par sorte, et la table au combat final selon l'assiette (0-3, 4-6, 7-9, 10-11, 12 et plus)
-            long pSpoons = 0, pCapr = 0, pCombatB = 0, pMapB = 0, pSpat = 0, pPeak = 0, pRonce = 0, pOeil = 0; int pFinals = 0, pDessert = 0; var pKinds = new long[8];
-            var pBucketN = new int[5]; var pBucketW = new int[5];
-            // ASSIETTE=0 : le possédé d'avant (objectifs, Dîme, Voix, Conseil) pour comparer
-            bool plateOff = Environment.GetEnvironmentVariable("ASSIETTE") == "0";
+            // les trois yeux : yeux ouverts par partie (frappe, réveille, piège), gardés fermés par le silence, perdus, rendus, rouverts ;
+            // yeux à l'entrée du combat final, et la table au combat final selon les yeux qui restent à Melchisédech (0, 1, 2, 3)
+            var eOpened = new long[3]; long eSilenced = 0, eBurst = 0, eRegained = 0, eReopened = 0, eFinalEyes = 0; int eFinals = 0;
+            var eBucketN = new int[4]; var eBucketW = new int[4];
+            // YEUX=0 : le possédé d'avant (objectifs, Dîme, Voix, Conseil) pour comparer
+            bool eyesOff = Environment.GetEnvironmentVariable("YEUX") == "0";
+            // FRAPPE=30, REVEIL=35, SOI=12 : chances (en %, par tour) que le robot possédé ouvre l'Œil qui frappe, l'Œil qui réveille, ou se vise lui-même
+            if (int.TryParse(Environment.GetEnvironmentVariable("FRAPPE"), out int oeil)) ArcanaBot.EyeFrappeOdds = oeil;
+            if (int.TryParse(Environment.GetEnvironmentVariable("REVEIL"), out int reveil)) ArcanaBot.EyeReveilOdds = reveil;
+            if (int.TryParse(Environment.GetEnvironmentVariable("SOI"), out int soi)) ArcanaBot.EyeSelfOdds = soi;
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
                 FlowOptions opt = FlowOptions.GrandMap();
-                if (plateOff) { opt.Plate = false; opt.Council = true; }
+                if (eyesOff) { opt.Eyes = false; opt.Council = true; }
                 // CARTE_LOIN=1 : la table voit de loin Gardiens, Hôtels et Christ (l'ancien réglage) ; CARTE_LOIN=hotel : les Hôtels seulement
                 string loin = Environment.GetEnvironmentVariable("CARTE_LOIN");
                 if (loin == "1") { opt.Map.SeeGardiens = true; opt.Map.SeeHotels = true; opt.Map.SeeChrist = true; }
@@ -199,7 +203,7 @@ namespace Deck.Sim
                                 finBossHp += finK.Boss.Unit.MaxHp; finSteps += g.Grid != null ? g.Grid.TotalSteps : 0;
                                 finDeckIn += finK.Heroes.Sum(h => h.Deck.Count) * 10 / Math.Max(1, finK.Heroes.Count); finRelicsIn += finK.Heroes.Sum(h => h.Relics.Count) * 10 / Math.Max(1, finK.Heroes.Count);
                                 finHost = g.Run.Possessed >= 0 ? g.Run.Party[g.Run.Possessed].ClassId : "personne";
-                                if (g.Run.Plate) { pFinals++; pSpoons += g.Run.Spoons.Count; if (g.Run.Spoons.Count >= g.Cat.Balance.PlateSize) pDessert++; }
+                                if (g.Run.Eyes) { eFinals++; eFinalEyes += g.Run.EyesKept; }
                             }
                             finLastRound = g.Combat.Round;
                         }
@@ -222,7 +226,7 @@ namespace Deck.Sim
                 }
                 if (g.Phase != FlowPhase.Over) { Console.WriteLine("BLOQUE graine " + seed + " phase " + g.Phase + " pas " + g.Grid.Steps + " case " + g.Grid.Pos.Kind + (g.Combat != null ? " manche " + g.Combat.Round + " ennemis " + string.Join(",", g.Combat.Foes.Select(x => x.Hp)) + " heros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + "/m" + h.Hand.Count + "/e" + h.Energy + (h.Ended ? "f" : ""))) : "")); if (g.Combat != null) { foreach (var h in g.Combat.Heroes.Where(h => h.Alive && !h.Ended)) Console.WriteLine("   main de " + h.Name + " : " + string.Join(", ", h.Hand.Select(c => c.Def.Id + "(" + c.Def.Cost + ")")) + " jailed " + h.Jailed + " lostArm " + h.LostArm); var ev = g.Drain(); Console.WriteLine("   " + string.Join(" | ", ev.Skip(Math.Max(0, ev.Count - 6)).Select(e => e.kind + ":" + e.text))); } continue; }
                 for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; }
-                if (!g.Run.Plate && (g.SabDone > 3 + g.SabRestored || g.FogDone > ArcanaGame.BallSabotages)) Console.WriteLine("TROP DE SABOTAGES graine " + seed + " : cases " + g.SabDone + ", rendus " + g.SabRestored + ", boule " + g.FogDone);
+                if (!g.Run.Eyes && (g.SabDone > 3 + g.SabRestored || g.FogDone > ArcanaGame.BallSabotages)) Console.WriteLine("TROP DE SABOTAGES graine " + seed + " : cases " + g.SabDone + ", rendus " + g.SabRestored + ", boule " + g.FogDone);
                 sDone += g.SabDone; sFog += g.FogDone; sBread += g.BreadsBroken; sBack += g.SabRestored; tMaps += g.TreasureMaps; tTaken += g.TreasuresTaken; tSpoiled += g.TreasuresSpoiled;
                 hVisits += g.HotelSeatVisits; hDeck += g.HotelDeckSum; hGold += g.HotelGoldSum; tBought += g.TrimsBought; tCut += g.TrimCut;
                 deckEnd += g.Run.Party.Sum(l => l.Deck.Count);
@@ -242,15 +246,15 @@ namespace Deck.Sim
                 if (won) table++;
                 if (probe) { if (lastK != null) Probe.OnCombat(lastK); Probe.OnRun(g.Run, won, g.Run.Possessed); probeCat = g.Cat; }
                 foreach (string id in seenEv) { int[] gw = evGames.TryGetValue(id, out var g0) ? g0 : (evGames[id] = new int[2]); gw[0]++; if (won) gw[1]++; }
-                if (g.Run.Plate)
+                if (g.Run.Eyes)
                 {
-                    pCapr += g.Caprices; pCombatB += g.CombatBetises; pMapB += g.MapBetises; pRonce += g.RonceBetises; pOeil += g.CombatBetises - g.RonceBetises; pSpat += g.Run.Spat; pPeak += g.Run.PlatePeak;
-                    foreach (SpoonRec sr in g.Run.Spoons) pKinds[Math.Max(0, Math.Min(7, sr.Kind))]++;
+                    for (int i = 0; i < 3; i++) eOpened[i] += g.Run.EyesOpened[i];
+                    eSilenced += g.EyesSilenced; eBurst += g.Run.EyesBurst; eRegained += g.Run.EyesRegained; eReopened += g.Run.EyesReopened;
                 }
-                if (finIn && finK != null && g.Run.Plate)
+                if (finIn && finK != null && g.Run.Eyes)
                 {
-                    int sp = g.Run.Spoons.Count, bk = sp <= 3 ? 0 : sp <= 6 ? 1 : sp <= 9 ? 2 : sp <= 11 ? 3 : 4;
-                    pBucketN[bk]++; if (won) pBucketW[bk]++;
+                    int bk = Math.Max(0, Math.Min(3, finK.Boss != null ? finK.Boss.Hand.Concat(finK.Boss.Exhausted).Concat(finK.Boss.Discard).Count(c => c.Retain) : g.Run.EyesKept));
+                    eBucketN[bk]++; if (won) eBucketW[bk]++;
                 }
                 if (finIn && finK != null)
                 {
@@ -292,13 +296,11 @@ namespace Deck.Sim
             if (hVisits > 0) Console.WriteLine("  Carole Hotel              : " + (hVisits * 10 / games / 4) / 10.0 + " passages par joueur, il arrive avec " + (hDeck * 10 / hVisits) / 10.0 + " cartes et " + (hGold / hVisits) + " pièces ; Grand Oubli : " + (tBought * 100 / games) + " achats pour 100 parties, " + (tBought == 0 ? 0 : tCut * 10 / tBought / 10.0) + " cartes oubliées à chaque fois ; decks à la fin : " + (deckEnd * 10 / games / 4) / 10.0 + " cartes");
             Console.WriteLine("  le Manchot                : " + (mPulls * 10 / games) / 10.0 + " tirages par partie, cagnotte tombée " + (mJack * 100 / games) + " fois sur 100 parties (" + (mJack == 0 ? 0 : mJackGold / mJack) + " pièces en moyenne), morsures " + (mBites * 100 / games) + " pour 100 parties dont " + (mRig * 100 / games) + " par le lézard du possédé (glissé " + (mRigs * 100 / games) + " fois pour 100 parties) ; pièces rendues " + (mIn == 0 ? 0 : 100 * mOut / mIn) + " pour 100 misées (sans les fioles ni les PV)");
             Console.WriteLine("  le Diable de la 145       : " + (dSales * 100 / games) / 100.0 + " places vendues par partie (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => dFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + dFloors[i])) + ") ; Portes déplacées : " + dDoors + " ; la table gagne " + (100 * dWon / Math.Max(1, dGames)) + " % des parties avec une vente (" + dGames + "), " + (100 * noSaleWon / Math.Max(1, noSaleGames)) + " % sans (" + noSaleGames + ")");
-            if (pFinals > 0 || pCombatB + pMapB > 0)
+            if (eFinals > 0 || eOpened.Sum() > 0)
             {
-                Console.WriteLine("  l'assiette (Finis ton assiette) : " + (pSpoons * 10 / Math.Max(1, pFinals)) / 10.0 + " cuillères à l'entrée du combat final, Dessert " + (100 * pDessert / Math.Max(1, pFinals)) + " % des finals ; plus grande assiette " + (pPeak * 10 / games) / 10.0 + " ; recrachées " + (pSpat * 100 / games) / 100.0 + " par partie");
-                Console.WriteLine("    Bêtises par partie      : en combat " + (pCombatB * 100 / games) / 100.0 + " (Ronce " + (pRonce * 100 / games) / 100.0 + ", Mauvais Œil " + (pOeil * 100 / games) / 100.0 + "), sur la carte " + (pMapB * 100 / games) / 100.0 + " ; caprices " + (pCapr * 100 / games) / 100.0 + " par partie");
-                Console.WriteLine("    cuillères gardées       : " + string.Join(", ", Enumerable.Range(0, 8).Select(i => ArcanaRun.SpoonNames[i] + " " + (pKinds[i] * 100 / games) / 100.0)) + " (par partie, à la fin)");
-                string[] bn = { "0-3", "4-6", "7-9", "10-11", "12+" };
-                Console.WriteLine("    la table gagne le final : " + string.Join(", ", Enumerable.Range(0, 5).Select(i => bn[i] + " cuillères " + (100 * pBucketW[i] / Math.Max(1, pBucketN[i])) + " % (" + pBucketN[i] + ")")));
+                Console.WriteLine("  les trois yeux            : ouverts par partie : frappe " + (eOpened[0] * 100 / games) / 100.0 + ", réveille " + (eOpened[1] * 100 / games) / 100.0 + ", piège " + (eOpened[2] * 100 / games) / 100.0
+                    + " ; gardés fermés par le silence " + (eSilenced * 100 / games) / 100.0 + " ; perdus " + (eBurst * 100 / games) / 100.0 + ", rendus " + (eRegained * 100 / games) / 100.0 + ", rouverts " + (eReopened * 100 / games) / 100.0);
+                Console.WriteLine("    au combat final         : " + (eFinalEyes * 100 / Math.Max(1, eFinals)) / 100.0 + " yeux en moyenne ; la table gagne le final : " + string.Join(", ", Enumerable.Range(0, 4).Select(i => i + " œil" + (i > 1 ? "s" : "") + " " + (100 * eBucketW[i] / Math.Max(1, eBucketN[i])) + " % (" + eBucketN[i] + ")")));
             }
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
