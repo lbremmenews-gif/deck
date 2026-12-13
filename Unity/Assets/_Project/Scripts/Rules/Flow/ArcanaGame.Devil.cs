@@ -21,7 +21,8 @@ namespace Deck.Rules.Flow
     ///     Il l'apprend tout de suite, à l'oreille (« diable_vendu »). Il se souvient de tout (la carte comprise) : à lui de le dire, si on le croit.
     ///   La Porte de l'étage change de place (Loïc, 13 décembre : « quand quelqu'un achète la place du traître, la place de la porte change
     ///     d'emplacement ») : en quittant l'hôtel, avec l'avis, elle part loin de sa place (GrandMap.PactDoor : PactAway cases au moins, à un pas
-    ///     près à la même distance de la table). Ce que l'ancien possédé savait d'elle ne vaut plus rien ; les annonces non plus : on élit un Chef.
+    ///     près à la même distance de la table). Ce que l'ancien possédé savait d'elle ne vaut plus rien ; les annonces non plus : le Chef de
+    ///     l'étage relit la boule (sans Chef par étage : on élit un Chef).
     ///   L'acheteur voit son pacte en film (« film_pacte_signe »), puis lit son rôle.
     ///   La table l'apprend en quittant l'hôtel (demande de Loïc du 12 décembre, 23 h 49 : « une animation qui explique à tous que quelqu'un a pactisé
     ///     avec le diable pour devenir traître à la place du traître ») : le film « film_pacte » pour tous, puis l'avis « Le pacte ». JAMAIS qui a signé,
@@ -84,8 +85,8 @@ namespace Deck.Rules.Flow
             "Il a payé pour porter Melchisédech à la place du possédé. L'ancien possédé est délivré : il redevient l'un des vôtres.",
             "Personne ne sait qui a signé, ni qui a été délivré. À vous de le trouver.",
         };
-        /// La ligne de l'avis quand la Porte de l'étage est partie ailleurs (sur la grande carte).
-        public const string PactDoorLine = "La Porte de l'étage a changé de place : ce que l'ancien possédé savait d'elle ne vaut plus rien, les annonces d'avant non plus. On élit un nouveau Chef.";
+        /// La ligne de l'avis quand la Porte de l'étage est partie ailleurs (sur la grande carte) ; la suivante dit ce que devient le Chef (ChiefAfterDoor).
+        public const string PactDoorLine = "La Porte de l'étage a changé de place : ce que l'ancien possédé savait d'elle ne vaut plus rien, les annonces d'avant non plus.";
         /// Les Portes déplacées par un pacte (pour le Sim et les tests).
         public int DevilDoorMoves { get; private set; }
 
@@ -159,7 +160,7 @@ namespace Deck.Rules.Flow
             // la Porte part loin de la place que l'ancien possédé connaissait (GrandMap.PactDoor)
             bool moved = Devil.MovesDoor && Grid != null && Grid.PactDoor();
             if (moved) { DevilDoorMoves++; _gFacts.Clear(); }   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
-            Info("Le pacte", moved ? PactLines.Concat(new[] { PactDoorLine }) : PactLines, "pacte");
+            Info("Le pacte", moved ? PactLines.Concat(new[] { PactDoorLine, DoorChiefLine }) : PactLines, "pacte");
             _gPrivate = new string[N];
             if (_devilBuyer >= 0 && _devilBuyer < N) _gPrivate[_devilBuyer] = moved
                 ? "C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte. Sers-le sans te montrer."

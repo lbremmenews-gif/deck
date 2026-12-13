@@ -40,7 +40,8 @@ dans la game aussi » (comme après un pacte avec le Diable).
   table** qu'avant (1 à 3 pas de plus, `GrandMap.FleeDoor`).
 - **Toute la table le voit, jamais qui** : avis « La Porte a changé de place » (« En un clin d'œil, la Porte de l'étage est partie loin
   d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait. »). **Toutes les annonces tombent**, les faits de la Longue-Vue aussi,
-  et **on élit un nouveau Chef** aussitôt. Le possédé lit en secret à combien de pas elle est partie.
+  et **le Chef de l'étage relit la boule** (depuis le Chef par étage du 13 décembre au soir, voir Docs/CHEF.md ; sans lui, on élisait un
+  nouveau Chef). Le possédé lit en secret à combien de pas elle est partie.
 - La table sait s'il peut encore le faire (`FlowView.doorMoveLeft`), comme elle voit les yeux ouverts.
 - C'est un pouvoir de Melchisédech, pas de l'âme qui le porte : un nouveau possédé (pacte, démasquage) ne le retrouve pas.
 - **Le murmure** le souffle au bon moment : « La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce
@@ -54,7 +55,8 @@ Les objectifs secrets de l'onglet sombre, la Dîme et sa boutique, les cinq Voix
 Conseil après chaque gardien (l'élection du Chef qui réquisitionne une carte dans le deck d'un autre, l'épinglage) et les bonus
 invisibles de la fin. Les Atouts que le Conseil faisait voter sont donnés **derrière la Porte** : un chacun, sans vote.
 
-L'élection du Chef de la grande carte (celui qui voit autour et lit la boule) reste : c'est la carte, pas le possédé.
+L'élection du Chef de la grande carte (celui qui voit autour et lit la boule) reste : c'est la carte, pas le possédé. Depuis le 13
+décembre au soir, il est élu pour tout l'étage (Conclaves, Suite présidentielle, minuteur : Docs/CHEF.md).
 
 ## Ce qui reste
 

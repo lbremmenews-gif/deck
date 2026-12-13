@@ -449,11 +449,11 @@ namespace Deck.Net
 
         private void Update()
         {
-            // la boule de voyance : 15 s sans clic du Chef, un autre joueur tiré au sort devient Chef
-            if (IsServer && _auth != null && _ballClock.Due(_auth.BallWaitKey, Time.unscaledTime))
+            // la boule de voyance : 15 s sans clic du Chef, ou 30 s sans nombre de pas, et la table élit un autre Chef
+            if (IsServer && _auth != null && _ballClock.Due(_auth.BallWaitKey, Time.unscaledTime, _auth.BallWaitSeconds))
             {
                 AuthorityUpdate bu = _auth.BallTimeout();
-                if (bu != null) { Debug.Log("[TABLE] boule pas touchée à temps : nouveau Chef tiré au sort."); Distribute(bu); RunBots(); }
+                if (bu != null) { Debug.Log("[TABLE] Chef trop lent à la boule : on élit un autre Chef."); Distribute(bu); RunBots(); }
             }
             if (_botAt < 0f) return;
             if (!IsServer || _auth == null || (_botPlayers.Count == 0 && _autoPlayers.Count == 0) || _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Over) { _botAt = -1f; return; }

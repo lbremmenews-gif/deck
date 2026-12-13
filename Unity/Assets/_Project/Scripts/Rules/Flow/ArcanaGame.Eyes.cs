@@ -20,7 +20,7 @@ namespace Deck.Rules.Flow
     //   - derrière la Porte d'un étage : un Atout pour chacun (le Conseil n'existe plus) ;
     //   - « Déplacer la Porte », une fois dans la partie (Loïc, 13 décembre au soir : « je veux que le traître ait la possibilité une fois
     //     de changer l'emplacement de la porte dans la game aussi ») : d'un clic, pendant le vote de direction, la Porte de l'étage part
-    //     loin (GrandMap.FleeDoor). Toute la table le voit, jamais qui ; les annonces tombent et on élit un nouveau Chef.
+    //     loin (GrandMap.FleeDoor). Toute la table le voit, jamais qui ; les annonces tombent et le Chef relit la boule (sans Chef par étage : on élit).
     // ===================================================================================================
 
     /// Un œil de Melchisédech : pour la page noire du possédé (SecretV.eyes) et pour toute la table (FlowView.eyes, sans ready ni a).
@@ -184,8 +184,8 @@ namespace Deck.Rules.Flow
         /// Le coup « Déplacer la Porte » (IntentKind.Coup, a = CoupDoor, sans case : b est ignoré), et son id dans la page noire et le Murmure.
         public const int CoupDoor = 4, DoorMoveId = 3;
         public const string DoorMoveName = "Déplacer la Porte";
-        public static string DoorMoveText() => "Sur la carte, une fois dans la partie. La Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. "
-            + "Toutes les annonces tombent et on élit un nouveau Chef. Toute la table le voit, personne ne sait qui l'a voulu.";
+        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois dans la partie. La Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. "
+            + (chiefPerFloor ? "Toutes les annonces tombent, et le Chef doit relire la boule." : "Toutes les annonces tombent et on élit un nouveau Chef.") + " Toute la table le voit, personne ne sait qui l'a voulu.";
         /// Pour le simulateur : Portes déplacées par le possédé, distance de la table à la Porte juste avant et juste après (sommes), par étage.
         public int DoorMoves, DoorMoveDistBefore, DoorMoveDistAfter;
         public readonly int[] DoorMoveFloors = new int[8];
@@ -205,7 +205,7 @@ namespace Deck.Rules.Flow
             Info("La Porte a changé de place", new[]
             {
                 "En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
-                "Toutes les annonces d'avant ne valent plus rien. On élit un nouveau Chef.",
+                "Toutes les annonces d'avant ne valent plus rien. " + DoorChiefLine,
                 "Il ne pourra plus le faire de la partie."
             }, "porte_deplacee");
             return true;
@@ -214,7 +214,7 @@ namespace Deck.Rules.Flow
         /// « Déplacer la Porte » dans la vue du possédé (GridV.coups, après l'Œil qui piège) : un clic, pas de case à viser.
         private GridCoupV DoorMoveCoupV() => new GridCoupV
         {
-            id = CoupDoor, name = DoorMoveName, text = DoorMoveText(), cost = 0, used = Run.DoorMoveUsed, can = DoorMoveCan(), left = Run.DoorMoveUsed ? 0 : 1, direct = true
+            id = CoupDoor, name = DoorMoveName, text = DoorMoveText(ChiefPerFloor), cost = 0, used = Run.DoorMoveUsed, can = DoorMoveCan(), left = Run.DoorMoveUsed ? 0 : 1, direct = true
         };
 
         // ---------------------------------------------------------------- le trésor de la Porte
@@ -274,7 +274,7 @@ namespace Deck.Rules.Flow
                 }
                 s.eyes.Add(e);
             }
-            if (GridOn) s.doorMove = new EyeV { id = DoorMoveId, name = DoorMoveName, text = DoorMoveText(), combat = false, used = Run.DoorMoveUsed, ready = DoorMoveCan(), a = CoupDoor };
+            if (GridOn) s.doorMove = new EyeV { id = DoorMoveId, name = DoorMoveName, text = DoorMoveText(ChiefPerFloor), combat = false, used = Run.DoorMoveUsed, ready = DoorMoveCan(), a = CoupDoor };
             s.eyeReady = s.eyes.Any(x => x.ready);
             Whisper(s, k, canAct ? me : null);
             // le bouton rougeoie aussi quand le Murmure souffle de déplacer la Porte (pas tout le temps : elle est toujours possible sur la carte)

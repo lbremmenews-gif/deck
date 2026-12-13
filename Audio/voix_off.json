@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 425,
+ "total_repliques": 440,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -3031,8 +3031,8 @@
     },
     {
      "id": "election_3",
-     "texte": "Un Chef, pour trois pas. Après, vous aurez le temps de vous demander pourquoi lui.",
-     "diction": "Un Chef, pour trois pas. Après, vous aurez le temps de vous demander pourquoi lui.",
+     "texte": "Un Chef, pour tout l'étage. Vous aurez le temps de vous demander pourquoi lui.",
+     "diction": "Un Chef, pour tout l'étage. Vous aurez le temps de vous demander pourquoi lui.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -4205,6 +4205,165 @@
      "id": "cene_bonne_2",
      "texte": "Personne n'a rien glissé dans la mie. Cette fois. Notez la date.",
      "diction": "Personne n'a rien glissé dans la mie. Cette fois. Notez la date.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chef_explique",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Grande carte, un Chef par étage (essai du 13 décembre) : l'avis « Le Chef de l'étage », avant la toute première élection. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "chef_explique_1",
+     "texte": "Un Chef pour tout l'étage. Ses yeux seront les vôtres. Choisissez des yeux qui ne mentent pas.",
+     "diction": "Un Chef pour tout l'étage. Ses yeux seront les vôtres. Choisissez des yeux qui ne mentent pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chef_explique_2",
+     "texte": "Il verra pour vous, il comptera pour vous. Vous, vous n'aurez que sa parole. Choisissez bien.",
+     "diction": "Il verra pour vous, il comptera pour vous. Vous, vous n'aurez que sa parole. Choisissez bien.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chef_explique_3",
+     "texte": "Celui que vous élirez marchera devant jusqu'à la Porte. Si c'est le mauvais, il marchera ailleurs.",
+     "diction": "Celui que vous élirez marchera devant jusqu'à la Porte. Si c'est le mauvais, il marchera ailleurs.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "conclave",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Grande carte : la table entre dans un Conclave, on revote pour le Chef de l'étage. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "conclave_1",
+     "texte": "Une chapelle, une urne, une porte fermée à clé. On ne sort pas d'ici sans fumée blanche.",
+     "diction": "Une chapelle, une urne, une porte fermée à clé. On ne sort pas d'ici sans fumée blanche.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conclave_2",
+     "texte": "Le Conclave. Le Chef se demande qui l'aime encore. Il a raison de se le demander.",
+     "diction": "Le Conclave. Le Chef se demande qui l'aime encore. Il a raison de se le demander.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conclave_3",
+     "texte": "On revote. Le Chef sourit. Les autres comptent sur leurs doigts.",
+     "diction": "On revote. Le Chef sourit. Les autres comptent sur leurs doigts.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "conclave_reste",
+   "priorite": 1,
+   "chance": 60,
+   "quand": "Le Conclave a gardé le Chef de l'étage. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "conclave_reste_1",
+     "texte": "Fumée blanche. Rien ne change. C'est parfois le pire des choix, parfois le meilleur.",
+     "diction": "Fumée blanche. Rien ne change. C'est parfois le pire des choix, parfois le meilleur.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conclave_reste_2",
+     "texte": "Il reste. Ceux qui ont voté contre lui, il s'en souviendra.",
+     "diction": "Il reste. Ceux qui ont voté contre lui, il s'en souviendra.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "conclave_tombe",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Le Conclave a fait tomber le Chef de l'étage. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "conclave_tombe_1",
+     "texte": "Fumée blanche. Une couronne tombe, une autre se pose. Personne ne la ramasse avec plaisir.",
+     "diction": "Fumée blanche. Une couronne tombe, une autre se pose. Personne ne la ramasse avec plaisir.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conclave_tombe_2",
+     "texte": "Le Chef est tombé. Demandez-vous qui l'a poussé, et pourquoi si vite.",
+     "diction": "Le Chef est tombé. Demandez-vous qui l'a poussé, et pourquoi si vite.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chef_trop_lent",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Le Chef n'a pas touché la boule, ou pas donné le nombre de pas, à temps : on en élit un autre. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "chef_trop_lent_1",
+     "texte": "La boule attendait. Le Chef aussi, semble-t-il. On en prend un autre.",
+     "diction": "La boule attendait. Le Chef aussi, semble-t-il. On en prend un autre.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chef_trop_lent_2",
+     "texte": "Trop lent. Ici, celui qui hésite ne reste pas Chef bien longtemps.",
+     "diction": "Trop lent. Ici, celui qui hésite ne reste pas Chef bien longtemps.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "coup_d_etat",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "En revenant sur la carte après le Carole Hotel : quelqu'un a acheté la place de Chef à Napoléon, dans la Suite présidentielle. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "coup_d_etat_1",
+     "texte": "Une couronne s'achète, au Carole Hotel. Celui qui la porte a payé cher. Demandez-lui pourquoi.",
+     "diction": "Une couronne s'achète, au Carole Hotel. Celui qui la porte a payé cher. Demandez-lui pourquoi.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "coup_d_etat_2",
+     "texte": "Coup d'État. Le cochon a encaissé. Vous, vous avez un nouveau Chef, et une question.",
+     "diction": "Coup d'État. Le cochon a encaissé. Vous, vous avez un nouveau Chef, et une question.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "coup_d_etat_3",
+     "texte": "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit.",
+     "diction": "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit.",
      "malaise": false,
      "table_de_quatre": false
     }

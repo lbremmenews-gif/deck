@@ -15,7 +15,9 @@ namespace Deck.Rules.Flow
         /// Le Bras droit (une carte sur BrasOneIn) et la Repousse (posée quand un bras est donné).
         Bras = 15, Repousse = 16,
         /// Le Trésor (demande de Loïc du 9 décembre au soir) : une case lointaine, marquée pour toute la table par « La Carte au trésor ».
-        Tresor = 17
+        Tresor = 17,
+        /// Le Conclave (demande de Loïc du 13 décembre au soir) : vu de toute la table ; en y entrant, on revote pour le Chef de l'étage.
+        Conclave = 18
     }
 
     public sealed class MapCase
@@ -92,6 +94,7 @@ namespace Deck.Rules.Flow
             // Le dernier étage a ses propres chiffres (FinalN et la suite), deux fois plus petit depuis le 12 décembre.
             if (last) { k.N = FinalN; k.DoorMin = FinalDoorMin; k.DoorMax = FinalDoorMax; k.Gardiens = FinalGardiens; k.Hotels = FinalHotels; k.Coffres = FinalCoffres; k.Sacres = FinalSacres; k.Cloches = FinalCloches; k.Pieges = FinalPieges; k.Christs = 0; k.Secrets = FinalSecrets; }
             else { k.N = SmallN; k.Mandate = 2; k.DoorMin = 2; k.DoorMax = 4; k.Gardiens = 1; k.Hotels = 2; k.Coffres = 2; k.Sacres = floor == 0 ? 0 : 1; k.Cloches = floor == 1 ? 1 : 0; k.Pieges = 3; k.Christs = floor == 1 ? 1 : 0; k.Secrets = 2; k.RepousseMin = 2; k.RepousseMax = 4; }
+            if (k.ChiefPerFloor) k.Mandate = FloorMandate;
             return k;
         }
         public int CombatPercent = 58, EventPercent = 27, ElitePercent = 15;
@@ -110,6 +113,17 @@ namespace Deck.Rules.Flow
         /// la possibilité une fois de changer l'emplacement de la porte dans la game aussi ») : la Porte part à FleeAway cases au moins de sa place,
         /// et s'éloigne de la table de FleeGain à FleeGain + 2 pas.
         public int FleeAway = 3, FleeGain = 1;
+        /// Un Chef par étage (Loïc, 13 décembre au soir, « on va faire un test pour le prochain build […] on élit un chef par étage, on va voir si
+        /// ça crée de la discorde entre les joueurs ») : plus d'élection tous les Mandate pas, et une Porte qui bouge ne fait plus élire personne
+        /// (le Chef relit la boule). Le Chef ne change qu'au Conclave, à la Suite présidentielle du Carole Hotel, ou s'il tarde trop à la boule.
+        /// Faux ici (les essais de la carte seule) ; vrai dans FlowOptions.GrandMap().
+        public bool ChiefPerFloor;
+        /// Le Conclave (même demande : « deux cases par étage qui permettent de changer de chef ») : Conclaves cases par étage, vues de toute la
+        /// table si SeeConclaves. 0 ici ; 2 dans FlowOptions.GrandMap().
+        public int Conclaves;
+        public bool SeeConclaves = true;
+        /// Le mandat d'un Chef d'étage : assez long pour ne jamais finir (on le force à Mandate quand il faut élire).
+        public const int FloorMandate = 999;
         public int CostFog = 3, CostAmbush = 1, CostSlip = 1, CostMoveDoor = 3;
         /// L'Éveil : PV et dégâts des anges en pour cent, selon le nombre de pas (courbe provisoire, le fil combat règle run.Steps).
         public int HpBase = 88, HpStep = 3, DmgBase = 34, DmgStep = 1;
@@ -191,6 +205,15 @@ namespace Deck.Rules.Flow
                 if (h == null) break;
                 h.Kind = CaseKind.Hotel; h.Seen = K.SeeHotels; hot.Add(h);
             }
+            // les Conclaves : à quelques pas du départ, loin l'un de l'autre, jamais collés à la Porte ; toute la table les voit de loin
+            var conc = new List<MapCase>();
+            for (int k = 0; k < K.Conclaves; k++)
+            {
+                MapCase cc = Pick(free(c => Dist(c, c0) >= 2 && Dist(c, c0) <= 4 && Dist(c, Door) >= 2 && conc.All(o => Dist(c, o) >= 3)))
+                    ?? Pick(free(c => Dist(c, c0) >= 2 && Dist(c, Door) >= 2 && conc.All(o => Dist(c, o) >= 2)));
+                if (cc == null) break;
+                cc.Kind = CaseKind.Conclave; cc.Seen = K.SeeConclaves; conc.Add(cc);
+            }
             Action<CaseKind, int, int, int> put = (kind, count, dmin, dmax) =>
             {
                 for (int i = 0; i < count; i++) { MapCase c = Pick(free(x => Dist(x, c0) >= dmin && Dist(x, c0) <= dmax)); if (c != null) c.Kind = kind; }
@@ -249,7 +272,7 @@ namespace Deck.Rules.Flow
             MapCase to = Pick(opts);
             Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
             foreach (MapAnnounce a in Announces) a.Old = true;
-            Since = K.Mandate;
+            if (!K.ChiefPerFloor) Since = K.Mandate;   // un Chef par étage : il reste, et relit la boule
             return true;
         }
 
@@ -268,7 +291,7 @@ namespace Deck.Rules.Flow
             if (to == null) return false;
             Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
             foreach (MapAnnounce a in Announces) a.Old = true;
-            Since = K.Mandate;
+            if (!K.ChiefPerFloor) Since = K.Mandate;   // un Chef par étage : il reste, et relit la boule
             return true;
         }
 
@@ -289,7 +312,7 @@ namespace Deck.Rules.Flow
             if (to == null) return false;
             Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
             foreach (MapAnnounce a in Announces) a.Old = true;
-            Since = K.Mandate;
+            if (!K.ChiefPerFloor) Since = K.Mandate;   // un Chef par étage : il reste, et relit la boule
             return true;
         }
 
@@ -343,6 +366,19 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < n; i++) { int v = votes[i]; if (v >= 0 && v < n && v != i && v != old) tally[v]++; }
             int max = tally.Max(); var tied = Enumerable.Range(0, n).Where(i => tally[i] == max && i != old).ToList();
             Chief = tied[_rng.Next(tied.Count)]; Since = 0; Elections++;
+            return Chief;
+        }
+
+        /// Le Conclave : chacun vote pour un autre que soi, le Chef en place compris (il est rééligible). À égalité, le Chef en place reste s'il est
+        /// parmi les premiers ; sinon le sort tranche. Personne n'a voté pour personne : il reste.
+        public int Recount(int[] votes)
+        {
+            int n = votes.Length, old = Chief; var tally = new int[n];
+            for (int i = 0; i < n; i++) { int v = votes[i]; if (v >= 0 && v < n && v != i) tally[v]++; }
+            int max = tally.Max();
+            var tied = Enumerable.Range(0, n).Where(i => tally[i] == max).ToList();
+            Chief = old >= 0 && (max == 0 || tied.Contains(old)) ? old : tied[_rng.Next(tied.Count)];
+            if (Chief != old) { Since = 0; Elections++; }
             return Chief;
         }
 
@@ -400,7 +436,7 @@ namespace Deck.Rules.Flow
             MapCase to = Pick(opts);
             Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
             foreach (MapAnnounce a in Announces) a.Old = true;
-            Since = K.Mandate;   // la Lanterne se rallume : on élit tout de suite un nouveau Chef
+            if (!K.ChiefPerFloor) Since = K.Mandate;   // la Lanterne se rallume : on élit tout de suite un nouveau Chef (un Chef par étage : il relit la boule)
             return true;
         }
 

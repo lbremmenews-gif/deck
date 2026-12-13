@@ -23,12 +23,15 @@ namespace Deck.Rules.Tests
             return o;
         }
 
-        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4)
+        /// skipChief : l'avis « Le Chef de l'étage » (avant la toute première élection d'un Chef par étage) est lu tout de suite par chacun.
+        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4, bool skipChief = true)
         {
             var g = new ArcanaGame(ArcanaContent.Build(), seed, opt ?? FlowOptions.GrandMap());
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
             g.AutoBags();
+            if (skipChief && g.Phase == FlowPhase.MapInfo && g.ViewFor(0).grid.title == "Le Chef de l'étage")
+                for (int i = 0; i < players; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
             return g;
         }
 
@@ -287,8 +290,10 @@ namespace Deck.Rules.Tests
             Assert.NotEqual(FlowPhase.MapInfo, g.Phase);
         }
 
+        /// Le décompte de la boule (9 décembre au soir), revu le 13 décembre au soir avec le Chef d'étage : « s'il met trop longtemps à cliquer sur
+        /// la boule ou à donner le nombre de pas, ça élit un nouveau chef ». Le reste est dans ChefTests.
         [Fact]
-        public void Le_Chef_qui_ne_touche_pas_la_boule_a_temps_passe_la_main_a_un_autre_tire_au_sort()
+        public void Le_Chef_qui_ne_touche_pas_la_boule_a_temps_laisse_la_table_elire_un_autre_Chef()
         {
             ArcanaGame g = NewGame(41);
             Assert.Null(g.BallWaitKey);                     // l'élection : pas de boule
@@ -297,19 +302,31 @@ namespace Deck.Rules.Tests
             Assert.Equal(2, g.Grid.Chief);
             string k1 = g.BallWaitKey;
             Assert.NotNull(k1);
+            Assert.Equal(ArcanaGame.BallSeconds, g.BallWaitSeconds);
+            Assert.True(g.ViewFor(2).grid.ballWaiting);    // tout le monde voit que la boule attend (le décompte)
+            Assert.Equal(ArcanaGame.BallSeconds, g.ViewFor(0).grid.waitSeconds);
             g.Drain();
             Assert.True(g.BallTimeout());                   // 15 s sans clic : l'hôte appelle BallTimeout
-            int next = g.Grid.Chief;
-            Assert.NotEqual(2, next);
-            Assert.Equal(FlowPhase.Lantern, g.Phase);
-            Assert.Equal(next, g.ViewFor(0).chief);
-            Assert.True(g.ViewFor(next).grid.ballReady); Assert.False(g.ViewFor(2).grid.ballReady);
-            Assert.True(g.ViewFor(2).grid.ballWaiting);    // tout le monde voit que la boule attend (le décompte)
-            Assert.NotNull(g.BallWaitKey); Assert.NotEqual(k1, g.BallWaitKey);   // le décompte repart pour le nouveau Chef
+            Assert.Equal(FlowPhase.Election, g.Phase);      // on élit un autre Chef, sans lui
+            Assert.Equal(2, g.ViewFor(0).grid.outgoing);
+            Assert.Null(g.BallWaitKey);
             Assert.Contains(g.Drain(), e => e.vis == 0 && e.text.Contains("n'a pas touché la boule à temps"));
+            Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.Elect, 1)));   // il ne vote pas cette fois
+            Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.Elect, 2)));   // et ne peut pas être réélu
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Elect, 1)));
+            Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.Elect, 3)));
+            Assert.True(g.Apply(FlowIntent.Of(3, IntentKind.Elect, 1)));
+            Assert.Equal(1, g.Grid.Chief);
+            Assert.Equal(FlowPhase.Lantern, g.Phase);
+            Assert.True(g.ViewFor(1).grid.ballReady); Assert.False(g.ViewFor(2).grid.ballReady);
+            Assert.NotNull(g.BallWaitKey); Assert.NotEqual(k1, g.BallWaitKey);   // le décompte repart pour le nouveau Chef
+            Assert.Equal(1, g.ChiefTimeouts);
             Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.MapAck)));
-            Assert.True(g.Apply(FlowIntent.Of(next, IntentKind.MapAck)));
-            Assert.Null(g.BallWaitKey);                     // boule lue : plus de décompte
+            Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.MapAck)));
+            Assert.NotNull(g.BallWaitKey);                  // boule lue : le décompte repart, pour donner le nombre de pas
+            Assert.Equal(ArcanaGame.AnnounceSeconds, g.BallWaitSeconds);
+            Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.Announce, 3)));
+            Assert.Null(g.BallWaitKey);                     // nombre donné : plus de décompte
             Assert.False(g.BallTimeout());
         }
 

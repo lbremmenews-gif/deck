@@ -74,6 +74,8 @@ namespace Deck.Sim
             // DIABLE_PRIX=250, DIABLE_PART=50 : son prix et la part laissée à l'ancien possédé
             // DIABLE_PORTE=0 : la Porte de l'étage ne change pas de place après un pacte
             FlowBot.DevilBuyers = Environment.GetEnvironmentVariable("DIABLE") == "1";
+            FlowBot.SuiteBuyers = Environment.GetEnvironmentVariable("SUITE") == "1";
+            if (int.TryParse(Environment.GetEnvironmentVariable("SUITE_HUMEUR"), out int sWhim)) FlowBot.SuiteWhim = sWhim;
             if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_HUMEUR"), out int dWhim)) FlowBot.DevilWhim = dWhim;
             int dSales = 0, dDoors = 0, dGames = 0, dWon = 0, noSaleGames = 0, noSaleWon = 0; var dFloors = new int[8];
             // les trois yeux : yeux ouverts par partie (frappe, réveille, piège), gardés fermés par le silence, perdus, rendus, rouverts ;
@@ -93,11 +95,16 @@ namespace Deck.Sim
             if (int.TryParse(Environment.GetEnvironmentVariable("PORTE_ETAGE"), out int fuitEtage)) ArcanaGame.BotsDoorMoveFloor = fuitEtage;
             int fleeGain = int.TryParse(Environment.GetEnvironmentVariable("FUITE_GAIN"), out int fg) ? fg : -99, fleeAway = int.TryParse(Environment.GetEnvironmentVariable("FUITE_LOIN"), out int fa) ? fa : -99;
             long pMoves = 0, pBefore = 0, pAfter = 0; int pGames = 0, pWon = 0, pNoGames = 0, pNoWon = 0; var pFloors = new int[8];
+            // le Chef de l'étage : élections, Conclaves tenus et Chefs tombés ; la Suite présidentielle : couronnes vendues, dont au possédé ; parties où le possédé a été Chef
+            long cElect = 0, cConcl = 0, cFalls = 0, cSuite = 0, cSuitePoss = 0; int cPossChiefGames = 0, cPossChiefWon = 0, cOtherGames = 0, cOtherWon = 0; var cSuiteFloors = new int[8];
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
                 FlowOptions opt = FlowOptions.GrandMap();
                 if (eyesOff) { opt.Eyes = false; opt.Council = true; }
+                // CHEF_ETAGE=0 : l'ancien Chef (élu tous les Mandate pas, réélu quand la Porte bouge) ; CONCLAVES=2 : les Conclaves par étage
+                if (Environment.GetEnvironmentVariable("CHEF_ETAGE") == "0") opt.Map.ChiefPerFloor = false;
+                if (int.TryParse(Environment.GetEnvironmentVariable("CONCLAVES"), out int concl)) opt.Map.Conclaves = concl;
                 if (fleeGain != -99) opt.Map.FleeGain = fleeGain;
                 if (fleeAway != -99) opt.Map.FleeAway = fleeAway;
                 // CARTE_LOIN=1 : la table voit de loin Gardiens, Hôtels et Christ (l'ancien réglage) ; CARTE_LOIN=hotel : les Hôtels seulement
@@ -140,6 +147,10 @@ namespace Deck.Sim
                 if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_PRIX"), out int dPrice)) g.Devil.Price = dPrice;
                 if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_PART"), out int dShare)) g.Devil.Share = dShare;
                 if (Environment.GetEnvironmentVariable("DIABLE_PORTE") == "0") g.Devil.MovesDoor = false;
+                // SUITE=0 : pas de Suite présidentielle ; SUITE=1 : les robots achètent la place de Chef (voir FlowBot.SuiteBuyers) ; SUITE_PRIX, SUITE_PART
+                if (Environment.GetEnvironmentVariable("SUITE") == "0") g.Suite.Open = false;
+                if (int.TryParse(Environment.GetEnvironmentVariable("SUITE_PRIX"), out int sPrice)) g.Suite.Price = sPrice;
+                if (int.TryParse(Environment.GetEnvironmentVariable("SUITE_PART"), out int sShare)) g.Suite.Share = sShare;
                 int start = g.Run.Party[0].Deck.Count;
                 var rng = new Rng(seed * 7919 + 1);
                 string curEv = null; double[] evSnap = null; var seenEv = new HashSet<string>(); ArcanaCombat lastK = null;
@@ -148,8 +159,10 @@ namespace Deck.Sim
                 int f = 0; bool inFight = false, final = false; int guard = 0, lastRound = 0; int revFloor = -1; bool revIn = false; int revWho = -1, revLastRound = 0, revRoundsOf = 0, revPoolOf = 0; string revClass = null;
                 bool finIn = false; int finLastRound = 0; ArcanaCombat finK = null; string finHost = null;
                 var dLast = g.Run.Party.Select(l => l.Gold).ToArray(); var dSum = new int[4]; bool dInHotel = false;
+                bool possChief = false;
                 while (g.Phase != FlowPhase.Over && guard++ < 60000)
                 {
+                    if (!possChief && g.Grid != null && g.Run.Possessed >= 0 && g.Grid.Chief == g.Run.Possessed && g.Phase == FlowPhase.Lantern) possChief = true;
                     if (evt)
                     {
                         string id = g.EventId;
@@ -251,6 +264,8 @@ namespace Deck.Sim
                     rw[0]++; if (!g.InRevelation) { rw[1]++; rw[2] += revRoundsOf; rw[4]++; } rw[3] += revPoolOf;
                 }
                 bool won = g.Run.Outcome == RunOutcome.Table;
+                cElect += g.Grid.Elections; cConcl += g.Conclaves; cFalls += g.ConclaveFalls; cSuite += g.SuiteSales; cSuitePoss += g.SuitePossessedBuys; foreach (int fl in g.SuiteSaleFloors) cSuiteFloors[Math.Max(0, Math.Min(7, fl))]++;
+                if (possChief) { cPossChiefGames++; if (won) cPossChiefWon++; } else { cOtherGames++; if (won) cOtherWon++; }
                 dSales += g.DevilSales; dDoors += g.DevilDoorMoves; foreach (int fl in g.DevilSaleFloors) dFloors[Math.Max(0, Math.Min(7, fl))]++;
                 if (g.DevilSales > 0) { dGames++; if (won) dWon++; } else { noSaleGames++; if (won) noSaleWon++; }
                 if (g.RevelationUsed) { int rf = Math.Max(0, Math.Min(7, revFloor)); revAt[rf]++; if (!g.InRevelation) { revOk[rf]++; gamesRevOk++; if (won) wonRevOk++; } }
@@ -319,6 +334,9 @@ namespace Deck.Sim
                     + (pMoves == 0 ? 0 : pBefore * 10 / pMoves / 10.0) + " pas de la Porte, puis à " + (pMoves == 0 ? 0 : pAfter * 10 / pMoves / 10.0) + " ; la table gagne " + (100 * pWon / Math.Max(1, pGames)) + " % des parties où la Porte a bougé (" + pGames + "), " + (100 * pNoWon / Math.Max(1, pNoGames)) + " % des autres (" + pNoGames + ")");
                 Console.WriteLine("    au combat final         : " + (eFinalEyes * 100 / Math.Max(1, eFinals)) / 100.0 + " yeux en moyenne ; la table gagne le final : " + string.Join(", ", Enumerable.Range(0, 4).Select(i => i + " œil" + (i > 1 ? "s" : "") + " " + (100 * eBucketW[i] / Math.Max(1, eBucketN[i])) + " % (" + eBucketN[i] + ")")));
             }
+            Console.WriteLine("  le Chef                   : " + (cElect * 100 / games) / 100.0 + " élections par partie ; Conclaves " + (cConcl * 100 / games) / 100.0 + " par partie, le Chef y tombe " + (100 * cFalls / Math.Max(1, cConcl)) + " % des fois ; "
+                + "la table gagne " + (100 * cPossChiefWon / Math.Max(1, cPossChiefGames)) + " % des parties où le possédé a été Chef (" + cPossChiefGames + "), " + (100 * cOtherWon / Math.Max(1, cOtherGames)) + " % des autres (" + cOtherGames + ")");
+            Console.WriteLine("    Suite présidentielle    : " + (cSuite * 100 / games) / 100.0 + " couronnes vendues par partie, dont " + (cSuitePoss * 100 / games) / 100.0 + " au possédé (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => cSuiteFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + cSuiteFloors[i])) + ")");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");

@@ -189,9 +189,12 @@ namespace Deck.Authority
 
         /// <summary>Le décompte de la boule de voyance (demande de Loïc, 9 décembre au soir) : faux pour un test au clic qui prend son temps.</summary>
         public static bool BallTimer = true;
-        /// <summary>Non nul tant que la boule attend le clic du Chef (voir ArcanaGame.BallWaitKey).</summary>
+        /// <summary>Non nul tant que la boule attend le Chef : son clic, puis son nombre de pas (voir ArcanaGame.BallWaitKey).</summary>
         public string BallWaitKey => _game.BallWaitKey;
-        /// <summary>Le Chef n'a pas touché la boule à temps : un autre joueur tiré au sort devient Chef. Null s'il n'y avait rien à faire.</summary>
+        /// <summary>La durée de l'attente en cours : 15 s pour toucher la boule, 30 s pour donner le nombre de pas (ArcanaGame.BallWaitSeconds).</summary>
+        public int BallWaitSeconds => _game.BallWaitSeconds;
+        /// <summary>Le Chef a laissé passer son temps (boule pas touchée, ou nombre de pas pas donné) : la table élit un autre Chef, sans lui
+        /// (demande de Loïc du 13 décembre au soir). Null s'il n'y avait rien à faire.</summary>
         public AuthorityUpdate BallTimeout() => _game.BallTimeout() ? Split(true, null, -1) : null;
 
         /// <summary>Melchisédech joue seul son annonce (son joueur est absent ou trop lent).</summary>
@@ -201,7 +204,8 @@ namespace Deck.Authority
             return Split(true, null, -1);
         }
 
-        /// <summary>Tenue par l'hôte (table en ligne, partie solo) : vrai quand la même attente de la boule dure depuis BallSeconds secondes.</summary>
+        /// <summary>Tenue par l'hôte (table en ligne, partie solo) : vrai quand la même attente de la boule dure depuis « seconds » secondes
+        /// (BallWaitSeconds : 15 s pour le clic, 30 s pour le nombre de pas).</summary>
         public sealed class BallClock
         {
             private string _key;
@@ -211,12 +215,12 @@ namespace Deck.Authority
             /// (UI/FilmPlayer). Il repart de zéro ensuite : un Chef qui regarde le film ne perd pas sa place.
             /// </summary>
             public static float HoldUntil = -1f;
-            public bool Due(string key, float now)
+            public bool Due(string key, float now, int seconds = ArcanaGame.BallSeconds)
             {
                 if (key == null || !BallTimer) { _key = null; return false; }
                 if (key != _key) { _key = key; _since = now; return false; }
                 if (now < HoldUntil) { _since = now; return false; }
-                return now - _since >= ArcanaGame.BallSeconds;
+                return now - _since >= seconds;
             }
         }
 

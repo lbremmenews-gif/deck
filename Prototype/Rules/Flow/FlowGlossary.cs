@@ -99,7 +99,11 @@ namespace Deck.Rules.Flow
             Add(l, "oeil_frappe", "L'Œil qui frappe", "En combat, sur un héros : ce tour-ci, les coups des anges lui font " + (b.EvilEyePercent == 100 ? "double dégâts" : "+" + b.EvilEyePercent + " % de dégâts") + ".", "Œil qui frappe");
             Add(l, "oeil_reveil", "L'Œil qui réveille", "En combat, sur un ange blessé : il regagne " + (b.WakePercent == 50 ? "la moitié" : b.WakePercent + " %") + " des PV qu'il a perdus.", "Œil qui réveille");
             Add(l, "oeil_piege", "L'Œil qui piège", "Sur la grande carte : une case voisine de la table devient un piège. Un combat y devient un ange majeur, un mystère ou un trésor y est gâché. Personne ne sait laquelle.", "Œil qui piège");
-            Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois dans la partie, le possédé déplace la Porte de l'étage : elle part loin, sur une case que la table n'a pas vue. Les annonces tombent et on élit un nouveau Chef. Personne ne sait qui l'a fait.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
+            Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois dans la partie, le possédé déplace la Porte de l'étage : elle part loin, sur une case que la table n'a pas vue. Les annonces tombent, le Chef relit la boule. Personne ne sait qui l'a fait.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
+            // ----- Le Chef de l'étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs) -----
+            Add(l, "chef_etage", "Chef de l'étage", "Élu en arrivant à l'étage, il le reste jusqu'à la Porte. Lui seul voit les cases autour et touche la boule de voyance ; il donne le nombre de pas à la table. Possédé, il peut mentir.", "Chef de l'étage");
+            Add(l, "conclave", "Conclave", "Deux par étage, vus de tous. En y entrant, on revote pour le Chef de l'étage : il reste si la table vote pour lui, ou à égalité ; sinon, un autre prend sa place jusqu'à la Porte.", "Conclave");
+            Add(l, "suite_presidentielle", "Suite présidentielle", "Au Carole Hotel, Napoléon vend la place de Chef de l'étage : " + new SuiteRules().Price + " pièces. Toute la table saura qui l'a achetée ; le Chef déchu touche " + new SuiteRules().Share + " pièces.", "Suite présidentielle");
             return l;
         }
 

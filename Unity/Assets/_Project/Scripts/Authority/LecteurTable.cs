@@ -637,7 +637,7 @@ namespace Deck.Authority
             {
                 new Line { id = "election_1", four = false, text = "Il vous faut un Chef. Lui seul lira la boule. Vous, vous lirez son visage." },
                 new Line { id = "election_2", four = false, text = "On vote. Pas pour soi : ce serait trop simple, et l'un de vous n'attend que cela." },
-                new Line { id = "election_3", four = false, text = "Un Chef, pour trois pas. Après, vous aurez le temps de vous demander pourquoi lui." },
+                new Line { id = "election_3", four = false, text = "Un Chef, pour tout l'étage. Vous aurez le temps de vous demander pourquoi lui." },
             } },
             new Trigger { id = "lanterne", priority = 2, chance = 70, lines = new[]
             {
@@ -881,6 +881,39 @@ namespace Deck.Authority
             {
                 new Line { id = "cene_bonne_1", four = false, text = "Tous les pains étaient bons. C'est presque décevant." },
                 new Line { id = "cene_bonne_2", four = false, text = "Personne n'a rien glissé dans la mie. Cette fois. Notez la date." },
+            } },
+            new Trigger { id = "chef_explique", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "chef_explique_1", four = false, text = "Un Chef pour tout l'étage. Ses yeux seront les vôtres. Choisissez des yeux qui ne mentent pas." },
+                new Line { id = "chef_explique_2", four = false, text = "Il verra pour vous, il comptera pour vous. Vous, vous n'aurez que sa parole. Choisissez bien." },
+                new Line { id = "chef_explique_3", four = false, text = "Celui que vous élirez marchera devant jusqu'à la Porte. Si c'est le mauvais, il marchera ailleurs." },
+            } },
+            new Trigger { id = "conclave", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "conclave_1", four = false, text = "Une chapelle, une urne, une porte fermée à clé. On ne sort pas d'ici sans fumée blanche." },
+                new Line { id = "conclave_2", four = false, text = "Le Conclave. Le Chef se demande qui l'aime encore. Il a raison de se le demander." },
+                new Line { id = "conclave_3", four = false, text = "On revote. Le Chef sourit. Les autres comptent sur leurs doigts." },
+            } },
+            new Trigger { id = "conclave_reste", priority = 1, chance = 60, lines = new[]
+            {
+                new Line { id = "conclave_reste_1", four = false, text = "Fumée blanche. Rien ne change. C'est parfois le pire des choix, parfois le meilleur." },
+                new Line { id = "conclave_reste_2", four = false, text = "Il reste. Ceux qui ont voté contre lui, il s'en souviendra." },
+            } },
+            new Trigger { id = "conclave_tombe", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "conclave_tombe_1", four = false, text = "Fumée blanche. Une couronne tombe, une autre se pose. Personne ne la ramasse avec plaisir." },
+                new Line { id = "conclave_tombe_2", four = false, text = "Le Chef est tombé. Demandez-vous qui l'a poussé, et pourquoi si vite." },
+            } },
+            new Trigger { id = "chef_trop_lent", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "chef_trop_lent_1", four = false, text = "La boule attendait. Le Chef aussi, semble-t-il. On en prend un autre." },
+                new Line { id = "chef_trop_lent_2", four = false, text = "Trop lent. Ici, celui qui hésite ne reste pas Chef bien longtemps." },
+            } },
+            new Trigger { id = "coup_d_etat", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "coup_d_etat_1", four = false, text = "Une couronne s'achète, au Carole Hotel. Celui qui la porte a payé cher. Demandez-lui pourquoi." },
+                new Line { id = "coup_d_etat_2", four = false, text = "Coup d'État. Le cochon a encaissé. Vous, vous avez un nouveau Chef, et une question." },
+                new Line { id = "coup_d_etat_3", four = false, text = "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit." },
             } },
         };
     }

@@ -16,6 +16,10 @@ namespace Deck.Rules.Flow
         /// à un vrai joueur possédé. Vrai (Sim, DIABLE=1) : un loyal qui a de quoi payer signe une fois sur DevilWhim passages.
         public static bool DevilBuyers;
         public static int DevilWhim = 2;
+        /// La Suite présidentielle : faux (par défaut), les robots n'achètent jamais la place de Chef. Vrai (Sim, SUITE=1) : un loyal qui a de quoi
+        /// chasse un Chef pris à mentir ; le possédé qui a de quoi prend la couronne une fois sur SuiteWhim passages.
+        public static bool SuiteBuyers;
+        public static int SuiteWhim = 2;
 
         /// Faux : les robots n'achètent jamais « Oublier une carte » à l'hôtel (pour mesurer ce que cela change).
         public static bool ForgetCards = true;
@@ -195,6 +199,10 @@ namespace Deck.Rules.Flow
                         DevilV dv = v.hotel.devil;
                         if (DevilBuyers && dv != null && dv.open && dv.canSign && (p * 7 + v.grid.steps * 13 + v.gold / 10) % System.Math.Max(1, DevilWhim) == 0)
                             return FlowIntent.Of(p, IntentKind.DevilSign);
+                        SuiteV su = v.hotel.suite;
+                        if (SuiteBuyers && su != null && su.open && su.canBuy && v.grid != null
+                            && (v.possessed ? (p * 5 + v.grid.steps * 11 + v.gold / 10) % System.Math.Max(1, SuiteWhim) == 0 : GridBot.Liar(v.grid, su.chief)))
+                            return FlowIntent.Of(p, IntentKind.SuiteBuy);
                         if (v.hotel.action < 0)
                         {
                             CardV up = v.deck.FirstOrDefault(c => c.upgradable && c.rarity != "depart") ?? v.deck.FirstOrDefault(c => c.upgradable);

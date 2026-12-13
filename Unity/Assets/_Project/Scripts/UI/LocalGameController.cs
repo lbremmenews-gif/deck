@@ -62,8 +62,8 @@ namespace Deck.UI
 
         private void Update()
         {
-            // la boule de voyance : 15 s sans clic du Chef, un autre joueur tiré au sort devient Chef (demande de Loïc, 9 décembre au soir)
-            if (_authority != null && _ui != null && !Over && _ballClock.Due(_authority.BallWaitKey, Time.unscaledTime))
+            // la boule de voyance : 15 s sans clic du Chef, ou 30 s sans nombre de pas, et la table élit un autre Chef (Loïc, 9 et 13 décembre au soir)
+            if (_authority != null && _ui != null && !Over && _ballClock.Due(_authority.BallWaitKey, Time.unscaledTime, _authority.BallWaitSeconds))
             {
                 AuthorityUpdate bu = _authority.BallTimeout();
                 if (bu != null) { Absorb(bu); RunBots(); Refresh(); }
