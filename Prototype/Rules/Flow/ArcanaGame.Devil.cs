@@ -158,7 +158,7 @@ namespace Deck.Rules.Flow
             if (!GridOn) { foreach (string s in PactLines) Say("pacte", s); return false; }
             // la Porte part loin de la place que l'ancien possédé connaissait (GrandMap.PactDoor)
             bool moved = Devil.MovesDoor && Grid != null && Grid.PactDoor();
-            if (moved) DevilDoorMoves++;
+            if (moved) { DevilDoorMoves++; _gFacts.Clear(); }   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
             Info("Le pacte", moved ? PactLines.Concat(new[] { PactDoorLine }) : PactLines, "pacte");
             _gPrivate = new string[N];
             if (_devilBuyer >= 0 && _devilBuyer < N) _gPrivate[_devilBuyer] = moved

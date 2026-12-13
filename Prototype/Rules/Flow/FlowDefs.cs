@@ -648,6 +648,10 @@ namespace Deck.Rules.Flow
         public string whisper = "";       // le Murmure : la bulle rouge (vide : rien à souffler)
         public int whisperEye = -1;       // l'œil soufflé (ArcanaRun.Eye*), -1 : un simple rappel
         public int whisperTarget = -1;    // en combat : l'id du héros ou de l'ange soufflé ; sur la carte : la direction (l'Œil qui piège) ; -1 sinon
+        // « Déplacer la Porte », une fois dans la partie, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
+        // id = ArcanaGame.DoorMoveId (3), combat faux, used (déjà fait dans la partie), ready (possible maintenant), a = ArcanaGame.CoupDoor
+        // (IntentKind.Coup, sans case à viser). Rempli seulement avec eyesOn.
+        public EyeV doorMove = new EyeV { id = -1 };
     }
 
     [Serializable]
@@ -916,6 +920,7 @@ namespace Deck.Rules.Flow
         public int dimeMax;
         public bool eyesOn;               // les trois yeux de Melchisédech sont en jeu (pas de Dîme : dime et dimeMax restent à 0)
         public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, perdus pour toujours
+        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte, une fois dans la partie (public, comme les yeux)
         public bool possessed;            // toi, maintenant
         public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;

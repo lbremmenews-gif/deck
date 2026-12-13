@@ -9,6 +9,8 @@ using Xunit;
 namespace Deck.Rules.Tests
 {
     /// La grande carte branchée sur le vrai déroulé : parties entières de robots, secrets gardés, Dîme, Bras droit.
+    /// Même collection que DeplacerPorteTests : deux essais d'ici coupent un moment les sabotages des robots (ArcanaGame.BotsSabotage).
+    [Collection("Robots de la carte")]
     public class GridFlowTests
     {
         private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };

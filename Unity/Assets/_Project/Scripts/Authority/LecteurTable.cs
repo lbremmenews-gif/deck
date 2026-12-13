@@ -720,6 +720,7 @@ namespace Deck.Authority
             {
                 new Line { id = "porte_deplacee_1", four = false, text = "Un grondement. La Porte a bougé. Ce n'est pas la cloche. C'est l'un de vous." },
                 new Line { id = "porte_deplacee_2", four = false, text = "La Porte change de place, et personne n'a rien sonné. Regardez-vous. Lentement." },
+                new Line { id = "porte_deplacee_3", four = false, text = "En un clin d'œil, la Porte n'est plus là où vous la cherchiez. Quelqu'un, ici, sait où elle est." },
             } },
             new Trigger { id = "porte_trouvee", priority = 3, chance = 100, lines = new[]
             {

@@ -34,6 +34,9 @@ namespace Deck.Rules.Arcana
         public int EyesBurst, EyesRegained, EyesReopened;
         /// Le dernier œil perdu au démasquage, et le dernier rendu (un innocent condamné), pour les textes du verdict (-1 : aucun).
         public int LastBurst = -1, LastRegain = -1;
+        /// « Déplacer la Porte » (ArcanaGame.Eyes.cs) : une fois dans la partie, à Melchisédech et non à l'âme qui le porte. Un nouveau possédé
+        /// (pacte du Diable, démasquage) ne le retrouve pas.
+        public bool DoorMoveUsed;
 
         /// Cet œil peut s'ouvrir à cet étage (ni déjà ouvert, ni perdu).
         public bool EyeReady(int eye) => Eyes && eye >= 0 && eye < EyeCount && !EyeUsed[eye] && !EyeLost[eye];

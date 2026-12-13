@@ -106,6 +106,10 @@ namespace Deck.Rules.Flow
         /// Le pacte du Diable (ArcanaGame.Devil.cs ; Loïc, 13 décembre : « quand quelqu'un achète la place du traître, la place de la porte
         /// change d'emplacement ») : la Porte part à PactAway cases au moins de son ancienne place, que l'ancien possédé connaissait.
         public int PactAway = 3;
+        /// « Déplacer la Porte », le pouvoir du possédé une fois dans la partie (les trois yeux ; Loïc, 13 décembre : « je veux que le traître ait
+        /// la possibilité une fois de changer l'emplacement de la porte dans la game aussi ») : la Porte part à FleeAway cases au moins de sa place,
+        /// et s'éloigne de la table de FleeGain à FleeGain + 2 pas.
+        public int FleeAway = 3, FleeGain = 1;
         public int CostFog = 3, CostAmbush = 1, CostSlip = 1, CostMoveDoor = 3;
         /// L'Éveil : PV et dégâts des anges en pour cent, selon le nombre de pas (courbe provisoire, le fil combat règle run.Steps).
         public int HpBase = 88, HpStep = 3, DmgBase = 34, DmgStep = 1;
@@ -259,6 +263,27 @@ namespace Deck.Rules.Flow
             var far = opts.Where(c => Dist(c, Door) >= K.PactAway).ToList();
             MapCase to = Pick(far.Where(c => !c.Seen && Math.Abs(Dist(c, Pos) - d0) <= 1).ToList())
                 ?? Pick(far.Where(c => Math.Abs(Dist(c, Pos) - d0) <= 1).ToList())
+                ?? Pick(far)
+                ?? Pick(opts.Where(c => Dist(c, Door) >= 2).ToList());
+            if (to == null) return false;
+            Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
+            foreach (MapAnnounce a in Announces) a.Old = true;
+            Since = K.Mandate;
+            return true;
+        }
+
+        /// « Déplacer la Porte » (le possédé, une fois dans la partie) : comme le pacte, la Porte part loin de sa place (FleeAway cases au moins),
+        /// sur une case que la table n'a pas vue ; mais elle s'éloigne aussi de la table, de FleeGain à FleeGain + 2 pas. Sinon, la place la plus
+        /// proche de ce vœu. Comme JumpDoor : annonces périmées, élection.
+        public bool FleeDoor()
+        {
+            int d0 = Dist(Pos, Door);
+            var opts = Cases.Where(c => c != Door && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden && Dist(c, Pos) >= 2).ToList();
+            var far = opts.Where(c => Dist(c, Door) >= K.FleeAway).ToList();
+            bool Gain(MapCase c) { int g = Dist(c, Pos) - d0; return g >= K.FleeGain && g <= K.FleeGain + 2; }
+            MapCase to = Pick(far.Where(c => !c.Seen && Gain(c)).ToList())
+                ?? Pick(far.Where(Gain).ToList())
+                ?? Pick(far.Where(c => Dist(c, Pos) >= d0).ToList())
                 ?? Pick(far)
                 ?? Pick(opts.Where(c => Dist(c, Door) >= 2).ToList());
             if (to == null) return false;
