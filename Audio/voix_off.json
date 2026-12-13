@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 410,
+ "total_repliques": 424,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -4055,6 +4055,149 @@
      "id": "revelation_vaincue_2",
      "texte": "Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.",
      "diction": "Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "oeil_frappe",
+   "priorite": 2,
+   "chance": 60,
+   "quand": "Combat : le possédé ouvre L'Œil qui frappe sur un héros (ce tour-ci, les anges lui font double dégâts). Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "oeil_frappe_1",
+     "texte": "Un œil s'ouvre au plafond. Il a choisi quelqu'un. Il ne dira pas qui le lui a demandé.",
+     "diction": "Un œil s'ouvre au plafond. Il a choisi quelqu'un. Il ne dira pas qui le lui a demandé.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "oeil_frappe_2",
+     "texte": "Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été entendu.",
+     "diction": "Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été entendu.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "oeil_frappe_3",
+     "texte": "Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.",
+     "diction": "Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "oeil_reveil",
+   "priorite": 2,
+   "chance": 60,
+   "quand": "Combat : le possédé ouvre L'Œil qui réveille, un ange regagne la moitié de la vie perdue. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "oeil_reveil_1",
+     "texte": "L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.",
+     "diction": "L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "oeil_reveil_2",
+     "texte": "Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.",
+     "diction": "Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "oeil_reveil_3",
+     "texte": "Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.",
+     "diction": "Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "oeil_piege",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "Grande carte : le possédé ouvre L'Œil qui piège, une case voisine est piégée. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "oeil_piege_1",
+     "texte": "Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.",
+     "diction": "Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "oeil_piege_2",
+     "texte": "Quelque part à côté, le chemin s'est mis à attendre quelqu'un.",
+     "diction": "Quelque part à côté, le chemin s'est mis à attendre quelqu'un.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "oeil_piege_3",
+     "texte": "Un œil s'est ouvert sur la carte. Marchez doucement.",
+     "diction": "Un œil s'est ouvert sur la carte. Marchez doucement.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "cene_poison",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "La Cène : un pain était empoisonné (on sait qui l'a mangé, pas qui l'a tendu). Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "cene_poison_1",
+     "texte": "Un pain avait un goût de cuivre. Celui qui l'a tendu souriait. Tout le monde souriait, d'ailleurs.",
+     "diction": "Un pain avait un goût de cuivre. Celui qui l'a tendu souriait. Tout le monde souriait, d'ailleurs.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "cene_poison_2",
+     "texte": "Treize couverts, et un pain trop amer. Comptez les pains, puis comptez les menteurs.",
+     "diction": "Treize couverts, et un pain trop amer. Comptez les pains, puis comptez les menteurs.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "cene_poison_3",
+     "texte": "On mange ensemble, on se regarde, et l'un de vous a glissé quelque chose dans la mie.",
+     "diction": "On mange ensemble, on se regarde, et l'un de vous a glissé quelque chose dans la mie.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "cene_bonne",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "La Cène : tous les pains étaient bons. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "cene_bonne_1",
+     "texte": "Tous les pains étaient bons. C'est presque décevant.",
+     "diction": "Tous les pains étaient bons. C'est presque décevant.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "cene_bonne_2",
+     "texte": "Personne n'a rien glissé dans la mie. Cette fois. Notez la date.",
+     "diction": "Personne n'a rien glissé dans la mie. Cette fois. Notez la date.",
      "malaise": false,
      "table_de_quatre": false
     }

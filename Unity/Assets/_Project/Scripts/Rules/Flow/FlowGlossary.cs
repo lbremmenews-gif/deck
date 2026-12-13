@@ -93,6 +93,12 @@ namespace Deck.Rules.Flow
             // ----- Le possédé -----
             Add(l, "voix", "Voix", "Un coup en douce du possédé pendant un combat. Personne ne voit d'où elle vient.", "Voix");
             Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.", "Dîme");
+            // ----- Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, ArcanaGame.Eyes.cs) -----
+            Add(l, "yeux", "Les trois yeux", "Melchisédech prête au possédé trois yeux, chacun une fois par étage. La table voit l'œil s'ouvrir, jamais qui l'a voulu. "
+                + "Un œil pas ouvert avant la Porte est perdu. Démasqué, le possédé coûte un œil à Melchisédech, pour toujours.", "trois yeux|yeux de Melchisédech");
+            Add(l, "oeil_frappe", "L'Œil qui frappe", "En combat, sur un héros : ce tour-ci, les coups des anges lui font " + (b.EvilEyePercent == 100 ? "double dégâts" : "+" + b.EvilEyePercent + " % de dégâts") + ".", "Œil qui frappe");
+            Add(l, "oeil_reveil", "L'Œil qui réveille", "En combat, sur un ange blessé : il regagne " + (b.WakePercent == 50 ? "la moitié" : b.WakePercent + " %") + " des PV qu'il a perdus.", "Œil qui réveille");
+            Add(l, "oeil_piege", "L'Œil qui piège", "Sur la grande carte : une case voisine de la table devient un piège. Un combat y devient un ange majeur, un mystère ou un trésor y est gâché. Personne ne sait laquelle.", "Œil qui piège");
             return l;
         }
 
