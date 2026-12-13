@@ -186,6 +186,7 @@ namespace Deck.UI
                 if (lots.Contains("FD")) yield return LotFonds(me);
                 if (lots.Contains("VX")) { _parkPointer = true; yield return LotVoix(me); _parkPointer = false; }
                 if (lots.Contains("CH")) yield return LotCoupsChienPoisson(me);
+                if (lots.Contains("CU")) yield return LotCuirasse(me);
                 if (lots.Contains("FI")) { _parkPointer = true; yield return LotFioles(me); _parkPointer = false; }
                 if (lots.Contains("YX")) yield return LotYeux(me);
                 SoundReport();
@@ -6673,6 +6674,41 @@ namespace Deck.UI
         /// Le Chien puis le Poisson jouent de vraies cartes d'attaque : chaque coup neuf est capturé à son impact, et aucun ne doit être celui
         /// d'une autre classe. Puis les cinq planches neuves (patte, morsure, nageoire, bulle, vague) jouées une à une : avant, impact, après.
         /// </summary>
+        /// <summary>
+        /// Lot CU (fil « Refondre le gameplay des cartes », 13 décembre) : à la Forge maximale, « La Cuirasse » arrive dans la main du Crapaud.
+        /// Le moment rejoué sur la carte du Crapaud : la carte grandit au-dessus de lui avec « FORGE MAXIMALE », puis file dans la main.
+        /// </summary>
+        private IEnumerator LotCuirasse(int me)
+        {
+            bool full = _c.fullGame, req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;
+            _c.fullGame = false;
+            const string dir = "../cuirasse/";
+            GameLaunch.Requested = true; GameLaunch.ClassId = "crapaud";
+            _c.NewGame(9);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            int seat = _c.Authority.Players.FirstOrDefault(p => (View(p).flow?.classId ?? "") == "crapaud");
+            bool at = _c.AdvanceUntil(seat, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hasFlow && v.flow.combat != null && v.flow.combat.hand.Count > 0), 8000) && !View(seat).over;
+            Check(at, "lot CU : le Crapaud arrive en combat");
+            if (at)
+            {
+                _c.SelectSeat(seat); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                int myUnit = View(seat).flow?.combat?.myHero ?? -1;
+                Check(Resources.Load<Texture2D>("CardArt/cuirasse") != null, "lot CU : « La Cuirasse » a son illustration (CardArt/cuirasse)");
+                float t0 = Time.realtimeSinceStartup;
+                Screen.DebugCuirasse(myUnit);
+                while (Screen.DebugCuirasseHero != myUnit && Time.realtimeSinceStartup - t0 < 2f) yield return null;
+                Check(Screen.DebugCuirasseHero == myUnit, "lot CU : la carte de la Cuirasse sort de la carte du Crapaud (" + Screen.DebugCuirasseHero + ", attendu " + myUnit + ")");
+                while (Time.realtimeSinceStartup - Screen.DebugCuirasseAt < 0.8f) yield return null;
+                yield return Shot(dir + "unity_cuirasse_1_forge_maximale.png", false);
+                while (Time.realtimeSinceStartup - Screen.DebugCuirasseAt < 1.82f) yield return null;
+                yield return Shot(dir + "unity_cuirasse_2_vers_la_main.png", false);
+                yield return new WaitForSecondsRealtime(1.0f);
+                yield return Shot(dir + "unity_cuirasse_3_apres.png");
+            }
+            GameLaunch.Requested = req0; GameLaunch.ClassId = cls0; _c.fullGame = full;
+        }
+
         private IEnumerator LotCoupsChienPoisson(int me)
         {
             bool full = _c.fullGame, req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;

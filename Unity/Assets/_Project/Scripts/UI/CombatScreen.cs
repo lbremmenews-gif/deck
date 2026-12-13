@@ -2149,6 +2149,7 @@ namespace Deck.UI
                             break;
                         }
                         if (HandFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
+                        if (l.vfx == "cuirasse") { feelAt = CuirasseArrives(l, Mathf.Max(hit, now)); break; }   // la Forge maximale : « La Cuirasse » arrive dans la main du Crapaud
                         if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
                         if (l.vfx == "fez" || l.vfx == "sceau")
                         {

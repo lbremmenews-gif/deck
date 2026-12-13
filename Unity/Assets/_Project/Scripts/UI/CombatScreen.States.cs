@@ -59,7 +59,7 @@ namespace Deck.UI
             {
                 case "energie": return "picto_eclair";
                 case "pioche": return "picto_main";
-                case "protege": case "armure_gardee": return "picto_bouclier";
+                case "protege": case "armure_gardee": case "cuirasse": return "picto_bouclier";
                 case "brulure_coups": return "etat_brulure";
                 case "forge": return "picto_epee";
                 default: return "picto_inconnu";
