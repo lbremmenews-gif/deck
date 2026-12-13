@@ -337,6 +337,8 @@ namespace Deck.Rules.Arcana
             {
                 int aur = h.Power(PassiveKind.EndTurnArmorPerHandCard);
                 if (aur > 0 && h.Hand.Count > 0) GainArmor(h, aur * h.Hand.Count, false);
+                // « La Cuirasse » : Armure égale à sa Forge, à la fin de chacun de ses tours
+                if (h.Has(PassiveKind.ForgeArmor) && CuirasseArmor(h) > 0) GainArmor(h, CuirasseArmor(h), false, "cuirasse");
                 foreach (CardInst c in h.Hand.Where(c => c.Def.EndTurnHpLoss > 0).ToList())
                     LoseHp(h, c.Def.EndTurnHpLoss, c.Def.Name);
                 bool keepAll = h.RetainAll || h.Has(PassiveKind.NoDiscard);
@@ -1247,6 +1249,9 @@ namespace Deck.Rules.Arcana
         }
 
         public const int ArmorCap = 999;
+
+        /// « La Cuirasse » (PassiveKind.ForgeArmor) : l'Armure qu'elle donne à la fin de chaque tour du héros (Balance.CuirassePercent % de sa Forge).
+        public int CuirasseArmor(HeroUnit h) => h == null || h.Forge <= 0 ? 0 : h.Forge * B.CuirassePercent / 100;
 
         public void GainArmor(HeroUnit h, int n, bool fromOwnCard, string vfx = "armure")
         {

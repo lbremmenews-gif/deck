@@ -129,6 +129,14 @@ namespace Deck.Rules.Arcana
             bool has = h.Hand.Concat(h.Draw).Concat(h.Discard).Any(c => c.Def.Id == "epee");
             Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "forge", text: h.Name + " forge : L'Épée gagne " + n + " dégâts (" + (B.SwordDamage + h.Forge) + ").");
             if (!has) AddCard(h, "epee", 1, h.Hand);
+            // La Forge maximale : « La Cuirasse » arrive dans sa main, une fois par combat (demande de Loïc du 13 décembre)
+            if (B.CuirasseForge > 0 && h.Forge >= B.CuirasseForge && !h.CuirasseGiven)
+            {
+                h.CuirasseGiven = true;
+                AddCard(h, "cuirasse", 1, h.Hand);
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: h.Forge, card: "cuirasse", vfx: "cuirasse",
+                    text: h.Name + " atteint la Forge maximale : « La Cuirasse » arrive dans sa main.");
+            }
         }
 
         private void RecallSword(HeroUnit h)

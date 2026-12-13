@@ -3,6 +3,12 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé le 13 décembre au soir, à la demande de Loïc (« au début, c'est bien de proposer des choix de trois cartes ; pour le reste de la partie, il faut que ce soit seulement une carte par récompense » et « quand le Crapaud est en Forge maximale, je veux qu'il ait une carte spéciale dans sa main qui apparaisse, une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte ») :
+
+- **Des paquets au début, puis une carte** : les trois premiers combats gagnés donnent toujours un paquet de 3 cartes, au choix parmi trois. Ensuite, chaque combat gagné ne rapporte plus qu'une carte, au choix parmi trois (ou rien, ou le Troc). Les decks finissent à 24 cartes au lieu de 38, et la table gagne toujours une partie sur deux chez les robots (sections 4 bis et 16).
+- **La Cuirasse** : la première fois dans un combat que la Forge du Crapaud atteint 20, la Forge où sa carte de héros le montre en cuirasse, la carte « La Cuirasse » arrive dans sa main. C'est un Pouvoir à 1 énergie : « À la fin de ton tour : Armure égale à ta Forge. » Elle arrive dans un combat du Crapaud sur cinq et lui donne près de 90 Armure jusqu'à la fin du combat (sections 5, 14 et 17).
+- **Les anges ont 93 % de PV** (89 avant) : avec la Cuirasse, la table des robots passait de 50 à 56 % ; à 93 %, elle revient à 50 % (section 16).
+
 Ce qui a changé le 12 décembre vers minuit, à la demande de Loïc (« dans le shop de Salem, permets de réduire son deck à 20 cartes en échange d'une somme d'argent ») :
 
 - **Le Grand Oubli**, au bazar de Salem : pour 150 pièces, on ne garde que 20 cartes de son deck, celles qu'on choisit ; les autres sont oubliées pour de bon. Une fois par passage, seulement si le deck a plus de 20 cartes. L'écran coche 20 cartes d'avance, le joueur change ce qu'il veut. Chez les robots, la table gagne 49 % des parties (45 à 48 % sans) et les decks finissent à 38 cartes environ au lieu de 52 (sections 13 et 16).
@@ -201,11 +207,13 @@ Demandes de Loïc du 8 décembre : « on n'a pas le temps de faire un deck sympa
 
 **Le Bagage.** Avant le premier combat, chacun choisit 1 bagage parmi 3 : deux paquets de style de sa classe (3 cartes qui s'ajoutent au deck) et une surprise (un souvenir rare, une relique, trois cartes de base en moins, ou trois cartes améliorées). C'est le premier paquet.
 
-**Les paquets.** Après chaque combat gagné, chacun choisit **un paquet de 3 cartes parmi trois** :
+**Les paquets.** Après chacun des **trois premiers combats gagnés**, chacun choisit **un paquet de 3 cartes parmi trois** :
 
 1. un paquet de **son style** (celui de son bagage, sinon celui dont il a le plus de cartes) ;
 2. un paquet d'**un autre style** de sa classe ;
 3. un **Pêle-Mêle** : pas de plan, mais des cartes un niveau plus rares. C'est le seul où peut se glisser une carte louche.
+
+**Ensuite, une carte à la fois** (demande de Loïc du 13 décembre : « au début, c'est bien de proposer des choix de trois cartes ; pour le reste de la partie, il faut que ce soit seulement une carte par récompense »). À partir du quatrième combat gagné, chacun choisit **une carte parmi trois** de sa classe (la première est de son style), ou n'en prend aucune. Le Troc reste possible tant qu'il a des cartes de base en double. Les autres récompenses en paquets (Sacre, Longue-Vue, Révélation vaincue) suivent la même règle : un paquet tant que les trois premiers combats ne sont pas passés, une carte ensuite. Chez les robots, les decks finissent à 24 cartes au lieu de 38, et la table gagne toujours une partie sur deux (section 16). Code : `Balance.PackEarly` (3 ; -1 : des paquets toute la partie), `ArcanaRun.CombatRewards` (récompenses de combat déjà données), `ArcanaRun.PackSize`, `ArcanaRun.PacksNow`.
 
 **Le deck n'a pas de limite** (décision de Loïc du 11 décembre : « ne mets pas de limite de carte dans le deck, ne remplace pas automatiquement les cartes de base quand on obtient de nouvelles cartes ») : les 3 cartes s'ajoutent et aucune carte ne sort d'office (`Balance.PackRemove` et `PackRemoveMap` à 0). Pour alléger son deck, le joueur garde des choix volontaires : passer un paquet, Voyager Léger, le Troc, la Nuée, et « Oublier une carte » au Carole Hotel (40 pièces). Avant le 11 décembre, deux cartes sortaient à chaque paquet (les cartes de base en double d'abord). Leçon mesurée : les decks finissent vers 55 cartes, et c'est bien ainsi ; plafonner son deck en passant des paquets fait perdre (decks plafonnés à 22, 28 et 34 cartes : la table gagne 19, 23 et 27 %), donc les textes ne conseillent pas de passer.
 
@@ -237,7 +245,7 @@ Mesure du fil de recherche sur 10 000 parties : la table gagne 4 à 5 points de 
 
 **Ce que les robots mesurent.** Un jeu de départ qui ne prend aucun paquet ne gagne jamais. Avec les paquets, une table gagne une partie sur deux, et un deck finit à 23 cartes dont 17 de son style. Leçon gardée : quand l'attaque de base posait une Marque, l'Assaut général partait tout seul et ajouter des cartes affaiblissait le deck.
 
-Dans le code : `ArcanaRun.BagOffers` / `TakeBag`, `PackOffers` / `TakePack` (classe `CardPack`), `ArcanaBag.Progress` (classe `StyleProgress` : le style suivi et son nombre de cartes), `ArcanaBot.PickPack`, `Balance.PackSize` 3, `PackRemove` 1. En partie à six chapitres, seul un gardien donne un paquet de 3 (`PackSizeLong`).
+Dans le code : `ArcanaRun.BagOffers` / `TakeBag`, `PackOffers` / `TakePack` (classe `CardPack`), `ArcanaBag.Progress` (classe `StyleProgress` : le style suivi et son nombre de cartes), `ArcanaBot.PickPack`, `Balance.PackSize` 3, `PackEarly` 3, `PackRemove` 1. En partie à six chapitres, seul un gardien donne un paquet de 3 (`PackSizeLong`).
 
 ## 4 ter. Réglages tirés des 5 000 parties du fil de recherche
 
@@ -266,7 +274,7 @@ Chaque classe a 10 gestes (cartes de départ, toutes propres à la classe : plus
 - **Carapace** : empiler de l'Armure, puis frapper avec. Écrasement et Séisme font des dégâts égaux à son Armure. Double Peau la double. Carapace Éternelle la garde entière. Marée fait mal à chaque fois qu'il se protège.
 - **Entaille** : ses Entailles ajoutent des dégâts à chaque coup, de n'importe qui. Rouleau et Démembrement les encaissent lui-même.
 - **Riposte** : Provocation lui fait encaisser les coups à la place d'un allié, Verrues et Gonflement blessent ceux qui le frappent.
-- **Forge** (nouveau) : il n'a qu'une seule épée, le jeton L'Épée (2 énergie, Veille, 8 dégâts). Chaque « Forge N » lui ajoute N dégâts pour tout le combat, et crée l'épée s'il ne l'a pas. Fil du Rasoir lui fait poser des Entailles, Grand Moulinet la fait frapper tout le monde, Lame Jumelle la joue deux fois, L'Épée dans le Nénuphar (Mythique) la rend gratuite.
+- **Forge** (nouveau) : il n'a qu'une seule épée, le jeton L'Épée (2 énergie, Veille, 8 dégâts). Chaque « Forge N » lui ajoute N dégâts pour tout le combat, et crée l'épée s'il ne l'a pas. Fil du Rasoir lui fait poser des Entailles, Grand Moulinet la fait frapper tout le monde, Lame Jumelle la joue deux fois, L'Épée dans le Nénuphar (Mythique) la rend gratuite. **La Cuirasse** (13 décembre) : la première fois dans un combat que sa Forge atteint 20, la Forge où sa carte de héros le montre en cuirasse, le jeton La Cuirasse arrive dans sa main (Pouvoir, 1 énergie : « À la fin de ton tour : Armure égale à ta Forge »).
 - Autour : Pas Pesant (chaque carte à 2 énergie ou plus donne de l'Armure), Rancune (+1 Force à chaque blessure), Trophée (grandit pour toute la partie quand elle achève un ennemi), Premier Sang (bonus si personne d'autre n'a encore joué ce tour).
 
 Combos dans son deck :
@@ -800,6 +808,7 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | L'Épée dans le Nénuphar | 2 | Pouvoir | Mythique | Forge 10. L'Épée ne coûte plus rien. | Coûte 1 énergie au lieu de 2. |
 | La Porte | 2 | Parade | Interdit | 30 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. | 42 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. |
 | L'Épée | 2 | Attaque | Jeton | Veille. 8 dégâts. | — |
+| La Cuirasse | 1 | Pouvoir | Jeton | À la fin de ton tour : Armure égale à ta Forge. (Arrive dans la main la première fois dans un combat que la Forge atteint 20.) | Coûte 0 énergie au lieu de 1. |
 
 ### Le Rat : La Pluie, Le Bonneteau, La Saisie
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
@@ -1151,6 +1160,32 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 ## 16. Équilibrage
 
+**Réglage du 13 décembre au soir : paquets aux trois premiers combats, puis une carte ; La Cuirasse.** Parties entières de robots (`cartejeu 600`, héros de départ). D'abord les paquets, sans la Cuirasse, anges à 89 % (`PAQUETS_DEBUT=k`), graines 0 et 5000 :
+
+| Paquets | La table gagne | Combat final atteint | Decks à la fin | Grand Oubli (achats pour 100 parties) |
+|---|---|---|---|---|
+| Toute la partie (avant) | 49 et 49 % | 77 et 75 % | 39 et 37,5 cartes | 162 et 179 |
+| Au premier combat seulement | 52 et 44 % | 77 et 73 % | 22 cartes | 19 et 18 |
+| Aux deux premiers | 51 et 49 % | 78 et 76 % | 23 cartes | 24 et 26 |
+| **Retenu : aux trois premiers** | **52 et 48 %** | 77 et 76 % | 24 cartes | 34 et 26 |
+| Aux cinq premiers | 44 et 45 % | 74 et 73 % | 26 cartes | 97 et 93 |
+
+Ensuite la Cuirasse, avec les paquets aux trois premiers combats (`CUIRASSE=0` pour la retirer, `CUIRASSE_PCT` pour la part de la Forge, `HP` pour les PV des anges), graines 0, 5000 et 10000 :
+
+| Réglage | La table gagne | Combat final gagné |
+|---|---|---|
+| Sans la Cuirasse, anges à 89 % | 52, 48 et 49 % | 67, 63 et 65 % |
+| Cuirasse = moitié de la Forge, 89 % | 53 et 55 % | 68 et 69 % |
+| Cuirasse = trois quarts de la Forge, 89 % | 53 et 56 % | 67 et 70 % |
+| Cuirasse = la Forge, 89 % | 54, 57 et 57 % | 69, 71 et 72 % |
+| La même, Melchisédech +8 % de PV quand il tient le Rat, le Hibou ou le Serpent | 52 et 56 % | 66 et 70 % |
+| La même, +12 % | 52 et 55 % | 66 et 68 % |
+| Cuirasse = la Forge, anges à 91 % | 55 et 55 % | 67 et 71 % |
+| **Retenu : Cuirasse = la Forge, anges à 93 %** | **49, 52 et 50 %** | 65, 68 et 65 % |
+| Sans la Cuirasse, anges à 93 % | 46 % (graine 0) | 60 % |
+
+Ce que ces parties disent : la Cuirasse arrive dans 18 à 20 % des combats du Crapaud (les longs : élites, Portes, gardiens, combat final) et lui donne 85 à 95 Armure jusqu'à la fin du combat. Sa force tient moins au nombre qu'au fait d'avoir une grosse Armure à chaque tour : la moitié de la Forge donne déjà 4 points à la table. Un Melchisédech plus solide ne suffit pas, parce qu'elle aide aussi en chemin. Les anges à 93 % ramènent la table à une partie sur deux et le combat final à deux victoires sur trois. Revers : une tablée sans Crapaud (Poisson et Chien) perd environ 6 points ; elle était déjà faible, à revoir à part.
+
 **Réglage du 12 décembre vers minuit : le Grand Oubli.** Mêmes parties de robots (`cartejeu 600`, graines 0 et 5000, héros de départ, réglages du 12 décembre ci-dessous). Les robots l'achètent dès que leur deck a 30 cartes et qu'ils peuvent payer, et gardent les 20 cartes que l'écran coche d'avance.
 
 | Prix du Grand Oubli | La table gagne | Achats pour 100 parties | Cartes oubliées à chaque fois | Decks à la fin |
@@ -1259,6 +1294,9 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 
 ## 17. Pour brancher le jeu (fil Unity)
 
+- **Ajouts du 13 décembre au soir** (paquets puis une carte ; La Cuirasse) :
+  - Récompenses : après les trois premiers combats gagnés (`Balance.PackEarly`), `RewardV.packSize` vaut 1 : c'est l'écran des souvenirs seuls qui existe déjà (`RewardV.offers`, une carte au choix parmi trois, le Troc par `swapIndex` / `swapName`, PASSER). Rien de neuf à dessiner ; à vérifier au clic au quatrième combat (la Longue-Vue dit maintenant « une carte pour chacun, au choix » quand ce n'est plus un paquet).
+  - La Cuirasse : jeton `cuirasse` du Crapaud (Pouvoir, 1 énergie, illustration `Resources/CardArt/cuirasse.png`). Quand sa Forge atteint `Balance.CuirasseForge` (20) pour la première fois dans le combat, la carte arrive dans sa main avec un événement `Buffed` de clé `cuirasse` (`card` = `cuirasse`, `amount` = sa Forge, texte « … atteint la Forge maximale : « La Cuirasse » arrive dans sa main. ») : le moment à soigner (la carte qui file dans la main, la cuirasse déjà dessinée sur sa carte de héros). Une fois jouée, à la fin de chacun de ses tours : `ArmorGained` de clé `cuirasse` (`amount` = l'Armure, autant que sa Forge). État neuf sur le héros : `cuirasse` (bon, `amount` = l'Armure qu'il gagnera ; pas encore de picto, `picto_bouclier` convient). `CombatScreen.ForgeSteps` doit garder 20 comme dernier palier, le même nombre que `Balance.CuirasseForge`.
 - **Correction du 13 décembre** (les Voix du possédé) : chaque Voix de `CombatV.voiceOptions` porte `targets`, les unités qu'elle peut viser (ids de `FoeV.id` ou `HeroV.id`) ; `allowed` est faux s'il n'y en a aucune. Envoi : `UseVoice`, `a` = la Voix, `b` = une de ces cibles (côté Unity : `IntentKind.UsePower`, a, b). Plus de Voix à deux cibles : l'ancien Murmure du premier prototype (un héros puis un monstre) n'existe plus. `OptionView.targets` les porte jusqu'à l'écran ; `CombatScreen.AimTargets` et `GreyboxUI.DrawPowerTargets` les lisent.
 - **Ajout du 12 décembre vers minuit** (le Grand Oubli) : un article de plus au bazar de Salem, `ShopItemV.kind` « grand_oubli » (`id` pareil), avec `keep` (20), `keepHint` (les places de `view.deck` que l'écran coche d'avance, dans l'ordre du deck) et `full` (le deck n'a pas plus de `keep` cartes : article grisé, achat refusé). L'achat : `FlowIntent.Keep(siège, index de l'article, places gardées)`, c'est-à-dire `Buy` avec `a` = l'article et `pts` = exactement `keep` places différentes de `view.deck` ; toute autre liste est refusée sans rien toucher. L'écran : la liste du deck avec des cases à cocher (cochées d'après `keepHint`), un compteur « n / 20 », un bouton qui ne s'allume qu'à 20. Ligne du journal « grand_oubli » pour lui seul (`actor` = lui, `amount` = cartes oubliées). En ligne : `ArcanaAuthority.ToFlow` doit lire `s1` en `pts` pour un `Buy` (jusqu'à 120 places ; `ParsePlaces` s'arrête à 8), et `OnlineGame.ToWire` envoie déjà `pts` dans `s1`. **Écrit dans Unity le 13 décembre** (`UI/CombatScreen.GrandOubli.cs`) : l'article est un paquet de cartes ficelé (`Resources/Ui/grand_oubli`, `Docs/maquette-vfx/oublikit.js`) posé dans la vitrine à la place de la quatrième carte ; le choix montre tout le deck à plat (rangé par genre puis par nom), les cartes oubliées sous une bande rouge « OUBLIÉE », la carte survolée en grand à droite, « Gardées : n / 20 », les boutons « REVENIR AU BAZAR », « OUBLIER LES N AUTRES · 150 PIÈCES » (allumé à 20 tout juste) et « REMETTRE LE CHOIX DE SALEM ». Envoi : `PlayerIntent.Keep` ; `ParsePlaces(s1, 120)` pour un `Buy`. Essai au clic : lot BEAU, partie 9 (`-deck-beau-parties 9`).
 - **Ajouts du 12 décembre** (Révélation en duel, cartes d'hôte) :

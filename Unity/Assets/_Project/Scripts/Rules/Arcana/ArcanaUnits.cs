@@ -142,6 +142,8 @@ namespace Deck.Rules.Arcana
         public int AttacksPlayed;
         /// La Forge : ce que L'Épée a gagné pendant ce combat.
         public int Forge;
+        /// Vrai quand « La Cuirasse » lui a déjà été donnée dans ce combat (Forge maximale : une seule fois).
+        public bool CuirasseGiven;
         /// « Déjà-vu » (Les Backrooms) : combats qu'il lui reste à vivre deux fois (0 : il ne l'a pas). Public.
         /// Sa première carte de chaque tour est jouée deux fois ; le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois.
         public int DejaVu;

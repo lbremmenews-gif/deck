@@ -33,6 +33,7 @@ namespace Deck.Sim
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
             int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0, tMaps = 0, tTaken = 0, tSpoiled = 0, sDone = 0, sFog = 0, sBread = 0, sBack = 0;
             int mPulls = 0, mJack = 0, mJackGold = 0, mBites = 0, mRig = 0, mRigs = 0, mIn = 0, mOut = 0;
+            int cuiFights = 0, cuiIn = 0; long cuiArmor = 0; // « La Cuirasse » du Crapaud : combats avec un Crapaud, cartes arrivées, Armure donnée
             // EVT=1 : ce que chaque événement fait à la table (PV, PV max, pièces, cartes, améliorations, reliques, Malédictions, Dîme),
             // mesuré de son ouverture au retour sur la carte (souvenirs compris), et la victoire de la table dans les parties où il est sorti
             bool evt = Environment.GetEnvironmentVariable("EVT") == "1";
@@ -170,7 +171,7 @@ namespace Deck.Sim
                                 encId = null;
                             }
                         }
-                        if (now && g.Combat != null) { lastRound = g.Combat.Round; lastK = g.Combat; } else if (inFight) { rounds.Add(lastRound); lastRound = 0; if (probe && lastK != null) Probe.OnCombat(lastK); lastK = null; }
+                        if (now && g.Combat != null) { lastRound = g.Combat.Round; lastK = g.Combat; } else if (inFight) { rounds.Add(lastRound); lastRound = 0; if (probe && lastK != null) Probe.OnCombat(lastK); if (lastK != null) { if (lastK.Heroes.Any(h => h.Class != null && h.Class.Id == ArcanaContent.Crapaud)) cuiFights++; cuiIn += lastK.Log.Count(e => e.Kind == AEvent.Buffed && e.Card == "cuirasse"); cuiArmor += lastK.Log.Where(e => e.Kind == AEvent.ArmorGained && e.Vfx == "cuirasse").Sum(e => e.Amount); } lastK = null; }
                         inFight = now;
                         if (dStats)
                         {
@@ -279,6 +280,7 @@ namespace Deck.Sim
             Console.WriteLine("  le Manchot                : " + (mPulls * 10 / games) / 10.0 + " tirages par partie, cagnotte tombée " + (mJack * 100 / games) + " fois sur 100 parties (" + (mJack == 0 ? 0 : mJackGold / mJack) + " pièces en moyenne), morsures " + (mBites * 100 / games) + " pour 100 parties dont " + (mRig * 100 / games) + " par le lézard du possédé (glissé " + (mRigs * 100 / games) + " fois pour 100 parties) ; pièces rendues " + (mIn == 0 ? 0 : 100 * mOut / mIn) + " pour 100 misées (sans les fioles ni les PV)");
             Console.WriteLine("  le Diable de la 145       : " + (dSales * 100 / games) / 100.0 + " places vendues par partie (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => dFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + dFloors[i])) + ") ; Portes déplacées : " + dDoors + " ; la table gagne " + (100 * dWon / Math.Max(1, dGames)) + " % des parties avec une vente (" + dGames + "), " + (100 * noSaleWon / Math.Max(1, noSaleGames)) + " % sans (" + noSaleGames + ")");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
+            Console.WriteLine("  La Cuirasse (Crapaud)     : arrivée dans " + (cuiIn * 1000 / Math.Max(1, cuiFights)) / 10.0 + " % de ses combats (" + cuiIn + " fois sur " + cuiFights + "), " + (cuiIn > 0 ? cuiArmor / cuiIn : 0) + " Armure donnée par carte arrivée");
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");
             Console.WriteLine("  tribunal et Jugements : possédés démasqués " + pc(right) + " par partie, innocents condamnés " + pc(wrong) + " par partie");

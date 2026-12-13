@@ -49,6 +49,7 @@ Une famille par plan de jeu. Douze familles suffisent pour 112 cartes ; les lég
 | `ruse` | Une carte se joue toute seule | Elle sort de la défausse par le coin, comme tirée par un fil. |
 | `mue` | Une carte est Muée | Voir la famille `mue`. |
 | `armure`, `soin`, `force`, `energie`, `pouvoir`, `sape`, `affaibli`, `provocation`, `veillee`, `resurrection` | Effets courants | Petits effets courts, une demi-seconde, toujours sur la silhouette concernée. |
+| `cuirasse` | La Forge du Crapaud atteint 20 (`Buffed`, la carte « La Cuirasse » arrive dans sa main), puis à la fin de chacun de ses tours une fois la carte jouée (`ArmorGained`) | À l'arrivée : un coup de marteau sur l'enclume, des étincelles, et la carte qui file dans sa main ; la cuirasse est déjà dessinée sur sa carte de héros (Forge 20). À chaque fin de tour : la cuirasse brille un instant et le bouclier d'Armure monte (« +N »). |
 | `coup_ange` | Un ange frappe | L'œil de l'ange s'ouvre grand, un trait part de la pupille. |
 | `verrues` | Un ange se pique | Voir la famille `riposte`. |
 | `etourdi`, `purge`, `parasite`, `stigmate` | Malus | Étoiles au fusain ; gomme qui efface la roue ; tache qui se colle à une carte ; croix rouge sur une carte. |

@@ -240,12 +240,18 @@ namespace Deck.Rules.Arcana
         // ---------- Les paquets : la récompense d'un combat (demande de Loïc du 8 décembre, 16 h 12) ----------
 
         /// Nombre de cartes par paquet. Partie courte : Balance.PackSize. Partie complète (Chapter > 0) : Balance.PackSizeLong selon le combat
-        /// (ordinaire, élite, boss), parce qu'on y gagne beaucoup plus de combats.
+        /// (ordinaire, élite, boss), parce qu'on y gagne beaucoup plus de combats. Grande carte (Steps >= 0) : des paquets pour les
+        /// Balance.PackEarly premières récompenses de combat (CombatRewards), puis 1 : une carte au choix (demande de Loïc du 13 décembre).
         public int PackSize(int tier)
         {
             Balance b = Catalog.Balance;
-            return Steps < 0 && Chapter > 0 ? b.PackSizeLong[Math.Max(0, Math.Min(b.PackSizeLong.Length - 1, tier))] : b.PackSize;
+            if (Steps < 0 && Chapter > 0) return b.PackSizeLong[Math.Max(0, Math.Min(b.PackSizeLong.Length - 1, tier))];
+            if (Steps >= 0 && b.PackEarly >= 0 && CombatRewards >= b.PackEarly) return 1;
+            return b.PackSize;
         }
+
+        /// Vrai tant que les récompenses de la grande carte sont encore des paquets (les premiers combats).
+        public bool PacksNow => PackSize(OfferTier) > 1;
 
         public List<CardPack> PackOffers(int player) => PackOffers(player, OfferTier);
 

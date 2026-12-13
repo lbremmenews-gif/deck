@@ -114,7 +114,9 @@ namespace Deck.Rules.Arcana
         /// +énergie au début du tour s'il a gardé 2 cartes Veille ou plus (KeptEnergy) ; à la fin de son tour, dégâts à tous les anges
         /// par carte Veille en main (EndTurnDamagePerKept) ; à la fin de son tour, ses cartes Veille agissent sans être jouées (KeptAct).
         /// Le Rat : des Babioles au début de chaque combat (FightBabiole, son don « Mains Lestes »).
-        KeptFast, KeptEnergy, EndTurnDamagePerKept, KeptAct, FightBabiole
+        KeptFast, KeptEnergy, EndTurnDamagePerKept, KeptAct, FightBabiole,
+        /// « La Cuirasse » (Forge maximale du Crapaud, 13 décembre) : à la fin de son tour, Armure égale à sa Forge.
+        ForgeArmor
     }
 
     public sealed class Fx
@@ -346,6 +348,12 @@ namespace Deck.Rules.Arcana
         public int DimeScaleCap = 8;
         /// La Forge : dégâts de L'Épée avant tout coup de marteau.
         public int SwordDamage = 8;
+        /// La Forge maximale : la première fois dans un combat que la Forge d'un héros atteint CuirasseForge, « La Cuirasse » arrive dans sa main
+        /// (demande de Loïc du 13 décembre : « une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte »). C'est aussi la
+        /// Forge où l'écran met la cuirasse sur la carte du Crapaud (CombatScreen.ForgeSteps). 0 : jamais.
+        public int CuirasseForge = 20;
+        /// « La Cuirasse » : à la fin de chacun de ses tours, le héros gagne CuirassePercent % de sa Forge en Armure.
+        public int CuirassePercent = 100;
         /// Le Poisson : une bulle d'Innate vaut tant par énergie non dépensée ; Glissant ne s'empile pas au-delà de SlipMax.
         public int SlipMax = 3;
         /// Le Chien : dégâts d'une morsure avant tout Croc ; ce que ses coups font en plus à sa Proie ; quand sa Proie tombe : pioche et énergie.
@@ -379,6 +387,10 @@ namespace Deck.Rules.Arcana
         /// (ordinaire, élite, boss). Prendre un paquet de plusieurs cartes retire PackRemove carte(s) de base.
         public int PackSize = 3;
         public int[] PackSizeLong = { 1, 1, 3 };
+        /// Sur la grande carte, les PackEarly premières récompenses de combat sont des paquets de PackSize cartes ; ensuite, chaque récompense
+        /// n'est plus qu'une carte, au choix parmi RewardOffers (demande de Loïc du 13 décembre : « au début, c'est bien de proposer des choix
+        /// de trois cartes, pour le reste de la partie, il faut que ce soit seulement une carte par récompense »). -1 : des paquets toute la partie.
+        public int PackEarly = 3;
         /// DÉCISION de Loïc, 11 décembre 10 h 53 : « ne mets pas de limite de carte dans le deck, ne remplace pas automatiquement les cartes de base
         /// quand on obtient de nouvelles cartes ». Un paquet ajoute toutes ses cartes et rien ne sort : PackRemove et PackRemoveMap à 0
         /// (le Tri ne se déclenche donc plus). Pour se délester, il reste des choix volontaires : Voyager Léger, le Troc d'un souvenir seul, la Nuée.
@@ -532,7 +544,10 @@ namespace Deck.Rules.Arcana
         /// des vainqueurs du possédé révélé, et la table des robots passait de 53 % à 66 %. Avec des robots qui ne se révèlent plus
         /// que devant une table à moins de 25 % de ses PV (ArcanaGame.BotsRevealHpPercent), 3 séries de 600 parties par réglage :
         /// 88 = 54, 60 et 57 % ; 89 = 53, 53 et 57 % ; 90 = 50, 52 et 53 %.
-        public int FoeHpPercent = 89;
+        /// 93 depuis « La Cuirasse » du Crapaud (13 décembre au soir, avec les paquets aux trois premiers combats seulement) : 3 séries
+        /// de 600 parties (graines 0, 5000, 10000) : sans la Cuirasse à 89 = 52, 48 et 49 % ; avec elle à 89 = 54, 57 et 57 % ;
+        /// avec elle à 91 = 55 et 55 % ; avec elle à 93 = 49, 52 et 50 %.
+        public int FoeHpPercent = 93;
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 depuis (voir FoeHpPercent).
         public int FoeDamagePercent = 95;
         public int MurmureArmor = 10;

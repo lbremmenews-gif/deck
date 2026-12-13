@@ -909,6 +909,7 @@ namespace Deck.Rules.Flow
             _treasureInsigne = k.Won && k.Encounter != null && k.Encounter.Insigne;
             _insigneNext = 0;
             StartReward(wasBoss && !LastChapter, -1, null, false, true);
+            Run.CombatRewards++;   // les premières récompenses sont des paquets, ensuite une carte (Balance.PackEarly)
         }
 
         // ================= Souvenirs =================
