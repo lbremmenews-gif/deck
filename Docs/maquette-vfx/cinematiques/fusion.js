@@ -9,7 +9,11 @@
   // la pose d'une attaque, comme cards.js (le coup tombe à 0,9 s) ; au repos tout est nul
   Fu.poseAt = function (tl, t) { const hit = ss(0.80, 0.92, tl); return { an: ss(0.30, 0.72, tl) * (1 - ss(0.78, 0.90, tl)), st: hit * (1 - ss(1.5, 2.3, tl)), act: hit * (1 - ss(2.9, 3.6, tl)), hop: tl > 0.92 ? Math.exp(-(tl - 0.92) * 4.5) : hit, t: t === undefined ? tl : t }; };
   Fu.idle = t => ({ an: 0, st: 0, act: 0, hop: 0, t: t || 0 });
-  const blinkAt = (P, i) => { const ph = (P.t * 0.5 + (i * 0.618) % 1) % 1; return ph > 0.9 ? 0 : 1; };
+  // G.loop (mis par « node rendu.js flip » pour les planches du jeu) : tout ce qui bouge revient pile à sa place au bout d'une seconde,
+  // la boucle de repos de 12 images se referme sans saut. Les films gardent leur rythme d'avant.
+  const blinkAt = (P, i) => { const ph = (P.t * (G.loop ? 1 : 0.5) + (i * 0.618) % 1) % 1; return ph > 0.9 ? 0 : 1; };
+  // un œil d'une roue qui tourne se ferme en passant devant le repère a0 (au rang de l'œil, la boucle ne se refermerait pas)
+  const ringOpen = (a, a0) => { const d = ((a - a0) % TAU + TAU) % TAU; return Math.min(d, TAU - d) < 0.07 ? 0 : 1; };
   const KIND = { owl: 0, rat: 1, toad: 2, snake: 3 };
 
   function mini(kind, x, y, fill) { CN.withAmp(G.amp * 0.55, () => {
@@ -20,10 +24,12 @@
   }); }
   function wheel(cx, cy, dir, P, open, sd) {
     const rot = dir * (P.t * (TAU / 8) + (P.spin === undefined ? P.act * 2.4 : P.spin));       // 45° par seconde : la boucle de repos d'une seconde se referme
+    // en boucle : le tremblé d'un œil ou d'un rayon suit sa place (crans entiers déjà tournés), les rayons ont tous la même épaisseur
+    const nT = G.loop ? Math.floor(P.t || 0) * dir : 0;
     begin(sd); ring(cx, cy, 96, 62, YELLOW, 6);
-    for (let i = 0; i < 8; i++) { const a = rot + i * TAU / 8; begin(sd + 1 + i); almond(cx + Math.cos(a) * 79, cy + Math.sin(a) * 79, 13, 8, RED, { rot: a + Math.PI / 2, open: open === undefined ? (P.act > 0.3 ? 1 : blinkAt(P, i + (dir > 0 ? 0 : 8))) : open, lw: 0.9 }); }
+    for (let i = 0; i < 8; i++) { const a = rot + i * TAU / 8; begin(sd + 1 + ((i + nT) % 8 + 8) % 8); almond(cx + Math.cos(a) * 79, cy + Math.sin(a) * 79, 13, 8, RED, { rot: a + Math.PI / 2, open: open === undefined ? (P.act > 0.3 ? 1 : G.loop ? ringOpen(a, Math.PI / 2 + (dir > 0 ? 0 : 0.4)) : blinkAt(P, i + (dir > 0 ? 0 : 8))) : open, lw: 0.9 }); }
     begin(sd + 10);
-    for (let i = 0; i < 8; i++) { const a = rot + i * TAU / 8 + 0.4; line([[cx + Math.cos(a) * 20, cy + Math.sin(a) * 20], [cx + Math.cos(a) * 60, cy + Math.sin(a) * 60]], i % 2 ? 2 : 4, INK, 1); }
+    for (let e = 0; e < 8; e++) { const i = ((e - nT) % 8 + 8) % 8, a = rot + i * TAU / 8 + 0.4; line([[cx + Math.cos(a) * 20, cy + Math.sin(a) * 20], [cx + Math.cos(a) * 60, cy + Math.sin(a) * 60]], G.loop ? 3 : (i % 2 ? 2 : 4), INK, 1); }
     blob(cx, cy, 20, 20, RED, 5);
   }
   Fu.wheel = wheel;
@@ -113,7 +119,14 @@
     // les deux roues d'yeux, derrière
     if (!o.noWheels) { wheel(128, 262, 1, P, o.wheels, 300); wheel(384, 262, -1, P, o.wheels, 330); }
     // le soleil rouge du possédé, derrière sa tête
-    if (kSun > 0.02) { const sy = 306 + lev, g = E.back(clamp(kSun, 0, 1)); begin(360); rays(256, sy, 98 * g, 122 * g, 146 * g + 8 * P.act, 16, YELLOW, RED, 4, t * TAU / 16); blob(256, sy, 106 * g, 106 * g, '#1d1a23', 6, 44); }
+    if (kSun > 0.02) { const sy = 306 + lev, g = E.back(clamp(kSun, 0, 1));
+      if (G.loop) {   // en boucle : le soleil tourne de deux rayons par seconde (un rouge, un jaune), et chaque rayon garde le tremblé de sa place
+        const half = Math.PI / 16 * 0.62, rot = t * TAU / 8, sh = 2 * Math.floor(t);
+        for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + rot, l = i % 2 ? 146 * g + 8 * P.act : 122 * g; begin(3600 + (i + sh) % 16);
+          shape([[256 + Math.cos(a - half) * 98 * g, sy + Math.sin(a - half) * 98 * g], [256 + Math.cos(a) * l, sy + Math.sin(a) * l], [256 + Math.cos(a + half) * 98 * g, sy + Math.sin(a + half) * 98 * g]], i % 2 ? RED : YELLOW, 4); }
+        begin(360);
+      } else { begin(360); rays(256, sy, 98 * g, 122 * g, 146 * g + 8 * P.act, 16, YELLOW, RED, 4, t * TAU / 16); }
+      blob(256, sy, 106 * g, 106 * g, '#1d1a23', 6, 44); }
     if (!o.noGround) { begin(370); shape([[30, 652], [150, 646], [300, 654], [490, 644], [490, 700], [30, 700]], YELLOW, 4); }
     if (kChair > 0.02 && !o.noChair) { c.save(); c.globalAlpha *= clamp(kChair * 3, 0, 1); c.translate(256, 652); c.rotate((1 - kChair) * 0.9); c.translate(-256, -652); Fu.chair(); c.restore(); }
     // les fils et les âmes minuscules

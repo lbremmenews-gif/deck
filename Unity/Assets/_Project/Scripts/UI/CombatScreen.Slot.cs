@@ -336,7 +336,7 @@ namespace Deck.UI
         {
             string[][] rows =
             {
-                new[] { "oeil", "oeil", "oeil", "LA CAGNOTTE" },
+                new[] { "oeil", "oeil", "oeil", "LA CAGNOTTE : " + s.pot },   // 250 pièces, le prix du Diable de la chambre 145 (13 décembre)
                 new[] { "fez", "fez", "fez", s.fezGold + " pièces" },
                 new[] { "terre", "terre", "terre", s.terreGold + " pièces" },
                 new[] { "fiole", "fiole", "fiole", "une fiole" },
@@ -361,7 +361,7 @@ namespace Deck.UI
                 // dans le cadre (papier de x 60 à 470) ; la dernière ligne n'a que deux icônes, son texte part plus à gauche
                 if (i == 6) Place(t.rectTransform, 322f, cy, 250f, 54f); else Place(t.rectTransform, 352f, cy, 230f, 54f);
             }
-            TextMeshProUGUI foot = Txt(_phase, "Sinon, il garde ta pièce. La moitié va dans la cagnotte.", 17, UiKit.Ink, false);
+            TextMeshProUGUI foot = Txt(_phase, "Sinon, il garde ta pièce.", 17, UiKit.Ink, false);
             foot.fontStyle = FontStyles.Italic;
             foot.textWrappingMode = TextWrappingModes.Normal;
             Place(foot.rectTransform, 264f, 824f, 390f, 48f);
@@ -372,7 +372,7 @@ namespace Deck.UI
         {
             TextMeshProUGUI head = Txt(_phase, "TON TIRAGE", 24, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
             Place(head.rectTransform, 1635f, 306f, 400f, 36f);
-            string text = s.serial == 0 ? "Glisse une pièce et serre-lui la main. Trois yeux, et il te donne la cagnotte." : s.text;
+            string text = s.serial == 0 ? "Glisse une pièce et serre-lui la main. Trois yeux, et il te donne la cagnotte : " + s.pot + " pièces." : s.text;
             TextMeshProUGUI body = Txt(_phase, text, 24, UiKit.Ink, false);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; body.fontSizeMin = 16; body.fontSizeMax = 24;

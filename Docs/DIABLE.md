@@ -13,7 +13,8 @@ quelqu'un a pactisé avec le diable pour devenir traître à la place du traîtr
   Elle est entrouverte, une lueur rouge en sort ; un bouc noir passe la tête, une main fait « viens », une bulle dit « Pssst… ».
   Elle n'est là que s'il y a un possédé, au moins trois joueurs, et **pas au dernier étage** (là-haut, la place est réservée).
   Toute la table voit la même porte : sa présence ne dit rien. Qui l'ouvre le fait pour lui seul.
-- **Ce qu'il vend** : la place du possédé, **250 pièces** (une grosse somme : il faut économiser, ou gagner au Manchot).
+- **Ce qu'il vend** : la place du possédé, **250 pièces** (une grosse somme : il faut économiser, ou toucher la cagnotte du Manchot,
+  qui vaut exactement 250 pièces depuis le 13 décembre ; voir `Docs/MANCHOT.md`).
 - **Qui peut signer** : tout joueur qui n'est pas le possédé et qui a les pièces. **Un seul contrat par passage à l'hôtel.**
   Signer demande deux clics (le premier dit « VRAIMENT ? CLIQUE ENCORE »).
 - **Celui qui signe** devient le possédé : Melchisédech entre en lui avec tout ce qu'il portait (la Dîme, les sabotages et la boule

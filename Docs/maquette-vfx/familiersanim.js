@@ -470,7 +470,7 @@
       B.tongue = !calm && g >= 2 && g <= 6 ? 0 : 0.7 + 0.3 * Math.sin(ph * 2);
       D.eye = 'sleepy'; D.rot = H_ROT[2] + 0.12 + 0.05 * Math.sin(ph);
       if (!calm && g === 2) P.fx.push((c, r) => bang(c, r, 104, 136, 0.4, CREAM, RED));
-      if (calm && f >= 1 && f <= 6) P.fx.push((c, r) => zz(c, r, 214 + f * 2, 146 - f * 6, 0.8 + f * 0.08));
+      if (calm && f >= 1 && f <= 6) P.fx.push((c, r) => { c.save(); c.globalAlpha *= f === 1 || f === 6 ? 0.5 : 1; zz(c, r, 214 + f * 2, 146 - f * 6, 0.8 + f * 0.08); c.restore(); });   // le « z » naît et s'efface en fondu
       return P;
     }
     if (clip === 'arrive') {
@@ -751,12 +751,15 @@
   const names = ['couleuvre', 'hydre', 'basilic'];
   // image i (0–63) de la planche → [geste, image du geste]
   function clipOf(i) { for (const k in CLIPS) { const c = CLIPS[k]; if (i >= c[0] && i < c[0] + c[1]) return [k, i - c[0]]; } return ['repos', 0]; }
-  function draw(ctx, id, clip, f) {
-    const g = CLIPS[clip][0] + f, boil = Math.floor(g / 2) % 3;
+  // Le trait change toutes les deux images. Dans la boucle calme (0–7), quatre tracés : 0,0,1,1,2,2,3,3 puis la boucle repart,
+  // le rythme reste régulier d'une boucle à l'autre (avec trois tracés, le même trait durait quatre images à la jointure).
+  // Trait « posé » (inkKit.steady) : une forme qui grandit ou un œil qui se ferme ne font pas trembler le reste de la bête.
+  function draw(ctx, id, clip, f, boilAt) {
+    const g = CLIPS[clip][0] + f, boil = boilAt !== undefined ? boilAt : g < 8 ? Math.floor(g / 2) % 4 : Math.floor(g / 2) % 3;
     const r = K.rnd(SEED[id] + boil * 977 + 1);
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    RENDER[id](ctx, r, POSE[id](clip, f));
-    ctx.restore();
+    if (K.steady) K.steady(1);
+    try { RENDER[id](ctx, r, POSE[id](clip, f)); } finally { if (K.steady) K.steady(0); ctx.restore(); }
   }
   window.famAnim = { names: names, clips: CLIPS, impact: IMPACT, frame: 256, cols: 8, rows: 8, fps: 12, ground: GY, clipOf: clipOf, draw: draw,
     drawIndex: (ctx, id, i) => { const c = clipOf(i); draw(ctx, id, c[0], c[1]); } };

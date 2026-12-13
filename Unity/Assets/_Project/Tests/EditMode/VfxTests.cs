@@ -25,5 +25,15 @@ namespace Deck.Tests
             Assert.AreEqual(53, CardFlipbook.FrameAt(start + CardFlipbook.AttackDuration - 0.01f, start, 0));
             Assert.That(CardFlipbook.FrameAt(start + CardFlipbook.AttackDuration + 0.01f, start, 0), Is.LessThan(CardFlipbook.IdleFrames));
         }
+
+        [Test]
+        public void FlipbookIdleResumesWhereTheAttackLeftIt()
+        {
+            // la planche d'action garde le mouvement de repos (image a = a / 12 s plus loin) : le repos reprend à l'image 42 modulo 12 = 6, puis 7…
+            const float start = 100f;
+            Assert.AreEqual(CardFlipbook.AttackFrames % CardFlipbook.IdleFrames, CardFlipbook.FrameAt(start + CardFlipbook.AttackDuration + 0.01f, start, 5));
+            Assert.AreEqual((CardFlipbook.AttackFrames + 1) % CardFlipbook.IdleFrames, CardFlipbook.FrameAt(start + CardFlipbook.AttackDuration + 1 / 12f + 0.01f, start, 5));
+            Assert.AreEqual(CardFlipbook.FrameAt(start - 1 / 12f + 0.01f, -1f, 5), CardFlipbook.FrameAt(start - 1 / 12f + 0.01f, start, 5), "avant l'action, le repos habituel");
+        }
     }
 }

@@ -41,13 +41,16 @@ namespace Deck.Vfx
 
         private static float Clock => Application.isPlaying ? Time.time : (float)(DateTime.Now.TimeOfDay.TotalSeconds % 3600.0);
 
-        /// <summary>L'image à montrer : repos en boucle, ou action si elle a commencé il y a moins de 3,5 s.</summary>
+        /// <summary>L'image à montrer : repos en boucle, ou action si elle a commencé il y a moins de 3,5 s.
+        /// Après une action, la boucle de repos repart dans le temps de l'action (image a modulo 12) : la planche d'action garde le mouvement
+        /// de repos pendant le coup (image a = a / 12 s plus loin dans la boucle), le retour au repos se fait donc sans saut (13 décembre).</summary>
         public static int FrameAt(float clock, float attackStart, int idleOffset)
         {
             if (attackStart >= 0f)
             {
                 int a = Mathf.FloorToInt((clock - attackStart) * Fps);
                 if (a >= 0 && a < AttackFrames) return IdleFrames + a;
+                if (a >= AttackFrames) return a % IdleFrames;
             }
             int i = Mathf.FloorToInt(clock * Fps) + idleOffset;
             return ((i % IdleFrames) + IdleFrames) % IdleFrames;

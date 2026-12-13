@@ -13,7 +13,9 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private const float StrikeFps = 12f, StrikeElan = 0.45f;
+        // L'élan vaut le temps entre le départ de la carte de l'ange et l'impact de sa planche (CardFlipbook.HitTime - StrikeImpactTime) :
+        // la carte part tout de suite, plus d'attente immobile au début du moment de l'ange (0,45 s avant le 13 décembre).
+        private const float StrikeFps = 12f, StrikeElan = 0.25f;
         private const int StrikeImpact = 5, StrikeFrames = 16, StrikeCols = 4, StrikeRows = 4;
         // Le tour des anges, un ange à la fois (retour de Loïc du 12 décembre : « les animations des attaques des ennemis sont trop
         // rapides, ça rend l'écran illisible, et les attaques se superposent ») :
@@ -22,11 +24,17 @@ namespace Deck.UI
         //  - le coup suivant d'un même ange part 4 images après l'impact du précédent ; sur toute la table, une carte après l'autre
         //    (0,15 s) : une cascade qui se lit (les planches débordent de leur carte, c'est voulu : poussière, éclats) ; arrêt sur image et éclair
         //    au premier coup de la vague seulement (douze éclairs crème lavaient l'écran) ;
-        //  - l'ange suivant attend que le coup du précédent soit fini, puis une petite pause.
-        private const int StrikeHold = 2, StrikeShown = 12;
+        //  - l'ange suivant attend que le coup du précédent soit fini.
+        // Retour de Loïc du 13 décembre (bêta 6) : « quasiment pas de pause entre les attaques des ennemis, c'est trop long là ». Toujours un
+        // ange à la fois, mais l'ange suivant part 0,05 s après l'impact lu du précédent (4 images après l'impact au lieu de 7, plus de pause
+        // de 0,25 s, plus d'élan immobile) : d'un impact au suivant, 1,05 s au lieu de 1,7 s. La fin de l'éclaboussure du précédent s'efface
+        // quand la planche suivante paraît (jamais deux planches de deux anges à l'écran).
+        private const int StrikeHold = 2, StrikeShown = 9;
         private const float StrikeRepeatGap = 4f / 12f, StrikeAllStagger = 0.15f;
-        /// <summary>La pause entre deux anges, une fois le coup du précédent fini (secondes d'écran).</summary>
-        public const float FoePause = 0.25f;
+        /// <summary>La pause entre deux anges, une fois le coup du précédent lu (secondes d'écran) : presque rien.</summary>
+        public const float FoePause = 0.05f;
+        /// <summary>La fin d'une planche s'efface sur ce temps (au bout de sa vie, ou quand la planche d'un autre ange la coupe).</summary>
+        private const float StrikeFadeOut = 0.12f;
         private static float StrikeImpactTime => StrikeImpact / StrikeFps;
         /// <summary>Durée d'une planche jouée en entier, impact tenu compris.</summary>
         private static float StrikeLife => (StrikeFrames + StrikeHold) / StrikeFps;
@@ -40,6 +48,8 @@ namespace Deck.UI
         private float _foeFree = -10f;
         /// <summary>La dernière planche de coup posée sur chaque carte (le coup suivant sur la même carte la coupe).</summary>
         private readonly Dictionary<int, Fx> _strikeOn = new Dictionary<int, Fx>();
+        /// <summary>Les planches de coup posées, avec le moment (l'ange) de chacune : celle d'un autre ange coupe leur fin.</summary>
+        private readonly List<(int slot, Fx fx)> _liveStrikes = new List<(int, Fx)>();
         /// <summary>Une seule tache de blessure à la fois sur une carte de héros : jusqu'à quand dure la sienne.</summary>
         private readonly Dictionary<int, float> _woundUntil = new Dictionary<int, float>();
 
@@ -272,12 +282,23 @@ namespace Deck.UI
             var fx = new Fx { rt = rt, t0 = t0, life = StrikeLife + 0.05f };
             if (_strikeOn.TryGetValue(targetId, out Fx prev) && prev.rt != null && prev.t0 < t0) prev.life = Mathf.Min(prev.life, t0 - prev.t0);
             _strikeOn[targetId] = fx;
+            // la planche d'un autre ange coupe la fin des éclaboussures du précédent (elles s'effacent juste avant) : l'ange suivant part
+            // presque aussitôt, et jamais deux anges à l'écran en même temps
+            for (int i = _liveStrikes.Count - 1; i >= 0; i--)
+            {
+                (int s, Fx o) = _liveStrikes[i];
+                if (o.rt == null || o.t0 + o.life < Now - 0.5f) { _liveStrikes.RemoveAt(i); continue; }
+                if (s != slot && o.t0 < t0) o.life = Mathf.Min(o.life, t0 - o.t0);
+            }
+            _liveStrikes.Add((slot, fx));
             _debugStrikeFx.Add((slot, targetId, fx));
             if (_debugStrikeFx.Count > 96) _debugStrikeFx.RemoveAt(0);
             fx.tick = (f, t) =>
             {
                 if (t < 0f) { ri.enabled = false; return; }
                 ri.enabled = true;
+                float left = f.life - t; // coupée par l'ange suivant, ou au bout de sa planche : elle s'efface au lieu de disparaître d'un coup
+                ri.color = new Color(1f, 1f, 1f, left < StrikeFadeOut ? Mathf.Clamp01(left / StrikeFadeOut) : 1f);
                 // l'image d'impact tenue StrikeHold images de plus
                 int d = Mathf.FloorToInt(t * StrikeFps);
                 int fr = d <= StrikeImpact ? d : d <= StrikeImpact + StrikeHold ? StrikeImpact : d - StrikeHold;

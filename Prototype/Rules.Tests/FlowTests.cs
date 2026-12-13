@@ -556,6 +556,40 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Le_Chien_et_le_Poisson_frappent_avec_leurs_propres_coups()
+        {
+            // retour de Loïc du 13 décembre : le Chien mordait avec la gueule bleue du Serpent ; le Poisson frappait avec la patte verte du Crapaud
+            string[] others = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin" };
+            ArcanaCatalog all = ArcanaContent.Build();
+            foreach (ArcanaCard c in all.Cards.Values.Where(c => c.ClassId == ArcanaContent.Chien || c.ClassId == ArcanaContent.Poisson))
+            {
+                string h = FlowContent.HitOf(c.Id, c.ClassId);
+                Assert.Contains(h, FlowContent.HitNames);
+                Assert.DoesNotContain(h, others);
+            }
+            Assert.Equal("patte", FlowContent.HitOf("coup_de_patte", ArcanaContent.Chien));
+            Assert.Equal("morsure", FlowContent.HitOf("a_la_gorge", ArcanaContent.Chien));
+            Assert.Equal("nageoire", FlowContent.HitOf("nageoire", ArcanaContent.Poisson));
+            Assert.Equal("vague", FlowContent.HitOf("grand_bleu", ArcanaContent.Poisson));
+            Assert.Equal("morsure", FlowContent.HitOfKey("morsure_chien"));
+            Assert.Equal("bulle", FlowContent.HitOfKey("bulle"));
+            Assert.Equal("vague", FlowContent.HitOfKey("peche"));
+            // en partie : leurs coups se voient vraiment, et aucun coup du Serpent ni du Crapaud ne part de leur siège
+            var seen = new HashSet<string>();
+            for (ulong seed = 1; seed <= 4; seed++)
+            {
+                var g = new ArcanaGame(ArcanaContent.Build(), seed, FlowOptions.Short());
+                string[] table = { ArcanaContent.Chien, ArcanaContent.Poisson, ArcanaContent.Hibou, ArcanaContent.Rat };
+                for (int i = 0; i < 4; i++) g.AddPlayer(table[i], "J" + (i + 1));
+                g.Start(); g.AutoBags();
+                PlayOut(g, seed, x => { foreach (FlowEvent e in x.Drain()) if (e.hit.Length > 0) { Assert.Contains(e.hit, FlowContent.HitNames); seen.Add(e.hit); } });
+            }
+            foreach (string h in new[] { "patte", "morsure", "nageoire", "bulle" }) Assert.Contains(h, seen);
+            Assert.DoesNotContain("crocs", seen);
+            Assert.DoesNotContain("langue", seen);
+        }
+
+        [Fact]
         public void Chaque_blessure_d_un_ange_dit_quel_coup_dessiner()
         {
             var seen = new HashSet<string>();
@@ -584,7 +618,7 @@ namespace Deck.FlowTests
             Assert.Equal("feu", FlowContent.HitOfKey("cierge_rouge"));
             Assert.Equal("ombre", FlowContent.HitOfKey("souffle_noir"));
             Assert.Null(FlowContent.HitOfKey("frappe"));
-            foreach (string key in new[] { "cierge_rouge", "souffle_rouge", "combustion", "souffle_noir", "ombre", "ouroboros", "mat", "doigts", "maree" })
+            foreach (string key in new[] { "cierge_rouge", "souffle_rouge", "combustion", "souffle_noir", "ombre", "ouroboros", "mat", "doigts", "maree", "morsure_chien", "bulle", "peche" })
                 Assert.Contains(FlowContent.HitOfKey(key), FlowContent.HitNames);
             // chaque ange a sa fin
             ArcanaCatalog all = ArcanaContent.Build();
