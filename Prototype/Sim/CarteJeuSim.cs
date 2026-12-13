@@ -112,6 +112,10 @@ namespace Deck.Sim
                 if (Environment.GetEnvironmentVariable("MANCHOT") == "0") g.Slot.Open = false;
                 // MANCHOT=2 : les robots jouent toute leur monnaie au Manchot (cinq tirages par passage s'ils ont de quoi)
                 FlowBot.SlotGambler = Environment.GetEnvironmentVariable("MANCHOT") == "2";
+                // MANCHOT_CAGNOTTE=250 : ce que paient trois yeux ; MANCHOT_NOURRIT=0 : ce qu'une mise perdue y ajoute ; MANCHOT_YEUX=8 : trois yeux, pour mille tirages
+                if (int.TryParse(Environment.GetEnvironmentVariable("MANCHOT_CAGNOTTE"), out int mPot)) g.Slot.PotStart = mPot;
+                if (int.TryParse(Environment.GetEnvironmentVariable("MANCHOT_NOURRIT"), out int mFeed)) g.Slot.PotFeed = mFeed;
+                if (int.TryParse(Environment.GetEnvironmentVariable("MANCHOT_YEUX"), out int mEyes)) g.Slot.WJackpot = mEyes;
                 if (Environment.GetEnvironmentVariable("DIABLE") == "0") g.Devil.Open = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_PRIX"), out int dPrice)) g.Devil.Price = dPrice;
                 if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_PART"), out int dShare)) g.Devil.Share = dShare;

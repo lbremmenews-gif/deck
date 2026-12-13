@@ -1516,7 +1516,9 @@ namespace Deck.UI
             game.Slot.WJackpot = 1000;
             yield return ManchotPull(me, ManchotButton, "la cagnotte (forcée)", null, "../manchot/unity_manchot_cagnotte.png", 0.7f);
             var sj = View(me).flow.hotel.slot;
-            Check(sj.outcome == "cagnotte" && sj.gold == pot0 && sj.pot == game.Slot.PotStart, "trois yeux : la cagnotte tombe (" + sj.gold + " pièces, elle était à " + pot0 + ") et repart à " + sj.pot);
+            Check(sj.outcome == "cagnotte" && sj.gold == pot0 && sj.pot == game.Slot.PotStart, "trois yeux : la cagnotte tombe (" + sj.gold + " pièces, elle était à " + pot0 + ") et reste à " + sj.pot);
+            // Loïc, 13 décembre : « la cagnotte du manchot soit de 250 exactement, ce qui permettrait d'acheter la place du possédé auprès du Diable »
+            Check(pot0 == 250 && pot0 == game.Devil.Price, "la cagnotte vaut exactement la place du possédé chez le Diable (" + pot0 + " pièces, le Diable en demande " + game.Devil.Price + ")");
             game.Slot.WJackpot = 0; game.Slot.WFez = 0; game.Slot.WTerre = 0; game.Slot.WFiole = 0; game.Slot.WPain = 0; game.Slot.WLezard = 1000;
             int hp0 = run.Party[me].Hp;
             yield return ManchotPull(me, ManchotButton, "trois lézards (forcés)", null, "../manchot/unity_manchot_lezard.png", 0.35f);

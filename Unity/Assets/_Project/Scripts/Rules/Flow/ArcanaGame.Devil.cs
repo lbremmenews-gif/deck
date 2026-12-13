@@ -204,7 +204,7 @@ namespace Deck.Rules.Flow
                 : d.soldMe ? "« Ne fais pas cette tête. Ta place, je l'ai vendue. Ta part est sous ta porte : " + Devil.Share + " pièces. Tu es libre. Enfin : tu es comme eux. »"
                 : d.possessed ? "« Toi, tu es déjà à lui. Ta place est à vendre : " + Devil.Price + " pièces. Le premier qui les pose la prend. »"
                 : d.turnedAway ? "« Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »"
-                : d.missing > 0 ? "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces, pas une de moins. Reviens quand tu les auras. Le Manchot, peut-être ? »"
+                : d.missing > 0 ? "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces, pas une de moins. Reviens quand tu les auras. Trois yeux au Manchot, peut-être ? »"
                 : "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces. Signe, et c'est toi que Melchisédech habitera. Personne ne le saura. »";
         }
     }
