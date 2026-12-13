@@ -162,6 +162,7 @@ namespace Deck.Rules.Flow
             MapCase c = Grid.Toward(dir);
             bool ok = Grid.CanSpoil(c) ? Grid.Spoil(c) : Grid.Ambush(c);
             if (!ok) return false;
+            c.ByEye = true;   // la table lira « l'Œil qui piège » en y entrant, pas un des sabotages de la partie
             Run.OpenEye(ArcanaRun.EyePiege); SabDone++;
             Say("sabotage", "L'Œil qui piège : la case au " + DirNames[dir] + " est piégée. Personne d'autre ne sait laquelle.", 1, p, "sabotage");
             Say("yeux", "L'Œil qui piège s'est ouvert : une case voisine est piégée. Personne ne sait laquelle, ni qui l'a voulu.", 0, -1, "oeil_piege");
@@ -176,6 +177,7 @@ namespace Deck.Rules.Flow
             List<int> dirs = PiegeDirs();
             bool used = !Run.EyeReady(ArcanaRun.EyePiege);
             g.coups.Add(new GridCoupV { id = CoupSpoil, name = ArcanaRun.EyeNames[ArcanaRun.EyePiege], text = EyeText(ArcanaRun.EyePiege), cost = 0, used = used, can = dirs.Count > 0, dirs = dirs, left = used ? 0 : 1 });
+            if (EyesSab) SabCoups(g, SabEyesBase);   // les quatre sabotages de la partie, s'ils restent avec les yeux
             if (!_gInFinal) g.coups.Add(DoorMoveCoupV());
         }
 

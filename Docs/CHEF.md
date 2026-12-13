@@ -102,3 +102,45 @@ Déclencheurs ajoutés dans `Audio/voix_off.json` : `chef_explique`, `conclave`,
   maintenant une élection (phase Election, `outgoing` = l'ancien Chef), plus un Chef tiré au sort.
 - La porte de la Suite présidentielle au bout du couloir de l'hôtel, la chambre de Napoléon et le bouton « SE COURONNER · 250 », l'avis
   « Coup d'État ».
+
+## « Le Chef tranche », « Je conteste ! », « L'enveloppe » (13 décembre, 23 h, Paris)
+
+Trois idées proposées à Loïc pour mettre plus de « traître contre gentils » sur la carte ; sa réponse : « aller met ça ».
+Règles : `Flow/ArcanaGame.Tranche.cs` et `Flow/ArcanaGame.Envelope.cs` ; essais : `TrancheTests`.
+
+- **Le Chef tranche** (`GrandMapRules.ChiefDecides`) : plus de vote de direction. Le Chef de l'étage choisit seul (`MapMove` de lui
+  seul ; ceux des autres sont refusés). Les autres parlent, tracent au feutre, et le possédé garde ses coups. Un minuteur de
+  `RouteSeconds` = 30 s suit l'annonce (`BallWaitKey` finit par `:route`, `routeWaiting`, `waitSeconds`) ; passé ce temps,
+  `BallTimeout` fait élire un autre Chef, sans lui (« n'a pas choisi la direction à temps »).
+- **Je conteste !** (`GrandMapRules.Contest`, `IntentKind.Contest` = 64) : une fois par étage pour toute la table, pendant le choix
+  de la direction, un joueur qui n'est pas le Chef conteste le nombre qu'il vient de donner. La boule s'affiche pour tous : on lit ce
+  qu'elle lui avait montré (une boule troublée par le possédé ne fait donc jamais punir un Chef de bonne foi).
+  Menteur : il tombe, élection sans lui (il ne peut pas être réélu tout de suite). Vrai : celui qui a contesté perd `ContestHurt` = 10 PV.
+  Vue : `GridV.canContest`, `contestUsed`, `contestHurt`, `contest` (`ContestV` : by, chief, said, ball, lied) ; avis non bloquant
+  « Je conteste ! » ; Lecteur `conteste_menteur`, `conteste_vrai`.
+- **L'enveloppe** (`GrandMapRules.Envelope`, `IntentKind.Envelope` = 65, a = siège, b = index de 25 / 50 / 100) : au Carole Hotel,
+  une enveloppe par joueur et par passage, à trois au moins. Les pièces arrivent tout de suite ; celui qui reçoit l'apprend à
+  l'oreille, sans nom. En revenant sur la carte, l'avis « Les enveloppes » dit qui a reçu combien, jamais qui l'a glissée (Lecteur
+  `enveloppes`). Vue : `HotelV.envelope` (`EnvelopeV` : open, amounts, canSend, sent, sentTo, sentAmount, received). Les robots
+  n'en glissent jamais.
+- **Les quatre sabotages remis** (question de Loïc : « il y a toujours les 4 sabotages du traître hein ? ») : avec les trois yeux,
+  `FlowOptions.EyesSabotages` garde aussi Gâter, Lâcher un ange majeur, Fausser la Porte et Troubler la boule, chacun pour toute la
+  partie (la boule deux fois), en plus de l'Œil qui piège et de « Déplacer la Porte ». Leurs ids dans `GridV.coups` : 10 à 13
+  (`ArcanaGame.SabEyesBase`) ; `GridV.sabotagesLeft` (vu de tous) à côté de `sabLeft` (les yeux). La table lit « pour toute la
+  partie » après un sabotage, « à cet étage » après un œil (`MapCase.ByEye`).
+
+Mesures (robots, 3 × 600 parties) : avec tout ça, la table gagne 42 à 45 % (avant ce soir : 45,7 %). Les sabotages en plus seuls
+la faisaient tomber à 34-38 % ; le Chef qui tranche et « Je conteste ! » la remontent. « Je conteste ! » : environ 2 par partie chez
+les robots (une par étage), le Chef y tombe une fois sur trois. ATTENTION : le Chef qui tranche SANS « Je conteste ! » fait tomber la
+table à 19-22 % (un possédé Chef emmène la table où il veut) : les deux vont ensemble. Variables du Sim : SABOTAGES=0, TRANCHE=0, CONTESTE=0, FLAIR=n,
+ANGES_PV=n.
+
+### Écrans à faire (fil prototype)
+
+- Barre du bas de la carte : quand `chiefDecides`, seul le Chef a les flèches (« Tu choisis la direction »), les autres lisent
+  « Le Chef choisit » avec le décompte (`routeWaiting`, `waitSeconds`).
+- Bouton « JE CONTESTE ! » quand `canContest` (grisé et barré quand `contestUsed`), puis l'animation : la boule grossit au milieu de
+  l'écran et montre `contest.ball` à tous, à côté de `contest.said` ; tampon « MENTEUR » (il tombe) ou « VRAI » (−10 PV à `by`).
+- Les coups du possédé en mode yeux sont maintenant 6 (Œil qui piège, 4 sabotages, Déplacer la Porte) : la barre en montrait 4.
+- Au Carole Hotel : l'enveloppe (choisir un joueur et une somme, un clic pour glisser), le murmure à celui qui reçoit, l'avis
+  « Les enveloppes » en revenant sur la carte.

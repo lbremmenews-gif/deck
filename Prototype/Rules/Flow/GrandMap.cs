@@ -33,6 +33,8 @@ namespace Deck.Rules.Flow
         public bool Rigged;
         /// Gâtée ou changée en ange majeur par le possédé (pas un Autel ni un ange majeur d'origine) : en y entrant, la table le lit.
         public bool Sabotaged;
+        /// Piégée par l'Œil qui piège (les trois yeux), pas par un des sabotages de la partie.
+        public bool ByEye;
         public string Encounter;
         public int Secret = -1;
     }
@@ -121,6 +123,12 @@ namespace Deck.Rules.Flow
         /// Le Conclave (même demande : « deux cases par étage qui permettent de changer de chef ») : Conclaves cases par étage, vues de toute la
         /// table si SeeConclaves. 0 ici ; 2 dans FlowOptions.GrandMap().
         public int Conclaves;
+        /// « Le Chef tranche » : le Chef de l'étage choisit seul la direction, sans vote (ArcanaGame.Tranche.cs). Faux ici ; vrai dans FlowOptions.GrandMap().
+        public bool ChiefDecides;
+        /// « Je conteste ! » : une fois par étage, la table peut contester l'annonce du Chef (ArcanaGame.Tranche.cs). Faux ici ; vrai dans FlowOptions.GrandMap().
+        public bool Contest;
+        /// « L'enveloppe » du Carole Hotel : glisser des pièces en secret à un autre joueur (ArcanaGame.Envelope.cs). Faux ici ; vrai dans FlowOptions.GrandMap().
+        public bool Envelope;
         public bool SeeConclaves = true;
         /// Le mandat d'un Chef d'étage : assez long pour ne jamais finir (on le force à Mandate quand il faut élire).
         public const int FloorMandate = 999;

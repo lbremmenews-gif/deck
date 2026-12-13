@@ -96,7 +96,8 @@ namespace Deck.Rules.Flow
         public int lantern = -1;  // phase Lantern, Chef seulement : la distance que montre la Lanterne
         public bool ballWaiting;  // phase Lantern, pour tous : le Chef n'a pas encore touché la boule (l'écran montre le décompte de BallSeconds)
         public bool announceWaiting; // phase Lantern, pour tous : le Chef a lu la boule, la table attend son nombre de pas (décompte de AnnounceSeconds)
-        public int waitSeconds;   // phase Lantern : la durée du décompte en cours (BallSeconds avant le clic, AnnounceSeconds ensuite) ; 0 hors de la phase
+        public bool routeWaiting; // phase GrandMap, pour tous, quand le Chef tranche : la table attend sa direction (décompte de RouteSeconds)
+        public int waitSeconds;   // la durée du décompte en cours (BallSeconds avant le clic, AnnounceSeconds ensuite, RouteSeconds pour la direction) ; 0 sinon
         public string placeId = "";                        // phase Place : sacre, longue_vue, bras, peage, christ
         public string privateLine = "";                    // phase MapInfo : la ligne que ce siège est seul à lire (la lucarne du Christ cosmique), aussi au bout de lines
         public string title = "", text = "";               // phases Place et MapInfo
@@ -109,6 +110,16 @@ namespace Deck.Rules.Flow
         public List<StrokeV> strokes = new List<StrokeV>();
         /// Toute la table : combien de sabotages hors combat il reste au possédé pour la partie (cases + boule), sans dire lesquels.
         public int sabLeft = -1;
+        /// Toute la table, avec les trois yeux et les sabotages (FlowOptions.EyesSabotages) : les sabotages de la carte qu'il lui reste pour
+        /// la partie (cases + boule), à côté de sabLeft qui compte alors les yeux de l'étage. -1 : pas de sabotages en plus des yeux.
+        public int sabotagesLeft = -1;
+        /// Le Chef tranche : il choisit seul la direction (pas de vote) ; les autres attendent, parlent et tracent.
+        public bool chiefDecides;
+        /// « Je conteste ! » : ouvert à cette partie ; je peux contester l'annonce maintenant ; déjà fait à cet étage ; ce que coûte une erreur ;
+        /// la contestation de l'étage (la boule montrée à tous), null s'il n'y en a pas eu.
+        public bool contestOn, canContest, contestUsed;
+        public int contestHurt;
+        public ContestV contest;
         // possédé seulement
         public int doorX = -1, doorY = -1;
         public int dime;          // la Dîme qu'il peut dépenser
@@ -273,6 +284,7 @@ namespace Deck.Rules.Flow
             if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
             if (_gToDoor) { _gToDoor = false; GridDoorFight(Grid.NightFallen); return; }
             if (SuiteNews()) return;   // la Suite présidentielle a vendu la place de Chef à ce passage : l'avis « Coup d'État » (ArcanaGame.Suite.cs)
+            if (EnvelopeNews()) return;   // des enveloppes ont glissé sous les portes : qui a reçu combien (ArcanaGame.Envelope.cs)
             MapCase c = Grid.Pos;
             if (!c.Done)
             {
@@ -357,6 +369,7 @@ namespace Deck.Rules.Flow
             Phase = FlowPhase.Lantern;
             _gRead = Grid.LanternRead(Grid.Chief, Run.Possessed);
             _gBallSeen = false; _gBallKey = BallKey;
+            DropAnnounce();
             Say("lanterne", NameOf(Grid.Chief) + " se penche sur la boule de voyance.", 0, -1, "lanterne");
         }
 
@@ -369,12 +382,13 @@ namespace Deck.Rules.Flow
         /// Le temps de donner le nombre de pas, une fois la boule lue (on peut en discuter au vocal avant de le dire).
         public const int AnnounceSeconds = 30;
         /// La durée de l'attente en cours : BallSeconds avant le clic sur la boule, AnnounceSeconds ensuite.
-        public int BallWaitSeconds => _gBallSeen ? AnnounceSeconds : BallSeconds;
+        public int BallWaitSeconds => Phase == FlowPhase.GrandMap ? RouteSeconds : _gBallSeen ? AnnounceSeconds : BallSeconds;
 
         /// Non nul tant que la boule attend le Chef (son clic, puis son nombre de pas) ; change à chaque nouvelle attente (autre case, autre Chef,
         /// boule lue).
-        public string BallWaitKey => GridOn && Grid != null && Phase == FlowPhase.Lantern && Grid.Chief >= 0
-            ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses + (_gBallSeen ? ":annonce" : "") : null;
+        /// Le Chef tranche : aussi tant qu'il n'a pas choisi la direction (RouteSeconds).
+        public string BallWaitKey => GridOn && Grid != null && Grid.Chief >= 0 && !_gInFinal && (Phase == FlowPhase.Lantern || Phase == FlowPhase.GrandMap && ChiefDecides)
+            ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses + (Phase == FlowPhase.GrandMap ? ":route" : _gBallSeen ? ":annonce" : "") : null;
         private int _gBallPasses;
 
         /// Le Chef n'a pas touché la boule, ou pas donné le nombre de pas, à temps : on élit un autre Chef, sans lui (il ne vote pas et ne peut pas
@@ -383,11 +397,13 @@ namespace Deck.Rules.Flow
         {
             if (BallWaitKey == null || N < 2) return false;
             int old = Grid.Chief;
-            bool late = _gBallSeen;   // il avait lu la boule, mais n'a rien dit
-            if (late) AnnounceTimeouts++; else ChiefTimeouts++;
+            bool route = Phase == FlowPhase.GrandMap;   // le Chef tranche : il n'a pas choisi la direction
+            bool late = !route && _gBallSeen;   // il avait lu la boule, mais n'a rien dit
+            if (route) RouteTimeouts++; else if (late) AnnounceTimeouts++; else ChiefTimeouts++;
             _gBallPasses++;
             _gRead = -1;
-            string why = NameOf(old) + (late ? " n'a pas donné le nombre de pas à temps." : " n'a pas touché la boule à temps.");
+            DropAnnounce();
+            string why = NameOf(old) + (route ? " n'a pas choisi la direction à temps." : late ? " n'a pas donné le nombre de pas à temps." : " n'a pas touché la boule à temps.");
             if (N == 2)
             {
                 int next = 1 - old;
@@ -419,6 +435,7 @@ namespace Deck.Rules.Flow
             }
             if (it.Kind != IntentKind.Announce || !_gBallSeen || it.a < 0 || it.a > 2 * Grid.K.N) return false;
             Grid.Announce(Grid.Chief, it.a);
+            KeepAnnounce(Grid.Chief, it.a, _gRead);   // de quoi le contester (« Je conteste ! »)
             Say("annonce", NameOf(Grid.Chief) + " annonce : la Porte est à " + Pas(it.a) + ".", 0, -1, "annonce");
             _gRead = -1;
             StartMoveVote();
@@ -436,6 +453,7 @@ namespace Deck.Rules.Flow
         private bool MoveIntent(FlowIntent it)
         {
             int p = it.player;
+            if (ChiefDecides && Grid.Chief >= 0) return RouteIntent(it);   // le Chef tranche (ArcanaGame.Tranche.cs)
             if (it.Kind != IntentKind.MapMove || it.a < 0 || it.a > 3 || Grid.Toward(it.a) == null) return false;
             _gVotes[p] = it.a;   // on peut changer d'avis tant que tout le monde n'a pas voté
             if (_gVotes.Any(v => v == -2)) return true;
@@ -448,6 +466,7 @@ namespace Deck.Rules.Flow
 
         private void EnterCase(MapCase c)
         {
+            DropAnnounce();
             GridRegion(c);
             _gStage = 1; _thenHotel = false;
             if (c.Done) { GridResume(); return; }
@@ -460,14 +479,14 @@ namespace Deck.Rules.Flow
                     _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
                     Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien. " + DoorChiefLine, 0, -1, "porte_deplacee");
                     Narrate("porte_deplacee");
-                    Notice("Case faussée", new[] { "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien.", SabSpent(CoupRig) });
+                    Notice("Case faussée", new[] { "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien.", SabSpent(CoupRig, false) });
                 }
             }
             // un ange majeur lâché par le possédé : la table voit que c'est un sabotage, et lequel, avant de se battre
             if (c.Sabotaged && c.Kind == CaseKind.Elite)
             {
                 Say("carte", "Un ange majeur attendait sur cette case : le possédé l'y avait lâché.", 0, -1, "ange_lache");
-                Notice("Un ange majeur", new[] { "Ce n'était pas la case que vous pensiez : le possédé y avait lâché un ange majeur.", SabSpent(CoupElite) });
+                Notice("Un ange majeur", new[] { "Ce n'était pas la case que vous pensiez : le possédé y avait lâché un ange majeur.", SabSpent(CoupElite, c.ByEye) });
             }
             switch (c.Kind)
             {
@@ -530,7 +549,7 @@ namespace Deck.Rules.Flow
                         // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les Autels d'origine
                         // (plusieurs par étage) ressemblaient à « Gâter » : la table lit maintenant lequel des deux elle a trouvé.
                         Info("L'Autel du Prêtre", new[] { "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech gagne " + Grid.K.BossHpPerTrap + " % de PV pour le combat final.",
-                            c.Sabotaged ? "Le possédé avait gâté cette case. " + SabSpent(CoupSpoil) : "Cet autel était là avant vous : ce n'est pas un sabotage du possédé." }, "autel_pretre");
+                            c.Sabotaged ? "Le possédé avait gâté cette case. " + SabSpent(CoupSpoil, c.ByEye) : "Cet autel était là avant vous : ce n'est pas un sabotage du possédé." }, "autel_pretre");
                         break;
                     }
                 case CaseKind.Christ:
@@ -959,6 +978,7 @@ namespace Deck.Rules.Flow
 
         private bool GridIntent(FlowIntent it)
         {
+            if (it.Kind == IntentKind.Contest) return ContestIntent(it);   // « Je conteste ! » (ArcanaGame.Tranche.cs)
             switch (Phase)
             {
                 case FlowPhase.GrandMap: return MoveIntent(it);
@@ -975,6 +995,7 @@ namespace Deck.Rules.Flow
             switch (Phase)
             {
                 case FlowPhase.Lantern: return i != Grid.Chief;
+                case FlowPhase.GrandMap when ChiefDecides && Grid.Chief >= 0: return i != Grid.Chief;   // le Chef tranche : on n'attend que lui
                 case FlowPhase.MapInfo: return i < _gAck.Length && _gAck[i];
                 default: return i < _gVotes.Length && _gVotes[i] != -2;
             }
@@ -1011,6 +1032,9 @@ namespace Deck.Rules.Flow
         }
         private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte", "Troubler la boule" };
         public const int CoupBall = 3, BallSabotages = 2;
+        /// Avec les trois yeux (l'Œil qui piège a l'id 0, « Déplacer la Porte » l'id 4), les quatre sabotages de la carte prennent les ids 10 à 13.
+        public const int SabEyesBase = 10;
+        private bool EyesSab => EyesOn && Opt.EyesSabotages;
         private static readonly string[] SabTexts =
         {
             "Un événement voisin, ou le Trésor s'il est voisin, devient un Autel du Prêtre : chacun y perd des PV et Melchisédech se renforce. La table voit toujours l'ancienne case.",
@@ -1035,13 +1059,25 @@ namespace Deck.Rules.Flow
         /// a = le sabotage (0 gâter, 1 ange majeur, 2 fausser la Porte), b = la direction de la case voisine visée.
         private bool GridCoup(int p, int sab, int dir)
         {
-            if (EyesOn) return sab == CoupDoor ? DoorMoveCoup(p) : EyeCoup(p, sab, dir);   // les trois yeux : l'Œil qui piège (une fois par étage), Déplacer la Porte (une fois dans la partie)
+            if (EyesOn)
+            {
+                // les trois yeux : l'Œil qui piège (une fois par étage), Déplacer la Porte (une fois dans la partie) ; et les quatre sabotages, s'ils restent
+                if (sab == CoupDoor) return DoorMoveCoup(p);
+                if (EyesSab && sab >= SabEyesBase && sab <= SabEyesBase + CoupBall) return SabCoup(p, sab - SabEyesBase, dir);
+                return EyeCoup(p, sab, dir);
+            }
+            return SabCoup(p, sab, dir);
+        }
+
+        /// Les quatre sabotages de la carte, chacun pour toute la partie (la boule : deux fois).
+        private bool SabCoup(int p, int sab, int dir)
+        {
             if (GridOn && p == Run.Possessed && sab == CoupBall)
             {
                 if (!BallCan()) return false;
                 Grid.Fog = true; _gFogLeft--; FogDone++;
                 Say("sabotage", "La boule de voyance est troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas, sans le savoir.", 1, p, "sabotage");
-                Omen();
+                Omen(true);
                 return true;
             }
             if (!GridOn || p != Run.Possessed || dir < 0 || dir > 3 || !SabDirs(sab).Contains(dir)) return false;
@@ -1050,32 +1086,34 @@ namespace Deck.Rules.Flow
             if (!ok) return false;
             _gSabUsed[sab] = true; SabDone++;
             Say("sabotage", SabNames[sab] + " : la case au " + DirNames[dir] + " est sabotée. Personne ne sait laquelle, ni par qui.", 1, p, "sabotage");
-            Omen();
+            Omen(true);
             return true;
         }
 
         /// Demande de Loïc du 9 décembre : quand le possédé active un sabotage hors combat, toute la table lit
         /// « Quelque chose d'horrible va se passer ». Ni qui, ni quoi, ni où : seulement que c'est fait.
         public const string OmenText = "Quelque chose d'horrible va se passer.";
-        private void Omen()
+        private void Omen(bool sabotage = false)
         {
             Say("menace", OmenText, 0, -1, "menace");
-            Say("menace_reste", SabLeftLine(), 0, -1, "menace_reste");
+            Say("menace_reste", SabLeftLine(sabotage), 0, -1, "menace_reste");
             Narrate("menace");
         }
 
         /// Ce qu'il reste au possédé pour toute la partie : les trois sabotages de cases pas encore faits, plus les boules à troubler.
         /// Public (Loïc, 10 décembre au soir, croyait qu'il pouvait les refaire) : la table voit le compte baisser, sans savoir lequel est parti.
         /// Les trois yeux : les yeux qu'il peut encore ouvrir à cet étage.
-        public int SabLeft => EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Count(i => Run.EyeReady(i)) : _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft);
-        private string SabLeftLine()
+        public int SabLeft => EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Count(i => Run.EyeReady(i)) : SabotagesLeft;
+        /// Les sabotages de la carte pas encore faits (cases + boules à troubler), avec ou sans les yeux.
+        public int SabotagesLeft => _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft);
+        private string SabLeftLine(bool sabotage = false)
         {
-            int n = SabLeft;
-            if (EyesOn) return n <= 0 ? "Melchisédech a ouvert tous ses yeux à cet étage." : n == 1 ? "Il lui reste un œil à ouvrir à cet étage." : "Il lui reste " + n + " yeux à ouvrir à cet étage.";
+            int n = EyesOn && sabotage ? SabotagesLeft : SabLeft;
+            if (EyesOn && !sabotage) return n <= 0 ? "Melchisédech a ouvert tous ses yeux à cet étage." : n == 1 ? "Il lui reste un œil à ouvrir à cet étage." : "Il lui reste " + n + " yeux à ouvrir à cet étage.";
             return n <= 0 ? "C'était son dernier sabotage de la partie." : "Il ne lui en reste que " + n + " pour toute la partie.";
         }
         /// Une ligne pour le compte rendu d'une case sabotée : lequel c'était, et qu'il ne reviendra pas.
-        private string SabSpent(int sab) => EyesOn ? "C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant." : "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
+        private string SabSpent(int sab, bool byEye = true) => EyesOn && byEye ? "C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant." : "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
 
         /// « La Carte au trésor » (demande de Loïc du 9 décembre au soir) : un parchemin marque une case lointaine, visible de toute la table.
         /// Y aller coûte des pas (les anges se renforcent), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
@@ -1111,6 +1149,17 @@ namespace Deck.Rules.Flow
         }
 
         // ---------------------------------------------------------------- la vue
+
+        /// Les quatre sabotages dans la vue du possédé (GridV.coups), ids décalés de idBase (0 sans les yeux, SabEyesBase avec).
+        private void SabCoups(GridV g, int idBase)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                List<int> dirs = SabDirs(k);
+                g.coups.Add(new GridCoupV { id = idBase + k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs, left = _gSabUsed[k] ? 0 : 1 });
+            }
+            g.coups.Add(new GridCoupV { id = idBase + CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft, direct = true });
+        }
 
         private void FillGrid(FlowView v, int seat)
         {
@@ -1148,7 +1197,8 @@ namespace Deck.Rules.Flow
             if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
             g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;
             g.announceWaiting = Phase == FlowPhase.Lantern && _gBallSeen;
-            g.waitSeconds = Phase == FlowPhase.Lantern ? BallWaitSeconds : 0;
+            g.routeWaiting = Phase == FlowPhase.GrandMap && BallWaitKey != null;   // le Chef tranche : la table attend sa direction (RouteSeconds)
+            g.waitSeconds = Phase == FlowPhase.Lantern || g.routeWaiting ? BallWaitSeconds : 0;
             if (Phase == FlowPhase.Place) { g.placeId = _gPlace; g.title = _gTitle; g.text = _gText; g.options.AddRange(_gOptions); }
             if (Phase == FlowPhase.MapInfo)
             {
@@ -1159,15 +1209,7 @@ namespace Deck.Rules.Flow
             {
                 g.doorX = m.Door.X; g.doorY = m.Door.Y; g.dime = Run.Dime;
                 if (EyesOn) EyeCoups(g);
-                else
-                {
-                    for (int k = 0; k < 3; k++)
-                    {
-                        List<int> dirs = SabDirs(k);
-                        g.coups.Add(new GridCoupV { id = k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs, left = _gSabUsed[k] ? 0 : 1 });
-                    }
-                    g.coups.Add(new GridCoupV { id = CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft, direct = true });
-                }
+                else SabCoups(g, 0);
                 g.fog = m.Fog;
                 g.canReveal = RevealCan(seat);
                 g.revealPool = g.canReveal ? RevealPool() : 0;
@@ -1175,6 +1217,8 @@ namespace Deck.Rules.Flow
             // le vocal reste ouvert sur toute la carte : on se dispute en marchant
             if (GridPhase) v.voiceChat = true;
             g.sabLeft = Run.Possessed >= 0 && !_gInFinal ? SabLeft : -1;
+            FillTranche(g, seat);
+            g.sabotagesLeft = EyesSab && Run.Possessed >= 0 && !_gInFinal ? SabotagesLeft : -1;
             g.questX = m.Quest != null ? m.Quest.X : -1; g.questY = m.Quest != null ? m.Quest.Y : -1; g.questDone = m.Quest != null && m.Quest.Done;
             g.revealUsed = _gRevealUsed; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
         }
@@ -1252,7 +1296,11 @@ namespace Deck.Rules.Flow
                     }
                 case FlowPhase.GrandMap:
                     {
-                        if (p < g.votes.Count && g.votes[p] != -2) return null;
+                        bool route = g.chiefDecides && g.chief >= 0;   // le Chef tranche : lui seul choisit
+                        if (!route && p < g.votes.Count && g.votes[p] != -2) return null;
+                        // « Je conteste ! » : un loyal conteste un Chef pris à mentir, et de temps en temps au flair (une fois par étage pour toute la table)
+                        if (g.canContest && !v.possessed && (Liar(g, g.chief) || (g.totalSteps * 7 + p * 13 + g.floor * 5) % ContestFlair == 0))
+                            return FlowIntent.Of(p, IntentKind.Contest);
                         if (v.possessed && ArcanaGame.BotsSabotage)
                         {
                             // Déplacer la Porte (une fois dans la partie) : quand la table est tout près d'elle
@@ -1261,11 +1309,15 @@ namespace Deck.Rules.Flow
                             GridCoupV coup = g.coups.Where(c => c.can && c.id != ArcanaGame.CoupDoor).OrderBy(c => rng.Next(100)).FirstOrDefault();
                             if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs.Count > 0 ? coup.dirs[rng.Next(coup.dirs.Count)] : -1);
                         }
+                        if (route && p != g.chief) return null;
                         return FlowIntent.Of(p, IntentKind.MapMove, Dir(v, g, rng));
                     }
             }
             return null;
         }
+
+        /// Réglage des robots : un loyal conteste au flair une annonce sur ContestFlair (en plus des Chefs pris à mentir).
+        public static int ContestFlair = 23;
 
         /// Un Chef est pris en faute quand une distance sûre, dite de la même case, dément son annonce.
         public static bool Liar(GridV g, int seat)

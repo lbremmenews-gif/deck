@@ -104,8 +104,13 @@ namespace Deck.Rules.Flow
             Add(l, "chef_etage", "Chef de l'étage", "Élu en arrivant à l'étage, il le reste jusqu'à la Porte. Lui seul voit les cases autour et touche la boule de voyance ; il donne le nombre de pas à la table. Possédé, il peut mentir.", "Chef de l'étage");
             Add(l, "conclave", "Conclave", "Deux par étage, vus de tous. En y entrant, on revote pour le Chef de l'étage : il reste si la table vote pour lui, ou à égalité ; sinon, un autre prend sa place jusqu'à la Porte.", "Conclave");
             Add(l, "suite_presidentielle", "Suite présidentielle", "Au Carole Hotel, Napoléon vend la place de Chef de l'étage : " + new SuiteRules().Price + " pièces. Toute la table saura qui l'a achetée ; le Chef déchu touche " + new SuiteRules().Share + " pièces.", "Suite présidentielle");
+            // ----- « Le Chef tranche », « Je conteste ! », « L'enveloppe » (13 décembre au soir, ArcanaGame.Tranche.cs et ArcanaGame.Envelope.cs) -----
+            Add(l, "je_conteste", "Je conteste !", "Une fois par étage, pour toute la table : on conteste le nombre de pas que le Chef vient de donner. La boule s'affiche pour tous. S'il a menti, il perd sa place ; s'il a dit vrai, celui qui a contesté perd " + ContestHurtGloss + " PV.", "Je conteste !|« Je conteste ! »");
+            Add(l, "enveloppe", "L'enveloppe", "Au Carole Hotel, chacun peut glisser une enveloppe de pièces sous la porte d'un autre. En partant, la table sait qui a reçu combien, jamais qui l'a glissée.", "enveloppe|enveloppes");
             return l;
         }
+
+        private const int ContestHurtGloss = ArcanaGame.ContestHurt;
 
         private static List<Entry> Entries
         {

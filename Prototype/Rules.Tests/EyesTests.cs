@@ -228,7 +228,9 @@ namespace Deck.Rules.Tests
             n.Done = false; n.Mask = CaseKind.Hidden; n.Rigged = false; n.Sabotaged = false; n.Kind = CaseKind.Event;
             if (m.Door == n) { MapCase d = m.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, m.Pos) > 2); d.Kind = CaseKind.Porte; m.Door = d; }
             GridV pv = g.ViewFor(poss).grid;
-            Assert.Equal(new[] { ArcanaGame.CoupSpoil, ArcanaGame.CoupDoor }, pv.coups.Select(c => c.id));   // l'Œil qui piège, puis Déplacer la Porte
+            // l'Œil qui piège, les quatre sabotages de la partie (ids 10 à 13), puis Déplacer la Porte
+            int sb = ArcanaGame.SabEyesBase;
+            Assert.Equal(new[] { ArcanaGame.CoupSpoil, sb, sb + 1, sb + 2, sb + 3, ArcanaGame.CoupDoor }, pv.coups.Select(c => c.id));
             GridCoupV coup = pv.coups[0];
             Assert.Equal("L'Œil qui piège", coup.name);
             Assert.Empty(g.ViewFor(loyal).grid.coups);

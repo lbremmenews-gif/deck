@@ -41,7 +41,7 @@ namespace Deck.Rules.Tests
             MapCase c = m.Toward(d);
             c.Kind = CaseKind.Conclave; c.Seen = true; c.Rigged = false; c.Mask = CaseKind.Hidden; c.Encounter = null;
             g.Drain();
-            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, d)));
+            GridFlowTests.Walk(g, d);
             Assert.Same(c, m.Pos);
             return d;
         }
@@ -77,7 +77,7 @@ namespace Deck.Rules.Tests
         public void Le_Chef_reste_pour_tout_l_etage_et_le_suivant_en_elit_un_autre()
         {
             FlowOptions o = FlowOptions.GrandMap();
-            o.Map.Conclaves = 0;   // rien pour le faire tomber : il doit tenir tout l'étage
+            o.Map.Conclaves = 0; o.Map.Contest = false;   // rien pour le faire tomber : il doit tenir tout l'étage
             Assert.Equal(GrandMapRules.FloorMandate, o.Map.ForFloor(0).Mandate);
             int reached = 0;
             for (ulong seed = 41; seed <= 46; seed++)

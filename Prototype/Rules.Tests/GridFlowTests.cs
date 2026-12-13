@@ -35,6 +35,13 @@ namespace Deck.Rules.Tests
             return g;
         }
 
+        /// La table part dans la direction dir : le Chef tranche (ArcanaGame.ChiefDecides), ou tout le monde vote pareil.
+        internal static void Walk(ArcanaGame g, int dir)
+        {
+            if (g.ChiefDecides && g.Grid.Chief >= 0) { Assert.True(g.Apply(FlowIntent.Of(g.Grid.Chief, IntentKind.MapMove, dir))); return; }
+            for (int s = 0; s < g.Run.Party.Count; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir)));
+        }
+
         /// Les robots jouent jusqu'à « until » (ou la fin). onStep est appelé après chaque geste accepté.
         internal static bool Play(ArcanaGame g, ulong seed, Func<ArcanaGame, bool> until = null, Action<ArcanaGame> onStep = null, int maxSteps = 600000)
         {
@@ -241,7 +248,7 @@ namespace Deck.Rules.Tests
             var before = new int[4];
             for (int i = 0; i < 4; i++) { g.Run.Party[i].Hp = Math.Max(1, g.Run.MaxHpOf(i) - 20); before[i] = g.Run.Party[i].Hp; }
             int ann = g.Grid.Announces.Count;
-            for (int s = 0; s < 4; s++) g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir));
+            GridFlowTests.Walk(g, dir);
             // sa chambre : un choix pour chacun, en secret
             Assert.Equal(FlowPhase.Place, g.Phase);
             Assert.Equal("christ", g.ViewFor(0).grid.placeId);
@@ -281,7 +288,7 @@ namespace Deck.Rules.Tests
             MapCase c = g.Grid.Toward(dir);
             c.Kind = CaseKind.Christ; c.Mask = CaseKind.Hidden; c.Rigged = false; c.Done = false; c.Encounter = null;
             int ann = g.Grid.Announces.Count;
-            for (int s = 0; s < 4; s++) g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir));
+            GridFlowTests.Walk(g, dir);
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.PlaceVote, 1)));
             Assert.Equal(ann + 4, g.Grid.Announces.Count);   // quatre lucarnes, et rien de lui
             Assert.DoesNotContain(g.Grid.Announces.Skip(ann), a => a.By == -2);
@@ -326,8 +333,10 @@ namespace Deck.Rules.Tests
             Assert.NotNull(g.BallWaitKey);                  // boule lue : le décompte repart, pour donner le nombre de pas
             Assert.Equal(ArcanaGame.AnnounceSeconds, g.BallWaitSeconds);
             Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.Announce, 3)));
-            Assert.Null(g.BallWaitKey);                     // nombre donné : plus de décompte
-            Assert.False(g.BallTimeout());
+            // nombre donné : le Chef tranche, le décompte repart pour choisir la direction (ArcanaGame.Tranche.cs)
+            Assert.NotNull(g.BallWaitKey);
+            Assert.EndsWith(":route", g.BallWaitKey);
+            Assert.Equal(ArcanaGame.RouteSeconds, g.BallWaitSeconds);
         }
 
         [Fact]
@@ -357,7 +366,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(truth + 2, a.val); Assert.Equal(2, a.by);
             Assert.Equal(0, g.Run.Dime);   // les trois yeux : plus de Dîme à l'élection
             // le vote de direction : tout le monde au nord
-            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
+            GridFlowTests.Walk(g, 0);
             Assert.Equal(1, g.Grid.Steps);
             Assert.Equal(2, g.Grid.Pos.Y);   // un petit étage : 7 cases de côté, départ au centre (3, 3)
         }
@@ -401,7 +410,7 @@ namespace Deck.Rules.Tests
             Assert.True(g.ViewFor(poss).grid.cases.First(c => c.x == so.X && c.y == so.Y).rigged);
             Assert.DoesNotContain(g.ViewFor(loyal).grid.cases, c => c.rigged || c.trap);
             MapCase before = m.Door;
-            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 2)));
+            GridFlowTests.Walk(g, 2);
             Assert.NotSame(before, m.Door);
             Assert.Equal(1, g.ViewFor(loyal).grid.doorMoves);
             Assert.All(g.ViewFor(loyal).grid.announces, a => Assert.True(a.old));
@@ -430,7 +439,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(4, g.ViewFor(loyal).grid.sabLeft);
             Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, 0)));   // pas deux fois
             Assert.Equal(4, g.ViewFor(loyal).grid.sabLeft);
-            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
+            GridFlowTests.Walk(g, 0);
             Assert.Equal(FlowPhase.MapInfo, g.Phase);
             GridV lv = g.ViewFor(loyal).grid;
             Assert.Equal("L'Autel du Prêtre", lv.title);
@@ -442,7 +451,7 @@ namespace Deck.Rules.Tests
             MapCase a = h.Grid.Toward(0);
             a.Done = false; a.Rigged = false; a.Sabotaged = false; a.Kind = CaseKind.Piege; a.Mask = CaseKind.Nuee;
             if (h.Grid.Door == a) { MapCase d = h.Grid.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, h.Grid.Pos) > 2); d.Kind = CaseKind.Porte; h.Grid.Door = d; }
-            for (int s = 0; s < 4; s++) Assert.True(h.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
+            GridFlowTests.Walk(h, 0);
             Assert.Equal(FlowPhase.MapInfo, h.Phase);
             Assert.Contains(h.ViewFor(loyal).grid.lines, l => l.Contains("ce n'est pas un sabotage du possédé"));
             Assert.Equal(3 + ArcanaGame.BallSabotages, h.ViewFor(loyal).grid.sabLeft);
@@ -832,7 +841,7 @@ namespace Deck.Rules.Tests
             Assert.Equal((int)CaseKind.Tresor, g.ViewFor(loyal).grid.cases.First(c => c.x == t.X && c.y == t.Y).kind);
             Assert.Equal((int)CaseKind.Piege, g.ViewFor(poss).grid.cases.First(c => c.x == t.X && c.y == t.Y).kind);
             int hp = g.Run.Party[loyal].Hp;
-            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir)));
+            GridFlowTests.Walk(g, dir);
             Assert.Equal(0, g.TreasuresTaken);
             Assert.Equal(1, g.TreasuresSpoiled);
             Assert.True(g.Run.Party[loyal].Hp < hp || hp == 1);
@@ -846,7 +855,7 @@ namespace Deck.Rules.Tests
             from.Done = true;
             g.Grid.Pos = from;
             int dir = Enumerable.Range(0, 4).First(d => g.Grid.Toward(d) == target);
-            for (int s = 0; s < g.Run.Party.Count; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir)));
+            GridFlowTests.Walk(g, dir);
         }
 
         [Fact]

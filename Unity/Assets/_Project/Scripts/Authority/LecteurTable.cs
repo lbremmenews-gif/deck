@@ -915,6 +915,21 @@ namespace Deck.Authority
                 new Line { id = "coup_d_etat_2", four = false, text = "Coup d'État. Le cochon a encaissé. Vous, vous avez un nouveau Chef, et une question." },
                 new Line { id = "coup_d_etat_3", four = false, text = "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit." },
             } },
+            new Trigger { id = "conteste_menteur", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "conteste_menteur_1", four = false, text = "La boule ne ment pas. Lui, si. On reprend l'élection." },
+                new Line { id = "conteste_menteur_2", four = false, text = "Pris la main dans la boule. Un Chef de moins, une question de plus : pourquoi mentait-il ?" },
+            } },
+            new Trigger { id = "conteste_vrai", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "conteste_vrai_1", four = false, text = "Il disait vrai. Douter a un prix, et vous venez de le payer." },
+                new Line { id = "conteste_vrai_2", four = false, text = "La boule confirme. Celui qui a crié au mensonge saigne un peu, et se tait." },
+            } },
+            new Trigger { id = "enveloppes", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "enveloppes_1", four = false, text = "Des enveloppes, la nuit, sous les portes. Un cadeau ne dit jamais son nom." },
+                new Line { id = "enveloppes_2", four = false, text = "Quelqu'un est plus riche ce matin. Quelqu'un d'autre sait pourquoi." },
+            } },
         };
     }
 }
