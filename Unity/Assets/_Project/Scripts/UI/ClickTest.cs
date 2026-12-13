@@ -183,6 +183,7 @@ namespace Deck.UI
                 if (lots.Contains("FD")) yield return LotFonds(me);
                 if (lots.Contains("VX")) { _parkPointer = true; yield return LotVoix(me); _parkPointer = false; }
                 if (lots.Contains("CH")) yield return LotCoupsChienPoisson(me);
+                if (lots.Contains("FI")) { _parkPointer = true; yield return LotFioles(me); _parkPointer = false; }
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -5000,6 +5001,184 @@ namespace Deck.UI
             }
             Check(View(poss).traitorCharges == 0, "lot VX : les cinq Voix ont chacune dépensé une charge (il en reste " + View(poss).traitorCharges + ")");
             _c.botsForOtherSeats = bots; _c.fullGame = full; Deck.Rules.Flow.ArcanaGame.BotsReveal = botsReveal;
+        }
+
+        /// <summary>
+        /// Lot FI (13 déc., « Rendre les fioles bien visibles ») : en combat, les fioles pendent sous la barre et se balancent ; au bon moment,
+        /// l'une d'elles toque et tend son étiquette (« BOIS-MOI », la raison) ; un clic sur l'étiquette l'utilise ; rien ne touche les bulles
+        /// des anges ni les boutons du possédé ; à la fin du combat, elles remontent dans leurs poches ; une fiole reçue s'annonce au milieu.
+        /// </summary>
+        private IEnumerator LotFioles(int me)
+        {
+            const string dir = "../fioles-visibles/";
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
+            _c.fullGame = false;
+            _c.botsForOtherSeats = false;
+            System.Func<PlayerView, bool> plainFight = v => v.phase == "Combat" && !v.over && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow != null
+                && v.flow.combat != null && !v.flow.combat.final && !v.flow.combat.duel && !v.flow.combat.iAmBoss && v.flow.combat.myHero >= 0;
+            bool ready = false;
+            for (int seed = 17; seed <= 30 && !ready; seed++)
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                ready = _c.AdvanceUntil(me, plainFight, 6000) && !View(me).over;
+            }
+            Deck.Rules.Arcana.ArcanaCombat k = ready ? _c.Authority.Game.Combat : null;
+            int heroId = ready ? View(me).flow.combat.myHero : -1;
+            Deck.Rules.Arcana.HeroUnit hero = k != null ? k.Heroes.FirstOrDefault(h => h.Id == heroId) : null;
+            if (hero == null)
+            {
+                Check(false, "lot FI : un combat ordinaire commence, avec mon héros");
+                _c.botsForOtherSeats = bots; _c.fullGame = full;
+                yield break;
+            }
+            _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            for (float w = 0f; (Screen.DebugAbductionOpen || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            AcceptRole(me);
+            System.Func<Rect, string> at = r => "x " + r.xMin.ToString("0") + " à " + r.xMax.ToString("0") + ", y " + r.yMin.ToString("0") + " à " + r.yMax.ToString("0");
+            System.Func<int> myCount = () => View(me).flow.combat.heroes.Where(h => h.id == heroId).Select(h => h.fioles.Count).DefaultIfEmpty(0).First();
+
+            // 1. trois fioles, PV pleins : elles descendent de la barre et pendent sous leurs crochets (x 1486, 1570, 1654), sans étiquette
+            Screen.DebugHoldFioleNote = true;
+            hero.Fioles.Clear();
+            foreach (string id in new[] { "eau_benite", "vinaigre", "huile_de_coude" })
+                if (k.Catalog.Fioles.TryGetValue(id, out Deck.Rules.Arcana.Fiole fio)) hero.Fioles.Add(fio);
+            hero.Hp = hero.MaxHp;
+            _c.SelectSeat(me);
+            for (float w = 0f; !(Screen.DebugHangCount == 3 && Screen.DebugRackLanded) && w < 4f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Rect r0 = Screen.DebugHangRect(0), r1 = Screen.DebugHangRect(1), r2 = Screen.DebugHangRect(2);
+            bool small = Screen.DebugRackSmall;
+            Check(Screen.DebugHangCount == 3 && Screen.DebugRackLanded, "lot FI : trois fioles descendent de la barre et pendent (" + Screen.DebugHangCount + " suspendues, posées " + Screen.DebugRackLanded + ")");
+            Check(Mathf.Abs(r0.center.x - 1486f) < 40f && Mathf.Abs(r1.center.x - 1570f) < 40f && Mathf.Abs(r2.center.x - 1654f) < 40f && r0.height >= (small ? 55f : 80f),
+                "lot FI : chacune sous son crochet, bien grande (" + at(r0) + " ; " + at(r1) + " ; " + at(r2) + (small ? " ; en petit : une bulle d'ange est dans le coin" : "") + ")");
+            string ov = Screen.DebugRackOverlaps();
+            Check(ov == "", "lot FI : les fioles ne touchent ni les bulles des anges ni les boutons du possédé (" + (ov == "" ? "rien" : ov) + ")");
+            yield return Shot(dir + "unity_fioles_suspendues.png");
+
+            // 2. le moment : peu de PV, la fiole utile toque et tend son étiquette
+            hero.Hp = Mathf.Max(1, hero.MaxHp / 4);
+            Screen.DebugHoldFioleNote = false;
+            Screen.DebugResetFioleNote();
+            int notes0 = Screen.DebugFioleNotes;
+            _c.SelectSeat(me);
+            for (float w = 0f; Screen.DebugFioleNotes == notes0 && w < 10f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(1.1f); // elle tombe au bout de sa ficelle et se pose
+            string note = Screen.DebugFioleNote, noteId = Screen.DebugFioleNoteId;
+            Check(Screen.DebugFioleNotes > notes0 && (note.StartsWith("BOIS-MOI") || note.StartsWith("LANCE-MOI") || note.StartsWith("VERSE-MOI")),
+                "lot FI : avec " + hero.Hp + " PV sur " + hero.MaxHp + ", une fiole toque et tend son étiquette (« " + note + " », " + noteId + ")");
+            Rect nr = Screen.DebugFioleNoteRect;
+            ov = Screen.DebugRackOverlaps();
+            Check(nr.width > 100f && nr.xMin >= 0f && nr.xMax <= 1920f && nr.yMin >= 64f && nr.yMax <= 560f && ov == "",
+                "lot FI : l'étiquette tient sous les fioles sans rien couvrir (" + at(nr) + ", " + (ov == "" ? "rien" : ov) + ")");
+            yield return Shot(dir + "unity_fioles_bois_moi.png");
+
+            // 3. un clic sur l'étiquette : la fiole s'utilise (on choisit qui la boit, ou l'ange)
+            Deck.Rules.Flow.FioleV nf = View(me).flow.combat.heroes.Where(h => h.id == heroId).SelectMany(h => h.fioles).FirstOrDefault(q => q.id == noteId);
+            int count0 = myCount(), hp0 = hero.Hp;
+            if (nf != null && nr.width > 0f)
+            {
+                yield return Click(nr.center);
+                yield return new WaitForSecondsRealtime(0.3f);
+                if (nf.aim != 0)
+                {
+                    Check(Screen.DebugFioleAiming, "lot FI : un clic sur l'étiquette ouvre le choix de la cible (" + HitsAt(nr.center) + ")");
+                    var cv = View(me).flow.combat;
+                    int tgt = nf.aim == 2 ? heroId : cv.foes.Where(x => x.alive).OrderBy(x => x.hp + x.armor).Select(x => x.id).DefaultIfEmpty(-1).First();
+                    yield return Click(Screen.DebugUnitCenter(tgt));
+                }
+                for (float w = 0f; myCount() == count0 && w < 3f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(1.2f); // le vol, la gorgée, les autres glissent vers la gauche
+                int count1 = myCount();
+                Check(count1 == count0 - 1 && Screen.DebugHangCount == count1, "lot FI : la fiole de l'étiquette est utilisée, les autres pendent encore (" + count0 + " → " + count1 + " fioles, "
+                    + Screen.DebugHangCount + " suspendues" + (nf.aim == 2 ? ", PV " + hp0 + " → " + hero.Hp : "") + ")");
+                yield return Shot(dir + "unity_fioles_apres_usage.png");
+            }
+            else Check(false, "lot FI : l'étiquette désigne une de mes fioles (« " + noteId + " »)");
+            hero.Hp = hero.MaxHp; // pour que les robots gagnent le combat
+
+            // 4. vu du possédé : les fioles et l'étiquette restent à gauche de ses deux boutons (x 1708)
+            int poss = _c.Authority.Players.Where(p => View(p).isTraitor).DefaultIfEmpty(-1).First();
+            PlayerView pv = poss >= 0 ? View(poss) : null;
+            int pid = pv != null && pv.hasFlow && pv.flow != null && pv.flow.combat != null && !pv.flow.combat.iAmBoss ? pv.flow.combat.myHero : -1;
+            Deck.Rules.Arcana.HeroUnit ph = poss != me ? k.Heroes.FirstOrDefault(h => h.Id == pid) : null;
+            if (ph != null)
+            {
+                var keep = ph.Fioles.ToList();
+                int php = ph.Hp;
+                ph.Fioles.Clear();
+                foreach (string id in new[] { "sirop_de_cierge", "eau_benite", "cafe_de_sacristie" })
+                    if (k.Catalog.Fioles.TryGetValue(id, out Deck.Rules.Arcana.Fiole fio)) ph.Fioles.Add(fio);
+                ph.Hp = Mathf.Max(1, ph.MaxHp / 5);
+                _c.SelectSeat(poss); Settle(); AcceptRole(poss);
+                Screen.DebugResetFioleNote();
+                int n0 = Screen.DebugFioleNotes;
+                for (float w = 0f; Screen.DebugFioleNotes == n0 && w < 8f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(1.1f);
+                ov = Screen.DebugRackOverlaps();
+                Check(Screen.DebugHangCount == 3 && ov == "", "lot FI : vu du possédé, ni les fioles ni l'étiquette ne touchent ses boutons (étiquette « " + Screen.DebugFioleNote + " », "
+                    + at(Screen.DebugFioleNoteRect) + ", " + (ov == "" ? "rien" : ov) + ")");
+                yield return Shot(dir + "unity_fioles_vu_du_possede.png");
+                ph.Fioles.Clear(); ph.Fioles.AddRange(keep); ph.Hp = php;
+                _c.SelectSeat(me); Settle();
+                yield return new WaitForSecondsRealtime(0.6f);
+            }
+            else Debug.Log("[CLIC] (lot FI : je suis le possédé, ou il ne combat pas ici : capture vue du possédé sautée)");
+
+            // 5. fin du combat : les fioles remontent dans leurs poches de la barre (une fiole trouvée s'annonce)
+            _c.botsForOtherSeats = true;
+            bool done = _c.AdvanceUntil(me, v => v.over || v.phase != "Combat", 8000) && !View(me).over;
+            if (!done)
+            {
+                Check(false, "lot FI : les robots finissent le combat (fin de partie : " + View(me).over + ")");
+                _c.botsForOtherSeats = bots; _c.fullGame = full;
+                yield break;
+            }
+            _c.botsForOtherSeats = false;
+            Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            bool foundShot = false;
+            for (float w = 0f; Screen.DebugArrivalsPending > 0 && w < 15f; w += 0.2f)
+            {
+                if (Screen.DebugArriving != "")
+                {
+                    if (!foundShot) { foundShot = true; yield return new WaitForSecondsRealtime(0.9f); yield return Shot(dir + "unity_fiole_trouvee.png"); }
+                    Screen.DebugSkipArrival();
+                }
+                yield return new WaitForSecondsRealtime(0.2f);
+            }
+            yield return new WaitForSecondsRealtime(1.0f);
+            Deck.Rules.Flow.SeatV seat = View(me).flow.seats.First(s => s.player == me);
+            Check(Screen.DebugHangCount == 0 && seat.fioles.All(q => Screen.DebugFiolePos(q.slot).x >= 0f),
+                "lot FI : hors combat, plus rien ne pend ; chaque fiole est dans sa poche de la barre (" + seat.fioles.Count + " fioles : " + string.Join(", ", seat.fioles.Select(q => q.id)) + ")");
+            yield return Shot(dir + "unity_fioles_poches.png");
+
+            // 6. une fiole reçue : elle s'annonce au milieu (« NOUVELLE FIOLE »), puis file dans sa poche ; un clic sur la fiche l'y envoie tout de suite.
+            // Pas pendant le Conseil, le tribunal, l'élection ou la Lanterne (l'annonce s'y range sans fiche) : on attend un écran calme.
+            System.Func<PlayerView, bool> calm = v => v.over || (v.hasFlow && v.flow != null && v.phase != "Combat" && v.flow.phase != 9 && v.flow.phase != 5 && v.flow.phase != 21 && v.flow.phase != 22);
+            if (!calm(View(me))) { _c.botsForOtherSeats = true; _c.AdvanceUntil(me, calm, 4000); _c.botsForOtherSeats = false; Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1f); }
+            if (View(me).over) { Check(false, "lot FI : un écran calme après le combat (fin de partie)"); _c.botsForOtherSeats = bots; _c.fullGame = full; yield break; }
+            seat = View(me).flow.seats.First(s => s.player == me);
+            var party = _c.Authority.Game.Run.Party[me];
+            if (party.Fioles.Count >= Mathf.Max(1, seat.fioleSlots)) party.Fioles.RemoveAt(party.Fioles.Count - 1);
+            party.Fioles.Add("huile_de_coude");
+            int done0 = Screen.DebugArrivalsDone;
+            _c.SelectSeat(me);
+            for (float w = 0f; Screen.DebugArriving != "huile_de_coude" && w < 8f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(0.9f);
+            Check(Screen.DebugArriving == "huile_de_coude", "lot FI : une fiole reçue s'annonce au milieu de l'écran (« " + Screen.DebugArriving + " », phase " + View(me).phase + ")");
+            yield return Shot(dir + "unity_fiole_nouvelle.png");
+            // le voile ne prend aucun clic : l'écran dessous reste jouable (13 déc. : au Conseil, il couvrait le bouton « vu » du Bilan)
+            string under = HitsAt(new Vector2(1835f, 950f));
+            Check(!Screen.DebugArrivalVeilBlocks && !FirstHit(under).StartsWith("Voile"), "lot FI : le voile de la fiche laisse passer les clics vers l'écran dessous (sous (1835, 950) : " + under + ")");
+            yield return Click(new Vector2(1180f, 598f)); // sur la fiche (x 640 à 1280, y 320 à 620), hors des textes
+            for (float w = 0f; Screen.DebugArrivalsDone == done0 && w < 5f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            seat = View(me).flow.seats.First(s => s.player == me);
+            Deck.Rules.Flow.FioleV hu = seat.fioles.FirstOrDefault(q => q.id == "huile_de_coude");
+            Check(Screen.DebugArrivalsDone > done0 && hu != null && Screen.DebugFiolePos(hu.slot).x >= 0f,
+                "lot FI : un clic sur la fiche, et elle file dans sa poche (poche " + (hu != null ? hu.slot.ToString() : "?") + ", " + (hu != null ? Screen.DebugFiolePos(hu.slot).ToString() : "") + ")");
+            yield return Shot(dir + "unity_fiole_dans_sa_poche.png");
+            _c.botsForOtherSeats = bots; _c.fullGame = full;
         }
 
         private IEnumerator LotCurseur(int me)

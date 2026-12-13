@@ -12,8 +12,9 @@ using FK = Deck.Rules.Flow.IntentKind;
 namespace Deck.UI
 {
     /// <summary>
-    /// Les fioles (potions) : trois poches par joueur. Les miennes dans la barre du haut (cliquables), celles des autres sous leur portrait ;
-    /// bulle au survol (nom, texte). En combat : clic (aim 0), ou clic puis un ange (aim 1) ou un héros (aim 2) ; Échap ou clic droit annule.
+    /// Les fioles (potions) : trois poches par joueur. Les miennes dans la barre du haut (poches de papier, x 1486 / 1570 / 1654), celles des
+    /// autres sous leur portrait ; bulle au survol (nom, texte). En combat, elles pendent sous la barre (CombatScreen.FiolesVisibles.cs) :
+    /// clic (aim 0), ou clic puis un ange (aim 1) ou un héros (aim 2) ; Échap ou clic droit annule.
     /// Hors combat : « donner à… » ou « jeter ». Fiole lancée : le flacon part en cloche et éclate en tache d'encre ; fiole bue : des bulles montent.
     /// Repères : Docs/maquette-vfx/README.md, « Fioles (8 décembre) ».
     /// </summary>
@@ -118,7 +119,8 @@ namespace Deck.UI
             F.FlowView f = v.flow;
             F.SeatV me = f.seats.FirstOrDefault(s => s.player == v.playerId);
             slots = me != null ? me.fioleSlots : 0;
-            combat = v.phase == "Combat" && f.combat != null && f.combat.heroes.Count > 0 && !f.combat.final;
+            // Au combat final aussi (les règles l'ont toujours permis, l'écran les coupait) ; pas pour celui qui tient Melchisédech.
+            combat = v.phase == "Combat" && !v.over && f.combat != null && f.combat.heroes.Count > 0 && !f.combat.iAmBoss;
             if (combat)
             {
                 F.HeroV h = f.combat.heroes.FirstOrDefault(x => x.player == v.playerId);
@@ -133,47 +135,85 @@ namespace Deck.UI
             List<F.FioleV> mine = MyFioles(v, out int slots, out bool combat);
             foreach (F.FioleV fv in mine) sb.Append(fv.slot).Append(fv.id).Append(fv.usable ? '+' : '-');
             sb.Append(slots).Append(combat).Append('m').Append(_fioleMenu).Append('a').Append(_fioleAim);
+            sb.Append('r').Append(RackOn(v) || _hangs.Count > 0 || Now < _packUntil);
+            foreach (int k in _arrivingSlots) sb.Append('v').Append(k);
             return sb.ToString();
         }
 
-        /// <summary>Mes poches, de droite à gauche à partir de x. Rend le nouveau bord gauche.</summary>
-        private float DrawMyFioleRack(PlayerView v, float x)
+        private static F.FioleV FioleAt(List<F.FioleV> list, int k)
+        {
+            F.FioleV fv = list.FirstOrDefault(q => q.slot == k);
+            if (fv == null && k < list.Count && list.All(q => q.slot == 0)) fv = list[k]; // vue sans numéros de poche
+            return fv;
+        }
+
+        /// <summary>
+        /// Mes poches, à place fixe à droite de la barre (x 1486, 1570, 1654 : les crochets du combat). Hors combat, des poches de papier
+        /// crème avec leur flacon (pointillé si vide) ; en combat, les fioles pendent dessous (CombatScreen.FiolesVisibles.cs) et la barre ne
+        /// garde que les crochets. Rend le bord gauche occupé.
+        /// </summary>
+        private float DrawMyFioleRack(PlayerView v)
         {
             _myFioleRts.Clear();
             List<F.FioleV> list = MyFioles(v, out int slots, out bool combat);
             slots = Mathf.Max(slots, list.Count);
-            if (slots <= 0) return x;
-            x -= 12f;
-            for (int k = slots - 1; k >= 0; k--)
+            if (slots <= 0) return 1740f;
+            bool hanging = RackOn(v);
+            bool packing = !hanging && (_hangs.Count > 0 || Now < _packUntil); // elles remontent du combat : poches vides le temps du vol
+            for (int k = 0; k < slots; k++)
             {
-                x -= 44f;
-                F.FioleV fv = list.FirstOrDefault(q => q.slot == k);
-                if (fv == null && k < list.Count && list.All(q => q.slot == 0)) fv = list[k]; // vue sans numéros de poche
-                bool usable = fv != null && combat && fv.usable;
-                RectTransform rt = FioleIcon(_myRelics, fv, x + 22f, 32f, 40f, true, usable || (fv != null && _fioleAim == fv.slot), true);
-                if (fv == null) continue;
+                float cx = PocketX(k, slots);
+                F.FioleV fv = FioleAt(list, k);
+                if (hanging)
+                {
+                    Image hook = Img(_myRelics, "fiole_crochet", "Crochet");
+                    Place(hook.rectTransform, cx, HookY - 7f, 24f, 28f);
+                    continue;
+                }
+                bool waiting = _arrivingSlots.Contains(k) || (packing && fv != null);
+                if (fv == null || waiting)
+                {
+                    Image empty = Img(_myRelics, waiting ? "fiole_poche" : "fiole_poche_vide", waiting ? "Poche qui attend" : "Poche vide");
+                    Place(empty.rectTransform, cx, 32f, PocketW, PocketH);
+                    if (waiting && _arrivingSlots.Contains(k))
+                    {
+                        Image rim = Img(empty.rectTransform, "fiole_halo", "Lueur"); rim.color = new Color(TopGold.r, TopGold.g, TopGold.b, 0.5f);
+                        Local(rim.rectTransform, 0f, 0f, PocketW * 1.5f, PocketH * 1.5f);
+                        rim.rectTransform.SetAsFirstSibling();
+                    }
+                    if (empty.sprite == null) empty.color = new Color(1f, 1f, 1f, 0.08f);
+                    continue;
+                }
+                Image pocket = Img(_myRelics, "fiole_poche", "Poche · " + fv.name);
+                RectTransform rt = pocket.rectTransform;
+                Place(rt, cx, 32f, PocketW, PocketH);
+                if (pocket.sprite == null) pocket.color = UiKit.Hex(0xf1ead7);
+                if (fv.louche || fv.rare)
+                {
+                    Image band = Img(rt, "__aucun", fv.louche ? "Louche" : "Rare"); band.sprite = null;
+                    band.color = fv.louche ? FioleViolet : TopGold;
+                    Local(band.rectTransform, 0f, PocketH * 0.5f - 6f, PocketW - 14f, 4f);
+                }
+                RectTransform art = FlaskArt(rt, fv.id, fv.louche, 56f);
+                art.anchoredPosition = new Vector2(0f, -1f);
+                bool open = _fioleMenu == fv.slot;
+                if (open) { Image glow = Img(rt, "fiole_halo", "Choisie"); glow.color = new Color(TopGold.r, TopGold.g, TopGold.b, 0.55f); Local(glow.rectTransform, 0, 0, PocketW * 1.4f, PocketH * 1.4f); glow.rectTransform.SetAsFirstSibling(); }
+                TipOnText(rt, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Gratuite, une seule fois, au combat. Clic : la donner ou la jeter.</i>", "");
                 _myFioleRts.Add((fv.slot, rt));
                 F.FioleV f = fv;
                 Image hit = Img(rt, "__aucun", "Zone"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0);
                 UiKit.Stretch(hit.rectTransform);
-                if (combat)
-                {
-                    if (usable) { MakeClickable(hit, () => ClickFiole(f)); HoverLift.Add(hit, rt, new Vector2(0f, 4f)); }
-                }
-                else
-                {
-                    MakeClickable(hit, () => { _fioleMenu = _fioleMenu == f.slot ? -1 : f.slot; _myRelicsSig = ""; UpdateBanner(); });
-                    HoverLift.Add(hit, rt, new Vector2(0f, 4f));
-                }
+                MakeClickable(hit, () => { _fioleMenu = _fioleMenu == f.slot ? -1 : f.slot; _myRelicsSig = ""; UpdateBanner(); });
+                HoverLift.Add(hit, rt, new Vector2(0f, 3f));
             }
-            if (!combat && _fioleMenu >= 0)
+            if (!hanging && _fioleMenu >= 0)
             {
                 var anchor = _myFioleRts.FirstOrDefault(p => p.slot == _fioleMenu);
                 F.FioleV f = list.FirstOrDefault(q => q.slot == _fioleMenu);
                 if (anchor.rt != null && f != null) FioleMenu(v, f, anchor.rt.anchoredPosition.x);
                 else _fioleMenu = -1;
             }
-            return x;
+            return PocketX(0, slots) - PocketW * 0.5f - 12f;
         }
 
         private void ClickFiole(F.FioleV f)
@@ -269,6 +309,9 @@ namespace Deck.UI
         /// <summary>À chaque image : un clic droit ferme le menu d'une fiole hors combat.</summary>
         private void TickFioles()
         {
+            float now = Now;
+            TickFioleRack(now);
+            TickFioleArrivals(now);
             if (_fioleMenu < 0 || !Application.isPlaying) return;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (mouse != null && mouse.rightButton.wasPressedThisFrame) CancelFiole();
@@ -318,6 +361,13 @@ namespace Deck.UI
                 At(at, () => ThrowFiole(l.sourceId, l.targetId, id, louche));
                 return at + 0.55f;
             }
+            // une des miennes : elle quitte sa ficelle et vole jusqu'à celui qui la boit, puis les bulles
+            if (HangFrom(l.sourceId, id, out Vector2 hang) && _unitsById.TryGetValue(l.targetId, out UnitW drinker))
+            {
+                At(at, () => FlyToDrinker(hang, drinker.center + new Vector2(30f, -drinker.h * 0.42f), id, louche));
+                At(at + 0.32f, () => DrinkFiole(l.targetId, id, louche));
+                return at + 0.62f;
+            }
             At(at, () => DrinkFiole(l.targetId, id, louche));
             return at + 0.3f;
         }
@@ -326,6 +376,7 @@ namespace Deck.UI
         {
             if (!_unitsById.TryGetValue(tgtId, out UnitW tgt)) return;
             Vector2 from = _unitsById.TryGetValue(srcId, out UnitW src) ? src.center + new Vector2(0f, -src.h * 0.2f) : new Vector2(700f, 500f);
+            if (HangFrom(srcId, id, out Vector2 hang)) from = hang; // une des miennes : elle part de sa ficelle
             Vector2 to = tgt.center + new Vector2(0f, -tgt.h * 0.1f);
             RectTransform rt = UiKit.Rect("Fiole lancée", _fx);
             FlaskArt(rt, id, louche, 78f).anchoredPosition = Vector2.zero;
@@ -412,6 +463,34 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Une fiole de mon héros qui vient de quitter sa ficelle : où elle pendait (dans les 4 dernières secondes).</summary>
+        private bool HangFrom(int srcId, string id, out Vector2 pos)
+        {
+            pos = default;
+            int mine = _v?.flow?.combat != null ? _v.flow.combat.myHero : -1;
+            if (srcId != mine || string.IsNullOrEmpty(id) || !_hangGone.TryGetValue(id, out var g) || Now - g.at > 4f) return false;
+            _hangGone.Remove(id);
+            pos = g.pos;
+            return true;
+        }
+
+        private void FlyToDrinker(Vector2 from, Vector2 to, string id, bool louche)
+        {
+            RectTransform rt = UiKit.Rect("Fiole tendue", _fx);
+            FlaskArt(rt, id, louche, 78f).anchoredPosition = Vector2.zero;
+            Place(rt, from.x, from.y, 78f, 78f);
+            Sfx.Play("souffle", 0.3f);
+            var fx = new Fx { rt = rt, t0 = Now, life = 0.32f };
+            fx.tick = (f, t) =>
+            {
+                float q = Ease(Mathf.Clamp01(t / 0.3f));
+                Vector2 p = Vector2.Lerp(from, to, q) + new Vector2(0f, -90f * 4f * q * (1f - q));
+                Place(rt, p.x, p.y, 78f, 78f);
+                rt.localEulerAngles = new Vector3(0, 0, 20f * q);
+            };
+            _fxList.Add(fx);
+        }
+
         // ------------------------------------------------------------------ écran des souvenirs : fioles trouvées
 
         private void CollectFiolesFound(IReadOnlyList<EventLine> lines)
@@ -425,36 +504,42 @@ namespace Deck.UI
         private float FiolesFoundRow => _fiolesFound.Count > 0 ? 52f : 0f;
 
         /// <summary>
-        /// Une rangée à elle, sous le bilan et ses étiquettes (ENCHAÎNEMENT, PLUS GROS COUP, jusqu'à y 357) : un petit flacon et
-        /// « … trouve une fiole » par fiole trouvée, centrés en y 392.
+        /// Une rangée à elle, sous le bilan et ses étiquettes (ENCHAÎNEMENT, PLUS GROS COUP, jusqu'à y 357), centrée en y 392 : par fiole
+        /// trouvée, son flacon, à qui elle va (TOI en rouge) et son nom ; ce qu'elle fait dans la bulle au survol. Avant le 13 décembre,
+        /// toute la phrase tenait sur une ligne et quatre fioles se chevauchaient (capture fond_apres_combat_souvenirs).
         /// </summary>
         private void DrawFiolesFound(F.FlowView f)
         {
             int n = Mathf.Min(4, _fiolesFound.Count);
             if (n == 0) return;
-            const float cy = 392f, step = 440f;
+            const float cy = 392f, step = 330f;
             for (int i = 0; i < n; i++)
             {
                 var it = _fiolesFound[i];
                 float x = 960f + (i - (n - 1) * 0.5f) * step;
-                RectTransform flask = UiKit.Rect("Fiole trouvée", _phase);
-                Place(flask, x - 180f, cy, 40f, 40f);
-                FlaskArt(flask, it.id, false, 40f).anchoredPosition = Vector2.zero;
-                // « X trouve une fiole : « Nom ». » en haut, ce qu'elle fait en petit dessous
                 string text = it.text ?? "";
-                int cut = text.IndexOf("». ", StringComparison.Ordinal);
-                string head = cut >= 0 ? text.Substring(0, cut + 1) : text;
-                string rest = cut >= 0 ? text.Substring(cut + 3) : "";
-                TextMeshProUGUI t = Txt(_phase, head, 17, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
-                PlaceTL(t.rectTransform, x - 152f, cy - 24f, 370f, 24f);
-                if (rest.Length == 0) { t.rectTransform.anchoredPosition += new Vector2(0f, -12f); continue; }
-                TextMeshProUGUI e = Txt(_phase, rest, 13, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                e.textWrappingMode = TextWrappingModes.Normal;
-                e.enableAutoSizing = true; e.fontSizeMin = 9; e.fontSizeMax = 13;
-                e.fontStyle = FontStyles.Italic;
-                e.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.75f);
-                PlaceTL(e.rectTransform, x - 152f, cy + 1f, 370f, 26f);
+                F.SeatV seat = f.seats.FirstOrDefault(s => s.player == it.player);
+                bool mine = _v != null && it.player == _v.playerId;
+                string who = mine ? "TOI" : seat != null ? Caps(HeroName(seat.classId)) : "";
+                int pass = text.IndexOf(" trouve « ", StringComparison.Ordinal);
+                if (pass > 0 && text.Contains("poches sont pleines")) who += "  · par " + text.Substring(0, pass);
+                int q0 = text.IndexOf('«'), q1 = text.IndexOf('»');
+                string name = q0 >= 0 && q1 > q0 ? text.Substring(q0 + 1, q1 - q0 - 1).Trim() : "";
+                string effect = FioleCatalog.TryGetValue(it.id, out var fd) ? fd.Text : "";
+                RectTransform chip = UiKit.Rect("Fiole trouvée · " + name, _phase);
+                Place(chip, x, cy, 300f, 52f);
+                RectTransform flask = FlaskArt(chip, it.id, fd != null && fd.Louche, 46f);
+                flask.anchoredPosition = new Vector2(-124f, 0f);
+                TextMeshProUGUI w = Txt(chip, who, 14, mine ? UiKit.Red : UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
+                w.enableAutoSizing = true; w.fontSizeMin = 10; w.fontSizeMax = 14;
+                w.overflowMode = TextOverflowModes.Ellipsis;
+                Local(w.rectTransform, 30f, -12f, 236f, 20f);
+                TextMeshProUGUI nm = Txt(chip, name.Length > 0 ? name : text, 16, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                nm.fontStyle = FontStyles.Italic;
+                nm.enableAutoSizing = true; nm.fontSizeMin = 11; nm.fontSizeMax = 16;
+                nm.overflowMode = TextOverflowModes.Ellipsis;
+                Local(nm.rectTransform, 30f, 10f, 236f, 22f);
+                TipOnText(chip, name.Length > 0 ? name : "Fiole", effect.Length > 0 ? effect : text, "");
             }
         }
 
@@ -480,6 +565,7 @@ namespace Deck.UI
                 int si = Mathf.Min(stampsUsed + i, spots.GetLength(0) - 1);
                 F.ShopItemV it = flasks[i];
                 float cx = spots[si, 0], cy = spots[si, 1];
+                _shopFioleAt[it.id] = new Vector2(cx, cy);
                 bool ok = it.price <= f.gold && !full;
                 var fv = new F.FioleV { id = it.id, name = it.name, text = it.text, rare = it.rare, louche = it.louche };
                 RectTransform icon = FioleIcon(_phase, fv, cx, cy, 120f);
@@ -520,6 +606,7 @@ namespace Deck.UI
         /// <summary>Pour le test : le centre (scène) de ma poche k, et l'heure du dernier lancer.</summary>
         public Vector2 DebugFiolePos(int slot)
         {
+            foreach (HangW h in _hangs) if (h.slot == slot && h.hit != null) return StageRectOf(h.hit).center; // en combat : celle qui pend
             foreach (var p in _myFioleRts) if (p.slot == slot && p.rt != null) return StageRectOf(p.rt).center;
             return new Vector2(-1f, -1f);
         }
