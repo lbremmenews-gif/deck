@@ -97,6 +97,8 @@ namespace Deck.UI
             // les familiers (et leurs étiquettes « Morsure 3 ») devant les héros, mais sous la main : une carte survolée les couvre
             _pets = Layer("Familiers");
             _hud = Layer("Table");
+            // mes fioles suspendues sous la barre, et leur étiquette (CombatScreen.FiolesVisibles.cs) : sous la main et les fenêtres
+            _rackLayer = Layer("Fioles suspendues");
             _hand = Layer("Main");
             RectTransform veilLayer = Layer("Voile du coup");
             _focusLayer = Layer("Carte en vedette");
@@ -105,6 +107,8 @@ namespace Deck.UI
             RectTransform feelLayer = Layer("Ressenti");
             _phase = Layer("Hors combat");
             _banner = Layer("Bandeau");
+            // une fiole qui arrive : sa fiche, puis son vol jusqu'à sa poche, par-dessus la barre
+            _arriveLayer = Layer("Fiole qui arrive");
             _seatBar = Layer("Sièges (test local)");
             _noticeLayer = Layer("Compte rendu");
             _memoryLayer = Layer("Souvenir interdit");
@@ -479,6 +483,8 @@ namespace Deck.UI
             RenderFlow(view, newLines, animate && !seatChanged);
             FeelRest(newLines, fed, backlog);
             SnapshotFioles(view);
+            SyncFioleRack(view, animate && !seatChanged, seatChanged);
+            DetectFioleArrivals(view, newLines, animate && !seatChanged, seatChanged);
             Tick();
         }
 

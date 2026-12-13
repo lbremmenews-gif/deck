@@ -130,10 +130,12 @@ namespace Deck.UI
             if (Bottom) { _box.sizeDelta = new Vector2(1500f, 56f); _text.enableAutoSizing = true; _text.fontSizeMin = 14f; _text.fontSizeMax = 22f; }
             else
             {
-                // en combat : de x 550 à 1550, à droite de la feuille des autres joueurs (x 0 à 524) ; avant, de 370 à 1550, la bande
-                // passait sur le coin de la feuille et sur les reliques de la première ligne (captures du 12 décembre)
-                int lines = Mathf.Clamp(Mathf.CeilToInt((_text.text ?? "").Length / 78f), 1, 3);
-                _box.sizeDelta = new Vector2(1000f, 20f + 32f * lines); _text.enableAutoSizing = false; _text.fontSize = 24f;
+                // en combat : de x 550 à 1430, à droite de la feuille des autres joueurs (x 0 à 524) ; avant, de 370 à 1550, la bande
+                // passait sur le coin de la feuille et sur les reliques de la première ligne (captures du 12 décembre). Depuis le 13 décembre,
+                // elle s'arrête à x 1430 : mes fioles pendent sous la barre de x 1436 à 1704 (CombatScreen.FiolesVisibles.cs).
+                int lines = Mathf.Clamp(Mathf.CeilToInt((_text.text ?? "").Length / 68f), 1, 4);
+                _box.sizeDelta = new Vector2(880f, 20f + 32f * lines);
+                _text.enableAutoSizing = true; _text.fontSizeMin = 18f; _text.fontSizeMax = 24f;
             }
         }
 
@@ -152,13 +154,15 @@ namespace Deck.UI
 
         /// <summary>Une phrase est à l'écran (les petites phrases du bas se cachent pendant ce temps).</summary>
         public static bool Showing => _box != null && Time.realtimeSinceStartup < _hideAt;
+        /// <summary>En combat, le bas de la bande du Lecteur sur la scène (y, vers le bas) ; 0 en bas de l'écran ou sans bande.</summary>
+        public static float BandBottom => _box != null && !Bottom ? 81f + _box.sizeDelta.y : 0f;
 
         private static void PlaceBox()
         {
             if (_box == null) return;
             SizeBox();
             float y = Bottom ? -1048f : -(81f + _box.sizeDelta.y * 0.5f); // en combat : le haut de la bande reste sous la barre
-            _box.anchoredPosition = new Vector2(Bottom ? 960f : 1050f, y);
+            _box.anchoredPosition = new Vector2(Bottom ? 960f : 990f, y);
         }
 
         /// <summary>Une bulle de Salem occupe la bande du haut en combat (guide du premier joueur) : la phrase du Lecteur attend, cachée,
