@@ -1,0 +1,130 @@
+{
+ "id": "lieu_carte_tresor",
+ "layout": "objets",
+ "decor": "scene_lieu_carte_tresor",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_carte_tresor_parchemin"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 445,
+   "y": 465,
+   "w": 430,
+   "h": 330,
+   "px": 0.5,
+   "py": 0.08,
+   "rot": 1.6,
+   "rotT": 3.2,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "feuilles",
+    ""
+   ],
+   "volume": 0.15,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nuage"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 185,
+   "y": 113,
+   "w": 250,
+   "h": 94,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 47,
+   "bx": 260,
+   "alphaMin": 0.75,
+   "alphaT": 11,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 610,
+   "w": 820,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 26,
+   "bobT": 13,
+   "bx": 30,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 520,
+   "w": 700,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 17,
+   "bx": -24,
+   "alphaMin": 0.2,
+   "alphaT": 7,
+   "phase": 3,
+   "devant": false
+  }
+ ]
+}

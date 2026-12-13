@@ -1,0 +1,367 @@
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Authority;
+using Deck.Rules.Flow;
+using UnityEngine;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Mode test local : un seul PC tient les 4 sièges. L'hôte de la partie complète (ArcanaAuthority) tourne ici,
+    /// et l'écran n'affiche que la vue et le journal du siège courant, exactement comme le verrait ce joueur en réseau.
+    /// « Robots : oui » fait jouer les autres sièges automatiquement (avec leur seule vue).
+    /// </summary>
+    public sealed class LocalGameController : MonoBehaviour
+    {
+        public Camera uiCamera;
+        public GreyboxArt art;
+        public bool botsForOtherSeats;
+        public int seed;
+        [Tooltip("Vrai : partie complète (6 chapitres). Faux : partie courte (2 chapitres).")]
+        public bool fullGame = true;
+
+        private ArcanaAuthority _authority;
+        private readonly Dictionary<int, List<EventLine>> _logs = new Dictionary<int, List<EventLine>>();
+        private GreyboxUI _ui;
+        private int _seat;
+
+        /// <summary>
+        /// Secondes entre deux gestes de robots pendant un combat. Avant, les robots jouaient tout leur tour d'un seul coup :
+        /// l'écran recevait trop de cartes à la fois et ne montrait ni leurs cartes ni les coups des anges.
+        /// 0 : tout d'un coup, comme avant (captures et essais automatiques).
+        /// </summary>
+        public static float BotPace = 0.45f;
+        /// <summary>Tests : gestes de robots joués un par un depuis le début.</summary>
+        public static int DebugPacedSteps;
+        /// <summary>Tests : heure du dernier geste de robot joué un par un.</summary>
+        public static float DebugLastPacedAt;
+        /// <summary>Tests : la dernière intention reçue de l'écran et sa réponse.</summary>
+        public static string DebugLastIntent = "";
+        /// <summary>Vrai : en combat, les robots attendent que j'aie fini mon tour pour jouer le leur (puis viennent les anges).</summary>
+        public static bool BotsAfterMe = true;
+        /// <summary>Tests : les robots ont attendu au moins une fois que j'aie fini mon tour.</summary>
+        public static bool DebugBotsWaited;
+        /// <summary>Tests : le dernier refus d'un geste de robot joué un par un.</summary>
+        public static string DebugBotRefusal = "";
+        private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
+        private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 6 s
+        private int _botNext;         // à qui le tour : les robots jouent chacun leur tour, pas l'un après l'autre en entier
+
+        private bool Paced => Application.isPlaying && BotPace > 0f && _authority != null && _authority.Game.Phase == FlowPhase.Combat;
+
+        private void ScheduleBots()
+        {
+            if (_botAt >= 0f) return;
+            _botAt = Time.unscaledTime + BotPace;
+            _botWaitFrom = Time.unscaledTime;
+        }
+
+        private readonly ArcanaAuthority.BallClock _ballClock = new ArcanaAuthority.BallClock();
+
+        private void Update()
+        {
+            // la boule de voyance : 15 s sans clic du Chef, un autre joueur tiré au sort devient Chef (demande de Loïc, 9 décembre au soir)
+            if (_authority != null && _ui != null && !Over && _ballClock.Due(_authority.BallWaitKey, Time.unscaledTime))
+            {
+                AuthorityUpdate bu = _authority.BallTimeout();
+                if (bu != null) { Absorb(bu); RunBots(); Refresh(); }
+            }
+            if (_botAt < 0f || _authority == null || _ui == null) return;
+            if (!botsForOtherSeats || Over) { _botAt = -1f; return; }
+            float now = Time.unscaledTime;
+            if (now < _botAt) return;
+            // un film plein écran (intro, fusion, fin, révélation) : la partie attend le joueur, les robots aussi
+            if (FilmPlayer.Playing) { _botAt = now + 0.2f; _botWaitFrom = now; return; }
+            if (!Paced) { _botAt = -1f; RunBots(); Refresh(); return; }
+            // Les robots jouent APRÈS moi : tant que j'ai un geste à faire dans ce tour, ils attendent. L'ordre se voit : moi, les robots
+            // l'un après l'autre, puis les anges (retour des bêta-testeurs du 11 décembre : « les anges tapent avant que les robots
+            // jouent leurs cartes » ; avant, les robots jouaient dès le début de la manche, avant même que je lise ma main).
+            if (BotsAfterMe && _authority.Game.SeatCanAct(_seat)) { _botAt = now + 0.2f; _botWaitFrom = now; DebugBotsWaited = true; return; }
+            // Les robots laissent l'écran montrer ce qui vient de se passer (coups des anges, carte d'un autre) : 6 s au plus.
+            if (_ui.CombatBusy > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }
+            List<int> bots = _authority.Players.Where(p => p != _seat).ToList();
+            bool acted = false;
+            for (int k = 0; k < bots.Count && !acted; k++)
+            {
+                int idx = (_botNext + k) % bots.Count;
+                AuthorityUpdate u = _authority.BotStep(bots[idx]);
+                if (u != null && !u.Ok) DebugBotRefusal = bots[idx] + " : " + u.Error;
+                if (u == null) DebugBotRefusal = bots[idx] + " : rien à faire";
+                if (u == null || !u.Ok) continue;
+                Absorb(u);
+                acted = true;
+                _botNext = (idx + 1) % bots.Count;
+                DebugPacedSteps++;
+                DebugLastPacedAt = now;
+            }
+            if (!acted) { _botAt = -1f; return; }
+            _botWaitFrom = now;
+            // J'ai fini mon tour, ou je suis à terre : la table n'attend plus que les robots, ils se dépêchent.
+            PlayerView me = _authority.ViewFor(_seat);
+            bool myMove = me != null && me.phase == "Combat" && !me.endedTurn && !me.downed;
+            _botAt = now + (myMove ? BotPace : BotPace * 0.5f);
+            if (!Paced) { _botAt = -1f; RunBots(); } // le combat vient de finir : la suite (souvenirs, votes) d'un coup, comme avant
+            Refresh();
+        }
+
+        public ArcanaAuthority Authority => _authority;
+        public int Seat => _seat;
+        public GreyboxUI Ui => _ui;
+        public bool Over => _authority == null || _authority.Game.Phase == FlowPhase.Over;
+
+        private void Start()
+        {
+            SoundSettings.Load();
+            string shots = PlayShots.DirFromArgs();
+            // Sans les boutons de travail (jeu exporté), les autres sièges sont joués par les robots.
+            if (shots == null && !CombatScreen.DebugBar) botsForOtherSeats = true;
+            if (shots == null && GameLaunch.Requested) { fullGame = GameLaunch.FullGame; botsForOtherSeats = true; } // venu de l'ecran de demarrage
+            if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
+            // Captures et essais automatiques : robots d'un seul coup, comme ils ont été écrits (le lot « alliés » du test au clic remet le rythme).
+            if (shots != null || SoloTest.DirFromArgs() != null || ClickTest.DirFromArgs() != null) BotPace = 0f;
+            if (_ui == null) Init();
+            if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
+            else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
+            else if (ClickTest.DirFromArgs() != null) gameObject.AddComponent<ClickTest>().Run(this, ClickTest.DirFromArgs());
+            else if (WatchTest.DirFromArgs() != null) gameObject.AddComponent<WatchTest>().Run(this, WatchTest.DirFromArgs()); // regarder un vrai combat, rythme normal
+        }
+
+        /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>
+        public void Init()
+        {
+            _ui = gameObject.GetComponent<GreyboxUI>();
+            if (_ui == null) _ui = gameObject.AddComponent<GreyboxUI>();   // pas de « ?? » sur un composant Unity (faux « null » dans l'éditeur)
+            _ui.Build(uiCamera, art != null ? art : GetComponent<GreyboxArt>());
+            _ui.IntentChosen += OnIntent;
+            _ui.SeatChosen += SelectSeat;
+            _ui.NewGameRequested += () => NewGame(seed + 1);
+            _ui.BotsToggled += () => { botsForOtherSeats = !botsForOtherSeats; RunBots(); Refresh(); };
+            _ui.LengthToggled += () => { fullGame = !fullGame; NewGame(seed + 1); };
+            _ui.ReaderFrequencyChanged += f => { if (_authority?.Lecteur != null) _authority.Lecteur.Frequency = f; };
+            NewGame(seed != 0 ? seed : SeedFromArgs() ?? System.Environment.TickCount);
+        }
+
+        /// <summary>« -deck-seed N » : rejouer une partie précise (tests).</summary>
+        public static int? SeedFromArgs()
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-seed" && int.TryParse(a[i + 1], out int s)) return s;
+            return null;
+        }
+
+        private static string[] ArgList(string flag)
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == flag) return a[i + 1].Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            return null;
+        }
+
+        public void NewGame(int newSeed)
+        {
+            _ui?.ResetForNewGame();
+            seed = newSeed;
+            bool chosen = GameLaunch.Requested && PlayShots.DirFromArgs() == null;
+            string[] table = chosen ? ArcanaAuthority.SoloTable(GameLaunch.ClassId) : ArcanaAuthority.ClassIds; // le Poisson ou le Chien prend la place du Serpent
+            // Essais seulement : -deck-cartes id,id (ajoutées au jeu de départ de mon héros), -deck-cartes-seules id,id (à sa place)
+            string[] testCards = ArgList("-deck-cartes-seules") ?? ArgList("-deck-cartes");
+            if (testCards != null)
+            {
+                ArcanaAuthority.TestCards = testCards; ArcanaAuthority.TestCardsOnly = ArgList("-deck-cartes-seules") != null;
+                ArcanaAuthority.TestCardsSeat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
+                Debug.Log("[ESSAI] cartes de départ du siège " + ArcanaAuthority.TestCardsSeat + (ArcanaAuthority.TestCardsOnly ? " (seules)" : " (en plus)") + " : " + string.Join(", ", testCards));
+            }
+            // Essais seulement : -deck-fez, mon héros porte le Fez dès le départ
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-fez") >= 0)
+                ArcanaAuthority.TestFezSeat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
+            // Essais seulement : -deck-possede, mon héros est le possédé (pour voir les bulles de Salem qui ne parlent qu'à lui)
+            int forced = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-possede") >= 0 ? (chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0) : -1;
+            _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame, forced);
+            if (ArcanaAuthority.TestCardsUnknown.Count > 0) { Debug.LogWarning("[ESSAI] cartes inconnues : " + string.Join(", ", ArcanaAuthority.TestCardsUnknown)); ArcanaAuthority.TestCardsUnknown.Clear(); }
+            ArcanaAuthority.TestCards = null; ArcanaAuthority.TestCardsSeat = -1; ArcanaAuthority.TestCardsOnly = false; ArcanaAuthority.TestFezSeat = -1;
+            if (Application.isPlaying && PlayShots.DirFromArgs() == null) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;
+            _logs.Clear();
+            foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();
+            _seat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
+            Absorb(_authority.Start());
+            RunBots();
+            _ui.SetStatus((ArcanaAuthority.GrandMapMode ? "Grande carte" : fullGame ? "Partie complète" : "Partie courte") + " (graine " + newSeed + ").", false);
+            Refresh();
+        }
+
+        public void Submit(PlayerIntent intent) => OnIntent(intent);
+
+        /// <summary>Tests : tout ce qu'un siège a reçu depuis le début de la partie (lignes privées comprises).</summary>
+        public IReadOnlyList<EventLine> LogOf(int seat) => _logs.TryGetValue(seat, out List<EventLine> l) ? l : new List<EventLine>();
+
+        public void SelectSeat(int seat)
+        {
+            _seat = seat;
+            _ui.SetStatus("", false);
+            Refresh();
+        }
+
+        /// <summary>Fait jouer tous les sièges par des robots jusqu'à ce que la vue du siège donné remplisse la condition (captures, tests).</summary>
+        public bool AdvanceUntil(int seat, System.Func<PlayerView, bool> stop, int maxSteps = 20000)
+        {
+            for (int i = 0; i < maxSteps && !Over; i++)
+            {
+                if (stop(_authority.ViewFor(seat))) { _seat = seat; Refresh(); return true; }
+                bool acted = false;
+                foreach (int p in _authority.Players)
+                {
+                    AuthorityUpdate u = _authority.BotStep(p);
+                    if (u == null || !u.Ok) continue;
+                    Absorb(u);
+                    acted = true;
+                    if (stop(_authority.ViewFor(seat))) { _seat = seat; Refresh(); return true; }
+                }
+                if (!acted) break;
+            }
+            _seat = seat;
+            Refresh();
+            return stop(_authority.ViewFor(seat));
+        }
+
+        /// <summary>Essai au rythme du jeu (SoloTest « -deck-rythme ») : un geste du robot pour mon siège seul ; les autres robots suivent le rythme (Update).</summary>
+        public bool StepMine()
+        {
+            AuthorityUpdate u = _authority.BotStep(_seat);
+            bool acted = u != null && u.Ok;
+            if (acted) Absorb(u);
+            RunBots();
+            Refresh();
+            return acted;
+        }
+
+        /// <summary>Une action de robot pour chaque siège, le mien compris (essai d'une partie seul) ; la vue reste celle de mon siège.</summary>
+        public bool StepAll()
+        {
+            bool acted = false;
+            foreach (int p in _authority.Players)
+            {
+                AuthorityUpdate u = _authority.BotStep(p);
+                if (u == null || !u.Ok) continue;
+                Absorb(u);
+                acted = true;
+            }
+            Refresh();
+            return acted;
+        }
+
+        /// <summary>Fait jouer une action au robot de ce siège, comme s'il cliquait (captures) ; rend les lignes qu'il reçoit.</summary>
+        public List<EventLine> StepSeat(int seat)
+        {
+            _seat = seat;
+            AuthorityUpdate u = _authority.BotStep(seat);
+            if (u == null || !u.Ok) return null;
+            Absorb(u);
+            Refresh();
+            return u.EventsFor.TryGetValue(seat, out List<EventLine> l) ? l : new List<EventLine>();
+        }
+
+        /// <summary>Fait jouer une fois les robots de tous les sièges sauf celui-ci (captures : les autres ont voté, pas lui).</summary>
+        public List<EventLine> StepOthers(int seat)
+        {
+            var mine = new List<EventLine>();
+            foreach (int p in _authority.Players.Where(p => p != seat))
+            {
+                AuthorityUpdate u = _authority.BotStep(p);
+                if (u == null || !u.Ok) continue;
+                Absorb(u);
+                if (u.EventsFor.TryGetValue(seat, out List<EventLine> l)) mine.AddRange(l);
+            }
+            Refresh();
+            return mine;
+        }
+
+        private void OnIntent(PlayerIntent intent)
+        {
+            intent.playerId = _seat; // le siège courant parle, jamais un autre
+            AuthorityUpdate u = _authority.Submit(intent);
+            DebugLastIntent = intent.kind + (u.Ok ? " accepté" : " refusé : " + u.Error);
+            if (!u.Ok) { if (u.Duplicate) Debug.Log("[PARTIE] doublon ignoré : " + u.Error); else _ui.SetStatus(u.Error, true); }
+            else _ui.SetStatus("", false);
+            Absorb(u);
+            RunBots();
+            Refresh();
+        }
+
+        private void RunBots()
+        {
+            if (!botsForOtherSeats) return;
+            for (int guard = 0; guard < 2000 && !Over; guard++)
+            {
+                bool acted = false;
+                foreach (int p in _authority.Players.Where(p => p != _seat))
+                {
+                    // En combat, un geste à la fois (voir Update) : on voit les cartes des autres et les coups des anges.
+                    if (Paced) { ScheduleBots(); return; }
+                    AuthorityUpdate u = _authority.BotStep(p);
+                    if (u == null || !u.Ok) continue;
+                    Absorb(u);
+                    acted = true;
+                }
+                if (!acted) break;
+            }
+        }
+
+        private void Absorb(AuthorityUpdate u)
+        {
+            foreach (var kv in u.EventsFor) _logs[kv.Key].AddRange(kv.Value);
+        }
+
+        private void Refresh()
+        {
+            var info = new GreyboxUI.SeatBarInfo
+            {
+                LocalSeats = true, CurrentSeat = _seat, BotsOn = botsForOtherSeats,
+                GameLength = ArcanaAuthority.GrandMapMode ? "Grande carte" : fullGame ? "Partie complète" : "Partie courte"
+            };
+            foreach (int p in _authority.Players)
+            {
+                PlayerView pv = _authority.ViewFor(p);
+                string waiting = NeedsAction(pv) ? " •" : "";
+                info.SeatLabels.Add((p + 1) + ". " + (string.IsNullOrEmpty(pv.heroName) ? pv.className : pv.heroName) + waiting);
+            }
+            _ui.Render(_authority.ViewFor(_seat), _logs[_seat], info);
+        }
+
+        /// <summary>Ce siège a-t-il quelque chose à faire ? (point affiché sur son bouton)</summary>
+        public static bool NeedsAction(PlayerView v)
+        {
+            if (v.over) return false;
+            if (v.hasFlow && v.flow != null)
+            {
+                FlowView f = v.flow;
+                switch ((FlowPhase)f.phase)
+                {
+                    case FlowPhase.Combat:
+                        if (f.combat.iAmBoss) return f.combat.announcing;
+                        return !f.combat.announcing && !v.endedTurn && !v.downed;
+                    case FlowPhase.Map: return f.map.myVote < 0;
+                    case FlowPhase.Reward: return !f.reward.done;
+                    case FlowPhase.Bag: return f.bag.mine < 0;
+                    case FlowPhase.GrandMap:
+                    case FlowPhase.Place: return v.playerId < 0 || v.playerId >= f.grid.votes.Count || f.grid.votes[v.playerId] == -2;
+                    case FlowPhase.Election: { SeatV me = f.seats.Find(s => s.player == v.playerId); return me != null && !me.ready; }
+                    case FlowPhase.Lantern: return f.grid.lantern >= 0;
+                    case FlowPhase.MapInfo: return !f.grid.acked;
+                    case FlowPhase.Event: return f.evt.stage == 1 ? f.evt.judge == v.playerId : f.evt.myVote == -2;
+                    case FlowPhase.Hotel: return !f.hotel.ready;
+                    case FlowPhase.Tribunal: return f.tribunal.myVote == -2;
+                    default: return false;
+                }
+            }
+            switch (v.phase)
+            {
+                case "Combat": return !v.endedTurn && !v.downed;
+                case "Reward": return v.rewardPending;
+                case "PathChoice": return v.pathPending;
+                case "Event": return v.eventPending;
+                case "Camp": return v.campPending;
+                case "Vote": return v.votePending;
+                default: return false;
+            }
+        }
+    }
+}

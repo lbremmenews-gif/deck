@@ -1,0 +1,201 @@
+{
+ "id": "reliquaire",
+ "layout": "heros",
+ "decor": "scene_reliquaire",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 36,
+   "y": 548,
+   "w": 260,
+   "h": 260,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 0.9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 486,
+   "y": 548,
+   "w": 260,
+   "h": 260,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 1.1,
+   "phase": 0.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_0",
+    "scene_flamme_1",
+    "scene_flamme_2",
+    "scene_flamme_3"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 36,
+   "y": 559.36,
+   "w": 35.84,
+   "h": 56,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_2",
+    "scene_flamme_3",
+    "scene_flamme_0",
+    "scene_flamme_1"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 486,
+   "y": 559.36,
+   "w": 35.84,
+   "h": 56,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_reliquaire_eventail"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 250,
+   "y": 1010,
+   "w": 660,
+   "h": 140,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 2.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_reliquaire_lumiere"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 650,
+   "w": 120,
+   "h": 660,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 2.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_reliquaire_loquet_0",
+    "scene_reliquaire_loquet_1",
+    "scene_reliquaire_loquet_0",
+    "scene_reliquaire_loquet_1",
+    "scene_reliquaire_loquet_0"
+   ],
+   "durees": [
+    6.6,
+    0.08,
+    0.08,
+    0.08,
+    0.6
+   ],
+   "sons": [
+    "",
+    "cadre",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 260,
+   "y": 640,
+   "w": 80,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}
