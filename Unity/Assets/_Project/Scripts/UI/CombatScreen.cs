@@ -449,7 +449,9 @@ namespace Deck.UI
             _aim.gameObject.SetActive(combat);
             if (combat)
             {
+                _freshSeat = seatChanged; // les cartes de l'écran d'un autre siège ne gardent pas de place (CombatScreen.Deaths.cs)
                 SyncUnits(view, animate && !seatChanged);
+                _freshSeat = false;
                 SyncHand(view, animate && !seatChanged);
                 UpdateHud(view);
                 if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
@@ -596,6 +598,7 @@ namespace Deck.UI
                     Local(eye.rectTransform, -80, -4, 40, 40);
                     _powersT = _powersBtn.GetComponentInChildren<TextMeshProUGUI>();
                     _powersT.margin = new Vector4(50, 0, 14, 8);
+                    DebugTarget("pouvoirs", _powersBtn.targetGraphic); // lot VX
                 }
                 _powersT.text = "POUVOIRS  ·  " + v.traitorCharges;
                 _powersBtn.interactable = v.canUsePower;
@@ -2897,6 +2900,7 @@ namespace Deck.UI
                     _aimByClick = true;
                 });
                 b.interactable = o.allowed;
+                DebugTarget("pouvoir_" + power.index, b.targetGraphic); // lot VX : chaque Voix se clique
                 Center(b, -280f, y);
                 TextMeshProUGUI t = ShadowText(panel, o.text, 18, o.allowed ? UiKit.Cream : ShadowDim, -110f, y - 29f, 520f, 58f, TextAlignmentOptions.MidlineLeft);
                 t.fontSizeMin = 13;

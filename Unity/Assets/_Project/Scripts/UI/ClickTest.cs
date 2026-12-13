@@ -179,6 +179,8 @@ namespace Deck.UI
                 if (lots.Contains("BEAU")) yield return LotBeau(me);
                 if (lots.Contains("DEBUT")) yield return LotDebut(me);
                 if (lots.Contains("CU")) yield return LotCurseur(me);
+                if (lots.Contains("FD")) yield return LotFonds(me);
+                if (lots.Contains("VX")) { _parkPointer = true; yield return LotVoix(me); _parkPointer = false; }
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -3070,8 +3072,11 @@ namespace Deck.UI
 
                 // 2) il se révèle : le duel (12 décembre), chacun son écran de héros. Puis la table gagne : le révélé est mis à 1 PV.
                 Screen.DebugDemonSheet = "";
+                // le duel se joue à la main ici (les coups des deux camps sont vérifiés et capturés) : pas de robots pour les autres sièges
+                bool duelBots = _c.botsForOtherSeats;
+                _c.botsForOtherSeats = false;
                 Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.8f);
-                if (!View(poss).flow.grid.revelation) { Check(false, "lot TR : le possédé se révèle (graine " + seed + ")"); continue; }
+                if (!View(poss).flow.grid.revelation) { _c.botsForOtherSeats = duelBots; Check(false, "lot TR : le possédé se révèle (graine " + seed + ")"); continue; }
                 Deck.Rules.Flow.ArcanaGame game = _c.Authority.Game;
                 Settle(); yield return new WaitForSecondsRealtime(4.5f); // le bandeau de la Révélation
                 Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
@@ -3081,7 +3086,7 @@ namespace Deck.UI
                     var shades = Screen.DebugShadeCards.Split(',').Where(x => x.Length > 0).OrderBy(x => x).ToList();
                     Check(dc.duel && !dc.final && !dc.iAmBoss && dc.duelRogue == poss, "lot TR : le révélé joue un duel avec son écran de héros (duel " + dc.duel + ", final " + dc.final + ", iAmBoss " + dc.iAmBoss + ")");
                     Check(shades.SequenceEqual(loyalClasses), "lot TR : chez le révélé, chaque ombre porte la carte de son héros (" + string.Join(",", shades) + " ; attendu " + string.Join(",", loyalClasses) + ")");
-                    Check(!dc.announcing || Screen.DebugDuelPanel.StartsWith("LA TABLE"), "lot TR : chez le révélé, pendant le tour de la table, le panneau le dit (« " + Screen.DebugDuelPanel + " »)");
+                    Check(dc.announcing && Screen.DebugDuelPanel.StartsWith("LA TABLE"), "lot TR : chez le révélé, pendant le tour de la table, le panneau le dit (« " + Screen.DebugDuelPanel + " », tour de la table " + dc.announcing + ")");
                     Check(Screen.DebugDemonSheet.Contains("_demon"), "lot TR : sa propre carte prend sa forme démoniaque (« " + Screen.DebugDemonSheet + " »)");
                     // retour de Loïc du 13 décembre : chez lui, il se tient à droite (comme Melchisédech au combat final), les ombres à gauche
                     string sides = Screen.DebugUnitSides();
@@ -3099,7 +3104,7 @@ namespace Deck.UI
                         yield return Shot(dir + "unity_duel_coup_sur_le_revele.png");
                         yield return new WaitForSecondsRealtime(1.2f);
                     }
-                    else Check(false, "lot TR : un héros loyal a une attaque à jouer sur le corps du révélé");
+                    else Check(false, "lot TR : un héros loyal a une attaque à jouer sur le corps du révélé (tour de la table " + View(poss).flow.combat.announcing + ")");
                 }
                 Screen.DebugDemonSheet = "";
                 _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.8f);
@@ -3128,6 +3133,7 @@ namespace Deck.UI
                     }
                     else Check(false, "lot TR : le révélé a une attaque à jouer sur la table (tour " + (View(poss).flow.combat.announcing ? "de la table" : "à lui") + ")");
                 }
+                _c.botsForOtherSeats = duelBots;
                 // la table gagne : le révélé tombe à 1 PV (son corps suit), le premier coup le fait tomber
                 if (game.Duel != null && game.Duel.Rogue != null) { game.Duel.Rogue.Hp = 1; game.Duel.Sync(); }
                 else if (game.Combat != null && game.Combat.Boss != null && game.Combat.Boss.Unit != null) game.Combat.Boss.Unit.Hp = 1;
@@ -4646,6 +4652,159 @@ namespace Deck.UI
             File.WriteAllBytes(Path.Combine(d, name + "_ecran.jpg"), full.EncodeToJPG(90));
             Destroy(crop);
             Destroy(full);
+        }
+
+        /// <summary>
+        /// Lot FD : les 33 fonds de combat du Livre (PR 33), chacun posé sous un vrai combat (CombatScreen.DebugForceFightBack),
+        /// une capture par lieu dans « fonds/ » pour voir que rien ne passe derrière les cartes.
+        /// </summary>
+        private IEnumerator LotFonds(int me)
+        {
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
+            _c.fullGame = false;
+            _c.botsForOtherSeats = false;
+            _c.NewGame(17);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn))
+            {
+                Check(false, "lot FD : un combat commence");
+                _c.botsForOtherSeats = bots; _c.fullGame = full;
+                yield break;
+            }
+            yield return new WaitForSecondsRealtime(2.5f);
+            Settle(); Screen.DebugCloseMemory();
+            yield return new WaitForSecondsRealtime(0.5f);
+            int ok = 0;
+            var wrong = new List<string>();
+            foreach (string key in CombatScreen.FightBackKeys)
+            {
+                CombatScreen.DebugForceFightBack = key;
+                _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(0.4f);
+                if (Screen.DebugFightBack == key) ok++; else wrong.Add(key + " (à l'écran : « " + Screen.DebugFightBack + " »)");
+                yield return Shot("../fonds/unity_fond_" + key + ".png");
+            }
+            CombatScreen.DebugForceFightBack = "";
+            _c.SelectSeat(me);
+            yield return null;
+            Check(ok == CombatScreen.FightBackKeys.Length, "lot FD : les " + CombatScreen.FightBackKeys.Length + " fonds de combat se posent chacun sous un combat (" + ok + " posés" + (wrong.Count > 0 ? " ; ratés : " + string.Join(", ", wrong) : "") + ")");
+            Check(Screen.DebugFightBack.Length > 0 && Screen.DebugFightBack != "final", "lot FD : sans le forçage, le combat retrouve son propre lieu (« " + Screen.DebugFightBack + " »)");
+            _c.botsForOtherSeats = bots; _c.fullGame = full;
+        }
+
+        /// <summary>Les états écrits sous une carte, tels que l'écran les a posés (« FORCE 2, ENGOURDI 1 »), vide s'il n'y en a pas.</summary>
+        private string StatesOf(string who, int id)
+        {
+            string head = who + " " + id + " : ";
+            foreach (string part in Screen.DebugStateLine.Split(new[] { " | " }, System.StringSplitOptions.None))
+                if (part.StartsWith(head)) return part.Substring(head.Length);
+            return "";
+        }
+
+        /// <summary>
+        /// Lot VX : les cinq Voix du possédé, au clic (demande du 13 décembre : « FAUX PAS puis un ange → pastille Force +2 »).
+        /// Le bouton POUVOIRS, la Voix dans la feuille noire, puis sa cible ; chaque fois, l'effet dans les règles, la charge dépensée,
+        /// la pastille sous la carte quand il y en a une, et une capture.
+        /// </summary>
+        private IEnumerator LotVoix(int me)
+        {
+            const string dir = "../voix/";
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame, botsReveal = Deck.Rules.Flow.ArcanaGame.BotsReveal;
+            _c.fullGame = false;
+            _c.botsForOtherSeats = false;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = false;
+            int poss = -1;
+            bool ready = false;
+            for (int seed = 3; seed <= 24 && !ready; seed++)
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                var possList = _c.Authority.Players.Where(p => View(p).isTraitor || (View(p).hasFlow && View(p).flow != null && View(p).flow.possessed)).ToList();
+                if (possList.Count == 0) continue;
+                poss = possList[0];
+                ready = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.isTraitor && v.powers.Count == 5
+                    && v.monsters.Count(m => m.alive) >= 2 && !(v.hasFlow && v.flow != null && (v.flow.combat.final || v.flow.combat.duel))), 6000) && !View(poss).over;
+            }
+            if (!ready)
+            {
+                Check(false, "lot VX : le possédé arrive à un combat contre au moins deux anges, avec ses Voix");
+                _c.botsForOtherSeats = bots; _c.fullGame = full; Deck.Rules.Flow.ArcanaGame.BotsReveal = botsReveal;
+                yield break;
+            }
+            _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            for (float w = 0f; (Screen.DebugAbductionOpen || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            Deck.Rules.Arcana.ArcanaCombat k = _c.Authority.Game.Combat;
+            Deck.Rules.Arcana.HeroUnit rogue = k.Heroes.FirstOrDefault(h => h.Possessed);
+            if (rogue == null) { Check(false, "lot VX : le possédé est dans le combat"); _c.botsForOtherSeats = bots; _c.fullGame = full; Deck.Rules.Flow.ArcanaGame.BotsReveal = botsReveal; yield break; }
+            // cinq charges pour l'essai (il en a trois par combat), pas de silence des rangs, et un ange marqué pour Parjure
+            rogue.Voices = 5;
+            k.VoiceShieldRound = -1;
+            Deck.Rules.Arcana.FoeUnit marked = k.Foes.Where(f => f.Alive).OrderByDescending(f => f.Marks.Sum()).First();
+            if (marked.Marks.Sum() == 0) marked.Marks[0] = 6;
+            _c.SelectSeat(poss); yield return new WaitForSecondsRealtime(0.6f);
+            Check(View(poss).canUsePower && View(poss).traitorCharges == 5, "lot VX : le bouton POUVOIRS est là, avec ses charges (« " + Screen.DebugTargetStage("pouvoirs") + " », " + View(poss).traitorCharges + " charges)");
+
+            string[] slugs = { "murmure", "grippe", "parjure", "faux_pas", "malefice" };
+            int[] order = { 3, 0, 2, 1, 4 }; // Faux pas d'abord : c'est celui que Loïc a vu ne pas marcher
+            bool popupShot = false;
+            foreach (int vi in order)
+            {
+                PlayerView pv = View(poss);
+                string label = Deck.Rules.Flow.FlowContent.VoiceNames[vi];
+                var opt = pv.powers.FirstOrDefault(o => o.index == vi);
+                if (opt == null || !opt.allowed || opt.targets == null || opt.targets.Count == 0)
+                {
+                    Check(false, "lot VX : « " + label + " » est permise et a une cible (" + (opt == null ? "absente" : "permise " + opt.allowed + ", " + (opt.targets != null ? opt.targets.Count : 0) + " cibles") + ")");
+                    continue;
+                }
+                bool onFoe = vi == 0 || vi == 2 || vi == 3;
+                int target = vi == 2 && opt.targets.Contains(marked.Id) ? marked.Id : opt.targets[0];
+                if (!onFoe) { var others = opt.targets.Where(t => t != rogue.Id).ToList(); if (others.Count > 0) target = others[0]; } // sur un autre héros que lui
+                Deck.Rules.Arcana.FoeUnit tf = onFoe ? k.Foes.FirstOrDefault(f => f.Id == target) : null;
+                Deck.Rules.Arcana.HeroUnit th = onFoe ? null : k.Heroes.FirstOrDefault(h => h.Id == target);
+                int force0 = tf != null ? tf.Force : 0, armor0 = tf != null ? tf.Armor : 0, marks0 = tf != null ? tf.Marks.Sum() : 0;
+                int energy0 = th != null ? th.EnergyNext : 0, draw0 = th != null ? th.Draw.Count : 0, charges0 = pv.traitorCharges;
+
+                // 1) le bouton POUVOIRS ouvre la feuille noire
+                yield return Click(Screen.DebugTargetStage("pouvoirs"));
+                yield return new WaitForSecondsRealtime(0.5f);
+                Vector2 vp = Screen.DebugTargetStage("pouvoir_" + vi);
+                if (vp.x < -900f) { Check(false, "lot VX : la feuille des pouvoirs s'ouvre et propose « " + label + " » (" + HitsAt(Screen.DebugTargetStage("pouvoirs")) + ")"); continue; }
+                if (!popupShot) { popupShot = true; yield return Shot(dir + "unity_voix_0_feuille.png"); }
+                // 2) la Voix, puis 3) sa cible
+                yield return Click(vp);
+                yield return new WaitForSecondsRealtime(0.35f);
+                Vector2 tp = Screen.DebugUnitCenter(target);
+                yield return Click(tp);
+                for (float w = 0f; View(poss).traitorCharges == charges0 && w < 3f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(1.4f);
+                PlayerView after = View(poss);
+                bool spent = after.traitorCharges == charges0 - 1;
+                string states = StatesOf(onFoe ? "ange" : "héros", target);
+                switch (vi)
+                {
+                    case 3:
+                        Check(spent && tf.Force == force0 + 2 && states.IndexOf("FORCE " + tf.Force, System.StringComparison.OrdinalIgnoreCase) >= 0,
+                            "lot VX : Faux pas sur un ange, puis sa pastille Force +2 (Force " + force0 + " → " + tf.Force + ", sous sa carte : « " + states + " », charges " + charges0 + " → " + after.traitorCharges + ")");
+                        break;
+                    case 0:
+                        Check(spent && tf.Armor >= armor0 + 10, "lot VX : Murmure donne 10 Armure à un ange (" + armor0 + " → " + tf.Armor + ", charges " + charges0 + " → " + after.traitorCharges + ")");
+                        break;
+                    case 2:
+                        Check(spent && tf.Marks.Sum() < marks0, "lot VX : Parjure efface la moitié de la Marque d'un ange (" + marks0 + " → " + tf.Marks.Sum() + ", sous sa carte : « " + states + " »)");
+                        break;
+                    case 1:
+                        Check(spent && th.EnergyNext == energy0 - 1 && states.IndexOf("ENGOURDI", System.StringComparison.OrdinalIgnoreCase) >= 0,
+                            "lot VX : Grippe engourdit un héros, sa pastille le dit (énergie du prochain tour " + energy0 + " → " + th.EnergyNext + ", sous sa carte : « " + states + " »)");
+                        break;
+                    case 4:
+                        Check(spent && th.Draw.Count == draw0 + 1, "lot VX : Maléfice glisse un Stigmate dans la pioche d'un héros (" + draw0 + " → " + th.Draw.Count + " cartes)");
+                        break;
+                }
+                yield return Shot(dir + "unity_voix_" + (System.Array.IndexOf(order, vi) + 1) + "_" + slugs[vi] + ".png");
+            }
+            Check(View(poss).traitorCharges == 0, "lot VX : les cinq Voix ont chacune dépensé une charge (il en reste " + View(poss).traitorCharges + ")");
+            _c.botsForOtherSeats = bots; _c.fullGame = full; Deck.Rules.Flow.ArcanaGame.BotsReveal = botsReveal;
         }
 
         private IEnumerator LotCurseur(int me)

@@ -37,9 +37,20 @@ namespace Deck.UI
             { "La Table Mise", "ch6_a" }, { "La Page Blanche", "ch6_b" }, { "Les Vêtements Vides", "ch6_c" }, { "La Tablée", "ch6_elite" }, { "Melchisédech", "ch6_boss" },
         };
 
+        /// <summary>Tests (lot FD) : impose ce fond au combat à l'écran, quel qu'il soit ; vide : le fond du combat.</summary>
+        public static string DebugForceFightBack = "";
+        /// <summary>Les 33 fonds peints, dans l'ordre du jeu (lot FD).</summary>
+        public static readonly string[] FightBackKeys =
+        {
+            "ch1_a", "ch1_b", "ch1_c", "ch1_elite", "ch1_boss", "ch2_a", "ch2_b", "ch2_c", "ch2_elite", "ch2_boss",
+            "ch3_a", "ch3_b", "ch3_c", "ch3_elite", "ch3_boss", "main", "ch4_a", "ch4_b", "ch4_c", "ch4_elite", "ch4_boss",
+            "ch5_a", "ch5_b", "ch5_c", "ch5_elite", "ch5_boss", "ch6_a", "ch6_b", "ch6_c", "ch6_elite", "ch6_boss", "revelation", "final",
+        };
+
         /// <summary>Le nom du fond peint du combat en cours, vide hors combat.</summary>
         private string FightBackKey()
         {
+            if (DebugForceFightBack.Length > 0) return DebugForceFightBack;
             F.FlowView f = Flow;
             if (f == null || f.combat == null) return "";
             if (InRevelation(f)) return "revelation";

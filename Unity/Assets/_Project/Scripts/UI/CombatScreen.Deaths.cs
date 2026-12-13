@@ -77,15 +77,25 @@ namespace Deck.UI
             if (f != null && !string.IsNullOrEmpty(f.death)) uw.death = f.death;
         }
 
+        /// <summary>Vrai pendant la mise en place de la scène d'un autre siège que celui d'avant (Render).</summary>
+        private bool _freshSeat;
+
         /// <summary>Ordre des anges à l'écran : ceux d'avant gardent leur place (les mourants compris), les nouveaux s'ajoutent à droite.</summary>
         private List<object> FoeLayoutOrder(PlayerView v)
         {
             var alive = new Dictionary<int, UnitView>();
             // Un ange mort n'a plus de place, sauf s'il est encore à l'écran : ce lot rejoue d'abord son dernier coup (FellDeadFoes le fait tomber ensuite).
-            foreach (UnitView u in v.monsters) if (u.alive || _unitsById.ContainsKey(u.id)) alive[u.id] = u;
+            // Sur un autre siège (essais, table locale), les cartes à l'écran sont celles de l'écran d'avant : elles ne gardent rien. En duel, les
+            // deux combats ont des identifiants qui se recoupent (les ombres chez le révélé, les anges tombés chez la table) : une ombre d'avant
+            // faisait revenir un ange mort, qui tombait en cendre à côté du révélé (capture du lot TR du 13 décembre).
+            bool fresh = _freshSeat;
+            foreach (UnitView u in v.monsters) if (u.alive || (!fresh && _unitsById.ContainsKey(u.id))) alive[u.id] = u;
             var dying = new Dictionary<int, UnitW>();
-            foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending ? Now - d.dyingStart < 4f : Now - d.dyingStart < DeathLife(d.death))) dying[d.id] = d; // une chute jamais lancée (lot non rejoué) ne garde pas sa place plus de 4 s
-            foreach (UnitW d in _unitsById.Values) if (d.monster && !alive.ContainsKey(d.id) && DeathSheet(d.death) != null) dying[d.id] = d;
+            if (!fresh)
+            {
+                foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending ? Now - d.dyingStart < 4f : Now - d.dyingStart < DeathLife(d.death))) dying[d.id] = d; // une chute jamais lancée (lot non rejoué) ne garde pas sa place plus de 4 s
+                foreach (UnitW d in _unitsById.Values) if (d.monster && !alive.ContainsKey(d.id) && DeathSheet(d.death) != null) dying[d.id] = d;
+            }
             var list = new List<object>();
             var order = new List<int>();
             foreach (int id in _foeOrder)
