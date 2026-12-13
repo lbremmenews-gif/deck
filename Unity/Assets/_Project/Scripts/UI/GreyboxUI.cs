@@ -43,7 +43,7 @@ namespace Deck.UI
 
         // Sélection en cours (carte puis cible, pouvoir puis cibles, butin puis carte remplacée, forge puis carte).
         private CardView _pendingCard;
-        private int _pendingPower = -1, _pendingPowerTarget = -1;
+        private int _pendingPower = -1;
         private string _pendingOffer;
         private bool _pendingForge;
 
@@ -683,7 +683,6 @@ namespace Deck.UI
         {
             _pendingCard = null;
             _pendingPower = -1;
-            _pendingPowerTarget = -1;
             _pendingOffer = null;
             _pendingForge = false;
         }
@@ -910,7 +909,7 @@ namespace Deck.UI
                 foreach (OptionView o in v.powers)
                 {
                     OptionView power = o;
-                    UiKit.Button(_actions, o.label + "  <size=17>— " + o.text + "</size>", () => { _pendingPower = power.index; _pendingPowerTarget = -1; Redraw(); }, o.allowed, false, 50);
+                    UiKit.Button(_actions, o.label + "  <size=17>— " + o.text + "</size>", () => { _pendingPower = power.index; Redraw(); }, o.allowed, false, 50);
                 }
             }
         }
@@ -943,18 +942,10 @@ namespace Deck.UI
 
         private void DrawPowerTargets(PlayerView v, int p)
         {
-            var heroes = v.heroes.Where(h => h.alive).Select(h => h.id).ToList();
-            if (_pendingPowerTarget < 0)
-            {
-                DrawTargets(v, "Héros visé par " + v.powers.First(o => o.index == _pendingPower).label, heroes, id =>
-                {
-                    if (_pendingPower == 0) { _pendingPowerTarget = id; Redraw(); } // Murmure : il faut aussi un monstre
-                    else Send(PlayerIntent.Of(p, IntentKind.UsePower, _pendingPower, id));
-                });
-                return;
-            }
-            DrawTargets(v, "Monstre dont l'attaque est détournée", v.monsters.Select(m => m.id).ToList(),
-                id => Send(PlayerIntent.Of(p, IntentKind.UsePower, _pendingPower, _pendingPowerTarget, id)));
+            // chaque Voix vise ce que les règles acceptent (OptionView.targets) : un ange ou un héros, une seule cible
+            OptionView power = v.powers.First(o => o.index == _pendingPower);
+            List<int> ids = power.targets ?? new List<int>();
+            DrawTargets(v, "Cible de " + power.label, ids, id => Send(PlayerIntent.Of(p, IntentKind.UsePower, _pendingPower, id)));
         }
 
         private void DrawTargets(PlayerView v, string title, List<int> ids, Action<int> pick)

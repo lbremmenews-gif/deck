@@ -77,6 +77,8 @@ namespace Deck.Authority
         public string label;
         public string text = "";
         public bool allowed = true;
+        /// <summary>Un pouvoir du possédé (une Voix) : les unités qu'il peut viser (ids des héros ou des anges). Vide ailleurs.</summary>
+        public List<int> targets = new List<int>();
     }
 
     [Serializable]

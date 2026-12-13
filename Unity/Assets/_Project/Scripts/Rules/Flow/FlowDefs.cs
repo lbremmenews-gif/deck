@@ -443,6 +443,9 @@ namespace Deck.Rules.Flow
         public string label = "";
         public string text = "";
         public bool allowed = true;
+        /// Une Voix du possédé (CombatV.voiceOptions) : les unités qu'elle peut viser, ids de FoeV.id ou HeroV.id. Vide ailleurs.
+        /// Pour la lancer : UseVoice, a = index, b = l'une de ces cibles.
+        public List<int> targets = new List<int>();
     }
 
     [Serializable]

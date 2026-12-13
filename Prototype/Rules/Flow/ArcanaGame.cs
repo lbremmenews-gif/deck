@@ -2055,8 +2055,12 @@ namespace Deck.Rules.Flow
                 if (h.Possessed)
                 {
                     c.voices = h.Voices;
+                    // chaque Voix dit ce qu'elle peut viser (des anges ou des héros) : l'écran ne propose que ces cibles
                     for (int i = 0; i < FlowContent.VoiceNames.Length; i++)
-                        c.voiceOptions.Add(new OptionV { index = i, label = FlowContent.VoiceNames[i], text = FlowContent.VoiceTexts[i], allowed = h.Voices > 0 });
+                    {
+                        List<int> aims = k.VoiceTargets((ShadowOp)i);
+                        c.voiceOptions.Add(new OptionV { index = i, label = FlowContent.VoiceNames[i], text = FlowContent.VoiceTexts[i], allowed = h.Voices > 0 && aims.Count > 0, targets = aims });
+                    }
                 }
             }
             foreach (FoeView f in pv.Foes)
