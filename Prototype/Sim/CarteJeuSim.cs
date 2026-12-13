@@ -97,12 +97,18 @@ namespace Deck.Sim
             int fleeGain = int.TryParse(Environment.GetEnvironmentVariable("FUITE_GAIN"), out int fg) ? fg : -99, fleeAway = int.TryParse(Environment.GetEnvironmentVariable("FUITE_LOIN"), out int fa) ? fa : -99;
             long pMoves = 0, pBefore = 0, pAfter = 0; int pGames = 0, pWon = 0, pNoGames = 0, pNoWon = 0; var pFloors = new int[8];
             // le Chef de l'étage : élections, Conclaves tenus et Chefs tombés ; la Suite présidentielle : couronnes vendues, dont au possédé ; parties où le possédé a été Chef
-            long cElect = 0, cConcl = 0, cFalls = 0, cSuite = 0, cSuitePoss = 0; int cPossChiefGames = 0, cPossChiefWon = 0, cOtherGames = 0, cOtherWon = 0; var cSuiteFloors = new int[8];
+            long cElect = 0, cConcl = 0, cFalls = 0, cCont = 0, cContFalls = 0, cRouteLate = 0, cSuite = 0, cSuitePoss = 0; int cPossChiefGames = 0, cPossChiefWon = 0, cOtherGames = 0, cOtherWon = 0; var cSuiteFloors = new int[8];
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
                 FlowOptions opt = FlowOptions.GrandMap();
                 if (eyesOff) { opt.Eyes = false; opt.Council = true; }
+                // SABOTAGES=0 : les trois yeux seuls, sans les quatre sabotages de la carte à côté
+                if (Environment.GetEnvironmentVariable("SABOTAGES") == "0") opt.EyesSabotages = false;
+                // TRANCHE=0 : on revote la direction (au lieu du Chef qui tranche) ; CONTESTE=0 : pas de « Je conteste ! »
+                if (Environment.GetEnvironmentVariable("TRANCHE") == "0") opt.Map.ChiefDecides = false;
+                if (Environment.GetEnvironmentVariable("CONTESTE") == "0") opt.Map.Contest = false;
+                if (int.TryParse(Environment.GetEnvironmentVariable("FLAIR"), out int flair) && flair > 0) GridBot.ContestFlair = flair;
                 // CHEF_ETAGE=0 : l'ancien Chef (élu tous les Mandate pas, réélu quand la Porte bouge) ; CONCLAVES=2 : les Conclaves par étage
                 if (Environment.GetEnvironmentVariable("CHEF_ETAGE") == "0") opt.Map.ChiefPerFloor = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("CONCLAVES"), out int concl)) opt.Map.Conclaves = concl;
@@ -131,6 +137,8 @@ namespace Deck.Sim
                 if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
                 ArcanaCatalog built = ArcanaContent.Build();
                 ArcanaSim.Env(built); // variables d'essai de « arcanes » (HP, DMG, TWEAK…)
+                // ANGES_PV=88 : les PV des anges, en % (réglage du jeu : Balance.FoeHpPercent)
+                if (int.TryParse(Environment.GetEnvironmentVariable("ANGES_PV"), out int apv)) built.Balance.FoeHpPercent = apv;
                 var g = new ArcanaGame(built, seed, opt);
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
                 g.Start(); g.AutoBags();
@@ -265,7 +273,7 @@ namespace Deck.Sim
                     rw[0]++; if (!g.InRevelation) { rw[1]++; rw[2] += revRoundsOf; rw[4]++; } rw[3] += revPoolOf;
                 }
                 bool won = g.Run.Outcome == RunOutcome.Table;
-                cElect += g.Grid.Elections; cConcl += g.Conclaves; cFalls += g.ConclaveFalls; cSuite += g.SuiteSales; cSuitePoss += g.SuitePossessedBuys; foreach (int fl in g.SuiteSaleFloors) cSuiteFloors[Math.Max(0, Math.Min(7, fl))]++;
+                cElect += g.Grid.Elections; cConcl += g.Conclaves; cCont += g.Contests; cContFalls += g.ContestFalls; cRouteLate += g.RouteTimeouts; cFalls += g.ConclaveFalls; cSuite += g.SuiteSales; cSuitePoss += g.SuitePossessedBuys; foreach (int fl in g.SuiteSaleFloors) cSuiteFloors[Math.Max(0, Math.Min(7, fl))]++;
                 if (possChief) { cPossChiefGames++; if (won) cPossChiefWon++; } else { cOtherGames++; if (won) cOtherWon++; }
                 dSales += g.DevilSales; dDoors += g.DevilDoorMoves; foreach (int fl in g.DevilSaleFloors) dFloors[Math.Max(0, Math.Min(7, fl))]++;
                 if (g.DevilSales > 0) { dGames++; if (won) dWon++; } else { noSaleGames++; if (won) noSaleWon++; }
@@ -337,6 +345,7 @@ namespace Deck.Sim
             }
             Console.WriteLine("  le Chef                   : " + (cElect * 100 / games) / 100.0 + " élections par partie ; Conclaves " + (cConcl * 100 / games) / 100.0 + " par partie, le Chef y tombe " + (100 * cFalls / Math.Max(1, cConcl)) + " % des fois ; "
                 + "la table gagne " + (100 * cPossChiefWon / Math.Max(1, cPossChiefGames)) + " % des parties où le possédé a été Chef (" + cPossChiefGames + "), " + (100 * cOtherWon / Math.Max(1, cOtherGames)) + " % des autres (" + cOtherGames + ")");
+            Console.WriteLine("    Je conteste !           : " + (cCont * 100 / games) / 100.0 + " par partie, le Chef menteur tombe " + (100 * cContFalls / Math.Max(1, cCont)) + " % des fois");
             Console.WriteLine("    Suite présidentielle    : " + (cSuite * 100 / games) / 100.0 + " couronnes vendues par partie, dont " + (cSuitePoss * 100 / games) / 100.0 + " au possédé (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => cSuiteFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + cSuiteFloors[i])) + ")");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  La Cuirasse (Crapaud)     : arrivée dans " + (cuiIn * 1000 / Math.Max(1, cuiFights)) / 10.0 + " % de ses combats (" + cuiIn + " fois sur " + cuiFights + "), " + (cuiIn > 0 ? cuiArmor / cuiIn : 0) + " Armure donnée par carte arrivée");

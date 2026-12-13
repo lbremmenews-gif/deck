@@ -1386,6 +1386,7 @@ namespace Deck.Rules.Flow
             SlotVisit();   // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
             DevilVisit();  // le Diable de la chambre 145, dans le couloir (ArcanaGame.Devil.cs)
             SuiteVisit();  // Napoléon, la Suite présidentielle au bout du couloir : il vend la place de Chef (ArcanaGame.Suite.cs)
+            EnvelopeVisit();  // une enveloppe de pièces à glisser sous la porte d'un autre (ArcanaGame.Envelope.cs)
             Say("hotel", between ? "Le Carole Hotel. La Taupe a gardé vos chambres." : "Le Carole Hotel. Une chambre, une soupe, un comptoir.");
             Narrate("hotel");
         }
@@ -1453,6 +1454,8 @@ namespace Deck.Rules.Flow
                     return DevilIntent(it);
                 case IntentKind.SuiteBuy:
                     return SuiteIntent(it);
+                case IntentKind.Envelope:
+                    return EnvelopeIntent(it);
                 case IntentKind.HotelReady:
                     _hotelReady[p] = true;
                     if (_hotelReady.All(r => r))
@@ -2038,6 +2041,7 @@ namespace Deck.Rules.Flow
                 FillSlot(v, seat);
                 FillDevil(v, seat);
                 FillSuite(v, seat);
+                FillEnvelope(v, seat);
             }
             if (Phase == FlowPhase.Tribunal)
             {

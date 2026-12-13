@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 440,
+ "total_repliques": 446,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -4364,6 +4364,75 @@
      "id": "coup_d_etat_3",
      "texte": "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit.",
      "diction": "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "conteste_menteur",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "« Je conteste ! » : la boule s'affiche pour tous, le Chef avait menti ; il tombe et on en élit un autre. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "conteste_menteur_1",
+     "texte": "La boule ne ment pas. Lui, si. On reprend l'élection.",
+     "diction": "La boule ne ment pas. Lui, si. On reprend l'élection.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conteste_menteur_2",
+     "texte": "Pris la main dans la boule. Un Chef de moins, une question de plus : pourquoi mentait-il ?",
+     "diction": "Pris la main dans la boule. Un Chef de moins, une question de plus : pourquoi mentait-il ?",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "conteste_vrai",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "« Je conteste ! » : la boule s'affiche pour tous, le Chef avait dit vrai ; celui qui a contesté perd des PV. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "conteste_vrai_1",
+     "texte": "Il disait vrai. Douter a un prix, et vous venez de le payer.",
+     "diction": "Il disait vrai. Douter a un prix, et vous venez de le payer.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conteste_vrai_2",
+     "texte": "La boule confirme. Celui qui a crié au mensonge saigne un peu, et se tait.",
+     "diction": "La boule confirme. Celui qui a crié au mensonge saigne un peu, et se tait.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "enveloppes",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "En revenant sur la carte après le Carole Hotel : des enveloppes de pièces ont glissé sous les portes ; on sait qui a reçu, pas qui a donné. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "enveloppes_1",
+     "texte": "Des enveloppes, la nuit, sous les portes. Un cadeau ne dit jamais son nom.",
+     "diction": "Des enveloppes, la nuit, sous les portes. Un cadeau ne dit jamais son nom.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "enveloppes_2",
+     "texte": "Quelqu'un est plus riche ce matin. Quelqu'un d'autre sait pourquoi.",
+     "diction": "Quelqu'un est plus riche ce matin. Quelqu'un d'autre sait pourquoi.",
      "malaise": false,
      "table_de_quatre": false
     }
