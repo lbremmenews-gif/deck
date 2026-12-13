@@ -23,7 +23,7 @@ namespace Deck.UI
         private void DrawHotelV2(PlayerView v, F.FlowView f)
         {
             F.HotelV ho = f.hotel;
-            if (ho.ready) { _hotelView = 0; _pendingBuy = -1; }
+            if (ho.ready) { _hotelView = 0; _pendingBuy = -1; TrimReset(); }
             if (_pendingBuy >= 0 && _hotelView == 0) _hotelView = 1;
             PaperBack(_phase, "fond_hotel");
             // Le hall (9 déc., Loïc : « plus d'éléments qui font penser qu'on est dans un hôtel ») : couloir, moquette, tableau des clés.
@@ -264,6 +264,7 @@ namespace Deck.UI
         {
             _hotelView = view;
             _pendingBuy = -1;
+            TrimReset();
             F.FlowView f = Flow;
             _upPick = view == 2 && f != null ? f.deck.Where(c => c.upgradable).Select(c => c.index).DefaultIfEmpty(-1).First() : -1;
             Redraw();
@@ -271,7 +272,8 @@ namespace Deck.UI
 
         private void HotelBack()
         {
-            if (_pendingBuy >= 0) { _pendingBuy = -1; _hotelView = 1; }
+            if (_trimItem >= 0) { TrimReset(); _hotelView = 1; } // l'écran du Grand Oubli se referme : retour au bazar
+            else if (_pendingBuy >= 0) { _pendingBuy = -1; _hotelView = 1; }
             else _hotelView = 0;
             _upPick = -1;
             Redraw();
@@ -308,6 +310,7 @@ namespace Deck.UI
         private void DrawCounter(F.FlowView f)
         {
             F.HotelV ho = f.hotel;
+            if (_trimItem >= 0 && DrawTrim(f)) return; // le Grand Oubli : le choix des 20 cartes (CombatScreen.GrandOubli.cs)
             if (_pendingBuy >= 0)
             {
                 // On dit ce que l'on est en train de faire, et l'on ne montre que les cartes qui peuvent le recevoir (12 décembre : « pas clair »).
@@ -328,7 +331,8 @@ namespace Deck.UI
             HotelOverlay("LE BAZAR DE SALEM", 640, "bazar_salem");
             var cards = ho.shop.Where(s => s.kind == "carte").ToList();
             var bin = ho.shop.Where(s => s.kind == "retrait").ToList();
-            var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait" && s.kind != "fiole" && s.kind != "soin").ToList();
+            var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait" && s.kind != "fiole" && s.kind != "soin" && s.kind != "grand_oubli").ToList();
+            var trims = ho.shop.Where(s => s.kind == "grand_oubli").ToList();
             var nights = ho.shop.Where(s => s.kind == "soin").ToList();
             var flasks = ho.shop.Where(s => s.kind == "fiole").ToList();
             var arrivals = new List<(RectTransform, float, string, string)>();
@@ -353,6 +357,8 @@ namespace Deck.UI
                 PriceTag(cx + 6f, 622f, it.price, ok, it.sold);
             }
             ArriveCards("comptoir|" + string.Join(",", cards.Select(c => c.card.id)), arrivals);
+            DebugTrimArticle = "";
+            if (trims.Count > 0) TrimArticle(f, trims[0], Mathf.Min(cards.Count, 4));
             // Au bazar : l'armoire de droite, deux colonnes (x 1500 et 1700), trois planches (articles à y 280, 470, 660 ; étiquettes à y + 118).
             float[,] spots = _bazar ? new float[,] { { 1500, 280 }, { 1700, 280 }, { 1500, 470 }, { 1700, 470 } } : new float[,] { { 1500, 330 }, { 1680, 330 }, { 1770, 560 }, { 1410, 560 } };
             // Les mentions : une fiche par planche de l'armoire, toute la largeur (CombatScreen.HotelV2.cs, MentionSlip). Sans le dessin

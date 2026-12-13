@@ -8,35 +8,65 @@ namespace Deck.UI
     /// <summary>
     /// Le menu principal est le Livre (demande de Loïc du 12 décembre : « je voudrais que l'écran du menu principal soit le livre, qu'on
     /// clique sur l'œil pour ouvrir le livre et qu'on choisisse si on veut jouer seul ou à plusieurs »). Au lancement, le Livre des films est
-    /// fermé sur une table ; l'œil de sa couverture suit la souris. Un clic sur l'œil : la couverture se lève, le Livre s'ouvre et l'ancien
-    /// écran de démarrage devient sa double page (le titre et les choix à gauche, l'échelle et l'œil à droite). Échap referme le Livre.
-    /// Dessins : Docs/maquette-vfx/livremenu.js (Decors/menu_table, Decors/livre_ouvert, Ui/livre_couverture, Ui/livre_pupille). S'il en manque
-    /// un, rien ne change : l'écran de démarrage s'affiche comme avant, sans livre.
+    /// fermé sur une table ; l'œil de sa couverture suit la souris. Échap referme le Livre.
+    /// Le soir du 12 : « quand on clique sur l'œil il faut qu'il s'ouvre comme un livre pour arriver sur le menu ». Le livre fermé a donc la
+    /// taille d'une page du livre ouvert : on le tire devant soi, sa couverture tourne autour du dos en perspective (BookLeaf) et se pose à
+    /// gauche, où son revers devient la page de gauche ; puis on se penche sur la double page, qui remplit l'écran (le titre et les choix à
+    /// gauche, l'échelle et l'œil à droite). Échap joue l'inverse. Un clic ou une touche pendant le mouvement l'achève tout de suite.
+    /// Dessins : Docs/maquette-vfx/livremenu.js (Decors/menu_table, Decors/livre_ouvert, Ui/livre_couverture, Ui/livre_tranche, Ui/livre_pupille) ;
+    /// l'ouverture image par image hors d'Unity : Docs/maquette-vfx/livreouvre.js (mêmes nombres qu'ici). S'il manque un dessin, rien ne change :
+    /// l'écran de démarrage s'affiche comme avant, sans livre.
     /// </summary>
     public sealed partial class TitleMenu
     {
         // la place des pages dans le cadre du livre ouvert (l'image de l'écran de démarrage y est réduite, rien n'est coupé par le bord)
         private const float PageX0 = 40f, PageY0 = 30f, PageW = 1840f, PageH = 1016f;
-        // le livre fermé : image de 1300 x 900 centrée en (960, 548) ; son dos est à 44 px du bord gauche de l'image, son œil en (640, 372)
-        private const float CoverW = 1300f, CoverH = 900f, CoverCy = 548f, CoverLeft = 310f, CoverSpine = 44f;
-        private const float CoverEyeX = CoverLeft + 640f, CoverEyeY = CoverCy - CoverH * 0.5f + 372f;
+        // le plat de la couverture (Ui/livre_couverture, 948 x 1056) : la moitié droite du livre ouvert, son coin haut gauche en (960, 12) ;
+        // le dos est son bord gauche ; l'œil est en (489, 446) sur le plat
+        private const float FaceX0 = 960f, FaceY0 = 12f, FaceW = 948f, FaceH = 1056f, FaceEyeX = 489f, FaceEyeY = 446f;
+        // la tranche du livre fermé (Ui/livre_tranche, 980 x 1096) : le bloc des pages et le carton du dessous, au même coin que le plat
+        private const float TrancheW = 980f, TrancheH = 1096f;
+        // le revers de la couverture : la moitié gauche du cadre (le carton, de x 14 à 960) et du fond peint (la page, de x 40 à 960)
+        private const float BackBoardW = 946f, BackPageW = 920f;
+        // le livre fermé sur la table, réduit à 0,82 : sa page et sa tranche au milieu de l'écran (le milieu du livre ouvert tombe en (ClosedOx, ClosedOy))
+        private const float ClosedScale = 0.82f, ClosedOx = 960f - ClosedScale * 486f, ClosedOy = 520f;
+        // l'œil de la couverture à l'écran, et le soleil autour de lui (là où un clic ouvre le Livre)
+        private const float CoverEyeX = ClosedOx + ClosedScale * FaceEyeX, CoverEyeY = ClosedOy + ClosedScale * (FaceY0 + FaceEyeY - 540f), CoverEyeRadius = 200f;
+        // l'ouverture, en secondes : on tire le livre devant soi, la couverture tourne et se pose à gauche, on se penche sur la double page
+        private const float SlideEnd = 0.5f, FlipStart = 0.18f, FlipEnd = 1.25f, ZoomStart = 1.15f, ZoomEnd = 1.65f;
         /// <summary>Durée de l'ouverture du Livre.</summary>
-        public const float BookOpenSeconds = 0.8f;
+        public const float BookOpenSeconds = 1.7f;
+        // la fermeture (Échap devant le menu) : on se redresse, la couverture revient sur la page de droite, le livre retourne au milieu
+        private const float CloseZoomEnd = 0.4f, CloseFlipStart = 0.2f, CloseFlipEnd = 1.1f, CloseSlideStart = 0.9f;
+        /// <summary>Durée de la fermeture du Livre.</summary>
+        public const float BookCloseSeconds = 1.35f;
         public const string CoverHintText = "Clique sur l'œil pour ouvrir le Livre.";
 
-        private RawImage _tableBack;
-        private RectTransform _bookImage, _coverLayer, _coverRt;
-        private Image _coverImg, _coverPupil;
+        private RawImage _tableBack, _castShadow;
+        private Image _bookShadow, _tranche;
+        private RectTransform _bookClip, _bookImage, _coverLayer;
+        private RectMask2D _bookMask;
+        private BookLeaf _face, _facePupil, _backFond, _backFrame;
         private TextMeshProUGUI _coverHint;
         private CanvasGroup _sceneGroup, _pageGroup;
-        private bool _hasBook, _bookOpen, _eyeHover;
-        private float _openAt = -10f, _pageFadeAt = -10f, _coverBlinkUntil, _coverNextBlink;
+        private bool _hasBook, _bookOpen, _eyeHover, _closing;
+        private float _moveAt = -10f, _pageFadeAt = -10f, _coverBlinkUntil, _coverNextBlink;
+        // la pupille de la couverture : son décalage vers la souris (en pixels du livre), son clignement, sa taille quand la souris est sur l'œil
+        private Vector2 _pupilOff;
+        private float _pupilOpen = 1f, _pupilWide = 1f;
+        // le livre à l'écran : un point (x, y) du livre ouvert se voit en (_bookOx + _bookS (x - 960), _bookOy + _bookS (y - 540)) ; l'angle de la couverture
+        private float _bookS = 1f, _bookOx = 960f, _bookOy = 540f, _bookTheta = Mathf.PI;
 
-        /// <summary>Pour les essais : les dessins du Livre sont là ; le Livre est ouvert ; on est devant sa couverture ; il est en train de s'ouvrir.</summary>
+        /// <summary>Pour les essais : les dessins du Livre sont là ; le Livre est ouvert ; on est devant sa couverture.</summary>
         public bool DebugHasBook => _hasBook;
         public bool DebugBookOpen => _bookOpen;
         public bool DebugOnCover => _current == Page.Cover;
-        public bool DebugBookOpening => _openAt > -1f;
+        /// <summary>Pour les essais : le Livre est en train de s'ouvrir, ou de se refermer.</summary>
+        public bool DebugBookOpening => _moveAt > -1f && !_closing;
+        public bool DebugBookClosing => _moveAt > -1f && _closing;
+        /// <summary>Pour les essais : l'angle de la couverture (0 : fermée ; π : posée à gauche) et l'échelle du livre à l'écran.</summary>
+        public float DebugCoverAngle => _bookTheta;
+        public float DebugBookScale => _bookS;
         /// <summary>Pour les essais : le centre de l'œil de la couverture, sur la toile de 1920 x 1080.</summary>
         public static Vector2 DebugCoverEye => new Vector2(CoverEyeX, CoverEyeY);
 
@@ -47,7 +77,7 @@ namespace Deck.UI
         /// <summary>La souris, ramenée dans le repère de l'image de la double page (la pupille, les cartes au pied de l'échelle).</summary>
         private Vector2 ToPage(Vector2 m) => _hasBook ? new Vector2((m.x - PageX0) * StageW / PageW, (m.y - PageY0) * StageH / PageH) : m;
 
-        /// <summary>La table, sous tout le reste. À appeler avant de construire la scène.</summary>
+        /// <summary>La table, l'ombre du livre et sa tranche, puis la découpe où vit la double page. À appeler avant de construire la scène.</summary>
         private void BuildBookBack()
         {
             Texture2D table = DecorTex("menu_table");
@@ -56,7 +86,19 @@ namespace Deck.UI
             if (!_hasBook) return;
             _tableBack = Raw(_stage, "Table", table);
             Stretch(_tableBack.rectTransform);
+            _bookShadow = SoftShadow(_stage, "Ombre du Livre");
+            _tranche = Img(_stage, "livre_tranche", "Tranche du Livre fermé");
+            _tranche.color = Color.white;
+            if (_tranche.sprite == null) _tranche.enabled = false;
+            // la scène (la double page) est rangée dans cette découpe : tant que la couverture est fermée ou en l'air, seule la page de droite se voit
+            _bookClip = UiKit.Rect("Découpe du Livre", _stage);
+            _bookMask = _bookClip.gameObject.AddComponent<RectMask2D>();
+            _bookMask.enabled = false;
+            CenterRect(_bookClip, 0f, 0f, StageW, StageH);
         }
+
+        /// <summary>Où ranger la scène : dans la découpe du Livre s'il y en a un, sinon sur la toile.</summary>
+        private Transform SceneParent => _bookClip != null ? (Transform)_bookClip : _stage;
 
         /// <summary>Le conteneur de l'image de la double page (le fond peint, la pupille, les quatre cartes) : réduit à la place des pages.</summary>
         private Transform BookImageHost()
@@ -71,11 +113,12 @@ namespace Deck.UI
             return _bookImage;
         }
 
-        /// <summary>Le cadre du livre ouvert par-dessus l'image, puis le livre fermé (au-dessus de la scène, sous le voile et la page).</summary>
+        /// <summary>Le cadre du livre ouvert par-dessus l'image, puis la couverture (au-dessus de la scène, sous le voile et la page).</summary>
         private void BuildBookFront()
         {
             if (!_hasBook) return;
-            RawImage frame = Raw(_scene, "Livre ouvert", DecorTex("livre_ouvert"));
+            Texture2D open = DecorTex("livre_ouvert"), fond = DecorTex("fond_titre");
+            RawImage frame = Raw(_scene, "Livre ouvert", open);
             Stretch(frame.rectTransform);
             _scene.pivot = new Vector2(0.5f, 0.5f);
             _sceneGroup = _scene.gameObject.AddComponent<CanvasGroup>();
@@ -83,20 +126,29 @@ namespace Deck.UI
 
             _coverLayer = UiKit.Rect("Livre fermé", _stage);
             Stretch(_coverLayer);
-            _coverImg = Img(_coverLayer, "livre_couverture", "Couverture");
-            _coverImg.color = Color.white;
-            _coverRt = _coverImg.rectTransform;
-            // le pivot est sur le dos : la couverture se lève en tournant autour de lui
-            _coverRt.anchorMin = _coverRt.anchorMax = new Vector2(0f, 1f);
-            _coverRt.pivot = new Vector2(CoverSpine / CoverW, 0.5f);
-            _coverRt.sizeDelta = new Vector2(CoverW, CoverH);
-            _coverPupil = Img(_coverRt, "livre_pupille", "Pupille de la couverture");
-            _coverPupil.color = Color.white;
-            if (_coverPupil.sprite == null) _coverPupil.enabled = false;
+            // l'ombre de la couverture levée, sur la page de droite
+            _castShadow = Raw(_coverLayer, "Ombre de la couverture levée", ShadowRamp());
+            _castShadow.enabled = false;
+            // le revers : la moitié gauche de la double page, le fond peint (réduit dans la page comme dans le livre ouvert), puis le cadre
+            _backFond = Leaf("Revers : le fond", fond, 0.5f, 0f, 0f, 1f, true);
+            _backFond.PlaceOnCover(0f, BackPageW, PageY0, PageY0 + PageH);
+            if (fond == null) _backFond.color = new Color(0.95f, 0.92f, 0.83f, 1f);
+            _backFrame = Leaf("Revers : le cadre", open, 0.5f, 14f / StageW, 1f - 1068f / StageH, 1f - 12f / StageH, true);
+            _backFrame.PlaceOnCover(0f, BackBoardW, 12f, 1068f);
+            // le plat, puis sa pupille vivante
+            Sprite face = _art.Ui("livre_couverture"), pupil = _art.Ui("livre_pupille");
+            Vector4 fu = SpriteUv(face);
+            _face = Leaf("Couverture", face.texture, fu.x, fu.z, fu.y, fu.w, false);
+            _face.PlaceOnCover(0f, FaceW, FaceY0, FaceY0 + FaceH);
+            if (pupil != null)
+            {
+                Vector4 pu = SpriteUv(pupil);
+                _facePupil = Leaf("Pupille de la couverture", pupil.texture, pu.x, pu.z, pu.y, pu.w, false);
+            }
             _coverHint = Txt(_coverLayer, CoverHintText, 24, new Color(0.94f, 0.89f, 0.78f, 0.9f), false);
             _coverHint.fontStyle = FontStyles.Italic;
             Place(_coverHint.rectTransform, 960, 1030, 900, 36);
-            ResetBookPose();
+            PoseClosed();
             _coverNextBlink = Time.time + 2.5f;
         }
 
@@ -106,16 +158,185 @@ namespace Deck.UI
             _pageGroup = _page.gameObject.AddComponent<CanvasGroup>();
         }
 
+        /// <summary>Une pièce de la couverture (plat, pupille, revers), étendue sur toute la toile : elle se dessine elle-même où il faut.</summary>
+        private BookLeaf Leaf(string name, Texture tex, float uSpine, float uEdge, float vBottom, float vTop, bool back)
+        {
+            RectTransform rt = UiKit.Rect(name, _coverLayer);
+            Stretch(rt);
+            var leaf = rt.gameObject.AddComponent<BookLeaf>();
+            leaf.raycastTarget = false;
+            leaf.Setup(tex, uSpine, uEdge, vBottom, vTop, back);
+            return leaf;
+        }
+
+        /// <summary>La partie de sa texture qu'occupe un dessin : (u min, v min, u max, v max).</summary>
+        private static Vector4 SpriteUv(Sprite s)
+        {
+            if (s == null || s.texture == null) return new Vector4(0f, 0f, 1f, 1f);
+            Rect r;
+            try { r = s.textureRect; } catch (Exception) { r = s.rect; }
+            float w = s.texture.width, h = s.texture.height;
+            return new Vector4(r.xMin / w, r.yMin / h, r.xMax / w, r.yMax / h);
+        }
+
+        private static Sprite _softSprite;
+        private static Texture2D _shadowRamp;
+
+        /// <summary>Une ombre douce : un carré blanc aux bords fondus (64 px, bord de 31 px), étiré en neuf morceaux ; noire par sa couleur.</summary>
+        private static Sprite SoftSprite()
+        {
+            if (_softSprite != null) return _softSprite;
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Ombre douce" };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float ex = Mathf.Clamp01(Mathf.Min(x + 0.5f, n - x - 0.5f) / (n * 0.5f) * 1.15f), ey = Mathf.Clamp01(Mathf.Min(y + 0.5f, n - y - 0.5f) / (n * 0.5f) * 1.15f);
+                    float a = ex * ex * (3f - 2f * ex) * ey * ey * (3f - 2f * ey);
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            _softSprite = Sprite.Create(tex, new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(31f, 31f, 31f, 31f));
+            return _softSprite;
+        }
+
+        /// <summary>Le dégradé de l'ombre de la couverture levée : opaque au pied du dos, nul au bout.</summary>
+        private static Texture2D ShadowRamp()
+        {
+            if (_shadowRamp != null) return _shadowRamp;
+            const int n = 64;
+            var tex = new Texture2D(n, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Ombre de la couverture" };
+            var px = new Color32[n * 2];
+            for (int x = 0; x < n; x++)
+            {
+                float v = x / (float)(n - 1), a = 1f - v * v * (3f - 2f * v);
+                px[x] = px[n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return _shadowRamp = tex;
+        }
+
+        private Image SoftShadow(Transform parent, string name)
+        {
+            RectTransform rt = UiKit.Rect(name, parent);
+            var im = rt.gameObject.AddComponent<Image>();
+            im.sprite = SoftSprite();
+            im.type = Image.Type.Sliced;
+            im.pixelsPerUnitMultiplier = 0.5f; // un bord fondu de 62 px
+            im.raycastTarget = false;
+            im.color = new Color(0f, 0f, 0f, 0f);
+            return im;
+        }
+
+        /// <summary>Un rectangle de la toile (x0, y0) à (x1, y1), y vers le bas, ancré au milieu de son parent (la toile de 1920 x 1080).</summary>
+        private static void CenterRect(RectTransform rt, float x0, float y0, float x1, float y1)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(Mathf.Max(0f, x1 - x0), Mathf.Max(0f, y1 - y0));
+            rt.anchoredPosition = new Vector2((x0 + x1) * 0.5f - StageW * 0.5f, StageH * 0.5f - (y0 + y1) * 0.5f);
+        }
+
+        /// <summary>Un point du livre ouvert, à l'écran, tel que le livre est posé en ce moment.</summary>
+        private Vector2 BookToStage(float x, float y) => new Vector2(_bookOx + _bookS * (x - 960f), _bookOy + _bookS * (y - 540f));
+
+        /// <summary>Range la scène dans sa découpe : le milieu du livre ouvert au point où le livre est posé, à son échelle.</summary>
+        private void PlaceScene()
+        {
+            Vector2 cc = new Vector2(_bookClip.anchoredPosition.x + StageW * 0.5f, StageH * 0.5f - _bookClip.anchoredPosition.y);
+            _scene.anchorMin = _scene.anchorMax = new Vector2(0.5f, 0.5f);
+            _scene.pivot = new Vector2(0.5f, 0.5f);
+            _scene.sizeDelta = new Vector2(StageW, StageH);
+            _scene.localScale = new Vector3(_bookS, _bookS, 1f);
+            _scene.anchoredPosition = new Vector2(_bookOx - cc.x, -(_bookOy - cc.y));
+        }
+
+        /// <summary>
+        /// Pose le Livre : à l'échelle s, le milieu du livre ouvert en (ox, oy), la couverture tournée de theta (0 : fermée ; π : posée à gauche).
+        /// landed : la couverture est à plat à gauche, la double page se voit en entier ; zoom : de 0 à 1 pendant qu'on se penche sur elle.
+        /// </summary>
+        private void PoseBook(float s, float ox, float oy, float theta, bool landed, float zoom)
+        {
+            _bookS = s; _bookOx = ox; _bookOy = oy; _bookTheta = theta;
+            Vector2 o = new Vector2(ox, oy);
+            float c = Mathf.Cos(theta), sn = Mathf.Sin(theta), turn = theta / Mathf.PI;
+            // la double page : la page de droite seule (découpée au carton) tant que la couverture n'est pas posée, puis tout le livre
+            Vector2 k0 = BookToStage(landed ? 11f : 960f, 9f), k1 = BookToStage(1909f, 1071f);
+            _bookMask.enabled = true;
+            CenterRect(_bookClip, k0.x, k0.y, k1.x, k1.y);
+            PlaceScene();
+            // l'ombre du livre sur la table : sous la page de droite et sa tranche, puis sous la couverture à mesure qu'elle se pose à gauche
+            float shadowA = 0.62f * (1f - Ss(0.55f, 1f, zoom));
+            bool shadow = shadowA > 0.01f;
+            if (_bookShadow.gameObject.activeSelf != shadow) _bookShadow.gameObject.SetActive(shadow);
+            if (shadow)
+            {
+                Vector2 a0 = BookToStage(960f - FaceW * Mathf.Max(0f, -c), FaceY0), a1 = BookToStage(FaceX0 + FaceW + 26f, FaceY0 + FaceH + 34f);
+                PlaceTL(_bookShadow.rectTransform, a0.x - 40f + 10f * s, a0.y - 40f + 18f * s, a1.x - a0.x + 80f, a1.y - a0.y + 80f);
+                _bookShadow.color = new Color(0f, 0f, 0f, shadowA);
+            }
+            // la tranche : elle s'efface pendant que la couverture tombe à gauche
+            float trA = 1f - Ss(0.5f, 0.95f, turn);
+            bool tr = trA > 0.01f && _tranche.sprite != null;
+            if (_tranche.gameObject.activeSelf != tr) _tranche.gameObject.SetActive(tr);
+            if (tr)
+            {
+                Vector2 t0 = BookToStage(FaceX0, FaceY0);
+                PlaceTL(_tranche.rectTransform, t0.x, t0.y, TrancheW * s, TrancheH * s);
+                _tranche.color = new Color(1f, 1f, 1f, trA);
+            }
+            // l'ombre de la couverture levée sur la page de droite : sombre au pied du dos, jusqu'où porte la lumière (venue d'en haut à gauche)
+            float reach = Mathf.Min(1906f, 960f + FaceW * (c + 0.5f * sn));
+            float castA = landed ? 0f : 0.6f * Ss(0f, 0.22f, turn) * (1f - Ss(0.5f, 0.66f, turn));
+            _castShadow.enabled = castA > 0.01f && reach > 970f;
+            if (_castShadow.enabled)
+            {
+                Vector2 p0 = BookToStage(960f, 12f), p1 = BookToStage(reach, 1068f);
+                PlaceTL(_castShadow.rectTransform, p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+                _castShadow.color = new Color(0f, 0f, 0f, castA);
+            }
+            // la couverture : le plat, plus sombre à mesure qu'il se détourne de la lumière ; le revers, plus clair à mesure qu'il se pose
+            bool leaves = !landed;
+            float faceShade = 0.6f + 0.4f * Mathf.Max(0f, c), backShade = 0.8f + 0.2f * Mathf.Max(0f, -c);
+            PoseLeaf(_face, leaves, theta, s, o, faceShade);
+            PoseLeaf(_facePupil, leaves, theta, s, o, faceShade);
+            PoseLeaf(_backFond, leaves, theta, s, o, backShade);
+            PoseLeaf(_backFrame, leaves, theta, s, o, backShade);
+            if (_facePupil != null) PlacePupil();
+        }
+
+        private static void PoseLeaf(BookLeaf leaf, bool on, float theta, float s, Vector2 o, float shade)
+        {
+            if (leaf == null) return;
+            if (leaf.gameObject.activeSelf != on) leaf.gameObject.SetActive(on);
+            if (on) leaf.Pose(theta, s, o, shade);
+        }
+
+        /// <summary>La pupille sur le plat : au milieu de l'œil, tournée vers la souris, à demi fermée quand elle cligne.</summary>
+        private void PlacePupil()
+        {
+            float hw = 80f * _pupilWide, hh = 80f * _pupilWide * _pupilOpen;
+            float cx = FaceEyeX + _pupilOff.x, cy = FaceY0 + FaceEyeY + _pupilOff.y;
+            _facePupil.PlaceOnCover(cx - hw, cx + hw, cy - hh, cy + hh);
+        }
+
+        /// <summary>Le livre fermé sur la table.</summary>
+        private void PoseClosed() => PoseBook(ClosedScale, ClosedOx, ClosedOy, 0f, false, 0f);
+
+        /// <summary>Le livre ouvert, à plat, qui remplit l'écran : rien n'est découpé, la couverture et les ombres sont rangées.</summary>
         private void ResetBookPose()
         {
-            if (_coverRt != null)
-            {
-                _coverRt.anchoredPosition = new Vector2(CoverLeft + CoverSpine, -CoverCy);
-                _coverRt.localScale = Vector3.one;
-                _coverImg.color = Color.white;
-            }
-            if (_coverPupil != null) { Local(_coverPupil.rectTransform, 640f - CoverW * 0.5f, 372f - CoverH * 0.5f, 160, 160); _coverPupil.color = Color.white; }
-            if (_scene != null) _scene.localScale = Vector3.one;
+            if (!_hasBook) return;
+            _bookS = 1f; _bookOx = 960f; _bookOy = 540f; _bookTheta = Mathf.PI;
+            _bookMask.enabled = false;
+            CenterRect(_bookClip, 0f, 0f, StageW, StageH);
+            PlaceScene();
+            _bookShadow.gameObject.SetActive(false);
+            _tranche.gameObject.SetActive(false);
+            _castShadow.enabled = false;
             if (_sceneGroup != null) _sceneGroup.alpha = 1f;
             _nextBlink = Mathf.Max(_nextBlink, Time.time + 2.5f); // le grand œil ne cligne pas à l'instant où le Livre s'ouvre
         }
@@ -125,11 +346,11 @@ namespace Deck.UI
         {
             bool hero = p == Page.Hero;
             bool closed = _hasBook && !_bookOpen;
-            _scene.gameObject.SetActive(!hero && !closed);
+            _scene.gameObject.SetActive(!hero); // livre fermé : la double page attend sous la couverture (seule sa page de droite, découpée)
             if (_tableBack != null) _tableBack.enabled = !hero;
             if (_coverLayer != null) _coverLayer.gameObject.SetActive(!hero && closed);
             if (_coverHint != null) _coverHint.gameObject.SetActive(p == Page.Cover);
-            if (!closed) ResetBookPose();
+            if (_hasBook && _moveAt <= -1f) { if (closed && !hero) PoseClosed(); else ResetBookPose(); }
             // sous un panneau (choix de table, réglages, message du vocal), les quatre cartes au pied de l'échelle se rangent :
             // leur bas dépassait sous les panneaux
             bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord;
@@ -159,73 +380,85 @@ namespace Deck.UI
             Place(ver.rectTransform, (onTable ? 1880f : 1812f) - 200f, onTable ? 1048f : 1004f, 400, 24); // dans le Livre : au-dessus de l'ombre du bas de page
         }
 
-        /// <summary>Ouvre le Livre : la couverture se lève autour du dos, le livre ouvert monte vers nous. « instant » : sans l'animation.</summary>
+        /// <summary>Ouvre le Livre : on le tire devant soi, la couverture tourne autour du dos et se pose à gauche, on se penche. « instant » : sans l'animation.</summary>
         public void OpenBook(bool instant)
         {
             if (!_hasBook || _bookOpen) { if (_current == Page.Cover) Show(Page.Title); return; }
             _bookOpen = true;
-            if (instant) { _openAt = -10f; ResetBookPose(); Show(Page.Title); return; }
-            _openAt = Time.time;
-            Sfx.Varied("paupiere", 0.7f, 0.05f);
-            Sfx.Play("onglet");
+            _closing = false;
+            if (instant) { _moveAt = -10f; ResetBookPose(); Show(Page.Title); return; }
+            _moveAt = Time.time;
+            Sfx.Varied("paupiere", 0.6f, 0.05f);
+            Sfx.Play("livre_ouvre", 0.9f);
             UiKit.Clear(_page);
             if (_coverHint != null) _coverHint.gameObject.SetActive(false);
             _scene.gameObject.SetActive(true);
-            _scene.localScale = Vector3.one * 0.66f;
-            if (_sceneGroup != null) _sceneGroup.alpha = 0f;
+            if (_coverLayer != null) _coverLayer.gameObject.SetActive(true);
+            _pupilOpen = 1f; _pupilWide = 1f;
+            PoseClosed();
         }
 
-        /// <summary>Referme le Livre (Échap devant le menu) : on revient à la couverture.</summary>
+        /// <summary>Referme le Livre (Échap devant le menu) : la couverture revient sur la page de droite, puis on est devant elle.</summary>
         private void CloseBook()
         {
             if (!_hasBook || !_bookOpen) return;
             _bookOpen = false;
-            _openAt = -10f;
-            Sfx.Play("onglet");
-            Show(Page.Cover);
+            _closing = true;
+            _moveAt = Time.time;
+            Sfx.Play("livre_ferme", 0.9f);
+            UiKit.Clear(_page);
+            if (_coverLayer != null) _coverLayer.gameObject.SetActive(true);
+            if (_coverHint != null) _coverHint.gameObject.SetActive(false);
+            FootCards(true);
+            _pupilOff = Vector2.zero; _pupilOpen = 1f; _pupilWide = 1f;
+            PoseBook(1f, 960f, 540f, Mathf.PI, true, 1f);
         }
 
-        /// <summary>À chaque image. Rend vrai tant que le Livre s'ouvre : le menu n'écoute rien pendant ce temps.</summary>
-        private bool TickBook()
+        private static float Ss(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3f - 2f * t); }
+        /// <summary>La couverture se lève doucement, passe la verticale, puis tombe : elle se pose avec un peu de vitesse.</summary>
+        private static float FlipEase(float u) => 0.5f * u * u * (3f - 2f * u) + 0.5f * (1f - Mathf.Cos(u * Mathf.PI * 0.5f));
+
+        /// <summary>À chaque image. Rend vrai tant que le Livre bouge : le menu n'écoute rien pendant ce temps. skip : un clic ou une touche, il finit tout de suite.</summary>
+        private bool TickBook(bool skip)
         {
             if (!_hasBook) return false;
             if (_pageGroup != null) _pageGroup.alpha = Mathf.Clamp01((Time.time - _pageFadeAt) / 0.3f);
-            if (_openAt <= -1f) return false;
-            float t = (Time.time - _openAt) / BookOpenSeconds;
-            if (t >= 1f)
+            if (_moveAt <= -1f) return false;
+            float t = Time.time - _moveAt, total = _closing ? BookCloseSeconds : BookOpenSeconds;
+            if (skip && t > 0.15f) t = total;
+            if (t >= total)
             {
-                _openAt = -10f;
-                ResetBookPose();
-                _pageFadeAt = Time.time;
-                Show(Page.Title);
+                _moveAt = -10f;
+                if (_closing) { _closing = false; Show(Page.Cover); }
+                else { ResetBookPose(); _pageFadeAt = Time.time; Show(Page.Title); }
                 return false;
             }
-            // la couverture : elle se lève (elle s'amincit vers son dos), s'assombrit, et le dos glisse vers le milieu de l'écran
-            float a = Mathf.Clamp01(t / 0.5f); a = a * a * (3f - 2f * a);
-            _coverRt.localScale = new Vector3(Mathf.Max(0.0001f, 1f - a), 1f + 0.05f * a, 1f);
-            _coverImg.color = Color.Lerp(Color.white, new Color(0.5f, 0.5f, 0.58f, 1f), a);
-            if (_coverPupil != null) _coverPupil.color = _coverImg.color;
-            _coverRt.anchoredPosition = new Vector2(Mathf.Lerp(CoverLeft + CoverSpine, 960f, a), -CoverCy);
-            if (a >= 1f) _coverImg.color = new Color(0, 0, 0, 0);
-            // le livre ouvert : il vient de dessous, monte vers nous
-            float b = Mathf.Clamp01((t - 0.22f) / 0.78f); b = 1f - Mathf.Pow(1f - b, 3f);
-            _scene.localScale = Vector3.one * Mathf.Lerp(0.66f, 1f, b);
-            if (_sceneGroup != null) _sceneGroup.alpha = Mathf.Clamp01((t - 0.22f) / 0.3f);
+            if (_closing)
+            {
+                float z = 1f - Ss(0f, CloseZoomEnd, t), u = Mathf.Clamp01((t - CloseFlipStart) / (CloseFlipEnd - CloseFlipStart)), a = 1f - Ss(CloseSlideStart, BookCloseSeconds, t);
+                PoseBook(Mathf.Lerp(ClosedScale, 1f, z), Mathf.Lerp(ClosedOx, 960f, a), Mathf.Lerp(ClosedOy, 540f, a), Mathf.PI * (1f - FlipEase(u)), u <= 0f, z);
+            }
+            else
+            {
+                float a = Ss(0f, SlideEnd, t), u = Mathf.Clamp01((t - FlipStart) / (FlipEnd - FlipStart)), z = Ss(ZoomStart, ZoomEnd, t);
+                PoseBook(Mathf.Lerp(ClosedScale, 1f, z), Mathf.Lerp(ClosedOx, 960f, a), Mathf.Lerp(ClosedOy, 540f, a), Mathf.PI * FlipEase(u), u >= 1f, z);
+            }
             return true;
         }
 
         /// <summary>Devant la couverture : la pupille suit la souris, l'œil cligne ; un clic sur l'œil (ou Entrée) ouvre le Livre.</summary>
         private void TickCover(Vector2 m, bool click, UnityEngine.InputSystem.Keyboard kb)
         {
-            if (_coverPupil == null) return;
+            if (_face == null) return;
             Vector2 c = new Vector2(CoverEyeX, CoverEyeY), d = m - c;
-            bool over = d.magnitude < 205f; // tout le soleil de la couverture
+            bool over = d.magnitude < CoverEyeRadius; // tout le soleil de la couverture
             if (over != _eyeHover) { _eyeHover = over; if (over) Sfx.Varied("survol", 0.4f, 0.08f); }
-            Vector2 off = d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(34f, d.magnitude * 0.06f) : Vector2.zero;
-            Local(_coverPupil.rectTransform, 640f - CoverW * 0.5f + off.x, 372f - CoverH * 0.5f + off.y * 0.35f, 160, 160);
+            Vector2 off = d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(30f, d.magnitude * 0.06f) : Vector2.zero;
+            _pupilOff = new Vector2(off.x, off.y * 0.35f) / ClosedScale; // à l'écran, puis en pixels du livre
             if (Time.time > _coverNextBlink) { _coverBlinkUntil = Time.time + 0.12f; _coverNextBlink = Time.time + UnityEngine.Random.Range(5f, 8f); }
-            float open = Time.time < _coverBlinkUntil ? 0.12f : 1f, wide = over ? 1.1f : 1f;
-            _coverPupil.rectTransform.localScale = new Vector3(wide, open * wide, 1f);
+            _pupilOpen = Time.time < _coverBlinkUntil ? 0.12f : 1f;
+            _pupilWide = over ? 1.1f : 1f;
+            if (_facePupil != null) PlacePupil();
             if (_coverHint != null) _coverHint.alpha = over ? 1f : 0.55f + 0.3f * Mathf.Sin(Time.time * 2.2f);
             bool enter = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
             if ((click && over) || enter) OpenBook(false);

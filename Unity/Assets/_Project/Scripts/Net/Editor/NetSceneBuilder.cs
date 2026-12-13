@@ -89,6 +89,10 @@ namespace Deck.Net.Editor
             PlayerSettings.defaultScreenHeight = 900;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.visibleInBackground = true;
+            // Loïc, le 12 décembre : « il faut enlever le Made with Unity au début du jeu » (facultatif depuis Unity 6, même en Personal)
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            SetGameIcon();
             Directory.CreateDirectory(Path.GetDirectoryName(BuildExe));
             var options = new BuildPlayerOptions
             {
@@ -103,6 +107,29 @@ namespace Deck.Net.Editor
             BuildReport report = BuildPipeline.BuildPlayer(options);
             Debug.Log("[BUILD] " + report.summary.result + " · " + report.summary.totalErrors + " erreur(s) · " + (report.summary.totalSize / (1024 * 1024)) + " Mo · " + BuildExe);
             if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
+        private const string IconDir = "Assets/_Project/Art/Icone/";
+        private static readonly int[] IconSizes = { 1024, 512, 256, 128, 64, 48, 32, 16 };
+
+        /// <summary>L'icône de l'exe, de la barre des tâches et de la fenêtre (Loïc : « une icône spécifique au jeu, pas le truc de base
+        /// d'Unity ») : le soleil de la couverture du Livre et son œil vivant, dessinés à chaque taille (Art/Icone/icone_*.png,
+        /// Docs/maquette-vfx/curseur/Icone.cs ; 64 px et moins redessinées plus simples). Unity en fait l'icône de l'exe.</summary>
+        private static void SetGameIcon()
+        {
+            var target = UnityEditor.Build.NamedBuildTarget.Standalone;
+            int[] sizes = PlayerSettings.GetIconSizes(target, IconKind.Any);
+            var icons = new Texture2D[sizes.Length];
+            int found = 0;
+            for (int i = 0; i < sizes.Length; i++)
+            {
+                int want = sizes[i];
+                int best = IconSizes.OrderBy(s => s >= want ? s - want : 100000 + want - s).First();   // la taille dessinée juste au-dessus
+                icons[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "icone_" + best + ".png");
+                if (icons[i] != null) found++;
+            }
+            PlayerSettings.SetIcons(target, icons, IconKind.Any);
+            Debug.Log("[BUILD] icône du jeu : " + found + " / " + sizes.Length + " tailles (" + string.Join(", ", sizes) + ") ; écran Unity au lancement : " + PlayerSettings.SplashScreen.show);
         }
     }
 }

@@ -468,20 +468,16 @@ namespace Deck.UI
                     t.raycastTarget = true;
                     TipOnText(t.rectTransform, "Tes bonus", notes);
                 }
-                if (c.announcing && c.bossVeil)
-                {
-                    // Les Yeux du Hibou (carte d'hôte, 12 décembre) : ce tour, tout ce qu'il pose est caché d'office, le bouton le dit
-                    Button vb = KitButton(_finalRt, "bouton_jaune", "TOUT FACE CACHÉE", 1700, 822, 270, 54, 15, UiKit.Ink, null);
-                    vb.interactable = false;
-                    vb.name = "Face cachée (les Yeux)";
-                    TipOnText((RectTransform)vb.transform, "Les Yeux", "Ce tour, toutes les cartes que tu poses sont cachées d'office : la table n'en voit que le dos.");
-                    DebugBossVeilShown = true;
-                }
-                else if (c.announcing && c.bossHiddenLeft > 0)
+                // Les Yeux du Hibou (carte d'hôte) : ce tour, tout ce qu'il pose est caché d'office. Le bouton grisé « TOUT FACE CACHÉE » qui
+                // le disait est parti (Loïc, 13 décembre : « ça, ça sert à rien, enlève ») : les cartes posées montrent leur dos, ça suffit.
+                // La règle reste ; le choix « FACE CACHÉE : OUI / NON » ne se montre que quand il y a vraiment un choix.
+                DebugFaceDownButton = "";
+                if (c.announcing && !c.bossVeil && c.bossHiddenLeft > 0)
                 {
                     Button hb = KitButton(_finalRt, _bossHidden ? "bouton_jaune" : "bouton_sombre", _bossHidden ? "FACE CACHÉE : OUI" : "FACE CACHÉE : NON",
                         1700, 822, 270, 54, 15, _bossHidden ? UiKit.Ink : UiKit.Cream, () => { _bossHidden = !_bossHidden; RenderFlow(_v, null, false); });
                     hb.name = "Face cachée";
+                    DebugFaceDownButton = _bossHidden ? "FACE CACHÉE : OUI" : "FACE CACHÉE : NON";
                 }
                 // la Révélation : c'est sa propre forme démoniaque qu'il tient, pas Melchisédech
                 string holds = InRevelation(f) ? "Tu t'es révélé." : "Tu tiens Melchisédech.";
@@ -528,8 +524,8 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>Pour le test : le bouton « TOUT FACE CACHÉE » des Yeux a été montré ; le dernier panneau du duel.</summary>
-        public bool DebugBossVeilShown;
+        /// <summary>Pour le test : le bouton « face cachée » du dernier combat dessiné à l'instant (vide : aucun) ; le dernier panneau du duel.</summary>
+        public string DebugFaceDownButton = "";
         public string DebugDuelPanel = "";
 
         /// <summary>
@@ -606,6 +602,7 @@ namespace Deck.UI
             ClearNotice();
             _noticeShownId = f.notice.id;
             _noticeShownSeat = seat;
+            _noticeFlow = f;
             DrawNoticeV2(seat, f.notice);
         }
 
@@ -697,7 +694,7 @@ namespace Deck.UI
             _vocalT = null;
             _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
-            if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); }
+            if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); TrimReset(); }
             if (_arriveKey.Length > 0 && !_arriveKey.StartsWith(phase.ToString(), StringComparison.Ordinal)) _arriveKey = ""; // l'entrée en marchant d'un lieu (CombatScreen.Walk.cs) se rejoue à la prochaine visite
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }

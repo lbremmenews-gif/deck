@@ -1,10 +1,15 @@
 // Le menu principal est le Livre (demande de Loïc, 12 décembre : « je voudrais que l'écran du menu principal soit le livre, qu'on clique
 // sur l'œil pour ouvrir le livre et qu'on choisisse si on veut jouer seul ou à plusieurs »). Le livre est celui des films (cinematiques/
 // livre.js : couverture bleue, double filet d'or, coins d'or à clou rouge, soleil, œil rouge au milieu, MELCHISEDEC en or).
+// Puis, le soir du 12 : « quand on clique sur l'œil il faut qu'il s'ouvre comme un livre pour arriver sur le menu ». Le livre fermé a donc
+// la taille d'UNE page du livre ouvert : sa couverture est la moitié droite du cadre (de x 960 à 1908, de y 12 à 1068), elle tourne autour
+// du dos (x 960) et se pose à gauche, où son revers devient la page de gauche.
 //   node livremenu.js <dossier Resources d'Unity> [dossier des maquettes]
-// Écrit : Decors/menu_table.jpg (la table où le livre est posé, 1920 x 1080), Ui/livre_couverture.png (le livre fermé, 1300 x 900, fond
-// transparent, l'œil sans sa pupille : elle est vivante dans le jeu), Ui/livre_pupille.png (160 x 160), Decors/livre_ouvert.png (le cadre
-// du livre ouvert, 1920 x 1080, transparent au milieu : il se pose sur l'image de l'écran de démarrage, qui devient sa double page).
+// Écrit : Decors/menu_table.jpg (la table où le livre est posé, 1920 x 1080), Ui/livre_couverture.png (le plat de la couverture, 948 x 1056,
+// fond transparent, l'œil sans sa pupille : elle est vivante dans le jeu), Ui/livre_tranche.png (l'épaisseur du livre fermé : le bloc des
+// pages et le carton du dessous qui dépassent à droite et en bas, 980 x 1096, posée au même coin que la couverture), Ui/livre_pupille.png
+// (160 x 160), Decors/livre_ouvert.png (le cadre du livre ouvert, 1920 x 1080, transparent au milieu : il se pose sur l'image de l'écran de
+// démarrage, qui devient sa double page).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname, OUT = process.argv[2], MOCKS = process.argv[3];
 if (!OUT) { console.log('usage : node livremenu.js <Resources> [maquettes]'); process.exit(1); }
@@ -47,15 +52,18 @@ function kit() {
     });
   }
 
-  // ---------- la couverture, comme dans les films
-  const CV = { W: 1300, H: 900, x0: 44, y0: 30, x1: 1236, y1: 826, ex: 640, ey: 372 };
+  // ---------- la couverture, comme dans les films, à la taille d'une page du livre ouvert
+  // FACE : le plat (948 x 1056 ; son coin haut gauche est au point (960, 12) du livre ouvert : le dos est son bord gauche) ; ex, ey : le centre
+  // de l'œil sur le plat ; sun : le rayon du soleil (là où l'on peut cliquer) ; TR : la tranche, posée au même coin.
+  const FACE = { W: 948, H: 1056, ex: 489, ey: 446, sun: 236, k: 0.88, title: 56 };
+  const TR = { W: 980, H: 1096 };
   function coverArt(x, r, x0, y0, x1, y1, ex, ey, o) {
     o = o || {};
-    const w = x1 - x0, h = y1 - y0;
+    const w = x1 - x0, h = y1 - y0, k = o.k || 1;
     sh(x, r, rect(x0, y0, x1, y1), BLUE, 0, null, 2);
     // le cuir : plus sombre vers les bords, un peu de matière
     x.save(); K.wobblyPath(x, rect(x0, y0, x1, y1), K.rnd(5), 2, true); x.clip();
-    const g = x.createRadialGradient(ex, ey, 120, ex, ey, w * 0.75); g.addColorStop(0, 'rgba(120,160,230,0.22)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,10,30,0.45)'); x.fillStyle = g; x.fillRect(x0, y0, w, h);
+    const g = x.createRadialGradient(ex, ey, 120, ex, ey, Math.max(w, h) * 0.75); g.addColorStop(0, 'rgba(120,160,230,0.22)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,10,30,0.45)'); x.fillStyle = g; x.fillRect(x0, y0, w, h);
     if (window.__papier) { x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.55; x.drawImage(window.__papier, x0, y0, w, h); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
     // le dos : une bande plus sombre à gauche, ses nerfs
     const sp = x.createLinearGradient(x0, 0, x0 + 70, 0); sp.addColorStop(0, 'rgba(8,10,30,0.55)'); sp.addColorStop(0.7, 'rgba(8,10,30,0.18)'); sp.addColorStop(1, 'rgba(8,10,30,0)'); x.fillStyle = sp; x.fillRect(x0, y0, 70, h);
@@ -66,26 +74,28 @@ function kit() {
     sh(x, r, rect(x0 + m1 + 34, y0 + m1, x1 - m1, y1 - m1), null, 8, GOLD, 1.4);
     sh(x, r, rect(x0 + m2 + 34, y0 + m2, x1 - m2, y1 - m2), null, 3, GOLD, 1);
     // les coins d'or à clou rouge
+    const cs = o.corner || 138;
     [[x0, y0, 1, 1], [x1, y0, -1, 1], [x1, y1, -1, -1], [x0, y1, 1, -1]].forEach(q => {
-      sh(x, r, [[q[0], q[1]], [q[0] + q[2] * 138, q[1]], [q[0], q[1] + q[3] * 138]], GOLD, 5, INK, 1.2);
-      K.blob(x, r, q[0] + q[2] * 40, q[1] + q[3] * 40, 11, 11, RED, 3.5);
+      sh(x, r, [[q[0], q[1]], [q[0] + q[2] * cs, q[1]], [q[0], q[1] + q[3] * cs]], GOLD, 5, INK, 1.2);
+      K.blob(x, r, q[0] + q[2] * cs * 0.29, q[1] + q[3] * cs * 0.29, 11, 11, RED, 3.5);
     });
     // le soleil : rayons d'or et de rouge, l'anneau, le disque de nuit
-    for (let k = 0; k < 24; k++) {
-      const a = TAU * k / 24 - Math.PI / 2, l = k % 2 ? 248 : 276, wv = 0.07;
-      sh(x, r, [[ex + Math.cos(a - wv) * 196, ey + Math.sin(a - wv) * 196], [ex + Math.cos(a) * l, ey + Math.sin(a) * l], [ex + Math.cos(a + wv) * 196, ey + Math.sin(a + wv) * 196]], k % 2 ? RED : GOLD, 4, INK, 0.8);
+    for (let i = 0; i < 24; i++) {
+      const a = TAU * i / 24 - Math.PI / 2, l = (i % 2 ? 248 : 276) * k, wv = 0.07;
+      sh(x, r, [[ex + Math.cos(a - wv) * 196 * k, ey + Math.sin(a - wv) * 196 * k], [ex + Math.cos(a) * l, ey + Math.sin(a) * l], [ex + Math.cos(a + wv) * 196 * k, ey + Math.sin(a + wv) * 196 * k]], i % 2 ? RED : GOLD, 4, INK, 0.8);
     }
-    sh(x, r, circ(ex, ey, 200), GOLD, 5, INK, 1.4);
-    sh(x, r, circ(ex, ey, 172), DEEP, 4.5, INK, 1.4);
+    sh(x, r, circ(ex, ey, 200 * k), GOLD, 5, INK, 1.4);
+    sh(x, r, circ(ex, ey, 172 * k), DEEP, 4.5, INK, 1.4);
     // l'œil : l'amande crème et ses cils ; la pupille est posée par le jeu
-    const ew = 128, eh = 70, top = [], bot = [];
-    for (let k = 0; k <= 12; k++) { const t = k / 12, a = Math.PI * t; top.push([ex - ew + 2 * ew * t, ey - Math.sin(a) * eh]); bot.push([ex + ew - 2 * ew * t, ey + Math.sin(a) * eh * 0.9]); }
-    for (let k = 1; k < 8; k++) { const t = k / 8, a = Math.PI * t, px = ex - ew + 2 * ew * t, py = ey - Math.sin(a) * eh, nx = (t - 0.5) * 0.9, l = 20 + Math.sin(a) * 12; ln(x, r, [[px, py - 3], [px + nx * l, py - l]], 4.5, INK, 0.5); }
+    const ew = 128 * Math.max(k, 0.94), eh = 70 * Math.max(k, 0.94), top = [], bot = [];
+    for (let i = 0; i <= 12; i++) { const t = i / 12, a = Math.PI * t; top.push([ex - ew + 2 * ew * t, ey - Math.sin(a) * eh]); bot.push([ex + ew - 2 * ew * t, ey + Math.sin(a) * eh * 0.9]); }
+    for (let i = 1; i < 8; i++) { const t = i / 8, a = Math.PI * t, px = ex - ew + 2 * ew * t, py = ey - Math.sin(a) * eh, nx = (t - 0.5) * 0.9, l = 20 + Math.sin(a) * 12; ln(x, r, [[px, py - 3], [px + nx * l, py - l]], 4.5, INK, 0.5); }
     sh(x, r, top.concat(bot.slice(1, -1)), CREAM, 6, INK, 1);
     if (o.pupil) x.drawImage(pupil(), ex - 80 + (o.lx || 0), ey - 80 + (o.ly || 0));
     // le titre, en or cerné d'encre
     const label = 'MELCHISEDEC'.split('').join(' ');
-    x.save(); x.font = 'bold 72px "SerifB", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 10; x.strokeStyle = INK; x.strokeText(label, ex + 14, y1 - 124); x.fillStyle = GOLD; x.fillText(label, ex + 14, y1 - 124); x.restore();
+    x.save(); x.font = 'bold ' + (o.title || 72) + 'px "SerifB", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 10 * (o.title || 72) / 72; x.strokeStyle = INK;
+    const ty = o.ty === undefined ? y1 - 124 : o.ty, tx = ex + (o.tdx === undefined ? 14 * k : o.tdx); x.strokeText(label, tx, ty); x.fillStyle = GOLD; x.fillText(label, tx, ty); x.restore();
     // le contour du carton
     sh(x, r, rect(x0, y0, x1, y1), null, 6, INK, 2);
   }
@@ -98,17 +108,24 @@ function kit() {
       x.save(); x.globalAlpha = 0.85; K.blob(x, r, 60, 56, 8, 8, CREAM, 0); x.restore();
     });
   }
-  function cover() {
-    const c = CV;
-    return mk(c.W, c.H, x => {
+  // le plat : le carton seul, sans ombre ni tranche (il tourne autour du dos ; ce qui reste sur la table est dessiné à part)
+  function face() {
+    const F = FACE;
+    return mk(F.W, F.H, x => {
       const r = K.rnd(660);
-      // l'ombre du livre sur la table
-      x.save(); x.globalAlpha = 0.6; x.filter = 'blur(16px)'; x.fillStyle = '#050307'; x.fillRect(c.x0 + 10, c.y0 + 26, c.x1 - c.x0 + 30, c.y1 - c.y0 + 36); x.restore();
-      // le bloc des pages : la tranche de droite et celle du bas, puis le carton du dessous qui dépasse
-      sh(x, r, rect(c.x0 + 6, c.y0 + 10, c.x1 + 32, c.y1 + 42), DEEP, 5, INK, 1.6);
-      sh(x, r, rect(c.x0 + 14, c.y0 + 14, c.x1 + 22, c.y1 + 30), EDGE, 4, INK, 1.2);
-      x.save(); x.globalAlpha = 0.5; for (let k = 1; k < 5; k++) { ln(x, r, [[c.x1 + 4 * k + 1, c.y0 + 22], [c.x1 + 4 * k + 2, c.y1 + 26]], 1.3, '#9d927a', 0.5); ln(x, r, [[c.x0 + 26, c.y1 + 5 * k + 1], [c.x1 + 16, c.y1 + 5 * k + 2]], 1.3, '#9d927a', 0.5); } x.restore();
-      coverArt(x, r, c.x0, c.y0, c.x1, c.y1, c.ex, c.ey);
+      // le contour ondule de quelques pixels : il reste dans l'image
+      coverArt(x, r, 4, 4, F.W - 4, F.H - 4, F.ex, F.ey, { k: F.k, title: F.title, ty: F.H - 168, tdx: 4, corner: 126 });
+    });
+  }
+  // l'épaisseur du livre fermé, vue un peu de biais : le bloc des pages et le carton du dessous dépassent à droite et en bas du plat
+  // (même coin que le plat ; ce qui est dessous le plat ne se voit pas)
+  function tranche() {
+    const F = FACE;
+    return mk(TR.W, TR.H, x => {
+      const r = K.rnd(661);
+      sh(x, r, rect(6, 10, F.W + 26, F.H + 34), DEEP, 5, INK, 1.6);
+      sh(x, r, rect(14, 14, F.W + 16, F.H + 22), EDGE, 4, INK, 1.2);
+      x.save(); x.globalAlpha = 0.5; for (let i = 1; i < 5; i++) { ln(x, r, [[F.W - 2 + 4 * i, 22], [F.W - 1 + 4 * i, F.H + 16]], 1.3, '#9d927a', 0.5); ln(x, r, [[26, F.H - 4 + 5 * i], [F.W + 10, F.H - 3 + 5 * i]], 1.3, '#9d927a', 0.5); } x.restore();
     });
   }
 
@@ -149,8 +166,14 @@ function kit() {
   // ---------- maquettes
   const mocks = {
     menu_livre_ferme: () => mk(1920, 1080, x => {
-      x.drawImage(table(), 0, 0); x.drawImage(cover(), 310, 98); x.drawImage(pupil(), 310 + CV.ex - 80 + 14, 98 + CV.ey - 80 + 6);
-      x.fillStyle = 'rgba(239,228,200,0.8)'; x.font = 'italic 24px "Serif", Georgia, serif'; x.textAlign = 'center'; x.fillText('Clique sur l\'œil pour ouvrir le Livre.', 960, 1026);
+      // la pose du jeu (TitleMenu.Book.cs) : échelle 0,82, le coin (960, 12) du livre ouvert en (ClosedOx, ClosedOy - 0,82 * 528)
+      const s = 0.82, ox = 960 - s * 486, oy = 520, X = v => ox + s * (v - 960), Y = v => oy + s * (v - 540);
+      x.drawImage(table(), 0, 0);
+      x.save(); x.globalAlpha = 0.5; x.filter = 'blur(18px)'; x.fillStyle = '#050307'; x.fillRect(X(960) + 8, Y(12) + 14, s * (FACE.W + 30), s * (FACE.H + 40)); x.restore();
+      x.drawImage(tranche(), X(960), Y(12), s * TR.W, s * TR.H);
+      x.drawImage(face(), X(960), Y(12), s * FACE.W, s * FACE.H);
+      x.drawImage(pupil(), X(960 + FACE.ex) - 80 * s + 10, Y(12 + FACE.ey) - 80 * s + 4, 160 * s, 160 * s);
+      x.fillStyle = 'rgba(239,228,200,0.8)'; x.font = 'italic 24px "Serif", Georgia, serif'; x.textAlign = 'center'; x.fillText('Clique sur l\'œil pour ouvrir le Livre.', 960, 1036);
     }),
     menu_livre_ouvert: () => mk(1920, 1080, x => {
       x.fillStyle = PAGE; x.fillRect(0, 0, 1920, 1080); if (window.__titre) x.drawImage(window.__titre, 40, 30, 1840, 1016);
@@ -162,7 +185,7 @@ function kit() {
       ['JOUER SEUL', 'JOUER À PLUSIEURS', 'COLLECTION', 'RÉGLAGES', 'QUITTER'].forEach((w, i) => { x.fillStyle = i ? INK : RED; x.font = 'bold ' + (i ? 34 : 40) + 'px "SerifB", Georgia, serif'; x.fillText(w, cx, 590 + i * 58); });
     }),
   };
-  window.LIVREMENU = { pieces: { menu_table: table, livre_couverture: cover, livre_pupille: pupil, livre_ouvert: openFrame }, mocks, CV };
+  window.LIVREMENU = { pieces: { menu_table: table, livre_couverture: face, livre_tranche: tranche, livre_pupille: pupil, livre_ouvert: openFrame }, mocks, FACE, TR };
 }
 
 (async () => {
@@ -184,8 +207,9 @@ function kit() {
   await save('menu_table', path.join(D, 'menu_table.jpg'), 'image/jpeg', 0.9); meta(path.join(D, 'menu_table.jpg'), path.join(D, 'scene_champ.jpg.meta'));
   await save('livre_ouvert', path.join(D, 'livre_ouvert.png'), 'image/png'); meta(path.join(D, 'livre_ouvert.png'), path.join(D, 'livre_marges.png.meta'));
   await save('livre_couverture', path.join(U, 'livre_couverture.png'), 'image/png'); meta(path.join(U, 'livre_couverture.png'), path.join(U, 'porte_neon.png.meta'));
+  await save('livre_tranche', path.join(U, 'livre_tranche.png'), 'image/png'); meta(path.join(U, 'livre_tranche.png'), path.join(U, 'porte_neon.png.meta'));
   await save('livre_pupille', path.join(U, 'livre_pupille.png'), 'image/png'); meta(path.join(U, 'livre_pupille.png'), path.join(U, 'porte_neon.png.meta'));
-  console.log('4 pièces ; œil de la couverture : ' + JSON.stringify(await p.evaluate(() => window.LIVREMENU.CV)));
+  console.log('5 pièces ; le plat de la couverture : ' + JSON.stringify(await p.evaluate(() => window.LIVREMENU.FACE)));
   if (MOCKS) {
     fs.mkdirSync(MOCKS, { recursive: true });
     for (const m of await p.evaluate(() => Object.keys(window.LIVREMENU.mocks))) { const d = await p.evaluate(m => window.LIVREMENU.mocks[m]().toDataURL('image/jpeg', 0.9), m); fs.writeFileSync(path.join(MOCKS, m + '.jpg'), Buffer.from(d.split(',')[1], 'base64')); }

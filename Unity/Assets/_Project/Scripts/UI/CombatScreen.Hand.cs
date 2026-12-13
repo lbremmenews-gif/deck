@@ -167,7 +167,7 @@ namespace Deck.UI
                     {
                         int target = l.targetId;
                         if (target < 0) return l.vfx == "enferme";
-                        SpawnStrike("doigt", target, at, 1f);
+                        SpawnStrike("doigt", target, at, _foeSlotN);
                         At(at + StrikeImpact / StrikeFps, () => { if (Application.isPlaying) { Juice.Shake(l.vfx == "enferme" ? 9f : 5f, 0.25f); Juice.Flash(UiKit.Red, 0.12f, 0.12f); } Sfx.Play("malus", 0.7f); });
                         if (l.vfx == "enferme") Pop(target, "ENFERMÉ", UiKit.Red, null, at + StrikeImpact / StrikeFps, false);
                         return true;

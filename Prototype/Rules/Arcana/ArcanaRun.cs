@@ -444,6 +444,83 @@ namespace Deck.Rules.Arcana
             return true;
         }
 
+        /// « Le Grand Oubli » (bazar de Salem) : le joueur ne garde que les cartes aux places keep, toutes différentes, exactement
+        /// Balance.TrimKeep, son deck en ayant plus. L'ordre du deck est gardé. Faux si la liste ne va pas : rien n'est touché.
+        public bool Trim(int player, IList<int> keep)
+        {
+            HeroLoadout l = Party[player];
+            int n = Catalog.Balance.TrimKeep;
+            if (keep == null || n <= 0 || l.Deck.Count <= n || keep.Count != n) return false;
+            var set = new HashSet<int>();
+            foreach (int i in keep) if (i < 0 || i >= l.Deck.Count || !set.Add(i)) return false;
+            var kept = new List<CardInst>(n);
+            for (int i = 0; i < l.Deck.Count; i++) if (set.Contains(i)) kept.Add(l.Deck[i]);
+            l.Deck.Clear(); l.Deck.AddRange(kept);
+            return true;
+        }
+
+        /// Ce que le Grand Oubli garderait pour ce joueur : la proposition que l'écran coche d'avance, et le choix des robots.
+        /// Les Balance.TrimKeep meilleures cartes, en places du deck, dans l'ordre du deck. Une Malédiction part toujours, une carte louche
+        /// part chez un loyal (le possédé garde les siennes) ; ensuite la rareté, l'amélioration, son style, une Mention. Il garde au moins
+        /// TrimMinAttacks attaques et TrimMinGuards parades quand il en a. Vide si le deck n'a pas plus de TrimKeep cartes.
+        public List<int> TrimHint(int player)
+        {
+            HeroLoadout l = Party[player];
+            int n = Catalog.Balance.TrimKeep;
+            var r = new List<int>();
+            if (n <= 0 || l.Deck.Count <= n) return r;
+            string style = StyleOf(player);
+            bool poss = player == Possessed;
+            int Score(CardInst c)
+            {
+                ArcanaCard d = c.Def;
+                if (d.Kind == CardKind.Malediction) return -1000;
+                if (d.Louche && !poss) return -500;
+                int s;
+                switch (d.Rarity)
+                {
+                    case Rarity.Depart: s = 0; break;
+                    case Rarity.Commune: s = 20; break;
+                    case Rarity.PeuCommune: s = 30; break;
+                    case Rarity.Rare: case Rarity.Atout: s = 40; break;
+                    case Rarity.Legendaire: s = 60; break;
+                    case Rarity.Mythique: s = 70; break;
+                    default: s = 25; break;
+                }
+                if (c.Up) s += 15;
+                if (style != null && d.InStyle(style)) s += 25;
+                if (c.Mention != null) s += 8;
+                if (d.Kind == CardKind.Pouvoir) s += 5;
+                return s;
+            }
+            List<int> order = Enumerable.Range(0, l.Deck.Count).OrderByDescending(i => Score(l.Deck[i])).ThenBy(i => i).ToList();
+            var keep = new HashSet<int>(order.Take(n));
+            // une main jouable : assez d'attaques et de parades, prises dans le reste, à la place des cartes gardées les moins bonnes d'un autre genre
+            foreach (var (kind, min) in new[] { (CardKind.Attaque, TrimMinAttacks), (CardKind.Parade, TrimMinGuards) })
+            {
+                int have = keep.Count(i => l.Deck[i].Def.Kind == kind);
+                foreach (int add in order.Where(i => !keep.Contains(i) && l.Deck[i].Def.Kind == kind && Score(l.Deck[i]) > -500).ToList())
+                {
+                    if (have >= min) break;
+                    int drop = -1;
+                    for (int q = order.Count - 1; q >= 0 && drop < 0; q--)
+                    {
+                        int i = order[q];
+                        CardKind k = l.Deck[i].Def.Kind;
+                        if (!keep.Contains(i) || k == kind) continue;
+                        if (k == CardKind.Attaque && keep.Count(j => l.Deck[j].Def.Kind == CardKind.Attaque) <= TrimMinAttacks) continue;
+                        if (k == CardKind.Parade && keep.Count(j => l.Deck[j].Def.Kind == CardKind.Parade) <= TrimMinGuards) continue;
+                        drop = i;
+                    }
+                    if (drop < 0) break;
+                    keep.Remove(drop); keep.Add(add); have++;
+                }
+            }
+            r.AddRange(keep.OrderBy(i => i));
+            return r;
+        }
+        public const int TrimMinAttacks = 6, TrimMinGuards = 5;
+
         public bool Upgrade(int player, int deckIndex)
         {
             CardInst c = Party[player].Deck[deckIndex];

@@ -45,7 +45,7 @@ namespace Deck.Rules.Flow
         VoteEvent = 6,    // a = option, ou joueur désigné, ou -1 pour « rien à déclarer »
         ExtraBallot = 7,  // possédé seulement, votes secrets qui le permettent
         HotelAction = 8,  // a = 1 : améliorer la carte b du deck (le soin est donné en arrivant)
-        Buy = 9,          // a = index de l'article ; b = index de la carte du deck si l'article en demande une
+        Buy = 9,          // a = index de l'article ; b = index de la carte du deck si l'article en demande une ; « Le Grand Oubli » : pts = les places des cartes gardées
         HotelReady = 10,
         Accuse = 11,      // a = joueur accusé, -1 pour s'abstenir
         BossPlay = 12,    // combat final, celui qui tient Melchisédech : a = index dans sa main, b = héros visé (id d'unité), c = 1 pour face cachée
@@ -83,11 +83,14 @@ namespace Deck.Rules.Flow
         public int a = -1;
         public int b = -1;
         public int c = -1;
-        public int[] pts;          // MapDraw seulement : les points du tracé
+        public int[] pts;          // MapDraw : les points du tracé ; Buy du « Grand Oubli » : les places des cartes gardées (voir aussi Plant, TakeReward, Depose)
 
         public IntentKind Kind => (IntentKind)kind;
 
         public static FlowIntent Draw(int player, int[] pts) => new FlowIntent { player = player, kind = (int)IntentKind.MapDraw, pts = pts };
+        /// « Le Grand Oubli » au bazar de Salem : shopIndex = l'article (ShopItemV.index), keep = les places des cartes gardées dans view.deck.
+        public static FlowIntent Keep(int player, int shopIndex, IEnumerable<int> keep)
+            => new FlowIntent { player = player, kind = (int)IntentKind.Buy, a = shopIndex, pts = keep == null ? null : new List<int>(keep).ToArray() };
 
         public static FlowIntent Of(int player, IntentKind kind, int a = -1, int b = -1, int c = -1)
             => new FlowIntent { player = player, kind = (int)kind, a = a, b = b, c = c };
@@ -440,6 +443,9 @@ namespace Deck.Rules.Flow
         public string label = "";
         public string text = "";
         public bool allowed = true;
+        /// Une Voix du possédé (CombatV.voiceOptions) : les unités qu'elle peut viser, ids de FoeV.id ou HeroV.id. Vide ailleurs.
+        /// Pour la lancer : UseVoice, a = index, b = l'une de ces cibles.
+        public List<int> targets = new List<int>();
     }
 
     [Serializable]
@@ -590,6 +596,29 @@ namespace Deck.Rules.Flow
         public int id;                    // augmente à chaque nouveau compte rendu : l'écran l'affiche une fois
         public string title = "";
         public List<string> lines = new List<string>();
+        // Le compte rendu d'un vote, à montrer en images plutôt qu'en phrases (Loïc, 12 déc. : « ce genre d'écran avec que du texte est
+        // illisible, rends ça plus simple avec moins de mots ») : vide pour un compte rendu ordinaire, qui garde ses lignes.
+        public List<int> votes = new List<int>();      // la voix de chaque joueur, à patte levée : option, ou joueur nommé (choices vide) ; -1 : rien
+        public List<string> choices = new List<string>(); // les options du vote (vide quand on désigne un joueur)
+        public List<int> tally = new List<int>();      // vote secret : le compte par option, sans dire qui
+        public int focus = -1;                         // le joueur désigné, mis en avant
+        public int winner = -1;                        // l'option qui l'emporte (vote sur des options)
+        public string stamp = "";                      // le tampon posé sur le désigné (« DÉLIVRÉ », « INNOCENT »)
+        public string verdict = "";                    // une phrase courte, en grand
+        public List<GiftV> gifts = new List<GiftV>();  // ce que chacun reçoit, en petites cartes
+        public List<string> rest = new List<string>(); // ce qui reste à dire, en peu de mots
+        public bool HasCard => votes.Count > 0 || tally.Count > 0 || focus >= 0 || gifts.Count > 0 || verdict.Length > 0;
+    }
+
+    /// Un cadeau d'un compte rendu : une relique, une carte (l'Opprobre), des pièces.
+    [Serializable]
+    public sealed class GiftV
+    {
+        public int player = -1;
+        public string kind = "";   // "relique", "carte", "or"
+        public string id = "";
+        public string name = "";
+        public string text = "";
     }
 
     /// Ce que seul le possédé voit, à tout moment : sa bourse, son objectif, sa boutique.
@@ -611,7 +640,7 @@ namespace Deck.Rules.Flow
     public sealed class ShopItemV
     {
         public int index;
-        public string kind = "";          // carte, mention, retrait, fiole, soin (« Une nuit de plus »), secret
+        public string kind = "";          // carte, mention, retrait, grand_oubli (« Le Grand Oubli »), fiole, soin (« Une nuit de plus »), secret
         public string id = "";
         public string name = "";
         public string text = "";
@@ -622,7 +651,9 @@ namespace Deck.Rules.Flow
         public bool rare;                 // fiole rare (deux fois plus chère)
         public bool louche;               // fiole à double tranchant
         public int heal;                  // « Une nuit de plus » (kind soin) : PV rendus
-        public bool full;                 // « Une nuit de plus » : déjà tous ses PV, rien à soigner
+        public bool full;                 // « Une nuit de plus » : déjà tous ses PV, rien à soigner ; « Le Grand Oubli » : le deck n'a pas plus de keep cartes
+        public int keep;                  // « Le Grand Oubli » : le nombre de cartes à garder (20). Achat : Buy, a = index, pts = les places des cartes gardées (view.deck), exactement keep
+        public List<int> keepHint = new List<int>();   // « Le Grand Oubli » : les places que l'écran coche d'avance (le choix des robots) ; le joueur les change à son goût
         public CardV card = new CardV();
     }
 

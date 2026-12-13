@@ -49,6 +49,8 @@ namespace Deck.UI
 
         // HUD
         private TextMeshProUGUI _chapterT, _roundT, _corrT, _journalT, _energyT, _drawT, _discardT, _pioLabel, _defLabel, _endT;
+        /// <summary>Pour le test : le compte d'énergie, écrit dans le soleil (bas à gauche).</summary>
+        public TextMeshProUGUI DebugEnergyText;
         private Image _corrFill, _endImg;
         private Button _endBtn;
         private RectTransform _endRt, _powersRt, _journalRt;
@@ -347,10 +349,16 @@ namespace Deck.UI
             _journalT.overflowMode = TextOverflowModes.Ellipsis;
 
             // Énergie au-dessus de la pioche, en bas à gauche ; défausse en bas à droite ; fin du tour au-dessus.
+            // Le soleil plus grand (Loïc, 13 décembre : « le 3/3 sort de l'icône du soleil ») : 160 au lieu de 122, et le compte tient
+            // dans le disque crème du milieu (41 % du dessin : 64 px), en se resserrant seul pour « 10/10 ».
             Image orb = Img(_hud, "orbe_energie", "Orbe d'énergie");
-            Place(orb.rectTransform, 163, 890, 122, 122);
-            _energyT = Txt(orb.transform, "", 34, UiKit.Ink, true);
-            UiKit.Stretch(_energyT.rectTransform);
+            Place(orb.rectTransform, 163, 890, 160, 160);
+            _energyT = Txt(orb.transform, "", 32, UiKit.Ink, true);
+            Local(_energyT.rectTransform, 0, 0, 58, 44);
+            _energyT.enableAutoSizing = true; _energyT.fontSizeMin = 12; _energyT.fontSizeMax = 32;
+            _energyT.textWrappingMode = TextWrappingModes.NoWrap;
+            _energyT.margin = Vector4.zero;
+            DebugEnergyText = _energyT;
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
             Place(draw.rectTransform, 62, 1008, 72, 88);
@@ -400,6 +408,7 @@ namespace Deck.UI
             if (LogBatches && newLines != null && newLines.Count > 0) Debug.Log("[LOT] " + newLines.Count + " lignes, " + newLines.Count(l => l.kind == "CardPlayed") + " cartes jouées, " + newLines.Count(l => l.kind == "Damaged") + " dégâts, animé " + animate + (backlog ? " (trop d'un coup : rien n'est rejoué)" : ""));
             if (backlog) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
+            KeepFoeIntents(_v);
             _v = view;
             if (seatChanged) { _finaleUntil = -10f; _lastWasCombat = false; }
             // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
@@ -440,7 +449,9 @@ namespace Deck.UI
             _aim.gameObject.SetActive(combat);
             if (combat)
             {
+                _freshSeat = seatChanged; // les cartes de l'écran d'un autre siège ne gardent pas de place (CombatScreen.Deaths.cs)
                 SyncUnits(view, animate && !seatChanged);
+                _freshSeat = false;
                 SyncHand(view, animate && !seatChanged);
                 UpdateHud(view);
                 if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
@@ -587,6 +598,7 @@ namespace Deck.UI
                     Local(eye.rectTransform, -80, -4, 40, 40);
                     _powersT = _powersBtn.GetComponentInChildren<TextMeshProUGUI>();
                     _powersT.margin = new Vector4(50, 0, 14, 8);
+                    DebugTarget("pouvoirs", _powersBtn.targetGraphic); // lot VX
                 }
                 _powersT.text = "POUVOIRS  ·  " + v.traitorCharges;
                 _powersBtn.interactable = v.canUsePower;
@@ -675,6 +687,8 @@ namespace Deck.UI
             public int shownHp = -1, deferredHp = -1, shownBlock = -1, deferredBlock = -1;
             public string vfxClass;
             public bool mine, dead;
+            // sur la moitié droite de la table (les anges ; le révélé sur son propre écran, en duel) : la carte regarde vers la gauche
+            public bool right;
             // la chute du héros (CombatScreen.HeroFall.cs) : couché ou non, heure de la chute et du redressement, croix sur les yeux
             public bool fallen, fallForced;
             public float fallStart = -100f, riseStart = -100f;
@@ -706,6 +720,11 @@ namespace Deck.UI
             // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
             // cadre doré de la mienne compris (il dépasse de 12 de chaque côté). Moins de trois alliés : ils restent serrés contre la mienne.
             const float feetY = 690f;
+            // La Révélation en duel, sur l'écran du révélé : il se tient à droite, du côté des ennemis (comme Melchisédech au combat
+            // final), et les ombres des trois autres à gauche, là où la table voit ses héros (retour de Loïc du 13 décembre :
+            // « pourquoi je suis à gauche quand je me révèle ? »). La table, elle, le voit déjà à droite : son corps est son seul ennemi.
+            bool rogueView = RogueSideView(v);
+            DebugRogueRight = rogueView;
             var heroes = v.heroes.Where(h => h.playerId != v.playerId).OrderBy(h => h.playerId).ToList();
             int others = heroes.Count;
             heroes.AddRange(v.heroes.Where(h => h.playerId == v.playerId));
@@ -719,18 +738,21 @@ namespace Deck.UI
                 bool mine = u.playerId == v.playerId;
                 float w = mine ? 232f : otherW, h = w * 1.5625f;
                 float left = mine ? mineX : lastOtherX - (others - 1 - oi++) * otherStep;
+                if (rogueView) left = RogueX - w * 0.5f; // le révélé : à la place du groupe des anges
                 UnitW uw = EnsureUnit(u, "h", w, h, left + w * 0.5f, feetY - h * 0.5f);
                 uw.mine = mine;
+                uw.right = rogueView;
                 uw.feet = feetY;
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
             }
-            // Créatures alliées : petites cartes sur le sol, entre les héros et les anges.
+            // Créatures alliées : petites cartes sur le sol, entre les héros et les anges (chez le révélé : entre lui et les ombres).
             for (int i = 0; i < v.creatures.Count; i++)
             {
                 UnitView u = v.creatures[i];
                 float w = 84f, h = w * 1.5625f;
-                UnitW uw = EnsureUnit(u, "c", w, h, 890f + i * 100f, feetY - h * 0.5f);
+                UnitW uw = EnsureUnit(u, "c", w, h, rogueView ? RogueX - 144f - i * 100f : 890f + i * 100f, feetY - h * 0.5f);
+                uw.right = rogueView;
                 uw.feet = feetY;
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
@@ -749,6 +771,7 @@ namespace Deck.UI
                 float h = w * 1.5625f;
                 float total = n * w + (n - 1) * gap;
                 float x0 = (n <= 3 ? 1510f : 1490f) - total * 0.5f;
+                if (rogueView) x0 = ShadesX - total * 0.5f; // chez le révélé : les ombres des héros loyaux, à gauche
                 for (int i = 0; i < n; i++)
                 {
                     if (foes[i] is UnitW ghost) { ghost.center = new Vector2(x0 + i * (w + gap) + w * 0.5f, feetY - ghost.h * 0.5f); continue; }
@@ -756,6 +779,7 @@ namespace Deck.UI
                     float feet = feetY;
                     float ucx = soloHand ? 1430f : x0 + i * (w + gap) + w * 0.5f; // la Main seule : centrée, quels que soient les anges qui finissent de tomber
                     UnitW uw = EnsureUnit(u, "m", w, h, ucx, feet - h * 0.5f);
+                    uw.right = !rogueView;
                     uw.feet = feet;
                     UpdateUnit(uw, u, animate);
                     CacheDeath(uw);
@@ -804,7 +828,7 @@ namespace Deck.UI
                 DestroyNow(existing.root.gameObject);
                 _unitsById.Remove(u.id);
             }
-            var uw = new UnitW { id = u.id, key = key, hero = kind == "h", monster = kind == "m", creature = kind == "c", w = w, h = h, center = new Vector2(cx, cy) };
+            var uw = new UnitW { id = u.id, key = key, hero = kind == "h", monster = kind == "m", creature = kind == "c", right = kind == "m", w = w, h = h, center = new Vector2(cx, cy) };
             uw.idle = Mathf.Abs((u.name ?? "").GetHashCode() + u.id * 7) % Deck.Vfx.CardFlipbook.IdleFrames;
             uw.root = UiKit.Rect((uw.hero ? "Héros " : uw.monster ? "Ange " : "Créature ") + u.name, _units);
             Place(uw.root, cx, cy, w, h);
@@ -1567,6 +1591,7 @@ namespace Deck.UI
                 if (cancel || _pickCard.root == null) { _pickCard = null; ShowPickPrompt(false); return; }
                 CardW h = HitHand(m);
                 _hover = h != _pickCard ? h : null;
+                if (_hover != null) GameCursor.Over();
                 if (up && _hover != null)
                 {
                     CardW pc = _pickCard; int t = _pickTarget, chosen = _hover.data.instanceId;
@@ -1582,6 +1607,7 @@ namespace Deck.UI
                 ICollection<int> valid = AimTargets();
                 int target = HitUnit(m, valid);
                 _aimHover = target;
+                if (target >= 0) GameCursor.Aim(); // la main d'ange vise : ses rayons rougissent
                 if (_aimByClick ? down : up)
                 {
                     if (target >= 0) ResolveAim(target);
@@ -1592,6 +1618,7 @@ namespace Deck.UI
             }
             if (_drag != null)
             {
+                GameCursor.Hold();
                 if (cancel) { _drag = null; return; }
                 if (up)
                 {
@@ -1604,6 +1631,7 @@ namespace Deck.UI
 
             CardW wasHover = _hover;
             _hover = HitHand(m);
+            if (_hover != null) GameCursor.Over(); // les cartes de la main ne passent pas par l'EventSystem : la main d'ange l'apprend ici
             if (_hover != null && _hover != wasHover) Sfx.Varied("survol", 0.4f, 0.08f);
             if (down && _hover != null) { _press = _hover; _pressAt = m; if (_hover.data.playable) Sfx.Play("carte_prise", 0.7f); }
             if (_press != null && held && (m - _pressAt).magnitude > 18f)
@@ -1637,8 +1665,12 @@ namespace Deck.UI
             if (_aimCard != null) return _aimCard.data.validTargets;
             if (_aimPower >= 0)
             {
-                if (_aimPowerHero < 0) return _v.heroes.Where(h => h.alive).Select(h => h.id).ToList();
-                return _v.monsters.Select(x => x.id).ToList();
+                // Chaque Voix dit ce qu'elle peut viser (règles : OptionV.targets) : un ange pour Murmure, Parjure et Faux pas, un héros
+                // pour Grippe et Maléfice. Avant, toutes visaient des héros (reste du premier prototype) : les règles refusaient Murmure,
+                // Parjure et Faux pas (retour de Loïc du 13 décembre, « Faux pas » : « ça marche pas ça »).
+                OptionView voice = _v.powers.FirstOrDefault(o => o.index == _aimPower);
+                if (voice != null && voice.targets != null) return voice.targets;
+                return Array.Empty<int>();
             }
             return Array.Empty<int>();
         }
@@ -1648,11 +1680,10 @@ namespace Deck.UI
             if (_aimCard != null) { CardW c = _aimCard; CancelAim(); PlayCard(c, target); return; }
             if (_aimPower >= 0)
             {
-                if (_aimPower == 0 && _aimPowerHero < 0) { _aimPowerHero = target; return; } // Murmure : il faut aussi un ange
-                int power = _aimPower, hero = _aimPowerHero;
+                // une seule cible par Voix : a = la Voix, b = l'unité visée (ArcanaAuthority.ToFlow en fait UseVoice)
+                int power = _aimPower;
                 CancelAim();
-                if (power == 0) Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, hero, target));
-                else Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, target));
+                Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, target));
             }
         }
 
@@ -1850,11 +1881,17 @@ namespace Deck.UI
             get
             {
                 float now = Now, busy = Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now;
-                // plus de 8 s de retard : une file d'animations restée d'un moment sans rythme ; on repart de maintenant (voir Animate)
-                if (busy > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; busy = 0f; }
+                // trop de retard : une file d'animations restée d'un moment sans rythme ; on repart de maintenant (voir Animate)
+                if (busy > CatchUp) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; _foeFree = now; busy = 0f; }
                 return Mathf.Max(0f, busy);
             }
         }
+        /// <summary>
+        /// Au-delà de tant de secondes d'animations en file, l'écran repart de maintenant. 8 s avant le 13 décembre : depuis que les anges
+        /// frappent l'un après l'autre, le tour de quatre anges qui frappent toute la table peut en durer une quinzaine, et le rattrapage
+        /// le coupait en deux (la suite partait par-dessus).
+        /// </summary>
+        private const float CatchUp = 20f;
         /// <summary>Tests : cartes d'un autre héros dont l'action a été lancée à l'écran ; suites de coups d'anges lancées.</summary>
         public int DebugAllyActs, DebugAngelActs;
         /// <summary>Tests (lot S) : heure d'écran (Now) de la dernière carte d'un autre héros montrée, et du premier coup d'ange montré
@@ -1874,20 +1911,66 @@ namespace Deck.UI
             // L'écran a pris du retard (beaucoup de lots reçus sans que le temps passe : robots sans rythme, retour sur un siège) :
             // il ne rattrape pas des minutes d'animations en file, il repart de maintenant. Sinon les robots, qui attendent l'écran,
             // ne jouaient plus qu'un geste toutes les 6 s (test au clic complet : « écran occupé 1683 s »).
-            if (Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; }
-            float cursor = Mathf.Max(now, _lastHitAt - 0.3f);
+            if (Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now > CatchUp) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; _foeFree = now; }
+            // ce qui vient d'un autre attend aussi la fin du moment du dernier ennemi (sa pause comprise)
+            float cursor = Mathf.Max(Mathf.Max(now, _lastHitAt - 0.3f), _foeFree);
             float hit = now;
             int lastMonster = -1, lastHero = -1;
+            float duelFrom = now; // le début du moment de l'adversaire en cours, en duel
             int li = -1;
             StrikeSeq seq = null;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
             List<EventLine> famWait = null; // coups pris par un familier : ils attendent le coup de l'ange qui les porte (ligne Damaged suivante)
+            // Le tour des anges (de « MonsterTurn » à « RoundStarted ») : un ennemi à la fois. Chacun a son moment (il sort du voile, joue
+            // son geste), le suivant attend la fin du précédent et une petite pause ; ses armure, force, soins, malédictions aussi.
+            bool foeTurn = false, foeTurnSeen = false;
+            int slotActor = NoFoeActor;
+            string slotGuess = null;
+            var foeActed = new HashSet<int>();
             foreach (EventLine l in lines)
             {
                 li++;
                 float feelAt = now;
+                if (l.kind == "RoundStarted" || l.kind == "Victory" || l.kind == "Defeat") foeTurn = false;
+                if (l.kind == "CardPlayed" && !IsFoeUnit(l.sourceId)) foeTurn = false;
+                if (foeTurn && l.kind != "Damaged" && l.kind != "CardPlayed")
+                {
+                    int actor = FoeActorOf(l, foeActed, out string guess);
+                    bool sameGuess = guess != null && guess == slotGuess;
+                    if (actor != NoFoeActor && actor != slotActor && !sameGuess)
+                    {
+                        float st = FoeSlotStart(now, cursor);
+                        bool stunned = l.kind == "Stunned";
+                        int kind = l.kind == "Blocked" ? 1 : 2;
+                        float until = st + (stunned ? 0.9f : hitDelay + 0.55f);
+                        if (actor >= 0)
+                        {
+                            int a = actor;
+                            At(st, () => { Lift(a, until); if (!stunned) { StartAttack(a, Now); Act(a, kind); } });
+                        }
+                        if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = st; DebugFirstAngelRound = _v.round; }
+                        hit = stunned ? st + 0.3f : st + hitDelay;
+                        DimFoeSlot(st, until);
+                        NoteFoeSlot(actor, st, until, false);
+                        _foeSlotN++;
+                        _foeFree = until + FoePause;
+                        cursor = Mathf.Max(cursor, _foeFree);
+                        slotActor = actor; slotGuess = guess; lastMonster = actor; lastHero = -1; seq = null;
+                        if (actor >= 0) foeActed.Add(actor);
+                        DebugFoeOtherActs++;
+                    }
+                }
+                if (foeTurn) feelAt = Mathf.Max(hit, now);
                 switch (l.kind)
                 {
+                    case "MonsterTurn":
+                        foeTurn = true; foeTurnSeen = true;
+                        slotActor = NoFoeActor; slotGuess = null; foeActed.Clear();
+                        feelAt = FoeSlotStart(now, cursor); // le souffle du tour des anges, quand le premier prend son moment
+                        break;
+                    case "RoundStarted":
+                        if (foeTurnSeen) feelAt = Mathf.Max(hit, _foeFree - FoePause); // « début du tour » après le dernier ange, pas pendant ses coups
+                        break;
                     case "CardPlayed":
                     {
                         // Rythme : 0,45 s entre deux cartes d'un même héros (les actions se chevauchent), un peu plus quand la main change.
@@ -1898,20 +1981,33 @@ namespace Deck.UI
                         // tombaient presque ensemble (retour bêta du 9 décembre).
                         if (src >= 0 && _unitsById.TryGetValue(src, out UnitW foeCard) && foeCard.monster && ActKindAt(lines, li) == 0)
                         {
-                            seq = null; lastMonster = -1; lastHero = -1;
+                            seq = null; lastMonster = -1; lastHero = -1; slotActor = NoFoeActor; slotGuess = null; // chaque carte de l'ennemi a son moment
                             DebugFoeCards++;
                             break;
                         }
                         // Ma carte part tout de suite, même si les cartes des autres ou les coups des anges sont encore en train d'être montrés.
                         bool mine = _v != null && src >= 0 && src == _v.myUnitId;
-                        float start = mine ? Mathf.Max(now, _myCardNext) : Mathf.Max(now, cursor);
+                        bool foeCardHere = src >= 0 && _unitsById.TryGetValue(src, out UnitW byFoe) && byFoe.monster;
+                        float start = mine ? Mathf.Max(now, _myCardNext) : foeCardHere ? FoeSlotStart(now, cursor) : Mathf.Max(now, cursor);
                         if (mine) _myCardNext = start + 0.3f;
-                        else if (!(_unitsById.TryGetValue(src, out UnitW byFoe) && byFoe.monster)) { DebugLastAllyStart = Mathf.Max(DebugLastAllyStart, start); DebugLastAllyRound = _v.round; } // une carte sans coup de Melchisédech n'est pas une carte de robot
+                        else if (!foeCardHere) { DebugLastAllyStart = Mathf.Max(DebugLastAllyStart, start); DebugLastAllyRound = _v.round; } // une carte sans coup de Melchisédech n'est pas une carte de robot
                         int ak = ActKindAt(lines, li);
                         bool bless = ak != 0 && BlessesAlly(lines, li, src);
                         At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
                         cursor = mine ? Mathf.Max(cursor, start + 0.3f) : start + (src == lastHero ? 0.45f : 0.7f);
+                        if (foeCardHere)
+                        {
+                            // une carte d'ennemi sans coup (armure, pouvoir) : son moment à elle, comme un ange, avant la suivante
+                            float until = hit + 0.55f;
+                            At(start, () => Lift(src, until));
+                            DimFoeSlot(start, until);
+                            NoteFoeSlot(src, start, until, false);
+                            _foeSlotN++;
+                            _foeFree = until + FoePause;
+                            cursor = Mathf.Max(cursor, _foeFree);
+                            slotActor = src; slotGuess = null; foeActed.Add(src);
+                        }
                         ResetHeroHits(hit);
                         lastHero = src;
                         lastMonster = -1;
@@ -1921,23 +2017,65 @@ namespace Deck.UI
                     {
                         bool fromMonster = l.sourceId >= 0 && (_v.monsters.Any(x => x.id == l.sourceId) || FoeView(l.sourceId) != null || (_unitsById.TryGetValue(l.sourceId, out UnitW striker) && striker.monster));
                         bool onHeroCard = _unitsById.TryGetValue(l.targetId, out UnitW struck) && !struck.monster;
+                        if (fromMonster && onHeroCard && !string.IsNullOrEmpty(l.hit))
+                        {
+                            // La Révélation en duel : un héros en frappe un autre (le révélé chez la table, l'ombre d'un héros loyal chez le
+                            // révélé). Ses coups se dessinent comme ceux des héros, avec la planche de sa carte (Hits/touche_<nom>, dans le sens
+                            // du coup), plus comme les coups de la Main du Paradis (retour de Loïc du 13 décembre : « pourquoi c'est des attaques
+                            // de main sur mon personnage qui est révélé ? il faut les animations des attaques des joueurs »). Chaque carte a son moment.
+                            if (l.sourceId != lastMonster)
+                            {
+                                float st = FoeSlotStart(now, cursor);
+                                int src = l.sourceId;
+                                hit = st + hitDelay;
+                                At(st, () => { StartAttack(src, Now); Act(src, 0); });
+                                ResetHeroHits(hit);
+                                duelFrom = st;
+                                _foeSlotN++;
+                                if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = st; DebugFirstAngelRound = _v.round; }
+                                DebugDuelActs++;
+                                lastMonster = src; slotActor = src; slotGuess = null; foeActed.Add(src);
+                                lastHero = -1; seq = null;
+                            }
+                            float th = ScheduleHeroHit(l, hit, false);
+                            if (famWait != null) FlushFamiliarHits(famWait, l.targetId, th); // le familier recule et porte le chiffre à l'impact
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, th, true, l.amount, true);
+                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(th, () => WoundVfx(hid)); }
+                            float until = th + (HitFrames - HitImpact) / HitFps; // la fin de la planche
+                            Lift(l.sourceId, until);
+                            DimFoeSlot(duelFrom, until);
+                            NoteDuelSlot(l.sourceId, duelFrom, until);
+                            _foeFree = Mathf.Max(_foeFree, until + FoePause);
+                            cursor = Mathf.Max(cursor, _foeFree);
+                            DebugDuelHits++;
+                            DebugDuelLastHit = l.hit;
+                            DebugDuelHitAt = th;
+                            feelAt = th;
+                            break;
+                        }
                         if (fromMonster && l.vfx == "coup_ange" && onHeroCard)
                         {
                             // Les coups du Paradis : élan, coup dessiné sur la carte du héros, impact.
                             if (seq == null || seq.src != l.sourceId || l.sourceId != lastMonster)
                             {
-                                seq = BeginStrikes(lines, li, Mathf.Max(now + 0.15f, cursor));
-                                if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = Mathf.Max(now + 0.15f, cursor); DebugFirstAngelRound = _v.round; }
+                                // un ange à la fois : il attend la fin du moment du précédent (et la pause)
+                                float st = FoeSlotStart(now, cursor);
+                                seq = BeginStrikes(lines, li, st);
+                                seq.slot = ++_foeSlotN;
+                                if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = st; DebugFirstAngelRound = _v.round; }
                                 StrikeElanAt(seq);
+                                NoteFoeSlot(seq.src, seq.start, seq.end, true);
+                                _foeFree = seq.end + FoePause;
+                                cursor = Mathf.Max(cursor, _foeFree);
                                 DebugAngelActs++;
                                 lastMonster = l.sourceId;
+                                slotActor = l.sourceId; slotGuess = null; foeActed.Add(l.sourceId);
                                 lastHero = -1;
                             }
                             hit = ScheduleStrike(seq, l);
                             if (famWait != null) FlushFamiliarHits(famWait, l.targetId, hit); // le familier recule et porte le chiffre à l'impact
-                            cursor = Mathf.Max(cursor, seq.lastHit + 0.45f);
                             Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true);
-                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => WoundVfx(hid)); } // blessé : griffures, flaque, encre qui ronge (une à la fois)
                             feelAt = hit;
                             break;
                         }
@@ -1951,18 +2089,25 @@ namespace Deck.UI
                         }
                         if (fromMonster && l.sourceId != lastMonster)
                         {
-                            float start = Mathf.Max(now + 0.15f, cursor);
+                            // un coup d'ennemi sans planche dessinée : il a aussi son moment, après le précédent
+                            float start = FoeSlotStart(now, cursor);
                             int src = l.sourceId;
                             if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = start; DebugFirstAngelRound = _v.round; }
-                            At(start, () => { StartAttack(src, Now); Act(src, 0); });
-                            DebugAngelActs++;
                             hit = start + hitDelay;
-                            cursor = start + 0.8f;
+                            float until = hit + 0.45f;
+                            At(start, () => { Lift(src, until); StartAttack(src, Now); Act(src, 0); });
+                            DimFoeSlot(start, until);
+                            NoteFoeSlot(src, start, until, false);
+                            _foeSlotN++;
+                            _foeFree = until + FoePause;
+                            cursor = Mathf.Max(cursor, _foeFree);
+                            DebugAngelActs++;
                             lastMonster = l.sourceId;
+                            slotActor = src; slotGuess = null; foeActed.Add(src);
                             lastHero = -1;
                         }
                         Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount);
-                        if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                        if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => WoundVfx(hid)); } // blessé : griffures, flaque, encre qui ronge (une à la fois)
                         feelAt = hit;
                         break;
                     }
@@ -2311,7 +2456,7 @@ namespace Deck.UI
         private void ActPose(UnitW uw, float now, out Vector2 off, out float scale, out float halo)
         {
             off = Vector2.zero; scale = 1f; halo = 0f;
-            float dir = uw.monster ? -1f : 1f; // les héros regardent vers la droite, les anges vers la gauche
+            float dir = uw.right ? -1f : 1f; // les héros regardent vers la droite, les anges vers la gauche (en duel, chez le révélé : l'inverse)
             float a = Step(now - uw.actStart);
             if (a >= 0f && a < 1.4f)
             {
@@ -2755,6 +2900,7 @@ namespace Deck.UI
                     _aimByClick = true;
                 });
                 b.interactable = o.allowed;
+                DebugTarget("pouvoir_" + power.index, b.targetGraphic); // lot VX : chaque Voix se clique
                 Center(b, -280f, y);
                 TextMeshProUGUI t = ShadowText(panel, o.text, 18, o.allowed ? UiKit.Cream : ShadowDim, -110f, y - 29f, 520f, 58f, TextAlignmentOptions.MidlineLeft);
                 t.fontSizeMin = 13;

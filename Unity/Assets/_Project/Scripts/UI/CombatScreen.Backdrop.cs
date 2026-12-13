@@ -7,10 +7,12 @@ namespace Deck.UI
 {
     /// <summary>
     /// Les fonds de combat peints (demande de Loïc du 12 décembre : « le fond dans les combats aussi, tout le jeu doit être plus beau »).
-    /// Avant : du papier pâle et un décor au trait presque effacé. Chaque combat a maintenant son lieu peint, comme les lieux des événements :
-    /// Resources/Decors/fond_combat_&lt;rencontre&gt;.jpg (1920 x 1080, Docs/maquette-vfx/fonds.js). L'image porte déjà le décor du combat,
-    /// la feuille claire sous la colonne des autres joueurs, le sol clair où se lisent les PV et l'ombre sous la main : la planche animée
-    /// au trait n'est plus posée par-dessus. Quelques grains passent dans la lumière (BackdropLife). Sans image, l'ancien décor reste.
+    /// Avant : du papier pâle et un décor au trait presque effacé. Chaque combat a maintenant son lieu peint :
+    /// Resources/Decors/fond_combat_&lt;rencontre&gt;.jpg (1920 x 1080). Depuis le 13 décembre (Loïc : « c'est laid… il y a plein de choses
+    /// derrière les cartes »), le combat se joue dans le Livre de l'intro (Docs/maquette-vfx/fondslivre.js) : la double page ouverte sur
+    /// la table, le ciel du lieu peint en haut des pages et dans le pli, rien derrière les cartes, la page nue sous les PV, la main sur la
+    /// table sombre. La planche animée au trait n'est plus posée par-dessus. Quelques grains passent dans la lumière (BackdropLife).
+    /// Sans image, l'ancien décor reste.
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -35,9 +37,20 @@ namespace Deck.UI
             { "La Table Mise", "ch6_a" }, { "La Page Blanche", "ch6_b" }, { "Les Vêtements Vides", "ch6_c" }, { "La Tablée", "ch6_elite" }, { "Melchisédech", "ch6_boss" },
         };
 
+        /// <summary>Tests (lot FD) : impose ce fond au combat à l'écran, quel qu'il soit ; vide : le fond du combat.</summary>
+        public static string DebugForceFightBack = "";
+        /// <summary>Les 33 fonds peints, dans l'ordre du jeu (lot FD).</summary>
+        public static readonly string[] FightBackKeys =
+        {
+            "ch1_a", "ch1_b", "ch1_c", "ch1_elite", "ch1_boss", "ch2_a", "ch2_b", "ch2_c", "ch2_elite", "ch2_boss",
+            "ch3_a", "ch3_b", "ch3_c", "ch3_elite", "ch3_boss", "main", "ch4_a", "ch4_b", "ch4_c", "ch4_elite", "ch4_boss",
+            "ch5_a", "ch5_b", "ch5_c", "ch5_elite", "ch5_boss", "ch6_a", "ch6_b", "ch6_c", "ch6_elite", "ch6_boss", "revelation", "final",
+        };
+
         /// <summary>Le nom du fond peint du combat en cours, vide hors combat.</summary>
         private string FightBackKey()
         {
+            if (DebugForceFightBack.Length > 0) return DebugForceFightBack;
             F.FlowView f = Flow;
             if (f == null || f.combat == null) return "";
             if (InRevelation(f)) return "revelation";

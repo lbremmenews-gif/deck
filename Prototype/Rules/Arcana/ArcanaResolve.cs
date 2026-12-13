@@ -230,6 +230,26 @@ namespace Deck.Rules.Arcana
             }
         }
 
+        /// Les unités qu'une Voix peut viser en ce moment (ids, comme FoeView.Id et HeroView.Id), pour l'écran du possédé :
+        /// un ange vivant pour Murmure et Faux pas, un ange vivant qui porte une Marque pour Parjure, un héros vivant pour Grippe
+        /// et Maléfice. Mêmes conditions que DoVoice (retour de Loïc du 13 décembre : « Faux pas » ne marchait pas, l'écran
+        /// proposait des héros).
+        public List<int> VoiceTargets(ShadowOp op)
+        {
+            switch (op)
+            {
+                case ShadowOp.Murmure:
+                case ShadowOp.FauxPas:
+                    return Foes.Where(f => f.Alive).Select(f => f.Id).ToList();
+                case ShadowOp.Dissonance:
+                    return Foes.Where(f => f.Alive && (f.Marks.Sum() > 0 || f.Tagged.Any(x => x))).Select(f => f.Id).ToList();
+                case ShadowOp.Grippe:
+                case ShadowOp.Malefice:
+                    return Heroes.Where(h => h.Alive).Select(h => h.Id).ToList();
+            }
+            return new List<int>();
+        }
+
         /// Toutes les voix s'annoncent de la même façon, sans auteur : la table ne sait pas si c'est
         /// le possédé ou un monstre.
         private bool DoVoice(ShadowOp op, int targetId)
