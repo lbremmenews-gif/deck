@@ -4652,6 +4652,7 @@ namespace Deck.UI
                 ("les événements", () => BeauEvenements(me)),
                 ("l'enquête", () => BeauEnquete(me)),
                 ("les fins de partie", () => BeauFins(me)),
+                ("le Grand Oubli", () => BeauGrandOubli(me)),
             };
             // « -deck-beau-parties 0,4 » : ne refaire que ces parties (rangs dans la liste ci-dessus), pour reprendre quelques captures
             string[] argv = System.Environment.GetCommandLineArgs(); var only = new HashSet<int>();
@@ -5251,6 +5252,59 @@ namespace Deck.UI
             int s = BeauLoyal(me), other = _c.Authority.Players.First(p => p != s);
             _c.SelectSeat(other); _c.SelectSeat(s);
             return View(s).phase == "Camp" && View(s).flow.hotel != null ? s : -1;
+        }
+
+        /// <summary>Lot BEAU : « Le Grand Oubli » au bazar (demande de Loïc du 12 décembre, 23 h 17). L'article grisé avec un deck de 10 cartes,
+        /// puis, avec 34 cartes, l'article dans la vitrine, le choix (20 gardées d'avance), une carte survolée, une carte oubliée de plus
+        /// (19 / 20, bouton éteint), remise, l'achat au clic, l'article vendu. Parties : « -deck-beau-parties 9 ».</summary>
+        private IEnumerator BeauGrandOubli(int me)
+        {
+            bool b0 = _c.botsForOtherSeats;
+            int s = BeauOpenBazar(me, 43);
+            if (s < 0) { BeauMiss("Grand Oubli : le bazar ne s'ouvre pas (graine 43)"); _c.botsForOtherSeats = b0; yield break; }
+            var game = _c.Authority.Game;
+            yield return BeauCalm(3.0f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
+            var item0 = View(s).flow.hotel.shop.FirstOrDefault(x => x.kind == "grand_oubli");
+            Check(item0 != null && Screen.DebugTrimArticle == (View(s).flow.deck.Count <= 20 ? "plein" : "ok"),
+                "lot BEAU : le Grand Oubli est dans la vitrine du bazar (" + Screen.DebugTrimArticle + ", deck de " + View(s).flow.deck.Count + ")");
+            if (item0 == null) { _c.botsForOtherSeats = b0; yield break; }
+            // un deck de 34 cartes : des cartes de sa classe, comme après une longue partie
+            var l = game.Run.Party[s];
+            var pool = game.Cat.Cards.Values.Where(c => c.ClassId == l.ClassId && !c.Louche && c.Kind != Deck.Rules.Arcana.CardKind.Malediction
+                && c.Rarity != Deck.Rules.Arcana.Rarity.Depart).OrderBy(c => c.Id).ToList();
+            for (int i = 0; l.Deck.Count < 34 && pool.Count > 0; i++) l.Deck.Add(new Deck.Rules.Arcana.CardInst { Def = pool[i % pool.Count], Up = i % 4 == 0 });
+            _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            Check(Screen.DebugTrimArticle == "ok", "lot BEAU : avec 34 cartes, le Grand Oubli s'achète (" + Screen.DebugTrimArticle + ")");
+            yield return B("hotel_bazar_grand_oubli");
+            Vector2 art = Screen.DebugTargetStage("bazar:grand_oubli");
+            yield return BHover("hotel_bazar_grand_oubli_survole", art);
+            yield return Click(art); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            Check(Screen.DebugTrimOpen && Screen.DebugTrimCards == 34 && Screen.DebugTrimKept == 20 && Screen.DebugTrimReady,
+                "lot BEAU : le choix du Grand Oubli s'ouvre, 34 cartes, 20 gardées d'avance (" + Screen.DebugTrimCards + ", " + Screen.DebugTrimKept + ")");
+            yield return B("grand_oubli_choix");
+            var item = View(s).flow.hotel.shop.First(x => x.kind == "grand_oubli");
+            int first = item.keepHint.Count > 0 ? item.keepHint[0] : 0;
+            Vector2 card = Screen.DebugTargetStage("oubli:carte" + first);
+            yield return BHover("grand_oubli_carte_survolee", card);
+            yield return Click(card); yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugTrimKept == 19 && !Screen.DebugTrimReady, "lot BEAU : une carte gardée cliquée part : 19 / 20, le bouton s'éteint (" + Screen.DebugTrimKept + ")");
+            yield return BHover("grand_oubli_19_sur_20", card);
+            yield return Click(Screen.DebugTargetStage("oubli:carte" + first)); yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugTrimKept == 20 && Screen.DebugTrimReady, "lot BEAU : recliquée, elle revient : 20 / 20 (" + Screen.DebugTrimKept + ")");
+            int gold = l.Gold;
+            yield return Click(Screen.DebugTargetStage("oubli:oublier")); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            var after = View(s).flow.hotel.shop.First(x => x.kind == "grand_oubli");
+            Check(after.sold && View(s).flow.deck.Count == 20 && l.Gold == gold - after.price && !Screen.DebugTrimOpen,
+                "lot BEAU : « OUBLIER LES 14 AUTRES » : deck de " + View(s).flow.deck.Count + ", " + (gold - l.Gold) + " pièces, article " + (after.sold ? "vendu" : "pas vendu"));
+            Check(Screen.DebugTrimArticle == "vendu", "lot BEAU : l'article du Grand Oubli passe à « vendu » (" + Screen.DebugTrimArticle + ")");
+            yield return B("hotel_bazar_grand_oubli_vendu");
+            Screen.DebugHotel(0);
+            _c.botsForOtherSeats = b0;
         }
 
         /// <summary>Lot BEAU : les mentions du bazar de Salem (12 décembre : des fiches de papier). Le bazar avec deux fiches, avec une seule,

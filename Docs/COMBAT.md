@@ -3,6 +3,10 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé le 12 décembre vers minuit, à la demande de Loïc (« dans le shop de Salem, permets de réduire son deck à 20 cartes en échange d'une somme d'argent ») :
+
+- **Le Grand Oubli**, au bazar de Salem : pour 150 pièces, on ne garde que 20 cartes de son deck, celles qu'on choisit ; les autres sont oubliées pour de bon. Une fois par passage, seulement si le deck a plus de 20 cartes. L'écran coche 20 cartes d'avance, le joueur change ce qu'il veut. Chez les robots, la table gagne 49 % des parties (45 à 48 % sans) et les decks finissent à 38 cartes environ au lieu de 52 (sections 13 et 16).
+
 Ce qui a changé le 12 décembre, à la demande de Loïc (« le boss final n'est pas assez fort, il faut que ce soit un vrai challenge », « je veux aussi que le boss final ait en plus des cartes qui lui sont propres en fonction de quel héros le contrôle, que ce soit le rat, le poisson, le serpent etc. », « il faut que le héros qui se révèle et qui va affronter les autres joueurs le fasse avec son deck, pas celui de Melchisédech ») :
 
 - **Les cartes d'hôte** : au combat final, Melchisédech ajoute à son jeu trois cartes du héros qu'il porte (deux cartes différentes par héros, 12 en tout). Elles retournent contre la table ce que ce héros savait faire : la Carapace du Crapaud, les doigts du Rat, les yeux du Hibou, les Brûlures du Serpent, les bulles du Poisson, le flair du Chien (section 11).
@@ -650,6 +654,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
   - Conséquence voulue : chaque combat de plus use la table pour de bon. Aller droit à la Porte, c'est arriver frais devant Melchisédech ; se laisser promener par le possédé, c'est arriver à moitié mort.
 - **Argent** : chaque combat gagné donne 20 pièces à chacun (35 pour un élite, 50 pour un boss). Une mention chez le Colporteur coûte 45.
 - **Carole Hotel** : repos (30 % des PV), une carte améliorée (+40 % ou 1 énergie de moins), une mention au Colporteur, et le tribunal.
+- **Le Grand Oubli** (bazar de Salem, demande de Loïc du 12 décembre) : pour 150 pièces, on ne garde que 20 cartes de son deck, celles qu'on choisit ; les autres sont oubliées pour de bon. Une fois par passage, et seulement si le deck a plus de 20 cartes (sinon l'article est grisé). L'écran coche 20 cartes d'avance : jamais une Malédiction, jamais une carte louche chez un loyal (le possédé garde les siennes), puis les plus rares, les améliorées, celles de son style, celles qui ont une mention ; il en garde au moins 6 attaques et 5 parades quand il en a. Le joueur décoche et coche ce qu'il veut, tant qu'il en garde 20. L'ordre du deck ne change pas. « Oublier une carte » (40 pièces, une carte) reste à côté. Réglages : `Balance.TrimKeep` (20), `Balance.TrimPrice` (150) ; les robots l'achètent quand leur deck a au moins 30 cartes (`FlowBot.TrimAt`). Mesures en section 16.
 - **Mentions** (au Colporteur, une par carte) :
 
 | Mention | Effet |
@@ -1143,6 +1148,17 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 ## 16. Équilibrage
 
+**Réglage du 12 décembre vers minuit : le Grand Oubli.** Mêmes parties de robots (`cartejeu 600`, graines 0 et 5000, héros de départ, réglages du 12 décembre ci-dessous). Les robots l'achètent dès que leur deck a 30 cartes et qu'ils peuvent payer, et gardent les 20 cartes que l'écran coche d'avance.
+
+| Prix du Grand Oubli | La table gagne | Achats pour 100 parties | Cartes oubliées à chaque fois | Decks à la fin |
+|---|---|---|---|---|
+| Jamais acheté | 45 et 48 % | 0 | | 52 cartes |
+| 60 pièces | 51 et 52 % | 194 et 205 | 23 | 37 à 38 |
+| 100 pièces | 52 et 51 % | 186 et 193 | 23 | 37 à 38 |
+| **Retenu : 150 pièces** | **49 et 49 %** | 163 et 179 | 24 à 25 | 37 à 39 |
+
+Ce que ces parties disent : un deck ramené à 20 bonnes cartes aide vraiment la table (5 points environ quand le service ne coûte presque rien). À 150 pièces, le prix d'une carte mythique, il coûte à peu près les deux tiers de ce qu'un joueur a en poche en arrivant à l'hôtel (220 pièces en moyenne) : il faut renoncer à des cartes, à une fiole ou à une nuit, et le gain tombe à 2 ou 3 points, ce qui garde le combat final dur. Un joueur passe 0,8 fois par partie au Carole Hotel, et y arrive avec 37 cartes en moyenne. Pour relancer : `GRAND_OUBLI=prix[,gardées]`, `GRAND_OUBLI_DES=n` (seuil des robots, 0 : jamais) ; la ligne « Carole Hotel » du rapport donne les passages, les achats et la taille des decks.
+
 **Réglage du 12 décembre : Melchisédech plus dur, cartes d'hôte, Révélation avec son propre deck.** Parties entières de robots sur la grande carte (`cartejeu 600`), dernier étage de 6 sur 6, trois jeux de graines (`SEEDOFF` 0, 5000, 10000) avec les quatre héros de départ, et trois tablées avec le Poisson et le Chien.
 
 | Réglage | La table gagne | Combat final atteint | La table le gagne | Révélation | La table y survit |
@@ -1240,6 +1256,7 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 
 ## 17. Pour brancher le jeu (fil Unity)
 
+- **Ajout du 12 décembre vers minuit** (le Grand Oubli) : un article de plus au bazar de Salem, `ShopItemV.kind` « grand_oubli » (`id` pareil), avec `keep` (20), `keepHint` (les places de `view.deck` que l'écran coche d'avance, dans l'ordre du deck) et `full` (le deck n'a pas plus de `keep` cartes : article grisé, achat refusé). L'achat : `FlowIntent.Keep(siège, index de l'article, places gardées)`, c'est-à-dire `Buy` avec `a` = l'article et `pts` = exactement `keep` places différentes de `view.deck` ; toute autre liste est refusée sans rien toucher. L'écran : la liste du deck avec des cases à cocher (cochées d'après `keepHint`), un compteur « n / 20 », un bouton qui ne s'allume qu'à 20. Ligne du journal « grand_oubli » pour lui seul (`actor` = lui, `amount` = cartes oubliées). En ligne : `ArcanaAuthority.ToFlow` doit lire `s1` en `pts` pour un `Buy` (jusqu'à 120 places ; `ParsePlaces` s'arrête à 8), et `OnlineGame.ToWire` envoie déjà `pts` dans `s1`. **Écrit dans Unity le 13 décembre** (`UI/CombatScreen.GrandOubli.cs`) : l'article est un paquet de cartes ficelé (`Resources/Ui/grand_oubli`, `Docs/maquette-vfx/oublikit.js`) posé dans la vitrine à la place de la quatrième carte ; le choix montre tout le deck à plat (rangé par genre puis par nom), les cartes oubliées sous une bande rouge « OUBLIÉE », la carte survolée en grand à droite, « Gardées : n / 20 », les boutons « REVENIR AU BAZAR », « OUBLIER LES N AUTRES · 150 PIÈCES » (allumé à 20 tout juste) et « REMETTRE LE CHOIX DE SALEM ». Envoi : `PlayerIntent.Keep` ; `ParsePlaces(s1, 120)` pour un `Buy`. Essai au clic : lot BEAU, partie 9 (`-deck-beau-parties 9`).
 - **Ajouts du 12 décembre** (Révélation en duel, cartes d'hôte) :
   - Révélation : `ArcanaGame.Duel` (null hors Révélation) ; `combat.final` et `combat.iAmBoss` sont faux pendant une Révélation. `CombatV.duel`, `duelRogue` (siège du révélé), `duelRogueTurn` (c'est à lui de jouer). Le révélé reçoit un écran de héros ordinaire : un seul héros (lui, son vrai deck), trois ennemis d'identifiant `ombre_heros` qui portent `FoeV.heroClass` et `heroPlayer` (le héros qu'ils représentent). La table voit un seul ennemi, `revele`, avec `heroClass`. `announcing` est vrai pour le camp qui attend. Journal : `vis = 2` = tout le monde sauf `forPlayer` ; chaque carte jouée d'un camp est montrée à l'autre (clé `duel`, acteur = une ombre ou le corps). Passage de tour : `MonsterTurn` de clé `duel`. `GridV.revealPool` : la réserve de PV, à écrire sur le bouton SE RÉVÉLER ; ligne privée `revelation_regle`. `encounterId` reste `final`.
   - Cartes d'hôte : 12 cartes de Melchisédech d'identifiant `hote_…` (illustrations dans `Resources/CardArt`), ajoutées à sa pioche selon `BossCard.HostClass`. États neufs sur les héros : `gage`, `brulure`, `bulles`, `proie` ; sur lui : `epines`, `glissant`. Intentions : `IntentV.picto` pour les coups propres ; `bossVeil` quand toutes ses cartes du tour sont face cachée. Clés d'effet : `vol_armure`, `gage_heros`, `saisie_heros`, `brulure_heros`, `burn_tick`, `bulle_noire`, `bulle_noire_eclate`, `piquants`, `glissant`, `proie_heros`, `balle`, `armure`, `force`.

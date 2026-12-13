@@ -230,12 +230,12 @@ namespace Deck.Authority
             return pts.Count >= 4 && pts.Count % 2 == 0 ? pts.ToArray() : null;
         }
 
-        /// <summary>« Le Tri » : une courte liste de places, « 3,17 ». Rien de lisible : null (le jeu choisira).</summary>
-        private static int[] ParsePlaces(string s)
+        /// <summary>« Le Tri » : une courte liste de places, « 3,17 » (max : 8 ; le Grand Oubli en envoie une vingtaine). Rien de lisible : null.</summary>
+        private static int[] ParsePlaces(string s, int max = 8)
         {
             if (string.IsNullOrEmpty(s)) return null;
             string[] parts = s.Split(',');
-            if (parts.Length > 8) return null;
+            if (parts.Length > max) return null;
             var r = new int[parts.Length];
             for (int k = 0; k < parts.Length; k++) if (!int.TryParse(parts[k], out r[k]) || r[k] < 0) return null;
             return r;
@@ -265,6 +265,8 @@ namespace Deck.Authority
                         if (fi.Kind == FK.Plant) fi.pts = ParseTriple(i.s1);
                         // « Le Tri » : les cartes que le joueur sort en prenant un paquet (places dans son jeu ou dans le paquet)
                         if (fi.Kind == FK.TakeReward && !string.IsNullOrEmpty(i.s1)) fi.pts = ParsePlaces(i.s1);
+                        // « Le Grand Oubli » : les places des cartes gardées (une vingtaine, jusqu'à 120)
+                        if (fi.Kind == FK.Buy && !string.IsNullOrEmpty(i.s1)) fi.pts = ParsePlaces(i.s1, 120);
                         return fi;
                     }
                 case IntentKind.PlayCard: return FlowIntent.Of(p, FK.PlayCard, i.a, i.b, i.c);
