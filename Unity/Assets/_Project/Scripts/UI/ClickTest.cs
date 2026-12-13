@@ -4721,17 +4721,23 @@ namespace Deck.UI
         /// </summary>
         private IEnumerator LotFonds(int me)
         {
-            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
-            _c.fullGame = false;
+            // Partie complète sur l'ancienne carte : chaque rencontre y porte son lieu (ch1_a…), donc le combat a son propre fond à
+            // retrouver une fois le forçage levé (une partie courte commence par un combat sans lieu peint : le contrôle final échouait).
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame, grand = ArcanaAuthority.GrandMapMode;
+            ArcanaAuthority.GrandMapMode = false;
+            _c.fullGame = true;
             _c.botsForOtherSeats = false;
             _c.NewGame(17);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn))
             {
                 Check(false, "lot FD : un combat commence");
-                _c.botsForOtherSeats = bots; _c.fullGame = full;
+                _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = grand;
                 yield break;
             }
+            var fight = View(me).flow != null ? View(me).flow.combat : null;
+            string fid = fight == null ? "" : fight.final ? "final" : (fight.encounterId ?? "");
+            string own = fid == "ch4_main" || fid == "main_de_dieu" ? "main" : fid == "diable" ? "final" : fid;
             yield return new WaitForSecondsRealtime(2.5f);
             Settle(); Screen.DebugCloseMemory();
             yield return new WaitForSecondsRealtime(0.5f);
@@ -4749,8 +4755,8 @@ namespace Deck.UI
             _c.SelectSeat(me);
             yield return null;
             Check(ok == CombatScreen.FightBackKeys.Length, "lot FD : les " + CombatScreen.FightBackKeys.Length + " fonds de combat se posent chacun sous un combat (" + ok + " posés" + (wrong.Count > 0 ? " ; ratés : " + string.Join(", ", wrong) : "") + ")");
-            Check(Screen.DebugFightBack.Length > 0 && Screen.DebugFightBack != "final", "lot FD : sans le forçage, le combat retrouve son propre lieu (« " + Screen.DebugFightBack + " »)");
-            _c.botsForOtherSeats = bots; _c.fullGame = full;
+            Check(own.Length > 0 && Screen.DebugFightBack == own, "lot FD : sans le forçage, le combat retrouve son propre lieu (« " + Screen.DebugFightBack + " », attendu « " + own + " »)");
+            _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = grand;
         }
 
         /// <summary>Les états écrits sous une carte, tels que l'écran les a posés (« FORCE 2, ENGOURDI 1 »), vide s'il n'y en a pas.</summary>
