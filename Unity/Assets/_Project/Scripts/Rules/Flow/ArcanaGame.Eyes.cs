@@ -17,7 +17,10 @@ namespace Deck.Rules.Flow
     //   - les yeux sont publics (FlowView.eyes) : chacun voit lesquels sont déjà ouverts à cet étage, et lesquels Melchisédech a perdus ;
     //   - le Murmure : une bulle rouge que le possédé seul lit, qui lui souffle le bon œil au bon moment (SecretV.whisper) ;
     //   - un nouvel étage : les yeux se rouvrent (un œil qui n'a pas servi avant la Porte est perdu pour cet étage) ;
-    //   - derrière la Porte d'un étage : un Atout pour chacun (le Conseil n'existe plus).
+    //   - derrière la Porte d'un étage : un Atout pour chacun (le Conseil n'existe plus) ;
+    //   - « Déplacer la Porte », une fois dans la partie (Loïc, 13 décembre au soir : « je veux que le traître ait la possibilité une fois
+    //     de changer l'emplacement de la porte dans la game aussi ») : d'un clic, pendant le vote de direction, la Porte de l'étage part
+    //     loin (GrandMap.FleeDoor). Toute la table le voit, jamais qui ; les annonces tombent et on élit un nouveau Chef.
     // ===================================================================================================
 
     /// Un œil de Melchisédech : pour la page noire du possédé (SecretV.eyes) et pour toute la table (FlowView.eyes, sans ready ni a).
@@ -53,6 +56,7 @@ namespace Deck.Rules.Flow
             "Tu as les trois yeux de Melchisédech. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
             + "Toute la table voit ce que fait un œil, jamais qui l'a ouvert. Un œil qui n'a pas servi avant la Porte est perdu pour cet étage. "
             + "Si on te démasque, Melchisédech perd un œil pour toujours ; si la table condamne un innocent, il le retrouve. "
+            + "Une fois dans la partie, sur la carte, tu peux aussi déplacer la Porte de l'étage : elle part loin, et tout ce que la table savait d'elle tombe. "
             + "Au dernier combat, Melchisédech ouvre une dernière fois les yeux qui lui restent.";
 
         private bool EyesOn => Run.Eyes;
@@ -166,13 +170,52 @@ namespace Deck.Rules.Flow
             return true;
         }
 
-        /// L'Œil qui piège dans la vue du possédé (GridV.coups, id 0).
+        /// L'Œil qui piège dans la vue du possédé (GridV.coups, id 0), puis « Déplacer la Porte » (id CoupDoor).
         private void EyeCoups(GridV g)
         {
             List<int> dirs = PiegeDirs();
             bool used = !Run.EyeReady(ArcanaRun.EyePiege);
             g.coups.Add(new GridCoupV { id = CoupSpoil, name = ArcanaRun.EyeNames[ArcanaRun.EyePiege], text = EyeText(ArcanaRun.EyePiege), cost = 0, used = used, can = dirs.Count > 0, dirs = dirs, left = used ? 0 : 1 });
+            if (!_gInFinal) g.coups.Add(DoorMoveCoupV());
         }
+
+        // ---------------------------------------------------------------- Déplacer la Porte (une fois dans la partie)
+
+        /// Le coup « Déplacer la Porte » (IntentKind.Coup, a = CoupDoor, sans case : b est ignoré), et son id dans la page noire et le Murmure.
+        public const int CoupDoor = 4, DoorMoveId = 3;
+        public const string DoorMoveName = "Déplacer la Porte";
+        public static string DoorMoveText() => "Sur la carte, une fois dans la partie. La Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. "
+            + "Toutes les annonces tombent et on élit un nouveau Chef. Toute la table le voit, personne ne sait qui l'a voulu.";
+        /// Pour le simulateur : Portes déplacées par le possédé, distance de la table à la Porte juste avant et juste après (sommes), par étage.
+        public int DoorMoves, DoorMoveDistBefore, DoorMoveDistAfter;
+        public readonly int[] DoorMoveFloors = new int[8];
+
+        /// Le possédé peut déplacer la Porte maintenant : pendant le vote de direction, s'il ne l'a jamais fait dans la partie.
+        private bool DoorMoveCan() => EyesOn && Grid != null && Grid.Door != null && !_gInFinal && Phase == FlowPhase.GrandMap && Run.Possessed >= 0 && !Run.DoorMoveUsed;
+
+        private bool DoorMoveCoup(int p)
+        {
+            if (!GridOn || p != Run.Possessed || !DoorMoveCan()) return false;
+            int before = Grid.DoorDistance;
+            if (!Grid.FleeDoor()) return false;
+            Run.DoorMoveUsed = true;
+            DoorMoves++; DoorMoveDistBefore += before; DoorMoveDistAfter += Grid.DoorDistance; DoorMoveFloors[Math.Min(7, Grid.Floor)]++;
+            _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
+            Say("sabotage", "La Porte est partie à " + Pas(Grid.DoorDistance) + " d'ici. Toi seul sais où.", 1, p, "sabotage");
+            Info("La Porte a changé de place", new[]
+            {
+                "En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
+                "Toutes les annonces d'avant ne valent plus rien. On élit un nouveau Chef.",
+                "Il ne pourra plus le faire de la partie."
+            }, "porte_deplacee");
+            return true;
+        }
+
+        /// « Déplacer la Porte » dans la vue du possédé (GridV.coups, après l'Œil qui piège) : un clic, pas de case à viser.
+        private GridCoupV DoorMoveCoupV() => new GridCoupV
+        {
+            id = CoupDoor, name = DoorMoveName, text = DoorMoveText(), cost = 0, used = Run.DoorMoveUsed, can = DoorMoveCan(), left = Run.DoorMoveUsed ? 0 : 1, direct = true
+        };
 
         // ---------------------------------------------------------------- le trésor de la Porte
 
@@ -209,6 +252,7 @@ namespace Deck.Rules.Flow
             v.eyesOn = true;
             v.dime = 0; v.dimeMax = 0;   // plus de Dîme : la jauge publique disparaît
             for (int id = 0; id < ArcanaRun.EyeCount; id++) v.eyes.Add(EyeOf(id));
+            v.doorMoveLeft = GridOn && !Run.DoorMoveUsed;
         }
 
         /// La page noire du possédé : les trois yeux (ce qu'il peut ouvrir maintenant) et le Murmure.
@@ -230,8 +274,11 @@ namespace Deck.Rules.Flow
                 }
                 s.eyes.Add(e);
             }
+            if (GridOn) s.doorMove = new EyeV { id = DoorMoveId, name = DoorMoveName, text = DoorMoveText(), combat = false, used = Run.DoorMoveUsed, ready = DoorMoveCan(), a = CoupDoor };
             s.eyeReady = s.eyes.Any(x => x.ready);
             Whisper(s, k, canAct ? me : null);
+            // le bouton rougeoie aussi quand le Murmure souffle de déplacer la Porte (pas tout le temps : elle est toujours possible sur la carte)
+            if (s.whisperEye == DoorMoveId) s.eyeReady = true;
         }
 
         /// Le Murmure : ce que Melchisédech souffle au possédé, et à lui seul. Le bon œil au bon moment, sinon un rappel.
@@ -273,6 +320,15 @@ namespace Deck.Rules.Flow
             }
             if (k == null && Grid != null && GridPhase)
             {
+                // la table touche presque la Porte : c'est le moment de la déplacer (une fois dans la partie)
+                int near = Grid.DoorDistance;
+                if (s.doorMove.ready && near <= 2)
+                {
+                    s.whisper = near <= 1 ? "La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien."
+                        : "La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : une seule fois dans la partie.";
+                    s.whisperEye = DoorMoveId; s.whisperTarget = -1;
+                    return;
+                }
                 List<int> dirs = PiegeDirs();
                 if (dirs.Count > 0)
                 {

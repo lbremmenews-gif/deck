@@ -51,6 +51,7 @@ namespace Deck.Rules.Flow
         public int left;          // combien de fois il peut encore servir (la boule : 2)
         public bool used;         // déjà utilisé dans cette partie (« Le Pain rompu » peut le rendre)
         public bool can;          // utilisable maintenant (phase GrandMap, une case voisine s'y prête)
+        public bool direct;       // part d'un clic, sans case à viser (dirs vide) : « Déplacer la Porte », la boule troublée
         public List<int> dirs = new List<int>();   // les directions des cases voisines qu'il peut viser (b de l'intention)
     }
 
@@ -130,6 +131,10 @@ namespace Deck.Rules.Flow
         public const int CoupSpoil = 0, CoupElite = 1, CoupRig = 2;
         /// <summary>Pour les tests : faux, le robot du possédé ne sabote pas (le test fait les sabotages lui-même).</summary>
         public static bool BotsSabotage = true;
+        /// Réglage des robots : le possédé déplace la Porte quand la table est à ce nombre de pas d'elle, ou moins (-1 : jamais).
+        public static int BotsDoorMoveDist = 2;
+        /// Réglage des robots (pour la mesure) : le possédé ne déplace la Porte qu'à partir de cet étage (0 : dès le premier).
+        public static int BotsDoorMoveFloor = 0;
         public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, LongueVueOdds = 4, BrokenBreadOdds = 9;
         /// La Carte au trésor : un événement sur Grid.K.TresorOdds (un seul trésor par étage). Au Trésor : chacun se soigne, améliore une carte, et la table ouvre un coffre à relique.
         /// Réglage des robots : ils vont au Trésor quand la table est sous ce pourcentage de PV.
@@ -204,6 +209,7 @@ namespace Deck.Rules.Flow
             if (chief >= 0) { Grid.Appoint(chief); Grid.Since = k.Mandate; }   // nouvel étage : on réélit tout de suite
             _gNightSaid = false; _gStage = 0;
             _strokes.Clear();
+            _gFacts.Clear();   // les faits de la Longue-Vue parlaient de la Porte de l'étage d'avant
             EyesNewFloor();   // les trois yeux : ceux qu'il n'a pas perdus se rouvrent
             if (_gLostArm >= 0) Grid.PlaceRepousse();
             GridSteps();
@@ -420,6 +426,7 @@ namespace Deck.Rules.Flow
                 c.Rigged = false;
                 if (Grid.JumpDoor())
                 {
+                    _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
                     Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien, on élira un nouveau Chef.", 0, -1, "porte_deplacee");
                     Narrate("porte_deplacee");
                     Notice("Case faussée", new[] { "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien.", SabSpent(CoupRig) });
@@ -477,6 +484,7 @@ namespace Deck.Rules.Flow
                 case CaseKind.Cloche:
                     {
                         bool moved = Grid.MoveDoor();
+                        if (moved) _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
                         Info("La Cloche", moved
                             ? new[] { "La cloche sonne. Quelque part, la Porte a bougé de " + Grid.K.DoorShift + " cases.", "Toutes les annonces d'avant ne valent plus rien. On élit un nouveau Chef." }
                             : new[] { "La cloche sonne dans le vide. Rien ne bouge." }, "cloche");
@@ -995,7 +1003,7 @@ namespace Deck.Rules.Flow
         /// a = le sabotage (0 gâter, 1 ange majeur, 2 fausser la Porte), b = la direction de la case voisine visée.
         private bool GridCoup(int p, int sab, int dir)
         {
-            if (EyesOn) return EyeCoup(p, sab, dir);   // les trois yeux : l'Œil qui piège, une fois par étage
+            if (EyesOn) return sab == CoupDoor ? DoorMoveCoup(p) : EyeCoup(p, sab, dir);   // les trois yeux : l'Œil qui piège (une fois par étage), Déplacer la Porte (une fois dans la partie)
             if (GridOn && p == Run.Possessed && sab == CoupBall)
             {
                 if (!BallCan()) return false;
@@ -1123,7 +1131,7 @@ namespace Deck.Rules.Flow
                         List<int> dirs = SabDirs(k);
                         g.coups.Add(new GridCoupV { id = k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs, left = _gSabUsed[k] ? 0 : 1 });
                     }
-                    g.coups.Add(new GridCoupV { id = CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft });
+                    g.coups.Add(new GridCoupV { id = CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft, direct = true });
                 }
                 g.fog = m.Fog;
                 g.canReveal = RevealCan(seat);
@@ -1204,7 +1212,10 @@ namespace Deck.Rules.Flow
                         if (p < g.votes.Count && g.votes[p] != -2) return null;
                         if (v.possessed && ArcanaGame.BotsSabotage)
                         {
-                            GridCoupV coup = g.coups.Where(c => c.can).OrderBy(c => rng.Next(100)).FirstOrDefault();
+                            // Déplacer la Porte (une fois dans la partie) : quand la table est tout près d'elle
+                            GridCoupV door = g.coups.FirstOrDefault(c => c.id == ArcanaGame.CoupDoor && c.can && !c.used);
+                            if (door != null && g.doorX >= 0 && g.floor >= ArcanaGame.BotsDoorMoveFloor && Dist(g.x, g.y, g.doorX, g.doorY) <= ArcanaGame.BotsDoorMoveDist) return FlowIntent.Of(p, IntentKind.Coup, door.id, -1);
+                            GridCoupV coup = g.coups.Where(c => c.can && c.id != ArcanaGame.CoupDoor).OrderBy(c => rng.Next(100)).FirstOrDefault();
                             if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs.Count > 0 ? coup.dirs[rng.Next(coup.dirs.Count)] : -1);
                         }
                         return FlowIntent.Of(p, IntentKind.MapMove, Dir(v, g, rng));

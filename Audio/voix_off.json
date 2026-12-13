@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 424,
+ "total_repliques": 425,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -3401,7 +3401,7 @@
    "id": "porte_deplacee",
    "priorite": 3,
    "chance": 100,
-   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "quand": "La Porte de l'étage a changé de place par la main du possédé : case faussée (ancien possédé) ou « Déplacer la Porte » (les trois yeux, une fois dans la partie). Sous-titre seul.",
    "sous_titre_seul": true,
    "repliques": [
     {
@@ -3415,6 +3415,13 @@
      "id": "porte_deplacee_2",
      "texte": "La Porte change de place, et personne n'a rien sonné. Regardez-vous. Lentement.",
      "diction": "La Porte change de place, et personne n'a rien sonné. Regardez-vous. Lentement.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "porte_deplacee_3",
+     "texte": "En un clin d'œil, la Porte n'est plus là où vous la cherchiez. Quelqu'un, ici, sait où elle est.",
+     "diction": "En un clin d'œil, la Porte n'est plus là où vous la cherchiez. Quelqu'un, ici, sait où elle est.",
      "malaise": false,
      "table_de_quatre": false
     }

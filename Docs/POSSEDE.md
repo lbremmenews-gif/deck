@@ -30,6 +30,24 @@ des effets immédiats et visibles, ni compteur ni jauge. D'où les trois yeux.
   de son camp, lui compris, regagne la moitié de ce qu'il a perdu), l'Œil qui piège (Le Greffier le rejoint). Ses PV de base : 900 (au lieu du Règne, de la
   Dîme, de l'Alliance et des Sceaux).
 
+## Déplacer la Porte (une fois dans la partie)
+
+Demande de Loïc du 13 décembre à 20 h 51 : « je veux que le traître ait la possibilité une fois de changer l'emplacement de la porte
+dans la game aussi » (comme après un pacte avec le Diable).
+
+- **Une fois dans la partie**, sur la grande carte, pendant le vote de direction, le possédé clique « Déplacer la Porte ». Pas de case à
+  choisir : la Porte de l'étage part **loin de sa place** (3 cases au moins), sur une case que la table n'a pas vue, et **plus loin de la
+  table** qu'avant (1 à 3 pas de plus, `GrandMap.FleeDoor`).
+- **Toute la table le voit, jamais qui** : avis « La Porte a changé de place » (« En un clin d'œil, la Porte de l'étage est partie loin
+  d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait. »). **Toutes les annonces tombent**, les faits de la Longue-Vue aussi,
+  et **on élit un nouveau Chef** aussitôt. Le possédé lit en secret à combien de pas elle est partie.
+- La table sait s'il peut encore le faire (`FlowView.doorMoveLeft`), comme elle voit les yeux ouverts.
+- C'est un pouvoir de Melchisédech, pas de l'âme qui le porte : un nouveau possédé (pacte, démasquage) ne le retrouve pas.
+- **Le murmure** le souffle au bon moment : « La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce
+  qu'ils savent ne vaudra plus rien. » (à 2 pas ou moins ; le bouton de la page noire rougeoie alors).
+- Robots : le possédé s'en sert dès que la table est à 2 pas de la Porte ou moins (`ArcanaGame.BotsDoorMoveDist`, variables PORTE_FUIT,
+  PORTE_ETAGE, FUITE_GAIN, FUITE_LOIN du Sim).
+
 ## Ce qui disparaît (en mode « yeux », celui de la grande carte)
 
 Les objectifs secrets de l'onglet sombre, la Dîme et sa boutique, les cinq Voix (Murmure, Grippe, Dissonance, Faux pas, Maléfice), le
@@ -66,17 +84,24 @@ l'ancien possédé).
 | trois yeux, 900 PV | 48 à 49 % | 73 à 76 % / 64 à 65 % | ~1 170 PV |
 | trois yeux + La Cène | 47 à 50 % | 73 à 77 % / 64 à 65 % | ~1 172 PV |
 
+Déplacer la Porte (3 × 600 parties, mêmes graines) : sans ce pouvoir, la table gagne 48,7 % (50, 47, 49) ; avec, le robot possédé
+s'en servant dès le premier étage, 47,7 % (44, 50, 49), et 50 % s'il le garde pour le dernier étage (50, 50, 50). La table était à 2 pas
+de la Porte, elle se retrouve à 4. La partie s'allonge de 4 pas au premier étage (27 → 31 pas, 14,7 → 16,2 combats) : la table perd du
+temps et tout ce qu'elle savait, mais l'équilibre ne bouge pas (plus de combats, c'est aussi plus de cartes et de reliques).
+
 Yeux ouverts par partie : frappe 2,3, réveille 2,05, piège 2,4. Au final, Melchisédech a 1,96 œil en moyenne : la table gagne le final
 66 à 69 % contre 2 yeux, 48 à 56 % contre 3. Les yeux pèsent, l'équilibre d'ensemble ne bouge pas.
 
 ## Où c'est écrit
 
 - Règles : `Prototype/Rules/Arcana/ArcanaEyes.cs` (yeux, combat, cartes du final), `Prototype/Rules/Flow/ArcanaGame.Eyes.cs` (déroulé,
-  murmure, page noire, carte), `ArcanaEvents.cs` (`ResolveBread`), `ArcanaContent.cs` (événement « cene ») ; copie exacte dans
+  murmure, page noire, carte, Déplacer la Porte), `GrandMap.cs` (`FleeDoor`, `FleeAway = 3`, `FleeGain = 1`), `ArcanaEvents.cs` (`ResolveBread`), `ArcanaContent.cs` (événement « cene ») ; copie exacte dans
   `Unity/Assets/_Project/Scripts/Rules`.
 - Vues : `SecretV.eyesOn / eyes / eyeReady / whisper / whisperEye / whisperTarget`, `FlowView.eyesOn / eyes`, `EyeV`.
   Voix d'écran : `voiceOptions` 5 (Œil qui frappe, cible un héros) et 6 (Œil qui réveille, cible un ange blessé).
-  Carte : le coup `GridCoupV` d'id 0 (« L'Œil qui piège »). La Cène : `evt.mode = 5` (noms), sans « Rien à déclarer »,
+  Carte : le coup `GridCoupV` d'id 0 (« L'Œil qui piège ») et celui d'id 4 (`ArcanaGame.CoupDoor`, « Déplacer la Porte », `direct` :
+  d'un clic, sans case). Page noire : `SecretV.doorMove` (un `EyeV` d'id 3 = `ArcanaGame.DoorMoveId`, `a` = 4) ; `whisperEye = 3`
+  quand le murmure souffle de déplacer la Porte. Public : `FlowView.doorMoveLeft`. La Cène : `evt.mode = 5` (noms), sans « Rien à déclarer »,
   `evt.canSpoil / spoil / spoilLabel` pour le poison du possédé.
-- Lecteur : `oeil_frappe`, `oeil_reveil`, `oeil_piege`, `cene_poison`, `cene_bonne` (sous-titres, `Audio/voix_off.json`).
-- Essais : `Prototype/Rules.Tests/EyesTests.cs`, `CeneTests.cs`.
+- Lecteur : `oeil_frappe`, `oeil_reveil`, `oeil_piege`, `cene_poison`, `cene_bonne`, `porte_deplacee` (sous-titres, `Audio/voix_off.json`).
+- Essais : `Prototype/Rules.Tests/EyesTests.cs`, `CeneTests.cs`, `DeplacerPorteTests.cs`.

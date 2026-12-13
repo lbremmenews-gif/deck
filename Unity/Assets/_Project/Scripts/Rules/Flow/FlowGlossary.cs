@@ -99,6 +99,7 @@ namespace Deck.Rules.Flow
             Add(l, "oeil_frappe", "L'Œil qui frappe", "En combat, sur un héros : ce tour-ci, les coups des anges lui font " + (b.EvilEyePercent == 100 ? "double dégâts" : "+" + b.EvilEyePercent + " % de dégâts") + ".", "Œil qui frappe");
             Add(l, "oeil_reveil", "L'Œil qui réveille", "En combat, sur un ange blessé : il regagne " + (b.WakePercent == 50 ? "la moitié" : b.WakePercent + " %") + " des PV qu'il a perdus.", "Œil qui réveille");
             Add(l, "oeil_piege", "L'Œil qui piège", "Sur la grande carte : une case voisine de la table devient un piège. Un combat y devient un ange majeur, un mystère ou un trésor y est gâché. Personne ne sait laquelle.", "Œil qui piège");
+            Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois dans la partie, le possédé déplace la Porte de l'étage : elle part loin, sur une case que la table n'a pas vue. Les annonces tombent et on élit un nouveau Chef. Personne ne sait qui l'a fait.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
             return l;
         }
 

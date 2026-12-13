@@ -228,8 +228,8 @@ namespace Deck.Rules.Tests
             n.Done = false; n.Mask = CaseKind.Hidden; n.Rigged = false; n.Sabotaged = false; n.Kind = CaseKind.Event;
             if (m.Door == n) { MapCase d = m.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, m.Pos) > 2); d.Kind = CaseKind.Porte; m.Door = d; }
             GridV pv = g.ViewFor(poss).grid;
-            GridCoupV coup = Assert.Single(pv.coups);
-            Assert.Equal(ArcanaGame.CoupSpoil, coup.id);
+            Assert.Equal(new[] { ArcanaGame.CoupSpoil, ArcanaGame.CoupDoor }, pv.coups.Select(c => c.id));   // l'Œil qui piège, puis Déplacer la Porte
+            GridCoupV coup = pv.coups[0];
             Assert.Equal("L'Œil qui piège", coup.name);
             Assert.Empty(g.ViewFor(loyal).grid.coups);
             Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));       // plus de boule troublée
@@ -294,6 +294,7 @@ namespace Deck.Rules.Tests
             MapCase n = m.Toward(0);
             n.Done = false; n.Mask = CaseKind.Hidden; n.Rigged = false; n.Sabotaged = false; n.Kind = CaseKind.Combat;
             if (m.Door == n) { MapCase d = m.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, m.Pos) > 2); d.Kind = CaseKind.Porte; m.Door = d; }
+            g.Run.DoorMoveUsed = true;   // la Porte toute proche, le Murmure soufflerait d'abord de la déplacer (DeplacerPorteTests)
             SecretV s = g.ViewFor(poss).secret;
             Assert.Contains("L'Œil qui piège", s.whisper);
             Assert.Equal(ArcanaRun.EyePiege, s.whisperEye);
