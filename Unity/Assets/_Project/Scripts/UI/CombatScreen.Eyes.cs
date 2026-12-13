@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using F = Deck.Rules.Flow;
+using FK = Deck.Rules.Flow.IntentKind;
 
 namespace Deck.UI
 {
@@ -55,7 +56,7 @@ namespace Deck.UI
             for (int i = 0; i < s.eyes.Count && i < 3; i++)
             {
                 F.EyeV e = s.eyes[i];
-                float cy = -170f + i * 146f;
+                float cy = -176f + i * 128f;   // trois rangs de 128 (146 avant « Déplacer la Porte », qui prend le 4e rang, plus bas)
                 string st = e.lost ? "perdu" : e.used ? "ferme" : e.ready ? "pret" : "reserve";
                 states.Add(st);
                 bool live = st == "pret" || st == "reserve";
@@ -63,13 +64,13 @@ namespace Deck.UI
                 if (icon.sprite != null)
                 {
                     icon.color = st == "reserve" ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
-                    Local(icon.rectTransform, lx + 70f, cy + 6f, 136f, 136f);
+                    Local(icon.rectTransform, lx + 70f, cy + 4f, 120f, 120f);
                 }
                 else icon.gameObject.SetActive(false);
                 if (st == "pret" && s.whisperEye == e.id)
                 {
                     Image ring = Img(panel, "oeil_vise", "Œil soufflé");
-                    if (ring.sprite != null) { ring.color = Color.white; Local(ring.rectTransform, lx + 70f, cy + 6f, 136f, 136f); } else ring.gameObject.SetActive(false);
+                    if (ring.sprite != null) { ring.color = Color.white; Local(ring.rectTransform, lx + 70f, cy + 4f, 120f, 120f); } else ring.gameObject.SetActive(false);
                     DebugShadowWhisperEye = e.id;
                 }
                 // un œil de combat prêt se clique : la page se ferme et on vise (comme depuis « Pouvoirs maudits »)
@@ -84,7 +85,7 @@ namespace Deck.UI
                 float tx = lx + 160f, tw = lw - 160f;
                 bool dim = !live;
                 TextMeshProUGUI n = Txt(panel, e.name, 24, dim ? ShadowDim : UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
-                Local(n.rectTransform, tx + tw * 0.5f, cy - 40f, tw, 30f);
+                Local(n.rectTransform, tx + tw * 0.5f, cy - 38f, tw, 30f);
                 string label, note;
                 Color lc;
                 switch (st)
@@ -95,17 +96,18 @@ namespace Deck.UI
                     default: label = "EN RÉSERVE"; note = e.combat ? (inCombat ? "pas maintenant" : "au prochain combat") : "sur la carte"; lc = ShadowDim; break;
                 }
                 TextMeshProUGUI lt = Txt(panel, label, 13, lc, true, TextAlignmentOptions.MidlineRight, 2);
-                Local(lt.rectTransform, tx + tw * 0.5f, cy - 40f, tw, 24f);
+                Local(lt.rectTransform, tx + tw * 0.5f, cy - 38f, tw, 24f);
                 TextMeshProUGUI where = Txt(panel, e.combat ? "EN COMBAT" : "SUR LA CARTE", 11, dim ? ShadowDim : EyeSteel, true, TextAlignmentOptions.MidlineLeft, 2);
-                Local(where.rectTransform, tx + tw * 0.5f, cy - 14f, tw, 18f);
+                Local(where.rectTransform, tx + tw * 0.5f, cy - 13f, tw, 18f);
                 TextMeshProUGUI nt = Txt(panel, note, 12, ShadowDim, false, TextAlignmentOptions.MidlineRight);
                 nt.fontStyle = FontStyles.Italic;
-                Local(nt.rectTransform, tx + tw * 0.5f, cy - 14f, tw, 18f);
-                ShadowText(panel, EyeBody(e), 16, dim ? ShadowDim : UiKit.Cream, tx, cy + 2f, tw, 66f);
+                Local(nt.rectTransform, tx + tw * 0.5f, cy - 13f, tw, 18f);
+                ShadowText(panel, EyeBody(e), 16, dim ? ShadowDim : UiKit.Cream, tx, cy + 1f, tw, 56f);
             }
             DebugShadowEyeStates = string.Join(",", states);
+            ShadowDoorRow(panel, f, s, lx, lw, 190f);
 
-            ShadowRule(panel, lx, 222f, lw);
+            ShadowRule(panel, lx, 246f, lw);
             var low = new List<string> { "<i><color=#b9ac8f>À la Porte, un œil qui n'a pas servi se referme pour rien. Au nouvel étage, ceux qui te restent se rouvrent.</color></i>" };
             if (s.finalNotes.Count > 0) { low.Add("<size=40%> </size>"); low.Add("<color=#c2412b><b><cspace=0.04em>POUR LE DERNIER COMBAT</cspace></b></color>"); low.AddRange(s.finalNotes.Select(x => "<color=#e0ac35>•</color> " + x)); }
             if (f.clues)
@@ -117,7 +119,7 @@ namespace Deck.UI
                     : "Rien à glisser pour l'instant : tu gagnes une piste à écrire tous les deux combats.");
             }
             bool plant = f.clues && f.plantsLeft > 0 && f.plantOptions.Count > 0;
-            ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 236f, lw, plant ? 120f : 150f);
+            ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 258f, lw, plant ? 102f : 134f);
             if (plant)
             {
                 Button b = KitButton(panel, "bouton_sombre", "GLISSER UNE PISTE SOUS UNE PORTE", 0, 0, 440, 60, 16, UiKit.Cream, () => { ClosePopup(); _plantPick = -1; ShowPlantPopup(); });
@@ -177,6 +179,56 @@ namespace Deck.UI
             TextMeshProUGUI foot = Txt(panel, "Aide assez pour qu'on te croie. Ouvre les yeux quand ça fait mal.", 16, ShadowDim, false, TextAlignmentOptions.Center);
             foot.fontStyle = FontStyles.Italic;
             Local(foot.rectTransform, rx + rw * 0.5f, reveal ? 300f : 200f, rw, 26f);
+        }
+
+        /// <summary>Pour le test : l'état de « Déplacer la Porte » sur la page noire (« pret », « reserve », « fait » ; vide sans elle).</summary>
+        public string DebugShadowDoorState = "";
+
+        /// <summary>
+        /// « Déplacer la Porte » (13 décembre au soir) : le 4e rang de la page noire, plus petit que les yeux (ce n'est pas un œil, et il ne sert
+        /// qu'une fois dans la partie). Une porte entrouverte qui luit quand il est possible, l'anneau rouge quand le Murmure le souffle ;
+        /// un clic sur la porte la fait partir, comme le bouton du bas de la carte.
+        /// </summary>
+        private void ShadowDoorRow(RectTransform panel, F.FlowView f, F.SecretV s, float lx, float lw, float cy)
+        {
+            DebugShadowDoorState = "";
+            F.EyeV d = s.doorMove;
+            if (d == null || d.id < 0) return;
+            string st = d.used ? "fait" : d.ready ? "pret" : "reserve";
+            DebugShadowDoorState = st;
+            Image icon = Img(panel, d.used ? "porte_faite" : "porte_prete", d.name);
+            if (icon.sprite != null)
+            {
+                icon.color = st == "reserve" ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
+                Local(icon.rectTransform, lx + 70f, cy + 2f, 96f, 96f);
+            }
+            else icon.gameObject.SetActive(false);
+            if (st == "pret" && s.whisperEye == d.id)
+            {
+                Image ring = Img(panel, "oeil_vise", "Porte soufflée");
+                if (ring.sprite != null) { ring.color = Color.white; Local(ring.rectTransform, lx + 70f, cy + 2f, 100f, 100f); } else ring.gameObject.SetActive(false);
+                DebugShadowWhisperEye = d.id;
+            }
+            if (st == "pret" && icon.sprite != null && d.a >= 0)
+            {
+                int a = d.a;
+                MakeClickable(icon, () => { ClosePopup(); PlayFlow(FK.Coup, a); });
+                HoverLift.Add(icon, icon.rectTransform, new Vector2(0f, -3f));
+                DebugTarget("porte_deplacer", icon);
+            }
+            float tx = lx + 160f, tw = lw - 160f;
+            bool dim = st != "pret";
+            TextMeshProUGUI n = Txt(panel, d.name, 22, d.used ? ShadowDim : UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
+            Local(n.rectTransform, tx + tw * 0.5f, cy - 30f, tw, 28f);
+            string label = st == "fait" ? "DÉJÀ FAIT" : st == "pret" ? "PRÊT" : "EN RÉSERVE";
+            TextMeshProUGUI lt = Txt(panel, label, 13, st == "pret" ? UiKit.Ochre : ShadowDim, true, TextAlignmentOptions.MidlineRight, 2);
+            Local(lt.rectTransform, tx + tw * 0.5f, cy - 30f, tw, 24f);
+            TextMeshProUGUI where = Txt(panel, "SUR LA CARTE  ·  UNE FOIS DANS LA PARTIE", 11, d.used ? ShadowDim : EyeSteel, true, TextAlignmentOptions.MidlineLeft, 2);
+            Local(where.rectTransform, tx + tw * 0.5f, cy - 7f, tw, 18f);
+            TextMeshProUGUI nt = Txt(panel, st == "fait" ? "plus jamais" : st == "pret" ? "clique la porte" : "au vote", 12, ShadowDim, false, TextAlignmentOptions.MidlineRight);
+            nt.fontStyle = FontStyles.Italic;
+            Local(nt.rectTransform, tx + tw * 0.5f, cy - 7f, tw, 18f);
+            ShadowText(panel, "Elle part loin, sur une case que la table n'a pas vue. Les annonces tombent, on élit un nouveau Chef.", 15, dim ? ShadowDim : UiKit.Cream, tx, cy + 5f, tw, 40f);
         }
 
         // ------------------------------------------------------------------ le signet qui rougeoie

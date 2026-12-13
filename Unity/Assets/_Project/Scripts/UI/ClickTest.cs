@@ -6462,7 +6462,7 @@ namespace Deck.UI
             _parkPointer = true;
 
             // 0) les dessins
-            string[] sprites = { "oeil_pret", "oeil_ferme", "oeil_perdu", "oeil_vise", "oeil_puce", "oeil_murmure", "oeil_barre_ouvert", "oeil_barre_ferme", "oeil_barre_perdu", "etat_mauvais_oeil", "oeil_ciel_rouge", "oeil_ciel_or" };
+            string[] sprites = { "porte_prete", "porte_faite", "porte_barre", "porte_barre_faite", "oeil_pret", "oeil_ferme", "oeil_perdu", "oeil_vise", "oeil_puce", "oeil_murmure", "oeil_barre_ouvert", "oeil_barre_ferme", "oeil_barre_perdu", "etat_mauvais_oeil", "oeil_ciel_rouge", "oeil_ciel_or" };
             var noSprite = sprites.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             Check(noSprite.Count == 0, "lot YX : les " + sprites.Length + " dessins des yeux se chargent" + (noSprite.Count > 0 ? " (manquent : " + string.Join(", ", noSprite) + ")" : ""));
             var noArt = new[] { "oeil_frappe", "oeil_reveil", "oeil_piege" }.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
@@ -6487,7 +6487,10 @@ namespace Deck.UI
             yield return Shot(dir + "unity_yeux_01_carte_barre.png");
             var coups = View(poss).flow.grid.coups;
             var trap = coups.FirstOrDefault(c => c.id == Deck.Rules.Flow.ArcanaGame.CoupSpoil);
-            Check(trap != null && coups.Count == 1 && trap.name == "L'Œil qui piège", "lot YX : au bas de la carte, un seul coup, l'Œil qui piège (« " + (trap != null ? trap.name : "aucun") + " », " + coups.Count + " coups)");
+            var doorCoup = coups.FirstOrDefault(c => c.id == Deck.Rules.Flow.ArcanaGame.CoupDoor);
+            Check(doorCoup != null && doorCoup.direct && doorCoup.can && !doorCoup.used && Screen.DebugGridDoorButton.StartsWith("pret"),
+                "lot YX : au bas de la carte, « Déplacer la Porte » part d'un clic et se clique (bouton « " + Screen.DebugGridDoorButton + " »)");
+            Check(trap != null && coups.Count == 2 && trap.name == "L'Œil qui piège", "lot YX : au bas de la carte, deux coups, l'Œil qui piège puis la Porte (« " + (trap != null ? trap.name : "aucun") + " », " + coups.Count + " coups)");
             Vector2 at = trap != null ? Screen.DebugTargetStage("grid:coup" + trap.id) : new Vector2(-999f, -999f);
             if (at.x > -900f && trap.can)
             {
@@ -6504,14 +6507,65 @@ namespace Deck.UI
             Check(Screen.DebugShadowOpen && Screen.DebugShadowObjective == "", "lot YX : l'onglet sombre ouvre la page noire des yeux, sans carte d'objectif (ouverte " + Screen.DebugShadowOpen + ", objectif « " + Screen.DebugShadowObjective + " »)");
             string[] st = Screen.DebugShadowEyeStates.Split(',');
             string trapWant = trap != null && trap.can ? "pret" : "reserve";
+            Check(Screen.DebugShadowDoorState == "pret", "lot YX : sur la carte, la page noire dit « Déplacer la Porte » prêt (« " + Screen.DebugShadowDoorState + " »)");
             Check(st.Length == 3 && st[0] == "reserve" && st[1] == "reserve" && st[2] == trapWant,
                 "lot YX : sur la carte, la page noire dit les deux yeux de combat en réserve et l'Œil qui piège « " + trapWant + " » (« " + Screen.DebugShadowEyeStates + " »)");
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             yield return Shot(dir + "unity_yeux_03_page_noire_carte.png");
             Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
 
-            // 3) La Cène, dans son lieu ; le possédé empoisonne son pain
             int other = _c.Authority.Players.First(p => p != poss);
+
+            // 2 bis) « Déplacer la Porte », une fois dans la partie : la table à 2 pas de la Porte, le Murmure le souffle ; un clic, la Porte part loin,
+            // toute la table lit l'avis (jamais qui), on élit un nouveau Chef ; la ligne du bas et la petite porte du haut sont barrées pour tous
+            {
+                var game = _c.Authority.Game; var m = game.Grid;
+                var to = m.Cases.FirstOrDefault(c => c != m.Pos && !c.Done && (c.Kind == Deck.Rules.Flow.CaseKind.Combat || c.Kind == Deck.Rules.Flow.CaseKind.Event || c.Kind == Deck.Rules.Flow.CaseKind.Nuee)
+                    && Deck.Rules.Flow.GrandMap.Dist(c, m.Pos) == 2);
+                if (to != null) { m.Door.Kind = Deck.Rules.Flow.CaseKind.Nuee; to.Kind = Deck.Rules.Flow.CaseKind.Porte; to.Encounter = null; m.Door = to; }
+                _c.SelectSeat(other); _c.SelectSeat(poss); yield return BeauCalm(1.0f);
+                var sv = View(poss).flow.secret;
+                Check(to != null && sv.doorMove.ready && sv.whisperEye == Deck.Rules.Flow.ArcanaGame.DoorMoveId && sv.eyeReady,
+                    "lot YX : la table à 2 pas de la Porte, le Murmure souffle de la déplacer (« " + sv.whisper + " », œil soufflé " + sv.whisperEye + ")");
+                Check(Screen.DebugGridDoorButton == "pret,souffle", "lot YX : le bouton « Déplacer la Porte » porte l'anneau rouge du Murmure (« " + Screen.DebugGridDoorButton + " »)");
+                SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(dir + "unity_yeux_03b_carte_porte_soufflee.png");
+                yield return Click(new Vector2(1806f, 104f)); yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugShadowDoorState == "pret" && Screen.DebugShadowWhisperEye == Deck.Rules.Flow.ArcanaGame.DoorMoveId,
+                    "lot YX : la page noire montre la Porte prête, cerclée par le Murmure (« " + Screen.DebugShadowDoorState + " », soufflé " + Screen.DebugShadowWhisperEye + ")");
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(dir + "unity_yeux_03c_page_noire_porte_soufflee.png");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+                _c.SelectSeat(other); yield return BeauCalm(1.0f);
+                Check(Screen.DebugGridDoorLine == "encore" && Screen.DebugTopDoor == "encore" && View(other).flow.grid.coups.Count == 0,
+                    "lot YX : un autre joueur lit en bas « le possédé peut encore déplacer la Porte » et voit la petite porte en haut (« " + Screen.DebugGridDoorLine + " », « " + Screen.DebugTopDoor + " »)");
+                SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(dir + "unity_yeux_03d_carte_vue_par_un_autre.png");
+                _c.SelectSeat(poss); yield return BeauCalm(1.0f);
+                var oldDoor = m.Door; int d0 = m.DoorDistance;
+                Vector2 dAt = Screen.DebugTargetStage("grid:coup" + Deck.Rules.Flow.ArcanaGame.CoupDoor);
+                if (dAt.x > -900f) { yield return Click(dAt); yield return new WaitForSecondsRealtime(0.8f); }
+                Check(game.Run.DoorMoveUsed && m.Door != oldDoor && m.DoorDistance > d0, "lot YX : un clic sur « Déplacer la Porte » la fait partir plus loin (bouton à " + dAt + ", " + d0 + " pas → " + m.DoorDistance + ")");
+                var gi = View(other).flow;
+                Check(gi.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && gi.grid.title == "La Porte a changé de place" && gi.grid.lines.Count == 3
+                    && gi.grid.lines.All(l => l.IndexOf(game.Run.Party[poss].Name, System.StringComparison.Ordinal) < 0),
+                    "lot YX : toute la table lit « " + gi.grid.title + " » en " + gi.grid.lines.Count + " lignes, sans le nom du possédé");
+                _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(dir + "unity_yeux_03e_porte_deplacee_avis.png");
+                _c.SelectSeat(poss);
+                bool back = _c.AdvanceUntil(poss, v => v.over || (v.hasFlow && v.flow.phase == Move), 3000) && !View(poss).over;
+                Check(back, "lot YX : après l'avis et l'élection d'un nouveau Chef, la table revient au vote de direction (phase " + View(poss).flow.phase + ")");
+                _c.SelectSeat(poss); yield return BeauCalm(1.0f);
+                Check(Screen.DebugGridDoorButton == "fait" && View(poss).flow.secret.doorMove.used, "lot YX : le bouton du possédé dit maintenant « fait » (« " + Screen.DebugGridDoorButton + " »)");
+                _c.SelectSeat(other); yield return BeauCalm(1.0f);
+                Check(Screen.DebugGridDoorLine == "fait" && Screen.DebugTopDoor == "fait", "lot YX : pour la table, la ligne du bas et la petite porte du haut sont barrées (« " + Screen.DebugGridDoorLine + " », « " + Screen.DebugTopDoor + " »)");
+                SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(dir + "unity_yeux_03f_porte_faite_vue_par_un_autre.png");
+                _c.SelectSeat(poss); yield return BeauCalm(0.6f);
+            }
+
+            // 3) La Cène, dans son lieu ; le possédé empoisonne son pain
             _c.Authority.Game.ForceEvent("cene");
             _c.SelectSeat(other); _c.SelectSeat(poss);
             Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);

@@ -76,6 +76,28 @@
       x.save(); x.globalAlpha = 0.85; sh(x, r, K.ellipsePts(cx + w * 0.2, cy + w * 0.6, w * 0.07, w * 0.14, 10), BLOOD, 0, null, 0.6); x.restore();
     }
   }
+  // ---------- une porte en arc (« Déplacer la Porte », 13 décembre au soir) ; ajar : entrouverte, la lumière passe ; strike : barrée (déjà faite)
+  function door(x, r, cx, cy, w, h, o) {
+    o = o || {}; const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2, ya = y0 + w / 2, line = o.line || CREAM;
+    const pts = [[x0, y1], [x0, ya]]; for (let k = 1; k < 12; k++) { const a = Math.PI + Math.PI * k / 12; pts.push([cx + Math.cos(a) * w / 2, ya + Math.sin(a) * w / 2]); } pts.push([x1, ya], [x1, y1]);
+    const lw = o.lw || Math.max(2.4, w * 0.075);
+    if (o.ajar) {
+      sh(x, r, pts, null, 0); x.save(); K.wobblyPath(x, pts, r, 1, true); x.clip();
+      const g = x.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#f6e7b8'); g.addColorStop(1, OCHRE); x.fillStyle = g; x.fillRect(x0 - 4, y0 - 4, w + 8, h + 8);
+      const lx = x0 + w * 0.64; x.fillStyle = o.fill || INK; x.beginPath(); x.moveTo(x0 - 4, y0 - 4); x.lineTo(lx, y0 - 4); x.lineTo(lx, y1 + 4); x.lineTo(x0 - 4, y1 + 4); x.fill();
+      x.restore();
+      ln(x, r, [[x0 + w * 0.64, ya - w * 0.36], [x0 + w * 0.64, y1]], lw * 0.8, line, 0.6);
+      bl(x, r, x0 + w * 0.5, cy + h * 0.06, Math.max(1.6, w * 0.05), Math.max(1.6, w * 0.05), line, 0);
+      for (let k = 0; k < 3; k++) ln(x, r, [[x1 + w * 0.12, cy - h * 0.22 + k * h * 0.2], [x1 + w * 0.42, cy - h * 0.3 + k * h * 0.26]], Math.max(1.6, lw * 0.6), 'rgba(224,172,53,0.85)', 0.5);
+    } else {
+      sh(x, r, pts, o.fill || NIGHT, 0);
+      ln(x, r, [[cx, ya - w * 0.3], [cx, y1 - 2]], Math.max(1.4, lw * 0.5), line, 0.5);
+      bl(x, r, cx + w * 0.16, cy + h * 0.06, Math.max(1.6, w * 0.05), Math.max(1.6, w * 0.05), line, 0);
+    }
+    sh(x, r, pts, null, lw, line, 1);
+    ln(x, r, [[x0 - w * 0.22, y1 + lw * 0.4], [x1 + w * 0.22, y1 + lw * 0.4]], lw, line, 0.8);
+    if (o.strike) ln(x, r, [[x0 - w * 0.18, y0 + h * 0.06], [x1 + w * 0.18, y1 - h * 0.04]], Math.max(3, lw * 1.2), RED, 1);
+  }
   // un halo qui bat derrière l'œil prêt
   function halo(x, cx, cy, R, col) {
     const g = x.createRadialGradient(cx, cy, R * 0.15, cx, cy, R); g.addColorStop(0, col || 'rgba(224,172,53,0.55)'); g.addColorStop(1, 'rgba(224,172,53,0)');
@@ -170,7 +192,8 @@
   // oeil_pret / oeil_ferme / oeil_perdu / oeil_vise (180) : les trois états d'un œil sur la page noire, et l'anneau rouge de l'œil soufflé ;
   // oeil_puce (48) : la puce des lignes « ce que sait la table » ; oeil_barre_<ouvert|ferme|perdu> (72) : les yeux de la barre du haut, sur un rond de nuit ;
   // etat_mauvais_oeil (128) : la pastille de l'état ; oeil_ciel_rouge / oeil_ciel_or (420 x 300) : l'œil qui s'ouvre dans le ciel du combat ;
-  // oeil_murmure (660 x 150) : la bulle rouge du murmure, sans texte.
+  // oeil_murmure (660 x 150) : la bulle rouge du murmure, sans texte ; porte_prete / porte_faite (180) : « Déplacer la Porte » sur la page noire ;
+  // porte_barre / porte_barre_faite (72) : la même sur un rond de nuit (bouton de la carte, ligne vue de toute la table).
   const PIECES = {
     oeil_pret: () => mk(180, 180, x => { halo(x, 90, 90, 86); rays(x, K.rnd(60), 90, 90, 64, 82, 14, 'rgba(224,172,53,0.7)', 3); eye(x, K.rnd(50), 90, 90, 48, { line: CREAM, lw: 4.5, white: '#efe4c8' }); }),
     oeil_ferme: () => mk(180, 180, x => closedEye(x, K.rnd(51), 90, 82, 46, { line: DIM })),
@@ -180,6 +203,10 @@
     oeil_barre_ouvert: () => mk(72, 72, x => { bl(x, K.rnd(80), 36, 36, 32, 32, NIGHT, 3, CREAM); eye(x, K.rnd(81), 36, 37, 20, { line: CREAM, lw: 2.4, white: '#efe4c8' }); }),
     oeil_barre_ferme: () => mk(72, 72, x => { bl(x, K.rnd(82), 36, 36, 32, 32, NIGHT, 3, DIM); closedEye(x, K.rnd(83), 36, 31, 19, { line: DIM, lw: 3 }); }),
     oeil_barre_perdu: () => mk(72, 72, x => { bl(x, K.rnd(84), 36, 36, 32, 32, NIGHT, 3, '#8f8276'); closedEye(x, K.rnd(85), 36, 31, 19, { line: '#8f8276', lw: 3, scar: true }); }),
+    porte_prete: () => mk(180, 180, x => { halo(x, 90, 90, 86); rays(x, K.rnd(61), 90, 90, 66, 84, 14, 'rgba(224,172,53,0.7)', 3); door(x, K.rnd(62), 82, 90, 54, 92, { ajar: true }); }),
+    porte_faite: () => mk(180, 180, x => door(x, K.rnd(63), 90, 90, 54, 92, { line: DIM })),
+    porte_barre: () => mk(72, 72, x => { bl(x, K.rnd(86), 36, 36, 32, 32, NIGHT, 3, CREAM); door(x, K.rnd(87), 33, 37, 22, 36, { ajar: true, lw: 2.2 }); }),
+    porte_barre_faite: () => mk(72, 72, x => { bl(x, K.rnd(88), 36, 36, 32, 32, NIGHT, 3, DIM); door(x, K.rnd(89), 36, 37, 22, 36, { line: DIM, lw: 2.2, strike: true }); }),
     etat_mauvais_oeil: () => mk(128, 128, x => { rays(x, K.rnd(90), 64, 64, 48, 60, 10, RED, 5); eye(x, K.rnd(91), 64, 66, 44, { line: NIGHT, lw: 6.5, white: CREAM }); }),
     oeil_ciel_rouge: () => mk(420, 300, x => { halo(x, 210, 150, 148, 'rgba(194,65,43,0.55)'); rays(x, K.rnd(31), 210, 150, 104, 142, 18, 'rgba(239,228,200,0.75)', 4); eye(x, K.rnd(29), 210, 150, 84, { line: NIGHT, lw: 7, white: CREAM, look: -1 }); }),
     oeil_ciel_or: () => mk(420, 300, x => { halo(x, 210, 150, 148, 'rgba(224,172,53,0.6)'); rays(x, K.rnd(32), 210, 150, 104, 142, 18, 'rgba(239,228,200,0.8)', 4); eye(x, K.rnd(30), 210, 150, 84, { line: NIGHT, lw: 7, white: CREAM, iris: OCHRE }); }),

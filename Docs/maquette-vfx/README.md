@@ -470,10 +470,14 @@ Refonte du possédé (Docs/POSSEDE.md). Dessins : `node yeux.js <maquettes> 1 <R
 - `oeil_pret`, `oeil_ferme`, `oeil_perdu` (180) : les trois états d'un œil sur la page noire ; `oeil_vise` : l'anneau rouge de l'œil que souffle le Murmure ;
   `oeil_puce` (48) : la puce des lignes « ce que sait la table » ; `oeil_murmure` (660 x 150) : la bulle rouge du Murmure, sans texte (texte posé par Unity
   à partir de x 94, sur 496 de large).
-- `oeil_barre_ouvert|ferme|perdu` (72) : les yeux de la barre du haut, à la place de la jauge de la Dîme (CombatScreen.Top.cs, x 441, 501, 561, 46 px).
+- `oeil_barre_ouvert|ferme|perdu` (72) : les yeux de la barre du haut, à la place de la jauge de la Dîme (CombatScreen.Top.cs, x 420, 474, 528, 46 px).
 - `etat_mauvais_oeil` (128) : la pastille de « L'Œil qui frappe » (nom court VISÉ, chiffre « ×2 »).
 - `oeil_ciel_rouge`, `oeil_ciel_or` (420 x 300) : l'œil qui s'ouvre sur la carte visée en combat (rouge : l'Œil qui frappe sur un héros ; or : l'Œil
   qui réveille sur un ange), la paupière s'ouvre de haut en bas (CombatScreen.Eyes.cs, EyeOpens). Il reste sur la carte : rien d'autre n'est recouvert.
   Le bandeau qui dit ce qu'il fait : 900 px de large, de y 96 à 236 au plus (avant les bulles des anges).
 - Cartes du combat final : `oeil_frappe`, `oeil_reveil`, `oeil_piege` dans cardart.js (Resources/CardArt, 486 x 336 par `node artsheet.js`).
 - La Cène : scenes/cene.js (vote « heros », la table à gauche, pas de carte « Personne »).
+- « Déplacer la Porte » (une fois dans la partie, 13 décembre au soir) : `porte_prete`, `porte_faite` (180) au 4e rang de la page noire, plus petit
+  que les yeux (96 px, y 190 ; les trois yeux passent à 120 px tous les 128) ; `porte_barre`, `porte_barre_faite` (72) dans le bouton du bas de la carte
+  (à la place du sceau, anneau `oeil_vise` quand le Murmure la souffle), dans la ligne vue de toute la table au bas de la carte (barrée une fois faite)
+  et à droite des yeux dans la barre du haut (x 596, 42 px). Lot YX : captures 03b à 03f.

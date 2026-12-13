@@ -47,7 +47,7 @@ namespace Deck.UI
             // Avec les trois yeux de Melchisédech (refonte du possédé, 13 décembre), il n'y a plus de Dîme : le même cadre montre les trois yeux.
             TipOn(dime.rectTransform, () =>
             {
-                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText } };
+                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + (Flow.doorMoveLeft ? " Il peut encore déplacer la Porte, une fois dans la partie." : " Il a déjà déplacé la Porte : plus jamais de la partie.") } };
                 KW k = Glossary.Get("dime"); return k != null ? new List<KW> { k } : new List<KW>();
             }, false);
             Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
@@ -203,7 +203,7 @@ namespace Deck.UI
         {
             if (_eyesTop == null) return;
             var sb = new StringBuilder();
-            if (f.eyesOn) foreach (F.EyeV e in f.eyes) sb.Append(e.id).Append(e.used ? 'u' : '-').Append(e.lost ? 'l' : '-');
+            if (f.eyesOn) { foreach (F.EyeV e in f.eyes) sb.Append(e.id).Append(e.used ? 'u' : '-').Append(e.lost ? 'l' : '-'); sb.Append(f.doorMoveLeft ? 'P' : 'p'); }
             string sig = sb.ToString();
             if (sig == _eyesTopSig) return;
             _eyesTopSig = sig;
@@ -216,14 +216,32 @@ namespace Deck.UI
                     string st = e.lost ? "perdu" : e.used ? "ferme" : "ouvert";
                     drawn.Add(st);
                     Image im = Img(_eyesTop, "oeil_barre_" + st, e.name);
-                    Place(im.rectTransform, 441f + i * 60f, 32f, 46f, 46f);
+                    Place(im.rectTransform, 420f + i * 54f, 32f, 46f, 46f);
                     string state = e.lost ? "Perdu pour toujours : le possédé a été démasqué."
                         : e.used ? "Déjà ouvert à cet étage. Il se rouvre à l'étage suivant."
                         : "Pas encore ouvert à cet étage.";
                     TipOnText(im.rectTransform, e.name, state + " " + e.text);
                 }
             DebugTopEyes = string.Join(",", drawn);
+            // « Déplacer la Porte » (13 décembre au soir) : une petite porte à droite des yeux, entrouverte tant que le possédé ne l'a pas fait, barrée ensuite
+            DebugTopDoor = "";
+            if (f.eyesOn)
+            {
+                bool left = f.doorMoveLeft;
+                Image door = Img(_eyesTop, left ? "porte_barre" : "porte_barre_faite", "Déplacer la Porte");
+                if (door.sprite != null)
+                {
+                    Place(door.rectTransform, 596f, 32f, 42f, 42f);
+                    TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une fois dans la partie. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
+                        + "Pendant le vote de direction, la Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. Les annonces tombent et on élit un nouveau Chef. Personne ne sait qui l'a fait.");
+                    DebugTopDoor = left ? "encore" : "fait";
+                }
+                else door.gameObject.SetActive(false);
+            }
         }
+
+        /// <summary>Pour le test : la petite porte de la barre du haut (« encore », « fait » ; vide sans elle).</summary>
+        public string DebugTopDoor = "";
 
         /// <summary>Les icônes de la barre du haut grossissent de 10 % au survol ; C et D les ouvrent.</summary>
         private void TickTopIcons()
