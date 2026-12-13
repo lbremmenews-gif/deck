@@ -153,6 +153,10 @@ namespace Deck.UI
             _wasFezEvent = fezEvent;
         }
 
+        /// <summary>Pour le test (lot L) : envols du fez commencés, et la carte du fez vide (Resources/CardFlips/evt_fez_vide) posée au dernier.</summary>
+        public int DebugFezFlights;
+        public bool DebugFezEmptyCard;
+
         /// <summary>La carte de l'événement passe à evt_fez_vide, le fez s'envole jusqu'à l'écusson du désigné (0,6 s, petit rebond).</summary>
         private void FezFlight(F.FlowView f, int me)
         {
@@ -166,6 +170,8 @@ namespace Deck.UI
             cg.blocksRaycasts = false;
             Texture2D empty = _art != null ? _art.EventSheet("fez_vide") : null;
             RectTransform card = empty != null ? BigCard(layer, empty, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f) : null;
+            DebugFezFlights++;
+            DebugFezEmptyCard = card != null;
             Image hat = Img(layer, "fez", "Fez qui s'envole");
             Vector2 from = new Vector2(590, 300), to = SeatSignPos(f, me, f.fez);
             to += new Vector2(10f, -18f);
