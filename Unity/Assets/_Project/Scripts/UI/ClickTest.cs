@@ -3381,7 +3381,7 @@ namespace Deck.UI
             float lvl = Mathf.Max(Ears.OutputLevel(), Ears.RecentPeak);
             // le film est sur sa propre toile par-dessus tout : la caméra de l'interface ne le voit pas, on prend la fenêtre entière
             yield return new WaitForEndOfFrame();
-            { Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(_dir, "../animations/unity_delivrance_" + where + "_film.png"), tex.EncodeToPNG()); Destroy(tex); }
+            { Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture(); SaveBytes(Path.Combine(_dir, "../animations/unity_delivrance_" + where + "_film.png"), tex.EncodeToPNG()); Destroy(tex); }
             Debug.Log("[CLIC] lot A : film « " + FilmPlayer.Current + " » à l'écran, " + where);
             Check(lvl > 0.0003f, "Délivrance (" + where + ") : le film a du son (niveau de sortie " + lvl.ToString("0.0000") + ")");
             for (float w = 0f; FilmPlayer.Playing && w < 30f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
@@ -3458,7 +3458,7 @@ namespace Deck.UI
         {
             yield return new WaitForEndOfFrame();
             Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
-            File.WriteAllBytes(Path.Combine(_dir, file), tex.EncodeToPNG()); Destroy(tex);
+            SaveBytes(Path.Combine(_dir, file), tex.EncodeToPNG()); Destroy(tex);
         }
 
         /// <summary>Une fin de partie et son film. way : 0 vu en entier, 1 passé au clic, 2 passé à Échap.</summary>
@@ -3766,7 +3766,7 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(2.4f);
                     yield return new WaitForEndOfFrame();
                     var tex = ScreenCapture.CaptureScreenshotAsTexture();
-                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(_dir, "../films/unity_" + (film.Length > 0 ? film : "revelation") + ".png"), tex.EncodeToPNG()); Destroy(tex);
+                    SaveBytes(System.IO.Path.Combine(_dir, "../films/unity_" + (film.Length > 0 ? film : "revelation") + ".png"), tex.EncodeToPNG()); Destroy(tex);
                     Check(Sfx.Played == sfx0, "lot M : aucun bruitage pendant le film (" + (Sfx.Played - sfx0) + ")");
                     FilmPlayer.Skip();
                     yield return new WaitForSecondsRealtime(1.5f);
@@ -6097,6 +6097,14 @@ namespace Deck.UI
         /// <summary>Lot de la grande carte : la vraie souris, posée sur la fenêtre, ouvrait la bulle d'une case sur presque toutes les captures.
         /// Le temps d'une capture, la souris simulée est rangée hors de l'écran (sauf si le test l'a posée lui-même quelque part).</summary>
         private bool _parkPointer;
+
+        /// <summary>Écrit une capture en créant son dossier s'il manque (13 décembre : les lots A et G s'arrêtaient sur « dossier introuvable »).</summary>
+        private static void SaveBytes(string path, byte[] data)
+        {
+            string full = Path.GetFullPath(path);
+            Directory.CreateDirectory(Path.GetDirectoryName(full));
+            File.WriteAllBytes(full, data);
+        }
 
         private IEnumerator Shot(string name, bool waitStep = true)
         {
