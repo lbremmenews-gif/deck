@@ -534,6 +534,7 @@ namespace Deck.UI
             _cinemaPlayer = screen.gameObject.AddComponent<Deck.Vfx.PossessionCinematic>();
             _cinemaPlayer.playOnEnable = false;
             _cinemaPlayer.materialTarget = _cinemaMat;
+            _cinemaPlayer.slots = tableAtlas != null ? _cinemaSlots : null; // les yeux suivent le héros de la carte, pas sa place sur la planche
             _cinemaPlayer.traitorText = _art.possessionTextTraitor;
             _cinemaPlayer.loyalText = _art.possessionTextLoyal;
             bool traitor = plan.Reveal > 0.5f;
@@ -555,6 +556,10 @@ namespace Deck.UI
         private RenderTexture _cinemaAtlas;
         /// <summary>Pour le test : les héros de la dernière planche composée pour la table (vide : la planche d'origine).</summary>
         public string DebugCinemaAtlas = "";
+        /// <summary>Les héros de la planche composée, place par place (null : la planche d'origine).</summary>
+        private string[] _cinemaSlots;
+        /// <summary>Pour le test : le héros dont la cinématique peint les yeux (vide : pas de cinématique).</summary>
+        public string DebugCinemaEyesHero => _cinemaPlayer != null ? _cinemaPlayer.ChosenHero : "";
 
         /// <summary>
         /// La planche des quatre héros de la cinématique, composée pour cette table quand le Poisson ou le Chien y joue
@@ -565,6 +570,7 @@ namespace Deck.UI
         {
             mySlot = -1;
             DebugCinemaAtlas = "";
+            _cinemaSlots = null;
             if (view == null || _art == null) return null;
             var order = new List<string>();
             foreach (SeatView s in view.seats) { string id = ArcanaAuthority.ToArcana(s.className); if (!order.Contains(id)) order.Add(id); }
@@ -589,6 +595,7 @@ namespace Deck.UI
                 RenderTexture.active = prev;
                 mySlot = order.IndexOf(ArcanaAuthority.ToArcana(view.className));
                 DebugCinemaAtlas = string.Join(",", order);
+                _cinemaSlots = order.ToArray();
                 return _cinemaAtlas;
             }
             catch (Exception e)
