@@ -6285,7 +6285,11 @@ namespace Deck.UI
                 _c.SelectSeat(seat); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
                 // de vraies cartes : jusqu'à trois attaques de sa main, chacune sur un ange
-                var seen = new List<string>();
+                // seuls comptent les coups de CE héros : les robots des autres sièges frappent pendant l'attente (1re passe sur le PC, 13 déc. :
+                // « lancer, langue, presage, lame, bec » vus chez le Chien venaient du Rat, du Crapaud et du Hibou)
+                var seen = new List<string>(); var elsewhere = new List<string>();
+                int myUnit = View(seat).flow?.combat?.myHero ?? -1;
+                Check(myUnit >= 0, "lot CH : la vue du " + cls + " dit quelle carte de héros est la sienne (" + myUnit + ")");
                 for (int k = 0; k < 3; k++)
                 {
                     PlayerView v = View(seat);
@@ -6304,13 +6308,14 @@ namespace Deck.UI
                         if (Screen.DebugLastHeroHitAt == last) continue;
                         last = Screen.DebugLastHeroHitAt;
                         string n = Screen.DebugLastHeroHit;
+                        if (Screen.DebugLastHeroHitSrc != myUnit) { if (!elsewhere.Contains(n)) elsewhere.Add(n); continue; }
                         if (seen.Contains(n)) continue;
                         seen.Add(n);
                         yield return Shot(dir + "unity_vrai_" + cls + "_" + atk.id + "_" + n + ".png", false);
                     }
                     yield return new WaitForSecondsRealtime(0.4f);
                 }
-                Debug.Log("[CLIC] lot CH : coups vus pour le " + cls + " : " + string.Join(", ", seen));
+                Debug.Log("[CLIC] lot CH : coups vus pour le " + cls + " : " + string.Join(", ", seen) + " ; venus d'autres sièges pendant ce temps : " + string.Join(", ", elsewhere));
                 Check(seen.Count > 0 && seen.All(n => System.Array.IndexOf(mine[cls], n) >= 0), "lot CH : les cartes du " + cls + " frappent avec ses propres coups (vus : " + string.Join(", ", seen) + ")");
                 Check(!seen.Any(n => System.Array.IndexOf(others, n) >= 0), "lot CH : aucun coup d'une autre classe chez le " + cls);
             }

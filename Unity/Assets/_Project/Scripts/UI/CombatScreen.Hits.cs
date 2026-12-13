@@ -26,6 +26,8 @@ namespace Deck.UI
         public int DebugHeroHits, DebugHitsMirrored;
         public float DebugLastHeroHitAt = -10f;
         public string DebugLastHeroHit = "";
+        /// <summary>Pour le test : le héros (unité) dont vient le dernier impact ; -1 pour une planche jouée à la main (DebugPlayHit).</summary>
+        public int DebugLastHeroHitSrc = -1;
 
         public static Texture2D HitSheet(string name)
         {
@@ -58,9 +60,9 @@ namespace Deck.UI
         {
             float hit = HeroHitTime(l.targetId, fallback);
             string name = l.hit;
-            int target = l.targetId, amount = l.amount;
+            int target = l.targetId, amount = l.amount, src = l.sourceId;
             SpawnHit(name, target, hit - HitImpact / HitFps);
-            At(hit, () => HeroHitImpactAt(target, amount, name, presage));
+            At(hit, () => { DebugLastHeroHitSrc = src; HeroHitImpactAt(target, amount, name, presage); });
             return hit;
         }
 
