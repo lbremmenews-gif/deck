@@ -159,24 +159,44 @@
    ]
   },
   {
-   "id": "final",
-   "titre": "J'ai fait apporter du pain",
-   "usage": "Combat final contre Melchisédech, première partie",
-   "duree": 100,
-   "tonalite": "la mineur",
-   "bpm": 90,
+   "id": "revelation",
+   "titre": "Le Bouc",
+   "usage": "La Révélation : le possédé révélé affronte la table avec son propre deck (duel), première partie",
+   "duree": 120,
+   "tonalite": "do mineur",
+   "bpm": 144,
    "boucle": true,
-   "prompt": "Instrumental final boss music, first phase, for a hand-drawn card game: the last priest is a very small child sitting in priest robes far too big, at the end of an immense table. A simple childlike lullaby on toy piano and music box over a very low pipe organ pedal note, celesta, a soft wordless choir far away. Slow 3/4, A minor, 90 bpm. Tender, sacred, patient and deeply unsettling, never comic, never loud. No drums, no sung words. Consistent mood from start to end, no long intro or ending, made to loop seamlessly in a video game."
+   "prompt": "Instrumental showdown music for a dark social deduction card game: the traitor is unmasked and duels his former friends, one against three, in a silent hall made of paper. A sharp, aggressive tango of betrayal: bandoneon-like pump harmonium and accordion stabs, a fierce solo violin, slapped double bass, staccato strings, a ticking clock and snapping hand claps, low piano clusters, tolling bell. C minor, 144 bpm. Suspicion turned into open war, intimate and cruel, elegant and menacing. No synths, no sung words. Full intensity from the very first second to the end, no intro, no ending, made to loop seamlessly in a video game."
   },
   {
-   "id": "final_2",
-   "titre": "Les roues du Trône",
-   "usage": "Combat final, seconde partie (Melchisédech sous 35 % de PV)",
+   "id": "revelation_2",
+   "titre": "Plus personne ne ment",
+   "usage": "La Révélation, seconde partie (4e tour, ange enragé ou corps du révélé à moitié)",
+   "duree": 120,
+   "tonalite": "do mineur",
+   "bpm": 168,
+   "boucle": true,
+   "prompt": "Instrumental duel battle music, desperate second phase, for a dark hand-drawn tarot card game: the possessed player and his three former friends are both close to death. A frantic danse macabre: solo violin tuned wrong in furious double stops, harpsichord racing, pounding timpani and low toms, a church bell tolling on every bar, string tremolo, brass blasts, wheezing pump organ chords, heartbeat bass. C minor, 168 bpm. Panic, rage, no way back, darkly theatrical. No synths, no sung words. Full intensity from the very first second to the end, no intro, no ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "melchisedech",
+   "titre": "Pour toujours",
+   "usage": "Combat final contre Melchisédech, première partie (chœur d'enfants sans paroles, force_instrumental désactivé, vérifié sans mots à la transcription)",
    "duree": 120,
    "tonalite": "la mineur",
-   "bpm": 150,
+   "bpm": 144,
    "boucle": true,
-   "prompt": "Instrumental final boss music, second phase, for a hand-drawn card game: the wheels of a great throne begin to turn. A childlike toy piano and music box lullaby is still heard on top while everything underneath erupts: a rotating, wheel-like ostinato on pipe organ and strings, full wordless choir, timpani, low brass. Fast 6/8, A minor, 150 bpm. Overwhelming, sacred, dizzying, a nursery tune inside a storm. No synths, no sung words. Constant intensity from start to end, no long intro or ending, made to loop seamlessly in a video game."
+   "prompt": "Final boss battle music for a dark hand-drawn card game: the last priest of heaven is a three-year-old child wearing priest robes far too big, before an empty throne. Sacred and horrifying. A children's choir singing only wordless vowels, ooh and aah, sometimes angelic and sometimes wailing, over a relentless pipe organ toccata, pounding timpani and bass drum, low brass, church bells, and a small broken music box lullaby that keeps surfacing. A minor, 144 bpm. Overwhelming, holy, nightmarish. Absolutely no lyrics and no words, vocals are wordless syllables only. No synths. Full intensity from the very first second to the end, no intro, no ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "melchisedech_2",
+   "titre": "Les roues du Trône",
+   "usage": "Combat final, seconde partie (4e tour ou un ange enragé)",
+   "duree": 120,
+   "tonalite": "la mineur",
+   "bpm": 160,
+   "boucle": true,
+   "prompt": "Instrumental final boss battle music, second phase, for a dark hand-drawn card game: the wheels of the great throne begin to turn and the child priest's robes rise into the air. Even faster and more violent: a dizzying rotating 6/8 ostinato on pipe organ and strings, clanging church bells in clusters, pounding timpani and bass drum, roaring low brass, and a small music box lullaby played too fast and out of tune on top of the storm. A minor, 160 bpm. Apocalyptic, sacred, terrifying, a nursery rhyme inside a hurricane. No synths, no sung words. Full intensity from the very first second to the end, no intro, no ending, made to loop seamlessly in a video game."
   },
   {
    "id": "hotel",

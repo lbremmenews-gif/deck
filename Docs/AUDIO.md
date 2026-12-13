@@ -6,7 +6,7 @@
 
 ## 1. En une minute
 
-- **28 pistes de musique** : un thème de menu, une piste « carte » et une piste « combat » pour chacun des six chapitres, l'élite, les gardiens, le combat final en deux parties, le Carole Hotel, le tribunal, les événements, la boutique, les zones secrètes, deux musiques de fin et quatre jingles.
+- **28 pistes de musique** : un thème de menu, une piste « carte » et une piste « combat » pour chacun des six chapitres, l'élite, les gardiens, la Révélation en deux parties, le combat final en deux parties, le Carole Hotel, le tribunal, les événements, la boutique, les zones secrètes, deux musiques de fin et quatre jingles.
 - **271 répliques de voix off** dites par « le Lecteur », rangées par clé de jeu.
 - Tout a été produit avec Higgsfield (musique : `elevenlabs_music_v2_5` ; voix : `elevenlabs_v4`, preset « Gideon » choisi par Loïc).
 - Les fichiers portent **le nom de la clé que le jeu émet** (`ArcanaGame.cs`, fil prototype) : `Resources/Audio/Musique/<clé>.ogg` et `Resources/Audio/VoixOff/<clé>_<numéro>.ogg`. Il n'y a rien à renommer.
@@ -21,7 +21,9 @@
 
 **Carte et combat vont par deux.** Dans un chapitre, la piste « carte » et la piste « combat » sont dans la même tonalité, et le tempo du combat est le double (ou proche) de celui de la carte. On passe de l'une à l'autre par un fondu sans que ça jure.
 
-**Melchisédech est une berceuse.** Le combat final commence par une comptine au piano jouet sur une note d'orgue très grave. Quand il s'emballe et que les roues du Trône se mettent à tourner, la comptine continue, et tout le reste se lève autour.
+**Deux combats qui ne ressemblent à rien d'autre.** (Revu le 13 décembre : Loïc trouvait la berceuse d'avant « hors sujet » pour ces deux combats.)
+- **La Révélation** est un tango de trahison : harmonium et accordéon en coups secs, un violon seul féroce, une horloge qui tique, des claquements de mains, une cloche. Le soupçon devient une guerre ouverte, à un contre trois. Dans la seconde partie, la danse macabre s'emballe (violon faux, clavecin, timbales, une cloche à chaque mesure).
+- **Melchisédech** est sacré et horrible : une toccata d'orgue sans répit, un chœur d'enfants qui ne chante que des voyelles (angélique puis gémissant), timbales, cloches, et une petite boîte à musique cassée qui remonte sans cesse. Dans la seconde partie, les roues du Trône tournent : ostinato tournoyant à 6/8, cloches en grappes, la boîte à musique jouée trop vite et fausse au-dessus de la tempête.
 
 ## 3. Les pistes
 
@@ -42,8 +44,10 @@
 | `combat_salem` | La Tablée | Chapitre VI : combats | 2 min | la mineur, 108 | Un combat à table : retenu, jamais fort, des couverts sur la porcelaine. |
 | `elite` | La Roue | Combats d'élite | 1 min 30 | ré mineur, 150 | Un motif qui tourne sans fin, comme l'Ophanim. |
 | `boss_echelle` (copié en `boss_firmament`, `boss_jardin`, `boss_mer`, `boss_cite`) | Ne crains point | Gardiens de chapitre | 2 min | ré mineur, 140 | Orgue, grand chœur, trompettes : une annonciation devenue menace. |
-| `final` | J'ai fait apporter du pain | Combat final, première partie | 1 min 40 | la mineur, 90 | Une berceuse au piano jouet sur une note d'orgue très grave. |
-| `final_2` | Les roues du Trône | Combat final, quand Melchisédech s'emballe | 2 min | la mineur, 150 | La berceuse continue, tout le reste se lève autour. |
+| `revelation` | Le Bouc | La Révélation (duel du révélé contre la table), première partie | 2 min | do mineur, 144 | Tango de trahison : harmonium, violon seul, horloge, claquements. |
+| `revelation_2` | Plus personne ne ment | La Révélation, quand le combat s'emballe | 2 min | do mineur, 168 | Danse macabre affolée, cloche à chaque mesure. |
+| `melchisedech` | Pour toujours | Combat final, première partie | 2 min | la mineur, 144 | Toccata d'orgue, chœur d'enfants sans paroles, boîte à musique cassée. |
+| `melchisedech_2` | Les roues du Trône | Combat final, quand il s'emballe | 2 min | la mineur, 160 | Ostinato tournoyant, cloches, boîte à musique trop rapide et fausse. |
 | `hotel` | Carole Hotel | Camp : repos, amélioration | 2 min | do mineur, 84 | Un jazz de hall d'hôtel sur un vieux gramophone, avec un peu de friture. |
 | `tribunal` | De la mesure dont vous mesurez | Tribunal | 1 min 30 | do mineur, 70 | Une habanera sournoise, une cuillère sur une tasse en guise d'horloge. |
 | `evenement` | À patte levée | Événements du chemin et leurs votes | 1 min | ré mineur, 88 | Une question qui ne se résout pas : boîte à musique, tic-tac. |
@@ -69,7 +73,8 @@ Les pistes qui tournent en boucle ont été préparées pour ça : la fin du fic
 | Combat | `combat_<chapitre>` |
 | Combat d'élite | `elite` |
 | Gardien du chapitre | `boss_<chapitre>` |
-| Combat final | `final`, puis `final_2` dès que Melchisédech s'emballe (fondu de 2 secondes) |
+| La Révélation (duel) | `revelation`, puis `revelation_2` au 4e tour, dès qu'un ange enrage ou que le corps du révélé tombe à moitié (fondu de 2 secondes, sans retour) |
+| Combat final | `melchisedech`, puis `melchisedech_2` au 4e tour ou dès qu'un ange enrage (fondu de 2 secondes, sans retour) |
 | Combat gagné | `jingle_victoire`, puis retour à la carte |
 | Toute la table tombe | `jingle_defaite`, puis `fin_melchisedech` |
 | Carole Hotel | `hotel` ; dans la boutique, `boutique` |
@@ -87,7 +92,7 @@ Deux détails venus du lore :
 Ce sont des propositions : le fil prototype possède le code Unity.
 
 - **Trois bus de volume** dans un AudioMixer : Musique, Voix off, Effets. Un curseur par bus dans les options, plus l'option « Voix off : souvent, parfois, jamais ».
-- **Deux sources pour la musique**, pour fondre l'une dans l'autre : 1,5 seconde entre carte et combat, 2 secondes vers `final_2`, coupure nette pour les jingles.
+- **Deux sources pour la musique**, pour fondre l'une dans l'autre : 1,5 seconde entre carte et combat, 2 secondes vers `revelation_2` et `melchisedech_2`, coupure nette pour les jingles.
 - **La musique s'efface devant les voix** : -8 dB pendant que le Lecteur parle, -6 dB tant que le vocal de groupe est ouvert (votes, tribunal).
 - **Le Lecteur est le même pour tous** : l'hôte choisit la réplique (clé et numéro) et l'envoie aux autres joueurs, pour que tout le monde entende la même au même moment. Les règles (temps de repos, priorités, tirage sans remise, répliques marquées ④ écartées à moins de quatre joueurs) sont dans VOIX_OFF.md, section 3, et les réglages de chaque clé dans `Audio/voix_off.json`.
 - **Sous-titres** : le texte de chaque réplique est dans `Audio/voix_off.json` (champ `texte`).
