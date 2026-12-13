@@ -134,6 +134,31 @@ namespace Deck.UI
             ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + PactBallHold);
         }
 
+        /// <summary>
+        /// Le Coup d'État (Napoléon a vendu la place de Chef à l'hôtel, ArcanaGame.Suite.cs ; demande de Loïc du 13 décembre à 23 h 16 :
+        /// « une animation qui annonce qu'il y a un nouveau chef si quelqu'un paye Napoléon ») : en revenant sur la carte, toute la table voit
+        /// coup_d_etat_&lt;classe de l'acheteur&gt; (6,6 s), juste avant l'avis « Coup d'État » qui se dessine dessous. Les règles ouvrent l'avis
+        /// avec la ligne « lieu » de clé « coup_d_etat » ; l'acheteur est le Chef de l'étage à ce moment-là (Grid.Appoint).
+        /// </summary>
+        private void CoupFilm(PlayerView v, IReadOnlyList<EventLine> fresh)
+        {
+            if (!Application.isPlaying || v == null || v.over || fresh == null || fresh.Count == 0 || v.flow == null || v.flow.grid == null) return;
+            if (!fresh.Any(x => x.kind == "lieu" && x.key == "coup_d_etat")) return;
+            string hero = TableClass(v, v.flow.grid.chief);
+            string name = hero != null ? "coup_d_etat_" + hero : null;
+            if (name == null || !FilmPlayer.Has(name) || !FilmPlayer.Play(name, Redraw)) return;
+            DebugCoupFilms++;
+            DebugCoupFilm = name;
+            ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + CoupBallHold);
+        }
+
+        /// <summary>Le film du Coup d'État dure 6,6 s : la boule de voyance du nouveau Chef attend.</summary>
+        public const float CoupBallHold = 8f;
+
+        /// <summary>Pour les essais : films du Coup d'État lancés sur cet écran, et le nom du dernier.</summary>
+        public int DebugCoupFilms { get; private set; }
+        public string DebugCoupFilm { get; private set; } = "";
+
         /// <summary>Le film du pacte pour la table dure 10,9 s (celui de l'acheteur 8,8 s) : la boule de voyance attend.</summary>
         public const float PactBallHold = 12f;
 

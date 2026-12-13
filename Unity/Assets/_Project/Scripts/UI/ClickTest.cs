@@ -190,6 +190,7 @@ namespace Deck.UI
                 if (lots.Contains("FI")) { _parkPointer = true; yield return LotFioles(me); _parkPointer = false; }
                 if (lots.Contains("YX")) yield return LotYeux(me);
                 if (lots.Contains("CF")) yield return LotChef(me);
+                if (lots.Contains("TC")) yield return LotTranche(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -2676,8 +2677,24 @@ namespace Deck.UI
             _c.botsForOtherSeats = botsBeforeVote;
             // 3. le vote de direction, une annonce cochée, un clic sur une case voisine
             ok = _c.AdvanceUntil(me, v => v.flow.phase == Move, 600);
+            // « Le Chef tranche » (13 décembre au soir) : le Chef seul choisit la direction et la table part aussitôt. Un Chef robot partirait
+            // avant qu'on ait vu l'écran : les robots attendent jusqu'au clic du Chef, plus bas.
+            bool botsRoute = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+            var gR = View(me).flow.grid;
+            bool route = ok && gR.chiefDecides && gR.chief >= 0;
+            int routeChief = route ? gR.chief : -1;
             Settle(); yield return new WaitForSecondsRealtime(0.8f);
-            Check(ok && Screen.DebugGridDirs >= 2, "le vote de direction : " + Screen.DebugGridDirs + " directions, " + Screen.DebugGridAnnounces + " annonces écrites");
+            Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            if (route && routeChief != me)
+            {
+                Check(Screen.DebugGridDirs == 0 && gR.dirs.Count >= 2 && Screen.DebugTargetStage("grid:case" + gR.dirs[0]).x < -900f && Screen.DebugRouteLine.Contains("Le Chef choisit"),
+                    "le Chef tranche : chez un autre joueur, aucune direction à cliquer, « " + Screen.DebugRouteLine + " » (" + gR.dirs.Count + " directions possibles)");
+                string wantBtn = !gR.contestOn ? "" : gR.canContest ? "pret" : gR.contestUsed ? "fait" : "attend";
+                Check(Screen.DebugContestButton == wantBtn, "le bouton JE CONTESTE ! chez un autre joueur (« " + Screen.DebugContestButton + " », voulu « " + wantBtn + " »)");
+                SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../grande-carte/unity_route_table.png");
+            }
+            else Check(ok && Screen.DebugGridDirs >= 2, "le vote de direction : " + Screen.DebugGridDirs + " directions, " + Screen.DebugGridAnnounces + " annonces écrites");
             Check(Screen.DebugGridRose, "vote de direction : la rose des vents à l'encre est sur la page de droite");
             yield return Shot("../grande-carte/unity_direction.png");
             // la Nuit est retirée (demande de Loïc) : la carte ne s'assombrit plus, le sous-boss ne vient plus quand on traîne
@@ -2758,21 +2775,30 @@ namespace Deck.UI
             if (View(me).flow.phase == Move && View(me).flow.grid.dirs.Count > 0)
             {
                 int d = View(me).flow.grid.dirs[0];
+                // le Chef tranche : c'est lui qui clique (siège affiché : le sien)
+                int clicker = route ? routeChief : me;
+                int steps0 = View(me).flow.grid.steps;
                 // la flèche choisie pleine, les autres pâles : les robots votent avant moi et le pas part dès mon clic, on la montre donc
                 // choisie avant de cliquer (CombatScreen.DebugForceMyDir), le temps d'une capture
-                CombatScreen.DebugForceMyDir = d; _c.SelectSeat(me);
+                CombatScreen.DebugForceMyDir = d; _c.SelectSeat(clicker);
                 SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                if (route) Check(Screen.DebugGridDirs >= 2 && Screen.DebugRouteLine.StartsWith("Clique une branche") && Screen.DebugContestButton == "",
+                    "le Chef tranche : chez le Chef, les directions se cliquent, son décompte, pas de bouton JE CONTESTE ! (« " + Screen.DebugRouteLine + " »)");
                 yield return Shot("../grande-carte/unity_direction_choisie.png");
-                CombatScreen.DebugForceMyDir = -1; _c.SelectSeat(me);
+                CombatScreen.DebugForceMyDir = -1; _c.SelectSeat(clicker);
                 yield return new WaitForSecondsRealtime(0.2f);
                 yield return Click(Screen.DebugTargetStage("grid:case" + d));
                 yield return new WaitForSecondsRealtime(0.5f);
                 PlayerView v2 = View(me);
-                Check(v2.flow.phase != Move || v2.flow.grid.steps > 0 || (me < v2.flow.grid.votes.Count && v2.flow.grid.votes[me] == d), "un clic sur une case voisine montre cette direction");
+                if (route) Check(v2.flow.phase != Move || v2.flow.grid.steps > steps0, "le Chef clique une case voisine : la table part tout de suite (pas " + steps0 + " → " + v2.flow.grid.steps + ")");
+                else Check(v2.flow.phase != Move || v2.flow.grid.steps > 0 || (me < v2.flow.grid.votes.Count && v2.flow.grid.votes[me] == d), "un clic sur une case voisine montre cette direction");
+                _c.SelectSeat(me);
                 // si les robots avaient déjà voté, le pas part aussitôt : on photographie l'arrivée, pas la transition
                 Settle(); yield return new WaitForSecondsRealtime(0.6f); Settle(); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../grande-carte/unity_direction_votee.png");
             }
+            _c.botsForOtherSeats = botsRoute;
             // 3 bis. le pas : la carte passe devant, le cadre « ICI » glisse, les cases découvertes se retournent
             if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid.trail.Count >= 2, 3000))
             {
@@ -6904,12 +6930,199 @@ namespace Deck.UI
             int witness = _c.Authority.Players.First(p => p != buyer && p != T);
             foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady));
             _c.SelectSeat(witness); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); yield return null;
+            // avec les films (-deck-films) : le film « Coup d'État » de l'acheteur passe d'abord, pour toute la table
+            if (FilmPlayer.Enabled)
+            {
+                string wantFilm = "coup_d_etat_" + Deck.Authority.ArcanaAuthority.ToArcana(View(witness).flow.seats.First(s => s.player == buyer).classId);
+                Check(_c.Ui.DebugCoupFilm == wantFilm, "lot CF : en revenant sur la carte, le film « " + wantFilm + " » passe pour toute la table (lancé : « " + _c.Ui.DebugCoupFilm + " »)");
+                yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); yield return new WaitForSecondsRealtime(0.4f);
+            }
             var fc = View(witness).flow;
             string bName = fc.seats.First(s => s.player == buyer).name;
             Check(fc.phase == Info && fc.grid.title == "Coup d'État" && fc.grid.lines.Count == 3 && fc.grid.lines[0].Contains(bName),
                 "lot CF : en revenant sur la carte, l'avis « Coup d'État » nomme l'acheteur (" + bName + ") ; « " + (fc.grid.lines.Count > 0 ? fc.grid.lines[0] : "") + " »");
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_coup_d_etat.png");
+            restore();
+        }
+
+        // ------------------------------------------------------------------ lot TC : le Chef tranche, « Je conteste ! », l'enveloppe, les six coups
+        // Idées validées par Loïc le 13 décembre au soir (« aller met ça ») ; règles du fil du possédé (ArcanaGame.Tranche.cs, Envelope.cs) ;
+        // écrans CombatScreen.Contest.cs, CombatScreen.Envelope.cs, et le bas de la carte (CombatScreen.Grid.cs, GridBottom).
+        private static readonly string[] TrancheUi = { "enveloppe_casier", "enveloppe_porte", "enveloppe", "enveloppe_pieces_25", "enveloppe_pieces_50", "enveloppe_pieces_100" };
+
+        private void TrancheSet(object game, string field, object value)
+        {
+            var fi = typeof(Deck.Rules.Flow.ArcanaGame).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (fi != null) fi.SetValue(game, value); else Debug.Log("[CLIC] lot TC : champ introuvable « " + field + " »");
+        }
+        private int TrancheGet(object game, string field)
+        {
+            var fi = typeof(Deck.Rules.Flow.ArcanaGame).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            return fi != null ? (int)fi.GetValue(game) : -99;
+        }
+
+        private IEnumerator LotTranche(int me)
+        {
+            const string dir = "../chef/";
+            const int Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Elec = (int)Deck.Rules.Flow.FlowPhase.Election, Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo;
+            bool grand0 = Deck.Authority.ArcanaAuthority.GrandMapMode, bots0 = _c.botsForOtherSeats, timer0 = Deck.Authority.ArcanaAuthority.BallTimer, eyes0 = Deck.Authority.ArcanaAuthority.EyesMode;
+            System.Action restore = () =>
+            {
+                Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; _c.botsForOtherSeats = bots0; Deck.Authority.ArcanaAuthority.BallTimer = timer0;
+                Deck.Authority.ArcanaAuthority.EyesMode = eyes0; _c.SelectSeat(me);
+            };
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true; Deck.Authority.ArcanaAuthority.BallTimer = false;
+            Deck.Authority.ArcanaAuthority.EyesMode = true;   // les six coups du possédé : les trois yeux et les quatre sabotages
+            var missingArt = TrancheUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
+            if (Resources.Load<Texture2D>("Decors/enveloppe_couloir") == null) missingArt.Add("Decors/enveloppe_couloir");
+            Check(missingArt.Count == 0, "lot TC : les 7 dessins de l'enveloppe se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
+            _c.NewGame(31);
+            _c.botsForOtherSeats = false;
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game; var run = game.Run;
+            bool atMove = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Move, 1500) && !View(me).over;
+            var g0 = View(me).flow.grid;
+            Check(atMove && g0 != null && g0.chiefDecides && g0.contestOn && g0.chief >= 0, "lot TC : la grande carte, le Chef tranche et « Je conteste ! » sont là (Chef " + (g0 != null ? g0.chief : -9) + ")");
+            if (!atMove || g0 == null || g0.chief < 0) { restore(); yield break; }
+            int chief = g0.chief, poss = run.Possessed;
+            int loyal = _c.Authority.Players.FirstOrDefault(p => p != chief && p != poss);
+
+            // 1. le Chef tranche : chez un loyal, aucune direction à cliquer, « Le Chef choisit », JE CONTESTE ! prêt
+            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            var gl = View(loyal).flow.grid;
+            Check(Screen.DebugGridDirs == 0 && Screen.DebugRouteLine.Contains("Le Chef choisit") && gl.canContest && Screen.DebugContestButton == "pret",
+                "lot TC : chez un loyal, pas de direction à cliquer, « " + Screen.DebugRouteLine + " », JE CONTESTE ! prêt (« " + Screen.DebugContestButton + " »)");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_tranche_table.png");
+            int steps0 = game.Grid.Steps;
+            if (gl.dirs.Count > 0) _c.SubmitAs(PlayerIntent.Flow(loyal, Deck.Rules.Flow.IntentKind.MapMove, gl.dirs[0]));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(game.Grid.Steps == steps0 && View(loyal).flow.phase == Move, "lot TC : la direction donnée par un autre que le Chef est refusée (pas " + steps0 + " → " + game.Grid.Steps + ")");
+            _c.SelectSeat(chief); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            Check(Screen.DebugGridDirs >= 1 && Screen.DebugRouteLine.StartsWith("Clique une branche") && Screen.DebugContestButton == "",
+                "lot TC : chez le Chef, les directions se cliquent, « " + Screen.DebugRouteLine + " », pas de bouton JE CONTESTE !");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_tranche_chef.png");
+
+            // 2. JE CONTESTE ! : le Chef avait dit vrai (forcé), le contestataire perd des PV, le bouton se barre
+            int read = TrancheGet(game, "_gAnnRead");
+            Check(read >= 0, "lot TC : le Chef a lu la boule et donné un chiffre (boule " + read + ")");
+            TrancheSet(game, "_gAnnSaid", read);
+            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            int hp0 = run.Party[loyal].Hp;
+            Vector2 btn = Screen.DebugTargetStage("grid:conteste");
+            Check(btn.x > -900f && FirstHit(HitsAt(btn)).Length > 0, "lot TC : le bouton JE CONTESTE ! se clique (" + HitsAt(btn) + ")");
+            yield return Click(btn);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(Screen.DebugContestLabel.StartsWith("SÛR") && View(loyal).flow.grid.contest == null, "lot TC : un premier clic demande « sûr ? » et ne conteste pas encore (« " + Screen.DebugContestLabel + " »)");
+            yield return Click(Screen.DebugTargetStage("grid:conteste"));
+            yield return new WaitForSecondsRealtime(0.5f);
+            var c1 = View(loyal).flow.grid.contest;
+            Check(c1 != null && !c1.lied && c1.by == loyal && c1.ball == read && run.Party[loyal].Hp == System.Math.Max(1, hp0 - game.ContestHurt),
+                "lot TC : le second clic conteste ; le Chef avait dit vrai, le contestataire perd " + game.ContestHurt + " PV (" + hp0 + " → " + run.Party[loyal].Hp + ")");
+            Settle(); yield return new WaitForSecondsRealtime(0.5f);
+            Check(Screen.DebugContestCard && Screen.DebugContestBall == read, "lot TC : la scène « Je conteste ! » montre la boule à toute la table (" + Screen.DebugContestBall + " pas)");
+            { float ts = Time.realtimeSinceStartup; while (!Screen.DebugContestStamped && Time.realtimeSinceStartup - ts < 4f) yield return null; }
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(Screen.DebugContestStamped && Screen.DebugContestStamp == "VRAI", "lot TC : le tampon « " + Screen.DebugContestStamp + " » tombe sur la carte du Chef");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_conteste_vrai.png");
+            Screen.DebugDismissNotice(); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugDismissNotice(); yield return null;
+            Check(View(loyal).flow.phase == Move && Screen.DebugContestButton == "fait", "lot TC : une fois par étage : le bouton est grisé et barré (« " + Screen.DebugContestButton + " »)");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_conteste_fait.png");
+
+            // 3. JE CONTESTE ! quand le Chef a menti (forcé : un autre chiffre, contestation rouverte) : MENTEUR, il tombe, on revote
+            TrancheSet(game, "_gContestFloor", -1);
+            TrancheSet(game, "_gAnnSaid", read + 2);
+            _c.SubmitAs(PlayerIntent.Flow(loyal, Deck.Rules.Flow.IntentKind.Contest));
+            yield return new WaitForSecondsRealtime(0.5f);
+            var fm = View(loyal).flow;
+            Check(fm.grid.contest != null && fm.grid.contest.lied && fm.phase == Elec && fm.grid.outgoing == chief, "lot TC : le Chef avait menti : il tombe et la table élit un autre Chef, sans lui (phase " + (Deck.Rules.Flow.FlowPhase)fm.phase + ")");
+            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.5f);
+            { float ts = Time.realtimeSinceStartup; while (!Screen.DebugContestStamped && Time.realtimeSinceStartup - ts < 4f) yield return null; }
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(Screen.DebugContestCard && Screen.DebugContestStamped && Screen.DebugContestStamp == "MENTEUR", "lot TC : le tampon « " + Screen.DebugContestStamp + " »");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_conteste_menteur.png");
+            Screen.DebugDismissNotice(); yield return null;
+
+            // 4. les six coups du possédé (l'Œil qui piège, les quatre sabotages, Déplacer la Porte) et les gouttes des sabotages pour la table
+            bool back = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Move, 1500) && !View(me).over;
+            if (back && poss >= 0)
+            {
+                int vchief = View(poss).flow.grid.chief;
+                int watcher = _c.Authority.Players.First(p => p != poss && p != vchief);
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                var gp = View(poss).flow.grid;
+                Check(gp.coups.Count == 6 && Screen.DebugGridSixCoups && Screen.DebugGridCoups == 6,
+                    "lot TC : chez le possédé, six coups sur deux rangs au bas de la carte (" + gp.coups.Count + " coups, " + Screen.DebugGridCoups + " boutons)");
+                SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+                yield return Shot(dir + "unity_six_coups.png");
+                _c.SelectSeat(watcher); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                var gw = View(watcher).flow.grid;
+                Check(gw.sabotagesLeft >= 0 && Screen.DebugGridSabDrops == gw.sabotagesLeft && Screen.DebugGridDoorLine.Length > 0,
+                    "lot TC : la table voit combien de sabotages il reste au possédé (" + Screen.DebugGridSabDrops + ", voulu " + gw.sabotagesLeft + ") et la ligne de la Porte (« " + Screen.DebugGridDoorLine + " »)");
+                SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+                yield return Shot(dir + "unity_sabotages_table.png");
+            }
+            else Check(false, "lot TC : la table revient au choix de direction après l'élection (phase " + (Deck.Rules.Flow.FlowPhase)View(me).flow.phase + ", possédé " + poss + ")");
+
+            // 5. l'enveloppe du Carole Hotel : le casier du hall, le couloir des chambres, une porte, une somme, un clic
+            game.ForceHotel();
+            foreach (var l in run.Party) l.Gold = 120;
+            int sender = loyal, receiver = _c.Authority.Players.First(p => p != sender);
+            _c.SelectSeat(sender); Settle(); yield return new WaitForSecondsRealtime(3.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+            var e0 = View(sender).flow.hotel.envelope;
+            Check(e0.open && e0.canSend && e0.amounts.Count == 3, "lot TC : au Carole Hotel, l'enveloppe est ouverte (sommes " + string.Join("/", e0.amounts) + ")");
+            Vector2 rackAt = new Vector2(1080f, 300f);
+            string atRack = HitsAt(rackAt);
+            Check(Screen.DebugEnvHall && FirstHit(atRack).EndsWith("enveloppe_casier"), "lot TC : le casier « COURRIER » est au mur du hall, rien ne le couvre (" + atRack + ")");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_enveloppe_hall.png");
+            yield return Click(rackAt);
+            yield return new WaitForSecondsRealtime(0.6f);
+            int nOthers = View(sender).flow.seats.Count - 1;
+            Check(Screen.DebugHotelView == 6 && Screen.DebugEnvScreen && Screen.DebugEnvDoors == nOthers && !Screen.DebugEnvButton && Screen.DebugEnvLabel == "CHOISIS UNE PORTE ET UNE SOMME",
+                "lot TC : le couloir des chambres, une porte par autre joueur (" + Screen.DebugEnvDoors + "), « " + Screen.DebugEnvLabel + " »");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_enveloppe_couloir.png");
+            yield return Click(Screen.DebugTargetStage("enveloppe:porte" + receiver));
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Click(Screen.DebugTargetStage("enveloppe:somme50"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(Screen.DebugEnvButton && Screen.DebugEnvLabel.StartsWith("GLISSER") && Screen.DebugEnvLabel.Contains("50"), "lot TC : une porte et 50 pièces choisies : « " + Screen.DebugEnvLabel + " »");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_enveloppe_choisie.png");
+            int gs = run.Party[sender].Gold, gr = run.Party[receiver].Gold;
+            yield return Click(Screen.DebugTargetStage("enveloppe:glisser"));
+            yield return new WaitForSecondsRealtime(0.45f);
+            bool slid = Screen.DebugEnvSliding;
+            yield return Shot(dir + "unity_enveloppe_glisse.png", false);
+            Check(slid, "lot TC : l'enveloppe file sous la porte choisie");
+            { float ts = Time.realtimeSinceStartup; while (Screen.DebugEnvSliding && Time.realtimeSinceStartup - ts < 3f) yield return null; }
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(run.Party[sender].Gold == gs - 50 && run.Party[receiver].Gold == gr + 50 && Screen.DebugEnvLabel == "C'EST GLISSÉ" && Screen.DebugEnvWhisper == "enveloppe_glissee",
+                "lot TC : 50 pièces passent de main en main (" + gs + " → " + run.Party[sender].Gold + ", " + gr + " → " + run.Party[receiver].Gold + "), « " + Screen.DebugEnvLabel + " », murmure « " + Screen.DebugEnvWhisper + " »");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_enveloppe_glissee.png");
+            _c.SelectSeat(receiver); Screen.DebugHotel(0); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            Check(View(receiver).flow.hotel.envelope.received == 50 && Screen.DebugEnvHall, "lot TC : chez celui qui la reçoit, « +50 » sur le casier du hall (reçu " + View(receiver).flow.hotel.envelope.received + ")");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_enveloppe_recue.png");
+            // en revenant sur la carte : l'avis « Les enveloppes », qui a reçu combien, jamais de qui
+            foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady));
+            int witness = _c.Authority.Players.First(p => p != sender && p != receiver);
+            _c.SelectSeat(witness); yield return new WaitForSecondsRealtime(1.0f);
+            if (FilmPlayer.Playing || _c.Ui.CinematicPlaying) yield return SkipFilms();
+            Settle(); Screen.DebugCloseMemory(); yield return new WaitForSecondsRealtime(0.4f);
+            var fe = View(witness).flow;
+            string rName = fe.seats.First(s => s.player == receiver).name, sName = fe.seats.First(s => s.player == sender).name;
+            Check(fe.phase == Info && fe.grid.title == "Les enveloppes" && fe.grid.lines.Any(l => l.Contains(rName) && l.Contains("50")) && !fe.grid.lines.Any(l => l.Contains(sName) && sName != rName),
+                "lot TC : en revenant sur la carte, l'avis « Les enveloppes » dit que " + rName + " a reçu 50 pièces, sans nommer qui l'a glissée (« " + fe.grid.title + " »)");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_enveloppes_avis.png");
             restore();
         }
 
