@@ -304,6 +304,7 @@ namespace Deck.UI
                     yield return Click(new Vector2(62f, 1008f));
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugPopupOpen && Screen.DebugPopupTitle.StartsWith("Ta pioche"), "un clic sur la pioche ouvre la grille (" + Screen.DebugPopupTitle + ")");
+                    Check(Juice.ChainsHidden, "la grille de la pioche cache le compteur « ×N / dégâts » de la toile du dessus");
                     var cb = View(me).flow.combat;
                     bool pileShot = cb.drawPile.Count >= cb.discardPile.Count;
                     if (pileShot) yield return Shot("../interface-v2/unity_pioche.png");
@@ -4189,7 +4190,10 @@ namespace Deck.UI
         {
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
-            Screen.DebugDismissNotice(); yield return null;
+            Screen.DebugDismissNotice();
+            // le billet d'une fiche montrée par un robot passe devant Salem dans le jeu (la bulle attend) : on le range avant de poser la bulle de force
+            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
+            yield return null;
             RectTransform b = Screen.DebugGuideShow(key, withOff);
             Check(b != null, "Salem : la bulle « " + key + " » se pose sur cet écran");
             if (b == null) yield break;

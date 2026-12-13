@@ -2427,6 +2427,7 @@ namespace Deck.UI
             TickTips(now);
             TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
+            if (!_colOnly) Juice.ChainsHidden = _popupOpen || _colOpen; // l'écran de la Collection seule (menu) ne touche pas au combat
             TickFioles();
         }
 

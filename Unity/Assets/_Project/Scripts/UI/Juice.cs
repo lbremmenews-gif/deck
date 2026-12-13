@@ -270,6 +270,10 @@ namespace Deck.UI
         /// <summary>Faux hors combat : un tampon encore en file d'attente ne claque pas sur la carte, les paquets ou un vote.</summary>
         public static bool StampsOn = true;
 
+        /// <summary>Vrai tant qu'une fenêtre (pioche, défausse, menu Échap, carnet) couvre le combat : le compteur « ×N / dégâts »,
+        /// posé sur la toile du dessus, ne passe pas devant (capture de la pioche du 13 déc. : « 8 dégâts » sur une carte).</summary>
+        public static bool ChainsHidden;
+
         private static void StampNow(string word, Color color, float size)
         {
             if (!Ready || !StampsOn) return;
@@ -503,7 +507,7 @@ namespace Deck.UI
                 int frame = Mathf.FloorToInt((r - c.bumpAt) * 12f);
                 float sc = frame == 0 ? 1.5f : frame == 1 ? 1.2f : frame == 2 ? 1.06f : 1f;
                 c.rt.localScale = new Vector3(sc, sc, 1f);
-                c.cg.alpha = 1f - Mathf.Clamp01((r - c.touchedAt - 5f) / 0.5f);
+                c.cg.alpha = ChainsHidden ? 0f : 1f - Mathf.Clamp01((r - c.touchedAt - 5f) / 0.5f);
             }
 
             if (_flash != null)
