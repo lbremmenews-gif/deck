@@ -5074,6 +5074,7 @@ namespace Deck.UI
                 ("l'enquête", () => BeauEnquete(me)),
                 ("les fins de partie", () => BeauFins(me)),
                 ("le Grand Oubli", () => BeauGrandOubli(me)),
+                ("la mention Marquée", () => BeauMarquee(me)),
             };
             // « -deck-beau-parties 0,4 » : ne refaire que ces parties (rangs dans la liste ci-dessus), pour reprendre quelques captures
             string[] argv = System.Environment.GetCommandLineArgs(); var only = new HashSet<int>();
@@ -5801,6 +5802,71 @@ namespace Deck.UI
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             yield return B("hotel_bazar_oublier_quelle_carte");
             Screen.DebugHotel(0); yield return new WaitForSecondsRealtime(0.4f);
+            _c.botsForOtherSeats = b0;
+        }
+
+        /// <summary>Lot BEAU : la mention « Marquée » (demande de Loïc du 13 décembre : « la carte marquée doit être obligatoirement dans ta main
+        /// quand un combat commence »). Sa fiche au bazar (tampon : trois cartes en éventail, celle du milieu marquée d'un œil), survolée, le choix
+        /// de la carte (les parades la prennent aussi), l'achat sur une parade, puis le combat suivant : la carte est dans la main de départ, son
+        /// texte entier sur la carte. Seule : « -deck-beau-parties 10 ».</summary>
+        private IEnumerator BeauMarquee(int me)
+        {
+            bool b0 = _c.botsForOtherSeats;
+            int found = -1;
+            for (int seed = 43; seed < 140 && found < 0; seed++)
+            {
+                int s0 = BeauOpenBazar(me, seed);
+                if (s0 >= 0 && View(s0).flow.hotel.shop.Where(x => x.kind == "mention").Take(2).Any(x => x.id == "marquee")) found = seed;
+            }
+            Debug.Log("[CLIC] BEAU : graine dont le bazar montre « Marquée » : " + found);
+            if (found < 0) { BeauMiss("hotel_bazar_marquee (aucune graine de 43 à 139 ne montre « Marquée » au bazar)"); _c.botsForOtherSeats = b0; yield break; }
+            int s = BeauOpenBazar(me, found);
+            yield return BeauCalm(3.0f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.2f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            var shown = View(s).flow.hotel.shop.Where(x => x.kind == "mention").Take(2).ToList();
+            int row = shown.FindIndex(x => x.id == "marquee");
+            var marquee = shown[row];
+            Check(marquee.text == "Toujours en main au début d'un combat.", "lot BEAU : la fiche « Marquée » dit ce qu'elle fait (« " + marquee.text + " »)");
+            yield return B("hotel_bazar_marquee");
+            Vector2 slip = new Vector2(1640f, 282f + row * 190f);
+            yield return BHover("hotel_bazar_marquee_survolee", slip + new Vector2(12f, 6f));
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            // un clic sur la fiche : « TAMPONNER … SUR QUELLE CARTE ? », les parades comprises
+            yield return Click(slip); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_bazar_marquee_quelle_carte");
+            // l'achat, par les règles : sur une parade (avant le 13 décembre, « Marquée » n'allait que sur une carte qui vise un ange)
+            var parry = View(s).flow.deck.FirstOrDefault(c => c.kind == "parade" && string.IsNullOrEmpty(c.mention));
+            if (parry == null) { BeauMiss("hotel_bazar_marquee_vendue (pas de parade sans mention dans le deck)"); Screen.DebugHotel(0); _c.botsForOtherSeats = b0; yield break; }
+            _c.Authority.Submit(PlayerIntent.Flow(s, Deck.Rules.Flow.IntentKind.Buy, marquee.index, parry.index));
+            var sold = View(s).flow.hotel.shop.FirstOrDefault(x => x.index == marquee.index);
+            Check(sold != null && sold.sold && View(s).flow.deck.Any(c => c.index == parry.index && c.mention == "Marquée"),
+                "lot BEAU : « Marquée » se tamponne sur une parade (« " + parry.name + " »)");
+            _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_bazar_marquee_vendue");
+            Screen.DebugHotel(0); yield return new WaitForSecondsRealtime(0.4f);
+            // le combat suivant : la parade Marquée est dans la main de départ
+            bool fight = _c.AdvanceUntil(s, v =>
+            {
+                if (v.over) return true;
+                BeauImmortal(false);
+                return v.phase == "Combat" && v.round == 1 && v.hand.Count > 0 && !v.endedTurn;
+            }, 60000) && !View(s).over;
+            if (!fight) { BeauMiss("combat_main_carte_marquee (pas de combat après le bazar)"); _c.botsForOtherSeats = b0; yield break; }
+            var hand = View(s).hand;
+            Debug.Log("[CLIC] BEAU : main de départ du combat suivant : " + string.Join(" ; ", hand.Select(c => c.name + " : " + c.text)));
+            int slot = hand.FindIndex(c => c.text != null && c.text.Contains("[Marquée : Toujours en main au début d'un combat.]"));
+            Check(slot >= 0, "lot BEAU : la carte Marquée est dans la main de départ du combat suivant (" + hand.Count + " cartes)");
+            _c.SelectSeat(s);
+            yield return BeauCalm(6.0f);
+            Screen.DebugClear();
+            SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.5f);
+            yield return B("combat_main_carte_marquee");
+            Vector2 at = slot >= 0 ? Screen.DebugHandPos(slot) : new Vector2(-999f, -999f);
+            if (at.x > -900f) yield return BHover("combat_carte_marquee_survolee", at);
             _c.botsForOtherSeats = b0;
         }
 

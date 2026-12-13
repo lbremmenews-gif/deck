@@ -188,8 +188,13 @@ namespace Deck.Rules.Arcana
                     h.Energy += keptEnergy;
                     Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: keptEnergy, vfx: "energie", text: h.Name + " gagne " + keptEnergy + " énergie (Chandelier : 2 cartes Veille gardées).");
                 }
+                int toDraw = Math.Max(0, B.HandSize + h.DrawNext);
+                // « Marquée » (demande de Loïc du 13 décembre : « la carte marquée doit être obligatoirement dans ta main quand un combat commence ») :
+                // au premier tour, juste avant la pioche, les cartes Marquées passent sur le dessus de la pioche, et la main de départ en prend au moins
+                // autant, même s'il y en a plus que la main n'a de place (MaxHand reste le plafond).
+                if (Round == 1) toDraw = Math.Max(toDraw, MarkedOnTop(h));
                 _turnDraw = true;
-                DrawCards(h, Math.Max(0, B.HandSize + h.DrawNext));
+                DrawCards(h, toDraw);
                 _turnDraw = false;
                 int tf = h.Power(PassiveKind.TurnForge);
                 if (tf > 0) DoForge(h, tf);
@@ -575,7 +580,6 @@ namespace Deck.Rules.Arcana
                 }
                 if (c.Mention != null && tf != null && tf.Alive)
                 {
-                    if (c.Mention.Kind == MentionKind.Marquee && !h.Class.NoSuit) AddMark(h, tf, h.Class.Suit, 1);
                     if (c.Mention.Kind == MentionKind.Vorace) ConsumeMarks(h, tf);
                 }
             }
@@ -1092,6 +1096,17 @@ namespace Deck.Rules.Arcana
             }
             Emit(AEvent.CardAdded, target: h.Id, amount: n, card: cardId, text: null);
             if (pile == h.Hand) Created(h, n);
+        }
+
+        /// Les cartes Marquées de la pioche passent sur le dessus (la fin de la liste : DrawCards pioche par là), dans l'ordre du mélange.
+        /// Rend leur nombre.
+        private static int MarkedOnTop(HeroUnit h)
+        {
+            List<CardInst> marked = h.Draw.Where(c => c.Marked).ToList();
+            if (marked.Count == 0) return 0;
+            foreach (CardInst c in marked) h.Draw.Remove(c);
+            h.Draw.AddRange(marked);
+            return marked.Count;
         }
 
         private void Shuffle(List<CardInst> l)

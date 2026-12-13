@@ -456,7 +456,7 @@ namespace Deck.UI
                 case "vive": return "Sur une carte qui coûte 2 ou plus.";
                 case "lourde": return "Sur une carte qui fait des dégâts ou donne de l'Armure.";
                 case "veilleuse": return "Sur une carte qui ne reste pas déjà en main.";
-                case "marquee": return "Sur une carte qui vise un ennemi.";
+                case "marquee": return "Sur une attaque ou une parade.";
                 case "vorace": return "Sur une carte qui frappe un ennemi.";
                 case "brouillonne": return "Sur une carte qui vise un ennemi et coûte 2 ou plus.";
                 default: return "Sur une carte de ton deck.";
@@ -473,7 +473,7 @@ namespace Deck.UI
             switch (id)
             {
                 case "vive": return c.cost >= 2 || c.up;
-                case "marquee": case "vorace": return c.aim == 1;
+                case "vorace": return c.aim == 1;
                 case "brouillonne": return c.aim == 1 && (c.cost >= 2 || c.up);
                 default: return true;
             }

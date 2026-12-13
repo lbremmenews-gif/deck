@@ -60,10 +60,13 @@
     veilleuse: (x, r) => { sh(x, r, [[63, 72], [87, 72], [87, 112], [63, 112]], RED, 0, null, 1); sh(x, r, [[52, 112], [98, 112], [98, 120], [52, 120]], RED, 0, null, 1);
       sh(x, r, [[75, 30], [86, 52], [75, 66], [64, 52]], RED, 0, null, 0.8); x.save(); x.fillStyle = PAPER; x.beginPath(); x.ellipse(75, 55, 3.4, 6, 0, 0, TAU); x.fill(); x.restore();
       [[-0.9, 1], [0.9, 1], [-1.5, 0.6], [1.5, 0.6]].forEach(q => { const a = -Math.PI / 2 + q[0]; ln(x, r, [[75 + Math.cos(a) * 26, 50 + Math.sin(a) * 26], [75 + Math.cos(a) * (26 + 10 * q[1]), 50 + Math.sin(a) * (26 + 10 * q[1])]], 3, RED, 0.5); }); },
-    // Marquée : pose 1 de ta Marque — une cible, un œil au milieu
-    marquee: (x, r) => { sh(x, r, circ(75, 75, 36), null, 4.5, RED, 1); [[75, 30, 75, 46], [75, 104, 75, 120], [30, 75, 46, 75], [104, 75, 120, 75]].forEach(q => ln(x, r, [[q[0], q[1]], [q[2], q[3]]], 4.5, RED, 0.4));
-      const top = [], bot = []; for (let k = 0; k <= 8; k++) { const t = k / 8, a = Math.PI * t; top.push([51 + 48 * t, 75 - Math.sin(a) * 15]); bot.push([99 - 48 * t, 75 + Math.sin(a) * 13]); }
-      sh(x, r, top.concat(bot.slice(1, -1)), null, 3.5, RED, 0.6); sh(x, r, circ(75, 75, 8, 14), RED, 0, null, 0.5); },
+    // Marquée : toujours en main au début d'un combat (demande de Loïc du 13 décembre) — une main de trois cartes en éventail,
+    // celle du milieu levée, pleine, marquée d'un œil (avant : une cible, quand la mention posait 1 Marque)
+    marquee: (x, r) => {
+      const card = (rot, lift, fill) => { x.save(); x.translate(75, 114); x.rotate(rot); sh(x, r, [[-17, -56 - lift], [17, -56 - lift], [17, -6 - lift], [-17, -6 - lift]], fill, 4.5, RED, 0.7); x.restore(); };
+      card(-0.42, 0, PAPER); card(0.42, 0, PAPER); card(0, 10, RED);
+      const top = [], bot = []; for (let k = 0; k <= 8; k++) { const t = k / 8, a = Math.PI * t; top.push([63 + 24 * t, 73 - Math.sin(a) * 8]); bot.push([87 - 24 * t, 73 + Math.sin(a) * 7]); }
+      sh(x, r, top.concat(bot.slice(1, -1)), PAPER, 0, null, 0.4); sh(x, r, circ(75, 73, 4.2, 12), RED, 0, null, 0.3); },
     // Vorace : +6 dégâts, dévore les Marques — une gueule ouverte
     vorace: (x, r) => { const up = [[36, 70]], lo = [[36, 80]]; for (let k = 0; k < 6; k++) { up.push([43 + k * 12.6, k % 2 ? 70 : 70], [49.3 + k * 12.6, 86]); lo.push([49.3 + k * 12.6 - 6.3, 64 + 0], [49.3 + k * 12.6, 80]); }
       sh(x, r, [[34, 72], [44, 40], [75, 30], [106, 40], [116, 72]].concat([[110, 72], [103, 88], [96, 72], [89, 88], [82, 72], [75, 88], [68, 72], [61, 88], [54, 72], [47, 88], [40, 72]]), RED, 0, null, 0.8);
@@ -102,7 +105,7 @@
   });
 
   // ---------- la maquette de l'armoire : deux fiches, comme le jeu les pose
-  const M = [['vorace', 'Vorace', '+6 dégâts. Dévore les Marques de la cible.'], ['vive', 'Vive', 'Coûte 1 de moins.'], ['lourde', 'Lourde', '+3 dégâts ou Armure.'], ['veilleuse', 'Veilleuse', 'Reste en main d\'un tour à l\'autre.'], ['marquee', 'Marquée', 'Pose 1 de ta Marque sur la cible.'], ['brouillonne', 'Brouillonne', 'Coûte 1 de moins. La cible est tirée au hasard.']];
+  const M = [['vorace', 'Vorace', '+6 dégâts. Dévore les Marques de la cible.'], ['vive', 'Vive', 'Coûte 1 de moins.'], ['lourde', 'Lourde', '+3 dégâts ou Armure.'], ['veilleuse', 'Veilleuse', 'Reste en main d\'un tour à l\'autre.'], ['marquee', 'Marquée', 'Toujours en main au début d\'un combat.'], ['brouillonne', 'Brouillonne', 'Coûte 1 de moins. La cible est tirée au hasard.']];
   O.mocks.bazar_mentions = () => mk(1290, 560, x => {
     x.fillStyle = '#2b2733'; x.fillRect(0, 0, 1290, 560);
     M.forEach((m, i) => { const ox = 20 + (i % 3) * 425, oy = 40 + Math.floor(i / 3) * 250;
