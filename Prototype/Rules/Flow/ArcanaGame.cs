@@ -593,6 +593,10 @@ namespace Deck.Rules.Flow
                 {
                     int from = _events.Count;
                     PumpEvent(d.Table, e);
+                    // un coup du révélé sur un héros de la table : la table voit le coup de sa carte, comme celui d'un héros, plus un coup
+                    // de la Main du Paradis (retour de Loïc du 13 décembre)
+                    if (e.Kind == AEvent.Damaged && e.Actor >= 0 && d.Table.Foe(e.Actor) == d.Body && d.Table.Hero(e.Target) != null && from < _events.Count && _events[from].kind == "Damaged")
+                        _events[from].hit = RogueHitName(d, b, j);
                     // le révélé n'est pas à cette table : il ne lit pas ces lignes (le Lecteur, lui, parle pour tout le monde)
                     for (int n = from; n < _events.Count; n++)
                         if (_events[n].vis == 0 && _events[n].kind != "voix_off") { _events[n].vis = 2; _events[n].forPlayer = rogue; }
@@ -612,6 +616,9 @@ namespace Deck.Rules.Flow
                 if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor == d.Rogue.Id && e.Target >= 0 && d.Solo.Foe(e.Target) != null)
                     fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
                         : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(_lastSoloCard) ? null : _lastSoloCard, string.IsNullOrEmpty(_lastSoloCard) ? "" : d.Rogue.Class.Id, d.Rogue.Shadow);
+                // le coup d'une ombre sur lui : il voit le coup de la carte du héros loyal qu'elle remplace (retour de Loïc du 13 décembre)
+                else if (e.Kind == AEvent.Damaged && e.Actor >= 0 && d.Solo.Hero(e.Target) != null && d.Solo.Foe(e.Actor) is FoeUnit shade && d.Shades.Contains(shade))
+                    fe.hit = ShadeHitName(d, shade, a, i);
                 _events.Add(fe);
                 // ce que la table voit de lui : la carte qu'il joue (ses coups, eux, arrivent par le combat de la table)
                 if (e.Kind == AEvent.CardPlayed && e.Actor == d.Rogue.Id)
@@ -620,6 +627,40 @@ namespace Deck.Rules.Flow
             }
         }
         private string _lastSoloCard = "";
+
+        // Un coup en duel part d'un combat et arrive dans l'autre avant la ligne du coup d'origine (ArcanaCombat.HitFoe : Duel.Strike,
+        // puis Damaged). L'effet de la carte (feu, ombre, venin…) est écrit sur le coup d'origine : on le lit plus loin dans l'autre journal.
+
+        /// Le coup que dessine un coup du révélé sur un héros de la table : celui de sa dernière carte (b : le journal du révélé, dès j).
+        private string RogueHitName(ArcanaDuel d, List<ArcanaEvent> b, int j)
+        {
+            string vfx = null;
+            for (int n = j; n < b.Count; n++)
+            {
+                ArcanaEvent x = b[n];
+                if (x.Kind == AEvent.CardPlayed) break;
+                if (x.Kind == AEvent.Damaged && x.Actor == d.Rogue.Id && d.Solo.Foe(x.Target) != null) { vfx = x.Vfx; break; }
+            }
+            bool card = !string.IsNullOrEmpty(_lastSoloCard);
+            return FlowContent.HitOfKey(vfx) ?? FlowContent.HitOf(card ? _lastSoloCard : null, card ? d.Rogue.Class.Id : "", d.Rogue.Shadow);
+        }
+
+        /// Le coup que dessine l'ombre d'un héros loyal sur le révélé : celui de la dernière carte de ce héros (a : le journal de la table, dès i).
+        private string ShadeHitName(ArcanaDuel d, FoeUnit shade, List<ArcanaEvent> a, int i)
+        {
+            HeroUnit real = d.RealOf(d.Solo, shade);
+            if (real == null) return "coup";
+            string vfx = null;
+            for (int n = i; n < a.Count; n++)
+            {
+                ArcanaEvent x = a[n];
+                if (x.Kind == AEvent.CardPlayed) break;
+                if (x.Kind == AEvent.Damaged && x.Actor == real.Id && x.Target == d.Body.Id) { vfx = x.Vfx; break; }
+            }
+            _lastCardOf.TryGetValue(real.Id, out string last);
+            bool card = !string.IsNullOrEmpty(last);
+            return FlowContent.HitOfKey(vfx) ?? FlowContent.HitOf(card ? last : null, card ? real.Class?.Id ?? "" : "", real.Shadow);
+        }
 
         private void PumpEvent(ArcanaCombat k, ArcanaEvent e)
         {

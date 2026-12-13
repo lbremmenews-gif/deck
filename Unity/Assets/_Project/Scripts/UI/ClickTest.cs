@@ -3002,6 +3002,34 @@ namespace Deck.UI
         /// seule façon de la gagner ; la Collection range le trophée à part, sous les reliques des coffres.
         /// Captures ArtDirection/trophee/unity_*.png et ArtDirection/salem/unity_bulle_reveler_trophee.png.
         /// </summary>
+        /// <summary>Lot TR : ce siège joue une attaque sur son premier ennemi debout (le corps du révélé, ou une ombre). Faux : aucune à jouer.</summary>
+        private bool DuelAttack(int seat, out string card)
+        {
+            card = "";
+            var cv = View(seat).flow?.combat;
+            var atk = cv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0);
+            var foe = cv?.foes.FirstOrDefault(f => f.alive);
+            if (atk == null || foe == null) return false;
+            card = atk.id;
+            _c.Submit(PlayerIntent.Flow(seat, Deck.Rules.Flow.IntentKind.PlayCard, atk.index, foe.id, -1));
+            return true;
+        }
+
+        /// <summary>
+        /// Lot TR : les places du duel (« h*@1510d m@70g … », CombatScreen.DebugUnitSides). Chez le révélé : lui seul à droite, les
+        /// ombres à gauche ; chez la table : les héros à gauche, le corps du révélé seul à droite.
+        /// </summary>
+        private static bool DuelSidesOk(string sides, bool rogueView, int shades)
+        {
+            var parts = sides.Split(' ').Where(x => x.Length > 2 && x.Contains("@")).ToList();
+            int X(string x) { int at = x.IndexOf('@'); return int.TryParse(x.Substring(at + 1, x.Length - at - 2), out int v) ? v : -1; }
+            bool Right(string x) => x.EndsWith("d");
+            var heroes = parts.Where(x => x[0] == 'h').ToList();
+            var foes = parts.Where(x => x[0] == 'm').ToList();
+            if (rogueView) return heroes.Count == 1 && X(heroes[0]) > 1200 && Right(heroes[0]) && foes.Count == shades && foes.All(f => X(f) < 900 && !Right(f));
+            return heroes.Count >= 2 && heroes.All(h => X(h) < 900 && !Right(h)) && foes.Count == 1 && X(foes[0]) > 1200 && Right(foes[0]);
+        }
+
         private IEnumerator LotTrophee(int me)
         {
             const string dir = "../trophee/";
@@ -3055,7 +3083,23 @@ namespace Deck.UI
                     Check(shades.SequenceEqual(loyalClasses), "lot TR : chez le révélé, chaque ombre porte la carte de son héros (" + string.Join(",", shades) + " ; attendu " + string.Join(",", loyalClasses) + ")");
                     Check(!dc.announcing || Screen.DebugDuelPanel.StartsWith("LA TABLE"), "lot TR : chez le révélé, pendant le tour de la table, le panneau le dit (« " + Screen.DebugDuelPanel + " »)");
                     Check(Screen.DebugDemonSheet.Contains("_demon"), "lot TR : sa propre carte prend sa forme démoniaque (« " + Screen.DebugDemonSheet + " »)");
+                    // retour de Loïc du 13 décembre : chez lui, il se tient à droite (comme Melchisédech au combat final), les ombres à gauche
+                    string sides = Screen.DebugUnitSides();
+                    Check(Screen.DebugRogueRight && DuelSidesOk(sides, true, loyalClasses.Count), "lot TR : chez le révélé, sa carte est à droite et les ombres des " + loyalClasses.Count + " autres à gauche (« " + sides + " »)");
                     yield return Shot(dir + "unity_duel_vu_du_revele.png");
+                    // un héros loyal frappe son corps : chez lui, l'ombre de ce héros fait son pas et le coup de sa carte se dessine
+                    // (planche des coups des héros, venue de la gauche), plus un coup de la Main du Paradis
+                    int hits0 = Screen.DebugDuelHits, mir0 = Screen.DebugHitsMirrored, angels0 = Screen.DebugAngelActs;
+                    if (DuelAttack(loyal, out string loyalCard))
+                    {
+                        for (float w = 0f; Screen.DebugDuelHits == hits0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                        for (float w = 0f; Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && w < 5f; w += 0.02f) yield return null;
+                        Check(Screen.DebugDuelHits > hits0 && Screen.DebugHitsMirrored == mir0 && Screen.DebugAngelActs == angels0,
+                            "lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée (« " + Screen.DebugDuelLastHit + " », " + loyalCard + "), venu de la gauche, sans coup de la Main");
+                        yield return Shot(dir + "unity_duel_coup_sur_le_revele.png");
+                        yield return new WaitForSecondsRealtime(1.2f);
+                    }
+                    else Check(false, "lot TR : un héros loyal a une attaque à jouer sur le corps du révélé");
                 }
                 Screen.DebugDemonSheet = "";
                 _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.8f);
@@ -3064,7 +3108,25 @@ namespace Deck.UI
                     Deck.Rules.Flow.CombatV lc = View(loyal).flow.combat;
                     Check(lc.duel && lc.foes.Count == 1 && lc.foes[0].foeId == Deck.Rules.Arcana.ArcanaDuel.BodyFoe && Screen.DebugDemonSheet.Contains("_demon"),
                         "lot TR : la table voit un seul ennemi, le révélé sous sa forme démoniaque (" + lc.foes.Count + " ennemi, « " + Screen.DebugDemonSheet + " »)");
+                    string tsides = Screen.DebugUnitSides();
+                    Check(!Screen.DebugRogueRight && DuelSidesOk(tsides, false, 0), "lot TR : chez la table, le révélé est à droite et les héros à gauche (« " + tsides + " »)");
                     yield return Shot(dir + "unity_duel_vu_de_la_table.png");
+                    // la table finit son tour, le révélé joue une attaque : chez la table, son corps fait son pas et le coup de sa carte
+                    // tombe sur un héros, la planche retournée (il frappe depuis la droite)
+                    foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.Submit(PlayerIntent.Of(p, IntentKind.EndTurn));
+                    for (float w = 0f; View(poss).flow.combat.announcing && w < 4f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    int th0 = Screen.DebugDuelHits, tm0 = Screen.DebugHitsMirrored, ta0 = Screen.DebugAngelActs;
+                    if (DuelAttack(poss, out string rogueCard))
+                    {
+                        for (float w = 0f; Screen.DebugDuelHits == th0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                        for (float w = 0f; Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && w < 5f; w += 0.02f) yield return null;
+                        Check(Screen.DebugDuelHits > th0 && Screen.DebugHitsMirrored > tm0 && Screen.DebugAngelActs == ta0,
+                            "lot TR : chez la table, le coup du révélé est celui de sa carte (« " + Screen.DebugDuelLastHit + " », " + rogueCard + "), retourné : il vient de la droite, sans coup de la Main");
+                        yield return Shot(dir + "unity_duel_coup_du_revele.png");
+                        yield return new WaitForSecondsRealtime(1.2f);
+                    }
+                    else Check(false, "lot TR : le révélé a une attaque à jouer sur la table (tour " + (View(poss).flow.combat.announcing ? "de la table" : "à lui") + ")");
                 }
                 // la table gagne : le révélé tombe à 1 PV (son corps suit), le premier coup le fait tomber
                 if (game.Duel != null && game.Duel.Rogue != null) { game.Duel.Rogue.Hp = 1; game.Duel.Sync(); }

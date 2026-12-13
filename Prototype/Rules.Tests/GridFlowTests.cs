@@ -577,6 +577,19 @@ namespace Deck.Rules.Tests
                 Assert.True(pv.combat.announcing); Assert.False(lv.combat.announcing); Assert.False(lv.combat.duelRogueTurn);
                 Assert.Empty(pv.combat.hand);
                 Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.EndTurn)));
+                // Retour de Loïc du 13 décembre : un héros loyal frappe le corps ; chez le révélé, le coup de son ombre se dessine comme
+                // celui d'un héros (la planche de la carte jouée, « hit »), plus comme un coup de la Main du Paradis
+                g.Drain();
+                CardV atk = lv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque");
+                Assert.NotNull(atk);
+                {
+                    int loyalHero = lv.combat.myHero, body = lv.combat.foes[0].id;
+                    Assert.True(g.Apply(FlowIntent.Of(loyal, IntentKind.PlayCard, atk.index, body)));
+                    List<FlowEvent> seen = g.Drain();
+                    Assert.Contains(seen, e => e.kind == "Damaged" && e.actor == loyalHero && e.target == body && ArcanaGame.Visible(e, loyal) && !string.IsNullOrEmpty(e.hit));
+                    Assert.Contains(seen, e => e.kind == "Damaged" && ArcanaGame.Visible(e, poss) && !ArcanaGame.Visible(e, loyal)
+                        && e.target == pv.combat.myHero && pv.combat.foes.Any(f => f.id == e.actor) && !string.IsNullOrEmpty(e.hit));
+                }
                 foreach (int seat in Enumerable.Range(0, 4).Where(x => x != poss)) Assert.True(g.Apply(FlowIntent.Of(seat, IntentKind.EndTurn)));
                 pv = g.ViewFor(poss); lv = g.ViewFor(loyal);
                 Assert.False(pv.combat.announcing); Assert.True(lv.combat.announcing); Assert.True(lv.combat.duelRogueTurn);
@@ -585,13 +598,18 @@ namespace Deck.Rules.Tests
                 Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.EndTurn)));
                 g.Drain();
                 // il joue une carte : lui seul lit son journal, la table lit la carte et ses coups
-                CardV card = pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1);
+                CardV card = pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque") ?? pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1);
                 if (card != null)
                 {
                     Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.PlayCard, card.index, pv.combat.foes[0].id)));
                     List<FlowEvent> said = g.Drain();
                     Assert.Contains(said, e => e.kind == "CardPlayed" && e.card == card.id && ArcanaGame.Visible(e, poss) && !ArcanaGame.Visible(e, loyal) && e.actor == pv.combat.myHero);
                     Assert.Contains(said, e => e.kind == "CardPlayed" && e.card == card.id && ArcanaGame.Visible(e, loyal) && !ArcanaGame.Visible(e, poss) && e.actor == lv.combat.foes[0].id);
+                    // ses coups sur la table : ceux de sa carte, comme un coup de héros (13 décembre)
+                    if (card.kind == "attaque") Assert.Contains(said, e => e.kind == "Damaged" && e.actor == pv.combat.myHero && ArcanaGame.Visible(e, poss) && pv.combat.foes.Any(f => f.id == e.target));
+                    if (said.Any(e => e.kind == "Damaged" && e.actor == pv.combat.myHero && ArcanaGame.Visible(e, poss) && pv.combat.foes.Any(f => f.id == e.target)))
+                        Assert.Contains(said, e => e.kind == "Damaged" && ArcanaGame.Visible(e, loyal) && !ArcanaGame.Visible(e, poss)
+                            && e.actor == lv.combat.foes[0].id && lv.combat.heroes.Any(h => h.id == e.target) && !string.IsNullOrEmpty(e.hit));
                 }
                 Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.EndTurn)));
                 Assert.False(g.ViewFor(loyal).combat.announcing);

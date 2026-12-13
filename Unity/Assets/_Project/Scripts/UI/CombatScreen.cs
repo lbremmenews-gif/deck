@@ -684,6 +684,8 @@ namespace Deck.UI
             public int shownHp = -1, deferredHp = -1, shownBlock = -1, deferredBlock = -1;
             public string vfxClass;
             public bool mine, dead;
+            // sur la moitié droite de la table (les anges ; le révélé sur son propre écran, en duel) : la carte regarde vers la gauche
+            public bool right;
             // la chute du héros (CombatScreen.HeroFall.cs) : couché ou non, heure de la chute et du redressement, croix sur les yeux
             public bool fallen, fallForced;
             public float fallStart = -100f, riseStart = -100f;
@@ -715,6 +717,11 @@ namespace Deck.UI
             // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
             // cadre doré de la mienne compris (il dépasse de 12 de chaque côté). Moins de trois alliés : ils restent serrés contre la mienne.
             const float feetY = 690f;
+            // La Révélation en duel, sur l'écran du révélé : il se tient à droite, du côté des ennemis (comme Melchisédech au combat
+            // final), et les ombres des trois autres à gauche, là où la table voit ses héros (retour de Loïc du 13 décembre :
+            // « pourquoi je suis à gauche quand je me révèle ? »). La table, elle, le voit déjà à droite : son corps est son seul ennemi.
+            bool rogueView = RogueSideView(v);
+            DebugRogueRight = rogueView;
             var heroes = v.heroes.Where(h => h.playerId != v.playerId).OrderBy(h => h.playerId).ToList();
             int others = heroes.Count;
             heroes.AddRange(v.heroes.Where(h => h.playerId == v.playerId));
@@ -728,18 +735,21 @@ namespace Deck.UI
                 bool mine = u.playerId == v.playerId;
                 float w = mine ? 232f : otherW, h = w * 1.5625f;
                 float left = mine ? mineX : lastOtherX - (others - 1 - oi++) * otherStep;
+                if (rogueView) left = RogueX - w * 0.5f; // le révélé : à la place du groupe des anges
                 UnitW uw = EnsureUnit(u, "h", w, h, left + w * 0.5f, feetY - h * 0.5f);
                 uw.mine = mine;
+                uw.right = rogueView;
                 uw.feet = feetY;
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
             }
-            // Créatures alliées : petites cartes sur le sol, entre les héros et les anges.
+            // Créatures alliées : petites cartes sur le sol, entre les héros et les anges (chez le révélé : entre lui et les ombres).
             for (int i = 0; i < v.creatures.Count; i++)
             {
                 UnitView u = v.creatures[i];
                 float w = 84f, h = w * 1.5625f;
-                UnitW uw = EnsureUnit(u, "c", w, h, 890f + i * 100f, feetY - h * 0.5f);
+                UnitW uw = EnsureUnit(u, "c", w, h, rogueView ? RogueX - 144f - i * 100f : 890f + i * 100f, feetY - h * 0.5f);
+                uw.right = rogueView;
                 uw.feet = feetY;
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
@@ -758,6 +768,7 @@ namespace Deck.UI
                 float h = w * 1.5625f;
                 float total = n * w + (n - 1) * gap;
                 float x0 = (n <= 3 ? 1510f : 1490f) - total * 0.5f;
+                if (rogueView) x0 = ShadesX - total * 0.5f; // chez le révélé : les ombres des héros loyaux, à gauche
                 for (int i = 0; i < n; i++)
                 {
                     if (foes[i] is UnitW ghost) { ghost.center = new Vector2(x0 + i * (w + gap) + w * 0.5f, feetY - ghost.h * 0.5f); continue; }
@@ -765,6 +776,7 @@ namespace Deck.UI
                     float feet = feetY;
                     float ucx = soloHand ? 1430f : x0 + i * (w + gap) + w * 0.5f; // la Main seule : centrée, quels que soient les anges qui finissent de tomber
                     UnitW uw = EnsureUnit(u, "m", w, h, ucx, feet - h * 0.5f);
+                    uw.right = !rogueView;
                     uw.feet = feet;
                     UpdateUnit(uw, u, animate);
                     CacheDeath(uw);
@@ -813,7 +825,7 @@ namespace Deck.UI
                 DestroyNow(existing.root.gameObject);
                 _unitsById.Remove(u.id);
             }
-            var uw = new UnitW { id = u.id, key = key, hero = kind == "h", monster = kind == "m", creature = kind == "c", w = w, h = h, center = new Vector2(cx, cy) };
+            var uw = new UnitW { id = u.id, key = key, hero = kind == "h", monster = kind == "m", creature = kind == "c", right = kind == "m", w = w, h = h, center = new Vector2(cx, cy) };
             uw.idle = Mathf.Abs((u.name ?? "").GetHashCode() + u.id * 7) % Deck.Vfx.CardFlipbook.IdleFrames;
             uw.root = UiKit.Rect((uw.hero ? "Héros " : uw.monster ? "Ange " : "Créature ") + u.name, _units);
             Place(uw.root, cx, cy, w, h);
@@ -1901,6 +1913,7 @@ namespace Deck.UI
             float cursor = Mathf.Max(Mathf.Max(now, _lastHitAt - 0.3f), _foeFree);
             float hit = now;
             int lastMonster = -1, lastHero = -1;
+            float duelFrom = now; // le début du moment de l'adversaire en cours, en duel
             int li = -1;
             StrikeSeq seq = null;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
@@ -2001,6 +2014,42 @@ namespace Deck.UI
                     {
                         bool fromMonster = l.sourceId >= 0 && (_v.monsters.Any(x => x.id == l.sourceId) || FoeView(l.sourceId) != null || (_unitsById.TryGetValue(l.sourceId, out UnitW striker) && striker.monster));
                         bool onHeroCard = _unitsById.TryGetValue(l.targetId, out UnitW struck) && !struck.monster;
+                        if (fromMonster && onHeroCard && !string.IsNullOrEmpty(l.hit))
+                        {
+                            // La Révélation en duel : un héros en frappe un autre (le révélé chez la table, l'ombre d'un héros loyal chez le
+                            // révélé). Ses coups se dessinent comme ceux des héros, avec la planche de sa carte (Hits/touche_<nom>, dans le sens
+                            // du coup), plus comme les coups de la Main du Paradis (retour de Loïc du 13 décembre : « pourquoi c'est des attaques
+                            // de main sur mon personnage qui est révélé ? il faut les animations des attaques des joueurs »). Chaque carte a son moment.
+                            if (l.sourceId != lastMonster)
+                            {
+                                float st = FoeSlotStart(now, cursor);
+                                int src = l.sourceId;
+                                hit = st + hitDelay;
+                                At(st, () => { StartAttack(src, Now); Act(src, 0); });
+                                ResetHeroHits(hit);
+                                duelFrom = st;
+                                _foeSlotN++;
+                                if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = st; DebugFirstAngelRound = _v.round; }
+                                DebugDuelActs++;
+                                lastMonster = src; slotActor = src; slotGuess = null; foeActed.Add(src);
+                                lastHero = -1; seq = null;
+                            }
+                            float th = ScheduleHeroHit(l, hit, false);
+                            if (famWait != null) FlushFamiliarHits(famWait, l.targetId, th); // le familier recule et porte le chiffre à l'impact
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, th, true, l.amount, true);
+                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(th, () => WoundVfx(hid)); }
+                            float until = th + (HitFrames - HitImpact) / HitFps; // la fin de la planche
+                            Lift(l.sourceId, until);
+                            DimFoeSlot(duelFrom, until);
+                            NoteDuelSlot(l.sourceId, duelFrom, until);
+                            _foeFree = Mathf.Max(_foeFree, until + FoePause);
+                            cursor = Mathf.Max(cursor, _foeFree);
+                            DebugDuelHits++;
+                            DebugDuelLastHit = l.hit;
+                            DebugDuelHitAt = th;
+                            feelAt = th;
+                            break;
+                        }
                         if (fromMonster && l.vfx == "coup_ange" && onHeroCard)
                         {
                             // Les coups du Paradis : élan, coup dessiné sur la carte du héros, impact.
@@ -2404,7 +2453,7 @@ namespace Deck.UI
         private void ActPose(UnitW uw, float now, out Vector2 off, out float scale, out float halo)
         {
             off = Vector2.zero; scale = 1f; halo = 0f;
-            float dir = uw.monster ? -1f : 1f; // les héros regardent vers la droite, les anges vers la gauche
+            float dir = uw.right ? -1f : 1f; // les héros regardent vers la droite, les anges vers la gauche (en duel, chez le révélé : l'inverse)
             float a = Step(now - uw.actStart);
             if (a >= 0f && a < 1.4f)
             {

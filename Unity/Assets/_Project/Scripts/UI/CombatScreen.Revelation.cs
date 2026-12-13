@@ -44,6 +44,38 @@ namespace Deck.UI
 
         private static bool InRevelation(F.FlowView f) => f != null && f.grid != null && f.grid.on && f.grid.revelation;
 
+        // ------------------------------------------------------------------ le duel vu du révélé (retour de Loïc du 13 décembre)
+        // « pourquoi je suis à gauche dans la nouvelle bêta quand je me révèle ? j'aime pas ça » : sur son écran, le révélé se tient à
+        // droite, du côté des ennemis (comme Melchisédech au combat final), et les ombres des héros loyaux à gauche, là où la table voit
+        // ses héros. Les coups d'un héros sur un héros se dessinent avec les planches des coups des héros, retournées quand ils viennent
+        // de la droite (CombatScreen.Hits.cs), et chaque carte garde son moment, un adversaire à la fois.
+
+        /// <summary>Le centre de la carte du révélé chez lui (celui du groupe des anges) et celui du groupe des ombres (son reflet).</summary>
+        private const float RogueX = 1510f, ShadesX = 410f;
+
+        /// <summary>Cet écran est celui du révélé, pendant le duel : il se tient à droite.</summary>
+        private static bool RogueSideView(PlayerView v)
+            => v != null && v.hasFlow && v.flow != null && v.flow.combat != null && v.flow.combat.duel && v.flow.combat.duelRogue >= 0 && v.flow.combat.duelRogue == v.playerId;
+
+        /// <summary>Pour le test : l'écran dessiné à l'instant est celui du révélé en duel (lui à droite) ; moments et coups de héros joués en duel.</summary>
+        public bool DebugRogueRight;
+        public int DebugDuelActs, DebugDuelHits;
+        public string DebugDuelLastHit = "";
+        public float DebugDuelHitAt = -10f; // l'heure d'écran (Now) de l'impact du dernier coup de héros joué en duel
+
+        /// <summary>Pour le test : chaque carte à l'écran, « h » héros, « m » ennemi, avec le centre x de sa place et son côté (« d » droite).</summary>
+        public string DebugUnitSides()
+            => string.Join(" ", _unitsById.Values.Where(u => u.root != null && !u.creature).OrderBy(u => u.center.x)
+                .Select(u => (u.hero ? "h" : "m") + (u.mine ? "*" : "") + "@" + Mathf.RoundToInt(u.center.x) + (u.right ? "d" : "g")));
+
+        /// <summary>Le moment d'un adversaire en duel : une entrée par carte, prolongée à chaque coup de la même carte.</summary>
+        private void NoteDuelSlot(int who, float from, float until)
+        {
+            int n = DebugFoeSlots.Count;
+            if (n > 0 && DebugFoeSlots[n - 1].who == who && Mathf.Approximately(DebugFoeSlots[n - 1].from, from)) DebugFoeSlots[n - 1] = (who, from, until, true);
+            else NoteFoeSlot(who, from, until, true);
+        }
+
         /// <summary>
         /// La bulle du bouton SE RÉVÉLER : ce que le possédé risque et ce qu'il gagne. Depuis le 11 décembre, perdre ce combat
         /// donne un trophée à chacun de ses vainqueurs : il doit le savoir avant de cliquer (CombatScreen.Trophy.cs).
