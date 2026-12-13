@@ -25,6 +25,9 @@ namespace Deck.UI
         /// une cinématique, un film). Salem attend qu'il soit fermé (retour du PC du 11 déc. : une bulle sortait sous cet écran).
         /// </summary>
         public bool GuideWait;
+
+        private RectTransform _carnetIconRt;        // l'icône du tableau d'enquête dans la barre du haut (CarnetIcon)
+        private RectTransform _guideLine, _guideRing; // le trait d'encre et l'anneau de Salem vers cette icône
         private bool _guideTop;   // la bulle à l'écran est posée en haut (combat) : elle prend la bande du Lecteur
         // les phrases que la bulle couvrirait et qu'elle redit (sous-titre de la Veillée, « Clique une porte » des Backrooms) :
         // cachées tant que la bulle est là (règle de Loïc : rien ne chevauche rien, même une phrase qui dit la même chose)
@@ -142,8 +145,10 @@ namespace Deck.UI
                     return f.vigil != null && !f.vigil.ready ? First("veillee") : null;
                 case F.FlowPhase.Tribunal:
                     if (f.tribunal == null) return null;
-                    if (f.tribunal.stage == 0) return f.tribunal.deposed ? null : First("depositions");
-                    return f.tribunal.myVote == -2 ? First("tribunal") : null;
+                    // d'abord le tableau d'enquête (s'il y a des indices dans cette partie), puis l'étape
+                    string board = f.clues ? "tribunal_tableau" : null;
+                    if (f.tribunal.stage == 0) return f.tribunal.deposed ? null : First(board, "depositions");
+                    return f.tribunal.myVote == -2 ? First(board, "tribunal") : null;
                 case F.FlowPhase.Council:
                     return First("conseil", f.possessed && f.council != null && f.council.canTrap ? "possede_piege" : null);
                 default:
@@ -161,7 +166,7 @@ namespace Deck.UI
         private void TickGuide(float now)
         {
             if (_stage == null || _popup == null) return;
-            if (_guideHold) { if (_guideBubble != null) { Narrator.Yield = _guideTop; return; } _guideHold = false; }
+            if (_guideHold) { if (_guideBubble != null) { Narrator.Yield = _guideTop; TickGuidePointer(now); return; } _guideHold = false; }
             bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen || _shareLayer != null; // le billet d'une fiche montrée passe devant Salem
             string key = SalemGuide.Enabled && !hidden ? GuideKey() : null;
             if (_guideBubble != null && _guideKey == GuideBye)
@@ -183,7 +188,7 @@ namespace Deck.UI
                 if (tip == null) return;
                 if (_guideLayer == null) _guideLayer = Layer("Salem");
                 _guideKey = key; _guideSince = now;
-                _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, GuideOk, GuideOff, out _guideH);
+                _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, key == "tribunal_tableau" ? (System.Action)GuideOpenBoard : GuideOk, GuideOff, out _guideH);
                 SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
                 GuideDoubles(false);
                 _guideTop = tip.reader;
@@ -197,6 +202,7 @@ namespace Deck.UI
             float k = Mathf.Clamp01((now - _guideSince) / 0.18f);
             float s = 0.92f + 0.08f * (1f - (1f - k) * (1f - k));
             _guideBubble.localScale = new Vector3(s, s, 1f);
+            TickGuidePointer(now);
             RectTransform cat = SalemGuide.CatOf(_guideBubble);
             if (cat != null) cat.localScale = new Vector3(1f, 1f + 0.015f * Mathf.Sin(now * 2.2f), 1f);
             SalemGuide.AnimateCat(cat, now, _guideSince);
@@ -215,7 +221,7 @@ namespace Deck.UI
             if (tip.text != null && tip.text.Contains("{objectif}"))
             {
                 string o = f != null && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) ? "« " + f.secret.objectiveName + " »" : "dans l'ONGLET SOMBRE";
-                tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip, catIn = tip.catIn };
+                tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip, catIn = tip.catIn, okLabel = tip.okLabel };
             }
             // les Backrooms : sur la feuille scotchée au mur (x 884 à 1742), sur la phrase d'aide (y 735) ; les portes et le bouton du possédé (y 927) restent libres
             // plus large (x 900 à 1730) : trois lignes au plus, la bulle reste sous les quatre cases du vote secret (y 676 à 705)
@@ -239,10 +245,58 @@ namespace Deck.UI
             return up ? tip.At(GridX0, GridY0 + 4f, false) : tip.At(GridX0, GridY0 + GridSide - 4f, true);
         }
 
+        /// <summary>« OUVRIR LE TABLEAU » : la bulle est lue, le tableau d'enquête s'ouvre.</summary>
+        private void GuideOpenBoard()
+        {
+            GuideOk();
+            OpenBoard();
+        }
+
+        /// <summary>
+        /// Au tribunal, Salem montre le tableau d'enquête : un trait d'encre rouge part du haut de sa bulle jusqu'à l'icône du carnet,
+        /// dans la barre du haut, et un anneau bat autour d'elle. Recalculé à chaque image (la barre du haut se redessine).
+        /// </summary>
+        private void TickGuidePointer(float now)
+        {
+            bool want = _guideBubble != null && _guideKey == "tribunal_tableau" && _carnetIconRt != null && _carnetIconRt.gameObject.activeInHierarchy;
+            if (!want)
+            {
+                if (_guideLine != null) { DestroyNow(_guideLine.gameObject); _guideLine = null; }
+                if (_guideRing != null) { DestroyNow(_guideRing.gameObject); _guideRing = null; }
+                return;
+            }
+            if (_guideLine == null)
+            {
+                Image l = Img(_guideLayer, "__aucun", "Trait de Salem"); l.sprite = null; l.color = UiKit.Red; _guideLine = l.rectTransform;
+                Image r = Img(_guideLayer, "__aucun", "Anneau de Salem"); r.sprite = null; r.color = new Color(0, 0, 0, 0); _guideRing = r.rectTransform;
+                for (int i = 0; i < 4; i++)
+                {
+                    Image b = Img(_guideRing, "__aucun", "Bord"); b.sprite = null; b.color = UiKit.Red;
+                    b.rectTransform.anchorMin = new Vector2(i == 1 ? 1f : 0f, i == 2 ? 1f : 0f);
+                    b.rectTransform.anchorMax = new Vector2(i == 3 ? 0f : 1f, i == 0 ? 0f : 1f);
+                    b.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                    b.rectTransform.sizeDelta = i % 2 == 0 ? new Vector2(0f, 4f) : new Vector2(4f, 0f);
+                    b.rectTransform.anchoredPosition = Vector2.zero;
+                }
+                _guideBubble.SetAsLastSibling();
+            }
+            Rect icon = StageRectOf(_carnetIconRt);
+            float pulse = 1f + 0.08f * Mathf.Sin(now * 6f);
+            Place(_guideRing, icon.center.x, icon.center.y, (icon.width + 18f) * pulse, (icon.height + 14f) * pulse);
+            // du haut de la bulle (au-dessus de « SALEM », côté droit) jusqu'au bas de l'anneau
+            Vector2 a = new Vector2(_guideBubble.anchoredPosition.x + _guideBubble.sizeDelta.x - 120f, -_guideBubble.anchoredPosition.y);
+            Vector2 b2 = new Vector2(icon.center.x, icon.yMax + 8f);
+            Vector2 d = b2 - a;
+            Place(_guideLine, (a.x + b2.x) * 0.5f, (a.y + b2.y) * 0.5f, d.magnitude, 4f);
+            _guideLine.localEulerAngles = new Vector3(0f, 0f, -Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+        }
+
         private void DropGuide()
         {
             if (_guideBubble != null) DestroyNow(_guideBubble.gameObject);
             _guideBubble = null;
+            if (_guideLine != null) { DestroyNow(_guideLine.gameObject); _guideLine = null; }
+            if (_guideRing != null) { DestroyNow(_guideRing.gameObject); _guideRing = null; }
             _guideTop = false;
             Narrator.Yield = false;
             GuideDoubles(true);

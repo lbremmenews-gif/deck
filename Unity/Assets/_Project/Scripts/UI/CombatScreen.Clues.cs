@@ -571,6 +571,7 @@ namespace Deck.UI
             if (f == null || !f.clues) return x;
             x -= 58f;
             RectTransform holder = UiKit.Rect("Carnet", parent);
+            _carnetIconRt = holder; // Salem la montre au tribunal (CombatScreen.Guide.cs)
             Place(holder, x + 29f, 32f, 44f, 50f);
             Image page = Img(holder, "icone_carnet", "Carnet (page)");
             if (page.sprite == null) { page.color = TicketPaper; }
