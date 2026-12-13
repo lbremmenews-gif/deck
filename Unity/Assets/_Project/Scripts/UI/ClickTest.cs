@@ -186,7 +186,7 @@ namespace Deck.UI
                 if (lots.Contains("FD")) yield return LotFonds(me);
                 if (lots.Contains("VX")) { _parkPointer = true; yield return LotVoix(me); _parkPointer = false; }
                 if (lots.Contains("CH")) yield return LotCoupsChienPoisson(me);
-                if (lots.Contains("CU")) yield return LotCuirasse(me);
+                if (lots.Contains("CUIR")) yield return LotCuirasse(me);
                 if (lots.Contains("FI")) { _parkPointer = true; yield return LotFioles(me); _parkPointer = false; }
                 if (lots.Contains("YX")) yield return LotYeux(me);
                 SoundReport();
