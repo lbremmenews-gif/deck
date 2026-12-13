@@ -1138,8 +1138,8 @@ namespace Deck.UI
                     DebugGridSeals++;
                 }
                 if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = ball && g.fog ? 0.8f : 0.5f; }
-                if (doorC) DebugGridDoorButton = (c.used ? "fait" : ok ? "pret" : "reserve") + (whispered ? ",souffle" : "");
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
+                if (doorC) DebugGridDoorButton = (c.used ? "fait" : ok ? "pret" : "reserve") + (whispered ? ",souffle" : "");
                 string why = doorC
                     ? (c.used ? " Déjà fait : une seule fois dans la partie." : !ok ? " Seulement pendant le vote de direction." : " Gratuit, une seule fois dans la partie.")
                     : eyes
