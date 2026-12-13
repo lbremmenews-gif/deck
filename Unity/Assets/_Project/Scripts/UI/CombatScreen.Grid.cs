@@ -253,6 +253,7 @@ namespace Deck.UI
             sb.Append('|').Append(g.cases.Count(c => c.kind != 0)).Append('/').Append(g.cases.Count(c => c.done)).Append('|');
             foreach (F.GridCoupV c in g.coups) { sb.Append(c.can ? '1' : '0').Append(c.used ? 'u' : '-').Append(c.left); foreach (int d in c.dirs) sb.Append(d); sb.Append(','); }
             sb.Append('|').Append(g.cases.Count(c => c.rigged)).Append('/').Append(g.cases.Count(c => c.trap));
+            sb.Append('|').Append(DebugForceMyDir);   // tests : la direction montrée comme choisie (sinon l'écran n'était pas redessiné)
             return sb.ToString();
         }
 
