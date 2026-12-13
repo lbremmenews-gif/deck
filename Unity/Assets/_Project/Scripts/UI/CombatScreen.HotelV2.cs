@@ -326,8 +326,9 @@ namespace Deck.UI
                 if (stamp)
                 {
                     TextMeshProUGUI why = Txt(_phase, buying.text + "   ·   " + MentionWho(buying.id) + " Une seule mention par carte.", 19, UiKit.Ink, false);
-                    Place(why.rectTransform, 960, 192, 1500, 28);
-                    why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = 19;
+                    // entre le bas de la bannière (y 165) et le haut de la première rangée de cartes (y 200) : à y 192, elle touchait les cartes (PC, 13 décembre)
+                    Place(why.rectTransform, 960, 182, 1500, 22);
+                    why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = 18;
                 }
                 return;
             }
@@ -459,7 +460,7 @@ namespace Deck.UI
                 case "vive": return "Sur une carte qui coûte 2 ou plus.";
                 case "lourde": return "Sur une carte qui fait des dégâts ou donne de l'Armure.";
                 case "veilleuse": return "Sur une carte qui ne reste pas déjà en main.";
-                case "marquee": return "Sur une carte qui vise un ennemi.";
+                case "marquee": return "Sur une attaque ou une parade.";
                 case "vorace": return "Sur une carte qui frappe un ennemi.";
                 case "brouillonne": return "Sur une carte qui vise un ennemi et coûte 2 ou plus.";
                 default: return "Sur une carte de ton deck.";
@@ -476,7 +477,7 @@ namespace Deck.UI
             switch (id)
             {
                 case "vive": return c.cost >= 2 || c.up;
-                case "marquee": case "vorace": return c.aim == 1;
+                case "vorace": return c.aim == 1;
                 case "brouillonne": return c.aim == 1 && (c.cost >= 2 || c.up);
                 default: return true;
             }

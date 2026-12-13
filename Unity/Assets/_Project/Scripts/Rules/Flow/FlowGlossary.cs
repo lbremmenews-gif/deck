@@ -70,6 +70,9 @@ namespace Deck.Rules.Flow
             Add(l, "bouchee", "Bouchée", "Un jeton du Serpent, à 0 énergie. Avale-la : +1 énergie, ton Ventre grossit de 1 et ton familier gagne 2 Morsure. Elle ne soigne pas.", "Bouchée|Bouchées", -1, "serpent");
             Add(l, "ventre", "Ventre", "1 point par Bouchée avalée, gardé toute la partie (" + b.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.", "Ventre", -1, "serpent");
             Add(l, "rodage", "Rodage", "La carte compte chaque fois que tu la joues, d'un combat à l'autre. Après " + ArcanaContent.BreakInUses + " utilisations, elle s'améliore toute seule pour le reste de la partie. Le compteur est écrit dans le coin de son image.", "Rodage");
+            // ----- Les mentions du bazar de Salem : la carte n'écrit que leur nom, entre crochets -----
+            foreach (Mention m in ArcanaContent.AllMentions())
+                Add(l, "mention_" + m.Id, m.Name, m.Text + " Une mention du bazar de Salem, tamponnée sur la carte pour toute la partie.", m.Name);
             // ----- Le Rat -----
             Add(l, "babiole", "Babiole", "Une petite carte à 0 énergie : 4 dégâts, puis elle quitte le combat.", "Babiole|Babioles", -1, "rat");
             // ----- Le Crapaud -----

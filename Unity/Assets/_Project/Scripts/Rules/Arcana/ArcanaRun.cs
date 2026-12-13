@@ -549,7 +549,8 @@ namespace Deck.Rules.Arcana
                 case MentionKind.Vive: return d.Cost >= 2 && !d.CostX;
                 case MentionKind.Lourde: return d.Effects.Any(f => (f.Op == Op.Damage || f.Op == Op.Armor) && f.Amount > 0);
                 case MentionKind.Veilleuse: return !d.Retain;
-                case MentionKind.Marquee: return d.Aim == Aim.Enemy;
+                // Toujours en main au début d'un combat (13 décembre) : elle ne vise plus personne, toute attaque ou parade la prend.
+                case MentionKind.Marquee: return true;
                 case MentionKind.Vorace: return d.Aim == Aim.Enemy && d.Effects.Any(f => f.Op == Op.Damage);
                 case MentionKind.Brouillonne: return d.Aim == Aim.Enemy && d.Cost >= 2;
                 default: return false;

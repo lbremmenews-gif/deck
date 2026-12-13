@@ -2661,6 +2661,16 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.5f);
                 var mineFelt = View(o1).flow.grid.strokes.Where(x => x.player == me).ToList();
                 Check(mineFelt.Count == 1 && mineFelt[0].pts.Count >= 8, "mon trait de feutre est arrivé chez l'hôte et dans la vue d'un autre joueur (" + mineFelt.Count + " trait, " + (mineFelt.Count > 0 ? mineFelt[0].pts.Count / 2 : 0) + " points, envoyés : " + Screen.DebugFeltSent + ")");
+                // un trait commencé ENTRE deux cases (sur la feuille, pas sur une case) part aussi (Loïc, 13 décembre : « on ne peut dessiner
+                // sur la carte que si on commence à le faire depuis une case, entre ça bug »)
+                var gapFelt = new List<Vector2>();
+                for (int i = 0; i <= 20; i++) { float t = i / 20f; gapFelt.Add(Screen.DebugGridPoint(2.0f + 2.0f * t, 2.5f + 1.2f * t + 0.3f * Mathf.Sin(t * 5f))); }
+                Debug.Log("[CLIC] feutre : départ entre deux cases à " + gapFelt[0] + " : " + HitsAt(gapFelt[0]));
+                yield return Drag(gapFelt);
+                yield return new WaitForSecondsRealtime(0.5f);
+                int mineGap = View(o1).flow.grid.strokes.Count(x => x.player == me);
+                Check(mineGap == 2, "un trait commencé entre deux cases part aussi (" + mineGap + " traits à moi chez un autre joueur, envoyés : " + Screen.DebugFeltSent + ")");
+                yield return Shot("../grande-carte/unity_feutre_entre_deux_cases.png");
                 int vote1 = me < View(me).flow.grid.votes.Count ? View(me).flow.grid.votes[me] : -2;
                 Check(View(me).flow.phase != Move || vote1 == vote0, "dessiner ne vote pas une direction (vote avant " + vote0 + ", après " + vote1 + ")");
                 // les autres joueurs dessinent aussi (chacun sa couleur) : une croix, une flèche, un rond
@@ -2678,8 +2688,8 @@ namespace Deck.UI
                 }
                 _c.SelectSeat(me); // les traits arrivent par l'hôte : la vue de mon siège est redemandée, comme quand l'hôte renvoie les vues en ligne
                 yield return new WaitForSecondsRealtime(0.6f);
-                int others = View(me).flow.grid.strokes.Count(x => x.player != me);
-                Check(others >= 3 && Screen.DebugFeltStrokes == others + 1 && Screen.DebugFeltInk, "les traits des autres joueurs se voient chez moi (" + others + " traits des autres, " + Screen.DebugFeltStrokes + " à l'écran)");
+                int others = View(me).flow.grid.strokes.Count(x => x.player != me), mineNow = View(me).flow.grid.strokes.Count(x => x.player == me);
+                Check(others >= 3 && Screen.DebugFeltStrokes == others + mineNow && Screen.DebugFeltInk, "les traits des autres joueurs se voient chez moi (" + others + " traits des autres, " + mineNow + " à moi, " + Screen.DebugFeltStrokes + " à l'écran)");
                 Screen.SimulatedPointer = new Vector2(1500f, 760f);
                 yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../grande-carte/unity_feutre.png");
@@ -2694,11 +2704,18 @@ namespace Deck.UI
                 yield return Click(Screen.DebugGridPoint(fn - 0.5f, fn - 0.5f), true);
                 yield return new WaitForSecondsRealtime(0.4f);
                 int mineLeft = View(o1).flow.grid.strokes.Count(x => x.player == me), othersLeft = View(o1).flow.grid.strokes.Count(x => x.player != me);
-                Check(mineLeft == 0 && othersLeft == others, "un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : " + mineLeft + ", aux autres : " + othersLeft + ")");
+                Check(mineLeft == mineNow - 1 && othersLeft == others, "un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : " + mineNow + " → " + mineLeft + ", aux autres : " + othersLeft + ")");
             }
             if (View(me).flow.phase == Move && View(me).flow.grid.dirs.Count > 0)
             {
                 int d = View(me).flow.grid.dirs[0];
+                // la flèche choisie pleine, les autres pâles : les robots votent avant moi et le pas part dès mon clic, on la montre donc
+                // choisie avant de cliquer (CombatScreen.DebugForceMyDir), le temps d'une capture
+                CombatScreen.DebugForceMyDir = d; _c.SelectSeat(me);
+                SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot("../grande-carte/unity_direction_choisie.png");
+                CombatScreen.DebugForceMyDir = -1; _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(0.2f);
                 yield return Click(Screen.DebugTargetStage("grid:case" + d));
                 yield return new WaitForSecondsRealtime(0.5f);
                 PlayerView v2 = View(me);
@@ -3477,7 +3494,7 @@ namespace Deck.UI
             float lvl = Mathf.Max(Ears.OutputLevel(), Ears.RecentPeak);
             // le film est sur sa propre toile par-dessus tout : la caméra de l'interface ne le voit pas, on prend la fenêtre entière
             yield return new WaitForEndOfFrame();
-            { Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(_dir, "../animations/unity_delivrance_" + where + "_film.png"), tex.EncodeToPNG()); Destroy(tex); }
+            { Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture(); SaveBytes(Path.Combine(_dir, "../animations/unity_delivrance_" + where + "_film.png"), tex.EncodeToPNG()); Destroy(tex); }
             Debug.Log("[CLIC] lot A : film « " + FilmPlayer.Current + " » à l'écran, " + where);
             Check(lvl > 0.0003f, "Délivrance (" + where + ") : le film a du son (niveau de sortie " + lvl.ToString("0.0000") + ")");
             for (float w = 0f; FilmPlayer.Playing && w < 30f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
@@ -3554,7 +3571,7 @@ namespace Deck.UI
         {
             yield return new WaitForEndOfFrame();
             Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
-            File.WriteAllBytes(Path.Combine(_dir, file), tex.EncodeToPNG()); Destroy(tex);
+            SaveBytes(Path.Combine(_dir, file), tex.EncodeToPNG()); Destroy(tex);
         }
 
         /// <summary>Une fin de partie et son film. way : 0 vu en entier, 1 passé au clic, 2 passé à Échap.</summary>
@@ -3862,7 +3879,7 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(2.4f);
                     yield return new WaitForEndOfFrame();
                     var tex = ScreenCapture.CaptureScreenshotAsTexture();
-                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(_dir, "../films/unity_" + (film.Length > 0 ? film : "revelation") + ".png"), tex.EncodeToPNG()); Destroy(tex);
+                    SaveBytes(System.IO.Path.Combine(_dir, "../films/unity_" + (film.Length > 0 ? film : "revelation") + ".png"), tex.EncodeToPNG()); Destroy(tex);
                     Check(Sfx.Played == sfx0, "lot M : aucun bruitage pendant le film (" + (Sfx.Played - sfx0) + ")");
                     FilmPlayer.Skip();
                     yield return new WaitForSecondsRealtime(1.5f);
@@ -4817,17 +4834,23 @@ namespace Deck.UI
         /// </summary>
         private IEnumerator LotFonds(int me)
         {
-            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
-            _c.fullGame = false;
+            // Partie complète sur l'ancienne carte : chaque rencontre y porte son lieu (ch1_a…), donc le combat a son propre fond à
+            // retrouver une fois le forçage levé (une partie courte commence par un combat sans lieu peint : le contrôle final échouait).
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame, grand = ArcanaAuthority.GrandMapMode;
+            ArcanaAuthority.GrandMapMode = false;
+            _c.fullGame = true;
             _c.botsForOtherSeats = false;
             _c.NewGame(17);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn))
             {
                 Check(false, "lot FD : un combat commence");
-                _c.botsForOtherSeats = bots; _c.fullGame = full;
+                _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = grand;
                 yield break;
             }
+            var fight = View(me).flow != null ? View(me).flow.combat : null;
+            string fid = fight == null ? "" : fight.final ? "final" : (fight.encounterId ?? "");
+            string own = fid == "ch4_main" || fid == "main_de_dieu" ? "main" : fid == "diable" ? "final" : fid;
             yield return new WaitForSecondsRealtime(2.5f);
             Settle(); Screen.DebugCloseMemory();
             yield return new WaitForSecondsRealtime(0.5f);
@@ -4845,8 +4868,8 @@ namespace Deck.UI
             _c.SelectSeat(me);
             yield return null;
             Check(ok == CombatScreen.FightBackKeys.Length, "lot FD : les " + CombatScreen.FightBackKeys.Length + " fonds de combat se posent chacun sous un combat (" + ok + " posés" + (wrong.Count > 0 ? " ; ratés : " + string.Join(", ", wrong) : "") + ")");
-            Check(Screen.DebugFightBack.Length > 0 && Screen.DebugFightBack != "final", "lot FD : sans le forçage, le combat retrouve son propre lieu (« " + Screen.DebugFightBack + " »)");
-            _c.botsForOtherSeats = bots; _c.fullGame = full;
+            Check(own.Length > 0 && Screen.DebugFightBack == own, "lot FD : sans le forçage, le combat retrouve son propre lieu (« " + Screen.DebugFightBack + " », attendu « " + own + " »)");
+            _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = grand;
         }
 
         /// <summary>Les états écrits sous une carte, tels que l'écran les a posés (« FORCE 2, ENGOURDI 1 »), vide s'il n'y en a pas.</summary>
@@ -5180,6 +5203,7 @@ namespace Deck.UI
                 ("l'enquête", () => BeauEnquete(me)),
                 ("les fins de partie", () => BeauFins(me)),
                 ("le Grand Oubli", () => BeauGrandOubli(me)),
+                ("la mention Marquée", () => BeauMarquee(me)),
             };
             // « -deck-beau-parties 0,4 » : ne refaire que ces parties (rangs dans la liste ci-dessus), pour reprendre quelques captures
             string[] argv = System.Environment.GetCommandLineArgs(); var only = new HashSet<int>();
@@ -5910,6 +5934,73 @@ namespace Deck.UI
             _c.botsForOtherSeats = b0;
         }
 
+        /// <summary>Lot BEAU : la mention « Marquée » (demande de Loïc du 13 décembre : « la carte marquée doit être obligatoirement dans ta main
+        /// quand un combat commence »). Sa fiche au bazar (tampon : trois cartes en éventail, celle du milieu marquée d'un œil), survolée, le choix
+        /// de la carte (les parades la prennent aussi), l'achat sur une parade, puis le combat suivant : la carte est dans la main de départ, son
+        /// texte entier sur la carte. Seule : « -deck-beau-parties 10 ».</summary>
+        private IEnumerator BeauMarquee(int me)
+        {
+            bool b0 = _c.botsForOtherSeats;
+            int found = -1;
+            for (int seed = 43; seed < 140 && found < 0; seed++)
+            {
+                int s0 = BeauOpenBazar(me, seed);
+                if (s0 >= 0 && View(s0).flow.hotel.shop.Where(x => x.kind == "mention").Take(2).Any(x => x.id == "marquee")) found = seed;
+            }
+            Debug.Log("[CLIC] BEAU : graine dont le bazar montre « Marquée » : " + found);
+            if (found < 0) { BeauMiss("hotel_bazar_marquee (aucune graine de 43 à 139 ne montre « Marquée » au bazar)"); _c.botsForOtherSeats = b0; yield break; }
+            int s = BeauOpenBazar(me, found);
+            yield return BeauCalm(3.0f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.2f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            var shown = View(s).flow.hotel.shop.Where(x => x.kind == "mention").Take(2).ToList();
+            int row = shown.FindIndex(x => x.id == "marquee");
+            var marquee = shown[row];
+            Check(marquee.text == "Toujours en main au début d'un combat.", "lot BEAU : la fiche « Marquée » dit ce qu'elle fait (« " + marquee.text + " »)");
+            yield return B("hotel_bazar_marquee");
+            Vector2 slip = new Vector2(1640f, 282f + row * 190f);
+            yield return BHover("hotel_bazar_marquee_survolee", slip + new Vector2(12f, 6f));
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            // un clic sur la fiche : « TAMPONNER … SUR QUELLE CARTE ? », les parades comprises
+            yield return Click(slip); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_bazar_marquee_quelle_carte");
+            // l'achat, par les règles : sur une parade (avant le 13 décembre, « Marquée » n'allait que sur une carte qui vise un ange)
+            var parry = View(s).flow.deck.FirstOrDefault(c => c.kind == "parade" && string.IsNullOrEmpty(c.mention));
+            if (parry == null) { BeauMiss("hotel_bazar_marquee_vendue (pas de parade sans mention dans le deck)"); Screen.DebugHotel(0); _c.botsForOtherSeats = b0; yield break; }
+            _c.Authority.Submit(PlayerIntent.Flow(s, Deck.Rules.Flow.IntentKind.Buy, marquee.index, parry.index));
+            var sold = View(s).flow.hotel.shop.FirstOrDefault(x => x.index == marquee.index);
+            Check(sold != null && sold.sold && View(s).flow.deck.Any(c => c.index == parry.index && c.mention == "Marquée"),
+                "lot BEAU : « Marquée » se tamponne sur une parade (« " + parry.name + " »)");
+            _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_bazar_marquee_vendue");
+            Screen.DebugHotel(0); yield return new WaitForSecondsRealtime(0.4f);
+            // le combat suivant : la parade Marquée est dans la main de départ
+            bool fight = _c.AdvanceUntil(s, v =>
+            {
+                if (v.over) return true;
+                BeauImmortal(false);
+                return v.phase == "Combat" && v.round == 1 && v.hand.Count > 0 && !v.endedTurn;
+            }, 60000) && !View(s).over;
+            if (!fight) { BeauMiss("combat_main_carte_marquee (pas de combat après le bazar)"); _c.botsForOtherSeats = b0; yield break; }
+            var hand = View(s).hand;
+            Debug.Log("[CLIC] BEAU : main de départ du combat suivant : " + string.Join(" ; ", hand.Select(c => c.name + " : " + c.text)));
+            int slot = hand.FindIndex(c => c.text != null && c.text.Contains("[Marquée]"));
+            Check(slot >= 0, "lot BEAU : la carte Marquée est dans la main de départ du combat suivant (" + hand.Count + " cartes)");
+            Check(slot >= 0 && Deck.Rules.Flow.FlowGlossary.For(hand[slot].text).Any(k => k.name == "Marquée" && k.text.StartsWith("Toujours en main au début d'un combat.")),
+                "lot BEAU : la carte Marquée a sa bulle « Marquée » qui explique la mention");
+            _c.SelectSeat(s);
+            yield return BeauCalm(6.0f);
+            Screen.DebugClear();
+            SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.5f);
+            yield return B("combat_main_carte_marquee");
+            Vector2 at = slot >= 0 ? Screen.DebugHandPos(slot) : new Vector2(-999f, -999f);
+            if (at.x > -900f) yield return BHover("combat_carte_marquee_survolee", at);
+            _c.botsForOtherSeats = b0;
+        }
+
         /// <summary>Lot BEAU : le Conseil, s'il n'est pas venu pendant la partie sur la grande carte : on l'ouvre de force après quelques combats.</summary>
         private IEnumerator BeauConseil(int me)
         {
@@ -6193,6 +6284,14 @@ namespace Deck.UI
         /// <summary>Lot de la grande carte : la vraie souris, posée sur la fenêtre, ouvrait la bulle d'une case sur presque toutes les captures.
         /// Le temps d'une capture, la souris simulée est rangée hors de l'écran (sauf si le test l'a posée lui-même quelque part).</summary>
         private bool _parkPointer;
+
+        /// <summary>Écrit une capture en créant son dossier s'il manque (13 décembre : les lots A et G s'arrêtaient sur « dossier introuvable »).</summary>
+        private static void SaveBytes(string path, byte[] data)
+        {
+            string full = Path.GetFullPath(path);
+            Directory.CreateDirectory(Path.GetDirectoryName(full));
+            File.WriteAllBytes(full, data);
+        }
 
         private IEnumerator Shot(string name, bool waitStep = true)
         {

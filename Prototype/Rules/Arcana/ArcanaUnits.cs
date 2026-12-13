@@ -55,6 +55,8 @@ namespace Deck.Rules.Arcana
 
         public string Label => Def.Name + (Up ? "+" : "");
         public bool Retains => Def.Retain || (Mention != null && Mention.Kind == MentionKind.Veilleuse);
+        /// Mention « Marquée » : toujours dans la main de départ d'un combat (ArcanaCombat.MarkedOnTop).
+        public bool Marked => Mention != null && Mention.Kind == MentionKind.Marquee;
     }
 
     /// Un cierge du Hibou. Kind : 0 rouge (frappe), 1 blanc (protège), 2 noir (grossit, puis explose quand on le souffle).

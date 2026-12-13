@@ -665,7 +665,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Vive | Coûte 1 de moins. |
 | Lourde | +3 dégâts ou Armure. |
 | Veilleuse | La carte reste en main d'un tour à l'autre. |
-| Marquée | Pose 1 de ta Marque sur la cible. |
+| Marquée | Toujours en main au début d'un combat : au premier tour, la carte passe sur le dessus de la pioche et la main de départ la prend, même s'il y a plus de cartes Marquées que de place (10 cartes au plus). Sur toute attaque ou parade. Demande de Loïc du 13 décembre ; avant, elle posait 1 Marque sur la cible. |
 | Vorace 🕳 | +6 dégâts. Dévore les Marques de la cible. |
 | Brouillonne 🕳 | Coûte 1 de moins. La cible est tirée au hasard. |
 

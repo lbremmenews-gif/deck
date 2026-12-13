@@ -541,14 +541,21 @@ namespace Deck.Rules.Arcana
                 Deck("coup_de_croc*5", "ecailles*5"));
         }
 
+        /// Les mentions du bazar de Salem, aussi lues par le lexique (FlowGlossary : une bulle par mention, la carte n'écrivant plus que son nom).
+        public static IEnumerable<Mention> AllMentions()
+        {
+            yield return new Mention { Id = "vive", Kind = MentionKind.Vive, Name = "Vive", Text = "Coûte 1 de moins." };
+            yield return new Mention { Id = "lourde", Kind = MentionKind.Lourde, Name = "Lourde", Text = "+3 dégâts ou Armure." };
+            yield return new Mention { Id = "veilleuse", Kind = MentionKind.Veilleuse, Name = "Veilleuse", Text = "Reste en main d'un tour à l'autre." };
+            // Demande de Loïc du 13 décembre : « la carte marquée doit être obligatoirement dans ta main quand un combat commence » (avant : elle posait 1 Marque sur la cible).
+            yield return new Mention { Id = "marquee", Kind = MentionKind.Marquee, Name = "Marquée", Text = "Toujours en main au début d'un combat." };
+            yield return new Mention { Id = "vorace", Kind = MentionKind.Vorace, Name = "Vorace", Text = "+6 dégâts. Dévore les Marques de la cible.", Louche = true };
+            yield return new Mention { Id = "brouillonne", Kind = MentionKind.Brouillonne, Name = "Brouillonne", Text = "Coûte 1 de moins. La cible est tirée au hasard.", Louche = true };
+        }
+
         private static void Mentions(ArcanaCatalog c)
         {
-            c.Add(new Mention { Id = "vive", Kind = MentionKind.Vive, Name = "Vive", Text = "Coûte 1 de moins." });
-            c.Add(new Mention { Id = "lourde", Kind = MentionKind.Lourde, Name = "Lourde", Text = "+3 dégâts ou Armure." });
-            c.Add(new Mention { Id = "veilleuse", Kind = MentionKind.Veilleuse, Name = "Veilleuse", Text = "Reste en main d'un tour à l'autre." });
-            c.Add(new Mention { Id = "marquee", Kind = MentionKind.Marquee, Name = "Marquée", Text = "Pose 1 de ta Marque sur la cible." });
-            c.Add(new Mention { Id = "vorace", Kind = MentionKind.Vorace, Name = "Vorace", Text = "+6 dégâts. Dévore les Marques de la cible.", Louche = true });
-            c.Add(new Mention { Id = "brouillonne", Kind = MentionKind.Brouillonne, Name = "Brouillonne", Text = "Coûte 1 de moins. La cible est tirée au hasard.", Louche = true });
+            foreach (Mention m in AllMentions()) c.Add(m);
         }
 
         private static void Boss(ArcanaCatalog c, string id, string name, int cost, bool target, string text, Move move, int copies, bool exhaust = false)

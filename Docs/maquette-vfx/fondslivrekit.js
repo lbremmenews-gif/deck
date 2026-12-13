@@ -9,7 +9,8 @@
 //   - les choses du lieu vivent au-dessus des cartes (y 0 à 250 à droite, 0 à 320 au-dessus de ma carte) et dans le pli ;
 //   - derrière les cartes, rien que le sol qui descend : un lavis calme, sans objet ni trait fort ;
 //   - la colonne des autres joueurs (x 0 à 560, y 64 à 290) s'écrit sur le papier nu ;
-//   - le pli (x 870 à 1080) porte la chose du lieu ; dessous y 560, les familiers du Serpent se posent (x 848 à 1132) : rien de fin ;
+//   - le pli (x 890 à 1080) porte la chose du lieu, sans toucher ma carte (son cadre va jusqu'à x 870) ni pendre au-dessus d'elle
+//     plus bas que y 250 ; dessous y 560, les familiers du Serpent se posent (x 848 à 1132) : rien de fin ;
 //   - sous les bandes de terre (y 700 à 880 : PV, états, règles des anges, dégâts annoncés), la page nue ;
 //   - la main se tient au-dessus de la table sombre, sous le bord du livre (y 896).
 // Le lore (LORE.md, LORE_CHAPITRES.md) : la page blanchit en montant (L'Échelle est la plus peinte, Salem presque rien) ; la couleur
@@ -647,7 +648,7 @@
     begin(4202); shape([[cx - 46, 150], [cx + 46, 150], [cx + 38, 196], [cx - 38, 196]], '#9c7a50', 3.5);
     A(0.5, () => { for (let k = 1; k < 5; k++) line([[cx - 46 + k * 18, 152], [cx - 40 + k * 16, 194]], 1.6, INK, 0.3); });
     eye(cx, 128, 26, RED, { lx: -0.9, ly: 0.4 });
-    begin(4203); line([[cx, 150], [cx - 90, L.ground - 6]], 1.6, '#7a5c3a', 0.5); line([[cx, 150], [cx + 90, L.ground - 6]], 1.6, '#7a5c3a', 0.5);
+    begin(4203); line([[cx, 150], [cx - 64, L.ground - 6]], 1.6, '#7a5c3a', 0.5); line([[cx, 150], [cx + 64, L.ground - 6]], 1.6, '#7a5c3a', 0.5);
   }
   function glass(x, s, p) {
     const x0 = 986, x1 = 1896, y0 = 634, y1 = L.ground;
@@ -750,7 +751,7 @@
   // le croissant
   function pillars(x, p) {
     const top = 210, bot = L.ground - 4;
-    [[892, '#2c2a33', '#5a5664'], [1028, '#f6f0e2', '#ffffff']].forEach((q, i) => {
+    [[914, '#2c2a33', '#5a5664'], [1048, '#f6f0e2', '#ffffff']].forEach((q, i) => {
       begin(560 + i);
       shape([[q[0] - 22, bot], [q[0] + 22, bot], [q[0] + 22, bot - 14], [q[0] - 22, bot - 14]], q[1], 3);
       shape([[q[0] - 16, bot - 14], [q[0] - 14, top + 24], [q[0] + 14, top + 24], [q[0] + 16, bot - 14]], q[1], 3.5);
@@ -758,19 +759,20 @@
       shape([[q[0] - 26, top + 24], [q[0] + 26, top + 24], [q[0] + 20, top + 6], [q[0] - 20, top + 6]], q[1], 3);
       blob(q[0], top - 6, 22, 14, q[1], 3);
     });
-    x.save(); x.globalAlpha = 0.9; begin(565); shape([[914, top + 40], [1006, top + 40], [1002, 420], [982, 446], [960, 430], [938, 448], [918, 420]], '#efe0f2', 2.5); x.restore();
-    A(0.45, () => { for (let k = 0; k < 4; k++) { begin(566 + k); line([[926 + k * 22, top + 50], [924 + k * 23, 418]], 1.4, '#9a7aa8', 0.4); } });
-    [[936, 300], [984, 330], [948, 380], [978, 270]].forEach((q, i) => { begin(570 + i); blob(q[0], q[1], 9, 10, '#c2412b', 2); line([[q[0] - 3, q[1] - 10], [q[0], q[1] - 15], [q[0] + 3, q[1] - 10]], 1.6, INK, 0.2); });
-    begin(575); const cr = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * 0.15 + k / 12 * Math.PI * 1.7; cr.push([960 + Math.cos(a) * 30, 150 + Math.sin(a) * 30]); } for (let k = 12; k >= 0; k--) { const a = Math.PI * 0.15 + k / 12 * Math.PI * 1.7; cr.push([972 + Math.cos(a) * 24, 146 + Math.sin(a) * 24]); } shape(cr, '#f3ead2', 2.6);
+    x.save(); x.globalAlpha = 0.9; begin(565); shape([[936, top + 40], [1026, top + 40], [1022, 420], [1002, 446], [981, 430], [959, 448], [940, 420]], '#efe0f2', 2.5); x.restore();
+    A(0.45, () => { for (let k = 0; k < 4; k++) { begin(566 + k); line([[948 + k * 22, top + 50], [946 + k * 23, 418]], 1.4, '#9a7aa8', 0.4); } });
+    [[958, 300], [1004, 330], [970, 380], [998, 270]].forEach((q, i) => { begin(570 + i); blob(q[0], q[1], 9, 10, '#c2412b', 2); line([[q[0] - 3, q[1] - 10], [q[0], q[1] - 15], [q[0] + 3, q[1] - 10]], 1.6, INK, 0.2); });
+    begin(575); const cr = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * 0.15 + k / 12 * Math.PI * 1.7; cr.push([981 + Math.cos(a) * 30, 150 + Math.sin(a) * 30]); } for (let k = 12; k >= 0; k--) { const a = Math.PI * 0.15 + k / 12 * Math.PI * 1.7; cr.push([993 + Math.cos(a) * 24, 146 + Math.sin(a) * 24]); } shape(cr, '#f3ead2', 2.6);
   }
   function justiceScale(x, p) {
+    // la balance pend haut, au-dessus des cartes : ses plateaux s'arrêtent à y 240 (le haut de ma carte est à 327)
     const cx = 960;
-    glow(x, cx, 200, 260, '#fff0c0', 0.5);
-    begin(550); line([[cx, 40], [cx, 150]], 3.5, INK, 0.4);
-    begin(551); shape([[cx - 170, 156], [cx + 170, 146], [cx + 170, 160], [cx - 170, 170]], YELLOW, 3.5);
-    [[-160, 1], [160, 0]].forEach((q, i) => { const y = 280 + q[1] * 40; begin(552 + i); line([[cx + q[0], 162], [cx + q[0] - 46, y]], 2, INK, 0.3); line([[cx + q[0], 162], [cx + q[0] + 46, y]], 2, INK, 0.3); shape([[cx + q[0] - 56, y], [cx + q[0] + 56, y], [cx + q[0] + 34, y + 22], [cx + q[0] - 34, y + 22]], YELLOW, 3); });
-    begin(556); blob(cx, 150, 14, 14, YELLOW, 3);
-    begin(557); shape([[cx - 5, 168], [cx + 5, 168], [cx + 4, 520], [cx, 540], [cx - 4, 520]], '#efe9dc', 3);
+    glow(x, cx, 170, 240, '#fff0c0', 0.5);
+    begin(550); line([[cx, 40], [cx, 98]], 3.5, INK, 0.4);
+    begin(551); shape([[cx - 150, 108], [cx + 150, 98], [cx + 150, 111], [cx - 150, 121]], YELLOW, 3.5);
+    [[-140, 1], [140, 0]].forEach((q, i) => { const y = 196 + q[1] * 26; begin(552 + i); line([[cx + q[0], 114 - q[1] * 2], [cx + q[0] - 40, y]], 2, INK, 0.3); line([[cx + q[0], 114 - q[1] * 2], [cx + q[0] + 40, y]], 2, INK, 0.3); shape([[cx + q[0] - 50, y], [cx + q[0] + 50, y], [cx + q[0] + 30, y + 20], [cx + q[0] - 30, y + 20]], YELLOW, 3); });
+    begin(556); blob(cx, 102, 13, 13, YELLOW, 3);
+    begin(557); shape([[cx - 5, 118], [cx + 5, 118], [cx + 4, 520], [cx, 540], [cx - 4, 520]], '#efe9dc', 3);
   }
   function tiles(x, p) {
     const x0 = 986, x1 = 1896, y0 = 634, y1 = L.ground;
@@ -814,7 +816,7 @@
       if (s === 'c') [[1180, 0], [1300, 1], [1640, 2], [1780, 0], [720, 1]].forEach((q, i) => clothesChair(x, q[0], hz - 2, 0.7, q[1], p, 700 + i));
     },
     near(x, s, p) {},
-    center(x, s, p) { if (s === 'boss') breadWine(x, 960, 420, 1.1, p); else chair(x, s, p); },
+    center(x, s, p) { if (s === 'boss') breadWine(x, 976, 420, 1.0, p); else chair(x, s, p); },
     ground(x, s, p) { cloth(x, s, p); },
   };
   // le Trône, vu de dos seulement : un haut dossier blanc, son liseré d'or, sa lumière ; à sa droite, le siège vide (Psaume 110:1)
@@ -851,7 +853,7 @@
     // de bête (La Table Mise, La Tablée) ; aux Vêtements Vides, une robe d'ange posée sur le dossier et l'auréole tombée sur l'assise ;
     // à la Page Blanche, la chaise est à moitié gommée.
     const lay = layer(() => {
-      const ox = 950, oy = 434, P = (q) => [ox + q[0], oy + q[1]], pts = (a) => a.map(P);
+      const K = 0.84, ox = 972, oy = 440, P = (q) => [ox + q[0] * K, oy + q[1] * K], pts = (a) => a.map(P);
       const pen = p.pencil, WH = '#fdfbf6';
       // les pieds de derrière (cachés en partie par l'assise)
       A(0.75, () => { begin(670); line(pts([[-36, -168], [-36, -40]]), 2.8, pen, 0.3); begin(671); line(pts([[110, -168], [110, -40]]), 2.8, pen, 0.3); });
@@ -871,7 +873,7 @@
         // la robe vide, jetée sur le dossier ; l'auréole tombée sur l'assise
         begin(684); shape(pts([[-46, -290], [38, -310], [124, -294], [126, -240], [112, -192], [96, -150], [72, -116], [46, -138], [14, -110], [-20, -134], [-50, -112], [-66, -150], [-54, -200], [-54, -250]]), '#f6f1f8', 2.6, true, '#7d6a8a');
         A(0.55, () => { [[-30, -286, -40, -130], [10, -300, 10, -118], [52, -300, 50, -136], [96, -292, 86, -150]].forEach((q, i) => { begin(686 + i); line(pts([[q[0], q[1]], [(q[0] + q[2]) / 2 + 5, (q[1] + q[3]) / 2], [q[2], q[3]]]), 1.6, '#9a88a6', 0.4); }); });
-        begin(690); G.ctx.save(); G.ctx.translate(ox + 20, oy - 158); G.ctx.scale(1, 0.38); ring(0, 0, 30, 22, p.gold || '#e8c86a', 2.4); G.ctx.restore();
+        begin(690); G.ctx.save(); G.ctx.translate(ox + 20 * K, oy - 158 * K); G.ctx.scale(K, 0.38 * K); ring(0, 0, 30, 22, p.gold || '#e8c86a', 2.4); G.ctx.restore();
       } else {
         // le coussin de bête, tout petit sur la grande assise
         begin(684); shape(pts([[-22, -150], [28, -150], [44, -165], [-6, -165]]), RED, 2.4);
@@ -985,7 +987,7 @@
     center(x, s, p) {
       glow(x, 960, 170, 280, '#ffffff', 0.9);
       throneBack(x, 960, 250, 1.35, p, 'final');
-      breadWine(x, 960, 480, 1.05, p);
+      breadWine(x, 976, 480, 0.98, p);
     },
     ground(x, s, p) { cloth(x, s, p); },
   };

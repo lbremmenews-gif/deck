@@ -253,6 +253,7 @@ namespace Deck.UI
             sb.Append('|').Append(g.cases.Count(c => c.kind != 0)).Append('/').Append(g.cases.Count(c => c.done)).Append('|');
             foreach (F.GridCoupV c in g.coups) { sb.Append(c.can ? '1' : '0').Append(c.used ? 'u' : '-').Append(c.left); foreach (int d in c.dirs) sb.Append(d); sb.Append(','); }
             sb.Append('|').Append(g.cases.Count(c => c.rigged)).Append('/').Append(g.cases.Count(c => c.trap));
+            sb.Append('|').Append(DebugForceMyDir);   // tests : la direction montrée comme choisie (sinon l'écran n'était pas redessiné)
             return sb.ToString();
         }
 
@@ -1168,6 +1169,7 @@ namespace Deck.UI
             string motif = g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
             List<F.GridAnnounceV> lit = g.announces.Where(a => !a.old && _gridChecked.Contains(GridAnnKey(a))).ToList();
             int myDir = vote && me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
+            if (vote && DebugForceMyDir >= 0) myDir = DebugForceMyDir;
             Sprite sheetArt = intro && _art != null ? _art.Ui("plateau_feuille") : null;
             Image sheet = GridBox(parent, sheetArt != null ? Color.white : GridDark, "Plateau");
             if (sheetArt != null)
@@ -1276,26 +1278,30 @@ namespace Deck.UI
                 {
                     GridFrame(top, s + 6f, UiKit.Red, 6f);
                     GridPin(top, s);
-                    Image tag = GridBox(top, UiKit.Red, "Ici");
-                    Local(tag.rectTransform, -s * 0.5f + 19f * kk, -s * 0.5f + 12f * kk, 32f * kk, 17f * kk);
-                    TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
-                    UiKit.Stretch(it.rectTransform);
+                    GridHereTag(top, s, kk);
                 }
-                // les annonces faites depuis cette case : un rond par annonce, à la couleur de celui qui l'a dite
-                List<F.GridAnnounceV> said = g.announces.Where(a => a.x == c.x && a.y == c.y).OrderByDescending(a => a.step).Take(3).ToList();
+                // les annonces faites depuis cette case : un rond par annonce, à la couleur de celui qui l'a dite, dans les coins du haut
+                // (la plus récente à droite, la précédente à gauche) : au milieu, elles couvraient le dessin de la case, la flèche verte de la
+                // case voisine ou la tête de l'épingle (capture du PC, 13 décembre : « ICI » et l'annonce à moitié cachées).
+                // Là où est la table, « ICI » prend le coin gauche : la plus récente seule, en miroir ; les autres reviennent quand la table repart.
+                List<F.GridAnnounceV> said = g.announces.Where(a => a.x == c.x && a.y == c.y).OrderByDescending(a => a.step).Take(here ? 1 : 2).ToList();
                 for (int q = 0; q < said.Count; q++)
                 {
                     F.GridAnnounceV a = said[q];
                     Image dot = Img(top, "pastille_nombre", "Annonce " + a.val);
                     Color col = GridAuthorColor(f, a.by);
                     dot.color = a.old ? new Color(col.r, col.g, col.b, 0.4f) : col;
-                    Local(dot.rectTransform, s * 0.5f - (14f + q * 23f) * kk, -s * 0.5f + 14f * kk, 24f * kk, 24f * kk);
-                    TextMeshProUGUI nt = Txt(dot.transform, a.val.ToString(), 13f * kk, UiKit.Cream, true);
+                    float ds = (here ? GridHereTagW : 24f) * kk;
+                    if (here) Local(dot.rectTransform, s * GridHereInset - ds * 0.5f, -s * GridHereInset + ds * 0.5f, ds, ds);
+                    else Local(dot.rectTransform, (q == 0 ? 1f : -1f) * (s * 0.5f - 14f * kk), -s * 0.5f + 14f * kk, ds, ds);
+                    TextMeshProUGUI nt = Txt(dot.transform, a.val.ToString(), 13f * kk * ds / (24f * kk), UiKit.Cream, true);
                     UiKit.Stretch(nt.rectTransform);
                 }
             }
-            // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas)
-            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values);
+            // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas),
+            //    et la feuille dessous aussi : un trait commencé entre deux cases ou sur le bord ne partait pas (Loïc, 13 décembre :
+            //    « on ne peut dessiner sur la carte que si on commence à le faire depuis une case, entre ça bug »)
+            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values.Append(sheet));
             // 4. les directions : une flèche sur le bord de la case, et la case voisine se clique
             F.GridCoupV sab = vote ? GridCoupPicked(g) : null;
             if (sab != null)
@@ -1326,12 +1332,47 @@ namespace Deck.UI
                     DebugTarget("grid:case" + d, target);
                     float hx = x0 + (g.x + 0.5f) * cell, hy = y0 + (g.y + 0.5f) * cell;
                     Image arrow = Img(parent, "picto_fleche", "Vers le " + GridDirNames[d].ToLowerInvariant());
-                    float size = (myDir == d ? 44f : 32f) * kk;
-                    Place(arrow.rectTransform, hx + GridDx[d] * cell * 0.5f, hy + GridDy[d] * cell * 0.5f, size, size);
+                    // à cheval sur le bord, entre l'épingle et la case voisine : sa tige s'arrête au-dessus de la tête de l'épingle, sa pointe
+                    // dans l'espace entre les cases, avant le bord de la voisine (capture du PC, 13 décembre : à 32, la pointe mordait de 2 ou
+                    // 3 px sur ce bord). La direction choisie ne grandit plus (44 : elle mordait sur l'épingle) : elle reste pleine, les autres pâlissent.
+                    GridArrowFit(s, cell, kk, out float size, out float off);
+                    Place(arrow.rectTransform, hx + GridDx[d] * off, hy + GridDy[d] * off, size, size);
                     arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f * d);
-                    if (myDir >= 0 && myDir != d) arrow.color = new Color(1f, 1f, 1f, 0.55f);
+                    if (myDir >= 0 && myDir != d) arrow.color = new Color(1f, 1f, 1f, 0.6f);   // à 0,45 on les devinait à peine sur le cadre rouge (PC, 13 déc.)
                 }
             }
+        }
+
+        /// <summary>Tests (lot V) : montre cette direction comme choisie par moi pendant le vote (−1 : le vrai vote).</summary>
+        public static int DebugForceMyDir = -1;
+
+        /// <summary>
+        /// La taille et la place (distance au centre de la case) des flèches de direction. Mesuré sur la capture du PC du 13 décembre
+        /// (carte de 7, case de 95) : la tête de l'épingle monte à 0,384 de la case, le bord dessiné de la case voisine commence à
+        /// cell − 0,468 de la case ; l'image picto_fleche va de 0,383 (bout de la tige) à 0,398 (pointe) de sa taille autour de son centre.
+        /// La flèche tient entre les deux, avec 2 px côté épingle et 3 px côté voisine ; au plus 32 (carte de 5 : 37, de 7 : 26, de 9 : 18).
+        /// </summary>
+        private static void GridArrowFit(float s, float cell, float kk, out float size, out float off)
+        {
+            // 3 px côté voisine : son bord dessiné ondule, à 1,5 la flèche de l'ouest le touchait (PC, 13 décembre)
+            float inner = 0.384f * s + 2f, tip = cell - 0.468f * s - 3f;
+            size = Mathf.Clamp((tip - inner) / 0.781f, 12f, 32f * kk);
+            off = inner + 0.383f * size + Mathf.Max(0f, (tip - inner) - 0.781f * size) * 0.5f;
+        }
+
+        // L'étiquette « ICI » et l'annonce de la case où est la table : chacune dans un coin du haut, en dedans du cadre rouge
+        // (le trait dessiné de case_cadre s'arrête à 0,433 de la case dans les coins), sans toucher la tête de l'épingle au milieu.
+        private const float GridHereInset = 0.41f, GridHereTagW = 20f;
+
+        /// <summary>L'étiquette rouge « ICI » dans le coin haut gauche de la case où est la table (plateau et scène du pas).</summary>
+        private void GridHereTag(Transform top, float s, float kk)
+        {
+            float w = GridHereTagW * kk, h = 17f * kk;
+            Image tag = GridBox(top, UiKit.Red, "Ici");
+            Local(tag.rectTransform, -s * GridHereInset + w * 0.5f, -s * GridHereInset + h * 0.5f, w, h);
+            TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
+            it.enableAutoSizing = true; it.fontSizeMin = 7f; it.fontSizeMax = 11f * kk;
+            UiKit.Stretch(it.rectTransform);
         }
 
         /// <summary>L'épingle rouge de l'intro, plantée dans la case où est la table (rien sans l'image Resources/Ui/pion_epingle).</summary>
