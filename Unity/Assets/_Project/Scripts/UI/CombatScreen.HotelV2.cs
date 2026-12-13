@@ -323,8 +323,9 @@ namespace Deck.UI
                 if (stamp)
                 {
                     TextMeshProUGUI why = Txt(_phase, buying.text + "   ·   " + MentionWho(buying.id) + " Une seule mention par carte.", 19, UiKit.Ink, false);
-                    Place(why.rectTransform, 960, 192, 1500, 28);
-                    why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = 19;
+                    // entre le bas de la bannière (y 165) et le haut de la première rangée de cartes (y 200) : à y 192, elle touchait les cartes (PC, 13 décembre)
+                    Place(why.rectTransform, 960, 182, 1500, 22);
+                    why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = 18;
                 }
                 return;
             }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Deck.Rules;
 using Deck.Rules.Arcana;
+using Deck.Rules.Flow;
 using Xunit;
 
 namespace Deck.Rules.Tests
@@ -110,6 +111,24 @@ namespace Deck.Rules.Tests
             h.Energy = 9;
             Assert.True(k.Play(0, h.Hand.Count - 1, f.Id));
             Assert.Equal(before, f.Marks.Sum());
+        }
+
+        /// Sur le PC (13 décembre), « [Marquée : Toujours en main au début d'un combat.] » remplissait la case du texte d'Aile Repliée jusqu'à
+        /// l'œil du bas de la carte. La carte n'écrit plus que le nom de la mention ; sa bulle l'explique, comme pour les autres mots du jeu.
+        [Fact]
+        public void Sur_la_carte_la_mention_tient_en_un_mot_et_sa_bulle_l_explique()
+        {
+            var c = new CardInst { Def = Cat.Cards["dos_rond"], Mention = Marquee };
+            string text = ArcanaText.Describe(null, null, c);
+            Assert.EndsWith(" [Marquée]", text);
+            Assert.Contains(FlowGlossary.For(text), k => k.name == "Marquée" && k.text.StartsWith("Toujours en main au début d'un combat."));
+            foreach (Mention m in Cat.Mentions.Values)
+            {
+                string t = ArcanaText.Describe(null, null, new CardInst { Def = Cat.Cards["dos_rond"], Mention = m });
+                Assert.Contains(FlowGlossary.For(t), k => k.name == m.Name && k.text.StartsWith(m.Text));
+            }
+            // sans mention, aucune de ces bulles
+            Assert.DoesNotContain(FlowGlossary.For(ArcanaText.Describe(null, null, new CardInst { Def = Cat.Cards["dos_rond"] })), k => k.id.StartsWith("mention_"));
         }
 
         [Fact]

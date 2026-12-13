@@ -5874,8 +5874,10 @@ namespace Deck.UI
             if (!fight) { BeauMiss("combat_main_carte_marquee (pas de combat après le bazar)"); _c.botsForOtherSeats = b0; yield break; }
             var hand = View(s).hand;
             Debug.Log("[CLIC] BEAU : main de départ du combat suivant : " + string.Join(" ; ", hand.Select(c => c.name + " : " + c.text)));
-            int slot = hand.FindIndex(c => c.text != null && c.text.Contains("[Marquée : Toujours en main au début d'un combat.]"));
+            int slot = hand.FindIndex(c => c.text != null && c.text.Contains("[Marquée]"));
             Check(slot >= 0, "lot BEAU : la carte Marquée est dans la main de départ du combat suivant (" + hand.Count + " cartes)");
+            Check(slot >= 0 && Deck.Rules.Flow.FlowGlossary.For(hand[slot].text).Any(k => k.name == "Marquée" && k.text.StartsWith("Toujours en main au début d'un combat.")),
+                "lot BEAU : la carte Marquée a sa bulle « Marquée » qui explique la mention");
             _c.SelectSeat(s);
             yield return BeauCalm(6.0f);
             Screen.DebugClear();

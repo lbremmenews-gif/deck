@@ -523,7 +523,9 @@ namespace Deck.Rules.Arcana
             if (c.Def.Kind == CardKind.Pouvoir)
                 s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
             if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
-            if (c.Mention != null) s += " [" + c.Mention.Name + " : " + c.Mention.Text + "]";
+            // La mention ne s'écrit plus qu'en un mot, expliqué dans sa bulle (FlowGlossary) : le texte des cartes se met à la taille de sa
+            // case, et une mention entière la remplissait jusqu'à l'œil du bas (vu sur le PC le 13 décembre avec « Marquée » sur Aile Repliée).
+            if (c.Mention != null) s += " [" + c.Mention.Name + "]";
             return s;
         }
 
