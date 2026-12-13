@@ -69,6 +69,7 @@ namespace Deck.UI
         private Image _hand, _iris, _lid, _rays, _splash;
         private readonly List<RaycastResult> _hits = new List<RaycastResult>();
         private PointerEventData _ped;
+        private EventSystem _pedEs; // le système d'événements pour lequel _ped a été fait
         private readonly System.Random _rnd = new System.Random(1212);
 
         private int _step = int.MinValue, _gaze, _glanceDir, _lidNow, _blinkPhase = -1, _raysOn;
@@ -317,7 +318,7 @@ namespace Deck.UI
             target = null;
             EventSystem es = EventSystem.current;
             if (es == null) return false;
-            if (_ped == null || _ped.eventSystem != es) _ped = new PointerEventData(es);
+            if (_ped == null || _pedEs != es) { _ped = new PointerEventData(es); _pedEs = es; }
             _ped.position = p;
             _hits.Clear();
             es.RaycastAll(_ped, _hits);
