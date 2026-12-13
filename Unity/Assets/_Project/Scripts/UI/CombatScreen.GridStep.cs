@@ -238,10 +238,7 @@ namespace Deck.UI
             Place(pawn, ax, ay, s, s);
             GridFrame(pawn, s + 6f, UiKit.Red, 6f);
             GridPin(pawn, s);
-            Image tag = GridBox(pawn, UiKit.Red, "Ici");
-            Local(tag.rectTransform, -s * 0.5f + 19f * kk, -s * 0.5f + 12f * kk, 32f * kk, 17f * kk);
-            TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
-            UiKit.Stretch(it.rectTransform);
+            GridHereTag(pawn, s, kk);   // la même étiquette que sur le plateau : rien ne saute à la fin du pas
 
             // la ligne du bas : la direction, et ce qu'il y a sur la case (ce que ce joueur en voit)
             int dx = g.x - from % n, dy = g.y - from / n;
