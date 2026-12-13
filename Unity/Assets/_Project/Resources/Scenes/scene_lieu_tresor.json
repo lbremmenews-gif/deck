@@ -1,0 +1,50 @@
+{
+ "id": "lieu_tresor",
+ "layout": "objets",
+ "decor": "scene_lieu_tresor",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_tresor_eclat_0",
+    "",
+    "scene_lieu_tresor_eclat_1",
+    "",
+    "scene_lieu_tresor_eclat_2",
+    ""
+   ],
+   "durees": [
+    0.25,
+    0.6,
+    0.25,
+    0.7,
+    0.25,
+    0.9
+   ],
+   "sons": [
+    "or",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 440,
+   "y": 640,
+   "w": 360,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

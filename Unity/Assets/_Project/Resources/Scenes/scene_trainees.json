@@ -1,0 +1,169 @@
+{
+ "id": "trainees",
+ "layout": "objets",
+ "decor": "scene_trainees",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_trainees_barbe_a_papa",
+   "x": 210,
+   "y": 720,
+   "w": 240,
+   "h": 320,
+   "tagX": 210,
+   "tagY": 930,
+   "tagW": 300,
+   "tagH": 118,
+   "bob": -4,
+   "bobT": 3,
+   "phase": 0,
+   "son": ""
+  },
+  {
+   "option": 1,
+   "sprite": "scene_trainees_parapluie",
+   "x": 490,
+   "y": 720,
+   "w": 260,
+   "h": 320,
+   "tagX": 500,
+   "tagY": 930,
+   "tagW": 280,
+   "tagH": 118,
+   "bob": -3,
+   "bobT": 3.6,
+   "phase": 1,
+   "son": ""
+  },
+  {
+   "option": -9,
+   "sprite": "scene_trainees_bidon",
+   "x": 750,
+   "y": 780,
+   "w": 200,
+   "h": 200,
+   "tagX": 760,
+   "tagY": 930,
+   "tagW": 220,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "goutte"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_trainees_avion"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 340,
+   "w": 300,
+   "h": 140,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 6,
+   "bx": 120,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.18,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "ovni",
+    ""
+   ],
+   "volume": 0.08,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_trainees_poussiere_0",
+    "scene_trainees_poussiere_1",
+    "scene_trainees_poussiere_2"
+   ],
+   "durees": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 600,
+   "w": 880,
+   "h": 600,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 8,
+   "bobT": 1.8,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

@@ -206,7 +206,7 @@ namespace Deck.Rules
             c.Add(new EventDef
             {
                 Id = "pendu", Title = "Le Pendu à l'envers",
-                Text = "Un homme pendu par les pieds propose de te prêter sa patience.",
+                Text = "Un pendu, la tête en bas, propose de te prêter sa patience.",
                 Options = new List<EventOption>
                 {
                     new EventOption

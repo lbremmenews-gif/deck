@@ -1,0 +1,115 @@
+{
+ "id": "lieu_sacre",
+ "layout": "objets",
+ "decor": "scene_lieu_sacre",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_lieu_sacre_tabouret_0",
+   "x": 130,
+   "y": 770,
+   "w": 160,
+   "h": 220,
+   "tagX": 130,
+   "tagY": 948,
+   "tagW": 190,
+   "tagH": 84,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "plume"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_lieu_sacre_tabouret_1",
+   "x": 330,
+   "y": 770,
+   "w": 160,
+   "h": 220,
+   "tagX": 330,
+   "tagY": 948,
+   "tagW": 190,
+   "tagH": 84,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "plume"
+  },
+  {
+   "option": 2,
+   "sprite": "scene_lieu_sacre_tabouret_2",
+   "x": 530,
+   "y": 770,
+   "w": 160,
+   "h": 220,
+   "tagX": 530,
+   "tagY": 948,
+   "tagW": 190,
+   "tagH": 84,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "plume"
+  },
+  {
+   "option": 3,
+   "sprite": "scene_lieu_sacre_tabouret_3",
+   "x": 730,
+   "y": 770,
+   "w": 160,
+   "h": 220,
+   "tagX": 730,
+   "tagY": 948,
+   "tagW": 190,
+   "tagH": 84,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "plume"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_sacre_couronne_0",
+    "scene_lieu_sacre_couronne_1",
+    "scene_lieu_sacre_couronne_2",
+    "scene_lieu_sacre_couronne_3",
+    "scene_lieu_sacre_couronne_2",
+    "scene_lieu_sacre_couronne_1"
+   ],
+   "durees": [
+    1.6,
+    1.6,
+    1.6,
+    1.6,
+    1.6,
+    1.6
+   ],
+   "sons": [
+    "",
+    "tictac",
+    "",
+    "tictac",
+    "",
+    "tictac"
+   ],
+   "volume": 0.12,
+   "x": 160,
+   "y": 520,
+   "w": 200,
+   "h": 200,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -8,
+   "bobT": 1.8,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "id": "lieu_carte_tresor",
+ "layout": "objets",
+ "decor": "scene_lieu_carte_tresor",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_carte_tresor_parchemin"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 445,
+   "y": 465,
+   "w": 430,
+   "h": 330,
+   "px": 0.5,
+   "py": 0.08,
+   "rot": 1.6,
+   "rotT": 3.2,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "feuilles",
+    ""
+   ],
+   "volume": 0.15,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "id": "pari",
+ "layout": "objets",
+ "decor": "scene_pari",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_pari_ticket",
+   "x": 245,
+   "y": 645,
+   "w": 190,
+   "h": 90,
+   "tagX": 280,
+   "tagY": 924,
+   "tagW": 380,
+   "tagH": 140,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_pari_porte",
+   "x": 700,
+   "y": 565,
+   "w": 340,
+   "h": 690,
+   "tagX": 700,
+   "tagY": 940,
+   "tagW": 300,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "toc"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_pari_chat_0",
+    "scene_pari_chat_1",
+    "scene_pari_chat_0"
+   ],
+   "durees": [
+    3.4,
+    0.14,
+    1.5
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 290,
+   "y": 550,
+   "w": 220,
+   "h": 260,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_pari_queue"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 400,
+   "y": 630,
+   "w": 140,
+   "h": 140,
+   "px": 0.12,
+   "py": 0.71,
+   "rot": 9,
+   "rotT": 1.8,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    10.8
+   ],
+   "sons": [
+    "miaou",
+    ""
+   ],
+   "volume": 0.22,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  }
+ ]
+}

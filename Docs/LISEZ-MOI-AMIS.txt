@@ -1,0 +1,37 @@
+MELCHISEDEC
+Version bêta du 9 décembre 2026 (soir)
+
+Un jeu de cartes à 4 : vous montez les étages du Paradis ensemble, mais l'un de vous est possédé et travaille en secret à vous perdre.
+
+
+POUR LANCER LE JEU
+
+1. Sors tout le dossier du zip (clic droit, « Extraire tout »). Le jeu ne marche pas depuis l'intérieur du zip.
+2. Lance Melchisedec.exe.
+   Windows peut afficher un avertissement, parce que c'est un jeu en cours de fabrication, pas encore signé. Si tu fais confiance à celui qui te l'a envoyé : « Informations complémentaires », puis « Exécuter quand même ».
+3. Mettez-vous tous en vocal sur Discord avant de commencer. Le jeu n'a pas de vocal, et tout se joue en parlant : on discute, on s'accuse, on ment.
+
+
+POUR JOUER ENSEMBLE
+
+- Un seul joueur ouvre la table : JOUER À PLUSIEURS, puis CRÉER UNE TABLE. Le code de la table s'affiche en haut à gauche (six lettres et chiffres). Il le donne aux autres.
+- Les autres : JOUER À PLUSIEURS, puis REJOINDRE UNE TABLE, et ils tapent le code.
+- Chacun écrit son nom en haut à gauche (« Ton nom »), puis clique sa classe en bas : le Rat, le Crapaud, le Hibou ou le Serpent (une classe par joueur).
+- Deux héros sont encore cachés derrière un « ? ». À vous de découvrir comment les faire venir.
+- Quand tu es prêt, clique le bouton vert « prêt » en bas à droite. La partie part toute seule quand tout le monde est prêt.
+- On joue de 2 à 4. Les places vides sont tenues par des robots.
+- Tout le monde doit avoir exactement la même version du jeu. Elle est écrite en bas à droite de l'écran d'accueil. Si elle n'est pas la même, le jeu refuse la table.
+
+À SAVOIR
+
+- Une partie dure environ 45 minutes. Prévoyez le temps.
+- Les règles sont dans COMMENT_JOUER.txt, à côté du jeu, et dans le jeu : COLLECTION, puis « Comment jouer ».
+- Échap ouvre le menu.
+- Sur la carte d'un étage, on peut dessiner au feutre : clic maintenu. Tout le monde voit les traits. Clic droit : on efface son dernier trait.
+- Si celui qui a ouvert la table ferme le jeu, la partie s'arrête pour tout le monde.
+- Si un autre joueur est coupé, un robot joue à sa place. Il peut revenir : il attend 30 secondes, relance le jeu et retape le même code.
+
+
+C'EST UN ESSAI
+
+Tout n'est pas fini. Dites ce qui vous a fait rire, ce qui était long, et ce que vous n'avez pas compris : c'est exactement ce qu'on cherche à savoir.

@@ -1,0 +1,110 @@
+{
+ "id": "trou",
+ "layout": "heros",
+ "decor": "scene_trou",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "",
+    "scene_trou_sourire_0",
+    "scene_trou_sourire_1",
+    "scene_trou_sourire_1",
+    "scene_trou_sourire_0",
+    ""
+   ],
+   "durees": [
+    2.2,
+    0.3,
+    1.8,
+    0.2,
+    0.3,
+    1.2
+   ],
+   "sons": [
+    "",
+    "murmure",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 270,
+   "y": 610,
+   "w": 300,
+   "h": 260,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_trou_yeux_0",
+    "scene_trou_yeux_1",
+    "scene_trou_yeux_0",
+    "",
+    "scene_trou_yeux_0"
+   ],
+   "durees": [
+    2.4,
+    0.12,
+    1.9,
+    1.3,
+    0.28
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 270,
+   "y": 550,
+   "w": 240,
+   "h": 100,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_trou_miette",
+    ""
+   ],
+   "durees": [
+    1.4,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 320,
+   "y": 400,
+   "w": 40,
+   "h": 40,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 60,
+   "bobT": 4,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 2,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

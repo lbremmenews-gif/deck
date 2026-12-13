@@ -1,0 +1,123 @@
+{
+ "id": "mur_glace",
+ "layout": "objets",
+ "decor": "scene_mur_glace",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_mur_glace_echelle",
+   "x": 220,
+   "y": 555,
+   "w": 260,
+   "h": 530,
+   "tagX": 220,
+   "tagY": 912,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "pare"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_mur_glace_chemin",
+   "x": 640,
+   "y": 750,
+   "w": 440,
+   "h": 220,
+   "tagX": 620,
+   "tagY": 912,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "chemin"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_mur_glace_manchot"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 405,
+   "y": 670,
+   "w": 150,
+   "h": 220,
+   "px": 0.5,
+   "py": 0.98,
+   "rot": 5,
+   "rotT": 1.4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_mur_glace_neige_0",
+    "scene_mur_glace_neige_1",
+    "scene_mur_glace_neige_2"
+   ],
+   "durees": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 435,
+   "y": 500,
+   "w": 870,
+   "h": 1000,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 10,
+   "bobT": 1.5,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    6.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.5,
+   "devant": false
+  }
+ ]
+}

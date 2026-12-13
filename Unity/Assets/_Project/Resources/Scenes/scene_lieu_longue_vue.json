@@ -1,0 +1,94 @@
+{
+ "id": "lieu_longue_vue",
+ "layout": "objets",
+ "decor": "scene_lieu_longue_vue",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_lieu_longue_vue_longue_vue",
+   "x": 540,
+   "y": 670,
+   "w": 360,
+   "h": 460,
+   "tagX": 560,
+   "tagY": 950,
+   "tagW": 340,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "verre"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_lieu_longue_vue_malle",
+   "x": 190,
+   "y": 800,
+   "w": 260,
+   "h": 200,
+   "tagX": 190,
+   "tagY": 950,
+   "tagW": 300,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "cles"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_longue_vue_nuage_passe"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 300,
+   "y": 400,
+   "w": 360,
+   "h": 140,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 9,
+   "bx": 90,
+   "alphaMin": 0.4,
+   "alphaT": 9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.18,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  }
+ ]
+}

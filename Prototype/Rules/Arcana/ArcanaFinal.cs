@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Arcana
+{
+    /// Une carte que Melchisédech a posée pour ce tour (son intention).
+    public sealed class BossPlay
+    {
+        public BossCard Card;
+        public int Target = -1;
+        public bool Hidden;
+    }
+
+    /// Avec quoi Melchisédech entre au combat final. Calculé par ArcanaRun.FinalLoadout().
+    public sealed class BossLoadout
+    {
+        /// Le siège (index dans la partie) du joueur qui tient Melchisédech.
+        public int Player = -1;
+        public int HpPercent = 100;
+        /// Difficulté du chapitre final (100 pour la partie courte).
+        public int TierHpPercent = 100;
+        public int TierDamagePercent = 100;
+        public int Force;
+        public int FirstTurnEnergy;
+        public int ExtraDraw;
+        public int ArcaneShields;
+        /// Le Fez porté par un loyal : ce que la table reçoit, et qui le porte (joueur de la partie, puis héros du combat).
+        public int TableEnergy;
+        public int TableDraw;
+        public int TableHeal;
+        public int FezPlayer = -1;
+        public int FezHero = -1;
+        public List<string> TableNotes = new List<string>();
+        public List<string> Escort = new List<string>();
+        public List<string> ExtraCards = new List<string>();
+        /// D'où viennent les bonus, en clair (pour l'écran du possédé et la révélation finale).
+        public List<string> Notes = new List<string>();
+    }
+
+    /// Le siège de Melchisédech : un deck, une main, de l'énergie, comme un héros,
+    /// sauf que ses cartes sont posées avant le tour des héros et s'appliquent après.
+    public sealed class BossSeat
+    {
+        public int Player = -1;
+        public FoeUnit Unit;
+        public readonly List<BossCard> Draw = new List<BossCard>();
+        public readonly List<BossCard> Hand = new List<BossCard>();
+        public readonly List<BossCard> Discard = new List<BossCard>();
+        public readonly List<BossCard> Exhausted = new List<BossCard>();
+        public readonly List<BossPlay> Committed = new List<BossPlay>();
+        public int Energy;
+        public int EnergyMax;
+        public int HandSize;
+        public int HiddenLeft;
+        public int FirstTurnEnergy;
+        public int ArcaneShields;
+        public bool Announcing;
+        public bool ThroneTurned;
+    }
+
+    public sealed partial class ArcanaCombat
+    {
+        /// Identifiant « joueur » de celui qui tient Melchisédech, pour ViewFor et les événements privés.
+        public const int BossPlayerId = 99;
+
+        public BossSeat Boss;
+
+        /// Vrai pendant que Melchisédech pose ses cartes : les héros ne peuvent pas encore jouer.
+        public bool Announcing => Boss != null && Boss.Announcing && !Over;
+
+        /// Le combat final : les héros (sans le possédé) contre Melchisédech, tenu par le possédé.
+        public void StartFinal(BossLoadout bl)
+        {
+            Encounter = new Encounter { Id = "final", Name = "Melchisédech", Boss = true, Chapter = bl.TierHpPercent > 100 ? 6 : 0, HpPercent = bl.TierHpPercent, DamagePercent = bl.TierDamagePercent };
+            int n = Math.Max(1, Math.Min(4, Heroes.Count));
+            int hp = Math.Max(1, B.FinalHp * B.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * B.FoeHpPercent / 100);
+            FoeUnit unit = AddFoe("diable", hp);
+            unit.Force += bl.Force;
+            foreach (string id in bl.Escort) AddFoe(id);
+            Boss = new BossSeat
+            {
+                Player = bl.Player, Unit = unit, EnergyMax = B.BossEnergy, HandSize = B.BossHand + bl.ExtraDraw,
+                FirstTurnEnergy = bl.FirstTurnEnergy, ArcaneShields = bl.ArcaneShields
+            };
+            foreach (string id in Catalog.BossDeck.Concat(bl.ExtraCards)) Boss.Draw.Add(Catalog.BossCards[id]);
+            ShuffleBoss(Boss.Draw);
+            PrepareHeroes();
+            Emit(AEvent.CombatStarted, text: Encounter.Name);
+            foreach (string note in bl.Notes) Emit(AEvent.Buffed, target: unit.Id, vfx: "sceau", text: note);
+            foreach (HeroUnit h in Heroes)
+            {
+                h.EnergyNext += bl.TableEnergy; h.DrawNext += bl.TableDraw;
+                if (bl.TableHeal > 0 && h.Alive) h.Hp = Math.Min(h.MaxHp, h.Hp + bl.TableHeal);
+            }
+            HeroUnit fez = Hero(bl.FezHero);
+            if (fez != null) { fez.Powers.TryGetValue(PassiveKind.RevealIntents, out int seen); fez.Powers[PassiveKind.RevealIntents] = seen + 1; }
+            foreach (string note in bl.TableNotes) Emit(AEvent.Buffed, target: bl.FezHero, vfx: "fez", text: note);
+            BeginRound();
+        }
+
+        private void ShuffleBoss(List<BossCard> l)
+        {
+            for (int i = l.Count - 1; i > 0; i--)
+            {
+                int j = Rng.Next(i + 1);
+                BossCard t = l[i]; l[i] = l[j]; l[j] = t;
+            }
+        }
+
+        private void BossBeginAnnounce()
+        {
+            BossSeat s = Boss;
+            if (!s.ThroneTurned && s.Unit.Hp * 100 <= s.Unit.MaxHp * B.ThroneBelowPercent)
+            {
+                s.ThroneTurned = true;
+                s.EnergyMax++;
+                for (int i = 0; i < B.ThroneCards; i++) s.Draw.Add(Catalog.BossCards[B.ThroneCard]);
+                ShuffleBoss(s.Draw);
+                Emit(AEvent.Buffed, target: s.Unit.Id, amount: 1, vfx: "trone", text: "Les roues du Trône tournent : Melchisédech gagne 1 énergie par tour.");
+            }
+            s.Energy = s.EnergyMax + (Round == 1 ? s.FirstTurnEnergy : 0);
+            s.HiddenLeft = B.BossHiddenPerTurn;
+            s.Committed.Clear();
+            for (int i = 0; i < s.HandSize; i++)
+            {
+                if (s.Draw.Count == 0)
+                {
+                    if (s.Discard.Count == 0) break;
+                    s.Draw.AddRange(s.Discard); s.Discard.Clear(); ShuffleBoss(s.Draw);
+                }
+                s.Hand.Add(s.Draw[s.Draw.Count - 1]);
+                s.Draw.RemoveAt(s.Draw.Count - 1);
+            }
+            s.Announcing = true;
+            Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisédech choisit ce qu'il va faire.");
+        }
+
+        public string BossCardText(BossCard c)
+        {
+            if (Boss == null || c.Move == null) return c.Text;
+            int v = c.Move.IsAttack ? FoeHit(Boss.Unit, c.Move.Amount) : c.Move.Amount;
+            return (c.Text ?? "").Replace("{0}", v.ToString());
+        }
+
+        public bool BossCanPlay(int handIndex, int targetHeroId = -1, bool hidden = false)
+        {
+            BossSeat s = Boss;
+            if (s == null || !Announcing || handIndex < 0 || handIndex >= s.Hand.Count) return false;
+            BossCard c = s.Hand[handIndex];
+            if (c.Cost > s.Energy) return false;
+            if (hidden && s.HiddenLeft <= 0) return false;
+            if (c.NeedsTarget) { HeroUnit t = Hero(targetHeroId); if (t == null || !t.Alive) return false; }
+            return true;
+        }
+
+        /// Melchisédech pose une carte : elle devient une intention, visible de tous (ou face cachée,
+        /// une par tour : seul le Hibou la voit). Elle s'appliquera après le tour des héros.
+        public bool BossPlayCard(int handIndex, int targetHeroId = -1, bool hidden = false)
+        {
+            if (!BossCanPlay(handIndex, targetHeroId, hidden)) return false;
+            BossSeat s = Boss;
+            BossCard c = s.Hand[handIndex];
+            s.Hand.RemoveAt(handIndex);
+            s.Energy -= c.Cost;
+            if (hidden) s.HiddenLeft--;
+            int target = c.NeedsTarget ? targetHeroId : -1;
+            s.Committed.Add(new BossPlay { Card = c, Target = target, Hidden = hidden });
+            string txt = "Melchisédech annonce « " + c.Name + " » : " + MoveText(s.Unit, c.Move, target) + ".";
+            int dmg = c.Move.IsAttack ? FoeHit(s.Unit, c.Move.Amount) : 0;
+            if (!hidden) Emit(AEvent.IntentSet, actor: s.Unit.Id, target: target, amount: dmg, card: c.Id, vfx: c.Vfx, text: txt);
+            else
+            {
+                Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisédech pose une carte face cachée.");
+                foreach (HeroUnit h in AliveHeroes.Where(x => x.Has(PassiveKind.RevealIntents)))
+                    Emit(AEvent.IntentSet, actor: s.Unit.Id, target: target, amount: dmg, card: c.Id, text: "Toi seul le vois. " + txt, vis: Visibility.Private, forPlayer: h.Id);
+                Emit(AEvent.IntentSet, actor: s.Unit.Id, target: target, amount: dmg, card: c.Id, text: "Face cachée : " + txt, vis: Visibility.Private, forPlayer: BossPlayerId);
+            }
+            return true;
+        }
+
+        /// Melchisédech a fini d'annoncer : la table joue.
+        public bool BossCommit()
+        {
+            BossSeat s = Boss;
+            if (s == null || !Announcing) return false;
+            s.Discard.AddRange(s.Hand);
+            s.Hand.Clear();
+            s.Announcing = false;
+            Emit(AEvent.TurnEnded, actor: s.Unit.Id, text: "Melchisédech a parlé. À la table de jouer.");
+            return true;
+        }
+
+        private void BossResolve()
+        {
+            BossSeat s = Boss;
+            foreach (BossPlay p in s.Committed.ToList())
+            {
+                if (Over || !s.Unit.Alive) break;
+                Emit(AEvent.CardPlayed, actor: s.Unit.Id, target: p.Target, card: p.Card.Id, vfx: p.Card.Vfx, text: "Melchisédech : « " + p.Card.Name + " ».");
+                DoMove(s.Unit, p.Card.Move, p.Target);
+                (p.Card.Exhaust ? s.Exhausted : s.Discard).Add(p.Card);
+            }
+            s.Committed.Clear();
+        }
+
+        /// Ce que ce héros s'attend à prendre ce tour, d'après ce qu'il a le droit de voir.
+        public int IncomingFor(HeroUnit h)
+        {
+            // Ce qui le vise, plus ce qui vise ceux devant qui il s'est mis ; rien s'il est lui-même couvert.
+            bool sees = h.Has(PassiveKind.RevealIntents);
+            int total = 0;
+            foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees);
+            return total;
+        }
+
+        private int RawIncoming(HeroUnit h, bool sees)
+        {
+            if (h.Jailed > 0) return 0;
+            int total = 0;
+            foreach (FoeUnit f in AliveFoes)
+            {
+                if (f.Stunned) continue;
+                if (Boss != null && Boss.Unit == f)
+                {
+                    foreach (BossPlay p in Boss.Committed)
+                    {
+                        if (p.Hidden && !sees) { total += 4; continue; }
+                        Move m = p.Card.Move;
+                        if (!m.IsAttack) continue;
+                        int d = FoeHit(f, m.Amount) * m.Hits;
+                        if (m.Op == MoveOp.AttackAll || BellRinging) total += d;
+                        else if (p.Target == h.Id) total += d;
+                    }
+                    continue;
+                }
+                if (f.Intent == null || !f.Intent.IsAttack) continue;
+                if (f.Def.HiddenIntent && !sees) { total += 3; continue; }
+                int dmg = IntentDamage(f) * f.Intent.Hits;
+                if (f.Intent.Op == MoveOp.AttackAll || BellRinging) total += dmg;
+                else if (f.IntentTarget == h.Id) total += dmg;
+            }
+            return total;
+        }
+    }
+}

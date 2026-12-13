@@ -1,0 +1,94 @@
+{
+ "id": "terre_plate",
+ "layout": "objets",
+ "decor": "scene_terre_plate",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_terre_plate_petition_plate",
+   "x": 230,
+   "y": 730,
+   "w": 300,
+   "h": 220,
+   "tagX": 230,
+   "tagY": 930,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_terre_plate_petition_ronde",
+   "x": 530,
+   "y": 745,
+   "w": 260,
+   "h": 210,
+   "tagX": 600,
+   "tagY": 930,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_terre_plate_pizza"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 650,
+   "y": 580,
+   "w": 220,
+   "h": 220,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 25,
+   "rotT": 9,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "murmure",
+    ""
+   ],
+   "volume": 0.2,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ]
+}

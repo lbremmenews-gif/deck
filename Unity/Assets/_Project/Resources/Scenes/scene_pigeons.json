@@ -1,0 +1,71 @@
+{
+ "id": "pigeons",
+ "layout": "objets",
+ "decor": "scene_pigeons",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_pigeons_graines",
+   "x": 230,
+   "y": 820,
+   "w": 280,
+   "h": 160,
+   "tagX": 230,
+   "tagY": 950,
+   "tagW": 320,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_pigeons_prise",
+   "x": 730,
+   "y": 825,
+   "w": 260,
+   "h": 170,
+   "tagX": 640,
+   "tagY": 950,
+   "tagW": 320,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "clic"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_pigeons_yeux",
+    ""
+   ],
+   "durees": [
+    1.6,
+    0.25
+   ],
+   "sons": [
+    "bip",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 420,
+   "y": 410,
+   "w": 640,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

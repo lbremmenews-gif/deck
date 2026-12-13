@@ -1,0 +1,1 @@
+Musiques : un fichier par clé (carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, final, evenement, hotel, tribunal, fin_restes, fin_melchisedech), chargé par MusicPlayer.Set(clé).

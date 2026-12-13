@@ -1,0 +1,127 @@
+{
+ "id": "balance",
+ "layout": "objets",
+ "decor": "scene_balance",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_balance_gauche",
+   "x": 180,
+   "y": 431,
+   "w": 240,
+   "h": 290,
+   "tagX": 190,
+   "tagY": 660,
+   "tagW": 330,
+   "tagH": 122,
+   "bob": -9,
+   "bobT": 6,
+   "phase": 0,
+   "son": "chaine"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_balance_droite",
+   "x": 700,
+   "y": 431,
+   "w": 240,
+   "h": 290,
+   "tagX": 700,
+   "tagY": 660,
+   "tagW": 330,
+   "tagH": 122,
+   "bob": 9,
+   "bobT": 6,
+   "phase": 0,
+   "son": "chaine"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_balance_fleau"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 300,
+   "w": 560,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 2,
+   "rotT": 6,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_balance_oeil_0",
+    "scene_balance_oeil_1",
+    "scene_balance_oeil_2",
+    "scene_balance_oeil_1",
+    "scene_balance_oeil_0"
+   ],
+   "durees": [
+    3.4,
+    0.07,
+    0.1,
+    0.07,
+    0.4
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 300,
+   "w": 80,
+   "h": 76,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "chaine",
+    ""
+   ],
+   "volume": 0.22,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1.2,
+   "devant": false
+  }
+ ]
+}

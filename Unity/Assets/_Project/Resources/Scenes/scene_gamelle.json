@@ -1,0 +1,131 @@
+{
+ "id": "gamelle",
+ "layout": "objets",
+ "decor": "scene_gamelle",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_gamelle_distributeur",
+   "x": 196,
+   "y": 625,
+   "w": 220,
+   "h": 590,
+   "tagX": 196,
+   "tagY": 940,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_gamelle_gamelle",
+   "x": 580,
+   "y": 765,
+   "w": 400,
+   "h": 250,
+   "tagX": 580,
+   "tagY": 940,
+   "tagW": 360,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "tasse"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_gamelle_numero_7",
+    "scene_gamelle_numero_8",
+    "scene_gamelle_numero_9"
+   ],
+   "durees": [
+    3.2,
+    3.2,
+    3.2
+   ],
+   "sons": [
+    "sonnette",
+    "sonnette",
+    "sonnette"
+   ],
+   "volume": 0.16,
+   "x": 680,
+   "y": 386,
+   "w": 160,
+   "h": 56,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.75,
+   "alphaT": 0.9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_gamelle_fumee_0",
+    "scene_gamelle_fumee_1"
+   ],
+   "durees": [
+    0.6,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 580,
+   "y": 640,
+   "w": 240,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -6,
+   "bobT": 2.4,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 2.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    7.8
+   ],
+   "sons": [
+    "tasse",
+    ""
+   ],
+   "volume": 0.15,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 3,
+   "devant": false
+  }
+ ]
+}

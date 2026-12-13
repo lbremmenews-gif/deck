@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Maquette VFX encre et fusain</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style></head>
+<body><canvas id="c" width="1280" height="1280"></canvas>
+<script src="cards.js"></script>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform sampler2D uCards;
+uniform sampler2D uText;
+uniform sampler2D uMonsters;
+uniform sampler2D uText2;
+uniform float uTime;
+uniform vec2 uRes;
+uniform float uSolo; // -1 : grille des 4, sinon un seul effet plein cadre
+
+const vec3 INK = vec3(0.070, 0.066, 0.090);
+const vec3 PAPER = vec3(0.925, 0.885, 0.790);
+const vec3 RED = vec3(0.760, 0.255, 0.170);
+const vec3 BLUE = vec3(0.170, 0.310, 0.560);
+const vec3 GOLD = vec3(0.880, 0.675, 0.210);
+const float PI = 3.14159265;
+
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float sdBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+float sdSeg(vec2 p, vec2 a, vec2 b, out float h) { vec2 pa = p - a, ba = b - a; h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+float ease(float x) { x = clamp(x, 0.0, 1.0); return 1.0 - pow(1.0 - x, 3.0); }
+
+// Grain du papier : fibres, taches, relief. h sert aussi de « dent » au fusain.
+float paperTooth(vec2 p) { return 0.55 * fbm(p * 90.0) + 0.45 * noise(p * vec2(260.0, 40.0)); }
+vec3 paper(vec2 p, vec2 g, float tb) {
+  float fib = noise(p * vec2(30.0, 220.0) + 3.0) * 0.5 + noise(p * vec2(240.0, 26.0)) * 0.5;
+  float stain = fbm(p * 1.7 + 4.0);
+  vec3 c = PAPER * (0.93 + 0.09 * fib) * (0.90 + 0.16 * stain);
+  c *= 1.0 - 0.10 * smoothstep(0.55, 0.9, fbm(p * 4.0 + 9.0));
+  c -= 0.035 * hash(g + tb * 91.7);
+  return c;
+}
+
+// Tache d'encre : bord déchiqueté, doigts capillaires, bord humide plus sombre.
+float inkBlot(vec2 p, float radius, float seed, out float edge) {
+  float a = atan(p.y, p.x), d = length(p);
+  vec2 w = p * 2.2 + seed;
+  float warp = fbm(w + fbm(w * 2.0) * 1.5);
+  float fingers = pow(noise(vec2(a * 5.0 + seed, seed * 3.0)), 2.0) * 0.38 + noise(vec2(a * 17.0, d * 3.0 + seed)) * 0.10;
+  float r = radius * (0.62 + fingers + warp * 0.45);
+  edge = r - d;
+  return smoothstep(0.0, 0.012, edge);
+}
+
+// Hachures de gravure : lignes dont l'épaisseur suit une valeur.
+float hatch(vec2 p, float ang, float freq, float value) {
+  vec2 q = rot(ang) * p;
+  float l = abs(fract(q.y * freq + 0.04 * sin(q.x * 40.0)) - 0.5) * 2.0;
+  return smoothstep(value, value - 0.25, l);
+}
+
+vec4 cardSample(vec2 q, vec2 hs, float id, float tb, out float mask) {
+  float d = sdBox(q, hs, 0.03) + (fbm(q * 30.0 + id * 7.0) - 0.5) * 0.008;
+  mask = smoothstep(0.004, -0.004, d);
+  vec2 cuv = q / hs * 0.5 + 0.5;
+  cuv += (vec2(noise(cuv * 22.0 + tb * 37.0), noise(cuv * 22.0 + 50.0 + tb * 37.0)) - 0.5) * 0.006; // trait qui tremble
+  cuv = clamp(cuv, 0.002, 0.998);
+  vec3 c = texture2D(uCards, vec2((id + cuv.x) / 4.0, 1.0 - cuv.y)).rgb;
+  return vec4(c, mask);
+}
+
+void effect(float id, vec2 p, float t, float tb, vec2 g,
+            out vec4 back, out vec4 front, out vec2 cardOff, out float cardScale, out float cardRot, out float eat, out vec3 eatGlow) {
+  back = vec4(0.0); front = vec4(0.0); cardOff = vec2(0.0); cardScale = 1.0; cardRot = 0.0; eat = 0.0; eatGlow = RED;
+  float on = ease((t - 0.8) / 0.5);
+  float off = smoothstep(2.9, 3.7, t);
+  float tooth = paperTooth(p);
+
+  if (id < 0.5) {
+    // LE RAT : trois coups de griffe au fusain, la carte sursaute, poussière de charbon.
+    float hit = exp(-max(t - 0.95, 0.0) * 6.0) * step(0.95, t);
+    cardOff = (vec2(hash1(tb * 3.1), hash1(tb * 7.7)) - 0.5) * 0.09 * hit;
+    cardRot = (hash1(tb * 5.3) - 0.5) * 0.14 * hit;
+    float a = 0.0, core = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      vec2 A = vec2(-0.78 + fi * 0.16, 0.74 - fi * 0.10), B = vec2(0.50 + fi * 0.16, -0.70 - fi * 0.06);
+      vec2 mid = (A + B) * 0.5 + vec2(0.16, 0.12);
+      float h; vec2 pp = p; pp += (mid - (A + B) * 0.5) * (1.0 - pow(abs(dot(normalize(B - A), p - (A + B) * 0.5)) / (length(B - A) * 0.5), 2.0)) * 0.5;
+      float d = sdSeg(pp, A, B, h);
+      float sweep = ease((t - 0.9 - fi * 0.09) / 0.22);
+      float w = 0.085 * sin(PI * h) * (0.7 + 0.5 * noise(vec2(h * 9.0, fi)));
+      float body = smoothstep(w, w * 0.35, d) * step(0.004, w) * step(h, sweep) * step(0.001, sweep);
+      float tex = smoothstep(0.30 + off * 0.75, 0.62 + off * 0.75, tooth + body * 0.38 + 0.25 * noise(vec2(h * 60.0, d * 8.0 + fi)));
+      a = max(a, body * tex);
+      core = max(core, smoothstep(w * 0.22, 0.0, d) * step(0.004, w) * step(h, sweep) * step(0.001, sweep) * (1.0 - off));
+    }
+    // poussière
+    float dust = 0.0;
+    for (int i = 0; i < 26; i++) {
+      float fi = float(i);
+      float born = 0.95 + hash1(fi * 1.7) * 0.3, life = clamp((t - born) / 1.6, 0.0, 1.0);
+      vec2 o = vec2(-0.6 + 1.3 * hash1(fi * 3.3), 0.6 - 1.3 * hash1(fi * 3.3) + (hash1(fi * 9.1) - 0.5) * 0.3);
+      vec2 v = vec2(0.5 + hash1(fi * 4.4) * 0.6, -0.3 + hash1(fi * 5.5) * 0.5);
+      vec2 pos = o + v * ease(life) * 0.55 + vec2(0.0, -0.25 * life * life);
+      float s = 0.012 + 0.02 * hash1(fi * 6.6);
+      dust += smoothstep(s, s * 0.3, length(p - pos)) * step(0.0001, life) * (1.0 - life);
+    }
+    front.rgb = mix(INK, RED * 0.9, core * 0.85);
+    front.a = clamp(max(a, dust * step(0.35, tooth + 0.2)), 0.0, 1.0);
+    back = vec4(INK, 0.22 * hit * smoothstep(0.9, 0.2, length(p)) * step(0.4, tooth));
+  } else if (id < 1.5) {
+    // LE CRAPAUD : une flaque d'encre s'étale derrière la carte, puis un dôme hachuré se referme devant.
+    float edge; float grow = on * (1.0 - off * 0.0);
+    float m = inkBlot(p + vec2(0.0, 0.05), 0.98 * grow, 3.0, edge);
+    float dry = smoothstep(0.0, 1.0, off * 1.25 - (fbm(p * 5.0) - 0.2));
+    m *= 1.0 - dry;
+    float wet = 0.80 + 0.20 * smoothstep(0.10, 0.0, edge) + 0.10 * fbm(p * 7.0);
+    float scratch = hatch(p, 0.6, 30.0, 0.22 + 0.12 * noise(p * 3.0)) * smoothstep(0.10, 0.30, edge) * smoothstep(0.62, 0.40, edge) * 0.7;
+    back.rgb = mix(INK, PAPER * 0.9, scratch); back.a = m * wet;
+    // éclaboussures
+    float sp = 0.0;
+    for (int i = 0; i < 18; i++) { float fi = float(i); float a = hash1(fi) * 6.283, r = 0.80 + 0.30 * hash1(fi * 2.3); vec2 c = vec2(cos(a), sin(a)) * r * grow; sp += smoothstep(0.03 * hash1(fi * 5.0) + 0.008, 0.004, length(p - c)); }
+    back.a = max(back.a, clamp(sp, 0.0, 1.0) * grow * (1.0 - dry));
+    // dôme
+    float ring = abs(length(p * vec2(1.0, 0.92) - vec2(0.0, -0.04)) - (0.74 + 0.012 * sin(tb * 20.0)) + 0.02 * (fbm(p * 4.0 + tb) - 0.5));
+    float shieldOn = ease((t - 1.5) / 0.5) * (1.0 - off);
+    float ang = atan(p.y, p.x);
+    float reveal = step(abs(ang - PI * 0.5 + (ang < -PI * 0.5 ? 2.0 * PI : 0.0)) / PI, shieldOn);
+    float line = smoothstep(0.035, 0.012, ring) * step(0.42, tooth + 0.25);
+    float ticks = smoothstep(0.09, 0.07, ring) * hatch(p, ang + 1.57, 18.0, 0.45) ;
+    front.rgb = mix(GOLD * 0.95, INK, line); front.a = max(line, ticks * 0.9) * reveal * shieldOn;
+    cardScale = 1.0 + 0.05 * shieldOn;
+  } else if (id < 2.5) {
+    // LE HIBOU : rayons gravés or et vermillon, auréole de points, la carte s'élève.
+    float lift = on * (1.0 - off);
+    cardScale = 1.0 + 0.08 * lift; cardOff = vec2(0.0, 0.04 * lift);
+    vec2 q = p - vec2(0.0, 0.04);
+    float d = length(q), a = atan(q.y, q.x) + floor(uTime * 6.0) / 6.0 * 0.25;
+    float n = 24.0; float k = a / (2.0 * PI) * n; float idx = floor(k); float f = abs(fract(k) - 0.5) * 2.0;
+    float len = (mod(idx, 2.0) < 0.5 ? 1.25 : 0.95) * ease((t - 0.85 - hash1(idx) * 0.25) / 0.45) * (1.0 - off);
+    float wedge = smoothstep(1.0 - d / max(len, 0.001), 1.0 - d / max(len, 0.001) - 0.08, f * 1.05 + 0.02) * step(d, len) * step(0.3, d);
+    float engr = hatch(q, a + 1.5708, 34.0, 0.55 - 0.3 * d / max(len, 0.001));
+    vec3 rc = mod(idx, 2.0) < 0.5 ? GOLD : RED;
+    back.rgb = mix(rc, INK, engr * 0.85); back.a = wedge * (0.92 - 0.25 * step(tooth, 0.25));
+    float outline = smoothstep(0.03, 0.0, abs(f * 1.05 + 0.02 - (1.0 - d / max(len, 0.001)))) * step(d, len) * step(0.3, d);
+    back.rgb = mix(back.rgb, INK, outline); back.a = max(back.a, outline * 0.9 * step(0.001, len));
+    // auréole de points
+    float dots = 0.0;
+    for (int i = 0; i < 16; i++) { float fi = float(i); float aa = fi / 16.0 * 6.283 - floor(uTime * 6.0) / 6.0 * 0.4; vec2 c = vec2(cos(aa), sin(aa)) * 0.80 * lift + vec2(0.0, 0.04); dots += smoothstep(0.03, 0.018, length(p - c)); }
+    front.rgb = INK; front.a = clamp(dots, 0.0, 1.0) * lift * step(0.3, tooth + 0.15);
+    // chaleur dorée sur le papier
+    back.rgb = mix(GOLD, back.rgb, back.a); back.a = max(back.a, 0.25 * lift * smoothstep(1.3, 0.2, d));
+  } else {
+    // LE SERPENT : volutes d'encre bleue, coulures, la carte est rongée puis se reforme.
+    vec2 q = p; float d = length(q), a = atan(q.y, q.x);
+    float grow = on;
+    float spiral = sin(a * 3.0 + log(d + 0.05) * 7.0 - uTime * 1.6 + 2.0 * fbm(q * 2.5));
+    float sv = spiral + 0.7 * fbm(q * 6.0 + 3.0) + 0.25 * fbm(q * 22.0);
+    float band = smoothstep(0.78, 0.86, sv);
+    float reach = smoothstep(1.25 * grow, 1.25 * grow - 0.35, d) * step(0.001, grow);
+    float dry = smoothstep(0.0, 1.0, off * 1.3 - fbm(q * 4.0 + 1.0) * 0.6);
+    float m = band * reach * (1.0 - dry);
+    float wetEdge = smoothstep(1.25, 0.86, sv);
+    back.rgb = mix(BLUE * 1.05, BLUE * 0.45, wetEdge * 0.8) * (0.85 + 0.3 * fbm(q * 9.0)); back.a = m * 0.96;
+    // coulures
+    float drips = 0.0;
+    for (int i = 0; i < 7; i++) {
+      float fi = float(i); float x = -0.36 + fi * 0.12 + (hash1(fi * 2.2) - 0.5) * 0.05;
+      float L = (0.12 + 0.30 * hash1(fi * 3.1)) * ease((t - 1.1 - hash1(fi) * 0.6) / 1.2) * (1.0 - off);
+      float w = 0.016 + 0.012 * hash1(fi * 4.0);
+      float body = smoothstep(w, w * 0.5, abs(p.x - x - 0.006 * sin(p.y * 30.0))) * step(-0.66 - L, p.y) * step(p.y, -0.6);
+      float tip = smoothstep(w * 1.9, w * 1.0, length(p - vec2(x, -0.66 - L)));
+      drips = max(drips, max(body, tip) * step(0.002, L));
+    }
+    front.rgb = BLUE * 0.6; front.a = drips;
+    eat = ease((t - 1.3) / 1.3) * (1.0 - smoothstep(2.9, 3.6, t)); eatGlow = vec3(0.35, 0.75, 1.0);
+    cardRot = 0.02 * sin(uTime * 2.0) * grow * (1.0 - off);
+  }
+}
+
+vec3 cell(float id, vec2 p, vec2 g, float t, float tb) {
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p + id * 3.0, g, tb);
+  float tooth = paperTooth(p);
+  vec4 back, front; vec2 cOff; float cScale, cRot, eat; vec3 eatGlow;
+  effect(id, pw, t, tb, g, back, front, cOff, cScale, cRot, eat, eatGlow);
+
+  // l'encre mouille le papier : elle garde le grain en dessous
+  col = mix(col, back.rgb * (0.92 + 0.12 * tooth), clamp(back.a, 0.0, 1.0));
+
+  vec2 hs = vec2(0.40, 0.625) * cScale;
+  vec2 q = rot(cRot) * (pw - cOff);
+  // ombre au fusain sous la carte
+  float sh = sdBox(q - vec2(0.035, -0.045), hs, 0.03);
+  vec2 qs = q - vec2(0.035, -0.045);
+  float shBurn = eat > 0.0 ? smoothstep(eat * 0.80 - 0.02, eat * 0.80 + 0.02, fbm(qs * 5.0 + 7.0) * 0.7 + (qs.y / hs.y * 0.5 + 0.5) * 0.9) : 1.0;
+  col = mix(col, INK, 0.55 * shBurn * smoothstep(0.05, -0.02, sh) * step(0.33, tooth + 0.1 * noise(p * 50.0)));
+  float mask; vec4 card = cardSample(q, hs, id, tb, mask);
+  vec3 cc = card.rgb * (0.90 + 0.14 * tooth) - 0.03 * hash(g + tb * 3.3);
+  // carte rongée : seuil de bruit qui monte du bas, liseré lumineux puis charbon
+  if (eat > 0.0) {
+    float n = fbm(q * 5.0 + 7.0) * 0.7 + (q.y / hs.y * 0.5 + 0.5) * 0.9;
+    float th = eat * 0.80;
+    float burn = smoothstep(th - 0.02, th + 0.02, n);
+    float glow = smoothstep(th + 0.16, th + 0.02, n) * burn;
+    float charr = smoothstep(th + 0.30, th + 0.10, n) * burn;
+    cc = mix(cc, INK, charr * 0.85);
+    cc = mix(cc, eatGlow, glow * 0.9);
+    mask *= burn;
+    // cendres qui tombent
+    float ash = 0.0;
+    for (int i = 0; i < 22; i++) { float fi = float(i); vec2 o = vec2((hash1(fi * 1.3) - 0.5) * 0.8, -0.2 - 0.5 * hash1(fi * 2.9)); float life = fract(t * 0.5 + hash1(fi * 7.0)); vec2 pos = o + vec2(0.06 * sin(life * 9.0 + fi), -0.5 * life); ash += smoothstep(0.016, 0.006, length(pw - pos)) * (1.0 - life); }
+    col = mix(col, INK, clamp(ash, 0.0, 1.0) * eat * 0.8);
+  }
+  col = mix(col, cc, mask);
+  col = mix(col, front.rgb * (0.92 + 0.12 * tooth), clamp(front.a, 0.0, 1.0));
+  // vignette au fusain
+  float v = smoothstep(0.75, 1.45, length(p * vec2(0.95, 1.0)));
+  col = mix(col, INK, v * 0.55 * step(0.25, tooth + 0.35 * v));
+  return col;
+}
+
+// ---------- L'ange aux yeux : roues dans des roues, bordées d'yeux ----------
+vec4 eyeShape(vec2 p, vec2 c, float size, float ang, float open, vec2 look, vec3 irisCol, float veins, float slit) {
+  vec2 q = rot(ang) * (p - c) / size;
+  if (abs(q.x) > 1.3 || abs(q.y) > 1.0) return vec4(0.0);
+  float o = max(open, 0.05);
+  vec2 qs = vec2(q.x, q.y / o);
+  float d = max(length(qs - vec2(0.0, 0.75)), length(qs + vec2(0.0, 0.75))) - 1.25;
+  float inside = smoothstep(0.03, -0.03, d);
+  float rr = length(q);
+  vec3 col = mix(PAPER * 1.03, PAPER * 0.78, smoothstep(0.3, 1.0, rr));
+  float vein = smoothstep(0.52, 0.66, noise(vec2(atan(q.y, q.x) * 7.0, rr * 2.5 + c.x * 9.0))) * smoothstep(0.35, 0.95, rr);
+  col = mix(col, RED, veins * vein);
+  vec2 iq = q - look * 0.33;
+  float ir = length(iq);
+  vec3 iris = irisCol * (0.70 + 0.55 * noise(vec2(atan(iq.y, iq.x) * 9.0, 2.0 + c.y * 5.0)));
+  col = mix(col, iris, smoothstep(0.47, 0.43, ir));
+  col = mix(col, INK, smoothstep(0.52, 0.48, ir) * smoothstep(0.40, 0.45, ir));
+  col = mix(col, INK, smoothstep(0.23, 0.19, mix(ir, length(iq * vec2(3.4, 0.60)), slit)));
+  col = mix(col, PAPER * 1.05, smoothstep(0.075, 0.045, length(iq - vec2(0.13, 0.15))));
+  col *= 1.0 - 0.45 * smoothstep(-0.1, 0.5, q.y) * step(0.2, open);
+  float line = smoothstep(0.16, 0.05, abs(d)) * step(abs(q.x), 1.02);
+  col = mix(col, INK, line);
+  return vec4(col, max(inside, line));
+}
+
+vec3 angelScene(vec2 p, vec2 g, float T, float tb) {
+  float t = mod(T, 6.0);
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p, g, tb);
+  float tooth = paperTooth(p);
+  float off = smoothstep(5.2, 5.9, t);
+  float stare = smoothstep(3.3, 3.6, t) * (1.0 - off);
+  float ts = floor(T * 12.0) / 12.0;
+
+  // halo de fusain
+  float dark = ease(t / 1.2) * (1.0 - off);
+  float d0 = length(pw * vec2(0.72, 1.0)) + 0.22 * (fbm(pw * 3.0) - 0.5);
+  float sm = smoothstep(1.2, 0.15, d0);
+  col = mix(col, INK, 0.9 * dark * sm * step(0.62 - 0.55 * sm, tooth));
+  col = mix(col, RED, 0.16 * stare * smoothstep(0.4, 1.4, length(p * vec2(0.6, 1.0))));
+
+  // ailes : plumes au fusain
+  float wingOpen = ease((t - 0.5) / 1.0) * (1.0 - off);
+  for (int sgn = 0; sgn < 2; sgn++) {
+    float side = sgn == 0 ? -1.0 : 1.0;
+    for (int j = 0; j < 8; j++) {
+      float fj = float(j);
+      float a = mix(-0.95, 1.05, fj / 7.0) + 0.05 * sin(ts * 2.0 + fj);
+      float len = (0.95 + 0.55 * sin(fj * 0.45 + 0.4)) * wingOpen;
+      vec2 A = vec2(side * 0.22, 0.02), B = A + vec2(side * cos(a), sin(a)) * len;
+      float h; float d = sdSeg(pw, A, B, h);
+      float w = (0.085 * pow(sin(PI * clamp(h, 0.0, 1.0)), 0.6) + 0.004) * step(0.01, len);
+      float fill = smoothstep(w, w - 0.012, d);
+      float edge = smoothstep(0.014, 0.004, abs(d - w + 0.006)) * step(0.02, h) * step(0.004, w);
+      vec2 dir = normalize(B - A + 0.0001);
+      float barb = hatch(pw - A, atan(dir.y, dir.x) + 0.9 * side, 46.0, 0.30) * fill * smoothstep(0.0, w, d + 0.02);
+      vec3 feather = mix(PAPER * 0.86, INK, 0.75 * barb);
+      feather = mix(feather, INK, smoothstep(0.012, 0.0, d) * 0.9);
+      col = mix(col, feather * (0.9 + 0.14 * tooth), fill * step(0.2, tooth + 0.3));
+      col = mix(col, INK, edge);
+    }
+  }
+
+  // roues dans des roues
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float R = 0.40 + 0.16 * fi;
+    float phi = fi * 1.05 + ts * (0.55 - 0.42 * fi);
+    float squash = 0.38 + 0.52 * abs(sin(ts * 0.6 + fi * 2.1));
+    vec2 q = rot(phi) * pw; q.y /= squash;
+    float rl = length(q);
+    float band = abs(rl - R) * mix(squash, 1.0, abs(q.x) / max(rl, 0.001));
+    float ang = atan(q.y, q.x);
+    float reveal = step(fract(ang / (2.0 * PI) + 0.5), ease((t - 0.7 - fi * 0.25) / 0.9)) * (1.0 - off);
+    float body = smoothstep(0.030, 0.020, band);
+    float tick = hatch(vec2(ang * R * 3.0, rl), 1.5708, 9.0, 0.35);
+    vec3 rc = mix(GOLD * 0.92, INK, max(tick * 0.8, smoothstep(0.014, 0.024, band)));
+    col = mix(col, rc * (0.92 + 0.12 * tooth), body * reveal);
+    for (int k = 0; k < 9; k++) {
+      float fk = float(k);
+      float th = fk / 9.0 * 2.0 * PI + fi * 0.5;
+      vec2 e = vec2(cos(th), sin(th) * squash) * R;
+      vec2 c = rot(-phi) * e;
+      float seed = fi * 9.0 + fk;
+      float size = 0.050 + 0.028 * hash1(seed * 1.7);
+      float blink = 1.0 - smoothstep(0.90, 0.95, fract(T * 0.35 + hash1(seed * 3.1))) * (1.0 - smoothstep(0.95, 1.0, fract(T * 0.35 + hash1(seed * 3.1))));
+      float open = ease((t - 1.5 - hash1(seed * 5.3) * 1.3) / 0.22) * blink * (1.0 - off);
+      vec2 wander = vec2(hash1(seed + floor(T * 1.7)), hash1(seed * 2.0 + floor(T * 1.7))) - 0.5;
+      vec2 look = mix(normalize(-c + 0.001) * 0.8 + wander, vec2(0.0), stare);
+      vec4 ey = eyeShape(pw, c, size, phi * 0.3 + hash1(seed) * 0.6 - 0.3, open, look, mod(seed, 4.0) < 1.0 ? RED : GOLD, 0.25, 0.0);
+      col = mix(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(1.5 + hash1(seed * 5.3) * 1.3, t) * (1.0 - off));
+    }
+  }
+
+  // l'œil central
+  float bigOpen = ease((t - 2.5) / 0.45) * (1.0 - off);
+  float pulse = stare * (0.5 + 0.5 * sin(T * 9.0));
+  vec2 wanderC = (vec2(hash1(floor(T * 2.3)), hash1(7.0 + floor(T * 2.3))) - 0.5) * 1.6;
+  vec4 big = eyeShape(pw, vec2(0.0), 0.27, 0.0, bigOpen, mix(wanderC, vec2(0.0), stare), RED * (1.0 + 0.25 * pulse), 0.9, 0.0);
+  col = mix(col, big.rgb * (0.93 + 0.10 * tooth), big.a * step(2.5, t) * (1.0 - off));
+
+  // onde du regard
+  float wave = (t - 3.5) * 1.5;
+  float ring = smoothstep(0.035, 0.0, abs(length(pw) - wave + 0.05 * fbm(pw * 6.0))) * step(3.5, t) * (1.0 - smoothstep(0.6, 1.9, wave));
+  col = mix(col, INK, ring * step(0.3, tooth + 0.2));
+
+  float v = smoothstep(0.9, 1.9, length(p * vec2(0.62, 1.0)));
+  col = mix(col, INK, v * 0.6 * step(0.25, tooth + 0.35 * v));
+  return col;
+}
+
+// ---------- Cinématique : la possession (le sort tombe sur l'un des quatre) ----------
+vec3 possessionScene(vec2 p, vec2 g, float T, float tb) {
+  float t = mod(T, 9.5);
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p, g, tb);
+  float tooth = paperTooth(p);
+  float off = smoothstep(8.9, 9.4, t);
+  float ts = floor(T * 12.0) / 12.0;
+  vec2 eyeC = vec2(0.0, 0.60);
+  vec2 hs = vec2(0.235, 0.366);
+  float poss = ease((t - 5.0) / 1.2) * (1.0 - off);
+  float stare = smoothstep(3.6, 3.9, t) * (1.0 - off);
+  float jolt = exp(-max(t - 4.9, 0.0) * 4.0) * step(4.9, t);
+
+  // le fusain descend du haut de l'image
+  float dark = ease((t - 1.0) / 1.6) * (1.0 - off);
+  float d0 = length((pw - eyeC) * vec2(0.50, 1.0)) + 0.22 * (fbm(pw * 3.0) - 0.5);
+  float sm = smoothstep(1.05, 0.12, d0);
+  col = mix(col, INK, 0.92 * dark * sm * step(0.62 - 0.55 * sm, tooth));
+  col = mix(col, RED, 0.14 * stare * smoothstep(0.5, 1.6, length(p * vec2(0.6, 1.0))));
+
+  // couronne de plumes gravées au-dessus de l'œil
+  float crownOpen = ease((t - 1.5) / 1.0) * (1.0 - off);
+  for (int j = 0; j < 11; j++) {
+    float fj = float(j);
+    float a = mix(-0.25, PI + 0.25, fj / 10.0) + 0.04 * sin(ts * 2.0 + fj);
+    float side = cos(a) < 0.0 ? -1.0 : 1.0;
+    float len = (0.36 + 0.30 * sin(PI * fj / 10.0)) * crownOpen;
+    vec2 A = eyeC + vec2(cos(a) * 0.30, sin(a) * 0.12), B = A + vec2(cos(a), sin(a)) * len;
+    float h; float d = sdSeg(pw, A, B, h);
+    float w = (0.075 * pow(sin(PI * clamp(h, 0.0, 1.0)), 0.6) + 0.004) * step(0.01, len);
+    float fill = smoothstep(w, w - 0.012, d);
+    float edge = smoothstep(0.014, 0.004, abs(d - w + 0.006)) * step(0.02, h) * step(0.004, w);
+    vec2 dir = normalize(B - A + 0.0001);
+    float barb = hatch(pw - A, atan(dir.y, dir.x) + 0.9 * side, 46.0, 0.30) * fill * smoothstep(0.0, w, d + 0.02);
+    vec3 feather = mix(PAPER * 0.86, INK, 0.75 * barb);
+    feather = mix(feather, INK, smoothstep(0.012, 0.0, d) * 0.9);
+    col = mix(col, feather * (0.9 + 0.14 * tooth), fill * step(0.2, tooth + 0.3));
+    col = mix(col, INK, edge);
+  }
+
+  // la carte choisie (le hibou, troisième) et l'ombre couronnée qui se lève derrière elle
+  vec2 cC = vec2(-1.08 + 0.72 * 2.0, -0.28 + 0.03 * sin(2.0 * 2.3));
+  cC += jolt * 0.022 * (vec2(hash1(ts * 31.0), hash1(ts * 17.0)) - 0.5);
+  float rC = 0.06 * sin(2.0 * 1.7 + 1.0);
+  {
+    vec2 q = rot(rC) * (pw - cC);
+    q.x += 0.012 * (fbm(q * 9.0 + 3.0) - 0.5);
+    float rise = poss;
+    float body = sdBox(q - vec2(0.0, 0.03), vec2(hs.x * 1.30, hs.y * 1.12), 0.05);
+    float head = length(q - vec2(0.0, hs.y + 0.11)) - 0.105;
+    float cy = hs.y + 0.215 + 0.09 * abs(cos(q.x / 0.105 * PI * 1.5));
+    float crown = max(abs(q.x) - 0.105, max(hs.y + 0.16 - q.y, q.y - cy));
+    float fig = min(body, min(head, crown)) + (fbm(q * 14.0) - 0.5) * 0.03;
+    float cut = smoothstep(0.0, 0.05, (-hs.y + rise * (2.0 * hs.y + 0.42)) - q.y);
+    col = mix(col, INK, 0.9 * cut * smoothstep(0.012, -0.012, fig) * step(0.26, tooth + 0.22));
+  }
+
+  // les quatre cartes, distribuées une à une
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float isC = 1.0 - step(0.5, abs(fi - 2.0));
+    float deal = ease((t - 0.15 - fi * 0.22) / 0.55) * (1.0 - off);
+    vec2 c = vec2(-1.08 + 0.72 * fi, -0.28 + 0.03 * sin(fi * 2.3));
+    float rc = 0.06 * sin(fi * 1.7 + 1.0);
+    c = mix(c, cC, isC); rc = mix(rc, rC, isC);
+    c.y -= (1.0 - deal) * 1.5; rc += (1.0 - deal) * 0.5;
+    vec2 q = rot(rc) * (pw - c);
+    float sh = sdBox(q - vec2(0.03, -0.04), hs, 0.03);
+    col = mix(col, INK, 0.55 * smoothstep(0.05, -0.02, sh) * step(0.33, tooth + 0.1 * noise(p * 50.0)));
+    float mask; vec4 card = cardSample(q, hs, fi, tb, mask);
+    vec3 cc = card.rgb * (0.90 + 0.14 * tooth) - 0.03 * hash(g + tb * 3.3);
+    float grey = dot(cc, vec3(0.3, 0.55, 0.15));
+    cc = mix(cc, vec3(grey) * 0.82, 0.55 * poss * (1.0 - isC));
+    cc = mix(cc, cc * vec3(1.0, 0.74, 0.68), 0.55 * poss * isC);
+    col = mix(col, cc, mask);
+  }
+
+  // les yeux du hibou deviennent ceux de Melchisédech
+  for (int k = 0; k < 2; k++) {
+    vec2 e = cC + rot(-rC) * vec2(k == 0 ? -0.0422 : 0.0422, 0.1318);
+    vec4 ey = eyeShape(pw, e, 0.046, rC, ease((t - 5.4 - 0.25 * float(k)) / 0.3) * (1.0 - off), vec2(0.0), RED * (1.0 + 0.2 * sin(T * 9.0)), 0.6, 1.0);
+    col = mix(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(5.4 + 0.25 * float(k), t) * (1.0 - off));
+  }
+
+  // les fils rouges
+  for (int i = 0; i < 5; i++) {
+    float fi = float(i) - 2.0;
+    vec2 A = eyeC + vec2(fi * 0.12, -0.13 + 0.02 * abs(fi));
+    vec2 B = cC + rot(-rC) * vec2(fi * 0.095, hs.y - 0.03);
+    float prog = ease((t - 4.0 - 0.08 * abs(fi)) / 0.9) * (1.0 - off);
+    float h; vec2 pv = pw + vec2(0.006 * sin(pw.y * 40.0 + fi * 3.0 + ts * 20.0 * jolt), 0.0);
+    float d = sdSeg(pv, A, B, h);
+    float line = smoothstep(0.0065, 0.0025, d) * step(h, prog) * step(0.001, prog);
+    col = mix(col, RED * 1.05, line * step(0.18, tooth + 0.3));
+    float knot = smoothstep(0.014, 0.008, length(pw - B)) * step(0.98, prog);
+    col = mix(col, INK, knot);
+  }
+
+  // l'œil de Melchisédech
+  float bigOpen = ease((t - 2.0) / 0.5) * (1.0 - smoothstep(8.3, 8.8, t));
+  vec2 seek = vec2(sin((t - 2.4) * 3.2) * 0.95, -0.55);
+  vec2 lock = normalize(cC - eyeC) * 0.85;
+  float pulse = stare * (0.5 + 0.5 * sin(T * 9.0));
+  vec4 big = eyeShape(pw, eyeC, 0.36, 0.0, bigOpen, mix(seek, lock, stare), RED * (1.0 + 0.25 * pulse), 0.9, 1.0);
+  col = mix(col, big.rgb * (0.93 + 0.10 * tooth), big.a * step(2.0, t) * (1.0 - smoothstep(8.75, 8.8, t)));
+
+  // la phrase, écrite à l'encre
+  vec2 tuv = vec2((pw.x + 1.25) / 2.5, (pw.y + 0.845) / 0.15625 + 0.5);
+  if (tuv.x > 0.0 && tuv.x < 1.0 && tuv.y > 0.0 && tuv.y < 1.0) {
+    float a = texture2D(uText, vec2(tuv.x, 1.0 - tuv.y)).a;
+    float rev = smoothstep(0.0, 0.04, ease((t - 6.3) / 1.6) * 1.08 - tuv.x + 0.05 * (fbm(pw * 12.0) - 0.5));
+    col = mix(col, INK, a * rev * (1.0 - off) * (0.80 + 0.2 * step(0.3, tooth + 0.25)));
+  }
+
+  float v = smoothstep(0.9, 1.9, length(p * vec2(0.62, 1.0)));
+  col = mix(col, INK, v * 0.6 * step(0.25, tooth + 0.35 * v));
+  return col;
+}
+
+// ---------- Le bestiaire du Paradis : six cartes vivantes, chacune attaque à son tour ----------
+vec3 bestiaryScene(vec2 p, vec2 g, float T, float tb) {
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p, g, tb);
+  float tooth = paperTooth(p);
+  vec2 hs0 = vec2(0.245, 0.381);
+  // d'abord tout ce qui est derrière les cartes : halo de fusain et onde d'encre
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    float t = floor(mod(T + 4.0 - fi * 0.6, 4.0) * 12.0) / 12.0;
+    float act = smoothstep(0.80, 0.92, t) * (1.0 - smoothstep(2.9, 3.6, t));
+    vec2 c = vec2(-1.12 + 1.12 * mod(fi, 3.0), fi < 2.5 ? 0.46 : -0.46);
+    vec2 q = pw - c;
+    float d0 = length(q * vec2(1.0, 0.72)) + 0.16 * (fbm(pw * 4.0 + fi) - 0.5);
+    float sm = smoothstep(0.62, 0.18, d0);
+    col = mix(col, fi > 3.5 && fi < 4.5 ? mix(INK, RED, 0.25) : INK, 0.9 * act * sm * step(0.66 - 0.6 * sm, tooth));
+    float wave = (t - 0.9) * 1.1;
+    float ring = smoothstep(0.03, 0.0, abs(length(q * vec2(1.0, 0.8)) - wave + 0.04 * fbm(pw * 7.0))) * step(0.9, t) * (1.0 - smoothstep(0.25, 0.75, wave));
+    col = mix(col, INK, ring * step(0.3, tooth + 0.2));
+  }
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    float t = floor(mod(T + 4.0 - fi * 0.6, 4.0) * 12.0) / 12.0;
+    float act = smoothstep(0.80, 0.92, t) * (1.0 - smoothstep(2.9, 3.6, t));
+    float hit = exp(-max(t - 0.9, 0.0) * 6.0) * step(0.9, t);
+    vec2 c = vec2(-1.12 + 1.12 * mod(fi, 3.0), fi < 2.5 ? 0.46 : -0.46);
+    c += (vec2(hash1(tb * 3.1 + fi), hash1(tb * 7.7 + fi)) - 0.5) * 0.05 * hit;
+    float rc = 0.035 * sin(fi * 2.1 + 0.7) + (hash1(tb * 5.3 + fi) - 0.5) * 0.08 * hit;
+    vec2 hs = hs0 * (1.0 + 0.07 * act);
+    vec2 q = rot(rc) * (pw - c);
+    float sh = sdBox(q - vec2(0.03, -0.04), hs, 0.03);
+    col = mix(col, INK, 0.55 * smoothstep(0.05, -0.02, sh) * step(0.33, tooth + 0.1 * noise(p * 50.0)));
+    float d = sdBox(q, hs, 0.03) + (fbm(q * 30.0 + fi * 7.0) - 0.5) * 0.008;
+    float mask = smoothstep(0.004, -0.004, d);
+    vec2 cuv = q / hs * 0.5 + 0.5;
+    cuv += (vec2(noise(cuv * 22.0 + tb * 37.0), noise(cuv * 22.0 + 50.0 + tb * 37.0)) - 0.5) * 0.006;
+    cuv = clamp(cuv, 0.002, 0.998);
+    vec3 cc = texture2D(uMonsters, vec2((fi + cuv.x) / 6.0, 1.0 - cuv.y)).rgb;
+    cc = cc * (0.90 + 0.14 * tooth) - 0.03 * hash(g + tb * 3.3);
+    col = mix(col, cc, mask);
+  }
+  float v = smoothstep(0.9, 1.9, length(p * vec2(0.62, 1.0)));
+  col = mix(col, INK, v * 0.6 * step(0.25, tooth + 0.35 * v));
+  return col;
+}
+
+// ---------- Cinématique : l'apparition de Melchisédech (avant le combat final) ----------
+vec3 bossScene(vec2 p, vec2 g, float T, float tb) {
+  float t = mod(T, 8.0);
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p, g, tb);
+  float tooth = paperTooth(p);
+  float off = smoothstep(7.3, 7.9, t);
+  float ts = floor(T * 12.0) / 12.0;
+  vec2 c0 = vec2(0.0, 0.17);
+  float wake = smoothstep(3.25, 3.4, t) * (1.0 - off);          // il ouvre les yeux
+  float hit = exp(-max(t - 3.3, 0.0) * 5.0) * step(3.3, t);
+  vec2 pc = pw - c0;
+
+  // la nuit de fusain se referme depuis les bords, un halo se forme derrière la carte
+  float night = ease(t / 1.8) * (1.0 - off);
+  float vn = smoothstep(0.55, 1.75, length(p * vec2(0.62, 1.0)) + 0.2 * (fbm(p * 2.5) - 0.5));
+  col = mix(col, INK, 0.93 * night * vn * step(0.60 - 0.55 * vn, tooth));
+  float d0 = length(pc * vec2(0.72, 1.0)) + 0.22 * (fbm(pw * 3.0) - 0.5);
+  float sm = smoothstep(1.0, 0.15, d0);
+  col = mix(col, INK, 0.9 * ease((t - 0.3) / 1.2) * (1.0 - off) * sm * step(0.62 - 0.55 * sm, tooth));
+  col = mix(col, RED, 0.20 * wake * smoothstep(0.3, 1.5, length(p * vec2(0.6, 1.0))));
+
+  // deux ailes de plumes gravées
+  float wingOpen = ease((t - 0.8) / 1.0) * (1.0 - off);
+  for (int sgn = 0; sgn < 2; sgn++) {
+    float side = sgn == 0 ? -1.0 : 1.0;
+    for (int j = 0; j < 9; j++) {
+      float fj = float(j);
+      float a = mix(-0.85, 1.25, fj / 8.0) + 0.05 * sin(ts * 2.0 + fj) + 0.10 * wake;
+      float len = (0.85 + 0.60 * sin(fj * 0.40 + 0.3)) * wingOpen * (1.0 + 0.12 * wake);
+      vec2 A = vec2(side * 0.20, 0.05), B = A + vec2(side * cos(a), sin(a)) * len;
+      float h; float d = sdSeg(pc, A, B, h);
+      float w = (0.085 * pow(sin(PI * clamp(h, 0.0, 1.0)), 0.6) + 0.004) * step(0.01, len);
+      float fill = smoothstep(w, w - 0.012, d);
+      float edge = smoothstep(0.014, 0.004, abs(d - w + 0.006)) * step(0.02, h) * step(0.004, w);
+      vec2 dir = normalize(B - A + 0.0001);
+      float barb = hatch(pc - A, atan(dir.y, dir.x) + 0.9 * side, 46.0, 0.30) * fill * smoothstep(0.0, w, d + 0.02);
+      vec3 feather = mix(PAPER * 0.86, INK, 0.75 * barb);
+      feather = mix(feather, INK, smoothstep(0.012, 0.0, d) * 0.9);
+      col = mix(col, feather * (0.9 + 0.14 * tooth), fill * step(0.2, tooth + 0.3));
+      col = mix(col, INK, edge);
+    }
+  }
+
+  // les roues d'or et leurs yeux
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float R = 0.60 + 0.15 * fi;
+    float phi = fi * 1.05 + ts * (0.55 - 0.42 * fi);
+    float squash = 0.42 + 0.50 * abs(sin(ts * 0.6 + fi * 2.1));
+    vec2 q = rot(phi) * pc; q.y /= squash;
+    float rl = length(q);
+    float band = abs(rl - R) * mix(squash, 1.0, abs(q.x) / max(rl, 0.001));
+    float ang = atan(q.y, q.x);
+    float reveal = step(fract(ang / (2.0 * PI) + 0.5), ease((t - 1.2 - fi * 0.25) / 0.9)) * (1.0 - off);
+    float body = smoothstep(0.030, 0.020, band);
+    float tick = hatch(vec2(ang * R * 3.0, rl), 1.5708, 9.0, 0.35);
+    vec3 rc = mix(GOLD * 0.92, INK, max(tick * 0.8, smoothstep(0.014, 0.024, band)));
+    col = mix(col, rc * (0.92 + 0.12 * tooth), body * reveal);
+    for (int k = 0; k < 9; k++) {
+      float fk = float(k);
+      float th = fk / 9.0 * 2.0 * PI + fi * 0.5;
+      vec2 e = vec2(cos(th), sin(th) * squash) * R;
+      vec2 c = rot(-phi) * e;
+      float seed = fi * 9.0 + fk;
+      float size = 0.050 + 0.028 * hash1(seed * 1.7);
+      float bl = fract(T * 0.35 + hash1(seed * 3.1));
+      float blink = 1.0 - smoothstep(0.90, 0.95, bl) * (1.0 - smoothstep(0.95, 1.0, bl));
+      float born = 2.0 + hash1(seed * 5.3) * 1.2;
+      float open = ease((t - born) / 0.22) * mix(blink, 1.0, wake) * (1.0 - off);
+      vec2 wander = vec2(hash1(seed + floor(T * 1.7)), hash1(seed * 2.0 + floor(T * 1.7))) - 0.5;
+      vec2 look = mix(normalize(-c + 0.001) * 0.8 + wander, vec2(0.0), wake);
+      vec4 ey = eyeShape(pc, c, size, phi * 0.3 + hash1(seed) * 0.6 - 0.3, open, look, wake > 0.5 || mod(seed, 4.0) < 1.0 ? RED : GOLD, 0.25, wake);
+      col = mix(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(born, t) * (1.0 - off));
+    }
+  }
+
+  // onde du regard
+  float wave = (t - 3.35) * 1.5;
+  float ring = smoothstep(0.04, 0.0, abs(length(pc) - wave + 0.05 * fbm(pw * 6.0))) * step(3.35, t) * (1.0 - smoothstep(0.7, 2.1, wave));
+  col = mix(col, INK, ring * step(0.3, tooth + 0.2));
+
+  // la carte de Melchisédech tombe au centre, puis grandit quand il ouvre les yeux
+  float deal = ease((t - 0.2) / 0.6) * (1.0 - off);
+  vec2 cc0 = c0 + vec2(0.0, (1.0 - deal) * 1.6) + (vec2(hash1(tb * 3.1), hash1(tb * 7.7)) - 0.5) * 0.05 * hit;
+  float rc0 = (1.0 - deal) * 0.6 + (hash1(tb * 5.3) - 0.5) * 0.08 * hit;
+  vec2 hs = vec2(0.25, 0.39) * (1.0 + 0.22 * ease((t - 3.3) / 0.5) * (1.0 - off));
+  vec2 q = rot(rc0) * (pw - cc0);
+  float sh = sdBox(q - vec2(0.03, -0.04), hs, 0.03);
+  col = mix(col, INK, 0.6 * smoothstep(0.05, -0.02, sh) * step(0.33, tooth + 0.1 * noise(p * 50.0)));
+  float dc = sdBox(q, hs, 0.03) + (fbm(q * 30.0 + 28.0) - 0.5) * 0.008;
+  float mask = smoothstep(0.004, -0.004, dc);
+  vec2 cuv = q / hs * 0.5 + 0.5;
+  cuv += (vec2(noise(cuv * 22.0 + tb * 37.0), noise(cuv * 22.0 + 50.0 + tb * 37.0)) - 0.5) * 0.006;
+  cuv = clamp(cuv, 0.002, 0.998);
+  vec3 cc = texture2D(uMonsters, vec2((4.0 + cuv.x) / 6.0, 1.0 - cuv.y)).rgb;
+  cc = cc * (0.90 + 0.14 * tooth) - 0.03 * hash(g + tb * 3.3);
+  col = mix(col, cc, mask);
+
+  // la phrase, écrite à l'encre
+  vec2 tuv = vec2((pw.x + 1.5) / 3.0, (pw.y + 0.80) / 0.1875 + 0.5);
+  if (tuv.x > 0.0 && tuv.x < 1.0 && tuv.y > 0.0 && tuv.y < 1.0) {
+    float a = texture2D(uText2, vec2(tuv.x, 1.0 - tuv.y)).a;
+    float rev = smoothstep(0.0, 0.04, ease((t - 4.2) / 1.8) * 1.08 - tuv.x + 0.05 * (fbm(pw * 12.0) - 0.5));
+    col = mix(col, INK, a * rev * (1.0 - off) * (0.82 + 0.18 * step(0.3, tooth + 0.25)));
+  }
+  return col;
+}
+
+void main() {
+  vec2 g = gl_FragCoord.xy;
+  vec2 uv = g / uRes; uv.y = 1.0 - uv.y;
+  float tb = floor(uTime * 12.0) / 12.0;
+  if (uSolo > 7.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; vec3 pc = paper(pa, g, 0.0); float pv = smoothstep(1.0, 2.1, length(pa * vec2(0.62, 1.0))); pc = mix(pc, INK, pv * 0.5 * step(0.25, paperTooth(pa) + 0.35 * pv)); gl_FragColor = vec4(pc, 1.0); return; }
+  if (uSolo > 6.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(bossScene(pa, g, uTime, tb), 1.0); return; }
+  if (uSolo > 5.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(bestiaryScene(pa, g, uTime, tb), 1.0); return; }
+  if (uSolo > 4.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(possessionScene(pa, g, uTime, tb), 1.0); return; }
+  if (uSolo > 3.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(angelScene(pa, g, uTime, tb), 1.0); return; }
+  float id; vec2 p;
+  if (uSolo >= 0.0) { id = uSolo; p = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); p.y = -p.y; }
+  else { vec2 c = floor(uv * 2.0); id = c.x + c.y * 2.0; p = fract(uv * 2.0) * 2.0 - 1.0; p.y = -p.y; }
+  float t = mod(uTime + id * 0.35, 4.0);
+  vec3 col = cell(id, p, g, t, tb);
+  if (uSolo < 0.0) { vec2 e = abs(fract(uv * 2.0) - 0.5); col = mix(col, INK, smoothstep(0.492, 0.499, max(e.x, e.y))); }
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+<script>
+const canvas = document.getElementById('c');
+const params = new URLSearchParams(location.search);
+if (params.get('w')) { canvas.width = +params.get('w'); canvas.height = +params.get('h'); }
+const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { window.shaderError = gl.getShaderInfoLog(s); console.error(window.shaderError); } return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent));
+gl.linkProgram(prog); gl.useProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { window.shaderError = (window.shaderError || '') + gl.getProgramInfoLog(prog); }
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const atlas = window.buildCardAtlas(); window.atlas = atlas;
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+// texte de la cinématique, dessiné une fois puis encré par le shader
+const tcv = document.createElement('canvas'); tcv.width = 2048; tcv.height = 128;
+const tctx = tcv.getContext('2d'); tctx.fillStyle = '#fff'; tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
+tctx.font = 'bold 76px Georgia, "DejaVu Serif", serif'; try { tctx.letterSpacing = '14px'; } catch (e) {}
+tctx.fillText('LE SORT EST TOMBÉ SUR TOI', 1024, 66);
+const tex2 = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex2);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tcv);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.uniform1i(gl.getUniformLocation(prog, 'uText'), 1); gl.uniform1i(gl.getUniformLocation(prog, 'uCards'), 0); gl.activeTexture(gl.TEXTURE0);
+// phrase de l'apparition de Melchisédech
+const t2 = document.createElement('canvas'); t2.width = 2048; t2.height = 128;
+const t2x = t2.getContext('2d'); t2x.fillStyle = '#fff'; t2x.textAlign = 'center'; t2x.textBaseline = 'middle';
+t2x.font = 'bold 44px Georgia, "DejaVu Serif", serif'; try { t2x.letterSpacing = '8px'; } catch (e) {}
+t2x.fillText('SANS PÈRE, SANS MÈRE, SANS COMMENCEMENT NI FIN', 1024, 66);
+const tex4 = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex4);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t2);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.uniform1i(gl.getUniformLocation(prog, 'uText2'), 3); gl.activeTexture(gl.TEXTURE0);
+// cartes du Paradis (animées)
+const matlas = window.buildMonsterAtlas(false);
+const tex3 = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex3);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, matlas);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.uniform1i(gl.getUniformLocation(prog, 'uMonsters'), 2); gl.activeTexture(gl.TEXTURE0);
+const solo = params.has('solo') ? +params.get('solo') : -1;
+window.draw = function (t) {
+  if (solo === 6 || solo === 7) { window.buildMonsterAtlas(false, solo === 7 ? (t % 8) : t, matlas, solo === 7); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, matlas); gl.activeTexture(gl.TEXTURE0); }
+  if (solo < 4) { window.buildCardAtlas(t, atlas); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas); }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), t);
+  gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), canvas.width, canvas.height);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uSolo'), solo);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.finish();
+};
+if (!params.has('still')) { const t0 = performance.now(); (function loop() { window.draw((performance.now() - t0) / 1000); requestAnimationFrame(loop); })(); }
+</script></body></html>

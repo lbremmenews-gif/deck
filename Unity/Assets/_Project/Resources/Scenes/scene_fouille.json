@@ -1,0 +1,70 @@
+{
+ "id": "fouille",
+ "layout": "heros",
+ "decor": "scene_fouille",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_fouille_lampe_verte",
+    "scene_fouille_lampe_rouge",
+    "scene_fouille_lampe_verte",
+    "scene_fouille_lampe_rouge",
+    "scene_fouille_lampe_verte"
+   ],
+   "durees": [
+    5.2,
+    0.25,
+    0.15,
+    0.25,
+    0.8
+   ],
+   "sons": [
+    "",
+    "bip",
+    "",
+    "bip",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 260,
+   "y": 260,
+   "w": 80,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_fouille_balayage"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 660,
+   "w": 240,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 300,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 1.5,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

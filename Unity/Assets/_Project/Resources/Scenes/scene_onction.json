@@ -1,0 +1,98 @@
+{
+ "id": "onction",
+ "layout": "objets",
+ "decor": "scene_onction",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_onction_fiole_gauche",
+   "x": 340,
+   "y": 645,
+   "w": 160,
+   "h": 210,
+   "tagX": 300,
+   "tagY": 912,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": -3,
+   "bobT": 3.2,
+   "phase": 0,
+   "son": "verre"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_onction_fiole_droite",
+   "x": 600,
+   "y": 645,
+   "w": 160,
+   "h": 210,
+   "tagX": 640,
+   "tagY": 912,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": -3,
+   "bobT": 3.2,
+   "phase": 1.6,
+   "son": "verre"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_onction_lueur_g",
+    "scene_onction_lueur_d"
+   ],
+   "durees": [
+    2.4,
+    2.4
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 340,
+   "y": 680,
+   "w": 260,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 2.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    6.3
+   ],
+   "sons": [
+    "goutte",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  }
+ ]
+}
