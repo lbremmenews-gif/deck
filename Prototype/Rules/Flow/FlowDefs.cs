@@ -909,7 +909,7 @@ namespace Deck.Rules.Flow
         public CouncilV council = new CouncilV();
         public int fez = -1;              // le siège qui porte le Fez (-1 : personne). Public. Au combat final, s'il vaut combat.bossPlayer, le fez est sur Melchisédech.
         public bool voiceChat;            // le vocal de groupe est ouvert pendant cette phase
-        public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, final, evenement, hotel, tribunal, fin_restes, fin_melchisedech
+        public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, revelation(_2) (duel du révélé), melchisedech(_2) (combat final), evenement, hotel, tribunal, fin_restes, fin_melchisedech
         public NoticeV notice = new NoticeV();
         public SecretV secret = new SecretV();
         public List<SeatV> seats = new List<SeatV>();

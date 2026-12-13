@@ -1806,7 +1806,10 @@ namespace Deck.Rules.Flow
             switch (Phase)
             {
                 case FlowPhase.Combat:
-                    if (Apart || (_fightKind == NodeKind.Boss && LastChapter)) return Combat != null && Combat.Round >= 4 ? "final_2" : "final";
+                    // La Révélation (duel) et Melchisédech ont chacun leur musique (retour de Loïc du 13 décembre : la berceuse « final » était hors sujet).
+                    // La seconde moitié démarre au 4e tour, ou plus tôt quand un ange enrage ou que le corps du révélé tombe à moitié ; elle ne revient plus en arrière.
+                    if (Duel != null) return MusicPhase2() ? "revelation_2" : "revelation";
+                    if (Final || (_fightKind == NodeKind.Boss && LastChapter)) return MusicPhase2() ? "melchisedech_2" : "melchisedech";
                     return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
                 case FlowPhase.Event: return _ev != null && _ev.Id == BackroomsId ? "backrooms" : _evSecret ? "zone_secrete" : "evenement";   // les Backrooms : le bourdonnement des néons, pas de musique
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
@@ -1815,6 +1818,17 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Over: return Run.Outcome == RunOutcome.Table ? "fin_restes" : "fin_melchisedech";
                 default: return "carte_" + Chapter.Id;
             }
+        }
+
+        private ArcanaCombat _music2Of;
+        private bool MusicPhase2()
+        {
+            if (Combat == null) return false;
+            if (_music2Of == Combat) return true;
+            bool late = Combat.Round >= 4 || Combat.Foes.Any(f => f.Alive && f.Enraged)
+                || (Duel != null && Duel.Body != null && Duel.Body.MaxHp > 0 && Duel.Body.Hp * 2 <= Duel.Body.MaxHp);
+            if (late) _music2Of = Combat;
+            return late;
         }
 
         private bool SeatReady(int i)
