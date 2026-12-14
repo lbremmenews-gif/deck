@@ -39,14 +39,16 @@ namespace Deck.UI
             string who = TimeoutWho(f);
             string text = pick ? "Clique une branche de la rose, ou une case voisine : la table part tout de suite."
                 : "Le Chef choisit la direction.";
-            TextMeshProUGUI hint = Txt(_phase, text, 16, pick ? UiKit.Ink : CountGrey, pick, TextAlignmentOptions.TopLeft);
+            // chez les autres : à l'encre et un peu plus grand (au 7e passage, gris pâle en 15 px, il se lisait mal), de y 520 à 576,
+            // au-dessus du bouton (haut à y 580)
+            TextMeshProUGUI hint = Txt(_phase, text, pick ? 16 : 18, UiKit.Ink, pick, TextAlignmentOptions.TopLeft);
             hint.fontStyle = FontStyles.Italic;
             hint.textWrappingMode = TextWrappingModes.Normal;
-            hint.enableAutoSizing = true; hint.fontSizeMin = 12; hint.fontSizeMax = 16;
-            PlaceTL(hint.rectTransform, GridRx, 536f, 270f, pick ? 92f : 38f);
+            hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = pick ? 16 : 18;
+            if (pick) PlaceTL(hint.rectTransform, GridRx, 536f, 270f, 92f); else PlaceTL(hint.rectTransform, GridRx, 520f, 270f, 56f);
             DebugRouteLine = text;
             if (g.routeWaiting)
-                BallCountdown(g, hint, pick ? text + " Encore {0} s pour choisir, sinon " + who + "." : "Le Chef choisit la direction. Encore {0} s, sinon " + who + ".");
+                BallCountdown(g, hint, pick ? text + " Encore {0} s pour choisir, sinon " + who + "." : "Le Chef choisit. Encore {0} s, sinon " + who + ".");
             if (!pick) GridContestButton(f, g, me, GridRx + 135f, 606f);
         }
 
@@ -135,8 +137,12 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(rib.rectTransform, "JE CONTESTE !", 32, UiKit.Cream, true, TextAlignmentOptions.Center, 7);
             Local(t.rectTransform, 0, -2, 640, 60);
 
-            string chiefName = c.chief == seat ? "Toi" : chief.name, byName = c.by == seat ? "Toi" : by.name;
-            TextMeshProUGUI head = Txt(_noticeLayer, byName + (c.by == seat ? " contestes" : " conteste") + " le chiffre de " + (c.chief == seat ? "toi, le Chef" : chief.name + ", le Chef") + ". La boule s'affiche pour toute la table.",
+            // « Tu contestes », jamais « Toi contestes » ; « du Chef, X », jamais « de Le Serpent » (7e passage)
+            string chiefName = c.chief == seat ? "Tu" : chief.name, byName = c.by == seat ? "Tu" : by.name;
+            string headText = c.by == seat ? "Tu contestes le chiffre du Chef, " + chief.name + "."
+                : c.chief == seat ? by.name + " conteste ton chiffre de Chef."
+                : by.name + " conteste le chiffre du Chef, " + chief.name + ".";
+            TextMeshProUGUI head = Txt(_noticeLayer, headText + " La boule s'affiche pour toute la table.",
                 24, UiKit.Cream, false, TextAlignmentOptions.Center);
             head.fontStyle = FontStyles.Italic;
             head.textWrappingMode = TextWrappingModes.Normal;
@@ -161,7 +167,7 @@ namespace Deck.UI
                 Place(s2.rectTransform, x, 712f, 380f, 54f);
             }
             Caption(chiefName + (c.chief == seat ? " as annoncé" : " a annoncé"), Pas(c.said), 520f, UiKit.Cream);
-            Caption("la boule lui montrait", Pas(c.ball), 960f, UiKit.Ochre);
+            Caption(c.chief == seat ? "la boule te montrait" : "la boule lui montrait", Pas(c.ball), 960f, UiKit.Ochre);
             Caption(byName + (c.by == seat ? " contestes" : " conteste"), "", 1400f, UiKit.Cream);
 
             // le tampon sur la carte du Chef, et les PV perdus sur celle de celui qui contestait (s'il avait tort)

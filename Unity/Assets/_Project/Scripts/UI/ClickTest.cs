@@ -6933,8 +6933,10 @@ namespace Deck.UI
             yield return Shot(dir + "unity_suite_dechu.png");
             // en revenant sur la carte : l'avis « Coup d'État », le même pour tous, avec le nom de l'acheteur
             int witness = _c.Authority.Players.First(p => p != buyer && p != T);
-            foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady));
-            // les lignes du retour sur la carte (dont celle qui lance le film) ne sont « fraîches » que pour le siège affiché : on le garde le temps qu'elles arrivent
+            // par SubmitAs, pas _c.Authority.Submit : sans lui, les lignes du retour sur la carte (dont la ligne « lieu » qui lance le film)
+            // n'arrivaient jamais dans le journal des sièges (7e passage : film jamais lancé) ; les robots sont coupés dans ce lot
+            foreach (int p in _c.Authority.Players) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady));
+            // ces lignes ne sont « fraîches » que pour le siège affiché : on le garde le temps qu'elles arrivent
             yield return new WaitForSecondsRealtime(0.5f);
             _c.SelectSeat(witness); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); yield return null;
             // avec les films (-deck-films) : le film « Coup d'État » de l'acheteur passe d'abord, pour toute la table
