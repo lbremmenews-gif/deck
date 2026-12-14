@@ -107,3 +107,28 @@ Yeux ouverts par partie : frappe 2,3, réveille 2,05, piège 2,4. Au final, Melc
   `evt.canSpoil / spoil / spoilLabel` pour le poison du possédé.
 - Lecteur : `oeil_frappe`, `oeil_reveil`, `oeil_piege`, `cene_poison`, `cene_bonne`, `porte_deplacee` (sous-titres, `Audio/voix_off.json`).
 - Essais : `Prototype/Rules.Tests/EyesTests.cs`, `CeneTests.cs`, `DeplacerPorteTests.cs`.
+
+## Un tribunal à chaque fin d'étage (demande de Loïc du 14 décembre)
+
+« Du coup il faut un tribunal à chaque fin d'étage. » Règle (`GrandMapRules.TribunalEveryFloor`, vrai dans `FlowOptions.GrandMap()`) :
+dès que la Porte d'un étage est tombée, avant de monter, la table tient le tribunal (dépositions, vote, verdict, comme avant). Pas après
+la dernière Porte : derrière, c'est Melchisédech. Avec 3 étages, cela fait donc 2 tribunaux (fin de l'étage 1, fin de l'étage 2).
+Il remplace le tribunal unique en arrivant au dernier étage et le Jugement (qui faisait doublon : deux procès pour le même étage, c'est
+lourd). Démasqué : Melchisédech perd un œil, la table se soigne, un autre devient possédé. Innocent condamné : l'Opprobre, et
+Melchisédech retrouve un œil. Sim : `TRIBUNAL_ETAGE=0` pour l'ancien déroulé.
+
+Textes du tribunal sans accord sur le nom d'un joueur : « X portait Melchisédech : délivrance. », « X n'avait rien mangé, et reçoit
+l'Opprobre », verdicts « C'était la bonne âme. » / « Ce n'était pas la bonne âme. ».
+
+Vue : `GridV.tribunalEveryFloor` (vrai), `GridV.tribunals` (tribunaux déjà tenus). La ligne du bas de la carte qui disait « tribunal à
+l'étage 3 » doit dire « tribunal à la fin de l'étage » (écran, fil prototype).
+
+### Anges renforcés : la table perd 65 % des parties (demande de Loïc du même matin)
+
+Le tribunal à chaque étage aide la table (robots, 3 × 600 parties) : 44, 42, 45 % avant ; 50, 51, 51 % après (1,71 tribunal par
+partie, possédés démasqués 1,19 par partie : les robots jugent bien). Loïc veut 35 % : `Balance.FoeHpPercent` 93 → 99,
+`FoeDamagePercent` 95 → 100. Résultat : 35, 34, 35 % (final atteint 62 à 67 %, gagné 52 à 54 %). Les coups ont une marche à 100 :
+de 95 à 99, les petits coups perdent 1 point à l'arrondi et rien ne bouge (99 / 99 = 46 %) ; à 100, +1 par coup. Le réglage fin se
+fait donc sur les PV. Autres essais (coups / PV) : 100 / 95 = 39 % ; 100 / 97 = 36 à 38 % ; 100 / 100 = 32 à 36 %.
+
+Essais : `Prototype/Rules.Tests/TribunalEtageTests.cs`.

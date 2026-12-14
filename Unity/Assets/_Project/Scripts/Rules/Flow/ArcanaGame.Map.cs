@@ -67,6 +67,8 @@ namespace Deck.Rules.Flow
         public int night;         // au pas « night », la Nuit tombe et Melchisédech vient
         public int tribunalAt;
         public bool tribunalDone;
+        public bool tribunalEveryFloor;   // un tribunal à la fin de chaque étage, après la Porte (GrandMapRules.TribunalEveryFloor)
+        public int tribunals;             // tribunaux déjà tenus dans la partie
         public int mandate, since; // un Chef tous les « mandate » pas ; « since » pas depuis la dernière élection
         public int chief = -1;
         public int doorMoves;     // combien de fois la Porte a bougé (public)
@@ -241,7 +243,7 @@ namespace Deck.Rules.Flow
             GrandMap old = Grid;
             ResetChapterTally();
             OpenFloor(old.Floor + 1, old.TotalSteps, old.BossBonusHp, old.Chief, old.Elections);
-            if (Grid.Floor == Grid.K.TribunalFloor) _gTribDue = true;
+            if (Grid.Floor == Grid.K.TribunalFloor && !TribunalEnds) _gTribDue = true;
             GridResume();
         }
 
@@ -280,6 +282,7 @@ namespace Deck.Rules.Flow
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
             Combat = null; Final = false; Duel = null; _thenHotel = false;
             if (_gDoorWon && JudgementDue(false) && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
+            if (_gDoorWon && TribunalEndDue) { _gTribFloors.Add(Grid.Floor); _hotelBetween = false; Say("tribunal", "La Porte de l'étage est tombée. Avant de monter, le tribunal."); StartTribunal(); return; }
             if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
             if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
             if (_gToDoor) { _gToDoor = false; GridDoorFight(Grid.NightFallen); return; }
@@ -1013,8 +1016,16 @@ namespace Deck.Rules.Flow
         public int Judgements => _gJudged.Count;
 
         /// Après la case du 2e pas de l'étage (GridResume) ; sinon, au plus tard une fois la Porte de l'étage gagnée, avant de monter.
+        // ================= Un tribunal à chaque fin d'étage (Loïc, 14 décembre) =================
+        private readonly HashSet<int> _gTribFloors = new HashSet<int>();
+        /// Les étages dont la fin a eu son tribunal (pour les tests).
+        public int EndTribunals => _gTribFloors.Count;
+        private bool TribunalEnds => Opt.Tribunal && Grid != null && Grid.K.TribunalEveryFloor;
+        /// La Porte de l'étage vient de tomber (pas la dernière : derrière, c'est Melchisédech) : le tribunal, avant de monter.
+        private bool TribunalEndDue => TribunalEnds && !_gInFinal && !LastFloor && N >= 3 && Run.Possessed >= 0 && !_gTribFloors.Contains(Grid.Floor);
+
         private bool JudgementDue(bool early = true) => Opt.Judgement && Grid != null && !_gInFinal && N >= 3 && Run.Possessed >= 0 && (!early || Grid.Steps >= 2)
-            && !_gJudged.Contains(Grid.Floor) && !(Opt.Tribunal && Grid.Floor == Grid.K.TribunalFloor)
+            && !_gJudged.Contains(Grid.Floor) && !TribunalEnds && !(Opt.Tribunal && Grid.Floor == Grid.K.TribunalFloor)
             // les trois yeux : un seul jugement par étage, à la fin, juste après la Porte ; pas à l'étage dont la Porte mène au tribunal
             && !(EyesOn && (early || (Opt.Tribunal && Grid.Floor + 1 == Grid.K.TribunalFloor)));
 
@@ -1169,7 +1180,7 @@ namespace Deck.Rules.Flow
             GridV g = v.grid;
             g.on = true; g.n = m.K.N; g.x = m.Pos.X; g.y = m.Pos.Y; g.steps = m.Steps; g.night = m.K.Night;
             g.seesAround = poss || seat == m.Chief; g.floor = m.Floor; g.floors = m.K.Floors; g.theme = m.Theme; g.floorName = FloorName; g.totalSteps = m.TotalSteps; g.tribunalFloor = m.K.TribunalFloor;
-            g.tribunalAt = m.K.TribunalAt; g.tribunalDone = m.TribunalDone; g.mandate = m.K.Mandate; g.since = m.Since; g.chief = m.Chief;
+            g.tribunalAt = m.K.TribunalAt; g.tribunalDone = m.TribunalDone; g.tribunalEveryFloor = TribunalEnds; g.tribunals = _gTribFloors.Count; g.mandate = m.K.Mandate; g.since = m.Since; g.chief = m.Chief;
             g.doorMoves = m.Moved; g.angelHp = Cat.Balance.AwakeHp + Math.Max(0, Run.Steps) * Cat.Balance.AwakeHpStep; g.angelDamage = Cat.Balance.AwakeDamage + Math.Max(0, Run.Steps) * Cat.Balance.AwakeDamageStep; g.lostArm = _gLostArm;
             foreach (MapCase c in m.Cases)
             {

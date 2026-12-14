@@ -170,7 +170,7 @@ namespace Deck.Rules.Flow
         public GrandMapRules Map = new GrandMapRules();
         public static FlowOptions Full() => new FlowOptions();
         /// La partie du jeu : la grande carte, les trois yeux, et (essai du 13 décembre au soir) un Chef par étage avec deux Conclaves par étage.
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 2, ChiefDecides = true, Contest = true, Envelope = true } };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 2, ChiefDecides = true, Contest = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 

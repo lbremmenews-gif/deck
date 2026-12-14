@@ -563,9 +563,13 @@ namespace Deck.Rules.Arcana
         /// 93 depuis « La Cuirasse » du Crapaud (13 décembre au soir, avec les paquets aux trois premiers combats seulement) : 3 séries
         /// de 600 parties (graines 0, 5000, 10000) : sans la Cuirasse à 89 = 52, 48 et 49 % ; avec elle à 89 = 54, 57 et 57 % ;
         /// avec elle à 91 = 55 et 55 % ; avec elle à 93 = 49, 52 et 50 %.
-        public int FoeHpPercent = 93;
-        /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 depuis (voir FoeHpPercent).
-        public int FoeDamagePercent = 95;
+        /// 99 (et les coups à 100) depuis le 14 décembre : Loïc veut que la table perde 65 % des parties (« renforce les monstres »), et le
+        /// tribunal à chaque fin d'étage l'avait fait monter de 44 à 51 %. 3 séries de 600 parties (graines 0, 600, 1200), coups / PV :
+        /// 95 / 93 = 50, 51, 51 % ; 99 / 99 = 46 % ; 100 / 95 = 39, 39 % ; 100 / 97 = 36, 37, 38 % ; 100 / 99 = 35, 34, 35 % ; 100 / 100 = 32, 36, 32 %.
+        /// Les coups ont une marche à 100 (en dessous, les petits coups perdent 1 à l'arrondi : 95 à 99 donnent la même chose).
+        public int FoeHpPercent = 99;
+        /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 ensuite, 100 depuis le 14 décembre (voir FoeHpPercent).
+        public int FoeDamagePercent = 100;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat

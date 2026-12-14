@@ -129,6 +129,9 @@ namespace Deck.Rules.Flow
         public bool Contest;
         /// « L'enveloppe » du Carole Hotel : glisser des pièces en secret à un autre joueur (ArcanaGame.Envelope.cs). Faux ici ; vrai dans FlowOptions.GrandMap().
         public bool Envelope;
+        /// Un tribunal à la fin de chaque étage, juste après la Porte gagnée, avant de monter (Loïc, 14 décembre : « il faut un tribunal à chaque
+        /// fin d'étage »). Il remplace alors le tribunal unique en arrivant à l'étage TribunalFloor et le Jugement. Faux ici ; vrai dans FlowOptions.GrandMap().
+        public bool TribunalEveryFloor;
         public bool SeeConclaves = true;
         /// Le mandat d'un Chef d'étage : assez long pour ne jamais finir (on le force à Mandate quand il faut élire).
         public const int FloorMandate = 999;

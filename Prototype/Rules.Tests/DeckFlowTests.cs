@@ -345,7 +345,7 @@ namespace Deck.FlowTests
                 for (int i = 0; i < 4; i++) Assert.Equal(i == p ? (p + 1) % 4 : p, n.votes[i]);
                 Assert.Equal(p, n.focus);
                 Assert.Equal("DÉLIVRÉ", n.stamp);
-                Assert.Equal("C'était lui.", n.verdict);
+                Assert.Equal("C'était la bonne âme.", n.verdict);
                 Assert.Equal(3, n.gifts.Count);
                 Assert.DoesNotContain(n.gifts, x => x.player == p);
                 Assert.All(n.gifts, x => Assert.True((x.kind == "relique" || x.kind == "or") && x.name.Length > 0));

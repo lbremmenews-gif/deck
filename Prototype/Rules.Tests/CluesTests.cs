@@ -252,7 +252,7 @@ namespace Deck.FlowTests
             NoticeV n = g.ViewFor(0).notice;
             Assert.Equal("Le tribunal", n.title);
             Assert.Equal(4, n.tally.Count); Assert.Equal(3, n.tally[P]); Assert.Empty(n.votes);
-            Assert.Equal(P, n.focus); Assert.Equal("DÉLIVRÉ", n.stamp); Assert.Equal("C'était lui.", n.verdict);
+            Assert.Equal(P, n.focus); Assert.Equal("DÉLIVRÉ", n.stamp); Assert.Equal("C'était la bonne âme.", n.verdict);
             Assert.Equal("", fx.text);
             for (int i = 0; i < 4; i++) Assert.True(ArcanaGame.Visible(fx, i));
 

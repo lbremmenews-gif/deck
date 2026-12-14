@@ -87,7 +87,7 @@ namespace Deck.Rules.Flow
         public bool HotelBetween => _hotelBetween;
         // tribunal
         private Tribunal _trib;
-        private bool _tribunalHeld;                 // un seul tribunal par partie, à la moitié du jeu (consigne de Loïc du 7 décembre)
+        private bool _tribunalHeld;                 // sans la grande carte : un seul tribunal par partie, à la moitié du jeu (consigne du 7 décembre) ; sur la grande carte, un à chaque fin d'étage (14 décembre)
         private List<string> _chest;                // événement, étape 2 : les reliques du coffre ouvert
         private int[] _chestWish = new int[0];      // -2 pas encore dit, -1 peu importe, sinon index dans _chest
         private List<Relic> _insignes;              // événement, étape 3 : les insignes proposées
@@ -1523,7 +1523,7 @@ namespace Deck.Rules.Flow
             }
             else if (r.WasPossessed)
             {
-                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech. Il en sort. La table souffle et se soigne.");
+                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech : délivrance. La table souffle et se soigne.");
                 if (EyesOn) lines.Add(ArcanaRun.BurstLine(Run.LastBurst));
                 lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
@@ -1533,7 +1533,7 @@ namespace Deck.Rules.Flow
             }
             else
             {
-                lines.Add(Run.Party[r.Accused].Name + " n'avait rien mangé. Il reçoit l'Opprobre" + (EyesOn ? ". " + Run.RegainLine(Run.LastRegain) : ", et la Dîme monte."));
+                lines.Add(Run.Party[r.Accused].Name + " n'avait rien mangé, et reçoit l'Opprobre" + (EyesOn ? ". " + Run.RegainLine(Run.LastRegain) : ", et la Dîme monte."));
                 Narrate("tribunal_erreur");
             }
             Jingle("jingle_verdict");
@@ -1554,14 +1554,14 @@ namespace Deck.Rules.Flow
             if (!r.Convicted) { c.verdict = "Pas de majorité. Personne n'est condamné."; }
             else if (r.WasPossessed)
             {
-                c.focus = r.Accused; c.stamp = "DÉLIVRÉ"; c.verdict = "C'était lui.";
-                c.rest.Add("Il en sort. La table souffle et se soigne.");
+                c.focus = r.Accused; c.stamp = "DÉLIVRÉ"; c.verdict = "C'était la bonne âme.";
+                c.rest.Add("Délivrance. La table souffle et se soigne.");
                 if (EyesOn) c.rest.Add(ArcanaRun.BurstLine(Run.LastBurst));
                 c.rest.Add("Mais Melchisédech est entré dans une autre âme.");
             }
             else
             {
-                c.focus = r.Accused; c.stamp = "INNOCENT"; c.verdict = "Ce n'était pas lui.";
+                c.focus = r.Accused; c.stamp = "INNOCENT"; c.verdict = "Ce n'était pas la bonne âme.";
                 if (Cat.Cards.TryGetValue("opprobre", out ArcanaCard cd)) c.gifts.Add(new GiftV { player = r.Accused, kind = "carte", id = cd.Id, name = cd.Name, text = "Une Malédiction dans son deck." });
                 c.rest.Add(EyesOn ? Run.RegainLine(Run.LastRegain) : "La Dîme monte.");
             }
@@ -2060,7 +2060,7 @@ namespace Deck.Rules.Flow
                     title = table ? "IL RESTE TOUJOURS UN RESTE" : "PRÊTRE POUR TOUJOURS",
                     text = table
                         ? (Run.Possessed >= 0 ? "Melchisédech tombe et lâche " + who + ". " : "Melchisédech tombe. ") + "Le Paradis se referme comme un livre."   // pas d'accord sur le nom : ce peut être un pseudo
-                        : "Les Restes sont tombés. " + who + " portait Melchisédech. Il s'assoit. Le pain est servi.",
+                        : "Les Restes sont tombés. " + who + " portait Melchisédech, et s'assoit à table. Le pain est servi.",
                     possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
                 };

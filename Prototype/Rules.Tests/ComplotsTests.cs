@@ -109,7 +109,9 @@ namespace Deck.Rules.Tests
             // les tirages au hasard) : une partie perdue tôt n'en voit qu'un.
             for (ulong seed = 1; seed <= 16; seed++)
             {
-                ArcanaGame g = GridFlowTests.NewGame(seed);
+                // le Jugement vit sans le tribunal de fin d'étage (qui le remplace depuis le 14 décembre)
+                FlowOptions o = FlowOptions.GrandMap(); o.Map.TribunalEveryFloor = false;
+                ArcanaGame g = GridFlowTests.NewGame(seed, o);
                 g.Run.BackroomsDue = false;
                 var floors = new List<int>(); bool was = false;
                 GridFlowTests.Play(g, seed, null, x =>
