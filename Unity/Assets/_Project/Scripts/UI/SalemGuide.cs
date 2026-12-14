@@ -198,7 +198,7 @@ namespace Deck.UI
             new Tip { key = "depositions", x = 1170f, y = 300f, text = "Le tribunal commence. Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou ne rien poser. Elles seront toutes retournées en même temps." },
             // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
             // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
-            new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote du tribunal. Clique la carte de celui que tu crois possédé, ou glisse la fiche blanche. Un seul tribunal par partie." },
+            new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote du tribunal. Clique la carte de celui que tu crois possédé, ou glisse la fiche blanche. Un tribunal à la fin de chaque étage, après la Porte." },
             new Tip { key = "conseil", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Le Conseil. On regarde ce que chacun a fait, on élit un Chef, on donne les Atouts par vote. Suis les étapes une à une, et vote en cliquant." },
         };
 

@@ -330,8 +330,11 @@ namespace Deck.UI
                 DebugGridDarkNote = true;
             }
             else DebugGridDarkNote = false;
-            string trib = floors ? (g.floor < g.tribunalFloor ? "  ·  tribunal à l'étage " + (g.tribunalFloor + 1) : "") : (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
+            // un tribunal à chaque fin d'étage (Loïc, 14 décembre) : juste après la Porte, avant de monter ; rien au dernier étage (derrière la Porte, Melchisédech)
+            string trib = floors && g.tribunalEveryFloor ? (g.floor < g.floors - 1 ? "  ·  tribunal à la fin de l'étage" : "")
+                : floors ? (g.floor < g.tribunalFloor ? "  ·  tribunal à l'étage " + (g.tribunalFloor + 1) : "") : (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
             string status = "Pas " + g.steps + (nightAt <= 0 ? "" : "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + nightAt)) + trib;
+            DebugGridStatus = status;
             TextMeshProUGUI st = Txt(_phase, status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
             st.enableAutoSizing = true; st.fontSizeMin = 13; st.fontSizeMax = 20;
             st.textWrappingMode = TextWrappingModes.NoWrap;
@@ -1269,6 +1272,8 @@ namespace Deck.UI
         public int DebugGridSeals;
         /// <summary>Pour le test : le bas de la carte portait six coups sur deux rangs (les yeux et les quatre sabotages).</summary>
         public bool DebugGridSixCoups;
+        /// <summary>Pour le test : la ligne du haut de la carte (« Pas N · la Nuit … · tribunal à la fin de l'étage »).</summary>
+        public string DebugGridStatus = "";
         /// <summary>Pour le test : avec les yeux, le nombre de sabotages de la carte montré à toute la table (-1 : pas de ligne).</summary>
         public int DebugGridSabDrops = -1;
 

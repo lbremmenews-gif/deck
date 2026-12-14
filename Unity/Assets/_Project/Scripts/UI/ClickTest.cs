@@ -3022,9 +3022,18 @@ namespace Deck.UI
                     if (!second && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid.on && v.flow.grid.floor == 1 && (v.flow.phase == Elec || v.flow.phase == Lant || v.flow.phase == Move), 60000))
                     {
                         second = true;
+                        AcceptRole(me);   // le tribunal de la fin du 1er étage a pu faire passer Melchisédech sur mon siège
                         _c.SelectSeat(me);
                         Settle(); yield return new WaitForSecondsRealtime(0.9f);
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                        // un tribunal à chaque fin d'étage (Loïc, 14 décembre) : il s'est tenu après la 1re Porte, avant de monter
+                        if (View(me).flow.grid.tribunalEveryFloor)
+                        {
+                            bool said = _c.LogOf(me).Any(l => l.kind == "tribunal" && l.text.StartsWith("La Porte de l'étage est tombée"));
+                            Check(_c.Authority.Game.EndTribunals >= 1 && View(me).flow.grid.tribunals >= 1 && said,
+                                "un tribunal s'est tenu à la fin du premier étage, avant de monter (" + _c.Authority.Game.EndTribunals + " tribunal(aux), ligne « La Porte de l'étage est tombée… » " + (said ? "lue" : "absente") + ")");
+                            Check(Screen.DebugGridStatus.Contains("tribunal à la fin de l'étage"), "au deuxième étage, la ligne du haut annonce « tribunal à la fin de l'étage » (« " + Screen.DebugGridStatus + " »)");
+                        }
                         Check(Screen.DebugGridFloorScenes >= scenes + 1 || Screen.DebugPassageFilms > films, "en arrivant au deuxième étage, sa pancarte passe devant, ou le film du passage (« " + Screen.DebugGridFloorLine + " », film « " + Screen.DebugPassageFilm + " »)");
                         if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_2_pancarte.png", false);
                         Check(Screen.DebugGridFloorNow == 2 && View(me).flow.grid.strokes.Count == 0, "l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : " + Screen.DebugGridFloorNow + ")");
@@ -3040,6 +3049,8 @@ namespace Deck.UI
                         float w0 = Time.realtimeSinceStartup;
                         while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 4f) yield return null;
                         int ln = View(me).flow.grid.n;
+                        if (View(me).flow.grid.tribunalEveryFloor)
+                            Check(!Screen.DebugGridStatus.Contains("tribunal"), "au dernier étage, plus de tribunal annoncé : derrière la Porte, Melchisédech (« " + Screen.DebugGridStatus + " »)");
                         Check(ln == 6 && Screen.DebugGridCases == 36 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est deux fois plus petit : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
                         // taille paire : la table part de l'une des 4 cases du milieu, et sa case est bien dessinée sur le plateau
                         { var gv = View(me).flow.grid; int sx = gv.trail.Count > 0 ? gv.trail[0] % ln : -1, sy = gv.trail.Count > 0 ? gv.trail[0] / ln : -1; Check(sx >= 2 && sx <= 3 && sy >= 2 && sy <= 3, "le dernier étage part du milieu de la carte (case " + sx + ", " + sy + ")"); }
