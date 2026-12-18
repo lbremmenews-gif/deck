@@ -29,6 +29,7 @@ namespace Deck.UI
         private Image _carnetBadge;
         private TextMeshProUGUI _carnetBadgeN;
         private readonly Dictionary<int, string> _sharedTo = new Dictionary<int, string>();   // siège → à qui il a montré sa dernière fiche
+        private readonly Dictionary<int, bool> _sharedTrap = new Dictionary<int, bool>();     // siège (le possédé) → sa dernière fiche montrée était piégée (ligne « partage_piege »)
         private const float ShareLife = 14f, ShareFade = 0.45f;
         private const float ShareY = 520f, ShareW = 780f, ShareH = 250f, ShareBandY = 352f;
 
@@ -56,14 +57,15 @@ namespace Deck.UI
                 if (l.kind == "fiche" && l.targetId == me && (l.vfx == "montree" || l.vfx == "billet")) MarkUnread(me);
                 if (l.kind != "partage") continue;
                 if (l.targetId == me) ShowShareTicket(f, l.sourceId, me, mine.Count > 0 ? mine.Dequeue() : null);
-                else if (l.sourceId == me) { _sharedTo[me] = l.targetId >= 0 ? SeatName(l.targetId) : "?"; Sfx.Play("feuilles", 0.6f); }
+                else if (l.sourceId == me) { _sharedTo[me] = l.targetId >= 0 ? SeatName(l.targetId) : "?"; _sharedTrap[me] = l.key == "partage_piege"; Sfx.Play("feuilles", 0.6f); }
             }
         }
 
         /// <summary>La ligne « Tu as montré une fiche à … » du tableau d'enquête (au lieu de « Tu as déjà montré une fiche. »).</summary>
         private string ShareGiverLine(int me)
         {
-            string line = _sharedTo.TryGetValue(me, out string to) ? Deck.Rules.Arcana.ArcanaCombat.Tidy("Tu as montré une fiche à " + to + ".") : "Tu as déjà montré une fiche.";
+            bool trap = _sharedTrap.TryGetValue(me, out bool tr) && tr;
+            string line = _sharedTo.TryGetValue(me, out string to) ? Deck.Rules.Arcana.ArcanaCombat.Tidy("Tu as montré une fiche " + (trap ? "piégée " : "") + "à " + to + ".") : "Tu as déjà montré une fiche.";
             DebugShareGiverLine = line;
             return line;
         }
