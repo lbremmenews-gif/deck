@@ -13,17 +13,17 @@ Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la tabl
 Chaque héros pose sa Marque sur les anges. Entaille : chaque coup lui fait plus mal. Brûlure : il perd des PV à la fin du tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe s'il lui reste peu de PV. Les états sont écrits sous chaque carte : rouge pour un malus, vert pour un bonus.
 
 5. LES ÉTAGES
-Un étage est une carte de cases cachées, départ au milieu. La table ne voit que les cases traversées et les Carole Hotels. Dessine dessus au feutre. À chaque pas, on vote une direction. Au pas 8, la Nuit tombe : le gardien de la Porte vient, plus fort. Parfois, un Péage barre la route : payer, porter un fardeau ou se battre.
+Un étage est une carte de cases cachées, départ au milieu. La table ne voit que les cases traversées et les Carole Hotels. Dessine dessus au feutre. À chaque pas, le Chef choisit où aller, et les anges deviennent plus forts : ne traînez pas. Parfois, un Péage barre la route : payer, porter un fardeau ou se battre.
 
 6. LE CHEF ET LA BOULE
-On élit un Chef à chaque étage, puis tous les 2 pas. Lui seul voit les cases autour de la table. À chaque case, il clique la boule de voyance : elle lui dit à combien de pas est la Porte. Il annonce un chiffre, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne.
+Un Chef pour tout l'étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule de voyance. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule à tous : menteur, il tombe ; sinon, tu perds 10 PV. Les Conclaves le changent aussi.
 
 7. TON DECK ET TA VIE
-Tu pars avec des attaques et des armures simples. Après chaque combat, un paquet : ses 3 cartes s'ajoutent à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit de loin. Tes pièces sont secrètes : personne d'autre ne voit ta bourse. Au Carole Hotel, une porte de trop, la 145 : le Diable y vend la place du possédé, 250 pièces, juste ce que paie la cagnotte du Manchot. Celui qui signe devient le possédé, l'ancien est délivré, et la table apprend qu'un pacte a été signé, jamais par qui. Après un pacte, la Porte de l'étage change de place.
+Tu pars avec des attaques et des armures simples. Après chacun des 3 premiers combats, tu prends un paquet de 3 cartes ; ensuite, une seule carte au choix. Les cartes d'un même style vont ensemble. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit. Tes pièces, toi seul les vois.
 
 8. LE POSSÉDÉ
-Il voit toute la carte. Chef, il peut mentir sur la boule. Trois sabotages, une fois chacun : gâter un événement, lâcher un ange majeur, fausser la Porte. Deux fois, il trouble la boule (faux de 2 pas). Une fois, en combat, dès l'étage 2, il peut se révéler : il combat seul la table, en démon, avec son propre deck ; ses PV sont écrits sur le bouton. S'il perd, chacun de ses vainqueurs gagne un trophée. Si c'est toi : aide juste assez pour qu'on te croie.
+Il voit toute la carte et peut mentir sur la boule. Melchisédech lui prête trois yeux, chacun une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Plus quatre sabotages et, une fois, déplacer la Porte. On voit tout, pas qui. Dès le 2e étage, il peut se révéler. Le Diable vend sa place.
 
 9. L'ENQUÊTE, LE TRIBUNAL ET LA FIN
-Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. En arrivant à l'étage 3, le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la dernière Porte, il joue Melchisédech, qui prend des cartes propres au héros qu'il possède : battez-le, ou tombez tous.
+Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé, de fausses. À la fin de chaque étage, après la Porte, le tribunal : démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.
 
