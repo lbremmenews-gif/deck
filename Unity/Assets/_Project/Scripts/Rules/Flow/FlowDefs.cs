@@ -56,7 +56,7 @@ namespace Deck.Rules.Flow
         Buy = 9,          // a = index de l'article ; b = index de la carte du deck si l'article en demande une ; « Le Grand Oubli » : pts = les places des cartes gardées
         HotelReady = 10,
         Accuse = 11,      // a = joueur accusé, -1 pour s'abstenir
-        BossPlay = 12,    // combat final, celui qui tient Melchisédech : a = index dans sa main, b = héros visé (id d'unité), c = 1 pour face cachée
+        BossPlay = 12,    // combat final, celui qui tient Melchisédech : a = index dans sa main, b = héros visé (id d'unité), c = ancien « face cachée », ignoré depuis le 18 décembre
         BossCommit = 13,  // Melchisédech a fini d'annoncer
         Hammer = 14,      // le porteur du Marteau : a = joueur puni, b = 0 saisie, 1 confiscation, 2 bâillon
         SecretBuy = 15,   // possédé : a = index dans sa boutique secrète

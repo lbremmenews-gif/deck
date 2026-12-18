@@ -490,7 +490,7 @@ Un portemanteau au milieu du chemin, un fez rouge à gland noir, une étiquette 
 
 | Au combat final, le porteur est | Effet | Poids mesuré (robots) |
 |---|---|---|
-| **À la table** (loyal) | Chaque héros commence avec 1 énergie et 1 carte de plus au premier tour. Le porteur lit les cartes que Melchisédech pose face cachée, comme le Hibou. | La table gagne le combat final 8 fois de plus sur 100. |
+| **À la table** (loyal) | Chaque héros commence avec 1 énergie et 1 carte de plus au premier tour. | La table gagne le combat final 8 fois de plus sur 100. |
 | **Sur la chaise haute** (possédé) | Melchisédech a 20 % de PV en plus, 1 énergie de plus au premier tour, et 2 cartes « La Poignée de Main » dans son deck (coût 1 : chaque héros a 1 énergie de moins à son prochain tour ; Mue). | La table gagne le combat final 14 fois de moins sur 100. |
 
 Le mauvais côté pèse plus lourd, exprès : trois joueurs sur quatre sont loyaux, donc coiffer au hasard est le plus souvent un bon pari, et il faut que l'erreur coûte assez pour que la discussion vaille la peine. À l'entrée dans la Salle du Trône, le fez est révélé avec les autres bonus : « la table l'a posé sur la tête du possédé », ou « il est resté loyal ».
@@ -572,7 +572,7 @@ Demande de Loïc : à la fin, le boss Melchisédech est joué par le traître.
 **Comment il joue.** Melchisédech a son propre deck, 3 énergies par tour et une main de 5 cartes, comme un héros. La différence : il joue **avant** la table.
 
 1. Il pose ses cartes. Chacune devient une intention que les héros lisent : « Petite Main sur le Rat : 12 ».
-2. Une carte par tour peut être posée **face cachée**. Seul le Hibou la voit. À lui de le dire, et à la table de le croire.
+2. Tout ce qu'il pose se voit. (Jusqu'au 18 décembre, une carte par tour pouvait être posée face cachée ; Loïc l'a retiré en le jouant : « je veux pas de ça ». `Balance.BossHiddenPerTurn = 0`.)
 3. La table joue son tour en sachant ce qui arrive : se protéger, provoquer avec le Crapaud, ou tout miser sur l'attaque.
 4. Les cartes de Melchisédech s'appliquent.
 
@@ -601,8 +601,8 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 | Crapaud | L'Enclume du Crapaud | 2 | 14 dégâts à un héros. +1 Force pour tout le combat. | 1 |
 | Rat | Les Doigts du Rat | 1 | Vole toute l'Armure d'un héros. | 2 |
 | Rat | La Dette du Rat | 1 | 10 Gage sur un héros : dès que ses PV descendent à son Gage, il tombe. | 1 |
-| Hibou | Les Serres du Hibou | 1 | 10 dégâts à un héros. Le double si elle est posée face cachée. | 2 |
-| Hibou | Les Yeux du Hibou | 0 | Ce tour, toutes ses cartes sont posées face cachée. | 1 |
+| Hibou | Les Serres du Hibou | 1 | 10 dégâts à un héros. Le double s'il n'a pas d'Armure. | 2 |
+| Hibou | Les Yeux du Hibou | 0 | Chaque héros perd 6 Armure (juste avant les coups posés après elle). | 1 |
 | Serpent | La Langue du Serpent | 1 | 3 Brûlures sur chaque héros. | 2 |
 | Serpent | Le Souffle du Serpent | 1 | Double les Brûlures de chaque héros. | 1 |
 | Poisson | La Bulle du Poisson | 1 | Une bulle de 18 sur un héros : elle éclate à la fin de son prochain tour. | 2 |
@@ -624,7 +624,7 @@ Les dégâts suivent la force de Melchisédech, comme ses autres cartes. Les ét
 | **Dîme restante** | Ce qu'il n'a pas dépensé. | +1 % de PV par Dîme. |
 | **Le Fez** | La table l'a posé sur sa tête et il le porte encore (section 8). | +20 % de PV, 1 énergie de plus au premier tour, 2 cartes « La Poignée de Main ». |
 
-La table peut elle aussi entrer avec un bonus : si le porteur du Fez est resté loyal, chaque héros commence avec 1 énergie et 1 carte de plus, et le porteur lit les cartes face cachée.
+La table peut elle aussi entrer avec un bonus : si le porteur du Fez est resté loyal, chaque héros commence avec 1 énergie et 1 carte de plus.
 
 Démasquer le possédé affaiblit donc directement le combat final. Sur 773 combats finaux simulés (partie courte) :
 

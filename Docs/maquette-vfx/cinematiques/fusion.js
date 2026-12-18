@@ -64,7 +64,7 @@
       under: lev => { [[234, 636], [278, 638]].forEach(f => tri([f[0] - 14, f[1] + 8], [f[0], f[1] - 12], [f[0] + 14, f[1] + 8], D.YELLOW, 4)); },
       weapon: () => A.staffHeld() },
     snake: { u: 3.0, at: [262, 398], col: D.BLUE, noArms: true,
-      neck: (o, lunge) => [[4, 8], [-12 - lunge * 2, -6], [-15 + lunge * 2, -22], [-3 + lunge * 8, -34], [12 + lunge * 14, -36 - lunge * 2]],
+      neck: (o, lunge) => [[11, 10], [0 - lunge * 2, -5], [-10 + lunge * 2, -21], [-3 + lunge * 8, -34], [12 + lunge * 14, -36 - lunge * 2]],
       head: (o, P) => A.headSnake(pose(o, P), D, 560),
       rise: 16, noShoes: true,
       // la suite de son corps sort de sous la robe, à la verticale, et s'effile jusqu'au sol
