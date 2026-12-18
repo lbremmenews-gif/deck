@@ -2307,6 +2307,9 @@ namespace Deck.UI
                 _c.SelectSeat(me);
                 Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
                 for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen || Screen.TrophyOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); } // le trophée de la Révélation (6 s) passe aussi par-dessus tout
+                // depuis le tribunal à chaque fin d'étage (14 déc.), Melchisédech a pu changer d'hôte avant le Christ : sa cinématique est passée,
+                // et si le nouvel hôte est mon siège, « le sort est tombé sur toi » couvrait la chambre (clics perdus au 1er passage) : « j'accepte »
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
                 Check(Screen.DebugChristOn && Screen.DebugSceneId == "christ" && Screen.DebugSceneObjets == 2, "le Christ cosmique reçoit dans sa chambre, en plein écran, deux réponses à cliquer (" + Screen.DebugSceneObjets + ")");
                 SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
@@ -2326,7 +2329,10 @@ namespace Deck.UI
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info, 400))
                 {
                     _c.SelectSeat(me);
-                    Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                    Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                    for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
                     Check(Screen.DebugChristInfo, "le compte rendu se lit dans la chambre");
                     Check(Screen.DebugChristPrivate.Contains("lucarne"), "par la lucarne, je lis la vraie distance, moi seul (« " + Screen.DebugChristPrivate + " »)");
                     Check(View(me).flow.grid.announces.Any(a => a.by == -3), "ma distance « sûre, toi seul » s'inscrit sur ma carte");
@@ -2870,6 +2876,9 @@ namespace Deck.UI
             }
             if (moving)
             {
+                // robots coupés jusqu'à la fin des sabotages : avec « le Chef tranche », un Chef robot part dès la phase de marche, et le possédé
+                // n'avait plus le temps de saboter ni de troubler la boule (1er passage du tribunal à chaque étage, 14 déc. : 2 faux échecs)
+                bool botsMove = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
                 // le vote de direction vu par un joueur loyal qui n'est pas le Chef, puis par le Chef (après au moins un pas : le chemin en agrafes)
                 {
                     var gv = View(me).flow.grid;
@@ -3007,6 +3016,7 @@ namespace Deck.UI
                     _c.botsForOtherSeats = botsWere;
                 }
                 else Check(false, "lot V : « Troubler la boule » n'est pas proposé au possédé pendant la marche");
+                _c.botsForOtherSeats = botsMove;
                 _c.SelectSeat(me);
             }
             else Debug.Log("[CLIC] lot V : pas de phase de marche pour le possédé (fin " + _c.Over + ", phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ")");
