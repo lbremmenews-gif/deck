@@ -275,7 +275,7 @@ namespace Deck.Rules.Arcana
             ArcanaCard don = Card(c, K, PC, "benediction", "don", "Don", 1, P, Aim.Other, "Un allié gagne {0} énergie. Mue.", F(Op.Energy, 2));
             don.Accord = true; don.Exhaust = true;
             Card(c, K, PC, "benediction", "prendre_sur_soi", "Prendre sur Soi", 1, P, Aim.Other, "Retire les Malédictions de la main d'un allié. {1} Armure, +5 par carte retirée.", F(Op.TakeCurses), new Fx { Op = Op.Armor, Amount = 6, Sel = Sel.Self, Scale = Scale.Counted, Per = 5 }).Accord = true;
-            Card(c, K, R, "benediction", "denier_du_culte", "Denier du Culte", 1, P, Aim.None, "TOUS les héros gagnent {0} Armure, +2 par point de Dîme.", new Fx { Op = Op.Armor, Amount = 4, Sel = Sel.AllHeroes, Scale = Scale.Dime, Per = 2 }).Accord = true;
+            Card(c, K, R, "benediction", "denier_du_culte", "Denier du Culte", 1, P, Aim.None, "TOUS les héros gagnent {0} Armure, +1 par carte que toute la table a jouée ce tour.", new Fx { Op = Op.Armor, Amount = 4, Sel = Sel.AllHeroes, Scale = Scale.TablePlayed, Per = 1 }).Accord = true;
             // Demande de Loïc du 10 décembre : la carte rare du Hibou qui relève un héros tombé, une fois par combat, absente du jeu de départ.
             ArcanaCard eo = Card(c, K, R, "benediction", "extreme_onction", "Extrême-Onction", 2, P, Aim.Ally, "Veille. Relève un héros tombé avec 30 % de ses PV. Mue.", Fixed(F(Op.Revive, 30)));
             eo.Exhaust = true; eo.Retain = true; eo.Accord = true;

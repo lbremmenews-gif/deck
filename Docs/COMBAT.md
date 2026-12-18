@@ -907,7 +907,7 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | Chandelier | 1 | Pouvoir | Rare | Au début de ton tour, si tu as gardé 2 cartes Veille ou plus : +1 énergie. | Coûte 0 énergie au lieu de 1. |
 | Veillée aux Chandelles | 1 | Pouvoir | Rare | À la fin de ton tour : 2 dégâts à TOUS les anges par carte Veille en main. | À la fin de ton tour : 3 dégâts à TOUS les anges par carte Veille en main. |
 | Procession 🤝 | 2 | Parade | Rare | Veille. TOUS les héros gagnent 5 Armure, +2 par tour passé dans ta main. | Veille. TOUS les héros gagnent 7 Armure, +2 par tour passé dans ta main. |
-| Denier du Culte 🤝 | 1 | Parade | Rare | TOUS les héros gagnent 4 Armure, +2 par point de Dîme. | TOUS les héros gagnent 6 Armure, +2 par point de Dîme. |
+| Denier du Culte 🤝 | 1 | Parade | Rare | TOUS les héros gagnent 4 Armure, +1 par carte que toute la table a jouée ce tour. | TOUS les héros gagnent 6 Armure, +1 par carte que toute la table a jouée ce tour. |
 | Extrême-Onction 🤝 | 2 | Parade | Rare | Veille. Relève un héros tombé avec 30 % de ses PV. Mue. | Coûte 1 énergie au lieu de 2. |
 | Ferveur 🤝 | 2 | Parade | Rare | Un allié gagne 3 Force pour le combat. Mue. | Un allié gagne 4 Force pour le combat. Mue. |
 | Silence dans les Rangs 🤝 | 1 | Parade | Rare | Les Voix du possédé se taisent jusqu'au prochain tour. TOUS les héros gagnent 5 Armure. Mue. | Les Voix du possédé se taisent jusqu'au prochain tour. TOUS les héros gagnent 7 Armure. Mue. |

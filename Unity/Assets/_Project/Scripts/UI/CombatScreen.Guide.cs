@@ -135,7 +135,7 @@ namespace Deck.UI
                     return First(f.reward.packSize > 1 ? "paquets" : "souvenir");
                 case F.FlowPhase.Event:
                     if (f.evt == null || f.evt.stage != 0) return null;
-                    return First(f.evt.canSpoil && !f.evt.spoil ? "possede_gacher" : null, f.evt.myVote == -2 ? "evenement" : null);
+                    return First(f.evt.canSpoil && !f.evt.spoil ? (f.eyesOn ? "possede_gacher_yeux" : "possede_gacher") : null, f.evt.myVote == -2 ? "evenement" : null);
                 case F.FlowPhase.Hotel:
                     if (f.hotel == null || f.hotel.ready) return null;
                     bool slot = f.hotel.slot != null && f.hotel.slot.open, devil = f.hotel.devil != null && f.hotel.devil.open;

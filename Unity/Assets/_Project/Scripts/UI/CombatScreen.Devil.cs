@@ -12,7 +12,7 @@ namespace Deck.UI
     /// Le Diable de la chambre 145 (demande de Loïc du 12 décembre : « un personnage qui, en échange d'une grosse somme d'argent, permet de devenir
     /// traître à la place du traître […] le diable, qui sort d'une des portes en faisant pssst… » ; règles : Rules/Flow/ArcanaGame.Devil.cs).
     /// Dans le hall : une porte de trop, la 145, sur le mur à gauche du couloir « CHAMBRES 101 À 144 ». Elle n'est là que les fois où le Diable passe
-    /// (pas au dernier étage). Il passe la tête par l'entrebâillement, une main fait « viens », une bulle dit « Pssst… ». Un clic : sa chambre (_hotelView 4).
+    /// (à tous les étages, le dernier compris depuis le 18 décembre). Il passe la tête par l'entrebâillement, une main fait « viens », une bulle dit « Pssst… ». Un clic : sa chambre (_hotelView 4).
     /// Dans la chambre : sa carte (arcane CXLV), le contrat accroché au-dessus du pupitre (le prix écrit dessus), sa réplique, ce que ça fait en clair,
     /// et SIGNER (deux clics : le premier demande « vraiment ? »). Signer lance le film du pacte de celui qui signe (GreyboxUI.Films.cs), puis la possession
     /// et son rôle ; toute la table voit l'autre film en quittant l'hôtel. L'ancien possédé l'apprend à l'oreille (ligne privée « diable »).

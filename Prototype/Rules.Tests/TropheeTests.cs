@@ -123,6 +123,9 @@ namespace Deck.Rules.Tests
             {
                 Assert.Equal(round, k.Round);
                 for (int i = 0; i < 3; i++) Assert.Equal(Cat.Balance.Energy + 1, k.Hero(i).Energy);
+                // l'écran : « 4/4 » en début de tour, puis « 0/4 » une fois tout dépensé (et pas « 0/3 », retour de Loïc du 18 décembre)
+                Assert.Equal(Cat.Balance.Energy + 1, k.ViewFor(0).EnergyMax);
+                Assert.Equal(Cat.Balance.Energy, k.ViewFor(3).EnergyMax);
                 Assert.Equal(Cat.Balance.Energy, k.Hero(3).Energy);     // le vaincu n'a rien
                 foreach (FoeUnit f in k.Foes) f.Intent = new Move { Op = MoveOp.Armor, Amount = 0 };
                 for (int i = 0; i < 4; i++) k.EndTurn(i);

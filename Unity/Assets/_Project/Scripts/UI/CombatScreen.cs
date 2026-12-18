@@ -1195,6 +1195,7 @@ namespace Deck.UI
             }
             _handOrder = order;
             for (int i = 0; i < order.Count; i++) order[i].order = i;
+            DebugCostInks.Clear();
             foreach (CardW c in order) ApplyPlayable(c);
             if (!animate) foreach (CardW c in order) { HandTarget(c, out c.pos, out c.rot, out c.scale); }
         }
@@ -1222,16 +1223,24 @@ namespace Deck.UI
 
         private static bool CardChanged(CardView a, CardView b) => a.cost != b.cost || a.name != b.name || a.text != b.text || a.cardClass != b.cardClass;
 
+        /// <summary>Les encres du coût sur la pastille dorée du cadre (or 0xe0ac35) : toutes sombres, pour rester lisibles dessus.</summary>
+        private static readonly Color CostUp = UiKit.Hex(0x1f3f86), CostDown = UiKit.Hex(0x1f5a2c), CostNo = UiKit.Hex(0xa3200f);
+        /// <summary>Pour le test : l'encre du coût de chaque carte de la main (par numéro de carte).</summary>
+        public readonly Dictionary<int, Color> DebugCostInks = new Dictionary<int, Color>();
+
         private void ApplyPlayable(CardW c)
         {
             bool ok = c.data.playable;
             c.frame.color = ok ? Color.white : new Color(0.66f, 0.64f, 0.62f, 1f);
-            // Coût changé en combat (tampon « REFUSÉ », Étiquette, Chariot…) : vert s'il baisse, ocre s'il monte ; la bulle du survol dit pourquoi.
+            // Coût changé en combat (tampon « REFUSÉ », Étiquette, Chariot…) : vert sombre s'il baisse, bleu s'il monte ; la bulle du survol dit pourquoi.
             // Retour des bêta-testeurs du 9 déc. : « des prix en énergie parfois ne sont pas fixes, ce n'est pas expliqué ».
+            // Loïc, 18 décembre : « parfois certaines cartes ne montrent pas le coût ». Le coût monté s'écrivait en ocre sur la pastille dorée
+            // du cadre : on ne le voyait plus. Les trois encres se lisent maintenant sur l'or (bleu, vert sombre, rouge sombre).
             Deck.Rules.Flow.CardV meta = FlowCard(c.data.instanceId);
             int printed = meta != null ? meta.baseCost : -1;
-            Color col = printed < 0 || c.data.cost == printed ? UiKit.Ink : (c.data.cost < printed ? UiKit.Green : UiKit.Ochre);
-            c.cost.color = ok ? col : UiKit.Red;
+            Color col = printed < 0 || c.data.cost == printed ? UiKit.Ink : (c.data.cost < printed ? CostDown : CostUp);
+            c.cost.color = ok ? col : CostNo;
+            DebugCostInks[c.data.instanceId] = c.cost.color;
         }
 
         private CardW NewCard(CardView cv)
@@ -2208,7 +2217,7 @@ namespace Deck.UI
             }
             if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
             ShowBlock(uw);
-            if (uw.mine && !OverScreen && _hpTopT != null && uw.shownHp >= 0) _hpTopT.text = uw.shownHp + "/" + uw.maxHp;
+            if (uw.mine && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
             if (uw.hero && !uw.mine && before != uw.shownHp && _v != null) { _othersSig = "?"; DrawOthers(_v); } // la colonne des autres suit aussi
             if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;
         }
@@ -2237,6 +2246,9 @@ namespace Deck.UI
             => _unitsById.TryGetValue(unitId, out UnitW uw) ? (uw.shownHp, uw.deferredHp, uw.pendingHits) : (-1, -1, 0);
 
         /// <summary>La vie montrée d'une carte de héros (colonne des autres) : celle d'avant les coups encore en route.</summary>
+        /// <summary>Pour le test : la vie écrite sur la carte de cette unité en ce moment.</summary>
+        public int DebugShownHp(int unitId, int hp) => ShownHpOf(unitId, hp);
+
         private int ShownHpOf(int unitId, int hp)
             => _unitsById.TryGetValue(unitId, out UnitW uw) && uw.shownHp >= 0 && (uw.deferredHp >= 0 || _holdHp.Contains(unitId)) ? uw.shownHp : hp;
 
@@ -2538,6 +2550,9 @@ namespace Deck.UI
             float sq = Step(now - uw.squashStart); // écrasée par le coup : 1,07 × 0,92, une image et demie
             float sx = 1f, sy = 1f;
             if (sq >= 0f && sq < uw.squashLife) { float b = 1f - sq / uw.squashLife; sx = 1f + uw.squashX * b; sy = 1f + uw.squashY * b; }
+            // une carte qui agit (1,06) et se fait écraser au même instant (× 1,07) passait à 1,134 : la largeur ne dépasse jamais 1,08
+            // (échec de minutage du clic complet du 18 décembre ; la règle « une carte grossit à peine » tient aussi dans ce cas)
+            if (s * sx > 1.08f && s <= 1.08f) sx = 1.08f / s;
             uw.body.localScale = new Vector3(s * sx, s * sy, 1f);
             DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * sx * uw.root.localScale.x);
         }

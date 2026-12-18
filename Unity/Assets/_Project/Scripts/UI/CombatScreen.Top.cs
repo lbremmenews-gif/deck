@@ -159,11 +159,22 @@ namespace Deck.UI
             if (s != null) _signImg.sprite = s;
         }
 
+        /// <summary>Pour le test : la vie écrite dans la barre du haut au dernier dessin.</summary>
+        public int DebugTopHp = -1;
+
         private void UpdateFlowBanner(PlayerView v)
         {
             F.FlowView f = v.flow;
             SetSign(f.classId);
-            _hpTopT.text = f.hp + "/" + f.maxHp;
+            // En combat, la vie du haut est celle de MON héros dans ce combat, comme sur sa carte et dans la colonne des autres joueurs
+            // (retour de Loïc du 18 décembre, capture en ligne : 66/66 en haut, 60/66 sur la carte). f.hp est la vie rangée entre deux
+            // combats : elle ne bouge qu'à la fin du combat.
+            int topHp = f.hp, topMax = f.maxHp;
+            if (v.phase == "Combat" && f.combat != null && f.combat.heroes != null)
+                foreach (F.HeroV h in f.combat.heroes)
+                    if (h.id == f.combat.myHero) { topHp = ShownHpOf(h.id, h.hp); topMax = h.maxHp; break; }
+            DebugTopHp = topHp;
+            _hpTopT.text = topHp + "/" + topMax;
             _goldT.text = f.gold.ToString();
             int thr = Mathf.Max(1, f.dimeMax);
             SetDime(f.dime / (float)thr);

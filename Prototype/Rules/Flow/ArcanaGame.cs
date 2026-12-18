@@ -1056,7 +1056,7 @@ namespace Deck.Rules.Flow
             _evLines.Clear();
             _evCard = null;
             _evBallot = Enumerable.Repeat(-2, N).ToArray();
-            if (secret) _ev = FlowContent.SecretEvent(Chapter);
+            if (secret) { _ev = FlowContent.SecretEvent(Chapter); if (EyesOn) EyesFix(_ev); }
             else
             {
                 List<string> pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();

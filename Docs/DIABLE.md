@@ -11,7 +11,7 @@ quelqu'un a pactisé avec le diable pour devenir traître à la place du traîtr
 
 - **Où** : dans le hall de chaque Carole Hotel, sur le mur à gauche du couloir « CHAMBRES 101 À 144 », une porte de trop : la **145**.
   Elle est entrouverte, une lueur rouge en sort ; un bouc noir passe la tête, une main fait « viens », une bulle dit « Pssst… ».
-  Elle n'est là que s'il y a un possédé, au moins trois joueurs, et **pas au dernier étage** (là-haut, la place est réservée).
+  Elle n'est là que s'il y a un possédé, au moins trois joueurs, à **tous les étages, le dernier compris** (demande de Loïc du 18 décembre ; avant : pas au dernier étage).
   Toute la table voit la même porte : sa présence ne dit rien. Qui l'ouvre le fait pour lui seul.
 - **Ce qu'il vend** : la place du possédé, **250 pièces** (une grosse somme : il faut économiser, ou toucher la cagnotte du Manchot,
   qui vaut exactement 250 pièces depuis le 13 décembre ; voir `Docs/MANCHOT.md`).

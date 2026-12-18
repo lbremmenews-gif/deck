@@ -358,6 +358,14 @@ namespace Deck.UI
                 }
                 if (!fastSeen) Debug.Log("[CLIC] (pas de coup d'ange pour essayer l'accélération)");
                 Check(Screen.DebugMaxUnitScale <= 1.081f, "aucune carte de la scène ne dépasse 1,08 (max " + Screen.DebugMaxUnitScale.ToString("0.000") + ")");
+                // Loïc, 18 décembre (capture en ligne : 66/66 en haut, 60/66 sur la carte) : la vie de la barre du haut suit celle de ma carte
+                yield return new WaitForSecondsRealtime(1.5f); Settle();
+                PlayerView pvTop = View(me);
+                var myTop = pvTop.phase == "Combat" && pvTop.flow?.combat != null ? pvTop.flow.combat.heroes.FirstOrDefault(h => h.id == pvTop.flow.combat.myHero) : null;
+                if (myTop != null) Check(Screen.DebugTopHp == Screen.DebugShownHp(myTop.id, myTop.hp), "la vie de la barre du haut est celle de ma carte (" + Screen.DebugTopHp + " en haut, " + Screen.DebugShownHp(myTop.id, myTop.hp) + " sur la carte)");
+                // Loïc, 18 décembre : « parfois certaines cartes ne montrent pas le coût » (coût monté écrit en ocre sur la pastille dorée)
+                if (Screen.DebugCostInks.Count > 0)
+                    Check(Screen.DebugCostInks.Values.All(k => 0.2126f * k.r + 0.7152f * k.g + 0.0722f * k.b < 0.4f), "le coût de chaque carte de ma main s'écrit d'une encre sombre, lisible sur la pastille dorée (" + Screen.DebugCostInks.Count + " cartes)");
             }
             else Check(false, "pas de combat trouvé");
 
@@ -6893,7 +6901,11 @@ namespace Deck.UI
             int loyal = _c.Authority.Players.FirstOrDefault(p => p != chief && p != poss);
             var gl = View(loyal).flow.grid;
             int conc = gl.cases.Count(c => c.kind == 18);
-            Check(conc == 2, "lot CF : deux Conclaves sur la carte du premier étage, vus d'un joueur qui n'est ni le Chef ni le possédé (" + conc + ")");
+            // Loïc, 18 décembre : « les conclaves doivent être cachés aux joueurs gentils » ; le possédé, qui voit toute la carte, les voit
+            int concPoss = poss >= 0 ? View(poss).flow.grid.cases.Count(c => c.kind == 18) : -1;
+            Check(conc == 0 && concPoss == 2, "lot CF : les deux Conclaves du premier étage sont cachés à un joueur qui n'est ni le Chef ni le possédé (" + conc + " vus), le possédé les voit (" + concPoss + ")");
+            // Loïc, 18 décembre : « pour se déplacer ça doit rester au vote », « enlève le truc pour contester »
+            Check(!g0.chiefDecides && !g0.contestOn && !gl.canContest, "lot CF : la direction se vote (le Chef ne tranche pas) et personne ne peut contester");
             _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_conclaves_sur_la_carte.png");
@@ -7021,9 +7033,11 @@ namespace Deck.UI
             System.Action restore = () =>
             {
                 Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; _c.botsForOtherSeats = bots0; Deck.Authority.ArcanaAuthority.BallTimer = timer0;
-                Deck.Authority.ArcanaAuthority.EyesMode = eyes0; _c.SelectSeat(me);
+                Deck.Authority.ArcanaAuthority.EyesMode = eyes0; Deck.Authority.ArcanaAuthority.OldChiefRules = false; _c.SelectSeat(me);
             };
             Deck.Authority.ArcanaAuthority.GrandMapMode = true; Deck.Authority.ArcanaAuthority.BallTimer = false;
+            // Loïc, 18 décembre : « Le Chef tranche » et « Je conteste ! » sont retirés du jeu ; ce lot garde leurs écrans à l'essai, avec l'enveloppe et les six coups
+            Deck.Authority.ArcanaAuthority.OldChiefRules = true;
             Deck.Authority.ArcanaAuthority.EyesMode = true;   // les six coups du possédé : les trois yeux et les quatre sabotages
             var missingArt = TrancheUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             if (Resources.Load<Texture2D>("Decors/enveloppe_couloir") == null) missingArt.Add("Decors/enveloppe_couloir");

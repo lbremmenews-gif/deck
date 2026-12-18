@@ -200,9 +200,17 @@ namespace Deck.UI
 
         private static float _flashAt = -10f, _flashLife = 0.2f, _flashAlpha;
 
-        /// <summary>Un éclair de couleur sur tout l'écran (crème pour un gros coup, rouge pour un héros qui tombe).</summary>
+        /// <summary>
+        /// Faux : plus aucun éclair plein écran. Retour de Loïc du 18 décembre, en jouant la bêta 7 : « le flash blanc dans l'écran dans
+        /// certains combats de monstre, il faut l'enlever », « les flashs c'est vraiment chiants ». Les secousses, les arrêts sur image
+        /// et les tampons restent ; seul l'écran ne clignote plus.
+        /// </summary>
+        public static bool Flashes = false;
+
+        /// <summary>Un éclair de couleur sur tout l'écran (crème pour un gros coup, rouge pour un héros qui tombe). Éteint : voir Flashes.</summary>
         public static void Flash(Color color, float alpha = 0.35f, float seconds = 0.22f)
         {
+            if (!Flashes) return;
             if (!Ready || Quiet) return;
             if (_flash == null)
             {

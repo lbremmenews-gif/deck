@@ -301,6 +301,10 @@ namespace Deck.Rules.Arcana
         // ---------- Vue par joueur ----------
 
         /// Ce qu'un joueur a le droit de voir : sa main, et seulement le nombre de cartes des autres.
+        /// L'énergie que ses reliques donnent à ce héros à chaque tour, sans condition (pas celles d'un tour sur trois).
+        public static int TurnEnergyOf(HeroUnit h) =>
+            h == null ? 0 : h.Relics.Sum(r => r.Effects.Where(e => e.Kind == RelicKind.TurnEnergy && e.Every <= 1).Sum(e => e.Amount));
+
         public PlayerView ViewFor(int player)
         {
             var v = new PlayerView { Player = player, Round = Round, Over = Over, Won = Won };
@@ -330,7 +334,9 @@ namespace Deck.Rules.Arcana
                 v.Heroes.Add(hv);
             }
             bool sees = player == BossPlayerId || (Hero(player) != null && Hero(player).Alive && Hero(player).Has(PassiveKind.RevealIntents));
-            v.EnergyMax = B.Energy; v.Announcing = Announcing;
+            // Le maximum affiché compte l'énergie qu'une relique donne à CHAQUE tour (Le Diable par la Queue, le Suaire…). Loïc, 18 décembre :
+            // « quand tu as tout dépensé ça met 0/3 au lieu de 0/4 ».
+            v.EnergyMax = B.Energy + TurnEnergyOf(Hero(player)); v.Announcing = Announcing;
             foreach (FoeUnit f in Foes)
             {
                 int linkHero = TraitLink(f, out string link);

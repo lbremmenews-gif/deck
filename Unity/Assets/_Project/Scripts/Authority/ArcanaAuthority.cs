@@ -39,6 +39,9 @@ namespace Deck.Authority
         public static bool CouncilScreens = true;
         /// Vrai (le jeu) : sur la grande carte, le possédé a les trois yeux de Melchisédech (FlowOptions.Eyes). Faux : l'ancien possédé.
         public static bool EyesMode = true;
+        /// Faux (le jeu, depuis les retours de Loïc du 18 décembre) : la direction se vote, personne ne conteste. Vrai : « Le Chef tranche » et
+        /// « Je conteste ! » du 13 décembre, gardés pour le lot TC du test au clic (leurs écrans existent toujours).
+        public static bool OldChiefRules = false;
         /// Le Bagage (phase 10, FlowView.bag) : le choix d'un bonus de départ avant le premier chemin. Tant que c'est false, chaque siège reçoit d'office le bagage que prendrait un robot.
         /// <summary>
         /// La grande carte (refonte décidée par Loïc le 8 décembre : plus de chapitres, une carte de 9 x 9 cases, départ au centre).
@@ -109,6 +112,7 @@ namespace Deck.Authority
         {
             FlowOptions opt = GrandMapMode ? FlowOptions.GrandMap() : full ? FlowOptions.Full() : FlowOptions.Short();
             opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
+            if (GrandMapMode && OldChiefRules && opt.Map != null) { opt.Map.ChiefDecides = true; opt.Map.Contest = true; }
             // Les trois yeux de Melchisédech (refonte du possédé, 13 décembre) remplacent le Conseil, la Dîme, les objectifs et les Voix sur la
             // grande carte. EyesMode faux : l'ancien possédé (le test au clic le garde pour ses lots écrits avant, sauf le lot YX des yeux).
             if (!EyesMode) opt.Eyes = false;
