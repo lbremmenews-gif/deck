@@ -318,6 +318,34 @@ namespace Deck.Rules.Flow
             }
         }
 
+        // ----- Les coups du révélé : le possédé révélé (forme démoniaque) frappe avec des coups à lui, plus gros que ceux du héros loyal -----
+        /// Demande de Loïc du 18 décembre : « chaque héros en mode révélé [doit avoir] des animations de combat plus spectaculaires
+        /// et propres à chaque héros ». Deux coups par héros (planches Resources/Hits/touche_revele_<nom>.png, 20 images, impact à l'image 6) :
+        /// le premier est son coup de tous les jours, le second (« le grand ») part sur ses cartes les plus typées ou sur un gros coup.
+        public static readonly string[] RevealedHitNames = { "rat_queue", "rat_eclipse", "crapaud_fleau", "crapaud_epee", "hibou_serres", "hibou_regard",
+            "serpent_gueule", "serpent_etreinte", "poisson_abysse", "poisson_maree", "chien_os", "chien_cerbere" };
+
+        /// À partir de ce nombre de dégâts en une touche, le révélé sort son grand coup, quelle que soit la carte.
+        public const int RevealedBigHit = 12;
+
+        /// Le coup démoniaque du révélé à la place du coup de héros « hit », ou "" pour garder le coup ordinaire : une marque (l'œil),
+        /// une blessure qui ne vient pas de la carte posée (cierge, souffle, morsures qui saignent : clé « vfx » connue de HitOfKey), une classe inconnue.
+        public static string RevealedHitOf(string classId, string hit, int amount, string vfx = "")
+        {
+            if (string.IsNullOrEmpty(hit) || hit == "presage" || hit == "assaut" || HitOfKey(vfx) != null) return "";
+            bool big = amount >= RevealedBigHit;
+            switch ((classId ?? "").ToLowerInvariant())
+            {
+                case ArcanaContent.Rat: return big || hit == "lancer" || hit == "feu" ? "rat_eclipse" : "rat_queue";
+                case ArcanaContent.Crapaud: return big || hit == "epee" || hit == "choc" ? "crapaud_epee" : "crapaud_fleau";
+                case ArcanaContent.Hibou: return big || hit == "lumiere" || hit == "feu" ? "hibou_regard" : "hibou_serres";
+                case ArcanaContent.Serpent: return big || hit == "venin" || hit == "feu" ? "serpent_etreinte" : "serpent_gueule";
+                case ArcanaContent.Poisson: return big || hit == "vague" ? "poisson_maree" : "poisson_abysse";
+                case ArcanaContent.Chien: return big || hit == "morsure" ? "chien_cerbere" : "chien_os";
+                default: return "";
+            }
+        }
+
         public static int PriceOf(ArcanaCard d)
         {
             switch (d.Rarity)
