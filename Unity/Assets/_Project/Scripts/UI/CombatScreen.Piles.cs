@@ -94,8 +94,15 @@ namespace Deck.UI
         private string ShadowOf(CardView cv)
         {
             Deck.Rules.Flow.CardV m = FlowCard(cv.instanceId);
-            return m == null ? "" : m.shadowText ?? "";
+            return m == null ? "" : (m.shadowFull ?? "") + "|" + (m.shadowText ?? "");
         }
+
+        /// <summary>L'encre du texte d'une carte réécrite en Ombre : un violet sombre, lisible sur le papier de la carte.</summary>
+        private static readonly Color ShadowInk = UiKit.Hex(0x4b2a7a);
+
+        /// <summary>Pour le test : cartes dessinées avec leur texte d'Ombre, et le dernier texte.</summary>
+        public int DebugShadowFaces;
+        public string DebugShadowFaceText = "";
 
         /// <summary>Le texte normal remonte un peu ; dessous, ce que la carte fait vraiment en Ombre, en violet ; liseré violet autour du cadre.</summary>
         private void ShadowLine(Transform frame, TextMeshProUGUI body, string shadow)
@@ -109,6 +116,12 @@ namespace Deck.UI
             s.enableAutoSizing = true; s.fontSizeMin = 14; s.fontSizeMax = 24;
             s.fontStyle = FontStyles.Italic;
             s.name = "En Ombre";
+            ShadowEdges(frame);
+        }
+
+        /// <summary>Le liseré violet autour du cadre d'une carte qui agit autrement en Ombre.</summary>
+        private void ShadowEdges(Transform frame)
+        {
             const float inset = 6f, th = 6f;
             float w = FaceW - inset * 2f, h = FaceH - inset * 2f;
             void Edge(float x, float y, float ew, float eh)

@@ -234,6 +234,35 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void En_Ombre_le_texte_entier_des_cartes_du_Hibou_est_reecrit_a_la_place_de_l_Armure()
+        {
+            // Loïc, 14 décembre : « que le texte sur les cartes change quand il passe en ombre, pas juste un texte écrit dessous »
+            ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            int aile = Give(k, 0, "aile_repliee"), pardon = Give(k, 0, "grand_pardon"), meche = Give(k, 0, "meche_noire"), aube = Give(k, 0, "aube"), onction = Give(k, 0, "onction");
+            var light = k.ViewFor(0).Heroes[0].Hand;
+            Assert.Null(light[aile].ShadowFull);
+            // Mèche Noire passe en Ombre avant son Armure : même en Lumière, son Armure part en dégâts
+            Assert.Equal("Passe en Ombre, puis 12 dégâts à un ange.", light[meche].ShadowFull);
+            h.Shadow = true;
+            var hand = k.ViewFor(0).Heroes[0].Hand;
+            Assert.Equal("7 dégâts à un ange.", hand[aile].ShadowFull);
+            Assert.Equal("12 dégâts à TOUS les anges. Efface toutes les Marques des anges.", hand[pardon].ShadowFull);
+            Assert.Null(hand[aube].ShadowFull);
+            Assert.StartsWith("9 dégâts à un ange.", hand[onction].ShadowFull);
+            // toutes les cartes du jeu qui changent en Ombre ont leur texte réécrit (sinon l'écran retombe sur la ligne violette)
+            var missed = new List<string>();
+            foreach (ArcanaCard d in Cat.Cards.Values.Where(c => c.Effects.Any(f => f.Op == Op.Armor || f.Op == Op.Heal)))
+            {
+                int i = Give(k, 0, d.Id);
+                CardView cv = k.ViewFor(0).Heroes[0].Hand[i];
+                if (cv.ShadowText == null) continue;
+                if (cv.ShadowFull == null || cv.ShadowFull.Contains("{") || !cv.ShadowFull.Contains("dégâts à")) missed.Add(d.Id + " : " + d.Text);
+            }
+            Assert.True(missed.Count == 0, "textes non réécrits en Ombre : " + string.Join(" ; ", missed));
+        }
+
+        [Fact]
         public void Le_Hibou_reste_en_Ombre_jusqu_a_ce_qu_une_carte_le_ramene_et_le_retour_protege_la_table()
         {
             ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);

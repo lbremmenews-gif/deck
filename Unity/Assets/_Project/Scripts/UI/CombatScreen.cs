@@ -1305,16 +1305,21 @@ namespace Deck.UI
                 TextMeshProUGUI pk = Txt(frame.transform, "+ une carte de ta main", 15, UiKit.Hex(0x6f6559), false, TextAlignmentOptions.Center);
                 Local(pk.rectTransform, 0, 556 - 300, 300, 22);
             }
+            // Le Hibou en Ombre (Loïc, 14 décembre : « que le texte sur les cartes change quand il passe en ombre, pas juste un texte écrit
+            // dessous ») : le texte entier de la carte tel qu'elle agit (Armure et soins réécrits en dégâts), à l'encre violette, à sa place
+            bool shadowFull = meta != null && !string.IsNullOrEmpty(meta.shadowFull);
+            if (shadowFull) text = meta.shadowFull;
             string bodyRich = BoldKeywords(text ?? "");
             if (_cardTextFont != null && _cardInitialFont != null) bodyRich = WithInitial(bodyRich);
-            TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, shadowFull ? ShadowInk : UiKit.Ink, false, TextAlignmentOptions.Center);
             if (_cardTextFont != null) body.font = _cardTextFont;
             if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
             // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
             body.enableAutoSizing = true; body.fontSizeMin = _cardTextFont != null ? 19 : 17; body.fontSizeMax = _cardTextFont != null ? 33 : 30;
-            if (meta != null && !string.IsNullOrEmpty(meta.shadowText)) ShadowLine(frame.transform, body, meta.shadowText);
+            if (shadowFull) { ShadowEdges(frame.transform); DebugShadowFaces++; DebugShadowFaceText = text; }
+            else if (meta != null && !string.IsNullOrEmpty(meta.shadowText)) ShadowLine(frame.transform, body, meta.shadowText);   // repli : une phrase que les règles n'ont pas su réécrire
             return root;
         }
 

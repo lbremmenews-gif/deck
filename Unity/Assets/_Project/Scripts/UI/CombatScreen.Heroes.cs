@@ -159,9 +159,115 @@ namespace Deck.UI
             DebugStartMarks++; DebugStartMarkAt = k;
         }
 
+        // ------------------------------------------------------------------ Le halo d'ombre du Hibou
+        // Loïc, 14 décembre : « j'aimerais bien aussi que le hibou ait un halo d'ombre autour de sa carte quand il passe en ombre ».
+        // Tant que le Hibou est en Ombre, une nappe d'encre violet-noir déborde de sa carte et des volutes de fumée en montent
+        // (Resources/Ui/ombre_halo, ombre_volutes : Docs/maquette-vfx/cinematiques/ombre.js). Le halo vit dans la couche « Encre derrière
+        // les cartes » : il passe sous toutes les cartes (ses flancs ne couvrent jamais un voisin) et suit la carte du Hibou à chaque image
+        // (coups, secousses, chute). Il ne se refait pas à chaque dessin : la respiration et la fumée continuent sans à-coup.
+        // Les cartes voisines ne sont qu'à 16 px : la nappe se verrait peu. Le « bord d'Ombre » (Ui/ombre_bord) ronge donc aussi le bord de
+        // la carte elle-même, DEVANT elle mais sous la pastille du tour, les plumes et les cierges, sans jamais sortir de la carte
+        // (la surbrillance jaune reste entière).
+
+        private readonly System.Collections.Generic.Dictionary<int, RectTransform> _shadowHalos = new System.Collections.Generic.Dictionary<int, RectTransform>();
+
+        /// <summary>Pour le test : halos d'ombre posés, et la dernière opacité des volutes (0 à 1).</summary>
+        public int DebugShadowHalos => _shadowHalos.Count(kv => kv.Value != null);
+        public float DebugShadowHaloAlpha = -1f;
+
+        private void ShadowHalo(UnitW uw, bool on)
+        {
+            _shadowHalos.TryGetValue(uw.id, out RectTransform old);
+            string tag = "Halo d'Ombre " + (uw.body != null ? uw.body.GetInstanceID() : 0);
+            if (!on || _back == null || uw.body == null)
+            {
+                if (old != null) DestroyNow(old.gameObject);
+                _shadowHalos.Remove(uw.id);
+                return;
+            }
+            if (old != null && old.name == tag) return;   // déjà là, sous cette carte : l'animation continue
+            if (old != null) DestroyNow(old.gameObject);
+            RectTransform holder = UiKit.Rect(tag, _back);
+            holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 0.5f);
+            holder.pivot = new Vector2(0.5f, 0.5f);
+            holder.sizeDelta = new Vector2(uw.w, uw.h);
+            holder.position = uw.body.position;
+            // l'image : 560 × 760 pour une carte de 300 × 469, son centre 5,2 % de la carte plus haut (la fumée monte)
+            float hw = uw.w * 1.867f, hh = uw.h * 1.62f, hy = -uw.h * 0.052f;
+            Image halo = Img(holder, "ombre_halo", "Nappe");
+            if (halo.sprite == null) { DestroyNow(holder.gameObject); _shadowHalos.Remove(uw.id); return; }
+            halo.raycastTarget = false;
+            Local(halo.rectTransform, 0f, hy, hw, hh);
+            var smoke = new Image[2];
+            var basePos = new Vector2[2];
+            for (int k = 0; k < 2; k++)
+            {
+                smoke[k] = Img(holder, "ombre_volutes", k == 0 ? "Volutes" : "Volutes retournées");
+                smoke[k].raycastTarget = false;
+                Local(smoke[k].rectTransform, 0f, hy, hw, hh);
+                if (k == 1) smoke[k].rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+                basePos[k] = smoke[k].rectTransform.anchoredPosition;
+                if (smoke[k].sprite == null) smoke[k].enabled = false;
+            }
+            _shadowHalos[uw.id] = holder;
+            RectTransform body = uw.body;
+            float seed = uw.id * 0.731f;
+            _fezAnim.Add(now =>
+            {
+                if (holder == null) return false;
+                if (body == null) { DestroyNow(holder.gameObject); return false; }
+                holder.position = body.position;
+                holder.rotation = body.rotation;
+                float t = now + seed;
+                // la nappe respire (4,8 s), sans jamais s'éteindre
+                float b = Mathf.Sin(t * 1.31f);
+                halo.color = new Color(1f, 1f, 1f, 0.8f + 0.14f * b);
+                float sc = 1f + 0.022f * b;
+                halo.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                // deux fumées qui montent de 22 px en 3,4 s, l'une une demi-période après l'autre ; l'opacité suit un demi-sinus :
+                // nulle au début et à la fin du tour, la boucle ne saute pas
+                for (int k = 0; k < 2; k++)
+                {
+                    if (smoke[k] == null) continue;
+                    float p = Mathf.Repeat(t / 3.4f + k * 0.5f, 1f);
+                    float a = Mathf.Sin(p * Mathf.PI);
+                    smoke[k].color = new Color(1f, 1f, 1f, 0.92f * a);
+                    smoke[k].rectTransform.anchoredPosition = basePos[k] + new Vector2(0f, 22f * p);
+                    float sy = 1f + 0.05f * p;
+                    smoke[k].rectTransform.localScale = new Vector3(k == 1 ? -1f : 1f, sy, 1f);
+                    if (k == 0) DebugShadowHaloAlpha = a;
+                }
+                return true;
+            });
+        }
+
+        /// <summary>Pour le test : bords d'Ombre posés sur une carte de héros au dernier dessin.</summary>
+        public int DebugShadowBorders;
+
+        private void ShadowBorder(UnitW uw, bool on)
+        {
+            DestroyChildren(uw.body, "Bord d'Ombre");
+            if (!on || uw.body == null || uw.card == null) return;
+            Image b = Img(uw.body, "ombre_bord", "Bord d'Ombre");
+            if (b.sprite == null) { DestroyNow(b.gameObject); return; }
+            b.raycastTarget = false;
+            Local(b.rectTransform, 0f, 0f, uw.w * 460f / 384f, uw.h * 680f / 600f);
+            // juste au-dessus de la carte : la pastille du tour et les atours (plumes, cierges, nom) passent devant
+            b.rectTransform.SetSiblingIndex(uw.card.transform.GetSiblingIndex() + 1);
+            DebugShadowBorders++;
+            float seed = uw.id * 0.731f;
+            _fezAnim.Add(now =>
+            {
+                if (b == null) return false;
+                float s = Mathf.Sin((now + seed) * 1.31f);   // le même souffle que la nappe
+                b.color = new Color(1f, 1f, 1f, 0.86f + 0.12f * s);
+                return true;
+            });
+        }
+
         private void FlowHeroes(F.FlowView f)
         {
-            DebugTornCards = 0; DebugStartMarks = 0; DebugStartMarkAt = -1f;
+            DebugTornCards = 0; DebugStartMarks = 0; DebugStartMarkAt = -1f; DebugShadowBorders = 0;
             if (f == null || f.combat == null) return;
             foreach (F.HeroV h in f.combat.heroes)
             {
@@ -174,6 +280,8 @@ namespace Deck.UI
                 deco.sizeDelta = new Vector2(uw.w, uw.h);
                 float top = -uw.h * 0.5f;
                 string cls = (h.classId ?? "").ToLowerInvariant();
+                ShadowHalo(uw, cls == "hibou" && h.shadow && h.alive);
+                ShadowBorder(uw, cls == "hibou" && h.shadow && h.alive);
                 // en ligne, chacun a son nom : une petite étiquette en haut de la carte dit quel joueur tient cette bête
                 if (!string.IsNullOrEmpty(h.name) && h.name != Deck.Authority.ArcanaAuthority.HeroLabel(cls))
                 {

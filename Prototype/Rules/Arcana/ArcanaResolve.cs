@@ -320,7 +320,7 @@ namespace Deck.Rules.Arcana
                 {
                     hv.Hand = h.Hand.Select(c => new CardView
                     {
-                        Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), PrintedCost = c.Def.CostX ? CostOf(h, c) : PrintedCost(c), CostWhy = CostNote(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
+                        Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), PrintedCost = c.Def.CostX ? CostOf(h, c) : PrintedCost(c), CostWhy = CostNote(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c), ShadowFull = ArcanaText.ShadowDescribe(this, h, c),
                         Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = c.Def.Aim,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
@@ -486,6 +486,8 @@ namespace Deck.Rules.Arcana
         public string Style;
         /// Hibou en Ombre : ce que la carte fait à la place de son Armure ou de ses soins. Null sinon.
         public string ShadowText;
+        /// Hibou en Ombre : le texte entier de la carte tel qu'elle agit (Armure et soins réécrits en dégâts). Null si rien ne change.
+        public string ShadowFull;
     }
 
     public sealed class FoeView
@@ -534,6 +536,55 @@ namespace Deck.Rules.Arcana
             if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
             // La mention ne s'écrit plus qu'en un mot, expliqué dans sa bulle (FlowGlossary) : le texte des cartes se met à la taille de sa
             // case, et une mention entière la remplissait jusqu'à l'œil du bas (vu sur le PC le 13 décembre avec « Marquée » sur Aile Repliée).
+            if (c.Mention != null) s += " [" + c.Mention.Name + "]";
+            return s;
+        }
+
+        /// Le texte entier de la carte tel qu'elle agit quand le Hibou est en Ombre (demande de Loïc du 14 décembre : « que le texte sur
+        /// les cartes change quand il passe en ombre, pas juste un texte écrit dessous ») : chaque Armure ou soin qui devient des dégâts est
+        /// réécrit à sa place (« Un héros gagne 8 Armure. » devient « 8 dégâts à un ange. »), le reste ne bouge pas. Suit les changements de
+        /// forme de la carte elle-même, comme ShadowNote. Null si rien ne change, ou si une phrase n'a pas pu être réécrite (l'écran garde
+        /// alors la ligne de ShadowNote sous le texte normal).
+        public static string ShadowDescribe(ArcanaCombat k, HeroUnit h, CardInst c)
+        {
+            if (k == null || h == null || c == null || c.Def == null) return null;
+            bool shadow = h.Shadow;
+            string s = c.Def.Text ?? "";
+            var turned = new HashSet<int>();
+            for (int i = 0; i < c.Def.Effects.Count; i++)
+            {
+                Fx fx = c.Def.Effects[i];
+                if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
+                if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
+                bool all = fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe);
+                string ph = System.Text.RegularExpressions.Regex.Escape("{" + i + "}");
+                string dmg = "{" + i + "} dégâts à " + (all ? "TOUS les anges" : "un ange");
+                // « Un héros gagne {0} Armure », « TOUS les héros gagnent {0} Armure », « Un héros récupère {0} PV » : le sujet part avec
+                string before = s;
+                s = System.Text.RegularExpressions.Regex.Replace(s,
+                    @"(?:Un|un|TOUS les|Tous les|tous les|Chaque|chaque) (?:héros|allié|alliés) (?:gagne|gagnent|récupère|récupèrent) " + ph + @" (?:Armure|PV)", dmg);
+                // « {1} Armure », « Gagne {0} Armure », « récupère {0} PV » : sans sujet, c'est pour le Hibou lui-même
+                // « L'allié choisi en récupère {1} »
+                if (s == before)
+                    s = System.Text.RegularExpressions.Regex.Replace(s, @"(?:L'allié choisi|Le héros choisi|l'allié choisi|le héros choisi) (?:en )?(?:récupère|gagne) " + ph + @"(?: (?:Armure|PV))?", dmg);
+                if (s == before)
+                    s = System.Text.RegularExpressions.Regex.Replace(s, @"(?:(?:Gagne|gagne|Récupère|récupère) )?" + ph + @" (?:Armure|PV)", dmg);
+                // « Encore {1} si… » juste après une Armure déjà réécrite : le chiffre suit, la phrase garde son sens
+                if (s == before && !(turned.Count > 0 && s.Contains("{" + i + "}"))) return null;
+                turned.Add(i);
+            }
+            if (turned.Count == 0) return null;
+            for (int i = 0; i < c.Def.Effects.Count; i++)
+            {
+                Fx fx = c.Def.Effects[i];
+                int v = k.Value(c, fx);
+                if (fx.Scale == Scale.Forge) v += h.Forge * Math.Max(1, fx.Per) / Math.Max(1, fx.Div);
+                if (turned.Contains(i)) v = k.ShadowAmount(v);
+                s = s.Replace("{" + i + "}", v.ToString());
+            }
+            if (c.Def.Kind == CardKind.Pouvoir)
+                s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
+            if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
             if (c.Mention != null) s += " [" + c.Mention.Name + "]";
             return s;
         }

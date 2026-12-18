@@ -4616,12 +4616,26 @@ namespace Deck.UI
                         if (!shadowShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.shadowText)))
                         {
                             int si = pv.flow.combat.hand.FindIndex(c => !string.IsNullOrEmpty(c.shadowText));
+                            var sc = pv.flow.combat.hand[si];
+                            yield return new WaitForSecondsRealtime(0.3f);
+                            // Loïc, 14 décembre : le texte de la carte change en Ombre (plus de ligne ajoutée dessous), et un halo d'ombre
+                            // entoure la carte du Hibou tant qu'il est en Ombre
+                            Check(!string.IsNullOrEmpty(sc.shadowFull) && Screen.DebugShadowFaces > 0 && sc.shadowFull.Contains("dégâts à"),
+                                "une carte du Hibou en Ombre : son texte est réécrit à sa place (« " + sc.text + " » devient « " + sc.shadowFull + " »)");
+                            bool inShadow = pv.flow.combat.heroes.Any(h => h.id == pv.flow.combat.myHero && h.shadow);
+                            if (inShadow)
+                            {
+                                float ts = Time.realtimeSinceStartup; while (Screen.DebugShadowHaloAlpha < 0.6f && Time.realtimeSinceStartup - ts < 4f) yield return null;
+                                Check(Screen.DebugShadowHalos >= 1, "le Hibou en Ombre : un halo d'ombre autour de sa carte (" + Screen.DebugShadowHalos + " halo, volutes à " + Screen.DebugShadowHaloAlpha.ToString("0.00") + ")");
+                                Check(Screen.DebugShadowBorders >= 1, "le Hibou en Ombre : le bord de sa carte rongé d'encre (" + Screen.DebugShadowBorders + " bord)");
+                                SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                                yield return Shot(LotODir + "unity_halo_ombre.png");
+                            }
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot(LotODir + "unity_texte_ombre.png");
                             Screen.DebugHover(-1);
                             shadowShot = true;
-                            Check(true, "une carte du Hibou en Ombre : son texte « en Ombre » sous le texte");
                         }
                         if (!_c.StepAll()) break;
                         yield return null; yield return null;
