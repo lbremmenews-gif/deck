@@ -14,6 +14,19 @@ namespace Deck.Sim
     {
         public static int Go(string[] args)
         {
+            // « textes cartes » : les cartes, reliques et fioles aux phrases les plus longues (pour repérer celles à resserrer)
+            if (args.Length > 0 && args[0] == "cartes")
+            {
+                ArcanaCatalog c = ArcanaContent.Build();
+                var rows = c.Cards.Values.Select(x => ("carte " + x.ClassId, x.Name, x.Text ?? ""))
+                    .Concat(c.Relics.Values.Select(x => ("relique", x.Name, x.Text ?? "")))
+                    .Concat(c.Fioles.Values.Select(x => ("fiole", x.Name, x.Text ?? "")))
+                    .Concat(c.BossCards.Values.Select(x => ("melchisédech", x.Name, x.Text ?? ""))).ToList();
+                Console.WriteLine(rows.Count + " textes, " + rows.Sum(r => r.Item3.Length) + " caractères, moyenne " + (rows.Sum(r => r.Item3.Length) / rows.Count) + ".");
+                foreach (var r in rows.OrderByDescending(r => r.Item3.Length).Take(args.Length > 1 ? int.Parse(args[1]) : 40))
+                    Console.WriteLine("[" + r.Item3.Length + "] " + r.Item1 + " « " + r.Item2 + " » : " + r.Item3);
+                return 0;
+            }
             var g = new ArcanaGame(ArcanaContent.Build(), 1, FlowOptions.GrandMap());
             foreach (string c in new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent }) g.AddPlayer(c);
             g.Start();

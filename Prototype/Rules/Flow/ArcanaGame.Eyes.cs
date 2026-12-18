@@ -53,10 +53,10 @@ namespace Deck.Rules.Flow
 
         /// Les règles du possédé, en une page (sa page noire, la Collection).
         public string EyesRules() =>
-            "Tu as les trois yeux de Melchisédech. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
-            + "Toute la table voit ce que fait un œil, jamais qui l'a ouvert. Un œil qui n'a pas servi avant la Porte est perdu pour cet étage. "
-            + "Si on te démasque, Melchisédech perd un œil pour toujours ; si la table condamne un innocent, il le retrouve. "
-            + "Une fois dans la partie, sur la carte, tu peux aussi déplacer la Porte de l'étage : elle part loin, et tout ce que la table savait d'elle tombe. "
+            "Tu as les trois yeux de Melchisédech, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
+            + "La table voit ce que fait un œil, jamais qui l'a ouvert. Un œil pas ouvert avant la Porte est perdu pour cet étage. "
+            + "Démasqué, tu coûtes un œil à Melchisédech, pour toujours ; si la table condamne un innocent, il le retrouve. "
+            + "Une fois dans la partie, sur la carte, tu peux déplacer la Porte de l'étage. "
             + "Au dernier combat, Melchisédech ouvre une dernière fois les yeux qui lui restent.";
 
         private bool EyesOn => Run.Eyes;
