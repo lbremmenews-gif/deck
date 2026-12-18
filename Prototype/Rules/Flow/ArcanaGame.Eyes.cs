@@ -76,35 +76,41 @@ namespace Deck.Rules.Flow
         /// Les événements écrits pour la Dîme parlent maintenant des yeux (le catalogue est propre à cette partie).
         private void EyesReword()
         {
-            var swap = new[]
-            {
-                ("S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). ", ""),
-                ("et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.", "et la table ne sait pas pourquoi. Le malus ne désigne donc personne."),
-                ("Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme", "Possédé, il peut le trouver « vide », et comme"),
-                ("chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech", "si quelqu'un signe, un œil de Melchisédech déjà ouvert se rouvre"),
-                ("Lâcher coûte de la Dîme au possédé, et un honnête", "Le possédé peut lâcher exprès, et un honnête"),
-                (" (1 Dîme)", ""),
-                ("La Dîme monte de 1.", "Un œil de Melchisédech déjà ouvert se rouvre."),
-                ("la Dîme monte de 1", "un œil de Melchisédech déjà ouvert se rouvre"),
-                ("Opprobre, et la Dîme monte.", "Opprobre, et Melchisédech retrouve un œil."),
-                ("Un innocent ? Il est maudit, et la Dîme monte.", "Un innocent ? Il est maudit, et Melchisédech retrouve un œil."),
-                ("et la Dîme monte.", "et un œil de Melchisédech déjà ouvert se rouvre."),
-                ("la Dîme monte", "un œil de Melchisédech déjà ouvert se rouvre"),
-            };
+            foreach (VoteEvent e in Cat.Events.Values) EyesFix(e);
+        }
+
+        private static readonly (string, string)[] EyesSwap =
+        {
+            ("S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). ", ""),
+            ("et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.", "et la table ne sait pas pourquoi. Le malus ne désigne donc personne."),
+            ("Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme", "Possédé, il peut le trouver « vide », et comme"),
+            ("chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech", "si quelqu'un signe, un œil de Melchisédech déjà ouvert se rouvre"),
+            ("Lâcher coûte de la Dîme au possédé, et un honnête", "Le possédé peut lâcher exprès, et un honnête"),
+            (" (1 Dîme)", ""),
+            ("La Dîme monte de 1.", "Un œil de Melchisédech déjà ouvert se rouvre."),
+            ("la Dîme monte de 1", "un œil de Melchisédech déjà ouvert se rouvre"),
+            ("Opprobre, et la Dîme monte.", "Opprobre, et Melchisédech retrouve un œil."),
+            ("Un innocent ? Il est maudit, et la Dîme monte.", "Un innocent ? Il est maudit, et Melchisédech retrouve un œil."),
+            ("et la Dîme monte.", "et un œil de Melchisédech déjà ouvert se rouvre."),
+            ("la Dîme monte", "un œil de Melchisédech déjà ouvert se rouvre"),
+        };
+
+        /// Un événement (du catalogue, ou la zone secrète fabriquée à la volée) : plus un mot sur la Dîme, qui n'existe plus avec les yeux.
+        /// Loïc, 18 décembre, devant Agartha (« La Dîme monte de 1. ») : « il faut retirer toutes les mentions à ça dans le jeu ».
+        private static void EyesFix(VoteEvent e)
+        {
+            if (e == null) return;
             string Fix(string s)
             {
                 if (string.IsNullOrEmpty(s) || !s.Contains("Dîme")) return s;
-                foreach (var (a, b) in swap) s = s.Replace(a, b);
+                foreach (var (a, b) in EyesSwap) s = s.Replace(a, b);
                 return s;
             }
             void FixOpt(VoteOption o) { if (o == null) return; o.Label = Fix(o.Label); o.Text = Fix(o.Text); o.Result = Fix(o.Result); }
-            foreach (VoteEvent e in Cat.Events.Values)
-            {
-                e.Text = Fix(e.Text); e.Rules = Fix(e.Rules); e.Why = Fix(e.Why); e.WhisperLoyal = Fix(e.WhisperLoyal); e.WhisperPossessed = Fix(e.WhisperPossessed);
-                foreach (VoteOption o in e.Options) FixOpt(o);
-                foreach (VoteOption o in e.Tiers) FixOpt(o);
-                FixOpt(e.Extra); FixOpt(e.Spoiled); FixOpt(e.Success); FixOpt(e.Failure);
-            }
+            e.Text = Fix(e.Text); e.Rules = Fix(e.Rules); e.Why = Fix(e.Why); e.WhisperLoyal = Fix(e.WhisperLoyal); e.WhisperPossessed = Fix(e.WhisperPossessed);
+            foreach (VoteOption o in e.Options) FixOpt(o);
+            foreach (VoteOption o in e.Tiers) FixOpt(o);
+            FixOpt(e.Extra); FixOpt(e.Spoiled); FixOpt(e.Success); FixOpt(e.Failure);
         }
 
         /// Ce que le possédé a ouvert en combat (ArcanaCombat.EyeLog) : l'œil est fait pour l'étage, même s'il a été gardé fermé par le silence.

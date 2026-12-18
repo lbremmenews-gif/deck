@@ -334,10 +334,8 @@ namespace Deck.Rules.Tests
             Assert.NotNull(g.BallWaitKey);                  // boule lue : le décompte repart, pour donner le nombre de pas
             Assert.Equal(ArcanaGame.AnnounceSeconds, g.BallWaitSeconds);
             Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.Announce, 3)));
-            // nombre donné : le Chef tranche, le décompte repart pour choisir la direction (ArcanaGame.Tranche.cs)
-            Assert.NotNull(g.BallWaitKey);
-            Assert.EndsWith(":route", g.BallWaitKey);
-            Assert.Equal(ArcanaGame.RouteSeconds, g.BallWaitSeconds);
+            // nombre donné : la direction se vote (Loïc, 18 décembre), plus de décompte du Chef. (« Le Chef tranche » : TrancheTests.)
+            Assert.Null(g.BallWaitKey);
         }
 
         [Fact]
@@ -558,6 +556,82 @@ namespace Deck.Rules.Tests
             }
             finally { ArcanaGame.BotsSabotage = true; }
             throw new Exception("Aucun Péage croisé");
+        }
+
+        /// Loïc, 18 décembre, devant l'événement Agartha (« La Dîme monte de 1. ») : « ça parle de la dîme, il faut retirer toutes les
+        /// mentions à ça dans le jeu ». Des parties entières de robots : aucun écran, aucune ligne, aucune page du jeu n'écrit plus ce mot.
+        [Theory]
+        [InlineData(3)]
+        [InlineData(17)]
+        [InlineData(52)]
+        [InlineData(71)]
+        [InlineData(88)]
+        [InlineData(104)]
+        [InlineData(233)]
+        [InlineData(610)]
+        public void Avec_les_trois_yeux_plus_un_mot_sur_la_Dime_nulle_part(int seed)
+        {
+            var json = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+            ArcanaGame g = NewGame((ulong)seed);
+            var bad = new List<string>();
+            void Look(string where, string text)
+            {
+                int i = text.IndexOf("Dîme", StringComparison.OrdinalIgnoreCase);
+                if (i < 0) i = text.IndexOf("dime ", StringComparison.Ordinal);
+                if (i >= 0 && bad.Count < 12) bad.Add(where + " : …" + text.Substring(Math.Max(0, i - 70), Math.Min(text.Length - Math.Max(0, i - 70), 150)) + "…");
+            }
+            Look("le livre", System.Text.Json.JsonSerializer.Serialize(g.Codex(), json));
+            int step = 0; string last = "";
+            Play(g, (ulong)seed, null, x =>
+            {
+                foreach (FlowEvent e in x.Drain()) Look("ligne " + e.kind, (e.text ?? "") + " " + (e.key ?? ""));
+                string now = x.Phase + ":" + (x.Grid != null ? x.Grid.Steps : 0);
+                if (now == last && ++step % 9 != 0) return;
+                last = now;
+                for (int seat = 0; seat < 4; seat++) Look("écran " + x.Phase + " du joueur " + seat, System.Text.Json.JsonSerializer.Serialize(x.ViewFor(seat), json));
+            });
+            Assert.True(bad.Count == 0, string.Join("\n", bad.Distinct()));
+        }
+
+        /// Loïc, 18 décembre, en jouant la bêta 7 : « on n'arrive pas à jouer certains items contre les joueurs révélés ».
+        [Fact]
+        public void Dans_le_duel_de_la_Revelation_les_fioles_se_lancent_des_deux_cotes()
+        {
+            ArcanaGame.BotsReveal = false;
+            try
+            {
+                ArcanaGame g = NewGame(91);
+                foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; l.Hp = 400; }
+                Assert.True(Play(g, 91, x => x.Phase == FlowPhase.Combat && !x.Final && x.Floor >= ArcanaGame.RevealFirstFloor));
+                int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
+                string[] lance = { "vinaigre", "colle_a_hosties", "bouillon" };
+                foreach (HeroLoadout l in g.Run.Party) { l.Fioles.Clear(); l.Fioles.AddRange(lance); }
+                Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
+                Assert.NotNull(g.Duel);
+                var bad = new List<string>();
+                for (int n = 0; n < lance.Length; n++)
+                {
+                    FlowView lv = g.ViewFor(loyal);
+                    HeroV me = lv.combat.heroes.First(h => h.id == lv.combat.myHero);
+                    if (me.fioles.Count == 0) { bad.Add("table : plus de fiole en poche (" + n + ")"); break; }
+                    FioleV f = me.fioles[0];
+                    if (!f.usable) bad.Add("table : " + f.id + " pas utilisable");
+                    if (!g.Apply(FlowIntent.Of(loyal, IntentKind.UseFiole, f.slot, lv.combat.foes[0].id))) bad.Add("table : " + f.id + " refusée");
+                }
+                foreach (int seat in Enumerable.Range(0, 4).Where(x => x != poss)) g.Apply(FlowIntent.Of(seat, IntentKind.EndTurn));
+                for (int n = 0; n < lance.Length; n++)
+                {
+                    FlowView pv = g.ViewFor(poss);
+                    if (pv.combat.announcing) { bad.Add("révélé : ce n'est pas son tour"); break; }
+                    HeroV me = pv.combat.heroes.First(h => h.id == pv.combat.myHero);
+                    if (me.fioles.Count == 0) { bad.Add("révélé : plus de fiole en poche (" + n + ")"); break; }
+                    FioleV f = me.fioles[0];
+                    if (!f.usable) bad.Add("révélé : " + f.id + " pas utilisable");
+                    if (!g.Apply(FlowIntent.Of(poss, IntentKind.UseFiole, f.slot, pv.combat.foes.First(x => x.hp > 0).id))) bad.Add("révélé : " + f.id + " refusée");
+                }
+                Assert.True(bad.Count == 0, string.Join(" ; ", bad));
+            }
+            finally { ArcanaGame.BotsReveal = true; }
         }
 
         [Fact]

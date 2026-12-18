@@ -154,3 +154,12 @@ ANGES_PV=n.
   « Coup d'État » (SuiteNews) ; la classe de l'acheteur choisit le film.
 - Déroulé : la carte de l'acheteur se pose, paie (pluie d'or, « 250 »), tampon « VENDU », Napoléon joue son geste, la couronne
   quitte l'affiche et se pose sur la carte de l'acheteur (éclat, fanfare, bulletins), un parachute doré « 50 » descend pour le Chef déchu.
+
+## Retours de la bêta 7 (18 décembre, Loïc en jouant)
+
+- « enlève le truc pour contester » : « Je conteste ! » n'est plus dans le jeu (`GrandMapRules.Contest` faux dans `FlowOptions.GrandMap()`).
+- « le chef est le seul qui peut voir la boule mais pour se déplacer ça doit rester au vote » : « Le Chef tranche » n'est plus dans le
+  jeu (`ChiefDecides` faux) ; le Chef lit la boule et annonce, puis toute la table vote la direction.
+- « les conclaves doivent être cachés aux joueurs gentils » : `SeeConclaves` faux ; le possédé, qui voit toute la carte, les voit.
+- Les deux règles retirées gardent leurs essais (TrancheTests avec `Tranche()`, lot TC du test au clic avec
+  `ArcanaAuthority.OldChiefRules`), pour pouvoir revenir en arrière.

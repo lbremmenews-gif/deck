@@ -10,7 +10,7 @@ namespace Deck.Rules.Flow
     /// bien le diable, qui sort d'une des portes en faisant pssst… Un moyen d'avoir cet argent, c'est de jouer à la machine à sous »).
     ///
     /// Dans le couloir du Carole Hotel (« CHAMBRES 101 À 144 »), une porte de trop, la 145, s'entrouvre : un bouc noir passe la tête, fait signe
-    /// d'approcher, « Pssst… ». Il est là à chaque passage à l'hôtel, sauf au dernier étage (là-haut, la place est réservée), et toute la table le
+    /// d'approcher, « Pssst… ». Il est là à chaque passage à l'hôtel, à tous les étages (le dernier compris, depuis le 18 décembre), et toute la table le
     /// voit pareil : sa présence ne dit rien. Qui ouvre sa porte le fait pour lui seul.
     ///
     ///   Il vend LA PLACE DU POSSÉDÉ : Price pièces (une grosse somme : il faut économiser, ou gagner au Manchot).
@@ -41,8 +41,9 @@ namespace Deck.Rules.Flow
         public int Share = 50;
         /// Les miettes que l'odeur de soufre laisse sur l'acheteur (la Pesée de la Taupe).
         public int CrumbSigned = 2;
-        /// Vrai : il sort aussi au dernier étage (ou au dernier chapitre d'une partie à chapitres).
-        public bool LastFloor;
+        /// Vrai (le jeu, demande de Loïc du 18 décembre : « le diable doit apparaître à tous les étages au Carole Hotel ») : il sort aussi
+        /// au dernier étage (ou au dernier chapitre d'une partie à chapitres). Faux : l'ancienne règle, « là-haut, la place est réservée ».
+        public bool LastFloor = true;
         /// Faux : la Porte de l'étage reste à sa place après un pacte (pour mesurer : DIABLE_PORTE=0 dans le Sim).
         public bool MovesDoor = true;
     }
@@ -96,7 +97,7 @@ namespace Deck.Rules.Flow
         private bool[] _devilTurned = new bool[0];
         private int[] _devilSigned = new int[0];
 
-        /// Le Diable est-il dans le couloir à ce passage ? Pas au dernier étage, pas sans possédé, pas à moins de trois.
+        /// Le Diable est-il dans le couloir à ce passage ? À tous les étages (Devil.LastFloor) ; pas sans possédé, pas à moins de trois.
         public bool DevilHere => Devil.Open && Phase == FlowPhase.Hotel && Run.Possessed >= 0 && N >= 3
             && (Devil.LastFloor || (GridOn ? !LastFloor : !LastChapter));
 

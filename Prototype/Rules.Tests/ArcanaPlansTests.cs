@@ -478,12 +478,17 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Denier_du_Culte_grandit_avec_la_jauge_de_Dime()
+        public void Denier_du_Culte_grandit_avec_les_cartes_que_la_table_a_jouees_ce_tour()
         {
+            // Loïc, 18 décembre : plus aucune mention de la Dîme. La carte compte maintenant les cartes jouées par toute la table ce tour.
             ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);
-            k.Dime = 20;
+            k.Play(1, Give(k, 1, "esquive"));
+            int armor = k.Hero(0).Armor;
+            int played = k.PlayedThisRound.Count;
             k.Play(0, Give(k, 0, "denier_du_culte"));
-            Assert.Equal(4 + 8 * 2, k.Hero(1).Armor);
+            Assert.Equal(played + 1, k.PlayedThisRound.Count);
+            Assert.Equal(armor + 4 + played + 1, k.Hero(0).Armor);
+            Assert.DoesNotContain("Dîme", Cat.Cards["denier_du_culte"].Text);
         }
 
         // ---------- Serpent : le Sang, l'Éphémère ----------

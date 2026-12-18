@@ -300,5 +300,36 @@ namespace Deck.Rules.Tests
                 for (int i = 0; i < 4; i++) Assert.True(run.Party[i].Hp >= 1);
             }
         }
+
+        /// Loïc, 18 décembre, en jouant la bêta 7 : « on n'arrive pas à jouer certains items contre les joueurs révélés ».
+        /// Chaque fiole part, chez la table (sur le corps du révélé) comme chez le révélé (sur l'ombre d'un héros).
+        [Fact]
+        public void Chaque_fiole_se_joue_dans_le_duel_des_deux_cotes()
+        {
+            var bad = new List<string>();
+            foreach (Fiole f in Cat.Fioles.Values)
+            {
+                ArcanaRun run = Run(1);
+                run.Party[0].Fioles.Add(f.Id);
+                run.Party[1].Fioles.Add(f.Id);
+                ArcanaDuel d = run.StartDuel(400);
+                HeroUnit h = d.Table.Hero(0);
+                if (h.Fioles.Count != 1) { bad.Add(f.Id + " : absente chez la table"); continue; }
+                int target = f.Aim == Aim.Enemy ? d.Body.Id : f.Aim == Aim.Ally ? h.Id : -1;
+                int hp = d.Body.Hp;
+                if (!d.Table.UseFiole(h.Id, 0, target)) bad.Add(f.Id + " : refusée à la table");
+                if (f.Id == "vinaigre" && d.Rogue.Hp >= 400) bad.Add(f.Id + " : le révélé n'a rien perdu (" + d.Rogue.Hp + ", corps " + hp + " -> " + d.Body.Hp + ")");
+                Mirrors(d);
+                foreach (HeroUnit q in d.Table.Heroes) if (!q.Ended) d.Table.EndTurn(q.Id);
+                if (!d.RogueTurn) { bad.Add(f.Id + " : pas le tour du révélé"); continue; }
+                if (d.Rogue.Fioles.Count != 1) { bad.Add(f.Id + " : absente chez le révélé"); continue; }
+                int t2 = f.Aim == Aim.Enemy ? d.Shades[0].Id : f.Aim == Aim.Ally ? d.Rogue.Id : -1;
+                int before = d.Table.Hero(0).Hp + d.Table.Hero(0).Armor;
+                if (!d.Solo.UseFiole(d.Rogue.Id, 0, t2)) bad.Add(f.Id + " : refusée au révélé");
+                if (f.Id == "vinaigre" && d.Table.Hero(0).Hp + d.Table.Hero(0).Armor >= before) bad.Add(f.Id + " : le héros visé n'a rien perdu");
+                Mirrors(d);
+            }
+            Assert.True(bad.Count == 0, string.Join(" ; ", bad));
+        }
     }
 }

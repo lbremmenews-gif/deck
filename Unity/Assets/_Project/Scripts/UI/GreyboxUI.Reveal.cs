@@ -80,7 +80,7 @@ namespace Deck.UI
                 l.alignment = TextAlignmentOptions.MidlineLeft;
                 At(l.rectTransform, 1012 + 380, y, 760, 40);
             }
-            Label(stage, "Ton onglet secret s'ouvre en haut à droite : la Dîme, ta boutique, tes voix.", 21, UiKit.Hex(0xb9ac8f), false, 1310 - 960, 798 - 540, 860, 32, 0f);
+            Label(stage, "Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisédech te prête.", 21, UiKit.Hex(0xb9ac8f), false, 1310 - 960, 798 - 540, 860, 32, 0f);
 
             Image tab = Pic(stage, "languette_valider", "J'accepte");
             At(tab.rectTransform, 1920 - 95 + 10, 950, 190, 120);

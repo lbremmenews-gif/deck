@@ -351,8 +351,9 @@ namespace Deck.Rules.Tests
             Assert.Equal(Math.Max(0, 250 - g.Run.Party[0].Gold), d.missing);
         }
 
+        /// Loïc, 18 décembre, en jouant la bêta 7 : « le diable doit apparaître à tous les étages au Carole Hotel ».
         [Fact]
-        public void Pas_de_Diable_au_dernier_etage()
+        public void Le_Diable_est_la_aussi_au_dernier_etage()
         {
             for (ulong seed = 71; seed <= 90; seed++)
             {
@@ -362,14 +363,18 @@ namespace Deck.Rules.Tests
                 g.ForceHotel();
                 Assert.Equal(FlowPhase.Hotel, g.Phase);
                 foreach (HeroLoadout l in g.Run.Party) l.Gold = 999;
-                Assert.False(g.DevilHere);
-                Assert.All(Enumerable.Range(0, 4), i => Assert.False(g.ViewFor(i).hotel.devil.open));
-                int poss = g.Run.Possessed;
-                Assert.False(Sign(g, Enumerable.Range(0, 4).First(i => i != poss)));
-                Assert.Equal(poss, g.Run.Possessed);
-                // réglé pour sortir aussi là-haut, il y est
-                g.Devil.LastFloor = true;
                 Assert.True(g.DevilHere);
+                Assert.All(Enumerable.Range(0, 4), i => Assert.True(g.ViewFor(i).hotel.devil.open));
+                // l'ancienne règle (« là-haut, la place est réservée ») reste derrière son réglage
+                g.Devil.LastFloor = false;
+                Assert.False(g.DevilHere);
+                g.Devil.LastFloor = true;
+                // on peut y signer : la place change de mains, et la partie va jusqu'au bout (le nouveau possédé tient Melchisédech)
+                int poss = g.Run.Possessed, buyer = Enumerable.Range(0, 4).First(i => i != poss);
+                Assert.True(Sign(g, buyer));
+                Assert.Equal(buyer, g.Run.Possessed);
+                GridFlowTests.Play(g, seed);
+                Assert.Equal(FlowPhase.Over, g.Phase);
                 return;
             }
             Assert.Fail("Aucune partie de robots n'arrive au dernier étage");

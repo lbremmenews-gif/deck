@@ -13,10 +13,38 @@ namespace Deck.Rules.Tests
     [Collection("Robots de la carte")]
     public class TrancheTests
     {
+        /// Loïc, 18 décembre, en jouant la bêta 7 : « enlève le truc pour contester », « pour se déplacer ça doit rester au vote ».
+        /// Les deux règles ne sont plus dans le jeu (FlowOptions.GrandMap) ; elles restent à l'essai ici, derrière leurs deux options.
+        internal static FlowOptions Tranche()
+        {
+            FlowOptions o = FlowOptions.GrandMap();
+            o.Map.ChiefDecides = true; o.Map.Contest = true;
+            return o;
+        }
+
+        [Fact]
+        public void Dans_le_jeu_la_direction_se_vote_et_personne_ne_conteste()
+        {
+            ArcanaGame g = ChiefRead(out int read, 41, FlowOptions.GrandMap());
+            Assert.False(g.ChiefDecides);
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.Announce, read)));
+            Assert.Equal(FlowPhase.GrandMap, g.Phase);
+            GridV v = g.ViewFor(0).grid;
+            Assert.False(v.chiefDecides); Assert.False(v.contestOn); Assert.False(v.canContest);
+            Assert.False(Contest(g, 0));
+            Assert.Null(g.BallWaitKey);                                        // plus de décompte du Chef pour la direction
+            int d = Enumerable.Range(0, 4).First(x => g.Grid.Toward(x) != null);
+            MapCase from = g.Grid.Pos;
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapMove, d)));     // le Chef vote comme les autres : seul, il ne fait pas avancer la table
+            Assert.Same(from, g.Grid.Pos);
+            for (int s = 0; s < 4; s++) if (s != 2) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, d)));
+            Assert.NotSame(from, g.Grid.Pos);
+        }
+
         /// Une partie à quatre, J3 (siège 2) élu Chef de l'étage, la boule lue : rend ce qu'elle lui a montré.
         private static ArcanaGame ChiefRead(out int read, ulong seed = 41, FlowOptions opt = null)
         {
-            ArcanaGame g = GridFlowTests.NewGame(seed, opt);
+            ArcanaGame g = GridFlowTests.NewGame(seed, opt ?? Tranche());
             Assert.Equal(FlowPhase.Election, g.Phase);
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == 2 ? 3 : 2)));
             Assert.Equal(2, g.Grid.Chief);
