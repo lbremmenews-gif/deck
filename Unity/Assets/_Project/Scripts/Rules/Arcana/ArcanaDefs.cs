@@ -115,7 +115,7 @@ namespace Deck.Rules.Arcana
         /// par carte Veille en main (EndTurnDamagePerKept) ; à la fin de son tour, ses cartes Veille agissent sans être jouées (KeptAct).
         /// Le Rat : des Babioles au début de chaque combat (FightBabiole, son don « Mains Lestes »).
         KeptFast, KeptEnergy, EndTurnDamagePerKept, KeptAct, FightBabiole,
-        /// « La Cuirasse » (Forge maximale du Crapaud, 13 décembre) : à la fin de son tour, Armure égale à sa Forge.
+        /// « La Cuirasse » (Forge maximale du Crapaud, 13 décembre) : à la fin de son tour, Armure égale à Balance.CuirassePercent % de sa Forge.
         ForgeArmor
     }
 
@@ -360,8 +360,15 @@ namespace Deck.Rules.Arcana
         /// (demande de Loïc du 13 décembre : « une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte »). C'est aussi la
         /// Forge où l'écran met la cuirasse sur la carte du Crapaud (CombatScreen.ForgeSteps). 0 : jamais.
         public int CuirasseForge = 20;
+        /// La Forge ne dépasse jamais ce chiffre dans un combat (0 : pas de plafond). 18 décembre, Loïc après la bêta 7 : « le Crapaud est
+        /// trop fort », « il a trop d'armure et de dommage tous les tours ». Sans plafond, la Forge montait de 13 tous les deux tours avec
+        /// le seul bagage : L'Épée passait de 22 à 45 dégâts par tour quand le combat durait, quand les autres styles restent plats.
+        /// Le plafond est la Forge de la cuirasse (CuirasseForge, dernier palier de CombatScreen.ForgeSteps) : « Forge maximale » dit vrai.
+        public int ForgeMax = 20;
         /// « La Cuirasse » : à la fin de chacun de ses tours, le héros gagne CuirassePercent % de sa Forge en Armure.
-        public int CuirassePercent = 100;
+        /// 100 jusqu'au 18 décembre (20 Armure par tour, puis 40, 60… sans plafond : trois à quatre fois l'Armure des autres héros) ;
+        /// 50 depuis : avec la Forge plafonnée à ForgeMax, c'est 10 Armure par tour, et la carte le dit en chiffre.
+        public int CuirassePercent = 50;
         /// Le Poisson : une bulle d'Innate vaut tant par énergie non dépensée ; Glissant ne s'empile pas au-delà de SlipMax.
         public int SlipMax = 3;
         /// Le Chien : dégâts d'une morsure avant tout Croc ; ce que ses coups font en plus à sa Proie ; quand sa Proie tombe : pioche et énergie.
@@ -570,7 +577,11 @@ namespace Deck.Rules.Arcana
         /// tribunal à chaque fin d'étage l'avait fait monter de 44 à 51 %. 3 séries de 600 parties (graines 0, 600, 1200), coups / PV :
         /// 95 / 93 = 50, 51, 51 % ; 99 / 99 = 46 % ; 100 / 95 = 39, 39 % ; 100 / 97 = 36, 37, 38 % ; 100 / 99 = 35, 34, 35 % ; 100 / 100 = 32, 36, 32 %.
         /// Les coups ont une marche à 100 (en dessous, les petits coups perdent 1 à l'arrondi : 95 à 99 donnent la même chose).
-        public int FoeHpPercent = 99;
+        /// 93 depuis le 18 décembre : Loïc, après la bêta 7, trouve le Crapaud trop fort (« il a trop d'armure et de dommage tous les
+        /// tours », « c'est vraiment la Forge qui forge trop »). Forge plafonnée à ForgeMax, cartes du bagage à Forge 3, Cuirasse à
+        /// 10 Armure : la table tombait à 30 % (4 séries de 600 parties, graines 0, 5000, 10000, 15000 : 31, 33, 26, 29).
+        /// À 97 : 30 % ; à 95 : 33 % ; à 93 : 34 % (35, 34, 31, 36) ; à 92 : 36 % ; à 91 : 36 %.
+        public int FoeHpPercent = 93;
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 ensuite, 100 depuis le 14 décembre (voir FoeHpPercent).
         public int FoeDamagePercent = 100;
         public int MurmureArmor = 10;

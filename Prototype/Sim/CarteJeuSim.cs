@@ -41,6 +41,8 @@ namespace Deck.Sim
             bool probe = Environment.GetEnvironmentVariable("PROBE") != null; ArcanaCatalog probeCat = null;
             // ENC=1 : chaque rencontre (combats, PV perdus par la table, tables tuées, tours) et les mystères visités
             bool enc = Environment.GetEnvironmentVariable("ENC") == "1";
+            // CLASSES=1 : dégâts et Armure de chaque héros par combat et par tour, par classe et par style (Sim/ClassStats.cs)
+            bool classStats = Environment.GetEnvironmentVariable("CLASSES") == "1";
             var encStats = new Dictionary<string, double[]>(); int mysteries = 0, trials = 0;
             var evStats = new Dictionary<string, double[]>(); var evGames = new Dictionary<string, int[]>();
             var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>(); var rounds = new List<int>();
@@ -217,7 +219,7 @@ namespace Deck.Sim
                                 encId = null;
                             }
                         }
-                        if (now && g.Combat != null) { lastRound = g.Combat.Round; lastK = g.Combat; } else if (inFight) { rounds.Add(lastRound); lastRound = 0; if (probe && lastK != null) Probe.OnCombat(lastK); if (lastK != null) { if (lastK.Heroes.Any(h => h.Class != null && h.Class.Id == ArcanaContent.Crapaud)) cuiFights++; cuiIn += lastK.Log.Count(e => e.Kind == AEvent.Buffed && e.Card == "cuirasse"); cuiArmor += lastK.Log.Where(e => e.Kind == AEvent.ArmorGained && e.Vfx == "cuirasse").Sum(e => e.Amount); } lastK = null; }
+                        if (now && g.Combat != null) { lastRound = g.Combat.Round; lastK = g.Combat; } else if (inFight) { rounds.Add(lastRound); lastRound = 0; if (probe && lastK != null) Probe.OnCombat(lastK); if (classStats && lastK != null) ClassStats.OnCombat(lastK, f); if (lastK != null) { if (lastK.Heroes.Any(h => h.Class != null && h.Class.Id == ArcanaContent.Crapaud)) cuiFights++; cuiIn += lastK.Log.Count(e => e.Kind == AEvent.Buffed && e.Card == "cuirasse"); cuiArmor += lastK.Log.Where(e => e.Kind == AEvent.ArmorGained && e.Vfx == "cuirasse").Sum(e => e.Amount); } lastK = null; }
                         inFight = now;
                         if (dStats)
                         {
@@ -353,6 +355,7 @@ namespace Deck.Sim
             Console.WriteLine("    Je conteste !           : " + (cCont * 100 / games) / 100.0 + " par partie, le Chef menteur tombe " + (100 * cContFalls / Math.Max(1, cCont)) + " % des fois");
             Console.WriteLine("    Suite présidentielle    : " + (cSuite * 100 / games) / 100.0 + " couronnes vendues par partie, dont " + (cSuitePoss * 100 / games) / 100.0 + " au possédé (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => cSuiteFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + cSuiteFloors[i])) + ")");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
+            if (classStats) ClassStats.Print();
             Console.WriteLine("  La Cuirasse (Crapaud)     : arrivée dans " + (cuiIn * 1000 / Math.Max(1, cuiFights)) / 10.0 + " % de ses combats (" + cuiIn + " fois sur " + cuiFights + "), " + (cuiIn > 0 ? cuiArmor / cuiIn : 0) + " Armure donnée par carte arrivée");
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");

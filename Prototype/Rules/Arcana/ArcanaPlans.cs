@@ -125,9 +125,12 @@ namespace Deck.Rules.Arcana
         private void DoForge(HeroUnit h, int n)
         {
             if (!h.Alive || n <= 0) return;
+            // La Forge maximale (Balance.ForgeMax) : ce qui dépasse est perdu ; à la Forge maximale, forger ne fait plus rien à L'Épée
+            if (B.ForgeMax > 0) n = Math.Min(n, Math.Max(0, B.ForgeMax - h.Forge));
             h.Forge += n;
             bool has = h.Hand.Concat(h.Draw).Concat(h.Discard).Any(c => c.Def.Id == "epee");
-            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "forge", text: h.Name + " forge : L'Épée gagne " + n + " dégâts (" + (B.SwordDamage + h.Forge) + ").");
+            bool max = B.ForgeMax > 0 && h.Forge >= B.ForgeMax;
+            if (n > 0) Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "forge", text: h.Name + " forge : L'Épée gagne " + n + " dégâts (" + (B.SwordDamage + h.Forge) + ")" + (max ? " : Forge maximale." : "."));
             if (!has) AddCard(h, "epee", 1, h.Hand);
             // La Forge maximale : « La Cuirasse » arrive dans sa main, une fois par combat (demande de Loïc du 13 décembre)
             if (B.CuirasseForge > 0 && h.Forge >= B.CuirasseForge && !h.CuirasseGiven)

@@ -76,6 +76,15 @@ namespace Deck.Rules.Arcana
             return l;
         }
 
+        /// Le texte de « La Cuirasse ». Elle n'arrive qu'à la Forge maximale : quand la Forge est plafonnée là (Balance.ForgeMax égale à
+        /// CuirasseForge), son Armure ne change plus et la carte la dit en chiffre (« 10 Armure »).
+        public static string CuirasseText(Balance b)
+        {
+            if (b != null && b.ForgeMax > 0 && b.ForgeMax == b.CuirasseForge) return "À la fin de ton tour : " + b.ForgeMax * b.CuirassePercent / 100 + " Armure.";
+            int pct = b != null ? b.CuirassePercent : 100;
+            return "À la fin de ton tour : Armure égale à " + (pct == 100 ? "ta Forge." : pct == 50 ? "la moitié de ta Forge." : pct + " % de ta Forge.");
+        }
+
         // ---------- Jetons et malédictions ----------
 
         private static void Tokens(ArcanaCatalog c)
@@ -86,7 +95,7 @@ namespace Deck.Rules.Arcana
             ep.Retain = true;
             // « La Cuirasse » : elle arrive dans la main à la Forge maximale (Balance.CuirasseForge), une fois par combat (demande de Loïc du
             // 13 décembre : « une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte »).
-            Power(c, Crapaud, Rarity.Jeton, "forge", "cuirasse", "La Cuirasse", 1, "À la fin de ton tour : Armure égale à ta Forge.", PassiveKind.ForgeArmor, 1, true);
+            Power(c, Crapaud, Rarity.Jeton, "forge", "cuirasse", "La Cuirasse", 1, CuirasseText(c.Balance), PassiveKind.ForgeArmor, 1, true);
             c.Add(new ArcanaCard { Id = "stigmate", ClassId = "", Rarity = Rarity.Jeton, Name = "Stigmate", Kind = CardKind.Malediction, Unplayable = true, EndTurnHpLoss = 2,
                 Text = "Injouable. Si elle est dans ta main à la fin du tour : perds 2 PV." });
             c.Add(new ArcanaCard { Id = "parasite", ClassId = "", Rarity = Rarity.Jeton, Name = "Membre fantôme", Kind = CardKind.Malediction, Unplayable = true, Exhaust = true,
@@ -152,11 +161,14 @@ namespace Deck.Rules.Arcana
             t.Louche = true;
 
             // --- La Forge : Forger (préparer), puis frapper avec L'Épée (profiter). Une seule épée, qui grossit tout le combat. ---
-            Card(c, K, C1, "forge", "coup_d_enclume", "Coup d'Enclume", 1, A, Aim.Enemy, "{0} dégâts. Forge {1}.", Dmg(6), Forge(4));
-            Card(c, K, PC, "forge", "fourneau", "Ventre-Fourneau", 1, P, Aim.None, "{0} Armure. Forge {1}.", Arm(6), Forge(4));
-            Card(c, K, PC, "forge", "main_sur_la_garde", "Main sur la Garde", 1, P, Aim.None, "L'Épée revient dans ta main. Forge {1}.", F(Op.Recall), Forge(5));
+            // 18 décembre (Loïc après la bêta 7 : « le Crapaud est trop fort », « il a trop d'armure et de dommage tous les tours ») : la Forge
+            // ne dépasse plus Balance.ForgeMax (20), et elle monte moins vite : Coup d'Enclume et Ventre-Fourneau forgeaient 4, Main sur la
+            // Garde 5, Trempe 3 par tour. Avec le seul bagage, la Forge maximale arrive vers le 5e tour au lieu du 3e.
+            Card(c, K, C1, "forge", "coup_d_enclume", "Coup d'Enclume", 1, A, Aim.Enemy, "{0} dégâts. Forge {1}.", Dmg(6), Forge(3));
+            Card(c, K, PC, "forge", "fourneau", "Ventre-Fourneau", 1, P, Aim.None, "{0} Armure. Forge {1}.", Arm(6), Forge(3));
+            Card(c, K, PC, "forge", "main_sur_la_garde", "Main sur la Garde", 1, P, Aim.None, "L'Épée revient dans ta main. Forge {1}.", F(Op.Recall), Forge(3));
             Power(c, K, PC, "forge", "pas_pesant", "Pas Pesant", 1, "Chaque carte à 2 énergie ou plus te donne {p} Armure.", PassiveKind.HeavyArmor, 5);
-            Power(c, K, R, "forge", "trempe", "Trempe", 1, "Au début de ton tour : Forge {p}.", PassiveKind.TurnForge, 3);
+            Power(c, K, R, "forge", "trempe", "Trempe", 1, "Au début de ton tour : Forge {p}.", PassiveKind.TurnForge, 2);
             Power(c, K, R, "forge", "fil_du_rasoir", "Fil du Rasoir", 1, "Forge 2. L'Épée pose {p} Entailles à chaque coup.", PassiveKind.SwordGash, 2).Effects.Add(Forge(2, true));
             Power(c, K, R, "forge", "grand_moulinet", "Grand Moulinet", 2, "Forge 3. L'Épée frappe TOUS les anges.", PassiveKind.SwordAoe, 1, true).Effects.Add(Forge(3, true));
             Power(c, K, L, "forge", "lame_jumelle", "Lame Jumelle", 2, "Forge 4. L'Épée est jouée deux fois.", PassiveKind.SwordTwice, 1, true).Effects.Add(Forge(4, true));
