@@ -18,7 +18,7 @@ namespace Deck.Rules.Flow
                 SecretName = "La Fabrique de Nuages",
                 SecretClue = "Dans le ciel, une bande blanche s'arrête net au-dessus du silo.",
                 SecretSign = "ILS NOUS VAPORISENT.",
-                SecretText = "Un atelier bas de plafond, accroché sous le ciel. Ce n'est pas de la vapeur. C'est ce qui reste quand on efface. Ça fait des tas. On en fait des nuages. C'est plus propre.",
+                SecretText = "Un atelier bas de plafond, sous le ciel. Ce n'est pas de la vapeur : c'est ce qui reste quand on efface. Ça fait des tas. On en fait des nuages.",
                 SecretLabels = new[] { "Fouiller les tas", "Arrêter la machine", "Ressortir" },
                 SecretResults = new[]
                 {
@@ -66,7 +66,7 @@ namespace Deck.Rules.Flow
                 SecretName = "Le Triangle",
                 SecretClue = "Votre reflet s'arrête et montre quelque chose du doigt.",
                 SecretSign = "ÇA DISPARAÎT TOUJOURS AU MÊME ENDROIT.",
-                SecretText = "Trois fêlures qui se rejoignent. Dans l'épaisseur du verre : des coques, des ailes, une montagne de clés, des vêtements à plat. Chacun a son étiquette. Avant le grand soir, il a fallu s'entraîner.",
+                SecretText = "Trois fêlures qui se rejoignent. Dans le verre : des clés, des vêtements à plat, tous étiquetés. Avant le grand soir, il a fallu s'entraîner.",
                 SecretLabels = new[] { "Casser le verre", "Arracher les étiquettes", "Reculer" },
                 SecretResults = new[]
                 {
@@ -82,7 +82,7 @@ namespace Deck.Rules.Flow
                 SecretName = "La Treizième Porte",
                 SecretClue = "Le plan de la Cité affiche treize portes au lieu de douze.",
                 SecretSign = "ILS SONT TREIZE. ILS DÉCIDENT DE TOUT.",
-                SecretText = "Une porte de service. Sur la plaque : « LOGE ». Un tableau de clés, une bouilloire froide, un mot : « Je reviens. » Et jusqu'au plafond, le courrier, jamais ouvert.",
+                SecretText = "Une porte de service : « LOGE ». Un tableau de clés, un mot : « Je reviens. » Et jusqu'au plafond, le courrier, jamais ouvert.",
                 SecretLabels = new[] { "Ouvrir le courrier", "Prendre les clés", "Refermer la porte" },
                 SecretResults = new[]
                 {
@@ -98,7 +98,7 @@ namespace Deck.Rules.Flow
                 SecretName = "Le Hangar",
                 SecretClue = "Dans la salle du Trône, une bâche est posée contre un mur.",
                 SecretSign = "ILS EN ONT RÉCUPÉRÉ UN. ILS L'ONT OUVERT.",
-                SecretText = "Une remise, derrière la salle la plus sainte. Une roue d'yeux écrasée sous une bâche. Des peaux d'anges sur des cintres. Et une veste, épinglée bras en croix, avec des étiquettes. Ils ont cru que les vêtements étaient le corps.",
+                SecretText = "Une remise, derrière la salle la plus sainte. Sous une bâche, une roue d'yeux. Et une veste, épinglée bras en croix : ils ont pris les vêtements pour le corps.",
                 SecretLabels = new[] { "Vider les bocaux", "Soulever la bâche", "Sortir" },
                 SecretResults = new[]
                 {
@@ -155,9 +155,9 @@ namespace Deck.Rules.Flow
             var ev = new VoteEvent
             {
                 Id = "secret_" + ch.Id, Name = ch.SecretName, Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45,
-                Text = "Une punaise, un bout de ficelle rouge, une phrase : « " + ch.SecretSign + " » Dessous, à hauteur de rat, des griffures fraîches : « PRESQUE. » " + ch.SecretText
+                Text = "Punaisé, au bout d'une ficelle rouge : « " + ch.SecretSign + " » " + ch.SecretText
             };
-            var dig = new VoteOption { Label = ch.SecretLabels[0], Text = "Chacun choisit un souvenir (une carte parmi trois) et perd 6 PV.", Result = ch.SecretResults[0] };
+            var dig = new VoteOption { Label = ch.SecretLabels[0], Text = "Un souvenir (une carte parmi trois) et 6 PV de moins chacun.", Result = ch.SecretResults[0] };
             dig.Effects.Add(new EvFx { Op = EvOp.LoseHpAll, Amount = 6 });
             var brk = new VoteOption { Label = ch.SecretLabels[1], Text = "Chacun améliore une carte au hasard. La Dîme monte de 1.", Result = ch.SecretResults[1] };
             brk.Effects.Add(new EvFx { Op = EvOp.UpgradeAll, Amount = 1 });

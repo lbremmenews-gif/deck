@@ -169,8 +169,8 @@ namespace Deck.Rules.Flow
         /// Ce que chaque réponse fait, et la règle en clair (l'écran du Christ, CombatScreen.Christ.cs, et sa maquette, scenes/christ.js).
         public static readonly string ChristBelieveText = "Tu regagnes " + ChristHeal + " PV.";
         public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte. Toi seul.";
-        public static readonly string ChristRules = "Chacun choisit pour lui seul, en secret. Ses mains : tu regagnes " + ChristHeal + " PV. La lucarne : tu vois la vraie distance "
-            + "jusqu'à la Porte, toi seul. Si l'un de vous croit en lui, il jure ensuite une distance à toute la table : juste une fois sur deux. La table saura combien ont cru, jamais qui.";
+        public static readonly string ChristRules = "Chacun choisit pour soi, en secret. Si l'un de vous croit en lui, il jure une distance à toute la table : juste une fois sur deux. "
+            + "On saura combien ont cru, jamais qui.";
         /// Une ligne de plus pour un seul siège, sur l'écran MapInfo (la lucarne). Remise à zéro à chaque nouvel écran MapInfo.
         private string[] _gPrivate;
 
@@ -509,7 +509,7 @@ namespace Deck.Rules.Flow
                     { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
                     else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
                     else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
-                    else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre, vissée au bord du nuage. On peut y regarder une fois : chercher la Porte, ou fouiller la malle à ses pieds.",
+                    else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre au bord du nuage. Un seul choix : chercher la Porte, ou fouiller la malle à ses pieds.",
                         new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
                     else StartEvent(false);
                     break;
@@ -524,7 +524,7 @@ namespace Deck.Rules.Flow
                     {
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add(NameOf(i));
-                        StartPlace("sacre", "Le Sacre", "Une couronne, une seule. Celui que la table couronne gagne " + SacreMaxHp + " PV max, se soigne en entier, améliore " + SacreUpgrades + " cartes et prend un paquet de cartes. Les autres regardent.", opts);
+                        StartPlace("sacre", "Le Sacre", "Une couronne, une seule. Qui la reçoit gagne " + SacreMaxHp + " PV max, se soigne en entier, améliore " + SacreUpgrades + " cartes et prend un paquet de cartes.", opts);
                         break;
                     }
                 case CaseKind.Bras:
@@ -532,7 +532,7 @@ namespace Deck.Rules.Flow
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add("Le bras de " + NameOf(i));
                         opts.Add("Refuser");
-                        StartPlace("bras", "Le Bras droit", "Un billot, un linge propre. La table donne le bras de l'un des siens : il n'aura plus d'énergie un tour sur deux. En échange, une relique et " + BrasUpgrades + " cartes améliorées pour chacun. On dit qu'un bras, ici, peut repousser.", opts);
+                        StartPlace("bras", "Le Bras droit", "Un billot, un linge propre. Qui donne son bras n'a plus d'énergie un tour sur deux. En échange : une relique et " + BrasUpgrades + " cartes améliorées chacun. Un bras, ici, peut repousser.", opts);
                         break;
                     }
                 case CaseKind.Cloche:
@@ -558,8 +558,8 @@ namespace Deck.Rules.Flow
                 case CaseKind.Christ:
                     // Le Christ cosmique (10 décembre au soir) : sa chambre en plein écran, et un choix pour chacun, en secret (ResolveChrist).
                     StartPlace("christ", "Le Christ cosmique",
-                        "Une chambre au bout d'un couloir qui n'en finit pas. Il vous reçoit debout sur son lit, en robe blanche, et joue de la flûte de Pan ; "
-                        + "des petits singes dansent en rond à ses pieds. Il propose de vous imposer les mains. Derrière vous, une lucarne et une longue-vue donnent sur tout l'étage.",
+                        "Au bout d'un couloir sans fin, il vous reçoit debout sur son lit, en robe blanche. Il joue de la flûte de Pan ; des petits singes dansent à ses pieds. "
+                        + "Il propose de vous imposer les mains. Derrière vous, une lucarne.",
                         new[] { ChristBelieve, ChristDoubt });
                     break;
                 case CaseKind.Tresor:
@@ -797,7 +797,7 @@ namespace Deck.Rules.Flow
         {
             var opts = new List<string> { "Combattre", "Payer " + TollGold + " pièces chacun" };
             for (int i = 0; i < N; i++) opts.Add("Le fardeau pour " + NameOf(i));
-            StartPlace("peage", "Le Péage", "Des anges barrent la case, sans hâte. Ils laissent passer contre " + TollGold + " pièces par tête, ou si l'un de vous accepte de porter " + TollCurses + " cartes mortes dans son jeu jusqu'à la fin. Sinon, on se bat. Nul ne porte le fardeau sans l'avoir voté lui-même.", opts);
+            StartPlace("peage", "Le Péage", "Des anges barrent la case, sans hâte. Le passage : " + TollGold + " pièces par tête, ou " + TollCurses + " cartes mortes dans le jeu d'un volontaire, jusqu'à la fin. Sinon, on se bat.", opts);
         }
 
         // ---------------------------------------------------------------- la Révélation

@@ -674,7 +674,7 @@ namespace Deck.Rules.Arcana
                     Opt("Se servir", "Seul : 30 PV, et on saura qui. À plusieurs : 5 PV de moins.", "") } });
             c.Add(new VoteEvent { Id = "guichet", Name = "Le Guichet", Mode = VoteMode.Secret, Naming = true, NamingThreshold = 2, Vocal = true, DiscussSeconds = 30,
                 Text = "Un guichet au milieu du chemin, personne derrière la vitre. Un formulaire de dénonciation, un crayon au bout d'une ficelle.",
-                Rules = "Chacun écrit en secret le nom de qui il croit possédé, ou « personne ». Dénoncé 2 fois ou plus : une Malédiction dans son deck. "
+                Rules = "Chacun écrit en secret le nom de qui il croit possédé, ou « Rien à déclarer ». Dénoncé 2 fois ou plus : une Malédiction dans son deck. "
                     + "S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). "
                     + "On voit seulement combien de fois chacun a été dénoncé.",
                 Why = "Dénoncer a un vrai prix : dénoncé deux fois, on est maudit, et la bourse du possédé bouge selon qu'on a visé juste. Rien de public ne confirme le soupçon : le guichet ne démasque personne." });
@@ -732,6 +732,7 @@ namespace Deck.Rules.Arcana
             // --- L'enquête ou la puissance du deck (demande de Loïc du 8 décembre) : on ne peut pas avoir les deux. ---
             c.Add(new VoteEvent { Id = "archives", Name = "Les Archives", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 40, PossessedBreaksTies = true,
                 Text = "Des classeurs jusqu'au plafond. Des tiroirs portent vos noms. Le gardien dort : le temps de lire les dossiers, ou de vider les tiroirs. Pas les deux.",
+                Rules = "À patte levée : les dossiers ou les tiroirs, pour toute la table.",
                 Why = "L'enquête contre la puissance, à voix haute : on voit qui pousse la table loin des dossiers. Un loyal peut vouloir les cartes aussi, ce n'est pas une preuve.",
                 Options = {
                     Opt("Lire les dossiers", "Une piste vraie sur le possédé, lue par tous.", "Vous lisez. Quelqu'un prend des notes sur vous depuis longtemps.", Ev(EvOp.Clue, 1)),
@@ -751,7 +752,7 @@ namespace Deck.Rules.Arcana
             // --- « Les Backrooms » (demande de Loïc du 10 décembre : « un event rare qui est les backroom ») : à peu près une partie sur quatre (ArcanaRun.BackroomsDue). ---
             c.Add(new VoteEvent { Id = "backrooms", Name = "Les Backrooms", Mode = VoteMode.Secret, Doors = true, Silence = true, DiscussSeconds = 30, Unique = true,
                 Text = "Le sol a cédé sans bruit. Moquette humide, papier peint jaune, néons qui bourdonnent. Sur le mur, au feutre : « SI TU LIS ÇA, TU ES DÉJÀ PASSÉ ICI. »",
-                Rules = "COUPEZ VOS MICROS. Chacun choisit une porte en secret ; leur ordre change d'un joueur à l'autre. Même porte : 10 PV chacun à deux, 15 à trois, 20 à quatre. Seul derrière la sienne : « Déjà-vu » pendant 3 combats, ta première carte du tour est jouée deux fois, le premier coup reçu aussi.",
+                Rules = "COUPEZ VOS MICROS. Chacun choisit une porte en secret ; leur ordre change d'un joueur à l'autre. Même porte : l'eau d'amande, 10 PV chacun à deux, 15 à trois, 20 à quatre. Seul : « Déjà-vu » pendant 3 combats, ta première carte du tour est jouée deux fois, le premier coup reçu aussi.",
                 Why = "Le contraire d'un vote au vocal : on se tait, et on essaie de penser comme les autres. Se retrouver rend de la vie, ce qui est rare. Se perdre donne un pouvoir à double tranchant, que tout le monde voit. Le possédé peut s'écarter exprès, ou retrouver les autres et avoir tout bu avant eux : ceux qui étaient avec lui savent qu'il est parmi eux, sauf que les bouteilles sont parfois vides toutes seules.",
                 Spoiled = Opt("Si je retrouve quelqu'un, j'ai tout bu avant (1 Dîme)", "", ""),
                 Options = {
@@ -880,7 +881,8 @@ namespace Deck.Rules.Arcana
                     Opt("Porter une pierre", "Tu perds 5 PV.", "", Ev(EvOp.LoseHpOne, 5)),
                     Opt("Regarder", "Rien ne t'arrive.", "") } });
             c.Add(new VoteEvent { Id = "nibiru", Name = "Nibiru", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 30, PossessedBreaksTies = true,
-                Text = "Un prophète sur un tonneau. Sur sa pancarte, la date de la fin du monde ; toutes celles d'avant sont barrées. « Profitez-en, ou creusez un abri ! »",
+                Text = "Un prophète sur un tonneau. Sur sa pancarte : « FIN DU MONDE MARDI ». Les dates d'avant sont barrées. « Profitez-en, ou creusez un abri ! »",
+                Rules = "À patte levée : la fête ou l'abri, pour toute la table.",
                 Why = "Vote à voix haute : on voit qui pousse vers quoi selon l'état de la table. À égalité, le côté du possédé l'emporte sans que personne le sache.",
                 Options = {
                     Opt("Faire la fête avant la fin", "Chacun récupère 10 PV et perd 30 pièces.", "On danse sur le tonneau. Mardi passe. Le prophète corrige sa pancarte : « JEUDI ».", Ev(EvOp.HealAll, 10), Ev(EvOp.GoldAll, -30)),
@@ -894,6 +896,7 @@ namespace Deck.Rules.Arcana
                     Opt("Le revendre", "25 pièces pour toi.", "", Ev(EvOp.GoldOne, 25)) } });
             c.Add(new VoteEvent { Id = "dome", Name = "Le Dôme", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 40, PossessedBreaksTies = true,
                 Text = "Le ciel s'arrête ici, contre une paroi peinte en bleu, nuages au pochoir. Un coin s'écaille. À côté, un pot de bleu et un pinceau.",
+                Rules = "À patte levée : gratter ou repeindre, pour toute la table.",
                 Why = "L'enquête contre la puissance, à voix haute : on voit qui éloigne la table de la piste.",
                 Options = {
                     Opt("Gratter la peinture", "Une piste vraie sur le possédé, lue par tous.", "Sous le bleu, du contreplaqué, et des dossiers scotchés. Quelqu'un vous surveille depuis le début.", Ev(EvOp.Clue, 1)),

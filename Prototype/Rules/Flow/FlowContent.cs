@@ -18,7 +18,7 @@ namespace Deck.Rules.Flow
                 SecretName = "La Fabrique de Nuages",
                 SecretClue = "Dans le ciel, une bande blanche s'arrête net au-dessus du silo.",
                 SecretSign = "ILS NOUS VAPORISENT.",
-                SecretText = "Un atelier bas de plafond, sous le ciel. Ce n'est pas de la vapeur : c'est ce qui reste quand on efface. On en fait des nuages. C'est plus propre.",
+                SecretText = "Un atelier bas de plafond, sous le ciel. Ce n'est pas de la vapeur : c'est ce qui reste quand on efface. Ça fait des tas. On en fait des nuages.",
                 SecretLabels = new[] { "Fouiller les tas", "Arrêter la machine", "Ressortir" },
                 SecretResults = new[]
                 {
@@ -66,7 +66,7 @@ namespace Deck.Rules.Flow
                 SecretName = "Le Triangle",
                 SecretClue = "Votre reflet s'arrête et montre quelque chose du doigt.",
                 SecretSign = "ÇA DISPARAÎT TOUJOURS AU MÊME ENDROIT.",
-                SecretText = "Trois fêlures qui se rejoignent. Dans l'épaisseur du verre : des clés, des vêtements à plat, tous étiquetés. Avant le grand soir, il a fallu s'entraîner.",
+                SecretText = "Trois fêlures qui se rejoignent. Dans le verre : des clés, des vêtements à plat, tous étiquetés. Avant le grand soir, il a fallu s'entraîner.",
                 SecretLabels = new[] { "Casser le verre", "Arracher les étiquettes", "Reculer" },
                 SecretResults = new[]
                 {
@@ -82,7 +82,7 @@ namespace Deck.Rules.Flow
                 SecretName = "La Treizième Porte",
                 SecretClue = "Le plan de la Cité affiche treize portes au lieu de douze.",
                 SecretSign = "ILS SONT TREIZE. ILS DÉCIDENT DE TOUT.",
-                SecretText = "Une porte de service : « LOGE ». Une bouilloire froide, un mot : « Je reviens. » Et jusqu'au plafond, le courrier, jamais ouvert.",
+                SecretText = "Une porte de service : « LOGE ». Un tableau de clés, un mot : « Je reviens. » Et jusqu'au plafond, le courrier, jamais ouvert.",
                 SecretLabels = new[] { "Ouvrir le courrier", "Prendre les clés", "Refermer la porte" },
                 SecretResults = new[]
                 {
@@ -98,7 +98,7 @@ namespace Deck.Rules.Flow
                 SecretName = "Le Hangar",
                 SecretClue = "Dans la salle du Trône, une bâche est posée contre un mur.",
                 SecretSign = "ILS EN ONT RÉCUPÉRÉ UN. ILS L'ONT OUVERT.",
-                SecretText = "Une remise, derrière la salle la plus sainte. Des peaux d'anges sur des cintres. Et une veste, épinglée bras en croix. Ils ont cru que les vêtements étaient le corps.",
+                SecretText = "Une remise, derrière la salle la plus sainte. Sous une bâche, une roue d'yeux. Et une veste, épinglée bras en croix : ils ont pris les vêtements pour le corps.",
                 SecretLabels = new[] { "Vider les bocaux", "Soulever la bâche", "Sortir" },
                 SecretResults = new[]
                 {
