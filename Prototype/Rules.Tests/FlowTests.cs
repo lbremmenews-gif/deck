@@ -590,6 +590,40 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Le_revele_a_deux_coups_a_lui_par_heros()
+        {
+            // demande de Loïc du 18 décembre : en mode révélé, chaque héros frappe avec des coups plus gros, qui ne sont qu'à lui
+            var classes = new[] { ArcanaContent.Rat, ArcanaContent.Crapaud, ArcanaContent.Hibou, ArcanaContent.Serpent, ArcanaContent.Poisson, ArcanaContent.Chien };
+            var seen = new HashSet<string>();
+            foreach (string c in classes)
+            {
+                var mine = new HashSet<string>();
+                foreach (string h in FlowContent.HitNames)
+                    foreach (int amount in new[] { 0, 5, FlowContent.RevealedBigHit, 30 })
+                    {
+                        string r = FlowContent.RevealedHitOf(c, h, amount);
+                        if (h == "presage" || h == "assaut") { Assert.Equal("", r); continue; }
+                        Assert.Contains(r, FlowContent.RevealedHitNames);
+                        Assert.StartsWith(c + "_", r);
+                        mine.Add(r);
+                    }
+                Assert.Equal(2, mine.Count);
+                // un gros coup sort toujours le même grand coup, quelle que soit la carte
+                Assert.Single(FlowContent.HitNames.Where(h => h != "presage" && h != "assaut").Select(h => FlowContent.RevealedHitOf(c, h, FlowContent.RevealedBigHit)).Distinct());
+                // le coup de tous les jours de la classe n'est pas son grand coup
+                Assert.NotEqual(FlowContent.RevealedHitOf(c, FlowContent.HitOf(null, c), 5), FlowContent.RevealedHitOf(c, FlowContent.HitOf(null, c), FlowContent.RevealedBigHit));
+                seen.UnionWith(mine);
+            }
+            Assert.Equal(FlowContent.RevealedHitNames.OrderBy(x => x), seen.OrderBy(x => x));
+            // ce qui ne vient pas de la carte posée garde son petit coup : un cierge qui brûle, une morsure qui saigne, une marque
+            Assert.Equal("", FlowContent.RevealedHitOf(ArcanaContent.Serpent, "feu", 4, "cierge_rouge"));
+            Assert.Equal("", FlowContent.RevealedHitOf(ArcanaContent.Chien, "morsure", 3, "morsure_chien"));
+            Assert.Equal("", FlowContent.RevealedHitOf(ArcanaContent.Rat, "", 9));
+            Assert.Equal("", FlowContent.RevealedHitOf("accord", "coup", 9));
+            Assert.Equal("rat_queue", FlowContent.RevealedHitOf("Rat", "lame", 6, "coup"));
+        }
+
+        [Fact]
         public void Chaque_blessure_d_un_ange_dit_quel_coup_dessiner()
         {
             var seen = new HashSet<string>();

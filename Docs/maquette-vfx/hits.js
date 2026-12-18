@@ -321,6 +321,8 @@
   };
   INFO.assaut = { nom: 'L\'Assaut général', quoi: 'quatre traits aux couleurs des héros arrivent ensemble et entaillent la carte en étoile' };
 
+  // la boîte à outils des coups, pour hitsrevele.js (les coups du révélé)
+  window.hitKit = { at: at, fade: fade, key: key, star: star, dust: dust, splat: splat, streaks: streaks, crescent: crescent, cut: cut, flame: flame, ringLine: ringLine, knife: knife, plume: plume, drop: drop, bubble: bubble };
   window.hitNames = Object.keys(H);
   window.hitInfo = INFO;
   window.hitSize = [640, 800]; window.hitFrames = 12; window.hitImpact = 3; window.hitFps = 15;

@@ -2052,7 +2052,7 @@ namespace Deck.UI
                             if (famWait != null) FlushFamiliarHits(famWait, l.targetId, th); // le familier recule et porte le chiffre à l'impact
                             Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, th, true, l.amount, true);
                             if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(th, () => WoundVfx(hid)); }
-                            float until = th + (HitFrames - HitImpact) / HitFps; // la fin de la planche
+                            float until = th + _lastHitTail; // la fin de la planche (celle du révélé dure plus longtemps)
                             Lift(l.sourceId, until);
                             DimFoeSlot(duelFrom, until);
                             NoteDuelSlot(l.sourceId, duelFrom, until);

@@ -3395,7 +3395,7 @@ namespace Deck.UI
                     yield return Shot(dir + "unity_duel_vu_du_revele.png");
                     // un héros loyal frappe son corps : chez lui, l'ombre de ce héros fait son pas et le coup de sa carte se dessine
                     // (planche des coups des héros, venue de la gauche), plus un coup de la Main du Paradis
-                    int hits0 = Screen.DebugDuelHits, mir0 = Screen.DebugHitsMirrored, angels0 = Screen.DebugAngelActs;
+                    int hits0 = Screen.DebugDuelHits, mir0 = Screen.DebugHitsMirrored, angels0 = Screen.DebugAngelActs, rev0 = Screen.DebugRevealedHits;
                     if (DuelAttack(loyal, out string loyalCard))
                     {
                         for (float w = 0f; Screen.DebugDuelHits == hits0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
@@ -3404,6 +3404,8 @@ namespace Deck.UI
                         { float t0 = Time.realtimeSinceStartup; while (Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && Time.realtimeSinceStartup - t0 < 6f) yield return null; }
                         Check(Screen.DebugDuelHits > hits0 && Screen.DebugHitsMirrored == mir0 && Screen.DebugAngelActs == angels0,
                             "lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée (« " + Screen.DebugDuelLastHit + " », " + loyalCard + "), venu de la gauche, sans coup de la Main");
+                        // les coups du révélé (18 décembre) ne sont qu'à lui : l'ombre d'un héros loyal garde le coup ordinaire de sa carte
+                        Check(Screen.DebugRevealedHits == rev0, "lot TR : chez le révélé, le coup d'une ombre reste un coup de héros ordinaire (planches du révélé posées : " + (Screen.DebugRevealedHits - rev0) + ")");
                         yield return Shot(dir + "unity_duel_coup_sur_le_revele.png");
                         yield return new WaitForSecondsRealtime(1.2f);
                     }
@@ -3424,7 +3426,8 @@ namespace Deck.UI
                     foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.SubmitAs(PlayerIntent.Of(p, IntentKind.EndTurn));
                     for (float w = 0f; View(poss).flow.combat.announcing && w < 4f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                     yield return new WaitForSecondsRealtime(1.5f);
-                    int th0 = Screen.DebugDuelHits, tm0 = Screen.DebugHitsMirrored, ta0 = Screen.DebugAngelActs;
+                    int th0 = Screen.DebugDuelHits, tm0 = Screen.DebugHitsMirrored, ta0 = Screen.DebugAngelActs, tr0 = Screen.DebugRevealedHits;
+                    string rogueClass = (View(poss).flow.classId ?? "").ToLowerInvariant();
                     if (DuelAttack(poss, out string rogueCard))
                     {
                         for (float w = 0f; Screen.DebugDuelHits == th0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
@@ -3433,10 +3436,29 @@ namespace Deck.UI
                         { float t0 = Time.realtimeSinceStartup; while (Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && Time.realtimeSinceStartup - t0 < 6f) yield return null; }
                         Check(Screen.DebugDuelHits > th0 && Screen.DebugHitsMirrored > tm0 && Screen.DebugAngelActs == ta0,
                             "lot TR : chez la table, le coup du révélé est celui de sa carte (« " + Screen.DebugDuelLastHit + " », " + rogueCard + "), retourné : il vient de la droite, sans coup de la Main");
+                        // demande de Loïc du 18 décembre : en mode révélé, chaque héros frappe avec un coup à lui, plus gros (planche touche_revele_<classe>_…)
+                        Check(Screen.DebugRevealedHits > tr0 && Screen.DebugLastRevealedHit.StartsWith(rogueClass + "_"),
+                            "lot TR : chez la table, le coup du révélé est un coup démoniaque de son héros (« " + Screen.DebugLastRevealedHit + " », " + rogueClass + ", " + (Screen.DebugRevealedHits - tr0) + " planche)");
                         yield return Shot(dir + "unity_duel_coup_du_revele.png");
                         yield return new WaitForSecondsRealtime(1.2f);
                     }
                     else Check(false, "lot TR : le révélé a une attaque à jouer sur la table (tour " + (View(poss).flow.combat.announcing ? "de la table" : "à lui") + ")");
+                    // les douze coups du révélé, un à un, sur un héros de la table : l'élan, l'impact, ce qui reste sur la carte
+                    foreach (string n in Deck.Rules.Flow.FlowContent.RevealedHitNames)
+                    {
+                        int e0 = Screen.DebugRevealedHits;
+                        float t = Screen.DebugPlayRevealedHit(n, 14);
+                        Check(t > 0f && Screen.DebugRevealedHits == e0 + 1, "lot TR : la planche du révélé « " + n + " » se joue sur un héros");
+                        if (t <= 0f) continue;
+                        float r0 = Time.realtimeSinceStartup;
+                        while (Screen.DebugNow < t - 0.14f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                        yield return Shot(dir + "unity_revele_" + n + "_1_elan.png", false);
+                        while (Screen.DebugNow < t + 0.01f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                        yield return Shot(dir + "unity_revele_" + n + "_2_impact.png", false);
+                        while (Screen.DebugNow < t + 0.3f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                        yield return Shot(dir + "unity_revele_" + n + "_3_apres.png", false);
+                        yield return new WaitForSecondsRealtime(1.0f);
+                    }
                 }
                 _c.botsForOtherSeats = duelBots;
                 // la table gagne : le révélé tombe à 1 PV (son corps suit), le premier coup le fait tomber
