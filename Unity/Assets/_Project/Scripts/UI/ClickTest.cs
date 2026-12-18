@@ -3869,6 +3869,9 @@ namespace Deck.UI
             var triBalance = _c.Authority.Game.Run.Catalog.Balance;
             int removeMap0 = triBalance.PackRemoveMap;
             triBalance.PackRemoveMap = 2;
+            // 18 décembre : plus de paquets après les combats (Balance.PackEarly = 0) ; le Tri ne vient qu'avec un paquet : le lot en redonne
+            int packEarly0 = triBalance.PackEarly;
+            triBalance.PackEarly = -1;
             bool peage = false, triSmall = false, triBig = false;
             int omensSeen = Screen.DebugOmens;
             for (int guard = 0; guard < 40 && !_c.Over && !(peage && triSmall && triBig); guard++)
@@ -3928,7 +3931,7 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(1.2f);
                 Check(Screen.DebugTriSent > sent0 && !Screen.DebugTriOpen, "« SORTIR CES CARTES » envoie le Tri (deck " + deckBefore + " → " + View(me).flow.deck.Count + ")");
             }
-            triBalance.PackRemoveMap = removeMap0;
+            triBalance.PackRemoveMap = removeMap0; triBalance.PackEarly = packEarly0;
             Check(peage, "lot M : la partie croise un Péage");
             Check(triSmall, "lot M : un Tri au clic (avec l'ancien réglage : 2 cartes sortent par paquet)");
             if (!triBig) Debug.Log("[CLIC] lot M : pas de second Tri avec un gros jeu (fin " + _c.Over + ")");
@@ -4628,11 +4631,15 @@ namespace Deck.UI
                                 float ts = Time.realtimeSinceStartup; while (Screen.DebugShadowHaloAlpha < 0.6f && Time.realtimeSinceStartup - ts < 4f) yield return null;
                                 Check(Screen.DebugShadowHalos >= 1, "le Hibou en Ombre : un halo d'ombre autour de sa carte (" + Screen.DebugShadowHalos + " halo, volutes à " + Screen.DebugShadowHaloAlpha.ToString("0.00") + ")");
                                 Check(Screen.DebugShadowBorders >= 1, "le Hibou en Ombre : le bord de sa carte rongé d'encre (" + Screen.DebugShadowBorders + " bord)");
+                                // 18 décembre : un robot montrait une fiche au même moment, son billet couvrait le Hibou sur les deux captures
+                                Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                                 SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
                                 yield return Shot(LotODir + "unity_halo_ombre.png");
                             }
+                            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
+                            Screen.DebugCloseShare();
                             yield return Shot(LotODir + "unity_texte_ombre.png");
                             Screen.DebugHover(-1);
                             shadowShot = true;

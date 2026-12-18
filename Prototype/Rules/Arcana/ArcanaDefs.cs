@@ -398,7 +398,10 @@ namespace Deck.Rules.Arcana
         /// Sur la grande carte, les PackEarly premières récompenses de combat sont des paquets de PackSize cartes ; ensuite, chaque récompense
         /// n'est plus qu'une carte, au choix parmi RewardOffers (demande de Loïc du 13 décembre : « au début, c'est bien de proposer des choix
         /// de trois cartes, pour le reste de la partie, il faut que ce soit seulement une carte par récompense »). -1 : des paquets toute la partie.
-        public int PackEarly = 3;
+        /// DÉCISION de Loïc du 18 décembre : « je ne veux pas que les 3 premiers combats donnent 3 cartes, seulement le choix du début entre
+        /// les 3 valises pour avoir un début de deck » : 0, chaque récompense de combat est une carte au choix dès le premier combat.
+        /// Mesure (robots, 2 × 600 parties) : la table gagne 36-37 % contre 35-36 % avec 3 paquets : pas de retouche d'équilibre.
+        public int PackEarly = 0;
         /// DÉCISION de Loïc, 11 décembre 10 h 53 : « ne mets pas de limite de carte dans le deck, ne remplace pas automatiquement les cartes de base
         /// quand on obtient de nouvelles cartes ». Un paquet ajoute toutes ses cartes et rien ne sort : PackRemove et PackRemoveMap à 0
         /// (le Tri ne se déclenche donc plus). Pour se délester, il reste des choix volontaires : Voyager Léger, le Troc d'un souvenir seul, la Nuée.

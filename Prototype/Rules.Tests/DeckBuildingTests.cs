@@ -579,7 +579,11 @@ namespace Deck.Rules.Tests
         public void Sur_la_grande_carte_un_paquet_ajoute_ses_trois_cartes_et_rien_ne_sort()
         {
             // Décision de Loïc du 11 décembre : pas de limite au deck, aucune carte de base ne sort d'office.
-            ArcanaRun run = Run(9);
+            // Depuis le 18 décembre, un combat ne donne plus de paquet (Balance.PackEarly = 0) : le paquet est vérifié avec l'ancien réglage.
+            ArcanaCatalog cat = ArcanaContent.Build();
+            cat.Balance.PackEarly = -1;
+            var run = new ArcanaRun(cat, new Rng(9));
+            foreach (string c in Four) run.AddPlayer(c);
             run.Steps = 3;
             HeroLoadout l = run.Party[1];
             int size = l.Deck.Count, basics = Basics(l);
@@ -619,6 +623,7 @@ namespace Deck.Rules.Tests
             // vérifié ici avec l'ancien réglage (2 cartes sortent sur la grande carte).
             ArcanaCatalog cat = ArcanaContent.Build();
             cat.Balance.PackRemoveMap = 2;
+            cat.Balance.PackEarly = -1;   // 18 décembre : plus de paquet après un combat ; le Tri ne vient qu'avec un paquet
             var run = new ArcanaRun(cat, new Rng(4));
             foreach (string c in Four) run.AddPlayer(c);
             run.Steps = 3;   // la grande carte : un paquet fait sortir 2 cartes
@@ -750,11 +755,12 @@ namespace Deck.Rules.Tests
             Assert.Equal(b.AwakeHp + 10 * b.AwakeHpStep, k10.AwakeHpPercent);
             Assert.Equal(b.AwakeDamage + 10 * b.AwakeDamageStep, k10.AwakeDamagePercent);
             Assert.True(k10.Foes[0].MaxHp > k0.Foes[0].MaxHp);
-            // Melchisédech aussi, et les paquets restent de trois cartes même si un chapitre est noté.
+            // Melchisédech aussi, et la récompense reste une carte au choix (Balance.PackEarly = 0, 18 décembre) même si un chapitre est noté.
             run.Steps = 0; int tier0 = run.FinalLoadout().TierHpPercent;
             run.Steps = 10; Assert.Equal(tier0 + 10 * b.AwakeFinalHpStep, run.FinalLoadout().TierHpPercent);
             run.Chapter = 3;
-            Assert.Equal(b.PackSize, run.PackSize(0));
+            Assert.Equal(0, b.PackEarly);
+            Assert.Equal(1, run.PackSize(0));
             // Sans grande carte (Steps = -1), rien ne change.
             Assert.Equal(0, Run(2).StartCombat("marge").AwakeHpPercent);
         }

@@ -121,9 +121,19 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Les_trois_premieres_recompenses_sont_des_paquets_ensuite_une_carte_au_choix()
+        public void Des_le_premier_combat_la_recompense_est_une_carte_au_choix()
         {
-            Assert.Equal(3, Cat.Balance.PackEarly);
+            // Loïc, 18 décembre : plus de paquets après les combats, seulement les valises du début
+            Assert.Equal(0, Cat.Balance.PackEarly);
+            var seen = CombatRewards(5, 0);
+            Assert.True(seen.Count >= 4, "Trop peu de combats gagnés : " + seen.Count);
+            Assert.All(seen, s => Assert.Equal(1, s.size));
+            Assert.All(seen, s => Assert.True(s.offers >= Cat.Balance.RewardOffers, "Propositions : " + s.offers));
+        }
+
+        [Fact]
+        public void Avec_PackEarly_a_trois_les_trois_premieres_recompenses_sont_des_paquets_ensuite_une_carte_au_choix()
+        {
             int singles = 0;
             foreach (ulong seed in new ulong[] { 5, 6 })
             {

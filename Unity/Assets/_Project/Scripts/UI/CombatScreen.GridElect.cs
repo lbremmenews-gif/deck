@@ -102,7 +102,8 @@ namespace Deck.UI
                     no.fontStyle = FontStyles.Italic;
                     no.textWrappingMode = TextWrappingModes.NoWrap;
                     no.enableAutoSizing = true; no.fontSizeMin = 12; no.fontSizeMax = 16;
-                    Place(no.rectTransform, cx, ElectNoteY, 210f, 22f);
+                    // 186 de large (210 avant) : sous la carte de droite, la note touchait le bord du sol ocre (capture du 18 décembre)
+                    Place(no.rectTransform, cx, ElectNoteY, 186f, 22f);
                 }
                 else if (g.conclave && s.player == g.chief)
                 {

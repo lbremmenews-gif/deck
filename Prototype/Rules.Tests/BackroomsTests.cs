@@ -262,9 +262,11 @@ namespace Deck.Rules.Tests
                 if (GridFlowTests.NewGame(seed).Run.BackroomsDue) due++;
             Assert.InRange(due, games * 15 / 100, games * 35 / 100);
 
-            // 12 parties (8 jusqu'au 13 décembre : les Conclaves changent les cartes, et les robots passaient sur moins de mystères)
+            // 20 parties (8 jusqu'au 13 décembre, puis 12 : les Conclaves changent les cartes, et les robots passaient sur moins de mystères ;
+            // 18 décembre, une carte par récompense : sur 40 graines les Backrooms sortent autant, 25 fois contre 23, mais 3 fois seulement
+            // dans les 12 premières)
             int seen = 0;
-            for (ulong seed = 1; seed <= 12; seed++)
+            for (ulong seed = 1; seed <= 20; seed++)
             {
                 foreach (bool wanted in new[] { true, false })
                 {
@@ -283,7 +285,7 @@ namespace Deck.Rules.Tests
                     else seen += offered;
                 }
             }
-            Assert.True(seen >= 5, "Dus dans 12 parties de robots, les Backrooms ne sont sortis que " + seen + " fois.");
+            Assert.True(seen >= 8, "Dus dans 20 parties de robots, les Backrooms ne sont sortis que " + seen + " fois.");
         }
 
         [Fact]
