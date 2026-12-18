@@ -77,7 +77,8 @@ namespace Deck.UI
             string who = from >= 0 ? SeatName(from) : "?";
             string head = Caps(who) + " TE MONTRE UNE FICHE";
             F.FicheV fi = SharedFiche(f, got);
-            const string sub = "Rangée dans ton carnet. Un clic la referme.";
+            // la mise en garde vaut pour toute fiche montrée (le possédé peut montrer la sienne piégée, et rien ne la distingue)
+            const string sub = "Dans ton carnet. Méfiance : une fiche montrée peut mentir. Un clic la referme.";
 
             RectTransform layer = UiKit.Rect("Fiche montrée", _topStage);
             layer.anchorMin = layer.anchorMax = new Vector2(0f, 1f);

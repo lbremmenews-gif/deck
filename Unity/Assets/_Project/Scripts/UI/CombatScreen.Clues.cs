@@ -614,7 +614,25 @@ namespace Deck.UI
                     Ticket(_phase, "?", "", "", RowCenterOf(f, s.player), RowY + RowH * 0.5f + 116f, 120f, 70f, (s.player % 2 == 0 ? -3f : 2.5f), null);
             WaitLine(_phase, tr.votedCount + " / " + f.playerCount + " ont déposé", 104f, 1545f, 300f); // à gauche du bouton ONGLET SOMBRE (possédé)
             if (f.register != null && f.register.known) DrawRegister(f, me, 1440f, 250f, 440f);
-            if (tr.deposed) { WaitLine(_phase, "Ton billet est posé. On attend les autres.", 900); return; }
+            DebugDeposeTrapChoice = false;
+            if (tr.deposed) { _deposePick = -1; WaitLine(_phase, "Ton billet est posé. On attend les autres.", 900); return; }
+
+            // Le possédé a cliqué une piste qui a sa version piégée : deux billets, la vraie et celle qui ment, et « Retour »
+            // (mêmes places que le rang de billets : rien de neuf à caser). Les loyaux ne passent jamais par ici.
+            F.FicheV picked = !_writing && _deposePick >= 0 ? f.fiches.FirstOrDefault(x => x.index == _deposePick && !string.IsNullOrEmpty(x.trap)) : null;
+            if (picked == null) _deposePick = -1;
+            if (picked != null)
+            {
+                int idx = picked.index;
+                DebugDeposeTrapChoice = true;
+                FicheTicket(_phase, picked, "déposer la vraie", 380f, 890f, 330f, 150f, -1f, () => { _deposePick = -1; PlayFlow(FK.Depose, idx); });
+                RectTransform tp = Ticket(_phase, "Combat n° " + picked.trapFight + " · piégée", FicheBody(new F.FicheV { kind = 3, text = picked.trap }), "déposer celle qui ment", 730f, 890f, 330f, 150f, 1.2f,
+                    () => { _deposePick = -1; PlayFlow(FK.Depose, idx, -1, F.ArcanaGame.ShareTrapped); }, false, true);
+                RectTransform tpPaper = tp.Find("Papier") as RectTransform;
+                if (tpPaper != null) TipOnText(tpPaper, "La fiche piégée", TrapTip);
+                Ticket(_phase, "Retour", "", "", 1080f + 125f, 890f, 250f, 90f, -1.6f, () => { _deposePick = -1; RedrawFlow(); });
+                return;
+            }
 
             if (!_writing)
             {
@@ -623,7 +641,9 @@ namespace Deck.UI
                 foreach (F.FicheV fi in mine)
                 {
                     int idx = fi.index;
-                    FicheTicket(_phase, fi, "montrer cette fiche", x0, 890f, 330f, 150f, (idx % 2 == 0 ? -1f : 1.2f), () => PlayFlow(FK.Depose, idx));
+                    bool canTrap = !string.IsNullOrEmpty(fi.trap);
+                    FicheTicket(_phase, fi, canTrap ? "montrer : la vraie ou la piégée" : "montrer cette fiche", x0, 890f, 330f, 150f, (idx % 2 == 0 ? -1f : 1.2f),
+                        canTrap ? (Action)(() => { _deposePick = idx; RedrawFlow(); }) : () => PlayFlow(FK.Depose, idx));
                     x0 += 350f;
                 }
                 Ticket(_phase, "J'en écris une", "Une fiche de ma main, vraie ou fausse : une piste ou un Flair.", "", x0, 890f, 280f, 130f, 1.4f, () => { _writing = true; _writeKind = -1; _cluePick.Clear(); RedrawFlow(); });

@@ -193,3 +193,16 @@ reprend avec ses fiches piégées (4,6 par partie chez les robots), et le tribun
 
 Un robot loyal ne compte pas une fiche montrée par celui qu'il soupçonne, et pèse moins une fiche montrée qu'une des siennes.
 Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
+
+### À l'écran (fil prototype, 19 décembre)
+
+- Tableau d'enquête, « MONTRER UNE FICHE » (le bouton dit combien il en reste : « · 2 ») : le possédé, sur une piste qui a sa version
+  piégée, voit deux boutons sur la ligne « À qui la montrer ? » : **LA VRAIE** / **LA PIÉGÉE** (x 730 à 1080, y 890 à 930). Sur
+  « la piégée », le billet de gauche devient sombre et dit ce que l'autre lira. Le nom cliqué envoie `Share` avec `c = 1`. Un joueur
+  loyal ne voit jamais ces boutons (`CombatScreen.Door.cs`, `DebugTrapChoice`).
+- Dépositions : le possédé clique une piste, puis choisit entre deux billets, « déposer la vraie » et « déposer celle qui ment »
+  (sombre), ou « Retour » (`CombatScreen.Clues.cs`, `Depose` avec `c = 1`).
+- Écran de victoire : quand la Taupe glisse une piste au possédé, la dernière ligne de la bulle dit « Montrée piégée, elle dira : … ».
+- Mise en garde pour tous : le billet « X TE MONTRE UNE FICHE » dit « Méfiance : une fiche montrée peut mentir », et une fiche
+  « montrée par… » du carnet porte la bulle du lexique `fiche_montree`.
+- Essai au clic : lot des indices (clic complet), capture `indices/unity_fiche_piegee_choix.png`.

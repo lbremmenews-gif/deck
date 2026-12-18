@@ -306,6 +306,8 @@ namespace Deck.UI
                 title = "La Taupe t'a glissé une piste.";
                 body = piste != null ? "« " + FicheBody(piste) + " »" : "Elle est dans ton carnet.";
                 extra = "Dis-la à voix haute… ou raconte autre chose. Les autres vérifieront sur la feuille.";
+                // le possédé : sa piste a une version piégée, qu'il pourra montrer au tableau d'enquête (journal « piege_pret »)
+                if (piste != null && !string.IsNullOrEmpty(piste.trap)) extra = "Montrée piégée, elle dira : « " + FicheBody(new F.FicheV { kind = 3, text = piste.trap }) + " »";
             }
             else
             {

@@ -158,6 +158,8 @@ namespace Deck.UI
             if (fi.nightly) { Image bg = t.Find("Papier")?.GetComponent<Image>(); if (bg != null) bg.color = NightPaper; }
             // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle peut venir du possédé
             if (fi.slipped && fi.from < 0) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
+            // montrée par un joueur : sa bulle prévient qu'elle peut être piégée (lexique « Montrer une fiche », 19 décembre)
+            else if (fi.from >= 0) { RectTransform paper = t.Find("Papier") as RectTransform; F.KeywordV kw = F.FlowGlossary.Get("fiche_montree"); if (paper != null && kw != null) TipOnText(paper, kw.name, kw.text); }
             return t;
         }
 
@@ -403,7 +405,7 @@ namespace Deck.UI
                 // y 876 à 1016 : la bande du Lecteur (y 1020) reste libre sous les fiches
                 Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
                 string sub = fi.kind == 3 ? "clique : voir le procès-verbal" : "";
-                if (_shareStep == 1) { int pick = fi.index; open = () => { _shareIndex = pick; _shareStep = 2; OpenBoard(); }; sub = "clique : la montrer"; }
+                if (_shareStep == 1) { int pick = fi.index; open = () => { _shareIndex = pick; _shareStep = 2; _shareTrap = false; OpenBoard(); }; sub = "clique : la montrer"; }
                 RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 946f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, open);
                 DebugTarget("board:fiche" + slot, tk.Find("Papier")?.GetComponent<Image>());
             }

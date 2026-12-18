@@ -737,6 +737,45 @@ namespace Deck.UI
                         }
                     }
                     else Debug.Log("[CLIC] (pas de fiche à montrer : parts " + string.Join(",", View(me).flow.seats.Select(s => s.shares)) + ", fiches " + View(me).flow.fiches.Count + ")");
+                    // La fiche piégée (Loïc, 19 décembre : « il faut que le traître puisse montrer des indices piégés aux autres ») : le possédé,
+                    // sur une piste qui a sa version piégée, voit LA VRAIE / LA PIÉGÉE ; celui qui reçoit lit la version qui ment, comme une vraie.
+                    {
+                        int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.fiches.Any(x => !string.IsNullOrEmpty(x.trap)) && View(p).flow.seats.First(q => q.player == p).shares > 0);
+                        var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
+                        int slotP = carnetP.FindIndex(x => !string.IsNullOrEmpty(x.trap));
+                        int loyal = _c.Authority.Players.FirstOrDefault(p => p != poss && View(p).flow.fiches.Count > 0 && View(p).flow.seats.First(q => q.player == p).shares > 0 && View(p).flow.fiches.All(x => string.IsNullOrEmpty(x.trap)));
+                        if (loyal != poss && View(loyal).flow.fiches.Count > 0 && View(loyal).flow.seats.First(q => q.player == loyal).shares > 0)
+                        {
+                            Screen.DebugClosePopup(); _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
+                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
+                            yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
+                            Check(Screen.DebugShareStep == 2 && !Screen.DebugTrapChoice, "un joueur loyal ne voit pas le choix « la vraie / la piégée » (étape " + Screen.DebugShareStep + ", choix " + Screen.DebugTrapChoice + ")");
+                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.3f); // ANNULER
+                        }
+                        if (slotP >= 0 && slotP < 3 && View(poss).flow.seats.First(q => q.player == poss).shares > 0)
+                        {
+                            int victim = _c.Authority.Players.First(p => p != poss);
+                            string lie = carnetP[slotP].trap;
+                            int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count;
+                            Screen.DebugClosePopup(); _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
+                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
+                            yield return Click(Screen.DebugTargetStage("board:fiche" + slotP)); yield return new WaitForSecondsRealtime(0.4f);
+                            Check(Screen.DebugShareStep == 2 && Screen.DebugTrapChoice && !Screen.DebugShareTrap, "le possédé, sur une de ses pistes : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord");
+                            yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
+                            Check(Screen.DebugShareTrap, "un clic sur LA PIÉGÉE : c'est la version qui ment qui partira");
+                            Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_piegee_choix.png");
+                            yield return Click(Screen.DebugTargetStage("board:to" + victim)); yield return new WaitForSecondsRealtime(0.6f);
+                            var gotT = View(victim).flow.fiches.Where(x => x.from == poss).ToList();
+                            Check(gotT.Count == had + 1 && gotT[gotT.Count - 1].text == lie && string.IsNullOrEmpty(gotT[gotT.Count - 1].trap),
+                                "celui qui reçoit lit la version piégée, sans rien qui la distingue (" + gotT.Count + " fiche(s) du possédé ; attendu « " + lie + " »" + (gotT.Count > 0 ? ", reçu « " + gotT[gotT.Count - 1].text + " »" : "") + ")");
+                            Check(_c.LogOf(poss).Skip(logP).Any(l => l.key == "partage_piege"), "le possédé relit ce qu'il a fait dire (ligne « partage_piege »)");
+                            Check(View(poss).flow.fiches.Any(x => x.trap == lie), "le possédé garde la vraie piste dans son carnet");
+                            Screen.DebugClosePopup();
+                        }
+                        else Debug.Log("[CLIC] (pas de piste piégée à montrer chez le possédé : place " + slotP + ")");
+                    }
                     _c.SelectSeat(me);
                     Screen.DebugClosePopup();
                     yield return new WaitForSecondsRealtime(0.3f);
