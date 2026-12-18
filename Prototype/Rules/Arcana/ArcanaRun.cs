@@ -286,7 +286,7 @@ namespace Deck.Rules.Arcana
             else if (Fez >= 0)
             {
                 bl.FezPlayer = Fez; bl.TableEnergy = b.FezTableEnergy; bl.TableDraw = b.FezTableDraw; bl.TableHeal = b.FezTableHeal;
-                bl.TableNotes.Add("Le Fez : Vous êtes venus coiffés. C'est poli. Il vous fait asseoir plus près. " + Party[Fez].Name + " le porte, et il est resté loyal : chaque héros a " + b.FezTableEnergy + " énergie et " + b.FezTableDraw + " carte de plus au premier tour, et le porteur, qui connaît les signes, lit les cartes face cachée.");
+                bl.TableNotes.Add("Le Fez : Vous êtes venus coiffés. C'est poli. Il vous fait asseoir plus près. " + Party[Fez].Name + " le porte, et il est resté loyal : chaque héros a " + b.FezTableEnergy + " énergie et " + b.FezTableDraw + " carte de plus au premier tour.");
             }
             if (Possessed >= 0 && Party[Possessed].Relics.Count > 0)
             {

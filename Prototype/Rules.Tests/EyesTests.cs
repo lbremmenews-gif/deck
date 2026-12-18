@@ -275,15 +275,17 @@ namespace Deck.Rules.Tests
         [Fact]
         public void A_chaque_nouvel_etage_les_yeux_se_rouvrent_sauf_ceux_qu_il_a_perdus()
         {
-            ArcanaGame g = GridFlowTests.NewGame(7);
-            bool seen = false;
-            GridFlowTests.Play(g, 7, x => x.Grid != null && x.Grid.Floor >= 1, null);
-            if (g.Grid != null && g.Grid.Floor >= 1)
+            // Toutes les tables de robots ne passent pas la première Porte (la table perd 65 fois sur 100) : on en essaie plusieurs.
+            int seen = 0;
+            for (ulong seed = 7; seed < 27 && seen < 2; seed++)
             {
-                seen = true;
+                ArcanaGame g = GridFlowTests.NewGame(seed);
+                GridFlowTests.Play(g, seed, x => x.Grid != null && x.Grid.Floor >= 1, null);
+                if (g.Grid == null || g.Grid.Floor < 1) continue;
+                seen++;
                 for (int i = 0; i < ArcanaRun.EyeCount; i++) Assert.Equal(g.Run.EyeLost[i], !g.Run.EyeReady(i));
             }
-            Assert.True(seen, "Le deuxième étage n'a pas été atteint.");
+            Assert.True(seen > 0, "Le deuxième étage n'a pas été atteint.");
         }
 
         [Fact]

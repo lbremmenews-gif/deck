@@ -205,7 +205,8 @@ namespace Deck.Rules.Arcana
         /// Les cartes d'hôte de Melchisédech (ArcanaHost.cs) : ce qu'il a pris au héros qui le porte, retourné contre la table.
         /// Shell : Amount Armure et Extra Piquants jusqu'à son prochain tour. Anvil : Amount dégâts à un héros, +Extra Force pour le combat.
         /// Steal : vole toute l'Armure d'un héros. Pawn : Amount Gage sur un héros (il tombe dès que ses PV descendent à son Gage).
-        /// Swoop : Amount dégâts à un héros, le double si la carte est posée face cachée. Veil : toutes ses cartes de ce tour sont cachées.
+        /// Swoop : Amount dégâts à un héros, le double s'il n'a pas d'Armure. Veil : chaque héros perd Amount Armure
+        /// (les deux cartes du Hibou ; jusqu'au 18 décembre elles jouaient sur les cartes face cachée, retirées par Loïc).
         /// Scorch : Amount Brûlures sur chaque héros. Bellows : double les Brûlures de chaque héros.
         /// DarkBubble : une bulle de Amount sur un héros, qui éclate à la fin de son prochain tour. Eel : Glissant Amount (les prochaines Attaques ratent).
         /// Hunt : un héros devient la Proie (chaque coup lui fait +Amount). Fetch : rejoue la carte posée juste avant.
@@ -510,7 +511,7 @@ namespace Deck.Rules.Arcana
         public int ArcaneDamagePerMark = 2;
         public int ArcaneHeal = 0;
         /// Le Fez (événement unique). Porté par un loyal au combat final : chaque héros a FezTableEnergy énergie et
-        /// FezTableDraw carte de plus au premier tour, récupère FezTableHeal PV en entrant, et le porteur lit les cartes face cachée.
+        /// FezTableDraw carte de plus au premier tour, récupère FezTableHeal PV en entrant, et le porteur lit les intentions cachées.
         /// Porté par celui qui tient Melchisédech : FezBossCards copies de FezBossCard dans son deck, FezBossEnergy énergie de plus au premier tour et FezBossHpPercent % de PV en plus (le mauvais côté pèse plus lourd, exprès).
         public int FezTableEnergy = 1;
         public int FezTableDraw = 1;
@@ -570,7 +571,9 @@ namespace Deck.Rules.Arcana
         /// tribunal à chaque fin d'étage l'avait fait monter de 44 à 51 %. 3 séries de 600 parties (graines 0, 600, 1200), coups / PV :
         /// 95 / 93 = 50, 51, 51 % ; 99 / 99 = 46 % ; 100 / 95 = 39, 39 % ; 100 / 97 = 36, 37, 38 % ; 100 / 99 = 35, 34, 35 % ; 100 / 100 = 32, 36, 32 %.
         /// Les coups ont une marche à 100 (en dessous, les petits coups perdent 1 à l'arrondi : 95 à 99 donnent la même chose).
-        public int FoeHpPercent = 99;
+        /// 18 décembre (retours de Loïc sur la bêta 7) : la direction se revote à chaque pas, plus de « Je conteste ! », Conclaves cachés,
+        /// une carte par récompense : la table tombait à 28-31 % (4 × 300 parties de robots). 96 : 31-36 % ; 95 : 34-39 %, la cible de 35 %.
+        public int FoeHpPercent = 95;
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 ensuite, 100 depuis le 14 décembre (voir FoeHpPercent).
         public int FoeDamagePercent = 100;
         public int MurmureArmor = 10;
@@ -608,7 +611,9 @@ namespace Deck.Rules.Arcana
         public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
         public int BossEnergy = 3;
         public int BossHand = 5;
-        public int BossHiddenPerTurn = 1;
+        /// Cartes que Melchisédech peut poser face cachée par tour. 0 depuis le 18 décembre (Loïc, en le jouant : « ça me propose
+        /// encore de cacher mes cartes, je veux pas de ça ») : tout ce qu'il pose se voit.
+        public int BossHiddenPerTurn = 0;
         /// La Révélation en duel (ArcanaDuel.cs) : le révélé joue son propre deck. Ce que ses coups et son Armure valent, en % de ce qui
         /// est écrit sur ses cartes (100 : tels quels), et ce qu'un robot de la table craint de lui avant de l'avoir vu jouer.
         public int DuelDamagePercent = 100, DuelArmorPercent = 100, DuelGuess = 10;

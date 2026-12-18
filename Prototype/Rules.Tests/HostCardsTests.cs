@@ -162,39 +162,62 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Les_Serres_du_Hibou_frappent_deux_fois_plus_fort_face_cachee()
+        public void Les_Serres_du_Hibou_frappent_deux_fois_plus_fort_un_heros_sans_Armure()
         {
             ArcanaCombat k = Final(ArcanaContent.Hibou);
             FoeUnit boss = k.Boss.Unit;
             HeroUnit a = k.Hero(0), b = k.Hero(1);
+            a.Armor = 4; b.Armor = 0;
             int hit = k.HitValue(boss, 10), hpA = a.Hp, hpB = b.Hp;
-            BossPlay open = Pose(k, "hote_serres", a.Id), hidden = Pose(k, "hote_serres", b.Id, true);
-            Assert.Equal(hit, k.BossPlayHit(open));
-            Assert.Equal(hit * 2, k.BossPlayHit(hidden));
+            BossPlay armored = Pose(k, "hote_serres", a.Id), bare = Pose(k, "hote_serres", b.Id);
+            Assert.Equal(hit, k.BossPlayHit(armored));
+            Assert.Equal(hit * 2, k.BossPlayHit(bare));
+            // le chiffre annoncé suit l'Armure que la table pose pendant son tour
+            b.Armor = 1;
+            Assert.Equal(hit, k.BossPlayHit(bare));
+            b.Armor = 0;
             Resolve(k);
-            Assert.Equal(hpA - hit, a.Hp);
+            Assert.Equal(hpA - (hit - 4), a.Hp);
             Assert.Equal(hpB - hit * 2, b.Hp);
         }
 
         [Fact]
-        public void Les_Yeux_du_Hibou_cachent_toutes_les_cartes_du_tour()
+        public void Les_Yeux_du_Hibou_enlevent_de_l_Armure_a_toute_la_table_avant_les_Serres()
         {
             ArcanaCombat k = Final(ArcanaContent.Hibou);
-            HeroUnit a = k.Hero(0);
-            int left = k.Boss.HiddenLeft;
+            HeroUnit a = k.Hero(0), b = k.Hero(1);
+            a.Armor = 5; b.Armor = 9;
             Pose(k, "hote_yeux");
-            Assert.True(k.Boss.VeilAll);
-            BossPlay p1 = Pose(k, "petite_main"), p2 = Pose(k, "hote_serres", a.Id);
-            Assert.True(p1.Hidden && p2.Hidden);            // cachées d'office, sans qu'il le demande
-            Assert.Equal(left, k.Boss.HiddenLeft);          // et sans entamer sa carte cachée du tour
-            // un héros qui ne lit pas les intentions cachées ne voit que des « ? »
-            HeroUnit blind = k.Heroes.First(h => !h.Has(PassiveKind.RevealIntents));
-            FoeView fv = k.ViewFor(blind.Id).Foes[0];
-            Assert.Equal(2, fv.Intents.Count(i => i.Hidden && i.Text == "?"));
-            int hp = a.Hp, hit = k.HitValue(k.Boss.Unit, 10) * 2 + k.HitValue(k.Boss.Unit, 8);
+            BossPlay p = Pose(k, "hote_serres", a.Id);
+            int hit = k.HitValue(k.Boss.Unit, 10), hp = a.Hp;
+            // les Yeux tomberont avant les Serres : le chiffre annoncé le sait déjà
+            Assert.Equal(hit * 2, k.BossPlayHit(p));
+            Assert.Contains("6 Armure", k.ViewFor(a.Id).Foes[0].Intents[0].Text);
             Resolve(k);
-            Assert.Equal(hp - hit, a.Hp);
-            Assert.False(k.Boss.VeilAll);                   // le tour suivant, on y voit de nouveau
+            Assert.Equal(hp - hit * 2, a.Hp);
+            Assert.Contains(k.Log, e => e.Kind == AEvent.ArmorLost && e.Target == a.Id && e.Amount == 5);
+            Assert.Contains(k.Log, e => e.Kind == AEvent.ArmorLost && e.Target == b.Id && e.Amount == 6);
+        }
+
+        [Fact]
+        public void Melchisedech_ne_pose_plus_aucune_carte_face_cachee()
+        {
+            // Loïc, 18 décembre, en jouant Melchisédech : « ça me propose encore de cacher mes cartes, je veux pas de ça ».
+            foreach (string cls in new[] { ArcanaContent.Hibou, ArcanaContent.Rat, ArcanaContent.Crapaud })
+            {
+                ArcanaCombat k = Final(cls);
+                Assert.Equal(0, k.Boss.HiddenLeft);
+                Assert.False(k.Boss.VeilAll);
+                HeroUnit a = k.Hero(0);
+                int i = k.Boss.Hand.FindIndex(c => c.Cost <= k.Boss.Energy);
+                Assert.True(k.BossPlayCard(i, a.Id, hidden: true));   // un vieux bouton « face cachée » ne cache plus rien
+                Assert.False(k.Boss.Committed.Last().Hidden);
+                foreach (HeroUnit h in k.Heroes)
+                    Assert.DoesNotContain(k.ViewFor(h.Id).Foes[0].Intents, x => x.Hidden);
+                PlayerView bv = k.ViewFor(ArcanaCombat.BossPlayerId);
+                Assert.Equal(0, bv.Boss.HiddenLeft);
+            }
+            foreach (BossCard c in Cat.BossCards.Values) Assert.DoesNotContain("cach", c.Text);
         }
 
         [Fact]

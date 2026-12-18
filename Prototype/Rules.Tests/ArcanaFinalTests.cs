@@ -89,14 +89,15 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Run(1).StartFinal();
             int owl = k.Heroes.First(h => h.Class.Id == ArcanaContent.Hibou).Id;
             int toad = k.Heroes.First(h => h.Class.Id == ArcanaContent.Crapaud).Id;
+            k.Boss.HiddenLeft = 1;   // l'ancienne règle (une carte cachée par tour), éteinte dans le jeu depuis le 18 décembre : Balance.BossHiddenPerTurn = 0
             int i = GiveBoss(k, "caprice");
             Assert.True(k.BossPlayCard(i, toad, hidden: true));
             Assert.Equal("Inconnue", k.ViewFor(toad).Foes[0].Intents.Single().Kind);
             Assert.Equal("Attack", k.ViewFor(owl).Foes[0].Intents.Single().Kind);
             Assert.Equal("Attack", k.ViewFor(ArcanaCombat.BossPlayerId).Foes[0].Intents.Single().Kind);
             int j = GiveBoss(k, "caprice");
-            Assert.False(k.BossPlayCard(j, toad, hidden: true));
-            Assert.True(k.BossPlayCard(j, toad));
+            Assert.True(k.BossPlayCard(j, toad, hidden: true));   // plus de carte cachée à poser : celle-ci se voit
+            Assert.False(k.Boss.Committed.Last().Hidden);
             // Seul celui qui tient Melchisédech voit sa main.
             Assert.NotNull(k.ViewFor(ArcanaCombat.BossPlayerId).Boss);
             Assert.Null(k.ViewFor(toad).Boss);
@@ -546,6 +547,7 @@ namespace Deck.Rules.Tests
             ArcanaRun run = Run(2);
             run.Fez = 0;
             ArcanaCombat k = run.StartFinal();
+            k.Boss.HiddenLeft = 1;   // l'ancienne règle, éteinte dans le jeu
             int i = GiveBoss(k, "caprice");
             Assert.True(k.BossPlayCard(i, k.Heroes[1].Id, hidden: true));
             IntentView seen = k.ViewFor(run.FinalSeats[0]).Foes[0].Intents.Single();

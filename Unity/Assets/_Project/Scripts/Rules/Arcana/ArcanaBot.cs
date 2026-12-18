@@ -138,7 +138,6 @@ namespace Deck.Rules.Arcana
                 // Sa Proie, tant qu'elle est debout : c'est elle qu'il vise.
                 HeroUnit prey = k.Hero(k.BossPrey);
                 HeroUnit focus = prey != null && prey.Alive ? prey : weak;
-                bool canHide = s.VeilAll || s.HiddenLeft > 0;
                 bool hasSwoop = s.Hand.Any(c => c.Move.Op == MoveOp.Swoop && c.Cost <= s.Energy);
                 bool attackLeft = s.Hand.Any(c => c.Move.IsAttack && c.Cost <= s.Energy);
                 bool struck = s.Committed.Any(p => p.Card.Move.IsAttack);
@@ -156,7 +155,8 @@ namespace Deck.Rules.Arcana
                         case MoveOp.Anvil:
                         case MoveOp.Swoop:
                             {
-                                int d = (k.HitValue(s.Unit, m.Amount) * (m.Op == MoveOp.Swoop && canHide ? 2 : 1) + (focus.Id == k.BossPrey ? k.BossPreyBonus : 0)) * m.Hits;
+                                // les Serres du Hibou : le double sur un héros sans Armure ; il ne sait pas encore ce que la table posera, il compte une fois et demie
+                                int d = (k.HitValue(s.Unit, m.Amount) * (m.Op == MoveOp.Swoop ? 3 : 2) / 2 + (focus.Id == k.BossPrey ? k.BossPreyBonus : 0)) * m.Hits;
                                 int already = s.Committed.Where(p => p.Target == focus.Id && p.Card.Move.IsAttack && p.Card.Move.Op != MoveOp.AttackAll).Sum(p => k.BossPlayHit(p) * p.Card.Move.Hits);
                                 sc = d + (d + already >= focus.Hp + focus.Armor ? 25 : 0);
                                 if (m.Op == MoveOp.Anvil) sc += k.Round <= 6 ? 14 : 6;
@@ -181,7 +181,8 @@ namespace Deck.Rules.Arcana
                         // le vol ne vaut que posé avant ses coups : il passe en tête tant qu'aucun coup n'est posé
                         case MoveOp.Steal: sc = !struck && attackLeft ? 60 : struck ? 0 : 9; break;
                         case MoveOp.Pawn: sc = focus.Hp - focus.Gage <= m.Amount + 14 ? 40 : 16; break;
-                        case MoveOp.Veil: sc = s.VeilAll || s.Committed.Count > 0 ? 0 : hasSwoop ? 80 : attackLeft ? 70 : 0; break;
+                        // les Yeux du Hibou enlèvent de l'Armure avant ses coups : ils ne valent que posés en tête, surtout devant les Serres
+                        case MoveOp.Veil: sc = struck ? 0 : hasSwoop ? 80 : attackLeft ? 40 : 0; break;
                         case MoveOp.Scorch: sc = m.Amount * (m.Amount + 1) / 2.0 * alive.Count * 0.85; break;
                         case MoveOp.Bellows: sc = alive.Sum(h => h.Burn * (3 * h.Burn + 1) / 2.0) * 0.85; break;
                         case MoveOp.DarkBubble: sc = k.HitValue(s.Unit, m.Amount) * 0.9; break;
@@ -223,8 +224,8 @@ namespace Deck.Rules.Arcana
                 }
                 if (best < 0) break;
                 Move bm = s.Hand[best].Move;
-                // Une seule carte cachée par tour : elle va aux Serres du Hibou s'il les tient.
-                bool hide = s.HiddenLeft > 0 && bm.IsAttack && (bm.Op == MoveOp.Swoop || (!hasSwoop && rng.Next(100) < 50));
+                // S'il a encore le droit de cacher une carte (Balance.BossHiddenPerTurn, 0 dans le jeu), il en cache une sur deux.
+                bool hide = s.HiddenLeft > 0 && bm.IsAttack && rng.Next(100) < 50;
                 if (!k.BossPlayCard(best, bestTarget, hide)) break;
             }
             k.BossCommit();

@@ -30,10 +30,12 @@ namespace Deck.Rules.Arcana
                 "Dix doigts dans une manche vide. On ne les sent pas passer.");
             Host(Rat, "hote_dette", "La Dette du Rat", 1, true, "{0} Gage sur un héros : dès que ses PV descendent à son Gage, il tombe.", MoveOp.Pawn, 10, 0, 1,
                 "Il a tout noté. Vous lui devez quelque chose, vous aussi.");
-            // Le Hibou : celui qui voyait dans le noir est en face.
-            Host(Hibou, "hote_serres", "Les Serres du Hibou", 1, true, "{0} dégâts à un héros. Le double si elle est posée face cachée.", MoveOp.Swoop, 10, 0, 2,
+            // Le Hibou : celui qui voyait dans le noir est en face. (Loïc, 18 décembre : « sous Melchisédech ça me propose encore de
+            // cacher mes cartes, je veux pas de ça » : plus aucune carte face cachée. Les Serres frappent double un héros sans Armure,
+            // les Yeux enlèvent de l'Armure à toute la table juste avant.)
+            Host(Hibou, "hote_serres", "Les Serres du Hibou", 1, true, "{0} dégâts à un héros. Le double s'il n'a pas d'Armure.", MoveOp.Swoop, 10, 0, 2,
                 "On n'entend rien. C'est comme ça qu'on sait.");
-            Host(Hibou, "hote_yeux", "Les Yeux du Hibou", 0, false, "Ce tour, toutes tes cartes sont posées face cachée.", MoveOp.Veil, 0, 0, 1,
+            Host(Hibou, "hote_yeux", "Les Yeux du Hibou", 0, false, "Chaque héros perd {0} Armure.", MoveOp.Veil, 6, 0, 1,
                 "Il les a gardés. Vous, il vous reste le noir.");
             // Le Serpent : le Four.
             Host(Serpent, "hote_langue", "La Langue du Serpent", 1, false, "{0} Brûlures sur chaque héros.", MoveOp.Scorch, 3, 0, 2,
@@ -58,8 +60,6 @@ namespace Deck.Rules.Arcana
         /// La Proie de Melchisédech (carte du Chien) : le héros désigné, et ce que chaque coup lui fait en plus. -1 : personne.
         public int BossPrey = -1;
         public int BossPreyBonus;
-        /// La carte en train de tomber a été posée face cachée (les Serres du Hibou frappent alors deux fois plus fort).
-        private bool _bossHiddenNow;
         /// La dernière vraie carte tombée ce tour (ce que la Balle du Chien rapporte).
         private BossPlay _bossLast;
 
@@ -68,12 +68,29 @@ namespace Deck.Rules.Arcana
         /// Ce qu'un coup de Melchisédech fait de plus à ce héros (la Proie).
         private int PreyExtra(FoeUnit f, HeroUnit t) => Boss != null && f == Boss.Unit && t != null && BossPrey == t.Id && BossPreyBonus > 0 ? BossPreyBonus : 0;
 
-        /// Les dégâts d'une carte posée, par coup, pour l'écran et pour les robots (Serres cachées : le double).
+        /// Les dégâts d'une carte posée, par coup, pour l'écran et pour les robots (Serres sur un héros sans Armure : le double).
         public int BossPlayHit(BossPlay p)
         {
             if (Boss == null || p == null || !p.Card.Move.IsAttack) return 0;
             int v = FoeHit(Boss.Unit, p.Card.Move.Amount);
-            return p.Card.Move.Op == MoveOp.Swoop && p.Hidden ? v * 2 : v;
+            return p.Card.Move.Op == MoveOp.Swoop && SwoopBare(p) ? v * 2 : v;
+        }
+
+        /// Les Serres du Hibou : celui qui prendra le coup n'aura-t-il plus d'Armure quand elles tomberont ? On compte l'Armure qu'il a
+        /// maintenant, moins ce que les cartes posées AVANT les Serres lui enlèveront (les Yeux du Hibou). Le chiffre affiché suit donc
+        /// l'Armure que la table pose pendant son tour.
+        private bool SwoopBare(BossPlay p)
+        {
+            HeroUnit t = Hero(p.Target);
+            if (t == null || !t.Alive) return false;
+            HeroUnit g = Guardian(t);
+            int armor = g.Armor;
+            foreach (BossPlay q in Boss.Committed)
+            {
+                if (q == p) break;
+                if (q.Card.Move.Op == MoveOp.Veil) armor -= q.Card.Move.Amount;
+            }
+            return armor <= 0;
         }
 
         /// La carte que la Balle du Chien rejouera : la dernière vraie carte posée avant elle (null : aucune).
@@ -83,7 +100,7 @@ namespace Deck.Rules.Arcana
             int i = ball == null ? -1 : Boss.Committed.IndexOf(ball);
             if (i < 0) i = Boss.Committed.Count;   // null ou pas encore posée : ce qu'elle rapporterait si on la posait maintenant
             for (int k = i - 1; k >= 0; k--)
-                if (Boss.Committed[k].Card.Move.Op != MoveOp.Fetch && Boss.Committed[k].Card.Move.Op != MoveOp.Veil) return Boss.Committed[k];
+                if (Boss.Committed[k].Card.Move.Op != MoveOp.Fetch && Boss.Committed[k].Card.Move.Op != MoveOp.Glare) return Boss.Committed[k];
             return null;
         }
 
@@ -108,7 +125,7 @@ namespace Deck.Rules.Arcana
                     }
                     break;
                 case MoveOp.Swoop:
-                    if (t != null) { HeroUnit g = Guardian(t); if (g.Alive) HitHero(f, g, FoeHit(f, m.Amount) * (_bossHiddenNow ? 2 : 1)); }
+                    if (t != null) { HeroUnit g = Guardian(t); if (g.Alive) HitHero(f, g, FoeHit(f, m.Amount) * (g.Armor <= 0 ? 2 : 1)); }
                     break;
                 case MoveOp.Steal:
                     {
@@ -127,7 +144,20 @@ namespace Deck.Rules.Arcana
                     HeroSeize(t);
                     break;
                 case MoveOp.Veil:
-                    break;   // déjà fait au moment où la carte a été posée
+                    {
+                        // Les Yeux du Hibou : toute la table perd de l'Armure, juste avant les coups posés après eux.
+                        int lost = 0;
+                        foreach (HeroUnit h in AliveHeroes.ToList())
+                        {
+                            int a = Math.Min(h.Armor, m.Amount);
+                            if (a <= 0) continue;
+                            h.Armor -= a; lost += a;
+                            Emit(AEvent.ArmorLost, target: h.Id, amount: a, vfx: "vol_armure");
+                        }
+                        Emit(AEvent.Cursed, actor: f.Id, amount: lost, vfx: "hote_yeux",
+                            text: lost > 0 ? f.Name + " ouvre les yeux du Hibou : chaque héros perd " + m.Amount + " Armure." : f.Name + " ouvre les yeux du Hibou : personne n'avait d'Armure.");
+                        break;
+                    }
                 case MoveOp.Glare:
                     break;   // l'Œil qui frappe : déjà posé sur le héros au moment de l'annonce (ArcanaFinal.BossPlayCard)
                 case MoveOp.Mend:
@@ -166,10 +196,7 @@ namespace Deck.Rules.Arcana
                         BossPlay last = _bossLast;
                         if (last == null) { Emit(AEvent.Buffed, target: f.Id, vfx: "balle", text: f.Name + " lance la balle. Personne ne la rapporte : il n'y avait pas de carte avant elle."); break; }
                         Emit(AEvent.Buffed, target: f.Id, card: last.Card.Id, vfx: "balle", text: f.Name + " lance la balle : « " + last.Card.Name + " » revient.");
-                        bool was = _bossHiddenNow;
-                        _bossHiddenNow = last.Hidden;
                         DoMove(f, last.Card.Move, last.Target);
-                        _bossHiddenNow = was;
                         break;
                     }
             }
@@ -240,10 +267,10 @@ namespace Deck.Rules.Arcana
             {
                 case MoveOp.Shell: return "se protège (" + m.Amount + ") et se couvre de Piquants (" + m.Extra + ")";
                 case MoveOp.Anvil: return "attaque " + who + " pour " + FoeHit(f, m.Amount) + " et gagne " + m.Extra + " Force";
-                case MoveOp.Swoop: return "attaque " + who + " pour " + FoeHit(f, m.Amount) + " (le double si le coup est caché)";
+                case MoveOp.Swoop: return "attaque " + who + " pour " + FoeHit(f, m.Amount) + ", le double s'il n'a pas d'Armure";
                 case MoveOp.Steal: return "va voler toute l'Armure de " + who;
                 case MoveOp.Pawn: return "va prendre un Gage de " + m.Amount + " sur " + who;
-                case MoveOp.Veil: return "cache tous ses coups de ce tour";
+                case MoveOp.Veil: return "va retirer " + m.Amount + " Armure à chaque héros";
                 case MoveOp.Scorch: return "va poser " + m.Amount + " Brûlures sur chaque héros";
                 case MoveOp.Bellows: return "va doubler les Brûlures de chaque héros";
                 case MoveOp.DarkBubble: return "va souffler une bulle de " + FoeHit(f, m.Amount) + " sur " + who;
@@ -271,7 +298,7 @@ namespace Deck.Rules.Arcana
                     return name + " va frapper " + who + " : " + Dmg(amount) + ". L'Armure encaisse d'abord. Puis il gagne " + m.Extra + " de Force pour tout le combat.";
                 case MoveOp.Swoop:
                     title = "Attaque";
-                    return name + " va frapper " + who + " : " + Dmg(amount) + ". L'Armure encaisse d'abord.";
+                    return name + " va frapper " + who + " : " + Dmg(amount) + ". Le coup est doublé si " + who + " n'a aucune Armure quand il tombe : même un peu d'Armure le ramène à " + FoeHit(f, m.Amount) + ".";
                 case MoveOp.Steal:
                     title = "Vol d'Armure";
                     return name + " va prendre toute l'Armure de " + who + " juste avant ses autres coups, et la garder pour lui. L'Armure que " + who + " gagne ce tour est perdue : un allié peut se mettre devant lui.";
@@ -279,8 +306,8 @@ namespace Deck.Rules.Arcana
                     title = "Gage";
                     return name + " va prendre un Gage de " + m.Amount + " sur " + who + " : dès que ses PV descendent à son Gage, il tombe. Les Gages s'ajoutent.";
                 case MoveOp.Veil:
-                    title = "Nuit";
-                    return name + " cache tous ses coups de ce tour. Personne ne les voit, sauf qui lit les intentions cachées.";
+                    title = "Armure retirée";
+                    return name + " va retirer " + m.Amount + " d'Armure à chaque héros, juste avant les coups posés après cette carte.";
                 case MoveOp.Scorch:
                     title = "Brûlures";
                     return name + " va poser " + m.Amount + " Brûlures sur chaque héros : à la fin de son tour, un héros prend autant de dégâts que ses Brûlures (l'Armure encaisse d'abord), puis elles baissent de 1.";

@@ -168,13 +168,13 @@ namespace Deck.Rules.Arcana
             if (s == null || !Announcing || handIndex < 0 || handIndex >= s.Hand.Count) return false;
             BossCard c = s.Hand[handIndex];
             if (c.Cost > s.Energy) return false;
-            if (hidden && s.HiddenLeft <= 0 && !s.VeilAll) return false;
             if (c.NeedsTarget) { HeroUnit t = Hero(targetHeroId); if (t == null || !t.Alive) return false; }
             return true;
         }
 
-        /// Melchisédech pose une carte : elle devient une intention, visible de tous (ou face cachée,
-        /// une par tour : seul le Hibou la voit). Elle s'appliquera après le tour des héros.
+        /// Melchisédech pose une carte : elle devient une intention, visible de tous. Elle s'appliquera après le tour des héros.
+        /// Plus aucune carte face cachée (Loïc, 18 décembre : « je veux pas de ça ») : « hidden » est ignoré tant que
+        /// Balance.BossHiddenPerTurn vaut 0, et les Yeux du Hibou ne cachent plus rien.
         public bool BossPlayCard(int handIndex, int targetHeroId = -1, bool hidden = false)
         {
             if (!BossCanPlay(handIndex, targetHeroId, hidden)) return false;
@@ -182,10 +182,7 @@ namespace Deck.Rules.Arcana
             BossCard c = s.Hand[handIndex];
             s.Hand.RemoveAt(handIndex);
             s.Energy -= c.Cost;
-            // Les Yeux du Hibou : la carte elle-même se voit (la table sait pourquoi elle ne voit plus rien), les suivantes sont cachées d'office.
-            if (c.Move.Op == MoveOp.Veil) { hidden = false; s.VeilAll = true; }
-            else if (c.Move.Op == MoveOp.Glare) hidden = false;   // l'Œil qui frappe se voit toujours : la table doit pouvoir protéger le héros visé
-            else if (s.VeilAll) hidden = true;
+            if (s.HiddenLeft <= 0 || c.Move.Op == MoveOp.Veil || c.Move.Op == MoveOp.Glare) hidden = false;   // l'Œil qui frappe se voit toujours
             else if (hidden) s.HiddenLeft--;
             int target = c.NeedsTarget ? targetHeroId : -1;
             // l'Œil qui frappe : posé sur le héros dès l'annonce, pour que la table le voie et le protège pendant son tour
@@ -227,10 +224,8 @@ namespace Deck.Rules.Arcana
             {
                 if (Over || !s.Unit.Alive) break;
                 Emit(AEvent.CardPlayed, actor: s.Unit.Id, target: p.Target, card: p.Card.Id, vfx: p.Card.Vfx, text: "Melchisédech : « " + p.Card.Name + " ».");
-                _bossHiddenNow = p.Hidden;
                 DoMove(s.Unit, p.Card.Move, p.Target);
-                _bossHiddenNow = false;
-                if (p.Card.Move.Op != MoveOp.Fetch && p.Card.Move.Op != MoveOp.Veil && p.Card.Move.Op != MoveOp.Glare) _bossLast = p;
+                if (p.Card.Move.Op != MoveOp.Fetch && p.Card.Move.Op != MoveOp.Glare) _bossLast = p;
                 (p.Card.Exhaust ? s.Exhausted : s.Discard).Add(p.Card);
             }
             _bossLast = null;
