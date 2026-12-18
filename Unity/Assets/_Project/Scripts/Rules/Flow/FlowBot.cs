@@ -59,15 +59,9 @@ namespace Deck.Rules.Flow
                                 List<int> oth = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
                                 return new FlowIntent { player = p, kind = (int)IntentKind.Plant, a = oth[pickAt % oth.Count], pts = new[] { o2.stat, o2.form, o2.fight } };
                             }
-                            // un loyal montre sa piste la plus sûre à un voisin, une fois par chapitre
-                            SeatV me = v.seats.FirstOrDefault(x => x.player == p);
-                            FicheV sure = v.possessed ? null : v.fiches.LastOrDefault(f => f.kind == 3 && !f.nightly && !f.slipped && f.from < 0);
-                            if (me != null && me.shares > 0 && sure != null)
-                            {
-                                int to = (p + 1 + v.chapterOrder % (v.playerCount - 1)) % v.playerCount;
-                                if (to == p) to = (to + 1) % v.playerCount;
-                                return FlowIntent.Of(p, IntentKind.Share, sure.index, to);
-                            }
+                            // un loyal montre sa piste la plus sûre à un voisin ; le possédé montre la sienne piégée
+                            FlowIntent show = ShowFiche(v, v.chapterOrder);
+                            if (show != null) return show;
                         }
                         if (v.map.myVote >= 0 || v.map.options.Count == 0) return null;
                         // Le robot a un plan (toujours le même pour une étape donnée), il le trace à sa couleur, puis il vote pour.
@@ -371,6 +365,30 @@ namespace Deck.Rules.Flow
 
         // ---------- Les indices : ce qu'un robot en fait ----------
 
+        /// BotsShowFiches = false : les robots ne montrent aucune fiche (pour mesurer ce que la fiche piégée change).
+        public static bool BotsShowFiches = true;
+        /// BotsTrapFiches = false : le robot possédé ne montre rien (les loyaux montrent toujours leurs vraies pistes).
+        public static bool BotsTrapFiches = true;
+
+        /// Montrer une fiche dès qu'on en a le droit : un loyal, sa piste la plus sûre (reçue de la Taupe après un combat) ; le possédé, la
+        /// version piégée de sa dernière piste. Sans tirage : le hasard du robot ne doit pas dépendre de l'enquête.
+        public static FlowIntent ShowFiche(FlowView v, int turn)
+        {
+            int p = v.player;
+            if (!BotsShowFiches || !v.clues || v.playerCount < 3) return null;
+            SeatV me = v.seats.FirstOrDefault(x => x.player == p);
+            if (me == null || me.shares <= 0) return null;
+            int to = (p + 1 + System.Math.Abs(turn) % (v.playerCount - 1)) % v.playerCount;
+            if (to == p) to = (to + 1) % v.playerCount;
+            if (v.possessed)
+            {
+                FicheV trap = BotsTrapFiches ? v.fiches.LastOrDefault(f => f.kind == 3 && f.trap != "") : null;
+                return trap == null ? null : FlowIntent.Of(p, IntentKind.Share, trap.index, to, ArcanaGame.ShareTrapped);
+            }
+            FicheV sure = v.fiches.LastOrDefault(f => f.kind == 3 && !f.nightly && !f.slipped && f.from < 0);
+            return sure == null ? null : FlowIntent.Of(p, IntentKind.Share, sure.index, to);
+        }
+
         /// Ce qu'un robot lit dans une piste, comme un joueur : la piste dit le fait (« pas celui qui a joué le plus de cartes »),
         /// le procès-verbal du combat dit qui c'est. Rend les joueurs écartés ; vide si le procès-verbal n'est plus là ou ne tranche pas.
         public static List<int> Reads(FlowView v, FicheV f)
@@ -416,7 +434,12 @@ namespace Deck.Rules.Flow
         {
             double s = 0;
             // une piste d'après combat est sûre ; une fiche de la nuit a pu être retouchée
-            foreach (FicheV f in v.fiches) s += (f.slipped ? 0.7 : f.nightly ? 1 : 2.5) * Weigh(v, f, c);   // sous la porte : peut venir du possédé
+            foreach (FicheV f in v.fiches)
+            {
+                // une fiche montrée par le suspect lui-même ne compte pas : s'il est possédé, elle est peut-être piégée ; montrée par un autre, elle pèse moins qu'une des miennes
+                if (f.from == c) continue;
+                s += (f.slipped ? 0.7 : f.nightly ? 1 : f.from >= 0 ? 1.5 : 2.5) * Weigh(v, f, c);   // sous la porte : peut venir du possédé
+            }
             if (withDepositions)
                 foreach (DepositionV d in v.tribunal.depositions)
                 {

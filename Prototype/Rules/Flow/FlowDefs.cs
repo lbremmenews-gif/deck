@@ -74,13 +74,13 @@ namespace Deck.Rules.Flow
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
         Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
         Plant = 33,       // possédé seulement, à tout moment : je glisse une piste de mon choix sous la porte du joueur a ; pts = { mesure, forme, n° du combat }, elle doit coller au procès-verbal (voir plantOptions). Il la trouvera après le prochain combat.
-        Share = 34,       // à tout moment, une fois par chapitre : je montre ma fiche n° a au joueur b (il en reçoit la copie exacte ; les autres n'en savent rien)
+        Share = 34,       // à tout moment : je montre ma fiche n° a au joueur b (il en reçoit la copie ; les autres n'en savent rien). Il faut seat.shares > 0 : une au départ, une de plus à chaque piste que la Taupe me glisse après un combat. c = 1, possédé seulement : la copie est piégée, elle dit fiche.trap
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
         Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
         Bag = 32,         // le Bagage (phase Bag) : a = index du bonus de départ choisi dans bag.offers
         CouncilTrap = 31, // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
-        Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat })
+        Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat }) ; a >= 0 avec c = 1, possédé seulement : la version piégée (fiche.trap)
     }
 
     [Serializable]
@@ -261,7 +261,7 @@ namespace Deck.Rules.Flow
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
         public int dejaVu;         // Les Backrooms : combats pendant lesquels il a encore « Déjà-vu » (0 : rien). Visible de tous.
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
-        public int shares;         // fiches qu'il peut encore montrer à un autre joueur ce chapitre (public)
+        public int shares;         // fiches qu'il peut encore montrer à un autre joueur (public) : une au départ, une de plus à chaque piste de la Taupe
         public bool chief;         // le Chef élu au dernier Conseil : il tranche les égalités des votes à patte levée (public)
         public bool watched;       // sous surveillance jusqu'au prochain Conseil : en combat, toute la table voit sa main (public)
         public int pin = -1;       // le joueur qu'il soupçonne à voix haute (-1 : personne) ; public
@@ -734,6 +734,8 @@ namespace Deck.Rules.Flow
         public bool slipped;              // trouvée sous ma porte, sans annonce : elle vient de la Taupe... ou du possédé. Peut être fausse.
         public int from = -1;             // le joueur qui me l'a montrée (copie exacte de sa fiche), -1 si elle est à moi
         public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat (nightly faux) dit toujours vrai.
+        public string trap = "";          // possédé seulement, sur ses pistes : ce que dira la version piégée s'il la montre (Share ou Depose avec c = 1). Vide : rien à falsifier.
+        public int trapFight;             // le n° du combat dont parle la version piégée (0 si trap est vide)
     }
 
     /// Une ligne du tableau d'enquête : ce que la table dit d'un joueur (épingles) et ce que mon carnet en dit.

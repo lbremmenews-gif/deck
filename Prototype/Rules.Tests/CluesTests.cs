@@ -662,8 +662,12 @@ namespace Deck.FlowTests
                             int to = Enumerable.Range(0, 4).First(i => i != giver && i != ps);
                             FlowView gv = g.ViewFor(giver);
                             int before = g.ViewFor(to).fiches.Count;
+                            // autant de fiches à montrer que le dit son compteur (une au départ, une de plus par piste de la Taupe) : on vide le compteur ailleurs, puis on regarde la dernière
+                            int other = Enumerable.Range(0, 4).First(i => i != giver && i != to);
+                            for (int left = gv.seats[giver].shares; left > 1; left--) Assert.True(Act(g, giver, IntentKind.Share, 0, other));
+                            g.Drain();
                             Assert.True(Act(g, giver, IntentKind.Share, 0, to));
-                            Assert.False(Act(g, giver, IntentKind.Share, 0, to));          // une fois par chapitre
+                            Assert.False(Act(g, giver, IntentKind.Share, 0, to));          // le compteur est vide
                             FicheV copy = g.ViewFor(to).fiches.Last();
                             Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
                             Assert.Equal(gv.fiches[0].text, copy.text);

@@ -99,7 +99,7 @@ namespace Deck.Sim
             int fleeGain = int.TryParse(Environment.GetEnvironmentVariable("FUITE_GAIN"), out int fg) ? fg : -99, fleeAway = int.TryParse(Environment.GetEnvironmentVariable("FUITE_LOIN"), out int fa) ? fa : -99;
             long pMoves = 0, pBefore = 0, pAfter = 0; int pGames = 0, pWon = 0, pNoGames = 0, pNoWon = 0; var pFloors = new int[8];
             // le Chef de l'étage : élections, Conclaves tenus et Chefs tombés ; la Suite présidentielle : couronnes vendues, dont au possédé ; parties où le possédé a été Chef
-            long tribHeld = 0, judgHeld = 0;
+            long tribHeld = 0, judgHeld = 0, fShown = 0, fTrap = 0;
             long cElect = 0, cConcl = 0, cFalls = 0, cCont = 0, cContFalls = 0, cRouteLate = 0, cSuite = 0, cSuitePoss = 0; int cPossChiefGames = 0, cPossChiefWon = 0, cOtherGames = 0, cOtherWon = 0; var cSuiteFloors = new int[8];
             for (int n = 0; n < games; n++)
             {
@@ -111,6 +111,9 @@ namespace Deck.Sim
                 // TRANCHE=0 : on revote la direction (au lieu du Chef qui tranche) ; CONTESTE=0 : pas de « Je conteste ! »
                 if (Environment.GetEnvironmentVariable("TRANCHE") == "0") opt.Map.ChiefDecides = false;
                 if (Environment.GetEnvironmentVariable("CONTESTE") == "0") opt.Map.Contest = false;
+                // FICHES=0 : les robots ne montrent aucune fiche ; PIEGE=0 : le robot possédé ne montre pas de fiche piégée (les loyaux montrent les leurs)
+                FlowBot.BotsShowFiches = Environment.GetEnvironmentVariable("FICHES") != "0";
+                FlowBot.BotsTrapFiches = Environment.GetEnvironmentVariable("PIEGE") != "0";
                 // TRIBUNAL_ETAGE=0 : le tribunal unique en arrivant au dernier étage et le Jugement, comme avant le 14 décembre
                 if (Environment.GetEnvironmentVariable("TRIBUNAL_ETAGE") == "0") opt.Map.TribunalEveryFloor = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("FLAIR"), out int flair) && flair > 0) GridBot.ContestFlair = flair;
@@ -313,7 +316,7 @@ namespace Deck.Sim
                 else { dead++; deadAt.Add(g.Grid.TotalSteps); string kk = "étage" + (g.Grid.Floor + 1) + "-" + g.Grid.Pos.Kind; deadOn[kk] = (deadOn.TryGetValue(kk, out int dv) ? dv : 0) + 1; }
                 steps += g.Grid.TotalSteps; floorsSum += g.Grid.Floor + 1; fights += f; councils += g.Councils;
                 deck += g.Run.Party.Sum(l => l.Deck.Count); gained += g.Run.Party.Sum(l => l.Deck.Count) - 4 * start;
-                tribHeld += g.EndTribunals; judgHeld += g.Judgements; trib += g.Run.Exorcisms + g.Run.WrongVerdicts; right += g.Run.Exorcisms; wrong += g.Run.WrongVerdicts;
+                fShown += g.FichesShown; fTrap += g.TrapsShown; tribHeld += g.EndTribunals; judgHeld += g.Judgements; trib += g.Run.Exorcisms + g.Run.WrongVerdicts; right += g.Run.Exorcisms; wrong += g.Run.WrongVerdicts;
             }
             if (rounds.Count > 0) { rounds.Sort(); Func<double, int> q = x => rounds[Math.Min(rounds.Count - 1, (int)(x * rounds.Count))]; Console.WriteLine("  manches par combat        : médiane " + q(0.5) + ", 90 % " + q(0.9) + ", 99 % " + q(0.99) + ", 99,9 % " + q(0.999) + ", max " + rounds[rounds.Count - 1] + " (" + rounds.Count + " combats)"); }
             Func<int, string> pc = x => (100 * x / Math.Max(1, games)) + " %";
@@ -359,6 +362,7 @@ namespace Deck.Sim
             Console.WriteLine("  La Cuirasse (Crapaud)     : arrivée dans " + (cuiIn * 1000 / Math.Max(1, cuiFights)) / 10.0 + " % de ses combats (" + cuiIn + " fois sur " + cuiFights + "), " + (cuiIn > 0 ? cuiArmor / cuiIn : 0) + " Armure donnée par carte arrivée");
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");
+            Console.WriteLine("  fiches montrées           : " + (fShown * 100 / games) / 100.0 + " par partie, dont piégées " + (fTrap * 100 / games) / 100.0);
             Console.WriteLine("  tribunal et Jugements : possédés démasqués " + pc(right) + " par partie, innocents condamnés " + pc(wrong) + " par partie ; tribunaux de fin d'étage " + (tribHeld * 100 / games) / 100.0 + " par partie, Jugements " + (judgHeld * 100 / games) / 100.0);
             if (dStats)
             {
