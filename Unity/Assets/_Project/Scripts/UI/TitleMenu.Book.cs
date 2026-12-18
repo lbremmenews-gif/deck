@@ -353,7 +353,7 @@ namespace Deck.UI
             if (_hasBook && _moveAt <= -1f) { if (closed && !hero) PoseClosed(); else ResetBookPose(); }
             // sous un panneau (choix de table, réglages, message du vocal), les quatre cartes au pied de l'échelle se rangent :
             // leur bas dépassait sous les panneaux
-            bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord;
+            bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord || p == Page.Notes;
             SyncFootCards();
             FootCards(!veiled);
         }

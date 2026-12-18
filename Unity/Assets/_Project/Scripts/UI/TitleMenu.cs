@@ -23,7 +23,7 @@ namespace Deck.UI
         public event Action<bool, string> SoloChosen;
         public event Action CreateTable, JoinTable;
 
-        private enum Page { Title, Mode, Table, Hero, Settings, Discord, Cover }
+        private enum Page { Title, Mode, Table, Hero, Settings, Discord, Cover, Notes }
 
         private GreyboxArt _art;
         private Camera _cam;
@@ -118,7 +118,7 @@ namespace Deck.UI
             PageFadeGroup();
             _nextBlink = Time.time + 3f;
             MusicPlayer.Set("menu");
-            Show(DiscordAtLaunch() ? Page.Discord : Page.Title);
+            Show(DiscordAtLaunch() ? Page.Discord : NotesAtLaunch() ? Page.Notes : Page.Title);
             Fit();
         }
 
@@ -195,7 +195,7 @@ namespace Deck.UI
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
             SyncBook(p);
-            _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord);
+            _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord || p == Page.Notes);
             _lavisA.enabled = p == Page.Hero;
             _lavisB.enabled = false;
             switch (p)
@@ -211,6 +211,7 @@ namespace Deck.UI
                 case Page.Hero: DrawHero(); break;
                 case Page.Settings: DrawSettings(); break;
                 case Page.Discord: DrawDiscord(); break;
+                case Page.Notes: DrawNotes(); break;
             }
             SyncNameHolder(p);
         }
@@ -263,7 +264,7 @@ namespace Deck.UI
         {
             if (_current != Page.Discord) return;
             Sfx.Play("clic");
-            Show(Page.Title);
+            Show(NotesAtLaunch() ? Page.Notes : Page.Title);   // puis, une fois par bêta, les notes de mise à jour
         }
 
         /// <summary>Le rappel, sur une étiquette de papier sous les deux panneaux de « Jouer à plusieurs ».</summary>
@@ -760,6 +761,7 @@ namespace Deck.UI
                 }
             }
             if (_current == Page.Discord && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseDiscord();
+            else if (_current == Page.Notes && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseNotes();
             // Lavis : fondu de 0,25 s quand on change de héros.
             if (_lavisB.enabled)
             {
@@ -995,6 +997,15 @@ namespace Deck.UI
             Show(Page.Title);
             yield return new WaitForSecondsRealtime(0.2f);
             Debug.Log("[TITRE] cartes au pied de l'échelle : " + footAll + " avec le Poisson et le Chien (attendu 6), " + DebugFootCards + " sans eux (attendu 4)" + (footAll == 6 && DebugFootCards == 4 ? "" : " (ÉCHEC)"));
+            // les notes de mise à jour (Loïc, 18 décembre) : la feuille, ses lignes sur une seule ligne chacune, et « C'EST LU » qui ramène au menu
+            Show(Page.Notes);
+            yield return new WaitForSecondsRealtime(0.5f);
+            bool notesOk = DebugNotesShown && DebugNotesLines == Mathf.Min(ReleaseNotes.Lines.Length, 11) && !DebugNotesOverflow;
+            Debug.Log("[TITRE] notes de mise à jour « " + ReleaseNotes.Id + " » : montrées " + DebugNotesShown + ", " + DebugNotesLines + " lignes, plus petite écriture " + DebugNotesMinSize.ToString("0.#") + ", débordement " + DebugNotesOverflow + (notesOk ? "" : " (ÉCHEC)"));
+            yield return Shot(Path.Combine(dir, "unity_notes_maj.png"));
+            CloseNotes();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Debug.Log("[TITRE] notes fermées : page " + _current + (DebugNotesShown ? " (ÉCHEC)" : ""));
             Profile.DebugSet("poisson", "chien");
             OpenCollection();
             yield return new WaitForSecondsRealtime(0.8f);
