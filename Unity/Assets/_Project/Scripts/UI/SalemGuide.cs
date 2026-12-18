@@ -170,7 +170,7 @@ namespace Deck.UI
             Fight("combat_anges", "Au-dessus des anges : le coup qu'ils préparent. Ils frappent toute la table. Joue de l'Armure pour encaisser ; elle ne tient qu'un tour."),
             Fight("combat_fin", "Plus d'énergie ? Clique FIN DU TOUR, à droite. Quand tout le monde a fini, les anges frappent, puis tu pioches une main neuve."),
             Fight("combat_mots", "Un mot en gras, une pastille, un ange t'échappe ? Laisse ta souris dessus : c'est expliqué. Tout le jeu se feuillette avec Échap, puis COLLECTION."),
-            new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisédech. Tes cartes sont en bas : pose-les sur les héros, face cachée si tu veux les surprendre. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
+            new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisédech. Tes cartes sont en bas : pose-les sur les héros. Ils les voient, et elles tombent après leur tour. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
 
             // les paquets et le souvenir : l'écran est plein (ruban VICTOIRE, bilan des héros, cartes, PRENDRE). Une bande basse, sous les
             // boutons PRENDRE (y 935), à gauche de PASSER (x 1500) et au-dessus de la ligne du Lecteur (y 1012) : plus rien n'est couvert.

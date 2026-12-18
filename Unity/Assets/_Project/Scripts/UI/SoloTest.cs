@@ -255,7 +255,7 @@ namespace Deck.UI
                         foreach (var hc in cb.bossHand.ToList())
                             if ((hc.id ?? "").StartsWith("hote_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : carte d'hôte en main « " + hc.name + " » (" + hc.id + ")"); if (_hostCards.Count <= 2) yield return HoverShot(cb.bossHand.IndexOf(hc), "carte_" + hc.id); }
                             else if ((hc.id ?? "").StartsWith("oeil_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : œil en main « " + hc.name + " » (" + hc.id + ")"); if (!_hostCards.Any(x => x != hc.id && x.StartsWith("oeil_"))) yield return HoverShot(cb.bossHand.IndexOf(hc), "carte_" + hc.id); }
-                        // les Yeux du Hibou : le robot les pose en dernier (coût 0) et parle aussitôt ; l'essai les pose d'abord, pour voir l'écran sous les Yeux (sans bouton « face cachée »)
+                        // les Yeux du Hibou : le robot les pose en dernier (coût 0) et parle aussitôt ; l'essai les pose d'abord, pour voir l'écran quand ils sont posés (plus aucune carte face cachée depuis le 18 décembre)
                         var eyes = cb.announcing && !_veilShot ? cb.bossHand.Find(b => b.id == "hote_yeux" && b.playable) : null;
                         if (eyes != null)
                         {

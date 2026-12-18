@@ -225,6 +225,16 @@ namespace Deck.Rules.Flow
             return foeId != null && StrikesAll.TryGetValue(foeId, out s) ? s : StrikeOf(foeId);
         }
 
+        /// Les cartes de Melchisédech qui ont leur propre coup dessiné, à la place de la grande main (Loïc, 18 décembre : « quand j'ai joué
+        /// les Roues du Trône, je n'ai pas vu l'animation des roues » : la roue d'yeux roule sur chaque héros). Vide : le coup de l'ange.
+        private static readonly Dictionary<string, string> BossStrikes = new Dictionary<string, string> { { "roues", "roue" } };
+
+        public static string BossStrikeOf(string bossCardId)
+        {
+            string s;
+            return bossCardId != null && BossStrikes.TryGetValue(bossCardId, out s) ? s : "";
+        }
+
         // ----- La fin des anges : comment la carte d'un ange finit quand il tombe -----
         /// Les fins dessinées (Resources/Deaths/mort_<nom>.png, 16 images, la carte de l'ange disparaît à l'image 1).
         /// Demande de Loïc du 9 décembre : « les monstres finissent en tas de cendre ». Tous les anges finissent donc en cendre ;

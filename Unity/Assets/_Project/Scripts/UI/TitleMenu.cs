@@ -39,7 +39,16 @@ namespace Deck.UI
         /// <summary>Les jouets de l'accueil (Loïc, 9 déc. : « des éléments cliquables purement décoratifs ») : les quatre cartes au pied de l'échelle
         /// sautent quand on les clique, et l'œil cligne quand on le touche. Rien d'autre ne se passe.</summary>
         private readonly List<(RectTransform rt, float x, float y)> _footCards = new List<(RectTransform, float, float)>();
-        private readonly float[] _footHopAt = { -10f, -10f, -10f, -10f };
+        private readonly float[] _footHopAt = { -10f, -10f, -10f, -10f, -10f, -10f };
+        /// <summary>Les cartes au pied de l'échelle : les quatre héros d'entrée de part et d'autre, puis les héros débloqués sur cette
+        /// machine (Loïc, 18 décembre : « quand on débloque des héros, il faut les ajouter ici dans le menu ») : le Poisson à gauche du Rat,
+        /// le Chien à droite du Serpent, au même écart que les autres (14 px), entre la pliure du Livre et la ligne de marge.</summary>
+        private static readonly float[] FootX = { 1160f, 1266f, 1594f, 1700f, 1054f, 1806f };
+        private static readonly float[] FootTilt = { 1.5f, -1f, 2f, -1.5f, -1.5f, 1f };
+        private Transform _footHost;
+        private string _footKey = "";
+        /// <summary>Pour le test : cartes posées au pied de l'échelle.</summary>
+        public int DebugFootCards;
         private float _cardIn = -10f;
         private RawImage _lavisA, _lavisB;
         private float _lavisAt = -10f;
@@ -140,10 +149,37 @@ namespace Deck.UI
             }
             _pupil = Img(host, "titre_pupille", "Pupille");
             Place(_pupil.rectTransform, 1470, 214, 88, 88);
-            float[] xs = { 1160f, 1266f, 1594f, 1700f };
-            float[] tilt = { 1.5f, -1f, 2f, -1.5f };
-            _footCards.Clear();
-            for (int i = 0; i < 4; i++) _footCards.Add((HeroCard(host, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]), xs[i], 902f - 72f));
+            _footHost = host;
+            _footCards.Clear(); _footKey = "";
+            SyncFootCards();
+        }
+
+        /// <summary>Pose au pied de l'échelle une carte par héros jouable sur cette machine ; refait la rangée quand un héros vient d'être débloqué.</summary>
+        private void SyncFootCards()
+        {
+            if (_footHost == null) return;
+            string key = "";
+            foreach (string cls in Classes) if (Profile.Open(cls)) key += cls + ",";
+            if (key == _footKey) return;
+            bool on = _footCards.Count == 0 || _footCards[0].rt == null || _footCards[0].rt.gameObject.activeSelf;
+            foreach (var fc in _footCards)
+            {
+                if (fc.rt == null) continue;
+                Transform gone = fc.rt;
+                _flips.RemoveAll(f => f.img == null || f.img.transform.IsChildOf(gone));   // leurs planches animées partent avec elles
+                Destroy(fc.rt.gameObject);
+            }
+            _footCards.Clear(); _footKey = key;
+            int at = _pupil != null ? _pupil.transform.GetSiblingIndex() + 1 : -1;
+            for (int i = 0; i < Classes.Length && i < FootX.Length; i++)
+            {
+                if (!Profile.Open(Classes[i])) continue;
+                RectTransform rt = HeroCard(_footHost, Classes[i], FootX[i], 902f - 72f, 92f, FootTilt[i]);
+                if (at >= 0) rt.SetSiblingIndex(at++);   // juste devant le fond et la pupille, comme les quatre premières
+                rt.gameObject.SetActive(on);
+                _footCards.Add((rt, FootX[i], 902f - 72f));
+            }
+            DebugFootCards = _footCards.Count;
         }
 
         // ------------------------------------------------------------------ pages
@@ -950,6 +986,16 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.6f);
             Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls);
             yield return Shot(Path.Combine(dir, "unity_heros_chien.png"));
+            // les héros débloqués rejoignent la rangée au pied de l'échelle de l'accueil (Loïc, 18 décembre) : 6 cartes, puis 4 sans eux
+            Show(Page.Title);
+            yield return new WaitForSecondsRealtime(0.5f);
+            int footAll = DebugFootCards;
+            yield return Shot(Path.Combine(dir, "unity_accueil_six_heros.png"));
+            Profile.DebugSet();
+            Show(Page.Title);
+            yield return new WaitForSecondsRealtime(0.2f);
+            Debug.Log("[TITRE] cartes au pied de l'échelle : " + footAll + " avec le Poisson et le Chien (attendu 6), " + DebugFootCards + " sans eux (attendu 4)" + (footAll == 6 && DebugFootCards == 4 ? "" : " (ÉCHEC)"));
+            Profile.DebugSet("poisson", "chien");
             OpenCollection();
             yield return new WaitForSecondsRealtime(0.8f);
             if (_collection != null)

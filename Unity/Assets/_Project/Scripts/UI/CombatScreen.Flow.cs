@@ -18,7 +18,6 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private RectTransform _noticeLayer;
-        private bool _bossHidden;
         private readonly Dictionary<int, int> _noticeSeen = new Dictionary<int, int>();
         private int _noticeShownId = -1, _noticeShownSeat = -1;
         private TextMeshProUGUI _goldT;
@@ -117,7 +116,6 @@ namespace Deck.UI
             DrawGridStep(v, f);
             RefreshStrokes();
             RefreshFelt();
-            if (!IAmBoss) _bossHidden = false;
             DrawNotice(v, f);
         }
 
@@ -459,7 +457,7 @@ namespace Deck.UI
             UiKit.Stretch(_finalRt);
             if (c.iAmBoss)
             {
-                // Ses bonus, en marge, et la carte qu'il peut poser face cachée.
+                // Ses bonus, en marge.
                 if (c.bossNotes.Count > 0)
                 {
                     // Une plaque « TES BONUS » sous la feuille des autres joueurs ; le détail vient en bulle au survol. La grande boîte
@@ -472,17 +470,9 @@ namespace Deck.UI
                     t.raycastTarget = true;
                     TipOnText(t.rectTransform, "Tes bonus", notes);
                 }
-                // Les Yeux du Hibou (carte d'hôte) : ce tour, tout ce qu'il pose est caché d'office. Le bouton grisé « TOUT FACE CACHÉE » qui
-                // le disait est parti (Loïc, 13 décembre : « ça, ça sert à rien, enlève ») : les cartes posées montrent leur dos, ça suffit.
-                // La règle reste ; le choix « FACE CACHÉE : OUI / NON » ne se montre que quand il y a vraiment un choix.
+                // Plus de bouton « FACE CACHÉE : OUI / NON » (Loïc, 18 décembre, en jouant Melchisédech : « ça me propose encore de cacher
+                // mes cartes, je veux pas de ça ») : la règle est éteinte (Balance.BossHiddenPerTurn = 0), tout ce qu'il pose se voit.
                 DebugFaceDownButton = "";
-                if (c.announcing && !c.bossVeil && c.bossHiddenLeft > 0)
-                {
-                    Button hb = KitButton(_finalRt, _bossHidden ? "bouton_jaune" : "bouton_sombre", _bossHidden ? "FACE CACHÉE : OUI" : "FACE CACHÉE : NON",
-                        1700, 822, 270, 54, 15, _bossHidden ? UiKit.Ink : UiKit.Cream, () => { _bossHidden = !_bossHidden; RenderFlow(_v, null, false); });
-                    hb.name = "Face cachée";
-                    DebugFaceDownButton = _bossHidden ? "FACE CACHÉE : OUI" : "FACE CACHÉE : NON";
-                }
                 // la Révélation : c'est sa propre forme démoniaque qu'il tient, pas Melchisédech
                 string holds = InRevelation(f) ? "Tu t'es révélé." : "Tu tiens Melchisédech.";
                 // La consigne tient sur une bandelette de papier : écrite à même le décor, elle passait sur les rayons dorés et le rideau

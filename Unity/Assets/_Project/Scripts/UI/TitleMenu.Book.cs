@@ -354,10 +354,11 @@ namespace Deck.UI
             // sous un panneau (choix de table, réglages, message du vocal), les quatre cartes au pied de l'échelle se rangent :
             // leur bas dépassait sous les panneaux
             bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord;
+            SyncFootCards();
             FootCards(!veiled);
         }
 
-        /// <summary>Montre ou range les quatre cartes au pied de l'échelle.</summary>
+        /// <summary>Montre ou range les cartes au pied de l'échelle.</summary>
         private void FootCards(bool on)
         {
             foreach (var fc in _footCards) if (fc.rt != null && fc.rt.gameObject.activeSelf != on) fc.rt.gameObject.SetActive(on);

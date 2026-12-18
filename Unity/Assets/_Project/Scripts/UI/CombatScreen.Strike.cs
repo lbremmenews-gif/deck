@@ -189,6 +189,9 @@ namespace Deck.UI
             ShowClassVfx(heroId, false);
         }
 
+        /// <summary>Pour le test : le coup dessiné de la dernière suite de coups d'un ange (« roue » pour les Roues du Trône).</summary>
+        public string DebugLastStrike = "";
+
         private static Texture2D StrikeSheet(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
@@ -221,6 +224,18 @@ namespace Deck.UI
             s.all = s.targets.Count >= 2;
             Deck.Rules.Flow.FoeV foe = FoeView(s.src);
             s.name = foe == null ? "" : s.all && !string.IsNullOrEmpty(foe.strikeAll) ? foe.strikeAll : foe.strike;
+            // Melchisédech : certaines de ses cartes ont leur propre coup (les Roues du Trône : la roue d'yeux). La carte est la dernière
+            // ligne « carte jouée » de sa main avant ces coups (la Balle du Chien la redit sur sa ligne « balle »).
+            for (int j = i - 1; j >= 0; j--)
+            {
+                EventLine p = lines[j];
+                bool played = p.kind == "CardPlayed" && p.sourceId == s.src, fetched = p.vfx == "balle" && !string.IsNullOrEmpty(p.card);
+                if (!played && !fetched) { if (p.kind == "MonsterTurn" || p.kind == "RoundStarted") break; continue; }
+                string own = Deck.Rules.Flow.FlowContent.BossStrikeOf(p.card);
+                if (own != "" && StrikeSheet(own) != null) s.name = own;
+                break;
+            }
+            DebugLastStrike = s.name;
             if (StrikeSheet(s.name) == null) s.name = StrikeSheet("main") != null ? "main" : ""; // coup pas encore dessiné : la grande main
             // Le rythme de la suite : une vague = un coup sur chaque cible, une carte après l'autre ; la vague suivante part 4 images
             // après le dernier impact de la précédente. La fin de la suite dit quand l'ennemi suivant peut prendre son moment.

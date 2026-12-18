@@ -200,6 +200,25 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Les_Roues_du_Trone_ont_leur_propre_coup_dessine()
+        {
+            // Loïc, 18 décembre : « quand j'ai joué les Roues du Trône, je n'ai pas vu l'animation des roues ».
+            Assert.Equal("roue", Deck.Rules.Flow.FlowContent.BossStrikeOf("roues"));
+            Assert.Contains("roue", Deck.Rules.Flow.FlowContent.StrikeNames);
+            Assert.Equal("", Deck.Rules.Flow.FlowContent.BossStrikeOf("petite_main"));
+            // l'écran retrouve la carte par la ligne « carte jouée » de Melchisédech, juste avant ses coups
+            ArcanaCombat k = Final(ArcanaContent.Rat);
+            int from = k.Log.Count;
+            Pose(k, "roues");
+            Resolve(k);
+            List<ArcanaEvent> log = k.Log.Skip(from).ToList();
+            int played = log.FindIndex(e => e.Kind == AEvent.CardPlayed && e.Card == "roues" && e.Actor == k.Boss.Unit.Id);
+            int hit = log.FindIndex(e => e.Kind == AEvent.Damaged && e.Actor == k.Boss.Unit.Id);
+            Assert.True(played >= 0 && hit > played);
+            Assert.DoesNotContain(log.Skip(played + 1).Take(hit - played - 1), e => e.Kind == AEvent.CardPlayed);
+        }
+
+        [Fact]
         public void Melchisedech_ne_pose_plus_aucune_carte_face_cachee()
         {
             // Loïc, 18 décembre, en jouant Melchisédech : « ça me propose encore de cacher mes cartes, je veux pas de ça ».
