@@ -132,19 +132,19 @@ namespace Deck.UI
 
         public static readonly Tip[] Tips =
         {
-            new Tip { key = "accueil", x = 1080f, y = 640f, text = "Je suis Salem. Je tiens le bazar du Carole Hotel, et je te guide pour ta première partie. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges." },
+            new Tip { key = "accueil", x = 1080f, y = 640f, text = "Je suis Salem, le chat du Carole Hotel. Je te guide pour ta première partie. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges." },
 
             // le Bagage : en haut à droite, entre le titre (x 1052) et la liste des joueurs (x 1741), au-dessus des malles (y 295) ;
             // la phrase du bas dit déjà que les autres choisissent en même temps
             new Tip { key = "bagage", x = 1050f, y = 70f, w = 670f, text = "Avant de partir, choisis un bagage : c'est un bonus que tu gardes toute la partie. Lis-les, clique celui qui te plaît." },
-            Low("possede", "Psst. Cette partie, c'est toi le possédé. Tu gagnes si la table tombe, ou au combat final, où tu joueras Melchisédech. D'ici là, joue comme les autres et fais-les perdre sans te faire voir. Tout est dans l'ONGLET SOMBRE, en haut à droite."),
+            Low("possede", "Psst. C'est toi le possédé. Fais perdre la table sans te faire voir : au combat final, tu joueras Melchisédech. Tes pouvoirs sont dans l'ONGLET SOMBRE, en haut à droite."),
             // au possédé seul (demande de Loïc du 11 déc.) : il voit la carte dévoilée, les autres non
             // le possédé, chaque chose à son heure (retour de Loïc du 11 déc. : « Salem n'aide pas assez le traître », la Dîme et les objectifs)
             // les trois yeux de Melchisédech (refonte du possédé, 13 décembre) : plus de sabotages ni de Dîme
-            Map("possede_oeil_piege", "Ton Œil qui piège est au bas de la carte : choisis-le, puis une case voisine. Elle devient un piège, et la table voit toujours l'ancienne case. Une fois par étage, et personne ne saura que c'est toi."),
+            Map("possede_oeil_piege", "Ton Œil qui piège est au bas de la carte : clique-le, puis une case voisine. Elle devient un piège que la table ne voit pas. Une fois par étage."),
             Map("possede_final_yeux", "Dernier étage. À la Porte, tu joueras Melchisédech contre eux, et les yeux qui lui restent seront dans ta main dès le premier tour."),
-            Fight("possede_yeux", "Un œil de Melchisédech peut s'ouvrir. Clique-le dans l'ONGLET SOMBRE, en haut à droite, puis vise. Toute la table verra ce qu'il fait, personne ne saura que c'est toi."),
-            Map("possede_sabotage", "Tes sabotages sont au bas de la carte : gâter un événement, lâcher un ange majeur, fausser la Porte. Gratuits, une fois chacun. Choisis-en un, puis une case voisine. Personne ne saura que c'est toi."),
+            Fight("possede_yeux", "Un œil de Melchisédech peut s'ouvrir : clique-le dans l'ONGLET SOMBRE, en haut à droite, puis vise. La table verra l'effet, jamais que c'est toi."),
+            Map("possede_sabotage", "Tes sabotages sont au bas de la carte : gâter un événement, lâcher un ange majeur, fausser la Porte. Une fois chacun. Clique-en un, puis une case voisine."),
             Map("possede_dime", "Ta Dîme a monté. Elle vient de chaque élection, de chaque Conseil qui ne te surveille pas, et de tes objectifs réussis. Garde-la : au combat final, chaque point rend Melchisédech plus solide."),
             Map("possede_final", "Dernier étage. À la Porte, tu joueras Melchisédech contre eux. Il sera plus fort pour chaque combat où tu es resté caché, pour ta Dîme gardée, et encore plus si on ne t'a jamais démasqué."),
             // {objectif} : remplacé par le nom de l'objectif du combat (CombatScreen.GuidePlace)
@@ -156,19 +156,19 @@ namespace Deck.UI
             // LA RÈGLE, la ligne « À qui donner… », les cartes et les onglets restent libres (retour du PC, 11 déc.)
             new Tip { key = "possede_piege", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Pour 1 Dîme, tu peux piéger un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil, et personne ne voit qui l'a piégé." },
             Low("possede_gacher", "Si la table te désigne, tu peux gâcher la récompense en douce pour 1 Dîme : clique ton bouton sombre avant la fin du vote. Ne le fais pas à chaque fois, ça se remarque."),
-            Low("possede_gacher_yeux", "Si la table te désigne, tu peux gâcher la récompense en douce : clique ton bouton sombre avant la fin du vote. Ne le fais pas à chaque fois, ça se remarque."),
-            Map("possede_carte", "Toi seul vois la carte dévoilée : les cases cachées, la Porte, tout. Les autres ne voient que leur route. Ne le dis jamais : celui qui en sait trop se fait démasquer."),
+            Low("possede_gacher_yeux", "Si la table te désigne, tu peux gâcher la récompense en douce : clique ton bouton sombre avant la fin du vote. Pas à chaque fois, ça se remarque."),
+            Map("possede_carte", "Toi seul vois toute la carte : les cases cachées, la Porte. Ne le dis jamais : qui en sait trop se fait démasquer."),
 
-            Map("election", "On élit un Chef. Lui seul verra les cases autour de la table, et lui seul lira la boule de voyance. Clique le joueur que tu veux. Prends quelqu'un que tu crois honnête."),
-            Map("boule_chef", "Te voilà Chef. Clique la boule de voyance : elle te dit à combien de pas est la Porte. Puis annonce un chiffre à la table. Le vrai, de préférence. Mais qui vérifiera ?"),
-            Map("boule_autres", "Le Chef regarde dans la boule de voyance. Il va annoncer à combien de pas est la Porte de l'étage. Rien ne l'oblige à dire vrai. Écoute bien, et retiens."),
-            Map("carte", "Voici l'étage. Il faut trouver la Porte. À chaque pas, la table vote une direction : clique une case à côté de l'épingle rouge. Parlez-vous d'abord."),
-            Map("carte_hotel", "Les cœurs sur la carte, ce sont les Carole Hotel. On y dort, on s'y soigne, et j'y vends. La vie est rare ici : ne passez pas devant sans entrer. Et tu peux dessiner sur la carte, clic maintenu."),
+            Map("election", "On élit un Chef. Lui seul verra les cases autour de la table et lira la boule de voyance. Clique quelqu'un que tu crois honnête."),
+            Map("boule_chef", "Te voilà Chef. Clique la boule de voyance : elle dit à combien de pas est la Porte. Puis annonce un chiffre à la table. Le vrai, de préférence."),
+            Map("boule_autres", "Le Chef lit la boule de voyance et va annoncer à combien de pas est la Porte. Rien ne l'oblige à dire vrai. Retiens son chiffre."),
+            Map("carte", "Voici l'étage. Il faut trouver la Porte. À chaque pas, la table vote une direction : clique une case à côté de l'épingle rouge."),
+            Map("carte_hotel", "Les cœurs sur la carte, ce sont les Carole Hotel : on s'y soigne, et j'y vends. La vie est rare, ne passez pas devant sans entrer. Clic maintenu : tu dessines sur la carte."),
             Map("lieu", "Un lieu sur la route. Lisez ce qui est écrit, discutez à voix haute, puis clique ton choix."),
 
             Fight("combat_cartes", "Tes cartes sont en bas. Le chiffre dans leur coin est leur prix en énergie ; ton énergie est dans le soleil. Clique une carte, puis l'ange à frapper."),
             Fight("combat_anges", "Au-dessus des anges : le coup qu'ils préparent. Ils frappent toute la table. Joue de l'Armure pour encaisser ; elle ne tient qu'un tour."),
-            Fight("combat_fin", "Plus d'énergie, ou plus rien à jouer ? Clique FIN DU TOUR, à droite. Quand tout le monde a fini, les anges frappent, puis tu pioches une main neuve."),
+            Fight("combat_fin", "Plus d'énergie ? Clique FIN DU TOUR, à droite. Quand tout le monde a fini, les anges frappent, puis tu pioches une main neuve."),
             Fight("combat_mots", "Un mot en gras, une pastille, un ange t'échappe ? Laisse ta souris dessus : c'est expliqué. Tout le jeu se feuillette avec Échap, puis COLLECTION."),
             new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisédech. Tes cartes sont en bas : pose-les sur les héros, face cachée si tu veux les surprendre. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
 
@@ -177,17 +177,17 @@ namespace Deck.UI
             new Tip { key = "paquets", x = 60f, y = 1010f, bottom = true, w = 1410f, strip = true, text = "Bien joué. Choisis un paquet : ses cartes entrent dans ton deck. Reprends le style marqué « ton style » : c'est ainsi qu'un deck devient fort." },
             new Tip { key = "souvenir", x = 60f, y = 1010f, bottom = true, w = 1410f, strip = true, text = "Une carte à gagner. Prends celle qui va avec tes cartes, ou ne prends rien : un deck trop gros pioche moins souvent ses bonnes cartes." },
             // un événement du livre : sur l'image de la page de gauche (décor) ; les choix de la page de droite restent libres. Les Backrooms : CombatScreen.GuidePlace
-            new Tip { key = "evenement", x = 60f, y = 300f, text = "Un événement. Lisez-le à voix haute, discutez, puis chacun clique son choix. Ils paient fort quand la table vote bien. Le possédé vote aussi, pense-y." },
+            new Tip { key = "evenement", x = 60f, y = 300f, text = "Un événement. Discutez, puis chacun clique son choix. Ils paient fort quand la table vote bien. Le possédé vote aussi." },
             // le hall : sur le couloir et le mur (décor), entre la colonne des PV, la carte de la Taupe (x 1005) et ta carte (y 455)
-            new Tip { key = "hotel", x = 280f, y = 220f, text = "Bienvenue au Carole Hotel. On t'a soigné en entrant. La Taupe améliore une de tes cartes, c'est offert. Moi, je vends : clique LE BAZAR DE SALEM. Pour repartir, la flèche rouge en bas à droite." },
+            new Tip { key = "hotel", x = 280f, y = 220f, text = "Bienvenue au Carole Hotel. On t'a soigné, et la Taupe améliore une de tes cartes. Moi, je vends : clique LE BAZAR DE SALEM. Pour repartir : la flèche rouge, en bas à droite." },
             // le Manchot vu du hall : même place que la bulle d'accueil (le couloir), la machine est contre le mur à droite de Salem (x 1715 à 1914)
             new Tip { key = "manchot_hall", x = 280f, y = 220f, text = "Contre le mur, à droite de Salem : le Manchot, la machine à sous de la Taupe. Clique-le pour parier tes pièces. Il rend un peu moins qu'il ne prend." },
             // la porte 145 vue du hall : à droite du couloir, sur le mur (le portrait, l'applique, le haut du tableau des clés) ; la porte, la tête du Diable
             // et sa bulle (x 126 à 624) restent libres, ta carte (y 455) et celle de la Taupe (y 359, sous la bulle) aussi
-            new Tip { key = "diable_hall", x = 690f, y = 196f, text = "Cette porte-là, la 145, n'existe pas d'habitude. Le Diable y vend la place du possédé, contre une grosse somme. Tes pièces ne regardent que toi : personne ne voit ta bourse." },
+            new Tip { key = "diable_hall", x = 690f, y = 196f, text = "La porte 145 n'existe pas d'habitude. Le Diable y vend la place du possédé, très cher. Personne ne voit ta bourse." },
             // devant la machine : en haut, sur le ruban LE MANCHOT et l'auréole (décor) ; le tableau des gains, le bras, la feuille et les boutons restent libres
             new Tip { key = "manchot", x = 600f, y = 64f, text = "Dix pièces le tirage, cinq tirages par passage. Serre-lui la main, c'est le levier, ou clique TIRER LE BRAS. Trois yeux : la cagnotte. Trois lézards : il mord." },
-            Low("bazar", "Mon bazar. Des cartes, des mentions à coller sur tes cartes, des fioles, une nuit de plus. Tes pièces sont comptées en haut à gauche. Tout a un prix. Échap pour revenir au hall."),
+            Low("bazar", "Mon bazar : des cartes, des mentions à coller dessus, des fioles, une nuit de plus. Tes pièces sont comptées en haut à gauche. Échap pour revenir au hall."),
             // l'épreuve : la page de droite, vide, à droite des cartes (x 1165)
             new Tip { key = "epreuve", x = 1170f, y = 300f, text = "Une épreuve. On y gagne des bons pour interroger la Taupe sur le possédé. La règle change à chaque fois : lis-la avant de cliquer." },
             // la Veillée : en haut à droite, sur la lune (décor) et la fin de la phrase d'aide ; « Nuit 1 » (x 1090), le carnet (y 268) et les fiches du bas libres
@@ -195,11 +195,11 @@ namespace Deck.UI
             // les dépositions : la page de droite est vide au-dessus du banc (cartes jusqu'à x 1165, banc à y 555)
             // le tribunal, avant tout le reste (demande de Loïc du 13 déc.) : Salem montre le tableau d'enquête (un trait d'encre vers son icône,
             // dans la barre du haut) et le bouton de la bulle l'ouvre. Même place que les dépositions, la page de droite vide au-dessus du banc.
-            new Tip { key = "tribunal_tableau", x = 1170f, y = 300f, okLabel = "OUVRIR LE TABLEAU", text = "C'est le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches de la Taupe, les procès-verbaux, tes soupçons. À toi de voir si tu montres une fiche à quelqu'un, ou si tu la gardes." },
-            new Tip { key = "depositions", x = 1170f, y = 300f, text = "Le tribunal commence. Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou ne rien poser. Elles seront toutes retournées en même temps." },
+            new Tip { key = "tribunal_tableau", x = 1170f, y = 300f, okLabel = "OUVRIR LE TABLEAU", text = "C'est le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches de la Taupe et tes soupçons. À toi de montrer une fiche, ou de la garder." },
+            new Tip { key = "depositions", x = 1170f, y = 300f, text = "Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou rien. Elles seront toutes retournées en même temps." },
             // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
             // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
-            new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote du tribunal. Clique la carte de celui que tu crois possédé, ou glisse la fiche blanche. Un tribunal à la fin de chaque étage, après la Porte." },
+            new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote du tribunal. Clique la carte de qui tu crois possédé, ou glisse la fiche blanche. Il y a un tribunal à la fin de chaque étage." },
             new Tip { key = "conseil", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Le Conseil. On regarde ce que chacun a fait, on élit un Chef, on donne les Atouts par vote. Suis les étapes une à une, et vote en cliquant." },
         };
 

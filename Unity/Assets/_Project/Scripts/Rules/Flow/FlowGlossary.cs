@@ -43,7 +43,7 @@ namespace Deck.Rules.Flow
             int shadow = b.ShadowPercent - 100;
             // ----- Les mots écrits sur les cartes -----
             Add(l, "mue", "Mue", "Une fois jouée, la carte quitte le combat. Elle revient au combat suivant.", "Mue|Mues|Muée|Muées|Mué|Mués|Muer");
-            Add(l, "veille", "Veille", "La carte reste dans ta main à la fin du tour, au lieu de partir à la défausse. « Par tour passé dans ta main » : elle compte les tours depuis qu'elle est arrivée dans ta main. Les Cierges du Hibou brûlent ainsi.", "Veille");
+            Add(l, "veille", "Veille", "La carte reste dans ta main à la fin du tour, au lieu de partir à la défausse. « Par tour passé dans ta main » : compté depuis son arrivée dans ta main.", "Veille");
             Add(l, "ruse", "Ruse", "Si un effet défausse cette carte, elle se joue toute seule, sans rien coûter.", "Ruse");
             Add(l, "ephemere", "Éphémère", "Si tu ne joues pas cette carte ce tour, elle quitte le combat à la fin du tour.", "Éphémère|Éphémères");
             Add(l, "injouable", "Injouable", "Cette carte ne peut pas être jouée. Elle prend une place dans ta main.", "Injouable");
@@ -63,10 +63,10 @@ namespace Deck.Rules.Flow
             Add(l, "gage", "Gage", "Marque du Rat. Ne baisse pas. Dès que les PV de l'ange descendent à son Gage, il est saisi : il tombe aussitôt.", "Gage|Gages", 3, "rat");
             // (L'Assaut général, identifiant « grand_arcane », est retiré depuis le 8 décembre.)
             // ----- Le Serpent et ses familiers -----
-            Add(l, "familier", "Familier", "Une créature aux pieds du Serpent. À la fin de son tour, elle mord l'ange le plus blessé. Tant qu'elle vit, elle prend les coups à sa place. Un seul à la fois : le nouveau remplace l'ancien et garde sa Morsure.", "familier|Familier|familiers", -1, "serpent");
+            Add(l, "familier", "Familier", "Une créature aux pieds du Serpent. À la fin de son tour, elle mord l'ange le plus blessé. Tant qu'elle vit, elle prend les coups à sa place. Un seul à la fois : le nouveau garde la Morsure de l'ancien.", "familier|Familier|familiers", -1, "serpent");
             Add(l, "morsure_familier", "Morsure", "Les dégâts que fait le familier quand il mord. « +2 Morsure » : il mord 2 plus fort jusqu'à la fin du combat.", "Morsure", -1, "serpent");
             // La Gueule du Serpent et le Rodage (cartes du 9 décembre)
-            Add(l, "gober", "Gober", "S'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond : l'ange tombe, Armure comprise, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.", "Gobe|Gober|Gobé|gobe|gober", -1, "serpent");
+            Add(l, "gober", "Gober", "S'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale : l'ange tombe, Armure comprise, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : une Bouchée arrachée, une seule par tour.", "Gobe|Gober|Gobé|gobe|gober", -1, "serpent");
             Add(l, "bouchee", "Bouchée", "Un jeton du Serpent, à 0 énergie. Avale-la : +1 énergie, ton Ventre grossit de 1 et ton familier gagne 2 Morsure. Elle ne soigne pas.", "Bouchée|Bouchées", -1, "serpent");
             Add(l, "ventre", "Ventre", "1 point par Bouchée avalée, gardé toute la partie (" + b.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.", "Ventre", -1, "serpent");
             Add(l, "rodage", "Rodage", "La carte compte chaque fois que tu la joues, d'un combat à l'autre. Après " + ArcanaContent.BreakInUses + " utilisations, elle s'améliore toute seule pour le reste de la partie. Le compteur est écrit dans le coin de son image.", "Rodage");
@@ -80,7 +80,7 @@ namespace Deck.Rules.Flow
             Add(l, "epee", "L'Épée", "L'unique épée du Crapaud : 2 énergie, " + b.SwordDamage + " dégâts, et elle reste en main d'un tour à l'autre. Chaque Forge la fait grandir.", "L'Épée", -1, "crapaud");
             // ----- Le Hibou -----
             // (Les cierges, le Souffle et la Flamme sont retirés depuis la refonte du 10 décembre : La Longue Nuit les a remplacés.)
-            Add(l, "deja_vu", "Déjà-vu", "Il s'est perdu dans les Backrooms. Pendant " + b.BackroomsDejaVuFights + " combats, la première carte qu'il joue à chaque tour est jouée deux fois, et le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois. Jouer une Armure en premier pare les deux.", "Déjà-vu");
+            Add(l, "deja_vu", "Déjà-vu", "Perdu dans les Backrooms. Pendant " + b.BackroomsDejaVuFights + " combats, sa première carte de chaque tour est jouée deux fois, et le premier coup d'ange reçu à chaque tour aussi. Une Armure jouée en premier pare les deux.", "Déjà-vu");
             Add(l, "ombre", "Ombre", "Une des deux formes du Hibou. Tant qu'il y est, l'Armure et les soins de ses cartes deviennent des dégâts, à +" + shadow + " %.", "Ombre", -1, "hibou");
             Add(l, "lumiere", "Lumière", "La forme de départ du Hibou : ses cartes protègent et soignent. Quand il y revient, chaque héros gagne " + b.DawnArmorPerCard + " Armure par carte qu'il a jouée en Ombre.", "Lumière", -1, "hibou");
             // ----- Le Poisson et le Chien (héros à débloquer) : leurs mots ont une bulle, leurs cartes restent courtes -----

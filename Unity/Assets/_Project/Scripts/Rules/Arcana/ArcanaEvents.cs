@@ -341,7 +341,7 @@ namespace Deck.Rules.Arcana
             {
                 Party[victim].Hp = Math.Max(1, Party[victim].Hp - b.CenePoison);
                 o.Designated = victim;
-                o.Lines.Add(Party[victim].Name + " a mordu dans un pain empoisonné : " + b.CenePoison + " PV de moins. Quelqu'un, à cette table, le lui a tendu en souriant.");
+                o.Lines.Add(Party[victim].Name + " a mordu dans un pain empoisonné : " + b.CenePoison + " PV de moins. Quelqu'un le lui a tendu en souriant.");
             }
             else o.Lines.Add("Tous les pains étaient bons : chacun regagne " + b.CeneBread + " PV par pain reçu.");
             return o;
@@ -454,7 +454,7 @@ namespace Deck.Rules.Arcana
             {
                 if (behind[d].Count < 2) continue;
                 string who = Names(behind[d].Select(i => Party[i].Name).ToList());
-                if (d == o.DryDoor) { o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne récupère de PV."); continue; }
+                if (d == o.DryDoor) { o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Aucun PV."); continue; }
                 int heal = b.BackroomsWaterPerHero * behind[d].Count;
                 foreach (int i in behind[d]) { int before = Party[i].Hp; HealPlayer(i, heal); o.Water[i] = Party[i].Hp - before; }
                 o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent et boivent l'eau d'amande. " + heal + " PV chacun.");
@@ -465,7 +465,7 @@ namespace Deck.Rules.Arcana
                 int i = behind[d][0];
                 Party[i].DejaVu = Math.Max(Party[i].DejaVu, b.BackroomsDejaVuFights);
                 o.Lost.Add(i);
-                o.Lines.Add("« " + ev.Options[d].Label + " » : " + Party[i].Name + " l'a prise tout seul. Il ressort longtemps après les autres, et pas tout à fait seul. Déjà-vu pendant " + b.BackroomsDejaVuFights + " combats : sa première carte de chaque tour est jouée deux fois, et le premier coup qu'il reçoit à chaque tour, il le reçoit deux fois.");
+                o.Lines.Add("« " + ev.Options[d].Label + " » : " + Party[i].Name + " l'a prise tout seul. Il ressort longtemps après les autres, et pas tout à fait seul. Déjà-vu pendant " + b.BackroomsDejaVuFights + " combats.");
             }
             if (o.Lost.Count == 0 && o.DryDoor < 0 && behind.Any(g => g.Count == Party.Count) && Party.Count > 1) o.Lines.Add("Personne ne manque. Derrière vous, la porte n'est plus là.");
         }
@@ -545,7 +545,7 @@ namespace Deck.Rules.Arcana
             else
             {
                 o.Spoiled = true;   // public : « il n'a rien » ; ce qui suit ne l'est pas
-                o.Lines.Add("Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… mais il lui arrive aussi de ne pas avoir faim.");
+                o.Lines.Add("Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… ou il n'avait pas faim.");
             }
             for (int i = 0; i < Party.Count; i++) if (i != d) UpgradeRandom(i, b.TrouUp);
             o.Lines.Add("Les autres améliorent " + Cards(b.TrouUp) + ".");
