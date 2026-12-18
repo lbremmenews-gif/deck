@@ -711,7 +711,10 @@ namespace Deck.Rules.Tests
                 Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.EndTurn)));
                 g.Drain();
                 // il joue une carte : lui seul lit son journal, la table lit la carte et ses coups
-                CardV card = pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque") ?? pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1);
+                // une attaque qui frappe elle-même, de préférence : « Venin de Nichée » est une attaque dont le seul coup est la morsure du
+                // familier, qui n'a pas de planche de coup de héros (la graine y menait depuis le rééquilibrage du Crapaud, 18 décembre)
+                CardV card = pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque" && g.Cat.Cards[c.id].Effects.Any(e => e.Op == Op.Damage))
+                    ?? pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind != "attaque") ?? pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1);
                 if (card != null)
                 {
                     Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.PlayCard, card.index, pv.combat.foes[0].id)));

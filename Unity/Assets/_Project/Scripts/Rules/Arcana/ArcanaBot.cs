@@ -479,7 +479,8 @@ namespace Deck.Rules.Arcana
                     case Op.EnergyNext: s += fx.Amount * 3; break;
                     case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, k.HealRoom(th)) * 1.2 : 0); break;
                     // La refonte : Forge, Double, Cierges, Sang, cartes d'équipe.
-                    case Op.Forge: s += n * (k.Round <= 3 ? 2.4 : 1.4) + (h.Forge == 0 ? 4 : 0); break;
+                    // à la Forge maximale, forger ne rapporte plus rien : seul ce qui reste à forger compte
+                    case Op.Forge: { int room = k.Catalog.Balance.ForgeMax > 0 ? Math.Min(n, Math.Max(0, k.Catalog.Balance.ForgeMax - h.Forge)) : n; s += room * (k.Round <= 3 ? 2.4 : 1.4) + (h.Forge == 0 ? 4 : 0); break; }
                     // Les familiers du Serpent.
                     case Op.Summon: s += SummonValue(k, h, fx.CardId); break;
                     case Op.Gobble:

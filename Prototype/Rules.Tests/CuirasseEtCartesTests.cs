@@ -44,46 +44,81 @@ namespace Deck.Rules.Tests
             FoeUnit f = k.AliveFoes.First();
             int max = Cat.Balance.CuirasseForge;
             Assert.Equal(20, max);
-            // 4 + 4 + 5 + 4 = 17 : pas encore
-            k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
-            k.Play(0, Give(k, 0, "fourneau"));
-            k.Play(0, Give(k, 0, "main_sur_la_garde"));
-            k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
-            Assert.True(h.Forge < max);
+            // six cartes à Forge 3 = 18 : pas encore
+            for (int i = 0; i < 2; i++)
+            {
+                k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
+                k.Play(0, Give(k, 0, "fourneau"));
+                k.Play(0, Give(k, 0, "main_sur_la_garde"));
+            }
+            Assert.Equal(18, h.Forge);
             Assert.DoesNotContain(h.Hand, c => c.Def.Id == "cuirasse");
-            // 21 : elle arrive, avec une ligne pour toute la table
+            // la septième : la Forge s'arrête à 20, la Cuirasse arrive, avec une ligne pour toute la table
             k.Play(0, Give(k, 0, "fourneau"));
-            Assert.True(h.Forge >= max);
+            Assert.Equal(max, h.Forge);
             Assert.Single(h.Hand, c => c.Def.Id == "cuirasse");
             ArcanaEvent e = k.Log.Last(x => x.Vfx == "cuirasse");
             Assert.Equal("cuirasse", e.Card);
             Assert.Contains("Forge maximale", e.Text);
-            // forger encore n'en donne pas une deuxième
+            // forger encore n'en donne pas une deuxième, et la Forge ne monte plus (aucune ligne « +0 »)
+            int lines = k.Log.Count(x => x.Vfx == "forge");
             k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
             Assert.Single(h.Hand.Concat(h.Discard).Concat(h.Draw), c => c.Def.Id == "cuirasse");
+            Assert.Equal(max, h.Forge);
+            Assert.Equal(lines, k.Log.Count(x => x.Vfx == "forge"));
         }
 
         [Fact]
-        public void La_Cuirasse_donne_autant_d_Armure_que_la_Forge_a_chaque_fin_de_tour()
+        public void La_Cuirasse_donne_10_Armure_a_chaque_fin_de_tour()
         {
+            // Loïc, 18 décembre, après la bêta 7 : « le Crapaud est trop fort », « il a trop d'armure et de dommage tous les tours ».
+            // La Cuirasse donnait autant d'Armure que la Forge (20, puis 40, 60…) : elle donne la moitié de la Forge maximale, et le dit en chiffre.
             ArcanaCombat k = Fight(ArcanaContent.Crapaud);
             HeroUnit h = k.Hero(0);
             h.Energy = 20;
             h.Forge = 18;
-            k.Play(0, Give(k, 0, "fourneau"));          // 6 Armure, Forge 22 : la Cuirasse arrive
-            Assert.Equal(22, h.Forge);
+            k.Play(0, Give(k, 0, "fourneau"));          // 6 Armure, Forge 18 + 3 : arrêtée à 20, la Cuirasse arrive
+            Assert.Equal(20, h.Forge);
             ArcanaCard card = Cat.Cards["cuirasse"];
             Assert.Equal(CardKind.Pouvoir, card.Kind);
             Assert.Equal(1, card.Cost);
-            Assert.True(card.Text.Split(' ').Length <= 20);
+            Assert.Equal("À la fin de ton tour : 10 Armure.", card.Text);
             Assert.True(k.Play(0, Find(k, 0, "cuirasse")));
-            Assert.Contains(k.StatusesOf(h), s => s.Id == "cuirasse" && s.Amount == 22);
-            int armor = h.Armor;
+            Assert.Contains(k.StatusesOf(h), s => s.Id == "cuirasse" && s.Amount == 10);
             k.EndTurn(0);
-            // à la fin de son tour : +22 Armure (avant que les anges frappent)
+            // à la fin de son tour : +10 Armure (avant que les anges frappent)
             ArcanaEvent gain = k.Log.Last(x => x.Kind == AEvent.ArmorGained && x.Vfx == "cuirasse");
-            Assert.Equal(22, gain.Amount);
-            Assert.True(armor + 22 >= 22);
+            Assert.Equal(10, gain.Amount);
+        }
+
+        [Fact]
+        public void La_Forge_ne_depasse_pas_20_et_L_Epee_28_degats()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud);
+            HeroUnit h = k.Hero(0);
+            h.Energy = 40;
+            FoeUnit f = k.AliveFoes.First();
+            f.Hp = f.MaxHp = 500; f.Armor = 0;
+            Assert.Equal(20, Cat.Balance.ForgeMax);
+            Assert.Equal(Cat.Balance.CuirasseForge, Cat.Balance.ForgeMax);
+            // « L'Épée dans le Nénuphar » (Forge 10) trois fois : 10, 20, puis plus rien
+            for (int i = 0; i < 3; i++) k.Play(0, Give(k, 0, "epee_nenuphar"));
+            Assert.Equal(20, h.Forge);
+            Assert.Contains("Forge maximale", k.Log.Last(x => x.Vfx == "forge").Text);
+            Assert.Contains(k.StatusesOf(h), s => s.Id == "forge" && s.Amount == 20 && s.Text.Contains("Forge maximale"));
+            int hp = f.Hp;
+            Assert.True(k.Play(0, Find(k, 0, "epee"), f.Id));
+            Assert.Equal(hp - 28, f.Hp);
+            // le texte de L'Épée compte la Forge, plafond compris
+            Assert.Contains("ne dépasse pas 20", FlowGlossary.All.First(x => x.id == "forge").text);
+        }
+
+        [Fact]
+        public void La_Forge_du_bagage_monte_de_3_par_carte()
+        {
+            foreach (string id in new[] { "coup_d_enclume", "fourneau", "main_sur_la_garde" })
+                Assert.Equal(3, Cat.Cards[id].Effects.First(e => e.Op == Op.Forge).Amount);
+            Assert.Equal(2, Cat.Cards["trempe"].PassiveValue);
         }
 
         [Fact]

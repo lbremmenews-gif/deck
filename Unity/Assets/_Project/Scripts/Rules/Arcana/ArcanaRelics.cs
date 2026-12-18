@@ -166,7 +166,7 @@ namespace Deck.Rules.Arcana
                 E(RelicKind.TurnEnergy, 1, 1), new RelicFx { Kind = RelicKind.StartCurseAlly, Amount = 1, CardId = "stigmate" });
             Add(c, "part_du_lion", "La Part du Lion", All, false, 5, "Après chaque combat gagné : 20 pièces de plus pour toi, 6 de moins pour chaque allié.",
                 "Une assiette avec une énorme part de gâteau ; trois miettes dans les assiettes voisines.", E(RelicKind.Gold, 20), E(RelicKind.GoldAllies, -6));
-            Add(c, "oreille_du_mur", "L'Oreille du Mur", All, false, 5, "Au premier tour de chaque combat : pioche 1 carte de plus. On dit qu'elle sert mieux encore celui que Melchisédech habite : 1 Voix de plus par combat.",
+            Add(c, "oreille_du_mur", "L'Oreille du Mur", All, false, 5, "Au premier tour de chaque combat : pioche 1 carte de plus.",   // les Voix du possédé sont parties avec les trois yeux : la relique n'en promet plus
                 "Une oreille en plâtre arrachée à un mur, avec un morceau de papier peint.", E(RelicKind.StartDraw, 1), E(RelicKind.Voices, 1));
             foreach (string id in new[] { "cloche_felee", "part_du_lion", "oreille_du_mur" }) c.Relics[id].Louche = true;
 
