@@ -202,8 +202,10 @@ namespace Deck.UI
                 if (lots.Contains("CF")) yield return LotChef(me);
                 if (lots.Contains("TC")) yield return LotTranche(me);
                 if (lots.Contains("FP")) yield return LotFichePiegee(me);
+                if (lots.Contains("RV")) yield return LotRevue(me);
                 if (lots.Contains("FR")) yield return LotFiolesRevele(me);
                 SoundReport();
+                Debug.Log("[CLIC] vie du haut : " + Screen.DebugTopResync + " rattrapage(s) de la barre, " + Screen.DebugOthersResync + " de la colonne des autres (lignes « [VIE] » du journal)");
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -1058,6 +1060,7 @@ namespace Deck.UI
             yield return LotTrophee(me);
             Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
             SoundReport();
+            Debug.Log("[CLIC] vie du haut : " + Screen.DebugTopResync + " rattrapage(s) de la barre, " + Screen.DebugOthersResync + " de la colonne des autres (lignes « [VIE] » du journal)");
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -3471,6 +3474,9 @@ namespace Deck.UI
                 _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 Check(!View(loyal).flow.combat.announcing && View(loyal).flow.combat.duel, "lot FR : le duel a commencé, c'est le tour de la table (graine " + seed + ", possédé " + poss + ", héros loyal " + loyal + ")");
                 SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                // la colonne de gauche dit la vie de la carte du révélé, pas sa vie d'avant le duel (retour de Loïc du 19 décembre)
+                foreach (var q in View(loyal).flow.combat.foes.Where(x => x.heroPlayer >= 0))
+                    Check(Screen.DebugOtherLife(q.heroPlayer) == q.hp + "/" + q.maxHp, "lot FR : chez la table, la colonne de gauche dit la vie de la carte du révélé (colonne « " + Screen.DebugOtherLife(q.heroPlayer) + " », carte " + q.hp + "/" + q.maxHp + ")");
                 yield return Shot(dir + "unity_fioles_duel_table.png");
                 foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" })
                     yield return FioleInDuel(loyal, id, "la table", dir + "unity_fioles_duel_table_" + id + ".png");
@@ -3483,6 +3489,8 @@ namespace Deck.UI
                 SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 Rect rack = Screen.DebugRackRect(), cap = Screen.DebugDuelCapRect();
                 Check(rack.width > 0f && (cap.width <= 0f || !cap.Overlaps(rack)), "lot FR : chez le révélé, la bandelette de consigne ne passe pas sur ses fioles (fioles " + rack + ", bandelette " + cap + ")");
+                foreach (var q in View(poss).flow.combat.foes.Where(x => x.heroPlayer >= 0))
+                    Check(Screen.DebugOtherLife(q.heroPlayer) == q.hp + "/" + q.maxHp, "lot FR : chez le révélé, la colonne de gauche dit la vie de l'ombre du siège " + q.heroPlayer + " (colonne « " + Screen.DebugOtherLife(q.heroPlayer) + " », carte " + q.hp + "/" + q.maxHp + ")");
                 yield return Shot(dir + "unity_fioles_duel_revele.png");
                 foreach (string id in new[] { "vinaigre", "eau_benite", "encens_liquide" })
                     yield return FioleInDuel(poss, id, "le révélé", dir + "unity_fioles_duel_revele_" + id + ".png");
@@ -3493,6 +3501,264 @@ namespace Deck.UI
             yield return FiolesContreMelchisedech(dir);
             _c.botsForOtherSeats = bots; ArcanaAuthority.GrandMapMode = grand;
             _c.SelectSeat(me);
+        }
+
+        // ------------------------------------------------------------------ lot RV : la revue des demandes de Loïc depuis la bêta 7
+        // « -deck-click-lots RV » : chaque demande du 18 décembre au soir et du 19, vérifiée dans le jeu, une ligne « RV n : … » par demande.
+        // Le jeu tourne comme chez un joueur : grande carte, les trois yeux de Melchisédech.
+
+        /// <summary>Toutes les chaînes d'un objet et de ce qu'il contient (champs publics), avec leur chemin : pour y chercher un mot interdit.</summary>
+        private static void Strings(object o, string path, List<KeyValuePair<string, string>> acc, int depth, HashSet<object> seen)
+        {
+            if (o == null || depth > 7 || acc.Count > 60000) return;
+            if (o is string str) { acc.Add(new KeyValuePair<string, string>(path, str)); return; }
+            System.Type t = o.GetType();
+            if (t.IsPrimitive || t.IsEnum || o is System.Delegate) return;
+            if (!t.IsValueType) { if (!seen.Add(o)) return; }
+            if (o is System.Collections.IDictionary dict) { foreach (System.Collections.DictionaryEntry kv in dict) Strings(kv.Value, path + "[" + kv.Key + "]", acc, depth + 1, seen); return; }
+            if (o is System.Collections.IEnumerable list) { int i = 0; foreach (object x in list) Strings(x, path + "[" + (i++) + "]", acc, depth + 1, seen); return; }
+            if (t.Namespace == null || !t.Namespace.StartsWith("Deck")) return;
+            foreach (System.Reflection.FieldInfo fi in t.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+                Strings(fi.GetValue(o), path + "." + fi.Name, acc, depth + 1, seen);
+        }
+
+        private static List<string> Mentions(object o, string root, string word)
+        {
+            var acc = new List<KeyValuePair<string, string>>();
+            Strings(o, root, acc, 0, new HashSet<object>());
+            return acc.Where(kv => kv.Value.IndexOf(word, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                      .Select(kv => kv.Key + " : « " + (kv.Value.Length > 90 ? kv.Value.Substring(0, 90) + "…" : kv.Value) + " »").ToList();
+        }
+
+        private List<string> OnScreen(string word) => FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None)
+            .Where(t => t.isActiveAndEnabled && t.text != null && t.text.IndexOf(word, System.StringComparison.OrdinalIgnoreCase) >= 0)
+            .Select(t => t.text.Length > 80 ? t.text.Substring(0, 80) + "…" : t.text).Distinct().ToList();
+
+        private float _rvWhite, _rvJump; private int _rvFrames; private readonly List<string> _rvDime = new List<string>();
+
+        /// <summary>Une image de la fenêtre du jeu : la part de points presque blancs, et le saut de clarté depuis l'image d'avant.</summary>
+        private IEnumerator RvFrame(string shotIfWhite)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D t = ScreenCapture.CaptureScreenshotAsTexture();
+            int w = t.width, h = t.height, n = 0, white = 0; float lum = 0f;
+            for (int y = 12; y < h; y += 24)
+                for (int x = 12; x < w; x += 24)
+                {
+                    Color c = t.GetPixel(x, y);
+                    if (Mathf.Min(c.r, Mathf.Min(c.g, c.b)) >= 0.93f) white++;
+                    lum += 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b; n++;
+                }
+            float frac = white / (float)Mathf.Max(1, n), mean = lum / Mathf.Max(1, n);
+            if (_rvFrames > 0) _rvJump = Mathf.Max(_rvJump, mean - _rvLast);
+            _rvLast = mean; _rvFrames++;
+            if (frac > _rvWhite) { _rvWhite = frac; if (frac >= 0.3f && shotIfWhite != null) SaveBytes(Path.Combine(_dir, shotIfWhite), t.EncodeToPNG()); }
+            Destroy(t);
+        }
+        private float _rvLast;
+
+        /// <summary>Une erreur dans une partie de la revue s'écrit et n'arrête que cette partie.</summary>
+        private IEnumerator RvSafe(string name, IEnumerator part)
+        {
+            var stack = new Stack<IEnumerator>();
+            stack.Push(part);
+            while (stack.Count > 0)
+            {
+                object cur = null; bool moved;
+                try { moved = stack.Peek().MoveNext(); if (moved) cur = stack.Peek().Current; }
+                catch (System.Exception e) { Check(false, "RV : « " + name + " » va au bout (erreur : " + e.GetType().Name + " : " + e.Message + ")"); Debug.Log("[CLIC] RV : " + e); yield break; }
+                if (!moved) { stack.Pop(); continue; }
+                if (cur is IEnumerator inner) { stack.Push(inner); continue; }
+                yield return cur;
+            }
+        }
+
+        private void RvKeepUp(bool weakFoes)
+        {
+            var g = _c.Authority.Game;
+            if (g == null || g.Combat == null || g.Combat.Over) return;
+            foreach (var h in g.Combat.Heroes) if (h.Hp > 0) h.Hp = h.MaxHp;
+            if (weakFoes && !g.Final) foreach (var foe in g.Combat.Foes) if (foe.Hp > 0) foe.Hp = 1;
+        }
+
+        private IEnumerator LotRevue(int me)
+        {
+            const string dir = "../revue/";
+            bool bots = _c.botsForOtherSeats, grand = ArcanaAuthority.GrandMapMode, eyes = ArcanaAuthority.EyesMode, full = _c.fullGame, park = _parkPointer;
+            ArcanaAuthority.GrandMapMode = true; ArcanaAuthority.EyesMode = true; _parkPointer = true;
+            yield return RvSafe("combat, flashs, Dîme, récompense", RvCombat(me, dir));
+            yield return RvSafe("énergie 0/4", RvEnergie(me, dir));
+            yield return RvSafe("Diable au dernier étage", RvDiable(me, dir));
+            yield return RvSafe("Melchisédech tenu par le possédé", RvBoss(dir));
+            _c.botsForOtherSeats = bots; ArcanaAuthority.GrandMapMode = grand; ArcanaAuthority.EyesMode = eyes; _c.fullGame = full; _parkPointer = park;
+            FilmPlayer.Stop();
+            _c.NewGame(11); _c.SelectSeat(me);
+        }
+
+        private IEnumerator RvCombat(int me, string dir)
+        {
+            _c.botsForOtherSeats = false;
+            _c.NewGame(3);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ok = _c.AdvanceUntil(me, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0), 4000) && !View(me).over;
+            if (!ok) { Check(false, "RV : une partie arrive à un combat"); yield break; }
+            _c.SelectSeat(me);
+            yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.2f);
+            var game = _c.Authority.Game;
+            Check(game.Opt.Eyes && game.Opt.Grid, "RV : la partie tourne comme chez un joueur (grande carte " + game.Opt.Grid + ", trois yeux " + game.Opt.Eyes + ")");
+
+            // RV 4. « ça parle de la dime, il faut retirer toutes les mentions à ça dans le jeu » : le lexique, « Comment jouer », la collection, ma vue
+            var codex = Mentions(game.Codex(), "collection", "dîme");
+            var view = Mentions(View(me).flow, "vue", "dîme");
+            var events = Mentions(game.Cat.Events, "événements", "dîme");
+            Check(codex.Count == 0, "RV 4 : aucune mention de la Dîme dans la collection, le lexique et « Comment jouer » (" + codex.Count + (codex.Count > 0 ? " : " + string.Join(" | ", codex.Take(4)) : "") + ")");
+            Check(view.Count == 0, "RV 4 : aucune mention de la Dîme dans ce que je vois en combat (" + view.Count + (view.Count > 0 ? " : " + string.Join(" | ", view.Take(4)) : "") + ")");
+            Check(events.Count == 0, "RV 4 : aucune mention de la Dîme dans les textes des événements de cette partie (" + events.Count + (events.Count > 0 ? " : " + string.Join(" | ", events.Take(6)) : "") + ")");
+            _rvDime.Clear(); _rvDime.AddRange(OnScreen("dîme"));
+
+            // RV 1. « les flashs c'est vraiment chiant » (demandé quatre fois) : une vingtaine de secondes de combat, image par image
+            Check(!Juice.Flashes, "RV 1 : l'éclair plein écran est éteint (Juice.Flashes " + Juice.Flashes + ")");
+            _rvWhite = 0f; _rvJump = 0f; _rvFrames = 0;
+            int top0 = Screen.DebugTopResync, oth0 = Screen.DebugOthersResync;
+            _c.botsForOtherSeats = true;
+            float t0 = Time.realtimeSinceStartup, nextStep = 0f;
+            while (Time.realtimeSinceStartup - t0 < 24f && View(me).phase == "Combat" && !View(me).over)
+            {
+                float at = Time.realtimeSinceStartup - t0;
+                if (at >= nextStep) { RvKeepUp(false); _c.StepMine(); nextStep = at + 0.7f; foreach (string d in OnScreen("dîme")) if (!_rvDime.Contains(d)) _rvDime.Add(d); }
+                yield return RvFrame(dir + "unity_revue_image_la_plus_blanche.png");
+            }
+            Check(_rvFrames > 60 && _rvWhite < 0.5f, "RV 1 : aucun flash blanc plein écran pendant " + _rvFrames + " images de combat (au pire " + (100f * _rvWhite).ToString("0") + " % de l'écran presque blanc, plus grand saut de clarté " + (100f * _rvJump).ToString("0") + " %)");
+            // RV 3. « il y a un problème sur les points de vie affichés » : la vie du haut et la colonne de gauche suivent les cartes
+            Debug.Log("[CLIC] RV 3 : pendant ce combat, le filet a rattrapé la barre du haut " + (Screen.DebugTopResync - top0) + " fois et la colonne des autres " + (Screen.DebugOthersResync - oth0) + " fois (lignes « [VIE] »)");
+            if (View(me).phase == "Combat" && !View(me).over)
+            {
+                var cb = View(me).flow.combat;
+                var mine = cb.heroes.FirstOrDefault(h => h.id == cb.myHero);
+                yield return new WaitForSecondsRealtime(2.5f); Settle();
+                cb = View(me).flow.combat; mine = cb.heroes.FirstOrDefault(h => h.id == cb.myHero);
+                if (mine != null) Check(Screen.DebugTopHp == Screen.DebugShownHp(mine.id, mine.hp), "RV 3 : la vie du haut est celle écrite sous ma carte (" + Screen.DebugTopHp + " en haut, " + Screen.DebugShownHp(mine.id, mine.hp) + " sous la carte)");
+                foreach (var h in cb.heroes.Where(x => x.player != me))
+                    Check(Screen.DebugOtherLife(h.player) == Screen.DebugShownHp(h.id, h.hp) + "/" + h.maxHp, "RV 3 : dans la colonne de gauche, le siège " + h.player + " a la vie écrite sous sa carte (colonne « " + Screen.DebugOtherLife(h.player) + " », carte " + Screen.DebugShownHp(h.id, h.hp) + "/" + h.maxHp + ")");
+                yield return Shot(dir + "unity_revue_combat_vie.png");
+            }
+            // RV 2. « mets un choix d'une carte parmi 3 », « seulement le choix du début entre les 3 valises » : la récompense du premier combat
+            _c.botsForOtherSeats = false;
+            bool rew = _c.AdvanceUntil(me, v => { RvKeepUp(true); return v.over || (v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward && v.flow.reward != null && !v.flow.reward.done && v.flow.reward.packs.Count > 0); }, 6000) && !View(me).over;
+            if (!rew) { Check(false, "RV 2 : le combat se gagne et la récompense s'ouvre"); yield break; }
+            _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(4.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            var rwd = View(me).flow.reward;
+            Check(rwd.packSize == 1 && rwd.packs.Count == 3 && rwd.packs.All(k => k.cards.Count == 1), "RV 2 : après le premier combat, une carte à choisir parmi 3, pas de paquets (" + rwd.packs.Count + " choix de " + rwd.packSize + " carte)");
+            foreach (string d in OnScreen("dîme")) if (!_rvDime.Contains(d)) _rvDime.Add(d);
+            yield return Shot(dir + "unity_revue_recompense.png");
+            Check(_rvDime.Count == 0, "RV 4 : aucun texte à l'écran ne parle de la Dîme pendant ce combat et sa récompense (" + _rvDime.Count + (_rvDime.Count > 0 ? " : " + string.Join(" | ", _rvDime.Take(4)) : "") + ")");
+        }
+
+        private IEnumerator RvEnergie(int me, string dir)
+        {
+            // RV 5. « le diable par la queue […] quand tu as tout dépensé ça met 0/3 au lieu de 0/4 »
+            _c.botsForOtherSeats = false;
+            _c.NewGame(3);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game;
+            bool before = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag, 2000);
+            bool got = game.Run.GiveRelic(me, Deck.Rules.Arcana.ArcanaRelics.TrophyId);
+            bool ok = _c.AdvanceUntil(me, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0), 4000) && !View(me).over;
+            if (!before || !got || !ok) { Check(false, "RV 5 : un combat avec Le Diable par la Queue (relique donnée " + got + ", combat " + ok + ")"); yield break; }
+            _c.SelectSeat(me);
+            yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.2f);
+            int max = View(me).maxEnergy;
+            string full = Screen.DebugEnergyText != null ? Screen.DebugEnergyText.text : "?";
+            Check(max == 4 && full == View(me).energy + "/4", "RV 5 : avec Le Diable par la Queue, l'énergie se lit sur 4 au début du tour (« " + full + " », maximum " + max + ")");
+            string spent = "";
+            for (int i = 0; i < 12 && View(me).phase == "Combat" && !View(me).endedTurn && View(me).energy > 0; i++) { RvKeepUp(false); _c.StepMine(); Settle(); yield return new WaitForSecondsRealtime(0.5f); }
+            yield return new WaitForSecondsRealtime(0.8f); Settle();
+            spent = Screen.DebugEnergyText != null ? Screen.DebugEnergyText.text : "?";
+            if (View(me).phase == "Combat" && View(me).energy == 0 && !View(me).endedTurn)
+            {
+                Check(spent == "0/4", "RV 5 : tout dépensé, l'énergie s'écrit 0/4 (« " + spent + " »)");
+                yield return Shot(dir + "unity_revue_energie_0_sur_4.png");
+            }
+            else Check(spent.EndsWith("/4"), "RV 5 : après mes cartes, l'énergie se lit toujours sur 4 (« " + spent + " », il m'en reste " + View(me).energy + ")");
+        }
+
+        private IEnumerator RvDiable(int me, string dir)
+        {
+            // RV 6. « le diable doit apparaître à tous les étages au Carole Hotel » : le dernier étage aussi
+            _c.botsForOtherSeats = false;
+            bool at = false;
+            foreach (int seed in new[] { 47, 3, 11, 21 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                at = _c.AdvanceUntil(me, v => { RvKeepUp(true); return v.over || (v.hasFlow && v.flow.grid != null && v.flow.grid.on && v.flow.grid.floors > 1 && v.flow.grid.floor >= v.flow.grid.floors - 1 && v.phase != "Combat" && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Reward); }, 30000) && !View(me).over;
+                Debug.Log("[CLIC] RV 6 : graine " + seed + (at ? " : au dernier étage (étage " + (View(me).flow.grid.floor + 1) + " sur " + View(me).flow.grid.floors + ")" : " : la partie n'arrive pas au dernier étage"));
+                if (at) break;
+            }
+            if (!at) { Check(false, "RV 6 : une partie arrive au dernier étage"); yield break; }
+            var game = _c.Authority.Game;
+            FilmPlayer.Stop(); _c.Ui.SkipCinematic();
+            game.ForceHotel();
+            int poss = game.Run.Possessed;
+            int seat = me != poss ? me : _c.Authority.Players.First(p => p != poss);
+            _c.SelectSeat(seat); Settle();
+            yield return SkipFilms(); yield return new WaitForSecondsRealtime(3f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+            var fl = View(seat).flow;
+            bool last = fl.grid != null && fl.grid.floor >= fl.grid.floors - 1;
+            Check(last && fl.hotel != null && fl.hotel.devil != null && fl.hotel.devil.open, "RV 6 : au Carole Hotel du dernier étage, le Diable passe la tête par la porte 145 (dernier étage " + last + ", porte ouverte " + (fl.hotel != null && fl.hotel.devil != null && fl.hotel.devil.open) + ")");
+            Check(Screen.DebugDevilHall, "RV 6 : la porte 145 est dessinée dans le hall du dernier étage");
+            foreach (string d in OnScreen("dîme")) Check(false, "RV 4 : l'hôtel ne parle pas de la Dîme (« " + d + " »)");
+            yield return Shot(dir + "unity_revue_diable_dernier_etage.png");
+        }
+
+        private IEnumerator RvBoss(string dir)
+        {
+            // RV 7 à 10. Le possédé tient Melchisédech : plus de carte face cachée, la bulle de Salem, les Roues, le col du Serpent, sa vie du haut
+            ArcanaAuthority.GrandMapMode = false; _c.fullGame = false;
+            bool ready = false; int poss = -1; string cls = "";
+            int[] seeds = Enumerable.Range(1, 40).ToArray();
+            // d'abord une graine où le possédé est le Serpent (son col), sinon la première qui arrive au combat final
+            for (int pass = 0; pass < 2 && !ready; pass++)
+                foreach (int seed in seeds)
+                {
+                    FilmPlayer.Stop();
+                    _c.botsForOtherSeats = false;
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                    cls = ArcanaAuthority.ToArcana(View(poss).flow.classId);
+                    if (pass == 0 && cls != "serpent") continue;
+                    ready = _c.AdvanceUntil(poss, v => { RvKeepUp(true); return v.over || (_c.Authority.Game.Final && v.phase == "Combat" && v.hasFlow && v.flow.combat != null && v.flow.combat.iAmBoss && v.flow.combat.bossHand.Count > 0); }, 12000)
+                            && !View(poss).over && _c.Authority.Game.Final;
+                    Debug.Log("[CLIC] RV : combat final, graine " + seed + ", possédé " + cls + (ready ? " : il tient Melchisédech" : " : pas de combat final"));
+                    if (ready) break;
+                    if (pass == 0 && seed > 24) break;
+                }
+            if (!ready) { Check(false, "RV 7 : une partie arrive au combat final"); yield break; }
+            _c.SelectSeat(poss);
+            for (float w = 0f; w < 3f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else if (_c.Ui.CinematicPlaying) _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            for (float w = 0f; (FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(2f); Settle();
+            var cb = View(poss).flow.combat;
+            // RV 7. « sous melchisedec ça me propose encore de cacher mes cartes, je veux pas de ça »
+            var hidden = OnScreen("face cachée");
+            Check(hidden.Count == 0, "RV 7 : en tenant Melchisédech, rien ne propose de poser une carte face cachée (" + hidden.Count + (hidden.Count > 0 ? " : " + string.Join(" | ", hidden.Take(3)) : "") + ")");
+            // RV 8. « au boss final ça parle de carte en face cachée dans les conseils de Salem »
+            SalemGuide.Tip tip = SalemGuide.Get("melchisedech");
+            Check(tip != null && tip.text.IndexOf("cach", System.StringComparison.OrdinalIgnoreCase) < 0, "RV 8 : la bulle de Salem au combat final ne parle plus de carte cachée (« " + (tip != null ? tip.text : "absente") + " »)");
+            var salemAll = SalemGuide.Tips.Where(t => t.text != null && t.text.IndexOf("face cachée", System.StringComparison.OrdinalIgnoreCase) >= 0).Select(t => t.key).ToList();
+            Debug.Log("[CLIC] RV 8 : bulles de Salem qui parlent encore de « face cachée » : " + (salemAll.Count == 0 ? "aucune" : string.Join(", ", salemAll)));
+            // RV 9. « quand j'ai joué les roues du trône, je n'ai pas vu l'animation des roues »
+            string wheel = Deck.Rules.Flow.FlowContent.BossStrikeOf("roues");
+            Check(wheel == "roue" && Resources.Load<Texture2D>("Strikes/coup_" + wheel) != null, "RV 9 : les Roues du Trône ont leur planche de coup (« coup_" + wheel + " », dessin chargé " + (Resources.Load<Texture2D>("Strikes/coup_" + wheel) != null) + ")");
+            // RV 3 (suite). la vie du haut du possédé est celle de la carte de Melchisédech qu'il tient
+            var boss = cb.foes.FirstOrDefault(q => q.playedBySomeone);
+            string topText = boss != null ? Screen.DebugTopHp + "/" + boss.maxHp : "?";
+            Check(boss != null && Screen.DebugTopHp == Screen.DebugShownHp(boss.id, boss.hp), "RV 3 : en tenant Melchisédech, la vie du haut est celle de sa carte (" + topText + " en haut, " + (boss != null ? boss.hp + "/" + boss.maxHp : "?") + " sur la carte)");
+            // RV 10. « le serpent est décentré au niveau du col » : la carte à regarder
+            Debug.Log("[CLIC] RV 10 : Melchisédech porté par " + cls + " (capture unity_revue_melchisedech_" + cls + ".png)");
+            yield return Shot(dir + "unity_revue_melchisedech_" + cls + ".png");
+            foreach (string d in OnScreen("dîme")) Check(false, "RV 4 : le combat final ne parle pas de la Dîme (« " + d + " »)");
         }
 
         /// <summary>Lot FR, suite : au combat final, un héros loyal lance ses fioles sur Melchisédech (vrais clics).</summary>

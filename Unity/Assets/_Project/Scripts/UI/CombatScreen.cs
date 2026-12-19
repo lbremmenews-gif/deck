@@ -693,6 +693,7 @@ namespace Deck.UI
             public int shownHp = -1, deferredHp = -1, shownBlock = -1, deferredBlock = -1;
             public string vfxClass;
             public bool mine, dead;
+            public int player = -1; // le siège du joueur de ce héros (-1 : un ange)
             // sur la moitié droite de la table (les anges ; le révélé sur son propre écran, en duel) : la carte regarde vers la gauche
             public bool right;
             // la chute du héros (CombatScreen.HeroFall.cs) : couché ou non, heure de la chute et du redressement, croix sur les yeux
@@ -747,6 +748,7 @@ namespace Deck.UI
                 if (rogueView) left = RogueX - w * 0.5f; // le révélé : à la place du groupe des anges
                 UnitW uw = EnsureUnit(u, "h", w, h, left + w * 0.5f, feetY - h * 0.5f);
                 uw.mine = mine;
+                uw.player = u.playerId;
                 uw.right = rogueView;
                 uw.feet = feetY;
                 UpdateUnit(uw, u, animate);
@@ -2240,10 +2242,55 @@ namespace Deck.UI
             }
             if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
             ShowBlock(uw);
-            if (uw.mine && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
-            if (uw.hero && !uw.mine && before != uw.shownHp && _v != null) { _othersSig = "?"; DrawOthers(_v); } // la colonne des autres suit aussi
+            if ((uw.mine || uw.id == _topBossUnit) && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
+            // la colonne des autres suit aussi (dans le duel de la Révélation, leur carte est en face : une ombre, ou le révélé)
+            if (!uw.mine && before != uw.shownHp && _v != null) DrawOthers(_v);
             if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;
         }
+
+        /// <summary>Tests : nombre de fois où le filet a dû remettre d'accord la vie du haut, ou la colonne des autres, avec la carte.</summary>
+        public int DebugTopResync, DebugOthersResync;
+
+        /// <summary>
+        /// Filet, à chaque image : la vie écrite en haut à gauche (la mienne dans la barre, celle des autres dans leur colonne) est celle
+        /// qu'on lit sous la carte du héros, au chiffre près. Retours de Loïc des 18 et 19 décembre : « la vie n'était pas synchronisée
+        /// dans les combats entre ce qui est marqué en haut à gauche et la vie qu'on voit sur son personnage ou ceux des autres ».
+        /// </summary>
+        private void SyncLifeElsewhere(UnitW uw)
+        {
+            if (uw.id == _topBossUnit && uw.shownHp >= 0 && _hpTopT != null && _v != null && _v.phase == "Combat" && !OverScreen)
+            {
+                string boss = uw.shownHp + "/" + uw.maxHp;
+                if (_hpTopT.text != boss) { _hpTopT.text = boss; DebugTopHp = uw.shownHp; DebugTopResync++; }
+                return;
+            }
+            if (!uw.hero || uw.shownHp < 0 || uw.player < 0 || _v == null || _v.phase != "Combat" || !_v.hasFlow || _v.flow == null || OverScreen) return;
+            if (uw.mine)
+            {
+                if (_hpTopT == null || _v.flow.combat == null || _v.flow.combat.myHero != uw.id) return;
+                string top = uw.shownHp + "/" + uw.maxHp;
+                if (_hpTopT.text != top)
+                {
+                    if (DebugTopResync < 12) Debug.Log("[VIE] rattrapage de la barre du haut : elle disait « " + _hpTopT.text + " », la carte dit " + top + " (héros " + uw.id + ", vraie vie en attente " + uw.deferredHp + ", coups en route " + uw.pendingHits + ", image " + Time.frameCount + ")");
+                    _hpTopT.text = top; DebugTopHp = uw.shownHp; DebugTopResync++;
+                }
+                return;
+            }
+            if (!_otherLife.TryGetValue(uw.player, out OtherLife row) || row.label == null) return;
+            if (row.hp == uw.shownHp && row.max == uw.maxHp) return;
+            if (DebugOthersResync < 12) Debug.Log("[VIE] rattrapage de la colonne des autres : siège " + uw.player + ", elle disait " + row.hp + "/" + row.max + ", la carte dit " + uw.shownHp + "/" + uw.maxHp + " (vraie vie en attente " + uw.deferredHp + ", coups en route " + uw.pendingHits + ", image " + Time.frameCount + ")");
+            row.hp = uw.shownHp; row.max = uw.maxHp;
+            row.label.text = row.hp + "/" + row.max;
+            if (row.fill != null) row.fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(row.hp / (float)Mathf.Max(1, row.max)), 1f);
+            DebugOthersResync++;
+        }
+
+        /// <summary>Tests : la vie écrite dans la colonne des autres pour ce siège (« 31/70 »), vide s'il n'a pas de ligne.</summary>
+        public string DebugOtherLife(int player) => _otherLife.TryGetValue(player, out OtherLife row) && row.label != null ? row.label.text : "";
+
+        private sealed class OtherLife { public TextMeshProUGUI label; public Image fill; public int hp, max; }
+        /// <summary>Les lignes de vie de la colonne des autres joueurs, par siège (refaites à chaque dessin de la colonne).</summary>
+        private readonly Dictionary<int, OtherLife> _otherLife = new Dictionary<int, OtherLife>();
 
         private static void ShowBlock(UnitW uw)
         {
@@ -2609,6 +2656,7 @@ namespace Deck.UI
             {
                 uw.fill.fillAmount = Mathf.Round(uw.shown * 48f) / 48f;
             }
+            SyncLifeElsewhere(uw);
             if (uw.bubble != null && uw.bubble.gameObject.activeSelf)
             {
                 float bob = Mathf.Sin(st * 2.4f + uw.id) * 5f;

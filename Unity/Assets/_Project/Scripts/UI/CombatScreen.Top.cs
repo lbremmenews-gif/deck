@@ -162,9 +162,13 @@ namespace Deck.UI
         /// <summary>Pour le test : la vie écrite dans la barre du haut au dernier dessin.</summary>
         public int DebugTopHp = -1;
 
+        /// <summary>La carte de Melchisédech que je tiens au combat final (-1 sinon) : la vie du haut la suit.</summary>
+        private int _topBossUnit = -1;
+
         private void UpdateFlowBanner(PlayerView v)
         {
             F.FlowView f = v.flow;
+            _topBossUnit = -1;
             SetSign(f.classId);
             // En combat, la vie du haut est celle de MON héros dans ce combat, comme sur sa carte et dans la colonne des autres joueurs
             // (retour de Loïc du 18 décembre, capture en ligne : 66/66 en haut, 60/66 sur la carte). f.hp est la vie rangée entre deux
@@ -173,6 +177,11 @@ namespace Deck.UI
             if (v.phase == "Combat" && f.combat != null && f.combat.heroes != null)
                 foreach (F.HeroV h in f.combat.heroes)
                     if (h.id == f.combat.myHero) { topHp = ShownHpOf(h.id, h.hp); topMax = h.maxHp; break; }
+            // Au combat final, le possédé tient Melchisédech : sa vie du haut est celle de la carte qu'il joue, pas celle de son héros resté
+            // hors du combat (retour de Loïc du 19 décembre : le haut et « son personnage » ne disaient pas la même vie).
+            if (v.phase == "Combat" && f.combat != null && f.combat.iAmBoss && f.combat.foes != null)
+                foreach (F.FoeV q in f.combat.foes)
+                    if (q.playedBySomeone) { topHp = ShownHpOf(q.id, q.hp); topMax = q.maxHp; _topBossUnit = q.id; break; }
             DebugTopHp = topHp;
             _hpTopT.text = topHp + "/" + topMax;
             _goldT.text = f.gold.ToString();
@@ -300,7 +309,7 @@ namespace Deck.UI
             // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
             if (f != null && f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase))
             {
-                if (_othersSig != "grille") { UiKit.Clear(_others); _othersSig = "grille"; }
+                if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _othersSig = "grille"; }
                 return;
             }
             var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive, int en, F.SeatV seat)>();
@@ -311,9 +320,16 @@ namespace Deck.UI
                 {
                     if (s.player == v.playerId) continue;
                     int hand = -1, en = -1; bool done = s.ready, alive = s.hp > 0; int hp = s.hp, max = s.maxHp;
+                    bool found = false;
                     if (combat)
                         foreach (F.HeroV h in f.combat.heroes)
-                            if (h.player == s.player) { hand = h.handCount; en = h.energy; done = h.ended; hp = ShownHpOf(h.id, h.hp); max = h.maxHp; alive = h.alive || hp > 0; }
+                            if (h.player == s.player) { found = true; hand = h.handCount; en = h.energy; done = h.ended; hp = ShownHpOf(h.id, h.hp); max = h.maxHp; alive = h.alive || hp > 0; }
+                    // Le duel de la Révélation : l'autre camp n'est pas parmi mes héros, il est en face (le révélé pour la table, une ombre
+                    // de chaque héros pour le révélé). Sa ligne lit la vie de cette carte-là, pas la vie rangée avant le combat
+                    // (retour de Loïc du 19 décembre : la colonne de gauche et les cartes ne disaient pas la même vie).
+                    if (combat && !found && f.combat.duel && f.combat.foes != null)
+                        foreach (F.FoeV q in f.combat.foes)
+                            if (q.heroPlayer == s.player) { hp = ShownHpOf(q.id, q.hp); max = q.maxHp; alive = q.alive || hp > 0; done = false; }
                     rows.Add((s.classId, hp, max, hand, done, s.name, alive, en, s));
                 }
             }
@@ -332,6 +348,7 @@ namespace Deck.UI
             if (sig == _othersSig) return;
             _othersSig = sig;
             UiKit.Clear(_others);
+            _otherLife.Clear();
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
@@ -354,6 +371,7 @@ namespace Deck.UI
                 if (ct.sprite == null) ct.enabled = false;
                 TextMeshProUGUI t = Txt(_others, r.hp + "/" + r.max, 16, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 PlaceTL(t.rectTransform, 180, y - 13, 70, 26);
+                _otherLife[r.seat.player] = new OtherLife { label = t, fill = fill, hp = r.hp, max = r.max };
                 if (r.hand >= 0)
                 {
                     Image card = Img(_others, "carte_dos", "Cartes en main");
