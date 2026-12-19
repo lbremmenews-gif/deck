@@ -711,7 +711,11 @@ namespace Deck.UI
                         Check(got.Count > 0, "le joueur reçoit la fiche montrée (" + got.Count + " copie" + (got.Count > 0 ? " ; « " + got[0].text + " »" : "") + ")");
                         // Retour des bêta-testeurs (Loïc, 11 déc.) : « on ne sait pas quand un joueur montre une fiche à un autre »
                         string toName = View(sharer).flow.seats.First(s => s.player == pinOn).name, fromName = View(pinOn).flow.seats.First(s => s.player == sharer).name;
-                        Check(Screen.DebugShareGiverLine.Contains(Tail(toName)), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
+                        // la ligne remplace le bouton quand il n'a plus rien à montrer ; s'il lui reste une fiche à montrer (le possédé en a
+                        // parfois deux depuis la fiche piégée), le bouton MONTRER UNE FICHE revient à la place
+                        int sharesLeft = View(sharer).flow.seats.First(s => s.player == sharer).shares;
+                        if (sharesLeft <= 0) Check(Screen.DebugShareGiverLine.Contains(Tail(toName)), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
+                        else Check(Screen.DebugTargetStage("board:share").x > -900f, "celui qui montre a encore " + sharesLeft + " fiche(s) à montrer : le bouton MONTRER UNE FICHE est revenu");
                         Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_montree_donneur.png");
                         var toLines = _c.LogOf(pinOn).Skip(logTo).ToList();
                         Check(toLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && toLines.Any(l => l.kind == "fiche" && l.vfx == "montree" && l.targetId == pinOn),
@@ -742,7 +746,15 @@ namespace Deck.UI
                     // La fiche piégée (Loïc, 19 décembre : « il faut que le traître puisse montrer des indices piégés aux autres ») : le possédé,
                     // sur une piste qui a sa version piégée, voit LA VRAIE / LA PIÉGÉE ; celui qui reçoit lit la version qui ment, comme une vraie.
                     {
-                        int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.fiches.Any(x => !string.IsNullOrEmpty(x.trap)) && View(p).flow.seats.First(q => q.player == p).shares > 0);
+                        // 1er passage du PC (19 décembre) : le possédé n'avait encore aucune piste à piéger ; l'essai lui en glisse une
+                        int poss = _c.Authority.Game.Run.Possessed;
+                        if (poss >= 0 && !View(poss).flow.fiches.Any(x => !string.IsNullOrEmpty(x.trap)))
+                        {
+                            bool given = _c.Authority.Game.GivePisteTo(poss, false);
+                            Settle(); yield return new WaitForSecondsRealtime(0.4f);
+                            Debug.Log("[CLIC] (une piste glissée au possédé pour l'essai de la fiche piégée : " + given + ", parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
+                        }
+                        if (poss < 0) poss = _c.Authority.Players.First();
                         var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
                         int slotP = carnetP.FindIndex(x => !string.IsNullOrEmpty(x.trap));
                         int loyal = _c.Authority.Players.FirstOrDefault(p => p != poss && View(p).flow.fiches.Count > 0 && View(p).flow.seats.First(q => q.player == p).shares > 0 && View(p).flow.fiches.All(x => string.IsNullOrEmpty(x.trap)));
@@ -2903,7 +2915,8 @@ namespace Deck.UI
             {
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.4f); // la possession tombe parfois sur ce pas : son écran passait devant le lieu
-                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                // 19 décembre : un robot montrait une fiche à ce moment, son billet couvrait CONTINUER et prenait le clic
+                Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 yield return Shot("../grande-carte/unity_lieu_a_lire.png");
                 if (!trailChecked) { trailChecked = true; Check(Screen.DebugGridTrail >= 1, "après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (" + Screen.DebugGridTrail + ")"); }
                 if (Screen.DebugChristInfo)
@@ -2915,6 +2928,7 @@ namespace Deck.UI
                 // avec les films (-deck-films), un film ou une cinématique pouvait encore couvrir le lieu : le clic tombait dessus (13 décembre)
                 if (FilmPlayer.Playing || _c.Ui.CinematicPlaying) { yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f); }
                 string infoTitle = View(me).flow.grid.title;
+                Screen.DebugCloseShare();
                 yield return Click(Screen.DebugTargetStage("grid:ack"));
                 yield return new WaitForSecondsRealtime(0.4f);
                 // un autre lieu peut s'ouvrir juste derrière (6e passage du 14 déc. : « La Carte au trésor », puis « La Porte de l'étage ») : il compte comme refermé
@@ -3874,7 +3888,7 @@ namespace Deck.UI
             Debug.Log("[CLIC] lot G : " + where + ", niveaux du film : " + string.Join(" · ", levels));
             Check(lvlMax > 0.0003f, tag + " : le film a du son (plus fort niveau " + lvlMax.ToString("0.0000") + ")");
             Check(clash == 0, tag + " : ni jingle ni musique du jeu pendant le film (" + clash + " / " + n + " mesures)");
-            Check(Sfx.Played == sfx0, tag + " : aucun bruitage pendant le film (" + (Sfx.Played - sfx0) + ")");
+            Check(Sfx.Played == sfx0, tag + " : aucun bruitage pendant le film (" + (Sfx.Played - sfx0) + (Sfx.Played != sfx0 ? " ; derniers joués : " + string.Join(", ", Sfx.Recent) : "") + ")");
             Check(banner == 0, tag + " : pas de bandeau dessous pendant le film (" + banner + " / " + n + ")");
             Check(!FilmPlayer.Hushing, tag + " : le film " + (way == 0 ? "va au bout" : way == 1 ? "se passe au clic" : "se passe à Échap") + " (" + took.ToString("0.0") + " s)");
             for (float w = 0f; FilmPlayer.Playing && w < 3f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
@@ -4705,7 +4719,8 @@ namespace Deck.UI
                         if (!_grownShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.textBase) || !string.IsNullOrEmpty(c.shadowBase)))
                         {
                             var gc = pv.flow.combat.hand.First(c => !string.IsNullOrEmpty(c.textBase) || !string.IsNullOrEmpty(c.shadowBase));
-                            yield return new WaitForSecondsRealtime(0.3f);
+                            // 1er passage du PC : la capture tombait sur la carte du chapitre, avant que le combat soit à l'écran
+                            Settle(); yield return new WaitForSecondsRealtime(1.5f);
                             Check(Screen.DebugGrownFaces > 0, "une carte qui a grossi en main écrit son chiffre du moment en vert (« " + gc.textBase + " » devenu « " + gc.text + " », " + Screen.DebugGrownFaces + " face(s))");
                             Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
@@ -6799,6 +6814,9 @@ namespace Deck.UI
                 Check(gi.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && gi.grid.title == "La Porte a changé de place" && gi.grid.lines.Count == 3
                     && gi.grid.lines.All(l => l.IndexOf(game.Run.Party[poss].Name, System.StringComparison.Ordinal) < 0),
                     "lot YX : toute la table lit « " + gi.grid.title + " » en " + gi.grid.lines.Count + " lignes, sans le nom du possédé");
+                // le film de la Porte qui change de place (Loïc, 19 décembre) : celui de l'œil (pas la Cloche), et son fichier est là
+                Check(Screen.DebugDoorFilmWanted.StartsWith("porte_") && !Screen.DebugDoorFilmWanted.StartsWith("porte_cloche_") && FilmPlayer.Has(Screen.DebugDoorFilmWanted),
+                    "lot YX : la Porte déplacée demande son film (« " + Screen.DebugDoorFilmWanted + " », fichier présent : " + FilmPlayer.Has(Screen.DebugDoorFilmWanted) + ")");
                 _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
                 SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot(dir + "unity_yeux_03e_porte_deplacee_avis.png");

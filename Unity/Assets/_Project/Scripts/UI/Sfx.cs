@@ -20,6 +20,8 @@ namespace Deck.UI
         /// <summary>Pour les tests : dernière clé demandée et nombre de sons réellement partis.</summary>
         public static string LastKey { get; private set; } = "";
         public static int Played { get; private set; }
+        /// <summary>Pour les essais : les six derniers bruitages vraiment joués, avec l'heure.</summary>
+        public static readonly System.Collections.Generic.List<string> Recent = new System.Collections.Generic.List<string>();
         /// <summary>Pour les tests : les clés demandées par le jeu qui n'ont pas de fichier dans Resources/Audio/Sons (doit rester vide).</summary>
         public static readonly HashSet<string> Missing = new HashSet<string>();
 
@@ -75,6 +77,7 @@ namespace Deck.UI
             s.pitch = Mathf.Clamp(pitch, 0.4f, 3f);
             if (delay > 0.001f) s.PlayDelayed(delay); else s.Play();
             Played++;
+            Recent.Add(key + " à " + Time.realtimeSinceStartup.ToString("0.0") + " s"); if (Recent.Count > 6) Recent.RemoveAt(0);
             return true;
         }
 

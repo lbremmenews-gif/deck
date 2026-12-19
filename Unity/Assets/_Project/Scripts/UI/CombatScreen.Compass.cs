@@ -16,7 +16,9 @@ namespace Deck.UI
     /// clique ; tant qu'on n'a rien montré, ils battent l'un après l'autre et une consigne surlignée dit « CLIQUE UNE DIRECTION ».
     /// Les pièces viennent de Docs/maquette-vfx/boussole.js (Resources/Ui) ; sans elles, la rose d'avant reste (CombatScreen.GridInk.cs).
     /// Rien ne se touche : écriteau du nord y 302 à 368, cadran y 373 à 583, écriteau du sud y 588 à 654 (« Ce qui a été dit sur la
-    /// Porte » commence à y 658) ; ouest x 1060 à 1296, est x 1534 à 1770 ; consigne x 950 à 1175, y 306 à 372.
+    /// Porte » commence à y 658) ; ouest x 1060 à 1296, est x 1534 à 1770 ; consigne x 950 à 1280, y 304 à 373 (l'écriteau du nord
+    /// commence à x 1315) ; flèche x 1112 à 1188, y 375 à 433 ; sceaux de l'ouest au-dessus de son écriteau (y 417 à 443, x 1209 au plus tôt
+    /// tant que je n'ai rien montré : trois autres joueurs au plus).
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -129,15 +131,16 @@ namespace Deck.UI
                     Image cross = Img(box, "panneau_dir_barre_" + d, "Raturé");
                     Local(cross.rectTransform, 0f, 0f, w, h);
                 }
-                // les sceaux de ceux qui la montrent : à gauche de l'écriteau (nord, sud), au-dessus (est, ouest) ; ils bougent avec lui
+                // les sceaux de ceux qui la montrent : au-dessus de l'écriteau (est, ouest), où ils bougent avec lui ; après la légende
+                // (nord, sud), plus bas dans cette boucle
                 List<F.SeatV> who = f.seats.Where(s => s.player < g.votes.Count && g.votes[s.player] == dd).ToList();
                 const float seal = 26f, gap = 3f;
-                for (int j = 0; j < who.Count; j++)
-                {
-                    Image sg = Img(box, "signe_" + who[j].classId, "Sceau de " + who[j].name);
-                    if (vertical) Local(sg.rectTransform, -w * 0.5f - 10f - seal * 0.5f - j * (seal + gap), -sy * 8f, seal, seal);
-                    else Local(sg.rectTransform, -sx * (w * 0.5f - seal * 0.5f - j * (seal + gap)), -h * 0.5f - 3f - seal * 0.5f, seal, seal);
-                }
+                if (!vertical)
+                    for (int j = 0; j < who.Count; j++)
+                    {
+                        Image sg = Img(box, "signe_" + who[j].classId, "Sceau de " + who[j].name);
+                        Local(sg.rectTransform, -sx * (w * 0.5f - seal * 0.5f - j * (seal + gap)), -h * 0.5f - 3f - seal * 0.5f, seal, seal);
+                    }
                 shown += who.Count;
 
                 // ce qu'il y a derrière, en italique : à droite de l'écriteau (nord, sud), dessous (est, ouest)
@@ -145,7 +148,15 @@ namespace Deck.UI
                 note.fontStyle = FontStyles.Italic;
                 note.enableAutoSizing = true; note.fontSizeMin = 12; note.fontSizeMax = 18;
                 note.textWrappingMode = TextWrappingModes.NoWrap;
-                if (vertical) PlaceTL(note.rectTransform, cx + w * 0.5f + 12f, cy - sy * 8f - 14f, 340f, 28f);
+                if (vertical)
+                {
+                    PlaceTL(note.rectTransform, cx + w * 0.5f + 12f, cy - sy * 8f - 14f, 340f, 28f);
+                    // la légende fait 200 px au plus : les sceaux se rangent juste après elle (quatre sceaux tiennent avant le bord de la page)
+                    note.rectTransform.sizeDelta = new Vector2(200f, 28f);
+                    PlaceTL(note.rectTransform, cx + w * 0.5f + 12f, cy - sy * 8f - 14f, 200f, 28f);
+                    float sx0 = cx + w * 0.5f + 12f + Mathf.Min(200f, note.GetPreferredValues(cap).x) + 12f;
+                    for (int j = 0; j < who.Count; j++) GridSeal(who[j], sx0 + seal * 0.5f + j * (seal + gap), cy - sy * 8f, seal);
+                }
                 else if (d == 1) PlaceTL(note.rectTransform, cx - w * 0.5f + 4f, cy + h * 0.5f + 4f, 300f, 26f);
                 else PlaceTL(note.rectTransform, cx + w * 0.5f - 4f - 300f, cy + h * 0.5f + 4f, 300f, 26f);
 
@@ -189,18 +200,19 @@ namespace Deck.UI
             DebugCompassCall = mine < 0;
             if (mine < 0)
             {
-                TextMeshProUGUI who = Txt(_phase, "À TOI :", 22, UiKit.Red, true, TextAlignmentOptions.Center, 2);
-                Place(who.rectTransform, 1062f, 322f, 225f, 30f);
+                // 1er passage du PC : dans 225 px la consigne tombait à 14 points ; elle prend 330 px (les sceaux du nord sont partis à droite)
+                TextMeshProUGUI who = Txt(_phase, "À TOI :", 24, UiKit.Red, true, TextAlignmentOptions.Center, 2);
+                Place(who.rectTransform, 1115f, 320f, 330f, 32f);
                 Image mark = Img(_phase, "lavis_jaune", "Surligneur de la consigne");
-                Place(mark.rectTransform, 1062f, 356f, 225f, 32f);
-                TextMeshProUGUI what = Txt(_phase, "CLIQUE UNE DIRECTION", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
-                what.enableAutoSizing = true; what.fontSizeMin = 13; what.fontSizeMax = 20;
-                Place(what.rectTransform, 1062f, 356f, 217f, 30f);
+                Place(mark.rectTransform, 1115f, 356f, 330f, 34f);
+                TextMeshProUGUI what = Txt(_phase, "CLIQUE UNE DIRECTION", 21, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                what.enableAutoSizing = true; what.fontSizeMin = 15; what.fontSizeMax = 21;
+                Place(what.rectTransform, 1115f, 356f, 318f, 30f);
                 Image arrow = Img(_phase, "fleche_courbe", "Flèche vers la boussole");
                 if (arrow.sprite != null)
                 {
                     arrow.color = Color.white;
-                    Place(arrow.rectTransform, 1136f, 402f, 76f, 57f);
+                    Place(arrow.rectTransform, 1150f, 404f, 76f, 57f);
                     RectTransform ar = arrow.rectTransform;
                     Vector2 home = ar.anchoredPosition;
                     float a0 = Now;
@@ -217,12 +229,12 @@ namespace Deck.UI
             else
             {
                 TextMeshProUGUI you = Txt(_phase, "TU MONTRES", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-                Place(you.rectTransform, 1062f, 322f, 225f, 30f);
+                Place(you.rectTransform, 1115f, 322f, 330f, 30f);
                 TextMeshProUGUI where = Txt(_phase, (mine == 1 || mine == 3 ? "L'" : "LE ") + GridDirNames[mine], 26, UiKit.Red, true, TextAlignmentOptions.Center, 3);
-                Place(where.rectTransform, 1062f, 354f, 225f, 34f);
+                Place(where.rectTransform, 1115f, 354f, 330f, 34f);
                 TextMeshProUGUI still = Txt(_phase, "Tu peux encore changer.", 16, CountGrey, false, TextAlignmentOptions.Center);
                 still.fontStyle = FontStyles.Italic;
-                Place(still.rectTransform, 1062f, 390f, 225f, 24f);
+                Place(still.rectTransform, 1115f, 390f, 330f, 24f);
             }
             // en bas à gauche : l'autre façon de montrer ; en bas à droite : où en est la table
             TextMeshProUGUI hint = Txt(_phase, "Tu peux aussi cliquer une case voisine, sur la carte.", 16, CountGrey, false, TextAlignmentOptions.TopLeft);

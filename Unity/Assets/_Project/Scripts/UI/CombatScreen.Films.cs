@@ -91,6 +91,8 @@ namespace Deck.UI
         public string DebugDoorFilm { get; private set; } = "";
         public int DebugDoorFilms { get; private set; }
         public int DebugDoorFilmPending => _doorFilmPending;
+        /// <summary>Pour les essais : le dernier film de la Porte demandé (même quand les films sont coupés).</summary>
+        public string DebugDoorFilmWanted { get; private set; } = "";
 
         private int _doorFilmMoves = -1, _doorFilmFloor = -1;   // le compte public des déplacements de la Porte (GridV.doorMoves) déjà vu, et à quel étage
         private int _doorFilmPending;                           // un film attend son tour : 1 l'œil, 2 la Cloche
@@ -117,6 +119,8 @@ namespace Deck.UI
             }
             _doorFilmMoves = g.doorMoves;
             if (_doorFilmPending == 0) return;
+            // pour les essais sans films : le film qui serait parti (l'essai vérifie que son fichier existe)
+            if (fresh) DebugDoorFilmWanted = FilmNames.Porte(f.seats.Select(s => s.classId).ToList(), _doorFilmPending == 2);
             if (!DoorFilmOn || !FilmPlayer.Enabled) { _doorFilmPending = 0; return; }
             if (FilmPlayer.Playing) return;                               // le film du pacte passe d'abord
             if (!fresh && phase == F.FlowPhase.MapInfo) return;           // … puis son avis : la Porte part quand la carte revient
