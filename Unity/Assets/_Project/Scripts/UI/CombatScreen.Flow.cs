@@ -114,6 +114,7 @@ namespace Deck.UI
             DrawOmen(newLines);
             DrawShares(v, newLines);
             DrawGridStep(v, f);
+            DoorFilmWatch(v, f, newLines); // la Porte de l'étage vient de changer de place : son film (CombatScreen.Films.cs)
             RefreshStrokes();
             RefreshFelt();
             DrawNotice(v, f);
