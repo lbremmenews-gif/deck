@@ -161,3 +161,48 @@ Trois sortes de fiches, du plus sûr au moins sûr :
 Pour le fil Unity : `IntentKind.Plant = 33` (possédé : a = joueur, pts = { mesure, forme, n° du combat } ; `view.plantsLeft`, `view.plantOptions` avec `lie`), `IntentKind.Share = 34` (a = n° de ma fiche, b = joueur ; `seat.shares` public ; ligne de journal publique `partage`), `fiche.slipped`, `fiche.from`.
 
 Robots (160 parties courtes, 40 longues) : en six chapitres le tribunal démasque le possédé 61 % du temps, sans innocent condamné ; la table gagne 55 %. Le partage de preuves aide beaucoup des robots qui ne se parlent pas ; à surveiller avec de vrais joueurs.
+
+## 9. La fiche piégée (demande de Loïc du 19 décembre)
+
+« Il faut que le traître puisse montrer des indices piégés aux autres quand il reçoit un indice. »
+
+- **Montrer une fiche, c'est lié aux pistes.** Chacun part avec une fiche à montrer, et en gagne une de plus à chaque piste que la Taupe
+  lui glisse après un combat (`SharePerPiste`, compteur public `SeatV.shares`). Avant, sur la grande carte, on n'en avait qu'une pour
+  toute la partie : personne ne montrait rien.
+- **Le possédé peut montrer n'importe laquelle de ses pistes « piégée ».** Celui qui la reçoit lit une piste du même genre, sur le même
+  combat si possible, mais qui ment : elle écarte le possédé (« le possédé n'est pas celui qui a porté le plus de dégâts », alors que
+  c'est lui). Même billet, même « X te montre une fiche », mêmes mentions : rien ne la distingue d'une vraie. Elle coûte une fiche à
+  montrer, comme une vraie. Le possédé garde la vraie dans son carnet.
+- **Il sait ce qu'il fait dire.** Dans son carnet, chaque piste porte sa version piégée (`FicheV.trap`, `trapFight`), toujours la même :
+  il peut la défendre de vive voix. Quand la Taupe lui glisse une piste, une ligne privée le lui rappelle (journal : genre `piege`, clé `piege_pret`).
+- **Au tribunal aussi.** Il peut déposer la version piégée de sa fiche (`Depose` avec `c = 1`).
+- Intentions : `Share` (a = fiche, b = joueur, **c = 1** : piégée, possédé seulement) ; `Depose` (a = fiche, **c = 1**). Constante
+  `ArcanaGame.ShareTrapped`. Journal privé du possédé : clé `partage_piege` (« Tu montres une fiche piégée à X : « … » »).
+- Lexique : entrée « Montrer une fiche » (elle prévient les loyaux qu'une fiche montrée peut être piégée).
+
+Robots (600 parties par série, graines 0 / 600 / 1200) : `FICHES=0` personne ne montre rien ; `PIEGE=0` seuls les loyaux montrent.
+
+| | la table gagne | possédés démasqués | innocents condamnés |
+|---|---|---|---|
+| personne ne montre rien (avant) | 34, 36, 37 % | 1,10 par partie | 4 % |
+| les loyaux montrent, pas de piège | 36, 41 % | 1,23 | 3,5 % |
+| avec la fiche piégée | 32, 39, 32 % | 1,08 | 6,5 % |
+
+L'équilibre d'ensemble ne bouge pas (la table reste autour de 35 %) : ce que les loyaux gagnent à se montrer leurs pistes, le possédé le
+reprend avec ses fiches piégées (4,6 par partie chez les robots), et le tribunal se trompe presque deux fois plus souvent.
+
+Un robot loyal ne compte pas une fiche montrée par celui qu'il soupçonne, et pèse moins une fiche montrée qu'une des siennes.
+Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
+
+### À l'écran (fil prototype, 19 décembre)
+
+- Tableau d'enquête, « MONTRER UNE FICHE » (le bouton dit combien il en reste : « · 2 ») : le possédé, sur une piste qui a sa version
+  piégée, voit deux boutons sur la ligne « À qui la montrer ? » : **LA VRAIE** / **LA PIÉGÉE** (x 730 à 1080, y 890 à 930). Sur
+  « la piégée », le billet de gauche devient sombre et dit ce que l'autre lira. Le nom cliqué envoie `Share` avec `c = 1`. Un joueur
+  loyal ne voit jamais ces boutons (`CombatScreen.Door.cs`, `DebugTrapChoice`).
+- Dépositions : le possédé clique une piste, puis choisit entre deux billets, « déposer la vraie » et « déposer celle qui ment »
+  (sombre), ou « Retour » (`CombatScreen.Clues.cs`, `Depose` avec `c = 1`).
+- Écran de victoire : quand la Taupe glisse une piste au possédé, la dernière ligne de la bulle dit « Montrée piégée, elle dira : … ».
+- Mise en garde pour tous : le billet « X TE MONTRE UNE FICHE » dit « Méfiance : une fiche montrée peut mentir », et une fiche
+  « montrée par… » du carnet porte la bulle du lexique `fiche_montree`.
+- Essai au clic : lot des indices (clic complet), capture `indices/unity_fiche_piegee_choix.png`.

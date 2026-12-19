@@ -1309,6 +1309,9 @@ namespace Deck.Rules.Flow
                     {
                         bool route = g.chiefDecides && g.chief >= 0;   // le Chef tranche : lui seul choisit
                         if (!route && p < g.votes.Count && g.votes[p] != -2) return null;
+                        // montrer une fiche (le possédé : piégée) dès qu'on en a le droit
+                        FlowIntent show = FlowBot.ShowFiche(v, g.totalSteps);
+                        if (show != null) return show;
                         // « Je conteste ! » : un loyal conteste un Chef pris à mentir, et de temps en temps au flair (une fois par étage pour toute la table)
                         if (g.canContest && !v.possessed && (Liar(g, g.chief) || (g.totalSteps * 7 + p * 13 + g.floor * 5) % ContestFlair == 0))
                             return FlowIntent.Of(p, IntentKind.Contest);

@@ -36,7 +36,7 @@ namespace Deck.Rules.Flow
         private bool CluesOn => Opt.Clues && Run.Possessed >= 0 && N >= 3;
 
         private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore, FDamage, FHelp, FHurt, FCards, FIdle; }
-        private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped; public int From = -1; public List<int> Cleared; }
+        private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped, Trapped; public int From = -1; public List<int> Cleared; }
         private sealed class Ask { public int Kind, A, B; }
 
         private Ledger[] _led = new Ledger[0];
@@ -604,6 +604,8 @@ namespace Deck.Rules.Flow
             {
                 if (it.a >= _carnet[p].Count) return false;
                 f = _carnet[p][it.a];
+                // c = 1 : le possédé dépose la version piégée de sa fiche (rien ne la distingue d'une vraie)
+                if (it.c == ShareTrapped) { f = TrapOf(f, p); if (f == null) return false; TrapsShown++; }
             }
             else if (it.a == -2)
             {
@@ -670,7 +672,14 @@ namespace Deck.Rules.Flow
             v.clues = CluesOn;
             v.night = _night;
             if (_carnet.Length <= seat) return;
-            for (int i = 0; i < _carnet[seat].Count; i++) v.fiches.Add(FicheOf(_carnet[seat][i], i));
+            for (int i = 0; i < _carnet[seat].Count; i++)
+            {
+                FicheV fv = FicheOf(_carnet[seat][i], i);
+                // la fiche piégée : le possédé lit d'avance ce que dira la version qui ment (ArcanaGame.Inquiry.cs, TrapOf)
+                Fiche trap = TrapOf(_carnet[seat][i], seat);
+                if (trap != null) { fv.trap = FicheText(trap.Kind, trap.A, trap.B, trap.Answer); fv.trapFight = trap.Answer; }
+                v.fiches.Add(fv);
+            }
             v.register = _register;
             if (CluesOn) FillInquiry(v, seat);
             if (Phase == FlowPhase.Trial) FillTrial(v, seat);

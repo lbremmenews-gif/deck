@@ -1604,7 +1604,7 @@ namespace Deck.Rules.Flow
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
             if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
-            if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b);
+            if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b, it.c == ShareTrapped);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
             if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);
             if (GridPhase) return GridIntent(it);
