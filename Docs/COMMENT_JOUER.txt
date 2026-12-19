@@ -16,7 +16,7 @@ Chaque héros a sa Marque. Entaille : les coups font plus mal. Brûlure : des PV
 Des cases cachées, départ au milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.
 
 6. LE CHEF ET LA BOULE
-Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit les cases autour et lit la boule : le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre. Deux Conclaves par étage peuvent le changer.
+Un Chef par étage, de confiance. Lui seul voit les cases autour et lit la boule : le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre. Un Conclave par étage peut le changer, sauf après Napoléon.
 
 7. TON DECK ET TA VIE
 Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis une carte parmi 3 après chaque combat. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.
