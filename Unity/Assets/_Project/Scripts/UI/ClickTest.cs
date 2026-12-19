@@ -754,6 +754,15 @@ namespace Deck.UI
                             Settle(); yield return new WaitForSecondsRealtime(0.4f);
                             Debug.Log("[CLIC] (une piste glissée au possédé pour l'essai de la fiche piégée : " + given + ", parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
                         }
+                        // 2e passage du PC : le possédé avait sa piste, mais plus de fiche à montrer (son robot l'avait déjà montrée) ; l'essai
+                        // lui en rend une, sans toucher aux règles
+                        if (poss >= 0 && View(poss).flow.seats.First(q => q.player == poss).shares <= 0)
+                        {
+                            var fsh = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                            if (fsh != null && fsh.GetValue(_c.Authority.Game) is int[] sh && poss < sh.Length) sh[poss]++;
+                            Settle(); yield return new WaitForSecondsRealtime(0.2f);
+                            Debug.Log("[CLIC] (une fiche à montrer rendue au possédé pour l'essai de la fiche piégée : parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
+                        }
                         if (poss < 0) poss = _c.Authority.Players.First();
                         var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
                         int slotP = carnetP.FindIndex(x => !string.IsNullOrEmpty(x.trap));
@@ -4721,6 +4730,9 @@ namespace Deck.UI
                             var gc = pv.flow.combat.hand.First(c => !string.IsNullOrEmpty(c.textBase) || !string.IsNullOrEmpty(c.shadowBase));
                             // 1er passage du PC : la capture tombait sur la carte du chapitre, avant que le combat soit à l'écran
                             Settle(); yield return new WaitForSecondsRealtime(1.5f);
+                            // 2e passage : la scène de l'Enlèvement jouait encore par-dessus le combat
+                            for (float w = 0f; (Screen.DebugAbductionOpen || FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 12f; w += 0.2f) { Settle(); yield return new WaitForSecondsRealtime(0.2f); }
+                            yield return new WaitForSecondsRealtime(1.2f);
                             Check(Screen.DebugGrownFaces > 0, "une carte qui a grossi en main écrit son chiffre du moment en vert (« " + gc.textBase + " » devenu « " + gc.text + " », " + Screen.DebugGrownFaces + " face(s))");
                             Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
@@ -6817,6 +6829,16 @@ namespace Deck.UI
                 // le film de la Porte qui change de place (Loïc, 19 décembre) : celui de l'œil (pas la Cloche), et son fichier est là
                 Check(Screen.DebugDoorFilmWanted.StartsWith("porte_") && !Screen.DebugDoorFilmWanted.StartsWith("porte_cloche_") && FilmPlayer.Has(Screen.DebugDoorFilmWanted),
                     "lot YX : la Porte déplacée demande son film (« " + Screen.DebugDoorFilmWanted + " », fichier présent : " + FilmPlayer.Has(Screen.DebugDoorFilmWanted) + ")");
+                // avec -deck-films : le film part pour de vrai, par-dessus l'avis, et finit seul (7,3 s)
+                if (FilmPlayer.Enabled)
+                {
+                    float tf = Time.realtimeSinceStartup; while (!FilmPlayer.Playing && Time.realtimeSinceStartup - tf < 4f) yield return null;
+                    Check(FilmPlayer.Playing && Screen.DebugDoorFilm.StartsWith("porte_"), "lot YX : le film de la Porte part pour de vrai (« " + Screen.DebugDoorFilm + " », " + Screen.DebugDoorFilms + " film(s), en cours " + FilmPlayer.Playing + ")");
+                    yield return new WaitForSecondsRealtime(2.6f); yield return Shot(dir + "unity_yeux_03f_film_porte.png");
+                    yield return new WaitForSecondsRealtime(2.4f); yield return Shot(dir + "unity_yeux_03g_film_porte_fin.png");
+                    for (float w = 0f; FilmPlayer.Playing && w < 12f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                    Check(!FilmPlayer.Playing, "lot YX : le film de la Porte finit seul");
+                }
                 _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
                 SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot(dir + "unity_yeux_03e_porte_deplacee_avis.png");
