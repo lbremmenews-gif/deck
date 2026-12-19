@@ -92,9 +92,24 @@ namespace Deck.UI
                 _box.pivot = new Vector2(0.5f, 0.5f);
                 _box.sizeDelta = new Vector2(1180f, 84f);
                 _box.anchoredPosition = new Vector2(960f, -107f); // Interface v2 : une ligne en haut au milieu, sous la barre
-                var back = go.AddComponent<Image>();
-                back.color = new Color(0.937f, 0.894f, 0.784f, 0.82f);
-                back.raycastTarget = false;
+                // la bande : une vraie bande de papier cernée d'encre, en neuf tranches (Docs/maquette-vfx/finitions.js, 19 décembre) ;
+                // elle déborde de la boîte de 8 px sur les côtés, 6 en haut et 12 en bas (son ombre). Sans la pièce : l'ancien aplat.
+                Sprite band = Resources.Load<Sprite>("Ui/lecteur_bande");
+                if (band != null)
+                {
+                    var pg = new GameObject("Papier", typeof(RectTransform));
+                    pg.transform.SetParent(_box, false);
+                    var prt = (RectTransform)pg.transform;
+                    prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one; prt.offsetMin = new Vector2(-8f, -12f); prt.offsetMax = new Vector2(8f, 6f);
+                    var paper = pg.AddComponent<Image>();
+                    paper.sprite = band; paper.type = Image.Type.Sliced; paper.raycastTarget = false;
+                }
+                else
+                {
+                    var back = go.AddComponent<Image>();
+                    back.color = new Color(0.937f, 0.894f, 0.784f, 0.82f);
+                    back.raycastTarget = false;
+                }
                 _group = go.AddComponent<CanvasGroup>();
                 _group.blocksRaycasts = false; _group.interactable = false;
                 var tg = new GameObject("Texte", typeof(RectTransform));
@@ -188,8 +203,12 @@ namespace Deck.UI
                 return;
             }
             _yieldLast = -1f;
-            float a = Mathf.Clamp01((now - _shownAt) / 0.2f) * Mathf.Clamp01((_hideAt - now) / 0.4f);
+            float fin = Mathf.Clamp01((now - _shownAt) / 0.2f);
+            float a = fin * Mathf.Clamp01((_hideAt - now) / 0.4f);
             _group.alpha = a;
+            // la bande se pose : elle arrive de 8 px (du haut en combat, du bas hors combat) pendant qu'elle apparaît
+            float q = 1f - (1f - fin) * (1f - fin);
+            _box.anchoredPosition += new Vector2(0f, (Bottom ? -8f : 8f) * (1f - q));
         }
     }
 }

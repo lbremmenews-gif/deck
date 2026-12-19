@@ -483,9 +483,12 @@ namespace Deck.UI
             {
                 Vector2 p = m - origin;
                 bool over = Mathf.Abs(p.x - 700f) < 150f && Mathf.Abs(p.y - 900f) < 36f;
-                float want = over ? 1.06f : 1f + Mathf.Max(0f, Mathf.Sin(Time.unscaledTime * 2.2f)) * 0.012f * Mathf.Clamp01(t - 1.5f);
-                float s = Mathf.Lerp(_noteOk.localScale.x, want, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
-                _noteOk.localScale = new Vector3(s, s, 1f);
+                // sous la souris, c'est ButtonFeel qui le fait gonfler ; au repos il respire à peine, pour dire « c'est ici »
+                if (!over)
+                {
+                    float s = 1f + Mathf.Max(0f, Mathf.Sin(Time.unscaledTime * 2.2f)) * 0.012f * Mathf.Clamp01(t - 1.5f);
+                    _noteOk.localScale = new Vector3(s, s, 1f);
+                }
             }
         }
 
