@@ -150,21 +150,22 @@ namespace Deck.UI
             // ---- l'ardoise : toute la table, à la craie. Qui rate tout se voit.
             float sx = FairSlate[0], sy = FairSlate[1], sw = FairSlate[2] - FairSlate[0];
             string head = a.jackpot ? "GROS LOT TOMBÉ" : "GROS LOT : " + a.tableTeeth + " / " + a.jackpotAt + " DENTS";
-            FairTxt(_phase, head, sx, sy + 6, sw, 32, 21, a.jackpot ? UiKit.Ochre : cream);
+            FairTxt(_phase, head, sx, sy + 4, sw, 30, 21, a.jackpot ? UiKit.Ochre : cream);
             for (int k = 0; k < a.rows.Count && k < 4; k++)
             {
-                F.FairRowV row = a.rows[k]; float y = sy + 44 + k * 40;
+                // quatre lignes de 33 : la dernière finit à y 1015, au-dessus du bandeau du Lecteur (y 1020)
+                F.FairRowV row = a.rows[k]; float y = sy + 36 + k * 33;
                 Color rc = row.champion ? UiKit.Ochre : cream;
-                TextMeshProUGUI nm = FairTxt(_phase, SeatName(row.player) + (row.playing >= 0 ? "…" : ""), sx + 14, y, 152, 34, 20, rc, row.champion, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI nm = FairTxt(_phase, SeatName(row.player) + (row.playing >= 0 ? "…" : ""), sx + 14, y, 152, 32, 20, rc, row.champion, TextAlignmentOptions.MidlineLeft);
                 nm.textWrappingMode = TextWrappingModes.NoWrap; nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 20;
                 for (int s = 0; s < row.medals.Length && s < 5; s++)
                 {
                     if (row.medals[s] < 0) { FairBox(_phase, sx + 184 + s * 38, y + 14, 7, 7, new Color(1f, 1f, 1f, 0.25f), "Pas joué"); continue; }
-                    ToyPiece(_phase, "foire_medaille_" + row.medals[s], sx + 172 + s * 38, y, 30, 36);
+                    ToyPiece(_phase, "foire_medaille_" + row.medals[s], sx + 173 + s * 38, y + 1, 27, 32);
                 }
                 // le total des cinq stands : c'est lui qui fait le Champion du festival
-                FairTxt(_phase, row.total + " pts", sx + 364, y, 86, 34, 19, rc, row.champion, TextAlignmentOptions.MidlineRight);
-                FairTxt(_phase, row.ready ? "sorti" : row.teeth.ToString(), sx + 452, y, row.ready ? 70 : 38, 34, row.ready ? 15 : 19, cream, false, TextAlignmentOptions.MidlineRight);
+                FairTxt(_phase, row.total + " pts", sx + 364, y, 86, 32, 19, rc, row.champion, TextAlignmentOptions.MidlineRight);
+                FairTxt(_phase, row.ready ? "sorti" : row.teeth.ToString(), sx + 452, y, row.ready ? 70 : 38, 32, row.ready ? 15 : 19, cream, false, TextAlignmentOptions.MidlineRight);
                 if (!row.ready) ToyPiece(_phase, "foire_dent", sx + 494, y + 4, 21, 26);
             }
 
@@ -296,14 +297,14 @@ namespace Deck.UI
                 return;
             }
             KitButton(_phase, "bouton_jaune", a.championGold + " PIÈCES", 550, 800, 440, 88, 32, UiKit.Ink, () => PlayFlow(FK.FairChampion, 0));
-            FairTxt(_phase, "Tout de suite, dans ta bourse.", 330, 856, 440, 30, 18, cream, false);
+            FairTxt(_phase, "Tout de suite, dans ta bourse.", 330, 716, 440, 30, 18, cream, false);
             Button b = KitButton(_phase, a.canPact ? "bouton_rouge" : "bouton_sombre", "L'ANNEAU DE COMMANDEMENT", 1395, 800, 540, 88, 22, cream, () =>
             {
                 if (!a.canPact || Now - _fairPactAt < FairPactSecs + 1f) return;
                 _fairPactAt = Now; _fairPactSent = false; Sfx.Play("foire_anneau", 1f); Sfx.Play("foire_cloche", 0.7f, 0.7f, 0.5f); Redraw();
             });
             b.interactable = a.canPact;
-            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Plus de vote.", 1125, 856, 540, 56, 18, cream, false);
+            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Plus de vote.", 1125, 694, 540, 56, 18, cream, false);
         }
 
         /// <summary>
