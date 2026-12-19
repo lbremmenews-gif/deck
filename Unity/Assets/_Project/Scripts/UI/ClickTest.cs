@@ -34,6 +34,14 @@ namespace Deck.UI
         {
             _c = c;
             _dir = dir;
+            // Depuis le 19 décembre les anges frappent deux fois plus fort et les robots tombent bien plus tôt. Les lots vérifient des écrans
+            // et ont besoin de parties qui vont loin : le test garde les coups d'avant (« -deck-coups-vrais » pour les coups du vrai jeu).
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-coups-vrais") < 0)
+            {
+                ArcanaAuthority.SoftBlows = true;
+                if (c.Authority != null && c.Authority.Game != null) c.Authority.Game.Cat.Balance.FoeDamagePercent = 100; // la partie déjà ouverte par la scène
+            }
+            Debug.Log("[CLIC] coups des anges : " + (ArcanaAuthority.SoftBlows ? "ceux d'avant le 19 décembre (100 %)" : "ceux du vrai jeu"));
             int? want = LocalGameController.SeedFromArgs();
             if (want.HasValue && want.Value != c.seed) c.NewGame(want.Value); // la scène peut garder une graine fixe : -deck-seed passe avant
             Directory.CreateDirectory(_dir);

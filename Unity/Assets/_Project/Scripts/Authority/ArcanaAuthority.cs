@@ -50,6 +50,11 @@ namespace Deck.Authority
         /// Écran : UI/CombatScreen.Grid.cs.
         /// </summary>
         public static bool GrandMapMode = false;
+        /// <summary>
+        /// Essais seulement : les anges frappent comme avant le 19 décembre (Balance.FoeDamagePercent 100 au lieu de 200). Le test au clic
+        /// l'allume : ses lots vérifient des écrans et ont besoin de robots qui vont loin dans la partie. Le vrai jeu ne l'allume jamais.
+        /// </summary>
+        public static bool SoftBlows = false;
         public static bool BagScreens = true; // l'écran du Bagage : UI/CombatScreen.Bag.cs (mettre false pour que les bagages soient pris d'office, AutoBags)
 
         private readonly ArcanaGame _game;
@@ -118,7 +123,9 @@ namespace Deck.Authority
             if (!EyesMode) opt.Eyes = false;
             opt.Council = CouncilScreens && !opt.Eyes;
             opt.AutoBags = !BagScreens;
-            _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, opt) { ForcedPossessed = forcedPossessed };
+            Deck.Rules.Arcana.ArcanaCatalog catalog = Deck.Rules.Arcana.ArcanaContent.Build();
+            if (SoftBlows) catalog.Balance.FoeDamagePercent = 100;
+            _game = new ArcanaGame(catalog, seed, opt) { ForcedPossessed = forcedPossessed };
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)
             {
