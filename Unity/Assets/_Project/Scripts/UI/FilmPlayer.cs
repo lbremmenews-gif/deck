@@ -326,6 +326,7 @@ namespace Deck.UI
     /// intro_&lt;clé&gt;, fusion_&lt;clé&gt;_&lt;possédé&gt;, fin_&lt;clé&gt;_&lt;possédé&gt;, revelation_&lt;clé&gt;_&lt;possédé&gt;,
     /// delivrance_&lt;clé&gt;_&lt;démasqué&gt; (le possédé démasqué au tribunal ou au Jugement),
     /// defaite_&lt;clé&gt;_&lt;possédé&gt; (Melchisédech l'emporte), pacte_&lt;clé&gt; et pacte_signe_&lt;classe&gt; (le Diable de la chambre 145).
+    /// porte_&lt;clé&gt; et porte_cloche_&lt;clé&gt; (la Porte de l'étage change de place).
     /// La clé : les quatre classes de la table dans l'ordre serpent, crapaud, rat, hibou, poisson, chien, jointes par « - ».
     /// Une version manque : celle des quatre héros d'entrée sert (si le possédé en fait partie), sinon pas de film.
     /// </summary>
@@ -373,6 +374,19 @@ namespace Deck.UI
         {
             string k = Key(classIds);
             return k != null && FilmPlayer.Has("pacte_" + k) ? "pacte_" + k : "pacte_" + BaseKey;
+        }
+
+        /// <summary>
+        /// La Porte de l'étage change de place (demande de Loïc, 19 décembre) : porte_&lt;clé&gt; quand quelqu'un l'a voulu (le possédé, un pacte,
+        /// une case faussée : l'œil de Melchisédech l'emporte au bout de trois fils), porte_cloche_&lt;clé&gt; quand la table a sonné la Cloche
+        /// (la Porte s'enfuit sur deux jambes). Aucun des deux ne montre la carte ni la nouvelle place.
+        /// Sans version pour cette table : celle des quatre héros de départ.
+        /// </summary>
+        public static string Porte(IEnumerable<string> classIds, bool bell)
+        {
+            string head = bell ? "porte_cloche_" : "porte_";
+            string k = Key(classIds);
+            return k != null && FilmPlayer.Has(head + k) ? head + k : head + BaseKey;
         }
 
         /// <summary>Celui qui signe voit son pacte : pacte_signe_&lt;sa classe&gt; (une version par héros, la table autour ne compte pas).</summary>

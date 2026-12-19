@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Deck.Authority;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace Deck.UI
     /// la défaite, quand Melchisédech l'emporte (avant l'écran de fin aussi),
     /// et la Révélation, quand le possédé se dévoile en plein combat (avant le bandeau). Sans fichier, rien ne change.
     /// Le passage d'un étage à l'autre (demande de Loïc, 12 décembre) : la Porte s'ouvre, la page du Livre se tourne, le nouvel étage se déplie.
+    /// La Porte qui change de place (demande de Loïc, 19 décembre) : l'œil de Melchisédech l'arrache de la page, ou la Cloche la fait fuir.
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -78,6 +80,51 @@ namespace Deck.UI
             DebugPassageFilm = name; DebugPassageFilms++;
             ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + PassageBallHold);
             return true;
+        }
+
+        /// <summary>Interrupteur : faux, plus de film quand la Porte change de place (secours).</summary>
+        public static bool DoorFilmOn = true;
+        /// <summary>Le film de la Porte dure 7,3 s : le décompte de la boule de voyance attend.</summary>
+        public const float DoorBallHold = 9f;
+
+        /// <summary>Le dernier film de la Porte parti (pour les essais), combien sont partis, et s'il en reste un en attente (1 : l'œil, 2 : la Cloche).</summary>
+        public string DebugDoorFilm { get; private set; } = "";
+        public int DebugDoorFilms { get; private set; }
+        public int DebugDoorFilmPending => _doorFilmPending;
+
+        private int _doorFilmMoves = -1, _doorFilmFloor = -1;   // le compte public des déplacements de la Porte (GridV.doorMoves) déjà vu, et à quel étage
+        private int _doorFilmPending;                           // un film attend son tour : 1 l'œil, 2 la Cloche
+
+        /// <summary>
+        /// Appelé à chaque vue. La Porte de l'étage vient de changer de place (GridV.doorMoves monte : « Déplacer la Porte » du possédé, pacte du
+        /// Diable, case faussée, Cloche) : toute la table voit le film, une version par table. Il ne montre ni la carte ni la nouvelle place, et ne
+        /// dit jamais qui l'a voulu ; l'avis des règles (« La Porte a changé de place », « Case faussée », « La Cloche ») se dessine dessous.
+        /// La Cloche a sa version (personne n'a triché : pas d'œil). Si un autre film est à l'écran (le pacte), celui-ci attend que son avis
+        /// soit refermé et part au retour sur la carte. Sans fichier ou films coupés : rien ne change.
+        /// </summary>
+        private void DoorFilmWatch(PlayerView v, F.FlowView f, IReadOnlyList<EventLine> newLines)
+        {
+            F.GridV g = f != null ? f.grid : null;
+            if (v == null || g == null || !g.on || v.over) { _doorFilmMoves = -1; _doorFilmFloor = -1; _doorFilmPending = 0; return; }
+            // un nouvel étage, une partie reprise en route : le compte repart de là, sans film
+            if (_doorFilmMoves < 0 || g.floor != _doorFilmFloor) { _doorFilmFloor = g.floor; _doorFilmMoves = g.doorMoves; _doorFilmPending = 0; return; }
+            F.FlowPhase phase = (F.FlowPhase)f.phase;
+            bool fresh = g.doorMoves > _doorFilmMoves;
+            if (fresh)
+            {
+                bool bell = (phase == F.FlowPhase.MapInfo && g.title == "La Cloche") || (newLines != null && newLines.Any(x => x.kind == "lieu" && x.key == "cloche"));
+                _doorFilmPending = bell ? 2 : 1;
+            }
+            _doorFilmMoves = g.doorMoves;
+            if (_doorFilmPending == 0) return;
+            if (!DoorFilmOn || !FilmPlayer.Enabled) { _doorFilmPending = 0; return; }
+            if (FilmPlayer.Playing) return;                               // le film du pacte passe d'abord
+            if (!fresh && phase == F.FlowPhase.MapInfo) return;           // … puis son avis : la Porte part quand la carte revient
+            string name = FilmNames.Porte(f.seats.Select(s => s.classId).ToList(), _doorFilmPending == 2);
+            _doorFilmPending = 0;
+            if (!FilmPlayer.Play(name, () => Redraw())) return;
+            DebugDoorFilm = name; DebugDoorFilms++;
+            ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + DoorBallHold);
         }
 
         /// <summary>Le possédé se dévoile : son film (une version par table et par possédé) passe d'abord, puis le bandeau et le son. Faux sans film.</summary>
