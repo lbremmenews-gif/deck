@@ -35,6 +35,8 @@ namespace Deck.UI
             Place(heart.rectTransform, 104, 32, 34, 34);
             _hpTopT = Txt(_banner, "", 25, TopRed, true, TextAlignmentOptions.MidlineLeft, 1);
             PlaceTL(_hpTopT.rectTransform, 128, 8, 120, 48);
+            // « 1315/1315 » (Melchisédech, le héros révélé depuis le 19 décembre) : l'écriture rétrécit plutôt que de passer sur la pièce d'à côté
+            _hpTopT.enableAutoSizing = true; _hpTopT.fontSizeMin = 14f; _hpTopT.fontSizeMax = 25f; _hpTopT.textWrappingMode = TextWrappingModes.NoWrap;
             Image coin = Img(_banner, "pastille_compte", "Pièce");
             coin.color = TopGold;
             Place(coin.rectTransform, 262, 32, 30, 30);
