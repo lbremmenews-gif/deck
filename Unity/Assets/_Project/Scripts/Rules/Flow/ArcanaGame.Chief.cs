@@ -39,9 +39,9 @@ namespace Deck.Rules.Flow
             "Pour le changer : deux Conclaves par étage, visibles sur la carte. Un Chef trop lent est remplacé.",
         };
         /// La dernière ligne de l'avis quand il n'y a plus de Conclave et que Napoléon vend la place pour toute la partie (19 décembre).
-        public const string ChiefRulesLife = "Un Chef trop lent à toucher la boule ou à donner le nombre est remplacé. Au Carole Hotel, Napoléon vend la place de Chef pour toute la partie, très cher : l'acheteur porte son bicorne.";
+        public const string ChiefRulesLife = "Pour changer de Chef : un Conclave par étage, vu de tous ; trop lent, il est remplacé. Au Carole Hotel, Napoléon vend la place pour toute la partie : plus de Conclave, et l'acheteur porte son bicorne.";
         /// L'avis tel que cette partie le lit.
-        public string[] ChiefRulesNow => Grid != null && Grid.K.Conclaves == 0 && Suite.Open && Suite.ForLife
+        public string[] ChiefRulesNow => Grid != null && Suite.Open && Suite.ForLife
             ? new[] { ChiefRules[0], ChiefRules[1], ChiefRules[2], ChiefRulesLife } : ChiefRules;
         /// La règle du Conclave, en une phrase (l'écran d'élection, quand GridV.conclave).
         public const string ConclaveRules = "On revote pour le Chef. À égalité, il reste.";
@@ -73,9 +73,22 @@ namespace Deck.Rules.Flow
         }
 
         /// La table entre dans un Conclave : on revote pour le Chef de l'étage, le Chef en place compris.
+        /// Napoléon a vendu la place pour toute la partie (Loïc, 19 décembre : « là plus de conclave, plus de moyen de changer le chef ») :
+        /// les Conclaves pas encore tenus de l'étage deviennent des Curiosités, cachées comme les autres mystères. Rend leur nombre.
+        internal int CloseConclaves()
+        {
+            if (Grid == null || ChiefForLife < 0) return 0;
+            int n = 0;
+            foreach (MapCase c in Grid.Cases)
+                if (c != null && c.Kind == CaseKind.Conclave && !c.Done) { c.Kind = CaseKind.Event; c.Curio = true; c.Seen = false; n++; }
+            return n;
+        }
+
         private void StartConclave()
         {
             if (N < 2 || Grid.Chief < 0) { GridResume(); return; }
+            // un Chef à vie ne se revote pas (la case aurait dû être fermée par CloseConclaves : ceinture et bretelles)
+            if (ChiefForLife >= 0) { if (!StartCurio()) GridResume(); return; }
             Phase = FlowPhase.Election;
             _gConclave = true;
             ResetVotes();

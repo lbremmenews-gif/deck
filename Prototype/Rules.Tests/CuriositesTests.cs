@@ -109,6 +109,7 @@ namespace Deck.Rules.Tests
                 Assert.Equal(elections, g.Grid.Elections);
                 Assert.Equal(0, g.ViewFor(1).bicorne);
                 Assert.True(g.ViewFor(1).grid.chiefForLife);
+                Assert.DoesNotContain(g.Grid.Cases, c => c.Kind == CaseKind.Conclave);   // ni Conclave à l'étage suivant
             }
             Assert.True(reached >= 1, "Aucune partie arrivée au 2e étage.");
         }
@@ -160,17 +161,17 @@ namespace Deck.Rules.Tests
         // ---------------------------------------------------------------- les Curiosités à la place des Conclaves
 
         [Fact]
-        public void Plus_de_Conclave_deux_Curiosites_par_etage_cachees_comme_les_autres_mysteres()
+        public void Un_Conclave_et_une_Curiosite_par_etage_la_Curiosite_cachee_comme_les_autres_mysteres()
         {
             GrandMapRules k = FlowOptions.GrandMap().Map;
-            Assert.Equal((0, 2), (k.Conclaves, k.Curios));
+            Assert.Equal((1, 1), (k.Conclaves, k.Curios));
             for (ulong seed = 1; seed <= 30; seed++)
                 for (int f = 0; f < k.Floors; f++)
                 {
                     var m = new GrandMap(new Rng(seed), k.ForFloor(f), 1);
-                    Assert.DoesNotContain(m.Cases, c => c.Kind == CaseKind.Conclave);
+                    Assert.Single(m.Cases, c => c.Kind == CaseKind.Conclave);
                     List<MapCase> cc = m.Cases.Where(c => c.Curio).ToList();
-                    Assert.Equal(2, cc.Count);
+                    Assert.Single(cc);
                     Assert.All(cc, c =>
                     {
                         Assert.Equal(CaseKind.Event, c.Kind);
@@ -182,7 +183,21 @@ namespace Deck.Rules.Tests
             Assert.DoesNotContain(new GrandMap(new Rng(5)).Cases, c => c.Curio);   // la carte seule : rien
             // dans une partie, la vue ne distingue pas une Curiosité d'un autre mystère
             ArcanaGame g = ChefTests.WithChief();
-            Assert.DoesNotContain(g.ViewFor(g.Run.Possessed).grid.cases, c => c.kind == (int)CaseKind.Conclave);
+            Assert.Single(g.ViewFor(g.Run.Possessed).grid.cases, c => c.kind == (int)CaseKind.Conclave);
+        }
+
+        /// Loïc, 19 décembre : « sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon, là plus de conclave, plus de moyen
+        /// de changer le chef ».
+        [Fact]
+        public void Napoleon_paye_plus_aucun_Conclave_a_cet_etage_ni_aux_suivants()
+        {
+            ArcanaGame g = ChefTests.SuiteHotel();
+            Assert.Contains(g.Grid.Cases, c => c.Kind == CaseKind.Conclave);
+            Assert.True(ChefTests.Buy(g, 0));
+            Assert.DoesNotContain(g.Grid.Cases, c => c.Kind == CaseKind.Conclave);
+            Assert.Equal(2, g.Grid.Cases.Count(c => c.Curio));
+            Assert.All(g.Grid.Cases.Where(c => c.Curio), c => Assert.False(c.Seen));
+            Assert.DoesNotContain(g.ViewFor(1).grid.cases, c => c.kind == (int)CaseKind.Conclave);
         }
 
         /// Fait d'une case voisine une Curiosité et y mène la table.
@@ -224,7 +239,7 @@ namespace Deck.Rules.Tests
         public void Les_Curiosites_ne_sortent_jamais_au_tirage_ordinaire_et_chacune_au_plus_une_fois_par_partie()
         {
             int total = 0, games = 0;
-            for (ulong seed = 61; seed <= 72; seed++)
+            for (ulong seed = 61; seed <= 84; seed++)   // une Curiosité par étage depuis le 19 décembre à 16 h 32 (deux avant)
             {
                 ArcanaGame g = GridFlowTests.NewGame(seed, null, 4, true, softBlows: true);
                 var ordinary = new List<string>();
@@ -238,7 +253,7 @@ namespace Deck.Rules.Tests
                 Assert.True(g.CuriosSeen.Count <= 6);
                 total += g.CuriosSeen.Count; games++;
             }
-            Assert.True(total >= games / 2, "Seulement " + total + " Curiosités en " + games + " parties.");
+            Assert.True(total >= games / 4, "Seulement " + total + " Curiosités en " + games + " parties.");
         }
 
         // ---------------------------------------------------------------- les six événements

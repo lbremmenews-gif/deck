@@ -67,7 +67,7 @@ namespace Deck.Rules.Tests
             Assert.Contains("Lui seul voit les cases autour", all);
             Assert.Contains("nombre de pas", all);
             // 19 décembre : plus de Conclave ; Napoléon vend la place pour toute la partie
-            Assert.DoesNotContain("Conclave", all);
+            Assert.Contains("un Conclave par étage", all);
             Assert.Contains("Napoléon", all);
             Assert.Contains("pour toute la partie", all);
             Assert.Contains("bicorne", all);
@@ -128,7 +128,7 @@ namespace Deck.Rules.Tests
         public void Deux_Conclaves_par_etage_vus_de_toute_la_table()
         {
             // 19 décembre : la partie du jeu n'a plus de Conclave (les Curiosités les remplacent, CuriositesTests) ; la règle reste, réglable
-            Assert.Equal(0, FlowOptions.GrandMap().Map.Conclaves);
+            Assert.Equal(1, FlowOptions.GrandMap().Map.Conclaves);
             FlowOptions withConclaves = FlowOptions.GrandMap();
             withConclaves.Map.Conclaves = 2; withConclaves.Map.Curios = 0;
             GrandMapRules k = withConclaves.Map;

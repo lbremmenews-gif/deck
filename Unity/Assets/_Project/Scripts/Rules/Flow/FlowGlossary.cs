@@ -104,7 +104,7 @@ namespace Deck.Rules.Flow
             Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois par partie, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces tombent, le Chef relit la boule.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
             // ----- Le Chef de l'étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs) -----
             Add(l, "chef_etage", "Chef de l'étage", "Élu jusqu'à la Porte. Lui seul voit les cases autour et lit la boule ; il donne le nombre de pas. Possédé, il peut mentir.", "Chef de l'étage");
-            Add(l, "conclave", "Conclave", "Deux par étage, vus de tous. On y revote pour le Chef : à égalité, il reste.", "Conclave");
+            Add(l, "conclave", "Conclave", "Un par étage, vu de tous, tant que personne n'a acheté la place à Napoléon. On y revote pour le Chef : à égalité, il reste.", "Conclave");
             Add(l, "suite_presidentielle", "Suite présidentielle", "Au Carole Hotel, Napoléon vend la place de Chef pour toute la partie : " + new SuiteRules().Price + " pièces, une seule fois. La table saura qui ; le Chef déchu touche " + new SuiteRules().Share + " pièces.", "Suite présidentielle");
             Add(l, "chef_a_vie", "Chef à vie", "Celui qui a payé Napoléon. Il porte son bicorne et reste Chef jusqu'à la fin de la partie : plus d'élection. S'il tarde, la boule parle à sa place, et dit vrai.", "Chef à vie");
             // ----- « Le Chef tranche », « Je conteste ! », « L'enveloppe » (13 décembre au soir, ArcanaGame.Tranche.cs et ArcanaGame.Envelope.cs) -----

@@ -270,7 +270,8 @@ namespace Deck.Rules.Tests
             {
                 foreach (bool wanted in new[] { true, false })
                 {
-                    ArcanaGame g = GridFlowTests.NewGame(seed);
+                    // coups des anges adoucis (19 décembre : un Conclave sur deux devient une Curiosité, les robots meurent plus tôt avec les vrais coups)
+                    ArcanaGame g = GridFlowTests.NewGame(seed, softBlows: true);
                     g.Run.BackroomsDue = wanted;
                     int offered = 0; bool was = false;
                     GridFlowTests.Play(g, seed, null, x =>

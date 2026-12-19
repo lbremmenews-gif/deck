@@ -232,6 +232,7 @@ namespace Deck.Rules.Flow
             Grid = new GrandMap(Rng, k, _gThemes[Math.Min(floor, _gThemes.Count - 1)]) { Floor = floor, StepsBefore = stepsBefore, BossBonusHp = bossBonus, Elections = elections, TribunalDone = true };
             // nouvel étage : on réélit tout de suite, sauf un Chef à vie (la place achetée à Napoléon, ArcanaGame.Suite.cs)
             if (chief >= 0) { Grid.Appoint(chief); if (chief != ChiefForLife) Grid.Since = k.Mandate; }
+            CloseConclaves();   // un Chef à vie : pas de Conclave à cet étage non plus
             _gNightSaid = false; _gStage = 0;
             _strokes.Clear();
             _gFacts.Clear();   // les faits de la Longue-Vue parlaient de la Porte de l'étage d'avant

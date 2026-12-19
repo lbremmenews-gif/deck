@@ -49,7 +49,7 @@ namespace Deck.UI
                     "Étage 2 : la Fête foraine du Diable, cinq jeux.",
                     "Deux fois plus de mystères, complots d'abord.",
                     "Napoléon vend la place de Chef à vie (bicorne).",
-                    "Six Curiosités remplacent les Conclaves.",
+                    "Un Conclave par étage, aucun après Napoléon.",
                     "Péage plus rare. Manchot : 15 tirages."),
                 new Section("LE POSSÉDÉ", "picto_oeil",
                     "Jamais deux fois la même fiche au même joueur."),

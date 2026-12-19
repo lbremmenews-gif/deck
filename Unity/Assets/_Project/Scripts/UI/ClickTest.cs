@@ -7729,7 +7729,8 @@ namespace Deck.UI
             int conc = gl.cases.Count(c => c.kind == 18);
             // Loïc, 19 décembre : « finalement je veux que les conclaves soient visibles par tous »
             int concPoss = poss >= 0 ? View(poss).flow.grid.cases.Count(c => c.kind == 18) : -1;
-            Check(conc == 2 && concPoss == 2, "lot CF : deux Conclaves sur la carte du premier étage, vus d'un joueur qui n'est ni le Chef ni le possédé (" + conc + "), et du possédé (" + concPoss + ")");
+            // Loïc, 19 décembre 16 h 32 : « laisse une case conclave par étage, sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon »
+            Check(conc == 1 && concPoss == 1, "lot CF : un Conclave sur la carte du premier étage, vu d'un joueur qui n'est ni le Chef ni le possédé (" + conc + "), et du possédé (" + concPoss + ")");
             // Loïc, 18 décembre : « pour se déplacer ça doit rester au vote », « enlève le truc pour contester »
             Check(!g0.chiefDecides && !g0.contestOn && !gl.canContest, "lot CF : la direction se vote (le Chef ne tranche pas) et personne ne peut contester");
             _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
@@ -7770,6 +7771,8 @@ namespace Deck.UI
                 "lot CF : fumée blanche, le Chef tombe et " + tName + " le remplace ; l'avis dit qui a voté pour qui (Chef " + game.Grid.Chief + ")");
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_conclave_fumee_blanche.png");
+            // la case du Conclave redevient neuve : l'achat chez Napoléon doit la faire disparaître de la carte (plus de Conclave de la partie)
+            cc.Done = false;
             // la Suite présidentielle : l'hôtel, de quoi payer pour un joueur qui n'est pas le Chef
             game.ForceHotel();
             int buyer = me != T ? me : loyal;
@@ -7786,7 +7789,7 @@ namespace Deck.UI
             yield return Shot(dir + "unity_suite_hall.png");
             yield return Click(suiteDoor);
             yield return new WaitForSecondsRealtime(0.6f);
-            Check(Screen.DebugHotelView == 5 && Screen.DebugSuiteScreen && Screen.DebugSuiteBuyButton && Screen.DebugSuiteLabel.StartsWith("SE COURONNER"),
+            Check(Screen.DebugHotelView == 5 && Screen.DebugSuiteScreen && Screen.DebugSuiteBuyButton && Screen.DebugSuiteLabel.StartsWith("CHEF À VIE"),
                 "lot CF : la Suite de Napoléon, le bouton « " + Screen.DebugSuiteLabel + " » (vue " + Screen.DebugHotelView + ")");
             Check(Screen.DebugSuiteCard, "lot CF : la carte de tarot « IV · NAPOLÉON » est debout dans la Suite");
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
@@ -7803,12 +7806,12 @@ namespace Deck.UI
             yield return Shot(dir + "unity_suite_carte_action.png");
             { float ta = Time.realtimeSinceStartup; while (Screen.DebugSuiteCardAction && Time.realtimeSinceStartup - ta < 5f) yield return null; }
             Check(!Screen.DebugSuiteCardAction, "lot CF : puis la carte reprend son repos en boucle");
-            Check(game.Grid.Chief == buyer && run.Party[buyer].Gold == gold0 - game.Suite.Price && run.Party[T].Gold == goldT + game.Suite.Share && Screen.DebugSuiteLabel == "TU ES CHEF DE L'ÉTAGE",
-                "lot CF : le second clic couronne : Chef de l'étage, " + game.Suite.Price + " pièces payées, " + game.Suite.Share + " au Chef déchu (« " + Screen.DebugSuiteLabel + " »)");
+            Check(game.Grid.Chief == buyer && run.Party[buyer].Gold == gold0 - game.Suite.Price && run.Party[T].Gold == goldT + game.Suite.Share && Screen.DebugSuiteLabel == "TU ES CHEF À VIE" && game.ChiefForLife == buyer,
+                "lot CF : le second clic : Chef à vie, " + game.Suite.Price + " pièces payées, " + game.Suite.Share + " au Chef déchu (« " + Screen.DebugSuiteLabel + " »)");
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_suite_couronne.png");
             _c.SelectSeat(T); Screen.DebugHotel(5); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-            Check(View(T).flow.hotel.suite.deposedMe && Screen.DebugSuiteLabel == "TA COURONNE EST VENDUE", "lot CF : chez le Chef déchu, « " + Screen.DebugSuiteLabel + " »");
+            Check(View(T).flow.hotel.suite.deposedMe && Screen.DebugSuiteLabel == "TA PLACE EST VENDUE", "lot CF : chez le Chef déchu, « " + Screen.DebugSuiteLabel + " »");
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_suite_dechu.png");
             // en revenant sur la carte : l'avis « Coup d'État », le même pour tous, avec le nom de l'acheteur
@@ -7832,6 +7835,18 @@ namespace Deck.UI
                 "lot CF : en revenant sur la carte, l'avis « Coup d'État » nomme l'acheteur (" + bName + ") ; « " + (fc.grid.lines.Count > 0 ? fc.grid.lines[0] : "") + " »");
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_coup_d_etat.png");
+            // le bicorne de Napoléon sur la tête de l'acheteur, vu de toute la table ; plus de Conclave sur la carte
+            int badges0 = Screen.DebugBicorneBadges;
+            Screen.DebugDismissNotice(); Settle(); yield return new WaitForSecondsRealtime(0.8f);
+            string bCls = Deck.Authority.ArcanaAuthority.ToArcana(fc.seats.First(s => s.player == buyer).classId);
+            var fw = View(witness).flow;
+            Check(fw.bicorne == buyer && fw.seats.First(s => s.player == buyer).bicorne && Resources.Load<Texture2D>("CardFlips/flip_" + bCls + "_bicorne") != null,
+                "lot CF : " + bName + " porte le bicorne, vu de toute la table, et sa carte a sa planche « flip_" + bCls + "_bicorne » (bicorne " + fw.bicorne + ")");
+            Check(Screen.DebugBicorneBadges > 0, "lot CF : la pièce bicorne est posée sur l'écusson de l'acheteur (" + Screen.DebugBicorneBadges + " posées, " + badges0 + " avant)");
+            int concLeft = fw.grid.cases.Count(c => c.kind == 18 && !c.done);
+            Check(concLeft == 0 && cc.Kind != Deck.Rules.Flow.CaseKind.Conclave, "lot CF : après l'achat, plus aucun Conclave sur la carte (" + concLeft + " restant, la case est devenue « " + cc.Kind + " »)");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
+            yield return Shot(dir + "unity_chef_a_vie_carte.png");
             restore();
         }
 
