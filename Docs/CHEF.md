@@ -160,6 +160,7 @@ ANGES_PV=n.
 - « enlève le truc pour contester » : « Je conteste ! » n'est plus dans le jeu (`GrandMapRules.Contest` faux dans `FlowOptions.GrandMap()`).
 - « le chef est le seul qui peut voir la boule mais pour se déplacer ça doit rester au vote » : « Le Chef tranche » n'est plus dans le
   jeu (`ChiefDecides` faux) ; le Chef lit la boule et annonce, puis toute la table vote la direction.
-- « les conclaves doivent être cachés aux joueurs gentils » : `SeeConclaves` faux ; le possédé, qui voit toute la carte, les voit.
+- « les conclaves doivent être cachés aux joueurs gentils », puis le 19 décembre « finalement je veux que les conclaves soient
+  visibles par tous » : `SeeConclaves` vrai de nouveau, toute la table les voit de loin.
 - Les deux règles retirées gardent leurs essais (TrancheTests avec `Tranche()`, lot TC du test au clic avec
   `ArcanaAuthority.OldChiefRules`), pour pouvoir revenir en arrière.

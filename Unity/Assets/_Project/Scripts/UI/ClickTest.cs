@@ -6923,9 +6923,9 @@ namespace Deck.UI
             int loyal = _c.Authority.Players.FirstOrDefault(p => p != chief && p != poss);
             var gl = View(loyal).flow.grid;
             int conc = gl.cases.Count(c => c.kind == 18);
-            // Loïc, 18 décembre : « les conclaves doivent être cachés aux joueurs gentils » ; le possédé, qui voit toute la carte, les voit
+            // Loïc, 19 décembre : « finalement je veux que les conclaves soient visibles par tous »
             int concPoss = poss >= 0 ? View(poss).flow.grid.cases.Count(c => c.kind == 18) : -1;
-            Check(conc == 0 && concPoss == 2, "lot CF : les deux Conclaves du premier étage sont cachés à un joueur qui n'est ni le Chef ni le possédé (" + conc + " vus), le possédé les voit (" + concPoss + ")");
+            Check(conc == 2 && concPoss == 2, "lot CF : deux Conclaves sur la carte du premier étage, vus d'un joueur qui n'est ni le Chef ni le possédé (" + conc + "), et du possédé (" + concPoss + ")");
             // Loïc, 18 décembre : « pour se déplacer ça doit rester au vote », « enlève le truc pour contester »
             Check(!g0.chiefDecides && !g0.contestOn && !gl.canContest, "lot CF : la direction se vote (le Chef ne tranche pas) et personne ne peut contester");
             _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;

@@ -22,7 +22,6 @@ namespace Deck.UI
             "Plus aucun flash blanc pendant les combats.",
             "La direction se décide de nouveau au vote. Seul le Chef voit la boule.",
             "Le bouton « Je conteste ! » est retiré.",
-            "Les Conclaves ne se voient plus sur la carte. Le possédé, lui, les voit.",
             "Melchisédech ne pose plus de carte face cachée. Les cartes du Hibou changent.",
             "Le Diable de la chambre 145 attend à chaque étage du Carole Hotel.",
             "Les Roues du Trône ont leur animation. Le héros révélé a ses propres coups.",

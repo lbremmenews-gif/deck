@@ -172,9 +172,9 @@ namespace Deck.Rules.Flow
         /// La partie du jeu : la grande carte, les trois yeux, et (essai du 13 décembre au soir) un Chef par étage avec deux Conclaves par étage.
         /// Retours de Loïc du 18 décembre, en jouant la bêta 7 : « enlève le truc pour contester » (Contest faux), « le chef est le seul qui peut
         /// voir la boule mais pour se déplacer ça doit rester au vote » (ChiefDecides faux : on revote la direction à chaque pas), « les
-        /// conclaves doivent être cachés aux joueurs gentils » (SeeConclaves faux : le possédé, qui voit toute la carte, les voit ; la table
-        /// ne les découvre qu'en marchant, ou par le Chef qui voit les cases autour).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 2, ChiefDecides = false, Contest = false, SeeConclaves = false, Envelope = true, TribunalEveryFloor = true } };
+        /// conclaves doivent être cachés aux joueurs gentils », puis le 19 décembre à 1 h 06 : « finalement je veux que les conclaves
+        /// soient visibles par tous » (SeeConclaves vrai de nouveau : toute la table les voit de loin).
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 2, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 

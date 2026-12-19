@@ -578,7 +578,7 @@ namespace Deck.Rules.Arcana
         /// tribunal à chaque fin d'étage l'avait fait monter de 44 à 51 %. 3 séries de 600 parties (graines 0, 600, 1200), coups / PV :
         /// 95 / 93 = 50, 51, 51 % ; 99 / 99 = 46 % ; 100 / 95 = 39, 39 % ; 100 / 97 = 36, 37, 38 % ; 100 / 99 = 35, 34, 35 % ; 100 / 100 = 32, 36, 32 %.
         /// Les coups ont une marche à 100 (en dessous, les petits coups perdent 1 à l'arrondi : 95 à 99 donnent la même chose).
-        /// 18 décembre (retours de Loïc sur la bêta 7) : la direction se revote à chaque pas, plus de « Je conteste ! », Conclaves cachés,
+        /// 18 décembre (retours de Loïc sur la bêta 7) : la direction se revote à chaque pas, plus de « Je conteste ! », Conclaves cachés (remis en vue le 19),
         /// une carte par récompense : la table tombait à 28-31 % (4 × 300 parties de robots). 96 : 31-36 % ; 95 : 34-39 %, la cible de 35 %.
         /// 93 depuis le 18 décembre : Loïc, après la bêta 7, trouve le Crapaud trop fort (« il a trop d'armure et de dommage tous les
         /// tours », « c'est vraiment la Forge qui forge trop »). Forge plafonnée à ForgeMax, cartes du bagage à Forge 3, Cuirasse à

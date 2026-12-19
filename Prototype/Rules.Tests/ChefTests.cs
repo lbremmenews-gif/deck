@@ -120,7 +120,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Deux_Conclaves_par_etage_caches_a_la_table()
+        public void Deux_Conclaves_par_etage_vus_de_toute_la_table()
         {
             GrandMapRules k = FlowOptions.GrandMap().Map;
             Assert.True(k.ChiefPerFloor);
@@ -134,7 +134,7 @@ namespace Deck.Rules.Tests
                     MapCase start = m.Pos;
                     Assert.All(cc, c =>
                     {
-                        Assert.False(c.Seen);   // Loïc, 18 décembre : « les conclaves doivent être cachés aux joueurs gentils »
+                        Assert.True(c.Seen);   // Loïc, 19 décembre : « finalement je veux que les conclaves soient visibles par tous »
                         Assert.False(c.Done);
                         Assert.True(GrandMap.Dist(c, start) >= 2);
                         Assert.True(GrandMap.Dist(c, m.Door) >= 2);
@@ -145,10 +145,10 @@ namespace Deck.Rules.Tests
             var plain = new GrandMap(new Rng(5));
             Assert.DoesNotContain(plain.Cases, c => c.Kind == CaseKind.Conclave);
             Assert.Equal(3, plain.K.Mandate);
-            // dans une partie : la table ne les voit pas de loin ; le possédé, qui voit toute la carte, les voit
+            // dans une partie : chacun voit les Conclaves de loin, le possédé aussi
             ArcanaGame g = WithChief();
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
-            Assert.Equal(0, g.ViewFor(loyal).grid.cases.Count(c => c.kind == (int)CaseKind.Conclave));
+            Assert.Equal(2, g.ViewFor(loyal).grid.cases.Count(c => c.kind == (int)CaseKind.Conclave));
             Assert.Equal(2, g.ViewFor(poss).grid.cases.Count(c => c.kind == (int)CaseKind.Conclave));
         }
 

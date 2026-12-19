@@ -36,7 +36,7 @@ namespace Deck.Rules.Flow
             "Vous allez élire un Chef, pour tout l'étage : choisissez quelqu'un de confiance.",
             "Lui seul voit les cases autour de la table. Lui seul touche la boule de voyance, et donne à la table le nombre de pas jusqu'à la Porte.",
             "Si votre Chef est le possédé, il peut mentir sur ce nombre, et vous perdre.",
-            "Pour changer de Chef : deux Conclaves cachés sur la carte de chaque étage. Un Chef trop lent à toucher la boule ou à donner le nombre est remplacé. Au Carole Hotel, quelqu'un vend sa place, très cher.",
+            "Pour changer de Chef : deux Conclaves par étage, que tous voient sur la carte. Un Chef trop lent à toucher la boule ou à donner le nombre est remplacé. Au Carole Hotel, quelqu'un vend sa place, très cher.",
         };
         /// La règle du Conclave, en une phrase (l'écran d'élection, quand GridV.conclave).
         public const string ConclaveRules = "On revote pour le Chef de l'étage. Votez pour lui s'il doit rester, pour un autre sinon. À égalité, il reste.";
