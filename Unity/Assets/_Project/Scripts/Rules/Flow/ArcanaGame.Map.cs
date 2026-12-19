@@ -496,8 +496,8 @@ namespace Deck.Rules.Flow
             switch (c.Kind)
             {
                 case CaseKind.Combat:
-                    // Le Péage : une fois sur TollOdds, les anges proposent de laisser passer, contre de l'or ou un fardeau
-                    if (_fights >= 1 && N >= 2 && Rng.Next(TollOdds) == 0) StartToll();
+                    // Le Péage : une fois sur TollOdds, et TollPerFloor fois par étage au plus, les anges proposent de laisser passer, contre de l'or ou un fardeau
+                    if (_fights >= 1 && N >= 2 && (TollPerFloor <= 0 || TollsOn(Grid.Floor) < TollPerFloor) && Rng.Next(TollOdds) == 0) { _gTolls.Add(Grid.Floor); StartToll(); }
                     else GridFight(c, NodeKind.Combat, _fights == 0 ? "a" : "x");
                     break;
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
@@ -791,7 +791,12 @@ namespace Deck.Rules.Flow
         // Demande de Loïc du 9 décembre : « certaines fois le combat peut être évité si les joueurs acceptent de payer tous de l'or
         // ou qu'un joueur accepte qu'on lui ajoute des cartes inutiles ou pénalisantes ».
 
-        public const int TollOdds = 3, TollGold = 25, TollCurses = 2;
+        public const int TollGold = 25, TollCurses = 2;
+        /// Loïc, 19 décembre (« oui rend le péage plus rare ») : il sortait 3,2 fois par partie (un combat sur 3, sans plafond).
+        /// Un combat sur TollOdds, et TollPerFloor Péage par étage au plus (0 : sans plafond). Robots (« evenements 60 10 ») : 0,9 par partie, table 36 %.
+        public static int TollOdds = 8, TollPerFloor = 1;
+        private readonly List<int> _gTolls = new List<int>();
+        private int TollsOn(int floor) => _gTolls.Count(f => f == floor);
         public const string TollCurse = "stigmate";
         private int[] _lastPlaceVotes = new int[0];
 

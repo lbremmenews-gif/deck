@@ -18,6 +18,9 @@ namespace Deck.Sim
             int tables = args.Length > 0 ? int.Parse(args[0]) : 40, serie = args.Length > 1 ? int.Parse(args[1]) : 10;
             int memory = int.TryParse(Environment.GetEnvironmentVariable("MEMOIRE"), out int m) ? m : ArcanaGame.EventMemory;
             if (int.TryParse(Environment.GetEnvironmentVariable("LONGUE_VUE"), out int lv)) ArcanaGame.LongueVueOdds = lv;
+            // PEAGE=4 : un combat sur 4 propose le Péage ; PEAGE_ETAGE=1 : un Péage par étage au plus (0 : sans plafond)
+            if (int.TryParse(Environment.GetEnvironmentVariable("PEAGE"), out int pg)) ArcanaGame.TollOdds = pg;
+            if (int.TryParse(Environment.GetEnvironmentVariable("PEAGE_ETAGE"), out int pe)) ArcanaGame.TollPerFloor = pe;
             string[] classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
             var moments = new SortedDictionary<string, int>(StringComparer.Ordinal); var ordinary = new Dictionary<string, int>();
             int games = 0, won = 0, ordCount = 0, redites1 = 0, redites3 = 0, gamesNoOrd = 0, ordTotal = 0; long steps = 0, fights = 0;
