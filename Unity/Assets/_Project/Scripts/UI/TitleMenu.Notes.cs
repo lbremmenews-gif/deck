@@ -13,23 +13,23 @@ namespace Deck.UI
     public static class ReleaseNotes
     {
         /// <summary>Le nom de cette bêta : tant que le joueur n'a pas lu ces notes-là, elles s'ouvrent au lancement.</summary>
-        public const string Id = "beta-7-ter";
+        public const string Id = "beta-8";
         public const string Title = "NOTES DE MISE À JOUR";
-        public const string Subtitle = "Bêta 7 ter · 19 décembre";
+        public const string Subtitle = "Bêta 8 · 19 décembre";
         /// <summary>Une ligne par changement, courte (une seule ligne à l'écran : 80 caractères au plus), onze au plus.</summary>
         public static readonly string[] Lines =
         {
+            "Les anges frappent deux fois plus fort. Melchisédech ne change pas.",
+            "Passer une cinématique : reste appuyé deux secondes (clic ou Espace).",
+            "Une fiche ne se montre plus deux fois au même joueur.",
             "Plus aucun flash blanc pendant les combats.",
             "La direction se vote de nouveau. « Je conteste ! » est retiré.",
             "« Où aller ? » : une boussole vivante et quatre écriteaux à cliquer.",
             "Melchisédech ne pose plus de carte face cachée. Les cartes du Hibou changent.",
             "Le Crapaud forge moins vite. Le Diable de la 145 attend à chaque étage.",
-            "Les Roues du Trône ont leur animation. Le héros révélé a ses propres coups.",
             "Un film se joue quand la Porte change de place.",
             "Une carte qui grossit en main écrit son chiffre du moment, en vert.",
             "Le possédé peut montrer une fiche piégée : une fiche montrée peut mentir.",
-            "Événements plus courts. Les héros débloqués rejoignent la rangée du menu.",
-            "Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.",
         };
 
         public static bool Unseen => PlayerPrefs.GetString("notes_vues", "") != Id;
