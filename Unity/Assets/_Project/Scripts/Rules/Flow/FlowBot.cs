@@ -38,9 +38,35 @@ namespace Deck.Rules.Flow
             return (basics.FirstOrDefault(c => c.kind == "attaque") ?? basics[0]).index;
         }
 
+        /// La Fête foraine du Diable : un robot ne joue pas le mini-jeu, il rend un score. FairSkill = le score moyen d'un loyal (sur 100) ;
+        /// le possédé rate exprès une fois sur deux. FairBots faux : les robots vont droit à la sortie.
+        public static bool FairBots = true;
+        public static int FairSkill = 62;
+
+        private static FlowIntent FairAct(FlowView v, Rng rng)
+        {
+            int p = v.player; FairV f = v.fair;
+            if (f == null || !f.on || f.ready) return null;
+            if (f.playing >= 0)
+            {
+                int score = FairSkill - 30 + rng.Next(61);
+                if (v.possessed && rng.Next(2) == 0) score -= 40;
+                return FlowIntent.Of(p, IntentKind.FairScore, f.playing, System.Math.Max(0, System.Math.Min(100, score)));
+            }
+            if (FairBots)
+            {
+                for (int s = 0; s < f.medals.Length; s++) if (f.medals[s] < 0) return FlowIntent.Of(p, IntentKind.FairStart, s);
+                // le plus beau lot d'abord
+                FairLotV lot = f.lots.Where(l => l.can).OrderByDescending(l => l.price).FirstOrDefault();
+                if (lot != null) return FlowIntent.Of(p, IntentKind.FairBuy, lot.index);
+            }
+            return FlowIntent.Of(p, IntentKind.FairReady);
+        }
+
         public static FlowIntent Act(FlowView v, Rng rng)
         {
             int p = v.player;
+            if ((FlowPhase)v.phase == FlowPhase.Fair) return FairAct(v, rng);
             if (v.grid.on && v.phase >= (int)FlowPhase.GrandMap) return GridBot.Act(v, rng);   // la grande carte
             switch ((FlowPhase)v.phase)
             {

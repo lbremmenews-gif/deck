@@ -93,6 +93,7 @@ namespace Deck.UI
                 case 16: return "La Repousse";
                 case 17: return "Le Trésor";
                 case 18: return "Le Conclave";
+                case 19: return "La Fête foraine du Diable";
                 default: return "Face cachée";
             }
         }
@@ -119,6 +120,7 @@ namespace Deck.UI
                 case 16: return "REPOUSSE";
                 case 17: return "TRÉSOR";
                 case 18: return "CONCLAVE";
+                case 19: return "FÊTE FORAINE";
                 default: return "";
             }
         }
@@ -145,6 +147,7 @@ namespace Deck.UI
                 case 16: return "picto_goutte";
                 case 17: return "case_tresor";
                 case 18: return "case_conclave";
+                case 19: return "case_foire";
                 default: return "";
             }
         }
@@ -179,6 +182,7 @@ namespace Deck.UI
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
                 case 18: return "Le Conclave, vu de toute la table. En y entrant, on revote pour le Chef de l'étage : il reste si la table vote pour lui, ou à égalité ; sinon, un autre prend sa place jusqu'à la Porte.";
+                case 19: return "La Fête foraine du Diable, vue de toute la table. Cinq stands, un mini-jeu chacun ; on y gagne des dents, à échanger contre des pièces, une fiole, une carte rare ou une relique. Elle n'est qu'à cet étage, loin : chaque pas rend les anges plus forts.";
                 case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas, et chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }

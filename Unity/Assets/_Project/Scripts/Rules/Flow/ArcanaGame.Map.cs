@@ -519,6 +519,7 @@ namespace Deck.Rules.Flow
                     if (!StartTreasure()) GridResume();
                     break;
                 case CaseKind.Hotel: StartHotel(false); break;
+                case CaseKind.Foire: StartFair(); break;          // la Fête foraine du Diable (ArcanaGame.Fair.cs)
                 case CaseKind.Conclave: StartConclave(); break;   // on revote pour le Chef de l'étage (ArcanaGame.Chief.cs)
                 case CaseKind.Sacre:
                     {
