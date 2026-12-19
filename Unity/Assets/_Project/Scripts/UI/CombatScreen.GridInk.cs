@@ -31,6 +31,9 @@ namespace Deck.UI
 
         private void GridMoveRose(F.FlowView f, F.GridV g, int me)
         {
+            // la direction votée par tous (les règles du jeu depuis le 18 décembre) : la boussole vivante (CombatScreen.Compass.cs) ;
+            // la rose ci-dessous reste pour « Le Chef tranche » (règle éteinte, gardée par ses essais) et quand les pièces manquent
+            if (!(g.chiefDecides && g.chief >= 0) && GridCompassArt) { GridMoveCompass(f, g, me); return; }
             DebugGridRose = true;
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
             // « Le Chef tranche » : la rose ne se clique que chez le Chef ; les autres la lisent (ce qu'il y a derrière chaque branche)

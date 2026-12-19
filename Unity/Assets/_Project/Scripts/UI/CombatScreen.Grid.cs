@@ -274,7 +274,7 @@ namespace Deck.UI
             var phase = (F.FlowPhase)f.phase;
             string key = f.phase + "|" + g.floor + "|" + g.steps + "|" + g.chief + "|" + g.since;
             if (key != _gridKey) { _gridKey = key; _gridElectPick = -2; }
-            DebugBallShown = false; DebugBallWaits = false; DebugBallTroubled = false; DebugBallNumber = -1; DebugBallHint = false; DebugBallLeft = -1;
+            DebugBallShown = false; DebugBallWaits = false; DebugBallTroubled = false; DebugBallNumber = -1; DebugBallHint = false; DebugBallLeft = -1; DebugCompass = false; DebugCompassCall = false; DebugCompassCount = "";
             // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();

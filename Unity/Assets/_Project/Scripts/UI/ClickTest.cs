@@ -2711,6 +2711,20 @@ namespace Deck.UI
             else Check(ok && Screen.DebugGridDirs >= 2, "le vote de direction : " + Screen.DebugGridDirs + " directions, " + Screen.DebugGridAnnounces + " annonces écrites");
             Check(Screen.DebugGridRose, "vote de direction : la rose des vents à l'encre est sur la page de droite");
             yield return Shot("../grande-carte/unity_direction.png");
+            // Loïc, 19 décembre : « c'est pas clair ici que les joueurs doivent cliquer sur la boussole […] rends ça beau, étonne-moi » :
+            // la boussole vivante, sa consigne tant qu'on n'a rien montré, et l'aiguille qui suit la souris jusqu'à un écriteau
+            if (ok && !route && gR.dirs.Count > 0)
+            {
+                bool voted = me < gR.votes.Count && gR.votes[me] >= 0;
+                Check(Screen.DebugCompass && (voted || Screen.DebugCompassCall), "vote de direction : la boussole vivante et la consigne « CLIQUE UNE DIRECTION » (compte : « " + Screen.DebugCompassCount + " »)");
+                int dHover = gR.dirs[0];
+                SendMouse(Screen.DebugTargetStage("grid:dir" + dHover), false, false); yield return Frames(3);
+                yield return new WaitForSecondsRealtime(1.4f);
+                float off = Mathf.Abs(Mathf.DeltaAngle(Screen.DebugCompassAngle, dHover * 90f));
+                Check(!Screen.DebugCompass || off < 30f, "la souris sur l'écriteau " + dHover + " : l'aiguille de la boussole la suit (écart " + off.ToString("0") + "°)");
+                yield return Shot("../grande-carte/unity_boussole_survol.png");
+                SendMouse(new Vector2(1880f, 560f), false, false); yield return Frames(3);
+            }
             // la Nuit est retirée (demande de Loïc) : la carte ne s'assombrit plus, le sous-boss ne vient plus quand on traîne
             Check(!Screen.DebugGridNight, "plus de Nuit : la carte garde son papier clair");
             Vector2 ann = Screen.DebugTargetStage("grid:ann0");
