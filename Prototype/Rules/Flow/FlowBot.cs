@@ -46,7 +46,9 @@ namespace Deck.Rules.Flow
         private static FlowIntent FairAct(FlowView v, Rng rng)
         {
             int p = v.player; FairV f = v.fair;
-            if (f == null || !f.on || f.ready) return null;
+            if (f == null || !f.on) return null;
+            if (f.stage == 1) return f.iChoose ? FlowIntent.Of(p, IntentKind.FairChampion, 0) : null;   // un robot Champion prend les pièces : il ne signe jamais
+            if (f.ready) return null;
             if (f.playing >= 0)
             {
                 int score = FairSkill - 30 + rng.Next(61);

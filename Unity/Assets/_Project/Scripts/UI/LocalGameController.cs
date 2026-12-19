@@ -367,6 +367,7 @@ namespace Deck.UI
                     case FlowPhase.MapInfo: return !f.grid.acked;
                     case FlowPhase.Event: return f.evt.stage == 1 ? f.evt.judge == v.playerId : f.evt.myVote == -2;
                     case FlowPhase.Hotel: return !f.hotel.ready;
+                    case FlowPhase.Fair: return !f.fair.ready;
                     case FlowPhase.Tribunal: return f.tribunal.myVote == -2;
                     default: return false;
                 }

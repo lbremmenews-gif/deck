@@ -54,6 +54,14 @@ namespace Deck.Rules.Flow
         public int JackpotPerSeat = 8;
         /// Les dents qui restent en partant sont rachetées en pièces (GoldPerTooth chacune).
         public bool CashOut = true;
+        /// Le Champion du festival (demandes de Loïc du 19 déc.) : le plus haut score cumulé sur tous les stands (à égalité : le plus de dents, puis le
+        /// meilleur essai, puis le premier siège). Quand tout le monde est à la sortie, le Diable lui donne le choix : cette somme, ou pactiser avec lui
+        /// et obtenir « l'anneau de commandement du Diable » : quand il l'active sur la grande carte, il choisit seul la direction, sans vote,
+        /// pendant RingMoves déplacements (mots de Loïc : « choisir sans passer par le vote aux 5 prochains tours sur la carte »). Toute la table
+        /// apprend ce qu'il a pris, et voit l'anneau s'allumer.
+        public int RingMoves = 5;
+        public int ChampionGold = 250;
+        public bool ChampionPact = true;
 
         public int Medal(int score) => score >= Gold ? 3 : score >= Silver ? 2 : score >= Bronze ? 1 : 0;
     }
@@ -67,6 +75,8 @@ namespace Deck.Rules.Flow
         public int playing = -1;            // le stand où il joue en ce moment (-1 : il flâne)
         public int teeth;                   // toutes ses dents gagnées (dépensées ou non)
         public bool ready;                  // il attend à la sortie
+        public int total;                   // son score cumulé sur tous les stands (le meilleur essai de chacun)
+        public bool champion;               // il mène : s'il mène encore à la sortie, il est le Champion du festival
     }
 
     [Serializable]
@@ -102,6 +112,12 @@ namespace Deck.Rules.Flow
         public int prizeSerial;             // monte à chaque lot que je prends
         public string prizeId = "", prizeText = "";
         public bool ready;
+        public int championGold;            // ce que gagne le Champion du festival (le plus haut score cumulé)
+        public int stage;                   // 0 : la fête ; 1 : tout le monde est à la sortie, le Champion choisit (les pièces ou le pacte)
+        public int champion = -1;           // à l'étape 1 : le siège du Champion
+        public bool iChoose;                // c'est moi le Champion, et je n'ai pas encore choisi
+        public bool canPact;                // je peux pactiser : l'anneau de commandement
+        public int ringMoves;               // combien de déplacements l'anneau commande
         public string[] names = new string[0], skills = new string[0], rules = new string[0];
     }
 
@@ -116,6 +132,101 @@ namespace Deck.Rules.Flow
         public int FairTeeth { get; private set; }
         public int FairJackpots { get; private set; }
         public int FairLots { get; private set; }
+        /// Les Champions du dernier festival (un seul, sauf égalité).
+        public List<int> FairChampions { get; private set; } = new List<int>();
+        /// Combien de Champions ont pactisé (pour le Sim et les tests).
+        public int FairPacts { get; private set; }
+        private int _fairStage, _fairChampion = -1, _fairChoice;
+
+        /// Le Champion : le plus haut score cumulé ; à égalité le plus de dents, puis le meilleur essai, puis le premier siège. -1 si personne n'a marqué.
+        public int FairLeader()
+        {
+            int best = -1;
+            for (int i = 0; i < N; i++)
+            {
+                if (FairTotal(i) <= 0) continue;
+                if (best < 0 || FairTotal(i) > FairTotal(best) || (FairTotal(i) == FairTotal(best) && (FairEarned(i) > FairEarned(best) || (FairEarned(i) == FairEarned(best) && _fairScore[i].Max() > _fairScore[best].Max())))) best = i;
+            }
+            return best;
+        }
+
+        /// Tout le monde est à la sortie : s'il y a un Champion, le Diable lui parle (étape 1) ; sinon la fête se ferme.
+        private void FairClose()
+        {
+            _fairChampion = Fair.ChampionGold > 0 ? FairLeader() : -1;
+            FairChampions = _fairChampion >= 0 ? new List<int> { _fairChampion } : new List<int>();
+            if (_fairChampion < 0) { EndFair(); return; }
+            _fairStage = 1;
+            _fairReady[_fairChampion] = false;
+            Say("foire", "Champion du festival : " + NameOf(_fairChampion) + ". Le Diable lui parle à l'oreille.", 0, -1, "foire_champion");
+            Say("diable", "« Champion. " + Fair.ChampionGold + " pièces… ou mon anneau. Choisis. »", 1, _fairChampion, "foire_offre");
+        }
+
+        private bool FairCanPact(int p) => Fair.ChampionPact && Fair.RingMoves > 0 && Opt.Grid;
+
+        /// Le choix du Champion : a = 0 les pièces, a = 1 le pacte : l'anneau de commandement passe à son doigt (l'écran joue la cinématique avant d'envoyer).
+        private bool FairChampionChoice(int p, int a)
+        {
+            if (_fairStage != 1 || p != _fairChampion) return false;
+            if (a == 1)
+            {
+                if (!FairCanPact(p)) return false;
+                RingGive(p);
+                FairPacts++; _fairChoice = 1;
+                Say("foire", NameOf(p) + " pactise avec le Diable. Son anneau de commandement est à son doigt.", 0, -1, "foire_anneau");
+            }
+            else
+            {
+                Run.Party[p].Gold += Fair.ChampionGold; _fairChoice = 0;
+                Say("foire", NameOf(p) + " prend les " + Fair.ChampionGold + " pièces. Le Diable hausse les épaules.", 0, -1, "foire_gain");
+            }
+            _fairReady[p] = true;
+            EndFair();
+            return true;
+        }
+
+        // ---------------------------------------------------------------- l'anneau de commandement du Diable
+
+        /// Qui porte l'anneau (-1 : personne), combien de déplacements il commande encore une fois allumé, et s'il a déjà servi.
+        public int RingHolder { get; private set; } = -1;
+        public int RingLeft { get; private set; }
+        public bool RingUsed { get; private set; }
+        /// Combien de déplacements l'anneau a décidés (pour le Sim et les tests).
+        public int RingRoutes { get; private set; }
+
+        /// Les robots allument l'anneau dès qu'ils le peuvent (les tests peuvent l'éteindre).
+        public static bool BotsRing = true;
+        private void RingGive(int p) { RingHolder = p; RingLeft = 0; RingUsed = false; }
+        private bool RingOn => RingHolder >= 0 && RingLeft > 0;
+        private bool RingCan(int seat) => seat == RingHolder && !RingUsed && Phase == FlowPhase.GrandMap && !_gInFinal;
+
+        /// Allumer l'anneau (IntentKind.Ring) : sur la grande carte, au moment de choisir la direction. Il ne s'éteint qu'après RingMoves déplacements.
+        private bool RingIntent(FlowIntent it)
+        {
+            if (it.Kind != IntentKind.Ring || !RingCan(it.player)) return false;
+            RingUsed = true; RingLeft = Fair.RingMoves;
+            Say("carte", NameOf(it.player) + " allume l'anneau de commandement du Diable : plus de vote. Il choisit seul la route, " + RingLeft + " fois.", 0, -1, "foire_anneau");
+            Notice("L'anneau de commandement", new[] { NameOf(it.player) + " allume l'anneau du Diable.", "Pendant " + RingLeft + " déplacements, on ne vote plus : il choisit seul la route." });
+            return true;
+        }
+
+        /// L'anneau est allumé : seul son porteur choisit la direction, la table part tout de suite.
+        private bool RingRoute(FlowIntent it)
+        {
+            int p = it.player;
+            if (it.Kind != IntentKind.MapMove || p != RingHolder || it.a < 0 || it.a > 3 || Grid.Toward(it.a) == null) return false;
+            MapCase c = Grid.Move(Enumerable.Repeat(it.a, N).ToArray());
+            RingLeft--; RingRoutes++;
+            Say("carte", "L'anneau commande : la table part au " + DirNames[it.a] + "." + (RingLeft > 0 ? " Encore " + RingLeft + "." : " L'anneau s'éteint."), 0, -1, "chef_tranche");
+            EnterCase(c);
+            return true;
+        }
+
+        private void FillRing(GridV g, int seat)
+        {
+            g.ringHolder = RingHolder; g.ringLeft = RingLeft; g.ringUsed = RingUsed; g.ringMoves = Fair.RingMoves;
+            g.canRing = RingCan(seat);
+        }
 
         private int[][] _fairMedal = new int[0][], _fairScore = new int[0][];
         private int[] _fairPlaying = new int[0], _fairSerial = new int[0], _fairSpent = new int[0], _fairRetries = new int[0];
@@ -129,6 +240,8 @@ namespace Deck.Rules.Flow
         public void ForceFair() { if (Started && Phase != FlowPhase.Over && Phase != FlowPhase.Bag) StartFair(); }
 
         private int FairEarned(int p) => _fairMedal[p].Sum(m => Math.Max(0, m));
+        /// Le score cumulé d'un joueur : son meilleur essai à chaque stand.
+        public int FairTotal(int p) => p >= 0 && p < _fairScore.Length ? _fairScore[p].Sum() : 0;
         private int FairTeethOf(int p) => FairEarned(p) - _fairSpent[p];
         private int FairTable => Enumerable.Range(0, N).Sum(FairEarned);
         public int FairJackpotAt => Fair.JackpotPerSeat * N;
@@ -196,13 +309,15 @@ namespace Deck.Rules.Flow
                         FairJackpotCheck();
                         return true;
                     }
+                case IntentKind.FairChampion:
+                    return FairChampionChoice(p, it.a);
                 case IntentKind.FairBuy:
                     return !_fairReady[p] && _fairPlaying[p] < 0 && FairBuy(p, l, it.a);
                 case IntentKind.FairReady:
                     {
                         if (_fairReady[p] || _fairPlaying[p] >= 0) return false;
                         _fairReady[p] = true;
-                        if (_fairReady.All(r => r)) EndFair();
+                        if (_fairReady.All(r => r)) FairClose();
                         return true;
                     }
             }
@@ -312,9 +427,11 @@ namespace Deck.Rules.Flow
             var champs = Enumerable.Range(0, N).Where(i => FairEarned(i) == best).Select(NameOf).ToList();
             lines.Add("La table repart avec " + table + " dent" + (table > 1 ? "s" : "") + (best > 0 ? ". La meilleure mâchoire : " + string.Join(", ", champs) + "." : "."));
             lines.Add(_fairJackpot ? "Le Gros Lot est tombé : une carte Légendaire pour chacun." : "Le Gros Lot est resté accroché : il fallait " + FairJackpotAt + " dents à vous tous.");
+            if (_fairChampion >= 0)
+                lines.Insert(0, "Champion du festival : " + NameOf(_fairChampion) + ", " + FairTotal(_fairChampion) + " points. " + (_fairChoice == 1 ? "Il a pactisé : il porte l'anneau de commandement du Diable. Quand il l'allume, il choisit seul la route, " + Fair.RingMoves + " fois." : "Il a pris les " + Fair.ChampionGold + " pièces."));
             Notice("La Fête foraine", lines);
             Say("foire", "Les lampions s'éteignent derrière vous.", 0, -1, "foire_fin");
-            _fairReady = new bool[0];
+            _fairReady = new bool[0]; _fairStage = 0;
             GridOrMapResume();
         }
 
@@ -336,8 +453,13 @@ namespace Deck.Rules.Flow
             f.retriesLeft = Math.Max(0, Fair.Retries - _fairRetries[seat]);
             f.retryPrice = Fair.RetryPrice;
             f.bronze = Fair.Bronze; f.silver = Fair.Silver; f.gold = Fair.Gold;
+            int lead = Enumerable.Range(0, N).Max(FairTotal);
             for (int i = 0; i < N; i++)
-                f.rows.Add(new FairRowV { player = i, medals = _fairMedal[i].ToArray(), playing = _fairPlaying[i], teeth = FairEarned(i), ready = _fairReady[i] });
+                f.rows.Add(new FairRowV { player = i, medals = _fairMedal[i].ToArray(), playing = _fairPlaying[i], teeth = FairEarned(i), ready = _fairReady[i], total = FairTotal(i), champion = lead > 0 && i == FairLeader() });
+            f.championGold = Fair.ChampionGold;
+            f.stage = _fairStage; f.champion = _fairStage == 1 ? _fairChampion : -1;
+            f.iChoose = _fairStage == 1 && seat == _fairChampion; f.canPact = f.iChoose && FairCanPact(seat);
+            f.ringMoves = Fair.RingMoves;
             f.tableTeeth = FairTable;
             f.jackpotAt = FairJackpotAt;
             f.jackpot = _fairJackpot;

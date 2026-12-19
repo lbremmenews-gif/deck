@@ -200,6 +200,7 @@ namespace Deck.Authority
             if (!ok && _game.Phase == FlowPhase.Combat)
                 ok = _game.Apply(FlowIntent.Of(seat, it.Kind == FK.BossPlay ? FK.BossCommit : FK.EndTurn));
             if (!ok && _game.Phase == FlowPhase.Hotel) ok = _game.Apply(FlowIntent.Of(seat, FK.HotelReady));
+            if (!ok && _game.Phase == FlowPhase.Fair) ok = _game.Apply(FlowIntent.Of(seat, FK.FairReady));
             return Split(ok, ok ? null : "Robot : action refusée.", seat);
         }
 
@@ -379,6 +380,7 @@ namespace Deck.Authority
                 case FlowPhase.Hotel: return "Carole Hotel";
                 case FlowPhase.Tribunal: return "Le tribunal";
                 case FlowPhase.Bag: return "Le Bagage";
+                case FlowPhase.Fair: return "La Fête foraine du Diable";
                 case FlowPhase.GrandMap: return "La carte";
                 case FlowPhase.Election: return "L'élection du Chef";
                 case FlowPhase.Lantern: return "La boule de voyance";

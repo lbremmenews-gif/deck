@@ -47,7 +47,9 @@ namespace Deck.Rules.Flow
         Envelope = 65,
         // La Fête foraine du Diable (ArcanaGame.Fair.cs) : 66 je m'installe au stand a (0 à 4) ; 67 j'ai fini le stand a, b = mon score de 0 à 100 ;
         // 68 je prends le lot a au comptoir (contre des dents) ; 69 je vais à la sortie.
-        FairStart = 66, FairScore = 67, FairBuy = 68, FairReady = 69,
+        FairStart = 66, FairScore = 67, FairBuy = 68, FairReady = 69, FairChampion = 70,
+        /// Allumer l'anneau de commandement du Diable, sur la grande carte (ArcanaGame.Fair.cs).
+        Ring = 71,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,

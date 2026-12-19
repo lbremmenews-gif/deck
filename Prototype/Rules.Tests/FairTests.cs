@@ -182,7 +182,7 @@ namespace Deck.Rules.Tests
         [Fact]
         public void On_repart_quand_tout_le_monde_est_a_la_sortie_et_les_dents_qui_restent_sont_rachetees()
         {
-            ArcanaGame g = Fair();
+            ArcanaGame g = Fair(5, r => r.ChampionGold = 0);   // sans Champion : la fête se ferme dès que tous sont à la sortie
             Play(g, 0, 0, 100);
             int gold = g.Run.Party[0].Gold;
             for (int p = 0; p < 4; p++)
@@ -210,6 +210,106 @@ namespace Deck.Rules.Tests
             Assert.NotEqual(FlowPhase.Fair, g.Phase);
             Assert.Equal(20, g.FairPlays);
             Assert.True(g.FairTeeth > 0);
+        }
+
+        private static ArcanaGame Champion(out int champ, out int[] gold0)
+        {
+            ArcanaGame g = Fair(9, r => r.CashOut = false);
+            // le siège 1 marque 90 + 80, le siège 2 marque 100 : le siège 1 mène au cumul
+            Play(g, 1, 0, 90); Play(g, 1, 1, 80); Play(g, 2, 0, 100); Play(g, 0, 0, 10);
+            var v = g.ViewFor(0).fair;
+            Assert.Equal(170, v.rows[1].total); Assert.True(v.rows[1].champion); Assert.False(v.rows[2].champion); Assert.Equal(250, v.championGold);
+            gold0 = g.Run.Party.Select(l => l.Gold).ToArray();
+            for (int p = 0; p < 4; p++) Assert.True(Do(g, p, IntentKind.FairReady));
+            Assert.Equal(FlowPhase.Fair, g.Phase);
+            champ = 1;
+            Assert.Equal(1, g.ViewFor(0).fair.stage); Assert.Equal(1, g.ViewFor(0).fair.champion);
+            Assert.True(g.ViewFor(1).fair.iChoose); Assert.False(g.ViewFor(0).fair.iChoose);
+            Assert.False(Do(g, 0, IntentKind.FairChampion, 0));   // seul le Champion choisit
+            return g;
+        }
+
+        [Fact]
+        public void Le_plus_haut_score_cumule_est_Champion_du_festival_et_peut_prendre_250_pieces()
+        {
+            ArcanaGame g = Champion(out int champ, out int[] gold0);
+            int host = g.Run.Possessed;
+            Assert.True(Do(g, champ, IntentKind.FairChampion, 0));
+            Assert.NotEqual(FlowPhase.Fair, g.Phase);
+            Assert.Equal(gold0[champ] + 250, g.Run.Party[champ].Gold);
+            Assert.Equal(gold0[2], g.Run.Party[2].Gold);
+            Assert.Equal(host, g.Run.Possessed);
+            Assert.Equal(0, g.FairPacts);
+        }
+
+        [Fact]
+        public void Le_Champion_peut_pactiser_et_recoit_l_anneau_de_commandement()
+        {
+            ArcanaGame g = Champion(out int champ, out int[] gold0);
+            int host = g.Run.Possessed, deck0 = g.Run.Party[champ].Deck.Count;
+            Assert.True(g.ViewFor(champ).fair.canPact);
+            Assert.Equal(5, g.ViewFor(champ).fair.ringMoves);
+            Assert.True(Do(g, champ, IntentKind.FairChampion, 1));
+            Assert.NotEqual(FlowPhase.Fair, g.Phase);
+            Assert.Equal(1, g.FairPacts);
+            Assert.Equal(gold0[champ], g.Run.Party[champ].Gold);                    // pas de pièces : il a pris l'anneau
+            Assert.Equal(deck0, g.Run.Party[champ].Deck.Count);
+            Assert.Equal(champ, g.RingHolder);
+            Assert.Equal(champ, g.ViewFor(0).grid.ringHolder);                      // toute la table sait qui le porte
+            Assert.Equal(0, g.RingLeft); Assert.False(g.RingUsed);
+            Assert.Equal(host, g.Run.Possessed);                                    // le pacte ne change pas le possédé
+        }
+
+        [Fact]
+        public void L_anneau_allume_choisit_la_route_sans_vote_cinq_fois_puis_s_eteint()
+        {
+            ArcanaGame g = Champion(out int champ, out _);
+            Assert.True(Do(g, champ, IntentKind.FairChampion, 1));
+            // jusqu'au prochain choix de direction : l'anneau n'est pas encore allumé, on vote comme d'habitude
+            Assert.False(Do(g, champ, IntentKind.Ring) && g.Phase != FlowPhase.GrandMap);
+            int moves = 0, steps0 = 0;
+            bool lit = false;
+            var rng = new Rng(3);
+            for (int guard = 0; guard < 200000 && g.Phase != FlowPhase.Over && !(lit && g.RingLeft == 0); guard++)
+            {
+                if (g.Phase == FlowPhase.GrandMap && !lit)
+                {
+                    Assert.False(Do(g, (champ + 1) % 4, IntentKind.Ring));          // seul le porteur l'allume
+                    Assert.True(g.ViewFor(champ).grid.canRing);
+                    Assert.True(Do(g, champ, IntentKind.Ring));
+                    lit = true; steps0 = g.Grid.TotalSteps;
+                    Assert.Equal(5, g.RingLeft);
+                    Assert.Equal(5, g.ViewFor(0).grid.ringLeft);
+                    Assert.False(Do(g, champ, IntentKind.Ring));                    // une seule fois
+                    g.Drain();
+                    continue;
+                }
+                if (g.Phase == FlowPhase.GrandMap && lit)
+                {
+                    int dir = g.ViewFor(champ).grid.dirs[0], left = g.RingLeft, other = (champ + 1) % 4;
+                    Assert.False(Do(g, other, IntentKind.MapMove, dir));            // les autres ne votent plus
+                    Assert.True(Do(g, champ, IntentKind.MapMove, dir));             // un seul geste : la table part
+                    Assert.Equal(left - 1, g.RingLeft);
+                    moves++;
+                    continue;
+                }
+                GridFlowTests.Play(g, (ulong)(40 + guard), x => x.Phase == FlowPhase.GrandMap);
+            }
+            if (g.Phase != FlowPhase.Over)
+            {
+                Assert.Equal(5, moves); Assert.Equal(5, g.RingRoutes);
+                Assert.Equal(0, g.RingLeft); Assert.True(g.RingUsed);
+                Assert.False(g.ViewFor(champ).grid.canRing);
+                // l'anneau éteint : on revote, un seul vote ne suffit plus
+                GridFlowTests.Play(g, 77, x => x.Phase == FlowPhase.GrandMap);
+                if (g.Phase == FlowPhase.GrandMap)
+                {
+                    int steps = g.Grid.TotalSteps;
+                    Assert.True(Do(g, champ, IntentKind.MapMove, g.ViewFor(champ).grid.dirs[0]));
+                    Assert.Equal(steps, g.Grid.TotalSteps);
+                }
+            }
+            else Assert.True(moves >= 1);
         }
     }
 }
