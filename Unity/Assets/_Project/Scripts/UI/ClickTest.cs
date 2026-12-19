@@ -1827,7 +1827,8 @@ namespace Deck.UI
         /// Le Jugement et les événements complotistes (11 décembre) : lot R, mêmes contrôles que le lot L (fichiers, horloges, lieu à l'écran,
         /// une capture par lieu dans ArtDirection/scenes/unity_<id>.png), puis un vrai clic sur le bouton « AGARTHA » de l'ascenseur.
         private static readonly string[] ComplotsIds = { "jugement", "mur_glace", "agartha", "pole", "ile", "reptiliens", "terre_plate", "illuminati",
-            "trainees", "lune", "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers" };
+            "trainees", "lune", "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers",
+            "karaoke", "loch", "finlande", "bug2000", "dahu", "pilule" };   // les six Curiosités (19 décembre)
 
         private IEnumerator LotComplots(int me) => LotLieux(me, ComplotsIds, "agartha");
 
