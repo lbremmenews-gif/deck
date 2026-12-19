@@ -3920,7 +3920,7 @@ namespace Deck.UI
             SaveBytes(Path.Combine(_dir, file), tex.EncodeToPNG()); Destroy(tex);
         }
 
-        /// <summary>Une fin de partie et son film. way : 0 vu en entier, 1 passé au clic, 2 passé à Échap.</summary>
+        /// <summary>Une fin de partie et son film. way : 0 vu en entier, 1 passé au clic tenu deux secondes, 2 passé à Échap tenu.</summary>
         private IEnumerator EndFilm(int me, string where, int[] seeds, bool atFinal, bool lose, int way)
         {
             string tag = (lose ? "Défaite (" : "Fin (") + where + ")", prefix = lose ? "defaite_" : "fin_", head = lose ? "MELCHISÉDECH L'EMPORTE" : "LES RESTES L'EMPORTENT";
@@ -3990,8 +3990,33 @@ namespace Deck.UI
                 if (n % 8 == 0) levels.Add(at.ToString("0") + " s " + l.ToString("0.000"));
                 if (at >= nextShot) { yield return WindowShot("../defaite/unity_" + where + "_film_" + at.ToString("00") + "s.png"); nextShot += 10f; }
             }
-            if (way == 1) yield return Click(new Vector2(960f, 540f));
-            if (way == 2) yield return Key(UnityEngine.InputSystem.Key.Escape);
+            if (way != 0)
+            {
+                // demande du 19 décembre : un appui bref ne passe plus rien, il faut rester appuyé deux secondes et un rond se remplit
+                string how = way == 1 ? "clic" : "Échap";
+                int done0 = SkipHold.Completed;
+                if (way == 1) yield return Click(new Vector2(960f, 540f)); else yield return Key(UnityEngine.InputSystem.Key.Escape);
+                yield return new WaitForSecondsRealtime(0.6f);
+                bool shortSkips = !FilmPlayer.Hushing; float left = SkipHold.LastProgress;
+                Check(!shortSkips, tag + " : un " + how + " bref ne passe pas le film");
+                if (!shortSkips)
+                {
+                    Check(left <= 0.02f, tag + " : relâché, le rond se vide (" + left.ToString("0.00") + ")");
+                    float h0 = Time.realtimeSinceStartup, ringMid = -1f;
+                    if (way == 1) SendMouse(new Vector2(960f, 540f), true, false); else InputSystem.QueueStateEvent(_kb, new KeyboardState(UnityEngine.InputSystem.Key.Escape));
+                    while (FilmPlayer.Hushing && Time.realtimeSinceStartup - h0 < 4f)
+                    {
+                        if (ringMid < 0f && Time.realtimeSinceStartup - h0 >= 1.1f) { ringMid = SkipHold.LastProgress; yield return WindowShot("../defaite/unity_" + where + "_passer_rond.png"); }
+                        else yield return null;
+                    }
+                    float held = Time.realtimeSinceStartup - h0;
+                    if (way == 1) SendMouse(new Vector2(960f, 540f), false, false); else InputSystem.QueueStateEvent(_kb, new KeyboardState());
+                    yield return Frames(3);
+                    Check(!FilmPlayer.Hushing && held >= SkipHold.Seconds - 0.2f && held <= SkipHold.Seconds + 0.8f && SkipHold.Completed == done0 + 1,
+                        tag + " : " + how + " tenu, le film passe au bout de deux secondes (" + held.ToString("0.00") + " s, " + (SkipHold.Completed - done0) + " appui long)");
+                    Check(ringMid > 0.35f && ringMid < 0.85f, tag + " : le rond se remplit pendant l'appui (à mi-chemin : " + ringMid.ToString("0.00") + ")");
+                }
+            }
             for (float w = 0f; FilmPlayer.Hushing && w < 2f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
             float took = Time.realtimeSinceStartup - start;
             Debug.Log("[CLIC] lot G : " + where + ", niveaux du film : " + string.Join(" · ", levels));
@@ -3999,7 +4024,7 @@ namespace Deck.UI
             Check(clash == 0, tag + " : ni jingle ni musique du jeu pendant le film (" + clash + " / " + n + " mesures)");
             Check(Sfx.Played == sfx0, tag + " : aucun bruitage pendant le film (" + (Sfx.Played - sfx0) + (Sfx.Played != sfx0 ? " ; derniers joués : " + string.Join(", ", Sfx.Recent) : "") + ")");
             Check(banner == 0, tag + " : pas de bandeau dessous pendant le film (" + banner + " / " + n + ")");
-            Check(!FilmPlayer.Hushing, tag + " : le film " + (way == 0 ? "va au bout" : way == 1 ? "se passe au clic" : "se passe à Échap") + " (" + took.ToString("0.0") + " s)");
+            Check(!FilmPlayer.Hushing, tag + " : le film " + (way == 0 ? "va au bout" : way == 1 ? "se passe au clic tenu" : "se passe à Échap tenu") + " (" + took.ToString("0.0") + " s)");
             for (float w = 0f; FilmPlayer.Playing && w < 3f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
             yield return new WaitForSecondsRealtime(1f);
             Check(TextOn(head), tag + " : le bandeau « " + head + " » vient après le film");

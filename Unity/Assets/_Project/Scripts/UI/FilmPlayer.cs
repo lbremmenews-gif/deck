@@ -14,7 +14,7 @@ namespace Deck.UI
     /// Les films dessinés du jeu (demandes de Loïc des 9 et 10 décembre ; atelier : Docs/maquette-vfx/cinematiques) :
     /// l'intro muette après la désignation du possédé, la fusion au début du combat final, la fin quand les Restes battent
     /// Melchisédech, la Révélation en plein combat. Le passage d'un étage à l'autre (12 décembre) : la page du Livre se tourne. Un MP4 par version (H.264 1080p, son dedans) dans StreamingAssets/Cinematiques,
-    /// lu plein écran par-dessus tout le jeu. On le passe après 2 s (clic, Échap, Espace, Entrée, toucher).
+    /// lu plein écran par-dessus tout le jeu. On le passe en restant appuyé 2 s (clic, Échap, Espace, Entrée, toucher), après les 2 premières secondes.
     /// Pendant un film, la musique du jeu est en pause (elle reprend où elle était), les bruitages et le Lecteur se taisent,
     /// les robots et le décompte de la boule attendent.
     /// Tout ce qui cloche (fichier absent, illisible, vidéo bloquée) rend la main au jeu : un film ne bloque jamais une partie.
@@ -111,6 +111,7 @@ namespace Deck.UI
         private CanvasGroup _group;
         private RawImage _image;
         private GameObject _hint;
+        private readonly SkipHold _skip = new SkipHold();
         private VideoPlayer _vp;
         private AudioSource _audio;
         private RenderTexture _rt;
@@ -157,13 +158,17 @@ namespace Deck.UI
             fit.aspectRatio = 16f / 9f;
 
             RectTransform tag = UiKit.Rect("Passer", transform);
-            UiKit.Anchor(tag, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-330, 18), new Vector2(-24, 58));
+            UiKit.Anchor(tag, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-470, 18), new Vector2(-24, 58));
             var tagImg = tag.gameObject.AddComponent<Image>();
             tagImg.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.6f);
             tagImg.raycastTarget = false;
-            TextMeshProUGUI t = UiKit.Text(tag, "clic ou Échap pour passer", 20, UiKit.Cream, FontStyles.Italic);
+            // le rond à gauche se remplit tant qu'on reste appuyé ; la consigne à sa droite
+            _skip.AttachRing(tag, 26f, 20f, 28f, UiKit.Cream);
+            TextMeshProUGUI t = UiKit.Text(tag, SkipHold.Hint, 20, UiKit.Cream, FontStyles.Italic);
             t.alignment = TextAlignmentOptions.Center;
-            UiKit.Stretch(t.rectTransform);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 20;
+            UiKit.Anchor(t.rectTransform, Vector2.zero, Vector2.one, new Vector2(50, 0), new Vector2(-10, 0));
             _hint = tag.gameObject;
             _hint.SetActive(false);
 
@@ -207,6 +212,7 @@ namespace Deck.UI
             _image.texture = _rt;
             _image.enabled = false;
             _hint.SetActive(false);
+            _skip.Reset();
             _group.alpha = 0f;
             _group.blocksRaycasts = true;
             _canvas.enabled = true;
@@ -265,7 +271,8 @@ namespace Deck.UI
                     if (_length > 0f && _clock > _length + 6f) { Finish("trop long"); break; }
                     bool canSkip = _clock >= SkipDelay;
                     if (_hint.activeSelf != canSkip) _hint.SetActive(canSkip);
-                    if (canSkip && SkipPressed()) Finish("passé");
+                    // rester appuyé deux secondes (clic, Espace, Entrée, Échap) : le rond se remplit, puis le film passe
+                    if (_skip.Tick(dt, canSkip)) Finish("passé");
                     break;
                 }
                 case State.Fading:
@@ -276,16 +283,6 @@ namespace Deck.UI
             }
         }
 
-        private static bool SkipPressed()
-        {
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            var touch = UnityEngine.InputSystem.Touchscreen.current;
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame) return true;
-            if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) return true;
-            return touch != null && touch.primaryTouch.press.wasPressedThisFrame;
-        }
-
         /// <summary>Le film s'arrête (fin, passé, erreur) : fondu de sortie, et l'écran suivant se dessine dessous.</summary>
         private void Finish(string why)
         {
@@ -293,6 +290,7 @@ namespace Deck.UI
             _state = State.Fading;
             Debug.Log("[FILM] fin" + (why != null ? " (" + why + ")" : "") + " : " + _name);
             _hint.SetActive(false);
+            _skip.Reset();
             Action done = _onDone;
             _onDone = null;
             try { done?.Invoke(); }

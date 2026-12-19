@@ -8,7 +8,7 @@ namespace Deck.UI
     /// <summary>
     /// Entracte entre deux combats, dans la DA de l'ange aux yeux (shader Deck/AngelEyes) :
     /// sur le papier, les ailes au fusain s'ouvrent, les roues bordées d'yeux tournent, l'œil central s'ouvre et fixe le joueur,
-    /// puis le nom du combat s'écrit à l'encre. Environ 5 s, par pas de 1/12 s ; un clic ou Échap passe (après 0,8 s).
+    /// puis le nom du combat s'écrit à l'encre. Environ 5 s, par pas de 1/12 s ; on le passe en restant appuyé 2 s (clic, Espace, Entrée, Échap).
     /// </summary>
     public sealed class EntracteCinematic : MonoBehaviour
     {
@@ -23,6 +23,7 @@ namespace Deck.UI
         private Material _mat;
         private CanvasGroup _group;
         private TextMeshProUGUI _over, _title, _hint;
+        private readonly SkipHold _skip = new SkipHold();
         private string _titleText = "";
         private bool _done;
 
@@ -64,9 +65,18 @@ namespace Deck.UI
             _over = Label(root, art, over, 26, false, 0.13f, 9f);
             _title = Label(root, art, "", 54, true, 0.07f, 14f);
             _titleText = title ?? "";
-            _hint = Label(root, art, "clic ou Échap pour passer", 18, false, 0.035f, 0f);
+            _hint = Label(root, art, SkipHold.Hint, 18, false, 0.035f, 0f);
             _hint.fontStyle = FontStyles.Italic;
             _hint.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.6f);
+            // le rond qui se remplit tant qu'on reste appuyé : à gauche de la consigne, sur sa ligne (il vit avec elle ;
+            // au-dessus il toucherait le titre)
+            float hintW = _hint.GetPreferredValues(SkipHold.Hint).x;
+            RectTransform ringBox = UiKit.Rect("Rond", _hint.rectTransform);
+            ringBox.anchorMin = ringBox.anchorMax = new Vector2(0.5f, 0.5f);
+            ringBox.pivot = new Vector2(0.5f, 0.5f);
+            ringBox.sizeDelta = new Vector2(32f, 32f);
+            ringBox.anchoredPosition = new Vector2(-(hintW * 0.5f + 26f), 0f);
+            _skip.AttachRing(ringBox, 16f, 16f, 24f, new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.75f));
             _over.alpha = 0f;
             _hint.gameObject.SetActive(false);
             Apply();
@@ -95,14 +105,8 @@ namespace Deck.UI
         {
             if (_done || Frozen) return;
             Elapsed += Time.unscaledDeltaTime;
-            if (Elapsed >= SkipDelay)
-            {
-                var mouse = UnityEngine.InputSystem.Mouse.current;
-                var kb = UnityEngine.InputSystem.Keyboard.current;
-                var touch = UnityEngine.InputSystem.Touchscreen.current;
-                if ((mouse != null && mouse.leftButton.wasPressedThisFrame) || (kb != null && kb.escapeKey.wasPressedThisFrame)
-                    || (touch != null && touch.primaryTouch.press.wasPressedThisFrame)) { Finish(); return; }
-            }
+            // rester appuyé deux secondes (clic, Espace, Entrée, Échap) : le rond se remplit, puis l'entracte passe
+            if (_skip.Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f), Elapsed >= SkipDelay)) { Finish(); return; }
             if (Elapsed >= Duration) { Finish(); return; }
             Apply();
         }

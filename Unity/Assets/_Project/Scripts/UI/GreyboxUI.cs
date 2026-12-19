@@ -474,6 +474,7 @@ namespace Deck.UI
         private Deck.Vfx.PossessionCinematic _cinemaPlayer;
         private Material _cinemaMat;
         private TextMeshProUGUI _cinemaHint;
+        private SkipHold _cinemaSkip;
 
         public bool CinematicPlaying => _cinema == CinemaState.Playing;
         /// <summary>Pour les essais : l'écran du rôle (« le sort est tombé sur toi ») est à l'écran.</summary>
@@ -548,9 +549,13 @@ namespace Deck.UI
             }
             else _cinemaPlayer.Show(Mathf.Max(frozenAt, 0f), plan.Chosen, traitor);
 
-            _cinemaHint = UiKit.Text(_cinemaLayer, "clic ou Échap pour passer", 20, UiKit.Ink, FontStyles.Italic);
-            _cinemaHint.alignment = TextAlignmentOptions.BottomRight;
+            _cinemaHint = UiKit.Text(_cinemaLayer, SkipHold.Hint, 20, UiKit.Ink, FontStyles.Italic);
+            _cinemaHint.alignment = TextAlignmentOptions.MidlineRight;
+            _cinemaHint.textWrappingMode = TextWrappingModes.NoWrap;
             UiKit.Anchor(_cinemaHint.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-420, 18), new Vector2(-24, 52));
+            // le rond qui se remplit tant qu'on reste appuyé, à gauche de la consigne (il vit et meurt avec elle)
+            _cinemaSkip = new SkipHold();
+            _cinemaSkip.AttachRing(_cinemaHint.rectTransform, -22f, 17f, 28f, UiKit.Ink);
             _cinemaHint.gameObject.SetActive(!play && frozenAt >= CinematicSkipDelay);
             Redraw();
         }
@@ -622,12 +627,8 @@ namespace Deck.UI
             bool canSkip = _cinemaPlayer.Elapsed >= CinematicSkipDelay;
             if (_cinemaHint != null && _cinemaHint.gameObject.activeSelf != canSkip) _cinemaHint.gameObject.SetActive(canSkip);
             if (!canSkip || !_cinemaPlayer.IsPlaying) return;
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            bool skip = (mouse != null && mouse.leftButton.wasPressedThisFrame) || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame);
-            var touch = UnityEngine.InputSystem.Touchscreen.current;
-            if (touch != null && touch.primaryTouch.press.wasPressedThisFrame) skip = true;
-            if (skip) _cinemaPlayer.Stop();
+            // rester appuyé deux secondes (clic, Espace, Entrée, Échap) : le rond se remplit, puis la cinématique passe
+            if (_cinemaSkip != null && _cinemaSkip.Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f), true)) _cinemaPlayer.Stop();
         }
 
         // ------------------------------------------------------------ entracte entre les combats (l'ange aux yeux)
@@ -662,6 +663,7 @@ namespace Deck.UI
             _cinemaMat = null;
             _cinemaPlayer = null;
             _cinemaHint = null;
+            _cinemaSkip = null;
             if (!finished) return;
             _cinema = CinemaState.Done;
             Debug.Log("[CINEMATIQUE] fin");
