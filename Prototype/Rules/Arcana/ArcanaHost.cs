@@ -292,7 +292,7 @@ namespace Deck.Rules.Arcana
             {
                 case MoveOp.Shell:
                     title = "Armure et Piquants";
-                    return name + " va gagner " + m.Amount + " d'Armure et " + m.Extra + " Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend " + Dmg(m.Extra) + " à son auteur (l'Armure encaisse d'abord) : gardez les pluies de petits coups pour plus tard.";
+                    return name + " va gagner " + m.Amount + " d'Armure et " + m.Extra + " Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend " + Dmg(m.Extra) + " à son auteur.";
                 case MoveOp.Anvil:
                     title = "Attaque et Force";
                     return name + " va frapper " + who + " : " + Dmg(amount) + ". L'Armure encaisse d'abord. Puis il gagne " + m.Extra + " de Force pour tout le combat.";
@@ -301,7 +301,7 @@ namespace Deck.Rules.Arcana
                     return name + " va frapper " + who + " : " + Dmg(amount) + ". Le coup est doublé si " + who + " n'a aucune Armure quand il tombe : même un peu d'Armure le ramène à " + FoeHit(f, m.Amount) + ".";
                 case MoveOp.Steal:
                     title = "Vol d'Armure";
-                    return name + " va prendre toute l'Armure de " + who + " juste avant ses autres coups, et la garder pour lui. L'Armure que " + who + " gagne ce tour est perdue : un allié peut se mettre devant lui.";
+                    return name + " va prendre toute l'Armure de " + who + " avant ses autres coups, et la garder.";
                 case MoveOp.Pawn:
                     title = "Gage";
                     return name + " va prendre un Gage de " + m.Amount + " sur " + who + " : dès que ses PV descendent à son Gage, il tombe. Les Gages s'ajoutent.";
@@ -310,16 +310,16 @@ namespace Deck.Rules.Arcana
                     return name + " va retirer " + m.Amount + " d'Armure à chaque héros, juste avant les coups posés après cette carte.";
                 case MoveOp.Scorch:
                     title = "Brûlures";
-                    return name + " va poser " + m.Amount + " Brûlures sur chaque héros : à la fin de son tour, un héros prend autant de dégâts que ses Brûlures (l'Armure encaisse d'abord), puis elles baissent de 1.";
+                    return name + " va poser " + m.Amount + " Brûlures sur chaque héros : en fin de tour, 1 dégât par Brûlure, puis elles baissent de 1.";
                 case MoveOp.Bellows:
                     title = "Soufflet";
                     return name + " va doubler les Brûlures de chaque héros.";
                 case MoveOp.DarkBubble:
                     title = "Bulle";
-                    return name + " va souffler une bulle de " + amount + " au-dessus de " + who + ". Elle n'éclate pas tout de suite : elle tombera sur lui à la fin de son prochain tour. Il a un tour pour préparer son Armure.";
+                    return name + " va souffler une bulle de " + amount + " au-dessus de " + who + " : elle éclatera sur lui à la fin de son prochain tour.";
                 case MoveOp.Eel:
                     title = "Glissant";
-                    return name + " va devenir Glissant : les " + m.Amount + " prochaines Attaques contre lui passeront à côté, quelle que soit leur force. Usez-les avec vos plus petits coups.";
+                    return name + " va devenir Glissant : les " + m.Amount + " prochaines Attaques contre lui passeront à côté.";
                 case MoveOp.Hunt:
                     title = "Proie";
                     return name + " va faire de " + who + " sa Proie : chacun de ses coups lui fera +" + m.Amount + " dégâts, jusqu'à ce qu'il en choisisse une autre.";
@@ -328,10 +328,10 @@ namespace Deck.Rules.Arcana
                     return name + " va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.";
                 case MoveOp.Glare:
                     title = "L'Œil qui frappe";
-                    return name + " a ouvert l'Œil qui frappe sur " + who + " : ce tour-ci, ses coups et ceux de ses anges lui font " + (B.EvilEyePercent == 100 ? "double dégâts" : B.EvilEyePercent + " % de dégâts en plus") + ". Protégez-le.";
+                    return name + " a ouvert l'Œil qui frappe sur " + who + " : ce tour-ci, ses coups et ceux de ses anges lui font " + (B.EvilEyePercent == 100 ? "double dégâts" : B.EvilEyePercent + " % de dégâts en plus") + ".";
                 case MoveOp.Mend:
                     title = "L'Œil qui réveille";
-                    return name + " va ouvrir l'Œil qui réveille après votre tour : lui, ou l'ange le plus blessé à ses côtés, regagnera " + m.Amount + " % de la vie qu'il a perdue. Frappez fort avant.";
+                    return name + " va ouvrir l'Œil qui réveille après votre tour : lui, ou son ange le plus blessé, regagnera " + m.Amount + " % de la vie perdue.";
                 default: return null;
             }
         }

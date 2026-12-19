@@ -62,8 +62,8 @@ namespace Deck.UI
             Image hit = Img(box, "__aucun", "Zone de la Suite");
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0f);
             PlaceTL(hit.rectTransform, 476f, 388f, 76f, 152f);
-            TipOnText(hit.rectTransform, "La Suite présidentielle", "Tout au bout du couloir, Napoléon vend la place de Chef de l'étage : " + s.price
-                + " pièces. Toute la table saura qui l'a achetée ; le Chef déchu touche " + s.share + " pièces.");
+            TipOnText(hit.rectTransform, "La Suite présidentielle", "Napoléon vend la place de Chef de l'étage : " + s.price
+                + " pièces. La table saura qui ; le Chef déchu touche " + s.share + " pièces.");
             if (!f.hotel.ready)
             {
                 MakeClickable(hit, () =>
@@ -213,11 +213,11 @@ namespace Deck.UI
         /// <summary>Ce que fait la couronne, pour moi, en deux phrases sans jargon.</summary>
         private static string SuiteExplain(F.SuiteV s)
         {
-            if (s.boughtHere) return "Tu es Chef de l'étage, jusqu'à la Porte (un Conclave peut encore te faire tomber). En revenant sur la carte, toute la table saura que tu l'as achetée.";
+            if (s.boughtHere) return "Tu es Chef de l'étage, jusqu'à la Porte. La table saura que tu l'as achetée.";
             if (s.deposedMe) return "Ta place de Chef est vendue. Ton parachute doré, " + s.share + " pièces, est dans ta bourse.";
             if (s.isChief) return "C'est ta place qu'il vend. Si quelqu'un pose " + s.price + " pièces, il devient Chef à ta place, et tu touches " + s.share + " pièces.";
             if (s.sold) return "La couronne est déjà partie à ce passage : une seule par hôtel.";
-            return "Paie " + s.price + " pièces : tu deviens Chef de l'étage tout de suite, jusqu'à la Porte. L'ancien Chef touche " + s.share + " pièces. Toute la table saura que c'est toi.";
+            return "Paie " + s.price + " pièces : tu deviens Chef de l'étage, jusqu'à la Porte. L'ancien Chef touche " + s.share + " pièces. La table saura que c'est toi.";
         }
 
         /// <summary>Premier clic : « vraiment ? » ; second clic dans les 4 secondes : la couronne, et l'achat part chez l'hôte.</summary>

@@ -604,7 +604,7 @@ namespace Deck.UI
             PaperBack(_phase);
             _clueRoom = SceneBack(_phase, "chambre_depositions");
             if (_clueRoom) DepositionToys();
-            ClueTitle(_phase, "Les dépositions", "Chacun pose un billet face cachée devant sa carte : une fiche de son carnet, une qu'il écrit lui-même, ou rien. Ils se retournent tous ensemble.", "", "");
+            ClueTitle(_phase, "Les dépositions", "Chacun pose un billet face cachée : une fiche de son carnet, une qu'il écrit, ou rien. Tous se retournent ensemble.", "", "");
             bool writingPick = _writing && _writeKind == 1 && _cluePick.Count < 2;
             HeroRow(_phase, f, me, writingPick ? (p => { if (!_cluePick.Contains(p)) _cluePick.Add(p); RedrawFlow(); }) : (Action<int>)null,
                 _writing ? _cluePick : null, _writing, writingPick && _writeKind == 1 && f.playerCount > 3 ? (Func<int, bool>)(p => p != me) : null, "Tribunal/depositions");

@@ -49,9 +49,9 @@ namespace Deck.UI
             if (rack == null) return;
             DebugEnvHall = true;
             string tip = e.sent
-                ? "Ton enveloppe est partie à ce passage : " + e.sentAmount + " pièces sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + ". Personne ne saura qu'elle vient de toi."
-                : "Glisse une enveloppe sous la porte d'un autre joueur : 25, 50 ou 100 pièces, une fois par passage. Il l'apprend à l'oreille, sans ton nom ; "
-                  + "en repartant, toute la table lira qui a reçu combien, jamais de qui.";
+                ? "Ton enveloppe est partie à ce passage : " + e.sentAmount + " pièces sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + ". Personne ne saura de qui."
+                : "Glisse 25, 50 ou 100 pièces sous la porte d'un autre, une fois par passage. Il ne saura pas de qui ; "
+                  + "la table lira qui a reçu combien.";
             if (e.received > 0) tip += " Cette nuit, une enveloppe a glissé sous TA porte : " + e.received + " pièces. Tu ne sais pas de qui.";
             TipOnText(rack.rectTransform, "Le courrier du Carole Hotel", tip);
             if (!f.hotel.ready)
@@ -254,7 +254,7 @@ namespace Deck.UI
             if (e.sent) return "Ton enveloppe a glissé sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + " : " + e.sentAmount + " pièces. Personne ne saura qu'elle vient de toi." + got;
             if (f.hotel.ready) return "Tu repars : plus d'enveloppe à ce passage." + got;
             if (!e.canSend) return "Il faut au moins " + (e.amounts.Count > 0 ? e.amounts[0] : 25) + " pièces pour remplir une enveloppe. Tu en as " + gold + "." + got;
-            return "Choisis une porte et une somme : l'enveloppe part tout de suite. Celui qui la reçoit l'apprend à l'oreille, sans ton nom. En repartant, toute la table lira qui a reçu combien, jamais de qui." + got;
+            return "Choisis une porte et une somme : l'enveloppe part tout de suite. La table saura qui a reçu combien, jamais de qui." + got;
         }
 
         /// <summary>Un clic : l'enveloppe part chez l'hôte (IntentKind.Envelope, a = le siège, b = l'index de la somme) et file sous la porte.</summary>

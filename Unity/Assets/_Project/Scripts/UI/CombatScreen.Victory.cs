@@ -128,7 +128,7 @@ namespace Deck.UI
             Image heart = Img(_phase, "picto_coeur", "Vie de la table");
             Place(heart.rectTransform, 408, 122, 36, 36);
             heart.raycastTarget = true;
-            const string lifeTip = "Les points de vie de tous les héros réunis. La vie perdue ne revient pas après un combat : seulement au Carole Hotel, par une fiole ou un événement. Une exception : la moitié des PV que tes propres cartes t'ont coûtés te revient si le combat est gagné.";
+            const string lifeTip = "Les PV de tous les héros réunis. La vie perdue ne revient qu'au Carole Hotel, par une fiole ou un événement. Exception : la moitié des PV coûtés par tes propres cartes revient si le combat est gagné.";
             TipOnText(heart.rectTransform, "La vie de la table", lifeTip);
             TextMeshProUGUI life = Txt(_phase, hp + " / " + hpMax, 26, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(life.rectTransform, 434, 94, 190, 34);
@@ -148,7 +148,7 @@ namespace Deck.UI
             }
             string bled = BledLine(f, r, me);
             DebugVictoryBled = bled;
-            TextMeshProUGUI flavour = Txt(_phase, bled.Length > 0 ? bled : "Les anges retombent en papier. La vie perdue ne revient pas : seulement au Carole Hotel, par une fiole ou un événement.", 21, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI flavour = Txt(_phase, bled.Length > 0 ? bled : "Les anges retombent en papier. La vie perdue ne revient qu'au Carole Hotel.", 21, UiKit.Ink, false, TextAlignmentOptions.Center);
             flavour.textWrappingMode = TextWrappingModes.NoWrap;
             flavour.fontStyle = FontStyles.Italic;
             flavour.enableAutoSizing = true; flavour.fontSizeMin = 15; flavour.fontSizeMax = 21;

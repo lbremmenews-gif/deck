@@ -198,7 +198,7 @@ namespace Deck.UI
             bool room = SceneBack(_phase, "salle_tribunal");
             if (room) TribunalToys();
             BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 262, 560, 310, 484, 1.2f);
-            ClueTitle(_phase, "Le tribunal", "Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche sous la porte. Le vote est secret.", "", "");
+            ClueTitle(_phase, "Le tribunal", "Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.", "", "");
             BallotLine(tr.votedCount, f.playerCount, 286f);
             var cand = tr.candidates.ToDictionary(o => o.index, o => o.allowed);
             VoteCards(f, me, "tribunal", p => cand.TryGetValue(p, out bool a) && a, tr.myVote, p => PlayFlow(FK.Accuse, p),

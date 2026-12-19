@@ -319,7 +319,7 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Place(t.rectTransform, 960, 188, 1300, 76);
             Gothic(t, "Le tableau d'enquête");
-            TextMeshProUGUI st = Txt(_popup, "Clic gauche sur une carte : tu notes pour toi seul que tu l'écartes. Clic droit : tu épingles ton soupçon, tout le monde le voit.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI st = Txt(_popup, "Clic gauche : tu l'écartes, pour toi seul. Clic droit : tu épingles ton soupçon, vu de tous.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
             st.fontStyle = FontStyles.Italic;
             Place(st.rectTransform, 960, 246, 1500, 34);
             TextMeshProUGUI esc = Txt(_popup, "Échap : refermer", 22, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);

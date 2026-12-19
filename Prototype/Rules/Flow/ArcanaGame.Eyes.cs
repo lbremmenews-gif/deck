@@ -44,20 +44,19 @@ namespace Deck.Rules.Flow
         {
             switch (id)
             {
-                case ArcanaRun.EyeFrappe: return "En combat. Ce tour-ci, les anges font " + (Cat.Balance.EvilEyePercent == 100 ? "double dégâts" : Cat.Balance.EvilEyePercent + " % de dégâts en plus") + " au héros choisi. Toute la table le voit, personne ne sait qui l'a voulu.";
+                case ArcanaRun.EyeFrappe: return "En combat. Ce tour-ci, les anges font " + (Cat.Balance.EvilEyePercent == 100 ? "double dégâts" : Cat.Balance.EvilEyePercent + " % de dégâts en plus") + " au héros choisi. La table le voit, sans savoir qui l'a voulu.";
                 case ArcanaRun.EyeReveil: return "En combat. Un ange au choix regagne " + (Cat.Balance.WakePercent == 50 ? "la moitié" : Cat.Balance.WakePercent + " %") + " de la vie qu'il a perdue.";
-                case ArcanaRun.EyePiege: return "Sur la carte. Une case voisine devient un piège : un combat y gagne un ange majeur, un mystère ou le Trésor y est gâché. La table voit toujours l'ancienne case.";
+                case ArcanaRun.EyePiege: return "Sur la carte. Une case voisine est piégée : un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.";
             }
             return "";
         }
 
         /// Les règles du possédé, en une page (sa page noire, la Collection).
         public string EyesRules() =>
-            "Tu as les trois yeux de Melchisédech, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
-            + "La table voit ce que fait un œil, jamais qui l'a ouvert. Un œil pas ouvert avant la Porte est perdu pour cet étage. "
-            + "Démasqué, tu coûtes un œil à Melchisédech, pour toujours ; si la table condamne un innocent, il le retrouve. "
-            + "Une fois dans la partie, sur la carte, tu peux déplacer la Porte de l'étage. "
-            + "Au dernier combat, Melchisédech ouvre une dernière fois les yeux qui lui restent.";
+            "Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
+            + "La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. "
+            + "Démasqué, tu coûtes un œil à Melchisédech ; si un innocent est condamné, il le retrouve. "
+            + "Une fois par partie, tu peux déplacer la Porte.";
 
         private bool EyesOn => Run.Eyes;
         /// Pour les mesures : yeux de combat gardés fermés par le silence.
@@ -84,15 +83,15 @@ namespace Deck.Rules.Flow
             ("S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). ", ""),
             ("et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.", "et la table ne sait pas pourquoi. Le malus ne désigne donc personne."),
             ("Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme", "Possédé, il peut le trouver « vide », et comme"),
-            ("chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech", "si quelqu'un signe, un œil de Melchisédech déjà ouvert se rouvre"),
+            ("chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech", "si quelqu'un signe, un œil de Melchisédech se rouvre"),
             ("Lâcher coûte de la Dîme au possédé, et un honnête", "Le possédé peut lâcher exprès, et un honnête"),
             (" (1 Dîme)", ""),
-            ("La Dîme monte de 1.", "Un œil de Melchisédech déjà ouvert se rouvre."),
-            ("la Dîme monte de 1", "un œil de Melchisédech déjà ouvert se rouvre"),
+            ("La Dîme monte de 1.", "Un œil de Melchisédech se rouvre."),
+            ("la Dîme monte de 1", "un œil de Melchisédech se rouvre"),
             ("Opprobre, et la Dîme monte.", "Opprobre, et Melchisédech retrouve un œil."),
             ("Un innocent ? Il est maudit, et la Dîme monte.", "Un innocent ? Il est maudit, et Melchisédech retrouve un œil."),
-            ("et la Dîme monte.", "et un œil de Melchisédech déjà ouvert se rouvre."),
-            ("la Dîme monte", "un œil de Melchisédech déjà ouvert se rouvre"),
+            ("et la Dîme monte.", "et un œil de Melchisédech se rouvre."),
+            ("la Dîme monte", "un œil de Melchisédech se rouvre"),
         };
 
         /// Un événement (du catalogue, ou la zone secrète fabriquée à la volée) : plus un mot sur la Dîme, qui n'existe plus avec les yeux.
@@ -192,8 +191,8 @@ namespace Deck.Rules.Flow
         /// Le coup « Déplacer la Porte » (IntentKind.Coup, a = CoupDoor, sans case : b est ignoré), et son id dans la page noire et le Murmure.
         public const int CoupDoor = 4, DoorMoveId = 3;
         public const string DoorMoveName = "Déplacer la Porte";
-        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois dans la partie. La Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. "
-            + (chiefPerFloor ? "Toutes les annonces tombent, et le Chef doit relire la boule." : "Toutes les annonces tombent et on élit un nouveau Chef.") + " Toute la table le voit, personne ne sait qui l'a voulu.";
+        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois dans la partie. La Porte part loin d'ici, sur une case jamais vue. "
+            + (chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " La table le voit, sans savoir qui.";
         /// Pour le simulateur : Portes déplacées par le possédé, distance de la table à la Porte juste avant et juste après (sommes), par étage.
         public int DoorMoves, DoorMoveDistBefore, DoorMoveDistAfter;
         public readonly int[] DoorMoveFloors = new int[8];

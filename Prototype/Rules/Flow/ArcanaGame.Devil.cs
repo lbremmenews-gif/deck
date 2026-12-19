@@ -83,11 +83,11 @@ namespace Deck.Rules.Flow
         public static readonly string[] PactLines =
         {
             "Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.",
-            "Il a payé pour porter Melchisédech à la place du possédé. L'ancien possédé est délivré : il redevient l'un des vôtres.",
+            "Il a payé pour porter Melchisédech. L'ancien possédé est délivré.",
             "Personne ne sait qui a signé, ni qui a été délivré. À vous de le trouver.",
         };
         /// La ligne de l'avis quand la Porte de l'étage est partie ailleurs (sur la grande carte) ; la suivante dit ce que devient le Chef (ChiefAfterDoor).
-        public const string PactDoorLine = "La Porte de l'étage a changé de place : ce que l'ancien possédé savait d'elle ne vaut plus rien, les annonces d'avant non plus.";
+        public const string PactDoorLine = "La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.";
         /// Les Portes déplacées par un pacte (pour le Sim et les tests).
         public int DevilDoorMoves { get; private set; }
 
@@ -144,8 +144,8 @@ namespace Deck.Rules.Flow
             DevilDeals.Add((p, seller));
             // l'acheteur : le film de son pacte, puis la possession et son rôle ; l'ancien possédé : un murmure, tout de suite (ses écrans changent)
             _events.Add(new FlowEvent { kind = PactSignFilm, text = "", vis = 1, forPlayer = p, target = p });
-            Say("possession", "Tu signes. Le Diable souffle sur l'encre, et Melchisédech entre en toi. Tu as payé. En quittant l'hôtel, la table apprendra que quelqu'un a signé : jamais qui.", 1, p, "possession_traitre");
-            Say("diable", "Pssst… Le Diable a vendu ta place. Melchisédech est sorti de toi : quelqu'un d'autre a payé pour le porter. Tu restes avec ton deck, tes reliques et tes fioles. Sous ta porte, ta part du marché : " + Devil.Share + " pièces.", 1, seller, "diable_vendu");
+            Say("possession", "Tu signes. Melchisédech entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.", 1, p, "possession_traitre");
+            Say("diable", "Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part : " + Devil.Share + " pièces.", 1, seller, "diable_vendu");
             return true;
         }
 
@@ -164,7 +164,7 @@ namespace Deck.Rules.Flow
             Info("Le pacte", moved ? PactLines.Concat(new[] { PactDoorLine, DoorChiefLine }) : PactLines, "pacte");
             _gPrivate = new string[N];
             if (_devilBuyer >= 0 && _devilBuyer < N) _gPrivate[_devilBuyer] = moved
-                ? "C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte. Sers-le sans te montrer."
+                ? "C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte."
                 : "C'est toi qui as signé. Melchisédech est en toi : sers-le sans te montrer.";
             if (_devilSeller >= 0 && _devilSeller < N) _gPrivate[_devilSeller] = "C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : " + Devil.Share + " pièces.";
             return true;
@@ -202,12 +202,12 @@ namespace Deck.Rules.Flow
             d.boughtHere = seat == _devilBuyer && _devilSoldThisVisit;
             d.missing = Math.Max(0, Devil.Price - me.Gold);
             d.canSign = !d.possessed && d.missing == 0 && !d.turnedAway && !_hotelReady[seat];
-            d.line = d.boughtHere ? "« Marché conclu. Je ne reprends rien, je ne rends rien. Personne ne saura, sauf celui qui a dormi à ta place. »"
-                : d.soldMe ? "« Ne fais pas cette tête. Ta place, je l'ai vendue. Ta part est sous ta porte : " + Devil.Share + " pièces. Tu es libre. Enfin : tu es comme eux. »"
+            d.line = d.boughtHere ? "« Marché conclu. Je ne reprends rien, je ne rends rien. »"
+                : d.soldMe ? "« Ta place, je l'ai vendue. Ta part : " + Devil.Share + " pièces. Tu es libre. Enfin : comme eux. »"
                 : d.possessed ? "« Toi, tu es déjà à lui. Ta place est à vendre : " + Devil.Price + " pièces. Le premier qui les pose la prend. »"
                 : d.turnedAway ? "« Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »"
-                : d.missing > 0 ? "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces, pas une de moins. Reviens quand tu les auras. Trois yeux au Manchot, peut-être ? »"
-                : "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces. Signe, et c'est toi que Melchisédech habitera. Personne ne le saura. »";
+                : d.missing > 0 ? "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces, pas une de moins. Essaie le Manchot. »"
+                : "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces. Signe, et Melchisédech t'habitera. Personne ne le saura. »";
         }
     }
 }
