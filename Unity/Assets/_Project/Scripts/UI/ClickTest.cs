@@ -56,6 +56,8 @@ namespace Deck.UI
         private Vector2 _pos;
         private MouseButton? _held;
 
+        private bool _grownShot;   // la capture « carte grossie » est faite (une fois par essai)
+
         private void SendMouse(Vector2 stage, bool left, bool right)
         {
             if (!_mouse.enabled) InputSystem.EnableDevice(_mouse); // coupée en arrière-plan : on la rallume (essai seulement)
@@ -4699,6 +4701,17 @@ namespace Deck.UI
                     {
                         PlayerView pv = View(me);
                         if (pv.phase != "Combat" || pv.over) break;
+                        // Loïc, 19 décembre : une carte qui a grossi en main (tours en main, Forge…) écrit son chiffre du moment, en vert
+                        if (!_grownShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.textBase) || !string.IsNullOrEmpty(c.shadowBase)))
+                        {
+                            var gc = pv.flow.combat.hand.First(c => !string.IsNullOrEmpty(c.textBase) || !string.IsNullOrEmpty(c.shadowBase));
+                            yield return new WaitForSecondsRealtime(0.3f);
+                            Check(Screen.DebugGrownFaces > 0, "une carte qui a grossi en main écrit son chiffre du moment en vert (« " + gc.textBase + " » devenu « " + gc.text + " », " + Screen.DebugGrownFaces + " face(s))");
+                            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                            yield return Shot(LotODir + "unity_carte_grossie.png");
+                            _grownShot = true;
+                        }
                         if (!shadowShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.shadowText)))
                         {
                             int si = pv.flow.combat.hand.FindIndex(c => !string.IsNullOrEmpty(c.shadowText));

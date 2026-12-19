@@ -2133,7 +2133,7 @@ namespace Deck.Rules.Flow
                     {
                         index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, baseCost = cv.PrintedCost, costWhy = cv.CostWhy ?? "", playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
-                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", shadowFull = cv.ShadowFull ?? "", atout = d.Rarity == Rarity.Atout,
+                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", shadowFull = cv.ShadowFull ?? "", textBase = cv.TextBase ?? "", shadowBase = cv.ShadowBase ?? "", atout = d.Rarity == Rarity.Atout,
                         breakIn = cv.BreakIn, uses = cv.Uses,
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
                         pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0

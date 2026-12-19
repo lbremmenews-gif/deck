@@ -13,21 +13,22 @@ namespace Deck.UI
     public static class ReleaseNotes
     {
         /// <summary>Le nom de cette bêta : tant que le joueur n'a pas lu ces notes-là, elles s'ouvrent au lancement.</summary>
-        public const string Id = "beta-7-bis";
+        public const string Id = "beta-7-ter";
         public const string Title = "NOTES DE MISE À JOUR";
-        public const string Subtitle = "Bêta 7 bis · 19 décembre";
+        public const string Subtitle = "Bêta 7 ter · 19 décembre";
         /// <summary>Une ligne par changement, courte (une seule ligne à l'écran : 80 caractères au plus), onze au plus.</summary>
         public static readonly string[] Lines =
         {
             "Plus aucun flash blanc pendant les combats.",
-            "La direction se décide de nouveau au vote. Seul le Chef voit la boule.",
-            "Le bouton « Je conteste ! » est retiré.",
+            "La direction se vote de nouveau. « Je conteste ! » est retiré.",
+            "« Où aller ? » : une boussole vivante et quatre écriteaux à cliquer.",
             "Melchisédech ne pose plus de carte face cachée. Les cartes du Hibou changent.",
             "Le Diable de la chambre 145 attend à chaque étage du Carole Hotel.",
             "Les Roues du Trône ont leur animation. Le héros révélé a ses propres coups.",
             "Le Crapaud forge moins vite, et sa Cuirasse protège moins.",
-            "Les textes des événements sont plus courts.",
-            "Les héros débloqués rejoignent la rangée du menu.",
+            "Une carte qui grossit en main écrit son chiffre du moment, en vert.",
+            "Le possédé peut montrer une fiche piégée : une fiche montrée peut mentir.",
+            "Événements plus courts. Les héros débloqués rejoignent la rangée du menu.",
             "Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.",
         };
 

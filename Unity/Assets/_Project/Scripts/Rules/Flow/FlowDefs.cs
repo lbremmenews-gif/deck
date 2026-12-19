@@ -219,6 +219,8 @@ namespace Deck.Rules.Flow
         public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (tampon REFUSÉ, Étiquette…), vide sinon
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
         public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
+        public string textBase = "";    // en main : le texte sans ce que la carte a gagné depuis qu'elle y est (tours en main, Forge, Armure…) ; vide si rien n'a grossi. L'écran écrit en vert les chiffres qui diffèrent de « text »
+        public string shadowBase = "";  // pareil pour shadowFull (Hibou en Ombre)
         public string shadowFull = "";  // main du Hibou en Ombre : le texte entier de la carte tel qu'elle agit (« 7 dégâts à un ange. » à la place de « Un héros gagne 7 Armure. »), à écrire à la place du texte ; vide sinon
         public int cost;
         public bool playable;

@@ -1319,6 +1319,9 @@ namespace Deck.UI
             bool shadowFull = meta != null && !string.IsNullOrEmpty(meta.shadowFull);
             if (shadowFull) text = meta.shadowFull;
             string bodyRich = BoldKeywords(text ?? "");
+            // Loïc, 19 décembre : « les cartes qui stackent, du genre "pour chaque tour passé en main gagne de l'attaque", doivent s'afficher
+            // directement sur la carte » : le chiffre écrit est déjà celui du moment (règles) ; ceux qui ont grossi s'écrivent en vert, en gras
+            if (meta != null) bodyRich = GrownInk(bodyRich, shadowFull ? meta.shadowBase : meta.textBase, text);
             if (_cardTextFont != null && _cardInitialFont != null) bodyRich = WithInitial(bodyRich);
             TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, shadowFull ? ShadowInk : UiKit.Ink, false, TextAlignmentOptions.Center);
             if (_cardTextFont != null) body.font = _cardTextFont;
@@ -1387,6 +1390,24 @@ namespace Deck.UI
         }
 
         /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
+        /// <summary>Pour le test : combien de cartes à l'écran ont un chiffre grossi écrit en vert, et le dernier texte ainsi écrit.</summary>
+        public int DebugGrownFaces;
+        public string DebugGrownText = "";
+        private static readonly System.Text.RegularExpressions.Regex NumberRx = new System.Text.RegularExpressions.Regex(@"\d+", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        /// <summary>Écrit en vert sombre et en gras les nombres du texte qui ont grossi depuis le texte de base (même encre que le coût
+        /// baissé). « rich » : le texte avec ses mots-clés en gras (aucun chiffre dans ses balises) ; « basis » vide : rien n'a grossi.</summary>
+        private string GrownInk(string rich, string basis, string now)
+        {
+            List<int> grown = Deck.Rules.Arcana.ArcanaText.GrownNumbers(basis, now);
+            if (grown.Count == 0 || string.IsNullOrEmpty(rich)) return rich;
+            int n = -1;
+            string hex = ColorUtility.ToHtmlStringRGB(CostDown);
+            string done = NumberRx.Replace(rich, m => { n++; return grown.Contains(n) ? "<b><color=#" + hex + ">" + m.Value + "</color></b>" : m.Value; });
+            DebugGrownFaces++; DebugGrownText = now;
+            return done;
+        }
+
         private static string WithInitial(string rich)
         {
             if (string.IsNullOrEmpty(rich)) return rich;

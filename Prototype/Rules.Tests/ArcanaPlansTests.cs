@@ -422,6 +422,79 @@ namespace Deck.Rules.Tests
             Assert.Equal(0, k.CostOf(h, big));
         }
 
+        // Loïc, 19 décembre : « les cartes qui stackent, du genre "pour chaque tour passé en main gagne de l'attaque", doivent s'afficher
+        // directement sur la carte » : le chiffre écrit est celui que la carte fera, et l'écran sait lequel a grossi
+        [Fact]
+        public void Une_carte_Veille_ecrit_sur_elle_ce_qu_elle_a_gagne_en_main()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou);
+            HeroUnit h = k.Hero(0);
+            h.Energy = 9;
+            FoeUnit f = First(k);
+            int bec = Give(k, 0, "coup_de_bec");
+            CardInst card = h.Hand[bec];
+            CardView fresh = k.ViewFor(0).Heroes[0].Hand[bec];
+            Assert.Equal("Veille. 6 dégâts, +3 par tour passé dans ta main.", fresh.Text);
+            Assert.Null(fresh.TextBase);   // rien n'a grossi : rien à mettre en vert
+            k.Play(0, Give(k, 0, "souffle"));
+            CardView grown = k.ViewFor(0).Heroes[0].Hand[h.Hand.IndexOf(card)];
+            Assert.Equal("Veille. 12 dégâts, +3 par tour passé dans ta main.", grown.Text);
+            Assert.Equal("Veille. 6 dégâts, +3 par tour passé dans ta main.", grown.TextBase);
+            Assert.Equal(new List<int> { 0 }, ArcanaText.GrownNumbers(grown.TextBase, grown.Text));   // le premier nombre du texte, pas le « +3 »
+            int hp = f.Hp;
+            k.Play(0, h.Hand.IndexOf(card), f.Id);
+            Assert.Equal(hp - 12, f.Hp);   // ce qui était écrit est ce qui tombe
+        }
+
+        [Fact]
+        public void Une_carte_qui_grossit_avec_le_tour_ecrit_le_chiffre_qu_elle_fera()
+        {
+            // Final du Rat : « +4 par carte jouée avant elle ce tour »
+            ArcanaCombat k = Fight(ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            h.Energy = 9;
+            FoeUnit f = First(k);
+            int fin = Give(k, 0, "final");
+            CardInst card = h.Hand[fin];
+            Assert.Equal("4 dégâts, +4 par carte jouée avant elle ce tour.", k.ViewFor(0).Heroes[0].Hand[fin].Text);
+            k.Play(0, h.Hand.FindIndex(c => c.Def.Kind == CardKind.Pouvoir || c.Def.Aim == Aim.None));
+            CardView v = k.ViewFor(0).Heroes[0].Hand[h.Hand.IndexOf(card)];
+            Assert.Equal("8 dégâts, +4 par carte jouée avant elle ce tour.", v.Text);
+            int hp = f.Hp, armor = f.Armor;
+            k.Play(0, h.Hand.IndexOf(card), f.Id);
+            Assert.Equal(hp + armor - 8, f.Hp + f.Armor);
+            // Denier du Culte du Hibou : « +1 par carte que toute la table a jouée ce tour », elle-même comprise
+            ArcanaCombat k2 = Fight(ArcanaContent.Hibou);
+            HeroUnit o = k2.Hero(0);
+            o.Energy = 9;
+            int den = Give(k2, 0, "denier_du_culte");
+            CardInst dc = o.Hand[den];
+            int shown = int.Parse(System.Text.RegularExpressions.Regex.Match(k2.ViewFor(0).Heroes[0].Hand[den].Text, @"\d+").Value);
+            Assert.Equal(5, shown);
+            int before = o.Armor;
+            k2.Play(0, o.Hand.IndexOf(dc));
+            Assert.Equal(before + shown, o.Armor);
+        }
+
+        [Fact]
+        public void En_Ombre_la_carte_Veille_ecrit_aussi_ce_qu_elle_a_gagne()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou);
+            HeroUnit h = k.Hero(0);
+            h.Energy = 9;
+            int pat = Give(k, 0, "patience");
+            CardInst card = h.Hand[pat];
+            card.Kept = 2;
+            h.Shadow = true;
+            CardView v = k.ViewFor(0).Heroes[0].Hand[pat];
+            Assert.Equal("Veille. 13 Armure, +3 par tour passé dans ta main.", v.Text);
+            Assert.NotNull(v.ShadowFull);
+            Assert.Contains(k.ShadowAmount(13) + " dégâts à un ange", v.ShadowFull);
+            Assert.NotNull(v.ShadowBase);
+            Assert.Contains(k.ShadowAmount(7) + " dégâts à un ange", v.ShadowBase);
+            Assert.Equal(new List<int> { 0 }, ArcanaText.GrownNumbers(v.ShadowBase, v.ShadowFull));
+        }
+
         [Fact]
         public void Le_Buisson_Ardent_fait_agir_les_cartes_Veille_et_la_Veillee_aux_Chandelles_frappe_par_carte_gardee()
         {

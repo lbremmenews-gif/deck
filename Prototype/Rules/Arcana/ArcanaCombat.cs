@@ -658,6 +658,29 @@ namespace Deck.Rules.Arcana
             return RawScale(h, c, fx, tf, counted) / Math.Max(1, fx.Div);
         }
 
+        /// Ce qu'un effet a déjà gagné, là, pendant que la carte est dans la main : ce qui s'écrit sur la carte (Loïc, 19 décembre : « les
+        /// cartes qui stackent, du genre "pour chaque tour passé en main gagne de l'attaque", doivent s'afficher directement sur la carte »).
+        /// Tout ce qui ne dépend que du héros et de la carte (tours en main, Forge, Armure, cartes jouées, défausse…) ; ce qui dépend de
+        /// l'ange visé ou de ce que la carte compte en se jouant reste à 0. Deux compteurs bougent au moment où la carte part : les
+        /// cartes jouées avant elle (CardsPlayed la compte déjà quand elle agit) et celles de la table (elle s'y compte elle-même).
+        public int ShownScale(HeroUnit h, CardInst c, Fx fx)
+        {
+            if (h == null || c == null || fx == null) return 0;
+            int div = Math.Max(1, fx.Div);
+            switch (fx.Scale)
+            {
+                case Scale.None: case Scale.MarkOnTarget: case Scale.OthersHitTarget: case Scale.GageOnTarget: case Scale.SuitsOnTarget:
+                case Scale.Counted: case Scale.DoubleIfMarked: case Scale.DoubleIfPrey:
+                    return 0;
+                case Scale.CardsPlayed: return h.CardsPlayed * fx.Per / div;
+                case Scale.TablePlayed: return (PlayedThisRound.Count + 1) * fx.Per / div;
+                default: return ScaleOf(h, c, fx, null, 0);
+            }
+        }
+
+        /// Le texte de base d'une carte, seulement s'il diffère de celui du moment (sinon null : rien n'a grossi).
+        private static string Grown(string basis, string now) => basis != null && now != null && basis != now ? basis : null;
+
         private int RawScale(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
             switch (fx.Scale)
