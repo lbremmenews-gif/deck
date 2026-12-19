@@ -591,6 +591,9 @@ namespace Deck.Rules.Arcana
         /// 200 depuis le 19 décembre : Loïc, après le zip 7 ter, « il faut qu'ils frappent deux fois plus fort », sans mesure d'équilibre
         /// (sa consigne) : rien n'est compensé ailleurs, le taux de victoire de la table n'a pas été remesuré.
         public int FoeDamagePercent = 200;
+        /// Coups du combat final (Melchisédech, son escorte, la Révélation), en %, à la place de FoeDamagePercent. Loïc, 19 décembre,
+        /// vingt minutes après le doublement : « Melchisédech est bien comme il est » : le combat final garde les coups d'avant.
+        public int FinalDamagePercent = 100;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat
