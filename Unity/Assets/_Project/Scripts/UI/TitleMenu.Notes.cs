@@ -42,6 +42,7 @@ namespace Deck.UI
             new Release("beta-8", "8", "Bêta 8 · 19 décembre", "gabriel",
                 "Les anges frappent deux fois plus fort.", "Melchisédech, lui, ne change pas.",
                 new Section("COMBAT", "picto_epee",
+                    "La vie écrite en haut à gauche suit celle des cartes, coup après coup.",
                     "Chez le héros révélé, la consigne ne cache plus ses fioles."),
                 new Section("LE POSSÉDÉ", "picto_oeil",
                     "Une fiche ne se montre plus deux fois au même joueur."),
