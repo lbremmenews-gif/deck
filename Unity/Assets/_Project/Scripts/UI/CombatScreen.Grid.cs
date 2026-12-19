@@ -443,13 +443,15 @@ namespace Deck.UI
             if (electCards || chiefInfo) GridCrownTrack(g); else GridSeats(f, g, me);
             switch (phase)
             {
-                case F.FlowPhase.GrandMap: GridMoveZone(f, g, me); GridRing(f, g, me); break;
+                case F.FlowPhase.GrandMap: GridMoveZone(f, g, me); break;
                 case F.FlowPhase.Election: GridElectZone(f, g, me); break;
                 case F.FlowPhase.Lantern: GridLanternZone(f, g, me); break;
                 case F.FlowPhase.Place: GridPlaceZone(f, g, me); break;
                 default: GridInfoZone(f, g, me); break;
             }
             GridSaid(f, g, me);
+            // l'anneau du Diable après les annonces : leurs lignes cliquables couvrent toute la largeur et prenaient le clic du bouton ALLUMER (PC, 19 décembre)
+            if (phase == F.FlowPhase.GrandMap) GridRing(f, g, me);
             GridBottom(f, g, me);
             if (table) GridTableToys();
         }
