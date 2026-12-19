@@ -1603,7 +1603,7 @@ namespace Deck.UI
             var missingSfx = ManchotSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
             Check(missingSfx.Count == 0, "les 9 bruits du Manchot se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
             var s0 = View(me).flow.hotel.slot;
-            Check(View(me).phase == "Camp" && s0.open && s0.pullsLeft == 5 && s0.stake == 10, "au Carole Hotel, le Manchot est ouvert : 5 tirages à 10 pièces (phase " + View(me).phase + ", ouvert " + s0.open + ", " + s0.pullsLeft + " tirages)");
+            Check(View(me).phase == "Camp" && s0.open && s0.pullsLeft == 15 && s0.stake == 10, "au Carole Hotel, le Manchot est ouvert : 15 tirages à 10 pièces (phase " + View(me).phase + ", ouvert " + s0.open + ", " + s0.pullsLeft + " tirages)");
             Check(Screen.DebugSlotHall, "le Manchot est dans le hall, contre le mur à droite de Salem");
             yield return Shot("../manchot/unity_manchot_hall.png");
             // ce qui prend le clic : la machine sur elle-même, la plaque du bazar jusqu'à son bout droit, la languette « repartir » (vu au PC le 10 déc.)
@@ -1619,6 +1619,8 @@ namespace Deck.UI
             bool rigMine = Screen.DebugSlotRigButton;
             yield return Shot("../manchot/unity_manchot.png");
             yield return GuideOverlay("manchot", "manchot");
+            Check(TextOn("15 sur 15"), "devant le Manchot : « Tirages : 15 sur 15 » (Loïc, 19 décembre : quinze tirages par passage)");
+            game.Slot.PullsPerVisit = 5;   // l'essai en tire cinq (bouton, levier, cagnotte, lézard, le dernier) : le vrai jeu en donne quinze
             var w0 = (j: game.Slot.WJackpot, f: game.Slot.WFez, t: game.Slot.WTerre, o: game.Slot.WFiole, p: game.Slot.WPain, l: game.Slot.WLezard);
             // 1. au bouton, 2. à la main (le levier), 3. la cagnotte forcée, 4. le lézard forcé, 5. le dernier tirage du passage
             yield return ManchotPull(me, ManchotButton, "TIRER LE BRAS", "../manchot/unity_manchot_roues.png", "../manchot/unity_manchot_tirage.png", 0.6f);
@@ -1642,7 +1644,7 @@ namespace Deck.UI
                 yield return Click(ManchotButton); yield return Click(ManchotHand);
                 yield return new WaitForSecondsRealtime(0.4f);
                 Check(View(me).flow.hotel.slot.pullsLeft == 0 && View(me).flow.hotel.slot.serial == serial && Screen.DebugSlotPulls == pulls && !Screen.DebugSlotRolling,
-                    "cinq tirages par passage : ensuite il dort, ni le bouton ni sa main ne répondent");
+                    "au dernier tirage du passage (ramené à cinq pour l'essai) : il dort, ni le bouton ni sa main ne répondent");
                 yield return Shot("../manchot/unity_manchot_dort.png");
             }
             yield return Key(UnityEngine.InputSystem.Key.Escape);

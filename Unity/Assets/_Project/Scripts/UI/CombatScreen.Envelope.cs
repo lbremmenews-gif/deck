@@ -52,7 +52,7 @@ namespace Deck.UI
                 ? "Ton enveloppe est partie à ce passage : " + e.sentAmount + " pièces sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + ". Personne ne saura de qui."
                 : "Glisse 25, 50 ou 100 pièces sous la porte d'un autre, une fois par passage. Il ne saura pas de qui ; "
                   + "la table lira qui a reçu combien.";
-            if (e.received > 0) tip += " Cette nuit, une enveloppe a glissé sous TA porte : " + e.received + " pièces. Tu ne sais pas de qui.";
+            if (e.received > 0) tip += " Une enveloppe a glissé sous TA porte : " + e.received + " pièces, déjà dans ta bourse. Tu ne sais pas de qui.";
             TipOnText(rack.rectTransform, "Le courrier du Carole Hotel", tip);
             if (!f.hotel.ready)
             {
@@ -250,8 +250,8 @@ namespace Deck.UI
         /// <summary>Ce que fait l'enveloppe, en deux ou trois phrases sans jargon ; ce qui m'est arrivé à ce passage.</summary>
         private string EnvelopeExplain(F.FlowView f, F.EnvelopeV e, int gold)
         {
-            string got = e.received > 0 ? " Cette nuit, une enveloppe a glissé sous ta porte : " + e.received + " pièces. Tu ne sais pas de qui." : "";
-            if (e.sent) return "Ton enveloppe a glissé sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + " : " + e.sentAmount + " pièces. Personne ne saura qu'elle vient de toi." + got;
+            string got = e.received > 0 ? " Une enveloppe a glissé sous ta porte : " + e.received + " pièces, déjà dans ta bourse. Tu ne sais pas de qui." : "";
+            if (e.sent) return "Ton enveloppe a glissé sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + " : " + e.sentAmount + " pièces, déjà dans sa bourse. Personne ne saura qu'elle vient de toi." + got;
             if (f.hotel.ready) return "Tu repars : plus d'enveloppe à ce passage." + got;
             if (!e.canSend) return "Il faut au moins " + (e.amounts.Count > 0 ? e.amounts[0] : 25) + " pièces pour remplir une enveloppe. Tu en as " + gold + "." + got;
             return "Choisis une porte et une somme : l'enveloppe part tout de suite. La table saura qui a reçu combien, jamais de qui." + got;
@@ -280,7 +280,7 @@ namespace Deck.UI
                 if (l.kind != "enveloppe" || string.IsNullOrEmpty(l.text)) continue;
                 ShowWhisper(l.text);
                 DebugEnvWhisper = l.key ?? "";
-                if (l.key == "enveloppe_recue") Sfx.Play("carte_defausse", 0.5f, 1.1f, 0.2f);
+                if (l.key == "enveloppe_recue") { Sfx.Play("carte_defausse", 0.5f, 1.1f, 0.2f); Sfx.Play("or", 0.6f, 1f, 0.35f); }   // les pièces tombent dans la bourse tout de suite : on les entend
             }
         }
     }

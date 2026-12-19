@@ -819,6 +819,11 @@ namespace Deck.Rules.Flow
         public const int RevealFirstFloor = 1;
         public static int[] RevealHpByFloor = { 0, 250, 250, 250 };
         public static int RevealHpMin = 60;
+        /// Loïc, 19 décembre, après une partie sur le zip 7 ter : « celui qui se révèle doit avoir beaucoup de vie […] là il avait ses points
+        /// de vie normaux, c'est pas normal. Il faut qu'il ait au moins genre 1000 et quelques points de vie ». Le révélé part donc de
+        /// RevealHpBase, et la réserve mesurée à la table (RevealHpByFloor, RevealHostPercent) s'ajoute par-dessus : « mille et quelques ».
+        /// Pas mesuré au simulateur (comme les coups doublés du même jour) : ne pas rééquilibrer sans que Loïc le demande.
+        public static int RevealHpBase = 1000;
         /// Tous les héros ne valent pas la même chose seuls contre trois (le Serpent brûle à travers l'Armure, le Hibou soigne surtout
         /// les autres) : la réserve du révélé est corrigée selon sa classe, en % (mesuré aux robots, voir Docs/COMBAT.md section 16).
         public static Dictionary<string, int> RevealHostPercent = new Dictionary<string, int> { { "crapaud", 140 }, { "rat", 80 }, { "hibou", 200 }, { "serpent", 62 }, { "poisson", 135 }, { "chien", 120 } };
@@ -830,7 +835,7 @@ namespace Deck.Rules.Flow
             int hp = 0;
             for (int i = 0; i < N && i < Combat.Heroes.Count; i++) if (i != Run.Possessed) hp += Math.Max(1, Combat.Heroes[i].Hp);
             int host = Run.Possessed >= 0 && Run.Possessed < Run.Party.Count && RevealHostPercent.TryGetValue(Run.Party[Run.Possessed].ClassId, out int hp100) ? hp100 : 100;
-            return Math.Max(RevealHpMin, hp * RevealHpByFloor[Math.Min(Grid.Floor, RevealHpByFloor.Length - 1)] / 100 * host / 100);
+            return RevealHpBase + Math.Max(RevealHpMin, hp * RevealHpByFloor[Math.Min(Grid.Floor, RevealHpByFloor.Length - 1)] / 100 * host / 100);
         }
         public static bool BotsReveal = true;
         /// Le robot du possédé se révèle quand la table est sous ce pourcentage de ses PV.

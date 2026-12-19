@@ -19,7 +19,7 @@ namespace Deck.Rules.Flow
     ///   trois Lézards   il mord : −5 PV (jamais en dessous de 1)
     ///   deux pareils    la pièce revient
     ///
-    /// Cinq tirages par passage et par joueur. En moyenne la machine rend un peu moins qu'elle ne prend (environ 94 pièces sur 100, cagnotte,
+    /// Quinze tirages par passage et par joueur (cinq avant le 19 décembre). En moyenne la machine rend un peu moins qu'elle ne prend (environ 94 pièces sur 100, cagnotte,
     /// fioles et PV comptés) : un jeu, pas une rente.
     /// Les PV gagnés au pain et perdus au lézard s'annulent en moyenne : la vie reste rare (décision de Loïc du 8 décembre).
     ///
@@ -37,7 +37,7 @@ namespace Deck.Rules.Flow
         /// Faux : pas de machine dans le hall (pour mesurer la partie sans elle : MANCHOT=0 dans le Sim).
         public bool Open = true;
         public int Stake = 10;
-        public int PullsPerVisit = 5;
+        public int PullsPerVisit = 15;   // Loïc, 19 décembre : « je veux que tu passes à 15 tirs de manchot sur la machine à sous » (5 avant)
         /// La cagnotte : 250 pièces, le prix de la place du possédé (DevilRules.Price ; Loïc, 13 décembre). Les deux vont ensemble.
         public int PotStart = 250;
         /// Ce qu'une mise perdue met dans la cagnotte : rien depuis le 13 décembre, elle vaut toujours 250 (avant : 5, partant de 50 ;
