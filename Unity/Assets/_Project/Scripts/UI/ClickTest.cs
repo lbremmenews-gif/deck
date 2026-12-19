@@ -3906,7 +3906,9 @@ namespace Deck.UI
                 if (rp.x > -900f)
                 {
                     yield return Move(rp); yield return new WaitForSecondsRealtime(0.7f);
-                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastText == stake, "lot TR : la bulle s'ouvre au survol du bouton SE RÉVÉLER (" + Screen.DebugTipBoxes + " bulle)");
+                    // une scène du pas ou une cinématique qui finit retient les bulles un instant : on laisse 4 s, et l'état est écrit si rien ne vient
+                    for (float w = 0f; Screen.DebugTipBoxes == 0 && w < 4f; w += 0.25f) yield return new WaitForSecondsRealtime(0.25f);
+                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastText == stake, "lot TR : la bulle s'ouvre au survol du bouton SE RÉVÉLER (" + Screen.DebugTipBoxes + " bulle ; " + Screen.DebugTipState + ")");
                     yield return Shot(dir + "unity_bulle_se_reveler.png");
                     SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 }

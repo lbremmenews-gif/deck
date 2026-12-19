@@ -18,6 +18,9 @@ namespace Deck.UI
     {
         private const float TipW = 318f, TipGap = 14f, TipDelay = 0.15f;
         public int DebugTipBoxes => _tipLayer != null && _tipShown ? _tipLayer.childCount : 0;
+        /// <summary>Tests : pourquoi aucune bulle ne s'ouvre (cinématique, fenêtre, scène du pas, carte survolée, souris).</summary>
+        public string DebugTipState => "souris " + MouseMock() + ", entrée bloquée " + InputBlocked + ", fenêtre " + (_popupOpen && _popup != null) + ", scène du pas " + (_stepLayer != null)
+            + ", carte survolée " + (_hover != null && _hover.root != null) + ", zone " + (_tipKey != null) + ", montrée " + _tipShown + ", zones " + _tipZones.Count;
 
         private sealed class TipZone
         {
