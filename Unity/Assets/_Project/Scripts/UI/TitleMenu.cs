@@ -118,7 +118,7 @@ namespace Deck.UI
             PageFadeGroup();
             _nextBlink = Time.time + 3f;
             MusicPlayer.Set("menu");
-            Show(DiscordAtLaunch() ? Page.Discord : NotesAtLaunch() ? Page.Notes : Page.Title);
+            if (!DiscordAtLaunch() && NotesAtLaunch()) OpenNotes(true); else Show(DiscordAtLaunch() ? Page.Discord : Page.Title);
             Fit();
         }
 
@@ -237,10 +237,7 @@ namespace Deck.UI
         private void DrawDiscord()
         {
             _discordSeen = true;
-            RectTransform panel = UiKit.Rect("Vocal sur Discord", _page);
-            Place(panel, 960, 540, 900, 600);
-            Image bg = Img(panel, null, "Fond"); Stretch(bg.rectTransform); bg.color = UiKit.Cream;
-            UiKit.InkOutline(bg.gameObject, 5f);
+            RectTransform panel = Sheet("Vocal sur Discord", "feuille_avis", 960f, 540f, 900f, 600f);
             Image ic = Img(panel, "picto_casque", "Casque");
             Local(ic.rectTransform, 0, -208, 124, 124);
             if (ic.sprite == null) ic.enabled = false;
@@ -264,7 +261,7 @@ namespace Deck.UI
         {
             if (_current != Page.Discord) return;
             Sfx.Play("clic");
-            Show(NotesAtLaunch() ? Page.Notes : Page.Title);   // puis, une fois par bêta, les notes de mise à jour
+            if (NotesAtLaunch()) OpenNotes(true); else Show(Page.Title);   // puis, une fois par bêta, les notes de mise à jour
         }
 
         /// <summary>Le rappel, sur une étiquette de papier sous les deux panneaux de « Jouer à plusieurs ».</summary>
@@ -760,6 +757,7 @@ namespace Deck.UI
                     break;
                 }
             }
+            if (_current == Page.Notes) TickNotes(m, kb); else if (_current == Page.Discord) TickSheet();
             if (_current == Page.Discord && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseDiscord();
             else if (_current == Page.Notes && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseNotes();
             // Lavis : fondu de 0,25 s quand on change de héros.
@@ -998,11 +996,20 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.2f);
             Debug.Log("[TITRE] cartes au pied de l'échelle : " + footAll + " avec le Poisson et le Chien (attendu 6), " + DebugFootCards + " sans eux (attendu 4)" + (footAll == 6 && DebugFootCards == 4 ? "" : " (ÉCHEC)"));
             // les notes de mise à jour (Loïc, 18 décembre) : la feuille, ses lignes sur une seule ligne chacune, et « C'EST LU » qui ramène au menu
-            Show(Page.Notes);
-            yield return new WaitForSecondsRealtime(0.5f);
-            bool notesOk = DebugNotesShown && DebugNotesLines == Mathf.Min(ReleaseNotes.Lines.Length, 11) && !DebugNotesOverflow;
+            // (refaites le 19 décembre : un feuillet par bêta, toutes les bêtas d'avant à feuilleter par les onglets ou les flèches)
+            OpenNotes(false);
+            yield return new WaitForSecondsRealtime(1.4f);
+            bool notesOk = DebugNotesShown && DebugNotesLines == ReleaseNotes.Count && !DebugNotesOverflow && DebugNotesTabs == ReleaseNotes.All.Length;
             Debug.Log("[TITRE] notes de mise à jour « " + ReleaseNotes.Id + " » : montrées " + DebugNotesShown + ", " + DebugNotesLines + " lignes, plus petite écriture " + DebugNotesMinSize.ToString("0.#") + ", débordement " + DebugNotesOverflow + (notesOk ? "" : " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_notes_maj.png"));
+            for (int i = 1; i < ReleaseNotes.All.Length; i++)
+            {
+                NoteGo(i);
+                yield return new WaitForSecondsRealtime(1.2f);
+                bool pageOk = DebugNotesIndex == i && DebugNotesLines == ReleaseNotes.All[i].Count && !DebugNotesOverflow;
+                Debug.Log("[TITRE] notes de « " + ReleaseNotes.All[i].Id + " » : " + DebugNotesLines + " lignes, écriture " + DebugNotesMinSize.ToString("0.#") + ", débordement " + DebugNotesOverflow + (pageOk ? "" : " (ÉCHEC)"));
+                yield return Shot(Path.Combine(dir, "unity_notes_maj_" + ReleaseNotes.All[i].Id + ".png"));
+            }
             CloseNotes();
             yield return new WaitForSecondsRealtime(0.3f);
             Debug.Log("[TITRE] notes fermées : page " + _current + (DebugNotesShown ? " (ÉCHEC)" : ""));
