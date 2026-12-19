@@ -406,6 +406,24 @@ namespace Deck.Rules.Flow
             return true;
         }
 
+        /// Pas vu aux parties d'avant (FlowOptions.RecentEvents, tenu par l'hôte).
+        private bool Fresh(string id) => Opt.RecentEvents == null || !Opt.RecentEvents.Contains(id);
+
+        /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
+        public const int EventMemory = 30;
+        /// La mémoire de l'hôte après une partie : l'ancienne, plus les événements de cette partie (les plus récents à la fin), coupée à « keep ».
+        public static List<string> Remember(IEnumerable<string> before, IEnumerable<string> shown, int keep = EventMemory)
+        {
+            var l = new List<string>(before ?? Enumerable.Empty<string>());
+            foreach (string id in shown ?? Enumerable.Empty<string>()) { l.Remove(id); l.Add(id); }
+            if (l.Count > keep) l.RemoveRange(0, l.Count - keep);
+            return l;
+        }
+
+        private readonly List<string> _eventsShown = new List<string>();
+        /// Les événements du tirage ordinaire sortis dans cette partie, dans l'ordre : l'hôte les garde pour la partie suivante (FlowOptions.RecentEvents).
+        public IReadOnlyList<string> EventsShown => _eventsShown;
+
         private static bool PaysClues(VoteEvent ev) => ev.Options.Any(o => o.Effects.Any(f => f.Op == EvOp.Clue || f.Op == EvOp.ClueOne));
 
         // ================= Combat =================
@@ -1044,7 +1062,7 @@ namespace Deck.Rules.Flow
             string forced = only;
             if (forced == null && !secret && Opt.UniqueOdds > 0)
             {
-                List<string> waiting = Cat.Events.Keys.Where(id => InDraw(id) && Cat.Events[id].Unique && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
+                List<string> waiting = Cat.Events.Keys.Where(id => InDraw(id) && Fresh(id) && Cat.Events[id].Unique && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (waiting.Count > 0 && Rng.Next(Opt.UniqueOdds) == 0) forced = waiting[Rng.Next(waiting.Count)];
             }
             // une épreuve ne prend jamais la place d'un événement unique pas encore sorti (Le Fez)
@@ -1061,11 +1079,15 @@ namespace Deck.Rules.Flow
             {
                 List<string> pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && Run.CanOffer(Cat.Events[id])).ToList(); }
+                // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus, tous
+                List<string> fresh = pool.Where(Fresh).ToList();
+                if (fresh.Count > 0) pool = fresh;
                 string id2 = pool[Rng.Next(pool.Count)];
                 // les événements uniques (Le Fez) pèsent sur toute la fin de partie : tant qu'ils ne sont pas sortis,
                 // ils ont une chance sur UniqueOdds de passer devant les autres, pour qu'une partie les voie presque toujours
                 if (forced != null) id2 = forced;
                 if (only == null) _usedEvents.Add(id2);
+                if (only == null && !_eventsShown.Contains(id2)) _eventsShown.Add(id2);
                 _ev = Cat.Events[id2];
                 // l'indice de la zone secrète : il tombe au premier mystère du chapitre
                 if (only == null) RevealSecretClue();

@@ -178,6 +178,9 @@ namespace Deck.UI
                 ArcanaAuthority.TestFezSeat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
             // Essais seulement : -deck-possede, mon héros est le possédé (pour voir les bulles de Salem qui ne parlent qu'à lui)
             int forced = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-possede") >= 0 ? (chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0) : -1;
+            // la mémoire des événements d'une partie à l'autre : pour les vraies parties seulement (une graine imposée ou des captures
+            // doivent rejouer exactement la même partie)
+            if (Application.isPlaying && chosen && SeedFromArgs() == null) EventMemory.Arm(); else EventMemory.Disarm();
             _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame, forced);
             if (ArcanaAuthority.TestCardsUnknown.Count > 0) { Debug.LogWarning("[ESSAI] cartes inconnues : " + string.Join(", ", ArcanaAuthority.TestCardsUnknown)); ArcanaAuthority.TestCardsUnknown.Clear(); }
             ArcanaAuthority.TestCards = null; ArcanaAuthority.TestCardsSeat = -1; ArcanaAuthority.TestCardsOnly = false; ArcanaAuthority.TestFezSeat = -1;

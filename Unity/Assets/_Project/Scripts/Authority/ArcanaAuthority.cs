@@ -118,6 +118,7 @@ namespace Deck.Authority
             if (!EyesMode) opt.Eyes = false;
             opt.Council = CouncilScreens && !opt.Eyes;
             opt.AutoBags = !BagScreens;
+            if (RecentEvents != null) opt.RecentEvents = new List<string>(RecentEvents);
             _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, opt) { ForcedPossessed = forcedPossessed };
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)
@@ -139,6 +140,16 @@ namespace Deck.Authority
             }
             if (TestFezSeat >= 0 && TestFezSeat < _game.Run.Party.Count) _game.Run.Fez = TestFezSeat;
         }
+
+        /// <summary>
+        /// Les événements vus aux parties d'avant sur cet ordinateur (retour de Loïc du 19 décembre : « toujours les mêmes events »).
+        /// Posés avant NewGame par celui qui crée la partie (UI/EventMemory.cs) : le tirage ne les ressort pas tant qu'il en reste d'autres.
+        /// Null : aucune mémoire (essais, captures).
+        /// </summary>
+        public static List<string> RecentEvents;
+        /// <summary>Appelé quand un nouvel événement du tirage ordinaire sort dans la partie : la liste entière de la partie, dans l'ordre.</summary>
+        public static Action<IReadOnlyList<string>> EventsShownChanged;
+        private int _shownCount;
 
         /// <summary>Essais seulement : cartes ajoutées au jeu de départ d'un siège (TestCardsOnly : à la place du jeu de départ).</summary>
         public static string[] TestCards;
@@ -316,6 +327,7 @@ namespace Deck.Authority
         {
             var update = new AuthorityUpdate { Ok = ok, Error = error, FromPlayer = fromPlayer };
             List<FlowEvent> events = _game.Drain();
+            if (_game.EventsShown.Count != _shownCount) { _shownCount = _game.EventsShown.Count; EventsShownChanged?.Invoke(_game.EventsShown); }
             // Le Lecteur : chaque occasion publique devient, ou non, une réplique. Décidé une fois, ici, pour toute la table.
             var said = new Dictionary<FlowEvent, Lecteur.Spoken>();
             foreach (FlowEvent e in events)
