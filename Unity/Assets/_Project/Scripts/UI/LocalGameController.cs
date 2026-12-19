@@ -360,6 +360,7 @@ namespace Deck.UI
                     case FlowPhase.Map: return f.map.myVote < 0;
                     case FlowPhase.Reward: return !f.reward.done;
                     case FlowPhase.Bag: return f.bag.mine < 0;
+                    case FlowPhase.GrandMap when f.grid.ringHolder >= 0 && f.grid.ringLeft > 0: return v.playerId == f.grid.ringHolder;   // l'anneau du Diable : son porteur seul choisit
                     case FlowPhase.GrandMap:
                     case FlowPhase.Place: return v.playerId < 0 || v.playerId >= f.grid.votes.Count || f.grid.votes[v.playerId] == -2;
                     case FlowPhase.Election: { SeatV me = f.seats.Find(s => s.player == v.playerId); return me != null && !me.ready; }

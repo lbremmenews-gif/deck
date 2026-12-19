@@ -271,6 +271,7 @@ namespace Deck.Rules.Flow
             int p = it.player;
             if (_fairReady.Length != N || p < 0 || p >= N) return false;
             HeroLoadout l = Run.Party[p];
+            if (_fairStage == 1 && it.Kind != IntentKind.FairChampion) return false;   // la fête est finie : il ne reste que le choix du Champion
             switch (it.Kind)
             {
                 case IntentKind.FairStart:

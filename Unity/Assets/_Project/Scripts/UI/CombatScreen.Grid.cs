@@ -265,7 +265,8 @@ namespace Deck.UI
             sb.Append('|').Append(DebugForceMyDir);   // tests : la direction montrée comme choisie (sinon l'écran n'était pas redessiné)
             // le Chef tranche, « Je conteste ! », les sabotages de la partie à côté des yeux (13 décembre au soir)
             sb.Append('|').Append(g.chiefDecides ? 'T' : 't').Append(g.routeWaiting ? 'r' : '-').Append(g.canContest ? 'c' : '-').Append(g.contestUsed ? 'u' : '-')
-              .Append(g.contest != null ? g.contest.by : -1).Append('/').Append(g.sabotagesLeft);
+              .Append(g.contest != null ? g.contest.by : -1).Append('/').Append(g.sabotagesLeft)
+              .Append('|').Append(g.ringHolder).Append(g.ringLeft).Append(g.ringUsed ? 'u' : '-').Append(g.canRing ? 'a' : '-');
             return sb.ToString();
         }
 
@@ -362,6 +363,13 @@ namespace Deck.UI
                 case F.FlowPhase.GrandMap:
                     title = "OÙ ALLER ?"; plain = "Où aller ?";
                     // « Le Chef tranche » (Loïc, 13 décembre au soir : « aller met ça ») : plus de vote, le Chef choisit seul ; les autres parlent et peuvent contester
+                    // l'anneau de commandement du Diable (fête foraine) : allumé, son porteur choisit seul, sans vote
+                    if (g.ringHolder >= 0 && g.ringLeft > 0)
+                    {
+                        sub = g.ringHolder == me ? "Ton anneau commande : clique une direction, la table part tout de suite. Plus de vote, encore " + g.ringLeft + " fois."
+                            : "L'anneau du Diable commande : " + SeatName(g.ringHolder) + " choisit seul la direction, encore " + g.ringLeft + " fois. Dites-lui ce que vous en pensez.";
+                        break;
+                    }
                     if (g.chiefDecides && g.chief >= 0)
                     {
                         sub = g.chief == me ? "Tu tranches seul : dis à la table ce que tu vois, puis clique une direction. La table part tout de suite."
@@ -435,7 +443,7 @@ namespace Deck.UI
             if (electCards || chiefInfo) GridCrownTrack(g); else GridSeats(f, g, me);
             switch (phase)
             {
-                case F.FlowPhase.GrandMap: GridMoveZone(f, g, me); break;
+                case F.FlowPhase.GrandMap: GridMoveZone(f, g, me); GridRing(f, g, me); break;
                 case F.FlowPhase.Election: GridElectZone(f, g, me); break;
                 case F.FlowPhase.Lantern: GridLanternZone(f, g, me); break;
                 case F.FlowPhase.Place: GridPlaceZone(f, g, me); break;

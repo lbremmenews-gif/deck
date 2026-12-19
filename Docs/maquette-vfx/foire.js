@@ -285,11 +285,21 @@
   // Une arche du tunnel (1400 x 1000, le trou au milieu) : elle grandit en venant vers nous.
   function arche(c, r) {
     c.save(); const o = [[60, 1000], [60, 420], [200, 170], [460, 50], [700, 30], [940, 50], [1200, 170], [1340, 420], [1340, 1000]], i = [[1180, 1000], [1180, 450], [1070, 260], [880, 170], [700, 150], [520, 170], [330, 260], [220, 450], [220, 1000]];
-    K.wobblyPath(c, o.concat(i), r, 2.5, true); c.fillStyle = '#2a1c2e'; c.fill(); c.lineWidth = 7; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+    K.wobblyPath(c, o.concat(i), r, 2.5, true); c.fillStyle = '#3a2624'; c.fill(); c.lineWidth = 7; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
     for (let k = 0; k < 9; k++) { const a = o[k], b = i[8 - k]; K.line(c, r, [a, b], 4, INK, 1); }
     c.restore();
   }
 
+  // L'anneau de commandement du Diable (200 x 220) : laiton, deux cornes, un œil rouge serti au chaton.
+  function anneauDiable(c, r) {
+    const x = 100, y = 136;
+    K.ring(c, r, x, y, 70, 70, 48, 48, LAITON, 6);
+    c.save(); c.globalAlpha = 0.6; K.line(c, r, [[x - 50, y + 26], [x - 30, y + 46], [x, y + 54]], 5, '#fff3c4', 0.6); c.restore();
+    for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.36; K.line(c, r, [[x + Math.cos(a) * 52, y + Math.sin(a) * 52], [x + Math.cos(a) * 66, y + Math.sin(a) * 66]], 2.5, INK, 0.3); }
+    [-1, 1].forEach(sd => K.shape(c, r, [[x + sd * 22, y - 66], [x + sd * 58, y - 122], [x + sd * 44, y - 62]], OS, 5));
+    K.shape(c, r, [[x - 40, y - 60], [x - 26, y - 96], [x + 26, y - 96], [x + 40, y - 60], [x + 26, y - 44], [x - 26, y - 44]], LAITON, 5.5);
+    K.almond(c, r, x, y - 70, 30, 17, RED, 0, 1);
+  }
   // ================================================================== les décors (1920 x 1080)
   const guirlande = (c, r, x0, y0, x1, y1, sag, n) => { P.chainette(c, r, x0, y0, x1, y1, sag, 3, INK); for (let k = 1; k < n; k++) { const t = k / n, x = lerp(x0, x1, t), y = lerp(y0, y1, t) + Math.sin(t * Math.PI) * sag; const col = [YELLOW, RED, OS, BRAISE][k % 4]; P.lueur(c, x, y + 12, 46, col === RED ? '230,80,60' : '250,200,110', 0.5); K.blob(c, r, x, y + 12, 9, 12, col, 2.5); } };
   function cielNuit(c, r) {
@@ -406,63 +416,103 @@
   // Le stand de tir, vu du comptoir : un grand ange de tôle cloué au mur, douze paupières. Les places des yeux : TIR.eyes.
   const TIR = { eyes: [], gold: [300, 1620, 150] };
   for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) TIR.eyes.push([420 + i * 360, 300 + j * 190]);
+  // Le mur du Carole : papier peint, frise de petits yeux, cimaise de laiton, lambris. yc = le haut du lambris.
+  function murHotel(c, r, seed, yc, yb, o) {
+    o = o || {};
+    L.wallpaper(c, seed, 0, 0, 1920, yc, { base: o.base || '#b8432f', baseA: 1, stripe: o.stripe || '#9c3427', stripeA: 0.95, lineA: 0.45, motif: L.BRASS, step: 96 });
+    for (let i = 0; i < 20; i++) K.almond(c, K.rnd(seed + 40 + i), 48 + i * 96, (o.frise || 46) + (i % 2) * 10, 11, 6, YELLOW, 0, 1);
+    box(c, r, -10, yc - 16, 1930, yc, L.BRASS, 3.5); box(c, r, -10, yc, 1930, yb, L.WOOD, 4);
+    for (let x = 30; x < 1920; x += 150) box(c, r, x, yc + 12, x + 120, yb - 12, null, 2);
+  }
+  // Une applique et son halo sur le mur.
+  const applique = (c, seed, x, y, k) => { L.glow(c, x, y - 10, 260 * (k || 1), 0.28); L.sconce(c, seed, x, y, k || 1.3); };
   function tir(c, r) {
-    L.wallpaper(c, 5602, 0, 0, 1920, 940, { base: '#8f2f26', baseA: 1, stripe: '#74241f', stripeA: 1, lineA: 0.4, motif: L.BRASS });
-    c.fillStyle = 'rgba(20,10,20,0.45)'; c.fillRect(0, 0, 1920, 940);
-    P.rideau(c, r, 0, 230, 0, 900, { c0: '#8a2428', c1: '#3a0f18', plis: 4, drape: 0.25 }); c.save(); c.translate(1920, 0); c.scale(-1, 1); P.rideau(c, r, 0, 230, 0, 900, { c0: '#8a2428', c1: '#3a0f18', plis: 4, drape: 0.25 }); c.restore();
-    // l'ange de tôle : deux grandes ailes, une tête ronde, cloués au mur
-    [-1, 1].forEach(sd => { for (let i = 0; i < 7; i++) { const a = (-0.25 - i * 0.17), len = 760 - i * 40; K.shape(c, r, [[960 + sd * 120, 560], [960 + sd * (120 + Math.cos(a) * len * 0.5), 560 + Math.sin(a) * len * 0.5 - 40], [960 + sd * (120 + Math.cos(a) * len), 560 + Math.sin(a) * len], [960 + sd * (120 + Math.cos(a) * len * 0.5), 560 + Math.sin(a) * len * 0.5 + 44]], i % 2 ? '#5b5560' : '#6f6878', 4); } });
-    box(c, r, 250, 190, 1670, 800, '#3d3642', 6); for (let i = 0; i < 10; i++) K.blob(c, r, 280 + i * 152, 214, 7, 7, '#8a8290', 2), K.blob(c, r, 280 + i * 152, 776, 7, 7, '#8a8290', 2);
-    for (let i = 0; i < 30; i++) { const x = 270 + r() * 1380, y = 210 + r() * 570; K.line(c, r, [[x, y], [x + 20 + r() * 40, y + r() * 6]], 1.5, 'rgba(0,0,0,0.25)', 1); }
-    // le rail de l'œil d'or, en haut
-    K.line(c, r, [[TIR.gold[0] - 60, TIR.gold[2] + 34], [TIR.gold[1] + 60, TIR.gold[2] + 34]], 6, '#8a8290', 1);
-    TIR.eyes.forEach((e, i) => { c.save(); c.translate(e[0] - 120, e[1] - 75); oeilCible(c, K.rnd(4100 + i), 'ferme'); c.restore(); });
-    // le comptoir, tout en bas
+    if (window.foirePapier) c.drawImage(window.foirePapier, 0, 0, 1920, 1080);
+    murHotel(c, r, 5602, 870, 960, { base: '#a63a2b', stripe: '#8c2e24' });
+    // l'ange de tôle : deux grandes ailes clouées au mur, derrière le panneau
+    [-1, 1].forEach(sd => { for (let i = 0; i < 7; i++) { const a = (-0.25 - i * 0.17), len = 800 - i * 40; K.shape(c, r, [[960 + sd * 120, 560], [960 + sd * (120 + Math.cos(a) * len * 0.5), 560 + Math.sin(a) * len * 0.5 - 40], [960 + sd * (120 + Math.cos(a) * len), 560 + Math.sin(a) * len], [960 + sd * (120 + Math.cos(a) * len * 0.5), 560 + Math.sin(a) * len * 0.5 + 44]], i % 2 ? '#5b5560' : '#6f6878', 4); } });
+    // le panneau : une tôle sombre dans un cadre de bois, coins de laiton, sur son ombre
+    box(c, r, 236, 188, 1708, 836, 'rgba(20,12,18,0.55)', 0);
+    box(c, r, 222, 162, 1698, 828, L.WOOD, 6); box(c, r, 250, 190, 1670, 800, '#3d3642', 5);
+    [[222, 162], [1698, 162], [222, 828], [1698, 828]].forEach(q => { const sx = q[0] < 960 ? 1 : -1, sy = q[1] < 500 ? 1 : -1; K.shape(c, r, [[q[0], q[1]], [q[0] + sx * 70, q[1]], [q[0] + sx * 70, q[1] + sy * 14], [q[0] + sx * 14, q[1] + sy * 14], [q[0] + sx * 14, q[1] + sy * 70], [q[0], q[1] + sy * 70]], L.BRASS, 3); });
+    for (let i = 0; i < 10; i++) K.blob(c, r, 280 + i * 152, 214, 7, 7, '#8a8290', 2), K.blob(c, r, 280 + i * 152, 776, 7, 7, '#8a8290', 2);
+    for (let i = 0; i < 46; i++) { const x = 270 + r() * 1380, y = 210 + r() * 570; K.line(c, r, [[x, y], [x + 20 + r() * 50, y + r() * 6]], 1.5, 'rgba(0,0,0,0.25)', 1); }
+    for (let i = 0; i < 7; i++) { const x = 300 + r() * 1320, y = 230 + r() * 530; K.blob(c, r, x, y, 5, 5, '#17131f', 0); K.ring(c, r, x, y, 9, 9, 6, 6, '#57505c', 0); }   // d'anciens impacts
+    // le rail de l'œil d'or, en haut : une tringle de laiton sur deux équerres
+    K.line(c, r, [[TIR.gold[0] - 60, TIR.gold[2] + 34], [TIR.gold[1] + 60, TIR.gold[2] + 34]], 9, INK, 1); K.line(c, r, [[TIR.gold[0] - 60, TIR.gold[2] + 33], [TIR.gold[1] + 60, TIR.gold[2] + 33]], 5, L.BRASS, 1);
+    applique(c, 5611, 112, 430); applique(c, 5612, 1808, 430);
+    // le comptoir, tout en bas : bois, tablette claire, tringle de laiton, les balles debout et un bocal de dents
     box(c, r, -10, 952, 1930, 1090, L.WOOD, 6); for (let x = 30; x < 1920; x += 236) box(c, r, x, 990, x + 200, 1074, '#57403a', 2.5);
     box(c, r, -20, 926, 1940, 956, '#e8dcc0', 5); box(c, r, -10, 956, 1930, 968, L.BRASS, 3);
-    guirlande(c, r, 0, 60, 960, 70, 50, 12); guirlande(c, r, 960, 70, 1920, 60, 50, 12);
-    L.vignette(c, 0.62, 960, 500, 620, 1250);
+    for (let i = 0; i < 9; i++) { const bx = 90 + i * 30, by = 926; box(c, r, bx - 7, by - 40, bx + 7, by, L.BRASS, 2.5); K.shape(c, r, [[bx - 7, by - 40], [bx, by - 58], [bx + 7, by - 40]], '#8a8290', 2.5); }
+    (() => { const bx = 1790, by = 926; K.shape(c, r, [[bx - 34, by], [bx - 38, by - 84], [bx - 20, by - 100], [bx + 20, by - 100], [bx + 38, by - 84], [bx + 34, by]], 'rgba(190,220,225,0.5)', 3.5); box(c, r, bx - 24, by - 112, bx + 24, by - 98, L.BRASS, 3); for (let t = 0; t < 8; t++) dent(c, r, bx - 20 + (t % 3) * 20, by - 16 - Math.floor(t / 3) * 24, 0.26); })();
+    guirlande(c, r, -20, 20, 640, 26, 40, 12); guirlande(c, r, 640, 26, 1280, 26, 36, 12); guirlande(c, r, 1280, 26, 1940, 20, 40, 12);
+    // la lumière : la nuit du stand, trouée par les deux appliques et la rampe au-dessus du panneau
+    P.lumiere(c, { ombre: '#241428', force: 0.62, haut: 0.3, bas: 0.25, feux: [{ x: 112, y: 420, r: 420, k: 1, c: '240,190,80', a: 0.3 }, { x: 1808, y: 420, r: 420, k: 1, c: '240,190,80', a: 0.3 }, { x: 960, y: 470, r: 1000, sy: 0.55, k: 0.85, c: '255,220,150', a: 0.1 }, { x: 960, y: 960, r: 1100, sy: 0.16, k: 0.6 }] });
+    L.vignette(c, 0.5, 960, 500, 640, 1260);
   }
   // La Queue du Diable : il passe son derrière par le rideau, à droite ; sa queue traverse tout l'écran (dessinée par le jeu).
   const QUEUE = { x0: 220, x1: 1640, y: 560 };
   function queue(c, r) {
-    P.ciel(c, 0, 1080, [[0, '#3a0d16'], [0.7, '#7a1d20'], [1, '#2a0a10']]);
-    for (let i = 0; i < 8; i++) { const x = i * 250 - 40; P.rideau(c, r, x, x + 300, 0, 1000, { c0: i % 2 ? '#8f262a' : '#7a1f26', c1: '#3a0f18', plis: 3, drape: 0.05 }); }
-    // les flammes, tout en bas
-    for (let i = 0; i < 26; i++) { const x = i * 78 - 20, h = 120 + (i * 53 % 90); K.shape(c, r, [[x - 50, 1090], [x - 30, 1080 - h * 0.5], [x, 1080 - h], [x + 22, 1080 - h * 0.6], [x + 50, 1090]], i % 2 ? BRAISE : YELLOW, 4); }
-    P.lueur(c, 960, 1080, 900, '240,120,50', 0.5, 0.4);
-    // le derrière du Diable dans la fente du rideau
-    K.shape(c, r, [[1640, 300], [1740, 260], [1920, 250], [1920, 860], [1740, 850], [1640, 800]], '#1b0d14', 5);
-    K.blob(c, r, 1800, 580, 150, 190, '#211c26', 6); K.line(c, r, [[1800, 430], [1800, 740]], 4, '#3d3448', 2);
-    K.shape(c, r, [[1660, 290], [1930, 290], [1930, 470], [1880, 440], [1800, 474], [1720, 440], [1660, 470]], GREEN, 5); K.shape(c, r, [[1660, 400], [1930, 396], [1930, 420], [1660, 424]], YELLOW, 4);
-    K.shape(c, r, [[250, 60], [1000, 54], [1004, 150], [246, 156]], OS, 5); txt(c, 'NE LA TOUCHE PAS', 625, 106, 44, { font: L.TITLE, spacing: 4 });
-    P.vignette(c, 0.5, 960, 520, 700, 1250);
+    if (window.foirePapier) c.drawImage(window.foirePapier, 0, 0, 1920, 1080);
+    murHotel(c, r, 5620, 790, 880, { base: '#a63a2b', stripe: '#8c2e24', frise: 190 });
+    // des cadres au mur : de petits portraits de famille, tous de dos
+    [[330, 300], [1240, 286]].forEach((q, i) => { const rr = K.rnd(5630 + i), w = 150, h = 190; box(c, rr, q[0] - w / 2 + 8, q[1] - h / 2 + 10, q[0] + w / 2 + 8, q[1] + h / 2 + 10, 'rgba(20,12,18,0.5)', 0); box(c, rr, q[0] - w / 2, q[1] - h / 2, q[0] + w / 2, q[1] + h / 2, L.BRASS, 4.5); box(c, rr, q[0] - w / 2 + 16, q[1] - h / 2 + 16, q[0] + w / 2 - 16, q[1] + h / 2 - 16, '#e2d6b6', 3);
+      K.blob(c, rr, q[0], q[1] + 4, 30, 36, FUR, 3.5); K.shape(c, rr, [[q[0] - 44, q[1] + 78], [q[0] - 30, q[1] + 34], [q[0] + 30, q[1] + 34], [q[0] + 44, q[1] + 78]], GREEN, 3.5); [-1, 1].forEach(sd => K.shape(c, rr, [[q[0] + sd * 16, q[1] - 24], [q[0] + sd * 34, q[1] - 66], [q[0] + sd * 26, q[1] - 22]], OS, 3)); });
+    applique(c, 5641, 760, 330); applique(c, 5642, 1500, 330);
+    L.plaque(c, 5643, 760, 176, 520, 76, 'NE LA TOUCHE PAS', { size: 32, spacing: 5 });
+    // la porte 145, entrouverte à droite : son derrière passe par la fente, robe verte et poil noir
+    box(c, r, 1606, 196, 1930, 900, L.WOOD, 6); box(c, r, 1640, 230, 1930, 890, '#120a10', 4);
+    K.blob(c, r, 1806, 590, 150, 196, FUR, 6); K.line(c, r, [[1806, 430], [1806, 750]], 4, FUR2, 2);
+    for (let i = 0; i < 12; i++) { const a = r() * TAU, d = 60 + r() * 70; K.line(c, r, [[1806 + Math.cos(a) * d, 600 + Math.sin(a) * d * 1.2], [1806 + Math.cos(a) * (d + 16), 600 + Math.sin(a) * (d + 16) * 1.2]], 2.5, FUR2, 1); }
+    K.shape(c, r, [[1650, 230], [1930, 230], [1930, 474], [1880, 444], [1806, 478], [1730, 444], [1650, 474]], GREEN, 5); K.shape(c, r, [[1650, 392], [1930, 388], [1930, 414], [1650, 418]], YELLOW, 4);
+    K.shape(c, r, [[1600, 196], [1650, 210], [1650, 900], [1600, 900]], '#7d2a22', 5); K.blob(c, r, 1626, 560, 9, 9, L.BRASS, 2.5);
+    L.plaque(c, 5644, 1770, 150, 120, 56, '145', { size: 26 });
+    // la cheminée, tout le long du bas : un manteau de bois et de laiton, le feu dedans
+    box(c, r, -10, 880, 1930, 1090, '#120a10', 0);
+    for (let i = 0; i < 40; i++) { const x = i * 50 - 20, h = 70 + (i * 53 % 80); K.shape(c, r, [[x - 34, 1090], [x - 20, 1080 - h * 0.5], [x, 1080 - h], [x + 14, 1080 - h * 0.6], [x + 34, 1090]], i % 3 === 0 ? RED : i % 2 ? BRAISE : YELLOW, 3.5); }
+    for (let i = 0; i < 26; i++) { const x = i * 78 + 10, h = 40 + (i * 37 % 46); K.shape(c, r, [[x - 22, 1090], [x - 10, 1080 - h * 0.5], [x, 1080 - h], [x + 10, 1080 - h * 0.6], [x + 22, 1090]], '#ffe9a8', 2); }
+    box(c, r, -20, 864, 1940, 900, L.WOOD, 5); box(c, r, -20, 852, 1940, 868, '#e8dcc0', 4); box(c, r, -10, 900, 1930, 910, L.BRASS, 3);
+    for (let x = 60; x < 1920; x += 180) { K.shape(c, r, [[x - 22, 900], [x + 22, 900], [x + 12, 1090], [x - 12, 1090]], '#2a1c1e', 4); K.blob(c, r, x, 936, 9, 9, L.BRASS, 2.5); }
+    P.lumiere(c, { ombre: '#2a1024', force: 0.66, haut: 0.35, feux: [{ x: 760, y: 320, r: 440, k: 1, c: '240,190,80', a: 0.3 }, { x: 1500, y: 320, r: 440, k: 1, c: '240,190,80', a: 0.3 }, { x: 960, y: 1040, r: 1500, sy: 0.3, k: 1, c: '255,130,50', a: 0.42 }, { x: 960, y: 560, r: 1300, sy: 0.3, k: 0.5 }] });
+    L.vignette(c, 0.5, 960, 540, 700, 1280);
   }
   // Tape-Diablotins : la table vue de dessus et de face, neuf trous. TAPE.holes = le centre de chaque trou, et son échelle.
   const TAPE = { holes: [] };
   [[330, 0.82], [560, 0.94], [810, 1.08]].forEach(row => [-1, 0, 1].forEach(k => TAPE.holes.push([960 + k * 400 * row[1], row[0], row[1]])));
   function tape(c, r) {
-    L.wallpaper(c, 5604, 0, 0, 1920, 1080, { base: '#27405f', baseA: 1, stripe: '#1f3350', stripeA: 1, lineA: 0.4, motif: L.BRASS });
-    c.fillStyle = 'rgba(10,10,24,0.5)'; c.fillRect(0, 0, 1920, 1080);
-    for (let i = 0; i < 9; i++) K.shape(c, r, [[i * 240 - 40, 0], [i * 240 + 200, 0], [i * 240 + 170, 150], [i * 240 + 80, 190], [i * 240 - 10, 150]], i % 2 ? OS : BLUE, 4.5);
-    // la table, en fuite
+    if (window.foirePapier) c.drawImage(window.foirePapier, 0, 0, 1920, 1080);
+    // le mur du fond, en haut : papier peint sauge, cimaise ; il tourne sur les côtés
+    L.wallpaper(c, 5604, 0, 0, 1920, 1080, { base: '#7e8f72', baseA: 1, stripe: '#66785e', stripeA: 0.95, lineA: 0.4, motif: L.BRASS, step: 96 });
+    for (let i = 0; i < 20; i++) K.almond(c, K.rnd(5660 + i), 48 + i * 96, 30 + (i % 2) * 8, 11, 6, YELLOW, 0, 1);
+    L.plaque(c, 5661, 960, 132, 560, 50, 'NE TAPE PAS LA TAUPE', { size: 24, spacing: 4 });
+    applique(c, 5662, 160, 150, 1.2); applique(c, 5663, 1760, 150, 1.2);
+    // la table, en fuite : un plateau de vieux bois, bordé de laiton, sur son ombre
+    K.shape(c, r, [[300, 214], [1620, 214], [1960, 1100], [-40, 1100]], 'rgba(20,12,18,0.5)', 0);
     K.shape(c, r, [[330, 200], [1590, 200], [1920, 1080], [0, 1080]], '#7a5632', 7);
     for (let i = 1; i < 8; i++) { const t = i / 8; K.line(c, r, [[lerp(330, 1590, t), 200], [lerp(0, 1920, t), 1080]], 3, BOIS2, 2); }
-    box(c, r, 330, 168, 1590, 206, RED, 5);
-    TAPE.holes.forEach((h, i) => { K.blob(c, K.rnd(4300 + i), h[0], h[1], 140 * h[2], 46 * h[2], '#0a0608', 6); K.ring(c, K.rnd(4320 + i), h[0], h[1], 154 * h[2], 56 * h[2], 140 * h[2], 46 * h[2], LAITON, 4); });
-    for (let i = 0; i < 80; i++) { const yy = 230 + r() * 830, k = (yy - 200) / 880, xx = lerp(330, 0, k) + r() * lerp(1260, 1920, k); K.line(c, r, [[xx, yy], [xx + 6 * k, yy + 60 + 80 * k]], 1.6, 'rgba(40,24,16,0.4)', 1); }
-    L.vignette(c, 0.6, 960, 560, 700, 1300);
+    for (let i = 0; i < 120; i++) { const yy = 230 + r() * 830, k = (yy - 200) / 880, xx = lerp(330, 0, k) + r() * lerp(1260, 1920, k); K.line(c, r, [[xx, yy], [xx + 6 * k, yy + 60 + 80 * k]], 1.6, 'rgba(40,24,16,0.4)', 1); }
+    for (let i = 0; i < 14; i++) { const yy = 260 + r() * 760, k = (yy - 200) / 880, xx = lerp(330, 0, k) + 60 + r() * (lerp(1260, 1920, k) - 120); K.ring(c, r, xx, yy, 22 * (0.6 + k), 8 * (0.6 + k), 17 * (0.6 + k), 6 * (0.6 + k), 'rgba(40,24,16,0.28)', 0); }   // des ronds de verre
+    box(c, r, 322, 160, 1598, 206, L.WOOD, 5); box(c, r, 330, 196, 1590, 208, L.BRASS, 3);
+    [[330, 200, 0, 1080], [1590, 200, 1920, 1080]].forEach(q => { K.line(c, r, [[q[0], q[1]], [q[2], q[3]]], 16, INK, 1); K.line(c, r, [[q[0], q[1]], [q[2], q[3]]], 9, L.BRASS, 1); });
+    // les neuf trous : cerclés de laiton, une braise au fond
+    TAPE.holes.forEach((h, i) => { K.blob(c, K.rnd(4300 + i), h[0], h[1], 140 * h[2], 46 * h[2], '#0a0608', 6);
+      c.save(); c.beginPath(); c.ellipse(h[0], h[1], 134 * h[2], 42 * h[2], 0, 0, TAU); c.clip(); L.glow(c, h[0], h[1] + 40 * h[2], 150 * h[2], 0.55, '200,50,30'); c.restore();
+      K.ring(c, K.rnd(4320 + i), h[0], h[1], 154 * h[2], 56 * h[2], 140 * h[2], 46 * h[2], LAITON, 4); });
+    P.lumiere(c, { ombre: '#16202a', force: 0.6, bas: 0.3, feux: [{ x: 160, y: 140, r: 420, k: 1, c: '240,190,80', a: 0.3 }, { x: 1760, y: 140, r: 420, k: 1, c: '240,190,80', a: 0.3 }, { x: 960, y: 560, r: 1150, sy: 0.6, k: 0.95, c: '255,220,150', a: 0.1 }] });
+    L.vignette(c, 0.5, 960, 560, 720, 1300);
   }
   // Le bord avant d'un trou (repasse devant la bête qui sort) : 340 x 90, le centre du trou en (170, 10).
   function trouDevant(c, r) { c.save(); c.beginPath(); c.rect(0, 10, 340, 80); c.clip(); K.ring(c, r, 170, 10, 154, 56, 140, 46, LAITON, 4); c.restore(); }
   // Le Train fantôme : le tunnel noir, les rails qui filent vers le point de fuite (960, 470).
   const TRAIN = { vx: 960, vy: 470 };
   function train(c, r) {
-    c.fillStyle = '#07050a'; c.fillRect(0, 0, 1920, 1080);
-    P.lueur(c, 960, 470, 520, '120,30,40', 0.5);
-    for (let i = 0; i < 14; i++) { const t = Math.pow(i / 13, 2.2), y = lerp(486, 1080, t), hw = lerp(20, 760, t); K.line(c, r, [[960 - hw * 1.25, y], [960 + hw * 1.25, y]], 2 + t * 22, '#3a2618', 1); }
-    K.line(c, r, [[960 - 14, 484], [960 - 760, 1080]], 9, '#8a8290', 1); K.line(c, r, [[960 + 14, 484], [960 + 760, 1080]], 9, '#8a8290', 1);
-    P.vignette(c, 0.8, 960, 500, 420, 1100, '0,0,0');
+    // le couloir du Carole, la nuit : les portes de chaque côté, les lampes du plafond, et les rails posés sur la moquette
+    L.corridor(c, 5680, 0, -140, 1920, 1080);
+    for (let i = 0; i < 16; i++) { const t = Math.pow(i / 15, 2.2), y = lerp(486, 1080, t), hw = lerp(18, 700, t); K.line(c, r, [[960 - hw * 1.22, y], [960 + hw * 1.22, y]], 2 + t * 24, '#2a1c16', 1); }
+    [-1, 1].forEach(sd => { K.line(c, r, [[960 + sd * 14, 484], [960 + sd * 700, 1080]], 15, INK, 1); K.line(c, r, [[960 + sd * 14, 484], [960 + sd * 700, 1080]], 8, '#8a8290', 1); });
+    P.lumiere(c, { ombre: '#0e0714', force: 0.86, feux: [{ x: 960, y: 470, r: 360, k: 0.9, c: '200,40,40', a: 0.5 }, { x: 960, y: 60, r: 620, sy: 0.6, k: 0.75, c: '240,190,80', a: 0.22 }, { x: 960, y: 1000, r: 900, sy: 0.35, k: 0.6 }] });
+    P.vignette(c, 0.7, 960, 500, 480, 1150, '0,0,0');
   }
   // Le Palais des Glaces : cinq miroirs en enfilade. GLACES.mirrors = le rectangle du verre de chacun.
   const GLACES = { mirrors: [] };
@@ -511,6 +561,6 @@
   function pointe(c, r) { K.shape(c, r, [[8, 60], [70, 14], [58, 50], [112, 60], [58, 70], [70, 106]], '#4a4058', 5); }
   function balle(c, r) { box(c, r, 10, 26, 30, 70, LAITON, 3.5); K.shape(c, r, [[10, 26], [20, 4], [30, 26]], '#8a8290', 3.5); }
 
-  window.foire = { HEROS, SPECTRES, ALLEE, TIR, QUEUE, TAPE, TRAIN, GLACES, patte, coiffe, museau, bocal, diable, bonimenteur, diablotin, taupeTrou, spectre, dent, medaille, oeilCible, carabine, anneau, maillet, wagon, arche,
+  window.foire = { anneauDiable, HEROS, SPECTRES, ALLEE, TIR, QUEUE, TAPE, TRAIN, GLACES, patte, coiffe, museau, bocal, diable, bonimenteur, diablotin, taupeTrou, spectre, dent, medaille, oeilCible, carabine, anneau, maillet, wagon, arche,
     allee, tir, queue, tape, trouDevant, train, glaces, cadre, fissure, reflet, caseFoire, pif, viseur, segment, pointe, balle, guirlande };
 })();

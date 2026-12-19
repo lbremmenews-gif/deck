@@ -1594,7 +1594,7 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(2.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
             string[] heroes = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
             var art = new List<string> { "foire_bocal", "foire_viseur", "foire_balle", "foire_pif", "foire_pif_rouge", "foire_segment", "foire_pointe", "foire_diablotin", "foire_diablotin_ko", "foire_taupe", "foire_taupe_ko",
-                "foire_trou_devant", "foire_arche", "foire_cadre", "foire_fissure", "foire_dent", "foire_oeil_ferme", "foire_oeil_ouvert", "foire_oeil_or", "foire_oeil_creve", "case_foire" };
+                "foire_trou_devant", "foire_arche", "foire_cadre", "foire_fissure", "foire_dent", "foire_anneau_diable", "foire_oeil_ferme", "foire_oeil_ouvert", "foire_oeil_or", "foire_oeil_creve", "case_foire" };
             foreach (string h in heroes) art.AddRange(new[] { "carabine", "anneau", "maillet", "wagon", "coiffe", "museau", "patte", "reflet" }.Select(k => "foire_" + k + "_" + h).Concat(new[] { "foire_reflet_" + h + "_rouge" }));
             for (int i = 0; i < 8; i++) art.Add("foire_spectre_" + i);
             for (int i = 0; i < 4; i++) art.Add("foire_medaille_" + i);
@@ -1662,6 +1662,35 @@ namespace Deck.UI
             // la sortie
             yield return Click(Screen.DebugFairExit); yield return new WaitForSecondsRealtime(0.5f);
             Check(View(me).flow.fair.ready, "SORTIE : j'attends les autres");
+            // le Champion du festival : les autres sortent sans jouer ; le plus haut total (moi : 380) choisit entre les pièces et l'anneau
+            bool fairBots = Deck.Rules.Flow.FlowBot.FairBots; Deck.Rules.Flow.FlowBot.FairBots = false;
+            _c.AdvanceUntil(me, v => v.hasFlow && (v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Fair || v.flow.fair.stage == 1), 400);
+            Deck.Rules.Flow.FlowBot.FairBots = fairBots;
+            Settle(); yield return new WaitForSecondsRealtime(0.6f);
+            var fc = View(me).flow.fair;
+            Check(fc.stage == 1 && fc.champion == me && fc.iChoose && fc.canPact && fc.championGold == 250, "tout le monde est sorti : je suis Champion du festival et je choisis (étape " + fc.stage + ", champion " + fc.champion + ")");
+            Check(Screen.DebugFairDevilCard && Screen.DebugFairMoleCard, "les cartes du Diable et de la Taupe sont posées dans l'allée");
+            yield return Shot("../foire/unity_foire_champion.png");
+            int goldC = View(me).flow.gold;
+            yield return Click(Screen.DebugFairChampion(1)); yield return new WaitForSecondsRealtime(0.8f);
+            Check(Screen.DebugFairPact && game.Phase == Deck.Rules.Flow.FlowPhase.Fair, "L'ANNEAU DE COMMANDEMENT : la petite scène joue avant que le choix parte");
+            yield return Shot("../foire/unity_foire_anneau.png");
+            yield return new WaitForSecondsRealtime(2.6f); Settle(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(game.Phase != Deck.Rules.Flow.FlowPhase.Fair && game.RingHolder == me && game.FairPacts == 1 && View(me).flow.gold >= goldC && View(me).flow.gold < goldC + 250,
+                "l'anneau est à mon doigt, pas de 250 pièces, la fête est finie (porteur " + game.RingHolder + ", phase " + game.Phase + ")");
+            Screen.DebugDismissNotice();
+            // sur la grande carte : le bouton ALLUMER, puis un seul clic de direction fait partir la table
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && v.flow.grid.canRing, 4000);
+            Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+            var gr = View(me).flow.grid;
+            Check(View(me).flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && gr.canRing && Screen.DebugRingLine.Contains("anneau"), "sur la carte, l'anneau éteint attend son porteur (« " + Screen.DebugRingLine + " »)");
+            yield return Shot("../foire/unity_foire_anneau_carte.png");
+            yield return Click(Screen.DebugRingButton); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+            Check(game.RingLeft == 5 && View(me).flow.grid.ringLeft == 5, "ALLUMER L'ANNEAU : 5 routes sans vote (" + game.RingLeft + ")");
+            yield return Shot("../foire/unity_foire_anneau_allume.png");
+            int steps0 = game.Grid.TotalSteps, dir0 = View(me).flow.grid.dirs[0];
+            Check(!game.Apply(Deck.Rules.Flow.FlowIntent.Of(other, Deck.Rules.Flow.IntentKind.MapMove, dir0)) && game.Apply(Deck.Rules.Flow.FlowIntent.Of(me, Deck.Rules.Flow.IntentKind.MapMove, dir0))
+                && game.Grid.TotalSteps == steps0 + 1 && game.RingLeft == 4, "le voisin ne vote plus ; ma seule direction fait partir la table, il reste 4 routes (" + game.RingLeft + ")");
             _c.botsForOtherSeats = botsFo;
         }
 

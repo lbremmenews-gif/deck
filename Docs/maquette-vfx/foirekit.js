@@ -39,6 +39,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     });
     mk('foire_bocal', 1920, 1080, x => Fo.bocal(x, K.rnd(5160)));
     // ---------------- les pièces ----------------
+    mk('foire_anneau_diable', 200, 220, x => Fo.anneauDiable(x, K.rnd(5290)));
     ['ferme', 'ouvert', 'or', 'creve'].forEach((k, i) => mk('foire_oeil_' + k, 240, 150, x => Fo.oeilCible(x, K.rnd(5200 + i), k)));
     mk('foire_viseur', 120, 120, x => Fo.viseur(x, K.rnd(5210)));
     mk('foire_balle', 40, 76, x => Fo.balle(x, K.rnd(5211)));

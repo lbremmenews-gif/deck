@@ -22,23 +22,32 @@ namespace Deck.UI
         // les places peintes dans le décor foire_allee (foire.js, ALLEE) : tir, queue, tape, train, glaces
         private static readonly float[][] FairStandRect =
         {
-            new[] { 70f, 416f, 390f, 800f }, new[] { 430f, 340f, 750f, 750f }, new[] { 1170f, 340f, 1490f, 750f }, new[] { 760f, 150f, 1160f, 720f }, new[] { 1530f, 416f, 1850f, 800f }
+            new[] { 82f, 214f, 318f, 634f }, new[] { 462f, 214f, 698f, 634f }, new[] { 1222f, 214f, 1458f, 634f }, new[] { 842f, 214f, 1078f, 540f }, new[] { 1602f, 214f, 1838f, 634f }
         };
-        private static readonly float[] FairBouche = { 60f, 746f, 400f, 1060f }, FairSlate = { 1330f, 836f, 1880f, 1064f }, FairExit = { 1090f, 900f, 1290f, 964f };
+        private static readonly float[] FairBouche = { 50f, 640f, 410f, 1080f }, FairSlate = { 1340f, 846f, 1870f, 1054f }, FairExit = { 1138f, 906f, 1312f, 972f };
+        // la carte du Diable (la même qu'à la chambre 145), debout au milieu de l'allée ; celle de la Taupe, posée sur le comptoir de la Bouche
+        private const float FairDevilX = 960f, FairDevilY = 775f, FairDevilW = 300f, FairMoleX = 214f, FairMoleY = 781f, FairMoleW = 190f;
         private static readonly string[] FairMedalName = { "RATÉ", "BRONZE", "ARGENT", "OR" };
 
         private int _fairPick = -1;           // le panneau ouvert dans l'allée : 0 à 4 un stand, 5 la Bouche, -1 rien
         private int _fairResultSeen = -1, _fairPrizeSeen = -1;
         private float _fairResultAt = -100f;
-        private bool _fairJackSeen, _fairHello;
+        private bool _fairJackSeen, _fairHello, _fairChampSeen, _fairPactSent;
+        private float _fairPactAt = -100f;    // le Champion a choisi l'anneau : la petite scène joue, puis le choix part
         private RectTransform _fairStrip;
 
         /// <summary>Tests : le panneau ouvert, le centre d'un stand, de la Bouche et de la sortie, le jeu en cours.</summary>
         public int DebugFairPick => _fairPick;
         public int DebugFairGame => _fairGame;
         public Vector2 DebugFairStand(int i) => new Vector2((FairStandRect[i][0] + FairStandRect[i][2]) * 0.5f, (FairStandRect[i][1] + FairStandRect[i][3]) * 0.5f);
-        public Vector2 DebugFairBouche => new Vector2(230f, 900f);
-        public Vector2 DebugFairExit => new Vector2(1190f, 932f);
+        public Vector2 DebugFairBouche => new Vector2(230f, 1010f);
+        public Vector2 DebugFairExit => new Vector2(1225f, 939f);
+        /// <summary>Tests : les deux boutons du Champion (0 les pièces, 1 l'anneau), la scène de l'anneau en cours, les cartes du Diable et de la Taupe posées.</summary>
+        public Vector2 DebugFairChampion(int i) => new Vector2(i == 0 ? 700f : 1220f, 800f);
+        public bool DebugFairPact => Now - _fairPactAt < FairPactSecs;
+        public bool DebugFairDevilCard, DebugFairMoleCard;
+        public string DebugFairSay = "";
+        private const float FairPactSecs = 2.6f;
         public Vector2 DebugFairPlay => new Vector2(960f, 700f);
         public Vector2 DebugFairLot(int i) => new Vector2(960f, 420f + i * 86f);
 
@@ -47,8 +56,8 @@ namespace Deck.UI
             F.FairV a = f.fair;
             var sb = new System.Text.StringBuilder("foire");
             sb.Append(a.playing).Append('|').Append(a.serial).Append('|').Append(a.resultSerial).Append('|').Append(a.teeth).Append('|').Append(a.prizeSerial).Append('|')
-              .Append(a.retriesLeft).Append(a.jackpot).Append(a.ready).Append(a.tableTeeth).Append('|');
-            foreach (F.FairRowV r in a.rows) sb.Append(r.player).Append(':').Append(string.Join("", r.medals)).Append(r.playing).Append(r.teeth).Append(r.ready).Append(',');
+              .Append(a.retriesLeft).Append(a.jackpot).Append(a.ready).Append(a.tableTeeth).Append('|').Append(a.stage).Append(a.champion).Append(a.iChoose).Append('|');
+            foreach (F.FairRowV r in a.rows) sb.Append(r.player).Append(':').Append(string.Join("", r.medals)).Append(r.playing).Append(r.teeth).Append(r.ready).Append(r.total).Append(r.champion).Append(',');
             foreach (F.FairLotV l in a.lots) sb.Append(l.can ? '1' : '0');
             return sb.ToString();
         }
@@ -81,6 +90,7 @@ namespace Deck.UI
         private void FairLeave()
         {
             _fairPick = -1; _fairGame = -1; _fairSerialSeen = -1; _fairResultSeen = -1; _fairPrizeSeen = -1; _fairJackSeen = false; _fairHello = false; _fairSent = false;
+            _fairChampSeen = false; _fairPactSent = false; _fairPactAt = -100f;
         }
 
         private void DrawFair(PlayerView v, F.FlowView f)
@@ -92,15 +102,23 @@ namespace Deck.UI
             if (!_fairHello) { _fairHello = true; Sfx.Play("foire_entree", 0.8f); }
             Color cream = UiKit.Cream, ink = UiKit.Ink;
 
-            // ---- ce que dit le Diable, en haut : une phrase, pas plus
-            string say = a.ready ? "Tu attends les autres à la sortie." : a.jackpot ? "Le Gros Lot est tombé. Tu me dois une faveur."
-                : a.medals.All(m => m < 0) ? "Cinq stands. Un essai offert à chacun. Ici, on paie en dents." : a.teeth > 0 ? "Tes dents s'échangent à la Bouche." : "Rejoue, ou sors. La nuit est courte.";
-            FairBox(_phase, 460, 22, 1000, 56, new Color(0.05f, 0.03f, 0.06f, 0.82f), "Bande du Diable");
-            FairTxt(_phase, say, 470, 30, 980, 40, 24, cream, false);
+            // ---- le Diable (sa carte de la chambre 145) au milieu de l'allée, la Taupe derrière son comptoir
+            DebugFairDevilCard = false; DebugFairMoleCard = false;
+            Texture2D flipMole = FlipNamed("taupe"), flipDevil = FlipNamed("diable");
+            if (flipMole != null) { BigCard(_phase, flipMole, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, FairMoleX, FairMoleY, FairMoleW, FairMoleW * 1.5625f, -1.5f).name = "La Taupe"; DebugFairMoleCard = true; }
+            if (flipDevil != null) { BigCard(_phase, flipDevil, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, FairDevilX, FairDevilY, FairDevilW, FairDevilW * 1.5625f, 0f).name = "Le Diable"; DebugFairDevilCard = true; }
 
-            // ---- mes dents
-            ToyPiece(_phase, "foire_dent", 40, 24, 64, 80);
-            FairTxt(_phase, "× " + a.teeth, 110, 36, 160, 56, 42, cream, true, TextAlignmentOptions.MidlineLeft);
+            // ---- ce que dit le Diable, sur la marge de papier du haut : une phrase, pas plus
+            bool allTried = a.medals.All(m => m >= 0);
+            string say = a.stage == 1 ? "Le festival a son Champion." : a.ready ? "Tu attends les autres à la sortie." : a.jackpot ? "Le Gros Lot est tombé. Tu me dois une faveur."
+                : a.medals.All(m => m < 0) ? "Cinq stands. Un essai offert à chacun. Ici, on paie en dents."
+                : allTried ? "Le plus haut total sera mon Champion : " + a.championGold + " pièces, ou mon anneau." : a.teeth > 0 ? "Tes dents s'échangent à la Bouche." : "Rejoue, ou sors. La nuit est courte.";
+            DebugFairSay = say;
+            FairTxt(_phase, "« " + say + " »", 330, 8, 1260, 44, 25, ink, false).fontStyle = FontStyles.Italic;
+
+            // ---- mes dents, dans la marge
+            ToyPiece(_phase, "foire_dent", 24, 5, 40, 50);
+            FairTxt(_phase, "× " + a.teeth, 70, 6, 200, 48, 34, ink, true, TextAlignmentOptions.MidlineLeft);
 
             // ---- les cinq stands : un clic ouvre leur fiche ; ma médaille pend à l'enseigne
             for (int i = 0; i < FairStandRect.Length && i < a.names.Length; i++)
@@ -111,12 +129,13 @@ namespace Deck.UI
                 int m = i < a.medals.Length ? a.medals[i] : -1;
                 if (m >= 0)
                 {
-                    Image med = ToyPiece(_phase, "foire_medaille_" + m, r[2] - 86, r[1] - 20, 88, 104, 0.5f, 0f);
+                    Image med = ToyPiece(_phase, "foire_medaille_" + m, r[2] - 80, r[1] - 6, 80, 95, 0.5f, 0f);
                     if (med != null) { RectTransform mrt = med.rectTransform; float ph = i * 1.3f; _mapAnim.Add((now, st) => { if (mrt != null) mrt.localEulerAngles = new Vector3(0, 0, 7f * Mathf.Sin(st * 1.6f + ph)); }); }
                 }
                 else
                 {
-                    TextMeshProUGUI tag = FairTxt(_phase, "ESSAI OFFERT", r[0], r[3] + 8, r[2] - r[0], 30, 18, UiKit.Ochre);
+                    FairBox(_phase, r[0] + 30, r[1] + 10, r[2] - r[0] - 60, 28, new Color(0.05f, 0.03f, 0.06f, 0.78f), "Bandeau");
+                    TextMeshProUGUI tag = FairTxt(_phase, "ESSAI OFFERT", r[0] + 30, r[1] + 10, r[2] - r[0] - 60, 28, 16, UiKit.Ochre);
                     tag.raycastTarget = false;
                 }
             }
@@ -128,17 +147,22 @@ namespace Deck.UI
             // ---- l'ardoise : toute la table, à la craie. Qui rate tout se voit.
             float sx = FairSlate[0], sy = FairSlate[1], sw = FairSlate[2] - FairSlate[0];
             string head = a.jackpot ? "GROS LOT TOMBÉ" : "GROS LOT : " + a.tableTeeth + " / " + a.jackpotAt + " DENTS";
-            FairTxt(_phase, head, sx, sy + 8, sw, 34, 22, a.jackpot ? UiKit.Ochre : cream);
+            FairTxt(_phase, head, sx, sy + 6, sw, 32, 21, a.jackpot ? UiKit.Ochre : cream);
             for (int k = 0; k < a.rows.Count && k < 4; k++)
             {
-                F.FairRowV row = a.rows[k]; float y = sy + 52 + k * 42;
-                FairTxt(_phase, SeatName(row.player), sx + 20, y, 190, 34, 21, cream, false, TextAlignmentOptions.MidlineLeft);
+                F.FairRowV row = a.rows[k]; float y = sy + 44 + k * 40;
+                Color rc = row.champion ? UiKit.Ochre : cream;
+                TextMeshProUGUI nm = FairTxt(_phase, SeatName(row.player) + (row.playing >= 0 ? "…" : ""), sx + 14, y, 152, 34, 20, rc, row.champion, TextAlignmentOptions.MidlineLeft);
+                nm.textWrappingMode = TextWrappingModes.NoWrap; nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 20;
                 for (int s = 0; s < row.medals.Length && s < 5; s++)
                 {
-                    if (row.medals[s] < 0) { FairBox(_phase, sx + 236 + s * 50, y + 14, 8, 8, new Color(1f, 1f, 1f, 0.25f), "Pas joué"); continue; }
-                    ToyPiece(_phase, "foire_medaille_" + row.medals[s], sx + 220 + s * 50, y - 2, 36, 43);
+                    if (row.medals[s] < 0) { FairBox(_phase, sx + 184 + s * 38, y + 14, 7, 7, new Color(1f, 1f, 1f, 0.25f), "Pas joué"); continue; }
+                    ToyPiece(_phase, "foire_medaille_" + row.medals[s], sx + 172 + s * 38, y, 30, 36);
                 }
-                FairTxt(_phase, row.playing >= 0 ? "joue…" : row.ready ? "sorti" : row.teeth + (row.teeth > 1 ? " dents" : " dent"), sx + sw - 150, y, 130, 34, 19, row.playing >= 0 ? UiKit.Ochre : cream, false, TextAlignmentOptions.MidlineRight);
+                // le total des cinq stands : c'est lui qui fait le Champion du festival
+                FairTxt(_phase, row.total + " pts", sx + 364, y, 86, 34, 19, rc, row.champion, TextAlignmentOptions.MidlineRight);
+                FairTxt(_phase, row.ready ? "sorti" : row.teeth.ToString(), sx + 452, y, row.ready ? 70 : 38, 34, row.ready ? 15 : 19, cream, false, TextAlignmentOptions.MidlineRight);
+                if (!row.ready) ToyPiece(_phase, "foire_dent", sx + 494, y + 4, 21, 26);
             }
 
             // ---- la sortie
@@ -146,9 +170,10 @@ namespace Deck.UI
             {
                 Image exit = FairBox(_phase, FairExit[0], FairExit[1], FairExit[2] - FairExit[0], FairExit[3] - FairExit[1], new Color(1f, 1f, 1f, 0f), "Sortie");
                 MakeClickable(exit, () => { _fairPick = -1; PlayFlow(FK.FairReady); });
-                if (a.teeth > 0) FairTxt(_phase, "tes dents restantes sont rachetées", 1010, 1040, 380, 28, 15, cream, false);
+                if (a.teeth > 0) FairTxt(_phase, "tes dents restantes\nsont rachetées", 1105, 978, 240, 40, 14, cream, false);
             }
 
+            if (a.stage == 1) { _fairPick = -1; FairChampionStage(a); return; }
             if (_fairPick >= 0 && _fairPick < 5) FairStandPanel(a, _fairPick);
             else if (_fairPick == 5) FairLotsPanel(a);
 
@@ -221,6 +246,87 @@ namespace Deck.UI
                 b.interactable = can;
             }
             FairTxt(_phase, "En partant, chaque dent restante est rachetée.", 580, 240 + h - 52, 760, 30, 17, cream, false);
+        }
+
+        /// <summary>
+        /// Le Champion du festival (demandes de Loïc du 19 décembre) : le plus haut total des cinq stands. Toute la table voit son nom ; lui choisit :
+        /// les pièces, ou l'anneau de commandement du Diable (sur la carte, une fois allumé, il choisit seul la route, sans vote).
+        /// S'il prend l'anneau, une petite scène joue (l'anneau descend sur sa patte) avant que le choix parte. Aucun éclair blanc.
+        /// </summary>
+        private void FairChampionStage(F.FairV a)
+        {
+            Color cream = UiKit.Cream;
+            if (!_fairChampSeen) { _fairChampSeen = true; Sfx.Play("foire_gros_lot", 0.9f); }
+            FairBox(_phase, 0, 0, StageW, StageH, new Color(0.04f, 0.02f, 0.05f, 0.72f), "Ombre").raycastTarget = true;
+            F.FairRowV row = a.rows.FirstOrDefault(r => r.player == a.champion);
+            FairTxt(_phase, "CHAMPION DU FESTIVAL", 360, 150, 1200, 70, 54, UiKit.Ochre);
+            FairTxt(_phase, SeatName(a.champion) + (row != null ? " · " + row.total + " points" : ""), 360, 226, 1200, 50, 34, cream, false);
+            bool pact = Now - _fairPactAt < FairPactSecs + 1f;
+            Image ring = ToyPiece(_phase, "foire_anneau_diable", 840, 300, 240, 264, 0.5f, 0f);
+            if (ring != null)
+            {
+                RectTransform rrt = ring.rectTransform; float t0 = _fairPactAt;
+                _mapAnim.Add((now, st) =>
+                {
+                    if (rrt == null) return;
+                    float u = now - t0;
+                    // au repos : il se balance ; pacte signé : il grossit, tourne et descend vers le bas de l'écran (la patte du Champion)
+                    if (u < 0f || u > FairPactSecs + 1f) { rrt.localEulerAngles = new Vector3(0, 0, 5f * Mathf.Sin(st * 1.7f)); rrt.localScale = Vector3.one; return; }
+                    float k = Mathf.Clamp01(u / FairPactSecs), e = k * k * (3f - 2f * k);
+                    rrt.localScale = Vector3.one * (1f + 0.9f * Mathf.Sin(e * Mathf.PI));
+                    rrt.localEulerAngles = new Vector3(0, 0, 360f * e);
+                    rrt.anchoredPosition = new Vector2(960f, -(300f + 330f * e));
+                });
+            }
+            if (!a.iChoose)
+            {
+                FairTxt(_phase, "Le Diable lui parle à l'oreille…", 360, 640, 1200, 44, 28, cream, false).fontStyle = FontStyles.Italic;
+                FairTxt(_phase, a.championGold + " pièces, ou son anneau de commandement.", 360, 690, 1200, 36, 22, cream, false);
+                return;
+            }
+            if (pact)
+            {
+                FairTxt(_phase, "L'anneau est à toi.", 360, 640, 1200, 50, 34, UiKit.Ochre);
+                float t0 = _fairPactAt;
+                _mapAnim.Add((now, st) => { if (!_fairPactSent && now - t0 >= FairPactSecs) { _fairPactSent = true; PlayFlow(FK.FairChampion, 1); } });
+                return;
+            }
+            FairTxt(_phase, "« Choisis. »", 360, 600, 1200, 44, 30, cream, false).fontStyle = FontStyles.Italic;
+            KitButton(_phase, "bouton_jaune", a.championGold + " PIÈCES", 700, 800, 440, 88, 32, UiKit.Ink, () => PlayFlow(FK.FairChampion, 0));
+            FairTxt(_phase, "Tout de suite, dans ta bourse.", 480, 852, 440, 30, 18, cream, false);
+            Button b = KitButton(_phase, a.canPact ? "bouton_rouge" : "bouton_sombre", "L'ANNEAU DE COMMANDEMENT", 1220, 800, 480, 88, 24, cream, () =>
+            {
+                if (!a.canPact || Now - _fairPactAt < FairPactSecs + 1f) return;
+                _fairPactAt = Now; _fairPactSent = false; Sfx.Play("foire_anneau", 1f); Sfx.Play("foire_cloche", 0.7f, 0.7f, 0.5f); Redraw();
+            });
+            b.interactable = a.canPact;
+            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Plus de vote.", 990, 852, 460, 56, 18, cream, false);
+        }
+
+        /// <summary>
+        /// L'anneau de commandement sur la grande carte, au moment de choisir la direction (bande libre sous la boussole, y 608 à 658) :
+        /// qui le porte, s'il est allumé et pour combien de routes ; chez son porteur, le bouton ALLUMER.
+        /// </summary>
+        public string DebugRingLine = "";
+        public Vector2 DebugRingButton => new Vector2(1740f, 633f);
+        private void GridRing(F.FlowView f, F.GridV g, int me)
+        {
+            DebugRingLine = "";
+            if (g.ringHolder < 0 || (g.ringUsed && g.ringLeft <= 0)) return;
+            bool mine = g.ringHolder == me, lit = g.ringLeft > 0;
+            Image ic = ToyPiece(_phase, "foire_anneau_diable", GridRx, 606f, 48f, 53f, 0.5f, 0f);
+            if (ic != null && lit) { RectTransform irt = ic.rectTransform; _mapAnim.Add((now, st) => { if (irt != null) irt.localEulerAngles = new Vector3(0, 0, 9f * Mathf.Sin(st * 3f)); }); }
+            string line = lit ? (mine ? "Ton anneau commande : clique une direction, la table part. Encore " + g.ringLeft + "." : SeatName(g.ringHolder) + " porte l'anneau du Diable : il choisit seul. Encore " + g.ringLeft + ".")
+                : mine ? "L'anneau du Diable : " + g.ringMoves + " routes sans vote." : SeatName(g.ringHolder) + " porte l'anneau du Diable, éteint.";
+            DebugRingLine = line;
+            TextMeshProUGUI t = Txt(_phase, line, 18, lit ? UiKit.Red : UiKit.Ink, lit, TextAlignmentOptions.MidlineLeft);
+            t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 18;
+            PlaceTL(t.rectTransform, GridRx + 56f, 610f, g.canRing ? 590f : 850f, 46f);
+            if (g.canRing)
+            {
+                Button b = KitButton(_phase, "bouton_rouge", "ALLUMER L'ANNEAU", 1740f, 633f, 270f, 48f, 19f, UiKit.Cream, () => { Sfx.Play("foire_anneau", 1f); PlayFlow(FK.Ring); });
+                DebugTarget("grid:anneau", b.targetGraphic);
+            }
         }
 
         private void FairResultBanner(F.FairV a)

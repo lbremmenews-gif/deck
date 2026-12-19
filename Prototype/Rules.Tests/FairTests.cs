@@ -226,6 +226,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(1, g.ViewFor(0).fair.stage); Assert.Equal(1, g.ViewFor(0).fair.champion);
             Assert.True(g.ViewFor(1).fair.iChoose); Assert.False(g.ViewFor(0).fair.iChoose);
             Assert.False(Do(g, 0, IntentKind.FairChampion, 0));   // seul le Champion choisit
+            Assert.False(Do(g, 1, IntentKind.FairStart, 2));      // la fête est finie : le Champion ne rejoue pas
             return g;
         }
 
