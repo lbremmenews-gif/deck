@@ -164,3 +164,14 @@ ANGES_PV=n.
   visibles par tous » : `SeeConclaves` vrai de nouveau, toute la table les voit de loin.
 - Les deux règles retirées gardent leurs essais (TrancheTests avec `Tranche()`, lot TC du test au clic avec
   `ArcanaAuthority.OldChiefRules`), pour pouvoir revenir en arrière.
+
+## 19 décembre : Chef à vie, bicorne, Curiosités
+
+Demande de Loïc : la place de Chef vendue par Napoléon vaut pour toute la partie, les cases Conclave deviennent d'autres événements, et l'acheteur porte le bicorne (comme le Fez).
+
+- `SuiteRules.ForLife` (vrai) : l'achat pose `ArcanaGame.ChiefForLife`. Une seule vente de toute la partie, plus d'élection aux étages suivants. Trop lent à la boule, le Chef à vie ne tombe pas : « la boule parle à sa place » (`BallTimeout`, clé `boule_parle`).
+- `FlowOptions.GrandMap()` : `Conclaves = 0`, `Curios = 2` par étage. Le code du Conclave reste réglable (essais `ChefTests`).
+- Les six Curiosités (`ArcanaGame.Curios.cs`, textes dans `ArcanaContent.cs`) : karaoke, loch, finlande, bug2000, dahu, pilule. Une fois par partie chacune, jamais au tirage ordinaire. La Finlande et la Pilule paient en vérité sur la Porte (`EvOp.DoorTruth`, `DoorTruthOne`) : c'est le seul moyen de confondre un Chef à vie qui ment.
+- Vue : `SeatV.bicorne`, `FlowView.bicorne`, `GridV.chiefForLife`, `SuiteV.forLife`, `SuiteV.lifeChief`.
+- Dessins : `cards.js` (`bicorne()`, planches `flip_<classe>_bicorne`), `Ui/bicorne.png`, lieux `scenes/<id>.js` (lot R du test au clic).
+- Reste : le film « Coup d'État » pose encore une couronne (`coup.js`) ; il faudrait un bicorne.
