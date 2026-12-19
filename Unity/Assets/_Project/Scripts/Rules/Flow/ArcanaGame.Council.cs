@@ -362,20 +362,20 @@ namespace Deck.Rules.Flow
             switch (_cStage)
             {
                 case StageBilan:
-                    return "Ce tableau additionne tous les combats " + (GridOn ? "depuis le dernier Conseil" : "du chapitre") + ". La Main lourde (le plus de dégâts) et la Bonne Âme (le plus d'Armure et de soins donnés) touchent " + b.TitleGold
-                        + " pièces. Le Tire-au-flanc (le plus d'énergie laissée sur la table) ne peut pas être élu Chef. Discutez, puis cliquez sur « Vu ».";
+                    return "Tous les combats " + (GridOn ? "depuis le dernier Conseil" : "du chapitre") + ". Main lourde (le plus de dégâts) et Bonne Âme (le plus d'Armure et de soins donnés) : " + b.TitleGold
+                        + " pièces. Le Tire-au-flanc (le plus d'énergie perdue) ne peut pas être élu Chef.";
                 case StageChef:
-                    return "Vote à patte levée : chacun choisit un AUTRE joueur. Le plus de voix devient Chef jusqu'au prochain Conseil. Le Chef tranche les égalités de tous les votes à patte levée, "
-                        + "et il a droit à une Réquisition : prendre une carte à un joueur pour la donner à un autre." + (Chief >= 0 ? " Égalité : le vote du Chef sortant (" + NameOf(Chief) + ") l'emporte." : " Égalité : le sort décide.");
+                    return "À patte levée, chacun choisit un AUTRE joueur. Le Chef tranche les égalités des votes à patte levée, "
+                        + "et a droit à une Réquisition : prendre une carte à un joueur pour la donner à un autre." + (Chief >= 0 ? " Égalité : le vote du Chef sortant (" + NameOf(Chief) + ") l'emporte." : " Égalité : le sort décide.");
                 case StageAtouts:
-                    return "Un Atout est une carte sans classe, plus forte que les autres. Vote à patte levée : chacun choisit un AUTRE joueur, qui la met dans son deck. Égalité : le vote du Chef l'emporte. "
-                        + "Personne ne reçoit deux Atouts au même Conseil. Attention : au combat final, le possédé ne joue plus son héros, donc un Atout donné au possédé est perdu.";
+                    return "Un Atout : une carte sans classe, plus forte. À patte levée, chacun choisit un AUTRE joueur, qui la reçoit. Égalité : le Chef tranche. "
+                        + "Un seul Atout par joueur et par Conseil. Au combat final, un Atout donné au possédé est perdu.";
                 case StageRequisition:
-                    return "Le Chef peut prendre UNE carte dans le deck d'un joueur et la donner à un autre joueur. Jamais pour lui, jamais dans son propre deck. Il peut aussi ne rien prendre. "
-                        + "Toute la table voit ce qu'il fait. On ne prend ni Malédiction ni souvenir interdit, et un deck garde au moins " + FlowContent.MinDeck + " cartes.";
+                    return "Le Chef peut prendre UNE carte à un joueur et la donner à un autre, jamais à lui-même. Toute la table le voit. "
+                        + "Ni Malédiction ni souvenir interdit ; un deck garde au moins " + FlowContent.MinDeck + " cartes.";
                 default:
-                    return "Chacun pose son épingle sur un joueur, ou sur personne. Le plus épinglé, s'il a au moins " + PinsToWatch + " épingles, passe sous surveillance : jusqu'au prochain Conseil, toute la table voit sa main en combat. "
-                        + "Égalité : l'épingle du Chef l'emporte, sinon personne n'est surveillé. Si le possédé n'est pas celui qu'on surveille, il touche " + b.CouncilDime + " Dîme en secret.";
+                    return "Chacun épingle un joueur, ou personne. Avec au moins " + PinsToWatch + " épingles, le plus épinglé passe sous surveillance : toute la table voit sa main en combat jusqu'au prochain Conseil. "
+                        + "Égalité : l'épingle du Chef l'emporte. Si le possédé n'est pas celui qu'on surveille, il touche " + b.CouncilDime + " Dîme en secret.";
             }
         }
 

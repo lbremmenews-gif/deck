@@ -18,7 +18,7 @@ namespace Deck.Rules.Flow
                 SecretName = "La Fabrique de Nuages",
                 SecretClue = "Dans le ciel, une bande blanche s'arrête net au-dessus du silo.",
                 SecretSign = "ILS NOUS VAPORISENT.",
-                SecretText = "Un atelier bas de plafond, sous le ciel. Ce n'est pas de la vapeur : c'est ce qui reste quand on efface. Ça fait des tas. On en fait des nuages.",
+                SecretText = "Ce n'est pas de la vapeur : c'est ce qui reste quand on efface. Ça fait des tas. On en fait des nuages.",
                 SecretLabels = new[] { "Fouiller les tas", "Arrêter la machine", "Ressortir" },
                 SecretResults = new[]
                 {
@@ -34,11 +34,11 @@ namespace Deck.Rules.Flow
                 SecretName = "Le Mur de Glace",
                 SecretClue = "Une phrase s'affiche tête en bas : « AU BORD, ÇA SE GRATTE. »",
                 SecretSign = "IL Y A UN MUR. ON NOUS MENT SUR LE BORD.",
-                SecretText = "Au bord de la coupole, un mur blanc, craquelé. C'est froid. Ce n'est pas de la glace. Quelqu'un a passé du blanc. Plusieurs fois. Très large.",
+                SecretText = "Un mur blanc, craquelé. Ce n'est pas de la glace. Quelqu'un a passé du blanc. Très large.",
                 SecretLabels = new[] { "Gratter le blanc", "Finir l'étoile commencée", "Ressortir" },
                 SecretResults = new[]
                 {
-                    "Dessous, il y a des lignes. Vous en reconnaissez une. Vos pattes saignent un peu.",
+                    "Dessous, des lignes. Vous en reconnaissez une. Vos pattes saignent un peu.",
                     "L'étoile est finie. Là-haut, quelqu'un compte, et le compte n'est plus bon.",
                     "Vous reposez le pinceau sec où il était."
                 }
@@ -50,7 +50,7 @@ namespace Deck.Rules.Flow
                 SecretName = "Agartha",
                 SecretClue = "Sous une souche, un puits. Quelqu'un a écrit : « de la part de la Taupe ».",
                 SecretSign = "C'EST CREUX. IL Y A UN SOLEIL DEDANS.",
-                SecretText = "Dessous, c'est le verso de la page. Le soleil est une lanterne pendue à un clou. Et à perte de vue, des taupinières. Sur chacune, une chaussure.",
+                SecretText = "Le verso de la page. Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.",
                 SecretLabels = new[] { "Chercher la vôtre", "Décrocher la lanterne", "Remonter" },
                 SecretResults = new[]
                 {
@@ -66,12 +66,12 @@ namespace Deck.Rules.Flow
                 SecretName = "Le Triangle",
                 SecretClue = "Votre reflet s'arrête et montre quelque chose du doigt.",
                 SecretSign = "ÇA DISPARAÎT TOUJOURS AU MÊME ENDROIT.",
-                SecretText = "Trois fêlures qui se rejoignent. Dans le verre : des clés, des vêtements à plat, tous étiquetés. Avant le grand soir, il a fallu s'entraîner.",
+                SecretText = "Trois fêlures. Dans le verre : des clés, des vêtements à plat, tous étiquetés.",
                 SecretLabels = new[] { "Casser le verre", "Arracher les étiquettes", "Reculer" },
                 SecretResults = new[]
                 {
                     "Tout tombe d'un coup. Vous ramassez ce qui vous ressemble. Le verre coupe.",
-                    "Sans étiquette, plus personne ne sait ce que c'était. Quelqu'un, là-haut, va devoir recompter.",
+                    "Sans étiquette, plus rien n'a de nom. Là-haut, quelqu'un va devoir recompter.",
                     "Vous reculez. Votre reflet met un moment à vous suivre."
                 }
             },
@@ -82,11 +82,11 @@ namespace Deck.Rules.Flow
                 SecretName = "La Treizième Porte",
                 SecretClue = "Le plan de la Cité affiche treize portes au lieu de douze.",
                 SecretSign = "ILS SONT TREIZE. ILS DÉCIDENT DE TOUT.",
-                SecretText = "Une porte de service : « LOGE ». Un tableau de clés, un mot : « Je reviens. » Et jusqu'au plafond, le courrier, jamais ouvert.",
+                SecretText = "Une porte : « LOGE ». Un tableau de clés, un mot : « Je reviens. » Et le courrier, jamais ouvert.",
                 SecretLabels = new[] { "Ouvrir le courrier", "Prendre les clés", "Refermer la porte" },
                 SecretResults = new[]
                 {
-                    "Des demandes. Des remerciements. Une lettre porte votre écriture. Vous vous coupez avec le papier.",
+                    "Des demandes. Une lettre porte votre écriture. Le papier vous coupe.",
                     "Il manque des clés au tableau. Ça se saura au prochain tour de ronde.",
                     "Vous refermez. La poussière se repose."
                 }
@@ -98,7 +98,7 @@ namespace Deck.Rules.Flow
                 SecretName = "Le Hangar",
                 SecretClue = "Dans la salle du Trône, une bâche est posée contre un mur.",
                 SecretSign = "ILS EN ONT RÉCUPÉRÉ UN. ILS L'ONT OUVERT.",
-                SecretText = "Une remise, derrière la salle la plus sainte. Sous une bâche, une roue d'yeux. Et une veste, épinglée bras en croix : ils ont pris les vêtements pour le corps.",
+                SecretText = "Sous une bâche, une roue d'yeux. Des bocaux. Une veste épinglée, bras en croix.",
                 SecretLabels = new[] { "Vider les bocaux", "Soulever la bâche", "Sortir" },
                 SecretResults = new[]
                 {
@@ -155,7 +155,7 @@ namespace Deck.Rules.Flow
             var ev = new VoteEvent
             {
                 Id = "secret_" + ch.Id, Name = ch.SecretName, Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45,
-                Text = "Punaisé, au bout d'une ficelle rouge : « " + ch.SecretSign + " » " + ch.SecretText
+                Text = "Au bout d'une ficelle rouge : « " + ch.SecretSign + " » " + ch.SecretText
             };
             var dig = new VoteOption { Label = ch.SecretLabels[0], Text = "Un souvenir (une carte parmi trois) et 6 PV de moins chacun.", Result = ch.SecretResults[0] };
             dig.Effects.Add(new EvFx { Op = EvOp.LoseHpAll, Amount = 6 });

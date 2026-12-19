@@ -97,8 +97,8 @@ namespace Deck.Rules.Flow
             if (p == Run.Possessed) SuitePossessedBuys++;
             SuiteSaleFloors.Add(Grid.Floor);
             SuiteDeals.Add((p, old));
-            Say("suite", "Napoléon te tend la couronne sur son coussin. Tu te la poses toi-même. Te voilà Chef de l'étage, jusqu'à la Porte.", 1, p, "suite_achat");
-            Say("suite", "Un groom glisse une enveloppe sous ta porte : « Votre couronne a été vendue. Voici votre parachute doré : " + Suite.Share + " pièces. Le Président vous remercie de vos services. »", 1, old, "suite_dechu");
+            Say("suite", "Napoléon te tend la couronne. Te voilà Chef de l'étage, jusqu'à la Porte.", 1, p, "suite_achat");
+            Say("suite", "Sous ta porte : « Votre couronne a été vendue. Votre parachute doré : " + Suite.Share + " pièces. »", 1, old, "suite_dechu");
             return true;
         }
 
@@ -110,7 +110,7 @@ namespace Deck.Rules.Flow
             if (_suiteBuyer < 0 || _suiteDeposed < 0 || N < 2) return false;
             Info("Coup d'État", new[]
             {
-                NameOf(_suiteBuyer) + " a poussé la porte de la Suite présidentielle et payé " + Suite.Price + " pièces à Napoléon : nouveau Chef de l'étage, jusqu'à la Porte.",
+                NameOf(_suiteBuyer) + " a payé " + Suite.Price + " pièces à Napoléon : nouveau Chef de l'étage, jusqu'à la Porte.",
                 NameOf(_suiteDeposed) + " perd sa couronne, et touche un parachute doré de " + Suite.Share + " pièces.",
                 "Pourquoi payer si cher pour lire une boule ? À vous de voir.",
             }, "coup_d_etat");
@@ -132,12 +132,12 @@ namespace Deck.Rules.Flow
             s.deposedMe = _suiteSold && seat == _suiteDeposed;
             s.missing = Math.Max(0, Suite.Price - me.Gold);
             s.canBuy = !s.isChief && !s.sold && s.missing == 0 && !_hotelReady[seat];
-            s.line = s.boughtHere ? "« Couronnez-vous. Là. Magnifique. Dehors, ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle gouverner. »"
-                : s.deposedMe ? "« Votre couronne ? Vendue. Ne faites pas cette tête : voici votre parachute doré, " + Suite.Share + " pièces. Le Président vous remercie de vos services. »"
+            s.line = s.boughtHere ? "« Magnifique. Ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle gouverner. »"
+                : s.deposedMe ? "« Votre couronne ? Vendue. Voici votre parachute doré : " + Suite.Share + " pièces. »"
                 : s.isChief ? "« Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »"
-                : s.sold ? "« Complet. La couronne est partie ce soir. Repassez à l'étage suivant : elles reviennent toujours. »"
-                : s.missing > 0 ? "« " + Suite.Price + " pièces, l'ami. La démocratie a un prix, et c'est celui-là. Le Manchot, en bas, est très généreux avec les futurs Chefs. »"
-                : "« Entrez, entrez. Tous les animaux sont égaux ; certains sont Chefs. " + Suite.Price + " pièces, et la couronne de l'étage est à vous, tout de suite. Vous vous la poserez vous-même : ça se fait, chez moi. »";
+                : s.sold ? "« Complet. La couronne est partie. Repassez à l'étage suivant. »"
+                : s.missing > 0 ? "« " + Suite.Price + " pièces, l'ami. La démocratie a un prix. Essayez le Manchot, en bas. »"
+                : "« Tous les animaux sont égaux ; certains sont Chefs. " + Suite.Price + " pièces, et la couronne de l'étage est à vous. »";
         }
     }
 }

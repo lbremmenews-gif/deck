@@ -46,7 +46,7 @@ namespace Deck.Rules.Arcana
             {
                 HeroUnit dog = Hero(f.PreyOf);
                 int own = B.PreyBonus + dog.Power(PassiveKind.PreyMore), shared = dog.Power(PassiveKind.PreyShare);
-                Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe, il pioche 1 carte et gagne 1 énergie.");
+                Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe : 1 carte et 1 énergie pour lui.");
             }
             if (f.Force > 0) Put(l, "force", "Force", f.Force, false, "Chacun de ses coups fait +" + f.Force + " dégât" + (f.Force > 1 ? "s" : "") + ".");
             HostStatuses(f, l);
@@ -59,10 +59,10 @@ namespace Deck.Rules.Arcana
             var l = new List<StatusView>();
             HostStatuses(h, l);
             DuelStatuses(h, l);
-            if (h.EvilEyeRound == Round && !Over) Put(l, "mauvais_oeil", "L'Œil qui frappe", B.EvilEyePercent, true, "Ce tour-ci, tous les yeux sont tournés vers lui : " + (B.EvilEyePercent == 100 ? "les coups qu'il reçoit font double dégâts" : "les coups qu'il reçoit font " + B.EvilEyePercent + " % de dégâts en plus") + ". Quelqu'un, à la table, l'a voulu.");
+            if (h.EvilEyeRound == Round && !Over) Put(l, "mauvais_oeil", "L'Œil qui frappe", B.EvilEyePercent, true, "Ce tour-ci, " + (B.EvilEyePercent == 100 ? "les coups qu'il reçoit font double dégâts" : "les coups qu'il reçoit font " + B.EvilEyePercent + " % de dégâts en plus") + ". Quelqu'un, à la table, l'a voulu.");
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
             if (h.Belly > 0) Put(l, "ventre", "Ventre", h.Belly, false, "Bouchées avalées depuis le début de la partie (" + B.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.");
-            if (h.DejaVu > 0) Put(l, "deja_vu", "Déjà-vu", h.DejaVu, false, "Il s'est perdu dans les Backrooms, et quelque chose en est ressorti avec lui. La première carte qu'il joue à chaque tour est jouée deux fois. Le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois. Encore " + h.DejaVu + " combat" + (h.DejaVu > 1 ? "s" : "") + ", celui-ci compris.");
+            if (h.DejaVu > 0) Put(l, "deja_vu", "Déjà-vu", h.DejaVu, false, "Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore " + h.DejaVu + " combat" + (h.DejaVu > 1 ? "s" : "") + ", celui-ci compris.");
             if (h.LostArm) Put(l, "bras_droit", "Un bras en moins", 0, true, "Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.");
             if (h.Sealed) Put(l, "scelle", "Derrière la Porte", 0, true, "Ce tour, ses alliés ne peuvent rien jouer sur lui.");
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");
@@ -72,8 +72,8 @@ namespace Deck.Rules.Arcana
             if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)" : "") + (sky > 0 ? " (dont " + sky + " : le Ciel s'impatiente)" : "") + ".");
             // La Forge du Crapaud, en chiffre sous sa carte (question de Loïc du 9 décembre : « que le joueur sache »)
             if (h.Has(PassiveKind.ForgeArmor)) Put(l, "cuirasse", "Cuirasse", CuirasseArmor(h), false, "À la fin de son tour, il gagne " + CuirasseArmor(h) + " Armure (" + (B.CuirassePercent == 100 ? "autant que sa Forge" : B.CuirassePercent == 50 ? "la moitié de sa Forge" : B.CuirassePercent + " % de sa Forge") + ").");
-            if (h.Forge > 0) Put(l, "forge", "Forge", h.Forge, false, "L'Épée fait " + h.Forge + " dégât" + (h.Forge > 1 ? "s" : "") + " de plus, jusqu'à la fin du combat. Le chiffre écrit sur la carte « L'Épée » le compte déjà." + (B.ForgeMax > 0 ? (h.Forge >= B.ForgeMax ? " Forge maximale : elle ne monte plus." : " La Forge ne dépasse pas " + B.ForgeMax + ".") : ""));
-            if (h.Slip > 0) Put(l, "glissant", "Glissant", h.Slip, false, h.Slip > 1 ? "Les " + h.Slip + " prochains coups d'ange sur lui passent à côté. Ne tombe pas à la fin du tour." : "Le prochain coup d'ange sur lui passe à côté. Ne tombe pas à la fin du tour.");
+            if (h.Forge > 0) Put(l, "forge", "Forge", h.Forge, false, "L'Épée fait " + h.Forge + " dégât" + (h.Forge > 1 ? "s" : "") + " de plus pour ce combat (déjà compté sur la carte)." + (B.ForgeMax > 0 ? (h.Forge >= B.ForgeMax ? " Forge maximale : elle ne monte plus." : " La Forge ne dépasse pas " + B.ForgeMax + ".") : ""));
+            if (h.Slip > 0) Put(l, "glissant", "Glissant", h.Slip, false, h.Slip > 1 ? "Les " + h.Slip + " prochains coups d'ange sur lui passent à côté." : "Le prochain coup d'ange sur lui passe à côté.");
             if (h.Bubbles.Count > 0)
             {
                 int dmg = h.Bubbles.Where(b => b.Kind != 1).Sum(b => b.Amount), arm = h.Bubbles.Where(b => b.Kind == 1).Sum(b => b.Amount);

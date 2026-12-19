@@ -139,7 +139,7 @@ namespace Deck.Rules.Flow
                 _slotRigged = true;
                 SlotRigs++;
                 Crumb(p, SlotRules.CrumbRig);
-                Say("manchot", "Tu glisses un lézard dans le Manchot. Le prochain qui tire le bras sera mordu. Ne tire pas, toi.", 1, p);
+                Say("manchot", "Un lézard dans le Manchot : le prochain qui tire le bras sera mordu. Pas toi.", 1, p);
                 return true;
             }
             if (it.Kind != IntentKind.SlotPull) return false;
@@ -202,7 +202,7 @@ namespace Deck.Rules.Flow
                             text = "TROIS YEUX. Le Manchot te regarde de tous ses yeux, puis il vomit la cagnotte : +" + gold + " pièces."
                                 // de quoi signer chez le Diable, s'il est là et qu'on n'est pas déjà à lui
                                 + (DevilHere && p != Run.Possessed && gold >= Devil.Price ? " Pile le prix d'une signature, chambre 145." : "");
-                            news = "Quelqu'un tire le bras du Manchot : TROIS YEUX. La cagnotte tombe, " + gold + " pièces. Dans quelle poche ? Il ne le dit pas.";
+                            news = "Quelqu'un tire le bras du Manchot : TROIS YEUX. La cagnotte tombe, " + gold + " pièces. Pour qui ? Il ne le dit pas.";
                             anon = true;
                             newsKind = "cagnotte";
                             SlotJackpots++; SlotJackpotGold += gold;
@@ -249,7 +249,7 @@ namespace Deck.Rules.Flow
                             Crumb(p, SlotRules.CrumbPain);
                             outcome = "pain";
                             text = hp > 0 ? "Trois pains. Une tartine tiède sort de la fente : +" + hp + " PV. Des miettes sur ta chemise."
-                                          : "Trois pains. Une tartine tiède. Tu n'avais pas faim, tu la manges quand même. Des miettes sur ta chemise.";
+                                          : "Trois pains. Une tartine tiède. Tu n'avais pas faim, tu la manges quand même.";
                             news = who + " : trois pains au Manchot. Une tartine" + (hp > 0 ? ", +" + hp + " PV." : ".");
                             newsKind = "gain";
                             break;

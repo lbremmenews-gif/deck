@@ -85,10 +85,10 @@ namespace Deck.UI
             string stake = TrophyStake();
             F.FlowView f = Flow;
             int pool = f != null && f.grid != null ? f.grid.revealPool : 0;
-            return "Une seule fois dans la partie. Tu quittes la table et tu la combats seul, sous ta forme démoniaque, avec ton propre deck"
-                + (pool > 0 ? " et " + pool + " PV (ta réserve dépend des PV qu'il reste aux autres)" : "") + ". La table joue d'abord, puis toi. "
-                + "Si tu gagnes ce combat, la partie est finie : tu l'emportes. Si tu le perds, tu reviens avec ton jeu du premier jour, "
-                + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous, au hasard.";
+            return "Une seule fois dans la partie. Tu combats la table seul, avec ton propre deck"
+                + (pool > 0 ? " et " + pool + " PV" : "") + ". La table joue d'abord, puis toi. "
+                + "Gagné : la partie est à toi. Perdu : tu reviens avec ton jeu du premier jour, "
+                + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous.";
         }
 
         /// <summary>Le texte du bouton : « SE RÉVÉLER », et la réserve de PV qu'il aurait s'il se révélait maintenant (duel du 12 décembre).</summary>
@@ -122,7 +122,7 @@ namespace Deck.UI
                 _revealLocked.name = "Se révéler (plus tard)";
                 _revealLocked.gameObject.AddComponent<CanvasGroup>().alpha = 0.85f;
                 TipOnText(_revealLocked, "Se révéler : à l'étage " + floor,
-                    "Tu ne peux pas encore quitter la table. À partir de l'étage " + floor + ", ce bouton s'allume pendant les combats : une seule fois dans la partie, tu quittes la table et tu la combats seul, sous ta forme démoniaque, avec ton propre deck.");
+                    "Tu ne peux pas encore quitter la table. À partir de l'étage " + floor + ", ce bouton s'allume en combat : une seule fois dans la partie, tu combats la table seul, avec ton propre deck.");
             }
             if (!can)
             {

@@ -31,11 +31,11 @@ namespace Deck.UI
         public bool DebugShareTrap => _shareTrap;
         /// <summary>Tests : le choix « la vraie / la piégée » est-il à l'écran (tableau d'enquête, dépositions).</summary>
         public bool DebugTrapChoice, DebugDeposeTrapChoice;
-        private const string TrapTip = "Il lira une piste du même genre, qui ment et t'écarte. Rien ne la distingue d'une vraie. Tu gardes la vraie dans ton carnet.";
+        private const string TrapTip = "Il lira une piste qui ment et t'écarte. Rien ne la distingue d'une vraie.";
         public int DebugPlantRows, DebugPlantLies;
         public void DebugOpenPlant() => ShowPlantPopup();
 
-        private const string DoorTip = "Trouvée sous ta porte, sans annonce. Elle vient de la Taupe, qui dit vrai, ou du possédé, qui écrit ce qu'il veut. Compare-la au procès-verbal du combat.";
+        private const string DoorTip = "Trouvée sous ta porte. Elle vient de la Taupe, qui dit vrai, ou du possédé, qui écrit ce qu'il veut.";
 
         /// <summary>Le titre d'un billet : d'où vient la fiche (montrée par un joueur, trouvée sous la porte, ou donnée par le jeu).</summary>
         private string FicheHeadFull(F.FicheV fi)
@@ -69,7 +69,7 @@ namespace Deck.UI
                 // une fiche à montrer au départ, une de plus à chaque piste de la Taupe : le bouton dit combien il en reste
                 Button b = KitButton(_popup, "bouton_jaune", left > 1 ? "MONTRER UNE FICHE · " + left : "MONTRER UNE FICHE", 520, 836, 300, 44, 16, UiKit.Ink, () => { _shareStep = 1; _shareIndex = -1; _shareTrap = false; OpenBoard(); });
                 DebugTarget("board:share", b.targetGraphic);
-                TipOnText((RectTransform)b.transform, "Montrer une fiche", "Tu choisis une fiche, puis un joueur : lui seul la lit. Chaque piste que la Taupe te glisse te donne une fiche de plus à montrer. Il t'en reste " + left + ".");
+                TipOnText((RectTransform)b.transform, "Montrer une fiche", "Choisis une fiche, puis un joueur : lui seul la lit. Il t'en reste " + left + ".");
             }
             else
             {
@@ -154,7 +154,7 @@ namespace Deck.UI
             panel.name = "Glisser une piste (fenêtre)";
             TextMeshProUGUI title = Txt(panel, "GLISSER UNE PISTE SOUS UNE PORTE", 30, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Local(title.rectTransform, 0, -388, 1200, 44);
-            TextMeshProUGUI intro = Txt(panel, "Choisis une phrase, puis une porte. Le joueur la trouvera après le prochain combat, sans annonce, comme une piste de la Taupe.\n« MENT » : la phrase t'écarte alors qu'elle devrait te désigner. « VRAIE » : elle dit vrai, pour qu'on te croie plus tard.", 18, UiKit.Ink, false, TextAlignmentOptions.Top);
+            TextMeshProUGUI intro = Txt(panel, "Choisis une phrase, puis une porte : le joueur la trouvera après le prochain combat, comme une piste de la Taupe.\n« MENT » : elle t'écarte à tort. « VRAIE » : elle dit vrai, pour qu'on te croie plus tard.", 18, UiKit.Ink, false, TextAlignmentOptions.Top);
             intro.textWrappingMode = TextWrappingModes.Normal;
             intro.fontStyle = FontStyles.Italic;
             Local(intro.rectTransform, 0, -322, 1240, 64);

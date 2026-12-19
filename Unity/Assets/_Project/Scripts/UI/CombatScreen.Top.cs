@@ -201,7 +201,7 @@ namespace Deck.UI
         private string _eyesTopSig = "";
 
         private const string EyesTopText = "Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, "
-            + "l'Œil qui piège sur la carte. Toute la table voit ce que fait un œil, personne ne sait qui l'a ouvert. Démasquer le possédé lui en fait perdre un pour toujours.";
+            + "l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour toujours.";
 
         /// <summary>Pour le test : les yeux dessinés dans la barre du haut (« ouvert », « ferme », « perdu », dans l'ordre), vide sans les yeux.</summary>
         public string DebugTopEyes = "";
@@ -244,7 +244,7 @@ namespace Deck.UI
                 {
                     Place(door.rectTransform, 596f, 32f, 42f, 42f);
                     TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une fois dans la partie. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
-                        + "Pendant le vote de direction, la Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. "
+                        + "Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. "
                         + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
                     DebugTopDoor = left ? "encore" : "fait";
                 }

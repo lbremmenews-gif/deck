@@ -137,7 +137,7 @@ namespace Deck.Rules.Flow
             foreach (RegisterRowV row in r.rows)
                 r.lines.Add(NameOf(row.player) + " : " + row.damage + " dégâts, " + row.help + " donnés aux autres, " + row.energyLeft + " énergie laissée"
                     + (row.louche > 0 ? ", " + row.louche + " carte" + (row.louche > 1 ? "s" : "") + " louche" + (row.louche > 1 ? "s" : "") : "") + ".");
-            if (retouched) r.lines.Add("Il y a de l'encre fraîche sur une fiche : cette nuit, le possédé en a retouché. Une des pistes de cette nuit est fausse.");
+            if (retouched) r.lines.Add("De l'encre fraîche : cette nuit, le possédé a retouché une fiche. Une des pistes est fausse.");
             return r;
         }
 
@@ -225,32 +225,32 @@ namespace Deck.Rules.Flow
         }
 
         private string SacPlace() => _trial == "garde_manger" ? "Une porte de cave, deux serrures. Derrière, le garde-manger du Carole."
-            : _trial == "consigne" ? "La consigne de l'hôtel. Des valises que personne n'est venu reprendre, chacune à l'odeur d'un autre animal."
+            : _trial == "consigne" ? "La consigne de l'hôtel. Des valises que personne n'est venu reprendre."
             : "Un établi sous une bâche, des outils qui ne sont à personne.";
         private string SacGood() => _trial == "garde_manger" ? SacGold + " pièces pour chacun"
             : _trial == "consigne" ? "une carte d'une autre classe pour chacun" : "une carte améliorée pour chacun";
-        private string SacBad() => _trial == "garde_manger" ? "un Membre fantôme (une carte qui ne sert à rien) dans le deck de chacun"
-            : "un Stigmate (2 PV perdus quand il reste en main) dans le deck de chacun";
+        private string SacBad() => _trial == "garde_manger" ? "un Membre fantôme (carte inutile) pour chacun"
+            : "un Stigmate (2 PV perdus s'il reste en main) pour chacun";
 
         private string TrialText()
         {
             switch (_trial)
             {
                 case "tronc":
-                    return "Un tronc d'église vissé au mur, fente vers le haut. Chacun y glisse en secret de 0 à " + TroncMaxPains + " pains (" + TroncPainPrice
-                        + " pièces le pain). S'il y en a " + TroncGoal + " ou plus, toute la table récupère " + TroncHeal
-                        + " PV et le plus généreux gagne un bon pour la Taupe. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech déjà ouvert se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche, et de lui seul.";
+                    return "Un tronc d'église. Chacun y glisse en secret de 0 à " + TroncMaxPains + " pains (" + TroncPainPrice
+                        + " pièces le pain). " + TroncGoal + " ou plus : " + TroncHeal
+                        + " PV chacun, et un bon pour la Taupe au plus généreux. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche.";
                 case "corde":
                     return _trialStage == 0
-                        ? "Un puits, une corde, un sac au fond. Il faut deux volontaires encordés l'un à l'autre. Désignez-les : les deux plus nommés descendent."
-                        : "Au fond du puits. Tenir : si les deux tiennent, le sac remonte (" + RopeGoldAll + " pièces pour chacun à la table, un bon pour chacun des deux). Lâcher : tu gardes le sac pour toi ("
-                          + RopeGoldThief + " pièces), la corde brûle les deux (" + RopeHurt + " PV), et la table ne saura pas lequel a lâché.";
+                        ? "Un puits, une corde, un sac au fond. Désignez deux volontaires : les deux plus nommés descendent."
+                        : "Tenir : si les deux tiennent, " + RopeGoldAll + " pièces pour chacun à la table, et un bon pour les deux. Lâcher : "
+                          + RopeGoldThief + " pièces pour toi, " + RopeHurt + " PV perdus pour les deux. La table ne saura pas qui a lâché.";
                 case "garde_manger": case "consigne": case "etabli":
                     return _trialStage == 0
-                        ? SacPlace() + " Il faut deux envoyés. Désignez-les : les deux plus nommés y vont. Chacun tirera deux jetons d'un sac, sans les montrer, et en posera un. Chaque Pain posé : " + SacGood() + ". Chaque Cendre posée : " + SacBad() + ". La table verra les deux jetons posés, pas qui a posé lequel."
-                        : "Tu as tiré deux jetons. Pose-en un. Chaque Pain posé : " + SacGood() + ". Chaque Cendre posée : " + SacBad() + ". Si tu n'as tiré que des Cendres, tu n'as pas le choix, et personne ne te croira.";
+                        ? SacPlace() + " Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Pain : " + SacGood() + ". Cendre : " + SacBad() + ". On verra les jetons, pas qui a posé lequel."
+                        : "Pose un de tes deux jetons. Pain : " + SacGood() + ". Cendre : " + SacBad() + ".";
                 default:
-                    return "La Taupe ne voit rien mais elle compte tout. « " + QuestionTexts[_questionStat] + " » Chacun écrit un nom en secret. Ceux qui ont le bon gagnent un bon.";
+                    return "La Taupe compte tout. « " + QuestionTexts[_questionStat] + " » Chacun écrit un nom en secret. Le bon nom rapporte un bon.";
             }
         }
 
@@ -318,7 +318,7 @@ namespace Deck.Rules.Flow
             else
             {
                 TableSlip();
-                lines.Add("Pas assez. Le tronc garde tout, et " + (EyesOn ? "un œil de Melchisédech déjà ouvert se rouvre." : "la Dîme monte d'un cran."));
+                lines.Add("Pas assez. Le tronc garde tout, et " + (EyesOn ? "un œil de Melchisédech se rouvre." : "la Dîme monte d'un cran."));
                 Narrate("dime_monte");
             }
             lines.Add("Chacun a vu la patte de son voisin de gauche. À lui de dire ce qu'il a vu.");
@@ -368,12 +368,12 @@ namespace Deck.Rules.Flow
                 if (da && db)
                 {
                     TableSlip();
-                    lines.Add("Les deux ont lâché. Le sac est resté au fond, et " + (EyesOn ? "un œil de Melchisédech déjà ouvert se rouvre." : "la Dîme monte d'un cran."));
+                    lines.Add("Les deux ont lâché. Le sac est resté au fond, et " + (EyesOn ? "un œil de Melchisédech se rouvre." : "la Dîme monte d'un cran."));
                 }
                 else
                 {
                     Run.Party[da ? a : b].Gold += RopeGoldThief;
-                    lines.Add("La corde a lâché d'un côté. Le sac n'est pas remonté pour la table. Les deux reviennent les pattes brûlées (" + RopeHurt + " PV).");
+                    lines.Add("La corde a lâché d'un côté : pas de sac pour la table, et les pattes brûlées pour les deux (" + RopeHurt + " PV).");
                     lines.Add("Chacun des deux sait ce qu'il a fait. À eux de le dire.");
                 }
             }
@@ -408,8 +408,8 @@ namespace Deck.Rules.Flow
                 foreach (HeroLoadout l in Run.Party) l.Deck.Add(new CardInst { Def = Cat.Cards[curse] });
             if (pains > 0) lines.Add((pains == 2 ? "Deux fois : " : "") + SacGood() + ".");
             if (ashes > 0) lines.Add((ashes == 2 ? "Deux fois : " : "") + SacBad() + ".");
-            lines.Add(ashes == 0 ? "Personne n'a rien à expliquer." : ashes == 2 ? "Deux Cendres. Ou deux mauvais tirages. Chacun des deux sait ce qu'il avait en main."
-                : "L'un des deux a posé la Cendre. Il n'avait peut-être que ça. Chacun des deux sait ce qu'il avait en main.");
+            lines.Add(ashes == 0 ? "Personne n'a rien à expliquer." : ashes == 2 ? "Deux Cendres. Ou deux mauvais tirages."
+                : "L'un des deux a posé la Cendre. Il n'avait peut-être que ça.");
         }
 
         private ArcanaCard OtherClassCard(int seat)
@@ -448,7 +448,7 @@ namespace Deck.Rules.Flow
             _vigilReady = new bool[N];
             _asks = Enumerable.Range(0, N).Select(_ => new List<Ask>()).ToArray();
             _tricks.Clear();
-            Say("veillee", "La Veillée. Les couloirs du Carole craquent. La Taupe est à son comptoir : chacun lui demande une piste de plus sur un combat de son choix, et un Flair par bon.", 0, -1, "veillee");
+            Say("veillee", "La Veillée. La Taupe est à son comptoir : chacun lui demande une piste de plus sur un combat, et un Flair par bon.", 0, -1, "veillee");
             Narrate("veillee");
         }
 
@@ -694,7 +694,7 @@ namespace Deck.Rules.Flow
                 if (seat == Run.Possessed)
                 {
                     g.tricksLeft = Math.Max(0, TricksAllowed(seat) - _tricks.Count);
-                    g.tricks.Add(new OptionV { index = TrickRetouch, label = "Retoucher", text = "Choisis un joueur : cette nuit, ses fiches mentiront (une piste t'écartera, toi). La table saura qu'une fiche a été retouchée, pas laquelle." });
+                    g.tricks.Add(new OptionV { index = TrickRetouch, label = "Retoucher", text = "Choisis un joueur : cette nuit, ses fiches mentiront pour t'écarter. La table saura qu'une fiche est retouchée, pas laquelle." });
                     foreach (Ask t in _tricks) g.myTricks.Add(new AskV { kind = t.Kind, a = t.A });
                 }
             }

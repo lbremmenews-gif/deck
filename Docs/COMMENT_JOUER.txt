@@ -1,29 +1,29 @@
 MELCHISEDEC : COMMENT JOUER
 
 1. LE BUT
-Vous êtes perdus au Paradis. Montez ses 3 étages : à chacun, trouvez la Porte et battez le sous-boss qui la garde. Tout en haut, Melchisédech garde la dernière. Mais l'un de vous est possédé par lui : il joue comme les autres, il sait où sont les Portes, et il travaille en secret à vous perdre en route.
+Montez les 3 étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.
 
 2. TON TOUR
-Tu pioches 5 cartes et tu reçois 3 énergies. Chaque carte coûte de l'énergie. Tout le monde joue en même temps, dans l'ordre qu'il veut : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.
+Tu pioches 5 cartes et reçois 3 énergies. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.
 
 3. LES ANGES
-Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant. Plus la table a marché, plus les anges sont forts.
+Ils annoncent leur coup, puis frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour. Plus la table a marché, plus ils sont forts.
 
 4. LES MARQUES ET LES ÉTATS
-Chaque héros pose sa Marque sur les anges. Entaille : chaque coup lui fait plus mal. Brûlure : il perd des PV à la fin du tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe s'il lui reste peu de PV. Les états sont écrits sous chaque carte : rouge pour un malus, vert pour un bonus.
+Chaque héros a sa Marque. Entaille : les coups font plus mal. Brûlure : des PV perdus en fin de tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe à peu de PV. Rouge : malus. Vert : bonus.
 
 5. LES ÉTAGES
-Un étage est une carte de cases cachées, départ au milieu. La table ne voit que les cases traversées et les Carole Hotels. Dessine dessus au feutre. À chaque pas, on vote une direction, et les anges deviennent plus forts : ne traînez pas. Parfois, un Péage barre la route : payer, porter un fardeau ou se battre.
+Des cases cachées, départ au milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.
 
 6. LE CHEF ET LA BOULE
-On élit un Chef pour tout l'étage : choisissez quelqu'un de confiance. Lui seul voit les cases autour. À chaque case, il touche la boule de voyance, qui lui dit à combien de pas est la Porte, et donne un chiffre, le vrai ou un autre. Deux Conclaves par étage, vus de tous, permettent de le changer. Trop lent, il est remplacé.
+Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit les cases autour et lit la boule : le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre. Deux Conclaves par étage peuvent le changer.
 
 7. TON DECK ET TA VIE
-Tu pars avec des attaques et des armures simples. Au départ, un bagage lance ton deck. Après chaque combat, tu choisis une carte parmi 3. Les cartes d'un même style vont ensemble. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit. Tes pièces, toi seul les vois.
+Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis une carte parmi 3 après chaque combat. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.
 
 8. LE POSSÉDÉ
-Il voit toute la carte et peut mentir sur la boule. Melchisédech lui prête trois yeux, chacun une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Plus quatre sabotages et, une fois, déplacer la Porte. On voit tout, pas qui. Dès le 2e étage, il peut se révéler. Le Diable vend sa place.
+Il voit toute la carte. Ses trois yeux, une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Plus quatre sabotages, et la Porte qu'il déplace une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.
 
 9. L'ENQUÊTE, LE TRIBUNAL ET LA FIN
-Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé, de fausses. À la fin de chaque étage, après la Porte, le tribunal : démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.
+Après chaque combat, la Taupe glisse une piste vraie à un joueur ; le possédé, de fausses. Après chaque Porte, le tribunal vote : démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.
 

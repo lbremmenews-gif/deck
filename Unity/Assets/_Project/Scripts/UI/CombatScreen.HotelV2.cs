@@ -518,7 +518,7 @@ namespace Deck.UI
             foreach (TextMeshProUGUI t in new[] { head, nm, tx, foot }) t.raycastTarget = false;
             if (it.sold) { var cg = slip.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.35f; }
             else if (ok) { F.ShopItemV item = it; MakeClickable(slip, () => BuyItem(item)); HoverLift.Add(slip, rt, new Vector2(0f, -6f)); }
-            TipOnText(rt, it.name, it.text + "\n" + MentionWho(it.id) + "\nTu choisis ensuite la carte : elle garde cette mention jusqu'à la fin de la partie. Une seule mention par carte.");
+            TipOnText(rt, it.name, it.text + "\n" + MentionWho(it.id) + "\nTu choisis ensuite la carte, qui la garde toute la partie. Une seule mention par carte.");
             // Le prix est pincé sur le coin bas droit de la fiche. Pendu sous la planche (cy + 118) comme pour une fiole, il mordait
             // sur le haut de la fiche de la planche du dessous (les fiches prennent toute la largeur de l'armoire).
             PriceTag(cx + 150f, cy + 60f, it.price, ok, it.sold);

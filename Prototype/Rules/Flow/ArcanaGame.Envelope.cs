@@ -53,8 +53,8 @@ namespace Deck.Rules.Flow
             _envSent[p] = true; _envTo[p] = to; _envAmount[p] = amount; _envGot[to] += amount;
             _gEnvNews = true;
             Envelopes++; EnvelopeGold += amount;
-            Say("enveloppe", "Ton enveloppe glisse sous la porte " + (141 + to) + ", chez " + NameOf(to) + " : " + amount + " pièces. Personne ne saura qu'elle vient de toi.", 1, p, "enveloppe_glissee");
-            Say("enveloppe", "Une enveloppe vient de glisser sous ta porte : " + amount + " pièces. Pas de nom, pas de mot.", 1, to, "enveloppe_recue");
+            Say("enveloppe", "Ton enveloppe glisse sous la porte " + (141 + to) + ", chez " + NameOf(to) + " : " + amount + " pièces. Personne ne saura de qui.", 1, p, "enveloppe_glissee");
+            Say("enveloppe", "Une enveloppe sous ta porte : " + amount + " pièces. Pas de nom.", 1, to, "enveloppe_recue");
             return true;
         }
 

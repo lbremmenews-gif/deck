@@ -54,16 +54,16 @@ namespace Deck.Rules.Arcana
                     return name + " va rendre " + m.Amount + " PV à chaque ange blessé.";
                 case MoveOp.Jam:
                     title = "Membre fantôme";
-                    return name + " va glisser " + n + " Membre" + (n > 1 ? "s" : "") + " fantôme" + (n > 1 ? "s" : "") + " dans la défausse de " + who + " : une carte injouable, qui prend une place dans sa main puis disparaît.";
+                    return name + " va glisser " + n + " Membre" + (n > 1 ? "s" : "") + " fantôme" + (n > 1 ? "s" : "") + " dans la défausse de " + who + " : une carte injouable qui encombre sa main, puis disparaît.";
                 case MoveOp.JamAll:
                     title = "Membres fantômes";
-                    return name + " va glisser " + n + " Membre" + (n > 1 ? "s" : "") + " fantôme" + (n > 1 ? "s" : "") + " dans la défausse de chaque héros : une carte injouable, qui prend une place dans la main puis disparaît.";
+                    return name + " va glisser " + n + " Membre" + (n > 1 ? "s" : "") + " fantôme" + (n > 1 ? "s" : "") + " dans la défausse de chaque héros : une carte injouable qui encombre la main, puis disparaît.";
                 case MoveOp.Strengthen:
                     title = "Force";
                     return name + " va gagner " + m.Amount + " de Force : chacun de ses coups fera " + Dmg(m.Amount) + " de plus.";
                 case MoveOp.Stigma:
                     title = "Stigmate";
-                    return name + " va mettre " + n + " Stigmate" + (n > 1 ? "s" : "") + " dans la pioche de " + who + " : une carte injouable, qui lui fait perdre 2 PV si elle est dans sa main à la fin du tour.";
+                    return name + " va mettre " + n + " Stigmate" + (n > 1 ? "s" : "") + " dans la pioche de " + who + " : une carte injouable, 2 PV perdus si elle est en main en fin de tour.";
                 case MoveOp.Numb:
                     title = "Engourdissement";
                     return name + " va engourdir " + who + " : " + n + " énergie de moins au prochain tour.";
@@ -86,7 +86,7 @@ namespace Deck.Rules.Arcana
                     return name + " va fermer l'écluse devant " + who + " : au prochain tour, ses alliés ne pourront rien jouer sur lui.";
                 case MoveOp.Spotlight:
                     title = "Projecteur";
-                    return name + " va braquer sa lumière sur " + who + " : sa main sera montrée à tous et, au prochain tour, tous les coups visés seront pour lui, moitié plus forts.";
+                    return name + " va braquer sa lumière sur " + who + " : sa main sera montrée à tous, et au prochain tour les coups visés seront pour lui, moitié plus forts.";
                 case MoveOp.Stamp:
                     title = "Tampon";
                     return name + " va tamponner « REFUSÉ » sur une carte de " + who + " : elle coûtera 1 énergie de plus jusqu'à la fin du combat.";
@@ -95,7 +95,7 @@ namespace Deck.Rules.Arcana
                     return name + " va rayer une carte de " + who + " : elle sera perdue pour ce combat.";
                 case MoveOp.Ember:
                     title = "Braise";
-                    return name + " va tendre " + (m.Amount > 1 ? m.Amount + " braises" : "une braise") + " : une carte glissée dans la pioche d'un héros. Il faudra l'éteindre, ou toute la table brûlera.";
+                    return name + " va tendre " + (m.Amount > 1 ? m.Amount + " braises" : "une braise") + " dans la pioche d'un héros : à éteindre, ou toute la table brûle.";
                 case MoveOp.Summon:
                     title = "Renfort";
                     return name + " va appeler un autre ange à ses côtés.";
@@ -183,15 +183,15 @@ namespace Deck.Rules.Arcana
                     title = "Le préféré de " + a;
                     return alone
                         ? a + " s'est épris de " + who + ". Seul debout, " + who + " le blesse normalement."
-                        : a + " s'est épris de " + who + " : il frappe " + who + " moitié plus fort, et " + who + " ne le blesse plus qu'à moitié. Il change de préféré quand un autre héros le blesse davantage en un tour : relayez-vous.";
+                        : a + " s'est épris de " + who + " : il frappe " + who + " moitié plus fort, et " + who + " ne le blesse plus qu'à moitié. Il change de préféré quand un autre le blesse davantage.";
                 case "miroir":
                     title = "Le modèle de " + a;
                     return alone
                         ? a + " est le reflet de " + who + "."
-                        : a + " est le reflet de " + who + " : il frappe " + who + " moitié plus fort, et seul " + who + " le blesse pleinement. Les autres ne lui font que la moitié de leurs dégâts.";
+                        : a + " est le reflet de " + who + " : il frappe " + who + " moitié plus fort, et seul " + who + " le blesse pleinement (les autres, moitié).";
                 case "regard":
                     title = "Sous le regard de " + a;
-                    return who + " a joué la première carte de ce tour : " + a + " frappera " + who + " moitié plus fort. Au prochain tour, choisissez qui bouge en premier.";
+                    return who + " a joué la première carte de ce tour : " + a + " frappera " + who + " moitié plus fort.";
                 case "echo":
                     {
                         int back = f.BigHit * f.Def.TraitValue / 100;

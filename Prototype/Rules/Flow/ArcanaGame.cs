@@ -1002,7 +1002,7 @@ namespace Deck.Rules.Flow
                 List<Relic> opened = Run.OpenChest();
                 if (opened != null && opened.Count > 0)
                 {
-                    BeginTreasure("Le coffre", "Le combat gagné laisse un coffre derrière lui. Une relique pour chacun : dites laquelle vous voulez.");
+                    BeginTreasure("Le coffre", "Un coffre. Une relique pour chacun : dites laquelle vous voulez.");
                     Narrate("coffre");
                     _evStage = 2; _chest = opened.Select(r => r.Id).ToList(); _chestWish = Enumerable.Repeat(-2, N).ToArray();
                     Say("evenement", "Un coffre. Chacun dit quelle relique il veut.", 0, -1, "coffre");
@@ -1496,7 +1496,7 @@ namespace Deck.Rules.Flow
             _trib = new Tribunal(Enumerable.Range(0, N));
             _tribBallot = Enumerable.Repeat(-2, N).ToArray();
             OpenDepositions();
-            Say("tribunal", "Le tribunal. Dans la salle du petit-déjeuner, chacun glisse une fiche sous la porte : un nom, ou rien.");
+            Say("tribunal", "Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.");
             Narrate("tribunal_ouvert");
         }
 

@@ -36,7 +36,7 @@ namespace Deck.Rules.Arcana
                 if (Eyes) o.EyeBurst = BurstEye();   // les trois yeux : Melchisédech perd un œil pour toujours
                 else { Dime /= Math.Max(1, b.DimeInheritDivisor); DimeGauge = Math.Max(0, DimeGauge - 1); }
                 l.VoiceDelta = 0;
-                o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée qui aurait honte. Il est délivré : il revient parmi vous avec son jeu du premier jour.");
+                o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée. Il est délivré, avec son jeu du premier jour.");
                 o.Stamp = "DÉLIVRÉ"; o.Verdict = "C'était la bonne âme.";
                 o.Short = new List<string> { "Il revient avec son jeu du premier jour." };
                 if (Eyes)
@@ -103,7 +103,7 @@ namespace Deck.Rules.Arcana
             else cold = Rng.Next(100) < b.ColdMishapPercent;
             o.ColdRead = cold;
             o.Lines.Add(cold
-                ? "Le mercure descend. Il descend encore. SANG FROID. Les serveurs en smoking hochent la tête : « Un des nôtres. » (Le thermomètre se trompe une fois sur " + Math.Max(1, 100 / Math.Max(1, b.ColdMishapPercent)) + ".)"
+                ? "Le mercure descend. SANG FROID. « Un des nôtres. » (Le thermomètre se trompe une fois sur " + Math.Max(1, 100 / Math.Max(1, b.ColdMishapPercent)) + ".)"
                 : "37,2. Sang chaud. Les serveurs en smoking, déçus, lui reprennent sa coupe.");
             if (ev.Success != null)
             {
