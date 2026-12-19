@@ -1,0 +1,382 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.222 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.621100 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 6.593400 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4369.
+Total: 2.029300 ms (FindLiveObjects: 0.132400 ms CreateObjectMapping: 0.096700 ms MarkObjects: 1.768400 ms  DeleteObjects: 0.031300 ms)
+
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] siège 2 (hibou)
+[CLIC] OK     les 11 nouvelles images du Serpent se chargent
+[CLIC] OK     les 3 planches animées des familiers se chargent
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 3
+[CINEMATIQUE] fin
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     les états sous l'ange (1 pastilles ; « ange 101 : GAGE 12 »)
+[SON] musique « combat_echelle » : niveau de sortie 0,0014 (pointe sur 1,5 s 0,0144), fond «  », volume général 1,00
+[CLIC] OK     le familier se tient sur la carte du Serpent (1, dernier effet « familier_couleuvre »)
+[CLIC] OK     après le combat : le coffre s'ouvre (4 reliques à toucher)
+[CLIC] OK     après le coffre, la partie repart (chemin, hôtel ou combat) : phase 0
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 5
+[CINEMATIQUE] fin
+[CLIC] OK     la Main plane au-dessus de sa colonne sur le chemin, « LA MAIN »
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[CLIC] OK     la Main se lève au-dessus des pions
+[CLIC] OK     puis elle s'abat sur les pions
+[SON] musique « elite » : niveau de sortie 0,0063 (pointe sur 1,5 s 0,0252), fond «  », volume général 1,00
+[CLIC] OK     la Main de Dieu au combat, seule, plus grande (pose « main »)
+[CLIC] tour de la Main : « L'INDEX »
+[CLIC] tour de la Main : « COUP ANNULÉ »
+[CLIC] tour de la Main : « L'INDEX »
+[CLIC] tour de la Main : « L'INDEX »
+[PARTIE] doublon ignoré : Action refusée.
+[SON] musique « carte_echelle » : niveau de sortie 0,0085 (pointe sur 1,5 s 0,0325), fond « carte », volume général 1,00
+[CLIC] tour de la Main : «  »
+[CLIC] (pas de Pouce en 7 tours avec cette graine)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 11
+[CINEMATIQUE] fin
+[CLIC] tour de la Main : « L'INDEX »
+[SON] musique « elite » : niveau de sortie 0,0085 (pointe sur 1,5 s 0,0285), fond «  », volume général 1,00
+[CLIC] tour de la Main : « L'ANNULAIRE »
+[CLIC] tour de la Main : « COUP ANNULÉ »
+[CLIC] tour de la Main : « COUP ANNULÉ »
+[PARTIE] doublon ignoré : Action refusée.
+[SON] musique « carte_echelle » : niveau de sortie 0,0119 (pointe sur 1,5 s 0,0298), fond « carte », volume général 1,00
+[CLIC] tour de la Main : «  »
+[CLIC] (pas de Pouce en 7 tours avec cette graine)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 13
+[CINEMATIQUE] fin
+[CLIC] tour de la Main : « LE MAJEUR »
+[SON] musique « elite » : niveau de sortie 0,0064 (pointe sur 1,5 s 0,0375), fond «  », volume général 1,00
+[CLIC] OK     c'est le tour de l'Index : planche main_index
+[CLIC] OK     l'Index a enfermé un héros : barreaux sur sa carte et étiquette « ENFERMÉ »
+[CLIC] OK     c'est moi l'enfermé : cartes injouables, bandeau et bouton « PASSER (ENFERMÉ) »
+[CLIC] sous le bandeau d'enfermé :  ; souris virtuelle ; sous Fin du tour : Table/Bouton FIN DU TOUR ; souris virtuelle
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 21
+[CINEMATIQUE] fin
+[CLIC] OK     la Main fermée en poing (planche main_poing)
+[CLIC] lot O : cases True, assaut True, familier True, coffre True, chemin True, Main True, index True, enfermé True, poing True
+[CLIC] OK     le nom du doigt « LE POUCE » s'écrit sur la carte de la Main quand elle frappe
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 3
+[CINEMATIQUE] fin
+[CLIC] OK     en jouant, un état qui arrive s'écrit sur la carte (« +12 GAGE »)
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[CLIC] OK     une carte qui a grossi en main écrit son chiffre du moment en vert (« Veille. 2 Aveux, +1 par tour passé dans ta main. » devenu « Veille. 3 Aveux, +1 par tour passé dans ta main. », 39 face(s))
+[SON] musique « elite » : niveau de sortie 0,0111 (pointe sur 1,5 s 0,0343), fond «  », volume général 1,00
+[SON] musique « carte_echelle » : niveau de sortie 0,0226 (pointe sur 1,5 s 0,0322), fond « carte », volume général 1,00
+[CLIC] OK     le procès-verbal montre « a fait attendre » / « a couvert » (6 colonnes ; feuille True, dernier coup en cours False, phase Reward, lignes 4)
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : L'OPHANIM  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 5
+[CINEMATIQUE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0322 (pointe sur 1,5 s 0,0673), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0191 (pointe sur 1,5 s 0,0575), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : L'OPHANIM  ·  CHORISTE
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0267 (pointe sur 1,5 s 0,0651), fond «  », volume général 1,00
+[ENTRACTE] début : LE GREFFIER  ·  CHÉRUBIN AFFAMÉ  ·  LE CLAIRON
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 11
+[CINEMATIQUE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0427 (pointe sur 1,5 s 0,0689), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0280 (pointe sur 1,5 s 0,0534), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : L'OPHANIM  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 13
+[CINEMATIQUE] fin
+[CLIC] OK     une carte du Hibou en Ombre : son texte est réécrit à sa place (« Un héros gagne 5 Armure. » devient « 7 dégâts à un ange. »)
+[CLIC] OK     le Hibou en Ombre : un halo d'ombre autour de sa carte (1 halo, volutes à 0,85)
+[CLIC] OK     le Hibou en Ombre : le bord de sa carte rongé d'encre (1 bord)
+[SON] musique « combat_echelle » : niveau de sortie 0,0171 (pointe sur 1,5 s 0,0489), fond «  », volume général 1,00
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0322 (pointe sur 1,5 s 0,0524), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0496 (pointe sur 1,5 s 0,0731), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[SON] musique « melchisedech_2 » : niveau de sortie 0,0157 (pointe sur 1,5 s 0,0519), fond «  », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 21
+[CINEMATIQUE] fin
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0243 (pointe sur 1,5 s 0,0567), fond «  », volume général 1,00
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0416 (pointe sur 1,5 s 0,0509), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 29
+[CINEMATIQUE] fin
+[ENTRACTE] début : LE CLAIRON  ·  CHORISTE  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0457 (pointe sur 1,5 s 0,0587), fond «  », volume général 1,00
+[ENTRACTE] début : LE CLAIRON  ·  CHORISTE  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0090 (pointe sur 1,5 s 0,0645), fond «  », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 34
+[CINEMATIQUE] fin
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0455 (pointe sur 1,5 s 0,0544), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : LE GREFFIER  ·  CHÉRUBIN AFFAMÉ  ·  LE CLAIRON
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 42
+[CINEMATIQUE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0429 (pointe sur 1,5 s 0,0584), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0338 (pointe sur 1,5 s 0,0543), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : LE GREFFIER  ·  CHÉRUBIN AFFAMÉ  ·  LE CLAIRON
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[SON] musique « melchisedech_2 » : niveau de sortie 0,0238 (pointe sur 1,5 s 0,0500), fond «  », volume général 1,00
+[CLIC] OK     un ange tombe : sa planche de mort à l'encre, en cours d'animation
+[CLIC] lot P : assaut vrai True, mort True, ombre True, procès-verbal à colonnes True
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « hotel » : niveau de sortie 0,0213 (pointe sur 1,5 s 0,0338), fond « hotel », volume général 1,00
+[CLIC] OK     les 13 dessins du Diable se chargent
+[CLIC] OK     les 4 bruits du Diable se chargent
+[CLIC] OK     au Carole Hotel, la porte 145 est là : le Diable vend la place du possédé 250 pièces, et je peux signer (ouvert True, peut signer True)
+[CLIC] OK     la porte 145 est dans le hall, à gauche du couloir
+[CLIC] OK     la bulle « Pssst… » se montre au-dessus de la porte 145
+[CLIC] OK     un clic sur la porte 145 va au Diable (Le Diable (hall)/Zone du Diable > Hors combat/Décor hall_carole > Hors combat/Papier ; souris virtuelle)
+[CLIC] OK     la carte du héros posée devant la porte garde son clic (Héros Le Crapaud/Jouet heros1 > Hors combat/Décor hall_carole > Hors combat/Papier ; souris virtuelle)
+[CLIC] OK     Salem : la bulle « diable_hall » se pose sur cet écran
+[CLIC] bulle de Salem « diable_hall » : x 690 à 1410, y 196 à 403
+[CLIC] OK     Salem : le chat de la bulle est animé (« diable_hall »)
+[CLIC] OK     un clic sur la porte : la chambre 145, la carte du Diable debout (vue 4)
+[CLIC] OK     le bouton dit SIGNER et son prix (« SIGNER  ·  250 »)
+[CLIC] OK     un premier clic sur SIGNER demande « vraiment ? » et ne signe rien (« VRAIMENT ? CLIQUE ENCORE »)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     le second clic signe : je deviens le possédé (siège 2), 250 pièces payées, 50 laissées à l'ancien possédé (120 → 170)
+[CLIC] OK     après la signature : le contrat est signé, le bouton dit « C'EST SIGNÉ » (« C'EST SIGNÉ »)
+[CLIC] OK     chez l'ancien possédé : délivré, le bouton dit « TU ES DÉLIVRÉ » (« TU ES DÉLIVRÉ »)
+[CLIC] OK     la partie du lot se joue sur la grande carte (sinon ni l'avis dans la chambre ni la Porte ne se vérifient)
+[CLIC] OK     en quittant l'hôtel, toute la table lit « Le pacte » (phase 24, titre « Le pacte »)
+[CLIC] OK     l'avis ne nomme ni celui qui a signé (Le Hibou), ni l'ancien possédé (Le Crapaud)
+[CLIC] OK     la Porte de l'étage a changé de place (2,0 → 6,4) et l'avis le dit
+[CLIC] OK     le nouveau possédé voit la nouvelle place de la Porte, la table ne la voit pas
+[CLIC] OK     l'avis « Le pacte » s'affiche dans la chambre 145, le contrat signé au mur (lieu « lieu_pacte »)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « carte_echelle » : niveau de sortie 0,0079 (pointe sur 1,5 s 0,0309), fond « carte », volume général 1,00
+[CLIC] OK     lot P : quatre paquets au choix avec l'Œil de verre (4)
+[CLIC] OK     lot P : une colonne de paquet fait 450 de large (450)
+[CLIC] OK     Salem : la bulle « paquets » se pose sur cet écran
+[CLIC] bulle de Salem « paquets » : x 60 à 1470, y 944 à 1010
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     Salem : la bulle « paquets » se pose sur cet écran
+[CLIC] bulle de Salem « paquets » : x 60 à 1470, y 944 à 1010
+[CLIC] OK     lot P : un écran de quatre paquets
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] lot P : Archives ouvertes True, option « Vider les tiroirs » 1
+[CLIC] lot P : souvenir seul (Archives), Troc à l'écran : True
+[CLIC] OK     Salem : la bulle « souvenir » se pose sur cet écran
+[CLIC] bulle de Salem « souvenir » : x 60 à 1470, y 944 à 1010
+[CLIC] OK     lot P : un souvenir seul (après un événement)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « carte_jardin » : niveau de sortie 0,0137 (pointe sur 1,5 s 0,0265), fond « carte », volume général 1,00
+[CLIC] OK     la menace passe sur la carte (« Quelque chose d'horrible va se passer. »)
+[CLIC] OK     le bandeau de la menace s'en va tout seul
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     PRENDRE un paquet qui demande un Tri ouvre « LE TRI » (17 cartes, 2 à choisir ; « « Le Berger » entre dans ton jeu. Choisis les 2 cartes qui en sortent : dans ton jeu, ou dans le paquet. »)
+[CLIC] OK     au clic, les cartes cochées « SORT » (2 / 2)
+[CLIC] OK     « SORTIR CES CARTES » envoie le Tri (deck 14 → 15)
+[CLIC] OK     le Péage propose ses réponses (6 : Combattre · Payer 25 pièces chacun · Le fardeau pour Le Rat · Le fardeau pour Le Crapaud · Le fardeau pour Le Hibou · Le fardeau pour Le Serpent)
+[CLIC] OK     le Péage se joue dans son lieu, plein écran (« lieu_peage »)
+[SON] musique « carte_echelle » : niveau de sortie 0,0076 (pointe sur 1,5 s 0,0276), fond « carte », volume général 1,00
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SON] musique « carte_salem » : niveau de sortie 0,0081 (pointe sur 1,5 s 0,0256), fond « carte », volume général 1,00
+[CLIC] OK     PRENDRE un paquet qui demande un Tri ouvre « LE TRI » (27 cartes, 2 à choisir ; « « Le Berger » entre dans ton jeu. Choisis les 2 cartes qui en sortent : dans ton jeu, ou dans le paquet. »)
+[CLIC] OK     au clic, les cartes cochées « SORT » (2 / 2)
+[CLIC] OK     « SORTIR CES CARTES » envoie le Tri (deck 24 → 25)
+[CLIC] OK     lot M : la partie croise un Péage
+[CLIC] OK     lot M : un Tri au clic (avec l'ancien réglage : 2 cartes sortent par paquet)
+[CLIC] lot M : menaces pendant la partie des robots : 2
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0014 (pointe sur 1,5 s 0,0248), fond «  », volume général 1,00
+[SON] musique « carte_echelle » : niveau de sortie 0,0060 (pointe sur 1,5 s 0,0328), fond « carte », volume général 1,00
+[CLIC] OK     fin de combat regardée (3 ange(s) debout au dernier tour) : le dernier coup se joue avant la feuille (1 mort(s), 17 lignes rejouées, attente 2,08 s)
+[CLIC] lot M : pas de fin de combat à regarder (manche 1)
+[CLIC] lot M : attente du dernier coup mesurée : 2,08 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot M : graine où le Rat est possédé : 6
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CLIC] lot M : graine où le poisson est possédé : 7
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CLIC] lot M : graine où le chien est possédé : 7
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     le possédé (pretre) a le bouton « SE RÉVÉLER  <size=80%>· 604 PV</size> » en combat
+[SON] musique « combat_echelle » : niveau de sortie 0,0002 (pointe sur 1,5 s 0,0274), fond «  », volume général 1,00
+[CLIC] OK     premier clic : « SÛR ? RECLIQUE »
+[CLIC] OK     second clic : la Révélation part
+[SON] musique « revelation » : niveau de sortie 0,0001 (pointe sur 1,5 s 0,0374), fond «  », volume général 1,00
+[CLIC] OK     le loyal voit la carte démoniaque du révélé (« flip_hibou_demon », 1 révélation)
+[CLIC] lot M : révélé (pretre) à l'étage 2 : PV ?, coups à 100 %
+[CLIC] OK     pas de Révélation au premier étage (révélé à l'étage 2)
+[CLIC] lot M : après la Révélation (pretre) : fin du combat True, partie finie False, possédé maintenant siège 3 (avant 2)
+[SON] musique « carte_echelle » : niveau de sortie 0,0042 (pointe sur 1,5 s 0,0294), fond « carte », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     le possédé (mage) a le bouton « SE RÉVÉLER  <size=80%>· 164 PV</size> » en combat
+[SON] musique « combat_echelle » : niveau de sortie 0,0031 (pointe sur 1,5 s 0,0287), fond «  », volume général 1,00
+[CLIC] OK     premier clic : « SÛR ? RECLIQUE »
+[CLIC] OK     second clic : la Révélation part
+[SON] musique « revelation » : niveau de sortie 0,0019 (pointe sur 1,5 s 0,0244), fond «  », volume général 1,00
+[CLIC] OK     le loyal voit la carte démoniaque du révélé (« flip_serpent_demon », 2 révélation)
+[CLIC] lot M : révélé (mage) à l'étage 2 : PV ?, coups à 100 %
+[CLIC] OK     pas de Révélation au premier étage (révélé à l'étage 2)
+[CLIC] lot M : après la Révélation (mage) : fin du combat True, partie finie False, possédé maintenant siège 0 (avant 3)
+[SON] musique « carte_echelle » : niveau de sortie 0,0087 (pointe sur 1,5 s 0,0409), fond « carte », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot M : graine 6, pas de Révélation possible
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CLIC] lot M : graine 7, pas de Révélation possible
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CLIC] lot M : graine 7, pas de Révélation possible
+[CLIC] son : 12484 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle, evenement, fin_melchisedech, elite, boss_echelle, combat_salem, carte_salem, melchisedech, melchisedech_2, carte_cite, hotel, carte_jardin, revelation] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte, hotel] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] fin (lots O,M,DI,P) : 75 OK, 0 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
