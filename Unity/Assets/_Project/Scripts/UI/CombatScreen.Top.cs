@@ -309,7 +309,8 @@ namespace Deck.UI
             if (_others == null) return;
             F.FlowView f = Flow;
             // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
-            if (f != null && f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase))
+            // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
+            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair))
             {
                 if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _othersSig = "grille"; }
                 return;

@@ -283,13 +283,14 @@ namespace Deck.UI
             }
             if (!a.iChoose)
             {
-                FairTxt(_phase, "Le Diable lui parle à l'oreille…", 360, 640, 1200, 44, 28, cream, false).fontStyle = FontStyles.Italic;
-                FairTxt(_phase, a.championGold + " pièces, ou son anneau de commandement.", 360, 690, 1200, 36, 22, cream, false);
+                // les autres : à gauche de la carte du Diable (x 810 à 1110, y 545 à 1010), pas dessus
+                FairTxt(_phase, "Le Diable lui parle à l'oreille…", 300, 760, 490, 44, 26, cream, false).fontStyle = FontStyles.Italic;
+                FairTxt(_phase, a.championGold + " pièces, ou son anneau de commandement.", 300, 810, 490, 60, 22, cream, false);
                 return;
             }
             if (pact)
             {
-                FairTxt(_phase, "L'anneau est à toi.", 360, 640, 1200, 50, 34, UiKit.Ochre);
+                FairTxt(_phase, "L'anneau est à toi.", 330, 776, 440, 50, 34, UiKit.Ochre);   // à gauche de la carte du Diable, pas sur elle
                 float t0 = _fairPactAt;
                 _mapAnim.Add((now, st) => { if (!_fairPactSent && now - t0 >= FairPactSecs) { _fairPactSent = true; PlayFlow(FK.FairChampion, 1); } });
                 return;
