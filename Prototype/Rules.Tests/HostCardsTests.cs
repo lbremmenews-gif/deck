@@ -17,10 +17,10 @@ namespace Deck.Rules.Tests
         private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent, ArcanaContent.Poisson, ArcanaContent.Chien };
 
         /// Un combat final où ce héros porte Melchisédech.
-        private static ArcanaCombat Final(string host, out ArcanaRun run, ulong seed = 5, string[] with = null)
+        private static ArcanaCombat Final(string host, out ArcanaRun run, ulong seed = 5, string[] with = null, ArcanaCatalog cat = null)
         {
             string[] party = with ?? (Four.Contains(host) ? Four : Others);
-            run = new ArcanaRun(Cat, new Rng(seed));
+            run = new ArcanaRun(cat ?? Cat, new Rng(seed));
             foreach (string c in party) run.AddPlayer(c);
             run.SetPossessed(Array.IndexOf(party, host));
             return run.StartFinal();
@@ -350,7 +350,8 @@ namespace Deck.Rules.Tests
             foreach (string cls in Classes)
                 for (ulong seed = 1; seed <= 6; seed++)
                 {
-                    ArcanaCombat k = Final(cls, out ArcanaRun _, seed);
+                    // coups d'avant le 19 décembre (FlowTests.SoftBlows) : à coups doublés le combat tourne autrement et le robot peut ne poser aucune carte d'hôte
+                    ArcanaCombat k = Final(cls, out ArcanaRun _, seed, cat: Deck.FlowTests.FlowTests.SoftBlows());
                     var rng = new Rng(seed + 17);
                     var played = new HashSet<string>();
                     int guard = 0;

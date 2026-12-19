@@ -588,7 +588,9 @@ namespace Deck.Rules.Arcana
         /// 10000 : à 90 : 31, 33 ; à 88 : 31, 34, 33 ; à 85 : 37, 41, 37. 87 : entre les deux, la cible de 35 %.
         public int FoeHpPercent = 87;
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 ensuite, 100 depuis le 14 décembre (voir FoeHpPercent).
-        public int FoeDamagePercent = 100;
+        /// 200 depuis le 19 décembre : Loïc, après le zip 7 ter, « il faut qu'ils frappent deux fois plus fort », sans mesure d'équilibre
+        /// (sa consigne) : rien n'est compensé ailleurs, le taux de victoire de la table n'a pas été remesuré.
+        public int FoeDamagePercent = 200;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat
