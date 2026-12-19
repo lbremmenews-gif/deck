@@ -1,0 +1,112 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.168 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.538300 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 6.556400 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4369.
+Total: 2.084700 ms (FindLiveObjects: 0.143500 ms CreateObjectMapping: 0.101000 ms MarkObjects: 1.805600 ms  DeleteObjects: 0.034000 ms)
+
+[FILM] début : intro_serpent-crapaud-rat-hibou
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot YX : les 16 dessins des yeux se chargent
+[CLIC] OK     lot YX : les trois cartes des yeux du combat final ont leur illustration
+[CLIC] OK     lot YX : La Cène a son lieu (Resources/Scenes/scene_cene)
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[SON] musique « carte_echelle » : niveau de sortie 0,0085 (pointe sur 1,5 s 0,0207), fond « carte », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     lot YX : la partie sur la grande carte joue les trois yeux (eyesOn True, 3 yeux publics, page noire True, Dîme max 0)
+[SON] musique « carte_jardin » : niveau de sortie 0,0113 (pointe sur 1,5 s 0,0143), fond « carte », volume général 1,00
+[CLIC] OK     lot YX : la barre du haut montre les trois yeux ouverts, à la place de la Dîme (« ouvert,ouvert,ouvert »)
+[CLIC] OK     lot YX : au bas de la carte, « Déplacer la Porte » part d'un clic et se clique (bouton « pret »)
+[CLIC] OK     lot YX : au bas de la carte, 6 coups, l'Œil qui piège en premier, la Porte en dernier (« L'Œil qui piège », 6 coups)
+[CLIC] OK     lot YX : l'onglet sombre ouvre la page noire des yeux, sans carte d'objectif (ouverte True, objectif «  »)
+[CLIC] OK     lot YX : sur la carte, la page noire dit « Déplacer la Porte » prêt (« pret »)
+[CLIC] OK     lot YX : sur la carte, la page noire dit les deux yeux de combat en réserve et l'Œil qui piège « pret » (« reserve,reserve,pret »)
+[CLIC] OK     lot YX : la table à 2 pas de la Porte, le Murmure souffle de la déplacer (« La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : une seule fois dans la partie. », œil soufflé 3)
+[CLIC] OK     lot YX : le bouton « Déplacer la Porte » porte l'anneau rouge du Murmure (« pret,souffle »)
+[CLIC] OK     lot YX : la page noire montre la Porte prête, cerclée par le Murmure (« pret », soufflé 3)
+[CLIC] OK     lot YX : un autre joueur lit en bas « le possédé peut encore déplacer la Porte » et voit la petite porte en haut (« encore », « encore »)
+[FILM] début : porte_serpent-crapaud-rat-hibou
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\porte_serpent-crapaud-rat-hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\porte_serpent-crapaud-rat-hibou.mp4
+[CLIC] OK     lot YX : un clic sur « Déplacer la Porte » la fait partir plus loin (bouton à (1695.00, 972.00), 2 pas → 3)
+[CLIC] OK     lot YX : toute la table lit « La Porte a changé de place » en 3 lignes, sans le nom du possédé
+[CLIC] OK     lot YX : la Porte déplacée demande son film (« porte_serpent-crapaud-rat-hibou », fichier présent : True)
+[CLIC] OK     lot YX : le film de la Porte part pour de vrai (« porte_serpent-crapaud-rat-hibou », 1 film(s), en cours True)
+[FILM] fin : porte_serpent-crapaud-rat-hibou
+[CLIC] OK     lot YX : le film de la Porte finit seul
+[CLIC] OK     lot YX : après l'avis (le Chef de l'étage relit la boule), la table revient au vote de direction (phase 20)
+[CLIC] OK     lot YX : le bouton du possédé dit maintenant « fait » (« fait »)
+[CLIC] OK     lot YX : pour la table, la ligne du bas et la petite porte du haut sont barrées (« fait », « fait »)
+[CLIC] OK     lot YX : La Cène se joue dans son lieu (« cene »)
+[CLIC] OK     lot YX : La Cène n'a ni « Rien à déclarer » ni carte « Personne » (4 noms, carte blanche à (-999.00, -999.00))
+[CLIC] OK     lot YX : seul le possédé a le bouton « Empoisonner mon pain »
+[SON] musique « evenement » : niveau de sortie 0,0062 (pointe sur 1,5 s 0,0075), fond « livre », volume général 1,00
+[CLIC] OK     lot YX : un clic sur « Empoisonner mon pain » l'empoisonne (bouton à (590.00, 978.00))
+[CLIC] OK     lot YX : tout le monde tend son pain, La Cène se termine (phase 20)
+[ENTRACTE] début : CHÉRUBIN JARDINIER  ·  CHÉRUBIN JARDINIER  ·  CHÉRUBIN JARDINIER
+[ENTRACTE] fin
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SON] musique « combat_jardin » : niveau de sortie 0,0041 (pointe sur 1,5 s 0,0120), fond «  », volume général 1,00
+[CLIC] OK     lot YX : en combat, la page noire dit les deux yeux de combat prêts (« pret,pret,reserve », murmure «  », œil soufflé -1)
+[CLIC] OK     lot YX : un clic sur l'œil ferme la page noire pour viser
+[CLIC] OK     lot YX : l'Œil qui frappe s'ouvre sur Le Rat (tour visé 1, tour 1)
+[CLIC] OK     lot YX : l'œil rouge s'ouvre sur la carte visée, avec son bandeau (« L'ŒIL QUI FRAPPE | L'Œil qui frappe s'ouvre sur Le Rat : ce tour-ci, les anges lui font double dégâts. Quelqu'un, à cette table, l'a voulu. »)
+[CLIC] OK     lot YX : sous la carte visée, la pastille VISÉ (« VISÉ 100 »)
+[CLIC] OK     lot YX : dans la barre du haut, l'Œil qui frappe est maintenant fermé (« ferme,ouvert,ouvert »)
+[CLIC] OK     lot YX : un autre joueur voit aussi l'œil fermé, sans page noire (« ferme,ouvert,ouvert »)
+[CLIC] OK     lot YX : l'Œil qui réveille rend des PV à Chérubin Jardinier (28 → 42)
+[CLIC] OK     lot YX : l'œil d'or s'ouvre sur l'ange, avec son bandeau (« L'ŒIL QUI RÉVEILLE | L'Œil qui réveille s'ouvre sur Chérubin Jardinier : il regagne 14 PV. Quelqu'un, à cette table, l'a voulu. »)
+[CLIC] OK     lot YX : les deux yeux de combat sont fermés dans la barre du haut (« ferme,ferme,ouvert »)
+[CLIC] son : 39 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, carte_jardin, evenement, combat_jardin] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] fin (lots YX) : 39 OK, 0 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
