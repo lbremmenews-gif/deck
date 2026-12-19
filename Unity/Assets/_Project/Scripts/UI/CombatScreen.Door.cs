@@ -31,6 +31,8 @@ namespace Deck.UI
         public bool DebugShareTrap => _shareTrap;
         /// <summary>Tests : le choix « la vraie / la piégée » est-il à l'écran (tableau d'enquête, dépositions).</summary>
         public bool DebugTrapChoice, DebugDeposeTrapChoice;
+        /// <summary>Joueurs grisés dans « À qui la montrer ? » au dernier dessin (ils ont déjà lu cette fiche).</summary>
+        public int DebugShareGreyed;
         private const string TrapTip = "Il lira une piste du même genre, qui ment et t'écarte. Rien ne la distingue d'une vraie. Tu gardes la vraie dans ton carnet.";
         public int DebugPlantRows, DebugPlantLies;
         public void DebugOpenPlant() => ShowPlantPopup();
@@ -92,6 +94,7 @@ namespace Deck.UI
             if (!canTrap) _shareTrap = false;
             bool trap = canTrap && _shareTrap;
             DebugTrapChoice = canTrap;
+            DebugShareGreyed = 0;
             if (trap)
                 Ticket(_popup, "Combat n° " + fi.trapFight + " · piégée", FicheBody(new F.FicheV { kind = 3, text = fi.trap }), "il lira ceci : elle ment", 300f, 960f, 300f, 140f, -0.5f, null, false, true);
             else
@@ -111,6 +114,18 @@ namespace Deck.UI
             foreach (F.SeatV s in f.seats.Where(s => s.player != me))
             {
                 int target = s.player, index = fi.index;
+                // la règle refuse de montrer deux fois la même chose au même joueur, ou de rendre une fiche à celui qui nous l'a montrée
+                // (19 décembre : deux billets identiques dans le même carnet) : ce joueur-là est grisé, et dit pourquoi
+                bool had = trap ? fi.trapShownTo.Contains(target) : (fi.shownTo.Contains(target) || fi.from == target);
+                if (had)
+                {
+                    Button bg = KitButton(_popup, "bouton_creme", Caps(s.name) + "\n<size=11><i>l'a déjà lue</i></size>", x, 972, 180, 60, 14, new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.55f), null);
+                    bg.interactable = false;
+                    DebugShareGreyed++;
+                    TipOnText((RectTransform)bg.transform, "Déjà montrée", fi.from == target && !trap ? "C'est ce joueur qui te l'a montrée : il l'a déjà." : "Tu lui as déjà montré cette fiche. On ne montre pas deux fois la même.");
+                    x += 196f;
+                    continue;
+                }
                 Button b = KitButton(_popup, "bouton_jaune", Caps(s.name), x, 972, 180, 60, 16, UiKit.Ink, () =>
                 {
                     _shareStep = 0; _shareIndex = -1; _shareTrap = false;

@@ -7237,6 +7237,22 @@ namespace Deck.UI
                 SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
                 yield return Shot("../indices/unity_fiche_piegee_montree.png");
                 Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+                // la même version piégée ne se remontre pas au même joueur : il est grisé dans « À qui la montrer ? » (règle du 19 décembre)
+                {
+                    var fsh2 = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    if (fsh2 != null && fsh2.GetValue(game) is int[] sh2 && poss < sh2.Length && sh2[poss] <= 0) sh2[poss]++;
+                    _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    int slotG = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList().FindIndex(x => x.trap == lie);
+                    Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.5f);
+                    yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
+                    yield return Click(Screen.DebugTargetStage("board:fiche" + slotG)); yield return new WaitForSecondsRealtime(0.4f);
+                    yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugShareTrap && Screen.DebugShareGreyed == 1, "lot FP : celui qui a déjà lu la version piégée est grisé dans « À qui la montrer ? » (" + Screen.DebugShareGreyed + " grisé, place " + slotG + ")");
+                    SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                    yield return Shot("../indices/unity_fiche_piegee_deja_lue.png");
+                    yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.3f); // ANNULER
+                    Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+                }
                 // vu de celui qui la reçoit : un billet comme les autres
                 var toLines = _c.LogOf(victim).Skip(logV).ToList();
                 _c.SelectSeat(victim); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
