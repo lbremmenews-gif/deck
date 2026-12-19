@@ -36,7 +36,12 @@ namespace Deck.Rules.Flow
         private bool CluesOn => Opt.Clues && Run.Possessed >= 0 && N >= 3;
 
         private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore, FDamage, FHelp, FHurt, FCards, FIdle; }
-        private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped, Trapped; public int From = -1; public List<int> Cleared; }
+        private sealed class Fiche
+        {
+            public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped, Trapped; public int From = -1; public List<int> Cleared;
+            // à qui je l'ai déjà montrée, et à qui j'ai montré sa version piégée : on ne montre pas deux fois la même chose au même joueur
+            public readonly List<int> ShownTo = new List<int>(), TrapTo = new List<int>();
+        }
         private sealed class Ask { public int Kind, A, B; }
 
         private Ledger[] _led = new Ledger[0];
@@ -678,6 +683,7 @@ namespace Deck.Rules.Flow
                 // la fiche piégée : le possédé lit d'avance ce que dira la version qui ment (ArcanaGame.Inquiry.cs, TrapOf)
                 Fiche trap = TrapOf(_carnet[seat][i], seat);
                 if (trap != null) { fv.trap = FicheText(trap.Kind, trap.A, trap.B, trap.Answer); fv.trapFight = trap.Answer; }
+                fv.shownTo.AddRange(_carnet[seat][i].ShownTo); fv.trapShownTo.AddRange(_carnet[seat][i].TrapTo);
                 v.fiches.Add(fv);
             }
             v.register = _register;

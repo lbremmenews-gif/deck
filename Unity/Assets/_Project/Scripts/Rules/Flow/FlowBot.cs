@@ -380,13 +380,20 @@ namespace Deck.Rules.Flow
             if (me == null || me.shares <= 0) return null;
             int to = (p + 1 + System.Math.Abs(turn) % (v.playerCount - 1)) % v.playerCount;
             if (to == p) to = (to + 1) % v.playerCount;
+            // jamais deux fois la même fiche au même joueur : la plus récente d'abord, au premier voisin qui ne l'a pas encore lue
+            List<int> order = Enumerable.Range(0, v.playerCount).Select(k => (to + k) % v.playerCount).Where(t => t != p).ToList();
             if (v.possessed)
             {
-                FicheV trap = BotsTrapFiches ? v.fiches.LastOrDefault(f => f.kind == 3 && f.trap != "") : null;
-                return trap == null ? null : FlowIntent.Of(p, IntentKind.Share, trap.index, to, ArcanaGame.ShareTrapped);
+                if (!BotsTrapFiches) return null;
+                foreach (FicheV trap in Enumerable.Reverse(v.fiches).Where(f => f.kind == 3 && f.trap != ""))
+                    foreach (int t in order)
+                        if (!trap.trapShownTo.Contains(t)) return FlowIntent.Of(p, IntentKind.Share, trap.index, t, ArcanaGame.ShareTrapped);
+                return null;
             }
-            FicheV sure = v.fiches.LastOrDefault(f => f.kind == 3 && !f.nightly && !f.slipped && f.from < 0);
-            return sure == null ? null : FlowIntent.Of(p, IntentKind.Share, sure.index, to);
+            foreach (FicheV sure in Enumerable.Reverse(v.fiches).Where(f => f.kind == 3 && !f.nightly && !f.slipped && f.from < 0))
+                foreach (int t in order)
+                    if (!sure.shownTo.Contains(t)) return FlowIntent.Of(p, IntentKind.Share, sure.index, t);
+            return null;
         }
 
         /// Ce qu'un robot lit dans une piste, comme un joueur : la piste dit le fait (« pas celui qui a joué le plus de cartes »),

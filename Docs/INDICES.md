@@ -175,6 +175,10 @@ Robots (160 parties courtes, 40 longues) : en six chapitres le tribunal démasqu
   montrer, comme une vraie. Le possédé garde la vraie dans son carnet.
 - **Il sait ce qu'il fait dire.** Dans son carnet, chaque piste porte sa version piégée (`FicheV.trap`, `trapFight`), toujours la même :
   il peut la défendre de vive voix. Quand la Taupe lui glisse une piste, une ligne privée le lui rappelle (journal : genre `piege`, clé `piege_pret`).
+- **Jamais deux fois la même chose au même joueur.** Montrer à quelqu'un une fiche qu'on lui a déjà montrée est refusé (le droit de
+  montrer n'est pas dépensé), de même la lui remontrer piégée, ou la rendre à celui qui nous l'a montrée. Le carnet s'en souvient :
+  `FicheV.shownTo`, `FicheV.trapShownTo` (l'écran peut griser ces joueurs). Vu sur le PC le 19 décembre : un robot donnait deux
+  billets identiques au même joueur.
 - **Au tribunal aussi.** Il peut déposer la version piégée de sa fiche (`Depose` avec `c = 1`).
 - Intentions : `Share` (a = fiche, b = joueur, **c = 1** : piégée, possédé seulement) ; `Depose` (a = fiche, **c = 1**). Constante
   `ArcanaGame.ShareTrapped`. Journal privé du possédé : clé `partage_piege` (« Tu montres une fiche piégée à X : « … » »).

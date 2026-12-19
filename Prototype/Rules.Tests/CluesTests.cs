@@ -664,10 +664,15 @@ namespace Deck.FlowTests
                             int before = g.ViewFor(to).fiches.Count;
                             // autant de fiches à montrer que le dit son compteur (une au départ, une de plus par piste de la Taupe) : on vide le compteur ailleurs, puis on regarde la dernière
                             int other = Enumerable.Range(0, 4).First(i => i != giver && i != to);
-                            for (int left = gv.seats[giver].shares; left > 1; left--) Assert.True(Act(g, giver, IntentKind.Share, 0, other));
+                            if (gv.seats[giver].shares > 1 && gv.fiches[0].from != other)
+                            {
+                                Assert.True(Act(g, giver, IntentKind.Share, 0, other));
+                                Assert.False(Act(g, giver, IntentKind.Share, 0, other));   // pas deux fois la même fiche au même joueur
+                                Assert.Contains(other, g.ViewFor(giver).fiches[0].shownTo);
+                            }
                             g.Drain();
                             Assert.True(Act(g, giver, IntentKind.Share, 0, to));
-                            Assert.False(Act(g, giver, IntentKind.Share, 0, to));          // le compteur est vide
+                            Assert.False(Act(g, giver, IntentKind.Share, 0, to));          // déjà montrée à ce joueur (ou compteur vide)
                             FicheV copy = g.ViewFor(to).fiches.Last();
                             Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
                             Assert.Equal(gv.fiches[0].text, copy.text);

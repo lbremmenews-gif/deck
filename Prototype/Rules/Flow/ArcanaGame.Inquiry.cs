@@ -302,7 +302,8 @@ namespace Deck.Rules.Flow
             if (trapped)
             {
                 Fiche trap = TrapOf(f, p);
-                if (trap == null) return false;
+                if (trap == null || f.TrapTo.Contains(target)) return false;   // pas deux fois le même piège au même joueur
+                f.TrapTo.Add(target);
                 _shares[p]--; TrapsShown++; FichesShown++;
                 trap.From = p;
                 // celui qui la reçoit lit exactement ce qu'il lirait pour une vraie fiche ; le possédé, lui, relit ce qu'il a fait dire
@@ -311,6 +312,10 @@ namespace Deck.Rules.Flow
                 GiveFiche(target, trap);
                 return true;
             }
+            // pas deux fois la même fiche au même joueur (vu sur le PC le 19 décembre : deux billets identiques dans le même carnet) ;
+            // ni à celui qui me l'a montrée : il l'a déjà
+            if (f.ShownTo.Contains(target) || f.From == target) return false;
+            f.ShownTo.Add(target);
             _shares[p]--; FichesShown++;
             // privé : celui qui la reçoit (l'écran lui fait tomber un billet) et celui qui la montre ; les autres n'en savent rien (Loïc, 11 déc.)
             _events.Add(new FlowEvent { kind = "partage", text = NameOf(p) + " te montre une fiche.", vis = 1, forPlayer = target, key = "partage", actor = p, target = target });
