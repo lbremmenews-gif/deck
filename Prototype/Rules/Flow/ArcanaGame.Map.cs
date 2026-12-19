@@ -152,7 +152,9 @@ namespace Deck.Rules.Flow
         public static int BotsDoorMoveDist = 2;
         /// Réglage des robots (pour la mesure) : le possédé ne déplace la Porte qu'à partir de cet étage (0 : dès le premier).
         public static int BotsDoorMoveFloor = 0;
-        public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, LongueVueOdds = 4, BrokenBreadOdds = 9;
+        public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, BrokenBreadOdds = 9;
+        /// Un mystère sur LongueVueOdds est la Longue-Vue.
+        public static int LongueVueOdds = 8;
         /// La Carte au trésor : un événement sur Grid.K.TresorOdds (un seul trésor par étage). Au Trésor : chacun se soigne, améliore une carte, et la table ouvre un coffre à relique.
         /// Réglage des robots : ils vont au Trésor quand la table est sous ce pourcentage de PV.
         public static int BotsTresorHp = 75;
