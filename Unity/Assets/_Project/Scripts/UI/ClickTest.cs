@@ -1587,6 +1587,9 @@ namespace Deck.UI
 
         private IEnumerator LotFoire(int me)
         {
+            // la grande carte, comme chez un joueur : sans elle, le Champion ne peut pas prendre l'anneau (FairCanPact demande Opt.Grid)
+            // et il n'y a pas de carte où l'allumer (PC, 19 décembre : 5 échecs puis une exception à l'étape du Champion)
+            bool grandFo = Deck.Authority.ArcanaAuthority.GrandMapMode; Deck.Authority.ArcanaAuthority.GrandMapMode = true;
             _c.NewGame(43);
             bool botsFo = _c.botsForOtherSeats; _c.botsForOtherSeats = false;   // les robots joueraient et sortiraient avant nous
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
@@ -1673,7 +1676,7 @@ namespace Deck.UI
             Deck.Rules.Flow.FlowBot.FairBots = fairBots;
             Settle(); yield return new WaitForSecondsRealtime(0.6f);
             var fc = View(me).flow.fair;
-            Check(fc.stage == 1 && fc.champion == me && fc.iChoose && fc.canPact && fc.championGold == 250, "tout le monde est sorti : je suis Champion du festival et je choisis (étape " + fc.stage + ", champion " + fc.champion + ")");
+            Check(fc.stage == 1 && fc.champion == me && fc.iChoose && fc.canPact && fc.championGold == 250, "tout le monde est sorti : je suis Champion du festival et je choisis (étape " + fc.stage + ", champion " + fc.champion + ", moi " + me + ", je choisis " + fc.iChoose + ", anneau possible " + fc.canPact + ", pièces " + fc.championGold + ")");
             Check(Screen.DebugFairDevilCard && Screen.DebugFairMoleCard, "les cartes du Diable et de la Taupe sont posées dans l'allée");
             yield return Shot("../foire/unity_foire_champion.png");
             int goldC = View(me).flow.gold;
@@ -1696,7 +1699,7 @@ namespace Deck.UI
             int steps0 = game.Grid.TotalSteps, dir0 = View(me).flow.grid.dirs[0];
             Check(!game.Apply(Deck.Rules.Flow.FlowIntent.Of(other, Deck.Rules.Flow.IntentKind.MapMove, dir0)) && game.Apply(Deck.Rules.Flow.FlowIntent.Of(me, Deck.Rules.Flow.IntentKind.MapMove, dir0))
                 && game.Grid.TotalSteps == steps0 + 1 && game.RingLeft == 4, "le voisin ne vote plus ; ma seule direction fait partir la table, il reste 4 routes (" + game.RingLeft + ")");
-            _c.botsForOtherSeats = botsFo;
+            _c.botsForOtherSeats = botsFo; Deck.Authority.ArcanaAuthority.GrandMapMode = grandFo;
         }
 
         private IEnumerator FoireStart(int seat, int stand)
