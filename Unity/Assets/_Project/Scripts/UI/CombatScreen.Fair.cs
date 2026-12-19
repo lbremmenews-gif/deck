@@ -116,6 +116,9 @@ namespace Deck.UI
             DebugFairSay = say;
             FairTxt(_phase, "« " + say + " »", 330, 8, 1260, 44, 25, ink, false).fontStyle = FontStyles.Italic;
 
+            // le Champion du festival : l'allée s'efface derrière lui (ni stands, ni ardoise, ni sortie sous ses boutons)
+            if (a.stage == 1) { _fairPick = -1; FairChampionStage(a); return; }
+
             // ---- mes dents, dans la marge
             ToyPiece(_phase, "foire_dent", 24, 5, 40, 50);
             FairTxt(_phase, "× " + a.teeth, 70, 6, 200, 48, 34, ink, true, TextAlignmentOptions.MidlineLeft);
@@ -173,7 +176,6 @@ namespace Deck.UI
                 if (a.teeth > 0) FairTxt(_phase, "tes dents restantes\nsont rachetées", 1105, 978, 240, 40, 14, cream, false);
             }
 
-            if (a.stage == 1) { _fairPick = -1; FairChampionStage(a); return; }
             if (_fairPick >= 0 && _fairPick < 5) FairStandPanel(a, _fairPick);
             else if (_fairPick == 5) FairLotsPanel(a);
 
@@ -262,7 +264,8 @@ namespace Deck.UI
             FairTxt(_phase, "CHAMPION DU FESTIVAL", 360, 150, 1200, 70, 54, UiKit.Ochre);
             FairTxt(_phase, SeatName(a.champion) + (row != null ? " · " + row.total + " points" : ""), 360, 226, 1200, 50, 34, cream, false);
             bool pact = Now - _fairPactAt < FairPactSecs + 1f;
-            Image ring = ToyPiece(_phase, "foire_anneau_diable", 840, 300, 240, 264, 0.5f, 0f);
+            // l'anneau au-dessus de la carte du Diable (son haut à y 545) ; les boutons de part et d'autre de la carte (x 810 à 1110)
+            Image ring = ToyPiece(_phase, "foire_anneau_diable", 846, 282, 228, 251, 0.5f, 0f);
             if (ring != null)
             {
                 RectTransform rrt = ring.rectTransform; float t0 = _fairPactAt;
@@ -275,7 +278,7 @@ namespace Deck.UI
                     float k = Mathf.Clamp01(u / FairPactSecs), e = k * k * (3f - 2f * k);
                     rrt.localScale = Vector3.one * (1f + 0.9f * Mathf.Sin(e * Mathf.PI));
                     rrt.localEulerAngles = new Vector3(0, 0, 360f * e);
-                    rrt.anchoredPosition = new Vector2(960f, -(300f + 330f * e));
+                    rrt.anchoredPosition = new Vector2(960f, -(282f + 330f * e));
                 });
             }
             if (!a.iChoose)
@@ -291,40 +294,40 @@ namespace Deck.UI
                 _mapAnim.Add((now, st) => { if (!_fairPactSent && now - t0 >= FairPactSecs) { _fairPactSent = true; PlayFlow(FK.FairChampion, 1); } });
                 return;
             }
-            FairTxt(_phase, "« Choisis. »", 360, 600, 1200, 44, 30, cream, false).fontStyle = FontStyles.Italic;
-            KitButton(_phase, "bouton_jaune", a.championGold + " PIÈCES", 700, 800, 440, 88, 32, UiKit.Ink, () => PlayFlow(FK.FairChampion, 0));
-            FairTxt(_phase, "Tout de suite, dans ta bourse.", 480, 852, 440, 30, 18, cream, false);
-            Button b = KitButton(_phase, a.canPact ? "bouton_rouge" : "bouton_sombre", "L'ANNEAU DE COMMANDEMENT", 1220, 800, 480, 88, 24, cream, () =>
+            KitButton(_phase, "bouton_jaune", a.championGold + " PIÈCES", 550, 800, 440, 88, 32, UiKit.Ink, () => PlayFlow(FK.FairChampion, 0));
+            FairTxt(_phase, "Tout de suite, dans ta bourse.", 330, 856, 440, 30, 18, cream, false);
+            Button b = KitButton(_phase, a.canPact ? "bouton_rouge" : "bouton_sombre", "L'ANNEAU DE COMMANDEMENT", 1395, 800, 540, 88, 22, cream, () =>
             {
                 if (!a.canPact || Now - _fairPactAt < FairPactSecs + 1f) return;
                 _fairPactAt = Now; _fairPactSent = false; Sfx.Play("foire_anneau", 1f); Sfx.Play("foire_cloche", 0.7f, 0.7f, 0.5f); Redraw();
             });
             b.interactable = a.canPact;
-            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Plus de vote.", 990, 852, 460, 56, 18, cream, false);
+            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Plus de vote.", 1125, 856, 540, 56, 18, cream, false);
         }
 
         /// <summary>
-        /// L'anneau de commandement sur la grande carte, au moment de choisir la direction (bande libre sous la boussole, y 608 à 658) :
+        /// L'anneau de commandement sur la grande carte, au moment de choisir la direction (à gauche du panneau SUD, y 604 à 656 ; le bouton ALLUMER sous « coche une annonce », y 702 à 750) :
         /// qui le porte, s'il est allumé et pour combien de routes ; chez son porteur, le bouton ALLUMER.
         /// </summary>
         public string DebugRingLine = "";
-        public Vector2 DebugRingButton => new Vector2(1740f, 633f);
+        public Vector2 DebugRingButton => new Vector2(1740f, 726f);
         private void GridRing(F.FlowView f, F.GridV g, int me)
         {
             DebugRingLine = "";
             if (g.ringHolder < 0 || (g.ringUsed && g.ringLeft <= 0)) return;
             bool mine = g.ringHolder == me, lit = g.ringLeft > 0;
-            Image ic = ToyPiece(_phase, "foire_anneau_diable", GridRx, 606f, 48f, 53f, 0.5f, 0f);
+            // à gauche du panneau SUD (x 1320 à 1510, y 590 à 650), qui occupe le milieu de la bande sous la boussole (PC, 19 décembre)
+            Image ic = ToyPiece(_phase, "foire_anneau_diable", GridRx, 606f, 44f, 48f, 0.5f, 0f);
             if (ic != null && lit) { RectTransform irt = ic.rectTransform; _mapAnim.Add((now, st) => { if (irt != null) irt.localEulerAngles = new Vector3(0, 0, 9f * Mathf.Sin(st * 3f)); }); }
             string line = lit ? (mine ? "Ton anneau commande : clique une direction, la table part. Encore " + g.ringLeft + "." : SeatName(g.ringHolder) + " porte l'anneau du Diable : il choisit seul. Encore " + g.ringLeft + ".")
                 : mine ? "L'anneau du Diable : " + g.ringMoves + " routes sans vote." : SeatName(g.ringHolder) + " porte l'anneau du Diable, éteint.";
             DebugRingLine = line;
             TextMeshProUGUI t = Txt(_phase, line, 18, lit ? UiKit.Red : UiKit.Ink, lit, TextAlignmentOptions.MidlineLeft);
-            t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 18;
-            PlaceTL(t.rectTransform, GridRx + 56f, 610f, g.canRing ? 590f : 850f, 46f);
+            t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
+            PlaceTL(t.rectTransform, GridRx + 52f, 604f, 300f, 52f);
             if (g.canRing)
             {
-                Button b = KitButton(_phase, "bouton_rouge", "ALLUMER L'ANNEAU", 1740f, 633f, 270f, 48f, 19f, UiKit.Cream, () => { Sfx.Play("foire_anneau", 1f); PlayFlow(FK.Ring); });
+                Button b = KitButton(_phase, "bouton_rouge", "ALLUMER L'ANNEAU", 1740f, 726f, 270f, 48f, 19f, UiKit.Cream, () => { Sfx.Play("foire_anneau", 1f); PlayFlow(FK.Ring); });
                 DebugTarget("grid:anneau", b.targetGraphic);
             }
         }
