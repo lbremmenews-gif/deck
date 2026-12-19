@@ -3481,7 +3481,59 @@ namespace Deck.UI
             }
             Check(done, "lot FR : un duel de la Révélation a pu être joué");
             _c.botsForOtherSeats = bots; ArcanaAuthority.GrandMapMode = grand; Deck.Rules.Flow.ArcanaGame.BotsReveal = botsReveal;
+            // ---- 3. le combat final : la table contre Melchisédech, que tient le possédé
+            yield return FiolesContreMelchisedech(dir);
+            _c.botsForOtherSeats = bots; ArcanaAuthority.GrandMapMode = grand;
             _c.SelectSeat(me);
+        }
+
+        /// <summary>Lot FR, suite : au combat final, un héros loyal lance ses fioles sur Melchisédech (vrais clics).</summary>
+        private IEnumerator FiolesContreMelchisedech(string dir)
+        {
+            bool full = _c.fullGame;
+            _c.fullGame = false; ArcanaAuthority.GrandMapMode = false;
+            bool ready = false; int loyal = -1;
+            foreach (int seed in new[] { 5, 11, 13, 21 })
+            {
+                FilmPlayer.Stop();
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                loyal = _c.Authority.Players.First(p => p != poss);
+                // les héros restent debout ; avant le combat final les anges n'ont qu'un PV (on y arrive vite), Melchisédech garde les siens
+                ready = _c.AdvanceUntil(loyal, v =>
+                {
+                    var g = _c.Authority.Game;
+                    if (g != null && g.Combat != null && !g.Combat.Over)
+                    {
+                        foreach (var h in g.Combat.Heroes) if (h.Hp > 0) h.Hp = h.MaxHp;
+                        if (!g.Final) foreach (var foe in g.Combat.Foes) if (foe.Hp > 0) foe.Hp = 1;
+                    }
+                    return v.over || (g != null && g.Final && v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.combat != null && !v.flow.combat.announcing);
+                }, 12000) && !View(loyal).over && _c.Authority.Game.Final;
+                Debug.Log("[CLIC] lot FR : combat final, graine " + seed + (ready ? " : c'est le tour de la table" : " : pas de combat final"));
+                if (ready) break;
+            }
+            if (!ready) { Check(false, "lot FR : une partie arrive au combat final"); _c.fullGame = full; yield break; }
+            _c.botsForOtherSeats = false;
+            _c.SelectSeat(loyal);
+            // le film de la fusion ou la cinématique : passés par le code, la scène est à l'écran
+            for (float w = 0f; w < 3f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else if (_c.Ui.CinematicPlaying) _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            for (float w = 0f; (FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.5f);
+            Deck.Rules.Flow.ArcanaGame game = _c.Authority.Game;
+            var cat = game.Run.Catalog;
+            var hu = game.Combat.Hero(View(loyal).flow.combat.myHero);
+            if (hu == null) { Check(false, "lot FR : le héros loyal est au combat final"); _c.fullGame = full; yield break; }
+            hu.Fioles.Clear(); foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" }) hu.Fioles.Add(cat.Fioles[id]);
+            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            var cb = View(loyal).flow.combat;
+            Check(game.Final && !cb.announcing && cb.foes.Any(x => x.alive), "lot FR : combat final, c'est le tour de la table face à " + string.Join(", ", cb.foes.Where(x => x.alive).Select(x => x.name + " (" + x.id + ")")));
+            SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot(dir + "unity_fioles_final_table.png");
+            foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" })
+                yield return FioleInDuel(loyal, id, "la table contre Melchisédech", dir + "unity_fioles_final_" + id + ".png");
+            _c.fullGame = full;
         }
 
         /// <summary>Lot FR : le siège affiché clique sa fiole « id » puis sa cible (le premier ennemi, ou lui-même), pour de vrai.</summary>
