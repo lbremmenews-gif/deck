@@ -1,0 +1,154 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.194 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.508900 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 6.970300 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4369.
+Total: 2.185900 ms (FindLiveObjects: 0.149800 ms CreateObjectMapping: 0.100500 ms MarkObjects: 1.898100 ms  DeleteObjects: 0.037200 ms)
+
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[SOLO] partie courte, siège 2 (hibou)
+[CINEMATIQUE] fin
+[SOLO] écran : Over · echelle
+[SON] musique « carte_echelle » : niveau de sortie 0,0051 (pointe sur 1,5 s 0,0122), fond « carte », volume général 1,00
+[SOLO] je suis le possédé : j'accepte
+[SOLO] écran : PathChoice · echelle
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SOLO] rangée d'anges : Chérubin Affamé+Chérubin Affamé+Choriste
+[ENTRACTE] fin
+[SOLO] écran : Combat · echelle
+[SOLO] pastille d'ange : brulure « Brûlure » 2
+[SON] musique « combat_echelle » : niveau de sortie 0,0013 (pointe sur 1,5 s 0,0235), fond «  », volume général 1,00
+[SOLO] pastille d'ange : gage « Gage » 7
+[SOLO] pastille d'ange : entaille « Entaille » 1
+[SOLO] trait doré du Gage à 0,09
+[SOLO] ange tombé en plein combat (1) : coup mortel : cendre à +3,1 s, dernier coup du lot à +2,0 s ; tombés avant le dernier coup : 0
+[SOLO] pastille d'ange : force « Force » 2
+[SOLO] un ange au Gage 7 est tombé (Saisie ?)
+[SOLO] écran : Reward · echelle
+[SOLO] écran : PathChoice · echelle
+[SON] musique « carte_echelle » : niveau de sortie 0,0088 (pointe sur 1,5 s 0,0252), fond « carte », volume général 1,00
+[SOLO] écran : Camp · echelle
+[SOLO] ange tombé en plein combat (2) : coup mortel : cendre à +13,7 s, dernier coup du lot à +13,7 s ; tombés avant le dernier coup : 1
+[SON] musique « hotel » : niveau de sortie 0,0241 (pointe sur 1,5 s 0,0309), fond « hotel », volume général 1,00
+[SOLO] écran : PathChoice · echelle
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SOLO] écran : Combat · echelle
+[SOLO] pastille de héros : enferme « Enfermé » 2 sur hibou
+[SON] musique « elite » : niveau de sortie 0,0166 (pointe sur 1,5 s 0,0426), fond «  », volume général 1,00
+[SOLO] écran : Reward · echelle
+[SOLO] écran : Event · echelle — Le coffre
+[SOLO] écran : PathChoice · echelle
+[SOLO] écran : Event · echelle — Le Fez
+[SOLO] le Fez sort
+[SOLO] écran : PathChoice · echelle
+[SOLO] le Fez va au siège 3
+[SOLO] écran : Event · echelle — La Fabrique de Nuages
+[SOLO] écran : Reward · echelle
+[SOLO] écran : PathChoice · echelle
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SOLO] écran : Combat · echelle
+[SON] musique « boss_echelle » : niveau de sortie 0,0023 (pointe sur 1,5 s 0,0264), fond «  », volume général 1,00
+[SOLO] pastille d'ange : relais « Relais » 0
+[SOLO] pastille de héros : armure_gardee « Armure gardée » 3 sur crapaud
+[SOLO] pastille de héros : ombre « En Ombre » 0 sur hibou
+[SOLO] pastille d'ange : affaibli « Affaibli » 2
+[SOLO] mot à l'écran : « SAISI »
+[SOLO] pastille de héros : ventre « Ventre » 1 sur serpent
+[SOLO] rangée d'anges : Chérubin Affamé+Chérubin Affamé+Gabriel aux Mille Yeux+Voix sans Bouche
+[SOLO] écran : Reward · echelle
+[SOLO] écran : Event · echelle — Les insignes
+[SOLO] écran : Over · echelle
+[SOLO] écran : Camp · echelle
+[SOLO] écran : Over · echelle
+[SOLO] écran : Vote · echelle
+[SOLO] écran : PathChoice · salem
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[SOLO] écran : Combat · salem
+[SOLO] rangée d'anges : Chérubin Affamé+Chérubin Affamé+Voix sans Bouche
+[SOLO] pastille de héros : pioche « Main courte » 1 sur rat
+[SON] musique « combat_salem » : niveau de sortie 0,0271 (pointe sur 1,5 s 0,0271), fond «  », volume général 1,00
+[SOLO] pastille d'ange : expose « Tenu » 0
+[SOLO] écran : Reward · salem
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SOLO] écran : PathChoice · salem
+[SOLO] écran : Event · salem — Les Agents en Noir
+[SOLO] écran : PathChoice · salem
+[SOLO] écran : Event · salem — Le Pari
+[ENTRACTE] début : L'OPHANIM  ·  CHORISTE
+[ENTRACTE] fin
+[SOLO] écran : Combat · salem
+[SOLO] pastille de héros : bis « Bis » 1 sur serpent
+[SOLO] pastille d'ange : aveu « Aveu » 2
+[SOLO] pastille de héros : force « Force » 2 sur serpent
+[SOLO] écran : Reward · salem
+[SOLO] écran : Event · salem — Le coffre
+[SOLO] écran : PathChoice · salem
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[SOLO] écran : Combat · salem
+[SOLO] écran : Reward · salem
+[SOLO] écran : PathChoice · salem
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[SOLO] écran : Combat · salem
+[SON] musique « melchisedech » : niveau de sortie 0,0177 (pointe sur 1,5 s 0,0366), fond «  », volume général 1,00
+[SOLO] pastille de héros : forge « Forge » 2 sur crapaud
+[SOLO] combat final : carte d'hôte en main « Les Yeux du Hibou » (hote_yeux)
+[SOLO] survol carte_hote_yeux : carte 2, survolée False
+[SON] musique « melchisedech_2 » : niveau de sortie 0,0055 (pointe sur 1,5 s 0,0364), fond «  », volume général 1,00
+[SOLO] combat final : les Yeux posés, voile False, aucun bouton « face cachée » : True
+[SOLO] pastille de héros : scelle « Derrière la Porte » 0 sur crapaud
+[SOLO] pastille de héros : provocation « Provocation » 0 sur crapaud
+[SOLO] un héros tombé
+[SOLO] écran : Over (fin) · salem
+[SON] musique « fin_melchisedech » : niveau de sortie 0,0151 (pointe sur 1,5 s 0,0327), fond «  », volume général 1,00
+[SOLO] fiches montrées : 1 billet(s) reçu(s) (dernier : « LE RAT TE MONTRE UNE FICHE »)
+[SOLO] combat final tenu : cartes d'hôte vues hote_yeux ; les Yeux posés par l'essai : oui
+[SOLO] arrivé à la fin : True — PRÊTRE POUR TOUJOURS ; erreurs : 0 ; durée 71 s ; écrans : Over · echelle > PathChoice · echelle > Combat · echelle > Reward · echelle > PathChoice · echelle > Camp · echelle > PathChoice · echelle > Combat · echelle > Reward · echelle > Event · echelle > PathChoice · echelle > Event · echelle > PathChoice · echelle > Event · echelle > Reward · echelle > PathChoice · echelle > Combat · echelle > Reward · echelle > Event · echelle > Over · echelle > Camp · echelle > Over · echelle > Vote · echelle > PathChoice · salem > Combat · salem > Reward · salem > PathChoice · salem > Event · salem > PathChoice · salem > Event · salem > Combat · salem > Reward · salem > Event · salem > PathChoice · salem > Combat · salem > Reward · salem > PathChoice · salem > Combat · salem > Over (fin) · salem
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

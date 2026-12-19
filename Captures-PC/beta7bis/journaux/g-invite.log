@@ -1,0 +1,115 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.219 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.462600 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+[AUTOTEST] rôle join
+[SON] musique « menu » : niveau de sortie 0,0085 (pointe sur 1,5 s 0,0140), fond « livre », volume général 1,00
+[FILM] début : intro_serpent-crapaud-rat-hibou
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+[AUTOTEST] pouls (invité, siège 1) : Over / Bag · pas prêts : siège 1 · intentions envoyées 0 · dernière : 
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SON] musique « combat_echelle » : niveau de sortie 0,0113 (pointe sur 1,5 s 0,0248), fond «  », volume général 1,00
+[SON] musique « combat_echelle » : niveau de sortie 0,0126 (pointe sur 1,5 s 0,0213), fond «  », volume général 1,00
+[SON] musique « boss_echelle » : niveau de sortie 0,0138 (pointe sur 1,5 s 0,0298), fond «  », volume général 1,00
+[AUTOTEST] message : Action refusée. (dernière intention : PlayCard a=4 b=101 c=-1 (phase 1, Combat) ; état : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3)
+[AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 100 · dernière : PlayCard a=2 b=100 c=-1 (phase 1, Combat)
+[SON] musique « combat_firmament » : niveau de sortie 0,0081 (pointe sur 1,5 s 0,0199), fond «  », volume général 1,00
+[SON] musique « boss_firmament » : niveau de sortie 0,0123 (pointe sur 1,5 s 0,0270), fond «  », volume général 1,00
+[AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 186 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[SON] musique « combat_jardin » : niveau de sortie 0,0128 (pointe sur 1,5 s 0,0184), fond «  », volume général 1,00
+[SON] musique « boss_jardin » : niveau de sortie 0,0107 (pointe sur 1,5 s 0,0181), fond «  », volume général 1,00
+[AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 2, siège 3 · tour pas fini : siège 2, siège 3 · intentions envoyées 277 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[FILM] fin : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 1, durée 9,5 s
+[AUTOTEST] message : Action refusée. (dernière intention : PlayCard a=3 b=100 c=-1 (phase 1, Combat) ; état : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3)
+[SON] musique « elite » : niveau de sortie 0,0216 (pointe sur 1,5 s 0,0288), fond «  », volume général 1,00
+[CINEMATIQUE] fin
+[ENTRACTE] début : LA BRAISE  ·  LA BRAISE  ·  LE DELTA
+[SON] musique « combat_mer » : niveau de sortie 0,0081 (pointe sur 1,5 s 0,0795), fond «  », volume général 1,00
+[AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 0, siège 2, siège 3 · tour pas fini : siège 0, siège 2, siège 3 · intentions envoyées 350 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[ENTRACTE] fin
+[ENTRACTE] début : LE SÉRAPHIN  ·  LA BRAISE
+[SON] musique « boss_mer » : niveau de sortie 0,0221 (pointe sur 1,5 s 0,0353), fond «  », volume général 1,00
+[ENTRACTE] fin
+[ENTRACTE] début : LE GUICHETIER  ·  LE GREFFIER
+[SON] musique « combat_cite » : niveau de sortie 0,0262 (pointe sur 1,5 s 0,0549), fond «  », volume général 1,00
+[ENTRACTE] fin
+[AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 2, siège 3 · tour pas fini : siège 2, siège 3 · intentions envoyées 427 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[ENTRACTE] début : LE GREFFIER  ·  LE GREFFIER  ·  VOIX SANS BOUCHE
+[SON] musique « combat_cite » : niveau de sortie 0,0143 (pointe sur 1,5 s 0,0380), fond «  », volume général 1,00
+[ENTRACTE] fin
+[ENTRACTE] début : LA PAPESSE  ·  LE GREFFIER
+[SON] musique « elite » : niveau de sortie 0,0252 (pointe sur 1,5 s 0,0375), fond «  », volume général 1,00
+[ENTRACTE] fin
+[AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 2, siège 3 · tour pas fini : siège 2, siège 3 · intentions envoyées 492 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[ENTRACTE] début : LE GUICHETIER  ·  LE GREFFIER
+[SON] musique « combat_cite » : niveau de sortie 0,0084 (pointe sur 1,5 s 0,0409), fond «  », volume général 1,00
+[ENTRACTE] fin
+[ENTRACTE] début : LA JUSTICE  ·  LE TAMPONNEUR
+[SON] musique « boss_cite » : niveau de sortie 0,0316 (pointe sur 1,5 s 0,0449), fond «  », volume général 1,00
+[ENTRACTE] fin
+[SON] musique « evenement » : niveau de sortie 0,0208 (pointe sur 1,5 s 0,0383), fond « livre », volume général 1,00
+[AUTOTEST] pouls (invité, siège 1) : Over / Council · pas prêts : siège 1 · intentions envoyées 557 · dernière : Council a=2 b=-1 c=-1 (phase 9, Over)
+[ENTRACTE] début : LE CONVIVE  ·  LE CONVIVE  ·  LE CONVIVE
+[SON] musique « combat_salem » : niveau de sortie 0,0144 (pointe sur 1,5 s 0,0301), fond «  », volume général 1,00
+[ENTRACTE] fin
+[ENTRACTE] début : LA TABLÉE  ·  LE CONVIVE
+[SON] musique « elite » : niveau de sortie 0,0151 (pointe sur 1,5 s 0,0318), fond «  », volume général 1,00
+[ENTRACTE] fin
+[AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 2, siège 3 · tour pas fini : siège 2, siège 3 · intentions envoyées 625 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[AUTOTEST] message : Action refusée. (dernière intention : PlayCard a=0 b=103 c=-1 (phase 1, Combat) ; état : Combat / Combat · pas prêts : siège 2, siège 3 · tour pas fini : siège 2, siège 3)
+[FILM] début : fusion_serpent-crapaud-rat-hibou_hibou
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\fusion_serpent-crapaud-rat-hibou_hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\fusion_serpent-crapaud-rat-hibou_hibou.mp4
+[SON] musique « melchisedech » : niveau de sortie 0,0070 (pointe sur 1,5 s 0,0222), fond «  », volume général 1,00
+[SON] musique « melchisedech_2 » : niveau de sortie 0,0224 (pointe sur 1,5 s 0,0288), fond «  », volume général 1,00
+[AUTOTEST] FIN : PRÊTRE POUR TOUJOURS. Les Restes sont tombés. Le Hibou portait Melchisédech, et s'assoit à table. Le pain est servi. · siège 1 (guerrier) · loyal toute la partie · lignes privées reçues 1 · PRÊTRE POUR TOUJOURS · intentions envoyées 660 · lignes de journal reçues 13694 · fuite de secret détectée : non
+[SON] musique « fin_melchisedech » : niveau de sortie 0,0066 (pointe sur 1,5 s 0,0364), fond «  », volume général 1,00
+[FILM] fin : fusion_serpent-crapaud-rat-hibou_hibou
+[FILM] début : defaite_serpent-crapaud-rat-hibou_hibou
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_hibou.mp4
+[FILM] fin : defaite_serpent-crapaud-rat-hibou_hibou
+[AUTOTEST] arrêt réseau : Connexion perdue : l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
