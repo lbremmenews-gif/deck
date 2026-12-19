@@ -39,6 +39,11 @@ namespace Deck.UI
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-coups-vrais") < 0)
             {
                 ArcanaAuthority.SoftBlows = true;
+                // de même les étages d'avant (75 % de combats, 15 % de mystères), la Longue-Vue un mystère sur 4 et le Péage un combat sur 3 :
+                // les lots écrits sur des graines précises retrouvent leurs cartes. Le lot RV vérifie les vrais réglages de son côté.
+                ArcanaAuthority.OldFloors = true;
+                Deck.Rules.Flow.ArcanaGame.LongueVueOdds = 4; Deck.Rules.Flow.ArcanaGame.TollOdds = 3; Deck.Rules.Flow.ArcanaGame.TollPerFloor = 0;
+                Deck.Rules.Flow.ArcanaGame.ComplotPercent = 0;
                 if (c.Authority != null && c.Authority.Game != null) c.Authority.Game.Cat.Balance.FoeDamagePercent = 100; // la partie déjà ouverte par la scène
             }
             Debug.Log("[CLIC] coups des anges : " + (ArcanaAuthority.SoftBlows ? "ceux d'avant le 19 décembre (100 %)" : "ceux du vrai jeu"));
@@ -3588,11 +3593,15 @@ namespace Deck.UI
             const string dir = "../revue/";
             bool bots = _c.botsForOtherSeats, grand = ArcanaAuthority.GrandMapMode, eyes = ArcanaAuthority.EyesMode, full = _c.fullGame, park = _parkPointer;
             ArcanaAuthority.GrandMapMode = true; ArcanaAuthority.EyesMode = true; _parkPointer = true;
+            // le lot RV joue avec les réglages du vrai jeu (étages à 30 % de mystères, Longue-Vue, Péage, complots d'abord)
+            bool oldFloors = ArcanaAuthority.OldFloors; int lv = Deck.Rules.Flow.ArcanaGame.LongueVueOdds, to = Deck.Rules.Flow.ArcanaGame.TollOdds, tf = Deck.Rules.Flow.ArcanaGame.TollPerFloor, cp = Deck.Rules.Flow.ArcanaGame.ComplotPercent;
+            ArcanaAuthority.OldFloors = false; Deck.Rules.Flow.ArcanaGame.LongueVueOdds = 8; Deck.Rules.Flow.ArcanaGame.TollOdds = 8; Deck.Rules.Flow.ArcanaGame.TollPerFloor = 1; Deck.Rules.Flow.ArcanaGame.ComplotPercent = 75;
             yield return RvSafe("combat, flashs, Dîme, récompense", RvCombat(me, dir));
             yield return RvSafe("énergie 0/4", RvEnergie(me, dir));
             yield return RvSafe("Diable au dernier étage", RvDiable(me, dir));
             yield return RvSafe("Melchisédech tenu par le possédé", RvBoss(dir));
             _c.botsForOtherSeats = bots; ArcanaAuthority.GrandMapMode = grand; ArcanaAuthority.EyesMode = eyes; _c.fullGame = full; _parkPointer = park;
+            ArcanaAuthority.OldFloors = oldFloors; Deck.Rules.Flow.ArcanaGame.LongueVueOdds = lv; Deck.Rules.Flow.ArcanaGame.TollOdds = to; Deck.Rules.Flow.ArcanaGame.TollPerFloor = tf; Deck.Rules.Flow.ArcanaGame.ComplotPercent = cp;
             FilmPlayer.Stop();
             _c.NewGame(11); _c.SelectSeat(me);
         }
@@ -3608,6 +3617,10 @@ namespace Deck.UI
             yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.2f);
             var game = _c.Authority.Game;
             Check(game.Opt.Eyes && game.Opt.Grid, "RV : la partie tourne comme chez un joueur (grande carte " + game.Opt.Grid + ", trois yeux " + game.Opt.Eyes + ")");
+            // RV 13. « j'ai l'impression de toujours voir les mêmes events », « il n'y a pas les événements conspirationnistes […] je veux vraiment les voir »
+            var complotsAbsents = Deck.Rules.Flow.ArcanaGame.ComplotIds.Where(id => !game.Cat.Events.ContainsKey(id)).ToList();
+            Check(game.Opt.Map != null && game.Opt.Map.FloorEventPercent == 30 && Deck.Rules.Flow.ArcanaGame.ComplotPercent == 75 && complotsAbsents.Count == 0,
+                "RV 13 : les étages ont 30 % de mystères, et trois mystères ordinaires sur quatre tirent un des " + Deck.Rules.Flow.ArcanaGame.ComplotIds.Length + " complots (mystères " + (game.Opt.Map != null ? game.Opt.Map.FloorEventPercent : -1) + " %, complots d'abord " + Deck.Rules.Flow.ArcanaGame.ComplotPercent + " %, absents du catalogue : " + complotsAbsents.Count + ")");
 
             // RV 4. « ça parle de la dime, il faut retirer toutes les mentions à ça dans le jeu » : le lexique, « Comment jouer », la collection, ma vue
             var codex = Mentions(game.Codex(), "collection", "dîme");
@@ -3711,6 +3724,19 @@ namespace Deck.UI
             Check(Screen.DebugDevilHall, "RV 6 : la porte 145 est dessinée dans le hall du dernier étage");
             foreach (string d in OnScreen("dîme")) Check(false, "RV 4 : l'hôtel ne parle pas de la Dîme (« " + d + " »)");
             yield return Shot(dir + "unity_revue_diable_dernier_etage.png");
+            // RV 11. « au Carole Hotel, je veux que tu passes à 15 tirs de manchot sur la machine à sous »
+            var slot = fl.hotel != null ? fl.hotel.slot : null;
+            Check(slot != null && slot.open && slot.pullsLeft == 15 && slot.pullsMax == 15, "RV 11 : le Manchot donne 15 tirages par passage (" + (slot != null ? slot.pullsLeft + " sur " + slot.pullsMax : "pas de machine") + ")");
+            // RV 12. « je veux que l'argent qu'on puisse se donner au Carole Hotel soit donné immédiatement »
+            int giver = _c.Authority.Players.First(p => p != seat);
+            game.Run.Party[giver].Gold = 200;
+            int g0 = game.Run.Party[seat].Gold;
+            _c.Authority.Submit(PlayerIntent.Flow(giver, Deck.Rules.Flow.IntentKind.Envelope, seat, 1));
+            _c.SelectSeat(seat); Settle(); yield return new WaitForSecondsRealtime(0.6f);
+            int g1 = View(seat).flow.gold;
+            Check(game.Run.Party[seat].Gold == g0 + 50 && g1 == g0 + 50 && TextOn(g1.ToString()),
+                "RV 12 : une enveloppe de 50 pièces arrive tout de suite dans la bourse de celui qui la reçoit, et son écran le montre (" + g0 + " → " + g1 + ", reçu à ce passage " + View(seat).flow.hotel.envelope.received + ")");
+            yield return Shot(dir + "unity_revue_enveloppe_recue.png");
         }
 
         private IEnumerator RvBoss(string dir)
@@ -3873,6 +3899,7 @@ namespace Deck.UI
                     "lot TR : la bulle de SE RÉVÉLER dit l'enjeu, et qu'il combat avec son propre deck (« " + stake + " »)");
                 // le duel du 12 décembre : la réserve de PV qu'il aurait est écrite sur le bouton
                 int pool = View(poss).flow.grid.revealPool;
+                Check(pool > 1000, "lot TR : le révélé part avec plus de 1000 PV (" + pool + ") (Loïc, 19 décembre)");
                 Check(pool > 0 && Screen.DebugRevealPool == pool && Screen.DebugRevealLabel.Contains(pool + " PV"), "lot TR : le bouton dit la réserve de PV du révélé (« " + Screen.DebugRevealLabel + " », réserve " + pool + ")");
                 Vector2 rp = Screen.DebugTargetStage("reveal");
                 if (rp.x > -900f)

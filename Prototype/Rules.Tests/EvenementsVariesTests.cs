@@ -52,6 +52,21 @@ namespace Deck.Rules.Tests
             Assert.Equal(seen.Count, seen.Distinct().Count());
         }
 
+        /// Loïc, 19 décembre : « j'ai l'impression qu'il n'y a pas les événements conspirationnistes […] Je veux vraiment les voir dans le jeu. »
+        [Fact]
+        public void Les_complots_sortent_plus_souvent_que_les_autres_evenements()
+        {
+            Assert.Equal(17, ArcanaGame.ComplotIds.Length);
+            var cat = ArcanaContent.Build();
+            Assert.All(ArcanaGame.ComplotIds, id => Assert.True(cat.Events.ContainsKey(id), id));
+            int complots = 0, others = 0;
+            for (ulong seed = 500; seed < 540; seed++)
+                foreach (string id in Play(seed, new List<string>()).EventsShown)
+                    if (ArcanaGame.IsComplot(id)) complots++; else if (!cat.Events[id].Unique) others++;
+            Assert.True(complots >= 20, complots + " complots en 40 parties");
+            Assert.True(complots > others * 2, complots + " complots pour " + others + " autres événements");
+        }
+
         [Fact]
         public void Quand_tout_a_ete_vu_le_tirage_reprend_dans_tout_le_catalogue()
         {

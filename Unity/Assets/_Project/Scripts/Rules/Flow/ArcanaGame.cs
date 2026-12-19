@@ -409,6 +409,15 @@ namespace Deck.Rules.Flow
         /// Pas vu aux parties d'avant (FlowOptions.RecentEvents, tenu par l'hôte).
         private bool Fresh(string id) => Opt.RecentEvents == null || !Opt.RecentEvents.Contains(id);
 
+        /// Les événements complotistes (11 décembre). Loïc, 19 décembre : « j'ai l'impression qu'il n'y a pas les événements
+        /// conspirationnistes, les nouveaux qu'on a faits. Je veux vraiment les voir dans le jeu. » Ils étaient bien dans le tirage, mais
+        /// noyés : 17 sur 39, pour moins de trois mystères ordinaires par partie. Tant qu'il en reste un que la table n'a pas vu, un mystère
+        /// ordinaire sur ComplotPercent % en tire un (0 : le tirage d'avant, sans préférence ; le test au clic le garde pour ses graines).
+        public static readonly string[] ComplotIds = { "mur_glace", "agartha", "pole", "ile", "reptiliens", "terre_plate", "illuminati", "trainees", "lune",
+            "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers" };
+        public static int ComplotPercent = 75;
+        public static bool IsComplot(string id) => Array.IndexOf(ComplotIds, id) >= 0;
+
         /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
         public const int EventMemory = 30;
         /// La mémoire de l'hôte après une partie : l'ancienne, plus les événements de cette partie (les plus récents à la fin), coupée à « keep ».
@@ -1082,6 +1091,12 @@ namespace Deck.Rules.Flow
                 // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus, tous
                 List<string> fresh = pool.Where(Fresh).ToList();
                 if (fresh.Count > 0) pool = fresh;
+                // les complots d'abord (ComplotPercent) : la table doit les croiser
+                if (ComplotPercent > 0)
+                {
+                    List<string> complots = pool.Where(IsComplot).ToList();
+                    if (complots.Count > 0 && complots.Count < pool.Count && Rng.Next(100) < ComplotPercent) pool = complots;
+                }
                 string id2 = pool[Rng.Next(pool.Count)];
                 // les événements uniques (Le Fez) pèsent sur toute la fin de partie : tant qu'ils ne sont pas sortis,
                 // ils ont une chance sur UniqueOdds de passer devant les autres, pour qu'une partie les voie presque toujours
