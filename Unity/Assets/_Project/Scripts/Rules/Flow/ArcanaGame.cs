@@ -1655,6 +1655,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Reward: return RewardIntent(it);
                 case FlowPhase.Event: return EventIntent(it);
                 case FlowPhase.Hotel: return HotelIntent(it);
+                case FlowPhase.Fair: return FairIntent(it);
                 case FlowPhase.Tribunal: return TribunalIntent(it);
                 case FlowPhase.Trial: return TrialIntent(it);
                 case FlowPhase.Vigil: return VigilIntent(it);
@@ -1886,6 +1887,7 @@ namespace Deck.Rules.Flow
                     return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
                 case FlowPhase.Event: return _ev != null && _ev.Id == BackroomsId ? "backrooms" : _evSecret ? "zone_secrete" : "evenement";   // les Backrooms : le bourdonnement des néons, pas de musique
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
+                case FlowPhase.Fair: return "foire";
                 case FlowPhase.Trial: case FlowPhase.Council: return "evenement";
                 case FlowPhase.Tribunal: return "tribunal";
                 case FlowPhase.Over: return Run.Outcome == RunOutcome.Table ? "fin_restes" : "fin_melchisedech";
@@ -1918,6 +1920,7 @@ namespace Deck.Rules.Flow
                     if (_evStage == 3) return i != _insigneFor;
                     return _evBallot.Length > i && _evBallot[i] != -2;
                 case FlowPhase.Hotel: return _hotelReady.Length > i && _hotelReady[i];
+                case FlowPhase.Fair: return _fairReady.Length > i && _fairReady[i];
                 case FlowPhase.Tribunal: return _tribStage == 0 ? _depo.Length > i && _depo[i] != null : _tribBallot.Length > i && _tribBallot[i] != -2;
                 case FlowPhase.Trial: return TrialSeatReady(i);
                 case FlowPhase.Vigil: return _vigilReady.Length > i && _vigilReady[i];
@@ -2047,6 +2050,7 @@ namespace Deck.Rules.Flow
             }
             if (Phase == FlowPhase.Event && _ev != null) FillEvent(v, seat);
             if (Phase == FlowPhase.Council) FillCouncil(v, seat);
+            if (Phase == FlowPhase.Fair) FillFair(v, seat);
             if (Phase == FlowPhase.Hotel)
             {
                 v.hotel.action = _hotelAction[seat];

@@ -177,6 +177,7 @@ namespace Deck.UI
                 if (lots.Contains("E")) yield return LotEnlevement(me);
                 if (lots.Contains("B")) yield return LotBackrooms(me);
                 if (lots.Contains("J")) yield return LotManchot(me);
+                if (lots.Contains("FO")) yield return LotFoire(me);
                 if (lots.Contains("DI")) yield return LotDiable(me);
                 if (lots.Contains("L")) yield return LotLieux(me);
                 if (lots.Contains("R")) yield return LotComplots(me);
@@ -1570,6 +1571,146 @@ namespace Deck.UI
             Check(Screen.DebugStateLine.Contains("DÉJÀ-VU"), "la pastille « DÉJÀ-VU » est sous le héros qui s'est perdu (états à l'écran : « " + Screen.DebugStateLine + " »)");
             yield return Shot("../backrooms/unity_backrooms_deja_vu.png");
             Settle();
+        }
+
+        /// <summary>
+        /// Lot FO, la Fête foraine du Diable (demandes de Loïc du 19 décembre : cinq mini-jeux à la première personne, « quand on est le chien, on voit
+        /// les pattes du chien ») : l'allée, la fiche d'un stand, les cinq jeux lancés au clic (une capture de chacun, vue par le héros du siège),
+        /// le Train fantôme et le Palais des Glaces joués pour de vrai au clic, les trois autres finis par l'essai, les médailles, la Bouche, la sortie.
+        /// Sur demande seulement (-deck-click-lots FO). Captures ArtDirection/foire/unity_foire_*.png.
+        /// </summary>
+        private static readonly string[] FoireSons =
+        {
+            "foire_entree", "foire_cloche", "foire_tic", "foire_partez", "foire_tir", "foire_touche", "foire_paupiere", "foire_or", "foire_medaille", "foire_rate", "foire_dent", "foire_gros_lot",
+            "foire_anneau", "foire_brule", "foire_sort", "foire_taupe_sort", "foire_tape", "foire_taupe", "foire_bois", "foire_juste", "foire_faux", "foire_bouh", "foire_miroir"
+        };
+
+        private IEnumerator LotFoire(int me)
+        {
+            _c.NewGame(43);
+            bool botsFo = _c.botsForOtherSeats; _c.botsForOtherSeats = false;   // les robots joueraient et sortiraient avant nous
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game; var run = game.Run;
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            game.ForceFair();
+            foreach (var l in run.Party) l.Gold = 200;
+            int other = _c.Authority.Players.First(p => p != me);
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(2.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+            string[] heroes = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
+            var art = new List<string> { "foire_bocal", "foire_viseur", "foire_balle", "foire_pif", "foire_pif_rouge", "foire_segment", "foire_pointe", "foire_diablotin", "foire_diablotin_ko", "foire_taupe", "foire_taupe_ko",
+                "foire_trou_devant", "foire_arche", "foire_cadre", "foire_fissure", "foire_dent", "foire_anneau_diable", "foire_oeil_ferme", "foire_oeil_ouvert", "foire_oeil_or", "foire_oeil_creve", "case_foire" };
+            foreach (string h in heroes) art.AddRange(new[] { "carabine", "anneau", "maillet", "wagon", "coiffe", "museau", "patte", "reflet" }.Select(k => "foire_" + k + "_" + h).Concat(new[] { "foire_reflet_" + h + "_rouge" }));
+            for (int i = 0; i < 8; i++) art.Add("foire_spectre_" + i);
+            for (int i = 0; i < 4; i++) art.Add("foire_medaille_" + i);
+            var missingArt = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
+            foreach (string d in new[] { "foire_allee", "foire_tir", "foire_queue", "foire_tape", "foire_train", "foire_glaces" }) if (Resources.Load<Texture2D>("Decors/" + d) == null) missingArt.Add("Decors/" + d);
+            Check(missingArt.Count == 0, "les dessins de la fête foraine se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
+            var missingSfx = FoireSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
+            if (Resources.Load<AudioClip>("Audio/Musique/foire") == null) missingSfx.Add("Musique/foire");
+            Check(missingSfx.Count == 0, "les 23 bruits et la valse de la fête foraine se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
+            var f0 = View(me).flow;
+            Check(f0.phase == (int)Deck.Rules.Flow.FlowPhase.Fair && f0.fair.on && f0.fair.names.Length == 5 && f0.fair.teeth == 0, "la fête foraine est ouverte : 5 stands, 0 dent (phase " + f0.phase + ")");
+            yield return Shot("../foire/unity_foire_allee.png");
+            // la fiche d'un stand, puis JOUER
+            yield return Click(Screen.DebugFairStand(0)); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Screen.DebugFairPick == 0, "un clic sur le Tir aux Yeux ouvre sa fiche (panneau " + Screen.DebugFairPick + ")");
+            yield return Shot("../foire/unity_foire_fiche.png");
+            yield return Click(Screen.DebugFairPlay); yield return new WaitForSecondsRealtime(0.5f);
+            Check(View(me).flow.fair.playing == 0 && Screen.DebugFairGame == 0, "JOUER lance le Tir aux Yeux (hôte " + View(me).flow.fair.playing + ", écran " + Screen.DebugFairGame + ")");
+            yield return new WaitForSecondsRealtime(1.0f); yield return Shot("../foire/unity_foire_paupieres.png");
+            yield return new WaitForSecondsRealtime(4.0f); yield return Shot("../foire/unity_foire_tir.png");
+            // une balle tirée au clic : il en reste 11
+            yield return Click(new Vector2(780f, 490f)); yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot("../foire/unity_foire_tir_coup.png");
+            yield return FoireFinish(me, 0, 70, 2, "le Tir aux Yeux à 70 points : l'argent, 2 dents");
+            yield return Shot("../foire/unity_foire_resultat.png");
+            // la Queue du Diable et Tape-Diablotins : lancés au clic, vus, finis par l'essai
+            yield return FoireStart(me, 1); yield return new WaitForSecondsRealtime(4.5f); yield return Shot("../foire/unity_foire_queue.png");
+            yield return FoireFinish(me, 1, 90, 3, "la Queue du Diable à 90 points : l'or, 3 dents");
+            yield return FoireStart(me, 2); yield return new WaitForSecondsRealtime(5.5f); yield return Shot("../foire/unity_foire_tape.png");
+            yield return Click(new Vector2(960f, 500f)); yield return new WaitForSecondsRealtime(0.1f); yield return Shot("../foire/unity_foire_tape_coup.png");
+            yield return FoireFinish(me, 2, 20, 0, "Tape-Diablotins à 20 points : raté, 0 dent");
+            // le Train fantôme, joué pour de vrai : on regarde passer les cinq spectres, puis trois bonnes réponses au clic
+            yield return FoireStart(me, 3); yield return new WaitForSecondsRealtime(6.5f); yield return Shot("../foire/unity_foire_train.png");
+            for (float w = 0f; Screen.DebugTrainGood < 0 && w < 16f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+            Check(Screen.DebugTrainGood >= 0, "après les cinq spectres, le Diable interroge");
+            yield return Shot("../foire/unity_foire_train_question.png");
+            for (int q = 0; q < 3 && Screen.DebugTrainGood >= 0; q++) { yield return Click(Screen.DebugTrainCard(Screen.DebugTrainGood)); yield return new WaitForSecondsRealtime(0.5f); }
+            yield return new WaitForSecondsRealtime(0.6f);
+            var ft = View(me).flow.fair;
+            Check(ft.playing < 0 && ft.medals[3] == 3 && ft.scores[3] == 100, "trois bonnes réponses au clic : 100 points, l'or (médaille " + ft.medals[3] + ", score " + ft.scores[3] + ")");
+            // le Palais des Glaces, joué pour de vrai : l'imposteur cliqué cinq fois
+            yield return FoireStart(me, 4); yield return new WaitForSecondsRealtime(3.4f);
+            SendMouse(new Vector2(1500f, 300f), false, false); yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../foire/unity_foire_glaces.png");
+            for (int k = 0; k < 5 && View(me).flow.fair.playing == 4; k++) { yield return Click(Screen.DebugGlaceMirror(Screen.DebugGlaceImpostor)); yield return new WaitForSecondsRealtime(1.0f); }
+            yield return new WaitForSecondsRealtime(0.6f);
+            var fg = View(me).flow.fair;
+            Check(fg.playing < 0 && fg.medals[4] == 3 && fg.scores[4] == 100, "l'imposteur trouvé cinq fois au clic : 100 points, l'or (médaille " + fg.medals[4] + ", score " + fg.scores[4] + ")");
+            Check(fg.teeth == 11, "2 + 3 + 0 + 3 + 3 = 11 dents (" + fg.teeth + ")");
+            // la Bouche : une dent contre des pièces
+            int gold0 = View(me).flow.gold;
+            yield return Click(Screen.DebugFairBouche); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Screen.DebugFairPick == 5, "un clic sur la Bouche ouvre les lots");
+            yield return Shot("../foire/unity_foire_bouche.png");
+            yield return Click(Screen.DebugFairLot(0)); yield return new WaitForSecondsRealtime(0.5f);
+            var fb = View(me).flow;
+            Check(fb.fair.teeth == 10 && fb.gold == gold0 + game.Fair.GoldPerTooth, "une dent rendue : " + fb.fair.teeth + " dents, " + gold0 + " → " + fb.gold + " pièces");
+            yield return Click(new Vector2(200f, 200f)); yield return new WaitForSecondsRealtime(0.3f);
+            // les pattes d'un autre héros : le siège voisin lance le Tir aux Yeux
+            _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return FoireStart(other, 0); yield return new WaitForSecondsRealtime(4.0f); yield return Shot("../foire/unity_foire_tir_autre_heros.png");
+            yield return FoireFinish(other, 0, 40, 1, "le voisin au Tir aux Yeux à 40 points : le bronze");
+            _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.6f);
+            Check(View(me).flow.fair.rows.Any(r => r.player == other && r.medals[0] == 1), "l'ardoise montre la médaille du voisin");
+            yield return Shot("../foire/unity_foire_ardoise.png");
+            // la sortie
+            yield return Click(Screen.DebugFairExit); yield return new WaitForSecondsRealtime(0.5f);
+            Check(View(me).flow.fair.ready, "SORTIE : j'attends les autres");
+            // le Champion du festival : les autres sortent sans jouer ; le plus haut total (moi : 380) choisit entre les pièces et l'anneau
+            bool fairBots = Deck.Rules.Flow.FlowBot.FairBots; Deck.Rules.Flow.FlowBot.FairBots = false;
+            _c.AdvanceUntil(me, v => v.hasFlow && (v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Fair || v.flow.fair.stage == 1), 400);
+            Deck.Rules.Flow.FlowBot.FairBots = fairBots;
+            Settle(); yield return new WaitForSecondsRealtime(0.6f);
+            var fc = View(me).flow.fair;
+            Check(fc.stage == 1 && fc.champion == me && fc.iChoose && fc.canPact && fc.championGold == 250, "tout le monde est sorti : je suis Champion du festival et je choisis (étape " + fc.stage + ", champion " + fc.champion + ")");
+            Check(Screen.DebugFairDevilCard && Screen.DebugFairMoleCard, "les cartes du Diable et de la Taupe sont posées dans l'allée");
+            yield return Shot("../foire/unity_foire_champion.png");
+            int goldC = View(me).flow.gold;
+            yield return Click(Screen.DebugFairChampion(1)); yield return new WaitForSecondsRealtime(0.8f);
+            Check(Screen.DebugFairPact && game.Phase == Deck.Rules.Flow.FlowPhase.Fair, "L'ANNEAU DE COMMANDEMENT : la petite scène joue avant que le choix parte");
+            yield return Shot("../foire/unity_foire_anneau.png");
+            yield return new WaitForSecondsRealtime(2.6f); Settle(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(game.Phase != Deck.Rules.Flow.FlowPhase.Fair && game.RingHolder == me && game.FairPacts == 1 && View(me).flow.gold >= goldC && View(me).flow.gold < goldC + 250,
+                "l'anneau est à mon doigt, pas de 250 pièces, la fête est finie (porteur " + game.RingHolder + ", phase " + game.Phase + ")");
+            Screen.DebugDismissNotice();
+            // sur la grande carte : le bouton ALLUMER, puis un seul clic de direction fait partir la table
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && v.flow.grid.canRing, 4000);
+            Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+            var gr = View(me).flow.grid;
+            Check(View(me).flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && gr.canRing && Screen.DebugRingLine.Contains("anneau"), "sur la carte, l'anneau éteint attend son porteur (« " + Screen.DebugRingLine + " »)");
+            yield return Shot("../foire/unity_foire_anneau_carte.png");
+            yield return Click(Screen.DebugRingButton); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+            Check(game.RingLeft == 5 && View(me).flow.grid.ringLeft == 5, "ALLUMER L'ANNEAU : 5 routes sans vote (" + game.RingLeft + ")");
+            yield return Shot("../foire/unity_foire_anneau_allume.png");
+            int steps0 = game.Grid.TotalSteps, dir0 = View(me).flow.grid.dirs[0];
+            Check(!game.Apply(Deck.Rules.Flow.FlowIntent.Of(other, Deck.Rules.Flow.IntentKind.MapMove, dir0)) && game.Apply(Deck.Rules.Flow.FlowIntent.Of(me, Deck.Rules.Flow.IntentKind.MapMove, dir0))
+                && game.Grid.TotalSteps == steps0 + 1 && game.RingLeft == 4, "le voisin ne vote plus ; ma seule direction fait partir la table, il reste 4 routes (" + game.RingLeft + ")");
+            _c.botsForOtherSeats = botsFo;
+        }
+
+        private IEnumerator FoireStart(int seat, int stand)
+        {
+            yield return Click(Screen.DebugFairStand(stand)); yield return new WaitForSecondsRealtime(0.3f);
+            yield return Click(Screen.DebugFairPlay); yield return new WaitForSecondsRealtime(0.4f);
+            Check(View(seat).flow.fair.playing == stand && Screen.DebugFairGame == stand, "le stand " + stand + " se lance au clic (hôte " + View(seat).flow.fair.playing + ", écran " + Screen.DebugFairGame + ")");
+        }
+
+        private IEnumerator FoireFinish(int seat, int stand, int score, int medal, string what)
+        {
+            Screen.DebugFairFinish(score); yield return new WaitForSecondsRealtime(0.6f);
+            var a = View(seat).flow.fair;
+            Check(a.playing < 0 && a.medals[stand] == medal && a.scores[stand] == score, what + " (médaille " + a.medals[stand] + ", score " + a.scores[stand] + ")");
         }
 
         /// <summary>

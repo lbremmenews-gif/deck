@@ -670,6 +670,9 @@ namespace Deck.UI
                     foreach (int to in cz.atoutTo) sb.Append(to).Append(';');
                     foreach (F.DeckV dk in cz.decks) sb.Append(dk.cards.Count).Append('/');
                     break;
+                case F.FlowPhase.Fair:
+                    sb.Append(FairSignature(f));
+                    break;
                 case F.FlowPhase.Vigil:
                     sb.Append(f.night).Append('|').Append(f.vigil.ready).Append(f.vigil.asks.Count).Append(f.vigil.myTricks.Count).Append(f.vigil.peseesLeft).Append(f.vigil.flairsLeft).Append('|').Append(f.fiches.Count);
                     break;
@@ -697,6 +700,7 @@ namespace Deck.UI
             _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
             if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); DevilLeave(); SuiteLeave(); EnvelopeLeave(); TrimReset(); }
+            if (phase != F.FlowPhase.Fair) FairLeave();
             if (_arriveKey.Length > 0 && !_arriveKey.StartsWith(phase.ToString(), StringComparison.Ordinal)) _arriveKey = ""; // l'entrée en marchant d'un lieu (CombatScreen.Walk.cs) se rejoue à la prochaine visite
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
@@ -714,6 +718,7 @@ namespace Deck.UI
                 case F.FlowPhase.Vigil: DrawVigilV2(v, f); return;
                 case F.FlowPhase.Council: DrawCouncilV2(v, f); return;
                 case F.FlowPhase.Bag: DrawBagV2(v, f); return;
+                case F.FlowPhase.Fair: DrawFair(v, f); return;
                 case F.FlowPhase.GrandMap:
                 case F.FlowPhase.Election:
                 case F.FlowPhase.Lantern:

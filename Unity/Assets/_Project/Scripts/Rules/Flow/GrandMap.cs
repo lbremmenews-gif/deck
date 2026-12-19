@@ -17,7 +17,9 @@ namespace Deck.Rules.Flow
         /// Le Trésor (demande de Loïc du 9 décembre au soir) : une case lointaine, marquée pour toute la table par « La Carte au trésor ».
         Tresor = 17,
         /// Le Conclave (demande de Loïc du 13 décembre au soir) : vu de toute la table ; en y entrant, on revote pour le Chef de l'étage.
-        Conclave = 18
+        Conclave = 18,
+        /// La Fête foraine du Diable (demande de Loïc du 19 décembre) : au 2e étage seulement, dans un coin de la carte ; toute la table la voit de loin.
+        Foire = 19
     }
 
     public sealed class MapCase
@@ -85,6 +87,10 @@ namespace Deck.Rules.Flow
         public int TresorMin = 4, TresorMax = 6;
         /// Un événement sur TresorOdds est la Carte au trésor, une fois par étage (0 : jamais).
         public int TresorOdds = 2;
+        /// La Fête foraine du Diable : Foires cases sur la carte (0 partout, 1 au 2e étage : ForFloor), dans le coin libre le plus loin de la Porte.
+        public int Foires = 0;
+        /// L'étage de la fête, compté de 0 (-1 : jamais). Loïc : « uniquement disponible à l'étage 2 ».
+        public int FoireFloor = 1;
 
         /// Les règles d'un étage (0 = le premier). Les premiers : une carte de SmallN de côté ; le dernier : FinalN et ses propres lieux.
         public GrandMapRules ForFloor(int floor)
@@ -98,6 +104,7 @@ namespace Deck.Rules.Flow
             // Le dernier étage a ses propres chiffres (FinalN et la suite), deux fois plus petit depuis le 12 décembre.
             if (last) { k.N = FinalN; k.DoorMin = FinalDoorMin; k.DoorMax = FinalDoorMax; k.Gardiens = FinalGardiens; k.Hotels = FinalHotels; k.Coffres = FinalCoffres; k.Sacres = FinalSacres; k.Cloches = FinalCloches; k.Pieges = FinalPieges; k.Christs = 0; k.Secrets = FinalSecrets; }
             else { k.N = SmallN; k.Mandate = 2; k.DoorMin = 2; k.DoorMax = 4; k.Gardiens = 1; k.Hotels = 2; k.Coffres = 2; k.Sacres = floor == 0 ? 0 : 1; k.Cloches = floor == 1 ? 1 : 0; k.Pieges = 3; k.Christs = floor == 1 ? 1 : 0; k.Secrets = 2; k.RepousseMin = 2; k.RepousseMax = 4; }
+            k.Foires = !last && floor == FoireFloor ? 1 : 0;
             if (k.ChiefPerFloor) k.Mandate = FloorMandate;
             return k;
         }
@@ -264,6 +271,15 @@ namespace Deck.Rules.Flow
                 if (i < nC) { bool elite = _rng.Next(100) < K.ElitePercent; c.Kind = elite ? CaseKind.Elite : CaseKind.Combat; c.Encounter = "ch" + c.Region + (elite ? "_elite" : "_" + "abc"[_rng.Next(3)]); }
                 else c.Kind = i < nC + nE ? CaseKind.Event : CaseKind.Nuee;
             }
+            // La Fête foraine du Diable : un coin que les zones secrètes ont laissé libre, le plus loin de la Porte (« dans un coin de la map un peu
+            // difficile à aller chercher »). Posée en dernier, sans rien tirer au sort : le reste de la carte est le même qu'avant elle.
+            if (K.Foires > 0)
+            {
+                List<MapCase> cor = corners.Select(q => At(q[0], q[1])).Where(c => c.Kind != CaseKind.Secret && c.Kind != CaseKind.Porte && c.Kind != CaseKind.Depart).ToList();
+                // de préférence un coin où il n'y avait rien d'unique (ni Carole Hotel, ni coffre, ni Gardien…)
+                MapCase fair = cor.Where(Plain).OrderByDescending(c => Dist(c, Door)).FirstOrDefault() ?? cor.OrderByDescending(c => Dist(c, Door)).FirstOrDefault();
+                if (fair != null) { fair.Kind = CaseKind.Foire; fair.Mask = CaseKind.Hidden; fair.Encounter = null; fair.Seen = true; Foire = fair; }
+            }
             Reveal();
         }
 
@@ -361,6 +377,8 @@ namespace Deck.Rules.Flow
 
         /// La case du Trésor de cet étage (null tant que la Carte au trésor n'a pas été trouvée). Un seul par étage.
         public MapCase Quest;
+        /// La case de la Fête foraine du Diable (null : pas à cet étage).
+        public MapCase Foire;
 
         /// La Carte au trésor : une case ordinaire, loin de la table et à l'écart de la Porte, devient le Trésor. Toute la table la voit.
         public MapCase PlaceTresor()

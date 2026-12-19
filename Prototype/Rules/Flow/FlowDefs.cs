@@ -21,7 +21,9 @@ namespace Deck.Rules.Flow
         Council = 9,
         /// Le Bagage : tout au début de la partie, après le tirage du possédé et avant le premier chemin. Chacun choisit un bonus
         /// de départ parmi ceux qu'on lui propose (view.bag), en même temps ; le choix devient public une fois fait.
-        Bag = 10
+        Bag = 10,
+        /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : cinq stands, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
+        Fair = 11
     }
 
     public enum NodeKind { Start = 0, Combat = 1, Elite = 2, Mystery = 3, Hotel = 4, Boss = 5, Secret = 6 }
@@ -43,6 +45,11 @@ namespace Deck.Rules.Flow
         Contest = 64,
         // « L'enveloppe » du Carole Hotel (ArcanaGame.Envelope.cs) : 65 glisser des pièces à un autre joueur, a = siège, b = la somme (EnvelopeAmounts).
         Envelope = 65,
+        // La Fête foraine du Diable (ArcanaGame.Fair.cs) : 66 je m'installe au stand a (0 à 4) ; 67 j'ai fini le stand a, b = mon score de 0 à 100 ;
+        // 68 je prends le lot a au comptoir (contre des dents) ; 69 je vais à la sortie.
+        FairStart = 66, FairScore = 67, FairBuy = 68, FairReady = 69, FairChampion = 70,
+        /// Allumer l'anneau de commandement du Diable, sur la grande carte (ArcanaGame.Fair.cs).
+        Ring = 71,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
@@ -974,6 +981,7 @@ namespace Deck.Rules.Flow
         public BagV bag = new BagV();
         public EventV evt = new EventV();
         public HotelV hotel = new HotelV();
+        public FairV fair = new FairV();     // la Fête foraine du Diable (ArcanaGame.Fair.cs)
         public TribunalV tribunal = new TribunalV();
         public OverV over = new OverV();
         // les indices

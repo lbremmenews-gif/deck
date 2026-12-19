@@ -118,6 +118,10 @@ namespace Deck.Rules.Flow
         public int sabotagesLeft = -1;
         /// Le Chef tranche : il choisit seul la direction (pas de vote) ; les autres attendent, parlent et tracent.
         public bool chiefDecides;
+        /// L'anneau de commandement du Diable (fête foraine) : qui le porte (-1 : personne), combien de déplacements il commande encore (0 : éteint),
+        /// s'il a déjà servi, combien il en commande une fois allumé, et si je peux l'allumer maintenant.
+        public int ringHolder = -1, ringLeft, ringMoves;
+        public bool ringUsed, canRing;
         /// « Je conteste ! » : ouvert à cette partie ; je peux contester l'annonce maintenant ; déjà fait à cet étage ; ce que coûte une erreur ;
         /// la contestation de l'étage (la boule montrée à tous), null s'il n'y en a pas eu.
         public bool contestOn, canContest, contestUsed;
@@ -474,6 +478,8 @@ namespace Deck.Rules.Flow
         private bool MoveIntent(FlowIntent it)
         {
             int p = it.player;
+            if (it.Kind == IntentKind.Ring) return RingIntent(it);
+            if (RingOn) return RingRoute(it);   // l'anneau de commandement du Diable : son porteur choisit seul (ArcanaGame.Fair.cs)
             if (ChiefDecides && Grid.Chief >= 0) return RouteIntent(it);   // le Chef tranche (ArcanaGame.Tranche.cs)
             if (it.Kind != IntentKind.MapMove || it.a < 0 || it.a > 3 || Grid.Toward(it.a) == null) return false;
             _gVotes[p] = it.a;   // on peut changer d'avis tant que tout le monde n'a pas voté
@@ -539,6 +545,7 @@ namespace Deck.Rules.Flow
                     if (!StartTreasure()) GridResume();
                     break;
                 case CaseKind.Hotel: StartHotel(false); break;
+                case CaseKind.Foire: StartFair(); break;          // la Fête foraine du Diable (ArcanaGame.Fair.cs)
                 case CaseKind.Conclave: StartConclave(); break;   // on revote pour le Chef de l'étage (ArcanaGame.Chief.cs)
                 case CaseKind.Sacre:
                     {
@@ -1027,6 +1034,7 @@ namespace Deck.Rules.Flow
             switch (Phase)
             {
                 case FlowPhase.Lantern: return i != Grid.Chief;
+                case FlowPhase.GrandMap when RingOn: return i != RingHolder;   // l'anneau : on n'attend que son porteur
                 case FlowPhase.GrandMap when ChiefDecides && Grid.Chief >= 0: return i != Grid.Chief;   // le Chef tranche : on n'attend que lui
                 case FlowPhase.MapInfo: return i < _gAck.Length && _gAck[i];
                 default: return i < _gVotes.Length && _gVotes[i] != -2;
@@ -1259,6 +1267,7 @@ namespace Deck.Rules.Flow
             if (GridPhase) v.voiceChat = true;
             g.sabLeft = Run.Possessed >= 0 && !_gInFinal ? SabLeft : -1;
             FillTranche(g, seat);
+            FillRing(g, seat);
             g.sabotagesLeft = EyesSab && Run.Possessed >= 0 && !_gInFinal ? SabotagesLeft : -1;
             g.questX = m.Quest != null ? m.Quest.X : -1; g.questY = m.Quest != null ? m.Quest.Y : -1; g.questDone = m.Quest != null && m.Quest.Done;
             g.revealUsed = _gRevealUsed; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
@@ -1337,6 +1346,9 @@ namespace Deck.Rules.Flow
                     }
                 case FlowPhase.GrandMap:
                     {
+                        bool ring = g.ringHolder >= 0 && g.ringLeft > 0;   // l'anneau du Diable : son porteur seul choisit
+                        if (g.canRing && ArcanaGame.BotsRing) return FlowIntent.Of(p, IntentKind.Ring);
+                        if (ring) return p == g.ringHolder ? FlowIntent.Of(p, IntentKind.MapMove, Dir(v, g, rng)) : null;
                         bool route = g.chiefDecides && g.chief >= 0;   // le Chef tranche : lui seul choisit
                         if (!route && p < g.votes.Count && g.votes[p] != -2) return null;
                         // montrer une fiche (le possédé : piégée) dès qu'on en a le droit
