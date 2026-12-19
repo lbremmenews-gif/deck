@@ -500,7 +500,7 @@ namespace Deck.Rules.Tests
             int reachedTop = 0;
             for (ulong seed = 71; seed <= 78; seed++)
             {
-                ArcanaGame g = NewGame(seed);
+                ArcanaGame g = NewGame(seed, softBlows: true);
                 Assert.Equal(7, g.ViewFor(0).grid.n);
                 Assert.Equal(3, g.ViewFor(0).grid.floors);
                 var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;

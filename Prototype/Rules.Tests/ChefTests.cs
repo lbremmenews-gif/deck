@@ -17,7 +17,7 @@ namespace Deck.Rules.Tests
         /// Une partie à quatre, la règle du Chef lue, et « chief » élu Chef de l'étage (la boule l'attend).
         private static ArcanaGame WithChief(ulong seed = 41, int chief = 2, FlowOptions opt = null)
         {
-            ArcanaGame g = GridFlowTests.NewGame(seed, opt);
+            ArcanaGame g = GridFlowTests.NewGame(seed, opt, softBlows: true);   // coups d'avant le 19 décembre : des essais vont jusqu'au 2e étage
             Assert.Equal(FlowPhase.Election, g.Phase);
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == chief ? (chief + 1) % 4 : chief)));
             Assert.Equal(chief, g.Grid.Chief);

@@ -357,7 +357,7 @@ namespace Deck.Rules.Tests
         {
             for (ulong seed = 71; seed <= 90; seed++)
             {
-                ArcanaGame g = GridFlowTests.NewGame(seed);
+                ArcanaGame g = GridFlowTests.NewGame(seed, softBlows: true);
                 if (!GridFlowTests.Play(g, seed, x => x.Grid.Floor == x.Grid.K.Floors - 1 && x.Phase != FlowPhase.Bag)) continue;
                 if (g.Phase == FlowPhase.Over) continue;
                 g.ForceHotel();

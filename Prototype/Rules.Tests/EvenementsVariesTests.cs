@@ -16,7 +16,7 @@ namespace Deck.Rules.Tests
         {
             FlowOptions opt = FlowOptions.GrandMap();
             opt.RecentEvents = recent;
-            var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+            var g = new ArcanaGame(Deck.FlowTests.FlowTests.SoftBlows(), seed, opt);   // coups d'avant le 19 décembre : les robots doivent aller assez loin pour croiser des événements
             foreach (string c in Four) g.AddPlayer(c);
             g.Start(); g.AutoBags();
             var rng = new Rng(seed * 7919 + 1);
