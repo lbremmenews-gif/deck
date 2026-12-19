@@ -38,6 +38,11 @@ namespace Deck.Rules.Flow
             "Si votre Chef est le possédé, il peut mentir sur ce nombre, et vous perdre.",
             "Pour changer de Chef : deux Conclaves par étage, que tous voient sur la carte. Un Chef trop lent à toucher la boule ou à donner le nombre est remplacé. Au Carole Hotel, quelqu'un vend sa place, très cher.",
         };
+        /// La dernière ligne de l'avis quand il n'y a plus de Conclave et que Napoléon vend la place pour toute la partie (19 décembre).
+        public const string ChiefRulesLife = "Un Chef trop lent à toucher la boule ou à donner le nombre est remplacé. Au Carole Hotel, Napoléon vend la place de Chef pour toute la partie, très cher : l'acheteur porte son bicorne.";
+        /// L'avis tel que cette partie le lit.
+        public string[] ChiefRulesNow => Grid != null && Grid.K.Conclaves == 0 && Suite.Open && Suite.ForLife
+            ? new[] { ChiefRules[0], ChiefRules[1], ChiefRules[2], ChiefRulesLife } : ChiefRules;
         /// La règle du Conclave, en une phrase (l'écran d'élection, quand GridV.conclave).
         public const string ConclaveRules = "On revote pour le Chef de l'étage. Votez pour lui s'il doit rester, pour un autre sinon. À égalité, il reste.";
 
@@ -55,7 +60,7 @@ namespace Deck.Rules.Flow
         {
             if (!ChiefPerFloor || _gChiefExplained || N < 2) return false;
             _gChiefExplained = true;
-            Info("Le Chef de l'étage", ChiefRules, "chef_explique");
+            Info("Le Chef de l'étage", ChiefRulesNow, "chef_explique");
             return true;
         }
 

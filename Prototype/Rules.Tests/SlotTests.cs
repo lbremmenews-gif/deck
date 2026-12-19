@@ -323,7 +323,7 @@ namespace Deck.Rules.Tests
             // (6 parties seulement ne suffisaient plus : leur tirage dépend de tout l'équilibre, et il a changé le 11 décembre).
             for (ulong seed = 1; seed <= 16 && (pulls == 0 || games < 6); seed++)
             {
-                ArcanaGame g = GridFlowTests.NewGame(seed);
+                ArcanaGame g = GridFlowTests.NewGame(seed, null, 4, true, softBlows: true);   // coups d'avant le 19 décembre : les robots arrivent à l'hôtel
                 GridFlowTests.Play(g, seed);
                 Assert.Equal(FlowPhase.Over, g.Phase);
                 pulls += g.SlotPulls;

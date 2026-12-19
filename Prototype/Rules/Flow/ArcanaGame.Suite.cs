@@ -16,9 +16,14 @@ namespace Deck.Rules.Flow
     /// pareils ; au revers du peignoir, un pin's en pyramide avec un œil. « Président à vie » de l'hôtel : personne ne se souvient de l'avoir élu.
     /// Sa devise, brodée sur le peignoir : « Tous les animaux sont égaux. Certains sont Chefs. »
     ///
-    ///   Il vend LA PLACE DE CHEF DE L'ÉTAGE : Price pièces. Tout joueur qui n'est pas le Chef peut l'acheter, le possédé compris (le cochon
-    ///     ne demande rien à personne : il compte). Un seul coup d'État par passage à l'hôtel.
-    ///   L'acheteur devient Chef tout de suite, pour le reste de l'étage (un Conclave peut encore le faire tomber). Il se couronne lui-même.
+    ///   Il vend LA PLACE DE CHEF : Price pièces. Tout joueur qui n'est pas le Chef peut l'acheter, le possédé compris (le cochon
+    ///     ne demande rien à personne : il compte).
+    ///   Demande de Loïc du 19 décembre 2026 (ses mots : « quand on achète la place de chef, c'est pour toute la partie », et « je veux que
+    ///     celui qui achète le fait d'être chef auprès de Napoléon ait ce genre de chapeau-là de Napoléon sur sa tête, comme tu l'as fait pour
+    ///     le Fez ») : SuiteRules.ForLife. L'acheteur est CHEF À VIE (ArcanaGame.ChiefForLife) : plus d'élection aux étages suivants, plus de
+    ///     Chef remplacé pour lenteur (la boule parle à sa place, et dit vrai), et Napoléon n'a plus rien à vendre de toute la partie.
+    ///     Il lui pose son bicorne sur la tête : SeatV.bicorne et FlowView.bicorne, vus de tous jusqu'à la fin, comme le Fez.
+    ///     Les Conclaves n'existent plus : leurs cases sont devenues les Curiosités (ArcanaGame.Curios.cs).
     ///   Le Chef déchu touche un parachute doré (Share pièces) et l'apprend tout de suite, à l'oreille.
     ///   Toute la table l'apprend en revenant sur la carte, avec le nom de l'acheteur (le Chef se voit toujours) : l'avis « Coup d'État ».
     ///     Pourquoi payer si cher pour lire une boule ? À la table d'en juger : un loyal qui chasse un Chef douteux, ou le possédé qui veut la boule.
@@ -34,6 +39,8 @@ namespace Deck.Rules.Flow
         public int Price = 250;
         /// Le parachute doré du Chef déchu.
         public int Share = 50;
+        /// Loïc, 19 décembre : la place achetée vaut pour toute la partie (Chef à vie, bicorne sur la tête). Faux : l'ancien essai (pour l'étage).
+        public bool ForLife = true;
     }
 
     /// La Suite présidentielle vue d'un joueur (dans HotelV). Tout le monde reçoit open, price, share et chief.
@@ -51,6 +58,8 @@ namespace Deck.Rules.Flow
         public bool boughtHere;           // à ce passage, c'est moi qui l'ai achetée
         public bool deposedMe;            // à ce passage, c'est ma couronne qu'il a vendue
         public string line = "";          // ce que Napoléon me dit, à moi
+        public bool forLife;              // la place se vend pour toute la partie (le dire sur l'écran : « CHEF À VIE »)
+        public int lifeChief = -1;        // le Chef à vie, s'il y en a un (il porte le bicorne) : la Suite n'a alors plus rien à vendre
     }
 
     public sealed partial class ArcanaGame
@@ -68,6 +77,9 @@ namespace Deck.Rules.Flow
         /// Les couronnes vendues : (acheteur, Chef déchu), dans l'ordre.
         public readonly List<(int buyer, int deposed)> SuiteDeals = new List<(int buyer, int deposed)>();
 
+        /// Le Chef à vie : celui qui a acheté la place à Napoléon (-1 : personne). Il porte le bicorne jusqu'à la fin de la partie.
+        public int ChiefForLife { get; private set; } = -1;
+
         private bool _suiteSold, _gSuiteNews;
         private int _suiteBuyer = -1, _suiteDeposed = -1;
 
@@ -77,7 +89,7 @@ namespace Deck.Rules.Flow
         /// À chaque arrivée au Carole Hotel : une couronne à vendre.
         private void SuiteVisit()
         {
-            _suiteSold = false;
+            _suiteSold = ChiefForLife >= 0;   // la place d'un Chef à vie ne se revend pas
             _suiteBuyer = -1; _suiteDeposed = -1;
         }
 
@@ -92,13 +104,15 @@ namespace Deck.Rules.Flow
             Run.Party[old].Gold += Suite.Share;
             Grid.Appoint(p); Chief = p;
             _suiteSold = true; _suiteBuyer = p; _suiteDeposed = old;
+            if (Suite.ForLife) ChiefForLife = p;
             _gSuiteNews = true;
             SuiteSales++;
             if (p == Run.Possessed) SuitePossessedBuys++;
             SuiteSaleFloors.Add(Grid.Floor);
             SuiteDeals.Add((p, old));
-            Say("suite", "Napoléon te tend la couronne sur son coussin. Tu te la poses toi-même. Te voilà Chef de l'étage, jusqu'à la Porte.", 1, p, "suite_achat");
-            Say("suite", "Un groom glisse une enveloppe sous ta porte : « Votre couronne a été vendue. Voici votre parachute doré : " + Suite.Share + " pièces. Le Président vous remercie de vos services. »", 1, old, "suite_dechu");
+            Say("suite", Suite.ForLife ? "Napoléon ôte son bicorne et te le pose sur la tête. Te voilà Chef à vie : jusqu'à la fin de la partie."
+                : "Napoléon te tend la couronne sur son coussin. Tu te la poses toi-même. Te voilà Chef de l'étage, jusqu'à la Porte.", 1, p, "suite_achat");
+            Say("suite", "Un groom glisse une enveloppe sous ta porte : « Votre place a été vendue. Voici votre parachute doré : " + Suite.Share + " pièces. Le Président vous remercie de vos services. »", 1, old, "suite_dechu");
             return true;
         }
 
@@ -108,7 +122,12 @@ namespace Deck.Rules.Flow
             if (!_gSuiteNews) return false;
             _gSuiteNews = false;
             if (_suiteBuyer < 0 || _suiteDeposed < 0 || N < 2) return false;
-            Info("Coup d'État", new[]
+            Info("Coup d'État", Suite.ForLife ? new[]
+            {
+                NameOf(_suiteBuyer) + " a payé " + Suite.Price + " pièces à Napoléon, qui lui a posé son bicorne sur la tête : Chef à vie.",
+                "Plus d'élection : il lira la boule jusqu'à la fin de la partie. " + NameOf(_suiteDeposed) + " touche " + Suite.Share + " pièces de parachute doré.",
+                "Pourquoi payer si cher pour lire une boule ? À vous de voir.",
+            } : new[]
             {
                 NameOf(_suiteBuyer) + " a poussé la porte de la Suite présidentielle et payé " + Suite.Price + " pièces à Napoléon : nouveau Chef de l'étage, jusqu'à la Porte.",
                 NameOf(_suiteDeposed) + " perd sa couronne, et touche un parachute doré de " + Suite.Share + " pièces.",
@@ -128,15 +147,21 @@ namespace Deck.Rules.Flow
             s.chief = Grid.Chief;
             s.isChief = seat == Grid.Chief;
             s.sold = _suiteSold;
+            s.forLife = Suite.ForLife; s.lifeChief = ChiefForLife;
             s.boughtHere = _suiteSold && seat == _suiteBuyer;
             s.deposedMe = _suiteSold && seat == _suiteDeposed;
             s.missing = Math.Max(0, Suite.Price - me.Gold);
             s.canBuy = !s.isChief && !s.sold && s.missing == 0 && !_hotelReady[seat];
-            s.line = s.boughtHere ? "« Couronnez-vous. Là. Magnifique. Dehors, ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle gouverner. »"
-                : s.deposedMe ? "« Votre couronne ? Vendue. Ne faites pas cette tête : voici votre parachute doré, " + Suite.Share + " pièces. Le Président vous remercie de vos services. »"
+            bool life = Suite.ForLife;
+            s.line = s.boughtHere ? (life ? "« Mon bicorne vous va mieux qu'à moi. Chef à vie ! Dehors, ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle régner. »"
+                    : "« Couronnez-vous. Là. Magnifique. Dehors, ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle gouverner. »")
+                : s.deposedMe ? "« Votre place ? Vendue. Ne faites pas cette tête : voici votre parachute doré, " + Suite.Share + " pièces. Le Président vous remercie de vos services. »"
+                : life && ChiefForLife == seat ? "« Sire ! Gardez le bicorne, il vous va. Et fermez la porte : vous laissez entrer le peuple. »"
+                : life && ChiefForLife >= 0 ? "« Complet. J'ai vendu mon bicorne, et il n'y en avait qu'un. Adressez-vous au Chef à vie : c'est lui, là, avec mon chapeau. »"
                 : s.isChief ? "« Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »"
                 : s.sold ? "« Complet. La couronne est partie ce soir. Repassez à l'étage suivant : elles reviennent toujours. »"
-                : s.missing > 0 ? "« " + Suite.Price + " pièces, l'ami. La démocratie a un prix, et c'est celui-là. Le Manchot, en bas, est très généreux avec les futurs Chefs. »"
+                : s.missing > 0 ? "« " + Suite.Price + " pièces, l'ami. " + (life ? "Un trône à vie a un prix, et c'est celui-là." : "La démocratie a un prix, et c'est celui-là.") + " Le Manchot, en bas, est très généreux avec les futurs Chefs. »"
+                : life ? "« Entrez, entrez. Tous les animaux sont égaux ; certains sont Chefs. " + Suite.Price + " pièces, et vous êtes Chef à vie : plus jamais d'élection. Je vous donne même mon bicorne. »"
                 : "« Entrez, entrez. Tous les animaux sont égaux ; certains sont Chefs. " + Suite.Price + " pièces, et la couronne de l'étage est à vous, tout de suite. Vous vous la poserez vous-même : ça se fait, chez moi. »";
         }
     }

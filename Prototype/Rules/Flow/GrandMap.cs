@@ -37,6 +37,8 @@ namespace Deck.Rules.Flow
         public bool ByEye;
         public string Encounter;
         public int Secret = -1;
+        /// Une Curiosité (19 décembre) : un mystère posé à la place d'un ancien Conclave, qui tire son événement dans la liste des Curiosités.
+        public bool Curio;
     }
 
     public sealed class MapAnnounce
@@ -133,6 +135,10 @@ namespace Deck.Rules.Flow
         /// fin d'étage »). Il remplace alors le tribunal unique en arrivant à l'étage TribunalFloor et le Jugement. Faux ici ; vrai dans FlowOptions.GrandMap().
         public bool TribunalEveryFloor;
         public bool SeeConclaves = true;
+        /// Les Curiosités (Loïc, 19 décembre : « que toutes les cases conclaves soient remplacées par d'autres événements aléatoires très
+        /// cool ») : Curios mystères par étage, posés là où allaient les Conclaves, qui jouent chacun un événement neuf (ArcanaGame.Curios.cs).
+        /// 0 ici ; 2 dans FlowOptions.GrandMap().
+        public int Curios;
         /// Le mandat d'un Chef d'étage : assez long pour ne jamais finir (on le force à Mandate quand il faut élire).
         public const int FloorMandate = 999;
         public int CostFog = 3, CostAmbush = 1, CostSlip = 1, CostMoveDoor = 3;
@@ -224,6 +230,15 @@ namespace Deck.Rules.Flow
                     ?? Pick(free(c => Dist(c, c0) >= 2 && Dist(c, Door) >= 2 && conc.All(o => Dist(c, o) >= 2)));
                 if (cc == null) break;
                 cc.Kind = CaseKind.Conclave; cc.Seen = K.SeeConclaves; conc.Add(cc);
+            }
+            // les Curiosités : aux mêmes places que les anciens Conclaves, mais cachées comme les autres mystères
+            var cur = new List<MapCase>();
+            for (int k = 0; k < K.Curios; k++)
+            {
+                MapCase cc = Pick(free(c => Dist(c, c0) >= 2 && Dist(c, c0) <= 4 && Dist(c, Door) >= 2 && cur.All(o => Dist(c, o) >= 3)))
+                    ?? Pick(free(c => Dist(c, c0) >= 2 && Dist(c, Door) >= 2 && cur.All(o => Dist(c, o) >= 2)));
+                if (cc == null) break;
+                cc.Kind = CaseKind.Event; cc.Curio = true; cur.Add(cc);
             }
             Action<CaseKind, int, int, int> put = (kind, count, dmin, dmax) =>
             {

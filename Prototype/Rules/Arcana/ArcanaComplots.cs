@@ -124,11 +124,12 @@ namespace Deck.Rules.Arcana
             o.Counts = new int[2];
             var side = new int[Party.Count];
             for (int i = 0; i < Party.Count; i++) { side[i] = Math.Max(0, Math.Min(1, vote.BallotOf(i))); o.Counts[side[i]]++; }
-            o.Lines.Add("Signatures : " + o.Counts[0] + " pour « " + ev.Options[0].Label + " », " + o.Counts[1] + " pour « " + ev.Options[1].Label + " ».");
+            string[] ml = ev.MajorityLines != null && ev.MajorityLines.Length >= 4 ? ev.MajorityLines : null;
+            o.Lines.Add((ml != null ? ml[0] : "Signatures") + " : " + o.Counts[0] + " pour « " + ev.Options[0].Label + " », " + o.Counts[1] + " pour « " + ev.Options[1].Label + " ».");
             if (o.Counts[0] == o.Counts[1])
             {
                 o.Spoiled = true;
-                o.Lines.Add("Égalité. La Société se coupe en deux, chaque moitié traite l'autre de vendue. Personne ne reçoit rien.");
+                o.Lines.Add(ml != null ? ml[1] : "Égalité. La Société se coupe en deux, chaque moitié traite l'autre de vendue. Personne ne reçoit rien.");
                 return;
             }
             int win = o.Counts[0] > o.Counts[1] ? 0 : 1;
@@ -144,7 +145,7 @@ namespace Deck.Rules.Arcana
             if (lose == 0) { o.Lines.Add("Unanimité. " + ev.Options[win].Result); return; }
             o.Spoiled = true;
             if (Possessed >= 0 && side[Possessed] != win) o.SpoiledBy = Possessed;
-            o.Lines.Add(ev.Options[win].Result + " " + (lose == 1 ? "Un signataire d'en face est exclu" : lose + " signataires d'en face sont exclus") + " : " + b.FlatExiled + " PV de moins chacun. On ne dit pas qui.");
+            o.Lines.Add(ev.Options[win].Result + " " + (ml != null ? string.Format(ml[lose == 1 ? 2 : 3], lose) : lose == 1 ? "Un signataire d'en face est exclu" : lose + " signataires d'en face sont exclus") + " : " + b.FlatExiled + " PV de moins chacun. On ne dit pas qui.");
         }
 
         /// <summary>

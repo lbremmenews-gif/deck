@@ -174,7 +174,9 @@ namespace Deck.Rules.Flow
         /// voir la boule mais pour se déplacer ça doit rester au vote » (ChiefDecides faux : on revote la direction à chaque pas), « les
         /// conclaves doivent être cachés aux joueurs gentils », puis le 19 décembre à 1 h 06 : « finalement je veux que les conclaves
         /// soient visibles par tous » (SeeConclaves vrai de nouveau : toute la table les voit de loin).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 2, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
+        /// 19 décembre, 11 h 08 : « quand on achète la place de chef, c'est pour toute la partie, et que toutes les cases conclaves soient
+        /// remplacées par d'autres événements aléatoires très cool » : plus de Conclave (0), deux Curiosités par étage (ArcanaGame.Curios.cs).
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 0, Curios = 2, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -263,6 +265,7 @@ namespace Deck.Rules.Flow
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
         public int dejaVu;         // Les Backrooms : combats pendant lesquels il a encore « Déjà-vu » (0 : rien). Visible de tous.
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
+        public bool bicorne;       // Chef à vie : il a acheté la place à Napoléon et porte son bicorne (visible de tous, jusqu'à la fin de la partie)
         public int shares;         // fiches qu'il peut encore montrer à un autre joueur (public) : une au départ, une de plus à chaque piste de la Taupe
         public bool chief;         // le Chef élu au dernier Conseil : il tranche les égalités des votes à patte levée (public)
         public bool watched;       // sous surveillance jusqu'au prochain Conseil : en combat, toute la table voit sa main (public)
@@ -953,6 +956,7 @@ namespace Deck.Rules.Flow
         public int chief = -1;            // le Chef élu au dernier Conseil (-1 : personne). Public. Il tranche les égalités des votes à patte levée.
         public int watched = -1;          // le joueur sous surveillance (-1 : personne). Public. En combat, toute la table voit sa main.
         public CouncilV council = new CouncilV();
+        public int bicorne = -1;          // le siège du Chef à vie, qui porte le bicorne de Napoléon (-1 : personne). Public. Sur sa carte, le bicorne passe avant le Fez.
         public int fez = -1;              // le siège qui porte le Fez (-1 : personne). Public. Au combat final, s'il vaut combat.bossPlayer, le fez est sur Melchisédech.
         public bool voiceChat;            // le vocal de groupe est ouvert pendant cette phase
         public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, revelation(_2) (duel du révélé), melchisedech(_2) (combat final), evenement, hotel, tribunal, fin_restes, fin_melchisedech

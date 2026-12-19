@@ -82,6 +82,7 @@ namespace Deck.Rules.Flow
         public List<int> lastVotes = new List<int>();      // le dernier vote de direction
         public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite (-1 au Conclave : le Chef en place est rééligible)
         public bool chiefPerFloor; // un Chef par étage (essai du 13 décembre) : élu en arrivant à l'étage, il le reste jusqu'à la Porte, sauf Conclave, Suite présidentielle ou lenteur
+        public bool chiefForLife; // le Chef en place est Chef à vie (la place achetée à Napoléon) : plus d'élection, il porte le bicorne
         public bool conclave;     // phase Election : c'est le Conclave (on revote pour le Chef en place, rééligible ; à égalité, il reste) ; règle : ArcanaGame.ConclaveRules
         public int floor, floors = 1;   // l'étage (0 = le premier) et le nombre d'étages
         public int theme;         // 1 à 6 : le ciel de cet étage (décor, anges) ; 5 = La Douane du Paradis, 6 = Salem
@@ -223,7 +224,8 @@ namespace Deck.Rules.Flow
             GrandMapRules k = Opt.Map.ForFloor(floor);
             k.BrasOneIn = floor == _gBrasFloor ? 1 : 0;
             Grid = new GrandMap(Rng, k, _gThemes[Math.Min(floor, _gThemes.Count - 1)]) { Floor = floor, StepsBefore = stepsBefore, BossBonusHp = bossBonus, Elections = elections, TribunalDone = true };
-            if (chief >= 0) { Grid.Appoint(chief); Grid.Since = k.Mandate; }   // nouvel étage : on réélit tout de suite
+            // nouvel étage : on réélit tout de suite, sauf un Chef à vie (la place achetée à Napoléon, ArcanaGame.Suite.cs)
+            if (chief >= 0) { Grid.Appoint(chief); if (chief != ChiefForLife) Grid.Since = k.Mandate; }
             _gNightSaid = false; _gStage = 0;
             _strokes.Clear();
             _gFacts.Clear();   // les faits de la Longue-Vue parlaient de la Porte de l'étage d'avant
@@ -393,6 +395,8 @@ namespace Deck.Rules.Flow
         public string BallWaitKey => GridOn && Grid != null && Grid.Chief >= 0 && !_gInFinal && (Phase == FlowPhase.Lantern || Phase == FlowPhase.GrandMap && ChiefDecides)
             ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses + (Phase == FlowPhase.GrandMap ? ":route" : _gBallSeen ? ":annonce" : "") : null;
         private int _gBallPasses;
+        /// Pour le Sim et les tests : fois où la boule a parlé à la place d'un Chef à vie trop lent.
+        public int LifeBallSpoke;
 
         /// Le Chef n'a pas touché la boule, ou pas donné le nombre de pas, à temps : on élit un autre Chef, sans lui (il ne vote pas et ne peut pas
         /// être élu : il est le Chef sortant). À deux, l'autre devient Chef tout de suite. Le nouveau Chef lit la boule à son tour.
@@ -404,9 +408,21 @@ namespace Deck.Rules.Flow
             bool late = !route && _gBallSeen;   // il avait lu la boule, mais n'a rien dit
             if (route) RouteTimeouts++; else if (late) AnnounceTimeouts++; else ChiefTimeouts++;
             _gBallPasses++;
+            int read = _gRead;
             _gRead = -1;
             DropAnnounce();
             string why = NameOf(old) + (route ? " n'a pas choisi la direction à temps." : late ? " n'a pas donné le nombre de pas à temps." : " n'a pas touché la boule à temps.");
+            // Un Chef à vie ne tombe pas : la boule parle à sa place, à toute la table, et dit ce qu'elle lui montrait (il n'a pas pu mentir).
+            if (old == ChiefForLife && !route && read >= 0)
+            {
+                LifeBallSpoke++;
+                Grid.Announce(old, read);
+                KeepAnnounce(old, read, read);
+                Say("annonce", why + " Il est Chef à vie : la boule parle à sa place. La Porte est à " + Pas(read) + ".", 0, -1, "boule_parle");
+                Narrate("boule_parle");
+                StartMoveVote();
+                return true;
+            }
             if (N == 2)
             {
                 int next = 1 - old;
@@ -501,8 +517,10 @@ namespace Deck.Rules.Flow
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
+                    // une Curiosité (l'ancienne case d'un Conclave) : un des six événements neufs, pas encore vu dans cette partie
+                    if (c.Curio && StartCurio()) { }
                     // (le Jugement ne prend plus la place d'un mystère : il siège après la case du 2e pas, voir GridResume)
-                    if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
+                    else if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
                     // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
                     else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
@@ -1204,6 +1222,7 @@ namespace Deck.Rules.Flow
             if (Phase == FlowPhase.Place && _gPlace == "christ")
                 for (int i = 0; i < g.votes.Count; i++) if (i != seat && g.votes[i] != -2) g.votes[i] = -3;
             g.chiefPerFloor = m.K.ChiefPerFloor;
+            g.chiefForLife = m.Chief >= 0 && m.Chief == ChiefForLife;
             if (Phase == FlowPhase.Election) { g.conclave = _gConclave; g.outgoing = _gConclave ? -1 : m.Chief; }
             if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
             g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;
