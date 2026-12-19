@@ -193,6 +193,7 @@ namespace Deck.UI
                 if (lots.Contains("YX")) yield return LotYeux(me);
                 if (lots.Contains("CF")) yield return LotChef(me);
                 if (lots.Contains("TC")) yield return LotTranche(me);
+                if (lots.Contains("FP")) yield return LotFichePiegee(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -7151,6 +7152,114 @@ namespace Deck.UI
         {
             var fi = typeof(Deck.Rules.Flow.ArcanaGame).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             return fi != null ? (int)fi.GetValue(game) : -99;
+        }
+
+        /// <summary>
+        /// Lot FP (sur demande : « -deck-click-lots FP »), la fiche piégée du possédé (Loïc, 19 décembre : « il faut que le traître puisse
+        /// montrer des indices piégés aux autres quand il reçoit un indice ») sur la vraie partie : grande carte, tribunal de fin d'étage.
+        /// Au tableau d'enquête, le choix LA VRAIE / LA PIÉGÉE ; aux dépositions, les deux billets « déposer la vraie » / « déposer celle
+        /// qui ment ». Captures indices/unity_fiche_piegee_choix.png, unity_fiche_piegee_recue.png et unity_deposition_piegee_choix.png.
+        /// </summary>
+        private IEnumerator LotFichePiegee(int me)
+        {
+            bool grand0 = Deck.Authority.ArcanaAuthority.GrandMapMode;
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
+            System.Func<Deck.Rules.Flow.FicheV, bool> canTrap = x => !string.IsNullOrEmpty(x.trap);
+            int seed = -1, poss = -1;
+            foreach (int sd in new[] { 31, 11, 5, 3, 13, 21, 29, 34, 42, 7, 9, 17 })
+            {
+                _c.NewGame(sd);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                if (!_c.AdvanceUntil(me, atDepositions, 20000) || View(me).over) continue;
+                poss = _c.Authority.Game.Run.Possessed;
+                if (poss < 0 || View(poss).flow.tribunal.deposed) continue; // son robot a déjà déposé : une autre partie
+                seed = sd; break;
+            }
+            Check(seed >= 0, "lot FP : une partie de robots arrive aux dépositions du tribunal de fin d'étage, le possédé n'a pas encore déposé (graine " + seed + ", possédé " + poss + ")");
+            if (seed < 0) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; yield break; }
+            var game = _c.Authority.Game;
+            if (!View(poss).flow.fiches.Any(canTrap))
+            {
+                bool given = game.GivePisteTo(poss, false);
+                Debug.Log("[CLIC] lot FP : (une piste glissée au possédé pour l'essai : " + given + ")");
+            }
+            if (View(poss).flow.seats.First(q => q.player == poss).shares <= 0)
+            {
+                var fsh = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (fsh != null && fsh.GetValue(game) is int[] sh && poss < sh.Length) sh[poss]++;
+                Debug.Log("[CLIC] lot FP : (une fiche à montrer rendue au possédé pour l'essai : parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
+            }
+            _c.SelectSeat(poss); Settle();
+            yield return SkipFilms();
+            yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant dans la chambre
+            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            Check(Screen.DebugClueScreen == "depositions", "lot FP : le possédé est aux dépositions (écran « " + Screen.DebugClueScreen + " »)");
+            var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
+            int slotP = carnetP.FindIndex(x => canTrap(x));
+            int sharesP = View(poss).flow.seats.First(q => q.player == poss).shares;
+            Check(slotP >= 0 && slotP < 3 && sharesP > 0, "lot FP : le possédé a une piste qui peut mentir parmi ses trois dernières fiches, et une fiche à montrer (place " + slotP + ", parts " + sharesP + ", " + carnetP.Count + " fiche(s))");
+            if (slotP < 0 || slotP >= 3) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; _c.SelectSeat(me); yield break; }
+            string lie = carnetP[slotP].trap;
+
+            // 1. Au tableau d'enquête : MONTRER UNE FICHE, la piste, LA VRAIE / LA PIÉGÉE, à qui
+            if (sharesP > 0)
+            {
+                int victim = _c.Authority.Players.First(p => p != poss);
+                int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count, logV = _c.LogOf(victim).Count;
+                Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.5f);
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                yield return Shot("../indices/unity_fiche_piegee_tableau.png");
+                yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Click(Screen.DebugTargetStage("board:fiche" + slotP)); yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugShareStep == 2 && Screen.DebugTrapChoice && !Screen.DebugShareTrap, "lot FP : le possédé, sur sa piste : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord (étape " + Screen.DebugShareStep + ", choix " + Screen.DebugTrapChoice + ")");
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                yield return Shot("../indices/unity_fiche_piegee_vraie.png");
+                yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugShareTrap, "lot FP : un clic sur LA PIÉGÉE : c'est la version qui ment qui partira");
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_piegee_choix.png");
+                yield return Click(Screen.DebugTargetStage("board:to" + victim)); yield return new WaitForSecondsRealtime(0.8f);
+                var gotT = View(victim).flow.fiches.Where(x => x.from == poss).ToList();
+                Check(gotT.Count == had + 1 && gotT[gotT.Count - 1].text == lie && string.IsNullOrEmpty(gotT[gotT.Count - 1].trap),
+                    "lot FP : celui qui reçoit lit la version piégée, sans rien qui la distingue (" + gotT.Count + " fiche(s) du possédé ; attendu « " + lie + " »" + (gotT.Count > 0 ? ", reçu « " + gotT[gotT.Count - 1].text + " »" : "") + ")");
+                Check(_c.LogOf(poss).Skip(logP).Any(l => l.key == "partage_piege"), "lot FP : le possédé relit ce qu'il a fait dire (ligne « partage_piege »)");
+                Check(View(poss).flow.fiches.Any(x => x.trap == lie), "lot FP : le possédé garde la vraie piste dans son carnet");
+                Debug.Log("[CLIC] lot FP : ligne lue par le possédé au tableau : « " + Screen.DebugShareGiverLine + " »");
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                yield return Shot("../indices/unity_fiche_piegee_montree.png");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+                // vu de celui qui la reçoit : un billet comme les autres
+                var toLines = _c.LogOf(victim).Skip(logV).ToList();
+                _c.SelectSeat(victim); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Screen.DebugReplayShares(toLines);
+                yield return new WaitForSecondsRealtime(1.0f);
+                Check(Screen.DebugShareTicketOpen && Screen.DebugShareTicketText == lie, "lot FP : celui qui reçoit voit le billet d'une fiche montrée, avec le texte qui ment (« " + Screen.DebugShareTicketHead + " » ; « " + Screen.DebugShareTicketText + " »)");
+                yield return Shot("../indices/unity_fiche_piegee_recue.png");
+                Screen.DebugCloseShare(); Screen.DebugClosePopup();
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            }
+
+            // 2. Aux dépositions : la piste cliquée ouvre deux billets, la vraie et celle qui ment
+            var mine = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).Take(3).ToList();
+            int slotD = mine.FindIndex(x => canTrap(x));
+            if (slotD >= 0 && !View(poss).flow.tribunal.deposed)
+            {
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../indices/unity_deposition_piegee_rang.png");
+                yield return Click(new Vector2(380f + 350f * slotD, 890f)); yield return new WaitForSecondsRealtime(0.5f);
+                Check(Screen.DebugDeposeTrapChoice, "lot FP : aux dépositions, la piste du possédé ouvre deux billets, la vraie et celle qui ment (place " + slotD + ")");
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../indices/unity_deposition_piegee_choix.png");
+                int traps0 = game.TrapsShown;
+                yield return Click(new Vector2(730f, 890f)); yield return new WaitForSecondsRealtime(0.6f);
+                Check(View(poss).flow.tribunal.deposed && game.TrapsShown == traps0 + 1, "lot FP : « déposer celle qui ment » pose le billet piégé (déposé " + View(poss).flow.tribunal.deposed + ", fiches piégées " + traps0 + " → " + game.TrapsShown + ")");
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../indices/unity_deposition_piegee_posee.png");
+            }
+            else Check(false, "lot FP : pas de piste piégée parmi les trois billets des dépositions (place " + slotD + ", déjà déposé " + View(poss).flow.tribunal.deposed + ")");
+            Deck.Authority.ArcanaAuthority.GrandMapMode = grand0;
+            _c.SelectSeat(me);
         }
 
         private IEnumerator LotTranche(int me)
