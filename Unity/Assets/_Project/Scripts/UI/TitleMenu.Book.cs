@@ -379,6 +379,15 @@ namespace Deck.UI
             Place(nick.rectTransform, sx + 32 + 200, sy, 400, 40);
             TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), onTable ? 15 : 16, pale, false, TextAlignmentOptions.MidlineRight);
             Place(ver.rectTransform, (onTable ? 1880f : 1812f) - 200f, onTable ? 1048f : 1004f, 400, 24); // dans le Livre : au-dessus de l'ombre du bas de page
+            // les notes de mise à jour se rouvrent d'ici, juste au-dessus de la version (Loïc, 19 décembre : les relire quand on veut)
+            if (_current == Page.Title || _current == Page.Cover)
+            {
+                Image hit = Img(_page, null, "Notes de mise à jour (rouvrir)"); hit.color = new Color(0, 0, 0, 0);
+                Place(hit.rectTransform, (onTable ? 1880f : 1812f) - 130f, (onTable ? 1048f : 1004f) - 30f, 260, 30);
+                TextMeshProUGUI nt = Txt(hit.rectTransform, "<u>NOTES DE MISE À JOUR</u>", 15, ink, true, TextAlignmentOptions.MidlineRight, 2);
+                Stretch(nt.rectTransform);
+                Clickable(hit, () => { Sfx.Play("clic"); OpenNotes(false); });
+            }
         }
 
         /// <summary>Ouvre le Livre : on le tire devant soi, la couverture tourne autour du dos et se pose à gauche, on se penche. « instant » : sans l'animation.</summary>

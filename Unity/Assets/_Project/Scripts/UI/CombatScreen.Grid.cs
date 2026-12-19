@@ -158,10 +158,10 @@ namespace Deck.UI
             if (floors)
                 switch (k)
                 {
-                    case 7: return "On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer ou y retirer des cartes. Toute la table le voit de loin.";
+                    case 7: return "On s'y soigne : presque le seul endroit où regagner de la vie. On y améliore et retire aussi des cartes.";
                     case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.";
-                    case 14: return g.floor < g.floors - 1 ? "La Porte de l'étage. Un sous-boss la garde : le battre ouvre l'étage suivant." : "La dernière Porte. Melchisédech la garde : y entrer lance le combat final.";
-                    case 0: return (g.seesAround ? "Face cachée. Le Chef voit les quatre cases autour de la table ; celle-ci est plus loin. " : "Face cachée. Seul le Chef voit les cases autour de la table : demande-lui ce qu'il voit. ") + GridFarSight();
+                    case 14: return g.floor < g.floors - 1 ? "La Porte de l'étage, gardée par un sous-boss." : "La dernière Porte : Melchisédech et le combat final.";
+                    case 0: return (g.seesAround ? "Face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. " : "Face cachée. Seul le Chef voit les cases autour. ") + GridFarSight();
                 }
             switch (k)
             {
@@ -169,21 +169,21 @@ namespace Deck.UI
                 case 2: return "Des anges. Après la victoire, chacun choisit un paquet de cartes.";
                 case 3: return "Un combat plus dur, mieux payé.";
                 case 4: return "Une rencontre et un choix à voter. Parfois autre chose.";
-                case 5: return "Rien à combattre. Chacun améliore une carte gagnée ; s'il n'en a pas, une carte de départ sort de son jeu.";
+                case 5: return "Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.";
                 case 6: return "Un coffre : une relique.";
                 case 7: return "On s'y repose, on y améliore ou on y retire des cartes.";
-                case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte, et la table tient Conseil.";
+                case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte.";
                 case 9: return "Un événement rare, qu'on ne trouve qu'ici.";
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance jusqu'à la Porte, pour soi seul). Puis il jure une distance : juste une fois sur deux.";
+                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance : vraie une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
-                case 18: return "Le Conclave, vu de toute la table. En y entrant, on revote pour le Chef de l'étage : il reste si la table vote pour lui, ou à égalité ; sinon, un autre prend sa place jusqu'à la Porte.";
-                case 19: return "La Fête foraine du Diable, vue de toute la table. Cinq stands, un mini-jeu chacun ; on y gagne des dents, à échanger contre des pièces, une fiole, une carte rare ou une relique. Elle n'est qu'à cet étage, loin : chaque pas rend les anges plus forts.";
-                case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas, et chaque pas rend les anges plus forts.";
+                case 18: return "Le Conclave : on y revote pour le Chef de l'étage. À égalité, il reste.";
+                case 19: return "La Fête foraine du Diable : cinq mini-jeux, des dents à gagner et à échanger. Loin : chaque pas rend les anges plus forts.";
+                case 17: return "Le Trésor : " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée chacun, une relique pour la table. Mais chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -240,7 +240,7 @@ namespace Deck.UI
         }
 
         private string GridAuthorName(F.FlowView f, int by, int me)
-            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : by == -3 ? "Toi, par la lucarne" : ClueName(f, by, me);
+            => by == -1 ? "De source sûre" : by == -2 ? "Le Christ cosmique" : by == -3 ? "Toi seul l'as vu" : ClueName(f, by, me);
 
         /// <summary>Ce qui change l'écran de la carte (pour ne le redessiner que quand il le faut).</summary>
         private static string GridSignature(F.FlowView f)
@@ -345,10 +345,10 @@ namespace Deck.UI
             st.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(st.rectTransform, GridX0, 132f, darkNote ? 544f : GridSide, 30f);
             TipOnText(st.rectTransform, "La marche", nightAt <= 0
-                ? "Plus la table marche, plus les anges sont forts, et Melchisédech aussi. Personne ne vous presse : à vous de ne pas traîner."
+                ? "Plus la table marche, plus les anges sont forts, et Melchisédech aussi."
                 : floors
-                ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : celui qui garde la Porte vient à vous, et il a eu le temps de se préparer. Au dernier étage, c'est Melchisédech."
-                : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
+                ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort."
+                : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, plus fort.");
             GridBoard(_phase, v, f, GridX0, GridY0, cell, phase == F.FlowPhase.GrandMap);
             GridPips(_phase, GridX0 + GridSide + 14f, GridY0 - 30f, DebugGridNightAt >= 0 ? DebugGridNightAt : g.night, g.steps, nightOn);
             if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 28f, GridSide);
@@ -372,18 +372,18 @@ namespace Deck.UI
                     }
                     if (g.chiefDecides && g.chief >= 0)
                     {
-                        sub = g.chief == me ? "Tu tranches seul : dis à la table ce que tu vois, puis clique une direction. La table part tout de suite."
-                            : g.seesAround ? "Le Chef choisit seul la direction. Tu vois toute la carte : pousse-le où tu veux, sans te trahir."
-                            : "Le Chef choisit seul la direction. Dites-lui ce que vous en pensez ; son chiffre peut se contester.";
-                        subTip = "Le Chef de l'étage choisit seul où va la table : les autres parlent, tracent au feutre, et jugent. Trop lent à choisir (" + F.ArcanaGame.RouteSeconds + " s après son annonce), la table élit un autre Chef."
-                            + (g.contestOn ? " « Je conteste ! » : une fois par étage, un joueur qui n'est pas le Chef conteste le chiffre qu'il vient de donner. La boule s'affiche pour tous. Menteur, il tombe ; vrai, celui qui conteste perd " + g.contestHurt + " PV." : "");
+                        sub = g.chief == me ? "Tu tranches seul : clique une direction."
+                            : g.seesAround ? "Le Chef choisit seul la direction. Pousse-le où tu veux, sans te trahir."
+                            : "Le Chef choisit seul la direction. Son chiffre peut se contester.";
+                        subTip = "Le Chef choisit seul où va la table. Trop lent (" + F.ArcanaGame.RouteSeconds + " s après son annonce), la table élit un autre Chef."
+                            + (g.contestOn ? " « Je conteste ! », une fois par étage : la boule s'affiche pour tous. Menteur, le Chef tombe ; sinon, celui qui conteste perd " + g.contestHurt + " PV." : "");
                         break;
                     }
                     // aux étages, seul le Chef voit les cases autour (décision de Loïc du 9 décembre) : chacun lit ce que ça change pour lui
-                    sub = !floors ? "Chacun montre une direction, à patte levée. La majorité l'emporte ; à égalité, le Chef tranche."
-                        : g.chief == me ? "Toi seul vois les cases autour. Dis à la table ce que tu vois, puis chacun montre une direction. À égalité, tu tranches."
-                        : g.seesAround ? "Tu vois toute la carte, mais seul le Chef est censé voir les cases autour : ne te trahis pas. Chacun montre une direction."
-                        : "Seul le Chef voit les cases autour : demande-lui ce qu'il voit. Chacun montre une direction ; la majorité l'emporte.";
+                    sub = !floors ? "Chacun montre une direction. À égalité, le Chef tranche."
+                        : g.chief == me ? "Toi seul vois les cases autour : dis-le à la table. Chacun montre une direction ; à égalité, tu tranches."
+                        : g.seesAround ? "Tu vois toute la carte : ne te trahis pas. Chacun montre une direction."
+                        : "Seul le Chef voit les cases autour. Chacun montre une direction ; la majorité l'emporte.";
                     break;
                 case F.FlowPhase.Election:
                     if (g.conclave)
@@ -391,21 +391,21 @@ namespace Deck.UI
                         // le Conclave (Chef de l'étage, 13 décembre au soir) : on revote pour le Chef en place, rééligible ; les votes seront lus en clair
                         title = "LE CONCLAVE"; plain = "Le Conclave";
                         sub = "On revote pour le Chef de l'étage. Votez pour lui pour le garder. Les votes seront lus.";
-                        subTip = F.ArcanaGame.ConclaveRules + " On ne vote pas pour soi ; on peut voter blanc. À la fin, toute la table lit qui a voté pour qui.";
+                        subTip = F.ArcanaGame.ConclaveRules + " On ne vote pas pour soi ; on peut voter blanc. Les votes sont lus par tous.";
                         break;
                     }
                     title = "QUI SERA CHEF ?"; plain = "Qui sera Chef ?";
                     // Loïc, 13 décembre : « c'est vraiment laid, rends ça beau » ; une ligne courte, la règle entière au survol
                     sub = g.chiefPerFloor ? "Chef pour tout l'étage, jusqu'à la Porte. Lui seul verra les cases autour. Vote secret."
-                        : floors ? "Lui seul lira la boule de voyance et verra les cases autour. Vote secret." : "Lui seul lira la boule de voyance. Vote secret.";
+                        : floors ? "Lui seul lira la boule et verra les cases autour. Vote secret." : "Lui seul lira la boule de voyance. Vote secret.";
                     subTip = g.chiefPerFloor ? string.Join(" ", F.ArcanaGame.ChiefRules) + " On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret."
-                        : "Le Chef lit seul la boule de voyance : elle dit à combien de pas se trouve la Porte" + (floors ? " de l'étage. Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret : chacun ne voit que son bulletin.";
+                        : "Le Chef lit seul la boule : le nombre de pas jusqu'à la Porte" + (floors ? ". Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Vote secret.";
                     break;
                 case F.FlowPhase.Lantern:
                     title = "LA BOULE DE VOYANCE"; plain = "La boule de voyance";
                     sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Annonce à la table ce que tu veux : la vérité, ou autre chose."
-                        : g.ballReady ? "Tu es le Chef. Toi seul liras le chiffre ; ensuite, tu annonces à la table ce que tu veux : la vérité, ou autre chose."
-                        : GridAuthorName(f, g.chief, me) + " se penche sur la boule de voyance. Le chiffre n'est vu que du Chef : écoutez ce qu'il annonce.";
+                        : g.ballReady ? "Tu es le Chef. Toi seul liras le chiffre, puis tu annonces ce que tu veux."
+                        : GridAuthorName(f, g.chief, me) + " lit la boule. Lui seul voit le chiffre : écoutez ce qu'il annonce.";
                     break;
                 case F.FlowPhase.Place:
                     title = Caps(g.title); plain = g.title;
@@ -956,6 +956,8 @@ namespace Deck.UI
         private void GridChiefInfoZone(F.GridV g)
         {
             string[] icons = { "picto_couronne", "picto_boule", "picto_oeil", "case_conclave" };
+            // 19 décembre : plus de Conclave ; la quatrième ligne parle de Napoléon, qui vend la place pour toute la partie : son bicorne
+            if (g.lines.Count > 3 && g.lines[3].Contains("Napoléon")) icons[3] = "bicorne";
             const float top = 176f, step = 98f, iconX = GridRx + 34f;
             float tx = GridRx + 78f, tw = GridRw - 98f;
             DebugChiefInfoRows = 0; DebugChiefInfoSize = 99f;
@@ -1156,7 +1158,7 @@ namespace Deck.UI
                 }
                 else if (g.sabLeft >= 0)
                 {
-                    string why = "Hors combat, le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et il peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. Le compte baisse à chaque fois ; on ne sait jamais lequel est parti. Un événement très rare peut lui en rendre un.";
+                    string why = "Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti.";
                     if (inkBottom)
                     {
                         // une goutte de cire rouge par sabotage qui lui reste, un rond vide barré par sabotage parti (les mêmes pour tous)
@@ -1273,7 +1275,7 @@ namespace Deck.UI
                     : eyeC
                     ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une fois par étage.")
                     : ball
-                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée : elle mentira au prochain Chef qui n'est pas toi." : !ok ? " Pas pendant que le Chef lit la boule." : " Gratuit. Encore " + c.left + " fois dans cette partie.")
+                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " Gratuit. Encore " + c.left + " fois dans cette partie.")
                     : (c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une seule fois dans la partie.");
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
@@ -1299,7 +1301,7 @@ namespace Deck.UI
         private void GridSabDrops(int left, float y, bool ink)
         {
             int total = Mathf.Max(left, 3 + F.ArcanaGame.BallSabotages);
-            string why = "Hors combat, à côté de ses trois yeux, le possédé a quatre sabotages de la carte : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. Le compte baisse à chaque fois ; on ne sait jamais lequel est parti.";
+            string why = "En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti.";
             TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
             sab.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(sab.rectTransform, GridRx, y, 250f, 28f);
@@ -1358,7 +1360,7 @@ namespace Deck.UI
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
             PlaceTL(t.rectTransform, GridRx + 38f, y, w - 38f, 28f);
             TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
-                + "Une fois dans la partie, pendant le vote de direction, il peut faire partir la Porte de l'étage loin d'ici, sur une case que la table n'a pas vue. "
+                + "Une fois dans la partie, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. "
                 + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
             DebugGridDoorLine = left ? "encore" : "fait";
         }
@@ -1685,7 +1687,7 @@ namespace Deck.UI
                 t.textWrappingMode = TextWrappingModes.NoWrap;
                 if (cur) Local(t.rectTransform, (pad - 12f) * 0.5f, 0f, bw - pad - 12f, h - 8f);
                 else Local(t.rectTransform, 0f, 0f, bw - 12f, h - 8f);
-                TipOnText(box.rectTransform, "Les étages", "Le Paradis a " + n + " étages. À chaque étage, il faut trouver la Porte : un sous-boss la garde, et le battre ouvre l'étage suivant. Le dernier étage est plus grand, et c'est Melchisédech qui garde sa Porte."
+                TipOnText(box.rectTransform, "Les étages", "Le Paradis a " + n + " étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech."
                     + (cur ? " Vous êtes ici." : past ? " Celui-ci est derrière vous." : ""));
                 DebugGridFloorBoxes++;
                 x += bw + gap;

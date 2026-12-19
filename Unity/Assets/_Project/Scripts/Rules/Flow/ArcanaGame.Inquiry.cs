@@ -139,7 +139,7 @@ namespace Deck.Rules.Flow
             if (holder < _shares.Length) _shares[holder] += SharePerPiste;
             // le possédé : on lui souffle ce qu'il peut en faire
             if (holder == P && TrapOf(_carnet[holder][_carnet[holder].Count - 1], holder) != null)
-                Say("piege", "Tu peux montrer cette piste piégée : elle mentira pour toi, et rien ne la distinguera d'une vraie.", 1, holder, "piege_pret");
+                Say("piege", "Tu peux montrer cette piste piégée : rien ne la distingue d'une vraie.", 1, holder, "piege_pret");
         }
 
         /// La question de la nuit : une piste de plus sur un combat choisi. Retouchée, elle ment : elle écarte le possédé (et l'encre est fraîche).

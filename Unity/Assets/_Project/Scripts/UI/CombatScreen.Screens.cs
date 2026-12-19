@@ -191,7 +191,7 @@ namespace Deck.UI
                 Image ic = Img(holder, !string.IsNullOrEmpty(s.sign) ? "signe_" + s.sign : s.picto, "Écusson");
                 float sz = !string.IsNullOrEmpty(s.sign) ? 60f : 44f;
                 Local(ic.rectTransform, -400f + 56f, 0, sz, !string.IsNullOrEmpty(s.sign) ? sz : sz * 0.66f);
-                if (!string.IsNullOrEmpty(s.sign) && SeatHasFez(s.sign)) FezBadge(holder, -400f + 56f, 0, sz, true);
+                if (!string.IsNullOrEmpty(s.sign)) HatBadge(holder, s.sign, -400f + 56f, 0, sz, true);
                 pad = 104f;
             }
             bool two = !string.IsNullOrEmpty(s.effect);

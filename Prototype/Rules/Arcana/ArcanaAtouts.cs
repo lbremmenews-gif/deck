@@ -22,7 +22,7 @@ namespace Deck.Rules.Arcana
             ArcanaCard d;
 
             d = Card(c, K, T, "atout", "atout_braise", "La Braise", 0, A, Aim.Other,
-                "{0} dégâts à TOUS les anges. Puis elle passe dans la main de l'allié choisi. Chacun ne peut la jouer qu'une fois par tour. À la fin du tour, celui qui la tient perd 7 PV.",
+                "{0} dégâts à TOUS les anges, puis elle passe à l'allié choisi. Une fois par tour chacun. En fin de tour, qui la tient perd 7 PV.",
                 Dmg(7, 1, Sel.AllEnemies), F(Op.PassTo));
             d.EndTurnHpLoss = 7; d.Accord = true;
             d.Scene = "Une braise rouge passe de patte en patte : le rat la lance, le crapaud la rattrape du bout de la langue.";

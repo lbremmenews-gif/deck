@@ -82,6 +82,7 @@ namespace Deck.Rules.Flow
         public List<int> lastVotes = new List<int>();      // le dernier vote de direction
         public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite (-1 au Conclave : le Chef en place est rééligible)
         public bool chiefPerFloor; // un Chef par étage (essai du 13 décembre) : élu en arrivant à l'étage, il le reste jusqu'à la Porte, sauf Conclave, Suite présidentielle ou lenteur
+        public bool chiefForLife; // le Chef en place est Chef à vie (la place achetée à Napoléon) : plus d'élection, il porte le bicorne
         public bool conclave;     // phase Election : c'est le Conclave (on revote pour le Chef en place, rééligible ; à égalité, il reste) ; règle : ArcanaGame.ConclaveRules
         public int floor, floors = 1;   // l'étage (0 = le premier) et le nombre d'étages
         public int theme;         // 1 à 6 : le ciel de cet étage (décor, anges) ; 5 = La Douane du Paradis, 6 = Salem
@@ -156,7 +157,9 @@ namespace Deck.Rules.Flow
         public static int BotsDoorMoveDist = 2;
         /// Réglage des robots (pour la mesure) : le possédé ne déplace la Porte qu'à partir de cet étage (0 : dès le premier).
         public static int BotsDoorMoveFloor = 0;
-        public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, LongueVueOdds = 4, BrokenBreadOdds = 9;
+        public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, BrokenBreadOdds = 9;
+        /// Un mystère sur LongueVueOdds est la Longue-Vue.
+        public static int LongueVueOdds = 8;
         /// La Carte au trésor : un événement sur Grid.K.TresorOdds (un seul trésor par étage). Au Trésor : chacun se soigne, améliore une carte, et la table ouvre un coffre à relique.
         /// Réglage des robots : ils vont au Trésor quand la table est sous ce pourcentage de PV.
         public static int BotsTresorHp = 75;
@@ -173,7 +176,7 @@ namespace Deck.Rules.Flow
         /// Ce que chaque réponse fait, et la règle en clair (l'écran du Christ, CombatScreen.Christ.cs, et sa maquette, scenes/christ.js).
         public static readonly string ChristBelieveText = "Tu regagnes " + ChristHeal + " PV.";
         public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte. Toi seul.";
-        public static readonly string ChristRules = "Chacun choisit pour soi, en secret. Si l'un de vous croit en lui, il jure une distance à toute la table : juste une fois sur deux. "
+        public static readonly string ChristRules = "Chacun pour soi, en secret. Si l'un de vous croit, il jure une distance à la table : vraie une fois sur deux. "
             + "On saura combien ont cru, jamais qui.";
         /// Une ligne de plus pour un seul siège, sur l'écran MapInfo (la lucarne). Remise à zéro à chaque nouvel écran MapInfo.
         private string[] _gPrivate;
@@ -204,7 +207,7 @@ namespace Deck.Rules.Flow
             RefillShares();
             ResetChapterTally();
             _fights = 0;
-            Say("carte", "Le Paradis a " + k.Floors + " étages. À chaque étage, une Porte, et quelqu'un devant. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
+            Say("carte", "Le Paradis a " + k.Floors + " étages. À chacun, une Porte gardée. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
             Say("carte", "Tu sais où sont les Portes. Tu connais chaque case. Emmène-les ailleurs.", 1, Run.Possessed, "grande_carte_traitre");
             Narrate("grande_carte");
             OpenFloor(0, 0, 0, -1, 0);
@@ -227,7 +230,8 @@ namespace Deck.Rules.Flow
             GrandMapRules k = Opt.Map.ForFloor(floor);
             k.BrasOneIn = floor == _gBrasFloor ? 1 : 0;
             Grid = new GrandMap(Rng, k, _gThemes[Math.Min(floor, _gThemes.Count - 1)]) { Floor = floor, StepsBefore = stepsBefore, BossBonusHp = bossBonus, Elections = elections, TribunalDone = true };
-            if (chief >= 0) { Grid.Appoint(chief); Grid.Since = k.Mandate; }   // nouvel étage : on réélit tout de suite
+            // nouvel étage : on réélit tout de suite, sauf un Chef à vie (la place achetée à Napoléon, ArcanaGame.Suite.cs)
+            if (chief >= 0) { Grid.Appoint(chief); if (chief != ChiefForLife) Grid.Since = k.Mandate; }
             _gNightSaid = false; _gStage = 0;
             _strokes.Clear();
             _gFacts.Clear();   // les faits de la Longue-Vue parlaient de la Porte de l'étage d'avant
@@ -299,7 +303,7 @@ namespace Deck.Rules.Flow
                 {
                     _gStage = 3;
                     MapAnnounce a = Grid.AnnounceSure();
-                    Info("Le Gardien parle", new[] { "Le Gardien tombé dit la vérité : la Porte de l'étage est à " + Pas(a.Val) + " d'ici.", "Cette distance est sûre. Elle est inscrite sur la carte." }, "gardien_parle");
+                    Info("Le Gardien parle", new[] { "Le Gardien tombé dit vrai : la Porte est à " + Pas(a.Val) + " d'ici.", "C'est sûr, et noté sur la carte." }, "gardien_parle");
                     return;
                 }
                 c.Done = true;
@@ -310,12 +314,12 @@ namespace Deck.Rules.Flow
                 if (LastFloor)
                 {
                     _gToFinal = true;
-                    Info("La Nuit tombe", new[] { "Vous avez trop marché. La Porte ne vous attend plus : Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                    Info("La Nuit tombe", new[] { "Trop de pas. Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
                 }
                 else
                 {
                     _gToDoor = true;
-                    Info("La Nuit tombe", new[] { "Vous avez trop marché à cet étage. Celui qui gardait la Porte vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                    Info("La Nuit tombe", new[] { "Trop de pas. Le gardien de la Porte vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
                 }
                 return;
             }
@@ -397,6 +401,8 @@ namespace Deck.Rules.Flow
         public string BallWaitKey => GridOn && Grid != null && Grid.Chief >= 0 && !_gInFinal && (Phase == FlowPhase.Lantern || Phase == FlowPhase.GrandMap && ChiefDecides)
             ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses + (Phase == FlowPhase.GrandMap ? ":route" : _gBallSeen ? ":annonce" : "") : null;
         private int _gBallPasses;
+        /// Pour le Sim et les tests : fois où la boule a parlé à la place d'un Chef à vie trop lent.
+        public int LifeBallSpoke;
 
         /// Le Chef n'a pas touché la boule, ou pas donné le nombre de pas, à temps : on élit un autre Chef, sans lui (il ne vote pas et ne peut pas
         /// être élu : il est le Chef sortant). À deux, l'autre devient Chef tout de suite. Le nouveau Chef lit la boule à son tour.
@@ -408,9 +414,21 @@ namespace Deck.Rules.Flow
             bool late = !route && _gBallSeen;   // il avait lu la boule, mais n'a rien dit
             if (route) RouteTimeouts++; else if (late) AnnounceTimeouts++; else ChiefTimeouts++;
             _gBallPasses++;
+            int read = _gRead;
             _gRead = -1;
             DropAnnounce();
             string why = NameOf(old) + (route ? " n'a pas choisi la direction à temps." : late ? " n'a pas donné le nombre de pas à temps." : " n'a pas touché la boule à temps.");
+            // Un Chef à vie ne tombe pas : la boule parle à sa place, à toute la table, et dit ce qu'elle lui montrait (il n'a pas pu mentir).
+            if (old == ChiefForLife && !route && read >= 0)
+            {
+                LifeBallSpoke++;
+                Grid.Announce(old, read);
+                KeepAnnounce(old, read, read);
+                Say("annonce", why + " Il est Chef à vie : la boule parle à sa place. La Porte est à " + Pas(read) + ".", 0, -1, "boule_parle");
+                Narrate("boule_parle");
+                StartMoveVote();
+                return true;
+            }
             if (N == 2)
             {
                 int next = 1 - old;
@@ -437,7 +455,7 @@ namespace Deck.Rules.Flow
             {
                 if (_gBallSeen) return false;
                 _gBallSeen = true;
-                Say("lanterne", "La boule s'éclaire pour toi seul : la Porte est à " + Pas(_gRead) + ". Dis à la table ce que tu veux.", 1, Grid.Chief, "boule_lue");
+                Say("lanterne", "Pour toi seul : la Porte est à " + Pas(_gRead) + ". Dis ce que tu veux à la table.", 1, Grid.Chief, "boule_lue");
                 return true;
             }
             if (it.Kind != IntentKind.Announce || !_gBallSeen || it.a < 0 || it.a > 2 * Grid.K.N) return false;
@@ -486,36 +504,38 @@ namespace Deck.Rules.Flow
                 if (Grid.JumpDoor())
                 {
                     _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
-                    Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien. " + DoorChiefLine, 0, -1, "porte_deplacee");
+                    Say("carte", "Case faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. " + DoorChiefLine, 0, -1, "porte_deplacee");
                     Narrate("porte_deplacee");
-                    Notice("Case faussée", new[] { "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien.", SabSpent(CoupRig, false) });
+                    Notice("Case faussée", new[] { "Le possédé avait faussé cette case : la Porte a sauté ailleurs.", "Les annonces d'avant ne valent plus rien.", SabSpent(CoupRig, false) });
                 }
             }
             // un ange majeur lâché par le possédé : la table voit que c'est un sabotage, et lequel, avant de se battre
             if (c.Sabotaged && c.Kind == CaseKind.Elite)
             {
                 Say("carte", "Un ange majeur attendait sur cette case : le possédé l'y avait lâché.", 0, -1, "ange_lache");
-                Notice("Un ange majeur", new[] { "Ce n'était pas la case que vous pensiez : le possédé y avait lâché un ange majeur.", SabSpent(CoupElite, c.ByEye) });
+                Notice("Un ange majeur", new[] { "Le possédé avait lâché ici un ange majeur.", SabSpent(CoupElite, c.ByEye) });
             }
             switch (c.Kind)
             {
                 case CaseKind.Combat:
-                    // Le Péage : une fois sur TollOdds, les anges proposent de laisser passer, contre de l'or ou un fardeau
-                    if (_fights >= 1 && N >= 2 && Rng.Next(TollOdds) == 0) StartToll();
+                    // Le Péage : une fois sur TollOdds, et TollPerFloor fois par étage au plus, les anges proposent de laisser passer, contre de l'or ou un fardeau
+                    if (_fights >= 1 && N >= 2 && (TollPerFloor <= 0 || TollsOn(Grid.Floor) < TollPerFloor) && Rng.Next(TollOdds) == 0) { _gTolls.Add(Grid.Floor); StartToll(); }
                     else GridFight(c, NodeKind.Combat, _fights == 0 ? "a" : "x");
                     break;
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
+                    // une Curiosité (l'ancienne case d'un Conclave) : un des six événements neufs, pas encore vu dans cette partie
+                    if (c.Curio && StartCurio()) { }
                     // (le Jugement ne prend plus la place d'un mystère : il siège après la case du 2e pas, voir GridResume)
-                    if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
+                    else if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
                     // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
                     else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
                     { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
                     else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
                     else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
-                    else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre au bord du nuage. Un seul choix : chercher la Porte, ou fouiller la malle à ses pieds.",
+                    else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.",
                         new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
                     else StartEvent(false);
                     break;
@@ -531,7 +551,7 @@ namespace Deck.Rules.Flow
                     {
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add(NameOf(i));
-                        StartPlace("sacre", "Le Sacre", "Une couronne, une seule. Qui la reçoit gagne " + SacreMaxHp + " PV max, se soigne en entier, améliore " + SacreUpgrades + " cartes et prend un paquet de cartes.", opts);
+                        StartPlace("sacre", "Le Sacre", "Une seule couronne : +" + SacreMaxHp + " PV max, soin complet, " + SacreUpgrades + " cartes améliorées et un paquet de cartes.", opts);
                         break;
                     }
                 case CaseKind.Bras:
@@ -539,7 +559,7 @@ namespace Deck.Rules.Flow
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add("Le bras de " + NameOf(i));
                         opts.Add("Refuser");
-                        StartPlace("bras", "Le Bras droit", "Un billot, un linge propre. Qui donne son bras n'a plus d'énergie un tour sur deux. En échange : une relique et " + BrasUpgrades + " cartes améliorées chacun. Un bras, ici, peut repousser.", opts);
+                        StartPlace("bras", "Le Bras droit", "Un billot. Qui donne son bras n'a plus d'énergie un tour sur deux. En échange : une relique et " + BrasUpgrades + " cartes améliorées chacun.", opts);
                         break;
                     }
                 case CaseKind.Cloche:
@@ -547,7 +567,7 @@ namespace Deck.Rules.Flow
                         bool moved = Grid.MoveDoor();
                         if (moved) _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
                         Info("La Cloche", moved
-                            ? new[] { "La cloche sonne. Quelque part, la Porte a bougé de " + Grid.K.DoorShift + " cases.", "Toutes les annonces d'avant ne valent plus rien. " + DoorChiefLine }
+                            ? new[] { "La cloche sonne : la Porte a bougé de " + Grid.K.DoorShift + " cases.", "Les annonces d'avant ne valent plus rien. " + DoorChiefLine }
                             : new[] { "La cloche sonne dans le vide. Rien ne bouge." }, "cloche");
                         break;
                     }
@@ -558,15 +578,14 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < N; i++) Hurt(i, Grid.K.TrapDamage);
                         // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les Autels d'origine
                         // (plusieurs par étage) ressemblaient à « Gâter » : la table lit maintenant lequel des deux elle a trouvé.
-                        Info("L'Autel du Prêtre", new[] { "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech gagne " + Grid.K.BossHpPerTrap + " % de PV pour le combat final.",
+                        Info("L'Autel du Prêtre", new[] { "Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech : +" + Grid.K.BossHpPerTrap + " % de PV au combat final.",
                             c.Sabotaged ? "Le possédé avait gâté cette case. " + SabSpent(CoupSpoil, c.ByEye) : "Cet autel était là avant vous : ce n'est pas un sabotage du possédé." }, "autel_pretre");
                         break;
                     }
                 case CaseKind.Christ:
                     // Le Christ cosmique (10 décembre au soir) : sa chambre en plein écran, et un choix pour chacun, en secret (ResolveChrist).
                     StartPlace("christ", "Le Christ cosmique",
-                        "Au bout d'un couloir sans fin, il vous reçoit debout sur son lit, en robe blanche. Il joue de la flûte de Pan ; des petits singes dansent à ses pieds. "
-                        + "Il propose de vous imposer les mains. Derrière vous, une lucarne.",
+                        "Debout sur son lit, en robe blanche, il joue de la flûte de Pan. Il propose de vous imposer les mains. Derrière vous, une lucarne.",
                         new[] { ChristBelieve, ChristDoubt });
                     break;
                 case CaseKind.Tresor:
@@ -575,7 +594,7 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < N; i++) { HealSeat(i, TresorHeal); UpgradeSome(i, TresorUpgrades); }
                         _events.Add(new FlowEvent { kind = "tresor", text = "Le Trésor est trouvé.", target = -1, key = "tresor_trouve" });
                         Say("lieu", "Le Trésor. La croix disait vrai.", 0, -1, "tresor_trouve"); Narrate("tresor_trouve");
-                        Notice("Le Trésor", new[] { "La croix disait vrai : un coffre, sous le nuage.", "Chacun se soigne de " + TresorHeal + " PV et améliore une carte. La table ouvre le coffre : une relique." });
+                        Notice("Le Trésor", new[] { "La croix disait vrai : un coffre.", TresorHeal + " PV et une carte améliorée chacun. Une relique pour la table." });
                         _treasureChest = true;
                         if (!StartTreasure()) GridResume();
                         break;
@@ -591,7 +610,7 @@ namespace Deck.Rules.Flow
                     }
                 case CaseKind.Porte:
                     if (LastFloor) { _gToFinal = true; Info("La Porte", new[] { "Elle est là. Derrière, la Terre.", "Devant, Melchisédech." }, "porte_trouvee"); }
-                    else { _gToDoor = true; Info("La Porte de l'étage", new[] { "Elle est là. Derrière, l'étage suivant.", "Devant, quelqu'un vous attend." }, "porte_etage"); }
+                    else { _gToDoor = true; Info("La Porte de l'étage", new[] { "Elle est là.", "Devant, quelqu'un vous attend." }, "porte_etage"); }
                     break;
                 case CaseKind.Nuee:
                     {
@@ -605,7 +624,7 @@ namespace Deck.Rules.Flow
                             int at = Run.BasicIndex(i);
                             if (at >= 0) { l.Deck.RemoveAt(at); outs++; }
                         }
-                        Notice("La nuée", new[] { "Une nuée vide. Personne à combattre : chacun trie son jeu.", ups + " carte" + (ups > 1 ? "s" : "") + " améliorée" + (ups > 1 ? "s" : "") + ", " + outs + " carte" + (outs > 1 ? "s" : "") + " de départ laissée" + (outs > 1 ? "s" : "") + " dans la nuée." });
+                        Notice("La nuée", new[] { "Personne à combattre : chacun trie son jeu.", ups + " carte" + (ups > 1 ? "s" : "") + " améliorée" + (ups > 1 ? "s" : "") + ", " + outs + " carte" + (outs > 1 ? "s" : "") + " de départ laissée" + (outs > 1 ? "s" : "") + " dans la nuée." });
                         Say("carte", "Une nuée vide. Chacun trie son jeu.", 0, -1, "nuee_vide");
                         GridResume();
                     }
@@ -731,7 +750,7 @@ namespace Deck.Rules.Flow
                         l.MaxHp = Run.MaxHpOf(win) + SacreMaxHp; l.Hp = l.MaxHp;
                         int up = UpgradeSome(win, SacreUpgrades);
                         Say("lieu", "Le Sacre", 0, -1, "sacre"); Narrate("sacre");
-                        Notice("Le Sacre", new[] { "La table couronne " + NameOf(win) + ".", "+" + SacreMaxHp + " PV max, soigné en entier, " + up + " carte" + (up > 1 ? "s" : "") + " améliorée" + (up > 1 ? "s" : "") + ", et un paquet de cartes. Les autres n'ont rien." });
+                        Notice("Le Sacre", new[] { "La table couronne " + NameOf(win) + ".", "+" + SacreMaxHp + " PV max, soigné en entier, " + up + " carte" + (up > 1 ? "s" : "") + " améliorée" + (up > 1 ? "s" : "") + ", un paquet de cartes." });
                         StartReward(false, 1, new List<int> { win }, false, true);
                         break;
                     }
@@ -757,9 +776,9 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < N; i++) UpgradeSome(i, BrasUpgrades);
                         MapCase r = Grid.PlaceRepousse();
                         _events.Add(new FlowEvent { kind = "bras_droit", text = NameOf(win) + " donne son bras.", target = win, key = "bras_droit" });
-                        Notice("Le Bras droit", new[] { NameOf(win) + " donne son bras droit : aucune énergie un tour sur deux, jusqu'à la fin.",
+                        Notice("Le Bras droit", new[] { NameOf(win) + " donne son bras : pas d'énergie un tour sur deux.",
                             "Chacun améliore " + BrasUpgrades + " cartes et prend une relique.",
-                            r != null ? "Quelque part sur la carte, une case fait repousser les bras. Elle est face cachée." : "" });
+                            r != null ? "Une case cachée fait repousser les bras." : "" });
                         _treasureChest = true;
                         if (!StartTreasure()) GridResume();
                     }
@@ -771,12 +790,12 @@ namespace Deck.Rules.Flow
                         if (pay)
                         {
                             foreach (HeroLoadout l in Run.Party) l.Gold -= TollGold;
-                            Info("Le Péage", new[] { "Chacun paie " + TollGold + " pièces. Les anges s'écartent.", "Pas de combat, pas de cartes non plus." }, "peage_paye");
+                            Info("Le Péage", new[] { "Chacun paie " + TollGold + " pièces. Les anges s'écartent.", "Ni combat, ni cartes." }, "peage_paye");
                         }
                         else if (bearer >= 0 && Cat.Cards.TryGetValue(TollCurse, out ArcanaCard curse))
                         {
                             for (int i = 0; i < TollCurses; i++) Run.Party[bearer].Deck.Add(new CardInst { Def = curse });
-                            Info("Le Péage", new[] { NameOf(bearer) + " prend le fardeau : " + TollCurses + " « " + curse.Name + " » dans son jeu, jusqu'à la fin.", "Les anges s'écartent. Pas de combat, pas de cartes non plus." }, "peage_fardeau");
+                            Info("Le Péage", new[] { NameOf(bearer) + " prend le fardeau : " + TollCurses + " « " + curse.Name + " » dans son jeu.", "Les anges s'écartent. Ni combat, ni cartes." }, "peage_fardeau");
                         }
                         else
                         {
@@ -796,7 +815,12 @@ namespace Deck.Rules.Flow
         // Demande de Loïc du 9 décembre : « certaines fois le combat peut être évité si les joueurs acceptent de payer tous de l'or
         // ou qu'un joueur accepte qu'on lui ajoute des cartes inutiles ou pénalisantes ».
 
-        public const int TollOdds = 3, TollGold = 25, TollCurses = 2;
+        public const int TollGold = 25, TollCurses = 2;
+        /// Loïc, 19 décembre (« oui rend le péage plus rare ») : il sortait 3,2 fois par partie (un combat sur 3, sans plafond).
+        /// Un combat sur TollOdds, et TollPerFloor Péage par étage au plus (0 : sans plafond). Robots (« evenements 60 10 ») : 0,9 par partie, table 36 %.
+        public static int TollOdds = 8, TollPerFloor = 1;
+        private readonly List<int> _gTolls = new List<int>();
+        private int TollsOn(int floor) => _gTolls.Count(f => f == floor);
         public const string TollCurse = "stigmate";
         private int[] _lastPlaceVotes = new int[0];
 
@@ -804,7 +828,7 @@ namespace Deck.Rules.Flow
         {
             var opts = new List<string> { "Combattre", "Payer " + TollGold + " pièces chacun" };
             for (int i = 0; i < N; i++) opts.Add("Le fardeau pour " + NameOf(i));
-            StartPlace("peage", "Le Péage", "Des anges barrent la case, sans hâte. Le passage : " + TollGold + " pièces par tête, ou " + TollCurses + " cartes mortes dans le jeu d'un volontaire, jusqu'à la fin. Sinon, on se bat.", opts);
+            StartPlace("peage", "Le Péage", "Des anges barrent la case. Le passage : " + TollGold + " pièces chacun, ou " + TollCurses + " cartes mortes pour un volontaire. Sinon, on se bat.", opts);
         }
 
         // ---------------------------------------------------------------- la Révélation
@@ -825,6 +849,11 @@ namespace Deck.Rules.Flow
         public const int RevealFirstFloor = 1;
         public static int[] RevealHpByFloor = { 0, 250, 250, 250 };
         public static int RevealHpMin = 60;
+        /// Loïc, 19 décembre, après une partie sur le zip 7 ter : « celui qui se révèle doit avoir beaucoup de vie […] là il avait ses points
+        /// de vie normaux, c'est pas normal. Il faut qu'il ait au moins genre 1000 et quelques points de vie ». Le révélé part donc de
+        /// RevealHpBase, et la réserve mesurée à la table (RevealHpByFloor, RevealHostPercent) s'ajoute par-dessus : « mille et quelques ».
+        /// Pas mesuré au simulateur (comme les coups doublés du même jour) : ne pas rééquilibrer sans que Loïc le demande.
+        public static int RevealHpBase = 1000;
         /// Tous les héros ne valent pas la même chose seuls contre trois (le Serpent brûle à travers l'Armure, le Hibou soigne surtout
         /// les autres) : la réserve du révélé est corrigée selon sa classe, en % (mesuré aux robots, voir Docs/COMBAT.md section 16).
         public static Dictionary<string, int> RevealHostPercent = new Dictionary<string, int> { { "crapaud", 140 }, { "rat", 80 }, { "hibou", 200 }, { "serpent", 62 }, { "poisson", 135 }, { "chien", 120 } };
@@ -836,7 +865,7 @@ namespace Deck.Rules.Flow
             int hp = 0;
             for (int i = 0; i < N && i < Combat.Heroes.Count; i++) if (i != Run.Possessed) hp += Math.Max(1, Combat.Heroes[i].Hp);
             int host = Run.Possessed >= 0 && Run.Possessed < Run.Party.Count && RevealHostPercent.TryGetValue(Run.Party[Run.Possessed].ClassId, out int hp100) ? hp100 : 100;
-            return Math.Max(RevealHpMin, hp * RevealHpByFloor[Math.Min(Grid.Floor, RevealHpByFloor.Length - 1)] / 100 * host / 100);
+            return RevealHpBase + Math.Max(RevealHpMin, hp * RevealHpByFloor[Math.Min(Grid.Floor, RevealHpByFloor.Length - 1)] / 100 * host / 100);
         }
         public static bool BotsReveal = true;
         /// Le robot du possédé se révèle quand la table est sous ce pourcentage de ses PV.
@@ -867,8 +896,8 @@ namespace Deck.Rules.Flow
             Duel = Run.StartDuel(pool);
             Combat = Duel.Table;
             _lastSoloCard = "";
-            _events.Add(new FlowEvent { kind = "revelation", text = NameOf(p) + " se révèle. C'était lui. Les anges s'écartent : il prend leur place, avec ses propres cartes.", actor = p, key = "revelation" });
-            Say("revelation_regle", "Tu combats la table avec ton propre deck. Elle joue d'abord, puis toi, chacun son tour. Tu as " + Duel.Rogue.MaxHp + " PV. Fais tomber les " + Duel.Shades.Count + " autres.", 1, p, "revelation_regle");
+            _events.Add(new FlowEvent { kind = "revelation", text = NameOf(p) + " se révèle. C'était lui. Il prend la place des anges, avec ses cartes.", actor = p, key = "revelation" });
+            Say("revelation_regle", "Tu combats la table avec ton deck. Elle joue, puis toi. Tu as " + Duel.Rogue.MaxHp + " PV. Fais tomber les " + Duel.Shades.Count + " autres.", 1, p, "revelation_regle");
             Narrate("revelation");
             Pump();
             return true;
@@ -914,8 +943,8 @@ namespace Deck.Rules.Flow
             Jingle("jingle_verdict");
             var told = new List<string> { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour." };
             if (EyesOn) told.Add(ArcanaRun.BurstLine(burst));
-            if (trophy.Count > 0) told.Add("Vous l'avez tiré par la queue, et elle vous est restée dans les mains. Chacun de ses vainqueurs en garde un bout : « " + tr.Name + " ». " + tr.Text);
-            told.Add("Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.");
+            if (trophy.Count > 0) told.Add("Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « " + tr.Name + " ». " + tr.Text);
+            told.Add("Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.");
             Notice("La Révélation", told.ToArray());
             Narrate("revelation_vaincue");
             StartReward(false, -1, null, false, true);
@@ -949,10 +978,10 @@ namespace Deck.Rules.Flow
             int truth = Grid.DoorDistance;
             foreach (int i in lucarne) Grid.AnnouncePrivate(i);
             var lines = new List<string>();
-            lines.Add(believers == N ? "Tout le monde croit en lui. Il vous impose les mains, très sûr de lui, et les singes dansent plus vite : chacun regagne " + ChristHeal + " PV."
-                : believers == 0 ? "Personne ne croit en lui. Pendant que vous regardez tous par la lucarne, il range sa flûte, vexé."
+            lines.Add(believers == N ? "Tout le monde croit en lui. Il vous impose les mains : chacun regagne " + ChristHeal + " PV."
+                : believers == 0 ? "Personne ne croit en lui. Il range sa flûte, vexé."
                 : Plural(believers, "joueur") + " " + (believers > 1 ? "ont" : "a") + " reçu ses mains et regagne" + (believers > 1 ? "nt" : "") + " " + ChristHeal + " PV. "
-                  + Plural(lucarne.Count, "joueur") + " " + (lucarne.Count > 1 ? "ont" : "a") + " regardé par la lucarne. Lesquels, il ne le dit pas.");
+                  + Plural(lucarne.Count, "joueur") + " " + (lucarne.Count > 1 ? "ont" : "a") + " regardé par la lucarne. Il ne dit pas qui.");
             if (believers > 0)
             {
                 MapAnnounce a = Grid.AnnounceChrist();
@@ -962,7 +991,7 @@ namespace Deck.Rules.Flow
             Info("Le Christ cosmique", lines, "christ_cosmique");
             _gPrivate = new string[N];
             foreach (int i in lucarne)
-                _gPrivate[i] = "Par la lucarne, tu as vu la Porte de l'étage : elle est à " + Pas(truth) + " d'ici. C'est sûr, et toi seul l'as vu. À toi de le dire, ou non.";
+                _gPrivate[i] = "Par la lucarne, toi seul l'as vu : la Porte est à " + Pas(truth) + " d'ici. C'est sûr.";
         }
 
         private void Info(string title, IEnumerable<string> lines, string key)
@@ -1056,10 +1085,10 @@ namespace Deck.Rules.Flow
         private bool EyesSab => EyesOn && Opt.EyesSabotages;
         private static readonly string[] SabTexts =
         {
-            "Un événement voisin, ou le Trésor s'il est voisin, devient un Autel du Prêtre : chacun y perd des PV et Melchisédech se renforce. La table voit toujours l'ancienne case.",
-            "Une case voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.",
-            "Si la table entre sur cette case voisine, la Porte saute au hasard ailleurs sur la carte.",
-            "La prochaine fois qu'un autre que toi lit la boule de voyance, elle ment de 2 pas, sans qu'il le sache. Deux fois par partie."
+            "Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.",
+            "Une case voisine devient un mini-boss. La table ne voit rien.",
+            "Si la table entre sur cette case voisine, la Porte saute ailleurs.",
+            "La prochaine boule lue par un autre que toi ment de 2 pas. Deux fois par partie."
         };
 
         private bool SabFits(int sab, MapCase c)
@@ -1095,7 +1124,7 @@ namespace Deck.Rules.Flow
             {
                 if (!BallCan()) return false;
                 Grid.Fog = true; _gFogLeft--; FogDone++;
-                Say("sabotage", "La boule de voyance est troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas, sans le savoir.", 1, p, "sabotage");
+                Say("sabotage", "Boule troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas.", 1, p, "sabotage");
                 Omen(true);
                 return true;
             }
@@ -1142,9 +1171,9 @@ namespace Deck.Rules.Flow
             if (t == null) return false;
             TreasureMaps++;
             int far = GrandMap.Dist(t, Grid.Pos);
-            Info("La Carte au trésor", new[] { "Un parchemin cloué au nuage, une croix à l'encre rouge. Elle est à " + Pas(far) + " d'ici, marquée sur la carte de tous.",
-                "Là-bas : chacun se soigne de " + TresorHeal + " PV, améliore une carte, et la table gagne une relique.",
-                "Rien n'oblige à y aller. Chaque pas rend les anges plus forts." }, "carte_tresor");
+            Info("La Carte au trésor", new[] { "Un parchemin, une croix rouge : à " + Pas(far) + " d'ici, marquée sur la carte de tous.",
+                "Là-bas : " + TresorHeal + " PV et une carte améliorée chacun, une relique pour la table.",
+                "Chaque pas rend les anges plus forts." }, "carte_tresor");
             return true;
         }
 
@@ -1162,9 +1191,9 @@ namespace Deck.Rules.Flow
                 Say("sabotage", EyesOn ? ArcanaRun.EyeNames[back] + " se rouvre : tu peux t'en servir encore une fois à cet étage." : "Tu retrouves un sabotage : " + SabNames[back] + ".", 1, Run.Possessed, "sabotage_rendu");
             }
             // le compte des sabotages est public : la table sait donc s'il en a retrouvé un (pas lequel)
-            Info("Le Pain rompu", new[] { "Une table mise, un pain rompu, encore tiède. L'un de vous a déjà mangé ici.",
-                back1 ? (EyesOn ? "Un œil de Melchisédech déjà ouvert se rouvre. " : "Le possédé vient de retrouver un sabotage déjà usé. ") + SabLeftLine()
-                    : EyesOn ? "Melchisédech n'a encore ouvert aucun œil à cet étage : le pain ne lui rend rien." : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
+            Info("Le Pain rompu", new[] { "Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.",
+                back1 ? (EyesOn ? "Un œil de Melchisédech se rouvre. " : "Le possédé vient de retrouver un sabotage déjà usé. ") + SabLeftLine()
+                    : EyesOn ? "Melchisédech n'a ouvert aucun œil à cet étage : le pain ne lui rend rien." : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
         }
 
         // ---------------------------------------------------------------- la vue
@@ -1212,6 +1241,7 @@ namespace Deck.Rules.Flow
             if (Phase == FlowPhase.Place && _gPlace == "christ")
                 for (int i = 0; i < g.votes.Count; i++) if (i != seat && g.votes[i] != -2) g.votes[i] = -3;
             g.chiefPerFloor = m.K.ChiefPerFloor;
+            g.chiefForLife = m.Chief >= 0 && m.Chief == ChiefForLife;
             if (Phase == FlowPhase.Election) { g.conclave = _gConclave; g.outgoing = _gConclave ? -1 : m.Chief; }
             if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
             g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;

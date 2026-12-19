@@ -36,7 +36,7 @@ namespace Deck.Rules.Arcana
                 if (Eyes) o.EyeBurst = BurstEye();   // les trois yeux : Melchisédech perd un œil pour toujours
                 else { Dime /= Math.Max(1, b.DimeInheritDivisor); DimeGauge = Math.Max(0, DimeGauge - 1); }
                 l.VoiceDelta = 0;
-                o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée qui aurait honte. Il est délivré : il revient parmi vous avec son jeu du premier jour.");
+                o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée. Il est délivré, avec son jeu du premier jour.");
                 o.Stamp = "DÉLIVRÉ"; o.Verdict = "C'était la bonne âme.";
                 o.Short = new List<string> { "Il revient avec son jeu du premier jour." };
                 if (Eyes)
@@ -103,7 +103,7 @@ namespace Deck.Rules.Arcana
             else cold = Rng.Next(100) < b.ColdMishapPercent;
             o.ColdRead = cold;
             o.Lines.Add(cold
-                ? "Le mercure descend. Il descend encore. SANG FROID. Les serveurs en smoking hochent la tête : « Un des nôtres. » (Le thermomètre se trompe une fois sur " + Math.Max(1, 100 / Math.Max(1, b.ColdMishapPercent)) + ".)"
+                ? "Le mercure descend. SANG FROID. « Un des nôtres. » (Le thermomètre se trompe une fois sur " + Math.Max(1, 100 / Math.Max(1, b.ColdMishapPercent)) + ".)"
                 : "37,2. Sang chaud. Les serveurs en smoking, déçus, lui reprennent sa coupe.");
             if (ev.Success != null)
             {
@@ -124,11 +124,12 @@ namespace Deck.Rules.Arcana
             o.Counts = new int[2];
             var side = new int[Party.Count];
             for (int i = 0; i < Party.Count; i++) { side[i] = Math.Max(0, Math.Min(1, vote.BallotOf(i))); o.Counts[side[i]]++; }
-            o.Lines.Add("Signatures : " + o.Counts[0] + " pour « " + ev.Options[0].Label + " », " + o.Counts[1] + " pour « " + ev.Options[1].Label + " ».");
+            string[] ml = ev.MajorityLines != null && ev.MajorityLines.Length >= 4 ? ev.MajorityLines : null;
+            o.Lines.Add((ml != null ? ml[0] : "Signatures") + " : " + o.Counts[0] + " pour « " + ev.Options[0].Label + " », " + o.Counts[1] + " pour « " + ev.Options[1].Label + " ».");
             if (o.Counts[0] == o.Counts[1])
             {
                 o.Spoiled = true;
-                o.Lines.Add("Égalité. La Société se coupe en deux, chaque moitié traite l'autre de vendue. Personne ne reçoit rien.");
+                o.Lines.Add(ml != null ? ml[1] : "Égalité. La Société se coupe en deux, chaque moitié traite l'autre de vendue. Personne ne reçoit rien.");
                 return;
             }
             int win = o.Counts[0] > o.Counts[1] ? 0 : 1;
@@ -144,7 +145,7 @@ namespace Deck.Rules.Arcana
             if (lose == 0) { o.Lines.Add("Unanimité. " + ev.Options[win].Result); return; }
             o.Spoiled = true;
             if (Possessed >= 0 && side[Possessed] != win) o.SpoiledBy = Possessed;
-            o.Lines.Add(ev.Options[win].Result + " " + (lose == 1 ? "Un signataire d'en face est exclu" : lose + " signataires d'en face sont exclus") + " : " + b.FlatExiled + " PV de moins chacun. On ne dit pas qui.");
+            o.Lines.Add(ev.Options[win].Result + " " + (ml != null ? string.Format(ml[lose == 1 ? 2 : 3], lose) : lose == 1 ? "Un signataire d'en face est exclu" : lose + " signataires d'en face sont exclus") + " : " + b.FlatExiled + " PV de moins chacun. On ne dit pas qui.");
         }
 
         /// <summary>

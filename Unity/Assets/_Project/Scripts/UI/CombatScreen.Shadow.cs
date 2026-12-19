@@ -252,7 +252,7 @@ namespace Deck.UI
             }
             if (coups.Count == 0)
             {
-                TextMeshProUGUI none = ShadowText(panel, "Tes sabotages apparaissent au bas de l'écran de la carte, pendant le vote de direction : gâter un événement, lâcher un ange majeur, fausser la Porte, troubler la boule.", 17, ShadowDim, rx, -240f, rw, 140f);
+                TextMeshProUGUI none = ShadowText(panel, "Tes sabotages sont au bas de la carte, pendant le vote de direction.", 17, ShadowDim, rx, -240f, rw, 140f);
                 none.fontStyle = FontStyles.Italic;
                 y = -80f;
             }

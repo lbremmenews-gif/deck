@@ -55,6 +55,9 @@ namespace Deck.Authority
         /// l'allume : ses lots vérifient des écrans et ont besoin de robots qui vont loin dans la partie. Le vrai jeu ne l'allume jamais.
         /// </summary>
         public static bool SoftBlows = false;
+        /// <summary>Essais seulement (le test au clic) : les étages d'avant le 19 décembre (75 % de combats, 15 % de mystères), pour que les
+        /// lots écrits sur des graines précises retrouvent leurs cartes. Le vrai jeu : 70 % de combats, 30 % de mystères (GrandMapRules).</summary>
+        public static bool OldFloors = false;
         public static bool BagScreens = true; // l'écran du Bagage : UI/CombatScreen.Bag.cs (mettre false pour que les bagages soient pris d'office, AutoBags)
 
         private readonly ArcanaGame _game;
@@ -118,11 +121,13 @@ namespace Deck.Authority
             FlowOptions opt = GrandMapMode ? FlowOptions.GrandMap() : full ? FlowOptions.Full() : FlowOptions.Short();
             opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
             if (GrandMapMode && OldChiefRules && opt.Map != null) { opt.Map.ChiefDecides = true; opt.Map.Contest = true; }
+            if (OldFloors && opt.Map != null) { opt.Map.FloorCombatPercent = 75; opt.Map.FloorEventPercent = 15; }
             // Les trois yeux de Melchisédech (refonte du possédé, 13 décembre) remplacent le Conseil, la Dîme, les objectifs et les Voix sur la
             // grande carte. EyesMode faux : l'ancien possédé (le test au clic le garde pour ses lots écrits avant, sauf le lot YX des yeux).
             if (!EyesMode) opt.Eyes = false;
             opt.Council = CouncilScreens && !opt.Eyes;
             opt.AutoBags = !BagScreens;
+            if (RecentEvents != null) opt.RecentEvents = new List<string>(RecentEvents);
             Deck.Rules.Arcana.ArcanaCatalog catalog = Deck.Rules.Arcana.ArcanaContent.Build();
             if (SoftBlows) catalog.Balance.FoeDamagePercent = 100;
             _game = new ArcanaGame(catalog, seed, opt) { ForcedPossessed = forcedPossessed };
@@ -146,6 +151,16 @@ namespace Deck.Authority
             }
             if (TestFezSeat >= 0 && TestFezSeat < _game.Run.Party.Count) _game.Run.Fez = TestFezSeat;
         }
+
+        /// <summary>
+        /// Les événements vus aux parties d'avant sur cet ordinateur (retour de Loïc du 19 décembre : « toujours les mêmes events »).
+        /// Posés avant NewGame par celui qui crée la partie (UI/EventMemory.cs) : le tirage ne les ressort pas tant qu'il en reste d'autres.
+        /// Null : aucune mémoire (essais, captures).
+        /// </summary>
+        public static List<string> RecentEvents;
+        /// <summary>Appelé quand un nouvel événement du tirage ordinaire sort dans la partie : la liste entière de la partie, dans l'ordre.</summary>
+        public static Action<IReadOnlyList<string>> EventsShownChanged;
+        private int _shownCount;
 
         /// <summary>Essais seulement : cartes ajoutées au jeu de départ d'un siège (TestCardsOnly : à la place du jeu de départ).</summary>
         public static string[] TestCards;
@@ -324,6 +339,7 @@ namespace Deck.Authority
         {
             var update = new AuthorityUpdate { Ok = ok, Error = error, FromPlayer = fromPlayer };
             List<FlowEvent> events = _game.Drain();
+            if (_game.EventsShown.Count != _shownCount) { _shownCount = _game.EventsShown.Count; EventsShownChanged?.Invoke(_game.EventsShown); }
             // Le Lecteur : chaque occasion publique devient, ou non, une réplique. Décidé une fois, ici, pour toute la table.
             var said = new Dictionary<FlowEvent, Lecteur.Spoken>();
             foreach (FlowEvent e in events)

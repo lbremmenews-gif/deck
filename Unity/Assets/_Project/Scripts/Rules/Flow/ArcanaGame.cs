@@ -400,11 +400,38 @@ namespace Deck.Rules.Flow
         /// avant, la Taupe n'a rien à dire.
         private bool InDraw(string id)
         {
-            if (IsRare(id)) return false;
+            if (IsRare(id) || IsCurio(id)) return false;   // les Curiosités ne sortent que sur leurs cases (ArcanaGame.Curios.cs)
             VoteEvent ev = Cat.Events[id];
             if (PaysClues(ev) && (!CluesOn || _fightLogs.Count == 0)) return false;
             return true;
         }
+
+        /// Pas vu aux parties d'avant (FlowOptions.RecentEvents, tenu par l'hôte).
+        private bool Fresh(string id) => Opt.RecentEvents == null || !Opt.RecentEvents.Contains(id);
+
+        /// Les événements complotistes (11 décembre). Loïc, 19 décembre : « j'ai l'impression qu'il n'y a pas les événements
+        /// conspirationnistes, les nouveaux qu'on a faits. Je veux vraiment les voir dans le jeu. » Ils étaient bien dans le tirage, mais
+        /// noyés : 17 sur 39, pour moins de trois mystères ordinaires par partie. Tant qu'il en reste un que la table n'a pas vu, un mystère
+        /// ordinaire sur ComplotPercent % en tire un (0 : le tirage d'avant, sans préférence ; le test au clic le garde pour ses graines).
+        public static readonly string[] ComplotIds = { "mur_glace", "agartha", "pole", "ile", "reptiliens", "terre_plate", "illuminati", "trainees", "lune",
+            "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers" };
+        public static int ComplotPercent = 75;
+        public static bool IsComplot(string id) => Array.IndexOf(ComplotIds, id) >= 0;
+
+        /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
+        public const int EventMemory = 30;
+        /// La mémoire de l'hôte après une partie : l'ancienne, plus les événements de cette partie (les plus récents à la fin), coupée à « keep ».
+        public static List<string> Remember(IEnumerable<string> before, IEnumerable<string> shown, int keep = EventMemory)
+        {
+            var l = new List<string>(before ?? Enumerable.Empty<string>());
+            foreach (string id in shown ?? Enumerable.Empty<string>()) { l.Remove(id); l.Add(id); }
+            if (l.Count > keep) l.RemoveRange(0, l.Count - keep);
+            return l;
+        }
+
+        private readonly List<string> _eventsShown = new List<string>();
+        /// Les événements du tirage ordinaire sortis dans cette partie, dans l'ordre : l'hôte les garde pour la partie suivante (FlowOptions.RecentEvents).
+        public IReadOnlyList<string> EventsShown => _eventsShown;
 
         private static bool PaysClues(VoteEvent ev) => ev.Options.Any(o => o.Effects.Any(f => f.Op == EvOp.Clue || f.Op == EvOp.ClueOne));
 
@@ -1002,7 +1029,7 @@ namespace Deck.Rules.Flow
                 List<Relic> opened = Run.OpenChest();
                 if (opened != null && opened.Count > 0)
                 {
-                    BeginTreasure("Le coffre", "Le combat gagné laisse un coffre derrière lui. Une relique pour chacun : dites laquelle vous voulez.");
+                    BeginTreasure("Le coffre", "Un coffre. Une relique pour chacun : dites laquelle vous voulez.");
                     Narrate("coffre");
                     _evStage = 2; _chest = opened.Select(r => r.Id).ToList(); _chestWish = Enumerable.Repeat(-2, N).ToArray();
                     Say("evenement", "Un coffre. Chacun dit quelle relique il veut.", 0, -1, "coffre");
@@ -1044,7 +1071,7 @@ namespace Deck.Rules.Flow
             string forced = only;
             if (forced == null && !secret && Opt.UniqueOdds > 0)
             {
-                List<string> waiting = Cat.Events.Keys.Where(id => InDraw(id) && Cat.Events[id].Unique && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
+                List<string> waiting = Cat.Events.Keys.Where(id => InDraw(id) && Fresh(id) && Cat.Events[id].Unique && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (waiting.Count > 0 && Rng.Next(Opt.UniqueOdds) == 0) forced = waiting[Rng.Next(waiting.Count)];
             }
             // une épreuve ne prend jamais la place d'un événement unique pas encore sorti (Le Fez)
@@ -1061,11 +1088,21 @@ namespace Deck.Rules.Flow
             {
                 List<string> pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && Run.CanOffer(Cat.Events[id])).ToList(); }
+                // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus, tous
+                List<string> fresh = pool.Where(Fresh).ToList();
+                if (fresh.Count > 0) pool = fresh;
+                // les complots d'abord (ComplotPercent) : la table doit les croiser
+                if (ComplotPercent > 0)
+                {
+                    List<string> complots = pool.Where(IsComplot).ToList();
+                    if (complots.Count > 0 && complots.Count < pool.Count && Rng.Next(100) < ComplotPercent) pool = complots;
+                }
                 string id2 = pool[Rng.Next(pool.Count)];
                 // les événements uniques (Le Fez) pèsent sur toute la fin de partie : tant qu'ils ne sont pas sortis,
                 // ils ont une chance sur UniqueOdds de passer devant les autres, pour qu'une partie les voie presque toujours
                 if (forced != null) id2 = forced;
                 if (only == null) _usedEvents.Add(id2);
+                if (only == null && !_eventsShown.Contains(id2)) _eventsShown.Add(id2);
                 _ev = Cat.Events[id2];
                 // l'indice de la zone secrète : il tombe au premier mystère du chapitre
                 if (only == null) RevealSecretClue();
@@ -1224,6 +1261,7 @@ namespace Deck.Rules.Flow
                 if (o.SpoiledBy >= 0) Crumb(o.SpoiledBy, CrumbExtraBallot);
                 if (o.CardTier >= 0) _eventCardTier = o.CardTier;
                 PayClues(o);
+                PayTruth(o);   // les Curiosités : la vraie distance jusqu'à la Porte (ArcanaGame.Curios.cs)
                 if (o.CardsFor.Count > 0) _eventCardsFor = o.CardsFor.Distinct().ToList();
                 if (o.Doors != null)
                     // l'écran joue la sortie : chacun ressort par sa porte (a = porte, amount = PV rendus, -1 s'il s'est perdu)
@@ -1496,7 +1534,7 @@ namespace Deck.Rules.Flow
             _trib = new Tribunal(Enumerable.Range(0, N));
             _tribBallot = Enumerable.Repeat(-2, N).ToArray();
             OpenDepositions();
-            Say("tribunal", "Le tribunal. Dans la salle du petit-déjeuner, chacun glisse une fiche sous la porte : un nom, ou rien.");
+            Say("tribunal", "Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.");
             Narrate("tribunal_ouvert");
         }
 
@@ -1916,10 +1954,10 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, dejaVu = l.DejaVu, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, dejaVu = l.DejaVu, fez = Run.Fez == i, bicorne = ChiefForLife == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
-            v.fez = Run.Fez; v.chief = Chief; v.watched = Watched;
+            v.fez = Run.Fez; v.bicorne = ChiefForLife; v.chief = Chief; v.watched = Watched;
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };

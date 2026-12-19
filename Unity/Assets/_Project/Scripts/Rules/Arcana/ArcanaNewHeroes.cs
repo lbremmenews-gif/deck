@@ -83,7 +83,7 @@ namespace Deck.Rules.Arcana
 
             // --- Le souvenir interdit ---
             ArcanaCard bo = Card(c, K, Rarity.Interdit, "interdit", "le_bocal", "Le Bocal", 1, P, Aim.None,
-                "TOUS les héros deviennent Glissant {0}. Toi, tu tournes en rond : tu pioches 3 cartes de moins au prochain tour. Mue.",
+                "TOUS les héros deviennent Glissant {0}. Tu pioches 3 cartes de moins au prochain tour. Mue.",
                 new Fx { Op = Op.Slip, Amount = 2, Sel = Sel.AllHeroes }, F(Op.DrawLessNext, 3, Sel.Self));
             bo.Exhaust = true; bo.UpCost = false;
         }
@@ -141,7 +141,7 @@ namespace Deck.Rules.Arcana
 
             // --- Le souvenir interdit ---
             ArcanaCard la = Card(c, K, Rarity.Interdit, "interdit", "la_laisse", "La Laisse", 1, A, Aim.Enemy,
-                "Mords la cible une fois par carte jouée par toute la table ce tour. Au prochain tour, on te retient : tu as 3 énergie de moins. Mue.",
+                "Mords la cible une fois par carte jouée par la table ce tour. Au prochain tour : 3 énergie de moins. Mue.",
                 new Fx { Op = Op.DogBite, Amount = 0, Scale = Scale.TablePlayed, Per = 1, NoUp = true }, new Fx { Op = Op.EnergyNext, Amount = -3, Sel = Sel.Self, NoUp = true });
             la.Exhaust = true; la.UpCost = false; la.UpKeep = true;   // améliorée : elle ne se Mue plus
         }

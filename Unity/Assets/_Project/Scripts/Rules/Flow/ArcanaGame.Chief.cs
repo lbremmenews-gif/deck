@@ -33,13 +33,18 @@ namespace Deck.Rules.Flow
         /// L'avis « Le Chef de l'étage », lu par toute la table avant la toute première élection (Salem peut le reprendre dans ses bulles).
         public static readonly string[] ChiefRules =
         {
-            "Vous allez élire un Chef, pour tout l'étage : choisissez quelqu'un de confiance.",
-            "Lui seul voit les cases autour de la table. Lui seul touche la boule de voyance, et donne à la table le nombre de pas jusqu'à la Porte.",
-            "Si votre Chef est le possédé, il peut mentir sur ce nombre, et vous perdre.",
-            "Pour changer de Chef : deux Conclaves par étage, que tous voient sur la carte. Un Chef trop lent à toucher la boule ou à donner le nombre est remplacé. Au Carole Hotel, quelqu'un vend sa place, très cher.",
+            "Élisez un Chef pour tout l'étage : quelqu'un de confiance.",
+            "Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.",
+            "S'il est possédé, il peut mentir sur ce nombre.",
+            "Pour le changer : deux Conclaves par étage, visibles sur la carte. Un Chef trop lent est remplacé.",
         };
+        /// La dernière ligne de l'avis quand il n'y a plus de Conclave et que Napoléon vend la place pour toute la partie (19 décembre).
+        public const string ChiefRulesLife = "Un Chef trop lent à toucher la boule ou à donner le nombre est remplacé. Au Carole Hotel, Napoléon vend la place de Chef pour toute la partie, très cher : l'acheteur porte son bicorne.";
+        /// L'avis tel que cette partie le lit.
+        public string[] ChiefRulesNow => Grid != null && Grid.K.Conclaves == 0 && Suite.Open && Suite.ForLife
+            ? new[] { ChiefRules[0], ChiefRules[1], ChiefRules[2], ChiefRulesLife } : ChiefRules;
         /// La règle du Conclave, en une phrase (l'écran d'élection, quand GridV.conclave).
-        public const string ConclaveRules = "On revote pour le Chef de l'étage. Votez pour lui s'il doit rester, pour un autre sinon. À égalité, il reste.";
+        public const string ConclaveRules = "On revote pour le Chef. À égalité, il reste.";
 
         /// Ce qu'on dit après une Porte qui bouge : un Chef par étage relit la boule ; sinon on élit un nouveau Chef.
         public static string ChiefAfterDoor(bool chiefPerFloor) => chiefPerFloor ? "Le Chef relira la boule." : "On élit un nouveau Chef.";
@@ -55,7 +60,7 @@ namespace Deck.Rules.Flow
         {
             if (!ChiefPerFloor || _gChiefExplained || N < 2) return false;
             _gChiefExplained = true;
-            Info("Le Chef de l'étage", ChiefRules, "chef_explique");
+            Info("Le Chef de l'étage", ChiefRulesNow, "chef_explique");
             return true;
         }
 
@@ -63,7 +68,7 @@ namespace Deck.Rules.Flow
         {
             if (!ChiefPerFloor)
                 return Grid.Chief < 0 ? "On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour." : "Le mandat de " + NameOf(Grid.Chief) + " est fini. On élit un nouveau Chef.";
-            return Grid.Chief < 0 ? "On élit le Chef de l'étage, jusqu'à la Porte. Lui seul verra les cases autour et donnera le nombre de pas."
+            return Grid.Chief < 0 ? "On élit le Chef de l'étage, jusqu'à la Porte."
                 : "Nouvel étage : on élit son Chef, jusqu'à la Porte. " + NameOf(Grid.Chief) + " a été Chef de l'étage d'avant : pas tout de suite.";
         }
 
@@ -74,7 +79,7 @@ namespace Deck.Rules.Flow
             Phase = FlowPhase.Election;
             _gConclave = true;
             ResetVotes();
-            Say("conclave", "Le Conclave : la chapelle se ferme à clé, on revote pour le Chef de l'étage. " + NameOf(Grid.Chief) + " reste si vous votez pour lui, ou à égalité.", 0, -1, "conclave");
+            Say("conclave", "Le Conclave : on revote pour le Chef de l'étage. " + NameOf(Grid.Chief) + " reste si vous votez pour lui, ou à égalité.", 0, -1, "conclave");
             Narrate("conclave");
         }
 

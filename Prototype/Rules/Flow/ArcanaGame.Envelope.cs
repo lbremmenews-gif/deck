@@ -8,7 +8,9 @@ namespace Deck.Rules.Flow
     /// « L'enveloppe » du Carole Hotel (idée proposée à Loïc le 13 décembre 2026 au soir ; sa réponse : « aller met ça »).
     ///
     ///   À chaque passage à l'hôtel, chaque joueur peut glisser UNE enveloppe sous la porte d'un autre : 25, 50 ou 100 pièces (EnvelopeAmounts).
-    ///   Les pièces arrivent tout de suite ; celui qui la reçoit l'apprend à l'oreille, sans nom.
+    ///   Les pièces arrivent tout de suite ; celui qui la reçoit l'apprend à l'oreille, sans nom. Loïc, 19 décembre : « je veux que l'argent
+    ///   qu'on puisse se donner au Carole Hotel soit donné immédiatement » : c'était déjà la règle, les textes le disent maintenant en clair
+    ///   (plus de « cette nuit »), et l'écran de celui qui reçoit le montre aussitôt.
     ///   En revenant sur la carte, toute la table lit qui a reçu combien, jamais qui l'a glissée (l'avis « Les enveloppes »).
     ///   Pourquoi ? Aider un ami à payer Napoléon ou le Diable, acheter une voix au Conclave… ou, pour le possédé, couvrir d'or un innocent pour
     ///   qu'on le croie payé par Melchisédech.
@@ -53,8 +55,8 @@ namespace Deck.Rules.Flow
             _envSent[p] = true; _envTo[p] = to; _envAmount[p] = amount; _envGot[to] += amount;
             _gEnvNews = true;
             Envelopes++; EnvelopeGold += amount;
-            Say("enveloppe", "Ton enveloppe glisse sous la porte " + (141 + to) + ", chez " + NameOf(to) + " : " + amount + " pièces. Personne ne saura qu'elle vient de toi.", 1, p, "enveloppe_glissee");
-            Say("enveloppe", "Une enveloppe vient de glisser sous ta porte : " + amount + " pièces. Pas de nom, pas de mot.", 1, to, "enveloppe_recue");
+            Say("enveloppe", "Ton enveloppe glisse sous la porte " + (141 + to) + ", chez " + NameOf(to) + " : " + amount + " pièces, déjà dans sa bourse. Personne ne saura de qui.", 1, p, "enveloppe_glissee");
+            Say("enveloppe", "+" + amount + " pièces dans ta bourse, à l'instant : une enveloppe sous ta porte. Pas de nom.", 1, to, "enveloppe_recue");
             return true;
         }
 
@@ -63,7 +65,7 @@ namespace Deck.Rules.Flow
         {
             if (!_gEnvNews) return false;
             _gEnvNews = false;
-            var lines = new List<string> { "Cette nuit, des enveloppes ont glissé sous les portes du Carole Hotel." };
+            var lines = new List<string> { "Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt." };
             for (int i = 0; i < _envGot.Length && i < N; i++)
                 if (_envGot[i] > 0) lines.Add(NameOf(i) + " a reçu " + _envGot[i] + " pièces.");
             lines.Add("Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.");

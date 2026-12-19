@@ -911,9 +911,14 @@ namespace Deck.Authority
             } },
             new Trigger { id = "coup_d_etat", priority = 3, chance = 100, lines = new[]
             {
-                new Line { id = "coup_d_etat_1", four = false, text = "Une couronne s'achète, au Carole Hotel. Celui qui la porte a payé cher. Demandez-lui pourquoi." },
-                new Line { id = "coup_d_etat_2", four = false, text = "Coup d'État. Le cochon a encaissé. Vous, vous avez un nouveau Chef, et une question." },
+                new Line { id = "coup_d_etat_1", four = false, text = "Un bicorne s'achète, au Carole Hotel. Celui qui le porte a payé cher. Demandez-lui pourquoi." },
+                new Line { id = "coup_d_etat_2", four = false, text = "Coup d'État. Le cochon a encaissé. Vous, vous avez un Chef à vie, et une question." },
                 new Line { id = "coup_d_etat_3", four = false, text = "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit." },
+            } },
+            new Trigger { id = "boule_parle", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "boule_parle_1", four = false, text = "Le Chef à vie se tait. La boule, elle, n'a pas appris à mentir." },
+                new Line { id = "boule_parle_2", four = false, text = "Un bicorne ne tombe pas. Mais la boule parle, quand on la fait attendre." },
             } },
             new Trigger { id = "conteste_menteur", priority = 3, chance = 100, lines = new[]
             {

@@ -210,7 +210,7 @@ namespace Deck.UI
         private string _eyesTopSig = "";
 
         private const string EyesTopText = "Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, "
-            + "l'Œil qui piège sur la carte. Toute la table voit ce que fait un œil, personne ne sait qui l'a ouvert. Démasquer le possédé lui en fait perdre un pour toujours.";
+            + "l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour toujours.";
 
         /// <summary>Pour le test : les yeux dessinés dans la barre du haut (« ouvert », « ferme », « perdu », dans l'ordre), vide sans les yeux.</summary>
         public string DebugTopEyes = "";
@@ -253,7 +253,7 @@ namespace Deck.UI
                 {
                     Place(door.rectTransform, 596f, 32f, 42f, 42f);
                     TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une fois dans la partie. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
-                        + "Pendant le vote de direction, la Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. "
+                        + "Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. "
                         + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
                     DebugTopDoor = left ? "encore" : "fait";
                 }
@@ -344,6 +344,7 @@ namespace Deck.UI
                 sb.Append('|');
             }
             sb.Append("fez").Append(f != null ? f.fez : -1);
+            sb.Append("bic").Append(f != null ? f.bicorne : -1);
             string sig = sb.ToString();
             if (sig == _othersSig) return;
             _othersSig = sig;
@@ -356,7 +357,7 @@ namespace Deck.UI
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
-                if (SeatHasFez(r.cls)) FezBadge(_others, 36, y, 40, false);
+                HatBadge(_others, r.cls, 36, y, 40, false);
                 // épingles de soupçon sur le portrait ; clic droit : j'épingle (ou retire) le mien
                 PinsOn(_others, f, r.seat.player, 52f, y - 14f, 18f);
                 if (f != null && f.clues) { int pl = r.seat.player; RightClick(sign, () => TogglePin(pl)); }

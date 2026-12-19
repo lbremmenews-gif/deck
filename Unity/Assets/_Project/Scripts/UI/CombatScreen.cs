@@ -713,6 +713,7 @@ namespace Deck.UI
         private void SyncUnits(PlayerView v, bool animate)
         {
             _fezSeat = v.hasFlow && v.flow != null ? v.flow.fez : -1;
+            _bicorneSeat = v.hasFlow && v.flow != null ? v.flow.bicorne : -1;
             _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
             _robotLimbs.Clear();
             if (v.hasFlow && v.flow != null) foreach (Deck.Rules.Flow.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
@@ -816,6 +817,8 @@ namespace Deck.UI
             string key = kind + ":" + u.id + ":" + u.name;
             bool fezOn = WearsFez(u, kind);
             if (fezOn) key += ":fez";
+            bool bicorneOn = WearsBicorne(u, kind);
+            if (bicorneOn) key += ":bicorne";
             // enlevé par l'ovni : sa carte montre le membre robot (planche flip_<classe>_robot<membre>)
             int robot = kind == "h" && _robotLimbs.TryGetValue(u.playerId, out int limb) ? limb : -1;
             if (robot >= 0) key += ":robot" + robot;
@@ -874,7 +877,9 @@ namespace Deck.UI
                 uw.card = cr.gameObject.AddComponent<RawImage>();
                 uw.card.raycastTarget = false;
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
-                if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
+                Texture2D bv = bicorneOn && flip != null ? BicorneVariant(flip) : null;
+                if (bv != null) { flip = bv; DebugBicorneCards++; }
+                else if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
                 else if (robot >= 0 && flip != null) { Texture2D rv = RobotVariant(flip, robot); if (rv != null) { flip = rv; DebugRobotCards++; } }
                 else if (fused.Length > 0) { Texture2D fv = FusedSheet(fused); if (fv != null) { flip = fv; DebugFusedSheet = fv.name; } }
                 // la Révélation : la forme démoniaque du héros révélé, à la place du portrait de Melchisédech

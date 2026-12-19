@@ -4343,20 +4343,20 @@
    "id": "coup_d_etat",
    "priorite": 3,
    "chance": 100,
-   "quand": "En revenant sur la carte après le Carole Hotel : quelqu'un a acheté la place de Chef à Napoléon, dans la Suite présidentielle. Sous-titre seul.",
+   "quand": "En revenant sur la carte après le Carole Hotel : quelqu'un a acheté la place de Chef à Napoléon, pour toute la partie (Chef à vie, il porte le bicorne). Sous-titre seul.",
    "sous_titre_seul": true,
    "repliques": [
     {
      "id": "coup_d_etat_1",
-     "texte": "Une couronne s'achète, au Carole Hotel. Celui qui la porte a payé cher. Demandez-lui pourquoi.",
-     "diction": "Une couronne s'achète, au Carole Hotel. Celui qui la porte a payé cher. Demandez-lui pourquoi.",
+     "texte": "Un bicorne s'achète, au Carole Hotel. Celui qui le porte a payé cher. Demandez-lui pourquoi.",
+     "diction": "Un bicorne s'achète, au Carole Hotel. Celui qui le porte a payé cher. Demandez-lui pourquoi.",
      "malaise": false,
      "table_de_quatre": false
     },
     {
      "id": "coup_d_etat_2",
-     "texte": "Coup d'État. Le cochon a encaissé. Vous, vous avez un nouveau Chef, et une question.",
-     "diction": "Coup d'État. Le cochon a encaissé. Vous, vous avez un nouveau Chef, et une question.",
+     "texte": "Coup d'État. Le cochon a encaissé. Vous, vous avez un Chef à vie, et une question.",
+     "diction": "Coup d'État. Le cochon a encaissé. Vous, vous avez un Chef à vie, et une question.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -4364,6 +4364,29 @@
      "id": "coup_d_etat_3",
      "texte": "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit.",
      "diction": "On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "boule_parle",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Le Chef à vie (celui qui a payé Napoléon) a trop tardé à toucher la boule ou à donner le nombre de pas : la boule dit elle-même à la table ce qu'elle montrait. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "boule_parle_1",
+     "texte": "Le Chef à vie se tait. La boule, elle, n'a pas appris à mentir.",
+     "diction": "Le Chef à vie se tait. La boule, elle, n'a pas appris à mentir.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "boule_parle_2",
+     "texte": "Un bicorne ne tombe pas. Mais la boule parle, quand on la fait attendre.",
+     "diction": "Un bicorne ne tombe pas. Mais la boule parle, quand on la fait attendre.",
      "malaise": false,
      "table_de_quatre": false
     }

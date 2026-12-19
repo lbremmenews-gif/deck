@@ -1,0 +1,285 @@
+{
+ "id": "karaoke",
+ "layout": "heros",
+ "decor": "scene_karaoke",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_rose"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 250,
+   "y": 357,
+   "w": 460,
+   "h": 230,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 0.7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_karaoke_ampoules_0",
+    "scene_karaoke_ampoules_1"
+   ],
+   "durees": [
+    0.6,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1210,
+   "y": 55,
+   "w": 1420,
+   "h": 70,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_karaoke_eclats_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1190,
+   "y": 510,
+   "w": 1420,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 9,
+   "bx": 60,
+   "alphaMin": 0.4,
+   "alphaT": 2.3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_karaoke_eclats_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1190,
+   "y": 510,
+   "w": 1420,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 7,
+   "bx": -50,
+   "alphaMin": 0.3,
+   "alphaT": 3.1,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_blanc"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1680,
+   "y": 218,
+   "w": 260,
+   "h": 260,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 1.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_karaoke_bille"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 107,
+   "y": 489,
+   "w": 22,
+   "h": 22,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -8,
+   "bobT": 4,
+   "bx": 96,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_karaoke_micro"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 445,
+   "y": 555,
+   "w": 90,
+   "h": 230,
+   "px": 0.5,
+   "py": 1,
+   "rot": 1.2,
+   "rotT": 5,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 444,
+   "y": 484,
+   "w": 160,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 2.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_karaoke_note_0",
+    "scene_karaoke_note_1",
+    ""
+   ],
+   "durees": [
+    0.7,
+    0.7,
+    2.2
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 355,
+   "y": 550,
+   "w": 50,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -10,
+   "bobT": 2,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 1.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    10.8
+   ],
+   "sons": [
+    "flute",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    16.8
+   ],
+   "sons": [
+    "verre",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 6,
+   "devant": false
+  }
+ ]
+}
