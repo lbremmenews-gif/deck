@@ -24,9 +24,10 @@ namespace Deck.Rules.Tests
         }
 
         /// skipChief : l'avis « Le Chef de l'étage » (avant la toute première élection d'un Chef par étage) est lu tout de suite par chacun.
-        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4, bool skipChief = true)
+        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4, bool skipChief = true, bool softBlows = false)
         {
-            var g = new ArcanaGame(ArcanaContent.Build(), seed, opt ?? FlowOptions.GrandMap());
+            // softBlows : voir FlowTests.SoftBlows (coups des anges d'avant le 19 décembre, pour les essais qui ont besoin d'aller loin)
+            var g = new ArcanaGame(softBlows ? Deck.FlowTests.FlowTests.SoftBlows() : ArcanaContent.Build(), seed, opt ?? FlowOptions.GrandMap());
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
             g.AutoBags();
@@ -79,7 +80,7 @@ namespace Deck.Rules.Tests
             int table = 0, final = 0;
             for (ulong seed = 1; seed <= 16; seed++)
             {
-                ArcanaGame g = NewGame(seed);
+                ArcanaGame g = NewGame(seed, softBlows: true);
                 bool sawFinal = false;
                 Play(g, seed, null, x => { if (x.Final) sawFinal = true; });
                 Assert.Equal(FlowPhase.Over, g.Phase);

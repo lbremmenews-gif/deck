@@ -14,9 +14,19 @@ namespace Deck.FlowTests
     {
         private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
 
-        private static ArcanaGame NewGame(ulong seed, FlowOptions opt, int players = 4)
+        /// Catalogue aux coups d'avant le 19 décembre. Depuis, les anges frappent deux fois plus fort (Balance.FoeDamagePercent 200,
+        /// demande de Loïc, sans mesure d'équilibre) et une table de robots tombe trop tôt pour les essais qui ont besoin d'une partie
+        /// qui va loin (combat final, deuxième chapitre, deux mystères) : ceux-là vérifient le déroulé, pas la difficulté.
+        internal static ArcanaCatalog SoftBlows()
         {
-            var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+            ArcanaCatalog c = ArcanaContent.Build();
+            c.Balance.FoeDamagePercent = 100;
+            return c;
+        }
+
+        private static ArcanaGame NewGame(ulong seed, FlowOptions opt, int players = 4, bool softBlows = false)
+        {
+            var g = new ArcanaGame(softBlows ? SoftBlows() : ArcanaContent.Build(), seed, opt);
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
             g.AutoBags();   // le Bagage a ses propres tests (DeckFlowTests) : ici la partie commence sur la carte
@@ -141,7 +151,7 @@ namespace Deck.FlowTests
             bool reached = false;
             for (ulong seed = 1; seed <= 12 && !reached; seed++)
             {
-                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                ArcanaGame g = NewGame(seed, FlowOptions.Short(), softBlows: true);
                 Assert.True(g.Apply(FlowIntent.Draw(0, new[] { 7, 7, 90, 90 })));
                 bool botDrew = false;
                 PlayOut(g, seed, x =>
@@ -166,7 +176,7 @@ namespace Deck.FlowTests
             int seen = 0, games = 60, eligible = 0;
             for (ulong seed = 1; seed <= (ulong)games; seed++)
             {
-                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                ArcanaGame g = NewGame(seed, FlowOptions.Short(), softBlows: true);
                 int offered = 0; bool wasFez = false; int wearer = -1; int mysteries = 0; string lastEvt = null;
                 var whispers = new List<FlowEvent>();
                 PlayOut(g, seed, x =>
@@ -294,7 +304,7 @@ namespace Deck.FlowTests
             bool seen = false;
             for (ulong seed = 1; seed <= 40 && !seen; seed++)
             {
-                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                ArcanaGame g = NewGame(seed, FlowOptions.Short(), softBlows: true);
                 PlayOut(g, seed, game =>
                 {
                     if (!game.Final || game.Phase != FlowPhase.Combat) return;

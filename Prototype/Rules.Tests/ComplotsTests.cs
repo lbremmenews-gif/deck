@@ -111,7 +111,7 @@ namespace Deck.Rules.Tests
             {
                 // le Jugement vit sans le tribunal de fin d'étage (qui le remplace depuis le 14 décembre)
                 FlowOptions o = FlowOptions.GrandMap(); o.Map.TribunalEveryFloor = false;
-                ArcanaGame g = GridFlowTests.NewGame(seed, o);
+                ArcanaGame g = GridFlowTests.NewGame(seed, o, softBlows: true);
                 g.Run.BackroomsDue = false;
                 var floors = new List<int>(); bool was = false;
                 GridFlowTests.Play(g, seed, null, x =>

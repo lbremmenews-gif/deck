@@ -283,7 +283,7 @@ namespace Deck.FlowTests
             for (ulong seed = 1; seed <= 6; seed++)
             {
                 FlowOptions opt = FlowOptions.Short();
-                var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+                var g = new ArcanaGame(FlowTests.SoftBlows(), seed, opt);   // coups d'avant le 19 décembre : la table doit vivre jusqu'au tribunal
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
                 g.Start();
                 var rng = new Rng(seed * 31 + 5);
