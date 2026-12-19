@@ -23,7 +23,7 @@ namespace Deck.Rules.Flow
     ///     le Fez ») : SuiteRules.ForLife. L'acheteur est CHEF À VIE (ArcanaGame.ChiefForLife) : plus d'élection aux étages suivants, plus de
     ///     Chef remplacé pour lenteur (la boule parle à sa place, et dit vrai), et Napoléon n'a plus rien à vendre de toute la partie.
     ///     Il lui pose son bicorne sur la tête : SeatV.bicorne et FlowView.bicorne, vus de tous jusqu'à la fin, comme le Fez.
-    ///     Les Conclaves n'existent plus : leurs cases sont devenues les Curiosités (ArcanaGame.Curios.cs).
+    ///     Dès l'achat, plus de Conclave (CloseConclaves) : leurs cases deviennent des Curiosités (ArcanaGame.Curios.cs).
     ///   Le Chef déchu touche un parachute doré (Share pièces) et l'apprend tout de suite, à l'oreille.
     ///   Toute la table l'apprend en revenant sur la carte, avec le nom de l'acheteur (le Chef se voit toujours) : l'avis « Coup d'État ».
     ///     Pourquoi payer si cher pour lire une boule ? À la table d'en juger : un loyal qui chasse un Chef douteux, ou le possédé qui veut la boule.
@@ -104,7 +104,7 @@ namespace Deck.Rules.Flow
             Run.Party[old].Gold += Suite.Share;
             Grid.Appoint(p); Chief = p;
             _suiteSold = true; _suiteBuyer = p; _suiteDeposed = old;
-            if (Suite.ForLife) ChiefForLife = p;
+            if (Suite.ForLife) { ChiefForLife = p; CloseConclaves(); }
             _gSuiteNews = true;
             SuiteSales++;
             if (p == Run.Possessed) SuitePossessedBuys++;
