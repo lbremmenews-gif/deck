@@ -4708,13 +4708,13 @@ namespace Deck.UI
             _deathP = false;
             Coroutine dw = StartCoroutine(WatchDeathP());
             var seeds2 = new Queue<int>(new[] { 3, 5, 11, 13, 21, 29, 34, 42 });
-            while (seeds2.Count > 0 && !(realAssault && death && shadowShot && pvCols))
+            while (seeds2.Count > 0 && !(realAssault && death && shadowShot && pvCols && _grownShot))
             {
                 int seed = seeds2.Dequeue();
                 _c.NewGame(seed);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 Debug.Log("[CLIC] lot P : partie courte, graine " + seed);
-                for (int fight = 0; fight < 6 && !(realAssault && death && shadowShot && pvCols); fight++)
+                for (int fight = 0; fight < 6 && !(realAssault && death && shadowShot && pvCols && _grownShot); fight++)
                 {
                     if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive), 6000)) break;
                     Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
@@ -4736,8 +4736,11 @@ namespace Deck.UI
                             yield return new WaitForSecondsRealtime(1.2f);
                             Check(Screen.DebugGrownFaces > 0, "une carte qui a grossi en main écrit son chiffre du moment en vert (« " + gc.textBase + " » devenu « " + gc.text + " », " + Screen.DebugGrownFaces + " face(s))");
                             Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                            SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
+                            // la carte se lit quand on la survole : on la lève pour la capture (le chiffre vert est dans son texte)
+                            int gi = pv.flow.combat.hand.IndexOf(gc);
+                            Screen.DebugHover(gi); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseShare();
                             yield return Shot(LotODir + "unity_carte_grossie.png");
+                            Screen.DebugHover(-1);
                             _grownShot = true;
                         }
                         if (!shadowShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.shadowText)))
@@ -6835,8 +6838,13 @@ namespace Deck.UI
                 {
                     float tf = Time.realtimeSinceStartup; while (!FilmPlayer.Playing && Time.realtimeSinceStartup - tf < 4f) yield return null;
                     Check(FilmPlayer.Playing && Screen.DebugDoorFilm.StartsWith("porte_"), "lot YX : le film de la Porte part pour de vrai (« " + Screen.DebugDoorFilm + " », " + Screen.DebugDoorFilms + " film(s), en cours " + FilmPlayer.Playing + ")");
-                    yield return new WaitForSecondsRealtime(2.6f); yield return Shot(dir + "unity_yeux_03f_film_porte.png");
-                    yield return new WaitForSecondsRealtime(2.4f); yield return Shot(dir + "unity_yeux_03g_film_porte_fin.png");
+                    // le film a sa propre toile, au-dessus de la caméra des captures : on photographie la fenêtre du jeu elle-même
+                    foreach (var (wait, tag) in new[] { (1.4f, "f_film_porte_oeil"), (1.3f, "g_film_porte_arrachee"), (2.4f, "h_film_porte_poteau") })
+                    {
+                        yield return new WaitForSecondsRealtime(wait); yield return new WaitForEndOfFrame();
+                        Texture2D ftex = ScreenCapture.CaptureScreenshotAsTexture();
+                        SaveBytes(Path.Combine(_dir, dir + "unity_yeux_03" + tag + ".png"), ftex.EncodeToPNG()); Destroy(ftex);
+                    }
                     for (float w = 0f; FilmPlayer.Playing && w < 12f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                     Check(!FilmPlayer.Playing, "lot YX : le film de la Porte finit seul");
                 }
