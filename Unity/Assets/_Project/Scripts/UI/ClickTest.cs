@@ -5718,7 +5718,36 @@ namespace Deck.UI
             }
             else if (loyalSeed >= 0) yield return BeauSafe("le début sans films", DebutSansFilms(me, loyalSeed));
             _c.Ui.SkipCinematic(); FilmPlayer.Stop();
+            yield return BeauSafe("l'entracte et l'appui long", EntracteHold(me));
             _beau = null; _parkPointer = park; ArcanaAuthority.GrandMapMode = grand; _c.fullGame = full;
+        }
+
+        /// <summary>L'entracte de l'ange aux yeux : un clic bref ne le passe plus, le clic tenu deux secondes le passe (19 décembre).</summary>
+        private IEnumerator EntracteHold(int me)
+        {
+            var v = View(me);
+            if (v == null || v.monsters == null) { Debug.Log("[CLIC] DEBUT : pas de vue pour l'entracte"); yield break; }
+            if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
+            yield return Frames(2);
+            _c.Ui.PlayEntracte(v);
+            var e = _c.Ui.Entracte;
+            if (e == null) { Debug.Log("[CLIC] DEBUT : pas d'entracte (pièces absentes)"); yield break; }
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Click(new Vector2(960f, 300f));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(_c.Ui.Entracte == e, "lot DEBUT : un clic bref ne passe pas l'entracte");
+            float h0 = Time.realtimeSinceStartup; bool ringShot = false; float ringMid = -1f;
+            SendMouse(new Vector2(960f, 300f), true, false);
+            while (_c.Ui.Entracte == e && Time.realtimeSinceStartup - h0 < 3.4f)
+            {
+                if (!ringShot && Time.realtimeSinceStartup - h0 >= 1.1f) { ringShot = true; ringMid = SkipHold.LastProgress; yield return Shot("debut_5_entracte_rond.jpg", false); }
+                else yield return null;
+            }
+            float held = Time.realtimeSinceStartup - h0;
+            SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
+            Check(_c.Ui.Entracte == null && held >= SkipHold.Seconds - 0.2f && held <= SkipHold.Seconds + 0.8f && ringMid > 0.35f && ringMid < 0.85f,
+                "lot DEBUT : clic tenu, l'entracte passe au bout de deux secondes (" + held.ToString("0.00") + " s, rond à mi-chemin " + ringMid.ToString("0.00") + ")");
+            if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
         }
 
         private IEnumerator DebutFilms(int me, int seed, bool possessed)
@@ -5736,7 +5765,26 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(3f);
             Check(FilmPlayer.Playing && FilmPlayer.Current.StartsWith("intro_") && !_c.Ui.CinematicPlaying && !_c.Ui.DebugRoleShown, "lot DEBUT (" + who + ") : après 3 s l'intro tourne toujours, seule — " + DebutState());
             if (!possessed) yield return Shot("debut_1_intro.jpg", false);
-            _c.Ui.SkipCinematic();
+            if (possessed)
+            {
+                // demande du 19 décembre : Espace tapé ne passe plus l'intro, Espace tenu deux secondes la passe
+                yield return Key(UnityEngine.InputSystem.Key.Space);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(FilmPlayer.Playing && FilmPlayer.Hushing, "lot DEBUT (possédé) : Espace tapé ne passe pas l'intro — " + DebutState());
+                float h0 = Time.realtimeSinceStartup; bool ringShot = false; float ringMid = -1f;
+                InputSystem.QueueStateEvent(_kb, new KeyboardState(UnityEngine.InputSystem.Key.Space));
+                while (FilmPlayer.Hushing && Time.realtimeSinceStartup - h0 < 4f)
+                {
+                    if (!ringShot && Time.realtimeSinceStartup - h0 >= 1.1f) { ringShot = true; ringMid = SkipHold.LastProgress; yield return WindowShot("../debut/unity_intro_passer_rond.png"); }
+                    else yield return null;
+                }
+                float held = Time.realtimeSinceStartup - h0;
+                InputSystem.QueueStateEvent(_kb, new KeyboardState()); yield return Frames(2);
+                Check(!FilmPlayer.Hushing && held >= SkipHold.Seconds - 0.2f && held <= SkipHold.Seconds + 0.8f && ringMid > 0.35f && ringMid < 0.85f,
+                    "lot DEBUT (possédé) : Espace tenu, l'intro passe au bout de deux secondes (" + held.ToString("0.00") + " s, rond à mi-chemin " + ringMid.ToString("0.00") + ") — " + DebutState());
+                if (FilmPlayer.Playing && FilmPlayer.Hushing) _c.Ui.SkipCinematic();
+            }
+            else _c.Ui.SkipCinematic();
             // c) la cinématique de la possession prend la suite dans la seconde
             w = 0f;
             while (!(_c.Ui.CinematicPlaying && !FilmPlayer.Playing) && w < 1f) { yield return new WaitForSecondsRealtime(0.05f); w += 0.05f; }
@@ -5746,7 +5794,25 @@ namespace Deck.UI
             Check(_c.Ui.CinematicPlaying && !_c.Ui.DebugRoleShown, "lot DEBUT (" + who + ") : à 3 s la cinématique tourne encore, sans le rôle — " + DebutState());
             if (!possessed) yield return Shot("debut_2_possession.jpg", false);
             // d) elle finit seule (joueur loyal) ou on la passe à 4 s (possédé)
-            if (possessed) { yield return new WaitForSecondsRealtime(1f); _c.Ui.SkipCinematic(); }
+            if (possessed)
+            {
+                // un clic bref ne la passe plus ; le clic tenu deux secondes la passe, et le rond se remplit
+                yield return Click(new Vector2(960f, 300f));
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(_c.Ui.CinematicPlaying, "lot DEBUT (possédé) : un clic bref ne passe pas la cinématique de la possession — " + DebutState());
+                float h0 = Time.realtimeSinceStartup; bool ringShot = false; float ringMid = -1f;
+                SendMouse(new Vector2(960f, 300f), true, false);
+                while (_c.Ui.CinematicPlaying && Time.realtimeSinceStartup - h0 < 4f)
+                {
+                    if (!ringShot && Time.realtimeSinceStartup - h0 >= 1.1f) { ringShot = true; ringMid = SkipHold.LastProgress; yield return Shot("debut_2b_possession_rond.jpg", false); }
+                    else yield return null;
+                }
+                float held = Time.realtimeSinceStartup - h0;
+                SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
+                Check(!_c.Ui.CinematicPlaying && held >= SkipHold.Seconds - 0.2f && held <= SkipHold.Seconds + 0.8f && ringMid > 0.35f && ringMid < 0.85f,
+                    "lot DEBUT (possédé) : clic tenu, la cinématique passe au bout de deux secondes (" + held.ToString("0.00") + " s, rond à mi-chemin " + ringMid.ToString("0.00") + ") — " + DebutState());
+                if (_c.Ui.CinematicPlaying) _c.Ui.SkipCinematic();
+            }
             else for (w = 0f; _c.Ui.CinematicPlaying && w < 12f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
             yield return new WaitForSecondsRealtime(0.6f);
             Check(!_c.Ui.CinematicPlaying && !FilmPlayer.Playing, "lot DEBUT (" + who + ") : la cinématique est finie, aucun film — " + DebutState());
