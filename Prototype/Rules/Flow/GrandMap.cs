@@ -90,7 +90,7 @@ namespace Deck.Rules.Flow
             var k = (GrandMapRules)MemberwiseClone();
             bool last = floor >= Floors - 1;
             k.SeeHotels = true; k.SeeGardiens = false; k.SeeChrist = false;
-            k.CombatPercent = 75; k.EventPercent = 15;
+            k.CombatPercent = FloorCombatPercent; k.EventPercent = FloorEventPercent;
             // Étages de 7 sur 7 (Loïc, 9 décembre : « les maps de 5x5 sont trop petites »). La Porte reste assez près du centre
             // pour que la partie ne s'allonge pas : la place en plus sert à explorer (Carole Hotel, coffres), pas à marcher plus.
             // Le dernier étage a ses propres chiffres (FinalN et la suite), deux fois plus petit depuis le 12 décembre.
@@ -100,6 +100,13 @@ namespace Deck.Rules.Flow
             return k;
         }
         public int CombatPercent = 58, EventPercent = 27, ElitePercent = 15;
+        /// Sur les étages : la part des cases ordinaires qui sont des combats et des mystères (le reste : des nuées vides).
+        /// Les mystères étaient à 15 % : une partie n'en croisait que 3, presque tous pris par les rendez-vous fixes (Carte au trésor,
+        /// Longue-Vue, Le Fez), et il sortait moins d'un événement ordinaire par partie sur la quarantaine du jeu
+        /// (retour de Loïc du 19 décembre : « j'ai l'impression de toujours voir les mêmes events »).
+        /// Depuis : 30 % de mystères et 70 % de combats (plus de nuées vides), la Longue-Vue un mystère sur 8 au lieu de 4. Robots, « evenements 40 10 » :
+        /// 2,25 événements ordinaires par partie au lieu de 0,57, autant de combats (15,9), la table gagne toujours 34 à 38 %.
+        public int FloorCombatPercent = 70, FloorEventPercent = 30;
         /// Ce que la table voit de loin dès le départ. Décision de Loïc du 9 décembre, 8 h 46 : « Seules les cartes Carole Hotel pour se
         /// soigner sont visibles par l'ensemble des joueurs » (ils ont ainsi envie d'explorer vers les Hôtels, la vie étant rare).
         /// Gardiens et Christ ne se voient plus de loin ; le possédé, lui, voit tout.

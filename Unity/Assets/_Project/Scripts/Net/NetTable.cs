@@ -368,6 +368,7 @@ namespace Deck.Net
             // essais en ligne seulement : « -deck-possede 1 » donne la possession à ce siège (pour voir les sabotages joués à la souris par l'invité)
             var cmd = Environment.GetCommandLineArgs(); int forced = -1;
             for (int i = 0; i + 1 < cmd.Length; i++) if (cmd[i] == "-deck-possede") int.TryParse(cmd[i + 1], out forced);
+            Deck.UI.EventMemory.Arm();   // les événements vus aux parties d'avant ne ressortent pas tout de suite
             _auth = ArcanaAuthority.NewGame(seed, classes, names, FullGame, forced);
             _auth.Lecteur.Frequency = Mathf.Clamp(PlayerPrefs.GetInt("lecteur_frequence", 2), 0, 2); // réglage du menu de l'hôte (SoundSettings)
             _clientToPlayer.Clear();

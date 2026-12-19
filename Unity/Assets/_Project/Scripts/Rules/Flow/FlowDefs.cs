@@ -139,6 +139,9 @@ namespace Deck.Rules.Flow
         public int StartGold = 30;
         /// Graduation de la jauge publique de Dîme (elle n'a pas de plafond dans les règles : la vue l'agrandit si elle déborde).
         public int DimeMax = 36;
+        /// Les événements vus aux parties d'avant (les plus récents à la fin), tenus par l'hôte d'une partie à l'autre (retour de Loïc du
+        /// 19 décembre : « j'ai l'impression de toujours voir les mêmes events »). Tant qu'il en reste d'autres, le tirage ne les ressort pas.
+        public List<string> RecentEvents = new List<string>();
         /// Un événement unique pas encore sorti (Le Fez) a une chance sur UniqueOdds de passer devant le tirage ordinaire. 0 : tirage ordinaire seulement.
         public int UniqueOdds = 3;
         /// Les indices : épreuves, miettes, Veillée et dépositions avant le tribunal. Faux : la partie se joue comme avant.
