@@ -738,6 +738,8 @@ namespace Deck.Rules.Flow
         public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat (nightly faux) dit toujours vrai.
         public string trap = "";          // possédé seulement, sur ses pistes : ce que dira la version piégée s'il la montre (Share ou Depose avec c = 1). Vide : rien à falsifier.
         public int trapFight;             // le n° du combat dont parle la version piégée (0 si trap est vide)
+        public List<int> shownTo = new List<int>();       // dans mon carnet : les joueurs à qui j'ai déjà montré cette fiche (la leur remontrer est refusé)
+        public List<int> trapShownTo = new List<int>();   // possédé seulement : ceux à qui j'ai montré sa version piégée
     }
 
     /// Une ligne du tableau d'enquête : ce que la table dit d'un joueur (épingles) et ce que mon carnet en dit.

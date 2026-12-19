@@ -80,10 +80,40 @@ namespace Deck.Rules.Tests
                     Assert.Contains(ev, e => e.forPlayer == to && e.kind == "partage" && e.key == "partage" && e.text == "J" + (poss + 1) + " te montre une fiche.");
                     Assert.Contains(ev, e => e.forPlayer == poss && e.key == "partage_piege" && e.text.Contains(mine.trap));
                     Assert.DoesNotContain(ev, e => e.forPlayer != poss && (e.key == "partage_piege" || e.text.Contains("piég")));
+                    // pas deux fois le même piège au même joueur ; la vraie, elle, peut encore lui être montrée (une fois)
+                    Assert.Contains(to, g.ViewFor(poss).fiches[mine.index].trapShownTo);
+                    if (Shares(g, poss) > 0)
+                    {
+                        Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Share, mine.index, to, ArcanaGame.ShareTrapped)));
+                        Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Share, mine.index, to)));
+                        Assert.Contains(to, g.ViewFor(poss).fiches[mine.index].shownTo);
+                    }
+                    Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Share, mine.index, to)));
                     done++;
                 }
                 Assert.True(done > 0, "Aucune partie où le possédé tient une piste à piéger");
             });
+        }
+
+        [Fact]
+        public void Personne_ne_recoit_deux_fois_la_meme_fiche_du_meme_joueur()
+        {
+            // Vu sur le PC le 19 décembre (graine 31) : le robot du Serpent montrait deux fois la même fiche au même joueur.
+            int shown = 0;
+            foreach (ulong seed in new ulong[] { 31, 2, 5 })
+            {
+                ArcanaGame g = Weak(seed);
+                GridFlowTests.Play(g, seed, null, x =>
+                {
+                    for (int p = 0; p < 4; p++)
+                    {
+                        var got = x.ViewFor(p).fiches.Where(f => f.from >= 0).Select(f => f.from + "|" + f.text).ToList();
+                        Assert.Equal(got.Count, got.Distinct().Count());
+                    }
+                }, 600000);
+                shown += g.FichesShown;
+            }
+            Assert.True(shown > 10, "Les robots n'ont presque rien montré (" + shown + ")");
         }
 
         [Fact]
