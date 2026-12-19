@@ -194,6 +194,7 @@ namespace Deck.UI
                 if (lots.Contains("CF")) yield return LotChef(me);
                 if (lots.Contains("TC")) yield return LotTranche(me);
                 if (lots.Contains("FP")) yield return LotFichePiegee(me);
+                if (lots.Contains("FR")) yield return LotFiolesRevele(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -3418,6 +3419,104 @@ namespace Deck.UI
                 else idle += 0.2f;
                 yield return new WaitForSecondsRealtime(0.2f);
             }
+        }
+
+        /// <summary>
+        /// Lot FR (sur demande : « -deck-click-lots FR »). Loïc, 18 décembre, en jouant la bêta 7 : « on n'arrive pas à jouer certains items
+        /// contre les joueurs révélés » (il ne sait plus lesquels). Dans le duel de la Révélation, de vrais clics : un héros loyal lance
+        /// une fiole sur le révélé, en boit une, en débouche une ; puis le révélé fait de même sur l'ombre d'un héros. Et la bandelette
+        /// du révélé ne passe pas sur ses fioles pendues. Captures fioles/unity_fioles_duel_*.png.
+        /// </summary>
+        private IEnumerator LotFiolesRevele(int me)
+        {
+            const string dir = "../fioles/";
+            bool bots = _c.botsForOtherSeats, grand = ArcanaAuthority.GrandMapMode, botsReveal = Deck.Rules.Flow.ArcanaGame.BotsReveal;
+            ArcanaAuthority.GrandMapMode = true;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = false;
+            bool done = false;
+            for (int seed = 1; seed <= 30 && !done; seed++)
+            {
+                _c.botsForOtherSeats = bots;
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                bool can = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal), 8000) && !View(poss).over;
+                if (!can) { Debug.Log("[CLIC] lot FR : graine " + seed + ", pas de Révélation possible : graine suivante"); continue; }
+                int loyal = _c.Authority.Players.First(p => p != poss);
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                for (float w = 0f; (Screen.DebugAbductionOpen || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                _c.botsForOtherSeats = false;
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.8f);
+                Deck.Rules.Flow.ArcanaGame game = _c.Authority.Game;
+                if (!View(poss).flow.grid.revelation || game.Duel == null) { Debug.Log("[CLIC] lot FR : graine " + seed + ", la Révélation n'est pas partie : graine suivante"); continue; }
+                done = true;
+                Settle(); yield return new WaitForSecondsRealtime(4.5f); // le bandeau de la Révélation
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+                // les poches, posées par l'essai : à lancer, à lancer, à boire chez le héros loyal ; à lancer, à boire, sans cible chez le révélé
+                var cat = game.Run.Catalog;
+                int loyalHero = View(loyal).flow.combat.myHero;
+                var lh = game.Duel.Table.Hero(loyalHero);
+                lh.Fioles.Clear(); foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" }) lh.Fioles.Add(cat.Fioles[id]);
+                game.Duel.Rogue.Fioles.Clear(); foreach (string id in new[] { "vinaigre", "eau_benite", "encens_liquide" }) game.Duel.Rogue.Fioles.Add(cat.Fioles[id]);
+
+                // ---- 1. la table : un héros loyal contre le révélé
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Check(!View(loyal).flow.combat.announcing && View(loyal).flow.combat.duel, "lot FR : le duel a commencé, c'est le tour de la table (graine " + seed + ", possédé " + poss + ", héros loyal " + loyal + ")");
+                SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(dir + "unity_fioles_duel_table.png");
+                foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" })
+                    yield return FioleInDuel(loyal, id, "la table", dir + "unity_fioles_duel_table_" + id + ".png");
+
+                // ---- 2. le révélé : la table finit son tour, il joue
+                foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.SubmitAs(PlayerIntent.Of(p, IntentKind.EndTurn));
+                for (float w = 0f; View(poss).flow.combat.announcing && w < 6f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Check(!View(poss).flow.combat.announcing, "lot FR : c'est le tour du révélé");
+                SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                Rect rack = Screen.DebugRackRect(), cap = Screen.DebugDuelCapRect();
+                Check(rack.width > 0f && (cap.width <= 0f || !cap.Overlaps(rack)), "lot FR : chez le révélé, la bandelette de consigne ne passe pas sur ses fioles (fioles " + rack + ", bandelette " + cap + ")");
+                yield return Shot(dir + "unity_fioles_duel_revele.png");
+                foreach (string id in new[] { "vinaigre", "eau_benite", "encens_liquide" })
+                    yield return FioleInDuel(poss, id, "le révélé", dir + "unity_fioles_duel_revele_" + id + ".png");
+            }
+            Check(done, "lot FR : un duel de la Révélation a pu être joué");
+            _c.botsForOtherSeats = bots; ArcanaAuthority.GrandMapMode = grand; Deck.Rules.Flow.ArcanaGame.BotsReveal = botsReveal;
+            _c.SelectSeat(me);
+        }
+
+        /// <summary>Lot FR : le siège affiché clique sa fiole « id » puis sa cible (le premier ennemi, ou lui-même), pour de vrai.</summary>
+        private IEnumerator FioleInDuel(int seat, string id, string who, string shot)
+        {
+            var cb = View(seat).flow.combat;
+            var mine = cb.heroes.Where(h => h.player == seat).SelectMany(h => h.fioles).ToList();
+            var fv = mine.FirstOrDefault(q => q.id == id);
+            if (fv == null || !fv.usable) { Check(false, "lot FR : " + who + " a la fiole « " + id + " » utilisable (poches : " + string.Join(", ", mine.Select(q => q.id + (q.usable ? "" : " éteinte"))) + ")"); yield break; }
+            Vector2 fp = Screen.DebugFiolePos(fv.slot);
+            if (fp.x < 0f) { Check(false, "lot FR : la fiole « " + id + " » de " + who + " pend à l'écran"); yield break; }
+            yield return Move(fp); yield return new WaitForSecondsRealtime(0.4f);
+            string underFiole = HitsAt(fp);
+            yield return Click(fp); yield return new WaitForSecondsRealtime(0.35f);
+            int tgt = fv.aim == 1 ? cb.foes.Where(x => x.alive).Select(x => x.id).DefaultIfEmpty(-1).First() : fv.aim == 2 ? cb.myHero : -1;
+            int hp0 = tgt >= 0 && fv.aim == 1 ? cb.foes.First(x => x.id == tgt).hp : 0;
+            if (fv.aim != 0)
+            {
+                Check(Screen.DebugFioleAiming, "lot FR : " + who + ", clic sur « " + fv.name + " » : le choix de la cible s'ouvre (« " + Screen.DebugFiolePromptText + " » ; sous le clic : " + underFiole + ")");
+                Vector2 up = Screen.DebugUnitPos(tgt), uc = Screen.DebugUnitCenter(tgt);
+                yield return Move(up); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(shot);
+                string underUnit = HitsAt(up);
+                yield return Click(up);
+                Debug.Log("[CLIC] lot FR : " + who + " vise l'unité " + tgt + " à " + up + " (place de repos " + uc + ") ; sous le clic : " + underUnit);
+            }
+            yield return new WaitForSecondsRealtime(0.9f);
+            var after = View(seat).flow.combat;
+            bool gone = !after.heroes.Where(h => h.player == seat).SelectMany(h => h.fioles).Any(q => q.id == id);
+            string effect = fv.aim == 1 && after.foes.Any(x => x.id == tgt) ? " ; PV de la cible " + hp0 + " → " + after.foes.First(x => x.id == tgt).hp : "";
+            Check(gone && !Screen.DebugFioleAiming, "lot FR : " + who + " utilise « " + fv.name + " »" + (fv.aim == 1 ? " sur son adversaire" : fv.aim == 2 ? " sur lui-même" : "") + " (partie " + gone + effect + ")");
+            if (id == "vinaigre" && fv.aim == 1 && after.foes.Any(x => x.id == tgt))
+                Check(after.foes.First(x => x.id == tgt).hp < hp0 || after.foes.First(x => x.id == tgt).armor > 0, "lot FR : le Vinaigre de " + who + " fait mal à sa cible (" + hp0 + " → " + after.foes.First(x => x.id == tgt).hp + ")");
+            Screen.DebugCloseShare(); Screen.DebugDismissNotice();
+            yield return new WaitForSecondsRealtime(0.8f);
         }
 
         private IEnumerator LotTrophee(int me)

@@ -222,7 +222,11 @@ namespace Deck.UI
             _fioleAim = f.slot;
             _fioleAimKind = f.aim;
             _fioleAimFrame = Time.frameCount;
-            ShowFiolePrompt(f.aim == 1 ? "Lance « " + f.name + " » sur un ange" : "Qui boit « " + f.name + " » ? Clique un héros (toi compris)");
+            // en duel (la Révélation) il n'y a pas d'ange : la table vise le révélé, le révélé vise un héros
+            F.CombatV dc = _v != null && _v.hasFlow && _v.flow != null ? _v.flow.combat : null;
+            string onWhom = dc == null || !dc.duel ? "sur un ange" : dc.duelRogue == _v.playerId ? "sur un héros" : "sur " + SeatName(dc.duelRogue);
+            ShowFiolePrompt(f.aim == 1 ? "Lance « " + f.name + " » " + onWhom : "Qui boit « " + f.name + " » ? Clique un héros (toi compris)");
+            DebugFiolePromptText = _fiolePrompt != null ? _fiolePrompt.text : "";
             _myRelicsSig = "";
             UpdateBanner();
         }
@@ -612,6 +616,15 @@ namespace Deck.UI
         }
         public float DebugFioleThrownAt = -10f;
         public bool DebugFioleAiming => _fioleAim >= 0;
+        public string DebugFiolePromptText = "";
+        /// <summary>Essais : la zone (scène) où pendent mes fioles, vide s'il n'y en a pas.</summary>
+        public Rect DebugRackRect()
+        {
+            Rect r = default; bool any = false;
+            foreach (HangW h in _hangs) { if (h.hit == null) continue; Rect q = StageRectOf(h.hit); r = any ? Rect.MinMaxRect(Mathf.Min(r.xMin, q.xMin), Mathf.Min(r.yMin, q.yMin), Mathf.Max(r.xMax, q.xMax), Mathf.Max(r.yMax, q.yMax)) : q; any = true; }
+            return r;
+        }
+        public Rect DebugDuelCapRect() => _bossCapRt != null && _bossCapRt.gameObject.activeInHierarchy ? StageRectOf(_bossCapRt) : default;
         public Vector2 DebugUnitCenter(int id) => _unitsById.TryGetValue(id, out UnitW u) ? u.center : new Vector2(-1f, -1f);
     }
 }

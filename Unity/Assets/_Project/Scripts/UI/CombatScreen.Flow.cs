@@ -522,6 +522,8 @@ namespace Deck.UI
         /// <summary>Pour le test : le bouton « face cachée » du dernier combat dessiné à l'instant (vide : aucun) ; le dernier panneau du duel.</summary>
         public string DebugFaceDownButton = "";
         public string DebugDuelPanel = "";
+        /// <summary>Essais : le bord droit de la bandelette du révélé (elle ne doit pas passer sur ses fioles pendues).</summary>
+        public float DebugDuelCapRight = -1f;
 
         /// <summary>
         /// La Révélation en duel (demande de Loïc du 12 décembre : le révélé combat avec son propre deck ; règles : ArcanaDuel.cs).
@@ -567,12 +569,17 @@ namespace Deck.UI
                 cap.fontStyle = FontStyles.Italic;
                 cap.raycastTarget = false;
                 float capW = Mathf.Min(760f, cap.GetPreferredValues(capText).x + 4f);
-                Place(capBox, 1690f - (capW + 48f) * 0.5f, 112f, capW + 48f, 40f);
+                // Le révélé garde ses fioles, pendues sous la barre à droite (x 1424 à 1716, y 62 à 236) : la bandelette passait dessus
+                // et les cachait (19 décembre, après le retour de Loïc « on n'arrive pas à jouer certains items contre les joueurs
+                // révélés »). Elle s'arrête maintenant à gauche des crochets.
+                float capRight = RackOn(v) && MyFioles(v, out _, out _).Count > 0 ? PocketX(0, 3) - 62f - 14f : 1690f;
+                Place(capBox, capRight - (capW + 48f) * 0.5f, 112f, capW + 48f, 40f);
                 Local(cap.rectTransform, 0, 0, capW, 30);
                 cap.enableAutoSizing = true; cap.fontSizeMin = 14; cap.fontSizeMax = 20;
                 _bossCapRt = capBox;
                 _bossCapRt.gameObject.SetActive(!(Narrator.Showing && !Narrator.Bottom));
                 DebugDuelPanel = capText;
+                DebugDuelCapRight = capRight;
             }
         }
 
