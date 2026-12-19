@@ -9,10 +9,10 @@ const FW = 384, FH = 600, COLS = 9, IDLE = 12, ATTACK = 42, FPS = 12, T0 = 0.25;
   await p.setContent('<html><body></body></html>');
   await p.addScriptTag({ path: fs.existsSync(path.resolve(__dirname, 'cards.js')) ? path.resolve(__dirname, 'cards.js') : path.resolve(__dirname, '..', 'cards.js') });
   // troisième argument « fez » : seulement les porteurs du Fez (flip_<nom>_fez.png), sans toucher à flipbooks.json
-  const only = process.argv[3] === 'fez';
+  const only = process.argv[3] === 'fez' || process.argv[3] === 'bicorne', hat = process.argv[3];   // « bicorne » : les Chefs à vie (flip_<nom>_bicorne.png)
   // troisième argument « only=a,b,c » : seulement ces cartes ; leurs noms sont ajoutés à flipbooks.json s'ils y manquent
   const pick = (process.argv[3] || '').indexOf('only=') === 0 ? process.argv[3].slice(5).split(',') : null;
-  const names = pick || await p.evaluate(only => only ? window.fezNames : window.cardNames, only);
+  const names = pick || await p.evaluate(a => a[0] ? (a[1] === 'bicorne' ? window.bicorneNames : window.fezNames) : window.cardNames, [only, hat]);
   const rows = Math.ceil((IDLE + ATTACK) / COLS);
   for (const name of names) {
     const d = await p.evaluate(a => {

@@ -33,7 +33,11 @@ namespace Deck.Rules.Arcana
         /// Les événements complotistes (11 décembre) : sur le joueur désigné (ou, dans un choix personnel, sur celui qui a pris l'option).
         /// UpgradeOne : il améliore Amount carte(s). TrimOne : il retire Amount carte(s) de base de son deck. EnergyOne : +Amount énergie
         /// au premier tour de ses Amount prochains combats (comme l'Onction). LoseHpOthers, GoldOthers : sur tous sauf le désigné.
-        UpgradeOne, TrimOne, EnergyOne, LoseHpOthers, GoldOthers
+        UpgradeOne, TrimOne, EnergyOne, LoseHpOthers, GoldOthers,
+        /// Les Curiosités (19 décembre, à la place des Conclaves). DoorTruth : toute la table lit la vraie distance jusqu'à la Porte de l'étage
+        /// (EventOutcome.DoorTruth ; le déroulé l'inscrit sur la carte, comme un Gardien vaincu). DoorTruthOne : le désigné (ou, dans un choix
+        /// personnel, celui qui a pris l'option) la lit pour lui seul (EventOutcome.TruthFor), comme par la lucarne du Christ cosmique.
+        DoorTruth, DoorTruthOne
     }
 
     public sealed class EvFx
@@ -102,6 +106,11 @@ namespace Deck.Rules.Arcana
         public List<VoteOption> Tiers = new List<VoteOption>();
         /// Ce que gagne, pour lui seul, celui qui garde.
         public int KeepGold;
+        /// Les phrases du compte, quand ce ne sont pas des enveloppes : [0] personne n'a gardé, [1] un seul, [2] plusieurs ({0} = combien).
+        public string[] KeptLines;
+        /// Vote à la majorité (Majority) qui n'est pas une pétition : [0] le mot du compte (« Signatures »), [1] la phrase de l'égalité,
+        /// [2] un seul perdant, [3] plusieurs ({0} = combien) ; la phrase se finit toute seule par « : N PV de moins chacun. On ne dit pas qui. »
+        public string[] MajorityLines;
         /// Choix personnel : chacun choisit pour lui seul, en secret, et reçoit les effets de SON option.
         /// La table lit seulement combien ont pris chaque option, jamais qui.
         public bool Personal;
@@ -165,6 +174,9 @@ namespace Deck.Rules.Arcana
         public int PublicClues;
         /// L'enquête : les joueurs qui reçoivent chacun une piste vraie, pour eux seuls. PRIVÉ quand l'événement est un choix personnel.
         public List<int> ClueFor = new List<int>();
+        /// Les Curiosités : la vraie distance jusqu'à la Porte, dite à toute la table (DoorTruth) ou à ces seuls joueurs (TruthFor ; PRIVÉ).
+        public bool DoorTruth;
+        public List<int> TruthFor = new List<int>();
         /// Les joueurs qui choisissent un souvenir de niveau CardTier (ArcanaRun.Offers(joueur, CardTier)). PRIVÉ quand l'événement est un choix personnel.
         public List<int> CardsFor = new List<int>();
         /// Choix personnel : combien ont pris chaque option (public).
@@ -272,7 +284,8 @@ namespace Deck.Rules.Arcana
                 o.Spoiled = o.Kept > 0;
                 for (int i = 0; i < Party.Count; i++)
                     if (vote.BallotOf(i) == 1) { Party[i].Gold += ev.KeepGold; if (i == Possessed) o.SpoiledBy = i; }
-                o.Lines.Add(o.Kept == 0 ? "Tout le monde a donné." : o.Kept == 1 ? "Quelqu'un a gardé son enveloppe." : o.Kept + " enveloppes sont restées dans les poches.");
+                o.Lines.Add(ev.KeptLines != null && ev.KeptLines.Length >= 3 ? string.Format(ev.KeptLines[Math.Min(2, o.Kept)], o.Kept)
+                    : o.Kept == 0 ? "Tout le monde a donné." : o.Kept == 1 ? "Quelqu'un a gardé son enveloppe." : o.Kept + " enveloppes sont restées dans les poches.");
             }
             else
             {
@@ -372,6 +385,8 @@ namespace Deck.Rules.Arcana
                 case EvOp.Wager: Wager = true; o.Wagered = true; break;
                 case EvOp.Clue: o.PublicClues += Math.Max(1, fx.Amount); break;
                 case EvOp.ClueOne: if (o.Designated >= 0) o.ClueFor.Add(o.Designated); break;
+                case EvOp.DoorTruth: o.DoorTruth = true; break;
+                case EvOp.DoorTruthOne: if (o.Designated >= 0) o.TruthFor.Add(o.Designated); break;
                 case EvOp.CardsOne:
                     if (o.Designated >= 0) { o.CardsFor.Add(o.Designated); o.CardTier = Math.Max(0, Math.Min(2, fx.Amount)); OfferTier = o.CardTier; }
                     break;

@@ -400,7 +400,7 @@ namespace Deck.Rules.Flow
         /// avant, la Taupe n'a rien à dire.
         private bool InDraw(string id)
         {
-            if (IsRare(id)) return false;
+            if (IsRare(id) || IsCurio(id)) return false;   // les Curiosités ne sortent que sur leurs cases (ArcanaGame.Curios.cs)
             VoteEvent ev = Cat.Events[id];
             if (PaysClues(ev) && (!CluesOn || _fightLogs.Count == 0)) return false;
             return true;
@@ -1261,6 +1261,7 @@ namespace Deck.Rules.Flow
                 if (o.SpoiledBy >= 0) Crumb(o.SpoiledBy, CrumbExtraBallot);
                 if (o.CardTier >= 0) _eventCardTier = o.CardTier;
                 PayClues(o);
+                PayTruth(o);   // les Curiosités : la vraie distance jusqu'à la Porte (ArcanaGame.Curios.cs)
                 if (o.CardsFor.Count > 0) _eventCardsFor = o.CardsFor.Distinct().ToList();
                 if (o.Doors != null)
                     // l'écran joue la sortie : chacun ressort par sa porte (a = porte, amount = PV rendus, -1 s'il s'est perdu)
@@ -1950,10 +1951,10 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, dejaVu = l.DejaVu, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, dejaVu = l.DejaVu, fez = Run.Fez == i, bicorne = ChiefForLife == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
-            v.fez = Run.Fez; v.chief = Chief; v.watched = Watched;
+            v.fez = Run.Fez; v.bicorne = ChiefForLife; v.chief = Chief; v.watched = Watched;
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };

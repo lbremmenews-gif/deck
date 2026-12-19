@@ -15,9 +15,9 @@ namespace Deck.Rules.Tests
     public class ChefTests
     {
         /// Une partie à quatre, la règle du Chef lue, et « chief » élu Chef de l'étage (la boule l'attend).
-        private static ArcanaGame WithChief(ulong seed = 41, int chief = 2, FlowOptions opt = null)
+        internal static ArcanaGame WithChief(ulong seed = 41, int chief = 2, FlowOptions opt = null, bool softBlows = false)
         {
-            ArcanaGame g = GridFlowTests.NewGame(seed, opt, softBlows: true);   // coups d'avant le 19 décembre : des essais vont jusqu'au 2e étage
+            ArcanaGame g = GridFlowTests.NewGame(seed, opt, 4, true, softBlows);
             Assert.Equal(FlowPhase.Election, g.Phase);
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == chief ? (chief + 1) % 4 : chief)));
             Assert.Equal(chief, g.Grid.Chief);
@@ -58,16 +58,21 @@ namespace Deck.Rules.Tests
                 GridV v = g.ViewFor(i).grid;
                 Assert.True(v.chiefPerFloor);
                 Assert.Equal("Le Chef de l'étage", v.title);
-                Assert.Equal(ArcanaGame.ChiefRules, v.lines);
+                Assert.Equal(g.ChiefRulesNow, v.lines);
             }
-            string all = string.Join(" ", ArcanaGame.ChiefRules);
+            string all = string.Join(" ", g.ChiefRulesNow);
             // les mots de Loïc : pour tout l'étage, quelqu'un de confiance, lui seul voit les cases autour et donne le nombre de pas
             Assert.Contains("pour tout l'étage", all);
             Assert.Contains("confiance", all);
             Assert.Contains("Lui seul voit les cases autour", all);
             Assert.Contains("nombre de pas", all);
-            Assert.Contains("Conclaves", all);
+            // 19 décembre : plus de Conclave ; Napoléon vend la place pour toute la partie
+            Assert.DoesNotContain("Conclave", all);
+            Assert.Contains("Napoléon", all);
+            Assert.Contains("pour toute la partie", all);
+            Assert.Contains("bicorne", all);
             Assert.Contains("trop lent", all);
+            Assert.Contains("Conclaves", string.Join(" ", ArcanaGame.ChiefRules));   // l'ancien avis, pour une partie réglée avec des Conclaves
             for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
             Assert.Equal(FlowPhase.Election, g.Phase);
             Assert.Contains(g.Drain(), e => e.kind == "election" && e.text.Contains("Chef de l'étage") && e.text.Contains("jusqu'à la Porte"));
@@ -82,7 +87,7 @@ namespace Deck.Rules.Tests
             int reached = 0;
             for (ulong seed = 41; seed <= 46; seed++)
             {
-                ArcanaGame g = WithChief(seed, 2, o);
+                ArcanaGame g = WithChief(seed, 2, o, softBlows: true);
                 GrandMap first = g.Grid;
                 bool ok = GridFlowTests.Play(g, seed, x => x.Grid.Floor >= 1 && x.Phase == FlowPhase.Election,
                     x => { if (x.Grid.Floor == 0) Assert.Equal(2, x.Grid.Chief); });
@@ -122,9 +127,12 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Deux_Conclaves_par_etage_vus_de_toute_la_table()
         {
-            GrandMapRules k = FlowOptions.GrandMap().Map;
+            // 19 décembre : la partie du jeu n'a plus de Conclave (les Curiosités les remplacent, CuriositesTests) ; la règle reste, réglable
+            Assert.Equal(0, FlowOptions.GrandMap().Map.Conclaves);
+            FlowOptions withConclaves = FlowOptions.GrandMap();
+            withConclaves.Map.Conclaves = 2; withConclaves.Map.Curios = 0;
+            GrandMapRules k = withConclaves.Map;
             Assert.True(k.ChiefPerFloor);
-            Assert.Equal(2, k.Conclaves);
             for (ulong seed = 1; seed <= 30; seed++)
                 for (int f = 0; f < k.Floors; f++)
                 {
@@ -146,7 +154,7 @@ namespace Deck.Rules.Tests
             Assert.DoesNotContain(plain.Cases, c => c.Kind == CaseKind.Conclave);
             Assert.Equal(3, plain.K.Mandate);
             // dans une partie : chacun voit les Conclaves de loin, le possédé aussi
-            ArcanaGame g = WithChief();
+            ArcanaGame g = WithChief(41, 2, withConclaves);
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
             Assert.Equal(2, g.ViewFor(loyal).grid.cases.Count(c => c.kind == (int)CaseKind.Conclave));
             Assert.Equal(2, g.ViewFor(poss).grid.cases.Count(c => c.kind == (int)CaseKind.Conclave));
@@ -256,9 +264,9 @@ namespace Deck.Rules.Tests
         // ---------------------------------------------------------------- la Suite présidentielle
 
         /// Le Carole Hotel ouvert d'office, un Chef en place, chacun avec « gold » pièces.
-        private static ArcanaGame SuiteHotel(ulong seed = 41, int gold = 300, int chief = 2, FlowOptions opt = null)
+        internal static ArcanaGame SuiteHotel(ulong seed = 41, int gold = 300, int chief = 2, FlowOptions opt = null, bool softBlows = false)
         {
-            ArcanaGame g = WithChief(seed, chief, opt);
+            ArcanaGame g = WithChief(seed, chief, opt, softBlows);
             g.ForceHotel();
             Assert.Equal(FlowPhase.Hotel, g.Phase);
             foreach (HeroLoadout l in g.Run.Party) l.Gold = gold;
@@ -266,7 +274,7 @@ namespace Deck.Rules.Tests
             return g;
         }
 
-        private static bool Buy(ArcanaGame g, int seat) => g.Apply(FlowIntent.Of(seat, IntentKind.SuiteBuy));
+        internal static bool Buy(ArcanaGame g, int seat) => g.Apply(FlowIntent.Of(seat, IntentKind.SuiteBuy));
 
         [Fact]
         public void Napoleon_vend_la_place_de_Chef_et_toute_la_table_apprend_le_coup_d_Etat()
@@ -291,7 +299,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(buyer, g.Grid.Chief);
             Assert.Equal(50, g.Run.Party[buyer].Gold);                  // 300 - 250
             Assert.Equal(350, g.Run.Party[2].Gold);                     // le parachute doré
-            Assert.False(Buy(g, other));                                 // une couronne par passage
+            Assert.False(Buy(g, other));                                 // la place ne se vend qu'une fois
             Assert.True(g.ViewFor(buyer).hotel.suite.boughtHere);
             Assert.True(g.ViewFor(2).hotel.suite.deposedMe);
             Assert.True(g.ViewFor(other).hotel.suite.sold);

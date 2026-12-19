@@ -789,6 +789,64 @@ namespace Deck.Rules.Arcana
                 Rules = "Désignez à patte levée. Le possédé ? Délivré, une relique pour chaque autre, et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.",
                 Why = "La délibération demandée par Loïc. Juger juste rapporte gros (trois reliques) mais remet la possession en jeu ; juger faux maudit un innocent et nourrit Melchisédech. Le possédé pousse vers un innocent sans en avoir l'air.",
                 Options = { Opt("Désigner qui l'on juge", "Possédé : délivré, une relique pour les autres. Innocent : Opprobre, et la Dîme monte.", "") } });
+            // ----- Les Curiosités (demande de Loïc du 19 décembre 2026 : « que toutes les cases conclaves soient remplacées par d'autres
+            // événements aléatoires très cool »). Six événements qui ne sortent que sur les anciennes cases de Conclave, chacun une fois par
+            // partie (ArcanaGame.Curios.cs). Même ton que les complots : on se moque des croyances, jamais de victimes. Deux d'entre eux paient
+            // en vérité sur la Porte : de quoi confondre un Chef qui ment, maintenant qu'aucun Conclave ne peut le faire tomber.
+            c.Add(new VoteEvent { Id = "karaoke", Name = "Le Karaoké du King", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, MishapPercent = 15,
+                Text = "Un karaoké au bord du nuage. Le patron porte rouflaquettes et cape blanche, et jure qu'il n'est pas lui : « Je suis son sosie. Depuis 1977. »",
+                Rules = "Désignez qui chante. Juste : 8 PV et 20 pièces chacun. Le possédé peut chanter faux exprès : les autres perdent 8 PV. "
+                    + "Une chanson sur sept déraille toute seule.",
+                Why = "La confiance : un micro dans une seule patte. Une fausse note n'est pas une preuve, un honnête déraille une fois sur sept.",
+                Options = { Opt("Désigner qui chante", "Juste : 8 PV et 20 pièces chacun. Faux : les autres perdent 8 PV.", "Il chante juste. Le patron essuie une larme et paie sa tournée.", Ev(EvOp.HealAll, 8), Ev(EvOp.GoldAll, 20)) },
+                Spoiled = Opt("Chanter faux", "Les autres perdent 8 PV.", "La fausse note fend le lustre. Il tombe sur les autres : 8 PV chacun.", Ev(EvOp.LoseHpOthers, 8)) });
+            c.Add(new VoteEvent { Id = "loch", Name = "Le Loch", Mode = VoteMode.Public, Vials = true, Vocal = true, DiscussSeconds = 45,
+                Text = "Un loch dans la brume. Deux bosses dépassent de l'eau. L'une est le monstre, qui adore les visites. L'autre est une bûche. Avec des dents.",
+                Rules = "À patte levée, la table rame vers une bosse. Le monstre : une relique chacun. La bûche : 8 PV de moins chacun. "
+                    + "Le possédé sait laquelle est le monstre.",
+                Why = "Le possédé sait : il pousse vers la bûche sans en avoir l'air. Ensuite on sait qui a levé la patte pour quoi.",
+                Success = Opt("Le monstre", "", "C'est elle. Elle pose pour la photo, floue comme toujours, et pousse un coffre du museau.", Ev(EvOp.Chest)),
+                Failure = Opt("La bûche", "", "C'était la bûche. Elle mord la barque : chacun perd 8 PV.", Ev(EvOp.LoseHpAll, 8)),
+                Options = {
+                    Opt("La bosse de gauche", "La table rame vers celle-ci.", ""),
+                    Opt("La bosse de droite", "La table rame vers celle-ci.", "") } });
+            var finlande = new VoteEvent { Id = "finlande", Name = "La Finlande n'existe pas", Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45, KeepGold = 35,
+                KeptLines = new[] { "Tout le monde est monté à bord.", "Quelqu'un s'est fait rembourser.", "{0} billets ont été remboursés." },
+                Text = "Une agence de voyages. En vitrine : « LA FINLANDE N'EXISTE PAS ». Le ferry part quand même, s'il est plein. Au guichet, on rembourse les billets.",
+                Rules = "Vote secret. Aucun billet remboursé : la vraie distance de la Porte, dite à tous, et une carte améliorée chacun. "
+                    + "Un seul : rien que la carte. Deux ou plus : 4 PV de moins chacun. On saura combien, jamais qui.",
+                Why = "L'Offrande, avec la vérité sur la Porte au bout : de quoi confondre un Chef qui ment. Le possédé se fait rembourser, mais un loyal fauché aussi.",
+                Options = {
+                    Opt("Monter à bord", "Si personne ne se fait rembourser : la vraie distance de la Porte et une carte améliorée chacun.", ""),
+                    Opt("Se faire rembourser", "35 pièces pour toi. Chaque billet remboursé baisse le gain de la table.", "") } };
+            finlande.Tiers.Add(Opt("Le ferry est plein", "", "La Finlande existe. Du pont, on voit même la Porte : c'est sur la carte postale.", Ev(EvOp.DoorTruth), Ev(EvOp.UpgradeAll, 1)));
+            finlande.Tiers.Add(Opt("Un siège vide", "", "Un siège vide : le ferry fait demi-tour à mi-chemin. Chacun améliore quand même une carte.", Ev(EvOp.UpgradeAll, 1)));
+            finlande.Tiers.Add(Opt("Le ferry reste à quai", "", "Le ferry reste à quai. « Vous voyez bien. » La passerelle cède : 4 PV chacun.", Ev(EvOp.LoseHpAll, 4)));
+            c.Add(finlande);
+            c.Add(new VoteEvent { Id = "bug2000", Name = "Le Bug de l'An 2000", Mode = VoteMode.Secret, ExtraCountsAs = 0, Vocal = true, DiscussSeconds = 30,
+                Text = "Un bunker plein de conserves. Un ordinateur beige affiche 31/12/1999, 23:59. Un homme en treillis attend la fin du monde depuis longtemps.",
+                Rules = "Vote secret. Le possédé peut glisser un bulletin de plus : il compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.",
+                Why = "Un bulletin de trop dans l'urne, et la table ne sait pas de qui. Minuit paie gros, mais c'est là que le possédé frappe.",
+                Options = {
+                    Opt("Laisser sonner minuit", "Chacun choisit un souvenir d'élite et perd 4 PV.", "Minuit. Seul un fusible saute. Déçu, l'homme vous laisse ses plus belles conserves.", Ev(EvOp.CardsAll, 1), Ev(EvOp.LoseHpAll, 4)),
+                    Opt("Débrancher", "Chacun gagne 25 pièces.", "Écran noir. L'homme vous rachète la prise, très cher, au cas où.", Ev(EvOp.GoldAll, 25)) },
+                Extra = Opt("Avancer l'horloge", "Compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.", "L'écran affiche 1900. Les conserves ont pris un siècle d'un coup.", Ev(EvOp.LoseHpAll, 6)) });
+            c.Add(new VoteEvent { Id = "dahu", Name = "La Chasse au Dahu", Mode = VoteMode.Secret, Majority = true, Vocal = true, DiscussSeconds = 45,
+                MajorityLines = new[] { "Chasseurs", "Égalité. Le dahu passe entre les deux groupes, sans se presser. Personne ne reçoit rien.",
+                    "Un chasseur parti à contresens dévale la pente", "{0} chasseurs partis à contresens dévalent la pente" },
+                Text = "Une montagne, un sac, une lampe. Le guide jure que le dahu a les pattes plus courtes d'un côté : « Faut tous tourner dans le même sens. »",
+                Rules = "Chacun choisit son sens en secret. Le sens le plus nombreux gagne ce qu'il a choisi ; les autres perdent 6 PV. À deux contre deux, rien pour personne. On lira le compte, jamais qui.",
+                Why = "Il faut s'entendre à voix haute. Le possédé peut partir à contresens pour casser la battue : il perd 6 PV, la table perd gros, et on ne sait pas qui.",
+                Options = {
+                    Opt("Par la gauche", "S'il l'emporte : deux cartes améliorées pour chaque chasseur de ce côté.", "Pris à revers, le dahu tombe dans le sac. Il connaît de très bons coups.", Ev(EvOp.UpgradeOne, 2)),
+                    Opt("Par la droite", "S'il l'emporte : 8 PV et 20 pièces pour chaque chasseur de ce côté.", "Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.", Ev(EvOp.HealOne, 8), Ev(EvOp.GoldOne, 20)) } });
+            c.Add(new VoteEvent { Id = "pilule", Name = "La Pilule", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
+                Text = "Un fauteuil de cuir au milieu de rien. Un monsieur à petites lunettes noires ouvre les deux mains : « Rien de tout ceci n'est réel. Sauf la facture. »",
+                Rules = "Chacun choisit pour soi, en secret. On saura combien, jamais qui.",
+                Why = "Savoir ou dormir, chacun pour soi. Qui a pris la rouge connaît la vraie distance de la Porte, mais doit encore convaincre ; le possédé peut prétendre l'avoir prise.",
+                Options = {
+                    Opt("La pilule rouge", "Tu vois le code : la vraie distance de la Porte, pour toi seul. Tu perds 5 PV.", "", Ev(EvOp.DoorTruthOne), Ev(EvOp.LoseHpOne, 5)),
+                    Opt("La pilule bleue", "Tu te rendors : 8 PV pour toi.", "", Ev(EvOp.HealOne, 8)) } });
             c.Add(new VoteEvent { Id = "mur_glace", Name = "Le Mur de Glace", Mode = VoteMode.Unanimity, Vocal = true, DiscussSeconds = 30,
                 Text = "Un mur de glace, un manchot en gilet fluo : « Derrière, il n'y a rien. Encore plus de rien. »",
                 Rules = "Vote secret. Un seul « Longer le mur » fait renoncer la table. On ne saura pas qui.",

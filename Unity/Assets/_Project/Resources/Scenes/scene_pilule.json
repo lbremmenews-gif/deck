@@ -1,0 +1,220 @@
+{
+ "id": "pilule",
+ "layout": "objets",
+ "decor": "scene_pilule",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_pilule_main_rouge",
+   "x": 190,
+   "y": 645,
+   "w": 220,
+   "h": 170,
+   "tagX": 210,
+   "tagY": 880,
+   "tagW": 330,
+   "tagH": 132,
+   "bob": 5,
+   "bobT": 3.6,
+   "phase": 0,
+   "son": "verre"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_pilule_main_bleue",
+   "x": 710,
+   "y": 645,
+   "w": 220,
+   "h": 170,
+   "tagX": 690,
+   "tagY": 872,
+   "tagW": 330,
+   "tagH": 116,
+   "bob": 5,
+   "bobT": 3.6,
+   "phase": 1.8,
+   "son": "verre"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_pilule_code_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 550,
+   "w": 900,
+   "h": 500,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 40,
+   "bobT": 9,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 2.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_pilule_code_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 550,
+   "w": 900,
+   "h": 500,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 7,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 3.4,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_pilule_lunettes_0",
+    "scene_pilule_lunettes_1"
+   ],
+   "durees": [
+    2.6,
+    0.5
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 400,
+   "w": 140,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 2.5,
+   "rotT": 6,
+   "bob": 4,
+   "bobT": 4.4,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": true
+  },
+  {
+   "frames": [
+    "scene_halo_rouge"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 166,
+   "y": 672,
+   "w": 160,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 1.9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_froid"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 734,
+   "y": 672,
+   "w": 160,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 1.9,
+   "phase": 0.9,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    11.8
+   ],
+   "sons": [
+    "neon",
+    ""
+   ],
+   "volume": 0.08,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    20.8
+   ],
+   "sons": [
+    "murmure",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 9,
+   "devant": false
+  }
+ ]
+}

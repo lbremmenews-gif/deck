@@ -105,7 +105,8 @@ namespace Deck.Rules.Flow
             // ----- Le Chef de l'étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs) -----
             Add(l, "chef_etage", "Chef de l'étage", "Élu jusqu'à la Porte. Lui seul voit les cases autour et lit la boule ; il donne le nombre de pas. Possédé, il peut mentir.", "Chef de l'étage");
             Add(l, "conclave", "Conclave", "Deux par étage, vus de tous. On y revote pour le Chef : à égalité, il reste.", "Conclave");
-            Add(l, "suite_presidentielle", "Suite présidentielle", "Au Carole Hotel, Napoléon vend la place de Chef de l'étage : " + new SuiteRules().Price + " pièces. La table saura qui ; le Chef déchu touche " + new SuiteRules().Share + " pièces.", "Suite présidentielle");
+            Add(l, "suite_presidentielle", "Suite présidentielle", "Au Carole Hotel, Napoléon vend la place de Chef pour toute la partie : " + new SuiteRules().Price + " pièces, une seule fois. La table saura qui ; le Chef déchu touche " + new SuiteRules().Share + " pièces.", "Suite présidentielle");
+            Add(l, "chef_a_vie", "Chef à vie", "Celui qui a payé Napoléon. Il porte son bicorne et reste Chef jusqu'à la fin de la partie : plus d'élection. S'il tarde, la boule parle à sa place, et dit vrai.", "Chef à vie");
             // ----- « Le Chef tranche », « Je conteste ! », « L'enveloppe » (13 décembre au soir, ArcanaGame.Tranche.cs et ArcanaGame.Envelope.cs) -----
             Add(l, "je_conteste", "Je conteste !", "Une fois par étage : la boule s'affiche pour tous. Si le Chef a menti, il perd sa place ; sinon, celui qui conteste perd " + ContestHurtGloss + " PV.", "Je conteste !|« Je conteste ! »");
             Add(l, "enveloppe", "L'enveloppe", "Au Carole Hotel, glisse des pièces sous la porte d'un autre. La table saura qui a reçu combien, jamais de qui.", "enveloppe|enveloppes");

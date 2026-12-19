@@ -137,7 +137,7 @@ namespace Deck.Rules.Tests
         /// Une partie entière de robots : à chaque récompense de combat, le nombre de cartes par proposition que chacun voit.
         private static List<(int before, int size, int offers)> CombatRewards(ulong seed, int early)
         {
-            ArcanaGame g = GridFlowTests.NewGame(seed, softBlows: true);   // coups d'avant le 19 décembre : il faut gagner au moins quatre combats
+            ArcanaGame g = GridFlowTests.NewGame(seed, null, 4, true, softBlows: true);   // coups d'avant le 19 décembre : les robots vont assez loin
             g.Cat.Balance.PackEarly = early;
             var seen = new List<(int, int, int)>();
             int before = 0;
