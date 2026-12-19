@@ -236,7 +236,7 @@ namespace Deck.UI
         }
 
         private string GridAuthorName(F.FlowView f, int by, int me)
-            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : by == -3 ? "Toi, par la lucarne" : ClueName(f, by, me);
+            => by == -1 ? "De source sûre" : by == -2 ? "Le Christ cosmique" : by == -3 ? "Toi seul l'as vu" : ClueName(f, by, me);
 
         /// <summary>Ce qui change l'écran de la carte (pour ne le redessiner que quand il le faut).</summary>
         private static string GridSignature(F.FlowView f)
@@ -944,6 +944,8 @@ namespace Deck.UI
         private void GridChiefInfoZone(F.GridV g)
         {
             string[] icons = { "picto_couronne", "picto_boule", "picto_oeil", "case_conclave" };
+            // 19 décembre : plus de Conclave ; la quatrième ligne parle de Napoléon, qui vend la place pour toute la partie : son bicorne
+            if (g.lines.Count > 3 && g.lines[3].Contains("Napoléon")) icons[3] = "bicorne";
             const float top = 176f, step = 98f, iconX = GridRx + 34f;
             float tx = GridRx + 78f, tw = GridRw - 98f;
             DebugChiefInfoRows = 0; DebugChiefInfoSize = 99f;

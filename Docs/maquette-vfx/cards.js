@@ -526,6 +526,8 @@
   }
   let CUR = Z;
   let FEZ = 0;   // 1 : le héros dessiné porte le Fez à la place de son chapeau
+  let BICORNE = 0;   // 1 (avec FEZ) : c'est le bicorne de Napoléon qu'il porte, pas le fez (le Chef à vie)
+  const BLUE_COCARDE = '#3f6fb0', RED_COCARDE = '#c8452f';
   const DEVIL_TAIL = '#6f6878';   // la queue de diable du Rat révélé : le gris de son corps (un rouge se perdait dans le ciel rouge)
   let DEMON = 0;   // 1 : le héros est dessiné sous sa forme démoniaque (la Révélation du possédé) : ciel rouge, corps sombre, cornes, yeux fendus
   let FORGE = 0;   // 0 à 4 : la taille de l'épée du Crapaud (planches flip_crapaud_forge1 à 4)
@@ -2038,6 +2040,9 @@
   // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)
   window.fezNames = ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].map(k => k + '_fez');
   ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien', 'melchisedech'].forEach(k => { const base = ALL[k]; ALL[k + '_fez'] = (ctx, P) => { FEZ = 1; try { base(ctx, P); } finally { FEZ = 0; } }; });
+  // les Chefs à vie : même carte, le bicorne de Napoléon à la place du chapeau (planches flip_<nom>_bicorne ; il passe avant le Fez)
+  window.bicorneNames = ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'].map(k => { const base = ALL[k], name = k + '_bicorne';
+    ALL[name] = (ctx, P) => { FEZ = 1; BICORNE = 1; try { base(ctx, P); } finally { FEZ = 0; BICORNE = 0; } }; return name; });
   // La forme démoniaque (la Révélation, demande de Loïc du 9 décembre : le possédé révélé combat la table « sous sa forme démoniaque ») :
   // la même carte, arcane XV, ciel rouge, corps sombre, cornes à la place du chapeau, yeux jaunes fendus. Planches flip_<classe>_demon.
   window.demonNames = ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'].map(k => { const base = ALL[k], name = k + '_demon';
@@ -2206,7 +2211,25 @@
   }
   // ----- Le Fez (événement unique) : un portemanteau tout seul, un fez rouge à gland noir -----
   // x, y : milieu du bas du chapeau ; s : largeur du bas ; sw : balancement du gland (en pixels)
+  // ----- Le bicorne de Napoléon (19 décembre) : le Chef à vie le porte à la place de son chapeau, comme le Fez -----
+  // mêmes repères que fez() : x, y = milieu du bas du chapeau ; s = largeur de la tête ; sw : la cocarde et le plumet suivent le balancement
+  function bicorne(ctx, r, x, y, s, sw) {
+    const k = s * 1.72 / 248, lw = Math.max(2.5, 5 * k), q = (px, py) => [x + (px - 250) * k, y + (py - 236) * k];
+    const tilt = -0.10 + (sw || 0) * 0.004;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.translate(-x, -y);
+    // le bord relevé, d'une corne à l'autre
+    shape(ctx, r, [[126, 222], [160, 190], [210, 168], [250, 160], [292, 168], [340, 190], [374, 222], [330, 230], [250, 238], [170, 230]].map(p => q(p[0], p[1])), INK, lw);
+    line(ctx, r, [[134, 220], [170, 228], [250, 234], [330, 228], [366, 220]].map(p => q(p[0], p[1])), Math.max(2, 4 * k), YELLOW, 0.4);
+    // la calotte
+    shape(ctx, r, [[176, 196], [216, 128], [250, 120], [284, 128], [324, 196], [250, 186]].map(p => q(p[0], p[1])), INK, lw);
+    line(ctx, r, [[186, 190], [220, 136], [250, 128], [280, 136], [314, 190]].map(p => q(p[0], p[1])), Math.max(1.8, 3.5 * k), YELLOW, 0.4);
+    // la cocarde
+    const c = q(300, 170);
+    blob(ctx, r, c[0], c[1], 15 * k, 15 * k, BLUE_COCARDE, Math.max(1.5, 3 * k)); blob(ctx, r, c[0], c[1], 10 * k, 10 * k, CREAM, Math.max(1, 2 * k)); blob(ctx, r, c[0], c[1], 5 * k, 5 * k, RED_COCARDE, 0);
+    ctx.restore();
+  }
   function fez(ctx, r, x, y, s, sw, fill) {
+    if (BICORNE && !fill) { bicorne(ctx, r, x, y, s, sw); return; }
     const lw = Math.max(2.5, s * 0.065);
     shape(ctx, r, [[x - s * 0.5, y], [x - s * 0.37, y - s * 0.78], [x + s * 0.37, y - s * 0.78], [x + s * 0.5, y]], fill || RED, lw);
     const a = [x, y - s * 0.78], b = [x + s * 0.5, y - s * 1.0], c = [x + s * 0.66 + sw, y - s * 0.26], pts = [];
@@ -2418,6 +2441,6 @@
   // La main seule, sans sa carte (pour l'écran du chemin) : même repère 512 × 800, poignet en haut. pose : 5, 4, 3, 2, 1 (poing) ou 'index'.
   window.drawGodHand = function (ctx, pose, time, tl, f) { const P = tl ? poseAt(tl, f) : { an: 0, st: 0, act: 0, hop: 0, t: (time || 0) + 0.001, f: f || 0 }; if (tl) P.t = (time || 0) + 0.001; godHand(ctx, P, pose, true); CUR = Z; };
   // Boîte à outils du trait, pour dessiner l'interface dans le même style (ui.js).
-  window.inkKit = { W: W, H: H, rnd: rnd, wobblyPath: wobblyPath, shape: shape, blob: blob, line: line, limb: limb, almond: almond, hatch: hatch, rays: rays, ring: ring, ellipsePts: ellipsePts, grp: grp, fez: fez,
+  window.inkKit = { W: W, H: H, rnd: rnd, wobblyPath: wobblyPath, shape: shape, blob: blob, line: line, limb: limb, almond: almond, hatch: hatch, rays: rays, ring: ring, ellipsePts: ellipsePts, grp: grp, fez: fez, bicorne: bicorne,
     setAmp: v => { AMP = v; }, steady: v => { STEADY = v ? 1 : 0; }, INK: INK, CREAM: CREAM, RED: RED, GREEN: GREEN, BLUE: BLUE, YELLOW: YELLOW, FLESH: FLESH };
 })();

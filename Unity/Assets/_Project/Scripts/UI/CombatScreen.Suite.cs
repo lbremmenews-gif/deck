@@ -62,7 +62,7 @@ namespace Deck.UI
             Image hit = Img(box, "__aucun", "Zone de la Suite");
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0f);
             PlaceTL(hit.rectTransform, 476f, 388f, 76f, 152f);
-            TipOnText(hit.rectTransform, "La Suite présidentielle", "Tout au bout du couloir, Napoléon vend la place de Chef de l'étage : " + s.price
+            TipOnText(hit.rectTransform, "La Suite présidentielle", (s.forLife ? "Tout au bout du couloir, Napoléon vend la place de Chef pour toute la partie : " : "Tout au bout du couloir, Napoléon vend la place de Chef de l'étage : ") + s.price
                 + " pièces. Toute la table saura qui l'a achetée ; le Chef déchu touche " + s.share + " pièces.");
             if (!f.hotel.ready)
             {
@@ -202,17 +202,27 @@ namespace Deck.UI
         private static string SuiteLabel(F.FlowView f, F.SuiteV s, bool confirm)
         {
             if (f.hotel.ready) return "TU REPARS";
-            if (s.boughtHere) return "TU ES CHEF DE L'ÉTAGE";
-            if (s.deposedMe) return "TA COURONNE EST VENDUE";
+            if (s.boughtHere) return s.forLife ? "TU ES CHEF À VIE" : "TU ES CHEF DE L'ÉTAGE";
+            if (s.forLife && s.lifeChief >= 0 && s.isChief) return "TU ES CHEF À VIE";
+            if (s.deposedMe) return s.forLife ? "TA PLACE EST VENDUE" : "TA COURONNE EST VENDUE";
             if (s.isChief) return "TU ES DÉJÀ CHEF";
             if (s.sold) return "COMPLET";
             if (s.missing > 0) return "IL TE MANQUE " + s.missing + " PIÈCE" + (s.missing > 1 ? "S" : "");
-            return confirm ? "VRAIMENT ? CLIQUE ENCORE" : "SE COURONNER  ·  " + s.price;
+            return confirm ? "VRAIMENT ? CLIQUE ENCORE" : (s.forLife ? "CHEF À VIE  ·  " : "SE COURONNER  ·  ") + s.price;
         }
 
         /// <summary>Ce que fait la couronne, pour moi, en deux phrases sans jargon.</summary>
         private static string SuiteExplain(F.SuiteV s)
         {
+            if (s.forLife)
+            {
+                if (s.boughtHere) return "Tu es Chef à vie : plus d'élection jusqu'à la fin de la partie, et son bicorne sur ta tête. En revenant sur la carte, toute la table le saura.";
+                if (s.deposedMe) return "Ta place de Chef est vendue. Ton parachute doré, " + s.share + " pièces, est dans ta bourse.";
+                if (s.lifeChief >= 0 && s.isChief) return "Tu es Chef à vie. Personne ne peut plus acheter ta place.";
+                if (s.lifeChief >= 0 || s.sold) return "Napoléon a vendu son bicorne : il y a un Chef à vie, et plus rien à acheter ici de toute la partie.";
+                if (s.isChief) return "C'est ta place qu'il vend. Si quelqu'un pose " + s.price + " pièces, il devient Chef à vie, et tu touches " + s.share + " pièces.";
+                return "Paie " + s.price + " pièces : tu es Chef tout de suite et pour toute la partie, plus jamais d'élection. Tu portes son bicorne : toute la table saura que c'est toi.";
+            }
             if (s.boughtHere) return "Tu es Chef de l'étage, jusqu'à la Porte (un Conclave peut encore te faire tomber). En revenant sur la carte, toute la table saura que tu l'as achetée.";
             if (s.deposedMe) return "Ta place de Chef est vendue. Ton parachute doré, " + s.share + " pièces, est dans ta bourse.";
             if (s.isChief) return "C'est ta place qu'il vend. Si quelqu'un pose " + s.price + " pièces, il devient Chef à ta place, et tu touches " + s.share + " pièces.";

@@ -35,10 +35,57 @@ namespace Deck.UI
             TickEntryNotes();
         }
 
+        // ------------------------------------------------------------------ Le bicorne de Napoléon (le Chef à vie)
+        // Demande de Loïc du 19 décembre : « je veux que celui qui achète le fait d'être chef auprès de Napoléon ait ce genre de chapeau-là de
+        // Napoléon sur sa tête, comme tu l'as fait pour le Fez ». Règle : FlowView.bicorne (le siège du Chef à vie), SeatV.bicorne.
+        // Planches Resources/CardFlips/flip_<classe>_bicorne (lues à la demande). Sur la carte, le bicorne passe avant le Fez et le membre robot ;
+        // la pièce Resources/Ui/bicorne.png se pose sur l'écusson du Chef à vie (lignes des autres, ma barre du haut, barres de vote).
+
+        private int _bicorneSeat = -1;
+        private Image _bicorneTop;
+        /// <summary>Pour le test : cartes de héros dessinées avec le bicorne, et pièces « bicorne » posées sur un écusson, depuis le début.</summary>
+        public int DebugBicorneCards, DebugBicorneBadges;
+
+        private bool WearsBicorne(UnitView u, string kind) => kind == "h" && _bicorneSeat >= 0 && u != null && u.playerId == _bicorneSeat;
+
+        private Texture2D BicorneVariant(Texture2D flip)
+        {
+            if (flip == null) return null;
+            string key = flip.name + "_bicorne";
+            if (_art != null && _art.flips != null) foreach (Texture2D t in _art.flips) if (t != null && t.name == key) return t;
+            return GreyboxArt.Extra("CardFlips/" + key);
+        }
+
+        private bool SeatHasBicorne(string classId)
+        {
+            F.FlowView f = Flow;
+            if (f == null || f.bicorne < 0 || string.IsNullOrEmpty(classId)) return false;
+            return f.seats.Any(s => s.bicorne && s.classId == classId);
+        }
+
+        /// <summary>La pièce bicorne.png, un peu de travers, sur le haut d'un écusson de taille « size » (centre cx, cy ; repères du parent).</summary>
+        private Image BicorneBadge(RectTransform parent, float cx, float cy, float size, bool local)
+        {
+            Image bc = Img(parent, "bicorne", "Bicorne");
+            float s = size * 1.25f;
+            if (local) Local(bc.rectTransform, cx, cy - size * 0.30f, s, s);
+            else Place(bc.rectTransform, cx, cy - size * 0.30f, s, s);
+            bc.rectTransform.localEulerAngles = new Vector3(0, 0, 6f);
+            DebugBicorneBadges++;
+            return bc;
+        }
+
+        /// <summary>Le chapeau d'un écusson : le bicorne du Chef à vie passe avant le Fez (un seul chapeau par tête).</summary>
+        private void HatBadge(RectTransform parent, string classId, float cx, float cy, float size, bool local)
+        {
+            if (SeatHasBicorne(classId)) BicorneBadge(parent, cx, cy, size, local);
+            else if (SeatHasFez(classId)) FezBadge(parent, cx, cy, size, local);
+        }
+
         private bool WearsFez(UnitView u, string kind)
         {
             if (_fezSeat < 0 || u == null) return false;
-            if (kind == "h") return !_fezOnBoss && u.playerId == _fezSeat;
+            if (kind == "h") return !_fezOnBoss && u.playerId == _fezSeat && u.playerId != _bicorneSeat;   // le bicorne passe avant
             if (kind == "m") return _fezOnBoss;
             return false;
         }
@@ -115,7 +162,16 @@ namespace Deck.UI
         private void UpdateFezTop(PlayerView v)
         {
             if (_banner == null || _signImg == null) return;
-            bool on = v != null && v.hasFlow && v.flow != null && v.flow.fez >= 0 && v.flow.fez == v.playerId;
+            bool life = v != null && v.hasFlow && v.flow != null && v.flow.bicorne >= 0 && v.flow.bicorne == v.playerId;
+            bool on = !life && v != null && v.hasFlow && v.flow != null && v.flow.fez >= 0 && v.flow.fez == v.playerId;
+            if (_bicorneTop == null)
+            {
+                _bicorneTop = BicorneBadge(_banner, 44, 32, 52, false);
+                _bicorneTop.name = "Mon bicorne";
+                DebugBicorneBadges--;   // celle-ci est posée d'avance, cachée
+            }
+            if (life && !_bicorneTop.gameObject.activeSelf) DebugBicorneBadges++;
+            _bicorneTop.gameObject.SetActive(life);
             if (_fezTop == null)
             {
                 _fezTop = FezBadge(_banner, 44, 32, 52, false);

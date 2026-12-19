@@ -21,6 +21,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('vignette_surbrillance', 152, 180, x => box(x, K.rnd(960), 10, 10, 142, 170, K.YELLOW, 5));
     // le Fez : la pièce qu'on pose sur l'écusson du porteur (et qui vole du portemanteau à sa tête)
     mk('fez', 200, 200, x => K.fez(x, K.rnd(731), 86, 168, 124, 0));
+    // le bicorne de Napoléon : la pièce posée sur l'écusson du Chef à vie (Resources/Ui/bicorne.png ; `node menukit.js <dossier> <dossier> bicorne` ne sort qu'elle)
+    mk('bicorne', 200, 200, x => K.bicorne(x, K.rnd(733), 100, 178, 104, 0));
     // tracer sur la carte : la pastille de craie (blanche, à teinter à la couleur du joueur, à poser tous les 4 px le long du trait) et le crayon de chaque classe (la pointe en bas, au point 20 × 96)
     mk('trait_pastille', 24, 24, x => { const rr = K.rnd(1260), pts = []; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, d = 8.6 + rr() * 1.8; pts.push([12 + Math.cos(a) * d, 12 + Math.sin(a) * d]); } x.fillStyle = '#ffffff'; x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); });
     ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'].forEach(cls => mk('crayon_' + cls, 40, 100, x => { const r = K.rnd(1261); x.translate(20, 70); K.shape(x, r, [[-8, -62], [8, -62], [8, 6], [0, 26], [-8, 6]], U.traceColor(cls), 3.5); K.shape(x, r, [[-8, -62], [8, -62], [8, -48], [-8, -48]], K.CREAM, 3); K.shape(x, r, [[-4, 15], [4, 15], [0, 26]], K.INK, 0); }));

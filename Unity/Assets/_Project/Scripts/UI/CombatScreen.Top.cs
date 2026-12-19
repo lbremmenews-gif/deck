@@ -344,6 +344,7 @@ namespace Deck.UI
                 sb.Append('|');
             }
             sb.Append("fez").Append(f != null ? f.fez : -1);
+            sb.Append("bic").Append(f != null ? f.bicorne : -1);
             string sig = sb.ToString();
             if (sig == _othersSig) return;
             _othersSig = sig;
@@ -356,7 +357,7 @@ namespace Deck.UI
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
-                if (SeatHasFez(r.cls)) FezBadge(_others, 36, y, 40, false);
+                HatBadge(_others, r.cls, 36, y, 40, false);
                 // épingles de soupçon sur le portrait ; clic droit : j'épingle (ou retire) le mien
                 PinsOn(_others, f, r.seat.player, 52f, y - 14f, 18f);
                 if (f != null && f.clues) { int pl = r.seat.player; RightClick(sign, () => TogglePin(pl)); }
