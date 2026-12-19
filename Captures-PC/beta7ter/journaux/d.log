@@ -1,0 +1,225 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.203 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.511300 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 8.473900 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4369.
+Total: 2.497300 ms (FindLiveObjects: 0.199600 ms CreateObjectMapping: 0.127800 ms MarkObjects: 2.131500 ms  DeleteObjects: 0.038000 ms)
+
+[FILM] début : intro_serpent-crapaud-rat-hibou
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CLIC] siège 2 (hibou)
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[CLIC] lot G : avant_final, graine 3 : au combat
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0014 (pointe sur 1,5 s 0,0088), fond «  », volume général 1,00
+[CLIC] OK     Défaite (avant_final) : la partie finit comme voulu (« melchisedech », « PRÊTRE POUR TOUJOURS », possédé siège 1, moi 2)
+[SON] musique « fin_melchisedech » : niveau de sortie 0,0130 (pointe sur 1,5 s 0,0312), fond «  », volume général 1,00
+[FILM] début : defaite_serpent-crapaud-rat-hibou_crapaud
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_crapaud.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_crapaud.mp4
+[CLIC] lot G : avant_final, fondu du jingle (volume / sortie) : avant 0,130 (sortie 0,005) · 0,00 s 0,130 / 0,005 · 0,01 s 0,123 / 0,005 · 0,02 s 0,115 / 0,005 · 0,04 s 0,099 / 0,004 · 0,05 s 0,089 / 0,003 · 0,07 s 0,079 / 0,003 · 0,08 s 0,071 / 0,003 · 0,09 s 0,064 / 0,003 · 0,10 s 0,056 / 0,003 · 0,12 s 0,049 / 0,003 · 0,13 s 0,044 / 0,010 · 0,14 s 0,037 / 0,010 · 0,15 s 0,031 / 0,022 · 0,17 s 0,026 / 0,022 · 0,18 s 0,021 / 0,022 · 0,19 s 0,016 / 0,020 · 0,21 s 0,012 / 0,019 · 0,22 s 0,009 / 0,019 · 0,23 s 0,007 / 0,019 · 0,24 s 0,005 / 0,021 · 0,26 s 0,003 / 0,021 · 0,27 s 0,001 / 0,016 · 0,28 s 0,000 / 0,016 · 0,30 s 0,000 / 0,016 · 0,31 s 0,000 / 0,016 · 0,32 s 0,000 / 0,014 · 0,33 s 0,000 / 0,014 · 0,34 s 0,000 / 0,011 · 0,36 s 0,000 / 0,011 · 0,37 s 0,000 / 0,010 · 0,39 s 0,000 / 0,009 · 0,40 s 0,000 / 0,009 · 0,41 s 0,000 / 0,009 · 0,42 s 0,000 / 0,010 · 0,44 s 0,000 / 0,010 · 0,45 s 0,000 / 0,010 · 0,46 s 0,000 / 0,009 · 0,47 s 0,000 / 0,009 · 0,48 s 0,000 / 0,008 ; image la plus longue 0,020 s
+[CLIC] OK     Défaite (avant_final) : le jingle s'efface en fondu au départ du film (23 images de fondu, plus grande marche 12 %, silence à 0,31 s)
+[CLIC] OK     Défaite (avant_final) : le bon film part, une fois (« defaite_serpent-crapaud-rat-hibou_crapaud », possédé crapaud, 1 film(s), 4,3 s après le dernier coup)
+[CLIC] OK     Défaite (avant_final) : pas de bandeau « MELCHISÉDECH L'EMPORTE » avant le film
+[CLIC] lot G : jingle entendu avant le film : True (dernier demandé « jingle_defaite »)
+[FILM] fin : defaite_serpent-crapaud-rat-hibou_crapaud
+[CLIC] lot G : avant_final, niveaux du film : 4 s 0,022 · 8 s 0,026 · 12 s 0,019 · 17 s 0,011 · 21 s 0,014 · 25 s 0,010 · 29 s 0,026 · 33 s 0,014 · 38 s 0,027 · 42 s 0,023 · 46 s 0,014 · 50 s 0,032 · 54 s 0,003
+[CLIC] OK     Défaite (avant_final) : le film a du son (plus fort niveau 0,0453)
+[CLIC] OK     Défaite (avant_final) : ni jingle ni musique du jeu pendant le film (0 / 105 mesures)
+[CLIC] OK     Défaite (avant_final) : aucun bruitage pendant le film (0)
+[CLIC] OK     Défaite (avant_final) : pas de bandeau dessous pendant le film (0 / 105)
+[CLIC] OK     Défaite (avant_final) : le film va au bout (55,5 s)
+[CLIC] OK     Défaite (avant_final) : le bandeau « MELCHISÉDECH L'EMPORTE » vient après le film
+[CLIC] lot G : musique après le film « fin_melchisedech », jingle False, niveau 0,0020
+[CLIC] OK     Défaite (avant_final) : la musique de fin reprend après le film (« fin_melchisedech »)
+[CLIC] OK     Défaite (avant_final) : rien du combat par-dessus l'écran de fin ()
+[CLIC] OK     Défaite (avant_final) : les tombés sont à 0 PV sur l'écran de fin (rat 0/70 · crapaud 0/80 · hibou 0/72 · serpent 0/66)
+[CLIC] OK     Défaite (avant_final) : mes PV en haut sont ceux de la fin (0/72)
+[CLIC] OK     Défaite (avant_final) : le film ne repart pas (1)
+[CLIC] OK     Défaite (avant_final) : films de défaite comptés (1)
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[CLIC] lot G : combat_final, graine 5 : au combat
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « melchisedech » : niveau de sortie 0,0064 (pointe sur 1,5 s 0,0305), fond «  », volume général 1,00
+[CLIC] OK     Défaite (combat_final) : la partie finit comme voulu (« melchisedech », « PRÊTRE POUR TOUJOURS », possédé siège 2, moi 2)
+[SON] musique « fin_melchisedech » : niveau de sortie 0,0117 (pointe sur 1,5 s 0,0308), fond «  », volume général 1,00
+[FILM] début : defaite_serpent-crapaud-rat-hibou_hibou
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_hibou.mp4
+[CLIC] lot G : combat_final, fondu du jingle (volume / sortie) : avant 0,130 (sortie 0,012) · 0,00 s 0,130 / 0,011 · 0,02 s 0,111 / 0,013 · 0,06 s 0,084 / 0,009 · 0,08 s 0,068 / 0,009 · 0,11 s 0,052 / 0,006 · 0,14 s 0,037 / 0,006 · 0,16 s 0,027 / 0,007 · 0,19 s 0,018 / 0,021 · 0,21 s 0,011 / 0,018 · 0,23 s 0,007 / 0,018 · 0,25 s 0,004 / 0,017 · 0,26 s 0,002 / 0,017 · 0,27 s 0,001 / 0,018 · 0,28 s 0,001 / 0,018 · 0,29 s 0,000 / 0,018 · 0,30 s 0,000 / 0,018 · 0,31 s 0,000 / 0,016 · 0,32 s 0,000 / 0,016 · 0,32 s 0,000 / 0,016 · 0,33 s 0,000 / 0,016 · 0,34 s 0,000 / 0,016 · 0,35 s 0,000 / 0,014 · 0,35 s 0,000 / 0,014 · 0,36 s 0,000 / 0,014 · 0,37 s 0,000 / 0,012 · 0,38 s 0,000 / 0,012 · 0,38 s 0,000 / 0,010 · 0,39 s 0,000 / 0,010 · 0,40 s 0,000 / 0,010 · 0,41 s 0,000 / 0,010 · 0,41 s 0,000 / 0,010 · 0,42 s 0,000 / 0,009 · 0,43 s 0,000 / 0,009 · 0,44 s 0,000 / 0,009 · 0,44 s 0,000 / 0,010 · 0,45 s 0,000 / 0,010 · 0,46 s 0,000 / 0,010 · 0,47 s 0,000 / 0,010 · 0,47 s 0,000 / 0,010 ; image la plus longue 0,036 s
+[CLIC] OK     Défaite (combat_final) : le jingle s'efface en fondu au départ du film (15 images de fondu, plus grande marche 21 %, silence à 0,31 s)
+[CLIC] OK     Défaite (combat_final) : le bon film part, une fois (« defaite_serpent-crapaud-rat-hibou_hibou », possédé hibou, 1 film(s), 2,1 s après le dernier coup)
+[CLIC] OK     Défaite (combat_final) : pas de bandeau « MELCHISÉDECH L'EMPORTE » avant le film
+[CLIC] lot G : jingle entendu avant le film : True (dernier demandé « jingle_defaite »)
+[FILM] fin (passé) : defaite_serpent-crapaud-rat-hibou_hibou
+[CLIC] lot G : combat_final, niveaux du film : 4 s 0,022
+[CLIC] OK     Défaite (combat_final) : le film a du son (plus fort niveau 0,0352)
+[CLIC] OK     Défaite (combat_final) : ni jingle ni musique du jeu pendant le film (0 / 10 mesures)
+[CLIC] ÉCHEC  Défaite (combat_final) : aucun bruitage pendant le film (3)
+[CLIC] OK     Défaite (combat_final) : pas de bandeau dessous pendant le film (0 / 10)
+[CLIC] OK     Défaite (combat_final) : le film se passe au clic (5,6 s)
+[CLIC] OK     Défaite (combat_final) : le bandeau « MELCHISÉDECH L'EMPORTE » vient après le film
+[CLIC] lot G : musique après le film « fin_melchisedech », jingle False, niveau 0,0119
+[CLIC] OK     Défaite (combat_final) : la musique de fin reprend après le film (« fin_melchisedech »)
+[CLIC] OK     Défaite (combat_final) : rien du combat par-dessus l'écran de fin ()
+[CLIC] OK     Défaite (combat_final) : les tombés sont à 0 PV sur l'écran de fin (rat 0/70 · crapaud 0/80 · hibou 72/72 · serpent 0/66)
+[CLIC] OK     Défaite (combat_final) : mes PV en haut sont ceux de la fin (72/72)
+[CLIC] OK     Défaite (combat_final) : le film ne repart pas (1)
+[CLIC] OK     Défaite (combat_final) : films de défaite comptés (1)
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[CLIC] lot G : grande_carte, graine 31 : au combat
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « combat_jardin » : niveau de sortie 0,0003 (pointe sur 1,5 s 0,0015), fond «  », volume général 1,00
+[CLIC] OK     Défaite (grande_carte) : la partie finit comme voulu (« melchisedech », « PRÊTRE POUR TOUJOURS », possédé siège 2, moi 2)
+[SON] musique « fin_melchisedech » : niveau de sortie 0,0236 (pointe sur 1,5 s 0,0472), fond «  », volume général 1,00
+[FILM] début : defaite_serpent-crapaud-rat-hibou_hibou
+[CLIC] lot G : grande_carte, fondu du jingle (volume / sortie) : avant 0,130 (sortie 0,008) · 0,00 s 0,130 / 0,008 · 0,01 s 0,124 / 0,008 · 0,01 s 0,118 / 0,008 · 0,02 s 0,111 / 0,008 · 0,03 s 0,107 / 0,007 · 0,04 s 0,101 / 0,007 · 0,04 s 0,095 / 0,007 · 0,05 s 0,089 / 0,006 · 0,06 s 0,083 / 0,006 · 0,07 s 0,079 / 0,005 · 0,07 s 0,073 / 0,005 · 0,08 s 0,069 / 0,005 · 0,09 s 0,064 / 0,004 · 0,10 s 0,060 / 0,004 · 0,10 s 0,056 / 0,004 · 0,11 s 0,052 / 0,010 · 0,12 s 0,048 / 0,010 · 0,13 s 0,044 / 0,010 · 0,13 s 0,040 / 0,022 · 0,14 s 0,037 / 0,022 · 0,15 s 0,034 / 0,019 · 0,16 s 0,030 / 0,019 · 0,16 s 0,027 / 0,019 · 0,17 s 0,024 / 0,018 · 0,18 s 0,022 / 0,018 · 0,18 s 0,020 / 0,018 · 0,19 s 0,017 / 0,018 · 0,20 s 0,015 / 0,018 · 0,20 s 0,013 / 0,018 · 0,21 s 0,012 / 0,017 · 0,22 s 0,010 / 0,017 · 0,22 s 0,008 / 0,017 · 0,23 s 0,007 / 0,019 · 0,24 s 0,005 / 0,019 · 0,25 s 0,004 / 0,017 · 0,26 s 0,003 / 0,017 · 0,26 s 0,002 / 0,017 · 0,27 s 0,001 / 0,016 · 0,28 s 0,001 / 0,016 ; image la plus longue 0,025 s
+[CLIC] OK     Défaite (grande_carte) : le jingle s'efface en fondu au départ du film (40 images de fondu, plus grande marche 5 %, silence à 0,30 s)
+[CLIC] OK     Défaite (grande_carte) : le bon film part, une fois (« defaite_serpent-crapaud-rat-hibou_hibou », possédé hibou, 1 film(s), 3,3 s après le dernier coup)
+[CLIC] OK     Défaite (grande_carte) : pas de bandeau « MELCHISÉDECH L'EMPORTE » avant le film
+[CLIC] lot G : jingle entendu avant le film : True (dernier demandé « jingle_defaite »)
+[FILM] fin (passé) : defaite_serpent-crapaud-rat-hibou_hibou
+[CLIC] lot G : grande_carte, niveaux du film : 4 s 0,022
+[CLIC] OK     Défaite (grande_carte) : le film a du son (plus fort niveau 0,0337)
+[CLIC] OK     Défaite (grande_carte) : ni jingle ni musique du jeu pendant le film (0 / 10 mesures)
+[CLIC] OK     Défaite (grande_carte) : aucun bruitage pendant le film (0)
+[CLIC] OK     Défaite (grande_carte) : pas de bandeau dessous pendant le film (0 / 10)
+[CLIC] OK     Défaite (grande_carte) : le film se passe à Échap (5,5 s)
+[CLIC] OK     Défaite (grande_carte) : le bandeau « MELCHISÉDECH L'EMPORTE » vient après le film
+[CLIC] lot G : musique après le film « fin_melchisedech », jingle False, niveau 0,0006
+[CLIC] OK     Défaite (grande_carte) : la musique de fin reprend après le film (« fin_melchisedech »)
+[CLIC] OK     Défaite (grande_carte) : rien du combat par-dessus l'écran de fin ()
+[CLIC] OK     Défaite (grande_carte) : les tombés sont à 0 PV sur l'écran de fin (rat 0/70 · crapaud 0/80 · hibou 0/72 · serpent 0/66)
+[CLIC] OK     Défaite (grande_carte) : mes PV en haut sont ceux de la fin (0/72)
+[CLIC] OK     Défaite (grande_carte) : le film ne repart pas (1)
+[CLIC] OK     Défaite (grande_carte) : films de défaite comptés (1)
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[CLIC] lot G : victoire, graine 11 : au combat
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « melchisedech » : niveau de sortie 0,0014 (pointe sur 1,5 s 0,0262), fond «  », volume général 1,00
+[CLIC] OK     Fin (victoire) : la partie finit comme voulu (« restes », « IL RESTE TOUJOURS UN RESTE », possédé siège 1, moi 2)
+[FILM] début : fin_serpent-crapaud-rat-hibou_crapaud
+[CLIC] OK     Fin (victoire) : le bon film part, une fois (« fin_serpent-crapaud-rat-hibou_crapaud », possédé crapaud, 1 film(s), 1,6 s après le dernier coup)
+[CLIC] OK     Fin (victoire) : pas de bandeau « LES RESTES L'EMPORTENT » avant le film
+[CLIC] lot G : jingle entendu avant le film : False (dernier demandé « jingle_victoire »)
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\fin_serpent-crapaud-rat-hibou_crapaud.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\fin_serpent-crapaud-rat-hibou_crapaud.mp4
+[SON] musique « fin_restes » : niveau de sortie 0,0052 (pointe sur 1,5 s 0,0055), fond «  », volume général 1,00
+[FILM] fin (passé) : fin_serpent-crapaud-rat-hibou_crapaud
+[CLIC] lot G : victoire, niveaux du film : 4 s 0,051
+[CLIC] OK     Fin (victoire) : le film a du son (plus fort niveau 0,0507)
+[CLIC] OK     Fin (victoire) : ni jingle ni musique du jeu pendant le film (0 / 10 mesures)
+[CLIC] OK     Fin (victoire) : aucun bruitage pendant le film (0)
+[CLIC] OK     Fin (victoire) : pas de bandeau dessous pendant le film (0 / 10)
+[CLIC] OK     Fin (victoire) : le film se passe au clic (5,5 s)
+[CLIC] OK     Fin (victoire) : le bandeau « LES RESTES L'EMPORTENT » vient après le film
+[CLIC] lot G : musique après le film « fin_restes », jingle False, niveau 0,0238
+[CLIC] OK     Fin (victoire) : la musique de fin reprend après le film (« fin_restes »)
+[CLIC] OK     Fin (victoire) : rien du combat par-dessus l'écran de fin ()
+[CLIC] OK     Fin (victoire) : mes PV en haut sont ceux de la fin (72/72)
+[CLIC] OK     Fin (victoire) : le film ne repart pas (1)
+[CLIC] OK     Fin (victoire) : films de défaite comptés (0)
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[CLIC] DEBUT : films oui, captures dans C:\Users\lbrem\claude\deck\ArtDirection\beau\avant
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] DEBUT : graine loyale 1, graine du possédé 2
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[CLIC] OK     lot DEBUT (loyal) : graine 1, le possédé est le siège 1, je suis le siège 2
+[CLIC] OK     lot DEBUT (loyal) : l'intro part en premier, 0,0 s après le début de la partie — film « intro_serpent-crapaud-rat-hibou » (en cours True), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (loyal) : pendant l'intro, ni cinématique ni écran du rôle — film « intro_serpent-crapaud-rat-hibou » (en cours True), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[SON] musique « carte_echelle » : niveau de sortie 0,0153 (pointe sur 1,5 s 0,0211), fond « carte », volume général 1,00
+[CLIC] OK     lot DEBUT (loyal) : après 3 s l'intro tourne toujours, seule — film « intro_serpent-crapaud-rat-hibou » (en cours True), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] BEAU : capture debut_1_intro.jpg
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] OK     lot DEBUT (loyal) : l'intro passée, la cinématique de la possession prend la suite (0,30 s) — film «  » (en cours False), cinématique True, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (loyal) : pas d'écran du rôle pendant la cinématique — film «  » (en cours False), cinématique True, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (loyal) : à 3 s la cinématique tourne encore, sans le rôle — film «  » (en cours False), cinématique True, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] BEAU : capture debut_2_possession.jpg
+[CINEMATIQUE] fin
+[CLIC] OK     lot DEBUT (loyal) : la cinématique est finie, aucun film — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] DEBUT (loyal) : après la cinématique — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (loyal) : « j'accepte » ferme l'écran du rôle — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (loyal) : ni film ni cinématique ne repart pendant 3 s, premier écran de la partie : Over / Bag — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] BEAU : capture debut_3_jeu.jpg
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[CLIC] OK     lot DEBUT (possédé) : graine 2, le possédé est le siège 2, je suis le siège 2
+[CLIC] OK     lot DEBUT (possédé) : l'intro part en premier, 0,0 s après le début de la partie — film « intro_serpent-crapaud-rat-hibou » (en cours True), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (possédé) : pendant l'intro, ni cinématique ni écran du rôle — film « intro_serpent-crapaud-rat-hibou » (en cours True), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (possédé) : après 3 s l'intro tourne toujours, seule — film « intro_serpent-crapaud-rat-hibou » (en cours True), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[FILM] fin (passé) : intro_serpent-crapaud-rat-hibou
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] OK     lot DEBUT (possédé) : l'intro passée, la cinématique de la possession prend la suite (0,40 s) — film «  » (en cours False), cinématique True, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (possédé) : pas d'écran du rôle pendant la cinématique — film «  » (en cours False), cinématique True, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (possédé) : à 3 s la cinématique tourne encore, sans le rôle — film «  » (en cours False), cinématique True, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CINEMATIQUE] fin
+[CLIC] OK     lot DEBUT (possédé) : la cinématique est finie, aucun film — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran True, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (possédé) : l'écran du rôle arrive maintenant, après la cinématique — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran True, intro lancée ou écartée True
+[CLIC] BEAU : capture debut_3_role.jpg
+[CLIC] OK     lot DEBUT (possédé) : « j'accepte » ferme l'écran du rôle — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] OK     lot DEBUT (possédé) : ni film ni cinématique ne repart pendant 3 s, premier écran de la partie : Over / Bag — film «  » (en cours False), cinématique False, intro avant possession True, rôle à l'écran False, intro lancée ou écartée True
+[CLIC] BEAU : capture debut_4_jeu_possede.jpg
+[CLIC] son : 106 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle, fin_melchisedech, melchisedech, combat_jardin, fin_restes] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] fin (lots DEBUT,G) : 84 OK, 1 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

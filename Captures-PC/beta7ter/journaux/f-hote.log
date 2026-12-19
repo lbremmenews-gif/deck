@@ -1,0 +1,285 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.206 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.530700 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+[AUTOTEST] rôle host
+[SON] musique « menu » : niveau de sortie 0,0087 (pointe sur 1,5 s 0,0137), fond « livre », volume général 1,00
+[AUTOTEST] code FK7PH7
+SessionException: player is already a member of the session
+  at Unity.Services.Multiplayer.LobbyHandler.JoinLobbyByCodeAsync (System.String lobbyCode, Unity.Services.Lobbies.JoinLobbyByCodeOptions options, System.Threading.CancellationToken cancellationToken) [0x0010b] in <a50bf830825e4f948f7dbddb45b28aed>:0 
+  at Unity.Services.Multiplayer.SessionManager.JoinByCodeAsync (System.String sessionCode, Unity.Services.Multiplayer.JoinSessionOptions sessionOptions, System.Threading.CancellationToken cancellationToken) [0x00120] in <a50bf830825e4f948f7dbddb45b28aed>:0 
+  at Unity.Services.Multiplayer.WrappedMultiplayerService.JoinSessionByCodeAsync (System.String sessionCode, Unity.Services.Multiplayer.JoinSessionOptions sessionOptions, System.Threading.CancellationToken cancellationToken) [0x001df] in <a50bf830825e4f948f7dbddb45b28aed>:0 
+  at Deck.Net.OnlineGame.JoinGame (System.String code) [0x00133] in <7d99138b32994a608f262123421aa149>:0 
+UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+UnityEngine.DebugLogHandler:LogException(Exception, Object)
+UnityEngine.Logger:LogException(Exception, Object)
+UnityEngine.Debug:LogException(Exception)
+Deck.Net.<JoinGame>d__45:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task:FinishStageTwo()
+System.Threading.Tasks.Task:Finish(Boolean)
+System.Threading.Tasks.Task:TrySetException(Object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetException(Exception)
+Unity.Services.Multiplayer.<JoinSessionByCodeAsync>d__30:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task:FinishStageTwo()
+System.Threading.Tasks.Task:Finish(Boolean)
+System.Threading.Tasks.Task:TrySetException(Object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetException(Exception)
+Unity.Services.Multiplayer.<JoinByCodeAsync>d__19:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task:FinishStageTwo()
+System.Threading.Tasks.Task:Finish(Boolean)
+System.Threading.Tasks.Task:TrySetException(Object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetException(Exception)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:SetException(Exception)
+Unity.Services.Multiplayer.<JoinLobbyByCodeAsync>d__94:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task:FinishStageTwo()
+System.Threading.Tasks.Task:Finish(Boolean)
+System.Threading.Tasks.Task:TrySetException(Object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetException(Exception)
+Unity.Services.Lobbies.Internal.<JoinLobbyByCodeAsync>d__25:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task:FinishStageTwo()
+System.Threading.Tasks.Task:Finish(Boolean)
+System.Threading.Tasks.Task:TrySetException(Object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetException(Exception)
+Unity.Services.Lobbies.Internal.<TryCatchRequest>d__42`2:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task:FinishStageTwo()
+System.Threading.Tasks.Task:Finish(Boolean)
+System.Threading.Tasks.Task:TrySetException(Object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetException(Exception)
+Unity.Services.Lobbies.Apis.Lobby.<JoinLobbyByCodeAsync>d__16:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task`1:TrySetResult(HttpClientResponse)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetResult(HttpClientResponse)
+Unity.Services.Lobbies.Http.<MakeRequestAsync>d__1:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task`1:TrySetResult(HttpClientResponse)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetResult(HttpClientResponse)
+Unity.Services.Lobbies.Http.<CreateWebRequestAsync>d__3:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task`1:TrySetResult(HttpClientResponse)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetResult(HttpClientResponse)
+Unity.Services.Lobbies.Http.<CreateHttpClientResponse>d__4:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task`1:TrySetResult(HttpClientResponse)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetResult(HttpClientResponse)
+Unity.Services.Lobbies.Http.<<CreateHttpClientResponse>b__0>d:MoveNext()
+System.Runtime.CompilerServices.MoveNextRunner:InvokeMoveNext(Object)
+System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+System.Threading.ExecutionContext:Run(ExecutionContext, ContextCallback, Object, Boolean)
+System.Runtime.CompilerServices.MoveNextRunner:Run()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction(Object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run(Task, Boolean)
+System.Threading.Tasks.Task:FinishContinuations()
+System.Threading.Tasks.Task:FinishStageThree()
+System.Threading.Tasks.Task`1:TrySetResult(HttpClientResponse)
+System.Threading.Tasks.TaskCompletionSource`1:TrySetResult(HttpClientResponse)
+System.Threading.Tasks.TaskCompletionSource`1:SetResult(HttpClientResponse)
+Unity.Services.Lobbies.Http.<>c__DisplayClass0_0:<GetAwaiter>b__0(AsyncOperation)
+UnityEngine.AsyncOperation:InvokeCompletionEvent()
+
+[FILM] début : intro_serpent-crapaud-rat-hibou
+[AUTOTEST] pouls (hôte, siège 0) : Over / Bag · pas prêts : siège 0, siège 1 · intentions envoyées 0 · dernière : 
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\intro_serpent-crapaud-rat-hibou.mp4
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SON] musique « combat_echelle » : niveau de sortie 0,0111 (pointe sur 1,5 s 0,0246), fond «  », volume général 1,00
+[SON] musique « elite » : niveau de sortie 0,0064 (pointe sur 1,5 s 0,0216), fond «  », volume général 1,00
+[SON] musique « boss_echelle » : niveau de sortie 0,0112 (pointe sur 1,5 s 0,0277), fond «  », volume général 1,00
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[AUTOTEST] pouls (hôte, siège 0) : PathChoice / Map · pas prêts : siège 0, siège 1 · intentions envoyées 115 · dernière : Pin a=1 b=-1 c=-1 (phase 0, PathChoice)
+[TABLE] refusé (siège 1) : 10 a=1 b=1 c=102 · Action refusée.
+[SON] musique « combat_firmament » : niveau de sortie 0,0098 (pointe sur 1,5 s 0,0132), fond «  », volume général 1,00
+[SON] musique « elite » : niveau de sortie 0,0100 (pointe sur 1,5 s 0,0141), fond «  », volume général 1,00
+[SON] musique « boss_firmament » : niveau de sortie 0,0118 (pointe sur 1,5 s 0,0172), fond «  », volume général 1,00
+[SON] musique « combat_jardin » : niveau de sortie 0,0138 (pointe sur 1,5 s 0,0180), fond «  », volume général 1,00
+[AUTOTEST] pouls (hôte, siège 0) : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 229 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[TABLE] refusé (siège 1) : 10 a=2 b=-1 c=-1 · Action refusée.
+[SON] musique « elite » : niveau de sortie 0,0082 (pointe sur 1,5 s 0,0214), fond «  », volume général 1,00
+[SON] musique « combat_jardin » : niveau de sortie 0,0132 (pointe sur 1,5 s 0,0329), fond «  », volume général 1,00
+[TABLE] refusé (siège 1) : 10 a=1 b=3 c=102 · Action refusée.
+[SON] musique « boss_jardin » : niveau de sortie 0,0143 (pointe sur 1,5 s 0,0254), fond «  », volume général 1,00
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[CINEMATIQUE] début, siège 0, durée 9,5 s
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[SON] musique « elite » : niveau de sortie 0,0116 (pointe sur 1,5 s 0,0203), fond «  », volume général 1,00
+[AUTOTEST] pouls (hôte, siège 0) : Combat / Combat · pas prêts : siège 0, siège 2, siège 3 · tour pas fini : siège 0, siège 2, siège 3 · intentions envoyées 350 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[FILM] fin : intro_serpent-crapaud-rat-hibou
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[CINEMATIQUE] fin
+[ENTRACTE] début : LE GUETTEUR  ·  LE GUETTEUR  ·  LE GUETTEUR  ·  LE GUETTEUR
+[SON] musique « elite » : niveau de sortie 0,0143 (pointe sur 1,5 s 0,0359), fond «  », volume général 1,00
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[ENTRACTE] fin
+[ENTRACTE] début : LE SÉRAPHIN  ·  LA BRAISE
+[SON] musique « boss_mer » : niveau de sortie 0,0248 (pointe sur 1,5 s 0,0368), fond «  », volume général 1,00
+[ENTRACTE] fin
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[ENTRACTE] début : LE GUICHETIER  ·  LE GREFFIER
+[AUTOTEST] pouls (hôte, siège 0) : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 469 · dernière : PlayCard a=0 b=-1 c=-1 (phase 1, Combat)
+[SON] musique « combat_cite » : niveau de sortie 0,0134 (pointe sur 1,5 s 0,0381), fond «  », volume général 1,00
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[ENTRACTE] fin
+[ENTRACTE] début : L'ŒIL FERMÉ  ·  L'ŒIL FERMÉ  ·  LE TAMPONNEUR
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[SON] musique « combat_cite » : niveau de sortie 0,0123 (pointe sur 1,5 s 0,0490), fond «  », volume général 1,00
+[ENTRACTE] fin
+[ENTRACTE] début : LA JUSTICE  ·  LE TAMPONNEUR
+[SON] musique « boss_cite » : niveau de sortie 0,0121 (pointe sur 1,5 s 0,0303), fond «  », volume général 1,00
+[ENTRACTE] fin
+[AUTOTEST] pouls (hôte, siège 0) : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 568 · dernière : PlayCard a=0 b=-1 c=-1 (phase 1, Combat)
+[SON] musique « evenement » : niveau de sortie 0,0182 (pointe sur 1,5 s 0,0396), fond « livre », volume général 1,00
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[ENTRACTE] début : LE CONVIVE  ·  LE CONVIVE  ·  LE CONVIVE
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[SON] musique « combat_salem » : niveau de sortie 0,0187 (pointe sur 1,5 s 0,0324), fond «  », volume général 1,00
+[ENTRACTE] fin
+[ENTRACTE] début : LE BLANC  ·  LA BRAISE  ·  LE REFLET DE MARIE
+[SON] musique « combat_salem » : niveau de sortie 0,0172 (pointe sur 1,5 s 0,0325), fond «  », volume général 1,00
+[ENTRACTE] fin
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[ENTRACTE] début : LE CONVIVE  ·  LE CONVIVE  ·  LE CONVIVE
+[TABLE] doublon ignoré (siège 1) : Action refusée.
+[SON] musique « combat_salem » : niveau de sortie 0,0099 (pointe sur 1,5 s 0,0325), fond «  », volume général 1,00
+[ENTRACTE] fin
+[AUTOTEST] pouls (hôte, siège 0) : Combat / Combat · pas prêts : siège 2, siège 3 · tour pas fini : siège 2, siège 3 · intentions envoyées 691 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+[FILM] début : fusion_serpent-crapaud-rat-hibou_rat
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\fusion_serpent-crapaud-rat-hibou_rat.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\fusion_serpent-crapaud-rat-hibou_rat.mp4
+[SON] musique « melchisedech » : niveau de sortie 0,0112 (pointe sur 1,5 s 0,0202), fond «  », volume général 1,00
+[SON] musique « melchisedech_2 » : niveau de sortie 0,0099 (pointe sur 1,5 s 0,0261), fond «  », volume général 1,00
+[FILM] fin : fusion_serpent-crapaud-rat-hibou_rat
+[AUTOTEST] FIN : PRÊTRE POUR TOUJOURS. Les Restes sont tombés. Marie portait Melchisédech, et s'assoit à table. Le pain est servi. · siège 0 (bouffon) · j'ai été possédé · lignes privées reçues 1 · PRÊTRE POUR TOUJOURS · intentions envoyées 724 · lignes de journal reçues 10166 · fuite de secret détectée : non
+[SON] musique « fin_melchisedech » : niveau de sortie 0,0137 (pointe sur 1,5 s 0,0441), fond «  », volume général 1,00
+[FILM] début : defaite_serpent-crapaud-rat-hibou_rat
+Unexpected timestamp values detected. This can occur in H.264 videos not encoded with the baseline profile. Timestamps will be skewed to correct the playback for C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_rat.mp4
+Color primaries 0 is unknown or unsupported by WindowsMediaFoundation. Falling back to default may result in color shift. C:\Users\lbrem\claude\deck\Build\Melchisedec_Data\StreamingAssets\Cinematiques\defaite_serpent-crapaud-rat-hibou_rat.mp4
+[FILM] fin : defaite_serpent-crapaud-rat-hibou_rat
+[AUTOTEST] arrêt réseau : La partie est terminée.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
