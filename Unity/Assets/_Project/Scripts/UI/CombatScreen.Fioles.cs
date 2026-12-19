@@ -224,22 +224,29 @@ namespace Deck.UI
             _fioleAimFrame = Time.frameCount;
             // en duel (la Révélation) il n'y a pas d'ange : la table vise le révélé, le révélé vise un héros
             F.CombatV dc = _v != null && _v.hasFlow && _v.flow != null ? _v.flow.combat : null;
-            string onWhom = dc == null || !dc.duel ? "sur un ange" : dc.duelRogue == _v.playerId ? "sur un héros" : "sur " + SeatName(dc.duelRogue);
+            string onWhom = dc == null || !dc.duel ? "sur un ange" : dc.duelRogue == _v.playerId ? "sur un héros" : "sur " + MidName(SeatName(dc.duelRogue));
             ShowFiolePrompt(f.aim == 1 ? "Lance « " + f.name + " » " + onWhom : "Qui boit « " + f.name + " » ? Clique un héros (toi compris)");
             DebugFiolePromptText = _fiolePrompt != null ? _fiolePrompt.text : "";
             _myRelicsSig = "";
             UpdateBanner();
         }
 
+        /// <summary>Un nom de héros au milieu d'une phrase : « Le Crapaud » s'écrit « le Crapaud » (un pseudo de joueur ne change pas).</summary>
+        private static string MidName(string name) => name != null && name.StartsWith("Le ") ? "le " + name.Substring(3) : name;
+
         private void ShowFiolePrompt(string text)
         {
             if (_fiolePrompt == null)
             {
+                // deux lignes entre les deux numéros de page peints dans le Livre (« — 6 — » vers x 480, « — 12 — » vers x 1440, y 862) :
+                // sur une seule ligne large, la consigne passait dessus
                 _fiolePrompt = Txt(_hud, "", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
-                Place(_fiolePrompt.rectTransform, 960f, 850f, 1300f, 44f);
+                Place(_fiolePrompt.rectTransform, 960f, 846f, 850f, 72f);
+                _fiolePrompt.enableAutoSizing = true; _fiolePrompt.fontSizeMin = 16; _fiolePrompt.fontSizeMax = 26;
+                _fiolePrompt.textWrappingMode = TextWrappingModes.NoWrap;
                 _fiolePrompt.outlineWidth = 0.2f; _fiolePrompt.outlineColor = UiKit.Cream;
             }
-            _fiolePrompt.text = text == null ? "" : text + "   ·   clic droit : annuler";
+            _fiolePrompt.text = text == null ? "" : text + "\n<size=70%>clic droit : annuler</size>";
             _fiolePrompt.gameObject.SetActive(text != null);
         }
 

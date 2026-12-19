@@ -67,7 +67,7 @@ namespace Deck.UI
             _titleText = title ?? "";
             _hint = Label(root, art, SkipHold.Hint, 18, false, 0.035f, 0f);
             _hint.fontStyle = FontStyles.Italic;
-            _hint.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.6f);
+            _hint.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.85f); // il faut la lire : on ne passe plus d'un clic
             // le rond qui se remplit tant qu'on reste appuyé : à gauche de la consigne, sur sa ligne (il vit avec elle ;
             // au-dessus il toucherait le titre)
             float hintW = _hint.GetPreferredValues(SkipHold.Hint).x;
@@ -76,7 +76,7 @@ namespace Deck.UI
             ringBox.pivot = new Vector2(0.5f, 0.5f);
             ringBox.sizeDelta = new Vector2(32f, 32f);
             ringBox.anchoredPosition = new Vector2(-(hintW * 0.5f + 26f), 0f);
-            _skip.AttachRing(ringBox, 16f, 16f, 24f, new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.75f));
+            _skip.AttachRing(ringBox, 16f, 16f, 26f, UiKit.Ink);
             _over.alpha = 0f;
             _hint.gameObject.SetActive(false);
             Apply();

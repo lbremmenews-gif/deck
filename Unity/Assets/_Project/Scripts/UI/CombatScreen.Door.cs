@@ -119,7 +119,7 @@ namespace Deck.UI
                 bool had = trap ? fi.trapShownTo.Contains(target) : (fi.shownTo.Contains(target) || fi.from == target);
                 if (had)
                 {
-                    Button bg = KitButton(_popup, "bouton_creme", Caps(s.name) + "\n<size=11><i>l'a déjà lue</i></size>", x, 972, 180, 60, 14, new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.55f), null);
+                    Button bg = KitButton(_popup, "bouton_creme", Caps(s.name) + "\n<size=13><i>l'a déjà lue</i></size>", x, 972, 180, 60, 14, new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.8f), null);
                     bg.interactable = false;
                     DebugShareGreyed++;
                     TipOnText((RectTransform)bg.transform, "Déjà montrée", fi.from == target && !trap ? "C'est ce joueur qui te l'a montrée : il l'a déjà." : "Tu lui as déjà montré cette fiche. On ne montre pas deux fois la même.");

@@ -1756,8 +1756,10 @@ namespace Deck.UI
         {
             if (_pickPrompt == null)
             {
-                _pickPrompt = Txt(_hud, "Choisis une autre carte de ta main   ·   clic droit : annuler", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
-                Place(_pickPrompt.rectTransform, 960f, 850f, 1100f, 44f);
+                // entre les deux numéros de page peints dans le Livre (vers x 480 et x 1440) : deux lignes, comme la consigne des fioles
+                _pickPrompt = Txt(_hud, "Choisis une autre carte de ta main\n<size=70%>clic droit : annuler</size>", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                Place(_pickPrompt.rectTransform, 960f, 846f, 850f, 72f);
+                _pickPrompt.textWrappingMode = TextWrappingModes.NoWrap;
                 _pickPrompt.outlineWidth = 0.2f; _pickPrompt.outlineColor = UiKit.Cream;
             }
             _pickPrompt.gameObject.SetActive(on);

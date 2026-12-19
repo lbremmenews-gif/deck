@@ -165,10 +165,12 @@ namespace Deck.UI
             // le rond à gauche se remplit tant qu'on reste appuyé ; la consigne à sa droite
             _skip.AttachRing(tag, 26f, 20f, 28f, UiKit.Cream);
             TextMeshProUGUI t = UiKit.Text(tag, SkipHold.Hint, 20, UiKit.Cream, FontStyles.Italic);
-            t.alignment = TextAlignmentOptions.Center;
+            t.alignment = TextAlignmentOptions.MidlineLeft;
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 20;
-            UiKit.Anchor(t.rectTransform, Vector2.zero, Vector2.one, new Vector2(50, 0), new Vector2(-10, 0));
+            UiKit.Anchor(t.rectTransform, Vector2.zero, Vector2.one, new Vector2(48, 0), new Vector2(-8, 0));
+            // l'étiquette se serre autour du rond et de la consigne
+            float tagW = 48f + Mathf.Ceil(t.GetPreferredValues(SkipHold.Hint).x) + 18f;
+            UiKit.Anchor(tag, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24f - tagW, 18), new Vector2(-24, 58));
             _hint = tag.gameObject;
             _hint.SetActive(false);
 

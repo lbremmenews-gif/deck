@@ -555,7 +555,8 @@ namespace Deck.UI
             UiKit.Anchor(_cinemaHint.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-420, 18), new Vector2(-24, 52));
             // le rond qui se remplit tant qu'on reste appuyé, à gauche de la consigne (il vit et meurt avec elle)
             _cinemaSkip = new SkipHold();
-            _cinemaSkip.AttachRing(_cinemaHint.rectTransform, -22f, 17f, 28f, UiKit.Ink);
+            float hintW = _cinemaHint.GetPreferredValues(SkipHold.Hint).x;
+            _cinemaSkip.AttachRing(_cinemaHint.rectTransform, 396f - hintW - 24f, 17f, 28f, UiKit.Ink);
             _cinemaHint.gameObject.SetActive(!play && frozenAt >= CinematicSkipDelay);
             Redraw();
         }
