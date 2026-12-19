@@ -1,0 +1,871 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Deck.Authority;
+using Deck.UI;
+using TMPro;
+using Unity.Netcode;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Multiplayer;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Deck.Net
+{
+    /// <summary>
+    /// Écran d'accueil, salon et partie en ligne. Créer une partie donne un code ; les amis le tapent pour rejoindre.
+    /// L'hôte (celui qui a créé) fait tourner le moteur ; la connexion passe par un relais, donc pas de réglage de box.
+    /// Ligne de commande pour l'auto-test à deux instances :
+    ///   -deck-autotest host|join  -deck-codefile chemin  [-deck-class pretre]  [-deck-players 2]
+    /// </summary>
+    public sealed class OnlineGame : MonoBehaviour
+    {
+        public Camera uiCamera;
+        public GreyboxArt art;
+        public GameObject tablePrefab;
+        public string localTestScene = "Greybox";
+
+        private enum Screen { Home, Busy, Lobby, Game }
+
+        private GreyboxUI _ui;
+        private RectTransform _panel;
+        private Canvas _canvas;
+        private TMP_InputField _codeField;
+        private TextMeshProUGUI _status;
+        private Screen _screen = Screen.Home;
+        private ISession _session;
+        private string _code = "";
+        private string _message = "";
+        private bool _messageIsError;
+        private bool _dirty = true;
+        private bool _leaving;
+        private NetTable _table;
+        private TitleMenu _title;
+
+        // Auto-test
+        private string _autoRole, _codeFile, _autoClass;
+        private int _autoPlayers = 2, _autoSent, _lastViewSeen;
+        private float _autoNext, _autoDeadline, _autoQuitAt = -1f, _lastSendAt = -10f;
+        private int _viewVersion;
+        private bool _autoLeakSeen;
+        private string _clickGuestDir, _autoName;
+        private bool _autoFull, _winLobbyDone;
+        private string _winShot;
+        private string _hostAutoDir, _hostShotsDir;
+        private Deck.UI.NetClickGuest _guest;
+
+        private void Start()
+        {
+            if (PlayShots.DirFromArgs() != null) { enabled = false; SceneManager.LoadScene(localTestScene); return; }
+            ParseArgs();
+            _ui = gameObject.AddComponent<GreyboxUI>();
+            _ui.Build(uiCamera, art);
+            _ui.IntentChosen += i => _table?.Submit(i);
+            _ui.CinematicFinished += () => _dirty = true;
+            _ui.SetVisible(false);
+            BuildCanvas();
+            BuildTitle();
+            if (_autoRole != null) _title.SetVisible(false);
+
+            NetworkManager nm = NetworkManager.Singleton;
+            nm.OnServerStarted += SpawnTable;
+            nm.OnClientStopped += OnStopped;
+
+            if (_autoRole != null)
+            {
+                _autoDeadline = Time.time + (_autoFull ? 3600f : 600f);
+                Debug.Log("[AUTOTEST] rôle " + _autoRole);
+                if (_autoRole == "host" && _winShot != null) StartCoroutine(WinShots(_winShot));
+                else if (_autoRole == "host") _ = CreateGame();
+                if (_autoRole == "host" && _hostAutoDir != null) StartCoroutine(HostAutoTest(_hostAutoDir));
+                else _ = WaitCodeThenJoin();
+                if (_clickGuestDir != null && _autoRole == "join") StartClickGuest();
+                if (_autoRole == "host" && _hostShotsDir != null) StartCoroutine(HostShots(_hostShotsDir));
+            }
+        }
+
+        /// <summary>Essai en ligne : l'invité fait tout à la souris (NetClickGuest) ; le robot ne joue plus à sa place.</summary>
+        private void StartClickGuest()
+        {
+            _autoDeadline = Time.time + (_autoFull ? 3600f : 1500f);
+            _guest = gameObject.AddComponent<Deck.UI.NetClickGuest>();
+            _guest.Ui = _ui;
+            _guest.Title = _title;
+            _guest.Cam = uiCamera;
+            _guest.ShotDir = _clickGuestDir;
+            if (!string.IsNullOrEmpty(_autoName)) _guest.Name = _autoName;
+            _guest.View = () => _table != null ? _table.MyView : null;
+            _guest.ViewVersion = () => _viewVersion;
+            _guest.Connected = () => _table != null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsConnectedClient;
+            _guest.InLobby = () => _table != null && !_table.GameStarted && _title != null && _title.TableMode && _title.Visible
+                                   && _table.Lobby.SeatOf(NetworkManager.Singleton.LocalClientId) != null;
+            _guest.Fallback = fi =>
+            {
+                PlayerView v = _table?.MyView;
+                if (v == null) return;
+                _autoSent++;
+                _lastIntentText = fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (robot)";
+                _table.Submit(ToWire(v.playerId, fi));
+            };
+            _guest.Run();
+        }
+
+        /// <summary>Le premier ecran du jeu : demarrage, choix de la partie, choix du personnage (TitleMenu).</summary>
+        private void BuildTitle()
+        {
+            _title = gameObject.AddComponent<TitleMenu>();
+            _title.Build(uiCamera, art);
+            _title.SoloChosen += (full, cls) => { Deck.Authority.ArcanaAuthority.GrandMapMode = TitleMenu.GrandMapGame; GameLaunch.Solo(full, cls); SceneManager.LoadScene(localTestScene); };
+            _title.TablePick += cls => _table?.RequestClass(cls);
+            _title.TableReady += r => _table?.RequestReady(r);
+            _title.TableName += n => _table?.RequestName(n);
+            _title.TableLeave += () => { _title.EndTable(); _ = Leave("", false); };
+            if (_autoRole == null && Deck.UI.SoloTest.DirFromArgs() != null && Deck.UI.SoloTest.GrandFromArgs()) { Deck.Authority.ArcanaAuthority.GrandMapMode = true; GameLaunch.Solo(true, "rat"); SceneManager.LoadScene(localTestScene); } // comme JOUER SEUL avec la grande carte (-deck-solo-grand)
+            else if (_autoRole == null && (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null)) { GameLaunch.Solo(false, Deck.UI.SoloTest.DirFromArgs() != null ? Deck.UI.SoloTest.ClassFromArgs() : Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
+            if (_autoRole == null && Deck.UI.WatchTest.DirFromArgs() != null) { GameLaunch.Solo(Deck.UI.PlayShots.FullFromArgs(), "rat"); SceneManager.LoadScene(localTestScene); } // comme le bouton « Seul » de l'accueil (-deck-short : partie courte)
+            _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
+            _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
+            string shots = TitleMenu.ShotsDirFromArgs();
+            if (shots != null) StartCoroutine(_title.Shots(shots));
+            string nameTest = TitleMenu.NameTestDirFromArgs();
+            if (nameTest != null) StartCoroutine(_title.NameFieldTest(nameTest)); // la case du nom à la table (-deck-nom-test dossier)
+        }
+
+        private void OnDestroy()
+        {
+            if (NetworkManager.Singleton == null) return;
+            NetworkManager.Singleton.OnServerStarted -= SpawnTable;
+            NetworkManager.Singleton.OnClientStopped -= OnStopped;
+        }
+
+        // ================================================================ services et session
+
+        private static async Task EnsureSignedIn()
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized)
+            {
+                // Un profil par lancement : deux fenêtres sur le même PC sont deux joueurs différents.
+                string profile = "p" + Guid.NewGuid().ToString("N").Substring(0, 12);
+                await UnityServices.InitializeAsync(new InitializationOptions().SetProfile(profile));
+            }
+            if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+
+        private async Task CreateGame()
+        {
+            SetScreen(Screen.Busy, "Création de la partie…", false);
+            try
+            {
+                await EnsureSignedIn();
+                // deux places de plus que la table : un joueur qui relance son jeu revient sous un nouveau profil, avant que l'ancien ne soit parti.
+                // La table elle-même refuse un cinquième joueur (NetTable.AddClient).
+                var options = new SessionOptions { MaxPlayers = LobbyState.MaxSeats + 2, IsPrivate = true }.WithRelayNetwork();
+                _session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                _code = _session.Code;
+                Debug.Log("[AUTOTEST] code " + _code);
+                if (_codeFile != null) File.WriteAllText(_codeFile, _code);
+                SetScreen(Screen.Lobby, "", false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                SetScreen(Screen.Home, "Impossible de créer la partie : " + e.Message, true);
+            }
+        }
+
+        private async Task JoinGame(string code)
+        {
+            code = (code ?? "").Trim().ToUpperInvariant();
+            if (code.Length == 0) { SetScreen(Screen.Home, "Tape le code donné par l'hôte.", true); return; }
+            SetScreen(Screen.Busy, "Connexion à la partie " + code + "…", false);
+            try
+            {
+                await EnsureSignedIn();
+                _session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+                _code = code;
+                SetScreen(Screen.Lobby, "", false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                SetScreen(Screen.Home, "Impossible de rejoindre : " + e.Message, true);
+            }
+        }
+
+        private async Task WaitCodeThenJoin()
+        {
+            while (_codeFile == null || !File.Exists(_codeFile) || new FileInfo(_codeFile).Length == 0)
+            {
+                if (Time.time > _autoDeadline) { Debug.Log("[AUTOTEST] ÉCHEC : pas de code"); Application.Quit(2); return; }
+                await Task.Delay(500);
+            }
+            string code = File.ReadAllText(_codeFile).Trim();
+            // -deck-coller : l'invité passe par le presse-papiers, comme un ami qui colle le code reçu dans un message
+            if (Environment.GetCommandLineArgs().Contains("-deck-coller"))
+            {
+                GUIUtility.systemCopyBuffer = "Salut ! le code c'est : " + code.ToLowerInvariant() + " \n";
+                string pasted = CleanCode(GUIUtility.systemCopyBuffer);
+                Debug.Log("[AUTOTEST] code collé : « " + pasted + " » (" + (pasted == code.ToUpperInvariant() ? "le bon" : "ÉCHEC, attendu " + code) + ")");
+                code = pasted;
+            }
+            await JoinGame(code);
+        }
+
+        private async Task Leave(string why, bool error)
+        {
+            _leaving = true;
+            try
+            {
+                if (_session != null) await _session.LeaveAsync();
+            }
+            catch (Exception e) { Debug.LogWarning("Départ de la session : " + e.Message); }
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening) NetworkManager.Singleton.Shutdown();
+            _session = null;
+            _table = null;
+            _code = "";
+            _leaving = false;
+            _title?.EndTable();
+            _ui.ResetForNewGame();
+            _ui.SetVisible(false);
+            SetScreen(Screen.Home, why, error);
+            if (!error) _title?.SetVisible(true);
+        }
+
+        private void SpawnTable()
+        {
+            NetworkManager nm = NetworkManager.Singleton;
+            if (!nm.IsServer || tablePrefab == null) return;
+            GameObject go = Instantiate(tablePrefab);
+            go.GetComponent<NetworkObject>().Spawn();
+        }
+
+        private void OnStopped(bool wasHost)
+        {
+            if (_leaving || _screen == Screen.Home) return;
+            string reason = NetworkManager.Singleton != null ? NetworkManager.Singleton.DisconnectReason : "";
+            // une raison donnée par l'hôte (table complète, autre version) se lit telle quelle ; les messages techniques du transport, non
+            // en pleine partie, une ancienne raison (un premier essai refusé avant de reprendre sa place) ne vaut plus : c'est l'hôte qui est parti
+            bool plain = _screen != Screen.Game && !string.IsNullOrEmpty(reason) && !reason.StartsWith("[") && !reason.Contains("Transport") && !reason.Contains("shutdown");
+            string text = wasHost ? "La partie est terminée." : "Connexion perdue : " + (plain ? reason : "l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.");
+            Debug.Log("[AUTOTEST] arrêt réseau : " + text);
+            _ = Leave(text, !wasHost);
+        }
+
+        // ================================================================ boucle
+
+        private void Update()
+        {
+            if (_table == null && NetTable.Instance != null)
+            {
+                _table = NetTable.Instance;
+                if (_autoRole != null) _table.FullGame = _autoFull; // auto-test : partie courte, sauf -deck-full
+                // la grande carte pour les vraies tables ; les tests automatiques gardent les chapitres, sauf « -deck-carte »
+                _table.GrandMap = _autoRole != null ? System.Environment.GetCommandLineArgs().Contains("-deck-carte") : TitleMenu.GrandMapGame;
+                // Les robots de l'hôte jouent un geste à la fois et laissent son écran finir de montrer les coups ; en auto-test, vite et sans attendre l'écran.
+                if (_autoRole != null) NetTable.BotPace = 0.12f;
+                else _table.ScreenBusy = () => _screen == Screen.Game && _ui != null ? _ui.CombatBusy : 0f;
+                _table.Changed += () => { _viewVersion++; _dirty = true; };
+                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); if (t.StartsWith("Action refusée")) { if (_lastIntentText == _refText) _refCount++; else { _refText = _lastIntentText; _refCount = 1; } } Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + " ; état : " + _hbState + ")" : "")); };
+                _dirty = true;
+            }
+            if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
+
+            if (_canvas != null) _canvas.enabled = _title == null || !_title.Visible;
+            if (_autoRole != null) AutoStep();
+            if (!_dirty) return;
+            _dirty = false;
+            Redraw();
+        }
+
+        private void SetScreen(Screen s, string message, bool error)
+        {
+            _screen = s;
+            _message = message ?? "";
+            _messageIsError = error;
+            _dirty = true;
+        }
+
+        // ================================================================ affichage
+
+        private void BuildCanvas()
+        {
+            var go = new GameObject("Accueil et salon", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _canvas = go.AddComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 10;
+            var scaler = go.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            scaler.gameObject.AddComponent<Deck.UI.ScalerFit>();
+            go.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            _panel = UiKit.Rect("Écran", go.transform);
+            UiKit.Stretch(_panel);
+        }
+
+        private void Redraw()
+        {
+            UiKit.Clear(_panel);
+            _codeField = null;
+            if (_screen == Screen.Game) { DrawGame(); return; }
+            _ui.SetVisible(false);
+            if (_screen == Screen.Lobby && _title != null && _table != null) { _title.ShowTable(_code, TableSeats(), _messageIsError ? _message : ""); return; }
+
+            RectTransform box = UiKit.Panel("Cadre", _panel, UiKit.PanelColor);
+            UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-440, -400), new Vector2(440, 400));
+            UiKit.Column(box, 14, 36);
+            TextMeshProUGUI title = UiKit.Text(box, "MELCHISEDEC", 64, UiKit.Ink, FontStyles.Bold);
+            title.alignment = TextAlignmentOptions.Center;
+            title.characterSpacing = 14;
+
+            switch (_screen)
+            {
+                case Screen.Home: DrawHome(box); break;
+                case Screen.Busy: Centered(box, "<color=#2b4f8f>" + _message + "</color>", 26); return;
+                case Screen.Lobby: DrawLobby(box); break;
+            }
+            _status = UiKit.Text(box, _message, 21, _messageIsError ? UiKit.Red : UiKit.Blue);
+            _status.alignment = TextAlignmentOptions.Center;
+        }
+
+        private static void Centered(Transform parent, string text, float size)
+        {
+            TextMeshProUGUI t = UiKit.Text(parent, text, size, UiKit.Ink);
+            t.alignment = TextAlignmentOptions.Center;
+        }
+
+        private void DrawHome(RectTransform box)
+        {
+            Centered(box, "<i>Jusqu'à 4 joueurs. L'un d'eux est possédé.</i>", 24);
+            UiKit.Button(box, "Créer une partie en ligne", () => _ = CreateGame(), true, true, 70, 26);
+            Centered(box, "<color=#6f6559>ou rejoindre avec le code d'un ami :</color>", 20);
+            GameObject field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
+            field.transform.SetParent(box, false);
+            _codeField = field.GetComponent<TMP_InputField>();
+            _codeField.characterLimit = 12;
+            _codeField.characterValidation = TMP_InputField.CharacterValidation.Alphanumeric;
+            _codeField.textComponent.fontSize = 34;
+            _codeField.textComponent.alignment = TextAlignmentOptions.Center;
+            _codeField.textComponent.color = UiKit.Ink;
+            if (_codeField.placeholder is TextMeshProUGUI ph) { ph.text = "CODE"; ph.fontSize = 34; ph.alignment = TextAlignmentOptions.Center; }
+            field.GetComponent<UnityEngine.UI.Image>().color = UiKit.ButtonColor;
+            UiKit.InkOutline(field);
+            field.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 70;
+            // Coller le code reçu par message, sans le retaper (retour des bêta-testeurs du 9 déc.) ; Ctrl+V marche aussi dans le champ.
+            UiKit.Button(box, "Coller le code", PasteCode, true, false, 50, 20);
+            UiKit.Button(box, "Rejoindre", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
+            if (CombatScreen.DebugBar) UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
+            if (_title != null) UiKit.Button(box, "Retour", () => _title.SetVisible(true), true, false, 48, 20);
+        }
+
+        /// <summary>
+        /// Le code dans un texte collé : les mots de lettres et chiffres, en majuscules. Un message dit souvent « Code : 6DLD9J » ou « le code
+        /// c'est 6dld9j ! » : on prend le dernier mot de 6 signes (la longueur des codes), sinon le dernier mot qui contient un chiffre,
+        /// sinon le plus long. Avant, tout était collé bout à bout (« CODE6DLD9J »).
+        /// </summary>
+        public static string CleanCode(string raw)
+        {
+            var words = new List<string>();
+            var sb = new System.Text.StringBuilder();
+            foreach (char ch in (raw ?? "") + " ")
+            {
+                if (char.IsLetterOrDigit(ch) && ch < 128) { sb.Append(char.ToUpperInvariant(ch)); continue; }
+                if (sb.Length > 0) { words.Add(sb.ToString()); sb.Clear(); }
+            }
+            if (words.Count == 0) return "";
+            string six = words.LastOrDefault(w => w.Length == 6 && w.Any(char.IsDigit)) ?? words.LastOrDefault(w => w.Length == 6);
+            if (six != null) return six;
+            string digit = words.LastOrDefault(w => w.Any(char.IsDigit));
+            if (digit != null) return digit.Length > 12 ? digit.Substring(0, 12) : digit;
+            string longest = words.OrderByDescending(w => w.Length).First();
+            return longest.Length > 12 ? longest.Substring(0, 12) : longest;
+        }
+
+        /// <summary>Met dans le champ le code copié ailleurs (voir CleanCode).</summary>
+        private void PasteCode()
+        {
+            if (_codeField == null) return;
+            string clean = CleanCode(GUIUtility.systemCopyBuffer);
+            if (clean.Length == 0) { _message = "Rien à coller : copie d'abord le code reçu."; _messageIsError = true; if (_status != null) { _status.text = _message; _status.color = UiKit.Red; } return; }
+            _codeField.text = clean;
+            Sfx.Play("clic");
+        }
+
+        private void DrawLobby(RectTransform box)
+        {
+            Centered(box, "Code de la partie", 22);
+            TextMeshProUGUI code = UiKit.Text(box, _code, 64, UiKit.Red, FontStyles.Bold);
+            code.alignment = TextAlignmentOptions.Center;
+            code.characterSpacing = 18;
+            string toCopy = _code;
+            UiKit.Button(box, "Copier le code", () => { GUIUtility.systemCopyBuffer = toCopy; Sfx.Play("clic"); }, true, false, 46, 18);
+            Centered(box, "<color=#6f6559>Donne ce code à tes amis (2 à 4 joueurs).</color>", 20);
+
+            if (_table == null) { Centered(box, "Ouverture de la table…", 22); return; }
+            LobbyState lobby = _table.Lobby;
+            ulong me = NetworkManager.Singleton.LocalClientId;
+            var sb = new System.Text.StringBuilder();
+            foreach (LobbySeat s in lobby.seats)
+                sb.Append(s.clientId == (long)me ? "<b>► " : "• ").Append(s.label).Append(" — ").Append(LobbyState.ClassLabel(s.classId)).Append(s.clientId == (long)me ? "</b>" : "").Append('\n');
+            Centered(box, sb.ToString(), 24);
+
+            Centered(box, "Choisis ta classe (chacun la sienne) :", 21);
+            RectTransform row = UiKit.Rect("Classes", box);
+            UiKit.Row(row, 10).childForceExpandWidth = true;
+            row.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 64;
+            LobbySeat mine = lobby.SeatOf(me);
+            foreach (string id in GameAuthority.ClassIds)
+            {
+                string cls = id;
+                bool taken = lobby.ClassTaken(cls, me);
+                UiKit.Button(row, LobbyState.ClassLabel(cls), () => _table.RequestClass(cls), !taken, mine != null && mine.classId == cls, 64, 19)
+                    .GetComponent<UnityEngine.UI.LayoutElement>().flexibleWidth = 1;
+            }
+
+            if (NetworkManager.Singleton.IsServer)
+                UiKit.Button(box, lobby.CanStart ? "Lancer la partie" : "Lancer la partie (il faut 2 joueurs, chacun avec sa classe)", StartGame, lobby.CanStart, lobby.CanStart, 66, 24);
+            else Centered(box, "<color=#6f6559>L'hôte lancera la partie quand tout le monde sera prêt.</color>", 20);
+            UiKit.Button(box, "Quitter", () => _ = Leave("", false), true, false, 48, 20);
+        }
+
+        private List<TitleMenu.TableSeatInfo> TableSeats()
+        {
+            var list = new List<TitleMenu.TableSeatInfo>();
+            ulong me = NetworkManager.Singleton.LocalClientId;
+            foreach (LobbySeat s in _table.Lobby.seats.OrderBy(x => x.seat))
+                list.Add(new TitleMenu.TableSeatInfo { label = (string.IsNullOrEmpty(s.name) ? "Joueur " + (s.seat + 1) : s.name) + (s.clientId == (long)NetworkManager.ServerClientId ? " · hôte" : ""), cls = s.classId, ready = s.ready, me = s.clientId == (long)me });
+            return list;
+        }
+
+        private void StartGame()
+        {
+            if (_table == null) return;
+            if (!_table.StartGame(out string error)) { _message = error; _messageIsError = true; _dirty = true; }
+            else Debug.Log("[AUTOTEST] partie lancée avec " + _table.Lobby.seats.Count + " joueurs");
+        }
+
+        private void DrawGame()
+        {
+            if (_title != null && _title.TableMode) { _title.EndTable(); _title.SetVisible(false); }
+            _ui.SetVisible(true);
+            LobbySeat mine = _table.Lobby.SeatOf(NetworkManager.Singleton.LocalClientId);
+            var seats = new GreyboxUI.SeatBarInfo
+            {
+                LocalSeats = false,
+                Subtitle = "En ligne · code " + _code + " · " + (mine != null ? mine.label : "") + " · " + _table.Lobby.seats.Count + " joueurs",
+            };
+            // L'hôte peut confier au robot le siège d'un ami qui ne répond plus (menu Échap).
+            var others = _table.HostOthers();
+            foreach ((int player, string name, bool auto) o in others) { seats.HostNames.Add(o.name); seats.HostAuto.Add(o.auto); }
+            if (others.Count > 0) seats.HostAutoToggled = k => { if (k >= 0 && k < others.Count) _table.HostSetAuto(others[k].player, !others[k].auto); };
+            // Quitter la partie : dans le menu Échap (le petit bouton du coin passait sur la barre du haut et l'onglet sombre, retour de Loïc du 9 décembre).
+            seats.Leave = () => _ = Leave("Tu as quitté la partie.", false);
+            _ui.Render(_table.MyView, _table.MyLog, seats);
+        }
+
+        // ================================================================ auto-test (deux instances)
+
+        private void ParseArgs()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++)
+            {
+                if (a[i] == "-deck-autotest") _autoRole = a[i + 1];
+                else if (a[i] == "-deck-codefile") _codeFile = a[i + 1];
+                else if (a[i] == "-deck-class") _autoClass = a[i + 1];
+                else if (a[i] == "-deck-players") int.TryParse(a[i + 1], out _autoPlayers);
+                else if (a[i] == "-deck-tableshot") _tableShot = a[i + 1];
+                else if (a[i] == "-deck-netshot") _netShot = a[i + 1];
+                else if (a[i] == "-deck-clickguest") _clickGuestDir = a[i + 1];
+                else if (a[i] == "-deck-name") _autoName = a[i + 1];
+                else if (a[i] == "-deck-full") _autoFull = a[i + 1] == "1";
+                else if (a[i] == "-deck-winshot") _winShot = a[i + 1];
+                else if (a[i] == "-deck-hostauto") _hostAutoDir = a[i + 1];
+                else if (a[i] == "-deck-hostshots") _hostShotsDir = a[i + 1];
+            }
+        }
+
+        private void AutoStep()
+        {
+            if (_autoQuitAt > 0f)
+            {
+                if (Time.time > _autoQuitAt && !FilmPlayer.Playing) Application.Quit(0); // -deck-films : le film de fin va au bout
+                return;
+            }
+            if (Time.time > _autoDeadline) { Debug.Log("[AUTOTEST] ÉCHEC : délai dépassé à l'écran " + _screen); Application.Quit(3); _autoQuitAt = Time.time + 1; return; }
+            if (_table == null || Time.time < _autoNext) return;
+            _autoNext = Time.time + 0.15f;
+            ulong me = NetworkManager.Singleton.LocalClientId;
+
+            if (!_table.GameStarted)
+            {
+                if (_guest != null) return; // l'invité au clic s'inscrit lui-même
+                if (_winShot != null && !_winLobbyDone) return; // capture du salon d'abord
+                LobbySeat mine = _table.Lobby.SeatOf(me);
+                if (mine == null) return;
+                if (string.IsNullOrEmpty(mine.classId))
+                {
+                    string want = _autoClass ?? ArcanaAuthority.ClassIds.FirstOrDefault(c => !_table.Lobby.ClassTaken(c, me));
+                    if (want != null) _table.RequestClass(want);
+                    _autoNext = Time.time + 1f;
+                    return;
+                }
+                if (_table.Lobby.seats.Count < _autoPlayers || mine.ready) return;
+                if (NetworkManager.Singleton.IsServer)
+                {
+                    if (!_table.Lobby.CanStart) return;
+                    if (_tableShot != null && !_tableShotDone) { _tableShotDone = true; StartCoroutine(TableShot(_tableShot)); _autoNext = Time.time + 2.5f; return; }
+                }
+                _table.RequestReady(true);
+                _autoNext = Time.time + 1f;
+                return;
+            }
+
+            PlayerView v = _table.MyView;
+            if (v == null) return;
+            _ui.Combat?.DebugDismissNotice(); // comme un joueur qui lit le compte rendu et clique « suite »
+            CheckSecrets(v);
+            NetShotStep(v);
+            GridWatch(v);
+            Heartbeat(v);
+            if (v.over)
+            {
+                Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (_autoWasPossessed ? " · j'ai été possédé" : " · loyal toute la partie") + " · lignes privées reçues " + _autoPrivate + " · " + (v.hasFlow && v.flow != null ? v.flow.over.title : "") +
+                          " · intentions envoyées " + _autoSent + " · lignes de journal reçues " + _table.MyLog.Count +
+                          " · fuite de secret détectée : " + (_autoLeakSeen ? "OUI" : "non"));
+                if (_guest != null) Debug.Log("[AUTOTEST] invité au clic · " + _guest.Summary());
+                _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : _guest != null ? 9f : FilmPlayer.Enabled ? 8f : 2f); // -deck-films : le film de fin part après le dernier coup (jusqu'à 5 s)
+                return;
+            }
+            if (_guest != null) return; // l'invité joue à la souris
+            if (_viewVersion == _lastViewSeen && Time.time - _lastSendAt < 2f) return; // attendre la réponse de l'hôte
+            if (v.isTraitor) _ui.MarkRevealSeen(v.playerId);
+            Deck.Rules.Flow.FlowIntent fi = v.hasFlow ? Deck.Rules.Flow.FlowBot.Act(v.flow, new Deck.Rules.Rng((ulong)(_autoSent * 7919 + v.playerId + 1))) : null;
+            // la même carte refusée trois fois de suite (FlowBot ne sait pas qu'un ange refuse certains coups) : le robot finit son tour
+            // au lieu de boucler (essai en ligne à 2 du 9 décembre : 3 221 refus de la même carte au gardien de l'étage 1)
+            string wantTxt = fi == null ? "" : fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (phase " + v.flow.phase + ", " + v.phase + ")";
+            if (fi != null && fi.Kind == Deck.Rules.Flow.IntentKind.PlayCard && wantTxt == _refText && _refCount >= 3)
+            {
+                var card = v.flow.combat != null ? v.flow.combat.hand.FirstOrDefault(x => x.index == fi.a) : null;
+                var foe = v.flow.combat != null ? v.flow.combat.foes.FirstOrDefault(x => x.id == fi.b) : null;
+                Debug.Log("[AUTOTEST] carte refusée " + _refCount + " fois : « " + (card != null ? card.name : "?") + " » sur " + (foe != null ? "« " + foe.name + " » (" + foe.ruleName + " : " + foe.ruleState + ", lié à " + foe.bound + ")" : "la cible " + fi.b) + " ; le robot finit son tour");
+                fi = Deck.Rules.Flow.FlowIntent.Of(v.playerId, Deck.Rules.Flow.IntentKind.EndTurn);
+                _refCount = 0;
+            }
+            PlayerIntent intent = fi == null ? null : ToWire(v.playerId, fi);
+            if (intent == null) return;
+            _lastViewSeen = _viewVersion;
+            _lastSendAt = Time.time;
+            _lastIntentText = fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (phase " + v.flow.phase + ", " + v.phase + ")";
+            _autoSent++;
+            _table.Submit(intent);
+        }
+
+
+
+        // ------------------------------------------------------------------ essais en ligne : toutes les 30 s, où en est la partie et qui elle attend
+        private float _hbNext;
+        private string _hbState = "", _refText = "";
+        private int _refCount;
+        /// <summary>Une intention du robot vers le réseau. Ses points (tracé, fiche écrite au tribunal, piste glissée, cartes du Tri) voyagent dans s1,
+        /// comme ceux d'un joueur : sans eux l'hôte refusait toute fausse fiche du possédé robot (« Depose a=-2 », 9 décembre).</summary>
+        private static PlayerIntent ToWire(int playerId, Deck.Rules.Flow.FlowIntent fi)
+        {
+            PlayerIntent i = PlayerIntent.Flow(playerId, fi.Kind, fi.a, fi.b, fi.c);
+            if (fi.pts != null) i.s1 = string.Join(",", fi.pts);
+            return i;
+        }
+
+        private void Heartbeat(PlayerView v)
+        {
+            if (v == null || !v.hasFlow || v.flow == null) return;
+            bool due = Time.time >= _hbNext;
+            if (!due && Time.frameCount % 10 != 0) return;
+            if (due) _hbNext = Time.time + 30f;
+            var f = v.flow;
+            string grid = f.grid != null && f.grid.on ? " · étage " + (f.grid.floor + 1) + " pas " + f.grid.steps + (f.grid.placeId.Length > 0 ? " lieu " + f.grid.placeId : "") : "";
+            string wait = string.Join(", ", f.seats.Where(s => !s.ready).Select(s => "siège " + s.player));
+            string fight = f.combat != null && v.phase == "Combat" ? " · tour pas fini : " + string.Join(", ", f.combat.heroes.Where(h => !h.ended).Select(h => "siège " + h.player)) : "";
+            _hbState = v.phase + " / " + (Deck.Rules.Flow.FlowPhase)f.phase + grid + " · pas prêts : " + (wait.Length == 0 ? "personne" : wait) + fight;
+            if (due) Debug.Log("[AUTOTEST] pouls (" + (NetworkManager.Singleton.IsServer ? "hôte" : "invité") + ", siège " + v.playerId + ") : " + v.phase + " / " + (Deck.Rules.Flow.FlowPhase)f.phase + grid + " · pas prêts : " + (wait.Length == 0 ? "personne" : wait) + fight + " · intentions envoyées " + _autoSent + " · dernière : " + _lastIntentText);
+        }
+        // ------------------------------------------------------------------ la grande carte en ligne : ce que voit chaque fenêtre
+        private int _gwFloor = -1, _gwStepBall = -1, _gwDrawnFloor = -1;
+        private string _gwStrokes = "";
+        private int _gwCoups = -1;
+
+        /// <summary>Journal des étages, de la boule et du feutre, côté hôte comme côté invité ; l'hôte robot trace un trait par étage.</summary>
+        private void GridWatch(PlayerView v)
+        {
+            if (v == null || !v.hasFlow || v.flow == null || v.flow.grid == null || !v.flow.grid.on) return;
+            var g = v.flow.grid;
+            string who = NetworkManager.Singleton.IsServer ? "hôte" : "invité";
+            if (g.floor != _gwFloor)
+            {
+                _gwFloor = g.floor; _gwStrokes = "";
+                Debug.Log("[AUTOTEST] carte (" + who + ") : étage " + (g.floor + 1) + " sur " + g.floors + " « " + g.floorName + " », carte de " + g.n + ", traits au départ : " + g.strokes.Count);
+            }
+            string sig = string.Join(",", g.strokes.GroupBy(s => s.player).OrderBy(x => x.Key).Select(x => "siège " + x.Key + " : " + x.Count()));
+            if (sig != _gwStrokes)
+            {
+                _gwStrokes = sig;
+                Debug.Log("[AUTOTEST] feutre (" + who + ", siège " + v.playerId + ", étage " + (g.floor + 1) + ") : " + (sig.Length == 0 ? "aucun trait" : sig));
+            }
+            int key = g.floor * 1000 + g.steps;
+            if (v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Lantern && _gwStepBall != key && (g.lantern >= 0 || g.chief != v.playerId))
+            {
+                _gwStepBall = key;
+                Debug.Log("[AUTOTEST] boule (" + who + ", siège " + v.playerId + (g.chief == v.playerId ? ", Chef" : ", pas Chef") + ") : " + (g.lantern >= 0 ? "le chiffre " + g.lantern + " pas" : "pas de chiffre") + (g.ballReady ? ", la boule attend son clic" : ""));
+            }
+            if (v.flow.possessed)
+            {
+                int used = g.coups.Count(c => c.used);
+                if (used != _gwCoups) { _gwCoups = used; Debug.Log("[AUTOTEST] possédé (" + who + ") : sabotages faits " + used + " sur " + g.coups.Count + (g.fog ? ", boule troublée" : "")); }
+            }
+            // l'hôte robot trace un trait par étage, pour que l'invité le voie
+            if (NetworkManager.Singleton.IsServer && _guest == null && _gwDrawnFloor != g.floor && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && !g.strokes.Any(s => s.player == v.playerId))
+            {
+                _gwDrawnFloor = g.floor;
+                int u = g.n * 100;
+                _table.Submit(PlayerIntent.MapDraw(v.playerId, new List<int> { u - 60, 60, u / 2 + 40, u / 2 - 40, u - 60, u - 60 }));
+                Debug.Log("[AUTOTEST] feutre (hôte) : trait envoyé à l'étage " + (g.floor + 1));
+            }
+        }
+        /// <summary>Contrôle côté joueur : un loyal ne doit jamais voir de pouvoirs, d'objectifs ni l'annonce du traître.</summary>
+        private void CheckSecrets(PlayerView v)
+        {
+            if (v.over || !v.hasFlow || v.flow == null) return;
+            var f = v.flow;
+            // Les lignes arrivées depuis le dernier contrôle : les lignes privées de quelqu'un d'autre n'ont rien à faire ici.
+            var fresh = _table.MyLog.Skip(_logChecked).ToList();
+            _logChecked = _table.MyLog.Count;
+            foreach (EventLine l in fresh) if (l.kind == "souffle" || l.kind == "souvenir_interdit") _autoPrivate++;
+            if (f.possessed) { _autoWasPossessed = true; return; }
+            string why = null;
+            if (f.secret != null && (f.secret.active || f.secret.objectiveName.Length > 0 || f.secret.shop.Count > 0 || f.secret.seals.Count > 0)) why = "l'onglet du possédé";
+            else if (v.powers.Count > 0 || v.traitorCharges > 0 || v.canUsePower) why = "les voix du possédé";
+            else if (fresh.Any(l => (l.kind == "possession" && l.key == "possession_traitre") || l.kind == "objectif" || (l.kind == "dime" && l.text.StartsWith("Tu paies")))) why = "une ligne privée du possédé";
+            else if (f.combat != null && f.combat.bossHand.Count > 0) why = "la main de Melchisédech";
+            if (why != null && !_autoLeakSeen) Debug.Log("[AUTOTEST] FUITE : un loyal reçoit " + why);
+            _autoLeakSeen |= why != null;
+        }
+
+        private string _lastIntentText = "";
+        private string _netShot;
+        private bool _netShotDone;
+        private float _combatSince = -1f;
+
+        /// <summary>Capture « au même instant » sur toutes les instances : au premier combat, à la première seconde ronde (horloge du PC, multiple de 10) après 4 s de combat.</summary>
+        private void NetShotStep(PlayerView v)
+        {
+            if (_netShot == null || _netShotDone) return;
+            bool combat = v.phase == "Combat" && !v.over;
+            if (!combat) { _combatSince = -1f; return; }
+            if (_combatSince < 0f) _combatSince = Time.time;
+            if (Time.time - _combatSince < 4f) return;
+            if (DateTime.Now.Second % 10 != 0) return;
+            _netShotDone = true;
+            Debug.Log("[AUTOTEST] capture du combat à " + DateTime.Now.ToString("HH:mm:ss.fff"));
+            StartCoroutine(TableShot(_netShot, 0f));
+        }
+
+        private int _logChecked, _autoPrivate;
+        private bool _autoWasPossessed, _tableShotDone;
+        private string _tableShot;
+
+        /// <summary>Capture de la table (rendu de la caméra du jeu, rien d'autre).</summary>
+
+        /// <summary>
+        /// Essai (-deck-hostauto dossier, chez l'hôte) : au deuxième combat, Échap, puis un vrai clic sur le bouton du premier ami
+        /// (« NOM ») : le robot joue pour lui. On note quand il reprend la main de lui-même en rejouant.
+        /// </summary>
+        private System.Collections.IEnumerator HostAutoTest(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            float until = Time.time + 900f;
+            int combats = 0; bool inCombat = false;
+            while (Time.time < until)
+            {
+                bool c = _table?.MyView != null && _table.MyView.phase == "Combat" && !_ui.CinematicPlaying && !_ui.EntractePlaying;
+                if (c && !inCombat) combats++;
+                inCombat = c;
+                if (c && combats >= 2 && _table.HostOthers().Count > 0) break;
+                yield return null;
+            }
+            if (Time.time >= until) { Debug.Log("[HOTE] essai du robot : pas de deuxième combat"); yield break; }
+            yield return new WaitForSecondsRealtime(2f);
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+            yield return null; yield return null; yield return null;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return new WaitForSecondsRealtime(1f);
+            var other = _table.HostOthers()[0];
+            string who = other.name.ToUpperInvariant();
+            UnityEngine.UI.Button btn = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text == who));
+            yield return WinShot(Path.Combine(dir, "hote_menu_robot.png"));
+            Debug.Log("[HOTE] menu Échap : bouton « " + who + " » " + (btn != null ? "présent" : "ABSENT"));
+            if (btn == null) yield break;
+            var rt = (RectTransform)btn.transform;
+            Canvas cv = rt.GetComponentInParent<Canvas>();
+            Camera cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+            Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center));
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            for (int k = 0; k < 3; k++)
+            {
+                var st = new UnityEngine.InputSystem.LowLevel.MouseState { position = p };
+                if (k == 1) st = st.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, true);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, st);
+                yield return null; yield return null; yield return null;
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            bool auto = _table.HostOthers().Any(o => o.player == other.player && o.auto);
+            Debug.Log("[HOTE] clic sur « " + who + " » : " + (auto ? "le robot joue pour lui" : "RIEN"));
+            if (!auto) yield break;
+            float t0 = Time.time;
+            while (Time.time - t0 < 120f && _table.HostOthers().Any(o => o.player == other.player && o.auto)) yield return null;
+            bool back = !_table.HostOthers().Any(o => o.player == other.player && o.auto);
+            Debug.Log("[HOTE] " + (back ? "l'invité a repris la main en rejouant, après " + (Time.time - t0).ToString("0") + " s" : "l'invité n'a PAS repris la main en 120 s"));
+        }
+
+        /// <summary>
+        /// Essai des tailles de fenêtre (-deck-winshot dossier) : capture de la VRAIE fenêtre du jeu (pas une image 1920 × 1080 refaite),
+        /// à l'accueil, au salon, sur le chemin, au combat et au tableau d'enquête ; puis Échap ouvre le menu et « Quitter le jeu » ferme le jeu.
+        /// </summary>
+        private System.Collections.IEnumerator WinShots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            string tag = UnityEngine.Screen.width + "x" + UnityEngine.Screen.height + "_";
+            _title.SetVisible(true);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return WinShot(Path.Combine(dir, tag + "1_accueil.png"));
+            _title.SetVisible(false);
+            _ = CreateGame();
+            float until = Time.time + 60f;
+            while (!(_title.TableMode && _title.Visible) && Time.time < until) yield return null;
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return WinShot(Path.Combine(dir, tag + "2_salon.png"));
+            _winLobbyDone = true;
+            until = Time.time + 120f;
+            while (Time.time < until && !(_table?.MyView != null && _table.MyView.hasFlow && _table.MyView.flow != null && _table.MyView.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Map && !_ui.CinematicPlaying && !_ui.EntractePlaying)) { SkipShows(); yield return null; }
+            yield return new WaitForSecondsRealtime(1.5f);
+            for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime) { SkipShows(); yield return null; }
+            yield return WinShot(Path.Combine(dir, tag + "3_chemin.png"));
+            until = Time.time + 180f;
+            while (Time.time < until && !(_table?.MyView != null && _table.MyView.phase == "Combat" && _table.MyView.hand.Count >= 5 && !_ui.EntractePlaying)) { SkipShows(); yield return null; }
+            yield return new WaitForSecondsRealtime(3f);
+            for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime) { SkipShows(); yield return null; }
+            yield return WinShot(Path.Combine(dir, tag + "4_combat.png"));
+            _ui.Combat?.DebugOpenCarnet();
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return WinShot(Path.Combine(dir, tag + "5_tableau.png"));
+            _ui.Combat?.DebugClosePopup();
+            yield return new WaitForSecondsRealtime(0.5f);
+            // Échap : le menu, puis un vrai clic sur « Quitter le jeu »
+            _autoQuitAt = Time.time + 30f; // le robot s'arrête ; si le menu ne ferme pas le jeu, l'essai sort quand même (code 0, mais sans la ligne « quitte »)
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+            yield return null; yield return null; yield return null;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return new WaitForSecondsRealtime(1f);
+            yield return WinShot(Path.Combine(dir, tag + "6_menu.png"));
+            UnityEngine.UI.Button quit = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text.Contains("QUITTER LE JEU")));
+            Debug.Log("[AUTOTEST] menu Échap : bouton « Quitter le jeu » " + (quit != null ? "présent" : "ABSENT"));
+            if (quit == null) yield break;
+            var rt = (RectTransform)quit.transform;
+            Canvas cv = rt.GetComponentInParent<Canvas>();
+            Camera cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+            Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center));
+            Application.quitting += () => Debug.Log("[AUTOTEST] le jeu quitte par le menu Échap");
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            for (int k = 0; k < 3; k++)
+            {
+                var st = new UnityEngine.InputSystem.LowLevel.MouseState { position = p };
+                if (k == 1) st = st.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, true);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, st);
+                yield return null; yield return null; yield return null;
+            }
+        }
+
+        /// <summary>Comme un joueur pressé : passer les cinématiques et les entractes, lire l'annonce du possédé.</summary>
+        private void SkipShows()
+        {
+            _ui.SkipCinematic();
+            if (_ui.Entracte != null) _ui.Entracte.Skip();
+            PlayerView v = _table?.MyView;
+            if (v != null && v.isTraitor) _ui.MarkRevealSeen(v.playerId);
+        }
+
+        /// <summary>
+        /// -deck-hostshots dossier : l'hôte (robot) capture sa fenêtre à l'élection du Chef et pendant le combat final (Melchisédech fusionné),
+        /// pour comparer avec ce que voit l'invité. Rien d'autre ne change.
+        /// </summary>
+        private System.Collections.IEnumerator HostShots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            var seen = new HashSet<string>();
+            int finalShots = 0;
+            while (true)
+            {
+                PlayerView v = _table?.MyView;
+                var f = v != null && v.hasFlow ? v.flow : null;
+                if (f != null && f.grid != null && f.grid.on && !_ui.CinematicPlaying && !_ui.EntractePlaying)
+                {
+                    string key = f.phase == (int)Deck.Rules.Flow.FlowPhase.Election ? "election_" + f.grid.floor : "";
+                    if (key.Length > 0 && seen.Add(key))
+                    {
+                        yield return new WaitForSecondsRealtime(1.5f);
+                        yield return WinShot(Path.Combine(dir, "hote_" + key + ".png"));
+                    }
+                    CombatScreen scr = _ui.Combat;
+                    if (v.phase == "Combat" && !v.over && f.combat != null && f.combat.final && scr != null && scr.DebugFusedSheet.Length > 0 && finalShots < 6 && !FilmPlayer.Playing)
+                    {
+                        yield return new WaitForSecondsRealtime(2.5f);
+                        yield return WinShot(Path.Combine(dir, "hote_final_" + finalShots + ".png"));
+                        Debug.Log("[HOTE] combat final : planche « " + scr.DebugFusedSheet + " »");
+                        finalShots++;
+                    }
+                }
+                yield return new WaitForSecondsRealtime(0.2f);
+            }
+        }
+
+        private System.Collections.IEnumerator WinShot(string path)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Destroy(tex);
+            Debug.Log("[AUTOTEST] fenêtre : " + path);
+        }
+
+        private System.Collections.IEnumerator TableShot(string path, float wait = 1.2f)
+        {
+            if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
+            yield return new WaitForEndOfFrame();
+            Camera cam = uiCamera;
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            float aspect = cam.aspect;
+            cam.targetTexture = rt;
+            cam.aspect = 16f / 9f;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = null;
+            cam.aspect = aspect;
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Destroy(rt);
+            Destroy(tex);
+            Debug.Log("[AUTOTEST] capture de la table : " + path);
+        }
+    }
+}

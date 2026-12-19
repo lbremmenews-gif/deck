@@ -1,0 +1,1 @@
+Répliques de la voix off : un fichier audio par clé (ex. voix_off_vote_partage.ogg), chargé par Narrator.Play(clé).

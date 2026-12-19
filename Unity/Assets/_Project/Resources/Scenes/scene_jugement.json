@@ -1,0 +1,289 @@
+{
+ "id": "jugement",
+ "layout": "heros",
+ "decor": "scene_jugement",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1020,
+   "y": 640,
+   "w": 1000,
+   "h": 760,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 22,
+   "bobT": 14,
+   "bx": 26,
+   "alphaMin": 0.3,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1350,
+   "y": 650,
+   "w": 900,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -26,
+   "bobT": 17,
+   "bx": -22,
+   "alphaMin": 0.2,
+   "alphaT": 8,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 78,
+   "y": 478,
+   "w": 148,
+   "h": 148,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.55,
+   "alphaT": 1,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_0",
+    "scene_flamme_1",
+    "scene_flamme_2",
+    "scene_flamme_3"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 78,
+   "y": 481.04,
+   "w": 21.76,
+   "h": 34,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 442,
+   "y": 478,
+   "w": 148,
+   "h": 148,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.55,
+   "alphaT": 1,
+   "phase": 0.5,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_2",
+    "scene_flamme_3",
+    "scene_flamme_0",
+    "scene_flamme_1"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 442,
+   "y": 481.04,
+   "w": 21.76,
+   "h": 34,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_jugement_oeil_0",
+    "scene_jugement_oeil_1",
+    "scene_jugement_oeil_2",
+    "scene_jugement_oeil_1"
+   ],
+   "durees": [
+    3.6,
+    0.2,
+    1.8,
+    0.2
+   ],
+   "sons": [
+    "",
+    "paupiere",
+    "",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 262,
+   "y": 502,
+   "w": 80,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_jugement_rosace_0",
+    "scene_jugement_rosace_1",
+    "scene_jugement_rosace_0",
+    "scene_jugement_rosace_2"
+   ],
+   "durees": [
+    2.4,
+    1.8,
+    1.4,
+    2
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1772,
+   "y": 196,
+   "w": 100,
+   "h": 100,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_jugement_marteau",
+    "scene_jugement_marteau"
+   ],
+   "durees": [
+    2.6,
+    0.35
+   ],
+   "sons": [
+    "",
+    "marteau"
+   ],
+   "volume": 0.35,
+   "x": 400,
+   "y": 550,
+   "w": 200,
+   "h": 160,
+   "px": 0.1,
+   "py": 0.8,
+   "rot": 14,
+   "rotT": 2.95,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "murmure",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  }
+ ]
+}

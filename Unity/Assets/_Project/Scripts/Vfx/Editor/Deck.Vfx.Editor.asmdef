@@ -1,0 +1,7 @@
+{
+    "name": "Deck.Vfx.Editor",
+    "rootNamespace": "Deck.Vfx.Editor",
+    "references": ["Deck.Vfx"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using KW = Deck.Rules.Flow.KeywordV;
+using Glossary = Deck.Rules.Flow.FlowGlossary;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Bulles des mots-clés : au survol d'une carte (main, souvenirs, comptoir, deck), ses mots s'expliquent à côté ;
+    /// au survol d'une icône d'état (Armure, Force, Affaibli, Marques…), d'un cierge, de la Dîme ou de la règle d'un ange, la même bulle.
+    /// Repères : Docs/maquette-vfx/README.md, « Bulles des mots-clés » ; maquette ArtDirection/interface-v2/bulles_mots_cles.png.
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        private const float TipW = 318f, TipGap = 14f, TipDelay = 0.15f;
+        public int DebugTipBoxes => _tipLayer != null && _tipShown ? _tipLayer.childCount : 0;
+
+        private sealed class TipZone
+        {
+            public RectTransform rt;
+            public Func<List<KW>> get;
+            public bool card;      // carte : bulles à côté de la carte ; sinon : sous l'icône
+        }
+
+        private readonly List<TipZone> _tipZones = new List<TipZone>();
+        private RectTransform _tipLayer;
+        private object _tipKey;
+        private float _tipSince;
+        private bool _tipShown;
+
+        /// <summary>Une zone qui ouvre des bulles au survol.</summary>
+        private void TipOn(RectTransform rt, Func<List<KW>> get, bool card)
+        {
+            if (rt == null || get == null) return;
+            _tipZones.Add(new TipZone { rt = rt, get = get, card = card });
+        }
+
+        private void TipOnCard(RectTransform face, string text) => TipOn(face, () => Glossary.For(text ?? ""), true);
+        private void TipOnWord(RectTransform icon, string id) => TipOn(icon, () => { KW k = Glossary.Get(id); return k != null ? new List<KW> { k } : new List<KW>(); }, false);
+
+        /// <summary>Une bulle faite à la main (la règle d'un ange, par exemple).</summary>
+        private void TipOnText(RectTransform icon, string title, string text, string classId = "")
+            => TipOn(icon, () => new List<KW> { new KW { id = "", name = title, text = text, classId = classId ?? "" } }, false);
+
+        /// <summary>Les mots du lexique en gras dans le texte d'une carte.</summary>
+        private static string BoldKeywords(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            foreach (KW k in Glossary.For(text, 12))
+            {
+                string stem = k.name;
+                if (stem.Length > 4 && (stem.EndsWith("er") || stem.EndsWith("re"))) stem = stem.Substring(0, stem.Length - 1);
+                var rx = new Regex(@"(?<![\p{L}>])(" + Regex.Escape(stem) + @"[\p{L}]*)", RegexOptions.CultureInvariant);
+                text = rx.Replace(text, "<b>$1</b>", 1);
+            }
+            return text;
+        }
+
+        private Rect StageRectOf(RectTransform rt)
+        {
+            var w = new Vector3[4];
+            rt.GetWorldCorners(w);
+            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+            foreach (Vector3 p in w)
+            {
+                Vector3 l = _stage.InverseTransformPoint(p);
+                float x = l.x + StageW * 0.5f, y = StageH * 0.5f - l.y;
+                minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x); minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
+            }
+            return new Rect(minX, minY, maxX - minX, maxY - minY);
+        }
+
+        /// <summary>À chaque image : quelle zone est survolée, et les bulles qui vont avec.</summary>
+        private void TickTips(float now)
+        {
+            if (_stage == null) return;
+            if (_tipLayer == null)
+            {
+                _tipLayer = Layer("Bulles des mots-clés");
+            }
+            _tipLayer.SetAsLastSibling();
+            _tipZones.RemoveAll(z => z.rt == null);
+            Vector2 m = MouseMock();
+            object key = null; Rect area = default; Func<List<KW>> get = null; bool card = false;
+            // La carte survolée dans la main passe avant tout le reste.
+            if (_hover != null && _hover.root != null && _hover.state == 0 && _drag == null)
+            {
+                CardW h = _hover;
+                key = h; area = StageRectOf(h.root); card = true;
+                get = () =>
+                {
+                    var l = new List<KW>(Glossary.For(h.data.text ?? ""));
+                    // Son coût a changé : la première bulle dit pourquoi (tampon « REFUSÉ », Étiquette…).
+                    Deck.Rules.Flow.CardV m = FlowCard(h.data.instanceId);
+                    if (m != null && m.baseCost >= 0 && !string.IsNullOrEmpty(m.costWhy))
+                        l.Insert(0, new KW { id = "cout", name = "Coûte " + h.data.cost + " au lieu de " + m.baseCost, text = m.costWhy });
+                    if (l.Count > 4) l.RemoveAt(l.Count - 1); // quatre bulles au plus, comme ailleurs
+                    return l;
+                };
+            }
+            else if (!InputBlocked)
+            {
+                for (int i = _tipZones.Count - 1; i >= 0; i--)
+                {
+                    TipZone z = _tipZones[i];
+                    if (!z.rt.gameObject.activeInHierarchy) continue;
+                    // une fenêtre ouverte (onglet sombre, carnet, carte…) cache les bulles de ce qui est dessous : celle d'une case restait par-dessus
+                    if (_popupOpen && _popup != null && !z.rt.IsChildOf(_popup)) continue;
+                    // la scène du pas ou la pancarte d'étage passe devant (au-dessus de la couche des bulles) : la bulle d'une case dessous
+                    // se dessinait derrière, et son bas dépassait sous la feuille (PC, bêta n° 3 : « qu'il y a dessous. », « Carole Hotels. »)
+                    if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
+                    Rect r = StageRectOf(z.rt);
+                    if (!r.Contains(m)) continue;
+                    key = z; area = r; get = z.get; card = z.card;
+                    break;
+                }
+            }
+            if (!ReferenceEquals(key, _tipKey)) { _tipKey = key; _tipSince = now; HideTips(); }
+            if (key == null || _tipShown || now - _tipSince < TipDelay) return;
+            List<KW> list = get();
+            if (list == null || list.Count == 0) { _tipShown = true; return; }
+            ShowTips(list, area, card);
+        }
+
+        private void HideTips()
+        {
+            _tipShown = false;
+            if (_tipLayer != null) UiKit.Clear(_tipLayer);
+        }
+
+        /// <summary>Pour le test : le titre et le texte de la dernière bulle montrée au survol.</summary>
+        public string DebugTipLastTitle = "", DebugTipLastText = "";
+
+        private void ShowTips(List<KW> list, Rect area, bool card)
+        {
+            _tipShown = true;
+            if (list.Count > 0 && list[0] != null) { DebugTipLastTitle = list[0].name ?? ""; DebugTipLastText = list[0].text ?? ""; }
+            UiKit.Clear(_tipLayer);
+            var boxes = new List<(RectTransform rt, float h)>();
+            foreach (KW k in list) boxes.Add(TipBox(k));
+            float total = 0f; foreach (var b in boxes) total += b.h; total += TipGap * (boxes.Count - 1);
+            float x, y;
+            // le bas utile : au-dessus de la ligne du Lecteur (sous-titres, y 1022 et plus), sinon la bulle passe dessous
+            // (capture du 10 décembre : la bulle d'un onglet d'étage était coupée par la bande de narration)
+            float bottom = StageH - 60f;
+            if (card)
+            {
+                bool right = area.xMax + 16f + TipW <= StageW - 12f;
+                x = right ? area.xMax + 16f : area.xMin - 16f - TipW;
+                y = Mathf.Clamp(area.yMin, 12f, Mathf.Max(12f, bottom - total));
+            }
+            else
+            {
+                x = Mathf.Clamp(area.center.x - TipW * 0.5f, 12f, StageW - 12f - TipW);
+                y = area.yMax + 10f;
+                if (y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
+            }
+            foreach (var b in boxes)
+            {
+                PlaceTL(b.rt, x, y, TipW, b.h);
+                y += b.h + TipGap;
+            }
+        }
+
+        /// <summary>Une bulle : papier clair, bord à l'encre, liseré à la couleur de la classe, titre en capitales, filet, texte.</summary>
+        private (RectTransform, float) TipBox(KW k)
+        {
+            RectTransform box = UiKit.Rect("Bulle " + k.name, _tipLayer);
+            box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
+            TextMeshProUGUI body = Txt(box, k.text ?? "", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            float textW = TipW - 22f - 20f;
+            float th = body.GetPreferredValues(k.text ?? "", textW, 0f).y;
+            float h = 20f + 30f + 10f + th + 18f;
+            Image shadow = Img(box, "__aucun", "Ombre"); shadow.sprite = null; shadow.color = new Color(0f, 0f, 0f, 0.22f);
+            Image ink = Img(box, "__aucun", "Bord"); ink.sprite = null; ink.color = UiKit.Ink;
+            Image paper = Img(box, "__aucun", "Papier"); paper.sprite = null; paper.color = UiKit.Cream;
+            Color cls = string.IsNullOrEmpty(k.classId) ? UiKit.Ink : ClassInk(k.classId);
+            Image stripe = Img(box, "__aucun", "Liseré"); stripe.sprite = null; stripe.color = cls;
+            Image rule = Img(box, "__aucun", "Filet"); rule.sprite = null; rule.color = UiKit.Ink;
+            TextMeshProUGUI title = Txt(box, Caps(k.name ?? ""), 23, string.IsNullOrEmpty(k.classId) ? UiKit.Ink : cls, true, TextAlignmentOptions.MidlineLeft, 2);
+            title.enableAutoSizing = true; title.fontSizeMin = 13; title.fontSizeMax = 23;
+            body.transform.SetAsLastSibling();
+            // positions depuis le coin haut gauche de la bulle (TipW × h)
+            void TL(RectTransform r, float x, float y, float w, float hh)
+            {
+                r.anchorMin = r.anchorMax = new Vector2(0f, 1f); r.pivot = new Vector2(0f, 1f);
+                r.sizeDelta = new Vector2(w, hh); r.anchoredPosition = new Vector2(x, -y);
+            }
+            TL(shadow.rectTransform, 6f, 6f, TipW, h);
+            TL(ink.rectTransform, 0f, 0f, TipW, h);
+            TL(paper.rectTransform, 3f, 3f, TipW - 6f, h - 6f);
+            TL(stripe.rectTransform, 3f, 3f, 8f, h - 6f);
+            TL(title.rectTransform, 22f, 18f, textW, 30f);
+            TL(rule.rectTransform, 22f, 50f, textW, 2f);
+            TL(body.rectTransform, 22f, 60f, textW, th + 4f);
+            return (box, h);
+        }
+    }
+}

@@ -1,0 +1,5 @@
+# sorties de travail de l atelier : rien de tout cela ne va dans le depot (les films finis sont copies dans Unity/Assets/StreamingAssets/Cinematiques par vers_jeu.py)
+__pycache__/
+frames/
+lot/
+out/

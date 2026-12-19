@@ -1,0 +1,376 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules.Arcana;
+
+namespace Deck.Rules.Flow
+{
+    // ===================================================================================================
+    // Les trois yeux de Melchisédech dans le déroulé : la refonte du possédé du 13 décembre (FlowOptions.Eyes, sur la grande carte).
+    // Demande de Loïc : « l'onglet sombre ne propose pas des objectifs réalisables, j'aime pas le système actuel de Dîme, je n'aime pas
+    // non plus ma phase de fin d'étage où on élit un chef, la phase où on peut piocher des cartes dans le deck des autres […] il faudrait
+    // une indication pour le traître pour l'inciter à utiliser ses pouvoirs », « je ne veux pas que ça alourdisse le gameplay », puis, à une
+    // première version faite de cuillères : « c'est trop complexe […] je veux quelque chose de plus simple et plus impactant ».
+    //
+    // Les règles de combat (l'Œil qui frappe, l'Œil qui réveille, les yeux du combat final) sont dans Arcana/ArcanaEyes.cs. Ici :
+    //   - l'Œil qui piège, sur la carte, une fois par étage (GridCoup, FillGrid) ;
+    //   - les yeux sont publics (FlowView.eyes) : chacun voit lesquels sont déjà ouverts à cet étage, et lesquels Melchisédech a perdus ;
+    //   - le Murmure : une bulle rouge que le possédé seul lit, qui lui souffle le bon œil au bon moment (SecretV.whisper) ;
+    //   - un nouvel étage : les yeux se rouvrent (un œil qui n'a pas servi avant la Porte est perdu pour cet étage) ;
+    //   - derrière la Porte d'un étage : un Atout pour chacun (le Conseil n'existe plus) ;
+    //   - « Déplacer la Porte », une fois dans la partie (Loïc, 13 décembre au soir : « je veux que le traître ait la possibilité une fois
+    //     de changer l'emplacement de la porte dans la game aussi ») : d'un clic, pendant le vote de direction, la Porte de l'étage part
+    //     loin (GrandMap.FleeDoor). Toute la table le voit, jamais qui ; les annonces tombent et le Chef relit la boule (sans Chef par étage : on élit).
+    // ===================================================================================================
+
+    /// Un œil de Melchisédech : pour la page noire du possédé (SecretV.eyes) et pour toute la table (FlowView.eyes, sans ready ni a).
+    [Serializable]
+    public sealed class EyeV
+    {
+        public int id;                    // ArcanaRun.Eye* : 0 l'Œil qui frappe, 1 l'Œil qui réveille (en combat), 2 l'Œil qui piège (sur la carte)
+        public string name = "", text = "";
+        public bool combat;               // vrai : en combat (IntentKind.UseVoice, a = 5 frappe ou 6 réveille, b = id du héros ou de l'ange visé) ;
+                                          // faux : sur la carte (IntentKind.Coup, a = 0, b = la direction de la case voisine)
+        public bool used;                 // déjà ouvert à cet étage (il se rouvre à l'étage suivant)
+        public bool lost;                 // perdu pour toujours (le possédé a été démasqué)
+        public bool ready;                // possédé seulement : il peut l'ouvrir maintenant
+        public int a = -1;                // possédé seulement : le a de l'intention à envoyer
+    }
+
+    public sealed partial class ArcanaGame
+    {
+        /// La règle d'un œil, en clair.
+        public string EyeText(int id)
+        {
+            switch (id)
+            {
+                case ArcanaRun.EyeFrappe: return "En combat. Ce tour-ci, les anges font " + (Cat.Balance.EvilEyePercent == 100 ? "double dégâts" : Cat.Balance.EvilEyePercent + " % de dégâts en plus") + " au héros choisi. Toute la table le voit, personne ne sait qui l'a voulu.";
+                case ArcanaRun.EyeReveil: return "En combat. Un ange au choix regagne " + (Cat.Balance.WakePercent == 50 ? "la moitié" : Cat.Balance.WakePercent + " %") + " de la vie qu'il a perdue.";
+                case ArcanaRun.EyePiege: return "Sur la carte. Une case voisine devient un piège : un combat y gagne un ange majeur, un mystère ou le Trésor y est gâché. La table voit toujours l'ancienne case.";
+            }
+            return "";
+        }
+
+        /// Les règles du possédé, en une page (sa page noire, la Collection).
+        public string EyesRules() =>
+            "Tu as les trois yeux de Melchisédech, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
+            + "La table voit ce que fait un œil, jamais qui l'a ouvert. Un œil pas ouvert avant la Porte est perdu pour cet étage. "
+            + "Démasqué, tu coûtes un œil à Melchisédech, pour toujours ; si la table condamne un innocent, il le retrouve. "
+            + "Une fois dans la partie, sur la carte, tu peux déplacer la Porte de l'étage. "
+            + "Au dernier combat, Melchisédech ouvre une dernière fois les yeux qui lui restent.";
+
+        private bool EyesOn => Run.Eyes;
+        /// Pour les mesures : yeux de combat gardés fermés par le silence.
+        public int EyesSilenced { get; private set; }
+        private ArcanaCombat _eyesLogOf, _eyesBotOf;
+        private int _eyesLogAt, _eyesBotRound = -1;
+
+        /// Au début de la partie : ce que le possédé doit savoir, et les textes d'événements qui parlaient encore de Dîme.
+        private void EyesStart()
+        {
+            if (!EyesOn) return;
+            EyesReword();
+            if (Run.Possessed >= 0) Say("yeux", "Tu portes Melchisédech. " + EyesRules(), 1, Run.Possessed, "yeux_regle");
+        }
+
+        /// Les événements écrits pour la Dîme parlent maintenant des yeux (le catalogue est propre à cette partie).
+        private void EyesReword()
+        {
+            foreach (VoteEvent e in Cat.Events.Values) EyesFix(e);
+        }
+
+        private static readonly (string, string)[] EyesSwap =
+        {
+            ("S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). ", ""),
+            ("et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.", "et la table ne sait pas pourquoi. Le malus ne désigne donc personne."),
+            ("Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme", "Possédé, il peut le trouver « vide », et comme"),
+            ("chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech", "si quelqu'un signe, un œil de Melchisédech déjà ouvert se rouvre"),
+            ("Lâcher coûte de la Dîme au possédé, et un honnête", "Le possédé peut lâcher exprès, et un honnête"),
+            (" (1 Dîme)", ""),
+            ("La Dîme monte de 1.", "Un œil de Melchisédech déjà ouvert se rouvre."),
+            ("la Dîme monte de 1", "un œil de Melchisédech déjà ouvert se rouvre"),
+            ("Opprobre, et la Dîme monte.", "Opprobre, et Melchisédech retrouve un œil."),
+            ("Un innocent ? Il est maudit, et la Dîme monte.", "Un innocent ? Il est maudit, et Melchisédech retrouve un œil."),
+            ("et la Dîme monte.", "et un œil de Melchisédech déjà ouvert se rouvre."),
+            ("la Dîme monte", "un œil de Melchisédech déjà ouvert se rouvre"),
+        };
+
+        /// Un événement (du catalogue, ou la zone secrète fabriquée à la volée) : plus un mot sur la Dîme, qui n'existe plus avec les yeux.
+        /// Loïc, 18 décembre, devant Agartha (« La Dîme monte de 1. ») : « il faut retirer toutes les mentions à ça dans le jeu ».
+        private static void EyesFix(VoteEvent e)
+        {
+            if (e == null) return;
+            string Fix(string s)
+            {
+                if (string.IsNullOrEmpty(s) || !s.Contains("Dîme")) return s;
+                foreach (var (a, b) in EyesSwap) s = s.Replace(a, b);
+                return s;
+            }
+            void FixOpt(VoteOption o) { if (o == null) return; o.Label = Fix(o.Label); o.Text = Fix(o.Text); o.Result = Fix(o.Result); }
+            e.Text = Fix(e.Text); e.Rules = Fix(e.Rules); e.Why = Fix(e.Why); e.WhisperLoyal = Fix(e.WhisperLoyal); e.WhisperPossessed = Fix(e.WhisperPossessed);
+            foreach (VoteOption o in e.Options) FixOpt(o);
+            foreach (VoteOption o in e.Tiers) FixOpt(o);
+            FixOpt(e.Extra); FixOpt(e.Spoiled); FixOpt(e.Success); FixOpt(e.Failure);
+        }
+
+        /// Ce que le possédé a ouvert en combat (ArcanaCombat.EyeLog) : l'œil est fait pour l'étage, même s'il a été gardé fermé par le silence.
+        private void EyesLog(ArcanaCombat k)
+        {
+            if (!EyesOn || k == null || !k.EyesMode) return;
+            if (_eyesLogOf != k) { _eyesLogOf = k; _eyesLogAt = 0; }
+            for (; _eyesLogAt < k.EyeLog.Count; _eyesLogAt++)
+            {
+                var e = k.EyeLog[_eyesLogAt];
+                int eye = e.op == ShadowOp.OeilFrappe ? ArcanaRun.EyeFrappe : ArcanaRun.EyeReveil;
+                if (e.silenced) { Run.EyeUsed[eye] = true; EyesSilenced++; continue; }
+                Run.OpenEye(eye);
+                Narrate(eye == ArcanaRun.EyeFrappe ? "oeil_frappe" : "oeil_reveil");
+            }
+        }
+
+        /// Un table ratée (épreuve, événement) : un œil déjà ouvert à cet étage se rouvre. Dit à toute la table, jamais qui y gagne.
+        private void TableSlip()
+        {
+            if (!EyesOn) { Run.DimeGauge++; if (Run.Possessed >= 0) Run.Dime++; return; }
+            int e = Run.ReopenEye();
+            if (e >= 0) Say("yeux", ArcanaRun.EyeNames[e] + " se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.", 0, -1, "oeil_rouvert");
+        }
+
+        /// Un nouvel étage : les yeux qu'il n'a pas perdus se rouvrent, et toute la table le sait.
+        private void EyesNewFloor()
+        {
+            if (!EyesOn) return;
+            Run.EyesNewFloor();
+            int n = Run.EyesKept;
+            if (n > 0) Say("yeux", "Nouvel étage : Melchisédech rouvre " + (n == 3 ? "ses trois yeux" : n == 2 ? "les deux yeux qui lui restent" : "le seul œil qui lui reste") + ".", 0, -1, "yeux_rouverts");
+            if (Run.Possessed >= 0 && n > 0) Say("yeux", "Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.", 1, Run.Possessed, "yeux_rouverts");
+        }
+
+        // ---------------------------------------------------------------- l'Œil qui piège
+
+        /// Les directions des cases voisines que l'Œil qui piège peut viser (un mystère ou le Trésor à gâter, un combat où lâcher un ange majeur).
+        private List<int> PiegeDirs()
+        {
+            var l = new List<int>();
+            if (!EyesOn || Grid == null || _gInFinal || !Run.EyeReady(ArcanaRun.EyePiege) || Phase != FlowPhase.GrandMap) return l;
+            for (int d = 0; d < 4; d++)
+            {
+                MapCase c = Grid.Toward(d);
+                if (c != null && (Grid.CanSpoil(c) || Grid.CanAmbush(c))) l.Add(d);
+            }
+            return l;
+        }
+
+        /// L'Œil qui piège (a = CoupSpoil, b = direction). Une fois par étage.
+        private bool EyeCoup(int p, int sab, int dir)
+        {
+            if (!GridOn || p != Run.Possessed || sab != CoupSpoil || dir < 0 || dir > 3 || !PiegeDirs().Contains(dir)) return false;
+            MapCase c = Grid.Toward(dir);
+            bool ok = Grid.CanSpoil(c) ? Grid.Spoil(c) : Grid.Ambush(c);
+            if (!ok) return false;
+            c.ByEye = true;   // la table lira « l'Œil qui piège » en y entrant, pas un des sabotages de la partie
+            Run.OpenEye(ArcanaRun.EyePiege); SabDone++;
+            Say("sabotage", "L'Œil qui piège : la case au " + DirNames[dir] + " est piégée. Personne d'autre ne sait laquelle.", 1, p, "sabotage");
+            Say("yeux", "L'Œil qui piège s'est ouvert : une case voisine est piégée. Personne ne sait laquelle, ni qui l'a voulu.", 0, -1, "oeil_piege");
+            Narrate("oeil_piege");
+            Omen();
+            return true;
+        }
+
+        /// L'Œil qui piège dans la vue du possédé (GridV.coups, id 0), puis « Déplacer la Porte » (id CoupDoor).
+        private void EyeCoups(GridV g)
+        {
+            List<int> dirs = PiegeDirs();
+            bool used = !Run.EyeReady(ArcanaRun.EyePiege);
+            g.coups.Add(new GridCoupV { id = CoupSpoil, name = ArcanaRun.EyeNames[ArcanaRun.EyePiege], text = EyeText(ArcanaRun.EyePiege), cost = 0, used = used, can = dirs.Count > 0, dirs = dirs, left = used ? 0 : 1 });
+            if (EyesSab) SabCoups(g, SabEyesBase);   // les quatre sabotages de la partie, s'ils restent avec les yeux
+            if (!_gInFinal) g.coups.Add(DoorMoveCoupV());
+        }
+
+        // ---------------------------------------------------------------- Déplacer la Porte (une fois dans la partie)
+
+        /// Le coup « Déplacer la Porte » (IntentKind.Coup, a = CoupDoor, sans case : b est ignoré), et son id dans la page noire et le Murmure.
+        public const int CoupDoor = 4, DoorMoveId = 3;
+        public const string DoorMoveName = "Déplacer la Porte";
+        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois dans la partie. La Porte de l'étage part loin d'ici, sur une case que la table n'a pas vue. "
+            + (chiefPerFloor ? "Toutes les annonces tombent, et le Chef doit relire la boule." : "Toutes les annonces tombent et on élit un nouveau Chef.") + " Toute la table le voit, personne ne sait qui l'a voulu.";
+        /// Pour le simulateur : Portes déplacées par le possédé, distance de la table à la Porte juste avant et juste après (sommes), par étage.
+        public int DoorMoves, DoorMoveDistBefore, DoorMoveDistAfter;
+        public readonly int[] DoorMoveFloors = new int[8];
+
+        /// Le possédé peut déplacer la Porte maintenant : pendant le vote de direction, s'il ne l'a jamais fait dans la partie.
+        private bool DoorMoveCan() => EyesOn && Grid != null && Grid.Door != null && !_gInFinal && Phase == FlowPhase.GrandMap && Run.Possessed >= 0 && !Run.DoorMoveUsed;
+
+        private bool DoorMoveCoup(int p)
+        {
+            if (!GridOn || p != Run.Possessed || !DoorMoveCan()) return false;
+            int before = Grid.DoorDistance;
+            if (!Grid.FleeDoor()) return false;
+            Run.DoorMoveUsed = true;
+            DoorMoves++; DoorMoveDistBefore += before; DoorMoveDistAfter += Grid.DoorDistance; DoorMoveFloors[Math.Min(7, Grid.Floor)]++;
+            _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
+            Say("sabotage", "La Porte est partie à " + Pas(Grid.DoorDistance) + " d'ici. Toi seul sais où.", 1, p, "sabotage");
+            Info("La Porte a changé de place", new[]
+            {
+                "En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
+                "Toutes les annonces d'avant ne valent plus rien. " + DoorChiefLine,
+                "Il ne pourra plus le faire de la partie."
+            }, "porte_deplacee");
+            return true;
+        }
+
+        /// « Déplacer la Porte » dans la vue du possédé (GridV.coups, après l'Œil qui piège) : un clic, pas de case à viser.
+        private GridCoupV DoorMoveCoupV() => new GridCoupV
+        {
+            id = CoupDoor, name = DoorMoveName, text = DoorMoveText(ChiefPerFloor), cost = 0, used = Run.DoorMoveUsed, can = DoorMoveCan(), left = Run.DoorMoveUsed ? 0 : 1, direct = true
+        };
+
+        // ---------------------------------------------------------------- le trésor de la Porte
+
+        /// Derrière la Porte d'un étage, un Atout pour chacun (ils se votaient au Conseil, qui n'existe plus).
+        private void DoorAtouts()
+        {
+            if (_atoutPool == null) InitCouncil();
+            var lines = new List<string>();
+            for (int i = 0; i < N && _atoutPool.Count > 0; i++)
+            {
+                string id = _atoutPool[_atoutPool.Count - 1];
+                _atoutPool.RemoveAt(_atoutPool.Count - 1);
+                var card = new CardInst { Def = Cat.Cards[id] };
+                Run.Party[i].Deck.Add(card);
+                lines.Add(NameOf(i) + " trouve l'Atout « " + card.Def.Name + " ». " + ArcanaText.Describe(_describer, null, card));
+                Say("atout", NameOf(i) + " trouve l'Atout « " + card.Def.Name + " ».", 0, -1, "conseil_atout_donne");
+            }
+            if (lines.Count == 0) return;
+            lines.Insert(0, "Derrière la Porte, sur une marche : un Atout pour chacun.");
+            Notice("Derrière la Porte", lines);
+        }
+
+        // ---------------------------------------------------------------- la vue
+
+        private EyeV EyeOf(int id) => new EyeV
+        {
+            id = id, name = ArcanaRun.EyeNames[id], text = EyeText(id), combat = id != ArcanaRun.EyePiege, used = Run.EyeUsed[id], lost = Run.EyeLost[id]
+        };
+
+        /// Les yeux sont publics : toute la table voit lesquels sont déjà ouverts à cet étage, et lesquels sont perdus.
+        private void FillEyes(FlowView v)
+        {
+            if (!EyesOn) return;
+            v.eyesOn = true;
+            v.dime = 0; v.dimeMax = 0;   // plus de Dîme : la jauge publique disparaît
+            for (int id = 0; id < ArcanaRun.EyeCount; id++) v.eyes.Add(EyeOf(id));
+            v.doorMoveLeft = GridOn && !Run.DoorMoveUsed;
+        }
+
+        /// La page noire du possédé : les trois yeux (ce qu'il peut ouvrir maintenant) et le Murmure.
+        private void FillEyesSecret(SecretV s, int seat)
+        {
+            s.eyesOn = true; s.canBuy = false; s.objectiveName = ""; s.objectiveText = "";
+            s.rules = EyesRules();
+            ArcanaCombat k = Phase == FlowPhase.Combat && Combat != null && !Apart && Combat.EyesMode ? Combat : null;
+            HeroUnit me = k?.Hero(seat);
+            bool canAct = k != null && me != null && me.Alive && me.Possessed && !k.Over && !k.Announcing && !me.Ended;
+            for (int id = 0; id < ArcanaRun.EyeCount; id++)
+            {
+                EyeV e = EyeOf(id);
+                switch (id)
+                {
+                    case ArcanaRun.EyeFrappe: e.a = (int)ShadowOp.OeilFrappe; e.ready = canAct && k.EyesLeft.Contains(ShadowOp.OeilFrappe) && k.VoiceTargets(ShadowOp.OeilFrappe).Count > 0; break;
+                    case ArcanaRun.EyeReveil: e.a = (int)ShadowOp.OeilReveil; e.ready = canAct && k.EyesLeft.Contains(ShadowOp.OeilReveil) && k.VoiceTargets(ShadowOp.OeilReveil).Count > 0; break;
+                    default: e.a = CoupSpoil; e.ready = PiegeDirs().Count > 0; break;
+                }
+                s.eyes.Add(e);
+            }
+            if (GridOn) s.doorMove = new EyeV { id = DoorMoveId, name = DoorMoveName, text = DoorMoveText(ChiefPerFloor), combat = false, used = Run.DoorMoveUsed, ready = DoorMoveCan(), a = CoupDoor };
+            s.eyeReady = s.eyes.Any(x => x.ready);
+            Whisper(s, k, canAct ? me : null);
+            // le bouton rougeoie aussi quand le Murmure souffle de déplacer la Porte (pas tout le temps : elle est toujours possible sur la carte)
+            if (s.whisperEye == DoorMoveId) s.eyeReady = true;
+        }
+
+        /// Le Murmure : ce que Melchisédech souffle au possédé, et à lui seul. Le bon œil au bon moment, sinon un rappel.
+        private void Whisper(SecretV s, ArcanaCombat k, HeroUnit me)
+        {
+            int pct = Cat.Balance.EvilEyePercent;
+            if (k != null && me != null)
+            {
+                EyeV frappe = s.eyes[ArcanaRun.EyeFrappe], reveil = s.eyes[ArcanaRun.EyeReveil];
+                List<HeroUnit> hit = frappe.ready ? k.AliveHeroes.Where(h => h != me && h.Jailed == 0 && k.IncomingFor(h) > 0).ToList() : new List<HeroUnit>();
+                // celui que les coups de ce tour, doublés, mettraient au plus bas
+                HeroUnit weak = hit.OrderBy(h => h.Hp + h.Armor - k.IncomingFor(h) * (100 + pct) / 100).ThenBy(h => h.Id).FirstOrDefault();
+                if (weak != null && weak.Hp + weak.Armor <= k.IncomingFor(weak) * (100 + pct) / 100 + 6)
+                {
+                    int inc = k.IncomingFor(weak);
+                    s.whisper = "Maintenant. L'Œil qui frappe sur " + weak.Name + " : les anges vont lui faire " + inc + ", et " + inc * (100 + pct) / 100 + " avec l'œil. Il n'a que " + weak.Hp + " PV.";
+                    s.whisperEye = ArcanaRun.EyeFrappe; s.whisperTarget = weak.Id;
+                    return;
+                }
+                if (reveil.ready)
+                {
+                    FoeUnit low = k.AliveFoes.Where(f => f.Hp * 100 <= f.MaxHp * 35).OrderBy(f => f.Hp).ThenBy(f => f.Id).FirstOrDefault();
+                    if (low != null)
+                    {
+                        int back = Math.Min(low.MaxHp - low.Hp, Math.Max(1, (low.MaxHp - low.Hp) * Cat.Balance.WakePercent / 100));
+                        s.whisper = low.Name + " n'a plus que " + low.Hp + " PV. L'Œil qui réveille lui en rendrait " + back + ".";
+                        s.whisperEye = ArcanaRun.EyeReveil; s.whisperTarget = low.Id;
+                        return;
+                    }
+                }
+                HeroUnit big = hit.OrderByDescending(h => k.IncomingFor(h)).ThenBy(h => h.Id).FirstOrDefault();
+                if (big != null && k.IncomingFor(big) >= 10)
+                {
+                    int inc = k.IncomingFor(big);
+                    s.whisper = "L'Œil qui frappe sur " + big.Name + " ? Les anges vont lui faire " + inc + " : avec l'œil, " + inc * (100 + pct) / 100 + ".";
+                    s.whisperEye = ArcanaRun.EyeFrappe; s.whisperTarget = big.Id;
+                    return;
+                }
+            }
+            if (k == null && Grid != null && GridPhase)
+            {
+                // la table touche presque la Porte : c'est le moment de la déplacer (une fois dans la partie)
+                int near = Grid.DoorDistance;
+                if (s.doorMove.ready && near <= 2)
+                {
+                    s.whisper = near <= 1 ? "La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien."
+                        : "La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : une seule fois dans la partie.";
+                    s.whisperEye = DoorMoveId; s.whisperTarget = -1;
+                    return;
+                }
+                List<int> dirs = PiegeDirs();
+                if (dirs.Count > 0)
+                {
+                    // la case qui mène le plus droit à la Porte : c'est là que la table voudra aller
+                    int d = dirs.OrderBy(x => GrandMap.Dist(Grid.Toward(x), Grid.Door)).ThenBy(x => x).First();
+                    MapCase c = Grid.Toward(d);
+                    s.whisper = "L'Œil qui piège sur la case au " + DirNames[d] + " : c'est par là que la table voudra passer. " + (Grid.CanSpoil(c) ? "Ce mystère sera gâché." : "Ce combat aura un ange majeur de plus.");
+                    s.whisperEye = ArcanaRun.EyePiege; s.whisperTarget = d;
+                    return;
+                }
+                int idle = Enumerable.Range(0, 2).Count(i => Run.EyeReady(i));
+                if (idle > 0 && !LastFloor)
+                    s.whisper = (idle == 2 ? "Tes deux yeux de combat n'ont pas encore servi" : "Un de tes yeux de combat n'a pas encore servi") + " à cet étage. À la Porte, ils se refermeront pour rien.";
+            }
+        }
+
+        /// Pour l'écran de fin : « 7 yeux ouverts, un perdu ».
+        private string EyesOpenedLine()
+        {
+            int n = Run.EyesOpened.Sum();
+            string line = n == 0 ? "aucun œil ouvert" : n == 1 ? "un œil ouvert" : n + " yeux ouverts";
+            if (Run.EyesBurst > 0) line += ", " + (Run.EyesBurst == 1 ? "un perdu" : Run.EyesBurst + " perdus");
+            return line;
+        }
+
+        // ---------------------------------------------------------------- les robots
+
+        /// Le possédé robot ouvre ses yeux de combat, une fois par tour au plus (appelé avant chacun de ses coups).
+        private void EyesBot(ArcanaCombat k, HeroUnit h, Rng rng)
+        {
+            if (!EyesOn || k == null || !k.EyesMode || h == null || !h.Possessed) return;
+            if (_eyesBotOf == k && _eyesBotRound == k.Round) return;
+            _eyesBotOf = k; _eyesBotRound = k.Round;
+            ArcanaBot.EyeBot(k, h, rng);
+        }
+    }
+}
