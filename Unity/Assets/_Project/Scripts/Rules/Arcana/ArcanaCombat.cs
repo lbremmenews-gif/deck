@@ -268,7 +268,7 @@ namespace Deck.Rules.Arcana
         private int FoeHit(FoeUnit f, int amount)
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (AwakeDamagePercent > 0 ? AwakeDamagePercent : Encounter?.DamagePercent ?? 100) / 100 * EaseDamagePercent / 100) + f.Force - f.Sap + TraitHitBonus(f);
+            int v = (amount * B.DamageByPlayers[n] / 100 * (Encounter?.Id == "final" ? B.FinalDamagePercent : B.FoeDamagePercent) / 100 * (AwakeDamagePercent > 0 ? AwakeDamagePercent : Encounter?.DamagePercent ?? 100) / 100 * EaseDamagePercent / 100) + f.Force - f.Sap + TraitHitBonus(f);
             if (WagerDamagePercent > 0) v = v * (100 + WagerDamagePercent) / 100;
             if (f.Weak > 0) v = v * (100 - B.WeakPercent) / 100;
             return Math.Max(0, v);
