@@ -158,12 +158,17 @@
 
   // ---------------------------------------------------------------- le chevalet « À VENDRE » (à la place du contrat du Diable)
   // Le prix n'est pas peint : l'écran l'écrit à droite de la pile de pièces (PRICE). sold : la bande « VENDU » en travers.
+  // Depuis le 19 décembre, Napoléon vend la place de Chef à vie : ce qu'on achète, c'est son bicorne (galon d'or, cocarde), plus une couronne.
   function crown(x, y, k) {
-    at(x, y, 0, k, () => {
-      begin(8300); shape([[-40, 12], [-46, -26], [-22, -6], [0, -36], [22, -6], [46, -26], [40, 12]], GOLD, 4.5);
-      [[-46, -28], [0, -38], [46, -28]].forEach((q, i) => { begin(8301 + i); blob(q[0], q[1], 4.8, 4.8, GOLD, 2.4); });
-      begin(8305); blob(0, 2, 7, 7, RED, 2.6); begin(8306); blob(-24, 4, 4.8, 4.8, BLUE, 2.2); begin(8307); blob(24, 4, 4.8, 4.8, BLUE, 2.2);
-      begin(8308); shape([[-40, 12], [40, 12], [40, 22], [-40, 22]], GOLD2, 3.4);
+    at(x, y, -0.08, k, () => {
+      // le bord relevé, d'une corne à l'autre
+      begin(8300); shape([[-54, 16], [-39, 1], [-17, -10], [0, -14], [19, -10], [40, 1], [54, 16], [36, 20], [0, 24], [-36, 20]], INK, 4.5);
+      begin(8301); line([[-49, 15], [-35, 19], [0, 22], [35, 19], [49, 15]], 3, GOLD, 0.4);
+      // la calotte
+      begin(8302); shape([[-33, 4], [-15, -29], [0, -33], [15, -29], [33, 4], [0, -1]], INK, 4.5);
+      begin(8303); line([[-28, 1], [-13, -25], [0, -29], [13, -25], [28, 1]], 2.6, GOLD, 0.4);
+      // la cocarde
+      begin(8305); blob(22, -8, 8, 8, BLUE, 2.2); begin(8306); blob(22, -8, 5.2, 5.2, CREAM, 1.4); begin(8307); blob(22, -8, 2.6, 2.6, RED, 0);
     });
   }
   function coinStack(x, y, s) {
