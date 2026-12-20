@@ -260,7 +260,17 @@ namespace Deck.UI
             PlaceTL(sheet, x, y, w, h);
             sheet.localEulerAngles = new Vector3(0, 0, -tilt);
             Image shade = Img(sheet, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.18f); Local(shade.rectTransform, 9, 10, w, h);
-            Image bg = Img(sheet, "__aucun", "Feuille"); bg.sprite = null; bg.color = SheetPaper; Local(bg.rectTransform, 0, 0, w, h);
+            Image bg = Img(sheet, "__aucun", "Feuille"); bg.sprite = null;
+            // 20 décembre (polir) : le même papier dessiné que les billets (billet_papier, neuf tranches) au lieu d'un aplat cerné
+            Sprite paper = _art != null ? _art.Ui("billet_papier") : null;
+            if (paper != null)
+            {
+                shade.enabled = false;   // l'ombre est dans le dessin
+                bg.sprite = paper; bg.type = Image.Type.Sliced; bg.color = Color.white;
+                Local(bg.rectTransform, 0, 0, w + 16f, h + 18f);
+                return sheet;
+            }
+            bg.color = SheetPaper; Local(bg.rectTransform, 0, 0, w, h);
             UiKit.InkOutline(bg.gameObject, 3f);
             return sheet;
         }
