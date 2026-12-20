@@ -184,6 +184,74 @@ namespace Deck.UI
 
         private void DrawColTabs()
         {
+            // 20 décembre (polir) : de vrais intercalaires de papier posés sur le trait de la page (Resources/Ui/onglet_papier,
+            // Docs/maquette-vfx/onglet.js). Les fermés passent derrière la page (le trait les coupe), plus sombres ; l'ouvert est
+            // plus haut, couleur de la page, le trait s'interrompt sous lui et un liseré à la couleur de la classe le coiffe.
+            // Sans le dessin : l'ancienne rangée de mots soulignés.
+            if (_art == null || _art.Ui("onglet_papier") == null) { DrawColTabsPlain(); return; }
+            const float x0 = 76f, full = 1768f, line = 184f, gap = -8f; // les intercalaires se chevauchent un peu, comme dans un classeur
+            float size = 29f, pad = 19f;
+            var widths = new List<float>();
+            List<int> order = ColOrder();
+            foreach (int id in order)
+            {
+                TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, false);
+                widths.Add(probe.GetPreferredValues(ColTabs[id]).x);
+                DestroyNow(probe.gameObject);
+            }
+            int n = order.Count;
+            float fixedW = n * pad * 2f + (n - 1) * gap;
+            if (widths.Sum() + fixedW > full) size *= Mathf.Clamp01((full - fixedW) / widths.Sum());
+            float k = size / 29f;
+            pad += Mathf.Clamp((full - widths.Sum() * k - fixedW) / (2f * n), 0f, 14f);
+            var rects = new List<(int id, float x, float w)>();
+            float x = x0;
+            for (int i = 0; i < n; i++) { float w = widths[i] * k + pad * 2f; rects.Add((order[i], x, w)); x += w + gap; }
+            DebugColTabsRight = x - gap;
+
+            (int id, float x, float w) open = rects.FirstOrDefault(q => q.id == _colTab);
+            // les fermés, derrière
+            foreach (var r in rects) if (r.id != _colTab) ColTab(r.id, r.x, r.w, size, false, line);
+            // le trait de la page, interrompu sous l'onglet ouvert
+            if (open.w > 0f)
+            {
+                if (open.x - 2f > x0) InkStroke(_colLayer, x0, line, open.x + 2f - x0, 3, 0f);
+                float after = open.x + open.w - 2f;
+                if (after < x0 + full) InkStroke(_colLayer, after, line, x0 + full - after, 3, 0f);
+                ColTab(open.id, open.x, open.w, size, true, line);
+            }
+            else InkStroke(_colLayer, x0, line, full, 3, 0f);
+        }
+
+        public float DebugColTabsRight;
+
+        /// <summary>Un intercalaire : papier en neuf tranches, nom au milieu, clic pour ouvrir.</summary>
+        private void ColTab(int id, float x, float w, float size, bool on, float line)
+        {
+            float top = on ? line - 58f : line - 48f, bottom = on ? line + 5f : line + 1f;
+            Image tab = Img(_colLayer, "onglet_papier", "Onglet " + ColTabs[id]);
+            tab.type = Image.Type.Sliced; tab.pixelsPerUnitMultiplier = 2f;
+            tab.color = on ? Color.white : new Color(0.88f, 0.83f, 0.73f, 1f);
+            PlaceTL(tab.rectTransform, x, top, w, bottom - top);
+            tab.raycastTarget = true;
+            int t = id;
+            var b = tab.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => { Sfx.Play("onglet"); ShowCollectionTab(t); });
+            TextMeshProUGUI label = Txt(_colLayer, ColTabs[id], size, on ? UiKit.Ink : UiKit.Hex(0x5f564b), on, TextAlignmentOptions.Center);
+            PlaceTL(label.rectTransform, x + 10f, top + (on ? 12f : 2f), w - 20f, bottom - top - (on ? 16f : 6f));
+            if (on) { label.enableAutoSizing = true; label.fontSizeMin = size * 0.8f; label.fontSizeMax = size; } // en gras, il doit tenir dans la largeur mesurée en maigre
+            if (on)
+            {
+                Color c = ColClass[id].Length > 0 ? ClassInk(ColClass[id]) : UiKit.Red;
+                Image band = Img(_colLayer, "__aucun", "Liseré"); band.sprite = null; band.color = c;
+                Place(band.rectTransform, x + w * 0.5f, top + 12f, w - 30f, 5f);
+                band.rectTransform.localEulerAngles = new Vector3(0, 0, -0.6f);
+            }
+        }
+
+        private void DrawColTabsPlain()
+        {
             float x = 76f, y = 142f;
             float size = 31f;
             var widths = new List<float>();
