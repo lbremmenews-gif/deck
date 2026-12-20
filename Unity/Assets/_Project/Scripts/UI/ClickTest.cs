@@ -446,6 +446,16 @@ namespace Deck.UI
                 // la bande basse de Salem, avec la rangée des fioles trouvées : elle reste sous PRENDRE
                 if (rwd.packSize > 1) yield return GuideOverlay("paquets", "paquets_fioles");
                 else yield return GuideOverlay("souvenir", "souvenir_fioles");
+                // la carte prise qui file au deck, et les pièces au compteur (polir, 20 décembre) : capture en plein vol, calque vide après
+                {
+                    int d0 = Screen.DebugDeckFlights, c0 = Screen.DebugCoinFlights;
+                    bool flew = Screen.DebugFlyFirstReward();
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot("../polir/unity_vol_vers_le_deck.png");
+                    yield return new WaitForSecondsRealtime(1.6f);
+                    Debug.Log("[CLIC] vol vers le deck : souvenir trouvé " + flew + ", vols de carte " + (Screen.DebugDeckFlights - d0) + ", vols de pièces " + (Screen.DebugCoinFlights - c0) + ", calque après le vol " + Screen.DebugFlyLeft);
+                    Check(!flew || (Screen.DebugDeckFlights > d0 && Screen.DebugCoinFlights > c0 && Screen.DebugFlyLeft == 0), "vol vers le deck : carte et pièces parties, calque vide ensuite");
+                }
             }
             else Debug.Log("[CLIC] (pas d'écran de souvenirs)");
 

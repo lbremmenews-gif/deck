@@ -29,6 +29,17 @@ namespace Deck.UI
             DebugDeckFlights++;
         }
 
+        /// <summary>Essai : fait voler le premier souvenir à l'écran (sans le prendre) et des pièces ; rend faux s'il n'y en a pas.</summary>
+        public bool DebugFlyFirstReward()
+        {
+            if (_phase == null) return false;
+            foreach (Transform t in _phase)
+                if (t.name.StartsWith("Souvenir ")) { FlyToDeck((RectTransform)t); FlyCoins(960f, 500f, 20); return true; }
+            return false;
+        }
+        /// <summary>Essai : ce qui reste dans le calque des vols (0 une fois tout arrivé).</summary>
+        public int DebugFlyLeft => _flyLayer != null ? _flyLayer.childCount : 0;
+
         private float _goldBumpAt = -10f;   // lu par TickTopIcons : le compteur de pièces fait un bond à chaque pièce qui arrive
         private float GoldBump { get { float k = (Time.unscaledTime - _goldBumpAt) / 0.18f; return k >= 0f && k < 1f ? 1f + 0.18f * Mathf.Sin(k * Mathf.PI) : 1f; } }
         public int DebugCoinFlights;
