@@ -60,7 +60,7 @@ namespace Deck.UI
         private void DrawRewardV2(PlayerView v, F.FlowView f)
         {
             F.RewardV r = f.reward;
-            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); TriReset(); }
+            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); TriReset(); Confetti(); }
             if (!_rewardIntroDone && !r.done)
             {
                 // en mode enquête : le procès-verbal du combat et la piste glissée, à la place du simple ruban
