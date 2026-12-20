@@ -783,7 +783,8 @@ namespace Deck.UI
                         }
                         if (poss < 0) poss = _c.Authority.Players.First();
                         var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
-                        int slotP = carnetP.FindIndex(x => !string.IsNullOrEmpty(x.trap));
+                        // revue11 : les robots montrent déjà des versions piégées ; on prend une piste dont la version piégée n'a pas été lue par tous
+                        int slotP = carnetP.FindIndex(x => !string.IsNullOrEmpty(x.trap) && _c.Authority.Players.Any(p => p != poss && !x.trapShownTo.Contains(p)));
                         int loyal = _c.Authority.Players.FirstOrDefault(p => p != poss && View(p).flow.fiches.Count > 0 && View(p).flow.seats.First(q => q.player == p).shares > 0 && View(p).flow.fiches.All(x => string.IsNullOrEmpty(x.trap)));
                         if (loyal != poss && View(loyal).flow.fiches.Count > 0 && View(loyal).flow.seats.First(q => q.player == loyal).shares > 0)
                         {
@@ -796,7 +797,7 @@ namespace Deck.UI
                         }
                         if (slotP >= 0 && slotP < 3 && View(poss).flow.seats.First(q => q.player == poss).shares > 0)
                         {
-                            int victim = _c.Authority.Players.First(p => p != poss);
+                            int victim = _c.Authority.Players.First(p => p != poss && !carnetP[slotP].trapShownTo.Contains(p));
                             string lie = carnetP[slotP].trap;
                             int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count;
                             Screen.DebugClosePopup(); _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
@@ -7928,7 +7929,8 @@ namespace Deck.UI
             Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
             Check(Screen.DebugClueScreen == "depositions", "lot FP : le possédé est aux dépositions (écran « " + Screen.DebugClueScreen + " »)");
             var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
-            int slotP = carnetP.FindIndex(x => canTrap(x));
+            // revue11 : les robots montrent déjà des versions piégées ; on prend une piste dont la version piégée n'a pas été lue par tous
+            int slotP = carnetP.FindIndex(x => canTrap(x) && _c.Authority.Players.Any(p => p != poss && !x.trapShownTo.Contains(p)));
             int sharesP = View(poss).flow.seats.First(q => q.player == poss).shares;
             Check(slotP >= 0 && slotP < 3 && sharesP > 0, "lot FP : le possédé a une piste qui peut mentir parmi ses trois dernières fiches, et une fiche à montrer (place " + slotP + ", parts " + sharesP + ", " + carnetP.Count + " fiche(s))");
             if (slotP < 0 || slotP >= 3) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; _c.SelectSeat(me); yield break; }
@@ -7937,7 +7939,9 @@ namespace Deck.UI
             // 1. Au tableau d'enquête : MONTRER UNE FICHE, la piste, LA VRAIE / LA PIÉGÉE, à qui
             if (sharesP > 0)
             {
-                int victim = _c.Authority.Players.First(p => p != poss);
+                int victim = _c.Authority.Players.First(p => p != poss && !carnetP[slotP].trapShownTo.Contains(p));
+                int readBefore = carnetP[slotP].trapShownTo.Count;
+                Debug.Log("[CLIC] lot FP : piste place " + slotP + ", déjà lue piégée par " + readBefore + " joueur(s), montrée à " + victim);
                 int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count, logV = _c.LogOf(victim).Count;
                 Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.5f);
                 SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
@@ -7971,7 +7975,7 @@ namespace Deck.UI
                     yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
                     yield return Click(Screen.DebugTargetStage("board:fiche" + slotG)); yield return new WaitForSecondsRealtime(0.4f);
                     yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
-                    Check(Screen.DebugShareTrap && Screen.DebugShareGreyed == 1, "lot FP : celui qui a déjà lu la version piégée est grisé dans « À qui la montrer ? » (" + Screen.DebugShareGreyed + " grisé, place " + slotG + ")");
+                    Check(Screen.DebugShareTrap && Screen.DebugShareGreyed == readBefore + 1, "lot FP : ceux qui ont déjà lu la version piégée sont grisés dans « À qui la montrer ? » (" + Screen.DebugShareGreyed + " grisé(s), attendu " + (readBefore + 1) + ", place " + slotG + ")");
                     SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
                     yield return Shot("../indices/unity_fiche_piegee_deja_lue.png");
                     yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.3f); // ANNULER
