@@ -190,7 +190,7 @@ namespace Deck.UI
             if (p == Page.Settings && _current != Page.Settings) _settingsFrom = _current;
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _okTab = null;
+            _words.Clear(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -472,6 +472,7 @@ namespace Deck.UI
                 }
                 _thumbs.Add((t, c));
             }
+            DrawRandomTile();
             if (_tableSeats != null) DrawTableInfo();
             BackTab();
             _okTab = Img(_page, "languette_valider", "Prêt");
@@ -606,6 +607,42 @@ namespace Deck.UI
             }
         }
 
+        // Le dé du hasard (Loïc, 20 décembre : « ajoute un bouton random pour le choix des personnages »).
+        // Une vignette de plus, à gauche de la rangée (x 238 à 350 : la languette Retour finit à x 180 et y 860, la première vignette
+        // commence à x 354), dessinée par le code : papier crème, dé à l'encre, « HASARD ».
+        private RectTransform _randomTile;
+        public int DebugRandomPicks;
+        public Vector2 DebugRandomTile => new Vector2(294f, 926f);
+
+        private void DrawRandomTile()
+        {
+            _randomTile = UiKit.Rect("Au hasard", _page);
+            Place(_randomTile, 294f, 926f, 112, 140);
+            Image bg = Img(_randomTile, null, "Fond"); Local(bg.rectTransform, 0, 0, 112, 140);
+            bg.color = UiKit.Cream;
+            UiKit.InkOutline(bg.gameObject, 3f);
+            RectTransform die = UiKit.Rect("Dé", _randomTile);
+            Local(die, 0, -14, 62, 62);
+            die.localRotation = Quaternion.Euler(0f, 0f, -12f);
+            Image face = Img(die, null, "Face"); Stretch(face.rectTransform); face.color = UiKit.Ink;
+            float[] px = { -17f, 17f, 0f, -17f, 17f }, py = { -17f, -17f, 0f, 17f, 17f };
+            for (int i = 0; i < px.Length; i++) { Image pip = Img(die, null, "Point"); Local(pip.rectTransform, px[i], py[i], 11, 11); pip.color = UiKit.Cream; }
+            TextMeshProUGUI label = Txt(_randomTile, "HASARD", 18, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            Local(label.rectTransform, 0, 46, 106, 30);
+            label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = 18;
+        }
+
+        /// <summary>Prend un héros au hasard parmi ceux qui sont débloqués et libres à la table, autre que celui déjà pris si possible.</summary>
+        private void PickRandom()
+        {
+            var pool = new List<string>();
+            foreach (string c in Classes) if (Profile.Open(c) && TakenBy(c) == null) pool.Add(c);
+            if (pool.Count > 1 && _picked) pool.Remove(_cls);
+            if (pool.Count == 0) { Sfx.Play("carte_refusee", 0.6f); return; }
+            DebugRandomPicks++;
+            Pick(pool[UnityEngine.Random.Range(0, pool.Count)]);
+        }
+
         private void Pick(string cls)
         {
             // pas encore débloqué sur cette machine : on montre une carte retournée (rien de lui), on ne le prend pas
@@ -735,7 +772,10 @@ namespace Deck.UI
                         Vector2 c = new Vector2(t.rt.anchoredPosition.x, -t.rt.anchoredPosition.y);
                         if (Mathf.Abs(m.x - c.x) < 56f && Mathf.Abs(m.y - c.y) < 70f) over = t.cls;
                     }
-                    if (over != null) GameCursor.Over();
+                    bool onDie = _randomTile != null && Mathf.Abs(m.x - _randomTile.anchoredPosition.x) < 56f && Mathf.Abs(m.y + _randomTile.anchoredPosition.y) < 70f;
+                    if (over != null || onDie) GameCursor.Over();
+                    if (_randomTile != null) _randomTile.localScale = Vector3.one * (onDie ? 1.06f : 1f);
+                    if (click && onDie) { PickRandom(); break; }
                     if (click && over != null) { Pick(over); break; }
                     string want = over ?? _cls;
                     if (want != _shownCls) { _shownCls = want; _cardIn = Time.time; Show(Page.Hero); break; }
@@ -971,6 +1011,15 @@ namespace Deck.UI
             Pick("hibou");
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Shot(Path.Combine(dir, "unity_personnage_hibou.png"));
+            // le dé du hasard (Loïc, 20 décembre) : chaque tirage donne un autre héros jouable, et pas toujours le même
+            {
+                var seen = new HashSet<string>(); bool alwaysOther = true; int before = DebugRandomPicks;
+                for (int r = 0; r < 12; r++) { string was = _cls; PickRandom(); alwaysOther &= Profile.Open(_cls) && _cls != was; seen.Add(_cls); }
+                yield return new WaitForSecondsRealtime(0.6f);
+                bool okDie = alwaysOther && seen.Count >= 3 && DebugRandomPicks - before == 12 && _randomTile != null;
+                Debug.Log("[TITRE] bouton HASARD : 12 tirages, " + seen.Count + " héros différents, toujours un autre héros jouable : " + alwaysOther + (okDie ? "" : " (ÉCHEC)"));
+                yield return Shot(Path.Combine(dir, "unity_personnage_hasard.png"));
+            }
             // Les héros à débloquer (demandes de Loïc du 9 décembre) : d'abord cachés (carte retournée, rien d'eux), puis ouverts.
             Profile.DebugSet();
             Pick("poisson"); // refusé : on ne voit qu'une carte retournée
