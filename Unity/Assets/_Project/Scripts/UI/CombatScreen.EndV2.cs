@@ -95,6 +95,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
                 Place(w.rectTransform, 960, 640 + dy, 1200, 60);
+                WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
                 DrawRewardTaken(r, dy);
                 return;
             }
