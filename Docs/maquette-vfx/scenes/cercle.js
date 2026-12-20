@@ -45,8 +45,9 @@ window.SCENES.cercle = S => {
   const lueur = S.piece('anneaux', CX - RX - 60, CY - RY - 30, (RX + 60) * 2, (RY + 30) * 2, (x, r) => { x.save(); x.shadowColor = 'rgba(200,255,210,0.9)'; x.shadowBlur = 14; anneaux(x, r, '#e8ffe8', 3, 0.9); x.restore(); }, { brut: 1 });
   S.calque({ frames: [lueur], alphaMin: 0, alphaT: 5 });
   // une petite lumière qui glisse au-dessus de la ferme
-  const ovni = S.piece('ovni', 520, 190, 160, 80, (x, r) => { K.blob(x, r, 600, 236, 50, 10, '#c9ccd0', 3); K.blob(x, r, 600, 226, 20, 12, '#a9cbe0', 2.5); [570, 600, 630].forEach(px => K.blob(x, r, px, 240, 4, 3, '#ffe48a', 0)); P.halo(x, 600, 236, 70, '200,255,210', 0.25); });
-  S.calque({ frames: [ovni], bx: 140, bobT: 11, bob: 12, sons: ['ovni'], durees: [11], volume: 0.08 });
+  // (elle reste entre la feuille des PV, x 0 à 506, et le panneau du texte, qui commence à x 884 : rien ne passe sur l'une ni sur l'autre)
+  const ovni = S.piece('ovni', 610, 190, 160, 80, (x, r) => { K.blob(x, r, 690, 236, 50, 10, '#c9ccd0', 3); K.blob(x, r, 690, 226, 20, 12, '#a9cbe0', 2.5); [660, 690, 720].forEach(px => K.blob(x, r, px, 240, 4, 3, '#ffe48a', 0)); P.halo(x, 690, 236, 70, '200,255,210', 0.25); });
+  S.calque({ frames: [ovni], bx: 100, bobT: 11, bob: 12, sons: ['ovni'], durees: [11], volume: 0.08 });
   S.bruit('feuilles', 6, 0.16, 2);
   // les quatre places du centre, à la taille de chacun : entrer dans le cercle
   const places = S.piece('places', CX - 160, CY - 64, 320, 128, (x, r) => {
