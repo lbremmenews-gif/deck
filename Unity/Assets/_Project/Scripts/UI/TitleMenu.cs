@@ -439,14 +439,16 @@ namespace Deck.UI
 
         /// <summary>Les façons de jouer d'un héros, une par ligne, le nom en gras : « <b>La Pluie</b> : des Babioles… ». Les noms sont
         /// ceux de HeroClass.Mechanic (« La Pluie, Le Bonneteau, La Saisie ») ; s'ils ne se retrouvent pas dans le texte, le texte entier.</summary>
-        private static List<string> HeroStyles(HeroClass hc)
+        private static List<string> HeroStyles(HeroClass hc) => hc == null ? new List<string>() : StyleLines(hc.Mechanic, hc.MechanicText);
+
+        /// <summary>Même découpage pour la Collection (CombatScreen.MechanicNote).</summary>
+        public static List<string> StyleLines(string mechanic, string txt)
         {
             var o = new List<string>();
-            if (hc == null || string.IsNullOrEmpty(hc.MechanicText)) return o;
-            string txt = hc.MechanicText;
+            if (string.IsNullOrEmpty(txt)) return o;
             var at = new List<(int i, string n)>();
-            if (!string.IsNullOrEmpty(hc.Mechanic))
-                foreach (string raw in hc.Mechanic.Split(','))
+            if (!string.IsNullOrEmpty(mechanic))
+                foreach (string raw in mechanic.Split(','))
                 {
                     string n = raw.Trim(); if (n.Length == 0) continue;
                     int i = txt.IndexOf(n + " :", StringComparison.Ordinal);
