@@ -235,6 +235,28 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Pour l'essai : nombre de petits sauts de joie lancés.</summary>
+        public static int DebugCheers;
+
+        /// <summary>Un ange tombe : chaque héros debout fait un petit saut de 16 px, l'un après l'autre, et le premier lance trois étincelles.</summary>
+        private void CheerAt(float at)
+        {
+            if (!EmanataOn) return;
+            At(at, () =>
+            {
+                if (!EmanataOn) return;
+                int n = 0;
+                foreach (UnitW uw in System.Linq.Enumerable.OrderBy(_unitsById.Values, u => u.mine ? 0 : 1))   // mon héros d'abord
+                {
+                    if (!uw.hero || uw.dead || uw.root == null || uw.shownHp == 0) continue;
+                    uw.hopStart = Now + n * 0.08f;
+                    if (n == 0 && (!_emoteAt.TryGetValue(uw.id, out float last) || Now - last > 0.8f)) { Sparkles(uw); _emoteAt[uw.id] = Now; }
+                    n++;
+                }
+                if (n > 0) DebugCheers++;
+            });
+        }
+
         /// <summary>Essai : fait réagir une carte tout de suite (« cri », « eclat », « spirale », « goutte », « z ») ; faux si la carte manque.</summary>
         public bool DebugEmote(int unitId, string kind)
         {

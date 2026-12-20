@@ -692,6 +692,7 @@ namespace Deck.UI
             public float liftUntil = -10f;
             public float actStart = -10f, recoilStart = -10f;
             public float squashStart = -10f, liftStart = -10f, recoilAmp = 10f;
+            public float hopStart = -10f; // petit saut de joie quand un ange tombe (CombatScreen.Emanata.cs)
             public float squashX = 0.07f, squashY = -0.08f, squashLife = 0.16f, recoilLife = 0.3f;
             public int actKind; // 0 attaque, 1 parade, 2 pouvoir
             public Vector2 actOff;
@@ -2245,6 +2246,7 @@ namespace Deck.UI
                         break;
                     case "FoeDied":
                         NoteDeathHit(l, hit);
+                        CheerAt(hit + 0.35f); // les héros debout sautent de joie (CombatScreen.Emanata.cs)
                         feelAt = hit;
                         break;
                     case "GrandArcane":
@@ -2638,6 +2640,8 @@ namespace Deck.UI
             // Coup d'ange : soulevée par la corde (40 px).
             float lq = Step(now - uw.liftStart);
             if (lq >= 0f && lq < 0.5f) off.y -= 40f * Bump(lq / 0.5f);
+            float hq = Step(now - uw.hopStart);
+            if (hq >= 0f && hq < 0.34f) off.y -= 16f * Bump(hq / 0.34f);
             scale = Mathf.Min(scale, ActMaxScale);
         }
 
