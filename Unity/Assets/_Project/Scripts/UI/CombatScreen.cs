@@ -394,7 +394,7 @@ namespace Deck.UI
             {
                 RectTransform cap = UiKit.Rect("Touche E", _endRt);
                 cap.anchorMin = cap.anchorMax = new Vector2(1f, 1f); cap.pivot = new Vector2(0.5f, 0.5f);
-                cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(-14f, -10f);
+                cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(-16f, 21f);   // revue12 : posée au-dessus du coin, elle cachait le « 1 » de « FIN DU TOUR 1 »
                 Image capBg = cap.gameObject.AddComponent<Image>(); capBg.color = UiKit.Cream; capBg.raycastTarget = false;
                 UiKit.InkOutline(cap.gameObject, 2f);
                 TextMeshProUGUI capT = Txt(cap, "E", 15, UiKit.Ink, true);

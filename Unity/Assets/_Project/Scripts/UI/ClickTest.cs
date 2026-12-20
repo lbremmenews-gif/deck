@@ -1188,7 +1188,7 @@ namespace Deck.UI
                 Screen.DebugLastKey = "";
                 yield return Key(k); yield return new WaitForSecondsRealtime(0.4f);
                 string got = Screen.DebugLastKey;
-                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " »");
+                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " » (visée en cours : " + Screen.DebugAimingCard + ")");
                 if (got.EndsWith("vise") && !aimed)
                 {
                     aimed = true;
@@ -1200,6 +1200,7 @@ namespace Deck.UI
                 else if (got.EndsWith("vise"))
                 {
                     yield return Key(k); yield return new WaitForSecondsRealtime(0.3f);   // déjà vue : on la repose
+                    Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " encore → « " + Screen.DebugLastKey + " » (visée en cours : " + Screen.DebugAimingCard + ")");
                 }
                 else if (got.EndsWith("jouée") && !played)
                 {
@@ -1217,6 +1218,9 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.6f);
             SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
             yield return Shot(dir + "unity_clavier_bouton_e.png");
+            // revue12 : E n'a rien lu, une carte était encore en visée (flèche sur la capture) ; on le dit, on annule au clic droit, puis E
+            Check(!Screen.DebugAimingCard, "lot PO : après les touches, plus aucune carte en visée");
+            if (Screen.DebugAimingCard) { yield return Click(new Vector2(960f, 300f), true); yield return new WaitForSecondsRealtime(0.3f); Debug.Log("[CLIC] lot PO : clic droit, visée en cours : " + Screen.DebugAimingCard); }
             Screen.DebugLastKey = "";
             yield return Key(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(0.5f); Settle();
             Check(Screen.DebugLastKey == "E : fin du tour" && (View(me).endedTurn || View(me).phase != "Combat" || View(me).over), "lot PO : E finit le tour (« " + Screen.DebugLastKey + " »)");
@@ -3641,7 +3645,9 @@ namespace Deck.UI
         {
             card = "";
             var cv = View(seat).flow?.combat;
-            var atk = cv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0);
+            // revue12 : « Venin de Nichée » sans familier invoque une Couleuvre au lieu de frapper : une carte qui écrit « dégâts » d'abord
+            var atk = cv?.hand.Where(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0)
+                .OrderByDescending(c => (c.text ?? "").Contains("dégât")).FirstOrDefault();
             var foe = cv?.foes.FirstOrDefault(f => f.alive);
             if (atk == null || foe == null) return false;
             card = atk.id;
@@ -8294,7 +8300,9 @@ namespace Deck.UI
                     PlayerView v = View(seat);
                     if (v.phase != "Combat" || v.over || v.endedTurn) break;
                     var cv = v.flow?.combat;
-                    var atk = cv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0);
+                    // revue12 : « Venin de Nichée » sans familier invoque une Couleuvre au lieu de frapper : une carte qui écrit « dégâts » d'abord
+            var atk = cv?.hand.Where(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0)
+                .OrderByDescending(c => (c.text ?? "").Contains("dégât")).FirstOrDefault();
                     var foe = cv?.foes.FirstOrDefault(f => f.alive);
                     if (atk == null || foe == null) break;
                     Debug.Log("[CLIC] lot CH : le " + cls + " joue « " + atk.id + " »");
