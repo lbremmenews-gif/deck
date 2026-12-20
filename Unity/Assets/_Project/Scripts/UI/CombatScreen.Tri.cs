@@ -41,7 +41,7 @@ namespace Deck.UI
         /// <summary>« PRENDRE » : un paquet sans Tri part tout de suite ; sinon l'écran du Tri s'ouvre.</summary>
         private void TakePackClicked(F.PackV p)
         {
-            if (p.sort <= 0) { PlayFlow(FK.TakeReward, p.index); return; }
+            if (p.sort <= 0) { FlyPack(p.index); PlayFlow(FK.TakeReward, p.index); return; }
             _triPack = p.index; _triPicked.Clear();
             Sfx.Play("onglet");
             Redraw();
