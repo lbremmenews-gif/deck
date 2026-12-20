@@ -315,21 +315,70 @@ namespace Deck.Net
             _ui.SetVisible(false);
             if (_screen == Screen.Lobby && _title != null && _table != null) { _title.ShowTable(_code, TableSeats(), _messageIsError ? _message : ""); return; }
 
+            // 20 décembre (polir, « une version publiable ») : l'écran du code et de la connexion se pose sur la table du menu, sur une feuille
+            // du Livre (Resources/Ui/feuille_haute, Docs/maquette-vfx/fiche.js), avec le logo imprimé et les boutons du Livre. Sans ces
+            // pièces, l'ancien cadre crème.
+            Sprite sheet = art != null ? art.Ui("feuille_haute") : null;
+            Texture2D table = Resources.Load<Texture2D>("Decors/menu_table");
+            if (table != null)
+            {
+                RectTransform back = UiKit.Rect("Table", _panel); UiKit.Stretch(back);
+                var ri = back.gameObject.AddComponent<UnityEngine.UI.RawImage>(); ri.texture = table; ri.raycastTarget = false;
+            }
             RectTransform box = UiKit.Panel("Cadre", _panel, UiKit.PanelColor);
-            UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-440, -400), new Vector2(440, 400));
-            UiKit.Column(box, 14, 36);
-            TextMeshProUGUI title = UiKit.Text(box, "MELCHISEDEC", 64, UiKit.Ink, FontStyles.Bold);
-            title.alignment = TextAlignmentOptions.Center;
-            title.characterSpacing = 14;
+            if (sheet != null)
+            {
+                UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-460, -430), new Vector2(460, 430));
+                var bi = box.GetComponent<UnityEngine.UI.Image>(); bi.sprite = sheet; bi.color = Color.white;
+                foreach (UnityEngine.UI.Outline o in box.GetComponents<UnityEngine.UI.Outline>()) o.enabled = false;
+                UiKit.Column(box, 12, 84);
+            }
+            else
+            {
+                UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-440, -400), new Vector2(440, 400));
+                UiKit.Column(box, 14, 36);
+            }
+            Sprite logo = art != null ? art.Ui("logo_titre") : null;
+            if (logo != null)
+            {
+                RectTransform lr = UiKit.Rect("Logo", box);
+                var li = lr.gameObject.AddComponent<UnityEngine.UI.Image>(); li.sprite = logo; li.preserveAspect = true; li.raycastTarget = false;
+                var le = lr.gameObject.AddComponent<UnityEngine.UI.LayoutElement>(); le.minHeight = le.preferredHeight = 120;
+            }
+            else
+            {
+                TextMeshProUGUI title = UiKit.Text(box, "MELCHISEDEC", 64, UiKit.Ink, FontStyles.Bold);
+                title.alignment = TextAlignmentOptions.Center;
+                title.characterSpacing = 14;
+            }
 
             switch (_screen)
             {
                 case Screen.Home: DrawHome(box); break;
-                case Screen.Busy: Centered(box, "<color=#2b4f8f>" + _message + "</color>", 26); return;
+                case Screen.Busy: Centered(box, "<color=#2b4f8f>" + _message + "</color>", 26); BookButtons(box); return;
                 case Screen.Lobby: DrawLobby(box); break;
             }
             _status = UiKit.Text(box, _message, 21, _messageIsError ? UiKit.Red : UiKit.Blue);
             _status.alignment = TextAlignmentOptions.Center;
+            BookButtons(box);
+        }
+
+        /// <summary>Les boutons du cadre prennent les boutons dessinés du Livre (bouton_jaune pour le bouton mis en avant, bouton_creme sinon).</summary>
+        private void BookButtons(RectTransform box)
+        {
+            if (art == null) return;
+            Sprite yellow = art.Ui("bouton_jaune"), cream = art.Ui("bouton_creme");
+            if (yellow == null || cream == null) return;
+            foreach (UnityEngine.UI.Button b in box.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+            {
+                var img = b.GetComponent<UnityEngine.UI.Image>();
+                if (img == null || b.GetComponent<TMP_InputField>() != null) continue;
+                bool lit = img.color == UiKit.ButtonSelected;
+                img.sprite = lit ? yellow : cream; img.color = Color.white;
+                foreach (UnityEngine.UI.Outline o in b.GetComponents<UnityEngine.UI.Outline>()) o.enabled = false;
+                TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
+                if (t != null) t.margin = new Vector4(12, 2, 18, 10);   // les boutons du Livre portent leur ombre en bas à droite
+            }
         }
 
         private static void Centered(Transform parent, string text, float size)
