@@ -1,0 +1,14 @@
+﻿journal-hote.log: [AUTOTEST] rôle host
+journal-hote.log: [AUTOTEST] code RN8KR9
+journal-hote.log: SessionException: player is already a member of the session
+journal-hote.log: [TABLE] Pages du Livre ouvertes pour cette partie : 12
+journal-hote.log: [AUTOTEST] pouls (hôte, siège 0) : Over / Bag · pas prêts : siège 0, siège 1 · intentions envoyées 0 · dernière : 
+journal-hote.log: [AUTOTEST] pouls (hôte, siège 0) : Combat / Combat · pas prêts : siège 0, siège 1, siège 2, siège 3 · tour pas fini : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 131 · dernière : PlayCard a=6 b=-1 c=-1 (phase 1, Combat)
+journal-hote.log: [AUTOTEST] FIN : PRÊTRE POUR TOUJOURS. Les Restes sont tombés. Le Hibou portait Melchisédech, et s'assoit à table. Le pain est servi. · siège 0 (bouffon) · loyal toute la partie · lignes privées reçues 0 · PRÊTRE POUR TOUJOURS · intentions envoyées 202 · lignes de journal reçues 3286 · fuite de secret détectée : non
+journal-hote.log: [AUTOTEST] message : Marie 2 s'est déconnecté : un robot joue à sa place.
+journal-hote.log: [AUTOTEST] arrêt réseau : La partie est terminée.
+journal-invite.log: [AUTOTEST] rôle join
+journal-invite.log: [AUTOTEST] pouls (invité, siège 1) : Over / Bag · pas prêts : siège 1 · intentions envoyées 0 · dernière : 
+journal-invite.log: [AUTOTEST] pouls (invité, siège 1) : Combat / Combat · pas prêts : siège 0, siège 2, siège 3 · tour pas fini : siège 0, siège 2, siège 3 · intentions envoyées 103 · dernière : EndTurn a=-1 b=-1 c=-1 (phase 1, Combat)
+journal-invite.log: [AUTOTEST] FIN : PRÊTRE POUR TOUJOURS. Les Restes sont tombés. Le Hibou portait Melchisédech, et s'assoit à table. Le pain est servi. · siège 1 (guerrier) · loyal toute la partie · lignes privées reçues 0 · PRÊTRE POUR TOUJOURS · intentions envoyées 160 · lignes de journal reçues 3279 · fuite de secret détectée : non
+journal-invite.log: [AUTOTEST] arrêt réseau : Connexion perdue : l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.

@@ -1,0 +1,100 @@
+﻿[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lieu « jugement » : décor, 0 réponses et 10 calques se chargent
+[CLIC] OK     lieu « mur_glace » : décor, 2 réponses et 3 calques se chargent
+[CLIC] OK     lieu « agartha » : décor, 2 réponses et 5 calques se chargent
+[CLIC] OK     lieu « pole » : décor, 0 réponses et 5 calques se chargent
+[CLIC] OK     lieu « ile » : décor, 2 réponses et 6 calques se chargent
+[CLIC] OK     lieu « reptiliens » : décor, 0 réponses et 5 calques se chargent
+[CLIC] OK     lieu « terre_plate » : décor, 2 réponses et 11 calques se chargent
+[CLIC] OK     lieu « illuminati » : décor, 2 réponses et 4 calques se chargent
+[CLIC] OK     lieu « trainees » : décor, 3 réponses et 5 calques se chargent
+[CLIC] OK     lieu « lune » : décor, 0 réponses et 4 calques se chargent
+[CLIC] OK     lieu « pigeons » : décor, 2 réponses et 2 calques se chargent
+[CLIC] OK     lieu « agents » : décor, 2 réponses et 4 calques se chargent
+[CLIC] OK     lieu « pyramides » : décor, 2 réponses et 3 calques se chargent
+[CLIC] OK     lieu « nibiru » : décor, 2 réponses et 5 calques se chargent
+[CLIC] OK     lieu « chapeau_alu » : décor, 2 réponses et 3 calques se chargent
+[CLIC] OK     lieu « dome » : décor, 2 réponses et 3 calques se chargent
+[CLIC] OK     lieu « triangle » : décor, 3 réponses et 5 calques se chargent
+[CLIC] OK     lieu « templiers » : décor, 0 réponses et 4 calques se chargent
+[CLIC] OK     lieu « karaoke » : décor, 0 réponses et 11 calques se chargent
+[CLIC] OK     lieu « loch » : décor, 2 réponses et 4 calques se chargent
+[CLIC] OK     lieu « finlande » : décor, 2 réponses et 3 calques se chargent
+[CLIC] OK     lieu « bug2000 » : décor, 3 réponses et 6 calques se chargent
+[CLIC] OK     lieu « dahu » : décor, 2 réponses et 5 calques se chargent
+[CLIC] OK     lieu « pilule » : décor, 2 réponses et 7 calques se chargent
+[CLIC] OK     les pièces qui bougent passent par toutes leurs images
+[CLIC] OK     « Le Jugement » se joue dans son lieu, plein écran (lieu à l'écran : « jugement »)
+[CLIC] OK     « Le Jugement » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « Le Mur de Glace » se joue dans son lieu, plein écran (lieu à l'écran : « mur_glace »)
+[CLIC] OK     « Le Mur de Glace » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Mur de Glace » : chaque réponse est bien à l'écran
+[CLIC] OK     « L'Ascenseur d'Agartha » se joue dans son lieu, plein écran (lieu à l'écran : « agartha »)
+[CLIC] OK     « L'Ascenseur d'Agartha » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « L'Ascenseur d'Agartha » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Trou du Pôle » se joue dans son lieu, plein écran (lieu à l'écran : « pole »)
+[CLIC] OK     « Le Trou du Pôle » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « L'Île Privée » se joue dans son lieu, plein écran (lieu à l'écran : « ile »)
+[CLIC] OK     « L'Île Privée » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « L'Île Privée » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Gala des Reptiliens » se joue dans son lieu, plein écran (lieu à l'écran : « reptiliens »)
+[CLIC] OK     « Le Gala des Reptiliens » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « La Société de la Terre Plate » se joue dans son lieu, plein écran (lieu à l'écran : « terre_plate »)
+[CLIC] OK     « La Société de la Terre Plate » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « La Société de la Terre Plate » : chaque réponse est bien à l'écran
+[CLIC] OK     « La Pyramide à l'Œil » se joue dans son lieu, plein écran (lieu à l'écran : « illuminati »)
+[CLIC] OK     « La Pyramide à l'Œil » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « La Pyramide à l'Œil » : chaque réponse est bien à l'écran
+[CLIC] OK     « Les Traînées Blanches » se joue dans son lieu, plein écran (lieu à l'écran : « trainees »)
+[CLIC] OK     « Les Traînées Blanches » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Les Traînées Blanches » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Studio Lunaire » se joue dans son lieu, plein écran (lieu à l'écran : « lune »)
+[CLIC] OK     « Le Studio Lunaire » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « Les Pigeons » se joue dans son lieu, plein écran (lieu à l'écran : « pigeons »)
+[CLIC] OK     « Les Pigeons » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Les Pigeons » : chaque réponse est bien à l'écran
+[CLIC] OK     « Les Agents en Noir » se joue dans son lieu, plein écran (lieu à l'écran : « agents »)
+[CLIC] OK     « Les Agents en Noir » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Les Agents en Noir » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Chantier des Pyramides » se joue dans son lieu, plein écran (lieu à l'écran : « pyramides »)
+[CLIC] OK     « Le Chantier des Pyramides » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Chantier des Pyramides » : chaque réponse est bien à l'écran
+[CLIC] OK     « Nibiru » se joue dans son lieu, plein écran (lieu à l'écran : « nibiru »)
+[CLIC] OK     « Nibiru » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Nibiru » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Chapeau d'Alu » se joue dans son lieu, plein écran (lieu à l'écran : « chapeau_alu »)
+[CLIC] OK     « Le Chapeau d'Alu » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Chapeau d'Alu » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Dôme » se joue dans son lieu, plein écran (lieu à l'écran : « dome »)
+[CLIC] OK     « Le Dôme » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Dôme » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Triangle des Bermudes » se joue dans son lieu, plein écran (lieu à l'écran : « triangle »)
+[CLIC] OK     « Le Triangle des Bermudes » : ses 3 réponses sont des choses à cliquer dans le lieu (3 à l'écran)
+[CLIC] OK     « Le Triangle des Bermudes » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Trésor des Templiers » se joue dans son lieu, plein écran (lieu à l'écran : « templiers »)
+[CLIC] OK     « Le Trésor des Templiers » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « Le Karaoké du King » se joue dans son lieu, plein écran (lieu à l'écran : « karaoke »)
+[CLIC] OK     « Le Karaoké du King » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « Le Loch » se joue dans son lieu, plein écran (lieu à l'écran : « loch »)
+[CLIC] OK     « Le Loch » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Loch » : chaque réponse est bien à l'écran
+[CLIC] OK     « La Finlande n'existe pas » se joue dans son lieu, plein écran (lieu à l'écran : « finlande »)
+[CLIC] OK     « La Finlande n'existe pas » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « La Finlande n'existe pas » : chaque réponse est bien à l'écran
+[CLIC] OK     « Le Bug de l'An 2000 » se joue dans son lieu, plein écran (lieu à l'écran : « bug2000 »)
+[CLIC] OK     « Le Bug de l'An 2000 » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Bug de l'An 2000 » : chaque réponse est bien à l'écran
+[CLIC] OK     « La Chasse au Dahu » se joue dans son lieu, plein écran (lieu à l'écran : « dahu »)
+[CLIC] OK     « La Chasse au Dahu » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « La Chasse au Dahu » : chaque réponse est bien à l'écran
+[CLIC] OK     « La Pilule » se joue dans son lieu, plein écran (lieu à l'écran : « pilule »)
+[CLIC] OK     « La Pilule » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « La Pilule » : chaque réponse est bien à l'écran
+[CLIC] OK     un clic sur la première réponse de « agartha » vote pour elle (vote 0)
+[CLIC] son : 69 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, evenement] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots R) : 94 OK, 0 échecs

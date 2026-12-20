@@ -1,0 +1,48 @@
+﻿[TITRE] essai du lancement : message du vocal à l'écran True, Livre ouvert dessous False — OK
+[TITRE] essai du lancement : « C'EST COMPRIS » mène à la couverture True, Livre ouvert False — OK
+[TITRE] essai du lancement : clic à 400 px de l'œil — Livre ouvert False, s'ouvre False, devant la couverture True, l'œil a cligné True — OK
+[TITRE] essai du lancement : clic sur l'œil — le Livre s'ouvre True, ouvert True, page Title — OK
+[TITRE] le Livre se referme : couverture à 116°, livre à 0,82 — OK
+[TITRE] essai du lancement : Échap devant le menu — devant la couverture True, ouvert False — OK
+[TITRE] Livre fermé : devant la couverture True, ouvert False, phrase « Clique sur l'œil pour ouvrir le Livre. »
+[TITRE] le Livre s'ouvre (0,45 s) : couverture à 51°, livre à 0,82
+[TITRE] le Livre s'ouvre (0,72 s) : couverture à 111°, livre à 0,82
+[TITRE] le Livre s'ouvre (0,84 s) : couverture à 136°, livre à 0,82
+[TITRE] le Livre s'ouvre (1,00 s) : couverture à 168°, livre à 0,82
+[TITRE] le Livre s'ouvre (1,40 s) : couverture à 180°, livre à 0,99
+[TITRE] Livre ouvert : True, page Title, 5 choix, le premier à x 500, y 590
+[TITRE] son : musique de l'accueil « menu », audible True, volumes musique 0,10 et bruitages 0,10, 1 oreille(s), niveau de sortie 0,0087 (pointe sur 1,5 s 0,0131), fond d'ambiance « livre » audible True
+[TITRE] collection ouverte : True, onglet 0, comment_jouer:9
+[TITRE] Hibou : 60 cartes
+[TITRE] molette : 600
+[TITRE] anges : 37, clic : True ange:larve:trompette:cendre
+[TITRE] onglet 1 : 49 éléments
+[TITRE] onglet 2 : 52 éléments
+[TITRE] onglet 4 : 73 éléments
+[TITRE] onglet 5 : 23 éléments
+[TITRE] onglet 6 : 27 éléments
+[TITRE] onglet 7 : 42 éléments
+[TITRE] onglet 8 : 17 éléments
+[TITRE] onglet 10 : 55 éléments
+[TITRE] onglet 11 : 40 éléments
+[TITRE] onglet 12 : 40 éléments
+[TITRE] collection refermée : True
+[TITRE] message du lancement à l'écran : True
+[TITRE] bouton HASARD : 12 tirages, 6 héros différents, toujours un autre héros jouable : True
+[TITRE] héros caché : montré rat, caché False, vignettes 6 dont 2 cachées, choisi rat
+[TITRE] Poisson ouvert : montré poisson, caché False, vignettes 6 dont 0 cachées, choisi poisson
+[TITRE] Chien ouvert : montré chien, choisi chien
+[TITRE] cartes au pied de l'échelle : 6 avec le Poisson et le Chien (attendu 6), 4 sans eux (attendu 4)
+[TITRE] notes de mise à jour « beta-9 » : montrées True, 10 lignes, plus petite écriture 22, débordement False
+[TITRE] notes de « beta-8 » : 13 lignes, écriture 22, débordement False
+[TITRE] notes de « beta-7-ter » : 4 lignes, écriture 22, débordement False
+[TITRE] notes de « beta-7-bis » : 12 lignes, écriture 22, débordement False
+[TITRE] notes de « beta-7 » : 11 lignes, écriture 22, débordement False
+[TITRE] notes de « beta-6 » : 9 lignes, écriture 22, débordement False
+[TITRE] notes de « beta-5 » : 9 lignes, écriture 22, débordement False
+[TITRE] notes de « beta-4 » : 7 lignes, écriture 22, débordement False
+[TITRE] notes de « beta-3 » : 7 lignes, écriture 22, débordement False
+[TITRE] notes fermées : page Title
+[TITRE] collection, Poisson : onglet 11, 40 cartes
+[TITRE] collection, Chien : onglet 12, 40 cartes
+[TITRE] collection, héros cachés : onglet 0 (attendu 0 : pas d'onglet pour un héros caché)
