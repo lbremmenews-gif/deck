@@ -1188,7 +1188,7 @@ namespace Deck.UI
                 Screen.DebugLastKey = "";
                 yield return Key(k); yield return new WaitForSecondsRealtime(0.4f);
                 string got = Screen.DebugLastKey;
-                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " » (visée en cours : " + Screen.DebugAimingCard + ", appui souris en l'air avant : " + Screen.DebugPressBefore + ", maintenant : " + Screen.DebugPressing + ")");
+                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " » (visée en cours : " + Screen.DebugAimingCard + ", appui souris en l'air avant : " + Screen.DebugPressBefore + ", maintenant : " + Screen.DebugPressing + ", visée posée par : " + Screen.DebugAimWho + ", image " + Time.frameCount + ", cartes retenues " + Screen.DebugPlaysHeld + ")");
                 if (got.EndsWith("vise") && !aimed)
                 {
                     aimed = true;

@@ -73,7 +73,7 @@ namespace Deck.UI
             if (_aimCard != null || _aimPower >= 0) CancelAim();
             _hover = pick;   // elle se lève, comme sous la souris
             if (!pick.data.playable) { pick.t0 = Now; Refused(pick); DebugLastKey = (slot + 1) % 10 + " : refusée"; return true; }
-            if (NeedsTarget(pick.data)) { _aimCard = pick; _aimByClick = true; Sfx.Play("viser", 0.7f); DebugLastKey = (slot + 1) % 10 + " : vise"; }
+            if (NeedsTarget(pick.data)) { _aimCard = pick; _aimByClick = true; Sfx.Play("viser", 0.7f); DebugAimWho = "touche " + Time.frameCount; DebugLastKey = (slot + 1) % 10 + " : vise"; }
             else { Sfx.Play("carte_prise", 0.7f); PlayCard(pick, -1); DebugLastKey = (slot + 1) % 10 + " : jouée"; }
             return true;
         }

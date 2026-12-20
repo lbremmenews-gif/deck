@@ -1136,6 +1136,8 @@ namespace Deck.UI
             foreach (int k in pending) _pendingPlay.Add(k);
         }
         public int DebugHandRematches, DebugPlaysHeld, DebugFoeCards;
+        /// <summary>Pour les essais : qui a mis la dernière carte en visée, et à quelle image (revue14, clavier).</summary>
+        public string DebugAimWho = "";
 
         private void SyncHand(PlayerView v, bool animate)
         {
@@ -1191,7 +1193,7 @@ namespace Deck.UI
                         if (_hover == old) _hover = c;
                         if (_press == old) _press = c;
                         if (_drag == old) _drag = c;
-                        if (_aimCard == old) _aimCard = c;
+                        if (_aimCard == old) { _aimCard = c; DebugAimWho = "carte refaite " + Time.frameCount; }
                         if (_pickCard == old) _pickCard = c;
                     }
                     c.data = cv;
@@ -1699,7 +1701,7 @@ namespace Deck.UI
                 CardW c = _press;
                 _press = null;
                 if (!c.data.playable) { Refused(c); return; }
-                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = false; Sfx.Play("viser", 0.7f); }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = false; Sfx.Play("viser", 0.7f); DebugAimWho = "glissé " + Time.frameCount; }
                 else { _drag = c; HandTarget(c, out Vector2 p, out _, out _); _dragOffset = new Vector2(0f, 0f); }
                 return;
             }
@@ -1708,7 +1710,7 @@ namespace Deck.UI
                 CardW c = _press;
                 _press = null;
                 if (!c.data.playable) { c.t0 = Now; Refused(c); return; }
-                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = true; Sfx.Play("viser", 0.7f); }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = true; Sfx.Play("viser", 0.7f); DebugAimWho = "relâché " + Time.frameCount; }
                 else PlayCard(c, -1);
             }
         }
@@ -3383,6 +3385,7 @@ namespace Deck.UI
             if (!NeedsTarget(c.data)) return false;
             _aimCard = c;
             _aimByClick = true;
+            DebugAimWho = "essai DebugAim " + Time.frameCount;
             SimulatedPointer = pointer;
             _aimHover = HitUnit(pointer, c.data.validTargets);
             return true;
