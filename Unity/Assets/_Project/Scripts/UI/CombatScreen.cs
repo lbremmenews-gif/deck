@@ -2552,6 +2552,7 @@ namespace Deck.UI
             TickHud(now, st);
             TickPhase(now, st);
             TickFlow(now, st);
+            TickLight(now, dt); // ombre et lumière du combat : rayons du Paradis et bougie (CombatScreen.Light.cs)
             TickWound(now, dt); // l'encre de la blessure : la page boit l'encre quand ma vie baisse (CombatScreen.Wound.cs)
             TickTips(now);
             TickBonds(now);
