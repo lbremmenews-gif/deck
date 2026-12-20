@@ -57,6 +57,7 @@ namespace Deck.UI
             if (!_unlockSung) { _unlockSung = true; DebugUnlockScreens++; Sfx.Play("butin"); } // une fois, même si l'écran est redessiné
             // la barre du haut et la colonne des héros passent devant « Hors combat » : on les cache, rien ne doit toucher la carte
             _banner.gameObject.SetActive(false);
+            CloseShare();   // le billet d'une fiche montrée passe sur un calque au-dessus : il cacherait la carte du héros
 
             Image night = Img(_phase, null, "Nuit");
             night.color = UiKit.Hex(0x15131a);

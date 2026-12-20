@@ -283,7 +283,7 @@ namespace Deck.Rules.Arcana
                 Why = "Il faut assez de volontaires, et entrer coûte de la vie. Le possédé reste au bord pour que le cercle reste éteint ; un honnête trop blessé aussi. On sait combien, jamais qui.",
                 ThresholdLine = "{0} au centre, sur {1} qu'il fallait.",
                 Options = {
-                    Opt("Entrer dans le cercle", "Tu perds 5 PV. Si vous êtes assez au centre, chacun reçoit une relique.", "", Ev(EvOp.LoseHpOne, 5)),
+                    Opt("Entrer dans le cercle", "Tu perds 5 PV. Si trois entrent, chacun a une relique.", "", Ev(EvOp.LoseHpOne, 5)),
                     Opt("Rester au bord", "Il ne t'arrive rien.", "") },
                 Success = Opt("", "", "Le cercle s'allume. Il était tracé à vos tailles.", Ev(EvOp.Chest)),
                 Failure = Opt("", "", "Le blé se relève, comme si de rien n'était.") });

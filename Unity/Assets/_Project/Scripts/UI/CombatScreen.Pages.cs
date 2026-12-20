@@ -49,6 +49,7 @@ namespace Deck.UI
             DebugPageShown = p.number; DebugPageTitle = p.title; DebugPageItems = 0;
             if (!_pageSung) { _pageSung = true; DebugPageScreens++; Sfx.Play("feuilles"); Sfx.Play("butin", 0.6f); }
 
+            CloseShare();   // revue18 : le billet d'une fiche montrée (calque du dessus) cachait les cartes de la page
             PaperBack(_phase);
             TextMeshProUGUI head = Txt(_phase, "UNE PAGE DU LIVRE S'OUVRE", 26, UiKit.Red, true, TextAlignmentOptions.Center, 7);
             Place(head.rectTransform, 960, 112, 1200, 36);

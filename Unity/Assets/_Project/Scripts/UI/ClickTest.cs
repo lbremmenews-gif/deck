@@ -1252,7 +1252,7 @@ namespace Deck.UI
             bool full = _c.fullGame;
             // 1) les six lieux, toutes les pages ouvertes
             ArcanaAuthority.PagesOverride = 12; Profile.DebugSetPages(12);
-            yield return LotLieux(me, PageEventIds, "laverie");
+            yield return LotLieux(me, PageEventIds, "photomaton");   // revue18 : la Laverie se vote sur les joueurs, pas de réponse à cliquer
             Check(_c.Authority.Game.Run.Pages == 12, "lot PG : la partie d'essai a ses 12 pages ouvertes (" + _c.Authority.Game.Run.Pages + ")");
 
             // 2) la Collection : un joueur sans page voit les cartes et reliques des pages fermées ; avec les 12, plus rien de fermé
@@ -1282,7 +1282,7 @@ namespace Deck.UI
             {
                 var o = View(me).flow.over;
                 Debug.Log("[CLIC] lot PG : fin de partie, page gagnée par ce siège : " + o.pageWon + ", pages de la partie : " + o.pagesOpen + ", pages du joueur : " + Profile.Pages);
-                foreach (var (n, items) in new[] { (1, 3), (2, 3), (4, 2) })
+                foreach (var (n, items) in new[] { (1, 3), (2, 3), (4, 2) })   // une page de chaque sorte : cartes, reliques, événements
                 {
                     _c.SelectSeat(me); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     yield return new WaitForSecondsRealtime(1.2f);
