@@ -307,6 +307,32 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// 20 décembre (revue PC 20) : un voile de papier sans bord sous la colonne des autres joueurs. Les nuages et l'œil rouge
+        /// du décor passaient sous les chiffres d'armure et d'énergie de la troisième ligne ; le voile s'efface sur ses bords,
+        /// le décor reste deviné autour (Resources/Ui/voile_papier, neuf tranches, Docs/maquette-vfx/outils/voile.py).
+        /// </summary>
+        private void OthersVeil(List<(int hand, int en, F.SeatV seat)> rows)
+        {
+            if (rows.Count == 0 || _art == null || _art.Ui("voile_papier") == null) return;
+            bool pockets = rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0);
+            float step = pockets ? 66f : 50f, right = 200f;
+            foreach (var r in rows)
+            {
+                int n = r.seat.relics.Count;
+                float end = r.en >= 0 ? Mathf.Max(380f, 400f + n * 30f)
+                          : r.hand >= 0 ? Mathf.Max(300f, 350f + n * 30f)
+                          : Mathf.Min(240f, Mathf.Max(200f, 86f + n * 30f)); // hors combat : la feuille du procès-verbal commence à x 280
+                right = Mathf.Max(right, end);
+            }
+            float bottom = 100f + (rows.Count - 1) * step + (pockets ? 44f : 22f);
+            Image veil = Img(_others, "voile_papier", "Voile sous les joueurs");
+            veil.type = Image.Type.Sliced; veil.raycastTarget = false;
+            veil.color = new Color(1f, 1f, 1f, 0.94f);
+            PlaceTL(veil.rectTransform, -36f, 52f, right + 70f, bottom - 52f + 40f);
+        }
+        public bool DebugOthersVeil => _others != null && _others.Find("Voile sous les joueurs") != null;
+
+        /// <summary>
         /// Sous la barre, à gauche : une ligne par autre joueur (écusson, vie, cartes en main, coche quand il a fini).
         /// Rien de secret : ce que tout le monde voit à la table.
         /// </summary>
@@ -359,6 +385,7 @@ namespace Deck.UI
             _othersSig = sig;
             UiKit.Clear(_others);
             _otherLife.Clear();
+            OthersVeil(rows.Select(q => (q.hand, q.en, q.seat)).ToList());
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];

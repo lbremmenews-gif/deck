@@ -82,11 +82,15 @@ namespace Deck.UI
             {
                 // 20 décembre : la silhouette d'un flacon en tirets à l'encre (Resources/Ui/poche_vide, Docs/maquette-vfx/poche.js) ;
                 // sans elle, l'ancien carré de tirets
-                Sprite ghost = _art != null ? _art.Ui("poche_vide") : null;
+                // en tout petit (sous les portraits des autres), poche_petite : trait plein qui remplit la case (les tirets fins s'effaçaient)
+                bool tiny = s < 32f;
+                string ghostName = tiny && _art != null && _art.Ui("poche_petite") != null ? "poche_petite" : "poche_vide";
+                Sprite ghost = _art != null ? _art.Ui(ghostName) : null;
                 if (ghost != null)
                 {
-                    Image gi = Img(holder, "poche_vide", "Flacon vide");
-                    gi.color = onDark ? new Color(UiKit.Cream.r, UiKit.Cream.g, UiKit.Cream.b, 0.7f) : new Color(1f, 1f, 1f, 0.6f);
+                    Image gi = Img(holder, ghostName, "Flacon vide");
+                    float a = tiny ? 0.78f : 0.6f;
+                    gi.color = onDark ? new Color(UiKit.Cream.r, UiKit.Cream.g, UiKit.Cream.b, tiny ? 0.85f : 0.7f) : new Color(1f, 1f, 1f, a);
                     Local(gi.rectTransform, 0, 0, s, s);
                     return holder;
                 }

@@ -2,6 +2,7 @@
 // Maintenant, la silhouette d'un flacon à l'encre, en tirets tremblés, comme un emplacement dessiné dans le Livre.
 //   poche_vide  64 x 64, encre ; le jeu la teinte en crème sur fond sombre.
 //   sablier     48 x 64, en blanc : le sablier des « En attente des autres… » (UI/WaitDots.cs), teint à la couleur du texte.
+//   poche_petite 32 x 32, trait plein : la même poche en 19 px sous les portraits des autres joueurs.
 //   node poche.js <Resources/Ui> [apercu.png]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname;
@@ -42,15 +43,25 @@ const HERE = __dirname;
     K.line(y, q, [[37, 6], [36, 20], [26, 31], [36, 43], [37, 58]], 2.4, W, 0.6);
     y.globalAlpha = 0.75; K.shape(y, q, [[15, 22], [33, 22], [24, 30]], W, 0); K.shape(y, q, [[13, 57], [35, 57], [24, 47]], W, 0);
     K.line(y, q, [[24, 31], [24, 47]], 1.2, W, 0.3); y.globalAlpha = 1;
-    return [poche, g.toDataURL('image/png')];
+    // la poche vide en tout petit (19 px sous les portraits des autres joueurs) : un flacon qui remplit sa case,
+    // trait continu et épais, panse à peine teintée ; les tirets fins de poche_vide s'y effaçaient (revue PC 20 du 20 déc.)
+    const h = document.createElement('canvas'); h.width = 32 * 4; h.height = 32 * 4; const z = h.getContext('2d'); z.scale(4, 4);
+    const u = K.rnd(9403), fl = [];
+    fl.push([13, 3], [19, 3], [19, 9]);
+    for (let i = 0; i <= 22; i++) { const a = -Math.PI / 2 + 0.5 + i / 22 * (Math.PI * 2 - 1.0); fl.push([16 + Math.cos(a) * 12.5, 19 + Math.sin(a) * 11.5]); }
+    fl.push([13, 9], [13, 3]);
+    z.globalAlpha = 0.22; K.shape(z, u, fl, INK, 0); z.globalAlpha = 1;
+    K.line(z, u, fl, 2.4, INK, 0.25);
+    K.line(z, u, [[11, 2.5], [21, 2.5]], 2.6, INK, 0.2);
+    return [poche, g.toDataURL('image/png'), h.toDataURL('image/png')];
   });
   await b.close();
   const model = fs.readFileSync(path.join(outU, 'jouet_salem.png.meta'), 'utf8');
-  ['poche_vide', 'sablier'].forEach((n, i) => {
+  ['poche_vide', 'sablier', 'poche_petite'].forEach((n, i) => {
     const buf = Buffer.from(out[i].split(',')[1], 'base64');
     const f = path.join(outU, n + '.png'); fs.writeFileSync(f, buf);
     if (preview) fs.writeFileSync(preview.replace(/\.png$/, '_' + n + '.png'), buf);
     if (!fs.existsSync(f + '.meta')) fs.writeFileSync(f + '.meta', model.replace(/^guid: .*$/m, 'guid: ' + crypto.randomBytes(16).toString('hex')));
   });
-  console.log('poche_vide, sablier');
+  console.log('poche_vide, sablier, poche_petite');
 })();
