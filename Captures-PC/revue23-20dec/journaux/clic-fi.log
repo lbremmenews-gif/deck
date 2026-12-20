@@ -1,0 +1,79 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.283 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.572100 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 10.622900 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4386.
+Total: 2.831800 ms (FindLiveObjects: 0.177000 ms CreateObjectMapping: 0.127100 ms MarkObjects: 2.489200 ms  DeleteObjects: 0.038100 ms)
+
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CINEMATIQUE] fin
+[CLIC] siège 2 (hibou)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SON] musique « combat_echelle » : niveau de sortie 0,0015 (pointe sur 1,5 s 0,0089), fond «  », volume général 1,00
+[CLIC] OK     lot FI : trois fioles descendent de la barre et pendent (3 suspendues, posées True)
+[CLIC] OK     lot FI : chacune sous son crochet, bien grande (x 1440 à 1526, y 71 à 166 ; x 1529 à 1610, y 78 à 165 ; x 1581 à 1666, y 70 à 162)
+[CLIC] OK     lot FI : les fioles ne touchent ni les bulles des anges ni les boutons du possédé (rien)
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     lot FI : avec 18 PV sur 72, une fiole toque et tend son étiquette (« BOIS-MOI | il te reste 18 PV », eau_benite)
+[CLIC] OK     lot FI : l'étiquette tient sous les fioles sans rien couvrir (x 1374 à 1644, y 170 à 224, rien)
+[CLIC] OK     lot FI : un clic sur l'étiquette ouvre le choix de la cible ( ; souris virtuelle)
+[CLIC] OK     lot FI : la fiole de l'étiquette est utilisée, les autres pendent encore (3 → 2 fioles, 2 suspendues, PV 18 → 32)
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     lot FI : vu du possédé, ni les fioles ni l'étiquette ne touchent ses boutons (étiquette « BOIS-MOI | il te reste 13 PV », x 1427 à 1697, y 174 à 228, rien)
+[CLIC] OK     lot FI : hors combat, plus rien ne pend ; chaque fiole est dans sa poche de la barre (1 fioles : huile_de_coude)
+[SON] musique « carte_echelle » : niveau de sortie 0,0072 (pointe sur 1,5 s 0,0255), fond « carte », volume général 1,00
+[CLIC] OK     lot FI : une fiole reçue s'annonce au milieu de l'écran (« huile_de_coude », phase Reward)
+[CLIC] OK     lot FI : le voile de la fiche laisse passer les clics vers l'écran dessous (sous (1835, 950) : Hors combat/Suite > Hors combat/Papier ; souris virtuelle)
+[CLIC] OK     lot FI : un clic sur la fiche, et elle file dans sa poche (poche 0, (1486.00, 32.00))
+[CLIC] son : 24 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots FI) : 14 OK, 0 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
