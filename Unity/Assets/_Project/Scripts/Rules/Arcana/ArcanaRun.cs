@@ -67,6 +67,16 @@ namespace Deck.Rules.Arcana
         /// La grande carte ouverte : le nombre de pas déjà faits (0 au départ). -1 : pas de grande carte (parties à chapitres).
         /// Dès qu'il vaut 0 ou plus, la force des anges et de Melchisédech suit ce chiffre (Balance.Awake...), plus la rencontre.
         public int Steps = -1;
+        /// L'Éveil : tous les pas de la partie, un par un (-1 : pas de grande carte ; on prend alors Steps × 3). Steps, lui, reste un pas sur
+        /// trois pour Melchisédech (« Melchisédech est bien comme il est », 19 décembre) et les paquets.
+        public int Walked = -1;
+
+        /// L'Éveil en « + N % » : de combien la vie et les coups des anges ont grandi depuis le premier pas.
+        public static int AwakeGrowthAt(Balance b, int walked) => Math.Max(0, walked) * b.AwakeGrowth / 100;
+        /// Vie des anges en % après walked pas.
+        public static int AwakeHpAt(Balance b, int walked) => (int)((long)b.AwakeHp * (10000 + Math.Max(0, walked) * b.AwakeGrowth) / 10000);
+        /// Coups des anges en % après walked pas.
+        public static int AwakeDamageAt(Balance b, int walked) => (int)((long)b.AwakeDamage * (10000 + Math.Max(0, walked) * b.AwakeGrowth) / 10000);
         /// Récompenses de combat déjà données à la table (grande carte) : les Balance.PackEarly premières sont des paquets, les suivantes une carte.
         public int CombatRewards;
         /// Le nombre de combats déjà lancés dans cette partie (le premier est adouci : Balance.FirstFightHp / FirstFightDamage).
@@ -125,7 +135,7 @@ namespace Deck.Rules.Arcana
             // Le premier combat de la partie : chacun n'a que son jeu de départ (et son bagage), les anges sont adoucis.
             if (Fights == 0 && !enc.Boss) { k.EaseHpPercent = b.FirstFightHp; k.EaseDamagePercent = b.FirstFightDamage; }
             Fights++;
-            if (Steps >= 0) { k.AwakeHpPercent = b.AwakeHp + Steps * b.AwakeHpStep; k.AwakeDamagePercent = b.AwakeDamage + Steps * b.AwakeDamageStep; }
+            if (Steps >= 0) { int w = Walked >= 0 ? Walked : Steps * 3; k.AwakeHpPercent = AwakeHpAt(b, w); k.AwakeDamagePercent = AwakeDamageAt(b, w); }
             _wagered = Wager;
             if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }
             Objective = null;

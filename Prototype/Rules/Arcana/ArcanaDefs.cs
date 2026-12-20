@@ -450,7 +450,14 @@ namespace Deck.Rules.Arcana
         /// 22 890 tours chez les robots). Robots, 8 400 combats : médiane 3 tours, 99 % finissent avant le 15e. 0 : jamais.
         public int ImpatienceRound = 20, ImpatienceForce = 5;
         public int FirstFightHp = 75, FirstFightDamage = 80;
-        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
+        /// L'Éveil marqué (Loïc, 20 décembre : « il faut que les monstres soient de plus en plus forts à force que les joueurs se déplacent,
+        /// pour punir le fait de ne pas trouver vite la porte ») : il compte CHAQUE pas de la partie (ArcanaRun.Walked), plus un pas sur trois.
+        /// Vie et coups des anges = AwakeHp / AwakeDamage % au départ, puis + AwakeGrowth centièmes de % de cette base à chaque pas
+        /// (375 : +3,75 % par pas, les deux ensemble ; l'écran l'écrit « Éveil +N % »). Avant (94 + 5 et 23 + 1 tous les trois pas),
+        /// la table au pas 12 avait 114 % et 27 % ; maintenant 116 % et 29 % : pareil au milieu de la partie, plus doux pour une table
+        /// rapide (80 % et 20 % au départ), bien plus dur pour une table qui erre (pas 30 : 170 % et 42 %, contre 144 % et 33 %).
+        /// Pas mesuré par les robots (ils meurent tous au 1er étage depuis les coups doublés du 19 décembre) : choisi pour croiser l'ancienne courbe.
+        public int AwakeHp = 80, AwakeDamage = 20, AwakeGrowth = 375;
         /// Melchisédech sur la grande carte : PV et coups en % selon les pas faits. Demande de Loïc du 12 décembre (« le boss final n'est pas
         /// assez fort, il faut que ce soit un vrai challenge ») : ses coups passent de 38 à 48 %, avec les cartes d'hôte (ArcanaHost.cs).
         /// Robots : la table qui l'atteint le bat 57 fois sur 100 avec les quatre héros de départ (78 avant), voir Docs/COMBAT.md section 16.

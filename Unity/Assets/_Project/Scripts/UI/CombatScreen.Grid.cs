@@ -354,6 +354,7 @@ namespace Deck.UI
             if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 28f, GridSide);
             else GridLegend(_phase, GridX0, GridY0 + GridSide + 38f, GridSide);
             FeltPen(_phase, f, GridX0 + 40f, GridY0 - 32f); // couché au-dessus du plateau, à gauche des empreintes (elles commencent à x 375 au plus tôt)
+            if (DebugGridPips == 0) GridAwake(_phase, g, GridY0 - 30f); else DebugGridAwake = "";   // la Nuit forcée par un essai garde ses empreintes
 
             // À droite : ce qu'il faut faire maintenant. Le titre s'écrit dans l'écriture gothique des cartes, comme au tribunal et au Conseil
             // (plain : le même en minuscules ; title, en capitales, reste ce que lisent les tests). subTip : la règle entière, au survol de la ligne.
@@ -1637,6 +1638,63 @@ namespace Deck.UI
             sun.raycastTarget = false;
             Place(sun.rectTransform, right - 18f, y, 36f, 36f);
         }
+        /// <summary>Pour le test : le chiffre écrit au bout de la jauge de l'Éveil (« +45 % »), vide sans jauge.</summary>
+        public string DebugGridAwake = "";
+        /// <summary>Les pas de toute la partie qui remplissent la jauge de l'Éveil jusqu'au bout (au-delà, elle reste pleine).</summary>
+        private const int AwakeFullSteps = 40;
+
+        /// <summary>
+        /// L'Éveil des anges, au-dessus du plateau, à droite du feutre (x 270 à 822 ; le feutre finit à x 248, le plateau commence à y 196).
+        /// Loïc, 20 décembre : « il faut que les monstres soient de plus en plus forts à force que les joueurs se déplacent, pour punir le
+        /// fait de ne pas trouver vite la porte ». Chaque pas de la partie fait monter la jauge et le « +N % » ; la bulle dit la règle.
+        /// Les empreintes de la Nuit (GridPips) prenaient cette place ; sans la Nuit (retirée le 10 décembre), elle était vide.
+        /// </summary>
+        private void GridAwake(Transform parent, F.GridV g, float y)
+        {
+            DebugGridAwake = "";
+            if (g == null) return;
+            int steps = Mathf.Max(0, g.totalSteps);
+            Color red = UiKit.Hex(0xb8452f);
+            Image eye = Img(parent, "picto_oeil", "Éveil");
+            if (eye.sprite != null) { Place(eye.rectTransform, 288f, y, 34f, 22f); eye.color = red; eye.raycastTarget = false; }
+            else eye.enabled = false;
+            TextMeshProUGUI lab = Txt(parent, "ÉVEIL DES ANGES", 12, CountGrey, true, TextAlignmentOptions.MidlineLeft, 1);
+            lab.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(lab.rectTransform, 312f, y - 9f, 150f, 18f);
+            lab.raycastTarget = false;
+            const float bx = 466f, bw = 246f, bh = 12f;
+            Image track = GridBox(parent, new Color(0.11f, 0.10f, 0.14f, 0.22f), "Jauge de l'Éveil");
+            PlaceTL(track.rectTransform, bx, y - bh * 0.5f, bw, bh);
+            track.raycastTarget = false;
+            float fill = Mathf.Clamp01(steps / (float)AwakeFullSteps);
+            if (fill > 0f)
+            {
+                Image bar = GridBox(parent, red, "Éveil rempli");
+                PlaceTL(bar.rectTransform, bx, y - bh * 0.5f, bw * fill, bh);
+                bar.raycastTarget = false;
+            }
+            // un cran tous les 10 pas : on voit la jauge avancer pas à pas
+            for (int t = 10; t < AwakeFullSteps; t += 10)
+            {
+                Image tick = GridBox(parent, new Color(0.96f, 0.93f, 0.86f, 0.9f), "Cran " + t);
+                PlaceTL(tick.rectTransform, bx + bw * t / AwakeFullSteps - 1f, y - bh * 0.5f, 2f, bh);
+                tick.raycastTarget = false;
+            }
+            string val = "+" + g.awake + " %";
+            TextMeshProUGUI num = Txt(parent, val, 19, red, true, TextAlignmentOptions.MidlineRight);
+            num.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(num.rectTransform, 718f, y - 14f, GridX0 + GridSide - 718f, 28f);
+            num.raycastTarget = false;
+            // la bulle, sur toute la rangée
+            Image hit = GridBox(parent, new Color(0f, 0f, 0f, 0f), "Bulle de l'Éveil");
+            PlaceTL(hit.rectTransform, 270f, y - 13f, GridX0 + GridSide - 270f, 26f);
+            hit.raycastTarget = true;
+            TipOnText(hit.rectTransform, "L'Éveil des anges",
+                "Chaque pas sur la carte réveille les anges, pour toute la partie. Après " + steps + " pas : leur vie et leurs coups sont à "
+                + val + " de leur force du départ. Plus la table tarde à trouver la Porte, plus les combats sont durs.");
+            DebugGridAwake = val;
+        }
+
         /// <summary>Pour le test : combien d'empreintes de pas sont dessinées au-dessus du plateau.</summary>
         public int DebugGridPips;
 

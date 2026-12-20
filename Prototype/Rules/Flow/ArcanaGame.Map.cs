@@ -72,7 +72,8 @@ namespace Deck.Rules.Flow
         public int mandate, since; // un Chef tous les « mandate » pas ; « since » pas depuis la dernière élection
         public int chief = -1;
         public int doorMoves;     // combien de fois la Porte a bougé (public)
-        public int angelHp, angelDamage;   // l'Éveil : force des anges, en %
+        public int angelHp, angelDamage;   // l'Éveil : force des anges, en %, au pas où en est la table (suit chaque pas)
+        public int awake;                  // l'Éveil en « + N % » depuis le premier pas (vie et coups ensemble)
         public List<GridCaseV> cases = new List<GridCaseV>();
         public List<int> trail = new List<int>();          // les cases traversées, dans l'ordre (x + y * n)
         public List<GridAnnounceV> announces = new List<GridAnnounceV>();
@@ -244,7 +245,7 @@ namespace Deck.Rules.Flow
             Narrate("chapitre_" + Chapter.Id);
         }
 
-        private void GridSteps() { Run.Steps = Grid.TotalSteps * Grid.K.AwakeNum / Math.Max(1, Grid.K.AwakeDen); }
+        private void GridSteps() { Run.Steps = Grid.TotalSteps * Grid.K.AwakeNum / Math.Max(1, Grid.K.AwakeDen); Run.Walked = Grid.TotalSteps; }
 
         /// La Porte d'un étage est tombée : on monte.
         private void NextFloor()
@@ -1219,7 +1220,7 @@ namespace Deck.Rules.Flow
             g.on = true; g.n = m.K.N; g.x = m.Pos.X; g.y = m.Pos.Y; g.steps = m.Steps; g.night = m.K.Night;
             g.seesAround = poss || seat == m.Chief; g.floor = m.Floor; g.floors = m.K.Floors; g.theme = m.Theme; g.floorName = FloorName; g.totalSteps = m.TotalSteps; g.tribunalFloor = m.K.TribunalFloor;
             g.tribunalAt = m.K.TribunalAt; g.tribunalDone = m.TribunalDone; g.tribunalEveryFloor = TribunalEnds; g.tribunals = _gTribFloors.Count; g.mandate = m.K.Mandate; g.since = m.Since; g.chief = m.Chief;
-            g.doorMoves = m.Moved; g.angelHp = Cat.Balance.AwakeHp + Math.Max(0, Run.Steps) * Cat.Balance.AwakeHpStep; g.angelDamage = Cat.Balance.AwakeDamage + Math.Max(0, Run.Steps) * Cat.Balance.AwakeDamageStep; g.lostArm = _gLostArm;
+            g.doorMoves = m.Moved; g.angelHp = ArcanaRun.AwakeHpAt(Cat.Balance, m.TotalSteps); g.angelDamage = ArcanaRun.AwakeDamageAt(Cat.Balance, m.TotalSteps); g.awake = ArcanaRun.AwakeGrowthAt(Cat.Balance, m.TotalSteps); g.lostArm = _gLostArm;
             foreach (MapCase c in m.Cases)
             {
                 // Toute la table : la case où elle est, celles où elle est passée, les Carole Hotel. Le Chef seul : les quatre voisines. Le possédé : tout.

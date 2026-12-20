@@ -3068,6 +3068,12 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.55f);
                 yield return Shot("../grande-carte/unity_pas_2.png", false);   // arrivé, les cases retournées, la ligne du bas
                 Check(replay && Screen.DebugGridSteps == stepsShown + 1 && Screen.DebugGridStepLine.Length > 0, "le pas se montre : « " + Screen.DebugGridStepLine + " », " + Screen.DebugGridStepFlips + " cases retournées");
+                {
+                    // l'Éveil des anges (Loïc, 20 décembre) : il monte à chaque pas, la jauge et la barre du haut l'écrivent
+                    var gw = View(me).flow.grid;
+                    Check(gw.totalSteps >= 1 && gw.awake > 0 && Screen.DebugGridAwake == "+" + gw.awake + " %" && Screen.DebugTopAwake == "ÉVEIL +" + gw.awake + " %",
+                        "l'Éveil des anges se voit : « " + Screen.DebugGridAwake + " » sur la carte, « " + Screen.DebugTopAwake + " » en haut, après " + gw.totalSteps + " pas (vie " + gw.angelHp + " %, coups " + gw.angelDamage + " %)");
+                }
                 // la souris sur une case de la carte dessous, pendant la scène : aucune bulle ne passe sous la feuille
                 if (Screen.DebugGridStepOpen || Screen.DebugGridStepReplay())
                 {

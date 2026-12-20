@@ -161,6 +161,9 @@ namespace Deck.UI
             if (s != null) _signImg.sprite = s;
         }
 
+        /// <summary>Pour le test : l'Éveil écrit dans la barre du haut (« ÉVEIL +45 % »), vide hors de la grande carte.</summary>
+        public string DebugTopAwake = "";
+
         /// <summary>Pour le test : la vie écrite dans la barre du haut au dernier dessin.</summary>
         public int DebugTopHp = -1;
 
@@ -199,7 +202,9 @@ namespace Deck.UI
             _stepPicto.enabled = here != null;
             if (here != null) _stepPicto.sprite = _art != null ? _art.Ui(NodePicto(here.kind)) : null;
             _stepT.text = here != null ? here.column.ToString() : "";
-            _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  " + Caps(f.chapterName) : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
+            // l'Éveil des anges (Loïc, 20 décembre) : aussi en haut, pour le voir en combat ; juste après le pas, pour qu'il ne soit jamais coupé
+            DebugTopAwake = f.grid != null && f.grid.on ? "ÉVEIL +" + f.grid.awake + " %" : "";
+            _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>  ·  " + Caps(f.chapterName) : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
             _deckCountT.text = f.deck.Count.ToString();
             float relicsLeft = DrawMyRelics(v);
             // la boîte du titre garde son bord gauche (790) et s'arrête avant les reliques : avec beaucoup de reliques, « PAS 0 · SALEM » passait dessous

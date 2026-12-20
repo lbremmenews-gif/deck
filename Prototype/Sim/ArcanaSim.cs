@@ -177,7 +177,7 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("FIOLEP")) != null) cat.Balance.FioleDropPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
             // L'Éveil (grande carte) : AWAKE=pv,pvParPas,dégâts,dégâtsParPas et AFINAL=pv,pvParPas,dégâts,dégâtsParPas.
-            if ((v = Environment.GetEnvironmentVariable("AWAKE")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.AwakeHp = t[0]; cat.Balance.AwakeHpStep = t[1]; cat.Balance.AwakeDamage = t[2]; cat.Balance.AwakeDamageStep = t[3]; }
+            if ((v = Environment.GetEnvironmentVariable("AWAKE")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.AwakeHp = t[0]; cat.Balance.AwakeDamage = t[1]; cat.Balance.AwakeGrowth = t[2]; }
             if ((v = Environment.GetEnvironmentVariable("AFINAL")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.AwakeFinalHp = t[0]; cat.Balance.AwakeFinalHpStep = t[1]; cat.Balance.AwakeFinalDamage = t[2]; cat.Balance.AwakeFinalDamageStep = t[3]; }
             if ((v = Environment.GetEnvironmentVariable("PSIZE")) != null) cat.Balance.PackSize = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PLONG")) != null) cat.Balance.PackSizeLong = v.Split(',').Select(int.Parse).ToArray();

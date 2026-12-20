@@ -747,16 +747,23 @@ namespace Deck.Rules.Tests
         {
             Balance b = Cat.Balance;
             ArcanaRun run = Run(2);
-            run.Steps = 0;
+            run.Steps = 0; run.Walked = 0;
             ArcanaCombat k0 = run.StartCombat("marge");
-            run.Steps = 10;
+            run.Walked = 10;
             ArcanaCombat k10 = run.StartCombat("marge");
             Assert.Equal(b.AwakeHp, k0.AwakeHpPercent);
-            Assert.Equal(b.AwakeHp + 10 * b.AwakeHpStep, k10.AwakeHpPercent);
-            Assert.Equal(b.AwakeDamage + 10 * b.AwakeDamageStep, k10.AwakeDamagePercent);
+            Assert.Equal(ArcanaRun.AwakeHpAt(b, 10), k10.AwakeHpPercent);
+            Assert.Equal(ArcanaRun.AwakeDamageAt(b, 10), k10.AwakeDamagePercent);
+            // l'Éveil monte à CHAQUE pas (Loïc, 20 décembre), vie et coups ensemble
+            for (int s = 0; s < 40; s++)
+            {
+                Assert.True(ArcanaRun.AwakeHpAt(b, s + 1) > ArcanaRun.AwakeHpAt(b, s));
+                Assert.True(ArcanaRun.AwakeGrowthAt(b, s + 1) > ArcanaRun.AwakeGrowthAt(b, s));
+            }
+            Assert.True(ArcanaRun.AwakeDamageAt(b, 4) > ArcanaRun.AwakeDamageAt(b, 0));
             Assert.True(k10.Foes[0].MaxHp > k0.Foes[0].MaxHp);
             // Melchisédech aussi, et la récompense reste une carte au choix (Balance.PackEarly = 0, 18 décembre) même si un chapitre est noté.
-            run.Steps = 0; int tier0 = run.FinalLoadout().TierHpPercent;
+            run.Steps = 0; int tier0 = run.FinalLoadout().TierHpPercent;   // Melchisédech suit encore Steps (un pas sur trois), inchangé
             run.Steps = 10; Assert.Equal(tier0 + 10 * b.AwakeFinalHpStep, run.FinalLoadout().TierHpPercent);
             run.Chapter = 3;
             Assert.Equal(0, b.PackEarly);
