@@ -380,6 +380,9 @@ namespace Deck.Net
                 foreach (UnityEngine.UI.Outline o in b.GetComponents<UnityEngine.UI.Outline>()) o.enabled = false;
                 TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (t != null) t.margin = new Vector4(12, 2, 18, 10);   // les boutons du Livre portent leur ombre en bas à droite
+                // revue22 : les boutons gardaient la police système ; ils prennent celle des textes du Livre (comme le menu)
+                TMP_FontAsset bookFont = art.fontBold != null ? art.fontBold : art.font;
+                if (t != null && bookFont != null) t.font = bookFont;
             }
         }
 
