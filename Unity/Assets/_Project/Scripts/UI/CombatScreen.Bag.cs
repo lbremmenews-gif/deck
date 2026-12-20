@@ -48,6 +48,7 @@ namespace Deck.UI
                 TextMeshProUGUI w2 = Txt(_phase, "En attente des autres…", 24, UiKit.Ink, false);
                 w2.fontStyle = FontStyles.Italic;
                 Place(w2.rectTransform, 960, 580, 1200, 40);
+                WaitDots.On(w2, _art != null ? _art.Ui("sablier") : null);
                 return;
             }
             int n = bag.offers.Count;
