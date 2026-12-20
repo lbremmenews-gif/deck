@@ -208,6 +208,7 @@ namespace Deck.UI
                 if (lots.Contains("CF")) yield return LotChef(me);
                 if (lots.Contains("TC")) yield return LotTranche(me);
                 if (lots.Contains("FP")) yield return LotFichePiegee(me);
+                if (lots.Contains("PO")) yield return LotPolir(me);
                 if (lots.Contains("RV")) yield return LotRevue(me);
                 if (lots.Contains("FR")) yield return LotFiolesRevele(me);
                 SoundReport();
@@ -1143,6 +1144,86 @@ namespace Deck.UI
         /// Lot H : un héros au membre robot (enlevé par l'ovni) et un héros au bras donné (Le Bras droit), forcés sur deux sièges, au premier
         /// combat ; puis les mains de départ du Hibou et du Serpent (Coup d'Aile, Coup de Croc), et une carte de l'ovni glissée dans un deck.
         /// </summary>
+        /// <summary>
+        /// Lot PO (fil « Polir le jeu », 20 décembre) : le clavier en combat (1 à 0 prend une carte, une carte qui vise attend la cible,
+        /// E finit le tour, étiquette « E » sur le bouton) et l'encre de la blessure (taches sous 60 % de vie, jamais devant les cartes).
+        /// Captures ArtDirection/polir/unity_*.png.
+        /// </summary>
+        private IEnumerator LotPolir(int me)
+        {
+            const string dir = "../polir/";
+            _c.NewGame(41);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ok = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count >= 3 && !v.endedTurn, 4000);
+            Check(ok, "lot PO : un combat arrive, avec au moins trois cartes en main");
+            if (!ok) yield break;
+            _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+            Screen.SimulatedPointer = null;
+            SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(3);   // la souris loin de la main
+            bool keysWere = CombatScreen.KeysOn;
+            CombatScreen.KeysOn = true;
+
+            // 1) l'encre de la blessure : rien au-dessus de 60 %, puis trois stades
+            CombatScreen.DebugWoundForce = -1f; yield return new WaitForSecondsRealtime(1.2f);
+            Debug.Log("[CLIC] lot PO : vie lue " + CombatScreen.DebugWoundRatio.ToString("0.00") + ", encre " + CombatScreen.DebugWoundAlpha.ToString("0.00"));
+            if (CombatScreen.DebugWoundRatio >= 0.6f) Check(CombatScreen.DebugWoundAlpha < 0.01f, "lot PO : au-dessus de 60 % de vie, pas d'encre (" + CombatScreen.DebugWoundAlpha.ToString("0.00") + ")");
+            float last = -1f;
+            foreach (float f in new[] { 0.5f, 0.25f, 0.05f })
+            {
+                CombatScreen.DebugWoundForce = f; yield return new WaitForSecondsRealtime(2.0f);
+                float a = CombatScreen.DebugWoundAlpha;
+                Check(a > 0.01f && a >= last - 0.01f, "lot PO : l'encre de la blessure monte quand la vie baisse (vie " + f.ToString("0.00") + ", encre " + a.ToString("0.00") + ")");
+                last = a;
+                yield return Shot(dir + "unity_encre_blessure_" + Mathf.RoundToInt(f * 100f).ToString("00") + ".png");
+            }
+            CombatScreen.DebugWoundForce = -1f; yield return new WaitForSecondsRealtime(1.5f);
+
+            // 2) le clavier : une touche par place, jusqu'à une carte qui part seule et une carte qui vise
+            int hand0 = View(me).hand.Count;
+            bool played = false, aimed = false;
+            for (int slot = 0; slot < Mathf.Min(hand0, 9) && !(played && aimed); slot++)
+            {
+                Key k = (Key)((int)UnityEngine.InputSystem.Key.Digit1 + slot);
+                int before = View(me).hand.Count;
+                Screen.DebugLastKey = "";
+                yield return Key(k); yield return new WaitForSecondsRealtime(0.4f);
+                string got = Screen.DebugLastKey;
+                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " »");
+                if (got.EndsWith("vise") && !aimed)
+                {
+                    aimed = true;
+                    SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
+                    yield return Shot(dir + "unity_clavier_vise.png");
+                    yield return Key(k); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLastKey.EndsWith("visée annulée") && View(me).hand.Count == before, "lot PO : une carte qui vise attend sa cible, la même touche la repose (« " + Screen.DebugLastKey + " »)");
+                }
+                else if (got.EndsWith("vise"))
+                {
+                    yield return Key(k); yield return new WaitForSecondsRealtime(0.3f);   // déjà vue : on la repose
+                }
+                else if (got.EndsWith("jouée") && !played)
+                {
+                    Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle();
+                    played = View(me).hand.Count < before;
+                    Check(played, "lot PO : une touche joue une carte sans cible (« " + got + " », main " + before + " → " + View(me).hand.Count + ")");
+                    slot = -1;   // la main a changé : on repart de la gauche
+                }
+                else if (got.EndsWith("jouée")) { Settle(); yield return new WaitForSecondsRealtime(1.0f); slot = -1; }
+            }
+            Check(played, "lot PO : au moins une carte sans cible a été jouée au clavier");
+            Debug.Log("[CLIC] lot PO : carte qui vise trouvée : " + aimed);
+
+            // 3) E : FIN DU TOUR, et l'étiquette sur le bouton
+            yield return new WaitForSecondsRealtime(0.6f);
+            SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
+            yield return Shot(dir + "unity_clavier_bouton_e.png");
+            Screen.DebugLastKey = "";
+            yield return Key(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(0.5f); Settle();
+            Check(Screen.DebugLastKey == "E : fin du tour" && (View(me).endedTurn || View(me).phase != "Combat" || View(me).over), "lot PO : E finit le tour (« " + Screen.DebugLastKey + " »)");
+            CombatScreen.KeysOn = keysWere;
+            yield return new WaitForSecondsRealtime(1.0f);
+        }
+
         private IEnumerator LotHeros(int me)
         {
             _c.NewGame(41);
