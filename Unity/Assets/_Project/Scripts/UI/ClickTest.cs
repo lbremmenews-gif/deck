@@ -440,6 +440,16 @@ namespace Deck.UI
                 // la bande basse de Salem, avec la rangée des fioles trouvées : elle reste sous PRENDRE
                 if (rwd.packSize > 1) yield return GuideOverlay("paquets", "paquets_fioles");
                 else yield return GuideOverlay("souvenir", "souvenir_fioles");
+                // les confettis de victoire (polir, 20 décembre) : lancés ici à la main (coupés d'habitude en essai), capture à 0,8 s
+                {
+                    int cf0 = Screen.DebugConfetti;
+                    Screen.DebugConfettiNow();
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    yield return Shot("../polir/unity_confettis.png");
+                    Debug.Log("[CLIC] confettis : lancés " + (Screen.DebugConfetti - cf0) + ", à l'écran à 0,8 s : " + Screen.DebugConfettiLive);
+                    Check(Screen.DebugConfetti > cf0 && Screen.DebugConfettiLive > 0, "confettis de victoire à l'écran");
+                    yield return new WaitForSecondsRealtime(3.2f); // ils sont tous tombés avant l'essai du vol (calque vide)
+                }
                 // la carte prise qui file au deck, et les pièces au compteur (polir, 20 décembre) : capture en plein vol, calque vide après
                 {
                     int d0 = Screen.DebugDeckFlights, c0 = Screen.DebugCoinFlights;

@@ -241,7 +241,7 @@ namespace Deck.UI
                 if (!_unitsById.TryGetValue(uid, out UnitW uw) || uw.root == null) return;
                 RectTransform rt = UiKit.Rect("Mot d'état " + word, _fx);
                 float wPx = Mathf.Min(Mathf.Clamp(70f + word.Length * 17f, 150f, 330f), uw.w + 12f); // jamais plus large que la carte : il ne passe pas sur la voisine
-                Vector2 c = uw.center + new Vector2(0f, uw.h * 0.5f - 46f - rank * 48f);
+                Vector2 c = uw.center + new Vector2(0f, uw.h * 0.5f - 86f - rank * 48f); // au-dessus du nom de la carte (revue PC 23 : il le cachait)
                 Place(rt, c.x, c.y, wPx, 42f);
                 // 20 décembre (polir) : un petit billet de papier dessiné (billet_papier, bords à demi-taille) au lieu d'un aplat ;
                 // picto plus petit et texte plus large : « L'ÉPÉE GRANDIT » sortait du papier sur une carte étroite (revue PC 20)

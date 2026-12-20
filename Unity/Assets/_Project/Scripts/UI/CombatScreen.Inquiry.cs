@@ -416,7 +416,7 @@ namespace Deck.UI
                 Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
                 string sub = fi.kind == 3 ? "clique : voir le procès-verbal" : "";
                 if (_shareStep == 1) { int pick = fi.index; open = () => { _shareIndex = pick; _shareStep = 2; _shareTrap = false; OpenBoard(); }; sub = "clique : la montrer"; }
-                RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 946f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, open);
+                RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 940f, 300f, 134f, ((i * 37) % 5 - 2) * 0.5f, open);
                 DebugTarget("board:fiche" + slot, tk.Find("Papier")?.GetComponent<Image>());
             }
             if (fiches.Count > 3 && shown == null)
