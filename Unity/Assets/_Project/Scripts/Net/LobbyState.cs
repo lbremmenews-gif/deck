@@ -50,5 +50,6 @@ namespace Deck.Net
         public string classId = "";
         public bool connected = true;
         public bool ready;
+        public int pages;              // les Pages du Livre ouvertes sur sa machine (la partie ouvre celles du plus avancé de la table)
     }
 }

@@ -128,6 +128,7 @@ namespace Deck.Authority
             opt.Council = CouncilScreens && !opt.Eyes;
             opt.AutoBags = !BagScreens;
             if (RecentEvents != null) opt.RecentEvents = new List<string>(RecentEvents);
+            opt.Pages = PagesOverride >= 0 ? PagesOverride : Pages;   // les Pages du Livre ouvertes pour cette partie
             Deck.Rules.Arcana.ArcanaCatalog catalog = Deck.Rules.Arcana.ArcanaContent.Build();
             if (SoftBlows) catalog.Balance.FoeDamagePercent = 100;
             _game = new ArcanaGame(catalog, seed, opt) { ForcedPossessed = forcedPossessed };
@@ -158,6 +159,12 @@ namespace Deck.Authority
         /// Null : aucune mémoire (essais, captures).
         /// </summary>
         public static List<string> RecentEvents;
+        /// <summary>
+        /// « Les Pages du Livre » (20 décembre) : combien de pages la prochaine partie ouvre. Posé avant NewGame par celui qui la crée : en solo
+        /// le compte de ce joueur (Profile.Pages), en ligne le plus grand de la table (NetTable). PagesOverride (essais) passe devant s'il vaut 0 ou plus.
+        /// </summary>
+        public static int Pages;
+        public static int PagesOverride = -1;
         /// <summary>Appelé quand un nouvel événement du tirage ordinaire sort dans la partie : la liste entière de la partie, dans l'ordre.</summary>
         public static Action<IReadOnlyList<string>> EventsShownChanged;
         private int _shownCount;

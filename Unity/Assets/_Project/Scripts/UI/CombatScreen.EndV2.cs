@@ -229,6 +229,7 @@ namespace Deck.UI
             Juice.ClearStamps(); Juice.StampsOn = false; // ni mot ni tampon du dernier combat (« TRIPLÉ ») sur le bandeau, ni sur la feuille de fin
             if (_hpTopT != null) _hpTopT.text = f.hp + "/" + f.maxHp; // mes PV de la fin, pas ceux de la carte restée en scène
             UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant
+            PageCheck(o);   // la Page du Livre que ce joueur vient de gagner aussi (CombatScreen.Pages.cs)
             if (restes && FinFilm(f, o)) return; // le film de fin d'abord (CombatScreen.Films.cs) ; l'écran de fin se dessine à sa fin
             if (!restes && DefaiteFilm(f, o)) return; // Melchisédech l'emporte : le film de la défaite d'abord, de la même façon
             if (!_overIntroDone)
@@ -237,6 +238,7 @@ namespace Deck.UI
                 return;
             }
             if (DrawUnlock(o)) return; // « Nouveau héros » : entre le bandeau de fin et la feuille (CombatScreen.Unlock.cs)
+            if (DrawPageWon(o)) return; // « Une page du Livre s'ouvre » : après le nouveau héros, avant la feuille (CombatScreen.Pages.cs)
             PaperBack(_phase);
             TextMeshProUGUI w = Txt(_phase, head, 26, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 7);
             Place(w.rectTransform, 960, 120, 1200, 36);

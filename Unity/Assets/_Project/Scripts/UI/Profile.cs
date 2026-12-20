@@ -70,6 +70,48 @@ namespace Deck.UI
             return true;
         }
 
+        // ---------------------------------------------------------------- les Pages du Livre (20 décembre)
+
+        private static int _pages = -1;
+
+        /// <summary>Fichier « pages.txt », à côté de deblocages.txt : le nombre de Pages du Livre ouvertes sur cette machine (ArcanaPages).</summary>
+        public static string PagesPath => Path.Combine(Application.persistentDataPath, "pages.txt");
+
+        /// <summary>Les Pages du Livre ouvertes par ce joueur (0 à ArcanaPages.Count). « -deck-tout-debloque » : toutes ; « -deck-rien-debloque » : aucune.</summary>
+        public static int Pages
+        {
+            get
+            {
+                if (_pages >= 0) return _pages;
+                ReadArgs();
+                string text = "";
+                try { if (!_testNone && !_testAll && File.Exists(PagesPath)) text = File.ReadAllText(PagesPath); }
+                catch (Exception e) { Debug.LogWarning("[PROFIL] pages illisibles : " + e.Message); }
+                _pages = _testAll ? ArcanaPages.Count : _testNone ? 0 : ArcanaPages.Parse(text);
+                return _pages;
+            }
+        }
+
+        /// <summary>Une fin de partie que ce joueur a gagnée : la page suivante s'ouvre. Rend son numéro (0 : toutes étaient déjà ouvertes).</summary>
+        public static int AddPage()
+        {
+            int before = Pages, after = ArcanaPages.After(before, true);
+            if (after == before) return 0;
+            _pages = after;
+            ReadArgs();
+            if (!_testAll && !_testNone && !_pagesTest)
+            {
+                try { File.WriteAllText(PagesPath, ArcanaPages.Format(_pages)); }
+                catch (Exception e) { Debug.LogWarning("[PROFIL] pages non écrites : " + e.Message); }
+            }
+            Debug.Log("[PROFIL] page du Livre ouverte : " + after + " sur " + ArcanaPages.Count);
+            return after;
+        }
+
+        /// <summary>Pour le test : un nombre de pages donné, sans fichier.</summary>
+        public static void DebugSetPages(int n) { _pagesTest = true; _pages = Math.Max(0, Math.Min(ArcanaPages.Count, n)); }
+        private static bool _pagesTest;
+
         /// <summary>Pour le test : repartir d'une liste donnée, sans fichier.</summary>
         public static void DebugSet(params string[] ids)
         {

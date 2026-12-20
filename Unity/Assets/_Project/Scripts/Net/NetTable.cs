@@ -49,7 +49,7 @@ namespace Deck.Net
                 NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
                 foreach (ulong id in NetworkManager.ConnectedClientsIds) AddClient(id);
             }
-            else HelloRpc(BuildStamp.Value, LocalName);
+            else HelloRpc(BuildStamp.Value, LocalName, Deck.UI.Profile.Pages);
             Changed?.Invoke();
         }
 
@@ -104,7 +104,7 @@ namespace Deck.Net
         /// (les deux jeux ne se comprendraient pas). S'il revient en cours de partie, il reçoit sa vue ici.
         /// </summary>
         [Rpc(SendTo.Server)]
-        private void HelloRpc(string build, string name, RpcParams rpc = default)
+        private void HelloRpc(string build, string name, int pages, RpcParams rpc = default)
         {
             ulong id = rpc.Receive.SenderClientId;
             if ((build ?? "") != (Lobby.build ?? ""))
@@ -113,6 +113,8 @@ namespace Deck.Net
                 NetworkManager.DisconnectClient(id, "ce n'est pas la même version du jeu que l'hôte. Demande-lui son dossier de jeu.");
                 return;
             }
+            LobbySeat hs = Lobby.SeatOf(id);
+            if (hs != null) hs.pages = Mathf.Clamp(pages, 0, Deck.Rules.Arcana.ArcanaPages.Count);   // ses Pages du Livre
             HandleName(id, name);
             SendLobbyTo(id);
             ResendView(id);
@@ -247,7 +249,7 @@ namespace Deck.Net
             if (Lobby.seats.Count >= LobbyState.MaxSeats) { NetworkManager.DisconnectClient(id, "la table est complète (4 joueurs)."); return; }
             int seat = Enumerable.Range(0, LobbyState.MaxSeats).First(s => Lobby.seats.All(x => x.seat != s));
             var added = new LobbySeat { seat = seat, clientId = (long)id };
-            if (id == NetworkManager.LocalClientId) added.name = LocalName; // l'hôte : son nom vient de sa machine ; un invité le donne en disant bonjour
+            if (id == NetworkManager.LocalClientId) { added.name = LocalName; added.pages = Deck.UI.Profile.Pages; } // l'hôte : son nom et ses pages viennent de sa machine ; un invité les donne en disant bonjour
             added.label = SeatLabel(added, id);
             Lobby.seats.Add(added);
             Lobby.seats.Sort((a, b) => a.seat.CompareTo(b.seat));
@@ -369,6 +371,9 @@ namespace Deck.Net
             var cmd = Environment.GetCommandLineArgs(); int forced = -1;
             for (int i = 0; i + 1 < cmd.Length; i++) if (cmd[i] == "-deck-possede") int.TryParse(cmd[i + 1], out forced);
             Deck.UI.EventMemory.Arm();   // les événements vus aux parties d'avant ne ressortent pas tout de suite
+            // les Pages du Livre : la partie ouvre celles du plus avancé de la table
+            ArcanaAuthority.Pages = ordered.Count > 0 ? ordered.Max(s => s.pages) : 0;
+            Debug.Log("[TABLE] Pages du Livre ouvertes pour cette partie : " + ArcanaAuthority.Pages);
             _auth = ArcanaAuthority.NewGame(seed, classes, names, FullGame, forced);
             _auth.Lecteur.Frequency = Mathf.Clamp(PlayerPrefs.GetInt("lecteur_frequence", 2), 0, 2); // réglage du menu de l'hôte (SoundSettings)
             _clientToPlayer.Clear();

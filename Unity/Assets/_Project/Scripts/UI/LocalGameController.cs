@@ -181,6 +181,7 @@ namespace Deck.UI
             // la mémoire des événements d'une partie à l'autre : pour les vraies parties seulement (une graine imposée ou des captures
             // doivent rejouer exactement la même partie)
             if (Application.isPlaying && chosen && SeedFromArgs() == null) EventMemory.Arm(); else EventMemory.Disarm();
+            ArcanaAuthority.Pages = Profile.Pages;   // les Pages du Livre de ce joueur (l'essai au clic les fixe par PagesOverride)
             _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame, forced);
             if (ArcanaAuthority.TestCardsUnknown.Count > 0) { Debug.LogWarning("[ESSAI] cartes inconnues : " + string.Join(", ", ArcanaAuthority.TestCardsUnknown)); ArcanaAuthority.TestCardsUnknown.Clear(); }
             ArcanaAuthority.TestCards = null; ArcanaAuthority.TestCardsSeat = -1; ArcanaAuthority.TestCardsOnly = false; ArcanaAuthority.TestFezSeat = -1;

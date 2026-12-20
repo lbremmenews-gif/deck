@@ -155,6 +155,10 @@ namespace Deck.UI
             // Les lots écrits avant les trois yeux de Melchisédech (13 décembre) gardent l'ancien possédé (Conseil, Dîme, objectifs, Voix) ;
             // seul le lot YX joue les yeux, comme le vrai jeu.
             ArcanaAuthority.EyesMode = false;
+            // Les Pages du Livre (20 décembre) : l'essai ne lit ni n'écrit le fichier pages.txt du joueur, et joue le jeu de base (aucune page
+            // ouverte) sauf dans le lot PG ; le profil d'essai a déjà ses 12 pages, pour qu'aucune fin de partie gagnée n'ajoute l'écran de la
+            // page devant la feuille de fin des autres lots
+            Profile.DebugSetPages(12); ArcanaAuthority.PagesOverride = 0;
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Settle();
             int me = Seat;
@@ -209,6 +213,7 @@ namespace Deck.UI
                 if (lots.Contains("TC")) yield return LotTranche(me);
                 if (lots.Contains("FP")) yield return LotFichePiegee(me);
                 if (lots.Contains("PO")) yield return LotPolir(me);
+                if (lots.Contains("PG")) yield return LotPages(me);
                 if (lots.Contains("RV")) yield return LotRevue(me);
                 if (lots.Contains("FR")) yield return LotFiolesRevele(me);
                 SoundReport();
@@ -1231,6 +1236,74 @@ namespace Deck.UI
                 "lot PO : E finit le tour, une seule fois (« " + Screen.DebugLastKey + " », appels " + (Screen.DebugEndTurnCalls - calls0) + ", tour " + round0 + " → " + View(me).round + ")");
             CombatScreen.KeysOn = keysWere;
             yield return new WaitForSecondsRealtime(1.0f);
+        }
+
+        /// <summary>
+        /// Lot PG, les Pages du Livre (fil des déblocages, 20 décembre) : les six lieux des événements des pages (laverie et phalene en votes
+        /// « heros », les quatre autres en votes « objets »), avec les douze pages ouvertes ; la Collection, pages fermées puis ouvertes ;
+        /// l'écran « Une page du Livre s'ouvre » sur la feuille de fin pour une page de cartes, de reliques et d'événements.
+        /// Captures ArtDirection/scenes/unity_<id>.png et ArtDirection/pages/unity_*.png.
+        /// </summary>
+        private static readonly string[] PageEventIds = { "laverie", "photomaton", "atlantide", "phalene", "cercle", "page_blanche" };
+
+        private IEnumerator LotPages(int me)
+        {
+            const string dir = "../pages/";
+            bool full = _c.fullGame;
+            // 1) les six lieux, toutes les pages ouvertes
+            ArcanaAuthority.PagesOverride = 12; Profile.DebugSetPages(12);
+            yield return LotLieux(me, PageEventIds, "laverie");
+            Check(_c.Authority.Game.Run.Pages == 12, "lot PG : la partie d'essai a ses 12 pages ouvertes (" + _c.Authority.Game.Run.Pages + ")");
+
+            // 2) la Collection : un joueur sans page voit les cartes et reliques des pages fermées ; avec les 12, plus rien de fermé
+            Profile.DebugSetPages(0);
+            Screen.OpenCollection(2); yield return new WaitForSecondsRealtime(0.8f);
+            int lockedCards = Screen.DebugCollectionLocked;
+            Check(lockedCards == 3, "lot PG : Collection, onglet Crapaud, sans page : ses 3 cartes de page sont fermées (" + lockedCards + ")");
+            Screen.DebugCollectionWheel(99999f); yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot(dir + "unity_collection_crapaud_fermees.png");
+            Screen.OpenCollection(7); yield return new WaitForSecondsRealtime(0.8f);
+            Check(Screen.DebugCollectionLocked == 9, "lot PG : Collection, reliques, sans page : 9 reliques de page fermées (" + Screen.DebugCollectionLocked + ")");
+            Screen.DebugCollectionWheel(99999f); yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot(dir + "unity_collection_reliques_fermees.png");
+            Profile.DebugSetPages(12);
+            Screen.OpenCollection(2); yield return new WaitForSecondsRealtime(0.8f);
+            Check(Screen.DebugCollectionLocked == 0, "lot PG : Collection, avec les 12 pages : plus rien de fermé (" + Screen.DebugCollectionLocked + ")");
+            Screen.CloseCollection(); yield return new WaitForSecondsRealtime(0.3f);
+
+            // 3) l'écran de la page gagnée, sur la feuille de fin d'une partie courte
+            ArcanaAuthority.PagesOverride = 0; Profile.DebugSetPages(0);
+            _c.fullGame = false;
+            _c.NewGame(5);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ended = _c.AdvanceUntil(me, v => v.over, 30000);
+            Check(ended, "lot PG : une partie courte arrive à la feuille de fin");
+            if (ended)
+            {
+                var o = View(me).flow.over;
+                Debug.Log("[CLIC] lot PG : fin de partie, page gagnée par ce siège : " + o.pageWon + ", pages de la partie : " + o.pagesOpen + ", pages du joueur : " + Profile.Pages);
+                foreach (var (n, items) in new[] { (1, 3), (2, 3), (4, 2) })
+                {
+                    _c.SelectSeat(me); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    Screen.DebugSkipEndIntro(); Screen.DebugCloseUnlock();
+                    Screen.DebugShowPage(n);
+                    yield return new WaitForSecondsRealtime(1.6f);
+                    Check(Screen.DebugPageOpen && Screen.DebugPageShown == n && Screen.DebugPageItems == items,
+                        "lot PG : écran « Une page du Livre s'ouvre », page " + n + " « " + Screen.DebugPageTitle + " » (" + Screen.DebugPageItems + " choses posées, " + items + " attendues)");
+                    yield return Move(new Vector2(960f, 1060f));
+                    yield return Shot(dir + "unity_page_" + n + ".png");
+                    Vector2 cont = Screen.DebugTargetStage("page:continuer");
+                    Check(cont.x > -900f, "lot PG : bouton CONTINUER de la page à l'écran (" + cont + ")");
+                    yield return Click(cont);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Check(!Screen.DebugPageOpen, "lot PG : CONTINUER referme la page " + n);
+                }
+                yield return Shot(dir + "unity_fin_apres_page.png");
+            }
+            Profile.DebugSetPages(12); ArcanaAuthority.PagesOverride = 0;
+            _c.fullGame = full;
+            _c.SelectSeat(me);
         }
 
         private IEnumerator LotHeros(int me)
@@ -4341,8 +4414,10 @@ namespace Deck.UI
                 // 6) la Collection : les reliques des coffres en grille, le trophée à part tout en bas, avec la façon de le gagner
                 Screen.OpenCollection(7);
                 yield return new WaitForSecondsRealtime(0.8f);
-                Check(Screen.CollectionOpen && Screen.DebugCollectionTrophies == 1 && Screen.DebugCollectionCards == 33,
-                    "lot TR : Collection, onglet des reliques : 32 en grille et le trophée à part (" + Screen.DebugCollectionCards + " en tout, " + Screen.DebugCollectionTrophies + " trophée)");
+                // les reliques des Pages du Livre (20 décembre) sont dans la grille aussi, fermées tant que la page ne l'est pas
+                int relicsAll = Deck.Rules.Flow.ArcanaGame.CodexOf().relics.Count;
+                Check(Screen.CollectionOpen && Screen.DebugCollectionTrophies == 1 && Screen.DebugCollectionCards == relicsAll,
+                    "lot TR : Collection, onglet des reliques : " + (relicsAll - 1) + " en grille et le trophée à part (" + Screen.DebugCollectionCards + " en tout, " + Screen.DebugCollectionTrophies + " trophée)");
                 Check(Screen.DebugCollectionTrophyHow.Contains("Ne se gagne que d'une façon"), "lot TR : la Collection dit comment on le gagne (« " + Screen.DebugCollectionTrophyHow + " »)");
                 yield return Shot(dir + "unity_collection_reliques_haut.png");
                 Screen.DebugCollectionWheel(99999f);
