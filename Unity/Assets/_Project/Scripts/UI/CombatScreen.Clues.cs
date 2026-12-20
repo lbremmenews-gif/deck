@@ -100,12 +100,25 @@ namespace Deck.UI
             Image shade = Img(holder, "__aucun", "Ombre"); shade.sprite = null;
             shade.color = new Color(0.114f, 0.102f, 0.137f, 0.18f);
             Local(shade.rectTransform, 6, 7, w, h);
+            // 20 décembre (polir) : un billet de papier dessiné, bords tremblés à l'encre (Resources/Ui/billet_papier, neuf tranches,
+            // Docs/maquette-vfx/finitions.js) ; le billet sombre du possédé et l'absence de dessin gardent l'ancien rectangle à bords nets
+            Sprite paper = dark || _art == null ? null : _art.Ui("billet_papier");
             Image bg = Img(holder, "__aucun", "Papier"); bg.sprite = null;
-            bg.color = dark ? TicketDark : chosen ? UiKit.Hex(0xf2dfa6) : TicketPaper;
-            Local(bg.rectTransform, 0, 0, w, h);
-            Color edge = dark ? UiKit.Hex(0x6b3fa0) : UiKit.Ink;
-            void Edge(float x, float y, float ew, float eh) { Image e = Img(holder, "__aucun", "Bord"); e.sprite = null; e.color = edge; Local(e.rectTransform, x, y, ew, eh); }
-            Edge(0, -h * 0.5f, w, 3f); Edge(0, h * 0.5f, w, 3f); Edge(-w * 0.5f, 0, 3f, h); Edge(w * 0.5f, 0, 3f, h);
+            if (paper != null)
+            {
+                shade.enabled = false;   // l'ombre est dans le dessin
+                bg.sprite = paper; bg.type = Image.Type.Sliced;
+                bg.color = chosen ? UiKit.Hex(0xf6e3a8) : Color.white;
+                Local(bg.rectTransform, 0, 0, w + 16f, h + 18f);   // la marge transparente du dessin (ombre) dépasse un peu
+            }
+            else
+            {
+                bg.color = dark ? TicketDark : chosen ? UiKit.Hex(0xf2dfa6) : TicketPaper;
+                Local(bg.rectTransform, 0, 0, w, h);
+                Color edge = dark ? UiKit.Hex(0x6b3fa0) : UiKit.Ink;
+                void Edge(float x, float y, float ew, float eh) { Image e = Img(holder, "__aucun", "Bord"); e.sprite = null; e.color = edge; Local(e.rectTransform, x, y, ew, eh); }
+                Edge(0, -h * 0.5f, w, 3f); Edge(0, h * 0.5f, w, 3f); Edge(-w * 0.5f, 0, 3f, h); Edge(w * 0.5f, 0, 3f, h);
+            }
             Color ink = dark ? UiKit.Cream : UiKit.Ink;
             float y = -h * 0.5f + 14f;
             TextMeshProUGUI tt = Txt(holder, title, 28, ink, true, TextAlignmentOptions.TopLeft);

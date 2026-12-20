@@ -2,6 +2,7 @@
 // Les petites pièces qui remplacent des rectangles nus :
 //   lecteur_bande     la bande de papier du Lecteur (sous-titres), en neuf tranches : 160 x 72, bords de 26 px. Le papier, un filet
 //                     à l'encre, une ombre courte dessous. Son .meta porte spriteBorder (26 partout).
+//   billet_papier     le billet de papier des Ticket (Comment jouer, épreuves, dépositions), neuf tranches : 200 x 140, bords de 30 px.
 //   node finitions.js <Resources/Ui> [aperçu.png]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname;
@@ -29,6 +30,18 @@ const HERE = __dirname;
       c.globalAlpha = 0.5; K.line(c, K.rnd(9202), [[14, 12], [146, 12], [146, 54], [14, 54], [14, 12]], 1, INK, 0.5); c.globalAlpha = 1;
       K.setAmp(2.2);
     });
+    // le billet de papier (CombatScreen.Ticket : Comment jouer, épreuves, dépositions…), en neuf tranches : 200 x 140, bords de 30 px
+    mk('billet_papier', 200, 140, c => {
+      const edge = [[8, 6], [192, 6], [192, 130], [8, 130]];
+      K.setAmp(1.2);
+      c.save(); c.shadowColor = 'rgba(8,5,3,0.38)'; c.shadowBlur = 7; c.shadowOffsetX = 2; c.shadowOffsetY = 4; K.shape(c, K.rnd(9211), edge, '#f1e8d0', 0); c.restore();
+      c.save(); K.wobblyPath(c, edge, K.rnd(9211), 1.2, true); c.clip();
+      c.globalAlpha = 0.95; c.drawImage(pi, 300, 700, 400, 280, 0, 0, 200, 140); c.globalAlpha = 1;
+      c.fillStyle = 'rgba(248,241,222,0.5)'; c.fillRect(0, 0, 200, 140);
+      c.restore();
+      K.shape(c, K.rnd(9211), edge, null, 2.8);
+      K.setAmp(2.2);
+    });
     const out = {};
     for (const k in res) out[k] = res[k].toDataURL('image/png');
     if (wantPreview) {
@@ -47,7 +60,7 @@ const HERE = __dirname;
   }, { paper, wantPreview: !!preview });
   await b.close();
   const model = fs.readFileSync(path.join(outU, 'jouet_salem.png.meta'), 'utf8');
-  const borders = { lecteur_bande: '{x: 26, y: 26, z: 26, w: 26}' };
+  const borders = { lecteur_bande: '{x: 26, y: 26, z: 26, w: 26}', billet_papier: '{x: 30, y: 30, z: 30, w: 30}' };
   for (const k in files) {
     const buf = Buffer.from(files[k].split(',')[1], 'base64');
     if (k === 'apercu') { fs.writeFileSync(preview, buf); continue; }
