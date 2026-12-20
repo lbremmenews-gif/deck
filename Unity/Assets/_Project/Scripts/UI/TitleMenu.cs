@@ -289,11 +289,24 @@ namespace Deck.UI
         {
             // dans le Livre, le titre et les choix tiennent sur la page de gauche (rien ne passe sur le pli)
             float x = MenuX;
-            TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
-            Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
+            // le logo imprimé (20 décembre : lettrine rouge des cartes + capitales d'imprimerie, Resources/Ui/logo_titre, Docs/maquette-vfx/logo.js) ;
+            // sans lui, l'ancien titre tapé
+            Image logo = Img(_page, "logo_titre", "Logo");
+            if (logo.sprite != null) Place(logo.rectTransform, x, _hasBook ? 302 : 322, _hasBook ? 840 : 1100, _hasBook ? 202 : 264);
+            else
+            {
+                Destroy(logo.gameObject);
+                TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
+                Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
+            }
             float ly = _hasBook ? 396f : 416f;
-            Image l1 = Img(_page, null, "Trait"); l1.color = UiKit.Ink; Place(l1.rectTransform, x - 235, ly, 310, 4);
-            Image l2 = Img(_page, null, "Trait"); l2.color = UiKit.Ink; Place(l2.rectTransform, x + 235, ly, 310, 4);
+            // deux traits tremblés à la plume (notes_trait) plutôt que deux rectangles nets
+            Image l1 = Img(_page, "notes_trait", "Trait"), l2 = Img(_page, "notes_trait", "Trait");
+            foreach ((Image l, float dx) in new[] { (l1, -235f), (l2, 235f) })
+            {
+                if (l.sprite != null) Place(l.rectTransform, x + dx, ly, 310, 9);
+                else { l.color = UiKit.Ink; Place(l.rectTransform, x + dx, ly, 310, 4); }
+            }
             Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, x, ly, 80, 52);
             TextMeshProUGUI sub = Txt(_page, Tagline, 27, UiKit.Ink, false);
             Place(sub.rectTransform, x, _hasBook ? 448 : 470, _hasBook ? 820 : 900, 40);
