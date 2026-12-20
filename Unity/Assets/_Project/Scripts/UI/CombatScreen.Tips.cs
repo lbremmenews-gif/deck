@@ -198,6 +198,17 @@ namespace Deck.UI
             TL(ink.rectTransform, 0f, 0f, TipW, h);
             TL(paper.rectTransform, 3f, 3f, TipW - 6f, h - 6f);
             TL(stripe.rectTransform, 3f, 3f, 8f, h - 6f);
+            // 20 décembre (polir) : le billet de papier dessiné (billet_papier, neuf tranches) remplace l'aplat cerné ; le liseré de la
+            // classe devient un trait tremblé posé dans la marge, et non plus une barre pleine
+            Sprite billet = _art != null ? _art.Ui("billet_papier") : null;
+            if (billet != null)
+            {
+                shadow.enabled = false; ink.enabled = false;
+                paper.sprite = billet; paper.type = Image.Type.Sliced; paper.color = Color.white;
+                TL(paper.rectTransform, -8f, -8f, TipW + 16f, h + 18f);
+                stripe.color = new Color(cls.r, cls.g, cls.b, 0.85f);
+                TL(stripe.rectTransform, 10f, 16f, 4f, h - 32f);
+            }
             TL(title.rectTransform, 22f, 18f, textW, 30f);
             TL(rule.rectTransform, 22f, 50f, textW, 2f);
             TL(body.rectTransform, 22f, 60f, textW, th + 4f);
