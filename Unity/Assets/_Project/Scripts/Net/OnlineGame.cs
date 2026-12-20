@@ -395,7 +395,14 @@ namespace Deck.Net
             UiKit.Button(box, "Créer une partie en ligne", () => _ = CreateGame(), true, true, 70, 26);
             Centered(box, "<color=#6f6559>ou rejoindre avec le code d'un ami :</color>", 20);
             GameObject field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
-            field.transform.SetParent(box, false);
+            // revue22 : sur toute la largeur de la colonne, la case touchait la marge rouge de la feuille : elle tient
+            // maintenant au milieu d'une rangée, 560 de large
+            RectTransform codeRow = UiKit.Rect("Rangée du code", box);
+            codeRow.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 70;
+            field.transform.SetParent(codeRow, false);
+            var frt = (RectTransform)field.transform;
+            frt.anchorMin = new Vector2(0.5f, 0f); frt.anchorMax = new Vector2(0.5f, 1f);
+            frt.sizeDelta = new Vector2(560f, 0f); frt.anchoredPosition = Vector2.zero;
             _codeField = field.GetComponent<TMP_InputField>();
             _codeField.characterLimit = 12;
             _codeField.characterValidation = TMP_InputField.CharacterValidation.Alphanumeric;
@@ -405,7 +412,6 @@ namespace Deck.Net
             if (_codeField.placeholder is TextMeshProUGUI ph) { ph.text = "CODE"; ph.fontSize = 34; ph.alignment = TextAlignmentOptions.Center; }
             field.GetComponent<UnityEngine.UI.Image>().color = UiKit.ButtonColor;
             UiKit.InkOutline(field);
-            field.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 70;
             // Coller le code reçu par message, sans le retaper (retour des bêta-testeurs du 9 déc.) ; Ctrl+V marche aussi dans le champ.
             UiKit.Button(box, "Coller le code", PasteCode, true, false, 50, 20);
             UiKit.Button(box, "Rejoindre", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
@@ -822,6 +828,9 @@ namespace Deck.Net
             yield return new WaitForSecondsRealtime(0.5f);
             // Échap : le menu, puis un vrai clic sur « Quitter le jeu »
             _autoQuitAt = Time.time + 30f; // le robot s'arrête ; si le menu ne ferme pas le jeu, l'essai sort quand même (code 0, mais sans la ligne « quitte »)
+            // revue22 : « Échap vus 0 » : la fenêtre de l'hôte n'a plus le focus une fois les invités lancés, et le système d'entrée
+            // jetait les touches simulées ; comme le test au clic (ClickTest, NetClickGuest), on garde les entrées sans focus
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             UnityEngine.UI.Button quit = null;
             // revue20 : un seul Échap n'a pas ouvert le menu (il peut d'abord fermer une fenêtre ou annuler une visée du robot) :
