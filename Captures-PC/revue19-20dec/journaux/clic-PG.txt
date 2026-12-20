@@ -1,0 +1,47 @@
+﻿[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lieu « laverie » : décor, 0 réponses et 6 calques se chargent
+[CLIC] OK     lieu « photomaton » : décor, 2 réponses et 3 calques se chargent
+[CLIC] OK     lieu « atlantide » : décor, 2 réponses et 5 calques se chargent
+[CLIC] OK     lieu « phalene » : décor, 0 réponses et 7 calques se chargent
+[CLIC] OK     lieu « cercle » : décor, 2 réponses et 3 calques se chargent
+[CLIC] OK     lieu « page_blanche » : décor, 3 réponses et 4 calques se chargent
+[CLIC] OK     les pièces qui bougent passent par toutes leurs images
+[CLIC] OK     « La Laverie » se joue dans son lieu, plein écran (lieu à l'écran : « laverie »)
+[CLIC] OK     « La Laverie » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « Le Photomaton » se joue dans son lieu, plein écran (lieu à l'écran : « photomaton »)
+[CLIC] OK     « Le Photomaton » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Photomaton » : chaque réponse est bien à l'écran
+[CLIC] OK     « L'Atlantide » se joue dans son lieu, plein écran (lieu à l'écran : « atlantide »)
+[CLIC] OK     « L'Atlantide » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « L'Atlantide » : chaque réponse est bien à l'écran
+[CLIC] OK     « La Phalène » se joue dans son lieu, plein écran (lieu à l'écran : « phalene »)
+[CLIC] OK     « La Phalène » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne
+[CLIC] OK     « Le Cercle dans les Blés » se joue dans son lieu, plein écran (lieu à l'écran : « cercle »)
+[CLIC] OK     « Le Cercle dans les Blés » : ses 2 réponses sont des choses à cliquer dans le lieu (2 à l'écran)
+[CLIC] OK     « Le Cercle dans les Blés » : chaque réponse est bien à l'écran
+[CLIC] OK     « La Page Blanche » se joue dans son lieu, plein écran (lieu à l'écran : « page_blanche »)
+[CLIC] OK     « La Page Blanche » : ses 3 réponses sont des choses à cliquer dans le lieu (3 à l'écran)
+[CLIC] OK     « La Page Blanche » : chaque réponse est bien à l'écran
+[CLIC] OK     un clic sur la première réponse de « photomaton » vote pour elle (vote 0)
+[CLIC] OK     lot PG : la partie d'essai a ses 12 pages ouvertes (12)
+[CLIC] OK     lot PG : Collection, onglet Crapaud, sans page : ses 3 cartes de page sont fermées (3)
+[CLIC] OK     lot PG : Collection, reliques, sans page : 9 reliques de page fermées (9)
+[CLIC] OK     lot PG : Collection, avec les 12 pages : plus rien de fermé (0)
+[CLIC] OK     lot PG : une partie courte arrive à la feuille de fin
+[CLIC] lot PG : fin de partie, page gagnée par ce siège : True, pages de la partie : 0, pages du joueur : 1
+[CLIC] OK     lot PG : écran « Une page du Livre s'ouvre », page 1 « Le Registre » (3 choses posées, 3 attendues)
+[CLIC] OK     lot PG : bouton CONTINUER de la page à l'écran ((960.00, 966.00))
+[CLIC] OK     lot PG : CONTINUER referme la page 1
+[CLIC] OK     lot PG : écran « Une page du Livre s'ouvre », page 2 « Les Objets trouvés » (3 choses posées, 3 attendues)
+[CLIC] OK     lot PG : bouton CONTINUER de la page à l'écran ((960.00, 966.00))
+[CLIC] OK     lot PG : CONTINUER referme la page 2
+[CLIC] OK     lot PG : écran « Une page du Livre s'ouvre », page 4 « Le Coin oublié » (2 choses posées, 2 attendues)
+[CLIC] OK     lot PG : bouton CONTINUER de la page à l'écran ((960.00, 966.00))
+[CLIC] OK     lot PG : CONTINUER referme la page 4
+[CLIC] son : 55 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, evenement, fin_melchisedech] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots PG) : 40 OK, 0 échecs
