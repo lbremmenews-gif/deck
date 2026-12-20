@@ -154,6 +154,7 @@ namespace Deck.UI
             _footCards.Clear(); _footKey = "";
             SyncFootCards();
             BuildSnail(host); // l'escargot des marges sur l'horizon de la page de gauche (TitleMenu.Snail.cs)
+            BuildFly(host);   // la mouche qui tourne autour de l'œil quand la souris dort (TitleMenu.Fly.cs)
         }
 
         /// <summary>Pose au pied de l'échelle une carte par héros jouable sur cette machine ; refait la rangée quand un héros vient d'être débloqué.</summary>
@@ -875,7 +876,8 @@ namespace Deck.UI
             if (_pupil != null && _scene.gameObject.activeSelf)
             {
                 Vector2 pm = ToPage(m); // la souris dans le repère de l'image (réduite dans le Livre)
-                Vector2 c = new Vector2(1470, 214), d = pm - c;
+                Vector2 look = TickFly(pm, click); // la mouche, quand la souris dort (TitleMenu.Fly.cs)
+                Vector2 c = new Vector2(1470, 214), d = look - c;
                 Vector2 off = d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(26f, d.magnitude * 0.05f) : Vector2.zero;
                 Place(_pupil.rectTransform, c.x + off.x, c.y + off.y, 88, 88);
                 if (Time.time > _nextBlink) { _blinkUntil = Time.time + 0.12f; _nextBlink = Time.time + UnityEngine.Random.Range(6f, 9f); }
@@ -1254,6 +1256,10 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.2f);
                 yield return Shot(Path.Combine(dir, "unity_accueil_escargot_cache.png"));
                 Debug.Log("[TITRE] escargot des marges : posé " + DebugSnail + " à x " + DebugSnailX.ToString("0") + ", avance " + moved + ", caché au clic " + (poked && DebugSnailHidden) + (DebugSnail && moved && DebugSnailHidden ? "" : " (ÉCHEC)"));
+                DebugCallFly();
+                yield return new WaitForSecondsRealtime(2.4f);
+                yield return Shot(Path.Combine(dir, "unity_accueil_mouche.png"));
+                Debug.Log("[TITRE] mouche du titre : là " + DebugFlyHere + (DebugFlyHere ? "" : " (ÉCHEC)"));
             }
             Profile.DebugSet();
             Show(Page.Title);
