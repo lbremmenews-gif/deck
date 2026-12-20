@@ -2372,6 +2372,7 @@ namespace Deck.UI
                     uw.pendingHits = Mathf.Max(0, uw.pendingHits - 1);
                     uw.liftUntil = Now + 1.3f; // la cible sort du voile pour encaisser
                     LandHit(uw, amount);
+                    HitEmote(uw, amount); // cri, sueur, étincelles, spirale (CombatScreen.Emanata.cs)
                     if (uw.pendingHits == 0 && uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
                     // plusieurs coups à suivre (le révélé, Melchisédech : 3 intentions dans le même tour) : la barre descend à chaque coup,
                     // pas toute d'un coup au dernier (retour bêta du 9 décembre : « tous les dégâts tombent en même temps »)
@@ -2550,6 +2551,7 @@ namespace Deck.UI
             TickPhase(now, st);
             TickFlow(now, st);
             TickLight(now, dt); // ombre et lumière du combat : rayons du Paradis et bougie (CombatScreen.Light.cs)
+            TickEmanata(now); // petites réactions des cartes : sueur sous 25 %, « Z » quand mon tour traîne
             TickWound(now, dt); // l'encre de la blessure : la page boit l'encre quand ma vie baisse (CombatScreen.Wound.cs)
             TickTips(now);
             TickBonds(now);

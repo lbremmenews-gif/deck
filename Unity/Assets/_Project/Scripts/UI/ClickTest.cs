@@ -386,6 +386,22 @@ namespace Deck.UI
                 PlayerView pvTop = View(me);
                 var myTop = pvTop.phase == "Combat" && pvTop.flow?.combat != null ? pvTop.flow.combat.heroes.FirstOrDefault(h => h.id == pvTop.flow.combat.myHero) : null;
                 if (myTop != null) Check(Screen.DebugTopHp == Screen.DebugShownHp(myTop.id, myTop.hp), "la vie de la barre du haut est celle de ma carte (" + Screen.DebugTopHp + " en haut, " + Screen.DebugShownHp(myTop.id, myTop.hp) + " sur la carte)");
+                // les petites réactions des cartes (polir, 20 décembre : « trop austère ») : cri et sueur sur mon héros, spirale sur un ange,
+                // étincelles sur un autre héros ; capture à 0,25 s (CombatScreen.Emanata.cs, coupées d'habitude en essai)
+                if (myTop != null)
+                {
+                    var cbE = pvTop.flow.combat;
+                    int foeE = cbE.foes.Where(x => x.alive).Select(x => x.id).DefaultIfEmpty(-1).First();
+                    int allyE = cbE.heroes.Where(h => h.id != cbE.myHero).Select(h => h.id).DefaultIfEmpty(-1).First();
+                    int em0 = CombatScreen.DebugEmotes;
+                    bool cri = Screen.DebugEmote(myTop.id, "cri"), sp = foeE >= 0 && Screen.DebugEmote(foeE, "spirale"), ec = allyE >= 0 && Screen.DebugEmote(allyE, "eclat");
+                    Screen.DebugEmote(myTop.id, "z");
+                    yield return new WaitForSecondsRealtime(0.25f);
+                    yield return Shot("../polir/unity_reactions.png");
+                    Debug.Log("[CLIC] réactions : cri " + cri + ", spirale " + sp + ", étincelles " + ec + ", posées " + (CombatScreen.DebugEmotes - em0));
+                    Check(cri, "une carte de héros pousse son cri (emo_cri trouvé)");
+                    yield return new WaitForSecondsRealtime(2.5f); // tout est retombé
+                }
                 // Loïc, 18 décembre : « parfois certaines cartes ne montrent pas le coût » (coût monté écrit en ocre sur la pastille dorée)
                 if (Screen.DebugCostInks.Count > 0)
                     Check(Screen.DebugCostInks.Values.All(k => 0.2126f * k.r + 0.7152f * k.g + 0.0722f * k.b < 0.4f), "le coût de chaque carte de ma main s'écrit d'une encre sombre, lisible sur la pastille dorée (" + Screen.DebugCostInks.Count + " cartes)");
