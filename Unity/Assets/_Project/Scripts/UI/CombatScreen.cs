@@ -713,9 +713,24 @@ namespace Deck.UI
             public RectTransform crosses;
             public string death = "";
             public bool dyingPending;
+            public float enterAt = -10f; // l'ange se retourne comme une carte de tarot à son arrivée (TickFocus)
         }
 
         private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();
+        /// <summary>Les anges se retournent à leur arrivée (coupé par un essai qui veut des cartes posées tout de suite).</summary>
+        public static bool EntranceOn = true;
+        /// <summary>Un essai « -deck-… » garde les anges posés tout de suite (captures inchangées) ; EntranceForce les fait retourner quand même.</summary>
+        public static bool EntranceForce;
+        private static int _testArgs = -1;
+        private static bool TestArgs
+        {
+            get
+            {
+                if (_testArgs < 0) { _testArgs = 0; foreach (string a in System.Environment.GetCommandLineArgs()) if (a != null && a.StartsWith("-deck-", StringComparison.Ordinal)) _testArgs = 1; }
+                return _testArgs == 1;
+            }
+        }
+        private float _enterBase = -10f; private int _enterCount;
         private readonly List<UnitW> _dying = new List<UnitW>();
 
         /// <summary>Le sol de la scène (ligne d'horizon du décor) : héros et anges s'y tiennent debout, comme sur une scène de théâtre.</summary>
@@ -851,6 +866,12 @@ namespace Deck.UI
                 _unitsById.Remove(u.id);
             }
             var uw = new UnitW { id = u.id, key = key, hero = kind == "h", monster = kind == "m", creature = kind == "c", right = kind == "m", w = w, h = h, center = new Vector2(cx, cy) };
+            // 20 décembre (polir) : les anges d'un combat qui commence se retournent un à un, comme des cartes posées sur la table
+            if (uw.monster && Application.isPlaying && EntranceOn && (EntranceForce || !TestArgs))
+            {
+                if (Now - _enterBase > 0.6f) { _enterBase = Now; _enterCount = 0; }
+                uw.enterAt = _enterBase + 0.1f + 0.16f * _enterCount++;
+            }
             uw.idle = Mathf.Abs((u.name ?? "").GetHashCode() + u.id * 7) % Deck.Vfx.CardFlipbook.IdleFrames;
             uw.root = UiKit.Rect((uw.hero ? "Héros " : uw.monster ? "Ange " : "Créature ") + u.name, _units);
             Place(uw.root, cx, cy, w, h);
@@ -2644,6 +2665,16 @@ namespace Deck.UI
             // une carte qui agit (1,06) et se fait écraser au même instant (× 1,07) passait à 1,134 : la largeur ne dépasse jamais 1,08
             // (échec de minutage du clic complet du 18 décembre ; la règle « une carte grossit à peine » tient aussi dans ce cas)
             if (s * sx > 1.08f && s <= 1.08f) sx = 1.08f / s;
+            float ek = now - uw.enterAt;
+            if (ek < 0.42f && uw.enterAt > 0f)
+            {
+                // tranche d'abord (largeur 0), puis la face s'ouvre avec un léger dépassement : une carte qu'on retourne
+                float q = Mathf.Clamp01(ek / 0.42f);
+                float back = 1f + 2.2f * Mathf.Pow(q - 1f, 3f) + 1.2f * Mathf.Pow(q - 1f, 2f);
+                sx *= ek < 0f ? 0.001f : Mathf.Max(0.001f, back);
+                sy *= ek < 0f ? 0.94f : Mathf.Lerp(0.94f, 1f, q);
+                if (s * sx > 1.08f) sx = 1.08f / s;   // la règle « une carte grossit à peine » tient aussi ici
+            }
             uw.body.localScale = new Vector3(s * sx, s * sy, 1f);
             DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * sx * uw.root.localScale.x);
         }
@@ -3187,6 +3218,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI w = Txt(panel, waiting, 22, UiKit.Blue, true);
                 Local(w.rectTransform, 0, y + 30f, 960, 60);
+                WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
                 return;
             }
             foreach (OptionView o in options)

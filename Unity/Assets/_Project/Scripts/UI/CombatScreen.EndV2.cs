@@ -85,7 +85,7 @@ namespace Deck.UI
                 TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 25, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
                 PlaceTL(g.rectTransform, 1376, 116, 300, 34);
             }
-            if (_rewardShownAt < 0f) _rewardShownAt = Now;
+            if (_rewardShownAt < 0f) { _rewardShownAt = Now; if (r.goldGained > 0) FlyCoins(1349f, 133f, r.goldGained); }   // les pièces gagnées filent au compteur
             DrawRecap(f);
             DrawFiolesFound(f);
             float dy = FiolesFoundRow; // la rangée des fioles trouvées pousse le reste vers le bas
@@ -95,6 +95,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
                 Place(w.rectTransform, 960, 640 + dy, 1200, 60);
+                WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
                 DrawRewardTaken(r, dy);
                 return;
             }
@@ -118,7 +119,7 @@ namespace Deck.UI
                     Place(face, x, cy, FaceW, FaceH);
                     face.localScale = new Vector3(scale, scale, 1f);
                     int idx = i;
-                    MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                    MakeClickable(frame, () => { FlyToDeck(face); PlayFlow(FK.TakeReward, idx); });
                     DebugTarget("reward:" + idx, frame);
                     arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                     _hoverables.Add((face, scale, glow));

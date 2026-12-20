@@ -275,13 +275,14 @@ namespace Deck.UI
         private void TickTopIcons()
         {
             TickEyeGlow();
+            if (_goldT != null) { float gb = GoldBump; _goldT.rectTransform.localScale = new Vector3(gb, gb, 1f); }
             if (_mapIcon == null) return;
             Vector2 m = MouseMock();
             foreach (RectTransform rt in new[] { _mapIcon, _deckIcon })
             {
                 Vector2 c = new Vector2(rt.anchoredPosition.x, -rt.anchoredPosition.y);
                 bool over = Mathf.Abs(m.x - c.x) < rt.sizeDelta.x * 0.5f && Mathf.Abs(m.y - c.y) < rt.sizeDelta.y * 0.5f;
-                float s = over ? 1.1f : 1f;
+                float s = (over ? 1.1f : 1f) * (rt == _deckIcon ? DeckBump : 1f);
                 rt.localScale = new Vector3(s, s, 1f);
             }
             var kb = UnityEngine.InputSystem.Keyboard.current;

@@ -1,0 +1,94 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    // La carte gagnée file dans le deck (20 décembre, polir : « que le jeu sorte de son aspect beta, amateur ») : quand on prend un
+    // souvenir après un combat, une copie de la carte s'envole de sa place vers l'icône du deck en haut à droite, en rapetissant et en
+    // tournant, puis l'icône fait un petit bond. L'écran, lui, se redessine tout de suite dessous comme avant.
+    public partial class CombatScreen
+    {
+        private RectTransform _flyLayer;
+        public int DebugDeckFlights;
+        private float _deckBumpAt = -10f;   // lu par TickTopIcons : l'icône du deck fait un bond quand la carte y entre
+        private float DeckBump { get { float k = (Time.unscaledTime - _deckBumpAt) / 0.25f; return k >= 0f && k < 1f ? 1f + 0.22f * Mathf.Sin(k * Mathf.PI) : 1f; } }
+
+        private void FlyToDeck(RectTransform face)
+        {
+            if (face == null || _stage == null || !Application.isPlaying) return;
+            if (_flyLayer == null) { _flyLayer = Layer("Vol vers le deck"); }
+            _flyLayer.SetAsLastSibling();
+            GameObject copy = Instantiate(face.gameObject, _flyLayer, false);
+            foreach (Selectable s in copy.GetComponentsInChildren<Selectable>(true)) s.enabled = false;
+            foreach (Graphic g in copy.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+            var rt = (RectTransform)copy.transform;
+            rt.anchorMin = rt.anchorMax = face.anchorMin; rt.pivot = face.pivot;
+            rt.anchoredPosition = face.anchoredPosition; rt.localScale = face.localScale; rt.localEulerAngles = face.localEulerAngles;
+            var fly = copy.AddComponent<DeckFlight>();
+            fly.Begin(rt, new Vector2(1856f, -30f), 0f, 0.12f, () => { Sfx.Play("carte_prise", 0.5f); _deckBumpAt = Time.unscaledTime; });
+            DebugDeckFlights++;
+        }
+
+        private float _goldBumpAt = -10f;   // lu par TickTopIcons : le compteur de pièces fait un bond à chaque pièce qui arrive
+        private float GoldBump { get { float k = (Time.unscaledTime - _goldBumpAt) / 0.18f; return k >= 0f && k < 1f ? 1f + 0.18f * Mathf.Sin(k * Mathf.PI) : 1f; } }
+        public int DebugCoinFlights;
+
+        /// <summary>Des pièces s'envolent de (x, y) vers le compteur de pièces de la barre du haut, l'une après l'autre (au plus 8).</summary>
+        private void FlyCoins(float x, float y, int gold)
+        {
+            if (_stage == null || !Application.isPlaying || _art == null || gold <= 0) return;
+            Sprite coin = _art.Ui("pastille_compte");
+            if (coin == null) return;
+            if (_flyLayer == null) { _flyLayer = Layer("Vol vers le deck"); }
+            _flyLayer.SetAsLastSibling();
+            int n = Mathf.Clamp(gold / 5, 3, 8);
+            for (int i = 0; i < n; i++)
+            {
+                RectTransform rt = UiKit.Rect("Pièce volante", _flyLayer);
+                Image im = rt.gameObject.AddComponent<Image>(); im.sprite = coin; im.color = new Color(0f, 0f, 0f, 0f); im.raycastTarget = false;
+                Place(rt, x + (i % 3 - 1) * 10f, y + (i % 2) * 6f, 30, 30);
+                Color c = TopGold;
+                DeckFlight f = rt.gameObject.AddComponent<DeckFlight>();
+                f.Begin(rt, new Vector2(262f, -32f), 0.25f + i * 0.07f, 0.8f, () => { Sfx.Varied("manchot_piece", 0.3f, 0.1f); _goldBumpAt = Time.unscaledTime; }, c);
+            }
+            DebugCoinFlights++;
+        }
+
+        private sealed class DeckFlight : MonoBehaviour
+        {
+            private RectTransform _rt;
+            private System.Action _arrive;
+            private Vector2 _from, _to, _mid;
+            private float _s0, _t0, _end;
+            private Color? _show;
+            private const float Fly = 0.55f;
+
+            /// <summary>Vol en arc de la place de rt vers to (repères de la toile), après delay secondes ; la taille finit à end fois celle du
+            /// départ ; arrive est appelé à l'arrivée. show : la couleur à donner à l'image au départ (une pièce reste invisible avant).</summary>
+            public void Begin(RectTransform rt, Vector2 to, float delay, float end, System.Action arrive, Color? show = null)
+            {
+                _rt = rt; _arrive = arrive; _from = rt.anchoredPosition; _to = to; _s0 = rt.localScale.x; _t0 = Time.unscaledTime + delay; _end = end; _show = show;
+                _mid = Vector2.Lerp(_from, _to, 0.45f) + new Vector2(0f, 140f);   // un arc qui monte avant de plonger
+            }
+
+            private void Update()
+            {
+                float t = Time.unscaledTime - _t0;
+                if (t < 0f) return;
+                if (_show.HasValue) { Graphic g0 = _rt.GetComponent<Graphic>(); if (g0 != null) g0.color = _show.Value; _show = null; }
+                if (t < Fly)
+                {
+                    float q = t / Fly, e = q * q * (3f - 2f * q);
+                    Vector2 a = Vector2.Lerp(_from, _mid, e), b = Vector2.Lerp(_mid, _to, e);
+                    _rt.anchoredPosition = Vector2.Lerp(a, b, e);
+                    float s = Mathf.Lerp(_s0, _s0 * _end, e * e);
+                    _rt.localScale = new Vector3(s, s, 1f);
+                    _rt.localEulerAngles = new Vector3(0f, 0f, -18f * e);
+                    return;
+                }
+                _arrive?.Invoke();
+                Destroy(gameObject);
+            }
+        }
+    }
+}

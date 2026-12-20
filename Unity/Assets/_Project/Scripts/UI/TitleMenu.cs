@@ -191,7 +191,7 @@ namespace Deck.UI
             _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _okTab = null; _randomTile = null;
+            _words.Clear(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -289,11 +289,24 @@ namespace Deck.UI
         {
             // dans le Livre, le titre et les choix tiennent sur la page de gauche (rien ne passe sur le pli)
             float x = MenuX;
-            TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
-            Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
+            // le logo imprimé (20 décembre : lettrine rouge des cartes + capitales d'imprimerie, Resources/Ui/logo_titre, Docs/maquette-vfx/logo.js) ;
+            // sans lui, l'ancien titre tapé
+            Image logo = Img(_page, "logo_titre", "Logo");
+            if (logo.sprite != null) Place(logo.rectTransform, x, _hasBook ? 302 : 322, _hasBook ? 840 : 1100, _hasBook ? 202 : 264);
+            else
+            {
+                Destroy(logo.gameObject);
+                TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
+                Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
+            }
             float ly = _hasBook ? 396f : 416f;
-            Image l1 = Img(_page, null, "Trait"); l1.color = UiKit.Ink; Place(l1.rectTransform, x - 235, ly, 310, 4);
-            Image l2 = Img(_page, null, "Trait"); l2.color = UiKit.Ink; Place(l2.rectTransform, x + 235, ly, 310, 4);
+            // deux traits tremblés à la plume (notes_trait) plutôt que deux rectangles nets
+            Image l1 = Img(_page, "notes_trait", "Trait"), l2 = Img(_page, "notes_trait", "Trait");
+            foreach ((Image l, float dx) in new[] { (l1, -235f), (l2, 235f) })
+            {
+                if (l.sprite != null) Place(l.rectTransform, x + dx, ly, 310, 9);
+                else { l.color = UiKit.Ink; Place(l.rectTransform, x + dx, ly, 310, 4); }
+            }
             Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, x, ly, 80, 52);
             TextMeshProUGUI sub = Txt(_page, Tagline, 27, UiKit.Ink, false);
             Place(sub.rectTransform, x, _hasBook ? 448 : 470, _hasBook ? 820 : 900, 40);
@@ -428,6 +441,48 @@ namespace Deck.UI
         }
 
         private float _ficheDx, _ficheDw;
+        public float DebugHeroStyleSize; public int DebugHeroStyleLines;
+        private CanvasGroup _ficheInk;
+        private void TickHeroInk()
+        {
+            if (_ficheInk == null) return;
+            float e = Mathf.Clamp01((Time.time - _cardIn) / 0.3f);
+            _ficheInk.alpha = 0.15f + 0.85f * e;
+        }
+
+        /// <summary>Les façons de jouer d'un héros, une par ligne, le nom en gras : « <b>La Pluie</b> : des Babioles… ». Les noms sont
+        /// ceux de HeroClass.Mechanic (« La Pluie, Le Bonneteau, La Saisie ») ; s'ils ne se retrouvent pas dans le texte, le texte entier.</summary>
+        private static List<string> HeroStyles(HeroClass hc) => hc == null ? new List<string>() : StyleLines(hc.Mechanic, hc.MechanicText);
+
+        /// <summary>Même découpage pour la Collection (CombatScreen.MechanicNote).</summary>
+        public static List<string> StyleLines(string mechanic, string txt)
+        {
+            var o = new List<string>();
+            if (string.IsNullOrEmpty(txt)) return o;
+            var at = new List<(int i, string n)>();
+            if (!string.IsNullOrEmpty(mechanic))
+                foreach (string raw in mechanic.Split(','))
+                {
+                    string n = raw.Trim(); if (n.Length == 0) continue;
+                    int i = txt.IndexOf(n + " :", StringComparison.Ordinal);
+                    if (i >= 0) at.Add((i, n));
+                }
+            at.Sort((x, y) => x.i.CompareTo(y.i));
+            if (at.Count < 2 || at[0].i > 2)
+            {
+                // pas de noms de styles (le Poisson, le Chien) : une ligne par phrase
+                foreach (string ph in System.Text.RegularExpressions.Regex.Split(txt, @"(?<=[.!?])\s+(?=[A-ZÀ-Ý])"))
+                    if (ph.Trim().Length > 0) o.Add(ph.Trim());
+                return o;
+            }
+            for (int k = 0; k < at.Count; k++)
+            {
+                int end = k + 1 < at.Count ? at[k + 1].i : txt.Length;
+                string body = txt.Substring(at[k].i + at[k].n.Length, end - at[k].i - at[k].n.Length).Trim();
+                o.Add("<b>" + at[k].n + "</b> " + body);
+            }
+            return o;
+        }
         private void DrawHero()
         {
             string cls = _shownCls;
@@ -438,38 +493,88 @@ namespace Deck.UI
             HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
             int gold = new FlowOptions().StartGold;
 
-            // À la table en ligne, le cadre TABLE (x 30 à 450) descend jusqu'à y 386 à quatre joueurs : la fiche passe à sa droite,
-            // un peu plus étroite (elle finit avant la grande carte, x 1176). Seul, elle garde sa place.
-            _ficheDx = _tableSeats != null ? 320f : 0f; _ficheDw = _tableSeats != null ? 90f : 0f;
-            float dx = _ficheDx, dw = _ficheDw;
-            Image fiche = Img(_page, "fiche_perso", "Fiche");
-            PlaceTL(fiche.rectTransform, 146 + dx, 280, 790 - dw, 430);
-            fiche.color = new Color(1, 1, 1, 0.9f);
-            if (fiche.sprite == null) fiche.color = new Color(0.114f, 0.102f, 0.137f, 0.9f);
-            TextMeshProUGUI name = Txt(_page, locked ? "???" : Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
-            PlaceTL(name.rectTransform, 200 + dx, 366 - 50, 700 - dw, 100);
-            name.enableAutoSizing = true; name.fontSizeMin = 48; name.fontSizeMax = 78;
+            // La fiche du héros, refaite le 20 décembre (Loïc : « des plus beaux menus… que le jeu sorte de son aspect beta, amateur ») :
+            // une feuille du Livre punaisée à côté de la grande carte (Resources/Ui/fiche_heros, Docs/maquette-vfx/fiche.js), écrite à l'encre.
+            // À la table en ligne, le cadre TABLE (x 30 à 450) descend jusqu'à y 386 à quatre joueurs : la fiche, plus étroite (fiche_table),
+            // passe à sa droite et finit avant la grande carte (x 1176). Seul, elle va de x 176 à 1116, y 100 à 780.
+            bool atTable = _tableSeats != null;
+            float FX = atTable ? 466f : 176f, FY = 100f, FW = atTable ? 700f : 940f, FH = 680f;
+            _ficheDx = FX - 176f; _ficheDw = 940f - FW;
+            Image fiche = Img(_page, atTable ? "fiche_table" : "fiche_heros", "Fiche");
+            if (fiche.sprite != null) PlaceTL(fiche.rectTransform, FX - 40f, FY - 40f, FW + 80f, FH + 80f);
+            else { PlaceTL(fiche.rectTransform, FX, FY, FW, FH); fiche.color = UiKit.Cream; UiKit.InkOutline(fiche.gameObject, 4f); }
+            Image pin = Img(_page, "fiche_punaise", "Punaise"); if (pin.sprite != null) Place(pin.rectTransform, FX + FW * 0.5f, FY + 18f, 40, 40); else pin.enabled = false;
+            // l'encre de la fiche se pose en 0,3 s quand on passe d'un héros à l'autre (la feuille, elle, reste) : TickHeroInk
+            RectTransform ink = UiKit.Rect("Encre de la fiche", _page); UiKit.Stretch(ink);
+            _ficheInk = ink.gameObject.AddComponent<CanvasGroup>(); _ficheInk.blocksRaycasts = false; _ficheInk.interactable = false;
+            TickHeroInk();
+            float L = FX + 80f, TW = FW - 130f;   // après la marge rouge
+            string arc = hc != null && !string.IsNullOrEmpty(hc.Arcana) ? "  ·  ARCANE " + Caps(hc.Arcana).Replace(" · ", "  ·  ") : "";
+            TextMeshProUGUI over = Txt(ink, locked ? "FICHE DU HÉROS" : "FICHE DU HÉROS" + arc, 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
+            PlaceTL(over.rectTransform, L, FY + 42, TW, 28);
+            over.enableAutoSizing = true; over.fontSizeMin = 12; over.fontSizeMax = 16;
+            TextMeshProUGUI name = Txt(ink, locked ? "???" : Caps(hc != null ? hc.Name : cls), 72, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
+            PlaceTL(name.rectTransform, L - 4, FY + 74, TW, 92);
+            name.enableAutoSizing = true; name.fontSizeMin = 44; name.fontSizeMax = 72;
             DebugShownLocked = locked;
             if (locked) DrawLockedHero();
             else
             {
-            Image heart = Img(_page, "picto_coeur", "Coeur"); Place(heart.rectTransform, 218 + dx, 446, 34, 34);
-            TextMeshProUGUI hp = Txt(_page, hc != null ? hc.MaxHp + "/" + hc.MaxHp : "", 27, HpRed, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(hp.rectTransform, 246 + dx, 426, 140, 40);
-            Image coin = Img(_page, "pastille_compte", "Pièce"); coin.color = UiKit.Ochre; Place(coin.rectTransform, 398 + dx, 446, 30, 30);
-            TextMeshProUGUI g = Txt(_page, gold.ToString(), 27, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(g.rectTransform, 424 + dx, 426, 100, 40);
-            TextMeshProUGUI desc = Txt(_page, hc != null ? hc.MechanicText : "", 25, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
-            desc.textWrappingMode = TextWrappingModes.Normal;
-            desc.lineSpacing = 2f;
-            PlaceTL(desc.rectTransform, 200 + dx, 490, 680 - dw, 100);
-            desc.enableAutoSizing = true; desc.fontSizeMin = 17; desc.fontSizeMax = 25; // le pouvoir est juste dessous : le texte ne doit pas déborder dessus
-            Image sign = Img(_page, "signe_" + cls, "Atout"); Place(sign.rectTransform, 228 + dx, 626, 64, 64);
-            TextMeshProUGUI an = Txt(_page, hc != null ? hc.InnateName : "", 25, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(an.rectTransform, 276 + dx, 592, 620 - dw, 36);
-            TextMeshProUGUI at = Txt(_page, hc != null ? hc.InnateText : "", 21, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+            Color hpInk = UiKit.Hex(0xa8321f), goldInk = UiKit.Hex(0x8a5d12), soft = UiKit.Hex(0x3b342c);
+            Image heart = Img(ink, "picto_coeur", "Coeur"); Place(heart.rectTransform, L + 16, FY + 190, 34, 34);
+            TextMeshProUGUI hp = Txt(ink, hc != null ? hc.MaxHp + " PV" : "", 26, hpInk, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(hp.rectTransform, L + 42, FY + 171, 150, 40);
+            Image coin = Img(ink, "pastille_compte", "Pièce"); coin.color = UiKit.Ochre; Place(coin.rectTransform, L + 196, FY + 190, 30, 30);
+            TextMeshProUGUI g = Txt(ink, gold + " pièces", 26, goldInk, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(g.rectTransform, L + 220, FY + 171, 220, 40);
+            Image filet = Img(ink, "notes_filet", "Filet");
+            if (filet.sprite != null) Place(filet.rectTransform, FX + FW * 0.5f + 20f, FY + 232, FW - 140f, 16); else { filet.color = UiKit.Ink; Place(filet.rectTransform, FX + FW * 0.5f + 20f, FY + 232, FW - 140f, 2); }
+
+            // sa façon de jouer : une ligne par style (« La Pluie : … »), le nom en gras ; l'écriture rétrécit si les trois débordent
+            TextMeshProUGUI head = Txt(ink, "SA FAÇON DE JOUER", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
+            PlaceTL(head.rectTransform, L, FY + 256, TW, 28);
+            List<string> styles = HeroStyles(hc);
+            float top = FY + 290f, room = 196f, textW = TW - 30f;
+            var lines = new List<TextMeshProUGUI>();
+            foreach (string s in styles)
+            {
+                TextMeshProUGUI st = Txt(ink, s, 23, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                st.textWrappingMode = TextWrappingModes.Normal; st.lineSpacing = 4f;
+                lines.Add(st);
+            }
+            float size = 23f, total = 0f;
+            for (; size >= 16f; size -= 1f)
+            {
+                total = 0f;
+                foreach (TextMeshProUGUI st in lines) { st.fontSize = size; total += st.GetPreferredValues(st.text, textW, 0f).y + 8f; }
+                if (total <= room) break;
+            }
+            float yy = top;
+            foreach (TextMeshProUGUI st in lines)
+            {
+                float hgt = st.GetPreferredValues(st.text, textW, 0f).y;
+                PlaceTL(st.rectTransform, L + 30, yy, textW, hgt + 4f);
+                Image dot = Img(ink, "notes_puce", "Puce");
+                if (dot.sprite != null) Place(dot.rectTransform, L + 9, yy + size * 0.68f, 16, 16); else { dot.color = UiKit.Red; Place(dot.rectTransform, L + 9, yy + size * 0.68f, 8, 8); }
+                yy += hgt + 8f;
+            }
+            DebugHeroStyleSize = size; DebugHeroStyleLines = lines.Count;
+
+            // le don de naissance, dans un médaillon au soleil
+            Image sep = Img(ink, "notes_trait", "Trait");
+            if (sep.sprite == null) sep.color = UiKit.Ink;
+            sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.5f);
+            Place(sep.rectTransform, FX + FW * 0.5f + 20f, FY + 500, FW - 140f, sep.sprite != null ? 8 : 1);
+            Image medal = Img(ink, "fiche_medaillon", "Médaillon"); if (medal.sprite != null) Place(medal.rectTransform, L + 56, FY + 588, 124, 124); else medal.enabled = false;
+            Image sign = Img(ink, "signe_" + cls, "Atout"); Place(sign.rectTransform, L + 56, FY + 588, 60, 60);
+            TextMeshProUGUI dh = Txt(ink, "DON DE NAISSANCE", 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
+            PlaceTL(dh.rectTransform, L + 140, FY + 530, TW - 140, 26);
+            TextMeshProUGUI an = Txt(ink, hc != null ? hc.InnateName : "", 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(an.rectTransform, L + 140, FY + 556, TW - 140, 40);
+            TextMeshProUGUI at = Txt(ink, hc != null ? hc.InnateText : "", 21, soft, false, TextAlignmentOptions.TopLeft);
+            at.fontStyle = FontStyles.Italic;
             at.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(at.rectTransform, 276 + dx, 630, 620 - dw, 60);
+            PlaceTL(at.rectTransform, L + 140, FY + 600, TW - 140, 62);
             at.enableAutoSizing = true; at.fontSizeMin = 15; at.fontSizeMax = 21; // trois lignes dans la fiche étroite de la table : il rétrécit plutôt que de déborder
 
             // La carte animée du héros, en très grand.
@@ -866,6 +971,7 @@ namespace Deck.UI
                         float q = 1f - Mathf.Pow(1f - e, 3f);
                         _bigCard.anchoredPosition = new Vector2(1176f + 274f + (1f - q) * 500f, -(74f + 428f));
                     }
+                    TickHeroInk();
                     break;
                 }
             }
@@ -1195,12 +1301,14 @@ namespace Deck.UI
         /// </summary>
         private void DrawLockedHero()
         {
-            TextMeshProUGUI k = Txt(_page, "HÉROS CACHÉ", 27, HpRed, true, TextAlignmentOptions.MidlineLeft, 3);
-            PlaceTL(k.rectTransform, 200 + _ficheDx, 426, 680 - _ficheDw, 40);
-            TextMeshProUGUI t = Txt(_page, "Personne ne sait encore qui c'est.\nIl viendra quand la table l'aura mérité.", 27, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+            // sur la fiche de papier (DrawHero) : x 176 + _ficheDx, largeur 940 - _ficheDw
+            TextMeshProUGUI k = Txt(_page, "HÉROS CACHÉ", 27, UiKit.Hex(0xa8321f), true, TextAlignmentOptions.MidlineLeft, 3);
+            PlaceTL(k.rectTransform, 256 + _ficheDx, 290, 810 - _ficheDw, 40);
+            TextMeshProUGUI t = Txt(_page, "Personne ne sait encore qui c'est.\nIl viendra quand la table l'aura mérité.", 27, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.lineSpacing = 2f;
-            PlaceTL(t.rectTransform, 200 + _ficheDx, 490, 680 - _ficheDw, 100);
+            t.fontStyle = FontStyles.Italic;
+            PlaceTL(t.rectTransform, 256 + _ficheDx, 350, 810 - _ficheDw, 100);
             // la carte retournée : même place et même pente que celle d'un héros
             const float w = 548f, h = w * 1.5625f;
             RectTransform box = UiKit.Rect("Carte retournée", _page);

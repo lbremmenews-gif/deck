@@ -759,6 +759,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Cream, true);
                 Place(w.rectTransform, 960, 540, 1200, 60);
+                WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
                 return;
             }
             string gold = f.reward.goldGained > 0 ? "   +" + f.reward.goldGained + " pièces." : "";
@@ -773,7 +774,7 @@ namespace Deck.UI
                 Place(face, 960f + (i - (n - 1) * 0.5f) * 380f, 560f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;
-                MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                MakeClickable(frame, () => { FlyToDeck(face); PlayFlow(FK.TakeReward, idx); });
                 DebugTarget("reward:" + idx, frame);
                 _hoverables.Add((face, scale, glow));
             }
@@ -968,6 +969,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI w = Txt(_phase, "Tu es prêt. En attente des autres…", 24, UiKit.Cream, true);
                 Place(w.rectTransform, 960, 970, 1000, 40);
+                WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
             }
             else KitButton(_phase, "bouton_jaune", "PRÊT", 960, 970, 280, 80, 28, UiKit.Ink, () => PlayFlow(FK.HotelReady));
         }
