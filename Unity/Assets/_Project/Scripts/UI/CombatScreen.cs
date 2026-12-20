@@ -3215,6 +3215,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI w = Txt(panel, waiting, 22, UiKit.Blue, true);
                 Local(w.rectTransform, 0, y + 30f, 960, 60);
+                WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
                 return;
             }
             foreach (OptionView o in options)
