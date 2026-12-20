@@ -839,6 +839,11 @@ namespace Deck.Net
             while (!(_title.TableMode && _title.Visible) && Time.time < until) yield return null;
             yield return new WaitForSecondsRealtime(2.5f);
             yield return WinShot(Path.Combine(dir, tag + "2_salon.png"));
+            // le nom en cours d'écriture sur la ligne « Ton nom » (case active, curseur au bout), puis on rend le nom
+            string nameBefore = _title.DebugTypingName("Mari");
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return WinShot(Path.Combine(dir, tag + "2b_nom_en_cours.png"));
+            _title.DebugStopTyping(nameBefore);
             _winLobbyDone = true;
             until = Time.time + 120f;
             while (Time.time < until && !(_table?.MyView != null && _table.MyView.hasFlow && _table.MyView.flow != null && _table.MyView.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Map && !_ui.CinematicPlaying && !_ui.EntractePlaying)) { SkipShows(); yield return null; }

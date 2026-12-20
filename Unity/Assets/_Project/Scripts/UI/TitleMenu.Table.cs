@@ -161,6 +161,17 @@ namespace Deck.UI
 
         /// <summary>Pour le test : écrire un nom dans le champ, comme au clavier puis Entrée.</summary>
         public void DebugTypeName(string n) { if (_nameField != null) { _nameField.text = n; _nameField.onEndEdit.Invoke(n); } }
+        /// <summary>Pour la capture : le nom en cours d'écriture (case active, curseur au bout), sans le valider. Rend le nom d'avant.</summary>
+        public string DebugTypingName(string n)
+        {
+            if (_nameField == null) return null;
+            string before = _nameField.text;
+            _nameField.ActivateInputField();
+            _nameField.SetTextWithoutNotify(n);
+            _nameField.caretPosition = n.Length;
+            return before;
+        }
+        public void DebugStopTyping(string restore) { if (_nameField == null) return; _nameField.SetTextWithoutNotify(restore ?? ""); _nameField.DeactivateInputField(); }
 
         private void DrawTableInfo()
         {
