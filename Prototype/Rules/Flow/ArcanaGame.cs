@@ -122,6 +122,7 @@ namespace Deck.Rules.Flow
         {
             Cat = cat; _seed = seed; Rng = new Rng(seed); Opt = opt ?? FlowOptions.Full();
             Run = new ArcanaRun(cat, Rng);
+            Run.Pages = Math.Max(0, Math.Min(ArcanaPages.Count, Opt.Pages));
             _describer = new ArcanaCombat(cat, new Rng(1));
             Phase = FlowPhase.Map;
         }
@@ -414,8 +415,12 @@ namespace Deck.Rules.Flow
         /// noyés : 17 sur 39, pour moins de trois mystères ordinaires par partie. Tant qu'il en reste un que la table n'a pas vu, un mystère
         /// ordinaire sur ComplotPercent % en tire un (0 : le tirage d'avant, sans préférence ; le test au clic le garde pour ses graines).
         public static readonly string[] ComplotIds = { "mur_glace", "agartha", "pole", "ile", "reptiliens", "terre_plate", "illuminati", "trainees", "lune",
-            "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers" };
+            "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers",
+            // les Pages du Livre (20 décembre) : ils ne sortent que si leur page est ouverte
+            "atlantide", "phalene", "cercle" };
         public static int ComplotPercent = 75;
+        /// Un mystère ordinaire sur PagePercent % tire un événement d'une Page du Livre que la table n'a pas encore vu (0 : sans préférence).
+        public static int PagePercent = 60;
         public static bool IsComplot(string id) => Array.IndexOf(ComplotIds, id) >= 0;
 
         /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
@@ -1091,6 +1096,12 @@ namespace Deck.Rules.Flow
                 // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus, tous
                 List<string> fresh = pool.Where(Fresh).ToList();
                 if (fresh.Count > 0) pool = fresh;
+                // les événements d'une Page du Livre que cette table n'a pas encore vus passent d'abord (PagePercent) : on vient de les gagner
+                if (Run.Pages > 0 && PagePercent > 0)
+                {
+                    List<string> neufs = pool.Where(id => Cat.Events[id].Page > 0 && Fresh(id)).ToList();
+                    if (neufs.Count > 0 && neufs.Count < pool.Count && Rng.Next(100) < PagePercent) pool = neufs;
+                }
                 // les complots d'abord (ComplotPercent) : la table doit les croiser
                 if (ComplotPercent > 0)
                 {
@@ -1829,7 +1840,7 @@ namespace Deck.Rules.Flow
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
                 mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction, atout = d.Rarity == Rarity.Atout,
                 breakIn = d.BreakIn, uses = c.Uses,
-                style = ArcanaBag.StyleName(Cat, d) ?? "", ovni = d.Archetype == "ovni"
+                style = ArcanaBag.StyleName(Cat, d) ?? "", ovni = d.Archetype == "ovni", page = d.Page
             };
         }
 
@@ -2116,6 +2127,8 @@ namespace Deck.Rules.Flow
                 };
                 string un = Unlocks.Earned(Run.Outcome, Apart || _gInFinal);
                 if (un != null && Cat.Classes.TryGetValue(un, out HeroClass uc)) { v.over.unlock = un; v.over.unlockName = uc.Name; v.over.unlockText = uc.UnlockText ?? ""; }
+                v.over.pageWon = ArcanaPages.Won(Run.Outcome, Run.Possessed, seat);
+                v.over.pagesOpen = Run.Pages;
             }
 
             FillClues(v, seat);
@@ -2287,7 +2300,7 @@ namespace Deck.Rules.Flow
             }
         }
 
-        private static RelicV RelicOf(Relic r, bool allowed) => new RelicV { id = r.Id, name = r.Name, text = r.Text, classId = r.ClassId ?? "", insigne = r.Insigne, allowed = allowed, trophy = r.Trophy, how = r.How ?? "" };
+        private static RelicV RelicOf(Relic r, bool allowed) => new RelicV { id = r.Id, name = r.Name, text = r.Text, classId = r.ClassId ?? "", insigne = r.Insigne, allowed = allowed, trophy = r.Trophy, how = r.How ?? "", louche = r.Louche, page = r.Page };
 
         private void FillEvent(FlowView v, int seat)
         {

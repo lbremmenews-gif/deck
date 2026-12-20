@@ -40,6 +40,16 @@ namespace Deck.Rules.Arcana
         public readonly Rng Rng;
         public readonly List<HeroLoadout> Party = new List<HeroLoadout>();
         public int Possessed = -1;
+        /// « Les Pages du Livre » (demande de Loïc du 20 décembre : de nouvelles cartes, reliques et événements « qui se débloquent à chaque
+        /// partie qu'on gagne, comme le fait Slay the Spire 2 ») : combien de pages la table a ouvertes (ArcanaPages.All, de 0 à
+        /// ArcanaPages.Count). Ce qui est écrit sur une page plus loin n'existe pas dans cette partie. 0 : le jeu de base.
+        public int Pages;
+        public bool Open(ArcanaCard d) => d.Page <= Pages;
+        public bool Open(Relic r) => r.Page <= Pages;
+        public bool Open(VoteEvent ev) => ev.Page <= Pages;
+        /// Les souvenirs qu'une classe peut donner dans cette partie : son Loot, puis les cartes de ses pages ouvertes.
+        public List<string> LootOf(HeroClass cls) => Pages <= 0 || cls.PageLoot.Count == 0 ? cls.Loot
+            : cls.Loot.Concat(cls.PageLoot.Where(id => Open(Catalog.Cards[id]))).ToList();
         /// La Dîme, côté possédé : sa bourse secrète. Il la gagne avec le temps (chaque combat passé sans
         /// être démasqué), ses objectifs secrets et les erreurs du tribunal ; il la dépense pour renforcer
         /// les anges ou acheter des Sceaux pour le combat final.
@@ -204,7 +214,7 @@ namespace Deck.Rules.Arcana
                 Party[i].Belly = k.Heroes[i].Belly;
                 if (Party[i].DejaVu > 0) Party[i].DejaVu--;   // Les Backrooms : un combat de moins à vivre deux fois
                 Party[i].Gold += rep.Gold;
-                RelicsAfterCombat(i);
+                RelicsAfterCombat(i, k.Encounter.Elite || k.Encounter.Boss);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }
             FiolesAfterCombat(k, rep);
@@ -413,8 +423,9 @@ namespace Deck.Rules.Arcana
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
             Balance b = Catalog.Balance;
             var offers = new List<ArcanaCard>();
-            List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
-            List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
+            List<string> loot = LootOf(cls);
+            List<ArcanaCard> clean = loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
+            List<ArcanaCard> louche = loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
             int[] odds = RarityOdds(player, tier);
             int total = odds.Sum();
             int guard = 0;

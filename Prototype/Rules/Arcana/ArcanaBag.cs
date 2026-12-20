@@ -155,7 +155,7 @@ namespace Deck.Rules.Arcana
                 {
                     case BagKind.Rare:
                         {
-                            List<ArcanaCard> pool = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Rarity == Rarity.Rare && !d.Louche && d.Archetype != null && Catalog.Styles.ContainsKey(d.Archetype)).ToList();
+                            List<ArcanaCard> pool = LootOf(cls).Select(id => Catalog.Cards[id]).Where(d => d.Rarity == Rarity.Rare && !d.Louche && d.Archetype != null && Catalog.Styles.ContainsKey(d.Archetype)).ToList();
                             if (pool.Count == 0) continue;
                             ArcanaCard d = pool[Rng.Next(pool.Count)];
                             offers.Add(new StartBonus { Id = "chance", Kind = k, Name = "Le Coup de Chance", Style = d.Archetype, Remove = 0, Cards = { d.Id },
@@ -266,8 +266,9 @@ namespace Deck.Rules.Arcana
             if (size <= 1)
                 return Offers(player, tier).Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Catalog, c), Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c }, Links = { GoesWithLine(player, c) } }).ToList();
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
-            List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
-            List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
+            List<string> loot = LootOf(cls);
+            List<ArcanaCard> clean = loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
+            List<ArcanaCard> louche = loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
             int[] odds = RarityOdds(player, tier), oddsMix = RarityOdds(player, Math.Min(2, tier + 1));
             int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
             List<string> styles = Catalog.Styles.Values.Where(s => s.ClassId == cls.Id && clean.Count(d => d.InStyle(s.Id)) >= size).Select(s => s.Id).OrderBy(_ => Rng.Next(1000)).ToList();

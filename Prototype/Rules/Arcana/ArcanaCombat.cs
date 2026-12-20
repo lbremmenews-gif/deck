@@ -1065,6 +1065,8 @@ namespace Deck.Rules.Arcana
             if (dr > 0) DrawCards(h, dr);
             int ou = h.Power(PassiveKind.ExhaustDamageAll);
             if (ou > 0) foreach (FoeUnit f in AliveFoes.ToList()) HitFoe(h, f, ou, false, "ouroboros");
+            int eb = h.Power(PassiveKind.ExhaustBurnAll);   // L'Encensoir (page 7) : chaque Mue enfume tous les anges
+            if (eb > 0) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, eb);
             if (!h.ExhaustedThisTurn)
             {
                 h.ExhaustedThisTurn = true;

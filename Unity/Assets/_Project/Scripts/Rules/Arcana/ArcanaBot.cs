@@ -277,6 +277,7 @@ namespace Deck.Rules.Arcana
         {
             if (n <= 0) return 0;
             double v = n * (h.Power(PassiveKind.ArmorOnExhaust) * 0.9 + h.Power(PassiveKind.DrawOnExhaust) * 2.4 + h.Power(PassiveKind.ExhaustDamageAll) * k.AliveFoes.Count() * 0.9
+                + h.Power(PassiveKind.ExhaustBurnAll) * k.AliveFoes.Count() * 1.4
                 + (h.Familiar != null ? h.Power(PassiveKind.ExhaustFeeds) * 1.5 : 0));
             if (!h.ExhaustedThisTurn)
             {

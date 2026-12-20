@@ -21,6 +21,7 @@ namespace Deck.Rules.Arcana
             ArcanaRelics.Build(c);
             ArcanaFioles.Build(c);
             ArcanaBag.Build(c);
+            Pages(c);   // en dernier : ce qui est écrit sur les Pages du Livre n'entre ni dans Loot, ni dans les styles, ni dans les bagages (ArcanaPages.cs)
             return c;
         }
 

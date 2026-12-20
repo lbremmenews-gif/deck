@@ -116,7 +116,9 @@ namespace Deck.Rules.Arcana
         /// Le Rat : des Babioles au début de chaque combat (FightBabiole, son don « Mains Lestes »).
         KeptFast, KeptEnergy, EndTurnDamagePerKept, KeptAct, FightBabiole,
         /// « La Cuirasse » (Forge maximale du Crapaud, 13 décembre) : à la fin de son tour, Armure égale à Balance.CuirassePercent % de sa Forge.
-        ForgeArmor
+        ForgeArmor,
+        /// Les Pages du Livre (20 décembre) : chaque carte que le héros Mue pose des Brûlures sur tous les anges (L'Encensoir du Serpent).
+        ExhaustBurnAll
     }
 
     public sealed class Fx
@@ -184,6 +186,9 @@ namespace Deck.Rules.Arcana
         public List<Fx> Effects = new List<Fx>();
         public PassiveKind Passive;
         public int PassiveValue;
+        /// « Les Pages du Livre » (ArcanaPages.cs) : 0 pour les cartes de base ; sinon le numéro de la page qui l'ouvre. Une carte de page
+        /// n'entre jamais dans HeroClass.Loot : elle est dans HeroClass.PageLoot, et ne sort que si la table a ouvert sa page (ArcanaRun.Pages).
+        public int Page;
     }
 
     public enum MentionKind { Vive, Lourde, Veilleuse, Marquee, Vorace, Brouillonne }
@@ -320,6 +325,9 @@ namespace Deck.Rules.Arcana
         public string InnateText;
         public List<string> Starter = new List<string>();
         public List<string> Loot = new List<string>();
+        /// Les cartes de cette classe écrites sur une Page du Livre (ArcanaPages.cs) : hors de Loot, elles ne sortent qu'une fois leur page
+        /// ouverte par la table. Pour tout ce qui pioche des souvenirs, passer par ArcanaRun.LootOf, qui ajoute à Loot celles qui sont ouvertes.
+        public List<string> PageLoot = new List<string>();
         /// Le souvenir interdit de cette classe : une seule fois par partie, donné par ArcanaRun.GiveForbidden.
         public string Forbidden;
         /// Héros à débloquer : il n'a pas de Marque à lui (ni Entaille, ni Brûlure, ni Aveu, ni Gage).

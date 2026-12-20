@@ -347,7 +347,7 @@ namespace Deck.Rules.Flow
         {
             HeroLoadout l = Run.Party[p];
             if (!Cat.Classes.TryGetValue(l.ClassId, out HeroClass cls)) return null;
-            List<ArcanaCard> clean = cls.Loot.Select(id => Cat.Cards[id]).Where(d => !d.Louche).ToList();
+            List<ArcanaCard> clean = Run.LootOf(cls).Select(id => Cat.Cards[id]).Where(d => !d.Louche).ToList();
             Rarity[] order = want == Rarity.Legendaire ? new[] { Rarity.Legendaire, Rarity.Rare, Rarity.PeuCommune, Rarity.Commune }
                                                        : new[] { Rarity.Rare, Rarity.PeuCommune, Rarity.Commune };
             foreach (Rarity r in order)

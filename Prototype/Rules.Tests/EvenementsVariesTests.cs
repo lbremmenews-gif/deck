@@ -56,9 +56,11 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Les_complots_sortent_plus_souvent_que_les_autres_evenements()
         {
-            Assert.Equal(17, ArcanaGame.ComplotIds.Length);
             var cat = ArcanaContent.Build();
             Assert.All(ArcanaGame.ComplotIds, id => Assert.True(cat.Events.ContainsKey(id), id));
+            // 17 dans le jeu de base, 3 de plus sur les Pages du Livre (L'Atlantide, La Phalène, Le Cercle dans les Blés)
+            Assert.Equal(17, ArcanaGame.ComplotIds.Count(id => cat.Events[id].Page == 0));
+            Assert.Equal(20, ArcanaGame.ComplotIds.Length);
             int complots = 0, others = 0;
             for (ulong seed = 500; seed < 540; seed++)
                 foreach (string id in Play(seed, new List<string>()).EventsShown)

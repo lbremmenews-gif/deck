@@ -132,6 +132,10 @@ namespace Deck.Rules.Arcana
         /// chiffres de l'Onction.
         public bool Judgement, ColdBlood, Majority, Threshold;
         public int ThresholdNeed = 3;
+        /// Le compte d'un seuil, si l'événement n'est pas celui des pyramides : {0} ceux qui ont porté, {1} ce qu'il fallait.
+        public string ThresholdLine;
+        /// « Les Pages du Livre » : 0 pour les événements de base ; sinon le numéro de la page qui l'ouvre (ArcanaRun.CanOffer).
+        public int Page;
         /// Ce qui arrive à toute la table quand ça réussit (Vials : la bonne réponse ; Threshold : assez de porteurs ; ColdBlood : ce que gagnent
         /// les autres), et quand ça rate. Null : les chiffres d'origine.
         public VoteOption Success, Failure;
@@ -229,7 +233,7 @@ namespace Deck.Rules.Arcana
 
         /// Les événements déjà joués dans cette partie, et le droit de proposer celui-ci (les uniques ne reviennent pas).
         public readonly HashSet<string> SeenEvents = new HashSet<string>();
-        public bool CanOffer(VoteEvent ev) => !(ev.Unique && SeenEvents.Contains(ev.Id)) && !(ev.Bread && (!Eyes || Party.Count < 3));
+        public bool CanOffer(VoteEvent ev) => !(ev.Unique && SeenEvents.Contains(ev.Id)) && !(ev.Bread && (!Eyes || Party.Count < 3)) && Open(ev);
 
         public EventOutcome ResolveEvent(VoteEvent ev, VoteSession vote)
         {
