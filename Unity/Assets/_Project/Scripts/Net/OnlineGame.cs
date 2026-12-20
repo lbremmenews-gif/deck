@@ -81,7 +81,9 @@ namespace Deck.Net
                 if (_autoRole == "host" && _winShot != null) StartCoroutine(WinShots(_winShot));
                 else if (_autoRole == "host") _ = CreateGame();
                 if (_autoRole == "host" && _hostAutoDir != null) StartCoroutine(HostAutoTest(_hostAutoDir));
-                else _ = WaitCodeThenJoin();
+                // seul l'invité rejoint par le code : avant, l'hôte des captures (-deck-win-shots) se rejoignait lui-même
+                // (« SessionException: player is already a member of the session » au journal de l'hôte)
+                if (_autoRole == "join") _ = WaitCodeThenJoin();
                 if (_clickGuestDir != null && _autoRole == "join") StartClickGuest();
                 if (_autoRole == "host" && _hostShotsDir != null) StartCoroutine(HostShots(_hostShotsDir));
             }
@@ -817,13 +819,20 @@ namespace Deck.Net
             // Échap : le menu, puis un vrai clic sur « Quitter le jeu »
             _autoQuitAt = Time.time + 30f; // le robot s'arrête ; si le menu ne ferme pas le jeu, l'essai sort quand même (code 0, mais sans la ligne « quitte »)
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
-            yield return null; yield return null; yield return null;
-            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
-            yield return new WaitForSecondsRealtime(1f);
+            UnityEngine.UI.Button quit = null;
+            // revue20 : un seul Échap n'a pas ouvert le menu (il peut d'abord fermer une fenêtre ou annuler une visée du robot) :
+            // jusqu'à trois appuis, et le journal dit ce que chaque Échap a fait
+            for (int tries = 0; tries < 3 && quit == null; tries++)
+            {
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+                yield return null; yield return null; yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return new WaitForSecondsRealtime(1f);
+                quit = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                    .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text.Contains("QUITTER LE JEU")));
+                Debug.Log("[AUTOTEST] Échap n° " + (tries + 1) + " : " + (_ui.Combat != null ? _ui.Combat.DebugEscapeState : "pas d'écran de combat"));
+            }
             yield return WinShot(Path.Combine(dir, tag + "6_menu.png"));
-            UnityEngine.UI.Button quit = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
-                .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text.Contains("QUITTER LE JEU")));
             Debug.Log("[AUTOTEST] menu Échap : bouton « Quitter le jeu » " + (quit != null ? "présent" : "ABSENT"));
             if (quit == null) yield break;
             var rt = (RectTransform)quit.transform;
