@@ -205,7 +205,7 @@ namespace Deck.Rules.Arcana
             }
             string who = k == Table ? Rogue.Name : proxy.Name;
             string help = k == Table
-                ? who + " joue son propre deck, après vous : rien n'annonce ses coups. Gardez de l'Armure en fin de tour."
+                ? who + " joue son propre deck, après vous : rien n'annonce ses coups. Gardez donc de l'Armure en fin de tour."
                 : who + " joue son propre deck, après toi : rien n'annonce ses coups. Garde de l'Armure en fin de tour.";
             return new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?", Title = theirs ? "Il joue son tour" : "Il jouera après", Help = ArcanaCombat.Tidy(help) };
         }

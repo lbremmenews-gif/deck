@@ -1119,7 +1119,7 @@ namespace Deck.UI
             box.name = "Vote du chemin";
             TextMeshProUGUI vt = Txt(box, canVote ? "CHOISISSEZ LE CHEMIN" : "TA MAIN EST LEVÉE", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
             Local(vt.rectTransform, 0, -18, 570, 36);
-            TextMeshProUGUI vs = Txt(box, "Main levée : chacun voit les votes. Égalité : le sort décide.   Votes : " + f.map.votedCount + " / " + f.playerCount, 15, UiKit.Ink, false);
+            TextMeshProUGUI vs = Txt(box, "Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : " + f.map.votedCount + " / " + f.playerCount, 15, UiKit.Ink, false);
             Local(vs.rectTransform, 0, 20, 570, 28);
         }
 

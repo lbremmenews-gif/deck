@@ -176,7 +176,7 @@ namespace Deck.Rules.Flow
         /// Ce que chaque réponse fait, et la règle en clair (l'écran du Christ, CombatScreen.Christ.cs, et sa maquette, scenes/christ.js).
         public static readonly string ChristBelieveText = "Tu regagnes " + ChristHeal + " PV.";
         public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte. Toi seul.";
-        public static readonly string ChristRules = "Chacun pour soi, en secret. Si l'un de vous croit, il jure une distance à la table : vraie une fois sur deux. "
+        public static readonly string ChristRules = "Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. "
             + "On saura combien ont cru, jamais qui.";
         /// Une ligne de plus pour un seul siège, sur l'écran MapInfo (la lucarne). Remise à zéro à chaque nouvel écran MapInfo.
         private string[] _gPrivate;
@@ -552,7 +552,7 @@ namespace Deck.Rules.Flow
                     {
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add(NameOf(i));
-                        StartPlace("sacre", "Le Sacre", "Une seule couronne : +" + SacreMaxHp + " PV max, soin complet, " + SacreUpgrades + " cartes améliorées et un paquet de cartes.", opts);
+                        StartPlace("sacre", "Le Sacre", "Une seule couronne. Celui qui la porte gagne " + SacreMaxHp + " PV max, un soin complet, " + SacreUpgrades + " cartes améliorées et un paquet de cartes.", opts);
                         break;
                     }
                 case CaseKind.Bras:
@@ -560,7 +560,7 @@ namespace Deck.Rules.Flow
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add("Le bras de " + NameOf(i));
                         opts.Add("Refuser");
-                        StartPlace("bras", "Le Bras droit", "Un billot. Qui donne son bras n'a plus d'énergie un tour sur deux. En échange : une relique et " + BrasUpgrades + " cartes améliorées chacun.", opts);
+                        StartPlace("bras", "Le Bras droit", "Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et " + BrasUpgrades + " cartes améliorées.", opts);
                         break;
                     }
                 case CaseKind.Cloche:
@@ -579,7 +579,7 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < N; i++) Hurt(i, Grid.K.TrapDamage);
                         // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les Autels d'origine
                         // (plusieurs par étage) ressemblaient à « Gâter » : la table lit maintenant lequel des deux elle a trouvé.
-                        Info("L'Autel du Prêtre", new[] { "Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech : +" + Grid.K.BossHpPerTrap + " % de PV au combat final.",
+                        Info("L'Autel du Prêtre", new[] { "Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech aura " + Grid.K.BossHpPerTrap + " % de PV en plus au combat final.",
                             c.Sabotaged ? "Le possédé avait gâté cette case. " + SabSpent(CoupSpoil, c.ByEye) : "Cet autel était là avant vous : ce n'est pas un sabotage du possédé." }, "autel_pretre");
                         break;
                     }
@@ -595,7 +595,7 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < N; i++) { HealSeat(i, TresorHeal); UpgradeSome(i, TresorUpgrades); }
                         _events.Add(new FlowEvent { kind = "tresor", text = "Le Trésor est trouvé.", target = -1, key = "tresor_trouve" });
                         Say("lieu", "Le Trésor. La croix disait vrai.", 0, -1, "tresor_trouve"); Narrate("tresor_trouve");
-                        Notice("Le Trésor", new[] { "La croix disait vrai : un coffre.", TresorHeal + " PV et une carte améliorée chacun. Une relique pour la table." });
+                        Notice("Le Trésor", new[] { "La croix disait vrai : un coffre.", "Chacun gagne " + TresorHeal + " PV et une carte améliorée, et la table reçoit une relique." });
                         _treasureChest = true;
                         if (!StartTreasure()) GridResume();
                         break;
@@ -791,12 +791,12 @@ namespace Deck.Rules.Flow
                         if (pay)
                         {
                             foreach (HeroLoadout l in Run.Party) l.Gold -= TollGold;
-                            Info("Le Péage", new[] { "Chacun paie " + TollGold + " pièces. Les anges s'écartent.", "Ni combat, ni cartes." }, "peage_paye");
+                            Info("Le Péage", new[] { "Chacun paie " + TollGold + " pièces. Les anges s'écartent.", "Pas de combat, donc pas de cartes." }, "peage_paye");
                         }
                         else if (bearer >= 0 && Cat.Cards.TryGetValue(TollCurse, out ArcanaCard curse))
                         {
                             for (int i = 0; i < TollCurses; i++) Run.Party[bearer].Deck.Add(new CardInst { Def = curse });
-                            Info("Le Péage", new[] { NameOf(bearer) + " prend le fardeau : " + TollCurses + " « " + curse.Name + " » dans son jeu.", "Les anges s'écartent. Ni combat, ni cartes." }, "peage_fardeau");
+                            Info("Le Péage", new[] { NameOf(bearer) + " prend le fardeau : " + TollCurses + " « " + curse.Name + " » dans son jeu.", "Les anges s'écartent. Pas de combat, donc pas de cartes." }, "peage_fardeau");
                         }
                         else
                         {
@@ -829,7 +829,7 @@ namespace Deck.Rules.Flow
         {
             var opts = new List<string> { "Combattre", "Payer " + TollGold + " pièces chacun" };
             for (int i = 0; i < N; i++) opts.Add("Le fardeau pour " + NameOf(i));
-            StartPlace("peage", "Le Péage", "Des anges barrent la case. Le passage : " + TollGold + " pièces chacun, ou " + TollCurses + " cartes mortes pour un volontaire. Sinon, on se bat.", opts);
+            StartPlace("peage", "Le Péage", "Des anges barrent la case. Le passage coûte " + TollGold + " pièces chacun, ou " + TollCurses + " cartes mortes à un volontaire. Sinon, on se bat.", opts);
         }
 
         // ---------------------------------------------------------------- la Révélation
@@ -898,7 +898,7 @@ namespace Deck.Rules.Flow
             Combat = Duel.Table;
             _lastSoloCard = "";
             _events.Add(new FlowEvent { kind = "revelation", text = NameOf(p) + " se révèle. C'était lui. Il prend la place des anges, avec ses cartes.", actor = p, key = "revelation" });
-            Say("revelation_regle", "Tu combats la table avec ton deck. Elle joue, puis toi. Tu as " + Duel.Rogue.MaxHp + " PV. Fais tomber les " + Duel.Shades.Count + " autres.", 1, p, "revelation_regle");
+            Say("revelation_regle", "Tu combats la table avec ton deck. Elle joue d'abord, puis toi. Tu as " + Duel.Rogue.MaxHp + " PV. Fais tomber les " + Duel.Shades.Count + " autres.", 1, p, "revelation_regle");
             Narrate("revelation");
             Pump();
             return true;
@@ -1125,7 +1125,7 @@ namespace Deck.Rules.Flow
             {
                 if (!BallCan()) return false;
                 Grid.Fog = true; _gFogLeft--; FogDone++;
-                Say("sabotage", "Boule troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas.", 1, p, "sabotage");
+                Say("sabotage", "La boule est troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas.", 1, p, "sabotage");
                 Omen(true);
                 return true;
             }
@@ -1173,7 +1173,7 @@ namespace Deck.Rules.Flow
             TreasureMaps++;
             int far = GrandMap.Dist(t, Grid.Pos);
             Info("La Carte au trésor", new[] { "Un parchemin, une croix rouge : à " + Pas(far) + " d'ici, marquée sur la carte de tous.",
-                "Là-bas : " + TresorHeal + " PV et une carte améliorée chacun, une relique pour la table.",
+                "Là-bas, chacun gagnera " + TresorHeal + " PV et une carte améliorée, et la table une relique.",
                 "Chaque pas rend les anges plus forts." }, "carte_tresor");
             return true;
         }

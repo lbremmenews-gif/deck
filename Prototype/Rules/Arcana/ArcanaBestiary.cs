@@ -83,7 +83,7 @@ namespace Deck.Rules.Arcana
                 Trait.None, 0, "Plein feu", "Il éclaire un héros : sa prochaine main est montrée à tous, et il prend les coups moitié plus fort au tour suivant.",
                 M(MoveOp.Spotlight), M(MoveOp.Attack, 17), M(MoveOp.AttackAll, 7));
             Guardian(c, "le_pendu", "Le Pendu", 440, "Élite. Pendu par un pied à un clou du ciel, à la place d'une étoile. Il a dit ce qu'il a vu.",
-                Trait.TeteEnBas, 0, "Tête en bas", "Tours pairs : la moitié de chaque coup revient à qui frappe. Tours impairs : il prend moitié plus.",
+                Trait.TeteEnBas, 0, "Tête en bas", "Aux tours pairs, la moitié de chaque coup revient à celui qui frappe. Aux tours impairs, il prend moitié plus.",
                 M(MoveOp.Stigma, 1), M(MoveOp.Attack, 25), M(MoveOp.AttackAll, 11), M(MoveOp.Attack, 13, 2), M(MoveOp.Armor, 40));
             {
                 Foe l = Guardian(c, "la_lune", "La Lune", 900, "Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.",
@@ -107,13 +107,13 @@ namespace Deck.Rules.Arcana
                 Trait.Preference, 0, "Le Préféré", "Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.",
                 M(MoveOp.Attack, 28), M(MoveOp.Attack, 15, 2), M(MoveOp.HealAllies, 40), M(MoveOp.Attack, 32), M(MoveOp.Numb, 1));
             Guardian(c, "vivant", "Le Vivant", 760, "Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.",
-                Trait.QuatreFaces, 36, "Quatre Faces", "Une face par tour. Lion : blesse qui le frappe. Bœuf : se cuirasse. Aigle : ignore les coups de moins de 9. Tache : prend moitié plus.",
+                Trait.QuatreFaces, 36, "Quatre Faces", "Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.",
                 M(MoveOp.Attack, 15, 2), M(MoveOp.Strengthen, 2), M(MoveOp.AttackAll, 14), M(MoveOp.Attack, 34), M(MoveOp.AttackAll, 9, 2), M(MoveOp.Attack, 20))
                 .Enrage(35, M(MoveOp.AttackAll, 19), M(MoveOp.Attack, 20, 2), M(MoveOp.AttackAll, 12, 2), M(MoveOp.Attack, 42));
 
             // ===== IV · La Mer de Verre : on vous voit, on vous compte, on vous renvoie votre image =====
             Angel(c, "reflet", "Le Reflet", 125, "Plus grand que vous, et debout. Il suit avec un léger retard.",
-                Trait.Reflet, 0, "Votre image", "Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, moitié).",
+                Trait.Reflet, 0, "Votre image", "Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, à moitié).",
                 M(MoveOp.Attack, 12), M(MoveOp.Attack, 15), M(MoveOp.Armor, 12));
             Angel(c, "harpe", "La Harpe sans Cordes", 150, "On a retiré les cordes, proprement. Elle joue quand même.",
                 Trait.Corde, 1, "Corde manquante", "Tant qu'elle est debout, chaque héros a 1 énergie de moins. Elle ne frappe presque jamais.",

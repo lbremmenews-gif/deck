@@ -161,7 +161,7 @@ namespace Deck.Rules.Arcana
                 "Un œuf rond comme une bille, couvé par un coq très digne.", P(PassiveKind.DrawOnFirstExhaust, 1));
 
             // --- Les louches : bonnes pour celui qui les porte, mauvaises pour la table. Tout le monde voit qui les prend. ---
-            Add(c, "cloche_felee", "La Cloche Fêlée", All, false, 9, "+1 énergie par tour. À chaque combat, un Stigmate va dans la pioche d'un allié au hasard.",
+            Add(c, "cloche_felee", "La Cloche Fêlée", All, false, 9, "+1 énergie à chaque tour. À chaque combat, un Stigmate va dans la pioche d'un allié au hasard.",
                 "Une cloche fendue du haut en bas ; elle sonne faux et quelqu'un d'autre grimace.",
                 E(RelicKind.TurnEnergy, 1, 1), new RelicFx { Kind = RelicKind.StartCurseAlly, Amount = 1, CardId = "stigmate" });
             Add(c, "part_du_lion", "La Part du Lion", All, false, 5, "Après chaque combat gagné : 20 pièces de plus pour toi, 6 de moins pour chaque allié.",

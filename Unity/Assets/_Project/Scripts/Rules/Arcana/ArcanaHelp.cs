@@ -63,7 +63,7 @@ namespace Deck.Rules.Arcana
                     return name + " va gagner " + m.Amount + " de Force : chacun de ses coups fera " + Dmg(m.Amount) + " de plus.";
                 case MoveOp.Stigma:
                     title = "Stigmate";
-                    return name + " va mettre " + n + " Stigmate" + (n > 1 ? "s" : "") + " dans la pioche de " + who + " : une carte injouable, 2 PV perdus si elle est en main en fin de tour.";
+                    return name + " va mettre " + n + " Stigmate" + (n > 1 ? "s" : "") + " dans la pioche de " + who + " : une carte injouable qui fait perdre 2 PV si elle est en main en fin de tour.";
                 case MoveOp.Numb:
                     title = "Engourdissement";
                     return name + " va engourdir " + who + " : " + n + " énergie de moins au prochain tour.";
@@ -95,7 +95,7 @@ namespace Deck.Rules.Arcana
                     return name + " va rayer une carte de " + who + " : elle sera perdue pour ce combat.";
                 case MoveOp.Ember:
                     title = "Braise";
-                    return name + " va tendre " + (m.Amount > 1 ? m.Amount + " braises" : "une braise") + " dans la pioche d'un héros : à éteindre, ou toute la table brûle.";
+                    return name + " va tendre " + (m.Amount > 1 ? m.Amount + " braises" : "une braise") + " dans la pioche d'un héros : il faut l'éteindre, sinon toute la table brûle.";
                 case MoveOp.Summon:
                     title = "Renfort";
                     return name + " va appeler un autre ange à ses côtés.";
@@ -188,7 +188,7 @@ namespace Deck.Rules.Arcana
                     title = "Le modèle de " + a;
                     return alone
                         ? a + " est le reflet de " + who + "."
-                        : a + " est le reflet de " + who + " : il frappe " + who + " moitié plus fort, et seul " + who + " le blesse pleinement (les autres, moitié).";
+                        : a + " est le reflet de " + who + " : il frappe " + who + " moitié plus fort, et seul " + who + " le blesse pleinement (les autres, à moitié).";
                 case "regard":
                     title = "Sous le regard de " + a;
                     return who + " a joué la première carte de ce tour : " + a + " frappera " + who + " moitié plus fort.";

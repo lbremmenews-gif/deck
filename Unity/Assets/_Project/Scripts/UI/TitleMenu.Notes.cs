@@ -114,7 +114,7 @@ namespace Deck.UI
                 new Section("COMBAT", "picto_epee",
                     "Le combat final est plus dur.",
                     "Les intentions des anges s'expliquent au survol.",
-                    "Un trophée pour qui bat le possédé révélé : « Le Diable par la Queue »."),
+                    "Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue »."),
                 new Section("LE VOYAGE", "picto_boule",
                     "Le dernier étage est deux fois plus petit.",
                     "Un film à chaque passage d'étage.",

@@ -46,7 +46,7 @@ namespace Deck.Rules.Arcana
             {
                 HeroUnit dog = Hero(f.PreyOf);
                 int own = B.PreyBonus + dog.Power(PassiveKind.PreyMore), shared = dog.Power(PassiveKind.PreyShare);
-                Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe : 1 carte et 1 énergie pour lui.");
+                Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe, il pioche 1 carte et gagne 1 énergie.");
             }
             if (f.Force > 0) Put(l, "force", "Force", f.Force, false, "Chacun de ses coups fait +" + f.Force + " dégât" + (f.Force > 1 ? "s" : "") + ".");
             HostStatuses(f, l);
@@ -84,7 +84,7 @@ namespace Deck.Rules.Arcana
                 Put(l, "croc", "Croc", FangOf(h), false, "Chacune de ses morsures fait " + FangOf(h) + " dégâts" + (h.Has(PassiveKind.BiteTwice) ? ", et il mord deux fois" : "") + (h.Has(PassiveKind.BiteAll) ? ", sur tous les anges" : "") + ". Il mord la cible de "
                     + (h.Has(PassiveKind.BiteEvery) ? "chaque Attaque de ses alliés." : "la première Attaque de chaque allié à chaque tour."));
             int thorns = h.Thorns + h.TempThorns;
-            if (thorns > 0) Put(l, "epines", "Piquants", thorns, false, "Qui le frappe subit " + thorns + " dégât" + (thorns > 1 ? "s" : "") + (h.TempThorns > 0 && h.Thorns == 0 ? ", ce tour." : "."));
+            if (thorns > 0) Put(l, "epines", "Piquants", thorns, false, "Celui qui le frappe subit " + thorns + " dégât" + (thorns > 1 ? "s" : "") + (h.TempThorns > 0 && h.Thorns == 0 ? ", ce tour." : "."));
             if (h.Taunt) Put(l, "provocation", "Provocation", 0, false, "Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.");
             if (h.GuardedBy >= 0 && h.GuardedBy != h.Id && Hero(h.GuardedBy) != null) Put(l, "protege", "Protégé", 0, false, "Ce tour, " + Hero(h.GuardedBy).Name + " encaisse les coups à sa place.");
             if (h.HeldBy >= 0 && h.HeldBy != h.Id && Hero(h.HeldBy) != null) Put(l, "main_tenue", "Main tenue", 0, false, "Ce tour, le coup qui le ferait tomber va à " + Hero(h.HeldBy).Name + ".");

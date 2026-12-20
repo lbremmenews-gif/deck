@@ -36,7 +36,7 @@ namespace Deck.Rules.Flow
             "Élisez un Chef pour tout l'étage : quelqu'un de confiance.",
             "Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.",
             "S'il est possédé, il peut mentir sur ce nombre.",
-            "Pour le changer : deux Conclaves par étage, visibles sur la carte. Un Chef trop lent est remplacé.",
+            "Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.",
         };
         /// La dernière ligne de l'avis quand il n'y a plus de Conclave et que Napoléon vend la place pour toute la partie (19 décembre).
         public const string ChiefRulesLife = "Pour changer de Chef : un Conclave par étage, vu de tous ; trop lent, il est remplacé. Au Carole Hotel, Napoléon vend la place pour toute la partie : plus de Conclave, et l'acheteur porte son bicorne.";
@@ -44,7 +44,7 @@ namespace Deck.Rules.Flow
         public string[] ChiefRulesNow => Grid != null && Suite.Open && Suite.ForLife
             ? new[] { ChiefRules[0], ChiefRules[1], ChiefRules[2], ChiefRulesLife } : ChiefRules;
         /// La règle du Conclave, en une phrase (l'écran d'élection, quand GridV.conclave).
-        public const string ConclaveRules = "On revote pour le Chef. À égalité, il reste.";
+        public const string ConclaveRules = "On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.";
 
         /// Ce qu'on dit après une Porte qui bouge : un Chef par étage relit la boule ; sinon on élit un nouveau Chef.
         public static string ChiefAfterDoor(bool chiefPerFloor) => chiefPerFloor ? "Le Chef relira la boule." : "On élit un nouveau Chef.";

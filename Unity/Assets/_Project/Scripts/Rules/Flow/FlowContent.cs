@@ -157,12 +157,12 @@ namespace Deck.Rules.Flow
                 Id = "secret_" + ch.Id, Name = ch.SecretName, Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45,
                 Text = "Au bout d'une ficelle rouge : « " + ch.SecretSign + " » " + ch.SecretText
             };
-            var dig = new VoteOption { Label = ch.SecretLabels[0], Text = "Un souvenir (une carte parmi trois) et 6 PV de moins chacun.", Result = ch.SecretResults[0] };
+            var dig = new VoteOption { Label = ch.SecretLabels[0], Text = "Chacun choisit un souvenir parmi trois cartes et perd 6 PV.", Result = ch.SecretResults[0] };
             dig.Effects.Add(new EvFx { Op = EvOp.LoseHpAll, Amount = 6 });
             var brk = new VoteOption { Label = ch.SecretLabels[1], Text = "Chacun améliore une carte au hasard. La Dîme monte de 1.", Result = ch.SecretResults[1] };
             brk.Effects.Add(new EvFx { Op = EvOp.UpgradeAll, Amount = 1 });
             brk.Effects.Add(new EvFx { Op = EvOp.Dime, Amount = 1 });
-            var leave = new VoteOption { Label = ch.SecretLabels[2], Text = "Rien.", Result = ch.SecretResults[2] };
+            var leave = new VoteOption { Label = ch.SecretLabels[2], Text = "Il ne se passe rien.", Result = ch.SecretResults[2] };
             leave.Effects.Add(new EvFx { Op = EvOp.Nothing });
             ev.Options.Add(dig); ev.Options.Add(brk); ev.Options.Add(leave);
             return ev;

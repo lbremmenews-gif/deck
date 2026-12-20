@@ -29,7 +29,7 @@ namespace Deck.UI
             // la bagagerie du Carole : un mur clair en haut, la moquette, une valise ouverte sous chaque bagage (CombatScreen.Toys.cs, lieux.js bagagerie)
             bool room = SceneBack(_phase, "bagagerie");
             if (room) BagToys();
-            ClueTitle(_phase, "Le Bagage", "Chacun prend un bagage : le début de ton deck.", "", "");
+            ClueTitle(_phase, "Le Bagage", "Prends un bagage : c'est le début de ton deck.", "", "");
             DrawFlowPastilles(v, f, room); // dans la bagagerie, les noms des joueurs s'empilent à droite : en ligne, ils passaient sur l'avis du titre
             DebugBags = 0; DebugBagCards = 0; DebugBagTaken = "";
             if (bag.mine >= 0)

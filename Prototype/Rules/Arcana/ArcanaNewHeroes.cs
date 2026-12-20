@@ -125,7 +125,7 @@ namespace Deck.Rules.Arcana
 
             // --- Le Chien de Garde : il se met devant, et celui qui touche à ses alliés est mordu ---
             Card(c, K, C1, "garde", "monter_la_garde", "Monter la Garde", 1, P, Aim.Other, "{0} Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi.", Arm(7), F(Op.Taunt)).Accord = true;
-            Card(c, K, C1, "garde", "collier", "Collier à Pointes", 1, P, Aim.None, "{0} Armure. Ce tour, qui te frappe subit 4.", Arm(7), new Fx { Op = Op.TempThorns, Amount = 4, NoUp = true });
+            Card(c, K, C1, "garde", "collier", "Collier à Pointes", 1, P, Aim.None, "{0} Armure. Ce tour, celui qui te frappe subit 4.", Arm(7), new Fx { Op = Op.TempThorns, Amount = 4, NoUp = true });
             Card(c, K, C1, "garde", "niche", "La Niche", 1, P, Aim.None, "{0} Armure. Au prochain tour : pioche 1 carte de plus.", Arm(7), new Fx { Op = Op.DrawNext, Amount = 1, Sel = Sel.Self, NoUp = true });
             Card(c, K, PC, "garde", "grogner", "Grogner", 1, P, Aim.None, "TOUS les anges perdent {0} Force ce tour.", F(Op.Sap, 3, Sel.AllEnemies)).Accord = true;
             Power(c, K, PC, "garde", "chien_mechant", "Chien Méchant", 1, "Quand un ange blesse un allié, tu le mords (une fois par ange et par tour).", PassiveKind.GuardBite, 1, true).Accord = true;
@@ -141,7 +141,7 @@ namespace Deck.Rules.Arcana
 
             // --- Le souvenir interdit ---
             ArcanaCard la = Card(c, K, Rarity.Interdit, "interdit", "la_laisse", "La Laisse", 1, A, Aim.Enemy,
-                "Mords la cible une fois par carte jouée par la table ce tour. Au prochain tour : 3 énergie de moins. Mue.",
+                "Mords la cible une fois par carte jouée par la table ce tour. Au prochain tour, tu as 3 énergie de moins. Mue.",
                 new Fx { Op = Op.DogBite, Amount = 0, Scale = Scale.TablePlayed, Per = 1, NoUp = true }, new Fx { Op = Op.EnergyNext, Amount = -3, Sel = Sel.Self, NoUp = true });
             la.Exhaust = true; la.UpCost = false; la.UpKeep = true;   // améliorée : elle ne se Mue plus
         }
@@ -263,7 +263,7 @@ namespace Deck.Rules.Arcana
             S(Poisson, "peche", "La Pêche", "Repêche tes meilleures cartes dans ta défausse et rejoue-les.", "appat", "hamecon", "fond_de_l_eau");
             S(Chien, "meute", "La Meute", "Mords pendant le tour des autres, et fais grossir ton Croc.", "montrer_les_crocs", "rapporte", "curee");
             S(Chien, "proie", "La Traque", "Choisis une Proie : tout ce que tu lui fais fait plus mal.", "flairer", "a_la_gorge", "ne_lache_rien");
-            S(Chien, "garde", "Le Chien de Garde", "Mets-toi devant tes alliés : qui les touche est mordu.", "monter_la_garde", "collier", "chien_mechant");
+            S(Chien, "garde", "Le Chien de Garde", "Mets-toi devant tes alliés : celui qui les touche est mordu.", "monter_la_garde", "collier", "chien_mechant");
         }
 
         /// À appeler à la fin de Build : cartes, classes, styles et scènes des deux héros à débloquer.

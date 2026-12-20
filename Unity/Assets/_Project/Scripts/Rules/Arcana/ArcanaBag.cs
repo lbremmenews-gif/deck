@@ -114,7 +114,7 @@ namespace Deck.Rules.Arcana
             S(ArcanaContent.Rat, "gage", "La Saisie", "Empile du Gage sur un ange : il tombe dès que ses PV descendent à ce Gage.", "chapardage", "mise_en_gage", "surenchere");
             S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "En Ombre, l'Armure de tes cartes devient des dégâts. En revenant en Lumière, toute la table se protège.", "eclipse", "aube", "benediction");
             S(ArcanaContent.Hibou, "veille", "La Longue Nuit", "Garde tes cartes Veille : elles grandissent à chaque tour passé dans ta main.", "coup_de_bec", "patience", "vigile");
-            S(ArcanaContent.Hibou, "benediction", "Le Berger", "Soutiens tes alliés, et fais avouer les anges : qui les frappe se protège.", "confession", "hululement", "penitence");
+            S(ArcanaContent.Hibou, "benediction", "Le Berger", "Soutiens tes alliés et fais avouer les anges : celui qui les frappe se protège.", "confession", "hululement", "penitence");
             S(ArcanaContent.Serpent, "brulure", "Le Four", "Pose des Brûlures qui rongent à chaque tour, puis double-les.", "venin", "braise", "catalyseur");
             S(ArcanaContent.Serpent, "familier", "La Bête", "Un familier qui mord pour toi et prend les coups. Gobe les anges affaiblis.", "oeuf", "au_pied", "salive");
             S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Mue tes cartes et paie de ton sang : chaque Mue te sert, et ta peau repousse.", "mue", "fouet_de_peau", "cendres");

@@ -310,7 +310,7 @@ namespace Deck.Rules.Arcana
                     return name + " va retirer " + m.Amount + " d'Armure à chaque héros, juste avant les coups posés après cette carte.";
                 case MoveOp.Scorch:
                     title = "Brûlures";
-                    return name + " va poser " + m.Amount + " Brûlures sur chaque héros : en fin de tour, 1 dégât par Brûlure, puis elles baissent de 1.";
+                    return name + " va poser " + m.Amount + " Brûlures sur chaque héros : en fin de tour, chaque Brûlure fait 1 dégât, puis elles baissent de 1.";
                 case MoveOp.Bellows:
                     title = "Soufflet";
                     return name + " va doubler les Brûlures de chaque héros.";

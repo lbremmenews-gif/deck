@@ -61,9 +61,9 @@ namespace Deck.UI
         {
             switch (place)
             {
-                case "peage": return "À patte levée. Un sac = le fardeau pour ce joueur : " + F.ArcanaGame.TollCurses + " cartes mortes dans son jeu. Nul ne le porte sans l'avoir voté. À égalité, le Chef tranche.";
-                case "sacre": return "Vote à patte levée. La couronne va à qui a le plus de voix. À égalité, le Chef tranche.";
-                case "bras": return "Vote à patte levée. Le bras d'un joueur, ou rien. À égalité, le Chef tranche.";
+                case "peage": return "Vote à patte levée. Chaque sac désigne un joueur, qui portera le fardeau : " + F.ArcanaGame.TollCurses + " cartes mortes dans son jeu. Nul ne le porte sans l'avoir voté lui-même. En cas d'égalité, le Chef tranche.";
+                case "sacre": return "Vote à patte levée. La couronne va à celui qui a le plus de voix. À égalité, le Chef tranche.";
+                case "bras": return "Vote à patte levée pour le bras d'un joueur, ou pour rien. À égalité, le Chef tranche.";
                 default: return "Vote à patte levée. À égalité, le Chef tranche.";
             }
         }

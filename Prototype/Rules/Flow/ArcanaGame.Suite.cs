@@ -129,7 +129,7 @@ namespace Deck.Rules.Flow
                 "Pourquoi payer si cher pour lire une boule ? À vous de voir.",
             } : new[]
             {
-                NameOf(_suiteBuyer) + " a payé " + Suite.Price + " pièces à Napoléon : nouveau Chef de l'étage, jusqu'à la Porte.",
+                NameOf(_suiteBuyer) + " a payé " + Suite.Price + " pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.",
                 NameOf(_suiteDeposed) + " perd sa couronne, et touche un parachute doré de " + Suite.Share + " pièces.",
                 "Pourquoi payer si cher pour lire une boule ? À vous de voir.",
             }, "coup_d_etat");
