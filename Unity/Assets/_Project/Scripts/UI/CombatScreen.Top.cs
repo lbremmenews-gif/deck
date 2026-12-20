@@ -270,6 +270,7 @@ namespace Deck.UI
         private void TickTopIcons()
         {
             TickEyeGlow();
+            if (_goldT != null) { float gb = GoldBump; _goldT.rectTransform.localScale = new Vector3(gb, gb, 1f); }
             if (_mapIcon == null) return;
             Vector2 m = MouseMock();
             foreach (RectTransform rt in new[] { _mapIcon, _deckIcon })
