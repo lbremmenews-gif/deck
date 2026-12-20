@@ -9,7 +9,7 @@ namespace Deck.UI
     //  - un héros qui prend un gros coup (au moins 10 et 15 % de sa vie, ou qui tombe sous 30 %) : cri hérissé « ! » et gouttes de sueur ;
     //  - un héros qui encaisse un coup à 0 (tout paré) : trois étincelles, « même pas mal » ;
     //  - un ange qui prend 20 ou plus d'un coup : spirale d'étourdi au-dessus de sa tête ;
-    //  - mon héros sous 25 % de vie : une goutte de sueur perle de temps en temps ;
+    //  - mon héros sous 25 % de vie : une goutte de sueur perle de temps en temps ; un ange qu'on vise avec une carte aussi ;
     //  - mon tour qui traîne (18 s sans toucher la souris ni le clavier) : des « Z » montent de ma carte.
     // Rien ne change dans les règles ; coupé pendant les essais « -deck- » (captures inchangées) sauf avec EmanataForce (« -deck-reactions »).
     public partial class CombatScreen
@@ -202,7 +202,7 @@ namespace Deck.UI
             });
         }
 
-        private int _zCount;
+        private int _zCount, _lastAimHover = -1;
 
         /// <summary>Chaque image : les réactions qui viennent toutes seules (sueur sous 25 %, « Z » quand mon tour traîne).</summary>
         private void TickEmanata(float now)
@@ -212,6 +212,15 @@ namespace Deck.UI
             foreach (UnitW uw in _unitsById.Values) if (uw.hero && uw.mine && !uw.dead && uw.root != null) { me = uw; break; }
             bool myTurn = _v.phase == "Combat" && !_v.endedTurn && !_v.downed && me != null;
             if (!myTurn) { _idleSince = -1f; return; }
+
+            // un ange visé par une carte : une goutte de sueur perle sur sa carte (une fois par nouvelle cible)
+            if (_aimHover != _lastAimHover)
+            {
+                _lastAimHover = _aimHover;
+                if (_aimHover >= 0 && _unitsById.TryGetValue(_aimHover, out UnitW aimed) && aimed.monster && !aimed.dead && aimed.root != null
+                    && (!_emoteAt.TryGetValue(aimed.id, out float la) || now - la > 0.8f))
+                { SweatDrop(aimed); _emoteAt[aimed.id] = now; }
+            }
 
             // sueur : sous 25 % de vie, une goutte toutes les 3,5 à 5 s
             float left = me.shownHp >= 0 ? me.shownHp / (float)Mathf.Max(1, me.maxHp) : 1f;
