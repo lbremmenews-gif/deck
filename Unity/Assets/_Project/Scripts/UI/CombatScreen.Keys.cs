@@ -22,6 +22,9 @@ namespace Deck.UI
 
         /// <summary>Pour les essais : la dernière touche lue (« 3 », « E »…) et ce qu'elle a fait.</summary>
         public string DebugLastKey = "";
+        /// <summary>Pour les essais : un appui de souris attendait encore son relâché quand la dernière touche de carte est arrivée.</summary>
+        public bool DebugPressBefore;
+        public bool DebugPressing => _press != null;
 
         /// <summary>Lit une touche de jeu. Vrai si elle a servi (le reste de HandleInput attend l'image suivante).</summary>
         private bool HandleKeys(bool sim)
@@ -52,6 +55,10 @@ namespace Deck.UI
             for (int i = 0; i < keys.Length; i++)
                 if (kb[keys[i]].wasPressedThisFrame || kb[pad[i]].wasPressedThisFrame) { slot = i; break; }
             if (slot < 0) return false;
+            // revue13 : après une carte jouée au clavier, une autre se remettait en visée. Un appui de souris resté sans relâché (_press)
+            // relançait la visée au premier « relâché » ou au premier glissé : le clavier l'oublie.
+            DebugPressBefore = _press != null;
+            _press = null;
 
             // la main de gauche à droite, sans les cartes qui volent encore
             int n = 0; CardW pick = null;

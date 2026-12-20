@@ -1752,6 +1752,7 @@ namespace Deck.UI
         private void CancelAim()
         {
             _aimCard = null;
+            _press = null;   // un appui resté en l'air ne relance pas la visée (revue13, clavier)
             _aimPower = -1;
             _aimPowerHero = -1;
             _aimHover = -1;

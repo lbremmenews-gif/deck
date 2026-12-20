@@ -39,6 +39,20 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
+            new Release("beta-9", "9", "Bêta 9 · 20 décembre", "seraphin",
+                "Chaque pas réveille un peu plus les anges.", "La jauge de l'Éveil le montre.",
+                new Section("COMBAT", "picto_epee",
+                    "Les anges frappent 20 % moins fort.",
+                    "Touches 1 à 0 : une carte. E : fin du tour.",
+                    "Ta page se tache d'encre quand ta vie baisse."),
+                new Section("LE POSSÉDÉ", "picto_oeil",
+                    "Un nouveau possédé retrouve tous les sabotages.",
+                    "Démasqué : les autres reçoivent une relique."),
+                new Section("CONFORT", "picto_etoile",
+                    "Le jeu s'ouvre sur l'écran principal.",
+                    "Un dé HASARD pour choisir son héros.",
+                    "Réglages refaits : plein écran, clavier.",
+                    "Des phrases complètes, sans mots qui manquent.")),
             new Release("beta-8", "8", "Bêta 8 · 19 décembre", "gabriel",
                 "Les anges frappent deux fois plus fort.", "Melchisédech, lui, ne change pas.",
                 new Section("COMBAT", "picto_epee",

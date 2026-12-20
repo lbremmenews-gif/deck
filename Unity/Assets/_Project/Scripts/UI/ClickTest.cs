@@ -1188,7 +1188,7 @@ namespace Deck.UI
                 Screen.DebugLastKey = "";
                 yield return Key(k); yield return new WaitForSecondsRealtime(0.4f);
                 string got = Screen.DebugLastKey;
-                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " » (visée en cours : " + Screen.DebugAimingCard + ")");
+                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " » (visée en cours : " + Screen.DebugAimingCard + ", appui souris en l'air avant : " + Screen.DebugPressBefore + ", maintenant : " + Screen.DebugPressing + ")");
                 if (got.EndsWith("vise") && !aimed)
                 {
                     aimed = true;
@@ -1206,6 +1206,7 @@ namespace Deck.UI
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle();
                     played = View(me).hand.Count < before;
+                    Check(!Screen.DebugAimingCard, "lot PO : après une carte jouée au clavier, aucune autre carte ne se met en visée (appui souris en l'air : " + Screen.DebugPressing + ")");
                     Check(played, "lot PO : une touche joue une carte sans cible (« " + got + " », main " + before + " → " + View(me).hand.Count + ")");
                     slot = -1;   // la main a changé : on repart de la gauche
                 }
