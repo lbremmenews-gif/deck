@@ -11,7 +11,8 @@ namespace Deck.Rules.Flow
     /// diable, dans cet esprit un petit peu malsain […] pas la Taupe finalement qui la dirige, mais le Diable »).
     ///
     ///   Où       une seule case, au 2e étage, dans un coin de la carte (le plus loin de la Porte) ; toute la table voit ses lampions de loin.
-    ///   Quoi     cinq stands, chacun un mini-jeu à la première personne, joué par chacun sur son écran, tous en même temps :
+    ///   Quoi     quatre stands tirés au sort parmi vingt (FairRules.Ids ; demande du 20 décembre), chacun un mini-jeu à la première personne,
+    ///            joué par chacun sur son écran, tous en même temps. Les cinq du 19 décembre :
     ///              0  Le Tir aux Yeux        la carabine
     ///              1  La Queue du Diable     l'adresse (un anneau le long de sa queue, sans la toucher)
     ///              2  Tape-Diablotins        la rapidité (pas la Taupe : elle tient la caisse, et elle sort parfois d'un trou)
@@ -25,11 +26,31 @@ namespace Deck.Rules.Flow
     /// Le jeu d'adresse lui-même se joue sur l'écran du joueur (Unity : UI/FairGames.cs) ; ici on reçoit son score, de 0 à 100, et on compte.
     public sealed class FairRules
     {
-        public const int Stands = 5;
+        /// Le catalogue : vingt stands (demande de Loïc du 20 décembre : « une vingtaine, et à chaque fois 4 tirés au sort pour chaque partie
+        /// où il y a la fête foraine »). Les cinq premiers sont ceux du 19 décembre. L'écran joue le jeu d'après son id (Unity : CombatScreen.FairGames*.cs).
+        public const int Stands = 20;
         public const int Tir = 0, Queue = 1, Tape = 2, Train = 3, Glaces = 4;
-        public static readonly string[] Ids = { "tir", "queue", "tape", "train", "glaces" };
-        public static readonly string[] Names = { "Le Tir aux Yeux", "La Queue du Diable", "Tape-Diablotins", "Le Train fantôme", "Le Palais des Glaces" };
-        public static readonly string[] Skills = { "Carabine", "Adresse", "Rapidité", "Mémoire", "Coup d'œil" };
+        public static readonly string[] Ids =
+        {
+            "tir", "queue", "tape", "train", "glaces",
+            "peche", "chamboule", "bonneteau", "roue", "marteau",
+            "ascenseur", "bougies", "escargots", "ballons", "plateau",
+            "grandhuit", "cartes", "erreurs", "cornes", "pince"
+        };
+        public static readonly string[] Names =
+        {
+            "Le Tir aux Yeux", "La Queue du Diable", "Tape-Diablotins", "Le Train fantôme", "Le Palais des Glaces",
+            "La Pêche aux Âmes", "Le Chamboule-Têtes", "Le Bonneteau du Diable", "La Roue des Supplices", "Le Marteau du Bourreau",
+            "L'Ascenseur", "L'Anniversaire du Diable", "La Course des Escargots", "Les Ballons d'Anges", "Le Room-Service",
+            "Le Grand Huit", "La Diseuse", "La Chambre 145", "Le Lancer de Cornes", "La Pince"
+        };
+        public static readonly string[] Skills =
+        {
+            "Carabine", "Adresse", "Rapidité", "Mémoire", "Coup d'œil",
+            "Patience", "Lancer", "Suivi", "Réflexe", "Force",
+            "Mémoire", "Rapidité", "Endurance", "Fléchettes", "Équilibre",
+            "Réflexe", "Mémoire", "Coup d'œil", "Lancer", "Précision"
+        };
         /// La consigne de chaque stand, en une phrase (l'écran l'écrit avant de lancer le jeu).
         public static readonly string[] Rules =
         {
@@ -37,8 +58,26 @@ namespace Deck.Rules.Flow
             "Glisse l'anneau le long de sa queue, de la pointe au derrière. Ne la touche pas.",
             "Tape les diablotins. Pas la Taupe.",
             "Regarde bien qui passe dans le noir. À la sortie, le Diable t'interroge.",
-            "Bouge. Tes reflets te suivent. Un seul n'est pas toi : clique-le."
+            "Bouge. Tes reflets te suivent. Un seul n'est pas toi : clique-le.",
+            "Descends l'hameçon. Clique quand une âme mord. Pas la main.",
+            "6 balles. Fais tomber les têtes d'anges. Tout doit tomber.",
+            "La dent d'or est sous un gobelet. Suis-le des yeux.",
+            "Clique pour arrêter la roue sur la case d'or.",
+            "Frappe quand l'aiguille est dans le rouge. Fais sonner la cloche.",
+            "Retiens l'ordre des étages, puis appuie dans le même ordre.",
+            "Souffle les bougies avant qu'elles fondent. Elles se rallument.",
+            "Clique en rythme pour pousser ton escargot. Trop vite, il glisse.",
+            "10 fléchettes. Crève les ballons. Vise devant : ils montent.",
+            "Porte le plateau jusqu'au bout du couloir. Rien ne doit tomber.",
+            "Penche-toi à gauche ou à droite. Évite les mains.",
+            "Retourne les cartes deux par deux. Trouve les paires.",
+            "Sept choses ont changé dans la chambre. Trouve-les.",
+            "Tiens pour viser la force. Lâche. Le cerceau doit tomber sur une corne.",
+            "Place la pince, clique, elle descend. Attrape le plus beau lot."
         };
+        /// Combien de stands ouvrent à chaque fête, tirés au sort parmi le catalogue (4). Fixed (essais) : ces stands-là, dans cet ordre.
+        public int PerFair = 4;
+        public int[] Fixed;
 
         /// Faux : pas de fête foraine sur la carte (pour mesurer la partie sans elle : FOIRE=0 dans le Sim).
         public bool Open = true;
@@ -50,8 +89,8 @@ namespace Deck.Rules.Flow
         public int RetryPrice = 20, Retries = 2;
         /// Les lots du comptoir, en dents.
         public int GoldTeeth = 1, GoldPerTooth = 15, FioleTeeth = 3, CardTeeth = 5, RelicTeeth = 8;
-        /// Le Gros Lot : JackpotPerSeat dents par joueur à la table, gagnées ensemble (8 : un peu moins que l'argent partout).
-        public int JackpotPerSeat = 8;
+        /// Le Gros Lot : JackpotPerSeat dents par joueur à la table, gagnées ensemble (7 : un peu moins que l'argent partout, sur 4 stands).
+        public int JackpotPerSeat = 7;
         /// Les dents qui restent en partant sont rachetées en pièces (GoldPerTooth chacune).
         public bool CashOut = true;
         /// Le Champion du festival (demandes de Loïc du 19 déc.) : le plus haut score cumulé sur tous les stands (à égalité : le plus de dents, puis le
@@ -119,6 +158,8 @@ namespace Deck.Rules.Flow
         public bool canPact;                // je peux pactiser : l'anneau de commandement
         public int ringMoves;               // combien de déplacements l'anneau commande
         public string[] names = new string[0], skills = new string[0], rules = new string[0];
+        public string[] ids = new string[0];          // les stands ouverts à cette fête (tirés au sort), dans l'ordre des portes : l'écran choisit le jeu d'après l'id
+        public int[] stands = new int[0];             // leur place dans le catalogue (FairRules.Ids)
     }
 
     public sealed partial class ArcanaGame
@@ -246,12 +287,31 @@ namespace Deck.Rules.Flow
         private int FairTable => Enumerable.Range(0, N).Sum(FairEarned);
         public int FairJackpotAt => Fair.JackpotPerSeat * N;
 
+        /// Les stands ouverts à cette fête (indices dans le catalogue), dans l'ordre des portes de l'allée.
+        private int[] _fairStands = new int[0];
+        public int[] FairOpenStands => _fairStands.ToArray();
+
+        /// Tirer les stands de la fête : PerFair parmi le catalogue, sans doublon. Un tirage à part (graine de la partie et numéro de la visite) :
+        /// le reste de la partie ne change pas, qu'il y ait une fête ou non.
+        private int[] FairDraw()
+        {
+            if (Fair.Fixed != null && Fair.Fixed.Length > 0) return Fair.Fixed.Where(i => i >= 0 && i < FairRules.Stands).Distinct().ToArray();
+            var rng = new Rng(_seed * 977UL + (ulong)FairVisits * 7919UL + 31UL);
+            var pool = Enumerable.Range(0, FairRules.Stands).ToList();
+            var pick = new List<int>();
+            int n = Math.Max(1, Math.Min(Fair.PerFair, pool.Count));
+            while (pick.Count < n) { int k = (int)(rng.NextULong() % (ulong)pool.Count); pick.Add(pool[k]); pool.RemoveAt(k); }
+            return pick.ToArray();
+        }
+
         private void StartFair()
         {
             Phase = FlowPhase.Fair;
             FairVisits++;
-            _fairMedal = Enumerable.Range(0, N).Select(_ => Enumerable.Repeat(-1, FairRules.Stands).ToArray()).ToArray();
-            _fairScore = Enumerable.Range(0, N).Select(_ => new int[FairRules.Stands]).ToArray();
+            _fairStands = FairDraw();
+            int slots = _fairStands.Length;
+            _fairMedal = Enumerable.Range(0, N).Select(_ => Enumerable.Repeat(-1, slots).ToArray()).ToArray();
+            _fairScore = Enumerable.Range(0, N).Select(_ => new int[slots]).ToArray();
             _fairPlaying = Enumerable.Repeat(-1, N).ToArray();
             _fairSerial = new int[N]; _fairSpent = new int[N]; _fairRetries = new int[N];
             _fairLastStand = Enumerable.Repeat(-1, N).ToArray();
@@ -262,7 +322,7 @@ namespace Deck.Rules.Flow
             _fairJackCard = Enumerable.Repeat("", N).ToArray();
             _fairReady = new bool[N];
             _fairJackpot = false;
-            Say("foire", "La Fête foraine du Diable. Cinq stands. Ici, on paie en dents.", 0, -1, "foire");
+            Say("foire", "La Fête foraine du Diable. Quatre stands ce soir, tirés au sort. Ici, on paie en dents.", 0, -1, "foire");
             Narrate("foire");
         }
 
@@ -277,7 +337,7 @@ namespace Deck.Rules.Flow
                 case IntentKind.FairStart:
                     {
                         int s = it.a;
-                        if (_fairReady[p] || s < 0 || s >= FairRules.Stands) return false;
+                        if (_fairReady[p] || s < 0 || s >= _fairStands.Length) return false;
                         if (_fairPlaying[p] == s) return true;      // l'écran redemande le stand où je suis déjà (retour après coupure)
                         if (_fairPlaying[p] >= 0) return false;
                         if (_fairMedal[p][s] >= 0)
@@ -295,7 +355,7 @@ namespace Deck.Rules.Flow
                 case IntentKind.FairScore:
                     {
                         int s = it.a;
-                        if (s < 0 || s >= FairRules.Stands || _fairPlaying[p] != s) return false;
+                        if (s < 0 || s >= _fairStands.Length || _fairPlaying[p] != s) return false;
                         int score = Math.Max(0, Math.Min(100, it.b));
                         int medal = Fair.Medal(score), before = Math.Max(0, _fairMedal[p][s]);
                         int gain = Math.Max(0, medal - before);
@@ -306,7 +366,7 @@ namespace Deck.Rules.Flow
                         _fairResult[p]++;
                         FairTeeth += gain;
                         string[] what = { "rate tout", "décroche le bronze", "décroche l'argent", "décroche l'or" };
-                        Say("foire", NameOf(p) + " " + what[medal] + " : " + FairRules.Names[s] + ".", 0, -1, medal >= 3 ? "foire_or" : medal > 0 ? "foire_gain" : "foire_rate");
+                        Say("foire", NameOf(p) + " " + what[medal] + " : " + FairRules.Names[_fairStands[s]] + ".", 0, -1, medal >= 3 ? "foire_or" : medal > 0 ? "foire_gain" : "foire_rate");
                         FairJackpotCheck();
                         return true;
                     }
@@ -484,7 +544,11 @@ namespace Deck.Rules.Flow
             f.prizeId = _fairPrizeId[seat];
             f.prizeText = _fairPrizeText[seat];
             f.ready = _fairReady[seat];
-            f.names = FairRules.Names; f.skills = FairRules.Skills; f.rules = FairRules.Rules;
+            f.stands = _fairStands.ToArray();
+            f.ids = _fairStands.Select(i => FairRules.Ids[i]).ToArray();
+            f.names = _fairStands.Select(i => FairRules.Names[i]).ToArray();
+            f.skills = _fairStands.Select(i => FairRules.Skills[i]).ToArray();
+            f.rules = _fairStands.Select(i => FairRules.Rules[i]).ToArray();
         }
     }
 }

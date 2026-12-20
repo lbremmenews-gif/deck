@@ -14,13 +14,17 @@ namespace Deck.UI
     /// Les cinq jeux de la Fête foraine du Diable, vus par les yeux du héros : ses paupières s'ouvrent, son museau dépasse en bas, sa coiffe en haut,
     /// ses pattes tiennent la carabine, l'anneau, le maillet, la barre du wagon. Le Poisson voit tout à travers son bocal ; le Hibou tourne la tête ;
     /// la langue du Crapaud part vers le clic.
-    /// 0 Le Tir aux Yeux · 1 La Queue du Diable · 2 Tape-Diablotins · 3 Le Train fantôme · 4 Le Palais des Glaces.
+    /// tir Le Tir aux Yeux · queue La Queue du Diable · tape Tape-Diablotins · train Le Train fantôme · glaces Le Palais des Glaces.
+    /// Les quinze autres stands (une fête en tire 4 sur 20) : CombatScreen.FairGames2.cs. Le jeu se choisit d'après l'id de la porte (FairV.ids).
     /// L'état de chaque jeu vit dans des champs : l'écran peut être redessiné en plein jeu (un autre joueur gagne une médaille), le jeu continue.
     /// À la fin, l'écran envoie son score de 0 à 100 (FairScore) ; l'hôte donne la médaille et les dents (Rules/Flow/ArcanaGame.Fair.cs).
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private int _fairGame = -1, _fairSerialSeen = -1;
+        private int _fairGame = -1, _fairSerialSeen = -1;   // _fairGame : la porte où je joue (0 à 3, l'ordre de la fête)
+        private string _fairId = "";           // le jeu derrière cette porte (FairRules.Ids : tir, queue, …, pince)
+        private int _fairKind = -1;            // 0 à 4 : un des cinq premiers jeux (ce fichier) ; -1 : un des quinze autres (CombatScreen.FairGames2.cs)
+        private static readonly string[] FairFirstFive = { "tir", "queue", "tape", "train", "glaces" };
         private float _fairT0;                 // le « partez » (après le décompte)
         private bool _fairSent;
         private int _fairPoints;               // ce que le jeu en cours a marqué (son sens dépend du jeu)
@@ -32,6 +36,7 @@ namespace Deck.UI
 
         /// <summary>Tests : finir le jeu en cours avec ce score ; le score en cours ; une souris tenue par l'essai.</summary>
         public void DebugFairFinish(int score) { if (_fairGame >= 0) FairSend(score); }
+        public string DebugFairId => _fairId;
         public int DebugFairPoints => _fairPoints;
         public Vector2? DebugFairMouse;
         public bool DebugFairClickNow;
@@ -48,7 +53,7 @@ namespace Deck.UI
         private void FairReadMouse()
         {
             _fairClick = false;
-            if (DebugFairMouse.HasValue) { _fairMx = DebugFairMouse.Value.x; _fairMy = DebugFairMouse.Value.y; _fairClick = DebugFairClickNow; DebugFairClickNow = false; return; }
+            if (DebugFairMouse.HasValue) { _fairMx = DebugFairMouse.Value.x; _fairMy = DebugFairMouse.Value.y; _fairClick = DebugFairClickNow; DebugFairClickNow = false; _fairHeld = DebugFairHeld ?? false; return; }
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (mouse == null || _phase == null) return;
             Canvas cv = _phase.GetComponentInParent<Canvas>();
@@ -58,6 +63,7 @@ namespace Deck.UI
                 _fairMx = Mathf.Clamp(lp.x - _phase.rect.xMin, 0f, StageW); _fairMy = Mathf.Clamp(_phase.rect.yMax - lp.y, 0f, StageH);
             }
             _fairClick = mouse.leftButton.wasPressedThisFrame;
+            _fairHeld = DebugFairHeld ?? mouse.leftButton.isPressed;
         }
 
         private void DrawFairGame(PlayerView v, F.FlowView f)
@@ -68,18 +74,19 @@ namespace Deck.UI
                 _fairSerialSeen = a.serial; _fairGame = a.playing; _fairSent = false; _fairPoints = 0;
                 _fairT0 = Now + FairCountdown;
                 _fairRng = new System.Random(a.serial * 7919 + v.playerId * 131 + 17);
-                switch (_fairGame) { case 0: TirInit(); break; case 1: QueueInit(); break; case 2: TapeInit(); break; case 3: TrainInit(); break; default: GlaceInit(); break; }
+                _fairId = _fairGame >= 0 && _fairGame < a.ids.Length ? a.ids[_fairGame] : (_fairGame >= 0 && _fairGame < 5 ? FairFirstFive[_fairGame] : "tir");
+                _fairKind = Array.IndexOf(FairFirstFive, _fairId);
+                switch (_fairKind) { case 0: TirInit(); break; case 1: QueueInit(); break; case 2: TapeInit(); break; case 3: TrainInit(); break; case 4: GlaceInit(); break; default: Fair2Init(_fairId); break; }
                 Sfx.Play("foire_cloche", 0.8f);
             }
             string hero = FairHero();
-            string[] decor = { "foire_tir", "foire_queue", "foire_tape", "foire_train", "foire_glaces" };
             // la scène du jeu : tout ce qui est « le monde » ; le Hibou la penche en tournant la tête
             RectTransform world = UiKit.Rect("Monde du stand", _phase);
             PlaceTL(world, 0, 0, StageW, StageH);
-            if (!SceneBack(world, decor[Mathf.Clamp(_fairGame, 0, 4)])) FairBox(world, 0, 0, StageW, StageH, new Color(0.08f, 0.05f, 0.09f, 1f));
+            if (!SceneBack(world, "foire_" + _fairId)) FairBox(world, 0, 0, StageW, StageH, new Color(0.08f, 0.05f, 0.09f, 1f));
             // le premier rappel de chaque image : lire la main
             _mapAnim.Add((now, st) => FairReadMouse());
-            switch (_fairGame) { case 0: TirBuild(world, hero); break; case 1: QueueBuild(world, hero); break; case 2: TapeBuild(world, hero); break; case 3: TrainBuild(world, hero); break; default: GlaceBuild(world, hero); break; }
+            switch (_fairKind) { case 0: TirBuild(world, hero); break; case 1: QueueBuild(world, hero); break; case 2: TapeBuild(world, hero); break; case 3: TrainBuild(world, hero); break; case 4: GlaceBuild(world, hero); break; default: Fair2Build(world, hero, _fairId); break; }
             FairFirstPerson(world, hero);
             FairHud(a);
         }
@@ -87,7 +94,7 @@ namespace Deck.UI
         /// <summary>Ce qui fait « je suis dans sa tête » : le museau en bas, la coiffe en haut, le bocal du Poisson, les paupières qui s'ouvrent, la tête qui respire.</summary>
         private void FairFirstPerson(RectTransform world, string hero)
         {
-            Image nose = _fairGame == 3 ? null : ToyPiece(_phase, "foire_museau_" + hero, 660, 900, 600, 200, 0.5f, 1f);
+            Image nose = _fairId == "train" || _fairId == "grandhuit" ? null : ToyPiece(_phase, "foire_museau_" + hero, 660, 900, 600, 200, 0.5f, 1f);
             if (nose != null && world != null) nose.transform.SetSiblingIndex(world.GetSiblingIndex() + 1);   // sous les pattes et ce qu'elles tiennent
             Image hat = ToyPiece(_phase, "foire_coiffe_" + hero, 0, -6, 1920, 220, 0.5f, 0f);
             Image bowl = hero == "poisson" ? ToyPiece(_phase, "foire_bocal", 0, 0, 1920, 1080) : null;
@@ -146,7 +153,7 @@ namespace Deck.UI
             TextMeshProUGUI right = FairTxt(_phase, "", 1400, 1020, 460, 48, 32, UiKit.Cream, true, TextAlignmentOptions.MidlineRight);
             TextMeshProUGUI count = FairTxt(_phase, "", 660, 380, 600, 220, 190, UiKit.Cream);
             TextMeshProUGUI rule = FairTxt(_phase, _fairGame < a.rules.Length ? a.rules[_fairGame] : "", 360, 620, 1200, 90, 30, UiKit.Cream, false);
-            float t0 = _fairT0; int game = _fairGame; int last = -1;
+            float t0 = _fairT0; int game = _fairKind; string id = _fairId; int last = -1;
             _mapAnim.Add((now, st) =>
             {
                 if (left == null) return;
@@ -159,7 +166,7 @@ namespace Deck.UI
                     if (n != last) { last = n; Sfx.Play("foire_tic", 0.7f, 1f + 0.12f * (3 - n)); }
                 }
                 else { if (count.text.Length > 0) { count.text = ""; Sfx.Play("foire_partez", 0.8f); } rule.alpha = Mathf.Clamp01(1f - t * 0.8f); }
-                left.text = FairHudLeft(game); right.text = _fairSent ? "…" : FairHudRight(game, Mathf.Max(0f, t));
+                left.text = game >= 0 ? FairHudLeft(game) : Fair2HudLeft(id); right.text = _fairSent ? "…" : game >= 0 ? FairHudRight(game, Mathf.Max(0f, t)) : Fair2HudRight(id, Mathf.Max(0f, t));
             });
         }
 

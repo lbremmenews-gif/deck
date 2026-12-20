@@ -22,7 +22,7 @@ namespace Deck.Rules.Flow
         /// Le Bagage : tout au début de la partie, après le tirage du possédé et avant le premier chemin. Chacun choisit un bonus
         /// de départ parmi ceux qu'on lui propose (view.bag), en même temps ; le choix devient public une fois fait.
         Bag = 10,
-        /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : cinq stands, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
+        /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : quatre stands tirés au sort parmi vingt, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
         Fair = 11
     }
 

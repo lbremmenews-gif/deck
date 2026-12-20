@@ -80,6 +80,25 @@ S['foire_bouh'] = env(filtre(glisse(210, 150, 0.9, (1, 0.5, 0.3)) * (1 + 0.5 * n
 S['foire_miroir'] = pose(0.9, [(0.0, env(filtre(bruit(0.05, 10), 1500, 12000) * decay(0.05, 0.01)), 1.0)]
                               + [(0.03 + k * 0.05, ton(f, 0.4, 0.07), 0.3) for k, f in enumerate((3100, 4200, 2700, 5100, 3600, 4700))])
 
+# ---- les quinze stands du 20 décembre
+S['foire_plouf'] = pose(0.8, [(0.0, env(filtre(bruit(0.35, 20), 150, 2200) * decay(0.35, 0.09)), 1.0), (0.02, env(glisse(700, 180, 0.18)), 0.4),
+                              (0.15, env(filtre(bruit(0.4, 21), 1500, 6000) * decay(0.4, 0.1)), 0.25)])
+S['foire_ferraille'] = pose(0.9, [(k * 0.06, env(filtre(bruit(0.25, 22 + k), 800, 9000) * decay(0.25, 0.05)), 0.8 - k * 0.12) for k in range(5)]
+                                 + [(0.0, ton(1250, 0.6, 0.12, (1, 0.6, 0.4)), 0.25), (0.08, ton(1710, 0.5, 0.1), 0.2)])
+S['foire_lancer'] = env(filtre(bruit(0.25, 30), 400, 3000) * np.linspace(0.2, 1, int(0.25 * SR)), 0.02, 0.06)
+S['foire_gobelet'] = pose(0.4, [(0.0, env(ton(330, 0.3, 0.06, (1, 0.7, 0.5, 0.2))), 0.8), (0.0, env(filtre(bruit(0.05, 31), 500, 5000) * decay(0.05, 0.01)), 0.5)])
+S['foire_roue_clic'] = env(ton(2200, 0.04, 0.008, (1, 0.5)) + filtre(bruit(0.04, 32), 1500, 8000) * decay(0.04, 0.006) * 0.6, 0.001, 0.01)
+S['foire_cloche_force'] = pose(2.2, [(0.0, cloche(440, 2.0, 0.7), 1.0), (0.0, cloche(660, 1.6, 0.5), 0.5), (0.0, env(filtre(bruit(0.04, 33), 1500, 9000)), 0.4)])
+S['foire_bouton'] = pose(0.7, [(0.0, cloche(1175, 0.6, 0.22), 0.8)])
+S['foire_souffle'] = env(filtre(bruit(0.4, 34), 300, 2500) * np.sin(np.pi * t(0.4) / 0.4), 0.03, 0.1)
+S['foire_pop'] = pose(0.4, [(0.0, env(filtre(bruit(0.03, 35), 200, 9000) * decay(0.03, 0.006)), 1.0), (0.01, env(glisse(400, 120, 0.08)), 0.5)])
+S['foire_verre'] = pose(1.0, [(0.0, env(filtre(bruit(0.06, 36), 2000, 12000) * decay(0.06, 0.012)), 1.0)]
+                             + [(0.02 + k * 0.04, ton(f, 0.35, 0.05), 0.3) for k, f in enumerate((3500, 4600, 2900, 5300, 3900, 6100, 3300))])
+S['foire_vent'] = env(filtre(bruit(0.7, 37), 200, 1500) * np.sin(np.pi * t(0.7) / 0.7), 0.05, 0.2)
+S['foire_carte'] = env(filtre(bruit(0.07, 38), 1200, 7000) * decay(0.07, 0.02), 0.002, 0.03)
+S['foire_pince'] = pose(1.0, [(0.0, env(ton(110, 0.9, None, (1, 0.6, 0.5, 0.4, 0.3)) * (1 + 0.3 * np.sin(2 * np.pi * 30 * t(0.9))), 0.05, 0.1), 0.6)])
+S['foire_glisse'] = env(glisse(300, 120, 0.3, (1, 0.5)), 0.01, 0.1)
+
 
 def valse():
     """La musique de la foire : une valse d'orgue de Barbarie en mineur, 16 mesures, un peu fausse, qui boucle."""
