@@ -67,7 +67,7 @@ Shader "Deck/UI/LivreRayons"
                 // plus fort en haut, s'éteint avant le sol des cartes ; rien hors de l'éventail
                 float fall = smoothstep(0.92, 0.25, (1.0 - i.uv.y)) ;
                 float inside = 1.0 - smoothstep(0.45, 0.6, abs(a));
-                float alpha = saturate(sum) * fall * inside * i.color.a * 0.28;
+                float alpha = saturate(sum) * fall * inside * i.color.a * 0.36;
                 return fixed4(_Gold.rgb, alpha);
             }
             ENDCG
