@@ -97,8 +97,14 @@ namespace Deck.UI
             GameObject go = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
             go.name = "Ton nom";
             go.transform.SetParent(_nameHolder, false);
-            Image bg = go.GetComponent<Image>(); bg.sprite = null; bg.color = new Color(0.97f, 0.94f, 0.86f, 1f);
-            UiKit.InkOutline(go, 2f);
+            Image bg = go.GetComponent<Image>(); bg.sprite = null;
+            // 20 décembre (polir) : une ligne d'écriture sur la feuille plutôt qu'une boîte blanche cernée : papier à peine plus clair,
+            // un trait d'encre dessous (le champ garde son fond pour recevoir les clics)
+            bg.color = new Color(1f, 0.98f, 0.92f, 0.35f);
+            Image rule = new GameObject("Ligne d'écriture", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            rule.transform.SetParent(go.transform, false); rule.raycastTarget = false; rule.color = UiKit.Ink;
+            RectTransform rr = rule.rectTransform; rr.anchorMin = new Vector2(0f, 0f); rr.anchorMax = new Vector2(1f, 0f); rr.pivot = new Vector2(0.5f, 0f);
+            rr.offsetMin = new Vector2(0f, 0f); rr.offsetMax = new Vector2(0f, 2.5f);
             TMP_InputField f = go.GetComponent<TMP_InputField>();
             _nameField = f;
             f.characterLimit = 14;
@@ -158,8 +164,12 @@ namespace Deck.UI
 
         private void DrawTableInfo()
         {
-            Image paper = Img(_page, "panneau_chemin", "Table");
-            PlaceTL(paper.rectTransform, 30, 24, 420, 92 + 44 * Mathf.Max(1, _tableSeats.Count) + 16 + 78);
+            // 20 décembre (polir) : le billet de papier dessiné (neuf tranches) plutôt que l'ancien panneau
+            bool billet = _art != null && _art.Ui("billet_papier") != null;
+            Image paper = Img(_page, billet ? "billet_papier" : "panneau_chemin", "Table");
+            float ph = 92 + 44 * Mathf.Max(1, _tableSeats.Count) + 16 + 78;
+            if (billet) { paper.type = Image.Type.Sliced; PlaceTL(paper.rectTransform, 22, 16, 436, ph + 18); }
+            else PlaceTL(paper.rectTransform, 30, 24, 420, ph);
             if (paper.sprite == null) paper.color = UiKit.Cream;
             TextMeshProUGUI k = Txt(_page, "TABLE", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(k.rectTransform, 58, 40, 120, 30);
