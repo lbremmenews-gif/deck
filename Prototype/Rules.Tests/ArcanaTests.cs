@@ -489,6 +489,15 @@ namespace Deck.Rules.Tests
             Assert.False(run.Party[1].Possessed);
             Assert.True(run.Party[r.NewPossessed].Possessed);
             Assert.Equal(1, run.Exorcisms);
+            // chacun des autres reçoit une relique puissante, une insigne que personne d'autre ne porte (Loïc, 20 décembre) ; le délivré, rien
+            Assert.Equal(new[] { 0, 2, 3 }, r.Relics.Keys.OrderBy(k => k));
+            Assert.Empty(run.Party[1].Relics);
+            foreach (var kv in r.Relics)
+            {
+                Assert.True(Cat.Relics[kv.Value].Insigne);
+                Assert.Contains(kv.Value, run.Party[kv.Key].Relics);
+            }
+            Assert.Equal(3, r.Relics.Values.Distinct().Count());
         }
 
         [Fact]

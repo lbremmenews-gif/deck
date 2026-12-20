@@ -47,7 +47,7 @@ namespace Deck.Rules.Arcana
                 for (int i = 0; i < Party.Count; i++)
                 {
                     if (i == d) continue;
-                    string rel = JudgeRelic(i);
+                    string rel = UnmaskRelic(i);
                     if (rel == null) { Party[i].Gold += b.JudgeGold; o.JudgeGold[i] = b.JudgeGold; o.Lines.Add(Party[i].Name + " ne trouve rien à sa taille : " + b.JudgeGold + " pièces à la place."); continue; }
                     GiveRelic(i, rel);
                     o.JudgeRelics[i] = rel;
@@ -73,6 +73,28 @@ namespace Deck.Rules.Arcana
             o.Stamp = "INNOCENT"; o.Verdict = "Ce n'était pas la bonne âme.";
             o.JudgeCard = "opprobre";
             o.Short = new List<string> { up + " Quelque part, quelqu'un se retient de rire." };
+        }
+
+        /// Le possédé démasqué (tribunal, Jugement) : chacun des autres reçoit une relique PUISSANTE (Loïc, 20 décembre : « quand un traître
+        /// est dévoilé lors d'un tribunal par exemple, il faut qu'une puissante relique soit donnée aux autres joueurs »). Une insigne,
+        /// celles qui ne sortent qu'après un boss, que personne ne porte ; s'il n'y en a plus, une ordinaire ; sinon null (des pièces à la place).
+        public string UnmaskRelic(int player)
+        {
+            List<Relic> pool = Catalog.Relics.Values.Where(r => r.Insigne && !r.Louche && !r.Trophy && CanUse(player, r) && !Party.Any(p => p.Relics.Contains(r.Id))).OrderBy(r => r.Id).ToList();
+            return pool.Count > 0 ? pool[Rng.Next(pool.Count)].Id : JudgeRelic(player);
+        }
+
+        /// Donne à chacun, sauf au délivré, sa relique de démasquage (UnmaskRelic), ou JudgeGold pièces s'il n'y a plus rien à sa taille.
+        public void GiveUnmaskRelics(int freed, Dictionary<int, string> relics, Dictionary<int, int> gold)
+        {
+            for (int i = 0; i < Party.Count; i++)
+            {
+                if (i == freed) continue;
+                string rel = UnmaskRelic(i);
+                if (rel == null) { Party[i].Gold += Catalog.Balance.JudgeGold; gold[i] = Catalog.Balance.JudgeGold; continue; }
+                GiveRelic(i, rel);
+                relics[i] = rel;
+            }
         }
 
         /// Une relique ordinaire, jamais portée, que ce joueur peut utiliser (null s'il n'y en a plus).

@@ -1562,6 +1562,9 @@ namespace Deck.Rules.Flow
             else if (r.WasPossessed)
             {
                 lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech : délivrance. La table souffle et se soigne.");
+                foreach (KeyValuePair<int, string> kv in r.Relics)
+                    if (Cat.Relics.TryGetValue(kv.Value, out Relic gift)) lines.Add(Run.Party[kv.Key].Name + " reçoit « " + gift.Name + " ». " + gift.Text);
+                foreach (KeyValuePair<int, int> kv in r.Gold) lines.Add(Run.Party[kv.Key].Name + " ne trouve rien à sa taille : " + kv.Value + " pièces à la place.");
                 if (EyesOn) lines.Add(ArcanaRun.BurstLine(Run.LastBurst));
                 lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
@@ -1593,7 +1596,12 @@ namespace Deck.Rules.Flow
             else if (r.WasPossessed)
             {
                 c.focus = r.Accused; c.stamp = "DÉLIVRÉ"; c.verdict = "C'était la bonne âme.";
-                c.rest.Add("Délivrance. La table souffle et se soigne.");
+                // la relique puissante de chacun des autres, en images sous les cartes (Loïc, 20 décembre)
+                foreach (KeyValuePair<int, string> kv in r.Relics)
+                    if (Cat.Relics.TryGetValue(kv.Value, out Relic gift)) c.gifts.Add(new GiftV { player = kv.Key, kind = "relique", id = gift.Id, name = gift.Name, text = gift.Text });
+                foreach (KeyValuePair<int, int> kv in r.Gold) c.gifts.Add(new GiftV { player = kv.Key, kind = "or", name = kv.Value + " pièces", text = "Rien à sa taille." });
+                c.gifts.Sort((a, b) => a.player.CompareTo(b.player));
+                c.rest.Add("Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.");
                 if (EyesOn) c.rest.Add(ArcanaRun.BurstLine(Run.LastBurst));
                 c.rest.Add("Mais Melchisédech est entré dans une autre âme.");
             }

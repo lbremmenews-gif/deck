@@ -616,6 +616,7 @@ namespace Deck.Rules.Arcana
                 Reign = 0;
                 Party[Possessed].VoiceDelta = 0;
                 for (int i = 0; i < Party.Count; i++) Rest(i);
+                GiveUnmaskRelics(Possessed, r.Relics, r.Gold);   // une relique puissante pour chacun des autres (Loïc, 20 décembre)
                 Possessed = r.NewPossessed; Possessions++;
                 for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
                 if (Fez >= 0 && Fez == Possessed) { r.WhisperTo = Fez; r.Whisper = Catalog.Balance.FezMovedLine; }
