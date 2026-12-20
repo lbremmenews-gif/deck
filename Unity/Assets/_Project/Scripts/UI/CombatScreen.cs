@@ -389,6 +389,17 @@ namespace Deck.UI
             _endRt = _endImg.rectTransform;
             _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
             _endT.enableAutoSizing = true; _endT.fontSizeMin = 14; _endT.fontSizeMax = 22; _endT.characterSpacing = 6f;
+            // la touche du clavier, en petit sur le coin du bouton (CombatScreen.Keys.cs) : une étiquette crème cernée d'encre
+            if (KeysOn)
+            {
+                RectTransform cap = UiKit.Rect("Touche E", _endRt);
+                cap.anchorMin = cap.anchorMax = new Vector2(1f, 1f); cap.pivot = new Vector2(0.5f, 0.5f);
+                cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(-14f, -10f);
+                Image capBg = cap.gameObject.AddComponent<Image>(); capBg.color = UiKit.Cream; capBg.raycastTarget = false;
+                UiKit.InkOutline(cap.gameObject, 2f);
+                TextMeshProUGUI capT = Txt(cap, "E", 15, UiKit.Ink, true);
+                UiKit.Stretch(capT.rectTransform);
+            }
             BuildExhaustAndVeil();
         }
 
@@ -1630,6 +1641,7 @@ namespace Deck.UI
             bool held = !sim && mouse != null && mouse.leftButton.isPressed;
             bool cancel = !sim && mouse != null && mouse.rightButton.wasPressedThisFrame; // Échap est géré par EscapeKey (menu)
             Vector2 m = MouseMock();
+            if (HandleKeys(sim)) return;   // le clavier : 1 à 0 pour une carte, E pour finir le tour (CombatScreen.Keys.cs)
             if (_fioleAim >= 0) { HandleFioleAim(down, cancel, m); return; }
 
             if (_popupOpen) { if (cancel) ClosePopup(); return; }

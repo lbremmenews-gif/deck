@@ -188,6 +188,7 @@ namespace Deck.UI
         {
             if (p == Page.Title && _hasBook && !_bookOpen) p = Page.Cover; // le Livre est fermé : on est devant sa couverture
             if (p == Page.Settings && _current != Page.Settings) _settingsFrom = _current;
+            _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
             _words.Clear(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _okTab = null; _randomTile = null;
@@ -488,58 +489,93 @@ namespace Deck.UI
 
         private void DrawSettings()
         {
-            RectTransform panel = UiKit.Rect("Réglages", _page);
-            Place(panel, 960, 540, 760, 640);
-            Image bg = Img(panel, null, "Fond"); Stretch(bg.rectTransform); bg.color = UiKit.Cream;
-            UiKit.InkOutline(bg.gameObject, 5f);
-            TextMeshProUGUI title = Txt(panel, "RÉGLAGES", 34, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Local(title.rectTransform, 0, -260, 600, 50);
-            // musique et bruitages (l'ambiance suit les bruitages) ; plus de curseur VOIX : le Lecteur s'écrit, il ne parle pas (« zap les voix »)
-            string[] names = { "MUSIQUE", "BRUITAGES" };
-            int[] whichOf = { 0, 2 };
-            for (int i = 0; i < 2; i++)
+            // la même feuille que les notes de mise à jour (Sheet, TitleMenu.Notes.cs) ; refaite le 20 décembre (Loïc : « des plus beaux menus,
+            // de la qualité de vie ») : une ligne par réglage, le nom à gauche, ses choix à droite, un filet entre les lignes
+            RectTransform panel = Sheet("Réglages", "feuille_avis", 960f, 540f, 900f, 700f);
+            TextMeshProUGUI title = Txt(panel, "RÉGLAGES", 36, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
+            Local(title.rectTransform, 0, -286, 600, 50);
+            Image rule = Img(panel, "notes_filet", "Filet");
+            if (rule.sprite != null) Local(rule.rectTransform, 0, -240, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -240, 760, 3); }
+            float y0 = -184f, step = 70f;
+            int row = 0;
+            float RowY() => y0 + step * row;
+            void Label(string name, string hint)
             {
-                int which = whichOf[i];
-                float y = -130 + i * 110;
-                TextMeshProUGUI l = Txt(panel, names[i], 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                Local(l.rectTransform, -200, y, 260, 40);
-                float v = SoundSettings.Get(which);
-                for (int s = 1; s <= 10; s++)
+                float y = RowY();
+                TextMeshProUGUI l = Txt(panel, name, 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
+                Local(l.rectTransform, -215, y - (hint != null ? 9 : 0), 330, 30);
+                if (hint != null)
                 {
-                    int step = s;
-                    Image cell = Img(panel, null, "Cran " + s);
-                    cell.color = s <= Mathf.RoundToInt(v * 10f) ? UiKit.Red : new Color(0.86f, 0.82f, 0.72f);
-                    Local(cell.rectTransform, -10 + s * 28, y, 22, 32);
-                    Clickable(cell, () => { SoundSettings.Set(which, step / 10f); if (which == 2) Sfx.Play("clic"); Show(Page.Settings); });
+                    TextMeshProUGUI h = Txt(panel, hint, 14, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+                    h.fontStyle = FontStyles.Italic;
+                    Local(h.rectTransform, -215, y + 14, 330, 20);
+                }
+                if (row > 0)
+                {
+                    Image sep = Img(panel, "notes_trait", "Trait");
+                    if (sep.sprite == null) sep.color = UiKit.Ink;
+                    sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.35f);
+                    Local(sep.rectTransform, 0, y - step * 0.5f, 760, sep.sprite != null ? 6 : 1);
                 }
             }
-            TextMeshProUGUI vo = Txt(panel, "LE LECTEUR", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            Local(vo.rectTransform, -200, 90, 260, 40);
-            string[] freq = { "JAMAIS", "PARFOIS", "SOUVENT" };
-            for (int f = 0; f < 3; f++)
+            void Choices(string[] names, int lit, Action<int> pick, params float[] widths)
             {
-                int k = f;
-                Image b = Img(panel, SoundSettings.ReaderFrequency == f ? "onglet_jaune" : "onglet_creme", freq[f]);
-                Local(b.rectTransform, 30 + f * 130, 90, 120, 48);
-                TextMeshProUGUI bt = Txt(b.transform, freq[f], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
-                Clickable(b, () => { SoundSettings.ReaderFrequency = k; Show(Page.Settings); });
+                float y = RowY(), x = -30f;
+                for (int i = 0; i < names.Length; i++)
+                {
+                    int k = i;
+                    float w = widths.Length > i ? widths[i] : 120f;
+                    Image b = Img(panel, i == lit ? "onglet_jaune" : "onglet_creme", names[i]);
+                    Local(b.rectTransform, x + w * 0.5f, y, w, 46);
+                    x += w + 10f;
+                    TextMeshProUGUI bt = Txt(b.transform, names[i], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
+                    Clickable(b, () => { pick(k); Sfx.Play("clic"); Show(Page.Settings); });
+                }
             }
+
+            // musique et bruitages (l'ambiance suit les bruitages) : dix crans, cernés d'encre ; plus de curseur VOIX (« zap les voix »)
+            string[] names = { "MUSIQUE", "BRUITAGES" };
+            int[] whichOf = { 0, 2 };
+            for (int i = 0; i < 2; i++, row++)
+            {
+                int which = whichOf[i];
+                Label(names[i], null);
+                float v = SoundSettings.Get(which), y = RowY();
+                int on = Mathf.RoundToInt(v * 10f);
+                for (int st = 1; st <= 10; st++)
+                {
+                    int stepN = st;
+                    Image cell = Img(panel, null, "Cran " + st);
+                    cell.color = st <= on ? UiKit.Red : new Color(0.86f, 0.82f, 0.72f);
+                    UiKit.InkOutline(cell.gameObject, 1.5f);
+                    float hgt = 16f + st * 2.2f;   // des crans qui montent, comme un vrai bouton de volume
+                    Local(cell.rectTransform, -6 + st * 30, y + (38f - hgt) * 0.5f - 4f, 22, hgt);
+                    Clickable(cell, () => { SoundSettings.Set(which, stepN / 10f); if (which == 2) Sfx.Play("clic"); Show(Page.Settings); });
+                }
+                TextMeshProUGUI pc = Txt(panel, on * 10 + " %", 15, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+                Local(pc.rectTransform, 362, y, 80, 30);
+            }
+            Label("LE LECTEUR", "le narrateur, écrit en haut");
+            Choices(new[] { "JAMAIS", "PARFOIS", "SOUVENT" }, SoundSettings.ReaderFrequency, k => SoundSettings.ReaderFrequency = k);
+            row++;
             // Salem guide le premier joueur : oui, non, tout redire (le même réglage que dans le menu Échap)
-            TextMeshProUGUI sg = Txt(panel, "CONSEILS DE SALEM", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            Local(sg.rectTransform, -200, 152, 260, 40);
-            string[] sgNames = { "OUI", "NON", "TOUT REDIRE" };
-            float[] sgX = { 15f, 110f, 250f }, sgW = { 90f, 90f, 170f };
-            for (int g = 0; g < 3; g++)
+            Label("CONSEILS DE SALEM", "les bulles du chat");
+            Choices(new[] { "OUI", "NON", "TOUT REDIRE" }, SalemGuide.Wanted ? 0 : 1, k => { if (k == 0) SalemGuide.Wanted = true; else if (k == 1) SalemGuide.Wanted = false; else SalemGuide.Restart(); }, 110f, 110f, 170f);
+            row++;
+            Label("CLAVIER EN COMBAT", "1 à 0 : une carte · E : fin du tour");
+            Choices(new[] { "OUI", "NON" }, CombatScreen.KeysOn ? 0 : 1, k => CombatScreen.KeysOn = k == 0);
+            row++;
+            bool full = Screen.fullScreenMode != FullScreenMode.Windowed;
+            Label("AFFICHAGE", "aussi Alt + Entrée");
+            Choices(new[] { "PLEIN ÉCRAN", "FENÊTRE" }, full ? 0 : 1, k =>
             {
-                int k = g;
-                bool lit = g == 0 ? SalemGuide.Wanted : g == 1 && !SalemGuide.Wanted;
-                Image b = Img(panel, lit ? "onglet_jaune" : "onglet_creme", sgNames[g]);
-                Local(b.rectTransform, sgX[g], 152, sgW[g], 48);
-                TextMeshProUGUI bt = Txt(b.transform, sgNames[g], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
-                Clickable(b, () => { if (k == 0) SalemGuide.Wanted = true; else if (k == 1) SalemGuide.Wanted = false; else SalemGuide.Restart(); Sfx.Play("clic"); Show(Page.Settings); });
-            }
+                if (k == 0) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+                else Screen.SetResolution(Mathf.RoundToInt(Display.main.systemWidth * 0.75f), Mathf.RoundToInt(Display.main.systemHeight * 0.75f), FullScreenMode.Windowed);
+            }, 160f, 140f);
+            row++;
+
             Image ret = Img(panel, "bouton_creme", "Retour");
-            Local(ret.rectTransform, 0, 232, 300, 70);
+            Local(ret.rectTransform, 0, 290, 280, 66);
             TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
             Clickable(ret, Back);
         }
@@ -797,7 +833,7 @@ namespace Deck.UI
                     break;
                 }
             }
-            if (_current == Page.Notes) TickNotes(m, kb); else if (_current == Page.Discord) TickSheet();
+            if (_current == Page.Notes) TickNotes(m, kb); else if (_current == Page.Discord || _current == Page.Settings) TickSheet();
             if (_current == Page.Discord && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseDiscord();
             else if (_current == Page.Notes && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseNotes();
             // Lavis : fondu de 0,25 s quand on change de héros.
