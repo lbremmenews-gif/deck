@@ -1223,8 +1223,12 @@ namespace Deck.UI
             // (fil Polir, f79c415 : E repose d'abord la carte visée, puis finit le tour)
             Debug.Log("[CLIC] lot PO : avant E, visée en cours : " + Screen.DebugAimingCard);
             Screen.DebugLastKey = "";
+            int calls0 = Screen.DebugEndTurnCalls, round0 = View(me).round;
             yield return Key(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(0.5f); Settle();
-            Check(Screen.DebugLastKey == "E : fin du tour" && (View(me).endedTurn || View(me).phase != "Combat" || View(me).over), "lot PO : E finit le tour (« " + Screen.DebugLastKey + " »)");
+            // revue16 : les robots finissent aussitôt, les anges jouent et un nouveau tour commence : « endedTurn » est déjà retombé
+            bool ended = View(me).endedTurn || View(me).round != round0 || View(me).phase != "Combat" || View(me).over;
+            Check(Screen.DebugLastKey == "E : fin du tour" && Screen.DebugEndTurnCalls == calls0 + 1 && ended,
+                "lot PO : E finit le tour, une seule fois (« " + Screen.DebugLastKey + " », appels " + (Screen.DebugEndTurnCalls - calls0) + ", tour " + round0 + " → " + View(me).round + ")");
             CombatScreen.KeysOn = keysWere;
             yield return new WaitForSecondsRealtime(1.0f);
         }
