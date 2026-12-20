@@ -43,13 +43,13 @@ namespace Deck.Rules.Arcana
             Card(c, K, PC, "bulles", "chapelet", "Chapelet de Bulles", 2, P, Aim.None, "Souffle 3 bulles de {0}, chacune sur un ange au hasard.", Bub(7, 0, 3, Sel.RandomEnemy));
             Power(c, K, R, "bulles", "gros_poumons", "Gros Poumons", 1, "Chacune de tes bulles vaut {p} de plus.", PassiveKind.BubbleGrow, 3);
             Card(c, K, R, "bulles", "bulle_geante", "Bulle Géante", 2, P, Aim.None, "Souffle une bulle de {0} : elle éclatera sur TOUS les anges.", Bub(15, 2));
-            Power(c, K, L, "bulles", "maree_montante", "Marée Montante", 2, "Au début de ton tour : souffle une bulle de {p} sur un ange au hasard.", PassiveKind.TurnBubble, 8);
+            Power(c, K, L, "bulles", "maree_montante", "Marée Montante", 2, "Au début de ton tour, souffle une bulle de {p} sur un ange au hasard.", PassiveKind.TurnBubble, 8);
             Power(c, K, MY, "bulles", "l_etoile", "XVII · L'Étoile", 3, "Tes bulles éclatent deux fois.", PassiveKind.BubbleTwice, 1, true);
 
             // --- Glissant : le prochain coup d'ange est esquivé, quel que soit sa force. Il ne tombe pas à la fin du tour ---
             Card(c, K, C1, "glisse", "glissade", "Glissade", 1, P, Aim.None, "Glissant 1. Pioche {1}.", Slip(1), Draw(1));
             Card(c, K, C1, "glisse", "entre_deux_eaux", "Entre Deux Eaux", 1, P, Aim.None, "{0} Armure, +4 par Glissant.", new Fx { Op = Op.Armor, Amount = 5, Sel = Sel.Self, Scale = Scale.Slip, Per = 4 });
-            Card(c, K, C1, "glisse", "queue_de_poisson", "Queue de Poisson", 1, A, Aim.Enemy, "{0} dégâts. Si personne d'autre n'a encore joué ce tour : Glissant 1.", Dmg(7), First(Slip(1))).Accord = true;
+            Card(c, K, C1, "glisse", "queue_de_poisson", "Queue de Poisson", 1, A, Aim.Enemy, "{0} dégâts. Si personne d'autre n'a encore joué ce tour, deviens Glissant 1.", Dmg(7), First(Slip(1))).Accord = true;
             Card(c, K, PC, "glisse", "savonnette", "Savonnette", 1, P, Aim.Other, "Un allié devient Glissant {0}.", Slip(1, Sel.Target, true)).Accord = true;
             Card(c, K, PC, "glisse", "anguille", "L'Anguille", 2, A, Aim.Enemy, "{0} dégâts. Glissant 1.", Dmg(12), Slip(1));
             // Complément : cartes pont entre les trois styles, et de quoi garnir les paquets.
@@ -61,7 +61,7 @@ namespace Deck.Rules.Arcana
             Power(c, K, PC, "glisse", "peau_visqueuse", "Peau Visqueuse", 1, "Chaque coup que tu esquives souffle une bulle de {p} sur l'ange qui a frappé.", PassiveKind.SlipBubble, 8).Archetype2 = "bulles";
             ArcanaCard bp = Card(c, K, R, "glisse", "banc_de_poissons", "Banc de Poissons", 2, P, Aim.None, "TOUS les héros deviennent Glissant 1. Mue.", Slip(1, Sel.AllHeroes));
             bp.Exhaust = true; bp.Accord = true; bp.UpCost = true;
-            Power(c, K, L, "glisse", "insaisissable", "Insaisissable", 2, "Au début de ton tour, si tu n'es pas Glissant : Glissant 1.", PassiveKind.TurnSlip, 1, true);
+            Power(c, K, L, "glisse", "insaisissable", "Insaisissable", 2, "Au début de ton tour, si tu n'es pas Glissant, deviens Glissant 1.", PassiveKind.TurnSlip, 1, true);
 
             // --- La Pêche : sa défausse est un vivier, il y reprend ses meilleures cartes ---
             Card(c, K, C1, "peche", "appat", "Appât", 0, P, Aim.None, "Pioche {0}. Défausse 1.", Draw(2), F(Op.DiscardPick, 1)).UpCost = false;
@@ -70,7 +70,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, PC, "peche", "fond_de_l_eau", "Le Fond de l'Eau", 1, A, Aim.Enemy, "{0} dégâts, +1 par carte dans ta défausse.", DmgS(5, Scale.DiscardPile, 1));
             Card(c, K, PC, "peche", "poisson_volant", "Poisson Volant", 1, A, Aim.None, "Ruse. {0} dégâts à TOUS les ennemis.", Dmg(8, 1, Sel.AllEnemies)).Sly = true;
             Card(c, K, R, "peche", "belle_prise", "Belle Prise", 1, P, Aim.None, "Repêche les {0} cartes les plus chères de ta défausse : elles coûtent 0 ce tour. Mue.", Fish(2, 0, true, true)).Exhaust = true;
-            Power(c, K, R, "peche", "maree_basse", "Marée Basse", 1, "Chaque carte que tu repêches inflige {p} à un ange au hasard.", PassiveKind.FishDamage, 5);
+            Power(c, K, R, "peche", "maree_basse", "Marée Basse", 1, "Chaque carte que tu repêches inflige {p} dégâts à un ange au hasard.", PassiveKind.FishDamage, 5);
             Card(c, K, L, "peche", "grand_bleu", "Le Grand Bleu", 3, A, Aim.None, "{0} dégâts à TOUS les ennemis.", Dmg(22, 1, Sel.AllEnemies));
             ArcanaCard pm = Card(c, K, MY, "peche", "peche_miraculeuse", "La Pêche Miraculeuse", 2, P, Aim.None, "Reprends en main toute ta défausse : ces cartes coûtent 0 ce tour. Mue.", Fish(99, 0, true));
             pm.Exhaust = true; pm.UpCost = true;
@@ -100,9 +100,9 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "meute", "a_la_lune", "À la Lune", 1, P, Aim.None, "Chaque AUTRE héros gagne {0} Force pour ce tour.", new Fx { Op = Op.TempForce, Amount = 2, Sel = Sel.OtherHeroes }).Accord = true;
             Card(c, K, PC, "meute", "curee", "La Curée", 1, A, Aim.Enemy, "Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.", new Fx { Op = Op.DogBite, Amount = 1, Scale = Scale.OthersHitTarget, Per = 1 }).Accord = true;
             Power(c, K, R, "meute", "chef_de_meute", "Chef de Meute", 1, "Tu mords la cible de TOUTES les Attaques de tes alliés, et plus seulement de la première.", PassiveKind.BiteEvery, 1, true).Accord = true;
-            Power(c, K, PC, "meute", "dents_longues", "Les Dents Longues", 1, "Au début de ton tour : +{p} Croc.", PassiveKind.TurnFang, 1, true);
+            Power(c, K, PC, "meute", "dents_longues", "Les Dents Longues", 1, "Au début de ton tour, gagne {p} Croc.", PassiveKind.TurnFang, 1, true);
             // Complément : second mythique, cartes pont entre les trois styles, et de quoi garnir les paquets.
-            Power(c, K, MY, "meute", "redevenir_loup", "Redevenir Loup", 3, "Au début de ton tour : +{p} Croc.", PassiveKind.TurnFang, 3, true);
+            Power(c, K, MY, "meute", "redevenir_loup", "Redevenir Loup", 3, "Au début de ton tour, gagne {p} Croc.", PassiveKind.TurnFang, 3, true);
             Card(c, K, C1, "proie", "a_l_affut", "À l'Affût", 1, P, Aim.Enemy, "La cible devient ta Proie. +{1} Croc pour ce combat.", Prey(), Fang(1)).Archetype2 = "meute";
             Card(c, K, C1, "garde", "a_l_oeil", "À l'Œil", 1, P, Aim.Enemy, "{0} Armure. La cible devient ta Proie.", Arm(6), Prey()).Archetype2 = "proie";
             Card(c, K, C1, "meute", "mordiller", "Mordiller", 0, A, Aim.Enemy, "Mords la cible {0} fois.", Chomp(1)).UpCost = false;
@@ -117,19 +117,19 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "proie", "flairer", "Flairer", 0, P, Aim.Enemy, "La cible devient ta Proie. Pioche {1}.", Prey(), Draw(1)).UpCost = false;
             Card(c, K, C1, "proie", "a_la_gorge", "À la Gorge", 1, A, Aim.Enemy, "{0} dégâts. Le double sur ta Proie.", new Fx { Op = Op.Damage, Amount = 7, Scale = Scale.DoubleIfPrey });
             Card(c, K, C1, "proie", "sur_la_piste", "Sur la Piste", 1, A, Aim.Enemy, "{0} dégâts. La cible devient ta Proie.", Dmg(8), Prey());
-            Card(c, K, PC, "proie", "ne_lache_rien", "Ne Lâche Rien", 1, A, Aim.None, "Mords ta Proie {0} fois. Sans Proie : un ange au hasard.", Chomp(2, 1));
+            Card(c, K, PC, "proie", "ne_lache_rien", "Ne Lâche Rien", 1, A, Aim.None, "Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.", Chomp(2, 1));
             Card(c, K, PC, "proie", "aboiement", "Aboiement", 1, P, Aim.Enemy, "La cible devient ta Proie. Elle perd {1} Force ce tour.", Prey(), F(Op.Sap, 5));
             Power(c, K, R, "proie", "chien_d_arret", "Chien d'Arrêt", 1, "Tes alliés aussi font +{p} dégâts à ta Proie.", PassiveKind.PreyShare, 3).Accord = true;
             Card(c, K, R, "proie", "hallali", "L'Hallali", 2, A, Aim.Enemy, "{0} dégâts. Mords la cible une fois par Marque différente qu'elle porte.", Dmg(12), new Fx { Op = Op.DogBite, Amount = 0, Scale = Scale.SuitsOnTarget, Per = 1, NoUp = true }).Accord = true;
-            Power(c, K, L, "proie", "gout_du_sang", "Le Goût du Sang", 2, "+{p} dégâts de plus sur ta Proie. Quand elle tombe, l'ange le plus blessé la remplace.", PassiveKind.PreyMore, 4);
+            Power(c, K, L, "proie", "gout_du_sang", "Le Goût du Sang", 2, "Tu fais {p} dégâts de plus à ta Proie. Quand elle tombe, l'ange le plus blessé la remplace.", PassiveKind.PreyMore, 4);
 
             // --- Le Chien de Garde : il se met devant, et celui qui touche à ses alliés est mordu ---
             Card(c, K, C1, "garde", "monter_la_garde", "Monter la Garde", 1, P, Aim.Other, "{0} Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi.", Arm(7), F(Op.Taunt)).Accord = true;
             Card(c, K, C1, "garde", "collier", "Collier à Pointes", 1, P, Aim.None, "{0} Armure. Ce tour, celui qui te frappe subit 4.", Arm(7), new Fx { Op = Op.TempThorns, Amount = 4, NoUp = true });
-            Card(c, K, C1, "garde", "niche", "La Niche", 1, P, Aim.None, "{0} Armure. Au prochain tour : pioche 1 carte de plus.", Arm(7), new Fx { Op = Op.DrawNext, Amount = 1, Sel = Sel.Self, NoUp = true });
+            Card(c, K, C1, "garde", "niche", "La Niche", 1, P, Aim.None, "{0} Armure. Au prochain tour, pioche 1 carte de plus.", Arm(7), new Fx { Op = Op.DrawNext, Amount = 1, Sel = Sel.Self, NoUp = true });
             Card(c, K, PC, "garde", "grogner", "Grogner", 1, P, Aim.None, "TOUS les anges perdent {0} Force ce tour.", F(Op.Sap, 3, Sel.AllEnemies)).Accord = true;
             Power(c, K, PC, "garde", "chien_mechant", "Chien Méchant", 1, "Quand un ange blesse un allié, tu le mords (une fois par ange et par tour).", PassiveKind.GuardBite, 1, true).Accord = true;
-            Power(c, K, R, "garde", "cicatrices", "Vieilles Cicatrices", 1, "Chaque fois qu'un ange te blesse : +{p} Croc.", PassiveKind.HurtFang, 1, true).Archetype2 = "meute";
+            Power(c, K, R, "garde", "cicatrices", "Vieilles Cicatrices", 1, "Chaque fois qu'un ange te blesse, gagne {p} Croc.", PassiveKind.HurtFang, 1, true).Archetype2 = "meute";
             Card(c, K, R, "garde", "fidele", "Fidèle", 2, P, Aim.None, "{0} Armure. Ce tour, tu encaisses TOUS les coups des anges à la place de tes alliés.", Arm(16), F(Op.Taunt, 0, Sel.Self)).Accord = true;
             Power(c, K, L, "garde", "meilleur_ami", "Le Meilleur Ami", 2, "Chaque fois que tu mords, le héros le plus blessé gagne {p} Armure.", PassiveKind.BiteArmor, 2).Accord = true;
 
@@ -241,13 +241,13 @@ namespace Deck.Rules.Arcana
                 return h;
             }
             Make(Poisson, "Le Poisson", "poisson", "XVII · L'Étoile", 66, "Bulles",
-                "Joue un tour en avance : ses bulles flottent, puis éclatent au début de son prochain tour, plus fort qu'un coup ordinaire. Glisse entre les coups des anges. Repêche ses meilleures cartes dans sa défausse.",
+                "Il joue un tour en avance : ses bulles flottent, puis éclatent au début de son prochain tour, plus fort qu'un coup ordinaire. Il glisse entre les coups des anges et repêche ses meilleures cartes dans sa défausse.",
                 PassiveKind.EnergyBubble, 5, "Respiration", "À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.",
-                Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Se débloque quand les héros battent Melchisédech.");
+                Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Il se débloque quand les héros battent Melchisédech.");
             Make(Chien, "Le Chien", "chien", "XI · La Force", 76, "Croc",
-                "Mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit tout le combat. Traque une Proie, et se met devant ses alliés.",
+                "Il mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit pendant tout le combat. Il traque une Proie et se met devant ses alliés.",
                 PassiveKind.AllyBite, 1, "Bon Chien", "À chaque tour, à la première Attaque de chaque allié, il mord la cible (3 dégâts, plus son Croc).",
-                Deck("coup_de_patte*5", "en_boule*5"), Unlocks.ByPossessed, "Se débloque quand le possédé gagne avec Melchisédech.");
+                Deck("coup_de_patte*5", "en_boule*5"), Unlocks.ByPossessed, "Il se débloque quand le possédé gagne avec Melchisédech.");
         }
 
         private static void NewHeroStyles(ArcanaCatalog c)

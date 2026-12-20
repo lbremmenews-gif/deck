@@ -67,7 +67,7 @@ namespace Deck.Rules.Tests
             Assert.Contains("Lui seul voit les cases autour", all);
             Assert.Contains("nombre de pas", all);
             // 19 décembre : plus de Conclave ; Napoléon vend la place pour toute la partie
-            Assert.Contains("un Conclave par étage", all);
+            Assert.Contains("Un Conclave par étage", all);
             Assert.Contains("Napoléon", all);
             Assert.Contains("pour toute la partie", all);
             Assert.Contains("bicorne", all);

@@ -236,7 +236,7 @@ namespace Deck.UI
             TextMeshProUGUI nt = Txt(panel, st == "fait" ? "plus jamais" : st == "pret" ? "clique la porte" : "au vote", 12, ShadowDim, false, TextAlignmentOptions.MidlineRight);
             nt.fontStyle = FontStyles.Italic;
             Local(nt.rectTransform, tx + tw * 0.5f, cy - 7f, tw, 18f);
-            ShadowText(panel, "Elle part loin, sur une case jamais vue. Les annonces tombent, " + (f.grid != null && f.grid.chiefPerFloor ? "le Chef relit la boule." : "on élit un nouveau Chef."), 15, dim ? ShadowDim : UiKit.Cream, tx, cy + 5f, tw, 40f);
+            ShadowText(panel, "Elle part loin, sur une case jamais vue. Les annonces ne valent plus rien, et " + (f.grid != null && f.grid.chiefPerFloor ? "le Chef relit la boule." : "on élit un nouveau Chef."), 15, dim ? ShadowDim : UiKit.Cream, tx, cy + 5f, tw, 40f);
         }
 
         // ------------------------------------------------------------------ le signet qui rougeoie

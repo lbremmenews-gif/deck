@@ -212,7 +212,7 @@ namespace Deck.UI
             MakeClickable(hit, () => { if (me.usable && me.fv != null) ClickFiole(me.fv); });
             hit.raycastTarget = false;
             string how = fv.aim == 1 ? "Clique-la, puis clique un ange." : fv.aim == 2 ? "Clique-la, puis clique qui la boit (toi compris)." : "Clique-la : elle agit tout de suite.";
-            TipOnText(h.hit, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Gratuite, une seule fois. " + how + "</i>", "");
+            TipOnText(h.hit, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Elle est gratuite et ne sert qu'une fois. " + how + "</i>", "");
             return h;
         }
 
@@ -772,7 +772,7 @@ namespace Deck.UI
                 tt.enableAutoSizing = true; tt.fontSizeMin = 14; tt.fontSizeMax = 21;
                 Local(tt.rectTransform, tx + 170f, 46f, 340f, 66f);
                 bool inFight = _v != null && _v.phase == "Combat" && !_v.over;
-                TextMeshProUGUI ft = Txt(_arriveSlip, inFight ? "Gratuite : clique-la quand c'est ton tour." : "Gratuite, une seule fois, au combat.", 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI ft = Txt(_arriveSlip, inFight ? "Elle est gratuite : clique-la quand c'est ton tour." : "Elle est gratuite et ne sert qu'une fois, en combat.", 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                 ft.fontStyle = FontStyles.Italic;
                 ft.enableAutoSizing = true; ft.fontSizeMin = 11; ft.fontSizeMax = 16;
                 Local(ft.rectTransform, tx + 170f, 104f, 340f, 24f);

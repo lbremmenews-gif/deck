@@ -45,11 +45,11 @@ namespace Deck.Rules.Arcana
 
         public static void Build(ArcanaCatalog c)
         {
-            Add(c, "couleuvre", "La Couleuvre", 8, 3, 1, false, 0, "8 PV. Mord l'ange le plus blessé : 3 dégâts, 1 Brûlure.",
+            Add(c, "couleuvre", "La Couleuvre", 8, 3, 1, false, 0, "8 PV. Elle mord l'ange le plus blessé : 3 dégâts et 1 Brûlure.",
                 "Une petite couleuvre dressée comme un point d'interrogation, la gueule ouverte, très fière d'elle.");
-            Add(c, "hydre", "L'Hydre", 12, 3, 1, true, 0, "12 PV. Mord TOUS les anges : 3 dégâts, 1 Brûlure chacun.",
+            Add(c, "hydre", "L'Hydre", 12, 3, 1, true, 0, "12 PV. Elle mord TOUS les anges : 3 dégâts et 1 Brûlure chacun.",
                 "Trois têtes sur un seul corps emmêlé, chacune tournée vers un ange différent ; elles se disputent.");
-            Add(c, "basilic", "Le Basilic", 18, 7, 2, false, 1, "18 PV. Mord l'ange le plus blessé : 7 dégâts, 2 Brûlures, et sa proie est Affaiblie.",
+            Add(c, "basilic", "Le Basilic", 18, 7, 2, false, 1, "18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.",
                 "Un gros serpent couronné d'une crête de coq, un œil fermé ; l'autre, ouvert, fait peur même au Serpent.");
         }
 

@@ -39,7 +39,7 @@ namespace Deck.Rules.Flow
             "Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.",
         };
         /// La dernière ligne de l'avis quand il n'y a plus de Conclave et que Napoléon vend la place pour toute la partie (19 décembre).
-        public const string ChiefRulesLife = "Pour changer de Chef : un Conclave par étage, vu de tous ; trop lent, il est remplacé. Au Carole Hotel, Napoléon vend la place pour toute la partie : plus de Conclave, et l'acheteur porte son bicorne.";
+        public const string ChiefRulesLife = "Un Conclave par étage, visible de tous, permet de changer de Chef ; un Chef trop lent est remplacé. Au Carole Hotel, Napoléon vend la place pour toute la partie : il n'y a plus de Conclave, et l'acheteur porte son bicorne.";
         /// L'avis tel que cette partie le lit.
         public string[] ChiefRulesNow => Grid != null && Suite.Open && Suite.ForLife
             ? new[] { ChiefRules[0], ChiefRules[1], ChiefRules[2], ChiefRulesLife } : ChiefRules;
@@ -69,7 +69,7 @@ namespace Deck.Rules.Flow
             if (!ChiefPerFloor)
                 return Grid.Chief < 0 ? "On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour." : "Le mandat de " + NameOf(Grid.Chief) + " est fini. On élit un nouveau Chef.";
             return Grid.Chief < 0 ? "On élit le Chef de l'étage, jusqu'à la Porte."
-                : "Nouvel étage : on élit son Chef, jusqu'à la Porte. " + NameOf(Grid.Chief) + " a été Chef de l'étage d'avant : pas tout de suite.";
+                : "Nouvel étage : on élit son Chef, jusqu'à la Porte. " + NameOf(Grid.Chief) + " a été Chef de l'étage d'avant : il ne peut pas l'être tout de suite.";
         }
 
         /// La table entre dans un Conclave : on revote pour le Chef de l'étage, le Chef en place compris.
@@ -92,7 +92,7 @@ namespace Deck.Rules.Flow
             Phase = FlowPhase.Election;
             _gConclave = true;
             ResetVotes();
-            Say("conclave", "Le Conclave : on revote pour le Chef de l'étage. " + NameOf(Grid.Chief) + " reste si vous votez pour lui, ou à égalité.", 0, -1, "conclave");
+            Say("conclave", "Le Conclave : on revote pour le Chef de l'étage. " + NameOf(Grid.Chief) + " reste Chef si vous votez pour lui, ou en cas d'égalité.", 0, -1, "conclave");
             Narrate("conclave");
         }
 

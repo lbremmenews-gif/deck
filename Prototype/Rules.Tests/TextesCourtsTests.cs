@@ -16,11 +16,11 @@ namespace Deck.Rules.Tests
         /// Le récit d'ambiance : une ligne et demie à l'écran, pas plus.
         public const int MaxStory = 105;
         /// La règle : deux lignes. Les Backrooms, seuls, ont droit à un peu plus (trois portes, l'eau d'amande et « Déjà-vu »).
-        /// Relevés le 20 décembre (180 → 190, 200 → 235, choix 110 → 130, pages 250 → 260) : des phrases complètes plutôt que
+        /// Relevés le 20 décembre (180 → 190 → 200, 200 → 235 → 245, choix 110 → 130, résultat 80 → 85, pages 250 → 260) : des phrases complètes plutôt que
         /// « Égalité : rien. » (Loïc : « il manque des mots »). PhrasesCompletesTests refuse les tournures tronquées.
-        public const int MaxRules = 190, MaxRulesBackrooms = 235;
+        public const int MaxRules = 200, MaxRulesBackrooms = 245;
         /// Ce que promet un choix (l'étiquette sous l'objet à cliquer), et la phrase du résultat.
-        public const int MaxChoice = 130, MaxResult = 80;
+        public const int MaxChoice = 130, MaxResult = 85;
         /// Une page de « Comment jouer », une bulle du lexique, une ligne de l'avis du Chef, la règle du possédé.
         public const int MaxHowTo = 260, MaxGloss = 190, MaxChiefLine = 110, MaxEyesRules = 400;
 

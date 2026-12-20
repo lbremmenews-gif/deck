@@ -212,7 +212,7 @@ namespace Deck.UI
                 art.anchoredPosition = new Vector2(0f, -1f);
                 bool open = _fioleMenu == fv.slot;
                 if (open) { Image glow = Img(rt, "fiole_halo", "Choisie"); glow.color = new Color(TopGold.r, TopGold.g, TopGold.b, 0.55f); Local(glow.rectTransform, 0, 0, PocketW * 1.4f, PocketH * 1.4f); glow.rectTransform.SetAsFirstSibling(); }
-                TipOnText(rt, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Gratuite, une seule fois, au combat. Clic : la donner ou la jeter.</i>", "");
+                TipOnText(rt, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Elle est gratuite et ne sert qu'une fois, en combat. Clique pour la donner ou la jeter.</i>", "");
                 _myFioleRts.Add((fv.slot, rt));
                 F.FioleV f = fv;
                 Image hit = Img(rt, "__aucun", "Zone"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0);

@@ -152,7 +152,7 @@ namespace Deck.Rules.Arcana
                 Put(Suit.Denier, 8), F(Op.Sap, 3)).Scene = "Le rat glisse une enveloppe sous l'aile d'un ange, qui regarde ailleurs avec tous ses yeux.";
             Card(c, Rat, PC, "enchainement", "trois_gobelets", "Les Trois Gobelets", 1, A, Aim.None, "{0} dégâts à TOUS les anges, +2 par carte jouée avant elle ce tour.",
                 DmgS(4, Scale.CardsPlayed, 2, Suit.Epee, Sel.AllEnemies)).Scene = "Le rat fait tourner trois gobelets sur une table ; sous chacun, un ange tout petit.";
-            Power(c, Rat, R, "babioles", "magot", "Le Magot", 1, "Au début de ton tour : 1 Babiole dans ta main.", PassiveKind.TurnBabiole, 1, true)
+            Power(c, Rat, R, "babioles", "magot", "Le Magot", 1, "Au début de ton tour, reçois 1 Babiole en main.", PassiveKind.TurnBabiole, 1, true)
                 .Scene = "Le rat assis sur un tas de babioles, une pièce dans chaque patte, l'air de ne rien savoir.";
 
             // --- Page V, le Hibou ---
@@ -169,9 +169,9 @@ namespace Deck.Rules.Arcana
             // --- Page VII, le Serpent ---
             Card(c, Serpent, C1, "mue", "peau_de_chagrin", "Peau de Chagrin", 1, P, Aim.None, "{0} Armure, +2 par carte Muée ce combat.",
                 new Fx { Op = Op.Armor, Amount = 5, Scale = Scale.ExhaustPile, Per = 2, Sel = Sel.Self }).Scene = "Le serpent se drape dans une vieille peau qui rétrécit à vue d'œil.";
-            Card(c, Serpent, PC, "familier", "love", "Lové", 1, P, Aim.None, "{0} Armure. Ton familier gagne {1} PV. Sinon, une Couleuvre.",
+            Card(c, Serpent, PC, "familier", "love", "Lové", 1, P, Aim.None, "{0} Armure. Ton familier gagne {1} PV. Sans familier, invoque une Couleuvre.",
                 Arm(7), Feed(7, 0, "couleuvre")).Scene = "Le serpent lové en spirale autour de son familier endormi, comme autour d'un œuf.";
-            Power(c, Serpent, R, "brulure", "encensoir", "L'Encensoir", 1, "Chaque carte que tu Mues : {p} Brûlures à TOUS les anges.", PassiveKind.ExhaustBurnAll, 2)
+            Power(c, Serpent, R, "brulure", "encensoir", "L'Encensoir", 1, "Chaque carte que tu Mues pose {p} Brûlures sur TOUS les anges.", PassiveKind.ExhaustBurnAll, 2)
                 .Scene = "Le serpent balance un encensoir au bout de sa queue ; la fumée qui en sort brûle les ailes.";
 
             // --- Page IX, le Poisson ---
@@ -214,26 +214,26 @@ namespace Deck.Rules.Arcana
             // --- Page II, Les Objets trouvés : trois reliques de coffre, pour tout le monde ---
             PageRelic(c, "de_a_coudre", "Le Dé à Coudre", "", false, 7, "Chaque carte que tu joues te donne 1 Armure.",
                 "Un dé à coudre en argent, cabossé, trop grand pour une patte : on le porte en chapeau.", RP(PassiveKind.ArmorPerCardPlayed, 1));
-            PageRelic(c, "parapluie", "Le Parapluie Retourné", "", false, 6, "Au début de chaque combat : Glissant 1.",
+            PageRelic(c, "parapluie", "Le Parapluie Retourné", "", false, 6, "Au début de chaque combat, deviens Glissant 1.",
                 "Un parapluie noir retourné par le vent, baleines à l'air ; il ne se referme plus.", RE(RelicKind.StartSlip, 1));
-            PageRelic(c, "thermometre", "Le Thermomètre à Mercure", "", false, 6, "Au début de ton tour, si tu as la moitié de tes PV ou moins : +1 énergie.",
+            PageRelic(c, "thermometre", "Le Thermomètre à Mercure", "", false, 6, "Au début de ton tour, si tu as la moitié de tes PV ou moins, gagne 1 énergie.",
                 "Un vieux thermomètre à mercure, bloqué sur 40 ; il tremble tout seul.", RP(PassiveKind.LowHpEnergy, 1));
 
             // --- Page VI, La Consigne : enfin une relique à eux pour le Poisson et le Chien, et une insigne pour tous ---
-            PageRelic(c, "chateau_de_bocal", "Le Château du Bocal", Poisson, false, 8, "Au début de ton tour : souffle une bulle de 4 sur un ange au hasard.",
+            PageRelic(c, "chateau_de_bocal", "Le Château du Bocal", Poisson, false, 8, "Au début de ton tour, souffle une bulle de 4 sur un ange au hasard.",
                 "Le petit château en plastique d'un bocal, avec une porte où l'on ne passe pas ; des bulles sortent de la tour.", RP(PassiveKind.TurnBubble, 4));
-            PageRelic(c, "medaille", "La Médaille du Collier", Chien, false, 8, "Au début de chaque combat : +2 Croc.",
+            PageRelic(c, "medaille", "La Médaille du Collier", Chien, false, 8, "Au début de chaque combat, gagne 2 Croc.",
                 "Une médaille de collier en forme d'os ; le nom et l'adresse ont été grattés.", RE(RelicKind.StartFang, 2));
-            PageRelic(c, "alliance", "L'Alliance", "", true, 9, "Quand un ange tombe : chaque héros pioche 1 carte.",
+            PageRelic(c, "alliance", "L'Alliance", "", true, 9, "Quand un ange tombe, chaque héros pioche 1 carte.",
                 "Un anneau d'or trouvé dans un quignon de pain, encore poudré de farine ; il ne va à aucun doigt.", RE(RelicKind.ArcaneDrawAll, 1));
 
             // --- Page X, Le Testament : une louche, une relique de coffre, une insigne ---
-            Relic ct = PageRelic(c, "couteau_a_pain", "Le Couteau à Pain", "", false, 8, "Au début de chaque combat : +2 Force. Un allié au hasard perd 4 PV.",
+            Relic ct = PageRelic(c, "couteau_a_pain", "Le Couteau à Pain", "", false, 8, "Au début de chaque combat, gagne 2 Force ; un allié au hasard perd 4 PV.",
                 "Un long couteau à pain au manche usé ; des miettes sont restées collées sur la lame.", RE(RelicKind.StartForce, 2), RE(RelicKind.StartHurtAlly, 4));
             ct.Louche = true;
             PageRelic(c, "boite_a_musique", "La Boîte à Musique", "", false, 6, "Au début de chaque tour, le héros le plus blessé gagne 3 Armure.",
                 "Une boîte à musique dont la danseuse est partie ; le ressort tourne encore, sur un air que plus personne ne connaît.", RP(PassiveKind.WoundedArmorTurn, 3));
-            PageRelic(c, "testament", "Le Testament", "", true, 9, "Après chaque élite ou gardien vaincu : une carte de ton deck est améliorée au hasard.",
+            PageRelic(c, "testament", "Le Testament", "", true, 9, "Après chaque élite ou gardien vaincu, une carte de ton deck est améliorée au hasard.",
                 "Un testament plié en quatre, cacheté de cire rouge ; la signature a été gommée.", RE(RelicKind.UpgradeAfter, 1));
         }
 
@@ -255,7 +255,7 @@ namespace Deck.Rules.Arcana
                 KeptLines = new[] { "Tout le monde a souri.", "Quelqu'un a grimacé.", "{0} grimaces sur la bande." },
                 Options = {
                     Opt("Sourire", "Si tout le monde sourit, chacun améliore deux cartes et gagne 10 PV.", ""),
-                    Opt("Grimacer", "Tu reprends ta pièce : 30 pièces. Chaque grimace gâche la photo de tous.", "") } };
+                    Opt("Grimacer", "Tu reprends ta mise et gagnes 30 pièces. Chaque grimace gâche la photo de tous.", "") } };
             photo.Tiers.Add(Opt("Tout le monde a souri", "Chacun améliore deux cartes et gagne 10 PV.", "La photo est réussie. Sur la bande, on compte un visage de trop.", Ev(EvOp.UpgradeAll, 2), Ev(EvOp.HealAll, 10)));
             photo.Tiers.Add(Opt("Une grimace", "Chacun améliore une carte.", "Quelqu'un a bougé. La photo est floue, mais on vous reconnaît.", Ev(EvOp.UpgradeAll, 1)));
             photo.Tiers.Add(Opt("Plusieurs grimaces", "Personne ne gagne rien.", "La bande sort toute noire. Derrière le rideau, quelqu'un respire encore."));
@@ -283,7 +283,7 @@ namespace Deck.Rules.Arcana
                 Why = "Il faut assez de volontaires, et entrer coûte de la vie. Le possédé reste au bord pour que le cercle reste éteint ; un honnête trop blessé aussi. On sait combien, jamais qui.",
                 ThresholdLine = "{0} au centre, sur {1} qu'il fallait.",
                 Options = {
-                    Opt("Entrer dans le cercle", "Tu perds 5 PV. Si trois entrent, chacun a une relique.", "", Ev(EvOp.LoseHpOne, 5)),
+                    Opt("Entrer dans le cercle", "Tu perds 5 PV. Si trois entrent, chacun reçoit une relique.", "", Ev(EvOp.LoseHpOne, 5)),
                     Opt("Rester au bord", "Il ne t'arrive rien.", "") },
                 Success = Opt("", "", "Le cercle s'allume. Il était tracé à vos tailles.", Ev(EvOp.Chest)),
                 Failure = Opt("", "", "Le blé se relève, comme si de rien n'était.") });

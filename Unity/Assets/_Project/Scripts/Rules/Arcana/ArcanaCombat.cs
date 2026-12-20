@@ -176,7 +176,7 @@ namespace Deck.Rules.Arcana
                 h.Energy = Math.Max(0, B.Energy + h.EnergyNext + kept);
                 if (h.Has(PassiveKind.LowHpEnergy) && h.Hp * 2 <= h.MaxHp) h.Energy += h.Power(PassiveKind.LowHpEnergy);
                 // Le Bras droit : un bras en moins, pas d'énergie un tour sur deux
-                if (h.LostArm && Round % 2 == 0) { h.Energy = 0; Emit(AEvent.Cursed, target: h.Id, vfx: "bras_droit", text: h.Name + " n'a qu'un bras : aucune énergie ce tour."); }
+                if (h.LostArm && Round % 2 == 0) { h.Energy = 0; Emit(AEvent.Cursed, target: h.Id, vfx: "bras_droit", text: h.Name + " n'a qu'un bras : il n'a aucune énergie ce tour."); }
                 h.EnergyNext = 0;
                 h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.GuardedBy = -1; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.DejaVuHit = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
@@ -890,7 +890,7 @@ namespace Deck.Rules.Arcana
                     break;
                 case Op.DrawNext:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext += n;
-                    Emit(AEvent.Buffed, actor: h.Id, amount: n, vfx: "veillee", text: "Au prochain tour : " + n + " carte(s) de plus.");
+                    Emit(AEvent.Buffed, actor: h.Id, amount: n, vfx: "veillee", text: "Au prochain tour, on piochera " + n + " carte(s) de plus.");
                     break;
                 case Op.DrawLessNext:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext -= fx.Amount;

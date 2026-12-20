@@ -253,7 +253,7 @@ namespace Deck.Rules.Flow
                             Say("conseil", NameOf(Chief) + " ne réquisitionne rien.", 0, -1, "conseil_requisition_rien");
                         }
                         NextStage(StageSoupcon);
-                        Say("conseil", GridOn ? "Avant de se lever : chacun pose son épingle. Le plus épinglé restera sous surveillance jusqu'au prochain Conseil." : "Avant de se lever : chacun pose son épingle. Le plus épinglé passera le prochain chapitre sous surveillance.", 0, -1, "conseil_soupcon");
+                        Say("conseil", GridOn ? "Avant de se lever, chacun pose son épingle. Le plus épinglé restera sous surveillance jusqu'au prochain Conseil." : "Avant de se lever, chacun pose son épingle. Le plus épinglé passera le prochain chapitre sous surveillance.", 0, -1, "conseil_soupcon");
                         return true;
                     }
 

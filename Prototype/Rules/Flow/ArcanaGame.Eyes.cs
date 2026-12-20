@@ -45,7 +45,7 @@ namespace Deck.Rules.Flow
             switch (id)
             {
                 case ArcanaRun.EyeFrappe: return "En combat : ce tour-ci, les anges font " + (Cat.Balance.EvilEyePercent == 100 ? "double dégâts" : Cat.Balance.EvilEyePercent + " % de dégâts en plus") + " au héros choisi. La table le voit, sans savoir qui l'a voulu.";
-                case ArcanaRun.EyeReveil: return "En combat. Un ange au choix regagne " + (Cat.Balance.WakePercent == 50 ? "la moitié" : Cat.Balance.WakePercent + " %") + " de la vie qu'il a perdue.";
+                case ArcanaRun.EyeReveil: return "En combat : un ange au choix regagne " + (Cat.Balance.WakePercent == 50 ? "la moitié" : Cat.Balance.WakePercent + " %") + " de la vie qu'il a perdue.";
                 case ArcanaRun.EyePiege: return "Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.";
             }
             return "";
@@ -55,7 +55,7 @@ namespace Deck.Rules.Flow
         public string EyesRules() =>
             "Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
             + "La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. "
-            + "Démasqué, tu coûtes un œil à Melchisédech ; si un innocent est condamné, il le retrouve. "
+            + "Si tu es démasqué, tu coûtes un œil à Melchisédech ; si un innocent est condamné, il le retrouve. "
             + "Une fois par partie, tu peux déplacer la Porte.";
 
         private bool EyesOn => Run.Eyes;
@@ -191,8 +191,8 @@ namespace Deck.Rules.Flow
         /// Le coup « Déplacer la Porte » (IntentKind.Coup, a = CoupDoor, sans case : b est ignoré), et son id dans la page noire et le Murmure.
         public const int CoupDoor = 4, DoorMoveId = 3;
         public const string DoorMoveName = "Déplacer la Porte";
-        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois dans la partie. La Porte part loin d'ici, sur une case jamais vue. "
-            + (chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " La table le voit, sans savoir qui.";
+        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois dans la partie : la Porte part loin d'ici, sur une case jamais vue. "
+            + (chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " La table le voit, sans savoir qui.";
         /// Pour le simulateur : Portes déplacées par le possédé, distance de la table à la Porte juste avant et juste après (sommes), par étage.
         public int DoorMoves, DoorMoveDistBefore, DoorMoveDistAfter;
         public readonly int[] DoorMoveFloors = new int[8];
@@ -241,7 +241,7 @@ namespace Deck.Rules.Flow
                 Say("atout", NameOf(i) + " trouve l'Atout « " + card.Def.Name + " ».", 0, -1, "conseil_atout_donne");
             }
             if (lines.Count == 0) return;
-            lines.Insert(0, "Derrière la Porte, sur une marche : un Atout pour chacun.");
+            lines.Insert(0, "Derrière la Porte, sur une marche, il y a un Atout pour chacun.");
             Notice("Derrière la Porte", lines);
         }
 
