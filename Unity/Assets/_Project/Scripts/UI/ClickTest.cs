@@ -1219,8 +1219,8 @@ namespace Deck.UI
             SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
             yield return Shot(dir + "unity_clavier_bouton_e.png");
             // revue12 : E n'a rien lu, une carte était encore en visée (flèche sur la capture) ; on le dit, on annule au clic droit, puis E
-            Check(!Screen.DebugAimingCard, "lot PO : après les touches, plus aucune carte en visée");
-            if (Screen.DebugAimingCard) { yield return Click(new Vector2(960f, 300f), true); yield return new WaitForSecondsRealtime(0.3f); Debug.Log("[CLIC] lot PO : clic droit, visée en cours : " + Screen.DebugAimingCard); }
+            // (fil Polir, f79c415 : E repose d'abord la carte visée, puis finit le tour)
+            Debug.Log("[CLIC] lot PO : avant E, visée en cours : " + Screen.DebugAimingCard);
             Screen.DebugLastKey = "";
             yield return Key(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(0.5f); Settle();
             Check(Screen.DebugLastKey == "E : fin du tour" && (View(me).endedTurn || View(me).phase != "Combat" || View(me).over), "lot PO : E finit le tour (« " + Screen.DebugLastKey + " »)");
