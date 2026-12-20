@@ -420,7 +420,7 @@
     // trois gradins de bois, de plus en plus loin
     CORNES.rows.slice().reverse().forEach((row, k) => { const s = row.s; box(c, K.rnd(7210 + k), 420 - (1 - s) * 200, row.y + 120 * s, 1500 + (1 - s) * 200, row.y + 160 * s, L.WOOD, 4); });
     CORNES.rows.forEach((row, k) => row.x.forEach((x, i) => teteBouc(c, K.rnd(7220 + k * 10 + i), x, row.y, row.s)));
-    CORNES.rows.forEach(row => L.txt(c, row.pts + ' pts', 1560 + (1 - row.s) * 140, row.y + 40 * row.s, 22 * row.s + 6, { font: L.TITLE, color: OS }));
+    CORNES.rows.forEach((row, k) => L.plaque(c, 7240 + k, 1600 + (1 - row.s) * 120, row.y + 40 * row.s, 130, 44, row.pts + ' PTS', { size: 20, spacing: 2 }));
     comptoir(c, r, 920);
     lampe(c, 7230, 220, 260); lampe(c, 7231, 1700, 260);
     P.lumiere(c, { ombre: '#16201a', force: 0.6, haut: 0.3, feux: [{ x: 220, y: 250, r: 400, k: 1, c: '240,190,80', a: 0.3 }, { x: 1700, y: 250, r: 400, k: 1, c: '240,190,80', a: 0.3 }, { x: 960, y: 520, r: 900, sy: 0.5, k: 0.9, c: '255,220,150', a: 0.12 }] });

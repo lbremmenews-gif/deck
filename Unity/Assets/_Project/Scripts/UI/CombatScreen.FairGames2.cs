@@ -482,7 +482,7 @@ namespace Deck.UI
                 FRot(wheel, ang);
                 if (arrow != null) FRot(arrow, -12f * Mathf.Clamp01(1f - (now - _rwTick) / 0.08f));
                 if (gain != null) gain.text = _rwState == 2 && _rwGain >= 0 ? (_rwGain > 0 ? "+" + _rwGain : "raté") : "";
-                if (paw != null) { FPos(paw, 1560f, 900f - (_rwState == 1 && tt - _rwAt < 0.2f ? 80f : 0f) + 6f * Mathf.Sin(now * 1.7f)); FRot(paw, -20f); }
+                if (paw != null) { FPos(paw, 1500f, 900f - (_rwState == 1 && tt - _rwAt < 0.2f ? 80f : 0f) + 6f * Mathf.Sin(now * 1.7f)); FRot(paw, -20f); }
             });
         }
 
@@ -902,6 +902,7 @@ namespace Deck.UI
                 }
                 // la caméra glisse d'une voie à l'autre ; le puits tremble
                 float shake = Mathf.Clamp01(1f - (now - _ghHitAt) / 0.4f), camX = (_ghLane - 1f) * -260f;
+                world.localScale = Vector3.one * 1.18f;   // le puits déborde un peu : quand la caméra glisse, on ne voit jamais son bord
                 world.anchoredPosition = new Vector2(960f + camX * 0.5f + shake * 18f * Mathf.Sin(now * 70f), -540f + 3f * Mathf.Sin(now * 13f));
                 int slot = 0;
                 for (int i = 0; i < HuitN && slot < 6; i++)
@@ -1109,7 +1110,7 @@ namespace Deck.UI
                 }
                 if (gauge != null) gauge.rectTransform.sizeDelta = new Vector2(28f, 208f * pow);
                 float pull = _cnCharging ? pow : 0f;
-                float px = 960f + (_fairMx - 960f) * 0.5f, py = 930f + pull * 90f + 5f * Mathf.Sin(now * 1.7f);
+                float px = 1500f + (_fairMx - 960f) * 0.12f, py = 930f + pull * 90f + 5f * Mathf.Sin(now * 1.7f);
                 if (paw != null) { FPos(paw, px, py); FRot(paw, (_fairMx - 960f) / 960f * -14f); }
                 if (held != null) { held.enabled = _cnRings > 0 && !_cnFlying; FPos(held, px, py - 30f); FScale(held, 1.2f, 1.2f); }
             });

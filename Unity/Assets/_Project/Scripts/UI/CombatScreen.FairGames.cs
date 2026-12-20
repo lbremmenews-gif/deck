@@ -96,7 +96,7 @@ namespace Deck.UI
         {
             Image nose = _fairId == "train" || _fairId == "grandhuit" ? null : ToyPiece(_phase, "foire_museau_" + hero, 660, 900, 600, 200, 0.5f, 1f);
             if (nose != null && world != null) nose.transform.SetSiblingIndex(world.GetSiblingIndex() + 1);   // sous les pattes et ce qu'elles tiennent
-            Image hat = ToyPiece(_phase, "foire_coiffe_" + hero, 0, -6, 1920, 220, 0.5f, 0f);
+            Image hat = _fairId == "grandhuit" ? null : ToyPiece(_phase, "foire_coiffe_" + hero, 0, -6, 1920, 220, 0.5f, 0f);   // dans le puits noir du Grand Huit, la coiffe flottait
             Image bowl = hero == "poisson" ? ToyPiece(_phase, "foire_bocal", 0, 0, 1920, 1080) : null;
             // la langue du Crapaud : un trait rose du bas de l'écran jusqu'au clic
             Image tongue = hero == "crapaud" ? FairBox(_phase, 0, 0, 10, 16, new Color(0.91f, 0.52f, 0.48f, 1f), "Langue") : null;
