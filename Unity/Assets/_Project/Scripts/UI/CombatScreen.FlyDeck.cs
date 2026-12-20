@@ -60,10 +60,10 @@ namespace Deck.UI
         /// du Tarot (rouge, ocre, bleu, vert) tombent du haut en tournoyant, deux à trois secondes, puis disparaissent. Jamais de blanc.
         /// Une fois par victoire. Coupé pendant les essais « -deck- » sauf « -deck-confettis ».
         /// </summary>
-        private void Confetti()
+        private void Confetti(bool force = false)
         {
             if (_stage == null || !Application.isPlaying) return;
-            if (TestArgs && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-confettis") < 0) return;
+            if (!force && TestArgs && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-confettis") < 0) return;
             if (_flyLayer == null) { _flyLayer = Layer("Vol vers le deck"); }
             _flyLayer.SetAsLastSibling();
             Color[] cols = { UiKit.Red, UiKit.Ochre, UiKit.Hex(0x2f5596), UiKit.Green, UiKit.Hex(0xe2b13c) };
@@ -77,6 +77,9 @@ namespace Deck.UI
             DebugConfetti++;
         }
         public int DebugConfetti;
+        /// <summary>Essai : lance les confettis tout de suite, même pendant un essai « -deck- ».</summary>
+        public void DebugConfettiNow() => Confetti(true);
+        public int DebugConfettiLive { get { int n = 0; if (_flyLayer != null) foreach (Transform t in _flyLayer) if (t.name == "Confetti") n++; return n; } }
 
         private sealed class Confetto : MonoBehaviour
         {

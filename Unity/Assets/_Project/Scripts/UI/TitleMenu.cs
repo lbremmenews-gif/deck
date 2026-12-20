@@ -1190,6 +1190,10 @@ namespace Deck.UI
             Show(Page.Table);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_choix_table.png"));
+            _simPointer = new Vector2(1190, 520); // REJOINDRE survolé : la feuille cernée d'ocre (panneau_mode_survol)
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Shot(Path.Combine(dir, "unity_choix_table_survol.png"));
+            _simPointer = new Vector2(-999, -999);
             _full = true;
             Pick("rat");
             yield return new WaitForSecondsRealtime(0.6f);

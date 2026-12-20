@@ -23,9 +23,12 @@ res = Image.fromarray(np.concatenate([rgb, im[..., 3:4]], -1).astype(np.uint8), 
 ov = Image.new('RGBA', res.size, (0, 0, 0, 0)); dr = ImageDraw.Draw(ov)  # dessiné à part puis posé dessus (sinon les tirets percent la barre)
 random.seed(9702)
 xx = 6
+# pas de couture sous les poches des fioles (x 1284 à 1688), ni sous les pastilles du carnet et du paquet (revue PC 23)
+SKIP = [(1278, 1700), (1840, 1905)]
 while xx < W - 6:
     ln = 9 + random.random() * 3
     yy = 56.5 + random.random() * 1.2
+    if any(a0 - ln <= xx <= a1 for a0, a1 in SKIP): xx += ln + 7; continue
     dr.line([(xx, yy), (xx + ln, yy + random.random() * 0.8 - 0.4)], fill=(232, 218, 188, 95), width=2)
     xx += ln + 7
 # un filet ocre très fin sous la lumière
