@@ -795,6 +795,10 @@ namespace Deck.Net
             yield return new WaitForSecondsRealtime(3f);
             yield return WinShot(Path.Combine(dir, tag + "1_accueil.png"));
             _title.SetVisible(false);
+            // l'écran « Rejoindre une table » (case du code, COLLER LE CODE, REJOINDRE, RETOUR), dessiné ici sur la feuille du Livre
+            SetScreen(Screen.Home, "", false);
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return WinShot(Path.Combine(dir, tag + "1b_rejoindre.png"));
             _ = CreateGame();
             float until = Time.time + 60f;
             while (!(_title.TableMode && _title.Visible) && Time.time < until) yield return null;
