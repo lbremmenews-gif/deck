@@ -416,7 +416,21 @@ namespace Deck.UI
                     int ruleLines = 1 + line.Count(ch => ch == '\n');
                     // Le texte reste dans la colonne de son ange (largeur de la carte + 16) : plus large, il passait sur la phrase du
                     // voisin (deux Reflets côte à côte, capture des bêta-testeurs du 9 décembre). Il passe à la ligne, et la hauteur suit.
-                    float boxW = uw.w + (alone && longState ? 180f : 16f);
+                    // Revue PC 24 (Main de Dieu et ses anges, cartes serrées) : « DOIGTS·FAIM·NOTE TENUE » se touchaient ; seul, il garde
+                    // sa marge, à plusieurs il reste dans la largeur de sa carte et l'écriture se resserre (15 → 10) plutôt que de déborder
+                    float boxW = alone ? uw.w + (longState ? 180f : 16f) : uw.w - 4f;
+                    if (!alone)
+                    {
+                        for (float fs = 15f; fs > 10f; fs -= 1f)
+                        {
+                            rl.fontSize = fs;
+                            bool fits = true;
+                            foreach (string part in System.Text.RegularExpressions.Regex.Replace(line, "<[^>]+>", "").Split('\n'))
+                                foreach (string word in part.Split(' '))
+                                    if (word.Length > 0 && rl.GetPreferredValues(word, 0f, 0f).x * 1.1f > boxW) fits = false; // le nom est en gras : un dixième de marge
+                            if (fits) break;
+                        }
+                    }
                     ruleH = Mathf.Max(ruleLines * 19f + 3f, rl.GetPreferredValues(line, boxW, 0f).y + 3f);
                     float ruleBox = Mathf.Max(44f, ruleH);
                     // le haut du texte à 14 px sous le milieu de la barre (la barre fait 20 de haut)

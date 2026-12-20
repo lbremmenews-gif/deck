@@ -187,7 +187,9 @@ namespace Deck.UI
             new Tip { key = "diable_hall", x = 690f, y = 196f, text = "Porte 145 : le Diable y vend la place du possédé, très cher." },
             // devant la machine : en haut, sur le ruban LE MANCHOT et l'auréole (décor) ; le tableau des gains, le bras, la feuille et les boutons restent libres
             new Tip { key = "manchot", x = 600f, y = 64f, text = "Dix pièces le tirage, cinq par passage. Trois yeux : la cagnotte. Trois lézards : il mord." },
-            Low("bazar", "Mon bazar : cartes, mentions, fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall."),
+            // le bazar : une bande basse sous le panneau des articles et sa ligne grise (y 783 à 841), à droite de la flèche du retour
+            // (revue PC 24 : la bulle haute de 196, posée en bas comme les autres, couvrait la fin de la ligne grise)
+            new Tip { key = "bazar", x = 180f, y = 1012f, bottom = true, w = 1520f, strip = true, text = "Mon bazar : cartes, mentions, fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall." },
             // l'épreuve : la page de droite, vide, à droite des cartes (x 1165)
             new Tip { key = "epreuve", x = 1170f, y = 300f, text = "Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle." },
             // la Veillée : en haut à droite, sur la lune (décor) et la fin de la phrase d'aide ; « Nuit 1 » (x 1090), le carnet (y 268) et les fiches du bas libres

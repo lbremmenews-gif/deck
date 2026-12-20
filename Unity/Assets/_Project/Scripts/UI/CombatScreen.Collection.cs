@@ -182,7 +182,7 @@ namespace Deck.UI
             // plus haut, couleur de la page, le trait s'interrompt sous lui et un liseré à la couleur de la classe le coiffe.
             // Sans le dessin : l'ancienne rangée de mots soulignés.
             if (_art == null || _art.Ui("onglet_papier") == null) { DrawColTabsPlain(); return; }
-            const float x0 = 76f, full = 1768f, line = 184f, gap = -8f; // les intercalaires se chevauchent un peu, comme dans un classeur
+            const float x0 = 76f, full = 1760f, line = 184f, gap = -8f; // 8 px de marge avant le bord du trait (revue PC 24 : 1844 pile) // les intercalaires se chevauchent un peu, comme dans un classeur
             float size = 29f, pad = 19f;
             var widths = new List<float>();
             List<int> order = ColOrder();
@@ -210,7 +210,7 @@ namespace Deck.UI
             {
                 if (open.x - 2f > x0) InkStroke(_colLayer, x0, line, open.x + 2f - x0, 3, 0f);
                 float after = open.x + open.w - 2f;
-                if (after < x0 + full) InkStroke(_colLayer, after, line, x0 + full - after, 3, 0f);
+                if (after < 1844f) InkStroke(_colLayer, after, line, 1844f - after, 3, 0f); // le trait va jusqu'au bord de la page
                 ColTab(open.id, open.x, open.w, size, true, line);
             }
             else InkStroke(_colLayer, x0, line, full, 3, 0f);
