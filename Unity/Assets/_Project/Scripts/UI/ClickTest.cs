@@ -5735,6 +5735,7 @@ namespace Deck.UI
                 Check(Screen.DebugCouncilScreen == "conseil:0", "le Conseil s'ouvre sur le Bilan");
                 Check(View(me).flow.council.rows.Count == View(me).flow.playerCount && View(me).flow.council.titles.Count == 3, "le Bilan : une ligne par joueur, trois titres");
                 Check(Screen.DebugCouncilCols == 5, "le Bilan : cinq colonnes avec picto et barre (" + Screen.DebugCouncilCols + ")");
+                Screen.DebugCloseShare(); yield return null;   // revue23 : le billet d'une fiche montrée par un robot couvrait le Bilan sur la capture
                 yield return Shot("../conseil/unity_bilan.png");
                 bool hasVu = Screen.DebugCouncilSpots.TryGetValue("vu", out Vector2 vu);
                 if (hasVu) { yield return Click(vu); yield return new WaitForSecondsRealtime(0.4f); }
