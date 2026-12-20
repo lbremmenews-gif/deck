@@ -5,6 +5,7 @@
 //   fiche_table     la même, étroite, pour la table en ligne (700 x 680, toile 780 x 760) ;
 //   fiche_medaillon le médaillon du don : un soleil jaune cerné d'encre, le cœur crème (130 x 130) ;
 //   fiche_punaise   la punaise rouge qui tient la feuille (44 x 44).
+//   feuille_haute   une feuille haute pour l'écran du code en ligne (840 x 780, toile 920 x 860).
 //   node fiche.js <Resources/Ui> [maquette.png fond.png]   (écrit aussi les .meta, copiés sur celui de jouet_salem.png)
 // La maquette reprend les chiffres de UI/TitleMenu.cs (DrawHero).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -57,6 +58,7 @@ const b64 = (f, mime) => 'data:' + mime + ';base64,' + fs.readFileSync(f).toStri
     });
     sheet('fiche_heros', 940, 680, 9301);
     sheet('fiche_table', 700, 680, 9302);
+    sheet('feuille_haute', 840, 780, 9303);   // l'écran du code de la table en ligne (Net/OnlineGame.cs), toile 920 x 860
 
     mk('fiche_medaillon', 130, 130, 2, c => {
       const r = K.rnd(9310), C = 65;
