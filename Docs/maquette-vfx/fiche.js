@@ -41,7 +41,10 @@ const b64 = (f, mime) => 'data:' + mime + ';base64,' + fs.readFileSync(f).toStri
       K.setAmp(1.6);
       c.save(); c.shadowColor = 'rgba(40,20,10,0.42)'; c.shadowBlur = 26; c.shadowOffsetX = 6; c.shadowOffsetY = 12; K.shape(c, K.rnd(seed), edge, '#e9dfc6', 0); c.restore();
       c.save(); K.wobblyPath(c, edge, K.rnd(seed), 1.6, true); c.clip();
-      c.drawImage(im.paper, 120, 90, 1500, 1500 * (H + 2 * M) / (W + 2 * M), 0, 0, W + 2 * M, H + 2 * M);
+      // le morceau de papier lu doit rester DANS papier.png (1920 x 1080) : avant, il en sortait par le bas et une bande plus claire,
+      // sans grain, traversait le bas de la feuille (revue PC 20 du 20 déc.)
+      const sw = Math.min(1500, 980 * (W + 2 * M) / (H + 2 * M));
+      c.drawImage(im.paper, 120, 90, sw, sw * (H + 2 * M) / (W + 2 * M), 0, 0, W + 2 * M, H + 2 * M);
       c.fillStyle = 'rgba(244,234,208,0.38)'; c.fillRect(0, 0, W + 2 * M, H + 2 * M);
       const g = c.createRadialGradient(M + W / 2, M + H / 2, Math.min(W, H) * 0.3, M + W / 2, M + H / 2, Math.hypot(W, H) * 0.56);
       g.addColorStop(0, 'rgba(120,84,40,0)'); g.addColorStop(1, 'rgba(120,84,40,0.22)'); c.fillStyle = g; c.fillRect(0, 0, W + 2 * M, H + 2 * M);

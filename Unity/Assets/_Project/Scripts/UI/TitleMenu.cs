@@ -34,6 +34,7 @@ namespace Deck.UI
         private int _sel = 0, _hoverPanel = -1;
         private bool _full = true;
         private string _cls = "rat", _shownCls = "rat";
+        private string _peek; // un héros caché cliqué : sa carte retournée reste montrée tant qu'on ne survole pas un autre héros
         private bool _picked;
         private float _nextBlink, _blinkUntil;
         /// <summary>Les jouets de l'accueil (Loïc, 9 déc. : « des éléments cliquables purement décoratifs ») : les quatre cartes au pied de l'échelle
@@ -534,7 +535,7 @@ namespace Deck.UI
             TextMeshProUGUI head = Txt(ink, "SA FAÇON DE JOUER", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(head.rectTransform, L, FY + 256, TW, 28);
             List<string> styles = HeroStyles(hc);
-            float top = FY + 290f, room = 196f, textW = TW - 30f;
+            float top = FY + 290f, room = 186f, textW = TW - 30f; // jusqu'à FY 476 : le don remonte (revue PC 20, il frôlait le filet du bas)
             var lines = new List<TextMeshProUGUI>();
             foreach (string s in styles)
             {
@@ -564,18 +565,18 @@ namespace Deck.UI
             Image sep = Img(ink, "notes_trait", "Trait");
             if (sep.sprite == null) sep.color = UiKit.Ink;
             sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.5f);
-            Place(sep.rectTransform, FX + FW * 0.5f + 20f, FY + 500, FW - 140f, sep.sprite != null ? 8 : 1);
-            Image medal = Img(ink, "fiche_medaillon", "Médaillon"); if (medal.sprite != null) Place(medal.rectTransform, L + 56, FY + 588, 124, 124); else medal.enabled = false;
-            Image sign = Img(ink, "signe_" + cls, "Atout"); Place(sign.rectTransform, L + 56, FY + 588, 60, 60);
+            Place(sep.rectTransform, FX + FW * 0.5f + 20f, FY + 486, FW - 140f, sep.sprite != null ? 8 : 1);
+            Image medal = Img(ink, "fiche_medaillon", "Médaillon"); if (medal.sprite != null) Place(medal.rectTransform, L + 56, FY + 566, 124, 124); else medal.enabled = false;
+            Image sign = Img(ink, "signe_" + cls, "Atout"); Place(sign.rectTransform, L + 56, FY + 566, 60, 60);
             TextMeshProUGUI dh = Txt(ink, "DON DE NAISSANCE", 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(dh.rectTransform, L + 140, FY + 530, TW - 140, 26);
+            PlaceTL(dh.rectTransform, L + 140, FY + 506, TW - 140, 26);
             TextMeshProUGUI an = Txt(ink, hc != null ? hc.InnateName : "", 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(an.rectTransform, L + 140, FY + 556, TW - 140, 40);
+            PlaceTL(an.rectTransform, L + 140, FY + 530, TW - 140, 40);
             TextMeshProUGUI at = Txt(ink, hc != null ? hc.InnateText : "", 21, soft, false, TextAlignmentOptions.TopLeft);
             at.fontStyle = FontStyles.Italic;
             at.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(at.rectTransform, L + 140, FY + 600, TW - 140, 62);
-            at.enableAutoSizing = true; at.fontSizeMin = 15; at.fontSizeMax = 21; // trois lignes dans la fiche étroite de la table : il rétrécit plutôt que de déborder
+            PlaceTL(at.rectTransform, L + 140, FY + 572, TW - 140, 70); // finit à FY 642, le filet du bas est à FY 665
+            at.enableAutoSizing = true; at.fontSizeMin = 14; at.fontSizeMax = 20; // trois lignes dans la fiche étroite de la table : il rétrécit plutôt que de déborder
 
             // La carte animée du héros, en très grand.
             _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
@@ -583,7 +584,7 @@ namespace Deck.UI
 
             // Six vignettes : les quatre héros d'entrée, puis le Poisson et le Chien (sombres, « ? », tant qu'ils ne sont pas débloqués).
             // La rangée finit au même endroit qu'avant (elle ne passe pas sous la grande carte) et s'allonge vers la gauche.
-            float[] tx = { 430f, 566f, 702f, 838f, 974f, 1110f };
+            float[] tx = { 418f, 552f, 686f, 820f, 954f, 1088f }; // revue PC 20 : le Chien choisi (agrandi) mordait sur la grande carte ; la rangée finit à x 1162
             DebugThumbs = 0; DebugLockedThumbs = 0;
             for (int i = 0; i < Classes.Length; i++)
             {
@@ -592,15 +593,15 @@ namespace Deck.UI
                 bool mine = _picked && c == _cls;
                 TableSeatInfo taker = TakenBy(c);
                 RectTransform t = UiKit.Rect("Vignette " + c, _page);
-                Place(t, tx[i], 926f - (mine ? 14f : 0f), 112, 140);
-                if (mine) { Image hl = Img(t, "vignette_surbrillance", "Surbrillance"); Local(hl.rectTransform, 0, 0, 152, 180); }
-                Image v = Img(t, open ? "vignette_" + c : "vignette_verrou", "Image"); Local(v.rectTransform, 0, 0, 132, 160);
+                Place(t, tx[i], 926f - (mine ? 14f : 0f), 108, 136);
+                if (mine) { Image hl = Img(t, "vignette_surbrillance", "Surbrillance"); Local(hl.rectTransform, 0, 0, 148, 176); }
+                Image v = Img(t, open ? "vignette_" + c : "vignette_verrou", "Image"); Local(v.rectTransform, 0, 0, 128, 156);
                 if (v.sprite == null) v.color = open ? UiKit.Cream : UiKit.Ink;
                 DebugThumbs++; if (!open) DebugLockedThumbs++;
                 if (taker != null)
                 {
                     v.color = new Color(0.45f, 0.43f, 0.42f, 1f); // pris par un autre joueur : grisé
-                    Image tag = Img(t, "etiquette_joueur_jaune", "Pris"); Local(tag.rectTransform, 0, 62, 132, 40);
+                    Image tag = Img(t, "etiquette_joueur_jaune", "Pris"); Local(tag.rectTransform, 0, 60, 128, 40);
                     tag.color = new Color(0.7f, 0.68f, 0.66f, 1f);
                     TextMeshProUGUI tt = Txt(tag.transform, Caps(taker.label.Replace(" · hôte", "")), 15, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                     tt.enableAutoSizing = true; tt.fontSizeMin = 9; tt.fontSizeMax = 15;
@@ -608,7 +609,7 @@ namespace Deck.UI
                 }
                 if (mine)
                 {
-                    Image tag = Img(t, "etiquette_joueur_jaune", "Toi"); Local(tag.rectTransform, 0, 62, 132, 40);
+                    Image tag = Img(t, "etiquette_joueur_jaune", "Toi"); Local(tag.rectTransform, 0, 60, 128, 40);
                     TextMeshProUGUI tt = Txt(tag.transform, "TOI", 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
                     Stretch(tt.rectTransform); tt.margin = new Vector4(0, 0, 0, 4);
                 }
@@ -731,7 +732,7 @@ namespace Deck.UI
                 case 0:
                     _table = false;
                     // La grande carte (refonte du 8 décembre) : plus de partie courte ni de chapitres, on choisit tout de suite son personnage.
-                    if (GrandMapGame) { _full = true; _picked = false; _shownCls = _cls; Show(Page.Hero); }
+                    if (GrandMapGame) { _full = true; _picked = false; _shownCls = _cls; _peek = null; Show(Page.Hero); }
                     else Show(Page.Mode);
                     break;
                 case 1: Show(Page.Table); break;
@@ -768,7 +769,7 @@ namespace Deck.UI
         private void ChoosePanel(int i)
         {
             Sfx.Play("clic");
-            if (_current == Page.Mode) { _full = i == 1; _picked = false; _shownCls = _cls; Show(Page.Hero); }
+            if (_current == Page.Mode) { _full = i == 1; _picked = false; _shownCls = _cls; _peek = null; Show(Page.Hero); }
             else if (_current == Page.Table) { if (i == 0) CreateTable?.Invoke(); else JoinTable?.Invoke(); }
         }
 
@@ -785,17 +786,17 @@ namespace Deck.UI
         }
 
         // Le dé du hasard (Loïc, 20 décembre : « ajoute un bouton random pour le choix des personnages »).
-        // Une vignette de plus, à gauche de la rangée (x 238 à 350 : la languette Retour finit à x 180 et y 860, la première vignette
+        // Une vignette de plus, à gauche de la rangée (x 232 à 340 : la languette Retour finit à x 180 et y 860, la première vignette
         // commence à x 354), dessinée par le code : papier crème, dé à l'encre, « HASARD ».
         private RectTransform _randomTile;
         public int DebugRandomPicks;
-        public Vector2 DebugRandomTile => new Vector2(294f, 926f);
+        public Vector2 DebugRandomTile => new Vector2(286f, 926f);
 
         private void DrawRandomTile()
         {
             _randomTile = UiKit.Rect("Au hasard", _page);
-            Place(_randomTile, 294f, 926f, 112, 140);
-            Image bg = Img(_randomTile, null, "Fond"); Local(bg.rectTransform, 0, 0, 112, 140);
+            Place(_randomTile, 286f, 926f, 108, 136);
+            Image bg = Img(_randomTile, null, "Fond"); Local(bg.rectTransform, 0, 0, 108, 136);
             bg.color = UiKit.Cream;
             UiKit.InkOutline(bg.gameObject, 3f);
             RectTransform die = UiKit.Rect("Dé", _randomTile);
@@ -805,7 +806,7 @@ namespace Deck.UI
             float[] px = { -17f, 17f, 0f, -17f, 17f }, py = { -17f, -17f, 0f, 17f, 17f };
             for (int i = 0; i < px.Length; i++) { Image pip = Img(die, null, "Point"); Local(pip.rectTransform, px[i], py[i], 11, 11); pip.color = UiKit.Cream; }
             TextMeshProUGUI label = Txt(_randomTile, "HASARD", 18, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Local(label.rectTransform, 0, 46, 106, 30);
+            Local(label.rectTransform, 0, 45, 102, 30);
             label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = 18;
         }
 
@@ -823,9 +824,9 @@ namespace Deck.UI
         private void Pick(string cls)
         {
             // pas encore débloqué sur cette machine : on montre une carte retournée (rien de lui), on ne le prend pas
-            if (!Profile.Open(cls)) { Sfx.Play("carte_refusee", 0.6f); if (_shownCls != cls) { _shownCls = cls; _cardIn = Time.time; Show(Page.Hero); } return; }
-            if (_tableSeats != null) { if (TakenBy(cls) != null) { Sfx.Play("carte_refusee", 0.6f); return; } _cls = cls; _shownCls = cls; _picked = true; _cardIn = Time.time; Sfx.Play("carte_prise", 0.8f); TablePick?.Invoke(cls); Show(Page.Hero); return; }
-            _cls = cls; _shownCls = cls; _picked = true;
+            if (!Profile.Open(cls)) { Sfx.Play("carte_refusee", 0.6f); _peek = cls; if (_shownCls != cls) { _shownCls = cls; _cardIn = Time.time; Show(Page.Hero); } return; }
+            if (_tableSeats != null) { if (TakenBy(cls) != null) { Sfx.Play("carte_refusee", 0.6f); return; } _cls = cls; _shownCls = cls; _picked = true; _peek = null; _cardIn = Time.time; Sfx.Play("carte_prise", 0.8f); TablePick?.Invoke(cls); Show(Page.Hero); return; }
+            _cls = cls; _shownCls = cls; _picked = true; _peek = null;
             _cardIn = Time.time;
             Sfx.Play("carte_prise", 0.8f);
             Show(Page.Hero);
@@ -954,7 +955,8 @@ namespace Deck.UI
                     if (_randomTile != null) _randomTile.localScale = Vector3.one * (onDie ? 1.06f : 1f);
                     if (click && onDie) { PickRandom(); break; }
                     if (click && over != null) { Pick(over); break; }
-                    string want = over ?? _cls;
+                    if (over != null && over != _peek) _peek = null;
+                    string want = over ?? _peek ?? _cls;
                     if (want != _shownCls) { _shownCls = want; _cardIn = Time.time; Show(Page.Hero); break; }
                     if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame))
                     {
@@ -1189,6 +1191,15 @@ namespace Deck.UI
             Pick("hibou");
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Shot(Path.Combine(dir, "unity_personnage_hibou.png"));
+            // les deux autres fiches du héros (revue PC 20 : elles n'étaient jamais capturées)
+            Pick("crapaud");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] fiche du Crapaud : façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            yield return Shot(Path.Combine(dir, "unity_personnage_crapaud.png"));
+            Pick("serpent");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] fiche du Serpent : façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            yield return Shot(Path.Combine(dir, "unity_personnage_serpent.png"));
             // le dé du hasard (Loïc, 20 décembre) : chaque tirage donne un autre héros jouable, et pas toujours le même
             {
                 var seen = new HashSet<string>(); bool alwaysOther = true; int before = DebugRandomPicks;
@@ -1202,16 +1213,16 @@ namespace Deck.UI
             Profile.DebugSet();
             Pick("poisson"); // refusé : on ne voit qu'une carte retournée
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] héros caché : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
+            Debug.Log("[TITRE] héros caché : montré " + _shownCls + ", caché " + DebugShownLocked + (_shownCls == "poisson" && DebugShownLocked ? "" : " (ÉCHEC)") + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
             yield return Shot(Path.Combine(dir, "unity_heros_cache.png"));
             Profile.DebugSet("poisson", "chien");
             Pick("poisson");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
+            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
             yield return Shot(Path.Combine(dir, "unity_heros_poisson.png"));
             Pick("chien");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls);
+            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
             yield return Shot(Path.Combine(dir, "unity_heros_chien.png"));
             // les héros débloqués rejoignent la rangée au pied de l'échelle de l'accueil (Loïc, 18 décembre) : 6 cartes, puis 4 sans eux
             Show(Page.Title);

@@ -163,9 +163,9 @@ namespace Deck.UI
             if (paper.sprite == null) paper.color = UiKit.Cream;
             TextMeshProUGUI k = Txt(_page, "TABLE", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(k.rectTransform, 58, 40, 120, 30);
-            TextMeshProUGUI code = Txt(_page, string.IsNullOrEmpty(_tableCode) ? "…" : _tableCode, 40, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 8);
-            PlaceTL(code.rectTransform, 150, 30, 184, 56);
-            code.enableAutoSizing = true; code.fontSizeMin = 22; code.fontSizeMax = 40;
+            TextMeshProUGUI code = Txt(_page, string.IsNullOrEmpty(_tableCode) ? "…" : _tableCode, 40, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 6);
+            PlaceTL(code.rectTransform, 146, 30, 174, 56); // finit à x 320 : 18 px d'air avant COPIER (le T le touchait, revue PC 20)
+            code.enableAutoSizing = true; code.fontSizeMin = 22; code.fontSizeMax = 38;
             // Le code se copie d'un clic, pour le coller dans un message aux amis (retour des bêta-testeurs du 9 déc.).
             if (!string.IsNullOrEmpty(_tableCode))
             {
