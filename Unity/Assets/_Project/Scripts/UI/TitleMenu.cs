@@ -502,6 +502,9 @@ namespace Deck.UI
             // À la table en ligne, le cadre TABLE (x 30 à 450) descend jusqu'à y 386 à quatre joueurs : la fiche, plus étroite (fiche_table),
             // passe à sa droite et finit avant la grande carte (x 1176). Seul, elle va de x 176 à 1116, y 100 à 780.
             bool atTable = _tableSeats != null;
+            // une flaque de lumière chaude sur la table, sous la fiche et la carte (LightVeil : ombre sépia des bords, bougie qui tremble)
+            Image veil = LightVeil.Add(_page, new Vector4(0.5f, 0.52f, 0.78f, 0.85f), 0.8f);
+            if (veil != null) veil.transform.SetAsFirstSibling();
             float FX = atTable ? 466f : 176f, FY = 100f, FW = atTable ? 700f : 940f, FH = 680f;
             _ficheDx = FX - 176f; _ficheDw = 940f - FW;
             Image fiche = Img(_page, atTable ? "fiche_table" : "fiche_heros", "Fiche");

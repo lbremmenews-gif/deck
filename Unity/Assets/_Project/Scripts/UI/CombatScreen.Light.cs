@@ -7,7 +7,7 @@ namespace Deck.UI
     // bêta-testeurs : « parfois un peu trop austère »). Deux Images plein écran, chacune avec son shader (Resources/Shaders) :
     //  - « Rayons du Paradis » (Deck/UI/LivreRayons), juste au-dessus du décor, derrière les cartes : quelques rais dorés très pâles
     //    tombent du ciel et glissent lentement ;
-    //  - « Ombre de la table » (Deck/UI/LivreOmbre), sous les fenêtres : en multiplication (il ne peut qu'assombrir, jamais blanchir),
+    //  - « Ombre de la table » (Deck/UI/LivreOmbre), aussi dans les lieux des événements, sous les fenêtres : en multiplication (il ne peut qu'assombrir, jamais blanchir),
     //    une ombre chaude sur les bords et une flaque de lumière de bougie qui suit doucement la souris.
     // Seulement en combat, fondu d'une seconde. Coupé pendant les essais « -deck- » (captures inchangées) sauf « -deck-lumiere ».
     // Sans les shaders (ou s'ils ne compilent pas), rien n'est posé.
@@ -17,7 +17,7 @@ namespace Deck.UI
         private Image _rays, _shade;
         private Material _raysMat, _shadeMat;
         private bool _lightTried;
-        private float _lightA, _lightX = 0.5f;
+        private float _lightA, _raysA, _lightX = 0.5f;
         public static bool LightForce;
         /// <summary>Pour l'essai : force à l'écran des rayons et de l'ombre (0 à 1), et si les deux shaders ont été trouvés.</summary>
         public static float DebugLightAlpha;
@@ -56,10 +56,14 @@ namespace Deck.UI
         {
             if (!_lightTried) BuildLight();
             if (_shade == null) return;
-            bool fight = _v != null && _v.phase == "Combat" && !OverScreen && _stepLayer == null && !_colOpen && (LightForce || !TestArgs);
+            bool allowed = !OverScreen && _stepLayer == null && !_colOpen && (LightForce || !TestArgs);
+            bool fight = allowed && _v != null && _v.phase == "Combat";
+            // les lieux des événements (laverie, Backrooms…) : seulement l'ombre et la bougie, pas les rayons du Paradis
+            bool scene = allowed && !fight && Flow != null && (Deck.Rules.Flow.FlowPhase)Flow.phase == Deck.Rules.Flow.FlowPhase.Event;
             float k = Application.isPlaying ? 1f - Mathf.Exp(-dt * 3f) : 1f;
-            _lightA = Mathf.Lerp(_lightA, fight ? 1f : 0f, k);
-            if (_lightA < 0.003f && !fight) _lightA = 0f;
+            _lightA = Mathf.Lerp(_lightA, fight || scene ? 1f : 0f, k);
+            if (_lightA < 0.003f && !fight && !scene) _lightA = 0f;
+            _raysA = Mathf.Lerp(_raysA, fight ? 1f : 0f, k);
             DebugLightAlpha = _lightA;
             bool show = _lightA > 0f;
             if (_raysLayer.gameObject.activeSelf != show) { _raysLayer.gameObject.SetActive(show); _shadeLayer.gameObject.SetActive(show); }
@@ -77,7 +81,7 @@ namespace Deck.UI
             _lightX = Mathf.Lerp(_lightX, Mathf.Lerp(0.5f, mx, 0.35f), 1f - Mathf.Exp(-dt * 1.2f)); // la bougie suit de loin, sans courir
             _shadeMat.SetVector("_Light", new Vector4(_lightX, 0.5f, 0.66f, 0.8f));
             _shade.color = new Color(1f, 1f, 1f, 0.8f * _lightA);
-            _rays.color = new Color(1f, 1f, 1f, _lightA);
+            _rays.color = new Color(1f, 1f, 1f, Mathf.Min(_lightA, _raysA));
         }
     }
 }
