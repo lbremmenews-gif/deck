@@ -2848,6 +2848,7 @@ namespace Deck.UI
                         var lg = View(gentil).flow.grid;
                         int hidden = lg.cases.Count(c => c.kind == 0);
                         Check(Screen.DebugGridMotifs == hidden && hidden > 0, "au départ, chez un joueur loyal, le motif de l'étage est posé sur chaque case face cachée (" + Screen.DebugGridMotifs + " motifs, " + hidden + " cases face cachée sur " + (lg.n * lg.n) + ")");
+                        Check(Screen.DebugGridAwake == "+" + lg.awake + " %" && Screen.DebugTopAwake == "ÉVEIL +" + lg.awake + " %", "la jauge de l'Éveil des anges est posée au-dessus de la carte et dans la barre du haut (« " + Screen.DebugGridAwake + " », « " + Screen.DebugTopAwake + " », " + lg.totalSteps + " pas)");
                     }
                     yield return Shot("../grande-carte/unity_election_loyal.png");
                     _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.8f);
@@ -3070,8 +3071,13 @@ namespace Deck.UI
                 Check(replay && Screen.DebugGridSteps == stepsShown + 1 && Screen.DebugGridStepLine.Length > 0, "le pas se montre : « " + Screen.DebugGridStepLine + " », " + Screen.DebugGridStepFlips + " cases retournées");
                 {
                     // l'Éveil des anges (Loïc, 20 décembre) : il monte à chaque pas, la jauge et la barre du haut l'écrivent
+                    // (lu une fois la scène du pas refermée : pendant qu'elle rejoue, la carte dessous peut encore être celle d'avant le pas)
+                    for (float w = 0f; Screen.DebugGridStepOpen && w < 3f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                    Settle(); yield return new WaitForSecondsRealtime(0.4f);
                     var gw = View(me).flow.grid;
-                    Check(gw.totalSteps >= 1 && gw.awake > 0 && Screen.DebugGridAwake == "+" + gw.awake + " %" && Screen.DebugTopAwake == "ÉVEIL +" + gw.awake + " %",
+                    // un pas qui mène à un combat ouvre le combat : la carte n'est pas redessinée, seule la barre du haut compte alors
+                    bool mapShown = View(me).phase != "Combat" && View(me).flow.phase == Move;
+                    Check(gw.totalSteps >= 1 && gw.awake > 0 && (!mapShown || Screen.DebugGridAwake == "+" + gw.awake + " %") && Screen.DebugTopAwake == "ÉVEIL +" + gw.awake + " %",
                         "l'Éveil des anges se voit : « " + Screen.DebugGridAwake + " » sur la carte, « " + Screen.DebugTopAwake + " » en haut, après " + gw.totalSteps + " pas (vie " + gw.angelHp + " %, coups " + gw.angelDamage + " %)");
                 }
                 // la souris sur une case de la carte dessous, pendant la scène : aucune bulle ne passe sous la feuille
@@ -3643,6 +3649,10 @@ namespace Deck.UI
                 foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.SubmitAs(PlayerIntent.Of(p, IntentKind.EndTurn));
                 for (float w = 0f; View(poss).flow.combat.announcing && w < 6f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                // la ligne « possession » du début de partie, lue la première fois que l'écran passe sur ce siège, relance la cinématique
+                // et la carte « Le sort est tombé sur toi » (revue 10 : le clic sur le Vinaigre tombait dessus) : on la passe et on accepte
+                for (float w = 0f; _c.Ui.CinematicPlaying && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                AcceptRole(poss); yield return new WaitForSecondsRealtime(0.3f);
                 Check(!View(poss).flow.combat.announcing, "lot FR : c'est le tour du révélé");
                 SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 Rect rack = Screen.DebugRackRect(), cap = Screen.DebugDuelCapRect();
@@ -3992,6 +4002,7 @@ namespace Deck.UI
         /// <summary>Lot FR : le siège affiché clique sa fiole « id » puis sa cible (le premier ennemi, ou lui-même), pour de vrai.</summary>
         private IEnumerator FioleInDuel(int seat, string id, string who, string shot)
         {
+            AcceptRole(seat);
             var cb = View(seat).flow.combat;
             var mine = cb.heroes.Where(h => h.player == seat).SelectMany(h => h.fioles).ToList();
             var fv = mine.FirstOrDefault(q => q.id == id);
