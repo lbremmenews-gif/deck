@@ -78,7 +78,7 @@ namespace Deck.UI
                     HoverLift.Add(frame, face, new Vector2(0f, -8f));
                     DebugPageItems++;
                 }
-                TextMeshProUGUI who = Txt(_phase, "Souvenirs de " + HeroName(p.classId), 24, UiKit.Muted, false, TextAlignmentOptions.Center);
+                TextMeshProUGUI who = Txt(_phase, "Souvenirs " + OfName(HeroName(p.classId)), 24, UiKit.Muted, false, TextAlignmentOptions.Center);
                 who.fontStyle = FontStyles.Italic;
                 Place(who.rectTransform, 960, 820, 900, 34);
             }
@@ -131,6 +131,17 @@ namespace Deck.UI
             Button go = KitButton(_phase, "bouton_creme", "CONTINUER", 960, 966, 300, 76, 30, UiKit.Ink, () => { _pageShow = 0; Redraw(); });
             DebugTarget("page:continuer", go.targetGraphic);
             return true;
+        }
+
+        // « Souvenirs du Crapaud », « Souvenirs de la Chouette », « Souvenirs de Salem » (revue19 : « de Le Crapaud »)
+        private static string OfName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            if (name.StartsWith("Le ")) return "du " + name.Substring(3);
+            if (name.StartsWith("Les ")) return "des " + name.Substring(4);
+            if (name.StartsWith("La ")) return "de la " + name.Substring(3);
+            if (name.StartsWith("L'")) return "de l'" + name.Substring(2);
+            return "de " + name;
         }
     }
 }
