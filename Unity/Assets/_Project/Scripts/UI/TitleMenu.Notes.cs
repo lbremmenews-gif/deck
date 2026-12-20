@@ -178,6 +178,7 @@ namespace Deck.UI
         private Vector2 _sheetHome;
         private float _sheetAt;
         private const float SheetIn = 0.35f;
+        private bool _redraw;
 
         /// <summary>La feuille (sprite « feuille_… » : 40 px de marge transparente pour son ombre), au milieu de l'écran, à (cx, cy).</summary>
         private RectTransform Sheet(string name, string sprite, float cx, float cy, float w, float h)
@@ -187,7 +188,7 @@ namespace Deck.UI
             Image bg = Img(panel, sprite, "Fond");
             if (bg.sprite != null) Local(bg.rectTransform, 0, 0, w + 80f, h + 80f);
             else { Stretch(bg.rectTransform); bg.color = UiKit.Cream; UiKit.InkOutline(bg.gameObject, 5f); }   // sans le dessin : l'ancienne feuille
-            _sheet = panel; _sheetHome = panel.anchoredPosition; _sheetAt = Time.unscaledTime;
+            _sheet = panel; _sheetHome = panel.anchoredPosition; _sheetAt = Time.unscaledTime - (_redraw ? SheetIn : 0f);
             _sheetGroup = panel.gameObject.AddComponent<CanvasGroup>();
             TickSheet();
             return panel;
