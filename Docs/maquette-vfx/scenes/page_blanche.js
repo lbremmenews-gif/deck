@@ -29,7 +29,7 @@ window.SCENES.page_blanche = S => {
   });
   S.flamme(820, 328, 58, { k: 2 });
   S.halo(820, 318, 120, { c: 'feu', min: 0.55, T: 1.4 });
-  S.partage('scene_poudre', 620, 120, 400, 400, { alphaMin: 0.25, alphaT: 4, rot: 8, rotT: 24 });
+  S.partage('scene_poudre', 540, 140, 340, 340, { alphaMin: 0.25, alphaT: 4, rot: 8, rotT: 24 });   // la poussière reste à gauche du texte (x 884)
   // la page respire, très doucement (jamais un éclair)
   S.halo(460, 670, 300, { c: 'blanc', min: 0.35, T: 5, sy: 0.6 });
   // la porte esquissée au crayon, entrouverte, un filet de lumière dans la fente : dessiner une porte
