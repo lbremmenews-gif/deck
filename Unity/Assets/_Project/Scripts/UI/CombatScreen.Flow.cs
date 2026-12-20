@@ -774,7 +774,7 @@ namespace Deck.UI
                 Place(face, 960f + (i - (n - 1) * 0.5f) * 380f, 560f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;
-                MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                MakeClickable(frame, () => { FlyToDeck(face); PlayFlow(FK.TakeReward, idx); });
                 DebugTarget("reward:" + idx, frame);
                 _hoverables.Add((face, scale, glow));
             }
