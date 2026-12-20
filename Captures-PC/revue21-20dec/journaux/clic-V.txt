@@ -1,0 +1,94 @@
+﻿[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     avant la première élection, l'avis « Le Chef de l'étage » en quatre lignes lisibles (4 lignes, texte 21 px)
+[CLIC] OK     lot V : la partie arrive à l'élection du Chef au premier étage (carte de 7 x 7, 49 cases dessinées, 49 vues, écran « QUI SERA CHEF ? »)
+[CLIC] OK     la pancarte du premier étage s'est montrée (« ÉTAGE 1 · Le Jardin · Une haie taillée au cordeau. Tout est à la même hauteur. », 3 étages)
+[CLIC] OK     l'échelle des étages est sous le plateau (3 cases, étage cerclé : 1)
+[CLIC] OK     les cases grandissent pour remplir le plateau (case de 106 px pour une carte de 7)
+[CLIC] OK     avant l'élection, un joueur qui n'est pas le possédé ne voit que sa case, les Carole Hotels et les Conclaves (0 autres cases vues)
+[CLIC] OK     les Carole Hotels se voient de loin par toute la table (2 au départ)
+[CLIC] OK     pas de mot « cases sombres » pour un joueur qui n'est pas le possédé
+[CLIC] OK     au départ, chez un joueur loyal, le motif de l'étage est posé sur chaque case face cachée (45 motifs, 45 cases face cachée sur 49)
+[CLIC] OK     la jauge de l'Éveil des anges est posée au-dessus de la carte et dans la barre du haut (« +0 % », « ÉVEIL +0 % », 0 pas)
+[CLIC] OK     Salem : la bulle « election » se pose sur cet écran
+[CLIC] bulle de Salem « election » : x 80 à 800, y 754 à 950
+[CLIC] OK     Salem : le chat de la bulle est animé (« election »)
+[CLIC] OK     un clic sur VOTER donne ma voix
+[CLIC] OK     élection : mon bulletin se pose sur la carte choisie (0, voulu 0)
+[CLIC] OK     élection : la couronne flotte au-dessus des 4 cartes des héros (« Ton bulletin est posé. On attend Le Rat, Le Crapaud et Le Serpent. »)
+[CLIC] OK     la couronne tombe sur le nouveau Chef (1)
+[CLIC] OK     la table voit le Chef penché sur la boule, sans chiffre ni bouton d'annonce (titre « LA BOULE DE VOYANCE »)
+[CLIC] OK     chez les autres, pas de « CLIQUE LA BOULE » (seul le Chef la voit)
+[CLIC] OK     chez le Chef, la boule attend son clic : pas encore de chiffre (attend True, chiffre -1)
+[CLIC] OK     le Chef voit les cases autour de la table (cases sombres : lui seul les voit)
+[CLIC] OK     chez le Chef, « À TOI, CHEF : CLIQUE LA BOULE » et la flèche à côté de la boule
+[CLIC] OK     un clic sur la boule montre la distance au Chef seul (4 pas, éclairs : 1)
+[CLIC] OK     le Chef peut annoncer de 1 à 12 pas (12 boutons)
+[CLIC] OK     le chiffre de la boule n'est pas envoyé aux autres joueurs
+[CLIC] OK     le Chef annonce en cliquant un chiffre (la boule montrait 4)
+[CLIC] OK     le vote de direction : 4 directions, 1 annonces écrites
+[CLIC] OK     vote de direction : la rose des vents à l'encre est sur la page de droite
+[CLIC] OK     vote de direction : la boussole vivante et la consigne « CLIQUE UNE DIRECTION » (compte : « Personne n'a encore montré de direction. »)
+[CLIC] OK     la souris sur l'écriteau 0 : l'aiguille de la boussole la suit (écart 0°)
+[CLIC] OK     plus de Nuit : la carte garde son papier clair
+[CLIC] OK     cocher une annonce allume les cases à cette distance (12 cases)
+[CLIC] OK     le crayon « FEUTRE » est posé à côté du plateau (2 plateau prêt à recevoir les traits)
+[CLIC] OK     mon trait de feutre est arrivé chez l'hôte et dans la vue d'un autre joueur (1 trait, 26 points, envoyés : 1)
+[CLIC] feutre : départ entre deux cases à (292.00, 477.00) : Hors combat/Plateau > Hors combat/Décor livre_carte > Hors combat/Papier ; souris virtuelle
+[CLIC] OK     un trait commencé entre deux cases part aussi (2 traits à moi chez un autre joueur, envoyés : 2)
+[CLIC] OK     dessiner ne vote pas une direction (vote avant -2, après -2)
+[CLIC] OK     les traits des autres joueurs se voient chez moi (4 traits des autres, 2 à moi, 6 à l'écran)
+[CLIC] OK     la carte ouverte avec C montre aussi les traits de feutre (2 plateaux)
+[CLIC] OK     un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : 2 → 1, aux autres : 4)
+[CLIC] OK     un clic sur une case voisine montre cette direction
+[CLIC] OK     le pas se montre : « Vers l'ouest  ·  Combat », 3 cases retournées
+[CLIC] OK     l'Éveil des anges se voit : « +0 % » sur la carte, « ÉVEIL +3 % » en haut, après 1 pas (vie 83 %, coups 20 %)
+[CLIC] OK     scène du pas : la souris sur une case dessous n'ouvre aucune bulle (0)
+[CLIC] OK     la scène du pas se referme toute seule
+[CLIC] OK     après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (1)
+[CLIC] (le lieu lu n'est pas le Christ cosmique : « LE GARDIEN PARLE »)
+[CLIC] OK     CONTINUER referme le lieu (« Le Gardien parle », puis «  »)
+[CLIC] OK     le vote de direction vu par un joueur loyal qui n'est pas le Chef : pas de cases autour (pas 5, 4 agrafes du chemin)
+[CLIC] OK     le même vote vu par le Chef : il voit les cases autour
+[CLIC] OK     le possédé voit toute la carte de l'étage et ses quatre sabotages (49 cases vues sur 49, 4 sabotages)
+[CLIC] OK     le possédé lit « cases sombres : toi seul les vois » au-dessus du plateau
+[CLIC] OK     Salem : la bulle « carte » se pose sur cet écran
+[CLIC] bulle de Salem « carte » : x 80 à 800, y 754 à 950
+[CLIC] OK     le possédé ouvre l'onglet sombre sur la grande carte
+[CLIC] OK     sabotage « Fausser la Porte » choisi : 2 direction(s) proposée(s)
+[CLIC] OK     ANNULER range le sabotage choisi
+[CLIC] OK     sabotage « Fausser la Porte » fait par la case voisine du plateau (grid:sabcase1)
+[CLIC] OK     sabotage « Lâcher un ange majeur » choisi : 1 direction(s) proposée(s)
+[CLIC] OK     sabotage « Lâcher un ange majeur » fait par le bouton de direction (grid:sab2)
+[CLIC] OK     les sabotages de case se font par les deux chemins (2 faits sur 2 possibles à cet endroit, 0 devenus impossibles après le premier)
+[CLIC] OK     un sabotage fait passe en gris « fait » (2 boutons « fait », 2 sabotages faits)
+[CLIC] OK     la case faussée s'écrit « FAUSSÉE » chez le possédé (1)
+[CLIC] OK     aucune case « FAUSSÉE » chez un joueur loyal (siège 0 : 0)
+[CLIC] OK     sous « Quelque chose d'horrible », le compte des sabotages qui restent (« Il ne lui en reste que 3 pour toute la partie. »)
+[CLIC] OK     un loyal voit qu'il reste 3 sabotage(s) au possédé (écran : 3)
+[CLIC] OK     « Troubler la boule » part d'un clic (boule troublée : True, reste 1 fois)
+[CLIC] boule : montrée True, troublée True, phase 22, siège 2 possédé True, fog False, Chef 0, siège vu 2, traîtres 2
+[CLIC] OK     le possédé voit la boule troublée (violette) quand un autre Chef la lit
+[CLIC] OK     un tribunal s'est tenu à la fin du premier étage, avant de monter (1 tribunal(aux), ligne « La Porte de l'étage est tombée… » lue)
+[CLIC] OK     au deuxième étage, la ligne du haut annonce « tribunal à la fin de l'étage » (« Pas 0  ·  tribunal à la fin de l'étage »)
+[CLIC] OK     en arrivant au deuxième étage, sa pancarte passe devant, ou le film du passage (« ÉTAGE 2 · L'Échelle · Les premiers barreaux. Des blés mûrs, des chaussures rangées par paires. », film «  »)
+[CLIC] OK     l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : 2)
+[CLIC] OK     au dernier étage, plus de tribunal annoncé : derrière la Porte, Melchisédech (« Pas 0 »)
+[CLIC] OK     le dernier étage est deux fois plus petit : carte de 6 x 6, 36 cases dessinées, étage cerclé : 3
+[CLIC] OK     le dernier étage part du milieu de la carte (case 2, 2)
+[CLIC] OK     Comment jouer s'ouvre pendant la grande carte (comment_jouer:9)
+[CLIC] OK     lot V : une partie de robots arrive au deuxième étage
+[CLIC] OK     lot V : une partie de robots arrive au dernier étage
+[CLIC] OK     le Chef ne touche pas la boule : décompte vu (12 s), puis la table élit un autre Chef, sans lui (phase Election, Chef sortant 3, était 3)
+[CLIC] OK     l'élection du Chef trop lent : les cartes des héros, le Chef sortant ne se clique pas
+[CLIC] OK     un autre Chef est élu (siège 3 → 2), la boule l'attend
+[CLIC] OK     chez le nouveau Chef, le décompte est reparti (15 s) avec « CLIQUE LA BOULE »
+[CLIC] OK     chez le nouveau Chef, rien ne couvre la boule (Boule de voyance/Toucher la boule > Hors combat/Décor livre_carte > Hors combat/Papier ; souris virtuelle)
+[CLIC] OK     la boule lue, le Chef a 30 s pour donner le nombre de pas (décompte à 29 s)
+[CLIC] OK     le Chef ne donne pas le nombre de pas à temps : la table élit un autre Chef (phase Election, Chef sortant 2)
+[CLIC] son : 76 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, carte_jardin, combat_jardin, fin_melchisedech, carte_salem] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots V) : 83 OK, 0 échecs

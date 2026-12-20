@@ -1,0 +1,23 @@
+﻿[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot FP : une partie de robots arrive aux dépositions du tribunal de fin d'étage, le possédé n'a pas encore déposé (graine 11, possédé 1)
+[CLIC] lot FP : (une fiche à montrer rendue au possédé pour l'essai : parts 1)
+[CLIC] OK     lot FP : le possédé est aux dépositions (écran « depositions »)
+[CLIC] OK     lot FP : le possédé a une piste qui peut mentir parmi ses trois dernières fiches, et une fiche à montrer (place 0, parts 1, 3 fiche(s))
+[CLIC] lot FP : piste place 0, déjà lue piégée par 1 joueur(s), montrée à 2
+[CLIC] OK     lot FP : le possédé, sur sa piste : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord (étape 2, choix True)
+[CLIC] OK     lot FP : un clic sur LA PIÉGÉE : c'est la version qui ment qui partira
+[CLIC] OK     lot FP : celui qui reçoit lit la version piégée, sans rien qui la distingue (1 fiche(s) du possédé ; attendu « Combat n° 5 : le possédé n'est pas celui qui a porté le plus de dégâts. », reçu « Combat n° 5 : le possédé n'est pas celui qui a porté le plus de dégâts. »)
+[CLIC] OK     lot FP : le possédé relit ce qu'il a fait dire (ligne « partage_piege »)
+[CLIC] OK     lot FP : le possédé garde la vraie piste dans son carnet
+[CLIC] lot FP : ligne lue par le possédé au tableau : « Tu as montré une fiche piégée au Hibou. »
+[CLIC] OK     lot FP : ceux qui ont déjà lu la version piégée sont grisés dans « À qui la montrer ? » (2 grisé(s), attendu 2, place 0)
+[CLIC] OK     lot FP : celui qui reçoit voit le billet d'une fiche montrée, avec le texte qui ment (« LE CRAPAUD TE MONTRE UNE FICHE » ; « Combat n° 5 : le possédé n'est pas celui qui a porté le plus de dégâts. »)
+[CLIC] OK     lot FP : aux dépositions, la piste du possédé ouvre deux billets, la vraie et celle qui ment (place 0)
+[CLIC] OK     lot FP : « déposer celle qui ment » pose le billet piégé (déposé True, fiches piégées 4 → 5)
+[CLIC] son : 46 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, fin_melchisedech, tribunal] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots FP) : 14 OK, 0 échecs

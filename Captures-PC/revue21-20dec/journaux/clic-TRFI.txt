@@ -1,0 +1,65 @@
+﻿[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot TR : le dessin du trophée se charge
+[CLIC] lot TR : graine 1, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CLIC] lot TR : graine 2, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CLIC] lot TR : graine 3, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CLIC] lot TR : graine 4, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CLIC] lot TR : graine 5, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CLIC] lot TR : graine 6, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CLIC] OK     lot TR : la bulle de SE RÉVÉLER dit l'enjeu, et qu'il combat avec son propre deck (« Une seule fois dans la partie. Tu combats la table seul, avec ton propre deck et 1120 PV. La table joue d'abord, puis toi. Si tu gagnes, la partie est à toi. Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « Le Diable par la Queue » (+1 énergie à chaque tour, jusqu'à la fin), et Melchisédech entre dans l'un de vous. »)
+[CLIC] OK     lot TR : le révélé part avec plus de 1000 PV (1120) (Loïc, 19 décembre)
+[CLIC] OK     lot TR : le bouton dit la réserve de PV du révélé (« SE RÉVÉLER  <size=80%>· 1120 PV</size> », réserve 1120)
+[CLIC] OK     lot TR : la bulle s'ouvre au survol du bouton SE RÉVÉLER (1 bulle ; souris (1806.00, 156.00), entrée bloquée False, fenêtre False, scène du pas False, carte survolée False, zone True, montrée True, zones 40)
+[CLIC] OK     Salem : la bulle « possede_reveler » se pose sur cet écran
+[CLIC] bulle de Salem « possede_reveler » : x 540 à 1195, y 70 à 277
+[CLIC] OK     Salem « possede_reveler » : le bas de la bulle (277) reste au-dessus du haut de la carte du héros, cadre doré compris (322), avec au moins 6 px de vide
+[CLIC] OK     Salem : le chat de la bulle est animé (« possede_reveler »)
+[CLIC] OK     lot TR : le révélé joue un duel avec son écran de héros (duel True, final False, iAmBoss False)
+[CLIC] OK     lot TR : chez le révélé, chaque ombre porte la carte de son héros (crapaud,hibou,rat ; attendu crapaud,hibou,rat)
+[CLIC] OK     lot TR : chez le révélé, pendant le tour de la table, le panneau le dit (« LA TABLE JOUE… », tour de la table True)
+[CLIC] OK     lot TR : sa propre carte prend sa forme démoniaque (« flip_serpent_demon »)
+[CLIC] OK     lot TR : chez le révélé, sa carte est à droite et les ombres des 3 autres à gauche (« m@176g m@410g m@644g h*@1510d »)
+[CLIC] OK     lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée (« lancer », babiole), venu de la gauche, sans coup de la Main
+[CLIC] OK     lot TR : chez le révélé, le coup d'une ombre reste un coup de héros ordinaire (planches du révélé posées : 0)
+[CLIC] OK     lot TR : la table voit un seul ennemi, le révélé sous sa forme démoniaque (1 ennemi, « flip_serpent_demon »)
+[CLIC] OK     lot TR : chez la table, le révélé est à droite et les héros à gauche (« h@326g h@514g h*@746g m@1510d »)
+[CLIC] OK     lot TR : chez la table, le coup du révélé est celui de sa carte (« crocs », coup_de_croc), retourné : il vient de la droite, sans coup de la Main
+[CLIC] OK     lot TR : chez la table, le coup du révélé est un coup démoniaque de son héros (« serpent_gueule », serpent, 1 planche)
+[CLIC] OK     lot TR : la planche du révélé « rat_queue » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « rat_eclipse » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « crapaud_fleau » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « crapaud_epee » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « hibou_serres » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « hibou_regard » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « serpent_gueule » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « serpent_etreinte » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « poisson_abysse » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « poisson_maree » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « chien_os » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « chien_cerbere » se joue sur un héros
+[CLIC] OK     lot TR : le possédé révélé est vaincu, la scène du trophée s'ouvre (graine 7, scènes 1)
+[CLIC] OK     lot TR : la cinématique du nouvel hôte attend la fin du trophée
+[CLIC] OK     lot TR : à quatre secondes, la scène est encore là, seule à l'écran
+[CLIC] OK     lot TR : la scène dit le nom, l'effet, et montre les 3 vainqueurs (« Le Diable par la Queue », « +1 énergie à chaque tour. », 3)
+[CLIC] OK     lot TR : un vainqueur lit sur qui il l'a gagné (« Gagné sur Le Serpent, au combat de la Révélation. Chacun des vainqueurs en garde un bout. »)
+[CLIC] OK     lot TR : la scène se referme seule
+[CLIC] OK     lot TR : la cinématique du nouvel hôte passe après le trophée
+[CLIC] OK     lot TR : l'avis « La Révélation » dit le trophée
+[CLIC] OK     lot TR : chaque vainqueur porte le trophée, le vaincu non
+[CLIC] OK     lot TR : la petite couronne est dessinée sur les pastilles (4)
+[CLIC] OK     lot TR : la bulle de la pastille dit l'effet et la seule façon de la gagner (« +1 énergie à chaque tour. Ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout. »)
+[CLIC] OK     lot TR : au combat suivant, ma pastille et celle d'un autre portent la couronne ((1417.00, 32.00), (430.00, 166.00))
+[CLIC] OK     lot TR : la bulle s'ouvre aussi sur la pastille d'un autre (« Le Diable par la Queue »)
+[CLIC] OK     lot TR : le vaincu ne porte pas le trophée
+[CLIC] OK     lot TR : le vaincu lit qu'il n'a rien (« Gagné sur toi, au combat de la Révélation. Chacun de tes vainqueurs en garde un bout. Toi, rien. »)
+[CLIC] OK     lot TR : un clic passe la scène
+[CLIC] OK     lot TR : Collection, onglet des reliques : 41 en grille et le trophée à part (42 en tout, 1 trophée)
+[CLIC] OK     lot TR : la Collection dit comment on le gagne (« Ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout. »)
+[CLIC] OK     lot TR : une Révélation vaincue a été jouée jusqu'au trophée
+[CLIC] son : 67 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, fin_melchisedech, fin_restes, combat_echelle, revelation] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots TR) : 52 OK, 0 échecs
