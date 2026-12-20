@@ -342,7 +342,7 @@ namespace Deck.UI
                 Image frame = Img(pic, "panneau_mode_image", "Cadre");
                 Local(frame.rectTransform, 0, 0, 320, 300);
                 if (dots[i] > 0) Ladder(pic, dots[i]);
-                else
+                else if (!TablePicture(pic, i))
                 {
                     Image ic = Img(pic, i == 0 ? "picto_couronne" : "picto_main", "Picto");
                     Local(ic.rectTransform, 0, 0, 150, 150);
@@ -355,6 +355,42 @@ namespace Deck.UI
                 _panels.Add((p, im, xs[i] + 190f, 222f + 310f));
             }
             BackTab();
+        }
+
+        /// <summary>« Jouer à plusieurs » (20 décembre, « des plus beaux menus ») : au lieu d'un picto seul, une petite scène dans le cadre.
+        /// CRÉER : la couronne de l'hôte au-dessus des quatre héros en éventail ; REJOINDRE : l'enveloppe cachetée et le carton du code.
+        /// Faux si les dessins manquent (l'ancien picto reste).</summary>
+        private bool TablePicture(RectTransform pic, int i)
+        {
+            if (_art == null) return false;
+            if (i == 0)
+            {
+                Texture2D[] heroes = { _art.rat, _art.crapaud, _art.hibou, _art.serpent };
+                foreach (Texture2D t in heroes) if (t == null) return false;
+                float[] rot = { 16f, 5f, -5f, -16f }, dx = { -84f, -29f, 29f, 84f }, dy = { 44f, 30f, 30f, 44f };
+                for (int k = 0; k < 4; k++)
+                {
+                    RectTransform holder = UiKit.Rect("Héros " + k, pic);
+                    Local(holder, dx[k], dy[k], 78, 122);
+                    holder.localEulerAngles = new Vector3(0, 0, rot[k]);
+                    Image shade = Img(holder, null, "Ombre"); shade.color = new Color(0.03f, 0.02f, 0.01f, 0.25f); Local(shade.rectTransform, 3, 5, 78, 122);
+                    RawImage card = Raw(holder, "Carte", heroes[k]); Stretch(card.rectTransform);
+                }
+                Image crown = Img(pic, "picto_couronne", "Couronne de l'hôte");
+                Local(crown.rectTransform, 0, -86, 84, 84);
+                return true;
+            }
+            Sprite env = _art.Ui("enveloppe"), tag = _art.Ui("carton_note");
+            if (env == null || tag == null) return false;
+            Image e = Img(pic, "enveloppe", "Enveloppe");
+            Local(e.rectTransform, 0, -22, 220, 150);
+            e.rectTransform.localEulerAngles = new Vector3(0, 0, -6f);
+            Image t2 = Img(pic, "carton_note", "Carton du code");
+            Local(t2.rectTransform, 10, 86, 230, 54);
+            t2.rectTransform.localEulerAngles = new Vector3(0, 0, 3f);
+            TextMeshProUGUI code = Txt(t2.rectTransform, "CODE : <color=#c2412b>? ? ? ?</color>", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            Stretch(code.rectTransform);
+            return true;
         }
 
         /// <summary>Autant de ronds que de chapitres, en montée ; le premier ocre ; un œil au sommet.</summary>
