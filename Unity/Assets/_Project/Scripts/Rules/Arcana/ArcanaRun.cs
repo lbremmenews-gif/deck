@@ -99,8 +99,14 @@ namespace Deck.Rules.Arcana
             SetPossessed(Rng.Next(Party.Count));
         }
 
+        /// Combien de fois Melchisédech est entré dans une âme depuis le début de la partie (le premier tirage compris). Un nouvel hôte
+        /// (tribunal, Jugement, Révélation, pacte du Diable, complot), même la même âme reprise, retrouve tous ses sabotages de la carte
+        /// (Loïc, 20 décembre : « quand il y a un nouveau traître, il faut reset les sabotages » ; ArcanaGame.SabSync).
+        public int Possessions;
+
         public void SetPossessed(int player)
         {
+            Possessions++;
             Possessed = player;
             if (FirstPossessed < 0) FirstPossessed = player;
             for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
@@ -610,7 +616,7 @@ namespace Deck.Rules.Arcana
                 Reign = 0;
                 Party[Possessed].VoiceDelta = 0;
                 for (int i = 0; i < Party.Count; i++) Rest(i);
-                Possessed = r.NewPossessed;
+                Possessed = r.NewPossessed; Possessions++;
                 for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
                 if (Fez >= 0 && Fez == Possessed) { r.WhisperTo = Fez; r.Whisper = Catalog.Balance.FezMovedLine; }
             }

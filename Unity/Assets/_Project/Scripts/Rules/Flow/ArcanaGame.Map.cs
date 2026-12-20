@@ -939,7 +939,7 @@ namespace Deck.Rules.Flow
             // Melchisédech entre dans l'un des joueurs, au hasard, lui compris. Personne d'autre ne le sait.
             int next = Rng.Next(N);
             Run.SetPossessed(next);
-            for (int i = 0; i < 3; i++) _gSabUsed[i] = true;   // le nouveau possédé n'hérite pas des sabotages : il lui reste la boule, s'il en restait
+            // le nouveau possédé retrouve tous ses sabotages (Loïc, 20 décembre) : SabSync, au premier coup d'œil sur eux
             for (int i = 0; i < N; i++)
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
             Jingle("jingle_verdict");
@@ -1048,6 +1048,16 @@ namespace Deck.Rules.Flow
         // chacun une seule fois par partie ; un événement très rare (« Le Pain rompu ») lui en rend un. Plus de Dîme à payer.
 
         private readonly bool[] _gSabUsed = new bool[3];
+        /// Le nombre de possessions (ArcanaRun.Possessions) pour lequel les sabotages ont été comptés. Un nouvel hôte (tribunal, Jugement,
+        /// Révélation, pacte du Diable, complot) : les trois sabotages de cases et les deux boules troublées reviennent tous
+        /// (Loïc, 20 décembre : « quand il y a un nouveau traître, il faut reset les sabotages »). Avant, il n'héritait de rien.
+        private int _gSabEpoch = -1;
+        private void SabSync()
+        {
+            if (_gSabEpoch == Run.Possessions) return;
+            if (_gSabEpoch >= 0) { for (int i = 0; i < 3; i++) _gSabUsed[i] = false; _gFogLeft = BallSabotages; }
+            _gSabEpoch = Run.Possessions;
+        }
 
         // ================= Le Jugement (une fois par étage) =================
         private readonly HashSet<int> _gJudged = new HashSet<int>();
@@ -1069,13 +1079,12 @@ namespace Deck.Rules.Flow
             && !(EyesOn && (early || (Opt.Tribunal && Grid.Floor + 1 == Grid.K.TribunalFloor)));
 
         /// Après « Le Jugement » : si la table a jugé le possédé, Melchisédech change d'âme (déjà fait par ArcanaRun.ResolveJudgement).
-        /// Comme après la Révélation, le nouveau possédé n'hérite pas des sabotages de cases ; chacun lit en secret s'il est le nouvel hôte.
+        /// Comme après la Révélation, le nouveau possédé retrouve tous ses sabotages (SabSync) ; chacun lit en secret s'il est le nouvel hôte.
         private void JudgementAftermath(EventOutcome o)
         {
             if (!o.Judged) { Narrate("vote_desaccord"); return; }
             int was = o.Designated, next = o.NewPossessed;
             Deliverance(was);
-            if (Grid != null) for (int i = 0; i < 3; i++) _gSabUsed[i] = true;
             for (int i = 0; i < N; i++)
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
             Jingle("jingle_verdict");
@@ -1099,16 +1108,18 @@ namespace Deck.Rules.Flow
         private List<int> SabDirs(int sab)
         {
             var l = new List<int>();
+            SabSync();
             if (Grid == null || _gInFinal || sab < 0 || sab > 2 || _gSabUsed[sab] || Phase != FlowPhase.GrandMap) return l;
             for (int d = 0; d < 4; d++) if (SabFits(sab, Grid.Toward(d))) l.Add(d);
             return l;
         }
 
-        private bool BallCan() => Grid != null && !_gInFinal && GridPhase && _gFogLeft > 0 && !Grid.Fog && !(Phase == FlowPhase.Lantern);
+        private bool BallCan() => SabSyncThen() && Grid != null && !_gInFinal && GridPhase && _gFogLeft > 0 && !Grid.Fog && !(Phase == FlowPhase.Lantern);
 
         /// a = le sabotage (0 gâter, 1 ange majeur, 2 fausser la Porte), b = la direction de la case voisine visée.
         private bool GridCoup(int p, int sab, int dir)
         {
+            SabSync();
             if (EyesOn)
             {
                 // les trois yeux : l'Œil qui piège (une fois par étage), Déplacer la Porte (une fois dans la partie) ; et les quatre sabotages, s'ils restent
@@ -1155,7 +1166,8 @@ namespace Deck.Rules.Flow
         /// Les trois yeux : les yeux qu'il peut encore ouvrir à cet étage.
         public int SabLeft => EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Count(i => Run.EyeReady(i)) : SabotagesLeft;
         /// Les sabotages de la carte pas encore faits (cases + boules à troubler), avec ou sans les yeux.
-        public int SabotagesLeft => _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft);
+        public int SabotagesLeft { get { SabSync(); return _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft); } }
+        private bool SabSyncThen() { SabSync(); return true; }
         private string SabLeftLine(bool sabotage = false)
         {
             int n = EyesOn && sabotage ? SabotagesLeft : SabLeft;
@@ -1183,6 +1195,7 @@ namespace Deck.Rules.Flow
         private void BrokenBread()
         {
             BreadsBroken++;
+            SabSync();
             List<int> used = EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Where(i => Run.EyeUsed[i] && !Run.EyeLost[i]).ToList() : Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
             bool back1 = used.Count > 0 && Run.Possessed >= 0;
             if (back1)
@@ -1203,6 +1216,7 @@ namespace Deck.Rules.Flow
         /// Les quatre sabotages dans la vue du possédé (GridV.coups), ids décalés de idBase (0 sans les yeux, SabEyesBase avec).
         private void SabCoups(GridV g, int idBase)
         {
+            SabSync();
             for (int k = 0; k < 3; k++)
             {
                 List<int> dirs = SabDirs(k);

@@ -235,6 +235,15 @@ namespace Deck.Rules.Tests
             Assert.True(m.Fog);
             Assert.Equal(3, g.SabotagesLeft);
             Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, sb + ArcanaGame.CoupBall)));
+            // un nouveau possédé retrouve tous les sabotages (Loïc, 20 décembre : « quand il y a un nouveau traître, il faut reset les sabotages »)
+            g.Run.SetPossessed(loyal);
+            Assert.Equal(5, g.SabotagesLeft);
+            Assert.Equal(5, g.ViewFor(poss).grid.sabotagesLeft);
+            m.Fog = false;
+            Assert.True(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, sb + ArcanaGame.CoupBall)));     // le nouvel hôte peut troubler la boule
+            Assert.Equal(4, g.SabotagesLeft);
+            g.Run.SetPossessed(loyal);                                            // la même âme reprise : c'est aussi un nouvel hôte
+            Assert.Equal(5, g.SabotagesLeft);
             // sans l'option : les yeux seuls
             FlowOptions o = FlowOptions.GrandMap(); o.EyesSabotages = false;
             ArcanaGame h = GridFlowTests.NewGame(51, o);
