@@ -85,7 +85,7 @@ namespace Deck.UI
                     return (o, "");
                 case "bras":
                     if (o.StartsWith("Refuser", StringComparison.Ordinal)) return (o, "Le billot reste propre. Personne ne gagne rien.");
-                    return (After(o, "Le bras de "), "Plus d'énergie un tour sur deux.");
+                    return (After(o, "Le bras de "), "Il n'a plus d'énergie un tour sur deux.");
                 default: return (o, "");
             }
         }

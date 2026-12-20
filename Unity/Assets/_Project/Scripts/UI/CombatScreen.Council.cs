@@ -314,7 +314,7 @@ namespace Deck.UI
                         () => PlayFlow(FK.CouncilTrap, -1), false, true);
                 else if (c.canTrap)
                     Ticket(_phase, c.trapped >= 0 ? "Déplacer le piège ici" : "Piéger cet Atout",
-                        (c.trapped >= 0 ? "" : "Coûte " + c.trapCost + " Dîme. ") + "La première fois qu'on le jouera : aucun effet, et chaque héros y laisse des PV.",
+                        (c.trapped >= 0 ? "" : "Coûte " + c.trapCost + " Dîme. ") + "La première fois qu'on le jouera, il n'aura aucun effet, et chaque héros y laissera des PV.",
                         "toi seul le vois", 235, 925, 420, 120, -1f, () => PlayFlow(FK.CouncilTrap, cur), false, true);
                 else if (gone)
                     Ticket(_phase, "Ton piège est parti", "Il est dans le deck de celui qui a reçu la carte.", "toi seul le vois", 235, 925, 420, 120, -1f, null, false, true);

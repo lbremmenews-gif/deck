@@ -216,12 +216,12 @@ namespace Deck.UI
         {
             if (s.forLife)
             {
-                if (s.boughtHere) return "Tu es Chef à vie : plus d'élection ni de Conclave jusqu'à la fin de la partie, et son bicorne sur ta tête. En revenant sur la carte, toute la table le saura.";
+                if (s.boughtHere) return "Tu es Chef à vie : plus d'élection ni de Conclave jusqu'à la fin de la partie, et tu portes son bicorne. En revenant sur la carte, toute la table le saura.";
                 if (s.deposedMe) return "Ta place de Chef est vendue. Ton parachute doré, " + s.share + " pièces, est dans ta bourse.";
                 if (s.lifeChief >= 0 && s.isChief) return "Tu es Chef à vie. Personne ne peut plus acheter ta place.";
                 if (s.lifeChief >= 0 || s.sold) return "Napoléon a vendu son bicorne : il y a un Chef à vie, et plus rien à acheter ici de toute la partie.";
                 if (s.isChief) return "C'est ta place qu'il vend. Si quelqu'un pose " + s.price + " pièces, il devient Chef à vie, et tu touches " + s.share + " pièces.";
-                return "Paie " + s.price + " pièces : tu es Chef tout de suite et pour toute la partie : plus d'élection, plus de Conclave. Tu portes son bicorne : toute la table saura que c'est toi.";
+                return "Paie " + s.price + " pièces : tu deviens Chef tout de suite, pour toute la partie, sans élection ni Conclave. Tu portes son bicorne : toute la table saura que c'est toi.";
             }
             if (s.boughtHere) return "Tu es Chef de l'étage, jusqu'à la Porte. La table saura que tu l'as achetée.";
             if (s.deposedMe) return "Ta place de Chef est vendue. Ton parachute doré, " + s.share + " pièces, est dans ta bourse.";

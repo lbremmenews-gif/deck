@@ -4450,7 +4450,7 @@ namespace Deck.UI
                 if (pill.x > -900f)
                 {
                     yield return Move(pill); yield return new WaitForSecondsRealtime(0.7f);
-                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastTitle == "Le Diable par la Queue" && Screen.DebugTipLastText.Contains("Ne se gagne que d'une façon"),
+                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastTitle == "Le Diable par la Queue" && Screen.DebugTipLastText.Contains("ne se gagne que d'une façon"),
                         "lot TR : la bulle de la pastille dit l'effet et la seule façon de la gagner (« " + Screen.DebugTipLastText + " »)");
                     yield return Shot(dir + "unity_trophee_4_pastille.png");
                     SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
@@ -4494,7 +4494,7 @@ namespace Deck.UI
                 int relicsAll = Deck.Rules.Flow.ArcanaGame.CodexOf().relics.Count;
                 Check(Screen.CollectionOpen && Screen.DebugCollectionTrophies == 1 && Screen.DebugCollectionCards == relicsAll,
                     "lot TR : Collection, onglet des reliques : " + (relicsAll - 1) + " en grille et le trophée à part (" + Screen.DebugCollectionCards + " en tout, " + Screen.DebugCollectionTrophies + " trophée)");
-                Check(Screen.DebugCollectionTrophyHow.Contains("Ne se gagne que d'une façon"), "lot TR : la Collection dit comment on le gagne (« " + Screen.DebugCollectionTrophyHow + " »)");
+                Check(Screen.DebugCollectionTrophyHow.Contains("ne se gagne que d'une façon"), "lot TR : la Collection dit comment on le gagne (« " + Screen.DebugCollectionTrophyHow + " »)");
                 yield return Shot(dir + "unity_collection_reliques_haut.png");
                 Screen.DebugCollectionWheel(99999f);
                 yield return new WaitForSecondsRealtime(0.4f);

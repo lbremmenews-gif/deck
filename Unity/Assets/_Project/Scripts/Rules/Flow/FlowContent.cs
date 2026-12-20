@@ -175,7 +175,7 @@ namespace Deck.Rules.Flow
             "Un héros a 1 énergie de moins à son prochain tour.",
             "Une Marque d'un ange s'efface : il faudra le marquer à nouveau.",
             "Un ange gagne de la Force.",
-            "Un Stigmate sur la pioche d'un héros."
+            "Un Stigmate dans la pioche d'un héros."
         };
         /// Qui la Voix vise : 1 un ange, 2 un héros.
         public static readonly int[] VoiceAims = { 1, 2, 1, 1, 2 };

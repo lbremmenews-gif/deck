@@ -176,7 +176,7 @@ namespace Deck.Rules.Flow
         public const string ChristBelieve = "Recevoir l'imposition des mains", ChristDoubt = "Regarder par la lucarne";
         /// Ce que chaque réponse fait, et la règle en clair (l'écran du Christ, CombatScreen.Christ.cs, et sa maquette, scenes/christ.js).
         public static readonly string ChristBelieveText = "Tu regagnes " + ChristHeal + " PV.";
-        public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte. Toi seul.";
+        public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte, toi seul.";
         public static readonly string ChristRules = "Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. "
             + "On saura combien ont cru, jamais qui.";
         /// Une ligne de plus pour un seul siège, sur l'écran MapInfo (la lucarne). Remise à zéro à chaque nouvel écran MapInfo.
@@ -208,7 +208,7 @@ namespace Deck.Rules.Flow
             RefillShares();
             ResetChapterTally();
             _fights = 0;
-            Say("carte", "Le Paradis a " + k.Floors + " étages. À chacun, une Porte gardée. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
+            Say("carte", "Le Paradis a " + k.Floors + " étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
             Say("carte", "Tu sais où sont les Portes. Tu connais chaque case. Emmène-les ailleurs.", 1, Run.Possessed, "grande_carte_traitre");
             Narrate("grande_carte");
             OpenFloor(0, 0, 0, -1, 0);
@@ -316,12 +316,12 @@ namespace Deck.Rules.Flow
                 if (LastFloor)
                 {
                     _gToFinal = true;
-                    Info("La Nuit tombe", new[] { "Trop de pas. Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                    Info("La Nuit tombe", new[] { "Vous avez fait trop de pas : Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
                 }
                 else
                 {
                     _gToDoor = true;
-                    Info("La Nuit tombe", new[] { "Trop de pas. Le gardien de la Porte vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                    Info("La Nuit tombe", new[] { "Vous avez fait trop de pas : le gardien de la Porte vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
                 }
                 return;
             }
@@ -506,7 +506,7 @@ namespace Deck.Rules.Flow
                 if (Grid.JumpDoor())
                 {
                     _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
-                    Say("carte", "Case faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. " + DoorChiefLine, 0, -1, "porte_deplacee");
+                    Say("carte", "Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. " + DoorChiefLine, 0, -1, "porte_deplacee");
                     Narrate("porte_deplacee");
                     Notice("Case faussée", new[] { "Le possédé avait faussé cette case : la Porte a sauté ailleurs.", "Les annonces d'avant ne valent plus rien.", SabSpent(CoupRig, false) });
                 }
@@ -626,7 +626,7 @@ namespace Deck.Rules.Flow
                             int at = Run.BasicIndex(i);
                             if (at >= 0) { l.Deck.RemoveAt(at); outs++; }
                         }
-                        Notice("La nuée", new[] { "Personne à combattre : chacun trie son jeu.", ups + " carte" + (ups > 1 ? "s" : "") + " améliorée" + (ups > 1 ? "s" : "") + ", " + outs + " carte" + (outs > 1 ? "s" : "") + " de départ laissée" + (outs > 1 ? "s" : "") + " dans la nuée." });
+                        Notice("La nuée", new[] { "Il n'y a personne à combattre : chacun trie son jeu.", ups + " carte" + (ups > 1 ? "s" : "") + " améliorée" + (ups > 1 ? "s" : "") + ", " + outs + " carte" + (outs > 1 ? "s" : "") + " de départ laissée" + (outs > 1 ? "s" : "") + " dans la nuée." });
                         Say("carte", "Une nuée vide. Chacun trie son jeu.", 0, -1, "nuee_vide");
                         GridResume();
                     }
@@ -778,7 +778,7 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < N; i++) UpgradeSome(i, BrasUpgrades);
                         MapCase r = Grid.PlaceRepousse();
                         _events.Add(new FlowEvent { kind = "bras_droit", text = NameOf(win) + " donne son bras.", target = win, key = "bras_droit" });
-                        Notice("Le Bras droit", new[] { NameOf(win) + " donne son bras : pas d'énergie un tour sur deux.",
+                        Notice("Le Bras droit", new[] { NameOf(win) + " donne son bras : il n'aura plus d'énergie un tour sur deux.",
                             "Chacun améliore " + BrasUpgrades + " cartes et prend une relique.",
                             r != null ? "Une case cachée fait repousser les bras." : "" });
                         _treasureChest = true;
@@ -1099,7 +1099,7 @@ namespace Deck.Rules.Flow
             "Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.",
             "Une case voisine devient un mini-boss. La table ne voit rien.",
             "Si la table entre sur cette case voisine, la Porte saute ailleurs.",
-            "La prochaine boule lue par un autre que toi ment de 2 pas. Deux fois par partie."
+            "La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois par partie."
         };
 
         private bool SabFits(int sab, MapCase c)
@@ -1185,7 +1185,7 @@ namespace Deck.Rules.Flow
             if (t == null) return false;
             TreasureMaps++;
             int far = GrandMap.Dist(t, Grid.Pos);
-            Info("La Carte au trésor", new[] { "Un parchemin, une croix rouge : à " + Pas(far) + " d'ici, marquée sur la carte de tous.",
+            Info("La Carte au trésor", new[] { "Un parchemin avec une croix rouge, à " + Pas(far) + " d'ici. Elle est marquée sur la carte de tous.",
                 "Là-bas, chacun gagnera " + TresorHeal + " PV et une carte améliorée, et la table une relique.",
                 "Chaque pas rend les anges plus forts." }, "carte_tresor");
             return true;

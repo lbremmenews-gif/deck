@@ -314,7 +314,7 @@ namespace Deck.UI
             Place(t.rectTransform, 960, 150, 860, 70);
             t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
             Gothic(t, string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title);
-            TextMeshProUGUI sub = Txt(_phase, "Le coffre est ouvert. Dis quelle relique tu veux. Deux sur la même : le sort décide.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI sub = Txt(_phase, "Le coffre est ouvert. Dis quelle relique tu veux. Si deux joueurs veulent la même, le sort décide.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
             Place(sub.rectTransform, 960, 212, 872, 36); // entre x 524 et 1396 : à gauche, la colonne des PV et ses reliques
             sub.enableAutoSizing = true; sub.fontSizeMin = 15; sub.fontSizeMax = 24;
             float tableTop = 330f;

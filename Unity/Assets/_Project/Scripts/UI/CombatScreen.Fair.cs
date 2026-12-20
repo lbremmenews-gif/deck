@@ -113,7 +113,7 @@ namespace Deck.UI
             // ---- ce que dit le Diable, sur la marge de papier du haut : une phrase, pas plus
             bool allTried = a.medals.All(m => m >= 0);
             string say = a.stage == 1 ? "Le festival a son Champion." : a.ready ? "Tu attends les autres à la sortie." : a.jackpot ? "Le Gros Lot est tombé. Tu me dois une faveur."
-                : a.medals.All(m => m < 0) ? "Cinq stands. Un essai offert à chacun. Ici, on paie en dents."
+                : a.medals.All(m => m < 0) ? "Quatre stands ce soir. Chacun a un essai offert. Ici, on paie en dents."
                 : allTried ? "Le plus haut total sera mon Champion : " + a.championGold + " pièces, ou mon anneau." : a.teeth > 0 ? "Tes dents s'échangent à la Bouche." : "Rejoue, ou sors. La nuit est courte.";
             DebugFairSay = say;
             FairTxt(_phase, "« " + say + " »", 330, 8, 1260, 44, 25, ink, false).fontStyle = FontStyles.Italic;
@@ -309,7 +309,7 @@ namespace Deck.UI
                 _fairPactAt = Now; _fairPactSent = false; Sfx.Play("foire_anneau", 1f); Sfx.Play("foire_cloche", 0.7f, 0.7f, 0.5f); Redraw();
             });
             b.interactable = a.canPact;
-            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Plus de vote.", 1125, 694, 540, 56, 18, cream, false);
+            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Il n'y a plus de vote.", 1125, 694, 540, 56, 18, cream, false);
         }
 
         /// <summary>

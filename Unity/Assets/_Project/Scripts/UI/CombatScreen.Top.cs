@@ -49,7 +49,7 @@ namespace Deck.UI
             // Avec les trois yeux de Melchisédech (refonte du possédé, 13 décembre), il n'y a plus de Dîme : le même cadre montre les trois yeux.
             TipOn(dime.rectTransform, () =>
             {
-                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + (Flow.doorMoveLeft ? " Il peut encore déplacer la Porte, une fois dans la partie." : " Il a déjà déplacé la Porte : plus jamais de la partie.") } };
+                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + (Flow.doorMoveLeft ? " Il peut encore déplacer la Porte, une fois dans la partie." : " Il a déjà déplacé la Porte : il ne pourra plus le refaire de la partie.") } };
                 KW k = Glossary.Get("dime"); return k != null ? new List<KW> { k } : new List<KW>();
             }, false);
             Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
@@ -259,9 +259,9 @@ namespace Deck.UI
                 if (door.sprite != null)
                 {
                     Place(door.rectTransform, 596f, 32f, 42f, 42f);
-                    TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une fois dans la partie. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
+                    TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une fois dans la partie. " : "Le possédé l'a déjà fait : il ne pourra plus le refaire de la partie. ")
                         + "Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. "
-                        + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
+                        + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
                     DebugTopDoor = left ? "encore" : "fait";
                 }
                 else door.gameObject.SetActive(false);

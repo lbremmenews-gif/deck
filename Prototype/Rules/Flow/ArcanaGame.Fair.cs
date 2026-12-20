@@ -54,25 +54,25 @@ namespace Deck.Rules.Flow
         /// La consigne de chaque stand, en une phrase (l'écran l'écrit avant de lancer le jeu).
         public static readonly string[] Rules =
         {
-            "12 balles. Tire dans les yeux ouverts. L'œil d'or compte double.",
+            "Tu as 12 balles. Tire dans les yeux ouverts. L'œil d'or compte double.",
             "Glisse l'anneau le long de sa queue, de la pointe au derrière. Ne la touche pas.",
-            "Tape les diablotins. Pas la Taupe.",
+            "Tape les diablotins, mais pas la Taupe.",
             "Regarde bien qui passe dans le noir. À la sortie, le Diable t'interroge.",
             "Bouge. Tes reflets te suivent. Un seul n'est pas toi : clique-le.",
-            "Descends l'hameçon. Clique quand une âme mord. Pas la main.",
-            "6 balles. Fais tomber les têtes d'anges. Tout doit tomber.",
+            "Descends l'hameçon. Clique quand une âme mord, mais pas sur la main.",
+            "Tu as 6 balles. Fais tomber les têtes d'anges. Tout doit tomber.",
             "La dent d'or est sous un gobelet. Suis-le des yeux.",
             "Clique pour arrêter la roue sur la case d'or.",
             "Frappe quand l'aiguille est dans le rouge. Fais sonner la cloche.",
             "Retiens l'ordre des étages, puis appuie dans le même ordre.",
             "Souffle les bougies avant qu'elles fondent. Elles se rallument.",
             "Clique en rythme pour pousser ton escargot. Trop vite, il glisse.",
-            "10 fléchettes. Crève les ballons. Vise devant : ils montent.",
+            "Tu as 10 fléchettes. Crève les ballons. Vise devant : ils montent.",
             "Porte le plateau jusqu'au bout du couloir. Rien ne doit tomber.",
             "Penche-toi à gauche ou à droite. Évite les mains.",
             "Retourne les cartes deux par deux. Trouve les paires.",
             "Sept choses ont changé dans la chambre. Trouve-les.",
-            "Tiens pour viser la force. Lâche. Le cerceau doit tomber sur une corne.",
+            "Maintiens le clic pour doser la force, puis lâche. Le cerceau doit tomber sur une corne.",
             "Place la pince, clique, elle descend. Attrape le plus beau lot."
         };
         /// Combien de stands ouvrent à chaque fête, tirés au sort parmi le catalogue (4). Fixed (essais) : ces stands-là, dans cet ordre.
@@ -246,7 +246,7 @@ namespace Deck.Rules.Flow
         {
             if (it.Kind != IntentKind.Ring || !RingCan(it.player)) return false;
             RingUsed = true; RingLeft = Fair.RingMoves;
-            Say("carte", NameOf(it.player) + " allume l'anneau de commandement du Diable : plus de vote. Il choisit seul la route, " + RingLeft + " fois.", 0, -1, "foire_anneau");
+            Say("carte", NameOf(it.player) + " allume l'anneau de commandement du Diable : on ne vote plus, il choisit seul la route, " + RingLeft + " fois.", 0, -1, "foire_anneau");
             Notice("L'anneau de commandement", new[] { NameOf(it.player) + " allume l'anneau du Diable.", "Pendant " + RingLeft + " déplacements, on ne vote plus : il choisit seul la route." });
             return true;
         }
@@ -398,7 +398,7 @@ namespace Deck.Rules.Flow
                 Run.Party[i].Deck.Add(new CardInst { Def = d });
                 _fairJackCard[i] = d.Name;
             }
-            Say("foire", "LE GROS LOT. " + FairTable + " dents à vous tous : le Diable paie. Une carte Légendaire pour chacun.", 0, -1, "foire_gros_lot");
+            Say("foire", "LE GROS LOT. " + FairTable + " dents à vous tous : le Diable paie une carte Légendaire à chacun.", 0, -1, "foire_gros_lot");
             Narrate("foire_gros_lot");
         }
 
@@ -487,7 +487,7 @@ namespace Deck.Rules.Flow
             int best = Enumerable.Range(0, N).Max(FairEarned);
             var champs = Enumerable.Range(0, N).Where(i => FairEarned(i) == best).Select(NameOf).ToList();
             lines.Add("La table repart avec " + table + " dent" + (table > 1 ? "s" : "") + (best > 0 ? ". La meilleure mâchoire : " + string.Join(", ", champs) + "." : "."));
-            lines.Add(_fairJackpot ? "Le Gros Lot est tombé : une carte Légendaire pour chacun." : "Le Gros Lot est resté accroché : il fallait " + FairJackpotAt + " dents à vous tous.");
+            lines.Add(_fairJackpot ? "Le Gros Lot est tombé : chacun reçoit une carte Légendaire." : "Le Gros Lot est resté accroché : il fallait " + FairJackpotAt + " dents à vous tous.");
             if (_fairChampion >= 0)
                 lines.Insert(0, "Champion du festival : " + NameOf(_fairChampion) + ", " + FairTotal(_fairChampion) + " points. " + (_fairChoice == 1 ? "Il a pactisé : il porte l'anneau de commandement du Diable. Quand il l'allume, il choisit seul la route, " + Fair.RingMoves + " fois." : "Il a pris les " + Fair.ChampionGold + " pièces."));
             Notice("La Fête foraine", lines);

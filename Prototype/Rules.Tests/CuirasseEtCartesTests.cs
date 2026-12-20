@@ -82,7 +82,7 @@ namespace Deck.Rules.Tests
             ArcanaCard card = Cat.Cards["cuirasse"];
             Assert.Equal(CardKind.Pouvoir, card.Kind);
             Assert.Equal(1, card.Cost);
-            Assert.Equal("À la fin de ton tour : 10 Armure.", card.Text);
+            Assert.Equal("À la fin de ton tour, gagne 10 Armure.", card.Text);
             Assert.True(k.Play(0, Find(k, 0, "cuirasse")));
             Assert.Contains(k.StatusesOf(h), s => s.Id == "cuirasse" && s.Amount == 10);
             k.EndTurn(0);

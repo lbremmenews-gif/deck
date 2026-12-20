@@ -37,7 +37,7 @@ namespace Deck.Rules.Arcana
         private static void Angels(ArcanaCatalog c)
         {
             c.Add(new ArcanaCard { Id = ArcanaCombat.EmberCard, ClassId = "", Rarity = Rarity.Jeton, Name = "Braise", Kind = CardKind.Malediction, Cost = 1, Exhaust = true, Vfx = "braise_main",
-                Text = "L'éteindre coûte 1 énergie. Gardée en main en fin de tour : toute la table perd 6 PV." });
+                Text = "L'éteindre coûte 1 énergie. Si elle reste en main en fin de tour, toute la table perd 6 PV." });
 
             // ===== I · L'Échelle : apprendre à parer, à choisir sa cible, à compter =====
             Angel(c, "rongeur", "Chérubin Affamé", 105, "Un visage d'enfant, trop de dents. Il glane.",
@@ -46,7 +46,7 @@ namespace Deck.Rules.Arcana
             Angel(c, "hurleur", "Le Clairon", 140, "Un ange dont la tête est une trompette. Il sonne le rappel.",
                 Trait.Rappel, 2, "Rappel", "Tant qu'il sonne, tous les autres anges frappent de 2 plus fort.",
                 M(MoveOp.AttackAll, 6), M(MoveOp.Attack, 17), M(MoveOp.Armor, 20));
-            Angel(c, "larve", "Choriste", 80, "Tient la note pour que rien ne bouge.",
+            Angel(c, "larve", "Choriste", 80, "Il tient la note pour que rien ne bouge.",
                 Trait.NoteTenue, 16, "Note tenue", "S'il n'a pas été frappé du tour, il soigne l'ange le plus blessé.",
                 M(MoveOp.Attack, 9), M(MoveOp.Attack, 11), M(MoveOp.Armor, 10));
             Angel(c, "epouvantail", "L'Épouvantail", 95, "Une robe vide sur un piquet, bourrée de paille. Elle tient debout par habitude.",
@@ -56,7 +56,7 @@ namespace Deck.Rules.Arcana
                 Trait.Fauchage, 18, "La Fauche", "Dans 3 tours, il fauche toute la table. Lui ôter un cinquième de ses PV dans un tour arrête le compte ce tour-là.",
                 M(MoveOp.Attack, 9), M(MoveOp.Attack, 11), M(MoveOp.Armor, 14));
             Guardian(c, "pendu", "L'Ophanim", 520, "Élite. Des roues dans des roues, couvertes d'yeux, posées dans un champ.",
-                Trait.DouzeYeux, 3, "La Roue tourne", "Par tour, la table ne joue que 3 cartes par héros debout, tous joueurs confondus.",
+                Trait.DouzeYeux, 3, "La Roue tourne", "À chaque tour, la table ne peut jouer que 3 cartes par héros debout, tous joueurs confondus.",
                 M(MoveOp.Attack, 27), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 13), M(MoveOp.Armor, 45), M(MoveOp.Attack, 15, 2));
             {
                 Foe g = Guardian(c, "lune", "Gabriel aux Mille Yeux", 820, "Boss. L'annonciateur. Il vous a vus venir.",
@@ -72,7 +72,7 @@ namespace Deck.Rules.Arcana
                 M(MoveOp.Attack, 12), M(MoveOp.Numb, 1), M(MoveOp.Attack, 7, 2), M(MoveOp.Armor, 16));
             {
                 Foe v = Angel(c, "ombre", "Voix sans Bouche", 110, "Une étoile tombée. Elle redit ce qu'elle entend.",
-                    Trait.Echo, 50, "Écho", "Elle renvoie la moitié du plus gros coup reçu dans le tour. Intentions cachées.",
+                    Trait.Echo, 50, "Écho", "Elle renvoie la moitié du plus gros coup reçu dans le tour. Ses intentions sont cachées.",
                     M(MoveOp.Shadow), M(MoveOp.Attack, 14), M(MoveOp.Shadow), M(MoveOp.Attack, 9, 2));
                 v.HiddenIntent = true;
             }
@@ -87,7 +87,7 @@ namespace Deck.Rules.Arcana
                 M(MoveOp.Stigma, 1), M(MoveOp.Attack, 25), M(MoveOp.AttackAll, 11), M(MoveOp.Attack, 13, 2), M(MoveOp.Armor, 40));
             {
                 Foe l = Guardian(c, "la_lune", "La Lune", 900, "Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.",
-                    Trait.Phases, 0, "Lune noire", "Un tour sur trois, seules les Marques la blessent. Intentions cachées.",
+                    Trait.Phases, 0, "Lune noire", "Un tour sur trois, seules les Marques la blessent. Ses intentions sont cachées.",
                     M(MoveOp.AttackAll, 13), M(MoveOp.Attack, 32), M(MoveOp.Numb, 1), M(MoveOp.Attack, 15, 2), M(MoveOp.Armor, 45), M(MoveOp.AttackAll, 17))
                     .Enrage(40, M(MoveOp.AttackAll, 20), M(MoveOp.Attack, 42), M(MoveOp.Dissonance), M(MoveOp.Attack, 20, 2));
                 l.HiddenIntent = true;
@@ -101,7 +101,7 @@ namespace Deck.Rules.Arcana
                 Trait.Raccroche, 40, "Rien n'est arrivé", "À chaque tour, il relève un ange tombé avec 40 % de ses PV.",
                 M(MoveOp.Attack, 10), M(MoveOp.Armor, 15), M(MoveOp.Attack, 12));
             Angel(c, "piquet", "Le Piquet", 105, "Un écriteau planté dans l'allée. Sous le nom, un autre, gratté.",
-                Trait.Etiquette, 0, "L'Étiquette", "Un tour les Attaques coûtent 1 de plus, le tour suivant les Parades. C'est écrit dessus.",
+                Trait.Etiquette, 0, "L'Étiquette", "Un tour, les Attaques coûtent 1 de plus ; le tour suivant, ce sont les Parades. C'est écrit dessus.",
                 M(MoveOp.Attack, 12), M(MoveOp.Stigma, 1), M(MoveOp.Attack, 15));
             Guardian(c, "amoureux", "L'Amoureux", 560, "Élite. L'archer vise encore l'endroit où se tenaient trois personnages.",
                 Trait.Preference, 0, "Le Préféré", "Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.",
@@ -119,13 +119,13 @@ namespace Deck.Rules.Arcana
                 Trait.Corde, 1, "Corde manquante", "Tant qu'elle est debout, chaque héros a 1 énergie de moins. Elle ne frappe presque jamais.",
                 M(MoveOp.Wait), M(MoveOp.Wait), M(MoveOp.AttackAll, 6));
             Angel(c, "braise", "La Braise", 85, "Prise dans le verre depuis toujours. Elle n'attend qu'un choc.",
-                Trait.Braise, 10, "Éclat", "En mourant, elle éclate : sur toute la table, et sur les autres anges. Choisissez le moment.",
+                Trait.Braise, 10, "Éclat", "En mourant, elle éclate sur toute la table et sur les autres anges. Choisissez le moment.",
                 M(MoveOp.Attack, 10), M(MoveOp.Strengthen, 3), M(MoveOp.Attack, 12));
             Angel(c, "guetteur", "Le Guetteur", 85, "Un Delta de la Vigie, posé sur le verre comme une mouette, tourné vers le bas.",
                 Trait.Compte, 3, "Silence. On vous voit.", "Au-delà de 3 cartes dans le tour, chaque carte coûte 1 PV à celui qui la joue, pour chaque Guetteur debout.",
                 M(MoveOp.Attack, 11), M(MoveOp.Armor, 14), M(MoveOp.Attack, 6, 2), M(MoveOp.Numb, 1));
             Guardian(c, "seraphin", "Le Séraphin", 860, "Boss. Six ailes : deux sur les yeux, deux sur les pieds, deux pour vous. Une braise à la main.",
-                Trait.None, 0, "Ton péché est expié", "Il tend des Braises : 1 énergie pour l'éteindre. Gardée en main, elle brûle toute la table, et on voit qui l'a gardée.",
+                Trait.None, 0, "Ton péché est expié", "Il tend des Braises : il faut 1 énergie pour en éteindre une. Gardée en main, elle brûle toute la table, et on voit qui l'a gardée.",
                 M(MoveOp.AttackAll, 6, 3), new Move { Op = MoveOp.Ember, Amount = 1 }, M(MoveOp.Attack, 34), M(MoveOp.Armor, 55), new Move { Op = MoveOp.Ember, Amount = 2 }, M(MoveOp.AttackAll, 17))
                 .Enrage(35, new Move { Op = MoveOp.Ember, Amount = 2 }, M(MoveOp.AttackAll, 8, 3), M(MoveOp.Attack, 42), new Move { Op = MoveOp.Ember, Amount = 3 }, M(MoveOp.AttackAll, 21));
 
@@ -143,10 +143,10 @@ namespace Deck.Rules.Arcana
                 Trait.Sommeil, 0, "Ne pas réveiller", "Il dort tant qu'on ne le touche pas. Le moindre dégât le réveille, et il frappe très fort.",
                 M(MoveOp.Attack, 24), M(MoveOp.Attack, 13, 2), M(MoveOp.AttackAll, 14));
             Guardian(c, "papesse", "La Papesse", 600, "Élite. Une robe vide assise, le Livre de Vie ouvert à votre page.",
-                Trait.Registre, 8, "Le Livre de Vie", "+1 à ses coups par carte épuisée par la table dans ce combat (8 au plus). Elle raye aussi vos cartes.",
+                Trait.Registre, 8, "Le Livre de Vie", "Ses coups gagnent +1 par carte épuisée par la table dans ce combat (8 au plus). Elle raye aussi vos cartes.",
                 M(MoveOp.Attack, 28), M(MoveOp.Erase), M(MoveOp.AttackAll, 14), M(MoveOp.Erase), M(MoveOp.Attack, 16, 2), M(MoveOp.Armor, 45));
             Guardian(c, "justice", "La Justice", 740, "Boss. L'Accusateur, à son pupitre : une balance, une épée, votre dossier.",
-                Trait.Balance, 2, "La Balance", "En fin de tour : 2 dégâts à chaque héros par carte d'écart entre celui qui en a joué le plus et celui qui en a joué le moins.",
+                Trait.Balance, 2, "La Balance", "En fin de tour, il fait 2 dégâts à chaque héros par carte d'écart entre celui qui en a joué le plus et celui qui en a joué le moins.",
                 M(MoveOp.Dissonance), M(MoveOp.Attack, 32), M(MoveOp.Stamp), M(MoveOp.AttackAll, 15), M(MoveOp.Purge), M(MoveOp.Attack, 18, 2))
                 .Enrage(35, M(MoveOp.AttackAll, 18), M(MoveOp.Attack, 38), M(MoveOp.Dissonance), M(MoveOp.Attack, 19, 2));
 
@@ -165,7 +165,7 @@ namespace Deck.Rules.Arcana
             }
             // ===== Le sous-boss : la main qu'on voit sur l'écran du chemin (demande de Loïc) =====
             Foe main = Guardian(c, "main_dieu", "La Main de Dieu", 760, "Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.",
-                Trait.CinqDoigts, 70, "Cinq Doigts", "Un doigt par tour : le Pouce écrase le plus solide, l'Index enferme un héros, le Majeur balaie la table, l'Annulaire la protège, l'Auriculaire pique le plus fragile. Chaque cinquième de ses PV perdu replie un doigt : son coup ne revient plus. Au dernier, le poing frappe toute la table. Enfermé : ni cartes ni coups, jusqu'à ce que la table blesse assez la Main (deux tours au plus).",
+                Trait.CinqDoigts, 70, "Cinq Doigts", "Un doigt par tour : le Pouce écrase le plus solide, l'Index enferme un héros, le Majeur balaie la table, l'Annulaire la protège, l'Auriculaire pique le plus fragile. Chaque cinquième de ses PV perdu replie un doigt : son coup ne revient plus. Au dernier, le poing frappe toute la table. Un héros enfermé ne joue plus de cartes et ne reçoit plus de coups, jusqu'à ce que la table blesse assez la Main (deux tours au plus).",
                 // Dans l'ordre des doigts : Pouce, Index, Majeur, Annulaire, Auriculaire. Le poing frappe pour TraitValue.
                 M(MoveOp.Attack, 90), M(MoveOp.Point), M(MoveOp.AttackAll, 44), M(MoveOp.Armor, 40), M(MoveOp.Attack, 16, 3));
             // Exception voulue à « un ange frappe toute la table » : le Pouce et l'Auriculaire ne visent qu'un héros (demande de Loïc : un coup différent par doigt).
@@ -189,7 +189,7 @@ namespace Deck.Rules.Arcana
             Meet(c, "soupcon", "L'Écho", "Un puits au milieu du champ. On y a crié, ça répond encore.", "ombre", "rongeur", "rongeur");
             { Encounter o = Meet(c, "pendu", "L'Ophanim", "Un cercle parfait dans les blés, vu du dessus.", "pendu", "larve"); o.Elite = true; o.Chest = true; }
             Meet(c, "lune", "Gabriel", "Le haut de l'échelle : la tour foudroyée, deux robes vides qui tombent.", "lune", "ombre"); c.Encounters["lune"].Boss = true; c.Encounters["lune"].Insigne = true;
-            Meet(c, "diable", "Melchisédech", "La salle du Trône, vu de dos. Une table mise.", "diable", "scribe").Boss = true;
+            Meet(c, "diable", "Melchisédech", "La salle du Trône, vue de dos. Une table mise.", "diable", "scribe").Boss = true;
             {
                 Encounter m = Meet(c, "main_de_dieu", "La Main de Dieu", "La carte du chemin, vue de tout près : vos pions renversés, les traits de crayon, et la main qui descend du haut de la page.", "main_dieu");
                 m.Elite = true; m.Chest = true;

@@ -41,6 +41,12 @@ namespace Deck.Rules.Tests
                 new Regex(@"(?:^|[.!]\s+)Compte comme\b")),
             ("« il reste » sans dire qui (« le Chef actuel garde sa place »)",
                 new Regex(@"égalité, il reste\b", RegexOptions.IgnoreCase)),
+            ("déclencheur suivi de deux-points sans verbe (écrire « Au début de chaque combat, gagne 8 Armure. »)",
+                new Regex(@"(?:^|[.!]\s+)(?:Au début de (?:chaque|ton) (?:combat|tour)|Au premier tour de chaque combat|À la fin de ton tour|Quand un ange tombe|Après chaque [^:.,""]{1,40}|Tous les \d+ tours|Au prochain tour|En fin de tour|Chaque fois qu(?:e |')[^:.,""]{1,60}) : ")),
+            ("« sur la pioche » (écrire « dans la pioche »)",
+                new Regex(@"\bsur (?:la|sa) pioche\b")),
+            ("« les annonces tombent » (écrire « les annonces ne valent plus rien »)",
+                new Regex(@"annonces tombent\b", RegexOptions.IgnoreCase)),
         };
 
         private static string Racine()
@@ -127,6 +133,10 @@ namespace Deck.Rules.Tests
         [InlineData("Égalité : rien.")]
         [InlineData("Le Conclave : on y revote. À égalité, il reste.")]
         [InlineData("Compte comme « Fouiller ».")]
+        [InlineData("Au début de chaque combat : 8 Armure.")]
+        [InlineData("Chaque fois qu'un ange te blesse : +2 Force.")]
+        [InlineData("Un Stigmate sur la pioche d'un héros.")]
+        [InlineData("Les annonces tombent, le Chef relit la boule.")]
         public void Le_controle_reconnait_les_tournures_tronquees(string text)
         {
             Assert.Contains(Tronquees, t => t.re.IsMatch(text));
@@ -140,6 +150,8 @@ namespace Deck.Rules.Tests
         [InlineData("Il punit qui il veut.")]
         [InlineData("En cas d'égalité, le Chef actuel garde sa place.")]
         [InlineData("Ton vote compte comme « Fouiller », mais chacun perd 7 PV.")]
+        [InlineData("Au début de chaque combat, gagne 8 Armure.")]
+        [InlineData("Après chaque Porte, le tribunal vote : s'il est démasqué, il tombe.")]
         public void Le_controle_laisse_passer_les_phrases_completes(string text)
         {
             Assert.DoesNotContain(Tronquees, t => t.re.IsMatch(text));

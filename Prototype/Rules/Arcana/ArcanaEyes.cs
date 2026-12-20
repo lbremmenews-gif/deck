@@ -198,10 +198,10 @@ namespace Deck.Rules.Arcana
                 Text = "Ce tour-ci, tes coups et ceux de tes anges font double dégâts au héros visé. C'est gratuit, une seule fois.",
                 Move = new Move { Op = MoveOp.Glare }, Flavor = "Il les a regardés pendant toute la partie. Il sait lequel il veut." });
             c.Add(new BossCard { Id = "oeil_reveil", Name = "L'Œil qui réveille", Cost = 0, NeedsTarget = false, Exhaust = true, Retain = true, Vfx = "oeil_reveil",
-                Text = "Après le tour des héros : toi, ou ton ange le plus blessé, regagne {0} % de la vie perdue. C'est gratuit, une seule fois.",
+                Text = "Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la vie perdue. C'est gratuit, une seule fois.",
                 Move = new Move { Op = MoveOp.Mend, Amount = b.WakePercent }, Flavor = "On ne tue pas ce qui a encore les yeux ouverts." });
             c.Add(new BossCard { Id = "oeil_piege", Name = "L'Œil qui piège", Cost = 0, NeedsTarget = false, Exhaust = true, Retain = true, Vfx = "appel",
-                Text = "Après le tour des héros : un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.",
+                Text = "Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.",
                 Move = new Move { Op = MoveOp.Summon, FoeId = b.SealThroneEscort }, Flavor = "Le dernier piège. Vous étiez déjà dedans." });
         }
     }

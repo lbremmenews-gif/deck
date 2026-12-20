@@ -98,70 +98,70 @@ namespace Deck.Rules.Arcana
         {
             const string All = "";
             // --- Pour tout le monde, dans les coffres des élites ---
-            Add(c, "dent_de_lait", "La Dent de Lait", All, false, 6, "Au début de chaque combat : 8 Armure.",
+            Add(c, "dent_de_lait", "La Dent de Lait", All, false, 6, "Au début de chaque combat, gagne 8 Armure.",
                 "Une minuscule dent d'ange dans un écrin beaucoup trop grand.", E(RelicKind.StartArmor, 8));
-            Add(c, "auriculaire", "L'Auriculaire Béni", All, false, 8, "Au premier tour de chaque combat : pioche 2 cartes de plus.",
+            Add(c, "auriculaire", "L'Auriculaire Béni", All, false, 8, "Au premier tour de chaque combat, pioche 2 cartes de plus.",
                 "Un petit doigt dressé sous une cloche de verre ; il pointe toujours vers la sortie.", E(RelicKind.StartDraw, 2));
-            Add(c, "plume_tombee", "La Plume Tombée", All, false, 8, "Au premier tour de chaque combat : +1 énergie.",
+            Add(c, "plume_tombee", "La Plume Tombée", All, false, 8, "Au premier tour de chaque combat, gagne 1 énergie.",
                 "Une plume blanche, longue comme un bras, pliée en quatre dans une poche.", E(RelicKind.StartEnergy, 1));
-            Add(c, "fiole_larmes", "La Fiole de Larmes", All, false, 6, "Au Carole Hotel : récupère 12 PV de plus.",
+            Add(c, "fiole_larmes", "La Fiole de Larmes", All, false, 6, "Au Carole Hotel, récupère 12 PV de plus.",
                 "Une fiole bouchée à la cire ; dedans, une seule larme, énorme.", E(RelicKind.HotelHeal, 12));
             Add(c, "rotule", "La Rotule du Portier", All, false, 5, "+8 PV max.",
                 "Une rotule polie comme une boule d'escalier, avec une étiquette de consigne.", E(RelicKind.MaxHp, 8));
-            Add(c, "ongle_incarne", "L'Ongle Incarné", All, false, 7, "Au début de chaque combat : pose 1 de ta Marque sur chaque ennemi.",
+            Add(c, "ongle_incarne", "L'Ongle Incarné", All, false, 7, "Au début de chaque combat, pose 1 de ta Marque sur chaque ennemi.",
                 "Un ongle doré planté dans un coussin de velours, comme une épingle.", E(RelicKind.StartMarkAll, 1));
-            Add(c, "tronc", "Le Tronc des Pauvres", All, false, 3, "Après chaque combat gagné : 12 pièces de plus.",
+            Add(c, "tronc", "Le Tronc des Pauvres", All, false, 3, "Après chaque combat gagné, gagne 12 pièces de plus.",
                 "Un tronc d'église arraché du mur, encore avec ses vis ; il tinte quand on marche.", E(RelicKind.Gold, 12));
             Add(c, "oeil_de_verre", "L'Œil de Verre", All, false, 6, "Tes écrans de souvenirs proposent une carte de plus.",
                 "Un œil de verre qui regarde ailleurs que là où on le pose.", E(RelicKind.ExtraOffer, 1));
-            Add(c, "chapelet", "Le Chapelet Sans Fin", All, false, 7, "Tous les 3 tours : +1 énergie.",
+            Add(c, "chapelet", "Le Chapelet Sans Fin", All, false, 7, "Tous les 3 tours, gagne 1 énergie.",
                 "Un chapelet dont on ne trouve pas le bout ; il fait trois fois le tour du cou.", E(RelicKind.TurnEnergy, 1, 3));
-            Add(c, "vertebre", "La Vertèbre de Secours", All, false, 6, "Au début de ton tour, si tu es à la moitié de tes PV ou moins : 6 Armure.",
+            Add(c, "vertebre", "La Vertèbre de Secours", All, false, 6, "Au début de ton tour, si tu es à la moitié de tes PV ou moins, gagne 6 Armure.",
                 "Une vertèbre accrochée derrière une vitre, avec un petit marteau.", E(RelicKind.TurnLowHpArmor, 6));
-            Add(c, "calice", "Le Calice Ébréché", All, false, 6, "Quand un ange tombe : chaque héros gagne 6 Armure.",
+            Add(c, "calice", "Le Calice Ébréché", All, false, 6, "Quand un ange tombe, chaque héros gagne 6 Armure.",
                 "Un calice ébréché d'un côté ; quatre pailles dedans.", E(RelicKind.ArcaneArmorAll, 6));
-            Add(c, "clochette", "La Clochette du Bedeau", All, false, 5, "Au début de chaque combat : le héros le plus blessé gagne 10 Armure.",
+            Add(c, "clochette", "La Clochette du Bedeau", All, false, 5, "Au début de chaque combat, le héros le plus blessé gagne 10 Armure.",
                 "Une clochette sans battant ; elle sonne quand même quand quelqu'un a mal.", E(RelicKind.StartArmorWounded, 10));
 
             // --- Pour tout le monde, insignes (après un boss) ---
             Add(c, "suaire", "Le Suaire à Carreaux", All, true, 10, "+1 énergie à chaque tour. Tu pioches 1 carte de moins à chaque tour.",
                 "Un grand drap à carreaux de nappe, avec la marque d'un visage qui sourit.", E(RelicKind.TurnEnergy, 1, 1), E(RelicKind.TurnDraw, -1));
-            Add(c, "tibia", "Le Tibia de Saint Personne", All, true, 9, "Au début de chaque combat : +2 Force.",
+            Add(c, "tibia", "Le Tibia de Saint Personne", All, true, 9, "Au début de chaque combat, gagne 2 Force.",
                 "Un tibia dans une châsse dorée ; la plaque du nom a été grattée.", E(RelicKind.StartForce, 2));
             Add(c, "aureole_cabossee", "L'Auréole Cabossée", All, true, 9, "À chaque combat, la première carte que tu joues est jouée deux fois.",
                 "Une auréole tordue, redressée à la main, qui ne tient plus qu'avec du fil de fer.", E(RelicKind.StartEcho, 1));
             Add(c, "coeur_en_bocal", "Le Cœur en Bocal", All, true, 8, "+20 PV max.",
                 "Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ».", E(RelicKind.MaxHp, 20));
-            Add(c, "langue_de_feu", "La Langue de Feu", All, true, 9, "Quand un ange tombe : chaque héros gagne 1 énergie.",
+            Add(c, "langue_de_feu", "La Langue de Feu", All, true, 9, "Quand un ange tombe, chaque héros gagne 1 énergie.",
                 "Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue.", E(RelicKind.ArcaneEnergyAll, 1));
 
             // --- Le Crapaud ---
-            Add(c, "pierre_a_aiguiser", "La Pierre à Aiguiser", ArcanaContent.Crapaud, false, 9, "Au début de chaque combat : Forge 3 (L'Épée arrive dans ta main).",
+            Add(c, "pierre_a_aiguiser", "La Pierre à Aiguiser", ArcanaContent.Crapaud, false, 9, "Au début de chaque combat, Forge 3 (L'Épée arrive dans ta main).",
                 "Une pierre à aiguiser usée en creux, posée sur un nénuphar.", E(RelicKind.StartForge, 3));
-            Add(c, "coquille", "La Coquille d'Œuf", ArcanaContent.Crapaud, false, 8, "Au début de chaque tour : 3 Armure.",
+            Add(c, "coquille", "La Coquille d'Œuf", ArcanaContent.Crapaud, false, 8, "Au début de chaque tour, gagne 3 Armure.",
                 "Une demi-coquille d'œuf portée en casque, fendue et recollée.", E(RelicKind.TurnArmor, 3));
-            Add(c, "mouche_du_coche", "La Mouche du Coche", ArcanaContent.Crapaud, true, 9, "Chaque fois qu'une de tes cartes te donne de l'Armure : 3 dégâts à un ennemi au hasard.",
+            Add(c, "mouche_du_coche", "La Mouche du Coche", ArcanaContent.Crapaud, true, 9, "Chaque fois qu'une de tes cartes te donne de l'Armure, un ennemi au hasard subit 3 dégâts.",
                 "Une grosse mouche attachée par un fil à une roue de chariot ; c'est elle qui tire.", P(PassiveKind.OnArmorGainDamage, 3));
 
             // --- Le Rat ---
-            Add(c, "de_pipe", "Le Dé Pipé", ArcanaContent.Rat, false, 8, "Au début de chaque combat : 2 Babioles dans ta main.",
+            Add(c, "de_pipe", "Le Dé Pipé", ArcanaContent.Rat, false, 8, "Au début de chaque combat, reçois 2 Babioles en main.",
                 "Un dé qui n'a que des six, et un sept.", E(RelicKind.StartBabioles, 2));
             Add(c, "patte_de_lapin", "La Patte de Lapin", ArcanaContent.Rat, false, 8, "Tes Babioles font 2 dégâts de plus.",
                 "Une patte de lapin au bout d'une chaînette ; le lapin, vexé, est encore au bout de la patte.", P(PassiveKind.BabioleBonus, 2));
-            Add(c, "couronne_en_carton", "La Couronne en Carton", ArcanaContent.Rat, true, 10, "Au début de chaque tour : 1 Babiole dans ta main.",
+            Add(c, "couronne_en_carton", "La Couronne en Carton", ArcanaContent.Rat, true, 10, "Au début de chaque tour, reçois 1 Babiole en main.",
                 "Une couronne découpée dans une boîte à gâteaux, tenue par un trombone.", P(PassiveKind.TurnBabiole, 1));
 
             // --- Le Hibou ---
             // Refonte du 10 décembre : plus de cierges allumés ; les deux reliques des cierges servent la Longue Nuit et le Berger.
-            Add(c, "eteignoir", "L'Éteignoir", ArcanaContent.Hibou, false, 8, "Au début de chaque combat : le héros le plus blessé gagne 8 Armure.",
+            Add(c, "eteignoir", "L'Éteignoir", ArcanaContent.Hibou, false, 8, "Au début de chaque combat, le héros le plus blessé gagne 8 Armure.",
                 "Un éteignoir de sacristie au bout d'une longue perche, coiffé comme un chapeau pointu.", E(RelicKind.StartArmorWounded, 8));
-            Add(c, "bougeoir", "Le Bougeoir de Chevet", ArcanaContent.Hibou, false, 7, "À la fin de ton tour : 1 Armure par carte encore dans ta main.",
+            Add(c, "bougeoir", "Le Bougeoir de Chevet", ArcanaContent.Hibou, false, 7, "À la fin de ton tour, gagne 1 Armure par carte encore dans ta main.",
                 "Un bougeoir à anse avec un livre ouvert posé dessus, page cornée.", P(PassiveKind.EndTurnArmorPerHandCard, 1));
             Add(c, "veilleuse", "La Veilleuse", ArcanaContent.Hibou, true, 10, "Tes cartes Veille grandissent deux fois plus vite.",
                 "Une veilleuse d'enfant en forme de lune ; elle éclaire en noir.", P(PassiveKind.KeptFast, 1));
 
             // --- Le Serpent ---
-            Add(c, "allumette_mouillee", "L'Allumette Mouillée", ArcanaContent.Serpent, false, 8, "Au début de chaque combat : 2 Brûlures sur chaque ennemi.",
+            Add(c, "allumette_mouillee", "L'Allumette Mouillée", ArcanaContent.Serpent, false, 8, "Au début de chaque combat, pose 2 Brûlures sur chaque ennemi.",
                 "Une allumette trempée qui brûle quand même, d'une flamme verte.", E(RelicKind.StartBurnAll, 2));
             Add(c, "vieille_peau", "La Vieille Peau", ArcanaContent.Serpent, false, 7, "Chaque carte que tu Mues te donne 2 Armure.",
                 "Une mue de serpent pliée comme une chemise, avec un cintre.", P(PassiveKind.ArmorOnExhaust, 2));
@@ -172,9 +172,9 @@ namespace Deck.Rules.Arcana
             Add(c, "cloche_felee", "La Cloche Fêlée", All, false, 9, "+1 énergie à chaque tour. À chaque combat, un Stigmate va dans la pioche d'un allié au hasard.",
                 "Une cloche fendue du haut en bas ; elle sonne faux et quelqu'un d'autre grimace.",
                 E(RelicKind.TurnEnergy, 1, 1), new RelicFx { Kind = RelicKind.StartCurseAlly, Amount = 1, CardId = "stigmate" });
-            Add(c, "part_du_lion", "La Part du Lion", All, false, 5, "Après chaque combat gagné : 20 pièces de plus pour toi, 6 de moins pour chaque allié.",
+            Add(c, "part_du_lion", "La Part du Lion", All, false, 5, "Après chaque combat gagné, tu gagnes 20 pièces de plus et chaque allié 6 de moins.",
                 "Une assiette avec une énorme part de gâteau ; trois miettes dans les assiettes voisines.", E(RelicKind.Gold, 20), E(RelicKind.GoldAllies, -6));
-            Add(c, "oreille_du_mur", "L'Oreille du Mur", All, false, 5, "Au premier tour de chaque combat : pioche 1 carte de plus.",   // les Voix du possédé sont parties avec les trois yeux : la relique n'en promet plus
+            Add(c, "oreille_du_mur", "L'Oreille du Mur", All, false, 5, "Au premier tour de chaque combat, pioche 1 carte de plus.",   // les Voix du possédé sont parties avec les trois yeux : la relique n'en promet plus
                 "Une oreille en plâtre arrachée à un mur, avec un morceau de papier peint.", E(RelicKind.StartDraw, 1), E(RelicKind.Voices, 1));
             foreach (string id in new[] { "cloche_felee", "part_du_lion", "oreille_du_mur" }) c.Relics[id].Louche = true;
 
@@ -185,7 +185,7 @@ namespace Deck.Rules.Arcana
             Add(c, TrophyId, "Le Diable par la Queue", All, false, 12, "+1 énergie à chaque tour.",
                 "Un bout de queue de diable, fourchue, cloué sur un écusson de bois comme un trophée de chasse ; il frétille encore.", E(RelicKind.TurnEnergy, 1, 1));
             c.Relics[TrophyId].Trophy = true;
-            c.Relics[TrophyId].How = "Ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout.";
+            c.Relics[TrophyId].How = "Il ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout.";
         }
 
         /// Le trophée de la Révélation : donné à chacun des vainqueurs du possédé révélé (ArcanaRun.GiveTrophy), et jamais autrement.

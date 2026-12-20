@@ -668,7 +668,7 @@ namespace Deck.UI
             if (_writeKind < 0)
             {
                 Ticket(_phase, "Une piste", "Sur un combat : où le possédé n'était pas. Elle doit coller au procès-verbal.", f.reports.Count == 0 ? "pas encore de combat" : "", 560, 890, 380, 140, 0.8f, () => { _writeKind = 3; _writeFight = -1; _writeStat = -1; RedrawFlow(); }, f.reports.Count == 0);
-                Ticket(_phase, "Le Flair", "Le possédé est-il l'un de ces deux-là.", "", 980, 890, 380, 130, -1f, () => { _writeKind = 1; RedrawFlow(); });
+                Ticket(_phase, "Le Flair", "Le possédé est-il l'un de ces deux-là ?", "", 980, 890, 380, 130, -1f, () => { _writeKind = 1; RedrawFlow(); });
                 Ticket(_phase, "Je reviens", "", "", 1330, 890, 200, 80, 1.6f, () => { _writing = false; _cluePick.Clear(); RedrawFlow(); });
                 return;
             }

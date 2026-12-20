@@ -45,25 +45,25 @@ namespace Deck.Rules.Flow
             Add(l, "mue", "Mue", "Jouée, la carte quitte le combat. Elle revient au suivant.", "Mue|Mues|Muée|Muées|Mué|Mués|Muer");
             Add(l, "veille", "Veille", "La carte reste en main à la fin du tour.", "Veille");
             Add(l, "ruse", "Ruse", "Si un effet défausse cette carte, elle se joue toute seule, sans rien coûter.", "Ruse");
-            Add(l, "ephemere", "Éphémère", "Pas jouée ce tour, elle quitte le combat.", "Éphémère|Éphémères");
-            Add(l, "injouable", "Injouable", "Ne peut pas être jouée. Elle encombre ta main.", "Injouable");
+            Add(l, "ephemere", "Éphémère", "Si elle n'est pas jouée ce tour, elle quitte le combat.", "Éphémère|Éphémères");
+            Add(l, "injouable", "Injouable", "Elle ne peut pas être jouée et encombre ta main.", "Injouable");
             Add(l, "copie", "Copie", "Elle coûte 0 et disparaît une fois jouée, ou à la fin du tour. On ne copie ni une Copie, ni une carte qui copie.", "Copie|Copies|copie|copies");
             Add(l, "defausse", "Défausser", "La carte part à la défausse sans être jouée. Une Ruse défaussée se joue toute seule.", "Défausse|défausse|défaussée|défaussées");
             Add(l, "malediction", "Malédiction", "Une mauvaise carte dans ton deck : elle encombre ta main.", "Malédiction|Malédictions");
             // ----- Les états -----
-            Add(l, "armure", "Armure", "Absorbe les dégâts avant tes PV. Retombe à zéro au début de ton tour suivant.", "Armure");
+            Add(l, "armure", "Armure", "Elle absorbe les dégâts avant tes PV et retombe à zéro au début de ton tour suivant.", "Armure");
             Add(l, "force", "Force", "Chaque point ajoute 1 dégât à chaque coup porté.", "Force");
             Add(l, "affaibli", "Affaibli", "Ses coups font " + b.WeakPercent + " % de dégâts en moins. Le chiffre donne le nombre de tours.", "Affaibli|Affaiblie|Affaiblis");
             Add(l, "sonne", "Sonné", "Il perd son prochain tour.", "Sonné|sonné|Sonnée");
             // ----- Les Marques (l'identifiant « presage » n'a pas bougé) -----
             Add(l, "presage", "Marque", "Ce que chaque héros pose sur un ange : Entaille (Crapaud), Brûlure (Serpent), Aveu (Hibou), Gage (Rat).", "Marque|Marques|marqué|marquer");
-            Add(l, "entaille", "Entaille", "Marque du Crapaud. Chaque coup sur l'ange fait +1 dégât par Entaille. Baisse de 1 par tour.", "Entaille|Entailles", 0, "crapaud");
+            Add(l, "entaille", "Entaille", "Marque du Crapaud. Chaque coup sur l'ange fait +1 dégât par Entaille. Elle baisse de 1 par tour.", "Entaille|Entailles", 0, "crapaud");
             Add(l, "brulure", "Brûlure", "Marque du Serpent. En fin de tour, l'ange perd 1 PV par Brûlure, puis elles baissent de 1.", "Brûlure|Brûlures", 1, "serpent");
-            Add(l, "aveu", "Aveu", "Marque du Hibou. Chaque tour, ta première carte sur cet ange te donne 1 Armure par Aveu. Vaut pour chaque héros. Baisse de 1 par tour.", "Aveu|Aveux", 2, "hibou");
-            Add(l, "gage", "Gage", "Marque du Rat. Ne baisse pas. Dès que les PV de l'ange descendent à son Gage, il tombe.", "Gage|Gages", 3, "rat");
+            Add(l, "aveu", "Aveu", "Marque du Hibou. Chaque tour, ta première carte sur cet ange te donne 1 Armure par Aveu. Cela vaut pour chaque héros. Il baisse de 1 par tour.", "Aveu|Aveux", 2, "hibou");
+            Add(l, "gage", "Gage", "Marque du Rat. Il ne baisse pas. Dès que les PV de l'ange descendent à son Gage, il tombe.", "Gage|Gages", 3, "rat");
             // (L'Assaut général, identifiant « grand_arcane », est retiré depuis le 8 décembre.)
             // ----- Le Serpent et ses familiers -----
-            Add(l, "familier", "Familier", "Aux pieds du Serpent. En fin de tour, il mord l'ange le plus blessé. Il prend les coups à la place du Serpent. Un seul à la fois : le nouveau garde la Morsure de l'ancien.", "familier|Familier|familiers", -1, "serpent");
+            Add(l, "familier", "Familier", "Il se tient aux pieds du Serpent. En fin de tour, il mord l'ange le plus blessé. Il prend les coups à la place du Serpent. Un seul à la fois : le nouveau garde la Morsure de l'ancien.", "familier|Familier|familiers", -1, "serpent");
             Add(l, "morsure_familier", "Morsure", "Les dégâts du familier quand il mord, pour tout le combat.", "Morsure", -1, "serpent");
             // La Gueule du Serpent et le Rodage (cartes du 9 décembre)
             Add(l, "gober", "Gober", "Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : il donne seulement une Bouchée, une par tour.", "Gobe|Gober|Gobé|gobe|gober", -1, "serpent");
@@ -84,29 +84,29 @@ namespace Deck.Rules.Flow
             // (Les cierges, le Souffle et la Flamme sont retirés depuis la refonte du 10 décembre : La Longue Nuit les a remplacés.)
             Add(l, "deja_vu", "Déjà-vu", "Perdu dans les Backrooms. Pendant " + b.BackroomsDejaVuFights + " combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.", "Déjà-vu");
             Add(l, "ombre", "Ombre", "Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +" + shadow + " %.", "Ombre", -1, "hibou");
-            Add(l, "lumiere", "Lumière", "Forme de départ du Hibou. Quand il y revient, chaque héros gagne " + b.DawnArmorPerCard + " Armure par carte jouée en Ombre.", "Lumière", -1, "hibou");
+            Add(l, "lumiere", "Lumière", "C'est la forme de départ du Hibou. Quand il y revient, chaque héros gagne " + b.DawnArmorPerCard + " Armure par carte jouée en Ombre.", "Lumière", -1, "hibou");
             // ----- Le Poisson et le Chien (héros à débloquer) : leurs mots ont une bulle, leurs cartes restent courtes -----
-            Add(l, "glissant", "Glissant", "Le prochain coup d'ange sur lui passe à côté. « Glissant 2 » : les deux prochains. Reste d'un tour à l'autre (" + b.SlipMax + " au plus).", "Glissant|Glissants", -1, "poisson");
+            Add(l, "glissant", "Glissant", "Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont les deux prochains. Il reste d'un tour à l'autre (" + b.SlipMax + " au plus).", "Glissant|Glissants", -1, "poisson");
             Add(l, "bulle", "Bulle", "Elle éclate au début du prochain tour du Poisson : son chiffre devient des dégâts sur un ange, ou de l'Armure sur un héros.", "bulle|bulles|Bulle|Bulles", -1, "poisson");
             Add(l, "repeche", "Repêcher", "Reprendre en main la carte la plus chère de ta défausse.", "Repêche|repêche|Repêches|repêches|repêchée|repêchées", -1, "poisson");
             Add(l, "mordre", "Mordre", "Le Chien mord pour " + b.DogBite + " dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.", "Mords|mords|morsures", -1, "chien");
             Add(l, "croc", "Croc", "+1 dégât par Croc à chaque morsure du Chien, pour le combat.", "Croc", -1, "chien");
-            Add(l, "proie", "Proie", "L'ange que traque le Chien. Ses coups et morsures lui font +" + b.PreyBonus + ". Quand elle tombe, il pioche " + b.PreyKillDraw + " cartes et gagne " + b.PreyKillEnergy + " énergie.", "Proie", -1, "chien");
+            Add(l, "proie", "Proie", "L'ange que traque le Chien. Les coups et morsures du Chien lui font +" + b.PreyBonus + ". Quand elle tombe, il pioche " + b.PreyKillDraw + " cartes et gagne " + b.PreyKillEnergy + " énergie.", "Proie", -1, "chien");
             // ----- Le possédé -----
             Add(l, "voix", "Voix", "Un coup en douce du possédé en combat. Personne ne voit d'où il vient.", "Voix");
             Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.", "Dîme");
             // ----- Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, ArcanaGame.Eyes.cs) -----
-            Add(l, "yeux", "Les trois yeux", "Trois pouvoirs du possédé, chacun une fois par étage. La table voit l'effet, jamais qui. "
-                + "Démasqué, le possédé en perd un pour toujours.", "trois yeux|yeux de Melchisédech");
+            Add(l, "yeux", "Les trois yeux", "Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. "
+                + "S'il est démasqué, le possédé en perd un pour toujours.", "trois yeux|yeux de Melchisédech");
             Add(l, "oeil_frappe", "L'Œil qui frappe", "En combat : ce tour-ci, les anges font à un héros " + (b.EvilEyePercent == 100 ? "double dégâts" : "+" + b.EvilEyePercent + " % de dégâts") + ".", "Œil qui frappe");
             Add(l, "oeil_reveil", "L'Œil qui réveille", "En combat, un ange blessé regagne " + (b.WakePercent == 50 ? "la moitié" : b.WakePercent + " %") + " des PV qu'il a perdus.", "Œil qui réveille");
             Add(l, "oeil_piege", "L'Œil qui piège", "Sur la carte, une case voisine est piégée (ange majeur, mystère ou trésor gâché). Personne ne sait laquelle.", "Œil qui piège");
-            Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois par partie, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces tombent, le Chef relit la boule.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
+            Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois par partie, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
             // ----- Le Chef de l'étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs) -----
             Add(l, "chef_etage", "Chef de l'étage", "Il est élu jusqu'à la Porte. Lui seul voit les cases autour et lit la boule ; il donne le nombre de pas. S'il est possédé, il peut mentir.", "Chef de l'étage");
             Add(l, "conclave", "Conclave", "Une case de la carte, visible de tous tant que personne n'a acheté la place à Napoléon. On y revote pour le Chef ; en cas d'égalité, le Chef actuel garde sa place.", "Conclave");
             Add(l, "suite_presidentielle", "Suite présidentielle", "Au Carole Hotel, Napoléon vend la place de Chef de l'étage : " + new SuiteRules().Price + " pièces. La table saura qui l'a achetée, et le Chef déchu touche " + new SuiteRules().Share + " pièces.", "Suite présidentielle");
-            Add(l, "chef_a_vie", "Chef à vie", "Celui qui a payé Napoléon. Il porte son bicorne et reste Chef jusqu'à la fin de la partie : plus d'élection. S'il tarde, la boule parle à sa place, et dit vrai.", "Chef à vie");
+            Add(l, "chef_a_vie", "Chef à vie", "Celui qui a payé Napoléon. Il porte son bicorne et reste Chef jusqu'à la fin de la partie : il n'y a plus d'élection. S'il tarde, la boule parle à sa place, et dit vrai.", "Chef à vie");
             // ----- « Le Chef tranche », « Je conteste ! », « L'enveloppe » (13 décembre au soir, ArcanaGame.Tranche.cs et ArcanaGame.Envelope.cs) -----
             Add(l, "je_conteste", "Je conteste !", "Une fois par étage : la boule s'affiche pour tous. Si le Chef a menti, il perd sa place ; sinon, celui qui conteste perd " + ContestHurtGloss + " PV.", "Je conteste !|« Je conteste ! »");
             Add(l, "enveloppe", "L'enveloppe", "Au Carole Hotel, glisse des pièces sous la porte d'un autre. La table saura qui a reçu combien, jamais de qui.", "enveloppe|enveloppes");

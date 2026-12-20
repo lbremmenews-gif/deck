@@ -33,7 +33,7 @@ namespace Deck.UI
                 Sfx.Play("marteau", 0.9f, 0.72f);
                 Sfx.Play("bonus", 0.7f, 1f, 0.25f);
                 CardView mine = _v != null && _v.hand != null ? _v.hand.FirstOrDefault(c => c.cardId == "cuirasse") : null;
-                string text = mine != null && !string.IsNullOrEmpty(mine.text) ? mine.text : "À la fin de ton tour : 10 Armure.";
+                string text = mine != null && !string.IsNullOrEmpty(mine.text) ? mine.text : "À la fin de ton tour, gagne 10 Armure.";
                 RectTransform face = BuildFace(_fx, "La Cuirasse arrive", "crapaud", "Pouvoir", mine != null ? mine.picto : "bouclier", "La Cuirasse", text,
                     mine != null ? mine.cost : 1, out _, out Image glow, out _, "cuirasse");
                 if (glow != null) glow.gameObject.SetActive(true);

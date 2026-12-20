@@ -166,11 +166,11 @@ namespace Deck.UI
             switch (k)
             {
                 case 1: return "La table est partie d'ici.";
-                case 2: return "Des anges. Après la victoire, chacun choisit un paquet de cartes.";
+                case 2: return "Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.";
                 case 3: return "Un combat plus dur, mieux payé.";
                 case 4: return "Une rencontre et un choix à voter. Parfois autre chose.";
                 case 5: return "Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.";
-                case 6: return "Un coffre : une relique.";
+                case 6: return "Un coffre qui contient une relique.";
                 case 7: return "On s'y repose, on y améliore ou on y retire des cartes.";
                 case 8: return "Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.";
                 case 9: return "Un événement rare, qu'on ne trouve qu'ici.";
@@ -182,7 +182,7 @@ namespace Deck.UI
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
                 case 18: return "Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.";
-                case 19: return "La Fête foraine du Diable : cinq mini-jeux, des dents à gagner et à échanger. Loin : chaque pas rend les anges plus forts.";
+                case 19: return "La Fête foraine du Diable : des mini-jeux, et des dents à gagner puis à échanger. Elle est loin : chaque pas rend les anges plus forts.";
                 case 17: return "Le Trésor : chacun y gagne " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée, et la table une relique. Mais chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
@@ -367,7 +367,7 @@ namespace Deck.UI
                     // l'anneau de commandement du Diable (fête foraine) : allumé, son porteur choisit seul, sans vote
                     if (g.ringHolder >= 0 && g.ringLeft > 0)
                     {
-                        sub = g.ringHolder == me ? "Ton anneau commande : clique une direction, la table part tout de suite. Plus de vote, encore " + g.ringLeft + " fois."
+                        sub = g.ringHolder == me ? "Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore " + g.ringLeft + " fois."
                             : "L'anneau du Diable commande : " + SeatName(g.ringHolder) + " choisit seul la direction, encore " + g.ringLeft + " fois. Dites-lui ce que vous en pensez.";
                         break;
                     }
@@ -376,8 +376,8 @@ namespace Deck.UI
                         sub = g.chief == me ? "Tu tranches seul : clique une direction."
                             : g.seesAround ? "Le Chef choisit seul la direction. Pousse-le où tu veux, sans te trahir."
                             : "Le Chef choisit seul la direction. Son chiffre peut se contester.";
-                        subTip = "Le Chef choisit seul où va la table. Trop lent (" + F.ArcanaGame.RouteSeconds + " s après son annonce), la table élit un autre Chef."
-                            + (g.contestOn ? " « Je conteste ! », une fois par étage : la boule s'affiche pour tous. Menteur, le Chef tombe ; sinon, celui qui conteste perd " + g.contestHurt + " PV." : "");
+                        subTip = "Le Chef choisit seul où va la table. S'il est trop lent (" + F.ArcanaGame.RouteSeconds + " s après son annonce), la table élit un autre Chef."
+                            + (g.contestOn ? " « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd " + g.contestHurt + " PV." : "");
                         break;
                     }
                     // aux étages, seul le Chef voit les cases autour (décision de Loïc du 9 décembre) : chacun lit ce que ça change pour lui
@@ -397,7 +397,7 @@ namespace Deck.UI
                     }
                     title = "QUI SERA CHEF ?"; plain = "Qui sera Chef ?";
                     // Loïc, 13 décembre : « c'est vraiment laid, rends ça beau » ; une ligne courte, la règle entière au survol
-                    sub = g.chiefPerFloor ? "Chef pour tout l'étage, jusqu'à la Porte. Lui seul verra les cases autour. Vote secret."
+                    sub = g.chiefPerFloor ? "Il sera Chef pour tout l'étage, jusqu'à la Porte. Lui seul verra les cases autour. Vote secret."
                         : floors ? "Lui seul lira la boule et verra les cases autour. Vote secret." : "Lui seul lira la boule de voyance. Vote secret.";
                     subTip = g.chiefPerFloor ? string.Join(" ", F.ArcanaGame.ChiefRules) + " On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret."
                         : "Le Chef lit seul la boule : le nombre de pas jusqu'à la Porte" + (floors ? ". Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Vote secret.";
@@ -1143,7 +1143,7 @@ namespace Deck.UI
                 if (!inkBottom)
                 {
                     // deux phrases courtes, une ligne chacune (les quatre lignes d'avant chargeaient le bas de l'écran)
-                    string felt = "Feutre : clic maintenu pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.";
+                    string felt = "Feutre : garde le clic enfoncé pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.";
                     TextMeshProUGUI hint = Txt(_phase, anySaid ? "Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n" + felt : felt, 17, CountGrey, false, TextAlignmentOptions.TopLeft);
                     hint.fontStyle = FontStyles.Italic;
                     hint.textWrappingMode = TextWrappingModes.Normal;
@@ -1276,7 +1276,7 @@ namespace Deck.UI
                 string why = doorC
                     ? (c.used ? " Déjà fait : une seule fois dans la partie." : !ok ? " Seulement pendant le vote de direction." : " C'est gratuit, une seule fois dans la partie.")
                     : eyeC
-                    ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une fois par étage.")
+                    ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une fois par étage.")
                     : ball
                     ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois dans cette partie.")
                     : (c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois dans la partie.");
@@ -1362,9 +1362,9 @@ namespace Deck.UI
             t.richText = true; t.textWrappingMode = TextWrappingModes.NoWrap;
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
             PlaceTL(t.rectTransform, GridRx + 38f, y, w - 38f, 28f);
-            TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
+            TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait : il ne pourra plus le refaire de la partie. ")
                 + "Une fois dans la partie, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. "
-                + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
+                + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
             DebugGridDoorLine = left ? "encore" : "fait";
         }
 
@@ -1690,8 +1690,8 @@ namespace Deck.UI
             PlaceTL(hit.rectTransform, 270f, y - 13f, GridX0 + GridSide - 270f, 26f);
             hit.raycastTarget = true;
             TipOnText(hit.rectTransform, "L'Éveil des anges",
-                "Chaque pas sur la carte réveille les anges, pour toute la partie. Après " + steps + " pas : leur vie et leurs coups sont à "
-                + val + " de leur force du départ. Plus la table tarde à trouver la Porte, plus les combats sont durs.");
+                "Chaque pas sur la carte réveille les anges, pour toute la partie. Après " + steps + " pas, leur vie et leurs coups atteignent "
+                + val + " de leur force de départ. Plus la table tarde à trouver la Porte, plus les combats sont durs.");
             DebugGridAwake = val;
         }
 
@@ -1707,7 +1707,7 @@ namespace Deck.UI
             if (k.SeeHotels) far.Add("les Carole Hotels");
             if (k.SeeChrist) far.Add("le Christ cosmique");
             if (far.Count == 0) return "Tout le reste se découvre en marchant.";
-            return "Se voient de loin : " + string.Join(", ", far) + ".";
+            return "On voit de loin : " + string.Join(", ", far) + ".";
         }
 
         /// <summary>Pour le test : nombre de cases de l'échelle des étages dessinées, et l'étage cerclé (1 = le premier ; 0 : pas d'échelle).</summary>

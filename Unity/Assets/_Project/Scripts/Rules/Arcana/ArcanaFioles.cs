@@ -78,7 +78,7 @@ namespace Deck.Rules.Arcana
                 "Une soupière fumante avec une louche ; l'horloge peinte dessus marque onze heures.", Mark(Suit.Baton, 7));
 
             // --- Rares ---
-            Add(c, "eau_de_vie", "L'Eau-de-Vie", Bu, 9, true, false, "Relève un héros tombé à 30 % de ses PV. S'il est debout : il récupère 15 % de ses PV.",
+            Add(c, "eau_de_vie", "L'Eau-de-Vie", Bu, 9, true, false, "Relève un héros tombé à 30 % de ses PV. S'il est debout, il récupère 15 % de ses PV.",
                 "Une fiole de pharmacie avec une poire dedans, beaucoup trop grosse pour être passée par le goulot.", new Fx { Op = Op.Revive, Amount = 30, Sel = Sel.Target, NoUp = true });
             Add(c, "fond_de_calice", "Le Fond de Calice", Lance, 8, true, false, "Pose 2 de chacune des quatre Marques sur un ennemi : Entaille, Brûlure, Aveu et Gage.",
                 "Un calice presque vide ; au fond, quatre couleurs qui ne se mélangent pas.",

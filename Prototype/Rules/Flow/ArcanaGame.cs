@@ -1572,7 +1572,7 @@ namespace Deck.Rules.Flow
             }
             else if (r.WasPossessed)
             {
-                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech : délivrance. La table souffle et se soigne.");
+                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech : il est délivré. La table souffle et se soigne.");
                 foreach (KeyValuePair<int, string> kv in r.Relics)
                     if (Cat.Relics.TryGetValue(kv.Value, out Relic gift)) lines.Add(Run.Party[kv.Key].Name + " reçoit « " + gift.Name + " ». " + gift.Text);
                 foreach (KeyValuePair<int, int> kv in r.Gold) lines.Add(Run.Party[kv.Key].Name + " ne trouve rien à sa taille : " + kv.Value + " pièces à la place.");
@@ -2085,7 +2085,7 @@ namespace Deck.Rules.Flow
                     else if (s.Kind == "soin")
                     {
                         sv.id = "nuit"; sv.name = "Une nuit de plus"; sv.heal = NightHeal(seat);
-                        sv.text = "La Taupe te garde ta chambre : +" + sv.heal + " PV. Une fois par passage.";
+                        sv.text = "La Taupe te garde ta chambre : tu gagnes " + sv.heal + " PV, une fois par passage.";
                         sv.full = Run.Party[seat].Hp >= Run.MaxHpOf(seat);
                     }
                     else if (s.Kind == "grand_oubli")

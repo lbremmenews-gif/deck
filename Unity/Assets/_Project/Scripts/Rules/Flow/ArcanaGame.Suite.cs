@@ -124,8 +124,8 @@ namespace Deck.Rules.Flow
             if (_suiteBuyer < 0 || _suiteDeposed < 0 || N < 2) return false;
             Info("Coup d'État", Suite.ForLife ? new[]
             {
-                NameOf(_suiteBuyer) + " a payé " + Suite.Price + " pièces à Napoléon, qui lui a posé son bicorne sur la tête : Chef à vie.",
-                "Plus d'élection : il lira la boule jusqu'à la fin de la partie. " + NameOf(_suiteDeposed) + " touche " + Suite.Share + " pièces de parachute doré.",
+                NameOf(_suiteBuyer) + " a payé " + Suite.Price + " pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.",
+                "Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. " + NameOf(_suiteDeposed) + " touche " + Suite.Share + " pièces de parachute doré.",
                 "Pourquoi payer si cher pour lire une boule ? À vous de voir.",
             } : new[]
             {

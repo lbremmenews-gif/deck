@@ -105,7 +105,7 @@ namespace Deck.Rules.Arcana
                         HeroUnit t = Hero(targetId);
                         if (t == null || !t.Alive) break;
                         AddCard(t, "stigmate", Math.Max(1, m.Amount), t.Draw);
-                        Emit(AEvent.Cursed, actor: f.Id, target: t.Id, amount: m.Amount, vfx: "stigmate", text: f.Name + " marque " + t.Name + " : " + Math.Max(1, m.Amount) + " Stigmate(s) sur sa pioche.");
+                        Emit(AEvent.Cursed, actor: f.Id, target: t.Id, amount: m.Amount, vfx: "stigmate", text: f.Name + " marque " + t.Name + " : " + Math.Max(1, m.Amount) + " Stigmate(s) dans sa pioche.");
                         break;
                     }
                 case MoveOp.Numb:
@@ -292,7 +292,7 @@ namespace Deck.Rules.Arcana
                 case ShadowOp.Malefice:
                     if (t == null || !t.Alive) return false;
                     AddCard(t, "stigmate", 1, t.Draw);
-                    Emit(AEvent.Voice, target: t.Id, amount: 1, vfx: "voix_stigmate", text: "Une voix marque " + t.Name + " : un Stigmate sur sa pioche.");
+                    Emit(AEvent.Voice, target: t.Id, amount: 1, vfx: "voix_stigmate", text: "Une voix marque " + t.Name + " : un Stigmate dans sa pioche.");
                     return true;
             }
             return false;

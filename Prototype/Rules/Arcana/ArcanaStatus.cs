@@ -34,9 +34,9 @@ namespace Deck.Rules.Arcana
             int cut = f.Marks[(int)Suit.Epee], burn = f.Marks[(int)Suit.Baton], vow = f.Marks[(int)Suit.Coupe], pawn = f.Marks[(int)Suit.Denier];
             if (f.Stunned) Put(l, "sonne", "Sonné", 0, true, "Il perd son prochain coup.");
             if (f.Weak > 0) Put(l, "affaibli", "Affaibli", f.Weak, true, "Ses coups font " + B.WeakPercent + " % de dégâts en moins, encore " + f.Weak + " tour" + (f.Weak > 1 ? "s" : "") + ".");
-            if (cut > 0) Put(l, "entaille", "Entaille", cut, true, "Chaque coup qu'il reçoit fait +" + cut + " dégât" + (cut > 1 ? "s" : "") + ". Baisse de 1 par tour.");
+            if (cut > 0) Put(l, "entaille", "Entaille", cut, true, "Chaque coup qu'il reçoit fait +" + cut + " dégât" + (cut > 1 ? "s" : "") + ". Elle baisse de 1 par tour.");
             if (burn > 0) Put(l, "brulure", "Brûlure", burn, true, "À la fin du tour, il perd " + burn + " PV, puis la Brûlure baisse de 1.");
-            if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros. Baisse de " + Catalog.Balance.AveuDecay + " par tour.");
+            if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros. Il baisse de " + Catalog.Balance.AveuDecay + " par tour.");
             if (pawn > 0) Put(l, "gage", "Gage", pawn, true, "Dès qu'il lui reste " + pawn + " PV ou moins, il est saisi : il tombe.");
             if (f.ExposedBy >= 0) Put(l, "expose", "Tenu", 0, true, "Ce tour, il subit le double des dégâts des autres joueurs que " + Hero(f.ExposedBy).Name + ".");
             if (f.KnifeBy >= 0) Put(l, "couteau", "Couteau planté", f.Knife, true, "Chaque carte que joue " + Hero(f.KnifeBy).Name + " lui inflige " + f.Knife + " dégâts. S'il tombe, le couteau revient dans sa main.");
@@ -66,8 +66,8 @@ namespace Deck.Rules.Arcana
             if (h.LostArm) Put(l, "bras_droit", "Un bras en moins", 0, true, "Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.");
             if (h.Sealed) Put(l, "scelle", "Derrière la Porte", 0, true, "Ce tour, ses alliés ne peuvent rien jouer sur lui.");
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");
-            if (h.EnergyNext < 0) Put(l, "energie", "Engourdi", -h.EnergyNext, true, "Au prochain tour : " + -h.EnergyNext + " énergie de moins.");
-            if (h.DrawNext < 0) Put(l, "pioche", "Main courte", -h.DrawNext, true, "Au prochain tour : " + -h.DrawNext + " carte" + (h.DrawNext < -1 ? "s" : "") + " de moins.");
+            if (h.EnergyNext < 0) Put(l, "energie", "Engourdi", -h.EnergyNext, true, "Il aura " + -h.EnergyNext + " énergie de moins au prochain tour.");
+            if (h.DrawNext < 0) Put(l, "pioche", "Main courte", -h.DrawNext, true, "Il piochera " + -h.DrawNext + " carte" + (h.DrawNext < -1 ? "s" : "") + " de moins au prochain tour.");
             int sky = DuelForce(h), force = h.Force + h.TempForce + sky;
             if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)" : "") + (sky > 0 ? " (dont " + sky + " : le Ciel s'impatiente)" : "") + ".");
             // La Forge du Crapaud, en chiffre sous sa carte (question de Loïc du 9 décembre : « que le joueur sache »)
@@ -91,8 +91,8 @@ namespace Deck.Rules.Arcana
             if (h.BurnOnHit > 0) Put(l, "brulure_coups", "Coups brûlants", h.BurnOnHit, false, "Ce tour, chacune de ses attaques pose " + h.BurnOnHit + " Brûlure" + (h.BurnOnHit > 1 ? "s" : "") + ".");
             if (h.EchoNext > 0) Put(l, "bis", "Bis", h.EchoNext, false, h.EchoNext > 1 ? "Ses " + h.EchoNext + " prochaines cartes sont jouées deux fois." : "Sa prochaine carte est jouée deux fois.");
             if (h.Shadow) Put(l, "ombre", "En Ombre", 0, false, "L'Armure et les soins de ses cartes deviennent des dégâts, jusqu'à ce qu'il revienne en Lumière.");
-            if (h.EnergyNext > 0) Put(l, "energie", "Élan", h.EnergyNext, false, "Au prochain tour : " + h.EnergyNext + " énergie de plus.");
-            if (h.DrawNext > 0) Put(l, "pioche", "Main pleine", h.DrawNext, false, "Au prochain tour : " + h.DrawNext + " carte" + (h.DrawNext > 1 ? "s" : "") + " de plus.");
+            if (h.EnergyNext > 0) Put(l, "energie", "Élan", h.EnergyNext, false, "Il aura " + h.EnergyNext + " énergie de plus au prochain tour.");
+            if (h.DrawNext > 0) Put(l, "pioche", "Main pleine", h.DrawNext, false, "Il piochera " + h.DrawNext + " carte" + (h.DrawNext > 1 ? "s" : "") + " de plus au prochain tour.");
             if (h.KeptArmor > 0) Put(l, "armure_gardee", "Armure gardée", h.KeptArmor, false, h.KeptArmor + " Armure gardée du tour d'avant (" + h.KeptArmorBy + ").");
             return l;
         }
