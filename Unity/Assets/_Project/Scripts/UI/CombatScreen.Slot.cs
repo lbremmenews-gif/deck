@@ -255,7 +255,7 @@ namespace Deck.UI
                     PlayFlow(FK.SlotRig);
                 });
                 rig.interactable = !rolling;
-                TextMeshProUGUI why = Txt(_phase, "Une fois par partie, en secret. Le prochain qui tire le bras se fait mordre. Le bout de sa queue dépasse : qui regarde bien le voit.", 17, UiKit.Cream, false);
+                TextMeshProUGUI why = Txt(_phase, "Une fois par partie, en secret. Le prochain qui tire le bras se fait mordre. Le bout de sa queue dépasse : celui qui regarde bien le voit.", 17, UiKit.Cream, false);
                 why.fontStyle = FontStyles.Italic;
                 why.textWrappingMode = TextWrappingModes.Normal;
                 Place(why.rectTransform, 1635, 892, 440, 50);

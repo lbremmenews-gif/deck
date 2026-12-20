@@ -63,7 +63,7 @@ namespace Deck.UI
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0f);
             PlaceTL(hit.rectTransform, 476f, 388f, 76f, 152f);
             TipOnText(hit.rectTransform, "La Suite présidentielle", (s.forLife ? "Napoléon vend la place de Chef pour toute la partie : " : "Napoléon vend la place de Chef de l'étage : ") + s.price
-                + " pièces. La table saura qui ; le Chef déchu touche " + s.share + " pièces.");
+                + " pièces. La table saura qui l'a achetée, et le Chef déchu touche " + s.share + " pièces.");
             if (!f.hotel.ready)
             {
                 MakeClickable(hit, () =>

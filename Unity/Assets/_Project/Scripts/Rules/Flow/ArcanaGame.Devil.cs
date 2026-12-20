@@ -145,7 +145,7 @@ namespace Deck.Rules.Flow
             // l'acheteur : le film de son pacte, puis la possession et son rôle ; l'ancien possédé : un murmure, tout de suite (ses écrans changent)
             _events.Add(new FlowEvent { kind = PactSignFilm, text = "", vis = 1, forPlayer = p, target = p });
             Say("possession", "Tu signes. Melchisédech entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.", 1, p, "possession_traitre");
-            Say("diable", "Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part : " + Devil.Share + " pièces.", 1, seller, "diable_vendu");
+            Say("diable", "Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de " + Devil.Share + " pièces.", 1, seller, "diable_vendu");
             return true;
         }
 
@@ -203,7 +203,7 @@ namespace Deck.Rules.Flow
             d.missing = Math.Max(0, Devil.Price - me.Gold);
             d.canSign = !d.possessed && d.missing == 0 && !d.turnedAway && !_hotelReady[seat];
             d.line = d.boughtHere ? "« Marché conclu. Je ne reprends rien, je ne rends rien. »"
-                : d.soldMe ? "« Ta place, je l'ai vendue. Ta part : " + Devil.Share + " pièces. Tu es libre. Enfin : comme eux. »"
+                : d.soldMe ? "« Ta place, je l'ai vendue. Voici ta part : " + Devil.Share + " pièces. Tu es libre. Enfin, comme eux. »"
                 : d.possessed ? "« Toi, tu es déjà à lui. Ta place est à vendre : " + Devil.Price + " pièces. Le premier qui les pose la prend. »"
                 : d.turnedAway ? "« Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »"
                 : d.missing > 0 ? "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces, pas une de moins. Essaie le Manchot. »"

@@ -44,9 +44,9 @@ namespace Deck.Rules.Flow
         {
             switch (id)
             {
-                case ArcanaRun.EyeFrappe: return "En combat. Ce tour-ci, les anges font " + (Cat.Balance.EvilEyePercent == 100 ? "double dégâts" : Cat.Balance.EvilEyePercent + " % de dégâts en plus") + " au héros choisi. La table le voit, sans savoir qui l'a voulu.";
+                case ArcanaRun.EyeFrappe: return "En combat : ce tour-ci, les anges font " + (Cat.Balance.EvilEyePercent == 100 ? "double dégâts" : Cat.Balance.EvilEyePercent + " % de dégâts en plus") + " au héros choisi. La table le voit, sans savoir qui l'a voulu.";
                 case ArcanaRun.EyeReveil: return "En combat. Un ange au choix regagne " + (Cat.Balance.WakePercent == 50 ? "la moitié" : Cat.Balance.WakePercent + " %") + " de la vie qu'il a perdue.";
-                case ArcanaRun.EyePiege: return "Sur la carte. Une case voisine est piégée : un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.";
+                case ArcanaRun.EyePiege: return "Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.";
             }
             return "";
         }

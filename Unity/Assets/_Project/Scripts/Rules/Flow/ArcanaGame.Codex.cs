@@ -85,7 +85,7 @@ namespace Deck.Rules.Flow
         {
             HowToV P(string title, string text) => new HowToV { title = title, text = text };
             string turn = "Tu pioches " + b.HandSize + " cartes et reçois " + b.Energy + " énergies. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.";
-            string marks = "Chaque héros a sa Marque. Entaille : les coups font plus mal. Brûlure : des PV perdus en fin de tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe à peu de PV. Rouge : malus. Vert : bonus.";
+            string marks = "Chaque héros a sa Marque. L'Entaille fait plus mal aux coups, la Brûlure ôte des PV en fin de tour, l'Aveu te donne de l'Armure à ta première carte sur l'ange, le Gage fait tomber l'ange à peu de PV. Rouge : malus ; vert : bonus.";
             if (grid)
             {
                 // La partie en étages (demande de Loïc du 9 décembre) : une Porte par étage, le Chef seul voit autour et lit la boule de voyance,
@@ -99,7 +99,7 @@ namespace Deck.Rules.Flow
                     P("Ton tour", turn),
                     P("Les anges", "Ils annoncent leur coup, puis frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour. Plus la table a marché, plus ils sont forts."),
                     P("Les Marques et les états", marks),
-                    P("Les étages", "Des cases cachées, départ au milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, " + (m.ChiefDecides ? "le Chef choisit où aller" : "on vote une direction") + ", et les anges se renforcent : ne traînez pas. Dessine dessus au feutre."),
+                    P("Les étages", "Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, " + (m.ChiefDecides ? "le Chef choisit où aller" : "on vote une direction") + ", et les anges se renforcent : ne traînez pas. Dessine dessus au feutre."),
                     // un Chef par étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs)
                     // « Le Chef tranche » et « Je conteste ! » (13 décembre au soir, ArcanaGame.Tranche.cs)
                     m.ChiefPerFloor && m.Contest
@@ -111,8 +111,8 @@ namespace Deck.Rules.Flow
                     // paquets au début, puis une carte (demande de Loïc du 13 décembre, Balance.PackEarly)
                     P("Ton deck et ta vie", "Tu pars avec des attaques et des armures simples. " + (b.PackEarly < 0 ? "Après chaque combat, un paquet de " + b.PackSize + " cartes." : b.PackEarly == 0 ? "Un bagage lance ton deck, puis une carte parmi " + b.RewardOffers + " après chaque combat." : "Après " + (b.PackEarly > 1 ? "chacun des " + b.PackEarly + " premiers combats" : "le premier combat") + ", un paquet de " + b.PackSize + " cartes ; ensuite, une carte au choix.") + " Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment."),
                     // les trois yeux (refonte du possédé du 13 décembre, ArcanaGame.Eyes.cs) : la page garde la Révélation et le Diable
-                    eyes && go.EyesSabotages ? P("Le possédé", "Il voit toute la carte. Ses trois yeux, une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Plus quatre sabotages, et la Porte qu'il déplace une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.") :
-                    eyes ? P("Le possédé", "Il voit toute la carte. Ses trois yeux, une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une fois par partie, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.") :
+                    eyes && go.EyesSabotages ? P("Le possédé", "Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Il a aussi quatre sabotages et déplace la Porte une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.") :
+                    eyes ? P("Le possédé", "Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une fois par partie, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.") :
                     P("Le possédé", "Il voit toute la carte. Chef, il peut mentir sur la boule. Trois sabotages de cases ; " + (BallSabotages == 2 ? "deux" : BallSabotages.ToString()) + " fois, il trouble la boule. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place " + new DevilRules().Price + " pièces."),
                     // un tribunal à chaque fin d'étage (demande de Loïc du 14 décembre, GrandMapRules.TribunalEveryFloor)
                     eyes && m.TribunalEveryFloor ? P("L'enquête, le tribunal et la fin", "Après chaque combat, la Taupe glisse une piste vraie à un joueur ; le possédé, de fausses. Après chaque Porte, le tribunal vote : démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.") :

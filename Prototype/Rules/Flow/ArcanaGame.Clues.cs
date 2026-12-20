@@ -234,8 +234,8 @@ namespace Deck.Rules.Flow
             : "Un établi sous une bâche, des outils qui ne sont à personne.";
         private string SacGood() => _trial == "garde_manger" ? SacGold + " pièces pour chacun"
             : _trial == "consigne" ? "une carte d'une autre classe pour chacun" : "une carte améliorée pour chacun";
-        private string SacBad() => _trial == "garde_manger" ? "un Membre fantôme (carte inutile) pour chacun"
-            : "un Stigmate (2 PV perdus s'il reste en main) pour chacun";
+        private string SacBad() => _trial == "garde_manger" ? "chacun reçoit un Membre fantôme (une carte inutile)"
+            : "chacun reçoit un Stigmate (2 PV perdus s'il reste en main)";
 
         private string TrialText()
         {
@@ -243,17 +243,17 @@ namespace Deck.Rules.Flow
             {
                 case "tronc":
                     return "Un tronc d'église. Chacun y glisse en secret de 0 à " + TroncMaxPains + " pains (" + TroncPainPrice
-                        + " pièces le pain). " + TroncGoal + " ou plus : " + TroncHeal
-                        + " PV chacun, et un bon pour la Taupe au plus généreux. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche.";
+                        + " pièces le pain). À " + TroncGoal + " pains ou plus, chacun gagne " + TroncHeal
+                        + " PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche.";
                 case "corde":
                     return _trialStage == 0
                         ? "Un puits, une corde, un sac au fond. Désignez deux volontaires : les deux plus nommés descendent."
-                        : "Tenir : si les deux tiennent, " + RopeGoldAll + " pièces pour chacun à la table, et un bon pour les deux. Lâcher : "
-                          + RopeGoldThief + " pièces pour toi, " + RopeHurt + " PV perdus pour les deux. La table ne saura pas qui a lâché.";
+                        : "Si les deux tiennent, chacun à la table gagne " + RopeGoldAll + " pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes "
+                          + RopeGoldThief + " pièces et vous perdez " + RopeHurt + " PV tous les deux. La table ne saura pas qui a lâché.";
                 case "garde_manger": case "consigne": case "etabli":
                     return _trialStage == 0
-                        ? SacPlace() + " Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Pain : " + SacGood() + ". Cendre : " + SacBad() + ". On verra les jetons, pas qui a posé lequel."
-                        : "Pose un de tes deux jetons. Pain : " + SacGood() + ". Cendre : " + SacBad() + ".";
+                        ? SacPlace() + " Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, " + SacGood() + ". Avec la Cendre, " + SacBad() + ". On verra les jetons, pas qui a posé lequel."
+                        : "Pose un de tes deux jetons. Avec le Pain, " + SacGood() + ". Avec la Cendre, " + SacBad() + ".";
                 default:
                     return "La Taupe compte tout. « " + QuestionTexts[_questionStat] + " » Chacun écrit un nom en secret. Le bon nom rapporte un bon.";
             }

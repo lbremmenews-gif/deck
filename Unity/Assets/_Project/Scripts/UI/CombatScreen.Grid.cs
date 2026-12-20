@@ -158,10 +158,10 @@ namespace Deck.UI
             if (floors)
                 switch (k)
                 {
-                    case 7: return "On s'y soigne : presque le seul endroit où regagner de la vie. On y améliore et retire aussi des cartes.";
-                    case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.";
+                    case 7: return "On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.";
+                    case 8: return "Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.";
                     case 14: return g.floor < g.floors - 1 ? "La Porte de l'étage, gardée par un sous-boss." : "La dernière Porte : Melchisédech et le combat final.";
-                    case 0: return (g.seesAround ? "Face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. " : "Face cachée. Seul le Chef voit les cases autour. ") + GridFarSight();
+                    case 0: return (g.seesAround ? "Case face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. " : "Case face cachée. Seul le Chef voit les cases autour. ") + GridFarSight();
                 }
             switch (k)
             {
@@ -172,18 +172,18 @@ namespace Deck.UI
                 case 5: return "Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.";
                 case 6: return "Un coffre : une relique.";
                 case 7: return "On s'y repose, on y améliore ou on y retire des cartes.";
-                case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte.";
+                case 8: return "Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.";
                 case 9: return "Un événement rare, qu'on ne trouve qu'ici.";
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance : vraie une fois sur deux.";
+                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
-                case 18: return "Le Conclave : on y revote pour le Chef de l'étage. À égalité, il reste.";
+                case 18: return "Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.";
                 case 19: return "La Fête foraine du Diable : cinq mini-jeux, des dents à gagner et à échanger. Loin : chaque pas rend les anges plus forts.";
-                case 17: return "Le Trésor : " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée chacun, une relique pour la table. Mais chaque pas rend les anges plus forts.";
+                case 17: return "Le Trésor : chacun y gagne " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée, et la table une relique. Mais chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -1274,12 +1274,12 @@ namespace Deck.UI
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
                 if (doorC) DebugGridDoorButton = (c.used ? "fait" : ok ? "pret" : "reserve") + (whispered ? ",souffle" : "");
                 string why = doorC
-                    ? (c.used ? " Déjà fait : une seule fois dans la partie." : !ok ? " Seulement pendant le vote de direction." : " Gratuit, une seule fois dans la partie.")
+                    ? (c.used ? " Déjà fait : une seule fois dans la partie." : !ok ? " Seulement pendant le vote de direction." : " C'est gratuit, une seule fois dans la partie.")
                     : eyeC
                     ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une fois par étage.")
                     : ball
-                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " Gratuit. Encore " + c.left + " fois dans cette partie.")
-                    : (c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une seule fois dans la partie.");
+                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois dans cette partie.")
+                    : (c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois dans la partie.");
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
