@@ -587,6 +587,7 @@ namespace Deck.UI
 
             // La carte animée du héros, en très grand.
             _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
+            HeroQuip(cls, Profile.Open(cls)); // sa petite phrase dans une bulle (TitleMenu.Quips.cs)
             }
 
             // Six vignettes : les quatre héros d'entrée, puis le Poisson et le Chien (sombres, « ? », tant qu'ils ne sont pas débloqués).
@@ -982,6 +983,7 @@ namespace Deck.UI
                         _bigCard.anchoredPosition = new Vector2(1176f + 274f + (1f - q) * 500f, -(74f + 428f));
                     }
                     TickHeroInk();
+                    TickHeroQuip();
                     break;
                 }
             }
@@ -1236,6 +1238,8 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.6f);
             Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
             yield return Shot(Path.Combine(dir, "unity_heros_chien.png"));
+            // la petite phrase du héros (polir, 20 décembre) : la bulle est en l'air à 0,6 s
+            Debug.Log("[TITRE] phrase du Chien : « " + DebugQuip + " »" + (DebugQuip.Length > 0 ? "" : " (ÉCHEC)"));
             // les héros débloqués rejoignent la rangée au pied de l'échelle de l'accueil (Loïc, 18 décembre) : 6 cartes, puis 4 sans eux
             Show(Page.Title);
             yield return new WaitForSecondsRealtime(0.5f);
