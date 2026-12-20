@@ -1,0 +1,17 @@
+﻿journal-hote.log: [AUTOTEST] rôle host
+journal-hote.log: [AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue20-20dec\enligne\hote\1920x1080_1_accueil.png
+journal-hote.log: [AUTOTEST] code QPJC6T
+journal-hote.log: SessionException: player is already a member of the session
+journal-hote.log: [AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue20-20dec\enligne\hote\1920x1080_2_salon.png
+journal-hote.log: [AUTOTEST] pouls (hôte, siège 0) : Over / Bag · pas prêts : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 0 · dernière : 
+journal-hote.log: [AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue20-20dec\enligne\hote\1920x1080_3_chemin.png
+journal-hote.log: [AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue20-20dec\enligne\hote\1920x1080_4_combat.png
+journal-hote.log: [AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue20-20dec\enligne\hote\1920x1080_5_tableau.png
+journal-hote.log: [AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue20-20dec\enligne\hote\1920x1080_6_menu.png
+journal-hote.log: [AUTOTEST] menu Échap : bouton « Quitter le jeu » ABSENT
+journal-hote.log: [AUTOTEST] arrêt réseau : La partie est terminée.
+journal-invite1.log: [AUTOTEST] rôle join
+journal-invite1.log: [AUTOTEST] pouls (invité, siège 3) : Over / Bag · pas prêts : siège 1, siège 2, siège 3 · intentions envoyées 0 · dernière : 
+journal-invite1.log: [AUTOTEST] pouls (invité, siège 3) : Combat / Combat · pas prêts : siège 0 · tour pas fini : siège 0 · intentions envoyées 1 · dernière : MapDraw a=-1 b=-1 c=-1 (robot)
+journal-invite1.log: [AUTOTEST] arrêt réseau : Connexion perdue : l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.
+journal-invite1.log: NullReferenceException: Object reference not set to an instance of an object

@@ -1,0 +1,18 @@
+﻿[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot U : la partie s'ouvre sur le Bagage
+[CLIC] OK     le Bagage : 3 bagages, 6 cartes (Clair-Obscur, La Longue Nuit, La Trouvaille)
+[CLIC] OK     Salem : la bulle « bagage » se pose sur cet écran
+[CLIC] bulle de Salem « bagage » : x 1050 à 1720, y 70 à 266
+[CLIC] OK     Salem : le chat de la bulle est animé (« bagage »)
+[CLIC] OK     un clic sur PRENDRE prend le bagage («  », deck 10 puis 13 cartes)
+[CLIC] OK     lot U : le Bagage du crapaud (crapaud)
+[CLIC] lot U : bagages du crapaud : La Forge : Forge une seule épée, qui grossit pendant tout le combat. Tu reçois Coup d'Enclume, Ventre-Fourneau, Main sur la Garde. · Le Rocher : Empile de l'Armure, puis ajoute-la à tes coups ou donne-la à un allié. Tu reçois Ventre Dur, Vague de Vase, Écrasement. · La Trouvaille : Une relique, pour toute la partie : La Vertèbre de Secours. Au début de ton tour, si tu es à la moitié de tes PV ou moins : 6 Armure.
+[CLIC] OK     lot U : le Bagage du rat (rat)
+[CLIC] lot U : bagages du rat : La Saisie : Empile du Gage sur un ange : il tombe dès que ses PV descendent à ce Gage. Tu reçois Chapardage, Mise en Gage, Surenchère. · La Pluie : Des Babioles à 0 énergie et des Copies de tes cartes, puis les cartes qui les comptent. Tu reçois Poignée de Babioles, Cape et Babiole, Babioles Aiguisées. · La Trouvaille : Une relique, pour toute la partie : La Rotule du Portier. +8 PV max.
+[CLIC] son : 9 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots U) : 9 OK, 0 échecs
