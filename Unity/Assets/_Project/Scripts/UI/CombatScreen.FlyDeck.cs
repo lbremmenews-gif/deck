@@ -13,7 +13,19 @@ namespace Deck.UI
         private float _deckBumpAt = -10f;   // lu par TickTopIcons : l'icône du deck fait un bond quand la carte y entre
         private float DeckBump { get { float k = (Time.unscaledTime - _deckBumpAt) / 0.25f; return k >= 0f && k < 1f ? 1f + 0.22f * Mathf.Sin(k * Mathf.PI) : 1f; } }
 
-        private void FlyToDeck(RectTransform face)
+        private void FlyToDeck(RectTransform face) => FlyToDeck(face, 0f);
+
+        /// <summary>Les cartes d'un paquet pris (paquets de 3 des premiers combats) filent au deck l'une après l'autre.</summary>
+        private void FlyPack(int index)
+        {
+            if (_phase == null) return;
+            string pre = "Paquet " + index + " carte ";
+            int k = 0;
+            foreach (Transform t in _phase)
+                if (t.name.StartsWith(pre)) FlyToDeck((RectTransform)t, 0.09f * k++);
+        }
+
+        private void FlyToDeck(RectTransform face, float delay)
         {
             if (face == null || _stage == null || !Application.isPlaying) return;
             if (_flyLayer == null) { _flyLayer = Layer("Vol vers le deck"); }
@@ -25,7 +37,7 @@ namespace Deck.UI
             rt.anchorMin = rt.anchorMax = face.anchorMin; rt.pivot = face.pivot;
             rt.anchoredPosition = face.anchoredPosition; rt.localScale = face.localScale; rt.localEulerAngles = face.localEulerAngles;
             var fly = copy.AddComponent<DeckFlight>();
-            fly.Begin(rt, new Vector2(1856f, -30f), 0f, 0.12f, () => { Sfx.Play("carte_prise", 0.5f); _deckBumpAt = Time.unscaledTime; });
+            fly.Begin(rt, new Vector2(1856f, -30f), delay, 0.12f, () => { Sfx.Play("carte_prise", 0.5f); _deckBumpAt = Time.unscaledTime; });
             DebugDeckFlights++;
         }
 
@@ -35,6 +47,9 @@ namespace Deck.UI
             if (_phase == null) return false;
             foreach (Transform t in _phase)
                 if (t.name.StartsWith("Souvenir ")) { FlyToDeck((RectTransform)t); FlyCoins(960f, 500f, 20); return true; }
+            // écran des paquets de 3 : le premier paquet s'envole (sans être pris)
+            foreach (Transform t in _phase)
+                if (t.name.StartsWith("Paquet 0 carte ")) { FlyPack(0); FlyCoins(960f, 500f, 20); return true; }
             return false;
         }
         /// <summary>Essai : ce qui reste dans le calque des vols (0 une fois tout arrivé).</summary>

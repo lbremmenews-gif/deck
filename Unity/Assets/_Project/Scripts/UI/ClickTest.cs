@@ -1062,6 +1062,7 @@ namespace Deck.UI
                 Screen.ShowCollectionTab(0);
                 yield return new WaitForSecondsRealtime(0.8f);
                 Check(Screen.DebugCollectionTab == 0 && Screen.DebugCollectionLast == "comment_jouer:9", "onglet Comment jouer : neuf pages (" + Screen.DebugCollectionLast + ")");
+                Debug.Log("[CLIC] onglets de la Collection : bord droit à x " + Screen.DebugColTabsRight + " (doit rester ≤ 1844)");
                 yield return Shot("../collection/unity_comment_jouer.png");
                 yield return Key(UnityEngine.InputSystem.Key.Escape);
                 yield return new WaitForSecondsRealtime(0.4f);
