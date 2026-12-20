@@ -410,17 +410,36 @@ namespace Deck.UI
         /// <summary>À droite des cartes de départ : « Sa façon de jouer », avec un trait à la couleur de la classe.</summary>
         private void MechanicNote(RectTransform c, F.CodexClassV cls, float x, float y)
         {
+            // 20 décembre (« des plus beaux menus ») : comme sur la fiche du héros, une ligne par façon de jouer, le nom en gras, une puce rouge
             float w = Mathf.Max(400f, 1844f - x);
             Image bar = Img(c, "__aucun", "Trait de classe"); bar.sprite = null; bar.color = ClassInk(cls.id);
-            PlaceTL(bar.rectTransform, x, y + 16f, 5f, 170f);
-            TextMeshProUGUI t = Txt(c, "Sa façon de jouer : " + cls.mechanic, 34, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
-            PlaceTL(t.rectTransform, x + 26f, y + 10f, w - 30f, 46f);
-            t.enableAutoSizing = true; t.fontSizeMin = 20; t.fontSizeMax = 34;
-            TextMeshProUGUI b = Txt(c, cls.mechanicText, 28, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-            b.fontStyle = FontStyles.Italic;
-            b.textWrappingMode = TextWrappingModes.Normal;
-            b.enableAutoSizing = true; b.fontSizeMin = 16; b.fontSizeMax = 28;
-            PlaceTL(b.rectTransform, x + 26f, y + 62f, w - 30f, 200f);
+            PlaceTL(bar.rectTransform, x, y + 16f, 5f, 250f);
+            TextMeshProUGUI t = Txt(c, "SA FAÇON DE JOUER", 21, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
+            PlaceTL(t.rectTransform, x + 30f, y + 14f, w - 34f, 34f);
+            List<string> lines = TitleMenu.StyleLines(cls.mechanic, cls.mechanicText);
+            float textW = w - 80f, room = 210f, size = 28f;
+            var ts = new List<TextMeshProUGUI>();
+            foreach (string s in lines)
+            {
+                TextMeshProUGUI l = Txt(c, s, size, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                l.textWrappingMode = TextWrappingModes.Normal; l.lineSpacing = 4f;
+                ts.Add(l);
+            }
+            for (; size >= 17f; size -= 1f)
+            {
+                float total = 0f;
+                foreach (TextMeshProUGUI l in ts) { l.fontSize = size; total += l.GetPreferredValues(l.text, textW, 0f).y + 10f; }
+                if (total <= room) break;
+            }
+            float yy = y + 58f;
+            foreach (TextMeshProUGUI l in ts)
+            {
+                float hgt = l.GetPreferredValues(l.text, textW, 0f).y;
+                PlaceTL(l.rectTransform, x + 66f, yy, textW, hgt + 4f);
+                Image dot = Img(c, "notes_puce", "Puce");
+                if (dot.sprite != null) Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 18, 18); else { dot.color = UiKit.Red; Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 9, 9); }
+                yy += hgt + 10f;
+            }
         }
 
         // ------------------------------------------------------------------ reliques et fioles
