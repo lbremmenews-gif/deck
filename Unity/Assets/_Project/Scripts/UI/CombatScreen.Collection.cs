@@ -291,7 +291,7 @@ namespace Deck.UI
             {
                 float cx = 360f + (i % 3) * 600f, cy = 140f + (i / 3) * 284f;
                 float tilt = ((i * 53) % 5 - 2) * 0.55f;
-                RectTransform t = Ticket(c, (i + 1) + ". " + pages[i].title, pages[i].text, "", cx, cy, 548, 252, tilt, null);
+                RectTransform t = Ticket(c, pages[i].title, pages[i].text, "", cx, cy, 548, 252, tilt, null);
                 // le texte laisse la place du petit dessin à gauche
                 foreach (TextMeshProUGUI tx in t.GetComponentsInChildren<TextMeshProUGUI>())
                 {
@@ -299,7 +299,18 @@ namespace Deck.UI
                     r.anchoredPosition += new Vector2(62f, 0f);
                     r.sizeDelta -= new Vector2(124f, 0f);
                     tx.enableAutoSizing = true; tx.fontSizeMin = 13;
+                    if (tx.textWrappingMode == TextWrappingModes.Normal) tx.lineSpacing = 6f; // un peu d'air entre les lignes
                 }
+                // 20 décembre (polir) : le numéro passe en chiffre romain rouge en tête de la colonne du dessin, sous lui un filet,
+                // et une marge rouge de cahier sépare le dessin du texte
+                TextMeshProUGUI num = Txt(t, Roman(i + 1), 34, UiKit.Red, true, TextAlignmentOptions.Center, 2);
+                Local(num.rectTransform, -206f, -88f, 116f, 44f);
+                Image under = Img(t, "notes_trait", "Filet du numéro");
+                if (under.sprite == null) { under.color = UiKit.Red; Local(under.rectTransform, -206f, -62f, 54f, 2f); }
+                else { under.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.8f); Local(under.rectTransform, -206f, -62f, 70f, 8f); }
+                Image margin = Img(t, "__aucun", "Marge"); margin.sprite = null;
+                margin.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.35f);
+                Local(margin.rectTransform, -140f, 0f, 2f, 216f);
                 HowToPicture(t, pages[i].title);
             }
             DebugCollectionLast = "comment_jouer:" + pages.Count;
@@ -310,7 +321,8 @@ namespace Deck.UI
         private void HowToPicture(RectTransform ticket, string pageTitle)
         {
             RectTransform pic = UiKit.Rect("Dessin", ticket);
-            Local(pic, -274f + 68f, 10f, 116f, 160f);
+            Local(pic, -274f + 68f, 34f, 116f, 160f); // sous le numéro romain
+            pic.localScale = new Vector3(0.86f, 0.86f, 1f);
             void Sprite(string name, float w, float h, Color? tint = null)
             {
                 Image im = Img(pic, name, "Dessin " + name);
