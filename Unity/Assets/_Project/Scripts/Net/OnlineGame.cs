@@ -402,10 +402,12 @@ namespace Deck.Net
             return c;
         }
 
-        private static void Centered(Transform parent, string text, float size)
+        private void Centered(Transform parent, string text, float size)
         {
             TextMeshProUGUI t = UiKit.Text(parent, text, size, UiKit.Ink);
             t.alignment = TextAlignmentOptions.Center;
+            // revue24 : les phrases de l'accueil en ligne restaient dans la police sans empattement ; celle des textes du Livre
+            if (art != null && art.font != null) t.font = art.font;
         }
 
         private void DrawHome(RectTransform box)
@@ -442,10 +444,10 @@ namespace Deck.Net
             TMP_FontAsset codeFont = art != null ? (art.fontBold != null ? art.fontBold : art.font) : null;
             if (codeFont != null) { _codeField.textComponent.font = codeFont; if (_codeField.placeholder is TextMeshProUGUI ph2) ph2.font = codeFont; }
             // Coller le code reçu par message, sans le retaper (retour des bêta-testeurs du 9 déc.) ; Ctrl+V marche aussi dans le champ.
-            UiKit.Button(box, "COLLER LE CODE", PasteCode, true, false, 50, 20);
-            UiKit.Button(box, "REJOINDRE", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
+            UiKit.Button(box, "COLLER LE CODE", PasteCode, true, false, 60, 22);
+            UiKit.Button(box, "REJOINDRE", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 60, 22);
             if (CombatScreen.DebugBar) UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
-            if (_title != null) UiKit.Button(box, "RETOUR", () => _title.SetVisible(true), true, false, 48, 20);
+            if (_title != null) UiKit.Button(box, "RETOUR", () => _title.SetVisible(true), true, false, 60, 22);
         }
 
         /// <summary>
