@@ -108,6 +108,8 @@ namespace Deck.Sim
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
                 FlowOptions opt = FlowOptions.GrandMap();
                 if (eyesOff) { opt.Eyes = false; opt.Council = true; }
+                // PAGES=12 : les Pages du Livre ouvertes (0 à 12, comme un profil qui a gagné autant de parties ; défaut 0)
+                if (int.TryParse(Environment.GetEnvironmentVariable("PAGES"), out int pagesOpen)) opt.Pages = pagesOpen;
                 // SABOTAGES=0 : les trois yeux seuls, sans les quatre sabotages de la carte à côté
                 if (Environment.GetEnvironmentVariable("SABOTAGES") == "0") opt.EyesSabotages = false;
                 // TRANCHE=0 : on revote la direction (au lieu du Chef qui tranche) ; CONTESTE=0 : pas de « Je conteste ! »
@@ -149,6 +151,17 @@ namespace Deck.Sim
                 if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
                 ArcanaCatalog built = ArcanaContent.Build();
                 ArcanaSim.Env(built); // variables d'essai de « arcanes » (HP, DMG, TWEAK…)
+                // PAGES_SANS=cartes,reliques,evenements : garde fermé ce genre-là même quand PAGES l'ouvre (pour mesurer ce que chaque genre apporte) ;
+                // PAGES_SANS=testament,photomaton : garde fermés ces objets-là ; PAGES_PCT=0 : les événements neufs ne passent plus devant les autres
+                string pagesSans = Environment.GetEnvironmentVariable("PAGES_SANS");
+                if (pagesSans != null)
+                {
+                    var sans = new HashSet<string>(pagesSans.Split(','));
+                    foreach (ArcanaCard cd in built.Cards.Values) if (cd.Page > 0 && (sans.Contains("cartes") || sans.Contains(cd.Id))) cd.Page = 99;
+                    foreach (Relic rl in built.Relics.Values) if (rl.Page > 0 && (sans.Contains("reliques") || sans.Contains(rl.Id))) rl.Page = 99;
+                    foreach (VoteEvent ve in built.Events.Values) if (ve.Page > 0 && (sans.Contains("evenements") || sans.Contains(ve.Id))) ve.Page = 99;
+                }
+                if (int.TryParse(Environment.GetEnvironmentVariable("PAGES_PCT"), out int pagesPct)) ArcanaGame.PagePercent = pagesPct;
                 // ANGES_PV=88 : les PV des anges, en % (réglage du jeu : Balance.FoeHpPercent)
                 if (int.TryParse(Environment.GetEnvironmentVariable("ANGES_PV"), out int apv)) built.Balance.FoeHpPercent = apv;
                 // ANGES_COUPS=95 : les coups des anges, en % (réglage du jeu : Balance.FoeDamagePercent)

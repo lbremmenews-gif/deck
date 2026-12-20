@@ -420,7 +420,7 @@ namespace Deck.Rules.Flow
         private ArcanaCard OtherClassCard(int seat)
         {
             string mine = Run.Party[seat].ClassId;
-            List<ArcanaCard> pool = Cat.Classes.Values.Where(c => c.Id != mine).SelectMany(c => c.Loot).Select(id => Cat.Cards[id])
+            List<ArcanaCard> pool = Cat.Classes.Values.Where(c => c.Id != mine).SelectMany(c => Run.LootOf(c)).Select(id => Cat.Cards[id])
                 .Where(d => !d.Louche && (d.Rarity == Rarity.Commune || d.Rarity == Rarity.PeuCommune || d.Rarity == Rarity.Rare)).ToList();
             return pool.Count == 0 ? null : pool[Rng.Next(pool.Count)];
         }

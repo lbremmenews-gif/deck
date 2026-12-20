@@ -149,6 +149,9 @@ namespace Deck.Rules.Flow
         /// Les événements vus aux parties d'avant (les plus récents à la fin), tenus par l'hôte d'une partie à l'autre (retour de Loïc du
         /// 19 décembre : « j'ai l'impression de toujours voir les mêmes events »). Tant qu'il en reste d'autres, le tirage ne les ressort pas.
         public List<string> RecentEvents = new List<string>();
+        /// « Les Pages du Livre » (ArcanaPages.cs) : combien de pages la table a ouvertes. C'est l'hôte qui le donne : le plus grand nombre de
+        /// pages parmi les joueurs de la table (chacun garde le sien dans son profil). 0 : le jeu de base, sans rien de ce qu'il y a sur les pages.
+        public int Pages;
         /// Un événement unique pas encore sorti (Le Fez) a une chance sur UniqueOdds de passer devant le tirage ordinaire. 0 : tirage ordinaire seulement.
         public int UniqueOdds = 3;
         /// Les indices : épreuves, miettes, Veillée et dépositions avant le tribunal. Faux : la partie se joue comme avant.
@@ -263,6 +266,7 @@ namespace Deck.Rules.Flow
         public int uses;            // Rodage : utilisations déjà faites (à écrire « 3 sur 8 » tant que la carte n'est pas améliorée)
         public string goesWith = "";// écran des paquets et des souvenirs : « Va avec : Écrasement, Forteresse. » (cartes de MON deck) ; vide : rien
         public bool ovni;           // une carte OVNI rapportée de l'Enlèvement (sans classe : cadre « ovni »)
+        public int page;            // Les Pages du Livre : 0 carte de base ; sinon le numéro de la page qui l'ouvre (Collection : « ? » tant que le profil ne l'a pas)
     }
 
     [Serializable]
@@ -304,6 +308,8 @@ namespace Deck.Rules.Flow
         public bool allowed = true;   // dans un coffre : ce joueur peut la porter
         public bool trophy;           // trophée : ne sort d'aucun coffre ; à montrer à part (« Le Diable par la Queue », gagné sur le possédé révélé)
         public string how = "";       // pour un trophée : la seule façon de le gagner, en une phrase
+        public bool louche;           // louche : bonne pour celui qui la porte, mauvaise pour la table
+        public int page;              // Les Pages du Livre : 0 relique de base ; sinon le numéro de la page qui l'ouvre
     }
 
     /// Une fiole : un objet à usage unique, gardé d'un combat à l'autre. Gratuite à utiliser, elle ne compte pas comme une carte.
@@ -941,6 +947,8 @@ namespace Deck.Rules.Flow
         public string unlock = "";        // héros que cette fin de partie débloque pour toute la table ("" : aucun) : poisson, chien
         public string unlockName = "";    // « Le Poisson »
         public string unlockText = "";    // la phrase de l'écran de déblocage
+        public bool pageWon;              // TOI : ton camp a gagné, une Page du Livre est pour toi (ArcanaPages) ; ton profil passe à la page suivante
+        public int pagesOpen;             // les pages ouvertes pour cette partie (FlowOptions.Pages, le plus avancé de la table)
     }
 
     [Serializable]

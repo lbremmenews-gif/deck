@@ -21,9 +21,9 @@ const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'
 const RES = process.argv[2], MOCKS = process.argv[3] && process.argv[3] !== '-' ? process.argv[3] : null, ONLY = process.argv.slice(4);
 if (!RES) { console.log('usage : node scenes.js <Resources> [maquettes|-] [ids…]'); process.exit(1); }
 
-// ---------- les textes des événements, pour les maquettes : lus dans les règles (ArcanaContent.cs)
+// ---------- les textes des événements, pour les maquettes : lus dans les règles (ArcanaContent.cs, et ArcanaPages.cs pour ceux des Pages du Livre)
 function readEvents() {
-  const src = fs.readFileSync(path.resolve(HERE, '../../Prototype/Rules/Arcana/ArcanaContent.cs'), 'utf8');
+  const src = ['ArcanaContent.cs', 'ArcanaPages.cs'].map(f => path.resolve(HERE, '../../Prototype/Rules/Arcana', f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
   const lit = s => { const out = []; const re = /"((?:[^"\\]|\\.)*)"/g; let m; while ((m = re.exec(s))) out.push(m[1].replace(/\\"/g, '"')); return out; };
   const field = (chunk, name) => { const i = chunk.indexOf(name + ' = '); if (i < 0) return ''; let j = i + name.length + 3, s = '';
     // une suite de chaînes jointes par +
@@ -47,7 +47,8 @@ function readEvents() {
 (async () => {
   const b = await chromium.launch({ args: ['--force-color-profile=srgb'] }); const p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'log') console.log(m.text()); });
-  const fonts = path.join(UNITY, 'Art/Fonts'), F = { Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
+  // FONTS=<dossier> devant la commande : pour un clone partiel qui n'a pas Art/Fonts
+  const fonts = process.env.FONTS || path.join(UNITY, 'Art/Fonts'), F = { Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
   let css = ''; for (const k in F) css += '@font-face{font-family:"' + k + '";src:url(data:font/ttf;base64,' + fs.readFileSync(path.join(fonts, F[k])).toString('base64') + ');}\n';
   await p.setContent('<html><head><style>' + css + '</style></head><body style="margin:0"></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));

@@ -20,7 +20,13 @@ namespace Deck.Rules.Arcana
         /// Pour le possédé seulement : Voix en plus par combat.
         Voices,
         /// Un pouvoir permanent du jeu (PassiveKind), actif dès le début de chaque combat.
-        Passive
+        Passive,
+        /// Les Pages du Livre (20 décembre, ArcanaPages.cs). Au début de chaque combat : Glissant ; du Croc ; un allié au hasard perd des PV.
+        StartSlip, StartFang, StartHurtAlly,
+        /// Quand un ange tombe : chaque héros pioche Amount cartes.
+        ArcaneDrawAll,
+        /// Après chaque combat gagné : Amount cartes de son deck améliorées au hasard.
+        UpgradeAfter
     }
 
     public sealed class RelicFx
@@ -57,6 +63,8 @@ namespace Deck.Rules.Arcana
         /// Note pour les robots.
         public int Note;
         public List<RelicFx> Effects = new List<RelicFx>();
+        /// « Les Pages du Livre » : 0 pour les reliques de base ; sinon le numéro de la page qui l'ouvre (ArcanaRun.Pages, ArcanaRun.CanUse).
+        public int Page;
 
         public int Sum(RelicKind k) => Effects.Where(e => e.Kind == k).Sum(e => e.Amount);
     }
@@ -244,6 +252,20 @@ namespace Deck.Rules.Arcana
                             }
                             break;
                         case RelicKind.TurnDraw: h.DrawNext += e.Amount; break;
+                        case RelicKind.StartSlip: if (first) GainSlip(h, e.Amount); break;
+                        case RelicKind.StartFang: if (first) GainFang(h, e.Amount); break;
+                        case RelicKind.StartHurtAlly:
+                            if (first)
+                            {
+                                List<HeroUnit> others = AliveHeroes.Where(o => o != h).ToList();
+                                if (others.Count == 0) break;
+                                HeroUnit t = others[Rng.Next(others.Count)];
+                                // une louche abîme, elle ne tue pas : l'allié garde au moins 1 PV
+                                int lost = Math.Min(e.Amount, Math.Max(0, t.Hp - 1));
+                                Emit(AEvent.Cursed, actor: h.Id, target: t.Id, vfx: "relique_louche", text: r.Name + " de " + h.Name + " coupe dans le mauvais pain : " + t.Name + " perd " + lost + " PV.");
+                                LoseHp(t, lost, r.Name);
+                            }
+                            break;
                     }
                 }
         }
@@ -257,6 +279,7 @@ namespace Deck.Rules.Arcana
                     {
                         if (Over) return;
                         if (e.Kind == RelicKind.ArcaneArmorAll) foreach (HeroUnit t in AliveHeroes.ToList()) GainArmor(t, e.Amount, false);
+                        else if (e.Kind == RelicKind.ArcaneDrawAll) foreach (HeroUnit t in AliveHeroes.ToList()) DrawCards(t, e.Amount);
                         else if (e.Kind == RelicKind.ArcaneEnergyAll)
                             foreach (HeroUnit t in AliveHeroes.ToList())
                             {
@@ -273,7 +296,7 @@ namespace Deck.Rules.Arcana
         public readonly List<string> Chest = new List<string>();
 
         public IEnumerable<Relic> RelicsOf(int player) => Party[player].Relics.Select(id => Catalog.Relics[id]);
-        public bool CanUse(int player, Relic r) => (r.ClassId == "" || r.ClassId == Party[player].ClassId) && !Party[player].Relics.Contains(r.Id);
+        public bool CanUse(int player, Relic r) => (r.ClassId == "" || r.ClassId == Party[player].ClassId) && !Party[player].Relics.Contains(r.Id) && Open(r);
         private bool Owned(string id) => Party.Any(p => p.Relics.Contains(id));
 
         /// Ouvre le coffre d'une élite : autant de reliques que de joueurs, toutes différentes, jamais une que quelqu'un porte déjà.
@@ -282,7 +305,7 @@ namespace Deck.Rules.Arcana
         {
             Balance b = Catalog.Balance;
             Chest.Clear();
-            List<Relic> pool = Catalog.Relics.Values.Where(r => r.Ordinary && !Owned(r.Id)
+            List<Relic> pool = Catalog.Relics.Values.Where(r => r.Ordinary && !Owned(r.Id) && Open(r)
                 && (r.ClassId == "" || Party.Any(p => p.ClassId == r.ClassId))).ToList();
             var picked = new List<Relic>();
             while (picked.Count < Party.Count && pool.Count > 0)
@@ -306,7 +329,7 @@ namespace Deck.Rules.Arcana
                     picked.Add(r);
                 }
             }
-            List<Relic> louche = Catalog.Relics.Values.Where(r => r.Louche && !Owned(r.Id)).ToList();
+            List<Relic> louche = Catalog.Relics.Values.Where(r => r.Louche && !Owned(r.Id) && Open(r)).ToList();
             if (louche.Count > 0 && picked.Count > 0 && Rng.Next(100) < b.LoucheRelicPercent)
             {
                 int i = picked.FindIndex(r => r.ClassId == "");
@@ -404,7 +427,8 @@ namespace Deck.Rules.Arcana
         }
 
         /// Après un combat gagné : soins et or des reliques.
-        private void RelicsAfterCombat(int player)
+        /// big : un élite ou un gardien (Le Testament ne compte que ceux-là).
+        private void RelicsAfterCombat(int player, bool big)
         {
             HeroLoadout l = Party[player];
             foreach (Relic r in RelicsOf(player))
@@ -414,6 +438,8 @@ namespace Deck.Rules.Arcana
                 l.Gold += r.Sum(RelicKind.Gold);
                 int toll = r.Sum(RelicKind.GoldAllies);
                 if (toll != 0) for (int j = 0; j < Party.Count; j++) if (j != player) Party[j].Gold = Math.Max(0, Party[j].Gold + toll);
+                int up = r.Sum(RelicKind.UpgradeAfter);
+                if (up > 0 && big) UpgradeRandom(player, up);
             }
         }
     }
