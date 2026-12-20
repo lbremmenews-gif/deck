@@ -31,10 +31,12 @@ namespace Deck.UI
             if (kb == null) return false;
             if (_fioleAim >= 0 || _popupOpen || _pickCard != null || _drag != null) return false;
 
-            if (kb.eKey.wasPressedThisFrame && _aimCard == null && _aimPower < 0)
+            if (kb.eKey.wasPressedThisFrame)
             {
                 if (_endBtn != null && _endBtn.interactable && _endBtn.gameObject.activeInHierarchy)
                 {
+                    // une carte encore en visée (prise au clavier ou à la souris) est reposée : E finit toujours le tour, comme dans le genre
+                    if (_aimCard != null || _aimPower >= 0) CancelAim();
                     DebugLastKey = "E : fin du tour";
                     Sfx.Play("clic");
                     OnEndTurn();
