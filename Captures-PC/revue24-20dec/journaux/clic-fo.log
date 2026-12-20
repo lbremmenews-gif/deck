@@ -1,0 +1,155 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.256 seconds
+- Finished resetting the current domain, in  0.004 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.913200 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 11.139400 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4389.
+Total: 2.609200 ms (FindLiveObjects: 0.162400 ms CreateObjectMapping: 0.115100 ms MarkObjects: 2.289500 ms  DeleteObjects: 0.041800 ms)
+
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CINEMATIQUE] fin
+[CLIC] siège 2 (hibou)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « foire » : niveau de sortie 0,0060 (pointe sur 1,5 s 0,0357), fond «  », volume général 1,00
+[CLIC] OK     fête 1 : les portes peche, chamboule, bonneteau, roue
+[CLIC] OK     le stand 0 se lance au clic (hôte 0, écran 0)
+[CLIC] OK     la porte 0 lance « peche » (écran : peche)
+[CLIC] OK     « peche » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « peche » fini à 20 points (médaille 0, score 20)
+[CLIC] OK     le stand 1 se lance au clic (hôte 1, écran 1)
+[CLIC] OK     la porte 1 lance « chamboule » (écran : chamboule)
+[CLIC] OK     « chamboule » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « chamboule » fini à 45 points (médaille 1, score 45)
+[CLIC] OK     le stand 2 se lance au clic (hôte 2, écran 2)
+[CLIC] OK     la porte 2 lance « bonneteau » (écran : bonneteau)
+[CLIC] OK     « bonneteau » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « bonneteau » fini à 70 points (médaille 2, score 70)
+[CLIC] OK     le stand 3 se lance au clic (hôte 3, écran 3)
+[CLIC] OK     la porte 3 lance « roue » (écran : roue)
+[CLIC] OK     « roue » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « roue » fini à 95 points (médaille 3, score 95)
+[CLIC] OK     fête 2 : les portes marteau, ascenseur, bougies, escargots
+[CLIC] OK     le stand 0 se lance au clic (hôte 0, écran 0)
+[CLIC] OK     la porte 0 lance « marteau » (écran : marteau)
+[CLIC] OK     « marteau » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « marteau » fini à 20 points (médaille 0, score 20)
+[CLIC] OK     le stand 1 se lance au clic (hôte 1, écran 1)
+[CLIC] OK     la porte 1 lance « ascenseur » (écran : ascenseur)
+[CLIC] OK     « ascenseur » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « ascenseur » fini à 45 points (médaille 1, score 45)
+[CLIC] OK     le stand 2 se lance au clic (hôte 2, écran 2)
+[CLIC] OK     la porte 2 lance « bougies » (écran : bougies)
+[CLIC] OK     « bougies » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « bougies » fini à 70 points (médaille 2, score 70)
+[CLIC] OK     le stand 3 se lance au clic (hôte 3, écran 3)
+[CLIC] OK     la porte 3 lance « escargots » (écran : escargots)
+[CLIC] OK     « escargots » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « escargots » fini à 95 points (médaille 3, score 95)
+[CLIC] OK     fête 3 : les portes ballons, plateau, grandhuit, cartes
+[CLIC] OK     le stand 0 se lance au clic (hôte 0, écran 0)
+[CLIC] OK     la porte 0 lance « ballons » (écran : ballons)
+[CLIC] OK     « ballons » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « ballons » fini à 20 points (médaille 0, score 20)
+[CLIC] OK     le stand 1 se lance au clic (hôte 1, écran 1)
+[CLIC] OK     la porte 1 lance « plateau » (écran : plateau)
+[CLIC] OK     « plateau » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « plateau » fini à 45 points (médaille 1, score 45)
+[CLIC] OK     le stand 2 se lance au clic (hôte 2, écran 2)
+[CLIC] OK     la porte 2 lance « grandhuit » (écran : grandhuit)
+[CLIC] OK     « grandhuit » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « grandhuit » fini à 70 points (médaille 2, score 70)
+[CLIC] OK     le stand 3 se lance au clic (hôte 3, écran 3)
+[CLIC] OK     la porte 3 lance « cartes » (écran : cartes)
+[CLIC] OK     « cartes » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « cartes » fini à 95 points (médaille 3, score 95)
+[CLIC] OK     fête 4 : les portes erreurs, cornes, pince, tir
+[CLIC] OK     le stand 0 se lance au clic (hôte 0, écran 0)
+[CLIC] OK     la porte 0 lance « erreurs » (écran : erreurs)
+[CLIC] OK     « erreurs » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « erreurs » fini à 20 points (médaille 0, score 20)
+[CLIC] OK     le stand 1 se lance au clic (hôte 1, écran 1)
+[CLIC] OK     la porte 1 lance « cornes » (écran : cornes)
+[CLIC] OK     « cornes » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « cornes » fini à 45 points (médaille 1, score 45)
+[CLIC] OK     le stand 2 se lance au clic (hôte 2, écran 2)
+[CLIC] OK     la porte 2 lance « pince » (écran : pince)
+[CLIC] OK     « pince » tient après un coup de souris (le jeu continue)
+[CLIC] OK     « pince » fini à 70 points (médaille 2, score 70)
+[CLIC] OK     les dessins de la fête foraine se chargent
+[CLIC] OK     les 37 bruits et la valse de la fête foraine se chargent
+[CLIC] OK     la fête foraine est ouverte : 4 portes (tir, train, glaces, queue), 0 dent (phase 11)
+[CLIC] OK     un clic sur le Tir aux Yeux ouvre sa fiche (panneau 0)
+[CLIC] OK     JOUER lance le Tir aux Yeux (hôte 0, écran 0)
+[CLIC] OK     le Tir aux Yeux à 70 points : l'argent, 2 dents (médaille 2, score 70)
+[CLIC] OK     le stand 3 se lance au clic (hôte 3, écran 3)
+[CLIC] OK     la Queue du Diable à 90 points : l'or, 3 dents (médaille 3, score 90)
+[CLIC] OK     le stand 1 se lance au clic (hôte 1, écran 1)
+[CLIC] OK     après les cinq spectres, le Diable interroge
+[CLIC] OK     trois bonnes réponses au clic : 100 points, l'or (médaille 3, score 100)
+[CLIC] OK     le stand 2 se lance au clic (hôte 2, écran 2)
+[CLIC] OK     l'imposteur trouvé cinq fois au clic : 100 points, l'or (médaille 3, score 100)
+[CLIC] OK     2 + 3 + 3 + 3 = 11 dents (11)
+[CLIC] OK     un clic sur la Bouche ouvre les lots
+[CLIC] OK     une dent rendue : 10 dents, 200 → 215 pièces
+[CLIC] OK     le stand 0 se lance au clic (hôte 0, écran 0)
+[CLIC] OK     le voisin au Tir aux Yeux à 40 points : le bronze (médaille 1, score 40)
+[CLIC] OK     l'ardoise montre la médaille du voisin
+[CLIC] OK     SORTIE : j'attends les autres
+[CLIC] OK     tout le monde est sorti : je suis Champion du festival et je choisis (étape 1, champion 2, moi 2, je choisis True, anneau possible True, pièces 250)
+[CLIC] OK     les cartes du Diable et de la Taupe sont posées dans l'allée
+[CLIC] OK     L'ANNEAU DE COMMANDEMENT : la petite scène joue avant que le choix parte
+[CLIC] OK     l'anneau est à mon doigt, pas de 250 pièces, la fête est finie (porteur 2, phase Election)
+[SON] musique « carte_firmament » : niveau de sortie 0,0141 (pointe sur 1,5 s 0,0171), fond « carte », volume général 1,00
+[CLIC] OK     sur la carte, l'anneau éteint attend son porteur (« L'anneau du Diable : 5 routes sans vote. »)
+[CLIC] OK     ALLUMER L'ANNEAU : 5 routes sans vote (5)
+[CLIC] OK     le voisin ne vote plus ; ma seule direction fait partir la table, il reste 4 routes (4)
+[CLIC] son : 278 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, carte_firmament, foire] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots FO) : 93 OK, 0 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

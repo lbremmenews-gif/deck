@@ -1,0 +1,889 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.253 seconds
+- Finished resetting the current domain, in  0.004 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.836200 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 7.721400 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4389.
+Total: 2.687800 ms (FindLiveObjects: 0.207500 ms CreateObjectMapping: 0.227400 ms MarkObjects: 2.213100 ms  DeleteObjects: 0.039300 ms)
+
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CINEMATIQUE] fin
+[CLIC] siège 2 (hibou)
+[CLIC] OK     les 17 planches de coups se chargent
+[CLIC] OK     les 9 cartes de Melchisédech ont leur image
+[CLIC] OK     les 17 fioles ont leur image
+[CLIC] OK     les 19 planches de coups des héros se chargent
+[CLIC] OK     les 4 planches de mort se chargent
+[SON] musique « carte_echelle » : niveau de sortie 0,0074 (pointe sur 1,5 s 0,0135), fond « carte », volume général 1,00
+[CLIC] OK     les robots ont tracé leur plan avant de voter (3 traits)
+[CLIC] ÉCHEC  le crayon de ma classe remplace la souris sur la feuille
+[CLIC] ÉCHEC  mon trait est arrivé chez l'hôte et dans la vue d'un autre siège (12 points)
+[CLIC] OK     le trait reste après le relâchement
+[CLIC] OK     son : une musique joue sur la carte de l'étage (« carte_echelle », volume 0,10)
+[CLIC] OK     son : on l'entend vraiment sur la carte de l'étage (1 oreille(s), niveau de sortie 0,0102)
+[CLIC] OK     son : le fond d'ambiance « carte » joue sous la musique sur la carte de l'étage (fond « carte »)
+[CLIC] OK     clic droit : mes traits sont effacés
+[CLIC] OK     clic droit : les traits des autres restent
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     un clic sur une étape vote toujours
+[SON] musique « combat_echelle » : niveau de sortie 0,0014 (pointe sur 1,5 s 0,0170), fond «  », volume général 1,00
+[ENTRACTE] fin
+[CLIC] OK     son : une musique joue sur un combat (« combat_echelle », volume 0,10)
+[CLIC] OK     son : on l'entend vraiment sur un combat (1 oreille(s), niveau de sortie 0,0222)
+[CLIC] OK     son : pas de fond d'ambiance sur un combat (fond «  »)
+[CLIC] main de 5 cartes : écart mini 214, 5/5 survolées, gauche 532, droite 1388
+[CLIC] OK     main de 5 cartes : chaque carte se survole (5/5)
+[CLIC] OK     main de 5 cartes : pas de recouvrement (écart 214)
+[CLIC] OK     main de 5 cartes : la pioche, l'énergie, la défausse et la fin du tour restent libres
+[CLIC] main de 8 cartes : écart mini 196, 8/8 survolées, gauche 275, droite 1645
+[CLIC] OK     main de 8 cartes : chaque carte se survole (8/8)
+[CLIC] OK     main de 8 cartes : pas de recouvrement (écart 196)
+[CLIC] OK     main de 8 cartes : la pioche, l'énergie, la défausse et la fin du tour restent libres
+[CLIC] OK     main de 8 cartes : survol du bord gauche (x 188) stable (60/60 images, 0 sauts)
+[CLIC] OK     main de 8 cartes : un clic sur le bord gauche prend la carte (visée)
+[CLIC] OK     main de 8 cartes : survol du bord droit (x 1732) stable (60/60 images, 0 sauts)
+[CLIC] OK     main de 8 cartes : un clic sur le bord droit prend la carte (visée)
+[CLIC] OK     main de 8 cartes : le survol passe d'une carte du milieu à sa voisine
+[CLIC] main de 10 cartes : écart mini 152, 10/10 survolées, gauche 275, droite 1645
+[CLIC] OK     main de 10 cartes : chaque carte se survole (10/10)
+[CLIC] OK     main de 10 cartes : la pioche, l'énergie, la défausse et la fin du tour restent libres
+[CLIC] OK     main de 10 cartes : survol du bord gauche (x 188) stable (60/60 images, 0 sauts)
+[CLIC] OK     main de 10 cartes : un clic sur le bord gauche prend la carte (visée)
+[CLIC] OK     main de 10 cartes : survol du bord droit (x 1732) stable (60/60 images, 0 sauts)
+[CLIC] OK     main de 10 cartes : un clic sur le bord droit prend la carte (visée)
+[CLIC] OK     main de 10 cartes : le survol passe d'une carte du milieu à sa voisine
+[CLIC] sous « Pouvoirs » : Table/Pouvoirs maudits ; souris virtuelle
+[CLIC] OK     survol d'une carte de la main
+[CLIC] OK     une attaque joue l'action de la carte (coup à l'image du coup)
+[CLIC] (tour 0 : Combat, fin de tour False, PV 70/80/72/66)
+[CLIC] OK     un héros touché recule et tremble
+[CLIC] OK     le nombre d'un coup d'ange jaillit à × 1,5
+[CLIC] pioche : 0 cartes
+[CLIC] OK     un clic sur la pioche ouvre la grille (Ta pioche, rangée par nom · 0)
+[CLIC] OK     la grille de la pioche cache le compteur « ×N / dégâts » de la toile du dessus
+[CLIC] OK     un clic à côté referme la grille
+[CLIC] OK     un clic sur la défausse ouvre la grille (Ta défausse · 3)
+[CLIC] OK     un héros à terre : sa carte est couchée, des croix sur les yeux (2 couchés, 3 croix)
+[CLIC] OK     relevé, le héros se redresse et les croix s'en vont
+[CLIC] OK     Espace pendant les coups des anges les accélère (+0,39 s)
+[CLIC] OK     aucune carte de la scène ne dépasse 1,08 (max 1,070)
+[CLIC] OK     la vie de la barre du haut est celle de ma carte (72 en haut, 72 sur la carte)
+[CLIC] OK     le coût de chaque carte de ma main s'écrit d'une encre sombre, lisible sur la pastille dorée (5 cartes)
+[SON] musique « carte_echelle » : niveau de sortie 0,0076 (pointe sur 1,5 s 0,0250), fond « carte », volume général 1,00
+[CLIC] OK     Victoire : le procès-verbal du combat (1)
+[CLIC] (piste du combat n° 1 glissée au siège 1, moi 2)
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     les paquets de cartes : 3 paquets, 9 cartes (« Ses 3 cartes entrent dans ton deck »)
+[CLIC] OK     Salem : la bulle « paquets » se pose sur cet écran
+[CLIC] bulle de Salem « paquets » : x 60 à 1470, y 944 à 1010
+[CLIC] raretés des souvenirs : Cierge Noir peucommune, Auréole peucommune, Serres commune, Aube commune, Ombre Portée commune, Psaume par Cœur commune, Vigile commune, Sermon commune, Coup de Bec commune
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     un souvenir rare joue son éclat (eclat_rare peucommune)
+[CLIC] OK     Salem : la bulle « paquets » se pose sur cet écran
+[CLIC] bulle de Salem « paquets » : x 60 à 1470, y 944 à 1010
+[CLIC] vol vers le deck : souvenir trouvé True, vols de carte 3, vols de pièces 1, calque après le vol 0
+[CLIC] OK     vol vers le deck : carte et pièces parties, calque vide ensuite
+[SON] musique « hotel » : niveau de sortie 0,0156 (pointe sur 1,5 s 0,0265), fond « hotel », volume général 1,00
+[CLIC] OK     son : une musique joue sur l'hôtel (« hotel », volume 0,10)
+[CLIC] OK     son : on l'entend vraiment sur l'hôtel (1 oreille(s), niveau de sortie 0,0277)
+[CLIC] OK     son : le fond d'ambiance « hotel » joue sous la musique sur l'hôtel (fond « hotel »)
+[CLIC] OK     Salem : la bulle « hotel » se pose sur cet écran
+[CLIC] bulle de Salem « hotel » : x 280 à 1000, y 220 à 427
+[CLIC] OK     Salem : le chat de la bulle est animé (« hotel »)
+[CLIC] OK     ambiance : un jouet part seul dans hall de l'hôtel (au bout de 4,4 s)
+[CLIC] OK     un clic sur la sonnette du comptoir la fait sonner (« sonnette »)
+[CLIC] OK     un clic sur une clé du tableau la fait tinter (« cle101 »)
+[CLIC] OK     clic sur le colporteur : le comptoir s'ouvre
+[CLIC] OK     achat d'une carte au comptoir (85 → 55 pièces)
+[CLIC] OK     Salem : la bulle « bazar » se pose sur cet écran
+[CLIC] bulle de Salem « bazar » : x 620 à 1340, y 793 à 1000
+[CLIC] OK     achat d'une fiole au comptoir (Le Fond de Calice)
+[CLIC] OK     une nuit de plus : PV 22 → 36, pièces 60 → 10, vendue True
+[CLIC] avant Échap au comptoir : Échap vus 0 () ; fiole -1/-1 ; clavier Clavier du test au clic ; bloqué False ; collection False ; fenêtre False ; souvenir 0 ; vue hôtel 1 ; phase Hotel
+[CLIC] OK     Échap au comptoir : retour à l'hôtel
+[CLIC] OK     clic sur la taupe : l'amélioration s'ouvre
+[CLIC] OK     à l'hôtel, « La Cloche » dit ce que l'amélioration apporte : « 4 au lieu de 3. »
+[CLIC] OK     à l'hôtel, « Les Vases communicants » dit ce que l'amélioration apporte : « Elle ne se Mue plus. »
+[CLIC] OK     à l'hôtel, « Neuf Heures » dit ce que l'amélioration apporte : « Coûte 1 énergie au lieu de 2. »
+[CLIC] OK     à l'hôtel, « Coup d'Enclume » dit ce que l'amélioration apporte : « 8 au lieu de 6, 4 au lieu de 3. »
+[CLIC] OK     AMÉLIORER joue l'éclat sur la carte
+[CLIC] OK     amélioration d'une carte (AMÉLIORER)
+[CLIC] OK     languette « repartir »
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[SON] musique « boss_echelle » : niveau de sortie 0,0073 (pointe sur 1,5 s 0,0112), fond «  », volume général 1,00
+[ENTRACTE] fin
+[CLIC] OK     la fiole « L'Encens Liquide » est utilisée (visée 0)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot indices : graine 11 (la première qui arrive à la Veillée)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[SON] musique « carte_echelle » : niveau de sortie 0,0065 (pointe sur 1,5 s 0,0252), fond « carte », volume général 1,00
+[CINEMATIQUE] fin
+[CLIC] OK     ambiance : la page tourne en changeant d'écran (4 > 5)
+[SON] musique « evenement » : niveau de sortie 0,0077 (pointe sur 1,5 s 0,0254), fond « livre », volume général 1,00
+[CLIC] OK     l'épreuve a son écran (epreuve:garde_manger:0)
+[CLIC] OK     Salem : la bulle « epreuve » se pose sur cet écran
+[CLIC] bulle de Salem « epreuve » : x 1170 à 1890, y 300 à 496
+[SON] musique « hotel » : niveau de sortie 0,0089 (pointe sur 1,5 s 0,0250), fond « hotel », volume général 1,00
+[CLIC] OK     la Veillée a son écran
+[CLIC] OK     deux cartes cliquées à la Veillée
+[CLIC] OK     Salem : la bulle « veillee » se pose sur cet écran
+[CLIC] bulle de Salem « veillee » : x 1180 à 1900, y 70 à 266 ; phrases cachées sous la bulle : 1
+[CLIC] OK     ambiance : un jouet part seul dans Veillée (au bout de 3,2 s)
+[CLIC] OK     la Veillée demande une piste de plus (combat n° 3)
+[CLIC] OK     clic droit : une épingle de soupçon sur Le Rat
+[CLIC] OK     le tableau d'enquête s'ouvre (icône du carnet)
+[CLIC] OK     clic gauche au tableau : je note pour moi seul que j'écarte Le Crapaud
+[CLIC] OK     le texte d'une piste ne nomme aucun joueur (3 pistes ; « Combat n° 1 : le possédé n'est pas celui qui a perdu le plus de PV. »)
+[CLIC] OK     un clic sur une piste du carnet ouvre son procès-verbal, la colonne soulignée
+[CLIC] OK     la note « écarté » se retire d'un second clic
+[CLIC] OK     MONTRER UNE FICHE : on choisit la fiche (étape 1)
+[CLIC] OK     un clic sur une fiche : on choisit à qui la montrer (étape 2)
+[CLIC] OK     le joueur reçoit la fiche montrée (1 copie ; « Combat n° 3 : le possédé n'est pas celui qui a porté le moins de dégâts. »)
+[CLIC] OK     celui qui montre a encore 1 fiche(s) à montrer : le bouton MONTRER UNE FICHE est revenu
+[CLIC] OK     celui qui reçoit apprend qui la lui montre (ligne « partage » 3 → 0, fiche « montree »)
+[SON] musique « tribunal » : niveau de sortie 0,0089 (pointe sur 1,5 s 0,0254), fond « livre », volume général 1,00
+[CLIC] OK     celui qui reçoit voit un billet au milieu de l'écran : « LE SERPENT TE MONTRE UNE FICHE » ; « Combat n° 3 : le possédé n'est pas celui qui a porté le moins de dégâts. »
+[CLIC] OK     la pastille du carnet passe au rouge tant que la fiche n'est pas vue
+[CLIC] OK     ouvrir le tableau d'enquête range le billet et rend la pastille dorée
+[CLIC] OK     les autres joueurs n'en savent rien (8 ligne(s) reçue(s) pendant le geste : fiche -1→1 )
+[CLIC] OK     un troisième joueur ne voit ni billet ni pastille rouge
+[CLIC] (une fiche à montrer rendue au possédé pour l'essai de la fiche piégée : parts 1)
+[CLIC] OK     un joueur loyal ne voit pas le choix « la vraie / la piégée » (étape 2, choix False)
+[CLIC] OK     le possédé, sur une de ses pistes : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord
+[CLIC] OK     un clic sur LA PIÉGÉE : c'est la version qui ment qui partira
+[CLIC] OK     celui qui reçoit lit la version piégée, sans rien qui la distingue (1 fiche(s) du possédé ; attendu « Combat n° 1 : le possédé n'est pas celui qui a joué le moins de cartes. », reçu « Combat n° 1 : le possédé n'est pas celui qui a joué le moins de cartes. »)
+[CLIC] OK     le possédé relit ce qu'il a fait dire (ligne « partage_piege »)
+[CLIC] OK     le possédé garde la vraie piste dans son carnet
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] tribunal : graine 48
+[CLIC] OK     les dépositions ont leur écran
+[CINEMATIQUE] fin
+[CLIC] OK     Salem : la bulle « depositions » se pose sur cet écran
+[CLIC] bulle de Salem « depositions » : x 1170 à 1890, y 300 à 496
+[CLIC] OK     Salem : la bulle « tribunal_tableau » se pose sur cet écran
+[CLIC] bulle de Salem « tribunal_tableau » : x 1170 à 1890, y 300 à 496
+[CLIC] OK     le tribunal vote sur les cartes des héros
+[CLIC] OK     ma propre carte n'est pas cliquable
+[CLIC] OK     clic sur une carte : le bulletin plié s'y pose
+[CLIC] OK     un autre clic déplace le bulletin
+[CLIC] OK     son : une musique joue sur le tribunal (« tribunal », volume 0,10)
+[CLIC] OK     son : on l'entend vraiment sur le tribunal (1 oreille(s), niveau de sortie 0,0133)
+[CLIC] OK     son : le fond d'ambiance « livre » joue sous la musique sur le tribunal (fond « livre »)
+[CLIC] OK     Salem : la bulle « tribunal » se pose sur cet écran
+[CLIC] bulle de Salem « tribunal » : x 540 à 1400, y 70 à 266
+[CLIC] OK     la fente prend la fiche blanche
+[CLIC] OK     le clic sur une carte envoie le vote
+[SON] musique « fin_melchisedech » : niveau de sortie 0,0137 (pointe sur 1,5 s 0,0354), fond «  », volume général 1,00
+[CLIC] OK     la fin de partie a son écran
+[CLIC] OK     son : une musique joue sur la fin de partie (« fin_melchisedech », volume 0,10)
+[CLIC] OK     son : on l'entend vraiment sur la fin de partie (1 oreille(s), niveau de sortie 0,0094)
+[CLIC] OK     son : pas de fond d'ambiance sur la fin de partie (fond «  »)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[SON] musique « evenement » : niveau de sortie 0,0077 (pointe sur 1,5 s 0,0252), fond « livre », volume général 1,00
+[CINEMATIQUE] fin
+[CLIC] OK     le coffre s'ouvre (4 reliques)
+[CLIC] coffre juste après mon clic : étape 2, mon choix 0
+[CLIC] OK     clic sur une relique du coffre : mon choix est pris (0)
+[CLIC] OK     l'écran de l'insigne (un autre choisit)
+[CLIC] (partie de robots finie sans tout voir, graine suivante)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[SON] musique « combat_echelle » : niveau de sortie 0,0067 (pointe sur 1,5 s 0,0251), fond «  », volume général 1,00
+[CINEMATIQUE] fin
+[CLIC] reliques : coffre True, insigne True, règle True, pari True
+[CLIC] OK     les coups des héros se dessinent sur les anges (48 planches ; vus : lame, crocs, langue, lancer, bec, feu, venin, epee, choc, presage, coup)
+[CLIC] OK     un ange tombé finit en planche de mort (cendre)
+[CLIC] (le clic sur COLLECTION n'a rien ouvert ; sous la souris : Fenêtres/Panneau > Fenêtres/Voile ; souris virtuelle)
+[CLIC] OK     menu Échap : COLLECTION ouvre la collection
+[CLIC] (le clic sur l'onglet Hibou n'a rien changé ; sous la souris : Collection/Onglet Serpent > Collection/Papier > Table/Journal ; souris virtuelle)
+[CLIC] OK     un clic sur l'onglet Hibou montre ses cartes (60)
+[CLIC] OK     onglet Rat (49 cartes)
+[CLIC] OK     onglet Comment jouer : neuf pages (comment_jouer:9)
+[CLIC] onglets de la Collection : bord droit à x 1844 (doit rester ≤ 1844)
+[CLIC] OK     la collection se referme (Échap ou la croix)
+[CLIC] OK     les 11 nouvelles images du Serpent se chargent
+[CLIC] OK     les 3 planches animées des familiers se chargent
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 3
+[CINEMATIQUE] fin
+[CLIC] OK     les états sous l'ange (1 pastilles ; « ange 101 : GAGE 12 »)
+[CLIC] OK     le familier se tient sur la carte du Serpent (1, dernier effet « familier_couleuvre »)
+[CLIC] OK     après le combat : le coffre s'ouvre (4 reliques à toucher)
+[CLIC] OK     après le coffre, la partie repart (chemin, hôtel ou combat) : phase 0
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 5
+[CINEMATIQUE] fin
+[CLIC] OK     la Main plane au-dessus de sa colonne sur le chemin, « LA MAIN »
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[CLIC] OK     la Main se lève au-dessus des pions
+[CLIC] OK     puis elle s'abat sur les pions
+[SON] musique « elite » : niveau de sortie 0,0068 (pointe sur 1,5 s 0,0251), fond «  », volume général 1,00
+[CLIC] OK     la Main de Dieu au combat, seule, plus grande (pose « main »)
+[CLIC] tour de la Main : « L'INDEX »
+[CLIC] tour de la Main : « COUP ANNULÉ »
+[CLIC] tour de la Main : « L'INDEX »
+[CLIC] tour de la Main : « L'INDEX »
+[PARTIE] doublon ignoré : Action refusée.
+[SON] musique « carte_echelle » : niveau de sortie 0,0079 (pointe sur 1,5 s 0,0311), fond « carte », volume général 1,00
+[CLIC] tour de la Main : «  »
+[CLIC] (pas de Pouce en 7 tours avec cette graine)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 11
+[CINEMATIQUE] fin
+[CLIC] tour de la Main : « L'INDEX »
+[SON] musique « elite » : niveau de sortie 0,0068 (pointe sur 1,5 s 0,0419), fond «  », volume général 1,00
+[CLIC] tour de la Main : « L'ANNULAIRE »
+[CLIC] tour de la Main : « COUP ANNULÉ »
+[CLIC] tour de la Main : « COUP ANNULÉ »
+[PARTIE] doublon ignoré : Action refusée.
+[SON] musique « carte_echelle » : niveau de sortie 0,0188 (pointe sur 1,5 s 0,0264), fond « carte », volume général 1,00
+[CLIC] tour de la Main : «  »
+[CLIC] (pas de Pouce en 7 tours avec cette graine)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 13
+[CINEMATIQUE] fin
+[CLIC] tour de la Main : « LE MAJEUR »
+[SON] musique « elite » : niveau de sortie 0,0064 (pointe sur 1,5 s 0,0344), fond «  », volume général 1,00
+[CLIC] OK     c'est le tour de l'Index : planche main_index
+[CLIC] OK     l'Index a enfermé un héros : barreaux sur sa carte et étiquette « ENFERMÉ »
+[CLIC] OK     c'est moi l'enfermé : cartes injouables, bandeau et bouton « PASSER (ENFERMÉ) »
+[CLIC] sous le bandeau d'enfermé :  ; souris virtuelle ; sous Fin du tour : Table/Bouton FIN DU TOUR ; souris virtuelle
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot O : partie courte, graine 21
+[VIE] rattrapage de la colonne des autres : siège 0, elle disait 66/70, la carte dit 41/70 (vraie vie en attente -1, coups en route 0, image 27835)
+[VIE] rattrapage de la colonne des autres : siège 1, elle disait 47/80, la carte dit 40/80 (vraie vie en attente -1, coups en route 1, image 27835)
+[VIE] rattrapage de la colonne des autres : siège 3, elle disait 50/66, la carte dit 53/66 (vraie vie en attente -1, coups en route 1, image 27835)
+[CINEMATIQUE] fin
+[CLIC] OK     la Main fermée en poing (planche main_poing)
+[CLIC] lot O : cases True, assaut True, familier True, coffre True, chemin True, Main True, index True, enfermé True, poing True
+[CLIC] OK     le nom du doigt « LE POUCE » s'écrit sur la carte de la Main quand elle frappe
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 3
+[VIE] rattrapage de la colonne des autres : siège 1, elle disait 80/80, la carte dit 40/80 (vraie vie en attente 80, coups en route 1, image 27963)
+[VIE] rattrapage de la colonne des autres : siège 3, elle disait 66/66, la carte dit 53/66 (vraie vie en attente 66, coups en route 1, image 27963)
+[CINEMATIQUE] fin
+[CLIC] OK     en jouant, un état qui arrive s'écrit sur la carte (« +12 GAGE »)
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0204 (pointe sur 1,5 s 0,0361), fond «  », volume général 1,00
+[CLIC] OK     une carte qui a grossi en main écrit son chiffre du moment en vert (« Veille. 2 Aveux, +1 par tour passé dans ta main. » devenu « Veille. 3 Aveux, +1 par tour passé dans ta main. », 41 face(s))
+[SON] musique « carte_echelle » : niveau de sortie 0,0137 (pointe sur 1,5 s 0,0310), fond « carte », volume général 1,00
+[CLIC] OK     le procès-verbal montre « a fait attendre » / « a couvert » (6 colonnes ; feuille True, dernier coup en cours False, phase Reward, lignes 4)
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : L'OPHANIM  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 5
+[CINEMATIQUE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0364 (pointe sur 1,5 s 0,0636), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0404 (pointe sur 1,5 s 0,0729), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : L'OPHANIM  ·  CHORISTE
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0409 (pointe sur 1,5 s 0,0839), fond «  », volume général 1,00
+[ENTRACTE] début : LE GREFFIER  ·  CHÉRUBIN AFFAMÉ  ·  LE CLAIRON
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 11
+[CINEMATIQUE] fin
+[VIE] rattrapage de la barre du haut : elle disait « 68/72 », la carte dit 72/72 (héros 2, vraie vie en attente -1, coups en route 0, image 29950)
+[VIE] rattrapage de la barre du haut : elle disait « 68/72 », la carte dit 72/72 (héros 2, vraie vie en attente 69, coups en route 3, image 29965)
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0335 (pointe sur 1,5 s 0,0763), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0382 (pointe sur 1,5 s 0,0829), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : L'OPHANIM  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 13
+[CINEMATIQUE] fin
+[CLIC] OK     une carte du Hibou en Ombre : son texte est réécrit à sa place (« Un héros gagne 5 Armure. » devient « 7 dégâts à un ange. »)
+[CLIC] OK     le Hibou en Ombre : un halo d'ombre autour de sa carte (1 halo, volutes à 0,60)
+[CLIC] OK     le Hibou en Ombre : le bord de sa carte rongé d'encre (1 bord)
+[SON] musique « combat_echelle » : niveau de sortie 0,0183 (pointe sur 1,5 s 0,0448), fond «  », volume général 1,00
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0408 (pointe sur 1,5 s 0,0793), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[SON] musique « melchisedech_2 » : niveau de sortie 0,0125 (pointe sur 1,5 s 0,0532), fond «  », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 21
+[VIE] rattrapage de la colonne des autres : siège 0, elle disait 58/70, la carte dit 70/70 (vraie vie en attente -1, coups en route 0, image 30942)
+[CINEMATIQUE] fin
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0199 (pointe sur 1,5 s 0,0563), fond «  », volume général 1,00
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0417 (pointe sur 1,5 s 0,0602), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 29
+[CINEMATIQUE] fin
+[ENTRACTE] début : LE CLAIRON  ·  CHORISTE  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0420 (pointe sur 1,5 s 0,0615), fond «  », volume général 1,00
+[ENTRACTE] début : LE CLAIRON  ·  CHORISTE  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0309 (pointe sur 1,5 s 0,0550), fond «  », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 34
+[CINEMATIQUE] fin
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0408 (pointe sur 1,5 s 0,0542), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0256 (pointe sur 1,5 s 0,0594), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[ENTRACTE] début : LE GREFFIER  ·  CHÉRUBIN AFFAMÉ  ·  LE CLAIRON
+[ENTRACTE] fin
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot P : partie courte, graine 42
+[CINEMATIQUE] fin
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[SON] musique « elite » : niveau de sortie 0,0433 (pointe sur 1,5 s 0,0489), fond «  », volume général 1,00
+[ENTRACTE] début : GABRIEL AUX MILLE YEUX  ·  VOIX SANS BOUCHE
+[ENTRACTE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0385 (pointe sur 1,5 s 0,0554), fond «  », volume général 1,00
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[SON] musique « combat_salem » : niveau de sortie 0,0387 (pointe sur 1,5 s 0,0508), fond «  », volume général 1,00
+[ENTRACTE] début : MELCHISÉDECH
+[ENTRACTE] fin
+[SON] musique « melchisedech_2 » : niveau de sortie 0,0389 (pointe sur 1,5 s 0,0544), fond «  », volume général 1,00
+[CLIC] OK     un ange tombe : sa planche de mort à l'encre, en cours d'animation
+[CLIC] lot P : assaut vrai True, mort True, ombre True, procès-verbal à colonnes True
+[CLIC] OK     les 14 Atouts ont leur image
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot R : le Conseil, partie courte, graine 3
+[CINEMATIQUE] fin
+[SON] musique « evenement » : niveau de sortie 0,0147 (pointe sur 1,5 s 0,0335), fond « livre », volume général 1,00
+[CLIC] OK     le Conseil s'ouvre sur le Bilan
+[CLIC] OK     le Bilan : une ligne par joueur, trois titres
+[CLIC] OK     le Bilan : cinq colonnes avec picto et barre (5)
+[CLIC] OK     « vu » : j'ai lu le Bilan
+[CLIC] OK     étape 2 : l'élection du Chef
+[CLIC] OK     le Chef : je vote pour un autre, jamais pour moi
+[CLIC] OK     Conseil : un clic sur la bougie la souffle (« bougie_conseil »)
+[CLIC] OK     mon vote posé : un Chef est élu
+[CLIC] OK     étape 3 : un Atout sur la table
+[CLIC] OK     les Atouts portent leur cadre à quatre couleurs
+[CLIC] OK     mon vote posé : l'Atout est donné
+[CLIC] OK     mon vote posé : l'Atout est donné
+[CLIC] OK     étape 4 : la Réquisition, tous les decks ouverts
+[CLIC] OK     le Chef a des cartes à prendre
+[CLIC] OK     clic sur une carte d'un deck : le Chef la tient
+[CLIC] OK     le Chef voit à qui il peut la donner
+[CLIC] OK     la Réquisition est faite
+[CLIC] OK     étape 5 : le Soupçon
+[CLIC] OK     ma fiche blanche glissée : le Conseil se lève
+[CLIC] OK     le plus épinglé passe sous surveillance
+[VIE] rattrapage de la colonne des autres : siège 1, elle disait 15/100, la carte dit 100/100 (vraie vie en attente -1, coups en route 0, image 34363)
+[ENTRACTE] début : VOIX SANS BOUCHE  ·  CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ
+[ENTRACTE] fin
+[SON] musique « combat_salem » : niveau de sortie 0,0094 (pointe sur 1,5 s 0,0299), fond «  », volume général 1,00
+[CLIC] OK     en combat, la main du joueur sous surveillance est montrée à la table
+[CLIC] OK     une partie courte arrive jusqu'au Conseil
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[SON] musique « combat_echelle » : niveau de sortie 0,0012 (pointe sur 1,5 s 0,0230), fond «  », volume général 1,00
+[CINEMATIQUE] fin
+[CLIC] OK     en combat, les robots attendent que j'aie fini mon tour (0 geste(s) pendant mon tour)
+[CLIC] lot S : ma fin du tour : 1 accepté, fin True, manche 1
+[CLIC] OK     les robots jouent un geste à la fois (9 gestes ; phase du déroulé Combat, rythme 0,45, robots True, ma carte : 1 accepté, ma vue Combat fin True, dernier refus d'un robot : , écran occupé 0,2 s)
+[CLIC] OK     les cartes des alliés font leur action à l'écran (25 actions vues)
+[CLIC] lot S : robots : 0 fin False énergie 1 main 4 | 1 fin False énergie 0 main 2 | 3 fin False énergie 0 main 2
+[CLIC] OK     la manche se termine quand les robots ont fini leur tour
+[CLIC] lot S : vie de mon héros à l'arrivée des coups : avant 72, montrée 72, vraie 62, coups en route 3
+[CLIC] OK     la vie de mon héros ne baisse pas avant l'impact des coups (montrée 72, avant 72, vraie 62, 3 coup(s) en route)
+[CLIC] lot S : volée 0 (0,00 s) : vie montrée 0=0(4 en route, vraie 63) · 1=80(3 en route, vraie 76) · 2=72(3 en route, vraie 62) · 3=66(3 en route, vraie 56)
+[CLIC] lot S : volée 1 (0,35 s) : vie montrée 0=0(4 en route, vraie 63) · 1=80(3 en route, vraie 76) · 2=72(3 en route, vraie 62) · 3=66(3 en route, vraie 56)
+[CLIC] lot S : volée 2 (0,70 s) : vie montrée 0=63(3 en route, vraie 63) · 1=80(2 en route, vraie 76) · 2=72(3 en route, vraie 62) · 3=66(3 en route, vraie 56)
+[CLIC] lot S : volée 3 (1,05 s) : vie montrée 0=63(3 en route, vraie 63) · 1=80(2 en route, vraie 76) · 2=69(2 en route, vraie 62) · 3=63(2 en route, vraie 56)
+[CLIC] lot S : volée 4 (1,40 s) : vie montrée 0=63(3 en route, vraie 63) · 1=80(2 en route, vraie 76) · 2=69(2 en route, vraie 62) · 3=63(2 en route, vraie 56)
+[CLIC] lot S : volée 5 (1,75 s) : vie montrée 0=63(2 en route, vraie 63) · 1=78(1 en route, vraie 76) · 2=64(1 en route, vraie 62) · 3=63(2 en route, vraie 56)
+[CLIC] lot S : volée 6 (2,10 s) : vie montrée 0=63(2 en route, vraie 63) · 1=78(1 en route, vraie 76) · 2=64(1 en route, vraie 62) · 3=58(1 en route, vraie 56)
+[CLIC] lot S : volée 7 (2,45 s) : vie montrée 0=63(1 en route, vraie 63) · 1=78(1 en route, vraie 76) · 2=64(1 en route, vraie 62) · 3=58(1 en route, vraie 56)
+[CLIC] lot S : volée 8 (2,80 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 9 (3,15 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 10 (3,50 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 11 (3,85 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 12 (4,20 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 13 (4,55 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 14 (4,90 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 15 (5,25 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 16 (5,60 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 17 (5,95 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 18 (6,30 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] lot S : volée 19 (6,65 s) : vie montrée 0=63(1 en route, vraie 63) · 1=76 · 2=62 · 3=56
+[CLIC] OK     après les coups, la vie montrée est la vraie (62 / 62, dernier pas : 101 : 5 → 0)
+[CLIC] OK     presque pas de pause entre deux anges (plus petit écart 0,05 s, pause voulue 0,05 s)
+[CLIC] lot S : moments des ennemis : 100 coups 399,03→400,48 ; 101 coups 400,53→401,98 ; 102 coups 402,03→403,48 (tour des anges : 4,5 s)
+[CLIC] OK     un ennemi à la fois : 3 moment(s), chacun après la fin du précédent et une pause (écarts 0,05, 0,05 s)
+[CLIC] OK     les coups des anges ne se superposent plus
+[CLIC] OK     les anges frappent à l'écran (3 suites de coups vues)
+[CLIC] OK     à l'écran, les cartes des robots passent avant les coups des anges (dernière carte d'un robot à 398,66, premier coup d'ange à 399,03)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     lot T : un ange porte au moins deux états
+[CLIC] OK     les états en pastilles sous les anges et les héros (3 pastilles : ange 101 : GAGE 12 | ange 102 : BRÛLURE 2, AVEU 2)
+[CLIC] OK     aucune pastille ne descend sur la main (la plus basse finit à y 806)
+[CLIC] OK     3 états par carte : rien ne descend sur la main (bas à y 817, 21 pastilles)
+[CLIC] OK     6 états par carte : rien ne descend sur la main (bas à y 861, 42 pastilles)
+[CLIC] OK     10 états par carte : rien ne descend sur la main (bas à y 817, 70 pastilles)
+[CLIC] OK     le tampon ENCHAÎNEMENT claque au-dessus des cartes (y 204, lettres de 55)
+[CLIC] OK     un état qui arrive s'écrit sur la carte (« +4 FORCE »)
+[CLIC] OK     le compteur du tour reste au-dessus de la main (bas à y 901, lettres de 18 au plus petit)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     lot U : la partie s'ouvre sur le Bagage
+[CLIC] OK     le Bagage : 3 bagages, 6 cartes (Clair-Obscur, La Longue Nuit, La Trouvaille)
+[CLIC] OK     Salem : la bulle « bagage » se pose sur cet écran
+[SON] musique « carte_echelle » : niveau de sortie 0,0051 (pointe sur 1,5 s 0,0349), fond « carte », volume général 1,00
+[CLIC] bulle de Salem « bagage » : x 1050 à 1720, y 70 à 266
+[CLIC] OK     un clic sur PRENDRE prend le bagage («  », deck 10 puis 13 cartes)
+[CINEMATIQUE] début, siège 1, durée 9,5 s
+[CINEMATIQUE] début, siège 1, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     lot U : le Bagage du crapaud (crapaud)
+[CLIC] lot U : bagages du crapaud : La Forge : Forge une seule épée, qui grossit pendant tout le combat. Tu reçois Coup d'Enclume, Ventre-Fourneau, Main sur la Garde. · Le Rocher : Empile de l'Armure, puis ajoute-la à tes coups ou donne-la à un allié. Tu reçois Ventre Dur, Vague de Vase, Écrasement. · La Trouvaille : Une relique, pour toute la partie : La Vertèbre de Secours. Au début de ton tour, si tu es à la moitié de tes PV ou moins, gagne 6 Armure.
+[CINEMATIQUE] début, siège 0, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     lot U : le Bagage du rat (rat)
+[CLIC] lot U : bagages du rat : La Saisie : Empile du Gage sur un ange : il tombe dès que ses PV descendent à ce Gage. Tu reçois Chapardage, Mise en Gage, Surenchère. · La Pluie : Joue des Babioles à 0 énergie et des Copies de tes cartes, puis les cartes qui les comptent. Tu reçois Poignée de Babioles, Cape et Babiole, Babioles Aiguisées. · La Trouvaille : Une relique, pour toute la partie : La Rotule du Portier. +8 PV max.
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « carte_jardin » : niveau de sortie 0,0249 (pointe sur 1,5 s 0,0319), fond « carte », volume général 1,00
+[CLIC] OK     avant la première élection, l'avis « Le Chef de l'étage » en quatre lignes lisibles (4 lignes, texte 21 px)
+[CLIC] OK     lot V : la partie arrive à l'élection du Chef au premier étage (carte de 7 x 7, 49 cases dessinées, 49 vues, écran « QUI SERA CHEF ? »)
+[CLIC] OK     la pancarte du premier étage s'est montrée (« ÉTAGE 1 · Le Jardin · Une haie taillée au cordeau. Tout est à la même hauteur. », 3 étages)
+[CLIC] OK     l'échelle des étages est sous le plateau (3 cases, étage cerclé : 1)
+[CLIC] OK     les cases grandissent pour remplir le plateau (case de 106 px pour une carte de 7)
+[CLIC] OK     avant l'élection, un joueur qui n'est pas le possédé ne voit que sa case, les Carole Hotels et les Conclaves (0 autres cases vues)
+[CLIC] OK     les Carole Hotels se voient de loin par toute la table (2 au départ)
+[CLIC] OK     pas de mot « cases sombres » pour un joueur qui n'est pas le possédé
+[CLIC] OK     au départ, chez un joueur loyal, le motif de l'étage est posé sur chaque case face cachée (45 motifs, 45 cases face cachée sur 49)
+[CLIC] OK     la jauge de l'Éveil des anges est posée au-dessus de la carte et dans la barre du haut (« +0 % », « ÉVEIL +0 % », 0 pas)
+[CLIC] OK     Salem : la bulle « election » se pose sur cet écran
+[CLIC] bulle de Salem « election » : x 80 à 800, y 754 à 950
+[CLIC] OK     un clic sur VOTER donne ma voix
+[CLIC] OK     élection : mon bulletin se pose sur la carte choisie (0, voulu 0)
+[CLIC] OK     élection : la couronne flotte au-dessus des 4 cartes des héros (« Ton bulletin est posé. On attend Le Rat, Le Crapaud et Le Serpent. »)
+[CLIC] OK     la couronne tombe sur le nouveau Chef (1)
+[CLIC] OK     la table voit le Chef penché sur la boule, sans chiffre ni bouton d'annonce (titre « LA BOULE DE VOYANCE »)
+[CLIC] OK     chez les autres, pas de « CLIQUE LA BOULE » (seul le Chef la voit)
+[CLIC] OK     chez le Chef, la boule attend son clic : pas encore de chiffre (attend True, chiffre -1)
+[CLIC] OK     le Chef voit les cases autour de la table (cases sombres : lui seul les voit)
+[CLIC] OK     chez le Chef, « À TOI, CHEF : CLIQUE LA BOULE » et la flèche à côté de la boule
+[CLIC] OK     un clic sur la boule montre la distance au Chef seul (4 pas, éclairs : 1)
+[CLIC] OK     le Chef peut annoncer de 1 à 12 pas (12 boutons)
+[CLIC] OK     le chiffre de la boule n'est pas envoyé aux autres joueurs
+[CLIC] OK     le Chef annonce en cliquant un chiffre (la boule montrait 4)
+[CLIC] OK     le vote de direction : 4 directions, 1 annonces écrites
+[CLIC] OK     vote de direction : la rose des vents à l'encre est sur la page de droite
+[CLIC] OK     vote de direction : la boussole vivante et la consigne « CLIQUE UNE DIRECTION » (compte : « Personne n'a encore montré de direction. »)
+[CLIC] OK     la souris sur l'écriteau 0 : l'aiguille de la boussole la suit (écart 0°)
+[CLIC] OK     plus de Nuit : la carte garde son papier clair
+[CLIC] OK     cocher une annonce allume les cases à cette distance (12 cases)
+[CLIC] OK     le crayon « FEUTRE » est posé à côté du plateau (2 plateau prêt à recevoir les traits)
+[CLIC] OK     mon trait de feutre est arrivé chez l'hôte et dans la vue d'un autre joueur (1 trait, 26 points, envoyés : 1)
+[CLIC] feutre : départ entre deux cases à (292.00, 477.00) : Hors combat/Plateau > Hors combat/Décor livre_carte > Hors combat/Papier ; souris virtuelle
+[CLIC] OK     un trait commencé entre deux cases part aussi (2 traits à moi chez un autre joueur, envoyés : 2)
+[CLIC] OK     dessiner ne vote pas une direction (vote avant -2, après -2)
+[CLIC] OK     les traits des autres joueurs se voient chez moi (4 traits des autres, 2 à moi, 6 à l'écran)
+[CLIC] OK     la carte ouverte avec C montre aussi les traits de feutre (2 plateaux)
+[CLIC] OK     un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : 2 → 1, aux autres : 4)
+[CLIC] OK     un clic sur une case voisine montre cette direction
+[ENTRACTE] début : CHÉRUBIN JARDINIER  ·  CHÉRUBIN JARDINIER  ·  CHÉRUBIN JARDINIER
+[ENTRACTE] fin
+[SON] musique « combat_jardin » : niveau de sortie 0,0066 (pointe sur 1,5 s 0,0397), fond «  », volume général 1,00
+[CLIC] OK     le pas se montre : « Vers l'ouest  ·  Combat », 3 cases retournées
+[CLIC] OK     l'Éveil des anges se voit : « +0 % » sur la carte, « ÉVEIL +3 % » en haut, après 1 pas (vie 83 %, coups 20 %)
+[CLIC] OK     scène du pas : la souris sur une case dessous n'ouvre aucune bulle (0)
+[CLIC] OK     la scène du pas se referme toute seule
+[CLIC] OK     après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (1)
+[CLIC] (le lieu lu n'est pas le Christ cosmique : « LE GARDIEN PARLE »)
+[SON] musique « carte_jardin » : niveau de sortie 0,0070 (pointe sur 1,5 s 0,0316), fond « carte », volume général 1,00
+[CLIC] OK     CONTINUER referme le lieu (« Le Gardien parle », puis «  »)
+[CLIC] OK     le vote de direction vu par un joueur loyal qui n'est pas le Chef : pas de cases autour (pas 5, 4 agrafes du chemin)
+[CLIC] OK     le même vote vu par le Chef : il voit les cases autour
+[CLIC] OK     le possédé voit toute la carte de l'étage et ses quatre sabotages (49 cases vues sur 49, 4 sabotages)
+[CLIC] OK     le possédé lit « cases sombres : toi seul les vois » au-dessus du plateau
+[CLIC] OK     Salem : la bulle « carte » se pose sur cet écran
+[CLIC] bulle de Salem « carte » : x 80 à 800, y 754 à 950
+[CLIC] OK     le possédé ouvre l'onglet sombre sur la grande carte
+[CLIC] OK     sabotage « Fausser la Porte » choisi : 2 direction(s) proposée(s)
+[CLIC] OK     ANNULER range le sabotage choisi
+[CLIC] OK     sabotage « Fausser la Porte » fait par la case voisine du plateau (grid:sabcase1)
+[CLIC] OK     sabotage « Lâcher un ange majeur » choisi : 1 direction(s) proposée(s)
+[CLIC] OK     sabotage « Lâcher un ange majeur » fait par le bouton de direction (grid:sab2)
+[CLIC] OK     les sabotages de case se font par les deux chemins (2 faits sur 2 possibles à cet endroit, 0 devenus impossibles après le premier)
+[CLIC] OK     un sabotage fait passe en gris « fait » (2 boutons « fait », 2 sabotages faits)
+[CLIC] OK     la case faussée s'écrit « FAUSSÉE » chez le possédé (1)
+[CLIC] OK     aucune case « FAUSSÉE » chez un joueur loyal (siège 0 : 0)
+[CLIC] OK     sous « Quelque chose d'horrible », le compte des sabotages qui restent (« Il ne lui en reste que 3 pour toute la partie. »)
+[CLIC] OK     un loyal voit qu'il reste 3 sabotage(s) au possédé (écran : 3)
+[CLIC] OK     « Troubler la boule » part d'un clic (boule troublée : True, reste 1 fois)
+[CLIC] boule : montrée True, troublée True, phase 22, siège 2 possédé True, fog False, Chef 0, siège vu 2, traîtres 2
+[CLIC] OK     le possédé voit la boule troublée (violette) quand un autre Chef la lit
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     un tribunal s'est tenu à la fin du premier étage, avant de monter (1 tribunal(aux), ligne « La Porte de l'étage est tombée… » lue)
+[CLIC] OK     au deuxième étage, la ligne du haut annonce « tribunal à la fin de l'étage » (« Pas 0  ·  tribunal à la fin de l'étage »)
+[CLIC] OK     en arrivant au deuxième étage, sa pancarte passe devant, ou le film du passage (« ÉTAGE 2 · L'Échelle · Les premiers barreaux. Des blés mûrs, des chaussures rangées par paires. », film «  »)
+[CLIC] OK     l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : 2)
+[SON] musique « carte_echelle » : niveau de sortie 0,0027 (pointe sur 1,5 s 0,0210), fond « carte », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « carte_salem » : niveau de sortie 0,0048 (pointe sur 1,5 s 0,0206), fond « carte », volume général 1,00
+[CLIC] OK     au dernier étage, plus de tribunal annoncé : derrière la Porte, Melchisédech (« Pas 0 »)
+[CLIC] OK     le dernier étage est deux fois plus petit : carte de 6 x 6, 36 cases dessinées, étage cerclé : 3
+[CLIC] OK     le dernier étage part du milieu de la carte (case 2, 2)
+[CLIC] OK     Comment jouer s'ouvre pendant la grande carte (comment_jouer:9)
+[CLIC] OK     lot V : une partie de robots arrive au deuxième étage
+[CLIC] OK     lot V : une partie de robots arrive au dernier étage
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « carte_jardin » : niveau de sortie 0,0044 (pointe sur 1,5 s 0,0049), fond « carte », volume général 1,00
+[CLIC] OK     le Chef ne touche pas la boule : décompte vu (12 s), puis la table élit un autre Chef, sans lui (phase Election, Chef sortant 3, était 3)
+[CLIC] OK     l'élection du Chef trop lent : les cartes des héros, le Chef sortant ne se clique pas
+[CLIC] OK     un autre Chef est élu (siège 3 → 2), la boule l'attend
+[CLIC] OK     chez le nouveau Chef, le décompte est reparti (15 s) avec « CLIQUE LA BOULE »
+[CLIC] OK     chez le nouveau Chef, rien ne couvre la boule (Boule de voyance/Toucher la boule > Hors combat/Décor livre_carte > Hors combat/Papier ; souris virtuelle)
+[CLIC] OK     la boule lue, le Chef a 30 s pour donner le nombre de pas (décompte à 29 s)
+[CLIC] OK     le Chef ne donne pas le nombre de pas à temps : la table élit un autre Chef (phase Election, Chef sortant 2)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0013 (pointe sur 1,5 s 0,0089), fond «  », volume général 1,00
+[CLIC] planches robot chargées : 1, 11,9 Mo ; mémoire totale réservée 378 Mo, textures 0 Mo (pilote graphique)
+[CLIC] OK     le héros enlevé par l'ovni a sa carte au membre robot (7 cartes robot dessinées)
+[CLIC] OK     le héros au bras donné est marqué (bras donné, carte déchirée)
+[CLIC] main de hibou : Aile Repliée, Aile Repliée, Vigile, Aile Repliée, Coup de Bec
+[CLIC] main de serpent : Écailles, Coup de Croc, La Sonde, Le Signal, Le Membre Neuf
+[CLIC] OK     une carte de l'ovni est dans la main du Serpent
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     le possédé ouvre « glisser une piste » (10 phrases, dont 4 qui mentent)
+[SON] musique « carte_echelle » : niveau de sortie 0,0037 (pointe sur 1,5 s 0,0123), fond « carte », volume général 1,00
+[CLIC] OK     la piste part sous la porte (il en restait 1, il en reste 0)
+[CLIC] OK     le joueur la trouve après le combat suivant (1 fiche(s) sous sa porte)
+[CLIC] OK     lot A : un clic sur une piste ouvre son procès-verbal, la colonne soulignée
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     le Christ cosmique reçoit dans sa chambre, en plein écran, deux réponses à cliquer (2)
+[SON] musique « carte_jardin » : niveau de sortie 0,0074 (pointe sur 1,5 s 0,0261), fond « carte », volume général 1,00
+[CLIC] OK     clic sur la longue-vue : mon choix est la lucarne
+[CLIC] OK     un autre voit que j'ai choisi, pas quoi
+[CLIC] OK     le compte rendu se lit dans la chambre
+[CLIC] OK     par la lucarne, je lis la vraie distance, moi seul (« Par la lucarne, toi seul l'as vu : la Porte est à 3 pas d'ici. C'est sûr. »)
+[CLIC] OK     ma distance « sûre, toi seul » s'inscrit sur ma carte
+[CLIC] OK     un autre ne voit pas ma distance (sauf s'il a regardé aussi)
+[CLIC] OK     qui regarde par la lucarne ne regagne pas de PV
+[CLIC] Christ : « 3 joueurs ont reçu ses mains et regagnent 10 PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui. / Il jure que la Porte est à 5 pas d'ici. Il a raison une fois sur deux. / Par la lucarne, toi seul l'as vu : la Porte est à 3 pas d'ici. C'est sûr. » ; PV 42, 27, 57, 39
+[CLIC] OK     CONTINUER referme la chambre
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « backrooms » : niveau de sortie 0,0064 (pointe sur 1,5 s 0,0251), fond «  », volume général 1,00
+[CLIC] OK     Salem : la bulle « evenement » se pose sur cet écran
+[CLIC] bulle de Salem « evenement » : x 900 à 1730, y 722 à 918 ; phrases cachées sous la bulle : 1
+[CLIC] OK     le livre vu du possédé (siège 1, moi 2)
+[CLIC] OK     un événement ordinaire s'ouvre dans le livre (capture)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « evenement » : niveau de sortie 0,0037 (pointe sur 1,5 s 0,0054), fond « livre », volume général 1,00
+[CLIC] OK     Salem : la bulle « evenement » se pose sur cet écran
+[CLIC] bulle de Salem « evenement » : x 8 à 513, y 330 à 537
+[CLIC] page où l'on nomme : dans son lieu, pas de sablier (« reptiliens »)
+[CLIC] OK     la page où l'on nomme, vue du possédé (siège 3, mode 2)
+[CLIC] OK     un événement où la table nomme l'un des siens (capture)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     une Carte au trésor marque une case TRÉSOR, vue d'un joueur qui n'est pas le Chef (siège 0)
+[SON] musique « carte_salem » : niveau de sortie 0,0075 (pointe sur 1,5 s 0,0255), fond « carte », volume général 1,00
+[CLIC] Carte au trésor, partie 32 : pris True, gâtés 0, fin False
+[CLIC] OK     la table entre sur la case et prend le Trésor
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] OK     lot K : un combat avec le Rat
+[CINEMATIQUE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0051 (pointe sur 1,5 s 0,0247), fond «  », volume général 1,00
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] OK     lot Q : un combat avec le Serpent
+[CINEMATIQUE] fin
+[CLIC] OK     lot Q : couleuvre sur la carte du Serpent, animé au repos (8 images différentes en 1,5 s, planche « planche_couleuvre »)
+[CLIC] OK     lot Q : couleuvre reste sur la carte du Serpent, au-dessus du nom (case x 689-858, carte x 630-862, pieds y 632, nom dès y 639)
+[CLIC] OK     lot Q : couleuvre mord (case 33, les crocs claquent à la case 33)
+[CLIC] OK     lot Q : couleuvre recule sous un coup (case 40, geste « touche »)
+[CLIC] OK     lot Q : couleuvre meurt (case 58, geste « mort »)
+[CLIC] OK     lot Q : couleuvre revient au repos après le geste (case 7)
+[CLIC] OK     lot Q : hydre sur la carte du Serpent, animé au repos (8 images différentes en 1,5 s, planche « planche_hydre »)
+[CLIC] OK     lot Q : hydre reste sur la carte du Serpent, au-dessus du nom (case x 689-858, carte x 630-862, pieds y 632, nom dès y 639)
+[CLIC] OK     lot Q : hydre mord (case 33, les crocs claquent à la case 33)
+[CLIC] OK     lot Q : hydre recule sous un coup (case 40, geste « touche »)
+[CLIC] OK     lot Q : hydre meurt (case 58, geste « mort »)
+[CLIC] OK     lot Q : hydre revient au repos après le geste (case 7)
+[CLIC] OK     lot Q : basilic sur la carte du Serpent, animé au repos (8 images différentes en 1,5 s, planche « planche_basilic »)
+[CLIC] OK     lot Q : basilic reste sur la carte du Serpent, au-dessus du nom (case x 689-858, carte x 630-862, pieds y 632, nom dès y 639)
+[CLIC] OK     lot Q : basilic mord (case 33, les crocs claquent à la case 33)
+[CLIC] OK     lot Q : basilic recule sous un coup (case 40, geste « touche »)
+[CLIC] OK     lot Q : basilic meurt (case 58, geste « mort »)
+[CLIC] OK     lot Q : basilic revient au repos après le geste (case 7)
+[CLIC] OK     lot Q : à la fin du tour du Serpent, son familier mord pour de vrai (1 morsure(s) animée(s), 1 dans les règles, dernier effet « familier_mord »)
+[VIE] rattrapage de la colonne des autres : siège 0, elle disait 70/70, la carte dit 66/70 (vraie vie en attente -1, coups en route 2, image 53690)
+[VIE] rattrapage de la colonne des autres : siège 1, elle disait 80/80, la carte dit 74/80 (vraie vie en attente -1, coups en route 2, image 53690)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot W : graine 3, piste glissée au siège 1 ; vue du siège 0
+[CINEMATIQUE] fin
+[SON] musique « carte_echelle » : niveau de sortie 0,0075 (pointe sur 1,5 s 0,0298), fond « carte », volume général 1,00
+[CLIC] OK     Victoire (siège 0) : le procès-verbal du combat (5 colonnes, 4 rangées)
+[CLIC] cadres de la Victoire : ruban 640,82 640×76 ; vie 390,94 234×56 ; pieces 1334,105 302×34 ; phrase 260,173 1400×30 ; feuille 280,220 1360×520 ; tampon 1320,246 260×88 ; taupe 338,760 164×248 ; bulle 530,786 980×200 ; billet 1514,514 72×52 ; suite 1740,890 190×152 ; équipe -36,52 286×264
+[CLIC] OK     Victoire : aucun cadre ne mord sur un autre (11 cadres)
+[CLIC] OK     Victoire (siège 1, ma piste) : le procès-verbal du combat (5 colonnes, 4 rangées)
+[CLIC] cadres de la Victoire : ruban 640,82 640×76 ; vie 390,94 234×56 ; pieces 1334,105 302×34 ; phrase 260,173 1400×30 ; feuille 280,220 1360×520 ; tampon 1320,246 260×88 ; taupe 338,760 164×248 ; bulle 530,786 980×200 ; billet 1514,514 72×52 ; suite 1740,890 190×152 ; équipe -36,52 286×264 ; onglet sombre 1708,82 196×44
+[CLIC] OK     Victoire : aucun cadre ne mord sur un autre (12 cadres)
+[CLIC] OK     lot W : un combat gagné en mode enquête, avec une piste glissée
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] OK     Victoire : la ligne du sang versé par ses propres cartes (« Sang versé par ses propres cartes : Le Rat 34, rendu 17  ·  Le Crapaud 24, rendu 12  ·  toi 20, rendu 10  ·  Le Serpent 28, rendu 14. »)
+[CLIC] cadres de la Victoire : ruban 640,82 640×76 ; vie 390,94 234×56 ; pieces 1334,105 302×34 ; phrase 260,173 1400×30 ; feuille 280,220 1360×520 ; tampon 1320,246 260×88 ; taupe 338,760 164×248 ; bulle 530,786 980×200 ; billet 1514,514 72×52 ; suite 1740,890 190×152 ; équipe -36,52 286×264 ; onglet sombre 1708,82 196×44
+[CLIC] OK     Victoire : aucun cadre ne mord sur un autre (12 cadres)
+[CLIC] OK     lot W : une Victoire avec du sang versé par ses propres cartes
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CLIC] OK     lot P : quatre paquets au choix avec l'Œil de verre (4)
+[CLIC] OK     lot P : une colonne de paquet fait 450 de large (450)
+[CLIC] OK     Salem : la bulle « paquets » se pose sur cet écran
+[CLIC] bulle de Salem « paquets » : x 60 à 1470, y 944 à 1010
+[CLIC] OK     Salem : la bulle « paquets » se pose sur cet écran
+[CLIC] bulle de Salem « paquets » : x 60 à 1470, y 944 à 1010
+[CLIC] OK     lot P : un écran de quatre paquets
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[CLIC] lot P : Archives ouvertes True, option « Vider les tiroirs » 1
+[CLIC] lot P : souvenir seul (Archives), Troc à l'écran : True
+[CLIC] OK     Salem : la bulle « souvenir » se pose sur cet écran
+[CLIC] bulle de Salem « souvenir » : x 60 à 1470, y 944 à 1010
+[CLIC] OK     lot P : un souvenir seul (après un événement)
+[CLIC] OK     lot I : les 26 dessins (médaillons, signes, coups) se chargent
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0014 (pointe sur 1,5 s 0,0090), fond «  », volume général 1,00
+[CLIC] OK     lot I : un combat avec au moins deux anges
+[CLIC] OK     chaque intention a sa zone de survol (3 pour 3 intentions)
+[CLIC] OK     chaque intention a un titre et une phrase écrits par les règles (sans phrase : 0)
+[CLIC] intention de Chérubin Affamé : « Attaque sur toute la table » Chérubin Affamé va frapper tous les héros : 3 dégâts chacun. L'Armure encaisse d'abord.
+[CLIC] intention de Chérubin Affamé : « Attaque sur toute la table » Chérubin Affamé va frapper tous les héros : 3 dégâts chacun. L'Armure encaisse d'abord.
+[CLIC] intention de Choriste : « Attaque sur toute la table » Choriste va frapper tous les héros : 2 dégâts chacun. L'Armure encaisse d'abord.
+[CLIC] OK     la souris sur une intention ouvre sa bulle (« Attaque sur toute la table » : Choriste va frapper tous les héros : 2 dégâts chacun. L'Armure encaisse d'abord.)
+[CLIC] OK     l'avis « Atout piégé » s'affiche (bande de 1180 x 100 à y 122)
+[CLIC] OK     la bande « Atout piégé » s'arrête au-dessus des bulles des anges (bas 222, bulles à 241)
+[CLIC] OK     Les Vases communicants : Le Rat à terre n'est pas proposé (cibles : 1, 3)
+[CLIC] OK     « coeur » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » sur Le Crapaud : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » sur Le Hibou : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » sur Le Serpent : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « coeur » : la souris sur le jeton du héros ouvre une bulle
+[CLIC] OK     « miroir » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « miroir » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « miroir » : la souris sur le jeton du héros ouvre une bulle
+[CLIC] OK     « regard » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « regard » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « regard » : la souris sur le jeton du héros ouvre une bulle
+[CLIC] OK     « echo » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « echo » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « echo » : la souris sur le jeton du héros ouvre une bulle
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0065 (pointe sur 1,5 s 0,0251), fond «  », volume général 1,00
+[CLIC] OK     en partie : echo:Voix sans Bouche→Le Hibou (1 médaillon(s), 1 jeton(s), 0 sur un voisin) ; bulle : « L'écho de Voix sans Bouche » Le Hibou a porté le plus gros coup de ce tour à Voix sans Bouche (4) : la moitié reviendra sur Le Hibou à la fin du tour, soit 2 dégâts. Un coup plus gros prend sa place.
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] (pas d'Amoureux avec son préféré dans ces 8 parties)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « elite » : niveau de sortie 0,0068 (pointe sur 1,5 s 0,0251), fond «  », volume général 1,00
+[CLIC] OK     le coup « L'Index » a son dessin (picto_index) au lieu d'un « ? » ; dessins à l'écran : picto_index
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « boss_echelle » : niveau de sortie 0,0068 (pointe sur 1,5 s 0,0252), fond «  », volume général 1,00
+[CLIC] OK     le Hibou voit l'intention cachée (1 avec le petit œil ; dessins : picto_flamme, picto_oeil)
+[CLIC] OK     un autre héros ne voit qu'un « ? » (dessins : picto_flamme, picto_inconnu)
+[CLIC] OK     lot TR : le dessin du trophée se charge
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 1, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 2, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 3, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 4, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 5, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 6, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0121 (pointe sur 1,5 s 0,0308), fond «  », volume général 1,00
+[CLIC] OK     lot TR : la bulle de SE RÉVÉLER dit l'enjeu, et qu'il combat avec son propre deck (« Une seule fois dans la partie, tu combats la table seul, avec ton propre deck et 1120 PV. La table joue d'abord, puis toi. Si tu gagnes, la partie est à toi. Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « Le Diable par la Queue » (+1 énergie à chaque tour, jusqu'à la fin), et Melchisédech entre dans l'un de vous. »)
+[CLIC] OK     lot TR : le révélé part avec plus de 1000 PV (1120) (Loïc, 19 décembre)
+[CLIC] OK     lot TR : le bouton dit la réserve de PV du révélé (« SE RÉVÉLER  <size=80%>· 1120 PV</size> », réserve 1120)
+[CLIC] OK     lot TR : la bulle s'ouvre au survol du bouton SE RÉVÉLER (1 bulle ; souris (1806.00, 156.00), entrée bloquée False, fenêtre False, scène du pas False, carte survolée False, zone True, montrée True, zones 40)
+[CLIC] OK     Salem : la bulle « possede_reveler » se pose sur cet écran
+[CLIC] bulle de Salem « possede_reveler » : x 540 à 1195, y 70 à 277
+[CLIC] OK     Salem « possede_reveler » : le bas de la bulle (277) reste au-dessus du haut de la carte du héros, cadre doré compris (322), avec au moins 6 px de vide
+[SON] musique « revelation » : niveau de sortie 0,0028 (pointe sur 1,5 s 0,0079), fond «  », volume général 1,00
+[CLIC] OK     lot TR : le révélé joue un duel avec son écran de héros (duel True, final False, iAmBoss False)
+[CLIC] OK     lot TR : chez le révélé, chaque ombre porte la carte de son héros (crapaud,hibou,rat ; attendu crapaud,hibou,rat)
+[CLIC] OK     lot TR : chez le révélé, pendant le tour de la table, le panneau le dit (« LA TABLE JOUE… », tour de la table True)
+[CLIC] OK     lot TR : sa propre carte prend sa forme démoniaque (« flip_serpent_demon »)
+[CLIC] OK     lot TR : chez le révélé, sa carte est à droite et les ombres des 3 autres à gauche (« m@176g m@410g m@644g h*@1510d »)
+[CLIC] OK     lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée (« lancer », babiole), venu de la gauche, sans coup de la Main
+[CLIC] OK     lot TR : chez le révélé, le coup d'une ombre reste un coup de héros ordinaire (planches du révélé posées : 0)
+[CLIC] OK     lot TR : la table voit un seul ennemi, le révélé sous sa forme démoniaque (1 ennemi, « flip_serpent_demon »)
+[CLIC] OK     lot TR : chez la table, le révélé est à droite et les héros à gauche (« h@326g h@514g h*@746g m@1510d »)
+[CLIC] OK     lot TR : chez la table, le coup du révélé est celui de sa carte (« crocs », coup_de_croc), retourné : il vient de la droite, sans coup de la Main
+[CLIC] OK     lot TR : chez la table, le coup du révélé est un coup démoniaque de son héros (« serpent_gueule », serpent, 1 planche)
+[CLIC] OK     lot TR : la planche du révélé « rat_queue » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « rat_eclipse » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « crapaud_fleau » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « crapaud_epee » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « hibou_serres » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « hibou_regard » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « serpent_gueule » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « serpent_etreinte » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « poisson_abysse » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « poisson_maree » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « chien_os » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « chien_cerbere » se joue sur un héros
+[CLIC] OK     lot TR : le possédé révélé est vaincu, la scène du trophée s'ouvre (graine 7, scènes 1)
+[CLIC] OK     lot TR : la cinématique du nouvel hôte attend la fin du trophée
+[SON] musique « carte_echelle » : niveau de sortie 0,0034 (pointe sur 1,5 s 0,0035), fond « carte », volume général 1,00
+[CLIC] OK     lot TR : à quatre secondes, la scène est encore là, seule à l'écran
+[CLIC] OK     lot TR : la scène dit le nom, l'effet, et montre les 3 vainqueurs (« Le Diable par la Queue », « +1 énergie à chaque tour. », 3)
+[CLIC] OK     lot TR : un vainqueur lit sur qui il l'a gagné (« Gagné sur Le Serpent, au combat de la Révélation. Chacun des vainqueurs en garde un bout. »)
+[CINEMATIQUE] début, siège 0, durée 9,5 s
+[CLIC] OK     lot TR : la scène se referme seule
+[CLIC] OK     lot TR : la cinématique du nouvel hôte passe après le trophée
+[CINEMATIQUE] fin
+[CLIC] OK     lot TR : l'avis « La Révélation » dit le trophée
+[CLIC] OK     lot TR : chaque vainqueur porte le trophée, le vaincu non
+[CLIC] OK     lot TR : la petite couronne est dessinée sur les pastilles (4)
+[CLIC] OK     lot TR : la bulle de la pastille dit l'effet et la seule façon de la gagner (« +1 énergie à chaque tour. Il ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout. »)
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[CLIC] OK     lot TR : au combat suivant, ma pastille et celle d'un autre portent la couronne ((1417.00, 32.00), (430.00, 166.00))
+[CLIC] OK     lot TR : la bulle s'ouvre aussi sur la pastille d'un autre (« Le Diable par la Queue »)
+[SON] musique « combat_echelle » : niveau de sortie 0,0017 (pointe sur 1,5 s 0,0091), fond «  », volume général 1,00
+[CLIC] OK     lot TR : le vaincu ne porte pas le trophée
+[CLIC] OK     lot TR : le vaincu lit qu'il n'a rien (« Gagné sur toi, au combat de la Révélation. Chacun de tes vainqueurs en garde un bout. Toi, rien. »)
+[CLIC] OK     lot TR : un clic passe la scène
+[CLIC] OK     lot TR : Collection, onglet des reliques : 41 en grille et le trophée à part (42 en tout, 1 trophée)
+[CLIC] OK     lot TR : la Collection dit comment on le gagne (« Il ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout. »)
+[CLIC] OK     lot TR : une Révélation vaincue a été jouée jusqu'au trophée
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] compteurs : main rapprochée 1017 ; carte retenue 0 ; cartes d'ennemi 44 ; scène gardée sous le tableau 0 ; anges tombés en plein combat 69
+[CLIC] son : 13082 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle, hotel, boss_echelle, evenement, tribunal, fin_melchisedech, carte_salem, elite, combat_salem, melchisedech, melchisedech_2, carte_jardin, combat_jardin, backrooms, fin_restes, revelation] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte, hotel] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 81 rattrapage(s) de la barre, 9 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin : 423 OK, 2 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
