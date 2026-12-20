@@ -137,7 +137,7 @@ namespace Deck.UI
             Image sp = EmoImg("emo_spirale", "Spirale");
             if (sp == null) return;
             EmoCount("spirale");
-            Vector2 c = uw.center + new Vector2(0f, -uw.h * 0.5f - 26f);
+            Vector2 c = uw.center + new Vector2(0f, -uw.h * 0.3f); // sur le haut de la carte, sous la bulle d'intention
             Place(sp.rectTransform, c.x, c.y, 70, 70);
             _fxList.Add(new Fx
             {
