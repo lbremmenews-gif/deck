@@ -1109,6 +1109,7 @@ namespace Deck.UI
                     if (_cnFlying) ring.color = Color.white;
                 }
                 if (gauge != null) gauge.rectTransform.sizeDelta = new Vector2(28f, 208f * pow);
+                if (gaugeBack != null) { gaugeBack.enabled = _cnCharging; gauge.enabled = _cnCharging; }   // la jauge ne se montre que pendant qu'on tient
                 float pull = _cnCharging ? pow : 0f;
                 float px = 1500f + (_fairMx - 960f) * 0.12f, py = 930f + pull * 90f + 5f * Mathf.Sin(now * 1.7f);
                 if (paw != null) { FPos(paw, px, py); FRot(paw, (_fairMx - 960f) / 960f * -14f); }

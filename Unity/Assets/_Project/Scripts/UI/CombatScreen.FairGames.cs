@@ -147,7 +147,7 @@ namespace Deck.UI
         /// <summary>Le bas de l'écran : le nom du stand, le score, le temps ; au milieu, le décompte.</summary>
         private void FairHud(F.FairV a)
         {
-            FairBox(_phase, 0, 1010, StageW, 70, new Color(0.04f, 0.02f, 0.05f, 0.72f), "Bande du stand");
+            FairBox(_phase, 0, 1010, StageW, 70, new Color(0.04f, 0.02f, 0.05f, 0.93f), "Bande du stand");   // presque opaque : le museau du héros ne se voit pas à travers le titre
             FairTxt(_phase, _fairGame < a.names.Length ? Caps(a.names[_fairGame]) : "", 560, 1022, 800, 44, 28, UiKit.Cream);
             TextMeshProUGUI left = FairTxt(_phase, "", 60, 1020, 460, 48, 32, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
             TextMeshProUGUI right = FairTxt(_phase, "", 1400, 1020, 460, 48, 32, UiKit.Cream, true, TextAlignmentOptions.MidlineRight);
