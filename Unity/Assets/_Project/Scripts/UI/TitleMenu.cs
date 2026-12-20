@@ -153,6 +153,7 @@ namespace Deck.UI
             _footHost = host;
             _footCards.Clear(); _footKey = "";
             SyncFootCards();
+            BuildSnail(host); // l'escargot des marges sur l'horizon de la page de gauche (TitleMenu.Snail.cs)
         }
 
         /// <summary>Pose au pied de l'échelle une carte par héros jouable sur cette machine ; refait la rangée quand un héros vient d'être débloqué.</summary>
@@ -892,6 +893,7 @@ namespace Deck.UI
                     float up = ht >= 0f && ht < 0.34f ? 28f * Mathf.Sin(Mathf.PI * ht / 0.34f) : 0f;
                     if (_footCards[i].rt != null) _footCards[i].rt.anchoredPosition = new Vector2(_footCards[i].x, -_footCards[i].y + up);
                 }
+                TickSnail(pm, click);
             }
             foreach (var f in _flips)
                 if (f.mat != null) f.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(Time.time, -1f, f.idle));
@@ -1239,6 +1241,16 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             int footAll = DebugFootCards;
             yield return Shot(Path.Combine(dir, "unity_accueil_six_heros.png"));
+            // l'escargot des marges (polir, 20 décembre) : posé sur l'horizon, il avance, et rentre dans sa coquille quand on le pique
+            {
+                float sx0 = DebugSnailX;
+                yield return new WaitForSecondsRealtime(1.2f);
+                bool moved = Mathf.Abs(DebugSnailX - sx0) > 0.5f;
+                bool poked = DebugPokeSnail();
+                yield return new WaitForSecondsRealtime(0.2f);
+                yield return Shot(Path.Combine(dir, "unity_accueil_escargot_cache.png"));
+                Debug.Log("[TITRE] escargot des marges : posé " + DebugSnail + " à x " + DebugSnailX.ToString("0") + ", avance " + moved + ", caché au clic " + (poked && DebugSnailHidden) + (DebugSnail && moved && DebugSnailHidden ? "" : " (ÉCHEC)"));
+            }
             Profile.DebugSet();
             Show(Page.Title);
             yield return new WaitForSecondsRealtime(0.2f);
