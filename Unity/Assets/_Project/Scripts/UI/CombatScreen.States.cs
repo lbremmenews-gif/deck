@@ -243,15 +243,19 @@ namespace Deck.UI
                 float wPx = Mathf.Min(Mathf.Clamp(70f + word.Length * 17f, 150f, 330f), uw.w + 12f); // jamais plus large que la carte : il ne passe pas sur la voisine
                 Vector2 c = uw.center + new Vector2(0f, uw.h * 0.5f - 46f - rank * 48f);
                 Place(rt, c.x, c.y, wPx, 42f);
+                // 20 décembre (polir) : un petit billet de papier dessiné (billet_papier, bords à demi-taille) au lieu d'un aplat ;
+                // picto plus petit et texte plus large : « L'ÉPÉE GRANDIT » sortait du papier sur une carte étroite (revue PC 20)
+                Sprite billet = _art != null ? _art.Ui("billet_papier") : null;
                 Image paper = Img(rt, "__aucun", "Papier"); paper.sprite = null; paper.color = UiKit.Cream; paper.raycastTarget = false;
-                UiKit.Stretch(paper.rectTransform);
+                if (billet != null) { paper.sprite = billet; paper.type = Image.Type.Sliced; paper.pixelsPerUnitMultiplier = 2f; paper.color = Color.white; Local(paper.rectTransform, 0, 0, wPx + 8f, 50f); }
+                else UiKit.Stretch(paper.rectTransform);
                 Image rim = Img(rt, "__aucun", "Trait"); rim.sprite = null; rim.color = bad ? UiKit.Red : UiKit.Green; rim.raycastTarget = false;
-                Local(rim.rectTransform, 0, 19f, wPx, 4f);
+                Local(rim.rectTransform, 0, 17f, wPx - 14f, 4f);
                 Image p = Img(rt, picto, "Picto");
-                Local(p.rectTransform, -wPx * 0.5f + 24f, -1f, 34f, 34f);
-                TextMeshProUGUI t = Txt(rt, word, 27, bad ? PillBadInk : PillGoodInk, true, TextAlignmentOptions.Center, 2);
-                Local(t.rectTransform, 20f, -2f, wPx - 56f, 38f);
-                t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 27;
+                Local(p.rectTransform, -wPx * 0.5f + 20f, -1f, 28f, 28f);
+                TextMeshProUGUI t = Txt(rt, word, 27, bad ? PillBadInk : PillGoodInk, true, TextAlignmentOptions.Center, 1);
+                Local(t.rectTransform, 15f, -2f, wPx - 42f, 38f);
+                t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 27;
                 t.textWrappingMode = TextWrappingModes.NoWrap;
                 t.raycastTarget = false;
                 var cg = rt.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false;
