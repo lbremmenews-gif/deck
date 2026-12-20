@@ -325,7 +325,7 @@ namespace Deck.UI
             DebugClueScreen = "tableau";
             _boardOpen = true;
             DebugPopupTitle = "Le tableau d'enquête";
-            RawImage veil = PaperVeil(_popup, 0.97f);
+            RawImage veil = PaperVeil(_popup, 1f);   // revue21 : à 0,97 le titre « Les dépositions » de l'écran du dessous transparaissait en haut
             TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Place(t.rectTransform, 960, 188, 1300, 76);
             Gothic(t, "Le tableau d'enquête");
