@@ -597,11 +597,12 @@ namespace Deck.Rules.Arcana
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 ensuite, 100 depuis le 14 décembre (voir FoeHpPercent).
         /// 200 depuis le 19 décembre : Loïc, après le zip 7 ter, « il faut qu'ils frappent deux fois plus fort », sans mesure d'équilibre
         /// (sa consigne) : rien n'est compensé ailleurs, le taux de victoire de la table n'a pas été remesuré.
-        /// 175 depuis le 20 décembre : Loïc, sur la bêta 8, « un peu trop difficile, il faut baisser, mais un tout petit peu, les dégâts des
-        /// anges ». Calculé avec l'Éveil à chaque pas (AwakeGrowth, même jour) : sur une partie de 25 pas, les coups moyens des anges
-        /// passent de 26,7 % (bêta 8 : 200 × (23 + pas / 3)) à environ 25,7 % (175 × 20 × (1 + 3,75 % par pas)), soit ~4 % de moins ;
-        /// une table rapide y gagne nettement (−24 % au départ), une table qui erre reste punie (+9 % au pas 25, +12 % au pas 30).
-        public int FoeDamagePercent = 175;
+        /// 145 depuis le 20 décembre : Loïc, sur la bêta 8, d'abord « baisser un tout petit peu les dégâts des anges » (175), puis
+        /// « baisse de 20 pour cent les dmg des ennemis » (remplace, ne s'ajoute pas). Calculé avec l'Éveil à chaque pas (AwakeGrowth,
+        /// même jour) : sur une partie de 25 pas, les coups moyens passent de 200 × 26,7 (bêta 8 : 200 × (23 + pas / 3)) à 145 × 29,4
+        /// (145 × 20 × (1 + 3,75 % par pas)), soit 20 % de moins. Une table rapide y gagne plus (−37 % au départ, −22 % au pas 12),
+        /// une table qui erre un peu moins (−9 % au pas 25, −7 % au pas 30). Melchisédech et le combat final : FinalDamagePercent, inchangé.
+        public int FoeDamagePercent = 145;
         /// Coups du combat final (Melchisédech, son escorte, la Révélation), en %, à la place de FoeDamagePercent. Loïc, 19 décembre,
         /// vingt minutes après le doublement : « Melchisédech est bien comme il est » : le combat final garde les coups d'avant.
         public int FinalDamagePercent = 100;
