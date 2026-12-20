@@ -376,7 +376,9 @@ namespace Deck.Net
                 var img = b.GetComponent<UnityEngine.UI.Image>();
                 if (img == null || b.GetComponent<TMP_InputField>() != null) continue;
                 bool lit = img.color == UiKit.ButtonSelected;
-                img.sprite = lit ? yellow : cream; img.color = Color.white;
+                // revue22 : étiré sur toute la colonne, le dessin épaississait ses traits d'encre en barres noires ;
+                // une copie en neuf tranches garde les bords et n'étire que le milieu
+                img.sprite = SlicedCopy(lit ? yellow : cream); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = Color.white;
                 foreach (UnityEngine.UI.Outline o in b.GetComponents<UnityEngine.UI.Outline>()) o.enabled = false;
                 TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (t != null) t.margin = new Vector4(12, 2, 18, 10);   // les boutons du Livre portent leur ombre en bas à droite
@@ -384,6 +386,20 @@ namespace Deck.Net
                 TMP_FontAsset bookFont = art.fontBold != null ? art.fontBold : art.font;
                 if (t != null && bookFont != null) t.font = bookFont;
             }
+        }
+
+        private static readonly Dictionary<Sprite, Sprite> _slicedCopies = new Dictionary<Sprite, Sprite>();
+
+        /// <summary>Le même dessin de bouton (320 × 110), avec des bords de neuf tranches (40 de côté, 30 en haut et en bas).</summary>
+        private static Sprite SlicedCopy(Sprite s)
+        {
+            if (s == null) return null;
+            if (s.border != Vector4.zero) return s;
+            if (_slicedCopies.TryGetValue(s, out Sprite c) && c != null) return c;
+            c = Sprite.Create(s.texture, s.rect, new Vector2(0.5f, 0.5f), s.pixelsPerUnit, 0, SpriteMeshType.FullRect, new Vector4(40f, 30f, 40f, 30f));
+            c.name = s.name + " (tranches)";
+            _slicedCopies[s] = c;
+            return c;
         }
 
         private static void Centered(Transform parent, string text, float size)
@@ -395,7 +411,7 @@ namespace Deck.Net
         private void DrawHome(RectTransform box)
         {
             Centered(box, "<i>Jusqu'à 4 joueurs. L'un d'eux est possédé.</i>", 24);
-            UiKit.Button(box, "Créer une partie en ligne", () => _ = CreateGame(), true, true, 70, 26);
+            UiKit.Button(box, "CRÉER UNE PARTIE EN LIGNE", () => _ = CreateGame(), true, true, 70, 26);
             Centered(box, "<color=#6f6559>ou rejoindre avec le code d'un ami :</color>", 20);
             GameObject field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
             // revue22 : sur toute la largeur de la colonne, la case touchait la marge rouge de la feuille : elle tient
@@ -412,14 +428,24 @@ namespace Deck.Net
             _codeField.textComponent.fontSize = 34;
             _codeField.textComponent.alignment = TextAlignmentOptions.Center;
             _codeField.textComponent.color = UiKit.Ink;
-            if (_codeField.placeholder is TextMeshProUGUI ph) { ph.text = "CODE"; ph.fontSize = 34; ph.alignment = TextAlignmentOptions.Center; }
-            field.GetComponent<UnityEngine.UI.Image>().color = UiKit.ButtonColor;
-            UiKit.InkOutline(field);
+            if (_codeField.placeholder is TextMeshProUGUI ph) { ph.text = "CODE"; ph.fontSize = 34; ph.alignment = TextAlignmentOptions.Center; ph.characterSpacing = 14; }
+            // une ligne d'écriture du Livre, comme « Ton nom » à la table : fond crème à peine posé (il reçoit les clics),
+            // pas de cadre, un trait d'encre dessous ; le code en capitales espacées, dans la police du Livre
+            var fieldBg = field.GetComponent<UnityEngine.UI.Image>();
+            fieldBg.sprite = null; fieldBg.color = new Color(1f, 0.98f, 0.92f, 0.35f);
+            var rule = new GameObject("Ligne d'écriture", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+            rule.transform.SetParent(field.transform, false); rule.raycastTarget = false; rule.color = UiKit.Ink;
+            RectTransform rr = rule.rectTransform; rr.anchorMin = new Vector2(0f, 0f); rr.anchorMax = new Vector2(1f, 0f); rr.pivot = new Vector2(0.5f, 0f);
+            rr.offsetMin = Vector2.zero; rr.offsetMax = new Vector2(0f, 2.5f);
+            _codeField.textComponent.characterSpacing = 14;
+            _codeField.onValueChanged.AddListener(v => { if (_codeField != null && v != v.ToUpperInvariant()) _codeField.SetTextWithoutNotify(v.ToUpperInvariant()); });
+            TMP_FontAsset codeFont = art != null ? (art.fontBold != null ? art.fontBold : art.font) : null;
+            if (codeFont != null) { _codeField.textComponent.font = codeFont; if (_codeField.placeholder is TextMeshProUGUI ph2) ph2.font = codeFont; }
             // Coller le code reçu par message, sans le retaper (retour des bêta-testeurs du 9 déc.) ; Ctrl+V marche aussi dans le champ.
-            UiKit.Button(box, "Coller le code", PasteCode, true, false, 50, 20);
-            UiKit.Button(box, "Rejoindre", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
+            UiKit.Button(box, "COLLER LE CODE", PasteCode, true, false, 50, 20);
+            UiKit.Button(box, "REJOINDRE", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
             if (CombatScreen.DebugBar) UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
-            if (_title != null) UiKit.Button(box, "Retour", () => _title.SetVisible(true), true, false, 48, 20);
+            if (_title != null) UiKit.Button(box, "RETOUR", () => _title.SetVisible(true), true, false, 48, 20);
         }
 
         /// <summary>
