@@ -361,10 +361,13 @@ namespace Deck.UI
                     Image ic = Img(pic, i == 0 ? "picto_couronne" : "picto_main", "Picto");
                     Local(ic.rectTransform, 0, 0, 150, 150);
                 }
-                TextMeshProUGUI tx = Txt(p, texts[i], 23, UiKit.Ink, false);
+                TextMeshProUGUI tx = Txt(p, texts[i], 23, UiKit.Ink, false, TextAlignmentOptions.Top);
                 tx.textWrappingMode = TextWrappingModes.Normal;
                 tx.lineSpacing = 4f;
-                Local(tx.rectTransform, 0, 486 + 40 - 310, 340, 140);
+                // juste sous le cadre du dessin (il laissait un grand vide au milieu de la feuille), un filet entre les deux
+                Local(tx.rectTransform, 0, 128 + 80, 320, 160);
+                Image rule = Img(p, "notes_trait", "Filet");
+                if (rule.sprite != null) { rule.color = new Color(1f, 1f, 1f, 0.55f); Local(rule.rectTransform, 0, 108, 220, 8); } else rule.enabled = false;
                 if (!on[i]) { foreach (Graphic g in p.GetComponentsInChildren<Graphic>()) g.color *= new Color(1, 1, 1, 0.45f); }
                 _panels.Add((p, im, xs[i] + 190f, 222f + 310f));
             }
