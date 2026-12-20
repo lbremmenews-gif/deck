@@ -80,6 +80,16 @@ namespace Deck.UI
             Place(holder, cx, cy, s, s);
             if (fv == null)
             {
+                // 20 décembre : la silhouette d'un flacon en tirets à l'encre (Resources/Ui/poche_vide, Docs/maquette-vfx/poche.js) ;
+                // sans elle, l'ancien carré de tirets
+                Sprite ghost = _art != null ? _art.Ui("poche_vide") : null;
+                if (ghost != null)
+                {
+                    Image gi = Img(holder, "poche_vide", "Flacon vide");
+                    gi.color = onDark ? new Color(UiKit.Cream.r, UiKit.Cream.g, UiKit.Cream.b, 0.7f) : new Color(1f, 1f, 1f, 0.6f);
+                    Local(gi.rectTransform, 0, 0, s, s);
+                    return holder;
+                }
                 float d = Mathf.Max(3f, s * 0.12f), th = Mathf.Max(1.5f, s * 0.05f), half = s * 0.42f;
                 for (float k = -half; k < half; k += d * 2f)
                 {
