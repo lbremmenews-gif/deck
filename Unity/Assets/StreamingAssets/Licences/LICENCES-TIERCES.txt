@@ -48,7 +48,7 @@ Paquets Unity / Unity packages : TextMesh Pro (uGUI), Input System,
   Unity Companion License / Unity Terms of Service — https://unity.com/legal
 
 Steamworks.NET 2025.165.0
-  Copyright Riley Labrecque — https://github.com/rlabrecque/Steamworks.NET
+  Copyright (c) 2013-2022 Riley Labrecque — https://github.com/rlabrecque/Steamworks.NET
   MIT License — MIT-Steamworks.NET.txt
 
 Steamworks SDK (steam_api64.dll, steam_api.dll) — Valve Corporation
