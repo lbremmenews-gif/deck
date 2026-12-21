@@ -365,7 +365,8 @@ namespace Deck.UI
             DebugEnergyText = _energyT;
             // confort (21 décembre, « des infobulles partout ») : le soleil, la pioche et la défausse s'expliquent au survol
             orb.raycastTarget = true;
-            TipOnText(orb.rectTransform, "Énergie", "Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.");
+            // la bulle à droite du soleil (revue PC 34 : au-dessus, elle couvrait le bas de la carte du Crapaud)
+            TipOn(orb.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Énergie", text = "Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.", classId = "" } }, true);
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
             Place(draw.rectTransform, 62, 1008, 72, 88);
@@ -2568,6 +2569,7 @@ namespace Deck.UI
             TickWound(now, dt); // l'encre de la blessure : la page boit l'encre quand ma vie baisse (CombatScreen.Wound.cs)
             TickTips(now);
             TickInkOpen(now); // au-dessus des bulles, le temps de s'ouvrir
+            TickIncoming(); // les coups attendus suivent ma carte (CombatScreen.Incoming.cs)
             TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
             if (!_colOnly) Juice.ChainsHidden = _popupOpen || _colOpen; // l'écran de la Collection seule (menu) ne touche pas au combat
@@ -2986,7 +2988,7 @@ namespace Deck.UI
             if (_seats.LocalSeats)
             {
                 Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
-                Center(a, 0, 194);
+                Center(a, 0, DebugBar ? 194f : 222f);
                 if (DebugBar)
                 {
                     Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
@@ -3016,9 +3018,11 @@ namespace Deck.UI
             }
             // confort (21 décembre) : les règles à portée de main pendant la partie (« Comment jouer » de la Collection), à côté de COLLECTION
             Button rules = KitButton(panel, "bouton_creme", "RÈGLES", 0, 0, 220, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(0); });
-            Center(rules, -122f, 118);
+            // revue PC 34 : les lignes réparties dans la hauteur (RÈGLES / COLLECTION était collée à OUI / NON et à NOUVELLE PARTIE)
+            float colY = DebugBar && _seats.LocalSeats ? 118f : 130f;
+            Center(rules, -122f, colY);
             Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 220, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
-            Center(col, 122f, 118);
+            Center(col, 122f, colY);
             // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
             bool leave = !_seats.LocalSeats && _seats.Leave != null;
             // boutons de 70 tous les 76 : QUITTER LE JEU finit à y 921, FERMER commence à y 935 (capture du 10 décembre : ils se touchaient)
