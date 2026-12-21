@@ -381,6 +381,10 @@ namespace Deck.UI
                     Local(row, 0, -8, bw, 90);
                     ((Image)uw.bubble.GetComponent<Image>()).sprite = _art != null ? _art.Ui(bw > 150f ? "bulle_intention_large" : "bulle_intention") : null;
                     uw.bubble.sizeDelta = new Vector2(bw, 112f);
+                    // à 5 ou 6 anges (cartes serrées, écart de 12) : la bulle rétrécit pour tenir dans la largeur de sa carte + 6 px,
+                    // les bulles voisines gardent au moins 6 px entre elles (revue PC 26 : « rien ne se touche »)
+                    float bs = f.combat.foes.Count(x => x.alive) >= 5 ? Mathf.Min(1f, (uw.w + 6f) / bw) : 1f;
+                    uw.bubble.localScale = new Vector3(bs, bs, 1f);
                 }
                 // Sous la barre de vie : d'abord sa règle propre (le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au
                 // survol ; lié à un héros : son nom dessous), puis ses états en pastilles (CombatScreen.States.cs).
