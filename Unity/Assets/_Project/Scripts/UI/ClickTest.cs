@@ -1933,6 +1933,20 @@ namespace Deck.UI
             Check(endFair.title == "La Fête foraine" && endFair.tiles.Count == 3, "le résultat de la fête a trois vignettes : le champion, son prix, le Gros Lot (" + endFair.tiles.Count + ")");
             yield return AvisEnVignettes(endFair, "unity_avis_foire.png");
             foreach (var kv in AvisEssais(me, other)) yield return AvisEnVignettes(kv.Value, kv.Key);
+            // les cartes améliorées d'office : une colonne par joueur (la nuée), puis deux cartes chacun (le Bras droit)
+            var mine = View(me).flow.deck.Where(c => c.upgradable).ToList();
+            if (mine.Count > 0)
+            {
+                Deck.Rules.Flow.DeckChangeV Ch(int player, int k, bool gone = false) => new Deck.Rules.Flow.DeckChangeV { player = player, gone = gone, card = mine[k % mine.Count] };
+                var cloud = new Deck.Rules.Flow.NoticeV { id = 1, title = "La nuée", sub = "Personne à combattre : chacun trie son jeu.", changes = new List<Deck.Rules.Flow.DeckChangeV> { Ch(0, 0), Ch(1, 6), Ch(2, 1, true), Ch(3, 7) } };
+                var arm = new Deck.Rules.Flow.NoticeV { id = 1, title = "Le Bras droit", sub = "Le Rat donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.", changes = Enumerable.Range(0, 8).Select(k => Ch(k / 2, k * 3)).ToList() };
+                foreach (var kv in new Dictionary<string, Deck.Rules.Flow.NoticeV> { { "unity_avis_nuee.png", cloud }, { "unity_avis_bras.png", arm } })
+                {
+                    Screen.DebugShowNotice(kv.Value); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugChanges == kv.Value.changes.Count, "avis « " + kv.Value.title + " » : " + Screen.DebugChanges + " cartes améliorées ou laissées, montrées en entier");
+                    yield return Shot("../avis/" + kv.Key);
+                }
+            }
             Screen.DebugDismissNotice();
             // sur la grande carte : le bouton ALLUMER, puis un seul clic de direction fait partir la table
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && v.flow.grid.canRing, 4000);

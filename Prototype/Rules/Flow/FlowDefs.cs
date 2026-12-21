@@ -659,7 +659,20 @@ namespace Deck.Rules.Flow
         public List<string> rest = new List<string>(); // ce qui reste à dire, en peu de mots
         // Les vignettes d'un avis ordinaire (ArcanaGame.Tiles.cs) : un dessin, un titre, une phrase courte, à la place du pavé de lignes.
         public List<TileV> tiles = new List<TileV>();
+        // Les cartes qui viennent de changer dans les jeux (ArcanaGame.Changes.cs), avec une phrase sous le titre : l'écran montre les vraies cartes.
+        public List<DeckChangeV> changes = new List<DeckChangeV>();
+        public string sub = "";
         public bool HasCard => votes.Count > 0 || tally.Count > 0 || focus >= 0 || gifts.Count > 0 || verdict.Length > 0;
+    }
+
+    /// Une carte améliorée d'office, ou une carte de départ qui s'en va, dans le jeu d'un joueur (la nuée, le Trésor, le Sacre, le Bras droit).
+    [Serializable]
+    public sealed class DeckChangeV
+    {
+        public int player = -1;
+        public bool gone;                  // la carte a quitté le jeu ; sinon elle est améliorée
+        public CardV card = new CardV();   // la carte AVANT (upName, upText, upCost, upGain : après) ; id vide : rien n'a changé pour lui
+        public DeckChangeV Copy() => new DeckChangeV { player = player, gone = gone, card = card };
     }
 
     /// Une vignette d'un avis : un dessin, une étiquette, un titre de quelques mots, une phrase courte.

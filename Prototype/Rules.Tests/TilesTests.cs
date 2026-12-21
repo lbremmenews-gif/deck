@@ -11,6 +11,9 @@ namespace Deck.Rules.Tests
     /// Des robots jouent des parties entières ; chaque avis qui n'est pas un lieu ni un vote doit avoir ses vignettes, et peu de mots.
     public class TilesTests
     {
+        private readonly Xunit.Abstractions.ITestOutputHelper _out;
+        public TilesTests(Xunit.Abstractions.ITestOutputHelper o) { _out = o; }
+
         [Fact]
         public void Les_avis_des_parties_se_montrent_en_vignettes_courtes()
         {
@@ -42,6 +45,23 @@ namespace Deck.Rules.Tests
                         if (n == null || n.id == last) continue;
                         last = n.id;
                         if (n.HasCard) continue;
+                        if (n.changes.Count > 0)
+                        {
+                            // les cartes améliorées d'office (la nuée, le Trésor…) : la vraie carte avant et après, et ce qu'elle gagne
+                            seen.Add(n.title);
+                            Assert.InRange(n.changes.Count, 1, 8);
+                            Assert.InRange(n.sub.Length, 1, 130);
+                            foreach (DeckChangeV c in n.changes)
+                            {
+                                if (c.card.id.Length == 0) continue;
+                                if (c.gone) { Assert.False(c.card.up); continue; }
+                                Assert.False(string.IsNullOrEmpty(c.card.upGain), n.title + " : " + c.card.name + " s'améliore sans dire ce qu'elle gagne");
+                                Assert.True(c.card.upGain.Length <= 70, n.title + " : gain trop long : " + c.card.upGain);
+                                Assert.Contains(g.ViewFor(c.player).deck, d => d.id == c.card.id && d.up && d.name == c.card.upName);
+                                Assert.Contains(n.lines, l => l.Contains(c.card.name));
+                            }
+                            continue;
+                        }
                         if (n.tiles.Count == 0) { bare.Add(n.title); continue; }
                         seen.Add(n.title);
                         Assert.InRange(n.tiles.Count, 1, 8);
@@ -54,9 +74,10 @@ namespace Deck.Rules.Tests
                         }
                     }
             }
+            _out.WriteLine(string.Join(", ", seen));
             Assert.NotEmpty(shorts);
-            foreach (string t in new[] { "Le trésor", "Derrière la Porte" }) Assert.Contains(t, seen);
-            foreach (string t in new[] { "Le trésor", "Derrière la Porte", "La Révélation", "Les Backrooms", "La Fête foraine", "L'anneau de commandement", "Le Conclave", "La Pilule" }) Assert.DoesNotContain(t, bare);
+            foreach (string t in new[] { "Le trésor", "Derrière la Porte", "La nuée", "Le Trésor" }) Assert.Contains(t, seen);
+            foreach (string t in new[] { "Le trésor", "Derrière la Porte", "La nuée", "Le Trésor", "Le Sacre", "Le Bras droit", "La Révélation", "Les Backrooms", "La Fête foraine", "L'anneau de commandement", "Le Conclave", "La Pilule" }) Assert.DoesNotContain(t, bare);
         }
     }
 }

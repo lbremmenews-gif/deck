@@ -251,6 +251,7 @@ namespace Deck.Rules.Flow
             _noticeTitle = title;
             _noticeCard = null;
             _noticeTiles.Clear();
+            _noticeChanges.Clear(); _noticeSub = "";
             _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
             foreach (string s in _noticeLines) Say("compte_rendu", s);
             // le Conseil relit les comptes rendus du chapitre (événements, épreuves) pour en débattre
@@ -2003,6 +2004,7 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
             v.notice.tiles = _noticeTiles.Select(t => t.Copy()).ToList();
+            v.notice.changes = _noticeChanges.Select(c => c.Copy()).ToList(); v.notice.sub = _noticeSub;
             if (_noticeCard != null)
             {
                 NoticeV c = _noticeCard, n = v.notice;
