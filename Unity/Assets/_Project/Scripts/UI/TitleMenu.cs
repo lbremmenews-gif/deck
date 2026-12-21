@@ -760,7 +760,7 @@ namespace Deck.UI
                     Image b = Img(panel, i == lit ? "onglet_jaune" : "onglet_creme", names[i]);
                     Local(b.rectTransform, x + w * 0.5f, y, w, 46);
                     x += w + 10f;
-                    TextMeshProUGUI bt = Txt(b.transform, names[i], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
+                    TextMeshProUGUI bt = Txt(b.transform, names[i], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = Vector4.zero; // revue 35 : la marge (0, 0, 6, 6) poussait les mots 3 px à gauche et 3 px en haut
                     Clickable(b, () => { pick(k); Sfx.Play("clic"); Show(Page.Settings); });
                 }
             }
