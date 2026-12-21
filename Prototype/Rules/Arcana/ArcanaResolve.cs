@@ -556,7 +556,7 @@ namespace Deck.Rules.Arcana
                 // Le chiffre écrit compte déjà ce que la carte a gagné : la Forge du combat (« 8 dégâts » devient « 12 » après Forge 4),
                 // les tours passés en main d'une carte Veille (« 6 dégâts, +3 par tour » devient « 12 dégâts, +3 par tour » après 2 tours)…
                 if (k != null && h != null && live) v += k.ShownScale(h, c, fx);
-                s = s.Replace("{" + i + "}", v.ToString());
+                s = Agree(s, i, v).Replace("{" + i + "}", v.ToString());
             }
             if (c.Def.Kind == CardKind.Pouvoir)
                 s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
@@ -566,6 +566,10 @@ namespace Deck.Rules.Arcana
             if (c.Mention != null) s += " [" + c.Mention.Name + "]";
             return s;
         }
+
+        /// Une Marque écrite au singulier prend son pluriel quand la carte améliorée en pose plusieurs (« 2 Entailles. », « 2 Aveux à TOUS les anges. »).
+        private static string Agree(string s, int i, int v)
+            => v < 2 ? s : s.Replace("{" + i + "} Entaille.", "{" + i + "} Entailles.").Replace("{" + i + "} Aveu ", "{" + i + "} Aveux ");
 
         /// Le texte entier de la carte tel qu'elle agit quand le Hibou est en Ombre (demande de Loïc du 14 décembre : « que le texte sur
         /// les cartes change quand il passe en ombre, pas juste un texte écrit dessous ») : chaque Armure ou soin qui devient des dégâts est
@@ -607,7 +611,7 @@ namespace Deck.Rules.Arcana
                 int v = k.Value(c, fx);
                 if (live) v += k.ShownScale(h, c, fx);
                 if (turned.Contains(i)) v = k.ShadowAmount(v);
-                s = s.Replace("{" + i + "}", v.ToString());
+                s = Agree(s, i, v).Replace("{" + i + "}", v.ToString());
             }
             if (c.Def.Kind == CardKind.Pouvoir)
                 s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());

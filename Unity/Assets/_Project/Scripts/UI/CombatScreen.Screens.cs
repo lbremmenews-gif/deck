@@ -602,6 +602,8 @@ namespace Deck.UI
 
         private void DrawNoticeV2(int seat, F.NoticeV notice)
         {
+            // des cartes améliorées d'office (la nuée, le Trésor, le Sacre, le Bras droit) : les vraies cartes (CombatScreen.Changes.cs)
+            if (DrawDeckChanges(seat, notice)) return;
             // un avis de la carte (Un ange majeur, le Trésor, le Sacre…) se lit dans son lieu, en plein écran (CombatScreen.MapScenes.cs)
             if (DrawNoticeScene(seat, notice)) return;
             // « Je conteste ! » : la boule montrée à toute la table et le tampon MENTEUR ou VRAI (CombatScreen.Contest.cs)

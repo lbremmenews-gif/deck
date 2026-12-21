@@ -597,10 +597,11 @@ namespace Deck.Rules.Flow
                 case CaseKind.Tresor:
                     {
                         TreasuresTaken++;
-                        for (int i = 0; i < N; i++) { HealSeat(i, TresorHeal); UpgradeSome(i, TresorUpgrades); }
+                        var changes = new List<DeckChangeV>();
+                        for (int i = 0; i < N; i++) { HealSeat(i, TresorHeal); UpgradeSome(i, TresorUpgrades, changes); }
                         _events.Add(new FlowEvent { kind = "tresor", text = "Le Trésor est trouvé.", target = -1, key = "tresor_trouve" });
                         Say("lieu", "Le Trésor. La croix disait vrai.", 0, -1, "tresor_trouve"); Narrate("tresor_trouve");
-                        Notice("Le Trésor", new[] { "La croix disait vrai : un coffre.", "Chacun gagne " + TresorHeal + " PV et une carte améliorée, et la table reçoit une relique." });
+                        ChangesNotice("Le Trésor", "Un coffre ! Chacun gagne " + TresorHeal + " PV, et la table reçoit une relique.", changes);
                         _treasureChest = true;
                         if (!StartTreasure()) GridResume();
                         break;
@@ -621,16 +622,17 @@ namespace Deck.Rules.Flow
                 case CaseKind.Nuee:
                     {
                         // La nuée : rien à combattre, le temps de trier son jeu. Chacun améliore une carte gagnée ; s'il n'en a pas, une carte de départ s'en va.
-                        int ups = 0, outs = 0;
+                        var changes = new List<DeckChangeV>();
                         for (int i = 0; i < N; i++)
                         {
                             HeroLoadout l = Run.Party[i];
                             int up = l.Deck.FindIndex(k => !k.Up && k.Def.Rarity != Rarity.Depart && k.Def.Kind != CardKind.Malediction);
-                            if (up >= 0 && Run.Upgrade(i, up)) { ups++; continue; }
+                            if (up >= 0 && UpgradeCard(i, up, changes)) continue;
                             int at = Run.BasicIndex(i);
-                            if (at >= 0) { l.Deck.RemoveAt(at); outs++; }
+                            changes.Add(new DeckChangeV { player = i, gone = at >= 0, card = at >= 0 ? CardOf(l.Deck[at], at) : new CardV() });
+                            if (at >= 0) l.Deck.RemoveAt(at);
                         }
-                        Notice("La nuée", new[] { "Il n'y a personne à combattre : chacun trie son jeu.", ups + " carte" + (ups > 1 ? "s" : "") + " améliorée" + (ups > 1 ? "s" : "") + ", " + outs + " carte" + (outs > 1 ? "s" : "") + " de départ laissée" + (outs > 1 ? "s" : "") + " dans la nuée." });
+                        ChangesNotice("La nuée", "Personne à combattre : chacun trie son jeu.", changes);
                         Say("carte", "Une nuée vide. Chacun trie son jeu.", 0, -1, "nuee_vide");
                         GridResume();
                     }
@@ -644,19 +646,6 @@ namespace Deck.Rules.Flow
         private int HpOf(int seat) { HeroLoadout l = Run.Party[seat]; return l.Hp > 0 ? l.Hp : Run.MaxHpOf(seat); }
         private void Hurt(int seat, int n) { Run.Party[seat].Hp = Math.Max(1, HpOf(seat) - n); }
         private void HealSeat(int seat, int n) { Run.Party[seat].Hp = Math.Min(Run.MaxHpOf(seat), HpOf(seat) + n); }
-
-        private int UpgradeSome(int seat, int n)
-        {
-            HeroLoadout l = Run.Party[seat];
-            int done = 0;
-            for (int k = 0; k < n; k++)
-            {
-                List<int> ok = Enumerable.Range(0, l.Deck.Count).Where(i => !l.Deck[i].Up && l.Deck[i].Def.Kind != CardKind.Malediction).ToList();
-                if (ok.Count == 0) break;
-                if (Run.Upgrade(seat, ok[Rng.Next(ok.Count)])) done++;
-            }
-            return done;
-        }
 
         // ---------------------------------------------------------------- combats
 
@@ -754,9 +743,10 @@ namespace Deck.Rules.Flow
                     {
                         HeroLoadout l = Run.Party[win];
                         l.MaxHp = Run.MaxHpOf(win) + SacreMaxHp; l.Hp = l.MaxHp;
-                        int up = UpgradeSome(win, SacreUpgrades);
+                        var changes = new List<DeckChangeV>();
+                        UpgradeSome(win, SacreUpgrades, changes);
                         Say("lieu", "Le Sacre", 0, -1, "sacre"); Narrate("sacre");
-                        Notice("Le Sacre", new[] { "La table couronne " + NameOf(win) + ".", "+" + SacreMaxHp + " PV max, soigné en entier, " + up + " carte" + (up > 1 ? "s" : "") + " améliorée" + (up > 1 ? "s" : "") + ", un paquet de cartes." });
+                        ChangesNotice("Le Sacre", NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et un paquet de cartes.", changes);
                         StartReward(false, 1, new List<int> { win }, false, true);
                         break;
                     }
@@ -779,12 +769,12 @@ namespace Deck.Rules.Flow
                     else
                     {
                         Run.Party[win].LostArm = true; _gLostArm = win;
-                        for (int i = 0; i < N; i++) UpgradeSome(i, BrasUpgrades);
+                        var changes = new List<DeckChangeV>();
+                        for (int i = 0; i < N; i++) UpgradeSome(i, BrasUpgrades, changes);
                         MapCase r = Grid.PlaceRepousse();
                         _events.Add(new FlowEvent { kind = "bras_droit", text = NameOf(win) + " donne son bras.", target = win, key = "bras_droit" });
-                        Notice("Le Bras droit", new[] { NameOf(win) + " donne son bras : il n'aura plus d'énergie un tour sur deux.",
-                            "Chacun améliore " + BrasUpgrades + " cartes et prend une relique.",
-                            r != null ? "Une case cachée fait repousser les bras." : "" });
+                        ChangesNotice("Le Bras droit", NameOf(win) + " donne son bras : il n'aura plus d'énergie un tour sur deux."
+                            + (r != null ? " Une case cachée fait repousser les bras." : ""), changes);
                         _treasureChest = true;
                         if (!StartTreasure()) GridResume();
                     }
