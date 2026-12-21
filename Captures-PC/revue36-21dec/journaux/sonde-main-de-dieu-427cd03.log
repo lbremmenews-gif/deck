@@ -1,0 +1,59 @@
+﻿[CLIC] fin (lots ZZ36) : 2 OK, 0 échecs
+[R36] -deck-tour : True, TurnBannerForce True
+[R36] combat de la Main de Dieu atteint : True (« La Main de Dieu », tour 1)
+[R36] bandeau montré : « Tour 2 », DebugTurnBannerRound 2, tour de la vue 2 OK
+[R36]   coup de la Main de Dieu lancé à 0,20 s du bandeau
+[R36] bandeau à 0,4 s : encre x 949–1091, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R36]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R36]   ma carte et ses éclats : le plus proche à 39 px (« Carte x 606–886, y 291–727 »), touchés 0
+[R36]   effets à l'écran : le plus proche à 181 px (« Texte x 1296–1562, y 353–432 »), touchés 0
+[R36]   carte LE RAT à 700 px
+[R36]   carte LE CRAPAUD à 512 px
+[R36]   carte LE SERPENT à 324 px
+[R36]   carte LE HIBOU  (TOI) à 62 px
+[R36]   carte LA MAIN DE DIEU à 173 px
+[R36]   bulle de LA MAIN DE DIEU à 241 px
+[R36]   coups attendus « ? » à 173 px
+[R36]   main : la plus proche à 359 px ; choses touchées : 0
+[R36]   clic au milieu du bandeau (écran 1020, 618) : 2 cible(s) [Feuille, Voile] ; le bandeau prend le clic : False
+[R36] bandeau parti après 1,14 s réelles (horloge du combat : 1,04 s, avec le coup de la Main)
+[R36] bandeau montré : « Tour 3 », DebugTurnBannerRound 3, tour de la vue 3 OK
+[R36]   coup de la Main de Dieu lancé à 0,20 s du bandeau
+[R36] bandeau à 0,4 s : encre x 950–1090, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R36]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R36]   ma carte et ses éclats : le plus proche à 39 px (« Carte x 606–886, y 291–727 »), touchés 0
+[R36]   TOUCHE l'effet « Trait pretre » (Effets) x 529–964, y 291–726
+[R36]   effets à l'écran : le plus proche à -39 px (« Trait pretre x 529–964, y 291–726 »), touchés 1
+[R36]   carte LE RAT à 680 px
+[R36]   carte LE CRAPAUD à 511 px
+[R36]   carte LE SERPENT à 324 px
+[R36]   carte LE HIBOU  (TOI) à 62 px
+[R36]   carte LA MAIN DE DIEU à 200 px
+[R36]   bulle de LA MAIN DE DIEU à 227 px
+[R36]   coups attendus « <color=#a8321f>−15 PV</color> » à 136 px
+[R36]   main : la plus proche à 364 px ; choses touchées : 0
+[R36]   clic au milieu du bandeau (écran 1022, 613) : 2 cible(s) [Feuille, Voile] ; le bandeau prend le clic : False
+[R36] bandeau parti après 1,16 s réelles (horloge du combat : 1,05 s, avec le coup de la Main)
+[R36] bandeau montré : « Tour 4 », DebugTurnBannerRound 4, tour de la vue 4 OK
+[R36]   coup de la Main de Dieu lancé à 0,20 s du bandeau
+[R36] bandeau à 0,4 s : encre x 949–1091, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R36]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R36]   ma carte et ses éclats : le plus proche à 39 px (« Carte x 606–886, y 291–727 »), touchés 0
+[R36]   effets à l'écran : le plus proche à 153 px (« Texte x 1268–1590, y 353–462 »), touchés 0
+[R36]   carte LE RAT à 700 px
+[R36]   carte LE CRAPAUD à 512 px
+[R36]   carte LE SERPENT à 324 px
+[R36]   carte LE HIBOU  (TOI) à 62 px
+[R36]   carte LA MAIN DE DIEU à 174 px
+[R36]   bulle de LA MAIN DE DIEU à 241 px
+[R36]   coups attendus « ? » à 173 px
+[R36]   main : la plus proche à 354 px ; choses touchées : 0
+[R36]   clic au milieu du bandeau (écran 1020, 618) : 2 cible(s) [Feuille, Voile] ; le bandeau prend le clic : False
+[R36] bandeau parti après 1,16 s réelles (horloge du combat : 1,05 s, avec le coup de la Main)
+[R36]   bandeaux avec le coup de la Main : 3
+[R36] sûr : avant la nouvelle partie : phase Combat, tour 4, acte/étape Deck.Rules.Flow.FlowView
+[R36] sûr : après le premier clic, nouvelles parties demandées 0 (voulu 0)
+[R36] sûr : après le second clic, nouvelles parties demandées 1 (voulu 1) ; maintenant phase Over, tour 0, menu fermé False, moteur remplacé True, chapitre 1 (avant 1), PV 72/72 (avant 72/72), cartes du paquet 10 (avant 19)
+[R36] capture nouvelle_partie_lancee.png
+[R36] bandeau : montré 3 fois (tours 2, 3, 4), resté plus de 1,3 s 0
+[R36] fin de la sonde (Main)

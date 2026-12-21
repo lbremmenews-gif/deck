@@ -1,0 +1,88 @@
+﻿[CLIC] fin (lots ZZ36) : 2 OK, 0 échecs
+[R36] -deck-tour : True, TurnBannerForce True
+[R36] barre du haut x 0–1920, y 0–1080
+[R36] survol vie : zone x 84–250, y 4–60 ; 1 bulle(s), « Ta vie : 72/72 » : Tes PV pour toute la partie. Ils remontent rarement : peu de cartes soignent, et un combat gagné ne rend rien. À 0, tu tombes.
+[R36]   bulle x 12–330, y 70–259 : sous la barre False (haut de la bulle 70, bas de la barre 1080, écart -1010 px) ; dans l'écran True (marges g 12, d 1590, b 821)
+[R36] capture survol_haut_vie.png
+[R36] survol pièces : zone x 244–356, y 4–60 ; 1 bulle(s), « Pièces : 30 » : Gagnées en combat. Elles se dépensent au Carole Hotel, au bazar de Salem.
+[R36]   bulle x 141–459, y 70–214 : sous la barre False (haut de la bulle 70, bas de la barre 1080, écart -1010 px) ; dans l'écran True (marges g 141, d 1461, b 866)
+[R36] capture survol_haut_pieces.png
+[R36] survol étape : zone x 680–780, y 4–60 ; 1 bulle(s), « L'étape » : Le genre de l'étape en cours : combat, Carole Hotel, événement…
+[R36]   bulle x 571–889, y 70–214 : sous la barre False (haut de la bulle 70, bas de la barre 1080, écart -1010 px) ; dans l'écran True (marges g 571, d 1031, b 866)
+[R36] survol carte : zone x 1754–1814, y 6–58 ; 1 bulle(s), « La carte (C) » : Revoir la carte de l'étage : où vous êtes, ce qui est déjà tracé. Clic ou touche C.
+[R36]   bulle x 1590–1908, y 71–215 : sous la barre False (haut de la bulle 71, bas de la barre 1080, écart -1009 px) ; dans l'écran True (marges g 1590, d 12, b 865)
+[R36] survol deck : zone x 1829–1883, y 2–58 ; 1 bulle(s), « Ton deck (D) : 11 cartes » : Toutes tes cartes, pour toute la partie. Clic ou touche D pour les voir.
+[R36]   bulle x 1590–1908, y 71–215 : sous la barre False (haut de la bulle 71, bas de la barre 1080, écart -1009 px) ; dans l'écran True (marges g 1590, d 12, b 865)
+[R36] capture survol_haut_deck.png
+[R36] combat 1 pas 0 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 (« −8 PV ») ; jeu : total 8, texte « −8 PV » OK
+[R36] combat 1 pas 0 : texte « <color=#a8321f>−8 PV</color> », boîte x 626–866, y 282–312, encre x 710–782, y 284–309
+[R36]   ma carte (LE HIBOU  (TOI)) corps x 629–863, y 327–691 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R36]   TOUCHE « Carte » de ma carte x 605–887, y 290–727
+[R36] capture coups_attendus_1_000.png
+[R36] combat 1 pas 4 (tour fini True) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 («  ») ; jeu : total 8, texte «  » OK
+[R36] bandeau montré : « Tour 2 », DebugTurnBannerRound 2, tour de la vue 2 OK
+[R36] combat 1 pas 6 (tour fini False) : Chérubin Affamé : attaque_tous 3×2 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 (« −8 PV ») ; jeu : total 8, texte « −8 PV » OK
+[R36] combat 1 pas 6 : texte « <color=#a8321f>−8 PV</color> », boîte x 626–866, y 282–312, encre x 710–782, y 285–309
+[R36]   ma carte (LE HIBOU  (TOI)) corps x 629–863, y 327–690 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R36]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R36] bandeau à 0,4 s : encre x 949–1091, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R36]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R36]   ma carte et ses éclats : le plus proche à 39 px (« Carte x 606–886, y 291–727 »), touchés 0
+[R36]   TOUCHE l'effet « Touche lame » (Effets) x 1005–1547, y 126–804
+[R36]   TOUCHE l'effet « Touche crocs » (Effets) x 1005–1547, y 126–804
+[R36]   TOUCHE l'effet « Touche presage » (Effets) x 1005–1547, y 126–804
+[R36]   TOUCHE l'effet « Texte » (Éclat -3) x 1079–1477, y 426–543
+[R36]   effets à l'écran : le plus proche à -110 px (« Touche lame x 1005–1547, y 126–804 »), touchés 4
+[R36]   carte LE RAT à 701 px
+[R36]   carte LE CRAPAUD à 512 px
+[R36]   carte LE SERPENT à 323 px
+[R36]   carte LE HIBOU  (TOI) à 62 px
+[R36]   carte CHÉRUBIN AFFAMÉ à 288 px
+[R36]   bulle de CHÉRUBIN AFFAMÉ à 286 px
+[R36]   carte CHORISTE à 522 px
+[R36]   bulle de CHORISTE à 555 px
+[R36]   coups attendus « <color=#a8321f>−8 PV</color> » à 143 px
+[R36]   main : la plus proche à 397 px ; choses touchées : 0
+[R36]   clic au milieu du bandeau (écran 1021, 614) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R36] bilan « La table inflige 78. » (tour 2, 2 anges) : billet x 848–1192, y 164–236, texte x 886–1154, y 183–216, lignes 1, texte dans le billet True (marges g 38 d 38 h 20 b 20), alpha 1,00
+[R36]   bulle de CHÉRUBIN AFFAMÉ x 1401–1619, y 251–363 à 209 px
+[R36]   bulle de CHORISTE x 1670–1818, y 246–358 à 478 px
+[R36]   bandeau « Tour 2 » x 949–1091, y 418–506 à 182 px
+[R36]   TOUCHE « Touche lame » (Effets) x 1005–1547, y 126–804
+[R36]   TOUCHE « Touche crocs » (Effets) x 1005–1547, y 126–804
+[R36]   TOUCHE « Touche presage » (Effets) x 1005–1547, y 126–804
+[R36]   choses touchées par le billet : 3
+[R36] capture bilan_1
+[R36] capture coups_attendus_1_006.png
+[R36] bandeau parti après 1,14 s réelles (horloge du combat : 1,14 s)
+[R36] combat 1 pas 9 (tour fini True) : Chérubin Affamé : attaque_tous 3×2 ; mon armure 0 → attendu 6 («  ») ; jeu : total 6, texte «  » OK
+[R36] bandeau montré : « Tour 3 », DebugTurnBannerRound 3, tour de la vue 3 OK
+[R36] combat 1 pas 10 (tour fini False) : Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R36] bandeau à 0,4 s : encre x 950–1090, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R36]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R36]   ma carte et ses éclats : le plus proche à 38 px (« Carte x 605–887, y 290–727 »), touchés 0
+[R36]   TOUCHE l'effet « Touche crocs » (Effets) x 1005–1547, y 126–804
+[R36]   TOUCHE l'effet « Texte » (Éclat -8) x 1100–1455, y 413–533
+[R36]   TOUCHE l'effet « Trait pretre » (Effets) x 529–964, y 291–726
+[R36]   effets à l'écran : le plus proche à -110 px (« Touche crocs x 1005–1547, y 126–804 »), touchés 3
+[R36]   carte LE RAT à 700 px
+[R36]   carte LE CRAPAUD à 513 px
+[R36]   carte LE SERPENT à 324 px
+[R36]   carte LE HIBOU  (TOI) à 62 px
+[R36]   carte CHÉRUBIN AFFAMÉ à 288 px
+[R36]   bulle de CHÉRUBIN AFFAMÉ à 307 px
+[R36]   coups attendus : pas affichés
+[R36]   main : la plus proche à 384 px ; choses touchées : 0
+[R36]   clic au milieu du bandeau (écran 1020, 618) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R36] bilan « La table inflige 38. » (tour 3, 1 anges) : billet x 848–1192, y 164–236, texte x 886–1154, y 184–216, lignes 1, texte dans le billet True (marges g 38 d 38 h 20 b 20), alpha 1,00
+[R36]   bulle de CHÉRUBIN AFFAMÉ x 1422–1598, y 248–360 à 230 px
+[R36]   bandeau « Tour 3 » x 950–1090, y 418–506 à 182 px
+[R36]   TOUCHE « Touche crocs » (Effets) x 1005–1547, y 126–804
+[R36]   choses touchées par le billet : 1
+[R36] capture bilan_2
+[R36] bandeau parti après 0,87 s réelles (horloge du combat : 0,86 s)
+[R36] combat 1 fini au pas 12
+[R36] bilans vus au premier combat : 2
+[R36] combat à 5 ou 6 anges : False (0 anges, «  »)
+[R36] bilans vus en tout : 2, bandeaux 2
+[R36] fin de la sonde (cinq)

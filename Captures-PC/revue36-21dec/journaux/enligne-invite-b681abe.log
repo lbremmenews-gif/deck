@@ -1,0 +1,4 @@
+﻿[AUTOTEST] rôle join
+[AUTOTEST] pouls (invité, siège 1) : Over / Bag · pas prêts : siège 0, siège 1 · intentions envoyées 0 · dernière : 
+[AUTOTEST] message : Action refusée. (dernière intention : PlayCard a=4 b=102 c=-1 (robot) ; état : Combat / Combat · pas prêts : siège 1, siège 2, siège 3 · tour pas fini : siège 1, siège 2, siège 3)
+[AUTOTEST] arrêt réseau : Connexion perdue : l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.

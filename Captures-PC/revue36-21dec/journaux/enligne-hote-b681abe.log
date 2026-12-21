@@ -1,0 +1,16 @@
+﻿[AUTOTEST] rôle host
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_1_accueil.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_1b_rejoindre.png
+[AUTOTEST] code JCDQND
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_2_salon.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_2b_nom_en_cours.png
+[AUTOTEST] pouls (hôte, siège 0) : Over / Bag · pas prêts : siège 0, siège 1 · intentions envoyées 0 · dernière : 
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_3_chemin.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_4_combat.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_5_tableau.png
+[AUTOTEST] Échap n° 1 : Échap vus 1 (menu) ; fiole -1/-1 ; clavier Keyboard ; bloqué False ; collection False ; fenêtre True ; souvenir 0 ; vue hôtel 0 ; phase Combat
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_6_menu.png
+[AUTOTEST] menu Échap : bouton « Quitter le jeu » présent
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue36-21dec\enligne\hote\1920x1080_6b_menu_sur.png
+[AUTOTEST] arrêt réseau : La partie est terminée.
+[AUTOTEST] le jeu quitte par le menu Échap

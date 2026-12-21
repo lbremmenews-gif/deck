@@ -1,0 +1,846 @@
+﻿// FICHIER D'ESSAI LOCAL (revue 36) : jamais versionné, retiré après l'essai.
+// « -deck-click-test <d> -deck-click-lots ZZ35 -deck-revue36 <dossier> » : le test au clic se prépare puis veut quitter ; la sonde retient
+// la sortie, va au premier combat : survol du soleil (e), menu Échap sans et avec F1 (d), ma carte qui monte (b), coups attendus contre les
+// bulles (f) ; puis, héros immortels, file jusqu'à la Main de Dieu et un « ? » seul (a), avec la bulle au survol.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    public class ZzRevue36 : MonoBehaviour
+    {
+        private static string _dir;
+        private static bool _quitAsked, _done;
+        private const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        private const BindingFlags FS = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, "-deck-revue36");
+            if (i < 0 || i >= a.Length - 1) return;
+            _dir = a[i + 1]; Directory.CreateDirectory(_dir);
+            Application.wantsToQuit += () => { if (!_done) _quitAsked = true; return _done; };
+            var go = new GameObject("ZzRevue36"); DontDestroyOnLoad(go); go.AddComponent<ZzRevue36>();
+        }
+        private static void L(string s) => Debug.Log("[R36] " + s);
+        private static string R(Rect r) => "x " + r.xMin.ToString("0") + "–" + r.xMax.ToString("0") + ", y " + r.yMin.ToString("0") + "–" + r.yMax.ToString("0");
+        private static float Gap(Rect a, Rect b) => Mathf.Max(a.xMin - b.xMax, b.xMin - a.xMax, a.yMin - b.yMax, b.yMin - a.yMax);
+
+        private ClickTest _ct;
+        private LocalGameController _c;
+        private CombatScreen S => _c.Ui.Combat;
+        private MethodInfo _sr;
+        private Rect SR(RectTransform rt) => (Rect)_sr.Invoke(S, new object[] { rt });
+
+        private IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(Path.Combine(_dir, name));
+            yield return null; yield return null;
+            yield return new WaitForSecondsRealtime(0.25f);
+            L("capture " + name);
+        }
+
+        private void Settle() { _c.Ui.SkipCinematic(); if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip(); S?.DebugDismissNotice(); }
+
+        // ---------- les unités ----------
+        private IEnumerable<object> Units() => ((System.Collections.IDictionary)typeof(CombatScreen).GetField("_unitsById", F).GetValue(S)).Values.Cast<object>();
+        private static T G<T>(object u, string f) where T : class => u.GetType().GetField(f, F).GetValue(u) as T;
+        private static bool B(object u, string f) => (bool)u.GetType().GetField(f, F).GetValue(u);
+        private static string Nm(object u) => G<TextMeshProUGUI>(u, "nameT")?.text ?? "?";
+        private object MyUnit() => Units().FirstOrDefault(u => B(u, "mine") && B(u, "hero") && !B(u, "dead"));
+
+        private List<Rect> HandRects()
+        {
+            var l = new List<Rect>();
+            var ho = typeof(CombatScreen).GetField("_handOrder", F).GetValue(S) as System.Collections.IList;
+            if (ho == null) return l;
+            foreach (object cw in ho)
+            {
+                var rt = cw.GetType().GetField("root", F).GetValue(cw) as RectTransform;
+                if (rt != null && rt.gameObject.activeInHierarchy) l.Add(SR(rt));
+            }
+            return l;
+        }
+        private List<Rect> TipRects()
+        {
+            var l = new List<Rect>();
+            var layer = typeof(CombatScreen).GetField("_tipLayer", F).GetValue(S) as RectTransform;
+            if (layer == null) return l;
+            foreach (Transform ch in layer)
+            {
+                if (!ch.gameObject.activeInHierarchy) continue;
+                var bord = ch.Find("Bord") as RectTransform;
+                l.Add(SR(bord != null ? bord : (RectTransform)ch));
+            }
+            return l;
+        }
+
+        // ---------- coups attendus : le compte refait ----------
+        private (int expected, int armor, bool unsure, string detail) Expected(PlayerView v)
+        {
+            var c = v.flow?.combat; if (c == null) return (0, 0, false, "pas de combat");
+            var hv = c.heroes.FirstOrDefault(h => h.id == v.myUnitId);
+            if (hv == null) return (0, 0, false, "pas de héros");
+            int tot = 0; bool unsure = false; var parts = new List<string>();
+            foreach (var f in c.foes)
+            {
+                if (!f.alive) continue;
+                foreach (var it in f.intents)
+                {
+                    parts.Add(f.name + " : " + it.kind + " " + it.value + (it.hits > 1 ? "×" + it.hits : "") + (it.kind == "attaque" ? (it.target == hv.id ? " sur moi" : " sur " + it.target) : "") + (it.hidden ? " (cachée)" : ""));
+                    if (it.hidden || it.kind == "inconnu") { unsure = true; continue; }
+                    if (it.kind == "attaque" && it.target != hv.id && hv.taunt) unsure = true;
+                    if ((it.kind == "attaque" && it.target == hv.id) || it.kind == "attaque_tous") tot += Mathf.Max(0, it.value) * Mathf.Max(1, it.hits);
+                }
+            }
+            if (hv.guardedBy >= 0) unsure = true;
+            if (!hv.alive || hv.jailed != 0) { tot = 0; unsure = false; }
+            return (tot, hv.armor, unsure, string.Join(" ; ", parts) + " ; mon armure " + hv.armor + (hv.alive ? "" : " (à terre)") + (hv.jailed != 0 ? " (enfermé)" : ""));
+        }
+        private static string Want(PlayerView v, (int expected, int armor, bool unsure, string detail) e)
+        {
+            if (v.endedTurn || (e.expected <= 0 && !e.unsure)) return "";
+            if (e.expected <= 0) return "?";
+            int loss = Mathf.Max(0, e.expected - Mathf.Max(0, e.armor));
+            return (loss > 0 ? "−" + loss + " PV" : "Ton Armure tient") + (e.unsure ? " ?" : "");
+        }
+        private bool QSeul(PlayerView v)
+        {
+            if (v.phase != "Combat" || v.over || v.endedTurn || v.hand.Count == 0) return false;
+            var e = Expected(v); return e.expected == 0 && e.unsure;
+        }
+        private TextMeshProUGUI IncT() => S.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(x => x.name == "Coups attendus");
+        private Rect Ink(TextMeshProUGUI t)
+        {
+            Rect box = SR(t.rectTransform); Vector2 sz = t.GetRenderedValues(true);
+            return new Rect(box.center.x - sz.x / 2f, box.center.y - sz.y / 2f, sz.x, sz.y);
+        }
+
+        private void Geometry(string when)
+        {
+            var t = IncT();
+            if (t == null) { L(when + " : texte « Coups attendus » absent"); return; }
+            Rect box = SR(t.rectTransform), ink = Ink(t);
+            L(when + " : texte « " + t.text + " », boîte " + R(box) + ", encre " + R(ink));
+            foreach (object u in Units())
+            {
+                var root = G<RectTransform>(u, "root"); var body = G<RectTransform>(u, "body"); var bubble = G<RectTransform>(u, "bubble");
+                bool mine = B(u, "mine"), hero = B(u, "hero");
+                if (root != null && root.gameObject.activeInHierarchy)
+                {
+                    Rect rr = SR(root), br = body != null ? SR(body) : rr;
+                    if (mine && hero) L("  ma carte (" + Nm(u) + ") corps " + R(br) + " : bas du texte → haut du corps " + (br.yMin - ink.yMax).ToString("0") + " px, bas de la boîte → haut du corps " + (br.yMin - box.yMax).ToString("0") + " px");
+                    if (br.Overlaps(ink) && !(mine && hero)) L("  TOUCHE la carte de " + Nm(u) + " " + R(br));
+                    if (mine && hero)
+                        foreach (var g in root.GetComponentsInChildren<Graphic>(false))
+                        {
+                            if (!g.enabled || g.color.a < 0.05f || g == t) continue;
+                            Rect gr = SR(g.rectTransform);
+                            if (gr.width > 900 || gr.height > 600) continue;
+                            if (gr.Overlaps(ink)) L("  TOUCHE « " + g.name + " » de ma carte " + R(gr));
+                        }
+                }
+                if (bubble != null && bubble.gameObject.activeInHierarchy && SR(bubble).Overlaps(ink)) L("  TOUCHE la bulle de " + Nm(u));
+            }
+            var fx = typeof(CombatScreen).GetField("_fx", F).GetValue(S) as RectTransform;
+            var units2 = typeof(CombatScreen).GetField("_units", F).GetValue(S) as RectTransform;
+            foreach (var host in new[] { fx, units2 })
+                foreach (var g in host.GetComponentsInChildren<Graphic>(false))
+                {
+                    if (g == t || !g.enabled || g.color.a < 0.05f || g.transform.IsChildOf(t.transform)) continue;
+                    Rect gr = SR(g.rectTransform);
+                    if (gr.width > 900 || gr.height > 600) continue;
+                    var myRoot = MyUnit() != null ? G<RectTransform>(MyUnit(), "root") : null;
+                    if (myRoot != null && g.transform.IsChildOf(myRoot)) continue; // déjà vu plus haut
+                    if (gr.Overlaps(ink)) L("  TOUCHE « " + g.name + " » (" + (g.transform.parent != null ? g.transform.parent.name : "") + ") " + R(gr));
+                }
+        }
+
+        private IEnumerator HoverIncoming(string file)
+        {
+            var t = IncT(); if (t == null) { L("survol des coups attendus : texte absent"); yield break; }
+            Rect ink = Ink(t);
+            S.SimulatedPointer = ink.center;
+            yield return new WaitForSecondsRealtime(0.8f);
+            L("survol de « " + t.text + " » : " + S.DebugTipBoxes + " bulle(s), « " + S.DebugTipLastTitle + " » : " + S.DebugTipLastText);
+            var my = MyUnit(); Rect mr = my != null ? SR(G<RectTransform>(my, "body")) : new Rect();
+            foreach (Rect tr in TipRects())
+                L("  bulle " + R(tr) + " ; dans l'écran " + (tr.xMin >= 0 && tr.yMin >= 0 && tr.xMax <= 1920 && tr.yMax <= 1080) + " ; touche le texte " + tr.Overlaps(ink) + " ; touche ma carte " + tr.Overlaps(mr));
+            yield return Shot(file);
+            S.SimulatedPointer = new Vector2(960f, 420f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            S.DebugClear();
+        }
+
+        // ---------- bulles de la barre du haut ----------
+        private IEnumerator TopTips()
+        {
+            var banner = typeof(CombatScreen).GetField("_banner", F).GetValue(S) as RectTransform;
+            Rect bar = SR(banner);
+            L("barre du haut " + R(bar));
+            var zones = new List<(string tag, RectTransform rt)>();
+            foreach (var n in new[] { "vie", "pièces", "étape" }) { var z = banner.GetComponentsInChildren<RectTransform>(true).FirstOrDefault(t => t.name == "Survol " + n); zones.Add((n, z)); }
+            zones.Add(("carte", typeof(CombatScreen).GetField("_mapIcon", F).GetValue(S) as RectTransform));
+            zones.Add(("deck", typeof(CombatScreen).GetField("_deckIcon", F).GetValue(S) as RectTransform));
+            foreach (var (tag, rt) in zones)
+            {
+                if (rt == null) { L("survol " + tag + " : zone introuvable (ÉCHEC)"); continue; }
+                Rect zr = SR(rt);
+                S.SimulatedPointer = zr.center;
+                yield return new WaitForSecondsRealtime(0.9f);
+                var tips = TipRects();
+                L("survol " + tag + " : zone " + R(zr) + " ; " + S.DebugTipBoxes + " bulle(s), « " + S.DebugTipLastTitle + " » : " + S.DebugTipLastText);
+                foreach (Rect t in tips)
+                {
+                    bool inside = t.xMin >= 0 && t.yMin >= 0 && t.xMax <= 1920 && t.yMax <= 1080;
+                    L("  bulle " + R(t) + " : sous la barre " + (t.yMin >= bar.yMax) + " (haut de la bulle " + t.yMin.ToString("0") + ", bas de la barre " + bar.yMax.ToString("0") + ", écart " + (t.yMin - bar.yMax).ToString("0") + " px) ; dans l'écran " + inside
+                      + " (marges g " + t.xMin.ToString("0") + ", d " + (1920 - t.xMax).ToString("0") + ", b " + (1080 - t.yMax).ToString("0") + ")");
+                }
+                if (tag == "vie" || tag == "deck" || tag == "pièces") yield return Shot("survol_haut_" + (tag == "pièces" ? "pieces" : tag) + ".png");
+                S.SimulatedPointer = new Vector2(960f, 420f);
+                yield return new WaitForSecondsRealtime(0.4f);
+                S.DebugClear();
+            }
+        }
+        // ---------- le bilan du tour (« La table inflige N. ») sur son billet ----------
+        private int _ribbons, _ribbonShots;
+        private IEnumerator WatchRibbon()
+        {
+            var layerF = typeof(Juice).GetField("_layer", FS);
+            Transform last = null; float t0 = 0f; bool measured = false;
+            while (!_done)
+            {
+                yield return new WaitForEndOfFrame();
+                if (_c == null || S == null) continue;
+                var layer = layerF.GetValue(null) as RectTransform; if (layer == null) continue;
+                Transform rib = null;
+                for (int k = layer.childCount - 1; k >= 0; k--) { var ch = layer.GetChild(k); if (ch.name == "Ruban" && ch.gameObject.activeInHierarchy) { rib = ch; break; } }
+                if (rib == null) { last = null; continue; }
+                if (rib != last) { last = rib; t0 = Time.realtimeSinceStartup; measured = false; _ribbons++; }
+                if (!measured && Time.realtimeSinceStartup - t0 >= 0.45f)
+                {
+                    measured = true;
+                    RibbonGeometry((RectTransform)rib);
+                    if (_ribbonShots < 4) { _ribbonShots++; ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "bilan_" + _ribbonShots + "_tour_" + _c.Authority.ViewFor(_c.Seat).round + ".png")); L("capture bilan_" + _ribbonShots); }
+                }
+            }
+        }
+        private void RibbonGeometry(RectTransform rib)
+        {
+            var t = rib.GetComponentInChildren<TextMeshProUGUI>(true);
+            var paperI = rib.GetComponentsInChildren<Image>(true).FirstOrDefault(i => i.name == "Billet");
+            Rect pr = paperI != null ? SR(paperI.rectTransform) : SR(rib);
+            t.ForceMeshUpdate(); Rect ink = Ink(t);
+            var v = _c.Authority.ViewFor(_c.Seat);
+            int foes = v.flow?.combat?.foes?.Count(f => f.alive) ?? 0;
+            L("bilan « " + t.text + " » (tour " + v.round + ", " + foes + " anges) : billet " + R(pr) + ", texte " + R(ink) + ", lignes " + t.textInfo.lineCount + ", texte dans le billet " + (ink.xMin >= pr.xMin && ink.xMax <= pr.xMax && ink.yMin >= pr.yMin && ink.yMax <= pr.yMax)
+              + " (marges g " + (ink.xMin - pr.xMin).ToString("0") + " d " + (pr.xMax - ink.xMax).ToString("0") + " h " + (ink.yMin - pr.yMin).ToString("0") + " b " + (pr.yMax - ink.yMax).ToString("0") + "), alpha " + (rib.GetComponent<CanvasGroup>() != null ? rib.GetComponent<CanvasGroup>().alpha.ToString("0.00") : "—"));
+            int hits = 0;
+            // les bulles d'intention des anges
+            foreach (object u in Units())
+            {
+                var bubble = G<RectTransform>(u, "bubble");
+                if (bubble != null && bubble.gameObject.activeInHierarchy) { Rect r = SR(bubble); if (r.Overlaps(pr)) { hits++; L("  TOUCHE la bulle de " + Nm(u) + " " + R(r)); } else L("  bulle de " + Nm(u) + " " + R(r) + " à " + Gap(r, pr).ToString("0") + " px"); }
+            }
+            // le bandeau « Tour n »
+            var br = typeof(CombatScreen).GetField("_turnBanner", F).GetValue(S) as RectTransform;
+            if (br != null && br.gameObject.activeInHierarchy) { var bt = typeof(CombatScreen).GetField("_turnBannerT", F).GetValue(S) as TextMeshProUGUI; Rect bi = Ink(bt); if (bi.Overlaps(pr)) { hits++; L("  TOUCHE le bandeau « " + bt.text + " »"); } else L("  bandeau « " + bt.text + " » " + R(bi) + " à " + Gap(bi, pr).ToString("0") + " px"); }
+            else L("  bandeau « Tour n » : pas à l'écran à cet instant");
+            // tout le reste (décor : main peinte, « qui tient l'échelle ? », échelle…)
+            foreach (var g in S.GetComponentsInChildren<Graphic>(false))
+            {
+                if (!g.enabled || g.color.a < 0.05f || g.transform.IsChildOf(rib)) continue;
+                Rect gr = SR(g.rectTransform);
+                if (gr.width > 1000 || gr.height > 700) continue;
+                string txt = g is TextMeshProUGUI tm ? " « " + tm.text.Replace("\n", " ") + " »" : (g is Image im && im.sprite != null ? " [" + im.sprite.name + "]" : "");
+                bool decor = txt.Contains("échelle") || txt.Contains("main") || txt.Contains("Main");
+                if (gr.Overlaps(pr)) { hits++; L("  TOUCHE « " + g.name + " »" + txt + " (" + (g.transform.parent != null ? g.transform.parent.name : "") + ") " + R(gr)); }
+                else if (decor && Gap(gr, pr) < 200f) L("  « " + g.name + " »" + txt + " " + R(gr) + " à " + Gap(gr, pr).ToString("0") + " px");
+            }
+            L("  choses touchées par le billet : " + hits);
+        }
+        // ---------- bandeau « Tour n » ----------
+        private int _bannerShows, _bannerShots, _bannerBadRound, _bannerTooLong;
+        private string _bannerRounds = "";
+        private bool _hitDuring; private int _hitBanners;
+        private IEnumerator WatchBanner()
+        {
+            bool was = false; float t0 = 0f; bool shot = false, late = false, hit = false; float j0 = 0f;
+            while (!_done)
+            {
+                yield return new WaitForEndOfFrame();
+                if (_c == null || S == null) continue;
+                bool on = S.DebugTurnBannerShown;
+                float now = Time.realtimeSinceStartup;
+                if (on && !was)
+                {
+                    t0 = now; shot = false; late = false; hit = false; j0 = Juice.Now; _bannerShows++;
+                    var v = _c.Authority.ViewFor(_c.Seat);
+                    _bannerRounds += (_bannerRounds.Length > 0 ? ", " : "") + S.DebugTurnBannerRound;
+                    bool rok = S.DebugTurnBannerRound == v.round;
+                    if (!rok) _bannerBadRound++;
+                    var bt = typeof(CombatScreen).GetField("_turnBannerT", F).GetValue(S) as TextMeshProUGUI;
+                    L("bandeau montré : « " + (bt != null ? bt.text : "?") + " », DebugTurnBannerRound " + S.DebugTurnBannerRound + ", tour de la vue " + v.round + (rok ? " OK" : " ÉCART"));
+                }
+                if (on && !shot && now - t0 >= 0.4f && (_bannerShots < 3 || (_hitDuring && _hitBanners <= 2)))
+                {
+                    shot = true; _bannerShots++;
+                    BannerGeometry();
+                    ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "tour_bandeau_" + S.DebugTurnBannerRound + (_hitDuring ? "_main_de_dieu" : "") + ".png"));
+                }
+                if (on && _hitDuring && !hit && now - t0 >= 0.2f)
+                {
+                    hit = true; _hitBanners++;
+                    S.DebugHandFall(); // le coup de la Main de Dieu (chute, secousse, arrêt sur image de 0,1 s) pendant le bandeau
+                    L("  coup de la Main de Dieu lancé à " + (now - t0).ToString("0.00") + " s du bandeau");
+                }
+                if (on && !late && now - t0 > 1.3f) { late = true; _bannerTooLong++; L("bandeau encore là après 1,3 s (ÉCART)"); }
+                if (!on && was) L("bandeau parti après " + (now - t0).ToString("0.00") + " s réelles (horloge du combat : " + (Juice.Now - j0).ToString("0.00") + " s" + (hit ? ", avec le coup de la Main" : "") + ")");
+                was = on;
+            }
+        }
+        private void BannerGeometry()
+        {
+            var bt = typeof(CombatScreen).GetField("_turnBannerT", F).GetValue(S) as TextMeshProUGUI;
+            var br = typeof(CombatScreen).GetField("_turnBanner", F).GetValue(S) as RectTransform;
+            if (bt == null || br == null) { L("bandeau : objets introuvables"); return; }
+            Rect ink = Ink(bt);
+            var line = br.GetComponentsInChildren<Image>(false).FirstOrDefault();
+            Rect lr = line != null ? SR(line.rectTransform) : ink;
+            Rect all = Rect.MinMaxRect(Mathf.Min(ink.xMin, lr.xMin), Mathf.Min(ink.yMin, lr.yMin), Mathf.Max(ink.xMax, lr.xMax), Mathf.Max(ink.yMax, lr.yMax));
+            L("bandeau à 0,4 s : encre " + R(ink) + ", trait " + R(lr) + ", alpha " + br.GetComponent<CanvasGroup>().alpha.ToString("0.00") + ", échelle " + br.localScale.x.ToString("0.00"));
+            L("  centre de l'encre x " + ink.center.x.ToString("0") + ", du trait x " + lr.center.x.ToString("0") + ", de l'ensemble x " + all.center.x.ToString("0") + " (voulu 1020)");
+            int hits = 0;
+            // ma carte et tout ce qui est posé dessus (éclats, traits de classe, halo…)
+            var myU = MyUnit();
+            if (myU != null)
+            {
+                var myRoot = G<RectTransform>(myU, "root");
+                float gmin = 9999f; string gname = ""; int ghit = 0;
+                foreach (var g in myRoot.GetComponentsInChildren<Graphic>(false))
+                {
+                    if (!g.enabled || g.color.a < 0.05f) continue;
+                    Rect gr = SR(g.rectTransform);
+                    if (gr.width > 900 || gr.height > 700) continue;
+                    if (gr.Overlaps(all)) { ghit++; L("  TOUCHE « " + g.name + " » de ma carte " + R(gr)); }
+                    float gp = Gap(gr, all); if (gp < gmin) { gmin = gp; gname = g.name + " " + R(gr); }
+                }
+                L("  ma carte et ses éclats : le plus proche à " + gmin.ToString("0") + " px (« " + gname + " »), touchés " + ghit);
+                hits += ghit;
+            }
+            var fxL = typeof(CombatScreen).GetField("_fx", F).GetValue(S) as RectTransform;
+            if (fxL != null)
+            {
+                float fmin = 9999f; string fname = ""; int fhit = 0;
+                foreach (var g in fxL.GetComponentsInChildren<Graphic>(false))
+                {
+                    if (!g.enabled || g.color.a < 0.05f || g.transform.IsChildOf(br)) continue;
+                    Rect gr = SR(g.rectTransform);
+                    if (gr.width > 900 || gr.height > 700) continue;
+                    if (gr.Overlaps(all)) { fhit++; L("  TOUCHE l'effet « " + g.name + " » (" + (g.transform.parent != null ? g.transform.parent.name : "") + ") " + R(gr)); }
+                    float gp = Gap(gr, all); if (gp < fmin) { fmin = gp; fname = g.name + " " + R(gr); }
+                }
+                L("  effets à l'écran : le plus proche à " + (fmin > 9000 ? "—" : fmin.ToString("0")) + " px" + (fname.Length > 0 ? " (« " + fname + " »)" : "") + ", touchés " + fhit);
+            }
+            foreach (object u in Units())
+            {
+                var body = G<RectTransform>(u, "body"); var bubble = G<RectTransform>(u, "bubble");
+                if (body != null && body.gameObject.activeInHierarchy) { Rect r = SR(body); if (r.Overlaps(all)) { hits++; L("  TOUCHE la carte de " + Nm(u)); } else L("  carte " + Nm(u) + " à " + Gap(r, all).ToString("0") + " px"); }
+                if (bubble != null && bubble.gameObject.activeInHierarchy) { Rect r = SR(bubble); if (r.Overlaps(all)) { hits++; L("  TOUCHE la bulle de " + Nm(u)); } else L("  bulle de " + Nm(u) + " à " + Gap(r, all).ToString("0") + " px"); }
+            }
+            var inc = IncT();
+            if (inc != null) { Rect r = Ink(inc); if (r.Overlaps(all)) { hits++; L("  TOUCHE les coups attendus"); } else L("  coups attendus « " + inc.text + " » à " + Gap(r, all).ToString("0") + " px"); }
+            else L("  coups attendus : pas affichés");
+            var hr = HandRects();
+            foreach (Rect h in hr) if (h.Overlaps(all)) { hits++; L("  TOUCHE une carte de la main " + R(h)); }
+            L("  main : la plus proche à " + (hr.Count > 0 ? hr.Min(h => Gap(h, all)).ToString("0") : "—") + " px ; choses touchées : " + hits);
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            var canvas = bt.canvas; Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            Vector3[] wc = new Vector3[4]; bt.rectTransform.GetWorldCorners(wc);
+            Vector2 sp = RectTransformUtility.WorldToScreenPoint(cam, (wc[0] + wc[2]) * 0.5f);
+            if (es != null)
+            {
+                var pe = new UnityEngine.EventSystems.PointerEventData(es) { position = sp };
+                var res = new List<UnityEngine.EventSystems.RaycastResult>(); es.RaycastAll(pe, res);
+                bool banner = res.Any(r => r.gameObject.transform.IsChildOf(br));
+                L("  clic au milieu du bandeau (écran " + sp.x.ToString("0") + ", " + sp.y.ToString("0") + ") : " + res.Count + " cible(s) [" + string.Join(", ", res.Take(4).Select(r => r.gameObject.name)) + "] ; le bandeau prend le clic : " + banner);
+            }
+            else L("  pas d'EventSystem pour le clic");
+        }
+
+        // ---------- (e) le soleil ----------
+        private IEnumerator Sun(string tag)
+        {
+            RectTransform icon = S.GetComponentsInChildren<RectTransform>(true).FirstOrDefault(t => t.name == "Orbe d'énergie" && t.gameObject.activeInHierarchy);
+            if (icon == null) { L("soleil introuvable (ÉCHEC)"); yield break; }
+            Rect ir = SR(icon);
+            S.SimulatedPointer = ir.center;
+            yield return new WaitForSecondsRealtime(0.8f);
+            var tips = TipRects(); var hand = HandRects();
+            L("soleil " + tag + " : icône " + R(ir) + " ; " + S.DebugTipBoxes + " bulle(s), « " + S.DebugTipLastTitle + " »");
+            foreach (Rect t in tips)
+            {
+                bool inside = t.xMin >= 0 && t.yMin >= 0 && t.xMax <= 1920 && t.yMax <= 1080;
+                L("  bulle " + R(t) + " : à droite du soleil " + (t.xMin >= ir.xMax) + " (écart " + (t.xMin - ir.xMax).ToString("0") + " px) ; dans l'écran " + inside
+                  + " (marges g " + t.xMin.ToString("0") + ", d " + (1920 - t.xMax).ToString("0") + ", h " + t.yMin.ToString("0") + ", b " + (1080 - t.yMax).ToString("0") + ")");
+                var hits = hand.Where(h => h.Overlaps(t)).ToList();
+                L("  main (" + hand.Count + " cartes) : touche " + (hits.Count == 0 ? "non" : "OUI " + string.Join(" | ", hits.Select(R))) + (hand.Count > 0 ? ", la plus proche à " + hand.Min(h => Gap(h, t)).ToString("0") + " px" : ""));
+                foreach (object u in Units())
+                {
+                    if (!B(u, "hero")) continue;
+                    var body = G<RectTransform>(u, "body"); if (body == null || !body.gameObject.activeInHierarchy) continue;
+                    Rect br = SR(body);
+                    L("  héros " + Nm(u) + (B(u, "mine") ? " (moi)" : " (allié)") + " " + R(br) + " : " + (br.Overlaps(t) ? "TOUCHÉ" : "libre, à " + Gap(br, t).ToString("0") + " px"));
+                }
+            }
+            yield return Shot("survol_soleil_" + tag + ".png");
+            S.SimulatedPointer = new Vector2(960f, 420f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            S.DebugClear();
+        }
+
+        // ---------- (d) le menu Échap ----------
+        private IEnumerator Menu(string tag)
+        {
+            typeof(CombatScreen).GetMethod("ShowMenuPopup", F).Invoke(S, null);
+            yield return new WaitForSecondsRealtime(0.8f);
+            var popup = typeof(CombatScreen).GetField("_popup", F).GetValue(S) as RectTransform;
+            var btns = popup.GetComponentsInChildren<Button>(false).Select(b => (b, t: b.GetComponentInChildren<TextMeshProUGUI>()?.text ?? "?", r: SR((RectTransform)b.transform))).OrderBy(x => x.r.yMin).ThenBy(x => x.r.xMin).ToList();
+            L("menu Échap " + tag + " (DebugBar " + CombatScreen.DebugBar + ") : " + btns.Count + " boutons");
+            foreach (var b in btns) L("  « " + b.t + " » " + R(b.r));
+            // lignes : boutons au même centre vertical
+            var rows = new List<List<(Button b, string t, Rect r)>>();
+            foreach (var b in btns) { var row = rows.FirstOrDefault(r => Mathf.Abs(r[0].r.center.y - b.r.center.y) < 2f); if (row == null) rows.Add(new List<(Button, string, Rect)> { b }); else row.Add(b); }
+            for (int i = 0; i + 1 < rows.Count; i++)
+            {
+                float gap = rows[i + 1].Min(x => x.r.yMin) - rows[i].Max(x => x.r.yMax);
+                L("  écart « " + string.Join(" / ", rows[i].Select(x => x.t)) + " » → « " + string.Join(" / ", rows[i + 1].Select(x => x.t)) + " » : " + gap.ToString("0") + " px");
+            }
+            int touch = 0;
+            for (int i = 0; i < btns.Count; i++) for (int j = i + 1; j < btns.Count; j++) if (btns[i].r.Overlaps(btns[j].r)) { touch++; L("  CHEVAUCHEMENT « " + btns[i].t + " » / « " + btns[j].t + " »"); }
+            // les textes du panneau (titre, OUI / NON du son…)
+            foreach (var tx in popup.GetComponentsInChildren<TextMeshProUGUI>(false).Where(x => x.GetComponentInParent<Button>() == null && x.text.Length > 0))
+                L("  texte « " + tx.text.Replace("\n", " ") + " » " + R(Ink(tx)));
+            L("  boutons qui se touchent : " + touch);
+            yield return Shot("menu_echap_" + tag + ".png");
+            typeof(CombatScreen).GetMethod("ClosePopup", F).Invoke(S, null);
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        // ---------- « SÛR ? CLIQUE ENCORE » ----------
+        private (Button b, TextMeshProUGUI t) MenuBtn(string startsWith)
+        {
+            var popup = typeof(CombatScreen).GetField("_popup", F).GetValue(S) as RectTransform;
+            if (popup == null) return (null, null);
+            foreach (var b in popup.GetComponentsInChildren<Button>(false))
+            {
+                var t = b.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (t != null && t.text.StartsWith(startsWith)) return (b, t);
+            }
+            return (null, null);
+        }
+        private void Fit(string what, Button b, TextMeshProUGUI t)
+        {
+            t.ForceMeshUpdate();
+            Rect br = SR((RectTransform)b.transform), ink = Ink(t);
+            bool inside = ink.xMin >= br.xMin && ink.xMax <= br.xMax && ink.yMin >= br.yMin && ink.yMax <= br.yMax;
+            L("  " + what + " : « " + t.text + " », bouton " + R(br) + ", mot " + R(ink) + ", marges g " + (ink.xMin - br.xMin).ToString("0") + " d " + (br.xMax - ink.xMax).ToString("0") + " h " + (ink.yMin - br.yMin).ToString("0") + " b " + (br.yMax - ink.yMax).ToString("0")
+              + ", taille " + t.fontSize.ToString("0.#") + (t.enableAutoSizing ? " (auto)" : "") + ", déborde " + t.isTextOverflowing + " ; tient dans le bouton : " + inside);
+        }
+        private IEnumerator ConfirmFirstClicks()
+        {
+            typeof(CombatScreen).GetMethod("ShowMenuPopup", F).Invoke(S, null);
+            yield return new WaitForSecondsRealtime(0.8f);
+            foreach (string label in new[] { "NOUVELLE PARTIE", "QUITTER LE JEU" })
+            {
+                var (b, t) = MenuBtn(label);
+                if (b == null) { L("sûr : bouton « " + label + " » introuvable (ÉCHEC)"); continue; }
+                Fit("avant le clic", b, t);
+                b.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.5f);
+                L("sûr : premier clic sur « " + label + " » → « " + t.text + " »" + (t.text == "SÛR ? CLIQUE ENCORE" ? " OK" : " ÉCART") + ", menu encore ouvert " + PopupOpen());
+                Fit("armé", b, t);
+                yield return Shot("menu_sur_" + (label.StartsWith("NOUV") ? "nouvelle_partie" : "quitter") + ".png");
+            }
+            typeof(CombatScreen).GetMethod("ClosePopup", F).Invoke(S, null);
+            yield return new WaitForSecondsRealtime(0.5f);
+            typeof(CombatScreen).GetMethod("ShowMenuPopup", F).Invoke(S, null);
+            yield return new WaitForSecondsRealtime(0.8f);
+            L("sûr : menu refermé puis rouvert → NOUVELLE PARTIE " + (MenuBtn("NOUVELLE PARTIE").b != null ? "remis OK" : "ABSENT") + ", QUITTER LE JEU " + (MenuBtn("QUITTER LE JEU").b != null ? "remis OK" : "ABSENT") + ", « SÛR ? » restant " + (MenuBtn("SÛR").b != null));
+            yield return Shot("menu_sur_rouvert.png");
+            typeof(CombatScreen).GetMethod("ClosePopup", F).Invoke(S, null);
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+        private bool PopupOpen() { var o = typeof(CombatScreen).GetField("_popup", F).GetValue(S) as UnityEngine.Object; return o != null && ((Component)o).gameObject.activeInHierarchy; }
+        private IEnumerator ConfirmNewGame()
+        {
+            int fired = 0; Action h = () => fired++;
+            S.NewGameRequested += h;
+            var v0 = _c.Authority.ViewFor(_c.Seat); object a0 = _c.Authority;
+            L("sûr : avant la nouvelle partie : phase " + v0.phase + ", tour " + v0.round + ", acte/étape " + (v0.flow != null ? v0.flow.ToString() : "?"));
+            typeof(CombatScreen).GetMethod("ShowMenuPopup", F).Invoke(S, null);
+            yield return new WaitForSecondsRealtime(0.8f);
+            var (b, t) = MenuBtn("NOUVELLE PARTIE");
+            if (b == null) { L("sûr : NOUVELLE PARTIE introuvable (ÉCHEC)"); S.NewGameRequested -= h; yield break; }
+            b.onClick.Invoke();
+            yield return new WaitForSecondsRealtime(0.4f);
+            L("sûr : après le premier clic, nouvelles parties demandées " + fired + " (voulu 0)");
+            b.onClick.Invoke();
+            yield return new WaitForSecondsRealtime(3f);
+            var v1 = _c.Authority.ViewFor(_c.Seat);
+            L("sûr : après le second clic, nouvelles parties demandées " + fired + " (voulu 1) ; maintenant phase " + v1.phase + ", tour " + v1.round + ", menu fermé " + !PopupOpen() + ", moteur remplacé " + !ReferenceEquals(a0, _c.Authority) + ", chapitre " + v1.chapter + " (avant " + v0.chapter + "), PV " + v1.hp + "/" + v1.maxHp + " (avant " + v0.hp + "/" + v0.maxHp + "), cartes du paquet " + v1.deck.Count + " (avant " + v0.deck.Count + ")");
+            yield return Shot("nouvelle_partie_lancee.png");
+            S.NewGameRequested -= h;
+        }
+
+        // ---------- (b) ma carte qui monte ----------
+        private IEnumerator Lift(string tag, Action trigger, float dur)
+        {
+            var my = MyUnit(); var t = IncT();
+            if (my == null || t == null) { L("montée " + tag + " : " + (my == null ? "ma carte" : "le texte") + " absent"); yield break; }
+            var body = G<RectTransform>(my, "body"); var glow = G<RectTransform>(my, "glow");
+            Rect b0 = SR(body), i0 = Ink(t);
+            L("montée " + tag + " : au repos corps " + R(b0) + ", encre " + R(i0) + ", écart " + (b0.yMin - i0.yMax).ToString("0") + " px");
+            trigger();
+            float t0 = Time.realtimeSinceStartup, minGap = 999f, maxGap = -999f, minGlowGap = 999f, topRise = 0f, best = 0f; bool shot = false; int frames = 0, touches = 0;
+            while (Time.realtimeSinceStartup - t0 < dur)
+            {
+                yield return new WaitForEndOfFrame();
+                Rect br = SR(body), ir = Ink(t);
+                float gap = br.yMin - ir.yMax, rise = b0.yMin - br.yMin;
+                minGap = Mathf.Min(minGap, gap); maxGap = Mathf.Max(maxGap, gap);
+                if (glow != null && glow.gameObject.activeInHierarchy) minGlowGap = Mathf.Min(minGlowGap, SR(glow).yMin - ir.yMax);
+                if (ir.Overlaps(br)) touches++;
+                frames++;
+                if (rise > topRise) { topRise = rise; best = Time.realtimeSinceStartup - t0; }
+                if (!shot && rise >= 0.9f * (tag == "corde" ? 40f : 8f))
+                {
+                    shot = true;
+                    L("  au plus haut (montée " + rise.ToString("0") + " px) : corps " + R(br) + ", encre " + R(ir) + ", écart " + gap.ToString("0") + " px");
+                    Geometry("montée " + tag);
+                    ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "montee_" + tag + ".png"));
+                }
+            }
+            L("  montée " + tag + " : " + frames + " images, montée max " + topRise.ToString("0") + " px (à " + best.ToString("0.00") + " s), écart texte → corps de " + minGap.ToString("0") + " à " + maxGap.ToString("0") + " px, texte → halo de surbrillance ≥ " + minGlowGap.ToString("0") + " px, images où ça touche : " + touches);
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+
+        private IEnumerator EnsureShown()
+        {
+            int me = _c.Seat;
+            for (int k = 0; k < 12 && S.DebugIncoming.Length == 0; k++)
+            {
+                var v = _c.Authority.ViewFor(me);
+                if (v.phase != "Combat" || v.over) break;
+                _c.StepSeat(me); _c.StepOthers(me);
+                yield return new WaitForSecondsRealtime(0.6f);
+            }
+            Settle();
+            yield return new WaitForSecondsRealtime(1.0f);
+        }
+
+        // ---------- (f) coups attendus contre les bulles ----------
+        private int _checks, _bad, _shots;
+        private IEnumerator CheckFight(int fightNo, int maxSteps)
+        {
+            int me = _c.Seat; string lastSig = "";
+            for (int step = 0; step < maxSteps; step++)
+            {
+                var v = _c.Authority.ViewFor(me);
+                if (v.phase != "Combat" || v.over) { L("combat " + fightNo + " fini au pas " + step); break; }
+                var e = Expected(v); string want = Want(v, e);
+                string shownPlain = System.Text.RegularExpressions.Regex.Replace(S.DebugIncoming, "<[^>]+>", "");
+                bool ok = (S.DebugIncomingTotal == e.expected || v.endedTurn) && shownPlain == want;
+                _checks++; if (!ok) _bad++;
+                string sig = e.detail + "|" + shownPlain + "|" + v.endedTurn;
+                if (sig != lastSig)
+                {
+                    lastSig = sig;
+                    L("combat " + fightNo + " pas " + step + " (tour fini " + v.endedTurn + ") : " + e.detail + " → attendu " + e.expected + " (« " + want + " ») ; jeu : total " + S.DebugIncomingTotal + ", texte « " + shownPlain + " »" + (ok ? " OK" : " ÉCART"));
+                    if (shownPlain.Length > 0 && _shots < 3) { Geometry("combat " + fightNo + " pas " + step); yield return Shot("coups_attendus_" + fightNo + "_" + step.ToString("000") + ".png"); _shots++; }
+                }
+                _c.StepSeat(me); _c.StepOthers(me);
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+        }
+
+        private IEnumerator Start()
+        {
+            while (_ct == null) { _ct = FindFirstObjectByType<ClickTest>(); yield return null; }
+            while (!_quitAsked) yield return new WaitForSecondsRealtime(0.25f);
+            _c = typeof(ClickTest).GetField("_c", F).GetValue(_ct) as LocalGameController;
+            _sr = typeof(CombatScreen).GetMethod("StageRectOf", F);
+            int me = _c.Seat;
+            StartCoroutine(WatchBanner()); StartCoroutine(WatchRibbon());
+            L("-deck-tour : " + (Array.IndexOf(Environment.GetCommandLineArgs(), "-deck-tour") >= 0) + ", TurnBannerForce " + CombatScreen.TurnBannerForce);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-deck-revue36-cinq") >= 0)
+            {
+                MethodInfo immC = typeof(ClickTest).GetMethod("BeauImmortal", F);
+                // premier combat en direct (même scène que tour_bandeau_2) : les bilans des tours 1 à 3
+                bool okC = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn);
+                yield return new WaitForSecondsRealtime(2.5f); Settle(); S.DebugClear(); yield return new WaitForSecondsRealtime(0.8f);
+                yield return TopTips();
+                yield return CheckFight(1, 40);
+                L("bilans vus au premier combat : " + _ribbons);
+                // puis un combat à 5 ou 6 anges
+                int got5 = 0;
+                bool f5 = _c.AdvanceUntil(me, v =>
+                {
+                    if (v.over) return true;
+                    int n = v.phase == "Combat" && v.flow?.combat != null ? v.flow.combat.foes.Count(f => f.alive) : 0;
+                    if (v.phase == "Combat") immC.Invoke(_ct, new object[] { n < 5 });
+                    if (n >= 5 && !v.endedTurn && v.hand.Count > 0) { got5 = n; return true; }
+                    return false;
+                }, 300000);
+                var v5 = _c.Authority.ViewFor(me);
+                L("combat à 5 ou 6 anges : " + (got5 > 0 && !v5.over) + " (" + got5 + " anges, « " + (v5.flow?.combat?.encounterName ?? "?") + " »)");
+                if (got5 > 0 && !v5.over)
+                {
+                    yield return new WaitForSecondsRealtime(2.5f); for (int k = 0; k < 4; k++) { Settle(); yield return new WaitForSecondsRealtime(0.4f); } S.DebugClear(); S.DebugCloseMemory();
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    yield return Shot("combat_" + got5 + "_anges.png");
+                    _ribbonShots = Mathf.Min(_ribbonShots, 2); // deux captures de bilan pour ce combat
+                    int r0 = _ribbons;
+                    for (int k = 0; k < 30 && _ribbons < r0 + 3; k++)
+                    {
+                        var vv = _c.Authority.ViewFor(me);
+                        if (vv.phase != "Combat" || vv.over) break;
+                        immC.Invoke(_ct, new object[] { false });
+                        _c.StepSeat(me); _c.StepOthers(me);
+                        yield return new WaitForSecondsRealtime(1.6f);
+                    }
+                }
+                L("bilans vus en tout : " + _ribbons + ", bandeaux " + _bannerShows);
+                L("fin de la sonde (cinq)");
+                _done = true; yield return new WaitForSecondsRealtime(0.5f); Application.Quit(0); yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-deck-revue36-main") >= 0)
+            {
+                MethodInfo imm0 = typeof(ClickTest).GetMethod("BeauImmortal", F);
+                bool found = _c.AdvanceUntil(me, v =>
+                {
+                    if (v.over) return true;
+                    bool hd = v.phase == "Combat" && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId));
+                    if (v.phase == "Combat") imm0.Invoke(_ct, new object[] { !hd }); // contre la Main : héros soignés, mais elle garde ses PV
+                    return hd && !v.endedTurn && v.hand.Count > 0;
+                }, 200000);
+                var vm = _c.Authority.ViewFor(me);
+                L("combat de la Main de Dieu atteint : " + (found && !vm.over) + " (« " + (vm.flow?.combat?.encounterName ?? "?") + " », tour " + vm.round + ")");
+                yield return new WaitForSecondsRealtime(2.5f);
+                for (int k = 0; k < 6; k++) { Settle(); yield return new WaitForSecondsRealtime(0.4f); }
+                S.DebugClear(); S.DebugCloseMemory();
+                if (found && !vm.over)
+                {
+                    _hitDuring = true;
+                    for (int k = 0; k < 60 && _hitBanners < 3; k++)
+                    {
+                        var vv = _c.Authority.ViewFor(me);
+                        if (vv.phase != "Combat" || vv.over) { L("  combat de la Main fini au pas " + k); break; }
+                        imm0.Invoke(_ct, new object[] { false });
+                        _c.StepSeat(me); _c.StepOthers(me);
+                        yield return new WaitForSecondsRealtime(1.6f);
+                    }
+                    yield return new WaitForSecondsRealtime(1.6f);
+                    _hitDuring = false;
+                    L("  bandeaux avec le coup de la Main : " + _hitBanners);
+                    var vn = _c.Authority.ViewFor(me);
+                    if (vn.phase != "Combat" || vn.over) { _c.AdvanceUntil(me, v => v.over || (v.phase == "Combat" && v.hand.Count > 0 && !v.endedTurn)); yield return new WaitForSecondsRealtime(2f); Settle(); S.DebugClear(); }
+                }
+                yield return ConfirmNewGame();
+                L("bandeau : montré " + _bannerShows + " fois (tours " + _bannerRounds + "), resté plus de 1,3 s " + _bannerTooLong);
+                L("fin de la sonde (Main)");
+                _done = true; yield return new WaitForSecondsRealtime(0.5f); Application.Quit(0); yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-deck-revue36-court") >= 0)
+            {
+                bool ok0 = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn);
+                yield return new WaitForSecondsRealtime(2.5f); Settle(); S.DebugClear();
+                yield return CheckFight(1, 80);
+                L("court : combat " + ok0 + ", bandeaux montrés " + _bannerShows + " (tours " + _bannerRounds + "), DebugTurnBannerRound " + S.DebugTurnBannerRound);
+                _done = true; yield return new WaitForSecondsRealtime(0.5f); Application.Quit(0); yield break;
+            }
+            bool ok = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn);
+            L("premier combat atteint : " + ok);
+            yield return new WaitForSecondsRealtime(2.5f);
+            Settle(); S.DebugClear();
+            yield return new WaitForSecondsRealtime(0.8f);
+
+            // (e) soleil
+            yield return Sun("debut");
+            // (d) menu Échap : comme chez Loïc (sans F1), puis avec F1
+            yield return Menu("joueur");
+            yield return ConfirmFirstClicks();
+            var dbg = typeof(CombatScreen).GetField("_debugBarOn", FS);
+            dbg.SetValue(null, true);
+            yield return Menu("f1");
+            dbg.SetValue(null, false);
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // (b) ma carte qui monte
+            yield return EnsureShown();
+            L("texte au-dessus de ma carte : « " + S.DebugIncoming + " »");
+            if (S.DebugIncoming.Length > 0)
+            {
+                yield return Shot("montee_repos.png");
+                var my = MyUnit();
+                FieldInfo fl = my.GetType().GetField("liftStart", F);
+                yield return Lift("corde", () => fl.SetValue(my, S.DebugNow), 0.9f);
+                FieldInfo fa = my.GetType().GetField("actStart", F), fk = my.GetType().GetField("actKind", F);
+                yield return Lift("halo", () => { fk.SetValue(my, 2); fa.SetValue(my, S.DebugNow); }, 1.3f);
+                yield return HoverIncoming("survol_coups_attendus.png");
+            }
+            else L("montée : aucun texte à suivre dans ce combat");
+
+            // (f) le compte, deux combats
+            yield return CheckFight(1, 120);
+            if (_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn))
+            {
+                yield return new WaitForSecondsRealtime(2.5f); Settle(); S.DebugClear(); yield return new WaitForSecondsRealtime(0.8f);
+                yield return Sun("combat2");
+                yield return CheckFight(2, 120);
+            }
+            L("bilan coups : " + _checks + " contrôles, écarts " + _bad);
+
+            // (a) la Main de Dieu et le « ? » seul
+            MethodInfo imm = typeof(ClickTest).GetMethod("BeauImmortal", F);
+            bool gotOther = false, gotHand = false, handSeen = false, handGone = false; int handEvals = 0, handQ = 0;
+            for (int round = 0; round < 4 && !gotHand; round++)
+            {
+                string why = "";
+                bool got = _c.AdvanceUntil(me, v =>
+                {
+                    if (v.over) { why = "partie finie"; return true; }
+                    bool hand = v.phase == "Combat" && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId));
+                    if (hand) { handSeen = true; handEvals++; imm.Invoke(_ct, new object[] { false }); if (QSeul(v)) { why = "main"; return true; } return false; }
+                    if (handSeen && v.phase == "Combat") { handGone = true; why = "main passée sans « ? » seul"; return true; }
+                    if (!gotOther && QSeul(v)) { why = "autre"; return true; }
+                    if (v.phase == "Combat") imm.Invoke(_ct, new object[] { true });
+                    return false;
+                }, 80000);
+                L("recherche du « ? » seul : " + got + " (" + why + "), évaluations pendant la Main " + handEvals);
+                if (!got || why == "partie finie" || handGone) break;
+                yield return new WaitForSecondsRealtime(2.5f);
+                for (int k = 0; k < 6; k++) { Settle(); yield return new WaitForSecondsRealtime(0.4f); }
+                S.DebugClear(); S.DebugCloseMemory();
+                yield return new WaitForSecondsRealtime(1.0f);
+                var v1 = _c.Authority.ViewFor(me);
+                var e = Expected(v1);
+                string shownPlain = System.Text.RegularExpressions.Regex.Replace(S.DebugIncoming, "<[^>]+>", "");
+                string enc = v1.flow?.combat?.encounterName ?? "?";
+                L("« ? » seul (" + why + ", « " + enc + " ») : " + e.detail + " → attendu « " + Want(v1, e) + " », total " + e.expected + " ; jeu : total " + S.DebugIncomingTotal + ", texte « " + shownPlain + " » " + (shownPlain == Want(v1, e) ? "OK" : "ÉCART"));
+                string tag = why == "main" ? "main_de_dieu" : "autre";
+                Geometry("« ? » seul " + tag);
+                yield return Shot("point_d_interrogation_" + tag + ".png");
+                yield return HoverIncoming("point_d_interrogation_" + tag + "_survol.png");
+                if (why == "main") { gotHand = true; handQ++; } else gotOther = true;
+            }
+            // (b) le bandeau pendant un coup de la Main de Dieu : on joue les tours en direct dans son combat, et la Main frappe à 0,2 s de chaque bandeau
+            {
+                var vh = _c.Authority.ViewFor(me);
+                bool inHand = vh.phase == "Combat" && !vh.over && vh.flow?.combat != null && vh.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId));
+                L("tours en direct contre la Main de Dieu : dans son combat " + inHand);
+                if (inHand)
+                {
+                    imm.Invoke(_ct, new object[] { true });
+                    _hitDuring = true;
+                    for (int k = 0; k < 40 && _hitBanners < 3; k++)
+                    {
+                        var vv = _c.Authority.ViewFor(me);
+                        if (vv.phase != "Combat" || vv.over) { L("  combat de la Main fini au pas " + k); break; }
+                        _c.StepSeat(me); _c.StepOthers(me);
+                        yield return new WaitForSecondsRealtime(1.6f);
+                    }
+                    yield return new WaitForSecondsRealtime(1.6f);
+                    _hitDuring = false;
+                    L("  bandeaux avec le coup de la Main : " + _hitBanners);
+                }
+            }
+            L("bandeau : montré " + _bannerShows + " fois (tours " + _bannerRounds + "), écarts de numéro " + _bannerBadRound + ", resté plus de 1,3 s " + _bannerTooLong);
+            L("Main de Dieu vue " + handSeen + ", « ? » seul avec elle " + gotHand + ", ailleurs " + gotOther);
+            // second clic sur NOUVELLE PARTIE (en dernier : la partie repart)
+            {
+                var vz = _c.Authority.ViewFor(me);
+                if (vz.phase != "Combat" || vz.over) _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn);
+                yield return new WaitForSecondsRealtime(2f); Settle(); S.DebugClear();
+                yield return ConfirmNewGame();
+            }
+            L("fin de la sonde");
+            _done = true;
+            yield return new WaitForSecondsRealtime(0.5f);
+            Application.Quit(0);
+        }
+    }
+    // Réglages (-deck-title-shots ... -deck-revue36-reglages <dossier>) : quand la page des Réglages est à l'écran, mesure chaque bouton à choix
+    // (onglet crème ou jaune) et l'encre de son mot : écarts gauche / droite et haut / bas, en pixels d'un écran 1920 × 1080.
+    public class ZzReglages36 : MonoBehaviour
+    {
+        private static string _dir;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, "-deck-revue36-reglages");
+            if (i < 0 || i >= a.Length - 1) return;
+            _dir = a[i + 1]; Directory.CreateDirectory(_dir);
+            var go = new GameObject("ZzReglages36"); DontDestroyOnLoad(go); go.AddComponent<ZzReglages36>();
+        }
+        private static void L(string s) => Debug.Log("[R36] " + s);
+        private static Rect Scr(Vector3[] w)
+        {
+            float k = 1920f / Screen.width;
+            float x0 = Mathf.Min(w[0].x, w[2].x), x1 = Mathf.Max(w[0].x, w[2].x), y0 = Mathf.Min(w[0].y, w[2].y), y1 = Mathf.Max(w[0].y, w[2].y);
+            return Rect.MinMaxRect(x0 * k, (Screen.height - y1) * k, x1 * k, (Screen.height - y0) * k);
+        }
+        private static Vector3[] Corners(RectTransform rt, Camera cam)
+        {
+            var wc = new Vector3[4]; rt.GetWorldCorners(wc);
+            for (int i = 0; i < 4; i++) wc[i] = RectTransformUtility.WorldToScreenPoint(cam, wc[i]);
+            return wc;
+        }
+        private static string R(Rect r) => "x " + r.xMin.ToString("0.0") + "–" + r.xMax.ToString("0.0") + ", y " + r.yMin.ToString("0.0") + "–" + r.yMax.ToString("0.0");
+        private int _rounds;
+        private string _lastSig = "";
+        private void Update()
+        {
+            if (_rounds >= 6 || Time.frameCount % 10 != 0) return;
+            var tabs = FindObjectsByType<Image>(FindObjectsSortMode.None).Where(im => im.isActiveAndEnabled && im.sprite != null && im.sprite.name.StartsWith("onglet_")).ToList();
+            var pairs = new List<(Image im, TextMeshProUGUI t)>();
+            foreach (var im in tabs) { var t = im.GetComponentInChildren<TextMeshProUGUI>(false); if (t != null && t.text.Length > 0 && t.transform.parent == im.transform) pairs.Add((im, t)); }
+            if (pairs.Count < 3) return;
+            string sig = string.Join("|", pairs.Select(p => p.t.text + p.im.sprite.name));
+            if (sig == _lastSig) return;
+            _lastSig = sig; _rounds++;
+            L("boutons à choix à l'écran : " + pairs.Count);
+            var rects = new List<(string n, Rect r)>();
+            float worstH = 0f, worstV = 0f; int touch = 0;
+            foreach (var p in pairs.OrderBy(p => -p.im.rectTransform.position.y).ThenBy(p => p.im.rectTransform.position.x))
+            {
+                var canvas = p.im.canvas; Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                Rect box = Scr(Corners(p.im.rectTransform, cam));
+                p.t.ForceMeshUpdate();
+                Bounds b = p.t.textBounds;
+                var tw = new Vector3[4];
+                tw[0] = RectTransformUtility.WorldToScreenPoint(cam, p.t.rectTransform.TransformPoint(new Vector3(b.min.x, b.min.y, 0)));
+                tw[2] = RectTransformUtility.WorldToScreenPoint(cam, p.t.rectTransform.TransformPoint(new Vector3(b.max.x, b.max.y, 0)));
+                Rect ink = Scr(tw);
+                float gl = ink.xMin - box.xMin, gr = box.xMax - ink.xMax, gt = ink.yMin - box.yMin, gb = box.yMax - ink.yMax;
+                worstH = Mathf.Max(worstH, Mathf.Abs(gl - gr)); worstV = Mathf.Max(worstV, Mathf.Abs(gt - gb));
+                L("  « " + p.t.text + " » (" + p.im.sprite.name + ") bouton " + R(box) + ", mot " + R(ink) + " : gauche " + gl.ToString("0.0") + " / droite " + gr.ToString("0.0") + " (décalage " + ((gr - gl) / 2f).ToString("0.0") + "), haut " + gt.ToString("0.0") + " / bas " + gb.ToString("0.0") + " (décalage " + ((gb - gt) / 2f).ToString("0.0") + ")" + (ink.xMin < box.xMin || ink.xMax > box.xMax ? " DÉBORDE" : ""));
+                foreach (var o in rects) if (o.r.Overlaps(box)) { touch++; L("  TOUCHE « " + o.n + " »"); }
+                rects.Add((p.t.text, box));
+            }
+            L("  pire écart gauche/droite " + worstH.ToString("0.0") + " px, haut/bas " + worstV.ToString("0.0") + " px ; boutons qui se touchent : " + touch + " (écran " + Screen.width + "×" + Screen.height + ")");
+        }
+    }
+}
