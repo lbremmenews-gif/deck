@@ -116,6 +116,27 @@ namespace Deck.UI
                 float wy = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(wy) > 0.01f) ScrollCollection(-Mathf.Sign(wy) * 90f);
             }
+            // confort (21 décembre) : le clavier feuillette aussi. Flèches gauche / droite = onglet voisin (les héros pas encore
+            // débloqués sont sautés) ; haut / bas = un cran de molette ; Page préc. / suiv. = une page ; Début / Fin = tout en haut / en bas.
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && Application.isPlaying)
+            {
+                if (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame)
+                {
+                    List<int> order = ColOrder();
+                    int at = Mathf.Max(0, order.IndexOf(_colTab));
+                    int next = order[(at + (kb.rightArrowKey.wasPressedThisFrame ? 1 : order.Count - 1)) % order.Count];
+                    Sfx.Play("clic");
+                    ShowCollectionTab(next);
+                    return;
+                }
+                if (kb.downArrowKey.wasPressedThisFrame) ScrollCollection(90f);
+                if (kb.upArrowKey.wasPressedThisFrame) ScrollCollection(-90f);
+                if (kb.pageDownKey.wasPressedThisFrame) ScrollCollection(600f);
+                if (kb.pageUpKey.wasPressedThisFrame) ScrollCollection(-600f);
+                if (kb.endKey.wasPressedThisFrame) ScrollCollection(100000f);
+                if (kb.homeKey.wasPressedThisFrame) ScrollCollection(-100000f);
+            }
             for (int i = 0; i < _colAnims.Count; i++) if (!_colAnims[i](now)) _colAnims.RemoveAt(i--);
         }
 
@@ -132,9 +153,9 @@ namespace Deck.UI
             TextMeshProUGUI title = Txt(_colLayer, "Collection", 64, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 1);
             PlaceTL(title.rectTransform, 76, 30, 700, 84);
             Gothic(title, "Collection");
-            TextMeshProUGUI esc = Txt(_colLayer, "Échap : refermer", 24, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI esc = Txt(_colLayer, "Flèches : feuilleter   ·   Échap : refermer", 24, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
             esc.fontStyle = FontStyles.Italic;
-            PlaceTL(esc.rectTransform, 1380, 56, 380, 40);
+            PlaceTL(esc.rectTransform, 1160, 56, 600, 40); // le texte grandit vers la gauche (aligné à droite, finit toujours à x 1760)
             Image cross = Img(_colLayer, "__aucun", "Croix");
             cross.sprite = null; cross.color = new Color(1, 1, 1, 0.004f); cross.canvasRenderer.cullTransparentMesh = false;
             Place(cross.rectTransform, 1810, 76, 56, 56);
