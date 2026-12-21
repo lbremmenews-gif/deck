@@ -453,7 +453,7 @@ namespace Deck.UI
             if (hero != null)
             {
                 RectTransform tok = UiKit.Rect("Petit héros qui monte", pic);
-                Local(tok, a.x, a.y - 30f, 30, 46);
+                Local(tok, a.x - 38f, a.y, 30, 46);
                 Image sh = Img(tok, null, "Ombre"); sh.color = new Color(0.03f, 0.02f, 0.01f, 0.25f); Local(sh.rectTransform, 2, 3, 30, 46);
                 RawImage card = Raw(tok, "Carte", hero); Stretch(card.rectTransform);
                 _climbers.Add((tok, a, b, n, _climbers.Count));
@@ -470,7 +470,9 @@ namespace Deck.UI
             foreach (var c in _climbers)
             {
                 if (c.tok == null) continue;
-                Vector2 pos = c.a;
+                // au repos, debout à gauche du rond de départ (revue PC 27 : posé dessus, il cachait la moitié du rond doré)
+                Vector2 rest = c.a + new Vector2(-38f, 30f);
+                Vector2 pos = rest;
                 float lift = 0f;
                 if (c.panel == hover && c.n > 1)
                 {
@@ -482,6 +484,7 @@ namespace Deck.UI
                     Vector2 p0 = Vector2.Lerp(c.a, c.b, k / (float)(c.n - 1)), p1 = Vector2.Lerp(c.a, c.b, (k + 1) / (float)(c.n - 1));
                     // le dernier saut le pose à côté du dernier rond, à droite (revue PC 26 : debout dessus, il cachait l'œil rouge)
                     if (k + 1 == c.n - 1) p1 += new Vector2(40f, 30f);
+                    if (k == 0) p0 = rest;
                     pos = Vector2.Lerp(p0, p1, f);
                     lift = Mathf.Sin(Mathf.PI * f) * 22f;
                 }
