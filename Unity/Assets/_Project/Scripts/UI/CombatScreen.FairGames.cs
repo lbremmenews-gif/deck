@@ -74,6 +74,7 @@ namespace Deck.UI
                 _fairSerialSeen = a.serial; _fairGame = a.playing; _fairSent = false; _fairPoints = 0;
                 _fairT0 = Now + FairCountdown;
                 _fairRng = new System.Random(a.serial * 7919 + v.playerId * 131 + 17);
+                FairJuiceReset();
                 _fairId = _fairGame >= 0 && _fairGame < a.ids.Length ? a.ids[_fairGame] : (_fairGame >= 0 && _fairGame < 5 ? FairFirstFive[_fairGame] : "tir");
                 _fairKind = Array.IndexOf(FairFirstFive, _fairId);
                 switch (_fairKind) { case 0: TirInit(); break; case 1: QueueInit(); break; case 2: TapeInit(); break; case 3: TrainInit(); break; case 4: GlaceInit(); break; default: Fair2Init(_fairId); break; }
@@ -87,6 +88,7 @@ namespace Deck.UI
             // le premier rappel de chaque image : lire la main
             _mapAnim.Add((now, st) => FairReadMouse());
             switch (_fairKind) { case 0: TirBuild(world, hero); break; case 1: QueueBuild(world, hero); break; case 2: TapeBuild(world, hero); break; case 3: TrainBuild(world, hero); break; case 4: GlaceBuild(world, hero); break; default: Fair2Build(world, hero, _fairId); break; }
+            FairJuiceBuild(world);
             FairFirstPerson(world, hero);
             FairHud(a);
         }
@@ -240,13 +242,14 @@ namespace Deck.UI
                     {
                         _tirBullets--; _tirShotAt = now; Sfx.Varied("foire_tir", 0.9f, 0.05f);
                         float gx = TirGoldX(t); bool hit = false;
-                        if (!_tirGoldHit && Mathf.Abs(_fairMx - gx) < 80f && Mathf.Abs(_fairMy - TirGoldY) < 56f) { _tirGoldHit = true; _fairPoints += 20; hit = true; Sfx.Play("foire_or", 0.9f); }
+                        if (!_tirGoldHit && Mathf.Abs(_fairMx - gx) < 80f && Mathf.Abs(_fairMy - TirGoldY) < 56f) { _tirGoldHit = true; _fairPoints += 20; hit = true; FairJackpot(_fairMx, _fairMy, "L'ŒIL D'OR !"); }
                         else
                             for (int i = 0; i < 12; i++)
                             {
                                 float dx = (_fairMx - TirX[i % 4]) / 100f, dy = (_fairMy - TirY[i / 4]) / 60f;
-                                if (t < _tirClose[i] && t - _tirOpen[i] > 0.08f && dx * dx + dy * dy < 1f) { _tirClose[i] = -1f; _tirDead[i] = t; _fairPoints += 10; hit = true; Sfx.Varied("foire_touche", 0.9f, 0.08f); break; }
+                                if (t < _tirClose[i] && t - _tirOpen[i] > 0.08f && dx * dx + dy * dy < 1f) { _tirClose[i] = -1f; _tirDead[i] = t; _fairPoints += 10; hit = true; Sfx.Varied("foire_touche", 0.9f, 0.08f); FairGood(_fairMx, _fairMy, 10, _fjCombo >= 2 ? "SPLOTCH !" : null); break; }
                             }
+                        if (!hit) FairBad(_fairMx, _fairMy, "À CÔTÉ");
                         if (flash != null && hit) { flash.rectTransform.anchoredPosition = new Vector2(_fairMx, -_fairMy); }
                         if (_tirBullets == 0) _tirEndAt = t + 0.9f;
                     }
@@ -317,11 +320,11 @@ namespace Deck.UI
                     else if (!onTail || !near || d > QueueGap)
                     {
                         // l'anneau a touché la queue (ou l'a lâchée) : ça brûle, et on recule un peu
-                        _queueArmed = false; _queueBurns++; _queueBurnAt = now; _queueProg = Mathf.Max(QueueX0, _queueProg - 70f); Sfx.Varied("foire_brule", 0.9f, 0.06f);
+                        _queueArmed = false; _queueBurns++; _queueBurnAt = now; _queueProg = Mathf.Max(QueueX0, _queueProg - 70f); Sfx.Varied("foire_brule", 0.9f, 0.06f); FairBad(_fairMx, _fairMy - 60f, "AÏE ! ÇA BRÛLE");
                         if (burn != null) burn.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(_fairMx, QueueX0, QueueX1), -QueueAt(Mathf.Clamp(_fairMx, QueueX0, QueueX1), tt));
                     }
                     else _queueProg = Mathf.Max(_queueProg, Mathf.Min(_fairMx, QueueX1));
-                    if (_queueProg >= QueueX1 - 2f || t > QueueTime) { if (_queueProg >= QueueX1 - 2f) Sfx.Play("foire_or", 0.8f); FairSend(QueueScore()); }
+                    if (_queueProg >= QueueX1 - 2f || t > QueueTime) { if (_queueProg >= QueueX1 - 2f) FairJackpot(QueueX1 - 100f, QueueY - 120f, "AU BOUT !"); FairSend(QueueScore()); }
                 }
                 bool hurt = now - _queueBurnAt < 0.35f;
                 for (int i = 0; i < N; i++)
@@ -406,7 +409,7 @@ namespace Deck.UI
                             if (_tapeHit[i] >= _tapeUp[i] || TapeRise(i, t) < 0.35f) continue;
                             if (Mathf.Abs(_fairMx - hx) > 120f * s || _fairMy < hy - 230f * s || _fairMy > hy + 30f * s) continue;
                             hit = true; _tapeHit[i] = t; starAt = now;
-                            if (_tapeKind[i] == 1) { _tapeMoles++; Sfx.Play("foire_taupe", 0.9f); } else { _tapeHits++; Sfx.Varied("foire_tape", 0.9f, 0.1f); }
+                            if (_tapeKind[i] == 1) { _tapeMoles++; Sfx.Play("foire_taupe", 0.9f); FairBad(hx, hy - 200f * s, "PAS LA TAUPE !"); } else { _tapeHits++; Sfx.Varied("foire_tape", 0.9f, 0.1f); FairGood(hx, hy - 200f * s, 4, _fjCombo >= 4 ? "BONK !" : null); }
                             if (star != null) { star.rectTransform.anchoredPosition = new Vector2(hx, -(hy - 150f * s)); star.color = _tapeKind[i] == 1 ? new Color(1f, 0.45f, 0.4f, 1f) : Color.white; }
                         }
                         if (!hit) Sfx.Varied("foire_bois", 0.6f, 0.08f);
@@ -470,6 +473,7 @@ namespace Deck.UI
             bool ok = kind == _trainAns[_trainQ];
             _trainLastOk = ok ? 1 : 0; if (ok) _trainRight++;
             Sfx.Play(ok ? "foire_juste" : "foire_faux", 0.9f);
+            if (ok) FairGood(960f, 420f, 33, "BIEN VU !"); else FairBad(960f, 420f, "NON. C'ÉTAIT L'AUTRE.");
             _trainQ++;
             if (_trainQ > 2) FairSend(_trainRight == 3 ? 100 : _trainRight * 33);
             Redraw();
@@ -566,6 +570,7 @@ namespace Deck.UI
             if (ok) _glaceRights++;
             _glaceCrack = i < 0 ? _glaceImp : i; _glaceCrackOk = ok; _glaceCrackAt = Now;
             Sfx.Play(ok ? "foire_miroir" : "foire_faux", 0.9f);
+            if (ok) FairGood(_fairMx, _fairMy - 80f, 20, "CRAAAC !"); else FairBad(_fairMx, _fairMy - 80f, i < 0 ? "TROP LENT" : "C'ÉTAIT TOI !");
             _glaceRound++; _glaceImp = _fairRng.Next(5); _glaceT0 = Now + 0.7f;
             if (_glaceRound > 4) FairSend(_glaceRights * 20);
             Redraw();
