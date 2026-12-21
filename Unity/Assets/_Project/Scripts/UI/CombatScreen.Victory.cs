@@ -224,6 +224,9 @@ namespace Deck.UI
             var rowRects = new List<RectTransform>();
             var numbers = new List<(TextMeshProUGUI t, int v, int row)>();
             var bars = new List<(RectTransform rt, float w, int row)>();
+            // polir (21 décembre, jeu « trop austère ») : une petite couronne dorée se pose au bout de la meilleure barre des colonnes
+            // où être premier est un mérite (dégâts, aide, a couvert), seulement s'il n'y a qu'un premier
+            var crowns = new List<RectTransform>();
             float noteY = -1f;
             for (int i = 0; i < nr; i++)
             {
@@ -269,6 +272,18 @@ namespace Deck.UI
                         brt.sizeDelta = new Vector2(w, 14f);
                         brt.anchoredPosition = new Vector2(left + 62f, -ry);
                         bars.Add((brt, w, i));
+                        int st0 = cols[c].stat;
+                        if ((st0 == 0 || st0 == 1 || st0 == 6) && v == maxs[c] && rep.rows.Count(x => PvValue(x, st0) == v) == 1)
+                        {
+                            Image cr = Img(line, "picto_couronne", "Couronne du meilleur");
+                            if (cr.sprite != null)
+                            {
+                                Place(cr.rectTransform, left + 62f + w - 10f, ry - 17f, 18f, 18f);
+                                cr.rectTransform.localScale = Vector3.zero;
+                                crowns.Add(cr.rectTransform);
+                            }
+                            else cr.enabled = false;
+                        }
                     }
                 }
                 if (i < nr - 1)
@@ -384,6 +399,14 @@ namespace Deck.UI
                     float u = Mathf.Clamp01((t - 0.3f - b.row * 0.12f) / 0.5f);
                     float e = 1f - (1f - u) * (1f - u);
                     b.rt.sizeDelta = new Vector2(Mathf.Max(0.01f, b.w * e), 14f);
+                }
+                foreach (RectTransform cr in crowns)
+                {
+                    if (cr == null) continue;
+                    float u = Mathf.Clamp01((t - rowsDone + 0.1f) / 0.2f);
+                    float k = u <= 0f ? 0f : u < 1f ? Mathf.Lerp(1.8f, 1f, u * u) : 1f;
+                    cr.localScale = new Vector3(k, k, 1f);
+                    cr.localEulerAngles = new Vector3(0, 0, -8f * (1f - u) + 6f);
                 }
                 if (bubbleCg != null) bubbleCg.alpha = Mathf.Clamp01((t - rowsDone + 0.2f) / 0.3f);
                 if (note != null)
