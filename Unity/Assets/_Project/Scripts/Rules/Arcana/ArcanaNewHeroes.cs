@@ -95,7 +95,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, D, "base", "en_boule", "En Boule", 1, P, Aim.None, "{0} Armure.", Arm(7));
 
             // --- La Meute : il mord pendant le tour des autres, et son Croc grossit ---
-            Card(c, K, C1, "meute", "montrer_les_crocs", "Montrer les Crocs", 1, A, Aim.Enemy, "+{0} Croc pour ce combat. Mords la cible.", Fang(2), Chomp(1).NoUpped());
+            Card(c, K, C1, "meute", "montrer_les_crocs", "Montrer les Crocs", 1, A, Aim.Enemy, "+{0} Croc pour ce combat. Mords la cible.", Fang(1), Chomp(1).NoUpped());
             Card(c, K, C1, "meute", "rapporte", "Rapporte !", 1, P, Aim.Other, "Un allié pioche {0} cartes. Mords un ange au hasard.", Draw(2, Sel.Target), Chomp(1, 2).NoUpped()).Accord = true;
             Card(c, K, C1, "meute", "a_la_lune", "À la Lune", 1, P, Aim.None, "Chaque AUTRE héros gagne {0} Force pour ce tour.", new Fx { Op = Op.TempForce, Amount = 2, Sel = Sel.OtherHeroes }).Accord = true;
             Card(c, K, PC, "meute", "curee", "La Curée", 1, A, Aim.Enemy, "Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.", new Fx { Op = Op.DogBite, Amount = 1, Scale = Scale.OthersHitTarget, Per = 1 }).Accord = true;
@@ -108,15 +108,15 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "meute", "mordiller", "Mordiller", 0, A, Aim.Enemy, "Mords la cible {0} fois.", Chomp(1)).UpCost = false;
             Card(c, K, PC, "garde", "pas_bouger", "Pas Bouger !", 1, P, Aim.Other, "Un allié gagne {0} Armure. Mords un ange au hasard.", Arm(8, Sel.Target), Chomp(1, 2).NoUpped()).Accord = true;
             Card(c, K, PC, "proie", "dechiqueter", "Déchiqueter", 2, A, Aim.Enemy, "{0} dégâts. Mords la cible 2 fois.", Dmg(8), Chomp(2).NoUpped());
-            Card(c, K, R, "meute", "ronger_son_frein", "Ronger son Frein", 1, P, Aim.None, "{0} Armure. +{1} Croc pour ce combat.", Arm(6), Fang(2));
+            Card(c, K, R, "meute", "ronger_son_frein", "Ronger son Frein", 1, P, Aim.None, "{0} Armure. +{1} Croc pour ce combat.", Arm(6), Fang(1));
             Card(c, K, R, "meute", "sus", "Sus !", 2, A, Aim.Enemy, "Mords la cible {0} fois.", Chomp(4));
             Power(c, K, L, "meute", "cerbere", "Cerbère", 3, "Tes morsures touchent TOUS les anges.", PassiveKind.BiteAll, 1, true);
             Power(c, K, MY, "meute", "la_force", "XI · La Force", 3, "Chaque fois que tu mords, tu mords deux fois.", PassiveKind.BiteTwice, 1, true);
 
             // --- La Traque : une Proie à la fois, sur laquelle tout fait plus mal ---
             Card(c, K, C1, "proie", "flairer", "Flairer", 0, P, Aim.Enemy, "La cible devient ta Proie. Pioche {1}.", Prey(), Draw(1)).UpCost = false;
-            Card(c, K, C1, "proie", "a_la_gorge", "À la Gorge", 1, A, Aim.Enemy, "{0} dégâts. Le double sur ta Proie.", new Fx { Op = Op.Damage, Amount = 7, Scale = Scale.DoubleIfPrey });
-            Card(c, K, C1, "proie", "sur_la_piste", "Sur la Piste", 1, A, Aim.Enemy, "{0} dégâts. La cible devient ta Proie.", Dmg(8), Prey());
+            Card(c, K, C1, "proie", "a_la_gorge", "À la Gorge", 1, A, Aim.Enemy, "{0} dégâts. Le double sur ta Proie.", new Fx { Op = Op.Damage, Amount = 6, Scale = Scale.DoubleIfPrey });
+            Card(c, K, C1, "proie", "sur_la_piste", "Sur la Piste", 1, A, Aim.Enemy, "{0} dégâts. La cible devient ta Proie.", Dmg(7), Prey());
             Card(c, K, PC, "proie", "ne_lache_rien", "Ne Lâche Rien", 1, A, Aim.None, "Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.", Chomp(2, 1));
             Card(c, K, PC, "proie", "aboiement", "Aboiement", 1, P, Aim.Enemy, "La cible devient ta Proie. Elle perd {1} Force ce tour.", Prey(), F(Op.Sap, 5));
             Power(c, K, R, "proie", "chien_d_arret", "Chien d'Arrêt", 1, "Tes alliés aussi font +{p} dégâts à ta Proie.", PassiveKind.PreyShare, 3).Accord = true;
@@ -246,7 +246,7 @@ namespace Deck.Rules.Arcana
                 Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Il se débloque quand les héros battent Melchisédech.");
             Make(Chien, "Le Chien", "chien", "XI · La Force", 76, "Croc",
                 "Il mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit pendant tout le combat. Il traque une Proie et se met devant ses alliés.",
-                PassiveKind.AllyBite, 1, "Bon Chien", "À chaque tour, à la première Attaque de chaque allié, il mord la cible (3 dégâts, plus son Croc).",
+                PassiveKind.AllyBite, 1, "Bon Chien", "À chaque tour, à la première Attaque de chaque allié, il mord la cible (" + c.Balance.DogBite + " dégâts, plus son Croc).",
                 Deck("coup_de_patte*5", "en_boule*5"), Unlocks.ByPossessed, "Il se débloque quand le possédé gagne avec Melchisédech.");
         }
 
@@ -421,9 +421,11 @@ namespace Deck.Rules.Arcana
 
         private void GainFang(HeroUnit h, int n)
         {
+            // Le Croc maximal (Balance.FangMax) : ce qui dépasse est perdu.
+            if (B.FangMax > 0) n = Math.Min(n, B.FangMax - h.Fang);
             if (!h.Alive || n <= 0) return;
             h.Fang += n;
-            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "croc", text: h.Name + " : +" + n + " Croc (il mord pour " + FangOf(h) + ").");
+            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "croc", text: h.Name + " : +" + n + " Croc (il mord pour " + FangOf(h) + (B.FangMax > 0 && h.Fang >= B.FangMax ? ", son maximum" : "") + ").");
         }
 
         /// Le Chien mord. f : l'ange visé (null ou tombé : un ange au hasard). Chaque morsure est un coup : Force, Entailles et Proie comptent.

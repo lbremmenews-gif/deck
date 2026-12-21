@@ -81,7 +81,7 @@ namespace Deck.Rules.Arcana
                     + (dmg > 0 ? dmg + " dégâts aux anges" : "") + (dmg > 0 && arm > 0 ? " et " : "") + (arm > 0 ? arm + " Armure" : "") + (h.Has(PassiveKind.BubbleTwice) ? ", deux fois." : "."));
             }
             if (h.Has(PassiveKind.AllyBite) || h.Fang > 0)
-                Put(l, "croc", "Croc", FangOf(h), false, "Chacune de ses morsures fait " + FangOf(h) + " dégâts" + (h.Has(PassiveKind.BiteTwice) ? ", et il mord deux fois" : "") + (h.Has(PassiveKind.BiteAll) ? ", sur tous les anges" : "") + ". Il mord la cible de "
+                Put(l, "croc", "Croc", FangOf(h), false, "Chacune de ses morsures fait " + FangOf(h) + " dégâts" + (B.FangMax > 0 && h.Fang >= B.FangMax ? " (son maximum)" : "") + (h.Has(PassiveKind.BiteTwice) ? ", et il mord deux fois" : "") + (h.Has(PassiveKind.BiteAll) ? ", sur tous les anges" : "") + ". Il mord la cible de "
                     + (h.Has(PassiveKind.BiteEvery) ? "chaque Attaque de ses alliés." : "la première Attaque de chaque allié à chaque tour."));
             int thorns = h.Thorns + h.TempThorns;
             if (thorns > 0) Put(l, "epines", "Piquants", thorns, false, "Celui qui le frappe subit " + thorns + " dégât" + (thorns > 1 ? "s" : "") + (h.TempThorns > 0 && h.Thorns == 0 ? ", ce tour." : "."));

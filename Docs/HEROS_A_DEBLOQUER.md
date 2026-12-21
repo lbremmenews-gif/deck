@@ -9,8 +9,8 @@ Melchisédech ; le Chien quand le traître tue les gentils avec Melchisédech. L
 |---|---|---|
 | Arcane | XVII · L'Étoile | XI · La Force |
 | PV | 66 | 76 |
-| Inné | Respiration : chaque énergie non dépensée devient une bulle de 5 | Bon Chien : il mord la cible de la première Attaque de chaque allié (3 + Croc) |
-| Styles | Les Bulles (dégâts qui éclatent au début de son prochain tour), L'Anguille (Glissant : le prochain coup d'ange passe à côté), La Pêche (repêcher ses cartes les plus chères) | La Meute (morsures, Croc qui grossit), La Traque (une Proie prend +3), Le Chien de Garde (encaisse pour les autres) |
+| Inné | Respiration : chaque énergie non dépensée devient une bulle de 5 | Bon Chien : il mord la cible de la première Attaque de chaque allié (2 + Croc, 8 au plus) |
+| Styles | Les Bulles (dégâts qui éclatent au début de son prochain tour), L'Anguille (Glissant : le prochain coup d'ange passe à côté), La Pêche (repêcher ses cartes les plus chères) | La Meute (morsures, Croc qui grossit), La Traque (une Proie prend +2), Le Chien de Garde (encaisse pour les autres) |
 | Départ | Coup de Nageoire ×5, Plongeon ×5 | Coup de Patte ×5, En Boule ×5 |
 | Cartes | 37 | 37 |
 
@@ -47,6 +47,8 @@ Les règles ne lisent ni n'écrivent de fichier. L'écran garde pour chaque joue
 | le Rat | 46 % | 51 % | |
 | le Hibou | 35 % | 35 % | un second Rat ou Serpent : 36 % |
 | le Serpent | 55 % | 55 % | |
+
+*Mesuré le 9 décembre. Le Chien a été baissé le 21 décembre (« le chien est trop fort ») : voir le début de `COMBAT.md`.*
 
 Le Chien est au niveau des héros d'entrée. Le Poisson est un peu en dessous avec des robots, qui jouent mal les effets
 à retardement : à juger avec de vrais joueurs. Pour mesurer : `HEROS=poisson,rat,hibou,serpent dotnet run -c Release --project Prototype/Sim -- cartejeu 600`.

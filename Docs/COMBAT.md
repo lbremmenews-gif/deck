@@ -3,6 +3,14 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé dans la nuit du 21 au 22 décembre, après la bêta n° 10 (Loïc : « le chien est trop fort ») :
+
+- **Ce que les robots mesurent** (4 séries de 200 parties, `CLASSES=1 HEROS=chien,rat,hibou,serpent`) : le Chien faisait 31 dégâts par tour, contre 25 pour le Rat et le Serpent, et 27 contre 17 dans les trois premiers combats. Dans un premier combat long (`FIRST=200,80`, 8 tours ou plus), ses styles Meute et Traque faisaient 360 à 380 dégâts, les autres héros autour de 200. Plus des deux tiers venaient de ses morsures, souvent gratuites (pendant le tour des alliés), et le Croc montait sans fin (24 vu).
+- **Une morsure fait 2 dégâts** (3 avant, `Balance.DogBite`), et **sa Proie prend 2 dégâts de plus** (3 avant, `Balance.PreyBonus`).
+- **Le Croc a un maximum : +6** (`Balance.FangMax`), donc 8 dégâts par morsure au plus, avant Force, Marques et Proie. La pastille le dit (« son maximum »).
+- **Quatre cartes baissent** : Montrer les Crocs et Ronger son Frein donnent 1 Croc (2 avant), À la Gorge fait 6 dégâts (7 avant), Sur la Piste 7 (8 avant).
+- **Après** : 23 dégâts par tour, contre 24 pour le Rat et 25 pour le Serpent ; premier combat long : 246 dégâts pour la Meute, 280 pour la Traque (toujours au-dessus des autres, autour de 200 ; à baisser d'abord si le Chien reste trop fort). Il reste un peu devant au début de la partie (20 contre 17 à 18) et passe derrière à la fin (28 contre 34 à 38). Armure, PV, anges : inchangés.
+
 Ce qui a changé le 21 décembre au soir, après la bêta n° 9 (les bêta-testeurs : « le Crapaud trop faible maintenant ») :
 
 - **Ce que les robots mesurent** : depuis que les anges frappent 45 % plus fort, le Crapaud est le héros qui perd le plus de PV par tour (2,63, contre 2,2 à 2,35 pour les autres), et son style Forge fait 19 dégâts par tour, contre 24 à 26 pour le Rat et le Serpent. L'Épée (2 énergie, 8 dégâts) valait moins que deux Coups de Langue tant que la Forge n'avait pas atteint 5.
@@ -1058,15 +1066,15 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 |---|---|---|---|---|---|
 | Coup de Patte | 1 | Attaque | Geste | 4 dégâts. Mords la cible. | 6 dégâts. Mords la cible. |
 | En Boule | 1 | Parade | Geste | 7 Armure. | 10 Armure. |
-| Montrer les Crocs | 1 | Attaque | Commune | +2 Croc pour ce combat. Mords la cible. | +3 Croc pour ce combat. Mords la cible. |
+| Montrer les Crocs | 1 | Attaque | Commune | +1 Croc pour ce combat. Mords la cible. | +2 Croc pour ce combat. Mords la cible. |
 | Rapporte ! 🤝 | 1 | Parade | Commune | Un allié pioche 2 cartes. Mords un ange au hasard. | Un allié pioche 3 cartes. Mords un ange au hasard. |
 | À la Lune 🤝 | 1 | Parade | Commune | Chaque AUTRE héros gagne 2 Force pour ce tour. | Chaque AUTRE héros gagne 3 Force pour ce tour. |
 | À l'Affût | 1 | Parade | Commune | La cible devient ta Proie. +1 Croc pour ce combat. | La cible devient ta Proie. +2 Croc pour ce combat. |
 | À l'Œil | 1 | Parade | Commune | 6 Armure. La cible devient ta Proie. | 8 Armure. La cible devient ta Proie. |
 | Mordiller | 0 | Attaque | Commune | Mords la cible 1 fois. | Mords la cible 2 fois. |
 | Flairer | 0 | Parade | Commune | La cible devient ta Proie. Pioche 1. | La cible devient ta Proie. Pioche 2. |
-| À la Gorge | 1 | Attaque | Commune | 7 dégâts. Le double sur ta Proie. | 10 dégâts. Le double sur ta Proie. |
-| Sur la Piste | 1 | Attaque | Commune | 8 dégâts. La cible devient ta Proie. | 11 dégâts. La cible devient ta Proie. |
+| À la Gorge | 1 | Attaque | Commune | 6 dégâts. Le double sur ta Proie. | 8 dégâts. Le double sur ta Proie. |
+| Sur la Piste | 1 | Attaque | Commune | 7 dégâts. La cible devient ta Proie. | 10 dégâts. La cible devient ta Proie. |
 | Monter la Garde 🤝 | 1 | Parade | Commune | 7 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. | 10 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. |
 | Collier à Pointes | 1 | Parade | Commune | 7 Armure. Ce tour, qui te frappe subit 4. | 10 Armure. Ce tour, qui te frappe subit 4. |
 | La Niche | 1 | Parade | Commune | 7 Armure. Au prochain tour : pioche 1 carte de plus. | 10 Armure. Au prochain tour : pioche 1 carte de plus. |
@@ -1081,7 +1089,7 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | La Rage 🕳 | 1 | Attaque | Peu commune | 12 dégâts à TOUS les ennemis. Les anges gagnent 1 Force. | 17 dégâts à TOUS les ennemis. Les anges gagnent 1 Force. |
 | Os à Ronger 🕳 | 0 | Parade | Peu commune | Pioche 3. Efface toutes les Marques de tous les ennemis. | Pioche 4. Efface toutes les Marques de tous les ennemis. |
 | Chef de Meute 🤝 | 1 | Pouvoir | Rare | Tu mords la cible de TOUTES les Attaques de tes alliés, et plus seulement de la première. | Coûte 0 énergie au lieu de 1. |
-| Ronger son Frein | 1 | Parade | Rare | 6 Armure. +2 Croc pour ce combat. | 8 Armure. +3 Croc pour ce combat. |
+| Ronger son Frein | 1 | Parade | Rare | 6 Armure. +1 Croc pour ce combat. | 8 Armure. +2 Croc pour ce combat. |
 | Sus ! | 2 | Attaque | Rare | Mords la cible 4 fois. | Mords la cible 6 fois. |
 | Chien d'Arrêt 🤝 | 1 | Pouvoir | Rare | Tes alliés aussi font +3 dégâts à ta Proie. | Tes alliés aussi font +4 dégâts à ta Proie. |
 | L'Hallali 🤝 | 2 | Attaque | Rare | 12 dégâts. Mords la cible une fois par Marque différente qu'elle porte. | 17 dégâts. Mords la cible une fois par Marque différente qu'elle porte. |
