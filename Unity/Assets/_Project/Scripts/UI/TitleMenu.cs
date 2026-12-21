@@ -85,6 +85,12 @@ namespace Deck.UI
             _art = art;
             try { _cat = ArcanaContent.Build(); } catch (Exception e) { Debug.LogException(e); }
             SoundSettings.Load();
+            // confort (21 décembre) : le choix du héros s'ouvre sur le dernier joué (s'il est toujours débloqué), plus toujours sur le Rat.
+            // Pas pendant un essai « -deck- » : les tests attendent le Rat.
+            bool testRun = false;
+            foreach (string arg in Environment.GetCommandLineArgs()) if (arg != null && arg.StartsWith("-deck-", StringComparison.Ordinal)) testRun = true;
+            string last = PlayerPrefs.GetString("derniere_classe", "rat");
+            if (!testRun && Array.IndexOf(Classes, last) >= 0 && Profile.Open(last)) { _cls = last; _shownCls = last; }
 
             var go = new GameObject("Écran de démarrage", typeof(RectTransform));
             go.transform.SetParent(transform, false);
