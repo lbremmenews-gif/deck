@@ -392,7 +392,12 @@ namespace Deck.UI
                 DestroyChildren(uw.root, "Saisie");
                 float gageX = foe.alive ? GageMark(uw, foe) : float.NaN;
                 if (foe.alive) GobbleMark(uw, foe, gageX);
-                if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
+                // Revue PC 25 (6 anges, cartes qui se recouvrent) : la règle d'un ange caché derrière son voisin n'est pas écrite (elle
+                // s'écrivait sur celle du voisin : « ÉCHO » sur « FAIM », « NOTE TENUE » deux fois) ; elle reste lisible dans la Collection
+                bool hiddenBehind = foe.alive && uw.root != null && f.combat.foes.Any(o => o.alive && o.id != foe.id && _unitsById.TryGetValue(o.id, out UnitW ow)
+                    && ow.root != null && ow.root.parent == uw.root.parent && ow.root.GetSiblingIndex() > uw.root.GetSiblingIndex()
+                    && Mathf.Abs(ow.center.x - uw.center.x) < uw.w * 0.85f);
+                if (foe.alive && !hiddenBehind && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
                     string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";
                     // la Main : l'état dit les doigts levés et le doigt qui joue ; la phrase du héros enfermé est écrite sur la carte de ce héros

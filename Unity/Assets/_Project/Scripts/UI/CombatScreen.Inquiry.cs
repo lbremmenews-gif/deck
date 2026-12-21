@@ -213,11 +213,10 @@ namespace Deck.UI
                 hh.raycastTarget = false;
                 if (focus >= 0 && col.stat == focus)
                 {
-                    // la colonne de la piste cliquée : soulignée à l'encre rouge, sous son en-tête et sous ses chiffres
+                    // la colonne de la piste cliquée : soulignée à l'encre rouge sous son en-tête (et son en-tête écrit en rouge)
                     Image u = Img(parent, "__aucun", "Colonne soulignée"); u.sprite = null; u.color = UiKit.Red;
                     Place(u.rectTransform, cx, headY + 19f, colW * 0.8f, 3f);
-                    Image u2 = Img(parent, "__aucun", "Colonne soulignée (bas)"); u2.sprite = null; u2.color = UiKit.Red;
-                    Place(u2.rectTransform, cx, y + 72f + r.rows.Count * 54f - 18f, colW * 0.8f, 4f);
+                    // (revue PC 25 : le second trait, sous les chiffres, se lisait comme un trait de trop sous la dernière barre : retiré)
                 }
             }
             InkStroke(parent, x0, headY + 24f, w - 36f, 2.5f, -tilt * 0.3f);

@@ -266,6 +266,9 @@ namespace Deck.UI
             });
         }
 
+        /// <summary>Essai : le saut de joie tout de suite (comme à la chute d'un ange), même en essai « -deck- ».</summary>
+        public void DebugCheerNow() { bool keep = EmanataForce; EmanataForce = true; CheerAt(Now); At(Now + 0.01f, () => EmanataForce = keep); }
+
         /// <summary>Essai : fait réagir une carte tout de suite (« cri », « eclat », « spirale », « goutte », « z ») ; faux si la carte manque.</summary>
         public bool DebugEmote(int unitId, string kind)
         {

@@ -154,7 +154,9 @@ namespace Deck.UI
             {
                 bool right = area.xMax + 16f + TipW <= StageW - 12f;
                 x = right ? area.xMax + 16f : area.xMin - 16f - TipW;
-                y = Mathf.Clamp(area.yMin, 12f, Mathf.Max(12f, bottom - total));
+                // au bazar (revue PC 25) : la pile ne descend pas plus bas que la carte, sinon elle cache l'étiquette du prix de la voisine
+                float floor = _bazar && _hotelView == 1 ? Mathf.Min(bottom, area.yMax + 12f) : bottom;
+                y = Mathf.Clamp(area.yMin, 12f, Mathf.Max(12f, floor - total));
             }
             else
             {
