@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Deck.UI
 {
     // « Tour 3 » (21 décembre, confort et polish) : quand un nouveau tour commence, son numéro s'écrit à l'encre au milieu de la scène,
-    // dans le couloir vide entre les héros et les anges (x 960), avec un trait de plume dessous, puis s'efface en 1,2 s. On sait d'un coup
+    // dans le couloir vide entre les héros et les anges (x 1020, milieu du vide x 863 à 1175), avec un trait de plume dessous, puis s'efface en 1,2 s. On sait d'un coup
     // d'œil que c'est reparti et à quel tour on en est. Ne bloque aucun clic. Coupé pendant les essais « -deck- » (sauf -deck-tour).
     public sealed partial class CombatScreen
     {
@@ -16,7 +16,7 @@ namespace Deck.UI
         private TextMeshProUGUI _turnBannerT;
         private int _turnBannerRound;
         private float _turnBannerAt = -10f;
-        private const float TurnBannerLife = 1.2f, TurnBannerX = 960f, TurnBannerY = 470f;
+        private const float TurnBannerLife = 1.2f, TurnBannerX = 1020f, TurnBannerY = 470f;
         /// <summary>Pour l'essai : le dernier tour annoncé, et si le bandeau est à l'écran.</summary>
         public int DebugTurnBannerRound => _turnBannerRound;
         public bool DebugTurnBannerShown => _turnBanner != null && _turnBanner.gameObject.activeSelf;
@@ -48,15 +48,15 @@ namespace Deck.UI
                 line.rectTransform.anchoredPosition = new Vector2(0f, -34f);
             }
             Gothic(_turnBannerT, "Tour " + v.round);
-            _turnBannerAt = Now;
+            _turnBannerAt = Time.unscaledTime; // revue 35 : temps réel, 1,2 s pile (le Juice suit la vitesse et l'arrêt sur image)
             _turnBanner.gameObject.SetActive(true);
-            TickTurnBanner(Now);
+            TickTurnBanner();
         }
 
-        private void TickTurnBanner(float now)
+        private void TickTurnBanner()
         {
             if (_turnBanner == null || !_turnBanner.gameObject.activeSelf) return;
-            float t = now - _turnBannerAt;
+            float t = Time.unscaledTime - _turnBannerAt;
             if (t < 0f || t >= TurnBannerLife) { _turnBanner.gameObject.SetActive(false); return; }
             _turnBanner.SetAsLastSibling();
             // il se pose (0,15 s, de 1,15 à 1), tient, puis s'efface en montant un peu
