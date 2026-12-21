@@ -176,8 +176,8 @@ namespace Deck.UI
                 Place(more, 949, 1054, 64, 44);
                 Image hit = Img(more, "__aucun", "Zone de clic"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f);
                 hit.canvasRenderer.cullTransparentMesh = false; UiKit.Stretch(hit.rectTransform);
-                InkStrokeLocal(more, -9f, -8f, 30, 5, 35f);
-                InkStrokeLocal(more, 9f, 9f, 30, 5, -35f);
+                InkStrokeLocal(more, -11f, 0f, 30, 5, 35f); // revue PC 31 : même hauteur, les bouts du bas se rejoignent (un vrai V)
+                InkStrokeLocal(more, 11f, 0f, 30, 5, -35f);
                 CanvasGroup moreCg = more.gameObject.AddComponent<CanvasGroup>();
                 MakeClickable(hit, () => ScrollCollection(600f));
                 float baseY = more.anchoredPosition.y;
