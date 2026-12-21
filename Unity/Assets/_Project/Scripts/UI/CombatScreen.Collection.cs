@@ -128,6 +128,7 @@ namespace Deck.UI
             if (_tipLayer != null) UiKit.Clear(_tipLayer);
             DebugCollectionCards = 0; DebugCollectionLocked = 0;
             PaperBack(_colLayer);
+            LightVeil.Add(_colLayer, new Vector4(0.5f, 0.45f, 0.9f, 0.6f), 0.55f); // ombre chaude des bords et bougie sur la page (LightVeil.cs)
             TextMeshProUGUI title = Txt(_colLayer, "Collection", 64, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 1);
             PlaceTL(title.rectTransform, 76, 30, 700, 84);
             Gothic(title, "Collection");
