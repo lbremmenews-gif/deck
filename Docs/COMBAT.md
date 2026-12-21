@@ -9,7 +9,7 @@ Ce qui a changé dans la nuit du 21 au 22 décembre, après la bêta n° 10 (Lo�
 - **Une morsure fait 2 dégâts** (3 avant, `Balance.DogBite`), et **sa Proie prend 2 dégâts de plus** (3 avant, `Balance.PreyBonus`).
 - **Le Croc a un maximum : +6** (`Balance.FangMax`), donc 8 dégâts par morsure au plus, avant Force, Marques et Proie. La pastille le dit (« son maximum »).
 - **Quatre cartes baissent** : Montrer les Crocs et Ronger son Frein donnent 1 Croc (2 avant), À la Gorge fait 6 dégâts (7 avant), Sur la Piste 7 (8 avant).
-- **Après** : 23 dégâts par tour, contre 24 pour le Rat et 25 pour le Serpent ; premier combat long de la Meute : 246 dégâts. Il reste un peu devant au début de la partie (20 contre 17 à 18) et passe derrière à la fin (28 contre 34 à 38). Armure, PV, anges : inchangés.
+- **Après** : 23 dégâts par tour, contre 24 pour le Rat et 25 pour le Serpent ; premier combat long : 246 dégâts pour la Meute, 280 pour la Traque (toujours au-dessus des autres, autour de 200 ; à baisser d'abord si le Chien reste trop fort). Il reste un peu devant au début de la partie (20 contre 17 à 18) et passe derrière à la fin (28 contre 34 à 38). Armure, PV, anges : inchangés.
 
 Ce qui a changé le 21 décembre au soir, après la bêta n° 9 (les bêta-testeurs : « le Crapaud trop faible maintenant ») :
 
