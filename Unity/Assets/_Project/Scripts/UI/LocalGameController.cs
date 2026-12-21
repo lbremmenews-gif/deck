@@ -127,6 +127,27 @@ namespace Deck.UI
             else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
             else if (ClickTest.DirFromArgs() != null) gameObject.AddComponent<ClickTest>().Run(this, ClickTest.DirFromArgs());
             else if (WatchTest.DirFromArgs() != null) gameObject.AddComponent<WatchTest>().Run(this, WatchTest.DirFromArgs()); // regarder un vrai combat, rythme normal
+            else if (FairLaunch.Requested) StartCoroutine(OpenFair()); // « -foire » : essayer la fête foraine tout de suite (Loïc, 21 décembre)
+        }
+
+        /// <summary>
+        /// « -foire » (UI/FairLaunch.cs) : les robots mènent la partie jusqu'après le Bagage, puis la fête s'ouvre, avec les stands demandés
+        /// ou quatre au hasard ; 200 pièces au moins pour chacun. Ensuite la partie continue comme une vraie.
+        /// </summary>
+        private System.Collections.IEnumerator OpenFair()
+        {
+            yield return null;
+            if (_authority == null || _ui == null) yield break;
+            foreach (int p in _authority.Players) _ui.MarkRevealSeen(p);
+            AdvanceUntil(_seat, v => v.hasFlow && v.flow.phase != (int)FlowPhase.Bag && v.phase != "Combat", 2000);
+            var game = _authority.Game;
+            int[] keep = game.Fair.Fixed;
+            game.Fair.Fixed = FairLaunch.Stands();   // null : quatre au hasard
+            game.ForceFair();
+            game.Fair.Fixed = keep;                  // les fêtes suivantes de la partie tirent au sort, comme d'habitude
+            foreach (var l in game.Run.Party) l.Gold = Mathf.Max(l.Gold, 200);
+            SelectSeat(_seat);
+            Debug.Log("[FOIRE] fête ouverte pour l'essai : " + string.Join(", ", game.FairOpenStands.Select(i => FairRules.Names[i])));
         }
 
         /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>
