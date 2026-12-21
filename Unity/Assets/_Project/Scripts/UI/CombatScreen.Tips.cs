@@ -27,6 +27,7 @@ namespace Deck.UI
             public RectTransform rt;
             public Func<List<KW>> get;
             public bool card;      // carte : bulles à côté de la carte ; sinon : sous l'icône
+            public float w;        // largeur de la bulle (0 = TipW) : la bulle du soleil d'énergie tient dans le vide à gauche de la main
         }
 
         private readonly List<TipZone> _tipZones = new List<TipZone>();
@@ -36,11 +37,14 @@ namespace Deck.UI
         private bool _tipShown;
 
         /// <summary>Une zone qui ouvre des bulles au survol.</summary>
-        private void TipOn(RectTransform rt, Func<List<KW>> get, bool card)
+        private void TipOn(RectTransform rt, Func<List<KW>> get, bool card, float w = 0f)
         {
             if (rt == null || get == null) return;
-            _tipZones.Add(new TipZone { rt = rt, get = get, card = card });
+            _tipZones.Add(new TipZone { rt = rt, get = get, card = card, w = w });
         }
+
+        // largeur de la bulle en cours de construction (TipW, ou celle de la zone)
+        private float _tipWNow = TipW;
 
         private void TipOnCard(RectTransform face, string text) => TipOn(face, () => Glossary.For(text ?? ""), true);
         private void TipOnWord(RectTransform icon, string id) => TipOn(icon, () => { KW k = Glossary.Get(id); return k != null ? new List<KW> { k } : new List<KW>(); }, false);
@@ -88,7 +92,7 @@ namespace Deck.UI
             _tipLayer.SetAsLastSibling();
             _tipZones.RemoveAll(z => z.rt == null);
             Vector2 m = MouseMock();
-            object key = null; Rect area = default; Func<List<KW>> get = null; bool card = false;
+            object key = null; Rect area = default; Func<List<KW>> get = null; bool card = false; float wide = TipW;
             // La carte survolée dans la main passe avant tout le reste.
             if (_hover != null && _hover.root != null && _hover.state == 0 && _drag == null)
             {
@@ -118,7 +122,7 @@ namespace Deck.UI
                     if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
                     Rect r = StageRectOf(z.rt);
                     if (!r.Contains(m)) continue;
-                    key = z; area = r; get = z.get; card = z.card;
+                    key = z; area = r; get = z.get; card = z.card; wide = z.w > 0f ? z.w : TipW;
                     break;
                 }
             }
@@ -126,7 +130,7 @@ namespace Deck.UI
             if (key == null || _tipShown || now - _tipSince < TipDelay) return;
             List<KW> list = get();
             if (list == null || list.Count == 0) { _tipShown = true; return; }
-            ShowTips(list, area, card);
+            ShowTips(list, area, card, wide);
         }
 
         private void HideTips()
@@ -138,9 +142,10 @@ namespace Deck.UI
         /// <summary>Pour le test : le titre et le texte de la dernière bulle montrée au survol.</summary>
         public string DebugTipLastTitle = "", DebugTipLastText = "";
 
-        private void ShowTips(List<KW> list, Rect area, bool card)
+        private void ShowTips(List<KW> list, Rect area, bool card, float wide = TipW)
         {
             _tipShown = true;
+            _tipWNow = wide;
             if (list.Count > 0 && list[0] != null) { DebugTipLastTitle = list[0].name ?? ""; DebugTipLastText = list[0].text ?? ""; }
             UiKit.Clear(_tipLayer);
             var boxes = new List<(RectTransform rt, float h)>();
@@ -152,15 +157,15 @@ namespace Deck.UI
             float bottom = StageH - 60f;
             if (card)
             {
-                bool right = area.xMax + 16f + TipW <= StageW - 12f;
-                x = right ? area.xMax + 16f : area.xMin - 16f - TipW;
+                bool right = area.xMax + 16f + _tipWNow <= StageW - 12f;
+                x = right ? area.xMax + 16f : area.xMin - 16f - _tipWNow;
                 // au bazar (revue PC 25) : la pile ne descend pas plus bas que la carte, sinon elle cache l'étiquette du prix de la voisine
                 float floor = _bazar && _hotelView == 1 ? Mathf.Min(bottom, area.yMax + 12f) : bottom;
                 y = Mathf.Clamp(area.yMin, 12f, Mathf.Max(12f, floor - total));
             }
             else
             {
-                x = Mathf.Clamp(area.center.x - TipW * 0.5f, 12f, StageW - 12f - TipW);
+                x = Mathf.Clamp(area.center.x - _tipWNow * 0.5f, 12f, StageW - 12f - _tipWNow);
                 y = area.yMax + 10f;
                 // une icône du bas de l'écran (pastilles d'état sous les cartes, y 700 et plus) : la bulle descend sous le nom écrit sous
                 // la pastille (revue PC 28 : elle cachait « GAGE ») et s'écarte du bouton FIN DU TOUR (revue PC 29 : posée au-dessus,
@@ -172,14 +177,14 @@ namespace Deck.UI
                     {
                         Rect end = StageRectOf(_endRt);
                         end.xMin -= 12f; end.yMin -= 40f; // et l'étiquette « E » posée au-dessus du bouton
-                        if (new Rect(x, y, TipW, total).Overlaps(end)) x = Mathf.Max(12f, end.xMin - TipW);
+                        if (new Rect(x, y, _tipWNow, total).Overlaps(end)) x = Mathf.Max(12f, end.xMin - _tipWNow);
                     }
                 }
                 if (y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
             }
             foreach (var b in boxes)
             {
-                PlaceTL(b.rt, x, y, TipW, b.h);
+                PlaceTL(b.rt, x, y, _tipWNow, b.h);
                 y += b.h + TipGap;
             }
         }
@@ -191,7 +196,7 @@ namespace Deck.UI
             box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
             TextMeshProUGUI body = Txt(box, k.text ?? "", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
-            float textW = TipW - 22f - 20f;
+            float textW = _tipWNow - 22f - 20f;
             float th = body.GetPreferredValues(k.text ?? "", textW, 0f).y;
             float h = 20f + 30f + 10f + th + 18f;
             Image shadow = Img(box, "__aucun", "Ombre"); shadow.sprite = null; shadow.color = new Color(0f, 0f, 0f, 0.22f);
@@ -203,15 +208,15 @@ namespace Deck.UI
             TextMeshProUGUI title = Txt(box, Caps(k.name ?? ""), 23, string.IsNullOrEmpty(k.classId) ? UiKit.Ink : cls, true, TextAlignmentOptions.MidlineLeft, 2);
             title.enableAutoSizing = true; title.fontSizeMin = 13; title.fontSizeMax = 23;
             body.transform.SetAsLastSibling();
-            // positions depuis le coin haut gauche de la bulle (TipW × h)
+            // positions depuis le coin haut gauche de la bulle (_tipWNow × h)
             void TL(RectTransform r, float x, float y, float w, float hh)
             {
                 r.anchorMin = r.anchorMax = new Vector2(0f, 1f); r.pivot = new Vector2(0f, 1f);
                 r.sizeDelta = new Vector2(w, hh); r.anchoredPosition = new Vector2(x, -y);
             }
-            TL(shadow.rectTransform, 6f, 6f, TipW, h);
-            TL(ink.rectTransform, 0f, 0f, TipW, h);
-            TL(paper.rectTransform, 3f, 3f, TipW - 6f, h - 6f);
+            TL(shadow.rectTransform, 6f, 6f, _tipWNow, h);
+            TL(ink.rectTransform, 0f, 0f, _tipWNow, h);
+            TL(paper.rectTransform, 3f, 3f, _tipWNow - 6f, h - 6f);
             TL(stripe.rectTransform, 3f, 3f, 8f, h - 6f);
             // 20 décembre (polir) : le billet de papier dessiné (billet_papier, neuf tranches) remplace l'aplat cerné ; le liseré de la
             // classe devient un trait tremblé posé dans la marge, et non plus une barre pleine
@@ -220,7 +225,7 @@ namespace Deck.UI
             {
                 shadow.enabled = false; ink.enabled = false;
                 paper.sprite = billet; paper.type = Image.Type.Sliced; paper.color = Color.white;
-                TL(paper.rectTransform, -8f, -8f, TipW + 16f, h + 18f);
+                TL(paper.rectTransform, -8f, -8f, _tipWNow + 16f, h + 18f);
                 stripe.color = new Color(cls.r, cls.g, cls.b, 0.85f);
                 TL(stripe.rectTransform, 10f, 16f, 4f, h - 32f);
             }
