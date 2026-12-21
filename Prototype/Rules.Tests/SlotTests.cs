@@ -10,6 +10,8 @@ namespace Deck.Rules.Tests
 {
     /// « Le Manchot » (demande de Loïc du 10 décembre : « une machine à sous au Carole Hotel pour parier son argent »).
     /// Voir ArcanaGame.Slot.cs pour la règle.
+    /// Même collection que les essais qui coupent un moment un réflexe des robots (réglages partagés) : ils ne tournent jamais en même temps.
+    [Collection("Robots de la carte")]
     public class SlotTests
     {
         /// Une partie sur la grande carte, le Carole Hotel ouvert, chacun avec 200 pièces et 40 PV.

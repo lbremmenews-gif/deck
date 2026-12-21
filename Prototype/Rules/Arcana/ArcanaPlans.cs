@@ -236,7 +236,7 @@ namespace Deck.Rules.Arcana
             switch (q.Kind)
             {
                 case 0: { FoeUnit f = tf != null && tf.Alive ? tf : WeakestFoe(); if (f != null) HitFoe(h, f, (B.RedCandle + h.Flame) * B.BlowFactor, false, "souffle_rouge"); break; }
-                case 1: Heal(MostWounded(), B.WhiteCandleHeal + h.Flame); break;
+                case 1: Heal(MostHealable(false) as HeroUnit ?? MostWounded(), B.WhiteCandleHeal + h.Flame); break;
                 default:
                     foreach (FoeUnit f in AliveFoes.ToList()) HitFoe(h, f, q.Charge, false, "souffle_noir");
                     q.Charge = B.BlackCandleStart;

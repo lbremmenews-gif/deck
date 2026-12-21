@@ -8607,6 +8607,26 @@ namespace Deck.UI
                     Check(Screen.DebugHeroHits > hits0, "lot R9 : jouer « " + card.name + " » dessine son coup (" + (Screen.DebugHeroHits - hits0) + " planche(s))");
                 }
 
+                // Charité Aveugle : un héros entré presque mort ne prend plus la place de celui qu'on peut soigner, et la carte dit qui ce sera
+                if (View(me).phase == "Combat" && !View(me).over && !View(me).endedTurn)
+                {
+                    var hs = game.Combat.Heroes.Where(x => x.Alive).ToList();
+                    var hu = game.Combat.Hero(View(me).flow.combat.myHero);
+                    var entered = hs.First(x => x != hu); var hurt = hs.Last(x => x != hu);
+                    foreach (var x in hs) { x.Hp = x.StartHp = x.MaxHp; }
+                    foreach (var foe in game.Combat.Foes) if (foe.Hp > 0) foe.Hp = foe.MaxHp;
+                    entered.Hp = entered.StartHp = 5; hurt.Hp -= 20;
+                    hu.Energy = 9; hu.Hand.Add(new Deck.Rules.Arcana.CardInst { Def = game.Run.Catalog.Cards["charite_aveugle"] });
+                    _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.8f);
+                    var card = View(me).flow.combat.hand.LastOrDefault(x => x.id == "charite_aveugle");
+                    Check(card != null && card.text.Contains("Ce sera " + hurt.Name), "lot R9 : Charité Aveugle dit qui elle va soigner (« " + (card != null ? card.text : "") + " »)");
+                    yield return Shot(dir + "unity_charite_aveugle.png");
+                    int hp0 = hurt.Hp;
+                    if (card != null) _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlayCard, card.index, -1, -1));
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    Check(hurt.Hp == hp0 + 14, "lot R9 : elle rend 14 PV au blessé de ce combat (" + hp0 + " puis " + hurt.Hp + ")");
+                }
+
                 // 2) FIN DU TOUR, puis REPRENDRE MON TOUR ; E ne reprend jamais
                 if (View(me).phase == "Combat" && !View(me).over && !View(me).endedTurn)
                 {

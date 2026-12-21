@@ -55,7 +55,14 @@ namespace Deck.UI
                         break;
                     }
                 case "Blocked": Sfx.Varied("armure", 0.7f, 0.06f, delay); break;
-                case "Healed": Sfx.Play("soin", 0.8f, 1f, delay); break;
+                case "Healed":
+                    // un soin qui ne rend rien le dit (retour de Loïc : la carte avait l'air cassée) ; pourquoi : la bulle « Vie en entrant » de la barre
+                    if (l.amount <= 0 && l.vfx == "soin")
+                    {
+                        if (hasTarget) { Vector2 at = new Vector2(c.x, c.y - size.y * 0.12f); Juice.After(delay, () => Juice.Word("RIEN À SOIGNER", at, UiKit.Ochre, 40f)); }
+                        break;
+                    }
+                    Sfx.Play("soin", 0.8f, 1f, delay); break;
                 case "Marked": Sfx.Presage(_marksThisCard++, delay); break;
                 case "MarksConsumed": Sfx.Play("presages_effaces", 0.8f, 1f, delay); break;
                 case "Buffed":

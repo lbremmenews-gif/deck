@@ -56,6 +56,47 @@ namespace Deck.Rules.Tests
             return h.Hand.Count - 1;
         }
 
+        // ---------------------------------------------------------------- Bêta 10 : « la carte du hibou qui soigne le plus blessé ne fonctionne pas »
+
+        [Fact]
+        public void Charite_Aveugle_ne_se_perd_plus_sur_un_heros_entre_blesse()
+        {
+            ArcanaCombat k = Fight();
+            HeroUnit entered = k.Hero(0), hurt = k.Hero(1);
+            entered.Hp = entered.StartHp = 10;   // entré presque mort : aucune carte ne peut le remonter
+            hurt.Hp -= 20;                       // blessé dans ce combat
+            int before = hurt.Hp, at = Give(k, 2, "charite_aveugle");
+            string text = ArcanaText.Describe(k, k.Hero(2), k.Hero(2).Hand[at]);
+            Assert.Contains("Ce sera " + hurt.Name + " (+14).", text);
+            Assert.True(k.Play(2, at));
+            Assert.Equal(before + 14, hurt.Hp);
+            Assert.Equal(10, entered.Hp);
+        }
+
+        [Fact]
+        public void Charite_Aveugle_soigne_toujours_un_ange_s_il_est_le_plus_blesse()
+        {
+            ArcanaCombat k = Fight();
+            k.Hero(1).Hp -= 10;
+            FoeUnit f = k.AliveFoes.First();
+            f.Hp = 1;
+            int at = Give(k, 2, "charite_aveugle");
+            Assert.Contains("Ce sera " + f.Name, ArcanaText.Describe(k, k.Hero(2), k.Hero(2).Hand[at]));
+            Assert.True(k.Play(2, at));
+            Assert.Equal(Math.Min(f.MaxHp, 15), f.Hp);
+        }
+
+        [Fact]
+        public void Charite_Aveugle_dit_quand_personne_n_est_a_soigner()
+        {
+            ArcanaCombat k = Fight();
+            k.Hero(0).Hp = k.Hero(0).StartHp = 10;
+            int at = Give(k, 2, "charite_aveugle");
+            Assert.Contains("Personne n'est à soigner.", ArcanaText.Describe(k, k.Hero(2), k.Hero(2).Hand[at]));
+            Assert.True(k.Play(2, at));
+            Assert.Equal(10, k.Hero(0).Hp);
+        }
+
         // ---------------------------------------------------------------- Melchisédech
 
         /// « le nombre d'annonces est limité à 3 […] la 4e carte ne marche pas » ; « les cartes qui font des dégâts à toute la table ne
