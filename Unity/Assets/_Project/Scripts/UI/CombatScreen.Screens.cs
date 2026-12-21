@@ -238,7 +238,7 @@ namespace Deck.UI
         }
 
         /// <summary>Titre rouge et texte, à droite ; rend le y sous le texte.</summary>
-        private float EventHeader(Transform parent, string title, string text, string sub)
+        private float EventHeader(Transform parent, string title, string text, string sub, float airy = 0f)
         {
             TextMeshProUGUI t = Txt(parent, Caps(title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 1310, 192, 860, 70);
@@ -249,11 +249,14 @@ namespace Deck.UI
             {
                 TextMeshProUGUI b = Txt(parent, text, 26, UiKit.Ink, false, TextAlignmentOptions.Top);
                 b.textWrappingMode = TextWrappingModes.Normal;
-                b.lineSpacing = 8f;
-                if (b.GetPreferredValues(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
-                float th = Mathf.Min(b.GetPreferredValues(text, 780f, 0f).y, 210f);
+                // un compte rendu sans réponses dessous (airy : la hauteur qu'il peut prendre) : de l'air entre les lignes et entre les phrases
+                float room = airy > 0f ? airy : 210f;
+                b.lineSpacing = airy > 0f ? 14f : 8f;
+                if (airy > 0f) b.paragraphSpacing = 60f;
+                else if (b.GetPreferredValues(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
+                float th = Mathf.Min(b.GetPreferredValues(text, 780f, 0f).y, room);
                 PlaceTL(b.rectTransform, 920, y, 780, th + 6f);
-                if (th >= 210f) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
+                if (th >= room) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
                 y += th;
             }
             if (!string.IsNullOrEmpty(sub))
@@ -606,53 +609,9 @@ namespace Deck.UI
             // le compte rendu d'un vote : en images, avec peu de mots (CombatScreen.Report.cs)
             if (DrawReportCard(seat, notice)) return;
             DebugNoticeSceneId = "";
-            int id = notice.id;
-            Image veil = Img(_noticeLayer, "__aucun", "Voile");
-            veil.sprite = null;
-            // 0,82 avant : le mélange se fait en espace linéaire, le papier de l'écran du dessous ne tombait qu'à mi-gris et ses mots
-            // se lisaient autour de la feuille (« QUI SERA CHEF ? » sous le compte rendu de la Balance, captures du 12 décembre)
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.94f);
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-            // Lisibilité (captures du PC, 8 décembre) : le texte s'écrivait en crème à même le décor, par-dessus les cartes.
-            // Il tient maintenant sur une feuille de papier opaque, à l'encre, le ruban du titre juste au-dessus.
-            int n = Mathf.Min(10, notice.lines.Count);
-            string text = string.Join("\n", notice.lines.Take(n));
-            int rows = 0;
-            foreach (string l in notice.lines.Take(n)) rows += Mathf.Max(1, Mathf.CeilToInt((l ?? "").Length / 84f));
-            float sheetH = Mathf.Clamp(rows * 36f + 84f, 220f, 680f);
-            float top = Mathf.Max(262f, 600f - sheetH * 0.5f);
-            DebugNoticeSheet = new Rect(340f, top, 1240f, sheetH);
-            Image shade = Img(_noticeLayer, "__aucun", "Ombre de la feuille"); shade.sprite = null;
-            shade.color = new Color(0f, 0f, 0f, 0.35f);
-            PlaceTL(shade.rectTransform, 348f, top + 10f, 1240f, sheetH);
-            shade.raycastTarget = false;
-            Image sheet = Img(_noticeLayer, "__aucun", "Feuille"); sheet.sprite = null;
-            sheet.color = UiKit.Cream;
-            PlaceTL(sheet.rectTransform, 340f, top, 1240f, sheetH);
-            UiKit.InkOutline(sheet.gameObject, 4f);
-            sheet.raycastTarget = false;
-            PaperGrain(sheet.rectTransform);
-            Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
-            Place(rib.rectTransform, 960, top - 54f, 780, 84);
-            rib.color = UiKit.Hex(0xe8573f);
-            TextMeshProUGUI t = Txt(rib.rectTransform, Caps(notice.title), 32, UiKit.Cream, true, TextAlignmentOptions.Center, 7);
-            Local(t.rectTransform, 0, -2, 640, 60);
-            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 32;
-            TextMeshProUGUI body = Txt(_noticeLayer, text, 26, UiKit.Ink, false, TextAlignmentOptions.Midline);
-            PlaceTL(body.rectTransform, 380f, top + 30f, 1160f, sheetH - 60f);
-            body.textWrappingMode = TextWrappingModes.Normal;
-            body.lineSpacing = 14f;
-            body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 26;
-            body.fontStyle = FontStyles.Italic;
-            body.raycastTarget = false;
-            // sous la languette, le mot « suite » sur un fond plein : il ne se mêle plus au mot de l'écran du dessous (« repartir »)
-            Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
-            wordBack.color = new Color(0.114f, 0.102f, 0.137f, 1f);
-            Place(wordBack.rectTransform, 1846, 1028, 170, 34);
-            wordBack.raycastTarget = false;
-            Action ok = () => { _noticeSeen[seat] = id; ClearNotice(); };
-            SuiteTab(_noticeLayer, "suite", ok);
+            // les autres : une vignette illustrée par nouvelle, ou une phrase par ligne avec de l'air (CombatScreen.Tiles.cs)
+            if (DrawTiles(seat, notice)) return;
+            DrawNoticeRows(seat, notice);
         }
 
         /// <summary>La languette « suite » au bord droit (centre y 950), avec son mot dessous.</summary>

@@ -113,12 +113,14 @@ namespace Deck.Rules.Flow
                 ConclaveFalls++;
                 Say("election", "Fumée blanche. " + NameOf(old) + " tombe : " + NameOf(chief) + " est Chef de l'étage, jusqu'à la Porte.", 0, -1, "conclave_tombe");
                 Notice("Le Conclave", new[] { "Fumée blanche : " + NameOf(old) + " tombe, " + NameOf(chief) + " est Chef de l'étage jusqu'à la Porte.", votes });
+                _noticeCard = ConclaveCard(old, chief);
                 Narrate("conclave_tombe");
             }
             else
             {
                 Say("election", "Fumée blanche. " + NameOf(chief) + " reste Chef de l'étage.", 0, -1, "conclave_reste");
                 Notice("Le Conclave", new[] { "Fumée blanche : " + NameOf(chief) + " reste Chef de l'étage.", votes });
+                _noticeCard = ConclaveCard(old, chief);
                 Narrate("conclave_reste");
             }
             GridResume();

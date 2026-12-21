@@ -248,6 +248,7 @@ namespace Deck.Rules.Flow
             RingUsed = true; RingLeft = Fair.RingMoves;
             Say("carte", NameOf(it.player) + " allume l'anneau de commandement du Diable : on ne vote plus, il choisit seul la route, " + RingLeft + " fois.", 0, -1, "foire_anneau");
             Notice("L'anneau de commandement", new[] { NameOf(it.player) + " allume l'anneau du Diable.", "Pendant " + RingLeft + " déplacements, on ne vote plus : il choisit seul la route." });
+            Tiles(HeroTile(it.player, "Il commande", "Il choisit seul la route."), PictureTile("foire_anneau_diable", "L'anneau du Diable", RingLeft + " déplacements", "D'ici là, on ne vote plus."));
             return true;
         }
 
@@ -484,13 +485,12 @@ namespace Deck.Rules.Flow
                 int left = FairTeethOf(i);
                 if (Fair.CashOut && left > 0) { Run.Party[i].Gold += left * Fair.GoldPerTooth; _fairSpent[i] += left; }
             }
-            int best = Enumerable.Range(0, N).Max(FairEarned);
-            var champs = Enumerable.Range(0, N).Where(i => FairEarned(i) == best).Select(NameOf).ToList();
-            lines.Add("La table repart avec " + table + " dent" + (table > 1 ? "s" : "") + (best > 0 ? ". La meilleure mâchoire : " + string.Join(", ", champs) + "." : "."));
+            lines.Add("La table repart avec " + table + " dent" + (table > 1 ? "s" : "") + ".");
             lines.Add(_fairJackpot ? "Le Gros Lot est tombé : chacun reçoit une carte Légendaire." : "Le Gros Lot est resté accroché : il fallait " + FairJackpotAt + " dents à vous tous.");
             if (_fairChampion >= 0)
                 lines.Insert(0, "Champion du festival : " + NameOf(_fairChampion) + ", " + FairTotal(_fairChampion) + " points. " + (_fairChoice == 1 ? "Il a pactisé : il porte l'anneau de commandement du Diable. Quand il l'allume, il choisit seul la route, " + Fair.RingMoves + " fois." : "Il a pris les " + Fair.ChampionGold + " pièces."));
             Notice("La Fête foraine", lines);
+            FairTiles(table);
             Say("foire", "Les lampions s'éteignent derrière vous.", 0, -1, "foire_fin");
             _fairReady = new bool[0]; _fairStage = 0;
             GridOrMapResume();

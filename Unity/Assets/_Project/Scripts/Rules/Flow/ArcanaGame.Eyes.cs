@@ -238,18 +238,22 @@ namespace Deck.Rules.Flow
         {
             if (_atoutPool == null) InitCouncil();
             var lines = new List<string>();
+            var tiles = new List<TileV>();
             for (int i = 0; i < N && _atoutPool.Count > 0; i++)
             {
                 string id = _atoutPool[_atoutPool.Count - 1];
                 _atoutPool.RemoveAt(_atoutPool.Count - 1);
                 var card = new CardInst { Def = Cat.Cards[id] };
                 Run.Party[i].Deck.Add(card);
-                lines.Add(NameOf(i) + " trouve l'Atout « " + card.Def.Name + " ». " + ArcanaText.Describe(_describer, null, card));
+                string says = ArcanaText.Describe(_describer, null, card);
+                lines.Add(NameOf(i) + " trouve l'Atout « " + card.Def.Name + " ». " + says);
+                tiles.Add(new TileV { kind = "carte", id = card.Def.Id, player = i, tag = NameOf(i), big = card.Def.Name, text = says });
                 Say("atout", NameOf(i) + " trouve l'Atout « " + card.Def.Name + " ».", 0, -1, "conseil_atout_donne");
             }
             if (lines.Count == 0) return;
             lines.Insert(0, "Derrière la Porte, sur une marche, il y a un Atout pour chacun.");
             Notice("Derrière la Porte", lines);
+            Tiles(tiles.ToArray());
         }
 
         // ---------------------------------------------------------------- la vue

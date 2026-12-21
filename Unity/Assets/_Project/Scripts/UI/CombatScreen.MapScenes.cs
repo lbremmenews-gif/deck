@@ -145,7 +145,7 @@ namespace Deck.UI
             SceneLayers(s, false);
             SceneStillPieces(_phase, s, true);
             SceneLayers(s, true);
-            float y = EventHeader(_phase, g.title, SceneLines(g.lines), null);
+            float y = EventHeader(_phase, g.title, SceneLines(g.lines), null, 400f);
             float by = Mathf.Min(y + 70f, 760f);
             if (g.acked) WaitLine(_phase, "En attente des autres…", by, 1310f, 700f);
             else
@@ -156,12 +156,8 @@ namespace Deck.UI
             return true;
         }
 
-        /// <summary>Les lignes d'un compte rendu : une ligne vide entre elles si elles tiennent, serrées sinon.</summary>
-        private static string SceneLines(IEnumerable<string> lines)
-        {
-            List<string> l = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
-            return string.Join(l.Sum(s => s.Length) < 240 ? "\n\n" : "\n", l);
-        }
+        /// <summary>Les phrases d'un compte rendu, une par paragraphe : l'espace entre elles vient d'EventHeader (airy).</summary>
+        private static string SceneLines(IEnumerable<string> lines) => string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
 
         /// <summary>Les pièces des réponses, posées sans étiquette ni clic (un compte rendu ou un avis). bob : elles se balancent encore.</summary>
         private void SceneStillPieces(Transform parent, SceneSpec s, bool bob)
@@ -214,7 +210,7 @@ namespace Deck.UI
             SceneStillLayers(_noticeLayer, s, false);
             SceneStillPieces(_noticeLayer, s, false);
             SceneStillLayers(_noticeLayer, s, true);
-            EventHeader(_noticeLayer, notice.title, SceneLines(notice.lines.Take(10)), null);
+            EventHeader(_noticeLayer, notice.title, SceneLines(notice.lines.Take(10)), null, 560f);
             DebugNoticeSheet = new Rect(884f, 150f, 858f, 836f);
             DebugNoticeSceneId = id;
             int id0 = notice.id;

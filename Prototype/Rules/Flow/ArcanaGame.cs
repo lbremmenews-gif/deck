@@ -250,6 +250,7 @@ namespace Deck.Rules.Flow
             _noticeId++;
             _noticeTitle = title;
             _noticeCard = null;
+            _noticeTiles.Clear();
             _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
             foreach (string s in _noticeLines) Say("compte_rendu", s);
             // le Conseil relit les comptes rendus du chapitre (événements, épreuves) pour en débattre
@@ -1059,7 +1060,7 @@ namespace Deck.Rules.Flow
 
         private void BeginTreasure(string title, string text)
         {
-            if (!_inTreasure) _evLines.Clear();
+            if (!_inTreasure) { _evLines.Clear(); _evTiles.Clear(); }
             _evCard = null;
             _inTreasure = true;
             Phase = FlowPhase.Event;
@@ -1085,7 +1086,7 @@ namespace Deck.Rules.Flow
             _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
             _extraCast = false; _cenePoison = false;
-            _evLines.Clear();
+            _evLines.Clear(); _evTiles.Clear();
             _evCard = null;
             _evBallot = Enumerable.Repeat(-2, N).ToArray();
             if (secret) { _ev = FlowContent.SecretEvent(Chapter); if (EyesOn) EyesFix(_ev); }
@@ -1177,11 +1178,12 @@ namespace Deck.Rules.Flow
                 foreach (ChestResult c in Run.ResolveChest(wishes))
                 {
                     string who = Run.Party[c.Player].Name;
-                    if (c.RelicId == null) _evLines.Add(who + " ne trouve rien à sa taille dans le coffre : " + c.Gold + " pièces à la place.");
+                    if (c.RelicId == null) EventTile(who + " ne trouve rien à sa taille dans le coffre : " + c.Gold + " pièces à la place.",
+                        new TileV { kind = "image", id = "enveloppe_pieces_25", player = c.Player, tag = who, big = c.Gold + " pièces", text = "Rien à sa taille dans le coffre." });
                     else
                     {
                         Relic got = Cat.Relics[c.RelicId];
-                        _evLines.Add(who + (c.Lost ? " perd le tirage au sort et repart avec « " : c.Contested ? " gagne le tirage au sort : « " : " prend « ") + got.Name + " ». " + got.Text);
+                        EventTile(who + (c.Lost ? " perd le tirage au sort et repart avec « " : c.Contested ? " gagne le tirage au sort : « " : " prend « ") + got.Name + " ». " + got.Text, RelicTile(got, who, c.Player));
                     }
                 }
                 FinishEvent(-1);
@@ -1192,7 +1194,7 @@ namespace Deck.Rules.Flow
                 if (it.Kind != IntentKind.PickRelic || p != _insigneFor || _insignes == null || it.a < 0 || it.a >= _insignes.Count) return false;
                 Relic ins = _insignes[it.a];
                 if (!Run.GiveRelic(p, ins.Id)) return false;
-                _evLines.Add(Run.Party[p].Name + " reçoit l'insigne « " + ins.Name + " ». " + ins.Text);
+                EventTile(Run.Party[p].Name + " reçoit l'insigne « " + ins.Name + " ». " + ins.Text, RelicTile(ins, Run.Party[p].Name, p));
                 FinishEvent(-1);
                 return true;
             }
@@ -1263,6 +1265,7 @@ namespace Deck.Rules.Flow
                 foreach (string s in o.Lines)
                     if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
                 _evCard = EventCard(o, r, pub); _evMark = _evLines.Count;
+                BackroomTiles(o);
                 if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
                 if (_ev.Personal || _ev.Doors) { }
                 else if (r.Tie) Narrate("vote_egalite");
@@ -1357,8 +1360,16 @@ namespace Deck.Rules.Flow
         /// </summary>
         private NoticeV EventCard(EventOutcome o, VoteResult r, bool pub)
         {
-            if (_ev == null || _ev.Doors || _ev.Personal) return null;
+            if (_ev == null || _ev.Doors) return null;
             var c = new NoticeV();
+            if (_ev.Personal)
+            {
+                // chacun pour soi : le compte de chaque choix, jamais qui
+                foreach (VoteOption op in _ev.Options) { c.choices.Add(op.Label); c.tally.Add(0); }
+                foreach (int b in _evBallot) if (b >= 0 && b < c.tally.Count) c.tally[b]++;
+                c.verdict = "À chacun de dire ce qu'il a choisi.";
+                return c;
+            }
             bool designate = _ev.Mode == VoteMode.Designate;
             if (pub) for (int i = 0; i < N; i++) c.votes.Add(_evBallot[i] >= 0 ? _evBallot[i] : -1);
             else for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) c.tally.Add(r.Tally[i]);
@@ -1385,11 +1396,13 @@ namespace Deck.Rules.Flow
                 if (StartTreasure()) return;
                 _inTreasure = false;
                 Notice("Le trésor", _evLines);
+                Tiles(_evTiles.Select(kv => kv.Value).ToArray());
                 if (_thenHotel) AfterGuardian(); else BackToMap();
                 return;
             }
             Notice(_ev.Name, _evLines);
-            if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); _noticeCard = _evCard; }
+            if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); TilesToGifts(_evCard); _noticeCard = _evCard; }
+            else Tiles(_evTiles.Select(kv => kv.Value).ToArray());
             _evCard = null;
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
@@ -1981,6 +1994,7 @@ namespace Deck.Rules.Flow
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
+            v.notice.tiles = _noticeTiles.Select(t => t.Copy()).ToList();
             if (_noticeCard != null)
             {
                 NoticeV c = _noticeCard, n = v.notice;

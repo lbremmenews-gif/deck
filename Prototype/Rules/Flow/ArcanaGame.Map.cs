@@ -955,6 +955,7 @@ namespace Deck.Rules.Flow
             told.Add("Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.");
             if (burnt) told.Add(FichesBurnt);
             Notice("La Révélation", told.ToArray());
+            RevelationTiles(was, burst, trophy.Count > 0 ? tr : null, burnt);
             Narrate("revelation_vaincue");
             StartReward(false, -1, null, false, true);
             return true;

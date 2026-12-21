@@ -56,14 +56,13 @@ namespace Deck.UI
             int shown = 0;
             foreach (string l in rest)
             {
-                if (shown >= 3 || y + 30f > 992f) break;
+                if (shown >= 3 || y + 34f > 985f) break;
                 TextMeshProUGUI lt = Txt(_noticeLayer, l, 25, UiKit.Cream, false, TextAlignmentOptions.Center);
-                lt.fontStyle = FontStyles.Italic;
                 lt.textWrappingMode = TextWrappingModes.Normal;
                 lt.enableAutoSizing = true; lt.fontSizeMin = 15; lt.fontSizeMax = 25;
                 lt.raycastTarget = false;
-                Place(lt.rectTransform, 960, y + 30f, 1320, 52);
-                y += 56f; shown++;
+                Place(lt.rectTransform, 960, y + 34f, 1240, 58);
+                y += 70f; shown++;
             }
             DebugNoticeSheet = new Rect(300f, 140f, 1320f, Mathf.Max(100f, y - 140f));
             DebugReportFocus = designate ? n.focus : -2; DebugReportStamp = n.stamp ?? ""; DebugReportGifts = n.gifts.Count; DebugReportWinner = designate ? -2 : n.winner;

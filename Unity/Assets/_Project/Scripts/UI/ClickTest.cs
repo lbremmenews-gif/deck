@@ -1924,6 +1924,11 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2.6f); Settle(); yield return new WaitForSecondsRealtime(0.4f);
             Check(game.Phase != Deck.Rules.Flow.FlowPhase.Fair && game.RingHolder == me && game.FairPacts == 1 && View(me).flow.gold >= goldC && View(me).flow.gold < goldC + 250,
                 "l'anneau est à mon doigt, pas de 250 pièces, la fête est finie (porteur " + game.RingHolder + ", phase " + game.Phase + ")");
+            // le résultat de la fête, en vignettes (Loïc, 21 décembre : « tout collé, tout serré… rends ça beau ») ; puis les autres avis du même genre
+            var endFair = View(me).flow.notice;
+            Check(endFair.title == "La Fête foraine" && endFair.tiles.Count == 3, "le résultat de la fête a trois vignettes : le champion, son prix, le Gros Lot (" + endFair.tiles.Count + ")");
+            yield return AvisEnVignettes(endFair, "unity_avis_foire.png");
+            foreach (var kv in AvisEssais(me, other)) yield return AvisEnVignettes(kv.Value, kv.Key);
             Screen.DebugDismissNotice();
             // sur la grande carte : le bouton ALLUMER, puis un seul clic de direction fait partir la table
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && v.flow.grid.canRing, 4000);
@@ -1938,6 +1943,43 @@ namespace Deck.UI
             Check(!game.Apply(Deck.Rules.Flow.FlowIntent.Of(other, Deck.Rules.Flow.IntentKind.MapMove, dir0)) && game.Apply(Deck.Rules.Flow.FlowIntent.Of(me, Deck.Rules.Flow.IntentKind.MapMove, dir0))
                 && game.Grid.TotalSteps == steps0 + 1 && game.RingLeft == 4, "le voisin ne vote plus ; ma seule direction fait partir la table, il reste 4 routes (" + game.RingLeft + ")");
             _c.botsForOtherSeats = botsFo; Deck.Authority.ArcanaAuthority.GrandMapMode = grandFo; game.Fair.Fixed = fixedFo;
+        }
+
+        /// <summary>Un avis montré et photographié (../avis/) : ses vignettes sont là, et leur écriture reste lisible.</summary>
+        private IEnumerator AvisEnVignettes(Deck.Rules.Flow.NoticeV n, string file)
+        {
+            Screen.DebugShowNotice(n); yield return new WaitForSecondsRealtime(0.4f);
+            Check(n.HasCard || (Screen.DebugTiles == n.tiles.Count && Screen.DebugTileText >= 16f), "avis « " + n.title + " » : " + Screen.DebugTiles + " vignettes, écriture " + Screen.DebugTileText.ToString("0"));
+            yield return Shot("../avis/" + file);
+        }
+
+        /// <summary>Un exemple de chaque avis en vignettes, avec les textes les plus longs vus en partie.</summary>
+        private static Dictionary<string, Deck.Rules.Flow.NoticeV> AvisEssais(int me, int other)
+        {
+            Deck.Rules.Flow.TileV T(string kind, string id, int player, string tag, string big, string text) => new Deck.Rules.Flow.TileV { kind = kind, id = id, player = player, tag = tag, big = big, text = text };
+            Deck.Rules.Flow.NoticeV N(string title, params Deck.Rules.Flow.TileV[] tiles) => new Deck.Rules.Flow.NoticeV { id = 1, title = title, tiles = tiles.ToList() };
+            return new Dictionary<string, Deck.Rules.Flow.NoticeV>
+            {
+                { "unity_avis_revelation.png", N("La Révélation",
+                    T("heros", "", other, "Délivré", "Le Crapaud", "Il revient avec son jeu du premier jour."),
+                    T("relique", "diable_par_la_queue", -1, "Pour chaque vainqueur", "Le Diable par la Queue", "+1 énergie à chaque tour."),
+                    T("image", "oeil_perdu", -1, "Melchisédech", "Un œil en moins", "Il n'aura pas L'Œil qui réveille au combat final."),
+                    T("image", "oeil_pret", -1, "Mais…", "Il est encore là", "Melchisédech est entré dans l'un de vous."),
+                    T("image", "fiche_mention", -1, "La Taupe", "Fiches brûlées", "Elles parlaient de l'ancien possédé.")) },
+                { "unity_avis_porte.png", N("Derrière la Porte",
+                    T("carte", "atout_braise", 0, "Le Rat", "La Braise", "7 dégâts à TOUS les anges, puis elle passe à l'allié choisi. Chacun peut la jouer une fois par tour. En fin de tour, celui qui la tient perd 7 PV."),
+                    T("carte", "bouc", 1, "Le Crapaud", "Le Bouc émissaire", "L'allié choisi gagne 14 Armure. Ce tour, il encaisse tous les coups des anges à la place de toute la table."),
+                    T("carte", "signal", 2, "Le Hibou", "Le Signal", "Pose sur un ange 4 de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue."),
+                    T("carte", "bouc", 3, "Le Serpent", "Le Bouc émissaire", "L'allié choisi gagne 14 Armure.")) },
+                { "unity_avis_backrooms.png", N("Les Backrooms",
+                    T("image", "porte_neon", -1, "La porte au néon", "Le Rat et Le Crapaud", "Ils se retrouvent et boivent : 10 PV chacun."),
+                    T("image", "porte_entrouverte", -1, "La porte entrouverte", "Le Hibou", "Perdu tout seul : « Déjà-vu » pendant 3 combats."),
+                    T("image", "porte_sortie", -1, "La porte SORTIE", "Le Serpent", "Perdu tout seul : « Déjà-vu » pendant 3 combats.")) },
+                { "unity_avis_tresor.png", N("Le trésor", Enumerable.Range(0, 8).Select(i => T("relique", "diable_par_la_queue", i % 4, "Le Crapaud", "La Vertèbre de Secours", "Au début de ton tour, si tu es à la moitié de tes PV ou moins, gagne 6 Armure.")).ToArray()) },
+                { "unity_avis_conclave.png", new Deck.Rules.Flow.NoticeV { id = 1, title = "Le Conclave", votes = new List<int> { 3, 3, -1, 1 }, focus = 3, stamp = "CHEF", verdict = "Fumée blanche : Le Serpent remplace Le Hibou." } },
+                { "unity_avis_lignes.png", new Deck.Rules.Flow.NoticeV { id = 1, title = "Le Tronc", lines = new List<string> { "Dans le tronc : 6 pains (il en fallait 6).", "Le pain est partagé : chacun récupère 12 PV.",
+                    "Les plus généreux : Le Crapaud, Le Hibou, Le Serpent. Un bon pour la Taupe.", "Chacun a vu la patte de son voisin de gauche. À lui de dire ce qu'il a vu." } } },
+            };
         }
 
         private static readonly string[] Foire2Art =

@@ -654,7 +654,24 @@ namespace Deck.Rules.Flow
         public string verdict = "";                    // une phrase courte, en grand
         public List<GiftV> gifts = new List<GiftV>();  // ce que chacun reçoit, en petites cartes
         public List<string> rest = new List<string>(); // ce qui reste à dire, en peu de mots
+        // Les vignettes d'un avis ordinaire (ArcanaGame.Tiles.cs) : un dessin, un titre, une phrase courte, à la place du pavé de lignes.
+        public List<TileV> tiles = new List<TileV>();
         public bool HasCard => votes.Count > 0 || tally.Count > 0 || focus >= 0 || gifts.Count > 0 || verdict.Length > 0;
+    }
+
+    /// Une vignette d'un avis : un dessin, une étiquette, un titre de quelques mots, une phrase courte.
+    [Serializable]
+    public sealed class TileV
+    {
+        public string kind = "";   // "heros" (la carte du joueur), "relique", "carte", "image" (un dessin de Resources/Ui)
+        public string id = "";
+        public int player = -1;
+        public string tag = "";
+        public string big = "";
+        public string text = "";
+        public string badge = "";  // un petit dessin accroché au coin (la médaille du champion)
+        public int have, goal;     // une jauge « 24 / 28 » sous le titre (goal 0 : pas de jauge)
+        public TileV Copy() => new TileV { kind = kind, id = id, player = player, tag = tag, big = big, text = text, badge = badge, have = have, goal = goal };
     }
 
     /// Un cadeau d'un compte rendu : une relique, une carte (l'Opprobre), des pièces.

@@ -81,7 +81,7 @@ namespace Deck.UI
             SceneLayers(s, true);
             string mine = g.privateLine ?? "";
             List<string> said = g.lines.Where(l => l != mine).ToList();
-            float y = EventHeader(_phase, ChristTitle, string.Join("\n", said), null);
+            float y = EventHeader(_phase, ChristTitle, string.Join("\n", said), null, 230f);
             if (mine.Length > 0)
             {
                 y = RuleBox(_phase, mine, y, "TOI SEUL, PAR LA LUCARNE");
