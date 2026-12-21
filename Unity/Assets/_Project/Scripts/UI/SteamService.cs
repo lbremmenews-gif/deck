@@ -301,7 +301,7 @@ namespace Deck.UI
                     if (a.key == "coup_du_siecle") Unlock("COUP_DU_SIECLE");
                     if (a.key == "moulin") Unlock("MOULIN");
                 }
-            if (Profile.Pages >= Deck.Rules.Arcana.ArcanaPages.Count) Unlock("TOUTES_PAGES");
+            if (Profile.EarnedPages >= Deck.Rules.Arcana.ArcanaPages.Count) Unlock("TOUTES_PAGES");
             if (won && !string.IsNullOrEmpty(f.classId)) WinWith(f.classId);
         }
 
