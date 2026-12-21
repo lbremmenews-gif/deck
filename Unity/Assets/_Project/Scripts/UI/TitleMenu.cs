@@ -196,7 +196,7 @@ namespace Deck.UI
             _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _wordLines.Clear(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
+            _words.Clear(); _wordLines.Clear(); _climbers.Clear(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -448,6 +448,43 @@ namespace Deck.UI
                 }
             }
             Image eye = Img(pic, "picto_oeil", "Œil"); Local(eye.rectTransform, b.x, b.y - 38, 46, 30);
+            // le petit héros qui grimpe de chapitre en chapitre quand on survole le panneau (polir, 21 décembre)
+            Texture2D hero = _art != null ? (_cls == "crapaud" ? _art.crapaud : _cls == "hibou" ? _art.hibou : _cls == "serpent" ? _art.serpent : _art.rat) : null;
+            if (hero != null)
+            {
+                RectTransform tok = UiKit.Rect("Petit héros qui monte", pic);
+                Local(tok, a.x, a.y - 30f, 30, 46);
+                Image sh = Img(tok, null, "Ombre"); sh.color = new Color(0.03f, 0.02f, 0.01f, 0.25f); Local(sh.rectTransform, 2, 3, 30, 46);
+                RawImage card = Raw(tok, "Carte", hero); Stretch(card.rectTransform);
+                _climbers.Add((tok, a, b, n, _climbers.Count));
+            }
+        }
+
+        private readonly List<(RectTransform tok, Vector2 a, Vector2 b, int n, int panel)> _climbers = new List<(RectTransform, Vector2, Vector2, int, int)>();
+        private float _climbAt; private int _climbHover = -1;
+
+        /// <summary>Panneau survolé : son petit héros saute de rond en rond (0,32 s par saut) jusqu'à l'œil, attend, et recommence ;
+        /// les autres attendent sur le premier rond.</summary>
+        private void TickClimbers(int hover)
+        {
+            foreach (var c in _climbers)
+            {
+                if (c.tok == null) continue;
+                Vector2 pos = c.a;
+                float lift = 0f;
+                if (c.panel == hover && c.n > 1)
+                {
+                    float hop = 0.32f, cycle = hop * (c.n - 1) + 0.9f;
+                    float t = Mathf.Repeat(Time.time - _climbAt, cycle);
+                    int k = Mathf.Min(c.n - 2, Mathf.FloorToInt(t / hop));
+                    float f = t >= hop * (c.n - 1) ? 1f : (t - k * hop) / hop;
+                    if (t >= hop * (c.n - 1)) k = c.n - 2;
+                    Vector2 p0 = Vector2.Lerp(c.a, c.b, k / (float)(c.n - 1)), p1 = Vector2.Lerp(c.a, c.b, (k + 1) / (float)(c.n - 1));
+                    pos = Vector2.Lerp(p0, p1, f);
+                    lift = Mathf.Sin(Mathf.PI * f) * 22f;
+                }
+                c.tok.anchoredPosition = new Vector2(pos.x, -(pos.y - 30f - lift));
+            }
         }
 
         private void BackTab()
@@ -978,6 +1015,9 @@ namespace Deck.UI
                             if (s != null) { p.im.sprite = s; p.im.rectTransform.sizeDelta = on ? new Vector2(424, 664) : new Vector2(400, 640); }
                         }
                     }
+                    if (hover >= 0 && hover != _climbHover) _climbAt = Time.time;
+                    _climbHover = hover;
+                    TickClimbers(hover);
                     if (click && hover >= 0) ChoosePanel(hover);
                     if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame)) { _hoverPanel = -2; _kbPanel = 1 - Mathf.Max(0, _kbPanel); }
                     if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) ChoosePanel(Mathf.Max(0, hover >= 0 ? hover : _kbPanel));
