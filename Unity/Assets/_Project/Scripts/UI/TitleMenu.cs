@@ -1466,7 +1466,7 @@ namespace Deck.UI
             {
                 Image b = Img(_page, null, "Ligne barrée"); b.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.92f);
                 PlaceTL(b.rectTransform, x, y, w, 20f);
-                b.rectTransform.localEulerAngles = new Vector3(0, 0, rot);
+                // droites (revue PC 32 : penchées d'un demi-degré, elles s'affichaient en marches d'escalier)
             }
             Head("SA FAÇON DE JOUER", 470f);
             float[] ws = { 0.74f, 0.52f, 0.66f };
@@ -1487,8 +1487,10 @@ namespace Deck.UI
             st.rectTransform.localEulerAngles = new Vector3(0, 0, 7f);
             TextMeshProUGUI sw = Txt(st.rectTransform, "CLASSÉ SECRET", 26, UiKit.Red, true, TextAlignmentOptions.Center, 3);
             sw.rectTransform.anchorMin = sw.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            sw.rectTransform.sizeDelta = new Vector2(240f, 56f); sw.rectTransform.anchoredPosition = Vector2.zero;
-            sw.enableAutoSizing = true; sw.fontSizeMin = 14; sw.fontSizeMax = 26;
+            // revue PC 32 : le T de SECRET touchait le filet droit et le mot penchait à droite : plus petit, centré dans le cadre intérieur
+            sw.characterSpacing = 1f; sw.margin = Vector4.zero;
+            sw.rectTransform.sizeDelta = new Vector2(196f, 48f); sw.rectTransform.anchoredPosition = new Vector2(-6f, 0f);
+            sw.enableAutoSizing = true; sw.fontSizeMin = 12; sw.fontSizeMax = 21;
         }
 
         private void DrawLockedHero()
