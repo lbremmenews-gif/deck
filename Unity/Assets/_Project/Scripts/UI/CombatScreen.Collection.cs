@@ -180,7 +180,7 @@ namespace Deck.UI
                 // une petite flèche d'encre en bas : il y a encore à voir. Polir (21 décembre) : elle respire doucement, s'efface quand on
                 // est arrivé en bas, et un clic dessus fait descendre d'une page
                 RectTransform more = UiKit.Rect("Flèche : encore à voir", _colLayer);
-                Place(more, 949, 1054, 64, 44);
+                Place(more, 1872, 1050, 64, 44); // revue 36 (lexique) : au milieu, entre les deux colonnes, elle touchait « Voix » ; dans la marge de droite, hors du texte (x 76 à 1836)
                 Image hit = Img(more, "__aucun", "Zone de clic"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f);
                 hit.canvasRenderer.cullTransparentMesh = false; UiKit.Stretch(hit.rectTransform);
                 InkStrokeLocal(more, -11f, 0f, 30, 5, 35f); // revue PC 31 : même hauteur, les bouts du bas se rejoignent (un vrai V)
