@@ -23,7 +23,7 @@ namespace Deck.UI
         public event Action<bool, string> SoloChosen;
         public event Action CreateTable, JoinTable;
 
-        private enum Page { Title, Mode, Table, Hero, Settings, Discord, Cover, Notes, Credits }
+        private enum Page { Title, Mode, Table, Hero, Settings, Discord, Cover, Notes, Credits, Cheats }
 
         private GreyboxArt _art;
         private Camera _cam;
@@ -72,8 +72,13 @@ namespace Deck.UI
         public int DebugThumbs, DebugLockedThumbs;
         public bool DebugShownLocked;
         public string DebugShownClass => _shownCls;
-        private static readonly string[] TitleWords = { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", "RÉGLAGES", "QUITTER" };
-        private static readonly float[] TitleY = { 620f, 682f, 744f, 806f, 868f };
+        private const string CheatWord = "CODES DE TRICHE";
+        /// <summary>Les choix de l'accueil ; QUITTER toujours en dernier (TitleMenu.Tear.cs). « CODES DE TRICHE » n'est là que si CheatMenu, et pas à la
+        /// hauteur de RÉGLAGES : ses deux yeux toucheraient l'enseigne HOTEL.</summary>
+        private static readonly string[] TitleWords = CheatMenu
+            ? new[] { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", CheatWord, "RÉGLAGES", "QUITTER" }
+            : new[] { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", "RÉGLAGES", "QUITTER" };
+        private static readonly float[] TitleY = { 558f, 620f, 682f, 744f, 806f, 868f };
         private static readonly Color Veil = new Color(0.114f, 0.102f, 0.137f, 0.7f);
         private static readonly Color HpRed = UiKit.Hex(0xe8573f);
 
@@ -209,7 +214,7 @@ namespace Deck.UI
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
             SyncBook(p);
-            _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord || p == Page.Notes || p == Page.Credits);
+            _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord || p == Page.Notes || p == Page.Credits || p == Page.Cheats);
             _lavisA.enabled = p == Page.Hero;
             _lavisB.enabled = false;
             switch (p)
@@ -227,6 +232,7 @@ namespace Deck.UI
                 case Page.Discord: DrawDiscord(); break;
                 case Page.Notes: DrawNotes(); break;
                 case Page.Credits: DrawCredits(); break;
+                case Page.Cheats: DrawCheats(); break;
             }
             SyncNameHolder(p);
         }
@@ -836,18 +842,19 @@ namespace Deck.UI
         private void Activate(int i)
         {
             Sfx.Play("clic");
-            switch (i)
+            switch (TitleWords[i])
             {
-                case 0:
+                case "JOUER SEUL":
                     _table = false;
                     // La grande carte (refonte du 8 décembre) : plus de partie courte ni de chapitres, on choisit tout de suite son personnage.
                     if (GrandMapGame) { _full = true; _picked = false; _shownCls = _cls; _peek = null; Show(Page.Hero); }
                     else Show(Page.Mode);
                     break;
-                case 1: Show(Page.Table); break;
-                case 2: OpenCollection(); break;
-                case 3: Show(Page.Settings); break;
-                case 4: Application.Quit(); break;
+                case "JOUER À PLUSIEURS": Show(Page.Table); break;
+                case "COLLECTION": OpenCollection(); break;
+                case CheatWord: Show(Page.Cheats); break;
+                case "RÉGLAGES": Show(Page.Settings); break;
+                case "QUITTER": Application.Quit(); break;
             }
         }
 
@@ -1113,7 +1120,7 @@ namespace Deck.UI
                     break;
                 }
             }
-            if (_current == Page.Notes) TickNotes(m, kb); else if (_current == Page.Discord || _current == Page.Settings || _current == Page.Credits) TickSheet();
+            if (_current == Page.Notes) TickNotes(m, kb); else if (_current == Page.Discord || _current == Page.Settings || _current == Page.Credits || _current == Page.Cheats) TickSheet();
             if (_current == Page.Discord && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseDiscord();
             else if (_current == Page.Notes && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseNotes();
             // Lavis : fondu de 0,25 s quand on change de héros.
@@ -1436,6 +1443,7 @@ namespace Deck.UI
                 _collection.CloseCollection();
                 yield return new WaitForSecondsRealtime(0.3f);
             }
+            yield return CheatShots(dir);
             Application.Quit(0);
         }
 
