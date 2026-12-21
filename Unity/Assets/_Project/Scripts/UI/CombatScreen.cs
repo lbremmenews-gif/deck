@@ -2574,6 +2574,7 @@ namespace Deck.UI
             TickTips(now);
             TickInkOpen(now); // au-dessus des bulles, le temps de s'ouvrir
             TickIncoming(); // les coups attendus suivent ma carte (CombatScreen.Incoming.cs)
+            TickKeyHint(); // « touche 3 » au-dessus de la carte survolée (CombatScreen.KeyHint.cs)
             TickTurnBanner();
             TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
