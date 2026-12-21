@@ -157,6 +157,7 @@ namespace Deck.UI
             SyncFootCards();
             BuildSnail(host); // l'escargot des marges sur l'horizon de la page de gauche (TitleMenu.Snail.cs)
             BuildFly(host);   // la mouche qui tourne autour de l'œil quand la souris dort (TitleMenu.Fly.cs)
+            BuildHotelSign(host); // le E de l'enseigne HOTEL qui se rallume en grésillant (TitleMenu.HotelSign.cs)
         }
 
         /// <summary>Pose au pied de l'échelle une carte par héros jouable sur cette machine ; refait la rangée quand un héros vient d'être débloqué.</summary>
@@ -973,6 +974,7 @@ namespace Deck.UI
                     if (_footCards[i].rt != null) _footCards[i].rt.anchoredPosition = new Vector2(_footCards[i].x, -_footCards[i].y + up);
                 }
                 TickSnail(pm, click);
+                TickHotelSign(pm, click);
             }
             foreach (var f in _flips)
                 if (f.mat != null) f.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(Time.time, -1f, f.idle));
