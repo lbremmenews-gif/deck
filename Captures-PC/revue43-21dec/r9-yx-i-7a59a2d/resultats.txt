@@ -1,0 +1,94 @@
+[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot I : les 26 dessins (médaillons, signes, coups) se chargent
+[CLIC] OK     lot I : un combat avec au moins deux anges
+[CLIC] OK     chaque intention a sa zone de survol (3 pour 3 intentions)
+[CLIC] OK     chaque intention a un titre et une phrase écrits par les règles (sans phrase : 0)
+[CLIC] intention de Chérubin Affamé : « Attaque sur toute la table » Chérubin Affamé va frapper tous les héros : 3 dégâts chacun. L'Armure encaisse d'abord.
+[CLIC] intention de Chérubin Affamé : « Attaque sur toute la table » Chérubin Affamé va frapper tous les héros : 3 dégâts chacun. L'Armure encaisse d'abord.
+[CLIC] intention de Choriste : « Attaque sur toute la table » Choriste va frapper tous les héros : 2 dégâts chacun. L'Armure encaisse d'abord.
+[CLIC] OK     la souris sur une intention ouvre sa bulle (« Attaque sur toute la table » : Choriste va frapper tous les héros : 2 dégâts chacun. L'Armure encaisse d'abord.)
+[CLIC] OK     l'avis « Atout piégé » s'affiche (bande de 1180 x 100 à y 122)
+[CLIC] OK     la bande « Atout piégé » s'arrête au-dessus des bulles des anges (bas 222, bulles à 247)
+[CLIC] OK     Les Vases communicants : Le Rat à terre n'est pas proposé (cibles : 1, 3)
+[CLIC] OK     « coeur » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » sur Le Crapaud : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » sur Le Hibou : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » sur Le Serpent : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « coeur » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « coeur » : la souris sur le jeton du héros ouvre une bulle
+[CLIC] OK     « miroir » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « miroir » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « miroir » : la souris sur le jeton du héros ouvre une bulle
+[CLIC] OK     « regard » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « regard » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « regard » : la souris sur le jeton du héros ouvre une bulle
+[CLIC] OK     « echo » sur Le Rat : 3 médaillon(s) pour 3 ange(s), 3 jeton(s), 0 sur la carte d'un voisin
+[CLIC] OK     « echo » : la souris sur le médaillon de l'ange ouvre une bulle
+[CLIC] OK     « echo » : la souris sur le jeton du héros ouvre une bulle
+[CLIC] OK     en partie : echo:Voix sans Bouche→Le Hibou (1 médaillon(s), 1 jeton(s), 0 sur un voisin) ; bulle : « L'écho de Voix sans Bouche » Le Hibou a porté le plus gros coup de ce tour à Voix sans Bouche (5) : la moitié reviendra sur Le Hibou à la fin du tour, soit 2 dégâts. Un coup plus gros prend sa place.
+[CLIC] (pas d'Amoureux avec son préféré dans ces 8 parties)
+[CLIC] OK     le coup « L'Index » a son dessin (picto_index) au lieu d'un « ? » ; dessins à l'écran : picto_index
+[CLIC] OK     le Hibou voit l'intention cachée (1 avec le petit œil ; dessins : picto_flamme, picto_oeil)
+[CLIC] OK     un autre héros ne voit qu'un « ? » (dessins : picto_flamme, picto_inconnu)
+[CLIC] OK     lot YX : les 16 dessins des yeux se chargent
+[CLIC] OK     lot YX : les trois cartes des yeux du combat final ont leur illustration
+[CLIC] OK     lot YX : La Cène a son lieu (Resources/Scenes/scene_cene)
+[CLIC] OK     lot YX : la partie sur la grande carte joue les trois yeux (eyesOn True, 3 yeux publics, page noire True, Dîme max 0)
+[CLIC] OK     lot YX : la barre du haut montre les trois yeux ouverts, à la place de la Dîme (« ouvert,ouvert,ouvert »)
+[CLIC] OK     lot YX : au bas de la carte, « Déplacer la Porte » part d'un clic et se clique (bouton « pret »)
+[CLIC] OK     lot YX : au bas de la carte, 6 coups, l'Œil qui piège en premier, la Porte en dernier (« L'Œil qui piège », 6 coups)
+[CLIC] lot YX : l'Œil qui piège n'a pas de case à viser ici (pas de capture)
+[CLIC] OK     lot YX : l'onglet sombre ouvre la page noire des yeux, sans carte d'objectif (ouverte True, objectif «  »)
+[CLIC] OK     lot YX : sur la carte, la page noire dit « Déplacer la Porte » prêt (« pret »)
+[CLIC] OK     lot YX : sur la carte, la page noire dit les deux yeux de combat en réserve et l'Œil qui piège « reserve » (« reserve,reserve,reserve »)
+[CLIC] OK     lot YX : la table à 2 pas de la Porte, le Murmure souffle de la déplacer (« La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois. », œil soufflé 3)
+[CLIC] OK     lot YX : le bouton « Déplacer la Porte » porte l'anneau rouge du Murmure (« pret,souffle »)
+[CLIC] OK     lot YX : la page noire montre la Porte prête, cerclée par le Murmure (« pret », soufflé 3)
+[CLIC] OK     lot YX : un autre joueur lit en bas « le possédé peut encore déplacer la Porte » et voit la petite porte en haut (« encore », « encore »)
+[CLIC] OK     lot YX : un clic sur « Déplacer la Porte » la fait partir plus loin (bouton à (1695.00, 972.00), 2 pas → 5)
+[CLIC] OK     lot YX : toute la table lit « La Porte a changé de place » en 3 lignes, sans le nom du possédé
+[CLIC] OK     lot YX : la Porte déplacée demande son film (« porte_serpent-crapaud-rat-hibou », fichier présent : True)
+[CLIC] OK     lot YX : après l'avis (le Chef de l'étage relit la boule), la table revient au vote de direction (phase 20)
+[CLIC] OK     lot YX : le bouton du possédé dit maintenant « fait » (« fait »)
+[CLIC] OK     lot YX : pour la table, la ligne du bas et la petite porte du haut sont barrées (« fait », « fait »)
+[CLIC] OK     lot YX : La Cène se joue dans son lieu (« cene »)
+[CLIC] OK     lot YX : La Cène n'a ni « Rien à déclarer » ni carte « Personne » (4 noms, carte blanche à (-999.00, -999.00))
+[CLIC] OK     lot YX : seul le possédé a le bouton « Empoisonner mon pain »
+[CLIC] OK     lot YX : un clic sur « Empoisonner mon pain » l'empoisonne (bouton à (590.00, 978.00))
+[CLIC] OK     lot YX : tout le monde tend son pain, La Cène se termine (phase 20)
+[CLIC] OK     lot YX : en combat, la page noire dit les deux yeux de combat prêts (« pret,pret,reserve », murmure «  », œil soufflé -1)
+[CLIC] OK     lot YX : un clic sur l'œil ferme la page noire pour viser
+[CLIC] OK     lot YX : l'Œil qui frappe s'ouvre sur Le Rat (tour visé 1, tour 1)
+[CLIC] OK     lot YX : l'œil rouge s'ouvre sur la carte visée, avec son bandeau (« L'ŒIL QUI FRAPPE | L'Œil qui frappe s'ouvre sur Le Rat : ce tour-ci, les anges lui font double dégâts. Quelqu'un, à cette table, l'a voulu. »)
+[CLIC] OK     lot YX : sous la carte visée, la pastille VISÉ (« VISÉ 100 »)
+[CLIC] OK     lot YX : dans la barre du haut, l'Œil qui frappe est maintenant fermé (« ferme,ouvert,ouvert »)
+[CLIC] OK     lot YX : un autre joueur voit aussi l'œil fermé, sans page noire (« ferme,ouvert,ouvert »)
+[CLIC] OK     lot YX : l'Œil qui réveille rend des PV à L'Amoureux (151 → 227)
+[CLIC] OK     lot YX : l'œil d'or s'ouvre sur l'ange, avec son bandeau (« L'ŒIL QUI RÉVEILLE | L'Œil qui réveille s'ouvre sur L'Amoureux : il regagne 76 PV. Quelqu'un, à cette table, l'a voulu. »)
+[CLIC] OK     lot YX : les deux yeux de combat sont fermés dans la barre du haut (« ferme,ferme,ouvert »)
+[CLIC] OK     lot R9 : un combat arrive
+[CLIC] OK     lot R9 : la planche « rayon » se joue
+[CLIC] OK     lot R9 : la planche « tracteur » se joue
+[CLIC] OK     lot R9 : la planche « signal » se joue
+[CLIC] OK     lot R9 : la planche « sonde » se joue
+[CLIC] OK     lot R9 : la planche « implant » se joue
+[CLIC] OK     lot R9 : jouer « Rayon Laser » dessine son coup (3 planche(s))
+[CLIC] OK     lot R9 : jouer « Rayon Tracteur » dessine son coup (1 planche(s))
+[CLIC] OK     lot R9 : jouer « Le Signal » dessine son coup (5 planche(s))
+[CLIC] OK     lot R9 : jouer « La Sonde » dessine son coup (1 planche(s))
+[CLIC] OK     lot R9 : jouer « Le Membre Neuf » dessine son coup (1 planche(s))
+[CLIC] OK     lot R9 : FIN DU TOUR finit mon tour
+[CLIC] OK     lot R9 : un double clic ne le reprend pas
+[CLIC] OK     lot R9 : le bouton propose de le reprendre (« REPRENDRE MON TOUR »)
+[CLIC] OK     lot R9 : la touche E ne reprend pas le tour
+[CLIC] OK     lot R9 : un clic le reprend (« FIN DU TOUR 1 »)
+[CLIC] OK     lot R9 : une partie arrive au combat final
+[CLIC] OK     lot R9 : Melchisédech a posé des cartes (2)
+[CLIC] OK     lot R9 : toutes ses cartes posées se voient (5 à l'écran pour 5)
+[CLIC] son : 133 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle, boss_echelle, fin_restes, fin_melchisedech, elite, carte_jardin, evenement, melchisedech] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots R9,YX,I) : 83 OK, 0 échecs
