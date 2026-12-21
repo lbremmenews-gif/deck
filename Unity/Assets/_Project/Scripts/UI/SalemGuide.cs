@@ -240,6 +240,7 @@ namespace Deck.UI
             ink.raycastTarget = true; // un clic sur la bulle ne traverse pas vers l'écran dessous
             Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
             Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
+            BilletLook(art, shadow, ink, paper, stripe, paperX, bw - paperX, h);
 
             TextMeshProUGUI name = Label(root, art, "SALEM", 20f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
             name.characterSpacing = 6f;
@@ -305,6 +306,7 @@ namespace Deck.UI
             ink.raycastTarget = true; // un clic sur la bande ne traverse pas vers l'écran dessous
             Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
             Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
+            BilletLook(art, shadow, ink, paper, stripe, paperX, bw - paperX, h);
 
             float nameX = paperX + (tip.catIn ? 70f : 30f), textX = nameX + 96f;
             TextMeshProUGUI name = Label(root, art, "SALEM", 18f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
@@ -435,6 +437,21 @@ namespace Deck.UI
                 Image im = e.GetComponent<Image>();
                 if (im != null && im.sprite != null) im.enabled = i == frame;
             }
+        }
+
+        /// <summary>Polir (21 décembre) : la bulle de Salem prend le billet de papier dessiné (billet_papier, neuf tranches) comme les bulles
+        /// des mots-clés, au lieu de l'aplat crème cerné d'un trait noir ; le liseré rouge devient un trait fin dans la marge.
+        /// Le bord reste là, transparent, pour arrêter les clics. Sans le dessin : l'ancien aplat.</summary>
+        private static void BilletLook(GreyboxArt art, Image shadow, Image ink, Image paper, Image stripe, float x, float w, float h)
+        {
+            Sprite billet = art != null ? art.Ui("billet_papier") : null;
+            if (billet == null) return;
+            shadow.enabled = false;
+            ink.color = new Color(0f, 0f, 0f, 0f);
+            paper.sprite = billet; paper.type = Image.Type.Sliced; paper.color = Color.white;
+            TL(paper.rectTransform, x - 8f, -8f, w + 16f, h + 18f);
+            stripe.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.85f);
+            TL(stripe.rectTransform, x + 10f, 16f, 4f, h - 32f);
         }
 
         private static Image Box(Transform parent, string name, Color c)
