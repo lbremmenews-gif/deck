@@ -39,7 +39,7 @@ namespace Deck.Rules.Flow
             "Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.",
         };
         /// La dernière ligne de l'avis quand il n'y a plus de Conclave et que Napoléon vend la place pour toute la partie (19 décembre).
-        public const string ChiefRulesLife = "Un Conclave par étage, visible de tous, permet de changer de Chef ; un Chef trop lent est remplacé. Au Carole Hotel, Napoléon vend la place pour toute la partie : il n'y a plus de Conclave, et l'acheteur porte son bicorne.";
+        public const string ChiefRulesLife = "Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.";
         /// L'avis tel que cette partie le lit.
         public string[] ChiefRulesNow => Grid != null && Suite.Open && Suite.ForLife
             ? new[] { ChiefRules[0], ChiefRules[1], ChiefRules[2], ChiefRulesLife } : ChiefRules;

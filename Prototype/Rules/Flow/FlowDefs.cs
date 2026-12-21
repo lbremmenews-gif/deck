@@ -701,6 +701,7 @@ namespace Deck.Rules.Flow
         public List<string> seals = new List<string>();
         public List<string> pending = new List<string>();
         public List<string> finalNotes = new List<string>();
+        public List<string> finalShort = new List<string>();   // les mêmes en une ligne chacun (avec eyesOn) : ce que la page noire écrit
         // Les trois yeux (eyesOn) : ce que le possédé peut ouvrir, et le Murmure (ArcanaGame.Eyes.cs).
         // Les anciens champs (dime, objectif, boutique) restent vides.
         public bool eyesOn;

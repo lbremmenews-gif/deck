@@ -2164,7 +2164,7 @@ namespace Deck.Rules.Flow
                 // tentait un achat refusé à l'hôtel et repartait aussitôt, sans rien acheter ni passer au Manchot (vu au Sim le 10 décembre)
                 s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat && !GridOn;
                 if (Run.Objective != null && Phase == FlowPhase.Combat) { s.objectiveName = Run.Objective.Name; s.objectiveText = Run.Objective.Text; }
-                if (EyesOn) { FillEyesSecret(s, seat); s.finalNotes.AddRange(Run.FinalLoadout().Notes); return v; }
+                if (EyesOn) { FillEyesSecret(s, seat); BossLoadout fl = Run.FinalLoadout(); s.finalNotes.AddRange(fl.Notes); s.finalShort.AddRange(fl.Short); return v; }
                 List<PossessedBuy> open = Run.Shop();
                 int idx = 0;
                 foreach (PossessedBuy b in Cat.Buys.Values)

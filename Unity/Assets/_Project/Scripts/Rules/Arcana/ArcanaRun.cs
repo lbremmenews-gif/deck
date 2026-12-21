@@ -273,6 +273,8 @@ namespace Deck.Rules.Arcana
                 bl.Notes.Add(n == 0 ? "Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle."
                     : n == EyeCount ? "Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour."
                     : "Melchisédech ouvre une dernière fois " + (n == 1 ? "le seul œil qui lui reste" : "les deux yeux qui lui restent") + " : " + string.Join(" et ", bl.EyeCards.Select(id => Catalog.BossCards[id].Name)) + ", dans sa main dès le premier tour.");
+                bl.Short.Add(n == 0 ? "Melchisédech n'a plus aucun œil." : n == 1 ? "Un seul œil dans sa main, dès le premier tour."
+                    : (n == EyeCount ? "Ses trois yeux" : "Deux yeux") + " dans sa main, dès le premier tour.");
             }
             if (reign > 0)
             {
@@ -309,6 +311,7 @@ namespace Deck.Rules.Arcana
                 bl.FirstTurnEnergy += b.FezBossEnergy;
                 bl.HpPercent += b.FezBossHpPercent;
                 bl.Notes.Add("Le Fez : les habits ont un chapeau, maintenant. La table l'a posé sur la tête du possédé : " + b.FezBossCards + " cartes « " + Catalog.BossCards[b.FezBossCard].Name + " », " + b.FezBossEnergy + " énergie de plus au premier tour et +" + b.FezBossHpPercent + " % de PV.");
+                bl.Short.Add("Tu portes le Fez : +" + b.FezBossEnergy + " énergie au premier tour et +" + b.FezBossHpPercent + " % de PV.");
             }
             else if (Fez >= 0)
             {
@@ -320,6 +323,7 @@ namespace Deck.Rules.Arcana
                 int n = Party[Possessed].Relics.Count;
                 bl.HpPercent += n * b.FinalRelicHpPercent;
                 bl.Notes.Add("Les reliques de l'hôte rentrent au Paradis (" + n + ") : +" + n * b.FinalRelicHpPercent + " % de PV.");
+                bl.Short.Add((n > 1 ? "Tes " + n + " reliques" : "Ta relique") + " : +" + n * b.FinalRelicHpPercent + " % de PV.");
             }
             if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
             // Les cartes d'hôte (demande de Loïc du 12 décembre) : ce que Melchisédech a pris au héros qui le porte entre dans son jeu.
@@ -327,6 +331,7 @@ namespace Deck.Rules.Arcana
             {
                 bl.HostClass = Party[Possessed].ClassId;
                 bl.Notes.Add("Il porte " + Catalog.Classes[bl.HostClass].Name + " : " + string.Join(" et ", hostCards.Distinct().Select(id => "« " + Catalog.BossCards[id].Name + " »")) + " entrent dans son jeu.");
+                bl.Short.Add("En plus : " + string.Join(" et ", hostCards.Distinct().Select(id => Catalog.BossCards[id].Name)) + ".");
             }
             return bl;
         }

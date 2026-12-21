@@ -85,9 +85,10 @@ namespace Deck.UI
             string stake = TrophyStake();
             F.FlowView f = Flow;
             int pool = f != null && f.grid != null ? f.grid.revealPool : 0;
-            return "Une seule fois, tu combats la table seul, avec ton propre deck"
-                + (pool > 0 ? " et " + pool + " PV" : "") + ". La table joue d'abord, puis toi. "
-                + "Si tu gagnes, la partie est à toi. Si tu perds, tu reviens avec ton jeu du premier jour, "
+            // une idée par paragraphe (Loïc, 21 décembre : plus de texte « tout collé, tout serré »)
+            return "Une seule fois, tu combats la table seul, avec ton propre deck" + (pool > 0 ? " et " + pool + " PV" : "") + "."
+                + "\n\nSi tu gagnes, la partie est à toi."
+                + "\n\nSi tu perds, tu reviens avec ton jeu du premier jour, "
                 + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous.";
         }
 

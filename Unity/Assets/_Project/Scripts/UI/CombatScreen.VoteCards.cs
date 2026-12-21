@@ -218,6 +218,38 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>
+        /// Sous le titre d'un vote qui désigne quelqu'un : le récit en gris et en italique, un petit filet rouge, puis la règle bien droite. Les deux
+        /// se suivaient dans le même pavé en italique (Loïc, 21 décembre : « tous les textes c'est tout collé, tout serré »).
+        /// </summary>
+        private void DesignateText(string story, string rule, float room)
+        {
+            const float x = 524f, w = 872f, top = 158f, gap = 13f;
+            bool both = !string.IsNullOrEmpty(story) && !string.IsNullOrEmpty(rule);
+            TextMeshProUGUI Line(string s, bool italic)
+            {
+                TextMeshProUGUI t = Txt(_phase, KeepTogether(s), 22, italic ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.Top);
+                if (italic) t.fontStyle = FontStyles.Italic;
+                t.textWrappingMode = TextWrappingModes.Normal;
+                return t;
+            }
+            TextMeshProUGUI a = string.IsNullOrEmpty(story) ? null : Line(story, true), b = string.IsNullOrEmpty(rule) ? null : Line(rule, false);
+            float ha = 0f, hb = 0f;
+            for (int size = 22; size >= 14; size--)
+            {
+                if (a != null) { a.fontSize = size - 2; ha = a.GetPreferredValues(a.text, w, 0f).y; }
+                if (b != null) { b.fontSize = size; hb = b.GetPreferredValues(b.text, w, 0f).y; }
+                if (ha + hb + (both ? gap : 0f) <= room) break;
+            }
+            if (a != null) PlaceTL(a.rectTransform, x, top, w, ha + 4f);
+            if (both)
+            {
+                Image line = Img(_phase, "__aucun", "Filet"); line.sprite = null; line.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.7f);
+                Place(line.rectTransform, 960f, top + ha + gap * 0.5f, 64f, 3f);
+            }
+            if (b != null) PlaceTL(b.rectTransform, x, top + ha + (both ? gap : 0f), w, hb + 4f);
+        }
+
         /// <summary>Événement qui désigne un joueur : la carte de l'événement en petit à gauche, puis le même rang de cartes que le tribunal.</summary>
         private void DrawDesignateCards(PlayerView v, F.FlowView f, F.EventV e, string text, string rule, bool open)
         {
@@ -233,9 +265,9 @@ namespace Deck.UI
             // le ruban « vocal ouvert » : au milieu, entre les noms sous les cartes (y 766) et la ligne du bas (y 947) ;
             // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
             if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 842f);
-            string body = text + (string.IsNullOrEmpty(rule) ? "" : " " + rule) + (string.IsNullOrEmpty(e.rules) ? "" : " " + e.rules);
             // dans un lieu, l'enseigne descend jusqu'à y 336 : la phrase a deux lignes de plus et le compte des bulletins s'écrit dans son bas
-            ClueTitle(_phase, e.title, body, "", "", scene ? 128f : 86f);
+            ClueTitle(_phase, e.title, "", "", "");
+            DesignateText(text, string.Join(" ", new[] { rule, e.rules }.Where(x => !string.IsNullOrEmpty(x))), scene ? 134f : 92f);
             SpoilButton(_phase, e);
             BallotLine(e.votedCount, f.playerCount, scene ? 308f : 286f);
             var opts = e.options.Where(o => o.index >= 0).ToDictionary(o => o.index, o => o.allowed);

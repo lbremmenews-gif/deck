@@ -16,6 +16,7 @@ namespace Deck.Rules.Tests
         {
             var bare = new HashSet<string>();
             var seen = new HashSet<string>();
+            var shorts = new HashSet<string>();
             for (ulong seed = 500; seed < 540; seed++)
             {
                 var g = new ArcanaGame(ArcanaContent.Build(), seed, FlowOptions.GrandMap());
@@ -35,6 +36,8 @@ namespace Deck.Rules.Tests
                             if (!ok && g.Phase == FlowPhase.Hotel) g.Apply(FlowIntent.Of(seat, IntentKind.HotelReady));
                         }
                         if (g.Phase == FlowPhase.Combat) continue;
+                        // la page noire du possédé : ce que Melchisédech emporte au dernier combat, en lignes courtes
+                        foreach (string line in g.ViewFor(seat).secret.finalShort) { shorts.Add(line); Assert.True(line.Length <= 62, "dernier combat, ligne trop longue : " + line); }
                         NoticeV n = g.ViewFor(0).notice;
                         if (n == null || n.id == last) continue;
                         last = n.id;
@@ -51,6 +54,7 @@ namespace Deck.Rules.Tests
                         }
                     }
             }
+            Assert.NotEmpty(shorts);
             foreach (string t in new[] { "Le trésor", "Derrière la Porte" }) Assert.Contains(t, seen);
             foreach (string t in new[] { "Le trésor", "Derrière la Porte", "La Révélation", "Les Backrooms", "La Fête foraine", "L'anneau de commandement", "Le Conclave", "La Pilule" }) Assert.DoesNotContain(t, bare);
         }

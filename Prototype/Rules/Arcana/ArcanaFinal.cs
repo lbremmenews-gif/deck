@@ -42,6 +42,8 @@ namespace Deck.Rules.Arcana
         public string HostClass;
         /// D'où viennent les bonus, en clair (pour l'écran du possédé et la révélation finale).
         public List<string> Notes = new List<string>();
+        /// Les mêmes, en une ligne chacun : la page secrète du possédé (Loïc, 21 décembre : « plus concis »).
+        public List<string> Short = new List<string>();
     }
 
     /// Le siège de Melchisédech : un deck, une main, de l'énergie, comme un héros,

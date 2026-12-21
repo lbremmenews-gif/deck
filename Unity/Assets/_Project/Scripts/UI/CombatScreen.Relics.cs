@@ -169,11 +169,16 @@ namespace Deck.UI
         private float RuleBox(Transform parent, string rules, float y, string heading = "LA RÈGLE")
         {
             if (string.IsNullOrEmpty(rules)) return y;
-            const float w = 780f, pad = 18f;
-            TextMeshProUGUI body = Txt(parent, rules, 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            const float w = 780f, pad = 18f, most = 176f;
+            string how = "";
+            if (heading == "LA RÈGLE") rules = RuleRows(rules, out how);
+            TextMeshProUGUI body = Txt(parent, rules, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
-            float th = Mathf.Min(body.GetPreferredValues(rules, w - pad * 2f, 0f).y, 150f);
-            float h = 14f + 26f + 4f + th + 12f;
+            body.paragraphSpacing = 46f;
+            float th = body.GetPreferredValues(rules, w - pad * 2f - 4f, 0f).y;
+            for (int size = 18; size >= 14 && th > most; size--) { body.fontSize = size; th = body.GetPreferredValues(rules, w - pad * 2f - 4f, 0f).y; }
+            th = Mathf.Min(th, most);
+            float h = 14f + 26f + 4f + th + 24f;
             float top = y + 14f;
             Image ink = Img(parent, "__aucun", "La règle (bord)"); ink.sprite = null; ink.color = UiKit.Ink;
             PlaceTL(ink.rectTransform, 920, top, w, h);
@@ -183,10 +188,29 @@ namespace Deck.UI
             PlaceTL(stripe.rectTransform, 922, top + 2f, 6f, h - 4f);
             TextMeshProUGUI title = Txt(parent, heading, 19, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(title.rectTransform, 920 + pad + 4f, top + pad - 4f, w - pad * 2f, 28f);
+            if (how.Length > 0)
+            {
+                TextMeshProUGUI ht = Txt(parent, how, 18, CountGrey, false, TextAlignmentOptions.MidlineRight);
+                ht.fontStyle = FontStyles.Italic;
+                PlaceTL(ht.rectTransform, 920 + pad + 4f, top + pad - 4f, w - pad * 2f - 4f, 28f);
+            }
             body.transform.SetAsLastSibling();
             PlaceTL(body.rectTransform, 920 + pad + 4f, top + pad + 30f, w - pad * 2f - 4f, th + 4f);
-            if (th >= 150f) { body.enableAutoSizing = true; body.fontSizeMin = 14; body.fontSizeMax = 18; }
             return top + h;
+        }
+
+        /// <summary>
+        /// La règle d'un événement, une phrase par ligne avec sa puce (Loïc, 21 décembre : plus de texte « tout collé, tout serré »). Sa première
+        /// phrase, quand elle dit seulement comment on vote (« En secret. », « À patte levée. », « Vote secret. »), sort dans how : elle s'écrit
+        /// à droite du titre. Une règle d'une seule phrase reste telle quelle.
+        /// </summary>
+        public static string RuleRows(string rules, out string how)
+        {
+            how = "";
+            List<string> parts = System.Text.RegularExpressions.Regex.Split(rules.Trim(), "(?<=[.!])\\s+(?=[A-ZÀÂÇÉÈÊÎÔŒ])").Where(p => p.Length > 0).ToList();
+            if (parts.Count > 1 && (parts[0] == "En secret." || parts[0] == "À patte levée." || parts[0] == "Vote secret.")) { how = parts[0].TrimEnd('.').ToLowerInvariant(); parts.RemoveAt(0); }
+            if (parts.Count < 2) return string.Join(" ", parts.Select(KeepTogether));
+            return string.Join("\n", parts.Select(p => "<color=#c2412b>•</color><indent=22>" + KeepTogether(p) + "</indent>"));
         }
 
         /// <summary>Possédé seul : un petit bouton discret sous la grande carte. Personne d'autre ne le voit (canSpoil n'est vrai que chez lui).</summary>
