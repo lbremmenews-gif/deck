@@ -1,0 +1,93 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.172 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.384200 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 5.716100 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4399.
+Total: 1.888900 ms (FindLiveObjects: 0.129100 ms CreateObjectMapping: 0.095000 ms MarkObjects: 1.638800 ms  DeleteObjects: 0.025700 ms)
+
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CINEMATIQUE] fin
+[CLIC] siège 2 (hibou)
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[CINEMATIQUE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0014 (pointe sur 1,5 s 0,0046), fond «  », volume général 1,00
+[CLIC] OK     le repère « vie en entrant » est posé sur la barre du héros entré blessé (1 repère, à 0,66 de la barre)
+[CLIC] OK     sans Forge, le Crapaud a sa petite épée (taille 0, planche « flip_crapaud »)
+[CLIC] OK     Forge 1 : l'épée passe à la taille 1 (affichée : 1, planche « flip_crapaud_forge1 »)
+[CLIC] OK     la carte « L'Épée » de la main prend l'image de la taille 1 (image : « epee_forge1 »)
+[CLIC] OK     le chiffre de la Forge est écrit en pastille sous le Crapaud (« FORGE 1 » ; états à l'écran : « héros 1 : FORGE 1 »)
+[CLIC] OK     le mot de l'épée s'écrit sur la carte quand elle grandit (« L'ÉPÉE GRANDIT », ligne 0, 1 mot(s))
+[CLIC] OK     Forge 6 : l'épée passe à la taille 2 (affichée : 2, planche « flip_crapaud_forge2 »)
+[CLIC] OK     la carte « L'Épée » de la main prend l'image de la taille 2 (image : « epee_forge2 »)
+[CLIC] OK     le chiffre de la Forge est écrit en pastille sous le Crapaud (« FORGE 6 » ; états à l'écran : « héros 1 : FORGE 6 »)
+[CLIC] OK     le mot de l'épée s'écrit sur la carte quand elle grandit (« L'ÉPÉE GRANDIT », ligne 0, 2 mot(s))
+[CLIC] OK     Forge 12 : l'épée passe à la taille 3 (affichée : 3, planche « flip_crapaud_forge3 »)
+[CLIC] OK     la carte « L'Épée » de la main prend l'image de la taille 3 (image : « epee_forge3 »)
+[CLIC] OK     le chiffre de la Forge est écrit en pastille sous le Crapaud (« FORGE 12 » ; états à l'écran : « héros 1 : FORGE 12 »)
+[CLIC] OK     le mot de l'épée s'écrit sur la carte quand elle grandit (« L'ÉPÉE GRANDIT », ligne 0, 3 mot(s))
+[CLIC] OK     Forge 20 : l'épée passe à la taille 4 (affichée : 4, planche « flip_crapaud_forge4 »)
+[CLIC] OK     la carte « L'Épée » de la main prend l'image de la taille 4 (image : « epee_forge4 »)
+[CLIC] OK     le chiffre de la Forge est écrit en pastille sous le Crapaud (« FORGE 20 » ; états à l'écran : « héros 1 : FORGE 20 »)
+[CLIC] OK     le mot de l'épée s'écrit sur la carte quand elle grandit (« EN CUIRASSE », ligne 0, 4 mot(s))
+[CLIC] OK     l'épée a grandi 4 fois à l'écran (attendu : 4)
+[CLIC] OK     sans forçage, l'épée revient à la vraie Forge du combat (taille 0)
+[CLIC] OK     vraie Forge : « Ventre-Fourneau » fait monter la Forge du Crapaud (0 → 3)
+[CLIC] OK     vraie Forge : le mot « +3 FORGE » sort sur la carte (mots : « +3 FORGE · L'ÉPÉE GRANDIT ·  »)
+[CLIC] OK     vraie Forge : la pastille dit « FORGE 3 » (états : « héros 1 : FORGE 3 »)
+[CLIC] OK     vraie Forge : « L'Épée » en main a l'image de sa taille (« epee_forge1 »)
+[CLIC] OK     vraie Forge : le texte de « L'Épée » compte la Forge (« Veille. 11 dégâts. »)
+[CLIC] OK     lot F : l'écran de Victoire s'ouvre après le combat de la Forge
+[ENTRACTE] début : LA MAIN DE DIEU
+[ENTRACTE] fin
+[CLIC] OK     au combat suivant, l'épée suit la Forge du nouveau combat (Forge 0 : taille 0, attendu 0, planche « flip_crapaud »)
+[CLIC] son : 38 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle, elite] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots F) : 29 OK, 0 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

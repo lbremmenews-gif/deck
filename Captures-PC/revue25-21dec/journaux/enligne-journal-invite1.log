@@ -1,0 +1,85 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.332 seconds
+- Finished resetting the current domain, in  0.005 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 1.167900 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+[AUTOTEST] rôle join
+[SON] musique « menu » : niveau de sortie 0,0102 (pointe sur 1,5 s 0,0143), fond « livre », volume général 1,00
+[INVITE] salon : 6 vignettes dont 0 cachées ; poisson ouvert ici : True, chien : True
+[INVITE] capture invite_salon_heros.png
+[INVITE] capture invite_salon.png
+[INVITE] salon : nom, bête, prêt
+[CINEMATIQUE] début, siège 3, durée 9,5 s
+[CINEMATIQUE] fin
+[AUTOTEST] pouls (invité, siège 3) : Over / Bag · pas prêts : siège 1, siège 2, siège 3 · intentions envoyées 0 · dernière : 
+[INVITE] clic : bagage choisi
+[INVITE] robot : MapDraw
+[SON] musique « carte_echelle » : niveau de sortie 0,0046 (pointe sur 1,5 s 0,0157), fond « carte », volume général 1,00
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[INVITE] clic : vote du chemin
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[ENTRACTE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0029 (pointe sur 1,5 s 0,0298), fond «  », volume général 1,00
+[INVITE] capture invite_salem_combat_0.png
+[INVITE] combat à Salem (le dernier est le combat final), vu de l'invité ; pas 0 ; anges tombés en plein combat : 0, dont avant le dernier coup de leur lot : 0
+[INVITE] capture invite_combat.png
+[INVITE] intentions : 3 zone(s) de survol, 0 sans phrase ; Attaque sur toute la table : Chérubin Affamé va frapper tous les héros : 4 dégâts chacun. L'Armure encaisse d'abord. | Attaque sur toute la table : Chérubin Affamé va frapper tous les héros : 4 dégâts chacun. L'Armure encaisse d'abord. | Attaque sur toute la table : Choriste va frapper tous les héros : 3 dégâts chacun. L'Armure encaisse d'abord.
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : fin du tour
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : fin du tour
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : fin du tour
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : fin du tour
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : carte jouée
+[INVITE] clic : fin du tour
+[AUTOTEST] pouls (invité, siège 3) : Combat / Combat · pas prêts : siège 0 · tour pas fini : siège 0 · intentions envoyées 1 · dernière : MapDraw a=-1 b=-1 c=-1 (robot)
+[AUTOTEST] arrêt réseau : Connexion perdue : l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.
+[INVITE] bilan : à la souris : carte jouée 15, fin du tour 5, nom tapé 1, bête choisie 1, prêt 1, bagage choisi 1, vote du chemin 1 | par le robot : MapDraw 1 | attentes d'une carte en vol : 1
+[Multiplayer]: GameObjectsNetcodeNetworkHandler.StopAsync: Failed to stop session: session was never started.
+[CINEMATIQUE] début, siège 3, durée 9,5 s

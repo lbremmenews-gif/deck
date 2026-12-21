@@ -1,0 +1,72 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.168 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.358000 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+[AUTOTEST] rôle host
+[SON] musique « menu » : niveau de sortie 0,0075 (pointe sur 1,5 s 0,0104), fond « livre », volume général 1,00
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_1_accueil.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_1b_rejoindre.png
+[AUTOTEST] code T88WQG
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_2_salon.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_2b_nom_en_cours.png
+The character with Unicode value \u2713 was not found in the [DejaVuSerif-Bold SDF] font asset or any potential fallbacks. It was replaced by Unicode character \u25A1 in text object [Texte].
+The character with Unicode value \u2713 was not found in the [DejaVuSerif-Bold SDF] font asset or any potential fallbacks. It was replaced by Unicode character \u25A1 in text object [Texte].
+[TABLE] Pages du Livre ouvertes pour cette partie : 0
+[CINEMATIQUE] début, siège 0, durée 9,5 s
+[CINEMATIQUE] fin
+[AUTOTEST] pouls (hôte, siège 0) : Over / Bag · pas prêts : siège 0, siège 1, siège 2, siège 3 · intentions envoyées 0 · dernière : 
+[SON] musique « carte_echelle » : niveau de sortie 0,0050 (pointe sur 1,5 s 0,0082), fond « carte », volume général 1,00
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[ENTRACTE] fin
+[SON] musique « combat_echelle » : niveau de sortie 0,0059 (pointe sur 1,5 s 0,0324), fond «  », volume général 1,00
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_3_chemin.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_4_combat.png
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_5_tableau.png
+[AUTOTEST] Échap n° 1 : Échap vus 0 () ; fiole -1/-1 ; clavier Keyboard ; bloqué False ; collection False ; fenêtre False ; souvenir 0 ; vue hôtel 0 ; phase Combat
+[AUTOTEST] Échap n° 2 : Échap vus 0 () ; fiole -1/-1 ; clavier Keyboard ; bloqué False ; collection False ; fenêtre False ; souvenir 0 ; vue hôtel 0 ; phase Combat
+[AUTOTEST] Échap n° 3 : Échap vus 0 () ; fiole -1/-1 ; clavier Keyboard ; bloqué False ; collection False ; fenêtre False ; souvenir 0 ; vue hôtel 0 ; phase Combat
+[AUTOTEST] fenêtre : C:\Users\lbrem\claude\essais-revue25-21dec\enligne\hote\1920x1080_6_menu.png
+[AUTOTEST] menu Échap : bouton « Quitter le jeu » ABSENT
+[AUTOTEST] arrêt réseau : La partie est terminée.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
