@@ -1,0 +1,20 @@
+[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot FI : trois fioles descendent de la barre et pendent (3 suspendues, posées True)
+[CLIC] OK     lot FI : chacune sous son crochet, bien grande (x 1446 à 1532, y 71 à 166 ; x 1530 à 1614, y 77 à 166 ; x 1586 à 1669, y 73 à 163)
+[CLIC] OK     lot FI : les fioles ne touchent ni les bulles des anges ni les boutons du possédé (rien)
+[CLIC] OK     lot FI : avec 18 PV sur 72, une fiole toque et tend son étiquette (« BOIS-MOI | il te reste 18 PV », eau_benite)
+[CLIC] OK     lot FI : l'étiquette tient sous les fioles sans rien couvrir (x 1384 à 1655, y 170 à 225, rien)
+[CLIC] OK     lot FI : un clic sur l'étiquette ouvre le choix de la cible ( ; souris virtuelle)
+[CLIC] OK     lot FI : la fiole de l'étiquette est utilisée, les autres pendent encore (3 → 2 fioles, 2 suspendues, PV 18 → 32)
+[CLIC] OK     lot FI : vu du possédé, ni les fioles ni l'étiquette ne touchent ses boutons (étiquette « BOIS-MOI | il te reste 13 PV », x 1427 à 1697, y 176 à 232, rien)
+[CLIC] OK     lot FI : hors combat, plus rien ne pend ; chaque fiole est dans sa poche de la barre (1 fioles : huile_de_coude)
+[CLIC] OK     lot FI : une fiole reçue s'annonce au milieu de l'écran (« huile_de_coude », phase Reward)
+[CLIC] OK     lot FI : le voile de la fiche laisse passer les clics vers l'écran dessous (sous (1835, 950) : Hors combat/Suite > Hors combat/Papier ; souris virtuelle)
+[CLIC] OK     lot FI : un clic sur la fiche, et elle file dans sa poche (poche 0, (1486.00, 32.00))
+[CLIC] son : 26 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots FI) : 14 OK, 0 échecs

@@ -1,0 +1,7 @@
+Tampon « CLASSÉ SECRET » (titre/unity_heros_cache.png, 1920×1080, zone x 750-1040, y 160-285), mesuré au pixel dans le repère du tampon redressé de 7°
+(pixels rouges : R > 120 et R - (V+B)/2 > 55 ; outil local Mesures.cs + Tampon.cs, non versionné).
+Filet intérieur : montant gauche aux colonnes u -119 à -117 (bord intérieur ≈ -116,5) ; montant droit u 118 à 120 (bord intérieur ≈ 117,5) ;
+traverses intérieures v -29 à -27 et 25 à 27.
+Texte : u -101,9 à 92,3 ; v -12,5 à 6,6 (accent compris).
+Écart texte → filet intérieur : gauche ≈ 14,6 px, droite ≈ 25,2 px ; haut ≈ 13,5 px, bas ≈ 18 px. Aucun contact.
+Le texte est ≈ 5 px à gauche du centre du cadre intérieur (le décalage anchoredPosition -6 de 783dfd5) ; à -1 environ, il serait centré (≈ 20 px de chaque côté).

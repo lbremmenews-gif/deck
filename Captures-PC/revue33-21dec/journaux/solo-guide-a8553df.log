@@ -1,0 +1,40 @@
+[SOLO] partie courte, siège 2 (hibou)
+[SOLO] guide de Salem : tout redire (le réglage du joueur sera rendu à la fin)
+[SOLO] écran : Over · echelle
+[SOLO] je suis le possédé : j'accepte
+[SOLO] bulle de Salem « bagage » : x 1050 à 1720, y 70 à 266 (écran Over)
+[SOLO] écran : PathChoice · echelle
+[SOLO] rangée d'anges : Chérubin Affamé+Chérubin Affamé+Choriste
+[SOLO] écran : Combat · echelle
+[SOLO] bulle de Salem « combat_cartes » : x 430 à 1150, y 82 à 289 (écran Combat)
+[SOLO] pastille de héros : ombre « En Ombre » 0 sur hibou
+[SOLO] bulle de Salem « possede_objectif » : x 430 à 1150, y 82 à 278 (écran Combat)
+[SOLO] bulle de Salem « combat_anges » : x 430 à 1150, y 82 à 278 (écran Combat)
+[SOLO] bulle de Salem « combat_fin » : x 430 à 1150, y 82 à 278 (écran Combat)
+[SOLO] guide : NE PLUS M'AIDER cliqué ; réglage NON ; à l'écran : « __au_revoir »
+[SOLO] guide : 5,5 s après NON, à l'écran : «  » (attendu : rien)
+[SOLO] ange tombé en plein combat (1) : coup mortel : cendre à +6,5 s, dernier coup du lot à +6,5 s ; tombés avant le dernier coup : 0
+[SOLO] pastille d'ange : force « Force » 2
+[SOLO] bulle de Salem « combat_mots » : x 430 à 1150, y 82 à 278 (écran Combat)
+[SOLO] pastille d'ange : gage « Gage » 7
+[SOLO] trait doré du Gage à 0,09
+[SOLO] un ange au Gage 19 est tombé (Saisie ?)
+[SOLO] écran : Reward · echelle
+[SOLO] écran : PathChoice · echelle
+[SOLO] ange tombé en plein combat (2) : coup mortel : cendre à +7,4 s, dernier coup du lot à +7,4 s ; tombés avant le dernier coup : 0
+[SOLO] écran : Combat · echelle
+[SOLO] pastille d'ange : brulure « Brûlure » 2
+[SOLO] pastille de héros : epines « Piquants » 2 sur crapaud
+[SOLO] pastille d'ange : aveu « Aveu » 2
+[SOLO] pastille d'ange : entaille « Entaille » 1
+[SOLO] pastille d'ange : relais « Relais » 0
+[SOLO] écran : Reward · echelle
+[SOLO] écran : PathChoice · echelle
+[SOLO] écran : Combat · echelle
+[SOLO] pastille de héros : enferme « Enfermé » 2 sur crapaud
+[SOLO] pastille de héros : energie « Élan » 1 sur serpent
+[SOLO] un héros tombé
+[SOLO] écran : Over (fin) · echelle
+[SOLO] guide : 6 bulles capturées : bagage, combat_cartes, possede_objectif, combat_anges, combat_fin, combat_mots
+[SOLO] fiches montrées : 0 billet(s) reçu(s)
+[SOLO] arrivé à la fin : True — PRÊTRE POUR TOUJOURS ; erreurs : 0 ; durée 46 s ; écrans : Over · echelle > PathChoice · echelle > Combat · echelle > Reward · echelle > PathChoice · echelle > Combat · echelle > Reward · echelle > PathChoice · echelle > Combat · echelle > Over (fin) · echelle
