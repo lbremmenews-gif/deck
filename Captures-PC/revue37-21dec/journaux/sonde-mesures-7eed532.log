@@ -1,0 +1,166 @@
+﻿[R37] -deck-tour : True, TurnBannerForce True
+[R37] premier combat atteint : True
+[R37] barre du haut x 0–1920, y 0–1080
+[R37] survol vie : zone x 84–250, y 4–60 ; 1 bulle(s), « Ta vie : 72/72 » : Tes PV pour toute la partie. Ils remontent rarement : peu de cartes soignent, et un combat gagné ne rend rien. À 0, tu tombes.
+[R37]   bulle x 12–330, y 70–259 : sous la barre False (haut de la bulle 70, bas de la barre 1080, écart -1010 px) ; dans l'écran True (marges g 12, d 1590, b 821)
+[R37] capture survol_haut_vie.png
+[R37] survol pièces : zone x 244–356, y 4–60 ; 1 bulle(s), « Pièces : 30 » : Gagnées en combat. Elles se dépensent au Carole Hotel, au bazar de Salem.
+[R37]   bulle x 141–459, y 70–214 : sous la barre False (haut de la bulle 70, bas de la barre 1080, écart -1010 px) ; dans l'écran True (marges g 141, d 1461, b 866)
+[R37] capture survol_haut_pieces.png
+[R37] survol étape : zone x 680–780, y 4–60 ; 1 bulle(s), « L'étape » : Le genre de l'étape en cours : combat, Carole Hotel, événement…
+[R37]   bulle x 571–889, y 70–214 : sous la barre False (haut de la bulle 70, bas de la barre 1080, écart -1010 px) ; dans l'écran True (marges g 571, d 1031, b 866)
+[R37] survol carte : zone x 1754–1814, y 6–58 ; 1 bulle(s), « La carte (C) » : Revoir la carte de l'étage : où vous êtes, ce qui est déjà tracé. Clic ou touche C.
+[R37]   bulle x 1590–1908, y 71–215 : sous la barre False (haut de la bulle 71, bas de la barre 1080, écart -1009 px) ; dans l'écran True (marges g 1590, d 12, b 865)
+[R37] survol deck : zone x 1829–1883, y 2–58 ; 1 bulle(s), « Ton deck (D) : 13 cartes » : Toutes tes cartes, pour toute la partie. Clic ou touche D pour les voir.
+[R37]   bulle x 1590–1908, y 71–215 : sous la barre False (haut de la bulle 71, bas de la barre 1080, écart -1009 px) ; dans l'écran True (marges g 1590, d 12, b 865)
+[R37] capture survol_haut_deck.png
+[R37] survol Pioche : zone x 26–98, y 964–1052 ; 1 bulle(s), « Pioche : 8 »
+[R37]   bulle x 12–330, y 788–954 ; dans l'écran True (marges g 12, d 1590, h 788, b 126)
+[R37] capture survol_pioche.png
+[R37] survol Défausse : zone x 1816–1888, y 964–1052 ; 1 bulle(s), « Défausse : 0 »
+[R37]   bulle x 1590–1908, y 743–954 ; dans l'écran True (marges g 1590, d 12, h 743, b 126)
+[R37] capture survol_defausse.png
+[R37] soleil debut : icône x 83–243, y 810–970 ; 1 bulle(s), « Énergie »
+[R37]   bulle x 259–521, y 701–912 : à droite du soleil True (écart 16 px) ; dans l'écran True (marges g 259, d 1399, h 701, b 168)
+[R37]   bas de la bulle y 912,0 (voulu ≤ 912) : OK, haut y 701,3
+[R37]   première carte de la main x 418–646, y 923–1260 : libre, à 11 px (en x -103, en y 11)
+[R37]   main (5 cartes) : touche non, la plus proche à 11 px
+[R37]   héros LE RAT (allié) x 51–225, y 421–691 : libre, à 34 px
+[R37]   héros LE CRAPAUD (allié) x 240–412, y 421–690 : libre, à 11 px
+[R37]   héros LE SERPENT (allié) x 428–600, y 421–690 : libre, à 11 px
+[R37]   héros LE HIBOU  (TOI) (moi) x 629–863, y 327–691 : libre, à 108 px
+[R37] capture survol_soleil_debut.png
+[R37] combat 1 pas 0 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 (« −8 PV ») ; jeu : total 8, texte « −8 PV » OK
+[R37] combat 1 pas 0 : texte « <color=#a8321f>−8 PV</color> », boîte x 626–866, y 282–312, encre x 710–782, y 284–309
+[R37]   ma carte (LE HIBOU  (TOI)) corps x 629–863, y 327–691 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R37]   TOUCHE « Carte » de ma carte x 605–887, y 290–727
+[R37] capture coups_attendus_1_000.png
+[R37] combat 1 pas 1 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 7 → attendu 8 (« −1 PV ») ; jeu : total 8, texte « −1 PV » OK
+[R37] combat 1 pas 1 : texte « <color=#a8321f>−1 PV</color> », boîte x 626–866, y 275–305, encre x 710–782, y 278–302
+[R37]   ma carte (LE HIBOU  (TOI)) corps x 625–867, y 320–697 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R37]   TOUCHE « Carte » de ma carte x 601–891, y 282–735
+[R37] capture coups_attendus_1_001.png
+[R37] combat 1 pas 4 (tour fini True) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 7 → attendu 8 («  ») ; jeu : total 8, texte «  » OK
+[R37] bandeau montré : « Tour 2 », DebugTurnBannerRound 2, tour de la vue 2 OK
+[R37] combat 1 pas 7 (tour fini False) : Chérubin Affamé : attaque_tous 1×2 ; Chérubin Affamé : attaque_tous 1×2 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 6 (« −6 PV ») ; jeu : total 6, texte « −6 PV » OK
+[R37] combat 1 pas 7 : texte « <color=#a8321f>−6 PV</color> », boîte x 626–866, y 282–312, encre x 710–782, y 284–309
+[R37]   ma carte (LE HIBOU  (TOI)) corps x 629–863, y 327–691 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R37]   TOUCHE « Carte » de ma carte x 605–887, y 290–727
+[R37]   TOUCHE « Trait pretre » (Effets) x 529–964, y 291–726
+[R37] bandeau à 0,4 s : encre x 949–1091, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R37]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R37]   ma carte et ses éclats : le plus proche à 38 px (« Carte x 605–887, y 290–727 »), touchés 0
+[R37]   TOUCHE l'effet « Trait pretre » (Effets) x 529–964, y 291–726
+[R37]   effets à l'écran : le plus proche à -39 px (« Trait pretre x 529–964, y 291–726 »), touchés 1
+[R37]   carte LE RAT à 700 px
+[R37]   carte LE CRAPAUD à 513 px
+[R37]   carte LE SERPENT à 324 px
+[R37]   carte LE HIBOU  (TOI) à 62 px
+[R37]   carte CHÉRUBIN AFFAMÉ à 54 px
+[R37]   bulle de CHÉRUBIN AFFAMÉ à 54 px
+[R37]   carte CHÉRUBIN AFFAMÉ à 288 px
+[R37]   bulle de CHÉRUBIN AFFAMÉ à 286 px
+[R37]   carte CHORISTE à 522 px
+[R37]   bulle de CHORISTE à 555 px
+[R37]   coups attendus « <color=#a8321f>−6 PV</color> » à 143 px
+[R37]   main : la plus proche à 134 px ; choses touchées : 0
+[R37]   clic au milieu du bandeau (écran 1020, 618) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R37] bilan « La table inflige 41. » (tour 2, 3 anges) : billet x 848–1192, y 183–247, texte x 886–1154, y 199–231, lignes 1, texte dans le billet True (marges g 38 d 38 h 16 b 16), alpha 1,00
+[R37]   bulle de CHÉRUBIN AFFAMÉ x 1167–1385, y 252–364 à 5 px
+[R37]   bulle de CHÉRUBIN AFFAMÉ x 1401–1619, y 251–363 à 210 px
+[R37]   bulle de CHORISTE x 1670–1818, y 246–358 à 478 px
+[R37]   bandeau « Tour 2 » x 949–1091, y 418–506 à 171 px
+[R37]   billet exact : y 183,0 à 247,0, x 848,2 à 1191,8
+[R37]   choses touchées par le billet : 0
+[R37] capture bilan_1
+[R37] capture coups_attendus_1_007.png
+[R37] bandeau parti après 1,16 s réelles (horloge du combat : 1,16 s)
+[R37] combat 1 pas 8 (tour fini False) : Chérubin Affamé : attaque_tous 1×2 ; Chérubin Affamé : attaque_tous 1×2 ; Choriste : attaque_tous 2 ; mon armure 5 → attendu 6 (« −1 PV ») ; jeu : total 6, texte « −1 PV » OK
+[R37] combat 1 pas 11 (tour fini True) : Chérubin Affamé : attaque_tous 0×2 ; Chérubin Affamé : attaque_tous 1×2 ; Choriste : attaque_tous 2 ; mon armure 5 → attendu 4 («  ») ; jeu : total 4, texte «  » OK
+[R37] bandeau montré : « Tour 3 », DebugTurnBannerRound 3, tour de la vue 3 OK
+[R37] combat 1 pas 12 (tour fini False) : Chérubin Affamé : armure 16 ; Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R37] bandeau à 0,4 s : encre x 950–1090, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R37]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R37]   ma carte et ses éclats : le plus proche à 38 px (« Carte x 605–887, y 290–727 »), touchés 0
+[R37]   TOUCHE l'effet « Trait pretre » (Effets) x 529–964, y 291–726
+[R37]   effets à l'écran : le plus proche à -39 px (« Trait pretre x 529–964, y 291–726 »), touchés 1
+[R37]   carte LE RAT à 700 px
+[R37]   carte LE CRAPAUD à 512 px
+[R37]   carte LE SERPENT à 325 px
+[R37]   carte LE HIBOU  (TOI) à 62 px
+[R37]   carte CHÉRUBIN AFFAMÉ à 54 px
+[R37]   bulle de CHÉRUBIN AFFAMÉ à 73 px
+[R37]   carte CHÉRUBIN AFFAMÉ à 289 px
+[R37]   bulle de CHÉRUBIN AFFAMÉ à 307 px
+[R37]   coups attendus : pas affichés
+[R37]   main : la plus proche à 356 px ; choses touchées : 0
+[R37]   clic au milieu du bandeau (écran 1019, 618) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R37] bandeau parti après 1,16 s réelles (horloge du combat : 1,13 s)
+[R37] combat 1 pas 15 (tour fini False) : Chérubin Affamé : armure 16 ; Chérubin Affamé : armure 16 ; mon armure 8 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R37] combat 1 pas 16 (tour fini True) : Chérubin Affamé : armure 16 ; Chérubin Affamé : armure 16 ; mon armure 8 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R37] bandeau montré : « Tour 4 », DebugTurnBannerRound 4, tour de la vue 4 OK
+[R37] combat 1 pas 17 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; mon armure 0 → attendu 6 (« −6 PV ») ; jeu : total 6, texte « −6 PV » OK
+[R37] bandeau à 0,4 s : encre x 949–1091, y 418–506, trait x 925–1115, y 499–509, alpha 1,00, échelle 1,00
+[R37]   centre de l'encre x 1020, du trait x 1020, de l'ensemble x 1020 (voulu 1020)
+[R37]   ma carte et ses éclats : le plus proche à 39 px (« Carte x 606–886, y 291–727 »), touchés 0
+[R37]   TOUCHE l'effet « Touche lame » (Effets) x 1005–1547, y 126–804
+[R37]   TOUCHE l'effet « Texte » (Éclat -12) x 1035–1519, y 399–563
+[R37]   effets à l'écran : le plus proche à -110 px (« Touche lame x 1005–1547, y 126–804 »), touchés 2
+[R37]   carte LE RAT à 697 px
+[R37]   carte LE CRAPAUD à 512 px
+[R37]   carte LE SERPENT à 324 px
+[R37]   carte LE HIBOU  (TOI) à 63 px
+[R37]   carte CHÉRUBIN AFFAMÉ à 77 px
+[R37]   bulle de CHÉRUBIN AFFAMÉ à 87 px
+[R37]   coups attendus « Ton Armure tient » à 108 px
+[R37]   main : la plus proche à 355 px ; choses touchées : 0
+[R37]   clic au milieu du bandeau (écran 1016, 612) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R37] combat 1 pas 18 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; mon armure 7 → attendu 3 (« Ton Armure tient ») ; jeu : total 3, texte « Ton Armure tient » OK
+[R37] bandeau parti après 1,19 s réelles (horloge du combat : 1,06 s)
+[R37] bandeau montré : « Tour 5 », DebugTurnBannerRound 5, tour de la vue 5 OK
+[R37] combat 1 pas 21 (tour fini False) : Chérubin Affamé : attaque_tous 1×2 ; mon armure 0 → attendu 2 (« −2 PV ») ; jeu : total 2, texte « −2 PV » OK
+[R37] bandeau parti après 0,44 s réelles (horloge du combat : 0,44 s)
+[R37] bilan « La table inflige 14. » (tour 0, 0 anges) : billet x 847–1191, y 183–247, texte x 885–1153, y 199–231, lignes 1, texte dans le billet True (marges g 38 d 38 h 16 b 16), alpha 1,00
+[R37]   bandeau « Tour n » : pas à l'écran à cet instant
+[R37]   TOUCHE « Touche bec » (Effets) x 1005–1547, y 126–804
+[R37]   TOUCHE « Touche bec » (Effets) x 1005–1547, y 126–804
+[R37]   billet exact : y 183,1 à 247,1, x 847,4 à 1191,1
+[R37]   choses touchées par le billet : 2
+[R37] capture bilan_2
+[R37] combat 1 fini au pas 22
+[R37] bilans vus : 2
+[R37] collection : menu Échap ouvert, bouton COLLECTION x 972–1192, y 642–712 ; Échap vus 1 (menu) ; fiole -1/-1 ; clavier Clavier du test au clic ; bloqué False ; collection False ; fenêtre True ; souvenir 0 ; vue hôtel 0 ; phase Combat
+[R37] collection ouverte depuis le combat : True, onglet 1
+[R37] capture collection_depuis_combat.png
+[R37] ordre des onglets (débloqués) : 0,1,2,3,4,11,12,5,6,7,8,9,10
+[R37]   flèche droite ×2 depuis l'onglet 1 : 1 → 2 → 3 (attendu 3) OK
+[R37]   flèche gauche : → 2 (attendu 2)
+[R37]   flèche droite ×2 depuis l'onglet 4 : 4 → 11 → 12 (attendu 12) OK (Poisson débloqué)
+[R37] capture collection_droite_x2_depuis_serpent.png
+[R37]   flèche gauche : → 11 (attendu 11)
+[R37]   lexique : hauteur 1959, défilement max 1099
+[R37]     bas : défilement 0 → 90
+[R37]     bas : défilement 90 → 180
+[R37]     haut : défilement 180 → 90
+[R37]     Page suiv. : défilement 90 → 690
+[R37]     Page préc. : défilement 690 → 90
+[R37]     Fin : défilement 90 → 1099
+[R37]     Début : défilement 1099 → 0
+[R37]   ligne « Flèches : feuilleter   ·   Échap : refermer » : encre x 1268–1762, y 62–90 ; zone de la croix x 1782–1838, y 48–104 : libre, à 20 px ; traits de la croix x 1794–1826, y 60–92 à 32 px
+[R37]   vue de la Collection x 0–1920, y 196–1080
+[R37]     cran 0 (défilement 0/1099) : flèche x 1847–1897, y 1039–1061 centre (1872, 1050), alpha 1,00 ; texte le plus proche à 43 px (« <b>Voix</b>  Un coup en douce du possédé… x 975–1804, y 1055–1077 ») ; textes touchés 0
+[R37] capture collection_lexique_haut.png
+[R37]     cran 5 (défilement 450/1099) : flèche x 1852–1901, y 1046–1067 centre (1877, 1057), alpha 1,00 ; texte le plus proche à 37 px (« <b>Déplacer la Porte</b>  Une fois par p… x 981–1815, y 1022–1068 ») ; textes touchés 0
+[R37]     cran 10 (défilement 900/1099) : flèche x 1847–1897, y 1041–1063 centre (1872, 1052), alpha 1,00 ; texte le plus proche à 50 px (« <b>L'enveloppe</b>  Au Carole Hotel, gli… x 976–1797, y 1055–1077 ») ; textes touchés 0
+[R37] capture collection_lexique_presque_bas_10.png
+[R37] capture collection_lexique_presque_bas_11.png
+[R37] capture collection_lexique_presque_bas_12.png
+[R37]     cran 13 (défilement 1099/1099) : flèche x 1847–1897, y 1039–1061 centre (1872, 1050), alpha 0,00 ; texte le plus proche à 77 px (« <b>Montrer une fiche</b>  Chaque piste d… x 976–1770, y 926–996 ») ; textes touchés 0
+[R37]     tout en bas : alpha de la flèche 0,00
+[R37] capture collection_lexique_bas.png
+[R37]   flèche : texte le plus proche (flèche visible) à 31 px (« <b>Chef de l'étage</b>  Il est élu jusqu… x 980–1820, y 995–1042 »)
+[R37]   pendant la Collection : dernière touche du combat «  », carte en visée False, état du combat inchangé True
+[R37]   Échap : Collection fermée True ; état du combat inchangé True ; Échap vus 2 (menu) ; fiole -1/-1 ; clavier Clavier du test au clic ; bloqué False ; collection False ; fenêtre False ; souvenir 0 ; vue hôtel 0 ; phase Combat
+[R37] capture collection_refermee_combat.png
+[R37]   après fermeture, touche 1 → « 1 : jouée » (visée False) : OK
+[R37] fin de la sonde (mesures)

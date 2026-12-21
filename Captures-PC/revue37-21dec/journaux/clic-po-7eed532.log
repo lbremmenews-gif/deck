@@ -1,0 +1,25 @@
+﻿[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot PO : un combat arrive, avec au moins trois cartes en main
+[CLIC] lot PO : vie lue 1,00, encre 0,00
+[CLIC] OK     lot PO : au-dessus de 60 % de vie, pas d'encre (0,00)
+[CLIC] OK     lot PO : l'encre de la blessure monte quand la vie baisse (vie 0,50, encre 0,38)
+[CLIC] OK     lot PO : l'encre de la blessure monte quand la vie baisse (vie 0,25, encre 1,49)
+[CLIC] OK     lot PO : l'encre de la blessure monte quand la vie baisse (vie 0,05, encre 2,51)
+[CLIC] lot PO : touche 1 → « 1 : vise » (visée en cours : True, appui souris en l'air avant : False, maintenant : False, visée posée par : touche 6182, image 6367, cartes retenues 0)
+[CLIC] OK     lot PO : une carte qui vise attend sa cible, la même touche la repose (« 1 : visée annulée »)
+[CLIC] lot PO : touche 2 → « 2 : vise » (visée en cours : True, appui souris en l'air avant : False, maintenant : False, visée posée par : touche 6556, image 6760, cartes retenues 0)
+[CLIC] lot PO : touche 2 encore → « 2 : visée annulée » (visée en cours : False)
+[CLIC] lot PO : touche 3 → « 3 : jouée » (visée en cours : False, appui souris en l'air avant : False, maintenant : False, visée posée par : touche 6556, image 7170, cartes retenues 0)
+[CLIC] OK     lot PO : après une carte jouée au clavier, aucune autre carte ne se met en visée (appui souris en l'air : False)
+[CLIC] OK     lot PO : une touche joue une carte sans cible (« 3 : jouée », main 5 → 4)
+[CLIC] OK     lot PO : au moins une carte sans cible a été jouée au clavier
+[CLIC] lot PO : carte qui vise trouvée : True
+[CLIC] lot PO : avant E, visée en cours : False
+[CLIC] OK     lot PO : E finit le tour, une seule fois (« E : fin du tour », appels 1, tour 1 → 2)
+[CLIC] son : 40 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, combat_echelle] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots PO) : 12 OK, 0 échecs
