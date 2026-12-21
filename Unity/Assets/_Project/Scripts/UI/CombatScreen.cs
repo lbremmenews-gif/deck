@@ -3010,8 +3010,11 @@ namespace Deck.UI
                     }
                 }
             }
-            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
-            Center(col, 0, 118);
+            // confort (21 décembre) : les règles à portée de main pendant la partie (« Comment jouer » de la Collection), à côté de COLLECTION
+            Button rules = KitButton(panel, "bouton_creme", "RÈGLES", 0, 0, 220, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(0); });
+            Center(rules, -122f, 118);
+            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 220, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
+            Center(col, 122f, 118);
             // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
             bool leave = !_seats.LocalSeats && _seats.Leave != null;
             // boutons de 70 tous les 76 : QUITTER LE JEU finit à y 921, FERMER commence à y 935 (capture du 10 décembre : ils se touchaient)
