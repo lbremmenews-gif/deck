@@ -162,7 +162,10 @@ namespace Deck.UI
             {
                 x = Mathf.Clamp(area.center.x - TipW * 0.5f, 12f, StageW - 12f - TipW);
                 y = area.yMax + 10f;
-                if (y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
+                // une icône du bas de l'écran (pastilles d'état sous les cartes, y 700 et plus) : la bulle monte au-dessus, sinon elle
+                // cachait le nom de sa propre pastille et le bouton FIN DU TOUR (revue PC 28, « GAGE 12 »)
+                bool low = area.yMin >= 700f && area.yMin - 10f - total >= 12f;
+                if (low || y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
             }
             foreach (var b in boxes)
             {
