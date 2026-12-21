@@ -260,13 +260,13 @@
   },
   {
    "id": "jingle_victoire",
-   "titre": "Suivant",
+   "titre": "La bonne carte",
    "usage": "Fin d'un combat gagné",
    "duree": 10,
    "tonalite": "ré majeur",
    "bpm": 0,
    "boucle": false,
-   "prompt": "Short instrumental victory sting for a darkly funny hand-drawn card game. A tiny modest fanfare by two slightly out of tune trumpets and a pump harmonium, one small cymbal, ending on a resolved D major chord that sounds almost sarcastic. Hand-made, crooked, lo-fi tape warmth. No sung words. Starts immediately and ends cleanly."
+   "prompt": "Short instrumental victory sting for a dark hand-drawn medieval card game, played when a fight is won. Immediate downbeat: big timpani hit, then a fast rising run on hammered dulcimer and harpsichord, answered by warm bold brass and full strings landing on a bright, wide, resolved D major chord with cathedral bells. Triumphant, satisfying, proud, rewarding, in tune, tight ensemble. The whole phrase is over in 5 seconds, then the last chord rings out naturally. No intro, no loop, no drums groove, no synths, no voices."
   },
   {
    "id": "jingle_defaite",

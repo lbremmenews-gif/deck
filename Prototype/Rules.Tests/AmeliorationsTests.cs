@@ -122,7 +122,7 @@ namespace Deck.Rules.Tests
             Assert.Equal("4 au lieu de 3.", Gain("la_cloche"));
             Assert.Equal("Coûte 1 énergie au lieu de 2.", Gain("neuf_heures"));
             Assert.Equal("Elle ne se Mue plus.", Gain("vases"));
-            Assert.Equal("8 au lieu de 6, 4 au lieu de 3.", Gain("coup_d_enclume"));
+            Assert.Equal("8 au lieu de 6, 6 au lieu de 4.", Gain("coup_d_enclume"));
             Assert.Equal("11 au lieu de 8, X compte 1 de plus.", Gain("geyser"));
             Assert.Equal("7 au lieu de 5.", Gain("pas_pesant"));
             Assert.Equal("Coûte 0 énergie au lieu de 1.", Gain("cuir_epais"));

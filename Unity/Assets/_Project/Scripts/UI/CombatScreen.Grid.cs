@@ -1245,7 +1245,7 @@ namespace Deck.UI
                 bool sabE = eyes && id >= F.ArcanaGame.SabEyesBase && id <= F.ArcanaGame.SabEyesBase + F.ArcanaGame.CoupBall;
                 int sabK = sabE ? id - F.ArcanaGame.SabEyesBase : id;
                 bool ball = (!eyes || sabE) && sabK == F.ArcanaGame.CoupBall;   // « Troubler la boule » : pas de case à montrer, il part d'un clic, deux fois par partie
-                // « Déplacer la Porte » (les trois yeux, 13 décembre au soir) : d'un clic aussi, une fois dans la partie
+                // « Déplacer la Porte » (les trois yeux, 13 décembre au soir) : d'un clic aussi, une fois par possédé
                 bool doorC = eyes && id == F.ArcanaGame.CoupDoor, direct = c.direct || ball;
                 bool eyeC = eyes && !sabE && !doorC;   // l'Œil qui piège
                 float bx = six ? cx0 + (i % 3) * cstep : cx0 + i * cstep, by = six ? (i < 3 ? 914f : 972f) : 960f;
@@ -1253,7 +1253,7 @@ namespace Deck.UI
                 // Deux lignes par bouton, à la même taille pour les quatre : le nom, puis où il en est (capture du 9 décembre : « · fait »
                 // au bout du nom rapetissait un bouton sur deux, et un sabotage impossible ici ressemblait à un sabotage déjà fait).
                 string state = c.used ? (eyeC ? "déjà ouvert" : "fait") : ball && g.fog ? "déjà troublée" : ball ? (c.left > 1 ? "encore " + c.left + " fois" : "encore 1 fois")
-                    : doorC ? (ok ? "une fois dans la partie" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
+                    : doorC ? (ok ? "une seule fois" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
                 string label = c.name + "\n<size=88%><i>" + state + "</i></size>";
                 Action act = !ok ? (Action)null : direct ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
                 Button b = KitButton(_phase, "bouton_sombre", label, bx, by, cw, bh, four ? 14f : 16f, UiKit.Cream, act);
@@ -1274,12 +1274,12 @@ namespace Deck.UI
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
                 if (doorC) DebugGridDoorButton = (c.used ? "fait" : ok ? "pret" : "reserve") + (whispered ? ",souffle" : "");
                 string why = doorC
-                    ? (c.used ? " Déjà fait : une seule fois dans la partie." : !ok ? " Seulement pendant le vote de direction." : " C'est gratuit, une seule fois dans la partie.")
+                    ? (c.used ? " Déjà fait : une seule fois." : !ok ? " Seulement pendant le vote de direction." : " C'est gratuit, une seule fois.")
                     : eyeC
                     ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une fois par étage.")
                     : ball
                     ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois.")
-                    : (c.used ? " Déjà fait : une seule fois par possédé." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, mais une seule fois.");
+                    : (c.used ? " Tu l'as déjà fait." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois.");
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
@@ -1349,7 +1349,7 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Avec les yeux, au bas de la carte, pour toute la table : le possédé peut-il encore déplacer la Porte (une fois dans la partie) ?
+        /// Avec les yeux, au bas de la carte, pour toute la table : le possédé peut-il encore déplacer la Porte (une fois par possédé) ?
         /// Une petite porte entrouverte et la phrase en rouge ; une fois fait, la porte barrée et la phrase barrée.
         /// </summary>
         private void GridDoorLine(F.FlowView f, float y, float w)
@@ -1362,8 +1362,8 @@ namespace Deck.UI
             t.richText = true; t.textWrappingMode = TextWrappingModes.NoWrap;
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
             PlaceTL(t.rectTransform, GridRx + 38f, y, w - 38f, 28f);
-            TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait : il ne pourra plus le refaire de la partie. ")
-                + "Une fois dans la partie, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. "
+            TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. ")
+                + "Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. "
                 + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
             DebugGridDoorLine = left ? "encore" : "fait";
         }

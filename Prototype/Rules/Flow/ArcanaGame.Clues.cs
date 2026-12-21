@@ -680,10 +680,7 @@ namespace Deck.Rules.Flow
             ResetLedger();
             if (r.Convicted && r.WasPossessed)
             {
-                bool any = _carnet.Any(c => c.Count > 0);
-                foreach (List<Fiche> c in _carnet) c.Clear();
-                ClearPins(); _publicPistes.Clear(); _plantQueue.Clear();
-                if (any) lines.Add("Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.");
+                if (InquiryNewHost(r.Accused)) lines.Add(FichesBurnt);
             }
             _tribStage = 1;
         }

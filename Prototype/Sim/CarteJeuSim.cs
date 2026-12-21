@@ -103,6 +103,9 @@ namespace Deck.Sim
             Func<ArcanaGame, bool> tableWonSim = x => x.Run.Outcome == RunOutcome.Table;
             long tribHeld = 0, judgHeld = 0, fShown = 0, fTrap = 0;
             long cElect = 0, cConcl = 0, cFalls = 0, cCont = 0, cContFalls = 0, cRouteLate = 0, cSuite = 0, cSuitePoss = 0; int cPossChiefGames = 0, cPossChiefWon = 0, cOtherGames = 0, cOtherWon = 0; var cSuiteFloors = new int[8];
+            // l'enquête : à l'ouverture de chaque tribunal, combien de suspects il reste si la table met toutes ses vraies pistes en commun ; et ce que
+            // font les possédés suivants (sabotages, yeux, Porte) par rapport au premier
+            var inqLeft = new int[5]; bool inqIn = false; int hosts2 = 0, hosts1 = 0; long acts1 = 0, acts2 = 0;
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
@@ -118,6 +121,8 @@ namespace Deck.Sim
                 // FICHES=0 : les robots ne montrent aucune fiche ; PIEGE=0 : le robot possédé ne montre pas de fiche piégée (les loyaux montrent les leurs)
                 FlowBot.BotsShowFiches = Environment.GetEnvironmentVariable("FICHES") != "0";
                 FlowBot.BotsTrapFiches = Environment.GetEnvironmentVariable("PIEGE") != "0";
+                // DOUTE=0 : les pistes vraies peuvent écarter les trois loyaux, comme avant le 21 décembre
+                if (Environment.GetEnvironmentVariable("DOUTE") == "0") opt.Doubt = false;
                 // TRIBUNAL_ETAGE=0 : le tribunal unique en arrivant au dernier étage et le Jugement, comme avant le 14 décembre
                 if (Environment.GetEnvironmentVariable("TRIBUNAL_ETAGE") == "0") opt.Map.TribunalEveryFloor = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("FLAIR"), out int flair) && flair > 0) GridBot.ContestFlair = flair;
@@ -196,7 +201,7 @@ namespace Deck.Sim
                 int f = 0; bool inFight = false, final = false; int guard = 0, lastRound = 0; int revFloor = -1; bool revIn = false; int revWho = -1, revLastRound = 0, revRoundsOf = 0, revPoolOf = 0; string revClass = null;
                 bool finIn = false; int finLastRound = 0; ArcanaCombat finK = null; string finHost = null;
                 var dLast = g.Run.Party.Select(l => l.Gold).ToArray(); var dSum = new int[4]; bool dInHotel = false;
-                bool possChief = false;
+                bool possChief = false; int hostSeen = 0, actsAt = 0; Func<int> acts = () => g.SabDone + g.FogDone + g.DoorMoves + g.Run.EyesOpened[0] + g.Run.EyesOpened[1];
                 while (g.Phase != FlowPhase.Over && guard++ < 60000)
                 {
                     if (!possChief && g.Grid != null && g.Run.Possessed >= 0 && g.Grid.Chief == g.Run.Possessed && g.Phase == FlowPhase.Lantern) possChief = true;
@@ -224,6 +229,13 @@ namespace Deck.Sim
                             }
                         }
                         if (Environment.GetEnvironmentVariable("TRACE") != null && g.Grid != null && g.Grid.Steps != lastSt) { lastSt = g.Grid.Steps; Console.WriteLine("ét" + g.Grid.Floor + " pas " + g.Grid.Steps + " pos " + g.Grid.Pos.X + "," + g.Grid.Pos.Y + " " + g.Grid.Pos.Kind + " porte " + g.Grid.Door.X + "," + g.Grid.Door.Y + " chef " + g.Grid.Chief + " poss " + g.Run.Possessed + " votes " + string.Join("", g.Grid.LastVotes) + " ann " + string.Join(" ", g.Grid.Announces.Select(a => a.X + "," + a.Y + "=" + a.Val + (a.Old ? "x" : "") + "/" + a.By))); }
+                        if (g.Phase == FlowPhase.Tribunal && !inqIn) inqLeft[Math.Max(0, Math.Min(4, g.SuspectsLeft()))]++;
+                        inqIn = g.Phase == FlowPhase.Tribunal;
+                        if (g.Run.Possessions != hostSeen || g.Phase == FlowPhase.Over)
+                        {
+                            if (hostSeen == 1) { hosts1++; acts1 += acts() - actsAt; } else if (hostSeen > 1) { hosts2++; acts2 += acts() - actsAt; }
+                            hostSeen = g.Run.Possessions; actsAt = acts();
+                        }
                         bool now = g.Phase == FlowPhase.Combat;
                         if (now && !inFight) f++;
                         if (enc)
@@ -383,6 +395,8 @@ namespace Deck.Sim
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");
             Console.WriteLine("  fiches montrées           : " + (fShown * 100 / games) / 100.0 + " par partie, dont piégées " + (fTrap * 100 / games) / 100.0);
+            Console.WriteLine("  toutes les vraies pistes en commun, à l'ouverture du tribunal : " + string.Join(", ", Enumerable.Range(1, 4).Select(i => i + " suspect" + (i > 1 ? "s" : "") + " " + (100 * inqLeft[i] / Math.Max(1, inqLeft.Sum())) + " %")) + " (" + inqLeft.Sum() + " tribunaux)");
+            Console.WriteLine("  coups par possédé         : le premier " + (acts1 * 100 / Math.Max(1, hosts1)) / 100.0 + " (" + hosts1 + "), les suivants " + (acts2 * 100 / Math.Max(1, hosts2)) / 100.0 + " (" + hosts2 + ")");
             Console.WriteLine("  tribunal et Jugements : possédés démasqués " + pc(right) + " par partie, innocents condamnés " + pc(wrong) + " par partie ; tribunaux de fin d'étage " + (tribHeld * 100 / games) / 100.0 + " par partie, Jugements " + (judgHeld * 100 / games) / 100.0);
             if (dStats)
             {

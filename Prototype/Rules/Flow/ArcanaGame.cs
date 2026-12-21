@@ -1553,7 +1553,7 @@ namespace Deck.Rules.Flow
             _trib = new Tribunal(Enumerable.Range(0, N));
             _tribBallot = Enumerable.Repeat(-2, N).ToArray();
             OpenDepositions();
-            Say("tribunal", "Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.");
+            Say("tribunal", "Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien." + (DoubleSeat() >= 0 ? " " + DoubtLine : ""));
             Narrate("tribunal_ouvert");
         }
 
@@ -1590,6 +1590,7 @@ namespace Deck.Rules.Flow
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
                 Deliverance(before);
                 if (Run.Possessed >= 0) Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
+                TellNewHost(Run.Possessed);
             }
             else
             {

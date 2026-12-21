@@ -90,7 +90,7 @@ namespace Deck.UI
                 Color lc;
                 switch (st)
                 {
-                    case "perdu": label = "PERDU"; note = "pour toujours"; lc = EyeLost; break;
+                    case "perdu": label = "PERDU"; note = "pas au combat final"; lc = EyeLost; break;
                     case "ferme": label = "DÉJÀ OUVERT"; note = "revient à l'étage suivant"; lc = ShadowDim; break;
                     case "pret": label = "PRÊT"; note = e.combat ? "clique-le pour viser" : "en bas de la carte"; lc = UiKit.Ochre; break;
                     default: label = "EN RÉSERVE"; note = e.combat ? (inCombat ? "pas maintenant" : "au prochain combat") : "sur la carte"; lc = ShadowDim; break;
@@ -108,7 +108,7 @@ namespace Deck.UI
             ShadowDoorRow(panel, f, s, lx, lw, 190f);
 
             ShadowRule(panel, lx, 246f, lw);
-            var low = new List<string> { "<i><color=#b9ac8f>À la Porte, un œil qui n'a pas servi se referme pour rien. Au nouvel étage, ceux qui te restent se rouvrent.</color></i>" };
+            var low = new List<string> { "<i><color=#b9ac8f>À la Porte, un œil qui n'a pas servi se referme pour rien. Au nouvel étage, les trois se rouvrent.</color></i>" };
             // les quatre sabotages remis à côté des yeux (13 décembre au soir) : ils se jouent au bas de la carte, une ligne ici pour s'en souvenir
             if (f.grid != null && f.grid.on && f.grid.sabotagesLeft >= 0)
             {
@@ -161,7 +161,7 @@ namespace Deck.UI
             {
                 "Toute la table voit l'œil s'ouvrir, et ce qu'il fait.",
                 "Personne ne sait qui l'a voulu.",
-                "Si on te démasque, Melchisédech perd un œil pour toujours.",
+                "Si on te démasque, Melchisédech perd un œil au dernier combat.",
                 "Au dernier combat, il ouvre une dernière fois ceux qui lui restent.",
             };
             for (int i = 0; i < rules.Length; i++)
@@ -179,7 +179,7 @@ namespace Deck.UI
                 const float ry = 128f;
                 ShadowRule(panel, rx, ry, rw);
                 ShadowHead(panel, "LA RÉVÉLATION", rx, ry + 26f, rw);
-                TextMeshProUGUI where2 = Txt(panel, f.grid != null && f.grid.canReveal ? "le bouton rouge, en combat" : "en combat, à partir du 2e étage", 14, ShadowDim, false, TextAlignmentOptions.MidlineRight);
+                TextMeshProUGUI where2 = Txt(panel, f.grid != null && f.grid.canReveal ? "le bouton rouge, en combat" : f.grid != null && f.grid.revealUsed ? "à l'étage suivant" : "en combat, à partir du 2e étage", 14, ShadowDim, false, TextAlignmentOptions.MidlineRight);
                 where2.fontStyle = FontStyles.Italic;
                 Local(where2.rectTransform, rx + rw * 0.5f, ry + 26f, rw, 24f);
                 ShadowText(panel, RevealTipText(), 14, UiKit.Cream, rx, ry + 42f, rw, 92f);
@@ -194,7 +194,7 @@ namespace Deck.UI
 
         /// <summary>
         /// « Déplacer la Porte » (13 décembre au soir) : le 4e rang de la page noire, plus petit que les yeux (ce n'est pas un œil, et il ne sert
-        /// qu'une fois dans la partie). Une porte entrouverte qui luit quand il est possible, l'anneau rouge quand le Murmure le souffle ;
+        /// qu'une fois par possédé). Une porte entrouverte qui luit quand il est possible, l'anneau rouge quand le Murmure le souffle ;
         /// un clic sur la porte la fait partir, comme le bouton du bas de la carte.
         /// </summary>
         private void ShadowDoorRow(RectTransform panel, F.FlowView f, F.SecretV s, float lx, float lw, float cy)

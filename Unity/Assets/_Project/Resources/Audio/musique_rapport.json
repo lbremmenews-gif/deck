@@ -176,10 +176,10 @@
  },
  {
   "cle": "jingle_victoire",
-  "duree": 8.42,
-  "lufs": -17.0,
+  "duree": 6.2,
+  "lufs": -16.5,
   "boucle": false,
-  "ko": 138
+  "ko": 122
  },
  {
   "cle": "jingle_defaite",

@@ -14,7 +14,7 @@ namespace Deck.Rules.Flow
     //
     // Les règles de combat (l'Œil qui frappe, l'Œil qui réveille, les yeux du combat final) sont dans Arcana/ArcanaEyes.cs. Ici :
     //   - l'Œil qui piège, sur la carte, une fois par étage (GridCoup, FillGrid) ;
-    //   - les yeux sont publics (FlowView.eyes) : chacun voit lesquels sont déjà ouverts à cet étage, et lesquels Melchisédech a perdus ;
+    //   - les yeux sont publics (FlowView.eyes) : chacun voit lesquels sont déjà ouverts à cet étage, et lesquels manqueront au combat final ;
     //   - le Murmure : une bulle rouge que le possédé seul lit, qui lui souffle le bon œil au bon moment (SecretV.whisper) ;
     //   - un nouvel étage : les yeux se rouvrent (un œil qui n'a pas servi avant la Porte est perdu pour cet étage) ;
     //   - derrière la Porte d'un étage : un Atout pour chacun (le Conseil n'existe plus) ;
@@ -32,7 +32,8 @@ namespace Deck.Rules.Flow
         public bool combat;               // vrai : en combat (IntentKind.UseVoice, a = 5 frappe ou 6 réveille, b = id du héros ou de l'ange visé) ;
                                           // faux : sur la carte (IntentKind.Coup, a = 0, b = la direction de la case voisine)
         public bool used;                 // déjà ouvert à cet étage (il se rouvre à l'étage suivant)
-        public bool lost;                 // perdu pour toujours (le possédé a été démasqué)
+        public bool noFinal;              // le possédé a été démasqué : Melchisédech n'aura pas cet œil au combat final (en chemin, il sert encore)
+        public bool lost;                 // au combat final seulement : cet œil lui manque
         public bool ready;                // possédé seulement : il peut l'ouvrir maintenant
         public int a = -1;                // possédé seulement : le a de l'intention à envoyer
     }
@@ -56,8 +57,8 @@ namespace Deck.Rules.Flow
         public string EyesRules() =>
             "Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
             + "La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. "
-            + "Si tu es démasqué, tu coûtes un œil à Melchisédech ; si un innocent est condamné, il le retrouve. "
-            + "Une fois par partie, tu peux déplacer la Porte.";
+            + "Si tu es démasqué, Melchisédech aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. "
+            + "Une fois, tu peux déplacer la Porte.";
 
         private bool EyesOn => Run.Eyes;
         /// Pour les mesures : yeux de combat gardés fermés par le silence.
@@ -136,14 +137,20 @@ namespace Deck.Rules.Flow
             if (e >= 0) Say("yeux", ArcanaRun.EyeNames[e] + " se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.", 0, -1, "oeil_rouvert");
         }
 
-        /// Un nouvel étage : les yeux qu'il n'a pas perdus se rouvrent, et toute la table le sait.
+        /// Un nouveau possédé : il lit, lui seul, que tout lui revient (ArcanaRun.NewHost, SabSync, RevealCan).
+        private void TellNewHost(int seat)
+        {
+            if (!EyesOn || seat < 0) return;
+            Say("yeux", "Tout te revient, comme au premier possédé : tes trois yeux" + (EyesSab ? ", tes sabotages" : "") + ", la Porte à déplacer" + (N >= 3 ? " et la Révélation" : "") + ".", 1, seat, "yeux_rendus");
+        }
+
+        /// Un nouvel étage : les trois yeux se rouvrent, et toute la table le sait.
         private void EyesNewFloor()
         {
             if (!EyesOn) return;
             Run.EyesNewFloor();
-            int n = Run.EyesKept;
-            if (n > 0) Say("yeux", "Nouvel étage : Melchisédech rouvre " + (n == 3 ? "ses trois yeux" : n == 2 ? "les deux yeux qui lui restent" : "le seul œil qui lui reste") + ".", 0, -1, "yeux_rouverts");
-            if (Run.Possessed >= 0 && n > 0) Say("yeux", "Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.", 1, Run.Possessed, "yeux_rouverts");
+            Say("yeux", "Nouvel étage : Melchisédech rouvre ses trois yeux.", 0, -1, "yeux_rouverts");
+            if (Run.Possessed >= 0) Say("yeux", "Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.", 1, Run.Possessed, "yeux_rouverts");
         }
 
         // ---------------------------------------------------------------- l'Œil qui piège
@@ -191,18 +198,18 @@ namespace Deck.Rules.Flow
             if (!_gInFinal) g.coups.Add(DoorMoveCoupV());
         }
 
-        // ---------------------------------------------------------------- Déplacer la Porte (une fois dans la partie)
+        // ---------------------------------------------------------------- Déplacer la Porte (une fois par possédé)
 
         /// Le coup « Déplacer la Porte » (IntentKind.Coup, a = CoupDoor, sans case : b est ignoré), et son id dans la page noire et le Murmure.
         public const int CoupDoor = 4, DoorMoveId = 3;
         public const string DoorMoveName = "Déplacer la Porte";
-        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois dans la partie : la Porte part loin d'ici, sur une case jamais vue. "
+        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. "
             + (chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " La table le voit, sans savoir qui.";
         /// Pour le simulateur : Portes déplacées par le possédé, distance de la table à la Porte juste avant et juste après (sommes), par étage.
         public int DoorMoves, DoorMoveDistBefore, DoorMoveDistAfter;
         public readonly int[] DoorMoveFloors = new int[8];
 
-        /// Le possédé peut déplacer la Porte maintenant : pendant le vote de direction, s'il ne l'a jamais fait dans la partie.
+        /// Le possédé peut déplacer la Porte maintenant : pendant le vote de direction, s'il ne l'a pas encore fait depuis qu'il est possédé.
         private bool DoorMoveCan() => EyesOn && Grid != null && Grid.Door != null && !_gInFinal && Phase == FlowPhase.GrandMap && Run.Possessed >= 0 && !Run.DoorMoveUsed;
 
         private bool DoorMoveCoup(int p)
@@ -218,7 +225,7 @@ namespace Deck.Rules.Flow
             {
                 "En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
                 "Toutes les annonces d'avant ne valent plus rien. " + DoorChiefLine,
-                "Il ne pourra plus le faire de la partie."
+                "Il ne pourra plus le faire, sauf si Melchisédech change d'âme."
             }, "porte_deplacee");
             return true;
         }
@@ -254,10 +261,10 @@ namespace Deck.Rules.Flow
 
         private EyeV EyeOf(int id) => new EyeV
         {
-            id = id, name = ArcanaRun.EyeNames[id], text = EyeText(id), combat = id != ArcanaRun.EyePiege, used = Run.EyeUsed[id], lost = Run.EyeLost[id]
+            id = id, name = ArcanaRun.EyeNames[id], text = EyeText(id), combat = id != ArcanaRun.EyePiege, used = Run.EyeUsed[id], noFinal = Run.EyeLost[id], lost = Run.EyeLost[id] && _gInFinal
         };
 
-        /// Les yeux sont publics : toute la table voit lesquels sont déjà ouverts à cet étage, et lesquels sont perdus.
+        /// Les yeux sont publics : toute la table voit lesquels sont déjà ouverts à cet étage, et lesquels manqueront au combat final.
         private void FillEyes(FlowView v)
         {
             if (!EyesOn) return;
@@ -337,7 +344,7 @@ namespace Deck.Rules.Flow
                 if (s.doorMove.ready && near <= 2)
                 {
                     s.whisper = near <= 1 ? "La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien."
-                        : "La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : une seule fois dans la partie.";
+                        : "La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois.";
                     s.whisperEye = DoorMoveId; s.whisperTarget = -1;
                     return;
                 }
@@ -355,6 +362,9 @@ namespace Deck.Rules.Flow
                 if (idle > 0 && !LastFloor)
                     s.whisper = (idle == 2 ? "Tes deux yeux de combat n'ont pas encore servi" : "Un de tes yeux de combat n'a pas encore servi") + " à cet étage. À la Porte, ils se refermeront pour rien.";
             }
+            // le nouveau possédé, tant qu'il n'a rien touché : il doit savoir que tout lui revient
+            if (s.whisper == "" && Run.Possessions > 1 && !_gInFinal && !Run.DoorMoveUsed && !Run.EyeUsed.Any(u => u))
+                s.whisper = "Tu n'hérites pas des restes : trois yeux, la Porte, tout est à toi, comme au premier.";
         }
 
         /// Pour l'écran de fin : « 7 yeux ouverts, un perdu ».
