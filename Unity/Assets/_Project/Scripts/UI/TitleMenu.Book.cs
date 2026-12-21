@@ -73,7 +73,7 @@ namespace Deck.UI
         /// <summary>Le milieu de la page de gauche, où s'écrivent le titre et les choix (660 sans le Livre).</summary>
         private float MenuX => _hasBook ? 500f : 660f;
         /// <summary>La hauteur du choix i (dans le Livre l'image est un peu réduite : l'horizon monte, les mots aussi).</summary>
-        private float WordY(int i) => _hasBook ? 590f + i * 58f : TitleY[Mathf.Clamp(i, 0, TitleY.Length - 1)];
+        private float WordY(int i) => _hasBook ? 822f - (TitleWords.Length - 1 - i) * 58f : TitleY[Mathf.Clamp(i, 0, TitleY.Length - 1)];
         /// <summary>La souris, ramenée dans le repère de l'image de la double page (la pupille, les cartes au pied de l'échelle).</summary>
         private Vector2 ToPage(Vector2 m) => _hasBook ? new Vector2((m.x - PageX0) * StageW / PageW, (m.y - PageY0) * StageH / PageH) : m;
 
@@ -353,7 +353,7 @@ namespace Deck.UI
             if (_hasBook && _moveAt <= -1f) { if (closed && !hero) PoseClosed(); else ResetBookPose(); }
             // sous un panneau (choix de table, réglages, message du vocal), les quatre cartes au pied de l'échelle se rangent :
             // leur bas dépassait sous les panneaux
-            bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord || p == Page.Notes || p == Page.Credits;
+            bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord || p == Page.Notes || p == Page.Credits || p == Page.Cheats;
             SyncFootCards();
             FootCards(!veiled);
         }

@@ -16,8 +16,9 @@ des effets immédiats et visibles, ni compteur ni jauge. D'où les trois yeux.
   - **L'Œil qui frappe** (en combat) : ce tour-ci, les anges font **double dégâts** au héros choisi (lui-même compris : se viser
     soi-même est une bonne fausse piste).
   - **L'Œil qui réveille** (en combat) : un ange blessé, au choix, regagne **la moitié de la vie qu'il a perdue**.
-  - **L'Œil qui piège** (sur la grande carte) : une case voisine de la table devient un piège. Un combat y devient un ange majeur, un
-    mystère ou un trésor y est gâché. La table voit toujours l'ancienne case, et lit seulement qu'un piège a été posé.
+  - **L'Œil qui piège** (sur la grande carte) : un mystère voisin de la table, ou le Trésor, est gâché. Depuis le 21 décembre il ne lâche plus
+    d'ange majeur : c'est le travail du sabotage « Lâcher un ange majeur », une seule fois par possédé (retour des bêta-testeurs : « il a pu
+    mettre 2 fois des anges majeurs »). La table voit toujours l'ancienne case, et lit seulement qu'un piège a été posé.
 - **Un œil qui n'a pas servi avant la Porte est perdu pour l'étage.** Au nouvel étage, les yeux qui restent se rouvrent.
 - **Le murmure** : sur sa page noire, le possédé lit à chaque instant le bon moment, chiffres compris (« Maintenant. L'Œil qui frappe
   sur le Crapaud : les anges vont lui faire 14, et 28 avec l'œil. », « … n'a plus que 30 PV. L'Œil qui réveille lui en rendrait 60. »,

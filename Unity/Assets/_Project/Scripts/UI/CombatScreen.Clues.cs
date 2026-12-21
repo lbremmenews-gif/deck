@@ -537,17 +537,16 @@ namespace Deck.UI
             {
                 Image flame = Img(_phase, "pastille_nombre", "Flamme"); flame.color = UiKit.Hex(0xe8a33a); Place(flame.rectTransform, 1730, 872, 22, 34);
             }
-            TextMeshProUGUI sleep = Txt(_phase, asleep ? "Tu dors" : "Je dors", 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI sleep = Txt(_phase, asleep ? "Me relever" : "Je dors", asleep ? 28 : 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             Place(sleep.rectTransform, 1840, 935, 170, 50);
             InkStroke(_phase, 1762, 962, 150, 4f, -1f);
             int sleeping = f.seats.Count(s => s.ready);
             TextMeshProUGUI sc = Txt(_phase, sleeping + " / " + f.playerCount + " dorment", 17, CountGrey, false, TextAlignmentOptions.MidlineLeft);
             Place(sc.rectTransform, 1840, 985, 170, 26);
-            if (!asleep)
             {
-                Image hit = Img(_phase, "__aucun", "Clic Je dors"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
+                Image hit = Img(_phase, "__aucun", asleep ? "Clic Me relever" : "Clic Je dors"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
                 Place(hit.rectTransform, 1800, 935, 220, 110);
-                PressClick(hit, () => { _cluePick.Clear(); PlayFlow(FK.VigilReady); });
+                PressClick(hit, () => { _cluePick.Clear(); PlayFlow(FK.VigilReady, asleep ? 0 : -1); });
                 HoverLift.Add(hit, sleep.rectTransform, new Vector2(0f, -4f));
             }
         }

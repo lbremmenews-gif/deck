@@ -620,13 +620,13 @@ namespace Deck.Rules.Arcana
             Boss(c, "habits", "Grands Habits", 1, false, "{0} Armure.", M(MoveOp.Armor, 18), 2);
             Boss(c, "dent_de_lait", "Dent de Lait", 1, true, "{0} Stigmates dans la pioche d'un héros.", M(MoveOp.Stigma, 2), 1);
             Boss(c, "prenom", "Prénom", 1, true, "Un héros a {0} énergie de moins à son prochain tour.", M(MoveOp.Numb, 1), 1);
-            Boss(c, "trou_de_memoire", "Trou de Mémoire", 1, false, "Efface ta Marque la plus avancée.", M(MoveOp.Dissonance), 1);
+            Boss(c, "trou_de_memoire", "Trou de Mémoire", 1, false, "Coupe en deux ta plus grosse Marque. Efface ton Affaibli.", M(MoveOp.Dissonance), 1);
             Boss(c, "berceuse", "Le Vin", 2, false, "+{0} Force pour tout le combat. Mue.", M(MoveOp.Strengthen, 2), 1, true);
             Boss(c, "il_a_faim", "Le Pain", 2, false, "Récupère {0} PV. Mue.", M(MoveOp.HealAllies, 60), 1, true);
             Boss(c, "poignee", "La Poignée de Main", 1, false, "Chaque héros a {0} énergie de moins à son prochain tour. Mue.", M(MoveOp.NumbAll, 1), 0, true);
             c.BossCards["poignee"].Flavor = "Il y avait une réponse à cette poignée de main. Ils la savaient tous. Vous, non.";
             Boss(c, "roues", "Les Roues du Trône", 2, false, "{0} dégâts à tous les héros, deux fois.", M(MoveOp.AttackAll, 8, 2), 0);
-            Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface toutes les Marques. Mue.", M(MoveOp.Purge), 0, true);
+            Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface toutes les Marques et ton Affaibli. Mue.", M(MoveOp.Purge), 0, true);
             HostCards(c);
             EyeCards(c);
 

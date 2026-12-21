@@ -114,7 +114,7 @@ namespace Deck.UI
             {
                 low.Add("<size=40%> </size>");
                 low.Add("<color=#c2412b><b><cspace=0.04em>TES QUATRE SABOTAGES</cspace></b></color>  " + (f.grid.sabotagesLeft > 0
-                    ? "au bas de la carte, pendant le vote : encore " + f.grid.sabotagesLeft + " dans la partie."
+                    ? "au bas de la carte, pendant le vote : encore " + f.grid.sabotagesLeft + "."
                     : "tous partis."));
             }
             if (s.finalNotes.Count > 0) { low.Add("<size=40%> </size>"); low.Add("<color=#c2412b><b><cspace=0.04em>POUR LE DERNIER COMBAT</cspace></b></color>"); low.AddRange(s.finalNotes.Select(x => "<color=#e0ac35>•</color> " + x)); }

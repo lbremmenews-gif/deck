@@ -150,12 +150,15 @@ namespace Deck.UI
         private IEnumerator Loop()
         {
             yield return new WaitForSecondsRealtime(2f);
-            _mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             // Le test tourne souvent sans le focus (autre fenêtre devant, deux jeux ouverts). Le vrai clavier est alors coupé en arrière-plan,
             // et les touches que le test lui envoie n'arrivent jamais au jeu (« Échap au comptoir » échouait une fois sur deux, puis 4 échecs
             // derrière). Un vrai joueur, lui, a le focus. Le test a donc son propre clavier, que rien ne coupe.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            if (!_mouse.enabled) InputSystem.EnableDevice(_mouse); // la vraie souris, coupée si la fenêtre a perdu le focus avant ce réglage
+            // La souris aussi (21 décembre) : le test pilotait la vraie, et un clic simulé se perdait quand Loïc bougeait la sienne ou changeait de
+            // fenêtre (stands de la fête qui ne se lançaient pas, jamais les mêmes). La vraie est coupée dans ce jeu-ci, le temps de l'essai.
+            foreach (Mouse real in InputSystem.devices.OfType<Mouse>().ToArray()) InputSystem.DisableDevice(real);
+            _mouse = InputSystem.AddDevice<Mouse>("Souris du test au clic");
+            _mouse.MakeCurrent();
             _kb = InputSystem.AddDevice<Keyboard>("Clavier du test au clic");
             // Les lots écrits avant les trois yeux de Melchisédech (13 décembre) gardent l'ancien possédé (Conseil, Dîme, objectifs, Voix) ;
             // seul le lot YX joue les yeux, comme le vrai jeu.
@@ -219,6 +222,7 @@ namespace Deck.UI
                 if (lots.Contains("FP")) yield return LotFichePiegee(me);
                 if (lots.Contains("PO")) yield return LotPolir(me);
                 if (lots.Contains("PG")) yield return LotPages(me);
+                if (lots.Contains("R9")) yield return LotRetours9(me);
                 if (lots.Contains("RV")) yield return LotRevue(me);
                 if (lots.Contains("FR")) yield return LotFiolesRevele(me);
                 SoundReport();
@@ -1443,7 +1447,7 @@ namespace Deck.UI
             Check(shown, "lot I : un combat avec au moins deux anges");
             if (!shown) { _c.botsForOtherSeats = bots; _c.fullGame = full; yield break; }
             var c = View(me).flow.combat;
-            int want = c.foes.Where(f => f.alive).Sum(f => Mathf.Min(3, f.intents.Count));
+            int want = c.foes.Where(f => f.alive).Sum(f => f.intents.Count);
             Check(want > 0 && Screen.DebugIntentTips == want, "chaque intention a sa zone de survol (" + Screen.DebugIntentTips + " pour " + want + " intentions)");
             Check(Screen.DebugIntentNoHelp == 0 && c.foes.Where(f => f.alive).SelectMany(f => f.intents).All(i => i.title.Length > 0 && i.help.Length > 20),
                 "chaque intention a un titre et une phrase écrits par les règles (sans phrase : " + Screen.DebugIntentNoHelp + ")");
@@ -3570,7 +3574,7 @@ namespace Deck.UI
                 // et la carte d'un loyal montre le compte en rouge au-dessus du feutre.
                 if (paths >= 1)
                 {
-                    Check(Screen.DebugOmenRest.Contains("pour toute la partie") || Screen.DebugOmenRest.Contains("dernier"), "sous « Quelque chose d'horrible », le compte des sabotages qui restent (« " + Screen.DebugOmenRest + " »)");
+                    Check(Screen.DebugOmenRest.Contains("ne lui en reste que") || Screen.DebugOmenRest.Contains("dernier"), "sous « Quelque chose d'horrible », le compte des sabotages qui restent (« " + Screen.DebugOmenRest + " »)");
                     int sl = View(loyal).hasFlow ? View(loyal).flow.grid.sabLeft : -1;
                     if (View(loyal).hasFlow && View(loyal).flow.phase == Move)
                     {
@@ -8527,6 +8531,116 @@ namespace Deck.UI
             SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
             yield return Shot(dir + "unity_enveloppes_avis.png");
             restore();
+        }
+
+        /// <summary>
+        /// Lot R9, les retours des bêta-testeurs de la bêta 9 (21 décembre) : les cinq cartes OVNI ont leur dessin, le tour fini se reprend
+        /// au clic (« REPRENDRE MON TOUR ») mais pas avec E, et Melchisédech montre toutes ses cartes posées, plus seulement trois.
+        /// Captures ArtDirection/retours9/unity_*.png.
+        /// </summary>
+        private IEnumerator LotRetours9(int me)
+        {
+            const string dir = "../retours9/";
+            bool full = _c.fullGame, map = ArcanaAuthority.GrandMapMode, bots = _c.botsForOtherSeats;
+            _c.fullGame = false; ArcanaAuthority.GrandMapMode = false;
+
+            // 1) les cinq planches neuves, posées sur un ange, puis les vraies cartes jouées
+            _c.NewGame(7);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ok = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
+            Check(ok, "lot R9 : un combat arrive");
+            if (ok)
+            {
+                _c.botsForOtherSeats = false;
+                _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                foreach (string n in new[] { "rayon", "tracteur", "signal", "sonde", "implant" })
+                {
+                    float t = Screen.DebugPlayHit(n, 12);
+                    Check(t > 0f, "lot R9 : la planche « " + n + " » se joue");
+                    if (t <= 0f) continue;
+                    float r0 = Time.realtimeSinceStartup;
+                    while (Screen.DebugNow < t + 0.14f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                    yield return Shot(dir + "unity_alien_" + n + ".png", false);
+                    yield return new WaitForSecondsRealtime(0.9f);
+                }
+                var game = _c.Authority.Game;
+                foreach (string id in new[] { "rayon_laser", "rayon_tracteur", "signal_ovni", "sonde", "implant" })
+                {
+                    PlayerView v = View(me);
+                    if (v.phase != "Combat" || v.over || v.endedTurn) break;
+                    var hu = game.Combat.Hero(v.flow.combat.myHero);
+                    foreach (var foe in game.Combat.Foes) if (foe.Hp > 0) foe.Hp = foe.MaxHp;   // le combat ne doit pas finir ici
+                    hu.Energy = 9; hu.Hand.Add(new Deck.Rules.Arcana.CardInst { Def = game.Run.Catalog.Cards[id] });
+                    _c.SelectSeat(me); yield return null;
+                    var card = View(me).flow.combat.hand.LastOrDefault(x => x.id == id);
+                    if (card == null) { Check(false, "lot R9 : « " + id + " » est en main"); continue; }
+                    int target = card.aim == 0 ? -1 : View(me).hand.Where(x => x.cardId == id).SelectMany(x => x.validTargets).DefaultIfEmpty(-1).First();
+                    int hits0 = Screen.DebugHeroHits;
+                    _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlayCard, card.index, target, -1));
+                    yield return new WaitForSecondsRealtime(0.45f);
+                    yield return Shot(dir + "unity_alien_carte_" + id + ".png", false);
+                    yield return new WaitForSecondsRealtime(0.9f);
+                    Check(Screen.DebugHeroHits > hits0, "lot R9 : jouer « " + card.name + " » dessine son coup (" + (Screen.DebugHeroHits - hits0) + " planche(s))");
+                }
+
+                // 2) FIN DU TOUR, puis REPRENDRE MON TOUR ; E ne reprend jamais
+                if (View(me).phase == "Combat" && !View(me).over && !View(me).endedTurn)
+                {
+                    Vector2 end = new Vector2(1715f, 885f);
+                    yield return Click(end); yield return new WaitForSecondsRealtime(0.15f);
+                    Check(View(me).endedTurn, "lot R9 : FIN DU TOUR finit mon tour");
+                    yield return Click(end); yield return new WaitForSecondsRealtime(0.8f);
+                    Check(View(me).endedTurn, "lot R9 : un double clic ne le reprend pas");
+                    Check(Screen.DebugEndInteractable && Screen.DebugEndText == "REPRENDRE MON TOUR", "lot R9 : le bouton propose de le reprendre (« " + Screen.DebugEndText + " »)");
+                    yield return Shot(dir + "unity_reprendre_tour.png");
+                    bool keys = CombatScreen.KeysOn; CombatScreen.KeysOn = true;
+                    yield return Key(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(0.3f);
+                    CombatScreen.KeysOn = keys;
+                    Check(View(me).endedTurn, "lot R9 : la touche E ne reprend pas le tour");
+                    yield return Click(end); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(!View(me).endedTurn && Screen.DebugEndText.StartsWith("FIN DU TOUR"), "lot R9 : un clic le reprend (« " + Screen.DebugEndText + " »)");
+                }
+                else Check(false, "lot R9 : encore mon tour après les cartes OVNI");
+            }
+
+            // 3) le combat final : cinq cartes posées, cinq dessins dans la bulle
+            _c.botsForOtherSeats = bots;
+            bool ready = false; int loyal = -1;
+            foreach (int seed in new[] { 5, 11, 13, 21 })
+            {
+                FilmPlayer.Stop();
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                loyal = _c.Authority.Players.First(p => p != poss);
+                ready = _c.AdvanceUntil(loyal, v =>
+                {
+                    var g = _c.Authority.Game;
+                    if (g != null && g.Combat != null && !g.Combat.Over)
+                    {
+                        foreach (var h in g.Combat.Heroes) if (h.Hp > 0) h.Hp = h.MaxHp;
+                        if (!g.Final) foreach (var foe in g.Combat.Foes) if (foe.Hp > 0) foe.Hp = 1;
+                    }
+                    return v.over || (g != null && g.Final && v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.combat != null && !v.flow.combat.announcing);
+                }, 12000) && !View(loyal).over && _c.Authority.Game.Final;
+                if (ready) break;
+            }
+            Check(ready, "lot R9 : une partie arrive au combat final");
+            if (ready)
+            {
+                _c.botsForOtherSeats = false;
+                _c.SelectSeat(loyal);
+                for (float w = 0f; w < 11f && (w < 3f || FilmPlayer.Playing || _c.Ui.CinematicPlaying); w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else if (_c.Ui.CinematicPlaying) _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+                var posed = _c.Authority.Game.Combat.Boss.Committed;
+                Check(posed.Count > 0, "lot R9 : Melchisédech a posé des cartes (" + posed.Count + ")");
+                for (int i = 0; posed.Count > 0 && posed.Count < 5; i++) posed.Add(posed[i]);
+                _c.SelectSeat(loyal); yield return new WaitForSecondsRealtime(0.8f);
+                int shown = View(loyal).flow.combat.foes.Where(x => x.alive).Sum(x => x.intents.Count);
+                Check(shown >= 5 && Screen.DebugIntentTips == shown, "lot R9 : toutes ses cartes posées se voient (" + Screen.DebugIntentTips + " à l'écran pour " + shown + ")");
+                yield return Shot(dir + "unity_melchisedech_cinq_cartes.png");
+            }
+            _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = map;
         }
 
         private IEnumerator LotCoupsChienPoisson(int me)

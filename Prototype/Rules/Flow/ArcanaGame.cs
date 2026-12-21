@@ -502,6 +502,7 @@ namespace Deck.Rules.Flow
             {
                 case IntentKind.PlayCard: ok = hero != BossId && k.Play(hero, it.a, it.b, it.c); break;
                 case IntentKind.EndTurn: ok = hero != BossId && EndTurnOf(k, it.player, hero); break;
+                case IntentKind.ResumeTurn: ok = hero != BossId && ResumeTurnOf(k, it.player, hero); break;
                 case IntentKind.UseVoice: ok = hero != BossId && it.a >= 0 && it.a <= (int)(EyesOn ? ShadowOp.OeilReveil : ShadowOp.Malefice) && k.UseVoice(hero, (ShadowOp)it.a, it.b); if (ok) NoteVoice(it.player, 1); break;
                 case IntentKind.UseFiole: ok = hero != BossId && k.UseFiole(hero, it.a, it.b); break;
                 case IntentKind.BossPlay: ok = hero == BossId && k.BossPlayCard(it.a, it.b, it.c == 1); break;
@@ -651,11 +652,12 @@ namespace Deck.Rules.Flow
                     kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
                     card = e.Card ?? "", vfx = e.Vfx ?? "", vis = 1, forPlayer = rogue
                 };
+                if (e.Kind == AEvent.CardPlayed && e.Card == "implant") fe.hit = "implant";
                 // ses coups sur les ombres se dessinent comme sur un ange
                 if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastSoloCard = e.Card ?? "";
                 else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastSoloCard = "";
                 if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor == d.Rogue.Id && e.Target >= 0 && d.Solo.Foe(e.Target) != null)
-                    fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
+                    fe.hit = e.Kind == AEvent.MarkApplied ? (e.Vfx == "signal" ? "signal" : "presage")
                         : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(_lastSoloCard) ? null : _lastSoloCard, string.IsNullOrEmpty(_lastSoloCard) ? "" : d.Rogue.Class.Id, d.Rogue.Shadow);
                 // le coup d'une ombre sur lui : il voit le coup de la carte du héros loyal qu'elle remplace (retour de Loïc du 13 décembre)
                 else if (e.Kind == AEvent.Damaged && e.Actor >= 0 && d.Solo.Hero(e.Target) != null && d.Solo.Foe(e.Actor) is FoeUnit shade && d.Shades.Contains(shade))
@@ -716,13 +718,17 @@ namespace Deck.Rules.Flow
             if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastCardOf[e.Actor] = e.Card ?? "";
             else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastCardOf[e.Actor] = "";
             else if (e.Kind == AEvent.RoundStarted) _lastCardOf.Clear();
+            // Les cartes de l'ovni qui ne blessent pas ont aussi leur dessin (retour de la bêta 9 : « les cartes aliens n'ont pas d'animations ») :
+            // le Rayon Tracteur sur l'ange soulevé, la Sonde sur l'allié sondé, le Membre Neuf sur celui qui le reçoit.
+            if (e.Kind == AEvent.Weakened && e.Vfx == "rayon_tracteur" || e.Kind == AEvent.Probed) fe.hit = FlowContent.HitOfKey(e.Vfx) ?? "";
+            else if (e.Kind == AEvent.CardPlayed && e.Card == "implant") fe.hit = "implant";
             if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor >= 0 && e.Target >= 0 && k.Foe(e.Target) != null)
             {
                 HeroUnit hu = k.Hero(e.Actor);
                 if (hu != null)
                 {
                     _lastCardOf.TryGetValue(e.Actor, out string last);
-                    fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
+                    fe.hit = e.Kind == AEvent.MarkApplied ? (e.Vfx == "signal" ? "signal" : "presage")
                         : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
                 }
             }
@@ -1459,7 +1465,8 @@ namespace Deck.Rules.Flow
         private bool HotelIntent(FlowIntent it)
         {
             int p = it.player;
-            if (_hotelReady[p]) return false;
+            // « Prêt » se reprend tant que les autres ne le sont pas tous (retour de la bêta 9 : « sinon on est lock »)
+            if (_hotelReady[p]) { if (it.Kind != IntentKind.HotelReady || it.a != 0) return false; _hotelReady[p] = false; return true; }
             HeroLoadout l = Run.Party[p];
             switch (it.Kind)
             {
@@ -1519,6 +1526,7 @@ namespace Deck.Rules.Flow
                 case IntentKind.Envelope:
                     return EnvelopeIntent(it);
                 case IntentKind.HotelReady:
+                    if (it.a == 0) return false;   // « je reviens » : rien à reprendre, il n'était pas prêt
                     _hotelReady[p] = true;
                     if (_hotelReady.All(r => r))
                     {
@@ -2174,6 +2182,7 @@ namespace Deck.Rules.Flow
             bool rogue = k != Combat;   // la Révélation : le révélé regarde son propre combat
             PlayerView pv = k.ViewFor(hero);
             CombatV c = v.combat;
+            c.canResume = hero != BossId && k.CanResumeTurn(hero);
             c.duel = Duel != null; c.duelRogue = Duel != null ? _gRevealer : -1; c.duelRogueTurn = Duel != null && Duel.RogueTurn;
             c.encounterId = k.Encounter != null ? k.Encounter.Id : "";
             c.wager = k.WagerHpPercent > 0;

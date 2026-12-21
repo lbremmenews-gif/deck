@@ -604,10 +604,11 @@ namespace Deck.UI
             bool canEnd = !v.endedTurn && !v.downed && !duelWait;
             // Enfermé par l'Index de la Main : rien à jouer tant que la table ne l'a pas libéré. Le bouton le dit, et un bandeau explique.
             int jailCage = MyJailCage(v);
-            _endBtn.interactable = canEnd;
+            bool back = CanTakeBack(v);
+            _endBtn.interactable = canEnd || back;
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
-            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : "EN ATTENTE");
-            _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
+            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
+            _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
             JailBanner(canEnd ? jailCage : -1);
             }
 
@@ -2095,6 +2096,8 @@ namespace Deck.UI
                         bool bless = ak != 0 && BlessesAlly(lines, li, src);
                         At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
+                        // l'Implant se pose sur celui qui le joue : la carte porte elle-même son dessin
+                        if (l.hit == "implant" && src >= 0) SpawnHit(l.hit, src, hit - HitImpact / HitFps);
                         cursor = mine ? Mathf.Max(cursor, start + 0.3f) : start + (src == lastHero ? 0.45f : 0.7f);
                         if (foeCardHere)
                         {
@@ -2255,7 +2258,14 @@ namespace Deck.UI
                     case "Weakened": case "Cursed": case "Stunned":
                         if (l.vfx == "atout_piege") { TrapNotice(l.text, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "mauvais_oeil" && l.kind == "Cursed") { feelAt = EyeOpens(l, Mathf.Max(hit, now)); break; } // l'Œil qui frappe s'ouvre sur le héros
+                        // une carte qui ne fait qu'affaiblir (le Rayon tracteur de L'Enlèvement) : son coup se dessine comme les autres
+                        if (!string.IsNullOrEmpty(l.hit) && _unitsById.TryGetValue(l.targetId, out UnitW pulled) && pulled.monster) { feelAt = ScheduleHeroHit(l, hit, true); break; }
                         if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
+                        break;
+                    case "Probed":
+                        // la Sonde de L'Enlèvement : pas de dégâts, mais la sonde se voit (retour des bêta-testeurs de la bêta 9 : « les cartes aliens n'ont pas d'animations »)
+                        if (!string.IsNullOrEmpty(l.hit) && _unitsById.ContainsKey(l.targetId)) SpawnHit(l.hit, l.targetId, hit - HitImpact / HitFps);
+                        feelAt = hit;
                         break;
                     case "FoeDied":
                         NoteDeathHit(l, hit);

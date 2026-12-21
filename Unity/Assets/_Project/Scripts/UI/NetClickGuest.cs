@@ -130,7 +130,10 @@ namespace Deck.UI
 
         private IEnumerator Loop()
         {
-            _mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            // sa propre souris, la vraie coupée dans ce jeu-ci : comme ClickTest (21 décembre)
+            foreach (Mouse real in InputSystem.devices.OfType<Mouse>().ToArray()) InputSystem.DisableDevice(real);
+            _mouse = InputSystem.AddDevice<Mouse>("Souris de l'invité au clic");
+            _mouse.MakeCurrent();
             _kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
             // le salon : écrire son nom, cliquer une bête libre, cliquer « prêt »
             while (!InLobby()) yield return new WaitForSecondsRealtime(0.3f);

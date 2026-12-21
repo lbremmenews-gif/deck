@@ -603,11 +603,11 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 | Grands Habits | 1 | 18 Armure. | 2 |
 | Dent de Lait | 1 | 2 Stigmates sur la pioche d'un héros. | 1 |
 | Prénom | 1 | Un héros a 1 énergie de moins à son prochain tour. | 1 |
-| Trou de Mémoire | 1 | Efface sa Marque la plus avancée. | 1 |
+| Trou de Mémoire | 1 | Coupe en deux sa plus grosse Marque et efface son Affaibli. | 1 |
 | Le Vin | 2 | +2 Force pour tout le combat. Mue. | 1 |
 | Le Pain | 2 | Récupère 60 PV. Mue. | 1 |
 | Les Roues du Trône | 2 | 8 dégâts à tous, deux fois. | ajoutées à mi-combat |
-| Sans Père ni Mère | 2 | Efface toutes les Marques. Mue. | « Pour toujours » seulement |
+| Sans Père ni Mère | 2 | Efface toutes les Marques et son Affaibli. Mue. | « Pour toujours » seulement |
 | La Poignée de Main | 1 | Chaque héros a 1 énergie de moins à son prochain tour. Mue. | 2, seulement s'il porte le Fez |
 
 **Les cartes d'hôte** (demande de Loïc du 12 décembre : « je veux aussi que le boss final ait en plus des cartes qui lui sont propres en fonction de quel héros le contrôle »). Melchisédech ajoute à son jeu trois cartes du héros qu'il porte : deux cartes différentes, l'une en deux exemplaires. Elles retournent contre la table ce que ce héros savait faire. Sur l'illustration, ce qu'il a pris au héros sort de ses habits vides.

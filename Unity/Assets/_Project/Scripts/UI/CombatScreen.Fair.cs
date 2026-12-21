@@ -181,6 +181,13 @@ namespace Deck.UI
                 MakeClickable(exit, () => { _fairPick = -1; PlayFlow(FK.FairReady); });
                 if (a.teeth > 0) FairTxt(_phase, "tes dents restantes\nsont rachetées", 1105, 978, 240, 40, 14, cream, false);
             }
+            else
+            {
+                // déjà sorti, les autres jouent encore : on peut revenir
+                Image back = FairBox(_phase, FairExit[0], FairExit[1], FairExit[2] - FairExit[0], FairExit[3] - FairExit[1], new Color(1f, 1f, 1f, 0f), "Revenir");
+                MakeClickable(back, () => PlayFlow(FK.FairReady, 0));
+                FairTxt(_phase, "sorti : clique\npour revenir", 1105, 978, 240, 40, 14, cream, false);
+            }
 
             if (_fairPick >= 0 && _fairPick < a.names.Length) FairStandPanel(a, _fairPick);
             else if (_fairPick == 5) FairLotsPanel(a);

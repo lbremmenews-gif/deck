@@ -47,7 +47,8 @@ namespace Deck.Rules.Flow
             {
                 case ArcanaRun.EyeFrappe: return "En combat : ce tour-ci, les anges font " + (Cat.Balance.EvilEyePercent == 100 ? "double dégâts" : Cat.Balance.EvilEyePercent + " % de dégâts en plus") + " au héros choisi. La table le voit, sans savoir qui l'a voulu.";
                 case ArcanaRun.EyeReveil: return "En combat : un ange au choix regagne " + (Cat.Balance.WakePercent == 50 ? "la moitié" : Cat.Balance.WakePercent + " %") + " de la vie qu'il a perdue.";
-                case ArcanaRun.EyePiege: return "Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.";
+                case ArcanaRun.EyePiege: return EyesSab ? "Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien."
+                    : "Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.";
             }
             return "";
         }
@@ -154,15 +155,19 @@ namespace Deck.Rules.Flow
 
         // ---------------------------------------------------------------- l'Œil qui piège
 
-        /// Les directions des cases voisines que l'Œil qui piège peut viser (un mystère ou le Trésor à gâter, un combat où lâcher un ange majeur).
+        /// L'Œil qui piège peut-il aussi lâcher un ange majeur ? Plus depuis que les quatre sabotages sont à côté des yeux : la bêta 9 en a
+        /// montré deux dans la même partie (« il a pu mettre 2 fois des anges majeurs », 21 décembre), l'un par « Lâcher un ange majeur »,
+        /// l'autre par l'Œil, sans que le compte des sabotages bouge. L'ange majeur n'a plus qu'un chemin : son sabotage, une seule fois.
+        private bool PiegeFits(MapCase c) => c != null && (Grid.CanSpoil(c) || (!EyesSab && Grid.CanAmbush(c)));
+
+        /// Les directions des cases voisines que l'Œil qui piège peut viser (un mystère ou le Trésor à gâter ; sans les sabotages, un combat aussi).
         private List<int> PiegeDirs()
         {
             var l = new List<int>();
             if (!EyesOn || Grid == null || _gInFinal || !Run.EyeReady(ArcanaRun.EyePiege) || Phase != FlowPhase.GrandMap) return l;
             for (int d = 0; d < 4; d++)
             {
-                MapCase c = Grid.Toward(d);
-                if (c != null && (Grid.CanSpoil(c) || Grid.CanAmbush(c))) l.Add(d);
+                if (PiegeFits(Grid.Toward(d))) l.Add(d);
             }
             return l;
         }

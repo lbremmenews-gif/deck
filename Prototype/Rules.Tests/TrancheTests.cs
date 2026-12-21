@@ -228,7 +228,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(CaseKind.Piege, n.Kind);
             Assert.True(n.Sabotaged); Assert.False(n.ByEye);
             List<FlowEvent> ev = g.Drain();
-            Assert.Contains(ev, e => e.kind == "menace_reste" && e.vis == 0 && e.text.Contains("pour toute la partie"));
+            Assert.Contains(ev, e => e.kind == "menace_reste" && e.vis == 0 && e.text.Contains("Il ne lui en reste que 4"));
             Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupSpoil, 0)));  // une fois par partie
             Assert.True(g.Run.EyeReady(ArcanaRun.EyePiege));                     // l'Œil qui piège n'a pas été touché
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupBall)));      // Troubler la boule

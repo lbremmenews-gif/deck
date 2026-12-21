@@ -170,9 +170,10 @@ namespace Deck.Rules.Arcana
                             {
                                 int lit = s.Unit.Tagged.Count(x => x);
                                 sc = lit >= 2 ? 22 : lit > 0 || s.Unit.Marks.Sum() > 0 ? 6 : 0;
+                                sc += ShakeOffScore(s, struck, attackLeft);
                                 break;
                             }
-                        case MoveOp.Purge: sc = s.Unit.Marks.Sum() * 2.2; break;
+                        case MoveOp.Purge: sc = s.Unit.Marks.Sum() * 2.2 + ShakeOffScore(s, struck, attackLeft); break;
                         case MoveOp.Stigma: sc = 11; target = alive[rng.Next(alive.Count)].Id; break;
                         case MoveOp.NumbAll: sc = 13 * alive.Count; break;
                         case MoveOp.Numb: sc = 13; target = alive.OrderByDescending(h => h.Hand.Count).First().Id; break;
@@ -230,6 +231,10 @@ namespace Deck.Rules.Arcana
             }
             k.BossCommit();
         }
+
+        /// Affaibli : se nettoyer avant de frapper rend leur force aux coups posés ensuite.
+        private static double ShakeOffScore(BossSeat s, bool struck, bool attackLeft)
+            => s.Unit.Weak <= 0 ? 0 : !struck && attackLeft ? 26 : s.Unit.Weak > 1 ? 12 : 0;
 
         /// Le Hibou en Ombre : l'Armure ou le soin de la carte devient des dégâts.
         private static double ShadowScore(ArcanaCombat k, HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int n)
