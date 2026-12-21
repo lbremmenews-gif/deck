@@ -991,6 +991,7 @@ namespace Deck.UI
                 {
                     seenChest = true;
                     Check(Screen.DebugRelicStage == 2, "le coffre s'ouvre (" + e.relics.Count + " reliques)");
+                    if (Screen.DebugShareTicketOpen) { Debug.Log("[CLIC] billet ouvert au coffre : « " + Screen.DebugShareTicketHead + " », rangé avant la capture"); Screen.DebugCloseShare(); yield return null; } // revue PC 33 : le billet couvrait les reliques du milieu
                     yield return Shot("../reliques/unity_coffre.png");
                     int n = e.relics.Count, pick = e.relics.FindIndex(r => r.allowed);
                     if (pick >= 0)
