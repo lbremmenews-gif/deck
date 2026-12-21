@@ -394,7 +394,8 @@ namespace Deck.UI
             _endImg = (Image)_endBtn.targetGraphic;
             _endRt = _endImg.rectTransform;
             _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
-            _endT.enableAutoSizing = true; _endT.fontSizeMin = 14; _endT.fontSizeMax = 22; _endT.characterSpacing = 6f;
+            _endT.enableAutoSizing = true; _endT.fontSizeMin = 12; _endT.fontSizeMax = 22; _endT.characterSpacing = 6f;
+            _endT.margin = new Vector4(16f, 0f, 18f, 0f);   // revue 43 : « REPRENDRE MON TOUR » touchait les bords du bouton
             // la touche du clavier, en petit sur le coin du bouton (CombatScreen.Keys.cs) : une étiquette crème cernée d'encre
             if (KeysOn)
             {
@@ -403,6 +404,7 @@ namespace Deck.UI
                 cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(-16f, 21f);   // revue12 : posée au-dessus du coin, elle cachait le « 1 » de « FIN DU TOUR 1 »
                 Image capBg = cap.gameObject.AddComponent<Image>(); capBg.color = UiKit.Cream; capBg.raycastTarget = false;
                 UiKit.InkOutline(cap.gameObject, 2f);
+                _endCap = cap.gameObject;
                 TextMeshProUGUI capT = Txt(cap, "E", 15, UiKit.Ink, true);
                 UiKit.Stretch(capT.rectTransform);
             }
@@ -609,6 +611,7 @@ namespace Deck.UI
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
             _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
             _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
+            if (_endCap != null) _endCap.SetActive(!back);   // E ne reprend pas le tour : pas d'étiquette
             JailBanner(canEnd ? jailCage : -1);
             }
 

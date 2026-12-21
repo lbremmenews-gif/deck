@@ -60,6 +60,7 @@ namespace Deck.UI
         }
 
         private float _endAt = -10f;
+        private GameObject _endCap;
         /// <summary>
         /// Retour des bêta-testeurs de la bêta 9 : « ajoute une option où on peut s'enlever du ready, sinon on est lock ». Mon tour est fini,
         /// mais un autre héros joue encore : je peux le reprendre (la règle dit quand : canResume).
@@ -394,7 +395,8 @@ namespace Deck.UI
                         IntentTip(row, foe, intents[i], left - gapOut * 0.5f, x0 + gapOut * 0.5f);
                         x0 += gapOut;
                     }
-                    float bw = Mathf.Max(148f, total + 36f);
+                    // le cadre dessiné s'élargit avec la bulle : ses bords prennent leur part (revue 43 : cinq cartes, le premier feu et le dernier 9 dessus)
+                    float bw = Mathf.Max(148f, total + 36f + (intents.Count > 3 ? total * 0.12f : 0f));
                     Local(row, 0, -8, bw, 90);
                     ((Image)uw.bubble.GetComponent<Image>()).sprite = _art != null ? _art.Ui(bw > 150f ? "bulle_intention_large" : "bulle_intention") : null;
                     uw.bubble.sizeDelta = new Vector2(bw, 112f);
@@ -491,6 +493,7 @@ namespace Deck.UI
                 _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
                 _endT.text = c.announcing ? "ATTENDS…" : canEnd ? "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "") : (v.downed ? "À TERRE" : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
                 _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
+                if (_endCap != null) _endCap.SetActive(!back);   // E ne reprend pas le tour : pas d'étiquette
             }
         }
 
