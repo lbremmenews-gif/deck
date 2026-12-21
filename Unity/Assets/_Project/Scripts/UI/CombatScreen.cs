@@ -2991,6 +2991,7 @@ namespace Deck.UI
             {
                 Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
                 Center(a, 0, DebugBar ? 194f : 234f);
+                ConfirmTwice(a, "SÛR ? CLIQUE ENCORE", () => { ClosePopup(); NewGameRequested?.Invoke(); }); // la partie en cours serait perdue
                 if (DebugBar)
                 {
                     Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
@@ -3032,11 +3033,13 @@ namespace Deck.UI
             // boutons de 70 tous les 76 : QUITTER LE JEU finit à y 921, FERMER commence à y 935 (capture du 10 décembre : ils se touchaient)
             Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 70, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
             Center(q, leave ? 165f : 0f, noBots ? 331f : 346f);
+            ConfirmTwice(q, "SÛR ? CLIQUE ENCORE", () => Application.Quit());
             if (leave)
             {
                 Action go = _seats.Leave;
                 Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 70, 20, UiKit.Ink, () => { ClosePopup(); go(); });
                 Center(lp, -165f, 346);
+                ConfirmTwice(lp, "SÛR ? CLIQUE ENCORE", () => { ClosePopup(); go(); });
             }
         }
 
