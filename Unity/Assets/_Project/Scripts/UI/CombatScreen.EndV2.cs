@@ -326,12 +326,28 @@ namespace Deck.UI
             _bottomNotes.Add(stats);
             if (_seats.LocalSeats)
                 KitButton(_phase, "bouton_jaune", "REJOUER", 1785, 915, 220, 60, 24, UiKit.Ink, () => NewGameRequested?.Invoke());
+            else if (_seats.Replay != null)
+            {
+                // en ligne : tout le monde a le bouton, et chacun revient à la même table, avec le même code (Loïc, 22 décembre)
+                Action again = _seats.Replay;
+                KitButton(_phase, "bouton_jaune", "REJOUER", 1785, 915, 220, 60, 24, UiKit.Ink, () => again());
+                if (!string.IsNullOrEmpty(_seats.ReplayNote))
+                {
+                    TextMeshProUGUI rn = Txt(_phase, _seats.ReplayNote, 18, UiKit.Green, true);
+                    Place(rn.rectTransform, 1785, 852, 230, 52);
+                    rn.textWrappingMode = TextWrappingModes.Normal;
+                    rn.enableAutoSizing = true; rn.fontSizeMin = 12; rn.fontSizeMax = 18;
+                }
+            }
             // l'un sous l'autre, à droite du ruban du meilleur tour : en bas (y 1015) ils mordaient sur la ligne du Lecteur (capture du 12 décembre)
             KitButton(_phase, "bouton_creme", "QUITTER", 1785, 982, 180, 52, 20, UiKit.Ink, QuitToTitle);
         }
 
         /// <summary>Captures : passe le ruban de fin (combat gagné ou partie finie).</summary>
         public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; _finaleUntil = -10f; Redraw(); } // saute aussi l'attente du dernier coup (CombatScreen.Finale.cs)
+
+        /// <summary>Essai en ligne : le bouton QUITTER de la feuille de fin.</summary>
+        public void DebugQuitAtEnd() => QuitToTitle();
 
         private void QuitToTitle()
         {

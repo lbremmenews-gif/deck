@@ -159,7 +159,13 @@ namespace Deck.UI
             _ui.Build(uiCamera, art != null ? art : GetComponent<GreyboxArt>());
             _ui.IntentChosen += OnIntent;
             _ui.SeatChosen += SelectSeat;
-            _ui.NewGameRequested += () => NewGame(seed + 1);
+            _ui.NewGameRequested += () =>
+            {
+                // Une vraie partie solo : la scène repart de zéro (nouvelle graine). L'écran gardait des souvenirs de la partie d'avant et
+                // cachait, par exemple, les premiers comptes rendus de la suivante (22 décembre, comme en ligne : GreyboxUI.Discard).
+                if (SoloSaves) { FilmPlayer.Stop(); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); return; }
+                NewGame(seed + 1);
+            };
             _ui.BotsToggled += () => { botsForOtherSeats = !botsForOtherSeats; RunBots(); Refresh(); };
             _ui.LengthToggled += () => { fullGame = !fullGame; NewGame(seed + 1); };
             _ui.ReaderFrequencyChanged += f => { if (_authority?.Lecteur != null) _authority.Lecteur.Frequency = f; };

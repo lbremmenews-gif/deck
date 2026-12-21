@@ -3127,6 +3127,7 @@ namespace Deck.UI
             RefreshBoardPins(v);
             TrapFollowsScreen(v); // l'avis « Atout piégé » ne suit pas sur l'écran suivant (CombatScreen.Fez.cs)
             string sig = v != null && v.hasFlow && v.flow != null ? FlowSignature(v) : PhaseSignature(v);
+            if (v != null && v.over) sig += "|" + _seats.ReplayNote;   // en ligne, un ami revenu à la table se lit sous REJOUER
             if (sig == _phaseSignature) return;
             // Tableau d'enquête ouvert et seule une épingle a changé : l'écran derrière ne se redessine pas. Avant, chaque clic sur le tableau
             // refaisait tout l'écran caché dessous, ses arrivées et ses coups compris (retour bêta du 9 décembre : « comme si un combat se

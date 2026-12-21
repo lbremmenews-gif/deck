@@ -63,6 +63,10 @@ namespace Deck.UI
             public Action<int> HostAutoToggled;
             /// <summary>En ligne : quitter la partie (bouton « QUITTER LA PARTIE » du menu Échap). Null : pas de bouton.</summary>
             public Action Leave;
+            /// <summary>En ligne, à l'écran de fin : revenir à la même table (bouton « REJOUER »). Null : pas de bouton.</summary>
+            public Action Replay;
+            /// <summary>Sous « REJOUER » : qui est déjà revenu à la table (« Hiro t'attend à la table. »).</summary>
+            public string ReplayNote = "";
         }
 
         public void Build(Camera cam, GreyboxArt art = null)
@@ -73,6 +77,7 @@ namespace Deck.UI
             {
                 GameObject paper = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 paper.name = "Papier";
+                _paper = paper;
                 if (Application.isPlaying) Destroy(paper.GetComponent<Collider>()); else DestroyImmediate(paper.GetComponent<Collider>());
                 paper.transform.SetParent(transform, false);
                 paper.transform.position = cam.transform.position + cam.transform.forward * 9f;
@@ -481,6 +486,25 @@ namespace Deck.UI
         public bool DebugRoleShown => _overlay != null && _overlay.childCount > 0;
         /// <summary>Les paramètres envoyés au shader pour ce joueur (pour les tests et le journal).</summary>
         public PossessionPlan CinematicPlan { get; private set; }
+
+        private GameObject _paper;
+
+        /// <summary>
+        /// La partie en ligne est finie ou quittée : cet écran s'en va, OnlineGame en construit un neuf pour la suivante. L'écran de combat
+        /// garde des dizaines de souvenirs de sa partie (avis déjà lus, étages vus, films passés) : réutilisé tel quel, il cachait par
+        /// exemple les premiers comptes rendus de la partie d'après.
+        /// </summary>
+        public void Discard()
+        {
+            ResetForNewGame();
+            _view = null;
+            IntentChosen = null; SeatChosen = null; NewGameRequested = null; BotsToggled = null; LengthToggled = null; ReaderFrequencyChanged = null; CinematicFinished = null;
+            Juice.ClearStamps(); Juice.ClearChains();
+            if (_root != null) { _root.gameObject.SetActive(false); Destroy(_root.gameObject); }
+            if (_paper != null) { _paper.SetActive(false); Destroy(_paper); }
+            enabled = false;
+            Destroy(this);
+        }
 
         /// <summary>Nouvelle partie : la cinématique et l'écran de révélation seront rejoués.</summary>
         public void ResetForNewGame()

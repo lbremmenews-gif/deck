@@ -61,11 +61,7 @@ namespace Deck.Net
         {
             if (PlayShots.DirFromArgs() != null) { enabled = false; SceneManager.LoadScene(localTestScene); return; }
             ParseArgs();
-            _ui = gameObject.AddComponent<GreyboxUI>();
-            _ui.Build(uiCamera, art);
-            _ui.IntentChosen += i => _table?.Submit(i);
-            _ui.CinematicFinished += () => _dirty = true;
-            _ui.SetVisible(false);
+            FreshUi();
             BuildCanvas();
             BuildTitle();
             if (_autoRole != null) _title.SetVisible(false);
@@ -114,6 +110,8 @@ namespace Deck.Net
                 _lastIntentText = fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (robot)";
                 _table.Submit(ToWire(v.playerId, fi));
             };
+            _guest.Replays = _autoReplays;
+            _guest.Replayed = AutoReset;
             _guest.Run();
         }
 
@@ -147,6 +145,48 @@ namespace Deck.Net
             NetworkManager.Singleton.OnClientStopped -= OnStopped;
         }
 
+        /// <summary>
+        /// L'écran de la partie, neuf : au lancement, puis après chaque partie finie ou quittée (GreyboxUI.Discard dit pourquoi on ne
+        /// réutilise pas l'ancien).
+        /// </summary>
+        private void FreshUi()
+        {
+            bool again = _ui != null;
+            if (again) _ui.Discard();
+            _ui = gameObject.AddComponent<GreyboxUI>();
+            _ui.Build(uiCamera, art);
+            _ui.IntentChosen += i => _table?.Submit(i);
+            _ui.CinematicFinished += () => _dirty = true;
+            // QUITTER, sur la feuille de fin. Jusqu'à la bêta 10 personne n'écoutait ce bouton : l'accueil se rechargeait sans quitter la
+            // table, et l'hôte ne pouvait plus en créer une autre avant d'avoir fermé le jeu (Loïc, 22 décembre).
+            if (_ui.Combat != null) _ui.Combat.QuitToTitleRequested += () => _ = Leave("", false);
+            _ui.SetVisible(false);
+            if (_guest != null) _guest.Ui = _ui;
+            if (again) { MusicPlayer.Set("menu"); StartCoroutine(FreeOldUi()); }
+        }
+
+        /// <summary>Les grandes images de la partie finie quittent la mémoire, une fois l'ancien écran vraiment détruit.</summary>
+        private static System.Collections.IEnumerator FreeOldUi()
+        {
+            yield return null; yield return null;
+            yield return Resources.UnloadUnusedAssets();
+        }
+
+        // ================================================================ rejouer
+
+        private bool _returning;
+
+        /// <summary>REJOUER, sur la feuille de fin : retour à la même table, avec le même code ; chacun y rechoisit son héros.</summary>
+        private void Replay()
+        {
+            if (_table == null || _leaving || _screen != Screen.Game) return;
+            FreshUi();
+            _logChecked = 0;
+            _returning = true;
+            SetScreen(Screen.Busy, "Retour à la table…", false);
+            _table.RequestReplay();
+        }
+
         // ================================================================ services et session
 
         private static async Task EnsureSignedIn()
@@ -160,11 +200,35 @@ namespace Deck.Net
             if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
+        /// <summary>
+        /// Avant d'ouvrir ou de rejoindre une table : l'ancienne est bien quittée et le réseau est arrêté (Netcode ne s'arrête qu'à la fin
+        /// de l'image, et refuse de démarrer deux fois).
+        /// </summary>
+        private async Task CloseOldTable()
+        {
+            _leaving = true;
+            try
+            {
+                if (_session != null)
+                {
+                    try { await _session.LeaveAsync(); }
+                    catch (Exception e) { Debug.LogWarning("Départ de l'ancienne session : " + e.Message); }
+                    _session = null;
+                }
+                NetworkManager nm = NetworkManager.Singleton;
+                if (nm != null && nm.IsListening && !nm.ShutdownInProgress) nm.Shutdown();
+                for (int i = 0; i < 60 && nm != null && (nm.IsListening || nm.ShutdownInProgress); i++) await Task.Delay(50);
+                _table = null;
+            }
+            finally { _leaving = false; }
+        }
+
         private async Task CreateGame()
         {
             SetScreen(Screen.Busy, "Création de la partie…", false);
             try
             {
+                await CloseOldTable();
                 await EnsureSignedIn();
                 // deux places de plus que la table : un joueur qui relance son jeu revient sous un nouveau profil, avant que l'ancien ne soit parti.
                 // La table elle-même refuse un cinquième joueur (NetTable.AddClient).
@@ -191,6 +255,7 @@ namespace Deck.Net
             SetScreen(Screen.Busy, "Connexion à la partie " + code + "…", false);
             try
             {
+                await CloseOldTable();
                 await EnsureSignedIn();
                 _session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
                 _code = code;
@@ -225,6 +290,7 @@ namespace Deck.Net
 
         private async Task Leave(string why, bool error)
         {
+            if (_leaving) return;   // un second clic pendant le départ
             _leaving = true;
             try
             {
@@ -237,9 +303,9 @@ namespace Deck.Net
             _table = null;
             _code = "";
             _leaving = false;
+            _returning = false;
             _title?.EndTable();
-            _ui.ResetForNewGame();
-            _ui.SetVisible(false);
+            FreshUi();
             SetScreen(Screen.Home, why, error);
             if (!error) _title?.SetVisible(true);
         }
@@ -259,7 +325,9 @@ namespace Deck.Net
             // une raison donnée par l'hôte (table complète, autre version) se lit telle quelle ; les messages techniques du transport, non
             // en pleine partie, une ancienne raison (un premier essai refusé avant de reprendre sa place) ne vaut plus : c'est l'hôte qui est parti
             bool plain = _screen != Screen.Game && !string.IsNullOrEmpty(reason) && !reason.StartsWith("[") && !reason.Contains("Transport") && !reason.Contains("shutdown");
-            string text = wasHost ? "La partie est terminée." : "Connexion perdue : " + (plain ? reason : "l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.");
+            // à la table avant le début, ou sur la feuille de fin : il n'y a pas de partie à retrouver
+            bool noGame = _screen == Screen.Lobby || _returning || (_screen == Screen.Game && _overSeen);
+            string text = wasHost ? "La partie est terminée." : noGame && !plain ? "L'hôte a fermé la table (ou Internet a coupé)." : "Connexion perdue : " + (plain ? reason : "l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.");
             Debug.Log("[AUTOTEST] arrêt réseau : " + text);
             _ = Leave(text, !wasHost);
         }
@@ -268,7 +336,8 @@ namespace Deck.Net
 
         private void Update()
         {
-            if (_table == null && NetTable.Instance != null)
+            // à l'accueil, on ne s'accroche pas à une table qu'on vient de quitter et que le réseau n'a pas encore détruite
+            if (_table == null && NetTable.Instance != null && !_leaving && _screen != Screen.Home)
             {
                 _table = NetTable.Instance;
                 if (_autoRole != null) _table.FullGame = _autoFull; // auto-test : partie courte, sauf -deck-full
@@ -281,6 +350,7 @@ namespace Deck.Net
                 _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); if (t.StartsWith("Action refusée")) { if (_lastIntentText == _refText) _refCount++; else { _refText = _lastIntentText; _refCount = 1; } } Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + " ; état : " + _hbState + ")" : "")); };
                 _dirty = true;
             }
+            if (_returning && _table != null && !_table.GameStarted) { _returning = false; SetScreen(Screen.Lobby, "", false); }
             if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
 
             if (_canvas != null) _canvas.enabled = _title == null || !_title.Visible;
@@ -536,7 +606,7 @@ namespace Deck.Net
             var list = new List<TitleMenu.TableSeatInfo>();
             ulong me = NetworkManager.Singleton.LocalClientId;
             foreach (LobbySeat s in _table.Lobby.seats.OrderBy(x => x.seat))
-                list.Add(new TitleMenu.TableSeatInfo { label = (string.IsNullOrEmpty(s.name) ? "Joueur " + (s.seat + 1) : s.name) + (s.clientId == (long)NetworkManager.ServerClientId ? " · hôte" : ""), cls = s.classId, ready = s.ready, me = s.clientId == (long)me });
+                list.Add(new TitleMenu.TableSeatInfo { label = (string.IsNullOrEmpty(s.name) ? "Joueur " + (s.seat + 1) : s.name) + (s.clientId == (long)NetworkManager.ServerClientId ? " · hôte" : ""), cls = s.classId, ready = s.ready, me = s.clientId == (long)me, away = s.away });
             return list;
         }
 
@@ -547,8 +617,11 @@ namespace Deck.Net
             else Debug.Log("[AUTOTEST] partie lancée avec " + _table.Lobby.seats.Count + " joueurs");
         }
 
+        private bool _overSeen;   // la dernière vue dessinée était celle d'une partie finie
+
         private void DrawGame()
         {
+            if (_table == null) return;   // la table vient de se fermer (départ en cours)
             if (_title != null && _title.TableMode) { _title.EndTable(); _title.SetVisible(false); }
             _ui.SetVisible(true);
             LobbySeat mine = _table.Lobby.SeatOf(NetworkManager.Singleton.LocalClientId);
@@ -563,6 +636,13 @@ namespace Deck.Net
             if (others.Count > 0) seats.HostAutoToggled = k => { if (k >= 0 && k < others.Count) _table.HostSetAuto(others[k].player, !others[k].auto); };
             // Quitter la partie : dans le menu Échap (le petit bouton du coin passait sur la barre du haut et l'onglet sombre, retour de Loïc du 9 décembre).
             seats.Leave = () => _ = Leave("Tu as quitté la partie.", false);
+            // La partie est finie : REJOUER ramène chacun à la même table, et dit qui y est déjà.
+            _overSeen = _table.MyView != null && _table.MyView.over;
+            if (_overSeen)
+            {
+                seats.Replay = Replay;
+                seats.ReplayNote = _table.Lobby.BackNote(NetworkManager.Singleton.LocalClientId);
+            }
             _ui.Render(_table.MyView, _table.MyLog, seats);
         }
 
@@ -585,6 +665,8 @@ namespace Deck.Net
                 else if (a[i] == "-deck-winshot") _winShot = a[i + 1];
                 else if (a[i] == "-deck-hostauto") _hostAutoDir = a[i + 1];
                 else if (a[i] == "-deck-hostshots") _hostShotsDir = a[i + 1];
+                else if (a[i] == "-deck-rejouer") int.TryParse(a[i + 1], out _autoReplays);
+                else if (a[i] == "-deck-recreer") _autoRecreate = a[i + 1] == "1";
             }
         }
 
@@ -608,7 +690,7 @@ namespace Deck.Net
                 if (mine == null) return;
                 if (string.IsNullOrEmpty(mine.classId))
                 {
-                    string want = _autoClass ?? ArcanaAuthority.ClassIds.FirstOrDefault(c => !_table.Lobby.ClassTaken(c, me));
+                    string want = _autoClass != null && !_table.Lobby.ClassTaken(_autoClass, me) ? _autoClass : ArcanaAuthority.ClassIds.FirstOrDefault(c => !_table.Lobby.ClassTaken(c, me));
                     if (want != null) _table.RequestClass(want);
                     _autoNext = Time.time + 1f;
                     return;
@@ -637,6 +719,13 @@ namespace Deck.Net
                           " · intentions envoyées " + _autoSent + " · lignes de journal reçues " + _table.MyLog.Count +
                           " · fuite de secret détectée : " + (_autoLeakSeen ? "OUI" : "non"));
                 if (_guest != null) Debug.Log("[AUTOTEST] invité au clic · " + _guest.Summary());
+                if (_autoReplays > 0)
+                {
+                    _autoNext = float.MaxValue;   // AutoReset rend la main
+                    if (_guest == null) StartCoroutine(AutoReplay());   // l'invité au clic clique lui-même REJOUER (NetClickGuest.ReplayClick)
+                    return;
+                }
+                if (_autoRecreate && NetworkManager.Singleton.IsServer) { _autoNext = float.MaxValue; StartCoroutine(RecreateTest()); return; }
                 _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : _guest != null ? 9f : FilmPlayer.Enabled ? 8f : 2f); // -deck-films : le film de fin part après le dernier coup (jusqu'à 5 s)
                 return;
             }
@@ -665,6 +754,55 @@ namespace Deck.Net
         }
 
 
+
+        // ------------------------------------------------------------------ essais : rejouer dans le même salon, rouvrir une table
+        //   -deck-rejouer N   (chez tous) : la partie finie, REJOUER, N fois ; l'invité au clic clique le vrai bouton
+        //   -deck-recreer 1   (chez l'hôte) : après la dernière partie, QUITTER puis une nouvelle table, sans relancer le jeu
+        private int _autoReplays;
+        private bool _autoRecreate;
+
+        /// <summary>L'essai repart pour une partie de plus.</summary>
+        private void AutoReset()
+        {
+            _autoReplays--;
+            _autoDeadline = Time.time + (_autoFull ? 3600f : _guest != null ? 1500f : 600f);
+            _autoNext = Time.time + 1f;
+            _lastViewSeen = -1; _refCount = 0; _logChecked = 0; _combatSince = -1f;
+            _autoWasPossessed = false;
+            _gwFloor = _gwStepBall = _gwDrawnFloor = _gwCoups = -1; _gwStrokes = "";
+        }
+
+        private System.Collections.IEnumerator AutoReplay()
+        {
+            yield return new WaitForSecondsRealtime(3f);
+            string code = _code;
+            Replay();
+            float until = Time.realtimeSinceStartup + 20f;
+            while (Time.realtimeSinceStartup < until && _screen != Screen.Lobby) yield return null;
+            bool ok = _screen == Screen.Lobby && _code == code && _table != null && !_table.GameStarted;
+            Debug.Log("[AUTOTEST] REJOUER : " + (ok ? "OK, retour à la table " + code + ", " + _table.Lobby.seats.Count + " joueur(s)" : "ÉCHEC, écran " + _screen + " (" + _message + ")"));
+            AutoReset();
+        }
+
+        private System.Collections.IEnumerator RecreateTest()
+        {
+            yield return new WaitForSecondsRealtime(12f);   // les invités ont le temps de finir leur essai
+            string before = _code;
+            if (_ui.Combat != null) _ui.Combat.DebugQuitAtEnd();
+            float until = Time.realtimeSinceStartup + 20f;
+            while (Time.realtimeSinceStartup < until && _screen != Screen.Home) yield return null;
+            bool home = _screen == Screen.Home && _title != null && _title.Visible;
+            Debug.Log("[AUTOTEST] QUITTER à la fin : " + (home ? "OK, retour à l'accueil" : "ÉCHEC, écran " + _screen));
+            _title?.SetVisible(false);
+            _ = CreateGame();
+            until = Time.realtimeSinceStartup + 45f;
+            yield return null;
+            while (Time.realtimeSinceStartup < until && (_screen == Screen.Busy || (_screen == Screen.Lobby && _table == null))) yield return null;
+            bool ok = home && _screen == Screen.Lobby && _table != null && _code.Length > 0 && _code != before;
+            Debug.Log("[AUTOTEST] nouvelle table sans relancer le jeu : " + (ok ? "OK, code " + _code + " (avant : " + before + ")" : "ÉCHEC, écran " + _screen + " (" + _message + ")"));
+            yield return new WaitForSecondsRealtime(1f);
+            Application.Quit(ok ? 0 : 4);
+        }
 
         // ------------------------------------------------------------------ essais en ligne : toutes les 30 s, où en est la partie et qui elle attend
         private float _hbNext;

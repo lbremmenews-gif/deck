@@ -37,5 +37,25 @@ namespace Deck.Tests
             lobby.started = true;
             Assert.IsFalse(lobby.CanStart);
         }
+
+        [Test]
+        public void TheTableReopensAfterAGameAndWaitsForEveryone()
+        {
+            var lobby = new LobbyState { started = true };
+            lobby.seats.Add(new LobbySeat { seat = 0, clientId = 0, name = "Loïc", classId = "hibou", ready = true });
+            lobby.seats.Add(new LobbySeat { seat = 1, clientId = 5, name = "Hiro", classId = "rat", ready = true });
+            lobby.seats.Add(new LobbySeat { seat = 2, clientId = 7, name = "Marie", classId = "serpent", ready = true, connected = false });
+            lobby.Reopen();
+            Assert.IsFalse(lobby.started);
+            Assert.AreEqual(2, lobby.seats.Count, "Le siège d'un joueur parti pendant la partie est libre.");
+            Assert.IsTrue(lobby.seats.All(s => s.away && !s.ready && s.classId == ""), "Chacun rechoisit son héros, une fois revenu.");
+            lobby.ComeBack(5);
+            Assert.AreEqual("Hiro t'attend à la table.", lobby.BackNote(0));
+            Assert.AreEqual("", lobby.BackNote(5), "Celui qui est revenu ne s'attend pas lui-même.");
+            lobby.seats[1].classId = "rat"; lobby.seats[1].ready = true;
+            Assert.IsFalse(lobby.AllReady, "La partie suivante ne part pas sans celui qui lit encore la fin.");
+            Assert.IsTrue(lobby.Remove(lobby.seats[0]), "On n'attendait que lui.");
+            Assert.IsFalse(lobby.seats[0].ready, "Les autres redisent « prêt ».");
+        }
     }
 }

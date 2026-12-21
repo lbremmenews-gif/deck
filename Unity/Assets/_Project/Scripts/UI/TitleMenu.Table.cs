@@ -22,6 +22,7 @@ namespace Deck.UI
             public string cls = "";
             public bool ready;
             public bool me;
+            public bool away;   // la table a rouvert après une partie : lui est encore à l'écran de fin
         }
 
         public event Action<string> TablePick;
@@ -59,7 +60,7 @@ namespace Deck.UI
         public void ShowTable(string code, List<TableSeatInfo> seats, string status)
         {
             var sb = new System.Text.StringBuilder(code).Append('|').Append(status).Append('|').Append(SteamRow != null ? SteamRow() : "").Append('|');
-            foreach (TableSeatInfo s in seats) sb.Append(s.label).Append(s.cls).Append(s.ready).Append(s.me).Append(';');
+            foreach (TableSeatInfo s in seats) sb.Append(s.label).Append(s.cls).Append(s.ready).Append(s.me).Append(s.away).Append(';');
             string sig = sb.ToString();
             bool first = _tableSeats == null || _current != Page.Hero;
             _tableSeats = seats;
@@ -67,7 +68,7 @@ namespace Deck.UI
             _tableStatus = status ?? "";
             TableSeatInfo me = seats.FirstOrDefault(s => s.me);
             if (me != null && !string.IsNullOrEmpty(me.cls)) { _cls = me.cls; _picked = true; }
-            else if (first) { _picked = false; _cls = Classes.FirstOrDefault(c => TakenBy(c) == null && Profile.Open(c)) ?? _cls; }
+            else if (first) { _picked = false; if (TakenBy(_cls) != null || !Profile.Open(_cls)) _cls = Classes.FirstOrDefault(c => TakenBy(c) == null && Profile.Open(c)) ?? _cls; }
             if (first) _shownCls = _cls;
             if (!first && sig == _tableSig) return;
             _tableSig = sig;
@@ -217,7 +218,7 @@ namespace Deck.UI
                 string who = s.label + (s.me ? " (toi)" : "");
                 TextMeshProUGUI n = Txt(_page, who, 21, UiKit.Ink, s.me, TextAlignmentOptions.MidlineLeft);
                 PlaceTL(n.rectTransform, 104, y - 15, 196, 30);
-                TextMeshProUGUI st = Txt(_page, s.ready ? "prêt" : string.IsNullOrEmpty(s.cls) ? "choisit…" : "réfléchit", 18, s.ready ? UiKit.Green : UiKit.Muted, s.ready, TextAlignmentOptions.MidlineRight);
+                TextMeshProUGUI st = Txt(_page, s.away ? "lit la fin…" : s.ready ? "prêt" : string.IsNullOrEmpty(s.cls) ? "choisit…" : "réfléchit", 18, s.ready ? UiKit.Green : UiKit.Muted, s.ready, TextAlignmentOptions.MidlineRight);
                 PlaceTL(st.rectTransform, 296, y - 14, 118, 28);
                 n.enableAutoSizing = true; n.fontSizeMin = 13; n.fontSizeMax = 21;
             }

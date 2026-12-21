@@ -100,6 +100,56 @@ namespace Deck.Net
             if (Lobby.AllReady) StartGame(out _);
         }
 
+        // ---------------------------------------------------------------- rejouer (22 décembre)
+
+        /// <summary>Vrai entre « REJOUER » et le début de la partie suivante : une vue attardée de la partie finie ne ramène pas à l'écran de fin.</summary>
+        private bool _backAtTable;
+
+        /// <summary>
+        /// REJOUER, à l'écran de fin : ce joueur revient à la même table (même code, mêmes amis). Le premier qui clique la rouvre pour tous ;
+        /// les autres reviennent quand ils cliquent à leur tour.
+        /// </summary>
+        public void RequestReplay()
+        {
+            _backAtTable = true;
+            MyView = null;
+            MyLog.Clear();
+            if (IsServer) HandleReplay(NetworkManager.LocalClientId, Deck.UI.Profile.Pages);
+            else RequestReplayRpc(Deck.UI.Profile.Pages);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RequestReplayRpc(int pages, RpcParams rpc = default) => HandleReplay(rpc.Receive.SenderClientId, pages);
+
+        private void HandleReplay(ulong client, int pages)
+        {
+            if (Lobby.started)
+            {
+                if (_auth == null || !HostGameOver) { ResendView(client); return; }   // la partie n'est pas finie : il y retourne
+                Reopen();
+            }
+            Lobby.ComeBack(client);
+            LobbySeat s = Lobby.SeatOf(client);
+            if (s != null) s.pages = Mathf.Clamp(pages, 0, Deck.Rules.Arcana.ArcanaPages.Count);   // la partie finie a pu lui ouvrir une Page du Livre
+            BroadcastLobby();
+        }
+
+        /// <summary>Hôte : la partie finie est rangée, la table redevient un salon.</summary>
+        private void Reopen()
+        {
+            HostAutosave();   // la sauvegarde de la partie finie s'efface, si ce n'est pas déjà fait
+            _auth = null;
+            _clientToPlayer.Clear();
+            _playerToClient.Clear();
+            _botPlayers.Clear();
+            _autoPlayers.Clear();
+            _awaitPlayers.Clear();
+            _botAt = -1f; _botNext = 0;
+            _savedSteps = -1; _saveDeleted = false;
+            Lobby.Reopen();
+            Debug.Log("[TABLE] la table rouvre pour une autre partie : " + Lobby.seats.Count + " joueur(s)");
+        }
+
         /// <summary>Envoyer une intention de jeu. Le siège est déduit de la connexion par l'hôte, jamais déclaré.</summary>
         public void Submit(PlayerIntent intent)
         {
@@ -233,6 +283,8 @@ namespace Deck.Net
 
         private void ApplyView(PlayerView view, List<EventLine> events)
         {
+            if (_backAtTable && view != null && view.over) return;
+            _backAtTable = false;
             MyView = view;
             if (events != null) MyLog.AddRange(events);
             Changed?.Invoke();
@@ -336,7 +388,17 @@ namespace Deck.Net
             if (s == null) return;
             if (!Lobby.started)
             {
-                Lobby.seats.Remove(s);
+                if (Lobby.Remove(s))
+                    foreach (LobbySeat other in Lobby.seats) NoticeTo((ulong)other.clientId, GameName(s) + " a quitté la table. Remettez « prêt » pour jouer quand même.");
+                BroadcastLobby();
+                return;
+            }
+            if (HostGameOver)
+            {
+                // la partie est finie : pas de robot à asseoir, les autres lisent la feuille de fin
+                s.connected = false;
+                _clientToPlayer.Remove(id);
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) NoticeTo(other, GameName(s) + " a quitté la table.");
                 BroadcastLobby();
                 return;
             }

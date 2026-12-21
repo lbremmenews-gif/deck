@@ -40,6 +40,10 @@ namespace Deck.UI
         private bool _combatShot, _tribunalShot, _pinned, _noted, _finalShot; private int _salemStep = -99; private readonly HashSet<int> _tribunalStages = new HashSet<int>();
         private bool _councilShot; private bool _intentNoted, _bondShot;
         public bool Done;
+        /// <summary>Combien de fois cliquer REJOUER à la fin d'une partie (« -deck-rejouer N »), et quoi prévenir une fois revenu à la table.</summary>
+        public int Replays;
+        public Action Replayed;
+        private bool _again;
 
         private CombatScreen Screen => Ui != null ? Ui.Combat : null;
 
@@ -135,6 +139,42 @@ namespace Deck.UI
             _mouse = InputSystem.AddDevice<Mouse>("Souris de l'invité au clic");
             _mouse.MakeCurrent();
             _kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            do { _again = false; yield return OneGame(); } while (_again);
+            Log("bilan : " + Summary());
+            Done = true;
+        }
+
+        /// <summary>La feuille de fin, puis un vrai clic sur REJOUER : l'invité doit se retrouver à la même table.</summary>
+        private IEnumerator ReplayClick()
+        {
+            Replays--;
+            RectTransform b = null;
+            float until = Time.realtimeSinceStartup + 40f;
+            while (b == null && Time.realtimeSinceStartup < until)
+            {
+                FilmPlayer.Skip();
+                Screen.DebugSkipEndIntro(); Screen.DebugCloseUnlock(); Screen.DebugClosePage();
+                yield return new WaitForSecondsRealtime(0.5f);
+                b = Find("Bouton REJOUER");
+            }
+            if (b == null) { Log("REJOUER : ÉCHEC, pas de bouton sur la feuille de fin"); yield break; }
+            yield return new WaitForSecondsRealtime(6f);   // l'hôte revient le premier : son nom se lit sous le bouton
+            yield return Shot("invite_fin_rejouer.png");
+            b = Find("Bouton REJOUER");                    // la feuille a pu se redessiner
+            if (b != null) yield return ClickScreen(ScreenOf(b));
+            until = Time.realtimeSinceStartup + 20f;
+            while (!InLobby() && Time.realtimeSinceStartup < until) yield return null;
+            _again = InLobby();
+            Log("REJOUER : " + (_again ? "OK, revenu à la table" : "ÉCHEC, pas revenu à la table"));
+            if (!_again) yield break;
+            Count(_clicked, "rejouer");
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Shot("invite_salon_retour.png");
+            Replayed?.Invoke();
+        }
+
+        private IEnumerator OneGame()
+        {
             // le salon : écrire son nom, cliquer une bête libre, cliquer « prêt »
             while (!InLobby()) yield return new WaitForSecondsRealtime(0.3f);
             yield return new WaitForSecondsRealtime(1.5f);
@@ -185,6 +225,7 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(2f);
                     yield return Shot("invite_fin.png");
                     Log("fin de partie : " + (v.hasFlow && v.flow != null ? v.flow.over.title : v.winner));
+                    if (Replays > 0) yield return ReplayClick();
                     break;
                 }
                 // ce qu'un joueur fait sans y penser : passer les cinématiques, lire et fermer les comptes rendus
@@ -204,8 +245,6 @@ namespace Deck.UI
                 lastActAt = Time.time;
                 yield return Perform(v, fi);
             }
-            Log("bilan : " + Summary());
-            Done = true;
         }
 
         /// <summary>Gestes en plus, une fois chacun : capture du combat et du tribunal, une épingle et une note au tableau.</summary>
