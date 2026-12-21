@@ -159,15 +159,17 @@ namespace Deck.UI
             if (g == null) return;
             EmoCount("goutte");
             float side = uw.right ? 1f : -1f;
-            Vector2 o = uw.center + new Vector2(side * uw.w * 0.36f, -uw.h * 0.42f);
-            Place(g.rectTransform, o.x, o.y, 20, 28);
+            // revue PC 26 : trop petite (elle grossissait en 0,4 s) et cachée par l'étincelle du coin : plus grosse, tout de suite,
+            // sur le bord de la carte à mi-hauteur de la tête
+            Vector2 o = uw.center + new Vector2(side * uw.w * 0.47f, -uw.h * 0.26f);
+            Place(g.rectTransform, o.x, o.y, 28, 39);
             _fxList.Add(new Fx
             {
                 rt = g.rectTransform, t0 = Now, life = 1.6f,
                 tick = (f, t) =>
                 {
                     float st = Step(t);
-                    float s = Mathf.Min(1f, st / 0.4f);
+                    float s = Mathf.Min(1f, 0.5f + st / 0.2f);
                     f.rt.localScale = new Vector3(s, s, 1f);
                     float slide = st < 0.5f ? 0f : (st - 0.5f) * (st - 0.5f) * 60f;
                     f.rt.anchoredPosition = new Vector2(o.x, -(o.y + slide));

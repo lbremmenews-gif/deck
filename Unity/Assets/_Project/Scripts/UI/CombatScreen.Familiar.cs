@@ -53,6 +53,17 @@ namespace Deck.UI
         }
 
         private readonly Dictionary<int, FamW> _familiars = new Dictionary<int, FamW>();
+
+        /// <summary>Le bas (y de scène) des étiquettes « PV / Morsure » du familier posé sur ce héros ; -1 s'il n'en a pas.
+        /// Le compteur d'enchaînement du héros passe dessous (revue PC 26 : « 23 dégâts » s'écrivait sur « Morsure 3 · Brûlure 1 »).</summary>
+        private float FamLabelsBottom(int heroId)
+        {
+            float bottom = -1f;
+            foreach (FamW fw in _familiars.Values)
+                if (fw != null && fw.heroId == heroId && fw.labels != null)
+                    bottom = Mathf.Max(bottom, fw.home.y + fw.size * 0.5f + 34f + fw.lift + 17f + 10f);
+            return bottom;
+        }
         /// <summary>Apparitions prévues par le lot en cours (héros → heure) : le nouveau familier est posé, caché, jusqu'à cette heure.</summary>
         private readonly Dictionary<int, float> _famArrive = new Dictionary<int, float>();
 
