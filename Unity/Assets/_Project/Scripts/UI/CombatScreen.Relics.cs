@@ -278,6 +278,14 @@ namespace Deck.UI
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0f);
             Place(hit.rectTransform, cx, cy + 135f, 330f, 450f);
             RectTransform icon = RelicIcon(group, r, cx, cy, size, false);
+            // polir (21 décembre, « trop austère ») : posée sur son nuage, la relique se balance doucement, chacune à son rythme
+            // (la rotation seulement : HoverLift garde la main sur la position)
+            if (icon != null && ok)
+            {
+                float ph = Mathf.Abs((r.name ?? "").GetHashCode() % 997) * 0.01f;
+                RectTransform ir = icon;
+                _mapAnim.Add((now, st) => { if (ir != null) ir.localEulerAngles = new Vector3(0, 0, 2.2f * Mathf.Sin(now * 1.3f + ph)); });
+            }
             Color ic = string.IsNullOrEmpty(r.classId) ? UiKit.Ink : ClassInk(r.classId);
             TextMeshProUGUI nm = Txt(group, Caps(r.name), 24, ic, true, TextAlignmentOptions.Center, 2);
             Place(nm.rectTransform, cx, cy + size * 0.5f + 120f, 330f, 34f); // sous le nuage (y 456 à 532) et sous « TON CHOIX »
