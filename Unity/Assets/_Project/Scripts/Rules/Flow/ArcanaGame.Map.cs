@@ -1389,6 +1389,8 @@ namespace Deck.Rules.Flow
                         if (ring) return p == g.ringHolder ? FlowIntent.Of(p, IntentKind.MapMove, Dir(v, g, rng)) : null;
                         bool route = g.chiefDecides && g.chief >= 0;   // le Chef tranche : lui seul choisit
                         if (!route && p < g.votes.Count && g.votes[p] != -2) return null;
+                        FlowIntent lie = FlowBot.PlantLie(v);
+                        if (lie != null) return lie;
                         // montrer une fiche (le possédé : piégée) dès qu'on en a le droit
                         FlowIntent show = FlowBot.ShowFiche(v, g.totalSteps);
                         if (show != null) return show;

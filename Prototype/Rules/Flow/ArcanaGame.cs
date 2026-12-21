@@ -1679,10 +1679,10 @@ namespace Deck.Rules.Flow
             if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             // Ce qui se fait à tout moment passe AVANT les phases de la carte : sur la grande carte, l'hôte refusait l'épingle, la note,
-            // la piste glissée sous une porte, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
+            // la fausse piste, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
-            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
+            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a);
             if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b, it.c == ShareTrapped);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
             if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);

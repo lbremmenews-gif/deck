@@ -5,9 +5,9 @@ Version du 8 décembre. Retours de Loïc : « il manque le côté enquête pour 
 ## 1. En une minute
 
 - **Après chaque combat gagné, un procès-verbal est affiché pour tous** : pour chaque joueur, ses dégâts, l'armure et les soins donnés, les PV perdus, les cartes jouées, l'énergie laissée, les tours où il a fait attendre l'Assaut général (seul à ne pas avoir marqué un ange) et ce qu'il a donné au héros que la Main de Dieu montrait du doigt.
-- **La Taupe glisse une piste à un seul joueur.** Tout le monde sait à qui. La piste dit toujours vrai, et elle se lit contre le procès-verbal : « Combat n° 3 : le possédé n'est pas celui qui a porté le plus de dégâts. » Elle ne nomme personne (Loïc, 8 décembre : « il ne faut pas donner la réponse au joueur ») : c'est au joueur de retrouver qui, dans le procès-verbal. Elle écarte donc un ou deux joueurs.
+- **La Taupe glisse une piste à un seul joueur.** Tout le monde sait à qui. La piste dit vrai (sauf si le possédé l'a échangée, section 11), et elle se lit contre le procès-verbal : « Combat n° 3 : le possédé n'est pas celui qui a porté le plus de dégâts. » Elle ne nomme personne (Loïc, 8 décembre : « il ne faut pas donner la réponse au joueur ») : c'est au joueur de retrouver qui, dans le procès-verbal. Elle écarte donc un ou deux joueurs.
 - **Le porteur la répète à voix haute, ou raconte autre chose.** S'il est possédé, il peut choisir une autre phrase qui colle aussi aux chiffres. C'est là qu'on recoupe : deux pistes qui se contredisent, et l'un des deux porteurs ment.
-- **Chacun peut épingler un soupçon sur un joueur, à tout moment, à la vue de tous.** Celui que la table soupçonne le plus (seul en tête, deux épingles au moins) ne reçoit plus de piste.
+- **Chacun peut épingler un soupçon sur un joueur, à tout moment, à la vue de tous.** Celui que la table soupçonne le plus (seul en tête, deux épingles au moins) reçoit rarement une piste.
 - **Le tableau d'enquête ne recoupe plus à la place du joueur** : il montre qui soupçonne qui, les procès-verbaux (la colonne dont parle une piste est soulignée) et le carnet. C'est le joueur qui pose lui-même un tampon « écarté » sur une carte (clic gauche, vu de lui seul) ; le clic droit épingle un soupçon, vu de tous.
 - La nuit au Carole Hotel, chacun demande **une piste de plus** sur le combat de son choix. Le possédé, lui, **retouche** les fiches d'un joueur : sa piste de la nuit ment (elle écarte le possédé). La table lit « encre fraîche » au matin : une fiche de nuit est fausse, on ne sait pas laquelle. Les pistes d'après combat, elles, restent sûres.
 - **Un seul tribunal, à la moitié du chemin.** Avant le vote, chacun pose une fiche (vraie, ou écrite par lui) : les dépositions. Après le tribunal, pistes et épingles continuent, et servent aux votes du chemin (Tour de Garde, Marteau, Fez, envoyés).
@@ -25,7 +25,8 @@ Une piste prend une mesure du procès-verbal et dit de quel côté le possédé 
 
 - Elle n'est tirée que si le procès-verbal la rend nette (pas d'égalité à la frontière) et si elle apprend quelque chose à celui qui la reçoit. Sinon : « la Taupe n'a rien trouvé ».
 - Les formes qui écartent un seul joueur sortent deux fois plus souvent.
-- Les pistes tournent autour de la table, un joueur après l'autre.
+- La Taupe choisit le porteur au hasard, plutôt parmi ceux qui ont eu le moins de pistes (`PisteHolder`, 21 décembre). Un ordre fixe trahirait la
+  fausse piste du possédé.
 - Le possédé reçoit aussi sa piste quand vient son tour. Elle ne lui apprend rien, mais la table attend qu'il parle.
 - Ce que le possédé peut faire : mentir sur sa piste, retoucher la nuit, épingler un innocent pour le priver de pistes, et jouer ses combats pour ne jamais être seul en tête ou en queue (alors les pistes écartent moins vite les autres).
 - Si le possédé est délivré au tribunal, les carnets sont brûlés et les épingles retirées : tout parlait de l'ancien.
@@ -145,6 +146,8 @@ Demande de Loïc : des événements où l'on choisit entre l'enquête et la puis
 
 Les deux rendent faux s'il n'y a rien de neuf à dire (aucun combat joué). Le procès-verbal a aussi une colonne `jailBreak` (dégâts portés à la Main de Dieu pendant qu'un allié était enfermé), et `cover` compte l'aide au héros que la Main visait seul.
 
+> La partie « sous la porte » a changé le 21 décembre : voir la section 11.
+
 ### Sous la porte et le partage (8 décembre, demande de Loïc : « que le traître puisse glisser de fausses pistes aux joueurs et que les joueurs puissent parfois partager leurs pistes »)
 
 Trois sortes de fiches, du plus sûr au moins sûr :
@@ -234,3 +237,21 @@ Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
 | la table gagne | 11, 15 % | 10, 12 % |
 
 Les robots votent d'après les fiches seules et ne discutent pas : de vrais joueurs devraient démasquer plus souvent. À regarder en bêta.
+
+## 11. La fausse piste, remise par la Taupe (demande de Loïc du 21 décembre)
+
+« Une fois par étage, le possédé peut donner une fausse piste. (…) il faut que ça se donne à la fin du combat, que ça soit la Taupe, à la place
+de [celle] qu'elle aurait donnée normalement. »
+
+- Page noire, « DONNER UNE FAUSSE PISTE », puis un joueur. C'est tout : le possédé n'écrit plus la phrase. Il peut changer de joueur jusqu'à la fin
+  du combat.
+- À la fin du combat gagné, la Taupe remet à ce joueur une piste qui écarte le possédé à tort, sur le combat qui vient de finir. Même annonce,
+  même billet, même droit de montrer une fiche : rien ne la distingue. La vraie piste du combat n'est donnée à personne.
+- **Une fois par étage et par possédé** (`PlantsLeft`). Si ce combat ne permet aucun mensonge (égalités), elle attend le suivant.
+- Le possédé seul lit ce qu'elle a dit (journal privé, clé `piste_echangee`).
+- Une piste trouvée « sous ta porte » vient désormais toujours de la Taupe et dit vrai.
+- **Avec le doute (section 10)** : toutes les pistes en commun, il ne reste souvent qu'un nom, et c'est l'innocent. C'est le signe qu'une piste ment :
+  les vraies laissent toujours deux suspects. Le possédé est plutôt celui qu'une seule piste innocente.
+- Robots loyaux : ils font ce raisonnement (`FlowBot.LiarClue`). Sans lui, ils condamnaient un innocent dans une partie sur deux.
+- `IntentKind.Plant = 33` (a = joueur), `view.plantsLeft` (0 ou 1), `view.plantTarget`. Sim : `FAUSSE=0`. Essais : `FaussePisteTests.cs`.
+- Le tableau d'enquête n'écrit plus « Tu as écarté… Pour toi, il reste… » (Loïc, 21 décembre) : c'est au joueur de déduire.

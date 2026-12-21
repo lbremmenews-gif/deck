@@ -116,17 +116,12 @@ namespace Deck.UI
             DebugShadowEyeStates = string.Join(",", states);
             ShadowDoorRow(panel, f, s, lx, lw, row0 + 3f * rowStep);
 
-            // dessous, deux rappels côte à côte : les quatre sabotages (ils se jouent au bas de la carte) et les pistes à glisser
+            // dessous, deux rappels côte à côte : les quatre sabotages (ils se jouent au bas de la carte) et la fausse piste
             bool sabs = f.grid != null && f.grid.on && f.grid.sabotagesLeft >= 0;
             if (sabs || f.clues) ShadowRule(panel, lx, 298f, lw);
             if (sabs) ShadowNote(panel, "TES SABOTAGES", f.grid.sabotagesLeft > 0 ? "Encore " + f.grid.sabotagesLeft + ", au bas de la carte." : "Tous partis.", lx, 310f);
-            if (f.clues) ShadowNote(panel, "SOUS LES PORTES", f.plantsLeft > 1 ? f.plantsLeft + " pistes à glisser." : f.plantsLeft > 0 ? "Une piste à glisser." : "Rien à glisser pour l'instant.", sabs ? lx + 320f : lx, 310f);
-            if (f.clues && f.plantsLeft > 0 && f.plantOptions.Count > 0)
-            {
-                Button b = KitButton(panel, "bouton_sombre", "GLISSER UNE PISTE SOUS UNE PORTE", 0, 0, 440, 60, 16, UiKit.Cream, () => { ClosePopup(); _plantPick = -1; ShowPlantPopup(); });
-                Local((RectTransform)b.transform, -400f, H * 0.5f - 58f, 440, 60);
-                DebugTarget("secret:plant", b.targetGraphic);
-            }
+            if (f.clues) ShadowNote(panel, "TA FAUSSE PISTE", PlantLine(f), sabs ? lx + 320f : lx, 310f);
+            PlantButton(panel, f, H * 0.5f - 58f);
 
             // ---------------- page de droite : le Murmure, ce que sait la table, la Révélation, le dernier combat
             const float rx = 60f, rw = 620f;

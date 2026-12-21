@@ -2557,35 +2557,35 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Lot D, sous la porte : vu du possédé, après deux combats, il glisse une piste sous la porte d'un joueur ; le joueur la trouve
-        /// après le combat suivant (« Combat n° k · sous ta porte »).
+        /// Lot D, la fausse piste : vu du possédé, il choisit un joueur ; à la fin du combat suivant, la Taupe la remet à ce joueur, devant tous, à la
+        /// place de la vraie.
         /// </summary>
         private IEnumerator LotPorte(int me)
         {
             _c.NewGame(17);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             int ps = _c.Authority.Players.FirstOrDefault(p => View(p).hasFlow && View(p).flow.possessed);
-            bool ok = _c.AdvanceUntil(ps, v => v.hasFlow && v.flow.plantsLeft > 0 && v.flow.plantOptions.Count > 0 && v.phase != "Combat" && !v.over, 8000);
-            if (!ok) { Check(false, "lot A : le possédé a une piste à glisser (pistes " + (View(ps).hasFlow ? View(ps).flow.plantsLeft : -1) + ", fin " + _c.Over + ")"); yield break; }
+            bool bots = Deck.Rules.Flow.FlowBot.BotsPlant; Deck.Rules.Flow.FlowBot.BotsPlant = false;   // sinon le robot choisit avant le clic
+            bool ok = _c.AdvanceUntil(ps, v => v.hasFlow && v.flow.plantsLeft > 0 && v.phase != "Combat" && !v.over, 8000);
+            Deck.Rules.Flow.FlowBot.BotsPlant = bots;
+            if (!ok) { Check(false, "lot D : le possédé a une fausse piste à donner (reste " + (View(ps).hasFlow ? View(ps).flow.plantsLeft : -1) + ", fin " + _c.Over + ")"); yield break; }
             _c.SelectSeat(ps);
             Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
-            int left0 = View(ps).flow.plantsLeft;
             Screen.DebugOpenPlant(); yield return new WaitForSecondsRealtime(0.4f);
-            Check(Screen.DebugPlantRows > 0, "le possédé ouvre « glisser une piste » (" + Screen.DebugPlantRows + " phrases, dont " + Screen.DebugPlantLies + " qui mentent)");
-            yield return Click(Screen.DebugTargetStage("plant:opt0")); yield return new WaitForSecondsRealtime(0.4f);
-            yield return Shot("../indices/unity_glisser_piste.png");
+            Check(Screen.DebugPlantRows == 3, "lot D : le possédé ouvre « une fausse piste » (" + Screen.DebugPlantRows + " joueurs)");
+            yield return Shot("../indices/unity_fausse_piste.png");
             int to = _c.Authority.Players.First(p => p != ps);
             yield return Click(Screen.DebugTargetStage("plant:to" + to)); yield return new WaitForSecondsRealtime(0.6f);
-            Check(View(ps).flow.plantsLeft == left0 - 1, "la piste part sous la porte (il en restait " + left0 + ", il en reste " + View(ps).flow.plantsLeft + ")");
-            int slipped0 = View(to).flow.fiches.Count(x => x.slipped);
-            ok = _c.AdvanceUntil(to, v => v.hasFlow && v.flow.fiches.Count(x => x.slipped) > slipped0 && v.phase != "Combat", 8000);
-            Check(ok, "le joueur la trouve après le combat suivant (" + View(to).flow.fiches.Count(x => x.slipped) + " fiche(s) sous sa porte)");
+            Check(View(ps).flow.plantTarget == to && View(ps).flow.plantsLeft == 1, "lot D : la fausse piste attend la fin du combat (pour le siège " + View(ps).flow.plantTarget + ")");
+            int reports0 = View(to).flow.reports.Count;
+            ok = _c.AdvanceUntil(to, v => v.hasFlow && v.flow.reports.Count > reports0 && v.phase != "Combat", 8000);
+            Check(ok && _c.LogOf(ps).Any(l => l.key == "piste_echangee") && View(to).flow.fiches.Any(x => x.kind == 3 && !x.slipped && x.from < 0), "lot D : après le combat, la Taupe la remet au joueur choisi");
             if (ok)
             {
                 _c.SelectSeat(to);
                 Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.6f);
-                yield return Shot("../indices/unity_sous_la_porte.png");
+                yield return Shot("../indices/unity_fausse_piste_recue.png");
                 // le tableau d'enquête avec une piste cliquée (sa colonne soulignée) : la grande partie de robots finit souvent avant la Veillée, depuis que la vie est rare
                 if (Screen.DebugFocusFirstPiste()) { yield return new WaitForSecondsRealtime(0.5f); Check(Screen.DebugBoardOpen && Screen.DebugBoardFocus >= 0, "lot A : un clic sur une piste ouvre son procès-verbal, la colonne soulignée"); yield return Shot("../indices/unity_tableau_enquete.png"); }
                 else Debug.Log("[CLIC] lot D : aucune piste à cliquer dans le carnet");

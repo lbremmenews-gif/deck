@@ -55,9 +55,9 @@ namespace Deck.Authority
         public static PlayerIntent Keep(int playerId, int item, System.Collections.Generic.IList<int> places)
             => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 9, b = item, c = -1, d = -1, s1 = string.Join(",", places) };
 
-        /// <summary>Le possédé glisse une piste sous la porte d'un joueur (IntentKind.Plant = 33) : mesure, forme, n° du combat dans s1.</summary>
-        public static PlayerIntent Plant(int playerId, int target, int stat, int form, int fight)
-            => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 33, b = target, s1 = stat + "," + form + "," + fight };
+        /// <summary>Le possédé choisit à qui la Taupe remettra sa fausse piste (IntentKind.Plant = 33).</summary>
+        public static PlayerIntent Plant(int playerId, int target)
+            => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 33, b = target };
 
         /// <summary>Tribunal : une fiche écrite de ma main (genre, joueur, joueur, réponse), voyage dans s1 comme un tracé.</summary>
         public static PlayerIntent DeposeWritten(int playerId, int kind, int a, int b, int answer)

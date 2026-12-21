@@ -156,8 +156,10 @@ namespace Deck.UI
             if (fi.nightly && string.IsNullOrEmpty(s)) s = "encre fraîche possible";
             RectTransform t = Ticket(parent, FicheHeadFull(fi), FicheBody(fi), s, cx, cy, w, h, tilt, click);
             if (fi.nightly) { Image bg = t.Find("Papier")?.GetComponent<Image>(); if (bg != null) bg.color = NightPaper; }
-            // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle peut venir du possédé
+            // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle est sûre
             if (fi.slipped && fi.from < 0) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
+            // remise par la Taupe après un combat : sa bulle rappelle que le possédé a pu l'échanger
+            else if (fi.kind == 3 && fi.from < 0 && !fi.nightly) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Piste de la Taupe", PisteTip); }
             // montrée par un joueur : sa bulle prévient qu'elle peut être piégée (lexique « Montrer une fiche », 19 décembre)
             else if (fi.from >= 0) { RectTransform paper = t.Find("Papier") as RectTransform; F.KeywordV kw = F.FlowGlossary.Get("fiche_montree"); if (paper != null && kw != null) TipOnText(paper, kw.name, kw.text); }
             return t;
@@ -399,7 +401,7 @@ namespace Deck.UI
             InkStroke(_popup, 150, 862, 930, 2.5f, 0f);
             var fiches = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
             if (fiches.Count == 0)
-                Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste vraie à l'un de vous. La nuit, tu peux en demander une de plus.", "", 470, 955, 600, 120, -0.6f, null);
+                Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste à l'un de vous. Une fois par étage, le possédé peut l'échanger contre une fausse.", "", 470, 955, 600, 120, -0.6f, null);
             if (_carnetPage >= fiches.Count) _carnetPage = Mathf.Max(0, (fiches.Count - 1) / 3 * 3);
             // montrer une fiche à un autre joueur (une fois par chapitre) : le bouton, puis la fiche, puis le joueur
             BoardShareHeader(f, me, fiches.Count);
@@ -505,20 +507,13 @@ namespace Deck.UI
             PlaceTL(ck.rectTransform, x + 34f, after + 70f, w - 68f, 60f);
         }
 
-        /// <summary>« Tu as écarté Maëlle. Pour toi, il reste Sacha ou Noa. » D'après mes propres notes : le jeu ne recoupe plus à ma place.</summary>
+        /// <summary>Un mode d'emploi, tant que le joueur n'a rien noté ; ensuite rien. La phrase qui récapitulait qui il avait écarté et qui il restait
+        /// faisait la déduction à sa place (Loïc, 21 décembre : « ça je veux que ça disparaisse »).</summary>
         private string BoardSummary(F.FlowView f, int me)
-        {
-            var others = f.board.Where(b => b.player != me).ToList();
-            var cleared = others.Where(b => b.noted).ToList();
-            if (cleared.Count == 0) return f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
-            var left = others.Where(b => !b.noted).Select(b => ClueName(f, b.player, me)).ToList();
-            string c = "Tu as écarté " + Join(cleared.Select(b => ClueName(f, b.player, me)).ToList(), "et") + ".";
-            string l = left.Count == 0 ? " Tu as écarté tout le monde : une de tes fiches ment, ou une de tes notes est fausse." : left.Count == 1 ? " Pour toi, il reste " + left[0] + "." : " Pour toi, il reste " + Join(left, "ou") + ".";
-            return c + l;
-        }
+            => f.board.Any(b => b.player != me && b.noted) ? ""
+                : f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
 
         private static string Number(int n) => n == 2 ? "Deux" : n == 3 ? "Trois" : n == 4 ? "Quatre" : n.ToString();
-        private static string Join(List<string> xs, string last) => xs.Count <= 1 ? string.Join("", xs) : string.Join(", ", xs.Take(xs.Count - 1)) + " " + last + " " + xs[xs.Count - 1];
 
         /// <summary>Un tampon vert de travers (« écarté × 2 »).</summary>
         private void Stamp(Transform parent, string word, float cx, float cy, float tilt)
