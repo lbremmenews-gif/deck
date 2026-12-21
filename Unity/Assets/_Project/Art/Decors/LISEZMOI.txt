@@ -1,0 +1,3 @@
+Les décors de chapitre (decor_carte_*, decor_combat_*, lavis_*, fond_hotel, fond_vote, fond_titre) sont dans Resources/Decors
+depuis le 13 décembre 2026 (« jeu trop lourd ») : ils sont chargés à la demande au lieu d'être tous en mémoire dès le lancement.
+Mettre les nouveaux décors dans Resources/Decors (GreyboxArt.Decor et CombatScreen.DecorTex les y cherchent).
