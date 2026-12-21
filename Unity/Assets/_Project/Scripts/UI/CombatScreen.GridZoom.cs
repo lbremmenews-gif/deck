@@ -11,7 +11,7 @@ namespace Deck.UI
     {
         private sealed class GridZoom : MonoBehaviour
         {
-            private const float ZoomW = 330f, Speed = 14f;
+            private const float ZoomW = 330f, Speed = 14f, TopY = 232f;
 
             private sealed class Item
             {
@@ -57,7 +57,10 @@ namespace Deck.UI
                     float bw = FaceW * sc, bh = FaceH * sc;
                     // la carte grossie reste dans l'écran (marge 16 px)
                     float cx = Mathf.Clamp(it.home.x, bw * 0.5f + 16f, StageW - bw * 0.5f - 16f);
-                    float cy = Mathf.Clamp(it.home.y, bh * 0.5f + 16f, StageH - bh * 0.5f - 16f);
+                    // revue PC 38 : elle grossit vers le bas depuis son haut, remonte seulement si elle sortait en bas, et jamais au-dessus de
+                    // y 232 (titre de la grille, intercalaires du tri)
+                    float top = Mathf.Clamp(it.home.y - it.h * 0.5f, TopY, Mathf.Max(TopY, StageH - 16f - bh));
+                    float cy = top + bh * 0.5f;
                     Vector2 c = Vector2.Lerp(it.home, new Vector2(cx, cy), e);
                     it.rt.anchoredPosition = new Vector2(c.x, -c.y); // comme Place : ancre en haut à gauche
                     it.rt.localScale = new Vector3(sc, sc, 1f);

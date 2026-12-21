@@ -95,7 +95,7 @@ namespace Deck.UI
             Vector2 m = MouseMock();
             object key = null; Rect area = default; Func<List<KW>> get = null; bool card = false; float wide = TipW, under = 0f;
             // La carte survolée dans la main passe avant tout le reste.
-            if (_hover != null && _hover.root != null && _hover.state == 0 && _drag == null)
+            if (_hover != null && _hover.root != null && _hover.state == 0 && _drag == null && !(_popupOpen && _popup != null)) // revue PC 38 : une fenêtre ouverte (D) ne garde pas la bulle de la carte de la main
             {
                 CardW h = _hover;
                 key = h; area = StageRectOf(h.root); card = true;
