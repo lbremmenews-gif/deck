@@ -1,0 +1,3 @@
+﻿Premier build de 04216cb (GreyboxSceneBuilder.Build), avant tout correctif :
+Assets\_Project\Scripts\UI\TitleMenu.TablePics.cs(15,33): error CS0102: The type 'TitleMenu' already contains a definition for '_tableCode'  (x3)
+_tableCode existe déjà dans TitleMenu.Table.cs:46 (string). Correctif local pour la revue : le champ TextMeshProUGUI de TitleMenu.TablePics.cs renommé _tableCodeTxt (+ TitleMenu.cs:428). Voir correctif-local-tableCode.patch (contient aussi l'ajout local de la capture CRÉER survolé).
