@@ -357,15 +357,15 @@ namespace Deck.UI
             }
             // confort (21 décembre) : les raccourcis, qu'on ne trouvait nulle part, sur un long billet sous les pages
             int rows = Mathf.Max(1, Mathf.CeilToInt(Mathf.Min(pages.Count, 9) / 3f));
-            float ky = 140f + rows * 284f - 30f;
+            float ky = 140f + rows * 284f - 30f - 98f + 64f; // revue PC 39 : billet de 128 de haut (le bas de 196 restait vide), même haut
             RectTransform keys = Ticket(c, "Raccourcis",
                 "<b>1</b> à <b>0</b> : jouer la carte de ce rang   ·   <b>E</b> : finir le tour   ·   <b>clic droit</b> : reposer la carte visée   ·   <b>C</b> : la carte   ·   <b>D</b> : ton deck\n"
                 + "<b>Échap</b> : le menu (règles, collection…)   ·   dans la Collection, les <b>flèches</b> feuillettent   ·   pour passer une cinématique, <b>maintiens</b> clic ou Espace 2 s\n"
                 + "<i>Les chiffres et E se coupent dans les Réglages (CLAVIER EN COMBAT).</i>",
-                "", 960f, ky, 1748f, 196f, 0f, null);
+                "", 960f, ky, 1748f, 128f, 0f, null);
             foreach (TextMeshProUGUI tx in keys.GetComponentsInChildren<TextMeshProUGUI>()) { tx.enableAutoSizing = true; tx.fontSizeMin = 13; tx.richText = true; }
             DebugCollectionLast = "comment_jouer:" + pages.Count;
-            return ky + 98f + 40f;
+            return ky + 64f + 40f;
         }
 
         /// <summary>Le petit dessin d'une page : des pièces déjà dans le jeu.</summary>

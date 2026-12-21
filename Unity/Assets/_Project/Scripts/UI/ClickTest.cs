@@ -344,7 +344,7 @@ namespace Deck.UI
                     yield return Click(new Vector2(30f, 300f));
                     yield return new WaitForSecondsRealtime(0.3f);
                     // Le deck (D) rangé par coût (confort du 21 décembre) : icône du deck, intercalaire COÛT, puis retour au rangement d'avant.
-                    int sortWas = Screen.DebugDeckSortMode;
+                    int sortWas = Screen.DebugDeckSortMode; bool sortKey = PlayerPrefs.HasKey("tri_deck"); // revue PC 39 : les réglages de Loïc sont partagés
                     yield return Click(new Vector2(1856f, 30f));
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugPopupOpen && Screen.DebugPopupTitle.StartsWith("Ton deck"), "un clic sur l'icône du deck ouvre sa grille (" + Screen.DebugPopupTitle + ")");
@@ -356,6 +356,7 @@ namespace Deck.UI
                     yield return Shot("../tri/unity_deck_par_cout.png");
                     if (sortWas != 1) { yield return Click(new Vector2(sortWas == 0 ? 1564f : 1764f, 186f)); yield return new WaitForSecondsRealtime(0.3f); }
                     Check(Screen.DebugDeckSortMode == sortWas, "le rangement d'avant revient (" + Screen.DebugDeckSortMode + ")");
+                    if (!sortKey) { PlayerPrefs.DeleteKey("tri_deck"); PlayerPrefs.Save(); }
                     yield return Click(new Vector2(30f, 300f));
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
