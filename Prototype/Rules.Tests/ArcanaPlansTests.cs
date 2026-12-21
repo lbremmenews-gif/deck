@@ -88,15 +88,15 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
             k.Play(0, Give(k, 0, "fourneau"));
-            Assert.Equal(3 + 3, h.Forge);
+            Assert.Equal(4 + 4, h.Forge);
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
             int hp = f.Hp;
             k.Play(0, Find(k, 0, "epee"), f.Id);
-            Assert.Equal(hp - (8 + 6), f.Hp);
+            Assert.Equal(hp - (12 + 8), f.Hp);
             Assert.Contains(h.Discard, c => c.Def.Id == "epee");
             k.Play(0, Give(k, 0, "main_sur_la_garde"));
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
-            Assert.Equal(6 + 3, h.Forge);
+            Assert.Equal(8 + 4, h.Forge);
         }
 
         [Fact]
@@ -110,8 +110,8 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             int hp = f.Hp;
             k.Play(0, Find(k, 0, "epee"), f.Id);
-            // 8 + 6 forgés = 14, puis 14 + 2 Entailles posées par le premier coup.
-            Assert.Equal(hp - 14 - 16, f.Hp);
+            // 12 + 6 forgés = 18, puis 18 + 2 Entailles posées par le premier coup.
+            Assert.Equal(hp - 18 - 20, f.Hp);
             Assert.Equal(4, f.Marks[(int)Suit.Epee]);
         }
 

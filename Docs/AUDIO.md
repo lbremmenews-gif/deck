@@ -17,7 +17,7 @@
 
 **La page blanchit en montant, la musique aussi.** L'Échelle est le ciel le plus dessiné : sa musique est la plus fournie. À chaque ciel on retire quelque chose. À la Mer de Verre il ne reste qu'une note tenue (c'est écrit dans le lore). À Salem, quelques notes de piano et beaucoup de silence.
 
-**Sacré, poli, et légèrement inquiétant.** Les anges sont polis : leur musique est belle. C'est ce qui la rend menaçante. L'humour vient du décalage (une valse de salle d'attente dans la Cité, une fanfare modeste et fausse pour la victoire), jamais de la moquerie du religieux.
+**Sacré, poli, et légèrement inquiétant.** Les anges sont polis : leur musique est belle. C'est ce qui la rend menaçante. L'humour vient du décalage (une valse de salle d'attente dans la Cité), jamais de la moquerie du religieux.
 
 **Carte et combat vont par deux.** Dans un chapitre, la piste « carte » et la piste « combat » sont dans la même tonalité, et le tempo du combat est le double (ou proche) de celui de la carte. On passe de l'une à l'autre par un fondu sans que ça jure.
 
@@ -56,7 +56,7 @@
 | `fin_restes` | Le Pain | Fin : les Restes gagnent | 1 min | ré majeur, 66 | Le thème du jeu, enfin résolu. |
 | `fin_melchisedech` | La Droite | Fin : le possédé gagne | 1 min | la mineur, 80 | La berceuse, seule, très calme. |
 | `jingle_possession` | Le sort est tombé | Cinématique de la possession | 15 s | ré mineur | Un chœur qui inspire, un orgue grave, une cloche. |
-| `jingle_victoire` | Suivant | Fin d'un combat gagné | 10 s | ré majeur | Une toute petite fanfare un peu fausse, presque ironique. |
+| `jingle_victoire` | La bonne carte | Fin d'un combat gagné | 6 s | ré majeur | Coup de timbale, montée de tympanon et de clavecin, cuivres et cordes, grand accord qui résonne avec les cloches. (Refaite le 21 décembre : les bêta-testeurs n'aimaient pas la petite fanfare fausse d'avant.) |
 | `jingle_defaite` | La Marge | Toute la table est tombée | 20 s | ré mineur | L'harmonium qui s'affaisse, puis une gomme sur du papier. |
 | `jingle_verdict` | La Taupe a compté | Résultat du tribunal | 2 s | do mineur | Une sonnette de réception, un accord grave. |
 

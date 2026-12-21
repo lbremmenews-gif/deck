@@ -364,7 +364,9 @@ namespace Deck.Rules.Arcana
         /// Plafond de la jauge de Dîme lue par les cartes (Denier du Culte).
         public int DimeScaleCap = 8;
         /// La Forge : dégâts de L'Épée avant tout coup de marteau.
-        public int SwordDamage = 8;
+        /// 12 depuis le 21 décembre (8 avant) : les bêta-testeurs trouvent le Crapaud « trop faible maintenant ». À 8, L'Épée (2 énergie) ne
+        /// battait deux Coups de Langue qu'à partir de Forge 5 : forger ne payait qu'après plusieurs tours.
+        public int SwordDamage = 12;
         /// La Forge maximale : la première fois dans un combat que la Forge d'un héros atteint CuirasseForge, « La Cuirasse » arrive dans sa main
         /// (demande de Loïc du 13 décembre : « une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte »). C'est aussi la
         /// Forge où l'écran met la cuirasse sur la carte du Crapaud (CombatScreen.ForgeSteps). 0 : jamais.
@@ -377,7 +379,8 @@ namespace Deck.Rules.Arcana
         /// « La Cuirasse » : à la fin de chacun de ses tours, le héros gagne CuirassePercent % de sa Forge en Armure.
         /// 100 jusqu'au 18 décembre (20 Armure par tour, puis 40, 60… sans plafond : trois à quatre fois l'Armure des autres héros) ;
         /// 50 depuis : avec la Forge plafonnée à ForgeMax, c'est 10 Armure par tour, et la carte le dit en chiffre.
-        public int CuirassePercent = 50;
+        /// 75 depuis le 21 décembre : 15 Armure par tour (les anges frappent 45 % plus fort que lorsque le chiffre de 10 a été choisi).
+        public int CuirassePercent = 75;
         /// Le Poisson : une bulle d'Innate vaut tant par énergie non dépensée ; Glissant ne s'empile pas au-delà de SlipMax.
         public int SlipMax = 3;
         /// Le Chien : dégâts d'une morsure avant tout Croc ; ce que ses coups font en plus à sa Proie ; quand sa Proie tombe : pioche et énergie.
