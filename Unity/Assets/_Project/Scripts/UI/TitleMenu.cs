@@ -59,6 +59,8 @@ namespace Deck.UI
 
         // éléments de page à animer
         private readonly List<(TextMeshProUGUI t, Image left, Image right, float y)> _words = new List<(TextMeshProUGUI, Image, Image, float)>();
+        private readonly List<Image> _wordLines = new List<Image>();
+        private int _wordLineSel = -1; private float _wordLineAt;
         private readonly List<(RectTransform rt, Image im, float x, float y)> _panels = new List<(RectTransform, Image, float, float)>();
         private readonly List<(RectTransform rt, string cls)> _thumbs = new List<(RectTransform, string)>();
         private RectTransform _bigCard;
@@ -194,7 +196,7 @@ namespace Deck.UI
             _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
+            _words.Clear(); _wordLines.Clear(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -324,6 +326,13 @@ namespace Deck.UI
                 a.rectTransform.sizeDelta = b.rectTransform.sizeDelta = new Vector2(46, 30);
                 a.enabled = b.enabled = false;
                 _words.Add((w, a, b, WordY(i)));
+                // le trait de plume qui se trace sous le mot choisi (polir, 21 décembre)
+                Image ul = Img(_page, "notes_trait", "Trait sous le mot");
+                if (ul.sprite == null) ul.color = UiKit.Red;
+                ul.rectTransform.anchorMin = ul.rectTransform.anchorMax = new Vector2(0f, 1f);
+                ul.rectTransform.pivot = new Vector2(0f, 0.5f);
+                ul.enabled = false;
+                _wordLines.Add(ul);
             }
             DrawIdentity(UiKit.Ink, _hasBook ? new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.9f) : UiKit.Muted, !_hasBook);
             SalemWelcome();
@@ -928,6 +937,23 @@ namespace Deck.UI
                             float half = w.t.preferredWidth * 0.5f;
                             Place(w.left.rectTransform, MenuX - half - 52f, w.y, 46, 30);
                             Place(w.right.rectTransform, MenuX + half + 52f, w.y, 46, 30);
+                        }
+                        if (i < _wordLines.Count && _wordLines[i] != null)
+                        {
+                            // le trait d'encre se trace de gauche à droite en 0,18 s sous le mot choisi
+                            Image ul = _wordLines[i];
+                            ul.enabled = on;
+                            if (on)
+                            {
+                                if (_wordLineSel != i) { _wordLineSel = i; _wordLineAt = Time.time; }
+                                float k = Mathf.Clamp01((Time.time - _wordLineAt) / 0.18f);
+                                k = 1f - (1f - k) * (1f - k);
+                                float full = w.t.preferredWidth + 16f;
+                                ul.rectTransform.sizeDelta = new Vector2(full, 8f);
+                                ul.rectTransform.anchoredPosition = new Vector2(MenuX - full * 0.5f, -(w.y + 26f));
+                                if (ul.sprite != null) { ul.type = Image.Type.Filled; ul.fillMethod = Image.FillMethod.Horizontal; ul.fillOrigin = 0; ul.fillAmount = k; }
+                                else ul.rectTransform.sizeDelta = new Vector2(full * k, 4f);
+                            }
                         }
                     }
                     if ((click && hover >= 0) || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))) Activate(_sel);
