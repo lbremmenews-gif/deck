@@ -8656,6 +8656,19 @@ namespace Deck.UI
                 Check(Screen.DebugWaitFor.StartsWith("On attend ") && Screen.DebugWaitFor.Contains(" et "), "lot R9 : l'attente dit qui manque (« " + Screen.DebugWaitFor + " »)");
                 yield return Shot(dir + "unity_attente_sablier.png");
             }
+            // 5) la même attente après le choix d'une carte : « Choix fait. En attente des autres… » (deuxième capture de Loïc)
+            _c.botsForOtherSeats = bots;
+            const int Rew = (int)Deck.Rules.Flow.FlowPhase.Reward;
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Rew && !v.flow.reward.done, 3000))
+            {
+                _c.botsForOtherSeats = false;
+                _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.SkipReward, -1, -1, -1));
+                Settle(); yield return new WaitForSecondsRealtime(2.5f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                if (View(me).flow.phase == Rew && View(me).flow.reward.done) yield return Shot(dir + "unity_attente_choix_fait.png");
+                else Debug.Log("[CLIC] lot R9 : les autres avaient déjà choisi, pas d'attente à photographier");
+            }
+            else Check(false, "lot R9 : une récompense arrive");
             _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = map;
         }
 
@@ -8812,6 +8825,8 @@ namespace Deck.UI
             cam.targetTexture = rt;
             cam.aspect = 16f / 9f;
             Canvas.ForceUpdateCanvases();
+            string touched = WaitDots.DebugTouching();
+            if (touched != null) Check(false, "sablier posé sur les lettres de « " + touched + " » (" + Path.GetFileName(name) + ")");
             cam.Render();
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);

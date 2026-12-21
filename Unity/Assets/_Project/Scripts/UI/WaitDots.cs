@@ -68,6 +68,24 @@ namespace Deck.UI
             _glass.anchoredPosition = new Vector2(left - size * 0.75f - 4f - mid.x, (top + bottom) * 0.5f - mid.y);
         }
 
+        /// <summary>Tests (à chaque capture) : le texte d'une attente dont le sablier touche une lettre dessinée, sinon null.</summary>
+        public static string DebugTouching()
+        {
+            foreach (WaitDots w in FindObjectsByType<WaitDots>(FindObjectsSortMode.None))
+            {
+                if (w._t == null || w._glass == null || !w._glassImg.enabled || !w._t.isActiveAndEnabled) continue;
+                Vector2 at = w._glass.anchoredPosition + w._t.rectTransform.rect.center, half = w._glass.sizeDelta * 0.5f;
+                TMP_TextInfo info = w._t.textInfo;
+                for (int i = 0; info != null && i < info.characterCount && i < info.characterInfo.Length; i++)
+                {
+                    TMP_CharacterInfo c = info.characterInfo[i];
+                    if (!c.isVisible) continue;
+                    if (c.topRight.x > at.x - half.x && c.bottomLeft.x < at.x + half.x && c.topRight.y > at.y - half.y && c.bottomLeft.y < at.y + half.y) return w._base;
+                }
+            }
+            return null;
+        }
+
         private void Tick()
         {
             if (_t == null) return;
