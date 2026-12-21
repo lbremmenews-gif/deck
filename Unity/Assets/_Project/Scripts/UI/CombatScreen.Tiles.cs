@@ -32,6 +32,14 @@ namespace Deck.UI
             DrawNoticeV2(_v.playerId, n);
         }
 
+        /// <summary>Pas de ligne qui commence par « : » ou « » », ni de dernier mot tout seul : ces mots-là restent avec leur voisin.</summary>
+        private static string KeepTogether(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            s = System.Text.RegularExpressions.Regex.Replace(s, "(?:« )?[^\\s<>«»]+ [:;!?»]|« [^\\s<>«»]+", m => "<nobr>" + m.Value + "</nobr>");
+            return System.Text.RegularExpressions.Regex.Replace(s, "[^\\s<>]+ [^\\s<>]{1,7}$", m => "<nobr>" + m.Value + "</nobr>");
+        }
+
         private void NoticeBack(string title)
         {
             Image veil = Img(_noticeLayer, "__aucun", "Voile"); veil.sprite = null;
@@ -83,7 +91,7 @@ namespace Deck.UI
             NoticeRibbon(n.title, two ? 142f : 158f);
             int cols = two ? (tiles.Count + 1) / 2 : tiles.Count;
             float gap = two ? 32f : cols >= 5 ? 28f : 48f;
-            float w = Mathf.Min(two ? 390f : 400f, (1700f - (cols - 1) * gap) / cols);
+            float w = Mathf.Min(two ? 390f : 400f, ((two ? 1560f : 1700f) - (cols - 1) * gap) / cols);   // sur deux rangées, la dernière vignette s'arrête avant la flèche « suite »
             float h = two ? 350f : tiles.Any(t => (t.text ?? "").Length > 90) ? 610f : 530f;
             DebugTileText = 99f;
             for (int i = 0; i < tiles.Count; i++)
@@ -146,7 +154,7 @@ namespace Deck.UI
             if (says.Length > 0)
             {
                 float th = h * 0.5f - (small ? 16f : 26f) - ty;
-                TextMeshProUGUI tx = Txt(paper, says, small ? 19 : 24, UiKit.Ink, false, TextAlignmentOptions.Top);
+                TextMeshProUGUI tx = Txt(paper, KeepTogether(says), small ? 19 : 24, UiKit.Ink, false, TextAlignmentOptions.Top);
                 tx.textWrappingMode = TextWrappingModes.Normal;
                 tx.lineSpacing = small ? 4f : 12f;
                 tx.enableAutoSizing = true; tx.fontSizeMin = 15; tx.fontSizeMax = small ? 19 : 24;
@@ -206,7 +214,7 @@ namespace Deck.UI
             var heights = new List<float>();
             foreach (string l in lines)
             {
-                TextMeshProUGUI t = Txt(_noticeLayer, l, size, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                TextMeshProUGUI t = Txt(_noticeLayer, KeepTogether(l), size, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
                 t.textWrappingMode = TextWrappingModes.Normal;
                 t.lineSpacing = 10f;
                 texts.Add(t);
