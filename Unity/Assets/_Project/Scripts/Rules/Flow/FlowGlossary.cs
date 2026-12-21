@@ -90,7 +90,7 @@ namespace Deck.Rules.Flow
             Add(l, "bulle", "Bulle", "Elle éclate au début du prochain tour du Poisson : son chiffre devient des dégâts sur un ange, ou de l'Armure sur un héros.", "bulle|bulles|Bulle|Bulles", -1, "poisson");
             Add(l, "repeche", "Repêcher", "Reprendre en main la carte la plus chère de ta défausse.", "Repêche|repêche|Repêches|repêches|repêchée|repêchées", -1, "poisson");
             Add(l, "mordre", "Mordre", "Le Chien mord pour " + b.DogBite + " dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.", "Mords|mords|morsures", -1, "chien");
-            Add(l, "croc", "Croc", "+1 dégât par Croc à chaque morsure du Chien, pour le combat.", "Croc", -1, "chien");
+            Add(l, "croc", "Croc", "+1 dégât par Croc à chaque morsure du Chien, pour le combat" + (b.FangMax > 0 ? ", jusqu'à +" + b.FangMax : "") + ".", "Croc", -1, "chien");
             Add(l, "proie", "Proie", "L'ange que traque le Chien. Les coups et morsures du Chien lui font +" + b.PreyBonus + ". Quand elle tombe, il pioche " + b.PreyKillDraw + " cartes et gagne " + b.PreyKillEnergy + " énergie.", "Proie", -1, "chien");
             // ----- Le possédé -----
             Add(l, "voix", "Voix", "Un coup en douce du possédé en combat. Personne ne voit d'où il vient.", "Voix");

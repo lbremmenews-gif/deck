@@ -424,7 +424,7 @@ namespace Deck.Rules.Arcana
                             s += pool.Count * h.Power(PassiveKind.FishDamage);
                             break;
                         }
-                    case Op.Fang: s += n * (k.Round <= 3 ? 4.2 : 2.2); break;
+                    case Op.Fang: { int room = k.Catalog.Balance.FangMax > 0 ? Math.Min(n, Math.Max(0, k.Catalog.Balance.FangMax - h.Fang)) : n; s += room * (k.Round <= 3 ? 4.2 : 2.2); break; }
                     case Op.DogBite:
                         {
                             FoeUnit f = fx.Candle == 1 ? k.AliveFoes.FirstOrDefault(o => o.PreyOf == h.Id) ?? k.AliveFoes.FirstOrDefault() : fx.Candle == 2 ? k.AliveFoes.FirstOrDefault() : tf;

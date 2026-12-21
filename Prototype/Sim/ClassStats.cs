@@ -9,7 +9,7 @@ namespace Deck.Sim
     // pour répondre à « le Crapaud est trop fort » (Loïc, 18 décembre : « il a trop d'armure et de dommage tous les tours »).
     public static class ClassStats
     {
-        private sealed class S { public long Fights, Rounds, Damage, Armor, Forge, ForgeFights, Cuirasse, Swords, SwordDmg, Hurt, Incoming; public List<int> First = new List<int>(); public List<int> PerFight = new List<int>(); public long[] BDmg = new long[5], BArm = new long[5], BN = new long[5]; }
+        private sealed class S { public long Fights, Rounds, Damage, Armor, Forge, ForgeFights, Cuirasse, Swords, SwordDmg, Hurt, Incoming, BiteDmg, Bites, Fang, FangMax; public List<int> First = new List<int>(); public List<int> PerFight = new List<int>(); public long[] BDmg = new long[5], BArm = new long[5], BN = new long[5]; }
         // tranches de tours : 1-3, 4-6, 7-9, 10-13, 14+
         private static int Bucket(int round) => round <= 3 ? 0 : round <= 6 ? 1 : round <= 9 ? 2 : round <= 13 ? 3 : 4;
         private static readonly string[] BNames = { "tours 1-3", "4-6", "7-9", "10-13", "14+" };
@@ -51,6 +51,10 @@ namespace Deck.Sim
                     else if (rd > 0 && e.Kind == AEvent.Damaged && e.Actor == h.Id && foeIds.Contains(e.Target)) bd[Bucket(rd)] += e.Amount;
                     else if (rd > 0 && e.Kind == AEvent.ArmorGained && e.Target == h.Id) ba[Bucket(rd)] += e.Amount;
                 }
+                // le Chien : ses morsures (données en dehors de ses cartes comprises) et le Croc gagné
+                int biteDmg = 0, bites = 0;
+                foreach (ArcanaEvent e in k.Log)
+                    if (e.Kind == AEvent.Damaged && e.Actor == h.Id && e.Vfx == "morsure_chien" && foeIds.Contains(e.Target)) { bites++; biteDmg += e.Amount; }
                 int hurt = k.Log.Where(e => e.Kind == AEvent.Damaged && e.Target == h.Id).Sum(e => e.Amount);
                 // ce que les anges lui envoient avant son Armure : PV perdus + coups parés (« (12 parés) » dans le texte de la ligne)
                 int incoming = 0;
@@ -67,7 +71,7 @@ namespace Deck.Sim
                     s.Fights++; s.Rounds += k.Round; s.Damage += dmg; s.Armor += arm; s.PerFight.Add(dmg);
                     if (h.Forge > 0) { s.Forge += h.Forge; s.ForgeFights++; }
                     if (h.CuirasseGiven) s.Cuirasse++;
-                    s.Swords += swords; s.SwordDmg += swordDmg; s.Hurt += hurt; s.Incoming += incoming;
+                    s.Swords += swords; s.SwordDmg += swordDmg; s.Hurt += hurt; s.Incoming += incoming; s.BiteDmg += biteDmg; s.Bites += bites; s.Fang += h.Fang; if (h.Fang > s.FangMax) s.FangMax = h.Fang;
                     if (fight == 1) s.First.Add(dmg);
                     for (int b = 0; b < 5; b++) { s.BDmg[b] += bd[b]; s.BArm[b] += ba[b]; s.BN[b] += bn[b]; }
                 }
@@ -86,6 +90,7 @@ namespace Deck.Sim
                 Console.WriteLine("    " + kv.Key.PadRight(34) + " : " + (s.Damage / (double)Math.Max(1, s.Rounds)).ToString("0.0").PadLeft(5) + " dégâts/tour, " + (s.Armor / (double)Math.Max(1, s.Rounds)).ToString("0.0").PadLeft(5) + " Armure/tour, " + (s.Hurt / (double)Math.Max(1, s.Rounds)).ToString("0.00").PadLeft(4) + " PV perdus/tour, " + (s.Incoming / (double)Math.Max(1, s.Rounds)).ToString("0.0") + " coups reçus/tour ; par combat " + (s.Damage / Math.Max(1, s.Fights)) + " dégâts (médiane " + Pct(s.PerFight, 50) + ", 90 % " + Pct(s.PerFight, 90) + ", 99 % " + Pct(s.PerFight, 99) + "), " + (s.Rounds / (double)Math.Max(1, s.Fights)).ToString("0.0") + " tours" +
                     (s.ForgeFights > 0 ? " ; Forge finale " + (s.Forge / Math.Max(1, s.ForgeFights)) + " (" + (100 * s.ForgeFights / s.Fights) + " % des combats), Cuirasse " + (100 * s.Cuirasse / s.Fights) + " %" : "") +
                     (s.Swords > 0 ? " ; L'Épée : " + (s.Swords / (double)Math.Max(1, s.Rounds)).ToString("0.00") + " par tour, " + (s.SwordDmg / Math.Max(1, s.Swords)) + " dégâts par coup, " + (100 * s.SwordDmg / Math.Max(1, s.Damage)) + " % de ses dégâts" : "") +
+                    (s.Bites > 0 ? " ; morsures : " + (s.Bites / (double)Math.Max(1, s.Rounds)).ToString("0.0") + " par tour, " + (s.BiteDmg / (double)s.Bites).ToString("0.0") + " dégâts chacune, " + (100 * s.BiteDmg / Math.Max(1, s.Damage)) + " % de ses dégâts ; Croc final " + (s.Fang / (double)s.Fights).ToString("0.0") + " (max " + s.FangMax + ")" : "") +
                     (s.First.Count > 0 ? " ; 1er combat : " + (int)s.First.Average() + " dégâts (90 % " + Pct(s.First, 90) + ")" : "") + " (" + s.Fights + " combats)");
                 if (!kv.Key.Contains("@")) Console.WriteLine("        selon le tour (dégâts / Armure par tour) : " + string.Join(" ; ", Enumerable.Range(0, 5).Where(b => s.BN[b] >= 30).Select(b => BNames[b] + " : " + (s.BDmg[b] / (double)s.BN[b]).ToString("0") + " / " + (s.BArm[b] / (double)s.BN[b]).ToString("0"))));
             }

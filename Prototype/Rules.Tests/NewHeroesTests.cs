@@ -143,8 +143,27 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             k.Hero(0).Energy = 3;
             k.Play(0, Give(k, 0, "montrer_les_crocs"), f.Id);
-            Assert.Equal(2, k.Hero(0).Fang);
-            Assert.Equal(500 - (Cat.Balance.DogBite + 2), f.Hp);
+            Assert.Equal(1, k.Hero(0).Fang);
+            Assert.Equal(500 - (Cat.Balance.DogBite + 1), f.Hp);
+        }
+
+        /// Loïc, 21 décembre, après la bêta 10 : « le chien est trop fort ». Le Croc montait sans fin dans les combats longs.
+        [Fact]
+        public void Le_Croc_a_un_maximum_et_l_ecran_le_dit()
+        {
+            Assert.Equal(2, Cat.Balance.DogBite);
+            Assert.Equal(6, Cat.Balance.FangMax);
+            ArcanaCombat k = Fight(ArcanaContent.Chien);
+            HeroUnit h = k.Heroes[0]; FoeUnit f = k.Foes[0];
+            int max = Cat.Balance.DogBite + Cat.Balance.FangMax;
+            for (int i = 0; i < 12; i++) { h.Energy = 3; k.Play(0, Give(k, 0, "montrer_les_crocs"), f.Id); }
+            Assert.Equal(Cat.Balance.FangMax, h.Fang);
+            Assert.Equal(max, k.FangOf(h));
+            int before = f.Hp;
+            h.Energy = 3;
+            k.Play(0, Give(k, 0, "mordiller"), f.Id);
+            Assert.Equal(before - max, f.Hp);
+            Assert.Contains(k.StatusesOf(h), s => s.Id == "croc" && s.Amount == max && s.Text.Contains("maximum"));
         }
 
         [Fact]

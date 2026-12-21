@@ -384,8 +384,14 @@ namespace Deck.Rules.Arcana
         /// Le Poisson : une bulle d'Innate vaut tant par énergie non dépensée ; Glissant ne s'empile pas au-delà de SlipMax.
         public int SlipMax = 3;
         /// Le Chien : dégâts d'une morsure avant tout Croc ; ce que ses coups font en plus à sa Proie ; quand sa Proie tombe : pioche et énergie.
-        public int DogBite = 3;
-        public int PreyBonus = 3;
+        /// 21 décembre, Loïc après la bêta 10 : « le chien est trop fort ». Dans un premier combat long, il faisait 350 à 380 dégâts quand les
+        /// autres en faisaient 200, et ses morsures, presque toutes gratuites (pendant le tour des alliés), en faisaient plus des deux tiers.
+        /// Morsure et Proie passent de 3 à 2, et le Croc a un plafond (il n'en avait pas : 24 vu chez les robots).
+        public int DogBite = 2;
+        /// Le Croc gagné dans un combat ne dépasse pas ce chiffre (0 : pas de plafond) : une morsure fait donc DogBite + FangMax au plus,
+        /// avant Force, Marques et Proie. Comme la Forge du Crapaud (ForgeMax).
+        public int FangMax = 6;
+        public int PreyBonus = 2;
         public int PreyKillDraw = 1;
         public int PreyKillEnergy = 1;
         /// Les Cierges : emplacements, effets de fin de tour, facteur du souffle.
