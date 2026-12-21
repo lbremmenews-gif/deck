@@ -1,0 +1,55 @@
+﻿[R34C] combat 1 pas 0 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 (perte 8, « −8 PV ») ; jeu : total 8, texte « −8 PV » OK
+[R34C] combat 1 pas 0 : boîte x 626–866, y 285–315, encre du texte x 710–782, y 287–312
+[R34C]   ma carte (LE HIBOU  (TOI)) x 630–862, y 328–690 : écart entre le bas du texte et le haut de la carte 16 px
+[R34C]   au-dessus du bord de ma carte : « Surbrillance » x 617–875, y 315–703, écart au texte 3 px
+[R34C]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R34C]   au-dessus du bord de ma carte : « Carte » x 606–886, y 291–727, écart au texte -21 px
+[R34C]   au-dessus du bord de ma carte : « Pastille du tour » x 841–877, y 316–352, écart au texte 59 px
+[R34C]   TOUCHE « Carte » (Corps) x 606–886, y 291–727
+[R34C] capture coups_attendus_1_000.png
+[R34C] combat 1 pas 1 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 8 → attendu 8 (perte 0, « Ton Armure tient ») ; jeu : total 8, texte « Ton Armure tient » OK
+[R34C] combat 1 pas 1 : boîte x 626–866, y 285–315, encre du texte x 645–847, y 287–312
+[R34C]   ma carte (LE HIBOU  (TOI)) x 630–862, y 328–690 : écart entre le bas du texte et le haut de la carte 16 px
+[R34C]   TOUCHE « Surbrillance » de ma carte x 611–881, y 307–711
+[R34C]   au-dessus du bord de ma carte : « Surbrillance » x 611–881, y 307–711, écart au texte -5 px
+[R34C]   TOUCHE « Carte » de ma carte x 600–892, y 282–736
+[R34C]   au-dessus du bord de ma carte : « Carte » x 600–892, y 282–736, écart au texte -30 px
+[R34C]   TOUCHE « Pastille du tour » de ma carte x 845–883, y 309–346
+[R34C]   au-dessus du bord de ma carte : « Pastille du tour » x 845–883, y 309–346, écart au texte -2 px
+[R34C]   TOUCHE « Surbrillance » (Corps) x 611–881, y 307–711
+[R34C]   TOUCHE « Carte » (Corps) x 600–892, y 282–736
+[R34C]   TOUCHE « Pastille du tour » (Corps) x 845–883, y 309–346
+[R34C] capture coups_attendus_1_001.png
+[R34C] combat 1 pas 3 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; mon armure 8 → attendu 6 (perte 0, « Ton Armure tient ») ; jeu : total 6, texte « Ton Armure tient » OK
+[R34C] combat 1 pas 3 : boîte x 626–866, y 285–315, encre du texte x 645–847, y 287–312
+[R34C]   ma carte (LE HIBOU  (TOI)) x 630–862, y 328–690 : écart entre le bas du texte et le haut de la carte 16 px
+[R34C]   au-dessus du bord de ma carte : « Surbrillance » x 617–875, y 315–703, écart au texte 3 px
+[R34C]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R34C]   au-dessus du bord de ma carte : « Carte » x 606–886, y 291–727, écart au texte -21 px
+[R34C]   au-dessus du bord de ma carte : « Pastille du tour » x 841–877, y 316–352, écart au texte 4 px
+[R34C]   TOUCHE « Carte » (Corps) x 606–886, y 291–727
+[R34C] capture coups_attendus_1_003.png
+[R34C] combat 1 pas 4 (tour fini True) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; mon armure 8 → attendu 6 (perte 0, «  ») ; jeu : total 6, texte «  » OK
+[R34C] capture coups_attendus_rien_1_004.png
+[R34C] combat 1 pas 7 (tour fini False) : Chérubin Affamé : attaque_tous 3×2 ; Chérubin Affamé : attaque_tous 3×2 ; mon armure 0 → attendu 12 (perte 12, « −12 PV ») ; jeu : total 12, texte « −12 PV » OK
+[R34C] combat 1 pas 8 (tour fini False) : Chérubin Affamé : attaque_tous 3×2 ; Chérubin Affamé : attaque_tous 2×2 ; mon armure 7 → attendu 10 (perte 3, « −3 PV ») ; jeu : total 10, texte « −3 PV » OK
+[R34C] combat 1 pas 11 (tour fini True) : Chérubin Affamé : attaque_tous 3×2 ; Chérubin Affamé : attaque_tous 2×2 ; mon armure 7 → attendu 10 (perte 3, «  ») ; jeu : total 10, texte «  » OK
+[R34C] capture coups_attendus_rien_1_011.png
+[R34C] combat 1 pas 12 (tour fini False) : Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] capture coups_attendus_rien_1_012.png
+[R34C] combat 1 fini au pas 15
+[R34C] combat 2 pas 0 (tour fini False) : La Main de Dieu : attaque 31 sur 1 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] combat 2 pas 4 (tour fini True) : La Main de Dieu : attaque 31 sur 1 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] combat 2 pas 6 (tour fini False) : La Main de Dieu : inconnu 0 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] combat 2 pas 9 (tour fini True) : La Main de Dieu : inconnu 0 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] combat 2 pas 12 (tour fini False) : La Main de Dieu : attaque_tous 11 ; mon armure 0 → attendu 11 (perte 11, « −11 PV ») ; jeu : total 11, texte « −11 PV » OK
+[R34C] combat 2 pas 15 (tour fini False) : La Main de Dieu : attaque_tous 11 ; mon armure 10 → attendu 11 (perte 1, « −1 PV ») ; jeu : total 11, texte « −1 PV » OK
+[R34C] combat 2 pas 16 (tour fini True) : La Main de Dieu : attaque_tous 11 ; mon armure 10 → attendu 11 (perte 1, «  ») ; jeu : total 11, texte «  » OK
+[R34C] combat 2 pas 20 (tour fini False) : La Main de Dieu : attaque 31 sur 0 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] combat 2 pas 21 (tour fini False) : La Main de Dieu : attaque 23 sur 0 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] combat 2 pas 23 (tour fini True) : La Main de Dieu : attaque 23 sur 0 ; mon armure 0 → attendu 0 (perte 0, «  ») ; jeu : total 0, texte «  » OK
+[R34C] combat 2 pas 24 (tour fini True) : La Main de Dieu : attaque_tous 18 ; mon armure 0 → attendu 18 (perte 18, «  ») ; jeu : total 18, texte «  » OK
+[R34C] combat 2 pas 25 (tour fini False) : La Main de Dieu : attaque_tous 24 ; mon armure 0 → attendu 24 (perte 24, « −24 PV ») ; jeu : total 24, texte « −24 PV » OK
+[R34C] combat 2 pas 26 (tour fini False) : La Main de Dieu : attaque_tous 18 ; mon armure 0 → attendu 18 (perte 18, « −18 PV ») ; jeu : total 18, texte « −18 PV » OK
+[R34C] combat 2 fini au pas 28
+[R34C] bilan : 2 combat(s), 43 contrôles, écarts 0 ; texte montré tour fini 0, montré sans coup 0, absent alors qu'un coup me vise 0

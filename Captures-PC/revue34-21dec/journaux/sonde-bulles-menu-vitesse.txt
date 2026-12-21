@@ -1,0 +1,114 @@
+﻿[R34] vitesse forcée TRÈS RAPIDE pour l'essai (sans PlayerPrefs) : Juice.AnimSpeed = 2
+[R34] sortie retenue par la sonde
+[R34] début (siège 2), Juice.AnimSpeed = 2
+[R34] premier combat atteint : True
+[R34] main : 5 cartes ; x 419–645, y 921–1257 | x 638–854, y 911–1240 | x 855–1065, y 909–1235 | x 1066–1282, y 911–1242 | x 1274–1502, y 920–1258
+[R34] Orbe d'énergie : icône x 83–243, y 810–970 ; 1 bulle(s), « Énergie » : Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.
+[R34]   bulle x 12–330, y 611–800 : dans l'écran True (marges g 12, d 1590, h 611, b 280) ; au-dessus de l'icône True (écart 10) ; touche la main : non ; carte de la main la plus proche à 123 px
+[R34] capture survol_soleil.png
+[R34] Pioche : icône x 26–98, y 964–1052 ; 1 bulle(s), « Pioche : 8 » : Les cartes qui te restent à piocher. Au début de ton tour, tu en prends 5. Clic : les voir.
+[R34]   bulle x 12–330, y 788–954 : dans l'écran True (marges g 12, d 1590, h 788, b 126) ; au-dessus de l'icône True (écart 10) ; touche la main : non ; carte de la main la plus proche à 88 px
+[R34] capture survol_pioche.png
+[R34] Défausse : icône x 1816–1888, y 964–1052 ; 1 bulle(s), « Défausse : 0 » : Tes cartes jouées, et celles de ta main à la fin du tour. Quand la pioche est vide, la défausse est mélangée et devient la pioche. Clic : la voir.
+[R34]   bulle x 1590–1908, y 743–954 : dans l'écran True (marges g 1590, d 12, h 743, b 126) ; au-dessus de l'icône True (écart 10) ; touche la main : non ; carte de la main la plus proche à 89 px
+[R34] capture survol_defausse.png
+[R34] menu Échap : 37 boutons
+[R34]   « ? » x -200–2120, y -200–1280 (2320 × 1480)
+[R34]   « FERMER » x 860–1060, y 934–998 (200 × 64)
+[R34]   « ? » x 910–1010, y 140–196 (100 × 56)
+[R34]   « ? » x 940–960, y 305–335 (20 × 30)
+[R34]   « ? » x 966–986, y 305–335 (20 × 30)
+[R34]   « ? » x 992–1012, y 305–335 (20 × 30)
+[R34]   « ? » x 1018–1038, y 305–335 (20 × 30)
+[R34]   « ? » x 1044–1064, y 305–335 (20 × 30)
+[R34]   « ? » x 1070–1090, y 305–335 (20 × 30)
+[R34]   « ? » x 1096–1116, y 305–335 (20 × 30)
+[R34]   « ? » x 1122–1142, y 305–335 (20 × 30)
+[R34]   « ? » x 1148–1168, y 305–335 (20 × 30)
+[R34]   « ? » x 1174–1194, y 305–335 (20 × 30)
+[R34]   « − » x 874–926, y 296–344 (52 × 48)
+[R34]   « + » x 1224–1276, y 296–344 (52 × 48)
+[R34]   « ? » x 940–960, y 409–439 (20 × 30)
+[R34]   « ? » x 966–986, y 409–439 (20 × 30)
+[R34]   « ? » x 992–1012, y 409–439 (20 × 30)
+[R34]   « ? » x 1018–1038, y 409–439 (20 × 30)
+[R34]   « ? » x 1044–1064, y 409–439 (20 × 30)
+[R34]   « ? » x 1070–1090, y 409–439 (20 × 30)
+[R34]   « ? » x 1096–1116, y 409–439 (20 × 30)
+[R34]   « ? » x 1122–1142, y 409–439 (20 × 30)
+[R34]   « ? » x 1148–1168, y 409–439 (20 × 30)
+[R34]   « ? » x 1174–1194, y 409–439 (20 × 30)
+[R34]   « − » x 874–926, y 400–448 (52 × 48)
+[R34]   « + » x 1224–1276, y 400–448 (52 × 48)
+[R34]   « SOUVENT » x 1125–1255, y 503–553 (130 × 50)
+[R34]   « PARFOIS » x 985–1115, y 503–553 (130 × 50)
+[R34]   « JAMAIS » x 845–975, y 503–553 (130 × 50)
+[R34]   « OUI » x 910–1000, y 565–615 (90 × 50)
+[R34]   « NON » x 1005–1095, y 565–615 (90 × 50)
+[R34]   « TOUT REDIRE » x 1105–1275, y 565–615 (170 × 50)
+[R34]   « NOUVELLE PARTIE » x 770–1150, y 699–769 (380 × 70)
+[R34]   « RÈGLES » x 728–948, y 623–693 (220 × 70)
+[R34]   « COLLECTION » x 972–1192, y 623–693 (220 × 70)
+[R34]   « QUITTER LE JEU » x 770–1150, y 851–921 (380 × 70)
+[R34]   CHEVAUCHEMENT « ? » / « FERMER »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « − »
+[R34]   CHEVAUCHEMENT « ? » / « + »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « ? »
+[R34]   CHEVAUCHEMENT « ? » / « − »
+[R34]   CHEVAUCHEMENT « ? » / « + »
+[R34]   CHEVAUCHEMENT « ? » / « SOUVENT »
+[R34]   CHEVAUCHEMENT « ? » / « PARFOIS »
+[R34]   CHEVAUCHEMENT « ? » / « JAMAIS »
+[R34]   CHEVAUCHEMENT « ? » / « OUI »
+[R34]   CHEVAUCHEMENT « ? » / « NON »
+[R34]   CHEVAUCHEMENT « ? » / « TOUT REDIRE »
+[R34]   CHEVAUCHEMENT « ? » / « NOUVELLE PARTIE »
+[R34]   CHEVAUCHEMENT « ? » / « RÈGLES »
+[R34]   CHEVAUCHEMENT « ? » / « COLLECTION »
+[R34]   CHEVAUCHEMENT « ? » / « QUITTER LE JEU »
+[R34]   RÈGLES ↔ COLLECTION : écart 24 px, même ligne True
+[R34]   boutons qui se touchent : 36
+[R34] capture menu_echap.png
+[R34] RÈGLES cliqué : collection ouverte True, onglet 0 (0 = Comment jouer)
+[R34] capture regles_comment_jouer.png
+[R34] retour : collection ouverte False, phase Combat
+[R34] capture retour_combat.png
+[R34] vitesse : Juice.AnimSpeed = 2
+[R34] capture vite_carte_jouee_0.png
+[R34] capture vite_carte_jouee_1.png
+[R34] capture vite_carte_jouee_2.png
+[R34] capture vite_carte_jouee_3.png
+[R34] capture vite_carte_jouee_4.png
+[R34] capture vite_carte_jouee_5.png
+[R34] capture vite_pas_000.png
+[R34] capture vite_pas_002.png
+[R34] capture vite_pas_004.png
+[R34] capture vite_pas_006.png
+[R34] capture vite_pas_008.png
+[R34] capture vite_pas_010.png
+[R34] capture vite_pas_012.png
+[R34] capture vite_pas_014.png
+[R34] capture vite_pas_016.png
+[R34] combat fini au pas 17 (phase Reward, fini False)
+[R34] vitesse : 15 captures
+[R34] fin de la sonde

@@ -1,0 +1,9 @@
+﻿[R34L] fin des captures du titre ; TitleMenu True
+[R34L] QUITTER choisi (mot 4)
+[R34L] à 0,70 s : larme x 1303–1327, y 251–283, alpha 1,00 → larme_07.png
+[R34L] à 1,00 s : larme x 1301–1328, y 251–287, alpha 1,00 → larme_10.png
+[R34L] à 1,30 s : larme x 1301–1328, y 260–297, alpha 1,00 → larme_13.png
+[R34L] à 1,60 s : larme x 1301–1328, y 276–313, alpha 0,88 → larme_16.png
+[R34L] à 2,00 s : larme x 1301–1328, y 309–346, alpha 0,10 → larme_20.png
+[R34L] textes ou boutons touchés par la larme en 3,6 s : « <i>Jusqu'à 4 joueurs. L'un d'eux est possédé.</i> » x 584–1336, y 326–354
+[R34L] le plus proche : « <i>Jusqu'à 4 joueurs. L'un d'eux est possédé.</i> » x 584–1336, y 326–354 à -23 px

@@ -1,0 +1,18 @@
+﻿journal-hote.log : [AUTOTEST] rôle host
+journal-hote.log : [SON] musique « menu » : niveau de sortie 0,0082 (pointe sur 1,5 s 0,0099), fond « livre », volume général 1,00
+journal-hote.log : [AUTOTEST] code TQK7CL
+journal-hote.log : [AUTOTEST] pouls (hôte, siège 0) : Over / Bag · pas prêts : siège 0, siège 1 · intentions envoyées 0 · dernière : 
+journal-hote.log : [SON] musique « combat_echelle » : niveau de sortie 0,0182 (pointe sur 1,5 s 0,0347), fond «  », volume général 1,00
+journal-hote.log : [SON] musique « elite » : niveau de sortie 0,0091 (pointe sur 1,5 s 0,0563), fond «  », volume général 1,00
+journal-hote.log : [AUTOTEST] FIN : PRÊTRE POUR TOUJOURS. Les Restes sont tombés. Le Hibou portait Melchisédech, et s'assoit à table. Le pain est servi. · siège 0 (bouffon) · loyal toute la partie · lignes privées reçues 0 · PRÊTRE POUR TOUJOURS · intentions envoyées 89 · lignes de journal reçues 1326 · fuite de secret détectée : non
+journal-hote.log : [SON] musique « fin_melchisedech » : niveau de sortie 0,0193 (pointe sur 1,5 s 0,0358), fond «  », volume général 1,00
+journal-hote.log : [AUTOTEST] message : Marie 2 s'est déconnecté : un robot joue à sa place.
+journal-hote.log : [AUTOTEST] arrêt réseau : La partie est terminée.
+journal-invite.log : [AUTOTEST] rôle join
+journal-invite.log : [SON] musique « menu » : niveau de sortie 0,0081 (pointe sur 1,5 s 0,0120), fond « livre », volume général 1,00
+journal-invite.log : [AUTOTEST] pouls (invité, siège 1) : Over / Bag · pas prêts : siège 1 · intentions envoyées 0 · dernière : 
+journal-invite.log : [SON] musique « combat_echelle » : niveau de sortie 0,0099 (pointe sur 1,5 s 0,0333), fond «  », volume général 1,00
+journal-invite.log : [SON] musique « elite » : niveau de sortie 0,0225 (pointe sur 1,5 s 0,0457), fond «  », volume général 1,00
+journal-invite.log : [AUTOTEST] FIN : PRÊTRE POUR TOUJOURS. Les Restes sont tombés. Le Hibou portait Melchisédech, et s'assoit à table. Le pain est servi. · siège 1 (guerrier) · loyal toute la partie · lignes privées reçues 0 · PRÊTRE POUR TOUJOURS · intentions envoyées 92 · lignes de journal reçues 1328 · fuite de secret détectée : non
+journal-invite.log : [SON] musique « fin_melchisedech » : niveau de sortie 0,0138 (pointe sur 1,5 s 0,0292), fond «  », volume général 1,00
+journal-invite.log : [AUTOTEST] arrêt réseau : Connexion perdue : l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.

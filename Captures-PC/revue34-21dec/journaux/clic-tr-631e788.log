@@ -1,0 +1,135 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.163 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.405800 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 5.457400 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 4401.
+Total: 2.002100 ms (FindLiveObjects: 0.127500 ms CreateObjectMapping: 0.092600 ms MarkObjects: 1.757200 ms  DeleteObjects: 0.024600 ms)
+
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] coups des anges : ceux d'avant le 19 décembre (100 %)
+[CINEMATIQUE] fin
+[CLIC] siège 2 (hibou)
+[CLIC] OK     lot TR : le dessin du trophée se charge
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 1, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 2, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 3, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 4, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 5, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] lot TR : graine 6, pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CINEMATIQUE] fin
+The character used for Ellipsis is not available in font asset [DejaVuSerif SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+[SON] musique « combat_echelle » : niveau de sortie 0,0137 (pointe sur 1,5 s 0,0186), fond «  », volume général 1,00
+[CLIC] OK     lot TR : la bulle de SE RÉVÉLER dit l'enjeu, et qu'il combat avec son propre deck (« Une seule fois dans la partie, tu combats la table seul, avec ton propre deck et 1120 PV. La table joue d'abord, puis toi. Si tu gagnes, la partie est à toi. Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « Le Diable par la Queue » (+1 énergie à chaque tour, jusqu'à la fin), et Melchisédech entre dans l'un de vous. »)
+[CLIC] OK     lot TR : le révélé part avec plus de 1000 PV (1120) (Loïc, 19 décembre)
+[CLIC] OK     lot TR : le bouton dit la réserve de PV du révélé (« SE RÉVÉLER  <size=80%>· 1120 PV</size> », réserve 1120)
+[CLIC] OK     lot TR : la bulle s'ouvre au survol du bouton SE RÉVÉLER (1 bulle ; souris (1806.00, 156.00), entrée bloquée False, fenêtre False, scène du pas False, carte survolée False, zone True, montrée True, zones 44)
+[CLIC] OK     Salem : la bulle « possede_reveler » se pose sur cet écran
+[CLIC] bulle de Salem « possede_reveler » : x 540 à 1195, y 70 à 277
+[CLIC] OK     Salem « possede_reveler » : le bas de la bulle (277) reste au-dessus du haut de la carte du héros, cadre doré compris (322), avec au moins 6 px de vide
+[CLIC] OK     Salem : le chat de la bulle est animé (« possede_reveler »)
+[SON] musique « revelation » : niveau de sortie 0,0010 (pointe sur 1,5 s 0,0011), fond «  », volume général 1,00
+[CLIC] OK     lot TR : le révélé joue un duel avec son écran de héros (duel True, final False, iAmBoss False)
+[CLIC] OK     lot TR : chez le révélé, chaque ombre porte la carte de son héros (crapaud,hibou,rat ; attendu crapaud,hibou,rat)
+[CLIC] OK     lot TR : chez le révélé, pendant le tour de la table, le panneau le dit (« LA TABLE JOUE… », tour de la table True)
+[CLIC] OK     lot TR : sa propre carte prend sa forme démoniaque (« flip_serpent_demon »)
+[CLIC] OK     lot TR : chez le révélé, sa carte est à droite et les ombres des 3 autres à gauche (« m@176g m@410g m@644g h*@1510d »)
+[CLIC] OK     lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée (« lancer », babiole), venu de la gauche, sans coup de la Main
+[CLIC] OK     lot TR : chez le révélé, le coup d'une ombre reste un coup de héros ordinaire (planches du révélé posées : 0)
+[CLIC] OK     lot TR : la table voit un seul ennemi, le révélé sous sa forme démoniaque (1 ennemi, « flip_serpent_demon »)
+[CLIC] OK     lot TR : chez la table, le révélé est à droite et les héros à gauche (« h@326g h@514g h*@746g m@1510d »)
+[CLIC] OK     lot TR : chez la table, le coup du révélé est celui de sa carte (« crocs », coup_de_croc), retourné : il vient de la droite, sans coup de la Main
+[CLIC] OK     lot TR : chez la table, le coup du révélé est un coup démoniaque de son héros (« serpent_gueule », serpent, 1 planche)
+[CLIC] OK     lot TR : la planche du révélé « rat_queue » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « rat_eclipse » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « crapaud_fleau » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « crapaud_epee » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « hibou_serres » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « hibou_regard » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « serpent_gueule » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « serpent_etreinte » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « poisson_abysse » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « poisson_maree » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « chien_os » se joue sur un héros
+[CLIC] OK     lot TR : la planche du révélé « chien_cerbere » se joue sur un héros
+[CLIC] OK     lot TR : le possédé révélé est vaincu, la scène du trophée s'ouvre (graine 7, scènes 1)
+[CLIC] OK     lot TR : la cinématique du nouvel hôte attend la fin du trophée
+[SON] musique « carte_echelle » : niveau de sortie 0,0033 (pointe sur 1,5 s 0,0033), fond « carte », volume général 1,00
+[CLIC] OK     lot TR : à quatre secondes, la scène est encore là, seule à l'écran
+[CLIC] OK     lot TR : la scène dit le nom, l'effet, et montre les 3 vainqueurs (« Le Diable par la Queue », « +1 énergie à chaque tour. », 3)
+[CLIC] OK     lot TR : un vainqueur lit sur qui il l'a gagné (« Gagné sur Le Serpent, au combat de la Révélation. Chacun des vainqueurs en garde un bout. »)
+[CINEMATIQUE] début, siège 0, durée 9,5 s
+[CLIC] OK     lot TR : la scène se referme seule
+[CLIC] OK     lot TR : la cinématique du nouvel hôte passe après le trophée
+[CINEMATIQUE] fin
+[CLIC] OK     lot TR : l'avis « La Révélation » dit le trophée
+[CLIC] OK     lot TR : chaque vainqueur porte le trophée, le vaincu non
+[CLIC] OK     lot TR : la petite couronne est dessinée sur les pastilles (4)
+[CLIC] OK     lot TR : la bulle de la pastille dit l'effet et la seule façon de la gagner (« +1 énergie à chaque tour. Il ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout. »)
+[ENTRACTE] début : CHÉRUBIN AFFAMÉ  ·  CHÉRUBIN AFFAMÉ  ·  CHORISTE
+[ENTRACTE] fin
+[CLIC] OK     lot TR : au combat suivant, ma pastille et celle d'un autre portent la couronne ((1417.00, 32.00), (430.00, 166.00))
+[CLIC] OK     lot TR : la bulle s'ouvre aussi sur la pastille d'un autre (« Le Diable par la Queue »)
+[SON] musique « combat_echelle » : niveau de sortie 0,0040 (pointe sur 1,5 s 0,0048), fond «  », volume général 1,00
+[CLIC] OK     lot TR : le vaincu ne porte pas le trophée
+[CLIC] OK     lot TR : le vaincu lit qu'il n'a rien (« Gagné sur toi, au combat de la Révélation. Chacun de tes vainqueurs en garde un bout. Toi, rien. »)
+[CLIC] OK     lot TR : un clic passe la scène
+[CLIC] OK     lot TR : Collection, onglet des reliques : 41 en grille et le trophée à part (42 en tout, 1 trophée)
+[CLIC] OK     lot TR : la Collection dit comment on le gagne (« Il ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout. »)
+[CLIC] OK     lot TR : une Révélation vaincue a été jouée jusqu'au trophée
+[CINEMATIQUE] début, siège 2, durée 9,5 s
+[CLIC] son : 66 bruitages joués ; bruitages sans fichier : [] ; musiques demandées : [menu, carte_echelle, fin_melchisedech, fin_restes, combat_echelle, revelation] ; musiques sans fichier : []
+[CLIC] son : fonds d'ambiance demandés : [livre, carte] ; sans fichier : []
+[CLIC] OK     son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier
+[CLIC] OK     son : les curseurs de volume partent au-dessus de zéro (musique 0,10, bruitages 0,10)
+[CLIC] vie du haut : 0 rattrapage(s) de la barre, 0 de la colonne des autres (lignes « [VIE] » du journal)
+[CLIC] fin (lots TR) : 52 OK, 0 échecs
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
