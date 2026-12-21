@@ -141,7 +141,7 @@ namespace Deck.Rules.Arcana
                 Arm(5), F(Op.Sap, 1, Sel.AllEnemies)).Scene = "Le crapaud gonfle son goitre plus gros que sa tête et croasse ; les anges plissent tous leurs yeux.";
             Card(c, Crapaud, PC, "entaille", "langue_rapeuse", "Langue Râpeuse", 1, A, Aim.Enemy, "{0} Entailles, puis {1} dégâts, 2 fois.",
                 Put(Suit.Epee, 2), Dmg(2, 2)).Scene = "Le crapaud passe sa langue râpeuse sur l'aile d'un ange, comme on lèche un timbre.";
-            // Mue : un seul grand coup par combat. Sans elle, 1 énergie pour Forge + 2 dégâts battait L'Épée (2 énergie, 8 + Forge) dès la Forge 5.
+            // Mue : un seul grand coup par combat. Sans elle, 1 énergie pour Forge + 2 dégâts battait L'Épée (2 énergie, 12 + Forge) dès la Forge 9.
             ArcanaCard pe = Card(c, Crapaud, R, "forge", "plat_de_l_epee", "Le Plat de l'Épée", 1, A, Aim.Enemy, "Forge {0}, puis dégâts égaux à ta Forge. Mue.",
                 Forge(2), DmgS(0, Scale.Forge, 1));
             pe.Exhaust = true;
