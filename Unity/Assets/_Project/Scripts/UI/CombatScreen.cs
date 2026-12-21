@@ -487,6 +487,7 @@ namespace Deck.UI
                 _cards.Clear();
             }
             if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
+            if (combat && !_lastWasCombat && animate && !seatChanged) InkOpen(); // la tache d'encre qui ouvre le combat (CombatScreen.InkOpen.cs)
             _lastWasCombat = combat;
             if (combat) _finaleCalmUntil = -10f;
             CollectFiolesFound(newLines);
@@ -2562,6 +2563,7 @@ namespace Deck.UI
             TickEmanata(now); // petites réactions des cartes : sueur sous 25 %, « Z » quand mon tour traîne
             TickWound(now, dt); // l'encre de la blessure : la page boit l'encre quand ma vie baisse (CombatScreen.Wound.cs)
             TickTips(now);
+            TickInkOpen(now); // au-dessus des bulles, le temps de s'ouvrir
             TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
             if (!_colOnly) Juice.ChainsHidden = _popupOpen || _colOpen; // l'écran de la Collection seule (menu) ne touche pas au combat
