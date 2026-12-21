@@ -586,7 +586,7 @@ namespace Deck.Rules.Arcana
                     case Op.DrawLessNext: s += st == BotStyle.Traitre ? 6 : -fx.Amount * 2.4 * k.AliveHeroes.Count(o => o != h); break;
                     case Op.HealWoundedAny:
                         {
-                            Fighter w = k.AliveHeroes.Cast<Fighter>().Concat(k.AliveFoes).Where(f => f.Hp < f.MaxHp).OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+                            Fighter w = k.MostHealable(true);
                             if (w is HeroUnit wh) s += Math.Min(n, k.HealRoom(wh)) * 1.4;
                             else if (w is FoeUnit) s += st == BotStyle.Traitre ? 10 : -Math.Min(n, w.MaxHp - w.Hp);
                             break;

@@ -752,7 +752,7 @@ namespace Deck.Rules.Arcana
                             if (fx.Scale == Scale.DoubleIfMarked && f.Marks[(int)fx.Suit] > 0) v *= 2;
                             if (fx.Scale == Scale.DoubleIfPrey && f.PreyOf == h.Id) v *= 2;
                             int dealt = HitFoe(h, f, v, !_fiole, c.Def.Vfx ?? c.Def.Id);
-                            if (fx.Op == Op.Drain && dealt > 0) Heal(h, dealt);
+                            if (fx.Op == Op.Drain && dealt > 0) Heal(h, dealt, true);
                             if (sword && f.Alive && h.Has(PassiveKind.SwordGash)) AddMark(h, f, Suit.Epee, h.Power(PassiveKind.SwordGash));
                             if (!f.Alive && c.Def.KillGrow > 0 && !c.Token)
                             {
@@ -922,9 +922,9 @@ namespace Deck.Rules.Arcana
                     break;
                 case Op.HealWoundedAny:
                     {
-                        Fighter w = AliveHeroes.Cast<Fighter>().Concat(AliveFoes).Where(f => f.Hp < f.MaxHp)
-                            .OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+                        Fighter w = MostHealable(true);
                         if (w is HeroUnit wh) Heal(wh, n);
+                        else if (w == null) Emit(AEvent.Healed, actor: h.Id, target: h.Id, amount: 0, vfx: "soin", text: "Personne n'a de blessure de ce combat à refermer.");
                         else if (w is FoeUnit wf)
                         {
                             int v = Math.Min(n, wf.MaxHp - wf.Hp); wf.Hp += v;
@@ -1322,13 +1322,23 @@ namespace Deck.Rules.Arcana
         /// Combien de PV un soin de carte peut encore rendre à ce héros : ses blessures de ce combat (Balance.HealOnlyFightWounds).
         public int HealRoom(HeroUnit h) => h == null ? 0 : Math.Max(0, (B.HealOnlyFightWounds ? Math.Max(h.Hp, Math.Min(h.MaxHp, h.StartHp)) : h.MaxHp) - h.Hp);
 
-        private void Heal(HeroUnit h, int n)
+        /// Le plus blessé de ceux qu'un soin de carte peut vraiment soigner. Avant, un héros entré blessé dans le combat, et donc impossible à
+        /// soigner, prenait la place des autres : la carte ne rendait rien à personne (retour de Loïc sur la bêta 10, Charité Aveugle).
+        public Fighter MostHealable(bool foes)
+        {
+            IEnumerable<Fighter> all = AliveHeroes.Where(o => HealRoom(o) > 0);
+            if (foes) all = all.Concat(AliveFoes.Where(f => f.Hp < f.MaxHp));
+            return all.OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+        }
+
+        private void Heal(HeroUnit h, int n, bool aside = false)
         {
             if (h == null || !h.Alive || n <= 0) return;
             // La vie est rare : un soin de carte ne rend que les blessures de ce combat. Une fiole, elle, soigne pour de bon.
             int top = B.HealOnlyFightWounds && !_fiole ? Math.Max(h.Hp, Math.Min(h.MaxHp, h.StartHp)) : h.MaxHp;
             int v = Math.Max(0, Math.Min(n, top - h.Hp));
             h.Hp += v;
+            if (v == 0 && aside) return;   // le soin d'un coup qui vole la vie : rien à rendre, rien à dire
             Emit(AEvent.Healed, target: h.Id, amount: v, vfx: "soin", text: v > 0 || top >= h.MaxHp ? h.Name + " récupère " + v + " PV."
                 : h.Name + " n'a pas de blessure de ce combat à refermer.");
         }

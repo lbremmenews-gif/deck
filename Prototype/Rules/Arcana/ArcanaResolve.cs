@@ -563,6 +563,13 @@ namespace Deck.Rules.Arcana
             if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
             // La mention ne s'écrit plus qu'en un mot, expliqué dans sa bulle (FlowGlossary) : le texte des cartes se met à la taille de sa
             // case, et une mention entière la remplissait jusqu'à l'œil du bas (vu sur le PC le 13 décembre avec « Marquée » sur Aile Repliée).
+            // En combat, la carte dit d'avance qui elle va soigner : « Ce sera Le Rat (+9). »
+            if (k != null && h != null)
+                foreach (Fx fx in c.Def.Effects.Where(e => e.Op == Op.HealWoundedAny))
+                {
+                    Fighter w = k.MostHealable(true);
+                    s += w == null ? " Personne n'est à soigner." : " Ce sera " + w.Name + " (+" + Math.Min(k.Value(c, fx), w is HeroUnit wh ? k.HealRoom(wh) : w.MaxHp - w.Hp) + ").";
+                }
             if (c.Mention != null) s += " [" + c.Mention.Name + "]";
             return s;
         }
