@@ -1,0 +1,153 @@
+Mono path[0] = 'C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/Managed'
+Mono config path = 'C:/Users/lbrem/claude/deck/Build/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Loading player data from C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/data.unity3d
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+[Subsystems] Discovering subsystems at path C:/Users/lbrem/claude/deck/Build/Melchisedec_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 4070 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.16.1742
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 7948 MB
+[D3D12 Device Filter] Processor Count: 24
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4070 Laptop GPU (ID=0x2860)
+    Vendor:          NVIDIA
+    VRAM:            7948 MB
+    App VRAM Budget: 7180 MB
+    Driver:          32.0.16.1742
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.135 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.407000 ms
+[SON] le jeu a ses oreilles (AudioListener) ; volume général 1,00
+[CURSEUR] la main d'ange est prête (cachée pendant l'essai : souris de Windows)
+[TITRE] essai du lancement : message du vocal à l'écran True, Livre ouvert dessous False — OK
+[TITRE] essai du lancement : « C'EST COMPRIS » mène à la couverture True, Livre ouvert False — OK
+[SON] musique « menu » : niveau de sortie 0,0088 (pointe sur 1,5 s 0,0090), fond « livre », volume général 1,00
+[TITRE] essai du lancement : clic à 400 px de l'œil — Livre ouvert False, s'ouvre False, devant la couverture True, l'œil a cligné True — OK
+[TITRE] essai du lancement : clic sur l'œil — le Livre s'ouvre True, ouvert True, page Title — OK
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_livre_se_ferme.png
+[TITRE] le Livre se referme : couverture à 116°, livre à 0,82 — OK
+[TITRE] essai du lancement : Échap devant le menu — devant la couverture True, ouvert False — OK
+[TITRE] Livre fermé : devant la couverture True, ouvert False, phrase « Clique sur l'œil pour ouvrir le Livre. »
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_couverture.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_livre_s_ouvre_1.png
+[TITRE] le Livre s'ouvre (0,45 s) : couverture à 48°, livre à 0,82
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_livre_s_ouvre_2.png
+[TITRE] le Livre s'ouvre (0,72 s) : couverture à 105°, livre à 0,82
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_livre_s_ouvre_3.png
+[TITRE] le Livre s'ouvre (0,84 s) : couverture à 130°, livre à 0,82
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_livre_s_ouvre_4.png
+[TITRE] le Livre s'ouvre (1,00 s) : couverture à 162°, livre à 0,82
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_livre_s_ouvre_5.png
+[TITRE] le Livre s'ouvre (1,40 s) : couverture à 180°, livre à 0,98
+[TITRE] Livre ouvert : True, page Title, 5 choix, le premier à x 500, y 590
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_demarrage.png
+[TITRE] son : musique de l'accueil « menu », audible True, volumes musique 0,10 et bruitages 0,10, 1 oreille(s), niveau de sortie 0,0128 (pointe sur 1,5 s 0,0134), fond d'ambiance « livre » audible True
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_reglages.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_accueil_oeil.png
+[TITRE] collection ouverte : True, onglet 0, comment_jouer:9
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_comment_jouer.png
+[TITRE] Hibou : 60 cartes
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_cartes.png
+[TITRE] molette : 600
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_cartes_bas.png
+[TITRE] anges : 37, clic : True ange:larve:trompette:cendre
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_anges.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_anges_fin.png
+[TITRE] onglet 1 : 49 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_heros_1.png
+[TITRE] onglet 2 : 52 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_heros_2.png
+[TITRE] onglet 4 : 73 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_serpent.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_serpent_1.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_serpent_2.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_serpent_3.png
+[TITRE] onglet 5 : 23 éléments
+[TITRE] onglet 6 : 27 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_melchisedech.png
+[TITRE] onglet 7 : 42 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_reliques.png
+[TITRE] onglet 8 : 17 éléments
+[TITRE] onglet 10 : 55 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_lexique.png
+[TITRE] onglet 11 : 40 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_heros_11.png
+[TITRE] onglet 12 : 40 éléments
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_heros_12.png
+[TITRE] collection refermée : True
+[TITRE] message du lancement à l'écran : True
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_vocal_discord.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_choix_partie.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_choix_table.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_choix_table_survol.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_personnage.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_personnage_hibou.png
+[TITRE] fiche du Crapaud : façon de jouer en 3 puces, écriture 23
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_personnage_crapaud.png
+[TITRE] fiche du Serpent : façon de jouer en 3 puces, écriture 23
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_personnage_serpent.png
+[TITRE] bouton HASARD : 12 tirages, 6 héros différents, toujours un autre héros jouable : True
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_personnage_hasard.png
+[TITRE] héros caché : montré poisson, caché True, vignettes 6 dont 2 cachées, choisi crapaud
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_heros_cache.png
+[TITRE] Poisson ouvert : montré poisson, caché False, vignettes 6 dont 0 cachées, choisi poisson, façon de jouer en 2 puces, écriture 23
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_heros_poisson.png
+[TITRE] Chien ouvert : montré chien, choisi chien, façon de jouer en 3 puces, écriture 23
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_heros_chien.png
+[TITRE] phrase du Chien : « Ouaf ! On y va ? On y va ? »
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_accueil_six_heros.png
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_accueil_quitter.png
+[TITRE] trait sous le mot : posé sous QUITTER
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_accueil_escargot_cache.png
+[TITRE] escargot des marges : posé True à x 857, avance True, caché au clic True
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_accueil_mouche.png
+[TITRE] mouche du titre : là True
+[TITRE] cartes au pied de l'échelle : 6 avec le Poisson et le Chien (attendu 6), 4 sans eux (attendu 4)
+[TITRE] notes de mise à jour « beta-9 » : montrées True, 10 lignes, plus petite écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj.png
+[TITRE] notes de « beta-8 » : 13 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-8.png
+[TITRE] notes de « beta-7-ter » : 4 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-7-ter.png
+[TITRE] notes de « beta-7-bis » : 12 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-7-bis.png
+[TITRE] notes de « beta-7 » : 11 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-7.png
+[TITRE] notes de « beta-6 » : 9 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-6.png
+[TITRE] notes de « beta-5 » : 9 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-5.png
+[TITRE] notes de « beta-4 » : 7 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-4.png
+[TITRE] notes de « beta-3 » : 7 lignes, écriture 22, débordement False
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_notes_maj_beta-3.png
+[TITRE] notes fermées : page Title
+[TITRE] collection, Poisson : onglet 11, 40 cartes
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_poisson.png
+[TITRE] collection, Chien : onglet 12, 40 cartes
+[SHOTS] C:\Users\lbrem\claude\essais-revue30-21dec\titre\unity_collection_chien.png
+[TITRE] collection, héros cachés : onglet 0 (attendu 0 : pas d'onglet pour un héros caché)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
