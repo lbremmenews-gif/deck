@@ -1,0 +1,71 @@
+// FICHIER D'ESSAI LOCAL (revue 31) : jamais versionné, retiré après l'essai.
+using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+
+namespace Deck.UI
+{
+    public class ZzRevue31Probe : MonoBehaviour
+    {
+        private static string _dir;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-revue31") _dir = a[i + 1];
+            if (_dir == null) return;
+            var go = new GameObject("ZzRevue31Probe");
+            DontDestroyOnLoad(go);
+            go.AddComponent<ZzRevue31Probe>();
+        }
+
+        private static readonly BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+        private IEnumerator Start()
+        {
+            Directory.CreateDirectory(_dir);
+            TitleMenu tm = null;
+            float until = Time.realtimeSinceStartup + 60f;
+            while (tm == null && Time.realtimeSinceStartup < until) { tm = FindAnyObjectByType<TitleMenu>(); yield return null; }
+            if (tm == null) { Debug.Log("[R31] TitleMenu introuvable"); Application.Quit(2); yield break; }
+            yield return new WaitForSecondsRealtime(2f);
+            Type t = typeof(TitleMenu);
+            Debug.Log("[R31] départ : vocal " + tm.DebugDiscordShown + ", couverture " + tm.DebugOnCover);
+            if (tm.DebugDiscordShown) { t.GetMethod("CloseDiscord", F).Invoke(tm, null); yield return new WaitForSecondsRealtime(0.5f); }
+            if (tm.DebugOnCover) tm.OpenBook(false);
+            until = Time.realtimeSinceStartup + 5f;
+            while (tm.DebugBookOpening && Time.realtimeSinceStartup < until) yield return null;
+            yield return new WaitForSecondsRealtime(1.0f);
+            t.GetField("_simPointer", F).SetValue(tm, (Vector2?)new Vector2(-999, -999));
+            MethodInfo shot = t.GetMethod("Shot", F);
+            Debug.Log("[R31] accueil : couverture " + tm.DebugOnCover + ", lettre posée " + tm.DebugSignLetter + ", encre " + tm.DebugSignAlpha.ToString("0.00"));
+            yield return (IEnumerator)shot.Invoke(tm, new object[] { Path.Combine(_dir, "accueil_e_eteint.png") });
+            // attendre qu'aucun grésillement spontané ne soit en cours
+            until = Time.realtimeSinceStartup + 5f;
+            while (tm.DebugSignAlpha > 0.01f && Time.realtimeSinceStartup < until) yield return null;
+            tm.DebugSignFlicker();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[R31] après DebugSignFlicker + 0,6 s : encre " + tm.DebugSignAlpha.ToString("0.00"));
+            yield return (IEnumerator)shot.Invoke(tm, new object[] { Path.Combine(_dir, "accueil_e_allume.png") });
+            Debug.Log("[R31] à la capture : encre " + tm.DebugSignAlpha.ToString("0.00"));
+            yield return new WaitForSecondsRealtime(2.0f);
+            // Collection sur Comment jouer, en haut
+            tm.OpenCollection();
+            yield return new WaitForSecondsRealtime(1.5f);
+            CombatScreen cs = tm.CollectionScreen;
+            if (cs == null) { Debug.Log("[R31] collection : ABSENTE"); Application.Quit(3); yield break; }
+            Debug.Log("[R31] collection : onglet " + cs.DebugCollectionTab + ", défilement " + cs.DebugCollectionScroll);
+            yield return (IEnumerator)shot.Invoke(tm, new object[] { Path.Combine(_dir, "collection_haut.png") });
+            cs.DebugCollectionWheel(5000f);
+            yield return new WaitForSecondsRealtime(1.0f);
+            Debug.Log("[R31] collection après molette 5000 : défilement " + cs.DebugCollectionScroll);
+            yield return (IEnumerator)shot.Invoke(tm, new object[] { Path.Combine(_dir, "collection_bas.png") });
+            Debug.Log("[R31] fin");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Application.Quit(0);
+        }
+    }
+}
