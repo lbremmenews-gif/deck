@@ -177,9 +177,26 @@ namespace Deck.UI
             ScrollCollection(0f);
             if (_colHeight > 900f)
             {
-                // une petite flèche d'encre en bas : il y a encore à voir
-                InkStroke(_colLayer, 940, 1046, 30, 5, 35f);
-                InkStroke(_colLayer, 958, 1063, 30, 5, -35f);
+                // une petite flèche d'encre en bas : il y a encore à voir. Polir (21 décembre) : elle respire doucement, s'efface quand on
+                // est arrivé en bas, et un clic dessus fait descendre d'une page
+                RectTransform more = UiKit.Rect("Flèche : encore à voir", _colLayer);
+                Place(more, 949, 1054, 64, 44);
+                Image hit = Img(more, "__aucun", "Zone de clic"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f);
+                hit.canvasRenderer.cullTransparentMesh = false; UiKit.Stretch(hit.rectTransform);
+                InkStrokeLocal(more, -9f, -8f, 30, 5, 35f);
+                InkStrokeLocal(more, 9f, 9f, 30, 5, -35f);
+                CanvasGroup moreCg = more.gameObject.AddComponent<CanvasGroup>();
+                MakeClickable(hit, () => ScrollCollection(600f));
+                float baseY = more.anchoredPosition.y;
+                _colAnims.Add(t =>
+                {
+                    if (more == null) return false;
+                    bool end = _colScroll >= Mathf.Max(0f, _colHeight - 860f) - 1f;
+                    moreCg.alpha = Mathf.MoveTowards(moreCg.alpha, end ? 0f : 1f, Time.unscaledDeltaTime * 4f);
+                    moreCg.blocksRaycasts = !end;
+                    more.anchoredPosition = new Vector2(more.anchoredPosition.x, baseY - 4f * (0.5f + 0.5f * Mathf.Sin(t * 3f)));
+                    return true;
+                });
             }
         }
 
