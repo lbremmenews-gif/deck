@@ -15,8 +15,8 @@ namespace Deck.UI
         /// <summary>Une ligne des crédits : le rôle (à gauche, en capitales) et qui l'a fait (à droite, une ou deux lignes).</summary>
         public static readonly string[,] CreditLines =
         {
-            { "UN JEU DE", "Loïc" },
-            { "CODE, DESSINS, TEXTES", "Loïc, avec Claude (Anthropic), assistant IA ; dessins et films tracés par programme" },
+            { "UN JEU DE", "Loïc Bremme" },
+            { "CODE, DESSINS, TEXTES", "Loïc Bremme, avec Claude (Anthropic), assistant IA ; dessins et films tracés par programme" },
             { "MUSIQUE", "générée par IA : Eleven Music (ElevenLabs) via Higgsfield ; la Foire et les Backrooms calculées par programme" },
             { "BRUITAGES", "calculés par programme pour le jeu" },
             { "POLICES", "Grenze et Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel) : SIL OFL 1.1" },
