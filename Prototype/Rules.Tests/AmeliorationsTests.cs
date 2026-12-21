@@ -128,6 +128,8 @@ namespace Deck.Rules.Tests
             Assert.Equal("Coûte 0 énergie au lieu de 1.", Gain("cuir_epais"));
             // Une malédiction ne s'améliore pas : pas de phrase.
             Assert.Equal("", ArcanaText.UpgradeGain(k, new CardInst { Def = Cat.Cards["stigmate"] }));
+            // le Trophée a déjà grandi (+4) : le gain se compte sur ce qu'il fait vraiment (il disparaissait, ou annonçait une baisse)
+            Assert.Equal("17 au lieu de 13.", ArcanaText.UpgradeGain(k, new CardInst { Def = Cat.Cards["trophee"], Perm = 4 }));
         }
 
         // ---------------------------------------------------------------- les cartes corrigées le 11 décembre, jouées pour de vrai

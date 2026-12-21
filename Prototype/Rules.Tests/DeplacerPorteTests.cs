@@ -139,6 +139,7 @@ namespace Deck.Rules.Tests
             ArcanaGame g = AtVote();
             int poss = g.Run.Possessed;
             DoorAt(g.Grid, 4);
+            Assert.True(g.Apply(FlowBot.PlantLie(g.ViewFor(poss))));   // sa fausse piste d'abord : elle passe avant les coups
             var rng = new Rng(3);
             for (int i = 0; i < 20; i++)
             {
@@ -151,6 +152,20 @@ namespace Deck.Rules.Tests
             Assert.Equal(IntentKind.Coup, it.Kind);
             Assert.Equal(ArcanaGame.CoupDoor, it.a);
             Assert.True(g.Apply(it));
+        }
+
+        /// Trouvé par le Sim le 21 décembre : sur un étage presque tout visité, le pouvoir était proposé, puis refusé au clic, et la partie de robots se figeait.
+        [Fact]
+        public void Sans_place_ou_partir_la_Porte_ne_se_propose_plus()
+        {
+            ArcanaGame g = AtVote();
+            int poss = g.Run.Possessed;
+            GridCoupV Door() => g.ViewFor(poss).grid.coups.First(c => c.id == ArcanaGame.CoupDoor);
+            Assert.True(Door().can);
+            foreach (MapCase c in g.Grid.Cases) if (c != g.Grid.Door) c.Done = true;
+            Assert.False(g.Grid.CanFleeDoor);
+            Assert.False(Door().can);
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
         }
 
         [Fact]

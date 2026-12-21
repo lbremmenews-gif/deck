@@ -335,8 +335,9 @@ namespace Deck.UI
             return 0;
         }
 
-        private bool DrawBackrooms(F.FlowView f, F.EventV e)
+        private bool DrawBackrooms(F.FlowView f, F.EventV e, int seat)
         {
+            DebugSilencePopup = false;
             DebugBackroomsRoom = false; DebugBackroomsDoors = 0;
             if (e == null || !e.doors || e.stage != 0) return false;
             if (!SceneBack(_phase, "backrooms_piece")) return false;
@@ -435,6 +436,7 @@ namespace Deck.UI
             foot.fontStyle = FontStyles.Italic;
             Place(foot.rectTransform, 1310, Mathf.Min(y + 130f, 900f), 760, 30);
             GuideDouble(foot); // la bulle de Salem le redit et se pose dessus
+            DrawSilencePopup(e, seat, voted); // en dernier : par-dessus toute la pièce
             return true;
         }
 
@@ -447,7 +449,7 @@ namespace Deck.UI
             if (e.stage == 2) { DrawChestV2(v, f, e); return; }
             if (e.stage == 3) { DrawInsigniaV2(v, f, e); return; }
             // Les Backrooms prennent tout l'écran : plus de livre, la pièce jaune et ses trois portes à cliquer
-            if (DrawBackrooms(f, e)) return;
+            if (DrawBackrooms(f, e, me)) return;
             // chaque événement dans son lieu (10 déc.) : les réponses sont des choses à cliquer dans le décor
             bool cardsVote0 = e.stage == 0 && (e.mode == 2 || e.mode == 5);
             if (!cardsVote0 && DrawScene(f, e)) return;

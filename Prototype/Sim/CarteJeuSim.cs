@@ -121,6 +121,8 @@ namespace Deck.Sim
                 // FICHES=0 : les robots ne montrent aucune fiche ; PIEGE=0 : le robot possédé ne montre pas de fiche piégée (les loyaux montrent les leurs)
                 FlowBot.BotsShowFiches = Environment.GetEnvironmentVariable("FICHES") != "0";
                 FlowBot.BotsTrapFiches = Environment.GetEnvironmentVariable("PIEGE") != "0";
+                // FAUSSE=0 : le robot possédé ne se sert pas de sa fausse piste (une par étage, remise par la Taupe)
+                FlowBot.BotsPlant = Environment.GetEnvironmentVariable("FAUSSE") != "0";
                 // DOUTE=0 : les pistes vraies peuvent écarter les trois loyaux, comme avant le 21 décembre
                 if (Environment.GetEnvironmentVariable("DOUTE") == "0") opt.Doubt = false;
                 // TRIBUNAL_ETAGE=0 : le tribunal unique en arrivant au dernier étage et le Jugement, comme avant le 14 décembre

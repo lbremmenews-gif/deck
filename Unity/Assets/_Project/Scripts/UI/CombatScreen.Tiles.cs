@@ -101,6 +101,7 @@ namespace Deck.UI
                 float cy = two ? 398f + row * (h + 34f) : 565f;
                 DrawTile(tiles[i], cx, cy, w, h, i % 2 == 0 ? -0.7f : 0.8f, two, 0.08f + i * 0.13f);
             }
+            if (!two && !string.IsNullOrEmpty(n.sub)) ShoutBand(_noticeLayer, n.sub, "micro_ouvert", 960f, 246f, 640f, 54f, 24f); // la fin des Backrooms : on rallume
             DebugTiles = tiles.Count;
             DebugNoticeSheet = new Rect(960f - (cols * (w + gap) - gap) * 0.5f, two ? 223f : 565f - h * 0.5f, cols * (w + gap) - gap, two ? 2f * h + 34f : h);
             NoticeSuite(seat, n.id);

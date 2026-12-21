@@ -82,7 +82,7 @@ namespace Deck.Rules.Flow
         PassFiole = 26,   // hors combat : je tends ma fiole a au joueur b (public ; refusé s'il n'a plus de place)
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
         Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
-        Plant = 33,       // possédé seulement, à tout moment : je glisse une piste de mon choix sous la porte du joueur a ; pts = { mesure, forme, n° du combat }, elle doit coller au procès-verbal (voir plantOptions). Il la trouvera après le prochain combat.
+        Plant = 33,       // possédé seulement, à tout moment, une fois par étage : à la fin du combat, la Taupe remettra une fausse piste au joueur a, à la place de la vraie (voir plantsLeft, plantTarget)
         Share = 34,       // à tout moment : je montre ma fiche n° a au joueur b (il en reçoit la copie ; les autres n'en savent rien). Il faut seat.shares > 0 : une au départ, une de plus à chaque piste que la Taupe me glisse après un combat. c = 1, possédé seulement : la copie est piégée, elle dit fiche.trap
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
@@ -100,7 +100,7 @@ namespace Deck.Rules.Flow
         public int a = -1;
         public int b = -1;
         public int c = -1;
-        public int[] pts;          // MapDraw : les points du tracé ; Buy du « Grand Oubli » : les places des cartes gardées (voir aussi Plant, TakeReward, Depose)
+        public int[] pts;          // MapDraw : les points du tracé ; Buy du « Grand Oubli » : les places des cartes gardées (voir aussi TakeReward, Depose)
 
         public IntentKind Kind => (IntentKind)kind;
 
@@ -791,9 +791,9 @@ namespace Deck.Rules.Flow
         public string title = "";
         public string text = "";
         public List<int> cleared = new List<int>();   // Flair seulement : les joueurs que sa réponse écarte. Vide pour une piste : au joueur de le lire dans le procès-verbal.
-        public bool slipped;              // trouvée sous ma porte, sans annonce : elle vient de la Taupe... ou du possédé. Peut être fausse.
+        public bool slipped;              // trouvée sous ma porte, sans annonce : elle vient de la Taupe, et dit vrai.
         public int from = -1;             // le joueur qui me l'a montrée (copie exacte de sa fiche), -1 si elle est à moi
-        public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat (nightly faux) dit toujours vrai.
+        public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat dit vrai, sauf si le possédé l'a échangée (une fois par étage).
         public string trap = "";          // possédé seulement, sur ses pistes : ce que dira la version piégée s'il la montre (Share ou Depose avec c = 1). Vide : rien à falsifier.
         public int trapFight;             // le n° du combat dont parle la version piégée (0 si trap est vide)
         public List<int> shownTo = new List<int>();       // dans mon carnet : les joueurs à qui j'ai déjà montré cette fiche (la leur remontrer est refusé)
@@ -809,15 +809,6 @@ namespace Deck.Rules.Flow
         public bool noted;                // j'ai noté moi-même que je l'écarte (privé, IntentKind.Note)
         public int pin = -1;              // qui il soupçonne (public)
         public int pinnedBy;              // combien le soupçonnent (public)
-    }
-
-    /// Une piste que le possédé peut glisser sous une porte. « lie » : elle ment (elle l'écarte, lui).
-    [Serializable]
-    public sealed class PlantOptionV
-    {
-        public int fight, stat, form;
-        public string text = "";
-        public bool lie;
     }
 
     [Serializable]
@@ -1037,8 +1028,8 @@ namespace Deck.Rules.Flow
         public List<FicheV> fiches = new List<FicheV>();   // mon carnet : les fiches que la Taupe m'a glissées (à moi seul)
         public RegisterV register = new RegisterV();
         public List<BoardRowV> board = new List<BoardRowV>();          // le tableau d'enquête, une ligne par joueur
-        public int plantsLeft;                                         // possédé seulement : fausses pistes qu'il peut encore glisser
-        public List<PlantOptionV> plantOptions = new List<PlantOptionV>(); // possédé seulement : les pistes qu'il peut écrire (toutes collent à un procès-verbal)
+        public int plantsLeft;                                         // possédé seulement : 1 s'il a encore sa fausse piste à cet étage, sinon 0
+        public int plantTarget = -1;                                   // possédé seulement : à qui la Taupe la remettra à la fin du combat (-1 : personne pour l'instant)
         public List<FicheV> publicPistes = new List<FicheV>();         // les pistes lues à voix haute pour toute la table (événements) : vraies, personne n'a pu les déformer
         public List<FightReportV> reports = new List<FightReportV>();  // les procès-verbaux des derniers combats (publics)
         public TrialV trial = new TrialV();

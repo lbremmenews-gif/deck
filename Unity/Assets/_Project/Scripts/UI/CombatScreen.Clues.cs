@@ -488,8 +488,10 @@ namespace Deck.UI
             Image moonIn = Img(_phase, "pastille_nombre", "Lune (clair)"); moonIn.color = UiKit.Hex(0xf6ecbf); Place(moonIn.rectTransform, mx, my, 118, 118);
             Image bite = Img(_phase, "pastille_nombre", "Lune (ombre)"); bite.color = UiKit.Hex(_clueRoom ? 0x1d1a23 : 0xcdd3dc); Place(bite.rectTransform, mx + 30f, my - 18f, 100, 100);
             GuideDouble(ClueTitle(_phase, "La Veillée", "Tout le monde dort. La Taupe répond à voix basse, à toi seul.", "", "")); // la bulle de Salem le redit
-            TextMeshProUGUI night = Txt(_phase, "Nuit " + (f.night + 1) + "  ·  <i>micros coupés</i>", 22, CountGrey, false, TextAlignmentOptions.Center);
-            Place(night.rectTransform, 960, 236, 600, 30);
+            // la consigne en rouge, comme dans les Backrooms (Loïc, 22 décembre : « bien voyant »)
+            TextMeshProUGUI night = Txt(_phase, "Nuit " + (f.night + 1), 24, CountGrey, true, TextAlignmentOptions.MidlineRight);
+            Place(night.rectTransform, 740, 236, 160, 34);
+            ShoutBand(_phase, "MICROS COUPÉS", "micro_coupe", 1010, 236, 350, 46, 22);
 
             bool asleep = g.ready;
             Action<int> pick = asleep ? (Action<int>)null : (p =>

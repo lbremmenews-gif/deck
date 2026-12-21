@@ -190,21 +190,12 @@ namespace Deck.UI
             if (f.clues)
             {
                 if (low.Count > 0) low.Add("<size=40%> </size>");
-                low.Add("<color=#c2412b><b><cspace=0.04em>SOUS LES PORTES</cspace></b></color>");
-                low.Add(f.plantsLeft > 0
-                    ? "Tu peux glisser " + (f.plantsLeft > 1 ? f.plantsLeft + " pistes" : "une piste") + " de ton choix sous une porte."
-                    : "Rien à glisser pour l'instant : tu gagnes une piste à écrire tous les deux combats.");
+                low.Add("<color=#c2412b><b><cspace=0.04em>TA FAUSSE PISTE</cspace></b></color>");
+                low.Add(PlantLine(f));
             }
             if (low.Count == 0) low.Add("<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisédech plus fort à la fin.</color></i>");
-            bool plant = f.clues && f.plantsLeft > 0 && f.plantOptions.Count > 0;
-            ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 214f, lw, plant ? 128f : 176f);
-            if (plant)
-            {
-                // 440 de large, sous la page de gauche : son bord droit s'arrête avant « FERMER »
-                Button b = KitButton(panel, "bouton_sombre", "GLISSER UNE PISTE SOUS UNE PORTE", 0, 0, 440, 60, 16, UiKit.Cream, () => { ClosePopup(); _plantPick = -1; ShowPlantPopup(); });
-                Local((RectTransform)b.transform, -400f, H * 0.5f - 62f, 440, 60);
-                DebugTarget("secret:plant", b.targetGraphic);
-            }
+            ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 214f, lw, f.clues && f.plantsLeft > 0 ? 128f : 176f);
+            PlantButton(panel, f, H * 0.5f - 62f);
 
             // ---------------- page de droite
             const float rx = 60f, rw2 = 620f;

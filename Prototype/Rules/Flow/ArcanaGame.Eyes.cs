@@ -210,7 +210,7 @@ namespace Deck.Rules.Flow
         public readonly int[] DoorMoveFloors = new int[8];
 
         /// Le possédé peut déplacer la Porte maintenant : pendant le vote de direction, s'il ne l'a pas encore fait depuis qu'il est possédé.
-        private bool DoorMoveCan() => EyesOn && Grid != null && Grid.Door != null && !_gInFinal && Phase == FlowPhase.GrandMap && Run.Possessed >= 0 && !Run.DoorMoveUsed;
+        private bool DoorMoveCan() => EyesOn && Grid != null && Grid.Door != null && !_gInFinal && Phase == FlowPhase.GrandMap && Run.Possessed >= 0 && !Run.DoorMoveUsed && Grid.CanFleeDoor;
 
         private bool DoorMoveCoup(int p)
         {

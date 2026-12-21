@@ -350,20 +350,25 @@ namespace Deck.Rules.Flow
         public bool FleeDoor()
         {
             int d0 = Dist(Pos, Door);
-            var opts = Cases.Where(c => c != Door && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden && Dist(c, Pos) >= 2).ToList();
+            List<MapCase> opts = FleeSpots();
             var far = opts.Where(c => Dist(c, Door) >= K.FleeAway).ToList();
             bool Gain(MapCase c) { int g = Dist(c, Pos) - d0; return g >= K.FleeGain && g <= K.FleeGain + 2; }
             MapCase to = Pick(far.Where(c => !c.Seen && Gain(c)).ToList())
                 ?? Pick(far.Where(Gain).ToList())
                 ?? Pick(far.Where(c => Dist(c, Pos) >= d0).ToList())
                 ?? Pick(far)
-                ?? Pick(opts.Where(c => Dist(c, Door) >= 2).ToList());
+                ?? Pick(opts);
             if (to == null) return false;
             Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
             foreach (MapAnnounce a in Announces) a.Old = true;
             if (!K.ChiefPerFloor) Since = K.Mandate;   // un Chef par étage : il reste, et relit la boule
             return true;
         }
+
+        private List<MapCase> FleeSpots() => Cases.Where(c => c != Door && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden && Dist(c, Pos) >= 2 && Dist(c, Door) >= 2).ToList();
+
+        /// La Porte a-t-elle encore une place où partir ? Sur un étage presque tout visité, non : le bouton reste éteint au lieu d'être refusé au clic.
+        public bool CanFleeDoor => FleeSpots().Count > 0;
 
         /// Un bras vient d'être donné : la Repousse se pose, face cachée, à quelques pas. Rend la case (null : pas de place).
         public MapCase PlaceRepousse()

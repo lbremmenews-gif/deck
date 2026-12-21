@@ -170,7 +170,14 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(rules)) return y;
             const float w = 780f, pad = 18f, most = 176f;
-            string how = "";
+            string how = "", shout = heading == "LA RÈGLE" ? RuleShout(ref rules) : "";
+            if (shout.Length > 0)
+            {
+                // « COUPEZ VOS MICROS » : à part, en rouge, au-dessus de la règle (CombatScreen.Silence.cs)
+                ShoutBand(parent, shout, "micro_coupe", 1310f, y + 20f + 29f, w, 58f, 28f);
+                DebugShout = shout;
+                y += 72f;
+            }
             if (heading == "LA RÈGLE") rules = RuleRows(rules, out how);
             TextMeshProUGUI body = Txt(parent, rules, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;

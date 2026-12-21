@@ -1411,6 +1411,7 @@ namespace Deck.Rules.Flow
             if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); TilesToGifts(_evCard); _noticeCard = _evCard; }
             else Tiles(_evTiles.Select(kv => kv.Value).ToArray());
             _evCard = null;
+            if (_ev.Silence) _noticeSub = "Vous pouvez rallumer vos micros.";
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
             bool fight = _fightAfterEvent; _fightAfterEvent = false;
@@ -1680,10 +1681,10 @@ namespace Deck.Rules.Flow
             if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             // Ce qui se fait à tout moment passe AVANT les phases de la carte : sur la grande carte, l'hôte refusait l'épingle, la note,
-            // la piste glissée sous une porte, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
+            // la fausse piste, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
-            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
+            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a);
             if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b, it.c == ShareTrapped);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
             if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);
@@ -1853,7 +1854,7 @@ namespace Deck.Rules.Flow
         {
             ArcanaCard d = c.Def;
             bool canUp = !c.Up && d.Kind != CardKind.Malediction;
-            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention } : null;
+            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention, Perm = c.Perm } : null;
             return new CardV
             {
                 upName = canUp ? after.Label : "", upText = canUp ? ArcanaText.Describe(_describer, null, after) : "", upCost = canUp ? BaseCost(after) : 0,

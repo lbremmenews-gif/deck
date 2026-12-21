@@ -213,14 +213,13 @@ namespace Deck.AuthorityCheck
                         if (!v.hasFlow || v.flow.player != p) return Fail("vue sans déroulé");
                         if (!v.isTraitor && (v.flow.secret.active || v.traitorCharges > 0 || v.powers.Count > 0)) return Fail("fuite chez un loyal");
                         if (v.flow.combat.final) sawFinal = true;
-                        // « Sous la porte », par le chemin de l'écran (PlayerIntent) : une fois par partie, le possédé glisse une piste
+                        // « Sous la porte », par le chemin de l'écran (PlayerIntent) : une fois par partie, le possédé prépare une fausse piste
                         // et un joueur montre une fiche. L'hôte doit accepter les deux (voir UI/CombatScreen.Door.cs).
-                        if (!planted && v.flow.possessed && v.flow.plantsLeft > 0 && v.flow.plantOptions.Count > 0)
+                        if (!planted && v.flow.possessed && v.flow.plantsLeft > 0 && v.flow.plantTarget < 0)
                         {
-                            var o = v.flow.plantOptions[0];
                             int to = auth.Players.First(x => x != p);
-                            if (!auth.Submit(PlayerIntent.Plant(p, to, o.stat, o.form, o.fight)).Ok) return Fail("l'hôte refuse une piste glissée sous une porte (partie " + g + ")");
-                            if (auth.ViewFor(p).flow.plantsLeft != v.flow.plantsLeft - 1) return Fail("la piste glissée n'est pas comptée");
+                            if (!auth.Submit(PlayerIntent.Plant(p, to)).Ok) return Fail("l'hôte refuse une fausse piste (partie " + g + ")");
+                            if (auth.ViewFor(p).flow.plantTarget != to) return Fail("la fausse piste n'est pas notée");
                             planted = true; plantsSent++;
                             v = auth.ViewFor(p);
                         }
