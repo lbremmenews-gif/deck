@@ -401,6 +401,15 @@ namespace Deck.UI
                     Debug.Log("[CLIC] réactions : cri " + cri + ", spirale " + sp + ", étincelles " + ec + ", posées " + (CombatScreen.DebugEmotes - em0));
                     Check(cri, "une carte de héros pousse son cri (emo_cri trouvé)");
                     yield return new WaitForSecondsRealtime(2.5f); // tout est retombé
+                    // revue PC 25 : la goutte qui perle (mon héros sous 25 %) et le saut de joie (un ange tombe), capturés aussi
+                    int ch0 = CombatScreen.DebugCheers;
+                    bool drop = Screen.DebugEmote(myTop.id, "goutte");
+                    Screen.DebugCheerNow();
+                    yield return new WaitForSecondsRealtime(0.2f);
+                    yield return Shot("../polir/unity_reactions_saut.png");
+                    Debug.Log("[CLIC] réactions 2 : goutte " + drop + ", sauts de joie " + (CombatScreen.DebugCheers - ch0));
+                    Check(drop && CombatScreen.DebugCheers > ch0, "goutte de sueur et saut de joie des héros");
+                    yield return new WaitForSecondsRealtime(1.8f);
                 }
                 // Loïc, 18 décembre : « parfois certaines cartes ne montrent pas le coût » (coût monté écrit en ocre sur la pastille dorée)
                 if (Screen.DebugCostInks.Count > 0)

@@ -1,6 +1,7 @@
 // La bulle de parole des héros (20 décembre, polir : « trop austère ») : au choix du héros, la grande carte lance une petite phrase.
 //   bulle_parole        160 x 100 (toile x2), crème, bord d'encre tremblé ; neuf tranches spriteBorder 44 partout (pixelsPerUnitMultiplier 2)
 //   bulle_parole_queue   48 x 44, la pointe : son haut crème (8 px) recouvre le bord bas de la bulle, ses deux côtés sont encrés
+//   bulle_parole_queue_droite 48 x 44, la pointe qui sort du bord droit vers la droite (sa gauche crème recouvre le bord)
 // node bulleparole.js <Resources/Ui> [apercu.png]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname;
@@ -27,6 +28,15 @@ const HERE = __dirname;
       K.line(x, K.rnd(9812), [[6, 7], [40, 40]], 3, INK, 0.6);
       K.line(x, K.rnd(9813), [[30, 7], [40, 40]], 3, INK, 0.6);
       res.bulle_parole_queue = c.toDataURL('image/png');
+    }
+    {
+      // la pointe qui sort du bord droit et file vers la droite (vers la carte) : sa gauche crème (9 px) recouvre le bord droit de la bulle
+      const W = 48, H = 44, c = document.createElement('canvas'); c.width = W * S; c.height = H * S; const x = c.getContext('2d'); x.scale(S, S);
+      K.setAmp(0.6); K.shape(x, K.rnd(9821), [[0, 4], [0, 30], [44, 38]], FILL, 0, true);
+      x.fillStyle = FILL; x.fillRect(0, 2, 9, 30);
+      K.line(x, K.rnd(9822), [[7, 6], [44, 38]], 3, INK, 0.6);
+      K.line(x, K.rnd(9823), [[7, 28], [44, 38]], 3, INK, 0.6);
+      res.bulle_parole_queue_droite = c.toDataURL('image/png');
     }
     return res;
   });

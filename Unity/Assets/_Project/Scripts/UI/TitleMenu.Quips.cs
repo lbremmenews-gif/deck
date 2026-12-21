@@ -30,37 +30,38 @@ namespace Deck.UI
         {
             _quip = null; DebugQuip = "";
             if (!open || _bigCard == null || _tableSeats != null || !Quips.TryGetValue(cls, out string[] lines)) return;
-            Sprite body = _art != null ? _art.Ui("bulle_parole") : null, tail = _art != null ? _art.Ui("bulle_parole_queue") : null;
+            Sprite body = _art != null ? _art.Ui("bulle_parole") : null, tail = _art != null ? _art.Ui("bulle_parole_queue_droite") : null;
             if (body == null || tail == null) return;
             string line = lines[Random.Range(0, lines.Length)];
             float cardH = _bigCard.sizeDelta.y > 1f ? _bigCard.sizeDelta.y : 822f;
 
             _quip = UiKit.Rect("Phrase du héros", _bigCard);
             _quip.anchorMin = _quip.anchorMax = new Vector2(0.5f, 0.5f);
-            _quip.pivot = new Vector2(0.5f, 0f);   // pivot sur le bas : la bulle pousse vers le haut en sautant
+            _quip.pivot = new Vector2(1f, 0.5f);   // pivot côté carte : la bulle sort de la carte en sautant
             _quipFade = _quip.gameObject.AddComponent<CanvasGroup>();
             _quipFade.blocksRaycasts = false; _quipFade.interactable = false;
 
             TextMeshProUGUI t = Txt(_quip, line, 24, UiKit.Ink, false);
             t.fontStyle = FontStyles.Italic;
-            float w = Mathf.Clamp(t.preferredWidth + 52f, 200f, 420f), h = 74f;
-            if (t.preferredWidth + 52f > 420f) { t.textWrappingMode = TextWrappingModes.Normal; h = 104f; }
-            // à gauche du haut de la carte, sur la marge vide de la fiche (à droite de « LE RAT », y 170 à 245 à l'écran) ;
-            // elle dépasse de 60 px sur la carte, la pointe descend vers elle
+            float w = Mathf.Clamp(t.preferredWidth + 52f, 200f, 340f), h = 74f;
+            if (t.preferredWidth + 52f > 340f) { t.textWrappingMode = TextWrappingModes.Normal; h = 104f; }
+            // à gauche du haut de la carte, sur la marge vide de la fiche (à droite du nom du héros, y 170 à 245 à l'écran) ;
+            // revue PC 25 : elle mordait de 30 à 40 px sur le cadre de la carte et sa pointe tombait à côté. Elle s'arrête maintenant
+            // 10 px avant la carte (340 de large au plus : « LE CRAPAUD » finit à x 800) et sa pointe sort du bord droit jusqu'à la carte.
             _quip.sizeDelta = new Vector2(w, h);
-            _quip.anchoredPosition = new Vector2(-548f * 0.5f + 60f - w * 0.5f, cardH * 0.5f - 153f);
+            _quip.anchoredPosition = new Vector2(-548f * 0.5f - 10f, cardH * 0.5f - 153f + h * 0.5f); // le pivot est au milieu du bord droit
             _quip.localEulerAngles = new Vector3(0f, 0f, 2.5f);
 
             Image bi = Img(_quip, "bulle_parole", "Bulle");
             bi.type = Image.Type.Sliced; bi.pixelsPerUnitMultiplier = 2f;
             UiKit.Stretch(bi.rectTransform);
             bi.transform.SetAsFirstSibling();
-            Image ti = Img(_quip, "bulle_parole_queue", "Pointe");
+            Image ti = Img(_quip, "bulle_parole_queue_droite", "Pointe");
             RectTransform tr = ti.rectTransform;
-            tr.anchorMin = tr.anchorMax = new Vector2(0f, 0f);
+            tr.anchorMin = tr.anchorMax = new Vector2(1f, 0.5f);
             tr.pivot = new Vector2(0f, 1f);
             tr.sizeDelta = new Vector2(48f, 44f);
-            tr.anchoredPosition = new Vector2(Mathf.Min(w - 64f, w * 0.62f), 9f);
+            tr.anchoredPosition = new Vector2(-9f, 16f);   // sa gauche crème recouvre le bord droit ; la pointe arrive 35 px plus loin, sur la carte
             UiKit.Stretch(t.rectTransform);
             t.rectTransform.offsetMin = new Vector2(22f, 10f); t.rectTransform.offsetMax = new Vector2(-22f, -10f);
             t.alignment = TextAlignmentOptions.Center;
