@@ -93,6 +93,29 @@ namespace Deck.UI
 
             _others = UiKit.Rect("Autres joueurs", _banner);
             UiKit.Stretch(_others);
+
+            BuildTopTips();
+        }
+
+        // Confort (21 décembre) : chaque repère de la barre du haut s'explique au survol, comme le soleil et les piles du bas.
+        // Des zones invisibles couvrent l'icône et son nombre (la bulle s'ouvre dessous, comme celle de la Dîme).
+        private void BuildTopTips()
+        {
+            RectTransform Zone(string name, float x, float w)
+            {
+                RectTransform z = UiKit.Rect("Survol " + name, _banner);
+                Place(z, x + w * 0.5f, 32f, w, 56f);
+                return z;
+            }
+            List<KW> One(string title, string text) => new List<KW> { new KW { id = "", name = title, text = text, classId = "" } };
+            TipOn(Zone("vie", 84f, 166f), () => One("Ta vie" + (_hpTopT != null && _hpTopT.text.Length > 0 ? " : " + _hpTopT.text : ""),
+                "Tes PV pour toute la partie. Ils remontent rarement : peu de cartes soignent, et un combat gagné ne rend rien. À 0, tu tombes."), false);
+            TipOn(Zone("pièces", 244f, 112f), () => One("Pièces" + (_goldT != null && _goldT.text.Length > 0 ? " : " + _goldT.text : ""),
+                "Gagnées en combat. Elles se dépensent au Carole Hotel, au bazar de Salem."), false);
+            TipOn(Zone("étape", 680f, 100f), () => One("L'étape", "Le genre de l'étape en cours : combat, Carole Hotel, événement…"), false);
+            TipOn(_mapIcon, () => One("La carte (C)", "Revoir la carte de l'étage : où vous êtes, ce qui est déjà tracé. Clic ou touche C."), false);
+            TipOn(_deckIcon, () => One("Ton deck (D)" + (_deckCountT != null && _deckCountT.text.Length > 0 ? " : " + _deckCountT.text + " cartes" : ""),
+                "Toutes tes cartes, pour toute la partie. Clic ou touche D pour les voir."), false);
         }
 
         private TextMeshProUGUI _exhaustT;
