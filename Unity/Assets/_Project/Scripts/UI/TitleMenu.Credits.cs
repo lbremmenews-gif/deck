@@ -21,7 +21,7 @@ namespace Deck.UI
             { "BRUITAGES", "calculés par programme pour le jeu" },
             { "POLICES", "Grenze et Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel) : SIL OFL 1.1" },
             { "", "DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)" },
-            { "MOTEUR", "Unity 6 : TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)" },
+            { "MOTEUR", "Unity 6 : TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby) ; Steamworks.NET (MIT), Steamworks SDK (Valve)" },
             { "ÉMOJIS", "EmojiOne (CC BY 4.0), exemples de TextMesh Pro" },
             { "MERCI", "aux bêta-testeurs, qui ont tout cassé avant vous" },
         };

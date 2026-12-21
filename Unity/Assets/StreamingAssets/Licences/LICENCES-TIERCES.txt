@@ -47,6 +47,15 @@ Paquets Unity / Unity packages : TextMesh Pro (uGUI), Input System,
   Universal Render Pipeline, Timeline, Cinemachine.
   Unity Companion License / Unity Terms of Service — https://unity.com/legal
 
+Steamworks.NET 2025.165.0
+  Copyright Riley Labrecque — https://github.com/rlabrecque/Steamworks.NET
+  MIT License — MIT-Steamworks.NET.txt
+
+Steamworks SDK (steam_api64.dll, steam_api.dll) — Valve Corporation
+  Redistribué selon l'accord Steamworks SDK de Valve / redistributed under the
+  Valve Steamworks SDK Access Agreement. Steam et le logo Steam sont des marques
+  de Valve Corporation / Steam is a trademark of Valve Corporation.
+
 Emojis d'exemple de TextMesh Pro / TextMesh Pro sample emojis
   EmojiOne artwork (https://www.emojione.com, now JoyPixels), Creative Commons
   Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
