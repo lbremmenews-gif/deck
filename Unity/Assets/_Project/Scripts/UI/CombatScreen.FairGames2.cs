@@ -116,7 +116,7 @@ namespace Deck.UI
                 case "chamboule": return _chBalls + (_chBalls > 1 ? " balles" : " balle");
                 case "bonneteau": return "manche " + Mathf.Min(5, _bnRound + 1) + " / 5";
                 case "roue": return "tour " + Mathf.Min(5, _rwSpin + 1) + " / 5";
-                case "marteau": return "coup " + Mathf.Min(4, _mtSwing + 1) + " / 4";
+                case "marteau": return "coup " + Mathf.Min(MartSwings, _mtSwing + 1) + " / " + MartSwings;
                 case "ascenseur": return _asState == 1 ? "à toi" : "étages : " + (3 + _asRound);
                 case "bougies": return secs(BougTime);
                 case "escargots": return secs(EscTime);
@@ -190,14 +190,14 @@ namespace Deck.UI
                     {
                         if (handUp && Mathf.Abs(hx - _pcHandX) < 110f && Mathf.Abs(hy - (_pcHandY - 60f)) < 140f)
                         {
-                            _fairPoints -= 15; _pcStun = now + 1f; Sfx.Play("foire_faux", 0.8f); Sfx.Play("foire_plouf", 0.8f);
+                            _fairPoints -= 15; _pcStun = now + 1f; Sfx.Play("foire_faux", 0.8f); Sfx.Play("foire_plouf", 0.8f); FairBad(hx, hy - 120f, "LA MAIN ! −15");
                         }
                         else
                         {
                             int got = -1;
                             for (int i = 0; i < 6; i++) if (_pcBite[i] > -5f) { got = i; break; }
-                            if (got >= 0) { _fairPoints += _pcGold[got] ? 25 : 10; _pcCatchAt = now; Sfx.Play(_pcGold[got] ? "foire_or" : "foire_juste", 0.8f); PecheNew(got, tt + 1.4f); }
-                            else Sfx.Varied("foire_plouf", 0.4f, 0.1f);
+                            if (got >= 0) { _fairPoints += _pcGold[got] ? 25 : 10; _pcCatchAt = now; if (_pcGold[got]) { FairGood(hx, hy - 120f, 25); FairJackpot(hx, hy - 200f, "ÂME EN OR !"); } else FairGood(hx, hy - 120f, 10, _fjCombo >= 2 ? "FERRÉE !" : null); PecheNew(got, tt + 1.4f); }
+                            else { Sfx.Varied("foire_plouf", 0.4f, 0.1f); FairPop(hx, hy - 100f, "plouf", new Color(0.75f, 0.85f, 0.8f, 1f)); }
                             _pcSplashAt = now; FPos(splash, hx, hy);
                         }
                     }
@@ -274,7 +274,7 @@ namespace Deck.UI
                     }
                     if (_chFlying && t - _chThrowAt >= 0.45f)
                     {
-                        _chFlying = false; int hit = 0;
+                        _chFlying = false; int hit = 0, downBefore = ChambDown();
                         for (int i = 0; i < 18; i++)
                         {
                             if (_chFall[i] >= 0f) continue;
@@ -294,7 +294,9 @@ namespace Deck.UI
                                 if (_chFall[a] >= 0f || _chFall[b] >= 0f) { _chFall[i] = t + 0.1f; _chVx[i] = (FRand - 0.5f) * 300f; _chSpin[i] = (FRand - 0.5f) * 500f; more = true; }
                             }
                         }
-                        if (hit > 0) { Sfx.Varied("foire_ferraille", 0.9f, 0.06f); bangAt = now; FPos(bang, _chTx, _chTy); } else Sfx.Varied("foire_bois", 0.6f, 0.1f);
+                        int fell = ChambDown() - downBefore;
+                        if (hit > 0) { Sfx.Varied("foire_ferraille", 0.9f, 0.06f); bangAt = now; FPos(bang, _chTx, _chTy); FairGood(_chTx, _chTy - 80f, fell, fell >= 4 ? "BADABOUM ! ×" + fell : fell >= 2 ? "BOUM ! ×" + fell : "TONK"); if (ChambDown() == 18) FairJackpot(960f, 380f, "TOUT EST TOMBÉ !"); }
+                        else { Sfx.Varied("foire_bois", 0.6f, 0.1f); FairBad(_chTx, _chTy, "DANS LE RIDEAU"); }
                     }
                     bool allDown = ChambDown() == 18;
                     if ((_chBalls == 0 && !_chFlying && t - _chLastThrow > 1.6f) || (allDown && t - _chLastThrow > 1.2f) || t > 40f) FairSend(ChambScore());
@@ -333,12 +335,14 @@ namespace Deck.UI
         private readonly List<int> _bnSwaps = new List<int>();   // chaque échange : deux places (a * 3 + b)
         private int _bnRound, _bnRight, _bnTooth, _bnPhase, _bnPick;   // phase : 0 montre, 1 mélange, 2 choisis, 3 révèle
         private float _bnAt, _bnSwapDur;
+        private int _bnLure = -1;
+        private static readonly string[] BonnLies = { "C'est celui-là. Promis.", "Celui-là. Parole de Diable.", "Fais-moi confiance.", "Je ne mens jamais. Celui-là." };
 
         private void BonnInit() { _bnRound = 0; _bnRight = 0; BonnRound(0f); }
         private void BonnRound(float t)
         {
             for (int c = 0; c < 3; c++) _bnSlot[c] = c;
-            _bnTooth = _fairRng.Next(3); _bnPhase = 0; _bnAt = t; _bnPick = -1; _bnSwaps.Clear();
+            _bnTooth = _fairRng.Next(3); _bnPhase = 0; _bnAt = t; _bnPick = -1; _bnSwaps.Clear(); _bnLure = -1;
             int n = 4 + 2 * _bnRound;
             for (int k = 0; k < n; k++) { int a = _fairRng.Next(3), b = (a + 1 + _fairRng.Next(2)) % 3; _bnSwaps.Add(a * 3 + b); }
             _bnSwapDur = Mathf.Max(0.2f, 0.5f - 0.07f * _bnRound);
@@ -386,12 +390,17 @@ namespace Deck.UI
                             foreach (int sw in _bnSwaps) { int a = sw / 3, b = sw % 3; int ca = Array.IndexOf(slot, a), cb = Array.IndexOf(slot, b); slot[ca] = b; slot[cb] = a; }
                             for (int c = 0; c < 3; c++) _bnSlot[c] = slot[c];
                             _bnPhase = 2; _bnAt = tt;
+                            // dès la 2e manche, le Diable montre un gobelet du doigt : il ment (presque) toujours
+                            _bnLure = _bnRound >= 1 ? (_fairRng.Next(6) == 0 ? _bnTooth : (_bnTooth + 1 + _fairRng.Next(2)) % 3) : -1;
+                            if (_bnLure >= 0) FairTaunt(BonnLies, true);
                         }
                     }
                     else if (_bnPhase == 2 && _fairClick && _fairMy > 480f && _fairMy < 820f)
                     {
                         for (int c = 0; c < 3; c++)
-                            if (Mathf.Abs(_fairMx - BonnX[_bnSlot[c]]) < 115f) { _bnPick = c; _bnPhase = 3; _bnAt = tt; if (c == _bnTooth) { _bnRight++; Sfx.Play("foire_juste", 0.8f); } else Sfx.Play("foire_faux", 0.7f); break; }
+                            if (Mathf.Abs(_fairMx - BonnX[_bnSlot[c]]) < 115f) { _bnPick = c; _bnPhase = 3; _bnAt = tt; if (c == _bnTooth && _bnLure >= 0 && _bnLure != c) FairTaunt(new[] { "Tu ne m'as pas cru ? Vexé.", "Méfiant. J'aime ça." }, true);
+                                else if (c != _bnTooth && c == _bnLure) FairTaunt(new[] { "HA ! Tu m'as cru !", "On ne croit pas le Diable. Leçon gratuite." }, true);
+                                if (c == _bnTooth) { _bnRight++; FairGood(BonnX[_bnSlot[c]], BonnY - 260f, 20, _bnRound >= 3 ? "ŒIL DE LYNX !" : "TROUVÉE !"); } else { Sfx.Play("foire_faux", 0.7f); FairBad(BonnX[_bnSlot[c]], BonnY - 260f, "VIDE !"); } break; }
                     }
                     else if (_bnPhase == 3 && tt - _bnAt > 1.5f)
                     {
@@ -423,6 +432,7 @@ namespace Deck.UI
                     float hx = 1580f, hy = 380f;
                     if (_bnPhase == 1) { for (int c = 0; c < 3; c++) { Vector3 p = BonnCup(c, tt); if (p.z > 0f) { hx = p.x + 40f; hy = p.y - 200f; } } }
                     else if (_bnPhase == 0) { Vector3 p = BonnCup(_bnTooth, tt); hx = p.x + 40f; hy = p.y - 330f; }
+                    else if (_bnPhase == 2 && _bnLure >= 0) { hx = BonnX[_bnSlot[_bnLure]] + 30f; hy = BonnY - 250f - 18f * Mathf.Abs(Mathf.Sin(now * 6f)); }
                     Vector2 cur = hand.rectTransform.anchoredPosition, want = new Vector2(hx, -hy);
                     hand.rectTransform.anchoredPosition = Vector2.Lerp(cur, want, 0.25f);
                     FRot(hand, 8f * Mathf.Sin(now * 3f));
@@ -438,7 +448,9 @@ namespace Deck.UI
         private float _rwSpeed, _rwAt, _rwA0, _rwW0, _rwFinal, _rwTick = -10f;
 
         private void RoueInit() { _rwSpin = 0; RoueNew(0f); }
-        private void RoueNew(float t) { _rwState = 0; _rwAt = t; _rwSpeed = 360f + _rwSpin * 85f + FRand * 60f; _rwA0 = FRand * 360f; _rwSector = int.MinValue; _rwGain = -1; }
+        private void RoueNew(float t) { _rwState = 0; _rwAt = t; _rwSpeed = (360f + _rwSpin * 85f + FRand * 60f) * (_rwSpin >= 2 && FRand < 0.5f ? -1f : 1f); _rwA0 = FRand * 360f; _rwSector = int.MinValue; _rwGain = -1; _rwFlick = _rwSpin >= 1 ? t + 0.8f + FRand * 1.6f : -1f; }
+        private float _rwFlick = -1f;
+        private static readonly string[] RoueSupplice = { "LA DENT D'OR", "LA FOURCHE !", "LE CLOU !", "LE CHAUDRON !", "LA PLUME… (chatouilles)", "LA CLOCHE !", "L'OS !", "L'ŒIL !", "LA CHAÎNE !", "LES CISEAUX !", "LE FEU !", "LE PIQUE !" };
         private float RoueAngle(float t)
         {
             if (_rwState == 0) return _rwA0 + _rwSpeed * Mathf.Max(0f, t - _rwAt);
@@ -461,6 +473,8 @@ namespace Deck.UI
                 if (t >= 0f && !_fairSent)
                 {
                     // un clic serre le frein : la roue s'arrête en 0,9 s, il faut donc cliquer un peu avant la case d'or
+                    // la pichenette du Diable : la roue repart dans l'autre sens, plus vite
+                    if (_rwState == 0 && _rwFlick > 0f && tt >= _rwFlick) { _rwA0 = RoueAngle(tt); _rwAt = tt; _rwSpeed = -_rwSpeed * 1.25f; _rwFlick = -1f; Sfx.Play("foire_bois", 0.7f, 1.4f); FairShake(12f); FairPop(RoueCx + 380f, RoueCy - 300f, "pichenette !", UiKit.Red); FairTaunt(new[] { "Oups.", "Ma main a glissé.", "Hé hé." }, true); }
                     if (_rwState == 0 && _fairClick) { _rwA0 = RoueAngle(tt); _rwW0 = _rwSpeed; _rwAt = tt; _rwState = 1; Sfx.Play("foire_bois", 0.6f); }
                     else if (_rwState == 1 && tt - _rwAt >= 0.9f)
                     {
@@ -468,7 +482,10 @@ namespace Deck.UI
                         float m = Mathf.Repeat(_rwFinal, 360f), d = Mathf.Min(m, 360f - m);
                         _rwGain = d <= 7.5f ? 20 : d <= 15f ? 12 : d <= 30f ? 5 : 0;
                         _fairPoints += _rwGain; _rwState = 2; _rwAt = tt;
-                        Sfx.Play(_rwGain >= 20 ? "foire_or" : _rwGain > 0 ? "foire_medaille" : "foire_rate", 0.8f);
+                        int sec = Mathf.RoundToInt(m / 30f) % 12, lost = (12 - sec) % 12;
+                        if (_rwGain >= 20) FairJackpot(RoueCx, RoueCy - 470f, "LA DENT D'OR !");
+                        else if (_rwGain > 0) { Sfx.Play("foire_medaille", 0.8f); FairGood(RoueCx, RoueCy - 470f, _rwGain, "PRESQUE ! +" + _rwGain); }
+                        else { Sfx.Play("foire_rate", 0.8f); FairBad(RoueCx, RoueCy - 470f, RoueSupplice[lost]); }
                     }
                     else if (_rwState == 2 && tt - _rwAt > 1.4f)
                     {
@@ -490,11 +507,12 @@ namespace Deck.UI
         private const float MartX = 1040f, MartY0 = 840f, MartY1 = 170f, MartDialX = 500f, MartDialY = 740f;
         private int _mtSwing, _mtState;
         private float _mtAt, _mtPow, _mtSum;
-        private bool _mtRang;
+        private bool _mtRang, _mtSaid;
 
         private void MartInit() { _mtSwing = 0; _mtState = 0; _mtAt = 0f; _mtPow = 0f; _mtSum = 0f; }
-        private int MartScore() => Mathf.RoundToInt(_mtSum * 25f);
-        private float MartNeedle(float t) => PingPong01((t - _mtAt) * (0.8f + 0.32f * _mtSwing));
+        private const int MartSwings = 6;
+        private int MartScore() => Mathf.RoundToInt(_mtSum * 100f / MartSwings);
+        private float MartNeedle(float t) => PingPong01((t - _mtAt) * (1.0f + 0.3f * _mtSwing));
 
         private void MartBuild(RectTransform world, string hero)
         {
@@ -512,12 +530,13 @@ namespace Deck.UI
                 float p = _mtState == 0 ? (t < 0f ? 0f : MartNeedle(tt)) : _mtPow;
                 if (t >= 0f && !_fairSent)
                 {
-                    if (_mtState == 0 && _fairClick) { _mtPow = MartNeedle(tt); if (_mtPow >= 0.94f) _mtPow = 1f; _mtState = 1; _mtAt = tt; _mtRang = false; Sfx.Varied("foire_tape", 1f, 0.05f); }
+                    if (_mtState == 0 && _fairClick) { _mtPow = MartNeedle(tt); if (_mtPow >= 0.94f) _mtPow = 1f; _mtState = 1; _mtAt = tt; _mtRang = false; _mtSaid = false; FairShake(10f + 16f * _mtPow); Sfx.Varied("foire_tape", 1f, 0.05f); }
                     else if (_mtState == 1)
                     {
                         float u = tt - _mtAt;
                         if (_mtPow >= 1f && u >= 0.45f && !_mtRang) { _mtRang = true; Sfx.Play("foire_cloche_force", 1f); }
-                        if (u > 1.7f) { _mtSum += _mtPow; _mtSwing++; _mtState = 0; _mtAt = tt; if (_mtSwing >= 4) FairSend(MartScore()); }
+                        if (u >= 0.45f && !_mtSaid) { _mtSaid = true; string w = words[Mathf.Clamp(Mathf.FloorToInt(_mtPow * 8.99f), 0, 8)]; if (_mtPow >= 1f) FairJackpot(MartX, 260f, "DING !!! " + w); else if (_mtPow >= 0.6f) FairGood(MartX + 200f, Mathf.Lerp(MartY0, MartY1, _mtPow), Mathf.RoundToInt(_mtPow * 100f / MartSwings), w + " !"); else FairBad(MartX + 200f, Mathf.Lerp(MartY0, MartY1, _mtPow) - 40f, w + "…"); }
+                        if (u > 1.25f) { _mtSum += _mtPow; _mtSwing++; _mtState = 0; _mtAt = tt; if (_mtSwing >= MartSwings) FairSend(MartScore()); }
                     }
                 }
                 if (needle != null) { FPos(needle, MartDialX, MartDialY); FRot(needle, -90f + 180f * p); }
@@ -569,7 +588,7 @@ namespace Deck.UI
                     int len = 3 + _asRound;
                     if (_asState == 0)
                     {
-                        float u = (tt - _asAt) / 0.62f; int k = Mathf.FloorToInt(u);
+                        float step = Mathf.Lerp(0.58f, 0.4f, _asRound / 6f), u = (tt - _asAt) / step; int k = Mathf.FloorToInt(u);
                         if (u >= 0f && k < len)
                         {
                             if (u - k < 0.7f) lit = _asSeq[k];
@@ -586,9 +605,10 @@ namespace Deck.UI
                             if (_asSeq[_asInput] == i)
                             {
                                 Sfx.Play("foire_bouton", 0.7f, 0.75f + i * 0.07f); _asInput++;
-                                if (_asInput >= len) { _asDone++; _asState = 2; _asAt = tt; Sfx.Play("foire_juste", 0.7f); }
+                                if (_asInput >= len) { _asDone++; _asState = 2; _asAt = tt; FairGood(960f, 300f, 14, len >= 7 ? "ÉTAGE " + AscLabel[i] + " ! QUELLE MÉMOIRE" : "DING ! " + len + " ÉTAGES"); }
+                                else FairPop(AscX[i % 3], AscY[i / 3] - 70f, AscLabel[i], UiKit.Ochre);
                             }
-                            else { _asFail = true; _asState = 2; _asAt = tt; Sfx.Play("foire_faux", 0.8f); }
+                            else { _asFail = true; _asState = 2; _asAt = tt; Sfx.Play("foire_faux", 0.8f); Sfx.Play("foire_vent", 0.8f, 0.6f); FairBad(960f, 300f, "CHUTE LIBRE !"); FairShake(30f); }
                             break;
                         }
                     }
@@ -634,7 +654,7 @@ namespace Deck.UI
                     {
                         if (_bgLit[i] < 0f) { if (tt >= _bgOff[i]) { _bgLit[i] = tt; Sfx.Play("foire_paupiere", 0.2f, 1.6f); } continue; }
                         _bgH[i] -= melt * dt;
-                        if (_bgH[i] <= 0.15f) { _bgMelted++; _bgH[i] = 1f; _bgLit[i] = -1f; _bgOff[i] = tt + 1f; Sfx.Play("foire_brule", 0.5f); }
+                        if (_bgH[i] <= 0.15f) { _bgMelted++; _bgH[i] = 1f; _bgLit[i] = -1f; _bgOff[i] = tt + 1f; Sfx.Play("foire_brule", 0.5f); FairBad(BougX[i], BougY[i] - 120f, "FONDUE ! −5"); }
                     }
                     if (_fairClick)
                     {
@@ -646,7 +666,7 @@ namespace Deck.UI
                             if (d < bd) { bd = d; best = i; }
                         }
                         _bgPuffAt = now; _bgPuffX = _fairMx; _bgPuffY = _fairMy; Sfx.Varied("foire_souffle", 0.6f, 0.15f);
-                        if (best >= 0) { _bgSnuffed++; _bgLit[best] = -1f; _bgOff[best] = tt + 0.7f + FRand * 1.3f; }
+                        if (best >= 0) { _bgSnuffed++; FairGood(BougX[best], BougY[best] - 216f * _bgH[best] - 90f, 4, _fjCombo >= 3 ? "FFFFOU !" : "fou !"); _bgLit[best] = -1f; _bgOff[best] = tt + 0.7f + FRand * 1.3f; }
                     }
                     if (t > BougTime) FairSend(BougScore());
                 }
@@ -670,12 +690,15 @@ namespace Deck.UI
             });
         }
 
-        // ================================================================== LA COURSE DES ESCARGOTS (en rythme ; trop vite, il glisse)
-        private const float EscX0 = 220f, EscX1 = 1680f, EscBeat = 0.42f, EscTime = 24f;
-        private float _esP, _esSlipAt = -10f, _esPushAt = -10f;
-        private int _esLastBeat = -1, _esTic = -1;
+        // ================================================================== LA COURSE DES ESCARGOTS (en rythme ; le Diable accélère la musique ; une série bien tenue = la bave turbo)
+        private const float EscX0 = 220f, EscX1 = 1680f, EscTime = 24f;
+        private float _esP, _esSlipAt = -10f, _esPushAt = -10f, _esPhase, _esLast = -1f, _esTurboAt = -10f;
+        private int _esLastBeat = -1, _esTic = -1, _esStreak, _esTempo;
 
-        private void EscInit() { _esP = 0f; _esSlipAt = -10f; _esPushAt = -10f; _esLastBeat = -1; _esTic = -1; }
+        private void EscInit() { _esP = 0f; _esSlipAt = -10f; _esPushAt = -10f; _esLastBeat = -1; _esTic = -1; _esPhase = 0f; _esLast = -1f; _esStreak = 0; _esTempo = 0; _esTurboAt = -10f; }
+        // trois allures : 0,46 s, puis 0,38 s à 8 s, puis 0,31 s à 16 s
+        private static float EscBeatAt(float t) => t < 8f ? 0.46f : t < 16f ? 0.38f : 0.31f;
+        private static readonly string[] EscTempoSay = { "", "On accélère. Tu suis ?", "Plus vite ! PLUS VITE !" };
 
         private void EscBuild(RectTransform world, string hero)
         {
@@ -689,25 +712,46 @@ namespace Deck.UI
                 if (world == null) return;
                 float t = now - t0, tt = Mathf.Max(0f, t);
                 float dp = Mathf.Min(1f, tt / EscTime);
+                float bl = EscBeatAt(tt);
                 if (t >= 0f && !_fairSent)
                 {
-                    int b = Mathf.FloorToInt(tt / EscBeat);
-                    if (b != _esTic) { _esTic = b; Sfx.Play("foire_tic", 0.35f, 0.8f); }
+                    float dt = _esLast < 0f ? 0f : Mathf.Clamp(tt - _esLast, 0f, 0.1f); _esLast = tt;
+                    _esPhase += dt / bl;
+                    int tempo = tt < 8f ? 0 : tt < 16f ? 1 : 2;
+                    if (tempo != _esTempo) { _esTempo = tempo; Sfx.Play("foire_cloche", 0.5f, 1.2f + 0.15f * tempo); FairPop(960f, 330f, tempo == 1 ? "PLUS VITE !" : "ENCORE PLUS VITE !", UiKit.Red); FairShake(10f); FairTaunt(new[] { EscTempoSay[tempo] }, true); }
+                    int b = Mathf.FloorToInt(_esPhase);
+                    if (b != _esTic) { _esTic = b; Sfx.Play("foire_tic", 0.35f, 0.8f + 0.12f * _esTempo); }
                     if (_fairClick)
                     {
-                        float ph = tt - Mathf.Round(tt / EscBeat) * EscBeat; int nb = Mathf.RoundToInt(tt / EscBeat);
-                        if (Mathf.Abs(ph) <= 0.12f && nb != _esLastBeat) { _esLastBeat = nb; _esP += 0.022f; _esPushAt = now; Sfx.Varied("foire_bois", 0.4f, 0.1f); }
-                        else { _esP = Mathf.Max(0f, _esP - 0.01f); _esSlipAt = now; Sfx.Play("foire_glisse", 0.6f); }
+                        int nb = Mathf.RoundToInt(_esPhase); float off = Mathf.Abs(_esPhase - nb) * bl;
+                        if (off <= 0.11f && nb != _esLastBeat)
+                        {
+                            _esLastBeat = nb; _esStreak++;
+                            bool turbo = _esStreak >= 8;
+                            _esP += 0.019f + Mathf.Min(_esStreak, 8) * 0.0022f; _esPushAt = now;
+                            Sfx.Varied("foire_bois", 0.4f, 0.1f);
+                            float mx = Mathf.Lerp(EscX0, EscX1, _esP);
+                            if (_esStreak == 8) { _esTurboAt = now; FairJackpot(mx, 720f, "BAVE TURBO !"); }
+                            else if (_esStreak % 4 == 0) FairGood(mx, 740f, 0, turbo ? "SCHLURP ! ×" + _esStreak : "EN RYTHME ×" + _esStreak);
+                        }
+                        else
+                        {
+                            bool hadStreak = _esStreak >= 4; _esStreak = 0;
+                            _esP = Mathf.Max(0f, _esP - 0.012f); _esSlipAt = now; Sfx.Play("foire_glisse", 0.6f);
+                            FairBad(Mathf.Lerp(EscX0, EscX1, _esP), 760f, hadStreak ? "IL S'EST VAUTRÉ" : "HORS TEMPO");
+                        }
                     }
-                    if (_esP >= 1f) { Sfx.Play("foire_or", 0.9f); FairSend(100); }
+                    if (_esP >= 1f) { FairJackpot(EscX1, 700f, "LA BAVE A GAGNÉ !"); FairSend(100); }
                     else if (t > EscTime) FairSend(Mathf.RoundToInt(_esP * 100f));
                 }
-                // le Diable avance tout seul, au fond ; le mien, devant
+                // le Diable avance tout seul, au fond ; le mien, devant (avec un sillage qui brille en turbo)
                 FPos(devil, Mathf.Lerp(EscX0, EscX1, dp), 600f + 4f * Mathf.Sin(now * 5f)); FScale(devil, 0.78f, 0.78f);
                 float push = Mathf.Clamp01(1f - (now - _esPushAt) / 0.2f), slip = Mathf.Clamp01(1f - (now - _esSlipAt) / 0.4f);
-                FPos(mine, Mathf.Lerp(EscX0, EscX1, _esP) + push * 10f, 860f);
-                FScale(mine, 1f + push * 0.08f, 1f - push * 0.06f); FRot(mine, slip * 12f * Mathf.Sin(now * 40f));
-                if (beat != null) { float u = Mathf.Repeat(tt, EscBeat) / EscBeat, s = t < 0f ? 1f : 1.15f - 0.25f * u; FScale(beat, s, s); beat.color = new Color(1f, 1f, 1f, t < 0f ? 0.5f : 1f - 0.5f * u); }
+                bool tb = _esStreak >= 8;
+                FPos(mine, Mathf.Lerp(EscX0, EscX1, _esP) + push * (tb ? 22f : 10f), 860f);
+                FScale(mine, 1f + push * (tb ? 0.16f : 0.08f), 1f - push * 0.06f); FRot(mine, slip * 24f * Mathf.Sin(now * 40f) + (tb ? -6f : 0f));
+                mine.color = tb ? Color.Lerp(Color.white, new Color(1f, 0.9f, 0.6f, 1f), 0.5f + 0.5f * Mathf.Sin(now * 18f)) : Color.white;
+                if (beat != null) { float u = Mathf.Repeat(_esPhase, 1f), s = t < 0f ? 1f : 1.15f - 0.25f * u; FScale(beat, s, s); beat.color = new Color(1f, 1f, 1f, t < 0f ? 0.5f : 1f - 0.5f * u); }
                 if (paw != null) { FPos(paw, 1380f, 940f + push * 40f + 5f * Mathf.Sin(now * 1.7f)); FRot(paw, -30f); }
             });
         }
@@ -761,9 +805,9 @@ namespace Deck.UI
                         {
                             if (_blPop[i] >= _blAt[i] || _blAt[i] < -50f) continue;
                             float dx = (f.x - BalXAt(i, tt)) / 70f, dy = (f.y - BalY(i, tt)) / 84f;
-                            if (dx * dx + dy * dy < 1f) { _blPop[i] = tt; _fairPoints += _blKind[i] == 4 ? 20 : 10; hit = true; Sfx.Varied("foire_pop", 0.9f, 0.1f); if (_blKind[i] == 4) Sfx.Play("foire_or", 0.6f); break; }
+                            if (dx * dx + dy * dy < 1f) { _blPop[i] = tt; _fairPoints += _blKind[i] == 4 ? 20 : 10; hit = true; Sfx.Varied("foire_pop", 0.9f, 0.1f); if (_blKind[i] == 4) FairJackpot(f.x, f.y - 60f, "L'ANGE D'OR ! +20"); else FairGood(f.x, f.y - 60f, 10, _fjCombo >= 2 ? "POP !" : null); break; }
                         }
-                        if (!hit) { _blStuck.Add(new Vector2(f.x, f.y)); Sfx.Varied("foire_bois", 0.4f, 0.1f); }
+                        if (!hit) { _blStuck.Add(new Vector2(f.x, f.y)); Sfx.Varied("foire_bois", 0.4f, 0.1f); FairBad(f.x, f.y - 40f, "PLOC"); }
                     }
                     if ((_blDarts == 0 && _blFly.Count == 0 && tt - _blLast > 0.9f) || t > 40f) FairSend(Mathf.Clamp(_fairPoints, 0, 100));
                 }
@@ -830,12 +874,13 @@ namespace Deck.UI
                     _ptV += acc * dt; _ptS += _ptV * dt;
                     if (Mathf.Abs(_ptS) > 0.55f)
                     {
-                        _ptGlasses--; _ptFallAt = now; Sfx.Play("foire_verre", 0.9f);
+                        _ptGlasses--; _ptFallAt = now; Sfx.Play("foire_verre", 0.9f); FairBad(960f + Mathf.Sign(_ptS) * 260f, 760f, _ptGlasses > 0 ? "CRASH ! encore " + _ptGlasses : "TOUT PAR TERRE");
                         if (crash != null) FPos(crash, 960f + Mathf.Sign(_ptS) * 260f, 820f);
                         _ptS = 0f; _ptV = 0f;
                         if (_ptGlasses <= 0) FairSend(0);
                     }
-                    if (t > PlatTime) { Sfx.Play("foire_cloche", 0.8f); FairSend(_ptGlasses * 20); }
+                    if (t > PlatTime) { Sfx.Play("foire_cloche", 0.8f); if (_ptGlasses == 5) FairJackpot(960f, 400f, "SERVI. SANS UNE GOUTTE."); FairSend(_ptGlasses * 20); }
+                    if (tt >= _ptGustAt && tt - dt < _ptGustAt) { FairPop(960f - _ptGustDir * 420f, 300f, "pousse !", UiKit.Red); Sfx.Play("foire_vent", 0.5f); }
                 }
                 // on avance dans le couloir : le décor grandit doucement, la tête balance au pas
                 float walk = Mathf.Min(1f, tt / PlatTime), bob = t >= 0f ? Mathf.Abs(Mathf.Sin(tt * 4.2f)) * 10f : 0f;
@@ -896,7 +941,8 @@ namespace Deck.UI
                         if (_ghDone[i] != 0 || tt < _ghAt[i] + HuitTravel) continue;
                         bool hit = Mathf.Abs(_ghLane - _ghLaneOf[i]) < 0.55f;
                         _ghDone[i] = hit ? 2 : 1;
-                        if (hit) { _ghHitAt = now; Sfx.Play("foire_faux", 0.8f); Sfx.Play("foire_tape", 0.8f); } else Sfx.Varied("foire_vent", 0.5f, 0.1f);
+                        if (hit) { _ghHitAt = now; Sfx.Play("foire_faux", 0.8f); Sfx.Play("foire_tape", 0.8f); FairBad(960f, 520f, "BAFFE !"); FairShake(28f); }
+                        else { Sfx.Varied("foire_vent", 0.5f, 0.1f); FairGood(HuitLane[_ghLaneOf[i]], 420f, 0, _fjCombo >= 4 ? "INTOUCHABLE !" : "ouf"); }
                     }
                     if (_ghDone[HuitN - 1] != 0 || t > HuitTime + 2f) FairSend(HuitScore());
                 }
@@ -937,6 +983,8 @@ namespace Deck.UI
             for (int i = 11; i > 0; i--) { int j = _fairRng.Next(i + 1); int x = _ctFace[i]; _ctFace[i] = _ctFace[j]; _ctFace[j] = x; }
             _ctA = -1; _ctB = -1; _ctPairs = 0; _ctHide = -1f;
         }
+        private static readonly string[] CartFaceNames = { "L'ŒIL", "LE FEZ", "LA TERRE PLATE", "LE LÉZARD", "L'AURÉOLE", "LA CORNE" };
+        private static string FaceName(int k) => CartFaceNames[Mathf.Clamp(k, 0, 5)];
         private int CartScore() => Mathf.Min(100, _ctPairs * 16 + (_ctPairs == 6 ? 4 : 0));
 
         private void CartBuild(RectTransform world, string hero)
@@ -963,12 +1011,12 @@ namespace Deck.UI
                             else
                             {
                                 _ctB = i;
-                                if (_ctFace[_ctA] == _ctFace[_ctB]) { _ctDone[_ctA] = _ctDone[_ctB] = true; _ctPairs++; _ctA = -1; _ctB = -1; Sfx.Play("foire_juste", 0.7f); }
-                                else _ctHide = tt + 0.85f;
+                                if (_ctFace[_ctA] == _ctFace[_ctB]) { _ctDone[_ctA] = _ctDone[_ctB] = true; _ctPairs++; FairGood(CartX[i % 4], CartY[i / 4] - 130f, 16, "PAIRE ! " + FaceName(_ctFace[i])); _ctA = -1; _ctB = -1; }
+                                else { _ctHide = tt + 0.85f; FairBad(CartX[i % 4], CartY[i / 4] - 130f, "non…"); }
                             }
                             break;
                         }
-                    if (_ctPairs == 6) { Sfx.Play("foire_or", 0.8f); FairSend(CartScore()); }
+                    if (_ctPairs == 6) { FairJackpot(960f, 520f, "LE DESTIN EST LU !"); FairSend(CartScore()); }
                     else if (t > CartTime) FairSend(CartScore());
                 }
                 for (int i = 0; i < 12; i++)
@@ -992,6 +1040,7 @@ namespace Deck.UI
         private float _erMissAt = -10f, _erMissX, _erMissY;
 
         private void ErrInit() { for (int i = 0; i < 7; i++) _erGot[i] = false; _erFound = 0; _erWrong = 0; _erMissAt = -10f; }
+        private static readonly string[] ErrWhat = { "IL REGARDE !", "13 HEURES ?!", "LAMPE VERTE", "UN ŒIL !", "UNE QUEUE !", "DES DENTS !", "RENVERSÉE" };
         private int ErrScore() => Mathf.Clamp(Mathf.RoundToInt(_erFound * 100f / 7f) - 5 * _erWrong, 0, 100);
 
         private void ErrBuild(RectTransform world, string hero)
@@ -1018,11 +1067,11 @@ namespace Deck.UI
                         {
                             int got = -1; Vector2 p = new Vector2(lx, _fairMy - ErrTop);
                             for (int i = 0; i < 7; i++) if (!_erGot[i] && (ErrPts[i] - p).sqrMagnitude < 58f * 58f) { got = i; break; }
-                            if (got >= 0) { _erGot[got] = true; _erFound++; gotAt[got] = now; Sfx.Play("foire_juste", 0.7f); }
-                            else if (!Enumerable.Range(0, 7).Any(i => _erGot[i] && (ErrPts[i] - p).sqrMagnitude < 58f * 58f)) { _erWrong++; _erMissAt = now; _erMissX = _fairMx; _erMissY = _fairMy; Sfx.Play("foire_faux", 0.6f); }
+                            if (got >= 0) { _erGot[got] = true; _erFound++; gotAt[got] = now; FairGood(_fairMx, _fairMy - 70f, 14, ErrWhat[got]); }
+                            else if (!Enumerable.Range(0, 7).Any(i => _erGot[i] && (ErrPts[i] - p).sqrMagnitude < 58f * 58f)) { _erWrong++; _erMissAt = now; _erMissX = _fairMx; _erMissY = _fairMy; Sfx.Play("foire_faux", 0.6f); FairBad(_fairMx, _fairMy - 60f, "RIEN ICI −5"); }
                         }
                     }
-                    if (_erFound >= 7) { Sfx.Play("foire_or", 0.8f); FairSend(ErrScore()); }
+                    if (_erFound >= 7) { FairJackpot(960f, 520f, "LES SEPT !"); FairSend(ErrScore()); }
                     else if (t > ErrTime) FairSend(ErrScore());
                 }
                 for (int i = 0; i < 7; i++)
@@ -1083,9 +1132,9 @@ namespace Deck.UI
                             float s = CornRowS[r], tip = CornRowY[r] - 80f * s;
                             if (Mathf.Abs(_cnTy - tip) > 46f * s) continue;
                             foreach (float x in CornRowX[r])
-                                if (Mathf.Abs(_cnTx - x) < 38f * s) { _fairPoints += CornRowPts[r]; _cnOn.Add(new Vector3(x, tip + 30f * s, s)); hit = true; Sfx.Play(r == 0 ? "foire_or" : "foire_anneau", 0.8f); break; }
+                                if (Mathf.Abs(_cnTx - x) < 38f * s) { _fairPoints += CornRowPts[r]; _cnOn.Add(new Vector3(x, tip + 30f * s, s)); hit = true; Sfx.Play("foire_anneau", 0.8f); if (r == 0) FairJackpot(x, tip - 80f, "TOUT AU FOND ! +15"); else FairGood(x, tip - 60f, CornRowPts[r], r == 1 ? "ENCORNÉ ! +10" : "+5"); break; }
                         }
-                        if (!hit) { _cnMissAt = tt; Sfx.Varied("foire_bois", 0.5f, 0.1f); }
+                        if (!hit) { _cnMissAt = tt; Sfx.Varied("foire_bois", 0.5f, 0.1f); FairBad(_cnTx, _cnTy - 60f, _cnPow > 0.97f ? "TROP FORT" : _cnPow < 0.12f ? "TROP MOU" : "CLONK"); }
                     }
                     if ((_cnRings == 0 && !_cnFlying && tt - _cnLast > 1.4f) || t > 50f) FairSend(Mathf.Clamp(_fairPoints, 0, 100));
                 }
@@ -1121,6 +1170,7 @@ namespace Deck.UI
         private const float PinceRail = 190f, PinceFloor = 830f, PinceChute = 480f, PinceMin = 640f, PinceMax = 1520f;
         private static readonly float[] PinceLotX = { 700f, 900f, 1100f, 1300f, 1460f, 820f, 1200f };
         private static readonly int[] PinceLotKind = { 0, 2, 3, 1, 4, 1, 2 }, PinceLotPts = { 20, 25, 40, 30, 15 };
+        private static readonly string[] PinceLotName = { "UNE ÂME", "UN BOCAL DE DENTS", "LE DIABLE EN PELUCHE", "UNE AURÉOLE", "UN ŒIL" };
         private static readonly float[] PinceSlip = { 0.15f, 0.2f, 0.45f, 0.3f, 0.1f };
         private readonly bool[] _pzTaken = new bool[7];
         private int _pzTries, _pzState, _pzGrab, _pzCaught;   // état : 0 bouge, 1 descend, 2 ferme, 3 monte, 4 va au trou, 5 lâche
@@ -1165,13 +1215,14 @@ namespace Deck.UI
                     }
                     else if (_pzState == 3)
                     {
-                        if (_pzGrab >= 0 && _pzSlip && u >= _pzSlipAt) { _pzTaken[_pzGrab] = false; _pzGrab = -1; Sfx.Play("foire_rate", 0.6f); }
+                        if (_pzGrab >= 0 && _pzSlip && u >= _pzSlipAt) { _pzTaken[_pzGrab] = false; _pzGrab = -1; Sfx.Play("foire_rate", 0.6f); FairBad(_pzX, clawY + 120f, "IL GLISSE… (évidemment)"); }
                         if (u >= up) { _pzState = 4; _pzAt = tt; _pzFrom = _pzX; _pzV = 0f; }
                     }
                     else if (_pzState == 4) { _pzX = Mathf.Lerp(_pzFrom, PinceChute, Mathf.SmoothStep(0f, 1f, u / carry)); if (u >= carry) { _pzState = 5; _pzAt = tt; } }
                     else if (_pzState == 5 && u >= 0.8f)
                     {
-                        if (_pzGrab >= 0) { _fairPoints += PinceLotPts[PinceLotKind[_pzGrab]]; _pzCaught++; Sfx.Play("foire_or", 0.8f); }
+                        if (_pzGrab >= 0) { _fairPoints += PinceLotPts[PinceLotKind[_pzGrab]]; _pzCaught++; FairJackpot(PinceChute + 60f, 700f, PinceLotName[PinceLotKind[_pzGrab]] + " ! +" + PinceLotPts[PinceLotKind[_pzGrab]]); }
+                        else FairBad(PinceChute + 60f, 700f, "RIEN. LA PINCE EST MOLLE.");
                         _pzGrab = -1; _pzTries--; _pzState = 0; _pzAt = tt; _pzV = 0f;
                         if (_pzTries <= 0) FairSend(Mathf.Clamp(_fairPoints + (_pzCaught == 3 ? 5 : 0), 0, 100));
                     }
