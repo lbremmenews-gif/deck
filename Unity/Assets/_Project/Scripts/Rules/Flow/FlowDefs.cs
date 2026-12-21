@@ -88,8 +88,7 @@ namespace Deck.Rules.Flow
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
         Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
         Bag = 32,         // le Bagage (phase Bag) : a = index du bonus de départ choisi dans bag.offers
-        CouncilTrap = 31, // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
-        Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat }) ; a >= 0 avec c = 1, possédé seulement : la version piégée (fiche.trap)
+        CouncilTrap = 31  // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
     }
 
     [Serializable]
@@ -100,7 +99,7 @@ namespace Deck.Rules.Flow
         public int a = -1;
         public int b = -1;
         public int c = -1;
-        public int[] pts;          // MapDraw : les points du tracé ; Buy du « Grand Oubli » : les places des cartes gardées (voir aussi TakeReward, Depose)
+        public int[] pts;          // MapDraw : les points du tracé ; Buy du « Grand Oubli » : les places des cartes gardées (voir aussi TakeReward)
 
         public IntentKind Kind => (IntentKind)kind;
 
@@ -156,7 +155,7 @@ namespace Deck.Rules.Flow
         public int Pages;
         /// Un événement unique pas encore sorti (Le Fez) a une chance sur UniqueOdds de passer devant le tirage ordinaire. 0 : tirage ordinaire seulement.
         public int UniqueOdds = 3;
-        /// Les indices : épreuves, miettes, Veillée et dépositions avant le tribunal. Faux : la partie se joue comme avant.
+        /// Les indices : épreuves, miettes, Veillée et fiches de la Taupe. Faux : la partie se joue comme avant.
         public bool Clues = true;
         /// Un « mystère » du chemin est une épreuve une fois sur TrialOdds (0 : jamais ; il en reste une avant chaque tribunal).
         public int TrialOdds = 3;
@@ -770,9 +769,6 @@ namespace Deck.Rules.Flow
         public List<OptionV> candidates = new List<OptionV>();
         public int myVote = -2;           // -2 pas voté, -1 abstention
         public int votedCount;
-        public int stage = 1;             // 0 : les dépositions (chacun pose une fiche, vraie ou fausse, ou rien) ; 1 : le vote
-        public bool deposed;              // étape 0 : j'ai déposé
-        public List<DepositionV> depositions = new List<DepositionV>();   // étape 1 : toutes, retournées en même temps
     }
 
     // ---------- Les indices ----------
@@ -782,7 +778,7 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class FicheV
     {
-        public int index;                 // sa place dans mon carnet (pour la déposer)
+        public int index;                 // sa place dans mon carnet (pour la montrer)
         public int night;
         public int kind;
         public int a = -1;
@@ -794,7 +790,7 @@ namespace Deck.Rules.Flow
         public bool slipped;              // trouvée sous ma porte, sans annonce : elle vient de la Taupe, et dit vrai.
         public int from = -1;             // le joueur qui me l'a montrée (copie exacte de sa fiche), -1 si elle est à moi
         public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat dit vrai, sauf si le possédé l'a échangée (une fois par étage).
-        public string trap = "";          // possédé seulement, sur ses pistes : ce que dira la version piégée s'il la montre (Share ou Depose avec c = 1). Vide : rien à falsifier.
+        public string trap = "";          // possédé seulement, sur ses pistes : ce que dira la version piégée s'il la montre (Share avec c = 1). Vide : rien à falsifier.
         public int trapFight;             // le n° du combat dont parle la version piégée (0 si trap est vide)
         public List<int> shownTo = new List<int>();       // dans mon carnet : les joueurs à qui j'ai déjà montré cette fiche (la leur remontrer est refusé)
         public List<int> trapShownTo = new List<int>();   // possédé seulement : ceux à qui j'ai montré sa version piégée
@@ -828,14 +824,6 @@ namespace Deck.Rules.Flow
         public int number;
         public int holder = -1;           // à qui la Taupe a glissé la piste de ce combat (-1 : elle n'a rien trouvé)
         public List<FightRowV> rows = new List<FightRowV>();
-    }
-
-    [Serializable]
-    public sealed class DepositionV
-    {
-        public int player;
-        public bool nothing;              // « rien à déclarer »
-        public FicheV fiche = new FicheV();
     }
 
     [Serializable]

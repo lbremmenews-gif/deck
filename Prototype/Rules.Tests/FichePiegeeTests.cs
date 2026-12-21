@@ -8,7 +8,7 @@ using Xunit;
 namespace Deck.Rules.Tests
 {
     /// La fiche piégée (demande de Loïc du 19 décembre 2026 : « il faut que le traître puisse montrer des indices piégés aux autres
-    /// quand il reçoit un indice »). Règles : ArcanaGame.Inquiry.cs (TrapOf, Share, SharePerPiste), ArcanaGame.Clues.cs (Depose).
+    /// quand il reçoit un indice »). Règles : ArcanaGame.Inquiry.cs (TrapOf, Share, SharePerPiste).
     [Collection("Robots de la carte")]
     public class FichePiegeeTests
     {
@@ -150,7 +150,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Au_tribunal_le_possede_depose_la_version_piegee()
+        public void Pendant_le_tribunal_on_montre_encore_ses_fiches()
         {
             Quiet(() =>
             {
@@ -158,23 +158,19 @@ namespace Deck.Rules.Tests
                 for (ulong seed = 1; seed <= 10 && done < 1; seed++)
                 {
                     ArcanaGame g = Weak(seed);
-                    GridFlowTests.Play(g, seed, x => x.Phase == FlowPhase.Tribunal && x.ViewFor(0).tribunal.stage == 0);
+                    GridFlowTests.Play(g, seed, x => x.Phase == FlowPhase.Tribunal);
                     if (g.Phase != FlowPhase.Tribunal || Trap(g) == null) continue;
                     int poss = g.Run.Possessed;
                     FicheV mine = Trap(g);
-                    for (int p = 0; p < 4; p++)
-                    {
-                        if (p == poss) continue;
-                        if (g.ViewFor(p).fiches.Count > 0) Assert.False(g.Apply(FlowIntent.Of(p, IntentKind.Depose, 0, -1, ArcanaGame.ShareTrapped)));
-                        Assert.True(g.Apply(FlowIntent.Of(p, IntentKind.Depose, -1)));
-                    }
-                    Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Depose, mine.index, -1, ArcanaGame.ShareTrapped)));
-                    FlowView v = g.ViewFor((poss + 1) % 4);
-                    Assert.Equal(1, v.tribunal.stage);
-                    DepositionV d = v.tribunal.depositions.First(x => x.player == poss);
-                    Assert.False(d.nothing);
-                    Assert.Equal(mine.trap, d.fiche.text);
-                    Assert.Contains(poss, FlowBot.Reads(v, d.fiche));
+                    int to = Enumerable.Range(0, 4).FirstOrDefault(p => p != poss && !mine.trapShownTo.Contains(p), -1);
+                    if (to < 0 || g.ViewFor(poss).seats[poss].shares <= 0) continue;
+                    Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Share, mine.index, to, ArcanaGame.ShareTrapped)));
+                    FlowView v = g.ViewFor(to);
+                    FicheV got = v.fiches.Last(x => x.from == poss);
+                    Assert.Equal(mine.trap, got.text);
+                    Assert.Contains(poss, FlowBot.Reads(v, got));
+                    // et le vote reste ouvert
+                    Assert.True(g.Apply(FlowIntent.Of(to, IntentKind.Accuse, poss)));
                     done++;
                 }
                 Assert.True(done > 0, "Aucun tribunal où le possédé tient une piste à piéger");

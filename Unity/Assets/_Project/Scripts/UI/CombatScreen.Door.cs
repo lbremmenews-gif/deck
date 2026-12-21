@@ -22,13 +22,12 @@ namespace Deck.UI
         private int _shareStep;                 // 0 : rien ; 1 : je choisis la fiche ; 2 : je choisis à qui
         private int _shareIndex = -1;           // la fiche choisie (FicheV.index)
         private bool _shareTrap;                // le possédé : c'est la version piégée qu'il montre (FicheV.trap)
-        private int _deposePick = -1;           // dépositions, le possédé : la fiche cliquée, avant de choisir « la vraie » ou « la piégée »
 
         /// <summary>Tests : où en est le geste « montrer une fiche », et ce que montre la fenêtre du possédé.</summary>
         public int DebugShareStep => _shareStep;
         public bool DebugShareTrap => _shareTrap;
-        /// <summary>Tests : le choix « la vraie / la piégée » est-il à l'écran (tableau d'enquête, dépositions).</summary>
-        public bool DebugTrapChoice, DebugDeposeTrapChoice;
+        /// <summary>Tests : le choix « la vraie / la piégée » est-il à l'écran (tableau d'enquête).</summary>
+        public bool DebugTrapChoice;
         /// <summary>Joueurs grisés dans « À qui la montrer ? » au dernier dessin (ils ont déjà lu cette fiche).</summary>
         public int DebugShareGreyed;
         private const string TrapTip = "Il lira une piste qui ment et t'écarte. Rien ne la distingue d'une vraie.";

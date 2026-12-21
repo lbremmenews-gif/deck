@@ -41,7 +41,6 @@ namespace Deck.Rules.Tests
 
         private static void Judge(ArcanaGame g, int accused)
         {
-            for (int p = 0; p < 4; p++) Assert.True(g.Apply(FlowIntent.Of(p, IntentKind.Depose, -1)));
             for (int p = 0; p < 4; p++) g.Apply(FlowIntent.Of(p, IntentKind.Accuse, p == accused ? -1 : accused));
         }
 

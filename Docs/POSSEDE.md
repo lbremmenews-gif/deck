@@ -126,7 +126,7 @@ Yeux ouverts par partie : frappe 2,3, réveille 2,05, piège 2,4. Au final, Melc
 ## Un tribunal à chaque fin d'étage (demande de Loïc du 14 décembre)
 
 « Du coup il faut un tribunal à chaque fin d'étage. » Règle (`GrandMapRules.TribunalEveryFloor`, vrai dans `FlowOptions.GrandMap()`) :
-dès que la Porte d'un étage est tombée, avant de monter, la table tient le tribunal (dépositions, vote, verdict, comme avant). Pas après
+dès que la Porte d'un étage est tombée, avant de monter, la table tient le tribunal (vote, verdict). Pas après
 la dernière Porte : derrière, c'est Melchisédech. Avec 3 étages, cela fait donc 2 tribunaux (fin de l'étage 1, fin de l'étage 2).
 Il remplace le tribunal unique en arrivant au dernier étage et le Jugement (qui faisait doublon : deux procès pour le même étage, c'est
 lourd). Démasqué : Melchisédech perd un œil pour le final, la table se soigne, un autre devient possédé. Innocent condamné : l'Opprobre, et

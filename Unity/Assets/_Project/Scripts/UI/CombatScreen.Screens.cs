@@ -591,9 +591,6 @@ namespace Deck.UI
 
         private void DrawTribunalV2(PlayerView v, F.FlowView f)
         {
-            int me = v.playerId;
-            F.TribunalV tr0 = f.tribunal;
-            if (tr0.stage == 0) { DrawDepositionsV2(v, f); return; }
             DrawTribunalCards(v, f);
         }
 

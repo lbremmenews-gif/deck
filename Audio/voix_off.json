@@ -2854,35 +2854,6 @@
    ]
   },
   {
-   "id": "depositions",
-   "priorite": 2,
-   "chance": 100,
-   "quand": "Le tribunal s'ouvre par les dépositions (chacun pose une fiche).",
-   "repliques": [
-    {
-     "id": "depositions_1",
-     "texte": "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout.",
-     "diction": "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout.",
-     "malaise": false,
-     "table_de_quatre": false
-    },
-    {
-     "id": "depositions_2",
-     "texte": "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe.",
-     "diction": "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe.",
-     "malaise": false,
-     "table_de_quatre": false
-    },
-    {
-     "id": "depositions_3",
-     "texte": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
-     "diction": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
-     "malaise": false,
-     "table_de_quatre": false
-    }
-   ]
-  },
-  {
    "id": "conseil",
    "priorite": 2,
    "chance": 100,

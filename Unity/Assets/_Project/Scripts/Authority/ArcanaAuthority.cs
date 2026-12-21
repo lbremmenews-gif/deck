@@ -31,7 +31,7 @@ namespace Deck.Authority
             return new[] { "rat", "crapaud", "hibou", mine };
         }
 
-        /// <summary>Les indices (épreuves, Veillée, dépositions). Faux tant que leurs écrans ne sont pas faits : sinon un joueur reste bloqué devant une phase sans écran.</summary>
+        /// <summary>Les indices (épreuves, Veillée, fiches de la Taupe). Faux tant que leurs écrans ne sont pas faits : sinon un joueur reste bloqué devant une phase sans écran.</summary>
         public static bool CluesEnabled = true;
         /// Les écrans du coffre de reliques et de l'insigne existent : tant que c'est faux, les reliques se distribuent toutes seules pour ne bloquer personne.
         public static bool RelicScreens = true;
@@ -386,16 +386,6 @@ namespace Deck.Authority
             return r;
         }
 
-        private static int[] ParseTriple(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return null;
-            string[] parts = s.Split(',');
-            if (parts.Length != 3) return null;
-            var r = new int[3];
-            for (int k = 0; k < 3; k++) if (!int.TryParse(parts[k], out r[k])) return null;
-            return r;
-        }
-
         private FlowIntent ToFlow(PlayerIntent i)
         {
             int p = i.playerId;
@@ -405,9 +395,7 @@ namespace Deck.Authority
                     {
                         FlowIntent fi = FlowIntent.Of(p, (FK)i.a, i.b, i.c, i.d);
                         // un tracé sur la carte : ses points voyagent dans s1, « x,y,x,y… »
-                        if (fi.Kind == FK.MapDraw || fi.Kind == FK.Depose) fi.pts = ParsePoints(i.s1);
-                        // une piste glissée sous une porte : mesure, forme, n° du combat (trois nombres)
-                        if (fi.Kind == FK.Plant) fi.pts = ParseTriple(i.s1);
+                        if (fi.Kind == FK.MapDraw) fi.pts = ParsePoints(i.s1);
                         // « Le Tri » : les cartes que le joueur sort en prenant un paquet (places dans son jeu ou dans le paquet)
                         if (fi.Kind == FK.TakeReward && !string.IsNullOrEmpty(i.s1)) fi.pts = ParsePlaces(i.s1);
                         // « Le Grand Oubli » : les places des cartes gardées (une vingtaine, jusqu'à 120)

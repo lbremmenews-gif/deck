@@ -382,9 +382,9 @@ namespace Deck.Rules.Flow
         // (FicheV.trap) : il sait quoi défendre de vive voix. Et pour que « montrer » existe vraiment sur la grande carte, chaque piste
         // que la Taupe glisse après un combat donne à son porteur le droit de montrer une fiche de plus (SharePerPiste).
 
-        public const int ShareTrapped = 1;          // FlowIntent.c de Share et de Depose : la version piégée (possédé seulement)
+        public const int ShareTrapped = 1;          // FlowIntent.c de Share : la version piégée (possédé seulement)
         public const int SharePerPiste = 1;         // une piste de la Taupe après un combat = une fiche de plus à montrer
-        /// Fiches piégées montrées ou déposées depuis le début (pour les tests et le Sim).
+        /// Fiches piégées montrées depuis le début (pour les tests et le Sim).
         public int TrapsShown;
         /// Fiches montrées (vraies ou piégées) depuis le début (pour le Sim).
         public int FichesShown;
@@ -483,10 +483,9 @@ namespace Deck.Rules.Flow
                 if (seat >= 0 && seat < _notes.Length) row.noted = _notes[seat][i];
                 v.board.Add(row);
             }
-            // les derniers procès-verbaux, et ceux dont parlent mes pistes ou les dépositions : une piste doit toujours pouvoir se vérifier
+            // les derniers procès-verbaux, et ceux dont parlent mes pistes : une piste doit toujours pouvoir se vérifier
             var wanted = new HashSet<int>();
             if (seat >= 0 && seat < _carnet.Length) foreach (Fiche fi in _carnet[seat]) if (fi.Kind == KindPiste) wanted.Add(fi.Answer);
-            if (_depo != null) foreach (Fiche d in _depo) if (d != null && d.Kind == KindPiste) wanted.Add(d.Answer);
             foreach (Fiche pp in _publicPistes) { wanted.Add(pp.Answer); v.publicPistes.Add(FicheOf(pp, -1)); }
             for (int k = 0; k < _fightLogs.Count; k++)
             {

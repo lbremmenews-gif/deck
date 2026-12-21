@@ -146,9 +146,8 @@ namespace Deck.UI
                     return f.vigil != null && !f.vigil.ready ? First("veillee") : null;
                 case F.FlowPhase.Tribunal:
                     if (f.tribunal == null) return null;
-                    // d'abord le tableau d'enquête (s'il y a des indices dans cette partie), puis l'étape
+                    // d'abord le tableau d'enquête (s'il y a des indices dans cette partie), puis le vote
                     string board = f.clues ? "tribunal_tableau" : null;
-                    if (f.tribunal.stage == 0) return f.tribunal.deposed ? null : First(board, "depositions");
                     return f.tribunal.myVote == -2 ? First(board, "tribunal") : null;
                 case F.FlowPhase.Council:
                     return First("conseil", f.possessed && f.council != null && f.council.canTrap ? "possede_piege" : null);

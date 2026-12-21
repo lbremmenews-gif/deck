@@ -58,9 +58,5 @@ namespace Deck.Authority
         /// <summary>Le possédé choisit à qui la Taupe remettra sa fausse piste (IntentKind.Plant = 33).</summary>
         public static PlayerIntent Plant(int playerId, int target)
             => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 33, b = target };
-
-        /// <summary>Tribunal : une fiche écrite de ma main (genre, joueur, joueur, réponse), voyage dans s1 comme un tracé.</summary>
-        public static PlayerIntent DeposeWritten(int playerId, int kind, int a, int b, int answer)
-            => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 22, b = -2, s1 = kind + "," + a + "," + b + "," + answer };
     }
 }

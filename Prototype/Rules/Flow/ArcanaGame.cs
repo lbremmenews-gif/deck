@@ -1567,7 +1567,6 @@ namespace Deck.Rules.Flow
             _tribunalHeld = true;
             _trib = new Tribunal(Enumerable.Range(0, N));
             _tribBallot = Enumerable.Repeat(-2, N).ToArray();
-            OpenDepositions();
             Say("tribunal", "Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien." + (DoubleSeat() >= 0 ? " " + DoubtLine : ""));
             Narrate("tribunal_ouvert");
         }
@@ -1575,7 +1574,6 @@ namespace Deck.Rules.Flow
         private bool TribunalIntent(FlowIntent it)
         {
             int p = it.player;
-            if (_tribStage == 0) return it.Kind == IntentKind.Depose && Depose(p, it);
             if (it.Kind != IntentKind.Accuse || _trib == null || !_trib.Vote(p, it.a)) return false;
             _tribBallot[p] = it.a;
             if (!_trib.Complete) return true;
@@ -1964,7 +1962,7 @@ namespace Deck.Rules.Flow
                     return _evBallot.Length > i && _evBallot[i] != -2;
                 case FlowPhase.Hotel: return _hotelReady.Length > i && _hotelReady[i];
                 case FlowPhase.Fair: return _fairReady.Length > i && _fairReady[i];
-                case FlowPhase.Tribunal: return _tribStage == 0 ? _depo.Length > i && _depo[i] != null : _tribBallot.Length > i && _tribBallot[i] != -2;
+                case FlowPhase.Tribunal: return _tribBallot.Length > i && _tribBallot[i] != -2;
                 case FlowPhase.Trial: return TrialSeatReady(i);
                 case FlowPhase.Vigil: return _vigilReady.Length > i && _vigilReady[i];
                 case FlowPhase.Council: return CouncilSeatReady(i);

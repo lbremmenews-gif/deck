@@ -808,8 +808,8 @@ namespace Deck.Net
         private float _hbNext;
         private string _hbState = "", _refText = "";
         private int _refCount;
-        /// <summary>Une intention du robot vers le réseau. Ses points (tracé, fiche écrite au tribunal, piste glissée, cartes du Tri) voyagent dans s1,
-        /// comme ceux d'un joueur : sans eux l'hôte refusait toute fausse fiche du possédé robot (« Depose a=-2 », 9 décembre).</summary>
+        /// <summary>Une intention du robot vers le réseau. Ses points (tracé, cartes du Tri) voyagent dans s1,
+        /// comme ceux d'un joueur : sans eux l'hôte refusait le geste du robot (9 décembre).</summary>
         private static PlayerIntent ToWire(int playerId, Deck.Rules.Flow.FlowIntent fi)
         {
             PlayerIntent i = PlayerIntent.Flow(playerId, fi.Kind, fi.a, fi.b, fi.c);

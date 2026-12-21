@@ -692,7 +692,7 @@ namespace Deck.UI
                     break;
                 case F.FlowPhase.Tribunal:
                     sb.Append(f.tribunal.myVote).Append('|').Append(f.tribunal.votedCount);
-                    sb.Append('|').Append(f.tribunal.stage).Append(f.tribunal.deposed).Append(f.tribunal.depositions.Count).Append('|').Append(f.register.known).Append(f.fiches.Count);
+                    sb.Append('|').Append(f.fiches.Count);
                     break;
                 case F.FlowPhase.Trial:
                     sb.Append(f.trial.id).Append('|').Append(f.trial.stage).Append('|').Append(f.trial.myPick).Append('|').Append(f.trial.votedCount).Append('|').Append(string.Join(",", f.trial.roped)).Append('|').Append(string.Join(",", f.trial.tiles));

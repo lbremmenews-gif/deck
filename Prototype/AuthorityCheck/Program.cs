@@ -170,7 +170,7 @@ namespace Deck.AuthorityCheck
             if (args.Contains("sauvegarde-lire")) return SaveCheck.CrossRead(args[1]);
             if (args.Contains("sauvegarde")) return SaveCheck.Run(args.Length > 1 && int.TryParse(args[1], out int sg) ? sg : 10, args.Contains("carte"));
             int games = args.Length > 0 ? int.Parse(args[0]) : 20;
-            // « indices » en deuxième argument : les épreuves, la Veillée et les dépositions sont jouées aussi (ce que fera le jeu quand leurs écrans seront là).
+            // « indices » en deuxième argument : les épreuves et la Veillée sont jouées aussi (ce que fera le jeu quand leurs écrans seront là).
             if (args.Length > 1 && args[1] == "indices") ArcanaAuthority.CluesEnabled = true;
             // « conseil » : le Conseil d'après gardien est joué aussi (dans le jeu, il attend encore son écran).
             if (args.Contains("conseil")) ArcanaAuthority.CouncilScreens = true;

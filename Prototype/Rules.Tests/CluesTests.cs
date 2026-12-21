@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Deck.FlowTests
 {
-    /// Les indices : épreuves, miettes, Veillée, registre, dépositions.
+    /// Les indices : épreuves, miettes, Veillée, registre, et le vote du tribunal.
     public class CluesTests
     {
         private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
@@ -29,8 +29,6 @@ namespace Deck.FlowTests
         private static bool Act(ArcanaGame g, int seat, IntentKind k, int a = -1, int b = -1, int c = -1) => g.Apply(FlowIntent.Of(seat, k, a, b, c));
 
         private static void Sleep(ArcanaGame g) { for (int i = 0; i < g.Run.Party.Count; i++) Act(g, i, IntentKind.VigilReady); }
-
-        private static void DeposeNothing(ArcanaGame g) { for (int i = 0; i < g.Run.Party.Count; i++) Act(g, i, IntentKind.Depose, -1); }
 
         [Fact]
         public void Le_tronc_rempli_soigne_la_table_et_donne_un_bon_au_plus_genereux()
@@ -200,33 +198,18 @@ namespace Deck.FlowTests
         }
 
         [Fact]
-        public void Les_depositions_sont_retournees_ensemble_et_un_faux_ressemble_a_un_vrai()
+        public void Le_tribunal_ouvre_directement_le_vote_sans_depositions()
         {
             ArcanaGame g = AtVigil();
             Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, P));
             Sleep(g);
-            FlowView v = g.ViewFor(0);
-            Assert.Equal(0, v.tribunal.stage);
-            Assert.False(Act(g, 0, IntentKind.Accuse, P)); // pas de vote avant les dépositions
-            int flair = v.fiches.Single(f => f.kind == ArcanaGame.KindFlair).index;
-            Assert.True(Act(g, 0, IntentKind.Depose, flair));
-            Assert.Empty(g.ViewFor(1).tribunal.depositions); // rien ne se lit avant que tout le monde ait posé
-            Assert.True(g.ViewFor(1).seats[0].ready);
-            // le possédé écrit un Flair qui accuse J1 et J2
-            Assert.True(g.Apply(new FlowIntent { player = P, kind = (int)IntentKind.Depose, a = -2, pts = new[] { ArcanaGame.KindFlair, 0, 1, 1 } }));
-            Assert.False(g.Apply(new FlowIntent { player = 1, kind = (int)IntentKind.Depose, a = -2, pts = new[] { ArcanaGame.KindFlair, 1, 3, 1 } })); // pas soi-même
-            Assert.True(Act(g, 1, IntentKind.Depose, -1));
-            Assert.True(Act(g, 3, IntentKind.Depose, 0)); // son Témoin
-            v = g.ViewFor(3);
-            Assert.Equal(1, v.tribunal.stage);
-            Assert.Equal(4, v.tribunal.depositions.Count);
-            DepositionV real = v.tribunal.depositions[0], fake = v.tribunal.depositions[P];
-            Assert.Equal(real.fiche.kind, fake.fiche.kind);
-            Assert.Equal(real.fiche.title, fake.fiche.title);
-            Assert.Equal("J1 ou J2 : l'un des deux sent le pain.", fake.fiche.text);
-            Assert.True(v.tribunal.depositions[1].nothing);
-            // puis on vote comme avant
+            Assert.Equal(FlowPhase.Tribunal, g.Phase);
+            Assert.DoesNotContain(g.Drain(), x => x.kind == "deposition" || x.key == "depositions");
+            // l'ancien geste « déposer une fiche » (22) n'existe plus : il ne fait rien et ne bloque pas le vote
+            Assert.False(g.Apply(FlowIntent.Of(0, (IntentKind)22, -1)));
+            Assert.All(g.ViewFor(1).seats, s => Assert.False(s.ready));
             Assert.True(Act(g, 0, IntentKind.Accuse, P));
+            Assert.True(g.ViewFor(1).seats[0].ready);
             Assert.True(Act(g, 1, IntentKind.Accuse, P));
             Assert.True(Act(g, 3, IntentKind.Accuse, P));
             Assert.True(Act(g, P, IntentKind.Accuse, 0));
@@ -240,7 +223,6 @@ namespace Deck.FlowTests
         {
             ArcanaGame g = AtVigil();
             Sleep(g);
-            DeposeNothing(g);
             g.Drain();
             Assert.True(Act(g, 0, IntentKind.Accuse, P));
             Assert.True(Act(g, 1, IntentKind.Accuse, P));
@@ -259,7 +241,6 @@ namespace Deck.FlowTests
             // un innocent condamné : pas de film
             ArcanaGame h = AtVigil();
             Sleep(h);
-            DeposeNothing(h);
             h.Drain();
             for (int i = 0; i < 4; i++) Assert.True(Act(h, i, IntentKind.Accuse, i == 0 ? 1 : 0));
             Assert.DoesNotContain(h.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
@@ -279,7 +260,7 @@ namespace Deck.FlowTests
         public void Un_loyal_ne_voit_ni_miettes_ni_tours_ni_fiches_des_autres()
         {
             // Les trois moments doivent être vus sur l'ensemble des graines : une table de robots peut tomber avant l'hôtel sur l'une d'elles.
-            bool sawVigil = false, sawTrial = false, sawDepo = false;
+            bool sawVigil = false, sawTrial = false, sawVote = false;
             for (ulong seed = 1; seed <= 6; seed++)
             {
                 FlowOptions opt = FlowOptions.Short();
@@ -294,7 +275,7 @@ namespace Deck.FlowTests
                     {
                         FlowView v = g.ViewFor(seat);
                         sawVigil |= g.Phase == FlowPhase.Vigil; sawTrial |= g.Phase == FlowPhase.Trial;
-                        sawDepo |= g.Phase == FlowPhase.Tribunal && v.tribunal.stage == 1 && v.tribunal.depositions.Count == 4;
+                        sawVote |= g.Phase == FlowPhase.Tribunal && v.tribunal.candidates.Count == 4;
                         if (seat != g.Run.Possessed)
                         {
                             Assert.Empty(v.vigil.tricks);
@@ -311,7 +292,7 @@ namespace Deck.FlowTests
                 }
                 Assert.Equal(FlowPhase.Over, g.Phase);
             }
-            Assert.True(sawVigil && sawTrial && sawDepo, "veillée " + sawVigil + ", épreuve " + sawTrial + ", dépositions " + sawDepo);
+            Assert.True(sawVigil && sawTrial && sawVote, "veillée " + sawVigil + ", épreuve " + sawTrial + ", tribunal " + sawVote);
         }
 
         [Fact]
@@ -329,7 +310,6 @@ namespace Deck.FlowTests
                     Assert.NotEqual(FlowPhase.Trial, g.Phase);
                     Assert.NotEqual(FlowPhase.Vigil, g.Phase);
                     FlowView v = g.ViewFor(seat);
-                    if (g.Phase == FlowPhase.Tribunal) Assert.Equal(1, v.tribunal.stage);
                     if (g.BotStep(seat, rng)) continue;
                     FlowIntent it = FlowBot.Act(v, rng);
                     if (it == null) continue;

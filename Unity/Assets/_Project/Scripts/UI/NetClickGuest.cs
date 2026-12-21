@@ -37,7 +37,7 @@ namespace Deck.UI
         private Keyboard _kb;
         private readonly Dictionary<string, int> _clicked = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _robot = new Dictionary<string, int>();
-        private bool _combatShot, _tribunalShot, _pinned, _noted, _finalShot; private int _salemStep = -99; private readonly HashSet<int> _tribunalStages = new HashSet<int>();
+        private bool _combatShot, _tribunalShot, _pinned, _noted, _finalShot; private int _salemStep = -99;
         private bool _councilShot; private bool _intentNoted, _bondShot;
         public bool Done;
         /// <summary>Combien de fois cliquer REJOUER à la fin d'une partie (« -deck-rejouer N »), et quoi prévenir une fois revenu à la table.</summary>
@@ -279,12 +279,12 @@ namespace Deck.UI
                 Log("lien : " + Screen.DebugBondLine + " (" + Screen.DebugBondMedals + " médaillon(s), " + Screen.DebugBondTokens + " jeton(s), " + Screen.DebugBondOverlaps + " sur un voisin)");
                 yield return Shot("invite_lien.png");
             }
-            if (f.phase == (int)F.FlowPhase.Tribunal && f.tribunal != null && !_tribunalStages.Contains(f.tribunal.stage))
+            if (f.phase == (int)F.FlowPhase.Tribunal && f.tribunal != null && !_tribunalShot)
             {
-                _tribunalShot = true; _tribunalStages.Add(f.tribunal.stage);
+                _tribunalShot = true;
                 yield return new WaitForSecondsRealtime(1.5f);
                 yield return new WaitForSecondsRealtime(1.0f); // les cartes entrent en marchant
-                yield return Shot(f.tribunal.stage == 0 ? "invite_depositions.png" : "invite_tribunal_" + f.tribunal.stage + ".png");
+                yield return Shot("invite_tribunal_1.png");
             }
             if (!_councilShot && f.phase == (int)F.FlowPhase.Council)
             {

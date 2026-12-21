@@ -14,17 +14,14 @@ namespace Deck.UI
     /// <summary>
     /// L'enquête à l'écran : le procès-verbal d'après combat et la piste glissée à un joueur (écran de Victoire), les épingles de
     /// soupçon (clic droit sur la carte ou le portrait d'un joueur, visibles de tous), le tableau d'enquête (à la place du carnet :
-    /// cartes en rang avec les épingles, tampon « écarté × n », mes fiches en billets, procès-verbaux à feuilleter), la piste écrite
-    /// des dépositions. Papier clair, billets, tampons, épingles. Repères : Docs/maquette-vfx/README.md, « L'enquête à l'écran ».
+    /// cartes en rang avec les épingles, tampon « écarté × n », mes fiches en billets, procès-verbaux à feuilleter).
+    /// Papier clair, billets, tampons, épingles. Repères : Docs/maquette-vfx/README.md, « L'enquête à l'écran ».
     /// </summary>
     public sealed partial class CombatScreen
     {
         private static readonly Color StampGreen = UiKit.Hex(0x4f7d55), SheetPaper = UiKit.Hex(0xfaf6ea), NightPaper = UiKit.Hex(0xf3e6bf);
         private static readonly string[] StatHeads = { "dégâts", "aide", "PV perdus", "cartes", "énergie" };
-        private static readonly string[] FormWords = { "Pas le premier", "Pas le dernier", "Parmi les deux premiers", "Parmi les deux derniers" };
-        private static readonly string[] FormSubs = { "le possédé n'est pas celui qui en a le plus", "le possédé n'est pas celui qui en a le moins", "le possédé est l'un des deux qui en ont le plus", "le possédé est l'un des deux qui en ont le moins" };
 
-        private int _writeFight = -1, _writeStat = -1;   // dépositions : la piste écrite (combat, mesure)
         private int _boardPage = -1;                       // tableau : le procès-verbal ouvert (-1 : le dernier)
         private int _carnetPage;                           // tableau : la première fiche du carnet montrée (3 par page)
         private int _boardFocus = -1;                      // tableau : la colonne soulignée (la statistique dont parle la piste cliquée), -1 aucune
@@ -326,7 +323,7 @@ namespace Deck.UI
             DebugClueScreen = "tableau";
             _boardOpen = true;
             DebugPopupTitle = "Le tableau d'enquête";
-            RawImage veil = PaperVeil(_popup, 1f);   // revue21 : à 0,97 le titre « Les dépositions » de l'écran du dessous transparaissait en haut
+            RawImage veil = PaperVeil(_popup, 1f);   // revue21 : à 0,97 le titre de l'écran du dessous transparaissait en haut
             TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Place(t.rectTransform, 960, 188, 1300, 76);
             Gothic(t, "Le tableau d'enquête");
@@ -528,48 +525,6 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(holder, word, 24, StampGreen, true, TextAlignmentOptions.Center);
             Local(t.rectTransform, 0, 0, w - 8f, 40f);
             foreach (Graphic gr in holder.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
-        }
-
-        // ------------------------------------------------------------------ dépositions : la piste écrite de ma main
-
-        /// <summary>« J'en écris une » → une piste : le combat (petites feuilles), la mesure (cinq colonnes), puis la forme.</summary>
-        private void DrawWritePiste(F.FlowView f)
-        {
-            Action back = () => { _writeKind = -1; _writeFight = -1; _writeStat = -1; RedrawFlow(); };
-            if (_writeFight < 0)
-            {
-                WaitLine(_phase, "Quel combat ?", 820);
-                var shown = f.reports.Skip(Mathf.Max(0, f.reports.Count - 8)).ToList();
-                float x0 = 960f - (shown.Count - 1) * 55f;
-                for (int i = 0; i < shown.Count; i++)
-                {
-                    int num = shown[i].number;
-                    ReportSheet(_phase, num, x0 + i * 110f, 920f, 84f, 104f, ((i * 37) % 5 - 2) * 1.2f, () => { _writeFight = num; RedrawFlow(); }, false);
-                }
-                Ticket(_phase, "Je reviens", "", "", 1560, 920, 200, 80, 1.6f, back);
-                return;
-            }
-            if (_writeStat < 0)
-            {
-                WaitLine(_phase, "Combat n° " + _writeFight + " : de quoi parle ta piste ?", 820);
-                for (int c = 0; c < 5; c++)
-                {
-                    int sc = c;
-                    Ticket(_phase, StatHeads[c], "", "", 520f + c * 220f, 920f, 196f, 80f, (c % 2 == 0 ? -1.2f : 1.1f), () => { _writeStat = sc; RedrawFlow(); });
-                }
-                Ticket(_phase, "Je reviens", "", "", 1640, 920, 180, 80, 1.6f, () => { _writeFight = -1; RedrawFlow(); });
-                return;
-            }
-            WaitLine(_phase, "Combat n° " + _writeFight + ", " + StatHeads[_writeStat] + " : que dit ta piste ?", 820);
-            int fight = _writeFight, stat = _writeStat;
-            bool four = f.playerCount >= 4;
-            int shownForms = four ? 4 : 2;
-            for (int k = 0; k < shownForms; k++)
-            {
-                int form = k;
-                Ticket(_phase, FormWords[k], FormSubs[k], "", 560f + k * 300f - (four ? 0f : -150f), 920f, 280f, 120f, (k % 2 == 0 ? -1f : 1f), () => Written(3, stat, form, fight));
-            }
-            Ticket(_phase, "Je reviens", "", "", 1760, 920, 180, 80, 1.6f, () => { _writeStat = -1; RedrawFlow(); });
         }
     }
 }

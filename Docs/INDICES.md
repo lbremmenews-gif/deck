@@ -10,7 +10,7 @@ Version du 8 décembre. Retours de Loïc : « il manque le côté enquête pour 
 - **Chacun peut épingler un soupçon sur un joueur, à tout moment, à la vue de tous.** Celui que la table soupçonne le plus (seul en tête, deux épingles au moins) reçoit rarement une piste.
 - **Le tableau d'enquête ne recoupe plus à la place du joueur** : il montre qui soupçonne qui, les procès-verbaux (la colonne dont parle une piste est soulignée) et le carnet. C'est le joueur qui pose lui-même un tampon « écarté » sur une carte (clic gauche, vu de lui seul) ; le clic droit épingle un soupçon, vu de tous.
 - La nuit au Carole Hotel, chacun demande **une piste de plus** sur le combat de son choix. Le possédé, lui, **retouche** les fiches d'un joueur : sa piste de la nuit ment (elle écarte le possédé). La table lit « encre fraîche » au matin : une fiche de nuit est fausse, on ne sait pas laquelle. Les pistes d'après combat, elles, restent sûres.
-- **Un seul tribunal, à la moitié du chemin.** Avant le vote, chacun pose une fiche (vraie, ou écrite par lui) : les dépositions. Après le tribunal, pistes et épingles continuent, et servent aux votes du chemin (Tour de Garde, Marteau, Fez, envoyés).
+- **Un tribunal, puis le chemin continue.** On vote tout de suite, en parlant de vive voix (plus de dépositions : section 6). Après le tribunal, pistes et épingles continuent, et servent aux votes du chemin (Tour de Garde, Marteau, Fez, envoyés).
 
 ## 2. Les pistes
 
@@ -90,14 +90,13 @@ Les fiches demandées la nuit portent la mention « de nuit » : elles seules on
 
 Au matin, pour tous : ce que chacun a fait depuis la dernière nuit (dégâts, aide, énergie laissée, cartes louches), et « encre fraîche » si une fiche a été retouchée. Plus de miettes, plus de « palier le plus propre ».
 
-## 6. Les dépositions et le tribunal
+## 6. Le tribunal
 
 Un seul tribunal par partie : au Carole Hotel du milieu du chemin (après le troisième chapitre sur six ; en partie courte, à l'unique halte). Tout ce qui précède y mène : trois nuits de fiches en partie longue. Celui qui est possédé en sortant de ce tribunal le reste jusqu'au combat final. Si le possédé est délivré, les carnets sont brûlés (ils parlaient de l'ancien) et les Veillées suivantes renseignent sur le nouveau, pour les votes du chemin.
 
-Le tribunal se joue en deux temps.
+Le tribunal ouvre directement **le vote** : un nom en secret, 3 voix pour condamner. Avant de voter, la table parle, ouvre son tableau d'enquête et peut encore montrer une fiche.
 
-1. **Les dépositions.** Chacun pose une fiche face cachée : une des siennes, telle quelle, ou une fiche qu'il écrit (genre, joueurs, réponse), ou rien. Quand tout le monde a posé, on les retourne ensemble. Une fausse fiche a exactement la même tête qu'une vraie.
-2. **Le vote**, comme avant : un nom en secret, 3 voix pour condamner.
+L'étape « Les dépositions » (chacun posait une fiche, vraie ou écrite de sa main, ou rien, avant le vote) est **retirée depuis le 22 décembre** (Loïc : « je veux plus ça »). Robots, 2 × 200 parties, anges à 100 % des coups : possédés démasqués 32 à 34 pour 100 parties avec, 24 à 28 sans ; innocents condamnés 4 à 8 avec, 2 sans.
 
 Si le possédé est délivré, les fiches parlaient de lui : elles sont brûlées. Le nouveau possédé repart sans rien contre lui.
 
@@ -112,27 +111,27 @@ Si le possédé est délivré, les fiches parlaient de lui : elles sont brûlée
 | La table gagne (six chapitres) | 54 % | 62 % |
 | La table gagne (partie courte) | 41 % | 39 % |
 
-Les robots ne se parlent pas : ils ne recoupent que leur carnet et les dépositions. Des joueurs qui discutent trouveront plus souvent. En partie courte (trois combats avant le tribunal), il y a trop peu de pistes pour conclure : le tribunal ne trouve presque jamais, et se trompe 15 % du temps.
+Les robots ne se parlent pas : ils ne recoupent que leur carnet et les fiches montrées. Des joueurs qui discutent trouveront plus souvent. En partie courte (trois combats avant le tribunal), il y a trop peu de pistes pour conclure : le tribunal ne trouve presque jamais, et se trompe 15 % du temps.
 
 ## 8. Pour brancher le jeu (fil Unity)
 
 Tout passe par `FlowView` et `FlowIntent`, comme le reste. `FlowOptions.Clues` (vrai par défaut) allume le tout ; faux, la partie se joue comme avant.
 
-- **Phases nouvelles** : `FlowPhase.Trial` (7) et `FlowPhase.Vigil` (8). Ordre au Carole entre deux chapitres : Hôtel, Épreuve, Veillée, Tribunal (dépositions puis vote). Un « mystère » du chemin peut aussi ouvrir une épreuve (`FlowOptions.TrialOdds`).
+- **Phases nouvelles** : `FlowPhase.Trial` (7) et `FlowPhase.Vigil` (8). Ordre au Carole entre deux chapitres : Hôtel, Épreuve, Veillée, Tribunal (le vote). Un « mystère » du chemin peut aussi ouvrir une épreuve (`FlowOptions.TrialOdds`).
 - **Épreuve** : `view.trial` (`id` = tronc, corde, question, garde_manger, consigne, etabli ; `tiles` = les deux jetons d'un envoyé ; `title`, `text`, `stage`, `options`, `iAct`, `myPick`, `maxPick`, `witnessOf`, `roped`). Geste : `IntentKind.TrialAct` avec `a`. Le compte rendu arrive dans `view.notice`. `view.voiceChat` est vrai.
 - **Veillée** : `view.vigil` (`peseesLeft`, `flairsLeft`, `flairSelf`, `asks`, `ready` ; pour le possédé seulement `tricks`, `tricksLeft`, `myTricks`). Gestes : `VigilAsk` (a = 0 Pesée ou 1 Flair, b et c = les deux joueurs), `VigilTrick` (a = 0 semer, 1 s'essuyer, 2 retoucher ; b = joueur), `VigilReady`.
 - **Carnet** : `view.fiches` (les miennes, privées), aussi annoncées par une ligne de journal privée de kind « fiche » (key fiche_pesee, fiche_flair, fiche_temoin).
 - **Registre** : `view.register` (`rows`, `crumbs`, `cleanest`, `retouched`, `lines`).
 - **Bons** : `view.seats[i].bons`, publics.
-- **Tribunal** : `view.tribunal.stage` (0 dépositions, 1 vote), `deposed`, `depositions`. Geste : `IntentKind.Depose` (a = -1 rien ; a ≥ 0 la fiche n° a de mon carnet ; a = -2 une fiche écrite, `pts` = genre, joueur, joueur, réponse).
-- **Voix off et sons** (clés nouvelles) : epreuve_tronc, epreuve_corde, epreuve_question, veillee, depositions.
+- **Tribunal** : `view.tribunal` (`candidates`, `myVote`, `votedCount`). Geste : `IntentKind.Accuse` (a = joueur, -1 fiche blanche). Le geste 22 (`Depose`) n'existe plus.
+- **Voix off et sons** (clés nouvelles) : epreuve_tronc, epreuve_corde, epreuve_question, veillee.
 - **Robots** : `FlowBot` sait jouer toutes ces phases.
 - **Pour les captures** : `game.ForceTrial("tronc", true)` lance une épreuve, suivie de la Veillée et du tribunal. Le moment du tribunal est décidé par `TribunalNow()` (fil prototype).
 
 ### Ajouts du 8 décembre (enquête)
 
-- **Vue** : `view.reports` (procès-verbaux publics des 12 derniers combats, plus ceux dont parlent mes pistes et les dépositions : `number`, `holder`, `rows` avec `damage, help, hpLost, cards, energyLeft, heldUp, cover`), `view.board` (une ligne par joueur : `noted` = j'ai noté moi-même que je l'écarte, privé, bascule par `IntentKind.Note` ; `cleared` = réponses de Flair seulement ; `pin`, `pinnedBy`), `seat.pin` et `seat.pinnedBy` (publics), `fiche.cleared` (vide pour une piste ; Flair seulement), `fiche.nightly` (fiche de nuit, peut-être retouchée). Une piste est une fiche de genre 3 (`a` = mesure, `b` = forme, `answer` = n° du combat).
-- **Gestes** : `IntentKind.Pin` (a = joueur, -1 pour retirer ; à tout moment). `VigilAsk` a = 0 : une piste de plus, b = n° du combat. `VigilTrick` : seul a = 2 (retoucher) existe. `Depose` a = -2 avec `pts = { 3, mesure, forme, n° du combat }` : une piste écrite, acceptée si elle colle au procès-verbal.
+- **Vue** : `view.reports` (procès-verbaux publics des 12 derniers combats, plus ceux dont parlent mes pistes : `number`, `holder`, `rows` avec `damage, help, hpLost, cards, energyLeft, heldUp, cover`), `view.board` (une ligne par joueur : `noted` = j'ai noté moi-même que je l'écarte, privé, bascule par `IntentKind.Note` ; `cleared` = réponses de Flair seulement ; `pin`, `pinnedBy`), `seat.pin` et `seat.pinnedBy` (publics), `fiche.cleared` (vide pour une piste ; Flair seulement), `fiche.nightly` (fiche de nuit, peut-être retouchée). Une piste est une fiche de genre 3 (`a` = mesure, `b` = forme, `answer` = n° du combat).
+- **Gestes** : `IntentKind.Pin` (a = joueur, -1 pour retirer ; à tout moment). `VigilAsk` a = 0 : une piste de plus, b = n° du combat. `VigilTrick` : seul a = 2 (retoucher) existe.
 - **Journal** : lignes publiques `piste` (clé `piste` ou `piste_rien`) et `soupcon` ; ligne privée `fiche` (clé `fiche_piste`).
 - **Écrans à prévoir** : après chaque combat, le procès-verbal et « la Taupe glisse une piste à X » ; un tableau d'enquête ouvrable à tout moment (procès-verbaux, carnet, épingles) ; une épingle à poser sur le portrait d'un joueur.
 - Les miettes restent calculées dans le code mais ne sont plus montrées ni utilisées par aucune question.
@@ -182,8 +181,8 @@ Robots (160 parties courtes, 40 longues) : en six chapitres le tribunal démasqu
   montrer n'est pas dépensé), de même la lui remontrer piégée, ou la rendre à celui qui nous l'a montrée. Le carnet s'en souvient :
   `FicheV.shownTo`, `FicheV.trapShownTo` (l'écran peut griser ces joueurs). Vu sur le PC le 19 décembre : un robot donnait deux
   billets identiques au même joueur.
-- **Au tribunal aussi.** Il peut déposer la version piégée de sa fiche (`Depose` avec `c = 1`).
-- Intentions : `Share` (a = fiche, b = joueur, **c = 1** : piégée, possédé seulement) ; `Depose` (a = fiche, **c = 1**). Constante
+- **Au tribunal aussi**, tant que le vote n'est pas fini, par le tableau d'enquête.
+- Intentions : `Share` (a = fiche, b = joueur, **c = 1** : piégée, possédé seulement). Constante
   `ArcanaGame.ShareTrapped`. Journal privé du possédé : clé `partage_piege` (« Tu montres une fiche piégée à X : « … » »).
 - Lexique : entrée « Montrer une fiche » (elle prévient les loyaux qu'une fiche montrée peut être piégée).
 
@@ -207,8 +206,6 @@ Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
   piégée, voit deux boutons sur la ligne « À qui la montrer ? » : **LA VRAIE** / **LA PIÉGÉE** (x 730 à 1080, y 890 à 930). Sur
   « la piégée », le billet de gauche devient sombre et dit ce que l'autre lira. Le nom cliqué envoie `Share` avec `c = 1`. Un joueur
   loyal ne voit jamais ces boutons (`CombatScreen.Door.cs`, `DebugTrapChoice`).
-- Dépositions : le possédé clique une piste, puis choisit entre deux billets, « déposer la vraie » et « déposer celle qui ment »
-  (sombre), ou « Retour » (`CombatScreen.Clues.cs`, `Depose` avec `c = 1`).
 - Écran de victoire : quand la Taupe glisse une piste au possédé, la dernière ligne de la bulle dit « Montrée piégée, elle dira : … ».
 - Mise en garde pour tous : le billet « X TE MONTRE UNE FICHE » dit « Méfiance : une fiche montrée peut mentir », et une fiche
   « montrée par… » du carnet porte la bulle du lexique `fiche_montree`.
@@ -221,7 +218,7 @@ Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
 
 - **Le double** : pour chaque possédé, un joueur loyal est tiré au sort (`DoubleSeat`, `ArcanaGame.Inquiry.cs`). Aucune vraie piste ne
   l'innocente. Les vraies pistes mises en commun laissent donc toujours **deux suspects : le possédé et un innocent**.
-- **C'est écrit pour tous** : au début du tribunal, aux dépositions et dans « Comment jouer » (`DoubtLine`). Personne ne sait qui est le
+- **C'est écrit pour tous** : au début du tribunal, sous les cartes du vote et dans « Comment jouer » (`DoubtLine`). Personne ne sait qui est le
   double, pas même lui.
 - Les vraies pistes restent vraies. Pour trancher entre les deux, il faut parler : annonces, coups des anges, votes, fiches montrées.
 - Un joueur innocenté devant tous (condamné à tort au tribunal) ne peut pas être le double.

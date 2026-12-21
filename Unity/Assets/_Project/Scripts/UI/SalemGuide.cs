@@ -194,11 +194,9 @@ namespace Deck.UI
             new Tip { key = "epreuve", x = 1170f, y = 300f, text = "Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle." },
             // la Veillée : en haut à droite, sur la lune (décor) et la fin de la phrase d'aide ; « Nuit 1 » (x 1090), le carnet (y 268) et les fiches du bas libres
             new Tip { key = "veillee", x = 1180f, y = 70f, w = 720f, text = "La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir." },
-            // les dépositions : la page de droite est vide au-dessus du banc (cartes jusqu'à x 1165, banc à y 555)
             // le tribunal, avant tout le reste (demande de Loïc du 13 déc.) : Salem montre le tableau d'enquête (un trait d'encre vers son icône,
-            // dans la barre du haut) et le bouton de la bulle l'ouvre. Même place que les dépositions, la page de droite vide au-dessus du banc.
-            new Tip { key = "tribunal_tableau", x = 1170f, y = 300f, okLabel = "OUVRIR LE TABLEAU", text = "Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons." },
-            new Tip { key = "depositions", x = 1170f, y = 300f, text = "Chacun peut poser une fiche de la Taupe, vraie ou fausse, ou rien." },
+            // dans la barre du haut) et le bouton de la bulle l'ouvre. Même place que la bulle du vote, au-dessus des cartes.
+            new Tip { key = "tribunal_tableau", x = 540f, y = 70f, w = 860f, okLabel = "OUVRIR LE TABLEAU", text = "Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons." },
             // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
             // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
             new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche." },

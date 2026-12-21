@@ -700,7 +700,7 @@ namespace Deck.UI
             }
             else Debug.Log("[CLIC] (pas de combat avec une fiole utilisable)");
 
-            // 3 ter. Les indices : une épreuve, le carnet, la Veillée (deux cartes, la Pesée), les dépositions.
+            // 3 ter. Les indices : une épreuve, le carnet, la Veillée (deux cartes, la Pesée), le vote du tribunal.
             // Depuis les règles du combat du 9 décembre (Saisie, Gage), la partie de la graine 11 s'arrête avant la Veillée : on prend
             // la première graine de cette liste dont la partie de robots arrive à la Veillée, et on la rejoue depuis le début pour ce lot.
             int vigilSeed = -1;
@@ -900,65 +900,57 @@ namespace Deck.UI
                     _c.StepSeat(me);
                 }
                 else Debug.Log("[CLIC] (pas de Veillée rencontrée)");
-                System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
-                bool tribunal = _c.AdvanceUntil(me, atDepositions);
+                System.Func<PlayerView, bool> atVote = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2;
+                bool tribunal = _c.AdvanceUntil(me, atVote);
                 // la partie de la Veillée peut finir avant le tribunal (3e étage) : d'autres parties de robots, jusqu'à en trouver une qui y monte
                 for (int ts = 1; !tribunal && ts <= 10; ts++)
                 {
                     _c.NewGame(vigilSeed + 37 * ts);
                     foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                    tribunal = _c.AdvanceUntil(me, atDepositions);
+                    tribunal = _c.AdvanceUntil(me, atVote);
                     if (tribunal) { Debug.Log("[CLIC] tribunal : graine " + (vigilSeed + 37 * ts)); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); }
                 }
                 if (tribunal)
                 {
-                    yield return new WaitForSecondsRealtime(2.2f); // les cartes entrent en marchant dans la chambre (1,4 s) : on clique et on photographie une fois qu'elles sont posées
-                    Check(Screen.DebugClueScreen == "depositions", "les dépositions ont leur écran");
-                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions.png");
-                    yield return GuideOverlay("depositions", "depositions");
+                    yield return new WaitForSecondsRealtime(2.6f); // les cartes des joueurs entrent en marchant 2 s, et ne se cliquent qu'à l'arrivée
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     yield return GuideOverlay("tribunal_tableau", "tribunal_tableau"); // le trait d'encre vers l'icône du tableau d'enquête
-                    _c.StepSeat(me);
-                    if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
+                    // Le vote sur les cartes : un clic pose le bulletin plié, un autre clic le déplace, la fente prend la fiche blanche.
+                    Check(Screen.DebugClueScreen == "tribunal_vote", "le tribunal vote sur les cartes des héros");
+                    var keys = Screen.DebugVoteCards.Keys.ToList();
+                    Check(!Screen.DebugVoteCards.ContainsKey(me), "ma propre carte n'est pas cliquable");
+                    if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 2)
                     {
-                        yield return new WaitForSecondsRealtime(2.6f); // les cartes des joueurs entrent en marchant 2 s, et ne se cliquent qu'à l'arrivée
-                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions_montrees.png");
-                        // Le vote sur les cartes : un clic pose le bulletin plié, un autre clic le déplace, la fente prend la fiche blanche.
-                        Check(Screen.DebugClueScreen == "tribunal_vote", "le tribunal vote sur les cartes des héros");
-                        var keys = Screen.DebugVoteCards.Keys.ToList();
-                        Check(!Screen.DebugVoteCards.ContainsKey(me), "ma propre carte n'est pas cliquable");
-                        if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 2)
-                        {
-                            // En partie locale les robots votent dès que je vote : les déplacements se vérifient à l'écran seulement.
-                            Screen.DebugVotePreview = true;
-                            // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
-                            for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
-                            AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
-                            // un robot a pu me montrer une fiche : son billet prend le premier clic (un clic n'importe où le referme), on le range
-                            if (Screen.DebugShareTicketOpen) { Debug.Log("[CLIC] billet ouvert au tribunal : « " + Screen.DebugShareTicketHead + " », rangé avant le vote"); Screen.DebugCloseShare(); }
-                            yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugVoteCards[keys[0]]);
-                            yield return new WaitForSecondsRealtime(0.5f);
-                            Check(Screen.DebugBallotOn == keys[0], "clic sur une carte : le bulletin plié s'y pose");
-                            yield return Click(Screen.DebugVoteCards[keys[1]]);
-                            yield return new WaitForSecondsRealtime(0.15f);
-                            Check(Screen.DebugBallotOn == keys[1], "un autre clic déplace le bulletin");
-                            yield return new WaitForSecondsRealtime(0.4f);
-                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-                            yield return Shot("../indices/unity_tribunal_vote.png");
-                            MusicHeard("le tribunal");
-                            yield return GuideOverlay("tribunal", "tribunal");
-                            yield return Click(Screen.DebugBlankSlot);
-                            yield return new WaitForSecondsRealtime(0.5f);
-                            Check(Screen.DebugBallotOn == -1, "la fente prend la fiche blanche");
-                            yield return Shot("../indices/unity_tribunal_fiche_blanche.png");
-                            Screen.DebugVotePreview = false;
-                            yield return Click(Screen.DebugVoteCards[keys[0]]);
-                            yield return new WaitForSecondsRealtime(0.5f);
-                            Check(!(View(me).flow.phase == 5 && View(me).flow.tribunal.myVote == -2), "le clic sur une carte envoie le vote");
-                        }
+                        // En partie locale les robots votent dès que je vote : les déplacements se vérifient à l'écran seulement.
+                        Screen.DebugVotePreview = true;
+                        // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
+                        for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                        AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
+                        // un robot a pu me montrer une fiche : son billet prend le premier clic (un clic n'importe où le referme), on le range
+                        if (Screen.DebugShareTicketOpen) { Debug.Log("[CLIC] billet ouvert au tribunal : « " + Screen.DebugShareTicketHead + " », rangé avant le vote"); Screen.DebugCloseShare(); }
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        yield return Click(Screen.DebugVoteCards[keys[0]]);
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Check(Screen.DebugBallotOn == keys[0], "clic sur une carte : le bulletin plié s'y pose");
+                        yield return Click(Screen.DebugVoteCards[keys[1]]);
+                        yield return new WaitForSecondsRealtime(0.15f);
+                        Check(Screen.DebugBallotOn == keys[1], "un autre clic déplace le bulletin");
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                        yield return Shot("../indices/unity_tribunal_vote.png");
+                        MusicHeard("le tribunal");
+                        yield return GuideOverlay("tribunal", "tribunal");
+                        yield return Click(Screen.DebugBlankSlot);
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Check(Screen.DebugBallotOn == -1, "la fente prend la fiche blanche");
+                        yield return Shot("../indices/unity_tribunal_fiche_blanche.png");
+                        Screen.DebugVotePreview = false;
+                        yield return Click(Screen.DebugVoteCards[keys[0]]);
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Check(!(View(me).flow.phase == 5 && View(me).flow.tribunal.myVote == -2), "le clic sur une carte envoie le vote");
                     }
                 }
-                else Debug.Log("[CLIC] (pas de dépositions rencontrées)");
+                else Debug.Log("[CLIC] (pas de tribunal rencontré)");
                 // L'écran de fin de partie, une fois la partie finie (après le tribunal s'il y en a eu un)
                 if (_c.AdvanceUntil(me, v => v.over))
                 {
@@ -4654,7 +4646,7 @@ namespace Deck.UI
             foreach (int s in new[] { 3, 5, 11, 13, 21, 29, 34, 42, 7, 9, 17, 19 })
             {
                 _c.NewGame(s);
-                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1 && v.flow.tribunal.myVote == -2)) { seed = s; break; }
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2)) { seed = s; break; }
             }
             Debug.Log("[CLIC] lot A : graine " + seed + " (la première qui arrive au vote du tribunal)");
             if (seed < 0) { Check(false, "lot A : une partie arrive au vote du tribunal"); yield break; }
@@ -4669,7 +4661,7 @@ namespace Deck.UI
                 if (pass > 0)
                 {
                     _c.NewGame(guilty ? seeds[pass] : seed);
-                    if (!_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1 && v.flow.tribunal.myVote == -2)) { Debug.Log("[CLIC] lot A : la graine " + (guilty ? seeds[pass] : seed) + " n'arrive pas au tribunal"); continue; }
+                    if (!_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2)) { Debug.Log("[CLIC] lot A : la graine " + (guilty ? seeds[pass] : seed) + " n'arrive pas au tribunal"); continue; }
                 }
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                 for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
@@ -6001,7 +5993,7 @@ namespace Deck.UI
         /// ArtDirection/beau/&lt;dossier&gt;/. Le dossier se choisit avec « -deck-beau-dossier apres » (« avant » sans l'argument ; un chemin
         /// complet est pris tel quel) : le même lot, relancé après les retouches, donne les images « après » sous les mêmes noms.
         /// Les parties se jouent comme « JOUER » dans le vrai jeu (grande carte, partie complète), sauf l'enquête (épreuve, Veillée,
-        /// dépositions, tribunal), prise sur l'ancienne carte comme dans le test complet. Chaque partie du lot est à part : si l'une
+        /// tribunal), prise sur l'ancienne carte comme dans le test complet. Chaque partie du lot est à part : si l'une
         /// casse, les autres passent quand même. Le titre, le choix du héros et la table en ligne ne sont pas dans cette scène : ils
         /// viennent de « -deck-title-shots » (voir Tools/beau-captures.sh, qui lance les deux et range tout au même endroit).
         /// </summary>
@@ -7695,7 +7687,7 @@ namespace Deck.UI
         }
 
         /// <summary>Lot BEAU, c : l'enquête, sur l'ancienne carte comme dans le test complet : une épreuve, la Veillée, le tableau d'enquête,
-        /// les dépositions, le vote du tribunal.</summary>
+        /// le vote du tribunal.</summary>
         private IEnumerator BeauEnquete(int me)
         {
             ArcanaAuthority.GrandMapMode = false; _c.fullGame = false;
@@ -7727,37 +7719,25 @@ namespace Deck.UI
                 Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
             }
             else BeauMiss("veillee, tableau_d_enquete");
-            System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
-            bool tribunal = _c.AdvanceUntil(me, atDepositions);
+            System.Func<PlayerView, bool> atVote = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2;
+            bool tribunal = _c.AdvanceUntil(me, atVote);
             for (int ts = 1; !tribunal && ts <= 10; ts++)
             {
                 BeauFresh(vigilSeed + 37 * ts);
-                tribunal = _c.AdvanceUntil(me, atDepositions);
+                tribunal = _c.AdvanceUntil(me, atVote);
             }
-            if (!tribunal) { BeauMiss("tribunal_depositions, tribunal_vote (aucune partie n'arrive au tribunal)"); yield break; }
+            if (!tribunal) { BeauMiss("tribunal_vote (aucune partie n'arrive au tribunal)"); yield break; }
             _c.SelectSeat(me);
-            yield return BeauCalm(2.6f);
-            yield return B("tribunal_depositions");
-            _c.StepSeat(me);
-            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
-            {
-                _c.SelectSeat(me);
-                yield return BeauCalm(3.0f);
-                if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
-                yield return B("tribunal_depositions_montrees");
-                var keys = Screen.DebugVoteCards.Keys.ToList();
-                if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 1)
-                {
-                    Screen.DebugVotePreview = true;
-                    yield return Click(Screen.DebugVoteCards[keys[0]]);
-                    yield return new WaitForSecondsRealtime(0.9f);
-                    yield return Move(new Vector2(960f, 330f));
-                    yield return B("tribunal_vote");
-                    Screen.DebugVotePreview = false;
-                }
-                else BeauMiss("tribunal_vote (pas de carte à cliquer)");
-            }
-            else BeauMiss("tribunal_depositions_montrees, tribunal_vote");
+            yield return BeauCalm(3.0f);
+            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
+            var keys = Screen.DebugVoteCards.Keys.ToList();
+            if (keys.Count == 0) { BeauMiss("tribunal_vote (pas de carte à cliquer)"); yield break; }
+            Screen.DebugVotePreview = true;
+            yield return Click(Screen.DebugVoteCards[keys[0]]);
+            yield return new WaitForSecondsRealtime(0.9f);
+            yield return Move(new Vector2(960f, 330f));
+            yield return B("tribunal_vote");
+            Screen.DebugVotePreview = false;
         }
 
         /// <summary>Lot BEAU : la défaite (la table tombe au premier combat, sur la grande carte) ; puis, si la partie de la grande carte
@@ -8267,26 +8247,26 @@ namespace Deck.UI
         /// <summary>
         /// Lot FP (sur demande : « -deck-click-lots FP »), la fiche piégée du possédé (Loïc, 19 décembre : « il faut que le traître puisse
         /// montrer des indices piégés aux autres quand il reçoit un indice ») sur la vraie partie : grande carte, tribunal de fin d'étage.
-        /// Au tableau d'enquête, le choix LA VRAIE / LA PIÉGÉE ; aux dépositions, les deux billets « déposer la vraie » / « déposer celle
-        /// qui ment ». Captures indices/unity_fiche_piegee_choix.png, unity_fiche_piegee_recue.png et unity_deposition_piegee_choix.png.
+        /// Au tableau d'enquête, le choix LA VRAIE / LA PIÉGÉE, pendant le vote.
+        /// Captures indices/unity_fiche_piegee_choix.png et unity_fiche_piegee_recue.png.
         /// </summary>
         private IEnumerator LotFichePiegee(int me)
         {
             bool grand0 = Deck.Authority.ArcanaAuthority.GrandMapMode;
             Deck.Authority.ArcanaAuthority.GrandMapMode = true;
-            System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
+            System.Func<PlayerView, bool> atVote = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2;
             System.Func<Deck.Rules.Flow.FicheV, bool> canTrap = x => !string.IsNullOrEmpty(x.trap);
             int seed = -1, poss = -1;
             foreach (int sd in new[] { 31, 11, 5, 3, 13, 21, 29, 34, 42, 7, 9, 17 })
             {
                 _c.NewGame(sd);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                if (!_c.AdvanceUntil(me, atDepositions, 20000) || View(me).over) continue;
+                if (!_c.AdvanceUntil(me, atVote, 20000) || View(me).over) continue;
                 poss = _c.Authority.Game.Run.Possessed;
-                if (poss < 0 || View(poss).flow.tribunal.deposed) continue; // son robot a déjà déposé : une autre partie
+                if (poss < 0 || View(poss).flow.tribunal.myVote != -2) continue; // son robot a déjà voté : une autre partie
                 seed = sd; break;
             }
-            Check(seed >= 0, "lot FP : une partie de robots arrive aux dépositions du tribunal de fin d'étage, le possédé n'a pas encore déposé (graine " + seed + ", possédé " + poss + ")");
+            Check(seed >= 0, "lot FP : une partie de robots arrive au tribunal de fin d'étage, le possédé n'a pas encore voté (graine " + seed + ", possédé " + poss + ")");
             if (seed < 0) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; yield break; }
             var game = _c.Authority.Game;
             if (!View(poss).flow.fiches.Any(canTrap))
@@ -8304,7 +8284,7 @@ namespace Deck.UI
             yield return SkipFilms();
             yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant dans la chambre
             Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-            Check(Screen.DebugClueScreen == "depositions", "lot FP : le possédé est aux dépositions (écran « " + Screen.DebugClueScreen + " »)");
+            Check(Screen.DebugClueScreen == "tribunal_vote", "lot FP : le possédé est au vote du tribunal (écran « " + Screen.DebugClueScreen + " »)");
             var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
             // revue11 : les robots montrent déjà des versions piégées ; on prend une piste dont la version piégée n'a pas été lue par tous
             int slotP = carnetP.FindIndex(x => canTrap(x) && _c.Authority.Players.Any(p => p != poss && !x.trapShownTo.Contains(p)));
@@ -8313,7 +8293,7 @@ namespace Deck.UI
             if (slotP < 0 || slotP >= 3) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; _c.SelectSeat(me); yield break; }
             string lie = carnetP[slotP].trap;
 
-            // 1. Au tableau d'enquête : MONTRER UNE FICHE, la piste, LA VRAIE / LA PIÉGÉE, à qui
+            // Au tableau d'enquête : MONTRER UNE FICHE, la piste, LA VRAIE / LA PIÉGÉE, à qui
             if (sharesP > 0)
             {
                 int victim = _c.Authority.Players.First(p => p != poss && !carnetP[slotP].trapShownTo.Contains(p));
@@ -8368,25 +8348,6 @@ namespace Deck.UI
                 Screen.DebugCloseShare(); Screen.DebugClosePopup();
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             }
-
-            // 2. Aux dépositions : la piste cliquée ouvre deux billets, la vraie et celle qui ment
-            var mine = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).Take(3).ToList();
-            int slotD = mine.FindIndex(x => canTrap(x));
-            if (slotD >= 0 && !View(poss).flow.tribunal.deposed)
-            {
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                yield return Shot("../indices/unity_deposition_piegee_rang.png");
-                yield return Click(new Vector2(380f + 350f * slotD, 890f)); yield return new WaitForSecondsRealtime(0.5f);
-                Check(Screen.DebugDeposeTrapChoice, "lot FP : aux dépositions, la piste du possédé ouvre deux billets, la vraie et celle qui ment (place " + slotD + ")");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                yield return Shot("../indices/unity_deposition_piegee_choix.png");
-                int traps0 = game.TrapsShown;
-                yield return Click(new Vector2(730f, 890f)); yield return new WaitForSecondsRealtime(0.6f);
-                Check(View(poss).flow.tribunal.deposed && game.TrapsShown == traps0 + 1, "lot FP : « déposer celle qui ment » pose le billet piégé (déposé " + View(poss).flow.tribunal.deposed + ", fiches piégées " + traps0 + " → " + game.TrapsShown + ")");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                yield return Shot("../indices/unity_deposition_piegee_posee.png");
-            }
-            else Check(false, "lot FP : pas de piste piégée parmi les trois billets des dépositions (place " + slotD + ", déjà déposé " + View(poss).flow.tribunal.deposed + ")");
             Deck.Authority.ArcanaAuthority.GrandMapMode = grand0;
             _c.SelectSeat(me);
         }
