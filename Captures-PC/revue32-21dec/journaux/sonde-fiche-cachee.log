@@ -1,0 +1,13 @@
+[R32F] tampon : cadre (767;281) (757;196) (1025;163) (1035;248) ; texte « CLASSÉ SECRET » (779;251) (776;222) (1013;193) (1017;222) taille 25
+[R32F] « ??? » : lettres (255;263) (255;191) (380;191) (380;263) ; écart au tampon 377,2 px
+[R32F] « HÉROS CACHÉ » : lettres (257;329) (257;297) (494;297) (494;329) ; écart au tampon 272,9 px
+[R32F] punaise : (626;138) (626;98) (666;98) (666;138) ; écart au tampon 107,6 px
+[R32F] fiche (image avec sa marge) : (136;820) (136;60) (1156;60) (1156;820) ; bas du papier : y 780
+[R32F] barre 1 : (280;530) (280;510) (739;514) (739;534)
+[R32F] barre 2 : (280;577) (280;557) (602;555) (602;575)
+[R32F] barre 3 : (280;619) (280;599) (689;601) (689;621)
+[R32F] barre 4 : (256;713) (256;693) (535;691) (535;711)
+[R32F] barre 5 : (256;745) (256;725) (442;727) (442;747)
+[R32F] 5 barres ; la plus basse finit à y 746,8 ; écart au bas du papier 33,2 px
+[R32F] rubrique « SA FAÇON DE JOUER » : (257;492) (257;475) (471;475) (471;492) ; écart au tampon 353,7 px
+[R32F] rubrique « DON DE NAISSANCE » : (256;675) (256;658) (466;658) (466;675) ; écart au tampon 482,4 px

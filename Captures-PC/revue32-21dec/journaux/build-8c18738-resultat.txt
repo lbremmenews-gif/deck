@@ -1,0 +1,6 @@
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 25332)
+greybox 0
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 25884)
+net 0
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 584)
+win 0

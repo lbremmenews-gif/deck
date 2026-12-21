@@ -1,0 +1,13 @@
+[R32] sonde prête, InkOpenForce False
+[R32] écran -2498 : combat n° 1 commence (3 anges), tache n° 1
+[R32] écran -2498 : tache n° 1 (combat True, combats vus 1)
+[R32] tache1_0_2.png : t 0,201 s, carré 745 px, angle 0,96°, écran 1920×1080
+[R32]    bord de l'écran : 0 pixels clairs sur 71424 ; coins/côtés du carré : -1,-1:4345/6561 1,-1:4594/6561 -1,1:175/6561 1,1:175/6561 0,-1:4405/6561 0,1:0/6561 -1,0:0/6561 1,0:0/6561 ; centre lum moyenne 0,73 ; clairs partout 4,8 % ; blanc pur 0 px
+[R32] tache1_0_4.png : t 0,401 s, carré 1323 px, angle 4,11°, écran 1920×1080
+[R32]    bord de l'écran : 196 pixels clairs sur 71424 ; coins/côtés du carré : -1,-1:0/0 1,-1:0/0 -1,1:0/0 1,1:0/0 0,-1:0/0 0,1:0/0 -1,0:0/6561 1,0:1/6561 ; centre lum moyenne 0,74 ; clairs partout 8,1 % ; blanc pur 0 px
+[R32]    clic au bas de l'écran pendant l'ouverture : 0 cibles, la tache en est absente, la première « — »
+[R32] tache1_0_6.png : t 0,601 s, carré 3409 px, angle 7,26°, écran 1920×1080
+[R32]    bord de l'écran : 0 pixels clairs sur 71424 ; coins/côtés du carré : -1,-1:0/0 1,-1:0/0 -1,1:0/0 1,1:0/0 0,-1:0/0 0,1:0/0 -1,0:0/0 1,0:0/0 ; centre lum moyenne 0,73 ; clairs partout 27,6 % ; blanc pur 0 px
+[R32] tache n° 1 après 1 s : DebugInkOpenShown False
+[R32] appel d'un ange : échec AmbiguousMatchException Ambiguous match found.
+[CLIC] fin (lots PO) : 12 OK, 0 échecs

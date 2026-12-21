@@ -1,0 +1,91 @@
+// FICHIER D'ESSAI LOCAL (revue 32) : jamais versionné, retiré après l'essai.
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    public class ZzRevue32Col : MonoBehaviour
+    {
+        private static string _dir;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-revue32-col") _dir = a[i + 1];
+            if (_dir == null) return;
+            var go = new GameObject("ZzRevue32Col"); DontDestroyOnLoad(go); go.AddComponent<ZzRevue32Col>();
+        }
+        private static readonly BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        private static void L(string s) => Debug.Log("[R32C] " + s);
+
+        private IEnumerator Start()
+        {
+            Directory.CreateDirectory(_dir);
+            TitleMenu tm = null;
+            float until = Time.realtimeSinceStartup + 60f;
+            while (tm == null && Time.realtimeSinceStartup < until) { tm = FindAnyObjectByType<TitleMenu>(); yield return null; }
+            if (tm == null) { L("TitleMenu introuvable"); Application.Quit(2); yield break; }
+            yield return new WaitForSecondsRealtime(2f);
+            Type t = typeof(TitleMenu);
+            if (tm.DebugDiscordShown) { t.GetMethod("CloseDiscord", F).Invoke(tm, null); yield return new WaitForSecondsRealtime(0.5f); }
+            if (tm.DebugOnCover) tm.OpenBook(false);
+            until = Time.realtimeSinceStartup + 5f;
+            while (tm.DebugBookOpening && Time.realtimeSinceStartup < until) yield return null;
+            yield return new WaitForSecondsRealtime(1.0f);
+            t.GetField("_simPointer", F).SetValue(tm, (Vector2?)new Vector2(-999, -999));
+            MethodInfo shot = t.GetMethod("Shot", F);
+            tm.OpenCollection();
+            yield return new WaitForSecondsRealtime(1.5f);
+            CombatScreen cs = tm.CollectionScreen;
+            if (cs == null) { L("collection : ABSENTE"); Application.Quit(3); yield break; }
+            L("collection : onglet " + cs.DebugCollectionTab + ", défilement " + cs.DebugCollectionScroll);
+            // la flèche : ses deux traits, en pixels de l'écran 1920×1080 (y vers le haut)
+            Transform more = FindDeep(cs.transform, "Flèche : encore à voir");
+            if (more == null) L("flèche : INTROUVABLE");
+            else
+            {
+                Canvas cv = more.GetComponentInParent<Canvas>(); Camera cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+                var mr = (RectTransform)more; Rect mb = ScreenRect(mr, cam);
+                L("flèche : cadre " + R(mb) + ", alpha " + (more.GetComponent<CanvasGroup>()?.alpha ?? 1f).ToString("0.00"));
+                foreach (Transform ch in more)
+                {
+                    if (ch.name != "Trait") continue;
+                    var c = new Vector3[4]; ((RectTransform)ch).GetWorldCorners(c);
+                    L("   trait : coins " + string.Join(" ", c.Select(w => { Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, w); return "(" + p.x.ToString("0.0") + "," + p.y.ToString("0.0") + ")"; })));
+                }
+                // qui la touche : toute image ou texte visible dont le cadre mord sur celui de la flèche (marge 4 px)
+                Rect grow = new Rect(mb.x - 4, mb.y - 4, mb.width + 8, mb.height + 8);
+                int n = 0;
+                foreach (Graphic g in cs.GetComponentsInChildren<Graphic>(false))
+                {
+                    if (g.transform.IsChildOf(more) || !g.enabled || g.color.a < 0.02f) continue;
+                    var cg = g.GetComponentsInParent<CanvasGroup>().Aggregate(1f, (acc, x) => acc * x.alpha);
+                    if (cg < 0.02f) continue;
+                    Rect r = ScreenRect(g.rectTransform, cam);
+                    if (r.width >= 1500 && r.height >= 800) continue; // les fonds plein écran
+                    if (r.Overlaps(grow)) { n++; L("   touche ? « " + PathOf(g.transform, cs.transform) + " » " + R(r) + " alpha " + (g.color.a * cg).ToString("0.00")); }
+                }
+                L("flèche : " + n + " élément(s) visible(s) à moins de 4 px de son cadre (hors fonds plein écran)");
+            }
+            yield return (IEnumerator)shot.Invoke(tm, new object[] { Path.Combine(_dir, "collection_haut.png") });
+            L("fin");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Application.Quit(0);
+        }
+        private static string R(Rect r) => r.x.ToString("0") + "," + r.y.ToString("0") + " " + r.width.ToString("0") + "×" + r.height.ToString("0");
+        private static Rect ScreenRect(RectTransform rt, Camera cam)
+        {
+            var c = new Vector3[4]; rt.GetWorldCorners(c);
+            Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, c[0]), b = a;
+            for (int i = 1; i < 4; i++) { Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, c[i]); a = Vector2.Min(a, p); b = Vector2.Max(b, p); }
+            return new Rect(a, b - a);
+        }
+        private static Transform FindDeep(Transform t, string name) { if (t.name == name) return t; foreach (Transform c in t) { var r = FindDeep(c, name); if (r != null) return r; } return null; }
+        private static string PathOf(Transform t, Transform root) { string s = t.name; while (t.parent != null && t.parent != root) { t = t.parent; s = t.name + "/" + s; } return s; }
+    }
+}

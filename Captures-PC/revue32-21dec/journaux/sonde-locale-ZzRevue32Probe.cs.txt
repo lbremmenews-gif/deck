@@ -1,0 +1,210 @@
+// FICHIER D'ESSAI LOCAL (revue 32) : jamais versionné, retiré après l'essai.
+// Regarde la tache d'encre de l'ouverture des combats pendant un lot du ClickTest lancé avec -deck-ouverture.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Deck.UI
+{
+    public class ZzRevue32Probe : MonoBehaviour
+    {
+        private static string _dir;
+        private static readonly BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-revue32") _dir = a[i + 1];
+            if (_dir == null) return;
+            var go = new GameObject("ZzRevue32Probe");
+            DontDestroyOnLoad(go);
+            go.AddComponent<ZzRevue32Probe>();
+        }
+
+        private class St { public int opens; public bool combat; public int monsters; public int combats; public int arrivals; public float combatAt; public bool summoned; }
+        private readonly Dictionary<CombatScreen, St> _st = new Dictionary<CombatScreen, St>();
+        private int _shotsDone;
+        private bool _summonTried;
+
+        private static void L(string s) => Debug.Log("[R32] " + s);
+
+        private void Start() { Directory.CreateDirectory(_dir); L("sonde prête, InkOpenForce " + CombatScreen.InkOpenForce); }
+
+        private static bool CombatOn(CombatScreen cs)
+        {
+            var fl = typeof(CombatScreen).GetField("_focusLayer", F)?.GetValue(cs) as RectTransform;
+            return fl != null && fl.gameObject.activeSelf;
+        }
+
+        private static int Monsters(CombatScreen cs)
+        {
+            var d = typeof(CombatScreen).GetField("_unitsById", F)?.GetValue(cs) as System.Collections.IDictionary;
+            if (d == null) return -1;
+            int n = 0;
+            foreach (object u in d.Values)
+            {
+                if (u == null) continue;
+                var fm = u.GetType().GetField("monster", F);
+                if (fm != null && (bool)fm.GetValue(u)) n++;
+            }
+            return n;
+        }
+
+        private void Update()
+        {
+            foreach (CombatScreen cs in FindObjectsByType<CombatScreen>(FindObjectsSortMode.None))
+            {
+                if (!_st.TryGetValue(cs, out St s)) { s = new St { opens = cs.DebugInkOpens, combat = CombatOn(cs), monsters = Monsters(cs) }; _st[cs] = s; continue; }
+                bool c = CombatOn(cs);
+                int m = Monsters(cs);
+                if (c && !s.combat) { s.combats++; s.combatAt = Time.realtimeSinceStartup; s.summoned = false; L("écran " + cs.GetInstanceID() + " : combat n° " + s.combats + " commence (" + m + " anges), tache n° " + cs.DebugInkOpens); }
+                if (!c && s.combat) L("écran " + cs.GetInstanceID() + " : combat fini ; combats " + s.combats + ", taches " + cs.DebugInkOpens + ", arrivées en plein combat " + s.arrivals);
+                if (c && s.combat && m > s.monsters && s.monsters >= 0)
+                {
+                    s.arrivals++;
+                    L("écran " + cs.GetInstanceID() + " : un ange arrive en plein combat (" + s.monsters + " → " + m + ") ; taches avant " + s.opens + ", maintenant " + cs.DebugInkOpens);
+                    StartCoroutine(AfterArrival(cs, s.opens));
+                }
+                if (cs.DebugInkOpens != s.opens)
+                {
+                    L("écran " + cs.GetInstanceID() + " : tache n° " + cs.DebugInkOpens + " (combat " + c + ", combats vus " + s.combats + ")");
+                    if (_shotsDone < 2) { _shotsDone++; StartCoroutine(Watch(cs, _shotsDone)); }
+                    else StartCoroutine(Watch(cs, 0));
+                }
+                // un ange de plus, appelé à la main, une fois, en plein combat (la tache finie)
+                if (c && !_summonTried && s.combats >= 1 && Time.realtimeSinceStartup - s.combatAt > 2.5f && !cs.DebugInkOpenShown)
+                {
+                    _summonTried = true;
+                    TrySummon();
+                }
+                s.opens = cs.DebugInkOpens; s.combat = c; s.monsters = m;
+            }
+        }
+
+        private IEnumerator AfterArrival(CombatScreen cs, int before)
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+            L("0,5 s après l'arrivée : taches " + cs.DebugInkOpens + " (avant " + before + "), tache à l'écran " + cs.DebugInkOpenShown);
+        }
+
+        private void TrySummon()
+        {
+            try
+            {
+                var lgc = FindAnyObjectByType<LocalGameController>();
+                object auth = lgc != null ? lgc.Authority : null;
+                object game = auth?.GetType().GetProperty("Game", F)?.GetValue(auth);
+                object combat = game?.GetType().GetProperty("Combat", F)?.GetValue(game);
+                if (combat == null) { L("appel d'un ange : pas de combat côté règles"); return; }
+                var alive = ((IEnumerable)combat.GetType().GetProperty("AliveFoes", F).GetValue(combat)).Cast<object>().ToList();
+                if (alive.Count == 0 || alive.Count >= 5) { L("appel d'un ange : " + alive.Count + " anges vivants, pas d'appel"); return; }
+                object by = alive[0];
+                object def = by.GetType().GetField("Def", F).GetValue(by);
+                string id = (string)(def.GetType().GetField("Id", F)?.GetValue(def) ?? def.GetType().GetProperty("Id", F)?.GetValue(def));
+                combat.GetType().GetMethods(F).First(mi => mi.Name == "Summon" && mi.GetParameters().Length == 3).Invoke(combat, new object[] { by, id, 1 });
+                L("appel d'un ange : « " + id + " » ajouté aux règles (" + (alive.Count + 1) + " anges) ; il paraît au prochain envoi des vues");
+            }
+            catch (Exception e) { L("appel d'un ange : échec " + e.GetType().Name + " " + e.Message); }
+        }
+
+        private IEnumerator Watch(CombatScreen cs, int idx)
+        {
+            Type t = typeof(CombatScreen);
+            FieldInfo fAt = t.GetField("_inkOpenAt", F);
+            PropertyInfo pNow = t.GetProperty("Now", F);
+            var blot = t.GetField("_inkOpenBlot", F);
+            float At() => (float)fAt.GetValue(cs);
+            float NowT() => (float)pNow.GetValue(cs);
+            float[] marks = { 0.2f, 0.4f, 0.6f };
+            if (idx > 0)
+            {
+                foreach (float mk in marks)
+                {
+                    while (NowT() - At() < mk) yield return null;
+                    yield return new WaitForEndOfFrame();
+                    float tt = NowT() - At();
+                    var rt = blot.GetValue(cs) as RectTransform;
+                    Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+                    string name = "tache" + idx + "_" + mk.ToString("0.0").Replace(',', '_').Replace('.', '_') + ".png";
+                    File.WriteAllBytes(Path.Combine(_dir, name), tex.EncodeToPNG());
+                    L(name + " : t " + tt.ToString("0.000") + " s, carré " + (rt != null ? rt.sizeDelta.x.ToString("0") : "?") + " px, angle " + (rt != null ? rt.localEulerAngles.z.ToString("0.00") : "?") + "°, écran " + tex.width + "×" + tex.height);
+                    Analyse(tex, rt, cs);
+                    Destroy(tex);
+                    if (Mathf.Approximately(mk, 0.4f)) ClickProbe(cs);
+                }
+            }
+            while (NowT() - At() < 1.0f) yield return null;
+            yield return null;
+            L("tache n° " + cs.DebugInkOpens + " après 1 s : DebugInkOpenShown " + cs.DebugInkOpenShown);
+        }
+
+        private static float Lum(Color32 c) => (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) / 255f;
+
+        private void Analyse(Texture2D tex, RectTransform blot, CombatScreen cs)
+        {
+            int W = tex.width, H = tex.height;
+            Color32[] px = tex.GetPixels32(); // y = 0 en bas
+            float sc = H / 1080f; // la scène fait 1920×1080
+            float ox = (W - 1920f * sc) * 0.5f;
+            const float light = 0.30f;
+            // bandes du bord de l'écran (12 px)
+            int band = 12, bandLight = 0, bandN = 0;
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
+                {
+                    if (x >= band && x < W - band && y >= band && y < H - band) continue;
+                    bandN++; if (Lum(px[y * W + x]) > light) bandLight++;
+                }
+            // pixels blancs purs, partout
+            int white = 0, lightAll = 0;
+            for (int i = 0; i < px.Length; i++) { Color32 c = px[i]; if (c.r > 250 && c.g > 250 && c.b > 250) white++; if (Lum(c) > light) lightAll++; }
+            // centre (rayon 40 px de scène autour de 960,520)
+            int cN = 0; float cSum = 0;
+            float cxp = ox + 960f * sc, cyp = H - 520f * sc;
+            for (int dy = -40; dy <= 40; dy += 2) for (int dx = -40; dx <= 40; dx += 2)
+                {
+                    int x = (int)(cxp + dx * sc), y = (int)(cyp + dy * sc);
+                    if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                    cN++; cSum += Lum(px[y * W + x]);
+                }
+            // autour des coins du carré de la tache (disques de 40 px de scène), et le long des quatre côtés
+            string corners = "";
+            int cornerLight = 0, cornerN = 0;
+            if (blot != null)
+            {
+                float s = blot.sizeDelta.x * 0.5f;
+                foreach (var k in new[] { new Vector2(-1, -1), new Vector2(1, -1), new Vector2(-1, 1), new Vector2(1, 1), new Vector2(0, -1), new Vector2(0, 1), new Vector2(-1, 0), new Vector2(1, 0) })
+                {
+                    float qx = 960f + k.x * s, qy = 520f + k.y * s;
+                    int n = 0, lt = 0;
+                    for (int dy = -40; dy <= 40; dy++) for (int dx = -40; dx <= 40; dx++)
+                        {
+                            int x = (int)(ox + (qx + dx) * sc), y = (int)(H - (qy + dy) * sc);
+                            if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                            n++; if (Lum(px[y * W + x]) > light) lt++;
+                        }
+                    cornerLight += lt; cornerN += n;
+                    corners += " " + k.x + "," + k.y + ":" + lt + "/" + n;
+                }
+            }
+            L("   bord de l'écran : " + bandLight + " pixels clairs sur " + bandN + " ; coins/côtés du carré :" + corners + " ; centre lum moyenne " + (cN > 0 ? (cSum / cN).ToString("0.00") : "?")
+              + " ; clairs partout " + (100f * lightAll / px.Length).ToString("0.0") + " % ; blanc pur " + white + " px");
+        }
+
+        private void ClickProbe(CombatScreen cs)
+        {
+            if (EventSystem.current == null) { L("   clic : pas d'EventSystem"); return; }
+            var hits = new List<RaycastResult>();
+            var pe = new PointerEventData(EventSystem.current) { position = new Vector2(Screen.width * 0.5f, Screen.height * 0.12f) };
+            EventSystem.current.RaycastAll(pe, hits);
+            var ink = typeof(CombatScreen).GetField("_inkOpenLayer", F)?.GetValue(cs) as RectTransform;
+            bool inkHit = ink != null && hits.Any(h => h.gameObject != null && h.gameObject.transform.IsChildOf(ink));
+            L("   clic au bas de l'écran pendant l'ouverture : " + hits.Count + " cibles, la tache en est " + (inkHit ? "UNE" : "absente") + ", la première « " + (hits.Count > 0 ? hits[0].gameObject.name : "—") + " »");
+        }
+    }
+}

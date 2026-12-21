@@ -1,0 +1,15 @@
+[R32] sonde prête, InkOpenForce False
+[R32] écran -2498 : combat n° 1 commence (3 anges), tache n° 1
+[R32] écran -2498 : tache n° 1 (combat True, combats vus 1)
+[R32] tache1_0_2.png : t 0,201 s, carré 744 px, angle 0,95°, écran 1920×1080
+[R32]    bord de l'écran : 0 pixels clairs sur 71424 ; coins/côtés du carré : -1,-1:0/6561 1,-1:0/6561 -1,1:0/6561 1,1:0/6561 0,-1:0/6561 0,1:0/6561 -1,0:0/6561 1,0:0/6561 ; centre lum moyenne 0,73 ; clairs partout 1,3 % ; blanc pur 0 px
+[R32] tache1_0_4.png : t 0,401 s, carré 1321 px, angle 4,11°, écran 1920×1080
+[R32]    bord de l'écran : 0 pixels clairs sur 71424 ; coins/côtés du carré : -1,-1:0/0 1,-1:0/0 -1,1:0/0 1,1:0/0 0,-1:0/0 0,1:0/0 -1,0:0/6561 1,0:0/6561 ; centre lum moyenne 0,74 ; clairs partout 4,0 % ; blanc pur 0 px
+[R32]    clic au bas de l'écran pendant l'ouverture : 0 cibles, la tache en est absente, la première « — »
+[R32] tache1_0_6.png : t 0,601 s, carré 3416 px, angle 7,27°, écran 1920×1080
+[R32]    bord de l'écran : 0 pixels clairs sur 71424 ; coins/côtés du carré : -1,-1:0/0 1,-1:0/0 -1,1:0/0 1,1:0/0 0,-1:0/0 0,1:0/0 -1,0:0/0 1,0:0/0 ; centre lum moyenne 0,73 ; clairs partout 25,6 % ; blanc pur 0 px
+[R32] tache n° 1 après 1 s : DebugInkOpenShown False
+[R32] appel d'un ange : « rongeur » ajouté aux règles (4 anges) ; il paraît au prochain envoi des vues
+[R32] écran -2498 : un ange arrive en plein combat (3 → 4) ; taches avant 1, maintenant 1
+[R32] 0,5 s après l'arrivée : taches 1 (avant 1), tache à l'écran False
+[CLIC] fin (lots PO) : 12 OK, 0 échecs
