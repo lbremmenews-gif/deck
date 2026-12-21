@@ -2916,7 +2916,7 @@ namespace Deck.UI
         private void ShowDeckPopup()
         {
             if (_v == null) return;
-            if (Flow != null && Flow.deck != null) { ShowCardGrid("Ton deck", Flow.deck); return; }
+            if (Flow != null && Flow.deck != null) { ShowCardGrid("Ton deck", SortedDeck(Flow.deck)); DeckSortPills(); return; }
             ShowCardList("Ton deck", _v.deck.Select(d => (d.name, d.text)).ToList());
         }
 
