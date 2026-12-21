@@ -495,7 +495,8 @@ namespace Deck.UI
                 _cards.Clear();
             }
             if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
-            if (combat && !_lastWasCombat && animate && !seatChanged) InkOpen(); // la tache d'encre qui ouvre le combat (CombatScreen.InkOpen.cs)
+            if (combat && !_lastWasCombat && animate && !seatChanged) InkOpen();
+            UpdateTurnBanner(view, animate && !seatChanged); // « Tour 3 » à l'encre au début de chaque tour (CombatScreen.TurnBanner.cs) // la tache d'encre qui ouvre le combat (CombatScreen.InkOpen.cs)
             _lastWasCombat = combat;
             if (combat) _finaleCalmUntil = -10f;
             CollectFiolesFound(newLines);
@@ -2570,6 +2571,7 @@ namespace Deck.UI
             TickTips(now);
             TickInkOpen(now); // au-dessus des bulles, le temps de s'ouvrir
             TickIncoming(); // les coups attendus suivent ma carte (CombatScreen.Incoming.cs)
+            TickTurnBanner(now);
             TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
             if (!_colOnly) Juice.ChainsHidden = _popupOpen || _colOpen; // l'écran de la Collection seule (menu) ne touche pas au combat
