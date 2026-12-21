@@ -807,7 +807,7 @@ namespace Deck.UI
             row++;
             // confort (21 décembre) : l'horloge du combat avance plus vite (Juice.AnimSpeed) ; les règles et les tours ne changent pas
             Label("VITESSE DES ANIMATIONS", "en combat");
-            Choices(new[] { "NORMALE", "RAPIDE", "TRÈS RAPIDE" }, Juice.AnimSpeedLevel, k => Juice.AnimSpeedLevel = k, 120f, 110f, 160f);
+            Choices(new[] { "NORMALE", "RAPIDE", "TRÈS RAPIDE" }, Juice.AnimSpeedLevel, k => Juice.AnimSpeedLevel = k, 132f, 104f, 154f); // revue PC 34 : NORMALE collé au bord à 120
             row++;
             Label("SECOUSSES", "l'écran tremble aux gros coups");
             Choices(new[] { "OUI", "NON" }, Juice.ShakeOn ? 0 : 1, k => Juice.ShakeOn = k == 0);

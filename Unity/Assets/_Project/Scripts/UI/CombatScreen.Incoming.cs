@@ -43,7 +43,9 @@ namespace Deck.UI
                 if (hv.guardedBy >= 0) unsure = true;
             }
             DebugIncomingTotal = total;
-            bool show = me != null && me.root != null && total > 0 && !v.endedTurn;
+            // revue PC 34 : la Main de Dieu en « inconnu » seule donnait 0 et rien ; un « ? » seul le dit
+            bool show = me != null && me.root != null && hv != null && (total > 0 || unsure) && !v.endedTurn;
+            _incomingMe = show ? me : null;
             if (!show) { if (_incomingT != null) _incomingT.gameObject.SetActive(false); return; }
             if (_incomingT == null)
             {
@@ -54,13 +56,26 @@ namespace Deck.UI
             }
             int loss = Mathf.Max(0, total - Mathf.Max(0, hv.armor));
             string q = unsure ? " ?" : "";
-            _incomingT.text = loss > 0 ? "<color=#a8321f>−" + loss + " PV</color>" + q : "Ton Armure tient" + q;
-            _incomingTip = "Les coups annoncés qui te visent ou visent toute la table : " + total + (hv.armor > 0 ? ", moins ton Armure (" + hv.armor + ")" : "") + ". "
+            _incomingT.text = total == 0 ? "?" : loss > 0 ? "<color=#a8321f>−" + loss + " PV</color>" + q : "Ton Armure tient" + q;
+            if (total == 0) _incomingTip = "On ne sait pas encore ce qui va te frapper : une intention est cachée.";
+            else _incomingTip = "Les coups annoncés qui te visent ou visent toute la table : " + total + (hv.armor > 0 ? ", moins ton Armure (" + hv.armor + ")" : "") + ". "
                 + (loss > 0 ? "Tu perdrais " + loss + " PV si rien ne change." : "Ton Armure les arrête tous.")
                 + (unsure ? " Le « ? » : une intention est cachée, ou quelqu'un encaisse à la place d'un autre ; le compte peut changer." : "");
             _incomingT.gameObject.SetActive(true);
             _incomingT.transform.SetAsLastSibling();
-            Place(_incomingT.rectTransform, me.center.x, me.center.y - me.h * 0.5f - 28f, 240f, 30f);
+            TickIncoming();
+        }
+
+        private UnitW _incomingMe;
+
+        /// <summary>À chaque image : le texte suit le haut de ma carte, même quand elle monte en surbrillance (revue PC 34).</summary>
+        private void TickIncoming()
+        {
+            if (_incomingT == null || !_incomingT.gameObject.activeSelf || _incomingMe == null) return;
+            UnitW me = _incomingMe;
+            float top = me.center.y - me.h * 0.5f;
+            if (me.body != null) top = Mathf.Min(top, StageRectOf(me.body).yMin);
+            Place(_incomingT.rectTransform, me.center.x, top - 30f, 240f, 30f);
         }
     }
 }
