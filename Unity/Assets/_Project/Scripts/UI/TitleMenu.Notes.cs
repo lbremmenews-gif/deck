@@ -56,7 +56,7 @@ namespace Deck.UI
                     "Vitesse des animations et secousses au choix.",
                     "Clavier corrigé, deck trié, cartes en grand.",
                     "Les bilans en images, avec bien moins de texte.",
-                    "Menu CODES DE TRICHE : tout débloquer d'un clic.")),
+                    "CODES DE TRICHE : tout débloquer d'un clic.")),
             new Release("beta-9", "9", "Bêta 9 · 20 décembre", "seraphin",
                 "Chaque pas réveille un peu plus les anges.", "La jauge de l'Éveil le montre.",
                 new Section("COMBAT", "picto_epee",
