@@ -197,7 +197,7 @@ namespace Deck.UI
             _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _wordLines.Clear(); _climbers.Clear(); ClearTablePics(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
+            _words.Clear(); _wordLines.Clear(); _climbers.Clear(); ClearTablePics(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _ficheMedal = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -526,8 +526,11 @@ namespace Deck.UI
         private float _ficheDx, _ficheDw;
         public float DebugHeroStyleSize; public int DebugHeroStyleLines;
         private CanvasGroup _ficheInk;
+        private RectTransform _ficheMedal;
         private void TickHeroInk()
         {
+            // le médaillon du don de naissance tourne très lentement, comme un soleil (polir, 21 décembre : moins austère)
+            if (_ficheMedal != null) _ficheMedal.localEulerAngles = new Vector3(0, 0, -Time.time * 7f);
             if (_ficheInk == null) return;
             float e = Mathf.Clamp01((Time.time - _cardIn) / 0.3f);
             _ficheInk.alpha = 0.15f + 0.85f * e;
@@ -651,7 +654,7 @@ namespace Deck.UI
             if (sep.sprite == null) sep.color = UiKit.Ink;
             sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.5f);
             Place(sep.rectTransform, FX + FW * 0.5f + 20f, FY + 486, FW - 140f, sep.sprite != null ? 8 : 1);
-            Image medal = Img(ink, "fiche_medaillon", "Médaillon"); if (medal.sprite != null) Place(medal.rectTransform, L + 56, FY + 566, 124, 124); else medal.enabled = false;
+            Image medal = Img(ink, "fiche_medaillon", "Médaillon"); if (medal.sprite != null) { Place(medal.rectTransform, L + 56, FY + 566, 124, 124); _ficheMedal = medal.rectTransform; } else medal.enabled = false;
             Image sign = Img(ink, "signe_" + cls, "Atout"); Place(sign.rectTransform, L + 56, FY + 566, 60, 60);
             TextMeshProUGUI dh = Txt(ink, "DON DE NAISSANCE", 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(dh.rectTransform, L + 140, FY + 506, TW - 140, 26);
