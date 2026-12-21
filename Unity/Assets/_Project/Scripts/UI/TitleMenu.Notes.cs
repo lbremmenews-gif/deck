@@ -55,7 +55,7 @@ namespace Deck.UI
                     "Une partie jouée seul se reprend au menu.",
                     "Vitesse des animations et secousses au choix.",
                     "Clavier corrigé, deck trié, cartes en grand.",
-                    "Les grands textes sont refaits, plus courts.",
+                    "Les bilans en images, avec bien moins de texte.",
                     "Menu CODES DE TRICHE : tout débloquer d'un clic.")),
             new Release("beta-9", "9", "Bêta 9 · 20 décembre", "seraphin",
                 "Chaque pas réveille un peu plus les anges.", "La jauge de l'Éveil le montre.",
