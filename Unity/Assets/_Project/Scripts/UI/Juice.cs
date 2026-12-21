@@ -428,15 +428,36 @@ namespace Deck.UI
         }
 
         /// <summary>Une ligne discrète en haut de la page (« La table inflige 47. »).</summary>
+        private const float RibbonX = 1020f, RibbonY = 200f;
+
         public static void Ribbon(string text)
         {
             if (!Ready || string.IsNullOrEmpty(text)) return;
             // Une seule ligne à la fois : la nouvelle remplace l'ancienne (deux totaux superposés étaient illisibles).
             for (int k = _layer.childCount - 1; k >= 0; k--) { Transform c = _layer.GetChild(k); if (c.name == "Ruban") Kill(c.gameObject); }
-            RectTransform rt = Rect("Ruban", _layer, StageW * 0.5f, 150f, 1200f, 44f);
-            TextMeshProUGUI t = Label(rt, text, 30f, UiKit.Ink, false, true);
-            t.outlineWidth = 0.18f;
-            t.outlineColor = UiKit.Cream;
+            // revue PC 35 : écrit nu à (960, 150), le bilan passait sur la main peinte du décor, l'échelle et « qui tient l'échelle ? ».
+            // Il est maintenant posé sur un billet de papier, dans le couloir entre les héros et les anges (x 1020), sous le décor
+            // annoté et au-dessus des intentions des anges (y 170 à 230) : il ne touche plus rien.
+            RectTransform rt = Rect("Ruban", _layer, RibbonX, RibbonY, 1200f, 60f);
+            Sprite billet = Resources.Load<Sprite>("Ui/billet_papier");
+            Image paper = null;
+            if (billet != null)
+            {
+                var pgo = new GameObject("Billet", typeof(RectTransform));
+                pgo.transform.SetParent(rt, false);
+                paper = pgo.AddComponent<Image>();
+                paper.sprite = billet; paper.type = Image.Type.Sliced; paper.raycastTarget = false;
+            }
+            TextMeshProUGUI t = Label(rt, text, 28f, UiKit.Ink, false, true);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            if (paper == null) { t.outlineWidth = 0.18f; t.outlineColor = UiKit.Cream; }
+            float w = Mathf.Min(1200f, t.GetPreferredValues(text).x + 64f);
+            rt.sizeDelta = new Vector2(w, 60f);
+            if (paper != null)
+            {
+                RectTransform pr = paper.rectTransform;
+                pr.anchorMin = Vector2.zero; pr.anchorMax = Vector2.one; pr.offsetMin = new Vector2(-6f, -6f); pr.offsetMax = new Vector2(6f, 6f);
+            }
             Add(rt, 1.8f, (i, s) =>
             {
                 float a = Mathf.Clamp01(Step(s) / 0.17f) * (1f - Mathf.Clamp01((Step(s) - 1.4f) / 0.4f));
