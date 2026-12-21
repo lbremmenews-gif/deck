@@ -728,7 +728,7 @@ namespace Deck.UI
             Local(title.rectTransform, 0, -286, 600, 50);
             Image rule = Img(panel, "notes_filet", "Filet");
             if (rule.sprite != null) Local(rule.rectTransform, 0, -240, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -240, 760, 3); }
-            float y0 = -184f, step = 70f;
+            float y0 = -184f, step = 62f; // 62 (et non 70) : la 7e ligne, VITESSE DES ANIMATIONS, tient au-dessus de RETOUR
             int row = 0;
             float RowY() => y0 + step * row;
             void Label(string name, string hint)
@@ -804,6 +804,10 @@ namespace Deck.UI
                 if (k == 0) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
                 else Screen.SetResolution(Mathf.RoundToInt(Display.main.systemWidth * 0.75f), Mathf.RoundToInt(Display.main.systemHeight * 0.75f), FullScreenMode.Windowed);
             }, 160f, 140f);
+            row++;
+            // confort (21 décembre) : l'horloge du combat avance plus vite (Juice.AnimSpeed) ; les règles et les tours ne changent pas
+            Label("VITESSE DES ANIMATIONS", "en combat");
+            Choices(new[] { "NORMALE", "RAPIDE", "TRÈS RAPIDE" }, Juice.AnimSpeedLevel, k => Juice.AnimSpeedLevel = k, 120f, 110f, 160f);
             row++;
 
             Image ret = Img(panel, "bouton_creme", "Retour");
@@ -1494,7 +1498,7 @@ namespace Deck.UI
             sw.rectTransform.anchorMin = sw.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             // revue PC 32 : le T de SECRET touchait le filet droit et le mot penchait à droite : plus petit, centré dans le cadre intérieur
             sw.characterSpacing = 1f; sw.margin = Vector4.zero;
-            sw.rectTransform.sizeDelta = new Vector2(196f, 48f); sw.rectTransform.anchoredPosition = new Vector2(-6f, 0f);
+            sw.rectTransform.sizeDelta = new Vector2(196f, 48f); sw.rectTransform.anchoredPosition = new Vector2(-1f, 0f); // revue PC 33 : -6 le poussait de 5 px à gauche
             sw.enableAutoSizing = true; sw.fontSizeMin = 12; sw.fontSizeMax = 21;
         }
 

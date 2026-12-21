@@ -50,7 +50,39 @@ namespace Deck.UI
 
         private sealed class Runner : MonoBehaviour { private void Update() => Tick(); }
 
-        private static float Real => Time.realtimeSinceStartup;
+        // Confort (21 décembre, Loïc : « plus de quality of life ») : la vitesse des animations du combat se règle (Réglages, VITESSE DES
+        // ANIMATIONS). L'horloge du combat avance de Speed secondes par seconde vraie ; elle reste continue quand on change de vitesse.
+        // Un essai « -deck- » garde la vitesse normale (captures et durées des essais inchangées).
+        private static float _realLast = -1f, _realAcc;
+        private static float Real
+        {
+            get
+            {
+                float rt = Time.realtimeSinceStartup;
+                if (_realLast < 0f) { _realLast = rt; _realAcc = rt; }
+                _realAcc += Mathf.Max(0f, rt - _realLast) * AnimSpeed;
+                _realLast = rt;
+                return _realAcc;
+            }
+        }
+        private static int _speedTest = -1;
+        /// <summary>0 normale, 1 rapide (× 1,5), 2 très rapide (× 2) ; PlayerPrefs « vitesse_anim ».</summary>
+        public static int AnimSpeedLevel
+        {
+            get => PlayerPrefs.GetInt("vitesse_anim", 0);
+            set { PlayerPrefs.SetInt("vitesse_anim", Mathf.Clamp(value, 0, 2)); PlayerPrefs.Save(); _speedCache = -1f; }
+        }
+        private static float _speedCache = -1f;
+        public static float AnimSpeed
+        {
+            get
+            {
+                if (_speedTest < 0) { _speedTest = 0; foreach (string a in System.Environment.GetCommandLineArgs()) if (a != null && a.StartsWith("-deck-", System.StringComparison.Ordinal)) _speedTest = 1; }
+                if (_speedTest == 1) return 1f;
+                if (_speedCache < 0f) { int l = AnimSpeedLevel; _speedCache = l == 2 ? 2f : l == 1 ? 1.5f : 1f; }
+                return _speedCache;
+            }
+        }
         private static float Step(float t) => Mathf.Floor(t * 12f) / 12f;
 
         // ------------------------------------------------------------------ branchement
