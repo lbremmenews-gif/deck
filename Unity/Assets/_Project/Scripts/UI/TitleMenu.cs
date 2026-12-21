@@ -728,7 +728,7 @@ namespace Deck.UI
             Local(title.rectTransform, 0, -286, 600, 50);
             Image rule = Img(panel, "notes_filet", "Filet");
             if (rule.sprite != null) Local(rule.rectTransform, 0, -240, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -240, 760, 3); }
-            float y0 = -184f, step = 62f; // 62 (et non 70) : la 7e ligne, VITESSE DES ANIMATIONS, tient au-dessus de RETOUR
+            float y0 = -184f, step = 56f; // 56 (et non 70) : les lignes VITESSE DES ANIMATIONS et SECOUSSES tiennent au-dessus de RETOUR
             int row = 0;
             float RowY() => y0 + step * row;
             void Label(string name, string hint)
@@ -808,6 +808,9 @@ namespace Deck.UI
             // confort (21 décembre) : l'horloge du combat avance plus vite (Juice.AnimSpeed) ; les règles et les tours ne changent pas
             Label("VITESSE DES ANIMATIONS", "en combat");
             Choices(new[] { "NORMALE", "RAPIDE", "TRÈS RAPIDE" }, Juice.AnimSpeedLevel, k => Juice.AnimSpeedLevel = k, 120f, 110f, 160f);
+            row++;
+            Label("SECOUSSES", "l'écran tremble aux gros coups");
+            Choices(new[] { "OUI", "NON" }, Juice.ShakeOn ? 0 : 1, k => Juice.ShakeOn = k == 0);
             row++;
 
             Image ret = Img(panel, "bouton_creme", "Retour");
