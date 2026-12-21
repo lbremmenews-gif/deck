@@ -432,7 +432,9 @@ namespace Deck.UI
         /// <summary>Autant de ronds que de chapitres, en montée ; le premier ocre ; un œil au sommet.</summary>
         private void Ladder(RectTransform pic, int n)
         {
-            Vector2 a = new Vector2(-80, 105), b = new Vector2(80, -60);
+            // remonté de 15 px (polir, 21 décembre) pour laisser sous chaque rond la place de son numéro de chapitre
+            Vector2 a = new Vector2(-80, 90), b = new Vector2(80, -75);
+            string[] roman = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII" };
             for (int k = 0; k < n; k++)
             {
                 float t = n == 1 ? 0f : k / (float)(n - 1);
@@ -440,12 +442,27 @@ namespace Deck.UI
                 Image d = Img(pic, "pastille_nombre", "Chapitre " + (k + 1));
                 d.color = k == 0 ? UiKit.Ochre : Color.white;
                 Local(d.rectTransform, p.x, p.y, 30, 30);
+                // le numéro du chapitre, petit, à l'encre pâle sous le rond (la Partie courte n'était qu'un grand carré vide à deux ronds)
+                if (k < roman.Length)
+                {
+                    TextMeshProUGUI num = Txt(pic, roman[k], 14, new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.6f), true);
+                    // le dernier à gauche de son rond : sous lui, la mini-carte arrivée en haut le toucherait
+                    if (k == n - 1 && n > 1) Local(num.rectTransform, p.x - 30f, p.y, 40, 18);
+                    else Local(num.rectTransform, p.x, p.y + 26f, 40, 18);
+                }
                 if (k < n - 1)
                 {
+                    // des pas réguliers (un tous les 14 px) entre le bord d'un rond et celui du suivant : trois points seulement
+                    // laissaient un chemin troué sur la Partie courte, et des points cachés sous les ronds sur la complète
                     Vector2 q = Vector2.Lerp(a, b, (k + 1) / (float)(n - 1));
-                    for (int s = 1; s <= 3; s++)
+                    Vector2 dir = (q - p).normalized;
+                    Vector2 p0 = p + dir * 21f, p1 = q - dir * 21f;
+                    float len = Vector2.Distance(p0, p1);
+                    int steps = Mathf.Max(1, Mathf.RoundToInt(len / 14f));
+                    for (int s = 0; s <= steps; s++)
                     {
-                        Vector2 m = Vector2.Lerp(p, q, s / 4f);
+                        if (len < 6f && s > 0) break;
+                        Vector2 m = len < 6f ? (p0 + p1) * 0.5f : Vector2.Lerp(p0, p1, s / (float)steps);
                         Image dot = Img(pic, null, "Pas"); dot.color = UiKit.Ink;
                         Local(dot.rectTransform, m.x, m.y, 4, 4);
                     }
