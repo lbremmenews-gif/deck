@@ -157,6 +157,7 @@ namespace Deck.UI
             SyncFootCards();
             BuildSnail(host); // l'escargot des marges sur l'horizon de la page de gauche (TitleMenu.Snail.cs)
             BuildFly(host);   // la mouche qui tourne autour de l'œil quand la souris dort (TitleMenu.Fly.cs)
+            BuildTear(host); // l'œil pleure quand QUITTER est choisi (TitleMenu.Tear.cs)
             BuildHotelSign(host); // le E de l'enseigne HOTEL qui se rallume en grésillant (TitleMenu.HotelSign.cs)
         }
 
@@ -978,6 +979,7 @@ namespace Deck.UI
                 }
                 TickSnail(pm, click);
                 TickHotelSign(pm, click);
+                TickTear();
             }
             foreach (var f in _flips)
                 if (f.mat != null) f.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(Time.time, -1f, f.idle));
