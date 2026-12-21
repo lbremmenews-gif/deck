@@ -1,0 +1,5 @@
+﻿tr : [CLIC] fin (lots TR) : 52 OK, 0 échecs ; exceptions 0
+fi : [CLIC] fin (lots FI) : 14 OK, 0 échecs ; exceptions 0
+w : [CLIC] fin (lots W) : 10 OK, 0 échecs ; exceptions 0
+po : [CLIC] fin (lots PO) : 12 OK, 0 échecs ; exceptions 0
+complet : [CLIC] ÉCHEC  lot T : autant de cartes d'anges à l'écran que d'anges vivants (16 pour 3) / [CLIC] fin : 431 OK, 1 échecs ; exceptions 0
