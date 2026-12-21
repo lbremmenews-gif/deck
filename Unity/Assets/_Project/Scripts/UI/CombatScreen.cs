@@ -363,6 +363,9 @@ namespace Deck.UI
             _energyT.textWrappingMode = TextWrappingModes.NoWrap;
             _energyT.margin = Vector4.zero;
             DebugEnergyText = _energyT;
+            // confort (21 décembre, « des infobulles partout ») : le soleil, la pioche et la défausse s'expliquent au survol
+            orb.raycastTarget = true;
+            TipOnText(orb.rectTransform, "Énergie", "Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.");
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
             Place(draw.rectTransform, 62, 1008, 72, 88);
@@ -371,6 +374,7 @@ namespace Deck.UI
             _drawT = Txt(dn.transform, "", 17, UiKit.Ink, true);
             UiKit.Stretch(_drawT.rectTransform);
             MakeClickable(draw, () => ShowPile(0));
+            TipOn(draw.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Pioche" + (_drawT != null && _drawT.text.Length > 0 ? " : " + _drawT.text : ""), text = "Les cartes qui te restent à piocher. Au début de ton tour, tu en prends 5. Clic : les voir.", classId = "" } }, false);
             _pioLabel = Txt(_hud, "", 1, UiKit.Ink);
             _pioLabel.gameObject.SetActive(false);
 
@@ -381,6 +385,7 @@ namespace Deck.UI
             _discardT = Txt(dd.transform, "", 17, UiKit.Ink, true);
             UiKit.Stretch(_discardT.rectTransform);
             MakeClickable(disc, () => ShowPile(1));
+            TipOn(disc.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Défausse" + (_discardT != null && _discardT.text.Length > 0 ? " : " + _discardT.text : ""), text = "Tes cartes jouées, et celles de ta main à la fin du tour. Quand la pioche est vide, la défausse est mélangée et devient la pioche. Clic : la voir.", classId = "" } }, false);
             _defLabel = Txt(_hud, "", 1, UiKit.Ink);
             _defLabel.gameObject.SetActive(false);
 
