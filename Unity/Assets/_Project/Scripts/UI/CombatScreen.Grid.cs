@@ -1279,7 +1279,7 @@ namespace Deck.UI
                     ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une fois par étage.")
                     : ball
                     ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois dans cette partie.")
-                    : (c.used ? " Tu l'as déjà fait." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois dans la partie.");
+                    : (c.used ? " Tu l'as déjà fait." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois.");
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
