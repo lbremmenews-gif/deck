@@ -31,7 +31,7 @@ namespace Deck.UI
             {
                 case 1: l = deck.OrderBy(c => c.cost < 0 ? 99 : c.cost).ThenBy(c => c.name ?? "", System.StringComparer.CurrentCulture).ToList(); break;
                 case 2: l = deck.OrderBy(c => c.name ?? "", System.StringComparer.CurrentCulture).ToList(); break;
-                default: l = deck.ToList(); break;
+                default: l = deck.OrderBy(c => c.index).ToList(); break; // revue PC 39 : par la place dans le deck, pas l'ordre de la liste reçue
             }
             DebugDeckShownCosts = l.Select(c => c.cost < 0 ? 99 : c.cost).ToList();
             return l;
