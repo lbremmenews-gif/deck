@@ -1,0 +1,4 @@
+b95a521 : 1-greybox exit=0 errorCS=0 ; 2-netscene exit=0 errorCS=0 ; 3-windows exit=0 errorCS=0
+1f6ebb3 + sonde : 0 / 0 / 0 erreur CS
+1f6ebb3 propre : 1-greybox exit=0 errorCS=0 ; 2-netscene exit=0 errorCS=0 ; 3-windows exit=0 errorCS=0
+Lots : TR 52 OK 0 échec ; FI 14 OK 0 échec ; W 10 OK 0 échec ; 0 exception

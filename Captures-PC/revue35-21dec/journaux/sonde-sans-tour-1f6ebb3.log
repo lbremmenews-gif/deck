@@ -1,0 +1,22 @@
+[R35] -deck-tour : False, TurnBannerForce False
+[R35] combat 1 pas 0 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 (« −8 PV ») ; jeu : total 8, texte « −8 PV » OK
+[R35] combat 1 pas 0 : texte « <color=#a8321f>−8 PV</color> », boîte x 626–866, y 282–312, encre x 710–782, y 285–310
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 630–862, y 327–690 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 607–885, y 291–726
+[R35] capture coups_attendus_1_000.png
+[R35] combat 1 pas 4 (tour fini True) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 («  ») ; jeu : total 8, texte «  » OK
+[R35] combat 1 pas 6 (tour fini False) : Chérubin Affamé : attaque_tous 3×2 ; Chérubin Affamé : attaque_tous 3×2 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 14 (« −14 PV ») ; jeu : total 14, texte « −14 PV » OK
+[R35] combat 1 pas 6 : texte « <color=#a8321f>−14 PV</color> », boîte x 626–866, y 282–312, encre x 703–789, y 285–309
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 629–863, y 327–691 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R35] capture coups_attendus_1_006.png
+[R35] combat 1 pas 8 (tour fini False) : Chérubin Affamé : attaque_tous 3×2 ; Chérubin Affamé : attaque_tous 3×2 ; mon armure 0 → attendu 12 (« −12 PV ») ; jeu : total 12, texte « −12 PV » OK
+[R35] combat 1 pas 8 : texte « <color=#a8321f>−12 PV</color> », boîte x 626–866, y 282–312, encre x 703–789, y 285–310
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 630–862, y 327–690 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R35]   TOUCHE « Bord d'Ombre » de ma carte x 607–885, y 303–715
+[R35] capture coups_attendus_1_008.png
+[R35] combat 1 pas 9 (tour fini False) : Chérubin Affamé : attaque_tous 3×2 ; Chérubin Affamé : attaque_tous 3×2 ; mon armure 4 → attendu 12 (« −8 PV ») ; jeu : total 12, texte « −8 PV » OK
+[R35] combat 1 pas 10 (tour fini False) : Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R35] combat 1 fini au pas 11
+[R35] court : combat True, bandeaux montrés 0 (tours ), DebugTurnBannerRound 0

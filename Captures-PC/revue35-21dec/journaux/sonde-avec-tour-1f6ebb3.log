@@ -1,0 +1,331 @@
+[R35] -deck-tour : True, TurnBannerForce True
+[R35] premier combat atteint : True
+[R35] soleil debut : icône x 83–243, y 810–970 ; 1 bulle(s), « Énergie »
+[R35]   bulle x 259–577, y 810–999 : à droite du soleil True (écart 16 px) ; dans l'écran True (marges g 259, d 1343, h 810, b 81)
+[R35]   main (5 cartes) : touche OUI x 419–645, y 923–1259, la plus proche à -76 px
+[R35]   héros LE RAT (allié) x 51–225, y 421–691 : libre, à 119 px
+[R35]   héros LE CRAPAUD (allié) x 240–412, y 421–690 : libre, à 120 px
+[R35]   héros LE SERPENT (allié) x 428–600, y 421–690 : libre, à 120 px
+[R35]   héros LE HIBOU  (TOI) (moi) x 629–863, y 327–691 : libre, à 119 px
+[R35] capture survol_soleil_debut.png
+[R35] menu Échap joueur (DebugBar False) : 37 boutons
+[R35]   « ? » x -200–2120, y -200–1280
+[R35]   « ? » x 910–1010, y 140–196
+[R35]   « − » x 874–926, y 296–344
+[R35]   « + » x 1224–1276, y 296–344
+[R35]   « ? » x 940–960, y 305–335
+[R35]   « ? » x 966–986, y 305–335
+[R35]   « ? » x 992–1012, y 305–335
+[R35]   « ? » x 1018–1038, y 305–335
+[R35]   « ? » x 1044–1064, y 305–335
+[R35]   « ? » x 1070–1090, y 305–335
+[R35]   « ? » x 1096–1116, y 305–335
+[R35]   « ? » x 1122–1142, y 305–335
+[R35]   « ? » x 1148–1168, y 305–335
+[R35]   « ? » x 1174–1194, y 305–335
+[R35]   « − » x 874–926, y 400–448
+[R35]   « + » x 1224–1276, y 400–448
+[R35]   « ? » x 940–960, y 409–439
+[R35]   « ? » x 966–986, y 409–439
+[R35]   « ? » x 992–1012, y 409–439
+[R35]   « ? » x 1018–1038, y 409–439
+[R35]   « ? » x 1044–1064, y 409–439
+[R35]   « ? » x 1070–1090, y 409–439
+[R35]   « ? » x 1096–1116, y 409–439
+[R35]   « ? » x 1122–1142, y 409–439
+[R35]   « ? » x 1148–1168, y 409–439
+[R35]   « ? » x 1174–1194, y 409–439
+[R35]   « JAMAIS » x 845–975, y 503–553
+[R35]   « PARFOIS » x 985–1115, y 503–553
+[R35]   « SOUVENT » x 1125–1255, y 503–553
+[R35]   « OUI » x 910–1000, y 565–615
+[R35]   « NON » x 1005–1095, y 565–615
+[R35]   « TOUT REDIRE » x 1105–1275, y 565–615
+[R35]   « RÈGLES » x 728–948, y 635–705
+[R35]   « COLLECTION » x 972–1192, y 635–705
+[R35]   « NOUVELLE PARTIE » x 770–1150, y 727–797
+[R35]   « QUITTER LE JEU » x 770–1150, y 851–921
+[R35]   « FERMER » x 860–1060, y 934–998
+[R35]   écart « ? » → « ? » : -1140 px
+[R35]   écart « ? » → « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » : 100 px
+[R35]   écart « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » → « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » : 56 px
+[R35]   écart « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » → « JAMAIS / PARFOIS / SOUVENT » : 55 px
+[R35]   écart « JAMAIS / PARFOIS / SOUVENT » → « OUI / NON / TOUT REDIRE » : 12 px
+[R35]   écart « OUI / NON / TOUT REDIRE » → « RÈGLES / COLLECTION » : 20 px
+[R35]   écart « RÈGLES / COLLECTION » → « NOUVELLE PARTIE » : 22 px
+[R35]   écart « NOUVELLE PARTIE » → « QUITTER LE JEU » : 54 px
+[R35]   écart « QUITTER LE JEU » → « FERMER » : 13 px
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « − »
+[R35]   CHEVAUCHEMENT « ? » / « + »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « − »
+[R35]   CHEVAUCHEMENT « ? » / « + »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « JAMAIS »
+[R35]   CHEVAUCHEMENT « ? » / « PARFOIS »
+[R35]   CHEVAUCHEMENT « ? » / « SOUVENT »
+[R35]   CHEVAUCHEMENT « ? » / « OUI »
+[R35]   CHEVAUCHEMENT « ? » / « NON »
+[R35]   CHEVAUCHEMENT « ? » / « TOUT REDIRE »
+[R35]   CHEVAUCHEMENT « ? » / « RÈGLES »
+[R35]   CHEVAUCHEMENT « ? » / « COLLECTION »
+[R35]   CHEVAUCHEMENT « ? » / « NOUVELLE PARTIE »
+[R35]   CHEVAUCHEMENT « ? » / « QUITTER LE JEU »
+[R35]   CHEVAUCHEMENT « ? » / « FERMER »
+[R35]   texte « Ne pas déranger » x 841–1079, y 184–244
+[R35]   texte « le monde attend dehors » x 852–1068, y 234–254
+[R35]   texte « MUSIQUE » x 683–797, y 308–332
+[R35]   texte « BRUITAGES » x 672–808, y 412–436
+[R35]   texte « LE LECTEUR » x 667–813, y 516–540
+[R35]   texte « CONSEILS DE SALEM » x 636–884, y 578–602
+[R35]   boutons qui se touchent : 36
+[R35] capture menu_echap_joueur.png
+[R35] menu Échap f1 (DebugBar True) : 38 boutons
+[R35]   « ? » x -200–2120, y -200–1280
+[R35]   « ? » x 910–1010, y 140–196
+[R35]   « − » x 874–926, y 296–344
+[R35]   « + » x 1224–1276, y 296–344
+[R35]   « ? » x 940–960, y 305–335
+[R35]   « ? » x 966–986, y 305–335
+[R35]   « ? » x 992–1012, y 305–335
+[R35]   « ? » x 1018–1038, y 305–335
+[R35]   « ? » x 1044–1064, y 305–335
+[R35]   « ? » x 1070–1090, y 305–335
+[R35]   « ? » x 1096–1116, y 305–335
+[R35]   « ? » x 1122–1142, y 305–335
+[R35]   « ? » x 1148–1168, y 305–335
+[R35]   « ? » x 1174–1194, y 305–335
+[R35]   « − » x 874–926, y 400–448
+[R35]   « + » x 1224–1276, y 400–448
+[R35]   « ? » x 940–960, y 409–439
+[R35]   « ? » x 966–986, y 409–439
+[R35]   « ? » x 992–1012, y 409–439
+[R35]   « ? » x 1018–1038, y 409–439
+[R35]   « ? » x 1044–1064, y 409–439
+[R35]   « ? » x 1070–1090, y 409–439
+[R35]   « ? » x 1096–1116, y 409–439
+[R35]   « ? » x 1122–1142, y 409–439
+[R35]   « ? » x 1148–1168, y 409–439
+[R35]   « ? » x 1174–1194, y 409–439
+[R35]   « JAMAIS » x 845–975, y 503–553
+[R35]   « PARFOIS » x 985–1115, y 503–553
+[R35]   « SOUVENT » x 1125–1255, y 503–553
+[R35]   « OUI » x 910–1000, y 565–615
+[R35]   « NON » x 1005–1095, y 565–615
+[R35]   « TOUT REDIRE » x 1105–1275, y 565–615
+[R35]   « RÈGLES » x 728–948, y 623–693
+[R35]   « COLLECTION » x 972–1192, y 623–693
+[R35]   « NOUVELLE PARTIE » x 770–1150, y 699–769
+[R35]   « ROBOTS : OUI » x 770–1150, y 775–845
+[R35]   « QUITTER LE JEU » x 770–1150, y 851–921
+[R35]   « FERMER » x 860–1060, y 934–998
+[R35]   écart « ? » → « ? » : -1140 px
+[R35]   écart « ? » → « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » : 100 px
+[R35]   écart « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » → « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » : 56 px
+[R35]   écart « − / + / ? / ? / ? / ? / ? / ? / ? / ? / ? / ? » → « JAMAIS / PARFOIS / SOUVENT » : 55 px
+[R35]   écart « JAMAIS / PARFOIS / SOUVENT » → « OUI / NON / TOUT REDIRE » : 12 px
+[R35]   écart « OUI / NON / TOUT REDIRE » → « RÈGLES / COLLECTION » : 8 px
+[R35]   écart « RÈGLES / COLLECTION » → « NOUVELLE PARTIE » : 6 px
+[R35]   écart « NOUVELLE PARTIE » → « ROBOTS : OUI » : 6 px
+[R35]   écart « ROBOTS : OUI » → « QUITTER LE JEU » : 6 px
+[R35]   écart « QUITTER LE JEU » → « FERMER » : 13 px
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « − »
+[R35]   CHEVAUCHEMENT « ? » / « + »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « − »
+[R35]   CHEVAUCHEMENT « ? » / « + »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « ? »
+[R35]   CHEVAUCHEMENT « ? » / « JAMAIS »
+[R35]   CHEVAUCHEMENT « ? » / « PARFOIS »
+[R35]   CHEVAUCHEMENT « ? » / « SOUVENT »
+[R35]   CHEVAUCHEMENT « ? » / « OUI »
+[R35]   CHEVAUCHEMENT « ? » / « NON »
+[R35]   CHEVAUCHEMENT « ? » / « TOUT REDIRE »
+[R35]   CHEVAUCHEMENT « ? » / « RÈGLES »
+[R35]   CHEVAUCHEMENT « ? » / « COLLECTION »
+[R35]   CHEVAUCHEMENT « ? » / « NOUVELLE PARTIE »
+[R35]   CHEVAUCHEMENT « ? » / « ROBOTS : OUI »
+[R35]   CHEVAUCHEMENT « ? » / « QUITTER LE JEU »
+[R35]   CHEVAUCHEMENT « ? » / « FERMER »
+[R35]   texte « Ne pas déranger » x 841–1079, y 184–244
+[R35]   texte « le monde attend dehors » x 852–1068, y 234–254
+[R35]   texte « MUSIQUE » x 683–797, y 308–332
+[R35]   texte « BRUITAGES » x 672–808, y 412–436
+[R35]   texte « LE LECTEUR » x 667–813, y 516–540
+[R35]   texte « CONSEILS DE SALEM » x 636–884, y 578–602
+[R35]   boutons qui se touchent : 37
+[R35] capture menu_echap_f1.png
+[R35] texte au-dessus de ma carte : « <color=#a8321f>−8 PV</color> »
+[R35] capture montee_repos.png
+[R35] montée corde : au repos corps x 630–862, y 327–690, encre x 710–782, y 285–310, écart 18 px
+[R35]   au plus haut (montée 40 px) : corps x 630–862, y 287–650, encre x 710–782, y 245–270, écart 18 px
+[R35] montée corde : texte « <color=#a8321f>−8 PV</color> », boîte x 626–866, y 242–272, encre x 710–782, y 245–270
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 630–862, y 287–650 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 607–885, y 251–686
+[R35]   montée corde : 708 images, montée max 40 px (à 0,33 s), écart texte → corps de 18 à 18 px, texte → halo de surbrillance ≥ 6 px, images où ça touche : 0
+[R35] montée halo : au repos corps x 629–863, y 327–691, encre x 710–782, y 284–309, écart 18 px
+[R35]   au plus haut (montée 7 px) : corps x 627–865, y 319–689, encre x 710–782, y 277–302, écart 18 px
+[R35] montée halo : texte « <color=#a8321f>−8 PV</color> », boîte x 626–866, y 274–304, encre x 710–782, y 277–302
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 627–865, y 319–689 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 603–889, y 282–726
+[R35]   montée halo : 920 images, montée max 14 px (à 0,50 s), écart texte → corps de 18 à 18 px, texte → halo de surbrillance ≥ 5 px, images où ça touche : 0
+[R35] survol de « <color=#a8321f>−8 PV</color> » : 1 bulle(s), « Coups attendus » : Les coups annoncés qui te visent ou visent toute la table : 8. Tu perdrais 8 PV si rien ne change.
+[R35]   bulle x 587–905, y 322–488 ; dans l'écran True ; touche le texte False ; touche ma carte True
+[R35] capture survol_coups_attendus.png
+[R35] combat 1 pas 0 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 8 (« −8 PV ») ; jeu : total 8, texte « −8 PV » OK
+[R35] combat 1 pas 0 : texte « <color=#a8321f>−8 PV</color> », boîte x 626–866, y 282–312, encre x 710–782, y 285–309
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 629–863, y 327–691 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R35] capture coups_attendus_1_000.png
+[R35] combat 1 pas 3 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 5 → attendu 8 (« −3 PV ») ; jeu : total 8, texte « −3 PV » OK
+[R35] combat 1 pas 3 : texte « <color=#a8321f>−3 PV</color> », boîte x 626–866, y 275–305, encre x 710–782, y 277–302
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 624–868, y 320–698 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 600–892, y 282–735
+[R35]   TOUCHE « Trait pretre » (Effets) x 520–972, y 283–734
+[R35] capture coups_attendus_1_003.png
+[R35] combat 1 pas 4 (tour fini True) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 3 ; Choriste : attaque_tous 2 ; mon armure 5 → attendu 8 («  ») ; jeu : total 8, texte «  » OK
+[R35] bandeau montré : « Tour 2 », DebugTurnBannerRound 2, tour de la vue 2 OK
+[R35] combat 1 pas 7 (tour fini False) : Chérubin Affamé : attaque_tous 1×2 ; Chérubin Affamé : attaque_tous 3×2 ; Choriste : attaque_tous 2 ; mon armure 0 → attendu 10 (« −10 PV ») ; jeu : total 10, texte « −10 PV » OK
+[R35] combat 1 pas 7 : texte « <color=#a8321f>−10 PV</color> », boîte x 626–866, y 282–312, encre x 703–789, y 285–309
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 629–863, y 327–691 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R35]   TOUCHE « Trait pretre » (Effets) x 529–964, y 291–726
+[R35] bandeau à 0,4 s : encre x 889–1031, y 418–506, trait x 865–1055, y 499–509, alpha 1,00, échelle 1,00
+[R35]   carte LE RAT à 641 px
+[R35]   carte LE CRAPAUD à 452 px
+[R35]   carte LE SERPENT à 264 px
+[R35]   carte LE HIBOU  (TOI) à 2 px
+[R35]   carte CHÉRUBIN AFFAMÉ à 114 px
+[R35]   bulle de CHÉRUBIN AFFAMÉ à 112 px
+[R35]   carte CHÉRUBIN AFFAMÉ à 348 px
+[R35]   bulle de CHÉRUBIN AFFAMÉ à 346 px
+[R35]   carte CHORISTE à 582 px
+[R35]   bulle de CHORISTE à 615 px
+[R35]   coups attendus « <color=#a8321f>−10 PV</color> » à 108 px
+[R35]   main : la plus proche à 372 px ; choses touchées : 0
+[R35]   clic au milieu du bandeau (écran 960, 618) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R35] capture coups_attendus_1_007.png
+[R35] combat 1 pas 8 (tour fini False) : Chérubin Affamé : attaque_tous 1×2 ; Chérubin Affamé : attaque_tous 3×2 ; mon armure 0 → attendu 8 (« −8 PV ») ; jeu : total 8, texte « −8 PV » OK
+[R35] bandeau parti après 1,23 s
+[R35] combat 1 pas 9 (tour fini False) : Chérubin Affamé : attaque_tous 1×2 ; Chérubin Affamé : attaque_tous 2×2 ; mon armure 0 → attendu 6 (« −6 PV ») ; jeu : total 6, texte « −6 PV » OK
+[R35] combat 1 pas 10 (tour fini False) : Chérubin Affamé : attaque_tous 1×2 ; Chérubin Affamé : attaque_tous 2×2 ; mon armure 5 → attendu 6 (« −1 PV ») ; jeu : total 6, texte « −1 PV » OK
+[R35] combat 1 pas 11 (tour fini True) : Chérubin Affamé : attaque_tous 1×2 ; Chérubin Affamé : attaque_tous 2×2 ; mon armure 5 → attendu 6 («  ») ; jeu : total 6, texte «  » OK
+[R35] bandeau montré : « Tour 3 », DebugTurnBannerRound 3, tour de la vue 3 OK
+[R35] combat 1 pas 12 (tour fini False) : Chérubin Affamé : armure 16 ; Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R35] bandeau à 0,4 s : encre x 890–1030, y 418–506, trait x 865–1055, y 499–509, alpha 1,00, échelle 1,00
+[R35]   carte LE RAT à 640 px
+[R35]   carte LE CRAPAUD à 452 px
+[R35]   carte LE SERPENT à 264 px
+[R35]   carte LE HIBOU  (TOI) à 3 px
+[R35]   carte CHÉRUBIN AFFAMÉ à 115 px
+[R35]   bulle de CHÉRUBIN AFFAMÉ à 133 px
+[R35]   carte CHÉRUBIN AFFAMÉ à 348 px
+[R35]   bulle de CHÉRUBIN AFFAMÉ à 367 px
+[R35]   coups attendus : pas affichés
+[R35]   main : la plus proche à 364 px ; choses touchées : 0
+[R35]   clic au milieu du bandeau (écran 960, 618) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R35] bandeau parti après 1,24 s
+[R35] combat 1 pas 15 (tour fini True) : Chérubin Affamé : armure 16 ; Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R35] bandeau montré : « Tour 4 », DebugTurnBannerRound 4, tour de la vue 4 OK
+[R35] combat 1 pas 17 (tour fini False) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 7 ; mon armure 0 → attendu 10 (« −10 PV ») ; jeu : total 10, texte « −10 PV » OK
+[R35] bandeau à 0,4 s : encre x 889–1031, y 418–506, trait x 865–1055, y 499–509, alpha 1,00, échelle 1,00
+[R35]   carte LE RAT à 617 px
+[R35]   carte LE CRAPAUD à 453 px
+[R35]   carte LE SERPENT à 265 px
+[R35]   carte LE HIBOU  (TOI) à 2 px
+[R35]   carte CHÉRUBIN AFFAMÉ à 111 px
+[R35]   bulle de CHÉRUBIN AFFAMÉ à 147 px
+[R35]   carte CHÉRUBIN AFFAMÉ à 357 px
+[R35]   bulle de CHÉRUBIN AFFAMÉ à 381 px
+[R35]   coups attendus « <color=#a8321f>−10 PV</color> » à 109 px
+[R35]   main : la plus proche à 351 px ; choses touchées : 0
+[R35]   clic au milieu du bandeau (écran 968, 616) : 0 cible(s) [] ; le bandeau prend le clic : False
+[R35] bandeau parti après 1,28 s
+[R35] combat 1 pas 21 (tour fini True) : Chérubin Affamé : attaque_tous 3 ; Chérubin Affamé : attaque_tous 7 ; mon armure 0 → attendu 10 («  ») ; jeu : total 10, texte «  » OK
+[R35] bandeau montré : « Tour 5 », DebugTurnBannerRound 5, tour de la vue 5 OK
+[R35] combat 1 pas 22 (tour fini False) : Chérubin Affamé : attaque_tous 7×2 ; mon armure 0 → attendu 14 (« −14 PV ») ; jeu : total 14, texte « −14 PV » OK
+[R35] bandeau parti après 0,45 s
+[R35] combat 1 fini au pas 23
+[R35] soleil combat2 : icône x 83–243, y 810–970 ; 1 bulle(s), « Énergie »
+[R35]   bulle x 259–577, y 810–999 : à droite du soleil True (écart 16 px) ; dans l'écran True (marges g 259, d 1343, h 810, b 81)
+[R35]   main (5 cartes) : touche OUI x 420–644, y 924–1259, la plus proche à -75 px
+[R35]   héros LE RAT (allié) x 65–246, y 415–696 : libre, à 114 px
+[R35]   héros LE CRAPAUD (allié) x 239–413, y 421–691 : libre, à 119 px
+[R35]   héros LE SERPENT (allié) x 427–601, y 421–690 : libre, à 120 px
+[R35]   héros LE HIBOU  (TOI) (moi) x 629–863, y 327–691 : libre, à 119 px
+[R35] capture survol_soleil_combat2.png
+[R35] combat 2 pas 0 (tour fini False) : Chérubin Affamé : attaque_tous 4 ; Chérubin Affamé : attaque_tous 4 ; Choriste : attaque_tous 3 ; mon armure 0 → attendu 11 (« −11 PV ») ; jeu : total 11, texte « −11 PV » OK
+[R35] combat 2 pas 2 (tour fini False) : Chérubin Affamé : attaque_tous 4 ; Chérubin Affamé : attaque_tous 4 ; Choriste : attaque_tous 3 ; mon armure 8 → attendu 11 (« −3 PV ») ; jeu : total 11, texte « −3 PV » OK
+[R35] combat 2 pas 4 (tour fini True) : Chérubin Affamé : attaque_tous 4 ; Chérubin Affamé : attaque_tous 4 ; Choriste : attaque_tous 3 ; mon armure 8 → attendu 11 («  ») ; jeu : total 11, texte «  » OK
+[R35] bandeau montré : « Tour 2 », DebugTurnBannerRound 2, tour de la vue 2 OK
+[R35] combat 2 pas 6 (tour fini False) : Chérubin Affamé : attaque_tous 4×2 ; Chérubin Affamé : attaque_tous 4×2 ; Choriste : attaque_tous 3 ; mon armure 0 → attendu 19 (« −19 PV ») ; jeu : total 19, texte « −19 PV » OK
+[R35] combat 2 pas 7 (tour fini False) : Chérubin Affamé : attaque_tous 0×2 ; Chérubin Affamé : attaque_tous 4×2 ; Choriste : attaque_tous 3 ; mon armure 0 → attendu 11 (« −11 PV ») ; jeu : total 11, texte « −11 PV » OK
+[R35] bandeau encore là après 1,3 s (ÉCART)
+[R35] bandeau parti après 1,35 s
+[R35] combat 2 pas 10 (tour fini False) : Chérubin Affamé : attaque_tous 0×2 ; Chérubin Affamé : attaque_tous 3×2 ; Choriste : attaque_tous 3 ; mon armure 0 → attendu 9 (« −9 PV ») ; jeu : total 9, texte « −9 PV » OK
+[R35] combat 2 pas 11 (tour fini True) : Chérubin Affamé : attaque_tous 0×2 ; Chérubin Affamé : attaque_tous 3×2 ; Choriste : attaque_tous 3 ; mon armure 0 → attendu 9 («  ») ; jeu : total 9, texte «  » OK
+[R35] bandeau montré : « Tour 3 », DebugTurnBannerRound 3, tour de la vue 3 OK
+[R35] combat 2 pas 13 (tour fini False) : Chérubin Affamé : armure 16 ; Chérubin Affamé : armure 16 ; Choriste : armure 10 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R35] combat 2 pas 14 (tour fini False) : Chérubin Affamé : armure 16 ; Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R35] bandeau encore là après 1,3 s (ÉCART)
+[R35] bandeau parti après 1,40 s
+[R35] combat 2 pas 17 (tour fini True) : Chérubin Affamé : armure 16 ; mon armure 0 → attendu 0 («  ») ; jeu : total 0, texte «  » OK
+[R35] bandeau montré : « Tour 4 », DebugTurnBannerRound 4, tour de la vue 4 OK
+[R35] combat 2 pas 18 (tour fini False) : Chérubin Affamé : attaque_tous 6 ; mon armure 0 → attendu 6 (« −6 PV ») ; jeu : total 6, texte « −6 PV » OK
+[R35] bandeau parti après 0,42 s
+[R35] combat 2 fini au pas 19
+[R35] bilan coups : 42 contrôles, écarts 0
+[R35] recherche du « ? » seul : True (main), évaluations pendant la Main 46
+[R35] bandeau montré : « Tour 2 », DebugTurnBannerRound 2, tour de la vue 2 OK
+[R35] bandeau encore là après 1,3 s (ÉCART)
+[R35] bandeau parti après 1,58 s
+[R35] « ? » seul (main, « La Main de Dieu ») : La Main de Dieu : inconnu 0 ; mon armure 0 → attendu « ? », total 0 ; jeu : total 0, texte « ? » OK
+[R35] « ? » seul main_de_dieu : texte « ? », boîte x 626–866, y 282–312, encre x 740–752, y 285–310
+[R35]   ma carte (LE HIBOU  (TOI)) corps x 630–862, y 327–690 : bas du texte → haut du corps 18 px, bas de la boîte → haut du corps 15 px
+[R35]   TOUCHE « Carte » de ma carte x 606–886, y 291–727
+[R35]   TOUCHE « Trait pretre » (Effets) x 529–964, y 291–726
+[R35] capture point_d_interrogation_main_de_dieu.png
+[R35] survol de « ? » : 1 bulle(s), « Coups attendus » : On ne sait pas encore ce qui va te frapper : une intention est cachée.
+[R35]   bulle x 587–905, y 322–466 ; dans l'écran True ; touche le texte False ; touche ma carte True
+[R35] capture point_d_interrogation_main_de_dieu_survol.png
+[R35] bandeau : montré 8 fois (tours 2, 3, 4, 5, 2, 3, 4, 2), écarts de numéro 0, resté plus de 1,3 s 3
+[R35] Main de Dieu vue True, « ? » seul avec elle True, ailleurs False
+[R35] fin de la sonde
