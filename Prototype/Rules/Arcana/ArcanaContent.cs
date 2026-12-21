@@ -92,7 +92,7 @@ namespace Deck.Rules.Arcana
         {
             ArcanaCard b = Card(c, Rat, Rarity.Jeton, "babioles", "babiole", "Babiole", 0, A, Aim.Enemy, "{0} dégâts. Mue.", Dmg(4));
             b.Exhaust = true;
-            ArcanaCard ep = Card(c, Crapaud, Rarity.Jeton, "forge", "epee", "L'Épée", 2, A, Aim.Enemy, "Veille. {0} dégâts.", DmgS(8, Scale.Forge, 1));
+            ArcanaCard ep = Card(c, Crapaud, Rarity.Jeton, "forge", "epee", "L'Épée", 2, A, Aim.Enemy, "Veille. {0} dégâts.", DmgS(c.Balance.SwordDamage, Scale.Forge, 1));
             ep.Retain = true;
             // « La Cuirasse » : elle arrive dans la main à la Forge maximale (Balance.CuirasseForge), une fois par combat (demande de Loïc du
             // 13 décembre : « une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte »).
@@ -120,7 +120,9 @@ namespace Deck.Rules.Arcana
             const string K = Crapaud;
             // Jeu de départ : 5 attaques simples, 5 armures simples.
             Card(c, K, D, "base", "langue", "Coup de Langue", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(6));
-            Card(c, K, D, "base", "dos_rond", "Dos Rond", 1, P, Aim.None, "{0} Armure.", Arm(6));
+            // 8 depuis le 21 décembre (6 avant, « trop faible maintenant ») : c'était le héros qui perdait le plus de PV par tour, dans tous ses styles.
+            // Pas 7 : ce serait la même carte que « En Boule » du Chien.
+            Card(c, K, D, "base", "dos_rond", "Dos Rond", 1, P, Aim.None, "{0} Armure.", Arm(8));
 
             // --- Le Rocher : empiler de l'Armure (préparer), puis frapper avec ou la donner (profiter) ---
             Card(c, K, C1, "carapace", "ventre_dur", "Ventre Dur", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(7), Fixed(Draw(1)));
@@ -162,14 +164,15 @@ namespace Deck.Rules.Arcana
             t.Louche = true;
 
             // --- La Forge : Forger (préparer), puis frapper avec L'Épée (profiter). Une seule épée, qui grossit tout le combat. ---
-            // 18 décembre (Loïc après la bêta 7 : « le Crapaud est trop fort », « il a trop d'armure et de dommage tous les tours ») : la Forge
-            // ne dépasse plus Balance.ForgeMax (20), et elle monte moins vite : Coup d'Enclume et Ventre-Fourneau forgeaient 4, Main sur la
-            // Garde 5, Trempe 3 par tour. Avec le seul bagage, la Forge maximale arrive vers le 5e tour au lieu du 3e.
-            Card(c, K, C1, "forge", "coup_d_enclume", "Coup d'Enclume", 1, A, Aim.Enemy, "{0} dégâts. Forge {1}.", Dmg(6), Forge(3));
-            Card(c, K, PC, "forge", "fourneau", "Ventre-Fourneau", 1, P, Aim.None, "{0} Armure. Forge {1}.", Arm(6), Forge(3));
-            Card(c, K, PC, "forge", "main_sur_la_garde", "Main sur la Garde", 1, P, Aim.None, "L'Épée revient dans ta main. Forge {1}.", F(Op.Recall), Forge(3));
+            // 18 décembre (Loïc après la bêta 7 : « le Crapaud est trop fort ») : la Forge ne dépasse plus Balance.ForgeMax (20), c'est elle qui
+            // grossissait sans fin. 21 décembre (bêta-testeurs : « trop faible maintenant ») : le maximum reste, mais on y arrive plus vite et
+            // L'Épée part de plus haut (Balance.SwordDamage). Les trois cartes du bagage forgent 4 (3 entre les deux), Trempe 3 par tour (2),
+            // et Ventre-Fourneau donne 8 Armure (6), comme Dos Rond.
+            Card(c, K, C1, "forge", "coup_d_enclume", "Coup d'Enclume", 1, A, Aim.Enemy, "{0} dégâts. Forge {1}.", Dmg(6), Forge(4));
+            Card(c, K, PC, "forge", "fourneau", "Ventre-Fourneau", 1, P, Aim.None, "{0} Armure. Forge {1}.", Arm(8), Forge(4));
+            Card(c, K, PC, "forge", "main_sur_la_garde", "Main sur la Garde", 1, P, Aim.None, "L'Épée revient dans ta main. Forge {1}.", F(Op.Recall), Forge(4));
             Power(c, K, PC, "forge", "pas_pesant", "Pas Pesant", 1, "Chaque carte à 2 énergie ou plus te donne {p} Armure.", PassiveKind.HeavyArmor, 5);
-            Power(c, K, R, "forge", "trempe", "Trempe", 1, "Au début de ton tour, Forge {p}.", PassiveKind.TurnForge, 2);
+            Power(c, K, R, "forge", "trempe", "Trempe", 1, "Au début de ton tour, Forge {p}.", PassiveKind.TurnForge, 3);
             Power(c, K, R, "forge", "fil_du_rasoir", "Fil du Rasoir", 1, "Forge 2. L'Épée pose {p} Entailles à chaque coup.", PassiveKind.SwordGash, 2).Effects.Add(Forge(2, true));
             Power(c, K, R, "forge", "grand_moulinet", "Grand Moulinet", 2, "Forge 3. L'Épée frappe TOUS les anges.", PassiveKind.SwordAoe, 1, true).Effects.Add(Forge(3, true));
             Power(c, K, L, "forge", "lame_jumelle", "Lame Jumelle", 2, "Forge 4. L'Épée est jouée deux fois.", PassiveKind.SwordTwice, 1, true).Effects.Add(Forge(4, true));

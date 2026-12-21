@@ -3,6 +3,14 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé le 21 décembre au soir, après la bêta n° 9 (les bêta-testeurs : « le Crapaud trop faible maintenant ») :
+
+- **Ce que les robots mesurent** : depuis que les anges frappent 45 % plus fort, le Crapaud est le héros qui perd le plus de PV par tour (2,63, contre 2,2 à 2,35 pour les autres), et son style Forge fait 19 dégâts par tour, contre 24 à 26 pour le Rat et le Serpent. L'Épée (2 énergie, 8 dégâts) valait moins que deux Coups de Langue tant que la Forge n'avait pas atteint 5.
+- **L'Épée part de 12 dégâts** (8 avant, `Balance.SwordDamage`) : 32 à la Forge maximale. **Le maximum reste à 20** : les dégâts ne grossissent toujours pas sans fin.
+- **La Forge monte plus vite** : Coup d'Enclume, Ventre-Fourneau et Main sur la Garde forgent 4 (3 avant), Trempe 3 par tour (2 avant). La Forge maximale demande cinq cartes au lieu de sept.
+- **Plus d'Armure** : Dos Rond 8 (6 avant, pour tous les styles du Crapaud ; pas 7, ce serait la même carte que « En Boule » du Chien), Ventre-Fourneau 8 (6 avant), La Cuirasse 15 par tour (10 avant, `Balance.CuirassePercent` 75).
+- **Après** (4 séries de 200 parties) : la Forge fait 22 dégâts par tour au lieu de 19, de 21 à 25 du premier au dernier tour, avec 8 à 16 Armure (jusqu'à 115 avant le 18 décembre) ; le Crapaud perd 2,49 PV par tour. Les anges n'ont pas bougé, et la table des robots gagne autant qu'avant (5 %).
+
 Ce qui a changé le 18 décembre au soir, après la bêta n° 7 (Loïc : « le Crapaud est trop fort », « il a trop d'armure et de dommage tous les tours », « c'est vraiment la Forge qui forge trop ») :
 
 - **Ce que les robots mesurent** (`CLASSES=1 dotnet run -c Release --project Prototype/Sim -- cartejeu 600`, fichier `Sim/ClassStats.cs`) : la Forge était le seul style dont les dégâts montent pendant le combat. Tours 1 à 3 : 22 dégâts par tour ; tours 10 à 13 : 45. L'Armure du Crapaud forgeron suivait : 9 par tour au début, 50 aux tours 10 à 13, 84 ensuite (la Cuirasse donnait autant d'Armure que la Forge, sans plafond), soit trois à quatre fois l'Armure des autres héros. Les autres styles restent plats ou baissent.
@@ -209,7 +217,7 @@ Demandes de Loïc du 8 décembre : « on n'a pas le temps de faire un deck sympa
 
 | Classe | Attaque (x5) | Armure (x5) |
 |---|---|---|
-| Crapaud | Coup de Langue : 5 dégâts, 2 Armure | Dos Rond : 6 Armure |
+| Crapaud | Coup de Langue : 5 dégâts, 2 Armure | Dos Rond : 8 Armure |
 | Rat | Pickpocket : 3 dégâts, 2 fois | Esquive : 4 Armure, pioche 1 |
 | Hibou | Coup d'Aile : 6 dégâts | Aile Repliée : un héros gagne 5 Armure |
 | Serpent | Coup de Croc : 7 dégâts | Écailles : 5 Armure, 3 de plus s'il a Mué une carte ce tour |
@@ -283,7 +291,7 @@ Chaque classe a 10 gestes (cartes de départ, toutes propres à la classe : plus
 - **Carapace** : empiler de l'Armure, puis frapper avec. Écrasement et Séisme font des dégâts égaux à son Armure. Double Peau la double. Carapace Éternelle la garde entière. Marée fait mal à chaque fois qu'il se protège.
 - **Entaille** : ses Entailles ajoutent des dégâts à chaque coup, de n'importe qui. Rouleau et Démembrement les encaissent lui-même.
 - **Riposte** : Provocation lui fait encaisser les coups à la place d'un allié, Verrues et Gonflement blessent ceux qui le frappent.
-- **Forge** (nouveau) : il n'a qu'une seule épée, le jeton L'Épée (2 énergie, Veille, 8 dégâts). Chaque « Forge N » lui ajoute N dégâts pour tout le combat, et crée l'épée s'il ne l'a pas. Fil du Rasoir lui fait poser des Entailles, Grand Moulinet la fait frapper tout le monde, Lame Jumelle la joue deux fois, L'Épée dans le Nénuphar (Mythique) la rend gratuite. **La Cuirasse** (13 décembre) : la première fois dans un combat que sa Forge atteint 20, la Forge où sa carte de héros le montre en cuirasse, le jeton La Cuirasse arrive dans sa main (Pouvoir, 1 énergie : « À la fin de ton tour : 10 Armure »). **Depuis le 18 décembre, la Forge ne dépasse pas 20** (`Balance.ForgeMax`) : L'Épée s'arrête à 28 dégâts, et forger au-delà ne fait plus rien.
+- **Forge** (nouveau) : il n'a qu'une seule épée, le jeton L'Épée (2 énergie, Veille, 12 dégâts). Chaque « Forge N » lui ajoute N dégâts pour tout le combat, et crée l'épée s'il ne l'a pas. Fil du Rasoir lui fait poser des Entailles, Grand Moulinet la fait frapper tout le monde, Lame Jumelle la joue deux fois, L'Épée dans le Nénuphar (Mythique) la rend gratuite. **La Cuirasse** (13 décembre) : la première fois dans un combat que sa Forge atteint 20, la Forge où sa carte de héros le montre en cuirasse, le jeton La Cuirasse arrive dans sa main (Pouvoir, 1 énergie : « À la fin de ton tour : 15 Armure »). **Depuis le 18 décembre, la Forge ne dépasse pas 20** (`Balance.ForgeMax`) : L'Épée s'arrête à 32 dégâts, et forger au-delà ne fait plus rien.
 - Autour : Pas Pesant (chaque carte à 2 énergie ou plus donne de l'Armure), Rancune (+1 Force à chaque blessure), Trophée (grandit pour toute la partie quand elle achève un ennemi), Premier Sang (bonus si personne d'autre n'a encore joué ce tour).
 
 Combos dans son deck :
@@ -770,7 +778,7 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
 | Coup de Langue | 1 | Attaque | Geste | 6 dégâts. | 8 dégâts. |
-| Dos Rond | 1 | Parade | Geste | 6 Armure. | 8 Armure. |
+| Dos Rond | 1 | Parade | Geste | 8 Armure. | 11 Armure. |
 | Ventre Dur | 1 | Parade | Commune | 7 Armure. Pioche 1. | 10 Armure. Pioche 1. |
 | Vague de Vase | 1 | Attaque | Commune | 5 Armure. 5 dégâts. | 7 Armure. 7 dégâts. |
 | Écrasement | 1 | Attaque | Commune | 4 dégâts, plus ton Armure. | 6 dégâts, plus ton Armure. |
@@ -783,7 +791,7 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | Bond | 1 | Attaque | Commune | 5 dégâts, 2 fois. | 7 dégâts, 2 fois. |
 | Coup de Tête | 2 | Attaque | Commune | 11 dégâts. 3 Entailles. | 15 dégâts. 4 Entailles. |
 | Premier Sang 🤝 | 1 | Attaque | Commune | 7 dégâts. Si personne d'autre n'a joué ce tour : 3 Entailles. | 10 dégâts. Si personne d'autre n'a joué ce tour : 4 Entailles. |
-| Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 3. | 8 dégâts. Forge 4. |
+| Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 4. | 8 dégâts. Forge 6. |
 | Vieux Réflexe | 1 | Parade | Commune | 8 Armure. Rodage. | 11 Armure. Rodage. |
 | Forteresse | 2 | Parade | Peu commune | 24 Armure. Mue. | 34 Armure. Mue. |
 | Cuir Épais | 1 | Pouvoir | Peu commune | Tu gardes la moitié de ton Armure d'un tour à l'autre. | Coûte 0 énergie au lieu de 1. |
@@ -794,8 +802,8 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | Colère Froide | 1 | Pouvoir | Peu commune | +2 Force. | +3 Force. |
 | Gloutonnerie 🕳 | 1 | Attaque | Peu commune | 16 dégâts. Dévore toutes les Marques de la cible. | 22 dégâts. Dévore toutes les Marques de la cible. |
 | Éclaboussure 🕳 | 1 | Attaque | Peu commune | 11 dégâts à TOUS les anges. Chaque allié perd 4 Armure. | 15 dégâts à TOUS les anges. Chaque allié perd 4 Armure. |
-| Ventre-Fourneau | 1 | Parade | Peu commune | 6 Armure. Forge 3. | 8 Armure. Forge 4. |
-| Main sur la Garde | 1 | Parade | Peu commune | L'Épée revient dans ta main. Forge 3. | L'Épée revient dans ta main. Forge 4. |
+| Ventre-Fourneau | 1 | Parade | Peu commune | 8 Armure. Forge 4. | 11 Armure. Forge 6. |
+| Main sur la Garde | 1 | Parade | Peu commune | L'Épée revient dans ta main. Forge 4. | L'Épée revient dans ta main. Forge 6. |
 | Pas Pesant | 1 | Pouvoir | Peu commune | Chaque carte à 2 énergie ou plus te donne 5 Armure. | Chaque carte à 2 énergie ou plus te donne 7 Armure. |
 | Carapace Tranchante | 1 | Parade | Peu commune | 6 Armure. Puis 1 Entaille sur la cible par 5 Armure que tu as. | 8 Armure. Puis 1 Entaille sur la cible par 5 Armure que tu as. |
 | Verrues Tranchantes | 1 | Pouvoir | Peu commune | Chaque ange qui te frappe, même paré, reçoit 2 Entailles. | Coûte 0 énergie au lieu de 1. |
@@ -805,7 +813,7 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | Rancune | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : +1 Force. | Coûte 0 énergie au lieu de 1. |
 | Langue Collante 🤝 | 2 | Parade | Rare | Ce tour, tes alliés font le double de dégâts à la cible. Mue. | Coûte 1 énergie au lieu de 2. |
 | Trophée | 1 | Attaque | Rare | 9 dégâts. Si elle achève l'ange : +4 dégâts pour toute la partie. | 13 dégâts. Si elle achève l'ange : +4 dégâts pour toute la partie. |
-| Trempe | 1 | Pouvoir | Rare | Au début de ton tour : Forge 2. | Au début de ton tour : Forge 3. |
+| Trempe | 1 | Pouvoir | Rare | Au début de ton tour : Forge 3. | Au début de ton tour : Forge 4. |
 | Fil du Rasoir | 1 | Pouvoir | Rare | Forge 2. L'Épée pose 2 Entailles à chaque coup. | Forge 2. L'Épée pose 3 Entailles à chaque coup. |
 | Grand Moulinet | 2 | Pouvoir | Rare | Forge 3. L'Épée frappe TOUS les anges. | Coûte 1 énergie au lieu de 2. |
 | Rancune Forgée | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : Forge 2. | Chaque fois qu'un ange te blesse : Forge 3. |
@@ -816,8 +824,8 @@ Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux ca
 | VII · Le Chariot 🤝 | 3 | Attaque | Mythique | 28 dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour. | 39 dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour. |
 | L'Épée dans le Nénuphar | 2 | Pouvoir | Mythique | Forge 10. L'Épée ne coûte plus rien. | Coûte 1 énergie au lieu de 2. |
 | La Porte | 2 | Parade | Interdit | 30 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. | 42 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. |
-| L'Épée | 2 | Attaque | Jeton | Veille. 8 dégâts. | — |
-| La Cuirasse | 1 | Pouvoir | Jeton | À la fin de ton tour : 10 Armure. (Arrive dans la main la première fois dans un combat que la Forge atteint 20, son maximum.) | Coûte 0 énergie au lieu de 1. |
+| L'Épée | 2 | Attaque | Jeton | Veille. 12 dégâts. | — |
+| La Cuirasse | 1 | Pouvoir | Jeton | À la fin de ton tour : 15 Armure. (Arrive dans la main la première fois dans un combat que la Forge atteint 20, son maximum.) | Coûte 0 énergie au lieu de 1. |
 
 ### Le Rat : La Pluie, Le Bonneteau, La Saisie
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
