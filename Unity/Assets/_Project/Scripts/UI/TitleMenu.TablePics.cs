@@ -12,12 +12,12 @@ namespace Deck.UI
     {
         private readonly List<(RectTransform rt, Vector2 pos, float rot)> _tableFan = new List<(RectTransform, Vector2, float)>();
         private RectTransform _tableCrown, _tableEnv;
-        private TextMeshProUGUI _tableCode;
+        private TextMeshProUGUI _tableCodeTxt;
         private float _tableAt; private int _tableHover = -1;
         private const string TableEmpty = "CODE : <color=#c2412b>? ? ? ?</color>";
         private const string TableLetters = "ABCDEFHKMNPRTX23456789";
 
-        private void ClearTablePics() { _tableFan.Clear(); _tableCrown = null; _tableEnv = null; _tableCode = null; _tableHover = -1; }
+        private void ClearTablePics() { _tableFan.Clear(); _tableCrown = null; _tableEnv = null; _tableCodeTxt = null; _tableHover = -1; }
 
         private void TickTablePics(int hover)
         {
@@ -42,7 +42,7 @@ namespace Deck.UI
             // REJOINDRE
             if (_tableEnv != null)
                 _tableEnv.localEulerAngles = new Vector3(0, 0, -6f + (hover == 1 ? 3f * Mathf.Sin(t * 7f) * Mathf.Exp(-Mathf.Repeat(t, 2.4f) * 1.5f) : 0f));
-            if (_tableCode != null)
+            if (_tableCodeTxt != null)
             {
                 string s = TableEmpty;
                 if (hover == 1)
@@ -60,7 +60,7 @@ namespace Deck.UI
                     }
                     s = sb.Append("</color>").ToString();
                 }
-                if (_tableCode.text != s) _tableCode.text = s;
+                if (_tableCodeTxt.text != s) _tableCodeTxt.text = s;
             }
         }
     }

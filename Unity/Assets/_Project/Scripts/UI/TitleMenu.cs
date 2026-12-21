@@ -425,7 +425,7 @@ namespace Deck.UI
             t2.rectTransform.localEulerAngles = new Vector3(0, 0, 3f);
             TextMeshProUGUI code = Txt(t2.rectTransform, TableEmpty, 20, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Stretch(code.rectTransform);
-            _tableCode = code;
+            _tableCodeTxt = code;
             return true;
         }
 
