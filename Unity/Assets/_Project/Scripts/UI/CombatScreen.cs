@@ -474,6 +474,7 @@ namespace Deck.UI
                 _freshSeat = false;
                 SyncHand(view, animate && !seatChanged);
                 UpdateHud(view);
+                UpdateIncoming(view); // au-dessus de ma carte : ce que les coups annoncés vont me coûter (CombatScreen.Incoming.cs)
                 if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
                 ReleaseHeld();
                 UnitW meU = _unitsById.Values.FirstOrDefault(x => x.mine && x.hero);
@@ -486,6 +487,7 @@ namespace Deck.UI
                 // Le dernier coup du combat arrive avec l'écran suivant : il se joue sur la scène restée en place, la feuille attend (CombatScreen.Finale.cs).
                 if (FinaleStarts(combat, scene, animate && !seatChanged, newLines)) { PlayFinale(view, newLines); fed = true; }
                 CancelAim();
+                if (_incomingT != null) _incomingT.gameObject.SetActive(false);
                 if (!scene) Juice.ClearStamps(); // les tampons du combat ne débordent pas sur la carte
                 foreach (CardW c in _cards.Values.ToList()) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); }
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }

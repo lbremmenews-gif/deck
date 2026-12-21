@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using F = Deck.Rules.Flow;
+
+namespace Deck.UI
+{
+    // Confort (21 décembre, Loïc : « plus de quality of life pour les joueurs ») : au-dessus de ma carte, ce que les coups annoncés des
+    // anges vont me coûter si rien ne change : « −7 PV » (coups qui me visent ou visent toute la table, moins mon Armure), ou
+    // « Ton Armure tient ». Un « ? » quand on ne peut pas tout compter (intention cachée, un allié me couvre, je couvre les autres) ;
+    // la bulle au survol dit le détail. Rien quand aucun coup ne me vise, quand je suis enfermé ou à terre, ou que mon tour est fini.
+    public sealed partial class CombatScreen
+    {
+        private TextMeshProUGUI _incomingT;
+        /// <summary>Pour l'essai : le texte montré au-dessus de ma carte (vide : rien), et le total des coups compté.</summary>
+        public string DebugIncoming => _incomingT != null && _incomingT.gameObject.activeSelf ? _incomingT.text : "";
+        public int DebugIncomingTotal;
+        private string _incomingTip = "";
+
+        private void UpdateIncoming(PlayerView v)
+        {
+            F.CombatV c = v != null && v.hasFlow && v.flow != null ? v.flow.combat : null;
+            UnitW me = null;
+            foreach (UnitW u in _unitsById.Values) if (u.mine && u.hero && !u.dead) { me = u; break; }
+            F.HeroV hv = null;
+            if (c != null && v.myUnitId >= 0) foreach (F.HeroV h in c.heroes) if (h.id == v.myUnitId) { hv = h; break; }
+            int total = 0; bool unsure = false;
+            if (c != null && hv != null && hv.alive && hv.jailed == 0)
+            {
+                foreach (F.FoeV f in c.foes)
+                {
+                    if (!f.alive) continue;
+                    foreach (F.IntentV it in f.intents)
+                    {
+                        if (it.hidden || it.kind == "inconnu") { unsure = true; continue; }
+                        bool mine = it.kind == "attaque" && it.target == hv.id, all = it.kind == "attaque_tous";
+                        if (it.kind == "attaque" && it.target != hv.id && hv.taunt) unsure = true; // je couvre un allié : son coup peut m'arriver
+                        if (mine || all) total += Mathf.Max(0, it.value) * Mathf.Max(1, it.hits);
+                    }
+                }
+                if (hv.guardedBy >= 0) unsure = true;
+            }
+            DebugIncomingTotal = total;
+            bool show = me != null && me.root != null && total > 0 && !v.endedTurn;
+            if (!show) { if (_incomingT != null) _incomingT.gameObject.SetActive(false); return; }
+            if (_incomingT == null)
+            {
+                _incomingT = Txt(_units, "", 21, UiKit.Ink, true, TextAlignmentOptions.Center);
+                _incomingT.name = "Coups attendus";
+                _incomingT.raycastTarget = true;
+                TipOn(_incomingT.rectTransform, () => new List<F.KeywordV> { new F.KeywordV { id = "", name = "Coups attendus", text = _incomingTip, classId = "" } }, false);
+            }
+            int loss = Mathf.Max(0, total - Mathf.Max(0, hv.armor));
+            string q = unsure ? " ?" : "";
+            _incomingT.text = loss > 0 ? "<color=#a8321f>−" + loss + " PV</color>" + q : "Ton Armure tient" + q;
+            _incomingTip = "Les coups annoncés qui te visent ou visent toute la table : " + total + (hv.armor > 0 ? ", moins ton Armure (" + hv.armor + ")" : "") + ". "
+                + (loss > 0 ? "Tu perdrais " + loss + " PV si rien ne change." : "Ton Armure les arrête tous.")
+                + (unsure ? " Le « ? » : une intention est cachée, ou quelqu'un encaisse à la place d'un autre ; le compte peut changer." : "");
+            _incomingT.gameObject.SetActive(true);
+            _incomingT.transform.SetAsLastSibling();
+            Place(_incomingT.rectTransform, me.center.x, me.center.y - me.h * 0.5f - 28f, 240f, 30f);
+        }
+    }
+}
