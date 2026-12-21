@@ -81,6 +81,8 @@ namespace Deck.UI
             float totalH = nRows * (h + gapY) - gapY;
             float x0 = 960f - totalW * 0.5f + w * 0.5f, y0 = 250f + Mathf.Max(0f, areaH - totalH) * 0.25f + h * 0.5f;
             float s = w / FaceW;
+            GridZoom zoom = _popup.gameObject.AddComponent<GridZoom>(); // confort (21 décembre) : la carte survolée grossit pour se lire
+            zoom.owner = this;
             for (int i = 0; i < cards.Count; i++)
             {
                 Deck.Rules.Flow.CardV c = cards[i];
@@ -88,6 +90,7 @@ namespace Deck.UI
                 Place(face, x0 + (i % cols) * (w + gapX), y0 + (i / cols) * (h + gapY), FaceW, FaceH);
                 face.localScale = new Vector3(s, s, 1f);
                 face.localEulerAngles = new Vector3(0, 0, ((i * 37) % 5 - 2) * 0.35f);
+                zoom.Add(face, new Vector2(x0 + (i % cols) * (w + gapX), y0 + (i / cols) * (h + gapY)), w, h, s);
             }
         }
 
