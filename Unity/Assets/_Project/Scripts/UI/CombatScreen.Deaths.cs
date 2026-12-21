@@ -129,6 +129,9 @@ namespace Deck.UI
                 DebugFellMidFight++;
             }
         }
+        /// <summary>Pour le test : les cartes d'anges à l'écran (vivants, et ceux qui finissent de tomber).</summary>
+        public int DebugAngelsOnScreen { get { int n = 0; foreach (Transform layer in new Transform[] { _units, _focusLayer }) if (layer != null) foreach (Transform c in layer) if (c.gameObject.activeSelf && c.name.StartsWith("Ange ")) n++; return n; } }
+        public int DebugDyingCount => _dying.Count;
         /// <summary>Pour le test : anges tombés en plein combat (pas au dernier coup).</summary>
         public int DebugFellMidFight;
         /// <summary>Pour le test : un ange tombé avant le dernier coup de son lot (il n'attend pas les autres), et la dernière chute.</summary>

@@ -5109,6 +5109,12 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(1.2f);
                 Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 yield return new WaitForSecondsRealtime(1.5f);
+                // revue27 : les anges abattus des combats sautés finissaient de tomber sur la capture (cartes empilées) : on attend qu'ils soient partis
+                for (float t = 0f; t < 6f && Screen.DebugDyingCount > 0; t += 0.25f) { Settle(); yield return new WaitForSecondsRealtime(0.25f); }
+                Settle(); yield return new WaitForSecondsRealtime(0.4f);
+                int aliveFoes = View(me).flow.combat.foes.Count(f => f.alive);
+                Debug.Log("[CLIC] lot T : cartes d'anges à l'écran " + Screen.DebugAngelsOnScreen + ", anges vivants " + aliveFoes + ", chutes en cours " + Screen.DebugDyingCount);
+                Check(Screen.DebugAngelsOnScreen == aliveFoes, "lot T : autant de cartes d'anges à l'écran que d'anges vivants (" + Screen.DebugAngelsOnScreen + " pour " + aliveFoes + ")");
                 shown = true;
                 break;
             }
