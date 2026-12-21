@@ -169,9 +169,10 @@ namespace Deck.UI
             _nameField.ActivateInputField();
             _nameField.SetTextWithoutNotify(n);
             _nameField.caretPosition = n.Length;
+            _nameField.caretBlinkRate = 0f;   // le curseur reste allumé pour la capture (revue25 : pris dans sa phase éteinte)
             return before;
         }
-        public void DebugStopTyping(string restore) { if (_nameField == null) return; _nameField.SetTextWithoutNotify(restore ?? ""); _nameField.DeactivateInputField(); }
+        public void DebugStopTyping(string restore) { if (_nameField == null) return; _nameField.caretBlinkRate = 0.85f; _nameField.SetTextWithoutNotify(restore ?? ""); _nameField.DeactivateInputField(); }
 
         private void DrawTableInfo()
         {
