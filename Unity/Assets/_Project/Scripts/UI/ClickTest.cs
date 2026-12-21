@@ -150,12 +150,15 @@ namespace Deck.UI
         private IEnumerator Loop()
         {
             yield return new WaitForSecondsRealtime(2f);
-            _mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             // Le test tourne souvent sans le focus (autre fenêtre devant, deux jeux ouverts). Le vrai clavier est alors coupé en arrière-plan,
             // et les touches que le test lui envoie n'arrivent jamais au jeu (« Échap au comptoir » échouait une fois sur deux, puis 4 échecs
             // derrière). Un vrai joueur, lui, a le focus. Le test a donc son propre clavier, que rien ne coupe.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            if (!_mouse.enabled) InputSystem.EnableDevice(_mouse); // la vraie souris, coupée si la fenêtre a perdu le focus avant ce réglage
+            // La souris aussi (21 décembre) : le test pilotait la vraie, et un clic simulé se perdait quand Loïc bougeait la sienne ou changeait de
+            // fenêtre (stands de la fête qui ne se lançaient pas, jamais les mêmes). La vraie est coupée dans ce jeu-ci, le temps de l'essai.
+            foreach (Mouse real in InputSystem.devices.OfType<Mouse>().ToArray()) InputSystem.DisableDevice(real);
+            _mouse = InputSystem.AddDevice<Mouse>("Souris du test au clic");
+            _mouse.MakeCurrent();
             _kb = InputSystem.AddDevice<Keyboard>("Clavier du test au clic");
             // Les lots écrits avant les trois yeux de Melchisédech (13 décembre) gardent l'ancien possédé (Conseil, Dîme, objectifs, Voix) ;
             // seul le lot YX joue les yeux, comme le vrai jeu.
