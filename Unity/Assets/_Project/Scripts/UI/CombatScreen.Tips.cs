@@ -162,10 +162,20 @@ namespace Deck.UI
             {
                 x = Mathf.Clamp(area.center.x - TipW * 0.5f, 12f, StageW - 12f - TipW);
                 y = area.yMax + 10f;
-                // une icône du bas de l'écran (pastilles d'état sous les cartes, y 700 et plus) : la bulle monte au-dessus, sinon elle
-                // cachait le nom de sa propre pastille et le bouton FIN DU TOUR (revue PC 28, « GAGE 12 »)
-                bool low = area.yMin >= 700f && area.yMin - 10f - total >= 12f;
-                if (low || y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
+                // une icône du bas de l'écran (pastilles d'état sous les cartes, y 700 et plus) : la bulle descend sous le nom écrit sous
+                // la pastille (revue PC 28 : elle cachait « GAGE ») et s'écarte du bouton FIN DU TOUR (revue PC 29 : posée au-dessus,
+                // elle cachait le nom et la vie des anges)
+                if (area.yMin >= 700f)
+                {
+                    y = area.yMax + 26f;
+                    if (_endRt != null && _endRt.gameObject.activeInHierarchy)
+                    {
+                        Rect end = StageRectOf(_endRt);
+                        end.xMin -= 12f; end.yMin -= 40f; // et l'étiquette « E » posée au-dessus du bouton
+                        if (new Rect(x, y, TipW, total).Overlaps(end)) x = Mathf.Max(12f, end.xMin - TipW);
+                    }
+                }
+                if (y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
             }
             foreach (var b in boxes)
             {
