@@ -1853,7 +1853,7 @@ namespace Deck.Rules.Flow
         {
             ArcanaCard d = c.Def;
             bool canUp = !c.Up && d.Kind != CardKind.Malediction;
-            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention } : null;
+            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention, Perm = c.Perm } : null;
             return new CardV
             {
                 upName = canUp ? after.Label : "", upText = canUp ? ArcanaText.Describe(_describer, null, after) : "", upCost = canUp ? BaseCost(after) : 0,

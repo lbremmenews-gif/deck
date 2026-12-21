@@ -644,7 +644,7 @@ namespace Deck.Rules.Arcana
         {
             if (k == null || c == null || c.Up || c.Def.Kind == CardKind.Malediction) return "";
             ArcanaCard d = c.Def;
-            var up = new CardInst { Def = d, Up = true, Mention = c.Mention };
+            var up = new CardInst { Def = d, Up = true, Mention = c.Mention, Perm = c.Perm };
             var parts = new List<string>();
             int cost = ArcanaCombat.PrintedCost(c), upCost = ArcanaCombat.PrintedCost(up);
             if (!d.CostX && upCost < cost) parts.Add("coûte " + upCost + " énergie au lieu de " + cost);

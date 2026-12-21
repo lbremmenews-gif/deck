@@ -62,6 +62,8 @@ namespace Deck.Rules.Tests
                             }
                             continue;
                         }
+                        // le bras refusé : même titre que le bras donné, mais rien n'a changé et une seule petite phrase le dit, sans vignette
+                        if (n.tiles.Count == 0 && n.lines.Contains("La table refuse. Le billot reste propre.")) continue;
                         if (n.tiles.Count == 0) { bare.Add(n.title); continue; }
                         seen.Add(n.title);
                         Assert.InRange(n.tiles.Count, 1, 8);
