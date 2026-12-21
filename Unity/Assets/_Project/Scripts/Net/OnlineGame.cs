@@ -890,12 +890,21 @@ namespace Deck.Net
             Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center));
             Application.quitting += () => Debug.Log("[AUTOTEST] le jeu quitte par le menu Échap");
             var mouse = UnityEngine.InputSystem.Mouse.current;
-            for (int k = 0; k < 3; k++)
+            // QUITTER LE JEU demande un second clic (CombatScreen.Confirm.cs) : le premier arme « SÛR ? CLIQUE ENCORE », le second quitte
+            for (int click = 0; click < 2; click++)
             {
-                var st = new UnityEngine.InputSystem.LowLevel.MouseState { position = p };
-                if (k == 1) st = st.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, true);
-                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, st);
-                yield return null; yield return null; yield return null;
+                for (int k = 0; k < 3; k++)
+                {
+                    var st = new UnityEngine.InputSystem.LowLevel.MouseState { position = p };
+                    if (k == 1) st = st.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, true);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, st);
+                    yield return null; yield return null; yield return null;
+                }
+                if (click == 0)
+                {
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    yield return WinShot(Path.Combine(dir, tag + "6b_menu_sur.png"));
+                }
             }
         }
 
