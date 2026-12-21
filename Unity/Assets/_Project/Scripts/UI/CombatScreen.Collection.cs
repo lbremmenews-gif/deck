@@ -293,6 +293,9 @@ namespace Deck.UI
                 float cx = 360f + (i % 3) * 600f, cy = 140f + (i / 3) * 284f;
                 float tilt = ((i * 53) % 5 - 2) * 0.55f;
                 RectTransform t = Ticket(c, pages[i].title, pages[i].text, "", cx, cy, 548, 252, tilt, null);
+                // survolé, le billet se soulève de 6 px, comme une carte de la Collection (polir, 21 décembre)
+                Transform paperT = t.Find("Papier");
+                if (paperT != null && paperT.GetComponent<Image>() is Image paperIm) { paperIm.raycastTarget = true; HoverLift.Add(paperIm, t, new Vector2(0f, -6f)); }
                 // le texte laisse la place du petit dessin à gauche
                 foreach (TextMeshProUGUI tx in t.GetComponentsInChildren<TextMeshProUGUI>())
                 {
