@@ -1411,6 +1411,7 @@ namespace Deck.Rules.Flow
             if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); TilesToGifts(_evCard); _noticeCard = _evCard; }
             else Tiles(_evTiles.Select(kv => kv.Value).ToArray());
             _evCard = null;
+            if (_ev.Silence) _noticeSub = "Vous pouvez rallumer vos micros.";
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
             bool fight = _fightAfterEvent; _fightAfterEvent = false;

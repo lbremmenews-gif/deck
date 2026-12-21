@@ -1755,6 +1755,16 @@ namespace Deck.UI
             int other = _c.Authority.Players.First(p => p != me);
             _c.SelectSeat(other); _c.SelectSeat(me);
             Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+            // le grand message du début (coupé d'habitude pendant les essais) : il cache les portes, un vrai clic le referme, et il ne revient pas
+            CombatScreen.SilenceForce = true;
+            _c.SelectSeat(other); _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.5f);
+            Check(Screen.DebugSilencePopup, "le message « COUPEZ VOS MICROS » ouvre l'événement");
+            yield return Shot("../backrooms/unity_backrooms_micros.png");
+            yield return Click(Screen.DebugTargetStage("silence:ok")); yield return new WaitForSecondsRealtime(0.5f);
+            _c.SelectSeat(other); _c.SelectSeat(me); Settle();
+            Check(!Screen.DebugSilencePopup, "« MON MICRO EST COUPÉ » referme le message, et il ne revient pas");
+            CombatScreen.SilenceForce = false; Settle();
+            Check(Screen.DebugShout == "COUPEZ VOS MICROS", "la consigne reste en rouge au-dessus de la règle (« " + Screen.DebugShout + " »)");
             var e = View(me).flow.evt;
             Check(e != null && e.id == "backrooms" && e.doors && e.options.Count == 3, "Les Backrooms : l'événement est ouvert, avec ses trois portes (« " + (e != null ? e.id : "?") + " », " + (e != null ? e.options.Count : 0) + " portes)");
             Check(Screen.DebugSilenceRibbon, "le ruban « MICROS COUPÉS » est à l'écran");
