@@ -292,6 +292,9 @@ namespace Deck.UI
         {
             // dans le Livre, le titre et les choix tiennent sur la page de gauche (rien ne passe sur le pli)
             float x = MenuX;
+            // la lumière de bougie sur le Livre ouvert (comme sur la fiche du héros, revue PC 24 : coins plus chauds, textes intacts) ;
+            // plus douce ici : le fond est déjà peint
+            if (_hasBook) { Image lv = LightVeil.Add(_page, new Vector4(0.5f, 0.55f, 0.85f, 0.7f), 0.6f); if (lv != null) lv.transform.SetAsFirstSibling(); }
             // le logo imprimé (20 décembre : lettrine rouge des cartes + capitales d'imprimerie, Resources/Ui/logo_titre, Docs/maquette-vfx/logo.js) ;
             // sans lui, l'ancien titre tapé
             Image logo = Img(_page, "logo_titre", "Logo");
@@ -342,6 +345,7 @@ namespace Deck.UI
 
         private void DrawPanels(string[] titles, string[] texts, int[] dots, bool[] on)
         {
+            { Image lv = LightVeil.Add(_page, new Vector4(0.5f, 0.5f, 0.8f, 0.8f), 0.7f); if (lv != null) lv.transform.SetAsFirstSibling(); } // bougie sur les deux panneaux
             float[] xs = { 540f, 1000f };
             for (int i = 0; i < 2; i++)
             {
