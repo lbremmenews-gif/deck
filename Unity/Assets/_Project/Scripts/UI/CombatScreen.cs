@@ -800,13 +800,16 @@ namespace Deck.UI
             if (n > 0)
             {
                 float w = n <= 3 ? 212f : 186f, gap = n <= 3 ? 22f : 20f;
+                // à cinq ou six (revue PC 26 : cartes empilées, noms, barres et pastilles l'un sur l'autre) : toutes dans la moitié droite,
+                // de x 1095 à 1895, plus petites et plus serrées
+                if (n >= 5) { gap = 12f; w = (800f - (n - 1) * gap) / n; }
                 // la Main de Dieu seule en scène : sa carte 30 % plus grande
                 var aliveFoes = foes.OfType<UnitView>().ToList();
                 bool soloHand = aliveFoes.Count == 1 && IsHand(aliveFoes[0].defId);
                 if (soloHand) { w = 212f * 1.3f; gap = 22f; }
                 float h = w * 1.5625f;
                 float total = n * w + (n - 1) * gap;
-                float x0 = (n <= 3 ? 1510f : 1490f) - total * 0.5f;
+                float x0 = (n <= 3 ? 1510f : n >= 5 ? 1495f : 1490f) - total * 0.5f;
                 if (rogueView) x0 = ShadesX - total * 0.5f; // chez le révélé : les ombres des héros loyaux, à gauche
                 for (int i = 0; i < n; i++)
                 {

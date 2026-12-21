@@ -480,6 +480,8 @@ namespace Deck.UI
                     float f = t >= hop * (c.n - 1) ? 1f : (t - k * hop) / hop;
                     if (t >= hop * (c.n - 1)) k = c.n - 2;
                     Vector2 p0 = Vector2.Lerp(c.a, c.b, k / (float)(c.n - 1)), p1 = Vector2.Lerp(c.a, c.b, (k + 1) / (float)(c.n - 1));
+                    // le dernier saut le pose à côté du dernier rond, à droite (revue PC 26 : debout dessus, il cachait l'œil rouge)
+                    if (k + 1 == c.n - 1) p1 += new Vector2(40f, 30f);
                     pos = Vector2.Lerp(p0, p1, f);
                     lift = Mathf.Sin(Mathf.PI * f) * 22f;
                 }
@@ -1317,6 +1319,15 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             int footAll = DebugFootCards;
             yield return Shot(Path.Combine(dir, "unity_accueil_six_heros.png"));
+            // le trait de plume sous le mot choisi, sous QUITTER (revue PC 26 : vérifier qu'il ne touche pas le Q)
+            {
+                int keepSel = _sel;
+                _sel = _words.Count - 1;
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "unity_accueil_quitter.png"));
+                Debug.Log("[TITRE] trait sous le mot : " + (_wordLines.Count > _sel && _wordLines[_sel] != null && _wordLines[_sel].enabled ? "posé sous " + _words[_sel].t.text : "absent (ÉCHEC)"));
+                _sel = keepSel;
+            }
             // l'escargot des marges (polir, 20 décembre) : posé sur l'horizon, il avance, et rentre dans sa coquille quand on le pique
             {
                 float sx0 = DebugSnailX;
