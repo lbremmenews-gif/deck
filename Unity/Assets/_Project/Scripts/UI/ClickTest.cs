@@ -1998,8 +1998,11 @@ namespace Deck.UI
 
         private IEnumerator FoireStart(int seat, int stand)
         {
+            string under = HitsAt(Screen.DebugFairStand(stand));   // en cas d'échec, le journal dit ce qui a pris le clic et quelle souris Unity écoutait
             yield return Click(Screen.DebugFairStand(stand)); yield return new WaitForSecondsRealtime(0.3f);
+            int pick = Screen.DebugFairPick;
             yield return Click(Screen.DebugFairPlay); yield return new WaitForSecondsRealtime(0.4f);
+            if (View(seat).flow.fair.playing != stand) Debug.Log("[CLIC] foire, stand " + stand + " : sous la porte " + under + " ; fiche ouverte " + pick + " ; focus " + Application.isFocused);
             Check(View(seat).flow.fair.playing == stand && Screen.DebugFairGame == stand, "le stand " + stand + " se lance au clic (hôte " + View(seat).flow.fair.playing + ", écran " + Screen.DebugFairGame + ")");
         }
 
