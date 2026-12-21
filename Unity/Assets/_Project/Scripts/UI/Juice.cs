@@ -147,9 +147,17 @@ namespace Deck.UI
         private static float _shakeAt = -10f, _shakeLife = 0.3f, _shakeAmp;
 
         /// <summary>Secoue l'écran. strength en pixels de scène (4 = léger, 12 = gros coup, 24 = Assaut général).</summary>
+        /// <summary>Confort (21 décembre) : le joueur peut couper les secousses de l'écran (Réglages, SECOUSSES ; PlayerPrefs « secousses »).</summary>
+        public static bool ShakeOn
+        {
+            get { if (_shakeOn < 0) _shakeOn = PlayerPrefs.GetInt("secousses", 1); return _shakeOn == 1; }
+            set { _shakeOn = value ? 1 : 0; PlayerPrefs.SetInt("secousses", _shakeOn); PlayerPrefs.Save(); }
+        }
+        private static int _shakeOn = -1;
+
         public static void Shake(float strength, float seconds = 0.3f)
         {
-            if (Quiet) return;
+            if (Quiet || !ShakeOn) return;
             float left = _shakeAmp * Mathf.Clamp01(1f - (Real - _shakeAt) / _shakeLife);
             if (strength < left) return;
             _shakeAmp = strength; _shakeLife = Mathf.Max(0.05f, seconds); _shakeAt = Real;
@@ -161,7 +169,7 @@ namespace Deck.UI
             get
             {
                 float t = Real - _shakeAt;
-                if (OffScreen || t < 0f || t >= _shakeLife || _shakeAmp <= 0f) return Vector2.zero;
+                if (OffScreen || !ShakeOn || t < 0f || t >= _shakeLife || _shakeAmp <= 0f) return Vector2.zero;
                 float k = 1f - t / _shakeLife;
                 float a = _shakeAmp * k * k;
                 int step = Mathf.FloorToInt(t * 24f);
