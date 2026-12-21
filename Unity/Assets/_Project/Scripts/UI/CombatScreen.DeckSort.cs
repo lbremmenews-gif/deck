@@ -20,16 +20,21 @@ namespace Deck.UI
 
         /// <summary>Tests : l'ordre du deck tel qu'il est montré.</summary>
         public int DebugDeckSortMode => DeckSortMode;
+        /// <summary>Tests : les coûts dans l'ordre où la grille du deck les montre.</summary>
+        public static List<int> DebugDeckShownCosts = new List<int>();
 
         private static List<Deck.Rules.Flow.CardV> SortedDeck(List<Deck.Rules.Flow.CardV> deck)
         {
             if (deck == null) return new List<Deck.Rules.Flow.CardV>();
+            List<Deck.Rules.Flow.CardV> l;
             switch (DeckSortMode)
             {
-                case 1: return deck.OrderBy(c => c.cost < 0 ? 99 : c.cost).ThenBy(c => c.name ?? "", System.StringComparer.CurrentCulture).ToList();
-                case 2: return deck.OrderBy(c => c.name ?? "", System.StringComparer.CurrentCulture).ToList();
-                default: return deck.ToList();
+                case 1: l = deck.OrderBy(c => c.cost < 0 ? 99 : c.cost).ThenBy(c => c.name ?? "", System.StringComparer.CurrentCulture).ToList(); break;
+                case 2: l = deck.OrderBy(c => c.name ?? "", System.StringComparer.CurrentCulture).ToList(); break;
+                default: l = deck.ToList(); break;
             }
+            DebugDeckShownCosts = l.Select(c => c.cost < 0 ? 99 : c.cost).ToList();
+            return l;
         }
 
         /// <summary>Les trois intercalaires du tri, en haut à droite de la grille du deck (sous la croix, à droite du titre centré).</summary>

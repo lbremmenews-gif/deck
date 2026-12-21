@@ -2873,6 +2873,7 @@ namespace Deck.UI
         {
             _popupOpen = false; _boardOpen = false; DebugShadowOpen = false;
             if (_popup != null) UiKit.Clear(_popup);
+            if (_popup != null) foreach (GridZoom gz in _popup.GetComponents<GridZoom>()) Destroy(gz); // revue PC 38 : un par ouverture restait
         }
 
         /// <summary>Panneau crème à gros contour d'encre, centré en (cx, cy).</summary>
