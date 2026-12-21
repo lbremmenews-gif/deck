@@ -1,7 +1,15 @@
 {
     "name": "Deck.UI",
     "rootNamespace": "Deck.UI",
-    "references": ["Deck.Rules", "Deck.Authority", "Deck.Vfx", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.InputSystem"],
+    "references": [
+        "Deck.Rules",
+        "Deck.Authority",
+        "Deck.Vfx",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "com.rlabrecque.steamworks.net"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -214,14 +214,14 @@ namespace Deck.UI
             _lavisB.enabled = false;
             switch (p)
             {
-                case Page.Title: DrawTitle(); break;
+                case Page.Title: DrawTitle(); ResumeSlip(false); break;
                 case Page.Cover: DrawCover(); break;
                 case Page.Mode: DrawPanels(new[] { "PARTIE COURTE", "PARTIE COMPLÈTE" },
                     new[] { "Deux chapitres :\nL'Échelle, puis Salem.\nPour découvrir.", "Six chapitres, de\nL'Échelle jusqu'à Salem." },
                     new[] { 2, 6 }, new[] { true, true }); break;
                 case Page.Table: DrawPanels(new[] { "CRÉER UNE TABLE", "REJOINDRE UNE TABLE" },
                     new[] { "Tu ouvres une table\net tu donnes le code\naux autres.", "Tu tapes le code\nqu'on t'a donné." },
-                    new[] { 0, 0 }, new[] { true, true }); DiscordReminder(); break;
+                    new[] { 0, 0 }, new[] { true, true }); DiscordReminder(); ResumeSlip(true); break;
                 case Page.Hero: DrawHero(); break;
                 case Page.Settings: DrawSettings(); break;
                 case Page.Discord: DrawDiscord(); break;

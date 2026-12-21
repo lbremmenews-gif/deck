@@ -29,6 +29,12 @@ namespace Deck.UI
         public event Action TableLeave;
         /// <summary>Le joueur a écrit son nom (14 caractères au plus) : à envoyer à la table.</summary>
         public event Action<string> TableName;
+        /// <summary>
+        /// Steam (21 décembre) : la rangée « INVITER » / « PUBLIQUE » sous le nom, à la table. Null : pas de Steam, pas de rangée.
+        /// Sinon : "invite" (un invité : seulement INVITER), "amis" (l'hôte, table entre amis), "public" (l'hôte, table publique).
+        /// </summary>
+        public static Func<string> SteamRow;
+        public event Action TableInvite, TablePublicToggle;
         private TMP_InputField _nameField;
         public TMP_InputField DebugNameField => _nameField;
         /// <summary>
@@ -52,7 +58,7 @@ namespace Deck.UI
         /// <summary>Affiche (ou met à jour) la table : appelé à chaque changement du salon.</summary>
         public void ShowTable(string code, List<TableSeatInfo> seats, string status)
         {
-            var sb = new System.Text.StringBuilder(code).Append('|').Append(status).Append('|');
+            var sb = new System.Text.StringBuilder(code).Append('|').Append(status).Append('|').Append(SteamRow != null ? SteamRow() : "").Append('|');
             foreach (TableSeatInfo s in seats) sb.Append(s.label).Append(s.cls).Append(s.ready).Append(s.me).Append(';');
             string sig = sb.ToString();
             bool first = _tableSeats == null || _current != Page.Hero;
@@ -93,6 +99,8 @@ namespace Deck.UI
         private void BuildNameField(TextMeshProUGUI like)
         {
             string draft = PlayerPrefs.GetString("nom_joueur", "");
+            if (string.IsNullOrEmpty(draft)) draft = SteamService.PersonaName; // le nom Steam, tant que le joueur ne s'en est pas donné un
+            if (draft.Length > 14) draft = draft.Substring(0, 14);
             _nameHolder = UiKit.Rect("Case du nom", _stage); Stretch(_nameHolder); // après la page : dessinée par-dessus sa feuille
             GameObject go = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
             go.name = "Ton nom";
@@ -179,7 +187,8 @@ namespace Deck.UI
             // 20 décembre (polir) : le billet de papier dessiné (neuf tranches) plutôt que l'ancien panneau
             bool billet = _art != null && _art.Ui("billet_papier") != null;
             Image paper = Img(_page, billet ? "billet_papier" : "panneau_chemin", "Table");
-            float ph = 92 + 44 * Mathf.Max(1, _tableSeats.Count) + 16 + 78;
+            string steamRow = SteamRow != null ? SteamRow() : null;
+            float ph = 92 + 44 * Mathf.Max(1, _tableSeats.Count) + 16 + 78 + (steamRow != null ? 50 : 0);
             if (billet) { paper.type = Image.Type.Sliced; PlaceTL(paper.rectTransform, 22, 16, 436, ph + 18); }
             else PlaceTL(paper.rectTransform, 30, 24, 420, ph);
             if (paper.sprite == null) paper.color = UiKit.Cream;
@@ -213,10 +222,34 @@ namespace Deck.UI
                 n.enableAutoSizing = true; n.fontSizeMin = 13; n.fontSizeMax = 21;
             }
             NameField(k, 112f + _tableSeats.Count * 44f + 6f);
+            float statusY = 112f + _tableSeats.Count * 44f + 102f;
+            if (steamRow != null)
+            {
+                // Steam : inviter un ami (fenêtre de Steam, ou la liste du jeu) ; l'hôte ouvre sa table au public ou la garde aux amis
+                float ry = 112f + _tableSeats.Count * 44f + 56f;
+                bool host = steamRow != "invite";
+                Image inv = Img(_page, "bouton_creme", "Inviter (Steam)");
+                PlaceTL(inv.rectTransform, 58, ry, host ? 176 : 368, 40);
+                if (inv.sprite == null) inv.color = UiKit.Cream;
+                TextMeshProUGUI it = Txt(inv.transform, "INVITER UN AMI", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+                Stretch(it.rectTransform); it.margin = new Vector4(4, 0, 4, 4);
+                Clickable(inv, () => { Sfx.Play("clic"); TableInvite?.Invoke(); });
+                if (host)
+                {
+                    bool pub = steamRow == "public";
+                    Image tog = Img(_page, pub ? "bouton_jaune" : "bouton_creme", "Table publique (Steam)");
+                    PlaceTL(tog.rectTransform, 246, ry, 180, 40);
+                    if (tog.sprite == null) tog.color = UiKit.Cream;
+                    TextMeshProUGUI tt = Txt(tog.transform, pub ? "TABLE PUBLIQUE" : "ENTRE AMIS", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+                    Stretch(tt.rectTransform); tt.margin = new Vector4(4, 0, 4, 4);
+                    Clickable(tog, () => { Sfx.Play("clic"); TablePublicToggle?.Invoke(); });
+                }
+                statusY += 50f;
+            }
             if (!string.IsNullOrEmpty(_tableStatus))
             {
                 TextMeshProUGUI m = Txt(_page, _tableStatus, 19, UiKit.Red, false, TextAlignmentOptions.TopLeft);
-                PlaceTL(m.rectTransform, 40, 112f + _tableSeats.Count * 44f + 102f, 410, 90); // à gauche de la fiche (x 466)
+                PlaceTL(m.rectTransform, 40, statusY, 410, 90); // à gauche de la fiche (x 466)
                 m.textWrappingMode = TextWrappingModes.Normal;
             }
         }
