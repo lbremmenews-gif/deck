@@ -8,15 +8,19 @@ namespace Deck.UI
     // accélérant et découvre la scène, pendant que les anges se retournent. Dessin Resources/Ui/tache_ouverture (1024 px : encre partout,
     // trou irrégulier de 0,13 de rayon avec des coulures, outil Docs/maquette-vfx/tache_ouverture.py). L'image grandit de 700 à 24 000 px ;
     // tant qu'elle est plus petite que l'écran, quatre aplats d'encre couvrent le reste. 0,9 s en tout ; coupée pendant les essais « -deck- ».
+    // Revue PC 32 : les aplats sont des enfants de la tache (ils tournent avec elle : plus de coins ni de bandes claires le long du carré),
+    // taillés dans l'encre du même dessin (même teinte que la tache), et la couche passe sur la Toile du dessus (le sous-titre du Lecteur
+    // restait par-dessus l'encre).
     public sealed partial class CombatScreen
     {
         /// <summary>Essai : la tache s'ouvre même avec des arguments « -deck- » (-deck-ouverture).</summary>
         public static bool InkOpenForce;
         private RectTransform _inkOpenLayer, _inkOpenBlot;
-        private RectTransform[] _inkOpenFill;
         private CanvasGroup _inkOpenCg;
         private float _inkOpenAt = -10f;
         private const float InkOpenLife = 0.9f, InkOpenX = 960f, InkOpenY = 520f, InkOpenS0 = 700f, InkOpenS1 = 24000f;
+        /// <summary>Débord des aplats autour du carré de la tache (assez pour couvrir l'écran depuis le plus petit carré, quel que soit l'angle).</summary>
+        private const float InkOpenFar = 4000f;
         /// <summary>Pour l'essai : combien de fois la tache s'est ouverte, et si elle est à l'écran.</summary>
         public int DebugInkOpens;
         public bool DebugInkOpenShown => _inkOpenLayer != null && _inkOpenLayer.gameObject.activeSelf;
@@ -28,25 +32,35 @@ namespace Deck.UI
             if (sp == null || _stage == null) return;
             if (_inkOpenLayer == null)
             {
-                _inkOpenLayer = Layer("Tache d'encre de l'ouverture");
+                _inkOpenLayer = UiKit.Rect("Tache d'encre de l'ouverture", _topStage != null ? _topStage : _stage);
+                UiKit.Stretch(_inkOpenLayer);
                 _inkOpenCg = _inkOpenLayer.gameObject.AddComponent<CanvasGroup>();
                 _inkOpenCg.blocksRaycasts = false; _inkOpenCg.interactable = false;
                 Image blot = Img(_inkOpenLayer, "tache_ouverture", "Tache");
                 blot.raycastTarget = false;
                 _inkOpenBlot = blot.rectTransform;
-                _inkOpenFill = new RectTransform[4];
-                for (int i = 0; i < 4; i++)
-                {
-                    Image f = Img(_inkOpenLayer, "__aucun", "Encre autour"); f.sprite = null; f.color = UiKit.Ink; f.raycastTarget = false;
-                    RectTransform rt = f.rectTransform;
-                    rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f); rt.pivot = new Vector2(0f, 1f);
-                    _inkOpenFill[i] = rt;
-                }
+                // l'encre autour : un coin du dessin (encre pleine) étiré, enfant de la tache ; 2 px de recouvrement sur son bord
+                Rect tr = sp.textureRect;
+                Texture tex = sp.texture;
+                var uv = new Rect((tr.x + 8f) / tex.width, (tr.y + 8f) / tex.height, 24f / tex.width, 24f / tex.height);
+                const float E = InkOpenFar, o = 2f;
+                InkOpenFill(uv, tex, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(-E, -o), new Vector2(E, E));  // au-dessus
+                InkOpenFill(uv, tex, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(-E, -E), new Vector2(E, o));  // en dessous
+                InkOpenFill(uv, tex, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(-E, -o), new Vector2(o, o));  // à gauche
+                InkOpenFill(uv, tex, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-o, -o), new Vector2(E, o));  // à droite
             }
             _inkOpenAt = Now;
             DebugInkOpens++;
             _inkOpenLayer.gameObject.SetActive(true);
             TickInkOpen(Now);
+        }
+
+        private void InkOpenFill(Rect uv, Texture tex, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
+        {
+            RectTransform rt = UiKit.Rect("Encre autour", _inkOpenBlot);
+            rt.anchorMin = aMin; rt.anchorMax = aMax; rt.offsetMin = oMin; rt.offsetMax = oMax;
+            RawImage ri = rt.gameObject.AddComponent<RawImage>();
+            ri.texture = tex; ri.uvRect = uv; ri.raycastTarget = false;
         }
 
         private void TickInkOpen(float now)
@@ -61,20 +75,6 @@ namespace Deck.UI
             float s = InkOpenS0 * Mathf.Pow(InkOpenS1 / InkOpenS0, Mathf.Pow(u, 1.6f));
             Place(_inkOpenBlot, InkOpenX, InkOpenY, s, s);
             _inkOpenBlot.localEulerAngles = new Vector3(0, 0, 12f * u);
-            float l = InkOpenX - s * 0.5f + 1f, r = InkOpenX + s * 0.5f - 1f, top = InkOpenY - s * 0.5f + 1f, bot = InkOpenY + s * 0.5f - 1f;
-            const float M = 200f; // un peu de marge hors de la scène
-            SetFill(0, -M, -M, StageW + 2f * M, Mathf.Max(0f, top + M));            // au-dessus
-            SetFill(1, -M, bot, StageW + 2f * M, Mathf.Max(0f, StageH + M - bot)); // en dessous
-            SetFill(2, -M, top, Mathf.Max(0f, l + M), Mathf.Max(0f, bot - top));    // à gauche
-            SetFill(3, r, top, Mathf.Max(0f, StageW + M - r), Mathf.Max(0f, bot - top)); // à droite
-        }
-
-        private void SetFill(int i, float x, float y, float w, float h)
-        {
-            RectTransform rt = _inkOpenFill[i];
-            rt.gameObject.SetActive(w > 0.5f && h > 0.5f);
-            rt.sizeDelta = new Vector2(w, h);
-            rt.anchoredPosition = new Vector2(x, -y);
         }
     }
 }
