@@ -37,6 +37,7 @@ namespace Deck.UI
             // « -deck-entree » : les anges se retournent comme des cartes de tarot au début des combats, même pendant l'essai
             // (coupé d'habitude pour garder les captures ; CombatScreen.EntranceForce)
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-entree") >= 0) { CombatScreen.EntranceForce = true; Debug.Log("[CLIC] -deck-entree : anges qui se retournent allumés"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-ouverture") >= 0) { CombatScreen.InkOpenForce = true; Debug.Log("[CLIC] -deck-ouverture : tache d'encre à l'ouverture des combats allumée"); }
             // Depuis le 19 décembre les anges frappent deux fois plus fort et les robots tombent bien plus tôt. Les lots vérifient des écrans
             // et ont besoin de parties qui vont loin : le test garde les coups d'avant (« -deck-coups-vrais » pour les coups du vrai jeu).
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-coups-vrais") < 0)
