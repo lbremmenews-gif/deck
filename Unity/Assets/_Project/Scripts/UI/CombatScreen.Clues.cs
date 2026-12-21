@@ -317,6 +317,21 @@ namespace Deck.UI
             return i < 0 ? 960f : RowXOf(i, f.seats.Count);
         }
 
+        /// <summary>
+        /// « On attend Hiro et le Rat… » : qui n'a pas encore fini, par son nom (21 décembre : « En attente des autres » ne disait pas si la
+        /// partie était bloquée ou si quelqu'un lisait encore). Tous les trois, ou personne de connu : la phrase d'avant.
+        /// </summary>
+        private string WaitFor(F.FlowView f)
+        {
+            int me = _v != null ? _v.playerId : -1;
+            List<string> late = f.seats.Where(s => !s.ready && s.player != me).Select(s => ClueName(f, s.player, me))
+                .Select(n => n.StartsWith("Le ") ? "le " + n.Substring(3) : n).ToList();
+            DebugWaitFor = late.Count == 0 || late.Count > 2 ? "En attente des autres…" : "On attend " + JoinEt(late) + "…";
+            return DebugWaitFor;
+        }
+        /// <summary>Tests : la dernière phrase d'attente écrite.</summary>
+        public string DebugWaitFor = "";
+
         private TextMeshProUGUI WaitLine(Transform parent, string text, float y, float x = 960f, float w = 1100f)
         {
             TextMeshProUGUI t = Txt(parent, text, 24, CountGrey, false, TextAlignmentOptions.Center);

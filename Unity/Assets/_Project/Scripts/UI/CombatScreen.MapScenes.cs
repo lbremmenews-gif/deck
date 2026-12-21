@@ -147,7 +147,7 @@ namespace Deck.UI
             SceneLayers(s, true);
             float y = EventHeader(_phase, g.title, SceneLines(g.lines), null, 400f);
             float by = Mathf.Min(y + 70f, 760f);
-            if (g.acked) WaitLine(_phase, "En attente des autres…", by, 1310f, 700f);
+            if (g.acked) WaitLine(_phase, WaitFor(f), by, 1310f, 700f);
             else
             {
                 Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1310f, by, 300f, 72f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));

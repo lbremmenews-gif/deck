@@ -87,7 +87,7 @@ namespace Deck.UI
                 y = RuleBox(_phase, mine, y, "TOI SEUL, PAR LA LUCARNE");
                 DebugChristPrivate = mine;
             }
-            if (g.acked) WaitLine(_phase, "En attente des autres…", Mathf.Min(y + 64f, 700f), 1310f, 700f);
+            if (g.acked) WaitLine(_phase, WaitFor(f), Mathf.Min(y + 64f, 700f), 1310f, 700f);
             else
             {
                 Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1310f, Mathf.Min(y + 64f, 700f), 300f, 72f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));

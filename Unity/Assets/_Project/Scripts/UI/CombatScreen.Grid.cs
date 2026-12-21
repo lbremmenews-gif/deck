@@ -956,7 +956,7 @@ namespace Deck.UI
         /// numérotées sur la page de droite, chacune avec son dessin (la couronne, la boule, l'œil du possédé, la chapelle du Conclave), la première
         /// phrase en gras ; la troisième (le possédé peut mentir) en rouge. CONTINUER dessous, au-dessus de « Ce qui a été dit sur la Porte » (y 658).
         /// </summary>
-        private void GridChiefInfoZone(F.GridV g)
+        private void GridChiefInfoZone(F.FlowView f, F.GridV g)
         {
             string[] icons = { "picto_couronne", "picto_boule", "picto_oeil", "case_conclave" };
             // 19 décembre : plus de Conclave ; la quatrième ligne parle de Napoléon, qui vend la place pour toute la partie : son bicorne
@@ -984,7 +984,7 @@ namespace Deck.UI
                 DebugChiefInfoSize = Mathf.Min(DebugChiefInfoSize, t.fontSize);
                 DebugChiefInfoRows++;
             }
-            if (g.acked) { WaitLine(_phase, "En attente des autres…", 612f, 1415f, 900f); return; }
+            if (g.acked) { WaitLine(_phase, WaitFor(f), 612f, 1415f, 900f); return; }
             Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
         }
@@ -992,7 +992,7 @@ namespace Deck.UI
         private void GridInfoZone(F.FlowView f, F.GridV g, int me)
         {
             DebugChiefInfoRows = 0;
-            if (GridChiefInfo(g)) { GridChiefInfoZone(g); return; }
+            if (GridChiefInfo(g)) { GridChiefInfoZone(f, g); return; }
             // Le faux Christ cosmique a sa carte (une caricature dessinée, sans nom ni photo) : elle se pose à gauche du texte.
             float tx = GridRx, tw = GridRw - 30f;
             F.GridCaseV here = g.cases.FirstOrDefault(c => c.x == g.x && c.y == g.y);
@@ -1018,7 +1018,7 @@ namespace Deck.UI
             t.lineSpacing = 4f;
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 24;
             PlaceTL(t.rectTransform, tx, 322f, tw, 210f);
-            if (g.acked) { WaitLine(_phase, "En attente des autres…", 590f, 1415f, 900f); return; }
+            if (g.acked) { WaitLine(_phase, WaitFor(f), 590f, 1415f, 900f); return; }
             Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 590f, 300f, 72f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
         }

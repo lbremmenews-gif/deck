@@ -1013,7 +1013,7 @@ namespace Deck.UI
 
             if (ho.ready)
             {
-                TextMeshProUGUI w = Txt(_phase, "Tu es prêt. En attente des autres…", 24, UiKit.Cream, true);
+                TextMeshProUGUI w = Txt(_phase, "Tu es prêt. " + WaitFor(f), 24, UiKit.Cream, true);
                 Place(w.rectTransform, 960, 920, 1000, 40);
                 WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
                 KitButton(_phase, "bouton_creme", "REVENIR", 960, 985, 240, 66, 22, UiKit.Ink, () => PlayFlow(FK.HotelReady, 0));

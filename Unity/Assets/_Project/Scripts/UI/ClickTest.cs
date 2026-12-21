@@ -8640,6 +8640,22 @@ namespace Deck.UI
                 Check(shown >= 5 && Screen.DebugIntentTips == shown, "lot R9 : toutes ses cartes posées se voient (" + Screen.DebugIntentTips + " à l'écran pour " + shown + ")");
                 yield return Shot(dir + "unity_melchisedech_cinq_cartes.png");
             }
+            // 4) « On attend … » : l'avis du Chef, lu par moi et un autre ; le sablier est à gauche des mots, jamais dessus (capture à regarder)
+            _c.botsForOtherSeats = false; ArcanaAuthority.GrandMapMode = true;
+            _c.NewGame(31);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool info = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && !v.flow.grid.acked, 400);
+            Check(info, "lot R9 : un avis de la carte attend toute la table");
+            if (info)
+            {
+                foreach (int p in _c.Authority.Players) if (p != me) { _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapAck, -1, -1, -1)); break; }
+                _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.MapAck, -1, -1, -1));
+                Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                for (float w = 0f; Screen.DebugGridStepOpen && w < 6f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                Check(Screen.DebugWaitFor.StartsWith("On attend ") && Screen.DebugWaitFor.Contains(" et "), "lot R9 : l'attente dit qui manque (« " + Screen.DebugWaitFor + " »)");
+                yield return Shot(dir + "unity_attente_sablier.png");
+            }
             _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = map;
         }
 

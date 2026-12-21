@@ -3141,7 +3141,19 @@ namespace Deck.UI
             if (v == null) { Veil(0.72f); PanelMessage("En attente de l'hôte…", null); return; }
             if (v.phase == "Combat" && !v.over) return;
             if (FinaleHolds(v)) return; // le dernier coup se joue : la feuille de Victoire ou de fin arrive après (FinaleDone redessine)
-            if (v.hasFlow && v.flow != null) { DrawFlowPhase(v); return; }
+            if (v.hasFlow && v.flow != null)
+            {
+                // un écran qui rate son dessin ne doit pas bloquer la table : l'erreur va au journal, et le bouton pour continuer reste là
+                try { DrawFlowPhase(v); }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    _phaseSignature = "";   // la prochaine vue redessine
+                    if (v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && !v.flow.grid.acked)
+                        KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(Deck.Rules.Flow.IntentKind.MapAck));
+                }
+                return;
+            }
             Veil(0.72f);
             if (v.over) { PanelMessage(Caps(v.winner), "Le journal révèle qui était le traître."); return; }
             switch (v.phase)

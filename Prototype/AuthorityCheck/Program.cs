@@ -8,6 +8,51 @@ namespace Deck.AuthorityCheck
     /// en passant par les mêmes vues et les mêmes intentions que les écrans. Sort en erreur au moindre blocage.
     public static class Program
     {
+        /// « attente N [graine] » : N parties où un siège sur deux est un vrai joueur qui change d'avis (il reprend son tour, il n'est plus
+        /// prêt, il clique deux fois), les autres des robots. En erreur si la table attend quelqu'un qui n'a rien à faire (21 décembre :
+        /// Loïc voyait « En attente des autres », et « prêt » venait de devenir annulable).
+        private static int Waiting(int games, int from)
+        {
+            ArcanaAuthority.GrandMapMode = true;
+            int stuck = 0, errors = 0, turns = 0, readies = 0, over = 0;
+            for (int g = 0; g < games; g++)
+            {
+                int seed = from + g;
+                var rng = new Random(seed);
+                var auth = ArcanaAuthority.NewGame((ulong)(uint)seed, ArcanaAuthority.ClassIds, null, true);
+                auth.Start();
+                int idle = 0;
+                for (int i = 0; i < 60000 && auth.Game.Phase != Deck.Rules.Flow.FlowPhase.Over && idle < 40; i++)
+                {
+                    bool acted = false;
+                    foreach (int p in auth.Players)
+                    {
+                        if (p % 2 == 0 && rng.Next(3) == 0) continue;   // un vrai joueur prend son temps
+                        try
+                        {
+                            AuthorityUpdate u = auth.BotStep(p);
+                            if (u != null && u.Ok) acted = true;
+                            if (u != null && !u.Ok) { errors++; if (errors < 6) Console.WriteLine("graine " + seed + ", " + auth.Game.Phase + ", siège " + p + " : " + u.Error); }
+                        }
+                        catch (Exception e) { errors++; if (errors < 6) Console.WriteLine("graine " + seed + ", " + auth.Game.Phase + ", siège " + p + " : " + e); }
+                        if (p % 2 != 0 || rng.Next(6) != 0) continue;
+                        // il change d'avis : au plus une fois sur six, pour que la partie avance
+                        PlayerView v = auth.ViewFor(p);
+                        if (v.phase == "Combat" && v.endedTurn && v.flow.combat.canResume) { if (auth.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.ResumeTurn, -1, -1, -1)).Ok) turns++; }
+                        else if (auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Hotel && v.flow.hotel.ready) { if (auth.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady, 0, -1, -1)).Ok) readies++; }
+                        else if (auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Fair) { if (auth.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.FairReady, 0, -1, -1)).Ok) readies++; }
+                        else if (auth.Game.Phase == Deck.Rules.Flow.FlowPhase.MapInfo) auth.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapAck, -1, -1, -1));
+                    }
+                    idle = acted ? 0 : idle + 1;
+                }
+                if (auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Over) { over++; continue; }
+                stuck++;
+                Console.WriteLine("BLOQUÉE graine " + seed + " : " + auth.Game.Phase + " ; prêts " + string.Join("", auth.ViewFor(0).flow.seats.Select(x => x.ready ? "1" : "0")));
+            }
+            Console.WriteLine(games + " parties : " + over + " finies, " + stuck + " bloquées, " + errors + " gestes refusés ou en erreur ; tours repris " + turns + ", « prêt » annulés " + readies);
+            return stuck > 0 ? 1 : 0;
+        }
+
         /// « graines-conseil » : quelles parties courtes de robots arrivent jusqu'au Conseil (pour choisir les graines de ClickTest.LotConseil).
         /// Même boucle que LocalGameController.AdvanceUntil : chaque siège joue un geste de robot à son tour.
         private static int CouncilSeeds()
@@ -118,6 +163,7 @@ namespace Deck.AuthorityCheck
 
         public static int Main(string[] args)
         {
+            if (args.Length > 0 && args[0] == "attente") return Waiting(args.Length > 1 ? int.Parse(args[1]) : 40, args.Length > 2 ? int.Parse(args[2]) : 1);
             if (args.Contains("graines-conseil")) return CouncilSeeds();
             if (args.Contains("essai-conseil")) return CouncilWalk();
             if (args.Contains("sauvegarde-ecrire")) return SaveCheck.CrossWrite(args[1], args.Contains("carte"));
