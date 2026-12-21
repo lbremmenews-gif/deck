@@ -74,7 +74,9 @@ namespace Deck.UI
                 Image tag = Img(_phase, "carton_note", "Carton repartir");
                 Place(tag.rectTransform, 1846, 1028, 150, 40);
             }
-            SuiteTab(_phase, ho.ready ? "prêt" : "repartir", () => { _hotelView = 0; _pendingBuy = -1; PlayFlow(FK.HotelReady); }, ho.ready, false);
+            // prêt à repartir, tant que les autres traînent : la même languette annule (retour des bêta-testeurs de la bêta 9 : « sinon on est lock »)
+            bool leaving = ho.ready;
+            SuiteTab(_phase, leaving ? "prêt · annuler" : "repartir", () => { _hotelView = 0; _pendingBuy = -1; PlayFlow(FK.HotelReady, leaving ? 0 : -1); }, false, false);
 
             if (_hotelView == 1) DrawCounter(f);
             else if (_hotelView == 2) DrawUpgrade(f);

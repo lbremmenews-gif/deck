@@ -11,7 +11,9 @@ namespace Deck.Rules.Arcana
         /// « La Sonde » : la main d'un héros est montrée à toute la table (le texte de l'événement donne les noms des cartes).
         Probed,
         /// Début du tour : l'Armure qui tombe (ArmorLost, sans texte) et celle qu'une carte fait garder (ArmorKept, avec la raison).
-        ArmorLost, ArmorKept
+        ArmorLost, ArmorKept,
+        /// Un héros qui avait fini son tour le reprend (les autres jouaient encore).
+        TurnResumed
     }
 
     public sealed class ArcanaEvent
@@ -138,6 +140,8 @@ namespace Deck.Rules.Arcana
         public readonly List<CardInst> Cut = new List<CardInst>();
         public bool RetainAll;
         public bool Ended;
+        /// Il a fini son tour de lui-même : il peut le reprendre tant qu'un autre joue (ArcanaCombat.CanResumeTurn).
+        public bool EndedByChoice;
         public bool FirstCardDone;
         public bool ExhaustedThisTurn;
         public bool AttackedThisTurn;

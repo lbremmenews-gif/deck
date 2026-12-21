@@ -306,6 +306,95 @@
   INFO.presage = { nom: 'Le Présage', quoi: 'un œil rouge s\'ouvre au-dessus de la carte et y laisse sa marque' };
 
 
+  // ---------- L'Enlèvement (les cinq cartes OVNI) : retour des bêta-testeurs de la bêta 9, « les cartes aliens n'ont pas d'animations » ----------
+  const ACID = '#a9d64b', TIN = '#c9c4b4', GLOW = '#e9f7b8';
+  // la soucoupe : le dôme et son petit pilote, la coque, trois hublots
+  const saucer = (ctx, r, x, y, rot, k, lit) => at(ctx, x, y, rot, k, () => {
+    K.shape(ctx, r, [[-46, -10], [-40, -44], [-16, -62], [16, -62], [40, -44], [46, -10]], CREAM, 5);
+    K.blob(ctx, r, 0, -30, 17, 20, GREEN, 4); K.blob(ctx, r, -6, -32, 4, 7, INK, 0); K.blob(ctx, r, 7, -32, 4, 7, INK, 0);
+    K.shape(ctx, r, [[-112, 4], [-60, -18], [60, -18], [112, 4], [58, 26], [-58, 26]], TIN, 6);
+    [[-62, 4], [0, 8], [62, 4]].forEach((q, i) => K.blob(ctx, r, q[0], q[1], 9, 8, (lit + i) % 2 ? YELLOW : RED, 3)); });
+  // un anneau couché, plein ou en pointillé
+  const hoop = (ctx, r, x, y, rx, ry, a) => fade(ctx, a, () => ringLine(ctx, r, x, y, rx, ry, 5, ACID));
+
+  H.rayon = (ctx, f, r) => {
+    const sx = key(f, [[0, -80], [1, 60], [2, 104], [3, 84], [4, 90], [7, 96], [9, 40], [11, -160]]), sy = key(f, [[0, 60], [2, 190], [3, 178], [7, 186], [11, 30]]), ang = Math.atan2(CY - 206, CX - 104);
+    const beam = (w, col, len) => at(ctx, sx + 14, sy + 30, ang, 1, () => K.shape(ctx, r, [[0, -w * 0.45], [len, -w], [len, w], [0, w * 0.45]], col, 0));
+    if (f === 2) { fade(ctx, 0.75, () => K.line(ctx, r, [[sx + 14, sy + 30], [CX, CY]], 4, ACID, 0.3)); K.blob(ctx, r, sx + 18, sy + 34, 17, 17, GLOW, 4); }
+    if (f >= 3 && f <= 6) { const w = [34, 26, 15, 6][f - 3]; beam(w + 8, INK, 640); beam(w, ACID, 640); beam(w * 0.45, GLOW, 640); }
+    // le trou net, de part en part, et son bord brûlé
+    if (f >= 3) fade(ctx, key(f, [[3, 1], [8, 1], [11, 0]]), () => { K.blob(ctx, r, CX, CY, 50, 46, ACID, 6); K.blob(ctx, r, CX, CY, 32, 29, INK, 0);
+      if (f >= 5) [[-0.7, 34], [0.2, 46], [1.1, 38], [2.2, 44], [3.3, 36], [4.3, 42]].forEach(q => K.line(ctx, r, [[CX + Math.cos(q[0]) * 50, CY + Math.sin(q[0]) * 46], [CX + Math.cos(q[0]) * (50 + q[1]), CY + Math.sin(q[0]) * (46 + q[1])]], 5, INK, 0.7)); });
+    if (f === 3) { star(ctx, r, CX, CY, 1.5, ACID); star(ctx, r, CX + 122, CY + 138, 0.9, YELLOW); }
+    if (f === 4) star(ctx, r, CX, CY, 1.0, ACID);
+    if (f >= 3 && f <= 8) fade(ctx, key(f, [[3, 1], [8, 0.2]]), () => splat(ctx, r, CX + 40, CY + 40, key(f, [[3, 1.2], [8, 2.7]]), ACID, 11));
+    if (f >= 5) fade(ctx, key(f, [[5, 0.8], [11, 0]]), () => [[-14, 0], [16, 24], [0, 52]].forEach((q, i) => K.blob(ctx, r, CX + q[0] + Math.sin(f + i) * 8, CY - 40 - q[1] - (f - 5) * 20, 20 + (f - 5) * 2, 15 + (f - 5) * 2, ASH, 4)));
+    saucer(ctx, r, sx, sy, f === 3 ? -0.12 : 0.16, 0.86, f);
+  };
+  INFO.rayon = { nom: 'Le Rayon laser', quoi: 'une petite soucoupe pique du coin, vise, et perce la carte de part en part ; le trou fume' };
+
+  H.tracteur = (ctx, f, r) => {
+    const sx = key(f, [[0, -120], [1, 150], [2, 300], [3, CX], [8, CX], [11, 700]]), sy = key(f, [[0, 40], [2, 120], [3, 128], [8, 118], [11, 10]]);
+    const w = key(f, [[2, 60], [3, 196], [7, 180], [9, 60]]), a = key(f, [[2, 0.5], [3, 0.8], [7, 0.65], [9, 0]]);
+    if (f >= 2 && f <= 9) { const bot = f === 2 ? 420 : CB + 34;
+      fade(ctx, a * 0.7, () => K.shape(ctx, r, [[sx - 40, sy + 24], [sx + 40, sy + 24], [sx + w, bot], [sx - w, bot]], ACID, 0));
+      fade(ctx, a, () => { K.shape(ctx, r, [[sx - 16, sy + 24], [sx + 16, sy + 24], [sx + w * 0.4, bot], [sx - w * 0.4, bot]], GLOW, 0);
+        K.line(ctx, r, [[sx - 40, sy + 24], [sx - w, bot]], 5, INK, 0.5); K.line(ctx, r, [[sx + 40, sy + 24], [sx + w, bot]], 5, INK, 0.5); }); }
+    // les anneaux montent : c'est lui qu'on aspire
+    if (f >= 3 && f <= 9) for (let i = 0; i < 4; i++) { const t = ((f - 3) * 0.2 + i * 0.25) % 1, y = CB + 20 - t * 470; hoop(ctx, r, CX, y, 178 - t * 118, 30 - t * 16, key(f, [[3, 1], [7, 1], [9, 0.2]])); }
+    // ce qui traîne au sol s'envole avec
+    if (f >= 3 && f <= 10) fade(ctx, key(f, [[3, 1], [8, 1], [10, 0]]), () => [[-120, 0.9], [-60, 1.3], [10, 1.0], [70, 1.5], [128, 0.8]].forEach((q, i) => at(ctx, CX + q[0] * (1 - (f - 3) * 0.07), CB + 10 - (f - 3) * 46 * q[1], f * 0.5 + i, 1, () => K.shape(ctx, r, [[-13, -7], [4, -12], [14, 2], [2, 12], [-11, 8]], i % 2 ? CREAM : ASH, 4))));
+    if (f === 3) { star(ctx, r, CX - 128, CB, 0.8, YELLOW); star(ctx, r, CX + 128, CB, 0.8, YELLOW); }
+    if (f >= 3 && f <= 8) [215, 425].forEach(x => K.line(ctx, r, [[x, 560 - (f - 3) * 34], [x, 610 - (f - 3) * 34]], 5, INK, 0.3));
+    saucer(ctx, r, sx, sy, f <= 2 ? 0.14 : f >= 9 ? -0.16 : 0.03 * (f % 2 ? 1 : -1), 1.12, f);
+  };
+  INFO.tracteur = { nom: 'Le Rayon tracteur', quoi: 'la soucoupe s\'arrête au-dessus de la carte, ouvre son cône de lumière, et des anneaux la tirent vers le haut' };
+
+  H.signal = (ctx, f, r) => {
+    // des ondes arrivent de la gauche, puis un cercle de culture se grave dans la carte
+    if (f <= 4) for (let i = 0; i < 3; i++) { const R = 70 + i * 74 + f * 62; fade(ctx, key(f, [[0, 0.7], [3, 1], [4, 0.4]]), () => { const p = K.ellipsePts(20, 200, R, R, 10, 0.02, 1.25); K.line(ctx, r, p, 13, INK, 0.5); K.line(ctx, r, p, 7, ACID, 0.5); }); }
+    if (f <= 5) fade(ctx, key(f, [[0, 1], [4, 1], [5, 0.3]]), () => at(ctx, 34, 196, 0.62, 1, () => { K.shape(ctx, r, [[-6, -66], [26, -46], [38, 0], [26, 46], [-6, 66], [6, 0]], TIN, 6); K.line(ctx, r, [[14, 0], [66, 0]], 6, INK, 0.3); K.blob(ctx, r, 68, 0, 11, 11, RED, 4); }));
+    if (f >= 3) { const g = key(f, [[3, 1.25], [4, 0.94], [5, 1]]); fade(ctx, key(f, [[3, 1], [8, 1], [11, 0]]), () => at(ctx, CX, CY, (f - 3) * 0.05, g, () => {
+      const ring = (x, y, R, lw) => ringLine(ctx, r, x, y, R, R, lw, ACID);
+      ring(0, 0, 58, 9); K.blob(ctx, r, 0, 0, 24, 24, ACID, 5);
+      const n = f === 3 ? 3 : 6; for (let i = 0; i < n; i++) { const an = i / 6 * Math.PI * 2 * (n === 3 ? 2 : 1) - Math.PI / 2, c = Math.cos(an), s = Math.sin(an); K.line(ctx, r, [[c * 64, s * 64], [c * 100, s * 100]], 13, INK, 0.3); K.line(ctx, r, [[c * 64, s * 64], [c * 100, s * 100]], 7, ACID, 0.3); K.blob(ctx, r, c * 116, s * 116, i % 2 ? 13 : 20, i % 2 ? 13 : 20, i % 2 ? YELLOW : ACID, 5); }
+      if (f >= 4) ring(0, 0, 146, 6); })); }
+    if (f === 3) star(ctx, r, CX, CY, 1.1, YELLOW);
+    if (f >= 5) [0, 1].forEach(i => { const R = 160 + (f - 5 - i * 2) * 26; if (f - 5 >= i * 2) fade(ctx, key(f, [[5, 0.9], [11, 0]]), () => ringLine(ctx, r, CX, CY, R, R, 4, ACID)); });
+  };
+  INFO.signal = { nom: 'Le Signal', quoi: 'une antenne lance ses ondes, un cercle de culture se grave sur la carte et bat' };
+
+  H.sonde = (ctx, f, r) => {
+    const tx = key(f, [[0, 40], [1, 130], [2, 214], [3, 306], [4, 296], [8, 300], [11, 20]]), ty = key(f, [[0, 60], [2, 300], [3, 424], [4, 412], [8, 416], [11, -60]]);
+    // le bras à soufflet, qui vient du coin
+    const n = 7, ax = -60, ay = -40; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = ax + (tx - 40 - ax) * t, y = ay + (ty - 60 - ay) * t + Math.sin(t * Math.PI) * 60; K.blob(ctx, r, x, y, 25, 25, i % 2 ? TIN : ASH, 5); }
+    // la lecture : une ligne verte descend sur la carte
+    if (f >= 4 && f <= 9) { const y = key(f, [[4, CT + 10], [8, CB - 10], [9, CB - 10]]), a = key(f, [[4, 0.9], [8, 0.9], [9, 0.3]]);
+      fade(ctx, a * 0.4, () => K.shape(ctx, r, [[tx + 18, ty + 22], [CX + 122, y], [CX - 122, y]], ACID, 0)); fade(ctx, a, () => { K.line(ctx, r, [[CX - 126, y], [CX + 126, y]], 12, INK, 0.3); K.line(ctx, r, [[CX - 126, y], [CX + 126, y]], 6, ACID, 0.3); }); }
+    at(ctx, tx, ty, 0.8, 1, () => { K.shape(ctx, r, [[-92, -34], [-30, -40], [4, -26], [4, 26], [-30, 40], [-92, 34]], TIN, 6); K.line(ctx, r, [[-66, -34], [-66, 34]], 4, INK, 0.3);
+      K.blob(ctx, r, 6, 0, 27, 27, CREAM, 5); K.blob(ctx, r, 10, 0, 16, 16, f >= 3 && f <= 9 ? ACID : RED, 4); K.blob(ctx, r, 12, 0, 6, 6, INK, 0); });
+    if (f === 3) star(ctx, r, tx + 22, ty + 22, 1.2, YELLOW);
+    if (f >= 3 && f <= 6) fade(ctx, key(f, [[3, 1], [6, 0.3]]), () => splat(ctx, r, tx + 20, ty + 20, key(f, [[3, 1], [6, 1.9]]), ACID, 9));
+    // elle a lu : trois petites fiches s'échappent, une pour chaque carte révélée
+    if (f >= 5) [[-60, -0.3], [10, 0.1], [84, 0.35]].forEach((q, i) => { const g = f - 5 - i * 0.7; if (g >= 0) fade(ctx, key(f, [[5, 1], [8, 1], [11, 0]]), () => at(ctx, CX + 40 + q[0], 520 - g * 34, q[1] + g * 0.05, 1, () => { K.shape(ctx, r, [[-20, -27], [20, -27], [20, 27], [-20, 27]], CREAM, 5); K.line(ctx, r, [[-10, -10], [10, -10]], 4, INK, 0.3); K.line(ctx, r, [[-10, 3], [6, 3]], 4, ACID, 0.3); })); });
+  };
+  INFO.sonde = { nom: 'La Sonde', quoi: 'un bras à soufflet pointe son œil sur la carte, une ligne verte la lit de haut en bas, des fiches s\'en échappent' };
+
+  H.implant = (ctx, f, r) => {
+    const y = key(f, [[0, 120], [1, 230], [2, 360], [3, 470], [11, 470]]), k = f <= 2 ? 1.5 - f * 0.18 : f === 3 ? 1.12 : 1, legs = f <= 2 ? 0.35 : 1;
+    if (f <= 2) K.line(ctx, r, [[CX, y - 150], [CX, y - 60]], 5, INK, 0.3), K.line(ctx, r, [[CX - 34, y - 130], [CX - 34, y - 64]], 5, INK, 0.3), K.line(ctx, r, [[CX + 34, y - 130], [CX + 34, y - 64]], 5, INK, 0.3);
+    // les fils courent sous la peau
+    if (f >= 4) fade(ctx, key(f, [[4, 1], [8, 1], [11, 0]]), () => { const L = key(f, [[4, 0.25], [7, 1]]);
+      [[[-46, -20], [-84, -20], [-104, -96]], [[46, -20], [88, -44], [92, -130]], [[-46, 24], [-90, 50], [-90, 130]], [[46, 24], [80, 24], [108, 110]]].forEach(p => { const q = [[CX + p[0][0], CY + p[0][1]], [CX + p[0][0] + (p[1][0] - p[0][0]) * Math.min(1, L * 2), CY + p[0][1] + (p[1][1] - p[0][1]) * Math.min(1, L * 2)]]; if (L > 0.5) q.push([CX + p[1][0] + (p[2][0] - p[1][0]) * (L * 2 - 1), CY + p[1][1] + (p[2][1] - p[1][1]) * (L * 2 - 1)]);
+        K.line(ctx, r, q, 12, INK, 0.4); K.line(ctx, r, q, 6, ACID, 0.4); const e = q[q.length - 1]; K.blob(ctx, r, e[0], e[1], 9, 9, ACID, 4); }); });
+    fade(ctx, key(f, [[0, 1], [9, 1], [11, 0]]), () => at(ctx, CX, y, 0, k, () => {
+      [-1, 1].forEach(s => [-22, 0, 22].forEach(d => { const p = [[s * 40, d], [s * (40 + 24 * legs), d - 12 * legs], [s * (40 + 32 * legs), d + 14 * legs]]; K.line(ctx, r, p, 7, INK, 0.3); }));
+      K.shape(ctx, r, [[-44, -38], [44, -38], [44, 38], [-44, 38]], TIN, 6); K.shape(ctx, r, [[-26, -22], [26, -22], [26, 22], [-26, 22]], SHADE, 4); K.blob(ctx, r, 0, 0, 12, 12, f >= 3 && f % 2 ? RED : ACID, 3); }));
+    if (f === 3) { star(ctx, r, CX - 78, CY + 40, 0.7, YELLOW); star(ctx, r, CX + 78, CY + 40, 0.7, YELLOW); star(ctx, r, CX, CY - 76, 0.7, YELLOW); }
+    if (f >= 4) [0, 1].forEach(i => { const g = f - 4 - i * 3; if (g >= 0) hoop(ctx, r, CX, CY, 70 + g * 26, 66 + g * 25, Math.max(0, 0.9 - g * 0.17)); });
+  };
+  INFO.implant = { nom: 'L\'Implant', quoi: 'une puce à pattes tombe, s\'agrippe à la carte, ses fils verts poussent et son voyant clignote' };
+
   // ---------- L'Assaut général : tous les héros debout ont marqué le même ange ; quatre traits à leurs couleurs claquent ensemble ----------
   const TEAM = [RED, GREEN, '#d49a16', BLUE];   // Rat, Crapaud, Hibou, Serpent (les couleurs des tracés sur le chemin)
   H.assaut = (ctx, f, r) => {

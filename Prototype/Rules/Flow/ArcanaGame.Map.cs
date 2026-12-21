@@ -475,6 +475,10 @@ namespace Deck.Rules.Flow
         {
             Phase = FlowPhase.GrandMap;
             ResetVotes();
+            if (Run.Possessed < 0 || (EyesOn && !EyesSab)) return;
+            SabSync();
+            if (_gSabBack) Say("carte", "Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.", 0, -1, "sabotages_rendus");
+            _gSabBack = false;
         }
 
         private bool MoveIntent(FlowIntent it)
@@ -1052,10 +1056,18 @@ namespace Deck.Rules.Flow
         /// Révélation, pacte du Diable, complot) : les trois sabotages de cases et les deux boules troublées reviennent tous
         /// (Loïc, 20 décembre : « quand il y a un nouveau traître, il faut reset les sabotages »). Avant, il n'héritait de rien.
         private int _gSabEpoch = -1;
+        /// Le compte des sabotages vient de remonter (nouvel hôte) : dit à toute la table au prochain vote de direction, sinon les gouttes
+        /// qui reviennent passent pour un compteur cassé (retour de la bêta 9, 21 décembre).
+        private bool _gSabBack;
         private void SabSync()
         {
             if (_gSabEpoch == Run.Possessions) return;
-            if (_gSabEpoch >= 0) { for (int i = 0; i < 3; i++) _gSabUsed[i] = false; _gFogLeft = BallSabotages; }
+            if (_gSabEpoch >= 0)
+            {
+                if (_gSabUsed.Any(u => u) || _gFogLeft < BallSabotages) _gSabBack = true;
+                for (int i = 0; i < 3; i++) _gSabUsed[i] = false;
+                _gFogLeft = BallSabotages;
+            }
             _gSabEpoch = Run.Possessions;
         }
 
@@ -1099,7 +1111,7 @@ namespace Deck.Rules.Flow
             "Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.",
             "Une case voisine devient un mini-boss. La table ne voit rien.",
             "Si la table entre sur cette case voisine, la Porte saute ailleurs.",
-            "La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois par partie."
+            "La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois."
         };
 
         private bool SabFits(int sab, MapCase c)
@@ -1172,10 +1184,10 @@ namespace Deck.Rules.Flow
         {
             int n = EyesOn && sabotage ? SabotagesLeft : SabLeft;
             if (EyesOn && !sabotage) return n <= 0 ? "Melchisédech a ouvert tous ses yeux à cet étage." : n == 1 ? "Il lui reste un œil à ouvrir à cet étage." : "Il lui reste " + n + " yeux à ouvrir à cet étage.";
-            return n <= 0 ? "C'était son dernier sabotage de la partie." : "Il ne lui en reste que " + n + " pour toute la partie.";
+            return n <= 0 ? "C'était son dernier sabotage : il n'en a plus aucun." : "Il ne lui en reste que " + n + ". Seul un nouveau possédé les retrouverait tous.";
         }
         /// Une ligne pour le compte rendu d'une case sabotée : lequel c'était, et qu'il ne reviendra pas.
-        private string SabSpent(int sab, bool byEye = true) => EyesOn && byEye ? "C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant." : "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
+        private string SabSpent(int sab, bool byEye = true) => EyesOn && byEye ? "C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant." : "« " + SabNames[sab] + " » ne sert qu'une fois par possédé : c'est fait.";
 
         /// « La Carte au trésor » (demande de Loïc du 9 décembre au soir) : un parchemin marque une case lointaine, visible de toute la table.
         /// Y aller coûte des pas (les anges se renforcent), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
@@ -1379,6 +1391,8 @@ namespace Deck.Rules.Flow
                             GridCoupV door = g.coups.FirstOrDefault(c => c.id == ArcanaGame.CoupDoor && c.can && !c.used);
                             if (door != null && g.doorX >= 0 && g.floor >= ArcanaGame.BotsDoorMoveFloor && Dist(g.x, g.y, g.doorX, g.doorY) <= ArcanaGame.BotsDoorMoveDist) return FlowIntent.Of(p, IntentKind.Coup, door.id, -1);
                             GridCoupV coup = g.coups.Where(c => c.can && c.id != ArcanaGame.CoupDoor).OrderBy(c => rng.Next(100)).FirstOrDefault();
+                            // l'Œil qui piège ne gâte plus que des mystères : le possédé robot le garde plus souvent, pour que la table croise autant d'événements qu'avant
+                            if (coup != null && coup.id == ArcanaGame.CoupSpoil && g.sabotagesLeft >= 0 && rng.Next(3) != 0) coup = null;
                             if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs.Count > 0 ? coup.dirs[rng.Next(coup.dirs.Count)] : -1);
                         }
                         if (route && p != g.chief) return null;

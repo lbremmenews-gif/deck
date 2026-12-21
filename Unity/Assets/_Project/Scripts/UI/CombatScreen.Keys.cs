@@ -41,7 +41,8 @@ namespace Deck.UI
             if (kb.eKey.wasPressedThisFrame)
             {
                 _keyFrame = Time.frameCount;
-                if (_endBtn != null && _endBtn.interactable && _endBtn.gameObject.activeInHierarchy)
+                // E finit le tour, jamais l'inverse : le tour se reprend au clic, sur le bouton
+                if (_endBtn != null && _endBtn.interactable && _endBtn.gameObject.activeInHierarchy && !CanTakeBack(_v))
                 {
                     // une carte encore en visée (prise au clavier ou à la souris) est reposée : E finit toujours le tour, comme dans le genre
                     if (_aimCard != null || _aimPower >= 0) CancelAim();

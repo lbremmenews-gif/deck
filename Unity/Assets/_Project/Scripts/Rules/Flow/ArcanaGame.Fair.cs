@@ -376,6 +376,7 @@ namespace Deck.Rules.Flow
                     return !_fairReady[p] && _fairPlaying[p] < 0 && FairBuy(p, l, it.a);
                 case IntentKind.FairReady:
                     {
+                        if (it.a == 0) { bool was = _fairReady[p]; _fairReady[p] = false; return was; }   // « je reviens » : on ressort de la sortie
                         if (_fairReady[p] || _fairPlaying[p] >= 0) return false;
                         _fairReady[p] = true;
                         if (_fairReady.All(r => r)) FairClose();

@@ -46,6 +46,7 @@ namespace Deck.Rules.Arcana
                     return name + " va gagner " + m.Amount + " d'Armure : vos coups devront d'abord la casser.";
                 case MoveOp.Purge:
                     title = "Gomme";
+                    if (Boss != null && f == Boss.Unit) return name + " va effacer toutes les Marques posées sur les anges, et il ne sera plus Affaibli ni Sapé.";
                     return f.Def.Unstoppable || B.PurgePercent >= 100
                         ? name + " va effacer toutes les Marques posées sur les anges."
                         : name + " va effacer " + (B.PurgePercent == 50 ? "la moitié" : "une partie") + " des Marques posées sur les anges.";
@@ -72,6 +73,7 @@ namespace Deck.Rules.Arcana
                     return name + " va engourdir toute la table : " + n + " énergie de moins pour chaque héros au prochain tour.";
                 case MoveOp.Dissonance:
                     title = "Dissonance";
+                    if (Boss != null && f == Boss.Unit) return name + " va perdre la moitié de sa plus grosse Marque, et il ne sera plus Affaibli ni Sapé.";
                     return name + " va effacer la moitié de la Marque la plus avancée posée sur lui.";
                 case MoveOp.Shadow:
                     title = "Voix";

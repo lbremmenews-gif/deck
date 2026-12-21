@@ -443,7 +443,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(FlowPhase.MapInfo, g.Phase);
             GridV lv = g.ViewFor(loyal).grid;
             Assert.Equal("L'Autel du Prêtre", lv.title);
-            Assert.Contains(lv.lines, l => l.Contains("Le possédé avait gâté cette case") && l.Contains("une fois par partie"));
+            Assert.Contains(lv.lines, l => l.Contains("Le possédé avait gâté cette case") && l.Contains("une fois par possédé"));
 
             // un Autel d'origine : la table lit que ce n'est pas lui
             ArcanaGame h = NewGame(51, OldPossessed());

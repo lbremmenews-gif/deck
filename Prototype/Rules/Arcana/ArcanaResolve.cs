@@ -70,6 +70,7 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.ArmorGained, target: f.Id, amount: m.Amount, vfx: "armure", text: f.Name + " se protège (" + m.Amount + ").");
                     break;
                 case MoveOp.Purge:
+                    if (Boss != null && f == Boss.Unit) { BossShakeOff(f, true); break; }
                     {
                         // Un boss efface tout. Un ange ordinaire n'en efface qu'une part : la table garde de quoi reconstruire.
                         bool all = f.Def.Unstoppable || B.PurgePercent >= 100;
@@ -121,6 +122,7 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.Cursed, actor: f.Id, amount: m.Amount, vfx: "voix_grippe", text: f.Name + " engourdit toute la table : " + Math.Max(1, m.Amount) + " énergie de moins au prochain tour.");
                     break;
                 case MoveOp.Dissonance:
+                    if (Boss != null && f == Boss.Unit) { BossShakeOff(f, false); break; }
                     {
                         bool any = f.Marks.Sum() > 0 || f.Tagged.Any(x => x);
                         int cut = HalveBestMark(f, out Suit suit);
@@ -369,8 +371,8 @@ namespace Deck.Rules.Arcana
                             continue;
                         }
                         Move bm = bp.Card.Move;
-                        int shown = bm.IsAttack ? BossPlayHit(bp) : bm.Op == MoveOp.DarkBubble ? FoeHit(f, bm.Amount) : bm.Amount;
-                        string help = MoveHelp(f, bm, bp.Target, shown, out string _);
+                        int shown = bm.IsAttack ? BossPlayHit(bp) : bm.Op == MoveOp.DarkBubble ? AsPlayed(bp, () => FoeHit(f, bm.Amount)) : bm.Amount;
+                        string help = AsPlayed(bp, () => MoveHelp(f, bm, bp.Target, shown, out string _));
                         // la Balle du Chien : dire ce qu'elle rapporte, si celui qui regarde a le droit de le voir
                         BossPlay fetched = bm.Op == MoveOp.Fetch ? FetchedBy(bp) : null;
                         if (fetched != null && (!fetched.Hidden || sees)) help = f.Name + " va rejouer « " + fetched.Card.Name + " », la carte posée juste avant : " + MoveText(f, fetched.Card.Move, fetched.Target) + ".";

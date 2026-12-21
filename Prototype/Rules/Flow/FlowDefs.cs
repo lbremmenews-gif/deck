@@ -50,6 +50,8 @@ namespace Deck.Rules.Flow
         FairStart = 66, FairScore = 67, FairBuy = 68, FairReady = 69, FairChampion = 70,
         /// Allumer l'anneau de commandement du Diable, sur la grande carte (ArcanaGame.Fair.cs).
         Ring = 71,
+        /// Reprendre son tour après « Fin du tour », tant qu'un autre joue encore (CombatV.canResume). HotelReady, FairReady et VigilReady : a = 0, je ne suis plus prêt.
+        ResumeTurn = 72,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
@@ -501,6 +503,7 @@ namespace Deck.Rules.Flow
         public bool final;
         public int bossPlayer = -1;       // au combat final, tout le monde sait qui tient Melchisédech
         public bool wager;                // Le Pari est tenu : anges plus forts, souvenirs meilleurs si la table gagne
+        public bool canResume;            // j'ai fini mon tour mais un autre joue encore : je peux le reprendre (IntentKind.ResumeTurn)
         public bool announcing;           // Melchisédech pose ses cartes : les héros attendent. En duel (Révélation) : c'est à l'autre camp de jouer, j'attends
         /// La Révélation en duel (12 déc.) : le possédé révélé combat la table avec son propre deck. final et iAmBoss restent faux :
         /// chacun a un écran de héros ordinaire. Pour la table, un seul ennemi : lui (FoeV.heroClass = sa classe). Pour lui, un ennemi

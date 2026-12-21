@@ -100,7 +100,7 @@ namespace Deck.Rules.Flow
                 + "S'il est démasqué, le possédé en perd un pour toujours.", "trois yeux|yeux de Melchisédech");
             Add(l, "oeil_frappe", "L'Œil qui frappe", "En combat : ce tour-ci, les anges font à un héros " + (b.EvilEyePercent == 100 ? "double dégâts" : "+" + b.EvilEyePercent + " % de dégâts") + ".", "Œil qui frappe");
             Add(l, "oeil_reveil", "L'Œil qui réveille", "En combat, un ange blessé regagne " + (b.WakePercent == 50 ? "la moitié" : b.WakePercent + " %") + " des PV qu'il a perdus.", "Œil qui réveille");
-            Add(l, "oeil_piege", "L'Œil qui piège", "Sur la carte, une case voisine est piégée (ange majeur, mystère ou trésor gâché). Personne ne sait laquelle.", "Œil qui piège");
+            Add(l, "oeil_piege", "L'Œil qui piège", "Sur la carte, un mystère voisin (ou le Trésor) est gâché. Personne ne sait lequel.", "Œil qui piège");
             Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois par partie, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
             // ----- Le Chef de l'étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs) -----
             Add(l, "chef_etage", "Chef de l'étage", "Il est élu jusqu'à la Porte. Lui seul voit les cases autour et lit la boule ; il donne le nombre de pas. S'il est possédé, il peut mentir.", "Chef de l'étage");

@@ -1161,7 +1161,7 @@ namespace Deck.UI
                 }
                 else if (g.sabLeft >= 0)
                 {
-                    string why = "Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti.";
+                    string why = "Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.";
                     if (inkBottom)
                     {
                         // une goutte de cire rouge par sabotage qui lui reste, un rond vide barré par sabotage parti (les mêmes pour tous)
@@ -1175,7 +1175,7 @@ namespace Deck.UI
                             Image drop = Img(_phase, k < g.sabLeft ? "sabot_reste" : "sabot_parti", k < g.sabLeft ? "Sabotage qui lui reste" : "Sabotage parti");
                             Place(drop.rectTransform, sx + k * 30f, 980f, 26f, 26f);
                         }
-                        TextMeshProUGUI left = Txt(_phase, g.sabLeft == 0 ? "plus aucun" : "encore " + g.sabLeft + " dans la partie", 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                        TextMeshProUGUI left = Txt(_phase, g.sabLeft == 0 ? "plus aucun" : "encore " + g.sabLeft, 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                         left.fontStyle = FontStyles.Italic;
                         left.textWrappingMode = TextWrappingModes.NoWrap;
                         PlaceTL(left.rectTransform, sx + total * 30f + 6f, 966f, 260f, 28f);
@@ -1278,8 +1278,8 @@ namespace Deck.UI
                     : eyeC
                     ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une fois par étage.")
                     : ball
-                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois dans cette partie.")
-                    : (c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois dans la partie.");
+                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois.")
+                    : (c.used ? " Déjà fait : une seule fois par possédé." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, mais une seule fois.");
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
@@ -1304,7 +1304,7 @@ namespace Deck.UI
         private void GridSabDrops(int left, float y, bool ink)
         {
             int total = Mathf.Max(left, 3 + F.ArcanaGame.BallSabotages);
-            string why = "En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti.";
+            string why = "En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.";
             TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
             sab.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(sab.rectTransform, GridRx, y, 250f, 28f);
@@ -1317,7 +1317,7 @@ namespace Deck.UI
                 if (!art) drop.color = k < left ? UiKit.Red : new Color(CountGrey.r, CountGrey.g, CountGrey.b, 0.45f);
                 Place(drop.rectTransform, sx + k * 30f, y + 14f, art ? 26f : 18f, art ? 26f : 18f);
             }
-            TextMeshProUGUI lt = Txt(_phase, left == 0 ? "plus aucun" : "encore " + left + " dans la partie", 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI lt = Txt(_phase, left == 0 ? "plus aucun" : "encore " + left, 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
             lt.fontStyle = FontStyles.Italic;
             lt.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(lt.rectTransform, sx + total * 30f + 6f, y, 260f, 28f);

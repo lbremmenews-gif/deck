@@ -56,6 +56,7 @@ namespace Deck.Rules.Flow
             _bons = new int[N];
             _carnet = Enumerable.Range(0, N).Select(_ => new List<Fiche>()).ToArray();
             _vigilReady = new bool[N];
+            _endNote = new (int, bool)[N];
             _depo = new Fiche[N];
             InitInquiry(_seed);
         }
@@ -117,11 +118,32 @@ namespace Deck.Rules.Flow
             int left = h != null && h.Alive && !h.Ended ? h.Energy : 0;
             if (!k.EndTurn(hero)) return false;
             Tally(_cIdle, seat, left);   // le Bilan du Conseil
+            if (seat >= 0 && seat < _endNote.Length) _endNote[seat] = (left, false);
             if (Tracking(seat) && left > 0)
             {
                 Ledger l = _led[seat];
                 l.EnergyLeft += left; l.FIdle += left;
-                if (left >= 1 && l.IdleThisFight < CrumbIdleMaxPerFight) { l.IdleThisFight++; Crumb(seat, CrumbIdle); }
+                if (left >= 1 && l.IdleThisFight < CrumbIdleMaxPerFight) { l.IdleThisFight++; Crumb(seat, CrumbIdle); _endNote[seat] = (left, true); }
+            }
+            return true;
+        }
+
+        /// Ce que la dernière fin de tour de chacun a fait noter (énergie laissée, miette) : reprendre son tour l'efface.
+        private (int left, bool crumb)[] _endNote = new (int, bool)[0];
+
+        /// Reprendre son tour avant que les autres aient fini : l'énergie n'était pas laissée, elle sort du registre.
+        private bool ResumeTurnOf(ArcanaCombat k, int seat, int hero)
+        {
+            if (!k.ResumeTurn(hero)) return false;
+            if (seat < 0 || seat >= _endNote.Length) return true;
+            (int left, bool crumb) = _endNote[seat];
+            _endNote[seat] = (0, false);
+            if (!Apart && seat < _cIdle.Length) _cIdle[seat] = Math.Max(0, _cIdle[seat] - left);
+            if (Tracking(seat) && left > 0)
+            {
+                Ledger l = _led[seat];
+                l.EnergyLeft = Math.Max(0, l.EnergyLeft - left); l.FIdle = Math.Max(0, l.FIdle - left);
+                if (crumb) { l.IdleThisFight = Math.Max(0, l.IdleThisFight - 1); Crumb(seat, -CrumbIdle); }
             }
             return true;
         }
@@ -464,7 +486,7 @@ namespace Deck.Rules.Flow
         private bool VigilIntent(FlowIntent it)
         {
             int p = it.player;
-            if (_vigilReady[p]) return false;
+            if (_vigilReady[p]) { if (it.Kind != IntentKind.VigilReady || it.a != 0) return false; _vigilReady[p] = false; return true; }   // « je me réveille »
             switch (it.Kind)
             {
                 case IntentKind.VigilAsk:
@@ -495,6 +517,7 @@ namespace Deck.Rules.Flow
                         return true;
                     }
                 case IntentKind.VigilReady:
+                    if (it.a == 0) return false;
                     _vigilReady[p] = true;
                     if (_vigilReady.All(r => r)) ResolveVigil();
                     return true;

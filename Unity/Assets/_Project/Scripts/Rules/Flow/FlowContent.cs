@@ -256,7 +256,9 @@ namespace Deck.Rules.Flow
         /// Les noms de tous les coups de héros dessinés (une planche chacun, Resources/Hits/touche_<nom>.png).
         public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage", "assaut",
             // Chien et Poisson (retour de Loïc du 13 décembre : le Chien mordait avec la gueule du Serpent, le Poisson frappait avec la patte du Crapaud)
-            "patte", "morsure", "nageoire", "bulle", "vague" };
+            "patte", "morsure", "nageoire", "bulle", "vague",
+            // les cartes de l'ovni (retour de la bêta 9 : « les cartes aliens n'ont pas d'animations »)
+            "rayon", "tracteur", "signal", "sonde", "implant" };
 
         private static readonly Dictionary<string, string> Hits = new Dictionary<string, string>
         {
@@ -298,6 +300,9 @@ namespace Deck.Rules.Flow
                 case "peche": return "vague";
                 case "mat": case "doigts": return "lancer";
                 case "maree": return "choc";
+                case "rayon_laser": return "rayon";
+                case "rayon_tracteur": return "tracteur";
+                case "sonde": return "sonde";
                 default: return null;
             }
         }

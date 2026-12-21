@@ -161,7 +161,9 @@ namespace Deck.Rules.Arcana
                     }
                 case Op.SwapHp:
                     {
-                        if (th == null || th == h || !th.Alive) break;
+                        // tombé en posant la carte (la Vigie, un compte à payer) : un mort n'échange rien, sinon il se relevait à terre et son allié
+                        // restait debout à 0 PV, et le tour ne finissait plus jamais
+                        if (th == null || th == h || !th.Alive || !h.Alive) break;
                         int mine = h.Hp, his = th.Hp;
                         h.Hp = Math.Min(h.MaxHp, his); th.Hp = Math.Min(th.MaxHp, mine);
                         Emit(AEvent.Buffed, actor: h.Id, target: th.Id, vfx: "vases", text: h.Name + " et " + th.Name + " échangent leurs PV : " + h.Name + " en a " + h.Hp + ", " + th.Name + " en a " + th.Hp + ".");

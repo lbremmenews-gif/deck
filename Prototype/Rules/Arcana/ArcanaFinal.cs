@@ -158,7 +158,7 @@ namespace Deck.Rules.Arcana
         public string BossCardText(BossCard c)
         {
             if (Boss == null || c.Move == null) return c.Text;
-            int v = c.Move.IsAttack || c.Move.Op == MoveOp.DarkBubble ? FoeHit(Boss.Unit, c.Move.Amount) : c.Move.Amount;
+            int v = c.Move.IsAttack || c.Move.Op == MoveOp.DarkBubble ? AsPlayed(null, () => FoeHit(Boss.Unit, c.Move.Amount)) : c.Move.Amount;
             return (c.Text ?? "").Replace("{0}", v.ToString()).Replace("{1}", c.Move.Extra.ToString());
         }
 
@@ -249,7 +249,7 @@ namespace Deck.Rules.Arcana
         /// Le texte d'une carte posée (la Balle du Chien dit ce qu'elle rapporte).
         public string PlayText(BossPlay p)
         {
-            if (p.Card.Move.Op != MoveOp.Fetch) return MoveText(Boss.Unit, p.Card.Move, p.Target);
+            if (p.Card.Move.Op != MoveOp.Fetch) return AsPlayed(p, () => MoveText(Boss.Unit, p.Card.Move, p.Target));
             BossPlay prev = FetchedBy(p);
             return prev == null ? "ne rapportera rien (aucune carte avant elle)" : "va rejouer « " + prev.Card.Name + " »";
         }
