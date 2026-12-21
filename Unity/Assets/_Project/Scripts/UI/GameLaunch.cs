@@ -9,6 +9,8 @@ namespace Deck.UI
         public static bool Requested;
         public static bool FullGame = true;
         public static string ClassId = "rat";
+        /// <summary>Une partie solo sauvegardée à reprendre au lieu d'en commencer une (bouton « Reprendre » de l'accueil, GameSave).</summary>
+        public static Deck.Authority.GameJournal Resume;
 
         public static void Solo(bool full, string classId)
         {

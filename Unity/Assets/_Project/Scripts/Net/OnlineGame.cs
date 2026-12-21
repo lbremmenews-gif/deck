@@ -21,7 +21,7 @@ namespace Deck.Net
     /// Ligne de commande pour l'auto-test à deux instances :
     ///   -deck-autotest host|join  -deck-codefile chemin  [-deck-class pretre]  [-deck-players 2]
     /// </summary>
-    public sealed class OnlineGame : MonoBehaviour
+    public sealed partial class OnlineGame : MonoBehaviour
     {
         public Camera uiCamera;
         public GreyboxArt art;
@@ -69,6 +69,8 @@ namespace Deck.Net
             BuildCanvas();
             BuildTitle();
             if (_autoRole != null) _title.SetVisible(false);
+            if (_autoRole == null) SaveHookup(); // « Une partie t'attend » : reprendre une partie sauvegardée (OnlineGame.Save.cs)
+            SteamHookup(); // Steam : salons, invitations, parties publiques (OnlineGame.Steam.cs) ; sans Steam, rien
 
             NetworkManager nm = NetworkManager.Singleton;
             nm.OnServerStarted += SpawnTable;
@@ -138,6 +140,7 @@ namespace Deck.Net
 
         private void OnDestroy()
         {
+            SteamUnhook();
             if (NetworkManager.Singleton == null) return;
             NetworkManager.Singleton.OnServerStarted -= SpawnTable;
             NetworkManager.Singleton.OnClientStopped -= OnStopped;
@@ -169,11 +172,13 @@ namespace Deck.Net
                 _code = _session.Code;
                 Debug.Log("[AUTOTEST] code " + _code);
                 if (_codeFile != null) File.WriteAllText(_codeFile, _code);
+                SteamAfterCreate(); // le salon Steam qui porte ce code (amis, ou public)
                 SetScreen(Screen.Lobby, "", false);
             }
             catch (Exception e)
             {
                 Debug.LogException(e);
+                NetTable.PendingResume = null;
                 SetScreen(Screen.Home, "Impossible de créer la partie : " + e.Message, true);
             }
         }
@@ -193,6 +198,7 @@ namespace Deck.Net
             catch (Exception e)
             {
                 Debug.LogException(e);
+                SteamLobby.Leave(); // venu par un salon Steam : on n'y reste pas
                 SetScreen(Screen.Home, "Impossible de rejoindre : " + e.Message, true);
             }
         }
@@ -225,6 +231,7 @@ namespace Deck.Net
             }
             catch (Exception e) { Debug.LogWarning("Départ de la session : " + e.Message); }
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening) NetworkManager.Singleton.Shutdown();
+            SteamLobby.Leave();
             _session = null;
             _table = null;
             _code = "";
@@ -276,6 +283,7 @@ namespace Deck.Net
             if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
 
             if (_canvas != null) _canvas.enabled = _title == null || !_title.Visible;
+            SteamTick();
             if (_autoRole != null) AutoStep();
             if (!_dirty) return;
             _dirty = false;
@@ -446,6 +454,8 @@ namespace Deck.Net
             // Coller le code reçu par message, sans le retaper (retour des bêta-testeurs du 9 déc.) ; Ctrl+V marche aussi dans le champ.
             UiKit.Button(box, "COLLER LE CODE", PasteCode, true, false, 60, 22);
             UiKit.Button(box, "REJOINDRE", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 60, 22);
+            // Steam : les tables ouvertes à tous (les amis, eux, rejoignent depuis leur liste d'amis Steam ou une invitation)
+            if (SteamLobby.Available) UiKit.Button(box, "PARTIES PUBLIQUES (STEAM)", ShowPublicGames, true, false, 60, 22);
             if (CombatScreen.DebugBar) UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
             if (_title != null) UiKit.Button(box, "RETOUR", () => _title.SetVisible(true), true, false, 60, 22);
         }

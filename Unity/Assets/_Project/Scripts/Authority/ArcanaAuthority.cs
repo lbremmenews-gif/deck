@@ -65,6 +65,10 @@ namespace Deck.Authority
         private readonly Deck.Rules.Rng _botRng;
 
         public ArcanaGame Game => _game;
+        /// <summary>La sauvegarde de cette partie : graine, table de départ et tous les gestes reçus (GameJournal). Null pendant une relecture.</summary>
+        public GameJournal Journal { get; private set; }
+        /// <summary>Vrai pendant que Resume rejoue les gestes d'une sauvegarde : rien ne s'ajoute au journal.</summary>
+        private bool _replaying;
         public IReadOnlyList<int> Players => _players;
         /// <summary>La voix off, tenue par l'hôte. Lecteur.Frequency : 2 souvent, 1 parfois, 0 jamais.</summary>
         public Lecteur Lecteur { get; private set; }
@@ -132,6 +136,15 @@ namespace Deck.Authority
             Deck.Rules.Arcana.ArcanaCatalog catalog = Deck.Rules.Arcana.ArcanaContent.Build();
             if (SoftBlows) catalog.Balance.FoeDamagePercent = 100;
             _game = new ArcanaGame(catalog, seed, opt) { ForcedPossessed = forcedPossessed };
+            Journal = new GameJournal
+            {
+                seed = seed, full = full, forcedPossessed = forcedPossessed, classes = new List<string>(classIds),
+                names = new List<string>(), grandMap = GrandMapMode, clues = CluesEnabled, relics = RelicScreens, council = CouncilScreens,
+                eyes = EyesMode, oldChief = OldChiefRules, oldFloors = OldFloors, softBlows = SoftBlows, bags = BagScreens,
+                pages = Pages, pagesOverride = PagesOverride, recentEvents = RecentEvents != null ? new List<string>(RecentEvents) : null,
+                saveable = TestCards == null && TestFezSeat < 0,
+            };
+            for (int i = 0; i < classIds.Count; i++) Journal.names.Add(names != null && i < names.Count ? names[i] ?? "" : "");
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)
             {
@@ -180,6 +193,92 @@ namespace Deck.Authority
         public static ArcanaAuthority NewGame(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
             => new ArcanaAuthority(seed, classIds, names, full, forcedPossessed);
 
+        /// <summary>
+        /// L'empreinte de la partie : phase, vie, pièces, deck et possession de chaque siège. Deux parties qui ont la même sont au même endroit
+        /// (vérifie qu'une sauvegarde relue est revenue là où elle avait été écrite).
+        /// </summary>
+        public string Fingerprint()
+        {
+            unchecked
+            {
+                ulong h = 1469598103934665603UL;
+                void Mix(string s) { foreach (char c in s ?? "") { h ^= c; h *= 1099511628211UL; } h ^= 0xff; h *= 1099511628211UL; }
+                Mix(((int)_game.Phase).ToString());
+                Mix(Journal != null ? Journal.Count.ToString() : "");
+                foreach (int p in _players)
+                {
+                    PlayerView v = _game == null ? null : ViewFor(p);
+                    if (v == null || v.flow == null) continue;
+                    FlowView f = v.flow;
+                    Mix(f.phase + "/" + f.hp + "/" + f.maxHp + "/" + f.gold + "/" + f.possessed + "/" + f.chief + "/" + f.chapterOrder + "/" + f.deck.Count);
+                    foreach (var c in f.deck) Mix(c.id);
+                }
+                return h.ToString("x16");
+            }
+        }
+
+        /// <summary>Écrit la sauvegarde (avec l'empreinte du moment). Null si cette partie ne se sauvegarde pas (essais).</summary>
+        public string SaveText(string build)
+        {
+            if (Journal == null || !Journal.saveable) return null;
+            Journal.build = build ?? "";
+            Journal.lecteurFrequency = Lecteur != null ? Lecteur.Frequency : 2;
+            Journal.check = Fingerprint();
+            return Journal.Write();
+        }
+
+        /// <summary>
+        /// Reprend une partie sauvegardée : une partie neuve avec la même graine et la même table, puis tous les gestes rejoués sans écran.
+        /// Null (et la raison) si la sauvegarde ne se relit pas : autre version du jeu, ou empreinte différente à l'arrivée.
+        /// </summary>
+        public static ArcanaAuthority Resume(GameJournal j, string build, out string error)
+        {
+            error = null;
+            if (j == null) { error = "pas de sauvegarde"; return null; }
+            if (!string.IsNullOrEmpty(build) && !string.IsNullOrEmpty(j.build) && j.build != build) { error = "elle vient d'une autre version du jeu (" + j.build + ")"; return null; }
+            // les réglages du moment de la partie, remis le temps de la construire
+            bool g = GrandMapMode, cl = CluesEnabled, re = RelicScreens, co = CouncilScreens, ey = EyesMode, oc = OldChiefRules, of = OldFloors, sb = SoftBlows, bg = BagScreens;
+            int pg = Pages, po = PagesOverride; List<string> rec = RecentEvents;
+            ArcanaAuthority a;
+            try
+            {
+                GrandMapMode = j.grandMap; CluesEnabled = j.clues; RelicScreens = j.relics; CouncilScreens = j.council; EyesMode = j.eyes;
+                OldChiefRules = j.oldChief; OldFloors = j.oldFloors; SoftBlows = j.softBlows; BagScreens = j.bags;
+                Pages = j.pages; PagesOverride = j.pagesOverride; RecentEvents = j.recentEvents;
+                a = new ArcanaAuthority(j.seed, j.classes, j.names.Select(n => string.IsNullOrEmpty(n) ? null : n).ToList(), j.full, j.forcedPossessed);
+            }
+            finally
+            {
+                GrandMapMode = g; CluesEnabled = cl; RelicScreens = re; CouncilScreens = co; EyesMode = ey; OldChiefRules = oc; OldFloors = of; SoftBlows = sb; BagScreens = bg;
+                Pages = pg; PagesOverride = po; RecentEvents = rec;
+            }
+            a.Lecteur.Frequency = j.lecteurFrequency;
+            var saveEvents = EventsShownChanged; EventsShownChanged = null;   // la mémoire des événements ne compte pas deux fois ceux d'avant
+            a._replaying = true;
+            try
+            {
+                a._game.Start();
+                a.Split(true, null, -1);
+                foreach (string step in j.steps)
+                {
+                    a.Journal.steps.Add(step);
+                    switch (step[0])
+                    {
+                        case 'S': a.Submit(GameJournal.ParseSubmit(step)); break;
+                        case 'B': a.BotStep(int.Parse(step.Substring(2))); break;
+                        case 'T': a.BallTimeout(); break;
+                        case 'A': a.AutoBoss(); break;
+                    }
+                }
+            }
+            catch (Exception e) { error = "la relecture s'est arrêtée (" + e.Message + ")"; return null; }
+            finally { a._replaying = false; EventsShownChanged = saveEvents; }
+            a.Journal.build = j.build;
+            if (!string.IsNullOrEmpty(j.check) && a.Fingerprint() != j.check) { error = "la partie relue n'arrive pas au même endroit"; return null; }
+            a._shownCount = a._game.EventsShown.Count;
+            return a;
+        }
+
         public AuthorityUpdate Start()
         {
             _game.Start();
@@ -192,6 +291,7 @@ namespace Deck.Authority
         public AuthorityUpdate Submit(PlayerIntent intent)
         {
             if (intent == null || !_players.Contains(intent.playerId)) return Split(false, "Joueur inconnu.", intent?.playerId ?? -1);
+            if (!_replaying) Journal?.AddSubmit(intent);
             bool ok;
             try
             {
@@ -213,6 +313,7 @@ namespace Deck.Authority
         public AuthorityUpdate BotStep(int seat)
         {
             if (_game.Phase == FlowPhase.Over) return null;
+            if (!_replaying) Journal?.AddBot(seat);
             // en combat et aux souvenirs : le joueur automatique du fil combat (plus fort) ; ailleurs : FlowBot
             if (_game.BotStep(seat, _botRng)) return Split(true, null, seat);
             FlowView v = _game.ViewFor(seat);
@@ -234,11 +335,12 @@ namespace Deck.Authority
         public int BallWaitSeconds => _game.BallWaitSeconds;
         /// <summary>Le Chef a laissé passer son temps (boule pas touchée, ou nombre de pas pas donné) : la table élit un autre Chef, sans lui
         /// (demande de Loïc du 13 décembre au soir). Null s'il n'y avait rien à faire.</summary>
-        public AuthorityUpdate BallTimeout() => _game.BallTimeout() ? Split(true, null, -1) : null;
+        public AuthorityUpdate BallTimeout() { if (!_replaying) Journal?.AddBall(); return _game.BallTimeout() ? Split(true, null, -1) : null; }
 
         /// <summary>Melchisédech joue seul son annonce (son joueur est absent ou trop lent).</summary>
         public AuthorityUpdate AutoBoss()
         {
+            if (!_replaying) Journal?.AddAutoBoss();
             _game.AutoBoss();
             return Split(true, null, -1);
         }
