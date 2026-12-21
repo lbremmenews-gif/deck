@@ -1,0 +1,145 @@
+﻿[R38] tri_deck au départ : absent ; culture fr-FR
+[R38] premier combat atteint : True
+[R38] deck : 13 cartes ; ordre d'arrivée = Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Confession [1] | Hululement [1] | Pénitence [1]
+[R38] OK    D ouvre le deck (« Ton deck · 13 »)
+[R38] ARRIVÉE (départ) : montré (13) = Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Confession [1] | Hululement [1] | Pénitence [1] | Coup d'Aile [1]
+[R38] ÉCHEC ARRIVÉE (départ) : l'ordre suit PAS (attendu Coup d'Aile | Coup d'Aile | Coup d'Aile | Coup d'Aile | Coup d'Aile | Aile Repliée | Aile Repliée | Aile Repliée | Aile Repliée | Aile Repliée | Confession | Hululement | Pénitence)
+[R38] OK    ARRIVÉE (départ) : mode 0, PlayerPrefs tri_deck 0
+[R38] intercalaires (13 cartes) : titre « TON DECK · 13 CARTES » encre x 721–1197, y 173–198 (boîte x 260–1660, y 161–211, raycast False) ; « Ranger : » encre x 1411–1495, y 177–195 (boîte x 1356–1496, y 166–206) ; croix x 1802–1866, y 54–118
+[R38] intercalaires (13 cartes) :   intercalaire ARRIVÉE x 1506–1622, y 166–206 ; écart au titre 309 px, à la croix 180 px
+[R38] intercalaires (13 cartes) :   intercalaire COÛT x 1630–1716, y 166–206 ; écart au titre 433 px, à la croix 86 px
+[R38] intercalaires (13 cartes) :   intercalaire NOM x 1724–1804, y 166–206 ; écart au titre 527 px, à la croix 48 px
+[R38] OK    intercalaires (13 cartes) : les intercalaires et « Ranger : » ne touchent pas le titre (écart mini 214 px)
+[R38] OK    intercalaires (13 cartes) : ni la croix (écart mini 48 px)
+[R38] intercalaires (13 cartes) :   sous ARRIVÉE : Fenêtres/Tri ARRIVÉE > Fenêtres/Voile de papier ; souris virtuelle
+[R38] intercalaires (13 cartes) :   sous COÛT : Fenêtres/Tri COÛT > Fenêtres/Voile de papier ; souris virtuelle
+[R38] intercalaires (13 cartes) :   sous NOM : Fenêtres/Tri NOM > Fenêtres/Voile de papier ; souris virtuelle
+[R38] capture tri_0_arrivee_depart.png
+[R38] OK    COÛT : la grille reste ouverte après le clic
+[R38] COÛT : montré (13) = Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Confession [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Hululement [1] | Pénitence [1]
+[R38] OK    COÛT : l'ordre suit 
+[R38] OK    COÛT : coûts croissants, noms croissants à coût égal
+[R38] OK    COÛT : mode 1, PlayerPrefs tri_deck 1
+[R38] capture tri_1_cout.png
+[R38] OK    NOM : la grille reste ouverte après le clic
+[R38] NOM : montré (13) = Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Confession [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Hululement [1] | Pénitence [1]
+[R38] OK    NOM : l'ordre suit 
+[R38] OK    NOM : noms croissants (culture fr-FR)
+[R38] OK    NOM : mode 2, PlayerPrefs tri_deck 2
+[R38] capture tri_2_nom.png
+[R38] OK    ARRIVÉE : la grille reste ouverte après le clic
+[R38] ARRIVÉE : montré (13) = Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Confession [1] | Hululement [1] | Pénitence [1]
+[R38] OK    ARRIVÉE : l'ordre suit 
+[R38] OK    ARRIVÉE : mode 0, PlayerPrefs tri_deck 0
+[R38] capture tri_0_arrivee.png
+[R38] OK    clic sur l'intercalaire déjà choisi : grille ouverte, mode inchangé
+[R38] GridZoom posés sur la couche des fenêtres : 1 après la 1re ouverture, 4 après 4 changements de tri
+[R38] clic à droite des intercalaires (x 1764+?) : True
+[R38] OK    Échap referme la grille
+[R38] NOM gardé à la réouverture : montré (13) = Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Aile Repliée [1] | Confession [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Coup d'Aile [1] | Hululement [1] | Pénitence [1]
+[R38] OK    NOM gardé à la réouverture : l'ordre suit 
+[R38] OK    NOM gardé à la réouverture : noms croissants (culture fr-FR)
+[R38] OK    NOM gardé à la réouverture : mode 2, PlayerPrefs tri_deck 2
+[R38] grille gonflée : « Ton deck · 30 », 30 cartes, largeur 150 px ; mode 2
+[R38] intercalaires (30 cartes) : titre « TON DECK · 30 CARTES » encre x 721–1197, y 173–198 (boîte x 260–1660, y 161–211, raycast False) ; « Ranger : » encre x 1411–1495, y 177–195 (boîte x 1356–1496, y 166–206) ; croix x 1802–1866, y 54–118
+[R38] intercalaires (30 cartes) :   intercalaire ARRIVÉE x 1506–1622, y 166–206 ; écart au titre 309 px, à la croix 180 px
+[R38] intercalaires (30 cartes) :   intercalaire COÛT x 1630–1716, y 166–206 ; écart au titre 433 px, à la croix 86 px
+[R38] intercalaires (30 cartes) :   intercalaire NOM x 1724–1804, y 166–206 ; écart au titre 527 px, à la croix 48 px
+[R38] OK    intercalaires (30 cartes) : les intercalaires et « Ranger : » ne touchent pas le titre (écart mini 214 px)
+[R38] OK    intercalaires (30 cartes) : ni la croix (écart mini 48 px)
+[R38] intercalaires (30 cartes) :   sous ARRIVÉE : Fenêtres/Tri ARRIVÉE > Fenêtres/Voile de papier ; souris virtuelle
+[R38] intercalaires (30 cartes) :   sous COÛT : Fenêtres/Tri COÛT > Fenêtres/Voile de papier ; souris virtuelle
+[R38] intercalaires (30 cartes) :   sous NOM : Fenêtres/Tri NOM > Fenêtres/Voile de papier ; souris virtuelle
+[R38] rangées : 3 (10, 10, 10)
+[R38] capture grille_30_repos.png
+[R38] (b) milieu : « Coup d'Aile » place x 970–1122, y 518–754 → x 881–1211, y 378–894 ; largeur 330 px, rotation 0,00° (avant -0,70°), devant True (rang 37/37)
+[R38] OK    (b) milieu : la carte survolée grossit vers 330 px (330)
+[R38] OK    (b) milieu : redressée
+[R38] OK    (b) milieu : passe devant ses voisines
+[R38] OK    (b) milieu : dans l'écran (marges g 881, d 709, h 378, b 186)
+[R38] OK    (b) milieu : les autres cartes restent à leur place (0 déplacée(s))
+[R38] (b) milieu : 0 bulle(s), « Armure » ; souris (1046.00, 635.78), entrée bloquée False, fenêtre True, scène du pas False, carte survolée False, zone True, montrée True, zones 54
+[R38] (b) milieu : pas de bulle ; mots-clés de la carte : 0
+[R38] capture zoom_milieu.png
+[R38] (c) coin bas droit : « Pénitence » place x 1658–1810, y 773–1008 → x 1569–1899, y 548–1064 ; largeur 330 px, rotation 0,00° (avant 0,35°), devant True (rang 37/37)
+[R38] OK    (c) coin bas droit : la carte survolée grossit vers 330 px (330)
+[R38] OK    (c) coin bas droit : redressée
+[R38] OK    (c) coin bas droit : passe devant ses voisines
+[R38] OK    (c) coin bas droit : dans l'écran (marges g 1569, d 21, h 548, b 16)
+[R38] OK    (c) coin bas droit : les autres cartes restent à leur place (0 déplacée(s))
+[R38] (c) coin bas droit : 1 bulle(s), « Aveu » ; souris (1734.00, 890.16), entrée bloquée False, fenêtre True, scène du pas False, carte survolée False, zone True, montrée True, zones 54
+[R38] (c) coin bas droit :   bulle x 1235–1553, y 548–759 ; écart à la carte grossie 16 px ; dans l'écran True ; croix libre ; cartes voisines sous la bulle : Coup d'Aile, Coup d'Aile, Coup d'Aile
+[R38] OK    (c) coin bas droit : la bulle ne couvre pas la carte grossie
+[R38] capture zoom_coin_bas_droit.png
+[R38] coin haut gauche : « Aile Repliée » place x 110–262, y 263–500 → x 21–351, y 124–639 ; largeur 330 px, rotation 0,00° (avant -0,70°), devant True (rang 37/37)
+[R38] OK    coin haut gauche : la carte survolée grossit vers 330 px (330)
+[R38] OK    coin haut gauche : redressée
+[R38] OK    coin haut gauche : passe devant ses voisines
+[R38] OK    coin haut gauche : dans l'écran (marges g 21, d 1569, h 124, b 441)
+[R38] OK    coin haut gauche : les autres cartes restent à leur place (0 déplacée(s))
+[R38] coin haut gauche : 1 bulle(s), « Armure » ; souris (186.00, 381.41), entrée bloquée False, fenêtre True, scène du pas False, carte survolée False, zone True, montrée True, zones 54
+[R38] coin haut gauche :   bulle x 367–685, y 124–290 ; écart à la carte grossie 16 px ; dans l'écran True ; croix libre ; cartes voisines sous la bulle : Aile Repliée, Aile Repliée, Aile Repliée
+[R38] OK    coin haut gauche : la bulle ne couvre pas la carte grossie
+[R38] capture zoom_coin_haut_gauche.png
+[R38] coin haut droit : « Aile Repliée » place x 1658–1810, y 264–499 → x 1569–1899, y 124–639 ; largeur 330 px, rotation 0,00° (avant 0,35°), devant True (rang 37/37)
+[R38] OK    coin haut droit : la carte survolée grossit vers 330 px (330)
+[R38] OK    coin haut droit : redressée
+[R38] OK    coin haut droit : passe devant ses voisines
+[R38] OK    coin haut droit : dans l'écran (marges g 1569, d 21, h 124, b 441)
+[R38] OK    coin haut droit : les autres cartes restent à leur place (0 déplacée(s))
+[R38] coin haut droit : 1 bulle(s), « Armure » ; souris (1734.00, 381.41), entrée bloquée False, fenêtre True, scène du pas False, carte survolée False, zone True, montrée True, zones 54
+[R38] coin haut droit :   bulle x 1235–1553, y 124–290 ; écart à la carte grossie 16 px ; dans l'écran True ; croix libre ; cartes voisines sous la bulle : Aile Repliée, Aile Repliée, Aile Repliée
+[R38] OK    coin haut droit : la bulle ne couvre pas la carte grossie
+[R38] capture zoom_coin_haut_droit.png
+[R38] OK    (d) souris partie (960, 1060) : toutes les cartes à leur place, dans leur ordre (0 déplacée(s))
+[R38] OK    (d) plus de bulle (0)
+[R38] capture zoom_sortie.png
+[R38] (d) sous la souris sur la carte grossie : Fenêtres/Voile de papier ; souris virtuelle
+[R38] (d) point dans la carte grossie hors de sa place (1128.43, 635.78) (grossie x 881–1211, y 378–894) : Fenêtres/Voile de papier ; souris virtuelle
+[R38] (d) clic sur la carte du milieu : grille ouverte False ; « Ton deck · 30 »
+[R38] (d) entre deux cartes (272.71, 381.41) : Fenêtres/Voile de papier ; souris virtuelle ; cartes grossies 0
+[R38] (d) clic entre deux cartes : grille ouverte False
+[R38] OK    traversée rapide : seule « Coup d'Aile » reste grossie (0 autre(s) hors place)
+[R38] traversée : bulle « Armure » ; attendue « (aucune) » ; bulles 0
+[R38] capture zoom_traversee.png
+[R38] OK    (e) molette vers le bas ×4 pendant le survol : la grille ne bouge pas (pas de défilement), la carte grossie reste à sa place (x 709–1039, y 378–894 → x 709–1039, y 378–894)
+[R38] OK    (e) molette vers le haut ×4 : idem
+[R38] capture zoom_molette.png
+[R38] OK    Échap pendant le survol referme
+[R38] réouverture (D, souris immobile sur (874.00, 635.78)) : 30 cartes (le deck du jeu, gonflage perdu ? False) ; grossie : Coup d'Aile ; GridZoom sur la couche : 10
+[R38] capture reouverture_souris_immobile.png
+[R38] grille de 60 cartes, largeur 90 px
+[R38] capture grille_60_repos.png
+[R38] 60 cartes, milieu : « Coup d'Aile » place x 914–1006, y 615–757 → x 795–1125, y 428–944 ; largeur 330 px, rotation 0,00° (avant 0,70°), devant True (rang 67/67)
+[R38] OK    60 cartes, milieu : la carte survolée grossit vers 330 px (330)
+[R38] OK    60 cartes, milieu : redressée
+[R38] OK    60 cartes, milieu : passe devant ses voisines
+[R38] OK    60 cartes, milieu : dans l'écran (marges g 795, d 795, h 428, b 136)
+[R38] ÉCHEC 60 cartes, milieu : les autres cartes restent à leur place (1 déplacée(s))
+[R38] 60 cartes, milieu : 0 bulle(s), « Armure » ; souris (960.00, 685.94), entrée bloquée False, fenêtre True, scène du pas False, carte survolée False, zone True, montrée True, zones 84
+[R38] 60 cartes, milieu : pas de bulle ; mots-clés de la carte : 0
+[R38] capture zoom_60_milieu.png
+[R38] 60 cartes, coin bas droit : « Pénitence » place x 1699–1789, y 776–917 → x 1574–1904, y 548–1064 ; largeur 330 px, rotation 0,00° (avant 0,35°), devant True (rang 67/67)
+[R38] OK    60 cartes, coin bas droit : la carte survolée grossit vers 330 px (330)
+[R38] OK    60 cartes, coin bas droit : redressée
+[R38] OK    60 cartes, coin bas droit : passe devant ses voisines
+[R38] OK    60 cartes, coin bas droit : dans l'écran (marges g 1574, d 16, h 548, b 16)
+[R38] ÉCHEC 60 cartes, coin bas droit : les autres cartes restent à leur place (1 déplacée(s))
+[R38] 60 cartes, coin bas droit : 1 bulle(s), « Aveu » ; souris (1744.00, 846.56), entrée bloquée False, fenêtre True, scène du pas False, carte survolée False, zone True, montrée True, zones 84
+[R38] 60 cartes, coin bas droit :   bulle x 1240–1558, y 548–759 ; écart à la carte grossie 16 px ; dans l'écran True ; croix libre ; cartes voisines sous la bulle : Coup d'Aile, Coup d'Aile, Coup d'Aile, Coup d'Aile, Coup d'Aile, Coup d'Aile
+[R38] OK    60 cartes, coin bas droit : la bulle ne couvre pas la carte grossie
+[R38] capture zoom_60_coin_bas_droit.png
+[R38] ÉCHEC 60 cartes : souris partie, tout revient (1)
+[R38] pioche : « Ta pioche, rangée par nom · 8 », intercalaires présents False
+[R38] pioche, milieu : « Coup d'Aile » place x 1091–1313, y 272–618 → x 1037–1367, y 187–703 ; largeur 330 px, rotation 0,00° (avant 0,35°), devant True (rang 11/11)
+[R38] OK    pioche, milieu : la carte survolée grossit vers 330 px (330)
+[R38] OK    pioche, milieu : redressée
+[R38] OK    pioche, milieu : passe devant ses voisines
+[R38] OK    pioche, milieu : dans l'écran (marges g 1037, d 553, h 187, b 377)
+[R38] OK    pioche, milieu : les autres cartes restent à leur place (0 déplacée(s))
+[R38] pioche, milieu : 1 bulle(s), « Force » ; souris (1202.00, 445.00), entrée bloquée False, fenêtre True, scène du pas False, carte survolée True, zone True, montrée True, zones 32
+[R38] pioche, milieu :   bulle x 1115–1433, y 651–773 ; écart à la carte grossie -52 px ; dans l'écran True ; croix libre ; cartes voisines sous la bulle : aucune
+[R38] ÉCHEC pioche, milieu : la bulle ne couvre pas la carte grossie
+[R38] capture zoom_pioche.png
+[R38] tri_deck remis : absent
+[R38] fin de la sonde : 5 échec(s)
