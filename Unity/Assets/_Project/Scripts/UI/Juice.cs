@@ -428,7 +428,7 @@ namespace Deck.UI
         }
 
         /// <summary>Une ligne discrète en haut de la page (« La table inflige 47. »).</summary>
-        private const float RibbonX = 1020f, RibbonY = 200f;
+        private const float RibbonX = 1020f, RibbonY = 215f; // revue PC 36 : à 200, le haut du billet mordait de 17 px sur les doigts peints (jusqu'à y 181)
 
         public static void Ribbon(string text)
         {
@@ -438,7 +438,7 @@ namespace Deck.UI
             // revue PC 35 : écrit nu à (960, 150), le bilan passait sur la main peinte du décor, l'échelle et « qui tient l'échelle ? ».
             // Il est maintenant posé sur un billet de papier, dans le couloir entre les héros et les anges (x 1020), sous le décor
             // annoté et au-dessus des intentions des anges (y 170 à 230) : il ne touche plus rien.
-            RectTransform rt = Rect("Ruban", _layer, RibbonX, RibbonY, 1200f, 60f);
+            RectTransform rt = Rect("Ruban", _layer, RibbonX, RibbonY, 1200f, 52f);
             Sprite billet = Resources.Load<Sprite>("Ui/billet_papier");
             Image paper = null;
             if (billet != null)
@@ -452,7 +452,7 @@ namespace Deck.UI
             t.textWrappingMode = TextWrappingModes.NoWrap;
             if (paper == null) { t.outlineWidth = 0.18f; t.outlineColor = UiKit.Cream; }
             float w = Mathf.Min(1200f, t.GetPreferredValues(text).x + 64f);
-            rt.sizeDelta = new Vector2(w, 60f);
+            rt.sizeDelta = new Vector2(w, 52f); // billet visible de y 183 à 247, au-dessus des bulles d'intention (y 250)
             if (paper != null)
             {
                 RectTransform pr = paper.rectTransform;

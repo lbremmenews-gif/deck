@@ -366,7 +366,7 @@ namespace Deck.UI
             // confort (21 décembre, « des infobulles partout ») : le soleil, la pioche et la défausse s'expliquent au survol
             orb.raycastTarget = true;
             // la bulle à droite du soleil (revue PC 34 : au-dessus, elle couvrait le bas de la carte du Crapaud)
-            TipOn(orb.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Énergie", text = "Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.", classId = "" } }, true, 262f); // revue 35 : bulle étroite, à droite du soleil, dans le vide avant la main (x 250 à 525)
+            TipOn(orb.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Énergie", text = "Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.", classId = "" } }, true, 262f, 912f); // revue 35-36 : bulle étroite, à droite du soleil, finie avant la main (y 915) : bulle étroite, à droite du soleil, dans le vide avant la main (x 250 à 525)
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
             Place(draw.rectTransform, 62, 1008, 72, 88);

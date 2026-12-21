@@ -28,6 +28,7 @@ namespace Deck.UI
             public Func<List<KW>> get;
             public bool card;      // carte : bulles à côté de la carte ; sinon : sous l'icône
             public float w;        // largeur de la bulle (0 = TipW) : la bulle du soleil d'énergie tient dans le vide à gauche de la main
+            public float floor;    // bas à ne pas dépasser (0 = le bas utile de l'écran) : la bulle d'énergie reste au-dessus de la main
         }
 
         private readonly List<TipZone> _tipZones = new List<TipZone>();
@@ -37,10 +38,10 @@ namespace Deck.UI
         private bool _tipShown;
 
         /// <summary>Une zone qui ouvre des bulles au survol.</summary>
-        private void TipOn(RectTransform rt, Func<List<KW>> get, bool card, float w = 0f)
+        private void TipOn(RectTransform rt, Func<List<KW>> get, bool card, float w = 0f, float floor = 0f)
         {
             if (rt == null || get == null) return;
-            _tipZones.Add(new TipZone { rt = rt, get = get, card = card, w = w });
+            _tipZones.Add(new TipZone { rt = rt, get = get, card = card, w = w, floor = floor });
         }
 
         // largeur de la bulle en cours de construction (TipW, ou celle de la zone)
@@ -92,7 +93,7 @@ namespace Deck.UI
             _tipLayer.SetAsLastSibling();
             _tipZones.RemoveAll(z => z.rt == null);
             Vector2 m = MouseMock();
-            object key = null; Rect area = default; Func<List<KW>> get = null; bool card = false; float wide = TipW;
+            object key = null; Rect area = default; Func<List<KW>> get = null; bool card = false; float wide = TipW, under = 0f;
             // La carte survolée dans la main passe avant tout le reste.
             if (_hover != null && _hover.root != null && _hover.state == 0 && _drag == null)
             {
@@ -122,7 +123,7 @@ namespace Deck.UI
                     if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
                     Rect r = StageRectOf(z.rt);
                     if (!r.Contains(m)) continue;
-                    key = z; area = r; get = z.get; card = z.card; wide = z.w > 0f ? z.w : TipW;
+                    key = z; area = r; get = z.get; card = z.card; wide = z.w > 0f ? z.w : TipW; under = z.floor;
                     break;
                 }
             }
@@ -130,7 +131,7 @@ namespace Deck.UI
             if (key == null || _tipShown || now - _tipSince < TipDelay) return;
             List<KW> list = get();
             if (list == null || list.Count == 0) { _tipShown = true; return; }
-            ShowTips(list, area, card, wide);
+            ShowTips(list, area, card, wide, under);
         }
 
         private void HideTips()
@@ -142,7 +143,7 @@ namespace Deck.UI
         /// <summary>Pour le test : le titre et le texte de la dernière bulle montrée au survol.</summary>
         public string DebugTipLastTitle = "", DebugTipLastText = "";
 
-        private void ShowTips(List<KW> list, Rect area, bool card, float wide = TipW)
+        private void ShowTips(List<KW> list, Rect area, bool card, float wide = TipW, float under = 0f)
         {
             _tipShown = true;
             _tipWNow = wide;
@@ -161,6 +162,7 @@ namespace Deck.UI
                 x = right ? area.xMax + 16f : area.xMin - 16f - _tipWNow;
                 // au bazar (revue PC 25) : la pile ne descend pas plus bas que la carte, sinon elle cache l'étiquette du prix de la voisine
                 float floor = _bazar && _hotelView == 1 ? Mathf.Min(bottom, area.yMax + 12f) : bottom;
+                if (under > 0f) floor = Mathf.Min(floor, under); // revue PC 36 : la bulle d'énergie finit au-dessus de la main (y 915)
                 y = Mathf.Clamp(area.yMin, 12f, Mathf.Max(12f, floor - total));
             }
             else
