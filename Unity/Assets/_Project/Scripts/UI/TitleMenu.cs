@@ -196,7 +196,7 @@ namespace Deck.UI
             _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _wordLines.Clear(); _climbers.Clear(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
+            _words.Clear(); _wordLines.Clear(); _climbers.Clear(); ClearTablePics(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -407,9 +407,11 @@ namespace Deck.UI
                     holder.localEulerAngles = new Vector3(0, 0, rot[k]);
                     Image shade = Img(holder, null, "Ombre"); shade.color = new Color(0.03f, 0.02f, 0.01f, 0.25f); Local(shade.rectTransform, 3, 5, 78, 122);
                     RawImage card = Raw(holder, "Carte", heroes[k]); Stretch(card.rectTransform);
+                    _tableFan.Add((holder, new Vector2(dx[k], dy[k]), rot[k]));
                 }
                 Image crown = Img(pic, "picto_couronne", "Couronne de l'hôte");
                 Local(crown.rectTransform, 0, -86, 84, 84);
+                _tableCrown = crown.rectTransform;
                 return true;
             }
             Sprite env = _art.Ui("enveloppe"), tag = _art.Ui("carton_note");
@@ -417,11 +419,13 @@ namespace Deck.UI
             Image e = Img(pic, "enveloppe", "Enveloppe");
             Local(e.rectTransform, 0, -22, 220, 150);
             e.rectTransform.localEulerAngles = new Vector3(0, 0, -6f);
+            _tableEnv = e.rectTransform;
             Image t2 = Img(pic, "carton_note", "Carton du code");
             Local(t2.rectTransform, 10, 86, 230, 54);
             t2.rectTransform.localEulerAngles = new Vector3(0, 0, 3f);
-            TextMeshProUGUI code = Txt(t2.rectTransform, "CODE : <color=#c2412b>? ? ? ?</color>", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            TextMeshProUGUI code = Txt(t2.rectTransform, TableEmpty, 20, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Stretch(code.rectTransform);
+            _tableCode = code;
             return true;
         }
 
@@ -1023,6 +1027,7 @@ namespace Deck.UI
                     if (hover >= 0 && hover != _climbHover) _climbAt = Time.time;
                     _climbHover = hover;
                     TickClimbers(hover);
+                    TickTablePics(hover);
                     if (click && hover >= 0) ChoosePanel(hover);
                     if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame)) { _hoverPanel = -2; _kbPanel = 1 - Mathf.Max(0, _kbPanel); }
                     if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) ChoosePanel(Mathf.Max(0, hover >= 0 ? hover : _kbPanel));
