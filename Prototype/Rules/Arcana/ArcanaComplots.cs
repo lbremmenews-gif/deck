@@ -33,7 +33,7 @@ namespace Deck.Rules.Arcana
                 HeroLoadout l = Party[d];
                 l.Deck = Catalog.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Catalog.Cards[id] }).ToList();
                 Exorcisms++; FormerPossessed.Add(d); Reign = 0;
-                if (Eyes) o.EyeBurst = BurstEye();   // les trois yeux : Melchisédech perd un œil pour toujours
+                if (Eyes) o.EyeBurst = BurstEye();   // les trois yeux : Melchisédech perd un œil pour le combat final
                 else { Dime /= Math.Max(1, b.DimeInheritDivisor); DimeGauge = Math.Max(0, DimeGauge - 1); }
                 l.VoiceDelta = 0;
                 o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée. Il est délivré, avec son jeu du premier jour.");

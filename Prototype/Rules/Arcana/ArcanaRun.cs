@@ -117,6 +117,7 @@ namespace Deck.Rules.Arcana
         public void SetPossessed(int player)
         {
             Possessions++;
+            NewHost();
             Possessed = player;
             if (FirstPossessed < 0) FirstPossessed = player;
             for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
@@ -618,7 +619,7 @@ namespace Deck.Rules.Arcana
             {
                 Exorcisms++;
                 FormerPossessed.Add(Possessed);
-                if (Eyes) BurstEye();   // démasqué : Melchisédech perd un œil pour toujours (LastBurst)
+                if (Eyes) BurstEye();   // démasqué : Melchisédech perd un œil pour le combat final (LastBurst)
                 else
                 {
                     DimeGauge = Math.Max(0, DimeGauge - 1);
@@ -628,7 +629,7 @@ namespace Deck.Rules.Arcana
                 Party[Possessed].VoiceDelta = 0;
                 for (int i = 0; i < Party.Count; i++) Rest(i);
                 GiveUnmaskRelics(Possessed, r.Relics, r.Gold);   // une relique puissante pour chacun des autres (Loïc, 20 décembre)
-                Possessed = r.NewPossessed; Possessions++;
+                Possessed = r.NewPossessed; Possessions++; NewHost();
                 for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
                 if (Fez >= 0 && Fez == Possessed) { r.WhisperTo = Fez; r.Whisper = Catalog.Balance.FezMovedLine; }
             }

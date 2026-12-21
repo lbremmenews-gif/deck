@@ -177,6 +177,9 @@ namespace Deck.Rules.Flow
         /// du traître hein ? ») : Gâter, Lâcher un ange majeur, Fausser la Porte et Troubler la boule, chacun pour toute la partie, en plus de l'Œil
         /// qui piège et de « Déplacer la Porte ». Leurs ids dans GridV.coups : ArcanaGame.SabEyesBase + 0 à 3. Faux : les yeux seuls.
         public bool EyesSabotages;
+        /// Le doute : aucune vraie piste n'écarte jamais un certain loyal, tiré au sort pour chaque possédé. L'enquête finit donc à deux suspects,
+        /// jamais sur un seul nom (bêta-testeurs, 21 décembre : « trop facile de trouver qui est le traître avec les indices »). ArcanaGame.Inquiry.cs.
+        public bool Doubt;
 
         /// La grande carte : plus de chapitres, une carte de cases face cachée, un Chef et sa Lanterne (ArcanaGame.Map.cs).
         public bool Grid;
@@ -191,7 +194,7 @@ namespace Deck.Rules.Flow
         /// remplacées par d'autres événements aléatoires très cool » : plus de Conclave (0), deux Curiosités par étage (ArcanaGame.Curios.cs).
         /// 19 décembre, 16 h 32 : « laisse une case conclave par étage, sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon, là plus
         /// de conclave, plus de moyen de changer le chef » : un Conclave et une Curiosité par étage ; l'achat ferme les Conclaves (CloseConclaves).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -687,7 +690,7 @@ namespace Deck.Rules.Flow
         public string whisper = "";       // le Murmure : la bulle rouge (vide : rien à souffler)
         public int whisperEye = -1;       // l'œil soufflé (ArcanaRun.Eye*), -1 : un simple rappel
         public int whisperTarget = -1;    // en combat : l'id du héros ou de l'ange soufflé ; sur la carte : la direction (l'Œil qui piège) ; -1 sinon
-        // « Déplacer la Porte », une fois dans la partie, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
+        // « Déplacer la Porte », une fois par possédé, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
         // id = ArcanaGame.DoorMoveId (3), combat faux, used (déjà fait dans la partie), ready (possible maintenant), a = ArcanaGame.CoupDoor
         // (IntentKind.Coup, sans case à viser). Rempli seulement avec eyesOn.
         public EyeV doorMove = new EyeV { id = -1 };
@@ -966,8 +969,8 @@ namespace Deck.Rules.Flow
         public int dime;
         public int dimeMax;
         public bool eyesOn;               // les trois yeux de Melchisédech sont en jeu (pas de Dîme : dime et dimeMax restent à 0)
-        public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, perdus pour toujours
-        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte, une fois dans la partie (public, comme les yeux)
+        public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, absents du combat final
+        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte, une fois par possédé (public, comme les yeux)
         public bool possessed;            // toi, maintenant
         public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;

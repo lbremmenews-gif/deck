@@ -34,6 +34,73 @@ namespace Deck.Rules.Flow
             _pisteTurn = _inqRng.Next(Math.Max(1, N));
         }
 
+        // ----- Le doute (bêta-testeurs, 21 décembre : « trop facile de trouver qui est le traître avec les indices ») -----
+        // Avant, chaque piste vraie écartait un ou deux loyaux : en mettant leurs fiches en commun, les joueurs ne gardaient très vite plus qu'un
+        // nom. Maintenant, un loyal tiré au sort pour chaque possédé, « le double », n'est jamais écarté par une piste de la Taupe : au bout de
+        // l'enquête, il reste toujours deux suspects, et c'est la parole de l'un contre celle de l'autre. Les joueurs connaissent la règle
+        // (Comment jouer, ouverture du tribunal), jamais le nom. FlowOptions.Doubt, sur la grande carte.
+
+        public const string FichesBurnt = "Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.";
+        public const string DoubtLine = "Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.";
+        private int _publicInnocent = -1;           // le délivré du dernier tribunal : toute la table le sait hors de cause, il ne peut pas être le double
+
+        /// Le loyal qu'aucune vraie piste n'écarte, tant que ce possédé tient (-1 : sans la règle). Ne dépend que de la graine et de la
+        /// possession en cours, jamais du moment où on le demande : une partie rejouée (sauvegarde) retrouve le même.
+        private int DoubleSeat()
+        {
+            int P = Run.Possessed;
+            if (!Opt.Doubt || N < 3 || P < 0) return -1;
+            List<int> can = Enumerable.Range(0, N).Where(i => i != P && i != _publicInnocent).ToList();
+            return can.Count == 0 ? -1 : can[new Rng(unchecked(_seed * 6364136223846793005UL + (ulong)Run.Possessions * 7919UL + 5UL)).Next(can.Count)];
+        }
+
+        /// Les joueurs déjà écartés par une vraie piste, où qu'elle soit (tous les carnets, et les pistes lues à voix haute).
+        private HashSet<int> TrulyCleared()
+        {
+            var set = new HashSet<int>();
+            foreach (Fiche f in _carnet.SelectMany(c => c).Concat(_publicPistes))
+            {
+                if (f.Kind != KindPiste) continue;
+                List<int> c = ClearedBy(f);
+                if (!c.Contains(Run.Possessed)) set.UnionWith(c);
+            }
+            return set;
+        }
+
+        /// Pour les tests et le Sim : combien de suspects il reste si la table met en commun toutes ses vraies pistes, et rien d'autre.
+        public int SuspectsLeft()
+        {
+            HashSet<int> gone = TrulyCleared();
+            if (_publicInnocent >= 0 && _publicInnocent != Run.Possessed) gone.Add(_publicInnocent);
+            return N - gone.Count;
+        }
+
+        /// Pour les tests : le double du possédé en cours.
+        public int DoubleOf() => DoubleSeat();
+
+        /// Une piste que la Taupe peut dire : vraie, elle n'écarte pas le double ; et « l'un des deux qui… », qui écarte deux loyaux d'un coup,
+        /// attend que l'un des deux soit déjà écarté.
+        private bool Sayable(List<int> c, HashSet<int> known)
+        {
+            if (c == null || c.Contains(Run.Possessed)) return false;
+            int d = DoubleSeat();
+            return d < 0 || (!c.Contains(d) && (c.Count < 2 || c.Any(known.Contains)));
+        }
+
+        /// Un nouveau possédé (tribunal, Jugement, Révélation, pacte du Diable) : les vieilles fiches parlaient de l'ancien, on les brûle, et le
+        /// nouveau a tout de suite une fausse piste à glisser, même si l'ancien les avait toutes usées. innocent : le délivré du tribunal, que
+        /// Melchisédech ne reprend pas (-1 : il a pu rentrer dans n'importe qui). Rend vrai s'il y avait des fiches à brûler.
+        private bool InquiryNewHost(int innocent)
+        {
+            _publicInnocent = innocent;
+            _plantsUsed = Math.Min(_plantsUsed, Math.Max(0, (_fightLogs.Count + 1) / FightsPerPlant - 1));
+            if (_carnet.Length == 0) return false;
+            bool any = _carnet.Any(c => c.Count > 0) || _publicPistes.Count > 0;
+            foreach (List<Fiche> c in _carnet) c.Clear();
+            ClearPins(); _publicPistes.Clear(); _plantQueue.Clear();
+            return any;
+        }
+
         private int PinOf(int seat) => seat >= 0 && seat < _pin.Length ? _pin[seat] : -1;
         private int PinnedBy(int seat) => _pin.Count(x => x == seat);
 
@@ -114,15 +181,19 @@ namespace Deck.Rules.Flow
             _pisteTurn = holder + 1;
 
             int P = Run.Possessed;
+            HashSet<int> known = TrulyCleared();
             var cands = new List<(int stat, int form, int w)>();
+            var self = new List<(int stat, int form, int w)>();
             for (int s = 0; s < StatCount; s++)
                 for (int form = 0; form < 4; form++)
                 {
                     List<int> c = PisteCleared(f, s, form);
-                    if (c == null || c.Contains(P)) continue;                       // une piste est toujours vraie
-                    if (holder != P && c.All(i => i == holder)) continue;           // elle doit apprendre quelque chose à celui qui la reçoit
-                    cands.Add((s, form, form <= FormNotLast ? 2 : 1));
+                    if (!Sayable(c, known)) continue;                               // une piste est toujours vraie, et laisse un doute
+                    // elle doit apprendre quelque chose à celui qui la reçoit ; à défaut, elle l'écarte lui-même : il peut la montrer pour se défendre
+                    // (sans ce repli, « la Taupe n'a rien trouvé » disait à toute la table que celui dont c'était le tour est loyal)
+                    (holder != P && c.All(i => i == holder) ? self : cands).Add((s, form, form <= FormNotLast ? 2 : 1));
                 }
+            if (cands.Count == 0) cands = self;
             if (cands.Count == 0)
             {
                 Say("piste", "Combat n° " + f.Number + " : la Taupe a balayé, et n'a rien trouvé.", 0, -1, "piste_rien");
@@ -147,6 +218,7 @@ namespace Deck.Rules.Flow
         {
             lied = false;
             int P = Run.Possessed;
+            HashSet<int> known = TrulyCleared();
             // le combat demandé d'abord, puis les autres du plus récent au plus ancien si la Taupe n'a plus rien à en dire
             foreach (FightLog f in _fightLogs.OrderBy(x => x.Number == fight ? 0 : 1).ThenByDescending(x => x.Number))
             {
@@ -155,7 +227,7 @@ namespace Deck.Rules.Flow
                     for (int form = 0; form < 4; form++)
                     {
                         List<int> c = PisteCleared(f, s, form);
-                        if (c == null || c.Contains(P) != lie) continue;
+                        if (lie ? c == null || !c.Contains(P) : !Sayable(c, known)) continue;
                         if (!lie && seat != P && c.All(i => i == seat)) continue;
                         if (_carnet[seat].Any(x => x.Kind == KindPiste && x.Answer == f.Number && x.A == s && x.B == form)) continue;
                         cands.Add((s, form, form <= FormNotLast ? 2 : 1));
@@ -192,7 +264,7 @@ namespace Deck.Rules.Flow
         public bool ShowPublicPiste()
         {
             if (!CluesOn || _fightLogs.Count == 0) return false;
-            int P = Run.Possessed;
+            HashSet<int> known = TrulyCleared();
             foreach (FightLog f in Enumerable.Reverse(_fightLogs))
             {
                 var cands = new List<(int stat, int form, int w)>();
@@ -200,7 +272,7 @@ namespace Deck.Rules.Flow
                     for (int form = 0; form < 4; form++)
                     {
                         List<int> c = PisteCleared(f, s, form);
-                        if (c == null || c.Contains(P)) continue;
+                        if (!Sayable(c, known)) continue;
                         if (_publicPistes.Any(x => x.Answer == f.Number && x.A == s && x.B == form)) continue;
                         cands.Add((s, form, form <= FormNotLast ? 2 : 1));
                     }

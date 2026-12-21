@@ -90,7 +90,7 @@ namespace Deck.Rules.Flow
         public string floorName = "";
         public int totalSteps;    // pas de toute la partie (steps = pas à cet étage ; night se compte par étage)
         public int tribunalFloor; // le tribunal se tient en arrivant à cet étage
-        public bool canReveal;    // possédé seulement : il peut se révéler maintenant (IntentKind.Reveal, en combat, une fois par partie)
+        public bool canReveal;    // possédé seulement : il peut se révéler maintenant (IntentKind.Reveal, en combat, une fois par possédé et par étage)
         public int revealPool;    // possédé seulement, quand canReveal : les PV qu'il aurait en se révélant maintenant (il combat avec son propre deck)
         public bool revealUsed;   // la Révélation a déjà eu lieu dans cette partie (public)
         public bool revelation;   // le combat en cours est celui de la Révélation : le possédé révélé tient la place des anges (public)
@@ -876,20 +876,24 @@ namespace Deck.Rules.Flow
         /// un gros bonus, une relique très rare spéciale qu'on peut avoir que de cette manière ») : chacun des vainqueurs du possédé révélé
         /// reçoit « Le Diable par la Queue » (ArcanaRelics.TrophyId). Faux : pour mesurer ce qu'il change (simulateur).
         public static bool RevealTrophy = true;
-        private bool _gRevealUsed, _gRevealFight;
+        private bool _gRevealFight;
+        // Une Révélation par possédé (ArcanaRun.Possessions au moment où il s'est révélé), et une par étage au plus : le possédé qui suit une
+        // Révélation vaincue doit attendre l'étage d'après. Avant le 21 décembre, une seule pour toute la partie : le deuxième traître n'en avait plus.
+        private int _gRevealHost = -1, _gRevealFloor = -1;
         /// Le combat en cours (ou celui qui a fini la partie) est celui de la Révélation.
         public bool InRevelation => _gRevealFight;
-        public bool RevelationUsed => _gRevealUsed;
+        public bool RevelationUsed => _gRevealHost >= 0;
+        private bool RevealSpent => _gRevealHost == Run.Possessions || (_gRevealHost >= 0 && Grid != null && Grid.Floor <= _gRevealFloor);
         private int _gRevealer = -1;
 
-        private bool RevealCan(int p) => GridOn && Grid != null && Grid.Floor >= RevealFirstFloor && p == Run.Possessed && !_gRevealUsed && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null;
+        private bool RevealCan(int p) => GridOn && Grid != null && Grid.Floor >= RevealFirstFloor && p == Run.Possessed && !RevealSpent && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null;
 
         private bool GridReveal(int p)
         {
             if (!RevealCan(p)) return false;
             ArcanaCombat old = Combat;
             int pool = RevealPool();
-            _gRevealUsed = true; _gRevealFight = true; _gRevealer = p;
+            _gRevealHost = Run.Possessions; _gRevealFloor = Grid.Floor; _gRevealFight = true; _gRevealer = p;
             // les blessures du combat interrompu restent
             for (int i = 0; i < N && i < old.Heroes.Count; i++) Run.Party[i].Hp = Math.Max(1, old.Heroes[i].Hp);
             GridSteps();
@@ -939,14 +943,17 @@ namespace Deck.Rules.Flow
             // Melchisédech entre dans l'un des joueurs, au hasard, lui compris. Personne d'autre ne le sait.
             int next = Rng.Next(N);
             Run.SetPossessed(next);
-            // le nouveau possédé retrouve tous ses sabotages (Loïc, 20 décembre) : SabSync, au premier coup d'œil sur eux
+            // le nouveau possédé retrouve tous ses sabotages (Loïc, 20 décembre) : SabSync, au premier coup d'œil sur eux ; et le reste (NewHost)
+            bool burnt = InquiryNewHost(-1);
             for (int i = 0; i < N; i++)
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            TellNewHost(next);
             Jingle("jingle_verdict");
             var told = new List<string> { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour." };
             if (EyesOn) told.Add(ArcanaRun.BurstLine(burst));
             if (trophy.Count > 0) told.Add("Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « " + tr.Name + " ». " + tr.Text);
             told.Add("Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.");
+            if (burnt) told.Add(FichesBurnt);
             Notice("La Révélation", told.ToArray());
             Narrate("revelation_vaincue");
             StartReward(false, -1, null, false, true);
@@ -1085,8 +1092,10 @@ namespace Deck.Rules.Flow
             if (!o.Judged) { Narrate("vote_desaccord"); return; }
             int was = o.Designated, next = o.NewPossessed;
             Deliverance(was);
+            if (InquiryNewHost(-1)) Say("piste", FichesBurnt, 0, -1, "fiches_brulees");
             for (int i = 0; i < N; i++)
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            TellNewHost(next);
             Jingle("jingle_verdict");
         }
         private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte", "Troubler la boule" };
@@ -1196,7 +1205,7 @@ namespace Deck.Rules.Flow
         {
             BreadsBroken++;
             SabSync();
-            List<int> used = EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Where(i => Run.EyeUsed[i] && !Run.EyeLost[i]).ToList() : Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
+            List<int> used = EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Where(i => Run.EyeUsed[i]).ToList() : Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
             bool back1 = used.Count > 0 && Run.Possessed >= 0;
             if (back1)
             {
@@ -1286,7 +1295,7 @@ namespace Deck.Rules.Flow
             FillRing(g, seat);
             g.sabotagesLeft = EyesSab && Run.Possessed >= 0 && !_gInFinal ? SabotagesLeft : -1;
             g.questX = m.Quest != null ? m.Quest.X : -1; g.questY = m.Quest != null ? m.Quest.Y : -1; g.questDone = m.Quest != null && m.Quest.Done;
-            g.revealUsed = _gRevealUsed; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
+            g.revealUsed = RevealSpent; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
         }
     }
 

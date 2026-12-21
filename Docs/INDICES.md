@@ -210,3 +210,27 @@ Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
 - Mise en garde pour tous : le billet « X TE MONTRE UNE FICHE » dit « Méfiance : une fiche montrée peut mentir », et une fiche
   « montrée par… » du carnet porte la bulle du lexique `fiche_montree`.
 - Essai au clic : lot des indices (clic complet), capture `indices/unity_fiche_piegee_choix.png`.
+
+## 10. Le doute (retour des bêta-testeurs, 21 décembre)
+
+« Trop facile de trouver qui est le traître avec les indices. » Mesuré : en mettant en commun toutes les vraies pistes, il ne restait
+**qu'un seul suspect dans 93 à 95 % des tribunaux**. Le vote n'était plus une discussion.
+
+- **Le double** : pour chaque possédé, un joueur loyal est tiré au sort (`DoubleSeat`, `ArcanaGame.Inquiry.cs`). Aucune vraie piste ne
+  l'innocente. Les vraies pistes mises en commun laissent donc toujours **deux suspects : le possédé et un innocent**.
+- **C'est écrit pour tous** : au début du tribunal, aux dépositions et dans « Comment jouer » (`DoubtLine`). Personne ne sait qui est le
+  double, pas même lui.
+- Les vraies pistes restent vraies. Pour trancher entre les deux, il faut parler : annonces, coups des anges, votes, fiches montrées.
+- Un joueur innocenté devant tous (condamné à tort au tribunal) ne peut pas être le double.
+- **Nouveau possédé** : les vieilles fiches sont brûlées, car elles désignaient l'ancien hôte. Le nouveau reçoit au moins une fausse
+  piste à glisser.
+- Réglage : `FlowOptions.Doubt` (vrai dans `GrandMap()`). Sim : `DOUTE=0` pour l'ancienne règle.
+
+| 2 × 200 parties, anges à 100 % des coups | sans le doute | avec le doute |
+|---|---|---|
+| un seul suspect après mise en commun | 93, 95 % | 0 % |
+| possédés démasqués pour 100 parties | 83, 85 | 20, 16 |
+| innocents condamnés pour 100 parties | 2, 1 | 10, 11 |
+| la table gagne | 11, 15 % | 10, 12 % |
+
+Les robots votent d'après les fiches seules et ne discutent pas : de vrais joueurs devraient démasquer plus souvent. À regarder en bêta.
