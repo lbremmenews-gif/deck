@@ -1450,6 +1450,47 @@ namespace Deck.UI
         /// pas de numéro d'arcane, pas de phrase de déblocage. La même pour le Poisson et pour le Chien.
         /// Maquette : /mnt/project-files/heros/choix-du-heros-6.png.
         /// </summary>
+        /// <summary>Polir (21 décembre, « trop austère ») : la fiche d'un héros caché n'est plus une grande page vide, c'est un dossier
+        /// classé secret, clin d'œil aux complots du jeu. Les rubriques d'une vraie fiche (SA FAÇON DE JOUER, DON DE NAISSANCE) sont là,
+        /// mais chaque ligne est barrée d'encre noire, et un tampon rouge « CLASSÉ SECRET » est posé de travers. Rien n'est dit du héros
+        /// ni de la façon de le débloquer (Loïc, 9 décembre : du mystère).</summary>
+        private void RedactedFiche()
+        {
+            float x0 = 256f + _ficheDx, fw = 810f - _ficheDw;
+            void Head(string word, float y)
+            {
+                TextMeshProUGUI h = Txt(_page, word, 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
+                PlaceTL(h.rectTransform, x0, y, fw, 26f);
+            }
+            void Bar(float x, float y, float w, float rot)
+            {
+                Image b = Img(_page, null, "Ligne barrée"); b.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.92f);
+                PlaceTL(b.rectTransform, x, y, w, 20f);
+                b.rectTransform.localEulerAngles = new Vector3(0, 0, rot);
+            }
+            Head("SA FAÇON DE JOUER", 470f);
+            float[] ws = { 0.74f, 0.52f, 0.66f };
+            for (int i = 0; i < 3; i++)
+            {
+                float y = 512f + i * 44f;
+                Image dot = Img(_page, null, "Puce"); dot.color = UiKit.Red;
+                PlaceTL(dot.rectTransform, x0 + 2f, y + 5f, 10f, 10f); dot.rectTransform.localEulerAngles = new Vector3(0, 0, 45f);
+                Bar(x0 + 24f, y, Mathf.Min(620f, fw - 40f) * ws[i], i == 1 ? 0.5f : -0.4f);
+            }
+            Head("DON DE NAISSANCE", 652f);
+            Bar(x0, 692f, Mathf.Min(620f, fw - 40f) * 0.45f, 0.3f);
+            Bar(x0, 726f, Mathf.Min(620f, fw - 40f) * 0.3f, -0.5f);
+            // le tampon, en haut à droite de la fiche, à côté du « ??? »
+            Image st = Img(_page, "pv_tampon", "Tampon classé secret");
+            if (st.sprite == null) st.color = new Color(0, 0, 0, 0);
+            Place(st.rectTransform, x0 + fw - 170f, 222f, 270f, 86f);
+            st.rectTransform.localEulerAngles = new Vector3(0, 0, 7f);
+            TextMeshProUGUI sw = Txt(st.rectTransform, "CLASSÉ SECRET", 26, UiKit.Red, true, TextAlignmentOptions.Center, 3);
+            sw.rectTransform.anchorMin = sw.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            sw.rectTransform.sizeDelta = new Vector2(240f, 56f); sw.rectTransform.anchoredPosition = Vector2.zero;
+            sw.enableAutoSizing = true; sw.fontSizeMin = 14; sw.fontSizeMax = 26;
+        }
+
         private void DrawLockedHero()
         {
             // sur la fiche de papier (DrawHero) : x 176 + _ficheDx, largeur 940 - _ficheDw
@@ -1460,6 +1501,7 @@ namespace Deck.UI
             t.lineSpacing = 2f;
             t.fontStyle = FontStyles.Italic;
             PlaceTL(t.rectTransform, 256 + _ficheDx, 350, 810 - _ficheDw, 100);
+            RedactedFiche();
             // la carte retournée : même place et même pente que celle d'un héros
             const float w = 548f, h = w * 1.5625f;
             RectTransform box = UiKit.Rect("Carte retournée", _page);
