@@ -741,7 +741,7 @@ namespace Deck.UI
             Local(title.rectTransform, 0, -286, 600, 50);
             Image rule = Img(panel, "notes_filet", "Filet");
             if (rule.sprite != null) Local(rule.rectTransform, 0, -240, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -240, 760, 3); }
-            float y0 = -184f, step = 56f; // 56 (et non 70) : les lignes VITESSE DES ANIMATIONS et SECOUSSES tiennent au-dessus de RETOUR
+            float y0 = -190f, step = 50f; // 50 (et non 70) : les lignes LANGUE, VITESSE DES ANIMATIONS et SECOUSSES tiennent au-dessus de RETOUR
             int row = 0;
             float RowY() => y0 + step * row;
             void Label(string name, string hint)
@@ -778,6 +778,10 @@ namespace Deck.UI
                 }
             }
 
+            // version anglaise (21 décembre) : la langue des textes ; la voix du Lecteur reste en français, sous-titrée en haut
+            Label("LANGUE", "la langue des textes");
+            Choices(new[] { "FRANÇAIS", "ENGLISH" }, LocBoot.Language == Deck.Rules.Loc.English ? 1 : 0, k => LocBoot.Set(k == 1 ? Deck.Rules.Loc.English : Deck.Rules.Loc.French), 150f, 150f);
+            row++;
             // musique et bruitages (l'ambiance suit les bruitages) : dix crans, cernés d'encre ; plus de curseur VOIX (« zap les voix »)
             string[] names = { "MUSIQUE", "BRUITAGES" };
             int[] whichOf = { 0, 2 };

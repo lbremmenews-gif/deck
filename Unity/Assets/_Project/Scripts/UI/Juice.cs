@@ -210,7 +210,7 @@ namespace Deck.UI
             go.transform.SetParent(parent, false);
             var rt = (RectTransform)go.transform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-            var t = go.AddComponent<TextMeshProUGUI>();
+            var t = go.AddComponent<LocText>();
             TMP_FontAsset f = bold ? _bold : _font;
             if (f != null) t.font = f;
             FontStyles style = FontStyles.Normal;

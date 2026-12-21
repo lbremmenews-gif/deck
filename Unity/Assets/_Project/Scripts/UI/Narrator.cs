@@ -116,7 +116,7 @@ namespace Deck.UI
                 tg.transform.SetParent(_box, false);
                 var rt = (RectTransform)tg.transform;
                 rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = new Vector2(18f, 6f); rt.offsetMax = new Vector2(-18f, -6f);
-                _text = tg.AddComponent<TextMeshProUGUI>();
+                _text = tg.AddComponent<LocText>();
                 if (_font != null) _text.font = _font;
                 _text.fontStyle = FontStyles.Italic;
                 _text.fontSize = 24f;
