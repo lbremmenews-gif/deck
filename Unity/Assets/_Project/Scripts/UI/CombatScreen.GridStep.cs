@@ -139,7 +139,7 @@ namespace Deck.UI
             line.enableAutoSizing = true; line.fontSizeMin = 16; line.fontSizeMax = 24;
             line.textWrappingMode = TextWrappingModes.NoWrap;
             Local(line.rectTransform, 0f, 24f, 920f, 36f);
-            TextMeshProUGUI rule = Txt(sign, last ? "La carte est plus grande. Melchisédech garde la Porte." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 20, UiKit.Red, true);
+            TextMeshProUGUI rule = Txt(sign, last ? "Melchisédech garde la Porte de cet étage." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 20, UiKit.Red, true);
             Local(rule.rectTransform, 0f, 68f, 920f, 30f);
             int df = DebugGridFloorBoxes, dn = DebugGridFloorNow;
             GridFloors(layer, g, StageW * 0.5f - 396f, 500f + 106f, 792f);
@@ -189,7 +189,8 @@ namespace Deck.UI
             F.GridV g = f.grid;
             int n = Mathf.Max(1, g.n);
             const float side = 750f, y0 = 150f; // la feuille crème du plateau dépasse les cases de 14, la ligne du pas s'écrit dessous
-            float cell = side / n, x0 = (StageW - side) * 0.5f;
+            float cell = side / GridSpan(g), x0 = (StageW - side) * 0.5f;
+            Vector2 o = GridOrigin(g, x0, y0, cell);   // le coin des cases (une carte qui n'est pas carrée est centrée dans sa place)
             float s = _art != null && _art.Ui("case_tuile") != null ? Mathf.Round(cell * 0.9f) : cell - 6f; // la taille des cases de GridBoard
             float kk = Mathf.Clamp(cell / 88f, 0.9f, 1.5f);
 
@@ -227,13 +228,13 @@ namespace Deck.UI
                 Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
                 Image cov = GridBox(layer, Color.Lerp(GridBack, region, 0.4f), "Dos de la case");
                 if (_art != null && _art.Ui("case_tuile") != null) cov.sprite = _art.Ui("case_tuile");
-                Place(cov.rectTransform, x0 + (c.x + 0.5f) * cell, y0 + (c.y + 0.5f) * cell, s, s);
+                Place(cov.rectTransform, o.x + (c.x + 0.5f) * cell, o.y + (c.y + 0.5f) * cell, s, s);
                 covers.Add(cov.rectTransform);
             }
 
             // le pion : le cadre rouge et son étiquette « ICI »
-            float ax = x0 + (from % n + 0.5f) * cell, ay = y0 + (from / n + 0.5f) * cell;
-            float bx = x0 + (g.x + 0.5f) * cell, by = y0 + (g.y + 0.5f) * cell;
+            float ax = o.x + (from % n + 0.5f) * cell, ay = o.y + (from / n + 0.5f) * cell;
+            float bx = o.x + (g.x + 0.5f) * cell, by = o.y + (g.y + 0.5f) * cell;
             RectTransform pawn = UiKit.Rect("Pion", layer);
             Place(pawn, ax, ay, s, s);
             GridFrame(pawn, s + 6f, UiKit.Red, 6f);

@@ -61,7 +61,8 @@ namespace Deck.Rules.Flow
         public bool on;
         public int questX = -1, questY = -1;   // la case du Trésor de l'étage (-1 : pas de Carte au trésor trouvée) ; elle est aussi dans cases, kind 17, vue de tous
         public bool questDone;                 // la table y est passée (trésor pris, ou gâté par le possédé)
-        public int n;             // côté de la carte
+        public int n;             // colonnes de la carte
+        public int rows;          // lignes de la carte
         public int x, y;          // où est la table
         public int steps;         // pas faits
         public int night;         // au pas « night », la Nuit tombe et Melchisédech vient
@@ -461,7 +462,7 @@ namespace Deck.Rules.Flow
                 Say("lanterne", "Pour toi seul : la Porte est à " + Pas(_gRead) + ". Dis ce que tu veux à la table.", 1, Grid.Chief, "boule_lue");
                 return true;
             }
-            if (it.Kind != IntentKind.Announce || !_gBallSeen || it.a < 0 || it.a > 2 * Grid.K.N) return false;
+            if (it.Kind != IntentKind.Announce || !_gBallSeen || it.a < 0 || it.a > Grid.K.N + Grid.K.H) return false;
             Grid.Announce(Grid.Chief, it.a);
             KeepAnnounce(Grid.Chief, it.a, _gRead);   // de quoi le contester (« Je conteste ! »)
             Say("annonce", NameOf(Grid.Chief) + " annonce : la Porte est à " + Pas(it.a) + ".", 0, -1, "annonce");
@@ -1244,7 +1245,7 @@ namespace Deck.Rules.Flow
             GrandMap m = Grid;
             bool poss = seat == Run.Possessed;
             GridV g = v.grid;
-            g.on = true; g.n = m.K.N; g.x = m.Pos.X; g.y = m.Pos.Y; g.steps = m.Steps; g.night = m.K.Night;
+            g.on = true; g.n = m.K.N; g.rows = m.K.H; g.x = m.Pos.X; g.y = m.Pos.Y; g.steps = m.Steps; g.night = m.K.Night;
             g.seesAround = poss || seat == m.Chief; g.floor = m.Floor; g.floors = m.K.Floors; g.theme = m.Theme; g.floorName = FloorName; g.totalSteps = m.TotalSteps; g.tribunalFloor = m.K.TribunalFloor;
             g.tribunalAt = m.K.TribunalAt; g.tribunalDone = m.TribunalDone; g.tribunalEveryFloor = TribunalEnds; g.tribunals = _gTribFloors.Count; g.mandate = m.K.Mandate; g.since = m.Since; g.chief = m.Chief;
             g.doorMoves = m.Moved; g.angelHp = ArcanaRun.AwakeHpAt(Cat.Balance, m.TotalSteps); g.angelDamage = ArcanaRun.AwakeDamageAt(Cat.Balance, m.TotalSteps); g.awake = ArcanaRun.AwakeGrowthAt(Cat.Balance, m.TotalSteps); g.lostArm = _gLostArm;

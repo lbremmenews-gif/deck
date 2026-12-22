@@ -844,7 +844,7 @@ namespace Deck.Net
             if (g.floor != _gwFloor)
             {
                 _gwFloor = g.floor; _gwStrokes = "";
-                Debug.Log("[AUTOTEST] carte (" + who + ") : étage " + (g.floor + 1) + " sur " + g.floors + " « " + g.floorName + " », carte de " + g.n + ", traits au départ : " + g.strokes.Count);
+                Debug.Log("[AUTOTEST] carte (" + who + ") : étage " + (g.floor + 1) + " sur " + g.floors + " « " + g.floorName + " », carte de " + g.n + " x " + CombatScreen.GridRows(g) + ", traits au départ : " + g.strokes.Count);
             }
             string sig = string.Join(",", g.strokes.GroupBy(s => s.player).OrderBy(x => x.Key).Select(x => "siège " + x.Key + " : " + x.Count()));
             if (sig != _gwStrokes)
@@ -867,8 +867,8 @@ namespace Deck.Net
             if (NetworkManager.Singleton.IsServer && _guest == null && _gwDrawnFloor != g.floor && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && !g.strokes.Any(s => s.player == v.playerId))
             {
                 _gwDrawnFloor = g.floor;
-                int u = g.n * 100;
-                _table.Submit(PlayerIntent.MapDraw(v.playerId, new List<int> { u - 60, 60, u / 2 + 40, u / 2 - 40, u - 60, u - 60 }));
+                int u = g.n * 100, w = CombatScreen.GridRows(g) * 100;
+                _table.Submit(PlayerIntent.MapDraw(v.playerId, new List<int> { u - 60, 60, u / 2 + 40, w / 2 - 40, u - 60, w - 60 }));
                 Debug.Log("[AUTOTEST] feutre (hôte) : trait envoyé à l'étage " + (g.floor + 1));
             }
         }

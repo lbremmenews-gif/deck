@@ -238,10 +238,10 @@ namespace Deck.UI
             if (f == null || !f.possessed || f.grid == null || f.grid.coups.Count == 0) return tip;
             var ph = (F.FlowPhase)f.phase;
             if (ph != F.FlowPhase.Election && ph != F.FlowPhase.Lantern && ph != F.FlowPhase.GrandMap) return tip;
-            float cell = GridSide / Mathf.Max(1, f.grid.n);
+            float cell = GridSide / GridSpan(f.grid), top = GridOrigin(f.grid, GridX0, GridY0, cell).y;
             const float h = 214f; // une bulle de quatre lignes
             // en haut si la rangée au-dessus de l'épingle commence sous la bulle ; sinon en bas
-            bool up = GridY0 + (f.grid.y - 1) * cell >= GridY0 + 4f + h;
+            bool up = top + (f.grid.y - 1) * cell >= GridY0 + 4f + h;
             return up ? tip.At(GridX0, GridY0 + 4f, false) : tip.At(GridX0, GridY0 + GridSide - 4f, true);
         }
 

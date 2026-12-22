@@ -22,9 +22,10 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private const int FeltPx = 792;        // côté de la texture des traits : le plateau de l'écran principal (9 cases de 88 px)
-        private int _feltN = 9;                // côté de la carte, en cases : 5 ou 7 aux étages, 9 sur l'ancienne grande carte
-        private float FeltUnits => 100f * Mathf.Max(1, _feltN);  // côté du plateau en unités de trait : une case = 100
-        private float FeltScale => Mathf.Max(1, _feltN) / 9f;    // les seuils du geste sont pensés en pixels d'écran : ils suivent la taille de la carte
+        private int _feltCols = 9, _feltRows = 9;                // la carte, en cases : 7 sur 7, 6 sur 7 ou 6 sur 5 selon l'étage, 9 sur 9 sur l'ancienne grande carte
+        private int FeltSpan => Mathf.Max(1, Mathf.Max(_feltCols, _feltRows));   // la texture est carrée : elle couvre la plus grande dimension, en haut à gauche
+        private float FeltUnits => 100f * FeltSpan;  // côté de la texture en unités de trait : une case = 100
+        private float FeltScale => FeltSpan / 9f;    // les seuils du geste sont pensés en pixels d'écran : ils suivent la taille de la carte
         private static readonly Color FeltHalo = new Color(0.96f, 0.93f, 0.84f, 1f); // le liseré clair : le trait se lit aussi sur une case sombre
         private Texture2D _feltTex;
         private Color32[] _feltPix;
@@ -79,14 +80,17 @@ namespace Deck.UI
         /// La couche des traits d'un plateau (appelé par GridBoard, par-dessus les cases, sous les flèches).
         /// cases : les fonds de case qui reçoivent les gestes du feutre (null : ce plateau montre les traits sans qu'on y dessine).
         /// </summary>
-        private void FeltLayer(Transform parent, float x0, float y0, float size, IEnumerable<Image> cases)
+        private void FeltLayer(Transform parent, float x0, float y0, float cell, IEnumerable<Image> cases)
         {
             EnsureFeltTex();
+            // le plateau : exactement les cases ; il ne montre que sa part de la texture carrée (une carte de 6 sur 5 en laisse le bas vide)
+            float size = FeltSpan * cell, u = _feltCols / (float)FeltSpan, w = _feltRows / (float)FeltSpan;
             RectTransform holder = UiKit.Rect("Feutres", parent);
-            PlaceTL(holder, x0, y0, size, size);
+            PlaceTL(holder, x0, y0, size * u, size * w);
             var ri = holder.gameObject.AddComponent<RawImage>();
             ri.raycastTarget = false;
             ri.texture = _feltTex;
+            ri.uvRect = new Rect(0f, 1f - w, u, w);   // la texture monte du bas
             ri.color = Color.white;
             RectTransform live = UiKit.Rect("Mon feutre", parent);
             PlaceTL(live, x0, y0, size, size);
@@ -105,13 +109,13 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>Le point de la souris en unités de trait (0 à 100 fois le côté de la carte sur chaque axe, y vers le bas).</summary>
+        /// <summary>Le point de la souris en unités de trait (0 à 100 fois le nombre de cases sur chaque axe, y vers le bas).</summary>
         private Vector2 FeltPoint(RectTransform board, PointerEventData e)
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(board, e.position, e.pressEventCamera ?? e.enterEventCamera, out Vector2 lp);
             Rect r = board.rect;
             if (r.width < 1f || r.height < 1f) return Vector2.zero;
-            return new Vector2(Mathf.Clamp01((lp.x - r.xMin) / r.width) * FeltUnits, Mathf.Clamp01((r.yMax - lp.y) / r.height) * FeltUnits);
+            return new Vector2(Mathf.Clamp01((lp.x - r.xMin) / r.width) * 100f * _feltCols, Mathf.Clamp01((r.yMax - lp.y) / r.height) * 100f * _feltRows);
         }
 
         private void FeltDown(RectTransform board, RectTransform live, float size, PointerEventData e)
@@ -224,9 +228,9 @@ namespace Deck.UI
                 _feltDown = false;
                 if (_feltDrawing) { _feltDrawing = false; FeltSend(); }
             }
-            _feltN = Mathf.Max(1, f.grid.n);
+            _feltCols = Mathf.Max(1, f.grid.n); _feltRows = GridRows(f.grid);
             var sb = new System.Text.StringBuilder();
-            sb.Append(_feltN).Append('#');
+            sb.Append(_feltCols).Append('x').Append(_feltRows).Append('#');
             foreach (F.StrokeV s in f.grid.strokes)
             {
                 sb.Append(s.player).Append(':').Append(s.pts.Count);
@@ -362,6 +366,6 @@ namespace Deck.UI
         }
 
         /// <summary>Pour le test : un point du plateau de l'écran de la carte, en scène, d'après une position en cases (2.5 = le milieu de la 3e case).</summary>
-        public Vector2 DebugGridPoint(float caseX, float caseY) => new Vector2(GridX0 + caseX * _gridCellNow, GridY0 + caseY * _gridCellNow);
+        public Vector2 DebugGridPoint(float caseX, float caseY) => new Vector2(_gridOriginNow.x + caseX * _gridCellNow, _gridOriginNow.y + caseY * _gridCellNow);
     }
 }

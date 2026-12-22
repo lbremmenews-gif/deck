@@ -45,7 +45,7 @@ namespace Deck.Sim
             bool classStats = Environment.GetEnvironmentVariable("CLASSES") == "1";
             var encStats = new Dictionary<string, double[]>(); int mysteries = 0, trials = 0;
             var evStats = new Dictionary<string, double[]>(); var evGames = new Dictionary<string, int[]>();
-            var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>(); var rounds = new List<int>();
+            var deadAt = new List<int>(); var walk = new List<(int Steps, int Fights, bool Final, ulong Seed)>(); var climbed = Enumerable.Range(0, 8).Select(_ => new List<int>()).ToArray(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>(); var rounds = new List<int>();
             // La Révélation et son trophée. REVELE=0 : le robot possédé ne se révèle jamais ; TROPHEE=0 : pas de « Diable par la Queue » ;
             // REVELE_PV=40,50,60 et REVELE_DMG=65,80,95 : PV et coups du révélé aux étages 2, 3, 4 ; REVELE_SEUIL=45 : le robot se révèle quand
             // la table est sous ce pourcentage de ses PV.
@@ -142,12 +142,19 @@ namespace Deck.Sim
                 // ETAGES=3 : la partie en 3 étages au lieu du réglage du jeu (pour comparer)
                 if (int.TryParse(Environment.GetEnvironmentVariable("ETAGES"), out int etages) && etages > 0) opt.Map.Floors = etages;
                 // FINAL=n,porteMin,porteMax,gardiens,hotels,coffres,sacres,cloches,pieges,secrets : un autre dernier étage
-                // (FINAL=9,3,6,2,3,4,1,1,4,3 : celui d'avant le 12 décembre)
+                // (carré ; FINAL=9,3,6,2,3,4,1,1,4,3 : celui d'avant le 12 décembre)
+                // TAILLES=6x7,6x5 : colonnes x lignes du 2e étage et du dernier (TAILLES=7x7,6x6 : celles d'avant le 22 décembre)
+                string tailles = Environment.GetEnvironmentVariable("TAILLES");
+                if (tailles != null)
+                {
+                    int[] t = tailles.Split(',', 'x').Select(int.Parse).ToArray();
+                    opt.Map.SecondN = t[0]; opt.Map.SecondRows = t[1]; opt.Map.FinalN = t[2]; opt.Map.FinalRows = t[3];
+                }
                 string fin = Environment.GetEnvironmentVariable("FINAL");
                 if (fin != null)
                 {
                     int[] t = fin.Split(',').Select(int.Parse).ToArray();
-                    opt.Map.FinalN = t[0]; opt.Map.FinalDoorMin = t[1]; opt.Map.FinalDoorMax = t[2]; opt.Map.FinalGardiens = t[3]; opt.Map.FinalHotels = t[4];
+                    opt.Map.FinalN = opt.Map.FinalRows = t[0]; opt.Map.FinalDoorMin = t[1]; opt.Map.FinalDoorMax = t[2]; opt.Map.FinalGardiens = t[3]; opt.Map.FinalHotels = t[4];
                     opt.Map.FinalCoffres = t[5]; opt.Map.FinalSacres = t[6]; opt.Map.FinalCloches = t[7]; opt.Map.FinalPieges = t[8]; opt.Map.FinalSecrets = t[9];
                 }
                 if (Environment.GetEnvironmentVariable("JUGEMENT") == "0") opt.Judgement = false;
@@ -302,7 +309,7 @@ namespace Deck.Sim
                     }
                 }
                 if (g.Phase != FlowPhase.Over) { Console.WriteLine("BLOQUE graine " + seed + " phase " + g.Phase + " pas " + g.Grid.Steps + " case " + g.Grid.Pos.Kind + (g.Combat != null ? " manche " + g.Combat.Round + " ennemis " + string.Join(",", g.Combat.Foes.Select(x => x.Hp)) + " heros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + "/m" + h.Hand.Count + "/e" + h.Energy + (h.Ended ? "f" : ""))) : "")); if (g.Combat != null) { foreach (var h in g.Combat.Heroes.Where(h => h.Alive && !h.Ended)) Console.WriteLine("   main de " + h.Name + " : " + string.Join(", ", h.Hand.Select(c => c.Def.Id + "(" + c.Def.Cost + ")")) + " jailed " + h.Jailed + " lostArm " + h.LostArm); var ev = g.Drain(); Console.WriteLine("   " + string.Join(" | ", ev.Skip(Math.Max(0, ev.Count - 6)).Select(e => e.kind + ":" + e.text))); } continue; }
-                for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; }
+                for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; if (fl < g.Grid.Floor || final) climbed[fl].Add(stepsOn[fl]); }
                 if (!g.Run.Eyes && (g.SabDone > 3 + g.SabRestored || g.FogDone > ArcanaGame.BallSabotages)) Console.WriteLine("TROP DE SABOTAGES graine " + seed + " : cases " + g.SabDone + ", rendus " + g.SabRestored + ", boule " + g.FogDone);
                 sDone += g.SabDone; sFog += g.FogDone; sBread += g.BreadsBroken; sBack += g.SabRestored; tMaps += g.TreasureMaps; tTaken += g.TreasuresTaken; tSpoiled += g.TreasuresSpoiled;
                 hVisits += g.HotelSeatVisits; hDeck += g.HotelDeckSum; hGold += g.HotelGoldSum; tBought += g.TrimsBought; tCut += g.TrimCut;
@@ -347,7 +354,7 @@ namespace Deck.Sim
                 }
                 if (final) { finalReached++; if (won) finalWon++; if (g.Grid.Pos.Kind == CaseKind.Porte) door++; else night++; }
                 else { dead++; deadAt.Add(g.Grid.TotalSteps); string kk = "étage" + (g.Grid.Floor + 1) + "-" + g.Grid.Pos.Kind; deadOn[kk] = (deadOn.TryGetValue(kk, out int dv) ? dv : 0) + 1; }
-                steps += g.Grid.TotalSteps; floorsSum += g.Grid.Floor + 1; fights += f; councils += g.Councils;
+                walk.Add((g.Grid.TotalSteps, f, final, seed)); steps += g.Grid.TotalSteps; floorsSum += g.Grid.Floor + 1; fights += f; councils += g.Councils;
                 deck += g.Run.Party.Sum(l => l.Deck.Count); gained += g.Run.Party.Sum(l => l.Deck.Count) - 4 * start;
                 fShown += g.FichesShown; fTrap += g.TrapsShown; tribHeld += g.EndTribunals; judgHeld += g.Judgements; trib += g.Run.Exorcisms + g.Run.WrongVerdicts; right += g.Run.Exorcisms; wrong += g.Run.WrongVerdicts;
             }
@@ -368,6 +375,14 @@ namespace Deck.Sim
             Console.WriteLine("  pas par partie            : " + (steps * 10 / games) / 10.0);
             Console.WriteLine("  étages atteints           : " + (floorsSum * 10 / games) / 10.0);
             Console.WriteLine("  pas par étage             : " + string.Join(", ", Enumerable.Range(0, 4).Select(i => perFloorN[i] == 0 ? "-" : (perFloor[i] * 10 / perFloorN[i] / 10.0).ToString())));
+            // Les moyennes ci-dessus sont tirées par quelques parties où les robots tournent en rond : les médianes disent mieux la durée d'une partie.
+            {
+                string Med(IEnumerable<int> l) { var o = l.OrderBy(x => x).ToList(); return o.Count == 0 ? "-" : o[o.Count / 2] + " (90 % : " + o[Math.Min(o.Count - 1, o.Count * 9 / 10)] + ")"; }
+                var full = walk.Where(w => w.Final).ToList(); var longest = walk.OrderByDescending(w => w.Steps).First();
+                double Trim(IEnumerable<int> l) { var o = l.OrderBy(x => x).Take(Math.Max(1, l.Count() * 95 / 100)).ToList(); return o.Count == 0 ? 0 : Math.Round(o.Average(), 1); }
+                Console.WriteLine("    parties jusqu'au bout   : " + full.Count + " ; pas : médiane " + Med(full.Select(w => w.Steps)) + ", moyenne sans les 5 % plus longues " + Trim(full.Select(w => w.Steps)) + " ; combats : médiane " + Med(full.Select(w => w.Fights)) + ", moyenne " + (full.Count == 0 ? 0 : Math.Round(full.Average(w => w.Fights), 1)));
+                Console.WriteLine("    étages franchis         : " + string.Join(", ", Enumerable.Range(0, 3).Select(i => "étage " + (i + 1) + " " + Med(climbed[i]) + " moy. " + Trim(climbed[i]))) + " ; la plus longue partie : " + longest.Steps + " pas (graine " + longest.Seed + ")");
+            }
             Console.WriteLine("  Révélation                : " + pc(reveals) + " des parties, la table y survit " + (100 * revealWon / Math.Max(1, reveals)) + " % des fois");
             Console.WriteLine("    par étage               : " + string.Join(", ", Enumerable.Range(0, 4).Where(i => revAt[i] > 0).Select(i => "étage " + (i + 1) + " : " + revAt[i] + " fois, la table survit " + (100 * revOk[i] / revAt[i]) + " %")));
             if (revFights > 0) Console.WriteLine("    le combat               : la table y entre à " + (revHpIn / revFights) + " % de ses PV, le révélé a " + (revBossHp / revFights) + " PV ; vaincu en " + (revDone == 0 ? 0 : revRounds * 10 / revDone / 10.0) + " manches, la table en sort à " + (revDone == 0 ? 0 : revHpOut / revDone) + " % de ses PV");

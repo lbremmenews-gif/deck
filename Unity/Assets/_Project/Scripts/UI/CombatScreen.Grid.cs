@@ -34,10 +34,19 @@ namespace Deck.UI
         // au-dessus d'elle (y 168 à 196), les étages dessous (y 982 à 1016).
         private const float GridX0 = 80f, GridY0 = 212f, GridCell = 88f;
         private const float GridRx = 950f, GridRw = 930f;
-        /// <summary>Le côté du plateau à l'écran : la carte fait 5, 7 ou 9 cases de côté selon l'étage, les cases grandissent pour le remplir.</summary>
+        /// <summary>Le côté de la place du plateau à l'écran : les cases grandissent pour la remplir. Une carte qui n'est pas carrée (le 2e et le 3e étage
+        /// depuis le 22 décembre) la remplit dans sa plus grande dimension et s'y centre dans l'autre.</summary>
         private const float GridSide = 742f;
         public const float DebugGridSide = GridSide;
+        /// <summary>Les lignes de la carte (une vue d'avant le 22 décembre n'en dit rien : la carte est carrée).</summary>
+        public static int GridRows(F.GridV g) => g.rows > 0 ? g.rows : Mathf.Max(1, g.n);
+        /// <summary>La plus grande des deux dimensions de la carte : c'est elle qui donne la taille d'une case.</summary>
+        public static int GridSpan(F.GridV g) => Mathf.Max(1, Mathf.Max(g.n, GridRows(g)));
+        /// <summary>Le coin haut gauche des cases, dans une place carrée posée en (x0, y0) : la carte y est centrée.</summary>
+        private static Vector2 GridOrigin(F.GridV g, float x0, float y0, float cell) =>
+            new Vector2(x0 + (GridSpan(g) - Mathf.Max(1, g.n)) * cell * 0.5f, y0 + (GridSpan(g) - GridRows(g)) * cell * 0.5f);
         private float _gridCellNow = GridCell;
+        private Vector2 _gridOriginNow = new Vector2(GridX0, GridY0);
         /// <summary>Pour le test : le côté d'une case du plateau de l'écran de la carte, en ce moment.</summary>
         public float DebugGridCell => _gridCellNow;
         /// <summary>Pour le test : le mot « cases sombres : toi seul les vois » est posé (vue du possédé seulement).</summary>
@@ -247,7 +256,7 @@ namespace Deck.UI
         {
             F.GridV g = f.grid;
             var sb = new StringBuilder();
-            sb.Append(g.floor).Append('/').Append(g.n).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append(g.announceWaiting ? 'a' : '-').Append(g.conclave ? 'C' : '-').Append('|');
+            sb.Append(g.floor).Append('/').Append(g.n).Append('x').Append(g.rows).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append(g.announceWaiting ? 'a' : '-').Append(g.conclave ? 'C' : '-').Append('|');
             sb.Append(g.x).Append(',').Append(g.y).Append('|').Append(g.steps).Append('|').Append(g.chief).Append('|').Append(g.since).Append('|').Append(g.doorMoves)
               .Append('|').Append(g.lantern).Append('|').Append(g.placeId).Append('|').Append(g.title).Append('|').Append(g.acked).Append('|').Append(g.dime).Append(g.fog)
               .Append('|').Append(g.outgoing).Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
@@ -311,9 +320,8 @@ namespace Deck.UI
 
             // À gauche : le nom de l'étage, où en est la marche, puis le plateau.
             bool floors = g.floors > 1;
-            int gn = Mathf.Max(1, g.n);
-            float cell = GridSide / gn;
-            _gridCellNow = cell;
+            float cell = GridSide / GridSpan(g);
+            _gridCellNow = cell; _gridOriginNow = GridOrigin(g, GridX0, GridY0, cell);
             string place = floors && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
             TextMeshProUGUI head = Txt(_phase, place, 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
             head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 34;
@@ -663,8 +671,8 @@ namespace Deck.UI
             PlaceTL(l1.rectTransform, 1270f, 318f, 600f, 30f);
             TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(l2.rectTransform, 1270f, 354f, 600f, 28f);
-            // on ne peut pas être plus loin que d'un coin à l'autre : 8 pas sur une carte de 5, 12 sur une de 7
-            int max = Mathf.Clamp(2 * (Mathf.Max(2, g.n) - 1), 4, 16);
+            // on ne peut pas être plus loin que d'un coin à l'autre : 12 pas sur une carte de 7 sur 7, 9 sur une de 6 sur 5
+            int max = Mathf.Clamp(g.n + GridRows(g) - 2, 4, 16);
             for (int k = 1; k <= max; k++)
             {
                 int say = k;
@@ -1419,16 +1427,17 @@ namespace Deck.UI
         {
             F.GridV g = f.grid;
             int me = v.playerId;
-            int n = Mathf.Max(1, g.n);
+            int n = Mathf.Max(1, g.n), rows = GridRows(g);
+            Vector2 origin = GridOrigin(g, x0, y0, cell); x0 = origin.x; y0 = origin.y;
             // Le plateau de l'intro (Resources/Ui : plateau_feuille, case_tuile, pion_epingle ; Docs/maquette-vfx/livrekit.js) : une feuille crème
             // cernée d'encre, des cases aux coins ronds, sombres face cachée et crème une fois découvertes, l'épingle rouge là où est la table.
             // Sans ces images, l'ancien plateau à cases carrées reste.
             Sprite tile = _art != null ? _art.Ui("case_tuile") : null;
             bool intro = tile != null;
             float s = intro ? Mathf.Round(cell * 0.9f) : cell - 6f;
-            // la carte fait 5, 7 ou 9 cases de côté : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
+            // la case n'a pas la même taille à chaque étage : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
             float k = Mathf.Clamp(cell / 88f, 0.9f, 1.8f), kk = Mathf.Min(k, 1.5f);
-            _feltN = n;
+            _feltCols = n; _feltRows = rows;
             DebugGridCases = 0; DebugGridSeen = 0; DebugGridLit = 0; DebugGridTrail = 0; DebugGridMotifs = 0;
             // le motif de l'étage, très pâle, sur chaque case face cachée : l'échelle, l'étoile, la feuille, les vagues, le tampon, la coupe
             string motif = g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
@@ -1441,10 +1450,10 @@ namespace Deck.UI
             {
                 // l'image fait 800 de côté pour une feuille de 770 posée en (6, 6) ; la feuille dépasse les cases de 14
                 sheet.sprite = sheetArt;
-                float q = (n * cell + 28f) / 770f;
-                PlaceTL(sheet.rectTransform, x0 - 14f - 6f * q, y0 - 14f - 6f * q, 800f * q, 800f * q);
+                float qx = (n * cell + 28f) / 770f, qy = (rows * cell + 28f) / 770f;
+                PlaceTL(sheet.rectTransform, x0 - 14f - 6f * qx, y0 - 14f - 6f * qy, 800f * qx, 800f * qy);
             }
-            else PlaceTL(sheet.rectTransform, x0 - 6f, y0 - 6f, n * cell + 12f, n * cell + 12f);
+            else PlaceTL(sheet.rectTransform, x0 - 6f, y0 - 6f, n * cell + 12f, rows * cell + 12f);
 
             // 1. le fond de chaque case
             var backs = new Dictionary<int, Image>();
@@ -1566,7 +1575,7 @@ namespace Deck.UI
             // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas),
             //    et la feuille dessous aussi : un trait commencé entre deux cases ou sur le bord ne partait pas (Loïc, 13 décembre :
             //    « on ne peut dessiner sur la carte que si on commence à le faire depuis une case, entre ça bug »)
-            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values.Append(sheet));
+            FeltLayer(parent, x0, y0, cell, noHere ? null : backs.Values.Append(sheet));
             // 4. les directions : une flèche sur le bord de la case, et la case voisine se clique
             F.GridCoupV sab = vote ? GridCoupPicked(g) : null;
             if (sab != null)
@@ -1578,7 +1587,7 @@ namespace Deck.UI
                     int dd = d;
                     if (d < 0 || d > 3) continue;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
-                    if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
+                    if (tx < 0 || ty < 0 || tx >= n || ty >= rows || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
                     MakeClickable(target, () => { if (FeltJustDrew) return; _gridCoupPick = -1; PlayFlow(FK.Coup, sid, dd); });
                     DebugTarget("grid:sabcase" + d, target);
                     RectTransform ring = UiKit.Rect("Cible du sabotage", parent);
@@ -1592,7 +1601,7 @@ namespace Deck.UI
                 {
                     int dd = d;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
-                    if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
+                    if (tx < 0 || ty < 0 || tx >= n || ty >= rows || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
                     MakeClickable(target, () => { if (FeltJustDrew) return; PlayFlow(FK.MapMove, dd); });
                     DebugTarget("grid:case" + d, target);
                     float hx = x0 + (g.x + 0.5f) * cell, hy = y0 + (g.y + 0.5f) * cell;
@@ -1838,7 +1847,7 @@ namespace Deck.UI
             const float side = 750f, y0 = 150f; // 750 : la feuille crème du plateau (14 de marge), puis les étages, finissent au-dessus de la ligne du lecteur
             F.GridV g = f.grid;
             bool floors = g.floors > 1;
-            float cell = side / Mathf.Max(1, g.n), x0 = (StageW - side) * 0.5f;
+            float cell = side / GridSpan(g), x0 = (StageW - side) * 0.5f;
             Image paper = GridBox(root, UiKit.Hex(0xe6dfcc), "Feuille");
             PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 64f);
             UiKit.InkOutline(paper.gameObject, 4f);

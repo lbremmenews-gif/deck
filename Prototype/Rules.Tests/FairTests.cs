@@ -45,11 +45,11 @@ namespace Deck.Rules.Tests
                     if (floor != 1) { Assert.Equal(0, n); Assert.Null(m.Foire); continue; }
                     Assert.Equal(1, n);
                     MapCase f = m.Foire;
-                    Assert.True((f.X == 0 || f.X == kf.N - 1) && (f.Y == 0 || f.Y == kf.N - 1));
+                    Assert.True((f.X == 0 || f.X == kf.N - 1) && (f.Y == 0 || f.Y == kf.H - 1));
                     Assert.True(f.Seen);
                     Assert.NotEqual(CaseKind.Porte, f.Kind);
-                    // loin : six pas du départ sur une carte de 7 sur 7
-                    Assert.Equal(6, GrandMap.Dist(f, m.Pos));
+                    // loin : cinq ou six pas du départ sur une carte de 6 sur 7 (le départ est l'une des deux cases du milieu)
+                    Assert.InRange(GrandMap.Dist(f, m.Pos), 5, 6);
                     Assert.Equal(CaseKind.Foire, m.Shown(f, false));
                 }
             }
