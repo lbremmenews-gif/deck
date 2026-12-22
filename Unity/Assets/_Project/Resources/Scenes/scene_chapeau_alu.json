@@ -10,12 +10,17 @@
    "y": 790,
    "w": 300,
    "h": 220,
-   "vue": "scene_chapeau_alu_vue_0",
+   "carte": "scene_chapeau_alu_chapeau",
+   "kx": 0,
+   "ky": 0,
+   "kw": 314.7,
+   "kh": 230.8,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": -3,
    "bobT": 3,
    "phase": 0,
-   "son": "feuilles",
-   "cache": false
+   "son": "feuilles"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 790,
    "w": 260,
    "h": 200,
-   "vue": "scene_chapeau_alu_vue_1",
+   "carte": "scene_chapeau_alu_bocal",
+   "kx": 0,
+   "ky": -11.3,
+   "kw": 366.1,
+   "kh": 281.6,
+   "tourne": 0,
+   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "or",
-   "cache": true
+   "son": "or"
   }
  ],
  "calques": [
@@ -112,5 +122,6 @@
    "phase": 0,
    "devant": false
   }
- ]
+ ],
+ "fiche": true
 }

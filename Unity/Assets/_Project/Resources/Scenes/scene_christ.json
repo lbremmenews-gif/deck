@@ -10,12 +10,17 @@
    "y": 516,
    "w": 260,
    "h": 492,
-   "vue": "scene_christ_vue_0",
+   "carte": "scene_christ_lui",
+   "kx": 0.9,
+   "ky": 0,
+   "kw": 118.9,
+   "kh": 225,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": 5,
    "bobT": 0.8,
    "phase": 0,
-   "son": "soin",
-   "cache": true
+   "son": "soin"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 580,
    "w": 260,
    "h": 560,
-   "vue": "scene_christ_vue_1",
+   "carte": "scene_christ_lucarne",
+   "kx": 25.3,
+   "ky": -84.5,
+   "kw": 183,
+   "kh": 394.2,
+   "tourne": 0,
+   "teinte": "vert",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "verre",
-   "cache": false
+   "son": "verre"
   }
  ],
  "calques": [
@@ -405,5 +415,6 @@
    "devant": false
   }
  ],
+ "fiche": false,
  "decorInfo": "scene_christ_info"
 }

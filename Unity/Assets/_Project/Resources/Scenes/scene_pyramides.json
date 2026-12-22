@@ -10,12 +10,17 @@
    "y": 805,
    "w": 300,
    "h": 170,
-   "vue": "scene_pyramides_vue_0",
+   "carte": "scene_pyramides_bloc",
+   "kx": -8.3,
+   "ky": 3.1,
+   "kw": 312.7,
+   "kh": 177.2,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "gros_coup",
-   "cache": false
+   "son": "gros_coup"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 740,
    "w": 330,
    "h": 280,
-   "vue": "scene_pyramides_vue_1",
+   "carte": "scene_pyramides_chaise_longue",
+   "kx": -5.9,
+   "ky": 3.3,
+   "kw": 275.9,
+   "kh": 234.1,
+   "tourne": 0,
+   "teinte": "vert",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "souffle",
-   "cache": true
+   "son": "souffle"
   }
  ],
  "calques": [
@@ -110,5 +120,6 @@
    "phase": 0,
    "devant": false
   }
- ]
+ ],
+ "fiche": true
 }

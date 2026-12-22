@@ -26,6 +26,9 @@ namespace Deck.UI
         public bool DebugChristInfo { get; private set; }
         public string DebugChristPrivate { get; private set; } = "";
 
+        /// <summary>Le récit du vote : celui des règles, plus court (les cartes disent le reste).</summary>
+        private const string ChristStory = "Une chambre au bout d'un couloir sans fin. Debout sur son lit, il joue de la flûte de Pan pour des singes, et propose de vous imposer les mains.";
+
         private bool DrawChrist(PlayerView v, F.FlowView f)
         {
             DebugChristOn = false; DebugChristInfo = false; DebugChristPrivate = "";
@@ -43,7 +46,7 @@ namespace Deck.UI
                 // le vote du lieu, habillé comme un événement « chacun pour soi » : DrawScene pose le décor, les pièces, les étiquettes et la feuille
                 var e = new F.EventV
                 {
-                    id = "christ", title = ChristTitle, text = g.text, mode = 1, personal = true, rules = F.ArcanaGame.ChristRules,
+                    id = "christ", title = ChristTitle, text = ChristStory, mode = 1, personal = true, rules = F.ArcanaGame.ChristRules,
                     myVote = me >= 0 && me < g.votes.Count ? g.votes[me] : -2,
                     votedCount = g.votes.Count(x => x != -2),
                 };

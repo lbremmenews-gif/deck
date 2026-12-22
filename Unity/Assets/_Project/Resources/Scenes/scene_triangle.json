@@ -10,12 +10,17 @@
    "y": 800,
    "w": 140,
    "h": 160,
-   "vue": "scene_triangle_vue_0",
+   "carte": "scene_triangle_bouee_0",
+   "kx": 0,
+   "ky": 11.1,
+   "kw": 258.3,
+   "kh": 295.2,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": -6,
    "bobT": 2.4,
    "phase": 0,
-   "son": "splash",
-   "cache": false
+   "son": "splash"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 730,
    "w": 140,
    "h": 160,
-   "vue": "scene_triangle_vue_1",
+   "carte": "scene_triangle_bouee_1",
+   "kx": 0,
+   "ky": 11.1,
+   "kw": 258.3,
+   "kh": 295.2,
+   "tourne": 0,
+   "teinte": "vert",
    "bob": -6,
    "bobT": 2.8,
    "phase": 1,
-   "son": "splash",
-   "cache": true
+   "son": "splash"
   },
   {
    "option": 2,
@@ -38,12 +48,17 @@
    "y": 800,
    "w": 140,
    "h": 160,
-   "vue": "scene_triangle_vue_2",
+   "carte": "scene_triangle_bouee_2",
+   "kx": 0,
+   "ky": 11.1,
+   "kw": 258.3,
+   "kh": 295.2,
+   "tourne": 0,
+   "teinte": "ocre",
    "bob": -6,
    "bobT": 3.2,
    "phase": 2,
-   "son": "splash",
-   "cache": true
+   "son": "splash"
   }
  ],
  "calques": [
@@ -169,5 +184,6 @@
    "phase": 2,
    "devant": false
   }
- ]
+ ],
+ "fiche": true
 }

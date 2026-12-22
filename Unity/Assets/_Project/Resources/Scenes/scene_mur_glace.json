@@ -10,12 +10,17 @@
    "y": 555,
    "w": 260,
    "h": 530,
-   "vue": "scene_mur_glace_vue_0",
+   "carte": "scene_mur_glace_echelle",
+   "kx": 0,
+   "ky": 2.1,
+   "kw": 108.7,
+   "kh": 221.5,
+   "tourne": 0,
+   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "pare",
-   "cache": false
+   "son": "pare"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 750,
    "w": 440,
    "h": 220,
-   "vue": "scene_mur_glace_vue_1",
+   "carte": "scene_mur_glace_chemin",
+   "kx": -1.4,
+   "ky": -12.4,
+   "kw": 304.3,
+   "kh": 152.1,
+   "tourne": 0,
+   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "chemin",
-   "cache": true
+   "son": "chemin"
   }
  ],
  "calques": [
@@ -115,5 +125,6 @@
    "phase": 0.5,
    "devant": false
   }
- ]
+ ],
+ "fiche": true
 }

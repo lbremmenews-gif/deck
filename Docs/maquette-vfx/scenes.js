@@ -9,9 +9,9 @@
 // Les .meta des fichiers nouveaux sont copiés d'un voisin avec un nouvel identifiant ; un fichier déjà là garde le sien. Ré-export identique.
 //
 // Deux mises en page (voir CombatScreen.Scenes.cs) :
-//   « objets » : le texte s'écrit sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les réponses sont de grandes cartes au milieu de l'écran
-//                (CHOIX dans scenekit.js : centre y 610, 470 de haut), chacune avec une fenêtre qui montre sa chose dans le lieu
-//                (Ui/scene_<id>_vue_<réponse>.jpg) ; le vocal à (960, 896), la ligne d'aide à (1160, 962) (demande de Loïc du 22 décembre) ;
+//   « objets » : le lieu dans la pénombre ; au milieu, une lame de tarot par réponse (LAME et HEROS dans scenekit.js : centre y 541), la chose
+//                entière posée dessus ; le titre sur un ruban (960, 121), la règle à y 828, le vocal à (960, 902), les bulletins à y 996
+//                (demandes de Loïc du 22 décembre). VOTE=1 devant la commande : la maquette une fois la deuxième réponse choisie ;
 //   « heros »  : vote où l'on désigne un joueur ; le titre se lit sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs
 //                se tiennent sur la bande du milieu (y 409 à 721, noms à y 751), la chose de l'événement est à gauche (x 40 à 470, y 290 à 1000),
 //                « Personne » à droite (x 1610 à 1840), le ruban du vocal à (960, 842), la ligne d'attente à y 962.
@@ -50,14 +50,17 @@ function readEvents() {
   const b = await chromium.launch({ args: ['--force-color-profile=srgb'] }); const p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'log') console.log(m.text()); });
   // FONTS=<dossier> devant la commande : pour un clone partiel qui n'a pas Art/Fonts
-  const fonts = process.env.FONTS || path.join(UNITY, 'Art/Fonts'), F = { Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
+  const fonts = process.env.FONTS || path.join(UNITY, 'Art/Fonts'), F = { Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf', Titre: 'MelchisedecTitre-SemiBold.ttf', Texte: 'MelchisedecTexte-Medium.ttf' };
   let css = ''; for (const k in F) css += '@font-face{font-family:"' + k + '";src:url(data:font/ttf;base64,' + fs.readFileSync(path.join(fonts, F[k])).toString('base64') + ');}\n';
   await p.setContent('<html><head><style>' + css + '</style></head><body style="margin:0"></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
   // le papier de l'intro : sa matière passe sur chaque décor et chaque pièce (peinture.js)
   await p.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); window.__papier = img; }, 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, 'outils/papier.png')).toString('base64'));
+  // les cartes des héros (première image de leur planche), pour les maquettes des votes qui désignent un joueur
+  await p.evaluate(async src => { window.__heros = await Promise.all(src.map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; })); }, MOCKS ? ['rat', 'crapaud', 'hibou', 'serpent'].map(h => 'data:image/png;base64,' + fs.readFileSync(path.join(UNITY, 'Resources/CardFlips/flip_' + h + '.png')).toString('base64')) : []);
   for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
   for (const f of fs.readdirSync(path.join(HERE, 'scenes')).filter(f => f.endsWith('.js')).sort()) await p.addScriptTag({ path: path.join(HERE, 'scenes', f) });
+  await p.evaluate(v => { window.__vote = v; }, !!process.env.VOTE);
   const events = readEvents();
   const ids = await p.evaluate(() => Object.keys(window.SCENES));
   const want = ONLY.length ? ids.filter(i => ONLY.includes(i)) : ids;
@@ -77,7 +80,6 @@ function readEvents() {
     if (fs.existsSync(old + '.meta')) { if (fs.existsSync(dec + '.meta')) fs.unlinkSync(old + '.meta'); else fs.renameSync(old + '.meta', dec + '.meta'); }
     fs.writeFileSync(dec, Buffer.from(out.decor.split(',')[1], 'base64')); metaOf(DEC_META, dec);
     if (out.decorInfo) { const inf = path.join(RES, 'Decors', 'scene_' + id + '_info.jpg'); fs.writeFileSync(inf, Buffer.from(out.decorInfo.split(',')[1], 'base64')); metaOf(DEC_META, inf); }
-    for (const k of Object.keys(out.vues)) { const f = path.join(RES, 'Ui', k + '.jpg'); fs.writeFileSync(f, Buffer.from(out.vues[k].split(',')[1], 'base64')); metaOf(UI_META, f); }
     for (const k of Object.keys(out.pieces)) { const f = path.join(RES, 'Ui', k + '.png'); fs.writeFileSync(f, Buffer.from(out.pieces[k].split(',')[1], 'base64')); metaOf(UI_META, f); }
     const js = path.join(RES, 'Scenes', 'scene_' + id + '.json'); fs.writeFileSync(js, JSON.stringify(out.spec, null, 1) + '\n'); metaOf(JSON_META, js);
     if (MOCKS && out.mock) { fs.mkdirSync(MOCKS, { recursive: true }); fs.writeFileSync(path.join(MOCKS, id + '.png'), Buffer.from(out.mock.split(',')[1], 'base64')); }

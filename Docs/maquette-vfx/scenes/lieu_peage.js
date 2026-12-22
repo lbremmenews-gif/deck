@@ -6,9 +6,10 @@ window.SCENES.lieu_peage = S => {
   S.sansFiche();
   S.textes({
     name: 'Le Péage', mode: 'Public', vocal: false,
-    text: "Des anges barrent la case. Le passage coûte 25 pièces chacun, ou 2 cartes mortes à un volontaire. Sinon, on se bat.",
-    rules: "Vote à patte levée. Chaque sac désigne un joueur, qui portera le fardeau : 2 cartes mortes dans son jeu. Nul ne le porte sans l'avoir voté lui-même. En cas d'égalité, le Chef tranche.",
-    options: [{ label: 'Combattre', text: 'Les anges attaquent : un combat ordinaire.' }, { label: 'Payer 25 pièces chacun', text: 'Pas de combat, pas de cartes non plus.' },
+    text: "Des anges barrent la case.",
+    rules: "Personne ne porte le fardeau sans avoir voté pour lui-même. À égalité, le Chef tranche.",
+    groupe: { de: 2, a: 5, titre: "L'un de vous porte le fardeau", texte: "2 cartes mortes dans son jeu" },
+    options: [{ label: 'Combattre', text: 'Les anges attaquent.' }, { label: 'Payer 25 pièces chacun', text: 'Ni combat, ni carte à gagner.' },
       { label: 'Le Rat', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Crapaud', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Hibou', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Serpent', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }],
   });
   S.layout('objets');
@@ -40,7 +41,7 @@ window.SCENES.lieu_peage = S => {
     G.reflet(S, x, r, [[706, 578], [794, 578], [794, 596], [706, 596]], G.OR, [0, 578, 0, 596], 4);
     G.reflet(S, x, r, [[742, 540], [758, 540], [758, 578], [742, 578]], ['#3e2414', '#8a5a36', '#4a2c1a'], [742, 0, 758, 0], 3.5); G.reflet(S, x, r, K.ellipsePts(750, 534, 12, 10, 18), G.OR, [740, 524, 760, 544], 3);
   });
-  S.objet({ option: 0, piece: sword, tag: [740, 760, 270, 104], son: 'coup_1' });
+  S.objet({ option: 0, piece: sword, tourne: 38, tag: [740, 760, 270, 104], son: 'coup_1' });
   // le tronc du péage : payer
   const box = S.piece('tronc', 60, 510, 220, 370, (x, r) => {
     G.reflet(S, x, r, [[164, 680], [176, 680], [178, 860], [162, 860]], G.BOIS, [162, 0, 178, 0], 3);

@@ -10,12 +10,17 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "vue": "scene_lieu_sacre_vue_0",
+   "carte": "scene_lieu_sacre_tabouret_0",
+   "kx": 0,
+   "ky": -17,
+   "kw": 194.5,
+   "kh": 267.5,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume",
-   "cache": false
+   "son": "plume"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "vue": "scene_lieu_sacre_vue_1",
+   "carte": "scene_lieu_sacre_tabouret_1",
+   "kx": 0,
+   "ky": -17,
+   "kw": 194.5,
+   "kh": 267.5,
+   "tourne": 0,
+   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume",
-   "cache": true
+   "son": "plume"
   },
   {
    "option": 2,
@@ -38,12 +48,17 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "vue": "scene_lieu_sacre_vue_2",
+   "carte": "scene_lieu_sacre_tabouret_2",
+   "kx": 0,
+   "ky": -17,
+   "kw": 194.5,
+   "kh": 267.5,
+   "tourne": 0,
+   "teinte": "vert",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume",
-   "cache": true
+   "son": "plume"
   },
   {
    "option": 3,
@@ -52,12 +67,17 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "vue": "scene_lieu_sacre_vue_3",
+   "carte": "scene_lieu_sacre_tabouret_3",
+   "kx": 0,
+   "ky": -17,
+   "kw": 194.5,
+   "kh": 267.5,
+   "tourne": 0,
+   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume",
-   "cache": true
+   "son": "plume"
   }
  ],
  "calques": [
@@ -196,5 +216,6 @@
    "devant": false
   }
  ],
+ "fiche": false,
  "decorInfo": "scene_lieu_sacre_info"
 }

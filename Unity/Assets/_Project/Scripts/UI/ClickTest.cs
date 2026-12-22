@@ -2382,7 +2382,7 @@ namespace Deck.UI
                 if (spec == null) { Check(false, "lieu « " + id + " » : Resources/Scenes/scene_" + id + ".json se charge"); continue; }
                 var miss = new List<string>();
                 if (Resources.Load<Texture2D>("Decors/" + spec.decor) == null) miss.Add("Decors/" + spec.decor);
-                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (Resources.Load<Sprite>("Ui/" + o.vue) == null) miss.Add(o.vue); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
+                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (Resources.Load<Sprite>("Ui/" + o.carte) == null) miss.Add(o.carte); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
                 foreach (var c in spec.calques)
                 {
                     foreach (string fr in c.frames) if (!string.IsNullOrEmpty(fr) && Resources.Load<Sprite>("Ui/" + fr) == null) miss.Add(fr);
@@ -2423,7 +2423,7 @@ namespace Deck.UI
                     // les choix au milieu de l'écran (Loïc, 22 décembre) : à mi-hauteur, et la rangée centrée
                     var mids = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("event:" + o.option)).ToList();
                     float rowMid = mids.Count > 0 ? (mids.Min(m => m.x) + mids.Max(m => m.x)) * 0.5f : 0f;
-                    Check(mids.Count > 0 && mids.All(m => Mathf.Abs(m.y - 610f) < 30f) && (e.canExtra || Mathf.Abs(rowMid - 960f) < 5f), "« " + e.title + " » : les choix sont au milieu de l'écran (" + string.Join(" ", mids) + ")");
+                    Check(mids.Count > 0 && mids.All(m => Mathf.Abs(m.y - 541f) < 30f) && (e.canExtra || Mathf.Abs(rowMid - 960f) < 5f), "« " + e.title + " » : les choix sont au milieu de l'écran (" + string.Join(" ", mids) + ")");
                 }
                 else Check(!Screen.DebugBackroomsRoom, "« " + e.title + " » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne");
                 if (spec.layout != "objets") yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant : la capture attend qu'elles soient posées
@@ -3075,7 +3075,7 @@ namespace Deck.UI
                 if (spec == null) { Check(false, "lieu « " + id + " » : Resources/Scenes/scene_" + id + ".json se charge"); continue; }
                 var miss = new List<string>();
                 if (Resources.Load<Texture2D>("Decors/" + spec.decor) == null) miss.Add("Decors/" + spec.decor);
-                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (Resources.Load<Sprite>("Ui/" + o.vue) == null) miss.Add(o.vue); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
+                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (Resources.Load<Sprite>("Ui/" + o.carte) == null) miss.Add(o.carte); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
                 foreach (var c in spec.calques)
                 {
                     foreach (string fr in c.frames) if (!string.IsNullOrEmpty(fr) && Resources.Load<Sprite>("Ui/" + fr) == null) miss.Add(fr);

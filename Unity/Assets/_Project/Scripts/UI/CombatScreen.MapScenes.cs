@@ -61,10 +61,10 @@ namespace Deck.UI
         {
             switch (place)
             {
-                case "peage": return "Vote à patte levée. Chaque sac désigne un joueur, qui portera le fardeau : " + F.ArcanaGame.TollCurses + " cartes mortes dans son jeu. Nul ne le porte sans l'avoir voté lui-même. En cas d'égalité, le Chef tranche.";
-                case "sacre": return "Vote à patte levée. La couronne va à celui qui a le plus de voix. À égalité, le Chef tranche.";
-                case "bras": return "Vote à patte levée pour le bras d'un joueur, ou pour rien. À égalité, le Chef tranche.";
-                default: return "Vote à patte levée. À égalité, le Chef tranche.";
+                case "peage": return "Personne ne porte le fardeau sans avoir voté pour lui-même. À égalité, le Chef tranche.";
+                case "sacre": return "La couronne va à celui qui a le plus de voix. À égalité, le Chef tranche.";
+                case "bras": return "À égalité, le Chef tranche.";
+                default: return "À égalité, le Chef tranche.";
             }
         }
 
@@ -77,16 +77,40 @@ namespace Deck.UI
             switch (place)
             {
                 case "peage":
-                    if (index == 0) return (o, "Les anges attaquent : un combat ordinaire.");
-                    if (index == 1) return (o, "Pas de combat, pas de cartes non plus.");
+                    if (index == 0) return (o, "Les anges attaquent.");
+                    if (index == 1) return (o, "Ni combat, ni carte à gagner.");
                     // « Le fardeau pour Le Rat » : son nom en gros, ce que porte le sac dessous
                     return (After(o, "pour "), "Porte le fardeau : " + F.ArcanaGame.TollCurses + " cartes mortes dans son jeu.");
                 case "sacre":
                     return (o, "Porte la couronne.");
                 case "bras":
-                    if (o.StartsWith("Refuser", StringComparison.Ordinal)) return (o, "Le billot reste propre. Personne ne gagne rien.");
+                    if (o.StartsWith("Refuser", StringComparison.Ordinal)) return (o, "Personne ne gagne rien.");
                     return (After(o, "Le bras de "), "Il n'a plus d'énergie un tour sur deux.");
                 default: return (o, "");
+            }
+        }
+
+        /// <summary>Le récit d'un lieu dont les cartes disent déjà le prix et le gain : court.</summary>
+        private static string PlaceStory(string place, string text)
+        {
+            switch (place)
+            {
+                case "peage": return "Des anges barrent la case.";
+                case "sacre": return "Une couronne, une seule. Elle hésite.";
+                case "bras": return "Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et " + F.ArcanaGame.BrasUpgrades + " cartes améliorées.";
+                default: return text;
+            }
+        }
+
+        /// <summary>Au-dessus des cartes des héros : ce qui attend celui que la table désigne.</summary>
+        private static (string title, string text) PlaceGroup(string place)
+        {
+            switch (place)
+            {
+                case "peage": return ("L'un de vous porte le fardeau", F.ArcanaGame.TollCurses + " cartes mortes dans son jeu");
+                case "sacre": return ("Qui portera la couronne ?", "Il gagne " + F.ArcanaGame.SacreMaxHp + " PV max, un soin complet, " + F.ArcanaGame.SacreUpgrades + " cartes améliorées et un paquet de cartes");
+                case "bras": return ("L'un de vous donne son bras", "Il n'a plus d'énergie un tour sur deux");
+                default: return ("", "");
             }
         }
 
@@ -113,7 +137,7 @@ namespace Deck.UI
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
             var e = new F.EventV
             {
-                id = id, title = g.title, text = g.text, mode = 0, rules = PlaceRule(g.placeId),
+                id = id, title = g.title, text = PlaceStory(g.placeId, g.text), mode = 0, rules = PlaceRule(g.placeId),
                 myVote = mine < 0 ? -2 : slotOf(mine),
                 votedCount = g.votes.Count(x => x != -2),
             };
@@ -124,7 +148,8 @@ namespace Deck.UI
             }
             for (int i = 0; i < g.votes.Count; i++)
                 if (g.votes[i] >= 0) e.ballots.Add(new F.BallotV { player = i, option = slotOf(g.votes[i]) });
-            // une réponse qui désigne un joueur porte son écusson : les quatre sacs, les quatre manches et les quatre tabourets se ressemblent
+            // une réponse qui désigne un joueur est la carte de son héros ; ce qui l'attend se lit une fois, au-dessus
+            (_sceneGroupTitle, _sceneGroupText) = PlaceGroup(g.placeId);
             _sceneHero = new Dictionary<int, string>();
             int firstHero = g.placeId == "peage" ? 2 : g.placeId == "sacre" || g.placeId == "bras" ? 0 : -1;
             if (firstHero >= 0)
@@ -133,7 +158,7 @@ namespace Deck.UI
             _sceneClick = FK.PlaceVote; _sceneSend = send; _sceneRevote = true;
             bool ok;
             try { ok = DrawScene(f, e); }
-            finally { _sceneClick = FK.VoteEvent; _sceneSend = null; _sceneRevote = false; _sceneHero = null; }
+            finally { _sceneClick = FK.VoteEvent; _sceneSend = null; _sceneRevote = false; _sceneHero = null; _sceneGroupTitle = _sceneGroupText = ""; }
             if (!ok) return false;
             DebugMapSceneId = id;
             DebugGridTitle = Caps(g.title);

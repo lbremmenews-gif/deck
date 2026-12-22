@@ -43,7 +43,7 @@ window.SCENES.gamelle = S => {
   const num = n => S.piece('numero_' + n, 600, 358, 160, 56, (x, r) => S.text(x, String(n).padStart(2, '0'), 680, 388, 38, '#ff6a4a', { spacing: 6 }));
   S.calque({ frames: [num(7), num(8), num(9)], durees: [3.2, 3.2, 3.2], sons: ['sonnette', 'sonnette', 'sonnette'], volume: 0.16, alphaMin: 0.75, alphaT: 0.9 });
   // le distributeur de tickets, sur son pied : attendre son tour
-  const dispenser = S.piece('distributeur', 86, 330, 220, 590, (x, r) => {
+  const tirette = (x, r) => {
     K.line(x, r, [[196, 470], [196, 876]], 12, C.INK, 0.2); K.line(x, r, [[196, 470], [196, 876]], 6, '#9a8f80', 0.2);
     K.blob(x, r, 196, 880, 70, 16, '#6f6559', 4);
     P.forme(x, r, K.ellipsePts(196, 450, 64, 64, 28), '#e0553a', '#8f2a22', 6); K.blob(x, r, 196, 450, 40, 40, '#e8684a', 2); K.blob(x, r, 180, 432, 12, 9, '#f6a48c', 0);
@@ -52,8 +52,9 @@ window.SCENES.gamelle = S => {
     // le ticket qui dépasse
     K.shape(x, r, [[176, 500], [218, 500], [222, 568], [180, 572]], '#f6efdc', 3);
     S.text(x, 'N° 11', 199, 540, 12, C.INK, { rot: 0.06 });
-  });
-  S.objet({ option: 0, piece: dispenser, tag: [196, 940, 330, 118], son: 'feuilles' });
+  };
+  const dispenser = S.piece('distributeur', 86, 330, 220, 590, tirette), tete = S.piece('carte_distributeur', 90, 332, 212, 260, tirette);   // la carte montre la tête
+  S.objet({ option: 0, piece: dispenser, carte: tete, tag: [196, 940, 330, 118], son: 'feuilles' });
   // la gamelle, son nom, la cuillère plantée dedans : se servir
   const bowl = S.piece('gamelle', 380, 640, 400, 250, (x, r) => {
     P.forme(x, r, [[420, 770], [740, 770], [710, 870], [450, 870]], '#c4d4d8', '#6a7c86', 6, [420, 0, 740, 0]);
