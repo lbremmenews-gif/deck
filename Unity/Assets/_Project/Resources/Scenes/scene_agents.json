@@ -10,12 +10,17 @@
    "y": 730,
    "w": 260,
    "h": 260,
-   "vue": "scene_agents_vue_0",
+   "carte": "scene_agents_stylo",
+   "kx": 2.6,
+   "ky": -10.4,
+   "kw": 339.3,
+   "kh": 339.3,
+   "tourne": 0,
+   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "clic",
-   "cache": false
+   "son": "clic"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 770,
    "w": 300,
    "h": 180,
-   "vue": "scene_agents_vue_1",
+   "carte": "scene_agents_lunettes",
+   "kx": 0,
+   "ky": -14.6,
+   "kw": 363.9,
+   "kh": 218.4,
+   "tourne": 0,
+   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "clic",
-   "cache": true
+   "son": "clic"
   }
  ],
  "calques": [
@@ -148,5 +158,6 @@
    "phase": 0,
    "devant": false
   }
- ]
+ ],
+ "fiche": true
 }

@@ -10,12 +10,17 @@
    "y": 450,
    "w": 140,
    "h": 300,
-   "vue": "scene_lieu_bras_vue_0",
+   "carte": "scene_lieu_bras_manche_0",
+   "kx": -1.7,
+   "ky": 8.4,
+   "kw": 117,
+   "kh": 250.8,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": 3,
    "bobT": 3.2,
    "phase": 0,
-   "son": "plume",
-   "cache": false
+   "son": "plume"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 450,
    "w": 140,
    "h": 300,
-   "vue": "scene_lieu_bras_vue_1",
+   "carte": "scene_lieu_bras_manche_1",
+   "kx": -1.7,
+   "ky": 8.4,
+   "kw": 117,
+   "kh": 250.8,
+   "tourne": 0,
+   "teinte": "rouge",
    "bob": 3,
    "bobT": 3.2,
    "phase": 0.8,
-   "son": "plume",
-   "cache": true
+   "son": "plume"
   },
   {
    "option": 2,
@@ -38,12 +48,17 @@
    "y": 450,
    "w": 140,
    "h": 300,
-   "vue": "scene_lieu_bras_vue_2",
+   "carte": "scene_lieu_bras_manche_2",
+   "kx": -1.7,
+   "ky": 8.4,
+   "kw": 117,
+   "kh": 250.8,
+   "tourne": 0,
+   "teinte": "vert",
    "bob": 3,
    "bobT": 3.2,
    "phase": 1.6,
-   "son": "plume",
-   "cache": true
+   "son": "plume"
   },
   {
    "option": 3,
@@ -52,12 +67,17 @@
    "y": 450,
    "w": 140,
    "h": 300,
-   "vue": "scene_lieu_bras_vue_3",
+   "carte": "scene_lieu_bras_manche_3",
+   "kx": -1.7,
+   "ky": 8.4,
+   "kw": 117,
+   "kh": 250.8,
+   "tourne": 0,
+   "teinte": "ocre",
    "bob": 3,
    "bobT": 3.2,
    "phase": 2.4000000000000004,
-   "son": "plume",
-   "cache": true
+   "son": "plume"
   },
   {
    "option": 9,
@@ -66,12 +86,17 @@
    "y": 825,
    "w": 260,
    "h": 170,
-   "vue": "scene_lieu_bras_vue_9",
+   "carte": "scene_lieu_bras_linge",
+   "kx": 0,
+   "ky": -17.3,
+   "kw": 409.1,
+   "kh": 267.5,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "feuilles",
-   "cache": true
+   "son": "feuilles"
   }
  ],
  "calques": [
@@ -198,5 +223,6 @@
    "devant": false
   }
  ],
+ "fiche": false,
  "decorInfo": "scene_lieu_bras_info"
 }

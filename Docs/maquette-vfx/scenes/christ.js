@@ -8,7 +8,7 @@ window.SCENES.christ = S => {
   const { C, K, P } = S, U = window.inkUI, INK = C.INK;
   S.textes({
     name: 'Le Christ cosmique', mode: 'Secret', vocal: false,
-    text: "Une chambre au bout d'un couloir qui n'en finit pas. Il vous reçoit debout sur son lit, en robe blanche, et joue de la flûte de Pan ; des petits singes dansent en rond à ses pieds. Il propose de vous imposer les mains. Derrière vous, une lucarne et une longue-vue donnent sur tout l'étage.",
+    text: "Une chambre au bout d'un couloir sans fin. Debout sur son lit, il joue de la flûte de Pan pour des singes, et propose de vous imposer les mains.",
     rules: "Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.",
     options: [{ label: "Recevoir l'imposition des mains", text: 'Tu regagnes 10 PV.' }, { label: 'Regarder par la lucarne', text: "Tu vois la vraie distance jusqu'à la Porte. Toi seul." }],
   });

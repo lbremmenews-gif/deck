@@ -13,24 +13,30 @@ Maquettes : `/mnt/project-files/evenements/les-19-lieux.png` (planche), `maquett
 | **objets** : le texte sur l'enseigne du haut, les réponses en grandes cartes au centre (depuis le 22 décembre, voir plus bas) | balance (deux plateaux), arc (un morceau / le pied de l'arc), champ (le manteau, le nid, le chapeau = bulletin en plus du possédé), offrande (le tronc / le manteau à l'enveloppe), pari (le ticket / la porte du combat), archives (le tiroir aux dossiers / les tiroirs du bas), casiers (le casier à enveloppe / le casier à malle), gamelle (le distributeur « Prenez un numéro » / la gamelle), onction (la fiole de gauche / la fiole de droite) |
 | **heros** : vote où l'on désigne un joueur ; titre sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs entrent dans le lieu, la chose de l'événement est dessinée à gauche (x 40 à 470) | marteau, guichet, trou, garde, reliquaire, couronnement, serrure, enlevement, fez, fouille |
 
-## Les choix au centre (22 décembre)
+## Les choix au centre, en cartes de tarot (22 décembre)
 
-Demande de Loïc, 22 décembre 2026 : « mettre les choix des events au milieu de l'écran pas en bas en petit ».
-Les lieux **objets** ont changé de mise en page. Cette partie l'emporte sur ce qui est écrit plus bas (support à droite, étiquettes `tagX…`).
+Demandes de Loïc, 22 décembre 2026 : « mettre les choix des events au milieu de l'écran pas en bas en petit », puis, devant la première version
+(des morceaux de décor recadrés sous une enseigne pleine de texte) : « c vraiment pas beau ». Cette partie l'emporte sur ce qui est écrit plus bas.
 
-- **En haut** : l'enseigne (x 500 à 1420, y 72 à 336), la même que pour un vote de joueurs : titre, récit, règle, bulletins.
-- **Au milieu** : une grande carte par réponse (centre y 610, 470 de haut), avec l'image de la chose dans le lieu, son nom et son effet. Toute la
-  carte se clique. Largeur selon le nombre de réponses : 2 = 470, 3 = 400, 4 = 350, 5 = 310, 6 = 266. Le bulletin en plus du possédé est une
-  carte noire, la dernière, visible de lui seul. Les signes des votants sont à cheval sur le haut, le tampon « TON CHOIX » au bas de l'image.
-- **En bas** : le ruban du vocal (960, 896), la ligne d'aide (1160, 962), le bouton du possédé (590, 978).
-- **Outil** (`scenekit.js`) : mesures dans `CHOIX` (les mêmes que `ChoiceSlot`, CombatScreen.Scenes.cs : changer les deux). `S.support(x, genre)` peint
-  l'enseigne. `scenes.js` photographie le lieu autour de chaque chose et écrit `Ui/scene_<id>_vue_<réponse>.jpg` (`vue` dans le JSON) ; une chose
-  couverte à plus du tiers par les cartes porte `cache` et n'est plus dessinée derrière. Cadres partagés : `Ui/scene_choix_2` à `_6`, et `_sombre_`.
-- **Comptes rendus** : le Christ et les lieux de la carte gardent leur feuille à droite, sur un second décor (`decorInfo`, `scene_<id>_info.jpg`).
-- **Pièces qui volent** : `SceneSignOver` redessine l'enseigne par-dessus les calques, pour qu'une flamme ou un papier ne passe pas sur le texte.
-- **Les Backrooms** : la feuille passe en haut, les trois portes au centre (x 620, 960, 1300), les consignes de micro à droite.
+- **La règle** : une chose à choisir se montre entière, posée sur une lame de tarot, jamais découpée dans le décor. Un joueur à choisir se montre
+  par la carte de son héros. Un texte ne se dit qu'une fois, et pas de pavé.
+- **Le lieu** reste derrière, dans la pénombre. Elle est peinte dans le décor des lieux **objets** (`_penombre`) ; les pièces qui bougent la prennent
+  dans Unity (`SceneDusk`). La feuille claire des PV des autres se pose par-dessus (`fiche` dans le JSON, `Ui/scene_fiche_pv`).
+- **En haut** : le titre sur un ruban rouge (960, 121), le récit dessous (y 178, 860 de large).
+- **Au milieu** (centre y 541) : une lame de 380 × 490 par réponse, écart 44, réduites ensemble au-delà de quatre. Fond bleu, rouge, vert ou ocre
+  (`scene_lame_<teinte>`), « nuit » pour le bulletin en plus du possédé, qui est la dernière et que lui seul voit.
+- **Avec des héros** (Péage, Sacre, Bras droit) : leurs cartes animées forment un groupe, avec un titre et une phrase au-dessus entre deux filets
+  d'or (`PlaceGroup`) ; les autres réponses se tiennent à côté, à 86 %.
+- **En bas** : la règle sans la phrase qui dit comment on vote (y 828, coupée à une fin de phrase), le ruban du vocal (960, 902), une ligne qui dit
+  si le vote est secret, les bulletins (y 996), le bouton du possédé (400, 902).
+- **Après mon vote** : liseré d'or, tampon « TON CHOIX », les autres cartes s'assombrissent. À patte levée, les signes des votants sont en haut.
+- **Outil** (`scenekit.js`) : mesures dans `LAME` et `HEROS`, les mêmes que `ChoiceSlots` (CombatScreen.Scenes.cs) : changer les deux ensemble.
+  Dans une scène, une réponse peut avoir `teinte`, `tourne` et `carte_<nom>` (un dessin fait pour la carte, quand la chose se voit mal seule).
+  JSON : `carte` (l'image), `kx, ky, kw, kh` (place dans le champ de couleur), `tourne` (degrés). `VOTE=1` devant la commande : maquettes après le vote.
+- **Comptes rendus** : le Christ et les lieux de la carte gardent leur feuille à droite, sur un second décor clair (`decorInfo`, `scene_<id>_info.jpg`).
+- **Les Backrooms** : la feuille en haut, les trois portes au centre (x 620, 960, 1300), les consignes de micro à droite.
 - **Vérifier sans le PC** : `bash Docs/outils/verif-unity/verif.sh` relit tous les scripts Unity avec un vrai compilateur et de faux TextMeshPro.
-- Test au clic (lots L, R et Y) : il contrôle que chaque réponse a son image, qu'elle est à mi-hauteur et que la rangée est centrée.
+- Test au clic (lots L, R et Y) : chaque réponse a son image, elle est à mi-hauteur et la rangée est centrée.
 
 ## Les règles nouvelles des événements plats (10 déc. au soir)
 

@@ -12,15 +12,16 @@ namespace Deck.UI
     /// <summary>
     /// Chaque événement dans son lieu (demande de Loïc, 10 décembre : « je veux que chaque event, comme pour les backroom, soit mieux travaillé »).
     /// Le livre laisse la place à tout l'écran : un décor dessiné (Resources/Decors/scene_&lt;id&gt;), des pièces qui bougent et font du bruit,
-    /// et, pour les votes à réponses, une grande carte par réponse au milieu de l'écran : une vue du lieu sur la chose à choisir (les plateaux de
-    /// la Balance, le tronc de l'Offrande…), son nom et ce qu'elle fait. Avant le 22 décembre, c'étaient de petites étiquettes en bas à gauche
-    /// (Loïc : « mettre les choix des events au milieu de l'écran, pas en bas en petit »).
+    /// et, pour les votes à réponses, une lame de tarot par réponse au milieu de l'écran, dans la même main que les cartes des héros : la chose
+    /// à choisir (les plateaux de la Balance, le tronc de l'Offrande…) sur un soleil, son nom et ce qu'elle fait. Le lieu reste derrière, dans
+    /// la pénombre. (Loïc, 22 décembre : « mettre les choix des events au milieu de l'écran », puis, devant la première version faite de
+    /// morceaux de décor recadrés : « c'est vraiment pas beau ».) Quand une réponse désigne un joueur, c'est la carte de son héros.
     ///
     /// Tout ce qui est propre à un lieu est écrit par l'outil Docs/maquette-vfx/scenes.js dans Resources/Scenes/scene_&lt;id&gt;.json :
     /// où sont les choses, leurs images, leurs horloges et leurs bruits. Ajouter un lieu ne demande donc pas de toucher à ce fichier.
-    ///   - layout « objets » : les réponses sont les grandes cartes du milieu (ChoiceCard) ;
+    ///   - layout « objets » : les réponses sont les cartes du milieu (ChoiceCard, ChoiceHero), le titre est sur un ruban ;
     ///   - layout « heros » : les votes où l'on désigne un joueur. Les cartes des joueurs entrent dans le lieu (VoteCards).
-    ///     Dans les deux, le titre, le récit, la règle et le compte des bulletins se lisent sur l'enseigne du haut (x 500 à 1420, y 72 à 336).
+    ///     Le titre, le récit, la règle et le compte des bulletins se lisent sur l'enseigne du haut (x 500 à 1420, y 72 à 336).
     ///   - decorInfo : le même lieu avec la feuille à droite, pour le compte rendu d'un lieu de la carte (CombatScreen.MapScenes.cs).
     /// Sans le fichier du lieu, l'écran du livre d'avant reste.
     /// </summary>
@@ -32,8 +33,9 @@ namespace Deck.UI
             public int option;          // l'index de la réponse ; -9 : le bulletin en plus du possédé (Le Champ)
             public string sprite = "";
             public float x, y, w, h;    // centre et taille, en pixels de l'écran 1920 × 1080
-            public string vue = "";     // l'image de sa carte : une vue du lieu, cadrée sur la chose
-            public bool cache;          // la rangée de cartes la couvre : elle ne se dessine pas derrière
+            public string carte = "";   // l'image posée sur sa carte de choix
+            public float kx, ky, kw, kh, tourne;   // où : par rapport au centre du champ de couleur, et de combien elle est tournée (degrés)
+            public string teinte = "bleu";         // la couleur de sa carte (Ui/scene_lame_<teinte>)
             public float bob, bobT = 3f, phase;
             public string son = "";     // le bruit au survol
         }
@@ -57,6 +59,7 @@ namespace Deck.UI
             public string id = "", layout = "objets", decor = "", decorInfo = "";
             /// <summary>Le décor d'un compte rendu : celui qui a la feuille à droite.</summary>
             public string Info => string.IsNullOrEmpty(decorInfo) ? decor : decorInfo;
+            public bool fiche;          // la colonne des PV des autres est à l'écran : sa feuille claire se pose sur la pénombre
             public SceneObjet[] objets = new SceneObjet[0];
             public SceneCalque[] calques = new SceneCalque[0];
         }
@@ -99,8 +102,9 @@ namespace Deck.UI
         }
 
         /// <summary>Le décor et ses pièces qui bougent. devant : faux pour les calques sous les réponses, vrai pour ceux du dessus.</summary>
-        private void SceneLayers(SceneSpec s, bool devant)
+        private void SceneLayers(SceneSpec s, bool devant, bool dusk = false)
         {
+            Color tone = dusk ? SceneDusk : Color.white;
             foreach (SceneCalque c in s.calques)
             {
                 if (c.devant != devant || c.frames == null || c.frames.Length == 0) continue;
@@ -133,7 +137,7 @@ namespace Deck.UI
                     if (imgs[step] != null) imgs[step].enabled = true;
                     float a = 1f;
                     if (cc.alphaMin < 1f && cc.alphaT > 0f) a = Mathf.Lerp(cc.alphaMin, 1f, 0.5f + 0.5f * Mathf.Sin((now + cc.phase) * Mathf.PI * 2f / cc.alphaT));
-                    if (imgs[step] != null && imgs[step].sprite != null) imgs[step].color = new Color(1f, 1f, 1f, a);
+                    if (imgs[step] != null && imgs[step].sprite != null) imgs[step].color = new Color(tone.r, tone.g, tone.b, a);
                     float rot = cc.rot != 0f && cc.rotT > 0f ? cc.rot * Mathf.Sin((now + cc.phase) * Mathf.PI * 2f / cc.rotT) : 0f;
                     holder.localEulerAngles = new Vector3(0f, 0f, -rot);
                     float w = cc.bobT > 0f ? Mathf.Sin((now + cc.phase) * Mathf.PI * 2f / cc.bobT) : 0f;
@@ -158,119 +162,305 @@ namespace Deck.UI
             DebugSceneOn = true; DebugSceneId = e.id;
             bool voted = e.myVote != -2;
             bool open = e.mode == 0 || e.mode == 2;
-            SceneLayers(s, false);
-            // les choses du lieu que les cartes ne couvrent pas restent dans le décor ; le bulletin du possédé, jamais (il est sur sa carte à lui)
-            foreach (SceneObjet so in s.objets)
-                if (!so.cache && so.option != -9 && e.options.Any(x => x.index == so.option)) ScenePiece(_phase, so, true);
-            SceneLayers(s, true);
-            SceneSignOver(s.decor);
-            // une grande carte par réponse, dans l'ordre des réponses ; celle du possédé ferme la rangée
+            // le décor d'un vote est déjà peint dans la pénombre ; ses pièces qui bougent prennent la même. Les choses à choisir sont sur les cartes.
+            SceneLayers(s, false, true);
+            SceneLayers(s, true, true);
+            if (s.fiche)
+            {
+                Image pv = Img(_phase, "scene_fiche_pv", "Feuille des PV");
+                pv.raycastTarget = false;
+                if (pv.sprite == null) pv.enabled = false;
+                PlaceTL(pv.rectTransform, 0f, 0f, 540f, 320f);
+            }
+            // une carte par réponse, dans l'ordre des réponses ; celle du possédé ferme la rangée
             var shown = s.objets.Where(so => so.option == -9 ? e.canExtra && !e.extraCast : e.options.Any(x => x.index == so.option))
                                 .OrderBy(so => so.option == -9 ? int.MaxValue : so.option).ToList();
-            for (int k = 0; k < shown.Count; k++) ChoiceCard(f, e, shown[k], k, shown.Count, voted, open);
-            SceneFoot(f, e, voted, open);
+            bool Hero(SceneObjet so) => _sceneHero != null && _sceneHero.TryGetValue(so.option, out string cls) && FlipNamed(cls) != null;
+            int heroes = shown.Count(Hero), before = heroes > 0 ? shown.FindIndex(Hero) : shown.Count;
+            List<ChoiceSlot> slots = ChoiceSlots(before, heroes, shown.Count - before - heroes);
+            for (int k = 0; k < shown.Count; k++)
+            {
+                if (slots[k].hero) ChoiceHero(f, e, shown[k], slots[k], voted, open);
+                else ChoiceCard(f, e, shown[k], slots[k], voted, open);
+            }
+            if (heroes > 0) ChoiceGroup(slots[before], slots[before + heroes - 1]);
+            SceneWords(f, e, voted, open, heroes > 0);
             return true;
         }
 
-        // ------------------------------------------------------------------ les grandes cartes de choix
-        // Les mêmes mesures que la maquette (Docs/maquette-vfx/scenekit.js, CHOIX) : largeur et écart selon le nombre de cartes, centre à y 610.
-        private static readonly float[] ChoiceW = { 0f, 470f, 470f, 400f, 350f, 310f, 266f }, ChoiceGap = { 0f, 0f, 40f, 34f, 28f, 24f, 20f };
-        private const float ChoiceY = 610f, ChoiceH = 470f, ChoicePad = 20f, ChoicePic = 232f, ChoiceShadow = 16f;
+        // ------------------------------------------------------------------ les cartes de choix
+        // Les mêmes mesures que la maquette (Docs/maquette-vfx/scenekit.js, LAME et HEROS) : changer les deux ensemble.
+        private const float LameW = 380f, LameH = 490f, LameY = 541f, LameGap = 44f, LameShadow = 18f;
+        private const float FieldX = 20f, FieldY = 20f, FieldW = 340f, FieldH = 252f, NameY = 314f, EffectTop = 364f, EffectBottom = 470f, WordsW = 312f;
+        /// <summary>La pénombre des pièces qui bougent (PENOMBRE dans scenekit.js).</summary>
+        private static readonly Color SceneDusk = new Color(0.45f, 0.44f, 0.47f, 1f);
+        private static readonly Color SceneSoft = UiKit.Hex(0xd9cdb4), SceneGold = UiKit.Hex(0xe8c25a), SceneEffectInk = UiKit.Hex(0x2f2822);
 
-        /// <summary>Le centre et la largeur de la carte k d'une rangée de n, au milieu de l'écran.</summary>
-        public static Rect ChoiceSlot(int k, int n)
+        /// <summary>Une place dans la rangée : son centre, sa taille à l'écran, et l'échelle d'une carte de choix.</summary>
+        public struct ChoiceSlot { public float x, y, w, h, zoom; public bool hero; }
+
+        /// <summary>
+        /// La rangée du milieu de l'écran : des cartes de choix, puis (Péage, Sacre, Bras droit) le groupe des cartes des héros, puis le reste.
+        /// Sans héros, les cartes gardent leur taille jusqu'à quatre et se serrent au-delà.
+        /// </summary>
+        public static List<ChoiceSlot> ChoiceSlots(int before, int heroes, int after)
         {
-            int m = Mathf.Clamp(n, 1, ChoiceW.Length - 1);
-            // plus de six réponses (aucun lieu aujourd'hui) : la rangée se serre pour rester à l'écran
-            float w = ChoiceW[m], step = Mathf.Min(w + ChoiceGap[m], n > 1 ? (1880f - w) / (n - 1) : w);
-            return new Rect(960f + (k - (n - 1) * 0.5f) * step - w * 0.5f, ChoiceY - ChoiceH * 0.5f, w, ChoiceH);
+            var row = new List<ChoiceSlot>();
+            int n = before + after;
+            if (heroes <= 0)
+            {
+                float z = n > 0 ? Mathf.Min(1f, 1800f / (n * LameW + (n - 1) * LameGap)) : 1f;
+                for (int k = 0; k < n; k++) row.Add(new ChoiceSlot { x = 960f + (k - (n - 1) * 0.5f) * (LameW + LameGap) * z, y = LameY, w = LameW * z, h = LameH * z, zoom = z });
+                return row;
+            }
+            float hw = n > 0 ? 238f : 272f, hh = n > 0 ? 372f : 425f, hg = n > 0 ? 18f : 34f, zoom = 0.86f, cw = LameW * zoom, cg = 26f, apart = 70f;
+            float Side(int c) => c > 0 ? c * cw + (c - 1) * cg + apart : 0f;
+            float x = 960f - (Side(before) + heroes * hw + (heroes - 1) * hg + Side(after)) * 0.5f;
+            for (int k = 0; k < before; k++) { row.Add(new ChoiceSlot { x = x + cw * 0.5f, y = LameY, w = cw, h = LameH * zoom, zoom = zoom }); x += cw + cg; }
+            if (before > 0) x += apart - cg;
+            for (int k = 0; k < heroes; k++) { row.Add(new ChoiceSlot { x = x + hw * 0.5f, y = LameY, w = hw, h = hh, zoom = 1f, hero = true }); x += hw + hg; }
+            x += apart - hg;
+            for (int k = 0; k < after; k++) { row.Add(new ChoiceSlot { x = x + cw * 0.5f, y = LameY, w = cw, h = LameH * zoom, zoom = zoom }); x += cw + cg; }
+            return row;
         }
 
-        /// <summary>Le héros d'une réponse qui désigne un joueur (un sac du Péage, une manche du Bras droit, un tabouret du Sacre) : son écusson sur la carte.</summary>
+        /// <summary>Le héros d'une réponse qui désigne un joueur (le fardeau du Péage, le bras, la couronne) : sa carte prend la place de la carte de choix.</summary>
         private Dictionary<int, string> _sceneHero;
+        /// <summary>Ce qui attend le joueur désigné : écrit une seule fois, au-dessus des cartes des héros.</summary>
+        private string _sceneGroupTitle = "", _sceneGroupText = "";
 
-        /// <summary>Une réponse : la vue du lieu, le nom en gros, ce qu'elle fait, « TON CHOIX », les signes de ceux qui l'ont votée. Toute la carte se clique.</summary>
-        private void ChoiceCard(F.FlowView f, F.EventV e, SceneObjet so, int k, int n, bool voted, bool open)
+        /// <summary>Un texte dans l'écriture des cartes : gothique pour un nom, médiévale lisible pour une phrase.</summary>
+        private TextMeshProUGUI SceneText(Transform parent, string s, float size, float min, Color c, bool title, bool wrap)
+        {
+            LoadCardFonts();
+            TMP_FontAsset font = title ? _cardTitleFont : _cardTextFont;
+            TextMeshProUGUI t = Txt(parent, s, size, c, title && font == null, TextAlignmentOptions.Center);
+            if (font != null) t.font = font;
+            t.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = min; t.fontSizeMax = size;
+            t.raycastTarget = false;
+            return t;
+        }
+
+        /// <summary>Une réponse : la chose sur son soleil, le nom en gros, ce qu'elle fait. Toute la carte se clique.</summary>
+        private void ChoiceCard(F.FlowView f, F.EventV e, SceneObjet so, ChoiceSlot slot, bool voted, bool open)
         {
             int idx = so.option;
             bool extra = idx == -9;
             F.OptionV o = extra ? null : e.options.First(x => x.index == idx);
             bool mine = !extra && voted && e.myVote == idx;
-            // dans un lieu à vote de la carte, on peut changer d'avis tant que tout le monde n'a pas voté (_sceneRevote)
-            bool can = (!voted || (_sceneRevote && !extra)) && (extra || o.allowed);
+            bool can = ChoiceOpen(voted, extra, extra || o.allowed);
             bool dim = (voted && !mine) || (!extra && !o.allowed);
-            Rect r = ChoiceSlot(k, n);
-            float w = r.width, top = -ChoiceH * 0.5f;
             RectTransform holder = UiKit.Rect("Réponse " + idx, _phase);
-            Place(holder, r.center.x, r.center.y, w, ChoiceH);
+            Place(holder, slot.x, slot.y, LameW, LameH);
+            holder.localScale = new Vector3(slot.zoom, slot.zoom, 1f);
+            if (mine) ChoiceGlow(holder, LameW, LameH);
 
-            Image card = Img(holder, (extra ? "scene_choix_sombre_" : "scene_choix_") + Mathf.Clamp(n, 2, ChoiceW.Length - 1), "Carte " + idx);
-            Local(card.rectTransform, 0f, 0f, w + ChoiceShadow * 2f, ChoiceH + ChoiceShadow * 2f);
-            Color paper = card.sprite != null ? Color.white : extra ? UiKit.Hex(0x1d1a23) : UiKit.Hex(0xf1ead7);
-            card.color = dim ? paper * new Color(0.62f, 0.6f, 0.62f, 1f) : paper;
-            Image pic = Img(holder, so.vue, "Vue " + idx);
-            Local(pic.rectTransform, 0f, top + ChoicePad + ChoicePic * 0.5f, w - ChoicePad * 2f, ChoicePic);
-            if (pic.sprite == null) pic.enabled = false;
-            else pic.color = dim ? new Color(0.5f, 0.48f, 0.5f, 1f) : Color.white;
+            Color tone = dim ? new Color(0.5f, 0.48f, 0.52f, 1f) : Color.white;
+            Image card = Img(holder, "scene_lame_" + (extra ? "nuit" : string.IsNullOrEmpty(so.teinte) ? "bleu" : so.teinte), "Carte " + idx);
+            Local(card.rectTransform, 0f, 0f, LameW + LameShadow * 2f, LameH + LameShadow * 2f);
+            card.color = card.sprite != null ? tone : extra ? UiKit.Hex(0x241d30) : UiKit.Hex(0xf1ead7) * tone;
+            Image pic = Img(holder, so.carte, "Chose " + idx);
+            pic.raycastTarget = false;
+            float px = FieldX + FieldW * 0.5f - LameW * 0.5f, py = FieldY + FieldH * 0.5f - LameH * 0.5f;
+            // l'image se tourne autour du centre du champ, pas du sien
+            float turn = so.tourne * Mathf.Deg2Rad, cos = Mathf.Cos(turn), sin = Mathf.Sin(turn);
+            Local(pic.rectTransform, px + so.kx * cos - so.ky * sin, py + so.kx * sin + so.ky * cos, so.kw, so.kh);
+            pic.rectTransform.localEulerAngles = new Vector3(0f, 0f, -so.tourne);
+            if (pic.sprite == null) pic.enabled = false; else pic.color = tone;
+            if (so.bob != 0f && pic.enabled)
+            {
+                RectTransform prt = pic.rectTransform; Vector2 at = prt.anchoredPosition; float amp = Mathf.Clamp(Mathf.Abs(so.bob), 2f, 5f) * Mathf.Sign(so.bob), every = Mathf.Max(0.3f, so.bobT), phase = so.phase;
+                _mapAnim.Add((now, st) => { if (prt != null) prt.anchoredPosition = at + new Vector2(0f, -amp * Mathf.Sin((now + phase) * Mathf.PI * 2f / every)); });
+            }
 
             Color ink = extra ? UiKit.Cream : UiKit.Ink, soft = extra ? UiKit.Cream : SceneEffectInk;
-            if (dim) { ink.a = 0.6f; soft.a = 0.6f; }
-            string label = extra ? ExtraTitle(e) : o.label;
-            string effect = extra ? ExtraEffect(e) : (o.text ?? "");
-            // le nom : une ligne à 34, un peu plus petit s'il le faut ; en dessous de 26, il passe sur deux lignes
-            float lw = w - 44f, ly = top + ChoicePad + ChoicePic + 40f;
-            TextMeshProUGUI tl = Txt(holder, label, 34, ink, true, TextAlignmentOptions.Center);
-            tl.textWrappingMode = TextWrappingModes.NoWrap;
-            float full = Mathf.Max(1f, tl.GetPreferredValues(label, 4000f, 60f).x), size = Mathf.Min(34f, 34f * lw / full * 0.99f);
-            if (size >= 26f) tl.fontSize = size;
-            else { tl.textWrappingMode = TextWrappingModes.Normal; tl.lineSpacing = -8f; tl.enableAutoSizing = true; tl.fontSizeMin = 14; tl.fontSizeMax = 27; }
-            Local(tl.rectTransform, 0f, ly, lw, 66f);
+            if (dim) { ink.a = 0.7f; soft.a = 0.7f; }
+            string label = extra ? ExtraTitle(e) : o.label, effect = extra ? ExtraEffect(e) : (o.text ?? "");
+            // le nom : une ligne à 40, un peu plus petit s'il le faut ; en dessous de 29, il passe sur deux lignes
+            TextMeshProUGUI tl = SceneText(holder, label, 40f, 18f, ink, true, false);
+            tl.enableAutoSizing = false; tl.fontSize = 40f;
+            float lw = WordsW + 16f, fit = 40f * lw / Mathf.Max(1f, tl.GetPreferredValues(label, 4000f, 60f).x) * 0.99f;
+            if (fit >= 29f) tl.fontSize = Mathf.Min(40f, fit);
+            else { tl.textWrappingMode = TextWrappingModes.Normal; tl.lineSpacing = -14f; tl.enableAutoSizing = true; tl.fontSizeMax = 32f; }
+            Local(tl.rectTransform, 0f, NameY - LameH * 0.5f, lw, 62f);
             if (effect.Length > 0 && !label.ToLowerInvariant().Contains(effect.ToLowerInvariant()))
             {
-                float et = ChoicePad + ChoicePic + 90f, room = ChoiceH - et - 22f;
-                TextMeshProUGUI te = Txt(holder, KeepTogether(char.ToUpperInvariant(effect[0]) + effect.Substring(1)), 25, soft, false, TextAlignmentOptions.Center);
-                te.textWrappingMode = TextWrappingModes.Normal;
-                te.enableAutoSizing = true; te.fontSizeMin = 14; te.fontSizeMax = 25;
-                Local(te.rectTransform, 0f, top + et + room * 0.5f, w - 60f, room);
+                TextMeshProUGUI te = SceneText(holder, KeepTogether(char.ToUpperInvariant(effect[0]) + effect.Substring(1)), 28f, 15f, soft, false, true);
+                Local(te.rectTransform, 0f, (EffectTop + EffectBottom) * 0.5f - LameH * 0.5f, WordsW, EffectBottom - EffectTop);
             }
-            float picBottom = top + ChoicePad + ChoicePic;
-            string hero = !extra && _sceneHero != null && _sceneHero.TryGetValue(idx, out string cls) ? cls : "";
-            if (hero.Length > 0)
+            if (mine) ChoiceStamp(holder, FieldY + FieldH - 24f - LameH * 0.5f);
+            if (open && !extra) ChoiceVoices(f, e, idx, holder, -LameH * 0.5f + 4f, 56f);
+            if (can) ChoiceClick(card, holder, so, extra);
+            ChoiceTarget(idx, card);
+        }
+
+        /// <summary>Une réponse qui désigne un joueur : la carte animée de son héros, son nom dessous.</summary>
+        private void ChoiceHero(F.FlowView f, F.EventV e, SceneObjet so, ChoiceSlot slot, bool voted, bool open)
+        {
+            int idx = so.option;
+            F.OptionV o = e.options.First(x => x.index == idx);
+            bool mine = voted && e.myVote == idx, dim = (voted && !mine) || !o.allowed;
+            RectTransform holder = UiKit.Rect("Réponse " + idx, _phase);
+            Place(holder, slot.x, slot.y, slot.w, slot.h);
+            if (mine) ChoiceGlow(holder, slot.w, slot.h);
+            RectTransform card = BigCard(holder, FlipNamed(_sceneHero[idx]), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, slot.w * 0.5f, slot.h * 0.5f, slot.w, slot.h, 0f);
+            if (dim) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.5f;
+            TextMeshProUGUI name = SceneText(_phase, o.label, 27f, 14f, mine ? SceneGold : UiKit.Cream, false, false);
+            Place(name.rectTransform, slot.x, slot.y + slot.h * 0.5f + 30f, slot.w + 8f, 34f);
+            Image hit = Img(holder, "__aucun", "Clic " + idx); hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0.004f);
+            hit.canvasRenderer.cullTransparentMesh = false;
+            Local(hit.rectTransform, 0f, 0f, slot.w, slot.h);
+            if (mine) ChoiceStamp(holder, slot.h * 0.5f - 66f);
+            if (open) ChoiceVoices(f, e, idx, holder, -slot.h * 0.5f + 6f, 50f);
+            if (ChoiceOpen(voted, false, o.allowed)) ChoiceClick(hit, holder, so, false);
+            ChoiceTarget(idx, hit);
+        }
+
+        /// <summary>Peut-on encore cliquer ? Dans un lieu à vote de la carte, on change d'avis tant que tout le monde n'a pas voté (_sceneRevote).</summary>
+        private bool ChoiceOpen(bool voted, bool extra, bool allowed) => (!voted || (_sceneRevote && !extra)) && allowed;
+
+        private void ChoiceClick(Image hit, RectTransform holder, SceneObjet so, bool extra)
+        {
+            int idx = so.option;
+            FK kind = _sceneClick;   // lu ici : le champ revient à VoteEvent une fois le lieu dessiné
+            int send = _sceneSend != null && _sceneSend.TryGetValue(idx, out int real) ? real : idx;   // la case 9 du Bras droit = « Refuser »
+            MakeClickable(hit, extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(kind, send));
+            HoverLift.Add(hit, holder, new Vector2(0f, -12f));
+            if (string.IsNullOrEmpty(so.son)) return;
+            string son = so.son;
+            var trig = hit.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+            var en = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter };
+            en.callback.AddListener(_ => Sfx.Varied(son, 0.35f, 0.06f));
+            trig.triggers.Add(en);
+        }
+
+        private void ChoiceTarget(int idx, Image hit)
+        {
+            if (idx == -9) { DebugTarget("event:extra", hit); return; }
+            DebugTarget("event:" + idx, hit);
+            DebugSceneObjets++;
+        }
+
+        /// <summary>La lueur dorée derrière la carte que j'ai choisie.</summary>
+        private void ChoiceGlow(RectTransform holder, float w, float h)
+        {
+            Image glow = Img(holder, "scene_halo_or", "Lueur du choix");
+            glow.raycastTarget = false;
+            if (glow.sprite == null) glow.enabled = false;
+            Local(glow.rectTransform, 0f, 0f, w * 1.9f, h * 1.6f);
+            // un liseré d'or tout autour, net
+            Image edge = Img(holder, "__aucun", "Liseré du choix"); edge.sprite = null; edge.color = SceneGold; edge.raycastTarget = false;
+            Local(edge.rectTransform, 0f, 0f, w + 14f, h + 14f);
+        }
+
+        private void ChoiceStamp(RectTransform holder, float y)
+        {
+            Image stamp = Img(holder, "__aucun", "Ton choix"); stamp.sprite = null; stamp.color = UiKit.Red; stamp.raycastTarget = false;
+            Local(stamp.rectTransform, 0f, y, 196f, 44f);
+            stamp.rectTransform.localEulerAngles = new Vector3(0f, 0f, 4f);
+            TextMeshProUGUI st = Txt(stamp.rectTransform, "TON CHOIX", 23, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
+            st.raycastTarget = false;
+            UiKit.Stretch(st.rectTransform);
+        }
+
+        /// <summary>À patte levée : les signes de ceux qui ont choisi cette carte, à cheval sur son bord du haut.</summary>
+        private void ChoiceVoices(F.FlowView f, F.EventV e, int idx, RectTransform holder, float y, float size)
+        {
+            List<string> vs = e.ballots.Where(b => b.option == idx).Select(b => ClassOf(f, b.player)).Where(c => c.Length > 0).ToList();
+            for (int q = 0; q < vs.Count; q++)
             {
-                Image face = Img(holder, "signe_" + hero, "Écusson " + hero);
-                if (face.sprite == null) face.enabled = false;
-                if (dim) face.color = new Color(0.6f, 0.58f, 0.6f, 1f);
-                Local(face.rectTransform, w * 0.5f - ChoicePad - 48f, picBottom - 48f, 78f, 78f);
+                Image sg = Img(holder, "signe_" + vs[q], "Voix");
+                sg.raycastTarget = false;
+                Local(sg.rectTransform, (q - (vs.Count - 1) * 0.5f) * (size + 2f), y, size, size);
             }
-            if (mine)
+        }
+
+        /// <summary>Au-dessus des cartes des héros : ce qui attend celui qu'on désigne, entre deux filets d'or.</summary>
+        private void ChoiceGroup(ChoiceSlot first, ChoiceSlot last)
+        {
+            if (string.IsNullOrEmpty(_sceneGroupTitle)) return;
+            float left = first.x - first.w * 0.5f, right = last.x + last.w * 0.5f, mid = (left + right) * 0.5f, y = first.y - first.h * 0.5f - 62f;
+            TextMeshProUGUI t = SceneText(_phase, _sceneGroupTitle, 38f, 20f, UiKit.Cream, true, false);
+            Place(t.rectTransform, mid, y, right - left - 160f, 48f);
+            float half = Mathf.Min((right - left - 160f) * 0.5f, t.GetPreferredValues(_sceneGroupTitle, 4000f, 60f).x * 0.5f) + 26f;
+            void Edge(float x0, float y0, float w, float h) { Image im = Img(_phase, "__aucun", "Filet"); im.sprite = null; im.color = SceneGold; im.raycastTarget = false; PlaceTL(im.rectTransform, x0, y0, w, h); }
+            Edge(left, y - 1.5f, mid - half - left, 3f); Edge(mid + half, y - 1.5f, right - mid - half, 3f);
+            Edge(left, y - 1.5f, 3f, 27f); Edge(right - 3f, y - 1.5f, 3f, 27f);
+            if (string.IsNullOrEmpty(_sceneGroupText)) return;
+            TextMeshProUGUI s = SceneText(_phase, _sceneGroupText, 23f, 15f, SceneGold, false, false);
+            Place(s.rectTransform, mid, y + 36f, right - left, 30f);
+        }
+
+        // les phrases qui disent seulement comment on vote : la ligne du bas le dit déjà
+        private static readonly string[] HowToVote = { "En secret.", "À patte levée.", "Vote secret.", "Vote à patte levée.", "Vote à patte levée, pour toute la table.", "Chacun choisit pour soi, en secret." };
+
+        /// <summary>La règle sans la phrase qui dit seulement comment on vote. Vide : il n'y a rien de plus à savoir que les cartes.</summary>
+        public static string ShortRule(string rules)
+        {
+            string s = (rules ?? "").Trim();
+            foreach (string how in HowToVote) if (s.StartsWith(how, StringComparison.Ordinal)) s = s.Substring(how.Length).Trim();
+            return s;
+        }
+
+        /// <summary>Une règle trop longue pour une ligne se coupe à la fin d'une phrase, au plus près du milieu ; sinon le texte passe seul à la ligne.</summary>
+        private void SceneRule(string rule, float y)
+        {
+            if (string.IsNullOrEmpty(rule)) return;
+            const float w = 1240f;
+            TextMeshProUGUI t = SceneText(_phase, rule, 26f, 16f, UiKit.Cream, false, true);
+            t.enableAutoSizing = false; t.fontSize = 26f;
+            float Wide(string s) => t.GetPreferredValues(s, 8000f, 60f).x;
+            string text = KeepTogether(rule);
+            if (Wide(rule) > w)
             {
-                // le tampon barre le bas de l'image, à gauche de l'écusson : ni le nom, ni les signes des votants ne sont touchés
-                Image stamp = Img(holder, "__aucun", "Ton choix"); stamp.sprite = null; stamp.color = UiKit.Red;
-                Local(stamp.rectTransform, hero.Length > 0 ? -44f : 0f, picBottom - 34f, hero.Length > 0 ? 138f : 190f, hero.Length > 0 ? 36f : 44f);
-                stamp.rectTransform.localEulerAngles = new Vector3(0f, 0f, 4f);
-                TextMeshProUGUI st = Txt(stamp.rectTransform, "TON CHOIX", hero.Length > 0 ? 17 : 23, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
-                UiKit.Stretch(st.rectTransform);
-            }
-            if (open && !extra)
-            {
-                List<string> vs = e.ballots.Where(b => b.option == idx).Select(b => ClassOf(f, b.player)).Where(c => c.Length > 0).ToList();
-                for (int q = 0; q < vs.Count; q++)
+                string[] parts = System.Text.RegularExpressions.Regex.Split(rule, "(?<=[.!])\\s+(?=[A-ZÀÂÇÉÈÊÎÔŒ])");
+                float best = float.MaxValue;
+                for (int i = 1; i < parts.Length; i++)
                 {
-                    // à cheval sur le bord du haut, en partant de la gauche
-                    Image sg = Img(holder, "signe_" + vs[q], "Voix");
-                    Local(sg.rectTransform, -w * 0.5f + 40f + q * 56f, top + 6f, 54f, 54f);
+                    string a = string.Join(" ", parts.Take(i)), b = string.Join(" ", parts.Skip(i));
+                    float m = Mathf.Max(Wide(a), Wide(b));
+                    if (m < best && m <= w * 1.18f) { best = m; text = a + "\n" + b; }
                 }
+                t.fontSize = best < float.MaxValue ? Mathf.Min(26f, 26f * w / best) : 24f;
             }
-            if (can)
+            t.text = text;
+            t.enableAutoSizing = true; t.fontSizeMax = t.fontSize;
+            Place(t.rectTransform, 960f, y, w + 24f, 68f);
+        }
+
+        /// <summary>Le titre sur son ruban et le récit ; sous les cartes, la règle, le ruban du vocal, comment on vote et les bulletins.</summary>
+        private void SceneWords(F.FlowView f, F.EventV e, bool voted, bool open, bool heroes)
+        {
+            Image rib = Img(_phase, "ruban_titre", "Ruban");
+            rib.raycastTarget = false;
+            Place(rib.rectTransform, 960f, 121f, 680f, 88f);
+            rib.color = UiKit.Hex(0xe8573f);
+            TextMeshProUGUI title = SceneText(rib.rectTransform, Proper(e.title), 52f, 26f, UiKit.Cream, true, false);
+            Local(title.rectTransform, 0f, -2f, 550f, 66f);
+            if (!string.IsNullOrEmpty(e.text))
             {
-                FK kind = _sceneClick;   // lu ici : le champ revient à VoteEvent une fois le lieu dessiné
-                int send = _sceneSend != null && _sceneSend.TryGetValue(idx, out int real) ? real : idx;   // la case 9 du Bras droit = « Refuser »
-                MakeClickable(card, extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(kind, send));
-                HoverLift.Add(card, holder, new Vector2(0f, -12f));
-                if (!string.IsNullOrEmpty(so.son)) { string son = so.son; var trig = card.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>(); var en = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter }; en.callback.AddListener(_ => Sfx.Varied(son, 0.35f, 0.06f)); trig.triggers.Add(en); }
+                TextMeshProUGUI story = SceneText(_phase, KeepTogether(e.text), 23f, 17f, SceneSoft, false, true);
+                story.alignment = TextAlignmentOptions.Top;
+                PlaceTL(story.rectTransform, 530f, 178f, 860f, 74f);
             }
-            if (extra) DebugTarget("event:extra", card);
-            else { DebugTarget("event:" + idx, card); DebugSceneObjets++; }
+            SceneRule(ShortRule(e.rules), heroes ? 838f : 828f);
+            DebugSilenceRibbon = e.silence;
+            if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 902f, "MICROS COUPÉS");
+            else if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 902f);
+            SpoilButton(_phase, e, 400f, 902f);
+            string foot = voted ? (_sceneRevote ? "C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté." : "C'est noté. On attend les autres.")
+                : open ? "À patte levée : tout le monde verra ta carte."
+                : e.mode == 3 ? "Vote secret : il faut que tout le monde soit d'accord." : "Vote secret : personne ne verra ta carte.";
+            TextMeshProUGUI ft = SceneText(_phase, foot, 22f, 15f, SceneSoft, false, false);
+            Place(ft.rectTransform, 960f, 966f, 900f, 30f);
+            for (int i = 0; i < f.playerCount; i++)
+            {
+                Image b = Img(_phase, "bulletin_petit_pose", "Bulletin");
+                b.raycastTarget = false;
+                b.color = new Color(1f, 1f, 1f, i < e.votedCount ? 1f : 0.28f);
+                Place(b.rectTransform, 960f + (i - (f.playerCount - 1) * 0.5f) * 32f, 996f, 26f, 19f);
+            }
         }
 
         /// <summary>Une chose du lieu, posée sans clic. bob : elle se balance à son rythme.</summary>
@@ -305,25 +495,6 @@ namespace Deck.UI
                 PlaceTL(rt, q.x, q.y, q.width, q.height);
             }
         }
-
-        /// <summary>Le titre, le récit, la règle et le compte sur l'enseigne du haut ; sous les cartes, le ruban du vocal et la ligne d'aide.</summary>
-        private void SceneFoot(F.FlowView f, F.EventV e, bool voted, bool open)
-        {
-            ClueTitle(_phase, e.title, "", "", "");
-            DesignateText(e.text, e.rules, 134f);
-            BallotLine(e.votedCount, f.playerCount, 308f);
-            if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 896f);
-            DebugSilenceRibbon = e.silence;
-            if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 896f, "MICROS COUPÉS");
-            SpoilButton(_phase, e);
-            string foot = voted ? "C'est noté. On attend les autres." : open ? "Clique ta réponse. Tout le monde verra ton choix." : "Clique ta réponse. Personne ne voit laquelle.";
-            if (!voted && e.mode == 3) foot = "Clique ta réponse. Il faut que tout le monde soit d'accord.";
-            if (voted && _sceneRevote) foot = "C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.";
-            // sur le cartel (x 846 à 1474), à droite du bouton du possédé (x 355 à 825)
-            WaitLine(_phase, foot, 962f, 1160f, 580f);
-        }
-
-        private static readonly Color SceneEffectInk = UiKit.Hex(0x3e362d);
 
         private static string ExtraTitle(F.EventV e)
         {

@@ -226,8 +226,8 @@ namespace Deck.UI
             bool vote = f != null && ((F.FlowPhase)f.phase == F.FlowPhase.Event || (F.FlowPhase)f.phase == F.FlowPhase.Place);
             // les Backrooms : au mur, à gauche des portes (x 475), sous la colonne des PV
             if (vote && DebugBackroomsRoom) { var bt = tip.At(8f, 300f, false); bt.w = 455f; return bt; }
-            // un événement ou un lieu de la carte à réponses (CombatScreen.Scenes.cs) : à droite de l'enseigne (x 1420), au-dessus des grandes cartes (y 375)
-            if (vote && DebugSceneOn && DebugSceneObjets > 0) { var st = tip.At(1446f, 132f, false); st.w = 460f; return st; }
+            // un événement ou un lieu de la carte à réponses (CombatScreen.Scenes.cs) : à droite du ruban du titre (x 1300), au-dessus des cartes (y 296)
+            if (vote && DebugSceneOn && DebugSceneObjets > 0) { var st = tip.At(1446f, 72f, false); st.w = 460f; return st; }
             // le compte rendu du Christ cosmique : au bas de la feuille de droite
             if (f != null && DebugChristOn) return tip.At(960f, 918f, true);
             // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).

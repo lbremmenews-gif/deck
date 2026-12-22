@@ -43,7 +43,10 @@ window.SCENES.page_blanche = S => {
     x.restore();
     x.save(); x.globalAlpha = 0.8; K.line(x, r, [[302, 530], [304, 712]], 4, '#f3c25a', 1); P.halo(x, 314, 620, 60, '255,214,130', 0.45, 2.4); x.restore();
   });
-  S.objet({ option: 1, piece: porte, tag: [160, 965, 265, 110], son: 'toc' });
+  // sur la carte : la même porte, sur sa feuille
+  const feuille = S.piece('carte_porte', 160, 462, 220, 276, (x, r) => { K.shape(x, r, [[170, 474], [368, 470], [372, 728], [166, 730]], '#fbf6e8', 4.5); K.shape(x, r, [[214, 708], [216, 512], [334, 508], [336, 712]], '#5b4a7a', 4); P.halo(x, 280, 620, 70, '255,214,130', 0.9, 1.6);
+    S.P.forme(x, r, [[214, 708], [216, 512], [292, 530], [292, 722]], '#f6edd8', '#d8c8a0', 4.5); K.blob(x, r, 280, 622, 6, 6, C.BRASS, 2.5); });
+  S.objet({ option: 1, piece: porte, carte: feuille, tag: [160, 965, 265, 110], son: 'toc' });
   // le crayon posé en travers de la page, qui tremble un peu : écrire un nom
   const crayon = S.piece('crayon', 380, 600, 320, 190, (x, r) => {
     P.ombre(x, 540, 724, 150, 12, 0.3);

@@ -10,12 +10,17 @@
    "y": 645,
    "w": 160,
    "h": 210,
-   "vue": "scene_onction_vue_0",
+   "carte": "scene_onction_fiole_gauche",
+   "kx": 0,
+   "ky": -17,
+   "kw": 208.8,
+   "kh": 274,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": -3,
    "bobT": 3.2,
    "phase": 0,
-   "son": "verre",
-   "cache": false
+   "son": "verre"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 645,
    "w": 160,
    "h": 210,
-   "vue": "scene_onction_vue_1",
+   "carte": "scene_onction_fiole_droite",
+   "kx": 0,
+   "ky": -17,
+   "kw": 208.8,
+   "kh": 274,
+   "tourne": 0,
+   "teinte": "vert",
    "bob": -3,
    "bobT": 3.2,
    "phase": 1.6,
-   "son": "verre",
-   "cache": true
+   "son": "verre"
   }
  ],
  "calques": [
@@ -225,5 +235,6 @@
    "phase": 1,
    "devant": false
   }
- ]
+ ],
+ "fiche": true
 }

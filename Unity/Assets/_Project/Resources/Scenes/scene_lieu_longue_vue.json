@@ -10,12 +10,17 @@
    "y": 670,
    "w": 360,
    "h": 460,
-   "vue": "scene_lieu_longue_vue_vue_0",
+   "carte": "scene_lieu_longue_vue_longue_vue",
+   "kx": 14.3,
+   "ky": -51.4,
+   "kw": 256.8,
+   "kh": 328.1,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "verre",
-   "cache": true
+   "son": "verre"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 800,
    "w": 260,
    "h": 200,
-   "vue": "scene_lieu_longue_vue_vue_1",
+   "carte": "scene_lieu_longue_vue_malle",
+   "kx": 0,
+   "ky": -2.5,
+   "kw": 323.5,
+   "kh": 248.8,
+   "tourne": 0,
+   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "cles",
-   "cache": false
+   "son": "cles"
   }
  ],
  "calques": [
@@ -156,5 +166,6 @@
    "devant": false
   }
  ],
+ "fiche": false,
  "decorInfo": "scene_lieu_longue_vue_info"
 }

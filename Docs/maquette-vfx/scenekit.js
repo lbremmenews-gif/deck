@@ -142,38 +142,56 @@
     [[vu + 40, y0 + 2, -0.6], [x1 - 40, y0, 0.6]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-34, -12], [34, -12], [34, 12], [-34, 12]], '#d9cfae', 3); x.restore(); });
   }
 
-  // ---------- les grandes cartes de choix, au milieu de l'écran (demande de Loïc, 22 décembre : « mettre les choix des events au milieu de
-  // l'écran, pas en bas en petit »). Les mêmes mesures que le jeu (CombatScreen.Scenes.cs, ChoiceSlots). L'image du haut est une fenêtre sur le lieu,
-  // cadrée sur la chose de la réponse (scene_<id>_vue_<option>.jpg) ; dessous, le nom en gros, puis ce que la réponse fait.
-  const CHOIX = { w: [0, 470, 470, 400, 350, 310, 266], gap: [0, 0, 40, 34, 28, 24, 20], cy: 610, h: 470, pad: 20, pic: 232 };
-  const choixSlots = n => { n = Math.max(1, Math.min(6, n)); const w = CHOIX.w[n], g = CHOIX.gap[n]; return Array.from({ length: n }, (_, k) => ({ x: 960 + (k - (n - 1) / 2) * (w + g), y: CHOIX.cy, w, h: CHOIX.h })); };
-  const SIGNES = [[502, 75, 916, 259], [862, 941, 596, 44]];
-  function carteChoix(w, dark) {
-    const h = CHOIX.h, m = 16;   // m : la marge de l'ombre, tout autour
-    return mk(w + 2 * m, h + 2 * m, x => {
-      const r = K.rnd(6100 + w + (dark ? 7 : 0)); x.translate(m, m);
-      x.save(); x.globalAlpha = 0.5; x.filter = 'blur(7px)'; x.fillStyle = '#0e0a18'; x.fillRect(5, 8, w - 4, h - 2); x.restore();
-      K.shape(x, r, [[3, 4], [w - 4, 2], [w - 2, h - 5], [4, h - 3]], dark ? C.NIGHT : paperFill(x, 0, 0, w, h, '#f7efdb'), 7);
-      K.shape(x, r, [[11, 12], [w - 12, 11], [w - 11, h - 13], [12, h - 12]], null, 2);
-      const yy = CHOIX.pad + CHOIX.pic + 76, c = w / 2;   // le filet sous le nom, avec son losange
-      x.save(); x.globalAlpha = 0.85; K.line(x, r, [[c - w * 0.3, yy], [c - 14, yy]], 2.5, dark ? RED : '#b8402c', 0.4); K.line(x, r, [[c + 14, yy], [c + w * 0.3, yy]], 2.5, dark ? RED : '#b8402c', 0.4);
-      K.shape(x, r, [[c, yy - 7], [c + 7, yy], [c, yy + 7], [c - 7, yy]], RED, 2); x.restore();
+  // ---------- les cartes de choix, au milieu de l'écran (Loïc, 22 décembre : « mettre les choix des events au milieu de l'écran », puis, devant
+  // la première version faite de morceaux de décor recadrés : « c'est vraiment pas beau »). Chaque réponse est une lame de tarot, dans la même
+  // main que les cartes des héros : un champ de couleur à rayons, la chose entière posée sur son soleil, le nom en gothique, une phrase.
+  // Les mêmes mesures que le jeu (CombatScreen.Scenes.cs, ChoiceSlots) : changer les deux ensemble.
+  const LAME = { w: 380, h: 490, cy: 541, gap: 44, x: 20, y: 20, fw: 340, fh: 252, ow: 296, oh: 214, nom: 314, filet: 350, texte: 364, bas: 470, tw: 312 };
+  const HEROS = { w: 238, h: 372, gap: 18, W: 272, H: 425, GAP: 34, reste: 0.86, entre: 70 };
+  const TEINTES = { bleu: ['#28508f', '#1d3d73'], rouge: ['#c2412b', '#9c3122'], vert: ['#4f7f55', '#3a6342'], ocre: ['#e0ab35', '#c48c22'], nuit: ['#3a2f4a', '#292136'] };
+  // o : le nombre de réponses ordinaires avant et après les héros, le nombre de héros
+  function choixSlots(avant, heros, apres) {
+    const out = [], n = avant + (apres || 0);
+    if (!heros) { const g = LAME.gap, z = Math.min(1, 1800 / (n * LAME.w + (n - 1) * g)); for (let k = 0; k < n; k++) out.push({ x: 960 + (k - (n - 1) / 2) * (LAME.w + g) * z, y: LAME.cy, z }); return out; }
+    const hw = n ? HEROS.w : HEROS.W, hh = n ? HEROS.h : HEROS.H, hg = n ? HEROS.gap : HEROS.GAP, z = HEROS.reste, cw = LAME.w * z, cg = 26;
+    const G = heros * hw + (heros - 1) * hg, bloc = k => k ? k * cw + (k - 1) * cg + HEROS.entre : 0; let x = 960 - (bloc(avant) + G + bloc(apres || 0)) / 2;
+    for (let k = 0; k < avant; k++) { out.push({ x: x + cw / 2, y: LAME.cy, z }); x += cw + cg; } if (avant) x += HEROS.entre - cg;
+    for (let k = 0; k < heros; k++) { out.push({ x: x + hw / 2, y: LAME.cy, hero: 1, w: hw, h: hh }); x += hw + hg; } x += HEROS.entre - hg;
+    for (let k = 0; k < (apres || 0); k++) { out.push({ x: x + cw / 2, y: LAME.cy, z }); x += cw + cg; }
+    return out;
+  }
+  // une lame vide, dessinée une fois et demie plus grande ; m : la marge de l'ombre
+  const LM = 18, LZ = 1.5;
+  function lame(teinte) {
+    const { w, h } = LAME, dark = teinte === 'nuit', col = TEINTES[teinte];
+    const carte = mk((w + 2 * LM) * LZ, (h + 2 * LM) * LZ, x => {
+      const r = K.rnd(6100 + teinte.length * 17 + teinte.charCodeAt(0)); x.scale(LZ, LZ); x.translate(LM, LM);
+      K.shape(x, r, [[3, 4], [w - 4, 2], [w - 2, h - 5], [4, h - 3]], dark ? '#241d30' : paperFill(x, 0, 0, w, h, '#f6edd8'), 6);
+      const X = LAME.x, Y = LAME.y, W = LAME.fw, H = LAME.fh, cx = X + W / 2, cy = Y + H / 2 + 2;
+      x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
+      x.fillStyle = col[0]; x.fillRect(X, Y, W, H);
+      x.fillStyle = col[1]; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 + 0.06, b = a + Math.PI / 18; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * 320, cy + Math.sin(a) * 320); x.lineTo(cx + Math.cos(b) * 320, cy + Math.sin(b) * 320); x.fill(); }
+      // le soleil derrière la chose : un disque de papier, ses flammes
+      const S = [], R = 103; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, q = i % 2 ? R + 4 : R + (i % 4 ? 13 : 20); S.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]); }
+      K.shape(x, r, S, dark ? '#8d7bb0' : teinte === 'ocre' ? '#c2412b' : '#e0ab35', 2.5);
+      const D = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; D.push([cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4)]); } K.shape(x, r, D, dark ? '#cfc3e2' : '#f6edd8', 2.5);
+      [[34, 34], [W - 34, 30], [28, H - 34], [W - 30, H - 36]].forEach((q, i) => { const e = [], z = i % 2 ? 9 : 11; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.2, l = k % 2 ? z * 0.38 : z; e.push([X + q[0] + Math.cos(a) * l, Y + q[1] + Math.sin(a) * l]); } K.shape(x, r, e, dark ? '#cfc3e2' : '#f6edd8', 1.6); });
+      x.restore();
+      K.shape(x, r, [[X, Y], [X + W, Y + 1], [X + W - 1, Y + H], [X + 1, Y + H - 1]], null, 4.5);
+      K.shape(x, r, [[11, 12], [w - 12, 11], [w - 11, h - 13], [12, h - 12]], null, 1.8);
+      if (dark) { x.save(); x.strokeStyle = '#8d7bb0'; x.globalAlpha = 0.7; x.lineWidth = 1.5; x.strokeRect(15, 15, w - 31, h - 31); x.restore(); }
+      const yy = LAME.filet, c = w / 2; x.save(); K.line(x, r, [[c - 84, yy], [c - 13, yy]], 2.2, RED, 0.4); K.line(x, r, [[c + 13, yy], [c + 84, yy]], 2.2, RED, 0.4); K.shape(x, r, [[c, yy - 6], [c + 6, yy], [c, yy + 6], [c - 6, yy]], RED, 1.6); x.restore();
+      P.matiere(x, { atop: 1, seed: 31, pigment: 0.25, grain: 0.5 });
     });
+    return mk(carte.width, carte.height, x => { x.save(); x.scale(LZ, LZ); x.translate(LM, LM); x.globalAlpha = 0.6; x.filter = 'blur(' + 9 * LZ + 'px)'; x.fillStyle = '#07040c'; x.fillRect(6, 10, w - 8, h - 6); x.restore(); x.drawImage(carte, 0, 0); });
   }
-  // la fenêtre d'une réponse : le lieu sans son enseigne, ses pièces, et la chose au milieu
-  function vue(full, o, w) {
-    const pw = w - 2 * CHOIX.pad, ph = CHOIX.pic, a = pw / ph, c = o.cadre;
-    let vh = Math.max(c.h * 1.22, c.w * 1.16 / a, 200); vh = Math.min(vh, 560); const vw = vh * a;
-    const x0 = Math.max(0, Math.min(1920 - vw, c.x - vw / 2)), y0 = Math.max(0, Math.min(1080 - vh, c.y - vh / 2));
-    return mk(Math.round(pw * 1.5), Math.round(ph * 1.5), x => { x.imageSmoothingQuality = 'high'; x.drawImage(full, x0, y0, vw, vh, 0, 0, pw * 1.5, ph * 1.5);
-      const g = x.createRadialGradient(pw * 0.75, ph * 0.75, ph * 0.55, pw * 0.75, ph * 0.75, pw * 0.95); g.addColorStop(0, 'rgba(20,14,24,0)'); g.addColorStop(1, 'rgba(20,14,24,0.38)'); x.fillStyle = g; x.fillRect(0, 0, pw * 1.5, ph * 1.5);
-      const r = K.rnd(6300 + o.option * 7 + w); K.shape(x, r, [[3, 3], [pw * 1.5 - 3, 3], [pw * 1.5 - 3, ph * 1.5 - 3], [3, ph * 1.5 - 3]], null, 8); });
-  }
-  // une chose du lieu que la rangée de cartes cache pour plus d'un tiers ne se montre plus derrière (elle est déjà sur sa carte) : pas de bout qui dépasse
-  function cachee(q, n) {
-    const a = choixSlots(n), x0 = a[0].x - a[0].w / 2, x1 = a[a.length - 1].x + a[0].w / 2, y0 = CHOIX.cy - CHOIX.h / 2, y1 = y0 + CHOIX.h;
-    const aire = (X0, Y0, X1, Y1) => Math.max(0, Math.min(X1, q.x + q.w / 2) - Math.max(X0, q.x - q.w / 2)) * Math.max(0, Math.min(Y1, q.y + q.h / 2) - Math.max(Y0, q.y - q.h / 2));
-    return (aire(x0, y0, x1, y1) + aire(500, 72, 1420, 336)) / (q.w * q.h) > 0.33;
+  // la couleur d'une carte : la plus loin de celles de la chose, et jamais deux fois la même dans une rangée
+  function teinteDe(cv, prises) {
+    const d = mk(40, 40, x => x.drawImage(cv, 0, 0, 40, 40)).getContext('2d').getImageData(0, 0, 40, 40).data; let R = 0, G = 0, B = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120) { const m = Math.max(d[i], d[i + 1], d[i + 2]), q = Math.min(d[i], d[i + 1], d[i + 2]), k = 0.15 + (m - q) / 255; R += d[i] * k; G += d[i + 1] * k; B += d[i + 2] * k; n += k; }
+    R /= n || 1; G /= n || 1; B /= n || 1; let best = 'bleu', bd = -1;
+    ['bleu', 'rouge', 'vert', 'ocre'].filter(t => !prises.includes(t)).forEach((t, i) => { const c = [1, 3, 5].map(q => parseInt(TEINTES[t][0].slice(q, q + 2), 16)), v = Math.hypot(c[0] - R, c[1] - G, c[2] - B) - i * 6; if (v > bd) { bd = v; best = t; } });
+    return best;
   }
   // le cadre visible d'une pièce (sans ses marges transparentes), en coordonnées de l'écran
   function cadre(cv, o) {
@@ -185,7 +203,9 @@
 
   // ---------- les pièces partagées par tous les lieux : flammes (4 images), halos de lumière
   const HALOS = { feu: '255,186,96', froid: '186,206,255', vert: '150,255,170', rouge: '255,90,70', or: '255,226,150', blanc: '255,250,235', rose: '255,150,200' };
-  let _commun = null;
+  let _commun = null, _penombre = null;
+  // les pièces qui bougent prennent la même pénombre que le décor (CombatScreen.Scenes.cs, SceneDusk)
+  const PENOMBRE = 0.42;
   function commun() {
     if (_commun) return _commun; _commun = {};
     for (let k = 0; k < 4; k++) _commun['scene_flamme_' + k] = mk(64, 100, x => P.flamme(x, 32, 94, 14, 84, k));
@@ -193,7 +213,12 @@
     _commun.scene_rais = mk(512, 512, x => { const r = K.rnd(5); x.filter = 'blur(5px)'; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + r() * 0.2, w = 0.03 + r() * 0.05, L = 250; const g = x.createRadialGradient(256, 256, 20, 256, 256, L); g.addColorStop(0, 'rgba(255,244,200,' + (0.3 + r() * 0.25) + ')'); g.addColorStop(1, 'rgba(255,244,200,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + Math.cos(a - w) * L, 256 + Math.sin(a - w) * L); x.lineTo(256 + Math.cos(a + w) * L, 256 + Math.sin(a + w) * L); x.closePath(); x.fill(); } });
     _commun.scene_poudre = mk(512, 512, x => P.poussiere(x, K.rnd(9), 20, 20, 492, 492, 60, '255,240,190', { min: 1, max: 3.2 }));
     _commun.scene_nuage = mk(512, 192, x => P.cumulus(x, K.rnd(4), 256, 170, 470, 120, '#fbf8ee', 5, { ventre: '200,170,180', ventreA: 0.45 }));
-    CHOIX.w.forEach((w, n) => { if (n > 1) { _commun['scene_choix_' + n] = carteChoix(w, false); _commun['scene_choix_sombre_' + n] = carteChoix(w, true); } });
+    Object.keys(TEINTES).forEach(t => { _commun['scene_lame_' + t] = lame(t); });
+    // la pénombre posée sur le lieu : le décor recule, les cartes s'avancent
+    _penombre = mk(480, 270, x => { const g = x.createRadialGradient(240, 135, 30, 240, 135, 290); g.addColorStop(0, 'rgba(24,17,34,0.50)'); g.addColorStop(0.6, 'rgba(18,12,26,0.62)'); g.addColorStop(1, 'rgba(10,6,16,0.84)'); x.fillStyle = g; x.fillRect(0, 0, 480, 270);
+      // un peu plus sombre derrière les lignes de texte : le récit, la règle, la ligne du bas
+      x.filter = 'blur(10px)'; x.fillStyle = 'rgba(10,6,16,0.42)'; [[120, 40, 240, 18], [90, 196, 300, 20], [150, 234, 180, 18]].forEach(q => x.fillRect(q[0], q[1], q[2], q[3])); });
+    _commun.scene_fiche_pv = mk(540, 320, x => fiche(x, K.rnd(77)));
     return _commun;
   }
 
@@ -201,9 +226,8 @@
   window.SCENES = window.SCENES || {};
   // film : en secondes ; rend aussi les images de la maquette à 12 images par seconde (pour un petit film à montrer)
   function build(id, ev, wantMock, film) {
-    const pieces = {}, vues = {}, canv = Object.assign({}, commun()), spec = { id: id, layout: 'objets', decor: 'scene_' + id, objets: [], calques: [] };
-    let decor = null, decorInfo = null, decorNu = null, nue = false, peint = 'jeu', aSupport = false;
-    const KINDS = { pierre: 'pierre', parchemin: 'parchemin', panneau: 'bois', fiche: 'fiche', feuille: 'feuille' };
+    const pieces = {}, canv = Object.assign({}, commun()), spec = { id: id, layout: 'objets', decor: 'scene_' + id, objets: [], calques: [] };
+    let decor = null, decorInfo = null, nue = false, aFiche = false, peint = 'jeu', aSupport = false; const plumes = {};
     const api = {
       C, K, L, P, mk, box, text, wrap, glow, vignette, sky, shadow, drop, enseigne, bande, ev,
       // les textes de la maquette, pour un lieu qui n'est pas un événement voté (le Christ cosmique) : à appeler en premier
@@ -211,25 +235,30 @@
       // le support du texte, aussi haut qu'il le faut pour les textes de l'événement
       // peint : « jeu » (l'enseigne du haut, comme les votes « heros », et le cartel de la ligne du bas), « info » (la feuille à droite, pour le compte
       // rendu d'un lieu de la carte), « nu » (rien : pour les fenêtres des cartes de choix). o.y1 : un lieu de compte rendu seul, toujours à droite.
-      support: (x, r, kind, o) => { aSupport = !(o && o.y1); if (peint === 'nu') return;
-        if (o && o.y1 || peint === 'info') return support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {}));
-        enseigne(x, r, KINDS[kind] || 'feuille', o); api.cartel(x, r); },
+      support: (x, r, kind, o) => { aSupport = !(o && o.y1); if (peint !== 'info' && aSupport) return;
+        if (o && o.y1 || peint === 'info') support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {})); },
       layout: v => { spec.layout = v; },
       decor: fn => { const peindre = quoi => { peint = quoi; const c = mk(1920, 1080, x => { const r = K.rnd(9000 + id.length * 31 + id.charCodeAt(0)); fn(x, r); if (!nue && quoi !== 'nu') fiche(x, K.rnd(77)); P.matiere(x, { seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); }); peint = 'jeu'; return c; };
-        decor = peindre('jeu'); if (aSupport) { decorNu = peindre('nu'); if (id === 'christ' || id.indexOf('lieu_') === 0) { decorInfo = peindre('info'); spec.decorInfo = 'scene_' + id + '_info'; } } return decor; },
+        spec.fiche = !nue; decor = peindre('jeu'); if (!aSupport) spec.fiche = false; else { spec.fiche = !nue || aFiche; decor = peindre('nu'); decor.getContext('2d').drawImage(_penombre, 0, 0, 1920, 1080); if (id === 'christ' || id.indexOf('lieu_') === 0) { decorInfo = peindre('info'); spec.decorInfo = 'scene_' + id + '_info'; } } return decor; },
       // la fiche des PV, pour un lieu qui la pose lui-même avant sa lumière (sansFiche d'abord)
-      fiche: x => { if (peint !== 'nu') fiche(x, K.rnd(77)); },
+      fiche: x => { aFiche = true; if (peint !== 'nu') fiche(x, K.rnd(77)); },
       // un lieu qui garde sa colonne des PV nue (à appeler avant decor)
       sansFiche: () => { nue = true; },
       // une pièce : dessinée en coordonnées de l'écran, découpée dans le cadre (x0, y0, w, h)
       piece: (name, x0, y0, w, h, fn, o) => {
         const full = 'scene_' + id + '_' + name;
-        const cv = mk(w, h, x => { x.translate(-x0, -y0); fn(x, K.rnd(7000 + name.length * 13 + name.charCodeAt(0))); if (!(o && o.brut)) P.matiere(x, { atop: 1, ox: x0, oy: y0, seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); });
+        const tirer = z => mk(Math.round(w * z), Math.round(h * z), x => { x.scale(z, z); x.translate(-x0, -y0); fn(x, K.rnd(7000 + name.length * 13 + name.charCodeAt(0))); if (!(o && o.brut)) P.matiere(x, { atop: 1, ox: x0, oy: y0, seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); });
+        const cv = tirer(1); plumes[full] = tirer;
         pieces[full] = cv.toDataURL('image/png'); canv[full] = cv;
         return { name: full, x0, y0, w, h };
       },
-      objet: (o) => { const p = o.piece; spec.objets.push({ option: o.option, sprite: p.name, x: p.x0 + p.w / 2, y: p.y0 + p.h / 2, w: p.w, h: p.h,
-        vue: '', bob: o.bob || 0, bobT: o.bobT || 3, phase: o.phase || 0, son: o.son || '' }); },
+      objet: (o) => { const p0 = o.piece, p = o.carte || p0, b = { x: p.x0 + p.w / 2, y: p.y0 + p.h / 2, w: p.w, h: p.h }, q = o.vue ? { x: o.vue[0] + o.vue[2] / 2, y: o.vue[1] + o.vue[3] / 2, w: o.vue[2], h: o.vue[3] } : cadre(canv[p.name], b);
+        // la chose telle qu'elle se pose sur sa carte, redessinée à la bonne taille : nette, entière
+        const a = (o.tourne || 0) * Math.PI / 180, bw = Math.abs(q.w * Math.cos(a)) + Math.abs(q.h * Math.sin(a)), bh = Math.abs(q.w * Math.sin(a)) + Math.abs(q.h * Math.cos(a)), k = Math.min(LAME.ow / bw, LAME.oh / bh), z = Math.min(3, Math.max(1, k * 1.4)); if (z > 1.05) { const cv = plumes[p.name](z); canv[p.name] = cv; pieces[p.name] = cv.toDataURL('image/png'); }
+        const R2 = v => Math.round(v * 10) / 10;
+        // carte, kx ky kw kh : l'image posée sur la carte, par rapport au centre de son champ (avant de la tourner)
+        spec.objets.push({ option: o.option, sprite: p0.name, x: p0.x0 + p0.w / 2, y: p0.y0 + p0.h / 2, w: p0.w, h: p0.h,
+        carte: p.name, kx: R2((b.x - q.x) * k), ky: R2((b.y - q.y) * k), kw: R2(b.w * k), kh: R2(b.h * k), tourne: o.tourne || 0, teinte: o.teinte || '', bob: o.bob || 0, bobT: o.bobT || 3, phase: o.phase || 0, son: o.son || '' }); },
       calque: (o) => { const p = o.frames.find(f => f && f.name) || o.box; const bx = o.box || p;
         spec.calques.push({ frames: o.frames.map(f => f ? f.name : ''), durees: o.durees || [], sons: o.sons || [], volume: o.volume === undefined ? 0.4 : o.volume,
           x: bx.x0 + bx.w / 2, y: bx.y0 + bx.h / 2, w: bx.w, h: bx.h, px: o.px === undefined ? 0.5 : o.px, py: o.py === undefined ? 0.5 : o.py,
@@ -251,15 +280,9 @@
         px: 0.5, py: 0.5, rot: 0, rotT: 4, bob: 0, bobT: 3, bx: 0, alphaMin: 1, alphaT: 3, phase: phase || 0, devant: false }); },
     };
     window.SCENES[id](api);
-    if (spec.objets.length && decorNu) {
-      // les fenêtres des cartes de choix, à la largeur que prend la carte quand toutes les réponses sont là
-      const w = CHOIX.w[Math.min(6, spec.objets.length)];
-      // le bulletin en plus du possédé ne se voit que sur sa propre carte : jamais dans la fenêtre d'une autre réponse
-      const plein = avec => mk(1920, 1080, x => { x.drawImage(decorNu, 0, 0); spec.calques.filter(c => !c.devant).forEach(c => drawCalque(x, c, canv, 0.9)); spec.objets.filter(o => avec || o.option !== -9).forEach(o => x.drawImage(canv[o.sprite], o.x - o.w / 2, o.y - o.h / 2, o.w, o.h)); spec.calques.filter(c => c.devant).forEach(c => drawCalque(x, c, canv, 0.9)); });
-      const tous = plein(true), publics = plein(false);
-      spec.objets.forEach(o => { const q = cadre(canv[o.sprite], o); o.cache = o.option === -9 || cachee(q, spec.objets.length); o.vue = 'scene_' + id + '_vue_' + (o.option === -9 ? 'extra' : o.option); const cv = vue(o.option === -9 ? tous : publics, { option: o.option, cadre: q }, w); canv[o.vue] = cv; vues[o.vue] = cv.toDataURL('image/jpeg', 0.9); });
-    }
-    const out = { decor: decor.toDataURL('image/jpeg', 0.95), decorInfo: decorInfo ? decorInfo.toDataURL('image/jpeg', 0.95) : null, pieces, vues, spec };   // JPEG : voir scenes.js
+    // la couleur de chaque carte
+    { const prises = []; spec.objets.slice().sort((a, b) => (a.option < 0) - (b.option < 0) || a.option - b.option).forEach(o => { if (o.option === -9) o.teinte = 'nuit'; else if (!o.teinte) o.teinte = teinteDe(canv[o.carte], prises.slice(-3)); prises.push(o.teinte); }); }
+    const out = { decor: decor.toDataURL('image/jpeg', 0.95), decorInfo: decorInfo ? decorInfo.toDataURL('image/jpeg', 0.95) : null, pieces, spec };   // JPEG : voir scenes.js
     if (wantMock) out.mock = mock(spec, decor, canv, ev, 0.9).toDataURL('image/png');
     if (wantMock && film > 0) {
       // le film commence à l'instant où il se passe le plus de choses (le plus de bruits dans la fenêtre)
@@ -287,30 +310,66 @@
     const x0 = c.x - c.w / 2 + c.bx * w, y0 = c.y - c.h / 2 + c.bob * w, px = x0 + c.px * c.w, py = y0 + c.py * c.h;
     x.save(); x.globalAlpha = a; x.translate(px, py); x.rotate(rot * Math.PI / 180); x.translate(-px, -py); x.drawImage(canv[f], x0, y0, c.w, c.h); x.restore();
   }
+  const TITRE = '"Titre", "SerifB"', TEXTE = '"Texte", "Serif"', SIGNES = [[502, 75, 916, 259], [862, 941, 596, 44]];
+  // écrit s sur des lignes d'au plus w, centrées en cx ; milieu : y est le milieu du pavé ; rend la hauteur
+  function pave(x, s, cx, y, w, h, z0, zmin, lh, police, color, milieu) {
+    s = s.replace(/(\d) /g, '$1\u00a0').replace(/ (\S{1,7})$/, '\u00a0$1');
+    x.save(); let L = [], z = z0; for (; z >= zmin; z--) { x.font = z + 'px ' + police; L = []; let cur = ''; s.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' ').forEach(m => { const t = cur ? cur + ' ' + m : m; if (cur && x.measureText(t).width > w) { L.push(cur); cur = m; } else cur = t; }); if (cur) L.push(cur); if (L.length * z * lh <= h && L.every(l => x.measureText(l).width <= w)) break; }
+    x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; const H = L.length * z * lh, y0 = milieu ? y - H / 2 : y; L.forEach((l, i) => x.fillText(l, cx, y0 + (i + 0.5) * z * lh)); x.restore(); return { h: H, z };
+  }
+  // la règle sans la phrase qui dit seulement comment on vote : la ligne du bas le dit déjà (CombatScreen.Scenes.cs, ShortRule)
+  const COMMENT = ['En secret.', 'À patte levée.', 'Vote secret.', 'Vote à patte levée.', 'Vote à patte levée, pour toute la table.', 'Chacun choisit pour soi, en secret.'];
+  const regleCourte = s => { s = s || ''; COMMENT.forEach(c => { if (s.indexOf(c) === 0) s = s.slice(c.length).trim(); }); return s; };
+  // une règle trop longue pour une ligne se coupe à la fin d'une phrase, au plus près du milieu (ShortRule fait pareil)
+  function regle(x, s, cx, y) {
+    if (!s) return; x.save(); let z = 26, L; const W = 1240, F = () => { x.font = z + 'px ' + TEXTE; }, ph = s.split(/(?<=[.!])\s+(?=[A-ZÀÂÇÉÈÊÎÔŒ])/);
+    for (; z >= 18; z--) { F(); if (x.measureText(s).width <= W) { L = [s]; break; } let best = null; for (let i = 1; i < ph.length; i++) { const a = ph.slice(0, i).join(' '), b = ph.slice(i).join(' '), m = Math.max(x.measureText(a).width, x.measureText(b).width); if (m <= W && (!best || m < best.m)) best = { m, L: [a, b] }; } if (best) { L = best.L; break; } if (z <= 22 || ph.length < 2) { L = null; break; } }
+    x.restore(); if (L) L.forEach((l, i) => pave(x, l, cx, y + (i - (L.length - 1) / 2) * 31, W + 20, 32, z, 14, 1, TEXTE, CREAM, 1)); else pave(x, s, cx, y, W, 62, 26, 18, 1.2, TEXTE, CREAM, 1);
+  }
+  function mockChoix(x, spec, canv, ev, t) {
+    if (spec.fiche) x.drawImage(canv.scene_fiche_pv, 0, 0);
+    const vis = spec.objets.map(o => ({ o, opt: o.option === -9 ? ev.extra : ev.options[o.option] })).filter(v => v.opt), g = ev.groupe;
+    vis.sort((a, b) => (a.o.option === -9 ? 99 : a.o.option) - (b.o.option === -9 ? 99 : b.o.option));
+    const isH = v => g && v.o.option >= g.de && v.o.option <= g.a, nh = vis.filter(isH).length, avant = nh ? vis.findIndex(isH) : vis.length, slots = choixSlots(avant, nh, vis.length - avant - nh);
+    // le titre sur son ruban, le récit dessous
+    { const r = K.rnd(3), W = 330; K.shape(x, r, [[960 - W, 80], [960 + W, 80], [960 + W - 26, 121], [960 + W, 162], [960 - W, 162], [960 - W + 26, 121]], RED, 5); x.save(); x.fillStyle = CREAM; x.textAlign = 'center'; x.textBaseline = 'middle'; let z = 52; x.font = z + 'px ' + TITRE; while (x.measureText(ev.name).width > 550) { z--; x.font = z + 'px ' + TITRE; } x.fillText(ev.name, 960, 121); x.restore(); }
+    pave(x, ev.text || '', 960, 178, 860, 70, 23, 18, 1.25, '"Texte", "Serif"', '#d9cdb4');
+    // VOTE=1 devant la commande : la même maquette une fois la deuxième réponse choisie
+    const V = window.__vote ? vis[1].o.option : -99, or = (c, w, h) => { x.drawImage(canv.scene_halo_or, c.x - w * 0.95, c.y - h * 0.8, w * 1.9, h * 1.6); x.fillStyle = '#e8c25a'; x.fillRect(c.x - w / 2 - 7, c.y - h / 2 - 7, w + 14, h + 14); };
+    const tampon = (cx, cy) => { x.save(); x.translate(cx, cy); x.rotate(-0.07); x.fillStyle = RED; x.fillRect(-98, -22, 196, 44); text(x, 'TON CHOIX', 0, 1, 23, CREAM, { spacing: 3 }); x.restore(); };
+    slots.forEach((c, k) => {
+      const { o, opt } = vis[k], pris = V > -99 && o.option === V, terne = V > -99 && !pris;
+      if (pris) or(c, c.hero ? c.w : LAME.w * c.z, c.hero ? c.h : LAME.h * c.z); if (terne) x.filter = 'brightness(0.5)';
+      if (c.hero) { const im = window.__heros[k - avant]; x.save(); x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 18; x.shadowOffsetY = 8; x.drawImage(im, 0, 0, 384, 600, c.x - c.w / 2, c.y - c.h / 2, c.w, c.h); x.restore(); x.filter = 'none'; pave(x, opt.label, c.x, c.y + c.h / 2 + 30, c.w, 34, 27, 14, 1, TEXTE, CREAM, 1); return; }
+      const dark = o.option === -9; x.save(); x.translate(c.x, c.y); x.scale(c.z, c.z); x.translate(-LAME.w / 2, -LAME.h / 2);
+      x.drawImage(canv['scene_lame_' + o.teinte], -LM, -LM, LAME.w + 2 * LM, LAME.h + 2 * LM);
+      const ox = LAME.x + LAME.fw / 2, oy = LAME.y + LAME.fh / 2;
+      x.save(); x.shadowColor = 'rgba(20,10,20,0.45)'; x.shadowBlur = 10; x.shadowOffsetY = 7; x.imageSmoothingQuality = 'high'; x.translate(ox, oy); x.rotate(o.tourne * Math.PI / 180); x.drawImage(canv[o.carte], o.kx - o.kw / 2, o.ky - o.kh / 2, o.kw, o.kh); x.restore();
+      pave(x, opt.label, LAME.w / 2, LAME.nom, LAME.tw + 16, 56, 40, 20, 0.9, TITRE, dark ? CREAM : INK, 1);
+      if (opt.text) { const q = pave(x, opt.text, LAME.w / 2, (LAME.texte + LAME.bas) / 2, LAME.tw, LAME.bas - LAME.texte, 28, 15, 1.14, TEXTE, dark ? CREAM : '#2f2822', 1); if (q.z * c.z < 19) console.log('  petit : ' + spec.id + ' ' + opt.label + ' ' + q.z * c.z); }
+      x.restore();
+      x.filter = 'none'; if (pris) tampon(c.x, c.y + (LAME.y + LAME.fh - 24 - LAME.h / 2) * c.z);
+    });
+    if (nh && g.titre) { const a = slots[avant], b = slots[avant + nh - 1], cx = (a.x + b.x) / 2, y = a.y - a.h / 2 - 62, r = K.rnd(8);
+      pave(x, g.titre, cx, y, 900, 44, 38, 20, 1, TITRE, CREAM, 1); if (g.texte) pave(x, g.texte, cx, y + 36, 900, 30, 23, 16, 1, TEXTE, '#e8c25a', 1);
+      x.font = '38px ' + TITRE; const m = x.measureText(g.titre).width / 2 + 26, L = a.x - a.w / 2, R = b.x + b.w / 2; [[L, cx - m], [R, cx + m]].forEach(q => { K.line(x, r, [[q[0], y + 26], [q[0], y], [q[1], y]], 3, '#e8c25a', 0.5); }); }
+    regle(x, regleCourte(ev.rules), 960, nh ? 838 : 828);
+    const r = K.rnd(9), sec = !(ev.mode === 'Public' || ev.mode === 'Designate');
+    if (ev.vocal) { K.shape(x, r, [[725, 866], [1195, 866], [1175, 902], [1195, 939], [725, 939], [745, 902]], RED, 5); text(x, 'VOCAL OUVERT', 920, 903, 23, CREAM, { spacing: 5 }); text(x, '0:' + String(ev.secs || 30).padStart(2, '0'), 1120, 903, 23, CREAM); }
+    pave(x, sec ? 'Vote secret : personne ne verra ta carte.' : 'À patte levée : tout le monde verra ta carte.', 960, 966, 900, 30, 22, 16, 1, TEXTE, '#d9cdb4', 1);
+    for (let i = 0; i < 4; i++) box(x, r, 903 + i * 30, 986, 929 + i * 30, 1005, i < 1 ? CREAM : 'rgba(240,230,205,0.25)', 2.5);
+  }
   function mock(spec, decor, canv, ev, t) {
     ev = ev || { name: spec.id, text: '', rules: '', options: [], mode: 'Secret' };
     return mk(1920, 1080, x => {
       x.drawImage(decor, 0, 0);
+      if (spec.objets.length && ev.mode !== 'Info') { const b = mk(1920, 1080, y => { spec.calques.filter(c => !c.devant).concat(spec.calques.filter(c => c.devant)).forEach(c => drawCalque(y, c, canv, t)); y.globalCompositeOperation = 'source-atop'; y.fillStyle = 'rgba(16,11,24,' + (1 - PENOMBRE) + ')'; y.fillRect(0, 0, 1920, 1080); }); x.drawImage(b, 0, 0); return mockChoix(x, spec, canv, ev, t); }
       spec.calques.filter(c => !c.devant).forEach(c => drawCalque(x, c, canv, t));
-      spec.objets.filter(o => !o.cache).forEach(o => { const dy = o.bob ? o.bob * Math.sin((t + o.phase) * Math.PI * 2 / o.bobT) : 0; x.drawImage(canv[o.sprite], o.x - o.w / 2, o.y - o.h / 2 + dy, o.w, o.h); });
+      spec.objets.filter(o => o.option !== -9).forEach(o => x.drawImage(canv[o.sprite], o.x - o.w / 2, o.y - o.h / 2, o.w, o.h));
       spec.calques.filter(c => c.devant).forEach(c => drawCalque(x, c, canv, t));
       // l'enseigne et le cartel repassent par-dessus les pièces qui bougent (le jeu fait pareil, SceneSignOver)
-      if (spec.objets.length || spec.layout === 'heros') SIGNES.forEach(q => x.drawImage(decor, q[0], q[1], q[2], q[3], q[0], q[1], q[2], q[3]));
-      const vis = spec.objets.map(o => ({ o, opt: o.option === -9 ? ev.extra : ev.options[o.option] })).filter(v => v.opt), n = Math.min(6, vis.length);
-      vis.sort((a, b) => (a.o.option === -9 ? 99 : a.o.option) - (b.o.option === -9 ? 99 : b.o.option));
-      choixSlots(n).slice(0, vis.length).forEach((c, k) => {
-        const { o, opt } = vis[k], dark = o.option === -9, X = c.x - c.w / 2, Y = c.y - c.h / 2, pw = c.w - 2 * CHOIX.pad;
-        x.drawImage(canv['scene_choix_' + (dark ? 'sombre_' : '') + n], X - 16, Y - 16);
-        x.drawImage(canv[o.vue], X + CHOIX.pad, Y + CHOIX.pad, pw, CHOIX.pic);
-        { const m = mk(1, 1).getContext('2d'), W = c.w - 44, yn = Y + CHOIX.pad + CHOIX.pic + 40; let z = 34; m.font = z + 'px ' + SERIFB; while (z > 26 && m.measureText(opt.label).width > W) { z--; m.font = z + 'px ' + SERIFB; }
-          if (m.measureText(opt.label).width <= W) text(x, opt.label, c.x, yn, z, dark ? CREAM : INK);
-          else { while (z > 14 && wrap(m, opt.label, 0, 0, W, z, z * 1.1, INK, { bold: 1 }) > 62) z--; const hh = wrap(m, opt.label, 0, 0, W, z, z * 1.1, INK, { bold: 1 }); wrap(x, opt.label, X + 22, yn - hh / 2, W, z, z * 1.1, dark ? CREAM : INK, { bold: 1 }); } }
-        if (opt.text && opt.label.toLowerCase().indexOf(opt.text.toLowerCase()) < 0) {
-          const top = CHOIX.pad + CHOIX.pic + 92, room = CHOIX.h - top - 22; let size = 25; const m = mk(1, 1).getContext('2d');
-          while (size > 14 && wrap(m, opt.text, 0, 0, c.w - 60, size, size * 1.2) > room) size--;
-          const hh = wrap(m, opt.text, 0, 0, c.w - 60, size, size * 1.2); wrap(x, opt.text, X + 30, Y + top + (room - hh) / 2, c.w - 60, size, size * 1.2, dark ? CREAM : '#3e362d'); if (size < 20) console.log('  petit : ' + spec.id + ' ' + opt.label + ' ' + size);
-        }
-      });
+      if (spec.layout === 'heros') SIGNES.forEach(q => x.drawImage(decor, q[0], q[1], q[2], q[3], q[0], q[1], q[2], q[3]));
+      const n = 0;
       const r = K.rnd(9);
       const ribbon = (cx, cy, label) => { K.shape(x, r, [[cx - 235, cy - 36], [cx + 235, cy - 36], [cx + 215, cy], [cx + 235, cy + 37], [cx - 235, cy + 37], [cx - 215, cy]], RED, 5);
         text(x, label, cx - 40, cy + 1, 23, CREAM, { spacing: 5 }); text(x, '0:' + String(ev.secs || 30).padStart(2, '0'), cx + 160, cy + 1, 23, CREAM); };

@@ -10,12 +10,17 @@
    "y": 705,
    "w": 160,
    "h": 190,
-   "vue": "scene_casiers_vue_0",
+   "carte": "scene_casiers_casier_enveloppe",
+   "kx": -4.9,
+   "ky": -1.2,
+   "kw": 194.5,
+   "kh": 231,
+   "tourne": 0,
+   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "cles",
-   "cache": false
+   "son": "cles"
   },
   {
    "option": 1,
@@ -24,12 +29,17 @@
    "y": 705,
    "w": 160,
    "h": 190,
-   "vue": "scene_casiers_vue_1",
+   "carte": "scene_casiers_casier_malle",
+   "kx": -4.9,
+   "ky": -1.2,
+   "kw": 194.5,
+   "kh": 231,
+   "tourne": 0,
+   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "cles",
-   "cache": true
+   "son": "cles"
   }
  ],
  "calques": [
@@ -181,5 +191,6 @@
    "phase": 2,
    "devant": false
   }
- ]
+ ],
+ "fiche": true
 }
