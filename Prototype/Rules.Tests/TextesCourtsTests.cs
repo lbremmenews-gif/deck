@@ -76,6 +76,8 @@ namespace Deck.Rules.Tests
                 if (k.text.Length > MaxGloss) bad.Add("lexique / " + k.name + " : " + k.text.Length + " caractères (plafond " + MaxGloss + ")");
             foreach (string l in ArcanaGame.ChiefRules)
                 if (l.Length > MaxChiefLine) bad.Add("avis du Chef : " + l.Length + " caractères (plafond " + MaxChiefLine + ") : " + l);
+            foreach (string l in ArcanaGame.MoleRules)
+                if (l.Length > MaxChiefLine) bad.Add("avis de la Taupe : " + l.Length + " caractères (plafond " + MaxChiefLine + ") : " + l);
             if (g.EyesRules().Length > MaxEyesRules) bad.Add("règle des trois yeux : " + g.EyesRules().Length + " caractères (plafond " + MaxEyesRules + ")");
             Assert.True(bad.Count == 0, string.Join("\n", bad));
         }

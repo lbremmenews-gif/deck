@@ -349,6 +349,7 @@ namespace Deck.Rules.Flow
         private void StartElection()
         {
             if (N < 2) { Grid.Appoint(0); Chief = 0; StartLantern(); return; }
+            if (ExplainMole()) return;    // les pistes de la Taupe peuvent être fausses : dit à tous, une fois, au tout début (ArcanaGame.Chief.cs)
             if (ExplainChief()) return;   // un Chef par étage : la règle, dite à toute la table avant la toute première élection (ArcanaGame.Chief.cs)
             Phase = FlowPhase.Election;
             _gConclave = false;

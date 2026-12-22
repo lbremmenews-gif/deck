@@ -252,3 +252,13 @@ de [celle] qu'elle aurait donnée normalement. »
 - Robots loyaux : ils font ce raisonnement (`FlowBot.LiarClue`). Sans lui, ils condamnaient un innocent dans une partie sur deux.
 - `IntentKind.Plant = 33` (a = joueur), `view.plantsLeft` (0 ou 1), `view.plantTarget`. Sim : `FAUSSE=0`. Essais : `FaussePisteTests.cs`.
 - Le tableau d'enquête n'écrit plus « Tu as écarté… Pour toi, il reste… » (Loïc, 21 décembre) : c'est au joueur de déduire.
+
+## 12. Dit à tous, dès le début (demande de Loïc du 22 décembre)
+
+« Préciser au début que le traître peut donner de fausses pistes. »
+
+- Le tout premier avis de la partie, avant « Le Chef de l'étage » et l'élection : « Les pistes de la Taupe » (`ArcanaGame.MoleTitle`, `MoleRules`,
+  `ExplainMole()` dans `ArcanaGame.Chief.cs`). Phase `MapInfo` ordinaire : chacun le lit et clique CONTINUER. Seulement quand la partie a des
+  pistes (trois joueurs au moins). Le même texte pour tous, possédé compris. Lecteur : `taupe_explique` (sous-titre seul).
+- Après chaque combat, la bulle de la Taupe le rappelle, toujours de la même façon : elle ne dit jamais si celle-ci est fausse.
+- « Comment jouer », page de l'enquête : « le possédé la remplace par une fausse ».

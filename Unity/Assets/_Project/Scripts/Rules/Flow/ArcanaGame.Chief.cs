@@ -53,7 +53,26 @@ namespace Deck.Rules.Flow
         /// Pour le Sim et les tests : Conclaves tenus, Chefs tombés au Conclave, Chefs trop lents (à la boule, à l'annonce).
         public int Conclaves, ConclaveFalls, ChiefTimeouts, AnnounceTimeouts;
 
-        private bool _gConclave, _gChiefExplained;
+        private bool _gConclave, _gChiefExplained, _gMoleExplained;
+
+        /// L'avis « Les pistes de la Taupe », le tout premier de la partie. Demande de Loïc du 22 décembre : « préciser au début que le traître
+        /// peut donner de fausses pistes. Comme ça, les joueurs savent que les indices donnés par la Taupe peuvent être faussés ».
+        public const string MoleTitle = "Les pistes de la Taupe";
+        public static readonly string[] MoleRules =
+        {
+            "Après chaque combat, la Taupe glisse une piste à l'un de vous, pour démasquer le possédé.",
+            "Attention : une fois par étage, le possédé peut l'échanger contre une fausse piste.",
+            "Rien ne le signale, même à celui qui la reçoit. Comparez vos pistes avant d'accuser.",
+        };
+
+        /// Avant tout le reste, quand la partie a des pistes : l'avis de la Taupe, lu par chacun. Vrai s'il est ouvert.
+        private bool ExplainMole()
+        {
+            if (!CluesOn || _gMoleExplained) return false;
+            _gMoleExplained = true;
+            Info(MoleTitle, MoleRules, "taupe_explique");
+            return true;
+        }
 
         /// Avant la toute première élection d'un Chef d'étage : l'avis qui dit la règle. Vrai s'il est ouvert (l'élection suit les « vu »).
         private bool ExplainChief()

@@ -876,6 +876,11 @@ namespace Deck.Authority
                 new Line { id = "cene_bonne_1", four = false, text = "Tous les pains étaient bons. C'est presque décevant." },
                 new Line { id = "cene_bonne_2", four = false, text = "Personne n'a rien glissé dans la mie. Cette fois. Notez la date." },
             } },
+            new Trigger { id = "taupe_explique", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "taupe_explique_1", four = false, text = "La Taupe creuse, la Taupe trouve. Mais quelqu'un passe parfois derrière elle." },
+                new Line { id = "taupe_explique_2", four = false, text = "Une piste, c'est un bout de papier. N'importe qui sait écrire sur un bout de papier." },
+            } },
             new Trigger { id = "chef_explique", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "chef_explique_1", four = false, text = "Un Chef pour tout l'étage. Ses yeux seront les vôtres. Choisissez des yeux qui ne mentent pas." },

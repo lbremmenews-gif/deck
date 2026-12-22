@@ -3180,6 +3180,17 @@ namespace Deck.UI
             _c.NewGame(31);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             _c.SelectSeat(me);
+            // 0 a. le tout premier avis (22 décembre) : les pistes de la Taupe peuvent être fausses
+            {
+                bool moleNote = _c.AdvanceUntil(me, v => v.hasFlow && ((v.flow.phase == Info && v.flow.grid.title == Deck.Rules.Flow.ArcanaGame.MoleTitle) || v.flow.phase == Elec), 400);
+                Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                for (float w = 0f; Screen.DebugGridStepOpen && w < 6f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                bool seen = moleNote && View(me).flow.phase == Info;
+                Check(seen && Screen.DebugMoleInfoRows == 3 && Screen.DebugMoleInfoSize >= 16f,
+                    "au tout début, l'avis « Les pistes de la Taupe » en trois lignes lisibles (" + Screen.DebugMoleInfoRows + " lignes, texte " + Screen.DebugMoleInfoSize.ToString("0") + " px)");
+                if (seen) yield return Shot("../grande-carte/unity_pistes_de_la_taupe_avis.png");
+            }
             // 0. l'avis « Le Chef de l'étage » (Chef par étage, 13 décembre au soir), lu par toute la table avant la toute première élection
             {
                 bool chiefNote = _c.AdvanceUntil(me, v => v.hasFlow && ((v.flow.phase == Info && v.flow.grid.title == "Le Chef de l'étage") || v.flow.phase == Elec), 400);

@@ -23,17 +23,24 @@ namespace Deck.Rules.Tests
             return o;
         }
 
-        /// skipChief : l'avis « Le Chef de l'étage » (avant la toute première élection d'un Chef par étage) est lu tout de suite par chacun.
-        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4, bool skipChief = true, bool softBlows = false)
+        /// skipChief : les avis du début (« Les pistes de la Taupe », puis « Le Chef de l'étage » quand il y a un Chef par étage) sont lus tout de
+        /// suite par chacun. skipMole : seulement celui de la Taupe.
+        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4, bool skipChief = true, bool softBlows = false, bool skipMole = true)
         {
             // softBlows : voir FlowTests.SoftBlows (coups des anges d'avant le 19 décembre, pour les essais qui ont besoin d'aller loin)
             var g = new ArcanaGame(softBlows ? Deck.FlowTests.FlowTests.SoftBlows() : ArcanaContent.Build(), seed, opt ?? FlowOptions.GrandMap());
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
             g.AutoBags();
-            if (skipChief && g.Phase == FlowPhase.MapInfo && g.ViewFor(0).grid.title == "Le Chef de l'étage")
-                for (int i = 0; i < players; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
+            if (skipMole) ReadNote(g, ArcanaGame.MoleTitle);
+            if (skipChief) ReadNote(g, "Le Chef de l'étage");
             return g;
+        }
+
+        private static void ReadNote(ArcanaGame g, string title)
+        {
+            if (g.Phase != FlowPhase.MapInfo || g.ViewFor(0).grid.title != title) return;
+            for (int i = 0; i < g.Run.Party.Count; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
         }
 
         /// La table part dans la direction dir : le Chef tranche (ArcanaGame.ChiefDecides), ou tout le monde vote pareil.
