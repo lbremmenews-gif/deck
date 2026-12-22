@@ -1252,8 +1252,9 @@ namespace Deck.Rules.Arcana
         private void OnFoeDeath(FoeUnit f)
         {
             if (Duel != null && !Duel.FirstDeath(f)) return;   // une ombre ne tombe qu'une fois
-            int carried = f.Marks.Sum();
             int[] left = (int[])f.Marks.Clone();
+            if (!B.BurnJumpsOnDeath) left[(int)Suit.Baton] = 0;
+            int carried = left.Sum();
             bool[] tags = (bool[])f.Tagged.Clone();
             for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
@@ -1270,8 +1271,8 @@ namespace Deck.Rules.Arcana
             }
             if (!B.Assault && AliveFoes.Any()) RelicsOnArcane();
             TraitOnFoeDeath(f);
-            // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.
-            // Rien de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
+            // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué. Sauf la Brûlure, qui s'éteint avec lui.
+            // Rien d'autre de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
             if (!B.MarksJumpOnDeath || (carried == 0 && !tags.Any(x => x)) || Over) return;
             FoeUnit next = AliveFoes.Where(o => o != f).OrderByDescending(o => o.Marks.Sum()).ThenByDescending(o => o.Hp).FirstOrDefault();
             if (next == null) return;

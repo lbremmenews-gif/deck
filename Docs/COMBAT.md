@@ -187,7 +187,7 @@ Chaque classe pose sa Marque sur les ennemis. Une Marque est un malus de l'ange,
 
 **Il n'y a plus d'Assaut général.** Jusqu'au 8 décembre, un ange marqué par les quatre héros perdait un cinquième de ses PV. Loïc l'a retiré (« c'est nul ») : l'écran était chargé de cases à cocher et l'effet partait presque tout seul. Les Marques gardent chacune leur effet, rien de plus. Dans le code, `Balance.Assault` vaut `false` ; les anciens champs des vues existent encore mais restent vides.
 
-**Les Marques sautent.** Quand un ange meurt, ses Marques ne meurent pas avec lui : elles passent à l'ange vivant le plus marqué.
+**Les Marques sautent.** Quand un ange meurt, ses Marques ne meurent pas avec lui : elles passent à l'ange vivant le plus marqué. Exception : la **Brûlure** s'éteint avec l'ange (demande de Loïc du 22 décembre 2026 : « quand on tue un monstre avec la brûlure, elle se propage, c'est pas normal »).
 
 **Effacer.** Un ange ordinaire qui « efface les Marques » (le Greffier) retire la moitié de ce qui est empilé. Les boss effacent tout. La Voix « Parjure » du possédé coupe en deux la Marque la plus haute.
 
