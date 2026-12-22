@@ -14,7 +14,8 @@ namespace Deck.UI
     /// <summary>
     /// Les fioles (potions) : trois poches par joueur. Les miennes dans la barre du haut (poches de papier, x 1486 / 1570 / 1654), celles des
     /// autres sous leur portrait ; bulle au survol (nom, texte). En combat, elles pendent sous la barre (CombatScreen.FiolesVisibles.cs) :
-    /// clic (aim 0), ou clic puis un ange (aim 1) ou un héros (aim 2) ; Échap ou clic droit annule.
+    /// clic (aim 0), ou clic puis un ange (aim 1) ou un héros (aim 2), au bout d'une flèche (CombatScreen.FioleArrow.cs) ; Échap ou clic
+    /// droit annule.
     /// Hors combat : « donner à… » ou « jeter ». Fiole lancée : le flacon part en cloche et éclate en tache d'encre ; fiole bue : des bulles montent.
     /// Repères : Docs/maquette-vfx/README.md, « Fioles (8 décembre) ».
     /// </summary>
@@ -239,7 +240,9 @@ namespace Deck.UI
             // en duel (la Révélation) il n'y a pas d'ange : la table vise le révélé, le révélé vise un héros
             F.CombatV dc = _v != null && _v.hasFlow && _v.flow != null ? _v.flow.combat : null;
             string onWhom = dc == null || !dc.duel ? "sur un ange" : dc.duelRogue == _v.playerId ? "sur un héros" : "sur " + MidName(SeatName(dc.duelRogue));
-            ShowFiolePrompt(f.aim == 1 ? "Lance « " + f.name + " » " + onWhom : "Qui boit « " + f.name + " » ? Clique un héros (toi compris)");
+            string ask = f.aim == 1 ? "Lance « " + f.name + " » " + onWhom : "Qui boit « " + f.name + " » ? Clique un héros (toi compris)";
+            StartFioleArrow(f, ask);
+            ShowFiolePrompt(ask);
             DebugFiolePromptText = _fiolePrompt != null ? _fiolePrompt.text : "";
             _myRelicsSig = "";
             UpdateBanner();
@@ -269,27 +272,11 @@ namespace Deck.UI
         {
             if (_fioleAim < 0 && _fioleMenu < 0) return false;
             _fioleAim = -1; _fioleMenu = -1;
+            StopFioleArrow();
             ShowFiolePrompt(null);
             _myRelicsSig = "";
             UpdateBanner();
             return true;
-        }
-
-        /// <summary>Le choix de la cible d'une fiole : un ange (aim 1) ou un héros (aim 2) sous la souris.</summary>
-        private void HandleFioleAim(bool down, bool cancel, Vector2 m)
-        {
-            if (cancel) { CancelFiole(); return; }
-            if (!down || Time.frameCount == _fioleAimFrame) return;
-            foreach (UnitW u in _unitsById.Values)
-            {
-                if (u.root == null || !(_fioleAimKind == 1 ? u.monster : u.hero)) continue;
-                if (!TryUnitRect(u.id, out Vector2 c, out Vector2 size)) continue;
-                if (Mathf.Abs(m.x - c.x) > size.x * 0.5f || Mathf.Abs(m.y - c.y) > size.y * 0.5f) continue;
-                int slot = _fioleAim;
-                CancelFiole();
-                PlayFlow(FK.UseFiole, slot, u.id);
-                return;
-            }
         }
 
         /// <summary>Hors combat : « donner à… » (un joueur par ligne, grisé si ses poches sont pleines) et « jeter ».</summary>
