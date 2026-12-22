@@ -76,6 +76,27 @@ namespace Deck.Rules.Tests
             Assert.Equal(before + 2, f.Marks[(int)Suit.Epee]);
         }
 
+        /// Retour d'un bêta-testeur, 22 décembre : la carte écrit en combat le nombre d'Entailles qu'elle pose, et il est juste.
+        [Theory]
+        [InlineData(0, false, 1)]
+        [InlineData(3, false, 1)]
+        [InlineData(3, true, 2)]
+        [InlineData(4, false, 2)]
+        [InlineData(24, false, 6)]
+        public void Carapace_Tranchante_ecrit_les_Entailles_qu_elle_va_poser(int armor, bool up, int marks)
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud);
+            HeroUnit h = k.Hero(0); h.Energy = 5; h.Armor = armor;
+            FoeUnit f = First(k);
+            int at = Give(k, 0, "carapace_tranchante");
+            h.Hand[at].Up = up;
+            Assert.Contains("Puis " + marks + (marks > 1 ? " Entailles" : " Entaille") + " sur la cible (1 par 5 Armure que tu as).", ArcanaText.Describe(k, h, h.Hand[at]));
+            Assert.Contains("1 Entaille sur la cible par 5 Armure que tu as.", ArcanaText.Describe(k, null, h.Hand[at]));
+            Assert.True(k.Play(0, at, f.Id));
+            Assert.Equal(marks, f.Marks[(int)Suit.Epee]);
+            Assert.Contains(k.StatusesOf(f), s => s.Id == "entaille" && s.Amount == marks);
+        }
+
         [Fact]
         public void Verrues_Tranchantes_entaillent_l_ange_qui_frappe_meme_pare()
         {

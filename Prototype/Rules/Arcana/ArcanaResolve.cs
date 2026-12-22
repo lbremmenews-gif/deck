@@ -563,6 +563,17 @@ namespace Deck.Rules.Arcana
             if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
             // La mention ne s'écrit plus qu'en un mot, expliqué dans sa bulle (FlowGlossary) : le texte des cartes se met à la taille de sa
             // case, et une mention entière la remplissait jusqu'à l'œil du bas (vu sur le PC le 13 décembre avec « Marquée » sur Aile Repliée).
+            // Carapace Tranchante, en combat : le nombre d'Entailles qu'elle va poser tout de suite, l'Armure de la carte comprise (22 décembre,
+            // bêta-testeur : « il est censé mettre une Entaille chaque 5 Armure mais il ne met pas » ; on la lisait comme un effet qui dure).
+            if (k != null && h != null)
+                for (int i = 0; i < c.Def.Effects.Count; i++)
+                {
+                    Fx fx = c.Def.Effects[i];
+                    if (fx.Op != Op.Mark || fx.Scale != Scale.Armor) continue;
+                    int own = c.Def.Effects.Take(i).Where(e => e.Op == Op.Armor && e.Sel == Sel.Self).Sum(e => k.Value(c, e)), div = Math.Max(1, fx.Div);
+                    int marks = k.Value(c, fx) + ((live ? h.Armor : 0) + own) * Math.Max(1, fx.Per) / div;
+                    s = s.Replace("1 Entaille sur la cible par " + div + " Armure que tu as", marks + (marks > 1 ? " Entailles" : " Entaille") + " sur la cible (1 par " + div + " Armure que tu as)");
+                }
             // En combat, la carte dit d'avance qui elle va soigner : « Ce sera Le Rat (+9). »
             if (k != null && h != null)
                 foreach (Fx fx in c.Def.Effects.Where(e => e.Op == Op.HealWoundedAny))
