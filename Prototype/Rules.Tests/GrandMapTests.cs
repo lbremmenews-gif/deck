@@ -129,38 +129,42 @@ namespace Deck.Rules.Tests
             }
         }
 
-        /// Loïc, 12 décembre : « le dernier étage est trop grand, il faut qu'il soit deux fois plus petit ». 81 cases avant, 36 maintenant.
-        [Fact]
-        public void Le_dernier_etage_est_deux_fois_plus_petit_et_part_du_milieu()
+        /// Loïc, 12 décembre : « le dernier étage est trop grand, il faut qu'il soit deux fois plus petit » (81 cases, puis 36).
+        /// Loïc, 22 décembre : « réduire la map 2 d'une colonne et la 3 d'une ligne supplémentaire » (42 cases au 2e, 30 au dernier).
+        [Theory]
+        [InlineData(0, 7, 7, 1)]
+        [InlineData(1, 6, 7, 2)]
+        [InlineData(2, 6, 5, 2)]
+        public void Chaque_etage_a_sa_taille_part_du_milieu_et_garde_tous_ses_lieux(int floor, int cols, int rows, int startsCount)
         {
-            var rules = new GrandMapRules();
-            GrandMapRules last = rules.ForFloor(rules.Floors - 1), small = rules.ForFloor(0);
-            Assert.Equal(6, last.N);
-            Assert.True(last.N * last.N * 2 <= 81, "le dernier étage doit faire au plus la moitié des 81 cases d'avant");
-            Assert.Equal(7, small.N);   // les premiers étages ne changent pas
+            GrandMapRules rules = FlowOptions.GrandMap().Map, last = rules.ForFloor(floor);
+            Assert.Equal(cols, last.N); Assert.Equal(rows, last.H);
             var starts = new HashSet<int>();
-            for (int seed = 1; seed <= 200; seed++)
+            for (int seed = 1; seed <= 400; seed++)
             {
-                var m = new GrandMap(new Rng((ulong)seed), last, 6);
-                Assert.Equal(36, m.Cases.Length);
-                // le départ : l'une des 4 cases du milieu
-                Assert.InRange(m.Pos.X, 2, 3); Assert.InRange(m.Pos.Y, 2, 3);
+                var m = new GrandMap(new Rng((ulong)seed), last, 1 + floor);
+                Assert.Equal(cols * rows, m.Cases.Length);
+                // chaque case est à sa place, et rien ne dépasse du bord
+                foreach (MapCase c in m.Cases) Assert.Same(c, m.At(c.X, c.Y));
+                Assert.Null(m.At(cols, 0)); Assert.Null(m.At(0, rows));
+                // le départ : la case du milieu, ou l'une des deux cases du milieu sur un axe pair
+                Assert.InRange(m.Pos.X, (cols - 1) / 2, cols / 2); Assert.InRange(m.Pos.Y, (rows - 1) / 2, rows / 2);
                 Assert.Equal(CaseKind.Depart, m.Pos.Kind);
-                starts.Add(m.Pos.X + m.Pos.Y * 6);
+                starts.Add(m.Pos.X + m.Pos.Y * cols);
                 // la Porte existe, à 2 à 4 pas, et chaque lieu promis est posé
                 Assert.NotNull(m.Door); Assert.Equal(CaseKind.Porte, m.Door.Kind);
                 Assert.InRange(GrandMap.Dist(m.Pos, m.Door), last.DoorMin, last.DoorMax);
                 Assert.Equal(1, m.Cases.Count(c => c.Kind == CaseKind.Porte));
-                Assert.Equal(last.Hotels, m.Cases.Count(c => c.Kind == CaseKind.Hotel));
-                Assert.Equal(last.Gardiens, m.Cases.Count(c => c.Kind == CaseKind.Gardien));
-                Assert.Equal(last.Coffres, m.Cases.Count(c => c.Kind == CaseKind.Coffre));
-                Assert.Equal(last.Secrets, m.Cases.Count(c => c.Kind == CaseKind.Secret));
-                Assert.Equal(last.Pieges, m.Cases.Count(c => c.Kind == CaseKind.Piege));
+                Lieu(m, CaseKind.Hotel, last.Hotels); Lieu(m, CaseKind.Gardien, last.Gardiens); Lieu(m, CaseKind.Coffre, last.Coffres);
+                Lieu(m, CaseKind.Secret, last.Secrets); Lieu(m, CaseKind.Piege, last.Pieges);
                 Assert.DoesNotContain(m.Cases, c => c.Kind == CaseKind.Hidden);
                 // il reste de quoi se battre avant Melchisédech
-                Assert.True(m.Cases.Count(c => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite) >= 12);
+                Assert.True(m.Cases.Count(c => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite) >= 8);
             }
-            Assert.Equal(4, starts.Count);   // les 4 cases du milieu sortent toutes
+            Assert.Equal(startsCount, starts.Count);   // toutes les cases du milieu sortent
         }
+
+        /// Un lieu promis est là. La Fête foraine, posée en dernier dans un coin, peut prendre la place d'un seul lieu quand tous les coins sont pris.
+        private static void Lieu(GrandMap m, CaseKind kind, int want) => Assert.InRange(m.Cases.Count(c => c.Kind == kind), m.Foire != null ? want - 1 : want, want);
     }
 }

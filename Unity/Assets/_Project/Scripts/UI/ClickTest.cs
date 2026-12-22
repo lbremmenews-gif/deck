@@ -1207,7 +1207,7 @@ namespace Deck.UI
         }
 
         // ------------------------------------------------------------------ lot V : la grande carte (refonte du 8 décembre)
-        // Le plateau de l'étage (5 x 5 cases, 7 x 7 au dernier), l'élection du Chef, la boule de voyance, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
+        // Le plateau de l'étage (7 x 7 cases, 6 x 7 au 2e, 6 x 5 au dernier), l'élection du Chef, la boule de voyance, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
 
         /// <summary>
         /// Lot H : un héros au membre robot (enlevé par l'ovni) et un héros au bras donné (Le Bras droit), forcés sur deux sièges, au premier
@@ -3671,7 +3671,7 @@ namespace Deck.UI
                 _c.SelectSeat(me);
             }
             else Debug.Log("[CLIC] lot V : pas de phase de marche pour le possédé (fin " + _c.Over + ", phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ")");
-            // 7. l'étage suivant, puis le dernier étage (deux fois plus petit depuis le 12 décembre : 6 sur 6) : des parties de robots jusqu'à y arriver
+            // 7. l'étage suivant, puis le dernier étage (réduits le 22 décembre : 6 colonnes sur 7 lignes, puis 6 sur 5) : des parties de robots jusqu'à y arriver
             {
                 bool second = false, final = false;
                 for (int seed = 31; seed < 43 && !(second && final); seed++)
@@ -3698,6 +3698,13 @@ namespace Deck.UI
                         Check(Screen.DebugGridFloorScenes >= scenes + 1 || Screen.DebugPassageFilms > films, "en arrivant au deuxième étage, sa pancarte passe devant, ou le film du passage (« " + Screen.DebugGridFloorLine + " », film « " + Screen.DebugPassageFilm + " »)");
                         if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_2_pancarte.png", false);
                         Check(Screen.DebugGridFloorNow == 2 && View(me).flow.grid.strokes.Count == 0, "l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : " + Screen.DebugGridFloorNow + ")");
+                        // le plateau qui n'est plus carré : 6 colonnes, 7 lignes, et la case de la table est bien sous le point que donne le plateau
+                        {
+                            var g2 = View(me).flow.grid; int r2 = CombatScreen.GridRows(g2);
+                            Check(g2.n == 6 && r2 == 7 && Screen.DebugGridCases == 42, "le deuxième étage a une colonne de moins : carte de " + g2.n + " x " + r2 + ", " + Screen.DebugGridCases + " cases dessinées");
+                            Vector2 left = Screen.DebugGridPoint(0f, 0f), right = Screen.DebugGridPoint(g2.n, r2);
+                            Check(Mathf.Abs((left.x + right.x) * 0.5f - (80f + CombatScreen.DebugGridSide * 0.5f)) < 1f, "le plateau du deuxième étage est centré dans sa page (de x " + left.x.ToString("0") + " à x " + right.x.ToString("0") + ")");
+                        }
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_2.png");
                     }
@@ -3709,12 +3716,12 @@ namespace Deck.UI
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                         float w0 = Time.realtimeSinceStartup;
                         while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 4f) yield return null;
-                        int ln = View(me).flow.grid.n;
+                        int ln = View(me).flow.grid.n, lr = CombatScreen.GridRows(View(me).flow.grid);
                         if (View(me).flow.grid.tribunalEveryFloor)
                             Check(!Screen.DebugGridStatus.Contains("tribunal"), "au dernier étage, plus de tribunal annoncé : derrière la Porte, Melchisédech (« " + Screen.DebugGridStatus + " »)");
-                        Check(ln == 6 && Screen.DebugGridCases == 36 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est deux fois plus petit : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
-                        // taille paire : la table part de l'une des 4 cases du milieu, et sa case est bien dessinée sur le plateau
-                        { var gv = View(me).flow.grid; int sx = gv.trail.Count > 0 ? gv.trail[0] % ln : -1, sy = gv.trail.Count > 0 ? gv.trail[0] / ln : -1; Check(sx >= 2 && sx <= 3 && sy >= 2 && sy <= 3, "le dernier étage part du milieu de la carte (case " + sx + ", " + sy + ")"); }
+                        Check(ln == 6 && lr == 5 && Screen.DebugGridCases == 30 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est le plus petit : carte de " + ln + " x " + lr + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
+                        // la table part du milieu (l'une des deux cases du milieu de la ligne du milieu), et sa case est bien dessinée sur le plateau
+                        { var gv = View(me).flow.grid; int sx = gv.trail.Count > 0 ? gv.trail[0] % ln : -1, sy = gv.trail.Count > 0 ? gv.trail[0] / ln : -1; Check(sx >= 2 && sx <= 3 && sy == 2, "le dernier étage part du milieu de la carte (case " + sx + ", " + sy + ")"); }
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_final.png");
                         Screen.DebugMap(true);
