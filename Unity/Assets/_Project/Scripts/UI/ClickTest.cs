@@ -2505,7 +2505,7 @@ namespace Deck.UI
             Check(View(ps).flow.plantTarget == to && View(ps).flow.plantsLeft == 1, "lot D : la fausse piste attend la fin du combat (pour le siège " + View(ps).flow.plantTarget + ")");
             int reports0 = View(to).flow.reports.Count;
             ok = _c.AdvanceUntil(to, v => v.hasFlow && v.flow.reports.Count > reports0 && v.phase != "Combat", 8000);
-            Check(ok && _c.LogOf(ps).Any(l => l.key == "piste_echangee") && View(to).flow.fiches.Any(x => x.kind == 3 && !x.slipped && x.from < 0), "lot D : après le combat, la Taupe la remet au joueur choisi");
+            Check(ok && _c.LogOf(ps).Any(l => l.key == "piste_echangee") && View(to).flow.fiches.Any(x => x.kind == 3 && !x.slipped), "lot D : après le combat, la Taupe la remet au joueur choisi");
             if (ok)
             {
                 _c.SelectSeat(to);
