@@ -10,8 +10,27 @@ Maquettes : `/mnt/project-files/evenements/les-19-lieux.png` (planche), `maquett
 
 | Mise en page | Événements |
 | --- | --- |
-| **objets** : le texte sur un support à droite (x 884 à 1742), les réponses à gauche | balance (deux plateaux), arc (un morceau / le pied de l'arc), champ (le manteau, le nid, le chapeau = bulletin en plus du possédé), offrande (le tronc / le manteau à l'enveloppe), pari (le ticket / la porte du combat), archives (le tiroir aux dossiers / les tiroirs du bas), casiers (le casier à enveloppe / le casier à malle), gamelle (le distributeur « Prenez un numéro » / la gamelle), onction (la fiole de gauche / la fiole de droite) |
+| **objets** : le texte sur l'enseigne du haut, les réponses en grandes cartes au centre (depuis le 22 décembre, voir plus bas) | balance (deux plateaux), arc (un morceau / le pied de l'arc), champ (le manteau, le nid, le chapeau = bulletin en plus du possédé), offrande (le tronc / le manteau à l'enveloppe), pari (le ticket / la porte du combat), archives (le tiroir aux dossiers / les tiroirs du bas), casiers (le casier à enveloppe / le casier à malle), gamelle (le distributeur « Prenez un numéro » / la gamelle), onction (la fiole de gauche / la fiole de droite) |
 | **heros** : vote où l'on désigne un joueur ; titre sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs entrent dans le lieu, la chose de l'événement est dessinée à gauche (x 40 à 470) | marteau, guichet, trou, garde, reliquaire, couronnement, serrure, enlevement, fez, fouille |
+
+## Les choix au centre (22 décembre)
+
+Demande de Loïc, 22 décembre 2026 : « mettre les choix des events au milieu de l'écran pas en bas en petit ».
+Les lieux **objets** ont changé de mise en page. Cette partie l'emporte sur ce qui est écrit plus bas (support à droite, étiquettes `tagX…`).
+
+- **En haut** : l'enseigne (x 500 à 1420, y 72 à 336), la même que pour un vote de joueurs : titre, récit, règle, bulletins.
+- **Au milieu** : une grande carte par réponse (centre y 610, 470 de haut), avec l'image de la chose dans le lieu, son nom et son effet. Toute la
+  carte se clique. Largeur selon le nombre de réponses : 2 = 470, 3 = 400, 4 = 350, 5 = 310, 6 = 266. Le bulletin en plus du possédé est une
+  carte noire, la dernière, visible de lui seul. Les signes des votants sont à cheval sur le haut, le tampon « TON CHOIX » au bas de l'image.
+- **En bas** : le ruban du vocal (960, 896), la ligne d'aide (1160, 962), le bouton du possédé (590, 978).
+- **Outil** (`scenekit.js`) : mesures dans `CHOIX` (les mêmes que `ChoiceSlot`, CombatScreen.Scenes.cs : changer les deux). `S.support(x, genre)` peint
+  l'enseigne. `scenes.js` photographie le lieu autour de chaque chose et écrit `Ui/scene_<id>_vue_<réponse>.jpg` (`vue` dans le JSON) ; une chose
+  couverte à plus du tiers par les cartes porte `cache` et n'est plus dessinée derrière. Cadres partagés : `Ui/scene_choix_2` à `_6`, et `_sombre_`.
+- **Comptes rendus** : le Christ et les lieux de la carte gardent leur feuille à droite, sur un second décor (`decorInfo`, `scene_<id>_info.jpg`).
+- **Pièces qui volent** : `SceneSignOver` redessine l'enseigne par-dessus les calques, pour qu'une flamme ou un papier ne passe pas sur le texte.
+- **Les Backrooms** : la feuille passe en haut, les trois portes au centre (x 620, 960, 1300), les consignes de micro à droite.
+- **Vérifier sans le PC** : `bash Docs/outils/verif-unity/verif.sh` relit tous les scripts Unity avec un vrai compilateur et de faux TextMeshPro.
+- Test au clic (lots L, R et Y) : il contrôle que chaque réponse a son image, qu'elle est à mi-hauteur et que la rangée est centrée.
 
 ## Les règles nouvelles des événements plats (10 déc. au soir)
 
@@ -41,7 +60,7 @@ Pas encore de lieu : les zones secrètes, la Carte au trésor (elles gardent le 
 ## Le code
 
 - `Unity/.../Scripts/UI/CombatScreen.Scenes.cs` : `SceneOf(id)` lit `Resources/Scenes/scene_<id>.json` (JsonUtility) ;
-  `DrawScene` (objets), `DesignateScene` (heros), `SceneLayers` (les calques animés et leurs bruits), `SceneTag` (l'étiquette d'une réponse).
+  `DrawScene` (objets), `DesignateScene` (heros), `SceneLayers` (les calques animés et leurs bruits), `ChoiceCard` (la carte d'une réponse).
 - Branchements : `DrawEventV2` (Screens.cs) essaie `DrawScene` juste après les Backrooms ; `DrawDesignateCards` (VoteCards.cs) remplace la page du vote
   par le lieu ; dans un lieu, la phrase de l'enseigne a 128 px de haut au lieu de 86 (`ClueTitle(..., bodyH)`) et le compte des bulletins descend à y 308.
   `Ambience.cs` : pas de bougie ni de poussière du livre sur un lieu.
@@ -52,7 +71,7 @@ Pas encore de lieu : les zones secrètes, la Carte au trésor (elles gardent le 
 
 - `layout` : `objets` ou `heros` ; `decor` : l'image de fond (`Resources/Decors/scene_<id>.png`).
 - `objets[]` : une réponse = `option` (index ; -9 = bulletin en plus du possédé), `sprite` (Resources/Ui), centre et taille `x y w h`,
-  l'étiquette `tagX tagY tagW tagH`, un balancement `bob bobT phase`, un bruit au survol `son`.
+  l'image de sa carte `vue`, `cache` si les cartes la couvrent, un balancement `bob bobT phase`, un bruit au survol `son`.
 - `calques[]` : une pièce qui bouge = `frames[]` (une image par étape, "" = rien), `durees[]` (secondes, en boucle), `sons[]` (le bruit au début de
   l'étape), `volume`, cadre `x y w h`, point fixe `px py`, rotation `rot rotT` (degrés), balancement `bob bobT bx`, respiration `alphaMin alphaT`,
   `phase`, `devant` (par-dessus les réponses). Un calque sans image et avec un bruit = un bruit qui revient de temps en temps.

@@ -10,14 +10,12 @@
    "y": 610,
    "w": 130,
    "h": 420,
-   "tagX": 715,
-   "tagY": 905,
-   "tagW": 300,
-   "tagH": 110,
+   "vue": "scene_photomaton_vue_0",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "clic"
+   "son": "clic",
+   "cache": true
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 687,
    "w": 160,
    "h": 150,
-   "tagX": 215,
-   "tagY": 960,
-   "tagW": 330,
-   "tagH": 110,
+   "vue": "scene_photomaton_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "or"
+   "son": "or",
+   "cache": false
   }
  ],
  "calques": [

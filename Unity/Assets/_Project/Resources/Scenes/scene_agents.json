@@ -10,14 +10,12 @@
    "y": 730,
    "w": 260,
    "h": 260,
-   "tagX": 230,
-   "tagY": 930,
-   "tagW": 330,
-   "tagH": 118,
+   "vue": "scene_agents_vue_0",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "clic"
+   "son": "clic",
+   "cache": false
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 770,
    "w": 300,
    "h": 180,
-   "tagX": 620,
-   "tagY": 930,
-   "tagW": 330,
-   "tagH": 118,
+   "vue": "scene_agents_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "clic"
+   "son": "clic",
+   "cache": true
   }
  ],
  "calques": [

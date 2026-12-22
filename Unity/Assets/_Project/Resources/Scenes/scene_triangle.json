@@ -10,14 +10,12 @@
    "y": 800,
    "w": 140,
    "h": 160,
-   "tagX": 150,
-   "tagY": 950,
-   "tagW": 270,
-   "tagH": 100,
+   "vue": "scene_triangle_vue_0",
    "bob": -6,
    "bobT": 2.4,
    "phase": 0,
-   "son": "splash"
+   "son": "splash",
+   "cache": false
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 730,
    "w": 140,
    "h": 160,
-   "tagX": 440,
-   "tagY": 950,
-   "tagW": 270,
-   "tagH": 100,
+   "vue": "scene_triangle_vue_1",
    "bob": -6,
    "bobT": 2.8,
    "phase": 1,
-   "son": "splash"
+   "son": "splash",
+   "cache": true
   },
   {
    "option": 2,
@@ -42,14 +38,12 @@
    "y": 800,
    "w": 140,
    "h": 160,
-   "tagX": 720,
-   "tagY": 950,
-   "tagW": 270,
-   "tagH": 100,
+   "vue": "scene_triangle_vue_2",
    "bob": -6,
    "bobT": 3.2,
    "phase": 2,
-   "son": "splash"
+   "son": "splash",
+   "cache": true
   }
  ],
  "calques": [

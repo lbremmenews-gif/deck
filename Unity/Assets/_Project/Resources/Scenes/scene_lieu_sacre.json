@@ -10,14 +10,12 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 130,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
+   "vue": "scene_lieu_sacre_vue_0",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume"
+   "son": "plume",
+   "cache": false
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 330,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
+   "vue": "scene_lieu_sacre_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume"
+   "son": "plume",
+   "cache": true
   },
   {
    "option": 2,
@@ -42,14 +38,12 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 530,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
+   "vue": "scene_lieu_sacre_vue_2",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume"
+   "son": "plume",
+   "cache": true
   },
   {
    "option": 3,
@@ -58,14 +52,12 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 730,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
+   "vue": "scene_lieu_sacre_vue_3",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume"
+   "son": "plume",
+   "cache": true
   }
  ],
  "calques": [
@@ -203,5 +195,6 @@
    "phase": 0,
    "devant": false
   }
- ]
+ ],
+ "decorInfo": "scene_lieu_sacre_info"
 }

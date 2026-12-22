@@ -7,7 +7,7 @@ window.SCENES.lieu_bras = S => {
   S.sansFiche();
   S.textes({
     name: 'Le Bras droit', mode: 'Public', vocal: false,
-    text: "Un billot, un linge propre. La table donne le bras de l'un des siens : il n'aura plus d'énergie un tour sur deux. En échange, une relique et 2 cartes améliorées pour chacun. On dit qu'un bras, ici, peut repousser.",
+    text: "Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et 2 cartes améliorées.",
     rules: "Vote à patte levée. Le bras d'un joueur, ou rien. À égalité, le Chef tranche.",
     options: [{ label: 'Le Rat', text: "Plus d'énergie un tour sur deux." }, { label: 'Le Crapaud', text: "Plus d'énergie un tour sur deux." }, { label: 'Le Hibou', text: "Plus d'énergie un tour sur deux." }, { label: 'Le Serpent', text: "Plus d'énergie un tour sur deux." }],
     // la case 9 : « Refuser » (le jeu la trouve par son nom)

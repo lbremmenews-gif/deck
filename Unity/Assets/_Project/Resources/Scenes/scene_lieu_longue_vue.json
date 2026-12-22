@@ -10,14 +10,12 @@
    "y": 670,
    "w": 360,
    "h": 460,
-   "tagX": 560,
-   "tagY": 950,
-   "tagW": 340,
-   "tagH": 110,
+   "vue": "scene_lieu_longue_vue_vue_0",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "verre"
+   "son": "verre",
+   "cache": true
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 800,
    "w": 260,
    "h": 200,
-   "tagX": 190,
-   "tagY": 950,
-   "tagW": 300,
-   "tagH": 110,
+   "vue": "scene_lieu_longue_vue_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "cles"
+   "son": "cles",
+   "cache": false
   }
  ],
  "calques": [
@@ -159,5 +155,6 @@
    "phase": 4,
    "devant": false
   }
- ]
+ ],
+ "decorInfo": "scene_lieu_longue_vue_info"
 }

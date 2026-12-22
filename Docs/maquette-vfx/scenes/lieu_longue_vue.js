@@ -8,7 +8,7 @@ window.SCENES.lieu_longue_vue = S => {
     name: 'La Longue-Vue', mode: 'Public', vocal: false,
     text: 'Une longue-vue de cuivre, vissée au bord du nuage. On peut y regarder une fois : chercher la Porte, ou fouiller la malle à ses pieds.',
     rules: 'Vote à patte levée. À égalité, le Chef tranche.',
-    options: [{ label: 'Regarder', text: 'un fait vrai sur la Porte, dit à tous' }, { label: 'Fouiller', text: 'un paquet de cartes pour chacun' }],
+    options: [{ label: 'Regarder', text: 'Un fait vrai sur la Porte, dit à tous' }, { label: 'Fouiller', text: 'Un paquet de cartes pour chacun' }],
   });
   S.layout('objets');
   S.decor((x, r) => {

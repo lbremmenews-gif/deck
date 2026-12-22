@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les lieux de la grande carte en plein écran, comme le Christ cosmique (Loïc, 10 décembre au soir, sur des captures du Péage, de l'Autel
     /// du Prêtre et du Pain rompu : « j'aime pas c'est pas beau, rend ça agréable à regarder », « change toutes ces interfaces »).
-    ///   - les lieux à vote (Péage, Sacre, Longue-Vue, Bras droit) : le lieu dessiné, les réponses sont des choses à cliquer dedans
+    ///   - les lieux à vote (Péage, Sacre, Longue-Vue, Bras droit) : le lieu dessiné, les réponses en grandes cartes au milieu
     ///     (DrawScene, comme un événement à patte levée) ; on peut changer d'avis tant que tout le monde n'a pas voté ;
     ///   - les comptes rendus (écran MapInfo : Autel du Prêtre, Pain rompu, Gardien, Nuit, Porte, Cloche…) : le lieu, et ce qui s'est passé
     ///     sur la feuille de droite, avec CONTINUER ;
@@ -79,10 +79,10 @@ namespace Deck.UI
                 case "peage":
                     if (index == 0) return (o, "Les anges attaquent : un combat ordinaire.");
                     if (index == 1) return (o, "Pas de combat, pas de cartes non plus.");
-                    // « Le fardeau pour Le Rat » : sur le sac, son nom suffit (ce que porte le sac est dit dans la règle)
-                    return (After(o, "pour "), "");
+                    // « Le fardeau pour Le Rat » : son nom en gros, ce que porte le sac dessous
+                    return (After(o, "pour "), "Porte le fardeau : " + F.ArcanaGame.TollCurses + " cartes mortes dans son jeu.");
                 case "sacre":
-                    return (o, "");
+                    return (o, "Porte la couronne.");
                 case "bras":
                     if (o.StartsWith("Refuser", StringComparison.Ordinal)) return (o, "Le billot reste propre. Personne ne gagne rien.");
                     return (After(o, "Le bras de "), "Il n'a plus d'énergie un tour sur deux.");
@@ -124,10 +124,16 @@ namespace Deck.UI
             }
             for (int i = 0; i < g.votes.Count; i++)
                 if (g.votes[i] >= 0) e.ballots.Add(new F.BallotV { player = i, option = slotOf(g.votes[i]) });
+            // une réponse qui désigne un joueur porte son écusson : les quatre sacs, les quatre manches et les quatre tabourets se ressemblent
+            _sceneHero = new Dictionary<int, string>();
+            int firstHero = g.placeId == "peage" ? 2 : g.placeId == "sacre" || g.placeId == "bras" ? 0 : -1;
+            if (firstHero >= 0)
+                foreach (var kv in send)
+                    if (kv.Key != 9 && kv.Value >= firstHero) _sceneHero[kv.Key] = ClassOf(f, kv.Value - firstHero);
             _sceneClick = FK.PlaceVote; _sceneSend = send; _sceneRevote = true;
             bool ok;
             try { ok = DrawScene(f, e); }
-            finally { _sceneClick = FK.VoteEvent; _sceneSend = null; _sceneRevote = false; }
+            finally { _sceneClick = FK.VoteEvent; _sceneSend = null; _sceneRevote = false; _sceneHero = null; }
             if (!ok) return false;
             DebugMapSceneId = id;
             DebugGridTitle = Caps(g.title);
@@ -139,7 +145,7 @@ namespace Deck.UI
         {
             if (!MapScenes.TryGetValue(g.title, out string id)) return false;
             SceneSpec s = SceneOf(id);
-            if (s == null || !SceneBack(_phase, s.decor)) return false;
+            if (s == null || !SceneBack(_phase, s.Info)) return false;
             DebugMapSceneId = id; DebugSceneOn = true; DebugSceneId = id; DebugSceneObjets = 0;
             DebugGridTitle = Caps(g.title);
             SceneLayers(s, false);
@@ -162,20 +168,7 @@ namespace Deck.UI
         /// <summary>Les pièces des réponses, posées sans étiquette ni clic (un compte rendu ou un avis). bob : elles se balancent encore.</summary>
         private void SceneStillPieces(Transform parent, SceneSpec s, bool bob)
         {
-            foreach (SceneObjet so in s.objets)
-            {
-                RectTransform holder = UiKit.Rect("Pièce " + so.option, parent);
-                Place(holder, so.x, so.y, so.w, so.h);
-                Image im = Img(holder, so.sprite, "Pièce " + so.option);
-                UiKit.Stretch(im.rectTransform);
-                im.raycastTarget = false;
-                if (im.sprite == null) { im.enabled = false; continue; }
-                if (bob && so.bob != 0f)
-                {
-                    RectTransform irt = im.rectTransform; SceneObjet sso = so;
-                    _mapAnim.Add((now, st) => { if (irt != null) irt.anchoredPosition = new Vector2(0f, -sso.bob * Mathf.Sin((now + sso.phase) * Mathf.PI * 2f / Mathf.Max(0.1f, sso.bobT))); });
-                }
-            }
+            foreach (SceneObjet so in s.objets) ScenePiece(parent, so, bob);
         }
 
         /// <summary>Les calques d'un lieu, immobiles (leur première image) : pour un avis, posé par-dessus l'écran du dessous.</summary>
@@ -206,7 +199,7 @@ namespace Deck.UI
             veil.color = new Color(0.114f, 0.102f, 0.137f, 1f);
             PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
             veil.raycastTarget = true;
-            if (!SceneBack(_noticeLayer, s.decor)) { UiKit.Clear(_noticeLayer); return false; }
+            if (!SceneBack(_noticeLayer, s.Info)) { UiKit.Clear(_noticeLayer); return false; }
             SceneStillLayers(_noticeLayer, s, false);
             SceneStillPieces(_noticeLayer, s, false);
             SceneStillLayers(_noticeLayer, s, true);

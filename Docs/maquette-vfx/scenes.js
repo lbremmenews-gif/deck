@@ -9,7 +9,9 @@
 // Les .meta des fichiers nouveaux sont copiés d'un voisin avec un nouvel identifiant ; un fichier déjà là garde le sien. Ré-export identique.
 //
 // Deux mises en page (voir CombatScreen.Scenes.cs) :
-//   « objets » : le texte s'écrit sur un support à droite (x 884 à 1742, y 150 à 986), les réponses sont des choses dans la moitié gauche ;
+//   « objets » : le texte s'écrit sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les réponses sont de grandes cartes au milieu de l'écran
+//                (CHOIX dans scenekit.js : centre y 610, 470 de haut), chacune avec une fenêtre qui montre sa chose dans le lieu
+//                (Ui/scene_<id>_vue_<réponse>.jpg) ; le vocal à (960, 896), la ligne d'aide à (1160, 962) (demande de Loïc du 22 décembre) ;
 //   « heros »  : vote où l'on désigne un joueur ; le titre se lit sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs
 //                se tiennent sur la bande du milieu (y 409 à 721, noms à y 751), la chose de l'événement est à gauche (x 40 à 470, y 290 à 1000),
 //                « Personne » à droite (x 1610 à 1840), le ruban du vocal à (960, 842), la ligne d'attente à y 962.
@@ -74,6 +76,8 @@ function readEvents() {
     if (fs.existsSync(old)) fs.unlinkSync(old);
     if (fs.existsSync(old + '.meta')) { if (fs.existsSync(dec + '.meta')) fs.unlinkSync(old + '.meta'); else fs.renameSync(old + '.meta', dec + '.meta'); }
     fs.writeFileSync(dec, Buffer.from(out.decor.split(',')[1], 'base64')); metaOf(DEC_META, dec);
+    if (out.decorInfo) { const inf = path.join(RES, 'Decors', 'scene_' + id + '_info.jpg'); fs.writeFileSync(inf, Buffer.from(out.decorInfo.split(',')[1], 'base64')); metaOf(DEC_META, inf); }
+    for (const k of Object.keys(out.vues)) { const f = path.join(RES, 'Ui', k + '.jpg'); fs.writeFileSync(f, Buffer.from(out.vues[k].split(',')[1], 'base64')); metaOf(UI_META, f); }
     for (const k of Object.keys(out.pieces)) { const f = path.join(RES, 'Ui', k + '.png'); fs.writeFileSync(f, Buffer.from(out.pieces[k].split(',')[1], 'base64')); metaOf(UI_META, f); }
     const js = path.join(RES, 'Scenes', 'scene_' + id + '.json'); fs.writeFileSync(js, JSON.stringify(out.spec, null, 1) + '\n'); metaOf(JSON_META, js);
     if (MOCKS && out.mock) { fs.mkdirSync(MOCKS, { recursive: true }); fs.writeFileSync(path.join(MOCKS, id + '.png'), Buffer.from(out.mock.split(',')[1], 'base64')); }

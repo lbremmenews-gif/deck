@@ -41,7 +41,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       };
       cor(1768, 330, 1908, 1002, 0); K.shape(x, r, [[1768, 1002], [1768, 330], [1908, 330], [1908, 1002]], null, 6);
       // les trois chambranles : les portes viennent se poser dedans, chacune sous sa flaque de lumière
-      [190, 450, 710].forEach(cx => { x.save(); x.globalAlpha = 0.35; x.filter = 'blur(10px)'; x.fillStyle = '#4a3408'; x.fillRect(cx - 118, 410, 250, 590); x.restore(); });
+      [620, 960, 1300].forEach(cx => { x.save(); x.globalAlpha = 0.35; x.filter = 'blur(10px)'; x.fillStyle = '#4a3408'; x.fillRect(cx - 132, 456, 280, 544); x.restore(); });   // les portes au milieu de l'écran (22 décembre)
       // le plafond : des dalles, et quatre néons. Son bord s'arrête à y 78 : la colonne des PV commence à y 90 (retour du PC, 10 décembre au soir :
       // le bord barrait le premier PV, x 180 à 230, y 90 à 108)
       P.forme(x, r, [[-10, -10], [1930, -10], [1930, 76], [-10, 76]], '#d9cdaa', '#f3e9cf', 7);
@@ -56,17 +56,20 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       [120, 600, 1080, 1800].forEach(cx => P.lueur(x, cx, 1040, 200, '255,240,170', 0.3, 0.16));
       // une plinthe, une prise
       P.forme(x, r, [[-10, 978], [1930, 976], [1930, 1004], [-10, 1004]], '#c99528', '#7a5a16', 4);
-      K.shape(x, r, [[836, 900], [868, 900], [868, 944], [836, 944]], CREAM, 4); K.blob(x, r, 846, 918, 3, 3, INK, 0); K.blob(x, r, 858, 918, 3, 3, INK, 0);
+      K.shape(x, r, [[226, 900], [258, 900], [258, 944], [226, 944]], CREAM, 4); K.blob(x, r, 236, 918, 3, 3, INK, 0); K.blob(x, r, 248, 918, 3, 3, INK, 0);
       // au feutre, sur le mur
-      x.save(); x.translate(690, 250); x.rotate(-0.03); text(x, 'TU ES DÉJÀ PASSÉ ICI', 0, 0, 27, INK); x.restore();
+      x.save(); x.translate(238, 560); x.rotate(-0.05); text(x, 'SI TU LIS ÇA,', 0, -20, 27, INK); text(x, 'TU ES DÉJÀ PASSÉ ICI', 0, 20, 27, INK); x.restore();
       // la lumière : chaque néon pose sa nappe sur le mur ; entre deux néons, le jaune tourne au brun
-      P.lumiere(x, { ombre: '#2a1c00', force: 0.5, flou: 46, feux: [{ x: 120, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 600, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 1080, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 1800, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 250, y: 190, r: 420, sy: 0.6, k: 0.85 }, { x: 1313, y: 560, r: 700, k: 0.6 }, { x: 450, y: 700, r: 560, k: 0.55 }],
+      P.lumiere(x, { ombre: '#2a1c00', force: 0.5, flou: 46, feux: [{ x: 120, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 600, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 1080, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 1800, y: 40, r: 240, sy: 0.4, k: 1, c: '255,250,220', a: 0.5 }, { x: 250, y: 190, r: 420, sy: 0.6, k: 0.85 }, { x: 960, y: 210, r: 620, sy: 0.6, k: 0.85 }, { x: 960, y: 700, r: 640, k: 0.6 }, { x: 1680, y: 230, r: 340, sy: 0.6, k: 0.7 }],
         formes: [c => [120, 600, 1080, 1800].forEach(cx => P.poly(c, [[cx - 100, 70], [cx + 100, 70], [cx + 380, 1100], [cx - 380, 1100]], 'rgba(255,255,255,0.6)'))] });
       [120, 600, 1080, 1800].forEach(cx => P.rayon(x, [[cx - 100, 70], [cx + 100, 70], [cx + 380, 1100], [cx - 380, 1100]], '255,244,170', 0.07, 40));
-      // la feuille scotchée au mur : le texte, la règle et le compte des bulletins s'y écrivent (x 920 à 1700 dans le jeu)
-      x.save(); x.globalAlpha = 0.4; x.filter = 'blur(10px)'; x.fillStyle = '#2a1c00'; x.fillRect(896, 166, 860, 834); x.restore();
-      { const g = x.createRadialGradient(1313, 480, 100, 1313, 568, 760); g.addColorStop(0, '#f6eed8'); g.addColorStop(1, '#e6d9b8'); K.shape(x, r, [[884, 150], [1742, 152], [1740, 986], [886, 984]], g, 6); }
-      [[884, 150, -0.7], [1742, 152, 0.7], [1740, 986, -0.7], [886, 984, 0.7]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-44, -15], [44, -15], [44, 15], [-44, 15]], '#d9cfae', 3); x.restore(); });
+      // la feuille scotchée au mur, en haut : le titre, le texte, la règle et le compte des bulletins (x 500 à 1420, y 72 à 336, comme l'enseigne des lieux)
+      const papier = (x0, y0, x1, y1, nu) => { x.save(); x.globalAlpha = 0.4; x.filter = 'blur(10px)'; x.fillStyle = '#2a1c00'; x.fillRect(x0 + 10, y0 + 14, x1 - x0, y1 - y0); x.restore();
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, g = x.createRadialGradient(cx, cy, 60, cx, cy, (x1 - x0) * 0.75); g.addColorStop(0, '#f6eed8'); g.addColorStop(1, '#e6d9b8'); K.shape(x, r, [[x0, y0], [x1, y0 + 2], [x1 - 2, y1 + 2], [x0 + 2, y1]], g, 6);
+        if (!nu) [[x0, y0, -0.7], [x1, y0 + 2, 0.7], [x1 - 2, y1 + 2, -0.7], [x0 + 2, y1, 0.7]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-36, -13], [36, -13], [36, 13], [-36, 13]], '#d9cfae', 3); x.restore(); }); };
+      papier(500, 72, 1420, 336);
+      // un petit papier à droite, sous le ruban et la consigne : la ligne d'aide
+      papier(1464, 284, 1886, 330, true);
       P.vignette(x, 0.5, 900, 560, 760, 1400, '30,20,0');
       P.matiere(x, { seed: 21, pigment: 0.3, grain: 0.6 });
     });
@@ -144,25 +147,24 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       const order = ['sortie', 'neon', 'entrouverte'], names = { neon: 'LA PORTE AU NÉON', entrouverte: 'LA PORTE ENTROUVERTE', sortie: 'LA PORTE SORTIE' };
       const flav = { neon: ['Le néon au-dessus grésille.', 'C\'est la seule lumière', 'qui tremble.'], entrouverte: ['Quelqu\'un l\'a laissée', 'comme ça.', 'Ou quelque chose.'], sortie: ['Un panneau vert.', 'La flèche montre le mur.'] };
       order.forEach((k, i) => {
-        const cx = 190 + i * 260; x.drawImage(doors[k], cx - 130, 292);
-        if (k === 'neon') { const n = neonAt(t); x.drawImage(n ? tubes.on : tubes.off, cx - 130, 292); if (n === 2) x.drawImage(spark, cx - 130 + 160, 292 + 56); }
-        if (k === 'entrouverte') { const e = eyeAt(t); if (e < 3) { x.save(); x.globalAlpha = eyeAlpha(t); x.drawImage(eyes[e], cx - 130 + 219 - 24, 292 + 380 - 20); x.restore(); } }
-        const tx = cx - (k === 'entrouverte' ? 22 : 0); const w = names[k].split(' ');
-        const ns = k === 'entrouverte' ? 17 : 19; text(x, w.slice(0, 2).join(' '), tx, 478, ns); text(x, w.slice(2).join(' '), tx, 502, ns);
-        flav[k].forEach((l, j) => text(x, l, tx, 548 + j * 22, 16, '#544b40', { italic: 1 }));
+        const cx = 960 + (i - 1) * 340, W = 290, H = 646, Y0 = 346, fx = W / 260, fy = H / 700; x.drawImage(doors[k], cx - W / 2, Y0, W, H);
+        if (k === 'neon') { const n = neonAt(t); x.drawImage(n ? tubes.on : tubes.off, cx - W / 2, Y0, W, 130 * fy); if (n === 2) x.drawImage(spark, cx - W / 2 + 160 * fx, Y0 + 56 * fy); }
+        if (k === 'entrouverte') { const e = eyeAt(t); if (e < 3) { x.save(); x.globalAlpha = eyeAlpha(t); x.drawImage(eyes[e], cx - W / 2 + 219 * fx - 24, Y0 + 380 * fy - 20); x.restore(); } }
+        const tx = cx - (k === 'entrouverte' ? 24 : 0); const w = names[k].split(' ');
+        const ns = k === 'entrouverte' ? 20 : 23; text(x, w.slice(0, 2).join(' '), tx, 512, ns); text(x, w.slice(2).join(' '), tx, 539, ns);
+        flav[k].forEach((l, j) => text(x, l, tx, 590 + j * 24, k === 'entrouverte' ? 16 : 18, '#544b40', { italic: 1 }));
       });
-      // le ruban
-      const r = K.rnd(9); K.shape(x, r, [[1075, 72], [1545, 72], [1525, 108], [1545, 145], [1075, 145], [1095, 108]], RED, 5);
-      text(x, 'MICROS COUPÉS', 1270, 109, 24, CREAM); text(x, '0:24', 1460, 109, 24, CREAM);
-      text(x, 'Les Backrooms', 1310, 196, 50, RED);
-      const wrap = (s, x0, y0, w, size, lh, color, opt) => { x.font = ((opt && opt.italic) ? 'italic ' : (opt && opt.plain) ? '' : 'bold ') + size + 'px Georgia, "DejaVu Serif", serif'; let line = '', y = y0; s.split(' ').forEach(word => { if (x.measureText(line + word).width > w) { x.fillStyle = color; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(line, x0, y); line = ''; y += lh; } line += word + ' '; }); x.fillStyle = color; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(line, x0, y); return y + lh; };
-      let y = wrap('Le sol a cédé sans bruit. De la moquette humide, du papier peint jaune, des néons qui bourdonnent, et la même pièce, encore, à perte de vue. Vous êtes passés à travers la page. Ici, le Lecteur ne lit plus, et personne ne vous entend. Chacun est seul devant trois portes.', 920, 250, 780, 22, 31, INK, { plain: 1 });
-      const top = y + 10; x.fillStyle = INK; x.fillRect(920, top, 780, 236); x.fillStyle = '#f1ead7'; x.fillRect(922, top + 2, 776, 232); x.fillStyle = RED; x.fillRect(922, top + 2, 6, 232);
-      text(x, 'L A   R È G L E', 942, top + 28, 19, RED, { align: 'left' });
-      wrap('COUPEZ VOS MICROS. Sans vous parler, chacun choisit une porte en secret. Les portes ne sont pas rangées dans le même ordre chez tout le monde. Ceux qui prennent la même porte se retrouvent et boivent l\'eau d\'amande : 5 PV par héros derrière cette porte (10 PV chacun à deux, 15 à trois, 20 à quatre). Celui qui est seul derrière sa porte se perd : pas d\'eau, et « Déjà-vu » pendant 3 combats. Sa première carte de chaque tour est jouée deux fois, et le premier coup qu\'il reçoit à chaque tour, il le reçoit deux fois.', 942, top + 48, 740, 17, 23, INK, { plain: 1 });
-      text(x, 'VOTE SECRET   ·   1 / 4', 1310, top + 276, 19, '#6f6559');
-      for (let i = 0; i < 4; i++) { K.shape(x, r, [[1226 + i * 44, top + 302], [1262 + i * 44, top + 302], [1262 + i * 44, top + 328], [1226 + i * 44, top + 328]], i < 1 ? CREAM : null, 3); }
-      text(x, 'Clique une porte. Personne ne voit laquelle.', 1310, top + 366, 20, '#6f6559', { italic: 1 });
+      const r = K.rnd(9); K.shape(x, r, [[1440, 135], [1910, 135], [1890, 171], [1910, 208], [1440, 208], [1460, 171]], RED, 5);
+      text(x, 'MICROS COUPÉS', 1635, 172, 24, CREAM); text(x, '0:24', 1825, 172, 24, CREAM);
+      K.shape(x, r, [[1455, 216], [1895, 216], [1895, 268], [1455, 268]], '#d23b24', 4); text(x, 'COUPEZ VOS MICROS', 1690, 243, 25, CREAM);
+      text(x, 'Les Backrooms', 960, 122, 56, INK);
+      const wrap = (s, y0, size, lh, color, opt) => { x.font = (opt ? 'italic ' : '') + size + 'px Georgia, "DejaVu Serif", serif'; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'top'; let line = '', y = y0; s.split(' ').forEach(word => { if (x.measureText(line + word).width > 872) { x.fillText(line.trim(), 960, y); line = ''; y += lh; } line += word + ' '; }); x.fillText(line.trim(), 960, y); return y + lh; };
+      let y = wrap('Moquette humide, papier peint jaune, néons. Au feutre : « SI TU LIS ÇA, TU ES DÉJÀ PASSÉ ICI. »', 158, 17, 21, '#6f6559', 1);
+      x.fillStyle = RED; x.fillRect(928, y + 5, 64, 3);
+      wrap("Chacun choisit une porte en secret (leur ordre change selon le joueur). Ceux qui se retrouvent boivent l'eau d'amande : 10 PV chacun à deux, 15 à trois, 20 à quatre. Celui qui reste seul garde « Déjà-vu » pendant 3 combats.", y + 13, 19, 23, INK);
+      text(x, 'Bulletins : 1 / 4', 910, 312, 20, '#6f6559');
+      for (let i = 0; i < 4; i++) K.shape(x, r, [[1062 + i * 30, 303], [1088 + i * 30, 303], [1088 + i * 30, 322], [1062 + i * 30, 322]], i < 1 ? CREAM : null, 2.5);
+      text(x, 'Clique une porte. Personne ne voit laquelle.', 1675, 308, 18, '#6f6559', { italic: 1 });
       // quand le néon cassé s'éteint, la pièce perd un peu de lumière
       if (neonAt(t) === 0) { x.fillStyle = 'rgba(20,18,5,0.14)'; x.fillRect(0, 0, 1920, 1080); }
     });

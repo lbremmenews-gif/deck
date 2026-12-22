@@ -10,14 +10,12 @@
    "y": 705,
    "w": 160,
    "h": 190,
-   "tagX": 190,
-   "tagY": 880,
-   "tagW": 320,
-   "tagH": 118,
+   "vue": "scene_casiers_vue_0",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "cles"
+   "son": "cles",
+   "cache": false
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 705,
    "w": 160,
    "h": 190,
-   "tagX": 710,
-   "tagY": 880,
-   "tagW": 320,
-   "tagH": 118,
+   "vue": "scene_casiers_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "cles"
+   "son": "cles",
+   "cache": true
   }
  ],
  "calques": [
