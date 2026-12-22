@@ -16,9 +16,10 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Personne_ne_peut_montrer_une_fiche_a_un_autre()
         {
-            ArcanaGame g = GridFlowTests.NewGame(5, softBlows: true);
+            // plusieurs parties : selon les cartes, une table de robots tombe parfois avant son premier tribunal
             var phases = new HashSet<FlowPhase>();
-            GridFlowTests.Play(g, 5, x => phases.Count >= 6 && phases.Contains(FlowPhase.Tribunal), x =>
+            for (ulong seed = 5; seed < 25 && !phases.Contains(FlowPhase.Tribunal); seed++)
+            GridFlowTests.Play(GridFlowTests.NewGame(seed, softBlows: true), seed, x => phases.Count >= 6 && phases.Contains(FlowPhase.Tribunal), x =>
             {
                 for (int p = 0; p < 4; p++)
                 {
