@@ -85,7 +85,7 @@ namespace Deck.Rules.Tests
         public void Aucune_carte_ne_s_ameliore_sans_etre_montree_pendant_des_parties_entieres()
         {
             var titles = new Dictionary<string, int>(); int ups = 0;
-            for (ulong seed = 700; seed < 716; seed++)
+            for (ulong seed = 700; seed < 724; seed++)
             {
                 ArcanaGame g = Table(seed, true);
                 var rng = new Rng(seed * 7919 + 1);
