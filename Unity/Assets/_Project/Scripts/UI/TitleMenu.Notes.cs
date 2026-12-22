@@ -39,6 +39,23 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
+            new Release("beta-11", "11", "Bêta 11 · 22 décembre", "hibou",
+                "Les choix des événements en grand, au centre.", "Chaque réponse a sa carte illustrée.",
+                new Section("COMBAT", "picto_epee",
+                    "Une carte améliorée se montre, avant et après.",
+                    "Une carte gagnée s'ajoute toujours au deck.",
+                    "Les anges ont moins de vie. Le Chien est calmé.",
+                    "Charité Aveugle soigne enfin, et dit qui.",
+                    "Carapace Tranchante dit combien d'Entailles."),
+                new Section("LE POSSÉDÉ", "picto_oeil",
+                    "La Taupe peut remettre une fausse piste.",
+                    "Plus de dépositions : le tribunal vote."),
+                new Section("LE VOYAGE", "picto_boule",
+                    "Les étages 2 et 3 sont plus petits.",
+                    "Backrooms : l'avis de couper son micro."),
+                new Section("CONFORT", "picto_etoile",
+                    "Rejouer ensemble sans refaire la table.",
+                    "On voit qui la table attend.")),
             new Release("beta-10", "10", "Bêta 10 · 21 décembre", "crapaud",
                 "Chaque victoire ouvre une page du Livre.", "De nouvelles cartes, reliques et événements.",
                 new Section("COMBAT", "picto_epee",
