@@ -661,6 +661,7 @@ namespace Deck.Rules.Flow
         // Les cartes qui viennent de changer dans les jeux (ArcanaGame.Changes.cs), avec une phrase sous le titre : l'écran montre les vraies cartes.
         public List<DeckChangeV> changes = new List<DeckChangeV>();
         public string sub = "";
+        public string place = "";                      // l'événement d'où viennent ces cartes : son décor se peint derrière
         public bool HasCard => votes.Count > 0 || tally.Count > 0 || focus >= 0 || gifts.Count > 0 || verdict.Length > 0;
     }
 
@@ -670,8 +671,9 @@ namespace Deck.Rules.Flow
     {
         public int player = -1;
         public bool gone;                  // la carte a quitté le jeu ; sinon elle est améliorée
+        public bool gained;                // la carte vient d'arriver dans le jeu (les cartes de L'Enlèvement)
         public CardV card = new CardV();   // la carte AVANT (upName, upText, upCost, upGain : après) ; id vide : rien n'a changé pour lui
-        public DeckChangeV Copy() => new DeckChangeV { player = player, gone = gone, card = card };
+        public DeckChangeV Copy() => new DeckChangeV { player = player, gone = gone, gained = gained, card = card };
     }
 
     /// Une vignette d'un avis : un dessin, une étiquette, un titre de quelques mots, une phrase courte.
@@ -997,6 +999,7 @@ namespace Deck.Rules.Flow
         public bool voiceChat;            // le vocal de groupe est ouvert pendant cette phase
         public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, revelation(_2) (duel du révélé), melchisedech(_2) (combat final), evenement, hotel, tribunal, fin_restes, fin_melchisedech
         public NoticeV notice = new NoticeV();
+        public List<NoticeV> upgrades = new List<NoticeV>();   // les derniers messages « cartes améliorées » (title, sub, changes) : chacun s'ouvre une fois, après le compte rendu
         public SecretV secret = new SecretV();
         public List<SeatV> seats = new List<SeatV>();
         public List<CardV> deck = new List<CardV>();

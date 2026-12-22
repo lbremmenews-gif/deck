@@ -1710,6 +1710,8 @@ namespace Deck.UI
             Debug.Log("[CLIC] lot E : avant l'événement, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase));
             // le Bagage refuse les événements : on avance d'abord jusqu'à une phase hors Bagage et hors combat
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            // et derrière elle, le message des cartes qui changent (Loïc, 22 décembre : « il faut que ça montre absolument les cartes »)
+            Screen.DebugDismissNotice(); CombatScreen.UpgradesForce = true; yield return null; yield return null;
             _c.Authority.Game.ForceEvent("enlevement");
             Debug.Log("[CLIC] lot E : après ForceEvent, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase));
             bool taken = _c.AdvanceUntil(me, v => v.hasFlow && v.flow != null && v.flow.seats.Any(s => s.robotLimb >= 0), 600);
@@ -1718,6 +1720,22 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(1.2f);
             Check(Screen.DebugAbductions > n1, "la scène part d'elle-même après le vote de l'Enlèvement (" + (Screen.DebugAbductions - n1) + " scène)");
             yield return new WaitForSecondsRealtime(5.5f);
+            // le compte rendu d'abord ; une fois lu, le message s'ouvre tout seul, et « suite » passe au suivant
+            for (int page = 0; page < 8; page++)
+            {
+                for (float w = 0f; Screen.DebugUpgradeTitle == "" && w < 4f; w += 0.2f)
+                {
+                    Screen.DebugCloseMemory();
+                    if (Screen.DebugNoticeOpen && Screen.DebugUpgradeTitle == "") Screen.DebugReadNotice();
+                    yield return new WaitForSecondsRealtime(0.2f);
+                }
+                if (Screen.DebugUpgradeTitle == "") { Check(page > 0, "après l'Enlèvement, le message des cartes s'ouvre tout seul (" + page + " messages lus, " + View(me).flow.upgrades.Count + " attendus)"); break; }
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugUpgradeTitle == "L'Enlèvement" && Screen.DebugChanges > 0, "message « " + Screen.DebugUpgradeTitle + " » : " + Screen.DebugChanges + " cartes montrées");
+                yield return Shot("../avis/unity_avis_enlevement_" + (page + 1) + ".png");
+                Screen.DebugReadNotice(); yield return new WaitForSecondsRealtime(0.2f);
+            }
+            CombatScreen.UpgradesForce = false; Screen.DebugDismissNotice();
             Settle();
         }
 

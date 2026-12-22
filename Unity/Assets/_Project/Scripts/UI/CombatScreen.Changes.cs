@@ -19,6 +19,54 @@ namespace Deck.UI
         /// <summary>Tests : le nombre de cartes montrées par le dernier avis de ce genre.</summary>
         public int DebugChanges;
 
+        // ------------------------------------------------------------------ les messages « cartes améliorées »
+
+        /// <summary>Les règles gardent les derniers messages (FlowView.upgrades) ; chacun s'ouvre une fois, l'un après l'autre, après le compte rendu.</summary>
+        private const int UpgradeIds = 1000000;
+        private readonly Dictionary<int, int> _upgradeSeen = new Dictionary<int, int>();
+        private float _upgradeClear = -1f;
+        /// <summary>Un essai « -deck-… » n'ouvre pas ces messages tout seul (ils couvriraient l'écran qu'il clique) ; UpgradesForce les ouvre.</summary>
+        public static bool UpgradesForce;
+        /// <summary>Tests : le titre du message « cartes améliorées » ouvert, vide sinon.</summary>
+        public string DebugUpgradeTitle => _noticeShownId >= UpgradeIds ? _upgradeTitle : "";
+        private string _upgradeTitle = "";
+        /// <summary>Tests : un avis ou un message est ouvert ; DebugReadNotice le lit, lui seul, comme un clic sur « suite ».</summary>
+        public bool DebugNoticeOpen => _noticeShownId >= 0 && NoticeOpen;
+        public void DebugReadNotice()
+        {
+            if (_v == null || _noticeShownId < 0) return;
+            if (_noticeShownId >= UpgradeIds) _upgradeSeen[_v.playerId] = _noticeShownId - UpgradeIds; else _noticeSeen[_v.playerId] = _noticeShownId;
+            ClearNotice();
+        }
+
+        private static int LastUpgrade(F.FlowView f) => f != null && f.upgrades != null && f.upgrades.Count > 0 ? f.upgrades[f.upgrades.Count - 1].id : 0;
+
+        /// <summary>À chaque image : dès que plus rien ne couvre l'écran depuis un petit moment, le message suivant s'ouvre.</summary>
+        private void TickUpgrades(float now)
+        {
+            if (_v == null || !_v.hasFlow || _v.flow == null || (TestArgs && !UpgradesForce)) return;
+            F.FlowView f = _v.flow;
+            int seat = _v.playerId;
+            // première vue de ce joueur (une partie reprise, un retour après coupure) : les anciens messages ne se rejouent pas
+            if (!_upgradeSeen.TryGetValue(seat, out int seen)) { _upgradeSeen[seat] = LastUpgrade(f); return; }
+            if (LastUpgrade(f) < seen) { _upgradeSeen[seat] = LastUpgrade(f); return; }   // nouvelle partie : les numéros repartent de zéro
+            if (LastUpgrade(f) == seen) return;
+            if (_v.over || _v.phase == "Combat" || ArrivalWaits(now) || DebugAbductionOpen || DebugSilencePopup) { _upgradeClear = -1f; return; }
+            if (_upgradeClear < 0f || _upgradeClear > now) { _upgradeClear = now; return; }
+            if (now - _upgradeClear < 0.35f) return;
+            F.NoticeV next = f.upgrades.FirstOrDefault(n => n.id > seen);
+            if (next == null) return;
+            _upgradeClear = -1f;
+            var shown = new F.NoticeV { id = UpgradeIds + next.id, title = next.title, place = next.place, sub = next.sub, changes = next.changes };
+            ClearNotice();
+            _noticeFlow = f;
+            if (!DrawDeckChanges(seat, shown)) { _upgradeSeen[seat] = next.id; return; }
+            _noticeShownId = shown.id;
+            _noticeShownSeat = seat;
+            _upgradeTitle = next.title;
+            if (!TestArgs) Sfx.Play("feuilles", 0.6f);
+        }
+
         /// <summary>L'avis avec les cartes qui viennent de changer ; faux s'il n'en a pas.</summary>
         private bool DrawDeckChanges(int seat, F.NoticeV n)
         {
@@ -31,7 +79,7 @@ namespace Deck.UI
                 : all.GroupBy(c => c.player).Select(g => g.Take(2).ToList()).ToList();
             bool two = cols.Any(c => c.Count > 1);
 
-            string place = MapScenes.TryGetValue(n.title ?? "", out string id) ? id : "";
+            string place = MapScenes.TryGetValue(n.title ?? "", out string id) ? id : n.place ?? "";
             ChangesBack(place);
             DebugNoticeSceneId = place;
             NoticeRibbon(n.title, two ? 78f : 150f);
@@ -110,6 +158,13 @@ namespace Deck.UI
                 RectTransform left = ChangeFace(c.card, false, cx, cy, cw);
                 left.gameObject.AddComponent<CanvasGroup>().alpha = 0.6f;
                 ChangeWord("Laissée dans la nuée.", cx, gy, gw, gainH, ink, UiKit.Ink);
+                return;
+            }
+            if (c.gained)
+            {
+                // une carte arrivée d'office dans le jeu (l'Enlèvement) : telle quelle
+                ChangeFace(c.card, false, cx, cy, cw);
+                ChangeWord(c.card.kind == "malediction" ? "Une carte morte." : "Nouvelle carte.", cx, gy, gw, gainH, ink, UiKit.Ink);
                 return;
             }
             RectTransform after = ChangeFace(c.card, true, cx, cy, cw);
