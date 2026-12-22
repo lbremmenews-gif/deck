@@ -11,6 +11,29 @@ namespace Deck.Rules.Tests
     [Collection("Robots de la carte")]
     public class FaussePisteTests
     {
+        /// Loïc, 22 décembre : « je t'avais dit d'enlever le truc de montrer des fiches ». L'ancienne intention (34) est refusée partout, aux loyaux
+        /// comme au possédé, et un carnet ne reçoit que ce que la Taupe y met.
+        [Fact]
+        public void Personne_ne_peut_montrer_une_fiche_a_un_autre()
+        {
+            ArcanaGame g = GridFlowTests.NewGame(5, softBlows: true);
+            var phases = new HashSet<FlowPhase>();
+            GridFlowTests.Play(g, 5, x => phases.Count >= 6 && phases.Contains(FlowPhase.Tribunal), x =>
+            {
+                for (int p = 0; p < 4; p++)
+                {
+                    if (x.ViewFor(p).fiches.Count == 0) continue;
+                    int to = (p + 1) % 4, before = x.ViewFor(to).fiches.Count;
+                    foreach (int trapped in new[] { -1, 1 })
+                        Assert.False(x.Apply(FlowIntent.Of(p, (IntentKind)34, 0, to, trapped)), "fiche montrée pendant " + x.Phase);
+                    Assert.Equal(before, x.ViewFor(to).fiches.Count);
+                    phases.Add(x.Phase);
+                }
+            });
+            Assert.Contains(FlowPhase.Tribunal, phases);
+            Assert.Null(FlowGlossary.Get("fiche_montree"));
+        }
+
         [Fact]
         public void Une_fois_par_etage_la_Taupe_remet_la_fausse_piste_a_la_place_de_la_vraie()
         {
@@ -25,7 +48,6 @@ namespace Deck.Rules.Tests
                 for (int step = 0; step < 30000 && g.Phase != FlowPhase.Over; step++)
                 {
                     int poss = g.Run.Possessed, host = g.Run.Possessions, floor = g.Grid.Floor;
-                    int[] shares = g.ViewFor(0).seats.OrderBy(x => x.player).Select(x => x.shares).ToArray();
                     int want = poss >= 0 ? g.ViewFor(poss).plantTarget : -1;
                     int reports = g.ViewFor(0).reports.Count == 0 ? 0 : g.ViewFor(0).reports.Max(r => r.number);
                     bool any = false;
@@ -34,7 +56,6 @@ namespace Deck.Rules.Tests
                     {
                         FlowIntent it = FlowBot.Act(g.ViewFor(p), rng);
                         if (it == null) continue;
-                        if ((IntentKind)it.kind == IntentKind.Share) shares = null;       // le compteur bouge pour une autre raison
                         if (g.Apply(it)) any = true;
                         if ((IntentKind)it.kind == IntentKind.Plant) { want = it.a; Assert.DoesNotContain(g.Drain(), e => e.vis == 0 && e.kind == "piste"); continue; }
                         said = g.Drain();
@@ -48,7 +69,6 @@ namespace Deck.Rules.Tests
                     Assert.NotNull(last);
                     Assert.Equal(0, pub.vis);
                     Assert.Contains("la Taupe a trouvé quelque chose", pub.text);          // la table lit la même phrase, vraie ou fausse
-                    if (shares != null) Assert.Equal(shares[last.Value.holder] + 1, g.ViewFor(0).seats.First(x => x.player == last.Value.holder).shares);
                     if (lastHolder >= 0) gaps.Add((last.Value.holder - lastHolder + 4) % 4);
                     lastHolder = last.Value.holder;
                     FlowEvent told = said.FirstOrDefault(e => e.key == "piste_echangee");

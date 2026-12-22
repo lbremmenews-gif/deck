@@ -206,7 +206,6 @@ namespace Deck.Rules.Flow
             if (soft > 0) { string t = bosses[0]; bosses[0] = bosses[soft]; bosses[soft] = t; }
             _gBosses = bosses;
             _gBrasFloor = k.BrasOneIn <= 0 ? -1 : k.BrasOneIn == 1 ? 0 : Rng.Next(k.BrasOneIn) == 0 ? Rng.Next(Math.Max(1, k.Floors - 1)) : -1;
-            RefillShares();
             ResetChapterTally();
             _fights = 0;
             Say("carte", "Le Paradis a " + k.Floors + " étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
@@ -1383,9 +1382,6 @@ namespace Deck.Rules.Flow
                         if (!route && p < g.votes.Count && g.votes[p] != -2) return null;
                         FlowIntent lie = FlowBot.PlantLie(v);
                         if (lie != null) return lie;
-                        // montrer une fiche (le possédé : piégée) dès qu'on en a le droit
-                        FlowIntent show = FlowBot.ShowFiche(v, g.totalSteps);
-                        if (show != null) return show;
                         // « Je conteste ! » : un loyal conteste un Chef pris à mentir, et de temps en temps au flair (une fois par étage pour toute la table)
                         if (g.canContest && !v.possessed && (Liar(g, g.chief) || (g.totalSteps * 7 + p * 13 + g.floor * 5) % ContestFlair == 0))
                             return FlowIntent.Of(p, IntentKind.Contest);

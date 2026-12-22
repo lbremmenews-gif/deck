@@ -110,8 +110,6 @@ namespace Deck.Rules.Flow
             // ----- « Le Chef tranche », « Je conteste ! », « L'enveloppe » (13 décembre au soir, ArcanaGame.Tranche.cs et ArcanaGame.Envelope.cs) -----
             Add(l, "je_conteste", "Je conteste !", "Une fois par étage : la boule s'affiche pour tous. Si le Chef a menti, il perd sa place ; sinon, celui qui conteste perd " + ContestHurtGloss + " PV.", "Je conteste !|« Je conteste ! »");
             Add(l, "enveloppe", "L'enveloppe", "Au Carole Hotel, glisse des pièces sous la porte d'un autre. La table saura qui a reçu combien, jamais de qui.", "enveloppe|enveloppes");
-            // ----- La fiche piégée (19 décembre, ArcanaGame.Inquiry.cs) -----
-            Add(l, "fiche_montree", "Montrer une fiche", "Chaque piste de la Taupe te permet de montrer une fiche à un joueur, lui seul. Méfiance : celle du possédé peut être piégée, et rien ne la distingue d'une vraie.", "montrer une fiche|fiche montrée|fiche piégée|fiches piégées");
             return l;
         }
 

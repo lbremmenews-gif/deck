@@ -83,7 +83,7 @@ namespace Deck.Rules.Flow
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
         Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
         Plant = 33,       // possédé seulement, à tout moment, une fois par étage : à la fin du combat, la Taupe remettra une fausse piste au joueur a, à la place de la vraie (voir plantsLeft, plantTarget)
-        Share = 34,       // à tout moment : je montre ma fiche n° a au joueur b (il en reçoit la copie ; les autres n'en savent rien). Il faut seat.shares > 0 : une au départ, une de plus à chaque piste que la Taupe me glisse après un combat. c = 1, possédé seulement : la copie est piégée, elle dit fiche.trap
+        // 34 : libre (« montrer une fiche à un joueur », retiré à la demande de Loïc le 22 décembre)
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
         Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
@@ -286,7 +286,6 @@ namespace Deck.Rules.Flow
         public int dejaVu;         // Les Backrooms : combats pendant lesquels il a encore « Déjà-vu » (0 : rien). Visible de tous.
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
         public bool bicorne;       // Chef à vie : il a acheté la place à Napoléon et porte son bicorne (visible de tous, jusqu'à la fin de la partie)
-        public int shares;         // fiches qu'il peut encore montrer à un autre joueur (public) : une au départ, une de plus à chaque piste de la Taupe
         public bool chief;         // le Chef élu au dernier Conseil : il tranche les égalités des votes à patte levée (public)
         public bool watched;       // sous surveillance jusqu'au prochain Conseil : en combat, toute la table voit sa main (public)
         public int pin = -1;       // le joueur qu'il soupçonne à voix haute (-1 : personne) ; public
@@ -778,7 +777,7 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class FicheV
     {
-        public int index;                 // sa place dans mon carnet (pour la montrer)
+        public int index;                 // sa place dans mon carnet
         public int night;
         public int kind;
         public int a = -1;
@@ -788,12 +787,7 @@ namespace Deck.Rules.Flow
         public string text = "";
         public List<int> cleared = new List<int>();   // Flair seulement : les joueurs que sa réponse écarte. Vide pour une piste : au joueur de le lire dans le procès-verbal.
         public bool slipped;              // trouvée sous ma porte, sans annonce : elle vient de la Taupe, et dit vrai.
-        public int from = -1;             // le joueur qui me l'a montrée (copie exacte de sa fiche), -1 si elle est à moi
         public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat dit vrai, sauf si le possédé l'a échangée (une fois par étage).
-        public string trap = "";          // possédé seulement, sur ses pistes : ce que dira la version piégée s'il la montre (Share avec c = 1). Vide : rien à falsifier.
-        public int trapFight;             // le n° du combat dont parle la version piégée (0 si trap est vide)
-        public List<int> shownTo = new List<int>();       // dans mon carnet : les joueurs à qui j'ai déjà montré cette fiche (la leur remontrer est refusé)
-        public List<int> trapShownTo = new List<int>();   // possédé seulement : ceux à qui j'ai montré sa version piégée
     }
 
     /// Une ligne du tableau d'enquête : ce que la table dit d'un joueur (épingles) et ce que mon carnet en dit.

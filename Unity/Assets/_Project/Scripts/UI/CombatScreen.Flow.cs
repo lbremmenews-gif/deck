@@ -129,7 +129,7 @@ namespace Deck.UI
             DrawAbduction(f, newLines, v.playerId);
             DrawTrophy(f, newLines, v.playerId); // le possédé révélé vient d'être vaincu : le trophée (CombatScreen.Trophy.cs)
             DrawOmen(newLines);
-            DrawShares(v, newLines);
+            WatchCarnet(v, newLines);
             DrawGridStep(v, f);
             DoorFilmWatch(v, f, newLines); // la Porte de l'étage vient de changer de place : son film (CombatScreen.Films.cs)
             RefreshStrokes();
@@ -1317,7 +1317,7 @@ namespace Deck.UI
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             if (_v != null && _v.phase != "Combat") Juice.ClearChains(); // aucun « ×N / dégâts » ne survit au combat, même animé en retard
             TickFez(now);
-            TickShares();
+            TickCarnetBadge();
             TickPencil();
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);
             if (_vocalT != null)
