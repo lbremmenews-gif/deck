@@ -328,7 +328,7 @@ namespace Deck.Rules.Arcana
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), PrintedCost = c.Def.CostX ? CostOf(h, c) : PrintedCost(c), CostWhy = CostNote(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c), ShadowFull = ArcanaText.ShadowDescribe(this, h, c),
                         TextBase = Grown(ArcanaText.Describe(this, h, c, false), ArcanaText.Describe(this, h, c)), ShadowBase = Grown(ArcanaText.ShadowDescribe(this, h, c, false), ArcanaText.ShadowDescribe(this, h, c)),
-                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = c.Def.Aim,
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = AimOf(h, c),
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
@@ -605,9 +605,9 @@ namespace Deck.Rules.Arcana
                 Fx fx = c.Def.Effects[i];
                 if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
                 if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
-                bool all = fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe);
+                bool all = ArcanaCombat.ShadowHitsAll(h, fx);
                 string ph = System.Text.RegularExpressions.Regex.Escape("{" + i + "}");
-                string dmg = "{" + i + "} dégâts à " + (all ? "TOUS les anges" : "un ange");
+                string dmg = "{" + i + "} dégâts à " + (all ? "TOUS les anges" : k.AimOf(h, c) == Aim.Enemy ? "un ange" : "l'ange le plus faible");
                 // « Un héros gagne {0} Armure », « TOUS les héros gagnent {0} Armure », « Un héros récupère {0} PV » : le sujet part avec
                 string before = s;
                 s = System.Text.RegularExpressions.Regex.Replace(s,
@@ -623,6 +623,10 @@ namespace Deck.Rules.Arcana
                 turned.Add(i);
             }
             if (turned.Count == 0) return null;
+            // Le héros choisi n'est plus nommé par la phrase réécrite : la suite le nomme, sinon « il » désignerait l'ange
+            if (c.Def.Aim == Aim.Other && k.AimOf(h, c) == Aim.Other)
+                s = s.Replace(". Ce tour, il encaisse", ". Ce tour, l'allié choisi encaisse").Replace("l'ange le plus faible et devient", "l'ange le plus faible. L'allié choisi devient")
+                    .Replace("à la place de cet allié", "à la place de l'allié choisi");
             for (int i = 0; i < c.Def.Effects.Count; i++)
             {
                 Fx fx = c.Def.Effects[i];
@@ -649,8 +653,8 @@ namespace Deck.Rules.Arcana
             {
                 if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
                 if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
-                bool all = fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe);
-                parts.Add(k.ShadowAmount(k.Value(c, fx) + k.ShownScale(h, c, fx)) + " dégâts " + (all ? "à tous les anges" : "à un ange"));
+                bool all = ArcanaCombat.ShadowHitsAll(h, fx);
+                parts.Add(k.ShadowAmount(k.Value(c, fx) + k.ShownScale(h, c, fx)) + " dégâts " + (all ? "à tous les anges" : k.AimOf(h, c) == Aim.Enemy ? "à un ange" : "à l'ange le plus faible"));
             }
             return parts.Count == 0 ? null : "En Ombre : " + string.Join(", puis ", parts) + ".";
         }

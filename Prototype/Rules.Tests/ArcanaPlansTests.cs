@@ -206,10 +206,11 @@ namespace Deck.Rules.Tests
             h.Energy = 5;
             k.Play(0, Give(k, 0, "eclipse"), f.Id);
             Assert.True(h.Shadow);
-            // Aile Repliée en Ombre : 5 Armure deviennent 7 dégâts (150 %) sur l'ange le plus faible, et l'allié ne gagne rien.
+            // Aile Repliée en Ombre : 5 Armure deviennent 7 dégâts (150 %) sur l'ange visé, et l'allié ne gagne rien.
             FoeUnit weak = k.WeakestFoe();
             int hp = weak.Hp, armor = rat.Armor;
-            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            Assert.False(k.CanPlay(0, Give(k, 0, "aile_repliee"), rat.Id));
+            Assert.True(k.Play(0, h.Hand.Count - 1, weak.Id));
             Assert.Equal(hp - 7, weak.Hp);
             Assert.Equal(armor, rat.Armor);
             Assert.True(k.ViewFor(1).Heroes[0].Shadow);
@@ -272,8 +273,8 @@ namespace Deck.Rules.Tests
             EndAll(k);
             Assert.True(h.Shadow);
             h.Energy = 5;
-            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
-            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            k.Play(0, Give(k, 0, "aile_repliee"), First(k).Id);
+            k.Play(0, Give(k, 0, "aile_repliee"), First(k).Id);
             Assert.Equal(2, h.ShadowPlays);
             int before = rat.Armor;
             // Aube est la troisième carte jouée en Ombre : 3 cartes, 2 Armure chacune pour chaque héros, puis 6 Armure sur l'allié visé.
@@ -314,7 +315,7 @@ namespace Deck.Rules.Tests
             h.Energy = 6;
             k.Play(0, Give(k, 0, "penombre"));
             int e = h.Energy;
-            k.Play(0, Give(k, 0, "clair_obscur"));
+            k.Play(0, Give(k, 0, "clair_obscur"), First(k).Id);
             Assert.Equal(e - 1 + 1, h.Energy);
             e = h.Energy;
             k.Play(0, Give(k, 0, "clair_obscur"));
