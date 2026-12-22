@@ -555,6 +555,9 @@ namespace Deck.Rules.Arcana
         public string FezMovedLine = "Le chapeau est resté. Ce qu'il y a dessous a changé.";
         /// Quand un ange meurt, ses Présages sautent sur l'ange vivant le plus marqué.
         public bool MarksJumpOnDeath = true;
+        /// La Brûlure, elle, s'éteint avec l'ange qui la porte (Loïc, 22 décembre : « quand on tue un monstre avec la brûlure, elle se propage,
+        /// c'est pas normal »).
+        public bool BurnJumpsOnDeath = false;
         /// Un ange ordinaire qui « efface les Présages » n'en efface que cette part (les boss effacent tout).
         public int PurgePercent = 50;
         public int UpgradePercent = 40;

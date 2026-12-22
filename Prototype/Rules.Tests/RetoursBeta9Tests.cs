@@ -430,5 +430,28 @@ namespace Deck.Rules.Tests
             Assert.Equal(300, k.Foes[0].Hp);
             Assert.True(k.Foes[1].Hp < 200);
         }
+
+        // ---------------------------------------------------------------- Loïc, 22 décembre : « quand on tue un monstre avec la brûlure, elle se propage, c'est pas normal »
+
+        /// L'ange meurt d'un coup, ou de sa Brûlure à la fin du tour : son voisin n'en reçoit rien. Les autres Marques passent toujours.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void La_Brulure_s_eteint_avec_l_ange_qui_la_porte(bool burned)
+        {
+            ArcanaCombat k = Fight();
+            FoeUnit a = k.Foes[0], b = k.Foes[1];
+            foreach (FoeUnit f in k.Foes) f.Intent = new Move { Op = MoveOp.Armor, Amount = 0 };
+            a.Hp = 3; a.Marks[(int)Suit.Baton] = 9; a.Marks[(int)Suit.Denier] = burned ? 0 : 2;
+            b.Hp = b.MaxHp = 300;
+            int log = k.Log.Count;
+            if (burned) for (int i = 0; i < 4; i++) k.EndTurn(i);
+            else Assert.True(k.Play(3, Give(k, 3, "fouet_de_peau"), a.Id));
+            Assert.False(a.Alive);
+            Assert.Equal(0, b.Marks[(int)Suit.Baton]);
+            Assert.Equal(300, b.Hp);
+            Assert.Equal(burned ? 0 : 2, b.Marks[(int)Suit.Denier]);
+            Assert.Equal(burned ? 0 : 1, k.Log.Skip(log).Count(e => e.Vfx == "saut"));
+        }
     }
 }
