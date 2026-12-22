@@ -445,7 +445,7 @@ namespace Deck.UI
                 || (stampReward && Time.realtimeSinceStartup - _stampRewardAt < 0.8f);
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new GreyboxUI.SeatBarInfo();
-            if (seatChanged) { CancelAim(); ClosePopup(); }
+            if (seatChanged) { CancelAim(); if (_fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); } ClosePopup(); }
             // les cartes qui vont recevoir un coup dans ce lot : leur vie ne bouge qu'à l'impact (UpdateUnit, LandHit), y compris dans la colonne des autres
             _holdHp.Clear();
             if (animate && !seatChanged && newLines != null && view != null && view.phase == "Combat" && !view.over)
@@ -456,7 +456,7 @@ namespace Deck.UI
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             Narrator.Bottom = view != null && !combat;
-            if (!combat && _fioleAim >= 0) { _fioleAim = -1; ShowFiolePrompt(null); }
+            if (!combat && _fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); }
             if (combat) _fioleMenu = -1;
             if (animate && !seatChanged && newLines != null && newLines.Any(l => l.kind == "main" && l.key == "main_s_abat")) HandFall(view?.flow);
             bool fed = false;
@@ -1683,7 +1683,7 @@ namespace Deck.UI
             bool cancel = !sim && mouse != null && mouse.rightButton.wasPressedThisFrame; // Échap est géré par EscapeKey (menu)
             Vector2 m = MouseMock();
             if (HandleKeys(sim)) return;   // le clavier : 1 à 0 pour une carte, E pour finir le tour (CombatScreen.Keys.cs)
-            if (_fioleAim >= 0) { HandleFioleAim(down, cancel, m); return; }
+            if (_fioleAim >= 0) { HandleFioleAim(down, held, cancel, sim, m); return; }
 
             if (_popupOpen) { if (cancel) ClosePopup(); return; }
 
@@ -1763,6 +1763,7 @@ namespace Deck.UI
 
         private ICollection<int> AimTargets()
         {
+            if (_fioleAim >= 0) return FioleTargets();
             if (_aimCard != null) return _aimCard.data.validTargets;
             if (_aimPower >= 0)
             {
@@ -1890,11 +1891,11 @@ namespace Deck.UI
 
         private readonly List<Image> _aimDots = new List<Image>();
         private Image _aimHead;
-        private const int AimDotCount = 16;
+        private const int AimDotCount = 16, AimDotMax = 30; // une carte ; la flèche d'une fiole, qui traverse l'écran
 
         private void BuildAim()
         {
-            for (int i = 0; i < AimDotCount; i++)
+            for (int i = 0; i < AimDotMax; i++)
             {
                 Image d = Img(_aim, "visee_point", "Point de visée");
                 if (d.sprite == null) d.color = UiKit.Red;
@@ -1919,24 +1920,33 @@ namespace Deck.UI
 
         private void UpdateAim(float now)
         {
+            if (_fioleAim >= 0) { DrawFioleArrow(now); return; }
             bool on = _aimCard != null || _aimPower >= 0;
-            if (!on)
-            {
-                foreach (Image d in _aimDots) d.gameObject.SetActive(false);
-                _aimHead.gameObject.SetActive(false);
-                return;
-            }
+            if (!on) { HideAimArrow(); return; }
             Vector2 s = AimStart();
             Vector2 e = MouseMock();
             if (_aimHover >= 0 && _unitsById.TryGetValue(_aimHover, out UnitW tu)) e = Vector2.Lerp(e, tu.center, 0.35f);
             Vector2 c = new Vector2(s.x + (e.x - s.x) * 0.15f, Mathf.Min(s.y, e.y) - 140f);
+            DrawAimArrow(s, c, e, AimDotCount, now);
+        }
+
+        private void HideAimArrow()
+        {
+            foreach (Image d in _aimDots) d.gameObject.SetActive(false);
+            _aimHead.gameObject.SetActive(false);
+        }
+
+        /// <summary>La flèche de visée : des points qui avancent le long de la courbe, puis la pointe.</summary>
+        private void DrawAimArrow(Vector2 s, Vector2 c, Vector2 e, int dots, float now)
+        {
             float march = (Step(now) * 1.5f) % 1f;
-            for (int i = 0; i < AimDotCount; i++)
+            for (int i = 0; i < _aimDots.Count; i++)
             {
-                float t = (i + march) / (AimDotCount + 0.8f);
-                Vector2 p = Bez(s, c, e, t);
                 Image d = _aimDots[i];
-                d.gameObject.SetActive(true);
+                d.gameObject.SetActive(i < dots);
+                if (i >= dots) continue;
+                float t = (i + march) / (dots + 0.8f);
+                Vector2 p = Bez(s, c, e, t);
                 float size = Mathf.Lerp(12f, 30f, t);
                 Place(d.rectTransform, p.x, p.y, size, size);
             }
@@ -2752,7 +2762,7 @@ namespace Deck.UI
                 uw.bubble.anchoredPosition = new Vector2(0f, uw.h * 0.5f + 56f + bob);
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
-            bool aimTarget = (_aimCard != null || _aimPower >= 0) && AimTargets().Contains(uw.id);
+            bool aimTarget = (_aimCard != null || _aimPower >= 0 || _fioleAim >= 0) && AimTargets().Contains(uw.id);
             bool showGlow = uw.mine || aimTarget || uw.halo > 0.01f;
             if (uw.glow.gameObject.activeSelf != showGlow) uw.glow.gameObject.SetActive(showGlow);
             if (showGlow)

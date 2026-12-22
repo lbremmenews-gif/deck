@@ -368,7 +368,7 @@ namespace Deck.UI
             // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
             if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair))
             {
-                if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _othersSig = "grille"; }
+                if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _otherRows.Clear(); _othersSig = "grille"; }
                 return;
             }
             var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive, int en, F.SeatV seat)>();
@@ -409,11 +409,13 @@ namespace Deck.UI
             _othersSig = sig;
             UiKit.Clear(_others);
             _otherLife.Clear();
+            _otherRows.Clear();
             OthersVeil(rows.Select(q => (q.hand, q.en, q.seat)).ToList());
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
                 float y = 100f + i * (rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0) ? 66f : 50f);
+                _otherRows.Add((r.seat.player, new Rect(8f, y - 24f, 372f, 48f))); // une fiole peut se tendre à sa ligne (CombatScreen.FioleArrow.cs)
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);

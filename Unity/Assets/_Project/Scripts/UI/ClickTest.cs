@@ -686,6 +686,11 @@ namespace Deck.UI
                     if (fv.aim != 0)
                     {
                         Check(Screen.DebugFioleAiming, "clic sur une fiole à cible : le choix de la cible s'ouvre");
+                        Check(Screen.DebugFioleArrow, "la souris encore sur la fiole, une flèche en sort déjà (pointe à " + Screen.DebugFioleArrowTip + ")");
+                        yield return Shot("../fioles/unity_fiole_fleche_depart.png");
+                        yield return Move(Screen.DebugUnitCenter(tgt)); yield return new WaitForSecondsRealtime(0.4f);
+                        Check(Screen.DebugFioleArrowTarget == tgt && (Screen.DebugFioleArrowTip - Screen.DebugUnitCenter(tgt)).magnitude < 90f,
+                            "la flèche s'accroche à la cible survolée (unité " + Screen.DebugFioleArrowTarget + ", pointe à " + Screen.DebugFioleArrowTip + ", « " + Screen.DebugFiolePromptNow + " »)");
                         yield return Shot("../fioles/unity_fiole_cible.png");
                         yield return Click(Screen.DebugUnitCenter(tgt));
                     }
@@ -6314,6 +6319,27 @@ namespace Deck.UI
             }
             else Check(false, "lot FI : l'étiquette désigne une de mes fioles (« " + noteId + " »)");
             hero.Hp = hero.MaxHp; // pour que les robots gagnent le combat
+
+            // 3 bis. la flèche (23 déc.) : on tire une fiole dans le vide, elle revient ; tirée jusqu'à un héros, il la boit
+            Screen.DebugHoldFioleNote = true;
+            if (k.Catalog.Fioles.TryGetValue("eau_benite", out Deck.Rules.Arcana.Fiole eau))
+            {
+                var rest = hero.Fioles.ToList();
+                hero.Fioles.Clear(); hero.Fioles.Add(eau);
+                _c.SelectSeat(me);
+                for (float w = 0f; !(Screen.DebugHangCount == 1 && Screen.DebugRackLanded) && w < 4f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Vector2 fa = Screen.DebugFiolePos(0), hc = Screen.DebugUnitCenter(heroId), none = new Vector2(1000f, 760f);
+                yield return Drag(new List<Vector2> { fa, Vector2.Lerp(fa, none, 0.3f), Vector2.Lerp(fa, none, 0.7f), none });
+                Check(!Screen.DebugFioleAiming && myCount() == 1, "lot FI : une fiole tirée dans le vide revient à sa ficelle (" + myCount() + " fiole)");
+                yield return Drag(new List<Vector2> { fa, Vector2.Lerp(fa, hc, 0.3f), Vector2.Lerp(fa, hc, 0.7f), hc, hc });
+                for (float w = 0f; myCount() == 1 && w < 3f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                Check(!Screen.DebugFioleAiming && myCount() == 0, "lot FI : une fiole tirée jusqu'à mon héros est bue (" + myCount() + " fiole)");
+                hero.Fioles.AddRange(rest);
+                _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(1f);
+            }
+            Screen.DebugHoldFioleNote = false;
 
             // 4. vu du possédé : les fioles et l'étiquette restent à gauche de ses deux boutons (x 1708)
             int poss = _c.Authority.Players.Where(p => View(p).isTraitor).DefaultIfEmpty(-1).First();
