@@ -353,5 +353,82 @@ namespace Deck.Rules.Tests
             for (int i = 1; i < 4; i++) k.EndTurn(i);
             Assert.Equal(2, k.Round);
         }
+
+        // ---------------------------------------------------------------- Bêta 11, Loïc, 22 décembre : « il y a un problème avec les cartes quand tu passes en ombre »
+
+        /// Toutes les cartes du Hibou dont l'Armure ou le soin devient des dégâts à UN ange : on vise un ange, et c'est lui qui est frappé.
+        [Fact]
+        public void En_Ombre_les_cartes_du_Hibou_frappent_l_ange_vise()
+        {
+            var seen = new List<string>();
+            foreach (bool shadow in new[] { false, true })
+                foreach (ArcanaCard d in Cat.Cards.Values.Where(c => c.ClassId == ArcanaContent.Hibou && c.Aim != Aim.Enemy))
+                {
+                    ArcanaCombat k = Fight();
+                    HeroUnit h = k.Hero(2);
+                    FoeUnit weak = k.Foes[0], strong = k.Foes[1];
+                    weak.Hp = weak.MaxHp = 300; strong.Hp = strong.MaxHp = 400;
+                    h.Shadow = shadow;
+                    int i = Give(k, 2, d.Id);
+                    CardView v = k.ViewFor(2).Heroes[2].Hand[i];
+                    if (v.ShadowText == null || !v.ShadowText.Contains("à un ange")) { Assert.NotEqual(Aim.Enemy, v.Aim); continue; }
+                    seen.Add(d.Id);
+                    Assert.True(v.Aim == Aim.Enemy, d.Id + " doit viser un ange");
+                    Assert.False(k.CanPlay(2, i, 2), d.Id + " ne se joue plus sur soi");
+                    Assert.True(k.Play(2, i, strong.Id), d.Id);
+                    Assert.True(strong.Hp < 400, d.Id + " frappe l'ange visé");
+                    Assert.Equal(300, weak.Hp);
+                }
+            foreach (string id in new[] { "aile_repliee", "benediction", "onction", "nuit_gardee", "psaume_par_coeur", "imposition", "patience", "vigile", "clair_obscur", "meche_noire", "entre_chien_et_loup" })
+                Assert.Contains(id, seen);
+        }
+
+        [Fact]
+        public void En_Ombre_Imposition_pioche_pour_le_Hibou_et_Aube_vise_toujours_un_heros()
+        {
+            ArcanaCombat k = Fight();
+            HeroUnit h = k.Hero(2), ally = k.Hero(0);
+            h.Shadow = true;
+            int hand = h.Hand.Count, other = ally.Hand.Count;
+            Assert.True(k.Play(2, Give(k, 2, "imposition"), k.Foes[1].Id));
+            Assert.Equal(hand + 1, h.Hand.Count);
+            Assert.Equal(other, ally.Hand.Count);
+            int aube = Give(k, 2, "aube");
+            Assert.False(k.CanPlay(2, aube, k.Foes[1].Id));
+            Assert.True(k.Play(2, aube, ally.Id));
+            Assert.False(h.Shadow);
+            Assert.True(ally.Armor > 0);
+        }
+
+        /// Nuit Blanche : tout part sur tous les anges, il n'y a plus rien à viser.
+        [Fact]
+        public void En_Ombre_avec_Nuit_Blanche_il_n_y_a_rien_a_viser()
+        {
+            ArcanaCombat k = Fight();
+            HeroUnit h = k.Hero(2);
+            h.Shadow = true; h.Powers[PassiveKind.ShadowAoe] = 1;
+            int[] before = k.Foes.Select(f => f.Hp).ToArray();
+            int i = Give(k, 2, "aile_repliee");
+            Assert.Equal(Aim.None, k.ViewFor(2).Heroes[2].Hand[i].Aim);
+            Assert.True(k.Play(2, i));
+            for (int f = 0; f < before.Length; f++) Assert.True(k.Foes[f].Hp < before[f]);
+        }
+
+        /// Prendre sur soi a besoin de l'allié : il se vise encore, et le texte dit où vont les dégâts.
+        [Fact]
+        public void En_Ombre_Prendre_sur_soi_garde_l_allie_et_dit_qui_il_frappe()
+        {
+            ArcanaCombat k = Fight();
+            HeroUnit h = k.Hero(2);
+            h.Shadow = true;
+            k.Foes[0].Hp = 300; k.Foes[1].Hp = 200;
+            int i = Give(k, 2, "prendre_sur_soi");
+            CardView v = k.ViewFor(2).Heroes[2].Hand[i];
+            Assert.Equal(Aim.Other, v.Aim);
+            Assert.Contains("à l'ange le plus faible", v.ShadowFull);
+            Assert.True(k.Play(2, i, 0));
+            Assert.Equal(300, k.Foes[0].Hp);
+            Assert.True(k.Foes[1].Hp < 200);
+        }
     }
 }

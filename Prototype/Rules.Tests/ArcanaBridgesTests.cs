@@ -169,7 +169,7 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Fight(ArcanaContent.Hibou);
             HeroUnit h = k.Hero(0); h.Energy = 5;
             int total = k.AliveFoes.Sum(x => x.Hp), armor = h.Armor;
-            k.Play(0, Give(k, 0, "meche_noire"));
+            Assert.True(k.Play(0, Give(k, 0, "meche_noire"), First(k).Id));
             Assert.True(h.Shadow);
             // L'Armure arrive après le passage en Ombre : elle devient des dégâts (8 à +50 %).
             Assert.Equal(armor, h.Armor);

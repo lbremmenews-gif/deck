@@ -5688,6 +5688,9 @@ namespace Deck.UI
                             // entoure la carte du Hibou tant qu'il est en Ombre
                             Check(!string.IsNullOrEmpty(sc.shadowFull) && Screen.DebugShadowFaces > 0 && sc.shadowFull.Contains("dégâts à"),
                                 "une carte du Hibou en Ombre : son texte est réécrit à sa place (« " + sc.text + " » devient « " + sc.shadowFull + " »)");
+                            // Loïc, 22 décembre : une carte qui fait des dégâts « à un ange » en Ombre laisse choisir l'ange, plus un héros
+                            Check(pv.flow.combat.hand.Where(c => (c.shadowText ?? "").Contains("à un ange")).All(c => c.aim == 1),
+                                "en Ombre, chaque carte qui frappe « un ange » demande de viser un ange");
                             bool inShadow = pv.flow.combat.heroes.Any(h => h.id == pv.flow.combat.myHero && h.shadow);
                             if (inShadow)
                             {

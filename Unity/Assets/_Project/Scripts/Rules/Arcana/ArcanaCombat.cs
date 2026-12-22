@@ -500,8 +500,9 @@ namespace Deck.Rules.Arcana
             if (NothingToGive(h, c)) return false;
             if (CostOf(h, c) > h.Energy) return false;
             if (AtoutBlocked(h, c)) return false;
-            if (!TraitAllowsPlay(h, c, c.Def.Aim == Aim.Enemy ? Foe(targetId) : null)) return false;
-            switch (c.Def.Aim)
+            Aim aim = AimOf(h, c);
+            if (!TraitAllowsPlay(h, c, aim == Aim.Enemy ? Foe(targetId) : null)) return false;
+            switch (aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
                 case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
@@ -544,12 +545,13 @@ namespace Deck.Rules.Arcana
         private void Resolve(HeroUnit h, CardInst c, int targetId, CardInst picked, int x, bool free)
         {
             ArcanaCard d = c.Def;
-            FoeUnit tf = d.Aim == Aim.Enemy ? Foe(targetId) : null;
-            HeroUnit th = d.Aim == Aim.Ally || d.Aim == Aim.Other ? Hero(targetId) : null;
-            if (d.Aim == Aim.Enemy && (IsBrouillon(c) || tf == null || !tf.Alive))
+            Aim aim = AimOf(h, c);
+            FoeUnit tf = aim == Aim.Enemy ? Foe(targetId) : null;
+            HeroUnit th = aim == Aim.Ally || aim == Aim.Other ? Hero(targetId) : null;
+            if (aim == Aim.Enemy && (IsBrouillon(c) || tf == null || !tf.Alive))
             {
                 List<FoeUnit> alive = AliveFoes.ToList();
-                tf = alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
+                tf = d.Aim != Aim.Enemy ? WeakestFoe() : alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
             }
             h.CardsPlayed++;
             if (d.Effects.Any(q => q.Scale == Scale.AlliesEnded)) foreach (HeroUnit o in Heroes) if (o != h) o.EndedByChoice = false;   // comptés : ils ne reprennent plus leur tour
@@ -1069,7 +1071,7 @@ namespace Deck.Rules.Arcana
             if (p.Def.Sly && !p.Def.Unplayable)
             {
                 Emit(AEvent.Buffed, actor: h.Id, card: p.Def.Id, vfx: "ruse", text: "Ruse : " + p.Label + " se joue toute seule.");
-                int target = p.Def.Aim == Aim.Enemy ? (tf != null && tf.Alive ? tf.Id : (RandomFoe()?.Id ?? -1)) : h.Id;
+                int target = AimOf(h, p) == Aim.Enemy ? (tf != null && tf.Alive ? tf.Id : (RandomFoe()?.Id ?? -1)) : h.Id;
                 Resolve(h, p, target, null, 0, true);
             }
             else h.Discard.Add(p);

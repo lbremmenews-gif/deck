@@ -112,7 +112,7 @@ namespace Deck.Rules.Arcana
 
         private static IEnumerable<int> Targets(ArcanaCombat k, HeroUnit h, CardInst c)
         {
-            switch (c.Def.Aim)
+            switch (k.AimOf(h, c))
             {
                 case Aim.Enemy: return k.AliveFoes.Select(f => f.Id).ToList();
                 case Aim.Ally: return k.Heroes.Select(x => x.Id).ToList();
@@ -295,8 +295,9 @@ namespace Deck.Rules.Arcana
         private static double Score(ArcanaCombat k, HeroUnit h, CardInst c, int target, BotStyle st)
         {
             ArcanaCard d = c.Def;
-            FoeUnit tf = d.Aim == Aim.Enemy ? k.Foe(target) : null;
-            HeroUnit th = d.Aim == Aim.Ally || d.Aim == Aim.Other ? k.Hero(target) : null;
+            Aim aim = k.AimOf(h, c);
+            FoeUnit tf = aim == Aim.Enemy ? k.Foe(target) : null;
+            HeroUnit th = aim == Aim.Ally || aim == Aim.Other ? k.Hero(target) : null;
             double s = 0;
             int x = d.CostX ? h.Energy : 0;
             if (d.CostX && x == 0) return -10;
