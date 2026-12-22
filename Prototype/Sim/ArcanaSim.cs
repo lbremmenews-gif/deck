@@ -237,13 +237,6 @@ namespace Deck.Sim
             }
         }
 
-        /// Le Troc : un robot échange le souvenir contre une carte de base tant qu'il en a en double. TROC=0 pour s'en passer.
-        private static void TakeCard(ArcanaRun run, int player, ArcanaCard pick)
-        {
-            int at = Environment.GetEnvironmentVariable("TROC") == "0" ? -1 : run.BasicIndex(player);
-            if (at < 0 || !run.Swap(player, pick, at)) run.Take(player, pick);
-        }
-
         /// possessed : -2 aucun, -1 au hasard, sinon l'index du joueur.
         private static void Campaigns(ArcanaCatalog cat, int n, int players, int possessed, bool tribunal, bool brief = false, bool oneLine = false)
         {
@@ -402,14 +395,14 @@ namespace Deck.Sim
                             if (Environment.GetEnvironmentVariable("PACK") == "0")
                             {
                                 ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], bst, rng);
-                                if (pick != null) TakeCard(run, i, pick);
+                                if (pick != null) run.Take(i, pick);
                             }
                             else
                             {
                                 // Les paquets : le robot en prend un entier (une carte de base sort du deck).
                                 CardPack pack = ArcanaBot.PickPack(run.PackOffers(i), run.Party[i], bst, rng);
                                 if (ArcanaBot.SkipPacks && ArcanaBot.BetterSkipped(cat, pack, run.Party[i], bst)) pack = null;
-                                if (pack != null && pack.Cards.Count == 1) TakeCard(run, i, pack.Cards[0]);
+                                if (pack != null && pack.Cards.Count == 1) run.Take(i, pack.Cards[0]);
                                 else run.TakePack(i, pack);
                             }
                         }
@@ -556,7 +549,7 @@ namespace Deck.Sim
                 {
                     if (o.CardsFor.Count > 0 && !o.CardsFor.Contains(i)) continue;
                     ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i, o.CardTier), run.Party[i], i == poss ? BotStyle.Traitre : BotStyle.Coordonne, rng);
-                    if (pick != null) TakeCard(run, i, pick);
+                    if (pick != null) run.Take(i, pick);
                 }
             // Les robots se méfient de celui à qui on a fait confiance pour rien.
             if (o.Spoiled && o.Designated >= 0) suspicion[o.Designated] += 2;
@@ -667,7 +660,7 @@ namespace Deck.Sim
                 + ",\"dimeCombat\":" + b.DimePerCombat + ",\"dimeObjective\":" + b.DimePerObjective + ",\"dimeWrong\":" + b.DimeWrongVerdict + ",\"inheritDiv\":" + b.DimeInheritDivisor + ",\"hostHp\":{" + string.Join(",", b.FinalHostHpPercent.Select(kv => "\"" + kv.Key + "\":" + kv.Value)) + "}"
                 + ",\"fez\":{\"tableEnergy\":" + b.FezTableEnergy + ",\"tableDraw\":" + b.FezTableDraw + ",\"tableHeal\":" + b.FezTableHeal + ",\"bossCard\":" + Q(b.FezBossCard) + ",\"bossCards\":" + b.FezBossCards + ",\"bossEnergy\":" + b.FezBossEnergy + ",\"bossHp\":" + b.FezBossHpPercent + "}"
                 + ",\"slow\":" + b.ObjectiveSlowRounds + ",\"slowBoss\":" + b.ObjectiveSlowRoundsBoss + ",\"bleed\":" + b.ObjectiveBleedPercent + "},");
-            sb.Append("\"bag\":{\"choices\":" + b.BagChoices + ",\"remove\":" + b.BagRemove + ",\"upgrades\":" + b.BagUpgrades + ",\"styleOffers\":" + b.StyleOffers + ",\"swap\":" + J(b.RewardSwap)
+            sb.Append("\"bag\":{\"choices\":" + b.BagChoices + ",\"remove\":" + b.BagRemove + ",\"upgrades\":" + b.BagUpgrades + ",\"styleOffers\":" + b.StyleOffers + ",\"swap\":false"
                  + ",\"firstFightHp\":" + b.FirstFightHp + ",\"firstFightDamage\":" + b.FirstFightDamage + ",\"aveuDecay\":" + b.AveuDecay + ",\"abductionPercent\":" + b.AbductionPercent + ",\"ovniCards\":" + b.OvniCards + ",\"finalShortHp\":" + b.FinalShortHpPercent + ",\"finalShortDmg\":" + b.FinalShortDamagePercent + ",\"packSize\":" + b.PackSize + ",\"packRemove\":" + (b.PackSort ? b.PackRemoveMap : b.PackRemove) + ",\"packSort\":" + (b.PackSort ? "true" : "false") + ",\"rewardOffers\":" + b.RewardOffers + ",\"louchePercent\":" + b.LoucheOfferPercent + ",\"silenceMarks\":" + b.SilenceMarks + "},");
             sb.Append("\"styles\":{" + string.Join(",", cat.Styles.Values.Select(x =>
                 Q(x.Id) + ":{\"id\":" + Q(x.Id) + ",\"cls\":" + Q(x.ClassId) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"pack\":[" + string.Join(",", x.Pack.Select(Q)) + "]}")) + "},");

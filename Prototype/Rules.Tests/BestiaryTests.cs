@@ -125,6 +125,7 @@ namespace Deck.Rules.Tests
         {
             ArcanaCombat k = Fight(1, "larve", "rongeur");
             FoeUnit r = Foe(k, "rongeur"), ch = Foe(k, "larve");
+            r.Hp = r.MaxHp = 80;   // il encaisse deux coups, quel que soit l'équilibrage (Balance.FoeHpPercent)
             Hit(k, 0, r, 20); Quiet(k);
             int hp = r.Hp;
             EndAll(k);
@@ -242,6 +243,7 @@ namespace Deck.Rules.Tests
         {
             ArcanaCombat k = Fight(2, "ombre");
             FoeUnit v = Foe(k, "ombre");
+            v.Hp = v.MaxHp = 80;   // elle survit aux deux coups, quel que soit l'équilibrage (Balance.FoeHpPercent)
             Hit(k, 0, v, 8); Hit(k, 1, v, 30); Quiet(k);
             int hp = k.Hero(1).Hp, other = k.Hero(0).Hp;
             EndAll(k);

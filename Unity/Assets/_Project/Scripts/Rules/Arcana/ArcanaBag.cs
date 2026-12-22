@@ -323,7 +323,7 @@ namespace Deck.Rules.Arcana
 
         /// Le joueur prend un paquet entier : toutes ses cartes entrent dans son deck, et Balance.PackRemove carte(s) de base en sortent
         /// (celles qu'il a le plus en double). Rend les cartes de base retirées, pour le dire à l'écran. Un paquet d'une seule carte
-        /// (partie complète, combat ordinaire) ne retire rien : le joueur peut la troquer (Swap).
+        /// (combat ordinaire, événement) ne retire rien : la carte gagnée s'ajoute au deck (le Troc est retiré, Loïc, 22 décembre).
         public List<ArcanaCard> TakePack(int player, CardPack pack) => TakePack(player, pack, null);
 
         /// « Le Tri » : vrai sur la grande carte (Steps >= 0) quand Balance.PackSort est allumé.
@@ -377,21 +377,6 @@ namespace Deck.Rules.Arcana
             // Sans bagage de style, le premier paquet de style lance le fil rouge.
             if (l.Style == null && pack.Style != null && Catalog.Styles.ContainsKey(pack.Style)) l.Style = pack.Style;
             return gone;
-        }
-
-        /// Une carte de départ peut laisser sa place au souvenir qu'on prend (le Troc).
-        public bool CanSwap(int player, int deckIndex)
-        {
-            List<CardInst> deck = Party[player].Deck;
-            return deckIndex >= 0 && deckIndex < deck.Count && deck[deckIndex].Def.Rarity == Rarity.Depart;
-        }
-
-        /// Le Troc : le souvenir prend la place d'une carte de départ au lieu de s'ajouter au jeu. Le jeu ne grossit pas, il s'affine.
-        public bool Swap(int player, ArcanaCard card, int deckIndex)
-        {
-            if (!Catalog.Balance.RewardSwap || !CanSwap(player, deckIndex)) return false;
-            Party[player].Deck[deckIndex] = new CardInst { Def = card };
-            return true;
         }
     }
 }

@@ -561,9 +561,7 @@ namespace Deck.Rules.Flow
             {
                 ArcanaCard pick = ArcanaBot.PickReward(_offers[seat], Run.Party[seat], st, rng);
                 int idx = pick == null ? -1 : _offers[seat].IndexOf(pick);
-                // Le Troc : le robot échange le souvenir contre une carte de base tant qu'il en a en double
-                int swap = Cat.Balance.RewardSwap && Run.BasicIndex(seat) >= 0 ? -2 : -1;
-                return Apply(idx >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, idx, swap) : FlowIntent.Of(seat, IntentKind.SkipReward));
+                return Apply(idx >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, idx) : FlowIntent.Of(seat, IntentKind.SkipReward));
             }
             if (Phase == FlowPhase.Bag && seat < _bagDone.Length && !_bagDone[seat])
             {
@@ -998,11 +996,10 @@ namespace Deck.Rules.Flow
             if (it.Kind == IntentKind.TakeReward)
             {
                 if (it.a < 0 || it.a >= _packs[p].Count) return false;
+                if (it.b != -1) return false;   // une carte gagnée s'ajoute, elle ne prend la place de rien (Troc retiré le 22 décembre)
                 CardPack pack = _packs[p][it.a];
                 if (pack.Cards.Count > 1)
                 {
-                    // Un paquet entier : ses cartes entrent, une carte de base en double sort (pas de Troc en plus).
-                    if (it.b != -1) return false;
                     // « Le Tri » : pts porte les cartes que le joueur choisit de sortir (voir IntentKind.TakeReward) ; sans pts, le jeu choisit
                     _packGone[p] = Run.TakePack(p, pack, it.pts).Select(c => c.Name).ToList();
                     _packTook[p] = pack.Name;
@@ -1013,11 +1010,8 @@ namespace Deck.Rules.Flow
                 }
                 else
                 {
-                    // Le Troc : le souvenir prend la place d'une carte de départ au lieu de s'ajouter (b = -2 : celle que le jeu propose).
-                    int swap = it.b == -2 ? Run.BasicIndex(p) : it.b;
-                    if (it.b != -1 && (swap < 0 || !Run.CanSwap(p, swap))) return false;
-                    if (swap >= 0) _packGone[p] = new List<string> { Run.Party[p].Deck[swap].Label };
-                    if (swap < 0 || !Run.Swap(p, pack.Cards[0], swap)) { _packGone[p] = new List<string>(); Run.TakePack(p, pack); }
+                    _packGone[p] = new List<string>();
+                    Run.TakePack(p, pack);
                     _packTook[p] = pack.Cards[0].Name;
                 }
                 if (pack.Cards.Any(c => c.Louche)) Crumb(p, CrumbLoucheTaken);
@@ -2067,7 +2061,7 @@ namespace Deck.Rules.Flow
                         }
                         v.reward.packs.Add(pv);
                     }
-                    // paquets d'une seule carte : l'ancienne liste reste remplie (une carte = un souvenir), avec le Troc
+                    // paquets d'une seule carte : l'ancienne liste reste remplie (une carte = un souvenir)
                     if (v.reward.packSize <= 1)
                     {
                         for (int i = 0; i < _offers[seat].Count; i++)
@@ -2077,8 +2071,6 @@ namespace Deck.Rules.Flow
                             cv.goesWith = Run.GoesWithLine(seat, _offers[seat][i]) ?? "";
                             v.reward.offers.Add(cv);
                         }
-                        int sw = Cat.Balance.RewardSwap ? Run.BasicIndex(seat) : -1;
-                        if (sw >= 0 && Run.CanSwap(seat, sw)) { v.reward.swapIndex = sw; v.reward.swapName = me.Deck[sw].Label; }
                     }
                 }
             }

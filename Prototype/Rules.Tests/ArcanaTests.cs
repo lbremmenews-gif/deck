@@ -93,6 +93,7 @@ namespace Deck.Rules.Tests
             h.Armor = 20;
             int i = Give(k, 0, "ecrasement");
             FoeUnit t = First(k);
+            t.Hp = t.MaxHp = 60;   // assez de vie pour encaisser le coup entier, quel que soit l'équilibrage (Balance.FoeHpPercent)
             int hp = t.Hp;
             k.Play(0, i, t.Id);
             // Écrasement : 4 dégâts, plus ton Armure.

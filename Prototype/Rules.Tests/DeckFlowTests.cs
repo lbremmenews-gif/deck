@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Deck.FlowTests
 {
-    /// Le deck qui se construit vite, dans le déroulé d'une partie : le Bagage au départ, le Troc sur l'écran des souvenirs,
+    /// Le deck qui se construit vite, dans le déroulé d'une partie : le Bagage au départ, l'écran des souvenirs,
     /// les événements « l'enquête ou la puissance » (Les Archives, Les Deux Casiers, Le Trou de Serrure) et L'Enlèvement.
     public class DeckFlowTests
     {
@@ -139,15 +139,15 @@ namespace Deck.FlowTests
             Assert.All(plain.ViewFor(0).seats, s => Assert.Equal("", s.bag));
         }
 
-        // ---------------------------------------------------------------- Le Troc
+        // ---------------------------------------------------------------- Une carte gagnée s'ajoute
 
         [Fact]
-        public void Le_troc_met_le_souvenir_a_la_place_d_une_carte_de_base()
+        public void Une_carte_gagnee_s_ajoute_toujours_au_deck()
         {
             ArcanaGame g = null;
             for (ulong seed = 1; seed <= 20 && g == null; seed++)
             {
-                // partie complète : après un combat ordinaire, trois souvenirs seuls (des paquets d'une carte), qu'on peut troquer
+                // partie complète : après un combat ordinaire, trois souvenirs seuls (des paquets d'une carte)
                 ArcanaGame x = NewGame(seed, opt: FlowOptions.Full());
                 if (PlayUntil(x, seed, y => y.Phase == FlowPhase.Reward) && Enumerable.Range(0, 4).All(i => x.ViewFor(i).reward.offers.Count > 0)) g = x;
             }
@@ -155,30 +155,20 @@ namespace Deck.FlowTests
             Assert.Equal(1, g.ViewFor(0).reward.packSize);
             Assert.Equal(g.ViewFor(0).reward.offers.Count, g.ViewFor(0).reward.packs.Count);
 
-            // siège 0 : le Troc. Le jeu ne grossit pas, une carte de départ s'en va.
-            FlowView v0 = g.ViewFor(0);
-            Assert.True(v0.reward.swapIndex >= 0);
-            Assert.Equal("depart", v0.deck[v0.reward.swapIndex].rarity);
-            Assert.Equal(v0.deck[v0.reward.swapIndex].name, v0.reward.swapName);
-            string gone = v0.deck[v0.reward.swapIndex].id, got = v0.reward.offers[0].id;
-            int same = v0.deck.Count(c => c.id == gone);
-            Assert.True(Act(g, 0, IntentKind.TakeReward, 0, -2));
-            FlowView a0 = g.ViewFor(0);
-            Assert.Equal(v0.deck.Count, a0.deck.Count);
-            Assert.Contains(a0.deck, c => c.id == got);
-            Assert.Equal(same - 1, a0.deck.Count(c => c.id == gone));
-
-            // siège 1 : la carte s'ajoute, comme avant
-            FlowView v1 = g.ViewFor(1);
-            Assert.True(Act(g, 1, IntentKind.TakeReward, 0));
-            Assert.Equal(v1.deck.Count + 1, g.ViewFor(1).deck.Count);
-
-            // siège 3 : on ne remplace qu'une carte de départ, et qui existe
-            FlowView v3 = g.ViewFor(3);
-            Assert.False(Act(g, 3, IntentKind.TakeReward, 0, 999));
-            int basic = v3.deck.FindIndex(c => c.rarity == "depart");
-            Assert.True(Act(g, 3, IntentKind.TakeReward, 0, basic));
-            Assert.Equal(v3.deck.Count, g.ViewFor(3).deck.Count);
+            // DÉCISION de Loïc, 22 décembre : une carte gagnée ne prend plus la place d'une carte de base, même si l'écran d'un vieux jeu le demande
+            FlowView v0 = g.ViewFor(0), v1 = g.ViewFor(1), v3 = g.ViewFor(3);
+            Assert.False(Act(g, 0, IntentKind.TakeReward, 0, -2));
+            Assert.False(Act(g, 0, IntentKind.TakeReward, 0, v0.deck.FindIndex(c => c.rarity == "depart")));
+            foreach (int seat in new[] { 0, 1, 3 })
+            {
+                FlowView before = g.ViewFor(seat);
+                Assert.True(Act(g, seat, IntentKind.TakeReward, 0));
+                FlowView after = g.ViewFor(seat);
+                Assert.Equal(before.deck.Count + 1, after.deck.Count);
+                Assert.Contains(after.deck, c => c.id == before.reward.offers[0].id);
+                Assert.Equal(before.deck.Count(c => c.rarity == "depart"), after.deck.Count(c => c.rarity == "depart"));
+                Assert.Empty(after.reward.gone);
+            }
 
             // le premier souvenir proposé suit le style du joueur quand il en a un
             Assert.Contains(Enumerable.Range(0, 4), i => v0.reward.offers.Concat(v1.reward.offers).Concat(v3.reward.offers).Any(c => c.myStyle));

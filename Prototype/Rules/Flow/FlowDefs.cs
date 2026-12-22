@@ -56,7 +56,7 @@ namespace Deck.Rules.Flow
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
         UseVoice = 3,     // a = ShadowOp, b = cible (id d'unité)
-        TakeReward = 4,   // a = index de l'offre ; b = -1 la carte s'ajoute au jeu ; b = -2 le Troc : elle prend la place de la carte de base proposée (reward.swapIndex) ; b >= 0 : elle prend la place de cette carte de départ du deck
+        TakeReward = 4,   // a = index de l'offre ; la carte s'ajoute au jeu (b reste à -1)
                           // « Le Tri » (paquet dont sort > 0) : pts = les places des cartes que je sors ; 0..n-1 = une carte de mon deck (view.deck), n + k = la k-ième carte du paquet. Sans pts : le jeu choisit.
         SkipReward = 5,
         VoteEvent = 6,    // a = option, ou joueur désigné, ou -1 pour « rien à déclarer »
@@ -541,7 +541,7 @@ namespace Deck.Rules.Flow
     {
         public List<CardV> offers = new List<CardV>();   // paquets d'une seule carte (partie complète, événements) : la carte de chaque paquet, comme avant ; vide quand les paquets ont plusieurs cartes
         public List<PackV> packs = new List<PackV>();    // ce qu'on me propose : toujours rempli (un paquet d'une carte = un souvenir seul)
-        public int packSize;              // cartes par paquet ; 1 : souvenirs seuls (Troc possible), plus : paquets entiers
+        public int packSize;              // cartes par paquet ; 1 : souvenirs seuls, plus : paquets entiers
         public int packRemove;            // prendre un paquet de plusieurs cartes retire ce nombre de cartes de base en double
         public string took = "";          // après mon choix : le nom du paquet pris (vide si j'ai passé)
         public List<string> gone = new List<string>();   // après mon choix : les cartes de base qui ont quitté mon jeu
@@ -550,8 +550,6 @@ namespace Deck.Rules.Flow
         /// Par siège : les PV que ses propres cartes lui ont coûtés pendant le combat, et ce qui lui en est rendu (« Sang versé : 6, rendu : 3 »).
         public List<int> selfBled = new List<int>(), bledBack = new List<int>();
         public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
-        public int swapIndex = -1;        // le Troc : la carte de base de mon deck (index dans view.deck) que le souvenir peut remplacer ; -1 : rien à remplacer
-        public string swapName = "";      // son nom, pour le bouton « Remplacer une carte de base (Coup) »
         public bool hidden;               // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : personne ne voit qui choisit, seats[i].ready reste faux
     }
 

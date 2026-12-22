@@ -90,7 +90,7 @@ namespace Deck.UI
             DrawFiolesFound(f);
             float dy = FiolesFoundRow; // la rangée des fioles trouvées pousse le reste vers le bas
 
-            DebugPacks = 0; DebugSwapShown = false;
+            DebugPacks = 0;
             if (r.done)
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
@@ -103,13 +103,12 @@ namespace Deck.UI
             if (packs) DrawPacks(r, dy);
             else
             {
-                // un souvenir seul par offre (partie complète, événements) : comme avant, avec le Troc dessous s'il reste une carte de base
+                // un souvenir seul par offre (partie complète, événements) : la carte choisie s'ajoute au deck
                 RewardRibbon(r, dy, false);
                 DebugSouvenirLinks = 0; DebugSouvenirLinkLine = "";
                 int n = r.offers.Count;
-                bool swap = r.swapIndex >= 0 && !string.IsNullOrEmpty(r.swapName);
                 var arrivals = new List<(RectTransform, float, string, string)>();
-                float cardW = swap ? 240f : 264f, cy = (swap ? 700f : 712f) + dy * 0.75f;
+                float cardW = 264f, cy = 712f + dy * 0.75f;
                 float scale = cardW / FaceW;
                 for (int i = 0; i < n; i++)
                 {
@@ -123,8 +122,7 @@ namespace Deck.UI
                     DebugTarget("reward:" + idx, frame);
                     arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                     _hoverables.Add((face, scale, glow));
-                    if (swap) SwapButton(r, idx, x, cy + FaceH * scale * 0.5f + 28f);
-                    else SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 12f);
+                    SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 12f);
                 }
                 ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             }
@@ -143,7 +141,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Souvenir seul (partie complète, événements) : sous la carte, « Va avec : A, B. » comme sous les paquets (trois noms au plus,
-        /// une ligne de 18 px entre le bas de la carte et la phrase du bas, même avec la rangée des fioles). Rien sous le Troc.
+        /// une ligne de 18 px entre le bas de la carte et la phrase du bas, même avec la rangée des fioles).
         /// </summary>
         private void SouvenirGoesWith(F.CardV o, float x, float y)
         {

@@ -2725,7 +2725,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Lot P : quatre paquets au choix (relique « Œil de verre ») : les colonnes se resserrent (1800 / 4 = 450) et tiennent dans l'écran,
-        /// avec la bande basse de Salem ; puis un souvenir seul (après un événement), avec sa bande basse au-dessus du Troc.
+        /// avec la bande basse de Salem ; puis un souvenir seul (après un événement), avec sa bande basse ; plus de bouton « À LA PLACE DE » (Troc retiré le 22 décembre).
         /// </summary>
         private IEnumerator LotPaquets(int me)
         {
@@ -2780,7 +2780,7 @@ namespace Deck.UI
                     yield return Move(new Vector2(960f, 1060f));
                     yield return new WaitForSecondsRealtime(2.5f);
                     Settle(); Screen.DebugCloseMemory(); yield return null;
-                    Debug.Log("[CLIC] lot P : souvenir seul (Archives), Troc à l'écran : " + Screen.DebugSwapShown);
+                    Check(OnScreen("À LA PLACE DE").Count == 0, "lot P : un souvenir seul s'ajoute au deck, rien ne propose de remplacer une carte");
                     yield return Shot("../salem/unity_souvenir_seul.png");
                     yield return GuideOverlay("souvenir", "souvenir");
                 }

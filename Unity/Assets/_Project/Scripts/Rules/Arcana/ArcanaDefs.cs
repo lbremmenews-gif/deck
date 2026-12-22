@@ -415,7 +415,8 @@ namespace Deck.Rules.Arcana
         /// Construire son deck plus vite (demande de Loïc du 8 décembre). Le Bagage : BagChoices bonus de départ au choix (deux styles et une surprise) ;
         /// « Voyager Léger » retire BagRemove cartes de base, « Bien Rodé » en améliore BagUpgrades.
         /// Le fil rouge : StyleOffers des souvenirs proposés sont toujours du style du joueur.
-        /// Le Troc (RewardSwap) : un souvenir pris peut remplacer une carte de départ.
+        /// Une carte gagnée s'ajoute toujours au deck : le Troc (la prendre à la place d'une carte de base) est retiré. DÉCISION de Loïc, 22 décembre :
+        /// « enlève le fait que quand on gagne des cartes on peut choisir de les faire remplacer par les cartes de bases ».
         /// Les paquets (récompense d'un combat) : PackSize cartes par paquet en partie courte ; en partie complète, PackSizeLong selon le combat
         /// (ordinaire, élite, boss). Prendre un paquet de plusieurs cartes retire PackRemove carte(s) de base.
         public int PackSize = 3;
@@ -429,7 +430,7 @@ namespace Deck.Rules.Arcana
         public int PackEarly = 0;
         /// DÉCISION de Loïc, 11 décembre 10 h 53 : « ne mets pas de limite de carte dans le deck, ne remplace pas automatiquement les cartes de base
         /// quand on obtient de nouvelles cartes ». Un paquet ajoute toutes ses cartes et rien ne sort : PackRemove et PackRemoveMap à 0
-        /// (le Tri ne se déclenche donc plus). Pour se délester, il reste des choix volontaires : Voyager Léger, le Troc d'un souvenir seul, la Nuée.
+        /// (le Tri ne se déclenche donc plus). Pour se délester, il reste des choix volontaires : Voyager Léger, la Nuée, oublier une carte à l'hôtel, le Grand Oubli.
         public int PackRemove = 0;
         /// Sur la grande carte (run.Steps >= 0), un paquet faisait sortir PackRemoveMap cartes de base (2 jusqu'au 11 décembre).
         public int PackRemoveMap = 0;
@@ -507,7 +508,6 @@ namespace Deck.Rules.Arcana
         public int BagRemove = 3;
         public int BagUpgrades = 3;
         public int StyleOffers = 1;
-        public bool RewardSwap = true;
         public int LoucheOfferPercent = 22;
         public int AccordOfferPercent = 18;
         public int VoiceCharges = 3;
@@ -610,7 +610,10 @@ namespace Deck.Rules.Arcana
         /// À 97 : 30 % ; à 95 : 33 % ; à 93 : 34 % (35, 34, 31, 36) ; à 92 : 36 % ; à 91 : 36 %.
         /// Les deux ensemble (fusion du 18 décembre au soir, avec Melchisédech sans carte cachée), séries de 300 parties, graines 0, 5000,
         /// 10000 : à 90 : 31, 33 ; à 88 : 31, 34, 33 ; à 85 : 37, 41, 37. 87 : entre les deux, la cible de 35 %.
-        public int FoeHpPercent = 87;
+        /// 71 depuis le 22 décembre : Loïc retire le Troc (une carte gagnée prenait la place d'une carte de base). Les robots troquaient toujours :
+        /// sans lui, leurs decks passent de 19 à 23 cartes et la table tombe de 12 à 3-4 % (séries de 600 parties, coups à 100, graines 0, 5000).
+        /// À 86 : 4 % ; à 80 : 6 % ; à 74 : 10 % ; à 72 : 10, 10 % ; à 68 : 16 %. 71 : 10, 15, 11 % (graines 0, 5000, 10000), les chances d'avant.
+        public int FoeHpPercent = 71;
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 ensuite, 100 depuis le 14 décembre (voir FoeHpPercent).
         /// 200 depuis le 19 décembre : Loïc, après le zip 7 ter, « il faut qu'ils frappent deux fois plus fort », sans mesure d'équilibre
         /// (sa consigne) : rien n'est compensé ailleurs, le taux de victoire de la table n'a pas été remesuré.

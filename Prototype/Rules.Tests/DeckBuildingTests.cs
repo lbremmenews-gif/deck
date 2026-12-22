@@ -7,7 +7,7 @@ using Xunit;
 namespace Deck.Rules.Tests
 {
     /// Construire un deck à synergies plus vite (demande de Loïc du 8 décembre) :
-    /// le Bagage, le fil rouge, le Troc, les événements « enquête ou puissance », « L'Enlèvement » et ses cartes OVNI.
+    /// le Bagage, le fil rouge, les événements « enquête ou puissance », « L'Enlèvement » et ses cartes OVNI.
     public class DeckBuildingTests
     {
         private static readonly ArcanaCatalog Cat = ArcanaContent.Build();
@@ -116,7 +116,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(4, seen.Count);
         }
 
-        // ---------- Le fil rouge et le Troc ----------
+        // ---------- Le fil rouge ----------
 
         [Fact]
         public void Le_premier_souvenir_propose_est_toujours_du_style_du_joueur()
@@ -130,27 +130,6 @@ namespace Deck.Rules.Tests
                 Assert.True(offers[0].InStyle(bag.Style));
                 Assert.Equal(offers.Count, offers.Select(o => o.Id).Distinct().Count());
             }
-        }
-
-        [Fact]
-        public void Le_Troc_remplace_une_carte_de_depart_par_le_souvenir()
-        {
-            ArcanaRun run = Run(4);
-            HeroLoadout l = run.Party[0];
-            int size = l.Deck.Count, basics = Basics(l);
-            ArcanaCard card = run.Offers(0)[0];
-            int at = run.BasicIndex(0);
-            Assert.True(at >= 0);
-            Assert.True(run.CanSwap(0, at));
-            Assert.True(run.Swap(0, card, at));
-            Assert.Equal(size, l.Deck.Count);
-            Assert.Equal(basics - 1, Basics(l));
-            Assert.Contains(l.Deck, c => c.Def.Id == card.Id);
-            // On ne troque qu'une carte de départ.
-            int notBasic = l.Deck.FindIndex(c => c.Def.Id == card.Id);
-            Assert.False(run.CanSwap(0, notBasic));
-            Assert.False(run.Swap(0, card, notBasic));
-            Assert.Equal(size, l.Deck.Count);
         }
 
         // ---------- L'enquête ou la puissance ----------
@@ -668,7 +647,7 @@ namespace Deck.Rules.Tests
             Assert.All(run.PackOffers(0, 0), k => Assert.Single(k.Cards));
             Assert.All(run.PackOffers(0, 1), k => Assert.Single(k.Cards));
             Assert.All(run.PackOffers(0, 2), k => Assert.Equal(3, k.Cards.Count));
-            // Un paquet d'une seule carte ne retire rien : c'est le Troc qui s'en charge.
+            // Un paquet d'une seule carte ne retire rien.
             int size = run.Party[0].Deck.Count;
             Assert.Empty(run.TakePack(0, run.PackOffers(0, 0)[0]));
             Assert.Equal(size + 1, run.Party[0].Deck.Count);

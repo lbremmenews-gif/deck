@@ -153,8 +153,7 @@ namespace Deck.Rules.Flow
                         if (best < 0)
                             for (int i = 0; i < v.reward.offers.Count; i++)
                                 if (!v.reward.offers[i].louche && (best < 0 || Rank(v.reward.offers[i]) > Rank(v.reward.offers[best]))) best = i;
-                        // Le Troc : tant qu'il a une carte de base en double, le souvenir prend sa place (le jeu s'affine au lieu de grossir)
-                        return best < 0 ? FlowIntent.Of(p, IntentKind.SkipReward) : FlowIntent.Of(p, IntentKind.TakeReward, best, v.reward.swapIndex >= 0 ? -2 : -1);
+                        return best < 0 ? FlowIntent.Of(p, IntentKind.SkipReward) : FlowIntent.Of(p, IntentKind.TakeReward, best);
                     }
                 case FlowPhase.Event:
                     {
