@@ -221,14 +221,14 @@ namespace Deck.UI
         }
 
         /// <summary>Possédé seul : un petit bouton discret sous la grande carte. Personne d'autre ne le voit (canSpoil n'est vrai que chez lui).</summary>
-        private void SpoilButton(Transform parent, F.EventV e, float cx = 590f, float cy = 978f)
+        private void SpoilButton(Transform parent, F.EventV e, float cx = 590f, float cy = 978f, float w = 470f)
         {
             if (!e.canSpoil) return;
             bool on = e.spoil;
             Image b = Img(parent, "__aucun", "Gâcher");
             b.sprite = null;
             b.color = on ? new Color(0.45f, 0.12f, 0.10f, 0.92f) : new Color(0.114f, 0.102f, 0.137f, 0.55f);
-            Place(b.rectTransform, cx, cy, 470, 38);
+            Place(b.rectTransform, cx, cy, w, 38);
             // La Cène : une fois le pain empoisonné, le bouton le dit (et un clic le rend bon)
             string label = e.id == "cene" && on ? "Pain empoisonné. Clique pour le garder bon." : string.IsNullOrEmpty(e.spoilLabel) ? (Flow != null && Flow.eyesOn ? "Si on me désigne, je gâche" : "Si on me désigne, je gâche (1 Dîme)") : e.spoilLabel;
             TextMeshProUGUI t = Txt(b.rectTransform, label, 17, UiKit.Cream, false, TextAlignmentOptions.Center);

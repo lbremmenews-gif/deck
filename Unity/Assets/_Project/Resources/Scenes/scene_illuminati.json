@@ -10,14 +10,12 @@
    "y": 750,
    "w": 340,
    "h": 220,
-   "tagX": 230,
-   "tagY": 930,
-   "tagW": 330,
-   "tagH": 118,
+   "vue": "scene_illuminati_vue_0",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "plume"
+   "son": "plume",
+   "cache": false
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 705,
    "w": 300,
    "h": 290,
-   "tagX": 630,
-   "tagY": 930,
-   "tagW": 330,
-   "tagH": 118,
+   "vue": "scene_illuminati_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "toc"
+   "son": "toc",
+   "cache": true
   }
  ],
  "calques": [

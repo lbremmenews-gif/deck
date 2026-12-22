@@ -114,10 +114,11 @@ namespace Deck.UI
             PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
             veil.raycastTarget = true;
             SceneSpec s = place.Length > 0 ? SceneOf(place) : null;
-            if (s != null && SceneBack(_noticeLayer, s.decor))
+            if (s != null && SceneBack(_noticeLayer, s.Info))
             {
                 var back = _noticeLayer.GetChild(_noticeLayer.childCount - 1).GetComponent<RawImage>();
-                if (back != null) back.uvRect = new Rect(0f, 0.34f, 0.43f, 0.43f);
+                // un lieu qui n'a que son décor de vote porte l'enseigne en haut (jusqu'à y 336) : le cadre descend dessous
+                if (back != null) back.uvRect = string.IsNullOrEmpty(s.decorInfo) && s.objets.Length > 0 ? new Rect(0f, 0.22f, 0.43f, 0.43f) : new Rect(0f, 0.34f, 0.43f, 0.43f);
                 Image dark = Img(_noticeLayer, "__aucun", "Pénombre"); dark.sprite = null;
                 dark.color = new Color(0.07f, 0.05f, 0.09f, 0.92f);
                 PlaceTL(dark.rectTransform, 0, 0, StageW, StageH);

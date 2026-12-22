@@ -6,10 +6,10 @@ window.SCENES.lieu_peage = S => {
   S.sansFiche();
   S.textes({
     name: 'Le Péage', mode: 'Public', vocal: false,
-    text: "Des anges barrent la case, sans hâte. Ils laissent passer contre 25 pièces par tête, ou si l'un de vous accepte de porter 2 cartes mortes dans son jeu jusqu'à la fin. Sinon, on se bat. Nul ne porte le fardeau sans l'avoir voté lui-même.",
-    rules: "Vote à patte levée. Un sac = le fardeau pour ce joueur : 2 cartes mortes dans son jeu, jusqu'à la fin. Nul ne le porte sans l'avoir voté lui-même. À égalité, le Chef tranche.",
+    text: "Des anges barrent la case. Le passage coûte 25 pièces chacun, ou 2 cartes mortes à un volontaire. Sinon, on se bat.",
+    rules: "Vote à patte levée. Chaque sac désigne un joueur, qui portera le fardeau : 2 cartes mortes dans son jeu. Nul ne le porte sans l'avoir voté lui-même. En cas d'égalité, le Chef tranche.",
     options: [{ label: 'Combattre', text: 'Les anges attaquent : un combat ordinaire.' }, { label: 'Payer 25 pièces chacun', text: 'Pas de combat, pas de cartes non plus.' },
-      { label: 'Le Rat', text: '' }, { label: 'Le Crapaud', text: '' }, { label: 'Le Hibou', text: '' }, { label: 'Le Serpent', text: '' }],
+      { label: 'Le Rat', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Crapaud', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Hibou', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Serpent', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }],
   });
   S.layout('objets');
   S.decor((x, r) => {

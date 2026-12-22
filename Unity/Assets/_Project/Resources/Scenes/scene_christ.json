@@ -10,14 +10,12 @@
    "y": 516,
    "w": 260,
    "h": 492,
-   "tagX": 566,
-   "tagY": 948,
-   "tagW": 410,
-   "tagH": 124,
+   "vue": "scene_christ_vue_0",
    "bob": 5,
    "bobT": 0.8,
    "phase": 0,
-   "son": "soin"
+   "son": "soin",
+   "cache": true
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 580,
    "w": 260,
    "h": 560,
-   "tagX": 180,
-   "tagY": 948,
-   "tagW": 320,
-   "tagH": 124,
+   "vue": "scene_christ_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "verre"
+   "son": "verre",
+   "cache": false
   }
  ],
  "calques": [
@@ -408,5 +404,6 @@
    "phase": 2.3,
    "devant": false
   }
- ]
+ ],
+ "decorInfo": "scene_christ_info"
 }

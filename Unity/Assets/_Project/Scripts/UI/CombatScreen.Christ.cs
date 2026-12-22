@@ -60,24 +60,11 @@ namespace Deck.UI
                 return true;
             }
             // le compte rendu : le lieu reste, sans étiquettes ; la feuille de droite dit ce qui s'est passé
-            if (!SceneBack(_phase, s.decor)) return false;
+            if (!SceneBack(_phase, s.Info)) return false;
             DebugChristOn = true; DebugChristInfo = true;
             DebugSceneOn = true; DebugSceneId = "christ"; DebugSceneObjets = 0;
             SceneLayers(s, false);
-            foreach (SceneObjet so in s.objets)
-            {
-                RectTransform holder = UiKit.Rect("Pièce " + so.option, _phase);
-                Place(holder, so.x, so.y, so.w, so.h);
-                Image im = Img(holder, so.sprite, "Pièce " + so.option);
-                UiKit.Stretch(im.rectTransform);
-                im.raycastTarget = false;
-                if (im.sprite == null) im.enabled = false;
-                if (so.bob != 0f)
-                {
-                    RectTransform irt = im.rectTransform; SceneObjet sso = so;
-                    _mapAnim.Add((now, st) => { if (irt != null) irt.anchoredPosition = new Vector2(0f, -sso.bob * Mathf.Sin((now + sso.phase) * Mathf.PI * 2f / Mathf.Max(0.1f, sso.bobT))); });
-                }
-            }
+            SceneStillPieces(_phase, s, true);
             SceneLayers(s, true);
             string mine = g.privateLine ?? "";
             List<string> said = g.lines.Where(l => l != mine).ToList();

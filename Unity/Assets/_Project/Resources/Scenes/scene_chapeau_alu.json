@@ -10,14 +10,12 @@
    "y": 790,
    "w": 300,
    "h": 220,
-   "tagX": 250,
-   "tagY": 950,
-   "tagW": 330,
-   "tagH": 110,
+   "vue": "scene_chapeau_alu_vue_0",
    "bob": -3,
    "bobT": 3,
    "phase": 0,
-   "son": "feuilles"
+   "son": "feuilles",
+   "cache": false
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 790,
    "w": 260,
    "h": 200,
-   "tagX": 640,
-   "tagY": 950,
-   "tagW": 300,
-   "tagH": 110,
+   "vue": "scene_chapeau_alu_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "or"
+   "son": "or",
+   "cache": true
   }
  ],
  "calques": [

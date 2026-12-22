@@ -223,13 +223,12 @@ namespace Deck.UI
                 string o = f != null && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) ? "« " + f.secret.objectiveName + " »" : "dans l'ONGLET SOMBRE";
                 tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip, catIn = tip.catIn, okLabel = tip.okLabel };
             }
-            // les Backrooms : sur la feuille scotchée au mur (x 884 à 1742), sur la phrase d'aide (y 735) ; les portes et le bouton du possédé (y 927) restent libres
-            // plus large (x 900 à 1730) : trois lignes au plus, la bulle reste sous les quatre cases du vote secret (y 676 à 705)
-            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) { var bt = tip.At(900f, 918f, true); bt.w = 830f; return bt; } // finit au-dessus du bouton du possédé (y 927)
-            // un événement dans son lieu (CombatScreen.Scenes.cs) : les réponses sont dans la moitié gauche ; la bulle se pose comme aux Backrooms,
-            // au bas de la feuille de droite (x 884 à 1742), sur la phrase d'aide qui dit la même chose
-            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugSceneOn && DebugSceneObjets > 0) return tip.At(960f, 918f, true);
-            // la chambre du Christ cosmique : pareil, au bas de la feuille de droite
+            bool vote = f != null && ((F.FlowPhase)f.phase == F.FlowPhase.Event || (F.FlowPhase)f.phase == F.FlowPhase.Place);
+            // les Backrooms : au mur, à gauche des portes (x 475), sous la colonne des PV
+            if (vote && DebugBackroomsRoom) { var bt = tip.At(8f, 300f, false); bt.w = 455f; return bt; }
+            // un événement ou un lieu de la carte à réponses (CombatScreen.Scenes.cs) : à droite de l'enseigne (x 1420), au-dessus des grandes cartes (y 375)
+            if (vote && DebugSceneOn && DebugSceneObjets > 0) { var st = tip.At(1446f, 132f, false); st.w = 460f; return st; }
+            // le compte rendu du Christ cosmique : au bas de la feuille de droite
             if (f != null && DebugChristOn) return tip.At(960f, 918f, true);
             // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).
             // Une bulle étroite, sur la petite carte de l'événement à gauche (décor, x 107 à 417, y 318 à 802), avec un texte à elle.

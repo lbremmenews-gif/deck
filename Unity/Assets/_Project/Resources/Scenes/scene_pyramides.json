@@ -10,14 +10,12 @@
    "y": 805,
    "w": 300,
    "h": 170,
-   "tagX": 230,
-   "tagY": 950,
-   "tagW": 330,
-   "tagH": 110,
+   "vue": "scene_pyramides_vue_0",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "gros_coup"
+   "son": "gros_coup",
+   "cache": false
   },
   {
    "option": 1,
@@ -26,14 +24,12 @@
    "y": 740,
    "w": 330,
    "h": 280,
-   "tagX": 640,
-   "tagY": 950,
-   "tagW": 330,
-   "tagH": 110,
+   "vue": "scene_pyramides_vue_1",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
-   "son": "souffle"
+   "son": "souffle",
+   "cache": true
   }
  ],
  "calques": [
