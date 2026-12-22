@@ -134,7 +134,7 @@ namespace Deck.UI
 
         private static string FicheHead(F.FicheV fi)
         {
-            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Combat n° " + fi.answer + " · piste sûre";
+            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Combat n° " + fi.answer + " · piste de la Taupe";
             return "Nuit " + fi.night + " · " + fi.title;
         }
 
@@ -154,11 +154,9 @@ namespace Deck.UI
             RectTransform t = Ticket(parent, FicheHeadFull(fi), FicheBody(fi), s, cx, cy, w, h, tilt, click);
             if (fi.nightly) { Image bg = t.Find("Papier")?.GetComponent<Image>(); if (bg != null) bg.color = NightPaper; }
             // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle est sûre
-            if (fi.slipped && fi.from < 0) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
+            if (fi.slipped) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
             // remise par la Taupe après un combat : sa bulle rappelle que le possédé a pu l'échanger
-            else if (fi.kind == 3 && fi.from < 0 && !fi.nightly) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Piste de la Taupe", PisteTip); }
-            // montrée par un joueur : sa bulle prévient qu'elle peut être piégée (lexique « Montrer une fiche », 19 décembre)
-            else if (fi.from >= 0) { RectTransform paper = t.Find("Papier") as RectTransform; F.KeywordV kw = F.FlowGlossary.Get("fiche_montree"); if (paper != null && kw != null) TipOnText(paper, kw.name, kw.text); }
+            else if (fi.kind == 3 && !fi.nightly) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Piste de la Taupe", PisteTip); }
             return t;
         }
 
@@ -400,12 +398,7 @@ namespace Deck.UI
             if (fiches.Count == 0)
                 Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste à l'un de vous. Une fois par étage, le possédé peut l'échanger contre une fausse.", "", 470, 955, 600, 120, -0.6f, null);
             if (_carnetPage >= fiches.Count) _carnetPage = Mathf.Max(0, (fiches.Count - 1) / 3 * 3);
-            // montrer une fiche à un autre joueur (une fois par chapitre) : le bouton, puis la fiche, puis le joueur
-            BoardShareHeader(f, me, fiches.Count);
-            F.FicheV shown = _shareStep == 2 ? fiches.FirstOrDefault(x => x.index == _shareIndex) : null;
-            if (_shareStep == 2 && shown == null) _shareStep = 1;
-            if (shown != null) BoardShareTargets(f, me, shown);
-            for (int i = _carnetPage; shown == null && i < fiches.Count && i < _carnetPage + 3; i++)
+            for (int i = _carnetPage; i < fiches.Count && i < _carnetPage + 3; i++)
             {
                 F.FicheV fi = fiches[i];
                 int slot = i - _carnetPage;
@@ -413,11 +406,10 @@ namespace Deck.UI
                 // y 876 à 1016 : la bande du Lecteur (y 1020) reste libre sous les fiches
                 Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
                 string sub = fi.kind == 3 ? "clique : voir le procès-verbal" : "";
-                if (_shareStep == 1) { int pick = fi.index; open = () => { _shareIndex = pick; _shareStep = 2; _shareTrap = false; OpenBoard(); }; sub = "clique : la montrer"; }
                 RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 940f, 300f, 134f, ((i * 37) % 5 - 2) * 0.5f, open);
                 DebugTarget("board:fiche" + slot, tk.Find("Papier")?.GetComponent<Image>());
             }
-            if (fiches.Count > 3 && shown == null)
+            if (fiches.Count > 3)
             {
                 int last = Mathf.Min(fiches.Count, _carnetPage + 3);
                 TextMeshProUGUI pg = Txt(_popup, (_carnetPage + 1) + "–" + last + " / " + fiches.Count, 22, UiKit.Ink, true, TextAlignmentOptions.Center);

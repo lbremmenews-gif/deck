@@ -336,8 +336,6 @@ namespace Deck.UI
                 SalemGuide.DebugRestoreState(_guideSaved);
             }
             PlayerView end = _c.Authority.ViewFor(_c.Seat);
-            CombatScreen shareCs = _c.Ui.Combat;
-            if (shareCs != null) Debug.Log("[SOLO] fiches montrées : " + shareCs.DebugShareTickets + " billet(s) reçu(s)" + (shareCs.DebugShareTickets > 0 ? " (dernier : « " + shareCs.DebugShareTicketHead + " »)" : ""));
             if (paced) Debug.Log("[SOLO] au rythme du jeu : " + LocalGameController.DebugPacedSteps + " gestes de robots, " + _strikeChecks + " manches d'anges regardées, " + _strikeLate + " carte(s) de robot après un coup d'ange");
             if (_hostCards.Count > 0 || _veilShot) Debug.Log("[SOLO] combat final tenu : cartes d'hôte vues " + string.Join(", ", _hostCards) + " ; les Yeux posés par l'essai : " + (_veilShot ? "oui" : "non"));
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +

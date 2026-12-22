@@ -19,7 +19,8 @@ namespace Deck.Rules.Flow
     ///     s'essuyer, ou retoucher les fiches d'un joueur (elles diront le contraire).
     ///  4. LE REGISTRE, public, au matin : ce que chacun a fait depuis le dernier tribunal, le nombre de miettes
     ///     balayées, le palier le plus propre, et s'il y a de l'encre fraîche sur une fiche.
-    /// Au tribunal, on vote tout de suite : ce que chacun sait, il le dit de vive voix ou montre une fiche (Share).
+    /// Au tribunal, on vote tout de suite : ce que chacun sait, il le dit de vive voix.
+    /// On ne montre plus ses fiches aux autres (Loïc, 22 décembre) : chaque carnet n'est lu que par son joueur.
     /// L'étape « Les dépositions » (chacun posait une fiche avant le vote) est retirée : Loïc, 22 décembre, « je veux plus ça ».
     public sealed partial class ArcanaGame
     {
@@ -38,9 +39,7 @@ namespace Deck.Rules.Flow
         private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore, FDamage, FHelp, FHurt, FCards, FIdle; }
         private sealed class Fiche
         {
-            public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped, Trapped; public int From = -1; public List<int> Cleared;
-            // à qui je l'ai déjà montrée, et à qui j'ai montré sa version piégée : on ne montre pas deux fois la même chose au même joueur
-            public readonly List<int> ShownTo = new List<int>(), TrapTo = new List<int>();
+            public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped; public List<int> Cleared;
         }
         private sealed class Ask { public int Kind, A, B; }
 
@@ -596,18 +595,18 @@ namespace Deck.Rules.Flow
         private void GiveFiche(int seat, Fiche f)
         {
             _carnet[seat].Add(f);
-            string origin = f.From >= 0 ? NameOf(f.From) + " te montre une fiche. " : f.Slipped ? "Un billet glissé sous ta porte, sans signature. " : "";
-            // privé ; vfx « montree » (un joueur la montre, même une fiche qui venait de sous sa porte) ou « billet » (glissée sous la porte), card = le titre seul : l'écran en fait un billet bien visible
+            string origin = f.Slipped ? "Un billet glissé sous ta porte, sans signature. " : "";
+            // privé ; vfx « billet » : glissée sous la porte, card = le titre seul : l'écran en fait un billet bien visible
             _events.Add(new FlowEvent { kind = "fiche", text = origin + FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), vis = 1, forPlayer = seat,
                 key = "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : f.Kind == KindPiste ? "piste" : "temoin"),
-                target = seat, vfx = f.From >= 0 ? "montree" : f.Slipped ? "billet" : "", card = FicheTitle(f.Kind) });
+                target = seat, vfx = f.Slipped ? "billet" : "", card = FicheTitle(f.Kind) });
         }
 
         private FicheV FicheOf(Fiche f, int index) => new FicheV
         {
             index = index, night = f.Night, kind = f.Kind, a = f.A, b = f.B, answer = f.Answer, title = FicheTitle(f.Kind), text = FicheText(f.Kind, f.A, f.B, f.Answer),
             // une piste ne dit pas qui elle écarte : le joueur le retrouve dans le procès-verbal (le Flair, lui, nomme déjà les joueurs)
-            cleared = f.Kind == KindFlair ? ClearedBy(f) : new List<int>(), nightly = f.Nightly, slipped = f.Slipped, from = f.From
+            cleared = f.Kind == KindFlair ? ClearedBy(f) : new List<int>(), nightly = f.Nightly, slipped = f.Slipped
         };
 
         /// Après le verdict : les miettes repartent de zéro. Si le possédé est délivré, les vieilles fiches parlaient de lui : elles ne valent plus rien.
@@ -635,12 +634,7 @@ namespace Deck.Rules.Flow
             if (_carnet.Length <= seat) return;
             for (int i = 0; i < _carnet[seat].Count; i++)
             {
-                FicheV fv = FicheOf(_carnet[seat][i], i);
-                // la fiche piégée : le possédé lit d'avance ce que dira la version qui ment (ArcanaGame.Inquiry.cs, TrapOf)
-                Fiche trap = TrapOf(_carnet[seat][i], seat);
-                if (trap != null) { fv.trap = FicheText(trap.Kind, trap.A, trap.B, trap.Answer); fv.trapFight = trap.Answer; }
-                fv.shownTo.AddRange(_carnet[seat][i].ShownTo); fv.trapShownTo.AddRange(_carnet[seat][i].TrapTo);
-                v.fiches.Add(fv);
+                v.fiches.Add(FicheOf(_carnet[seat][i], i));
             }
             v.register = _register;
             if (CluesOn) FillInquiry(v, seat);

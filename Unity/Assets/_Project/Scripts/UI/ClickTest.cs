@@ -219,7 +219,6 @@ namespace Deck.UI
                 if (lots.Contains("YX")) yield return LotYeux(me);
                 if (lots.Contains("CF")) yield return LotChef(me);
                 if (lots.Contains("TC")) yield return LotTranche(me);
-                if (lots.Contains("FP")) yield return LotFichePiegee(me);
                 if (lots.Contains("PO")) yield return LotPolir(me);
                 if (lots.Contains("PG")) yield return LotPages(me);
                 if (lots.Contains("R9")) yield return LotRetours9(me);
@@ -786,114 +785,6 @@ namespace Deck.UI
                     Screen.DebugToggleNote(noteOn);
                     yield return new WaitForSecondsRealtime(0.5f);
                     Check(!View(me).flow.board.First(b => b.player == noteOn).noted, "la note « écarté » se retire d'un second clic");
-                    // Sous la porte : montrer une fiche à un joueur (MONTRER UNE FICHE, la fiche, puis le joueur)
-                    int sharer = _c.Authority.Players.FirstOrDefault(p => View(p).flow.seats.First(s => s.player == p).shares > 0 && View(p).flow.fiches.Count > 0 && p != pinOn);
-                    if (View(sharer).flow.seats.First(s => s.player == sharer).shares > 0 && View(sharer).flow.fiches.Count > 0 && sharer != pinOn)
-                    {
-                        Screen.DebugClosePopup(); _c.SelectSeat(sharer); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                        Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                        yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                        Check(Screen.DebugShareStep == 1, "MONTRER UNE FICHE : on choisit la fiche (étape " + Screen.DebugShareStep + ")");
-                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_fiche.png");
-                        yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
-                        Check(Screen.DebugShareStep == 2, "un clic sur une fiche : on choisit à qui la montrer (étape " + Screen.DebugShareStep + ")");
-                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_a_qui.png");
-                        int seenBy = _c.Authority.Players.Where(p => p != sharer && p != pinOn).DefaultIfEmpty(-1).First();
-                        int logTo = _c.LogOf(pinOn).Count, logSeen = seenBy >= 0 ? _c.LogOf(seenBy).Count : 0;
-                        yield return Click(Screen.DebugTargetStage("board:to" + pinOn)); yield return new WaitForSecondsRealtime(0.6f);
-                        var got = View(pinOn).flow.fiches.Where(x => x.from == sharer).ToList();
-                        Check(got.Count > 0, "le joueur reçoit la fiche montrée (" + got.Count + " copie" + (got.Count > 0 ? " ; « " + got[0].text + " »" : "") + ")");
-                        // Retour des bêta-testeurs (Loïc, 11 déc.) : « on ne sait pas quand un joueur montre une fiche à un autre »
-                        string toName = View(sharer).flow.seats.First(s => s.player == pinOn).name, fromName = View(pinOn).flow.seats.First(s => s.player == sharer).name;
-                        // la ligne remplace le bouton quand il n'a plus rien à montrer ; s'il lui reste une fiche à montrer (le possédé en a
-                        // parfois deux depuis la fiche piégée), le bouton MONTRER UNE FICHE revient à la place
-                        int sharesLeft = View(sharer).flow.seats.First(s => s.player == sharer).shares;
-                        if (sharesLeft <= 0) Check(Screen.DebugShareGiverLine.Contains(Tail(toName)), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
-                        else Check(Screen.DebugTargetStage("board:share").x > -900f, "celui qui montre a encore " + sharesLeft + " fiche(s) à montrer : le bouton MONTRER UNE FICHE est revenu");
-                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_montree_donneur.png");
-                        var toLines = _c.LogOf(pinOn).Skip(logTo).ToList();
-                        Check(toLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && toLines.Any(l => l.kind == "fiche" && l.vfx == "montree" && l.targetId == pinOn),
-                            "celui qui reçoit apprend qui la lui montre (ligne « partage » " + sharer + " → " + pinOn + ", fiche « montree »)");
-                        Screen.DebugClosePopup(); _c.SelectSeat(pinOn); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                        Screen.DebugReplayShares(toLines);
-                        yield return new WaitForSecondsRealtime(1.0f); // le billet tombe (0,4 s) et rebondit
-                        Check(Screen.DebugShareTicketOpen && Screen.DebugShareTicketHead == fromName.ToUpperInvariant() + " TE MONTRE UNE FICHE" && got.Count > 0 && Screen.DebugShareTicketText == got[got.Count - 1].text,
-                            "celui qui reçoit voit un billet au milieu de l'écran : « " + Screen.DebugShareTicketHead + " » ; « " + Screen.DebugShareTicketText + " »");
-                        Check(Screen.DebugCarnetUnread, "la pastille du carnet passe au rouge tant que la fiche n'est pas vue");
-                        yield return Shot("../indices/unity_fiche_recue.png");
-                        Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                        Check(!Screen.DebugCarnetUnread && !Screen.DebugShareTicketOpen, "ouvrir le tableau d'enquête range le billet et rend la pastille dorée");
-                        Screen.DebugClosePopup();
-                        if (seenBy >= 0)
-                        {
-                            var seenLines = _c.LogOf(seenBy).Skip(logSeen).ToList();
-                            // Loïc, 11 déc. 18 h 14 : « pas besoin que les autres sachent qu'un joueur montre une fiche à un autre »
-                            Check(!seenLines.Any(l => l.kind == "partage" || (l.kind == "fiche" && (l.vfx == "montree" || l.sourceId == sharer))), "les autres joueurs n'en savent rien (" + seenLines.Count + " ligne(s) reçue(s) pendant le geste : " + string.Join(", ", seenLines.Where(l => l.kind == "partage" || l.kind == "fiche").Select(l => l.kind + " " + l.sourceId + "→" + l.targetId + " " + l.vfx)) + ")");
-                            _c.SelectSeat(seenBy); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugClosePopup();
-                            int tickets = Screen.DebugShareTickets;
-                            Screen.DebugReplayShares(seenLines);
-                            yield return new WaitForSecondsRealtime(0.6f);
-                            Check(Screen.DebugShareTickets == tickets && !Screen.DebugShareTicketOpen && !Screen.DebugCarnetUnread, "un troisième joueur ne voit ni billet ni pastille rouge");
-                        }
-                    }
-                    else Debug.Log("[CLIC] (pas de fiche à montrer : parts " + string.Join(",", View(me).flow.seats.Select(s => s.shares)) + ", fiches " + View(me).flow.fiches.Count + ")");
-                    // La fiche piégée (Loïc, 19 décembre : « il faut que le traître puisse montrer des indices piégés aux autres ») : le possédé,
-                    // sur une piste qui a sa version piégée, voit LA VRAIE / LA PIÉGÉE ; celui qui reçoit lit la version qui ment, comme une vraie.
-                    {
-                        // 1er passage du PC (19 décembre) : le possédé n'avait encore aucune piste à piéger ; l'essai lui en glisse une
-                        int poss = _c.Authority.Game.Run.Possessed;
-                        if (poss >= 0 && !View(poss).flow.fiches.Any(x => !string.IsNullOrEmpty(x.trap)))
-                        {
-                            bool given = _c.Authority.Game.GivePisteTo(poss, false);
-                            Settle(); yield return new WaitForSecondsRealtime(0.4f);
-                            Debug.Log("[CLIC] (une piste glissée au possédé pour l'essai de la fiche piégée : " + given + ", parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
-                        }
-                        // 2e passage du PC : le possédé avait sa piste, mais plus de fiche à montrer (son robot l'avait déjà montrée) ; l'essai
-                        // lui en rend une, sans toucher aux règles
-                        if (poss >= 0 && View(poss).flow.seats.First(q => q.player == poss).shares <= 0)
-                        {
-                            var fsh = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                            if (fsh != null && fsh.GetValue(_c.Authority.Game) is int[] sh && poss < sh.Length) sh[poss]++;
-                            Settle(); yield return new WaitForSecondsRealtime(0.2f);
-                            Debug.Log("[CLIC] (une fiche à montrer rendue au possédé pour l'essai de la fiche piégée : parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
-                        }
-                        if (poss < 0) poss = _c.Authority.Players.First();
-                        var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
-                        // revue11 : les robots montrent déjà des versions piégées ; on prend une piste dont la version piégée n'a pas été lue par tous
-                        int slotP = carnetP.FindIndex(x => !string.IsNullOrEmpty(x.trap) && _c.Authority.Players.Any(p => p != poss && !x.trapShownTo.Contains(p)));
-                        int loyal = _c.Authority.Players.FirstOrDefault(p => p != poss && View(p).flow.fiches.Count > 0 && View(p).flow.seats.First(q => q.player == p).shares > 0 && View(p).flow.fiches.All(x => string.IsNullOrEmpty(x.trap)));
-                        if (loyal != poss && View(loyal).flow.fiches.Count > 0 && View(loyal).flow.seats.First(q => q.player == loyal).shares > 0)
-                        {
-                            Screen.DebugClosePopup(); _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                            Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
-                            Check(Screen.DebugShareStep == 2 && !Screen.DebugTrapChoice, "un joueur loyal ne voit pas le choix « la vraie / la piégée » (étape " + Screen.DebugShareStep + ", choix " + Screen.DebugTrapChoice + ")");
-                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.3f); // ANNULER
-                        }
-                        if (slotP >= 0 && slotP < 3 && View(poss).flow.seats.First(q => q.player == poss).shares > 0)
-                        {
-                            int victim = _c.Authority.Players.First(p => p != poss && !carnetP[slotP].trapShownTo.Contains(p));
-                            string lie = carnetP[slotP].trap;
-                            int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count;
-                            Screen.DebugClosePopup(); _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                            Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:fiche" + slotP)); yield return new WaitForSecondsRealtime(0.4f);
-                            Check(Screen.DebugShareStep == 2 && Screen.DebugTrapChoice && !Screen.DebugShareTrap, "le possédé, sur une de ses pistes : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord");
-                            yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
-                            Check(Screen.DebugShareTrap, "un clic sur LA PIÉGÉE : c'est la version qui ment qui partira");
-                            Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_piegee_choix.png");
-                            yield return Click(Screen.DebugTargetStage("board:to" + victim)); yield return new WaitForSecondsRealtime(0.6f);
-                            var gotT = View(victim).flow.fiches.Where(x => x.from == poss).ToList();
-                            Check(gotT.Count == had + 1 && gotT[gotT.Count - 1].text == lie && string.IsNullOrEmpty(gotT[gotT.Count - 1].trap),
-                                "celui qui reçoit lit la version piégée, sans rien qui la distingue (" + gotT.Count + " fiche(s) du possédé ; attendu « " + lie + " »" + (gotT.Count > 0 ? ", reçu « " + gotT[gotT.Count - 1].text + " »" : "") + ")");
-                            Check(_c.LogOf(poss).Skip(logP).Any(l => l.key == "partage_piege"), "le possédé relit ce qu'il a fait dire (ligne « partage_piege »)");
-                            Check(View(poss).flow.fiches.Any(x => x.trap == lie), "le possédé garde la vraie piste dans son carnet");
-                            Screen.DebugClosePopup();
-                        }
-                        else Debug.Log("[CLIC] (pas de piste piégée à montrer chez le possédé : place " + slotP + ")");
-                    }
                     _c.SelectSeat(me);
                     Screen.DebugClosePopup();
                     yield return new WaitForSecondsRealtime(0.3f);
@@ -926,8 +817,6 @@ namespace Deck.UI
                         // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
                         for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
                         AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
-                        // un robot a pu me montrer une fiche : son billet prend le premier clic (un clic n'importe où le referme), on le range
-                        if (Screen.DebugShareTicketOpen) { Debug.Log("[CLIC] billet ouvert au tribunal : « " + Screen.DebugShareTicketHead + " », rangé avant le vote"); Screen.DebugCloseShare(); }
                         yield return new WaitForSecondsRealtime(0.4f);
                         yield return Click(Screen.DebugVoteCards[keys[0]]);
                         yield return new WaitForSecondsRealtime(0.5f);
@@ -1004,7 +893,6 @@ namespace Deck.UI
                 {
                     seenChest = true;
                     Check(Screen.DebugRelicStage == 2, "le coffre s'ouvre (" + e.relics.Count + " reliques)");
-                    if (Screen.DebugShareTicketOpen) { Debug.Log("[CLIC] billet ouvert au coffre : « " + Screen.DebugShareTicketHead + " », rangé avant la capture"); Screen.DebugCloseShare(); yield return null; } // revue PC 33 : le billet couvrait les reliques du milieu
                     yield return Shot("../reliques/unity_coffre.png");
                     int n = e.relics.Count, pick = e.relics.FindIndex(r => r.allowed);
                     if (pick >= 0)
@@ -3493,8 +3381,7 @@ namespace Deck.UI
             {
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.4f); // la possession tombe parfois sur ce pas : son écran passait devant le lieu
-                // 19 décembre : un robot montrait une fiche à ce moment, son billet couvrait CONTINUER et prenait le clic
-                Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 yield return Shot("../grande-carte/unity_lieu_a_lire.png");
                 if (!trailChecked) { trailChecked = true; Check(Screen.DebugGridTrail >= 1, "après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (" + Screen.DebugGridTrail + ")"); }
                 if (Screen.DebugChristInfo)
@@ -3506,7 +3393,6 @@ namespace Deck.UI
                 // avec les films (-deck-films), un film ou une cinématique pouvait encore couvrir le lieu : le clic tombait dessus (13 décembre)
                 if (FilmPlayer.Playing || _c.Ui.CinematicPlaying) { yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f); }
                 string infoTitle = View(me).flow.grid.title;
-                Screen.DebugCloseShare();
                 yield return Click(Screen.DebugTargetStage("grid:ack"));
                 yield return new WaitForSecondsRealtime(0.4f);
                 // un autre lieu peut s'ouvrir juste derrière (6e passage du 14 déc. : « La Carte au trésor », puis « La Porte de l'étage ») : il compte comme refermé
@@ -4036,7 +3922,7 @@ namespace Deck.UI
                 game.Duel.Rogue.Fioles.Clear(); foreach (string id in new[] { "vinaigre", "eau_benite", "encens_liquide" }) game.Duel.Rogue.Fioles.Add(cat.Fioles[id]);
 
                 // ---- 1. la table : un héros loyal contre le révélé
-                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 Check(!View(loyal).flow.combat.announcing && View(loyal).flow.combat.duel, "lot FR : le duel a commencé, c'est le tour de la table (graine " + seed + ", possédé " + poss + ", héros loyal " + loyal + ")");
                 SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 // la colonne de gauche dit la vie de la carte du révélé, pas sa vie d'avant le duel (retour de Loïc du 19 décembre)
@@ -4049,7 +3935,7 @@ namespace Deck.UI
                 // ---- 2. le révélé : la table finit son tour, il joue
                 foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.SubmitAs(PlayerIntent.Of(p, IntentKind.EndTurn));
                 for (float w = 0f; View(poss).flow.combat.announcing && w < 6f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
-                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 // la ligne « possession » du début de partie, lue la première fois que l'écran passe sur ce siège, relance la cinématique
                 // et la carte « Le sort est tombé sur toi » (revue 10 : le clic sur le Vinaigre tombait dessus) : on la passe et on accepte
                 for (float w = 0f; _c.Ui.CinematicPlaying && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
@@ -4390,7 +4276,7 @@ namespace Deck.UI
             var hu = game.Combat.Hero(View(loyal).flow.combat.myHero);
             if (hu == null) { Check(false, "lot FR : le héros loyal est au combat final"); _c.fullGame = full; yield break; }
             hu.Fioles.Clear(); foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" }) hu.Fioles.Add(cat.Fioles[id]);
-            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
             var cb = View(loyal).flow.combat;
             Check(game.Final && !cb.announcing && cb.foes.Any(x => x.alive), "lot FR : combat final, c'est le tour de la table face à " + string.Join(", ", cb.foes.Where(x => x.alive).Select(x => x.name + " (" + x.id + ")")));
             SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
@@ -4432,7 +4318,7 @@ namespace Deck.UI
             Check(gone && !Screen.DebugFioleAiming, "lot FR : " + who + " utilise « " + fv.name + " »" + (fv.aim == 1 ? " sur son adversaire" : fv.aim == 2 ? " sur lui-même" : "") + " (partie " + gone + effect + ")");
             if (id == "vinaigre" && fv.aim == 1 && after.foes.Any(x => x.id == tgt))
                 Check(after.foes.First(x => x.id == tgt).hp < hp0 || after.foes.First(x => x.id == tgt).armor > 0, "lot FR : le Vinaigre de " + who + " fait mal à sa cible (" + hp0 + " → " + after.foes.First(x => x.id == tgt).hp + ")");
-            Screen.DebugCloseShare(); Screen.DebugDismissNotice();
+            Screen.DebugDismissNotice();
             yield return new WaitForSecondsRealtime(0.8f);
         }
 
@@ -5423,8 +5309,6 @@ namespace Deck.UI
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
             Screen.DebugDismissNotice();
-            // le billet d'une fiche montrée par un robot passe devant Salem dans le jeu (la bulle attend) : on le range avant de poser la bulle de force
-            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
             yield return null;
             RectTransform b = Screen.DebugGuideShow(key, withOff);
             Check(b != null, "Salem : la bulle « " + key + " » se pose sur cet écran");
@@ -5787,10 +5671,10 @@ namespace Deck.UI
                             for (float w = 0f; (Screen.DebugAbductionOpen || FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 12f; w += 0.2f) { Settle(); yield return new WaitForSecondsRealtime(0.2f); }
                             yield return new WaitForSecondsRealtime(1.2f);
                             Check(Screen.DebugGrownFaces > 0, "une carte qui a grossi en main écrit son chiffre du moment en vert (« " + gc.textBase + " » devenu « " + gc.text + " », " + Screen.DebugGrownFaces + " face(s))");
-                            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             // la carte se lit quand on la survole : on la lève pour la capture (le chiffre vert est dans son texte)
                             int gi = pv.flow.combat.hand.IndexOf(gc);
-                            Screen.DebugHover(gi); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseShare();
+                            Screen.DebugHover(gi); yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot(LotODir + "unity_carte_grossie.png");
                             Screen.DebugHover(-1);
                             _grownShot = true;
@@ -5811,14 +5695,13 @@ namespace Deck.UI
                                 Check(Screen.DebugShadowHalos >= 1, "le Hibou en Ombre : un halo d'ombre autour de sa carte (" + Screen.DebugShadowHalos + " halo, volutes à " + Screen.DebugShadowHaloAlpha.ToString("0.00") + ")");
                                 Check(Screen.DebugShadowBorders >= 1, "le Hibou en Ombre : le bord de sa carte rongé d'encre (" + Screen.DebugShadowBorders + " bord)");
                                 // 18 décembre : un robot montrait une fiche au même moment, son billet couvrait le Hibou sur les deux captures
-                                Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                                Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                                 SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
                                 yield return Shot(LotODir + "unity_halo_ombre.png");
                             }
-                            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
-                            Screen.DebugCloseShare();
                             yield return Shot(LotODir + "unity_texte_ombre.png");
                             Screen.DebugHover(-1);
                             shadowShot = true;
@@ -5900,7 +5783,6 @@ namespace Deck.UI
                 Check(Screen.DebugCouncilScreen == "conseil:0", "le Conseil s'ouvre sur le Bilan");
                 Check(View(me).flow.council.rows.Count == View(me).flow.playerCount && View(me).flow.council.titles.Count == 3, "le Bilan : une ligne par joueur, trois titres");
                 Check(Screen.DebugCouncilCols == 5, "le Bilan : cinq colonnes avec picto et barre (" + Screen.DebugCouncilCols + ")");
-                Screen.DebugCloseShare(); yield return null;   // revue23 : le billet d'une fiche montrée par un robot couvrait le Bilan sur la capture
                 yield return Shot("../conseil/unity_bilan.png");
                 bool hasVu = Screen.DebugCouncilSpots.TryGetValue("vu", out Vector2 vu);
                 if (hasVu) { yield return Click(vu); yield return new WaitForSecondsRealtime(0.4f); }
@@ -6133,7 +6015,6 @@ namespace Deck.UI
             BeauAccept();
             if (!keepNotice) Screen.DebugDismissNotice();
             Screen.DebugCloseMemory();
-            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare(); // un billet « … te montre une fiche » ne reste pas sur la capture
             yield return null;
         }
 
@@ -7769,7 +7650,6 @@ namespace Deck.UI
             if (!tribunal) { BeauMiss("tribunal_vote (aucune partie n'arrive au tribunal)"); yield break; }
             _c.SelectSeat(me);
             yield return BeauCalm(3.0f);
-            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
             var keys = Screen.DebugVoteCards.Keys.ToList();
             if (keys.Count == 0) { BeauMiss("tribunal_vote (pas de carte à cliquer)"); yield break; }
             Screen.DebugVotePreview = true;
@@ -8282,114 +8162,6 @@ namespace Deck.UI
         {
             var fi = typeof(Deck.Rules.Flow.ArcanaGame).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             return fi != null ? (int)fi.GetValue(game) : -99;
-        }
-
-        /// <summary>
-        /// Lot FP (sur demande : « -deck-click-lots FP »), la fiche piégée du possédé (Loïc, 19 décembre : « il faut que le traître puisse
-        /// montrer des indices piégés aux autres quand il reçoit un indice ») sur la vraie partie : grande carte, tribunal de fin d'étage.
-        /// Au tableau d'enquête, le choix LA VRAIE / LA PIÉGÉE, pendant le vote.
-        /// Captures indices/unity_fiche_piegee_choix.png et unity_fiche_piegee_recue.png.
-        /// </summary>
-        private IEnumerator LotFichePiegee(int me)
-        {
-            bool grand0 = Deck.Authority.ArcanaAuthority.GrandMapMode;
-            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
-            System.Func<PlayerView, bool> atVote = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2;
-            System.Func<Deck.Rules.Flow.FicheV, bool> canTrap = x => !string.IsNullOrEmpty(x.trap);
-            int seed = -1, poss = -1;
-            foreach (int sd in new[] { 31, 11, 5, 3, 13, 21, 29, 34, 42, 7, 9, 17 })
-            {
-                _c.NewGame(sd);
-                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                if (!_c.AdvanceUntil(me, atVote, 20000) || View(me).over) continue;
-                poss = _c.Authority.Game.Run.Possessed;
-                if (poss < 0 || View(poss).flow.tribunal.myVote != -2) continue; // son robot a déjà voté : une autre partie
-                seed = sd; break;
-            }
-            Check(seed >= 0, "lot FP : une partie de robots arrive au tribunal de fin d'étage, le possédé n'a pas encore voté (graine " + seed + ", possédé " + poss + ")");
-            if (seed < 0) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; yield break; }
-            var game = _c.Authority.Game;
-            if (!View(poss).flow.fiches.Any(canTrap))
-            {
-                bool given = game.GivePisteTo(poss, false);
-                Debug.Log("[CLIC] lot FP : (une piste glissée au possédé pour l'essai : " + given + ")");
-            }
-            if (View(poss).flow.seats.First(q => q.player == poss).shares <= 0)
-            {
-                var fsh = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (fsh != null && fsh.GetValue(game) is int[] sh && poss < sh.Length) sh[poss]++;
-                Debug.Log("[CLIC] lot FP : (une fiche à montrer rendue au possédé pour l'essai : parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
-            }
-            _c.SelectSeat(poss); Settle();
-            yield return SkipFilms();
-            yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant dans la chambre
-            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-            Check(Screen.DebugClueScreen == "tribunal_vote", "lot FP : le possédé est au vote du tribunal (écran « " + Screen.DebugClueScreen + " »)");
-            var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
-            // revue11 : les robots montrent déjà des versions piégées ; on prend une piste dont la version piégée n'a pas été lue par tous
-            int slotP = carnetP.FindIndex(x => canTrap(x) && _c.Authority.Players.Any(p => p != poss && !x.trapShownTo.Contains(p)));
-            int sharesP = View(poss).flow.seats.First(q => q.player == poss).shares;
-            Check(slotP >= 0 && slotP < 3 && sharesP > 0, "lot FP : le possédé a une piste qui peut mentir parmi ses trois dernières fiches, et une fiche à montrer (place " + slotP + ", parts " + sharesP + ", " + carnetP.Count + " fiche(s))");
-            if (slotP < 0 || slotP >= 3) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; _c.SelectSeat(me); yield break; }
-            string lie = carnetP[slotP].trap;
-
-            // Au tableau d'enquête : MONTRER UNE FICHE, la piste, LA VRAIE / LA PIÉGÉE, à qui
-            if (sharesP > 0)
-            {
-                int victim = _c.Authority.Players.First(p => p != poss && !carnetP[slotP].trapShownTo.Contains(p));
-                int readBefore = carnetP[slotP].trapShownTo.Count;
-                Debug.Log("[CLIC] lot FP : piste place " + slotP + ", déjà lue piégée par " + readBefore + " joueur(s), montrée à " + victim);
-                int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count, logV = _c.LogOf(victim).Count;
-                Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.5f);
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                yield return Shot("../indices/unity_fiche_piegee_tableau.png");
-                yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                yield return Click(Screen.DebugTargetStage("board:fiche" + slotP)); yield return new WaitForSecondsRealtime(0.4f);
-                Check(Screen.DebugShareStep == 2 && Screen.DebugTrapChoice && !Screen.DebugShareTrap, "lot FP : le possédé, sur sa piste : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord (étape " + Screen.DebugShareStep + ", choix " + Screen.DebugTrapChoice + ")");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                yield return Shot("../indices/unity_fiche_piegee_vraie.png");
-                yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
-                Check(Screen.DebugShareTrap, "lot FP : un clic sur LA PIÉGÉE : c'est la version qui ment qui partira");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_piegee_choix.png");
-                yield return Click(Screen.DebugTargetStage("board:to" + victim)); yield return new WaitForSecondsRealtime(0.8f);
-                var gotT = View(victim).flow.fiches.Where(x => x.from == poss).ToList();
-                Check(gotT.Count == had + 1 && gotT[gotT.Count - 1].text == lie && string.IsNullOrEmpty(gotT[gotT.Count - 1].trap),
-                    "lot FP : celui qui reçoit lit la version piégée, sans rien qui la distingue (" + gotT.Count + " fiche(s) du possédé ; attendu « " + lie + " »" + (gotT.Count > 0 ? ", reçu « " + gotT[gotT.Count - 1].text + " »" : "") + ")");
-                Check(_c.LogOf(poss).Skip(logP).Any(l => l.key == "partage_piege"), "lot FP : le possédé relit ce qu'il a fait dire (ligne « partage_piege »)");
-                Check(View(poss).flow.fiches.Any(x => x.trap == lie), "lot FP : le possédé garde la vraie piste dans son carnet");
-                Debug.Log("[CLIC] lot FP : ligne lue par le possédé au tableau : « " + Screen.DebugShareGiverLine + " »");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                yield return Shot("../indices/unity_fiche_piegee_montree.png");
-                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
-                // la même version piégée ne se remontre pas au même joueur : il est grisé dans « À qui la montrer ? » (règle du 19 décembre)
-                {
-                    var fsh2 = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                    if (fsh2 != null && fsh2.GetValue(game) is int[] sh2 && poss < sh2.Length && sh2[poss] <= 0) sh2[poss]++;
-                    _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                    int slotG = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList().FindIndex(x => x.trap == lie);
-                    Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.5f);
-                    yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                    yield return Click(Screen.DebugTargetStage("board:fiche" + slotG)); yield return new WaitForSecondsRealtime(0.4f);
-                    yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
-                    Check(Screen.DebugShareTrap && Screen.DebugShareGreyed == readBefore + 1, "lot FP : ceux qui ont déjà lu la version piégée sont grisés dans « À qui la montrer ? » (" + Screen.DebugShareGreyed + " grisé(s), attendu " + (readBefore + 1) + ", place " + slotG + ")");
-                    SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                    yield return Shot("../indices/unity_fiche_piegee_deja_lue.png");
-                    yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.3f); // ANNULER
-                    Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
-                }
-                // vu de celui qui la reçoit : un billet comme les autres
-                var toLines = _c.LogOf(victim).Skip(logV).ToList();
-                _c.SelectSeat(victim); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                Screen.DebugReplayShares(toLines);
-                yield return new WaitForSecondsRealtime(1.0f);
-                Check(Screen.DebugShareTicketOpen && Screen.DebugShareTicketText == lie, "lot FP : celui qui reçoit voit le billet d'une fiche montrée, avec le texte qui ment (« " + Screen.DebugShareTicketHead + " » ; « " + Screen.DebugShareTicketText + " »)");
-                yield return Shot("../indices/unity_fiche_piegee_recue.png");
-                Screen.DebugCloseShare(); Screen.DebugClosePopup();
-                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-            }
-            Deck.Authority.ArcanaAuthority.GrandMapMode = grand0;
-            _c.SelectSeat(me);
         }
 
         private IEnumerator LotTranche(int me)

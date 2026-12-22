@@ -720,7 +720,7 @@ namespace Deck.UI
         {
             bool slotBusy = SlotRolling(now) || (_slotReveal > -50f && now < _slotReveal + 0.9f);
             return now < _finaleUntil || InputBlocked || _popupOpen || _colOpen || slotBusy || NoticeOpen || DebugMemoryShown || DebugBoardOpen
-                || _stepLayer != null || _shareLayer != null;
+                || _stepLayer != null;
         }
 
         private void StartArrival(Arrival a, float now)

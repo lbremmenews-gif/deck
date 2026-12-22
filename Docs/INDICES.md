@@ -94,7 +94,7 @@ Au matin, pour tous : ce que chacun a fait depuis la dernière nuit (dégâts, a
 
 Un seul tribunal par partie : au Carole Hotel du milieu du chemin (après le troisième chapitre sur six ; en partie courte, à l'unique halte). Tout ce qui précède y mène : trois nuits de fiches en partie longue. Celui qui est possédé en sortant de ce tribunal le reste jusqu'au combat final. Si le possédé est délivré, les carnets sont brûlés (ils parlaient de l'ancien) et les Veillées suivantes renseignent sur le nouveau, pour les votes du chemin.
 
-Le tribunal ouvre directement **le vote** : un nom en secret, 3 voix pour condamner. Avant de voter, la table parle, ouvre son tableau d'enquête et peut encore montrer une fiche.
+Le tribunal ouvre directement **le vote** : un nom en secret, 3 voix pour condamner. Avant de voter, la table parle et ouvre son tableau d'enquête.
 
 L'étape « Les dépositions » (chacun posait une fiche, vraie ou écrite de sa main, ou rien, avant le vote) est **retirée depuis le 22 décembre** (Loïc : « je veux plus ça »). Robots, 2 × 200 parties, anges à 100 % des coups : possédés démasqués 32 à 34 pour 100 parties avec, 24 à 28 sans ; innocents condamnés 4 à 8 avec, 2 sans.
 
@@ -111,7 +111,7 @@ Si le possédé est délivré, les fiches parlaient de lui : elles sont brûlée
 | La table gagne (six chapitres) | 54 % | 62 % |
 | La table gagne (partie courte) | 41 % | 39 % |
 
-Les robots ne se parlent pas : ils ne recoupent que leur carnet et les fiches montrées. Des joueurs qui discutent trouveront plus souvent. En partie courte (trois combats avant le tribunal), il y a trop peu de pistes pour conclure : le tribunal ne trouve presque jamais, et se trompe 15 % du temps.
+Les robots ne se parlent pas : ils ne recoupent que leur carnet. Des joueurs qui discutent trouveront plus souvent. En partie courte (trois combats avant le tribunal), il y a trop peu de pistes pour conclure : le tribunal ne trouve presque jamais, et se trompe 15 % du temps.
 
 ## 8. Pour brancher le jeu (fil Unity)
 
@@ -158,58 +158,29 @@ Trois sortes de fiches, du plus sûr au moins sûr :
 | « Sous la porte » | la Taupe... ou le possédé | oui |
 
 - **Sous la porte.** Après un combat, un joueur trouve parfois une piste sous sa porte, sans annonce. Un combat sur deux, la Taupe en glisse une vraie à un joueur au hasard. Le possédé peut en glisser une de son choix (une tous les deux combats) à qui il veut : elle doit coller à un procès-verbal, elle arrive au même moment, et rien ne la distingue d'une vraie.
-- **Montrer une fiche.** Une fois par chapitre, chaque joueur peut montrer une de ses fiches à un autre : il en reçoit la copie exacte, avec ses mentions (« de nuit », « sous la porte ») et le nom de celui qui la montre. C'est une preuve, pas une parole : on ne peut pas montrer une fiche qu'on n'a pas. La table voit le geste, pas la fiche.
+- **Montrer une fiche** à un autre joueur est **retiré depuis le 22 décembre** (section 9) : chacun lit son carnet, et dit ce qu'il veut de vive voix.
 
-Pour le fil Unity : `IntentKind.Plant = 33` (possédé : a = joueur, pts = { mesure, forme, n° du combat } ; `view.plantsLeft`, `view.plantOptions` avec `lie`), `IntentKind.Share = 34` (a = n° de ma fiche, b = joueur ; `seat.shares` public ; ligne de journal publique `partage`), `fiche.slipped`, `fiche.from`.
+Pour le fil Unity : `IntentKind.Plant = 33` (possédé : a = joueur, pts = { mesure, forme, n° du combat } ; `view.plantsLeft`, `view.plantOptions` avec `lie`), `fiche.slipped`.
 
-Robots (160 parties courtes, 40 longues) : en six chapitres le tribunal démasque le possédé 61 % du temps, sans innocent condamné ; la table gagne 55 %. Le partage de preuves aide beaucoup des robots qui ne se parlent pas ; à surveiller avec de vrais joueurs.
+Robots (160 parties courtes, 40 longues) : en six chapitres le tribunal démasque le possédé 61 % du temps, sans innocent condamné ; la table gagne 55 %.
 
-## 9. La fiche piégée (demande de Loïc du 19 décembre)
+## 9. Plus de fiches à montrer (demande de Loïc du 22 décembre)
 
-« Il faut que le traître puisse montrer des indices piégés aux autres quand il reçoit un indice. »
+« Je t'avais dit d'enlever le truc de montrer des fiches. »
 
-- **Montrer une fiche, c'est lié aux pistes.** Chacun part avec une fiche à montrer, et en gagne une de plus à chaque piste que la Taupe
-  lui glisse après un combat (`SharePerPiste`, compteur public `SeatV.shares`). Avant, sur la grande carte, on n'en avait qu'une pour
-  toute la partie : personne ne montrait rien.
-- **Le possédé peut montrer n'importe laquelle de ses pistes « piégée ».** Celui qui la reçoit lit une piste du même genre, sur le même
-  combat si possible, mais qui ment : elle écarte le possédé (« le possédé n'est pas celui qui a porté le plus de dégâts », alors que
-  c'est lui). Même billet, même « X te montre une fiche », mêmes mentions : rien ne la distingue d'une vraie. Elle coûte une fiche à
-  montrer, comme une vraie. Le possédé garde la vraie dans son carnet.
-- **Il sait ce qu'il fait dire.** Dans son carnet, chaque piste porte sa version piégée (`FicheV.trap`, `trapFight`), toujours la même :
-  il peut la défendre de vive voix. Quand la Taupe lui glisse une piste, une ligne privée le lui rappelle (journal : genre `piege`, clé `piege_pret`).
-- **Jamais deux fois la même chose au même joueur.** Montrer à quelqu'un une fiche qu'on lui a déjà montrée est refusé (le droit de
-  montrer n'est pas dépensé), de même la lui remontrer piégée, ou la rendre à celui qui nous l'a montrée. Le carnet s'en souvient :
-  `FicheV.shownTo`, `FicheV.trapShownTo` (l'écran peut griser ces joueurs). Vu sur le PC le 19 décembre : un robot donnait deux
-  billets identiques au même joueur.
-- **Au tribunal aussi**, tant que le vote n'est pas fini, par le tableau d'enquête.
-- Intentions : `Share` (a = fiche, b = joueur, **c = 1** : piégée, possédé seulement). Constante
-  `ArcanaGame.ShareTrapped`. Journal privé du possédé : clé `partage_piege` (« Tu montres une fiche piégée à X : « … » »).
-- Lexique : entrée « Montrer une fiche » (elle prévient les loyaux qu'une fiche montrée peut être piégée).
+- Personne ne peut plus montrer une fiche à un autre joueur, ni sur la carte, ni pendant le vote du tribunal. Le bouton « MONTRER UNE FICHE »,
+  l'écran « À qui la montrer ? » et le billet « X TE MONTRE UNE FICHE » n'existent plus.
+- La fiche piégée du possédé (19 décembre) partait par ce geste : elle s'en va avec lui. Il lui reste la fausse piste remise par la Taupe
+  (section 11), une par étage.
+- Chacun garde son carnet, lu par lui seul, et le tableau d'enquête (procès-verbaux, notes, épingles). Une fiche se dit de vive voix : vraie, ou non.
+- Règles : `IntentKind` 34 est libre et refusé par l'hôte ; `SeatV.shares`, `FicheV.from`, `trap`, `trapFight`, `shownTo` et `trapShownTo` sont retirés.
+  Essai : `FaussePisteTests.Personne_ne_peut_montrer_une_fiche_a_un_autre`.
+- Dans le carnet, une piste reçue après un combat s'intitule « piste de la Taupe », et non plus « piste sûre » : le possédé a pu l'échanger.
 
-Robots (600 parties par série, graines 0 / 600 / 1200) : `FICHES=0` personne ne montre rien ; `PIEGE=0` seuls les loyaux montrent.
-
-| | la table gagne | possédés démasqués | innocents condamnés |
-|---|---|---|---|
-| personne ne montre rien (avant) | 34, 36, 37 % | 1,10 par partie | 4 % |
-| les loyaux montrent, pas de piège | 36, 41 % | 1,23 | 3,5 % |
-| avec la fiche piégée | 32, 39, 32 % | 1,08 | 6,5 % |
-
-L'équilibre d'ensemble ne bouge pas (la table reste autour de 35 %) : ce que les loyaux gagnent à se montrer leurs pistes, le possédé le
-reprend avec ses fiches piégées (4,6 par partie chez les robots), et le tribunal se trompe presque deux fois plus souvent.
-
-Un robot loyal ne compte pas une fiche montrée par celui qu'il soupçonne, et pèse moins une fiche montrée qu'une des siennes.
-Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
-
-### À l'écran (fil prototype, 19 décembre)
-
-- Tableau d'enquête, « MONTRER UNE FICHE » (le bouton dit combien il en reste : « · 2 ») : le possédé, sur une piste qui a sa version
-  piégée, voit deux boutons sur la ligne « À qui la montrer ? » : **LA VRAIE** / **LA PIÉGÉE** (x 730 à 1080, y 890 à 930). Sur
-  « la piégée », le billet de gauche devient sombre et dit ce que l'autre lira. Le nom cliqué envoie `Share` avec `c = 1`. Un joueur
-  loyal ne voit jamais ces boutons (`CombatScreen.Door.cs`, `DebugTrapChoice`).
-- Écran de victoire : quand la Taupe glisse une piste au possédé, la dernière ligne de la bulle dit « Montrée piégée, elle dira : … ».
-- Mise en garde pour tous : le billet « X TE MONTRE UNE FICHE » dit « Méfiance : une fiche montrée peut mentir », et une fiche
-  « montrée par… » du carnet porte la bulle du lexique `fiche_montree`.
-- Essai au clic : lot des indices (clic complet), capture `indices/unity_fiche_piegee_choix.png`.
+Robots (2 × 200 parties, anges à 100 % des coups, graines 0 / 600) : possédés démasqués 21 et 23 pour 100 parties avant, 4 et 3 après ; innocents
+condamnés 1 et 3 avant, 0 après ; la table gagne 12 et 15 % avant, 11 et 11 % après. Montrer une fiche était la seule façon qu'avaient les robots de
+se parler : sans elle, chacun ne juge que sur son carnet. Des joueurs qui discutent ne sont pas dans ce cas. Pour une partie contre des robots, il
+faudrait leur faire dire leurs pistes à voix haute.
 
 ## 10. Le doute (retour des bêta-testeurs, 21 décembre)
 
@@ -220,7 +191,7 @@ Essais : `Prototype/Rules.Tests/FichePiegeeTests.cs`.
   l'innocente. Les vraies pistes mises en commun laissent donc toujours **deux suspects : le possédé et un innocent**.
 - **C'est écrit pour tous** : au début du tribunal, sous les cartes du vote et dans « Comment jouer » (`DoubtLine`). Personne ne sait qui est le
   double, pas même lui.
-- Les vraies pistes restent vraies. Pour trancher entre les deux, il faut parler : annonces, coups des anges, votes, fiches montrées.
+- Les vraies pistes restent vraies. Pour trancher entre les deux, il faut parler : annonces, coups des anges et votes.
 - Un joueur innocenté devant tous (condamné à tort au tribunal) ne peut pas être le double.
 - **Nouveau possédé** : les vieilles fiches sont brûlées, car elles désignaient l'ancien hôte. Le nouveau reçoit au moins une fausse
   piste à glisser.
@@ -243,7 +214,7 @@ de [celle] qu'elle aurait donnée normalement. »
 - Page noire, « DONNER UNE FAUSSE PISTE », puis un joueur. C'est tout : le possédé n'écrit plus la phrase. Il peut changer de joueur jusqu'à la fin
   du combat.
 - À la fin du combat gagné, la Taupe remet à ce joueur une piste qui écarte le possédé à tort, sur le combat qui vient de finir. Même annonce,
-  même billet, même droit de montrer une fiche : rien ne la distingue. La vraie piste du combat n'est donnée à personne.
+  même billet : rien ne la distingue. La vraie piste du combat n'est donnée à personne.
 - **Une fois par étage et par possédé** (`PlantsLeft`). Si ce combat ne permet aucun mensonge (égalités), elle attend le suivant.
 - Le possédé seul lit ce qu'elle a dit (journal privé, clé `piste_echangee`).
 - Une piste trouvée « sous ta porte » vient désormais toujours de la Taupe et dit vrai.

@@ -174,7 +174,7 @@ namespace Deck.Rules.Flow
                 }
             _fightLogs.Add(f);
 
-            // la fausse piste du possédé prend la place de celle de la Taupe : même annonce, même billet, même droit de montrer une fiche
+            // la fausse piste du possédé prend la place de celle de la Taupe : même annonce, même billet
             Fiche fake = PlantedLie(f);
             int holder = fake != null ? _plantTarget : PisteHolder();
             if (fake != null)
@@ -194,7 +194,7 @@ namespace Deck.Rules.Flow
                 {
                     List<int> c = PisteCleared(f, s, form);
                     if (!Sayable(c, known)) continue;                               // une piste est toujours vraie, et laisse un doute
-                    // elle doit apprendre quelque chose à celui qui la reçoit ; à défaut, elle l'écarte lui-même : il peut la montrer pour se défendre
+                    // elle doit apprendre quelque chose à celui qui la reçoit ; à défaut, elle l'écarte lui-même : il peut la dire pour se défendre
                     // (sans ce repli, « la Taupe n'a rien trouvé » disait à toute la table que celui dont c'était le tour est loyal)
                     (holder != P && c.All(i => i == holder) ? self : cands).Add((s, form, form <= FormNotLast ? 2 : 1));
                 }
@@ -208,9 +208,6 @@ namespace Deck.Rules.Flow
             int roll = _inqRng.Next(cands.Sum(c => c.w)), pick = 0;
             while (roll >= cands[pick].w) { roll -= cands[pick].w; pick++; }
             HandPiste(f, holder, new Fiche { Night = _night, Kind = KindPiste, A = cands[pick].stat, B = cands[pick].form, Answer = f.Number });
-            // le possédé : on lui souffle ce qu'il peut en faire
-            if (holder == P && TrapOf(_carnet[holder][_carnet[holder].Count - 1], holder) != null)
-                Say("piege", "Tu peux montrer cette piste piégée : rien ne la distingue d'une vraie.", 1, holder, "piege_pret");
         }
 
         /// La Taupe remet la piste du combat à son porteur, devant toute la table. Vraie ou échangée par le possédé : le même chemin, au mot près.
@@ -221,8 +218,6 @@ namespace Deck.Rules.Flow
             Say("piste", "Combat n° " + f.Number + " : la Taupe a trouvé quelque chose. Elle le glisse à " + NameOf(holder) + ".", 0, -1, "piste");
             Narrate("piste");
             GiveFiche(holder, piste);
-            // une piste de la Taupe, c'est aussi le droit de montrer une fiche (la table le voit : SeatV.shares)
-            if (holder < _shares.Length) _shares[holder] += SharePerPiste;
         }
 
         /// À qui la Taupe donne sa piste : au hasard, plutôt à ceux qui en ont eu le moins, et rarement à celui que la table soupçonne le plus (seul
@@ -316,7 +311,6 @@ namespace Deck.Rules.Flow
         // Après un combat sur deux, un joueur trouve une piste sous sa porte, sans que la table le sache. Elle vient toujours de la Taupe, et dit vrai.
 
         public const int DoorOdds = 2;              // un combat sur deux, la Taupe glisse une vraie piste sous une porte
-        public const int SharesPerChapter = 1;
 
         // ----- La fausse piste (demande de Loïc du 21 décembre) -----
         // Une fois par étage, le possédé choisit un joueur. À la fin du combat, la Taupe lui remet une piste qui ment, à la place de la vraie qu'elle
@@ -326,12 +320,8 @@ namespace Deck.Rules.Flow
         private int _plantTarget = -1;              // à qui la Taupe la remettra (-1 : rien de prévu)
         private int _plantHost = -1, _plantFloor = -1;   // le possédé (ArcanaRun.Possessions) et l'étage de la dernière fausse piste remise
 
-        private int[] _shares = new int[0];
-
         private int InquiryFloor => Grid != null ? Grid.Floor : Run.Chapter;
         private int PlantsLeft => CluesOn && !(_plantHost == Run.Possessions && _plantFloor == InquiryFloor) ? 1 : 0;
-        private int SharesOf(int seat) => seat >= 0 && seat < _shares.Length ? _shares[seat] : 0;
-        private void RefillShares() { _shares = Enumerable.Repeat(SharesPerChapter, Math.Max(N, 0)).ToArray(); }
 
         /// Le possédé choisit à qui la Taupe remettra sa fausse piste, à la fin du combat.
         private bool Plant(int p, int target)
@@ -373,74 +363,6 @@ namespace Deck.Rules.Flow
                 Fiche real = NightPiste(seat, _fightLogs[_fightLogs.Count - 1].Number, false, out _);
                 if (real != null) { real.Nightly = false; real.Slipped = true; GiveFiche(seat, real); }
             }
-        }
-
-        // ----- La fiche piégée (demande de Loïc du 19 décembre : « il faut que le traître puisse montrer des indices piégés aux autres
-        // quand il reçoit un indice ») -----
-        // Le possédé peut montrer n'importe laquelle de ses pistes « piégée » : celui qui la reçoit lit une piste du même genre, mais qui
-        // ment (elle écarte le possédé). Rien ne la distingue d'une fiche montrée pour de vrai. Le possédé lit d'avance ce qu'elle dira
-        // (FicheV.trap) : il sait quoi défendre de vive voix. Et pour que « montrer » existe vraiment sur la grande carte, chaque piste
-        // que la Taupe glisse après un combat donne à son porteur le droit de montrer une fiche de plus (SharePerPiste).
-
-        public const int ShareTrapped = 1;          // FlowIntent.c de Share : la version piégée (possédé seulement)
-        public const int SharePerPiste = 1;         // une piste de la Taupe après un combat = une fiche de plus à montrer
-        /// Fiches piégées montrées depuis le début (pour les tests et le Sim).
-        public int TrapsShown;
-        /// Fiches montrées (vraies ou piégées) depuis le début (pour le Sim).
-        public int FichesShown;
-
-        /// La version piégée d'une piste du possédé : une piste qui colle à un procès-verbal (le même combat d'abord) et qui l'écarte, lui.
-        /// Toujours la même pour une fiche donnée : ce que le possédé lit dans son carnet est ce que l'autre recevra. Null s'il n'y a rien à falsifier.
-        private Fiche TrapOf(Fiche f, int p)
-        {
-            if (!CluesOn || f == null || f.Kind != KindPiste || p < 0 || p != Run.Possessed) return null;
-            foreach (FightLog log in _fightLogs.OrderBy(x => x.Number == f.Answer ? 0 : 1).ThenByDescending(x => x.Number))
-            {
-                var cands = new List<(int stat, int form)>();
-                // « n'est pas celui qui… » d'abord (elle n'écarte que lui) ; à défaut, « l'un des deux qui… » (elle désigne deux loyaux)
-                for (int pass = 0; pass < 2 && cands.Count == 0; pass++)
-                    foreach (int form in pass == 0 ? new[] { FormNotFirst, FormNotLast } : new[] { FormTopTwo, FormBottomTwo })
-                        for (int st = 0; st < StatCount; st++)
-                        {
-                            List<int> c = PisteCleared(log, st, form);
-                            if (c != null && c.Contains(p)) cands.Add((st, form));
-                        }
-                if (cands.Count == 0) continue;
-                (int stat, int form) pick = cands[(f.Answer * 31 + f.A * 7 + f.B * 3 + f.Night) % cands.Count];
-                return new Fiche { Night = f.Night, Kind = KindPiste, A = pick.stat, B = pick.form, Answer = log.Number, Nightly = f.Nightly, Slipped = f.Slipped, Trapped = true };
-            }
-            return null;
-        }
-
-        /// Montrer une de ses fiches à un autre joueur : il en reçoit la copie (une preuve, pas une parole)… sauf si le possédé la montre
-        /// piégée (trapped). Personne d'autre ne le sait (Loïc, 11 déc. : « pas besoin que les autres sachent »).
-        private bool Share(int p, int index, int target, bool trapped = false)
-        {
-            if (!CluesOn || target < 0 || target >= N || target == p || SharesOf(p) <= 0 || index < 0 || index >= _carnet[p].Count) return false;
-            Fiche f = _carnet[p][index];
-            if (trapped)
-            {
-                Fiche trap = TrapOf(f, p);
-                if (trap == null || f.TrapTo.Contains(target)) return false;   // pas deux fois le même piège au même joueur
-                f.TrapTo.Add(target);
-                _shares[p]--; TrapsShown++; FichesShown++;
-                trap.From = p;
-                // celui qui la reçoit lit exactement ce qu'il lirait pour une vraie fiche ; le possédé, lui, relit ce qu'il a fait dire
-                _events.Add(new FlowEvent { kind = "partage", text = NameOf(p) + " te montre une fiche.", vis = 1, forPlayer = target, key = "partage", actor = p, target = target });
-                _events.Add(new FlowEvent { kind = "partage", text = ArcanaCombat.Tidy("Tu montres une fiche piégée à " + NameOf(target) + " : « " + FicheText(trap.Kind, trap.A, trap.B, trap.Answer) + " »"), vis = 1, forPlayer = p, key = "partage_piege", actor = p, target = target });
-                GiveFiche(target, trap);
-                return true;
-            }
-            // pas deux fois la même fiche au même joueur (vu sur le PC le 19 décembre : deux billets identiques dans le même carnet) ;
-            // ni à celui qui me l'a montrée : il l'a déjà
-            if (f.ShownTo.Contains(target) || f.From == target) return false;
-            f.ShownTo.Add(target);
-            _shares[p]--; FichesShown++;
-            // privé : celui qui la reçoit (l'écran lui fait tomber un billet) et celui qui la montre ; les autres n'en savent rien (Loïc, 11 déc.)
-            _events.Add(new FlowEvent { kind = "partage", text = NameOf(p) + " te montre une fiche.", vis = 1, forPlayer = target, key = "partage", actor = p, target = target });
-            _events.Add(new FlowEvent { kind = "partage", text = ArcanaCombat.Tidy("Tu montres une fiche à " + NameOf(target) + "."), vis = 1, forPlayer = p, key = "partage", actor = p, target = target });
-            GiveFiche(target, new Fiche { Night = f.Night, Kind = f.Kind, A = f.A, B = f.B, Answer = f.Answer, Nightly = f.Nightly, Slipped = f.Slipped, From = f.From >= 0 ? f.From : p });
-            return true;
         }
 
         private void FillDoor(FlowView v, int seat)

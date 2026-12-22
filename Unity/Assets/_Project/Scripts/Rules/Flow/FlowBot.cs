@@ -81,9 +81,6 @@ namespace Deck.Rules.Flow
                             // le possédé fait remettre une fausse piste à un loyal dès qu'il le peut
                             FlowIntent lie = PlantLie(v);
                             if (lie != null) return lie;
-                            // un loyal montre sa piste la plus sûre à un voisin ; le possédé montre la sienne piégée
-                            FlowIntent show = ShowFiche(v, v.chapterOrder);
-                            if (show != null) return show;
                         }
                         if (v.map.myVote >= 0 || v.map.options.Count == 0) return null;
                         // Le robot a un plan (toujours le même pour une étape donnée), il le trace à sa couleur, puis il vote pour.
@@ -395,37 +392,6 @@ namespace Deck.Rules.Flow
             return FlowIntent.Of(v.player, IntentKind.Plant, (v.player + 1 + v.reports.Count % (v.playerCount - 1)) % v.playerCount);
         }
 
-        /// BotsShowFiches = false : les robots ne montrent aucune fiche (pour mesurer ce que la fiche piégée change).
-        public static bool BotsShowFiches = true;
-        /// BotsTrapFiches = false : le robot possédé ne montre rien (les loyaux montrent toujours leurs vraies pistes).
-        public static bool BotsTrapFiches = true;
-
-        /// Montrer une fiche dès qu'on en a le droit : un loyal, sa piste la plus sûre (reçue de la Taupe après un combat) ; le possédé, la
-        /// version piégée de sa dernière piste. Sans tirage : le hasard du robot ne doit pas dépendre de l'enquête.
-        public static FlowIntent ShowFiche(FlowView v, int turn)
-        {
-            int p = v.player;
-            if (!BotsShowFiches || !v.clues || v.playerCount < 3) return null;
-            SeatV me = v.seats.FirstOrDefault(x => x.player == p);
-            if (me == null || me.shares <= 0) return null;
-            int to = (p + 1 + System.Math.Abs(turn) % (v.playerCount - 1)) % v.playerCount;
-            if (to == p) to = (to + 1) % v.playerCount;
-            // jamais deux fois la même fiche au même joueur : la plus récente d'abord, au premier voisin qui ne l'a pas encore lue
-            List<int> order = Enumerable.Range(0, v.playerCount).Select(k => (to + k) % v.playerCount).Where(t => t != p).ToList();
-            if (v.possessed)
-            {
-                if (!BotsTrapFiches) return null;
-                foreach (FicheV trap in Enumerable.Reverse(v.fiches).Where(f => f.kind == 3 && f.trap != ""))
-                    foreach (int t in order)
-                        if (!trap.trapShownTo.Contains(t)) return FlowIntent.Of(p, IntentKind.Share, trap.index, t, ArcanaGame.ShareTrapped);
-                return null;
-            }
-            foreach (FicheV sure in Enumerable.Reverse(v.fiches).Where(f => f.kind == 3 && !f.nightly && f.from < 0))
-                foreach (int t in order)
-                    if (!sure.shownTo.Contains(t)) return FlowIntent.Of(p, IntentKind.Share, sure.index, t);
-            return null;
-        }
-
         /// Ce qu'un robot lit dans une piste, comme un joueur : la piste dit le fait (« pas celui qui a joué le plus de cartes »),
         /// le procès-verbal du combat dit qui c'est. Rend les joueurs écartés ; vide si le procès-verbal n'est plus là ou ne tranche pas.
         public static List<int> Reads(FlowView v, FicheV f)
@@ -465,17 +431,14 @@ namespace Deck.Rules.Flow
             }
         }
 
-        /// Mes fiches comptent double : je sais qu'elles sont vraies (sauf retouche). Celles des autres comptent simple,
-        /// et celle du suspect lui-même ne compte pas : s'il est possédé, il l'a écrite.
+        /// Mes fiches seulement : ce que disent les autres, un robot ne l'entend pas.
         private static double Score(FlowView v, int c)
         {
             double s = 0;
             // une piste d'après combat est presque sûre (le possédé en échange une par étage) ; une fiche de la nuit a pu être retouchée
             foreach (FicheV f in v.fiches)
             {
-                // une fiche montrée par le suspect lui-même ne compte pas : s'il est possédé, elle est peut-être piégée ; montrée par un autre, elle pèse moins qu'une des miennes
-                if (f.from == c) continue;
-                s += (f.nightly ? 1 : f.from >= 0 ? 1.5 : 2.5) * Weigh(v, f, c);
+                s += (f.nightly ? 1 : 2.5) * Weigh(v, f, c);
             }
             if (v.register.known && v.register.cleanest == c) s -= 0.5;
             return s;
@@ -488,7 +451,7 @@ namespace Deck.Rules.Flow
         {
             if (!v.grid.on) return -2;
             var clues = v.fiches.Concat(v.publicPistes).Where(f => f.kind == 3)
-                .GroupBy(f => (f.answer, f.a, f.b)).Select(x => Reads(v, x.First())).ToList();   // la même piste, montrée deux fois, ne compte qu'une fois
+                .GroupBy(f => (f.answer, f.a, f.b)).Select(x => Reads(v, x.First())).ToList();   // la même piste, reçue deux fois, ne compte qu'une fois
             int Times(int c) => clues.Count(r => r.Contains(c));
             List<int> cleared = others.Where(c => Times(c) > 0).OrderBy(Times).ToList();
             if (Times(v.player) == 0 || others.Count - cleared.Count > 1 || cleared.Count == 0) return -2;
