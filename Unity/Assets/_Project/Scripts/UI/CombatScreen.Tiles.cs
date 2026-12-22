@@ -76,7 +76,7 @@ namespace Deck.UI
             Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
             wordBack.color = ReportNight;
             Place(wordBack.rectTransform, 1846, 1028, 170, 34);
-            SuiteTab(_noticeLayer, "suite", () => { _noticeSeen[seat] = id; ClearNotice(); });
+            SuiteTab(_noticeLayer, "suite", () => { if (id >= UpgradeIds) _upgradeSeen[seat] = id - UpgradeIds; else _noticeSeen[seat] = id; ClearNotice(); });
         }
 
         /// <summary>L'avis en vignettes ; faux s'il n'en a pas.</summary>

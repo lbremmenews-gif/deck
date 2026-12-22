@@ -645,7 +645,12 @@ namespace Deck.UI
             bool want = f.notice != null && f.notice.id > seen && f.notice.lines != null;
             // Sur la grande carte, un lieu à lire écrit déjà ce texte en grand à droite du plateau (avec son bouton CONTINUER) : pas de second panneau par-dessus.
             if (want && (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title) { _noticeSeen[seat] = f.notice.id; want = false; }
-            if (!want) { if (_noticeShownId >= 0) ClearNotice(); return; }
+            if (!want)
+            {
+                // un message « cartes améliorées » reste ouvert jusqu'à son clic (CombatScreen.Changes.cs)
+                if (_noticeShownId >= 0 && !(_noticeShownId >= UpgradeIds && _noticeShownSeat == seat)) ClearNotice();
+                return;
+            }
             if (_noticeShownId == f.notice.id && _noticeShownSeat == seat) return;
             ClearNotice();
             _noticeShownId = f.notice.id;

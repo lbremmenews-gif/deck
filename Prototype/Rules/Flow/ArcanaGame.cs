@@ -150,6 +150,7 @@ namespace Deck.Rules.Flow
             // L'Enlèvement n'arrive qu'à peu près une partie sur cinq : s'il est dû, l'ovni passe dans la première moitié de la partie.
             if (Opt.Abduction && Cat.Events.ContainsKey(AbductionId) && Run.AbductionDue)
                 _abductChapter = Rng.Next(Math.Max(1, (Opt.Chapters.Count + 1) / 2));
+            WatchDecks();
             Narrate("partie_debut");
             if (GridOn) { Run.Steps = 0; Run.Walked = 0; }   // la grande carte : la force des anges et les paquets suivent les pas
             if (Opt.Bags) StartBags(); else EnterChapter(0);
@@ -174,8 +175,10 @@ namespace Deck.Rules.Flow
         /// et un écran de jeu qui n'a pas encore l'écran du Bagage (FlowOptions.AutoBags).
         public void AutoBags()
         {
+            UpSource from = UpgradeSource();
             for (int i = 0; i < N && Phase == FlowPhase.Bag; i++)
                 if (!_bagDone[i]) BotStep(i, Rng);
+            NoteUpgrades(from);
         }
 
         private bool BagIntent(FlowIntent it)
@@ -251,13 +254,19 @@ namespace Deck.Rules.Flow
             _noticeTitle = title;
             _noticeCard = null;
             _noticeTiles.Clear();
-            _noticeChanges.Clear(); _noticeSub = "";
+            _noticeSub = "";
             _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
-            foreach (string s in _noticeLines) Say("compte_rendu", s);
+            Record(title, _noticeLines);
+        }
+
+        /// Écrit un compte rendu au journal de la partie et aux minutes du Conseil, sans l'ouvrir à l'écran.
+        private void Record(string title, List<string> lines)
+        {
+            foreach (string s in lines) Say("compte_rendu", s);
             // le Conseil relit les comptes rendus du chapitre (événements, épreuves) pour en débattre
             if (Phase != FlowPhase.Council && Phase != FlowPhase.Vigil && Phase != FlowPhase.Tribunal && title != "Le trésor")
             {
-                _minutes.Add(new NoticeV { id = _noticeId, title = title, lines = new List<string>(_noticeLines) });
+                _minutes.Add(new NoticeV { id = _noticeId, title = title, lines = new List<string>(lines) });
                 if (_minutes.Count > MinutesKept) _minutes.RemoveAt(0);
             }
         }
@@ -517,6 +526,14 @@ namespace Deck.Rules.Flow
         /// Ne sert qu'à remplir une table : le robot est du côté de l'hôte. Rend faux quand ce n'est pas à lui de jouer ici
         /// (hors combat et hors souvenirs) : l'appelant se rabat alors sur FlowBot.
         public bool BotStep(int seat, Rng rng)
+        {
+            UpSource from = UpgradeSource();
+            bool ok = BotPlay(seat, rng);
+            NoteUpgrades(from);
+            return ok;
+        }
+
+        private bool BotPlay(int seat, Rng rng)
         {
             if (!Started || seat < 0 || seat >= N) return false;
             if (GridPhase) return false;   // les phases de la grande carte se jouent par la vue (GridBot)
@@ -1284,6 +1301,7 @@ namespace Deck.Rules.Flow
                         _events.Add(new FlowEvent { kind = "backrooms", text = "", target = i, amount = o.Lost.Contains(i) ? -1 : o.Water[i], card = o.Doors[i].ToString() });
                 if (o.Abducted >= 0)
                 {
+                    NoteGained(_ev.Name, NameOf(o.Abducted) + " revient avec ces cartes dans son jeu.", o.Abducted, o.Ovni);
                     // l'écran joue l'enlèvement : la lumière verte, le héros qui monte, et son retour avec un membre en fer-blanc
                     _events.Add(new FlowEvent { kind = "enlevement", text = "", target = o.Abducted, amount = o.RobotLimb, key = "enlevement", card = string.Join(",", o.Ovni) });
                     Narrate("enlevement_retour", Run.Party[o.Abducted].ClassId);
@@ -1665,6 +1683,14 @@ namespace Deck.Rules.Flow
 
         public bool Apply(FlowIntent it)
         {
+            UpSource from = UpgradeSource();
+            bool ok = ApplyIntent(it);
+            NoteUpgrades(from);   // toute carte améliorée, quelle qu'en soit la cause, se montre (ArcanaGame.Changes.cs)
+            return ok;
+        }
+
+        private bool ApplyIntent(FlowIntent it)
+        {
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a, it.b);
@@ -1997,7 +2023,8 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
             v.notice.tiles = _noticeTiles.Select(t => t.Copy()).ToList();
-            v.notice.changes = _noticeChanges.Select(c => c.Copy()).ToList(); v.notice.sub = _noticeSub;
+            v.notice.sub = _noticeSub;
+            FillUpgrades(v, seat);
             if (_noticeCard != null)
             {
                 NoticeV c = _noticeCard, n = v.notice;

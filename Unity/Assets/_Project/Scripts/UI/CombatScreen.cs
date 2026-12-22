@@ -3430,6 +3430,7 @@ namespace Deck.UI
 
         private void TickPhase(float now, float st)
         {
+            TickUpgrades(now);
             foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -now * 9f); // tourne sans à-coups
             if (_hoverables.Count == 0) return;
             Vector2 m = MouseMock();
@@ -3511,7 +3512,7 @@ namespace Deck.UI
         /// <summary>Ferme le compte rendu affiché, comme le bouton « Compris » (captures).</summary>
         public void DebugDismissNotice()
         {
-            if (_v != null && _v.hasFlow && _v.flow != null) _noticeSeen[_v.playerId] = _v.flow.notice.id;
+            if (_v != null && _v.hasFlow && _v.flow != null) { _noticeSeen[_v.playerId] = _v.flow.notice.id; _upgradeSeen[_v.playerId] = LastUpgrade(_v.flow); }
             ClearNotice();
             _memoryPending.Clear();
             if (_memoryLayer != null) UiKit.Clear(_memoryLayer);

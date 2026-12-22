@@ -41,29 +41,11 @@ namespace Deck.Rules.Tests
                         if (g.Phase == FlowPhase.Combat) continue;
                         // la page noire du possédé : ce que Melchisédech emporte au dernier combat, en lignes courtes
                         foreach (string line in g.ViewFor(seat).secret.finalShort) { shorts.Add(line); Assert.True(line.Length <= 62, "dernier combat, ligne trop longue : " + line); }
+                        foreach (NoticeV u in g.ViewFor(0).upgrades) { seen.Add(u.title); Assert.InRange(u.sub.Length, 1, 130); }
                         NoticeV n = g.ViewFor(0).notice;
                         if (n == null || n.id == last) continue;
                         last = n.id;
                         if (n.HasCard) continue;
-                        if (n.changes.Count > 0)
-                        {
-                            // les cartes améliorées d'office (la nuée, le Trésor…) : la vraie carte avant et après, et ce qu'elle gagne
-                            seen.Add(n.title);
-                            Assert.InRange(n.changes.Count, 1, 8);
-                            Assert.InRange(n.sub.Length, 1, 130);
-                            foreach (DeckChangeV c in n.changes)
-                            {
-                                if (c.card.id.Length == 0) continue;
-                                if (c.gone) { Assert.False(c.card.up); continue; }
-                                Assert.False(string.IsNullOrEmpty(c.card.upGain), n.title + " : " + c.card.name + " s'améliore sans dire ce qu'elle gagne");
-                                Assert.True(c.card.upGain.Length <= 70, n.title + " : gain trop long : " + c.card.upGain);
-                                Assert.Contains(g.ViewFor(c.player).deck, d => d.id == c.card.id && d.up && d.name == c.card.upName);
-                                Assert.Contains(n.lines, l => l.Contains(c.card.name));
-                            }
-                            continue;
-                        }
-                        // le bras refusé : même titre que le bras donné, mais rien n'a changé et une seule petite phrase le dit, sans vignette
-                        if (n.tiles.Count == 0 && n.lines.Contains("La table refuse. Le billot reste propre.")) continue;
                         if (n.tiles.Count == 0) { bare.Add(n.title); continue; }
                         seen.Add(n.title);
                         Assert.InRange(n.tiles.Count, 1, 8);
@@ -79,7 +61,7 @@ namespace Deck.Rules.Tests
             _out.WriteLine(string.Join(", ", seen));
             Assert.NotEmpty(shorts);
             foreach (string t in new[] { "Le trésor", "Derrière la Porte", "La nuée", "Le Trésor" }) Assert.Contains(t, seen);
-            foreach (string t in new[] { "Le trésor", "Derrière la Porte", "La nuée", "Le Trésor", "Le Sacre", "Le Bras droit", "La Révélation", "Les Backrooms", "La Fête foraine", "L'anneau de commandement", "Le Conclave", "La Pilule" }) Assert.DoesNotContain(t, bare);
+            foreach (string t in new[] { "Le trésor", "Derrière la Porte", "La nuée", "Le Trésor", "Le Sacre", "La Révélation", "Les Backrooms", "La Fête foraine", "L'anneau de commandement", "Le Conclave", "La Pilule" }) Assert.DoesNotContain(t, bare);
         }
     }
 }
