@@ -164,6 +164,8 @@ namespace Deck.Authority
         public int sourceId = -1;
         public int targetId = -1;
         public int amount;
+        // Un coup (Damaged) : ce que l'Armure a paré. L'écran la fait descendre d'autant à l'impact.
+        public int blocked;
         // Partie complète : clé de voix off ou de cinématique, effet visuel, carte jouée.
         public string key = "";
         public string vfx = "";

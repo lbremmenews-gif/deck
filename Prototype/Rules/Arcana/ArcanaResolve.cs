@@ -24,7 +24,12 @@ namespace Deck.Rules.Arcana
             {
                 if (Over) { SpotHero = -1; return; }
                 if (!f.Alive) continue;
-                if (!Is(f, Trait.Empaille) && !Is(f, Trait.Politesse)) f.Armor = 0;
+                if (!Is(f, Trait.Empaille) && !Is(f, Trait.Politesse))
+                {
+                    // dit à l'écran : son Armure tombe quand vient son moment, pas celle de tous les anges au début de leur tour
+                    if (f.Armor > 0) Emit(AEvent.ArmorLost, target: f.Id, amount: f.Armor, vfx: "armure_tombe");
+                    f.Armor = 0;
+                }
                 f.Thorns = 0;   // les Piquants du Dos du Crapaud tombent avec son Armure
                 if (f.Stunned)
                 {
@@ -177,7 +182,7 @@ namespace Deck.Rules.Arcana
             int dealt = FamiliarAbsorb(f, t, amount - blocked);
             HeroHpLost += Math.Min(dealt, t.Hp);
             t.Hp = Math.Max(0, t.Hp - dealt);
-            Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: dealt, vfx: "coup_ange",
+            Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: dealt, blocked: blocked, vfx: "coup_ange",
                 text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             int thorns = t.Thorns + t.TempThorns;
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
