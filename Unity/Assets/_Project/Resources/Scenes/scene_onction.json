@@ -10,13 +10,6 @@
    "y": 645,
    "w": 160,
    "h": 210,
-   "carte": "scene_onction_fiole_gauche",
-   "kx": 0,
-   "ky": -17,
-   "kw": 208.8,
-   "kh": 274,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": -3,
    "bobT": 3.2,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 645,
    "w": 160,
    "h": 210,
-   "carte": "scene_onction_fiole_droite",
-   "kx": 0,
-   "ky": -17,
-   "kw": 208.8,
-   "kh": 274,
-   "tourne": 0,
-   "teinte": "vert",
    "bob": -3,
    "bobT": 3.2,
    "phase": 1.6,
@@ -236,5 +222,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

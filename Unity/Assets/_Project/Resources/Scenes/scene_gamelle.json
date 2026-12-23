@@ -10,13 +10,6 @@
    "y": 625,
    "w": 220,
    "h": 590,
-   "carte": "scene_gamelle_carte_distributeur",
-   "kx": 0,
-   "ky": -3.4,
-   "kw": 180,
-   "kh": 220.8,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 765,
    "w": 400,
    "h": 250,
-   "carte": "scene_gamelle_gamelle",
-   "kx": 0,
-   "ky": -2.7,
-   "kw": 361,
-   "kh": 225.6,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -203,5 +189,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

@@ -10,13 +10,6 @@
    "y": 820,
    "w": 280,
    "h": 160,
-   "carte": "scene_nibiru_gateau",
-   "kx": 0,
-   "ky": 10.6,
-   "kw": 370,
-   "kh": 211.4,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 760,
    "w": 300,
    "h": 280,
-   "carte": "scene_nibiru_pelle",
-   "kx": 0,
-   "ky": -11.9,
-   "kw": 254.8,
-   "kh": 237.8,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -166,5 +152,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

@@ -53,12 +53,7 @@ window.SCENES.champ = S => {
   const hat = S.piece('chapeau', 220, 380, 160, 100, (x, r) => { P.forme(x, r, [[236, 452], [364, 452], [350, 434], [250, 434]], '#8a623a', '#4a3020', 4); P.forme(x, r, [[262, 436], [270, 394], [330, 394], [338, 436]], '#8a623a', '#4a3020', 5); K.line(x, r, [[266, 424], [334, 424]], 4, C.RED, 0.2); });
   S.calque({ frames: [hat], bob: 3, bobT: 3.6 });
   S.objet({ option: 0, piece: coat, tag: [300, 860, 330, 122], bob: 0, son: 'feuilles' });
-  // sur la carte : le nid de blé couché, un oreiller de paille, deux épis debout
-  const nid = S.piece('carte_nid', 0, 0, 300, 210, (x, r) => { P.forme(x, r, K.ellipsePts(150, 138, 138, 62, 34), '#d9a531', '#8a5f1c', 5); P.forme(x, r, K.ellipsePts(150, 130, 104, 40, 30), '#8f6420', '#6a4716', 4);
-    for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2; K.line(x, r, [[150 + Math.cos(a) * 110, 134 + Math.sin(a) * 45], [150 + Math.cos(a + 0.28) * 132, 138 + Math.sin(a + 0.28) * 57]], 2.2, i % 2 ? '#f0cf6a' : '#6a4716', 0.6); }
-    P.forme(x, r, [[92, 108], [150, 100], [156, 134], [98, 142]], '#f6ead0', '#cdb98a', 4); K.line(x, r, [[104, 122], [144, 116]], 1.6, '#a08a60', 0.5);
-    [[34, 0.1], [262, -0.1]].forEach(q => { K.line(x, r, [[q[0], 130], [q[0] + q[1] * 200, 34]], 4, '#a5771f', 0.6); for (let k = 0; k < 6; k++) [-1, 1].forEach(c => K.blob(x, r, q[0] + q[1] * 200 + c * 7, 24 + k * 10, 5.5, 7, '#e8bd4a', 2)); }); });
-  S.objet({ option: 1, piece: nest, carte: nid, tag: [690, 930, 330, 118], son: 'feuilles' });
+  S.objet({ option: 1, piece: nest, tag: [690, 930, 330, 118], son: 'feuilles' });
   S.objet({ option: -9, piece: hat, tag: [520, 340, 320, 118], bob: 3, bobT: 3.6 });
   // les manches qui battent (devant le manteau)
   const sleeve = k => S.piece('manche_' + k, 100, 460, 400, 90, (x, r) => { const d = k ? 10 : -6; K.shape(x, r, [[140, 486], [116 - d, 500 + d], [126 - d, 536 + d], [150, 526]], '#3d5f8a', 4); K.shape(x, r, [[460, 486], [484 + d, 500 - d], [476 + d, 536 - d], [450, 526]], '#3d5f8a', 4); });
