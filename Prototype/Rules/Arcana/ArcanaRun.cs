@@ -262,7 +262,7 @@ namespace Deck.Rules.Arcana
             var bl = new BossLoadout { Player = Possessed };
             if (Chapter > 0) { bl.TierHpPercent = b.FinalLongHpPercent; bl.TierDamagePercent = b.FinalLongDamagePercent; }
             else { bl.TierHpPercent = b.FinalShortHpPercent; bl.TierDamagePercent = b.FinalShortDamagePercent; }
-            if (Steps >= 0) { bl.TierHpPercent = b.AwakeFinalHp + Steps * b.AwakeFinalHpStep; bl.TierDamagePercent = b.AwakeFinalDamage + Steps * b.AwakeFinalDamageStep; }
+            if (Steps >= 0) { int awake = Math.Max(Steps, b.AwakeFinalMin); bl.TierHpPercent = b.AwakeFinalHp + awake * b.AwakeFinalHpStep; bl.TierDamagePercent = b.AwakeFinalDamage + awake * b.AwakeFinalDamageStep; }
             int reign = Eyes ? 0 : Math.Min(Reign, b.ReignMax);
             if (Eyes)
             {

@@ -89,7 +89,7 @@ deux joueurs jurent avoir nourri celui qui n'a reçu qu'un pain, l'un des deux m
 
 ## Les chiffres (Balance)
 
-`EvilEyePercent = 100` (double dégâts), `WakePercent = 50`, `EyesFinalHp = 900`, `CeneBread = 6`, `CenePoison = 10`.
+`EvilEyePercent = 100` (double dégâts), `WakePercent = 50`, `EyesFinalHp = 900` (× `FinalHpPercent` 80 % depuis le 23 décembre), `CeneBread = 6`, `CenePoison = 10`.
 Robots (Sim) : `ArcanaBot.EyeFrappeOdds = 30`, `EyeReveilOdds = 35`, `EyeSelfOdds = 12` (variables FRAPPE, REVEIL, SOI ; YEUX=0 pour
 l'ancien possédé).
 

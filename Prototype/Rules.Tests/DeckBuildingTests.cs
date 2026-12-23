@@ -743,7 +743,11 @@ namespace Deck.Rules.Tests
             Assert.True(k10.Foes[0].MaxHp > k0.Foes[0].MaxHp);
             // Melchisédech aussi, et la récompense reste une carte au choix (Balance.PackEarly = 0, 18 décembre) même si un chapitre est noté.
             run.Steps = 0; int tier0 = run.FinalLoadout().TierHpPercent;   // Melchisédech suit encore Steps (un pas sur trois), inchangé
-            run.Steps = 10; Assert.Equal(tier0 + 10 * b.AwakeFinalHpStep, run.FinalLoadout().TierHpPercent);
+            Assert.Equal(b.AwakeFinalHp + b.AwakeFinalMin * b.AwakeFinalHpStep, tier0);   // jamais sous le plancher, même pour une table rapide (23 décembre)
+            run.Steps = b.AwakeFinalMin; Assert.Equal(tier0, run.FinalLoadout().TierHpPercent);
+            run.Steps = b.AwakeFinalMin + 2; Assert.Equal(tier0 + 2 * b.AwakeFinalHpStep, run.FinalLoadout().TierHpPercent);
+            Assert.Equal(b.AwakeFinalDamage + (b.AwakeFinalMin + 2) * b.AwakeFinalDamageStep, run.FinalLoadout().TierDamagePercent);
+            run.Steps = 10;
             run.Chapter = 3;
             Assert.Equal(0, b.PackEarly);
             Assert.Equal(1, run.PackSize(0));

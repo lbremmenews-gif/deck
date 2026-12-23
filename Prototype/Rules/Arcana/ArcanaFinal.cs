@@ -83,7 +83,7 @@ namespace Deck.Rules.Arcana
         public static int FinalBossHp(Balance b, int heroes, BossLoadout bl)
         {
             int n = Math.Max(1, Math.Min(4, heroes));
-            return Math.Max(1, (bl.BaseHp > 0 ? bl.BaseHp : b.FinalHp) * b.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * b.FoeHpPercent / 100);
+            return Math.Max(1, (bl.BaseHp > 0 ? bl.BaseHp : b.FinalHp) * b.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * b.FinalHpPercent / 100);
         }
 
         /// Le combat final : les héros (sans le possédé) contre Melchisédech, tenu par le possédé.
