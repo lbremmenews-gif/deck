@@ -1292,6 +1292,8 @@ namespace Deck.UI
 
         /// <summary>Les encres du coût sur la pastille dorée du cadre (or 0xe0ac35) : toutes sombres, pour rester lisibles dessus.</summary>
         private static readonly Color CostUp = UiKit.Hex(0x1f3f86), CostDown = UiKit.Hex(0x1f5a2c), CostNo = UiKit.Hex(0xa3200f);
+        /// <summary>Les encres d'un chiffre qui a bougé dans le texte : plus vives que celles du coût, elles se lisent sur le parchemin, au milieu du noir.</summary>
+        private static readonly Color NumberUp = UiKit.Hex(0x1c7d36), NumberDown = UiKit.Hex(0xc4230f);
         /// <summary>Pour le test : l'encre du coût de chaque carte de la main (par numéro de carte).</summary>
         public readonly Dictionary<int, Color> DebugCostInks = new Dictionary<int, Color>();
 
@@ -1504,16 +1506,16 @@ namespace Deck.UI
         public string DebugGrownText = "";
         private static readonly System.Text.RegularExpressions.Regex NumberRx = new System.Text.RegularExpressions.Regex(@"\d+", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-        /// <summary>Écrit en gras les nombres du texte qui ont bougé depuis le texte normal : vert sombre s'ils ont monté, rouge sombre s'ils
-        /// ont baissé. « rich » : le texte avec ses mots-clés en gras (aucun chiffre dans ses balises) ; « basis » vide : rien n'a bougé.</summary>
+        /// <summary>Écrit en gras et un peu plus grand les nombres du texte qui ont bougé depuis le texte normal : verts s'ils ont monté,
+        /// rouges s'ils ont baissé. « rich » : le texte avec ses mots-clés en gras (aucun chiffre dans ses balises) ; « basis » vide : rien n'a bougé.</summary>
         private string GrownInk(string rich, string basis, string now)
         {
             List<int> grown = Deck.Rules.Arcana.ArcanaText.GrownNumbers(basis, now);
             List<int> shrunk = Deck.Rules.Arcana.ArcanaText.ShrunkNumbers(basis, now);
             if (grown.Count + shrunk.Count == 0 || string.IsNullOrEmpty(rich)) return rich;
             int n = -1;
-            string up = ColorUtility.ToHtmlStringRGB(CostDown), down = ColorUtility.ToHtmlStringRGB(CostNo);
-            string done = NumberRx.Replace(rich, m => { n++; return grown.Contains(n) || shrunk.Contains(n) ? "<b><color=#" + (grown.Contains(n) ? up : down) + ">" + m.Value + "</color></b>" : m.Value; });
+            string up = ColorUtility.ToHtmlStringRGB(NumberUp), down = ColorUtility.ToHtmlStringRGB(NumberDown);
+            string done = NumberRx.Replace(rich, m => { n++; return grown.Contains(n) || shrunk.Contains(n) ? "<b><size=125%><color=#" + (grown.Contains(n) ? up : down) + ">" + m.Value + "</color></size></b>" : m.Value; });
             DebugGrownFaces++; DebugGrownText = now;
             return done;
         }
