@@ -74,7 +74,8 @@ namespace Deck.UI
         private Vector2 _pos;
         private MouseButton? _held;
 
-        private bool _grownShot;   // la capture « carte grossie » est faite (une fois par essai)
+        private bool _grownShot;
+        private bool _aimedShot;   // la capture « carte grossie » est faite (une fois par essai)
 
         private void SendMouse(Vector2 stage, bool left, bool right)
         {
@@ -5683,6 +5684,23 @@ namespace Deck.UI
                             yield return Shot(LotODir + "unity_carte_grossie.png");
                             Screen.DebugHover(-1);
                             _grownShot = true;
+                        }
+                        // Loïc, 23 décembre : le chiffre change aussi sur la carte (vert s'il monte, rouge s'il baisse). Tenue au-dessus d'un ange
+                        // qui porte des Entailles, ou dont la règle change le coup, la carte écrit ce qu'elle fera à cet ange.
+                        if (!_aimedShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => c.playable && c.aimed.Count > 0))
+                        {
+                            int ai = pv.flow.combat.hand.FindIndex(c => c.playable && c.aimed.Count > 0);
+                            var ac = pv.flow.combat.hand[ai];
+                            Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            yield return new WaitForSecondsRealtime(1.5f);
+                            if (Screen.DebugAim(ai, Screen.DebugUnitCenter(ac.aimed[0].target)))
+                            {
+                                yield return new WaitForSecondsRealtime(0.8f);
+                                Check(Screen.DebugAimedText == ac.aimed[0].text, "la carte qui vise un ange écrit ce qu'elle lui fera (« " + ac.text + " » devient « " + ac.aimed[0].text + " », lu « " + Screen.DebugAimedText + " »)");
+                                yield return Shot(LotODir + "unity_carte_visee.png");
+                                _aimedShot = true;
+                            }
+                            Screen.DebugCancelAim(); Screen.DebugHover(-1);
                         }
                         if (!shadowShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.shadowText)))
                         {

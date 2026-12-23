@@ -2240,6 +2240,7 @@ namespace Deck.Rules.Flow
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
                         up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", shadowFull = cv.ShadowFull ?? "", textBase = cv.TextBase ?? "", shadowBase = cv.ShadowBase ?? "", atout = d.Rarity == Rarity.Atout,
                         breakIn = cv.BreakIn, uses = cv.Uses,
+                        aimed = cv.Aimed.Select(a => new AimedV { target = a.Target, text = a.Text, basis = a.Basis ?? "" }).ToList(),
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
                         pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0
                     });
@@ -2308,7 +2309,7 @@ namespace Deck.Rules.Flow
                     BossCardView b = pv.Boss.Hand[i];
                     c.bossHand.Add(new CardV
                     {
-                        index = i, id = b.Id, name = b.Name, text = b.Text, cost = b.Cost, playable = b.Playable, aim = b.NeedsTarget ? 2 : 0,
+                        index = i, id = b.Id, name = b.Name, text = b.Text, textBase = b.TextBase ?? "", cost = b.Cost, playable = b.Playable, aim = b.NeedsTarget ? 2 : 0,
                         kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.MainOp),
                         flavor = Cat.BossCards.TryGetValue(b.Id, out BossCard bc) && bc.Flavor != null ? bc.Flavor : ""
                     });

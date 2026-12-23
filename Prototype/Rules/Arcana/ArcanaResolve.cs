@@ -328,6 +328,7 @@ namespace Deck.Rules.Arcana
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), PrintedCost = c.Def.CostX ? CostOf(h, c) : PrintedCost(c), CostWhy = CostNote(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c), ShadowFull = ArcanaText.ShadowDescribe(this, h, c),
                         TextBase = Grown(ArcanaText.Describe(this, h, c, false), ArcanaText.Describe(this, h, c)), ShadowBase = Grown(ArcanaText.ShadowDescribe(this, h, c, false), ArcanaText.ShadowDescribe(this, h, c)),
+                        Aimed = h.Id == player ? AimedTexts(h, c) : new List<AimedText>(),
                         Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = AimOf(h, c),
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
@@ -403,7 +404,7 @@ namespace Deck.Rules.Arcana
                 v.Boss = new BossView
                 {
                     Energy = Boss.Energy, EnergyMax = Boss.EnergyMax, DrawCount = Boss.Draw.Count, DiscardCount = Boss.Discard.Count, HiddenLeft = Boss.HiddenLeft, VeilAll = Boss.VeilAll,
-                    Hand = Boss.Hand.Select(c => new BossCardView { Id = c.Id, Name = c.Name, Cost = c.Cost, Text = BossCardText(c), NeedsTarget = c.NeedsTarget, Playable = Announcing && c.Cost <= Boss.Energy, MainOp = c.Move.Op.ToString() }).ToList()
+                    Hand = Boss.Hand.Select(c => new BossCardView { Id = c.Id, Name = c.Name, Cost = c.Cost, Text = BossCardText(c), NeedsTarget = c.NeedsTarget, Playable = Announcing && c.Cost <= Boss.Energy, TextBase = Grown(BossCardText(c, false), BossCardText(c)), MainOp = c.Move.Op.ToString() }).ToList()
                 };
             return v;
         }
@@ -432,6 +433,8 @@ namespace Deck.Rules.Arcana
     public sealed class BossCardView
     {
         public string Id; public string Name; public int Cost; public string Text; public bool NeedsTarget; public bool Playable; public string MainOp;
+        /// Le texte avec ses chiffres normaux, sans la Force ni l'Affaibli de Melchisédech ; null si rien n'a changé.
+        public string TextBase;
     }
 
     /// Une intention lisible par l'écran : genre (Attack, AttackAll, Armor...), valeur, nombre de coups, cible.
@@ -498,8 +501,10 @@ namespace Deck.Rules.Arcana
         /// Hibou en Ombre : le texte entier de la carte tel qu'elle agit (Armure et soins réécrits en dégâts). Null si rien ne change.
         public string ShadowFull;
         /// Le texte (et son texte d'Ombre) sans ce que la carte a gagné depuis qu'elle est en main : tours passés en main, Forge, Armure…
-        /// Null quand rien n'a grossi. L'écran compare avec Text et écrit en vert les chiffres qui ont changé.
+        /// Null quand rien n'a changé. L'écran compare avec Text : vert pour un chiffre qui a monté, rouge pour un chiffre qui a baissé.
         public string TextBase; public string ShadowBase;
+        /// Le texte de la carte pour chaque ange qui change ses chiffres (Entailles, Proie, règle de l'ange), à montrer pendant la visée.
+        public List<AimedText> Aimed = new List<AimedText>();
     }
 
     public sealed class FoeView
@@ -533,29 +538,37 @@ namespace Deck.Rules.Arcana
     {
         /// Les chiffres qui ont grossi entre le texte de base et le texte du moment : leur rang parmi les nombres du texte (0 = le premier
         /// nombre écrit). Vide si rien n'a grossi, ou si les deux textes n'ont pas le même nombre de nombres. Sert à l'écran et aux essais.
-        public static List<int> GrownNumbers(string basis, string now)
+        public static List<int> GrownNumbers(string basis, string now) => Moved(basis, now, 1);
+
+        /// Pareil pour les chiffres qui ont baissé (écrits en rouge).
+        public static List<int> ShrunkNumbers(string basis, string now) => Moved(basis, now, -1);
+
+        private static readonly System.Text.RegularExpressions.Regex Number = new System.Text.RegularExpressions.Regex(@"\d+");
+
+        private static List<int> Moved(string basis, string now, int way)
         {
-            var grown = new List<int>();
-            if (string.IsNullOrEmpty(basis) || string.IsNullOrEmpty(now) || basis == now) return grown;
-            var rx = new System.Text.RegularExpressions.Regex(@"\d+");
-            var a = rx.Matches(basis); var b = rx.Matches(now);
-            if (a.Count != b.Count) return grown;
-            for (int i = 0; i < a.Count; i++) if (a[i].Value != b[i].Value) grown.Add(i);
-            return grown;
+            var moved = new List<int>();
+            if (string.IsNullOrEmpty(basis) || string.IsNullOrEmpty(now) || basis == now) return moved;
+            var a = Number.Matches(basis); var b = Number.Matches(now);
+            if (a.Count != b.Count) return moved;
+            for (int i = 0; i < a.Count; i++) if (int.Parse(b[i].Value).CompareTo(int.Parse(a[i].Value)) == way) moved.Add(i);
+            return moved;
         }
 
         /// Le texte d'une carte, avec ses chiffres à jour : {0}, {1}... renvoient aux effets de la carte.
-        /// « live » faux : le texte sans ce que la carte a gagné en main (l'écran compare les deux et met en vert les chiffres qui ont grossi).
-        public static string Describe(ArcanaCombat k, HeroUnit h, CardInst c, bool live = true)
+        /// « live » faux : les chiffres normaux de la carte, sans ce que le combat change (l'écran compare les deux : vert si le chiffre a monté,
+        /// rouge s'il a baissé). « on » : l'ange visé, s'il y en a un.
+        public static string Describe(ArcanaCombat k, HeroUnit h, CardInst c, bool live = true, FoeUnit on = null)
         {
             string s = c.Def.Text ?? "";
             for (int i = 0; i < c.Def.Effects.Count; i++)
             {
                 Fx fx = c.Def.Effects[i];
-                int v = k != null ? k.Value(c, fx) : fx.Amount;
                 // Le chiffre écrit compte déjà ce que la carte a gagné : la Forge du combat (« 8 dégâts » devient « 12 » après Forge 4),
-                // les tours passés en main d'une carte Veille (« 6 dégâts, +3 par tour » devient « 12 dégâts, +3 par tour » après 2 tours)…
-                if (k != null && h != null && live) v += k.ShownScale(h, c, fx);
+                // les tours passés en main d'une carte Veille (« 6 dégâts, +3 par tour » devient « 12 dégâts, +3 par tour » après 2 tours),
+                // la Force, les bonus de Pouvoir (Babioles Aiguisées)… (ArcanaLive.cs)
+                int v = k != null ? k.ShownValue(h, c, i, live, on) : fx.Amount;
+                if (k != null && h != null && live && fx.Op == Op.Damage && fx.Amount == 0 && !s.Contains("{" + i + "}")) s = Equal(s, k.ShownEqual(h, c, i, on));
                 s = Agree(s, i, v).Replace("{" + i + "}", v.ToString());
             }
             if (c.Def.Kind == CardKind.Pouvoir)
@@ -581,8 +594,25 @@ namespace Deck.Rules.Arcana
                     Fighter w = k.MostHealable(true);
                     s += w == null ? " Personne n'est à soigner." : " Ce sera " + w.Name + " (+" + Math.Min(k.Value(c, fx), w is HeroUnit wh ? k.HealRoom(wh) : w.MaxHp - w.Hp) + ").";
                 }
+            s = Bites(k, h, c, s, live, on);
             if (c.Mention != null) s += " [" + c.Mention.Name + "]";
             return s;
+        }
+
+        /// « Dégâts égaux à ton Armure » : en combat, le compte est fait (« Dégâts égaux à ton Armure (15) »).
+        private static string Equal(string s, int v) => v < 0 ? s
+            : System.Text.RegularExpressions.Regex.Replace(s, "égaux (?:à ton Armure|à ta Forge|au Gage de la cible)", "$0 (" + v + ")");
+
+        /// Le Chien : dès que ses morsures ne font plus leurs dégâts normaux (Croc, Force, Proie…), la carte dit combien elles font.
+        private static string Bites(ArcanaCombat k, HeroUnit h, CardInst c, string s, bool live, FoeUnit on)
+        {
+            Fx bite = k == null || h == null ? null : c.Def.Effects.FirstOrDefault(e => e.Op == Op.DogBite);
+            if (bite == null) return s;
+            int now = k.ShownBite(h, bite, on);
+            if (now == k.B.DogBite) return s;
+            int v = live ? now : k.B.DogBite;
+            string line = " Chaque morsure fait " + v + (v > 1 ? " dégâts." : " dégât.");
+            return s.EndsWith(" Mue.") ? s.Substring(0, s.Length - 5) + line + " Mue." : s + line;
         }
 
         /// Une Marque écrite au singulier prend son pluriel quand la carte améliorée en pose plusieurs (« 2 Entailles. », « 2 Aveux à TOUS les anges. »).
@@ -594,7 +624,7 @@ namespace Deck.Rules.Arcana
         /// réécrit à sa place (« Un héros gagne 8 Armure. » devient « 8 dégâts à un ange. »), le reste ne bouge pas. Suit les changements de
         /// forme de la carte elle-même, comme ShadowNote. Null si rien ne change, ou si une phrase n'a pas pu être réécrite (l'écran garde
         /// alors la ligne de ShadowNote sous le texte normal).
-        public static string ShadowDescribe(ArcanaCombat k, HeroUnit h, CardInst c, bool live = true)
+        public static string ShadowDescribe(ArcanaCombat k, HeroUnit h, CardInst c, bool live = true, FoeUnit on = null)
         {
             if (k == null || h == null || c == null || c.Def == null) return null;
             bool shadow = h.Shadow;
@@ -629,15 +659,13 @@ namespace Deck.Rules.Arcana
                     .Replace("à la place de cet allié", "à la place de l'allié choisi");
             for (int i = 0; i < c.Def.Effects.Count; i++)
             {
-                Fx fx = c.Def.Effects[i];
-                int v = k.Value(c, fx);
-                if (live) v += k.ShownScale(h, c, fx);
-                if (turned.Contains(i)) v = k.ShadowAmount(v);
+                int v = k.ShownValue(h, c, i, live, on, turned.Contains(i));
                 s = Agree(s, i, v).Replace("{" + i + "}", v.ToString());
             }
             if (c.Def.Kind == CardKind.Pouvoir)
                 s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
             if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
+            s = Bites(k, h, c, s, live, on);
             if (c.Mention != null) s += " [" + c.Mention.Name + "]";
             return s;
         }
@@ -649,12 +677,13 @@ namespace Deck.Rules.Arcana
             if (k == null || h == null) return null;
             bool shadow = h.Shadow;
             var parts = new List<string>();
-            foreach (Fx fx in c.Def.Effects)
+            for (int i = 0; i < c.Def.Effects.Count; i++)
             {
+                Fx fx = c.Def.Effects[i];
                 if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
                 if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
                 bool all = ArcanaCombat.ShadowHitsAll(h, fx);
-                parts.Add(k.ShadowAmount(k.Value(c, fx) + k.ShownScale(h, c, fx)) + " dégâts " + (all ? "à tous les anges" : k.AimOf(h, c) == Aim.Enemy ? "à un ange" : "à l'ange le plus faible"));
+                parts.Add(k.ShownValue(h, c, i, true, null, true) + " dégâts " + (all ? "à tous les anges" : k.AimOf(h, c) == Aim.Enemy ? "à un ange" : "à l'ange le plus faible"));
             }
             return parts.Count == 0 ? null : "En Ombre : " + string.Join(", puis ", parts) + ".";
         }
