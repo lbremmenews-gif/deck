@@ -594,7 +594,7 @@ Demande de Loïc : à la fin, le boss Melchisédech est joué par le traître.
 
 **Qui le joue.** Celui qui est possédé au moment d'entrer. Si la possession a changé de joueur au dernier tribunal, c'est le nouveau qui prend le siège, avec peu de bonus. Son héros quitte la table : le combat se joue à trois contre un.
 
-**Comment il joue.** Melchisédech a son propre deck, 3 énergies par tour et une main de 5 cartes, comme un héros. La différence : il joue **avant** la table.
+**Comment il joue.** Melchisédech a son propre deck, 4 énergies par tour et une main de 6 cartes (3 et 5 avant le 23 décembre) : seul contre trois, il pose une carte de plus qu'un héros. La différence : il joue **avant** la table.
 
 1. Il pose ses cartes. Chacune devient une intention que les héros lisent : « Petite Main sur le Rat : 12 ».
 2. Tout ce qu'il pose se voit. (Jusqu'au 18 décembre, une carte par tour pouvait être posée face cachée ; Loïc l'a retiré en le jouant : « je veux pas de ça ». `Balance.BossHiddenPerTurn = 0`.)
@@ -605,7 +605,7 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 
 | Carte de Melchisédech | Coût | Effet | Exemplaires |
 |---|---|---|---|
-| Petite Main | 1 | 12 dégâts à un héros. | 3 |
+| Petite Main | 1 | 8 dégâts à tous les héros. | 3 |
 | Trois Fois Béni | 1 | 4 dégâts, trois fois, au même héros. | 2 |
 | La Paix | 2 | 12 dégâts à tous les héros. | 2 |
 | Grands Habits | 1 | 18 Armure. | 2 |
@@ -1244,6 +1244,24 @@ Ce que ces parties disent :
 - Avec un premier essai, la réserve fixe d'avant (40 à 60 % des PV de Melchisédech, avec son propre deck) écrasait une table blessée : la table ne survivait que 17 à 19 fois sur 100. Avec deux fois les PV de la table, 80 % ; trois fois, 61 à 66 %.
 
 Pour relancer : `cartejeu 600`, avec `AFINAL=pv,pvParPas,dégâts,dégâtsParPas` (Melchisédech), `HOST=rat:95,serpent:82` (PV selon l'hôte), `REVELE_PV=250,250,250` (réserve du révélé en % des PV de la table, par étage), `REVELE_HOTE=rat:80,hibou:200` (correction selon le héros), `REVELE_SEUIL`, `REVELE=0`, `DUEL=coups,armure` (en %), `HEROS=poisson,chien,rat,hibou`, `SEEDOFF`. Le rapport donne trois lignes sur le combat final (PV de la table à l'entrée, manches, qui gagne selon l'hôte) et trois sur la Révélation (réserve, manches, qui survit selon le révélé).
+
+**Melchisédech renforcé (23 décembre).** Loïc : « Melchisédech est trop faible, il faut vraiment le buff ». Deux causes trouvées : ses PV suivaient ceux des anges (`FoeHpPercent`, passé de 87 à 71 % le 22 décembre), et une table qui arrive vite au Trône le trouvait bien plus petit (88 % de PV et 73 % de coups au 15e pas, 128 et 98 % au 30e). Ce qui change :
+
+- **4 énergies par tour et 6 cartes en main** (`BossEnergy`, `BossHand`), 5 énergies à la moitié de ses PV.
+- **Ses PV ont leur propre réglage**, `FinalHpPercent` = 80 (71 avant) : adoucir ou durcir les anges ne le touche plus.
+- **Un plancher** : il compte au moins 8 crans d'Éveil, comme au 24e pas (`AwakeFinalMin`), soit 112 % de PV et 88 % de coups au moins.
+
+Combats finaux de robots (`ANGES_COUPS=45 cartejeu 100`, graines 0, 5000, 10000, 15000 : anges adoucis pour que les tables arrivent au bout) :
+
+| Réglage | La table bat Melchisédech (héros de départ) | Avec Poisson et Chien |
+|---|---|---|
+| Avant | 44 % | 30 % |
+| 4 énergies et 6 cartes seules | 16 % | |
+| Avec le plancher, PV à 71 % | 12 % (plancher à 10) | 7 % |
+| **Retenu : plancher à 8, PV à 80 %** | **9 %** | **5 %** |
+| PV à 87 %, plancher à 10 | 6 % | 2 % |
+
+Le combat ne s'allonge pas (8 à 9 manches). Les robots se coordonnent mal : une vraie table fait nettement mieux, ces chiffres comparent les réglages entre eux et ne prédisent pas ses chances. Si c'est trop, baisser `FinalHpPercent` d'abord ; l'énergie est ce qui pèse le plus.
 
 **Réglage du 11 décembre (23 h 30) : anges à 89 % de PV et 95 % de dégâts** (`Balance.FoeHpPercent`, `FoeDamagePercent`), deck sans limite, sans Maîtrise, avec le trophée de la Révélation. Parties entières de robots sur la grande carte (`cartejeu 600`), trois jeux de graines (`SEEDOFF` 0, 5000, 10000) :
 
