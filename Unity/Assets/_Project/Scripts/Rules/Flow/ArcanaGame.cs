@@ -664,7 +664,7 @@ namespace Deck.Rules.Flow
                 }
                 var fe = new FlowEvent
                 {
-                    kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
+                    kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount, blocked = e.Blocked,
                     card = e.Card ?? "", vfx = e.Vfx ?? "", vis = 1, forPlayer = rogue
                 };
                 if (e.Kind == AEvent.CardPlayed && e.Card == "implant") fe.hit = "implant";
@@ -725,7 +725,7 @@ namespace Deck.Rules.Flow
             if (e.Visibility == Visibility.HostOnly) return;
             var fe = new FlowEvent
             {
-                kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
+                kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount, blocked = e.Blocked,
                 card = e.Card ?? "", vfx = e.Vfx ?? ""
             };
             if (e.Visibility == Visibility.Private) { fe.vis = 1; fe.forPlayer = SeatOf(e.ForPlayer); }

@@ -10,13 +10,6 @@
    "y": 565,
    "w": 360,
    "h": 330,
-   "carte": "scene_champ_habits",
-   "kx": 0,
-   "ky": -12.9,
-   "kw": 309.8,
-   "kh": 284,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 820,
    "w": 340,
    "h": 160,
-   "carte": "scene_champ_carte_nid",
-   "kx": 0,
-   "ky": -5.2,
-   "kw": 312.7,
-   "kh": 218.9,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -48,13 +34,6 @@
    "y": 430,
    "w": 160,
    "h": 100,
-   "carte": "scene_champ_chapeau",
-   "kx": 0,
-   "ky": 13.1,
-   "kw": 348.2,
-   "kh": 217.6,
-   "tourne": 0,
-   "teinte": "nuit",
    "bob": 3,
    "bobT": 3.6,
    "phase": 0,
@@ -245,5 +224,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

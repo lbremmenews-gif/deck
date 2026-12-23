@@ -27,7 +27,7 @@ namespace Deck.UI
         public string DebugChristPrivate { get; private set; } = "";
 
         /// <summary>Le récit du vote : celui des règles, plus court (les cartes disent le reste).</summary>
-        private const string ChristStory = "Une chambre au bout d'un couloir sans fin. Debout sur son lit, il joue de la flûte de Pan pour des singes, et propose de vous imposer les mains.";
+        private const string ChristStory = "Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.";
 
         private bool DrawChrist(PlayerView v, F.FlowView f)
         {

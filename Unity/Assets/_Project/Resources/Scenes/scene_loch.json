@@ -10,13 +10,6 @@
    "y": 650,
    "w": 300,
    "h": 180,
-   "carte": "scene_loch_bosse_gauche",
-   "kx": 0,
-   "ky": -12.9,
-   "kw": 321.7,
-   "kh": 193,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 5,
    "bobT": 4.2,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 650,
    "w": 300,
    "h": 180,
-   "carte": "scene_loch_bosse_droite",
-   "kx": 0,
-   "ky": -12.9,
-   "kw": 321.7,
-   "kh": 193,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 5,
    "bobT": 4.2,
    "phase": 2.1,
@@ -156,5 +142,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

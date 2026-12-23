@@ -7,7 +7,7 @@ window.SCENES.arc = S => {
   const band = (x, r, i, a0, a1, fill) => { const ro = R0 - i * DR, ri = ro - DR, pts = []; for (let k = 0; k <= 24; k++) { const a = a0 + (a1 - a0) * k / 24; pts.push([CX + Math.cos(a) * ro, CY + Math.sin(a) * ro * 1.05]); }
     for (let k = 24; k >= 0; k--) { const a = a0 + (a1 - a0) * k / 24; pts.push([CX + Math.cos(a) * ri, CY + Math.sin(a) * ri * 1.05]); } K.shape(x, r, pts, fill, 3.5); };
   const GAP0 = Math.PI * 1.29, GAP1 = Math.PI * 1.40;
-  S.layout('objets'); S.sansFiche();
+  S.layout('objets'); S.colonne(1340); S.sansFiche();
   S.decor((x, r) => {
     // après l'averse : le ciel d'orage s'en va par le haut, une bande de lumière à l'horizon
     P.ciel(x, 0, 780, [[0, '#262c4e'], [0.4, '#4a6384'], [0.75, '#a9c2b4'], [1, '#f6e7b4']]);

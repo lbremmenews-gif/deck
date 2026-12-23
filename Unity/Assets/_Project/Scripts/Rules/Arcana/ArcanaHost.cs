@@ -252,7 +252,7 @@ namespace Deck.Rules.Arcana
             if (dealt >= h.Hp && Holder(h) != null) dealt = h.Hp - 1;
             HeroHpLost += Math.Min(dealt, h.Hp);
             h.Hp = Math.Max(0, h.Hp - dealt);
-            Emit(AEvent.Damaged, actor: f.Id, target: h.Id, amount: dealt, vfx: "piquants",
+            Emit(AEvent.Damaged, actor: f.Id, target: h.Id, amount: dealt, blocked: blocked, vfx: "piquants",
                 text: h.Name + " se pique sur " + f.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             if (!h.Alive) Down(h); else HeroSeize(h);
         }
@@ -283,7 +283,7 @@ namespace Deck.Rules.Arcana
                     if (dealt >= h.Hp && Holder(h) != null) dealt = h.Hp - 1;
                     HeroHpLost += Math.Min(dealt, h.Hp);
                     h.Hp = Math.Max(0, h.Hp - dealt);
-                    Emit(AEvent.Damaged, target: h.Id, amount: dealt, vfx: "burn_tick", text: "La Brûlure ronge " + h.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
+                    Emit(AEvent.Damaged, target: h.Id, amount: dealt, blocked: blocked, vfx: "burn_tick", text: "La Brûlure ronge " + h.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
                     h.Burn--;
                     if (!h.Alive) { Down(h); continue; }
                     HeroSeize(h);

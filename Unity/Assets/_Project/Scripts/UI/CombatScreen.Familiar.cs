@@ -42,6 +42,7 @@ namespace Deck.UI
             public CanvasGroup group;
             public Texture2D sheet;
             public float size;
+            public F.FamiliarV last; public int hits, shownHp = -1; // ses PV descendent à l'impact, comme ceux des héros : coups en route, PV montrés
             public Vector2 home; public float homeW, homeH; // sa place sur la carte du héros (gardée si la carte du héros s'en va)
             public float showAt;                       // caché jusqu'à son apparition
             public string clip; public float clipAt;   // le geste en cours (null : au repos)
@@ -179,6 +180,9 @@ namespace Deck.UI
 
         private void FamiliarLabels(FamW fw, F.FamiliarV q)
         {
+            fw.last = q;
+            if (fw.hits == 0 || fw.shownHp < 0) fw.shownHp = q.hp;
+            int shown = Mathf.Clamp(fw.shownHp, 0, Mathf.Max(1, q.maxHp));
             DestroyChildren(fw.root, "Étiquettes");
             RectTransform lab = UiKit.Rect("Étiquettes", fw.root);
             fw.labels = lab;
@@ -187,9 +191,9 @@ namespace Deck.UI
             float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 34f + fw.lift;
             Image bg = Img(lab, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Ink; Local(bg.rectTransform, 0, y, barW + 4f, 12f);
             Image back = Img(lab, "__aucun", "Vide"); back.sprite = null; back.color = UiKit.Cream; Local(back.rectTransform, 0, y, barW, 8f);
-            float r = Mathf.Clamp01(q.hp / (float)Mathf.Max(1, q.maxHp));
+            float r = Mathf.Clamp01(shown / (float)Mathf.Max(1, q.maxHp));
             Image fill = Img(lab, "__aucun", "Plein"); fill.sprite = null; fill.color = UiKit.Red; Local(fill.rectTransform, -barW * (1f - r) * 0.5f, y, barW * r, 8f);
-            TextMeshProUGUI hp = Txt(lab, q.hp + "/" + q.maxHp, 12, UiKit.Ink, true, TextAlignmentOptions.Center);
+            TextMeshProUGUI hp = Txt(lab, shown + "/" + q.maxHp, 12, UiKit.Ink, true, TextAlignmentOptions.Center);
             hp.outlineWidth = 0.2f; hp.outlineColor = UiKit.Cream;
             hp.alignment = TextAlignmentOptions.Left;
             Local(hp.rectTransform, barW * 0.5f + 8f + 30f, y, 60f, 16f);
@@ -350,9 +354,16 @@ namespace Deck.UI
                     });
                     return at;
                 case "familier_encaisse":
+                    if (cur != null) cur.hits++;
                     At(at, () =>
                     {
                         DebugFamiliarFx = v;
+                        if (cur != null)
+                        {
+                            cur.hits = Mathf.Max(0, cur.hits - 1);
+                            cur.shownHp = Mathf.Max(0, cur.shownHp - amount);
+                            if (cur.root != null && !cur.leaving && cur.last != null) FamiliarLabels(cur, cur.last);
+                        }
                         FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
                         if (fw == null) return;
                         if (!fw.dying && !fw.swallowed) { PlayFam(fw, "touche"); DebugFamiliarHurts++; }

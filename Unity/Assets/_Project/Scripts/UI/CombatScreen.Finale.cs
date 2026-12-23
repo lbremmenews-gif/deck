@@ -66,7 +66,7 @@ namespace Deck.UI
             {
                 if (!uw.monster || !(won || dead.Contains(uw.id))) continue;
                 _unitsById.Remove(uw.id);
-                if (uw.pendingHits > 0) uw.deferredTarget = 0f; else uw.target = 0f; // sa barre de vie se vide au dernier coup
+                EmptyAtLastHit(uw); // sa vie se vide au dernier coup
                 uw.dyingStart = Mathf.Max(now, _lastHitAt) + DeathDelay;
                 uw.dyingPending = true;
                 _dying.Add(uw);

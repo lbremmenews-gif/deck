@@ -10,13 +10,6 @@
    "y": 706,
    "w": 320,
    "h": 128,
-   "carte": "scene_cercle_carte_rond",
-   "kx": 0,
-   "ky": 0,
-   "kw": 272.7,
-   "kh": 230.8,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 820,
    "w": 270,
    "h": 200,
-   "carte": "scene_cercle_barriere",
-   "kx": -1.2,
-   "ky": 2.5,
-   "kw": 333,
-   "kh": 246.7,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -124,5 +110,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

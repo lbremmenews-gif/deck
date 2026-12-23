@@ -125,6 +125,7 @@ namespace Deck.Rules.Flow
         public int actor = -1;
         public int target = -1;
         public int amount;
+        public int blocked;        // Damaged : ce que l'Armure a paré
         public string card = "";
         public string vfx = "";
         public string key = "";

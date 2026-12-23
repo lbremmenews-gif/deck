@@ -10,13 +10,6 @@
    "y": 670,
    "w": 360,
    "h": 460,
-   "carte": "scene_lieu_longue_vue_longue_vue",
-   "kx": 14.3,
-   "ky": -51.4,
-   "kw": 256.8,
-   "kh": 328.1,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 800,
    "w": 260,
    "h": 200,
-   "carte": "scene_lieu_longue_vue_malle",
-   "kx": 0,
-   "ky": -2.5,
-   "kw": 323.5,
-   "kh": 248.8,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -166,6 +152,6 @@
    "devant": false
   }
  ],
- "fiche": false,
+ "colonne": 1250,
  "decorInfo": "scene_lieu_longue_vue_info"
 }

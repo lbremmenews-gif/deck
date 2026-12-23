@@ -10,13 +10,6 @@
    "y": 800,
    "w": 140,
    "h": 160,
-   "carte": "scene_triangle_bouee_0",
-   "kx": 0,
-   "ky": 11.1,
-   "kw": 258.3,
-   "kh": 295.2,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": -6,
    "bobT": 2.4,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 730,
    "w": 140,
    "h": 160,
-   "carte": "scene_triangle_bouee_1",
-   "kx": 0,
-   "ky": 11.1,
-   "kw": 258.3,
-   "kh": 295.2,
-   "tourne": 0,
-   "teinte": "vert",
    "bob": -6,
    "bobT": 2.8,
    "phase": 1,
@@ -48,13 +34,6 @@
    "y": 800,
    "w": 140,
    "h": 160,
-   "carte": "scene_triangle_bouee_2",
-   "kx": 0,
-   "ky": 11.1,
-   "kw": 258.3,
-   "kh": 295.2,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": -6,
    "bobT": 3.2,
    "phase": 2,
@@ -185,5 +164,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

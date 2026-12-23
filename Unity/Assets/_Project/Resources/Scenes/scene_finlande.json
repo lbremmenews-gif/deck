@@ -10,13 +10,6 @@
    "y": 630,
    "w": 340,
    "h": 180,
-   "carte": "scene_finlande_ferry",
-   "kx": -1.9,
-   "ky": -5.7,
-   "kw": 322.6,
-   "kh": 170.8,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 2,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 620,
    "w": 290,
    "h": 200,
-   "carte": "scene_finlande_caisse",
-   "kx": -1.1,
-   "ky": 0,
-   "kw": 310.3,
-   "kh": 214,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -126,5 +112,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

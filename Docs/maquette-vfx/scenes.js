@@ -9,9 +9,9 @@
 // Les .meta des fichiers nouveaux sont copiés d'un voisin avec un nouvel identifiant ; un fichier déjà là garde le sien. Ré-export identique.
 //
 // Deux mises en page (voir CombatScreen.Scenes.cs) :
-//   « objets » : le lieu dans la pénombre ; au milieu, une lame de tarot par réponse (LAME et HEROS dans scenekit.js : centre y 541), la chose
-//                entière posée dessus ; le titre sur un ruban (960, 121), la règle à y 828, le vocal à (960, 902), les bulletins à y 996
-//                (demandes de Loïc du 22 décembre). VOTE=1 devant la commande : la maquette une fois la deuxième réponse choisie ;
+//   « objets » : le lieu en pleine lumière, ses choses à choisir à gauche de x 940 ; les réponses sur une colonne de papier dans la moitié vide
+//                (COL dans scenekit.js : milieu x 1250, 580 de large ; S.colonne(x) la déplace) (demandes de Loïc des 22 et 23 décembre).
+//                VOTE=1 devant la commande : la maquette une fois la deuxième réponse choisie ;
 //   « heros »  : vote où l'on désigne un joueur ; le titre se lit sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs
 //                se tiennent sur la bande du milieu (y 409 à 721, noms à y 751), la chose de l'événement est à gauche (x 40 à 470, y 290 à 1000),
 //                « Personne » à droite (x 1610 à 1840), le ruban du vocal à (960, 842), la ligne d'attente à y 962.
@@ -58,6 +58,8 @@ function readEvents() {
   await p.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); window.__papier = img; }, 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, 'outils/papier.png')).toString('base64'));
   // les cartes des héros (première image de leur planche), pour les maquettes des votes qui désignent un joueur
   await p.evaluate(async src => { window.__heros = await Promise.all(src.map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; })); }, MOCKS ? ['rat', 'crapaud', 'hibou', 'serpent'].map(h => 'data:image/png;base64,' + fs.readFileSync(path.join(UNITY, 'Resources/CardFlips/flip_' + h + '.png')).toString('base64')) : []);
+  // les signes des héros et le voile de la colonne des PV, pour les mêmes maquettes
+  await p.evaluate(async o => { window.__signes = {}; for (const k in o) { const i = new Image(); i.src = o[k]; await i.decode(); if (k === 'voile') window.__voile = i; else window.__signes[k] = i; } }, MOCKS ? Object.fromEntries([['rat', 'signe_rat'], ['crapaud', 'signe_crapaud'], ['hibou', 'signe_hibou'], ['serpent', 'signe_serpent'], ['voile', 'voile_papier']].map(q => [q[0], path.join(UNITY, q[0] === 'voile' ? 'Resources/Ui' : 'Art/UI', q[1] + '.png')]).filter(q => fs.existsSync(q[1])).map(q => [q[0], 'data:image/png;base64,' + fs.readFileSync(q[1]).toString('base64')])) : {});
   for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
   for (const f of fs.readdirSync(path.join(HERE, 'scenes')).filter(f => f.endsWith('.js')).sort()) await p.addScriptTag({ path: path.join(HERE, 'scenes', f) });
   await p.evaluate(v => { window.__vote = v; }, !!process.env.VOTE);

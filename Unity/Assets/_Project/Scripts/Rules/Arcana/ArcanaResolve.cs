@@ -24,7 +24,12 @@ namespace Deck.Rules.Arcana
             {
                 if (Over) { SpotHero = -1; return; }
                 if (!f.Alive) continue;
-                if (!Is(f, Trait.Empaille) && !Is(f, Trait.Politesse)) f.Armor = 0;
+                if (!Is(f, Trait.Empaille) && !Is(f, Trait.Politesse))
+                {
+                    // dit à l'écran : son Armure tombe quand vient son moment, pas celle de tous les anges au début de leur tour
+                    if (f.Armor > 0) Emit(AEvent.ArmorLost, target: f.Id, amount: f.Armor, vfx: "armure_tombe");
+                    f.Armor = 0;
+                }
                 f.Thorns = 0;   // les Piquants du Dos du Crapaud tombent avec son Armure
                 if (f.Stunned)
                 {
@@ -177,7 +182,7 @@ namespace Deck.Rules.Arcana
             int dealt = FamiliarAbsorb(f, t, amount - blocked);
             HeroHpLost += Math.Min(dealt, t.Hp);
             t.Hp = Math.Max(0, t.Hp - dealt);
-            Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: dealt, vfx: "coup_ange",
+            Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: dealt, blocked: blocked, vfx: "coup_ange",
                 text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             int thorns = t.Thorns + t.TempThorns;
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
@@ -576,6 +581,11 @@ namespace Deck.Rules.Arcana
             if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
             // La mention ne s'écrit plus qu'en un mot, expliqué dans sa bulle (FlowGlossary) : le texte des cartes se met à la taille de sa
             // case, et une mention entière la remplissait jusqu'à l'œil du bas (vu sur le PC le 13 décembre avec « Marquée » sur Aile Repliée).
+            // Bûcher des Vanités, en combat : son coût de départ et le compte de la table (Loïc, 23 décembre : « semble bugué »). La pastille montre
+            // déjà le coût du moment : « 1 de moins » à côté de ce chiffre laissait croire à une remise de plus.
+            if (k != null && h != null && c.Def.CostRule == CostRule.PerExhaustAnyone)
+                s = s.Replace("Coûte 1 de moins par carte Muée par la table ce combat.",
+                    "Coûte " + ArcanaCombat.PrintedCost(c) + ", moins 1 par carte Muée par la table ce combat (" + k.ExhaustedByAnyone + " pour l'instant).");
             // Carapace Tranchante, en combat : le nombre d'Entailles qu'elle va poser tout de suite, l'Armure de la carte comprise (22 décembre,
             // bêta-testeur : « il est censé mettre une Entaille chaque 5 Armure mais il ne met pas » ; on la lisait comme un effet qui dure).
             if (k != null && h != null)

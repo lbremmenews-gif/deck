@@ -67,12 +67,6 @@ window.SCENES.pari = S => {
   // la porte : on passe son chemin
   const door = S.piece('porte', 530, 220, 340, 690, (x, r) => { K.shape(x, r, [[540, 300], [700, 230], [860, 300], [860, 900], [540, 900]], null, 0); x.globalAlpha = 0.01; x.fillStyle = '#000'; x.fillRect(540, 230, 320, 670); });
   S.objet({ option: 0, piece: ticket, tag: [280, 924, 380, 140], son: 'feuilles' });
-  // sur la carte : la porte du combat, fermée, une lueur rouge dessous
-  const porte = S.piece('carte_porte', 0, 0, 240, 300, (x, r) => { S.P.halo(x, 120, 276, 110, '255,80,50', 0.8, 0.25);
-    S.P.forme(x, r, [[24, 280], [24, 90], [60, 36], [120, 14], [180, 36], [216, 90], [216, 280]], '#6a4a36', '#3a241c', 6);
-    S.P.forme(x, r, [[46, 276], [46, 98], [76, 54], [120, 38], [164, 54], [194, 98], [194, 276]], '#a5332a', '#5c1a1c', 5);
-    K.line(x, r, [[120, 40], [120, 274]], 4, C.INK, 0.4); [[60, 110, 108, 176], [132, 110, 180, 176], [60, 192, 108, 258], [132, 192, 180, 258]].forEach(q => S.box(x, r, q[0], q[1], q[2], q[3], null, 3));
-    [106, 134].forEach(cx => K.blob(x, r, cx, 184, 6, 6, C.BRASS, 2.5)); });
-  S.objet({ option: 1, piece: door, carte: porte, tag: [700, 940, 300, 110], son: 'toc' });
+  S.objet({ option: 1, piece: door, tag: [700, 940, 300, 110], son: 'toc' });
   S.bruit('miaou', 11, 0.22, 4);
 };

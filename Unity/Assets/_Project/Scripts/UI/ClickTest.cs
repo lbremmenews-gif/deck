@@ -2276,7 +2276,7 @@ namespace Deck.UI
                 if (spec == null) { Check(false, "lieu « " + id + " » : Resources/Scenes/scene_" + id + ".json se charge"); continue; }
                 var miss = new List<string>();
                 if (Resources.Load<Texture2D>("Decors/" + spec.decor) == null) miss.Add("Decors/" + spec.decor);
-                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (Resources.Load<Sprite>("Ui/" + o.carte) == null) miss.Add(o.carte); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
+                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
                 foreach (var c in spec.calques)
                 {
                     foreach (string fr in c.frames) if (!string.IsNullOrEmpty(fr) && Resources.Load<Sprite>("Ui/" + fr) == null) miss.Add(fr);
@@ -2314,10 +2314,12 @@ namespace Deck.UI
                     int want = spec.objets.Count(o => o.option >= 0 && e.options.Any(x => x.index == o.option));
                     Check(want >= 2 && Screen.DebugSceneObjets == want, "« " + e.title + " » : ses " + want + " réponses sont des choses à cliquer dans le lieu (" + Screen.DebugSceneObjets + " à l'écran)");
                     Check(spec.objets.Where(o => o.option >= 0).All(o => Screen.DebugTargetStage("event:" + o.option).x > 0f), "« " + e.title + " » : chaque réponse est bien à l'écran");
-                    // les choix au milieu de l'écran (Loïc, 22 décembre) : à mi-hauteur, et la rangée centrée
+                    // les choix à mi-hauteur, dans la moitié vide du décor, l'un sous l'autre (Loïc, 22 et 23 décembre) ; la chose reste dans le lieu, à gauche
                     var mids = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("event:" + o.option)).ToList();
-                    float rowMid = mids.Count > 0 ? (mids.Min(m => m.x) + mids.Max(m => m.x)) * 0.5f : 0f;
-                    Check(mids.Count > 0 && mids.All(m => Mathf.Abs(m.y - 541f) < 30f) && (e.canExtra || Mathf.Abs(rowMid - 960f) < 5f), "« " + e.title + " » : les choix sont au milieu de l'écran (" + string.Join(" ", mids) + ")");
+                    bool apart = true; for (int k = 1; k < mids.Count; k++) if (mids[k].y - mids[k - 1].y < 120f) apart = false;
+                    Check(mids.Count > 0 && apart && mids.All(m => Mathf.Abs(m.x - spec.colonne) < 5f && m.y > 250f && m.y < 850f), "« " + e.title + " » : les choix sont l'un sous l'autre, à mi-hauteur (" + string.Join(" ", mids) + ")");
+                    var things = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("chose:" + o.option)).ToList();
+                    Check(things.All(m => m.x > 0f && m.x < spec.colonne - 290f), "« " + e.title + " » : ses choses se voient dans le décor, hors de la colonne (" + string.Join(" ", things) + ")");
                 }
                 else Check(!Screen.DebugBackroomsRoom, "« " + e.title + " » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne");
                 if (spec.layout != "objets") yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant : la capture attend qu'elles soient posées
@@ -2969,7 +2971,7 @@ namespace Deck.UI
                 if (spec == null) { Check(false, "lieu « " + id + " » : Resources/Scenes/scene_" + id + ".json se charge"); continue; }
                 var miss = new List<string>();
                 if (Resources.Load<Texture2D>("Decors/" + spec.decor) == null) miss.Add("Decors/" + spec.decor);
-                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (Resources.Load<Sprite>("Ui/" + o.carte) == null) miss.Add(o.carte); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
+                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
                 foreach (var c in spec.calques)
                 {
                     foreach (string fr in c.frames) if (!string.IsNullOrEmpty(fr) && Resources.Load<Sprite>("Ui/" + fr) == null) miss.Add(fr);
@@ -5225,8 +5227,11 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2.5f);
             if (LocalGameController.BotsAfterMe && mine != null && foeV != null)
                 Check(LocalGameController.DebugPacedSteps == 0 && LocalGameController.DebugBotsWaited, "en combat, les robots attendent que j'aie fini mon tour (" + LocalGameController.DebugPacedSteps + " geste(s) pendant mon tour)");
+            // retour de Loïc du 23 décembre (« latence sur les dommages ») : ma carte touche 0,2 s après le clic au plus
+            if (mine != null && foeV != null) Check(Screen.DebugLastHeroLead >= 0f && Screen.DebugLastHeroLead <= 0.21f, "ma carte touche presque au clic (" + Screen.DebugLastHeroLead.ToString("0.00") + " s)");
             Screen.DebugLastAllyStart = -1f; Screen.DebugFirstAngelStart = -1f;
             Screen.DebugClearFoeSlots();
+            int blockSteps0 = Screen.DebugBlockSteps;
             int myUnit = View(me).myUnitId;
             int hpBefore = Screen.DebugHpState(myUnit).shown;
             if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
@@ -5260,6 +5265,7 @@ namespace Deck.UI
                 float tw = Time.realtimeSinceStartup;
                 while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 12f) yield return null;
                 var end = Screen.DebugHpState(myUnit);
+                Debug.Log("[CLIC] lot S : pas d'Armure montrés pendant le tour : " + (Screen.DebugBlockSteps - blockSteps0) + " (dernier : " + Screen.DebugLastBlockStep + ")");
                 if (real >= 0) Check(end.shown == real, "après les coups, la vie montrée est la vraie (" + end.shown + " / " + real + ", dernier pas : " + Screen.DebugLastHpStep + ")");
                 // Retour de Loïc du 12 décembre (« trop rapide, illisible, les attaques se superposent ») : un ennemi à la fois, une petite
                 // pause entre deux, et jamais deux planches de coup l'une sur l'autre (deux ennemis, ou deux coups sur la même carte).

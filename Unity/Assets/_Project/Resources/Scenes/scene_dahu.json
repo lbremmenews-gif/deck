@@ -10,13 +10,6 @@
    "y": 668,
    "w": 310,
    "h": 92,
-   "carte": "scene_dahu_gauche",
-   "kx": 1,
-   "ky": 0,
-   "kw": 305.9,
-   "kh": 90.8,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 752,
    "w": 310,
    "h": 92,
-   "carte": "scene_dahu_droite",
-   "kx": -3,
-   "ky": 0,
-   "kw": 305.9,
-   "kh": 90.8,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -203,5 +189,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }
