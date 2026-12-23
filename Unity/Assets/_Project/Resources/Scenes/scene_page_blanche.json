@@ -10,13 +10,6 @@
    "y": 600,
    "w": 200,
    "h": 260,
-   "carte": "scene_page_blanche_carte_porte",
-   "kx": 0,
-   "ky": 0,
-   "kw": 175.7,
-   "kh": 220.4,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 695,
    "w": 320,
    "h": 190,
-   "carte": "scene_page_blanche_crayon",
-   "kx": 11.4,
-   "ky": -5.7,
-   "kw": 364.3,
-   "kh": 216.3,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 1.5,
    "bobT": 0.35,
    "phase": 0,
@@ -48,13 +34,6 @@
    "y": 815,
    "w": 180,
    "h": 110,
-   "carte": "scene_page_blanche_gomme",
-   "kx": 11.1,
-   "ky": -12.9,
-   "kw": 333,
-   "kh": 203.5,
-   "tourne": 0,
-   "teinte": "vert",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -163,5 +142,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

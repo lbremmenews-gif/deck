@@ -10,13 +10,6 @@
    "y": 645,
    "w": 190,
    "h": 90,
-   "carte": "scene_pari_ticket",
-   "kx": -5.2,
-   "ky": -8.6,
-   "kw": 327,
-   "kh": 154.9,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 565,
    "w": 340,
    "h": 690,
-   "carte": "scene_pari_carte_porte",
-   "kx": 0,
-   "ky": 0,
-   "kw": 186.1,
-   "kh": 232.6,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -199,5 +185,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

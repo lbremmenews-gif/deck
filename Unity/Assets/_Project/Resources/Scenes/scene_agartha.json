@@ -10,13 +10,6 @@
    "y": 530,
    "w": 440,
    "h": 240,
-   "carte": "scene_agartha_bouton_agartha",
-   "kx": 0,
-   "ky": 0,
-   "kw": 319.2,
-   "kh": 174.1,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 740,
    "w": 440,
    "h": 240,
-   "carte": "scene_agartha_bouton_parking",
-   "kx": 0,
-   "ky": 0,
-   "kw": 319.2,
-   "kh": 174.1,
-   "tourne": 0,
-   "teinte": "vert",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -166,5 +152,5 @@
    "devant": true
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

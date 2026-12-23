@@ -10,13 +10,6 @@
    "y": 530,
    "w": 330,
    "h": 300,
-   "carte": "scene_arc_morceau",
-   "kx": 12.7,
-   "ky": -20.4,
-   "kw": 280.2,
-   "kh": 254.8,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 7,
    "bobT": 2.6,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 925,
    "w": 290,
    "h": 170,
-   "carte": "scene_arc_pied",
-   "kx": 18.2,
-   "ky": -30.3,
-   "kw": 351.8,
-   "kh": 206.2,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -205,5 +191,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1340
 }

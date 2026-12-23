@@ -41,7 +41,7 @@ window.SCENES.lieu_peage = S => {
     G.reflet(S, x, r, [[706, 578], [794, 578], [794, 596], [706, 596]], G.OR, [0, 578, 0, 596], 4);
     G.reflet(S, x, r, [[742, 540], [758, 540], [758, 578], [742, 578]], ['#3e2414', '#8a5a36', '#4a2c1a'], [742, 0, 758, 0], 3.5); G.reflet(S, x, r, K.ellipsePts(750, 534, 12, 10, 18), G.OR, [740, 524, 760, 544], 3);
   });
-  S.objet({ option: 0, piece: sword, tourne: 38, tag: [740, 760, 270, 104], son: 'coup_1' });
+  S.objet({ option: 0, piece: sword, tag: [740, 760, 270, 104], son: 'coup_1' });
   // le tronc du péage : payer
   const box = S.piece('tronc', 60, 510, 220, 370, (x, r) => {
     G.reflet(S, x, r, [[164, 680], [176, 680], [178, 860], [162, 860]], G.BOIS, [162, 0, 178, 0], 3);

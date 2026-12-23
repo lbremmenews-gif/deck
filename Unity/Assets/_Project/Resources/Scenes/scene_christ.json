@@ -10,13 +10,6 @@
    "y": 516,
    "w": 260,
    "h": 492,
-   "carte": "scene_christ_lui",
-   "kx": 0.9,
-   "ky": 0,
-   "kw": 118.9,
-   "kh": 225,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 5,
    "bobT": 0.8,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 580,
    "w": 260,
    "h": 560,
-   "carte": "scene_christ_lucarne",
-   "kx": 25.3,
-   "ky": -84.5,
-   "kw": 183,
-   "kh": 394.2,
-   "tourne": 0,
-   "teinte": "vert",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -415,6 +401,6 @@
    "devant": false
   }
  ],
- "fiche": false,
+ "colonne": 1250,
  "decorInfo": "scene_christ_info"
 }

@@ -10,13 +10,6 @@
    "y": 810,
    "w": 280,
    "h": 180,
-   "carte": "scene_dome_grattoir",
-   "kx": 3.8,
-   "ky": -11.4,
-   "kw": 531.3,
-   "kh": 341.5,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 770,
    "w": 280,
    "h": 260,
-   "carte": "scene_dome_pot",
-   "kx": -8.8,
-   "ky": 7,
-   "kw": 245.6,
-   "kh": 228,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -129,5 +115,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

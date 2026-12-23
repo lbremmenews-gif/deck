@@ -59,10 +59,7 @@ window.SCENES.cercle = S => {
     K.shape(x, r, [[CX + 54, CY - 30], [CX + 62, CY - 44], [CX + 70, CY - 32], [CX + 86, CY - 32], [CX + 94, CY - 44], [CX + 102, CY - 30], [CX + 104, CY + 4], [CX + 52, CY + 4]], f, 2.5);
     K.line(x, r, [[CX - 50, CY + 30], [CX - 20, CY + 18], [CX + 10, CY + 36], [CX + 40, CY + 22], [CX + 64, CY + 34]], 9, '#8a7a4a', 2); K.line(x, r, [[CX - 50, CY + 30], [CX - 20, CY + 18], [CX + 10, CY + 36], [CX + 40, CY + 22], [CX + 64, CY + 34]], 5, f, 2);
   });
-  // sur la carte : le cercle vu du ciel, avec les quatre places au centre
-  const rond = S.piece('carte_rond', 0, 0, 260, 220, (x, r) => { S.P.forme(x, r, K.ellipsePts(130, 110, 122, 100, 40), '#c9ad5c', '#7d6428', 5); [[98, 80, '#8a6f30'], [80, 65, '#d9bd6a'], [58, 47, '#8a6f30'], [44, 35, '#e6cf86']].forEach(q => K.shape(x, r, K.ellipsePts(130, 110, q[0], q[1], 36), q[2], 2.5));
-    [[130, 90], [152, 110], [130, 130], [108, 110]].forEach(q => K.blob(x, r, q[0], q[1], 8, 7, C.INK, 0)); [0, 1, 2].forEach(k => { const a = -0.5 + k * 2.1; K.blob(x, r, 130 + Math.cos(a) * 110, 110 + Math.sin(a) * 90, 9, 8, '#e6cf86', 2.5); }); });
-  S.objet({ option: 0, piece: places, carte: rond, tag: [330, 955, 330, 110], son: 'feuilles' });
+  S.objet({ option: 0, piece: places, tag: [330, 955, 330, 110], son: 'feuilles' });
   // la barrière du bord du champ, et sa lanterne : rester au bord
   const barriere = S.piece('barriere', 610, 720, 270, 200, (x, r) => {
     [[640, 900, 636, 760], [850, 896, 846, 756]].forEach(l => P.forme(x, r, [[l[2] - 9, l[3]], [l[2] + 9, l[3]], [l[0] + 9, l[1]], [l[0] - 9, l[1]]], '#8a6a4a', '#4a3424', 4));

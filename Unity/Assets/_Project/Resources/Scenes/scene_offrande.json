@@ -10,13 +10,6 @@
    "y": 660,
    "w": 200,
    "h": 200,
-   "carte": "scene_offrande_tronc",
-   "kx": 0,
-   "ky": 6.8,
-   "kw": 227.7,
-   "kh": 227.7,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 650,
    "w": 250,
    "h": 380,
-   "carte": "scene_offrande_manteau",
-   "kx": 3,
-   "ky": -3.6,
-   "kw": 148.6,
-   "kh": 225.9,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -344,5 +330,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

@@ -10,13 +10,6 @@
    "y": 770,
    "w": 330,
    "h": 200,
-   "carte": "scene_ile_carnet",
-   "kx": -2.8,
-   "ky": 0,
-   "kw": 305.3,
-   "kh": 185,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 760,
    "w": 330,
    "h": 200,
-   "carte": "scene_ile_enveloppes",
-   "kx": -6.5,
-   "ky": -29.6,
-   "kw": 305.3,
-   "kh": 185,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -206,5 +192,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }
