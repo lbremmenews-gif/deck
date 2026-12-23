@@ -10,7 +10,7 @@ namespace Deck.Rules.Arcana
         Downed, Revived, FoeDied, Voice, MonsterTurn, Purged, TurnEnded, Victory, Defeat, Error,
         /// « La Sonde » : la main d'un héros est montrée à toute la table (le texte de l'événement donne les noms des cartes).
         Probed,
-        /// Début du tour : l'Armure qui tombe (ArmorLost, sans texte) et celle qu'une carte fait garder (ArmorKept, avec la raison).
+        /// L'Armure qui tombe, au début du tour d'un héros ou quand un ange agit (ArmorLost, sans texte), et celle qu'une carte fait garder (ArmorKept, avec la raison).
         ArmorLost, ArmorKept,
         /// Un héros qui avait fini son tour le reprend (les autres jouaient encore).
         TurnResumed
@@ -24,6 +24,8 @@ namespace Deck.Rules.Arcana
         public int Actor = -1;
         public int Target = -1;
         public int Amount;
+        /// Damaged : ce que l'Armure a paré de ce coup (elle a baissé d'autant). L'écran la fait descendre coup par coup.
+        public int Blocked;
         public string Card;
         public string Vfx;
         public string Text;

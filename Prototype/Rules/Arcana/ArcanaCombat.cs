@@ -935,7 +935,13 @@ namespace Deck.Rules.Arcana
                     }
                     break;
                 case Op.LoseArmor:
-                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.Armor = Math.Max(0, t.Armor - fx.Amount);
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
+                    {
+                        int gone = Math.Min(t.Armor, fx.Amount);
+                        if (gone <= 0) continue;
+                        t.Armor -= gone;
+                        Emit(AEvent.ArmorLost, target: t.Id, amount: gone, vfx: "armure_tombe");
+                    }
                     break;
                 case Op.Seal:
                     h.Sealed = true;
@@ -1209,7 +1215,7 @@ namespace Deck.Rules.Arcana
                 dealt = v - blocked;
                 f.Hp = Math.Max(0, f.Hp - dealt);
             }
-            Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, vfx: vfx,
+            Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, blocked: blocked, vfx: vfx,
                 text: f.Name + " subit " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
             if (attack && f.Alive && vfx == "babiole" && h.Has(PassiveKind.BabioleGage)) AddMark(h, f, Suit.Denier, h.Power(PassiveKind.BabioleGage));
@@ -1447,9 +1453,9 @@ namespace Deck.Rules.Arcana
         }
 
         public void Emit(AEvent kind, int actor = -1, int target = -1, int amount = 0, string card = null, string vfx = null,
-            string text = null, Visibility vis = Visibility.Public, int forPlayer = -1)
+            string text = null, Visibility vis = Visibility.Public, int forPlayer = -1, int blocked = 0)
         {
-            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Card = card, Vfx = vfx, Text = Tidy(text), Visibility = vis, ForPlayer = forPlayer, Seq = Duel != null ? Duel.NextSeq() : 0 });
+            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Blocked = blocked, Card = card, Vfx = vfx, Text = Tidy(text), Visibility = vis, ForPlayer = forPlayer, Seq = Duel != null ? Duel.NextSeq() : 0 });
         }
 
         /// Les noms portent leur article (« Le Rat », « Les Trônes ») : on contracte « de Le » en « du », « à Le » en « au », etc.

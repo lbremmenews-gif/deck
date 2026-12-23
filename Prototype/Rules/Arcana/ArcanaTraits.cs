@@ -248,6 +248,14 @@ namespace Deck.Rules.Arcana
 
         // ---------- Début de tour ----------
 
+        /// L'Armure que sa règle rend à un ange au début d'un tour : sans phrase (sa règle le dit déjà), mais l'écran la voit arriver.
+        private void QuietArmor(FoeUnit f, int n)
+        {
+            if (n <= 0) return;
+            f.Armor += n;
+            Emit(AEvent.ArmorGained, target: f.Id, amount: n, vfx: "armure");
+        }
+
         /// Appelé au début de SetIntents : postures du tour, compteurs remis à zéro.
         private void TraitRoundSetup()
         {
@@ -257,13 +265,13 @@ namespace Deck.Rules.Arcana
                 switch (f.Def.Trait)
                 {
                     case Trait.MilleYeux: f.Counter = EyeCount; break;
-                    case Trait.Empaille: f.Armor = Math.Max(f.Armor, Math.Min(f.Def.TraitValue, f.Armor + f.Def.TraitValue / 3)); break;
+                    case Trait.Empaille: QuietArmor(f, Math.Min(f.Def.TraitValue, f.Armor + f.Def.TraitValue / 3) - f.Armor); break;
                     case Trait.TeteEnBas: f.Mode = Round % 2 == 0 ? 1 : 0; break;
                     case Trait.Phases: f.Mode = Round % 3 == 0 ? 1 : 0; break;
                     case Trait.Etiquette: f.Mode = Round % 2; break;
                     case Trait.QuatreFaces:
                         f.Mode = (Round - 1) % 4;
-                        if (f.Mode == 1) f.Armor += f.Def.TraitValue * (Encounter?.HpPercent ?? 100) / 100 * B.HpByPlayers[Math.Max(1, Math.Min(4, Heroes.Count))] / 100;
+                        if (f.Mode == 1) QuietArmor(f, f.Def.TraitValue * (Encounter?.HpPercent ?? 100) / 100 * B.HpByPlayers[Math.Max(1, Math.Min(4, Heroes.Count))] / 100);
                         break;
                     case Trait.Preference:
                         {
@@ -575,7 +583,11 @@ namespace Deck.Rules.Arcana
                 int low = alive.Count > 0 ? alive.Min(h => h.Armor) : 0;
                 if (alive.Any(h => h.Armor > low))
                 {
-                    foreach (HeroUnit h in alive) h.Armor = low;
+                    foreach (HeroUnit h in alive.Where(h => h.Armor > low))
+                    {
+                        Emit(AEvent.ArmorLost, target: h.Id, amount: h.Armor - low, vfx: "vol_armure");
+                        h.Armor = low;
+                    }
                     Emit(AEvent.Cursed, actor: cutter.Id, amount: low, vfx: "taille", text: cutter.Name + " taille tout à la même hauteur : chacun garde " + low + " Armure.");
                 }
             }

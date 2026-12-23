@@ -5224,8 +5224,11 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2.5f);
             if (LocalGameController.BotsAfterMe && mine != null && foeV != null)
                 Check(LocalGameController.DebugPacedSteps == 0 && LocalGameController.DebugBotsWaited, "en combat, les robots attendent que j'aie fini mon tour (" + LocalGameController.DebugPacedSteps + " geste(s) pendant mon tour)");
+            // retour de Loïc du 23 décembre (« latence sur les dommages ») : ma carte touche 0,2 s après le clic au plus
+            if (mine != null && foeV != null) Check(Screen.DebugLastHeroLead >= 0f && Screen.DebugLastHeroLead <= 0.21f, "ma carte touche presque au clic (" + Screen.DebugLastHeroLead.ToString("0.00") + " s)");
             Screen.DebugLastAllyStart = -1f; Screen.DebugFirstAngelStart = -1f;
             Screen.DebugClearFoeSlots();
+            int blockSteps0 = Screen.DebugBlockSteps;
             int myUnit = View(me).myUnitId;
             int hpBefore = Screen.DebugHpState(myUnit).shown;
             if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
@@ -5259,6 +5262,7 @@ namespace Deck.UI
                 float tw = Time.realtimeSinceStartup;
                 while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 12f) yield return null;
                 var end = Screen.DebugHpState(myUnit);
+                Debug.Log("[CLIC] lot S : pas d'Armure montrés pendant le tour : " + (Screen.DebugBlockSteps - blockSteps0) + " (dernier : " + Screen.DebugLastBlockStep + ")");
                 if (real >= 0) Check(end.shown == real, "après les coups, la vie montrée est la vraie (" + end.shown + " / " + real + ", dernier pas : " + Screen.DebugLastHpStep + ")");
                 // Retour de Loïc du 12 décembre (« trop rapide, illisible, les attaques se superposent ») : un ennemi à la fois, une petite
                 // pause entre deux, et jamais deux planches de coup l'une sur l'autre (deux ennemis, ou deux coups sur la même carte).

@@ -122,7 +122,7 @@ namespace Deck.UI
                 if (u.alive || !_unitsById.TryGetValue(u.id, out UnitW uw) || !uw.monster) continue;
                 _unitsById.Remove(u.id);
                 if (!animate) { DestroyNow(uw.root.gameObject); continue; }
-                if (uw.pendingHits > 0) uw.deferredTarget = 0f; else uw.target = 0f;
+                EmptyAtLastHit(uw);
                 uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
                 uw.dyingPending = true;
                 _dying.Add(uw);

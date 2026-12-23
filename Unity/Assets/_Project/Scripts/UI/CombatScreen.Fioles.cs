@@ -371,7 +371,7 @@ namespace Deck.UI
             if (_unitsById.TryGetValue(l.targetId, out UnitW tgt) && tgt.monster)
             {
                 At(at, () => ThrowFiole(l.sourceId, l.targetId, id, louche));
-                return at + 0.55f;
+                return at + FioleFly;
             }
             // une des miennes : elle quitte sa ficelle et vole jusqu'à celui qui la boit, puis les bulles
             if (HangFrom(l.sourceId, id, out Vector2 hang) && _unitsById.TryGetValue(l.targetId, out UnitW drinker))
@@ -384,6 +384,9 @@ namespace Deck.UI
             return at + 0.3f;
         }
 
+        /// <summary>Le vol d'une fiole lancée sur un ange : ses dégâts tombent quand elle se brise.</summary>
+        private const float FioleFly = 0.35f;
+
         private void ThrowFiole(int srcId, int tgtId, string id, bool louche)
         {
             if (!_unitsById.TryGetValue(tgtId, out UnitW tgt)) return;
@@ -394,7 +397,7 @@ namespace Deck.UI
             FlaskArt(rt, id, louche, 78f).anchoredPosition = Vector2.zero;
             Place(rt, from.x, from.y, 78f, 78f);
             Sfx.Play("lancer", 0.6f);
-            const float fly = 0.55f;
+            const float fly = FioleFly;
             var fx = new Fx { rt = rt, t0 = Now, life = fly };
             fx.tick = (f, t) =>
             {
