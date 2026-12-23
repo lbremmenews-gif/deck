@@ -157,10 +157,10 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisédech choisit ce qu'il va faire.");
         }
 
-        public string BossCardText(BossCard c)
+        public string BossCardText(BossCard c, bool live = true)
         {
             if (Boss == null || c.Move == null) return c.Text;
-            int v = c.Move.IsAttack || c.Move.Op == MoveOp.DarkBubble ? AsPlayed(null, () => FoeHit(Boss.Unit, c.Move.Amount)) : c.Move.Amount;
+            int v = live && (c.Move.IsAttack || c.Move.Op == MoveOp.DarkBubble) ? AsPlayed(null, () => FoeHit(Boss.Unit, c.Move.Amount)) : c.Move.Amount;
             return (c.Text ?? "").Replace("{0}", v.ToString()).Replace("{1}", c.Move.Extra.ToString());
         }
 

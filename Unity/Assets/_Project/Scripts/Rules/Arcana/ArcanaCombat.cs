@@ -702,8 +702,9 @@ namespace Deck.Rules.Arcana
             }
         }
 
-        /// Le texte de base d'une carte, seulement s'il diffère de celui du moment (sinon null : rien n'a grossi).
-        private static string Grown(string basis, string now) => basis != null && now != null && basis != now ? basis : null;
+        /// Le texte normal d'une carte, seulement si un de ses chiffres a monté ou baissé en ce moment (sinon null).
+        private static string Grown(string basis, string now) =>
+            ArcanaText.GrownNumbers(basis, now).Count + ArcanaText.ShrunkNumbers(basis, now).Count > 0 ? basis : null;
 
         private int RawScale(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -1200,9 +1201,7 @@ namespace Deck.Rules.Arcana
             int v = amount;
             if (attack)
             {
-                v += h.Force + h.TempForce + f.Marks[(int)Suit.Epee] + PreyBonusFor(h, f);
-                if (vfx == "babiole") v += h.Power(PassiveKind.BabioleBonus);
-                if (f.ExposedBy >= 0 && f.ExposedBy != h.Id) v *= 2;
+                v = AttackAmount(h, f, vfx, amount);   // le même calcul écrit le chiffre sur la carte (ArcanaLive.cs)
                 f.HitBy.Add(h.Id);
             }
             v = Math.Max(0, TraitOnFoeHit(h, f, Math.Max(0, v), attack));

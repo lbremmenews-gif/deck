@@ -230,6 +230,10 @@ namespace Deck.Rules.Flow
 
     // ---------- Ce qu'un joueur voit (champs publics et listes : sérialisable tel quel) ----------
 
+    /// Le texte d'une carte de la main quand elle vise cet ange (« target » : l'identifiant de l'ange), et le même avec ses chiffres normaux.
+    [Serializable]
+    public sealed class AimedV { public int target; public string text = ""; public string basis = ""; }
+
     [Serializable]
     public sealed class CardV
     {
@@ -241,7 +245,8 @@ namespace Deck.Rules.Flow
         public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (tampon REFUSÉ, Étiquette…), vide sinon
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
         public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
-        public string textBase = "";    // en main : le texte sans ce que la carte a gagné depuis qu'elle y est (tours en main, Forge, Armure…) ; vide si rien n'a grossi. L'écran écrit en vert les chiffres qui diffèrent de « text »
+        public string textBase = "";    // en main : le texte sans ce que la carte a gagné depuis qu'elle y est (tours en main, Forge, Armure…) ; vide si rien n'a changé. L'écran compare avec « text » : vert si le chiffre a monté, rouge s'il a baissé
+        public List<AimedV> aimed = new List<AimedV>(); // en main : le texte pour chaque ange qui en change les chiffres (Entailles, Proie, règle de l'ange), à montrer pendant la visée
         public string shadowBase = "";  // pareil pour shadowFull (Hibou en Ombre)
         public string shadowFull = "";  // main du Hibou en Ombre : le texte entier de la carte tel qu'elle agit (« 7 dégâts à un ange. » à la place de « Un héros gagne 7 Armure. »), à écrire à la place du texte ; vide sinon
         public int cost;

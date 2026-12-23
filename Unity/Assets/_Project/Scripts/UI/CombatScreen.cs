@@ -1110,7 +1110,7 @@ namespace Deck.UI
             public string shadow = "";
             public RectTransform root;
             public Image frame, glow;
-            public TextMeshProUGUI cost;
+            public TextMeshProUGUI cost, body;
             public Vector2 pos;
             public float rot, scale;
             public int state; // 0 en main, 1 pioché (vole vers la main), 2 joué (au centre puis défausse), 3 défaussé
@@ -1259,6 +1259,7 @@ namespace Deck.UI
                 order.Add(c);
             }
             _handOrder = order;
+            _aimTextOn = int.MinValue;   // la vue a changé : la carte qui vise relit ce qu'elle fera à l'ange (TickAimText)
             for (int i = 0; i < order.Count; i++) order[i].order = i;
             DebugCostInks.Clear();
             foreach (CardW c in order) ApplyPlayable(c);
@@ -1276,6 +1277,7 @@ namespace Deck.UI
             c.state = 0;
             c.parked = false;
             if (c.root == null) return;
+            WriteBody(c, -1);   // elle avait gardé le chiffre de l'ange qu'elle visait
             if (c.root.parent != _hand) c.root.SetParent(_hand, false);
             if (!c.root.gameObject.activeSelf) c.root.gameObject.SetActive(true);
         }
@@ -1290,6 +1292,8 @@ namespace Deck.UI
 
         /// <summary>Les encres du coût sur la pastille dorée du cadre (or 0xe0ac35) : toutes sombres, pour rester lisibles dessus.</summary>
         private static readonly Color CostUp = UiKit.Hex(0x1f3f86), CostDown = UiKit.Hex(0x1f5a2c), CostNo = UiKit.Hex(0xa3200f);
+        /// <summary>Les encres d'un chiffre qui a bougé dans le texte : plus vives que celles du coût, elles se lisent sur le parchemin, au milieu du noir.</summary>
+        private static readonly Color NumberUp = UiKit.Hex(0x1c7d36), NumberDown = UiKit.Hex(0xc4230f);
         /// <summary>Pour le test : l'encre du coût de chaque carte de la main (par numéro de carte).</summary>
         public readonly Dictionary<int, Color> DebugCostInks = new Dictionary<int, Color>();
 
@@ -1311,7 +1315,7 @@ namespace Deck.UI
         private CardW NewCard(CardView cv)
         {
             RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
-            var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
+            var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, body = _faceBody, scale = HandCardW / FaceW };
             c.shadow = ShadowOf(cv);
             return c;
         }
@@ -1383,14 +1387,11 @@ namespace Deck.UI
             // dessous ») : le texte entier de la carte tel qu'elle agit (Armure et soins réécrits en dégâts), à l'encre violette, à sa place
             bool shadowFull = meta != null && !string.IsNullOrEmpty(meta.shadowFull);
             if (shadowFull) text = meta.shadowFull;
-            string bodyRich = BoldKeywords(text ?? "");
-            // Loïc, 19 décembre : « les cartes qui stackent, du genre "pour chaque tour passé en main gagne de l'attaque", doivent s'afficher
-            // directement sur la carte » : le chiffre écrit est déjà celui du moment (règles) ; ceux qui ont grossi s'écrivent en vert, en gras
-            if (meta != null) bodyRich = GrownInk(bodyRich, shadowFull ? meta.shadowBase : meta.textBase, text);
-            if (_cardTextFont != null && _cardInitialFont != null) bodyRich = WithInitial(bodyRich);
+            string bodyRich = CardBody(text, meta == null ? "" : shadowFull ? meta.shadowBase : meta.textBase);
             TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, shadowFull ? ShadowInk : UiKit.Ink, false, TextAlignmentOptions.Center);
             if (_cardTextFont != null) body.font = _cardTextFont;
-            if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
+            _faceBody = body;
+            if (parent != _hand) TipOnCard(root, text, meta != null && meta.kind == "pouvoir"); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
             // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
@@ -1454,25 +1455,72 @@ namespace Deck.UI
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = old ? 30 : 38;
         }
 
-        /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
-        /// <summary>Pour le test : combien de cartes à l'écran ont un chiffre grossi écrit en vert, et le dernier texte ainsi écrit.</summary>
+        /// <summary>Le texte de la dernière carte composée par BuildFace (la main le réécrit pendant la visée).</summary>
+        private TextMeshProUGUI _faceBody;
+
+        /// <summary>
+        /// Le texte d'une carte tel qu'il s'écrit : mots-clés en gras, lettrine, et les chiffres du moment en couleur. Loïc, 23 décembre :
+        /// « quand il y a des améliorations de cartes et que les dommages ou les armures changent, il faut que ça change aussi sur la carte.
+        /// Si c'est plus, c'est vert ou si c'est moins, c'est rouge. » Les règles donnent le chiffre du moment ; « basis » : le texte normal.
+        /// </summary>
+        private string CardBody(string text, string basis)
+        {
+            string plain = text ?? "";
+            int flavor = plain.IndexOf("\n<i>", StringComparison.Ordinal);   // la ligne d'ambiance d'une carte de Melchisédech ne compte pas
+            string rich = GrownInk(BoldKeywords(plain), basis, flavor >= 0 ? plain.Substring(0, flavor) : plain);
+            return _cardTextFont != null && _cardInitialFont != null ? WithInitial(rich) : rich;
+        }
+
+        private CardW _aimTextCard;
+        private int _aimTextOn = -1;
+        /// <summary>Pour le test : le dernier texte écrit sur une carte pendant qu'elle vise un ange.</summary>
+        public string DebugAimedText = "";
+
+        /// <summary>
+        /// La carte tenue au-dessus d'un ange écrit ce qu'elle fera à CET ange (ses Entailles, la Proie, sa règle), puis reprend le texte de
+        /// la main quand la flèche le quitte. Jouée, elle garde son dernier chiffre pendant son vol.
+        /// </summary>
+        private void TickAimText()
+        {
+            CardW c = _aimCard;
+            int on = c != null ? _aimHover : -1;
+            if (c == _aimTextCard && on == _aimTextOn) return;
+            if (_aimTextCard != null && _aimTextCard != c && _aimTextCard.state != 2) WriteBody(_aimTextCard, -1);
+            _aimTextCard = c; _aimTextOn = on;
+            if (c != null) WriteBody(c, on);
+        }
+
+        private void WriteBody(CardW c, int on)
+        {
+            Deck.Rules.Flow.CardV meta = c == null || c.body == null ? null : FlowCard(c.data.instanceId);
+            if (meta == null || meta.id != c.data.cardId || IAmBoss) return;
+            Deck.Rules.Flow.AimedV a = on >= 0 && meta.aimed != null ? meta.aimed.Find(x => x.target == on) : null;
+            bool shadowFull = !string.IsNullOrEmpty(meta.shadowFull);
+            string s = a != null ? CardBody(a.text, a.basis) : CardBody(shadowFull ? meta.shadowFull : c.data.text, shadowFull ? meta.shadowBase : meta.textBase);
+            if (a != null) DebugAimedText = a.text;
+            if (c.body.text != s) c.body.text = s;
+        }
+
+        /// <summary>Pour le test : combien de cartes à l'écran ont un chiffre en vert ou en rouge, et le dernier texte ainsi écrit.</summary>
         public int DebugGrownFaces;
         public string DebugGrownText = "";
         private static readonly System.Text.RegularExpressions.Regex NumberRx = new System.Text.RegularExpressions.Regex(@"\d+", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-        /// <summary>Écrit en vert sombre et en gras les nombres du texte qui ont grossi depuis le texte de base (même encre que le coût
-        /// baissé). « rich » : le texte avec ses mots-clés en gras (aucun chiffre dans ses balises) ; « basis » vide : rien n'a grossi.</summary>
+        /// <summary>Écrit en gras et un peu plus grand les nombres du texte qui ont bougé depuis le texte normal : verts s'ils ont monté,
+        /// rouges s'ils ont baissé. « rich » : le texte avec ses mots-clés en gras (aucun chiffre dans ses balises) ; « basis » vide : rien n'a bougé.</summary>
         private string GrownInk(string rich, string basis, string now)
         {
             List<int> grown = Deck.Rules.Arcana.ArcanaText.GrownNumbers(basis, now);
-            if (grown.Count == 0 || string.IsNullOrEmpty(rich)) return rich;
+            List<int> shrunk = Deck.Rules.Arcana.ArcanaText.ShrunkNumbers(basis, now);
+            if (grown.Count + shrunk.Count == 0 || string.IsNullOrEmpty(rich)) return rich;
             int n = -1;
-            string hex = ColorUtility.ToHtmlStringRGB(CostDown);
-            string done = NumberRx.Replace(rich, m => { n++; return grown.Contains(n) ? "<b><color=#" + hex + ">" + m.Value + "</color></b>" : m.Value; });
+            string up = ColorUtility.ToHtmlStringRGB(NumberUp), down = ColorUtility.ToHtmlStringRGB(NumberDown);
+            string done = NumberRx.Replace(rich, m => { n++; return grown.Contains(n) || shrunk.Contains(n) ? "<b><size=125%><color=#" + (grown.Contains(n) ? up : down) + ">" + m.Value + "</color></size></b>" : m.Value; });
             DebugGrownFaces++; DebugGrownText = now;
             return done;
         }
 
+        /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
         private static string WithInitial(string rich)
         {
             if (string.IsNullOrEmpty(rich)) return rich;
@@ -2688,6 +2736,7 @@ namespace Deck.UI
                 f.tick(f, now - f.t0);
             }
             UpdateAim(now);
+            TickAimText();
             TickHud(now, st);
             TickPhase(now, st);
             TickFlow(now, st);

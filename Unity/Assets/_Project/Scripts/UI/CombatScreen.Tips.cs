@@ -47,7 +47,17 @@ namespace Deck.UI
         // largeur de la bulle en cours de construction (TipW, ou celle de la zone)
         private float _tipWNow = TipW;
 
-        private void TipOnCard(RectTransform face, string text) => TipOn(face, () => Glossary.For(text ?? ""), true);
+        /// <summary>La première bulle d'une carte Pouvoir (Loïc, 23 décembre, devant Babioles Aiguisées : « ça devrait être marqué que ça
+        /// améliore pendant tout le combat »).</summary>
+        private static KW PowerTip => new KW { id = "pouvoir", name = "Pouvoir", text = "Joué une fois, son effet dure jusqu'à la fin du combat." };
+
+        private void TipOnCard(RectTransform face, string text, bool power = false) => TipOn(face, () =>
+        {
+            var l = new List<KW>(Glossary.For(text ?? ""));
+            if (power) l.Insert(0, PowerTip);
+            while (l.Count > 4) l.RemoveAt(l.Count - 1);
+            return l;
+        }, true);
         private void TipOnWord(RectTransform icon, string id) => TipOn(icon, () => { KW k = Glossary.Get(id); return k != null ? new List<KW> { k } : new List<KW>(); }, false);
 
         /// <summary>Une bulle faite à la main (la règle d'un ange, par exemple).</summary>
@@ -104,9 +114,10 @@ namespace Deck.UI
                     var l = new List<KW>(Glossary.For(h.data.text ?? ""));
                     // Son coût a changé : la première bulle dit pourquoi (tampon « REFUSÉ », Étiquette…).
                     Deck.Rules.Flow.CardV m = FlowCard(h.data.instanceId);
+                    if (m != null && m.kind == "pouvoir") l.Insert(0, PowerTip);
                     if (m != null && m.baseCost >= 0 && !string.IsNullOrEmpty(m.costWhy))
                         l.Insert(0, new KW { id = "cout", name = "Coûte " + h.data.cost + " au lieu de " + m.baseCost, text = m.costWhy });
-                    if (l.Count > 4) l.RemoveAt(l.Count - 1); // quatre bulles au plus, comme ailleurs
+                    while (l.Count > 4) l.RemoveAt(l.Count - 1); // quatre bulles au plus, comme ailleurs
                     return l;
                 };
             }

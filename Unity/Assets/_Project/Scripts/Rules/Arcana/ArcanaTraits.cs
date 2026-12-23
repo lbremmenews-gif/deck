@@ -408,27 +408,33 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.Weakened, actor: h.Id, target: f.Id, amount: f.Counter, vfx: "oeil_ferme", text: f.Counter > 0 ? "Un œil de " + f.Name + " se ferme. Il en reste " + f.Counter + "." : "Le dernier œil de " + f.Name + " se ferme : frappez.");
                     return Math.Min(damage, d.TraitValue);
                 case Trait.TeteEnBas:
-                    if (f.Mode == 1)
                     {
-                        int back = damage / 2;
+                        int back = f.Mode == 1 ? damage / 2 : 0, left = RuledHit(h, f, damage);
                         if (back > 0) LoseHp(h, back, "Le Pendu, à l'envers");
-                        return damage - back;
+                        return left;
                     }
-                    return damage * 3 / 2;
-                case Trait.Phases: return f.Mode == 1 ? 0 : damage;
                 case Trait.QuatreFaces:
-                    if (f.Mode == 0) { LoseHp(h, 2, "la face du Lion"); return damage; }
-                    if (f.Mode == 2) return damage < d.TraitValue / 4 ? 0 : damage;
-                    if (f.Mode == 3) return damage * 3 / 2;
-                    return damage;
+                    if (f.Mode == 0) LoseHp(h, 2, "la face du Lion");
+                    return RuledHit(h, f, damage);
+                default: return RuledHit(h, f, damage);
+            }
+        }
+
+        /// Ce qu'il reste d'une Attaque de ce héros après la règle de l'ange, sans rien déclencher : la carte qui vise l'ange l'écrit d'avance.
+        private int RuledHit(HeroUnit h, FoeUnit f, int damage)
+        {
+            if (damage <= 0) return damage;
+            Foe d = f.Def;
+            switch (d.Trait)
+            {
+                case Trait.MilleYeux: return f.Counter > 0 ? Math.Min(damage, d.TraitValue) : damage;
+                case Trait.TeteEnBas: return f.Mode == 1 ? damage - damage / 2 : damage * 3 / 2;
+                case Trait.Phases: return f.Mode == 1 ? 0 : damage;
+                case Trait.QuatreFaces: return f.Mode == 2 && damage < d.TraitValue / 4 ? 0 : f.Mode == 3 ? damage * 3 / 2 : damage;
                 case Trait.Reflet: return f.Bound >= 0 && h.Id != f.Bound ? damage / 2 : damage;
                 case Trait.Preference: return h.Id == f.Bound && AliveHeroes.Count() > 1 ? damage / 2 : damage;
-                case Trait.Formulaire:
-                    {
-                        int need = Math.Min(d.TraitValue, HeroCount);
-                        if (f.HitBy.Count >= need) return damage;
-                        return Math.Min(damage, 2);
-                    }
+                // celui qui frappe compte parmi ceux qui ont signé
+                case Trait.Formulaire: return f.HitBy.Count + (f.HitBy.Contains(h.Id) ? 0 : 1) >= Math.Min(d.TraitValue, HeroCount) ? damage : Math.Min(damage, 2);
                 default: return damage;
             }
         }

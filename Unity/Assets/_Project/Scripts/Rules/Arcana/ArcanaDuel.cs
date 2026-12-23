@@ -88,10 +88,7 @@ namespace Deck.Rules.Arcana
             HeroUnit victim = RealOf(from, proxy);
             FoeUnit me = ShadowOf(from, attacker);
             if (victim == null || me == null || !victim.Alive) return 0;
-            // Ce que l'adversaire a posé sur l'ombre de celui qui frappe : Sapé, Affaibli (et la Force que « Le Ciel s'impatiente » lui donne).
-            v = Math.Max(0, v + me.Force - me.Sap);
-            if (me.Weak > 0) v = v * (100 - from.B.WeakPercent) / 100;
-            if (from == Solo) v = v * from.B.DuelDamagePercent / 100;
+            v = StrikeAmount(from, attacker, v);
             HeroUnit g = to.Guardian(victim);
             if (g == null || !g.Alive) g = victim;
             if (from == Solo) { _toTableNow.TryGetValue(g.Id, out int s); _toTableNow[g.Id] = s + v; } else _toRogueNow += v;
@@ -100,6 +97,17 @@ namespace Deck.Rules.Arcana
             blocked = Math.Max(0, armor - g.Armor);
             Pull(false);
             return Math.Max(0, hp - g.Hp);
+        }
+
+        /// Les dégâts d'un coup après ce que l'adversaire a posé sur l'ombre de celui qui frappe : Sapé, Affaibli (et la Force que
+        /// « Le Ciel s'impatiente » lui donne). Le même calcul écrit le chiffre sur ses cartes (ArcanaLive.cs).
+        internal int StrikeAmount(ArcanaCombat from, HeroUnit attacker, int v)
+        {
+            FoeUnit me = ShadowOf(from, attacker);
+            if (me == null) return v;
+            v = Math.Max(0, v + me.Force - me.Sap);
+            if (me.Weak > 0) v = v * (100 - from.B.WeakPercent) / 100;
+            return from == Solo ? v * from.B.DuelDamagePercent / 100 : v;
         }
 
         /// Des PV perdus sans coup (Brûlure, Piquants, saignée) : ils passent tels quels sur le vrai héros, l'Armure n'arrête rien.

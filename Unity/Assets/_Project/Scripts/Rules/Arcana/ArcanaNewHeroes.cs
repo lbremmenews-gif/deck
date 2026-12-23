@@ -41,10 +41,10 @@ namespace Deck.Rules.Arcana
             ec.UpCost = false;
             Card(c, K, PC, "bulles", "ecume", "Écume", 1, A, Aim.None, "{0} dégâts à TOUS les ennemis, +3 par bulle en l'air.", DmgS(4, Scale.Bubbles, 3, Suit.Epee, Sel.AllEnemies));
             Card(c, K, PC, "bulles", "chapelet", "Chapelet de Bulles", 2, P, Aim.None, "Souffle 3 bulles de {0}, chacune sur un ange au hasard.", Bub(7, 0, 3, Sel.RandomEnemy));
-            Power(c, K, R, "bulles", "gros_poumons", "Gros Poumons", 1, "Chacune de tes bulles vaut {p} de plus.", PassiveKind.BubbleGrow, 3);
+            Power(c, K, R, "bulles", "gros_poumons", "Gros Poumons", 1, "Chacune de tes bulles vaut {p} de plus pendant tout le combat.", PassiveKind.BubbleGrow, 3);
             Card(c, K, R, "bulles", "bulle_geante", "Bulle Géante", 2, P, Aim.None, "Souffle une bulle de {0} : elle éclatera sur TOUS les anges.", Bub(15, 2));
             Power(c, K, L, "bulles", "maree_montante", "Marée Montante", 2, "Au début de ton tour, souffle une bulle de {p} sur un ange au hasard.", PassiveKind.TurnBubble, 8);
-            Power(c, K, MY, "bulles", "l_etoile", "XVII · L'Étoile", 3, "Tes bulles éclatent deux fois.", PassiveKind.BubbleTwice, 1, true);
+            Power(c, K, MY, "bulles", "l_etoile", "XVII · L'Étoile", 3, "Pendant tout le combat, tes bulles éclatent deux fois.", PassiveKind.BubbleTwice, 1, true);
 
             // --- Glissant : le prochain coup d'ange est esquivé, quel que soit sa force. Il ne tombe pas à la fin du tour ---
             Card(c, K, C1, "glisse", "glissade", "Glissade", 1, P, Aim.None, "Glissant 1. Pioche {1}.", Slip(1), Draw(1));
@@ -110,7 +110,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, PC, "proie", "dechiqueter", "Déchiqueter", 2, A, Aim.Enemy, "{0} dégâts. Mords la cible 2 fois.", Dmg(8), Chomp(2).NoUpped());
             Card(c, K, R, "meute", "ronger_son_frein", "Ronger son Frein", 1, P, Aim.None, "{0} Armure. +{1} Croc pour ce combat.", Arm(6), Fang(1));
             Card(c, K, R, "meute", "sus", "Sus !", 2, A, Aim.Enemy, "Mords la cible {0} fois.", Chomp(4));
-            Power(c, K, L, "meute", "cerbere", "Cerbère", 3, "Tes morsures touchent TOUS les anges.", PassiveKind.BiteAll, 1, true);
+            Power(c, K, L, "meute", "cerbere", "Cerbère", 3, "Tes morsures touchent TOUS les anges pendant tout le combat.", PassiveKind.BiteAll, 1, true);
             Power(c, K, MY, "meute", "la_force", "XI · La Force", 3, "Chaque fois que tu mords, tu mords deux fois.", PassiveKind.BiteTwice, 1, true);
 
             // --- La Traque : une Proie à la fois, sur laquelle tout fait plus mal ---
@@ -119,7 +119,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "proie", "sur_la_piste", "Sur la Piste", 1, A, Aim.Enemy, "{0} dégâts. La cible devient ta Proie.", Dmg(7), Prey());
             Card(c, K, PC, "proie", "ne_lache_rien", "Ne Lâche Rien", 1, A, Aim.None, "Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.", Chomp(2, 1));
             Card(c, K, PC, "proie", "aboiement", "Aboiement", 1, P, Aim.Enemy, "La cible devient ta Proie. Elle perd {1} Force ce tour.", Prey(), F(Op.Sap, 5));
-            Power(c, K, R, "proie", "chien_d_arret", "Chien d'Arrêt", 1, "Tes alliés aussi font +{p} dégâts à ta Proie.", PassiveKind.PreyShare, 3).Accord = true;
+            Power(c, K, R, "proie", "chien_d_arret", "Chien d'Arrêt", 1, "Pendant tout le combat, tes alliés aussi font +{p} dégâts à ta Proie.", PassiveKind.PreyShare, 3).Accord = true;
             Card(c, K, R, "proie", "hallali", "L'Hallali", 2, A, Aim.Enemy, "{0} dégâts. Mords la cible une fois par Marque différente qu'elle porte.", Dmg(12), new Fx { Op = Op.DogBite, Amount = 0, Scale = Scale.SuitsOnTarget, Per = 1, NoUp = true }).Accord = true;
             Power(c, K, L, "proie", "gout_du_sang", "Le Goût du Sang", 2, "Tu fais {p} dégâts de plus à ta Proie. Quand elle tombe, l'ange le plus blessé la remplace.", PassiveKind.PreyMore, 4);
 
