@@ -10,13 +10,6 @@
    "y": 730,
    "w": 300,
    "h": 220,
-   "carte": "scene_terre_plate_petition_plate",
-   "kx": -2.1,
-   "ky": -40.2,
-   "kw": 317.1,
-   "kh": 232.6,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 745,
    "w": 260,
    "h": 210,
-   "carte": "scene_terre_plate_petition_ronde",
-   "kx": 13.7,
-   "ky": -28.8,
-   "kw": 356.7,
-   "kh": 288.1,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -304,5 +290,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

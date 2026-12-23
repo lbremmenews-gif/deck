@@ -13,30 +13,28 @@ Maquettes : `/mnt/project-files/evenements/les-19-lieux.png` (planche), `maquett
 | **objets** : le texte sur l'enseigne du haut, les réponses en grandes cartes au centre (depuis le 22 décembre, voir plus bas) | balance (deux plateaux), arc (un morceau / le pied de l'arc), champ (le manteau, le nid, le chapeau = bulletin en plus du possédé), offrande (le tronc / le manteau à l'enveloppe), pari (le ticket / la porte du combat), archives (le tiroir aux dossiers / les tiroirs du bas), casiers (le casier à enveloppe / le casier à malle), gamelle (le distributeur « Prenez un numéro » / la gamelle), onction (la fiole de gauche / la fiole de droite) |
 | **heros** : vote où l'on désigne un joueur ; titre sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs entrent dans le lieu, la chose de l'événement est dessinée à gauche (x 40 à 470) | marteau, guichet, trou, garde, reliquaire, couronnement, serrure, enlevement, fez, fouille |
 
-## Les choix au centre, en cartes de tarot (22 décembre)
+## Les choix à côté du décor (23 décembre)
 
-Demandes de Loïc, 22 décembre 2026 : « mettre les choix des events au milieu de l'écran pas en bas en petit », puis, devant la première version
-(des morceaux de décor recadrés sous une enseigne pleine de texte) : « c vraiment pas beau ». Cette partie l'emporte sur ce qui est écrit plus bas.
+Demandes de Loïc : le 22 décembre, « mettre les choix des events au milieu de l'écran pas en bas en petit » ; devant de grandes cartes au centre
+faites de morceaux de décor, « c vraiment pas beau » ; puis le 23, « c dommage on ne voit plus les décors depuis que tu a mis les choix en gros,
+je n'aime pas ça ». Cette partie l'emporte sur ce qui est écrit plus bas.
 
-- **La règle** : une chose à choisir se montre entière, posée sur une lame de tarot, jamais découpée dans le décor. Un joueur à choisir se montre
-  par la carte de son héros. Un texte ne se dit qu'une fois, et pas de pavé.
-- **Le lieu** reste derrière, dans la pénombre. Elle est peinte dans le décor des lieux **objets** (`_penombre`) ; les pièces qui bougent la prennent
-  dans Unity (`SceneDusk`). La feuille claire des PV des autres se pose par-dessus (`fiche` dans le JSON, `Ui/scene_fiche_pv`).
-- **En haut** : le titre sur un ruban rouge (960, 121), le récit dessous (y 178, 860 de large).
-- **Au milieu** (centre y 541) : une lame de 380 × 490 par réponse, écart 44, réduites ensemble au-delà de quatre. Fond bleu, rouge, vert ou ocre
-  (`scene_lame_<teinte>`), « nuit » pour le bulletin en plus du possédé, qui est la dernière et que lui seul voit.
-- **Avec des héros** (Péage, Sacre, Bras droit) : leurs cartes animées forment un groupe, avec un titre et une phrase au-dessus entre deux filets
-  d'or (`PlaceGroup`) ; les autres réponses se tiennent à côté, à 86 %.
-- **En bas** : la règle sans la phrase qui dit comment on vote (y 828, coupée à une fin de phrase), le ruban du vocal (960, 902), une ligne qui dit
-  si le vote est secret, les bulletins (y 996), le bouton du possédé (400, 902).
-- **Après mon vote** : liseré d'or, tampon « TON CHOIX », les autres cartes s'assombrissent. À patte levée, les signes des votants sont en haut.
-- **Outil** (`scenekit.js`) : mesures dans `LAME` et `HEROS`, les mêmes que `ChoiceSlots` (CombatScreen.Scenes.cs) : changer les deux ensemble.
-  Dans une scène, une réponse peut avoir `teinte`, `tourne` et `carte_<nom>` (un dessin fait pour la carte, quand la chose se voit mal seule).
-  JSON : `carte` (l'image), `kx, ky, kw, kh` (place dans le champ de couleur), `tourne` (degrés). `VOTE=1` devant la commande : maquettes après le vote.
-- **Comptes rendus** : le Christ et les lieux de la carte gardent leur feuille à droite, sur un second décor clair (`decorInfo`, `scene_<id>_info.jpg`).
+- **La règle** : le décor est la vedette. Il est en pleine lumière et rien ne couvre ses choses. Les choix sont lisibles, à mi-hauteur, jamais en
+  bas ni en grand au milieu. Une chose ne se montre qu'une fois : dans le lieu.
+- **Le lieu** : tout ce qui compte se dessine à gauche de x 940. Les choses à choisir y sont, sans étiquette ; pour un joueur (Péage, Sacre, Bras
+  droit), le signe de son héros est posé dessus. Plus de feuille sous les PV des autres : le voile du jeu (`OthersVeil`) suffit.
+- **La colonne** (milieu x 1250, 580 de large, centrée en hauteur entre y 74 et 1010) : ruban du titre, récit, une plaque par réponse (140 de
+  haut), la règle avec les bulletins, le ruban du vocal, le bouton du possédé. `S.colonne(x)` la déplace si elle couvre quelque chose (l'Arc : 1340).
+- **Plaque** : un numéro sur un soleil (bleu, rouge, vert, ocre dans l'ordre ; « nuit » et « +1 » pour le bulletin du possédé), le nom, une phrase.
+- **Avec des héros** : une plaque commune porte leurs cartes animées (`PlaceGroup` : titre et phrase) ; les autres réponses ont des plaques de 104.
+- **Survol** : la plaque et sa chose se soulèvent et la chose s'éclaire ; les deux se cliquent. **Après mon vote** : liseré d'or, « TON CHOIX ».
+- **La règle affichée** perd la phrase qui dit comment on vote et celles déjà écrites mot pour mot sur une plaque (`ShortRule`).
+- **Outil** (`scenekit.js`) : mesures dans `COL`, les mêmes que `PlanColumn` (CombatScreen.Scenes.cs) : changer les deux ensemble. Papiers partagés :
+  `Ui/scene_plaque_*`, `scene_billet_recit_1` et `_2`, `scene_billet_regle_0` à `_4` (nombre de lignes). `VOTE=1` devant la commande : après le vote.
+- **Comptes rendus** : le Christ et les lieux de la carte gardent leur feuille à droite, sur un second décor (`decorInfo`, `scene_<id>_info.jpg`).
 - **Les Backrooms** : la feuille en haut, les trois portes au centre (x 620, 960, 1300), les consignes de micro à droite.
 - **Vérifier sans le PC** : `bash Docs/outils/verif-unity/verif.sh` relit tous les scripts Unity avec un vrai compilateur et de faux TextMeshPro.
-- Test au clic (lots L, R et Y) : chaque réponse a son image, elle est à mi-hauteur et la rangée est centrée.
+- Test au clic (lots L, R et Y) : les réponses sont l'une sous l'autre, à mi-hauteur, et leurs choses hors de la colonne.
 
 ## Les règles nouvelles des événements plats (10 déc. au soir)
 

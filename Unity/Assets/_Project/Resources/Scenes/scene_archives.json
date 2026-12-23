@@ -10,13 +10,6 @@
    "y": 390,
    "w": 470,
    "h": 200,
-   "carte": "scene_archives_tiroir",
-   "kx": 1.9,
-   "ky": 2.6,
-   "kw": 299.8,
-   "kh": 127.6,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 885,
    "w": 440,
    "h": 230,
-   "carte": "scene_archives_tiroirs_bas",
-   "kx": 0,
-   "ky": 4.7,
-   "kw": 296,
-   "kh": 154.7,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -291,5 +277,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

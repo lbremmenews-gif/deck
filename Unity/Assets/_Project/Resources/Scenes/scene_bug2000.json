@@ -10,13 +10,6 @@
    "y": 610,
    "w": 170,
    "h": 180,
-   "carte": "scene_bug2000_reveil",
-   "kx": -1.3,
-   "ky": -2.5,
-   "kw": 216.5,
-   "kh": 229.3,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 1.5,
    "bobT": 0.5,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 845,
    "w": 300,
    "h": 110,
-   "carte": "scene_bug2000_multiprise",
-   "kx": -6.2,
-   "ky": 7.2,
-   "kw": 308.3,
-   "kh": 113.1,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -48,13 +34,6 @@
    "y": 386,
    "w": 110,
    "h": 140,
-   "carte": "scene_bug2000_ephemeride",
-   "kx": -4.9,
-   "ky": 0,
-   "kw": 178.3,
-   "kh": 227,
-   "tourne": 0,
-   "teinte": "nuit",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -222,5 +201,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

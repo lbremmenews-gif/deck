@@ -119,8 +119,7 @@ namespace Deck.UI
                 var back = _noticeLayer.GetChild(_noticeLayer.childCount - 1).GetComponent<RawImage>();
                 if (back != null) back.uvRect = new Rect(0f, 0.34f, 0.43f, 0.43f);
                 Image dark = Img(_noticeLayer, "__aucun", "Pénombre"); dark.sprite = null;
-                // un lieu sans second décor est déjà peint dans la pénombre du vote : le voile se fait plus léger
-                dark.color = new Color(0.07f, 0.05f, 0.09f, string.IsNullOrEmpty(s.decorInfo) && s.layout == "objets" ? 0.78f : 0.92f);
+                dark.color = new Color(0.07f, 0.05f, 0.09f, 0.92f);
                 PlaceTL(dark.rectTransform, 0, 0, StageW, StageH);
             }
             Image glow = Img(_noticeLayer, "scene_halo_or", "Lueur");

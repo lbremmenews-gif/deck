@@ -568,6 +568,11 @@ namespace Deck.Rules.Arcana
             if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
             // La mention ne s'écrit plus qu'en un mot, expliqué dans sa bulle (FlowGlossary) : le texte des cartes se met à la taille de sa
             // case, et une mention entière la remplissait jusqu'à l'œil du bas (vu sur le PC le 13 décembre avec « Marquée » sur Aile Repliée).
+            // Bûcher des Vanités, en combat : son coût de départ et le compte de la table (Loïc, 23 décembre : « semble bugué »). La pastille montre
+            // déjà le coût du moment : « 1 de moins » à côté de ce chiffre laissait croire à une remise de plus.
+            if (k != null && h != null && c.Def.CostRule == CostRule.PerExhaustAnyone)
+                s = s.Replace("Coûte 1 de moins par carte Muée par la table ce combat.",
+                    "Coûte " + ArcanaCombat.PrintedCost(c) + ", moins 1 par carte Muée par la table ce combat (" + k.ExhaustedByAnyone + " pour l'instant).");
             // Carapace Tranchante, en combat : le nombre d'Entailles qu'elle va poser tout de suite, l'Armure de la carte comprise (22 décembre,
             // bêta-testeur : « il est censé mettre une Entaille chaque 5 Armure mais il ne met pas » ; on la lisait comme un effet qui dure).
             if (k != null && h != null)

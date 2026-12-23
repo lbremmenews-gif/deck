@@ -10,13 +10,6 @@
    "y": 750,
    "w": 340,
    "h": 220,
-   "carte": "scene_illuminati_parchemin",
-   "kx": 0,
-   "ky": 0,
-   "kw": 326.8,
-   "kh": 211.4,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 705,
    "w": 300,
    "h": 290,
-   "carte": "scene_illuminati_sortie",
-   "kx": 0,
-   "ky": -7,
-   "kw": 232.6,
-   "kh": 224.9,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -156,5 +142,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }
