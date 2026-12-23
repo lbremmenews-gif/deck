@@ -375,7 +375,7 @@ namespace Deck.Rules.Arcana
                 }
                 foreach (CardInst c in h.Hand.ToList())
                 {
-                    if (c.Def.Kind == CardKind.Malediction && c.Def.Exhaust) { h.Hand.Remove(c); h.Exhausted.Add(c); continue; }
+                    if (c.Def.Kind == CardKind.Malediction && c.Def.Exhaust) { h.Hand.Remove(c); h.Exhausted.Add(c); ExhaustedByAnyone++; continue; }
                     if (keepAll || c.Retains) continue;
                     h.Hand.Remove(c);
                     h.Discard.Add(c);
