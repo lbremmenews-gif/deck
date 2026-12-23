@@ -103,6 +103,19 @@ namespace Deck.Rules.Tests
             Assert.Null(k.ViewFor(toad).Boss);
         }
 
+        /// Loïc, 23 décembre : « Melchisédech est trop faible ». Affaiblir les anges (FoeHpPercent) l'avait affaibli aussi : plus maintenant.
+        [Fact]
+        public void Regler_la_vie_des_anges_ne_change_pas_celle_de_Melchisedech()
+        {
+            ArcanaCatalog cat = ArcanaContent.Build();
+            var bl = new BossLoadout { Player = 0 };
+            int before = ArcanaCombat.FinalBossHp(cat.Balance, 3, bl);
+            cat.Balance.FoeHpPercent = 20;
+            Assert.Equal(before, ArcanaCombat.FinalBossHp(cat.Balance, 3, bl));
+            cat.Balance.FinalHpPercent *= 2;
+            Assert.True(ArcanaCombat.FinalBossHp(cat.Balance, 3, bl) > before);
+        }
+
         [Fact]
         public void A_la_moitie_de_ses_PV_les_roues_du_Trone_tournent()
         {

@@ -480,6 +480,10 @@ namespace Deck.Rules.Arcana
         /// assez fort, il faut que ce soit un vrai challenge ») : ses coups passent de 38 à 48 %, avec les cartes d'hôte (ArcanaHost.cs).
         /// Robots : la table qui l'atteint le bat 57 fois sur 100 avec les quatre héros de départ (78 avant), voir Docs/COMBAT.md section 16.
         public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 48, AwakeFinalDamageStep = 5;
+        /// Melchisédech compte au moins ce nombre de crans d'Éveil (8 : comme au 24e pas), même si la table arrive plus vite (Loïc,
+        /// 23 décembre : « trop faible »). Sans plancher, une table au 15e pas trouvait un boss à 88 % de PV et 73 % de coups, au lieu de
+        /// 112 et 88 % ; les étages réduits du 22 décembre y mènent un peu plus vite.
+        public int AwakeFinalMin = 8;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -629,6 +633,11 @@ namespace Deck.Rules.Arcana
         /// Coups du combat final (Melchisédech, son escorte, la Révélation), en %, à la place de FoeDamagePercent. Loïc, 19 décembre,
         /// vingt minutes après le doublement : « Melchisédech est bien comme il est » : le combat final garde les coups d'avant.
         public int FinalDamagePercent = 100;
+        /// PV de Melchisédech au combat final, en %, à la place de FoeHpPercent (il le suivait jusqu'au 23 décembre). Loïc, 23 décembre :
+        /// « Melchisédech est trop faible, il faut vraiment le buff ». Le 22, les anges étaient passés de 87 à 71 % de PV et l'avaient
+        /// affaibli avec eux. Il remonte à 80, et régler les anges ne le touche plus. Robots (ANGES_COUPS=45, 293 combats finaux), la table le
+        /// bat : 44 % avant ; 16 % avec 4 énergies et 6 cartes seules ; avec le plancher AwakeFinalMin en plus : à 71 = 12 %, à 80 = 9 %, à 87 = 6 %.
+        public int FinalHpPercent = 80;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat
@@ -662,8 +671,10 @@ namespace Deck.Rules.Arcana
         /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
         public int FinalHp = 900;
         public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
-        public int BossEnergy = 3;
-        public int BossHand = 5;
+        /// 4 énergies et 6 cartes depuis le 23 décembre (3 et 5 avant) : Loïc, « il faut vraiment le buff ». Seul contre trois, il pose une
+        /// carte de plus par tour. C'est ce qui pèse le plus chez les robots, et le combat ne s'allonge pas (Docs/COMBAT.md section 16).
+        public int BossEnergy = 4;
+        public int BossHand = 6;
         /// Cartes que Melchisédech peut poser face cachée par tour. 0 depuis le 18 décembre (Loïc, en le jouant : « ça me propose
         /// encore de cacher mes cartes, je veux pas de ça ») : tout ce qu'il pose se voit.
         public int BossHiddenPerTurn = 0;
