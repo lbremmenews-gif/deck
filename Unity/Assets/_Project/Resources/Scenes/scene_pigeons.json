@@ -10,13 +10,6 @@
    "y": 820,
    "w": 280,
    "h": 160,
-   "carte": "scene_pigeons_graines",
-   "kx": 17.1,
-   "ky": 0,
-   "kw": 398.5,
-   "kh": 227.7,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 825,
    "w": 260,
    "h": 170,
-   "carte": "scene_pigeons_prise",
-   "kx": 6,
-   "ky": 7.6,
-   "kw": 392.7,
-   "kh": 256.7,
-   "tourne": 0,
-   "teinte": "rouge",
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -97,5 +83,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }

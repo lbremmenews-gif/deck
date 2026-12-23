@@ -10,13 +10,6 @@
    "y": 645,
    "w": 220,
    "h": 170,
-   "carte": "scene_pilule_main_rouge",
-   "kx": 5.6,
-   "ky": -46.1,
-   "kw": 307.2,
-   "kh": 237.4,
-   "tourne": 0,
-   "teinte": "bleu",
    "bob": 5,
    "bobT": 3.6,
    "phase": 0,
@@ -29,13 +22,6 @@
    "y": 645,
    "w": 220,
    "h": 170,
-   "carte": "scene_pilule_main_bleue",
-   "kx": -5.6,
-   "ky": -46.1,
-   "kw": 307.2,
-   "kh": 237.4,
-   "tourne": 0,
-   "teinte": "ocre",
    "bob": 5,
    "bobT": 3.6,
    "phase": 1.8,
@@ -223,5 +209,5 @@
    "devant": false
   }
  ],
- "fiche": true
+ "colonne": 1250
 }
