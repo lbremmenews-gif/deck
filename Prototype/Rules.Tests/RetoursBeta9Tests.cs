@@ -453,5 +453,44 @@ namespace Deck.Rules.Tests
             Assert.Equal(burned ? 0 : 2, b.Marks[(int)Suit.Denier]);
             Assert.Equal(burned ? 0 : 1, k.Log.Skip(log).Count(e => e.Vfx == "saut"));
         }
+
+        // ---------------------------------------------------------------- Loïc, 23 décembre : « bûcher des vanités semble bugué »
+
+        /// Le coût suit toutes les cartes Muées, celles des alliés comprises ; la carte écrit le compte, et frappe tous les anges de 40.
+        [Fact]
+        public void Bucher_des_Vanites_ecrit_son_compte_et_coute_ce_qu_il_dit()
+        {
+            ArcanaCombat k = Fight();
+            HeroUnit h = k.Hero(3), rat = k.Hero(1);
+            foreach (FoeUnit f in k.Foes) f.Hp = f.MaxHp = 300;
+            int i = Give(k, 3, "bucher");
+            Assert.Contains("Coûte 9, moins 1 par carte Muée par la table ce combat (0 pour l'instant).", k.ViewFor(3).Heroes[3].Hand[i].Text);
+            for (int n = 0; n < 6; n++) k.ExhaustCard(n < 3 ? rat : h, new CardInst { Def = Cat.Cards["babiole"], Token = true });
+            CardView v = k.ViewFor(3).Heroes[3].Hand[i];
+            Assert.Equal(3, v.Cost);
+            Assert.Contains("(6 pour l'instant)", v.Text);
+            h.Energy = 3;
+            Assert.True(v.Playable);
+            Assert.True(k.Play(3, i));
+            Assert.Equal(0, h.Energy);
+            Assert.All(k.Foes, f => Assert.Equal(260, f.Hp));
+        }
+
+        /// Deux Mues n'étaient pas comptées : une Malédiction qui disparaît en fin de tour, et celles que « Prendre sur soi » retire à un allié.
+        [Fact]
+        public void Les_Maledictions_Muees_comptent_pour_le_Bucher()
+        {
+            ArcanaCombat k = Fight();
+            HeroUnit rat = k.Hero(1);
+            rat.Hand.Add(new CardInst { Def = Cat.Cards["stigmate"] });
+            int before = k.ExhaustedByAnyone;
+            Assert.True(k.Play(2, Give(k, 2, "prendre_sur_soi"), 1));
+            Assert.Equal(before + 1, k.ExhaustedByAnyone);
+            rat.Hand.Clear(); rat.Hand.Add(new CardInst { Def = Cat.Cards["parasite"] });
+            before = k.ExhaustedByAnyone;
+            for (int p = 0; p < 4; p++) k.EndTurn(p);
+            Assert.Contains(rat.Exhausted, c => c.Def.Id == "parasite");
+            Assert.Equal(before + 1, k.ExhaustedByAnyone);
+        }
     }
 }

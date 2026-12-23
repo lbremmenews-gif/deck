@@ -362,7 +362,7 @@ namespace Deck.Rules.Arcana
                     if (th == null) break;
                     foreach (CardInst p in th.Hand.Where(q => q.Def.Kind == CardKind.Malediction).ToList())
                     {
-                        th.Hand.Remove(p); th.Exhausted.Add(p); counted++;
+                        th.Hand.Remove(p); th.Exhausted.Add(p); ExhaustedByAnyone++; counted++;
                         Emit(AEvent.Exhausted, actor: h.Id, target: th.Id, card: p.Def.Id, vfx: "mue", text: h.Name + " prend sur lui : " + p.Def.Name + " quitte la main de " + th.Name + ".");
                     }
                     break;
