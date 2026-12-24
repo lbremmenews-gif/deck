@@ -132,6 +132,18 @@ namespace Deck.UI
         /// <summary>Pour le test : les cartes d'anges à l'écran (vivants, et ceux qui finissent de tomber).</summary>
         public int DebugAngelsOnScreen { get { int n = 0; foreach (Transform layer in new Transform[] { _units, _focusLayer }) if (layer != null) foreach (Transform c in layer) if (c.gameObject.activeSelf && c.name.StartsWith("Ange ")) n++; return n; } }
         public int DebugDyingCount => _dying.Count;
+
+        /// <summary>Pour l'essai, qui saute des combats entiers : tout ce qui est encore programmé se fait d'un coup, puis les anges qui tombent et les
+        /// effets quittent l'écran (revue 46 : les combats d'avant se jouaient encore sur les captures).</summary>
+        public void DebugCalm()
+        {
+            float now = Now;
+            for (int i = 0; i < 2000 && _timeline.Count > 0; i++) { Timed t = _timeline[0]; _timeline.RemoveAt(0); t.act(); }
+            _animEnd = now; _lastHitAt = now; _strikesUntil = now; _foeFree = now;
+            foreach (UnitW uw in _dying) if (uw != null && uw.root != null) DestroyNow(uw.root.gameObject);
+            _dying.Clear();
+            foreach (Fx f in _fxList) if (f.life > 0f) f.life = 0.01f; // chaque effet finit à sa prochaine image, comme d'habitude (matières rendues)
+        }
         /// <summary>Pour le test : anges tombés en plein combat (pas au dernier coup).</summary>
         public int DebugFellMidFight;
         /// <summary>Pour le test : un ange tombé avant le dernier coup de son lot (il n'attend pas les autres), et la dernière chute.</summary>
