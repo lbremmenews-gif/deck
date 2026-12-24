@@ -40,6 +40,8 @@ namespace Deck.Rules.Flow
         public int PassagerGold = 25, PassagerHurt = 6;
         // Le Casse-Tête : quatre salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
         public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
+        // Au Coin du Bois : assez de film, la Maîtresse donne une mention à la carte la plus chère de chacun (Vive : 1 de moins) ; la moitié, des pièces ; sinon des lignes à copier.
+        public int BoisGold = 25, BoisHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -136,11 +138,15 @@ namespace Deck.Rules.Flow
             { "cube", new LiveText { Title = "Le Casse-Tête",
                 Rule = "Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.",
                 Hand = "Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.",
-                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti." } }
+                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti." } },
+            { "bois", new LiveText { Title = "Au Coin du Bois",
+                Rule = "Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.",
+                Hand = "Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.",
+                Whisper = "Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -160,6 +166,7 @@ namespace Deck.Rules.Flow
                 case "seau": return "La meilleure carte de chacun commence en main.";
                 case "passager": return "Une carte de chacun ne quitte plus sa main.";
                 case "cube": return "Le plan des alentours, et " + LiveK.CubeWin + " pièces chacun.";
+                case "bois": return "Ta carte la plus chère coûte 1 de moins.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -225,6 +232,7 @@ namespace Deck.Rules.Flow
             else if (id == "seau") SeauEnd(r, lines, tiles);
             else if (id == "passager") PassagerEnd(r, lines, tiles);
             else if (id == "cube") CubeEnd(r, lines, tiles);
+            else if (id == "bois") BoisEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -694,6 +702,51 @@ namespace Deck.Rules.Flow
                 tiles.Add(PictureTile("mini_cube_jouet_1", "La boîte", rooms, "Quelqu'un la remélange."));
                 tiles.Add(PictureTile("mini_cube_botte", "Pour chacun", "-" + LiveK.CubeHurt + " PV", "Et une botte dans la figure."));
             }
+        }
+
+        private void BoisEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string film = r.N + (r.N > 1 ? " secondes filmées" : " seconde filmée");
+            if (r.Level == 2)
+            {
+                lines.Add("Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.");
+                tiles.Add(PictureTile("mini_bois_punie", "La Maîtresse", "Au coin", "Elle n'aime pas du tout son profil."));
+                Mention quick = Cat.Mentions["vive"];
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst dear = DearCard(i, quick);
+                    if (dear == null) { Run.Party[i].Gold += LiveK.BoisGold; lines.Add(NameOf(i) + " n'a pas de carte chère. À la place : " + LiveK.BoisGold + " pièces."); continue; }
+                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(dear), quick.Id);
+                    lines.Add(NameOf(i) + " : « " + dear.Def.Name + " » coûte 1 de moins, pour toujours.");
+                    tiles.Add(new TileV { kind = "carte", id = dear.Def.Id, player = i, tag = NameOf(i), big = dear.Def.Name, text = "Mention « Vive » : elle coûte 1 de moins." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.BoisGold);
+                lines.Add("Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : " + LiveK.BoisGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_bois_cassette", "Le film", film, "On y voit surtout des arbres, et un nez."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.BoisGold + " pièces", "Contre dix bons points."));
+            }
+            else
+            {
+                LiveHurt(LiveK.BoisHurt);
+                lines.Add("Toute la classe est punie : cent lignes à copier. Chacun perd " + LiveK.BoisHurt + " PV, surtout au poignet.");
+                tiles.Add(PictureTile("mini_bois_cassette", "Le film", film, "On y voit surtout des arbres, et un nez."));
+                tiles.Add(PictureTile("mini_bois_regle", "Pour chacun", "-" + LiveK.BoisHurt + " PV", "Cent lignes à copier, sans rature."));
+            }
+            // le bonnet d'âne : qui y est allé le plus souvent
+            int Times(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Times).First();
+            if (Times(worst) > 0) tiles.Add(PictureTile("mini_bois_bonnet", "Le bonnet d'âne", NameOf(worst), Times(worst) == 1 ? "Une fois au coin." : Times(worst) + " fois au coin."));
+        }
+
+        /// La carte la plus chère d'un joueur qui peut recevoir cette mention ; entre les égales, la meilleure.
+        private CardInst DearCard(int seat, Mention m)
+        {
+            bool Fits(CardInst c) => c.Mention == null && ArcanaRun.MentionFits(c.Def, m) && ArcanaCombat.PrintedCost(c) >= 2;
+            int top = Run.Party[seat].Deck.Where(Fits).Select(ArcanaCombat.PrintedCost).DefaultIfEmpty(0).Max();
+            for (int cost = top; cost >= 2; cost--) { CardInst c = BestCard(seat, k => Fits(k) && ArcanaCombat.PrintedCost(k) == cost); if (c != null) return c; }
+            return null;
         }
 
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.
