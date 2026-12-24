@@ -236,9 +236,11 @@ namespace Deck.UI
                 t.textWrappingMode = TextWrappingModes.Normal;
                 return t;
             }
-            TextMeshProUGUI a = string.IsNullOrEmpty(story) ? null : Line(story, true), b = string.IsNullOrEmpty(rule) ? null : Line(rule, false);
+            // un récit sans règle à part dit lui-même ce qui va se passer : en noir, droit et plus grand (en gris italique, il se lisait mal ; revue 46)
+            bool alone = string.IsNullOrEmpty(rule);
+            TextMeshProUGUI a = string.IsNullOrEmpty(story) ? null : Line(story, !alone), b = string.IsNullOrEmpty(rule) ? null : Line(rule, false);
             float ha = 0f, hb = 0f;
-            for (int size = 22; size >= 14; size--)
+            for (int size = alone ? 28 : 22; size >= 14; size--)
             {
                 if (a != null) { a.fontSize = size - 2; ha = a.Measure(a.text, w, 0f).y; }
                 if (b != null) { b.fontSize = size; hb = b.Measure(b.text, w, 0f).y; }
