@@ -1314,7 +1314,14 @@ namespace Deck.UI
                     Debug.Log("[TITRE] onglet " + tab + " : " + _collection.DebugCollectionCards + " éléments");
                     // l'en-tête de chaque héros (son pouvoir de départ y est écrit, comme au choix des héros)
                     if (tab == 1 || tab == 2 || tab == 11 || tab == 12) yield return Shot(Path.Combine(dir, "unity_collection_heros_" + tab + ".png"));
-                    if (tab == 7) yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
+                    if (tab == 7)
+                    {
+                        // sur leurs étagères (24 décembre) ; tout en bas, la relique sous son drap et la niche du trophée
+                        yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
+                        _collection.DebugCollectionWheel(100000f); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot(Path.Combine(dir, "unity_collection_reliques_bas.png"));
+                    }
+                    if (tab == 8) yield return Shot(Path.Combine(dir, "unity_collection_fioles.png"));
                     // le Lexique en imagier (24 décembre) : un chapitre à la fois, chaque mot a sa vignette et sa phrase tient
                     if (tab == 10)
                         for (int k = 0; k < _collection.DebugLexiconCount; k++)

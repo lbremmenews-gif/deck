@@ -185,7 +185,7 @@ namespace Deck.UI
                 case 0: h = DrawHowTo(_colContent); break;
                 case 1: case 2: case 3: case 4: case 11: case 12: h = DrawClassCards(_colContent, _codex.classes.FirstOrDefault(c => c.id == ColClass[_colTab])); break;
                 case 5: h = DrawCardGroups(_colContent, _codex.neutral, 20f, "Cartes que tout le monde peut trouver, et les malédictions."); break;
-                case 6: h = DrawCardGroups(_colContent, _codex.boss, 20f, "Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main."); break;
+                case 6: h = DrawBossCards(_colContent); break;
                 case 7:
                     // les reliques des coffres en grille ; les trophées à part, tout en bas (ils ne sortent d'aucun coffre)
                     // Les Pages du Livre : les reliques d'une page fermée viennent à la fin, sans dessin ni nom, avec le numéro de leur page
@@ -356,19 +356,8 @@ namespace Deck.UI
             }
         }
 
-        private float DrawClassCards(RectTransform c, F.CodexClassV cls)
-        {
-            if (cls == null) return 100f;
-            TextMeshProUGUI head = Txt(c, "<b>" + cls.name + "</b>  ·  <b>" + cls.maxHp + " PV</b>  ·  <b>" + cls.mechanic + "</b>   <i>" + cls.innateName + " : " + cls.innateText + "</i>",
-                26, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(head.rectTransform, 76, 4, 1768, 40);
-            head.enableAutoSizing = true; head.fontSizeMin = 15; head.fontSizeMax = 26;
-            float y = DrawCardGroups(c, cls.cards, 56f, null, cls);
-            return y;
-        }
-
         /// <summary>Les cartes rangées par rareté (un petit titre, le nombre, un trait) ; 8 par rangée.</summary>
-        private float DrawCardGroups(RectTransform c, List<F.CardV> cards, float y, string intro, F.CodexClassV cls = null)
+        private float DrawCardGroups(RectTransform c, List<F.CardV> cards, float y, string intro, string skip = null)
         {
             if (!string.IsNullOrEmpty(intro))
             {
@@ -379,7 +368,7 @@ namespace Deck.UI
             }
             const float w = 190f, sx = 218f;
             float h = w * 1.5625f;
-            foreach (var g in cards.GroupBy(k => k.rarity))
+            foreach (var g in cards.Where(k => k.rarity != skip).GroupBy(k => k.rarity))
             {
                 var list = g.ToList();
                 TextMeshProUGUI gt = Txt(c, "<b>" + RarityTitle(g.Key, list.Count) + "</b>   <i><color=#6f6559>" + list.Count + (list.Count > 1 ? " cartes" : " carte") + "</color></i>", 25, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
@@ -392,7 +381,6 @@ namespace Deck.UI
                     float cx = 76f + w * 0.5f + (i % 8) * sx, cy = y + h * 0.5f + (i / 8) * (h + 28f);
                     ColCard(c, list[i], cx, cy, w);
                 }
-                if (cls != null && g.Key == "depart") MechanicNote(c, cls, 76f + Mathf.Min(8, list.Count) * sx + 40f, y);
                 y += Mathf.CeilToInt(list.Count / 8f) * (h + 28f) + 26f;
             }
             return y;
@@ -411,14 +399,14 @@ namespace Deck.UI
             // Les Pages du Livre (20 décembre) : une carte d'une page que ce joueur n'a pas encore ouverte se montre fermée, avec son numéro
             if (card.page > Profile.Pages)
             {
-                Image veil = Img(face, null, "Page fermée"); veil.color = UiKit.Hex(0x2a2622); veil.raycastTarget = false;
+                Image veil = Img(face, "carte_fermee", "Page fermée"); veil.raycastTarget = false; // l'œil du Livre, fermé (24 décembre ; avant, un rectangle noir)
                 UiKit.Stretch(veil.rectTransform);
-                UiKit.InkOutline(veil.gameObject, 6f);
-                TextMeshProUGUI pg = Txt(veil.rectTransform, "PAGE " + Deck.Rules.Arcana.ArcanaPages.Roman(card.page), 64, UiKit.Cream, true, TextAlignmentOptions.Center, 8);
-                Local(pg.rectTransform, 0f, 40f, FaceW - 40f, 90f);
+                if (veil.sprite == null) { veil.color = UiKit.Hex(0x2a2622); UiKit.InkOutline(veil.gameObject, 6f); }
+                TextMeshProUGUI pg = Txt(veil.rectTransform, "PAGE " + Deck.Rules.Arcana.ArcanaPages.Roman(card.page), 54, UiKit.Cream, true, TextAlignmentOptions.Center, 6);
+                Local(pg.rectTransform, 0f, 92f, FaceW - 90f, 80f); pg.textWrappingMode = TextWrappingModes.NoWrap; pg.enableAutoSizing = true; pg.fontSizeMin = 30; pg.fontSizeMax = 54;
                 TextMeshProUGUI hint = Txt(veil.rectTransform, "à gagner", 40, UiKit.Hex(0xbdb39c), false, TextAlignmentOptions.Center);
                 hint.fontStyle = FontStyles.Italic;
-                Local(hint.rectTransform, 0f, -50f, FaceW - 40f, 60f);
+                Local(hint.rectTransform, 0f, 152f, FaceW - 90f, 56f);
                 DebugCollectionLocked++;
                 DebugCollectionCards++;
                 return;
@@ -447,41 +435,6 @@ namespace Deck.UI
             }
             HoverLift.Add(frame, face, new Vector2(0f, -8f));
             DebugCollectionCards++;
-        }
-
-        /// <summary>À droite des cartes de départ : « Sa façon de jouer », avec un trait à la couleur de la classe.</summary>
-        private void MechanicNote(RectTransform c, F.CodexClassV cls, float x, float y)
-        {
-            // 20 décembre (« des plus beaux menus ») : comme sur la fiche du héros, une ligne par façon de jouer, le nom en gras, une puce rouge
-            float w = Mathf.Max(400f, 1844f - x);
-            Image bar = Img(c, "__aucun", "Trait de classe"); bar.sprite = null; bar.color = ClassInk(cls.id);
-            PlaceTL(bar.rectTransform, x, y + 16f, 5f, 250f);
-            TextMeshProUGUI t = Txt(c, "SA FAÇON DE JOUER", 21, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(t.rectTransform, x + 30f, y + 14f, w - 34f, 34f);
-            List<string> lines = TitleMenu.StyleLines(cls.mechanic, cls.mechanicText);
-            float textW = w - 80f, room = 210f, size = 28f;
-            var ts = new List<TextMeshProUGUI>();
-            foreach (string s in lines)
-            {
-                TextMeshProUGUI l = Txt(c, s, size, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                l.textWrappingMode = TextWrappingModes.Normal; l.lineSpacing = 4f;
-                ts.Add(l);
-            }
-            for (; size >= 17f; size -= 1f)
-            {
-                float total = 0f;
-                foreach (TextMeshProUGUI l in ts) { l.fontSize = size; total += l.GetPreferredValues(l.text, textW, 0f).y + 10f; }
-                if (total <= room) break;
-            }
-            float yy = y + 58f;
-            foreach (TextMeshProUGUI l in ts)
-            {
-                float hgt = l.GetPreferredValues(l.text, textW, 0f).y;
-                PlaceTL(l.rectTransform, x + 66f, yy, textW, hgt + 4f);
-                Image dot = Img(c, "notes_puce", "Puce");
-                if (dot.sprite != null) Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 18, 18); else { dot.color = UiKit.Red; Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 9, 9); }
-                yy += hgt + 10f;
-            }
         }
 
         // ------------------------------------------------------------------ reliques et fioles

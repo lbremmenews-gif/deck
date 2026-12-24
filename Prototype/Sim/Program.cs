@@ -37,6 +37,13 @@ namespace Deck.Sim
                 foreach (var f in col.fioles) Console.WriteLine("fiole|" + f.id + "|" + f.name + "|" + f.text);
                 return 0;
             }
+            // « heros » : l'en-tête de chaque héros de la Collection (pour la maquette Docs/maquette-vfx/pageheros.js)
+            if (args.Length > 0 && args[0] == "heros")
+            {
+                foreach (var k in Deck.Rules.Flow.ArcanaGame.CodexOf().classes)
+                    Console.WriteLine(string.Join("|", k.id, k.name, k.maxHp, k.innateName, k.innateText, k.mechanic, k.mechanicText, string.Join(",", k.cards.Where(c => c.rarity == "depart").Select(c => c.id))));
+                return 0;
+            }
             // « lexique » : les mots du Lexique, un par ligne (pour la maquette Docs/maquette-vfx/lexique.js)
             if (args.Length > 0 && args[0] == "lexique")
             {
