@@ -549,8 +549,13 @@ namespace Deck.UI
             F.CardV pick = _upPick >= 0 ? f.deck.FirstOrDefault(c => c.index == _upPick) : null;
             if (pick == null || !pick.upgradable)
             {
-                TextMeshProUGUI hint = Txt(_phase, "Clique la carte à améliorer.", 22, UiKit.Ink, false);
-                Place(hint.rectTransform, 745, f.deck.Count(c => c.upgradable) > 12 ? 960 : 809, 800, 34);
+                // à la place des deux cartes « avant / après » : la page de droite ne reste pas vide
+                TextMeshProUGUI hint = Txt(_phase, "Clique la carte\nà améliorer.", 34, UiKit.Ink, true);
+                Place(hint.rectTransform, 1550, 400, 560, 110);
+                hint.lineSpacing = 12f;
+                TextMeshProUGUI free = Txt(_phase, "Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.", 22, UiKit.Ink, false);
+                Place(free.rectTransform, 1550, 510, 560, 80);
+                free.lineSpacing = 10f;
                 return;
             }
             Face(pick, 1260f + 115f, 250f + 180f, 230f, false, out _, out _);
@@ -575,30 +580,49 @@ namespace Deck.UI
             KitButton(_phase, "bouton_jaune", "AMÉLIORER", 1550, 738, 300, 76, 30, UiKit.Ink, () => StartUpgrade(idx));
         }
 
-        /// <summary>Le deck en grille (largeur 160, 6 par rangée, pas de 178 x 290 à partir de (150, 214)).</summary>
+        // la grille du choix : de x 250 (à droite de la colonne des autres joueurs) à x 1230 (avant « avant / après ») ou 1830, de y 206 à 1000
+        // (dessous, la bande du Lecteur)
+        private const float PickX = 250f, PickRightUp = 1225f, PickRight = 1830f, PickY = 206f, PickBottom = 1000f, PickMaxW = 210f, PickGap = 20f;
+
+        /// <summary>
+        /// Le deck en grille, pour en choisir une carte. Les cartes pareilles se mettent en paquet et la grille prend la plus grande taille qui
+        /// tient (24 décembre) : avant, seules les 18 premières cartes se montraient, et un grand deck ne pouvait plus améliorer ni oublier les autres.
+        /// </summary>
         private void DrawDeckPick(F.FlowView f, string title, System.Func<F.CardV, bool> allowed, System.Action<F.CardV> click)
         {
             HotelOverlay(title, title.Length > 16 ? 800 : 560);
-            var cards = f.deck.Where(allowed).Take(18).ToList();
-            bool small = cards.Count > 12; // trois rangées : un peu plus petites, pour garder le bas libre
-            // Les cartes commencent à x 250 : à x 150, la première passait sous la colonne des autres joueurs (barre de PV du troisième,
-            // x 20 à 230, y 215 à 250). La sixième colonne s'arrête avant les deux cartes « avant / après » de l'amélioration (x 1260).
-            float cw = small ? 140f : 160f, sx = small ? 158f : 166f, sy = small ? 246f : 290f, top = small ? 200f : 214f;
-            for (int i = 0; i < cards.Count; i++)
+            var stacks = StackCards(f.deck.Where(allowed).ToList());
+            DebugStacks = stacks.Count;
+            if (stacks.Count == 0) return;
+            float right = _hotelView == 2 ? PickRightUp : PickRight, areaW = right - PickX, areaH = PickBottom - PickY;
+            float cw = 60f; int cols = 1;
+            for (float w = PickMaxW; w >= 60f; w -= 5f)
             {
-                F.CardV c = cards[i];
-                float cx = 250f + cw * 0.5f + (i % 6) * sx, cy = top + cw * 0.78f + (i / 6) * sy;
-                RectTransform face = Face(c, cx, cy, cw, false, out Image frame, out Image glow);
-                bool sel = c.index == _upPick;
+                int c = Mathf.Max(1, Mathf.FloorToInt((areaW + PickGap) / (w + PickGap)));
+                int rows = Mathf.CeilToInt(stacks.Count / (float)c);
+                cw = w; cols = c;
+                if (rows * (w * 1.5625f + PickGap) - PickGap <= areaH) break;
+            }
+            float ch = cw * 1.5625f;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                List<F.CardV> pile = stacks[i];
+                F.CardV c = pile[0];
+                float cx = PickX + cw * 0.5f + (i % cols) * (cw + PickGap), cy = PickY + ch * 0.5f + (i / cols) * (ch + PickGap);
+                StackPapers(_phase, cx, cy, cw, ch, pile.Count);
+                bool sel = pile.Any(x => x.index == _upPick);
                 if (sel)
                 {
                     Image ring = Img(_phase, "__aucun", "Choisie");
                     ring.sprite = null;
                     ring.color = UiKit.Ochre;
-                    Place(ring.rectTransform, cx, cy, cw + 22f, cw * 1.5625f + 20f);
-                    ring.transform.SetSiblingIndex(face.GetSiblingIndex());
+                    ring.raycastTarget = false;
+                    Place(ring.rectTransform, cx, cy, cw + 16f, ch + 16f);
                 }
+                RectTransform face = Face(c, cx, cy, cw, false, out Image frame, out Image glow);
+                StackBadge(face, pile.Count);
                 MakeClickable(frame, () => click(c));
+                foreach (F.CardV x in pile) DebugTarget("choix:carte" + x.index, frame);
                 _hoverables.Add((face, cw / FaceW, glow));
             }
         }
