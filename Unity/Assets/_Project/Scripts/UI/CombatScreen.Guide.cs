@@ -325,19 +325,5 @@ namespace Deck.UI
             GuideDoubles(false);
             _guideTop = bye.reader;
         }
-
-        /// <summary>Le réglage, dans le menu Échap : oui ou non, et « tout redire ».</summary>
-        private void GuideMenuRow(RectTransform panel, float y)
-        {
-            TextMeshProUGUI l = Txt(panel, "CONSEILS DE SALEM", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            Local(l.rectTransform, -200f, y, 240f, 40f);
-            bool on = SalemGuide.Wanted;
-            Button yes = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", "OUI", 0, 0, 90, 50, 16, UiKit.Ink, () => { SalemGuide.Wanted = true; ShowMenuPopup(); });
-            Center(yes, -5f, y);
-            Button no = KitButton(panel, on ? "onglet_creme" : "onglet_jaune", "NON", 0, 0, 90, 50, 16, UiKit.Ink, () => { SalemGuide.Wanted = false; DropGuide(); ShowMenuPopup(); });
-            Center(no, 90f, y);
-            Button again = KitButton(panel, "onglet_creme", "TOUT REDIRE", 0, 0, 170, 50, 15, UiKit.Ink, () => { SalemGuide.Restart(); ClosePopup(); });
-            Center(again, 230f, y);
-        }
     }
 }

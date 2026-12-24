@@ -23,16 +23,13 @@ namespace Deck.UI
 
         private void DrawCheats()
         {
-            RectTransform panel = Sheet("Codes de triche", "feuille_avis", 960f, 540f, 900f, 700f);
-            TextMeshProUGUI title = Txt(panel, CheatWord, 36, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-            Local(title.rectTransform, 0, -286, 600, 50);
-            Image rule = Img(panel, "notes_filet", "Filet");
-            if (rule.sprite != null) Local(rule.rectTransform, 0, -240, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -240, 760, 3); }
-
+            RectTransform panel = Sheet("Codes de triche", "feuille_reglages", 960f, 540f, SettingsDesk.SdW, SettingsDesk.SdH);
+            TextMeshProUGUI title = Txt(panel, CheatWord, 42, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
+            Local(title.rectTransform, 0, -334, 800, 60);
             bool all = true;
             foreach (string key in Cheats.Keys) all &= Profile.Earned(key) || Profile.Cheated(key);
             Image big = Img(panel, all ? "bouton_creme" : "bouton_jaune", "Tout débloquer");
-            Local(big.rectTransform, 0, -166, 460, 84);
+            Local(big.rectTransform, 0, -238, 500, 88);
             TextMeshProUGUI bt = Txt(big.transform, all ? "TOUT EST DÉBLOQUÉ" : "TOUT DÉBLOQUER", 26, all ? UiKit.Muted : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Stretch(bt.rectTransform); bt.margin = new Vector4(10, 0, 16, 10);
             if (!all) Clickable(big, () => { Sfx.Play("butin"); Profile.CheatAll(); CheatsChanged(); });
@@ -41,18 +38,18 @@ namespace Deck.UI
             CheatRow(panel, 1, ArcanaContent.Chien, "LE CHIEN", "se gagne quand Melchisédech l'emporte");
             CheatRow(panel, 2, Cheats.PagesKey, "LES PAGES DU LIVRE", Profile.Pages + " sur " + ArcanaPages.Count + " : cartes, reliques, événements");
 
-            TextMeshProUGUI hint = Txt(panel, "En ligne, les Pages s'ouvrent pour toute la table.", 15, UiKit.Muted, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI hint = Txt(panel, "En ligne, les Pages s'ouvrent pour toute la table.", 19, UiKit.Hex(0x4f463b), false, TextAlignmentOptions.Center);
             hint.fontStyle = FontStyles.Italic;
-            Local(hint.rectTransform, 0, 232, 760, 24);
+            Local(hint.rectTransform, 0, 238, 900, 30);
 
             bool undo = Profile.AnyCheat;
             Image ret = Img(panel, "bouton_creme", "Retour");
-            Local(ret.rectTransform, undo ? -150 : 0, 290, 270, 66);
+            Local(ret.rectTransform, undo ? -160 : 0, 316, 290, 76);
             TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
             Clickable(ret, Back);
             if (!undo) return;
             Image off = Img(panel, "bouton_creme", "Tout remettre");
-            Local(off.rectTransform, 150, 290, 270, 66);
+            Local(off.rectTransform, 160, 316, 290, 76);
             TextMeshProUGUI ot = Txt(off.transform, "TOUT REMETTRE", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 1); Stretch(ot.rectTransform); ot.margin = new Vector4(10, 0, 16, 10);
             Clickable(off, () => { Sfx.Play("clic"); Profile.ClearCheats(); CheatsChanged(); });
         }
@@ -60,35 +57,35 @@ namespace Deck.UI
         /// <summary>Une ligne : la vignette (le verrou tant que c'est fermé), le nom, comment ça se gagne, et son bouton.</summary>
         private void CheatRow(RectTransform panel, int row, string key, string name, string how)
         {
-            float y = -62f + row * 100f;
+            float y = -120f + row * 122f;
             bool earned = Profile.Earned(key), cheated = Profile.Cheated(key), open = earned || cheated;
             if (row > 0)
             {
                 Image sep = Img(panel, "notes_trait", "Trait");
                 if (sep.sprite == null) sep.color = UiKit.Ink;
                 sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.35f);
-                Local(sep.rectTransform, 0, y - 50f, 760, sep.sprite != null ? 6 : 1);
+                Local(sep.rectTransform, 0, y - 61f, SettingsDesk.SdW - 130f, sep.sprite != null ? 6 : 1);
             }
             bool pages = key == Cheats.PagesKey;
             Image pic = Img(panel, pages ? "picto_oeil" : open ? "vignette_" + key : "vignette_verrou", "Image " + key);
-            if (pages) Local(pic.rectTransform, -338, y, 66, 43); else Local(pic.rectTransform, -338, y, 72, 88);
-            TextMeshProUGUI n = Txt(panel, name, 23, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-            Local(n.rectTransform, -80, y - 12, 400, 32);
-            TextMeshProUGUI h = Txt(panel, how, 16, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+            if (pages) Local(pic.rectTransform, -494, y, 84, 55); else Local(pic.rectTransform, -494, y, 84, 102);
+            TextMeshProUGUI n = Txt(panel, name, 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
+            Local(n.rectTransform, -92, y - 17, 660, 40);
+            TextMeshProUGUI h = Txt(panel, how, 20, UiKit.Hex(0x4f463b), false, TextAlignmentOptions.MidlineLeft);
             h.fontStyle = FontStyles.Italic;
-            h.enableAutoSizing = true; h.fontSizeMin = 12; h.fontSizeMax = 16;
-            Local(h.rectTransform, -80, y + 16, 400, 24);
+            h.enableAutoSizing = true; h.fontSizeMin = 15; h.fontSizeMax = 20;
+            Local(h.rectTransform, -92, y + 21, 660, 30);
 
             if (earned)
             {
-                TextMeshProUGUI won = Txt(panel, "DÉJÀ GAGNÉ", 17, UiKit.Muted, true, TextAlignmentOptions.Center, 1);
-                Local(won.rectTransform, 270, y, 210, 50);
+                TextMeshProUGUI won = Txt(panel, "DÉJÀ GAGNÉ", 19, UiKit.Muted, true, TextAlignmentOptions.Center, 1);
+                Local(won.rectTransform, 424, y, 250, 50);
                 return;
             }
             // un clic ouvre, un deuxième referme
             Image b = Img(panel, cheated ? "onglet_jaune" : "onglet_creme", "Triche " + key);
-            Local(b.rectTransform, 270, y, 210, 54);
-            TextMeshProUGUI t = Txt(b.transform, cheated ? "DÉBLOQUÉ" : "DÉBLOQUER", 17, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+            Local(b.rectTransform, 424, y, 250, 64);
+            TextMeshProUGUI t = Txt(b.transform, cheated ? "DÉBLOQUÉ" : "DÉBLOQUER", 19, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
             Stretch(t.rectTransform); t.margin = Vector4.zero;
             Clickable(b, () => { Sfx.Play(cheated ? "clic" : "butin"); Profile.SetCheat(key, !cheated); CheatsChanged(); });
         }
