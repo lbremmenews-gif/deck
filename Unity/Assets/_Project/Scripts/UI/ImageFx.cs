@@ -28,19 +28,19 @@ namespace Deck.UI
         private static readonly Mood[] Moods =
         {
             // livre
-            new Mood { halo = 0.8f, wash = 0.9f, sat = 1.12f, contrast = 0.12f, vignette = 0.12f, paper = 0.06f, grain = 0.02f, tint = 0.1f,
-                shadow = new Vector3(0.53f, 0.48f, 0.47f), light = new Vector3(1f, 0.985f, 0.94f) },
+            new Mood { halo = 1.1f, wash = 1.2f, sat = 1.18f, contrast = 0.16f, vignette = 0.12f, paper = 0.07f, grain = 0.02f, tint = 0.22f,
+                shadow = new Vector3(0.54f, 0.47f, 0.47f), light = new Vector3(1f, 0.98f, 0.92f) },
             // combat
-            new Mood { halo = 0.8f, wash = 0.7f, sat = 1.1f, contrast = 0.14f, vignette = 0.04f, paper = 0.06f, grain = 0.02f, tint = 0.1f,
-                shadow = new Vector3(0.52f, 0.48f, 0.5f), light = new Vector3(1f, 0.985f, 0.95f) },
+            new Mood { halo = 1.2f, wash = 1.2f, sat = 1.2f, contrast = 0.28f, vignette = 0.04f, paper = 0.07f, grain = 0.02f, tint = 0.28f,
+                shadow = new Vector3(0.54f, 0.47f, 0.51f), light = new Vector3(1f, 0.975f, 0.91f) },
             // lieu
-            new Mood { halo = 1.1f, wash = 0.7f, sat = 1.12f, contrast = 0.12f, vignette = 0f, paper = 0.045f, grain = 0.02f, tint = 0.08f,
-                shadow = new Vector3(0.51f, 0.48f, 0.5f), light = new Vector3(1f, 0.99f, 0.96f) },
+            new Mood { halo = 1.3f, wash = 1f, sat = 1.18f, contrast = 0.2f, vignette = 0f, paper = 0.055f, grain = 0.02f, tint = 0.18f,
+                shadow = new Vector3(0.53f, 0.47f, 0.5f), light = new Vector3(1f, 0.985f, 0.93f) },
             // backrooms
             new Mood { halo = 1.1f, wash = 0.7f, sat = 1.06f, contrast = 0.1f, vignette = 0.06f, paper = 0.045f, grain = 0.045f, tint = 0.45f,
                 shadow = new Vector3(0.52f, 0.54f, 0.4f), light = new Vector3(1f, 0.985f, 0.86f) },
             // paradis
-            new Mood { halo = 1.2f, wash = 1.1f, sat = 1.14f, contrast = 0.16f, vignette = 0.1f, paper = 0.06f, grain = 0.026f, tint = 0.2f,
+            new Mood { halo = 1.3f, wash = 1.3f, sat = 1.2f, contrast = 0.28f, vignette = 0.1f, paper = 0.07f, grain = 0.026f, tint = 0.32f,
                 shadow = new Vector3(0.56f, 0.46f, 0.49f), light = new Vector3(1f, 0.97f, 0.9f) },
         };
 
@@ -155,9 +155,9 @@ namespace Deck.UI
             float left = punch ? (1f - age) * _punchForce : 0f;
 
             _mat.SetVector(AId, new Vector4(_m.halo, _m.sat, _m.contrast, _m.vignette));
-            _mat.SetVector(BId, new Vector4(full ? _m.paper : 0f, full ? _m.grain : 0f, _m.tint, left > 0f ? 2f + 7f * left : 0f));
+            _mat.SetVector(BId, new Vector4(full ? _m.paper : 0f, full ? _m.grain : 0f, _m.tint, left > 0f ? 1.5f + 5f * left : 0f));
             _mat.SetVector(CId, new Vector4(_ashNow, _m.wash, full ? 1f : 0.7f, Mathf.Floor(t * 6f) % 64f));
-            _mat.SetVector(ShockId, new Vector4(_punch.x, _punch.y, 0.04f + age * 0.8f, 0.024f * left));
+            _mat.SetVector(ShockId, new Vector4(_punch.x, _punch.y, 0.04f + age * 0.8f, 0.017f * left));
             _mat.SetVector(ShadowId, _m.shadow); _mat.SetVector(LightId, _m.light);
         }
 
