@@ -6476,6 +6476,7 @@ De quelle couleur étaient les portes ?	¿De qué color eran las puertas?
 Combien de clés ?	¿Cuántas llaves?
 De quelle couleur étaient les clés ?	¿De qué color eran las llaves?
 Combien de {0} ?	¿Cuántas {0}?
+Combien d'{0} ?	¿Cuántas {0}?
 De quelle couleur étaient les {0} ?	¿De qué color eran: {0}?
 échelles	escaleras
 clés	llaves

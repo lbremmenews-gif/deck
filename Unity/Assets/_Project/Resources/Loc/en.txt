@@ -7676,6 +7676,7 @@ De quelle couleur étaient les portes ?	What color were the doors?
 Combien de clés ?	How many keys?
 De quelle couleur étaient les clés ?	What color were the keys?
 Combien de {0} ?	How many {0}?
+Combien d'{0} ?	How many {0}?
 De quelle couleur étaient les {0} ?	What color were the {0}?
 échelles	ladders
 clés	keys

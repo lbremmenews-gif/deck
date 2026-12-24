@@ -6497,6 +6497,7 @@ De quelle couleur étaient les portes ?	Какого цвета были две�
 Combien de clés ?	Сколько было ключей?
 De quelle couleur étaient les clés ?	Какого цвета были ключи?
 Combien de {0} ?	Сколько: {0}?
+Combien d'{0} ?	Сколько: {0}?
 De quelle couleur étaient les {0} ?	Какого цвета были: {0}?
 échelles	лестницы
 clés	ключи

@@ -6473,6 +6473,7 @@ De quelle couleur étaient les portes ?	Di che colore erano le porte?
 Combien de clés ?	Quante chiavi?
 De quelle couleur étaient les clés ?	Di che colore erano le chiavi?
 Combien de {0} ?	Quante {0}?
+Combien d'{0} ?	Quante {0}?
 De quelle couleur étaient les {0} ?	Di che colore erano: {0}?
 échelles	scale
 clés	chiavi

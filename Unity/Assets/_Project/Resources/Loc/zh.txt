@@ -6467,6 +6467,7 @@ De quelle couleur étaient les portes ?	门是什么颜色的？
 Combien de clés ?	有几把钥匙？
 De quelle couleur étaient les clés ?	钥匙是什么颜色的？
 Combien de {0} ?	有几个{0}？
+Combien d'{0} ?	有几个{0}？
 De quelle couleur étaient les {0} ?	{0}是什么颜色的？
 échelles	梯子
 clés	钥匙

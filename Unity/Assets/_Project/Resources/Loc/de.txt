@@ -6517,6 +6517,7 @@ De quelle couleur étaient les portes ?	Welche Farbe hatten die Türen?
 Combien de clés ?	Wie viele Schlüssel?
 De quelle couleur étaient les clés ?	Welche Farbe hatten die Schlüssel?
 Combien de {0} ?	Wie viele {0}?
+Combien d'{0} ?	Wie viele {0}?
 De quelle couleur étaient les {0} ?	Welche Farbe hatten: {0}?
 échelles	Leitern
 clés	Schlüssel
