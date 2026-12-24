@@ -29,6 +29,14 @@ namespace Deck.Sim
                 for (int i = 0; i < pages.Count; i++) Console.WriteLine((i + 1) + ". " + pages[i].title.ToUpperInvariant() + "\n" + pages[i].text + "\n");
                 return 0;
             }
+            // « objets » : les reliques et les fioles de la Collection, une par ligne (pour la maquette Docs/maquette-vfx/etageres.js)
+            if (args.Length > 0 && args[0] == "objets")
+            {
+                var col = Deck.Rules.Flow.ArcanaGame.CodexOf();
+                foreach (var r in col.relics.Where(r => !r.trophy)) Console.WriteLine("relique|" + r.id + "|" + r.name + "|" + r.text);
+                foreach (var f in col.fioles) Console.WriteLine("fiole|" + f.id + "|" + f.name + "|" + f.text);
+                return 0;
+            }
             // « lexique » : les mots du Lexique, un par ligne (pour la maquette Docs/maquette-vfx/lexique.js)
             if (args.Length > 0 && args[0] == "lexique")
             {

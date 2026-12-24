@@ -486,80 +486,10 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ reliques et fioles
 
-        private float DrawItems(RectTransform c, List<(string id, string name, string text, bool relic)> items)
-        {
-            const float colW = 442f, rowH = 250f;
-            for (int i = 0; i < items.Count; i++)
-            {
-                var it = items[i];
-                float x = 76f + (i % 4) * colW, y = 14f + (i / 4) * rowH;
-                RectTransform icon = UiKit.Rect("Icône " + it.name, c);
-                PlaceTL(icon, x + colW * 0.5f - 60f - 10f, y, 120, 120);
-                Texture2D tex = it.relic ? RelicTex(it.id) : FioleTex(it.id);
-                if (tex != null) { var ri = icon.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false; }
-                else
-                {
-                    Image p = icon.gameObject.AddComponent<Image>(); p.color = UiKit.Muted;
-                    if (it.id.Length == 0) { TextMeshProUGUI q = Txt(icon, "?", 72, UiKit.Cream, true, TextAlignmentOptions.Center); q.raycastTarget = false; UiKit.Stretch(q.rectTransform); } // pas encore gagnée
-                }
-                TextMeshProUGUI n = Txt(c, it.name, 23, UiKit.Ink, true, TextAlignmentOptions.Top);
-                PlaceTL(n.rectTransform, x, y + 126f, colW - 20f, 32f);
-                n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 23;
-                TextMeshProUGUI t = Txt(c, it.text, 18, UiKit.Ink, false, TextAlignmentOptions.Top);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 18;
-                PlaceTL(t.rectTransform, x + 10f, y + 160f, colW - 40f, 80f);
-                DebugCollectionCards++;
-            }
-            return 14f + Mathf.CeilToInt(items.Count / 4f) * rowH;
-        }
-
         /// <summary>Pour le test : trophées rangés à part dans l'onglet des reliques, et le bas du dernier (en px du contenu).</summary>
         public int DebugCollectionTrophies;
         public float DebugCollectionTrophyBottom;
         public string DebugCollectionTrophyHow = "";
-
-        /// <summary>
-        /// Les trophées, sous la grille des reliques : un titre, puis pour chacun son dessin, son nom, ce qu'il fait,
-        /// et la seule façon de le gagner (« Le Diable par la Queue » : en battant le possédé quand il se révèle).
-        /// </summary>
-        private float DrawTrophies(RectTransform c, List<F.RelicV> list, float y)
-        {
-            DebugCollectionTrophies = list.Count; DebugCollectionTrophyBottom = 0f; DebugCollectionTrophyHow = "";
-            if (list.Count == 0) return y;
-            y += 6f;
-            string head = list.Count > 1 ? "Trophées" : "Trophée";
-            TextMeshProUGUI gt = Txt(c, "<b>" + head + "</b>   <i><color=#6f6559>ne sort d'aucun coffre</color></i>", 25, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(gt.rectTransform, 76, y, 700, 36);
-            float tw = gt.GetPreferredValues().x;
-            InkStroke(c, 76 + tw + 24f, y + 19f, 1768 - tw - 24f, 2, 0f);
-            y += 54f;
-            foreach (F.RelicV r in list)
-            {
-                RectTransform icon = UiKit.Rect("Icône " + r.name, c);
-                PlaceTL(icon, 96, y, 120, 120);
-                Texture2D tex = RelicTex(r.id);
-                if (tex != null) { var ri = icon.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false; }
-                else { Image p = icon.gameObject.AddComponent<Image>(); p.color = UiKit.Muted; }
-                Image crown = Img(c, "picto_couronne", "Trophée");
-                crown.raycastTarget = false;
-                PlaceTL(crown.rectTransform, 252, y + 4f, 40, 40);
-                TextMeshProUGUI n = Txt(c, r.name, 27, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(n.rectTransform, 304, y + 4f, 1100f, 40f);
-                TextMeshProUGUI t = Txt(c, r.text, 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(t.rectTransform, 252, y + 50f, 1500f, 30f);
-                TextMeshProUGUI hw = Txt(c, r.how, 19, UiKit.Muted, false, TextAlignmentOptions.TopLeft);
-                hw.fontStyle = FontStyles.Italic;
-                hw.textWrappingMode = TextWrappingModes.Normal;
-                hw.enableAutoSizing = true; hw.fontSizeMin = 14; hw.fontSizeMax = 19;
-                PlaceTL(hw.rectTransform, 252, y + 84f, 1500f, 36f);
-                DebugCollectionCards++;
-                DebugCollectionTrophyHow = r.how;
-                y += 134f;
-                DebugCollectionTrophyBottom = y;
-            }
-            return y;
-        }
 
         // ------------------------------------------------------------------ anges
 
