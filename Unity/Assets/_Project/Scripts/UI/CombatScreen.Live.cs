@@ -33,6 +33,7 @@ namespace Deck.UI
         private float _liveShakeAt = -10f, _liveShakeAmp, _liveScareAt = -100f;
         private float _livePopAt = -10f, _livePopX, _livePopY;
         private string _livePopText = "";
+        private float _livePopRoom = 1880f; // la largeur où le mot doit tenir (l'écran de télé du Pape : 620)
         private Color _livePopColor;
 
         /// <summary>Tests : le clic droit, le jeu à l'écran, et ce qui y a été dessiné.</summary>
@@ -237,7 +238,7 @@ namespace Deck.UI
         private static void LivePut(Component c, float x, float y) { ((RectTransform)c.transform).anchoredPosition = new Vector2(x, -y); }
 
         /// <summary>Un mot qui jaillit (une lettre gravée, une mascotte chassée).</summary>
-        private void LivePop(float x, float y, string text, Color c) { _livePopAt = Now; _livePopX = x; _livePopY = y; _livePopText = text; _livePopColor = c; }
+        private void LivePop(float x, float y, string text, Color c, float room = 1880f) { _livePopRoom = room; _livePopAt = Now; _livePopX = x; _livePopY = y; _livePopText = text; _livePopColor = c; }
 
         // Le mot est sur un ruban (24 décembre : « SCANDALE ! » se coupait en deux et se perdait dans l'image), à la largeur du mot, sans sortir de l'écran.
         private void LivePopBuild(RectTransform top)
@@ -264,9 +265,9 @@ namespace Deck.UI
                 rib.color = _livePopColor;
                 t.color = _livePopColor.g > 0.5f ? UiKit.Ink : UiKit.Cream;   // encre sur l'ocre, crème sur le rouge
                 veil.alpha = 1f - Mathf.Clamp01((u - 0.75f) / 0.25f);
-                float half = wide * 0.55f + 20f;
+                float fit = Mathf.Min(1f, _livePopRoom / (wide * 1.05f)), half = wide * fit * 0.55f + 20f; // la place donnée au mot (l'écran de télé du Pape : 620)
                 LivePut(box, Mathf.Clamp(_livePopX, half, 1920f - half), Mathf.Max(150f, _livePopY - 60f * u));
-                box.localScale = Vector3.one * (u < 0.12f ? 0.5f + 0.65f * u / 0.12f : 1.15f - 0.15f * Mathf.Clamp01((u - 0.12f) / 0.15f));
+                box.localScale = Vector3.one * fit * (u < 0.12f ? 0.5f + 0.65f * u / 0.12f : 1.15f - 0.15f * Mathf.Clamp01((u - 0.12f) / 0.15f));
             });
         }
 
