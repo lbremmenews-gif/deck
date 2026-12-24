@@ -8,7 +8,7 @@ using Xunit;
 namespace Deck.Rules.Tests
 {
     /// « Le Chef tranche », « Je conteste ! » et « L'enveloppe » (idées validées par Loïc le 13 décembre au soir : « aller met ça »), et les
-    /// quatre sabotages de la carte remis à côté des trois yeux (sa question du même soir : « il y a toujours les 4 sabotages du traître hein ? »).
+    /// sabotages de la carte remis à côté des trois yeux (sa question du même soir : « il y a toujours les 4 sabotages du traître hein ? »).
     /// Règles : ArcanaGame.Tranche.cs, ArcanaGame.Envelope.cs, ArcanaGame.Map.cs (SabCoup). Même collection que GridFlowTests (robots de la carte).
     [Collection("Robots de la carte")]
     public class TrancheTests
@@ -207,10 +207,10 @@ namespace Deck.Rules.Tests
             Assert.NotEqual("Les enveloppes", g.ViewFor(0).grid.title);
         }
 
-        // ---------------------------------------------------------------- les quatre sabotages à côté des yeux
+        // ---------------------------------------------------------------- les sabotages à côté des yeux
 
         [Fact]
-        public void Les_quatre_sabotages_restent_a_cote_des_trois_yeux_une_fois_chacun()
+        public void Les_sabotages_restent_a_cote_des_trois_yeux_une_fois_chacun()
         {
             ArcanaGame g = GridFlowTests.NewGame(51);
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
@@ -221,29 +221,30 @@ namespace Deck.Rules.Tests
             if (m.Door == n) { MapCase d = m.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, m.Pos) > 2); d.Kind = CaseKind.Porte; m.Door = d; }
             int sb = ArcanaGame.SabEyesBase;
             GridV pv = g.ViewFor(poss).grid;
-            Assert.Equal(new[] { "Gâter", "Lâcher un ange majeur", "Fausser la Porte", "Troubler la boule" }, pv.coups.Where(c => c.id >= sb).Select(c => c.name));
-            Assert.Equal(5, g.ViewFor(loyal).grid.sabotagesLeft);                // 3 cases + la boule (2 fois) : 5 en tout, vu de tous
+            Assert.Equal(new[] { "Gâter", "Lâcher un ange majeur", "Troubler la boule" }, pv.coups.Where(c => c.id >= sb).Select(c => c.name));
+            Assert.Equal(4, g.ViewFor(loyal).grid.sabotagesLeft);                // 2 cases + la boule (2 fois) : 4 en tout, vu de tous
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupRig, 0)));   // plus de « Fausser la Porte » : la Porte bougeait deux fois
             g.Drain();
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupSpoil, 0)));   // Gâter
             Assert.Equal(CaseKind.Piege, n.Kind);
             Assert.True(n.Sabotaged); Assert.False(n.ByEye);
             List<FlowEvent> ev = g.Drain();
-            Assert.Contains(ev, e => e.kind == "menace_reste" && e.vis == 0 && e.text.Contains("Il ne lui en reste que 4"));
+            Assert.Contains(ev, e => e.kind == "menace_reste" && e.vis == 0 && e.text.Contains("Il ne lui en reste que 3"));
             Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupSpoil, 0)));  // une fois par partie
             Assert.True(g.Run.EyeReady(ArcanaRun.EyePiege));                     // l'Œil qui piège n'a pas été touché
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupBall)));      // Troubler la boule
             Assert.True(m.Fog);
-            Assert.Equal(3, g.SabotagesLeft);
+            Assert.Equal(2, g.SabotagesLeft);
             Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, sb + ArcanaGame.CoupBall)));
             // un nouveau possédé retrouve tous les sabotages (Loïc, 20 décembre : « quand il y a un nouveau traître, il faut reset les sabotages »)
             g.Run.SetPossessed(loyal);
-            Assert.Equal(5, g.SabotagesLeft);
-            Assert.Equal(5, g.ViewFor(poss).grid.sabotagesLeft);
+            Assert.Equal(4, g.SabotagesLeft);
+            Assert.Equal(4, g.ViewFor(poss).grid.sabotagesLeft);
             m.Fog = false;
             Assert.True(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, sb + ArcanaGame.CoupBall)));     // le nouvel hôte peut troubler la boule
-            Assert.Equal(4, g.SabotagesLeft);
+            Assert.Equal(3, g.SabotagesLeft);
             g.Run.SetPossessed(loyal);                                            // la même âme reprise : c'est aussi un nouvel hôte
-            Assert.Equal(5, g.SabotagesLeft);
+            Assert.Equal(4, g.SabotagesLeft);
             // sans l'option : les yeux seuls
             FlowOptions o = FlowOptions.GrandMap(); o.EyesSabotages = false;
             ArcanaGame h = GridFlowTests.NewGame(51, o);

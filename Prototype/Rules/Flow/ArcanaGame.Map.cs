@@ -53,6 +53,7 @@ namespace Deck.Rules.Flow
         public bool can;          // utilisable maintenant (phase GrandMap, une case voisine s'y prête)
         public bool direct;       // part d'un clic, sans case à viser (dirs vide) : « Déplacer la Porte », la boule troublée
         public List<int> dirs = new List<int>();   // les directions des cases voisines qu'il peut viser (b de l'intention)
+        public int aim = -1;      // « Détourner la table » : la direction déjà choisie pour le prochain déplacement (il peut encore en changer) ; -1 sinon
     }
 
     [Serializable]
@@ -82,6 +83,7 @@ namespace Deck.Rules.Flow
         public List<int> dirs = new List<int>();           // phase GrandMap : directions permises (0 nord, 1 est, 2 sud, 3 ouest)
         public List<int> votes = new List<int>();          // les votes à patte levée de la phase en cours (-2 : pas encore)
         public List<int> lastVotes = new List<int>();      // le dernier vote de direction
+        public int detourWant = -1, detourTook = -1;       // phase MapInfo, avis « La table a été détournée » : la direction du vote, et celle où elle est partie
         public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite (-1 au Conclave : le Chef en place est rééligible)
         public bool chiefPerFloor; // un Chef par étage (essai du 13 décembre) : élu en arrivant à l'étage, il le reste jusqu'à la Porte, sauf Conclave, Suite présidentielle ou lenteur
         public bool chiefForLife; // le Chef en place est Chef à vie (la place achetée à Napoléon) : plus d'élection, il porte le bicorne
@@ -157,6 +159,8 @@ namespace Deck.Rules.Flow
         public static bool BotsSabotage = true;
         /// Réglage des robots : le possédé déplace la Porte quand la table est à ce nombre de pas d'elle, ou moins (-1 : jamais).
         public static int BotsDoorMoveDist = 2;
+        /// Réglage des robots : le possédé détourne la table quand elle est à ce nombre de pas de la Porte, ou moins (-1 : jamais).
+        public static int BotsDetourDist = 2;
         /// Réglage des robots (pour la mesure) : le possédé ne déplace la Porte qu'à partir de cet étage (0 : dès le premier).
         public static int BotsDoorMoveFloor = 0;
         public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, BrokenBreadOdds = 9;
@@ -184,6 +188,9 @@ namespace Deck.Rules.Flow
         private string[] _gPrivate;
 
         private static readonly string[] DirNames = { "nord", "est", "sud", "ouest" };
+        /// « au nord », « à l'est » ; « le nord », « l'est ».
+        private static string DirAt(int d) => d == 1 || d == 3 ? "à l'" + DirNames[d] : "au " + DirNames[d];
+        private static string DirThe(int d) => d == 1 || d == 3 ? "l'" + DirNames[d] : "le " + DirNames[d];
 
         // ---------------------------------------------------------------- départ et retour sur la carte
 
@@ -291,6 +298,7 @@ namespace Deck.Rules.Flow
         {
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
             Combat = null; Final = false; Duel = null; _thenHotel = false;
+            if (_detourCase != null) { MapCase to = _detourCase; _detourCase = null; EnterCase(to); return; }   // l'avis du détour est lu : la case s'ouvre (ArcanaGame.Eyes.cs)
             if (_gDoorWon && JudgementDue(false) && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
             if (_gDoorWon && TribunalEndDue) { _gTribFloors.Add(Grid.Floor); _hotelBetween = false; Say("tribunal", "La Porte de l'étage est tombée. Avant de monter, le tribunal."); StartTribunal(); return; }
             if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
@@ -492,9 +500,9 @@ namespace Deck.Rules.Flow
             _gVotes[p] = it.a;   // on peut changer d'avis tant que tout le monde n'a pas voté
             if (_gVotes.Any(v => v == -2)) return true;
             int[] votes = (int[])_gVotes.Clone();
-            MapCase c = Grid.Move(votes);
-            if (votes.Distinct().Count() > 1) Narrate("vote_desaccord");
-            EnterCase(c);
+            MapCase c = March(votes);
+            if (!Detoured && votes.Distinct().Count() > 1) Narrate("vote_desaccord");
+            Arrive(c);
             return true;
         }
 
@@ -1104,7 +1112,8 @@ namespace Deck.Rules.Flow
         }
         private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte", "Troubler la boule" };
         public const int CoupBall = 3, BallSabotages = 2;
-        /// Avec les trois yeux (l'Œil qui piège a l'id 0, « Déplacer la Porte » l'id 4), les quatre sabotages de la carte prennent les ids 10 à 13.
+        /// Avec les trois yeux (l'Œil qui piège a l'id 0, « Déplacer la Porte » l'id 4, « Détourner la table » l'id 5), les sabotages de la carte
+        /// prennent les ids 10, 11 et 13. « Fausser la Porte » (12) n'existe plus avec les yeux (SabGone).
         public const int SabEyesBase = 10;
         private bool EyesSab => EyesOn && Opt.EyesSabotages;
         private static readonly string[] SabTexts =
@@ -1115,6 +1124,11 @@ namespace Deck.Rules.Flow
             "La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois."
         };
 
+        /// Avec les trois yeux, plus de « Fausser la Porte » : le possédé faisait bouger la Porte deux fois dans l'étage, et encore à chaque
+        /// nouveau possédé (Loïc, 24 décembre : « j'aimerais que ce soit une fois, et que l'autre pouvoir […] c'est lui qui décide où va aller
+        /// le groupe sur le prochain tour »). « Détourner la table » le remplace.
+        private bool SabGone(int sab) => EyesOn && sab == CoupRig;
+
         private bool SabFits(int sab, MapCase c)
             => sab == CoupSpoil ? Grid.CanSpoil(c) : sab == CoupElite ? Grid.CanAmbush(c) : sab == CoupRig && Grid.CanRig(c);
 
@@ -1122,7 +1136,7 @@ namespace Deck.Rules.Flow
         {
             var l = new List<int>();
             SabSync();
-            if (Grid == null || _gInFinal || sab < 0 || sab > 2 || _gSabUsed[sab] || Phase != FlowPhase.GrandMap) return l;
+            if (Grid == null || _gInFinal || sab < 0 || sab > 2 || SabGone(sab) || _gSabUsed[sab] || Phase != FlowPhase.GrandMap) return l;
             for (int d = 0; d < 4; d++) if (SabFits(sab, Grid.Toward(d))) l.Add(d);
             return l;
         }
@@ -1135,15 +1149,16 @@ namespace Deck.Rules.Flow
             SabSync();
             if (EyesOn)
             {
-                // les trois yeux : l'Œil qui piège (une fois par étage), Déplacer la Porte (une fois dans la partie) ; et les quatre sabotages, s'ils restent
+                // les trois yeux : l'Œil qui piège, Déplacer la Porte, Détourner la table (une fois par étage chacun) ; et les sabotages, s'ils restent
                 if (sab == CoupDoor) return DoorMoveCoup(p);
+                if (sab == CoupDetour) return DetourCoup(p, dir);
                 if (EyesSab && sab >= SabEyesBase && sab <= SabEyesBase + CoupBall) return SabCoup(p, sab - SabEyesBase, dir);
                 return EyeCoup(p, sab, dir);
             }
             return SabCoup(p, sab, dir);
         }
 
-        /// Les quatre sabotages de la carte, chacun pour toute la partie (la boule : deux fois).
+        /// Les sabotages de la carte, chacun pour toute la partie (la boule : deux fois).
         private bool SabCoup(int p, int sab, int dir)
         {
             if (GridOn && p == Run.Possessed && sab == CoupBall)
@@ -1159,7 +1174,7 @@ namespace Deck.Rules.Flow
             bool ok = sab == CoupSpoil ? Grid.Spoil(c) : sab == CoupElite ? Grid.Ambush(c) : Grid.Rig(c);
             if (!ok) return false;
             _gSabUsed[sab] = true; SabDone++;
-            Say("sabotage", SabNames[sab] + " : la case au " + DirNames[dir] + " est sabotée. Personne ne sait laquelle, ni par qui.", 1, p, "sabotage");
+            Say("sabotage", SabNames[sab] + " : la case " + DirAt(dir) + " est sabotée. Personne ne sait laquelle, ni par qui.", 1, p, "sabotage");
             Omen(true);
             return true;
         }
@@ -1179,7 +1194,7 @@ namespace Deck.Rules.Flow
         /// Les trois yeux : les yeux qu'il peut encore ouvrir à cet étage.
         public int SabLeft => EyesOn ? Enumerable.Range(0, ArcanaRun.EyeCount).Count(i => Run.EyeReady(i)) : SabotagesLeft;
         /// Les sabotages de la carte pas encore faits (cases + boules à troubler), avec ou sans les yeux.
-        public int SabotagesLeft { get { SabSync(); return _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft); } }
+        public int SabotagesLeft { get { SabSync(); return Enumerable.Range(0, 3).Count(k => !SabGone(k) && !_gSabUsed[k]) + Math.Max(0, _gFogLeft); } }
         private bool SabSyncThen() { SabSync(); return true; }
         private string SabLeftLine(bool sabotage = false)
         {
@@ -1226,12 +1241,13 @@ namespace Deck.Rules.Flow
 
         // ---------------------------------------------------------------- la vue
 
-        /// Les quatre sabotages dans la vue du possédé (GridV.coups), ids décalés de idBase (0 sans les yeux, SabEyesBase avec).
+        /// Les sabotages dans la vue du possédé (GridV.coups), ids décalés de idBase (0 sans les yeux, SabEyesBase avec).
         private void SabCoups(GridV g, int idBase)
         {
             SabSync();
             for (int k = 0; k < 3; k++)
             {
+                if (SabGone(k)) continue;
                 List<int> dirs = SabDirs(k);
                 g.coups.Add(new GridCoupV { id = idBase + k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs, left = _gSabUsed[k] ? 0 : 1 });
             }
@@ -1280,6 +1296,7 @@ namespace Deck.Rules.Flow
             if (Phase == FlowPhase.Place) { g.placeId = _gPlace; g.title = _gTitle; g.text = _gText; g.options.AddRange(_gOptions); }
             if (Phase == FlowPhase.MapInfo)
             {
+                if (_detourCase != null) { g.detourWant = m.Wanted; g.detourTook = m.Took; }
                 g.title = _gTitle; g.lines.AddRange(_gLines); g.acked = seat < _gAck.Length && _gAck[seat];
                 if (_gPrivate != null && seat >= 0 && seat < _gPrivate.Length && !string.IsNullOrEmpty(_gPrivate[seat])) { g.lines.Add(_gPrivate[seat]); g.privateLine = _gPrivate[seat]; }
             }
@@ -1387,10 +1404,14 @@ namespace Deck.Rules.Flow
                             return FlowIntent.Of(p, IntentKind.Contest);
                         if (v.possessed && ArcanaGame.BotsSabotage)
                         {
-                            // Déplacer la Porte (une fois dans la partie) : quand la table est tout près d'elle
+                            // Déplacer la Porte (une fois par étage) : quand la table est tout près d'elle
                             GridCoupV door = g.coups.FirstOrDefault(c => c.id == ArcanaGame.CoupDoor && c.can && !c.used);
                             if (door != null && g.doorX >= 0 && g.floor >= ArcanaGame.BotsDoorMoveFloor && Dist(g.x, g.y, g.doorX, g.doorY) <= ArcanaGame.BotsDoorMoveDist) return FlowIntent.Of(p, IntentKind.Coup, door.id, -1);
-                            GridCoupV coup = g.coups.Where(c => c.can && c.id != ArcanaGame.CoupDoor).OrderBy(c => rng.Next(100)).FirstOrDefault();
+                            // Détourner la table (une fois par étage) : la Porte tout près et déjà déplacée, il l'emmène au plus loin d'elle ; puis il vote
+                            GridCoupV detour = g.coups.FirstOrDefault(c => c.id == ArcanaGame.CoupDetour && c.can && !c.used && c.aim < 0 && c.dirs.Count > 0);
+                            if (detour != null && g.doorX >= 0 && Dist(g.x, g.y, g.doorX, g.doorY) <= ArcanaGame.BotsDetourDist)
+                                return FlowIntent.Of(p, IntentKind.Coup, detour.id, detour.dirs.OrderByDescending(d => Dist(g.x + GrandMap.Dx[d], g.y + GrandMap.Dy[d], g.doorX, g.doorY)).ThenBy(d => rng.Next(100)).First());
+                            GridCoupV coup = g.coups.Where(c => c.can && c.id != ArcanaGame.CoupDoor && c.id != ArcanaGame.CoupDetour).OrderBy(c => rng.Next(100)).FirstOrDefault();
                             // l'Œil qui piège ne gâte plus que des mystères : le possédé robot le garde plus souvent, pour que la table croise autant d'événements qu'avant
                             if (coup != null && coup.id == ArcanaGame.CoupSpoil && g.sabotagesLeft >= 0 && rng.Next(3) != 0) coup = null;
                             if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs.Count > 0 ? coup.dirs[rng.Next(coup.dirs.Count)] : -1);

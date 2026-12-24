@@ -716,6 +716,12 @@ namespace Deck.Authority
                 new Line { id = "porte_deplacee_2", four = false, text = "La Porte change de place, et personne n'a rien sonné. Regardez-vous. Lentement." },
                 new Line { id = "porte_deplacee_3", four = false, text = "En un clin d'œil, la Porte n'est plus là où vous la cherchiez. Quelqu'un, ici, sait où elle est." },
             } },
+            new Trigger { id = "table_detournee", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "table_detournee_1", four = false, text = "Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place." },
+                new Line { id = "table_detournee_2", four = false, text = "Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà." },
+                new Line { id = "table_detournee_3", four = false, text = "Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris." },
+            } },
             new Trigger { id = "porte_trouvee", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "porte_trouvee_1", four = false, text = "Elle est là. Derrière, la Terre. Devant, lui. Vous saviez bien que ce ne serait pas gratuit." },

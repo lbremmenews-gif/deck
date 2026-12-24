@@ -9,7 +9,8 @@ using Xunit;
 namespace Deck.Rules.Tests
 {
     /// « Déplacer la Porte » (Loïc, 13 décembre au soir : « je veux que le traître ait la possibilité une fois de changer l'emplacement de la
-    /// porte dans la game aussi ») : avec les trois yeux, une fois dans la partie, d'un clic pendant le vote de direction, le possédé fait partir
+    /// porte dans la game aussi »), puis une fois par étage, même si le possédé change (24 décembre : « c'est beaucoup trop que le traître puisse
+    /// 2 fois par étage, et à chaque fois qu'il y a un nouveau traître, déplacer la Porte ») : avec les trois yeux, d'un clic pendant le vote de direction, le possédé fait partir
     /// la Porte de l'étage loin de sa place et loin de la table. Toute la table le voit, jamais qui ; les annonces tombent, le Chef de l'étage
     /// relit la boule (sans Chef par étage : on élit un Chef).
     /// Même collection que GridFlowTests, qui coupe un moment les sabotages des robots (ArcanaGame.BotsSabotage, partagé).
@@ -42,7 +43,7 @@ namespace Deck.Rules.Tests
             GridCoupV coup = Assert.Single(pv.grid.coups, c => c.id == ArcanaGame.CoupDoor);
             Assert.Equal("Déplacer la Porte", coup.name);
             Assert.True(coup.can); Assert.True(coup.direct); Assert.False(coup.used); Assert.Empty(coup.dirs); Assert.Equal(1, coup.left);
-            Assert.Contains("une seule fois", coup.text);
+            Assert.Contains("une fois par étage", coup.text);
             Assert.Equal(ArcanaGame.DoorMoveId, pv.secret.doorMove.id);
             Assert.True(pv.secret.doorMove.ready);
             Assert.Equal(ArcanaGame.CoupDoor, pv.secret.doorMove.a);
@@ -55,13 +56,13 @@ namespace Deck.Rules.Tests
             MapCase old = m.Door; int d0 = m.DoorDistance;
             g.Drain();
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
-            // la Porte est partie loin de sa place, plus loin de la table, sur une case que la table n'a pas vue
+            // la Porte est partie loin de sa place, jamais plus près de la table, sur une case que la table n'a pas vue
             Assert.NotSame(old, m.Door);
             Assert.Equal(CaseKind.Nuee, old.Kind);
             Assert.Equal(CaseKind.Porte, m.Door.Kind);
             Assert.False(m.Door.Seen);
             Assert.True(GrandMap.Dist(old, m.Door) >= m.K.FleeAway, "La Porte n'est qu'à " + GrandMap.Dist(old, m.Door) + " cases de son ancienne place.");
-            Assert.True(m.DoorDistance > d0, "La table était à " + d0 + " pas de la Porte, elle en est à " + m.DoorDistance + ".");
+            Assert.True(m.DoorDistance >= d0, "La table était à " + d0 + " pas de la Porte, elle en est à " + m.DoorDistance + ".");
             Assert.All(m.Announces, a => Assert.True(a.Old));
             Assert.False(m.NeedsElection);   // un Chef par étage : il reste, et relira la boule
             int chief = m.Chief;
@@ -74,7 +75,7 @@ namespace Deck.Rules.Tests
             List<FlowEvent> ev = g.Drain();
             Assert.Contains(ev, e => e.kind == "sabotage" && e.vis == 1 && e.forPlayer == poss && e.text.Contains("Toi seul"));
             Assert.DoesNotContain(ev, e => e.vis == 0 && e.text.Contains(g.Run.Party[poss].Name));
-            // une fois dans la partie
+            // une fois par étage
             Assert.True(g.Run.DoorMoveUsed);
             Assert.False(lv.doorMoveLeft);
             GridCoupV after = Assert.Single(g.ViewFor(poss).grid.coups, c => c.id == ArcanaGame.CoupDoor);
@@ -89,7 +90,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Un_nouveau_possede_retrouve_le_deplacement_de_la_Porte()
+        public void Un_nouveau_possede_ne_redeplace_pas_la_Porte_au_meme_etage()
         {
             ArcanaGame g = AtVote();
             int poss = g.Run.Possessed, next = (poss + 1) % 4;
@@ -98,10 +99,15 @@ namespace Deck.Rules.Tests
             g.Run.SetPossessed(next);   // le pacte du Diable, ou un démasquage
             Assert.True(GridFlowTests.Play(g, 53, x => x.Phase == FlowPhase.GrandMap), "Pas de nouveau vote de direction.");
             next = g.Run.Possessed;
+            Assert.False(g.ViewFor(next).secret.doorMove.ready);
+            Assert.True(Assert.Single(g.ViewFor(next).grid.coups, c => c.id == ArcanaGame.CoupDoor).used);
+            Assert.False(g.ViewFor((next + 1) % 4).doorMoveLeft);
+            Assert.False(g.Apply(FlowIntent.Of(next, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
+            // à l'étage suivant, elle peut de nouveau bouger, une fois
+            g.Run.EyesNewFloor();
             Assert.True(g.ViewFor(next).secret.doorMove.ready);
-            Assert.False(Assert.Single(g.ViewFor(next).grid.coups, c => c.id == ArcanaGame.CoupDoor).used);
             Assert.True(g.Apply(FlowIntent.Of(next, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
-            Assert.False(g.Apply(FlowIntent.Of(next, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));   // lui aussi, une seule fois
+            Assert.False(g.Apply(FlowIntent.Of(next, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
         }
 
         [Fact]

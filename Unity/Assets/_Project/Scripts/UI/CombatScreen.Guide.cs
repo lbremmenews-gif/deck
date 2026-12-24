@@ -108,6 +108,8 @@ namespace Deck.UI
                 case F.FlowPhase.GrandMap:
                     if (f.grid == null) return null;
                     return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null,
+                        // le détour, quand le Murmure le souffle : la table est tout près de la Porte
+                        f.possessed && f.eyesOn && f.secret != null && f.secret.whisperEye == F.ArcanaGame.DetourId ? "possede_detour" : null,
                         f.possessed && f.grid.coups.Exists(c => c.can) ? (f.eyesOn ? "possede_oeil_piege" : "possede_sabotage") : null, PossDime(f), PossFinal(f),
                         "carte", f.grid.totalSteps >= 1 ? "carte_hotel" : null);
                 case F.FlowPhase.Place:

@@ -52,10 +52,10 @@ namespace Deck.Rules.Flow
         {
             int p = it.player;
             if (it.Kind != IntentKind.MapMove || p != Grid.Chief || it.a < 0 || it.a > 3 || Grid.Toward(it.a) == null) return false;
-            MapCase c = Grid.Move(Enumerable.Repeat(it.a, N).ToArray());
-            Say("carte", NameOf(p) + " tranche : la table part au " + DirNames[it.a] + ".", 0, -1, "chef_tranche");
+            MapCase c = March(Enumerable.Repeat(it.a, N).ToArray());
+            Say("carte", NameOf(p) + " tranche : " + (Detoured ? DirThe(it.a) : "la table part " + DirAt(it.a)) + ".", 0, -1, "chef_tranche");
             DropAnnounce();
-            EnterCase(c);
+            Arrive(c);
             return true;
         }
 

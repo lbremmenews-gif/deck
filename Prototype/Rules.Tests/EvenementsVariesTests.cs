@@ -37,8 +37,9 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Une_table_ne_revoit_pas_les_evenements_des_parties_d_avant()
         {
+            // 18 parties (12 avant le 24 décembre) : 1,1 événement par partie en moyenne sur 60 graines, douze ne suffisaient plus à le voir
             var recent = new List<string>(); var seen = new List<string>(); int games = 0;
-            for (ulong seed = 300; seed < 312; seed++)
+            for (ulong seed = 300; seed < 318; seed++)
             {
                 ArcanaGame g = Play(seed, new List<string>(recent));
                 Assert.Empty(g.EventsShown.Intersect(recent));
