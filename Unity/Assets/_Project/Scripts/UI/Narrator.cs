@@ -201,13 +201,23 @@ namespace Deck.UI
         }
         private static float _quietUntil;
 
+        /// <summary>Une page est ouverte par-dessus la partie (menu Échap, réglages, pioche, carte, Collection) : la bande du haut passait sur son
+        /// titre (retour du PC, 24 décembre). La phrase attend, cachée, et reprend son temps à la fermeture. Tenu à vrai à chaque image par
+        /// CombatScreen.Tick ; il retombe seul 0,3 s après.</summary>
+        public static bool Covered
+        {
+            get => Time.realtimeSinceStartup < _coveredUntil;
+            set => _coveredUntil = value ? Time.realtimeSinceStartup + 0.3f : 0f;
+        }
+        private static float _coveredUntil;
+
         private void Update()
         {
             if (_group == null) return;
             PlaceBox();
             float now = Time.realtimeSinceStartup;
             if (Quiet) { _hideAt = Mathf.Min(_hideAt, now); _group.alpha = 0f; return; }
-            if (Yield && !Bottom)
+            if ((Yield || Covered) && !Bottom)
             {
                 if (_yieldLast >= 0f && now < _hideAt) _hideAt += now - _yieldLast;
                 _yieldLast = now;

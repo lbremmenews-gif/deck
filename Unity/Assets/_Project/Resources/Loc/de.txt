@@ -7212,3 +7212,4 @@ La Collection s'écrit en plus grand.	Die Sammlung hat größere Schrift.
 MENTIONS · FIOLES · OUBLI	STEMPEL · PHIOLEN · VERGESSEN
 Aucune carte ne convient	Keine Karte passt
 Dans ton deck, pour l'instant.	In deinem Deck, im Moment.
+Le Reflet du {0}	Das Spiegelbild von {0}

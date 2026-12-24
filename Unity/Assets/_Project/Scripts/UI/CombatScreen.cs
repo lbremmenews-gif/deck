@@ -2727,6 +2727,7 @@ namespace Deck.UI
             if (_stage == null) return;
             if (_colOnly) { FitStage(); if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
             TickCollection(Now);
+            Narrator.Covered = _popupOpen || _colOpen;
             // Un coup du combat programmé pour plus tard (Juice.After) qui tombe quand l'écran montre la carte, un vote, ou la scène du pas :
             // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
             {

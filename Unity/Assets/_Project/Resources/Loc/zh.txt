@@ -7156,3 +7156,4 @@ La Collection s'écrit en plus grand.	收藏的文字更大了。
 MENTIONS · FIOLES · OUBLI	印章 · 药瓶 · 遗忘
 Aucune carte ne convient	没有合适的牌
 Dans ton deck, pour l'instant.	目前在你的牌组中。
+Le Reflet du {0}	{0}的倒影

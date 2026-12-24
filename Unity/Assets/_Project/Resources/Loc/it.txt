@@ -7161,3 +7161,4 @@ La Collection s'écrit en plus grand.	La Collezione ha scritte più grandi.
 MENTIONS · FIOLES · OUBLI	TIMBRI · FIALE · OBLIO
 Aucune carte ne convient	Nessuna carta va bene
 Dans ton deck, pour l'instant.	Nel tuo mazzo, per ora.
+Le Reflet du {0}	Il Riflesso di {0}

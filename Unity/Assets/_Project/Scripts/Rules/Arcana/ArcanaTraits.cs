@@ -119,7 +119,7 @@ namespace Deck.Rules.Arcana
                     {
                         HeroUnit free = AliveHeroes.OrderBy(h => Foes.Count(o => o != f && o.Alive && Is(o, Trait.Reflet) && o.Bound == h.Id)).ThenBy(h => h.Id).FirstOrDefault();
                         f.Bound = free?.Id ?? -1;
-                        if (free != null) f.Name = "Le Reflet de " + free.Name;
+                        if (free != null) f.Name = free.Name.StartsWith("Le ") ? "Le Reflet du " + free.Name.Substring(3) : "Le Reflet de " + free.Name;
                         break;
                     }
             }

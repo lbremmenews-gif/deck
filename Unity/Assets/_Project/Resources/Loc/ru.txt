@@ -7190,3 +7190,4 @@ La Collection s'écrit en plus grand.	В Коллекции буквы стал�
 MENTIONS · FIOLES · OUBLI	ШТАМПЫ · ФЛАКОНЫ · ЗАБВЕНИЕ
 Aucune carte ne convient	Нет подходящей карты
 Dans ton deck, pour l'instant.	В твоей колоде, пока что.
+Le Reflet du {0}	Отражение: {0}

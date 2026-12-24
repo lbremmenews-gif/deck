@@ -10256,3 +10256,4 @@ La Collection s'écrit en plus grand.	The Collection uses larger text.
 MENTIONS · FIOLES · OUBLI	STAMPS · VIALS · FORGETTING
 Aucune carte ne convient	No card fits
 Dans ton deck, pour l'instant.	In your deck, for now.
+Le Reflet du {0}	The Reflection of the {0}
