@@ -1194,16 +1194,19 @@ namespace Deck.UI
             int factRows = Mathf.Min(2, g.facts.Count);
             // 5 lignes au plus : la dernière finit (y 872) au-dessus des coups du possédé (y 890) ; 4 quand ils sont six, sur deux rangs (dès y 852)
             int max = (GridSixCoups(g) ? 4 : 5) - factRows;
+            // l'élection prend plus de place (24 décembre) : la liste descend et ne garde que les deux dernières lignes, le reste se compte à droite
+            float dy = (F.FlowPhase)f.phase == F.FlowPhase.Election && GridElectStage ? ElectSaidDy : 0f;
+            if (dy > 0f) { max = GridSixCoups(g) ? 1 : 2; factRows = Mathf.Min(max - Mathf.Min(1, rows.Count), factRows); max -= factRows; }
             int more = Mathf.Max(0, rows.Count - max);
             bool ink = GridInk;
             TextMeshProUGUI h = Txt(_phase, "CE QUI A ÉTÉ DIT SUR LA PORTE" + (more > 0 && !ink ? "  (+ " + more + " plus anciennes)" : ""), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
-            PlaceTL(h.rectTransform, GridRx, 663f, GridRw - 20f, 26f);
+            PlaceTL(h.rectTransform, GridRx, 663f + dy, GridRw - 20f, 26f);
             if (ink)
             {
                 // à l'encre (13 décembre, « rends ça beau ») : le titre dans l'écriture des cartes, souligné ; à droite, en petit, comment s'en servir
-                if (Gothic(h, "Ce qui a été dit sur la Porte").font == _cardTitleFont && _cardTitleFont != null) { h.fontSize = 27f; h.rectTransform.sizeDelta = new Vector2(440f, 34f); PlaceTL(h.rectTransform, GridRx, 658f, 440f, 34f); }
+                if (Gothic(h, "Ce qui a été dit sur la Porte").font == _cardTitleFont && _cardTitleFont != null) { h.fontSize = 27f; h.rectTransform.sizeDelta = new Vector2(440f, 34f); PlaceTL(h.rectTransform, GridRx, 658f + dy, 440f, 34f); }
                 Image ul = Img(_phase, "souligne_encre", "Trait sous le titre");
-                PlaceTL(ul.rectTransform, GridRx, 690f, 400f, 6f);
+                PlaceTL(ul.rectTransform, GridRx, 690f + dy, 400f, 6f);
                 bool anyLive = rows.Any(x => !x.old);
                 string how = (anyLive ? "coche : ses cases s'allument" : "") + (anyLive && more > 0 ? "  ·  " : "") + (more > 0 ? "+ " + more + " plus ancienne" + (more > 1 ? "s" : "") : "");
                 if (how.Length > 0)
@@ -1212,7 +1215,7 @@ namespace Deck.UI
                     hw.fontStyle = FontStyles.Italic;
                     hw.textWrappingMode = TextWrappingModes.NoWrap;
                     hw.enableAutoSizing = true; hw.fontSizeMin = 13; hw.fontSizeMax = 17;
-                    PlaceTL(hw.rectTransform, GridRx + 450f, 664f, GridRw - 20f - 450f, 24f);
+                    PlaceTL(hw.rectTransform, GridRx + 450f, 664f + dy, GridRw - 20f - 450f, 24f);
                 }
             }
             float w = GridRw - 20f;
@@ -1222,7 +1225,7 @@ namespace Deck.UI
                 F.GridAnnounceV a = rows[i];
                 string k = GridAnnKey(a);
                 bool on = !a.old && _gridChecked.Contains(k);
-                float y = 712f + i * 36f;
+                float y = 712f + dy + i * 36f;
                 Image row = GridBox(_phase, on && !ink ? new Color(0.95f, 0.75f, 0.2f, 0.32f) : new Color(1f, 1f, 1f, 0f), "Annonce " + i);
                 PlaceTL(row.rectTransform, GridRx, y - 16f, w, 32f);
                 if (ink)
@@ -1277,7 +1280,7 @@ namespace Deck.UI
             }
             for (int j = 0; j < factRows; j++)
             {
-                float y = 712f + (shown + j) * 36f;
+                float y = 712f + dy + (shown + j) * 36f;
                 TextMeshProUGUI t = Txt(_phase, "La Longue-Vue : " + g.facts[g.facts.Count - factRows + j], 18, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.fontStyle = FontStyles.Italic;
                 t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 18;
@@ -1287,7 +1290,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI none = Txt(_phase, "Rien encore. Le Chef lira la boule de voyance et dira un chiffre.", 19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                 none.fontStyle = FontStyles.Italic;
-                PlaceTL(none.rectTransform, GridRx + 4f, 698f, w - 8f, 28f);
+                PlaceTL(none.rectTransform, GridRx + 4f, 698f + dy, w - 8f, 28f);
             }
         }
 

@@ -19,13 +19,14 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        // Les cartes (180 x 281, comme celles du tribunal en plus petit) se tiennent entre la ligne de règle (y 166) et « ce qui a été dit »
-        // (y 663) : la couronne au-dessus (y 182 à 262, 4 de plus quand elle flotte), les cartes de y 272 à 552, le sol de y 479 à 617 avec les noms dessus, puis une ligne.
-        private const float ElectCardY = 412f, ElectCardW = 180f, ElectCardH = 281f, ElectStep = 232f;
-        private const float ElectCrownY = 222f, ElectCrownSize = 80f, ElectGroundY = 548f, ElectNameY = 574f, ElectNoteY = 599f, ElectHintY = 637f;
+        // Agrandie le 24 décembre (le bas de la page restait vide) : la couronne (y 184 à 276), les cartes (204 x 318, y 292 à 610), le sol ocre
+        // jusqu'à y 694 avec les noms dessus, une ligne d'aide à y 726 ; « ce qui a été dit » descend de ElectSaidDy (GridSaid, Grid.cs).
+        private const float ElectCardY = 451f, ElectCardW = 204f, ElectCardH = 318f, ElectStep = 230f;
+        private const float ElectCrownY = 230f, ElectCrownSize = 92f, ElectGroundY = 604f, ElectGroundH = 190f, ElectNameY = 636f, ElectNoteY = 663f, ElectHintY = 728f;
+        private const float ElectSaidDy = 112f;
         private const float ElectBlankX = 1772f;
         // la tenture rouge derrière la couronne et les cartes (24 décembre, « trop austère ») ; Docs/maquette-vfx/tenture.js lit ces mesures
-        private const float ElectClothY = 172f, ElectClothW = 940f, ElectClothH = 400f;
+        private const float ElectClothY = 172f, ElectClothW = 940f, ElectClothH = 448f;
 
         private int _electBallotFor = -2;
         private float _electBallotAt = -10f;
@@ -55,7 +56,7 @@ namespace Deck.UI
 
             // la couronne en l'air, dans ses rayons (l'intro : la couronne flotte au-dessus des héros avant de tomber sur l'élu)
             Image rays = Img(_phase, "scene_couronnement_rayons", "Rayons de la couronne");
-            Place(rays.rectTransform, RoseX, ElectCrownY, 170f, 170f);
+            Place(rays.rectTransform, RoseX, ElectCrownY, 190f, 190f);
             rays.color = new Color(1f, 1f, 1f, 0.9f);
             Image crown = Img(_phase, "picto_couronne", "Couronne");
             Place(crown.rectTransform, RoseX, ElectCrownY, ElectCrownSize, ElectCrownSize);
@@ -73,7 +74,7 @@ namespace Deck.UI
 
             // le sol ocre, sous les pieds des cartes
             Image ground = Img(_phase, "sol_chef", "Sol ocre");
-            Place(ground.rectTransform, RoseX, ElectGroundY, 940f, 170f);
+            Place(ground.rectTransform, RoseX, ElectGroundY, 940f, ElectGroundH);
 
             for (int i = 0; i < n; i++)
             {
@@ -89,34 +90,34 @@ namespace Deck.UI
                     foreach (RawImage ri in card.GetComponentsInChildren<RawImage>()) ri.color = new Color(0.80f, 0.77f, 0.72f, 1f);
                 // le nom sur le sol (« toi » pour sa propre carte, comme au tribunal), puis sa coche : a voté, ou réfléchit encore
                 string label = self ? "toi" : ClueName(f, s.player, me);
-                TextMeshProUGUI nm = Txt(_phase, label, 20, self ? TrSoft : UiKit.Ink, !self, TextAlignmentOptions.Center);
+                TextMeshProUGUI nm = Txt(_phase, label, 24, self ? TrSoft : UiKit.Ink, !self, TextAlignmentOptions.Center);
                 if (self) nm.fontStyle = FontStyles.Italic;
                 nm.textWrappingMode = TextWrappingModes.NoWrap;
-                nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 20;
-                Place(nm.rectTransform, cx, ElectNameY, 176f, 28f);
-                float tw = Mathf.Min(176f, nm.Measure(label).x);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 24;
+                Place(nm.rectTransform, cx, ElectNameY, 172f, 32f);
+                float tw = Mathf.Min(172f, nm.Measure(label).x);
                 // Chef par étage : un Chef sortant l'est parce qu'il a été trop lent ; il ne vote pas (bulletin blanc d'office) : pas de coche, la note le dit
                 bool silent = outgoing && g.chiefPerFloor;
                 if (!silent)
                 {
                     Image mark = Img(_phase, s.ready ? "coche_encre" : "attente_encre", s.ready ? "A voté" : "Réfléchit encore");
-                    Place(mark.rectTransform, cx + tw * 0.5f + 17f, ElectNameY, 22f, 22f);
+                    Place(mark.rectTransform, cx + tw * 0.5f + 18f, ElectNameY, 24f, 24f);
                 }
                 if (outgoing)
                 {
-                    TextMeshProUGUI no = Txt(_phase, silent ? "Chef sortant · ne vote pas" : "Chef sortant", 16, UiKit.Red, false);
+                    TextMeshProUGUI no = Txt(_phase, silent ? "Chef sortant · ne vote pas" : "Chef sortant", 18, UiKit.Red, false);
                     no.fontStyle = FontStyles.Italic;
                     no.textWrappingMode = TextWrappingModes.NoWrap;
-                    no.enableAutoSizing = true; no.fontSizeMin = 12; no.fontSizeMax = 16;
+                    no.enableAutoSizing = true; no.fontSizeMin = 12; no.fontSizeMax = 18;
                     // 186 de large (210 avant) : sous la carte de droite, la note touchait le bord du sol ocre (capture du 18 décembre)
-                    Place(no.rectTransform, cx, ElectNoteY, 186f, 22f);
+                    Place(no.rectTransform, cx, ElectNoteY, 186f, 24f);
                 }
                 else if (g.conclave && s.player == g.chief)
                 {
                     // le Conclave : le Chef en place est rééligible (sa carte reste nette et cliquable) ; voter pour lui, c'est le garder
-                    TextMeshProUGUI no = Txt(_phase, "Chef en place", 16, UiKit.Ink, true);
+                    TextMeshProUGUI no = Txt(_phase, "Chef en place", 18, UiKit.Ink, true);
                     no.fontStyle = FontStyles.Italic;
-                    Place(no.rectTransform, cx, ElectNoteY, 200f, 22f);
+                    Place(no.rectTransform, cx, ElectNoteY, 200f, 24f);
                 }
                 if (can && !voted)
                 {
@@ -135,35 +136,36 @@ namespace Deck.UI
 
             // mon bulletin, plié, posé sur la carte choisie (rien sur les autres : le vote est secret)
             int ci = myVote >= 0 ? f.seats.FindIndex(s => s.player == myVote) : -1;
-            if (ci >= 0) ElectBallot(new Vector2(ElectCardX(ci, n) + 22f, ElectCardY + 36f), myVote); // au-dessus du nom écrit sur la carte
+            if (ci >= 0) ElectBallot(new Vector2(ElectCardX(ci, n) + 24f, ElectCardY + 42f), myVote); // au-dessus du nom écrit sur la carte
             else _electBallotFor = myVote;
 
             // une ligne sous le sol : ce qu'on fait, ou qui on attend ; à droite, le vote blanc (quelques mots soulignés et un petit bulletin)
             List<string> waiting = f.seats.Where(s => !s.ready && s.player != me).Select(s => ClueName(f, s.player, me)).ToList();
-            string hint = !voted ? (g.conclave ? (g.chief == me ? "Tu es le Chef en place : vote pour un autre, ou blanc." : "Clique la carte de ton Chef : celle du Chef en place pour le garder.") : "Clique la carte de celui que tu veux pour Chef.")
+            string hint = !voted ? (g.conclave ? (g.chief == me ? "Tu es le Chef en place : vote pour un autre, ou blanc." : "Clique la carte de celui que tu veux pour Chef.") : "Clique la carte de celui que tu veux pour Chef.")
                 : waiting.Count == 0 ? "Tout le monde a voté."
                 : (myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
             DebugElectHint = hint;
-            TextMeshProUGUI ht = Txt(_phase, hint, 21, voted ? CountGrey : UiKit.Ink, !voted, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI ht = Txt(_phase, hint, 25, voted ? CountGrey : UiKit.Ink, !voted, TextAlignmentOptions.MidlineLeft);
             if (voted) ht.fontStyle = FontStyles.Italic;
             ht.textWrappingMode = TextWrappingModes.NoWrap;
-            ht.enableAutoSizing = true; ht.fontSizeMin = 15; ht.fontSizeMax = 21;
-            PlaceTL(ht.rectTransform, GridRx + 12f, ElectHintY - 14f, ElectBlankX - 110f - GridRx - 12f, 28f);
+            ht.enableAutoSizing = true; ht.fontSizeMin = 16; ht.fontSizeMax = 25;
+            PlaceTL(ht.rectTransform, GridRx + 12f, ElectHintY - 17f, ElectBlankX - 126f - GridRx - 12f, 34f);
 
             bool blank = myVote == -1;
             Image slip = Img(_phase, blank ? "bulletin_pose" : "bulletin_attendu", "Bulletin blanc");
-            Place(slip.rectTransform, ElectBlankX - 74f, ElectHintY, 32f, 23f);
+            Place(slip.rectTransform, ElectBlankX - 80f, ElectHintY, 42f, 30f);
             if (voted && !blank) slip.color = new Color(1f, 1f, 1f, 0.45f);
-            TextMeshProUGUI w = Txt(_phase, blank ? "<u>tu votes blanc</u>" : "<u>voter blanc</u>", 20, blank ? UiKit.Red : voted ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI w = Txt(_phase, blank ? "<u>tu votes blanc</u>" : "<u>voter blanc</u>", 23, blank ? UiKit.Red : voted ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
             w.fontStyle = FontStyles.Italic;
             w.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(w.rectTransform, ElectBlankX - 52f, ElectHintY - 14f, 150f, 28f);
+            w.enableAutoSizing = true; w.fontSizeMin = 14; w.fontSizeMax = 23;
+            PlaceTL(w.rectTransform, ElectBlankX - 50f, ElectHintY - 16f, 154f, 32f);
             if (!voted)
             {
                 Image hitW = Img(_phase, "__aucun", "Vote blanc");
                 hitW.sprite = null; hitW.color = new Color(1f, 1f, 1f, 0.004f);
                 hitW.canvasRenderer.cullTransparentMesh = false;
-                PlaceTL(hitW.rectTransform, ElectBlankX - 96f, ElectHintY - 18f, 196f, 36f);
+                PlaceTL(hitW.rectTransform, ElectBlankX - 106f, ElectHintY - 20f, 212f, 40f);
                 PressClick(hitW, () => { _gridElectPick = -1; PlayFlow(FK.Elect, -1); });
                 HoverLift.Add(hitW, slip.rectTransform, new Vector2(0f, -4f));
                 DebugTarget("grid:elect-1", hitW);

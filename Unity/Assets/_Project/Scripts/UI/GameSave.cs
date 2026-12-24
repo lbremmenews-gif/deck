@@ -101,5 +101,12 @@ namespace Deck.UI
             string who = kind == Online ? (humans > 1 ? humans + " joueurs" : "en ligne") : hero;
             return who + (string.IsNullOrEmpty(j.savedAt) ? "" : " · " + j.savedAt);
         }
+
+        /// <summary>Le héros de la partie sauvegardée (« rat », « crapaud »…), null s'il n'est pas connu.</summary>
+        public static string HeroId(string kind)
+        {
+            GameJournal j = Read(kind, out _);
+            return j != null && j.localSeat >= 0 && j.localSeat < j.classes.Count ? ArcanaAuthority.ToArcana(j.classes[j.localSeat]) : null;
+        }
     }
 }
