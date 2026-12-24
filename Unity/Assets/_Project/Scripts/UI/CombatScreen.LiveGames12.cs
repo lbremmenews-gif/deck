@@ -283,5 +283,28 @@ namespace Deck.UI
                 bool inside = gone >= 1f; if (kept.gameObject.activeSelf != inside) kept.gameObject.SetActive(inside); if (!inside) return; float size = SeBounce((t - 1.1f) / 0.35f); LivePut(prey, 1130f - ChX, 470f - ChY); LiveTurn(prey, 2.9f * Mathf.Sin(now * 1.6f)); prey.localScale = Vector3.one * (1.05f * size); LiveTurn(wave, 180f + 13.8f * Mathf.Sin(now * 5.2f)); wave.localScale = Vector3.one * (1.15f * size);
             }
         }
+
+        // ================================================================== les chaises suivent la table, au combat
+
+        /// <summary>Au combat, la tache d'encre s'ouvre (0,9 s) et les anges se retournent un à un : la première chaise attend qu'on y voie. Puis une toutes les 0,2 s.</summary>
+        private const float ChairsAfter = 1.6f, ChairGap = 0.12f;
+        /// <summary>Pour l'essai : l'instant où la première chaise touche, et le lot en cours.</summary>
+        public float DebugChairsAt = -10f;
+
+        /// <summary>
+        /// Une chaise par ange, au début du combat (ArcanaCombat.ChairsFall). Quand l'écran s'ouvre, elles sont déjà tombées pour les règles : chaque ange montre
+        /// d'abord toute sa vie, qui descend à l'impact, et une bande de papier dit d'où elles viennent. Rend l'instant du premier impact.
+        /// </summary>
+        private float ChairsCome(IReadOnlyList<Deck.Authority.EventLine> lines, string text, float now)
+        {
+            float hit = now + ChairsAfter; DebugChairsAt = hit;
+            foreach (Deck.Authority.EventLine l in lines)
+            {
+                if (l.hit != "chaise" || !_unitsById.TryGetValue(l.targetId, out UnitW uw) || uw.deferredHp >= 0) continue;
+                uw.deferredHp = uw.shownHp; uw.shownHp = Mathf.Min(uw.maxHp, uw.shownHp + l.amount); uw.shown = uw.target = uw.trailShown = uw.shownHp / (float)uw.maxHp; uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
+            }
+            At(hit - 0.5f, () => { _trapPhaseKey = _phaseKeyNow; PaperStrip(text, TrapY, false, 5.5f, null, ref _trapRt); });
+            ResetHeroHits(hit); return hit;
+        }
     }
 }

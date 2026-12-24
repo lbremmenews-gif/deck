@@ -30,7 +30,7 @@ namespace Deck.UI
 
         public static bool Requested => Args().Contains("-foire");
 
-        /// <summary>« -minijeu ouija » (ou statue, garde, cassette, mandela, zone51, radio, pape, chambre, champ, etables, machin, seau, passager, cube, bois : les ids de LiveGame.Ids) : ouvre ce mini-jeu tout de suite. Null : rien de demandé.
+        /// <summary>« -minijeu ouija » (ou statue, garde, cassette, mandela, zone51, radio, pape, chambre, champ, etables, machin, seau, passager, cube, bois, chaine : les ids de LiveGame.Ids) : ouvre ce mini-jeu tout de suite. Null : rien de demandé.
         /// « -foire-heros » choisit aussi le héros.</summary>
         public static string LiveGame
         {

@@ -1745,12 +1745,13 @@ namespace Deck.UI
             "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_rate", "mini_seau_colle", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude",
             "mini_passager_oeuf", "mini_passager_bip", "mini_passager_ecran", "mini_passager_pas", "mini_passager_miaou", "mini_passager_crache", "mini_passager_attrape", "mini_passager_glisse", "mini_passager_ronron", "mini_passager_colle", "mini_passager_decolle", "mini_passager_conduit", "mini_passager_sas", "mini_passager_alarme", "mini_passager_depart",
             "mini_cube_porte", "mini_cube_tremble", "mini_cube_roule", "mini_cube_oeil", "mini_cube_croix", "mini_cube_botte", "mini_cube_rien", "mini_cube_froid", "mini_cube_presse", "mini_cube_grille", "mini_cube_salle", "mini_cube_tour", "mini_cube_dehors",
-            "mini_bois_crac", "mini_bois_lance", "mini_bois_attrape", "mini_bois_tourne", "mini_bois_tournis", "mini_bois_bouh", "mini_bois_personne", "mini_bois_fuit", "mini_bois_regle", "mini_bois_coin", "mini_bois_rembobine", "mini_bois_derriere", "mini_bois_selfie", "mini_bois_rec", "mini_bois_stop", "mini_bois_doigts", "mini_bois_craie", "mini_bois_tombe", "mini_bois_neige", "mini_bois_renifle" };
+            "mini_bois_crac", "mini_bois_lance", "mini_bois_attrape", "mini_bois_tourne", "mini_bois_tournis", "mini_bois_bouh", "mini_bois_personne", "mini_bois_fuit", "mini_bois_regle", "mini_bois_coin", "mini_bois_rembobine", "mini_bois_derriere", "mini_bois_selfie", "mini_bois_rec", "mini_bois_stop", "mini_bois_doigts", "mini_bois_craie", "mini_bois_tombe", "mini_bois_neige", "mini_bois_renifle",
+            "mini_chaine_pop", "mini_chaine_bouton", "mini_chaine_clac", "mini_chaine_image_0", "mini_chaine_image_1", "mini_chaine_image_2", "mini_chaine_image_3", "mini_chaine_image_4", "mini_chaine_image_5", "mini_chaine_chaise", "mini_chaine_pieds", "mini_chaine_rire", "mini_chaine_chaise_sort", "mini_chaine_jus", "mini_chaine_touche", "mini_chaine_patte", "mini_chaine_ici", "mini_chaine_souffle", "mini_chaine_main", "mini_chaine_eteint", "mini_chaine_sautille", "mini_chaine_avale" };
         private static readonly string[] MiniLangues = { "", "_en", "_es", "_it", "_de", "_ru", "_zh" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée, une croix sur une porte et une botte dans une autre, la Maîtresse filmée, un nom crié et la caméra lancée), la fin et son compte rendu.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée, une croix sur une porte et une botte dans une autre, la Maîtresse filmée, un nom crié et la caméra lancée, un fantôme trouvé dans la neige et tiré de la télé à plusieurs pattes), la fin et son compte rendu. Pour finir, les chaises de la télé qui tombent sur les anges au combat suivant.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1782,12 +1783,14 @@ namespace Deck.UI
             art.AddRange(new[] { "porte_0", "porte_1", "porte_2", "trappe_0", "trappe_1", "trappe_2", "oeil_0", "oeil_1", "oeil_2", "oeil_3", "piege_0", "piege_1", "piege_2", "forme_0", "forme_1", "case_0", "case_1", "jouet_0", "jouet_1", "botte", "miettes", "croix", "planches", "plaque", "plan" }.Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "morceaux_" + h)).Select(n => "mini_cube_" + n));
             art.AddRange(new[] { "arbre_0", "arbre_1", "arbre_2", "feu_0", "feu_1", "feu_2", "pierres", "sac", "sac_dos", "bonnet", "maitresse_0", "maitresse_1", "maitresse_2", "maitresse_3", "maitresse_4", "maitresse_5" }.SelectMany(n => new[] { "mini_bois_" + n, "mini_bois_" + n + "_n" }));   // le bois, puis le même vu à la caméra
             art.AddRange(new[] { "bobine", "cadre", "camera_0", "camera_1", "cassette", "champignon", "compteur", "crac", "doigts", "dos", "fumee_0", "fumee_1", "lampe", "punie", "regle", "tournis_0", "tournis_1" }.Select(n => "mini_bois_" + n));
+            art.AddRange(new[] { "cadre", "calme", "anneau", "pupille", "forme_0", "forme_1", "contour_0", "contour_1", "drap_0", "drap_1", "fuyard_0", "fuyard_1", "bouton_0", "bouton_1", "jus_0", "jus_1", "chaise", "molette", "poupee", "trace", "main", "telecommande", "linge" }.Select(n => "mini_chaine_" + n));
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager", "mini_cube", "mini_cube_salle", "mini_cube_dehors", "mini_bois", "mini_bois_n", "mini_bois_derriere", "mini_bois_ecorce", "mini_bois_fin" }.Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "mini_bois_nez_" + h)).Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager", "mini_cube", "mini_cube_salle", "mini_cube_dehors", "mini_bois", "mini_bois_n", "mini_bois_derriere", "mini_bois_ecorce", "mini_bois_fin", "mini_chaine", "mini_chaine_vide", "mini_chaine_neige" }.Concat(Enumerable.Range(0, 6).Select(i => "mini_chaine_image_" + i)).Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "mini_bois_nez_" + h)).Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
             // la voix d'enfant dit les neuf chiffres dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
             missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
-            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager", "mini_cube", "mini_bois" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
+            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager", "mini_cube", "mini_bois", "mini_chaine" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
+            if (CombatScreen.HitSheet("chaise") == null) missing.Add("Hits/touche_chaise");
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -2229,6 +2232,52 @@ namespace Deck.UI
                     SendMouse(new Vector2(960f, 40f), false, false);
                     Check(alone && framed && cried && tossed, "je me suis retourné, j'ai filmé la Maîtresse, crié un nom et lancé la caméra (nez à nez : " + boo + ", ses doigts : " + clawed + ", au coin : " + wall + ", mon nez : " + nosy + ", dans mon dos : " + blind + ")");
                 }
+                else if (id == "chaine")
+                {
+                    // ma patte rejoint le fantôme : je le vois tant qu'il bouge, plus du tout quand il s'arrête ; un clic tout seul le fait fuir ; puis je crie « Ici ! », et j'appuie avec les autres ; plus loin, une chaise tombe, et ils sont deux
+                    const int press = Deck.Rules.Flow.LiveChaine.Press; bool seen = false, still = false, alone = false, cried = false, pulled = false, aired = false, chair = false, twin = false; int tries = 0; float near = 0f, again = 0f, last = Time.realtimeSinceStartup;
+                    yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_chaine_jeu.png", false);
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 66f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && game.LiveNow is Deck.Rules.Flow.LiveChaine tv;)
+                    {
+                        var c = Screen.DebugLiveView.chaine; float now = Time.realtimeSinceStartup, dt = now - last; last = now; int seats = c.px.Count; if (me >= seats) { yield return null; continue; }
+                        if (tv.Showing) { near = 0f; if (!aired) { aired = true; yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_chaine_emission.png", false); } yield return null; continue; }
+                        var all = tv.Things; var mind = new Vector2(c.px[me], c.py[me]); var prey = all.Where(t => t.kind % 10 == Deck.Rules.Flow.LiveChaine.Ghost).OrderBy(t => Vector2.Distance(mind, new Vector2(t.x, t.y))).FirstOrDefault(); if (prey == null) { yield return null; continue; }
+                        var at = new Vector2(prey.x, prey.y); bool moves = prey.kind < 10; SendMouse(at + (seen && still ? Vector2.zero : new Vector2(64f, 62f)), false, false);   // d'abord à côté de lui, pour la photo : la patte le cacherait
+                        near = Vector2.Distance(mind, at) < 110f ? near + dt : 0f; if (tv.Shocked(me) || near < 0.3f) { yield return null; continue; }
+                        if (moves && !seen) { seen = true; Check(c.things.Any(q => q.kind == Deck.Rules.Flow.LiveChaine.Ghost), "tout près de ma patte la neige se calme, et le fantôme qui bouge s'y voit"); yield return Shot("../mini-jeux/unity_chaine_fantome.png", false); continue; }
+                        if (!moves && seen && !still) { still = true; yield return new WaitForSecondsRealtime(0.25f); yield return Shot("../mini-jeux/unity_chaine_arrete.png", false); continue; }   // arrêté : on ne doit plus rien voir
+                        if (!seen || !still) { yield return null; continue; }
+                        int[] with = Enumerable.Range(0, seats).Where(s => s != me && !tv.Shocked(s) && Mathf.Abs(c.px[s] - at.x) < 76f && Mathf.Abs(c.py[s] - at.y) < 90f).ToArray();
+                        if (!alone && with.Length == 0 && !tv.Held)
+                        {
+                            alone = true; int fled = c.fled, had = c.caught; yield return Click(at); yield return Shot("../mini-jeux/unity_chaine_tenu.png", false);
+                            for (float w = 0f; w < 1f && Screen.DebugLiveView != null && Screen.DebugLiveView.chaine.fled == fled && Screen.DebugLiveView.chaine.caught == had; w += Time.unscaledDeltaTime) yield return null; if (Screen.DebugLiveView == null || Screen.DebugLiveView.chaine.caught > had) continue;
+                            Check(Screen.DebugLiveView.chaine.fled > fled && Screen.DebugLiveView.chaine.first == me, "ma patte toute seule : il se sauve en riant, et je prends le jus"); yield return new WaitForSecondsRealtime(0.15f); yield return Shot("../mini-jeux/unity_chaine_jus.png", false); continue;
+                        }
+                        var seat_ = all.FirstOrDefault(t => t.kind % 10 == Deck.Rules.Flow.LiveChaine.Chair);
+                        if (seat_ != null && !chair && pulled && !tv.Held)
+                        {
+                            chair = true; int popped = c.popped; yield return Click(new Vector2(seat_.x, seat_.y)); yield return new WaitForSecondsRealtime(0.3f); if (Screen.DebugLiveView == null) break;
+                            Check(Screen.DebugLiveView.chaine.popped > popped, "un clic sur une chaise : elle tombe de la télé"); yield return Shot("../mini-jeux/unity_chaine_chaise.png", false); continue;
+                        }
+                        if (tv.Freed >= 4 && !twin && all.Count(t => t.kind == Deck.Rules.Flow.LiveChaine.Ghost) > 1) { twin = true; yield return Shot("../mini-jeux/unity_chaine_deux.png", false); continue; }
+                        if (tv.Held || with.Length >= c.need - 1)
+                        {
+                            // on y est : j'appuie, et les robots suivent ; au troisième raté, je leur prends la patte, pour voir la suite
+                            int caught = c.caught; tries++; yield return Click(at); if (tries > 2 && game.LiveNow is Deck.Rules.Flow.LiveChaine tv2 && tv2.Held) foreach (int s in Enumerable.Range(0, seats).Where(s => s != me)) { var g = tv2.Things.OrderBy(t => Vector2.Distance(at, new Vector2(t.x, t.y))).FirstOrDefault(); if (g != null) tv2.Input(s, new Deck.Rules.Flow.LiveInput(g.x, g.y, false, press)); }
+                            for (float w = 0f; w < 0.7f && Screen.DebugLiveView != null && Screen.DebugLiveView.chaine.caught == caught; w += Time.unscaledDeltaTime) yield return null; if (Screen.DebugLiveView == null) break;
+                            if (Screen.DebugLiveView.chaine.caught > caught && !pulled) { pulled = true; Check(Screen.DebugLiveView.chaine.freed > 0, "presque toutes les pattes dessus : on le tire de la télé, et la chaîne revient"); yield return Shot("../mini-jeux/unity_chaine_attrape.png", false); } continue;
+                        }
+                        if (now - again > 3.4f)
+                        {
+                            again = now; yield return Click(at, true); yield return new WaitForSecondsRealtime(0.25f); if (cried || Screen.DebugLiveView == null) continue;
+                            cried = Screen.DebugLiveView.chaine.calls.Any(q => q.seat == me) && Screen.DebugLiveView.barks.Any(q => q.seat == me && q.text == "ICI !"); Check(cried, "clic droit : je crie « Ici ! », là où est ma patte"); yield return Shot("../mini-jeux/unity_chaine_ici.png", false);
+                        }
+                        yield return null;
+                    }
+                    SendMouse(new Vector2(960f, 40f), false, false);
+                    Check(seen && still && alone && cried && pulled, "j'ai vu le fantôme bouger puis disparaître, je l'ai fait fuir, crié « Ici ! », et on l'a tiré de la télé (chaînes : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.chaine.freed : 0) + ", essais à plusieurs : " + tries + ", chaise tombée : " + chair + ", deux fantômes : " + twin + ")");
+                }
                 else
                 {
                     yield return Shot("../mini-jeux/unity_garde_jeu.png", false);
@@ -2255,6 +2304,16 @@ namespace Deck.UI
                 Check(Screen.DebugNoticeOpen, "le compte rendu du mini-jeu est à l'écran");
                 yield return new WaitForSecondsRealtime(1.6f); yield return Shot("../mini-jeux/unity_" + id + "_resultat.png", false);
                 Settle();
+            }
+            // les chaises de la télé (le lot de « La Chaîne Fantôme ») : au combat suivant il en tombe une sur chaque ange, et la barre du haut dit combien de combats il reste
+            game.Run.ChairFights = game.LiveK.ChaineFights; game.Run.ChairHit = game.LiveK.ChaineHit; LocalGameController.LiveRealTime = false;
+            bool fight = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000); float opens = Time.realtimeSinceStartup; Check(fight && game.Run.ChairFights == game.LiveK.ChaineFights - 1, "les chaises suivent la table : au combat suivant, il en reste " + game.Run.ChairFights);
+            if (fight)
+            {
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); int hits = Screen.DebugHeroHits, foes = View(me).flow.combat.foes.Count; while (Screen.DebugNow < Screen.DebugChairsAt - 0.1f && Time.realtimeSinceStartup - opens < 4f) yield return null;
+                yield return Shot("../mini-jeux/unity_chaises_1_avant.png", false); while (Screen.DebugNow < Screen.DebugChairsAt + 0.06f && Time.realtimeSinceStartup - opens < 6f) yield return null; yield return Shot("../mini-jeux/unity_chaises_2_impact.png", false);
+                yield return new WaitForSecondsRealtime(1f); yield return Shot("../mini-jeux/unity_chaises_3_apres.png", false);
+                Check(hits >= foes && Screen.DebugLastHeroHit == "chaise", "une chaise est tombée sur chaque ange (" + hits + " pour " + foes + ", dernier coup : " + Screen.DebugLastHeroHit + ")");
             }
             LocalGameController.LiveRealTime = live; _c.botsForOtherSeats = bots; Deck.Authority.ArcanaAuthority.GrandMapMode = grand;
         }

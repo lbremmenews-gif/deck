@@ -2312,6 +2312,7 @@ namespace Deck.UI
                         {
                             // Les coups des héros : planche sur la carte de l'ange, impact, nombre × 1,5.
                             float th = ScheduleHeroHit(l, hit, false);
+                            if (l.hit == "chaise") _hitBase += ChairGap;   // l'une après l'autre, pas toutes d'un coup
                             Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, th, true, l.amount, true, l.blocked);
                             feelAt = th;
                             break;
@@ -2360,6 +2361,7 @@ namespace Deck.UI
                         }
                         break;
                     case "Voice":
+                        if (l.vfx == "chaises") { feelAt = hit = ChairsCome(lines, l.text, now); break; }   // les chaises de la télé (CombatScreen.LiveGames12.cs)
                         if (IsMurmur(l)) { StepAt(l.targetId, 0, l.amount, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "oeil_reveil") feelAt = EyeOpens(l, Mathf.Max(hit, now)); // Melchisédech ouvre l'Œil qui réveille, personne n'est blessé
                         break;
