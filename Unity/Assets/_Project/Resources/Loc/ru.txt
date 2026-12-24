@@ -6744,6 +6744,54 @@ NEUF !	ДЕВЯТЬ!
 Elle est oubliée, avec « {0} ».	Она забыта вместе с картой «{0}».
 Elle est oubliée deux fois.	Она забыта дважды.
 {0} oublie deux fois « {1} ».	{0} дважды забывает «{1}».
+La Chambre Rouge	Красная комната
+Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	Здесь говорят задом наперёд. Твоё слово всегда для другого: переверни его и скажи ему, он коснётся предмета. За каждую ошибку садится двойник. На четвёртом всё кончено.
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Нажми на предмет, чтобы коснуться его. Правая кнопка на предмете: сказать это слово тому, кто его ждёт.
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Прочти слово неверно или коснись не того. Комната всегда покажет двух подозреваемых.
+Chacun reçoit le double de sa meilleure carte.	Каждый получает двойника своей лучшей карты.
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	Занавес открывается. Уходя, двойники кое-что вам оставляют.
+{0} reçoit le double de « {1} ».	{0} получает двойника карты «{1}».
+Le rideau	Занавес
+Il s'est ouvert	Открылся
+{0} mots justes. Aucun double assis.	Верных слов: {0}. Ни одного двойника.
+{0} mots justes. Un double assis.	Верных слов: {0}. Сел один двойник.
+{0} mots justes. {1} doubles assis.	Верных слов: {0}. Двойников в креслах: {1}.
+La même, déjà améliorée.	Та же самая, уже улучшенная.
+La même, exactement.	Точно такая же.
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Вы проползаете под занавесом. Каждый подбирает в складках {0} [монету|монеты|монет].
+Les fauteuils	Кресла
+Aucun double assis	Ни одного двойника
+Un double assis	Сел один двойник
+{0} doubles assis	Двойников: {0}
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	Верных слов: {0}. Занавес застрял на полпути.
+Elles étaient dans les plis du rideau.	Они лежали в складках занавеса.
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Двойники ненадолго выходят вместо вас. Каждый теряет {0} ОЗ.
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Занавес падает. За ним был ещё один. Каждый теряет {0} ОЗ.
+{0} mots justes.	Верных слов: {0}.
+{0} mot juste.	Верных слов: {0}.
+Personne n'a vu la différence.	Никто не заметил разницы.
+LE CAFÉ	КОФЕ
+LA TARTE	ПИРОГ
+LA BÛCHE	ПОЛЕНО
+LE DISQUE	ПЛАСТИНКА
+LA CHOUETTE	ФИЛИН
+LA BAGUE	КОЛЬЦО
+LE MIROIR	ЗЕРКАЛО
+Clic droit sur la chose : lui dire ce mot.	Правая кнопка на предмете: сказать ему слово.
+C'ÉTAIT {0}.	ЭТО {0}.
+{0} l'entendait, et c'était pour {1}.	{0} слышит слово, {1} его ждёт.
+TROP TARD !	ПОЗДНО!
+Personne ne te parlait : ta main s'endort.	С тобой никто не говорил: рука немеет.
+On a un mot pour toi. Écoute !	Для тебя есть слово. Слушай!
+La pièce se tait un instant.	Комната на миг замолкает.
+LE RIDEAU S'OUVRE	ЗАНАВЕС ОТКРЫВАЕТСЯ
+LE RIDEAU HÉSITE	ЗАНАВЕС КОЛЕБЛЕТСЯ
+ILS SONT QUATRE	ИХ ЧЕТВЕРО
+LE RIDEAU RETOMBE	ЗАНАВЕС ПАДАЕТ
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Снаружи прошло двадцать пять минут. Или двадцать пять лет.
+Vous passez dessous, en rampant.	Вы проползаете под ним.
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Ваши двойники встают. Они очень на вас похожи.
+Derrière, il y avait un autre rideau.	За ним был ещё один занавес.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

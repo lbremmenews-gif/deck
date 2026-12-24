@@ -6723,6 +6723,54 @@ NEUF !	¡NUEVE!
 Elle est oubliée, avec « {0} ».	Queda olvidada, junto con «{0}».
 Elle est oubliée deux fois.	Queda olvidada dos veces.
 {0} oublie deux fois « {1} ».	{0} olvida dos veces «{1}».
+La Chambre Rouge	La Habitación Roja
+Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	Aquí se habla al revés. La palabra que oyes es siempre para otro: dale la vuelta y dísela, y tocará el objeto. Con cada error se sienta un doble. Al cuarto, se acabó.
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Haz clic en un objeto para tocarlo. Clic derecho en un objeto: decir esa palabra a quien la espera.
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Lee mal tu palabra, o toca lo que no es. La habitación siempre mostrará a dos sospechosos.
+Chacun reçoit le double de sa meilleure carte.	Cada uno recibe un doble de su mejor carta.
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	El telón se abre. Vuestros dobles os dejan algo al marcharse.
+{0} reçoit le double de « {1} ».	{0} recibe un doble de «{1}».
+Le rideau	El telón
+Il s'est ouvert	Se ha abierto
+{0} mots justes. Aucun double assis.	{0} palabras acertadas. Ningún doble sentado.
+{0} mots justes. Un double assis.	{0} palabras acertadas. Un doble sentado.
+{0} mots justes. {1} doubles assis.	{0} palabras acertadas. {1} dobles sentados.
+La même, déjà améliorée.	La misma, ya mejorada.
+La même, exactement.	Exactamente la misma.
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Pasáis a rastras bajo el telón. Cada uno recoge {0} monedas entre los pliegues.
+Les fauteuils	Los sillones
+Aucun double assis	Ningún doble sentado
+Un double assis	Un doble sentado
+{0} doubles assis	{0} dobles sentados
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} palabras acertadas. El telón se paró a media altura.
+Elles étaient dans les plis du rideau.	Estaban entre los pliegues del telón.
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Vuestros dobles salen en vuestro lugar un rato. Cada uno pierde {0} PV.
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	El telón cae. Detrás había otro. Cada uno pierde {0} PV.
+{0} mots justes.	{0} palabras acertadas.
+{0} mot juste.	{0} palabra acertada.
+Personne n'a vu la différence.	Nadie ha notado la diferencia.
+LE CAFÉ	EL CAFÉ
+LA TARTE	LA TARTA
+LA BÛCHE	EL TRONCO
+LE DISQUE	EL DISCO
+LA CHOUETTE	LA LECHUZA
+LA BAGUE	EL ANILLO
+LE MIROIR	EL ESPEJO
+Clic droit sur la chose : lui dire ce mot.	Clic derecho en la cosa: decirle esa palabra.
+C'ÉTAIT {0}.	ERA {0}.
+{0} l'entendait, et c'était pour {1}.	{0} la oía, y era para {1}.
+TROP TARD !	¡TARDE!
+Personne ne te parlait : ta main s'endort.	Nadie te hablaba: se te duerme la mano.
+On a un mot pour toi. Écoute !	Hay una palabra para ti. ¡Escucha!
+La pièce se tait un instant.	La habitación calla un instante.
+LE RIDEAU S'OUVRE	EL TELÓN SE ABRE
+LE RIDEAU HÉSITE	EL TELÓN DUDA
+ILS SONT QUATRE	SON CUATRO
+LE RIDEAU RETOMBE	EL TELÓN CAE
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Fuera han pasado veinticinco minutos. O veinticinco años.
+Vous passez dessous, en rampant.	Pasáis por debajo, a rastras.
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Vuestros dobles se levantan. Se os parecen mucho.
+Derrière, il y avait un autre rideau.	Detrás había otro telón.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

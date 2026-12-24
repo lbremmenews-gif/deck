@@ -82,12 +82,13 @@ namespace Deck.Rules.Tests
                 }
                 if (level == 2 && id == "radio") { Assert.Equal(cards - 8, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); }
                 if (level == 2 && id == "pape") Assert.All(g.Run.Party, l => Assert.Equal(160, l.Gold));   // « 5 » : aucun siège n'a le scoop
+                if (level == 2 && id == "chambre") { Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player)); }
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -442,7 +443,79 @@ namespace Deck.Rules.Tests
             Assert.Contains(g.ViewFor(0).notice.tiles, t => t.kind == "heros" && t.player == 1);
         }
 
+        // ------------------------------------------------------------------ la Chambre Rouge
+
+        private static LiveInput Touch(int thing) => new LiveInput(960, 760, false, thing);
+
+        /// Fait avancer la pièce jusqu'à ce qu'un mot soit en l'air et que la lumière soit allumée, sans que personne ne bouge.
+        private static LiveChambre.Order Word(LiveChambre g)
+        {
+            for (int k = 0; k < 600 && !g.Over && (g.Orders.Count == 0 || g.Dark); k++) g.Step(1f / 30f);
+            Assert.False(g.Over); return g.Orders[0];
+        }
+
+        [Fact]
+        public void Chambre_chacun_entend_un_mot_pour_un_autre_et_jamais_le_sien()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5); int heard = 0;
+            Run(g, LiveGame.Countdown - 0.1f); Assert.Empty(g.Orders); Assert.False(g.Dark);   // rien pendant le décompte, et la lumière est allumée
+            for (int k = 0; k < 900 && !g.Over; k++)
+            {
+                g.Step(1f / 30f); Assert.InRange(g.Orders.Count, 0, 3);
+                for (int p = 0; p < 4; p++)
+                {
+                    ChambreV v = g.ViewFor(p).chambre; Assert.Equal(8, v.slots.Distinct().Count());
+                    LiveChambre.Order read = g.Orders.FirstOrDefault(o => o.From == p), told = g.Orders.FirstOrDefault(o => o.To == p);
+                    if (read == null) Assert.Equal((-1, -1), (v.word, v.to)); else { heard++; Assert.Equal((read.Thing, read.To), (v.word, v.to)); Assert.NotEqual(p, v.to); }
+                    Assert.Equal(told != null, v.mine > 0f);   // on sait qu'on a un mot pour moi, jamais lequel : la vue ne le porte pas
+                }
+            }
+            Assert.True(heard > 0);
+        }
+
+        [Fact]
+        public void Chambre_le_bon_objet_compte_le_mauvais_fait_asseoir_le_double_de_celui_qui_touche()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5);
+            LiveChambre.Order o = Word(g); int other = Enumerable.Range(0, 4).First(p => g.Orders.All(x => x.To != p));
+            g.Input(other, Touch(o.Thing)); g.Step(1f / 30f);
+            Assert.Equal((0, 0), (g.Done, g.Doubles)); Assert.True(g.ViewFor(other).chambre.cramp > 0.9f);   // ce n'était pas pour lui : sa main s'endort, rien d'autre
+            o = Word(g); g.Input(o.To, Touch(o.Thing)); g.Step(1f / 30f);
+            Assert.Equal((1, 0), (g.Done, g.Doubles)); ChambreV v = g.ViewFor(o.From).chambre; Assert.Equal((1, 1, o.To), (v.stamp, v.stampKind, v.stampTo));
+            o = Word(g); g.Input(o.To, Touch((o.Thing + 1) % LiveChambre.Things)); g.Step(1f / 30f); v = g.ViewFor(0).chambre;
+            Assert.Equal((1, 1), (g.Done, g.Doubles)); Assert.Equal(new[] { o.To }, v.doubles);
+            Assert.Equal((0, o.Thing, o.From, o.To), (v.stampKind, v.stampWord, v.stampFrom, v.stampTo));   // la pièce dit le mot, et les deux suspects
+        }
+
+        [Fact]
+        public void Chambre_le_silence_aussi_fait_asseoir_un_double_et_le_quatrieme_arrete_tout()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5); Run(g, 60f);
+            Assert.True(g.Over); Assert.True(g.T < g.Length); Assert.Equal(LiveChambre.Chairs, g.Doubles); Assert.Equal(0, g.Result.Level);
+        }
+
+        [Fact]
+        public void Chambre_la_lumiere_vacille_et_chaque_chose_a_change_de_place()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5); int[] before = g.ViewFor(0).chambre.slots.ToArray();
+            for (int k = 0; k < 900 && !g.Dark; k++) { g.Step(1f / 30f); if (g.Orders.Count > 0 && !g.Dark) { LiveChambre.Order o = g.Orders[0]; g.Input(o.To, Touch(o.Thing)); } }
+            Assert.True(g.Dark); int[] after = g.ViewFor(0).chambre.slots.ToArray(); Assert.All(Enumerable.Range(0, 8), i => Assert.NotEqual(before[i], after[i]));
+            int done = g.Done, sat = g.Doubles; for (int p = 0; p < 4; p++) g.Input(p, Touch(0)); g.Step(1f / 30f); Assert.Equal((done, sat), (g.Done, g.Doubles));   // dans le noir, on ne touche à rien
+        }
+
+        [Fact]
+        public void Chambre_chacun_repart_avec_le_double_de_sa_meilleure_carte()
+        {
+            ArcanaGame g = Open("chambre", true); Ready(g);
+            ArcanaCatalog cat = ArcanaContent.Build();
+            foreach (HeroLoadout l in g.Run.Party) l.Deck.Add(new CardInst { Def = cat.Cards.Values.First(c => c.Rarity == Rarity.Legendaire && c.ClassId == l.ClassId), Up = true });
+            string[] best = g.Run.Party.Select(l => l.Deck.Last().Def.Id).ToArray(); int[] had = g.Run.Party.Select(l => l.Deck.Count).ToArray();
+            g.LiveEnd("2,12,1");
+            for (int i = 0; i < 4; i++) { HeroLoadout l = g.Run.Party[i]; Assert.Equal(had[i] + 1, l.Deck.Count); Assert.Equal((best[i], true), (l.Deck.Last().Def.Id, l.Deck.Last().Up)); }
+        }
+
         [Theory]
+        [InlineData("chambre")]
         [InlineData("cassette")]
         [InlineData("mandela")]
         [InlineData("zone51")]

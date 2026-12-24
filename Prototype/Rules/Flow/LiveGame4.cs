@@ -41,11 +41,11 @@ namespace Deck.Rules.Flow
         private readonly List<int> _doubles = new List<int>();
         private int[] _slots = new int[0], _read = new int[0], _told = new int[0], _last = new int[0];
         private float[] _cramp = new float[0];
-        private float _nextAt = 0.4f, _swapAt = SwapEvery, _darkUntil = -1f;
+        private float _nextAt = 0.4f, _swapAt = SwapEvery, _darkUntil = -100f;
         private int _done, _stamp, _stampKind, _stampWord, _stampTouch = -1, _stampFrom = -1, _stampTo = -1;
 
-        /// Douze mots justes ouvrent le rideau (dix à trois, où l'on écoute moins de mots à la fois) ; un peu plus de la moitié compte à moitié.
-        public int Need => N >= 4 ? 12 : 10;
+        /// Douze mots justes ouvrent le rideau (neuf à trois, où l'on écoute moins de mots à la fois) ; un peu plus de la moitié compte à moitié.
+        public int Need => N >= 4 ? 12 : 9;
         public int NeedHalf => Need / 2 + 1;
         public int Done => _done;
         public int Doubles => _doubles.Count;

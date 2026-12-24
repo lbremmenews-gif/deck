@@ -577,3 +577,13 @@ Mâchoire du haut
 Mâchoire du bas
 Étiquette de {0}
 Ombre de carte
+Fauteuils
+Carton du mot
+Temps du mot
+Reste
+Nom de la chose
+Noir
+Œil dans le noir
+Compte
+On me parle
+Le mot perdu

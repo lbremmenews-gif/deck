@@ -13,13 +13,14 @@ const TXT = {
   mandela: ['L\'Effet Mandela', 'Retenez ce salon. La lumière va s\'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu\'un aura un faux souvenir, et il en sera sûr.', 'Clique l\'objet qui a changé. L\'objet le plus montré est la réponse de la table.', '50 pièces et une fiole chacun.'],
   zone51: ['Zone 51', 'Courez jusqu\'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c\'est à lui de crier. Elles changent de main à chaque fois.', 'Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».', '10 pièces par joueur arrivé, et un coffre.'],
   radio: ['La Radio des Nombres', 'Une voix d\'enfant récite un code. Chacun n\'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l\'ordre. Une touche ne compte que si deux d\'entre vous appuient dessus.', 'Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.', '2 cartes de départ oubliées chacun.'],
-  pape: ['Le Direct du Pape Reptilien', 'Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c\'est une preuve. Cliquer pour rien fait scandale.', 'Clic gauche : passer à l\'antenne. Clic droit : crier « Maintenant ! ».', '60 pièces chacun, et 25 de plus pour le scoop.']
+  pape: ['Le Direct du Pape Reptilien', 'Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c\'est une preuve. Cliquer pour rien fait scandale.', 'Clic gauche : passer à l\'antenne. Clic droit : crier « Maintenant ! ».', '60 pièces chacun, et 25 de plus pour le scoop.'],
+  chambre: ['La Chambre Rouge', 'Ici, on parle à l\'envers. Le mot que tu entends est toujours pour un autre : remets-le à l\'endroit et dis-le-lui, il touchera l\'objet. À chaque erreur, un double s\'assoit. Au quatrième, c\'est fini.', 'Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l\'attend.', 'Chacun reçoit le double de sa meilleure carte.']
 };
 (async () => {
   const b64 = f => fs.readFileSync(f).toString('base64');
   const F = { Titre: 'MelchisedecTitre-SemiBold.ttf', Texte: 'MelchisedecTexte-Medium.ttf', Gras: 'MelchisedecTexte-Bold.ttf', Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
   let css = ''; for (const k in F) css += '@font-face{font-family:"' + k + '";src:url(data:font/ttf;base64,' + b64(path.join(ART, 'Fonts', F[k])) + ');}\n';
-  const imgs = {}, needed = f => f.startsWith('mini_' + tr.id) || f.startsWith('mini_bulle') || f.startsWith('mini_garde_lignes') || (tr.id === 'ouija' && f.startsWith('mini_flamme')) || (tr.id === 'radio' && f.startsWith('mini_ouija_patte'));   // seulement les images de ce jeu
+  const imgs = {}, needed = f => f.startsWith('mini_' + tr.id) || f.startsWith('mini_bulle') || f.startsWith('mini_garde_lignes') || (tr.id === 'ouija' && f.startsWith('mini_flamme')) || (['radio', 'chambre'].includes(tr.id) && f.startsWith('mini_ouija_patte'));   // seulement les images de ce jeu
   for (const f of fs.readdirSync(RES + '/Ui')) if (needed(f) && f.endsWith('.png')) imgs[f.slice(0, -4)] = 'data:image/png;base64,' + b64(RES + '/Ui/' + f);
   for (const f of fs.readdirSync(RES + '/Decors')) if (needed(f) && f.endsWith('.jpg')) imgs[f.slice(0, -4)] = 'data:image/jpeg;base64,' + b64(RES + '/Decors/' + f);
   for (const h of HEROES) imgs['carte_' + h] = 'data:image/png;base64,' + b64(ART + '/Placeholders/carte_' + h + '.png');
@@ -27,7 +28,7 @@ const TXT = {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } });
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + 'body{margin:0}</style></head><body><canvas id=c width=' + W + ' height=' + H + '></canvas></body></html>');
-  for (const f of ['minijeuxfilm2.js', 'minijeuxfilm3.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  for (const f of ['minijeuxfilm2.js', 'minijeuxfilm3.js', 'minijeuxfilm4.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   await p.evaluate(async ([imgs, tr, seat, HEROES, NAMES, TXT, fonts, W, BRIEF, FPS]) => {
     await Promise.all(fonts.map(f => document.fonts.load('30px "' + f + '"')));
     const I = {}; for (const k in imgs) { const im = new Image(); im.src = imgs[k]; await im.decode(); I[k] = im; }
@@ -62,7 +63,7 @@ const TXT = {
         if (brief !== undefined) { const r = brief > 1 + s * 0.7; txt(NAMES[s] + (me ? ' (TOI)' : ''), x + 88, 1000, 370, 36, 24, me ? OCRE : CREAM, { al: 'left', one: 1 }); txt(r ? 'EST PRÊT' : 'LIT LA CONSIGNE', x + 88, 1036, 370, 28, 17, me ? OCRE : CREAM, { al: 'left', one: 1 }); continue; }
         if (!b) { txt(NAMES[s] + (me ? ' (TOI)' : ''), x + 88, 1006, 370, 50, 24, me ? OCRE : CREAM, { al: 'left', one: 1 }); continue; }
         if (G.barks[s] !== b.serial) { G.barks[s] = b.serial; G.bubAt[s] = now; snd(now, 'mini_cri', 0.6, 0.85 + 0.13 * s); }
-        const u = cl((now - G.bubAt[s]) / 0.16, 0, 1), k = 0.6 + 0.4 * u + 0.12 * Math.sin(u * Math.PI); c.save(); c.translate(x + 76 + 63, 978 + 99); c.scale(k, k); c.drawImage(I.mini_bulle, -63, -99, 396, 99); txt(b.text, -49, -93, 366, 62, 25, INK, { font: 'SerifB' }); c.restore();
+        const u = cl((now - G.bubAt[s]) / 0.16, 0, 1), k = 0.6 + 0.4 * u + 0.12 * Math.sin(u * Math.PI); c.save(); c.translate(x + 76 + 63, 978 + 99); c.scale(k, k); c.drawImage(I.mini_bulle, -63, -99, 396, 99); txt(b.text, -49, -93, 366, 62, 25, INK, { font: 'SerifB', one: 1 }); c.restore();
       }
     };
     const world = (now, fn) => { const s = (now - G.shakeAt) / 0.45, a = s >= 0 && s < 1 ? G.amp * (1 - s) : 0; c.save(); c.translate(a * Math.sin(now * 71), a * Math.cos(now * 57)); c.drawImage(I['mini_' + id], 0, 0); fn(); c.restore(); };
@@ -126,7 +127,7 @@ const TXT = {
       if (isNew('door', g.door)) { snd(now, 'mini_rideau', 0.8); shake(now, 5); } if (isNew('scr', g.scratch)) snd(now, 'mini_gratte', 0.9); if (isNew('kn', g.knock)) { snd(now, 'toc', 1, 0.7); shake(now, 9); }
       pop(now);
     };
-    const outils = { c, I, G, seat, HEROES, NAMES, FPS, box, obox, piece, txt, snd, shake, isNew, doPop, pop, timer, world, cl, lerp, toward, INK, CREAM, OCRE, RED, HOT }, E2 = window.ecrans2(outils)[id] || window.ecrans3(outils)[id];
+    const outils = { c, I, G, seat, HEROES, NAMES, FPS, box, obox, piece, txt, snd, shake, isNew, doPop, pop, timer, world, cl, lerp, toward, INK, CREAM, OCRE, RED, HOT }, E2 = [window.ecrans2, window.ecrans3, window.ecrans4].map(f => f(outils)[id]).find(e => e);
     const level = v => E2 ? v.level : id === 'ouija' ? (v.ouija.done >= 6 ? 2 : v.ouija.done >= 4 ? 1 : 0) : id === 'statue' ? (v.statue.touched >= 0 ? 0 : Math.min(v.statue.dist0, v.statue.dist1) >= 34 ? 2 : 1) : v.garde.hits === 0 ? 2 : v.garde.hits === 1 ? 1 : 0;
     const words = v => { const l = level(v); return E2 ? E2.words(v) : id === 'ouija' ? [l === 2 ? '« ' + v.ouija.slots + ' »' : "L'ESPRIT S'EN VA", l === 2 ? "L'esprit a répondu. Il tient parole." : v.ouija.candles <= 0 ? "La dernière bougie vient de s'éteindre." : "Il n'a pas eu le temps de finir son mot."] : id === 'statue' ? [l === 0 ? 'ELLE VOUS A TOUCHÉS' : 'VOUS AVEZ TENU', l === 0 ? 'Personne ne regardait à ' + (v.statue.touched ? 'droite.' : 'gauche.') : l === 2 ? "Elles n'ont presque pas bougé." : 'Elles étaient tout près.'] : [v.garde.hits >= 3 ? 'TROIS INTRUSIONS' : 'SIX HEURES', l === 2 ? "Personne n'est entré cette nuit." : v.garde.hits >= 3 ? "La garde s'arrête là." : v.garde.hits === 1 ? 'Une mascotte est entrée cette nuit.' : 'Deux mascottes sont entrées cette nuit.']; };
     const banner = (a, b, k = 1, y = 0) => { c.save(); c.translate(0, y); box(0, 400, 1920, 236, 'rgba(13,10,18,0.86)'); box(0, 400, 1920, 5, OCRE); box(0, 631, 1920, 5, OCRE); c.save(); c.translate(960, 478); c.scale(k, k); txt(a, -800, -64, 1600, 128, 96, CREAM, { one: 1 }); c.restore(); txt(b, 260, 542, 1400, 76, 30, CREAM, { thin: 1 }); c.restore(); };
@@ -143,7 +144,7 @@ const TXT = {
     window.frame = i => {
       c.setTransform(K, 0, 0, K, 0, 0); box(0, 0, 1920, 1080, '#0d0a12'); const now = i / FPS, nB = Math.round(BRIEF * FPS);
       if (i === 0) snd(0, 'mini_entree', 0.8); if (i < nB) { brief(now); box(0, 0, 1920, 64, '#0d0a12'); return; }
-      const v = tr.frames[Math.min(tr.frames.length - 1, i - nB)][seat]; if (v.over && G.overAt < 0) { G.overAt = now; const l = level(v); if (id === 'statue' && l === 0) { G.scareAt = now; shake(now, 34); snd(now, 'mini_cri_pierre'); } else if (id === 'ouija' && l === 0) shake(now, 16); else if (id === 'cassette') snd(now, 'mini_decroche', 1, 0.8); else if (id === 'radio' && l === 2) snd(now, 'mini_porte_forte', 1); else if (id === 'pape' && l !== 1) snd(now, l ? 'mini_foule_oh' : 'mini_foule_hou', 0.9); snd(now + 0.9, l === 2 ? 'foire_or' : l === 1 ? 'foire_medaille' : 'foire_rate', 0.8); }
+      const v = tr.frames[Math.min(tr.frames.length - 1, i - nB)][seat]; if (v.over && G.overAt < 0) { G.overAt = now; const l = level(v); if (id === 'statue' && l === 0) { G.scareAt = now; shake(now, 34); snd(now, 'mini_cri_pierre'); } else if (id === 'ouija' && l === 0) shake(now, 16); else if (id === 'cassette') snd(now, 'mini_decroche', 1, 0.8); else if (id === 'radio' && l === 2) snd(now, 'mini_porte_forte', 1); else if (id === 'chambre' && l === 2) snd(now, 'mini_chambre_ouvre', 1); else if (id === 'pape' && l !== 1) snd(now, l ? 'mini_foule_oh' : 'mini_foule_hou', 0.9); snd(now + 0.9, l === 2 ? 'foire_or' : l === 1 ? 'foire_medaille' : 'foire_rate', 0.8); }
       (E2 ? E2.draw : id === 'ouija' ? ouija : id === 'statue' ? statue : garde)(now, v); strip(now, v); box(0, 0, 1920, 64, '#0d0a12');
       if (v.t < 0) { const n = cl(Math.ceil(-v.t), 1, 3); if (n !== G.count) { G.count = n; snd(now, 'tictac', 0.6, 0.8); } banner('' + n, TXT[id][2], 1 + 0.25 * cl(1 - (n + v.t), 0, 1)); } else { if (G.count > 0) { G.count = 0; snd(now, 'foire_partez', 0.8); } if (v.over && now - G.overAt > 0.9) banner(...words(v), 1, id === 'zone51' ? -328 : 312); }
     };
@@ -156,7 +157,8 @@ const TXT = {
   for (let i = 0; i < total; i += 20) for (const d of await grab(i, Math.min(20, total - i))) if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
   fs.writeFileSync(out + '.sons.json', JSON.stringify(await p.evaluate(() => window.S.sounds))); await b.close();
-  // les bruits, posés à leur heure
+  // les bruits, posés à leur heure ; dessous, la musique du jeu quand il en a une à lui
+  const mus = RES + '/Audio/Musique/mini_' + tr.id + '.ogg', musique = fs.existsSync(mus); if (musique) cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mus, '-ac', '1', '-ar', '44100', out + '.mus.wav']);
   cp.execFileSync('python3', ['-c', `
 import json,sys,wave,numpy as np
 S=44100;ev=json.load(open(sys.argv[1]));N=int(float(sys.argv[2])*S)+S;o=np.zeros(N)
@@ -164,7 +166,9 @@ for t,n,v,r in ev:
     w=wave.open(sys.argv[3]+'/'+n+'.wav');x=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float)/32768
     if w.getnchannels()==2:x=x[::2]
     x=np.interp(np.arange(0,len(x),r*w.getframerate()/S),np.arange(len(x)),x)*v*0.5;i=int(t*S);m=min(len(x),N-i);o[i:i+m]+=x[:max(m,0)]
-w=wave.open(sys.argv[4],'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(S);w.writeframes((np.tanh(o)*32000).astype('<i2').tobytes())`, out + '.sons.json', '' + total / FPS, RES + '/Audio/Sons', out + '.wav']);
+if len(sys.argv)>5:
+    w=wave.open(sys.argv[5]);x=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float)/32768;o+=0.55*np.resize(x,N)
+w=wave.open(sys.argv[4],'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(S);w.writeframes((np.tanh(o)*32000).astype('<i2').tobytes())`, out + '.sons.json', '' + total / FPS, RES + '/Audio/Sons', out + '.wav'].concat(musique ? [out + '.mus.wav'] : []));
   cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mute, '-i', out + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', out]);
-  [mute, out + '.wav', out + '.sons.json'].forEach(f => fs.unlinkSync(f)); console.log(out, (total / FPS).toFixed(1) + ' s');
+  [mute, out + '.wav', out + '.sons.json', out + '.mus.wav'].forEach(f => fs.rmSync(f, { force: true })); console.log(out, (total / FPS).toFixed(1) + ' s');
 })();

@@ -6720,6 +6720,54 @@ NEUF !	NOVE!
 Elle est oubliée, avec « {0} ».	È dimenticata, insieme a «{0}».
 Elle est oubliée deux fois.	È dimenticata due volte.
 {0} oublie deux fois « {1} ».	{0} dimentica due volte «{1}».
+La Chambre Rouge	La Stanza Rossa
+Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	Qui si parla al contrario. La parola che senti è sempre per un altro: rimettila dritta e digliela, e toccherà l'oggetto. A ogni errore si siede un sosia. Al quarto, è finita.
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Clicca un oggetto per toccarlo. Clic destro su un oggetto: dire quella parola a chi l'aspetta.
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Leggi male la tua parola, o tocca la cosa sbagliata. La stanza mostrerà sempre due sospetti.
+Chacun reçoit le double de sa meilleure carte.	Ognuno riceve un sosia della sua carta migliore.
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	Il sipario si apre. I vostri sosia vi lasciano qualcosa andando via.
+{0} reçoit le double de « {1} ».	{0} riceve un sosia di «{1}».
+Le rideau	Il sipario
+Il s'est ouvert	Si è aperto
+{0} mots justes. Aucun double assis.	{0} parole giuste. Nessun sosia seduto.
+{0} mots justes. Un double assis.	{0} parole giuste. Un sosia seduto.
+{0} mots justes. {1} doubles assis.	{0} parole giuste. {1} sosia seduti.
+La même, déjà améliorée.	La stessa, già migliorata.
+La même, exactement.	Esattamente la stessa.
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Passate strisciando sotto il sipario. Ognuno raccoglie {0} monete tra le pieghe.
+Les fauteuils	Le poltrone
+Aucun double assis	Nessun sosia seduto
+Un double assis	Un sosia seduto
+{0} doubles assis	{0} sosia seduti
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} parole giuste. Il sipario si è fermato a mezza altezza.
+Elles étaient dans les plis du rideau.	Erano tra le pieghe del sipario.
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	I vostri sosia escono al posto vostro per un po'. Ognuno perde {0} PV.
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Il sipario ricade. Dietro ce n'era un altro. Ognuno perde {0} PV.
+{0} mots justes.	{0} parole giuste.
+{0} mot juste.	{0} parola giusta.
+Personne n'a vu la différence.	Nessuno ha notato la differenza.
+LE CAFÉ	IL CAFFÈ
+LA TARTE	LA TORTA
+LA BÛCHE	IL CEPPO
+LE DISQUE	IL DISCO
+LA CHOUETTE	LA CIVETTA
+LA BAGUE	L'ANELLO
+LE MIROIR	LO SPECCHIO
+Clic droit sur la chose : lui dire ce mot.	Clic destro sulla cosa: dirgli quella parola.
+C'ÉTAIT {0}.	ERA {0}.
+{0} l'entendait, et c'était pour {1}.	{0} la sentiva, ed era per {1}.
+TROP TARD !	TROPPO TARDI!
+Personne ne te parlait : ta main s'endort.	Nessuno ti parlava: ti si addormenta la mano.
+On a un mot pour toi. Écoute !	C'è una parola per te. Ascolta!
+La pièce se tait un instant.	La stanza tace un istante.
+LE RIDEAU S'OUVRE	IL SIPARIO SI APRE
+LE RIDEAU HÉSITE	IL SIPARIO ESITA
+ILS SONT QUATRE	SONO IN QUATTRO
+LE RIDEAU RETOMBE	IL SIPARIO RICADE
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Fuori sono passati venticinque minuti. O venticinque anni.
+Vous passez dessous, en rampant.	Ci passate sotto, strisciando.
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	I vostri sosia si alzano. Vi somigliano molto.
+Derrière, il y avait un autre rideau.	Dietro c'era un altro sipario.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

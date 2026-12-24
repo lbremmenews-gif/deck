@@ -26,6 +26,8 @@ namespace Deck.Rules.Flow
         public int RadioForget = 2, RadioGold = 25, RadioHurt = 6;
         // Le Direct du Pape Reptilien : quatre preuves sur six, la double paie ; deux, la paie ; le plus rapide touche en plus le scoop ; sinon la foule se fâche.
         public int PapeGold = 30, PapeScoop = 25, PapeHurt = 6;
+        // La Chambre Rouge : tous les mots, le double de sa meilleure carte chacun ; un peu plus de la moitié, des pièces ; quatre doubles assis, des PV.
+        public int ChambreGold = 25, ChambreHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -94,7 +96,11 @@ namespace Deck.Rules.Flow
             { "pape", new LiveText { Title = "Le Direct du Pape Reptilien",
                 Rule = "Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.",
                 Hand = "Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».",
-                Whisper = "Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien." } }
+                Whisper = "Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien." } },
+            { "chambre", new LiveText { Title = "La Chambre Rouge",
+                Rule = "Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.",
+                Hand = "Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.",
+                Whisper = "Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects." } }
         };
 
         public static string LiveTitle(string id) => LiveTexts[id].Title;
@@ -109,6 +115,7 @@ namespace Deck.Rules.Flow
                 case "mandela": return LiveK.MandelaGold * 2 + " pièces et une fiole chacun.";
                 case "radio": return LiveK.RadioForget + " cartes de départ oubliées chacun.";
                 case "pape": return LiveK.PapeGold * 2 + " pièces chacun, et " + LiveK.PapeScoop + " de plus pour le scoop.";
+                case "chambre": return "Chacun reçoit le double de sa meilleure carte.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -167,6 +174,7 @@ namespace Deck.Rules.Flow
             else if (id == "zone51") chest = ZoneEnd(r, lines, tiles);
             else if (id == "radio") RadioEnd(r, lines, tiles);
             else if (id == "pape") PapeEnd(r, lines, tiles);
+            else if (id == "chambre") ChambreEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -408,6 +416,47 @@ namespace Deck.Rules.Flow
             Run.Party[first].Gold += LiveK.PapeScoop;
             lines.Add(NameOf(first) + " a le scoop : " + LiveK.PapeScoop + " pièces de plus.");
             tiles.Add(new TileV { kind = "heros", player = first, tag = "Le scoop", big = "+" + LiveK.PapeScoop + " pièces", text = NameOf(first) + " cliquait avant tout le monde." });
+        }
+
+        private void ChambreEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string words = r.N + (r.N > 1 ? " mots justes" : " mot juste"), sat = r.M == 0 ? "Aucun double assis" : r.M == 1 ? "Un double assis" : r.M + " doubles assis";
+            if (r.Level == 2)
+            {
+                lines.Add("Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.");
+                tiles.Add(PictureTile("mini_chambre_cafe", "Le rideau", "Il s'est ouvert", words + ". " + sat + "."));
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst best = BestCard(i); if (best == null) continue;
+                    Run.Party[i].Deck.Add(new CardInst { Def = best.Def, Up = best.Up, Mention = best.Mention, Perm = best.Perm });
+                    lines.Add(NameOf(i) + " reçoit le double de « " + best.Def.Name + " ».");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = best.Up ? "La même, déjà améliorée." : "La même, exactement." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.ChambreGold);
+                lines.Add("Vous passez en rampant sous le rideau. Chacun ramasse " + LiveK.ChambreGold + " pièces dans les plis.");
+                tiles.Add(PictureTile("mini_chambre_fauteuil", "Les fauteuils", sat, words + ". Le rideau s'est arrêté à mi-hauteur."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.ChambreGold + " pièces", "Elles étaient dans les plis du rideau."));
+            }
+            else
+            {
+                LiveHurt(LiveK.ChambreHurt);
+                lines.Add(r.M >= LiveChambre.Chairs ? "Vos doubles sortent à votre place un moment. Chacun perd " + LiveK.ChambreHurt + " PV." : "Le rideau retombe. Derrière, il y en avait un autre. Chacun perd " + LiveK.ChambreHurt + " PV.");
+                tiles.Add(PictureTile("mini_chambre_fauteuil", "Les fauteuils", sat, words + "."));
+                tiles.Add(PictureTile("mini_chambre_miroir", "Pour chacun", "-" + LiveK.ChambreHurt + " PV", "Personne n'a vu la différence."));
+            }
+        }
+
+        /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.
+        private CardInst BestCard(int seat)
+        {
+            List<CardInst> ok = Run.Party[seat].Deck.Where(c => !c.Token && c.Def.Kind != CardKind.Malediction && c.Def.Rarity != Rarity.Atout && c.Def.Rarity != Rarity.Jeton && c.Def.Rarity != Rarity.Interdit).ToList();
+            if (ok.Count == 0) return null;
+            int Worth(CardInst c) => ArcanaCombat.RarityRank(c.Def.Rarity) * 2 + (c.Up ? 1 : 0);
+            int top = ok.Max(Worth); List<CardInst> best = ok.Where(c => Worth(c) == top).ToList();
+            return best[Rng.Next(best.Count)];
         }
 
         private void FillLive(FlowView v, int seat)

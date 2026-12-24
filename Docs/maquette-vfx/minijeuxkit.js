@@ -72,7 +72,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     for (let k = 0; k < 2; k++) { mk('mini_pape_bouton_' + k, 320, 260, x => M.bouton2(x, K.rnd(9061), k)); mk('mini_pape_ampoule_' + k, 120, 160, x => M.ampoule(x, K.rnd(9062), k)); mk('mini_pape_voyant_' + k, 100, 100, x => M.voyant(x, K.rnd(9063), k)); mk('mini_pape_oeil_' + k, 460, 340, x => M.petitPoste(x, K.rnd(9064), k)); }
     mk('mini_pape_chaise', 340, 340, x => M.chaise(x, K.rnd(9065)));
     // la Chambre Rouge : la pièce, ce qu'il y a derrière le rideau, les huit choses, les doubles
-    mk('D:mini_chambre', 1920, 1080, x => M.chambre(x, K.rnd(9101))); mk('D:mini_chambre_foret', 760, 976, x => M.foret(x, K.rnd(9102))); mk('mini_chambre_pan', 400, 1000, x => M.pan(x, K.rnd(9103))); mk('mini_chambre_carton', 1040, 380, x => M.carton(x, K.rnd(9104))); mk('mini_chambre_fauteuil', 300, 300, x => M.fauteuilSeul(x, K.rnd(9105)));
+    mk('D:mini_chambre', 1920, 1080, x => M.chambre(x, K.rnd(9101))); mk('D:mini_chambre_foret', 760, 976, x => M.foret(x, K.rnd(9102))); mk('mini_chambre_pan', 400, 1000, x => M.pan(x, K.rnd(9103))); mk('mini_chambre_carton', 1040, 380, x => M.carton(x, K.rnd(9104))); mk('mini_chambre_fauteuil', 300, 300, x => M.fauteuilSeul(x, K.rnd(9105))); mk('mini_rond', 240, 240, x => M.rond(x, K.rnd(9106)));
     M.CHOSES.forEach((n, k) => mk('mini_chambre_' + n, 300, 300, x => M.choseRouge(x, K.rnd(9110 + k), k)));
     for (const h in heros) { const im = new Image(); im.src = heros[h]; await im.decode(); mk('mini_chambre_double_' + h, 360, 540, x => M.double(x, K.rnd(9120), im, h)); }
     return res;

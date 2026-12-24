@@ -1737,11 +1737,13 @@ namespace Deck.UI
 
         private static readonly string[] MiniSons = { "mini_entree", "mini_cri", "mini_lettre", "mini_souffle", "mini_pierre", "mini_cri_pierre", "mini_neige", "mini_rideau", "mini_gratte", "mini_flash",
             "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas",
-            "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_crayon", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours" };
+            "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_crayon", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours",
+            "mini_chambre_vacille", "mini_chambre_double", "mini_chambre_rideau", "mini_chambre_juste", "mini_chambre_faux", "mini_chambre_crampe", "mini_chambre_ouvre" };
+        private static readonly string[] MiniLangues = { "", "_en", "_es", "_it", "_de", "_ru", "_zh" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne), la fin et son compte rendu.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit), la fin et son compte rendu.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1761,11 +1763,13 @@ namespace Deck.UI
             art.AddRange(new[] { "mini_radio_poupee", "mini_radio_touche", "mini_radio_gant", "mini_radio_porte_1", "mini_pape_chaise", "enveloppe_pieces_50" });
             foreach (string n in new[] { "radio_oeil", "radio_alarme", "pape_bouton", "pape_ampoule", "pape_voyant", "pape_oeil" }) { art.Add("mini_" + n + "_0"); art.Add("mini_" + n + "_1"); }
             for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
+            art.AddRange(new[] { "pan", "carton", "fauteuil", "lampe", "cafe", "tarte", "buche", "disque", "chouette", "bague", "miroir", "double_rat", "double_crapaud", "double_hibou", "double_serpent", "double_poisson", "double_chien" }.Select(n => "mini_chambre_" + n)); art.Add("mini_rond");
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
-            // la voix d'enfant dit les neuf chiffres dans les sept langues
-            missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => new[] { "", "_en", "_es", "_it", "_de", "_ru", "_zh" }.Select(l => "mini_chiffre_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            // la voix d'enfant dit les neuf chiffres dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
+            missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
+            if (Resources.Load<AudioClip>("Audio/Musique/mini_chambre") == null) missing.Add("Musique/mini_chambre");
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -1924,6 +1928,34 @@ namespace Deck.UI
                         yield return null;
                     }
                     Check(proofs > 0, "l'écaille est passée à l'antenne " + proofs + " fois (vue sur ma caméra : " + slip + ")");
+                }
+                else if (id == "chambre")
+                {
+                    // un clic droit sur la chose de mon mot : je le dis ; un clic sur celle qu'on m'a dite ; un clic sans qu'on me parle : ma main s'endort
+                    Vector2 Stand(int thing) { int k = Screen.DebugLiveView.chambre.slots.IndexOf(thing); return new Vector2(new[] { 185f, 455f, 1465f, 1735f, 320f, 590f, 1330f, 1600f }[Mathf.Max(0, k)], k < 4 ? 640f : 800f); }
+                    bool word = false, told = false, dark = false, twin = false, numb = false; int done = 0;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 60f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveChambre room && !room.Over;)
+                    {
+                        var c = Screen.DebugLiveView.chambre; done = room.Done;
+                        if (c.dark) { if (!dark) { dark = true; yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_chambre_noir.png", false); } yield return null; continue; }
+                        if (c.doubles.Count > 0 && !twin) { twin = true; yield return new WaitForSecondsRealtime(1.2f); yield return Shot("../mini-jeux/unity_chambre_double.png", false); continue; }
+                        if (!numb && c.mine <= 0f && c.cramp <= 0f && room.T > 1f) { numb = true; yield return Click(Stand(0)); yield return new WaitForSecondsRealtime(0.3f); Check(Screen.DebugLiveView.chambre.cramp > 0f, "un clic sans qu'on me parle : ma main s'endort"); continue; }
+                        if (c.word >= 0)
+                        {
+                            var o = room.Orders.FirstOrDefault(k => k.From == me);
+                            if (o != null && o.Said < 0)
+                            {
+                                if (!word) yield return Shot("../mini-jeux/unity_chambre_mot.png", false);
+                                yield return Click(Stand(c.word), true); yield return new WaitForSecondsRealtime(0.3f);
+                                if (!word) { word = true; Check(Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text.EndsWith(Deck.Rules.Flow.LiveChambre.Words[o.Thing] + " !")), "clic droit sur la chose : je dis mon mot, à l'endroit, à celui qui l'attend"); }
+                                continue;
+                            }
+                        }
+                        var mine = room.Orders.FirstOrDefault(k => k.To == me);
+                        if (mine != null && mine.Said >= 0 && c.cramp <= 0f) { yield return Click(Stand(mine.Thing)); yield return new WaitForSecondsRealtime(0.25f); if (!told) { told = true; yield return Shot("../mini-jeux/unity_chambre_juste.png", false); } continue; }
+                        yield return null;
+                    }
+                    Check(word && told && done > 2, "les mots passent de bouche à oreille : " + done + " justes (noir vu : " + dark + ", double vu : " + twin + ")");
                 }
                 else
                 {

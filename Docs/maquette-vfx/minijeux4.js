@@ -190,5 +190,8 @@
   // le fauteuil seul, pour le compte rendu (300 x 300)
   const fauteuilSeul = (c, r) => fauteuil(c, r, 150, 290, 1.04);
 
-  Object.assign(window.minijeux, { CHAMBRE, CHOSES, chambre, foret, pan, carton, choseRouge, double, fauteuilSeul });
+  // un rond à main levée, blanc cerné de noir : l'écran le teinte (or : juste, rouge : faux). 240 x 240
+  function rond(c, r) { K.shape(c, r, K.ellipsePts(120, 120, 98, 98, 40), null, 24); const p = K.ellipsePts(120, 120, 98, 98, 40); c.save(); c.strokeStyle = '#ffffff'; c.lineWidth = 13; c.lineJoin = 'round'; K.wobblyPath(c, p, r, 1.5, true); c.stroke(); c.restore(); }
+
+  Object.assign(window.minijeux, { rond, CHAMBRE, CHOSES, chambre, foret, pan, carton, choseRouge, double, fauteuilSeul });
 })();
