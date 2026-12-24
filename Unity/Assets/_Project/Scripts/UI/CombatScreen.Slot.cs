@@ -227,16 +227,7 @@ namespace Deck.UI
             Place(stake.rectTransform, 1148f, 847f, 60f, 22f);
 
             // le titre et la languette du retour (comme au bazar)
-            Image rib = Img(_phase, "ruban_titre", "Ruban");
-            Place(rib.rectTransform, 960, 132, 520, 84);
-            if (rib.sprite == null) rib.color = UiKit.Cream;
-            TextMeshProUGUI title = Txt(rib.rectTransform, "LE MANCHOT", 32, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
-            Local(title.rectTransform, 0, -2, 380, 56);
-            Image back = Img(_phase, "languette_retour", "Retour");
-            Place(back.rectTransform, 85, 950, 190, 120);
-            if (back.sprite == null) back.color = UiKit.Red;
-            MakeClickable(back, HotelBack);
-            HoverLift.Add(back, back.rectTransform, new Vector2(8f, 0f));
+            HotelSign("Le Manchot", 560f);
 
             SlotPayTable(s);
             SlotSheet(f, s, rolling, animated);
