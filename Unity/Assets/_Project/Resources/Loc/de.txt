@@ -5882,6 +5882,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Du öffnest einen Tisch\n
 Tu tapes le code\nqu'on t'a donné.	Du gibst den Code ein,\nden du bekommen hast.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	ZUM SPIELEN MÜSST IHR\nIM DISCORD-SPRACHCHAT SEIN
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Triff dich vor dem Start mit den anderen Spielern\nin einem Discord-Sprachkanal.\nHier wird alles laut entschieden:\nMan stimmt ab, man verdächtigt, man lügt.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Hier wird alles laut entschieden:\nMan stimmt ab, man verdächtigt, man lügt.
 Vocal sur Discord	Discord-Sprachchat
 C'est compris	Verstanden
 C'EST COMPRIS	VERSTANDEN
@@ -5928,6 +5929,9 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Am Ende des Kampfes übergibt der Maulwurf sie statt der echten. An wen?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Nur eine pro Stockwerk. Du kannst bis zum Ende des Kampfes wechseln.
+LA CARTE	DIE LANDKARTE
 {0} attaque	{0} [Angriff|Angriffe]
 {0} attaques	{0} [Angriff|Angriffe]
 {0} parade	{0} [Parade|Paraden]

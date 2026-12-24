@@ -563,3 +563,11 @@ Rideau, hors du cadre
 Tapis de jeu
 <b><color=#f0c04a>{0}</color></b> {1}s
 Papier des coups attendus
+Fond de l'étage
+Rayons, sous la barre
+Case d'arrivée
+Fond de la gueule
+Mâchoire du haut
+Mâchoire du bas
+Étiquette de {0}
+Ombre de carte

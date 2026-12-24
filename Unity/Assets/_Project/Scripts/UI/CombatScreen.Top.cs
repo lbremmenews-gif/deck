@@ -337,35 +337,6 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// 20 décembre (revue PC 20) : un voile de papier sans bord sous la colonne des autres joueurs. Les nuages et l'œil rouge
-        /// du décor passaient sous les chiffres d'armure et d'énergie de la troisième ligne ; le voile s'efface sur ses bords,
-        /// le décor reste deviné autour (Resources/Ui/voile_papier, neuf tranches, Docs/maquette-vfx/outils/voile.py).
-        /// </summary>
-        private void OthersVeil(List<(int hand, int en, F.SeatV seat)> rows)
-        {
-            if (rows.Count == 0 || _art == null || _art.Ui("voile_papier") == null) return;
-            // La Cène et les lieux où l'on désigne un héros ont déjà leur feuille claire peinte dans le décor, sous cette colonne :
-            // le voile par-dessus débordait sur le ciel (24 décembre)
-            if (Flow != null && (F.FlowPhase)Flow.phase == F.FlowPhase.Event && Flow.evt != null && SceneOf(Flow.evt.id)?.layout == "heros") return;
-            bool pockets = rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0);
-            float step = pockets ? 66f : 50f, right = 244f; // le papier plein passe sous toute la vie (« 100/100 » finit à x 245) : sur un lieu sombre, sa fin ne se lisait pas (24 décembre)
-            foreach (var r in rows)
-            {
-                int n = r.seat.relics.Count;
-                float end = r.en >= 0 ? Mathf.Max(380f, 400f + n * 30f)
-                          : r.hand >= 0 ? Mathf.Max(300f, 350f + n * 30f)
-                          : 244f; // hors combat : la feuille du procès-verbal commence à x 280
-                right = Mathf.Max(right, end);
-            }
-            float bottom = 100f + (rows.Count - 1) * step + (pockets ? 44f : 22f);
-            Image veil = Img(_others, "voile_papier", "Voile sous les joueurs");
-            veil.type = Image.Type.Sliced; veil.raycastTarget = false;
-            veil.color = new Color(1f, 1f, 1f, 0.94f);
-            PlaceTL(veil.rectTransform, -36f, 52f, right + 70f, bottom - 52f + 40f);
-        }
-        public bool DebugOthersVeil => _others != null && _others.Find("Voile sous les joueurs") != null;
-
-        /// <summary>
         /// Sous la barre, à gauche : une ligne par autre joueur (écusson, vie, cartes en main, coche quand il a fini).
         /// Rien de secret : ce que tout le monde voit à la table.
         /// </summary>
@@ -424,58 +395,10 @@ namespace Deck.UI
             _otherLife.Clear();
             _otherRows.Clear();
             DebugCellBadges = 0;
-            OthersVeil(rows.Select(q => (q.hand, q.en, q.seat)).ToList());
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
-                float y = 100f + i * (rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0) ? 66f : 50f);
-                _otherRows.Add((r.seat.player, new Rect(8f, y - 24f, 372f, 48f))); // une fiole peut se tendre à sa ligne (CombatScreen.FioleArrow.cs)
-                Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
-                Place(sign.rectTransform, 36, y, 40, 40);
-                if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
-                // en prison : des barreaux sur l'écusson, sans le chapeau gagné (il l'attend dehors, comme sur sa carte)
-                if (r.seat.prison) { CellBadge(_others, 36, y, 46, false); DebugCellBadges++; }
-                else HatBadge(_others, r.cls, 36, y, 40, false);
-                // épingles de soupçon sur le portrait ; clic droit : j'épingle (ou retire) le mien
-                PinsOn(_others, f, r.seat.player, 52f, y - 14f, 18f);
-                if (f != null && f.clues) { int pl = r.seat.player; RightClick(sign, () => TogglePin(pl)); }
-                RectTransform bar = UiKit.Rect("Vie de " + r.name, _others);
-                PlaceTL(bar, 64, y - 9, 110, 18);
-                Image bg = Img(bar, "barre_fine_fond"); UiKit.Stretch(bg.rectTransform);
-                if (bg.sprite == null) bg.color = UiKit.Cream;
-                Image fill = Img(bar, "barre_fine_plein"); UiKit.Stretch(fill.rectTransform);
-                if (fill.sprite == null) fill.color = UiKit.Red;
-                fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(r.hp / (float)Mathf.Max(1, r.max)), 1f);
-                Image ct = Img(bar, "barre_fine_contour"); UiKit.Stretch(ct.rectTransform);
-                if (ct.sprite == null) ct.enabled = false;
-                TextMeshProUGUI t = Txt(_others, r.hp + "/" + r.max, 16, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(t.rectTransform, 180, y - 13, r.hand >= 0 ? 66 : 90, 26);
-                t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 16; t.textWrappingMode = TextWrappingModes.NoWrap; // « 100/100 » touchait la petite carte
-                _otherLife[r.seat.player] = new OtherLife { label = t, fill = fill, hp = r.hp, max = r.max };
-                if (r.hand >= 0)
-                {
-                    Image card = Img(_others, "carte_dos", "Cartes en main");
-                    Place(card.rectTransform, 262, y, 16, 22);
-                    TextMeshProUGUI n = Txt(_others, r.hand.ToString(), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                    PlaceTL(n.rectTransform, 276, y - 14, 40, 28);
-                }
-                if (r.en >= 0)
-                {
-                    Image orb = Img(_others, "orbe_energie", "Energie");
-                    Place(orb.rectTransform, 318, y, 24, 24);
-                    TextMeshProUGUI e = Txt(_others, r.en.ToString(), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                    PlaceTL(e.rectTransform, 333, y - 14, 30, 28);
-                }
-                if (r.done && r.alive)
-                {
-                    Image ok = Img(_others, "pastille_pret", "A fini");
-                    Place(ok.rectTransform, r.en >= 0 ? 366 : (r.hand >= 0 ? 316 : 262), y, 22, 22);
-                }
-                // en combat : au bout de la ligne. Hors combat : sur la deuxième ligne, après les fioles, pour que la colonne reste
-                // à gauche de x 280 (la feuille du procès-verbal commence là : les reliques du troisième joueur passaient dessus)
-                if (r.en >= 0 || r.hand >= 0) OtherRelics(r.seat, r.en >= 0 ? 400f : 350f, y);
-                else OtherRelics(r.seat, 86f, y + 31f);
-                OtherFioles(r.seat, 36f, y + 31f);
+                OtherRow(f, r.seat, r.cls, r.name, OtY + i * OtStep, r.hp, r.max, r.hand, r.en, r.done, r.alive);
             }
         }
     }

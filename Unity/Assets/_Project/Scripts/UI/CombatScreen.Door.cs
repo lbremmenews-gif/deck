@@ -46,20 +46,25 @@ namespace Deck.UI
             DebugTarget("secret:plant", b.targetGraphic);
         }
 
-        /// <summary>La fenêtre du possédé : à qui la Taupe remettra la fausse piste. Un clic sur un joueur suffit.</summary>
+        // la fausse piste : le titre, les cartes des joueurs, leur nom, puis FERMER (Docs/maquette-vfx/faussepiste.js lit ces mesures)
+        private const float FpTitleY = 176f, FpTextY = 262f, FpCardY = 546f, FpCardW = 280f, FpCardH = 437f, FpStep = 380f, FpNameY = 810f, FpNameW = 280f, FpNameH = 62f, FpFootY = 890f, FpCloseY = 970f;
+
+        /// <summary>La fenêtre du possédé : à qui la Taupe remettra la fausse piste. Un clic sur la carte d'un joueur suffit. Depuis le
+        /// 24 décembre, les trois cartes sur la scène violette, au lieu d'une boîte crème et de trois boutons.</summary>
         private void ShowPlantPopup()
         {
             F.FlowView f = Flow;
             if (f == null || _v == null || f.plantsLeft <= 0) return;
             int me = _v.playerId;
-            RectTransform panel = OpenPopup("La fausse piste", 1000, 500);   // le titre et FERMER viennent avec la fenêtre
-            panel.name = "La fausse piste (fenêtre)";
-            TextMeshProUGUI intro = Txt(panel, "À la fin du combat, la Taupe la remettra à la place de la vraie. Elle t'écartera à tort, et rien ne la distinguera d'une autre.", 21, UiKit.Ink, false, TextAlignmentOptions.Center);
-            intro.textWrappingMode = TextWrappingModes.Normal;
-            intro.fontStyle = FontStyles.Italic;
-            Local(intro.rectTransform, 0, -116, 820, 76);
-            TextMeshProUGUI q = Txt(panel, "À qui la donner ?", 26, UiKit.Ink, true, TextAlignmentOptions.Center);
-            Local(q.rectTransform, 0, -28, 800, 40);
+            ClosePopup();
+            _popupOpen = true;
+            Stage(_popup, 2, FpCardY, 0f);
+            TextMeshProUGUI title = Txt(_popup, Caps("La fausse piste"), 72, UiKit.Cream, true, TextAlignmentOptions.Center, 6);
+            Place(title.rectTransform, 960, FpTitleY, 1200, 92);
+            Gothic(title, "La fausse piste");
+            TextMeshProUGUI intro = Txt(_popup, "À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?", 27, UiKit.Cream, false, TextAlignmentOptions.Center);
+            Place(intro.rectTransform, 960, FpTextY, 1300, 42);
+            intro.enableAutoSizing = true; intro.fontSizeMin = 17; intro.fontSizeMax = 27; intro.textWrappingMode = TextWrappingModes.NoWrap;
             List<F.SeatV> others = f.seats.Where(s => s.player != me).ToList();
             DebugPlantRows = others.Count;
             for (int k = 0; k < others.Count; k++)
@@ -67,18 +72,32 @@ namespace Deck.UI
                 F.SeatV s = others[k];
                 int target = s.player;
                 bool on = target == f.plantTarget;
-                float x = (k - (others.Count - 1) * 0.5f) * 280f;
-                Button b = KitButton(panel, "bouton_sombre", Caps(s.name), 0, 0, 250, 64, 18, UiKit.Cream, () => { ClosePopup(); Emit(PlayerIntent.Plant(me, target)); });
-                b.interactable = !on;
-                Center(b, x, 48);
-                DebugTarget("plant:to" + target, b.targetGraphic);
-                if (!on) continue;
-                TextMeshProUGUI tag = Txt(panel, "CHOISI", 16, UiKit.Red, true, TextAlignmentOptions.Center, 3);
-                Local(tag.rectTransform, x, 96, 240, 26);
+                float x = 960f + (k - (others.Count - 1) * 0.5f) * FpStep;
+                RectTransform card = BigCard(_popup, FlipNamed(s.classId), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f,
+                    x, FpCardY, FpCardW, FpCardH, k % 2 == 0 ? -1f : 1f);
+                Image plate = Img(_popup, on ? "bouton_jaune" : "bouton_creme", "Nom de " + s.name);
+                if (plate.sprite == null) plate.color = on ? UiKit.Ochre : UiKit.Cream;
+                plate.raycastTarget = false;
+                Place(plate.rectTransform, x, FpNameY, FpNameW, FpNameH);
+                TextMeshProUGUI nm = Txt(plate.rectTransform, on ? "CHOISI" : Caps(s.name), 23, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+                Local(nm.rectTransform, 0f, -2f, FpNameW - 34f, FpNameH - 16f);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 23; nm.textWrappingMode = TextWrappingModes.NoWrap; nm.raycastTarget = false;
+                // la carte et son nom ne font qu'une seule cible
+                Image hit = Img(_popup, "__aucun", "Donner à " + s.name);
+                hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0.004f);
+                hit.canvasRenderer.cullTransparentMesh = false;
+                float top = FpCardY - FpCardH * 0.5f - 10f, bottom = FpNameY + FpNameH * 0.5f;
+                Place(hit.rectTransform, x, (top + bottom) * 0.5f, FpNameW + 20f, bottom - top);
+                hit.raycastTarget = true;
+                DebugTarget("plant:to" + target, hit);
+                if (on) continue;
+                MakeClickable(hit, () => { ClosePopup(); Emit(PlayerIntent.Plant(me, target)); });
+                HoverLift.Add(hit, card, new Vector2(0f, -10f));
             }
-            TextMeshProUGUI foot = Txt(panel, "Une fois par étage. Tu peux changer de joueur jusqu'à la fin du combat.", 18, CountGrey, false, TextAlignmentOptions.Center);
-            foot.fontStyle = FontStyles.Italic;
-            Local(foot.rectTransform, 0, 140, 800, 30);
+            TextMeshProUGUI foot = Txt(_popup, "Une seule par étage. Tu peux changer jusqu'à la fin du combat.", 22, UiKit.Cream, false, TextAlignmentOptions.Center);
+            Place(foot.rectTransform, 960, FpFootY, 1200, 36);
+            foot.enableAutoSizing = true; foot.fontSizeMin = 14; foot.fontSizeMax = 22; foot.textWrappingMode = TextWrappingModes.NoWrap;
+            KitButton(_popup, "bouton_creme", "FERMER", 960, FpCloseY, 220, 64, 21, UiKit.Ink, ClosePopup);
         }
     }
 }

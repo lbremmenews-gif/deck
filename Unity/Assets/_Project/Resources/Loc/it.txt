@@ -5839,6 +5839,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Apri un tavolo\ne dai il 
 Tu tapes le code\nqu'on t'a donné.	Digiti il codice\nche ti hanno dato.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	PER GIOCARE BISOGNA ESSERE\nIN VOCALE SU DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Prima di avviare una partita, ritrova gli altri giocatori\nin un canale vocale di Discord.\nQui tutto si decide ad alta voce:\nsi vota, ci si sospetta, si mente.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Qui tutto si decide ad alta voce:\nsi vota, ci si sospetta, si mente.
 Vocal sur Discord	Vocale su Discord
 C'EST COMPRIS	HO CAPITO
 Rappel vocal	Promemoria vocale
@@ -5884,6 +5885,9 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Alla fine del combattimento, la Talpa la consegnerà al posto di quella vera. A chi?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Una sola per piano. Puoi cambiare fino alla fine del combattimento.
+LA CARTE	LA MAPPA
 {0} attaque	{0} [attacco|attacchi]
 {0} attaques	{0} [attacco|attacchi]
 {0} parade	{0} [parata|parate]

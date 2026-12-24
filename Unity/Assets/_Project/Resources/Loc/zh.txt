@@ -5831,6 +5831,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	你开一张牌桌\n然�
 Tu tapes le code\nqu'on t'a donné.	输入别人\n给你的代码。
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	要玩这个游戏，\n必须开着DISCORD语音
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	开始游戏前，请先和其他玩家\n在Discord语音频道会合。\n这里一切都靠说话决定：\n投票，互相怀疑，撒谎。
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	这里一切都靠说话决定：\n投票，互相怀疑，撒谎。
 Vocal sur Discord	Discord语音
 C'EST COMPRIS	明白了
 Rappel vocal	语音提醒
@@ -5876,6 +5877,9 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	战斗结束时，鼹鼠会用它代替真线索。给谁？
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	每层只有一条。战斗结束前都可以更改。
+LA CARTE	地图
 {0} attaque	{0}张攻击
 {0} attaques	{0}张攻击
 {0} parade	{0}张防御

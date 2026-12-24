@@ -331,19 +331,6 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ poches des autres
 
-        /// <summary>Trois petites poches sous le portrait d'un autre joueur.</summary>
-        private void OtherFioles(F.SeatV s, float cx, float y)
-        {
-            if (s == null) return;
-            int slots = Mathf.Max(s.fioleSlots, s.fioles.Count);
-            for (int k = 0; k < slots; k++)
-            {
-                F.FioleV fv = s.fioles.FirstOrDefault(q => q.slot == k);
-                if (fv == null && k < s.fioles.Count && s.fioles.All(q => q.slot == 0)) fv = s.fioles[k];
-                FioleIcon(_others, fv, cx + (k - (slots - 1) * 0.5f) * 21f, y, 19f);
-            }
-        }
-
         // ------------------------------------------------------------------ animations
 
         /// <summary>Après chaque vue : les fioles de chaque héros, pour savoir laquelle vient d'être utilisée.</summary>

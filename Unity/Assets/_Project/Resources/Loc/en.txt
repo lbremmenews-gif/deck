@@ -7043,6 +7043,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	You open a table\nand giv
 Tu tapes le code\nqu'on t'a donné.	You type the code\nyou were given.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	TO PLAY, YOU NEED TO BE\nIN VOICE CHAT ON DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Before starting a game, meet the other players\nin a Discord voice channel.\nHere everything is decided out loud:\nyou vote, you suspect, you lie.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Here everything is decided out loud:\nyou vote, you suspect, you lie.
 Vocal sur Discord	Voice chat on Discord
 C'est compris	Got it
 C'EST COMPRIS	GOT IT
@@ -7090,6 +7091,9 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	At the end of the combat, the Mole will deliver it instead of the true one. To whom?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Only one per floor. You can change until the end of the combat.
+LA CARTE	THE MAP
 {0} attaque	{0} [attack|attacks]
 {0} attaques	{0} [attack|attacks]
 {0} parade	{0} [parry|parries]
