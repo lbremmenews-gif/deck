@@ -6836,6 +6836,50 @@ PHOTO FLOUE	FOTO SFOCATA
 C'ÉTAIT UNE VACHE	ERA UNA MUCCA
 Le possédé n'est pas celui qui a {0}.	Il posseduto non è chi ha {0}.
 Le possédé est l'un des deux qui ont {0}.	Il posseduto è uno dei due che hanno {0}.
+La Porte des Étables	La Porta delle Stalle
+PORTE DES ÉT··LES	PORTA DELLE ST·LLE
+Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Uno solo ha la tavoletta e vede il segno da trovare. Che lo descriva, o lo disegni nell'acqua! Gli altri lo cercano sull'anello e lo spingono in cima. Con tutto l'indirizzo, la porta si apre.
+Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	Con la tavoletta: tieni premuto il clic e disegni nell'acqua; clic destro su un segno, «No!». Senza: tieni premuto il clic su un segno e lo spingi; clic destro, «Ripeti!».
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Tu vedi sempre la tavoletta. Descrivi un altro segno, o spingi quello che gli somiglia.
+Une carte venue d'ailleurs, chacun.	Una carta venuta da altrove, a testa.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	La porta si apre. Dall'altra parte c'è una stalla, con un disco volante parcheggiato dentro.
+De l'autre côté	Dall'altra parte
+DE L'AUTRE CÔTÉ	DALL'ALTRA PARTE
+Il y a une étable. Et une soucoupe garée dedans.	C'è una stalla. E un disco volante parcheggiato dentro.
+Une étable	Una stalla
+Une soucoupe y est garée depuis 1947.	C'è un disco volante parcheggiato lì dal 1947.
+Elle était dans la soucoupe.	Era nel disco volante.
+Aucun signe engagé	Nessun segno agganciato
+{0} signes engagés	{0} segni agganciati
+{0} signe engagé	{0} segno agganciato
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	L'indirizzo era quasi giusto. Uscite da una lavatrice, con {0} monete a testa.
+{0}. Vous sortez par une machine à laver.	{0}. Uscite da una lavatrice.
+Elles tournaient avec les chaussettes.	Giravano insieme ai calzini.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	La porta era chiusa dall'altra parte. Bong. Ognuno perde {0} PV.
+La porte était fermée de l'autre côté.	La porta era chiusa dall'altra parte.
+Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
+NON !	NO!
+RÉPÈTE !	RIPETI!
+MAUVAISE ADRESSE	INDIRIZZO SBAGLIATO
+PORTE FERMÉE	PORTA CHIUSA
+Vous sortez par une machine à laver. Tout est propre.	Uscite da una lavatrice. È tutto pulito.
+Quelqu'un l'avait fermée de l'autre côté.	Qualcuno l'aveva chiusa dall'altra parte.
+ESSUYEZ VOS PATTES	PULITEVI LE ZAMPE
+OBJETS TROUVÉS	OGGETTI SMARRITI
+L'ADRESSE	L'INDIRIZZO
+L'adresse	L'indirizzo
+La buanderie	La lavanderia
+Dessine ici	Disegna qui
+C'ÉTAIT	ERA
+PRÊT DU MUSÉE	PRESTITO DEL MUSEO
+À rendre avant 1923	Da restituire entro il 1923
+À TOI LA TABLETTE	HAI LA TAVOLETTA
+{0} A LA TABLETTE	{0} HA LA TAVOLETTA
+Décris-le, ou dessine-le dans l'eau.	Descrivilo, o disegnalo nell'acqua.
+Écoute, et tourne l'anneau.	Ascolta, e gira l'anello.
+TOI, TU VOIS	TU LO VEDI
+ENGAGÉ !	AGGANCIATO!
+RATÉ !	SBAGLIATO!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

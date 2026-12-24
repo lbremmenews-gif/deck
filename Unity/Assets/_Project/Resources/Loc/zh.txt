@@ -6830,6 +6830,50 @@ PHOTO FLOUE	照片糊了
 C'ÉTAIT UNE VACHE	那是一头牛
 Le possédé n'est pas celui qui a {0}.	附身者不是{0}的那个人。
 Le possédé est l'un des deux qui ont {0}.	附身者是{0}的两人之一。
+La Porte des Étables	牲际之门
+PORTE DES ÉT··LES	·际之门
+Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	只有一个人拿着石板，看得见要找的符号。说出来，或者画在水里！其他人在圆环上找到它，把它推到最上面。地址拼全，大门就会打开。
+Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	拿着石板：按住左键在水里画；右键点一个符号，喊“不对！”。没拿石板：按住左键推一个符号；点右键，喊“再说一遍！”。
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	你始终看得见石板。描述别的符号，或者去推那个长得像的。
+Une carte venue d'ailleurs, chacun.	每人一张来自别处的牌。
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	大门打开了。那一边是一间牲口棚，里面停着一架飞碟。
+De l'autre côté	门的那一边
+DE L'AUTRE CÔTÉ	门的那一边
+Il y a une étable. Et une soucoupe garée dedans.	有一间牲口棚。里面停着一架飞碟。
+Une étable	一间牲口棚
+Une soucoupe y est garée depuis 1947.	一架飞碟从1947年起就停在那里。
+Elle était dans la soucoupe.	它原本在飞碟里。
+Aucun signe engagé	一个符号也没锁定
+{0} signes engagés	锁定了{0}个符号
+{0} signe engagé	锁定了{0}个符号
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	地址差一点就对了。你们从一台洗衣机里钻出来，每人带着{0}枚金币。
+{0}. Vous sortez par une machine à laver.	{0}。你们从一台洗衣机里钻出来。
+Elles tournaient avec les chaussettes.	它们在里面和袜子一起转。
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	大门从那一边关上了。咚。每人失去{0}点生命。
+La porte était fermée de l'autre côté.	大门从那一边关上了。
+Bong. Bong. Bong. Bong.	咚。咚。咚。咚。
+NON !	不对！
+RÉPÈTE !	再说一遍！
+MAUVAISE ADRESSE	地址错了
+PORTE FERMÉE	大门紧闭
+Vous sortez par une machine à laver. Tout est propre.	你们从一台洗衣机里钻出来。一切都干干净净。
+Quelqu'un l'avait fermée de l'autre côté.	有人从那一边把门关上了。
+ESSUYEZ VOS PATTES	请擦爪子
+OBJETS TROUVÉS	失物招领
+L'ADRESSE	地址
+L'adresse	地址
+La buanderie	洗衣房
+Dessine ici	在这里画
+C'ÉTAIT	本来是
+PRÊT DU MUSÉE	博物馆借出
+À rendre avant 1923	1923年前归还
+À TOI LA TABLETTE	石板在你手里
+{0} A LA TABLETTE	石板在{0}手里
+Décris-le, ou dessine-le dans l'eau.	说出来，或者画在水里。
+Écoute, et tourne l'anneau.	听着，转动圆环。
+TOI, TU VOIS	你看得见
+ENGAGÉ !	锁定！
+RATÉ !	错了！
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

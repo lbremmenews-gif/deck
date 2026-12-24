@@ -6860,6 +6860,50 @@ PHOTO FLOUE	СМАЗАННЫЙ СНИМОК
 C'ÉTAIT UNE VACHE	ЭТО БЫЛА КОРОВА
 Le possédé n'est pas celui qui a {0}.	Одержимый — не тот, кто {0}.
 Le possédé est l'un des deux qui ont {0}.	Одержимый — один из двоих, кто {0}.
+La Porte des Étables	Звериные врата
+PORTE DES ÉT··LES	ЗВ···НЫЕ ВРАТА
+Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Табличка только у одного, и он видит нужный знак. Пусть опишет его или нарисует на воде! Остальные ищут знак на кольце и толкают его наверх. Весь адрес набран, и врата открываются.
+Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	С табличкой: удерживай кнопку и рисуй на воде; правая кнопка на знаке: «Нет!». Без неё: удерживай кнопку на знаке и толкай его; правая кнопка: «Повтори!».
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Ты всегда видишь табличку. Опиши другой знак или толкай тот, что на него похож.
+Une carte venue d'ailleurs, chacun.	Каждому по карте не из этих мест.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	Врата открываются. По ту сторону хлев, а в нём припаркована тарелка.
+De l'autre côté	По ту сторону
+DE L'AUTRE CÔTÉ	ПО ТУ СТОРОНУ
+Il y a une étable. Et une soucoupe garée dedans.	Там хлев. А в нём припаркована тарелка.
+Une étable	Хлев
+Une soucoupe y est garée depuis 1947.	Тарелка стоит там с 1947 года.
+Elle était dans la soucoupe.	Она лежала в тарелке.
+Aucun signe engagé	Не набрано ни одного знака
+{0} signes engagés	Набрано знаков: {0}
+{0} signe engagé	Набрано знаков: {0}
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	Адрес был почти верный. Вы вылезаете из стиральной машины, и у каждого {0} монет.
+{0}. Vous sortez par une machine à laver.	{0}. Вы вылезаете из стиральной машины.
+Elles tournaient avec les chaussettes.	Они крутились вместе с носками.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	Врата были закрыты с той стороны. Бонг. Каждый теряет {0} ОЗ.
+La porte était fermée de l'autre côté.	Врата были закрыты с той стороны.
+Bong. Bong. Bong. Bong.	Бонг. Бонг. Бонг. Бонг.
+NON !	НЕТ!
+RÉPÈTE !	ПОВТОРИ!
+MAUVAISE ADRESSE	НЕ ТОТ АДРЕС
+PORTE FERMÉE	ВРАТА ЗАКРЫТЫ
+Vous sortez par une machine à laver. Tout est propre.	Вы вылезаете из стиральной машины. Всё чистое.
+Quelqu'un l'avait fermée de l'autre côté.	Кто-то закрыл их с той стороны.
+ESSUYEZ VOS PATTES	ВЫТИРАЙТЕ ЛАПЫ
+OBJETS TROUVÉS	БЮРО НАХОДОК
+L'ADRESSE	АДРЕС
+L'adresse	Адрес
+La buanderie	Прачечная
+Dessine ici	Рисуй здесь
+C'ÉTAIT	ЭТО БЫЛ
+PRÊT DU MUSÉE	ИЗ МУЗЕЯ
+À rendre avant 1923	Вернуть до 1923 года
+À TOI LA TABLETTE	ТАБЛИЧКА У ТЕБЯ
+{0} A LA TABLETTE	ТАБЛИЧКА: {0}
+Décris-le, ou dessine-le dans l'eau.	Опиши его или нарисуй на воде.
+Écoute, et tourne l'anneau.	Слушай и крути кольцо.
+TOI, TU VOIS	А ТЫ ВИДИШЬ
+ENGAGÉ !	ЕСТЬ!
+RATÉ !	МИМО!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

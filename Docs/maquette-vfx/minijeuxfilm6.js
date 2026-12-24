@@ -29,7 +29,7 @@ window.ecrans6 = k => {
     a.ring.forEach((s, i) => { const t = (a.angle + 30 * i) * RAD, x = CX + Math.sin(t) * SIGNE, y = CY - Math.cos(t) * SIGNE, mine = a.hands[seat] === i, some = a.hands.includes(i); if (some) { c.save(); c.globalAlpha = mine ? 1 : 0.6; c.drawImage(fondu('mini_rond', mine ? OCRE : CREAM), x - 67, y - 67, 134, 134); c.restore(); } signe(s, x, y, mine ? 118 : 110, a.address.includes(s) ? 'rgba(90,64,30,0.45)' : INK, t); });
     CHEVRONS.forEach((d, i) => { const on = i < o.lit, u = cl((now - (G.chevAt || [])[i]) / 0.5 || 1, 0, 1), t = d * RAD; c.save(); c.translate(CX + Math.sin(t) * CHEV, CY - Math.cos(t) * CHEV); c.rotate(t); const s = 1 + 0.3 * Math.sin(u * Math.PI) * (on ? 1 : 0); c.scale(s, s); c.drawImage(I['mini_etables_chevron_' + (on ? 1 : 0)], -55, -48); c.restore(); });
     const j = a.jaw; if (j > 0.01) { c.lineWidth = 17; c.strokeStyle = INK; c.beginPath(); c.arc(CX, CY - SIGNE, 68, -Math.PI / 2, -Math.PI / 2 + TAU * j); c.stroke(); c.lineWidth = 9; c.strokeStyle = HOT; c.stroke(); } const jy = 74 + 18 * douce(j) + (o.haut ? 14 : 0); c.drawImage(I.mini_etables_machoire_0, CX - 105, jy - 62); if (j > 0 || o.haut) { c.save(); c.globalAlpha = o.haut ? 1 : j; c.drawImage(I.mini_etables_machoire_1, CX - 105, jy - 62); c.restore(); }
-    c.drawImage(I.mini_etables_socle, 650, 932); txt('PORTE DES ÉT···LES', 816, 942, 288, 42, 25, INK, { one: 1 });
+    c.drawImage(I.mini_etables_socle, 650, 932); txt('PORTE DES ÉT··LES', 816, 942, 288, 42, 25, INK, { one: 1 });
   };
   const gyros = (now, on) => { if (!on) return; [[452, 112, 0], [1468, 112, 1]].forEach(q => { const a = 0.5 + 0.5 * Math.sin(now * 7 + q[2] * Math.PI), g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], 300); g.addColorStop(0, 'rgba(255,92,60,' + 0.62 * a + ')'); g.addColorStop(0.3, 'rgba(240,70,50,' + 0.28 * a + ')'); g.addColorStop(1, 'rgba(240,70,50,0)'); c.fillStyle = g; c.fillRect(q[0] - 300, q[1] - 300, 600, 600); }); };
   const textes = () => { txt('ESSUYEZ\nVOS PATTES', 1326, 908, 106, 54, 19, INK); txt('OBJETS TROUVÉS', 1582, 906, 224, 52, 25, INK, { one: 1 }); };
@@ -83,6 +83,6 @@ window.ecrans6 = k => {
   };
   return {
     etables: { draw: etables, brief: now => { const a = { ring: [0, 17, 5, 30, 8, 36, 13, 22, 2, 33, 26, 38], angle: now * 9, hands: [-1, -1, -1, -1], address: [], jaw: 0, need: 6, good: 0 }; textes(); porte(now, a, { lit: 0, dedans: () => {} }); piece('mini_etables_tablette', 226 - 165, 566 - 200, 330, 400, 0.5, 0.5, 1, -0.035); signe(5, 226, 548, 224, BRUN, -0.035); },
-      words: v => v.level === 2 ? ['VOUS ÊTES PASSÉS', "De l'autre côté, il y a une étable. Et une soucoupe garée dedans."] : v.level === 1 ? ['MAUVAISE ADRESSE', 'Vous sortez par une machine à laver. Tout est propre.'] : ['PORTE FERMÉE', "Quelqu'un l'avait fermée de l'autre côté."] }
+      words: v => v.level === 2 ? ["DE L'AUTRE CÔTÉ", 'Il y a une étable. Et une soucoupe garée dedans.'] : v.level === 1 ? ['MAUVAISE ADRESSE', 'Vous sortez par une machine à laver. Tout est propre.'] : ['PORTE FERMÉE', "Quelqu'un l'avait fermée de l'autre côté."] }
   };
 };

@@ -1739,12 +1739,13 @@ namespace Deck.UI
             "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas",
             "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_crayon", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours",
             "mini_chambre_vacille", "mini_chambre_double", "mini_chambre_rideau", "mini_chambre_juste", "mini_chambre_faux", "mini_chambre_crampe", "mini_chambre_ouvre",
-            "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange" };
+            "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange",
+            "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong" };
         private static readonly string[] MiniLangues = { "", "_en", "_es", "_it", "_de", "_ru", "_zh" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée), la fin et son compte rendu.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau), la fin et son compte rendu.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1766,12 +1767,14 @@ namespace Deck.UI
             for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
             art.AddRange(new[] { "pan", "carton", "fauteuil", "lampe", "cafe", "tarte", "buche", "disque", "chouette", "bague", "miroir", "double_rat", "double_crapaud", "double_hibou", "double_serpent", "double_poisson", "double_chien" }.Select(n => "mini_chambre_" + n)); art.Add("mini_rond");
             art.AddRange(new[] { "grange", "silo", "cabane", "meule", "vache_0", "puits", "epouvantails", "vache_1", "camion", "vache_2", "forme_1", "forme_2", "forme_3", "forme_4", "photo_0", "photo_1", "photo_2", "photo_3", "photo_4", "photo_5", "pince", "traces", "viseur", "appareil", "temoin", "rayon" }.Select(n => "mini_champ_" + n)); art.Add("mini_lueur");
+            art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
+            foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_etables_bosse_" + h); art.Add("lien_rond_" + h); }
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
             // la voix d'enfant dit les neuf chiffres dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
             missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
-            missing.AddRange(new[] { "mini_chambre", "mini_champ" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
+            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -1989,6 +1992,42 @@ namespace Deck.UI
                         yield return null;
                     }
                     Check(cried && took, "j'ai crié, puis photographié : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.champ.good : 0) + " bonnes photos (échange vu : " + swapped + ", traces vues : " + traces + ")");
+                }
+                else if (id == "etables")
+                {
+                    // la tablette est à moi : je dessine le signe dans l'eau, puis « Non ! » sur un autre ; sinon je pousse le bon signe, clic tenu, jusqu'en haut
+                    bool drew = false, pushed = false, missed = false, flown = false; int turn = -1, stamp = 0; var rest = new Vector2(960f, 100f);
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 62f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveEtables gate && !gate.Over;)
+                    {
+                        var e = Screen.DebugLiveView.etables;
+                        if (e.stamp != stamp)
+                        {
+                            stamp = e.stamp; SendMouse(rest, false, false); bool right = e.stampKind == 1; if (right ? flown : missed) continue;
+                            if (right) flown = true; else missed = true; yield return new WaitForSecondsRealtime(right ? 0.35f : 0.5f); yield return Shot(right ? "../mini-jeux/unity_etables_engage.png" : "../mini-jeux/unity_etables_rate.png", false); continue;
+                        }
+                        if (gate.Teller < 0 || e.teller < 0 || e.turn == turn || e.rest > 0f) { yield return null; continue; }
+                        turn = e.turn; int slot = gate.SignSlot;
+                        if (gate.Teller == me)
+                        {
+                            foreach (float[] s in Deck.Rules.Flow.LiveSigns.Strokes(gate.Sign))
+                            {
+                                Vector2 at = rest; for (int k = 0; k < s.Length; k += 2) { at = new Vector2(960f + (s[k] - 50f) * 3f, 532f + (s[k + 1] - 50f) * 3f); SendMouse(at, k > 0, false); yield return Frames(2); }
+                                SendMouse(at, false, false); yield return Frames(3);
+                            }
+                            yield return new WaitForSecondsRealtime(0.15f); if (drew || Screen.DebugLiveView == null) continue; drew = true;
+                            Check(Screen.DebugLiveView.etables.ink.Count >= 9, "j'ai la tablette, clic tenu dans l'eau : mon dessin part chez les autres (" + Screen.DebugLiveView.etables.ink.Count / 3 + " points)"); yield return Shot("../mini-jeux/unity_etables_dessin.png", false);
+                            yield return Click(Screen.DebugEtablesSlot((slot + 1) % 12), true); yield return new WaitForSecondsRealtime(0.25f);
+                            Check(Screen.DebugLiveView.etables.cross == (slot + 1) % 12 || Screen.DebugLiveView.etables.stamp != stamp, "clic droit sur un autre signe : « Non ! », et il est barré"); yield return Shot("../mini-jeux/unity_etables_non.png", false);
+                        }
+                        else
+                        {
+                            yield return new WaitForSecondsRealtime(1.5f); SendMouse(Screen.DebugEtablesSlot(slot), false, false); yield return Frames(2); SendMouse(Screen.DebugEtablesSlot(slot), true, false); yield return new WaitForSecondsRealtime(0.35f);
+                            if (pushed || Screen.DebugLiveView == null) continue; pushed = true;
+                            Check(me < Screen.DebugLiveView.etables.hands.Count && (Screen.DebugLiveView.etables.hands[me] == slot || Screen.DebugLiveView.etables.stamp != stamp), "clic tenu sur un signe : je le pousse vers le haut, et mon médaillon est dessous"); yield return Shot("../mini-jeux/unity_etables_pousse.png", false);
+                        }
+                    }
+                    SendMouse(rest, false, false);
+                    Check(drew && pushed, "j'ai dessiné, puis poussé : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.etables.good : 0) + " signes engagés (signe envolé vers l'ardoise : " + flown + ", tablette ratée vue : " + missed + ")");
                 }
                 else
                 {

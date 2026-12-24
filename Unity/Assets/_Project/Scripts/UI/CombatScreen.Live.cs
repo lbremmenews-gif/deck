@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les événements en mini-jeux (demande de Loïc du 24 décembre 2026) : ce que les écrans ont en commun. La consigne, puis la scène : la main du
     /// joueur part vers l'hôte (LiveLink.Send), l'image de l'hôte revient quinze fois par seconde et l'écran glisse de l'une à l'autre.
-    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, .LiveGames2.cs, .LiveGames3.cs et .LiveGames4.cs.
+    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames6.cs.
     /// Règles : Rules/Flow/LiveGame.cs. Décors et pièces : Docs/maquette-vfx/minijeux.js (mêmes mesures). Notice : Docs/MINI_JEUX.md.
     /// </summary>
     public sealed partial class CombatScreen
@@ -83,6 +83,7 @@ namespace Deck.UI
                 case "pape": PapeBuild(world, top, f); break;
                 case "chambre": ChambreBuild(world, top, f); break;
                 case "champ": ChampBuild(world, top, f); break;
+                case "etables": EtBuild(world, top, f); break;
                 default: GardeBuild(world, top, f); break;
             }
             LivePopBuild(top);
@@ -119,6 +120,7 @@ namespace Deck.UI
             else if (a.id == "pape") PapeTeaser(world);
             else if (a.id == "chambre") ChambreTeaser(world, f);
             else if (a.id == "champ") ChampTeaser(world);
+            else if (a.id == "etables") EtTeaser(world);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             bool told = !string.IsNullOrEmpty(a.whisper);
@@ -369,6 +371,11 @@ namespace Deck.UI
                 big = l == 2 ? "ELLE EXISTE" : l == 1 ? "PHOTO FLOUE" : "C'ÉTAIT UNE VACHE";
                 small = l == 2 ? "Elle marche debout, et elle n'a pas un poil." : l == 1 ? "On voit une forme. Ou un doigt sur l'objectif." : "Le dossier est refermé. Il sentait la vache.";
             }
+            else if (v.id == "etables")
+            {
+                big = l == 2 ? "DE L'AUTRE CÔTÉ" : l == 1 ? "MAUVAISE ADRESSE" : "PORTE FERMÉE";
+                small = l == 2 ? "Il y a une étable. Et une soucoupe garée dedans." : l == 1 ? "Vous sortez par une machine à laver. Tout est propre." : "Quelqu'un l'avait fermée de l'autre côté.";
+            }
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
@@ -385,6 +392,13 @@ namespace Deck.UI
             else if (v.id == "radio" && l == 2) Sfx.Play("mini_porte_forte", 1f);
             else if (v.id == "chambre" && l == 2) Sfx.Play("mini_chambre_ouvre", 1f);
             else if (v.id == "champ" && l == 0) Sfx.Play("mini_champ_meuh", 1f);
+            else if (v.id == "etables")
+            {
+                int n = v.etables.hands.Count;
+                if (l == 2) { Sfx.Play("mini_etables_clac", 1f, 0.8f, 0.25f); Sfx.Play("mini_etables_vague", 1f, 1f, 0.55f); for (int s = 0; s < n; s++) Sfx.Play("mini_etables_goutte", 0.8f, 0.9f + 0.07f * s, 1.95f + 0.34f * s); }
+                else if (l == 1) Sfx.Play("mini_etables_lessive", 0.9f, 1f, 0.2f);
+                else { Sfx.Play("mini_etables_iris", 0.95f, 1f, 0.1f); for (int s = 0; s < n; s++) Sfx.Play("mini_etables_bong", 0.95f, 1.08f - 0.09f * s, 1.02f + 0.36f * s); }
+            }
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
             Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, 0.9f);
         }

@@ -26,8 +26,9 @@ joueurs au moins (`LiveRules`, `Rules/Flow/ArcanaGame.Live.cs`). Le tirage est �
 | `pape` Le Direct du Pape Reptilien | une caméra chacun sur un morceau du Pape ; quand sa peau glisse, un seul le voit ; clic droit = crier « Maintenant ! », clic = passer à l'antenne ; toute la table sauf un doit cliquer avant que l'écaille disparaisse ; deux clics pour rien = un scandale | 4 preuves sur 6 : 60 pièces, et 25 de plus au plus rapide | 2 ou 3 : 30 pièces, et le scoop | -6 PV (moins de 2 preuves, ou trois scandales et trop peu de preuves) |
 | `chambre` La Chambre Rouge | un mot à l'envers s'écrit chez toi (et une voix le dit à l'envers, dans ta langue), il est pour un autre ; clic droit sur la chose = lui dire le mot, clic = toucher la chose qu'on t'a dite ; une chose fausse ou trop de silence, et ton double s'assoit ; la pièce dit alors le mot, qui l'entendait et à qui il était ; toutes les 12 s la lumière vacille et les choses changent de place | 12 mots justes (9 à trois) : le double de sa meilleure carte, chacun | un peu plus de la moitié : 25 pièces | -6 PV (quatre doubles, ou trop peu de mots) |
 | `champ` Aux Frontières du Champ | un champ la nuit, dix cachettes ; à chaque fois trois formes dépassent, et une seule n'a ni cornes ni oreilles ; la moitié de la table les voit et crie la cachette (clic), l'autre tient l'appareil photo (clic) et ne voit rien ; une fois sur trois, un témoin de bonne foi la voit ailleurs ; ses traces disent ensuite à tous où elle était ; 14 photos en tout ; à mi-temps, on échange (à trois, chacun a l'appareil à son tour) | 7 bonnes photos (5 à trois) : une piste pour toute la table et 40 pièces chacun | la moitié : 25 pièces | -6 PV |
+| `etables` La Porte des Étables | un anneau de pierre et ses douze signes bizarres, trois par famille, qui se ressemblent ; chacun son tour, un joueur a la tablette et voit seul le signe à trouver : il le décrit, ou le dessine dans l'eau (clic tenu), et dit « Non ! » (clic droit sur un signe) ; les autres poussent l'anneau, clic tenu sur le signe qu'ils reconnaissent, jusqu'à ce qu'il arrive en haut et s'engage ; clic droit = « Répète ! » ; le possédé voit toujours la tablette ; après une erreur, tout le monde voit le vrai signe | 6 signes (4 à trois) : une carte OVNI chacun, toutes différentes | 4 signes (3 à trois) : 25 pièces | -6 PV |
 
-Avec un possédé, des robots réussissent entre un quart et deux tiers du temps à quatre ; sans possédé, 87 à 100 % (`Sim minijeux 500`).
+Avec un possédé, des robots réussissent entre un quart et trois quarts du temps à quatre ; sans possédé, 87 à 100 % (`Sim minijeux 500`).
 Ils ne rendent la partie ni plus facile ni plus dure : sur 600 parties de robots avec et sans eux, même étage atteint (1,75), même pas où la table meurt
 (25 et 26), autant de combats (8,6 et 8,7), dix pièces de plus en arrivant à l'hôtel (`Sim cartejeu 300`, et `MINIJEUX=0` pour les retirer).
 
@@ -37,17 +38,17 @@ Ils ne rendent la partie ni plus facile ni plus dure : sur 600 parties de robots
   joueur n'a pas le droit de savoir ne part jamais vers son écran.
 - `ArcanaGame.Live.cs` : la consigne (tout le monde dit PRÊT), le tirage, les récompenses. Seul le résultat (« niveau,n,m ») entre dans la partie et la sauvegarde.
 - `Authority/ArcanaAuthority.cs` (`LiveTick`), `UI/LocalGameController.cs` (partie seule), `Net/NetTable.cs` (en ligne : 15 images par seconde, 20 mains par seconde).
-- Règles : `Rules/Flow/LiveGame.cs` (moteur, lot 1), `Rules/Flow/LiveGame2.cs` (lot 2), `Rules/Flow/LiveGame3.cs` (lot 3), `Rules/Flow/LiveGame4.cs` (lot 4), `Rules/Flow/LiveGame5.cs` (lot 5).
-- Écrans : `UI/CombatScreen.Live.cs` (commun), `UI/CombatScreen.LiveGames.cs`, `.LiveGames2.cs`, `.LiveGames3.cs`, `.LiveGames4.cs` et `.LiveGames5.cs` (un `…Build` par jeu). Le fil entre les deux : `UI/LiveLink.cs`.
+- Règles : `Rules/Flow/LiveGame.cs` (moteur, lot 1), `Rules/Flow/LiveGame2.cs` (lot 2), `Rules/Flow/LiveGame3.cs` (lot 3), `Rules/Flow/LiveGame4.cs` (lot 4), `Rules/Flow/LiveGame5.cs` (lot 5), `Rules/Flow/LiveGame6.cs` (lot 6 ; ses signes, `LiveSigns.cs`, sont écrits par `node signes.js` : ne pas les changer à la main).
+- Écrans : `UI/CombatScreen.Live.cs` (commun), `UI/CombatScreen.LiveGames.cs`, `.LiveGames2.cs`, `.LiveGames3.cs`, `.LiveGames4.cs`, `.LiveGames5.cs` et `.LiveGames6.cs` (un `…Build` par jeu) ; `UI/LiveStroke.cs`, un trait à main levée. Le fil entre les deux : `UI/LiveLink.cs`.
 - Pendant un mini-jeu, le Lecteur se tait (`Narrator.Quiet`) : sa bande couvrirait celle de la table. Les textes passent par `LiveFit` : ils se resserrent au lieu de déborder.
-- Dessins : `Docs/maquette-vfx/minijeux.js`, `minijeux2.js`, `minijeux3.js`, `minijeux4.js` et `minijeux5.js`, export `node minijeuxkit.js <Resources/Decors> <Resources/Ui>` (`ONLY=zone51` : les images dont le nom contient ce mot). Bruits : `Audio/outils/bruitages_minijeux.py`
+- Dessins : `Docs/maquette-vfx/minijeux.js`, `minijeux2.js`, `minijeux3.js`, `minijeux4.js`, `minijeux5.js`, `minijeux6.js` et `signes.js`, export `node minijeuxkit.js <Resources/Decors> <Resources/Ui>` (`ONLY=zone51` : les images dont le nom contient ce mot). Bruits : `Audio/outils/bruitages_minijeux.py`
   (les chiffres de la radio et les mots à l'envers de la Chambre Rouge, dans les sept langues, demandent `espeak-ng` ; un mot en plus, `chambre_` : seulement les bruits dont le nom le contient).
-- Musique : `zone_secrete` pour tous, sauf la Chambre Rouge et Aux Frontières du Champ, qui ont la leur (`ArcanaGame.Music`, `Audio/outils/musique_minijeux.py`).
+- Musique : `zone_secrete` pour tous, sauf la Chambre Rouge, Aux Frontières du Champ et la Porte des Étables, qui ont la leur (`ArcanaGame.Music`, `Audio/outils/musique_minijeux.py`).
 - Aperçu en film sans Unity : `Sim minijeux trace ouija 3 2 > t.json` puis `node minijeuxfilm.js t.json 0 film.mp4`.
 
 ## Essayer
 
-- `Melchisedec.exe -minijeu ouija` (ou `statue`, `garde`, `cassette`, `mandela`, `zone51`, `radio`, `pape`, `chambre`, `champ`) ouvre le mini-jeu tout de suite.
+- `Melchisedec.exe -minijeu ouija` (ou `statue`, `garde`, `cassette`, `mandela`, `zone51`, `radio`, `pape`, `chambre`, `champ`, `etables`) ouvre le mini-jeu tout de suite.
 - Lot `MJ` de l'essai au clic (`-deck-click-lots MJ`, environ une minute par jeu) ; captures dans `ArtDirection/mini-jeux/`.
 
 ## Ajouter un jeu

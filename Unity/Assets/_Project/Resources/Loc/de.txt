@@ -6880,6 +6880,50 @@ PHOTO FLOUE	UNSCHARFES FOTO
 C'ÉTAIT UNE VACHE	ES WAR EINE KUH
 Le possédé n'est pas celui qui a {0}.	Der Besessene ist nicht der, der {0} hat.
 Le possédé est l'un des deux qui ont {0}.	Der Besessene ist einer der beiden, die {0} haben.
+La Porte des Étables	Das Stallentor
+PORTE DES ÉT··LES	ST···ENTOR
+Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Nur einer hat die Tafel und sieht das gesuchte Zeichen. Beschreib es, oder mal es ins Wasser! Die anderen suchen es auf dem Ring und schieben es nach oben. Steht die ganze Adresse, geht das Tor auf.
+Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	Mit der Tafel: Halte die Maustaste gedrückt und mal ins Wasser; Rechtsklick auf ein Zeichen: „Nein!“. Ohne: Halte die Maustaste auf einem Zeichen gedrückt und schieb es; Rechtsklick: „Noch mal!“.
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Du siehst die Tafel immer. Beschreib ein anderes Zeichen, oder schieb das, das ihm ähnelt.
+Une carte venue d'ailleurs, chacun.	Für jeden eine Karte von anderswo.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	Das Tor geht auf. Auf der anderen Seite ist ein Stall, und darin parkt eine Untertasse.
+De l'autre côté	Auf der anderen Seite
+DE L'AUTRE CÔTÉ	AUF DER ANDEREN SEITE
+Il y a une étable. Et une soucoupe garée dedans.	Da ist ein Stall. Und darin parkt eine Untertasse.
+Une étable	Ein Stall
+Une soucoupe y est garée depuis 1947.	Eine Untertasse parkt dort seit 1947.
+Elle était dans la soucoupe.	Sie lag in der Untertasse.
+Aucun signe engagé	Kein Zeichen eingerastet
+{0} signes engagés	{0} Zeichen eingerastet
+{0} signe engagé	{0} Zeichen eingerastet
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	Die Adresse stimmte fast. Ihr kommt aus einer Waschmaschine, mit je {0} Münzen.
+{0}. Vous sortez par une machine à laver.	{0}. Ihr kommt aus einer Waschmaschine.
+Elles tournaient avec les chaussettes.	Sie drehten sich mit den Socken.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	Das Tor war auf der anderen Seite zu. Bong. Jeder verliert {0} LP.
+La porte était fermée de l'autre côté.	Das Tor war auf der anderen Seite zu.
+Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
+NON !	NEIN!
+RÉPÈTE !	NOCH MAL!
+MAUVAISE ADRESSE	FALSCHE ADRESSE
+PORTE FERMÉE	TOR ZU
+Vous sortez par une machine à laver. Tout est propre.	Ihr kommt aus einer Waschmaschine. Alles ist sauber.
+Quelqu'un l'avait fermée de l'autre côté.	Jemand hatte es von der anderen Seite zugemacht.
+ESSUYEZ VOS PATTES	PFOTEN ABPUTZEN
+OBJETS TROUVÉS	FUNDBÜRO
+L'ADRESSE	DIE ADRESSE
+L'adresse	Die Adresse
+La buanderie	Die Waschküche
+Dessine ici	Mal hier
+C'ÉTAIT	ES WAR
+PRÊT DU MUSÉE	MUSEUMSLEIHGABE
+À rendre avant 1923	Zurück bis 1923
+À TOI LA TABLETTE	DU HAST DIE TAFEL
+{0} A LA TABLETTE	{0} HAT DIE TAFEL
+Décris-le, ou dessine-le dans l'eau.	Beschreib es, oder mal es ins Wasser.
+Écoute, et tourne l'anneau.	Hör zu, und dreh den Ring.
+TOI, TU VOIS	DU SIEHST ES
+ENGAGÉ !	EINGERASTET!
+RATÉ !	FALSCH!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

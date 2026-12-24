@@ -6839,6 +6839,50 @@ PHOTO FLOUE	FOTO BORROSA
 C'ÉTAIT UNE VACHE	ERA UNA VACA
 Le possédé n'est pas celui qui a {0}.	El poseído no es quien ha {0}.
 Le possédé est l'un des deux qui ont {0}.	El poseído es uno de los dos que han {0}.
+La Porte des Étables	La Puerta de los Establos
+PORTE DES ÉT··LES	PUERTA DE L·S EST····S
+Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Solo uno tiene la tablilla y ve el signo que hay que encontrar. ¡Que lo describa, o lo dibuje en el agua! Los demás lo buscan en el anillo y lo empujan arriba. Con toda la dirección, la puerta se abre.
+Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	Con la tablilla: mantén el clic y dibujas en el agua; clic derecho en un signo, «¡No!». Sin ella: mantén el clic en un signo y lo empujas; clic derecho, «¡Repite!».
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Tú siempre ves la tablilla. Describe otro signo, o empuja el que se le parece.
+Une carte venue d'ailleurs, chacun.	Una carta de otro mundo cada uno.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	La puerta se abre. Al otro lado hay un establo, y dentro, un platillo aparcado.
+De l'autre côté	Al otro lado
+DE L'AUTRE CÔTÉ	AL OTRO LADO
+Il y a une étable. Et une soucoupe garée dedans.	Hay un establo. Y un platillo aparcado dentro.
+Une étable	Un establo
+Une soucoupe y est garée depuis 1947.	Hay un platillo aparcado ahí desde 1947.
+Elle était dans la soucoupe.	Estaba en el platillo.
+Aucun signe engagé	Ningún signo fijado
+{0} signes engagés	{0} signos fijados
+{0} signe engagé	{0} signo fijado
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	La dirección era casi la buena. Salís por una lavadora, con {0} monedas cada uno.
+{0}. Vous sortez par une machine à laver.	{0}. Salís por una lavadora.
+Elles tournaient avec les chaussettes.	Daban vueltas con los calcetines.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	La puerta estaba cerrada por el otro lado. Bong. Cada uno pierde {0} PV.
+La porte était fermée de l'autre côté.	La puerta estaba cerrada por el otro lado.
+Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
+NON !	¡NO!
+RÉPÈTE !	¡REPITE!
+MAUVAISE ADRESSE	DIRECCIÓN EQUIVOCADA
+PORTE FERMÉE	PUERTA CERRADA
+Vous sortez par une machine à laver. Tout est propre.	Salís por una lavadora. Todo está limpio.
+Quelqu'un l'avait fermée de l'autre côté.	Alguien la había cerrado desde el otro lado.
+ESSUYEZ VOS PATTES	LIMPIAOS LAS PATAS
+OBJETS TROUVÉS	OBJETOS PERDIDOS
+L'ADRESSE	LA DIRECCIÓN
+L'adresse	La dirección
+La buanderie	La lavandería
+Dessine ici	Dibuja aquí
+C'ÉTAIT	ERA
+PRÊT DU MUSÉE	PRÉSTAMO DEL MUSEO
+À rendre avant 1923	Devolver antes de 1923
+À TOI LA TABLETTE	TIENES LA TABLILLA
+{0} A LA TABLETTE	{0} TIENE LA TABLILLA
+Décris-le, ou dessine-le dans l'eau.	Descríbelo, o dibújalo en el agua.
+Écoute, et tourne l'anneau.	Escucha, y gira el anillo.
+TOI, TU VOIS	TÚ LO VES
+ENGAGÉ !	¡FIJADO!
+RATÉ !	¡MAL!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

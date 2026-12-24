@@ -8039,6 +8039,50 @@ PHOTO FLOUE	BLURRY PHOTO
 C'ÉTAIT UNE VACHE	IT WAS A COW
 Le possédé n'est pas celui qui a {0}.	The Possessed is not the one who {0}.
 Le possédé est l'un des deux qui ont {0}.	The Possessed is one of the two who {0}.
+La Porte des Étables	The Stablegate
+PORTE DES ÉT··LES	THE STA···GATE
+Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Only one of you has the tablet and sees the sign to find. Describe it, or draw it in the water! The others look for it on the ring and push it to the top. Get the whole address, and the gate opens.
+Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	With the tablet: hold the click to draw in the water; right-click a sign for "No!". Without it: hold the click on a sign to push it; right-click for "Say it again!".
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	You always see the tablet. Describe a different sign, or push the one that looks like it.
+Une carte venue d'ailleurs, chacun.	A card from elsewhere, for each of you.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	The gate opens. On the other side there is a stable, with a saucer parked inside.
+De l'autre côté	On the other side
+DE L'AUTRE CÔTÉ	ON THE OTHER SIDE
+Il y a une étable. Et une soucoupe garée dedans.	There is a stable. And a saucer parked inside.
+Une étable	A stable
+Une soucoupe y est garée depuis 1947.	A saucer has been parked there since 1947.
+Elle était dans la soucoupe.	It was in the saucer.
+Aucun signe engagé	No sign locked
+{0} signes engagés	{0} signs locked
+{0} signe engagé	{0} sign locked
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	The address was almost right. You come out of a washing machine, with {0} coins each.
+{0}. Vous sortez par une machine à laver.	{0}. You come out of a washing machine.
+Elles tournaient avec les chaussettes.	They were spinning with the socks.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	The gate was shut on the other side. Bong. Each of you loses {0} HP.
+La porte était fermée de l'autre côté.	The gate was shut on the other side.
+Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
+NON !	NO!
+RÉPÈTE !	SAY IT AGAIN!
+MAUVAISE ADRESSE	WRONG ADDRESS
+PORTE FERMÉE	GATE SHUT
+Vous sortez par une machine à laver. Tout est propre.	You come out of a washing machine. Everything is clean.
+Quelqu'un l'avait fermée de l'autre côté.	Someone had shut it from the other side.
+ESSUYEZ VOS PATTES	WIPE YOUR PAWS
+OBJETS TROUVÉS	LOST PROPERTY
+L'ADRESSE	THE ADDRESS
+L'adresse	The address
+La buanderie	The laundry
+Dessine ici	Draw here
+C'ÉTAIT	IT WAS
+PRÊT DU MUSÉE	MUSEUM LOAN
+À rendre avant 1923	Return by 1923
+À TOI LA TABLETTE	YOU HAVE THE TABLET
+{0} A LA TABLETTE	{0} HAS THE TABLET
+Décris-le, ou dessine-le dans l'eau.	Describe it, or draw it in the water.
+Écoute, et tourne l'anneau.	Listen, and turn the ring.
+TOI, TU VOIS	YOU CAN SEE
+ENGAGÉ !	LOCKED!
+RATÉ !	WRONG!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.
