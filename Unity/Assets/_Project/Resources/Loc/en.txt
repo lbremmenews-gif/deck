@@ -7978,6 +7978,67 @@ LE DISQUE !	THE RECORD!
 LA CHOUETTE !	THE BARN OWL!
 LA BAGUE !	THE RING!
 LE MIROIR !	THE MIRROR!
+Aux Frontières du Champ	The Hay-Files
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Something with no horns and no ears is hiding in this field. Half the table can see it. The other half has the camera, and sees nothing. Shout where it is! Then you switch.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	You see it: click its hiding place to shout it out. You have the camera: click a hiding place to photograph it.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	When you see it, point to another hiding place. When you have the camera, waste the film.
+Une piste pour toute la table, et {0} pièces chacun.	A lead for the whole table, and {0} coins each.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	It exists. The Mole buys your photos: each of you gets {0} coins.
+Le dossier	The file
+Aucune bonne photo	Not one good photo
+{0} bonne photo	{0} good photo
+{0} bonnes photos	{0} good photos
+Elle marche debout, et elle n'a pas un poil.	It walks upright, and there isn't a hair on it.
+La Taupe achète vos photos.	The Mole buys your photos.
+Au dos d'une photo, il y a une piste pour toute la table.	On the back of a photo, there is a lead for the whole table.
+Au dos d'une photo	On the back of a photo
+Une piste pour tous	A lead for everyone
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	The photos are blurry, but they sell. Each of you gets {0} coins.
+On voit une forme. Ou un doigt sur l'objectif.	You can make out a shape. Or a finger on the lens.
+Un journal les a prises pour sa une.	A newspaper took them for its front page.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Official version: it was a weather balloon. Each of you loses {0} HP.
+Version officielle : un ballon-sonde.	Official version: a weather balloon.
+La vache n'aime pas les flashs.	The cow doesn't like flashes.
+Le dossier est refermé. Il sentait la vache.	The file is closed. It smelled of cow.
+LA GRANGE	THE BARN
+LA GRANGE !	THE BARN!
+LE SILO	THE SILO
+LE SILO !	THE SILO!
+LA CABANE	THE OUTHOUSE
+LA CABANE !	THE OUTHOUSE!
+LA MEULE	THE HAYSTACK
+LA MEULE !	THE HAYSTACK!
+LA VACHE DE GAUCHE	THE LEFT COW
+LA VACHE DE GAUCHE !	THE LEFT COW!
+LE PUITS	THE WELL
+LE PUITS !	THE WELL!
+LES ÉPOUVANTAILS	THE SCARECROWS
+LES ÉPOUVANTAILS !	THE SCARECROWS!
+LA VACHE DU MILIEU	THE MIDDLE COW
+LA VACHE DU MILIEU !	THE MIDDLE COW!
+LE CAMION	THE TRUCK
+LE CAMION !	THE TRUCK!
+LA VACHE DE DROITE	THE RIGHT COW
+LA VACHE DE DROITE !	THE RIGHT COW!
+RIEN !	NOTHING!
+LA VOILÀ !	THERE IT IS!
+UN CERF !	A DEER!
+UN OURS !	A BEAR!
+UN LAPIN !	A RABBIT!
+UNE VACHE !	A COW!
+TU AS L'APPAREIL	YOU HAVE THE CAMERA
+TU LA VOIS	YOU SEE IT
+Écoute, puis clique.	Listen, then click.
+Clique pour la crier.	Click to shout it.
+BONNES PHOTOS : {0} / {1}	GOOD PHOTOS: {0} / {1}
+ON ÉCHANGE !	SWITCH!
+À toi l'appareil. Tu ne vois plus rien.	The camera is yours. You can't see a thing now.
+Maintenant, tu la vois. Crie où elle est !	Now you can see it. Shout where it is!
+ELLE EXISTE	IT EXISTS
+PHOTO FLOUE	BLURRY PHOTO
+C'ÉTAIT UNE VACHE	IT WAS A COW
+Le possédé n'est pas celui qui a {0}.	The Possessed is not the one who {0}.
+Le possédé est l'un des deux qui ont {0}.	The Possessed is one of the two who {0}.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

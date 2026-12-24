@@ -6819,6 +6819,67 @@ LE DISQUE !	DIE PLATTE!
 LA CHOUETTE !	DER UHU!
 LA BAGUE !	DER RING!
 LE MIROIR !	DER SPIEGEL!
+Aux Frontières du Champ	Die Akte Muh
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Etwas ohne Hörner und ohne Ohren versteckt sich auf diesem Feld. Die Hälfte des Tisches sieht es. Die andere Hälfte hat die Kamera und sieht nichts. Ruft, wo es ist! Danach wird gewechselt.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	Du siehst es: Klicke sein Versteck an, um es zu rufen. Du hast die Kamera: Klicke ein Versteck an, um es zu fotografieren.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Wenn du es siehst, zeig auf ein anderes Versteck. Wenn du die Kamera hast, verschwende den Film.
+Une piste pour toute la table, et {0} pièces chacun.	Eine Spur für den ganzen Tisch, und je {0} Münzen.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Es existiert. Der Maulwurf kauft eure Fotos: Jeder bekommt {0} Münzen.
+Le dossier	Die Akte
+Aucune bonne photo	Kein gutes Foto
+{0} bonne photo	{0} gutes Foto
+{0} bonnes photos	{0} gute Fotos
+Elle marche debout, et elle n'a pas un poil.	Es geht aufrecht, und es hat kein bisschen Fell.
+La Taupe achète vos photos.	Der Maulwurf kauft eure Fotos.
+Au dos d'une photo, il y a une piste pour toute la table.	Auf der Rückseite eines Fotos steht eine Spur für den ganzen Tisch.
+Au dos d'une photo	Hinten auf einem Foto
+Une piste pour tous	Eine Spur für alle
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Die Fotos sind unscharf, aber sie verkaufen sich. Jeder bekommt {0} Münzen.
+On voit une forme. Ou un doigt sur l'objectif.	Man erkennt eine Gestalt. Oder einen Finger auf dem Objektiv.
+Un journal les a prises pour sa une.	Eine Zeitung nahm sie für die Titelseite.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Offizielle Version: Es war ein Wetterballon. Jeder verliert {0} LP.
+Version officielle : un ballon-sonde.	Offizielle Version: ein Wetterballon.
+La vache n'aime pas les flashs.	Die Kuh mag kein Blitzlicht.
+Le dossier est refermé. Il sentait la vache.	Die Akte ist geschlossen. Sie roch nach Kuh.
+LA GRANGE	DIE SCHEUNE
+LA GRANGE !	DIE SCHEUNE!
+LE SILO	DAS SILO
+LE SILO !	DAS SILO!
+LA CABANE	DAS KLOHÄUSCHEN
+LA CABANE !	DAS KLOHÄUSCHEN!
+LA MEULE	DER HEUHAUFEN
+LA MEULE !	DER HEUHAUFEN!
+LA VACHE DE GAUCHE	DIE LINKE KUH
+LA VACHE DE GAUCHE !	DIE LINKE KUH!
+LE PUITS	DER BRUNNEN
+LE PUITS !	DER BRUNNEN!
+LES ÉPOUVANTAILS	DIE VOGELSCHEUCHEN
+LES ÉPOUVANTAILS !	DIE VOGELSCHEUCHEN!
+LA VACHE DU MILIEU	DIE MITTLERE KUH
+LA VACHE DU MILIEU !	DIE MITTLERE KUH!
+LE CAMION	DER LASTER
+LE CAMION !	DER LASTER!
+LA VACHE DE DROITE	DIE RECHTE KUH
+LA VACHE DE DROITE !	DIE RECHTE KUH!
+RIEN !	NICHTS!
+LA VOILÀ !	DA IST ES!
+UN CERF !	EIN HIRSCH!
+UN OURS !	EIN BÄR!
+UN LAPIN !	EIN KANINCHEN!
+UNE VACHE !	EINE KUH!
+TU AS L'APPAREIL	DU HAST DIE KAMERA
+TU LA VOIS	DU SIEHST ES
+Écoute, puis clique.	Hör zu, dann klick.
+Clique pour la crier.	Klick, um es zu rufen.
+BONNES PHOTOS : {0} / {1}	GUTE FOTOS: {0} / {1}
+ON ÉCHANGE !	WECHSEL!
+À toi l'appareil. Tu ne vois plus rien.	Jetzt hast du die Kamera. Du siehst nichts mehr.
+Maintenant, tu la vois. Crie où elle est !	Jetzt siehst du es. Ruf, wo es ist!
+ELLE EXISTE	ES EXISTIERT
+PHOTO FLOUE	UNSCHARFES FOTO
+C'ÉTAIT UNE VACHE	ES WAR EINE KUH
+Le possédé n'est pas celui qui a {0}.	Der Besessene ist nicht der, der {0} hat.
+Le possédé est l'un des deux qui ont {0}.	Der Besessene ist einer der beiden, die {0} haben.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

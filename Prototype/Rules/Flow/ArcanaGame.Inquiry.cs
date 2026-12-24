@@ -154,6 +154,12 @@ namespace Deck.Rules.Flow
             return head + "le possédé est l'un des deux qui ont " + (form == FormTopTwo ? StatMost : StatLeast)[stat] + ".";
         }
 
+        /// La même piste sans son combat, pour une vignette qui a déjà le combat en titre.
+        private static string PisteFact(int stat, int form)
+            => form == FormNotFirst || form == FormNotLast
+                ? "Le possédé n'est pas celui qui a " + (form == FormNotFirst ? StatMost : StatLeast)[stat] + "."
+                : "Le possédé est l'un des deux qui ont " + (form == FormTopTwo ? StatMost : StatLeast)[stat] + ".";
+
         /// Fin d'un combat gagné : le procès-verbal est affiché, et la Taupe glisse une piste à un joueur.
         private void EndFightInquiry(ArcanaCombat k)
         {

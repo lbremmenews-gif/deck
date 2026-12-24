@@ -28,6 +28,8 @@ namespace Deck.Rules.Flow
         public int PapeGold = 30, PapeScoop = 25, PapeHurt = 6;
         // La Chambre Rouge : tous les mots, le double de sa meilleure carte chacun ; un peu plus de la moitié, des pièces ; quatre doubles assis, des PV.
         public int ChambreGold = 25, ChambreHurt = 6;
+        // Aux Frontières du Champ : assez de bonnes photos, une piste lue à toute la table et des pièces ; un peu plus de la moitié, des pièces ; sinon des PV.
+        public int ChampWin = 40, ChampGold = 25, ChampHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -100,7 +102,11 @@ namespace Deck.Rules.Flow
             { "chambre", new LiveText { Title = "La Chambre Rouge",
                 Rule = "Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.",
                 Hand = "Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.",
-                Whisper = "Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects." } }
+                Whisper = "Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects." } },
+            { "champ", new LiveText { Title = "Aux Frontières du Champ",
+                Rule = "Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.",
+                Hand = "Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.",
+                Whisper = "Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule." } }
         };
 
         public static string LiveTitle(string id) => LiveTexts[id].Title;
@@ -116,6 +122,7 @@ namespace Deck.Rules.Flow
                 case "radio": return LiveK.RadioForget + " cartes de départ oubliées chacun.";
                 case "pape": return LiveK.PapeGold * 2 + " pièces chacun, et " + LiveK.PapeScoop + " de plus pour le scoop.";
                 case "chambre": return "Chacun reçoit le double de sa meilleure carte.";
+                case "champ": return "Une piste pour toute la table, et " + LiveK.ChampWin + " pièces chacun.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -175,6 +182,7 @@ namespace Deck.Rules.Flow
             else if (id == "radio") RadioEnd(r, lines, tiles);
             else if (id == "pape") PapeEnd(r, lines, tiles);
             else if (id == "chambre") ChambreEnd(r, lines, tiles);
+            else if (id == "champ") ChampEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -446,6 +454,41 @@ namespace Deck.Rules.Flow
                 lines.Add(r.M >= LiveChambre.Chairs ? "Vos doubles sortent à votre place un moment. Chacun perd " + LiveK.ChambreHurt + " PV." : "Le rideau retombe. Derrière, il y en avait un autre. Chacun perd " + LiveK.ChambreHurt + " PV.");
                 tiles.Add(PictureTile("mini_chambre_fauteuil", "Les fauteuils", sat, words + "."));
                 tiles.Add(PictureTile("mini_chambre_miroir", "Pour chacun", "-" + LiveK.ChambreHurt + " PV", "Personne n'a vu la différence."));
+            }
+        }
+
+        private void ChampEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string good = r.N == 0 ? "Aucune bonne photo" : r.N + (r.N > 1 ? " bonnes photos" : " bonne photo");
+            if (r.Level == 2)
+            {
+                LivePay(LiveK.ChampWin);
+                lines.Add("Elle existe. La Taupe achète vos photos : chacun reçoit " + LiveK.ChampWin + " pièces.");
+                tiles.Add(PictureTile("mini_champ_photo_1", "Le dossier", good, "Elle marche debout, et elle n'a pas un poil."));
+                tiles.Add(PictureTile("enveloppe_pieces_50", "Pour chacun", LiveK.ChampWin + " pièces", "La Taupe achète vos photos."));
+                // une vraie piste, au dos d'une photo ; s'il n'y a plus rien de neuf à dire, la Taupe paie le dérangement
+                if (ShowPublicPiste())
+                {
+                    Fiche f = _publicPistes[_publicPistes.Count - 1];
+                    lines.Add("Au dos d'une photo, il y a une piste pour toute la table.");
+                    lines.Add(FicheText(f.Kind, f.A, f.B, f.Answer));
+                    tiles.Add(PisteTile(f, "Une piste pour tous", "mini_champ_appareil"));
+                }
+                else { LivePay(ClueConsolation); lines.Add("La Taupe n'a rien de neuf à dire. Elle paie le dérangement : " + ClueConsolation + " pièces chacun."); }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.ChampGold);
+                lines.Add("Les photos sont floues, mais elles se vendent. Chacun reçoit " + LiveK.ChampGold + " pièces.");
+                tiles.Add(PictureTile("mini_champ_photo_0", "Le dossier", good, "On voit une forme. Ou un doigt sur l'objectif."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.ChampGold + " pièces", "Un journal les a prises pour sa une."));
+            }
+            else
+            {
+                LiveHurt(LiveK.ChampHurt);
+                lines.Add("Version officielle : c'était un ballon-sonde. Chacun perd " + LiveK.ChampHurt + " PV.");
+                tiles.Add(PictureTile("mini_champ_photo_5", "Le dossier", good, "Version officielle : un ballon-sonde."));
+                tiles.Add(PictureTile("mini_champ_vache_1", "Pour chacun", "-" + LiveK.ChampHurt + " PV", "La vache n'aime pas les flashs."));
             }
         }
 

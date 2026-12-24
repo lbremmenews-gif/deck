@@ -3,6 +3,8 @@
 Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe sur le début : elle se raccorde sans clic.
   mini_chambre : la Chambre Rouge. Un jazz de nuit très lent : contrebasse qui descend par demi-tons, doigts qui claquent, balais, vibraphone, et quelques
                  notes jouées à l'envers.
+  mini_champ : Aux Frontières du Champ. Un arpège de cinq notes et son écho, qui se décalent sans cesse de la mesure, une nappe, des grillons, une scie
+               musicale qui siffle au loin, et une cloche de vache.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -71,7 +73,38 @@ def chambre():
     o = salle(p.boucle(), 1.6, 0.42, 180, 5200, 700, 0.3); return o
 
 
-MORCEAUX = {'mini_chambre': chambre}
+def champ():
+    b = 60 / 96; bars = 24; T = bars * 4 * b; p = Piste(T); rng = np.random.default_rng(1947)
+    def verre(f, d=1.3): return env(ton(f, d, 0.3) + 0.42 * ton(f * 2.01, d, 0.17) + 0.16 * ton(f * 5.4, d, 0.05) + 0.1 * ton(f * 0.5, d, 0.35), 0.003, 0.1)
+    def nappe(notes, d):
+        tt = t(d); x = sum(np.sin(2 * np.pi * f * k * (1 + e) * tt + i + 2.1 * k) * a / k ** 1.3 for i, f in enumerate(notes) for e in (-0.0022, 0.0021) for k, a in ((1, 1.0), (2, 0.6), (3, 0.4), (4, 0.2)))
+        return env(x * (0.82 + 0.18 * np.sin(2 * np.pi * 0.21 * tt)), 2.2, 2.6)
+    def scie(notes, d):   # une lame de scie sous un archet : la note cherche sa place
+        tt = t(d); f = np.interp(tt, [k[0] * d for k in notes], [k[1] for k in notes]); k = np.hanning(int(0.16 * SR)); f = np.convolve(np.pad(f, len(k), mode='edge'), k / k.sum(), 'same')[len(k):-len(k)]
+        ph = 2 * np.pi * np.cumsum(f * (1 + 0.011 * np.sin(2 * np.pi * 5.6 * tt) * np.clip(tt / 0.9, 0, 1))) / SR; return env(np.sin(ph) + 0.09 * np.sin(2 * ph) + 0.05 * filtre(bruit(d, int(notes[0][1])), 1500, 5000), 0.3, 0.6)
+    def cloche_vache(f=540): return env(filtre(np.sign(ton(f, 0.5, 9)) * 0.5 + np.sign(ton(f * 1.483, 0.5, 9)) * 0.4, 420, 3600) * decay(0.5, 0.09), 0.001, 0.08)
+    # quatre couleurs de six mesures ; l'arpège a cinq notes, la mesure huit croches : il ne retombe jamais au même endroit
+    suite = [(('D2', 'A2', 'F3'), ('D4', 'A4', 'F5', 'E5', 'A4')), (('A#1', 'F2', 'D3'), ('D4', 'A#4', 'F5', 'E5', 'C5')), (('G1', 'D2', 'A#2'), ('D4', 'G4', 'D#5', 'D5', 'A#4')), (('A1', 'E2', 'C#3'), ('C#4', 'G4', 'E5', 'D5', 'A#4'))]
+    for k, (pad, arp) in enumerate(suite):
+        t0 = k * 24 * b; p.pose(t0, nappe([N[n] for n in pad], 24 * b + 2.4), 0.085, -0.2 if k % 2 else 0.2); p.pose(t0, nappe([N[pad[0]]], 24 * b + 2.0), 0.16)
+        for i in range(48):
+            if i % 16 == 15: continue
+            x = verre(N[arp[i % 5]]); z = t0 + i * b / 2; v = 0.3 if i % 5 == 0 else 0.2; p.pose(z, x, v, -0.35)
+            for e, g in ((1, 0.5), (2, 0.26), (3, 0.13)): p.pose(z + e * 0.75 * b, x, v * g, 0.55 if e % 2 else -0.55)   # l'écho, à la croche pointée
+        for bar in range(6): p.pose(t0 + bar * 4 * b, env(glisse(58, 41, 0.5) * decay(0.5, 0.16), 0.003, 0.1), 0.5)
+    for z, f in ((14, 540), (30.5, 540), (31.5, 500), (62, 540), (78.5, 500), (79, 540), (94, 540)): p.pose(z * b, cloche_vache(f), 0.13, 0.6)
+    # la scie, trois fois : une question, la même question, et pas de réponse
+    p.pose(24 * b, scie([(0, N['A4']), (0.18, N['A4']), (0.24, N['A#5']), (0.55, N['A5']), (0.62, N['F5']), (1, N['E5'])], 8 * b), 0.15, 0.15); p.pose(48 * b, scie([(0, N['G4']), (0.2, N['G4']), (0.26, N['G#5']), (0.6, N['G5']), (0.7, N['D#5']), (1, N['D5'])], 8 * b), 0.15, -0.15); p.pose(76 * b, scie([(0, N['C#5']), (0.3, N['E5']), (0.42, N['A#5']), (1, N['G#5'])], 9 * b), 0.13, 0.1)
+    # les grillons, qui se taisent quand la scie joue
+    for g, (f, pan, pas) in enumerate(((4350, -0.8, 0.83), (4720, 0.75, 1.07), (3980, 0.2, 1.71))):
+        z = 0.3 * g
+        while z < T - 0.4:
+            if not any(a * b < z < c * b for a, c in ((23, 33), (47, 57), (75, 86))): x = np.sin(2 * np.pi * f * t(0.26)) * (np.sin(2 * np.pi * 27 * t(0.26)) > 0.1); p.pose(z, env(filtre(x, f * 0.8, f * 1.2), 0.03, 0.06), 0.035, pan)
+            z += pas * rng.uniform(0.92, 1.1)
+    return salle(p.boucle(), 2.2, 0.6, 160, 6000, 720, 0.36)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ}
 
 
 def ecrire(chemin, x, rms_db=-21.0):

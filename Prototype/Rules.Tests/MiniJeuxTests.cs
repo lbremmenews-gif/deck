@@ -83,12 +83,13 @@ namespace Deck.Rules.Tests
                 if (level == 2 && id == "radio") { Assert.Equal(cards - 8, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); }
                 if (level == 2 && id == "pape") Assert.All(g.Run.Party, l => Assert.Equal(160, l.Gold));   // « 5 » : aucun siège n'a le scoop
                 if (level == 2 && id == "chambre") { Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player)); }
+                if (level == 2 && id == "champ") Assert.All(g.Run.Party, l => Assert.Equal(155, l.Gold));   // aucun combat encore joué : la Taupe n'a rien à dire, elle paie
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -514,7 +515,99 @@ namespace Deck.Rules.Tests
             for (int i = 0; i < 4; i++) { HeroLoadout l = g.Run.Party[i]; Assert.Equal(had[i] + 1, l.Deck.Count); Assert.Equal((best[i], true), (l.Deck.Last().Def.Id, l.Deck.Last().Up)); }
         }
 
+        // ------------------------------------------------------------------ Aux Frontières du Champ
+
+        private static LiveInput Spot(int place) => new LiveInput(960, 700, false, place);
+        private static int[] Shooters(LiveChamp g) => Enumerable.Range(0, g.N).Where(g.Shooter).ToArray();
+
+        /// Fait avancer la nuit jusqu'à ce que les trois formes dépassent, sans que personne ne bouge.
+        private static int Creature(LiveChamp g)
+        {
+            for (int k = 0; k < 900 && !g.Over; k++)
+            {
+                if (g.SheIsAt >= 0 && Enumerable.Range(0, g.N).Where(p => !g.Shooter(p)).All(p => g.ViewFor(p).champ.shapes.Count == 3)) return g.SheIsAt;
+                g.Step(1f / 30f);
+            }
+            Assert.Fail("rien ne dépasse dans le champ"); return -1;
+        }
+
         [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Champ_ceux_qui_voient_n_ont_pas_l_appareil_et_les_roles_changent(int seats)
+        {
+            int fooled = 0; bool held = false;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                int bad = (int)seed % seats; var g = (LiveChamp)LiveGame.Make("champ", seats, bad, seed); var shot = new HashSet<int>();
+                for (int k = 0; k < 2400 && !g.Over; k++)
+                {
+                    g.Step(1f / 30f); int[] who = Shooters(g); Assert.Equal(seats == 3 ? 1 : 2, who.Length); shot.UnionWith(who);
+                    Assert.NotEqual(bad, g.Fooled);   // le possédé voit toujours juste : s'il se trompe, c'est qu'il ment
+                    for (int p = 0; p < seats; p++)
+                    {
+                        ChampV v = g.ViewFor(p).champ; Assert.Equal(who.Contains(p) ? '1' : '0', v.roles[p]);
+                        if (who.Contains(p)) { Assert.Empty(v.shapes); continue; }   // l'appareil en main, on ne voit rien, et la vue n'en dit rien
+                        ShapeV she = v.shapes.FirstOrDefault(x => x.kind == LiveChamp.She); if (she == null || g.SheIsAt < 0) continue;
+                        if (p == g.Fooled) { fooled++; Assert.NotEqual(g.SheIsAt, she.place); } else { held = true; Assert.Equal(g.SheIsAt, she.place); }
+                    }
+                }
+                Assert.Equal(seats, shot.Count);      // chacun a eu l'appareil
+            }
+            Assert.True(held); Assert.True(seats == 3 ? fooled >= 0 : fooled > 0);
+        }
+
+        [Fact]
+        public void Champ_la_bonne_cachette_fait_une_bonne_photo_et_ses_traces_se_montrent_a_tous()
+        {
+            var g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5); int at = Creature(g); int[] who = Shooters(g); int sees = Enumerable.Range(0, 4).First(p => !who.Contains(p));
+            g.Input(sees, Spot(at)); g.Step(1f / 30f);
+            Assert.Equal((0, LiveChamp.Film), (g.Good, g.FilmLeft)); Assert.Equal(LiveChamp.Shouts[at], g.ViewFor(who[0]).barks.Single().text);   // un témoin crie, il ne photographie pas
+            int empty = Enumerable.Range(0, LiveChamp.Places).First(k => g.ViewFor(sees).champ.shapes.All(x => x.place != k));
+            g.Input(who[0], Spot(empty)); g.Step(1f / 30f); Assert.Equal((0, 0), (g.Good, g.ViewFor(sees).champ.photos.Last().kind));      // rien derrière : une photo de perdue
+            g.Input(who[0], Spot(at)); g.Step(1f / 30f); Assert.Equal((0, LiveChamp.Film - 1), (g.Good, g.FilmLeft)); Assert.True(g.ViewFor(who[0]).champ.flash > 0.9f);   // son flash se recharge
+            g.Input(who[1], Spot(at)); g.Step(1f / 30f); Assert.Equal((1, LiveChamp.Film - 2), (g.Good, g.FilmLeft));
+            for (int p = 0; p < 4; p++) { ChampV v = g.ViewFor(p).champ; Assert.Equal((at, LiveChamp.She, who[1]), (v.prints, v.photos.Last().kind, v.photos.Last().seat)); Assert.Empty(v.shapes); }
+        }
+
+        [Fact]
+        public void Champ_sept_bonnes_photos_et_c_est_gagne_la_pellicule_finie_et_c_est_perdu()
+        {
+            var g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5);
+            Run(g, 80f, p => g.Shooter(p) && g.SheIsAt >= 0 ? Spot(g.SheIsAt) : new LiveInput());
+            Assert.Equal((2, 7), (g.Result.Level, g.Good)); Assert.True(g.T < g.Length);
+            g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5);
+            Run(g, 80f, p => g.Shooter(p) && g.SheIsAt < 0 ? Spot(0) : new LiveInput());
+            Assert.Equal((0, 0), (g.Result.Level, g.FilmLeft)); Assert.True(g.T < g.Length);
+        }
+
+        [Fact]
+        public void Champ_la_piste_gagnee_se_lit_en_entier_sur_sa_vignette()
+        {
+            int read = 0;
+            for (ulong seed = 1; seed <= 4 && read < 2; seed++)
+            {
+                var g = new ArcanaGame(ArcanaContent.Build(), seed, FlowOptions.GrandMap()); foreach (string c in new[] { "crapaud", "rat", "hibou", "serpent" }) g.AddPlayer(c, c);
+                g.Start(); g.AutoBags(); var rng = new Rng(seed * 29);
+                for (int step = 0; step < 80000 && g.Phase != FlowPhase.Over && (g.ViewFor(0).reports.Count < 2 || g.Phase != FlowPhase.GrandMap); step++)
+                {
+                    bool any = false;
+                    for (int p = 0; p < 4; p++) if (g.BotStep(p, rng)) any = true; else { FlowIntent it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; }
+                    if (!any) g.AutoBoss();
+                    g.Drain();
+                }
+                if (g.Phase != FlowPhase.GrandMap) continue;
+                g.LiveHeld = true; int before = g.ViewFor(0).publicPistes.Count; g.ForceLive("champ"); Ready(g); Assert.True(g.LiveEnd("2,7,1"));
+                FlowView v = g.ViewFor(0); TileV t = v.notice.tiles.Last(); if (v.publicPistes.Count == before) { Assert.NotEqual("piste", t.kind); continue; }
+                read++; FicheV clue = v.publicPistes.Last();
+                Assert.Equal(("piste", "Combat n° " + clue.answer), (t.kind, t.big)); Assert.StartsWith("Le possédé ", t.text); Assert.True(t.text.Length <= 100, t.text);
+                Assert.Equal(clue.text, t.big + " : l" + t.text.Substring(1));   // le même fait que celui des fiches, le combat en titre
+            }
+            Assert.True(read > 0);
+        }
+
+        [Theory]
+        [InlineData("champ")]
         [InlineData("chambre")]
         [InlineData("cassette")]
         [InlineData("mandela")]

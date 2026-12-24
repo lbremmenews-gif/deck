@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + '</style></head><body></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js', 'minijeux4.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js', 'minijeux4.js', 'minijeux5.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   const papier = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'outils/papier.png')).toString('base64');
   // les pattes des héros (foire_patte_*) : à la séance, elles sortent de l'ombre, le bras s'efface
   const pattes = {}; for (const h of ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien']) pattes[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Resources/Ui/foire_patte_' + h + '.png')).toString('base64');
@@ -75,6 +75,10 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('D:mini_chambre', 1920, 1080, x => M.chambre(x, K.rnd(9101))); mk('D:mini_chambre_foret', 760, 976, x => M.foret(x, K.rnd(9102))); mk('mini_chambre_pan', 400, 1000, x => M.pan(x, K.rnd(9103))); mk('mini_chambre_carton', 1040, 380, x => M.carton(x, K.rnd(9104))); mk('mini_chambre_fauteuil', 300, 300, x => M.fauteuilSeul(x, K.rnd(9105))); mk('mini_rond', 240, 240, x => M.rond(x, K.rnd(9106)));
     M.CHOSES.forEach((n, k) => mk('mini_chambre_' + n, 300, 300, x => M.choseRouge(x, K.rnd(9110 + k), k)));
     for (const h in heros) { const im = new Image(); im.src = heros[h]; await im.decode(); mk('mini_chambre_double_' + h, 360, 540, x => M.double(x, K.rnd(9120), im, h)); }
+    // Aux Frontières du Champ : le champ, dix cachettes à part, quatre formes, six photos
+    mk('D:mini_champ', 1920, 1080, x => M.champ(x, K.rnd(9201))); M.CACHES.forEach((f, k) => mk('mini_champ_' + M.CHAMP.noms[k], M.CHAMP.places[k][2], M.CHAMP.places[k][3], x => f(x, K.rnd(9210 + k))));
+    for (let k = 1; k < 5; k++) mk('mini_champ_forme_' + k, 300, 420, x => M.forme(x, K.rnd(9230 + k), k)); for (let k = 0; k < 6; k++) mk('mini_champ_photo_' + k, 176, 200, x => M.photo(x, K.rnd(9240 + k), k));
+    mk('mini_champ_pince', 36, 60, x => M.pince(x, K.rnd(9250))); mk('mini_champ_traces', 320, 150, x => M.traces(x, K.rnd(9251))); mk('mini_champ_viseur', 320, 240, x => M.viseur(x, K.rnd(9252))); mk('mini_champ_appareil', 150, 120, x => M.appareil(x, K.rnd(9253))); mk('mini_champ_temoin', 150, 120, x => M.temoin(x, K.rnd(9254))); mk('mini_champ_rayon', 300, 930, x => M.rayon(x)); mk('mini_lueur', 256, 256, x => M.lueur(x));
     return res;
   }, [papier, pattes, heros, process.env.ONLY || '']);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };

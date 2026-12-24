@@ -587,3 +587,6 @@ Noir
 Compte
 On me parle
 Le mot perdu
+Mon rôle
+Nom de la cachette
+On échange

@@ -6775,6 +6775,67 @@ LE DISQUE !	IL DISCO!
 LA CHOUETTE !	LA CIVETTA!
 LA BAGUE !	L'ANELLO!
 LE MIROIR !	LO SPECCHIO!
+Aux Frontières du Champ	I Fieno-Files
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Una cosa senza corna né orecchie si nasconde in questo campo. Metà del tavolo la vede. L'altra metà ha la fotocamera e non vede niente. Gridate dov'è! Poi ci si scambia.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	La vedi: clicca il suo nascondiglio per gridarlo. Hai la fotocamera: clicca un nascondiglio per fotografarlo.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Quando la vedi, indica un altro nascondiglio. Quando hai la fotocamera, spreca il rullino.
+Une piste pour toute la table, et {0} pièces chacun.	Una pista per tutto il tavolo, e {0} monete a testa.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Esiste. La Talpa compra le vostre foto: ognuno riceve {0} monete.
+Le dossier	Il fascicolo
+Aucune bonne photo	Nessuna foto buona
+{0} bonne photo	{0} foto buona
+{0} bonnes photos	{0} foto buone
+Elle marche debout, et elle n'a pas un poil.	Cammina dritta, e non ha nemmeno un pelo.
+La Taupe achète vos photos.	La Talpa compra le vostre foto.
+Au dos d'une photo, il y a une piste pour toute la table.	Sul retro di una foto c'è una pista per tutto il tavolo.
+Au dos d'une photo	Sul retro di una foto
+Une piste pour tous	Una pista per tutti
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Le foto sono sfocate, ma si vendono. Ognuno riceve {0} monete.
+On voit une forme. Ou un doigt sur l'objectif.	Si vede una sagoma. O un dito sull'obiettivo.
+Un journal les a prises pour sa une.	Un giornale le ha volute in prima pagina.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Versione ufficiale: era un pallone sonda. Ognuno perde {0} PV.
+Version officielle : un ballon-sonde.	Versione ufficiale: un pallone sonda.
+La vache n'aime pas les flashs.	Alla mucca non piacciono i flash.
+Le dossier est refermé. Il sentait la vache.	Il fascicolo è chiuso. Sapeva di mucca.
+LA GRANGE	IL FIENILE
+LA GRANGE !	IL FIENILE!
+LE SILO	IL SILO
+LE SILO !	IL SILO!
+LA CABANE	LA LATRINA
+LA CABANE !	LA LATRINA!
+LA MEULE	IL PAGLIAIO
+LA MEULE !	IL PAGLIAIO!
+LA VACHE DE GAUCHE	LA MUCCA A SINISTRA
+LA VACHE DE GAUCHE !	LA MUCCA A SINISTRA!
+LE PUITS	IL POZZO
+LE PUITS !	IL POZZO!
+LES ÉPOUVANTAILS	GLI SPAVENTAPASSERI
+LES ÉPOUVANTAILS !	GLI SPAVENTAPASSERI!
+LA VACHE DU MILIEU	LA MUCCA AL CENTRO
+LA VACHE DU MILIEU !	LA MUCCA AL CENTRO!
+LE CAMION	IL FURGONE
+LE CAMION !	IL FURGONE!
+LA VACHE DE DROITE	LA MUCCA A DESTRA
+LA VACHE DE DROITE !	LA MUCCA A DESTRA!
+RIEN !	NIENTE!
+LA VOILÀ !	ECCOLA!
+UN CERF !	UN CERVO!
+UN OURS !	UN ORSO!
+UN LAPIN !	UN CONIGLIO!
+UNE VACHE !	UNA MUCCA!
+TU AS L'APPAREIL	HAI LA FOTOCAMERA
+TU LA VOIS	TU LA VEDI
+Écoute, puis clique.	Ascolta, poi clicca.
+Clique pour la crier.	Clicca per gridarlo.
+BONNES PHOTOS : {0} / {1}	FOTO BUONE: {0} / {1}
+ON ÉCHANGE !	CAMBIO!
+À toi l'appareil. Tu ne vois plus rien.	La fotocamera è tua. Ora non vedi più niente.
+Maintenant, tu la vois. Crie où elle est !	Ora la vedi tu. Grida dov'è!
+ELLE EXISTE	ESISTE
+PHOTO FLOUE	FOTO SFOCATA
+C'ÉTAIT UNE VACHE	ERA UNA MUCCA
+Le possédé n'est pas celui qui a {0}.	Il posseduto non è chi ha {0}.
+Le possédé est l'un des deux qui ont {0}.	Il posseduto è uno dei due che hanno {0}.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

@@ -697,7 +697,7 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class TileV
     {
-        public string kind = "";   // "heros" (la carte du joueur), "relique", "carte", "image" (un dessin de Resources/Ui)
+        public string kind = "";   // "heros" (la carte du joueur), "relique", "carte", "image" (un dessin de Resources/Ui), "piste" (une image, et une phrase plus longue)
         public string id = "";
         public int player = -1;
         public string tag = "";

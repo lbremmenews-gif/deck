@@ -82,6 +82,7 @@ namespace Deck.UI
                 case "radio": RadioBuild(world, top); break;
                 case "pape": PapeBuild(world, top, f); break;
                 case "chambre": ChambreBuild(world, top, f); break;
+                case "champ": ChampBuild(world, top, f); break;
                 default: GardeBuild(world, top, f); break;
             }
             LivePopBuild(top);
@@ -117,6 +118,7 @@ namespace Deck.UI
             }
             else if (a.id == "pape") PapeTeaser(world);
             else if (a.id == "chambre") ChambreTeaser(world, f);
+            else if (a.id == "champ") ChampTeaser(world);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             bool told = !string.IsNullOrEmpty(a.whisper);
@@ -358,6 +360,11 @@ namespace Deck.UI
                 big = l == 2 ? "LE RIDEAU S'OUVRE" : l == 1 ? "LE RIDEAU HÉSITE" : four ? "ILS SONT QUATRE" : "LE RIDEAU RETOMBE";
                 small = l == 2 ? "Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans." : l == 1 ? "Vous passez dessous, en rampant." : four ? "Vos doubles se lèvent. Ils vous ressemblent beaucoup." : "Derrière, il y avait un autre rideau.";
             }
+            else if (v.id == "champ")
+            {
+                big = l == 2 ? "ELLE EXISTE" : l == 1 ? "PHOTO FLOUE" : "C'ÉTAIT UNE VACHE";
+                small = l == 2 ? "Elle marche debout, et elle n'a pas un poil." : l == 1 ? "On voit une forme. Ou un doigt sur l'objectif." : "Le dossier est refermé. Il sentait la vache.";
+            }
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
@@ -373,6 +380,7 @@ namespace Deck.UI
             else if (v.id == "cassette") Sfx.Play("mini_decroche", 1f, 0.8f);
             else if (v.id == "radio" && l == 2) Sfx.Play("mini_porte_forte", 1f);
             else if (v.id == "chambre" && l == 2) Sfx.Play("mini_chambre_ouvre", 1f);
+            else if (v.id == "champ" && l == 0) Sfx.Play("mini_champ_meuh", 1f);
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
             Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, 0.9f);
         }

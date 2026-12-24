@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Les bruits des événements en mini-jeux (demande de Loïc du 24 déc.) : la planche qui grave une lettre, la bougie soufflée, la pierre qui racle,
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
-le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge.
+le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -151,6 +151,22 @@ def envers(mot, langue, graine):
 if shutil.which('espeak-ng'):
     for i, (l, mots) in enumerate(CHOSES.items()):
         for k, mot in enumerate(mots.split('|')): S['mini_envers_%d%s' % (k, '' if l == 'fr' else '_' + l)] = envers(mot, l, 600 + 20 * i + k)
+
+# ---- lot 5 : Aux Frontières du Champ
+# une vache : la bouche fermée, puis ouverte, puis elle se lasse
+def meuh(d, f0, graine):
+    n = int(d * SR); u = np.linspace(0, 1, n); f = f0 * np.interp(u, [0, 0.16, 0.5, 0.82, 1], [0.84, 1.0, 1.08, 0.94, 0.7]) * (1 + 0.012 * np.sin(2 * np.pi * 6.3 * t(d)[:n]) * u); ph = 2 * np.pi * np.cumsum(f) / SR
+    src = sum(np.sin(h * ph) / h ** 0.8 for h in range(1, 26)) + 0.22 * bruit(d, graine)[:n]; ouvre = np.interp(u, [0, 0.14, 0.34, 0.75, 1], [0, 0.05, 1, 0.8, 0])
+    return env(np.tanh(0.5 * (1.1 * filtre(src, 90, 420) + ouvre * (0.9 * filtre(src, 430, 820) + 0.5 * filtre(src, 900, 1500) + 0.16 * filtre(src, 2200, 3000)))), 0.09, 0.28)
+S['mini_champ_meuh'] = env(echo(meuh(1.25, 128, 701), 0.17, 2, 0.22), 0.02, 0.3)
+# quelque chose écarte le blé
+S['mini_champ_froisse'] = pose(0.75, [(0.05 * k + 0.016 * (k * 7 % 5), env(filtre(bruit(0.12, 710 + k), 2200 + 260 * (k % 4), 9500) * decay(0.12, 0.035), 0.012, 0.05), 0.35 + 0.25 * np.sin(np.pi * k / 11)) for k in range(12)])
+# la photo sort : le moteur, le papier qui glisse, le claquement
+S['mini_champ_polaroid'] = pose(0.95, [(0.0, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(t(0.62), [0, 0.1, 0.62], [70, 128, 118])) / SR)) * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * t(0.62))), 240, 3400), 0.02, 0.05), 0.4), (0.08, env(filtre(bruit(0.52, 731), 2600, 9000) * np.linspace(0.3, 0.8, int(0.52 * SR)), 0.05, 0.08), 0.2), (0.62, env(filtre(bruit(0.05, 732), 700, 7000) * decay(0.05, 0.01)), 0.9), (0.66, ton(880, 0.2, 0.04, (1, 0.4)), 0.15)])
+# le flash est rechargé : le sifflement qui monte, un petit timbre
+S['mini_champ_prete'] = pose(0.7, [(0.0, env(glisse(2600, 6400, 0.42) * np.linspace(0.2, 1, int(0.42 * SR)), 0.05, 0.03), 0.1), (0.42, ton(1568, 0.26, 0.09, (1, 0.3)), 0.4)])
+# on se passe l'appareil : la courroie qui siffle, la main qui l'attrape, un hibou qui n'est pas dans le jeu
+S['mini_champ_echange'] = pose(1.5, [(0.0, env(filtre(bruit(0.42, 741), 500, 4200) * np.sin(np.pi * np.linspace(0, 1, int(0.42 * SR))) ** 2, 0.05, 0.1), 0.7), (0.4, env(filtre(bruit(0.09, 742), 200, 3000) * decay(0.09, 0.02)), 1.0), (0.41, ton(196, 0.16, 0.04, (1, 0.5, 0.3)), 0.5)] + [(x, env(glisse(f, f * 0.93, d, (1, 0.14)), 0.05, 0.1), 0.35) for x, f, d in ((0.72, 349, 0.2), (1.0, 349, 0.38))])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient

@@ -22,6 +22,9 @@ namespace Deck.Rules.Flow
         private static TileV PictureTile(string sprite, string tag, string big, string text) => new TileV { kind = "image", id = sprite, tag = tag, big = big, text = text };
         private static TileV RelicTile(Relic r, string tag, int player = -1) => new TileV { kind = "relique", id = r.Id, player = player, tag = tag, big = r.Name, text = r.Text };
 
+        /// Une piste lue à toute la table : le combat en titre, le fait dessous. Sa phrase peut être longue, comme celle d'une relique : on l'a gagnée, il faut la lire en entier.
+        private static TileV PisteTile(Fiche f, string tag, string sprite) => new TileV { kind = "piste", id = sprite, tag = tag, big = "Combat n° " + f.Answer, text = PisteFact(f.A, f.B) };
+
         private void EventTile(string line, TileV tile) { _evLines.Add(line); _evTiles.Add(new KeyValuePair<string, TileV>(line, tile)); }
 
         /// Dans le compte rendu d'un vote, ce que chacun a pris au coffre se montre en cadeaux, et ses lignes s'en vont.

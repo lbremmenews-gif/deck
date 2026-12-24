@@ -6799,6 +6799,67 @@ LE DISQUE !	ПЛАСТИНКА!
 LA CHOUETTE !	ФИЛИН!
 LA BAGUE !	КОЛЬЦО!
 LE MIROIR !	ЗЕРКАЛО!
+Aux Frontières du Champ	Скотные материалы
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	На этом поле прячется тварь без рогов и без ушей. Половина стола её видит. У другой половины камера, и она не видит ничего. Кричите, где она! Потом меняетесь.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	Видишь её: нажми на её укрытие, чтобы крикнуть. Камера у тебя: нажми на укрытие, чтобы снять его.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Когда видишь её, показывай другое укрытие. Когда камера у тебя, трать плёнку зря.
+Une piste pour toute la table, et {0} pièces chacun.	Зацепка для всего стола и по {0} монет каждому.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Она существует. Крот покупает ваши снимки: каждый получает {0} монет.
+Le dossier	Дело
+Aucune bonne photo	Ни одного удачного снимка
+{0} bonne photo	Удачных снимков: {0}
+{0} bonnes photos	Удачных снимков: {0}
+Elle marche debout, et elle n'a pas un poil.	Она ходит прямо, и на ней ни шерстинки.
+La Taupe achète vos photos.	Крот покупает ваши снимки.
+Au dos d'une photo, il y a une piste pour toute la table.	На обороте одного снимка есть зацепка для всего стола.
+Au dos d'une photo	На обороте снимка
+Une piste pour tous	Зацепка для всех
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Снимки смазанные, но их покупают. Каждый получает {0} монет.
+On voit une forme. Ou un doigt sur l'objectif.	Виден какой-то силуэт. Или палец на объективе.
+Un journal les a prises pour sa une.	Газета взяла их на первую полосу.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Официальная версия: это был метеозонд. Каждый теряет {0} ОЗ.
+Version officielle : un ballon-sonde.	Официальная версия: метеозонд.
+La vache n'aime pas les flashs.	Корова не любит вспышек.
+Le dossier est refermé. Il sentait la vache.	Дело закрыто. Оно пахло коровой.
+LA GRANGE	АМБАР
+LA GRANGE !	АМБАР!
+LE SILO	СИЛОСНАЯ БАШНЯ
+LE SILO !	СИЛОСНАЯ БАШНЯ!
+LA CABANE	БУДКА
+LA CABANE !	БУДКА!
+LA MEULE	СТОГ СЕНА
+LA MEULE !	СТОГ СЕНА!
+LA VACHE DE GAUCHE	ЛЕВАЯ КОРОВА
+LA VACHE DE GAUCHE !	ЛЕВАЯ КОРОВА!
+LE PUITS	КОЛОДЕЦ
+LE PUITS !	КОЛОДЕЦ!
+LES ÉPOUVANTAILS	ПУГАЛА
+LES ÉPOUVANTAILS !	ПУГАЛА!
+LA VACHE DU MILIEU	СРЕДНЯЯ КОРОВА
+LA VACHE DU MILIEU !	СРЕДНЯЯ КОРОВА!
+LE CAMION	ГРУЗОВИК
+LE CAMION !	ГРУЗОВИК!
+LA VACHE DE DROITE	ПРАВАЯ КОРОВА
+LA VACHE DE DROITE !	ПРАВАЯ КОРОВА!
+RIEN !	ПУСТО!
+LA VOILÀ !	ВОТ ОНА!
+UN CERF !	ОЛЕНЬ!
+UN OURS !	МЕДВЕДЬ!
+UN LAPIN !	КРОЛИК!
+UNE VACHE !	КОРОВА!
+TU AS L'APPAREIL	КАМЕРА У ТЕБЯ
+TU LA VOIS	ТЫ ЕЁ ВИДИШЬ
+Écoute, puis clique.	Слушай, потом жми.
+Clique pour la crier.	Нажми, чтобы крикнуть.
+BONNES PHOTOS : {0} / {1}	УДАЧНЫХ СНИМКОВ: {0} / {1}
+ON ÉCHANGE !	МЕНЯЕМСЯ!
+À toi l'appareil. Tu ne vois plus rien.	Камера теперь у тебя. Ты больше ничего не видишь.
+Maintenant, tu la vois. Crie où elle est !	Теперь ты её видишь. Кричи, где она!
+ELLE EXISTE	ОНА СУЩЕСТВУЕТ
+PHOTO FLOUE	СМАЗАННЫЙ СНИМОК
+C'ÉTAIT UNE VACHE	ЭТО БЫЛА КОРОВА
+Le possédé n'est pas celui qui a {0}.	Одержимый — не тот, кто {0}.
+Le possédé est l'un des deux qui ont {0}.	Одержимый — один из двоих, кто {0}.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

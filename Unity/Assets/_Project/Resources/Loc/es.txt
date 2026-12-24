@@ -6778,6 +6778,67 @@ LE DISQUE !	¡EL DISCO!
 LA CHOUETTE !	¡LA LECHUZA!
 LA BAGUE !	¡EL ANILLO!
 LE MIROIR !	¡EL ESPEJO!
+Aux Frontières du Champ	Expediente Heno
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Una cosa sin cuernos ni orejas se esconde en este campo. La mitad de la mesa la ve. La otra mitad tiene la cámara y no ve nada. ¡Gritad dónde está! Luego, cambiáis.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	La ves: haz clic en su escondite para gritarlo. Tienes la cámara: haz clic en un escondite para fotografiarlo.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Cuando la veas, señala otro escondite. Cuando tengas la cámara, desperdicia el carrete.
+Une piste pour toute la table, et {0} pièces chacun.	Una pista para toda la mesa, y {0} monedas cada uno.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Existe. El Topo compra vuestras fotos: cada uno recibe {0} monedas.
+Le dossier	El expediente
+Aucune bonne photo	Ninguna foto buena
+{0} bonne photo	{0} foto buena
+{0} bonnes photos	{0} fotos buenas
+Elle marche debout, et elle n'a pas un poil.	Camina erguida, y no tiene ni un pelo.
+La Taupe achète vos photos.	El Topo compra vuestras fotos.
+Au dos d'une photo, il y a une piste pour toute la table.	Al dorso de una foto hay una pista para toda la mesa.
+Au dos d'une photo	Al dorso de una foto
+Une piste pour tous	Una pista para todos
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Las fotos están borrosas, pero se venden. Cada uno recibe {0} monedas.
+On voit une forme. Ou un doigt sur l'objectif.	Se ve una silueta. O un dedo en el objetivo.
+Un journal les a prises pour sa une.	Un periódico las quiso para su portada.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Versión oficial: era un globo sonda. Cada uno pierde {0} PV.
+Version officielle : un ballon-sonde.	Versión oficial: un globo sonda.
+La vache n'aime pas les flashs.	A la vaca no le gustan los flashes.
+Le dossier est refermé. Il sentait la vache.	El expediente se ha cerrado. Olía a vaca.
+LA GRANGE	EL GRANERO
+LA GRANGE !	¡EL GRANERO!
+LE SILO	EL SILO
+LE SILO !	¡EL SILO!
+LA CABANE	LA LETRINA
+LA CABANE !	¡LA LETRINA!
+LA MEULE	EL PAJAR
+LA MEULE !	¡EL PAJAR!
+LA VACHE DE GAUCHE	LA VACA DE LA IZQUIERDA
+LA VACHE DE GAUCHE !	¡LA VACA DE LA IZQUIERDA!
+LE PUITS	EL POZO
+LE PUITS !	¡EL POZO!
+LES ÉPOUVANTAILS	LOS ESPANTAPÁJAROS
+LES ÉPOUVANTAILS !	¡LOS ESPANTAPÁJAROS!
+LA VACHE DU MILIEU	LA VACA DEL MEDIO
+LA VACHE DU MILIEU !	¡LA VACA DEL MEDIO!
+LE CAMION	EL CAMIÓN
+LE CAMION !	¡EL CAMIÓN!
+LA VACHE DE DROITE	LA VACA DE LA DERECHA
+LA VACHE DE DROITE !	¡LA VACA DE LA DERECHA!
+RIEN !	¡NADA!
+LA VOILÀ !	¡AHÍ ESTÁ!
+UN CERF !	¡UN CIERVO!
+UN OURS !	¡UN OSO!
+UN LAPIN !	¡UN CONEJO!
+UNE VACHE !	¡UNA VACA!
+TU AS L'APPAREIL	TIENES LA CÁMARA
+TU LA VOIS	TÚ LA VES
+Écoute, puis clique.	Escucha y haz clic.
+Clique pour la crier.	Haz clic para gritarlo.
+BONNES PHOTOS : {0} / {1}	FOTOS BUENAS: {0} / {1}
+ON ÉCHANGE !	¡CAMBIO!
+À toi l'appareil. Tu ne vois plus rien.	La cámara es tuya. Ya no ves nada.
+Maintenant, tu la vois. Crie où elle est !	Ahora la ves tú. ¡Grita dónde está!
+ELLE EXISTE	EXISTE
+PHOTO FLOUE	FOTO BORROSA
+C'ÉTAIT UNE VACHE	ERA UNA VACA
+Le possédé n'est pas celui qui a {0}.	El poseído no es quien ha {0}.
+Le possédé est l'un des deux qui ont {0}.	El poseído es uno de los dos que han {0}.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

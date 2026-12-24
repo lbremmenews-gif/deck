@@ -53,8 +53,8 @@ namespace Deck.Rules.Tests
                         {
                             Assert.False(string.IsNullOrEmpty(t.big), n.title + " : une vignette sans titre");
                             Assert.True(t.big.Length <= ArcanaGame.TileBigMax, n.title + " : titre trop long : " + t.big);
-                            // les cartes et les reliques disent leur propre texte ; les autres restent en une phrase courte
-                            if (t.kind != "relique" && t.kind != "carte") Assert.True(t.text.Length <= ArcanaGame.TileTextMax, n.title + " : phrase trop longue : " + t.text);
+                            // les cartes, les reliques et les pistes disent leur propre texte ; les autres restent en une phrase courte
+                            if (t.kind != "relique" && t.kind != "carte" && t.kind != "piste") Assert.True(t.text.Length <= ArcanaGame.TileTextMax, n.title + " : phrase trop longue : " + t.text);
                         }
                     }
             }
