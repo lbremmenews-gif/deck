@@ -22,7 +22,7 @@ const JOBS = {
   bibliotheque_capsule_600x900: { w: 600, h: 900, logo: [0.5, 0.1, 0.92], eye: [0.5, 0.36, 0.15], ladder: true, string: 0, clouds: [[0.18, 0.28, 0.6], [0.83, 0.44, 0.5]],
     cards: [['rat', 0.22, 0.66, 0.27, -8], ['crapaud', 0.78, 0.66, 0.27, 8], ['hibou', 0.32, 0.87, 0.27, -4], ['serpent', 0.68, 0.87, 0.27, 4]] },
   bibliotheque_entete_920x430: 'capsule_entete_920x430',
-  bibliotheque_heros_3840x1240: { w: 3840, h: 1240, s: 1, logo: null, eye: [0.5, 0.12, 0.17], ladder: true, string: 1, clouds: [[0.36, 0.2, 1.6], [0.64, 0.42, 1.3]],
+  bibliotheque_heros_3840x1240: { w: 3840, h: 1240, s: 1, logo: null, sansTexte: true, eye: [0.5, 0.12, 0.17], ladder: true, string: 1, clouds: [[0.36, 0.2, 1.6], [0.64, 0.42, 1.3]],
     angels: [['roue', 0.14, 0.36, 0.5, -10], ['seraphin', 0.27, 0.3, 0.44, -4], ['cherubin', 0.73, 0.3, 0.44, 4], ['gabriel', 0.86, 0.36, 0.5, 10]],
     cards: [['rat', 0.38, 0.6, 0.44, -6], ['crapaud', 0.46, 0.62, 0.44, -2], ['hibou', 0.54, 0.62, 0.44, 2], ['serpent', 0.62, 0.6, 0.44, 6]] },
   fond_de_page_1438x810: { w: 1438, h: 810, logo: null, eye: [0.5, 0.06, 0.2], ladder: true, quiet: true, cards: [] },
@@ -101,7 +101,8 @@ const JOBS = {
       x.save(); x.shadowColor = 'rgba(30,15,5,0.42)'; x.shadowBlur = 26 * k * 2; x.shadowOffsetX = 10 * k; x.shadowOffsetY = 16 * k;
       x.fillStyle = CREAM; x.fillRect(-256 * k, -400 * k, 512 * k, 800 * k); x.restore();
       x.scale(k, k); x.translate(-256, -400);
-      window.drawCard(name, x, 'idle', 0.4, 0, 0); x.restore();
+      if (SANS_TEXTE) x.fillText = () => {};
+      window.drawCard(name, x, 'idle', 0.4, 0, 0); delete x.fillText; x.restore();
     }
     // le fil rouge du tableau d'enquête : de l'œil à la carte du suspect, épinglé
     function redString(x, r, ax, ay, bx, by, s) {
@@ -109,7 +110,8 @@ const JOBS = {
       x.save(); x.strokeStyle = '#b8321f'; x.lineWidth = 3.2 * s; x.lineCap = 'round'; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(mx, my, bx, by); x.stroke(); x.restore();
       K.blob(x, r, bx, by, 9 * s, 9 * s, RED, 2.5 * s); K.blob(x, r, bx - 2.5 * s, by - 2.5 * s, 2.5 * s, 2.5 * s, '#f3c9b8', 0);
     }
-    window.compose = function (J) { J_ICON = !!J.icon;
+    let SANS_TEXTE = false;   // le héros de la bibliothèque Steam ne doit contenir aucun texte, même pas le nom des cartes
+    window.compose = function (J) { J_ICON = !!J.icon; SANS_TEXTE = !!J.sansTexte;
       const S = J.s || 2, W = J.w * S, H = J.h * S;
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       const r = K.rnd(4242); K.steady(true);
