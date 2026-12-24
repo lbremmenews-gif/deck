@@ -5910,6 +5910,11 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Garde le clic enfoncé pour courir.	Удерживай кнопку, чтобы бежать.
+Lâche-le pour te cacher.	Отпусти, чтобы спрятаться.
+Clic droit : crier « Stop ! ».	Правая кнопка: крикнуть «Стой!».
+Quand tu as les jumelles, tais-toi.	Когда бинокль у тебя, молчи.
+Et crie « Stop ! » quand il n'y a rien.	И кричи «Стой!», когда ничего нет.
 ARCANE XVII  ·  L'ÉTOILE	АРКАН XVII  ·  ЗВЕЗДА
 ARCANE XI  ·  LA FORCE	АРКАН XI  ·  СИЛА
 ARCANE VII  ·  LE CHARIOT	АРКАН VII  ·  КОЛЕСНИЦА

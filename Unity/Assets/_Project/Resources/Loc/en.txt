@@ -7091,6 +7091,11 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Garde le clic enfoncé pour courir.	Hold the click to run.
+Lâche-le pour te cacher.	Let go to hide.
+Clic droit : crier « Stop ! ».	Right-click: shout "Stop!".
+Quand tu as les jumelles, tais-toi.	When you have the binoculars, keep quiet.
+Et crie « Stop ! » quand il n'y a rien.	And shout "Stop!" when there's nothing.
 ARCANE XVII  ·  L'ÉTOILE	ARCANUM XVII  ·  THE STAR
 ARCANE XI  ·  LA FORCE	ARCANUM XI  ·  STRENGTH
 ARCANE VII  ·  LE CHARIOT	ARCANUM VII  ·  THE CHARIOT
@@ -7636,12 +7641,12 @@ Ces effets se règlent ou se coupent.	These effects can be adjusted or turned of
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	The Cursed Tape
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Watch the tape closely: a voice will question you. Your tapes aren't all the same. The most shown answer counts.
+Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Watch the tape closely: a voice will question you. Your tapes aren't all the same. The answer picked most counts.
 Clique ta réponse : toute la table la voit, et tu peux en changer.	Click your answer: the whole table sees it, and you can change it.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Your tape is always the true one. Tell them about a different movie.
 L'Effet Mandela	The Mandela Effect
 Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorize this lounge. The light goes out three times: each time, one object changes. One of you will have a false memory.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Click the object that changed: the most shown one is the table's answer.
+Clique l'objet qui a changé : le plus montré est la réponse de la table.	Click the object that changed: the one picked most is the table's answer.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	I'll tell you the real object. Better to defend someone else's false memory.
 Zone 51	Area 51
 Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Run to the hangar. If the light catches you running, you get sent back. Only one of you has the binoculars and sees the guard move: they must shout.

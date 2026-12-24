@@ -592,3 +592,10 @@ Trait de la case
 Urne devant
 En-tête
 Trait d'encre
+Bande de la phrase
+Filet d'or
+Paysage de l'étage
+Cadre du paysage
+Bandeau de l'étage
+Coche prêt
+t,Le Rat ?,556,134,40,15131a

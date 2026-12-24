@@ -5929,6 +5929,11 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Garde le clic enfoncé pour courir.	Halt die Maustaste gedrückt, um zu rennen.
+Lâche-le pour te cacher.	Lass sie los, um dich zu verstecken.
+Clic droit : crier « Stop ! ».	Rechtsklick: „Stopp!“ rufen.
+Quand tu as les jumelles, tais-toi.	Wenn du das Fernglas hast, schweig.
+Et crie « Stop ! » quand il n'y a rien.	Und ruf „Stopp!“, wenn gar nichts ist.
 ARCANE XVII  ·  L'ÉTOILE	ARKANUM XVII  ·  DER STERN
 ARCANE XI  ·  LA FORCE	ARKANUM XI  ·  DIE KRAFT
 ARCANE VII  ·  LE CHARIOT	ARKANUM VII  ·  DER WAGEN
@@ -6748,7 +6753,7 @@ Il manque le {0}e chiffre.	Die {0}. Ziffer fehlt.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	„Selig sind die Lauwarmen, denn sie haben eine Wärmflasche.“
 « Je ne rampe devant personne. Enfin, pas en public. »	„Ich krieche vor niemandem. Na ja, nicht in der Öffentlichkeit.“
 « Allez en paix, et laissez la lumière allumée. »	„Gehet hin in Frieden, und lasst das Licht an.“
-Toi seul la vois.	Nur du siehst sie.
+Toi seul la vois.	Nur du siehst das.
 PREUVE !	BEWEIS!
 SCANDALE !	SKANDAL!
 Le monde entier a vu.	Die ganze Welt hat es gesehen.
