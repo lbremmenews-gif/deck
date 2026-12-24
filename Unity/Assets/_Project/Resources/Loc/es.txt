@@ -6707,7 +6707,7 @@ Il manque le {0}e chiffre.	Falta la {0}.ª cifra.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Bienaventurados los tibios, porque tienen una bolsa de agua caliente.»
 « Je ne rampe devant personne. Enfin, pas en public. »	«Yo no me arrastro ante nadie. Bueno, en público no.»
 « Allez en paix, et laissez la lumière allumée. »	«Id en paz, y dejad la luz encendida.»
-Personne d'autre ne voit cette image.	Nadie más ve esta imagen.
+Toi seul la vois.	Solo tú la ves.
 PREUVE !	¡PRUEBA!
 SCANDALE !	¡ESCÁNDALO!
 Le monde entier a vu.	El mundo entero lo ha visto.

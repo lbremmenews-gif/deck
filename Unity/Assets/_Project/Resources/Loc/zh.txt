@@ -6698,7 +6698,7 @@ Il manque le {0}e chiffre.	还差第{0}个数字。
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	“温吞的人有福了，因为他们有热水袋。”
 « Je ne rampe devant personne. Enfin, pas en public. »	“我不向任何人爬行。至少不当着人面。”
 « Allez en paix, et laissez la lumière allumée. »	“平安地去吧，灯别关。”
-Personne d'autre ne voit cette image.	别人都看不到这个画面。
+Toi seul la vois.	只有你能看到。
 PREUVE !	证据！
 SCANDALE !	丑闻！
 Le monde entier a vu.	全世界都看见了。

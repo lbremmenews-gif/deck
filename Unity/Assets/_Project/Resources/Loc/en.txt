@@ -7907,7 +7907,7 @@ Il manque le {0}e chiffre.	Digit {0} is missing.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	"Blessed are the lukewarm, for they have a hot-water bottle."
 « Je ne rampe devant personne. Enfin, pas en public. »	"I crawl before no one. Well, not in public."
 « Allez en paix, et laissez la lumière allumée. »	"Go in peace, and leave the light on."
-Personne d'autre ne voit cette image.	No one else sees this picture.
+Toi seul la vois.	Only you can see it.
 PREUVE !	PROOF!
 SCANDALE !	SCANDAL!
 Le monde entier a vu.	The whole world saw.

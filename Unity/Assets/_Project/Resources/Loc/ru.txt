@@ -6728,7 +6728,7 @@ Il manque le {0}e chiffre.	Не хватает {0}-й цифры.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Блаженны тёплые, ибо у них есть грелка.»
 « Je ne rampe devant personne. Enfin, pas en public. »	«Я ни перед кем не ползаю. Ну, не на людях.»
 « Allez en paix, et laissez la lumière allumée. »	«Идите с миром, и не гасите свет.»
-Personne d'autre ne voit cette image.	Этого больше никто не видит.
+Toi seul la vois.	Её видишь только ты.
 PREUVE !	УЛИКА!
 SCANDALE !	СКАНДАЛ!
 Le monde entier a vu.	Это увидел весь мир.

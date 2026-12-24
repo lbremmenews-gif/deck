@@ -6748,7 +6748,7 @@ Il manque le {0}e chiffre.	Die {0}. Ziffer fehlt.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	„Selig sind die Lauwarmen, denn sie haben eine Wärmflasche.“
 « Je ne rampe devant personne. Enfin, pas en public. »	„Ich krieche vor niemandem. Na ja, nicht in der Öffentlichkeit.“
 « Allez en paix, et laissez la lumière allumée. »	„Gehet hin in Frieden, und lasst das Licht an.“
-Personne d'autre ne voit cette image.	Niemand sonst sieht dieses Bild.
+Toi seul la vois.	Nur du siehst sie.
 PREUVE !	BEWEIS!
 SCANDALE !	SKANDAL!
 Le monde entier a vu.	Die ganze Welt hat es gesehen.
