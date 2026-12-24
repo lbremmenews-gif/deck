@@ -72,7 +72,7 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     // le tribunal et les événements où l'on nomme un joueur : la grande carte sur la page de gauche (x 107 à 417), les quatre cartes
     // à désigner debout sur le sol ocre de la page de droite (x 525 à 1535, pieds à y 721, noms jusqu'à y 766)
     const vote = { margins: [1911], gutter: 470, gutterW: 60 }, solVote = x => sol(486, 1574, 652, 792, 3303, [700]);
-    ecran('salle_tribunal', vote, solVote, x => L.salleTribunal(x, B));
+    // (salle_tribunal est faite par tribunal.js depuis le 24 décembre)
     ecran('page_vote', vote, solVote, x => L.livreLecteur(x, CN.paperImg, { toys: 1, book: 1, single: 1 }));
     // le livre des événements : la double page de l'intro (carte de l'événement à gauche, les choix à droite)
     ecran('livre_lecteur', { margins: [30, 1911], gutter: 884, gutterW: 60 }, null, x => L.livreLecteur(x, CN.paperImg, B));
@@ -80,7 +80,7 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     const seule = { margins: [1911], gutter: 0, gutterW: 70 };
     ecran('salle_conseil', seule, null, x => L.salleConseil(x, B));
     // les valises ouvertes (y 290 à 850) posées sur une bande de nuage, comme ce que les héros découvrent dans l'intro
-    ecran('bagagerie', seule, x => K.cloudGround(40, 1880, 836, 884, 3304), x => L.bagagerie(x, B));
+    // (bagagerie est faite par bagagerie.js depuis le 24 décembre)
     // les reliques (y 265 à 475) posées sur leur nuage ; « TON CHOIX » s'écrit dessous, dès y 532 (CombatScreen.Relics.cs)
     ecran('mur_reliques', seule, x => K.cloudGround(160, 1760, 470, 514, 3305), x => L.murReliques(x, B));
     // tous les autres écrans de papier (récompenses, Collection, fin de partie…) : la marge rouge de la page, sur fond transparent, posée

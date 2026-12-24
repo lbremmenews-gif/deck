@@ -10,7 +10,7 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private const float NsCurtainW = 230f, NsValanceH = 112f, NsRays = 0.13f, NsRaysSize = 2600f, NsRaysY = 560f;
+        private const float NsCurtainW = 230f, NsValanceH = 112f, NsRays = 0.13f, NsRaysSize = 2600f, NsRaysY = 560f, NsOpen = 0.8f, NsClosedW = 1120f;
         // bleu, sauge, violet : assez sombres pour une phrase crème écrite à même le fond
         private static readonly Color[] NsFlats = { UiKit.Hex(0x2f548f), UiKit.Hex(0x42694a), UiKit.Hex(0x5d4585) };
         private static readonly Color[] NsCloths = { UiKit.Hex(0x24406f), UiKit.Hex(0x335439), UiKit.Hex(0x47336a) };
@@ -47,6 +47,30 @@ namespace Deck.UI
             NoticeCloth(layer, "avis_rideau", 0f, 0f, NsCurtainW, StageH, hue, false);
             NoticeCloth(layer, "avis_rideau", StageW - NsCurtainW, 0f, NsCurtainW, StageH, hue, true);
             NoticeCloth(layer, "avis_lambrequin", 0f, top, StageW, NsValanceH, hue, false);
+        }
+
+        /// <summary>Le rideau s'ouvre sur ce qui vient d'être dessiné (à appeler en dernier) : deux pans fermés qui se retirent, par à-coups.
+        /// Rien à faire si l'écran est redessiné après l'ouverture.</summary>
+        private void StageOpens(RectTransform layer, int hue, float top, float since)
+        {
+            if (Now - since > NsOpen) return;
+            RectTransform closed = UiKit.Rect("Rideau qui s'ouvre", layer);
+            UiKit.Stretch(closed);
+            NoticeCloth(closed, "avis_rideau", 0f, 0f, NsClosedW, StageH, hue, false);
+            NoticeCloth(closed, "avis_rideau", StageW - NsClosedW, 0f, NsClosedW, StageH, hue, true);
+            var left = (RectTransform)closed.GetChild(0);
+            var right = (RectTransform)closed.GetChild(1);
+            NoticeCloth(closed, "avis_lambrequin", 0f, top, StageW, NsValanceH, hue, false);
+            _fezAnim.Add(now =>
+            {
+                if (closed == null) return false;
+                float u = Mathf.Clamp01((Mathf.Floor((now - since) * 15f) / 15f - 0.12f) / (NsOpen - 0.12f));
+                if (u >= 1f) { closed.gameObject.SetActive(false); return false; }
+                float w = Mathf.Lerp(NsClosedW, NsCurtainW, u * u * (3f - 2f * u));
+                Place(left, w * 0.5f, StageH * 0.5f, w, StageH);
+                Place(right, StageW - w * 0.5f, StageH * 0.5f, w, StageH);
+                return true;
+            });
         }
 
         private void NoticeCloth(RectTransform layer, string sprite, float x, float y, float w, float h, int hue, bool flip)

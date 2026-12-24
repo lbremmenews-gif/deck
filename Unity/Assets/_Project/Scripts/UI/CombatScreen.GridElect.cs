@@ -24,6 +24,8 @@ namespace Deck.UI
         private const float ElectCardY = 412f, ElectCardW = 180f, ElectCardH = 281f, ElectStep = 232f;
         private const float ElectCrownY = 222f, ElectCrownSize = 80f, ElectGroundY = 548f, ElectNameY = 574f, ElectNoteY = 599f, ElectHintY = 637f;
         private const float ElectBlankX = 1772f;
+        // la tenture rouge derrière la couronne et les cartes (24 décembre, « trop austère ») ; Docs/maquette-vfx/tenture.js lit ces mesures
+        private const float ElectClothY = 172f, ElectClothW = 940f, ElectClothH = 400f;
 
         private int _electBallotFor = -2;
         private float _electBallotAt = -10f;
@@ -46,6 +48,10 @@ namespace Deck.UI
             DebugGridElectRing = myVote;
             DebugElectCards.Clear();
             int n = f.seats.Count;
+
+            Image cloth = Img(_phase, "election_tenture", "Tenture"); cloth.raycastTarget = false;
+            if (cloth.sprite == null) cloth.enabled = false;
+            Place(cloth.rectTransform, RoseX, ElectClothY + ElectClothH * 0.5f, ElectClothW, ElectClothH);
 
             // la couronne en l'air, dans ses rayons (l'intro : la couronne flotte au-dessus des héros avant de tomber sur l'élu)
             Image rays = Img(_phase, "scene_couronnement_rayons", "Rayons de la couronne");
@@ -83,7 +89,7 @@ namespace Deck.UI
                     foreach (RawImage ri in card.GetComponentsInChildren<RawImage>()) ri.color = new Color(0.80f, 0.77f, 0.72f, 1f);
                 // le nom sur le sol (« toi » pour sa propre carte, comme au tribunal), puis sa coche : a voté, ou réfléchit encore
                 string label = self ? "toi" : ClueName(f, s.player, me);
-                TextMeshProUGUI nm = Txt(_phase, label, 20, self ? CountGrey : UiKit.Ink, !self, TextAlignmentOptions.Center);
+                TextMeshProUGUI nm = Txt(_phase, label, 20, self ? TrSoft : UiKit.Ink, !self, TextAlignmentOptions.Center);
                 if (self) nm.fontStyle = FontStyles.Italic;
                 nm.textWrappingMode = TextWrappingModes.NoWrap;
                 nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 20;

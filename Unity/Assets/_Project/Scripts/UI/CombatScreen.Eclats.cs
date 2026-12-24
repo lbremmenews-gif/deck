@@ -184,6 +184,7 @@ namespace Deck.UI
             _upAnimAt = Now;
             _upAnimIdx = idx;
             Sfx.Play("amelioration");
+            _toyAt["enclume"] = Now + EclatImpact / EclatFps - 0.14f;   // le marteau de l'atelier frappe avec le tampon
             float t0 = _upAnimAt;
             At(t0 + EclatImpact / EclatFps, () => { Sfx.Play("marteau", 0.8f); if (_upAnimAt == t0) Redraw(); });
             At(t0 + EclatFrames / EclatFps + 0.45f, () =>
@@ -200,7 +201,7 @@ namespace Deck.UI
             if (_upAnimAt < 0f) return false;
             F.CardV pick = f.deck.FirstOrDefault(c => c.index == _upAnimIdx);
             if (pick == null) { _upAnimAt = -1f; return false; }
-            HotelOverlay("UNE AMÉLIORATION OFFERTE", 800);
+            HotelOverlay("UNE AMÉLIORATION OFFERTE", 880);
             bool after = Now >= _upAnimAt + EclatImpact / EclatFps;
             const float w = 330f;
             RectTransform face = Face(pick, 960f, 560f, w, after, out _, out _);
@@ -208,8 +209,8 @@ namespace Deck.UI
             if (sheet != null) SheetOnCard(face, w / FaceW, sheet, Color.white, 1f, _upAnimAt, "Éclat amélioration");
             DebugLastEclat = "amelioration";
             DebugLastEclatAt = _upAnimAt;
-            TextMeshProUGUI n = Txt(_phase, after ? pick.upName : pick.name, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Place(n.rectTransform, 960, 860, 800, 40);
+            TextMeshProUGUI n = Txt(_phase, after ? pick.upName : pick.name, 28, after ? WsGold : UiKit.Cream, true, TextAlignmentOptions.Center, 4);
+            Place(n.rectTransform, 960, 854, 800, 42);
             return true;
         }
 
