@@ -119,6 +119,7 @@ namespace Deck.UI
                 RectTransform r = UiKit.Rect("Vignette " + k.name, page); HtAt(r, x + tileW * 0.5f, y, tileW * 1.08f, tileH * 1.08f); // ces dessins ont une marge vide autour de leur cadre
                 var ri = r.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false;
                 if (tex == null) { ri.color = UiKit.Muted; DebugHowToMissing += " " + image; }
+                else inks.Add(CardTint.Back(ri, UiKit.Hex(System.Convert.ToInt32(hue, 16))));
                 inks.Add(ri);
             }
             else

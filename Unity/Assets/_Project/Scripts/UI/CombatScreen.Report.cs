@@ -237,6 +237,7 @@ namespace Deck.UI
                         var ri = rt.gameObject.AddComponent<RawImage>();
                         ri.texture = art; ri.raycastTarget = false;
                         Local(rt, ix, 0, 104, 72);
+                        CardTint.Back(ri, CardTint.OfArt(g.id));
                     }
                     else
                     {

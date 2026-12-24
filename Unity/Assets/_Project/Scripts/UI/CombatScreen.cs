@@ -1370,6 +1370,7 @@ namespace Deck.UI
                 Local(ar, 0, 80 + 112 - 300, 324, 224);
                 var ri = ar.gameObject.AddComponent<RawImage>();
                 ri.texture = art; ri.raycastTarget = false;
+                CardTint.Back(ri, CardTint.Of(type)); // la couleur de la sorte, sous le dessin détouré
                 // L'étiquette du type du cadre (112..272 × 288..324) repasse par-dessus le bas de l'image : le même cadre, vu par cette fenêtre.
                 RectTransform win = UiKit.Rect("Étiquette", frame.transform);
                 Local(win, 192 - 192, 306 - 300, 160, 36);

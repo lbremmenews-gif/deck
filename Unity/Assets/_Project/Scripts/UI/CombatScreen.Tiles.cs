@@ -170,6 +170,7 @@ namespace Deck.UI
                 var ri = rt.gameObject.AddComponent<RawImage>();
                 ri.texture = tex; ri.raycastTarget = false;
                 Local(rt, 0, y, tw, th);
+                if (t.kind == "carte") CardTint.Back(ri, CardTint.OfArt(t.id));
             }
             else
             {

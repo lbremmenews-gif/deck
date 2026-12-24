@@ -99,13 +99,17 @@ namespace Deck.UI
             UiKit.Stretch(old);
             var img = old.gameObject.AddComponent<RawImage>();
             img.texture = before; img.raycastTarget = false;
+            Color tint = CardTint.Of(now.data != null ? now.data.cardType : "");
+            RawImage back = before.name.EndsWith("_ombre") ? null : CardTint.Back(img, tint); // l'ancien dessin est détouré : sa couleur part avec lui
             float t0 = Now;
             _fezAnim.Add(_ =>
             {
                 if (old == null) return false;
                 float k = Mathf.Clamp01((Now - t0) / 0.35f);
                 img.color = new Color(1f, 1f, 1f, 1f - k);
+                if (back != null) back.color = new Color(tint.r, tint.g, tint.b, 1f - k);
                 if (k < 1f) return true;
+                if (back != null) DestroyNow(back.gameObject);
                 DestroyNow(old.gameObject);
                 return false;
             });
