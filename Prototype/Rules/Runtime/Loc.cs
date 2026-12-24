@@ -676,9 +676,18 @@ namespace Deck.Rules
                 if (!string.IsNullOrEmpty(f)) return low && _speech.KeepCase ? f : (low ? char.ToLowerInvariant(f[0]) : char.ToUpperInvariant(f[0])) + f.Substring(1);
             }
 
+            // « +3 BRÛLURE » : l'état qui grossit au-dessus d'une carte ; le mot est connu, le nombre se garde.
+            Match gain = GainRx.Match(s);
+            if (gain.Success && !tags)
+            {
+                string word = Translate(gain.Groups[2].Value, depth + 1, true);
+                if (word != null) return gain.Groups[1].Value + word;
+            }
+
             return whole ? null : BySentences(s, depth);
         }
 
+        private static readonly Regex GainRx = new Regex(@"^(\+\d+ )([^.]+)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         private static readonly string[] Seps = { " — ", " · ", " : ", " • ", " | ", " / ", " ; ", ", ", " et " };
 
         private static readonly Regex DuRx = new Regex(@"\bdu (?=[A-ZÀ-Ý])", RegexOptions.Compiled), AuRx = new Regex(@"\bau (?=[A-ZÀ-Ý])", RegexOptions.Compiled),
@@ -751,12 +760,25 @@ namespace Deck.Rules
 
         private static readonly Regex TagRx = new Regex(@"<[^<>]+>", RegexOptions.Compiled);
 
+        private static readonly Regex DropCapRx = new Regex(@"^<b>(<font=[^<>]+><size=[^<>]+><color=[^<>]+>)(\p{L})(</color></size></font>)(?=\p{L})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
         private sealed class Span { public string Open, Close; public int Start, End; }
 
         /// « Donne <b>2</b> <b>Marques</b>. » : la phrase nue est traduite d'un bloc, puis chaque mot décoré est retrouvé dans l'anglais.
         /// Rend null si une balise n'entoure rien (image, espace…) ou si la phrase nue n'est pas connue.
         private static string Styled(string s, int depth)
         {
+            // Une carte qui commence par un mot-clé (« <b>[V]eille</b>. 4 dégâts… ») : la grande lettre rouge est posée DANS le gras. On traduit
+            // sans elle, puis on la repose sur la première lettre de la traduction (43 cartes restaient à moitié en français, 24 décembre).
+            Match cap = DropCapRx.Match(s);
+            if (cap.Success)
+            {
+                string whole = Translate("<b>" + cap.Groups[2].Value + s.Substring(cap.Length), depth + 1);
+                if (whole == null) return null;
+                int i = 0;
+                while (i < whole.Length && whole[i] == '<') { int j = whole.IndexOf('>', i); if (j < 0) return whole; i = j + 1; }
+                return i >= whole.Length || !char.IsLetter(whole[i]) ? whole : whole.Substring(0, i) + cap.Groups[1].Value + whole[i] + cap.Groups[3].Value + whole.Substring(i + 1);
+            }
             var plain = new StringBuilder();
             var spans = new List<Span>();
             var open = new List<KeyValuePair<string, int>>();

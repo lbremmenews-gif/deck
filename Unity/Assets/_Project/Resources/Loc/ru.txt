@@ -7191,3 +7191,13 @@ MENTIONS · FIOLES · OUBLI	ШТАМПЫ · ФЛАКОНЫ · ЗАБВЕНИЕ
 Aucune carte ne convient	Нет подходящей карты
 Dans ton deck, pour l'instant.	В твоей колоде, пока что.
 Le Reflet du {0}	Отражение: {0}
+touche {0}	клавиша {0}
+{0} décembre	{0} декабря
+Quelque chose d'horrible va se passer	Сейчас случится нечто ужасное
+{0} cartes de base retirées	Убрано базовых карт: {0}
+{0} carte de base retirée	Убрана базовая карта: {0}
+Choix fait. En attente des autres…	Выбор сделан. Ждём остальных…
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}

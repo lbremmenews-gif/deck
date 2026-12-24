@@ -7162,3 +7162,13 @@ MENTIONS · FIOLES · OUBLI	TIMBRI · FIALE · OBLIO
 Aucune carte ne convient	Nessuna carta va bene
 Dans ton deck, pour l'instant.	Nel tuo mazzo, per ora.
 Le Reflet du {0}	Il Riflesso di {0}
+touche {0}	tasto {0}
+{0} décembre	{0} dicembre
+Quelque chose d'horrible va se passer	Sta per succedere qualcosa di orribile
+{0} cartes de base retirées	{0} carte base tolte
+{0} carte de base retirée	{0} carta base tolta
+Choix fait. En attente des autres…	Scelta fatta. In attesa degli altri…
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}

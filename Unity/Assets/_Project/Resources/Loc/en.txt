@@ -10257,3 +10257,12 @@ MENTIONS · FIOLES · OUBLI	STAMPS · VIALS · FORGETTING
 Aucune carte ne convient	No card fits
 Dans ton deck, pour l'instant.	In your deck, for now.
 Le Reflet du {0}	The Reflection of the {0}
+touche {0}	key {0}
+{0} décembre	December {0}
+Quelque chose d'horrible va se passer	Something horrible is about to happen
+{0} cartes de base retirées	{0} basic cards removed
+{0} carte de base retirée	{0} basic card removed
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}

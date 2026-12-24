@@ -7165,3 +7165,13 @@ MENTIONS · FIOLES · OUBLI	SELLOS · FRASCOS · OLVIDO
 Aucune carte ne convient	Ninguna carta sirve
 Dans ton deck, pour l'instant.	En tu mazo, por ahora.
 Le Reflet du {0}	El Reflejo de {0}
+touche {0}	tecla {0}
+{0} décembre	{0} de diciembre
+Quelque chose d'horrible va se passer	Algo horrible va a pasar
+{0} cartes de base retirées	{0} cartas básicas retiradas
+{0} carte de base retirée	{0} carta básica retirada
+Choix fait. En attente des autres…	Elección hecha. Esperando a los demás…
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}

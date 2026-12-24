@@ -7213,3 +7213,13 @@ MENTIONS · FIOLES · OUBLI	STEMPEL · PHIOLEN · VERGESSEN
 Aucune carte ne convient	Keine Karte passt
 Dans ton deck, pour l'instant.	In deinem Deck, im Moment.
 Le Reflet du {0}	Das Spiegelbild von {0}
+touche {0}	Taste {0}
+{0} décembre	{0}. Dezember
+Quelque chose d'horrible va se passer	Etwas Schreckliches wird geschehen
+{0} cartes de base retirées	{0} Grundkarten entfernt
+{0} carte de base retirée	{0} Grundkarte entfernt
+Choix fait. En attente des autres…	Wahl getroffen. Warten auf die anderen …
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}

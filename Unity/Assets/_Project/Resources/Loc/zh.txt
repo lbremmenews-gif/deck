@@ -7157,3 +7157,13 @@ MENTIONS · FIOLES · OUBLI	印章 · 药瓶 · 遗忘
 Aucune carte ne convient	没有合适的牌
 Dans ton deck, pour l'instant.	目前在你的牌组中。
 Le Reflet du {0}	{0}的倒影
+touche {0}	按键{0}
+{0} décembre	12月{0}日
+Quelque chose d'horrible va se passer	可怕的事情即将发生
+{0} cartes de base retirées	{0}张基础牌已移除
+{0} carte de base retirée	{0}张基础牌已移除
+Choix fait. En attente des autres…	已选择。等待其他人……
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}
