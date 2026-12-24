@@ -84,7 +84,7 @@ namespace Deck.Rules.Flow
         {
             "Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.",
             "Il a payé pour porter Melchisédech. L'ancien possédé est délivré.",
-            "Personne ne sait qui a signé, ni qui a été délivré. À vous de le trouver.",
+            "Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.",
         };
         /// La ligne de l'avis quand la Porte de l'étage est partie ailleurs (sur la grande carte) ; la suivante dit ce que devient le Chef (ChiefAfterDoor).
         public const string PactDoorLine = "La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.";
@@ -133,7 +133,8 @@ namespace Deck.Rules.Flow
             Run.Party[seller].VoiceDelta = 0;
             Run.Sales++;
             _devilExoAtSale = Run.Exorcisms;
-            // Melchisédech change d'hôte, avec tout ce qu'il portait : la Dîme, les sabotages, la boule, le lézard, le Règne et les Sceaux restent
+            // Melchisédech change d'hôte : l'acheteur retrouve les trois yeux, les sabotages, la Porte à déplacer et la Révélation (NewHost) ;
+            // la Dîme, le lézard, le Règne et les Sceaux restent comme ils sont
             Run.SetPossessed(p);
             Crumb(p, Devil.CrumbSigned);
             _devilSoldThisVisit = true;
@@ -145,7 +146,8 @@ namespace Deck.Rules.Flow
             // l'acheteur : le film de son pacte, puis la possession et son rôle ; l'ancien possédé : un murmure, tout de suite (ses écrans changent)
             _events.Add(new FlowEvent { kind = PactSignFilm, text = "", vis = 1, forPlayer = p, target = p });
             Say("possession", "Tu signes. Melchisédech entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.", 1, p, "possession_traitre");
-            Say("diable", "Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part : " + Devil.Share + " pièces.", 1, seller, "diable_vendu");
+            Say("diable", "Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de " + Devil.Share + " pièces.", 1, seller, "diable_vendu");
+            TellNewHost(p);
             return true;
         }
 
@@ -156,6 +158,7 @@ namespace Deck.Rules.Flow
         {
             if (!_devilSoldThisVisit || _devilAnnounced) return false;
             _devilAnnounced = true;
+            InquiryNewHost(-1);   // les fiches parlaient de l'ancien possédé : l'avis le dit
             _events.Add(new FlowEvent { kind = PactFilm, text = "", vis = 0, target = -1 });
             if (!GridOn) { foreach (string s in PactLines) Say("pacte", s); return false; }
             // la Porte part loin de la place que l'ancien possédé connaissait (GrandMap.PactDoor)
@@ -203,7 +206,7 @@ namespace Deck.Rules.Flow
             d.missing = Math.Max(0, Devil.Price - me.Gold);
             d.canSign = !d.possessed && d.missing == 0 && !d.turnedAway && !_hotelReady[seat];
             d.line = d.boughtHere ? "« Marché conclu. Je ne reprends rien, je ne rends rien. »"
-                : d.soldMe ? "« Ta place, je l'ai vendue. Ta part : " + Devil.Share + " pièces. Tu es libre. Enfin : comme eux. »"
+                : d.soldMe ? "« Ta place, je l'ai vendue. Voici ta part : " + Devil.Share + " pièces. Tu es libre. Enfin, comme eux. »"
                 : d.possessed ? "« Toi, tu es déjà à lui. Ta place est à vendre : " + Devil.Price + " pièces. Le premier qui les pose la prend. »"
                 : d.turnedAway ? "« Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »"
                 : d.missing > 0 ? "« Pssst… Je vends une place : celle du possédé. " + Devil.Price + " pièces, pas une de moins. Essaie le Manchot. »"

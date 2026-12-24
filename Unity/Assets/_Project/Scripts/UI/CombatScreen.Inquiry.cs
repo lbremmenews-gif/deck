@@ -14,17 +14,14 @@ namespace Deck.UI
     /// <summary>
     /// L'enquête à l'écran : le procès-verbal d'après combat et la piste glissée à un joueur (écran de Victoire), les épingles de
     /// soupçon (clic droit sur la carte ou le portrait d'un joueur, visibles de tous), le tableau d'enquête (à la place du carnet :
-    /// cartes en rang avec les épingles, tampon « écarté × n », mes fiches en billets, procès-verbaux à feuilleter), la piste écrite
-    /// des dépositions. Papier clair, billets, tampons, épingles. Repères : Docs/maquette-vfx/README.md, « L'enquête à l'écran ».
+    /// cartes en rang avec les épingles, tampon « écarté × n », mes fiches en billets, procès-verbaux à feuilleter).
+    /// Papier clair, billets, tampons, épingles. Repères : Docs/maquette-vfx/README.md, « L'enquête à l'écran ».
     /// </summary>
     public sealed partial class CombatScreen
     {
         private static readonly Color StampGreen = UiKit.Hex(0x4f7d55), SheetPaper = UiKit.Hex(0xfaf6ea), NightPaper = UiKit.Hex(0xf3e6bf);
         private static readonly string[] StatHeads = { "dégâts", "aide", "PV perdus", "cartes", "énergie" };
-        private static readonly string[] FormWords = { "Pas le premier", "Pas le dernier", "Parmi les deux premiers", "Parmi les deux derniers" };
-        private static readonly string[] FormSubs = { "le possédé n'est pas celui qui en a le plus", "le possédé n'est pas celui qui en a le moins", "le possédé est l'un des deux qui en ont le plus", "le possédé est l'un des deux qui en ont le moins" };
 
-        private int _writeFight = -1, _writeStat = -1;   // dépositions : la piste écrite (combat, mesure)
         private int _boardPage = -1;                       // tableau : le procès-verbal ouvert (-1 : le dernier)
         private int _carnetPage;                           // tableau : la première fiche du carnet montrée (3 par page)
         private int _boardFocus = -1;                      // tableau : la colonne soulignée (la statistique dont parle la piste cliquée), -1 aucune
@@ -137,7 +134,7 @@ namespace Deck.UI
 
         private static string FicheHead(F.FicheV fi)
         {
-            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Combat n° " + fi.answer + " · piste sûre";
+            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Combat n° " + fi.answer + " · piste de la Taupe";
             return "Nuit " + fi.night + " · " + fi.title;
         }
 
@@ -156,10 +153,10 @@ namespace Deck.UI
             if (fi.nightly && string.IsNullOrEmpty(s)) s = "encre fraîche possible";
             RectTransform t = Ticket(parent, FicheHeadFull(fi), FicheBody(fi), s, cx, cy, w, h, tilt, click);
             if (fi.nightly) { Image bg = t.Find("Papier")?.GetComponent<Image>(); if (bg != null) bg.color = NightPaper; }
-            // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle peut venir du possédé
-            if (fi.slipped && fi.from < 0) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
-            // montrée par un joueur : sa bulle prévient qu'elle peut être piégée (lexique « Montrer une fiche », 19 décembre)
-            else if (fi.from >= 0) { RectTransform paper = t.Find("Papier") as RectTransform; F.KeywordV kw = F.FlowGlossary.Get("fiche_montree"); if (paper != null && kw != null) TipOnText(paper, kw.name, kw.text); }
+            // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle est sûre
+            if (fi.slipped) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
+            // remise par la Taupe après un combat : sa bulle rappelle que le possédé a pu l'échanger
+            else if (fi.kind == 3 && !fi.nightly) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Piste de la Taupe", PisteTip); }
             return t;
         }
 
@@ -324,7 +321,7 @@ namespace Deck.UI
             DebugClueScreen = "tableau";
             _boardOpen = true;
             DebugPopupTitle = "Le tableau d'enquête";
-            RawImage veil = PaperVeil(_popup, 0.97f);
+            RawImage veil = PaperVeil(_popup, 1f);   // revue21 : à 0,97 le titre de l'écran du dessous transparaissait en haut
             TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Place(t.rectTransform, 960, 188, 1300, 76);
             Gothic(t, "Le tableau d'enquête");
@@ -399,14 +396,9 @@ namespace Deck.UI
             InkStroke(_popup, 150, 862, 930, 2.5f, 0f);
             var fiches = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
             if (fiches.Count == 0)
-                Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste vraie à l'un de vous. La nuit, tu peux en demander une de plus.", "", 470, 955, 600, 120, -0.6f, null);
+                Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste à l'un de vous. Une fois par étage, le possédé peut l'échanger contre une fausse.", "", 470, 955, 600, 120, -0.6f, null);
             if (_carnetPage >= fiches.Count) _carnetPage = Mathf.Max(0, (fiches.Count - 1) / 3 * 3);
-            // montrer une fiche à un autre joueur (une fois par chapitre) : le bouton, puis la fiche, puis le joueur
-            BoardShareHeader(f, me, fiches.Count);
-            F.FicheV shown = _shareStep == 2 ? fiches.FirstOrDefault(x => x.index == _shareIndex) : null;
-            if (_shareStep == 2 && shown == null) _shareStep = 1;
-            if (shown != null) BoardShareTargets(f, me, shown);
-            for (int i = _carnetPage; shown == null && i < fiches.Count && i < _carnetPage + 3; i++)
+            for (int i = _carnetPage; i < fiches.Count && i < _carnetPage + 3; i++)
             {
                 F.FicheV fi = fiches[i];
                 int slot = i - _carnetPage;
@@ -414,11 +406,10 @@ namespace Deck.UI
                 // y 876 à 1016 : la bande du Lecteur (y 1020) reste libre sous les fiches
                 Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
                 string sub = fi.kind == 3 ? "clique : voir le procès-verbal" : "";
-                if (_shareStep == 1) { int pick = fi.index; open = () => { _shareIndex = pick; _shareStep = 2; _shareTrap = false; OpenBoard(); }; sub = "clique : la montrer"; }
                 RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 940f, 300f, 134f, ((i * 37) % 5 - 2) * 0.5f, open);
                 DebugTarget("board:fiche" + slot, tk.Find("Papier")?.GetComponent<Image>());
             }
-            if (fiches.Count > 3 && shown == null)
+            if (fiches.Count > 3)
             {
                 int last = Mathf.Min(fiches.Count, _carnetPage + 3);
                 TextMeshProUGUI pg = Txt(_popup, (_carnetPage + 1) + "–" + last + " / " + fiches.Count, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
@@ -505,20 +496,13 @@ namespace Deck.UI
             PlaceTL(ck.rectTransform, x + 34f, after + 70f, w - 68f, 60f);
         }
 
-        /// <summary>« Tu as écarté Maëlle. Pour toi, il reste Sacha ou Noa. » D'après mes propres notes : le jeu ne recoupe plus à ma place.</summary>
+        /// <summary>Un mode d'emploi, tant que le joueur n'a rien noté ; ensuite rien. La phrase qui récapitulait qui il avait écarté et qui il restait
+        /// faisait la déduction à sa place (Loïc, 21 décembre : « ça je veux que ça disparaisse »).</summary>
         private string BoardSummary(F.FlowView f, int me)
-        {
-            var others = f.board.Where(b => b.player != me).ToList();
-            var cleared = others.Where(b => b.noted).ToList();
-            if (cleared.Count == 0) return f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
-            var left = others.Where(b => !b.noted).Select(b => ClueName(f, b.player, me)).ToList();
-            string c = "Tu as écarté " + Join(cleared.Select(b => ClueName(f, b.player, me)).ToList(), "et") + ".";
-            string l = left.Count == 0 ? " Tu as écarté tout le monde : une de tes fiches ment, ou une de tes notes est fausse." : left.Count == 1 ? " Pour toi, il reste " + left[0] + "." : " Pour toi, il reste " + Join(left, "ou") + ".";
-            return c + l;
-        }
+            => f.board.Any(b => b.player != me && b.noted) ? ""
+                : f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
 
         private static string Number(int n) => n == 2 ? "Deux" : n == 3 ? "Trois" : n == 4 ? "Quatre" : n.ToString();
-        private static string Join(List<string> xs, string last) => xs.Count <= 1 ? string.Join("", xs) : string.Join(", ", xs.Take(xs.Count - 1)) + " " + last + " " + xs[xs.Count - 1];
 
         /// <summary>Un tampon vert de travers (« écarté × 2 »).</summary>
         private void Stamp(Transform parent, string word, float cx, float cy, float tilt)
@@ -533,48 +517,6 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(holder, word, 24, StampGreen, true, TextAlignmentOptions.Center);
             Local(t.rectTransform, 0, 0, w - 8f, 40f);
             foreach (Graphic gr in holder.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
-        }
-
-        // ------------------------------------------------------------------ dépositions : la piste écrite de ma main
-
-        /// <summary>« J'en écris une » → une piste : le combat (petites feuilles), la mesure (cinq colonnes), puis la forme.</summary>
-        private void DrawWritePiste(F.FlowView f)
-        {
-            Action back = () => { _writeKind = -1; _writeFight = -1; _writeStat = -1; RedrawFlow(); };
-            if (_writeFight < 0)
-            {
-                WaitLine(_phase, "Quel combat ?", 820);
-                var shown = f.reports.Skip(Mathf.Max(0, f.reports.Count - 8)).ToList();
-                float x0 = 960f - (shown.Count - 1) * 55f;
-                for (int i = 0; i < shown.Count; i++)
-                {
-                    int num = shown[i].number;
-                    ReportSheet(_phase, num, x0 + i * 110f, 920f, 84f, 104f, ((i * 37) % 5 - 2) * 1.2f, () => { _writeFight = num; RedrawFlow(); }, false);
-                }
-                Ticket(_phase, "Je reviens", "", "", 1560, 920, 200, 80, 1.6f, back);
-                return;
-            }
-            if (_writeStat < 0)
-            {
-                WaitLine(_phase, "Combat n° " + _writeFight + " : de quoi parle ta piste ?", 820);
-                for (int c = 0; c < 5; c++)
-                {
-                    int sc = c;
-                    Ticket(_phase, StatHeads[c], "", "", 520f + c * 220f, 920f, 196f, 80f, (c % 2 == 0 ? -1.2f : 1.1f), () => { _writeStat = sc; RedrawFlow(); });
-                }
-                Ticket(_phase, "Je reviens", "", "", 1640, 920, 180, 80, 1.6f, () => { _writeFight = -1; RedrawFlow(); });
-                return;
-            }
-            WaitLine(_phase, "Combat n° " + _writeFight + ", " + StatHeads[_writeStat] + " : que dit ta piste ?", 820);
-            int fight = _writeFight, stat = _writeStat;
-            bool four = f.playerCount >= 4;
-            int shownForms = four ? 4 : 2;
-            for (int k = 0; k < shownForms; k++)
-            {
-                int form = k;
-                Ticket(_phase, FormWords[k], FormSubs[k], "", 560f + k * 300f - (four ? 0f : -150f), 920f, 280f, 120f, (k % 2 == 0 ? -1f : 1f), () => Written(3, stat, form, fight));
-            }
-            Ticket(_phase, "Je reviens", "", "", 1760, 920, 180, 80, 1.6f, () => { _writeStat = -1; RedrawFlow(); });
         }
     }
 }

@@ -180,6 +180,72 @@
     // elle frétille encore
     [[146, 26, 1], [96, 22, -1]].forEach(q => [0, 1].forEach(i => K.line(ctx, r, [[q[0] + q[2] * i * 9, q[1] - 8 - i * 3], [q[0] + q[2] * (5 + i * 9), q[1]], [q[0] + q[2] * i * 9, q[1] + 8 + i * 3]], 3, INK, 0.3))); };
 
+
+  // ---------- Les Pages du Livre (20 décembre) : neuf reliques qu'on débloque en gagnant des parties ----------
+  const NIGHT_R = '#45424d', WATER_R = '#c3d4e2';
+  // Page II, Les Objets trouvés
+  R.de_a_coudre = (ctx, r) => { shadow(ctx, r, 54);
+    K.shape(ctx, r, [[60, 170], [140, 170], [134, 92], [122, 60], [100, 50], [78, 60], [66, 92]], ASH, 5);
+    K.shape(ctx, r, [[56, 152], [144, 152], [146, 172], [54, 172]], ASH, 4.5); K.line(ctx, r, [[62, 162], [138, 162]], 2.5, CREAM, 0.3);
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 5 - (row === 0 ? 2 : 0); i++) { const y = 72 + row * 19, x = (row === 0 ? 88 : 76) + i * 12 + (row % 2) * 6; dot(ctx, r, x, y, 2.6, INK); }
+    K.line(ctx, r, [[112, 96], [124, 104], [118, 118]], 3, INK, 0.3);   // la bosse
+    K.line(ctx, r, [[78, 70], [82, 60]], 3, CREAM, 0.2); };
+  R.parapluie = (ctx, r) => { shadow(ctx, r, 46);
+    K.shape(ctx, r, [[34, 40], [66, 58], [100, 108], [134, 58], [166, 40], [136, 52], [100, 60], [64, 52]], NIGHT_R, 5);
+    [[34, 40], [66, 58], [134, 58], [166, 40]].forEach(t => K.line(ctx, r, [[100, 108], [t[0] + (t[0] - 100) * 0.12, t[1] - 10]], 3, INK, 0.3));
+    K.line(ctx, r, [[100, 108], [100, 34]], 3.5, INK, 0.2);
+    K.line(ctx, r, [[100, 108], [100, 160], [96, 172], [84, 176], [76, 166]], 9, INK, 0.3); K.line(ctx, r, [[100, 108], [100, 160], [96, 172], [84, 176], [76, 166]], 4.5, RED, 0.3);
+    [[150, 98], [160, 116], [44, 104]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] - 4, q[1] + 12]], 2.5, WATER_R, 0.2)); };
+  R.thermometre = (ctx, r) => { shadow(ctx, r, 34);
+    at(ctx, 100, 100, 0.12, 1, () => {
+      K.shape(ctx, r, [[-12, -76], [12, -76], [12, 50], [-12, 50]], 'rgba(241,231,207,0.85)', 5);
+      K.blob(ctx, r, 0, 62, 20, 20, RED, 5); K.shape(ctx, r, [[-4, -12], [4, -12], [4, 50], [-4, 50]], RED, 0);
+      for (let i = 0; i < 8; i++) K.line(ctx, r, [[12, -66 + i * 14], [i % 2 ? 22 : 28, -66 + i * 14]], 2.2, INK, 0.2);
+      K.line(ctx, r, [[-22, -12], [-6, -12]], 3, RED, 0.2); });
+    [[52, 70], [146, 70], [48, 130], [150, 130]].forEach(q => K.line(ctx, r, [[q[0] - 5, q[1] - 6], [q[0] + 5, q[1]], [q[0] - 5, q[1] + 6]], 2.5, INK, 0.3)); };
+  // Page VI, La Consigne
+  R.chateau_de_bocal = (ctx, r) => { shadow(ctx, r, 66);
+    K.shape(ctx, r, [[40, 172], [160, 172], [156, 110], [44, 110]], WATER_R, 5);
+    K.shape(ctx, r, [[36, 110], [36, 78], [48, 78], [48, 90], [58, 90], [58, 78], [70, 78], [70, 110]], WATER_R, 4.5);
+    K.shape(ctx, r, [[112, 110], [112, 54], [124, 54], [124, 66], [136, 66], [136, 54], [148, 54], [148, 66], [160, 66], [160, 110]], WATER_R, 4.5);
+    K.shape(ctx, r, [[84, 172], [84, 140], [100, 126], [116, 140], [116, 172]], NIGHT_R, 4);
+    K.shape(ctx, r, [[130, 80], [142, 80], [142, 96], [130, 96]], NIGHT_R, 3); dot(ctx, r, 52, 128, 4, YELLOW); dot(ctx, r, 148, 130, 4, YELLOW);
+    [[136, 40, 7], [128, 22, 5], [146, 14, 4]].forEach(q => { K.blob(ctx, r, q[0], q[1], q[2], q[2], '#f6efdc', 2.5); });
+    K.line(ctx, r, [[52, 150], [60, 160]], 2.5, GREEN, 0.3); K.line(ctx, r, [[56, 172], [52, 140], [60, 124]], 4, GREEN, 0.4); };
+  R.medaille = (ctx, r) => { shadow(ctx, r, 58);
+    K.line(ctx, r, [[30, 46], [70, 34], [130, 34], [170, 46]], 12, INK, 0.3); K.line(ctx, r, [[30, 46], [70, 34], [130, 34], [170, 46]], 7, RED, 0.3);
+    K.blob(ctx, r, 100, 58, 10, 10, null, 4); K.line(ctx, r, [[100, 40], [100, 52]], 4, INK, 0.2);
+    at(ctx, 100, 118, -0.1, 1, () => { [[-44, -14], [-44, 14], [44, -14], [44, 14]].forEach(q => K.blob(ctx, r, q[0], q[1], 20, 20, YELLOW, 4.5)); K.shape(ctx, r, [[-44, -16], [44, -16], [44, 16], [-44, 16]], YELLOW, 4.5); K.shape(ctx, r, [[-46, -12], [46, -12], [46, 12], [-46, 12]], YELLOW, 0);
+      [[-30, -6], [-28, 4]].forEach((q, i) => K.line(ctx, r, [[q[0], q[1]], [q[0] + 18, q[1] - 2], [q[0] + 10, q[1] + 2], [q[0] + 34, q[1]], [q[0] + 26, q[1] + 3], [q[0] + 52, q[1] - 1]], 2.5, INK, 0.5)); }); };
+  R.alliance = (ctx, r) => { shadow(ctx, r, 74);
+    K.shape(ctx, r, [[30, 150], [40, 110], [74, 88], [126, 86], [162, 106], [172, 150], [150, 170], [52, 170]], KRAFT, 5);
+    K.shape(ctx, r, [[54, 132], [70, 108], [130, 106], [150, 132], [132, 150], [70, 150]], '#f1e7cf', 3.5);
+    [[64, 98], [96, 92], [140, 100], [44, 140], [156, 150]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 10, q[1] + 3]], 2.5, '#8a6a3a', 0.3));
+    ring(ctx, r, 100, 120, 28, 12, 7, YELLOW); K.line(ctx, r, [[80, 114], [88, 110]], 2.5, '#fffdf4', 0.1);
+    [[76, 136], [118, 140], [128, 126], [92, 144], [64, 120], [140, 118]].forEach(q => dot(ctx, r, q[0], q[1], 2.2, '#fffdf4')); };
+  // Page X, Le Testament
+  R.couteau_a_pain = (ctx, r) => { shadow(ctx, r, 70);
+    at(ctx, 100, 106, -0.62, 1, () => {
+      const teeth = []; for (let i = 0; i <= 12; i++) teeth.push([-8 + i * 9, i % 2 ? 16 : 11]);
+      K.shape(ctx, r, [[-12, -12], [100, -10], [112, 2], [104, 14]].concat(teeth.reverse()).concat([[-12, 12]]), ASH, 4.5);
+      K.line(ctx, r, [[0, -4], [96, -4]], 2.5, CREAM, 0.2);
+      K.shape(ctx, r, [[-74, -12], [-12, -14], [-12, 14], [-74, 12], [-80, 0]], KRAFT, 4.5); [-58, -34].forEach(x => dot(ctx, r, x, 0, 3.5, YELLOW));
+      [[22, 7], [48, 4], [70, 8], [86, 2]].forEach(q => dot(ctx, r, q[0], q[1], 2.6, '#c9a66b')); }); };
+  R.boite_a_musique = (ctx, r) => { shadow(ctx, r, 70);
+    K.shape(ctx, r, [[42, 52], [150, 40], [158, 96], [50, 104]], DARK, 4.5); K.shape(ctx, r, [[54, 60], [142, 50], [148, 90], [60, 96]], '#d7c7a1', 3);   // le couvercle ouvert, son miroir
+    K.shape(ctx, r, [[36, 112], [164, 112], [160, 172], [40, 172]], RED, 5); K.shape(ctx, r, [[30, 104], [170, 104], [166, 118], [34, 118]], RED, 4.5);
+    K.line(ctx, r, [[60, 144], [140, 144]], 3, YELLOW, 0.3); K.blob(ctx, r, 100, 144, 6, 6, YELLOW, 2.5);
+    K.shape(ctx, r, [[96, 104], [104, 104], [102, 88], [98, 88]], YELLOW, 2.5); K.blob(ctx, r, 100, 86, 6, 3, YELLOW, 2.5);   // le socle vide
+    K.line(ctx, r, [[164, 138], [180, 138], [180, 122]], 4, INK, 0.2); K.blob(ctx, r, 180, 118, 5, 5, YELLOW, 2.5);
+    [[64, 28, 1], [132, 20, 0.8]].forEach(q => at(ctx, q[0], q[1], 0, q[2], () => { K.blob(ctx, r, 0, 0, 6, 4.5, INK, 0); K.line(ctx, r, [[5, 0], [5, -20], [14, -16]], 2.8, INK, 0.1); })); };
+  R.testament = (ctx, r) => { shadow(ctx, r, 66);
+    K.shape(ctx, r, [[42, 50], [152, 40], [160, 162], [50, 170]], '#f1e7cf', 5);
+    K.line(ctx, r, [[47, 110], [156, 102]], 2.5, INK, 0.3); K.line(ctx, r, [[98, 46], [104, 166]], 2, INK, 0.2);
+    for (let i = 0; i < 4; i++) K.line(ctx, r, [[60, 62 + i * 10], [130 - (i % 2) * 18, 58 + i * 10]], 2, INK, 0.3);
+    ctx.save(); ctx.globalAlpha = 0.35; K.blob(ctx, r, 120, 140, 26, 9, '#8d8790', 0); ctx.restore();   // la signature gommée
+    K.line(ctx, r, [[96, 120], [100, 178]], 6, RED, 0.3); K.line(ctx, r, [[104, 120], [114, 176]], 6, RED, 0.3);
+    K.blob(ctx, r, 100, 118, 18, 17, DARK, 4.5); K.blob(ctx, r, 100, 118, 9, 8, RED, 0); };
+
   window.relicNames = Object.keys(R);
   window.drawRelic = function (ctx, id, seed) { const fn = R[id]; if (!fn) return false; ctx.save(); ctx.lineJoin = 'round'; fn(ctx, K.rnd(seed || (17 + id.length * 31))); ctx.restore(); return true; };
 })();

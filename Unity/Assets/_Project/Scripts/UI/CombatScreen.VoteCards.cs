@@ -11,8 +11,8 @@ using FK = Deck.Rules.Flow.IntentKind;
 namespace Deck.UI
 {
     /// <summary>
-    /// Votes qui nomment un joueur (tribunal, événements « désigne ») : les cartes des héros en rang, la déposition de chacun retournée
-    /// dessous ; on vote en cliquant une carte, un petit bulletin plié s'y pose (et change de carte à un nouveau clic tant que le vote
+    /// Votes qui nomment un joueur (tribunal, événements « désigne ») : les cartes des héros en rang ;
+    /// on vote en cliquant une carte, un petit bulletin plié s'y pose (et change de carte à un nouveau clic tant que le vote
     /// est ouvert) ; « fiche blanche » : une fente dessinée à droite où le bulletin se glisse. Ma propre carte n'est pas cliquable.
     /// Maquette : ArtDirection/ecrans-hotel-vote/maquette_tribunal.png.
     /// </summary>
@@ -52,7 +52,7 @@ namespace Deck.UI
         /// voters(joueur) : vote à main levée, les signes de ceux qui l'ont nommé (null : vote secret).
         /// </summary>
         private void VoteCards(F.FlowView f, int me, string key, Func<int, bool> allowed, int myVote, Action<int> vote,
-                               bool depositions, string blankTitle, string blankSub, Func<int, List<string>> voters, bool blank = true, float walkAt = -1f)
+                               string blankTitle, string blankSub, Func<int, List<string>> voters, bool blank = true, float walkAt = -1f)
         {
             if (key != _ballotKey) { _ballotKey = key; _ballotShownFor = -2; _ballotAnimAt = -10f; _previewVote = -2; }
             if (_votePreview) { myVote = _previewVote; vote = p => { _previewVote = p; Redraw(); }; }
@@ -100,21 +100,10 @@ namespace Deck.UI
                         Place(sg.rectTransform, cx + (k - (vs.Count - 1) * 0.5f) * 40f, VoteCardY - VoteCardH * 0.5f - 30f, 36, 36);
                     }
                 }
-                if (depositions) DepositionUnder(f, s.player, cx, i);
             }
             // blank faux : un vote où il faut nommer quelqu'un (le Chef, un Atout du Conseil), pas de fente
             if (blank) DrawBlankSlot(blankTitle, blankSub, myVote == -1, () => vote(-1));
             DrawBallot(f, blank || myVote >= 0 ? myVote : -2);
-        }
-
-        /// <summary>La déposition d'un joueur, retournée sous sa carte (rien s'il n'y en a pas).</summary>
-        private void DepositionUnder(F.FlowView f, int player, float cx, int i)
-        {
-            F.DepositionV d = f.tribunal?.depositions?.FirstOrDefault(x => x.player == player);
-            if (d == null) return;
-            float tilt = i % 2 == 0 ? -1.2f : 1.4f;
-            if (d.nothing) Ticket(_phase, "rien à déclarer", "", "", cx, 850, 236, 70, tilt, null);
-            else Ticket(_phase, d.fiche.title, d.fiche.text, "", cx, 880, 244, 150, tilt, null);
         }
 
         /// <summary>La fente de la fiche blanche : une porte de papier grise, une fente à l'encre, le mot dessous.</summary>
@@ -202,7 +191,9 @@ namespace Deck.UI
             BallotLine(tr.votedCount, f.playerCount, 286f);
             var cand = tr.candidates.ToDictionary(o => o.index, o => o.allowed);
             VoteCards(f, me, "tribunal", p => cand.TryGetValue(p, out bool a) && a, tr.myVote, p => PlayFlow(FK.Accuse, p),
-                true, "Fiche blanche", "tu n'accuses personne", null, true, room ? ArrivedAt(F.FlowPhase.Tribunal.ToString()) : -1f);
+                "Fiche blanche", "tu n'accuses personne", null, true, room ? ArrivedAt(F.FlowPhase.Tribunal.ToString()) : -1f);
+            // sous les cartes : ce que valent les pistes (écrit avant sur l'écran des dépositions, retiré le 22 décembre)
+            if (F.FlowOptions.GrandMap().Doubt && f.clues) Ticket(_phase, "Toujours deux suspects", F.ArcanaGame.DoubtLine, "", 1030f, 890f, 520f, 116f, -0.6f, null);
             DebugClueScreen = "tribunal_vote";
         }
 
@@ -216,6 +207,38 @@ namespace Deck.UI
                 Image b = Img(_phase, i < voted ? "bulletin_petit_pose" : "bulletin_petit_attente", "Bulletin");
                 Place(b.rectTransform, 1075 + i * 30f, y, 26, 19);
             }
+        }
+
+        /// <summary>
+        /// Sous le titre d'un vote qui désigne quelqu'un : le récit en gris et en italique, un petit filet rouge, puis la règle bien droite. Les deux
+        /// se suivaient dans le même pavé en italique (Loïc, 21 décembre : « tous les textes c'est tout collé, tout serré »).
+        /// </summary>
+        private void DesignateText(string story, string rule, float room)
+        {
+            const float x = 524f, w = 872f, top = 158f, gap = 13f;
+            bool both = !string.IsNullOrEmpty(story) && !string.IsNullOrEmpty(rule);
+            TextMeshProUGUI Line(string s, bool italic)
+            {
+                TextMeshProUGUI t = Txt(_phase, KeepTogether(s), 22, italic ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.Top);
+                if (italic) t.fontStyle = FontStyles.Italic;
+                t.textWrappingMode = TextWrappingModes.Normal;
+                return t;
+            }
+            TextMeshProUGUI a = string.IsNullOrEmpty(story) ? null : Line(story, true), b = string.IsNullOrEmpty(rule) ? null : Line(rule, false);
+            float ha = 0f, hb = 0f;
+            for (int size = 22; size >= 14; size--)
+            {
+                if (a != null) { a.fontSize = size - 2; ha = a.GetPreferredValues(a.text, w, 0f).y; }
+                if (b != null) { b.fontSize = size; hb = b.GetPreferredValues(b.text, w, 0f).y; }
+                if (ha + hb + (both ? gap : 0f) <= room) break;
+            }
+            if (a != null) PlaceTL(a.rectTransform, x, top, w, ha + 4f);
+            if (both)
+            {
+                Image line = Img(_phase, "__aucun", "Filet"); line.sprite = null; line.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.7f);
+                Place(line.rectTransform, 960f, top + ha + gap * 0.5f, 64f, 3f);
+            }
+            if (b != null) PlaceTL(b.rectTransform, x, top + ha + (both ? gap : 0f), w, hb + 4f);
         }
 
         /// <summary>Événement qui désigne un joueur : la carte de l'événement en petit à gauche, puis le même rang de cartes que le tribunal.</summary>
@@ -233,9 +256,9 @@ namespace Deck.UI
             // le ruban « vocal ouvert » : au milieu, entre les noms sous les cartes (y 766) et la ligne du bas (y 947) ;
             // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
             if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 842f);
-            string body = text + (string.IsNullOrEmpty(rule) ? "" : " " + rule) + (string.IsNullOrEmpty(e.rules) ? "" : " " + e.rules);
             // dans un lieu, l'enseigne descend jusqu'à y 336 : la phrase a deux lignes de plus et le compte des bulletins s'écrit dans son bas
-            ClueTitle(_phase, e.title, body, "", "", scene ? 128f : 86f);
+            ClueTitle(_phase, e.title, "", "", "");
+            DesignateText(text, string.Join(" ", new[] { rule, e.rules }.Where(x => !string.IsNullOrEmpty(x))), scene ? 134f : 92f);
             SpoilButton(_phase, e);
             BallotLine(e.votedCount, f.playerCount, scene ? 308f : 286f);
             var opts = e.options.Where(o => o.index >= 0).ToDictionary(o => o.index, o => o.allowed);
@@ -245,7 +268,7 @@ namespace Deck.UI
             // La Cène : son pain va forcément à quelqu'un, pas de carte « Personne »
             bool cene = e.id == "cene";
             VoteCards(f, me, "evt|" + e.id + "|" + e.title, p => opts.TryGetValue(p, out bool a) && a, e.myVote < 0 && e.myVote != -2 ? -1 : e.myVote,
-                p => PlayFlow(FK.VoteEvent, p == -1 && none != null ? none.index : p), false,
+                p => PlayFlow(FK.VoteEvent, p == -1 && none != null ? none.index : p),
                 none != null ? none.label : "Personne", "tu ne nommes personne", voters, !cene,
                 page ? ArrivedAt(F.FlowPhase.Event + "/" + e.id + "|" + e.title) : -1f);
             if (e.canExtra && !e.extraCast)

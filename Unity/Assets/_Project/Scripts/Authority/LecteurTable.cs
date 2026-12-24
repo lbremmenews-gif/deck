@@ -602,12 +602,6 @@ namespace Deck.Authority
                 new Line { id = "veillee_2", four = false, text = "Tout le monde dort. Enfin, tout le monde est couché. Ce n'est pas la même chose, et la Taupe le sait." },
                 new Line { id = "veillee_3", four = false, text = "Une question gratuite. Les suivantes se paient. La vérité a toujours eu un tarif, ici." },
             } },
-            new Trigger { id = "depositions", priority = 2, chance = 100, lines = new[]
-            {
-                new Line { id = "depositions_1", four = false, text = "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout." },
-                new Line { id = "depositions_2", four = false, text = "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe." },
-                new Line { id = "depositions_3", four = false, text = "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice." },
-            } },
             new Trigger { id = "conseil", priority = 2, chance = 100, lines = new[]
             {
                 new Line { id = "conseil_1", four = false, text = "Le gardien est tombé. Asseyez-vous dessus : il ne dira plus rien. Vous, si. C'est le Conseil." },
@@ -881,6 +875,11 @@ namespace Deck.Authority
             {
                 new Line { id = "cene_bonne_1", four = false, text = "Tous les pains étaient bons. C'est presque décevant." },
                 new Line { id = "cene_bonne_2", four = false, text = "Personne n'a rien glissé dans la mie. Cette fois. Notez la date." },
+            } },
+            new Trigger { id = "taupe_explique", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "taupe_explique_1", four = false, text = "La Taupe creuse, la Taupe trouve. Mais quelqu'un passe parfois derrière elle." },
+                new Line { id = "taupe_explique_2", four = false, text = "Une piste, c'est un bout de papier. N'importe qui sait écrire sur un bout de papier." },
             } },
             new Trigger { id = "chef_explique", priority = 3, chance = 100, lines = new[]
             {

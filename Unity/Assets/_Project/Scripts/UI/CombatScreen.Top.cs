@@ -49,7 +49,7 @@ namespace Deck.UI
             // Avec les trois yeux de Melchisédech (refonte du possédé, 13 décembre), il n'y a plus de Dîme : le même cadre montre les trois yeux.
             TipOn(dime.rectTransform, () =>
             {
-                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + (Flow.doorMoveLeft ? " Il peut encore déplacer la Porte, une fois dans la partie." : " Il a déjà déplacé la Porte : plus jamais de la partie.") } };
+                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + (Flow.doorMoveLeft ? " Il peut encore déplacer la Porte, une seule fois." : " Il a déjà déplacé la Porte. Un nouveau possédé pourra le refaire.") } };
                 KW k = Glossary.Get("dime"); return k != null ? new List<KW> { k } : new List<KW>();
             }, false);
             Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
@@ -184,6 +184,9 @@ namespace Deck.UI
             if (s != null) _signImg.sprite = s;
         }
 
+        /// <summary>Pour le test : l'Éveil écrit dans la barre du haut (« ÉVEIL +45 % »), vide hors de la grande carte.</summary>
+        public string DebugTopAwake = "";
+
         /// <summary>Pour le test : la vie écrite dans la barre du haut au dernier dessin.</summary>
         public int DebugTopHp = -1;
 
@@ -222,7 +225,9 @@ namespace Deck.UI
             _stepPicto.enabled = here != null;
             if (here != null) _stepPicto.sprite = _art != null ? _art.Ui(NodePicto(here.kind)) : null;
             _stepT.text = here != null ? here.column.ToString() : "";
-            _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  " + Caps(f.chapterName) : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
+            // l'Éveil des anges (Loïc, 20 décembre) : aussi en haut, pour le voir en combat ; juste après le pas, pour qu'il ne soit jamais coupé
+            DebugTopAwake = f.grid != null && f.grid.on ? "ÉVEIL +" + f.grid.awake + " %" : "";
+            _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>  ·  " + Caps(f.chapterName) : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
             _deckCountT.text = f.deck.Count.ToString();
             float relicsLeft = DrawMyRelics(v);
             // la boîte du titre garde son bord gauche (790) et s'arrête avant les reliques : avec beaucoup de reliques, « PAS 0 · SALEM » passait dessous
@@ -235,20 +240,20 @@ namespace Deck.UI
         private string _eyesTopSig = "";
 
         private const string EyesTopText = "Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, "
-            + "l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour toujours.";
+            + "l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.";
 
         /// <summary>Pour le test : les yeux dessinés dans la barre du haut (« ouvert », « ferme », « perdu », dans l'ordre), vide sans les yeux.</summary>
         public string DebugTopEyes = "";
 
         /// <summary>
         /// Barre du haut, avec les trois yeux : à la place de la jauge de la Dîme, un petit rond par œil. Œil ouvert : il peut encore servir à cet étage ;
-        /// paupière fermée : déjà ouvert, il revient à l'étage suivant ; paupière cousue : perdu pour toujours. Au survol, son nom et ce qu'il fait.
+        /// paupière fermée : déjà ouvert, il revient à l'étage suivant ; paupière cousue : au combat final seulement, il lui manque. Au survol, son nom et ce qu'il fait.
         /// </summary>
         private void DrawTopEyes(F.FlowView f)
         {
             if (_eyesTop == null) return;
             var sb = new StringBuilder();
-            if (f.eyesOn) { foreach (F.EyeV e in f.eyes) sb.Append(e.id).Append(e.used ? 'u' : '-').Append(e.lost ? 'l' : '-'); sb.Append(f.doorMoveLeft ? 'P' : 'p'); }
+            if (f.eyesOn) { foreach (F.EyeV e in f.eyes) sb.Append(e.id).Append(e.used ? 'u' : '-').Append(e.lost ? 'l' : e.noFinal ? 'n' : '-'); sb.Append(f.doorMoveLeft ? 'P' : 'p'); }
             string sig = sb.ToString();
             if (sig == _eyesTopSig) return;
             _eyesTopSig = sig;
@@ -262,9 +267,10 @@ namespace Deck.UI
                     drawn.Add(st);
                     Image im = Img(_eyesTop, "oeil_barre_" + st, e.name);
                     Place(im.rectTransform, 420f + i * 54f, 32f, 46f, 46f);
-                    string state = e.lost ? "Perdu pour toujours : le possédé a été démasqué."
+                    string state = e.lost ? "Cet œil est perdu, car le possédé a été démasqué."
                         : e.used ? "Déjà ouvert à cet étage. Il se rouvre à l'étage suivant."
                         : "Pas encore ouvert à cet étage.";
+                    if (e.noFinal && !e.lost) state += " Melchisédech ne l'aura pas au combat final.";
                     TipOnText(im.rectTransform, e.name, state + " " + e.text);
                 }
             DebugTopEyes = string.Join(",", drawn);
@@ -277,9 +283,9 @@ namespace Deck.UI
                 if (door.sprite != null)
                 {
                     Place(door.rectTransform, 596f, 32f, 42f, 42f);
-                    TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une fois dans la partie. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
+                    TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une seule fois. " : "Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. ")
                         + "Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. "
-                        + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
+                        + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
                     DebugTopDoor = left ? "encore" : "fait";
                 }
                 else door.gameObject.SetActive(false);
@@ -362,7 +368,7 @@ namespace Deck.UI
             // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
             if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair))
             {
-                if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _othersSig = "grille"; }
+                if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _otherRows.Clear(); _othersSig = "grille"; }
                 return;
             }
             var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive, int en, F.SeatV seat)>();
@@ -403,11 +409,13 @@ namespace Deck.UI
             _othersSig = sig;
             UiKit.Clear(_others);
             _otherLife.Clear();
+            _otherRows.Clear();
             OthersVeil(rows.Select(q => (q.hand, q.en, q.seat)).ToList());
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
                 float y = 100f + i * (rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0) ? 66f : 50f);
+                _otherRows.Add((r.seat.player, new Rect(8f, y - 24f, 372f, 48f))); // une fiole peut se tendre à sa ligne (CombatScreen.FioleArrow.cs)
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);

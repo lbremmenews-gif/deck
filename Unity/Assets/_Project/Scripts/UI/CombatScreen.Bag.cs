@@ -29,7 +29,7 @@ namespace Deck.UI
             // la bagagerie du Carole : un mur clair en haut, la moquette, une valise ouverte sous chaque bagage (CombatScreen.Toys.cs, lieux.js bagagerie)
             bool room = SceneBack(_phase, "bagagerie");
             if (room) BagToys();
-            ClueTitle(_phase, "Le Bagage", "Chacun prend un bagage : le début de ton deck.", "", "");
+            ClueTitle(_phase, "Le Bagage", "Prends un bagage : c'est le début de ton deck.", "", "");
             DrawFlowPastilles(v, f, room); // dans la bagagerie, les noms des joueurs s'empilent à droite : en ligne, ils passaient sur l'avis du titre
             DebugBags = 0; DebugBagCards = 0; DebugBagTaken = "";
             if (bag.mine >= 0)
@@ -45,7 +45,7 @@ namespace Deck.UI
                 }
                 TextMeshProUGUI w = Txt(_phase, "Tu as pris « " + DebugBagTaken + " ».", 30, UiKit.Ink, true);
                 Place(w.rectTransform, 960, 520, 1400, 50);
-                TextMeshProUGUI w2 = Txt(_phase, "En attente des autres…", 24, UiKit.Ink, false);
+                TextMeshProUGUI w2 = Txt(_phase, WaitFor(f), 24, UiKit.Ink, false);
                 w2.fontStyle = FontStyles.Italic;
                 Place(w2.rectTransform, 960, 580, 1200, 40);
                 WaitDots.On(w2, _art != null ? _art.Ui("sablier") : null);

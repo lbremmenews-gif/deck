@@ -34,10 +34,19 @@ namespace Deck.UI
         // au-dessus d'elle (y 168 à 196), les étages dessous (y 982 à 1016).
         private const float GridX0 = 80f, GridY0 = 212f, GridCell = 88f;
         private const float GridRx = 950f, GridRw = 930f;
-        /// <summary>Le côté du plateau à l'écran : la carte fait 5, 7 ou 9 cases de côté selon l'étage, les cases grandissent pour le remplir.</summary>
+        /// <summary>Le côté de la place du plateau à l'écran : les cases grandissent pour la remplir. Une carte qui n'est pas carrée (le 2e et le 3e étage
+        /// depuis le 22 décembre) la remplit dans sa plus grande dimension et s'y centre dans l'autre.</summary>
         private const float GridSide = 742f;
         public const float DebugGridSide = GridSide;
+        /// <summary>Les lignes de la carte (une vue d'avant le 22 décembre n'en dit rien : la carte est carrée).</summary>
+        public static int GridRows(F.GridV g) => g.rows > 0 ? g.rows : Mathf.Max(1, g.n);
+        /// <summary>La plus grande des deux dimensions de la carte : c'est elle qui donne la taille d'une case.</summary>
+        public static int GridSpan(F.GridV g) => Mathf.Max(1, Mathf.Max(g.n, GridRows(g)));
+        /// <summary>Le coin haut gauche des cases, dans une place carrée posée en (x0, y0) : la carte y est centrée.</summary>
+        private static Vector2 GridOrigin(F.GridV g, float x0, float y0, float cell) =>
+            new Vector2(x0 + (GridSpan(g) - Mathf.Max(1, g.n)) * cell * 0.5f, y0 + (GridSpan(g) - GridRows(g)) * cell * 0.5f);
         private float _gridCellNow = GridCell;
+        private Vector2 _gridOriginNow = new Vector2(GridX0, GridY0);
         /// <summary>Pour le test : le côté d'une case du plateau de l'écran de la carte, en ce moment.</summary>
         public float DebugGridCell => _gridCellNow;
         /// <summary>Pour le test : le mot « cases sombres : toi seul les vois » est posé (vue du possédé seulement).</summary>
@@ -158,32 +167,32 @@ namespace Deck.UI
             if (floors)
                 switch (k)
                 {
-                    case 7: return "On s'y soigne : presque le seul endroit où regagner de la vie. On y améliore et retire aussi des cartes.";
-                    case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.";
+                    case 7: return "On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.";
+                    case 8: return "Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.";
                     case 14: return g.floor < g.floors - 1 ? "La Porte de l'étage, gardée par un sous-boss." : "La dernière Porte : Melchisédech et le combat final.";
-                    case 0: return (g.seesAround ? "Face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. " : "Face cachée. Seul le Chef voit les cases autour. ") + GridFarSight();
+                    case 0: return (g.seesAround ? "Case face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. " : "Case face cachée. Seul le Chef voit les cases autour. ") + GridFarSight();
                 }
             switch (k)
             {
                 case 1: return "La table est partie d'ici.";
-                case 2: return "Des anges. Après la victoire, chacun choisit un paquet de cartes.";
+                case 2: return "Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.";
                 case 3: return "Un combat plus dur, mieux payé.";
                 case 4: return "Une rencontre et un choix à voter. Parfois autre chose.";
                 case 5: return "Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.";
-                case 6: return "Un coffre : une relique.";
+                case 6: return "Un coffre qui contient une relique.";
                 case 7: return "On s'y repose, on y améliore ou on y retire des cartes.";
-                case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte.";
+                case 8: return "Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.";
                 case 9: return "Un événement rare, qu'on ne trouve qu'ici.";
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance : vraie une fois sur deux.";
+                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
-                case 18: return "Le Conclave : on y revote pour le Chef de l'étage. À égalité, il reste.";
-                case 19: return "La Fête foraine du Diable : cinq mini-jeux, des dents à gagner et à échanger. Loin : chaque pas rend les anges plus forts.";
-                case 17: return "Le Trésor : " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée chacun, une relique pour la table. Mais chaque pas rend les anges plus forts.";
+                case 18: return "Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.";
+                case 19: return "La Fête foraine du Diable : des mini-jeux, et des dents à gagner puis à échanger. Elle est loin : chaque pas rend les anges plus forts.";
+                case 17: return "Le Trésor : chacun y gagne " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée, et la table une relique. Mais chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -247,7 +256,7 @@ namespace Deck.UI
         {
             F.GridV g = f.grid;
             var sb = new StringBuilder();
-            sb.Append(g.floor).Append('/').Append(g.n).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append(g.announceWaiting ? 'a' : '-').Append(g.conclave ? 'C' : '-').Append('|');
+            sb.Append(g.floor).Append('/').Append(g.n).Append('x').Append(g.rows).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append(g.announceWaiting ? 'a' : '-').Append(g.conclave ? 'C' : '-').Append('|');
             sb.Append(g.x).Append(',').Append(g.y).Append('|').Append(g.steps).Append('|').Append(g.chief).Append('|').Append(g.since).Append('|').Append(g.doorMoves)
               .Append('|').Append(g.lantern).Append('|').Append(g.placeId).Append('|').Append(g.title).Append('|').Append(g.acked).Append('|').Append(g.dime).Append(g.fog)
               .Append('|').Append(g.outgoing).Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
@@ -311,9 +320,8 @@ namespace Deck.UI
 
             // À gauche : le nom de l'étage, où en est la marche, puis le plateau.
             bool floors = g.floors > 1;
-            int gn = Mathf.Max(1, g.n);
-            float cell = GridSide / gn;
-            _gridCellNow = cell;
+            float cell = GridSide / GridSpan(g);
+            _gridCellNow = cell; _gridOriginNow = GridOrigin(g, GridX0, GridY0, cell);
             string place = floors && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
             TextMeshProUGUI head = Txt(_phase, place, 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
             head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 34;
@@ -354,6 +362,7 @@ namespace Deck.UI
             if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 28f, GridSide);
             else GridLegend(_phase, GridX0, GridY0 + GridSide + 38f, GridSide);
             FeltPen(_phase, f, GridX0 + 40f, GridY0 - 32f); // couché au-dessus du plateau, à gauche des empreintes (elles commencent à x 375 au plus tôt)
+            if (DebugGridPips == 0) GridAwake(_phase, g, GridY0 - 30f); else DebugGridAwake = "";   // la Nuit forcée par un essai garde ses empreintes
 
             // À droite : ce qu'il faut faire maintenant. Le titre s'écrit dans l'écriture gothique des cartes, comme au tribunal et au Conseil
             // (plain : le même en minuscules ; title, en capitales, reste ce que lisent les tests). subTip : la règle entière, au survol de la ligne.
@@ -366,7 +375,7 @@ namespace Deck.UI
                     // l'anneau de commandement du Diable (fête foraine) : allumé, son porteur choisit seul, sans vote
                     if (g.ringHolder >= 0 && g.ringLeft > 0)
                     {
-                        sub = g.ringHolder == me ? "Ton anneau commande : clique une direction, la table part tout de suite. Plus de vote, encore " + g.ringLeft + " fois."
+                        sub = g.ringHolder == me ? "Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore " + g.ringLeft + " fois."
                             : "L'anneau du Diable commande : " + SeatName(g.ringHolder) + " choisit seul la direction, encore " + g.ringLeft + " fois. Dites-lui ce que vous en pensez.";
                         break;
                     }
@@ -375,8 +384,8 @@ namespace Deck.UI
                         sub = g.chief == me ? "Tu tranches seul : clique une direction."
                             : g.seesAround ? "Le Chef choisit seul la direction. Pousse-le où tu veux, sans te trahir."
                             : "Le Chef choisit seul la direction. Son chiffre peut se contester.";
-                        subTip = "Le Chef choisit seul où va la table. Trop lent (" + F.ArcanaGame.RouteSeconds + " s après son annonce), la table élit un autre Chef."
-                            + (g.contestOn ? " « Je conteste ! », une fois par étage : la boule s'affiche pour tous. Menteur, le Chef tombe ; sinon, celui qui conteste perd " + g.contestHurt + " PV." : "");
+                        subTip = "Le Chef choisit seul où va la table. S'il est trop lent (" + F.ArcanaGame.RouteSeconds + " s après son annonce), la table élit un autre Chef."
+                            + (g.contestOn ? " « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd " + g.contestHurt + " PV." : "");
                         break;
                     }
                     // aux étages, seul le Chef voit les cases autour (décision de Loïc du 9 décembre) : chacun lit ce que ça change pour lui
@@ -396,7 +405,7 @@ namespace Deck.UI
                     }
                     title = "QUI SERA CHEF ?"; plain = "Qui sera Chef ?";
                     // Loïc, 13 décembre : « c'est vraiment laid, rends ça beau » ; une ligne courte, la règle entière au survol
-                    sub = g.chiefPerFloor ? "Chef pour tout l'étage, jusqu'à la Porte. Lui seul verra les cases autour. Vote secret."
+                    sub = g.chiefPerFloor ? "Il sera Chef pour tout l'étage, jusqu'à la Porte. Lui seul verra les cases autour. Vote secret."
                         : floors ? "Lui seul lira la boule et verra les cases autour. Vote secret." : "Lui seul lira la boule de voyance. Vote secret.";
                     subTip = g.chiefPerFloor ? string.Join(" ", F.ArcanaGame.ChiefRules) + " On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret."
                         : "Le Chef lit seul la boule : le nombre de pas jusqu'à la Porte" + (floors ? ". Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Vote secret.";
@@ -440,6 +449,7 @@ namespace Deck.UI
             bool electCards = phase == F.FlowPhase.Election && GridElectStage;
             // l'avis « Le Chef de l'étage » (13 décembre au soir) prend toute la page de droite : quatre lignes à lire avant la première élection
             bool chiefInfo = phase == F.FlowPhase.MapInfo && GridChiefInfo(g);
+            chiefInfo |= phase == F.FlowPhase.MapInfo && GridMoleInfo(g);   // l'avis de la Taupe, au tout début : la page entière aussi
             if (electCards || chiefInfo) GridCrownTrack(g); else GridSeats(f, g, me);
             switch (phase)
             {
@@ -661,8 +671,8 @@ namespace Deck.UI
             PlaceTL(l1.rectTransform, 1270f, 318f, 600f, 30f);
             TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(l2.rectTransform, 1270f, 354f, 600f, 28f);
-            // on ne peut pas être plus loin que d'un coin à l'autre : 8 pas sur une carte de 5, 12 sur une de 7
-            int max = Mathf.Clamp(2 * (Mathf.Max(2, g.n) - 1), 4, 16);
+            // on ne peut pas être plus loin que d'un coin à l'autre : 12 pas sur une carte de 7 sur 7, 9 sur une de 6 sur 5
+            int max = Mathf.Clamp(g.n + GridRows(g) - 2, 4, 16);
             for (int k = 1; k <= max; k++)
             {
                 int say = k;
@@ -945,6 +955,40 @@ namespace Deck.UI
         /// <summary>L'avis « Le Chef de l'étage » (ArcanaGame.ChiefRules), lu par toute la table avant la toute première élection.</summary>
         private static bool GridChiefInfo(F.GridV g) => g.title == "Le Chef de l'étage" && g.lines.Count == F.ArcanaGame.ChiefRules.Length;
 
+        /// <summary>L'avis « Les pistes de la Taupe » (ArcanaGame.MoleRules), le tout premier de la partie.</summary>
+        private static bool GridMoleInfo(F.GridV g) => g.title == F.ArcanaGame.MoleTitle;
+
+        /// <summary>Pour le test : lignes dessinées de l'avis de la Taupe (0 sinon) et la plus petite taille de texte qu'il a prise.</summary>
+        public int DebugMoleInfoRows;
+        public float DebugMoleInfoSize;
+
+        /// <summary>
+        /// L'avis « Les pistes de la Taupe » (Loïc, 22 décembre : « préciser au début que le traître peut donner de fausses pistes »). La carte de la
+        /// Taupe à gauche, trois lignes à droite ; celle du possédé qui échange la piste est en rouge et en gras. CONTINUER dessous.
+        /// </summary>
+        private void GridMoleInfoZone(F.FlowView f, F.GridV g)
+        {
+            const float top = 196f, step = 130f, cardW = 210f, cardH = 328f;
+            BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, GridRx + 124f, top + 184f, cardW, cardH, -2f);
+            float tx = GridRx + 262f, tw = GridRw - 282f;
+            DebugMoleInfoRows = 0; DebugMoleInfoSize = 99f;
+            for (int i = 0; i < g.lines.Count && i < 3; i++)
+            {
+                bool warn = i == 1;
+                TextMeshProUGUI t = Txt(_phase, warn ? "<b>" + g.lines[i] + "</b>" : g.lines[i], 25, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                t.textWrappingMode = TextWrappingModes.Normal;
+                t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 25;
+                t.lineSpacing = 2f;
+                PlaceTL(t.rectTransform, tx, top + i * step, tw, step - 14f);
+                t.ForceMeshUpdate();
+                DebugMoleInfoSize = Mathf.Min(DebugMoleInfoSize, t.fontSize);
+                DebugMoleInfoRows++;
+            }
+            if (g.acked) { WaitLine(_phase, WaitFor(f), 612f, 1415f, 900f); return; }
+            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
+            DebugTarget("grid:ack", b.targetGraphic);
+        }
+
         /// <summary>Pour le test : l'avis du Chef de l'étage est dessiné en quatre lignes (0 sinon) ; la plus petite taille de texte qu'il a prise.</summary>
         public int DebugChiefInfoRows;
         public float DebugChiefInfoSize;
@@ -955,7 +999,7 @@ namespace Deck.UI
         /// numérotées sur la page de droite, chacune avec son dessin (la couronne, la boule, l'œil du possédé, la chapelle du Conclave), la première
         /// phrase en gras ; la troisième (le possédé peut mentir) en rouge. CONTINUER dessous, au-dessus de « Ce qui a été dit sur la Porte » (y 658).
         /// </summary>
-        private void GridChiefInfoZone(F.GridV g)
+        private void GridChiefInfoZone(F.FlowView f, F.GridV g)
         {
             string[] icons = { "picto_couronne", "picto_boule", "picto_oeil", "case_conclave" };
             // 19 décembre : plus de Conclave ; la quatrième ligne parle de Napoléon, qui vend la place pour toute la partie : son bicorne
@@ -983,15 +1027,16 @@ namespace Deck.UI
                 DebugChiefInfoSize = Mathf.Min(DebugChiefInfoSize, t.fontSize);
                 DebugChiefInfoRows++;
             }
-            if (g.acked) { WaitLine(_phase, "En attente des autres…", 612f, 1415f, 900f); return; }
+            if (g.acked) { WaitLine(_phase, WaitFor(f), 612f, 1415f, 900f); return; }
             Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
         }
 
         private void GridInfoZone(F.FlowView f, F.GridV g, int me)
         {
-            DebugChiefInfoRows = 0;
-            if (GridChiefInfo(g)) { GridChiefInfoZone(g); return; }
+            DebugChiefInfoRows = 0; DebugMoleInfoRows = 0;
+            if (GridMoleInfo(g)) { GridMoleInfoZone(f, g); return; }
+            if (GridChiefInfo(g)) { GridChiefInfoZone(f, g); return; }
             // Le faux Christ cosmique a sa carte (une caricature dessinée, sans nom ni photo) : elle se pose à gauche du texte.
             float tx = GridRx, tw = GridRw - 30f;
             F.GridCaseV here = g.cases.FirstOrDefault(c => c.x == g.x && c.y == g.y);
@@ -1017,7 +1062,7 @@ namespace Deck.UI
             t.lineSpacing = 4f;
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 24;
             PlaceTL(t.rectTransform, tx, 322f, tw, 210f);
-            if (g.acked) { WaitLine(_phase, "En attente des autres…", 590f, 1415f, 900f); return; }
+            if (g.acked) { WaitLine(_phase, WaitFor(f), 590f, 1415f, 900f); return; }
             Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 590f, 300f, 72f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
         }
@@ -1142,7 +1187,7 @@ namespace Deck.UI
                 if (!inkBottom)
                 {
                     // deux phrases courtes, une ligne chacune (les quatre lignes d'avant chargeaient le bas de l'écran)
-                    string felt = "Feutre : clic maintenu pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.";
+                    string felt = "Feutre : garde le clic enfoncé pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.";
                     TextMeshProUGUI hint = Txt(_phase, anySaid ? "Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n" + felt : felt, 17, CountGrey, false, TextAlignmentOptions.TopLeft);
                     hint.fontStyle = FontStyles.Italic;
                     hint.textWrappingMode = TextWrappingModes.Normal;
@@ -1160,7 +1205,7 @@ namespace Deck.UI
                 }
                 else if (g.sabLeft >= 0)
                 {
-                    string why = "Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti.";
+                    string why = "Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.";
                     if (inkBottom)
                     {
                         // une goutte de cire rouge par sabotage qui lui reste, un rond vide barré par sabotage parti (les mêmes pour tous)
@@ -1174,7 +1219,7 @@ namespace Deck.UI
                             Image drop = Img(_phase, k < g.sabLeft ? "sabot_reste" : "sabot_parti", k < g.sabLeft ? "Sabotage qui lui reste" : "Sabotage parti");
                             Place(drop.rectTransform, sx + k * 30f, 980f, 26f, 26f);
                         }
-                        TextMeshProUGUI left = Txt(_phase, g.sabLeft == 0 ? "plus aucun" : "encore " + g.sabLeft + " dans la partie", 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                        TextMeshProUGUI left = Txt(_phase, g.sabLeft == 0 ? "plus aucun" : "encore " + g.sabLeft, 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                         left.fontStyle = FontStyles.Italic;
                         left.textWrappingMode = TextWrappingModes.NoWrap;
                         PlaceTL(left.rectTransform, sx + total * 30f + 6f, 966f, 260f, 28f);
@@ -1244,7 +1289,7 @@ namespace Deck.UI
                 bool sabE = eyes && id >= F.ArcanaGame.SabEyesBase && id <= F.ArcanaGame.SabEyesBase + F.ArcanaGame.CoupBall;
                 int sabK = sabE ? id - F.ArcanaGame.SabEyesBase : id;
                 bool ball = (!eyes || sabE) && sabK == F.ArcanaGame.CoupBall;   // « Troubler la boule » : pas de case à montrer, il part d'un clic, deux fois par partie
-                // « Déplacer la Porte » (les trois yeux, 13 décembre au soir) : d'un clic aussi, une fois dans la partie
+                // « Déplacer la Porte » (les trois yeux, 13 décembre au soir) : d'un clic aussi, une fois par possédé
                 bool doorC = eyes && id == F.ArcanaGame.CoupDoor, direct = c.direct || ball;
                 bool eyeC = eyes && !sabE && !doorC;   // l'Œil qui piège
                 float bx = six ? cx0 + (i % 3) * cstep : cx0 + i * cstep, by = six ? (i < 3 ? 914f : 972f) : 960f;
@@ -1252,7 +1297,7 @@ namespace Deck.UI
                 // Deux lignes par bouton, à la même taille pour les quatre : le nom, puis où il en est (capture du 9 décembre : « · fait »
                 // au bout du nom rapetissait un bouton sur deux, et un sabotage impossible ici ressemblait à un sabotage déjà fait).
                 string state = c.used ? (eyeC ? "déjà ouvert" : "fait") : ball && g.fog ? "déjà troublée" : ball ? (c.left > 1 ? "encore " + c.left + " fois" : "encore 1 fois")
-                    : doorC ? (ok ? "une fois dans la partie" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
+                    : doorC ? (ok ? "une seule fois" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
                 string label = c.name + "\n<size=88%><i>" + state + "</i></size>";
                 Action act = !ok ? (Action)null : direct ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
                 Button b = KitButton(_phase, "bouton_sombre", label, bx, by, cw, bh, four ? 14f : 16f, UiKit.Cream, act);
@@ -1273,12 +1318,12 @@ namespace Deck.UI
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
                 if (doorC) DebugGridDoorButton = (c.used ? "fait" : ok ? "pret" : "reserve") + (whispered ? ",souffle" : "");
                 string why = doorC
-                    ? (c.used ? " Déjà fait : une seule fois dans la partie." : !ok ? " Seulement pendant le vote de direction." : " Gratuit, une seule fois dans la partie.")
+                    ? (c.used ? " Déjà fait : une seule fois." : !ok ? " Seulement pendant le vote de direction." : " C'est gratuit, une seule fois.")
                     : eyeC
-                    ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une fois par étage.")
+                    ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une fois par étage.")
                     : ball
-                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " Gratuit. Encore " + c.left + " fois dans cette partie.")
-                    : (c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une seule fois dans la partie.");
+                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois.")
+                    : (c.used ? " Tu l'as déjà fait." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois.");
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
@@ -1303,7 +1348,7 @@ namespace Deck.UI
         private void GridSabDrops(int left, float y, bool ink)
         {
             int total = Mathf.Max(left, 3 + F.ArcanaGame.BallSabotages);
-            string why = "En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti.";
+            string why = "En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.";
             TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
             sab.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(sab.rectTransform, GridRx, y, 250f, 28f);
@@ -1316,7 +1361,7 @@ namespace Deck.UI
                 if (!art) drop.color = k < left ? UiKit.Red : new Color(CountGrey.r, CountGrey.g, CountGrey.b, 0.45f);
                 Place(drop.rectTransform, sx + k * 30f, y + 14f, art ? 26f : 18f, art ? 26f : 18f);
             }
-            TextMeshProUGUI lt = Txt(_phase, left == 0 ? "plus aucun" : "encore " + left + " dans la partie", 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI lt = Txt(_phase, left == 0 ? "plus aucun" : "encore " + left, 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
             lt.fontStyle = FontStyles.Italic;
             lt.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(lt.rectTransform, sx + total * 30f + 6f, y, 260f, 28f);
@@ -1348,7 +1393,7 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Avec les yeux, au bas de la carte, pour toute la table : le possédé peut-il encore déplacer la Porte (une fois dans la partie) ?
+        /// Avec les yeux, au bas de la carte, pour toute la table : le possédé peut-il encore déplacer la Porte (une fois par possédé) ?
         /// Une petite porte entrouverte et la phrase en rouge ; une fois fait, la porte barrée et la phrase barrée.
         /// </summary>
         private void GridDoorLine(F.FlowView f, float y, float w)
@@ -1361,9 +1406,9 @@ namespace Deck.UI
             t.richText = true; t.textWrappingMode = TextWrappingModes.NoWrap;
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
             PlaceTL(t.rectTransform, GridRx + 38f, y, w - 38f, 28f);
-            TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
-                + "Une fois dans la partie, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. "
-                + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
+            TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. ")
+                + "Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. "
+                + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
             DebugGridDoorLine = left ? "encore" : "fait";
         }
 
@@ -1382,16 +1427,17 @@ namespace Deck.UI
         {
             F.GridV g = f.grid;
             int me = v.playerId;
-            int n = Mathf.Max(1, g.n);
+            int n = Mathf.Max(1, g.n), rows = GridRows(g);
+            Vector2 origin = GridOrigin(g, x0, y0, cell); x0 = origin.x; y0 = origin.y;
             // Le plateau de l'intro (Resources/Ui : plateau_feuille, case_tuile, pion_epingle ; Docs/maquette-vfx/livrekit.js) : une feuille crème
             // cernée d'encre, des cases aux coins ronds, sombres face cachée et crème une fois découvertes, l'épingle rouge là où est la table.
             // Sans ces images, l'ancien plateau à cases carrées reste.
             Sprite tile = _art != null ? _art.Ui("case_tuile") : null;
             bool intro = tile != null;
             float s = intro ? Mathf.Round(cell * 0.9f) : cell - 6f;
-            // la carte fait 5, 7 ou 9 cases de côté : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
+            // la case n'a pas la même taille à chaque étage : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
             float k = Mathf.Clamp(cell / 88f, 0.9f, 1.8f), kk = Mathf.Min(k, 1.5f);
-            _feltN = n;
+            _feltCols = n; _feltRows = rows;
             DebugGridCases = 0; DebugGridSeen = 0; DebugGridLit = 0; DebugGridTrail = 0; DebugGridMotifs = 0;
             // le motif de l'étage, très pâle, sur chaque case face cachée : l'échelle, l'étoile, la feuille, les vagues, le tampon, la coupe
             string motif = g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
@@ -1404,10 +1450,10 @@ namespace Deck.UI
             {
                 // l'image fait 800 de côté pour une feuille de 770 posée en (6, 6) ; la feuille dépasse les cases de 14
                 sheet.sprite = sheetArt;
-                float q = (n * cell + 28f) / 770f;
-                PlaceTL(sheet.rectTransform, x0 - 14f - 6f * q, y0 - 14f - 6f * q, 800f * q, 800f * q);
+                float qx = (n * cell + 28f) / 770f, qy = (rows * cell + 28f) / 770f;
+                PlaceTL(sheet.rectTransform, x0 - 14f - 6f * qx, y0 - 14f - 6f * qy, 800f * qx, 800f * qy);
             }
-            else PlaceTL(sheet.rectTransform, x0 - 6f, y0 - 6f, n * cell + 12f, n * cell + 12f);
+            else PlaceTL(sheet.rectTransform, x0 - 6f, y0 - 6f, n * cell + 12f, rows * cell + 12f);
 
             // 1. le fond de chaque case
             var backs = new Dictionary<int, Image>();
@@ -1529,7 +1575,7 @@ namespace Deck.UI
             // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas),
             //    et la feuille dessous aussi : un trait commencé entre deux cases ou sur le bord ne partait pas (Loïc, 13 décembre :
             //    « on ne peut dessiner sur la carte que si on commence à le faire depuis une case, entre ça bug »)
-            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values.Append(sheet));
+            FeltLayer(parent, x0, y0, cell, noHere ? null : backs.Values.Append(sheet));
             // 4. les directions : une flèche sur le bord de la case, et la case voisine se clique
             F.GridCoupV sab = vote ? GridCoupPicked(g) : null;
             if (sab != null)
@@ -1541,7 +1587,7 @@ namespace Deck.UI
                     int dd = d;
                     if (d < 0 || d > 3) continue;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
-                    if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
+                    if (tx < 0 || ty < 0 || tx >= n || ty >= rows || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
                     MakeClickable(target, () => { if (FeltJustDrew) return; _gridCoupPick = -1; PlayFlow(FK.Coup, sid, dd); });
                     DebugTarget("grid:sabcase" + d, target);
                     RectTransform ring = UiKit.Rect("Cible du sabotage", parent);
@@ -1555,7 +1601,7 @@ namespace Deck.UI
                 {
                     int dd = d;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
-                    if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
+                    if (tx < 0 || ty < 0 || tx >= n || ty >= rows || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
                     MakeClickable(target, () => { if (FeltJustDrew) return; PlayFlow(FK.MapMove, dd); });
                     DebugTarget("grid:case" + d, target);
                     float hx = x0 + (g.x + 0.5f) * cell, hy = y0 + (g.y + 0.5f) * cell;
@@ -1637,6 +1683,63 @@ namespace Deck.UI
             sun.raycastTarget = false;
             Place(sun.rectTransform, right - 18f, y, 36f, 36f);
         }
+        /// <summary>Pour le test : le chiffre écrit au bout de la jauge de l'Éveil (« +45 % »), vide sans jauge.</summary>
+        public string DebugGridAwake = "";
+        /// <summary>Les pas de toute la partie qui remplissent la jauge de l'Éveil jusqu'au bout (au-delà, elle reste pleine).</summary>
+        private const int AwakeFullSteps = 40;
+
+        /// <summary>
+        /// L'Éveil des anges, au-dessus du plateau, à droite du feutre (x 270 à 822 ; le feutre finit à x 248, le plateau commence à y 196).
+        /// Loïc, 20 décembre : « il faut que les monstres soient de plus en plus forts à force que les joueurs se déplacent, pour punir le
+        /// fait de ne pas trouver vite la porte ». Chaque pas de la partie fait monter la jauge et le « +N % » ; la bulle dit la règle.
+        /// Les empreintes de la Nuit (GridPips) prenaient cette place ; sans la Nuit (retirée le 10 décembre), elle était vide.
+        /// </summary>
+        private void GridAwake(Transform parent, F.GridV g, float y)
+        {
+            DebugGridAwake = "";
+            if (g == null) return;
+            int steps = Mathf.Max(0, g.totalSteps);
+            Color red = UiKit.Hex(0xb8452f);
+            Image eye = Img(parent, "picto_oeil", "Éveil");
+            if (eye.sprite != null) { Place(eye.rectTransform, 288f, y, 34f, 22f); eye.color = red; eye.raycastTarget = false; }
+            else eye.enabled = false;
+            TextMeshProUGUI lab = Txt(parent, "ÉVEIL DES ANGES", 12, CountGrey, true, TextAlignmentOptions.MidlineLeft, 1);
+            lab.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(lab.rectTransform, 312f, y - 9f, 150f, 18f);
+            lab.raycastTarget = false;
+            const float bx = 466f, bw = 246f, bh = 12f;
+            Image track = GridBox(parent, new Color(0.11f, 0.10f, 0.14f, 0.22f), "Jauge de l'Éveil");
+            PlaceTL(track.rectTransform, bx, y - bh * 0.5f, bw, bh);
+            track.raycastTarget = false;
+            float fill = Mathf.Clamp01(steps / (float)AwakeFullSteps);
+            if (fill > 0f)
+            {
+                Image bar = GridBox(parent, red, "Éveil rempli");
+                PlaceTL(bar.rectTransform, bx, y - bh * 0.5f, bw * fill, bh);
+                bar.raycastTarget = false;
+            }
+            // un cran tous les 10 pas : on voit la jauge avancer pas à pas
+            for (int t = 10; t < AwakeFullSteps; t += 10)
+            {
+                Image tick = GridBox(parent, new Color(0.96f, 0.93f, 0.86f, 0.9f), "Cran " + t);
+                PlaceTL(tick.rectTransform, bx + bw * t / AwakeFullSteps - 1f, y - bh * 0.5f, 2f, bh);
+                tick.raycastTarget = false;
+            }
+            string val = "+" + g.awake + " %";
+            TextMeshProUGUI num = Txt(parent, val, 19, red, true, TextAlignmentOptions.MidlineRight);
+            num.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(num.rectTransform, 718f, y - 14f, GridX0 + GridSide - 718f, 28f);
+            num.raycastTarget = false;
+            // la bulle, sur toute la rangée
+            Image hit = GridBox(parent, new Color(0f, 0f, 0f, 0f), "Bulle de l'Éveil");
+            PlaceTL(hit.rectTransform, 270f, y - 13f, GridX0 + GridSide - 270f, 26f);
+            hit.raycastTarget = true;
+            TipOnText(hit.rectTransform, "L'Éveil des anges",
+                "Chaque pas sur la carte réveille les anges, pour toute la partie. Après " + steps + " pas, leur vie et leurs coups atteignent "
+                + val + " de leur force de départ. Plus la table tarde à trouver la Porte, plus les combats sont durs.");
+            DebugGridAwake = val;
+        }
+
         /// <summary>Pour le test : combien d'empreintes de pas sont dessinées au-dessus du plateau.</summary>
         public int DebugGridPips;
 
@@ -1649,7 +1752,7 @@ namespace Deck.UI
             if (k.SeeHotels) far.Add("les Carole Hotels");
             if (k.SeeChrist) far.Add("le Christ cosmique");
             if (far.Count == 0) return "Tout le reste se découvre en marchant.";
-            return "Se voient de loin : " + string.Join(", ", far) + ".";
+            return "On voit de loin : " + string.Join(", ", far) + ".";
         }
 
         /// <summary>Pour le test : nombre de cases de l'échelle des étages dessinées, et l'étage cerclé (1 = le premier ; 0 : pas d'échelle).</summary>
@@ -1744,7 +1847,7 @@ namespace Deck.UI
             const float side = 750f, y0 = 150f; // 750 : la feuille crème du plateau (14 de marge), puis les étages, finissent au-dessus de la ligne du lecteur
             F.GridV g = f.grid;
             bool floors = g.floors > 1;
-            float cell = side / Mathf.Max(1, g.n), x0 = (StageW - side) * 0.5f;
+            float cell = side / GridSpan(g), x0 = (StageW - side) * 0.5f;
             Image paper = GridBox(root, UiKit.Hex(0xe6dfcc), "Feuille");
             PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 64f);
             UiKit.InkOutline(paper.gameObject, 4f);

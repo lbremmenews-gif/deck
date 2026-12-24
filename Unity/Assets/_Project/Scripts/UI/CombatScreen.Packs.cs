@@ -13,15 +13,14 @@ namespace Deck.UI
     /// pas le sentiment de construire un deck »). Après un combat, trois paquets côte à côte : le nom du style, l'étiquette « TON STYLE »,
     /// la phrase du style, ses cartes (elles grossissent au survol) et un bouton PRENDRE. La ligne du ruban dit combien de cartes entrent
     /// et combien de cartes de base sortent. (La ligne de la Maîtrise dessous est retirée : Loïc, 11 décembre, « personne n'aime ça ».)
-    /// Un souvenir seul (partie complète, événements) garde l'écran d'avant, avec en plus le Troc : le prendre à la place d'une carte de base.
-    /// Vue : RewardV.packs, packSize, packRemove, took, gone, swapIndex, swapName (Docs/COMBAT.md, « Construire son deck »).
+    /// Un souvenir seul (partie complète, événements) garde l'écran d'avant : la carte choisie s'ajoute au deck.
+    /// Vue : RewardV.packs, packSize, packRemove, took, gone (Docs/COMBAT.md, « Construire son deck »).
     /// </summary>
     public sealed partial class CombatScreen
     {
-        /// <summary>Pour le test : paquets dessinés, cartes dessinées dedans, la phrase du ruban, le bouton du Troc.</summary>
+        /// <summary>Pour le test : paquets dessinés, cartes dessinées dedans, la phrase du ruban.</summary>
         public int DebugPacks, DebugPackCards;
         public string DebugPackLine = "", DebugTookLine = "";
-        public bool DebugSwapShown;
 
         private static string Plural(int n, string one, string many) => n + " " + (n > 1 ? many : one);
 
@@ -150,17 +149,6 @@ namespace Deck.UI
                 DebugTarget("reward:" + idx, take.targetGraphic);
             }
             ArriveCards("paquets|" + string.Join(",", r.packs.Select(p => p.id + ":" + string.Join("+", p.cards.Select(c => c.id)))), arrivals);
-        }
-
-        /// <summary>Sous un souvenir seul : le Troc, s'il reste une carte de base à remplacer.</summary>
-        private void SwapButton(F.RewardV r, int idx, float cx, float cy)
-        {
-            if (r.swapIndex < 0 || string.IsNullOrEmpty(r.swapName)) return;
-            DebugSwapShown = true;
-            Button b = KitButton(_phase, "bouton_creme", "À LA PLACE DE « " + Caps(r.swapName) + " »", cx, cy, 330, 44, 15, UiKit.Ink, () => PlayFlow(FK.TakeReward, idx, -2));
-            TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
-            if (t != null) { t.enableAutoSizing = true; t.fontSizeMin = 10; t.fontSizeMax = 15; }
-            DebugTarget("swap:" + idx, b.targetGraphic);
         }
 
         /// <summary>Après le choix : ce qui est entré et ce qui est sorti du deck.</summary>

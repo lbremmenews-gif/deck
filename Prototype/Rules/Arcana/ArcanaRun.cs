@@ -40,6 +40,16 @@ namespace Deck.Rules.Arcana
         public readonly Rng Rng;
         public readonly List<HeroLoadout> Party = new List<HeroLoadout>();
         public int Possessed = -1;
+        /// « Les Pages du Livre » (demande de Loïc du 20 décembre : de nouvelles cartes, reliques et événements « qui se débloquent à chaque
+        /// partie qu'on gagne, comme le fait Slay the Spire 2 ») : combien de pages la table a ouvertes (ArcanaPages.All, de 0 à
+        /// ArcanaPages.Count). Ce qui est écrit sur une page plus loin n'existe pas dans cette partie. 0 : le jeu de base.
+        public int Pages;
+        public bool Open(ArcanaCard d) => d.Page <= Pages;
+        public bool Open(Relic r) => r.Page <= Pages;
+        public bool Open(VoteEvent ev) => ev.Page <= Pages;
+        /// Les souvenirs qu'une classe peut donner dans cette partie : son Loot, puis les cartes de ses pages ouvertes.
+        public List<string> LootOf(HeroClass cls) => Pages <= 0 || cls.PageLoot.Count == 0 ? cls.Loot
+            : cls.Loot.Concat(cls.PageLoot.Where(id => Open(Catalog.Cards[id]))).ToList();
         /// La Dîme, côté possédé : sa bourse secrète. Il la gagne avec le temps (chaque combat passé sans
         /// être démasqué), ses objectifs secrets et les erreurs du tribunal ; il la dépense pour renforcer
         /// les anges ou acheter des Sceaux pour le combat final.
@@ -67,6 +77,16 @@ namespace Deck.Rules.Arcana
         /// La grande carte ouverte : le nombre de pas déjà faits (0 au départ). -1 : pas de grande carte (parties à chapitres).
         /// Dès qu'il vaut 0 ou plus, la force des anges et de Melchisédech suit ce chiffre (Balance.Awake...), plus la rencontre.
         public int Steps = -1;
+        /// L'Éveil : tous les pas de la partie, un par un (-1 : pas de grande carte ; on prend alors Steps × 3). Steps, lui, reste un pas sur
+        /// trois pour Melchisédech (« Melchisédech est bien comme il est », 19 décembre) et les paquets.
+        public int Walked = -1;
+
+        /// L'Éveil en « + N % » : de combien la vie et les coups des anges ont grandi depuis le premier pas.
+        public static int AwakeGrowthAt(Balance b, int walked) => Math.Max(0, walked) * b.AwakeGrowth / 100;
+        /// Vie des anges en % après walked pas.
+        public static int AwakeHpAt(Balance b, int walked) => (int)((long)b.AwakeHp * (10000 + Math.Max(0, walked) * b.AwakeGrowth) / 10000);
+        /// Coups des anges en % après walked pas.
+        public static int AwakeDamageAt(Balance b, int walked) => (int)((long)b.AwakeDamage * (10000 + Math.Max(0, walked) * b.AwakeGrowth) / 10000);
         /// Récompenses de combat déjà données à la table (grande carte) : les Balance.PackEarly premières sont des paquets, les suivantes une carte.
         public int CombatRewards;
         /// Le nombre de combats déjà lancés dans cette partie (le premier est adouci : Balance.FirstFightHp / FirstFightDamage).
@@ -89,8 +109,15 @@ namespace Deck.Rules.Arcana
             SetPossessed(Rng.Next(Party.Count));
         }
 
+        /// Combien de fois Melchisédech est entré dans une âme depuis le début de la partie (le premier tirage compris). Un nouvel hôte
+        /// (tribunal, Jugement, Révélation, pacte du Diable, complot), même la même âme reprise, retrouve tous ses sabotages de la carte
+        /// (Loïc, 20 décembre : « quand il y a un nouveau traître, il faut reset les sabotages » ; ArcanaGame.SabSync).
+        public int Possessions;
+
         public void SetPossessed(int player)
         {
+            Possessions++;
+            NewHost();
             Possessed = player;
             if (FirstPossessed < 0) FirstPossessed = player;
             for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
@@ -125,7 +152,7 @@ namespace Deck.Rules.Arcana
             // Le premier combat de la partie : chacun n'a que son jeu de départ (et son bagage), les anges sont adoucis.
             if (Fights == 0 && !enc.Boss) { k.EaseHpPercent = b.FirstFightHp; k.EaseDamagePercent = b.FirstFightDamage; }
             Fights++;
-            if (Steps >= 0) { k.AwakeHpPercent = b.AwakeHp + Steps * b.AwakeHpStep; k.AwakeDamagePercent = b.AwakeDamage + Steps * b.AwakeDamageStep; }
+            if (Steps >= 0) { int w = Walked >= 0 ? Walked : Steps * 3; k.AwakeHpPercent = AwakeHpAt(b, w); k.AwakeDamagePercent = AwakeDamageAt(b, w); }
             _wagered = Wager;
             if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }
             Objective = null;
@@ -188,7 +215,7 @@ namespace Deck.Rules.Arcana
                 Party[i].Belly = k.Heroes[i].Belly;
                 if (Party[i].DejaVu > 0) Party[i].DejaVu--;   // Les Backrooms : un combat de moins à vivre deux fois
                 Party[i].Gold += rep.Gold;
-                RelicsAfterCombat(i);
+                RelicsAfterCombat(i, k.Encounter.Elite || k.Encounter.Boss);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }
             FiolesAfterCombat(k, rep);
@@ -235,7 +262,7 @@ namespace Deck.Rules.Arcana
             var bl = new BossLoadout { Player = Possessed };
             if (Chapter > 0) { bl.TierHpPercent = b.FinalLongHpPercent; bl.TierDamagePercent = b.FinalLongDamagePercent; }
             else { bl.TierHpPercent = b.FinalShortHpPercent; bl.TierDamagePercent = b.FinalShortDamagePercent; }
-            if (Steps >= 0) { bl.TierHpPercent = b.AwakeFinalHp + Steps * b.AwakeFinalHpStep; bl.TierDamagePercent = b.AwakeFinalDamage + Steps * b.AwakeFinalDamageStep; }
+            if (Steps >= 0) { int awake = Math.Max(Steps, b.AwakeFinalMin); bl.TierHpPercent = b.AwakeFinalHp + awake * b.AwakeFinalHpStep; bl.TierDamagePercent = b.AwakeFinalDamage + awake * b.AwakeFinalDamageStep; }
             int reign = Eyes ? 0 : Math.Min(Reign, b.ReignMax);
             if (Eyes)
             {
@@ -246,6 +273,8 @@ namespace Deck.Rules.Arcana
                 bl.Notes.Add(n == 0 ? "Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle."
                     : n == EyeCount ? "Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour."
                     : "Melchisédech ouvre une dernière fois " + (n == 1 ? "le seul œil qui lui reste" : "les deux yeux qui lui restent") + " : " + string.Join(" et ", bl.EyeCards.Select(id => Catalog.BossCards[id].Name)) + ", dans sa main dès le premier tour.");
+                bl.Short.Add(n == 0 ? "Melchisédech n'a plus aucun œil." : n == 1 ? "Un seul œil dans sa main, dès le premier tour."
+                    : (n == EyeCount ? "Ses trois yeux" : "Deux yeux") + " dans sa main, dès le premier tour.");
             }
             if (reign > 0)
             {
@@ -282,6 +311,7 @@ namespace Deck.Rules.Arcana
                 bl.FirstTurnEnergy += b.FezBossEnergy;
                 bl.HpPercent += b.FezBossHpPercent;
                 bl.Notes.Add("Le Fez : les habits ont un chapeau, maintenant. La table l'a posé sur la tête du possédé : " + b.FezBossCards + " cartes « " + Catalog.BossCards[b.FezBossCard].Name + " », " + b.FezBossEnergy + " énergie de plus au premier tour et +" + b.FezBossHpPercent + " % de PV.");
+                bl.Short.Add("Tu portes le Fez : +" + b.FezBossEnergy + " énergie au premier tour et +" + b.FezBossHpPercent + " % de PV.");
             }
             else if (Fez >= 0)
             {
@@ -293,6 +323,7 @@ namespace Deck.Rules.Arcana
                 int n = Party[Possessed].Relics.Count;
                 bl.HpPercent += n * b.FinalRelicHpPercent;
                 bl.Notes.Add("Les reliques de l'hôte rentrent au Paradis (" + n + ") : +" + n * b.FinalRelicHpPercent + " % de PV.");
+                bl.Short.Add((n > 1 ? "Tes " + n + " reliques" : "Ta relique") + " : +" + n * b.FinalRelicHpPercent + " % de PV.");
             }
             if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
             // Les cartes d'hôte (demande de Loïc du 12 décembre) : ce que Melchisédech a pris au héros qui le porte entre dans son jeu.
@@ -300,6 +331,7 @@ namespace Deck.Rules.Arcana
             {
                 bl.HostClass = Party[Possessed].ClassId;
                 bl.Notes.Add("Il porte " + Catalog.Classes[bl.HostClass].Name + " : " + string.Join(" et ", hostCards.Distinct().Select(id => "« " + Catalog.BossCards[id].Name + " »")) + " entrent dans son jeu.");
+                bl.Short.Add("En plus : " + string.Join(" et ", hostCards.Distinct().Select(id => Catalog.BossCards[id].Name)) + ".");
             }
             return bl;
         }
@@ -397,8 +429,9 @@ namespace Deck.Rules.Arcana
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
             Balance b = Catalog.Balance;
             var offers = new List<ArcanaCard>();
-            List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
-            List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
+            List<string> loot = LootOf(cls);
+            List<ArcanaCard> clean = loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
+            List<ArcanaCard> louche = loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
             int[] odds = RarityOdds(player, tier);
             int total = odds.Sum();
             int guard = 0;
@@ -591,7 +624,7 @@ namespace Deck.Rules.Arcana
             {
                 Exorcisms++;
                 FormerPossessed.Add(Possessed);
-                if (Eyes) BurstEye();   // démasqué : Melchisédech perd un œil pour toujours (LastBurst)
+                if (Eyes) BurstEye();   // démasqué : Melchisédech perd un œil pour le combat final (LastBurst)
                 else
                 {
                     DimeGauge = Math.Max(0, DimeGauge - 1);
@@ -600,7 +633,8 @@ namespace Deck.Rules.Arcana
                 Reign = 0;
                 Party[Possessed].VoiceDelta = 0;
                 for (int i = 0; i < Party.Count; i++) Rest(i);
-                Possessed = r.NewPossessed;
+                GiveUnmaskRelics(Possessed, r.Relics, r.Gold);   // une relique puissante pour chacun des autres (Loïc, 20 décembre)
+                Possessed = r.NewPossessed; Possessions++; NewHost();
                 for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
                 if (Fez >= 0 && Fez == Possessed) { r.WhisperTo = Fez; r.Whisper = Catalog.Balance.FezMovedLine; }
             }

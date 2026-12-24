@@ -109,14 +109,14 @@ namespace Deck.Rules.Arcana
             S(ArcanaContent.Crapaud, "carapace", "Le Rocher", "Empile de l'Armure, puis ajoute-la à tes coups ou donne-la à un allié.", "ventre_dur", "vague_de_vase", "ecrasement");
             S(ArcanaContent.Crapaud, "entaille", "La Scie", "Pose des Entailles : chaque coup de toute la table fait plus mal.", "morsure_baveuse", "bond", "rouleau");
             S(ArcanaContent.Crapaud, "forge", "La Forge", "Forge une seule épée, qui grossit pendant tout le combat.", "coup_d_enclume", "fourneau", "main_sur_la_garde");
-            S(ArcanaContent.Rat, "babioles", "La Pluie", "Des Babioles à 0 énergie et des Copies de tes cartes, puis les cartes qui les comptent.", "poignee", "cape", "aiguisees");
+            S(ArcanaContent.Rat, "babioles", "La Pluie", "Joue des Babioles à 0 énergie et des Copies de tes cartes, puis les cartes qui les comptent.", "poignee", "cape", "aiguisees");
             S(ArcanaContent.Rat, "enchainement", "Le Bonneteau", "Enchaîne les petites cartes : la dernière frappe pour toutes les autres.", "flechette", "croche_patte", "final");
             S(ArcanaContent.Rat, "gage", "La Saisie", "Empile du Gage sur un ange : il tombe dès que ses PV descendent à ce Gage.", "chapardage", "mise_en_gage", "surenchere");
             S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "En Ombre, l'Armure de tes cartes devient des dégâts. En revenant en Lumière, toute la table se protège.", "eclipse", "aube", "benediction");
             S(ArcanaContent.Hibou, "veille", "La Longue Nuit", "Garde tes cartes Veille : elles grandissent à chaque tour passé dans ta main.", "coup_de_bec", "patience", "vigile");
-            S(ArcanaContent.Hibou, "benediction", "Le Berger", "Soutiens tes alliés, et fais avouer les anges : qui les frappe se protège.", "confession", "hululement", "penitence");
+            S(ArcanaContent.Hibou, "benediction", "Le Berger", "Soutiens tes alliés et fais avouer les anges : celui qui les frappe se protège.", "confession", "hululement", "penitence");
             S(ArcanaContent.Serpent, "brulure", "Le Four", "Pose des Brûlures qui rongent à chaque tour, puis double-les.", "venin", "braise", "catalyseur");
-            S(ArcanaContent.Serpent, "familier", "La Bête", "Un familier qui mord pour toi et prend les coups. Gobe les anges affaiblis.", "oeuf", "au_pied", "salive");
+            S(ArcanaContent.Serpent, "familier", "La Bête", "Invoque un familier qui mord pour toi et prend les coups, et gobe les anges affaiblis.", "oeuf", "au_pied", "salive");
             S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Mue tes cartes et paie de ton sang : chaque Mue te sert, et ta peau repousse.", "mue", "fouet_de_peau", "cendres");
         }
 
@@ -155,7 +155,7 @@ namespace Deck.Rules.Arcana
                 {
                     case BagKind.Rare:
                         {
-                            List<ArcanaCard> pool = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Rarity == Rarity.Rare && !d.Louche && d.Archetype != null && Catalog.Styles.ContainsKey(d.Archetype)).ToList();
+                            List<ArcanaCard> pool = LootOf(cls).Select(id => Catalog.Cards[id]).Where(d => d.Rarity == Rarity.Rare && !d.Louche && d.Archetype != null && Catalog.Styles.ContainsKey(d.Archetype)).ToList();
                             if (pool.Count == 0) continue;
                             ArcanaCard d = pool[Rng.Next(pool.Count)];
                             offers.Add(new StartBonus { Id = "chance", Kind = k, Name = "Le Coup de Chance", Style = d.Archetype, Remove = 0, Cards = { d.Id },
@@ -266,8 +266,9 @@ namespace Deck.Rules.Arcana
             if (size <= 1)
                 return Offers(player, tier).Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Catalog, c), Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c }, Links = { GoesWithLine(player, c) } }).ToList();
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
-            List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
-            List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
+            List<string> loot = LootOf(cls);
+            List<ArcanaCard> clean = loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
+            List<ArcanaCard> louche = loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
             int[] odds = RarityOdds(player, tier), oddsMix = RarityOdds(player, Math.Min(2, tier + 1));
             int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
             List<string> styles = Catalog.Styles.Values.Where(s => s.ClassId == cls.Id && clean.Count(d => d.InStyle(s.Id)) >= size).Select(s => s.Id).OrderBy(_ => Rng.Next(1000)).ToList();
@@ -282,7 +283,7 @@ namespace Deck.Rules.Arcana
                 {
                     Remove = PackRemoveNow,
                     Id = theme != null ? "style_" + theme : "pele_mele", Style = theme, Mine = theme != null && theme == mine,
-                    Name = theme != null ? Catalog.Styles[theme].Name : "Pêle-Mêle", Text = theme != null ? Catalog.Styles[theme].Text : "Un peu de tout, sans plan, mais des cartes plus rares."
+                    Name = theme != null ? Catalog.Styles[theme].Name : "Pêle-Mêle", Text = theme != null ? Catalog.Styles[theme].Text : "Un peu de tout, sans plan, mais avec des cartes plus rares."
                 };
                 List<ArcanaCard> pool = theme != null ? clean.Where(d => d.InStyle(theme)).ToList() : clean;
                 for (int n = 0; n < size; n++)
@@ -322,7 +323,7 @@ namespace Deck.Rules.Arcana
 
         /// Le joueur prend un paquet entier : toutes ses cartes entrent dans son deck, et Balance.PackRemove carte(s) de base en sortent
         /// (celles qu'il a le plus en double). Rend les cartes de base retirées, pour le dire à l'écran. Un paquet d'une seule carte
-        /// (partie complète, combat ordinaire) ne retire rien : le joueur peut la troquer (Swap).
+        /// (combat ordinaire, événement) ne retire rien : la carte gagnée s'ajoute au deck (le Troc est retiré, Loïc, 22 décembre).
         public List<ArcanaCard> TakePack(int player, CardPack pack) => TakePack(player, pack, null);
 
         /// « Le Tri » : vrai sur la grande carte (Steps >= 0) quand Balance.PackSort est allumé.
@@ -376,21 +377,6 @@ namespace Deck.Rules.Arcana
             // Sans bagage de style, le premier paquet de style lance le fil rouge.
             if (l.Style == null && pack.Style != null && Catalog.Styles.ContainsKey(pack.Style)) l.Style = pack.Style;
             return gone;
-        }
-
-        /// Une carte de départ peut laisser sa place au souvenir qu'on prend (le Troc).
-        public bool CanSwap(int player, int deckIndex)
-        {
-            List<CardInst> deck = Party[player].Deck;
-            return deckIndex >= 0 && deckIndex < deck.Count && deck[deckIndex].Def.Rarity == Rarity.Depart;
-        }
-
-        /// Le Troc : le souvenir prend la place d'une carte de départ au lieu de s'ajouter au jeu. Le jeu ne grossit pas, il s'affine.
-        public bool Swap(int player, ArcanaCard card, int deckIndex)
-        {
-            if (!Catalog.Balance.RewardSwap || !CanSwap(player, deckIndex)) return false;
-            Party[player].Deck[deckIndex] = new CardInst { Def = card };
-            return true;
         }
     }
 }

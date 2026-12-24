@@ -14,7 +14,8 @@ namespace Deck.UI
     /// <summary>
     /// Les fioles (potions) : trois poches par joueur. Les miennes dans la barre du haut (poches de papier, x 1486 / 1570 / 1654), celles des
     /// autres sous leur portrait ; bulle au survol (nom, texte). En combat, elles pendent sous la barre (CombatScreen.FiolesVisibles.cs) :
-    /// clic (aim 0), ou clic puis un ange (aim 1) ou un héros (aim 2) ; Échap ou clic droit annule.
+    /// clic (aim 0), ou clic puis un ange (aim 1) ou un héros (aim 2), au bout d'une flèche (CombatScreen.FioleArrow.cs) ; Échap ou clic
+    /// droit annule.
     /// Hors combat : « donner à… » ou « jeter ». Fiole lancée : le flacon part en cloche et éclate en tache d'encre ; fiole bue : des bulles montent.
     /// Repères : Docs/maquette-vfx/README.md, « Fioles (8 décembre) ».
     /// </summary>
@@ -212,7 +213,7 @@ namespace Deck.UI
                 art.anchoredPosition = new Vector2(0f, -1f);
                 bool open = _fioleMenu == fv.slot;
                 if (open) { Image glow = Img(rt, "fiole_halo", "Choisie"); glow.color = new Color(TopGold.r, TopGold.g, TopGold.b, 0.55f); Local(glow.rectTransform, 0, 0, PocketW * 1.4f, PocketH * 1.4f); glow.rectTransform.SetAsFirstSibling(); }
-                TipOnText(rt, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Gratuite, une seule fois, au combat. Clic : la donner ou la jeter.</i>", "");
+                TipOnText(rt, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Elle est gratuite et ne sert qu'une fois, en combat. Clique pour la donner ou la jeter.</i>", "");
                 _myFioleRts.Add((fv.slot, rt));
                 F.FioleV f = fv;
                 Image hit = Img(rt, "__aucun", "Zone"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0);
@@ -239,7 +240,9 @@ namespace Deck.UI
             // en duel (la Révélation) il n'y a pas d'ange : la table vise le révélé, le révélé vise un héros
             F.CombatV dc = _v != null && _v.hasFlow && _v.flow != null ? _v.flow.combat : null;
             string onWhom = dc == null || !dc.duel ? "sur un ange" : dc.duelRogue == _v.playerId ? "sur un héros" : "sur " + MidName(SeatName(dc.duelRogue));
-            ShowFiolePrompt(f.aim == 1 ? "Lance « " + f.name + " » " + onWhom : "Qui boit « " + f.name + " » ? Clique un héros (toi compris)");
+            string ask = f.aim == 1 ? "Lance « " + f.name + " » " + onWhom : "Qui boit « " + f.name + " » ? Clique un héros (toi compris)";
+            StartFioleArrow(f, ask);
+            ShowFiolePrompt(ask);
             DebugFiolePromptText = _fiolePrompt != null ? _fiolePrompt.text : "";
             _myRelicsSig = "";
             UpdateBanner();
@@ -269,27 +272,11 @@ namespace Deck.UI
         {
             if (_fioleAim < 0 && _fioleMenu < 0) return false;
             _fioleAim = -1; _fioleMenu = -1;
+            StopFioleArrow();
             ShowFiolePrompt(null);
             _myRelicsSig = "";
             UpdateBanner();
             return true;
-        }
-
-        /// <summary>Le choix de la cible d'une fiole : un ange (aim 1) ou un héros (aim 2) sous la souris.</summary>
-        private void HandleFioleAim(bool down, bool cancel, Vector2 m)
-        {
-            if (cancel) { CancelFiole(); return; }
-            if (!down || Time.frameCount == _fioleAimFrame) return;
-            foreach (UnitW u in _unitsById.Values)
-            {
-                if (u.root == null || !(_fioleAimKind == 1 ? u.monster : u.hero)) continue;
-                if (!TryUnitRect(u.id, out Vector2 c, out Vector2 size)) continue;
-                if (Mathf.Abs(m.x - c.x) > size.x * 0.5f || Mathf.Abs(m.y - c.y) > size.y * 0.5f) continue;
-                int slot = _fioleAim;
-                CancelFiole();
-                PlayFlow(FK.UseFiole, slot, u.id);
-                return;
-            }
         }
 
         /// <summary>Hors combat : « donner à… » (un joueur par ligne, grisé si ses poches sont pleines) et « jeter ».</summary>
@@ -384,7 +371,7 @@ namespace Deck.UI
             if (_unitsById.TryGetValue(l.targetId, out UnitW tgt) && tgt.monster)
             {
                 At(at, () => ThrowFiole(l.sourceId, l.targetId, id, louche));
-                return at + 0.55f;
+                return at + FioleFly;
             }
             // une des miennes : elle quitte sa ficelle et vole jusqu'à celui qui la boit, puis les bulles
             if (HangFrom(l.sourceId, id, out Vector2 hang) && _unitsById.TryGetValue(l.targetId, out UnitW drinker))
@@ -397,6 +384,9 @@ namespace Deck.UI
             return at + 0.3f;
         }
 
+        /// <summary>Le vol d'une fiole lancée sur un ange : ses dégâts tombent quand elle se brise.</summary>
+        private const float FioleFly = 0.35f;
+
         private void ThrowFiole(int srcId, int tgtId, string id, bool louche)
         {
             if (!_unitsById.TryGetValue(tgtId, out UnitW tgt)) return;
@@ -407,7 +397,7 @@ namespace Deck.UI
             FlaskArt(rt, id, louche, 78f).anchoredPosition = Vector2.zero;
             Place(rt, from.x, from.y, 78f, 78f);
             Sfx.Play("lancer", 0.6f);
-            const float fly = 0.55f;
+            const float fly = FioleFly;
             var fx = new Fx { rt = rt, t0 = Now, life = fly };
             fx.tick = (f, t) =>
             {

@@ -371,6 +371,21 @@
     L.plaque(c, seed + 1, cx, y0 - 58, 316, 46, ALLEE.noms[k], { size: 17, spacing: 1.5 });
     L.glow(c, cx, y0 + 30, 200, 0.22, k === 3 ? '220,60,40' : '240,190,80');
   }
+  // Une porte de stand, en pièce à part (340 x 540) : le jeu en pose quatre dans l'allée, selon les stands tirés (demande du 20 décembre).
+  // L'ouverture (52, 110)-(288, 530) montre le décor du stand, réduit et assombri ; l'encadrement de bois ; la plaque de laiton et son nom.
+  const PORTES = { w: 340, h: 540, ox0: 52, oy0: 110, ox1: 288, oy1: 530, cx: [210, 590, 1330, 1710], top: 104 };
+  function porteVide(c, seed, nom, decor, focus) {
+    const r = K.rnd(seed), x0 = PORTES.ox0, y0 = PORTES.oy0, x1 = PORTES.ox1, y1 = PORTES.oy1, w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2;
+    c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
+    c.fillStyle = L.NIGHT; c.fillRect(x0, y0, w, h);
+    if (decor) { const k = h / 1080 * 1.18, dw = 1920 * k, fx = (focus === undefined ? 960 : focus) * k; c.drawImage(decor, cx - fx, y0 - 0.09 * h, dw, 1080 * k); }
+    const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(29,26,35,0.78)'); g.addColorStop(0.35, 'rgba(29,26,35,0.12)'); g.addColorStop(1, 'rgba(29,26,35,0.36)'); c.fillStyle = g; c.fillRect(x0, y0, w, h);
+    const gs = c.createLinearGradient(x0, 0, x1, 0); gs.addColorStop(0, 'rgba(29,26,35,0.5)'); gs.addColorStop(0.2, 'rgba(29,26,35,0)'); gs.addColorStop(0.8, 'rgba(29,26,35,0)'); gs.addColorStop(1, 'rgba(29,26,35,0.5)'); c.fillStyle = gs; c.fillRect(x0, y0, w, h);
+    c.restore();
+    K.shape(c, r, [[x0 - 26, y1 + 6], [x0 - 26, y0 - 26], [x1 + 26, y0 - 26], [x1 + 26, y1 + 6], [x1, y1 + 6], [x1, y0], [x0, y0], [x0, y1 + 6]], L.WOOD, 5);
+    for (let i = 0; i < 4; i++) K.blob(c, r, i % 2 ? x1 + 13 : x0 - 13, y0 + 40 + Math.floor(i / 2) * (h - 80), 3, 3, L.BRASS, 1.5);
+    L.plaque(c, seed + 1, cx, y0 - 58, 316, 46, nom, { size: 17, spacing: 1.5, max: 290 });
+  }
   function allee(c, r, o) {
     o = o || {};
     if (window.foirePapier) c.drawImage(window.foirePapier, 0, 0, 1920, 1080); else { c.fillStyle = '#e2d6b6'; c.fillRect(0, 0, 1920, 1080); }
@@ -384,8 +399,14 @@
     c.save(); const gf = c.createLinearGradient(0, J, 0, 1080); gf.addColorStop(0, 'rgba(29,26,35,0.36)'); gf.addColorStop(0.35, 'rgba(29,26,35,0.08)'); gf.addColorStop(1, 'rgba(29,26,35,0.5)'); c.fillStyle = gf; c.fillRect(0, J, 1920, 1080 - J); c.restore();
     K.line(c, r, [[-10, J], [960, J + 2], [1930, J]], 6, INK, 1.5);
     // les cinq portes, et une applique entre deux portes
-    [0, 1, 3, 2, 4].forEach(k => porteStand(c, 5410 + k * 20, k));
-    [390, 770, 1150, 1530].forEach((x, i) => L.sconce(c, 5520 + i, x, 340, 1.1));
+    // les quatre portes des stands tirés sont des pièces à part (porteVide, posées par le jeu) ; ici, leur ombre et leur lueur sur le mur
+    PORTES.cx.forEach((x, i) => { L.glow(c, x, 250, 230, 0.22); box(c, K.rnd(5410 + i), x - 118, 214, x + 118, J - 6, L.NIGHT, 0); });
+    [400, 1520].forEach((x, i) => L.sconce(c, 5520 + i, x, 340, 1.1));
+    // au milieu, au-dessus du Diable : la grande enseigne de la fête, deux appliques, un cadre vide
+    [800, 1120].forEach((x, i) => L.sconce(c, 5524 + i, x, 300, 1.1));
+    L.plaque(c, 5530, 960, 210, 330, 92, 'LA FÊTE FORAINE', { size: 26, spacing: 3, sub: 'du Diable', subSize: 22 });
+    (() => { const rr = K.rnd(5532); box(c, rr, 880, 300, 1040, 520, 'rgba(20,12,18,0.5)', 0); box(c, rr, 872, 290, 1048, 510, L.BRASS, 5); box(c, rr, 890, 308, 1030, 492, '#2a1c22', 3);
+      K.almond(c, rr, 960, 400, 34, 20, RED, 0, 1); L.glow(c, 960, 400, 120, 0.3, '220,60,40'); })();
     // les lampions, d'un mur à l'autre
     guirlande(c, r, -20, 60, 640, 62, 34, 12); guirlande(c, r, 640, 62, 1280, 62, 30, 12); guirlande(c, r, 1280, 62, 1940, 60, 34, 12);
     // la Bouche : le comptoir des lots (la carte de la Taupe se pose derrière, par le jeu) ; dessus, des bocaux de dents
@@ -561,6 +582,6 @@
   function pointe(c, r) { K.shape(c, r, [[8, 60], [70, 14], [58, 50], [112, 60], [58, 70], [70, 106]], '#4a4058', 5); }
   function balle(c, r) { box(c, r, 10, 26, 30, 70, LAITON, 3.5); K.shape(c, r, [[10, 26], [20, 4], [30, 26]], '#8a8290', 3.5); }
 
-  window.foire = { anneauDiable, HEROS, SPECTRES, ALLEE, TIR, QUEUE, TAPE, TRAIN, GLACES, patte, coiffe, museau, bocal, diable, bonimenteur, diablotin, taupeTrou, spectre, dent, medaille, oeilCible, carabine, anneau, maillet, wagon, arche,
+  window.foire = { murHotel, applique, guirlande, box, porteVide, PORTES, anneauDiable, HEROS, SPECTRES, ALLEE, TIR, QUEUE, TAPE, TRAIN, GLACES, patte, coiffe, museau, bocal, diable, bonimenteur, diablotin, taupeTrou, spectre, dent, medaille, oeilCible, carabine, anneau, maillet, wagon, arche,
     allee, tir, queue, tape, trouDevant, train, glaces, cadre, fissure, reflet, caseFoire, pif, viseur, segment, pointe, balle, guirlande };
 })();

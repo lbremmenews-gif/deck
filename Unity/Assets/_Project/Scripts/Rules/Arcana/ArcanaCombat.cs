@@ -160,6 +160,7 @@ namespace Deck.Rules.Arcana
             foreach (HeroUnit h in Heroes)
             {
                 h.Ended = !h.Alive;
+                h.EndedByChoice = false;
                 if (!h.Alive) continue;
                 // L'Armure tombe au début du tour, sauf si une carte dit le contraire. Pour que ce ne soit jamais un mystère :
                 // la table lit ce qui est gardé et grâce à quoi (ArmorKept), et l'écran reçoit ce qui tombe (ArmorLost).
@@ -176,7 +177,7 @@ namespace Deck.Rules.Arcana
                 h.Energy = Math.Max(0, B.Energy + h.EnergyNext + kept);
                 if (h.Has(PassiveKind.LowHpEnergy) && h.Hp * 2 <= h.MaxHp) h.Energy += h.Power(PassiveKind.LowHpEnergy);
                 // Le Bras droit : un bras en moins, pas d'énergie un tour sur deux
-                if (h.LostArm && Round % 2 == 0) { h.Energy = 0; Emit(AEvent.Cursed, target: h.Id, vfx: "bras_droit", text: h.Name + " n'a qu'un bras : aucune énergie ce tour."); }
+                if (h.LostArm && Round % 2 == 0) { h.Energy = 0; Emit(AEvent.Cursed, target: h.Id, vfx: "bras_droit", text: h.Name + " n'a qu'un bras : il n'a aucune énergie ce tour."); }
                 h.EnergyNext = 0;
                 h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.GuardedBy = -1; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.DejaVuHit = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
@@ -290,7 +291,7 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Attack: return "attaque " + who + " pour " + FoeHit(f, m.Amount) + hits;
                 case MoveOp.AttackAll: return "attaque tout le monde pour " + FoeHit(f, m.Amount) + hits;
                 case MoveOp.Armor: return "se protège (" + m.Amount + ")";
-                case MoveOp.Purge: return "va effacer les Marques";
+                case MoveOp.Purge: return Boss != null && f == Boss.Unit ? "va effacer toutes les Marques et son Affaibli" : "va effacer les Marques";
                 case MoveOp.HealAllies: return "va soigner les anges (" + m.Amount + ")";
                 case MoveOp.Jam: return "va encombrer la pioche de " + who;
                 case MoveOp.JamAll: return "va encombrer toutes les pioches";
@@ -298,7 +299,7 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Stigma: return "va marquer " + who + " (" + m.Amount + " Stigmate" + (m.Amount > 1 ? "s" : "") + ")";
                 case MoveOp.Numb: return "va engourdir " + who + " (" + m.Amount + " énergie de moins)";
                 case MoveOp.NumbAll: return "va engourdir toute la table (" + m.Amount + " énergie de moins chacun)";
-                case MoveOp.Dissonance: return "va effacer la Marque la plus avancée";
+                case MoveOp.Dissonance: return Boss != null && f == Boss.Unit ? "va couper en deux sa plus grosse Marque et effacer son Affaibli" : "va effacer la Marque la plus avancée";
                 default: return "prépare quelque chose";
             }
         }
@@ -316,7 +317,7 @@ namespace Deck.Rules.Arcana
         {
             HeroUnit h = Hero(heroId);
             if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
-            h.Ended = true;
+            h.Ended = true; h.EndedByChoice = true;
             TurnEndedHook?.Invoke(this, h);
             Emit(AEvent.TurnEnded, actor: h.Id, text: h.Name + " termine son tour.");
             // Un héros enfermé n'a rien à faire : quand tous les autres ont fini, son tour finit avec le leur.
@@ -325,6 +326,26 @@ namespace Deck.Rules.Arcana
                 foreach (HeroUnit j in Heroes.Where(x => x.Alive && !x.Ended)) j.Ended = true;
                 EndHeroPhase();
             }
+            Duel?.Sync();
+            return true;
+        }
+
+        /// Reprendre son tour après l'avoir fini (retour de la bêta 9, 21 décembre : « ajoute une option où on peut s'enlever du ready »).
+        /// Possible tant qu'un autre héros joue encore : sa main, son énergie et son Armure n'ont pas bougé. Pas après un tour coupé par une
+        /// carte ou une fiole, ni quand un allié a joué « Dernier Mot » en comptant sur lui.
+        public bool CanResumeTurn(int heroId)
+        {
+            HeroUnit h = Hero(heroId);
+            return !Over && !Announcing && h != null && h.Alive && h.Ended && h.EndedByChoice && h.Jailed == 0
+                && Heroes.Any(x => x != h && x.Alive && !x.Ended && x.Jailed == 0);
+        }
+
+        public bool ResumeTurn(int heroId)
+        {
+            if (!CanResumeTurn(heroId)) return false;
+            HeroUnit h = Hero(heroId);
+            h.Ended = false; h.EndedByChoice = false;
+            Emit(AEvent.TurnResumed, actor: h.Id, text: h.Name + " reprend son tour.");
             Duel?.Sync();
             return true;
         }
@@ -354,7 +375,7 @@ namespace Deck.Rules.Arcana
                 }
                 foreach (CardInst c in h.Hand.ToList())
                 {
-                    if (c.Def.Kind == CardKind.Malediction && c.Def.Exhaust) { h.Hand.Remove(c); h.Exhausted.Add(c); continue; }
+                    if (c.Def.Kind == CardKind.Malediction && c.Def.Exhaust) { h.Hand.Remove(c); h.Exhausted.Add(c); ExhaustedByAnyone++; continue; }
                     if (keepAll || c.Retains) continue;
                     h.Hand.Remove(c);
                     h.Discard.Add(c);
@@ -479,8 +500,9 @@ namespace Deck.Rules.Arcana
             if (NothingToGive(h, c)) return false;
             if (CostOf(h, c) > h.Energy) return false;
             if (AtoutBlocked(h, c)) return false;
-            if (!TraitAllowsPlay(h, c, c.Def.Aim == Aim.Enemy ? Foe(targetId) : null)) return false;
-            switch (c.Def.Aim)
+            Aim aim = AimOf(h, c);
+            if (!TraitAllowsPlay(h, c, aim == Aim.Enemy ? Foe(targetId) : null)) return false;
+            switch (aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
                 case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
@@ -523,14 +545,16 @@ namespace Deck.Rules.Arcana
         private void Resolve(HeroUnit h, CardInst c, int targetId, CardInst picked, int x, bool free)
         {
             ArcanaCard d = c.Def;
-            FoeUnit tf = d.Aim == Aim.Enemy ? Foe(targetId) : null;
-            HeroUnit th = d.Aim == Aim.Ally || d.Aim == Aim.Other ? Hero(targetId) : null;
-            if (d.Aim == Aim.Enemy && (IsBrouillon(c) || tf == null || !tf.Alive))
+            Aim aim = AimOf(h, c);
+            FoeUnit tf = aim == Aim.Enemy ? Foe(targetId) : null;
+            HeroUnit th = aim == Aim.Ally || aim == Aim.Other ? Hero(targetId) : null;
+            if (aim == Aim.Enemy && (IsBrouillon(c) || tf == null || !tf.Alive))
             {
                 List<FoeUnit> alive = AliveFoes.ToList();
-                tf = alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
+                tf = d.Aim != Aim.Enemy ? WeakestFoe() : alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
             }
             h.CardsPlayed++;
+            if (d.Effects.Any(q => q.Scale == Scale.AlliesEnded)) foreach (HeroUnit o in Heroes) if (o != h) o.EndedByChoice = false;   // comptés : ils ne reprennent plus leur tour
             if (h.Shadow) h.ShadowPlays++;
             string who = tf != null ? " sur " + tf.Name : th != null && th != h ? " sur " + th.Name : "";
             if (d.Louche) LouchePlayedBy.Add(h.Id);
@@ -678,8 +702,9 @@ namespace Deck.Rules.Arcana
             }
         }
 
-        /// Le texte de base d'une carte, seulement s'il diffère de celui du moment (sinon null : rien n'a grossi).
-        private static string Grown(string basis, string now) => basis != null && now != null && basis != now ? basis : null;
+        /// Le texte normal d'une carte, seulement si un de ses chiffres a monté ou baissé en ce moment (sinon null).
+        private static string Grown(string basis, string now) =>
+            ArcanaText.GrownNumbers(basis, now).Count + ArcanaText.ShrunkNumbers(basis, now).Count > 0 ? basis : null;
 
         private int RawScale(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -730,7 +755,7 @@ namespace Deck.Rules.Arcana
                             if (fx.Scale == Scale.DoubleIfMarked && f.Marks[(int)fx.Suit] > 0) v *= 2;
                             if (fx.Scale == Scale.DoubleIfPrey && f.PreyOf == h.Id) v *= 2;
                             int dealt = HitFoe(h, f, v, !_fiole, c.Def.Vfx ?? c.Def.Id);
-                            if (fx.Op == Op.Drain && dealt > 0) Heal(h, dealt);
+                            if (fx.Op == Op.Drain && dealt > 0) Heal(h, dealt, true);
                             if (sword && f.Alive && h.Has(PassiveKind.SwordGash)) AddMark(h, f, Suit.Epee, h.Power(PassiveKind.SwordGash));
                             if (!f.Alive && c.Def.KillGrow > 0 && !c.Token)
                             {
@@ -890,7 +915,7 @@ namespace Deck.Rules.Arcana
                     break;
                 case Op.DrawNext:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext += n;
-                    Emit(AEvent.Buffed, actor: h.Id, amount: n, vfx: "veillee", text: "Au prochain tour : " + n + " carte(s) de plus.");
+                    Emit(AEvent.Buffed, actor: h.Id, amount: n, vfx: "veillee", text: "Au prochain tour, on piochera " + n + " carte(s) de plus.");
                     break;
                 case Op.DrawLessNext:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext -= fx.Amount;
@@ -900,9 +925,9 @@ namespace Deck.Rules.Arcana
                     break;
                 case Op.HealWoundedAny:
                     {
-                        Fighter w = AliveHeroes.Cast<Fighter>().Concat(AliveFoes).Where(f => f.Hp < f.MaxHp)
-                            .OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+                        Fighter w = MostHealable(true);
                         if (w is HeroUnit wh) Heal(wh, n);
+                        else if (w == null) Emit(AEvent.Healed, actor: h.Id, target: h.Id, amount: 0, vfx: "soin", text: "Personne n'a de blessure de ce combat à refermer.");
                         else if (w is FoeUnit wf)
                         {
                             int v = Math.Min(n, wf.MaxHp - wf.Hp); wf.Hp += v;
@@ -911,7 +936,13 @@ namespace Deck.Rules.Arcana
                     }
                     break;
                 case Op.LoseArmor:
-                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.Armor = Math.Max(0, t.Armor - fx.Amount);
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
+                    {
+                        int gone = Math.Min(t.Armor, fx.Amount);
+                        if (gone <= 0) continue;
+                        t.Armor -= gone;
+                        Emit(AEvent.ArmorLost, target: t.Id, amount: gone, vfx: "armure_tombe");
+                    }
                     break;
                 case Op.Seal:
                     h.Sealed = true;
@@ -929,7 +960,7 @@ namespace Deck.Rules.Arcana
                     {
                         int pct = tf.Def.Unstoppable ? fx.Amount / 2 : fx.Amount;
                         int cut = Math.Max(1, tf.Hp * pct / 100);
-                        LoseHp(tf, cut, "neuf_heures", tf.Name + " est coupé : " + cut + " PV.");
+                        LoseHp(tf, cut, "neuf_heures", tf.Name + " est coupé : " + cut + " PV.", h.Id);
                     }
                     break;
                 case Op.CutCard:
@@ -943,7 +974,7 @@ namespace Deck.Rules.Arcana
                     }
                 case Op.Pierce:
                     foreach (FoeUnit f in FoesFor(fx.Sel, tf).ToList())
-                        LoseHp(f, n, "rayon_laser", f.Name + " perd " + n + " PV : le rayon passe à travers son Armure.");
+                        LoseHp(f, n, "rayon_laser", f.Name + " perd " + n + " PV : le rayon passe à travers son Armure.", h.Id);
                     break;
                 case Op.Lift:
                     if (tf != null && tf.Alive)
@@ -1047,7 +1078,7 @@ namespace Deck.Rules.Arcana
             if (p.Def.Sly && !p.Def.Unplayable)
             {
                 Emit(AEvent.Buffed, actor: h.Id, card: p.Def.Id, vfx: "ruse", text: "Ruse : " + p.Label + " se joue toute seule.");
-                int target = p.Def.Aim == Aim.Enemy ? (tf != null && tf.Alive ? tf.Id : (RandomFoe()?.Id ?? -1)) : h.Id;
+                int target = AimOf(h, p) == Aim.Enemy ? (tf != null && tf.Alive ? tf.Id : (RandomFoe()?.Id ?? -1)) : h.Id;
                 Resolve(h, p, target, null, 0, true);
             }
             else h.Discard.Add(p);
@@ -1065,6 +1096,8 @@ namespace Deck.Rules.Arcana
             if (dr > 0) DrawCards(h, dr);
             int ou = h.Power(PassiveKind.ExhaustDamageAll);
             if (ou > 0) foreach (FoeUnit f in AliveFoes.ToList()) HitFoe(h, f, ou, false, "ouroboros");
+            int eb = h.Power(PassiveKind.ExhaustBurnAll);   // L'Encensoir (page 7) : chaque Mue enfume tous les anges
+            if (eb > 0) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, eb);
             if (!h.ExhaustedThisTurn)
             {
                 h.ExhaustedThisTurn = true;
@@ -1168,9 +1201,7 @@ namespace Deck.Rules.Arcana
             int v = amount;
             if (attack)
             {
-                v += h.Force + h.TempForce + f.Marks[(int)Suit.Epee] + PreyBonusFor(h, f);
-                if (vfx == "babiole") v += h.Power(PassiveKind.BabioleBonus);
-                if (f.ExposedBy >= 0 && f.ExposedBy != h.Id) v *= 2;
+                v = AttackAmount(h, f, vfx, amount);   // le même calcul écrit le chiffre sur la carte (ArcanaLive.cs)
                 f.HitBy.Add(h.Id);
             }
             v = Math.Max(0, TraitOnFoeHit(h, f, Math.Max(0, v), attack));
@@ -1183,7 +1214,7 @@ namespace Deck.Rules.Arcana
                 dealt = v - blocked;
                 f.Hp = Math.Max(0, f.Hp - dealt);
             }
-            Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, vfx: vfx,
+            Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, blocked: blocked, vfx: vfx,
                 text: f.Name + " subit " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
             if (attack && f.Alive && vfx == "babiole" && h.Has(PassiveKind.BabioleGage)) AddMark(h, f, Suit.Denier, h.Power(PassiveKind.BabioleGage));
@@ -1195,19 +1226,20 @@ namespace Deck.Rules.Arcana
             return dealt;
         }
 
-        private void LoseHp(FoeUnit f, int n, string vfx, string text)
+        /// by : le héros dont la carte fait perdre ces PV (-1 : personne, une Marque qui ronge). C'est lui qui frappe à l'écran.
+        private void LoseHp(FoeUnit f, int n, string vfx, string text, int by = -1)
         {
             if (!f.Alive || n <= 0) return;
             if (Duel != null)
             {
                 // la Révélation : ces PV sont perdus par le vrai héros, dans l'autre combat
-                Emit(AEvent.Damaged, target: f.Id, amount: n, vfx: vfx, text: text);
+                Emit(AEvent.Damaged, actor: by, target: f.Id, amount: n, vfx: vfx, text: text);
                 Duel.Bleed(this, f, n, vfx == "burn_tick" ? "la Brûlure" : vfx == "verrues" || vfx == "peau_de_crapaud" ? "les Piquants" : "blessure");
                 Duel.Sync();
                 return;
             }
             f.Hp = Math.Max(0, f.Hp - n);
-            Emit(AEvent.Damaged, target: f.Id, amount: n, vfx: vfx, text: text);
+            Emit(AEvent.Damaged, actor: by, target: f.Id, amount: n, vfx: vfx, text: text);
             if (!f.Alive) OnFoeDeath(f); else { CageDamage(null, f, n); RefreshFingers(f); }
         }
 
@@ -1225,8 +1257,9 @@ namespace Deck.Rules.Arcana
         private void OnFoeDeath(FoeUnit f)
         {
             if (Duel != null && !Duel.FirstDeath(f)) return;   // une ombre ne tombe qu'une fois
-            int carried = f.Marks.Sum();
             int[] left = (int[])f.Marks.Clone();
+            if (!B.BurnJumpsOnDeath) left[(int)Suit.Baton] = 0;
+            int carried = left.Sum();
             bool[] tags = (bool[])f.Tagged.Clone();
             for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
@@ -1243,8 +1276,8 @@ namespace Deck.Rules.Arcana
             }
             if (!B.Assault && AliveFoes.Any()) RelicsOnArcane();
             TraitOnFoeDeath(f);
-            // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.
-            // Rien de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
+            // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué. Sauf la Brûlure, qui s'éteint avec lui.
+            // Rien d'autre de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
             if (!B.MarksJumpOnDeath || (carried == 0 && !tags.Any(x => x)) || Over) return;
             FoeUnit next = AliveFoes.Where(o => o != f).OrderByDescending(o => o.Marks.Sum()).ThenByDescending(o => o.Hp).FirstOrDefault();
             if (next == null) return;
@@ -1297,13 +1330,23 @@ namespace Deck.Rules.Arcana
         /// Combien de PV un soin de carte peut encore rendre à ce héros : ses blessures de ce combat (Balance.HealOnlyFightWounds).
         public int HealRoom(HeroUnit h) => h == null ? 0 : Math.Max(0, (B.HealOnlyFightWounds ? Math.Max(h.Hp, Math.Min(h.MaxHp, h.StartHp)) : h.MaxHp) - h.Hp);
 
-        private void Heal(HeroUnit h, int n)
+        /// Le plus blessé de ceux qu'un soin de carte peut vraiment soigner. Avant, un héros entré blessé dans le combat, et donc impossible à
+        /// soigner, prenait la place des autres : la carte ne rendait rien à personne (retour de Loïc sur la bêta 10, Charité Aveugle).
+        public Fighter MostHealable(bool foes)
+        {
+            IEnumerable<Fighter> all = AliveHeroes.Where(o => HealRoom(o) > 0);
+            if (foes) all = all.Concat(AliveFoes.Where(f => f.Hp < f.MaxHp));
+            return all.OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+        }
+
+        private void Heal(HeroUnit h, int n, bool aside = false)
         {
             if (h == null || !h.Alive || n <= 0) return;
             // La vie est rare : un soin de carte ne rend que les blessures de ce combat. Une fiole, elle, soigne pour de bon.
             int top = B.HealOnlyFightWounds && !_fiole ? Math.Max(h.Hp, Math.Min(h.MaxHp, h.StartHp)) : h.MaxHp;
             int v = Math.Max(0, Math.Min(n, top - h.Hp));
             h.Hp += v;
+            if (v == 0 && aside) return;   // le soin d'un coup qui vole la vie : rien à rendre, rien à dire
             Emit(AEvent.Healed, target: h.Id, amount: v, vfx: "soin", text: v > 0 || top >= h.MaxHp ? h.Name + " récupère " + v + " PV."
                 : h.Name + " n'a pas de blessure de ce combat à refermer.");
         }
@@ -1409,9 +1452,9 @@ namespace Deck.Rules.Arcana
         }
 
         public void Emit(AEvent kind, int actor = -1, int target = -1, int amount = 0, string card = null, string vfx = null,
-            string text = null, Visibility vis = Visibility.Public, int forPlayer = -1)
+            string text = null, Visibility vis = Visibility.Public, int forPlayer = -1, int blocked = 0)
         {
-            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Card = card, Vfx = vfx, Text = Tidy(text), Visibility = vis, ForPlayer = forPlayer, Seq = Duel != null ? Duel.NextSeq() : 0 });
+            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Blocked = blocked, Card = card, Vfx = vfx, Text = Tidy(text), Visibility = vis, ForPlayer = forPlayer, Seq = Duel != null ? Duel.NextSeq() : 0 });
         }
 
         /// Les noms portent leur article (« Le Rat », « Les Trônes ») : on contracte « de Le » en « du », « à Le » en « au », etc.

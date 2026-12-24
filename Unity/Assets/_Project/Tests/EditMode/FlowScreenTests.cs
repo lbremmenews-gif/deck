@@ -22,7 +22,7 @@ namespace Deck.Tests
             // sur la carte de l'étage (les cases que la boule lui montre), ce n'est pas un secret du possédé.
             // Des mots précis, pour ne guetter que les secrets du possédé : « pouvoirs maudits » (la règle du Serpent dit « les pouvoirs
             // ne reviennent pas »), « face cachée : » avec ses deux points (le bouton et les lignes privées de Melchisédech ; les cases
-            // de la carte, les billets des dépositions et le coup posé par le possédé sont dits « face cachée » à toute la table).
+            // de la carte, et le coup posé par le possédé sont dits « face cachée » à toute la table).
             string[] words = { "onglet sombre", "pouvoirs maudits", "bulletin en plus", "bonus de melchis", "face cachée :" };
             Transform tr = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => words.Any(w => t.name.ToLowerInvariant().Contains(w)));
             if (tr != null) return "objet « " + tr.name + " »";

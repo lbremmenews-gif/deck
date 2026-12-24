@@ -77,6 +77,7 @@ namespace Deck.UI
             public RectTransform bottom;  // un repère au pied du dessin (où s'attache l'étiquette)
             public RectTransform hit;     // la zone cliquable (le dessin)
             public Image glow;
+            public CanvasGroup group;     // les autres flacons pâlissent pendant qu'on en vise un
             public float x, targetX, len, size, bornAt = -10f, knockAt = -10f, phase;
             public bool usable, aimed, over, landed = true;
         }
@@ -170,6 +171,7 @@ namespace Deck.UI
             h.root.pivot = new Vector2(0.5f, 1f);
             h.root.sizeDelta = new Vector2(s, h.len + s);
             h.root.anchoredPosition = new Vector2(x, -HookY);
+            h.group = h.root.gameObject.AddComponent<CanvasGroup>();
 
             Image cord = Img(h.root, "__aucun", "Ficelle"); cord.sprite = null;
             cord.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.9f);
@@ -209,10 +211,12 @@ namespace Deck.UI
             h.hit.sizeDelta = new Vector2(s * 0.78f, drawH + 6f);
             h.hit.anchoredPosition = new Vector2(cx, -drawH * 0.5f);
             HangW me = h;
-            MakeClickable(hit, () => { if (me.usable && me.fv != null) ClickFiole(me.fv); });
+            // à cible : la flèche part dès l'appui (CombatScreen.FioleArrow.cs) ; sans cible : la fiole agit au clic
+            MakeClickable(hit, () => { if (me.usable && me.fv != null && me.fv.aim == 0) ClickFiole(me.fv); });
+            hit.gameObject.AddComponent<FiolePress>().press = () => PressFiole(me);
             hit.raycastTarget = false;
-            string how = fv.aim == 1 ? "Clique-la, puis clique un ange." : fv.aim == 2 ? "Clique-la, puis clique qui la boit (toi compris)." : "Clique-la : elle agit tout de suite.";
-            TipOnText(h.hit, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Gratuite, une seule fois. " + how + "</i>", "");
+            string how = fv.aim == 1 ? "Clique-la, puis clique un ange au bout de la flèche." : fv.aim == 2 ? "Clique-la, puis clique qui la boit au bout de la flèche (toi compris)." : "Clique-la : elle agit tout de suite.";
+            TipOnText(h.hit, fv.name, fv.text + (fv.louche ? "  (Louche : elle aide et elle abîme.)" : "") + "\n<i>Elle est gratuite et ne sert qu'une fois. " + how + "</i>", "");
             return h;
         }
 
@@ -317,9 +321,10 @@ namespace Deck.UI
                 float k = now - h.knockAt;
                 if (k >= 0f && k < 1.4f) ang += 12f * Mathf.Exp(-4f * k) * Mathf.Sin(k * 24f);
                 h.root.localEulerAngles = new Vector3(0f, 0f, ang);
-                h.body.localScale = Vector3.one * (h.aimed ? 1.1f : h.over ? 1.06f : 1f);
+                h.body.localScale = Vector3.one * (h.aimed ? AimedFlaskScale(now) : h.over ? 1.06f : 1f);
+                if (h.group != null) h.group.alpha = Mathf.MoveTowards(h.group.alpha, _fioleAim >= 0 && !h.aimed && !h.over ? 0.45f : 1f, dt * 6f);
                 Color gc = h.fv != null && h.fv.louche ? FioleViolet : TopGold;
-                float ga = h.aimed ? 0.85f : h.usable ? 0.4f + 0.14f * Mathf.Sin(now * 3.1f + h.phase) : (h.fv != null && (h.fv.rare || h.fv.louche) ? 0.16f : 0f);
+                float ga = h.aimed ? 0.9f + 0.1f * Mathf.Sin(now * 7f) : h.usable ? 0.4f + 0.14f * Mathf.Sin(now * 3.1f + h.phase) : (h.fv != null && (h.fv.rare || h.fv.louche) ? 0.16f : 0f);
                 h.glow.color = new Color(gc.r, gc.g, gc.b, ga);
                 minX = Mathf.Min(minX, h.x); maxX = Mathf.Max(maxX, h.x);
                 maxBottom = Mathf.Max(maxBottom, HookY + h.len + drawH);
@@ -720,7 +725,7 @@ namespace Deck.UI
         {
             bool slotBusy = SlotRolling(now) || (_slotReveal > -50f && now < _slotReveal + 0.9f);
             return now < _finaleUntil || InputBlocked || _popupOpen || _colOpen || slotBusy || NoticeOpen || DebugMemoryShown || DebugBoardOpen
-                || _stepLayer != null || _shareLayer != null;
+                || _stepLayer != null;
         }
 
         private void StartArrival(Arrival a, float now)
@@ -772,7 +777,7 @@ namespace Deck.UI
                 tt.enableAutoSizing = true; tt.fontSizeMin = 14; tt.fontSizeMax = 21;
                 Local(tt.rectTransform, tx + 170f, 46f, 340f, 66f);
                 bool inFight = _v != null && _v.phase == "Combat" && !_v.over;
-                TextMeshProUGUI ft = Txt(_arriveSlip, inFight ? "Gratuite : clique-la quand c'est ton tour." : "Gratuite, une seule fois, au combat.", 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI ft = Txt(_arriveSlip, inFight ? "Elle est gratuite : clique-la quand c'est ton tour." : "Elle est gratuite et ne sert qu'une fois, en combat.", 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                 ft.fontStyle = FontStyles.Italic;
                 ft.enableAutoSizing = true; ft.fontSizeMin = 11; ft.fontSizeMax = 16;
                 Local(ft.rectTransform, tx + 170f, 104f, 340f, 24f);

@@ -85,9 +85,10 @@ namespace Deck.UI
             string stake = TrophyStake();
             F.FlowView f = Flow;
             int pool = f != null && f.grid != null ? f.grid.revealPool : 0;
-            return "Une seule fois dans la partie. Tu combats la table seul, avec ton propre deck"
-                + (pool > 0 ? " et " + pool + " PV" : "") + ". La table joue d'abord, puis toi. "
-                + "Gagné : la partie est à toi. Perdu : tu reviens avec ton jeu du premier jour, "
+            // une idée par paragraphe (Loïc, 21 décembre : plus de texte « tout collé, tout serré »)
+            return "Une seule fois, tu combats la table seul, avec ton propre deck" + (pool > 0 ? " et " + pool + " PV" : "") + "."
+                + "\n\nSi tu gagnes, la partie est à toi."
+                + "\n\nSi tu perds, tu reviens avec ton jeu du premier jour, "
                 + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous.";
         }
 
@@ -122,7 +123,7 @@ namespace Deck.UI
                 _revealLocked.name = "Se révéler (plus tard)";
                 _revealLocked.gameObject.AddComponent<CanvasGroup>().alpha = 0.85f;
                 TipOnText(_revealLocked, "Se révéler : à l'étage " + floor,
-                    "Tu ne peux pas encore quitter la table. À partir de l'étage " + floor + ", ce bouton s'allume en combat : une seule fois dans la partie, tu combats la table seul, avec ton propre deck.");
+                    "Tu ne peux pas encore quitter la table. À partir de l'étage " + floor + ", ce bouton s'allume en combat : une seule fois, tu combats la table seul, avec ton propre deck.");
             }
             if (!can)
             {

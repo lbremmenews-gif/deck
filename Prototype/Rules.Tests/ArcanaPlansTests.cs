@@ -88,15 +88,15 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
             k.Play(0, Give(k, 0, "fourneau"));
-            Assert.Equal(3 + 3, h.Forge);
+            Assert.Equal(4 + 4, h.Forge);
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
             int hp = f.Hp;
             k.Play(0, Find(k, 0, "epee"), f.Id);
-            Assert.Equal(hp - (8 + 6), f.Hp);
+            Assert.Equal(hp - (12 + 8), f.Hp);
             Assert.Contains(h.Discard, c => c.Def.Id == "epee");
             k.Play(0, Give(k, 0, "main_sur_la_garde"));
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
-            Assert.Equal(6 + 3, h.Forge);
+            Assert.Equal(8 + 4, h.Forge);
         }
 
         [Fact]
@@ -110,8 +110,8 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             int hp = f.Hp;
             k.Play(0, Find(k, 0, "epee"), f.Id);
-            // 8 + 6 forgés = 14, puis 14 + 2 Entailles posées par le premier coup.
-            Assert.Equal(hp - 14 - 16, f.Hp);
+            // 12 + 6 forgés = 18, puis 18 + 2 Entailles posées par le premier coup.
+            Assert.Equal(hp - 18 - 20, f.Hp);
             Assert.Equal(4, f.Marks[(int)Suit.Epee]);
         }
 
@@ -206,10 +206,11 @@ namespace Deck.Rules.Tests
             h.Energy = 5;
             k.Play(0, Give(k, 0, "eclipse"), f.Id);
             Assert.True(h.Shadow);
-            // Aile Repliée en Ombre : 5 Armure deviennent 7 dégâts (150 %) sur l'ange le plus faible, et l'allié ne gagne rien.
+            // Aile Repliée en Ombre : 5 Armure deviennent 7 dégâts (150 %) sur l'ange visé, et l'allié ne gagne rien.
             FoeUnit weak = k.WeakestFoe();
             int hp = weak.Hp, armor = rat.Armor;
-            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            Assert.False(k.CanPlay(0, Give(k, 0, "aile_repliee"), rat.Id));
+            Assert.True(k.Play(0, h.Hand.Count - 1, weak.Id));
             Assert.Equal(hp - 7, weak.Hp);
             Assert.Equal(armor, rat.Armor);
             Assert.True(k.ViewFor(1).Heroes[0].Shadow);
@@ -272,8 +273,8 @@ namespace Deck.Rules.Tests
             EndAll(k);
             Assert.True(h.Shadow);
             h.Energy = 5;
-            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
-            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            k.Play(0, Give(k, 0, "aile_repliee"), First(k).Id);
+            k.Play(0, Give(k, 0, "aile_repliee"), First(k).Id);
             Assert.Equal(2, h.ShadowPlays);
             int before = rat.Armor;
             // Aube est la troisième carte jouée en Ombre : 3 cartes, 2 Armure chacune pour chaque héros, puis 6 Armure sur l'allié visé.
@@ -314,7 +315,7 @@ namespace Deck.Rules.Tests
             h.Energy = 6;
             k.Play(0, Give(k, 0, "penombre"));
             int e = h.Energy;
-            k.Play(0, Give(k, 0, "clair_obscur"));
+            k.Play(0, Give(k, 0, "clair_obscur"), First(k).Id);
             Assert.Equal(e - 1 + 1, h.Energy);
             e = h.Energy;
             k.Play(0, Give(k, 0, "clair_obscur"));

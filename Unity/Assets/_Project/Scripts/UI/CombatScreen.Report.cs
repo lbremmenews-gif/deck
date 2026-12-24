@@ -37,6 +37,11 @@ namespace Deck.UI
             veil.color = new Color(0.114f, 0.102f, 0.137f, 1f); // opaque : en mélange linéaire, même à 0,99 le texte de la salle derrière se devinait
             PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
             veil.raycastTarget = true;
+            Image dusk = Img(_noticeLayer, "scene_halo_or", "Lueur du lieu");
+            if (dusk.sprite == null) dusk.enabled = false;
+            dusk.color = new Color(1f, 0.86f, 0.6f, 0.32f);
+            Place(dusk.rectTransform, 960, 540, 1900, 1100);
+            int first = _noticeLayer.childCount;
             Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, 92, 780, 84);
             rib.color = UiKit.Hex(0xe8573f);
@@ -56,16 +61,18 @@ namespace Deck.UI
             int shown = 0;
             foreach (string l in rest)
             {
-                if (shown >= 3 || y + 30f > 992f) break;
+                if (shown >= 3 || y + 34f > 985f) break;
                 TextMeshProUGUI lt = Txt(_noticeLayer, l, 25, UiKit.Cream, false, TextAlignmentOptions.Center);
-                lt.fontStyle = FontStyles.Italic;
                 lt.textWrappingMode = TextWrappingModes.Normal;
                 lt.enableAutoSizing = true; lt.fontSizeMin = 15; lt.fontSizeMax = 25;
                 lt.raycastTarget = false;
-                Place(lt.rectTransform, 960, y + 30f, 1320, 52);
-                y += 56f; shown++;
+                Place(lt.rectTransform, 960, y + 34f, 1240, 58);
+                y += 70f; shown++;
             }
-            DebugNoticeSheet = new Rect(300f, 140f, 1320f, Mathf.Max(100f, y - 140f));
+            // un compte rendu court ne reste pas ramassé en haut de l'écran : tout descend vers le milieu (Loïc, 21 décembre)
+            float down = Mathf.Clamp((1080f - y) * 0.5f - 60f, 0f, 160f);
+            for (int i = first; i < _noticeLayer.childCount; i++) ((RectTransform)_noticeLayer.GetChild(i)).anchoredPosition += new Vector2(0f, -down);
+            DebugNoticeSheet = new Rect(300f, 140f + down, 1320f, Mathf.Max(100f, y - 140f));
             DebugReportFocus = designate ? n.focus : -2; DebugReportStamp = n.stamp ?? ""; DebugReportGifts = n.gifts.Count; DebugReportWinner = designate ? -2 : n.winner;
             Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
             wordBack.color = ReportNight;
@@ -185,20 +192,15 @@ namespace Deck.UI
         /// <summary>La phrase courte, sur une bande de papier.</summary>
         private void ReportVerdict(string text, float cy)
         {
-            Image shade = Img(_noticeLayer, "__aucun", "Ombre de la bande"); shade.sprite = null;
-            shade.color = new Color(0f, 0f, 0f, 0.35f);
-            Place(shade.rectTransform, 966, cy + 8f, 1180, 84);
-            Image band = Img(_noticeLayer, "__aucun", "Bande"); band.sprite = null;
-            band.color = UiKit.Cream;
-            Place(band.rectTransform, 960, cy, 1180, 84);
-            UiKit.InkOutline(band.gameObject, 4f);
-            PaperGrain(band.rectTransform);
-            TextMeshProUGUI tx = Txt(_noticeLayer, text, 34, UiKit.Ink, true, TextAlignmentOptions.Center);
-            tx.fontStyle = FontStyles.Italic | FontStyles.Bold;
+            TextMeshProUGUI tx = Txt(_noticeLayer, KeepTogether(text), 34, UiKit.Ink, true, TextAlignmentOptions.Center);
+            float w = Mathf.Clamp(tx.GetPreferredValues(tx.text, 4000f, 0f).x + 140f, 620f, 1180f);   // un billet à la taille de sa phrase
+            RectTransform band = Ticket(_noticeLayer, "", "", "", 960f, cy, w, 92f, 0.4f, null);
+            band.name = "Bande";
+            tx.transform.SetAsLastSibling();
             tx.textWrappingMode = TextWrappingModes.Normal;
             tx.enableAutoSizing = true; tx.fontSizeMin = 18; tx.fontSizeMax = 34;
             tx.raycastTarget = false;
-            Place(tx.rectTransform, 960, cy, 1120, 72);
+            Place(tx.rectTransform, 960, cy, w - 70f, 72);
         }
 
         /// <summary>Ce que chacun reçoit : une petite carte de papier par cadeau, le signe du héros au coin, le dessin, le nom, une ligne.</summary>

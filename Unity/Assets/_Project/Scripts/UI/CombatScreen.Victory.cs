@@ -320,15 +320,13 @@ namespace Deck.UI
             {
                 title = "La Taupe t'a glissé une piste.";
                 body = piste != null ? "« " + FicheBody(piste) + " »" : "Elle est dans ton carnet.";
-                extra = "Dis-la à voix haute… ou raconte autre chose. Les autres vérifieront sur la feuille.";
-                // le possédé : sa piste a une version piégée, qu'il pourra montrer au tableau d'enquête (journal « piege_pret »)
-                if (piste != null && !string.IsNullOrEmpty(piste.trap)) extra = "Montrée piégée, elle dira : « " + FicheBody(new F.FicheV { kind = 3, text = piste.trap }) + " »";
+                extra = "Dis-la à voix haute… ou raconte autre chose. Attention : elle peut être fausse.";
             }
             else
             {
                 title = "La Taupe a glissé une piste " + ToWhom(ClueName(f, rep.holder, me)) + ".";
                 body = "À lui de la dire à voix haute… ou de mentir.";
-                extra = "Ce qu'il dira se vérifie sur le procès-verbal.";
+                extra = "Attention : la piste elle-même peut être fausse. Vérifiez sur le procès-verbal.";
             }
             DebugVictoryLine = title;
             TextMeshProUGUI tt = Txt(bubble, title, 31, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);

@@ -94,6 +94,7 @@ namespace Deck.UI
             catch (Exception) { args = Array.Empty<string>(); }
             if (args.Contains("-deck-sans-films")) return false;
             if (args.Contains("-deck-films")) return true;
+            if (args.Contains("-foire")) return false;   // essai de la fête foraine : l'intro passerait par-dessus la fête
             if (Application.isBatchMode) return false;
             string[] tests = { "-deck-click-test", "-deck-click-lots", "-deck-clickguest", "-deck-autotest", "-deck-shots", "-deck-netshot",
                                "-deck-tableshot", "-deck-winshot", "-deck-title-shots", "-deck-nom-test", "-deck-solo-test", "-deck-hostauto", "-deck-watch" };

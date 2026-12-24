@@ -270,7 +270,7 @@ namespace Deck.UI
         {
             Dictionary<int, bool> cand = c.candidates.Where(o => o.index >= 0).ToDictionary(o => o.index, o => o.allowed);
             VoteCards(f, me, _czKey, p => cand.TryGetValue(p, out bool a) && a, c.myVote, p => PlayFlow(FK.Council, p),
-                false, "", "", CouncilVoters(f, c), false, _councilRoom ? ArrivedAt(F.FlowPhase.Council.ToString()) : -1f);
+                "", "", CouncilVoters(f, c), false, _councilRoom ? ArrivedAt(F.FlowPhase.Council.ToString()) : -1f);
             CouncilMarks(f, c, me, true);
             CouncilLines(c);
             string mine = c.myVote < 0 ? "Qui commande ? Clique sur la carte d'un autre joueur." : "Tu votes pour " + ClueName(f, c.myVote, me) + ". Tu peux encore changer.";
@@ -314,7 +314,7 @@ namespace Deck.UI
                         () => PlayFlow(FK.CouncilTrap, -1), false, true);
                 else if (c.canTrap)
                     Ticket(_phase, c.trapped >= 0 ? "Déplacer le piège ici" : "Piéger cet Atout",
-                        (c.trapped >= 0 ? "" : "Coûte " + c.trapCost + " Dîme. ") + "La première fois qu'on le jouera : aucun effet, et chaque héros y laisse des PV.",
+                        (c.trapped >= 0 ? "" : "Coûte " + c.trapCost + " Dîme. ") + "La première fois qu'on le jouera, il n'aura aucun effet, et chaque héros y laissera des PV.",
                         "toi seul le vois", 235, 925, 420, 120, -1f, () => PlayFlow(FK.CouncilTrap, cur), false, true);
                 else if (gone)
                     Ticket(_phase, "Ton piège est parti", "Il est dans le deck de celui qui a reçu la carte.", "toi seul le vois", 235, 925, 420, 120, -1f, null, false, true);
@@ -323,7 +323,7 @@ namespace Deck.UI
 
             Dictionary<int, bool> cand = c.candidates.Where(o => o.index >= 0).ToDictionary(o => o.index, o => o.allowed);
             VoteCards(f, me, _czKey, p => cand.TryGetValue(p, out bool a) && a, c.myVote, p => PlayFlow(FK.Council, p),
-                false, "", "", CouncilVoters(f, c), false, _councilRoom ? ArrivedAt(F.FlowPhase.Council.ToString()) : -1f);
+                "", "", CouncilVoters(f, c), false, _councilRoom ? ArrivedAt(F.FlowPhase.Council.ToString()) : -1f);
             CouncilMarks(f, c, me, false);
             CouncilLines(c);
             string name = cur >= 0 && cur < c.atouts.Count ? c.atouts[cur].name : "cet Atout";
@@ -518,7 +518,7 @@ namespace Deck.UI
         {
             Dictionary<int, bool> cand = c.candidates.Where(o => o.index >= 0).ToDictionary(o => o.index, o => o.allowed);
             VoteCards(f, me, _czKey, p => cand.TryGetValue(p, out bool a) && a, c.myVote, p => PlayFlow(FK.Council, p),
-                false, "Personne", "tu n'épingles personne", CouncilVoters(f, c), true, _councilRoom ? ArrivedAt(F.FlowPhase.Council.ToString()) : -1f);
+                "Personne", "tu n'épingles personne", CouncilVoters(f, c), true, _councilRoom ? ArrivedAt(F.FlowPhase.Council.ToString()) : -1f);
             CouncilMarks(f, c, me, false);
             string mine = c.myVote == -2 ? "Qui surveiller ? Pose ton épingle sur une carte, ou sur personne."
                 : (c.myVote == -1 ? "Tu n'épingles personne." : "Tu épingles " + ClueName(f, c.myVote, me) + ".") + " Tu peux encore changer.";

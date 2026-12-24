@@ -48,8 +48,25 @@ namespace Deck.UI
         {
             DebugEndTurnCalls++;
             if (IAmBoss) { CancelAim(); PlayFlow(FK.BossCommit); return; }
+            if (CanTakeBack(_v))
+            {
+                // un double clic sur « FIN DU TOUR » ne doit pas rendre le tour aussitôt
+                if (Time.unscaledTime - _endAt < 0.6f) return;
+                PlayFlow(FK.ResumeTurn);
+                return;
+            }
+            _endAt = Time.unscaledTime;
             Send(IntentKind.EndTurn);
         }
+
+        private float _endAt = -10f;
+        private GameObject _endCap;
+        /// <summary>
+        /// Retour des bêta-testeurs de la bêta 9 : « ajoute une option où on peut s'enlever du ready, sinon on est lock ». Mon tour est fini,
+        /// mais un autre héros joue encore : je peux le reprendre (la règle dit quand : canResume).
+        /// </summary>
+        private static bool CanTakeBack(PlayerView v) =>
+            v != null && v.endedTurn && !v.downed && v.phase == "Combat" && v.hasFlow && v.flow != null && v.flow.combat != null && v.flow.combat.canResume;
 
         private void Redraw()
         {
@@ -112,7 +129,7 @@ namespace Deck.UI
             DrawAbduction(f, newLines, v.playerId);
             DrawTrophy(f, newLines, v.playerId); // le possédé révélé vient d'être vaincu : le trophée (CombatScreen.Trophy.cs)
             DrawOmen(newLines);
-            DrawShares(v, newLines);
+            WatchCarnet(v, newLines);
             DrawGridStep(v, f);
             DoorFilmWatch(v, f, newLines); // la Porte de l'étage vient de changer de place : son film (CombatScreen.Films.cs)
             RefreshStrokes();
@@ -318,7 +335,8 @@ namespace Deck.UI
             foreach (F.FoeV foe in f.combat.foes)
             {
                 if (!_unitsById.TryGetValue(foe.id, out UnitW uw) || uw.bubble == null) continue;
-                // Intentions : jusqu'à trois, côte à côte au-dessus de la tête.
+                // Intentions, côte à côte au-dessus de la tête : toutes. Melchisédech peut annoncer plus de trois cartes ; avant, l'écran n'en
+                // montrait que trois et la quatrième semblait ne pas marcher (retour des bêta-testeurs de la bêta 9).
                 uw.bubblePicto.gameObject.SetActive(false);
                 uw.bubbleT.gameObject.SetActive(false);
                 // Toutes les anciennes rangées, même celles qui attendent leur destruction (deux mises à jour dans la même image) : un seul nombre à l'écran.
@@ -330,7 +348,7 @@ namespace Deck.UI
                     DestroyNow(old.gameObject);
                 }
                 // Révélation en duel, pendant le tour de l'autre camp : le panneau « … JOUE… » prend la place de la bulle (le « ? » dépassait dessous, capture du 12 décembre)
-                var intents = foe.alive && !(f.combat.duel && f.combat.announcing) ? foe.intents.Take(3).ToList() : new List<F.IntentV>();
+                var intents = foe.alive && !(f.combat.duel && f.combat.announcing) ? foe.intents.ToList() : new List<F.IntentV>();
                 uw.bubble.gameObject.SetActive(intents.Count > 0);
                 if (intents.Count > 0)
                 {
@@ -377,13 +395,17 @@ namespace Deck.UI
                         IntentTip(row, foe, intents[i], left - gapOut * 0.5f, x0 + gapOut * 0.5f);
                         x0 += gapOut;
                     }
-                    float bw = Mathf.Max(148f, total + 36f);
+                    // le cadre dessiné s'élargit avec la bulle : ses bords prennent leur part (revue 43 : cinq cartes, le premier feu et le dernier 9 dessus)
+                    float bw = Mathf.Max(148f, total + 36f + (intents.Count > 3 ? total * 0.12f : 0f));
                     Local(row, 0, -8, bw, 90);
                     ((Image)uw.bubble.GetComponent<Image>()).sprite = _art != null ? _art.Ui(bw > 150f ? "bulle_intention_large" : "bulle_intention") : null;
                     uw.bubble.sizeDelta = new Vector2(bw, 112f);
                     // à 5 ou 6 anges (cartes serrées, écart de 12) : la bulle rétrécit pour tenir dans la largeur de sa carte + 6 px,
                     // les bulles voisines gardent au moins 6 px entre elles (revue PC 26 : « rien ne se touche »)
-                    float bs = f.combat.foes.Count(x => x.alive) >= 5 ? Mathf.Min(1f, (uw.w + 6f) / bw) : 1f;
+                    int standing = f.combat.foes.Count(x => x.alive);
+                    float bs = standing >= 5 ? Mathf.Min(1f, (uw.w + 6f) / bw) : 1f;
+                    // plus de trois intentions : la bulle rétrécit pour rester au-dessus de lui (640 s'il est seul en face, 440 sinon)
+                    if (intents.Count > 3) bs = Mathf.Min(bs, (standing <= 1 ? 640f : 440f) / bw);
                     uw.bubble.localScale = new Vector3(bs, bs, 1f);
                 }
                 // Sous la barre de vie : d'abord sa règle propre (le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au
@@ -466,11 +488,12 @@ namespace Deck.UI
             }
             else
             {
-                bool canEnd = !c.announcing && !v.endedTurn && !v.downed;
-                _endBtn.interactable = canEnd;
+                bool canEnd = !c.announcing && !v.endedTurn && !v.downed, back = CanTakeBack(v);
+                _endBtn.interactable = canEnd || back;
                 _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
-                _endT.text = c.announcing ? "ATTENDS…" : canEnd ? "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "") : (v.downed ? "À TERRE" : "EN ATTENTE");
-                _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
+                _endT.text = c.announcing ? "ATTENDS…" : canEnd ? "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "") : (v.downed ? "À TERRE" : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
+                _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
+                if (_endCap != null) _endCap.SetActive(!back);   // E ne reprend pas le tour : pas d'étiquette
             }
         }
 
@@ -622,7 +645,12 @@ namespace Deck.UI
             bool want = f.notice != null && f.notice.id > seen && f.notice.lines != null;
             // Sur la grande carte, un lieu à lire écrit déjà ce texte en grand à droite du plateau (avec son bouton CONTINUER) : pas de second panneau par-dessus.
             if (want && (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title) { _noticeSeen[seat] = f.notice.id; want = false; }
-            if (!want) { if (_noticeShownId >= 0) ClearNotice(); return; }
+            if (!want)
+            {
+                // un message « cartes améliorées » reste ouvert jusqu'à son clic (CombatScreen.Changes.cs)
+                if (_noticeShownId >= 0 && !(_noticeShownId >= UpgradeIds && _noticeShownSeat == seat)) ClearNotice();
+                return;
+            }
             if (_noticeShownId == f.notice.id && _noticeShownSeat == seat) return;
             ClearNotice();
             _noticeShownId = f.notice.id;
@@ -651,7 +679,7 @@ namespace Deck.UI
                     break;
                 case F.FlowPhase.Reward:
                     sb.Append(f.reward.done).Append('|').Append(string.Join(",", f.reward.offers.Select(o => o.id)))
-                        .Append('|').Append(string.Join(",", f.reward.packs.Select(p => p.id + ":" + p.cards.Count))).Append('|').Append(f.reward.took).Append('|').Append(f.reward.swapIndex);
+                        .Append('|').Append(string.Join(",", f.reward.packs.Select(p => p.id + ":" + p.cards.Count))).Append('|').Append(f.reward.took);
                     break;
                 case F.FlowPhase.Event:
                     F.EventV e = f.evt;
@@ -669,7 +697,7 @@ namespace Deck.UI
                     break;
                 case F.FlowPhase.Tribunal:
                     sb.Append(f.tribunal.myVote).Append('|').Append(f.tribunal.votedCount);
-                    sb.Append('|').Append(f.tribunal.stage).Append(f.tribunal.deposed).Append(f.tribunal.depositions.Count).Append('|').Append(f.register.known).Append(f.fiches.Count);
+                    sb.Append('|').Append(f.fiches.Count);
                     break;
                 case F.FlowPhase.Trial:
                     sb.Append(f.trial.id).Append('|').Append(f.trial.stage).Append('|').Append(f.trial.myPick).Append('|').Append(f.trial.votedCount).Append('|').Append(string.Join(",", f.trial.roped)).Append('|').Append(string.Join(",", f.trial.tiles));
@@ -724,10 +752,11 @@ namespace Deck.UI
             var phase = (F.FlowPhase)f.phase;
             if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); DevilLeave(); SuiteLeave(); EnvelopeLeave(); TrimReset(); }
             if (phase != F.FlowPhase.Fair) FairLeave();
+            if (phase != F.FlowPhase.Event) { _silenceSeen.Clear(); DebugSilencePopup = false; }
             if (_arriveKey.Length > 0 && !_arriveKey.StartsWith(phase.ToString(), StringComparison.Ordinal)) _arriveKey = ""; // l'entrée en marchant d'un lieu (CombatScreen.Walk.cs) se rejoue à la prochaine visite
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
-            if (!(v.over || phase == F.FlowPhase.Over)) { _overIntroDone = false; _finFilmTried = false; _defaiteFilmTried = false; UnlockForget(); }
+            if (!(v.over || phase == F.FlowPhase.Over)) { _overIntroDone = false; _finFilmTried = false; _defaiteFilmTried = false; UnlockForget(); PageForget(); }
             if (phase != F.FlowPhase.Event || f.evt.stage != 1) _hammerTarget = -1;
             if (v.over || phase == F.FlowPhase.Over) { DrawOverV2(v, f); return; }
             switch (phase)
@@ -990,9 +1019,10 @@ namespace Deck.UI
 
             if (ho.ready)
             {
-                TextMeshProUGUI w = Txt(_phase, "Tu es prêt. En attente des autres…", 24, UiKit.Cream, true);
-                Place(w.rectTransform, 960, 970, 1000, 40);
+                TextMeshProUGUI w = Txt(_phase, "Tu es prêt. " + WaitFor(f), 24, UiKit.Cream, true);
+                Place(w.rectTransform, 960, 920, 1000, 40);
                 WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
+                KitButton(_phase, "bouton_creme", "REVENIR", 960, 985, 240, 66, 22, UiKit.Ink, () => PlayFlow(FK.HotelReady, 0));
             }
             else KitButton(_phase, "bouton_jaune", "PRÊT", 960, 970, 280, 80, 28, UiKit.Ink, () => PlayFlow(FK.HotelReady));
         }
@@ -1144,7 +1174,7 @@ namespace Deck.UI
             box.name = "Vote du chemin";
             TextMeshProUGUI vt = Txt(box, canVote ? "CHOISISSEZ LE CHEMIN" : "TA MAIN EST LEVÉE", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
             Local(vt.rectTransform, 0, -18, 570, 36);
-            TextMeshProUGUI vs = Txt(box, "Main levée : chacun voit les votes. Égalité : le sort décide.   Votes : " + f.map.votedCount + " / " + f.playerCount, 15, UiKit.Ink, false);
+            TextMeshProUGUI vs = Txt(box, "Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : " + f.map.votedCount + " / " + f.playerCount, 15, UiKit.Ink, false);
             Local(vs.rectTransform, 0, 20, 570, 28);
         }
 
@@ -1287,7 +1317,7 @@ namespace Deck.UI
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             if (_v != null && _v.phase != "Combat") Juice.ClearChains(); // aucun « ×N / dégâts » ne survit au combat, même animé en retard
             TickFez(now);
-            TickShares();
+            TickCarnetBadge();
             TickPencil();
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);
             if (_vocalT != null)

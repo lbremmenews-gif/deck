@@ -22,7 +22,7 @@ namespace Deck.Rules.Flow
         /// Le Bagage : tout au début de la partie, après le tirage du possédé et avant le premier chemin. Chacun choisit un bonus
         /// de départ parmi ceux qu'on lui propose (view.bag), en même temps ; le choix devient public une fois fait.
         Bag = 10,
-        /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : cinq stands, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
+        /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : quatre stands tirés au sort parmi vingt, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
         Fair = 11
     }
 
@@ -50,11 +50,13 @@ namespace Deck.Rules.Flow
         FairStart = 66, FairScore = 67, FairBuy = 68, FairReady = 69, FairChampion = 70,
         /// Allumer l'anneau de commandement du Diable, sur la grande carte (ArcanaGame.Fair.cs).
         Ring = 71,
+        /// Reprendre son tour après « Fin du tour », tant qu'un autre joue encore (CombatV.canResume). HotelReady, FairReady et VigilReady : a = 0, je ne suis plus prêt.
+        ResumeTurn = 72,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
         UseVoice = 3,     // a = ShadowOp, b = cible (id d'unité)
-        TakeReward = 4,   // a = index de l'offre ; b = -1 la carte s'ajoute au jeu ; b = -2 le Troc : elle prend la place de la carte de base proposée (reward.swapIndex) ; b >= 0 : elle prend la place de cette carte de départ du deck
+        TakeReward = 4,   // a = index de l'offre ; la carte s'ajoute au jeu (b reste à -1)
                           // « Le Tri » (paquet dont sort > 0) : pts = les places des cartes que je sors ; 0..n-1 = une carte de mon deck (view.deck), n + k = la k-ième carte du paquet. Sans pts : le jeu choisit.
         SkipReward = 5,
         VoteEvent = 6,    // a = option, ou joueur désigné, ou -1 pour « rien à déclarer »
@@ -80,14 +82,13 @@ namespace Deck.Rules.Flow
         PassFiole = 26,   // hors combat : je tends ma fiole a au joueur b (public ; refusé s'il n'a plus de place)
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
         Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
-        Plant = 33,       // possédé seulement, à tout moment : je glisse une piste de mon choix sous la porte du joueur a ; pts = { mesure, forme, n° du combat }, elle doit coller au procès-verbal (voir plantOptions). Il la trouvera après le prochain combat.
-        Share = 34,       // à tout moment : je montre ma fiche n° a au joueur b (il en reçoit la copie ; les autres n'en savent rien). Il faut seat.shares > 0 : une au départ, une de plus à chaque piste que la Taupe me glisse après un combat. c = 1, possédé seulement : la copie est piégée, elle dit fiche.trap
+        Plant = 33,       // possédé seulement, à tout moment, une fois par étage : à la fin du combat, la Taupe remettra une fausse piste au joueur a, à la place de la vraie (voir plantsLeft, plantTarget)
+        // 34 : libre (« montrer une fiche à un joueur », retiré à la demande de Loïc le 22 décembre)
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
         Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
         Bag = 32,         // le Bagage (phase Bag) : a = index du bonus de départ choisi dans bag.offers
-        CouncilTrap = 31, // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
-        Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat }) ; a >= 0 avec c = 1, possédé seulement : la version piégée (fiche.trap)
+        CouncilTrap = 31  // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
     }
 
     [Serializable]
@@ -98,7 +99,7 @@ namespace Deck.Rules.Flow
         public int a = -1;
         public int b = -1;
         public int c = -1;
-        public int[] pts;          // MapDraw : les points du tracé ; Buy du « Grand Oubli » : les places des cartes gardées (voir aussi Plant, TakeReward, Depose)
+        public int[] pts;          // MapDraw : les points du tracé ; Buy du « Grand Oubli » : les places des cartes gardées (voir aussi TakeReward)
 
         public IntentKind Kind => (IntentKind)kind;
 
@@ -124,6 +125,7 @@ namespace Deck.Rules.Flow
         public int actor = -1;
         public int target = -1;
         public int amount;
+        public int blocked;        // Damaged : ce que l'Armure a paré
         public string card = "";
         public string vfx = "";
         public string key = "";
@@ -149,9 +151,12 @@ namespace Deck.Rules.Flow
         /// Les événements vus aux parties d'avant (les plus récents à la fin), tenus par l'hôte d'une partie à l'autre (retour de Loïc du
         /// 19 décembre : « j'ai l'impression de toujours voir les mêmes events »). Tant qu'il en reste d'autres, le tirage ne les ressort pas.
         public List<string> RecentEvents = new List<string>();
+        /// « Les Pages du Livre » (ArcanaPages.cs) : combien de pages la table a ouvertes. C'est l'hôte qui le donne : le plus grand nombre de
+        /// pages parmi les joueurs de la table (chacun garde le sien dans son profil). 0 : le jeu de base, sans rien de ce qu'il y a sur les pages.
+        public int Pages;
         /// Un événement unique pas encore sorti (Le Fez) a une chance sur UniqueOdds de passer devant le tirage ordinaire. 0 : tirage ordinaire seulement.
         public int UniqueOdds = 3;
-        /// Les indices : épreuves, miettes, Veillée et dépositions avant le tribunal. Faux : la partie se joue comme avant.
+        /// Les indices : épreuves, miettes, Veillée et fiches de la Taupe. Faux : la partie se joue comme avant.
         public bool Clues = true;
         /// Un « mystère » du chemin est une épreuve une fois sur TrialOdds (0 : jamais ; il en reste une avant chaque tribunal).
         public int TrialOdds = 3;
@@ -174,6 +179,9 @@ namespace Deck.Rules.Flow
         /// du traître hein ? ») : Gâter, Lâcher un ange majeur, Fausser la Porte et Troubler la boule, chacun pour toute la partie, en plus de l'Œil
         /// qui piège et de « Déplacer la Porte ». Leurs ids dans GridV.coups : ArcanaGame.SabEyesBase + 0 à 3. Faux : les yeux seuls.
         public bool EyesSabotages;
+        /// Le doute : aucune vraie piste n'écarte jamais un certain loyal, tiré au sort pour chaque possédé. L'enquête finit donc à deux suspects,
+        /// jamais sur un seul nom (bêta-testeurs, 21 décembre : « trop facile de trouver qui est le traître avec les indices »). ArcanaGame.Inquiry.cs.
+        public bool Doubt;
 
         /// La grande carte : plus de chapitres, une carte de cases face cachée, un Chef et sa Lanterne (ArcanaGame.Map.cs).
         public bool Grid;
@@ -188,7 +196,7 @@ namespace Deck.Rules.Flow
         /// remplacées par d'autres événements aléatoires très cool » : plus de Conclave (0), deux Curiosités par étage (ArcanaGame.Curios.cs).
         /// 19 décembre, 16 h 32 : « laisse une case conclave par étage, sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon, là plus
         /// de conclave, plus de moyen de changer le chef » : un Conclave et une Curiosité par étage ; l'achat ferme les Conclaves (CloseConclaves).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -222,6 +230,10 @@ namespace Deck.Rules.Flow
 
     // ---------- Ce qu'un joueur voit (champs publics et listes : sérialisable tel quel) ----------
 
+    /// Le texte d'une carte de la main quand elle vise cet ange (« target » : l'identifiant de l'ange), et le même avec ses chiffres normaux.
+    [Serializable]
+    public sealed class AimedV { public int target; public string text = ""; public string basis = ""; }
+
     [Serializable]
     public sealed class CardV
     {
@@ -233,7 +245,8 @@ namespace Deck.Rules.Flow
         public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (tampon REFUSÉ, Étiquette…), vide sinon
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
         public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
-        public string textBase = "";    // en main : le texte sans ce que la carte a gagné depuis qu'elle y est (tours en main, Forge, Armure…) ; vide si rien n'a grossi. L'écran écrit en vert les chiffres qui diffèrent de « text »
+        public string textBase = "";    // en main : le texte sans ce que la carte a gagné depuis qu'elle y est (tours en main, Forge, Armure…) ; vide si rien n'a changé. L'écran compare avec « text » : vert si le chiffre a monté, rouge s'il a baissé
+        public List<AimedV> aimed = new List<AimedV>(); // en main : le texte pour chaque ange qui en change les chiffres (Entailles, Proie, règle de l'ange), à montrer pendant la visée
         public string shadowBase = "";  // pareil pour shadowFull (Hibou en Ombre)
         public string shadowFull = "";  // main du Hibou en Ombre : le texte entier de la carte tel qu'elle agit (« 7 dégâts à un ange. » à la place de « Un héros gagne 7 Armure. »), à écrire à la place du texte ; vide sinon
         public int cost;
@@ -263,6 +276,7 @@ namespace Deck.Rules.Flow
         public int uses;            // Rodage : utilisations déjà faites (à écrire « 3 sur 8 » tant que la carte n'est pas améliorée)
         public string goesWith = "";// écran des paquets et des souvenirs : « Va avec : Écrasement, Forteresse. » (cartes de MON deck) ; vide : rien
         public bool ovni;           // une carte OVNI rapportée de l'Enlèvement (sans classe : cadre « ovni »)
+        public int page;            // Les Pages du Livre : 0 carte de base ; sinon le numéro de la page qui l'ouvre (Collection : « ? » tant que le profil ne l'a pas)
     }
 
     [Serializable]
@@ -278,7 +292,6 @@ namespace Deck.Rules.Flow
         public int dejaVu;         // Les Backrooms : combats pendant lesquels il a encore « Déjà-vu » (0 : rien). Visible de tous.
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
         public bool bicorne;       // Chef à vie : il a acheté la place à Napoléon et porte son bicorne (visible de tous, jusqu'à la fin de la partie)
-        public int shares;         // fiches qu'il peut encore montrer à un autre joueur (public) : une au départ, une de plus à chaque piste de la Taupe
         public bool chief;         // le Chef élu au dernier Conseil : il tranche les égalités des votes à patte levée (public)
         public bool watched;       // sous surveillance jusqu'au prochain Conseil : en combat, toute la table voit sa main (public)
         public int pin = -1;       // le joueur qu'il soupçonne à voix haute (-1 : personne) ; public
@@ -304,6 +317,8 @@ namespace Deck.Rules.Flow
         public bool allowed = true;   // dans un coffre : ce joueur peut la porter
         public bool trophy;           // trophée : ne sort d'aucun coffre ; à montrer à part (« Le Diable par la Queue », gagné sur le possédé révélé)
         public string how = "";       // pour un trophée : la seule façon de le gagner, en une phrase
+        public bool louche;           // louche : bonne pour celui qui la porte, mauvaise pour la table
+        public int page;              // Les Pages du Livre : 0 relique de base ; sinon le numéro de la page qui l'ouvre
     }
 
     /// Une fiole : un objet à usage unique, gardé d'un combat à l'autre. Gratuite à utiliser, elle ne compte pas comme une carte.
@@ -495,6 +510,7 @@ namespace Deck.Rules.Flow
         public bool final;
         public int bossPlayer = -1;       // au combat final, tout le monde sait qui tient Melchisédech
         public bool wager;                // Le Pari est tenu : anges plus forts, souvenirs meilleurs si la table gagne
+        public bool canResume;            // j'ai fini mon tour mais un autre joue encore : je peux le reprendre (IntentKind.ResumeTurn)
         public bool announcing;           // Melchisédech pose ses cartes : les héros attendent. En duel (Révélation) : c'est à l'autre camp de jouer, j'attends
         /// La Révélation en duel (12 déc.) : le possédé révélé combat la table avec son propre deck. final et iAmBoss restent faux :
         /// chacun a un écran de héros ordinaire. Pour la table, un seul ennemi : lui (FoeV.heroClass = sa classe). Pour lui, un ennemi
@@ -530,7 +546,7 @@ namespace Deck.Rules.Flow
     {
         public List<CardV> offers = new List<CardV>();   // paquets d'une seule carte (partie complète, événements) : la carte de chaque paquet, comme avant ; vide quand les paquets ont plusieurs cartes
         public List<PackV> packs = new List<PackV>();    // ce qu'on me propose : toujours rempli (un paquet d'une carte = un souvenir seul)
-        public int packSize;              // cartes par paquet ; 1 : souvenirs seuls (Troc possible), plus : paquets entiers
+        public int packSize;              // cartes par paquet ; 1 : souvenirs seuls, plus : paquets entiers
         public int packRemove;            // prendre un paquet de plusieurs cartes retire ce nombre de cartes de base en double
         public string took = "";          // après mon choix : le nom du paquet pris (vide si j'ai passé)
         public List<string> gone = new List<string>();   // après mon choix : les cartes de base qui ont quitté mon jeu
@@ -539,8 +555,6 @@ namespace Deck.Rules.Flow
         /// Par siège : les PV que ses propres cartes lui ont coûtés pendant le combat, et ce qui lui en est rendu (« Sang versé : 6, rendu : 3 »).
         public List<int> selfBled = new List<int>(), bledBack = new List<int>();
         public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
-        public int swapIndex = -1;        // le Troc : la carte de base de mon deck (index dans view.deck) que le souvenir peut remplacer ; -1 : rien à remplacer
-        public string swapName = "";      // son nom, pour le bouton « Remplacer une carte de base (Coup) »
         public bool hidden;               // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : personne ne voit qui choisit, seats[i].ready reste faux
     }
 
@@ -645,7 +659,39 @@ namespace Deck.Rules.Flow
         public string verdict = "";                    // une phrase courte, en grand
         public List<GiftV> gifts = new List<GiftV>();  // ce que chacun reçoit, en petites cartes
         public List<string> rest = new List<string>(); // ce qui reste à dire, en peu de mots
+        // Les vignettes d'un avis ordinaire (ArcanaGame.Tiles.cs) : un dessin, un titre, une phrase courte, à la place du pavé de lignes.
+        public List<TileV> tiles = new List<TileV>();
+        // Les cartes qui viennent de changer dans les jeux (ArcanaGame.Changes.cs), avec une phrase sous le titre : l'écran montre les vraies cartes.
+        public List<DeckChangeV> changes = new List<DeckChangeV>();
+        public string sub = "";
+        public string place = "";                      // l'événement d'où viennent ces cartes : son décor se peint derrière
         public bool HasCard => votes.Count > 0 || tally.Count > 0 || focus >= 0 || gifts.Count > 0 || verdict.Length > 0;
+    }
+
+    /// Une carte améliorée d'office, ou une carte de départ qui s'en va, dans le jeu d'un joueur (la nuée, le Trésor, le Sacre, le Bras droit).
+    [Serializable]
+    public sealed class DeckChangeV
+    {
+        public int player = -1;
+        public bool gone;                  // la carte a quitté le jeu ; sinon elle est améliorée
+        public bool gained;                // la carte vient d'arriver dans le jeu (les cartes de L'Enlèvement)
+        public CardV card = new CardV();   // la carte AVANT (upName, upText, upCost, upGain : après) ; id vide : rien n'a changé pour lui
+        public DeckChangeV Copy() => new DeckChangeV { player = player, gone = gone, gained = gained, card = card };
+    }
+
+    /// Une vignette d'un avis : un dessin, une étiquette, un titre de quelques mots, une phrase courte.
+    [Serializable]
+    public sealed class TileV
+    {
+        public string kind = "";   // "heros" (la carte du joueur), "relique", "carte", "image" (un dessin de Resources/Ui)
+        public string id = "";
+        public int player = -1;
+        public string tag = "";
+        public string big = "";
+        public string text = "";
+        public string badge = "";  // un petit dessin accroché au coin (la médaille du champion)
+        public int have, goal;     // une jauge « 24 / 28 » sous le titre (goal 0 : pas de jauge)
+        public TileV Copy() => new TileV { kind = kind, id = id, player = player, tag = tag, big = big, text = text, badge = badge, have = have, goal = goal };
     }
 
     /// Un cadeau d'un compte rendu : une relique, une carte (l'Opprobre), des pièces.
@@ -672,6 +718,7 @@ namespace Deck.Rules.Flow
         public List<string> seals = new List<string>();
         public List<string> pending = new List<string>();
         public List<string> finalNotes = new List<string>();
+        public List<string> finalShort = new List<string>();   // les mêmes en une ligne chacun (avec eyesOn) : ce que la page noire écrit
         // Les trois yeux (eyesOn) : ce que le possédé peut ouvrir, et le Murmure (ArcanaGame.Eyes.cs).
         // Les anciens champs (dime, objectif, boutique) restent vides.
         public bool eyesOn;
@@ -681,7 +728,7 @@ namespace Deck.Rules.Flow
         public string whisper = "";       // le Murmure : la bulle rouge (vide : rien à souffler)
         public int whisperEye = -1;       // l'œil soufflé (ArcanaRun.Eye*), -1 : un simple rappel
         public int whisperTarget = -1;    // en combat : l'id du héros ou de l'ange soufflé ; sur la carte : la direction (l'Œil qui piège) ; -1 sinon
-        // « Déplacer la Porte », une fois dans la partie, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
+        // « Déplacer la Porte », une fois par possédé, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
         // id = ArcanaGame.DoorMoveId (3), combat faux, used (déjà fait dans la partie), ready (possible maintenant), a = ArcanaGame.CoupDoor
         // (IntentKind.Coup, sans case à viser). Rempli seulement avec eyesOn.
         public EyeV doorMove = new EyeV { id = -1 };
@@ -727,9 +774,6 @@ namespace Deck.Rules.Flow
         public List<OptionV> candidates = new List<OptionV>();
         public int myVote = -2;           // -2 pas voté, -1 abstention
         public int votedCount;
-        public int stage = 1;             // 0 : les dépositions (chacun pose une fiche, vraie ou fausse, ou rien) ; 1 : le vote
-        public bool deposed;              // étape 0 : j'ai déposé
-        public List<DepositionV> depositions = new List<DepositionV>();   // étape 1 : toutes, retournées en même temps
     }
 
     // ---------- Les indices ----------
@@ -739,7 +783,7 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class FicheV
     {
-        public int index;                 // sa place dans mon carnet (pour la déposer)
+        public int index;                 // sa place dans mon carnet
         public int night;
         public int kind;
         public int a = -1;
@@ -748,13 +792,8 @@ namespace Deck.Rules.Flow
         public string title = "";
         public string text = "";
         public List<int> cleared = new List<int>();   // Flair seulement : les joueurs que sa réponse écarte. Vide pour une piste : au joueur de le lire dans le procès-verbal.
-        public bool slipped;              // trouvée sous ma porte, sans annonce : elle vient de la Taupe... ou du possédé. Peut être fausse.
-        public int from = -1;             // le joueur qui me l'a montrée (copie exacte de sa fiche), -1 si elle est à moi
-        public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat (nightly faux) dit toujours vrai.
-        public string trap = "";          // possédé seulement, sur ses pistes : ce que dira la version piégée s'il la montre (Share ou Depose avec c = 1). Vide : rien à falsifier.
-        public int trapFight;             // le n° du combat dont parle la version piégée (0 si trap est vide)
-        public List<int> shownTo = new List<int>();       // dans mon carnet : les joueurs à qui j'ai déjà montré cette fiche (la leur remontrer est refusé)
-        public List<int> trapShownTo = new List<int>();   // possédé seulement : ceux à qui j'ai montré sa version piégée
+        public bool slipped;              // trouvée sous ma porte, sans annonce : elle vient de la Taupe, et dit vrai.
+        public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat dit vrai, sauf si le possédé l'a échangée (une fois par étage).
     }
 
     /// Une ligne du tableau d'enquête : ce que la table dit d'un joueur (épingles) et ce que mon carnet en dit.
@@ -766,15 +805,6 @@ namespace Deck.Rules.Flow
         public bool noted;                // j'ai noté moi-même que je l'écarte (privé, IntentKind.Note)
         public int pin = -1;              // qui il soupçonne (public)
         public int pinnedBy;              // combien le soupçonnent (public)
-    }
-
-    /// Une piste que le possédé peut glisser sous une porte. « lie » : elle ment (elle l'écarte, lui).
-    [Serializable]
-    public sealed class PlantOptionV
-    {
-        public int fight, stat, form;
-        public string text = "";
-        public bool lie;
     }
 
     [Serializable]
@@ -794,14 +824,6 @@ namespace Deck.Rules.Flow
         public int number;
         public int holder = -1;           // à qui la Taupe a glissé la piste de ce combat (-1 : elle n'a rien trouvé)
         public List<FightRowV> rows = new List<FightRowV>();
-    }
-
-    [Serializable]
-    public sealed class DepositionV
-    {
-        public int player;
-        public bool nothing;              // « rien à déclarer »
-        public FicheV fiche = new FicheV();
     }
 
     [Serializable]
@@ -941,6 +963,8 @@ namespace Deck.Rules.Flow
         public string unlock = "";        // héros que cette fin de partie débloque pour toute la table ("" : aucun) : poisson, chien
         public string unlockName = "";    // « Le Poisson »
         public string unlockText = "";    // la phrase de l'écran de déblocage
+        public bool pageWon;              // TOI : ton camp a gagné, une Page du Livre est pour toi (ArcanaPages) ; ton profil passe à la page suivante
+        public int pagesOpen;             // les pages ouvertes pour cette partie (FlowOptions.Pages, le plus avancé de la table)
     }
 
     [Serializable]
@@ -958,8 +982,8 @@ namespace Deck.Rules.Flow
         public int dime;
         public int dimeMax;
         public bool eyesOn;               // les trois yeux de Melchisédech sont en jeu (pas de Dîme : dime et dimeMax restent à 0)
-        public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, perdus pour toujours
-        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte, une fois dans la partie (public, comme les yeux)
+        public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, absents du combat final
+        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte, une fois par possédé (public, comme les yeux)
         public bool possessed;            // toi, maintenant
         public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;
@@ -973,6 +997,7 @@ namespace Deck.Rules.Flow
         public bool voiceChat;            // le vocal de groupe est ouvert pendant cette phase
         public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, revelation(_2) (duel du révélé), melchisedech(_2) (combat final), evenement, hotel, tribunal, fin_restes, fin_melchisedech
         public NoticeV notice = new NoticeV();
+        public List<NoticeV> upgrades = new List<NoticeV>();   // les derniers messages « cartes améliorées » (title, sub, changes) : chacun s'ouvre une fois, après le compte rendu
         public SecretV secret = new SecretV();
         public List<SeatV> seats = new List<SeatV>();
         public List<CardV> deck = new List<CardV>();
@@ -992,8 +1017,8 @@ namespace Deck.Rules.Flow
         public List<FicheV> fiches = new List<FicheV>();   // mon carnet : les fiches que la Taupe m'a glissées (à moi seul)
         public RegisterV register = new RegisterV();
         public List<BoardRowV> board = new List<BoardRowV>();          // le tableau d'enquête, une ligne par joueur
-        public int plantsLeft;                                         // possédé seulement : fausses pistes qu'il peut encore glisser
-        public List<PlantOptionV> plantOptions = new List<PlantOptionV>(); // possédé seulement : les pistes qu'il peut écrire (toutes collent à un procès-verbal)
+        public int plantsLeft;                                         // possédé seulement : 1 s'il a encore sa fausse piste à cet étage, sinon 0
+        public int plantTarget = -1;                                   // possédé seulement : à qui la Taupe la remettra à la fin du combat (-1 : personne pour l'instant)
         public List<FicheV> publicPistes = new List<FicheV>();         // les pistes lues à voix haute pour toute la table (événements) : vraies, personne n'a pu les déformer
         public List<FightReportV> reports = new List<FightReportV>();  // les procès-verbaux des derniers combats (publics)
         public TrialV trial = new TrialV();

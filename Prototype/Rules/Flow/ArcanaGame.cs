@@ -122,6 +122,7 @@ namespace Deck.Rules.Flow
         {
             Cat = cat; _seed = seed; Rng = new Rng(seed); Opt = opt ?? FlowOptions.Full();
             Run = new ArcanaRun(cat, Rng);
+            Run.Pages = Math.Max(0, Math.Min(ArcanaPages.Count, Opt.Pages));
             _describer = new ArcanaCombat(cat, new Rng(1));
             Phase = FlowPhase.Map;
         }
@@ -149,8 +150,9 @@ namespace Deck.Rules.Flow
             // L'Enlèvement n'arrive qu'à peu près une partie sur cinq : s'il est dû, l'ovni passe dans la première moitié de la partie.
             if (Opt.Abduction && Cat.Events.ContainsKey(AbductionId) && Run.AbductionDue)
                 _abductChapter = Rng.Next(Math.Max(1, (Opt.Chapters.Count + 1) / 2));
+            WatchDecks();
             Narrate("partie_debut");
-            if (GridOn) Run.Steps = 0;   // la grande carte : la force des anges et les paquets suivent les pas
+            if (GridOn) { Run.Steps = 0; Run.Walked = 0; }   // la grande carte : la force des anges et les paquets suivent les pas
             if (Opt.Bags) StartBags(); else EnterChapter(0);
         }
 
@@ -173,8 +175,10 @@ namespace Deck.Rules.Flow
         /// et un écran de jeu qui n'a pas encore l'écran du Bagage (FlowOptions.AutoBags).
         public void AutoBags()
         {
+            UpSource from = UpgradeSource();
             for (int i = 0; i < N && Phase == FlowPhase.Bag; i++)
                 if (!_bagDone[i]) BotStep(i, Rng);
+            NoteUpgrades(from);
         }
 
         private bool BagIntent(FlowIntent it)
@@ -249,12 +253,20 @@ namespace Deck.Rules.Flow
             _noticeId++;
             _noticeTitle = title;
             _noticeCard = null;
+            _noticeTiles.Clear();
+            _noticeSub = "";
             _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
-            foreach (string s in _noticeLines) Say("compte_rendu", s);
+            Record(title, _noticeLines);
+        }
+
+        /// Écrit un compte rendu au journal de la partie et aux minutes du Conseil, sans l'ouvrir à l'écran.
+        private void Record(string title, List<string> lines)
+        {
+            foreach (string s in lines) Say("compte_rendu", s);
             // le Conseil relit les comptes rendus du chapitre (événements, épreuves) pour en débattre
             if (Phase != FlowPhase.Council && Phase != FlowPhase.Vigil && Phase != FlowPhase.Tribunal && title != "Le trésor")
             {
-                _minutes.Add(new NoticeV { id = _noticeId, title = title, lines = new List<string>(_noticeLines) });
+                _minutes.Add(new NoticeV { id = _noticeId, title = title, lines = new List<string>(lines) });
                 if (_minutes.Count > MinutesKept) _minutes.RemoveAt(0);
             }
         }
@@ -277,7 +289,6 @@ namespace Deck.Rules.Flow
         {
             if (GridOn) { GridStart(); return; }   // la grande carte : plus de chapitres
             ChapterOrder = order;
-            RefillShares();
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[order] + 1 : 0;
             BuildMap();
             ResetChapterTally();
@@ -414,8 +425,12 @@ namespace Deck.Rules.Flow
         /// noyés : 17 sur 39, pour moins de trois mystères ordinaires par partie. Tant qu'il en reste un que la table n'a pas vu, un mystère
         /// ordinaire sur ComplotPercent % en tire un (0 : le tirage d'avant, sans préférence ; le test au clic le garde pour ses graines).
         public static readonly string[] ComplotIds = { "mur_glace", "agartha", "pole", "ile", "reptiliens", "terre_plate", "illuminati", "trainees", "lune",
-            "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers" };
+            "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers",
+            // les Pages du Livre (20 décembre) : ils ne sortent que si leur page est ouverte
+            "atlantide", "phalene", "cercle" };
         public static int ComplotPercent = 75;
+        /// Un mystère ordinaire sur PagePercent % tire un événement d'une Page du Livre que la table n'a pas encore vu (0 : sans préférence).
+        public static int PagePercent = 60;
         public static bool IsComplot(string id) => Array.IndexOf(ComplotIds, id) >= 0;
 
         /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
@@ -496,6 +511,7 @@ namespace Deck.Rules.Flow
             {
                 case IntentKind.PlayCard: ok = hero != BossId && k.Play(hero, it.a, it.b, it.c); break;
                 case IntentKind.EndTurn: ok = hero != BossId && EndTurnOf(k, it.player, hero); break;
+                case IntentKind.ResumeTurn: ok = hero != BossId && ResumeTurnOf(k, it.player, hero); break;
                 case IntentKind.UseVoice: ok = hero != BossId && it.a >= 0 && it.a <= (int)(EyesOn ? ShadowOp.OeilReveil : ShadowOp.Malefice) && k.UseVoice(hero, (ShadowOp)it.a, it.b); if (ok) NoteVoice(it.player, 1); break;
                 case IntentKind.UseFiole: ok = hero != BossId && k.UseFiole(hero, it.a, it.b); break;
                 case IntentKind.BossPlay: ok = hero == BossId && k.BossPlayCard(it.a, it.b, it.c == 1); break;
@@ -509,6 +525,14 @@ namespace Deck.Rules.Flow
         /// Ne sert qu'à remplir une table : le robot est du côté de l'hôte. Rend faux quand ce n'est pas à lui de jouer ici
         /// (hors combat et hors souvenirs) : l'appelant se rabat alors sur FlowBot.
         public bool BotStep(int seat, Rng rng)
+        {
+            UpSource from = UpgradeSource();
+            bool ok = BotPlay(seat, rng);
+            NoteUpgrades(from);
+            return ok;
+        }
+
+        private bool BotPlay(int seat, Rng rng)
         {
             if (!Started || seat < 0 || seat >= N) return false;
             if (GridPhase) return false;   // les phases de la grande carte se jouent par la vue (GridBot)
@@ -553,9 +577,7 @@ namespace Deck.Rules.Flow
             {
                 ArcanaCard pick = ArcanaBot.PickReward(_offers[seat], Run.Party[seat], st, rng);
                 int idx = pick == null ? -1 : _offers[seat].IndexOf(pick);
-                // Le Troc : le robot échange le souvenir contre une carte de base tant qu'il en a en double
-                int swap = Cat.Balance.RewardSwap && Run.BasicIndex(seat) >= 0 ? -2 : -1;
-                return Apply(idx >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, idx, swap) : FlowIntent.Of(seat, IntentKind.SkipReward));
+                return Apply(idx >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, idx) : FlowIntent.Of(seat, IntentKind.SkipReward));
             }
             if (Phase == FlowPhase.Bag && seat < _bagDone.Length && !_bagDone[seat])
             {
@@ -642,14 +664,15 @@ namespace Deck.Rules.Flow
                 }
                 var fe = new FlowEvent
                 {
-                    kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
+                    kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount, blocked = e.Blocked,
                     card = e.Card ?? "", vfx = e.Vfx ?? "", vis = 1, forPlayer = rogue
                 };
+                if (e.Kind == AEvent.CardPlayed && e.Card == "implant") fe.hit = "implant";
                 // ses coups sur les ombres se dessinent comme sur un ange
                 if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastSoloCard = e.Card ?? "";
                 else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastSoloCard = "";
                 if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor == d.Rogue.Id && e.Target >= 0 && d.Solo.Foe(e.Target) != null)
-                    fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
+                    fe.hit = e.Kind == AEvent.MarkApplied ? (e.Vfx == "signal" ? "signal" : "presage")
                         : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(_lastSoloCard) ? null : _lastSoloCard, string.IsNullOrEmpty(_lastSoloCard) ? "" : d.Rogue.Class.Id, d.Rogue.Shadow);
                 // le coup d'une ombre sur lui : il voit le coup de la carte du héros loyal qu'elle remplace (retour de Loïc du 13 décembre)
                 else if (e.Kind == AEvent.Damaged && e.Actor >= 0 && d.Solo.Hero(e.Target) != null && d.Solo.Foe(e.Actor) is FoeUnit shade && d.Shades.Contains(shade))
@@ -702,7 +725,7 @@ namespace Deck.Rules.Flow
             if (e.Visibility == Visibility.HostOnly) return;
             var fe = new FlowEvent
             {
-                kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
+                kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount, blocked = e.Blocked,
                 card = e.Card ?? "", vfx = e.Vfx ?? ""
             };
             if (e.Visibility == Visibility.Private) { fe.vis = 1; fe.forPlayer = SeatOf(e.ForPlayer); }
@@ -710,13 +733,17 @@ namespace Deck.Rules.Flow
             if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastCardOf[e.Actor] = e.Card ?? "";
             else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastCardOf[e.Actor] = "";
             else if (e.Kind == AEvent.RoundStarted) _lastCardOf.Clear();
+            // Les cartes de l'ovni qui ne blessent pas ont aussi leur dessin (retour de la bêta 9 : « les cartes aliens n'ont pas d'animations ») :
+            // le Rayon Tracteur sur l'ange soulevé, la Sonde sur l'allié sondé, le Membre Neuf sur celui qui le reçoit.
+            if (e.Kind == AEvent.Weakened && e.Vfx == "rayon_tracteur" || e.Kind == AEvent.Probed) fe.hit = FlowContent.HitOfKey(e.Vfx) ?? "";
+            else if (e.Kind == AEvent.CardPlayed && e.Card == "implant") fe.hit = "implant";
             if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor >= 0 && e.Target >= 0 && k.Foe(e.Target) != null)
             {
                 HeroUnit hu = k.Hero(e.Actor);
                 if (hu != null)
                 {
                     _lastCardOf.TryGetValue(e.Actor, out string last);
-                    fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
+                    fe.hit = e.Kind == AEvent.MarkApplied ? (e.Vfx == "signal" ? "signal" : "presage")
                         : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
                 }
             }
@@ -985,11 +1012,10 @@ namespace Deck.Rules.Flow
             if (it.Kind == IntentKind.TakeReward)
             {
                 if (it.a < 0 || it.a >= _packs[p].Count) return false;
+                if (it.b != -1) return false;   // une carte gagnée s'ajoute, elle ne prend la place de rien (Troc retiré le 22 décembre)
                 CardPack pack = _packs[p][it.a];
                 if (pack.Cards.Count > 1)
                 {
-                    // Un paquet entier : ses cartes entrent, une carte de base en double sort (pas de Troc en plus).
-                    if (it.b != -1) return false;
                     // « Le Tri » : pts porte les cartes que le joueur choisit de sortir (voir IntentKind.TakeReward) ; sans pts, le jeu choisit
                     _packGone[p] = Run.TakePack(p, pack, it.pts).Select(c => c.Name).ToList();
                     _packTook[p] = pack.Name;
@@ -1000,11 +1026,8 @@ namespace Deck.Rules.Flow
                 }
                 else
                 {
-                    // Le Troc : le souvenir prend la place d'une carte de départ au lieu de s'ajouter (b = -2 : celle que le jeu propose).
-                    int swap = it.b == -2 ? Run.BasicIndex(p) : it.b;
-                    if (it.b != -1 && (swap < 0 || !Run.CanSwap(p, swap))) return false;
-                    if (swap >= 0) _packGone[p] = new List<string> { Run.Party[p].Deck[swap].Label };
-                    if (swap < 0 || !Run.Swap(p, pack.Cards[0], swap)) { _packGone[p] = new List<string>(); Run.TakePack(p, pack); }
+                    _packGone[p] = new List<string>();
+                    Run.TakePack(p, pack);
                     _packTook[p] = pack.Cards[0].Name;
                 }
                 if (pack.Cards.Any(c => c.Louche)) Crumb(p, CrumbLoucheTaken);
@@ -1054,7 +1077,7 @@ namespace Deck.Rules.Flow
 
         private void BeginTreasure(string title, string text)
         {
-            if (!_inTreasure) _evLines.Clear();
+            if (!_inTreasure) { _evLines.Clear(); _evTiles.Clear(); }
             _evCard = null;
             _inTreasure = true;
             Phase = FlowPhase.Event;
@@ -1080,7 +1103,7 @@ namespace Deck.Rules.Flow
             _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
             _extraCast = false; _cenePoison = false;
-            _evLines.Clear();
+            _evLines.Clear(); _evTiles.Clear();
             _evCard = null;
             _evBallot = Enumerable.Repeat(-2, N).ToArray();
             if (secret) { _ev = FlowContent.SecretEvent(Chapter); if (EyesOn) EyesFix(_ev); }
@@ -1091,6 +1114,12 @@ namespace Deck.Rules.Flow
                 // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus, tous
                 List<string> fresh = pool.Where(Fresh).ToList();
                 if (fresh.Count > 0) pool = fresh;
+                // les événements d'une Page du Livre que cette table n'a pas encore vus passent d'abord (PagePercent) : on vient de les gagner
+                if (Run.Pages > 0 && PagePercent > 0)
+                {
+                    List<string> neufs = pool.Where(id => Cat.Events[id].Page > 0 && Fresh(id)).ToList();
+                    if (neufs.Count > 0 && neufs.Count < pool.Count && Rng.Next(100) < PagePercent) pool = neufs;
+                }
                 // les complots d'abord (ComplotPercent) : la table doit les croiser
                 if (ComplotPercent > 0)
                 {
@@ -1166,11 +1195,12 @@ namespace Deck.Rules.Flow
                 foreach (ChestResult c in Run.ResolveChest(wishes))
                 {
                     string who = Run.Party[c.Player].Name;
-                    if (c.RelicId == null) _evLines.Add(who + " ne trouve rien à sa taille dans le coffre : " + c.Gold + " pièces à la place.");
+                    if (c.RelicId == null) EventTile(who + " ne trouve rien à sa taille dans le coffre : " + c.Gold + " pièces à la place.",
+                        new TileV { kind = "image", id = "enveloppe_pieces_25", player = c.Player, tag = who, big = c.Gold + " pièces", text = "Rien à sa taille dans le coffre." });
                     else
                     {
                         Relic got = Cat.Relics[c.RelicId];
-                        _evLines.Add(who + (c.Lost ? " perd le tirage au sort et repart avec « " : c.Contested ? " gagne le tirage au sort : « " : " prend « ") + got.Name + " ». " + got.Text);
+                        EventTile(who + (c.Lost ? " perd le tirage au sort et repart avec « " : c.Contested ? " gagne le tirage au sort : « " : " prend « ") + got.Name + " ». " + got.Text, RelicTile(got, who, c.Player));
                     }
                 }
                 FinishEvent(-1);
@@ -1181,7 +1211,7 @@ namespace Deck.Rules.Flow
                 if (it.Kind != IntentKind.PickRelic || p != _insigneFor || _insignes == null || it.a < 0 || it.a >= _insignes.Count) return false;
                 Relic ins = _insignes[it.a];
                 if (!Run.GiveRelic(p, ins.Id)) return false;
-                _evLines.Add(Run.Party[p].Name + " reçoit l'insigne « " + ins.Name + " ». " + ins.Text);
+                EventTile(Run.Party[p].Name + " reçoit l'insigne « " + ins.Name + " ». " + ins.Text, RelicTile(ins, Run.Party[p].Name, p));
                 FinishEvent(-1);
                 return true;
             }
@@ -1252,6 +1282,7 @@ namespace Deck.Rules.Flow
                 foreach (string s in o.Lines)
                     if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
                 _evCard = EventCard(o, r, pub); _evMark = _evLines.Count;
+                BackroomTiles(o);
                 if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
                 if (_ev.Personal || _ev.Doors) { }
                 else if (r.Tie) Narrate("vote_egalite");
@@ -1269,6 +1300,7 @@ namespace Deck.Rules.Flow
                         _events.Add(new FlowEvent { kind = "backrooms", text = "", target = i, amount = o.Lost.Contains(i) ? -1 : o.Water[i], card = o.Doors[i].ToString() });
                 if (o.Abducted >= 0)
                 {
+                    NoteGained(_ev.Name, NameOf(o.Abducted) + " revient avec ces cartes dans son jeu.", o.Abducted, o.Ovni);
                     // l'écran joue l'enlèvement : la lumière verte, le héros qui monte, et son retour avec un membre en fer-blanc
                     _events.Add(new FlowEvent { kind = "enlevement", text = "", target = o.Abducted, amount = o.RobotLimb, key = "enlevement", card = string.Join(",", o.Ovni) });
                     Narrate("enlevement_retour", Run.Party[o.Abducted].ClassId);
@@ -1346,8 +1378,16 @@ namespace Deck.Rules.Flow
         /// </summary>
         private NoticeV EventCard(EventOutcome o, VoteResult r, bool pub)
         {
-            if (_ev == null || _ev.Doors || _ev.Personal) return null;
+            if (_ev == null || _ev.Doors) return null;
             var c = new NoticeV();
+            if (_ev.Personal)
+            {
+                // chacun pour soi : le compte de chaque choix, jamais qui
+                foreach (VoteOption op in _ev.Options) { c.choices.Add(op.Label); c.tally.Add(0); }
+                foreach (int b in _evBallot) if (b >= 0 && b < c.tally.Count) c.tally[b]++;
+                c.verdict = "À chacun de dire ce qu'il a choisi.";
+                return c;
+            }
             bool designate = _ev.Mode == VoteMode.Designate;
             if (pub) for (int i = 0; i < N; i++) c.votes.Add(_evBallot[i] >= 0 ? _evBallot[i] : -1);
             else for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) c.tally.Add(r.Tally[i]);
@@ -1374,12 +1414,15 @@ namespace Deck.Rules.Flow
                 if (StartTreasure()) return;
                 _inTreasure = false;
                 Notice("Le trésor", _evLines);
+                Tiles(_evTiles.Select(kv => kv.Value).ToArray());
                 if (_thenHotel) AfterGuardian(); else BackToMap();
                 return;
             }
             Notice(_ev.Name, _evLines);
-            if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); _noticeCard = _evCard; }
+            if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); TilesToGifts(_evCard); _noticeCard = _evCard; }
+            else Tiles(_evTiles.Select(kv => kv.Value).ToArray());
             _evCard = null;
+            if (_ev.Silence) _noticeSub = "Vous pouvez rallumer vos micros.";
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
             bool fight = _fightAfterEvent; _fightAfterEvent = false;
@@ -1435,7 +1478,8 @@ namespace Deck.Rules.Flow
         private bool HotelIntent(FlowIntent it)
         {
             int p = it.player;
-            if (_hotelReady[p]) return false;
+            // « Prêt » se reprend tant que les autres ne le sont pas tous (retour de la bêta 9 : « sinon on est lock »)
+            if (_hotelReady[p]) { if (it.Kind != IntentKind.HotelReady || it.a != 0) return false; _hotelReady[p] = false; return true; }
             HeroLoadout l = Run.Party[p];
             switch (it.Kind)
             {
@@ -1495,6 +1539,7 @@ namespace Deck.Rules.Flow
                 case IntentKind.Envelope:
                     return EnvelopeIntent(it);
                 case IntentKind.HotelReady:
+                    if (it.a == 0) return false;   // « je reviens » : rien à reprendre, il n'était pas prêt
                     _hotelReady[p] = true;
                     if (_hotelReady.All(r => r))
                     {
@@ -1533,15 +1578,13 @@ namespace Deck.Rules.Flow
             _tribunalHeld = true;
             _trib = new Tribunal(Enumerable.Range(0, N));
             _tribBallot = Enumerable.Repeat(-2, N).ToArray();
-            OpenDepositions();
-            Say("tribunal", "Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.");
+            Say("tribunal", "Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien." + (DoubleSeat() >= 0 ? " " + DoubtLine : ""));
             Narrate("tribunal_ouvert");
         }
 
         private bool TribunalIntent(FlowIntent it)
         {
             int p = it.player;
-            if (_tribStage == 0) return it.Kind == IntentKind.Depose && Depose(p, it);
             if (it.Kind != IntentKind.Accuse || _trib == null || !_trib.Vote(p, it.a)) return false;
             _tribBallot[p] = it.a;
             if (!_trib.Complete) return true;
@@ -1561,13 +1604,17 @@ namespace Deck.Rules.Flow
             }
             else if (r.WasPossessed)
             {
-                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech : délivrance. La table souffle et se soigne.");
+                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech : il est délivré. La table souffle et se soigne.");
+                foreach (KeyValuePair<int, string> kv in r.Relics)
+                    if (Cat.Relics.TryGetValue(kv.Value, out Relic gift)) lines.Add(Run.Party[kv.Key].Name + " reçoit « " + gift.Name + " ». " + gift.Text);
+                foreach (KeyValuePair<int, int> kv in r.Gold) lines.Add(Run.Party[kv.Key].Name + " ne trouve rien à sa taille : " + kv.Value + " pièces à la place.");
                 if (EyesOn) lines.Add(ArcanaRun.BurstLine(Run.LastBurst));
                 lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
                 Deliverance(before);
                 if (Run.Possessed >= 0) Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
+                TellNewHost(Run.Possessed);
             }
             else
             {
@@ -1593,7 +1640,12 @@ namespace Deck.Rules.Flow
             else if (r.WasPossessed)
             {
                 c.focus = r.Accused; c.stamp = "DÉLIVRÉ"; c.verdict = "C'était la bonne âme.";
-                c.rest.Add("Délivrance. La table souffle et se soigne.");
+                // la relique puissante de chacun des autres, en images sous les cartes (Loïc, 20 décembre)
+                foreach (KeyValuePair<int, string> kv in r.Relics)
+                    if (Cat.Relics.TryGetValue(kv.Value, out Relic gift)) c.gifts.Add(new GiftV { player = kv.Key, kind = "relique", id = gift.Id, name = gift.Name, text = gift.Text });
+                foreach (KeyValuePair<int, int> kv in r.Gold) c.gifts.Add(new GiftV { player = kv.Key, kind = "or", name = kv.Value + " pièces", text = "Rien à sa taille." });
+                c.gifts.Sort((a, b) => a.player.CompareTo(b.player));
+                c.rest.Add("Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.");
                 if (EyesOn) c.rest.Add(ArcanaRun.BurstLine(Run.LastBurst));
                 c.rest.Add("Mais Melchisédech est entré dans une autre âme.");
             }
@@ -1630,6 +1682,14 @@ namespace Deck.Rules.Flow
 
         public bool Apply(FlowIntent it)
         {
+            UpSource from = UpgradeSource();
+            bool ok = ApplyIntent(it);
+            NoteUpgrades(from);   // toute carte améliorée, quelle qu'en soit la cause, se montre (ArcanaGame.Changes.cs)
+            return ok;
+        }
+
+        private bool ApplyIntent(FlowIntent it)
+        {
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a, it.b);
@@ -1638,11 +1698,10 @@ namespace Deck.Rules.Flow
             if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             // Ce qui se fait à tout moment passe AVANT les phases de la carte : sur la grande carte, l'hôte refusait l'épingle, la note,
-            // la piste glissée sous une porte, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
+            // la fausse piste et la fiole tendue, alors que l'écran les proposait (9 décembre).
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
-            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
-            if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b, it.c == ShareTrapped);
+            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
             if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);
             if (GridPhase) return GridIntent(it);
@@ -1811,7 +1870,7 @@ namespace Deck.Rules.Flow
         {
             ArcanaCard d = c.Def;
             bool canUp = !c.Up && d.Kind != CardKind.Malediction;
-            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention } : null;
+            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention, Perm = c.Perm } : null;
             return new CardV
             {
                 upName = canUp ? after.Label : "", upText = canUp ? ArcanaText.Describe(_describer, null, after) : "", upCost = canUp ? BaseCost(after) : 0,
@@ -1821,7 +1880,7 @@ namespace Deck.Rules.Flow
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
                 mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction, atout = d.Rarity == Rarity.Atout,
                 breakIn = d.BreakIn, uses = c.Uses,
-                style = ArcanaBag.StyleName(Cat, d) ?? "", ovni = d.Archetype == "ovni"
+                style = ArcanaBag.StyleName(Cat, d) ?? "", ovni = d.Archetype == "ovni", page = d.Page
             };
         }
 
@@ -1921,7 +1980,7 @@ namespace Deck.Rules.Flow
                     return _evBallot.Length > i && _evBallot[i] != -2;
                 case FlowPhase.Hotel: return _hotelReady.Length > i && _hotelReady[i];
                 case FlowPhase.Fair: return _fairReady.Length > i && _fairReady[i];
-                case FlowPhase.Tribunal: return _tribStage == 0 ? _depo.Length > i && _depo[i] != null : _tribBallot.Length > i && _tribBallot[i] != -2;
+                case FlowPhase.Tribunal: return _tribBallot.Length > i && _tribBallot[i] != -2;
                 case FlowPhase.Trial: return TrialSeatReady(i);
                 case FlowPhase.Vigil: return _vigilReady.Length > i && _vigilReady[i];
                 case FlowPhase.Council: return CouncilSeatReady(i);
@@ -1954,13 +2013,16 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, dejaVu = l.DejaVu, fez = Run.Fez == i, bicorne = ChiefForLife == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, dejaVu = l.DejaVu, fez = Run.Fez == i, bicorne = ChiefForLife == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez; v.bicorne = ChiefForLife; v.chief = Chief; v.watched = Watched;
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
+            v.notice.tiles = _noticeTiles.Select(t => t.Copy()).ToList();
+            v.notice.sub = _noticeSub;
+            FillUpgrades(v, seat);
             if (_noticeCard != null)
             {
                 NoticeV c = _noticeCard, n = v.notice;
@@ -2024,7 +2086,7 @@ namespace Deck.Rules.Flow
                         }
                         v.reward.packs.Add(pv);
                     }
-                    // paquets d'une seule carte : l'ancienne liste reste remplie (une carte = un souvenir), avec le Troc
+                    // paquets d'une seule carte : l'ancienne liste reste remplie (une carte = un souvenir)
                     if (v.reward.packSize <= 1)
                     {
                         for (int i = 0; i < _offers[seat].Count; i++)
@@ -2034,8 +2096,6 @@ namespace Deck.Rules.Flow
                             cv.goesWith = Run.GoesWithLine(seat, _offers[seat][i]) ?? "";
                             v.reward.offers.Add(cv);
                         }
-                        int sw = Cat.Balance.RewardSwap ? Run.BasicIndex(seat) : -1;
-                        if (sw >= 0 && Run.CanSwap(seat, sw)) { v.reward.swapIndex = sw; v.reward.swapName = me.Deck[sw].Label; }
                     }
                 }
             }
@@ -2066,7 +2126,7 @@ namespace Deck.Rules.Flow
                     else if (s.Kind == "soin")
                     {
                         sv.id = "nuit"; sv.name = "Une nuit de plus"; sv.heal = NightHeal(seat);
-                        sv.text = "La Taupe te garde ta chambre : +" + sv.heal + " PV. Une fois par passage.";
+                        sv.text = "La Taupe te garde ta chambre : tu gagnes " + sv.heal + " PV, une fois par passage.";
                         sv.full = Run.Party[seat].Hp >= Run.MaxHpOf(seat);
                     }
                     else if (s.Kind == "grand_oubli")
@@ -2108,6 +2168,8 @@ namespace Deck.Rules.Flow
                 };
                 string un = Unlocks.Earned(Run.Outcome, Apart || _gInFinal);
                 if (un != null && Cat.Classes.TryGetValue(un, out HeroClass uc)) { v.over.unlock = un; v.over.unlockName = uc.Name; v.over.unlockText = uc.UnlockText ?? ""; }
+                v.over.pageWon = ArcanaPages.Won(Run.Outcome, Run.Possessed, seat);
+                v.over.pagesOpen = Run.Pages;
             }
 
             FillClues(v, seat);
@@ -2120,7 +2182,7 @@ namespace Deck.Rules.Flow
                 // tentait un achat refusé à l'hôtel et repartait aussitôt, sans rien acheter ni passer au Manchot (vu au Sim le 10 décembre)
                 s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat && !GridOn;
                 if (Run.Objective != null && Phase == FlowPhase.Combat) { s.objectiveName = Run.Objective.Name; s.objectiveText = Run.Objective.Text; }
-                if (EyesOn) { FillEyesSecret(s, seat); s.finalNotes.AddRange(Run.FinalLoadout().Notes); return v; }
+                if (EyesOn) { FillEyesSecret(s, seat); BossLoadout fl = Run.FinalLoadout(); s.finalNotes.AddRange(fl.Notes); s.finalShort.AddRange(fl.Short); return v; }
                 List<PossessedBuy> open = Run.Shop();
                 int idx = 0;
                 foreach (PossessedBuy b in Cat.Buys.Values)
@@ -2138,6 +2200,7 @@ namespace Deck.Rules.Flow
             bool rogue = k != Combat;   // la Révélation : le révélé regarde son propre combat
             PlayerView pv = k.ViewFor(hero);
             CombatV c = v.combat;
+            c.canResume = hero != BossId && k.CanResumeTurn(hero);
             c.duel = Duel != null; c.duelRogue = Duel != null ? _gRevealer : -1; c.duelRogueTurn = Duel != null && Duel.RogueTurn;
             c.encounterId = k.Encounter != null ? k.Encounter.Id : "";
             c.wager = k.WagerHpPercent > 0;
@@ -2177,6 +2240,7 @@ namespace Deck.Rules.Flow
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
                         up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", shadowFull = cv.ShadowFull ?? "", textBase = cv.TextBase ?? "", shadowBase = cv.ShadowBase ?? "", atout = d.Rarity == Rarity.Atout,
                         breakIn = cv.BreakIn, uses = cv.Uses,
+                        aimed = cv.Aimed.Select(a => new AimedV { target = a.Target, text = a.Text, basis = a.Basis ?? "" }).ToList(),
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
                         pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0
                     });
@@ -2245,7 +2309,7 @@ namespace Deck.Rules.Flow
                     BossCardView b = pv.Boss.Hand[i];
                     c.bossHand.Add(new CardV
                     {
-                        index = i, id = b.Id, name = b.Name, text = b.Text, cost = b.Cost, playable = b.Playable, aim = b.NeedsTarget ? 2 : 0,
+                        index = i, id = b.Id, name = b.Name, text = b.Text, textBase = b.TextBase ?? "", cost = b.Cost, playable = b.Playable, aim = b.NeedsTarget ? 2 : 0,
                         kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.MainOp),
                         flavor = Cat.BossCards.TryGetValue(b.Id, out BossCard bc) && bc.Flavor != null ? bc.Flavor : ""
                     });
@@ -2279,7 +2343,7 @@ namespace Deck.Rules.Flow
             }
         }
 
-        private static RelicV RelicOf(Relic r, bool allowed) => new RelicV { id = r.Id, name = r.Name, text = r.Text, classId = r.ClassId ?? "", insigne = r.Insigne, allowed = allowed, trophy = r.Trophy, how = r.How ?? "" };
+        private static RelicV RelicOf(Relic r, bool allowed) => new RelicV { id = r.Id, name = r.Name, text = r.Text, classId = r.ClassId ?? "", insigne = r.Insigne, allowed = allowed, trophy = r.Trophy, how = r.How ?? "", louche = r.Louche, page = r.Page };
 
         private void FillEvent(FlowView v, int seat)
         {

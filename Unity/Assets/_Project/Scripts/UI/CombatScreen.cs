@@ -394,15 +394,17 @@ namespace Deck.UI
             _endImg = (Image)_endBtn.targetGraphic;
             _endRt = _endImg.rectTransform;
             _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
-            _endT.enableAutoSizing = true; _endT.fontSizeMin = 14; _endT.fontSizeMax = 22; _endT.characterSpacing = 6f;
+            _endT.enableAutoSizing = true; _endT.fontSizeMin = 12; _endT.fontSizeMax = 22; _endT.characterSpacing = 6f;
+            _endT.margin = new Vector4(16f, 0f, 18f, 0f);   // revue 43 : « REPRENDRE MON TOUR » touchait les bords du bouton
             // la touche du clavier, en petit sur le coin du bouton (CombatScreen.Keys.cs) : une étiquette crème cernée d'encre
             if (KeysOn)
             {
                 RectTransform cap = UiKit.Rect("Touche E", _endRt);
                 cap.anchorMin = cap.anchorMax = new Vector2(1f, 1f); cap.pivot = new Vector2(0.5f, 0.5f);
-                cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(-14f, -10f);
+                cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(-16f, 21f);   // revue12 : posée au-dessus du coin, elle cachait le « 1 » de « FIN DU TOUR 1 »
                 Image capBg = cap.gameObject.AddComponent<Image>(); capBg.color = UiKit.Cream; capBg.raycastTarget = false;
                 UiKit.InkOutline(cap.gameObject, 2f);
+                _endCap = cap.gameObject;
                 TextMeshProUGUI capT = Txt(cap, "E", 15, UiKit.Ink, true);
                 UiKit.Stretch(capT.rectTransform);
             }
@@ -443,18 +445,22 @@ namespace Deck.UI
                 || (stampReward && Time.realtimeSinceStartup - _stampRewardAt < 0.8f);
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new GreyboxUI.SeatBarInfo();
-            if (seatChanged) { CancelAim(); ClosePopup(); }
+            if (seatChanged) { CancelAim(); if (_fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); } ClosePopup(); }
             // les cartes qui vont recevoir un coup dans ce lot : leur vie ne bouge qu'à l'impact (UpdateUnit, LandHit), y compris dans la colonne des autres
             _holdHp.Clear();
             if (animate && !seatChanged && newLines != null && view != null && view.phase == "Combat" && !view.over)
-                foreach (EventLine l in newLines) if (l.kind == "Damaged" && l.targetId >= 0) _holdHp.Add(l.targetId);
+                foreach (EventLine l in newLines)
+                {
+                    if (l.targetId >= 0 && (l.kind == "Damaged" || l.kind == "Blocked" || l.kind == "Healed" || l.kind == "ArmorLost" || IsMurmur(l))) _holdHp.Add(l.targetId);
+                    if (IsArmorTheft(l)) _holdHp.Add(l.sourceId); // l'Armure volée change de côté : le voleur la reçoit à l'heure du vol
+                }
 
             DrawSeatBar();
             UpdateBanner();
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             Narrator.Bottom = view != null && !combat;
-            if (!combat && _fioleAim >= 0) { _fioleAim = -1; ShowFiolePrompt(null); }
+            if (!combat && _fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); }
             if (combat) _fioleMenu = -1;
             if (animate && !seatChanged && newLines != null && newLines.Any(l => l.kind == "main" && l.key == "main_s_abat")) HandFall(view?.flow);
             bool fed = false;
@@ -604,10 +610,12 @@ namespace Deck.UI
             bool canEnd = !v.endedTurn && !v.downed && !duelWait;
             // Enfermé par l'Index de la Main : rien à jouer tant que la table ne l'a pas libéré. Le bouton le dit, et un bandeau explique.
             int jailCage = MyJailCage(v);
-            _endBtn.interactable = canEnd;
+            bool back = CanTakeBack(v);
+            _endBtn.interactable = canEnd || back;
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
-            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : "EN ATTENTE");
-            _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
+            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
+            _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
+            if (_endCap != null) _endCap.SetActive(!back);   // E ne reprend pas le tour : pas d'étiquette
             JailBanner(canEnd ? jailCage : -1);
             }
 
@@ -709,10 +717,12 @@ namespace Deck.UI
             public float actScale = 1f, halo;
             public Vector2 shownCenter;
             public float shownScale = 1f;
-            public int pendingHits;
-            public float deferredTarget = -1f;
+            // ce qui va encore changer sa vie ou son Armure à l'écran : coups en route, puis Armure gagnée ou perdue et soins (dont les soins)
+            public int pendingHits, pendingSteps, pendingHeals;
+            public bool Waiting => pendingHits > 0 || pendingSteps > 0;
             // le chiffre des PV et l'armure suivent les coups à l'écran : ils ne changent qu'à l'impact (retour des bêta-testeurs du 11 déc.)
             public int shownHp = -1, deferredHp = -1, shownBlock = -1, deferredBlock = -1;
+            public float blockAt = -10f; // l'écu sursaute quand l'Armure change
             public string vfxClass;
             public bool mine, dead;
             public int player = -1; // le siège du joueur de ce héros (-1 : un ange)
@@ -1009,11 +1019,11 @@ namespace Deck.UI
             // Des coups vont tomber sur cette carte (lignes Damaged du lot qui arrive, ou coups encore en route) : la barre, le chiffre
             // des PV et l'armure attendent les impacts et descendent coup par coup (retour des bêta-testeurs du 11 décembre : « la vie
             // des héros doit baisser au fur et à mesure des attaques »). Avant, l'écran posait la nouvelle vie avant même l'élan de l'ange.
-            bool hold = animate && uw.lastHp >= 0 && (uw.pendingHits > 0 || _holdHp.Contains(uw.id));
+            bool hold = animate && uw.lastHp >= 0 && (uw.Waiting || _holdHp.Contains(uw.id));
             if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && !hold) { uw.shakeStart = Now; uw.recoilStart = Now; }
-            if (hold) { uw.deferredTarget = ratio; uw.deferredHp = u.hp; uw.deferredBlock = u.block; if (uw.shownHp < 0) uw.shownHp = uw.lastHp; if (uw.shownBlock < 0) uw.shownBlock = u.block; }
+            if (hold) { uw.deferredHp = u.hp; uw.deferredBlock = u.block; if (uw.shownHp < 0) uw.shownHp = uw.lastHp; if (uw.shownBlock < 0) uw.shownBlock = u.block; }
             else { uw.target = ratio; uw.shownHp = u.hp; uw.shownBlock = u.block; uw.deferredHp = -1; uw.deferredBlock = -1; }
-            if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; uw.deferredTarget = -1f; uw.shownHp = u.hp; uw.deferredHp = -1; uw.shownBlock = u.block; uw.deferredBlock = -1; }
+            if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; uw.shownHp = u.hp; uw.deferredHp = -1; uw.shownBlock = u.block; uw.deferredBlock = -1; }
             uw.lastHp = u.hp;
             uw.hpT.text = uw.shownHp + " / " + u.maxHp;
             uw.dead = !u.alive;
@@ -1100,7 +1110,7 @@ namespace Deck.UI
             public string shadow = "";
             public RectTransform root;
             public Image frame, glow;
-            public TextMeshProUGUI cost;
+            public TextMeshProUGUI cost, body;
             public Vector2 pos;
             public float rot, scale;
             public int state; // 0 en main, 1 pioché (vole vers la main), 2 joué (au centre puis défausse), 3 défaussé
@@ -1171,6 +1181,8 @@ namespace Deck.UI
             foreach (int k in pending) _pendingPlay.Add(k);
         }
         public int DebugHandRematches, DebugPlaysHeld, DebugFoeCards;
+        /// <summary>Pour les essais : qui a mis la dernière carte en visée, et à quelle image (revue14, clavier).</summary>
+        public string DebugAimWho = "";
 
         private void SyncHand(PlayerView v, bool animate)
         {
@@ -1226,7 +1238,7 @@ namespace Deck.UI
                         if (_hover == old) _hover = c;
                         if (_press == old) _press = c;
                         if (_drag == old) _drag = c;
-                        if (_aimCard == old) _aimCard = c;
+                        if (_aimCard == old) { _aimCard = c; DebugAimWho = "carte refaite " + Time.frameCount; }
                         if (_pickCard == old) _pickCard = c;
                     }
                     c.data = cv;
@@ -1247,6 +1259,7 @@ namespace Deck.UI
                 order.Add(c);
             }
             _handOrder = order;
+            _aimTextOn = int.MinValue;   // la vue a changé : la carte qui vise relit ce qu'elle fera à l'ange (TickAimText)
             for (int i = 0; i < order.Count; i++) order[i].order = i;
             DebugCostInks.Clear();
             foreach (CardW c in order) ApplyPlayable(c);
@@ -1264,6 +1277,7 @@ namespace Deck.UI
             c.state = 0;
             c.parked = false;
             if (c.root == null) return;
+            WriteBody(c, -1);   // elle avait gardé le chiffre de l'ange qu'elle visait
             if (c.root.parent != _hand) c.root.SetParent(_hand, false);
             if (!c.root.gameObject.activeSelf) c.root.gameObject.SetActive(true);
         }
@@ -1278,6 +1292,8 @@ namespace Deck.UI
 
         /// <summary>Les encres du coût sur la pastille dorée du cadre (or 0xe0ac35) : toutes sombres, pour rester lisibles dessus.</summary>
         private static readonly Color CostUp = UiKit.Hex(0x1f3f86), CostDown = UiKit.Hex(0x1f5a2c), CostNo = UiKit.Hex(0xa3200f);
+        /// <summary>Les encres d'un chiffre qui a bougé dans le texte : plus vives que celles du coût, elles se lisent sur le parchemin, au milieu du noir.</summary>
+        private static readonly Color NumberUp = UiKit.Hex(0x1c7d36), NumberDown = UiKit.Hex(0xc4230f);
         /// <summary>Pour le test : l'encre du coût de chaque carte de la main (par numéro de carte).</summary>
         public readonly Dictionary<int, Color> DebugCostInks = new Dictionary<int, Color>();
 
@@ -1299,7 +1315,7 @@ namespace Deck.UI
         private CardW NewCard(CardView cv)
         {
             RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
-            var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
+            var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, body = _faceBody, scale = HandCardW / FaceW };
             c.shadow = ShadowOf(cv);
             return c;
         }
@@ -1371,14 +1387,11 @@ namespace Deck.UI
             // dessous ») : le texte entier de la carte tel qu'elle agit (Armure et soins réécrits en dégâts), à l'encre violette, à sa place
             bool shadowFull = meta != null && !string.IsNullOrEmpty(meta.shadowFull);
             if (shadowFull) text = meta.shadowFull;
-            string bodyRich = BoldKeywords(text ?? "");
-            // Loïc, 19 décembre : « les cartes qui stackent, du genre "pour chaque tour passé en main gagne de l'attaque", doivent s'afficher
-            // directement sur la carte » : le chiffre écrit est déjà celui du moment (règles) ; ceux qui ont grossi s'écrivent en vert, en gras
-            if (meta != null) bodyRich = GrownInk(bodyRich, shadowFull ? meta.shadowBase : meta.textBase, text);
-            if (_cardTextFont != null && _cardInitialFont != null) bodyRich = WithInitial(bodyRich);
+            string bodyRich = CardBody(text, meta == null ? "" : shadowFull ? meta.shadowBase : meta.textBase);
             TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, shadowFull ? ShadowInk : UiKit.Ink, false, TextAlignmentOptions.Center);
             if (_cardTextFont != null) body.font = _cardTextFont;
-            if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
+            _faceBody = body;
+            if (parent != _hand) TipOnCard(root, text, meta != null && meta.kind == "pouvoir"); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
             // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
@@ -1442,25 +1455,72 @@ namespace Deck.UI
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = old ? 30 : 38;
         }
 
-        /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
-        /// <summary>Pour le test : combien de cartes à l'écran ont un chiffre grossi écrit en vert, et le dernier texte ainsi écrit.</summary>
+        /// <summary>Le texte de la dernière carte composée par BuildFace (la main le réécrit pendant la visée).</summary>
+        private TextMeshProUGUI _faceBody;
+
+        /// <summary>
+        /// Le texte d'une carte tel qu'il s'écrit : mots-clés en gras, lettrine, et les chiffres du moment en couleur. Loïc, 23 décembre :
+        /// « quand il y a des améliorations de cartes et que les dommages ou les armures changent, il faut que ça change aussi sur la carte.
+        /// Si c'est plus, c'est vert ou si c'est moins, c'est rouge. » Les règles donnent le chiffre du moment ; « basis » : le texte normal.
+        /// </summary>
+        private string CardBody(string text, string basis)
+        {
+            string plain = text ?? "";
+            int flavor = plain.IndexOf("\n<i>", StringComparison.Ordinal);   // la ligne d'ambiance d'une carte de Melchisédech ne compte pas
+            string rich = GrownInk(BoldKeywords(plain), basis, flavor >= 0 ? plain.Substring(0, flavor) : plain);
+            return _cardTextFont != null && _cardInitialFont != null ? WithInitial(rich) : rich;
+        }
+
+        private CardW _aimTextCard;
+        private int _aimTextOn = -1;
+        /// <summary>Pour le test : le dernier texte écrit sur une carte pendant qu'elle vise un ange.</summary>
+        public string DebugAimedText = "";
+
+        /// <summary>
+        /// La carte tenue au-dessus d'un ange écrit ce qu'elle fera à CET ange (ses Entailles, la Proie, sa règle), puis reprend le texte de
+        /// la main quand la flèche le quitte. Jouée, elle garde son dernier chiffre pendant son vol.
+        /// </summary>
+        private void TickAimText()
+        {
+            CardW c = _aimCard;
+            int on = c != null ? _aimHover : -1;
+            if (c == _aimTextCard && on == _aimTextOn) return;
+            if (_aimTextCard != null && _aimTextCard != c && _aimTextCard.state != 2) WriteBody(_aimTextCard, -1);
+            _aimTextCard = c; _aimTextOn = on;
+            if (c != null) WriteBody(c, on);
+        }
+
+        private void WriteBody(CardW c, int on)
+        {
+            Deck.Rules.Flow.CardV meta = c == null || c.body == null ? null : FlowCard(c.data.instanceId);
+            if (meta == null || meta.id != c.data.cardId || IAmBoss) return;
+            Deck.Rules.Flow.AimedV a = on >= 0 && meta.aimed != null ? meta.aimed.Find(x => x.target == on) : null;
+            bool shadowFull = !string.IsNullOrEmpty(meta.shadowFull);
+            string s = a != null ? CardBody(a.text, a.basis) : CardBody(shadowFull ? meta.shadowFull : c.data.text, shadowFull ? meta.shadowBase : meta.textBase);
+            if (a != null) DebugAimedText = a.text;
+            if (c.body.text != s) c.body.text = s;
+        }
+
+        /// <summary>Pour le test : combien de cartes à l'écran ont un chiffre en vert ou en rouge, et le dernier texte ainsi écrit.</summary>
         public int DebugGrownFaces;
         public string DebugGrownText = "";
         private static readonly System.Text.RegularExpressions.Regex NumberRx = new System.Text.RegularExpressions.Regex(@"\d+", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-        /// <summary>Écrit en vert sombre et en gras les nombres du texte qui ont grossi depuis le texte de base (même encre que le coût
-        /// baissé). « rich » : le texte avec ses mots-clés en gras (aucun chiffre dans ses balises) ; « basis » vide : rien n'a grossi.</summary>
+        /// <summary>Écrit en gras et un peu plus grand les nombres du texte qui ont bougé depuis le texte normal : verts s'ils ont monté,
+        /// rouges s'ils ont baissé. « rich » : le texte avec ses mots-clés en gras (aucun chiffre dans ses balises) ; « basis » vide : rien n'a bougé.</summary>
         private string GrownInk(string rich, string basis, string now)
         {
             List<int> grown = Deck.Rules.Arcana.ArcanaText.GrownNumbers(basis, now);
-            if (grown.Count == 0 || string.IsNullOrEmpty(rich)) return rich;
+            List<int> shrunk = Deck.Rules.Arcana.ArcanaText.ShrunkNumbers(basis, now);
+            if (grown.Count + shrunk.Count == 0 || string.IsNullOrEmpty(rich)) return rich;
             int n = -1;
-            string hex = ColorUtility.ToHtmlStringRGB(CostDown);
-            string done = NumberRx.Replace(rich, m => { n++; return grown.Contains(n) ? "<b><color=#" + hex + ">" + m.Value + "</color></b>" : m.Value; });
+            string up = ColorUtility.ToHtmlStringRGB(NumberUp), down = ColorUtility.ToHtmlStringRGB(NumberDown);
+            string done = NumberRx.Replace(rich, m => { n++; return grown.Contains(n) || shrunk.Contains(n) ? "<b><size=125%><color=#" + (grown.Contains(n) ? up : down) + ">" + m.Value + "</color></size></b>" : m.Value; });
             DebugGrownFaces++; DebugGrownText = now;
             return done;
         }
 
+        /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
         private static string WithInitial(string rich)
         {
             if (string.IsNullOrEmpty(rich)) return rich;
@@ -1677,7 +1737,7 @@ namespace Deck.UI
             bool cancel = !sim && mouse != null && mouse.rightButton.wasPressedThisFrame; // Échap est géré par EscapeKey (menu)
             Vector2 m = MouseMock();
             if (HandleKeys(sim)) return;   // le clavier : 1 à 0 pour une carte, E pour finir le tour (CombatScreen.Keys.cs)
-            if (_fioleAim >= 0) { HandleFioleAim(down, cancel, m); return; }
+            if (_fioleAim >= 0) { HandleFioleAim(down, held, cancel, sim, m); return; }
 
             if (_popupOpen) { if (cancel) ClosePopup(); return; }
 
@@ -1734,7 +1794,7 @@ namespace Deck.UI
                 CardW c = _press;
                 _press = null;
                 if (!c.data.playable) { Refused(c); return; }
-                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = false; Sfx.Play("viser", 0.7f); }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = false; Sfx.Play("viser", 0.7f); DebugAimWho = "glissé " + Time.frameCount; }
                 else { _drag = c; HandTarget(c, out Vector2 p, out _, out _); _dragOffset = new Vector2(0f, 0f); }
                 return;
             }
@@ -1743,7 +1803,7 @@ namespace Deck.UI
                 CardW c = _press;
                 _press = null;
                 if (!c.data.playable) { c.t0 = Now; Refused(c); return; }
-                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = true; Sfx.Play("viser", 0.7f); }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = true; Sfx.Play("viser", 0.7f); DebugAimWho = "relâché " + Time.frameCount; }
                 else PlayCard(c, -1);
             }
         }
@@ -1757,6 +1817,7 @@ namespace Deck.UI
 
         private ICollection<int> AimTargets()
         {
+            if (_fioleAim >= 0) return FioleTargets();
             if (_aimCard != null) return _aimCard.data.validTargets;
             if (_aimPower >= 0)
             {
@@ -1787,6 +1848,7 @@ namespace Deck.UI
         private void CancelAim()
         {
             _aimCard = null;
+            _press = null;   // un appui resté en l'air ne relance pas la visée (revue13, clavier)
             _aimPower = -1;
             _aimPowerHero = -1;
             _aimHover = -1;
@@ -1839,6 +1901,7 @@ namespace Deck.UI
             // La carte part tout de suite au centre ; si l'hôte la refuse, elle revient en main au prochain affichage.
             c.state = 2;
             c.t0 = Now;
+            _myPlayAt = Now;
             c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
             c.flyTo = FlyTarget(target);
             c.parked = false;
@@ -1883,11 +1946,11 @@ namespace Deck.UI
 
         private readonly List<Image> _aimDots = new List<Image>();
         private Image _aimHead;
-        private const int AimDotCount = 16;
+        private const int AimDotCount = 16, AimDotMax = 30; // une carte ; la flèche d'une fiole, qui traverse l'écran
 
         private void BuildAim()
         {
-            for (int i = 0; i < AimDotCount; i++)
+            for (int i = 0; i < AimDotMax; i++)
             {
                 Image d = Img(_aim, "visee_point", "Point de visée");
                 if (d.sprite == null) d.color = UiKit.Red;
@@ -1912,24 +1975,33 @@ namespace Deck.UI
 
         private void UpdateAim(float now)
         {
+            if (_fioleAim >= 0) { DrawFioleArrow(now); return; }
             bool on = _aimCard != null || _aimPower >= 0;
-            if (!on)
-            {
-                foreach (Image d in _aimDots) d.gameObject.SetActive(false);
-                _aimHead.gameObject.SetActive(false);
-                return;
-            }
+            if (!on) { HideAimArrow(); return; }
             Vector2 s = AimStart();
             Vector2 e = MouseMock();
             if (_aimHover >= 0 && _unitsById.TryGetValue(_aimHover, out UnitW tu)) e = Vector2.Lerp(e, tu.center, 0.35f);
             Vector2 c = new Vector2(s.x + (e.x - s.x) * 0.15f, Mathf.Min(s.y, e.y) - 140f);
+            DrawAimArrow(s, c, e, AimDotCount, now);
+        }
+
+        private void HideAimArrow()
+        {
+            foreach (Image d in _aimDots) d.gameObject.SetActive(false);
+            _aimHead.gameObject.SetActive(false);
+        }
+
+        /// <summary>La flèche de visée : des points qui avancent le long de la courbe, puis la pointe.</summary>
+        private void DrawAimArrow(Vector2 s, Vector2 c, Vector2 e, int dots, float now)
+        {
             float march = (Step(now) * 1.5f) % 1f;
-            for (int i = 0; i < AimDotCount; i++)
+            for (int i = 0; i < _aimDots.Count; i++)
             {
-                float t = (i + march) / (AimDotCount + 0.8f);
-                Vector2 p = Bez(s, c, e, t);
                 Image d = _aimDots[i];
-                d.gameObject.SetActive(true);
+                d.gameObject.SetActive(i < dots);
+                if (i >= dots) continue;
+                float t = (i + march) / (dots + 0.8f);
+                Vector2 p = Bez(s, c, e, t);
                 float size = Mathf.Lerp(12f, 30f, t);
                 Place(d.rectTransform, p.x, p.y, size, size);
             }
@@ -1971,7 +2043,7 @@ namespace Deck.UI
         /// <summary>Au-delà de ce nombre de cartes jouées reçues d'un coup, l'écran montre l'état sans rejouer (retour après une longue absence).</summary>
         public const int BacklogCards = 24;
         private float _animEnd;     // heure d'écran où tout ce qui est déjà programmé aura été montré
-        private float _myCardNext;  // ma prochaine carte ne part pas avant cette heure (0,3 s entre deux de mes cartes)
+        private float _myCardNext;  // ma prochaine carte ne part pas avant cette heure (MyCardGap entre deux de mes cartes)
         /// <summary>Secondes d'animation de combat encore à montrer (cartes des autres, coups des anges). Les robots attendent que ce soit presque fini.</summary>
         public float AnimBusy
         {
@@ -2002,6 +2074,15 @@ namespace Deck.UI
         /// <summary>Tests : nombre d'affichages (Render) depuis le début.</summary>
         public static int DebugRenders;
 
+        // Retour de Loïc du 23 décembre : « il y a une genre de latence aussi sur les dommages, ça c'est pas instantané quand ça s'applique,
+        // quand on les fait aux anges ou quand on les reçoit ». Une carte de héros mettait 0,67 s à toucher (tout l'élan de sa planche) : elle
+        // touche maintenant 0,2 s après le clic (les 3 images d'élan du coup dessiné sur l'ange), et l'Armure, un soin ou un pouvoir à 0,08 s.
+        private const float HeroHitLead = 0.2f, HeroDeedLead = 0.08f, HeroHitLeast = 0.04f, MyCardGap = 0.15f;
+        /// <summary>L'heure de mon dernier clic sur une carte à jouer, tant que l'hôte n'a pas répondu.</summary>
+        private float _myPlayAt = -10f;
+        /// <summary>Tests : secondes entre la réponse de l'hôte et le coup de la dernière carte de héros.</summary>
+        public float DebugLastHeroLead = -1f;
+
         private void Animate(IReadOnlyList<EventLine> lines)
         {
             float now = Now;
@@ -2017,6 +2098,7 @@ namespace Deck.UI
             int li = -1;
             StrikeSeq seq = null;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
+            List<EventLine> armorWait = null; // Armure d'un ange qui tombe, ou volée à un héros : la ligne précède le moment de l'ange, elle attend qu'il s'ouvre
             List<EventLine> famWait = null; // coups pris par un familier : ils attendent le coup de l'ange qui les porte (ligne Damaged suivante)
             // Le tour des anges (de « MonsterTurn » à « RoundStarted ») : un ennemi à la fois. Chacun a son moment (il sort du voile, joue
             // son geste), le suivant attend la fin du précédent et une petite pause ; ses armure, force, soins, malédictions aussi.
@@ -2047,6 +2129,7 @@ namespace Deck.UI
                         }
                         if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = st; DebugFirstAngelRound = _v.round; }
                         hit = stunned ? st + 0.3f : st + hitDelay;
+                        FlushArmor(ref armorWait, st, hit);
                         DimFoeSlot(st, until);
                         NoteFoeSlot(actor, st, until, false);
                         _foeSlotN++;
@@ -2058,15 +2141,21 @@ namespace Deck.UI
                     }
                 }
                 if (foeTurn) feelAt = Mathf.Max(hit, now);
+                // la carte qui vole ou use de l'Armure a son moment : ce qui attendait encore tombe avec elle, ou avec la fin du tour des anges
+                if (l.kind == "Cursed" || l.kind == "RoundStarted") FlushArmor(ref armorWait, Mathf.Max(hit, now), Mathf.Max(hit, now));
                 switch (l.kind)
                 {
+                    case "ArmorLost":
+                        if (foeTurn) { if (armorWait == null) armorWait = new List<EventLine>(); armorWait.Add(l); }
+                        else StepAt(l.targetId, 0, -l.amount, Mathf.Max(hit, now));
+                        break;
                     case "MonsterTurn":
                         foeTurn = true; foeTurnSeen = true;
                         slotActor = NoFoeActor; slotGuess = null; foeActed.Clear();
                         feelAt = FoeSlotStart(now, cursor); // le souffle du tour des anges, quand le premier prend son moment
                         break;
                     case "RoundStarted":
-                        if (foeTurnSeen) feelAt = Mathf.Max(hit, _foeFree - FoePause); // « début du tour » après le dernier ange, pas pendant ses coups
+                        if (foeTurnSeen) feelAt = hit = Mathf.Max(hit, _foeFree - FoePause); // « début du tour » après le dernier ange, pas pendant ses coups
                         break;
                     case "CardPlayed":
                     {
@@ -2086,13 +2175,26 @@ namespace Deck.UI
                         bool mine = _v != null && src >= 0 && src == _v.myUnitId;
                         bool foeCardHere = src >= 0 && _unitsById.TryGetValue(src, out UnitW byFoe) && byFoe.monster;
                         float start = mine ? Mathf.Max(now, _myCardNext) : foeCardHere ? FoeSlotStart(now, cursor) : Mathf.Max(now, cursor);
-                        if (mine) _myCardNext = start + 0.3f;
+                        if (mine) _myCardNext = start + MyCardGap;
                         else if (!foeCardHere) { DebugLastAllyStart = Mathf.Max(DebugLastAllyStart, start); DebugLastAllyRound = _v.round; } // une carte sans coup de Melchisédech n'est pas une carte de robot
                         int ak = ActKindAt(lines, li);
+                        // Le coup touche presque au clic (HeroHitLead) : l'action de la carte démarre plus loin dans sa planche. En ligne, le
+                        // temps passé à attendre la réponse de l'hôte est déjà compté depuis le clic : il ne s'ajoute pas au geste.
+                        float lead = foeCardHere ? hitDelay : ak == 0 ? HeroHitLead : HeroDeedLead;
+                        if (mine)
+                        {
+                            float waited = now - _myPlayAt;
+                            if (!foeCardHere && waited > 0f && waited < 2f) lead = Mathf.Max(HeroHitLeast, lead - waited);
+                            _myPlayAt = -10f;
+                        }
+                        float skip = Mathf.Max(0f, hitDelay - lead);
                         bool bless = ak != 0 && BlessesAlly(lines, li, src);
-                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
-                        hit = start + hitDelay;
-                        cursor = mine ? Mathf.Max(cursor, start + 0.3f) : start + (src == lastHero ? 0.45f : 0.7f);
+                        At(start, () => { StartAttack(src, Now - skip); Act(src, ak, skip); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
+                        hit = start + lead;
+                        DebugLastHeroLead = lead;
+                        // l'Implant se pose sur celui qui le joue : la carte porte elle-même son dessin
+                        if (l.hit == "implant" && src >= 0) SpawnHit(l.hit, src, hit - HitImpact / HitFps);
+                        cursor = mine ? Mathf.Max(cursor, start + MyCardGap) : start + (src == lastHero ? 0.45f : 0.7f);
                         if (foeCardHere)
                         {
                             // une carte d'ennemi sans coup (armure, pouvoir) : son moment à elle, comme un ange, avant la suivante
@@ -2104,6 +2206,7 @@ namespace Deck.UI
                             _foeFree = until + FoePause;
                             cursor = Mathf.Max(cursor, _foeFree);
                             slotActor = src; slotGuess = null; foeActed.Add(src);
+                            FlushArmor(ref armorWait, start, hit);
                         }
                         ResetHeroHits(hit);
                         lastHero = src;
@@ -2136,7 +2239,7 @@ namespace Deck.UI
                             }
                             float th = ScheduleHeroHit(l, hit, false);
                             if (famWait != null) FlushFamiliarHits(famWait, l.targetId, th); // le familier recule et porte le chiffre à l'impact
-                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, th, true, l.amount, true);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, th, true, l.amount, true, l.blocked);
                             if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(th, () => WoundVfx(hid)); }
                             float until = th + _lastHitTail; // la fin de la planche (celle du révélé dure plus longtemps)
                             Lift(l.sourceId, until);
@@ -2170,8 +2273,9 @@ namespace Deck.UI
                                 lastHero = -1;
                             }
                             hit = ScheduleStrike(seq, l);
+                            FlushArmor(ref armorWait, seq.start, hit);
                             if (famWait != null) FlushFamiliarHits(famWait, l.targetId, hit); // le familier recule et porte le chiffre à l'impact
-                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true, l.blocked);
                             if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => WoundVfx(hid)); } // blessé : griffures, flaque, encre qui ronge (une à la fois)
                             feelAt = hit;
                             break;
@@ -2180,7 +2284,7 @@ namespace Deck.UI
                         {
                             // Les coups des héros : planche sur la carte de l'ange, impact, nombre × 1,5.
                             float th = ScheduleHeroHit(l, hit, false);
-                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, th, true, l.amount, true);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, th, true, l.amount, true, l.blocked);
                             feelAt = th;
                             break;
                         }
@@ -2191,6 +2295,7 @@ namespace Deck.UI
                             int src = l.sourceId;
                             if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = start; DebugFirstAngelRound = _v.round; }
                             hit = start + hitDelay;
+                            FlushArmor(ref armorWait, start, hit);
                             float until = hit + 0.35f;
                             At(start, () => { Lift(src, until); StartAttack(src, Now); Act(src, 0); });
                             DimFoeSlot(start, until);
@@ -2203,13 +2308,13 @@ namespace Deck.UI
                             slotActor = src; slotGuess = null; foeActed.Add(src);
                             lastHero = -1;
                         }
-                        Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount);
+                        Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount, false, l.blocked);
                         if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => WoundVfx(hid)); } // blessé : griffures, flaque, encre qui ronge (une à la fois)
                         feelAt = hit;
                         break;
                     }
                     case "Blocked":
-                        if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Blue, "picto_bouclier", Mathf.Max(hit, now), false);
+                        if (l.amount > 0) { Pop(l.targetId, "+" + l.amount, UiKit.Blue, "picto_bouclier", Mathf.Max(hit, now), false); StepAt(l.targetId, 0, l.amount, Mathf.Max(hit, now)); }
                         feelAt = hit;
                         break;
                     case "Healed":
@@ -2217,11 +2322,17 @@ namespace Deck.UI
                             // l'Œil qui réveille s'ouvre sur l'ange, puis ses PV remontent
                             float ht = l.vfx == "oeil_reveil" ? EyeOpens(l, Mathf.Max(hit, now)) : Mathf.Max(hit, now);
                             // le « +14 » sort quand l'œil d'or s'est refermé (capture du PC, 13 décembre : il passait sur l'œil)
-                            if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", l.vfx == "oeil_reveil" ? ht + EyeCloseAfter : ht, false);
+                            if (l.amount > 0)
+                            {
+                                float seen = l.vfx == "oeil_reveil" ? ht + EyeCloseAfter : ht;
+                                Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", seen, false);
+                                StepAt(l.targetId, l.amount, 0, seen);
+                            }
                             feelAt = l.vfx == "oeil_reveil" ? ht : hit;
                         }
                         break;
                     case "Voice":
+                        if (IsMurmur(l)) { StepAt(l.targetId, 0, l.amount, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "oeil_reveil") feelAt = EyeOpens(l, Mathf.Max(hit, now)); // Melchisédech ouvre l'Œil qui réveille, personne n'est blessé
                         break;
                     case "Marked":
@@ -2241,7 +2352,13 @@ namespace Deck.UI
                         }
                         if (HandFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "cuirasse") { feelAt = CuirasseArrives(l, Mathf.Max(hit, now)); break; }   // la Forge maximale : « La Cuirasse » arrive dans la main du Crapaud
-                        if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
+                        if (l.vfx == "fiole" || l.vfx == "fiole_louche")
+                        {
+                            feelAt = AnimateFiole(l, Mathf.Max(hit, now));
+                            // lancée sur un ange : ses dégâts (lignes suivantes) tombent quand elle se brise, pas au lancer
+                            if (_unitsById.TryGetValue(l.targetId, out UnitW splashed) && splashed.monster) { hit = feelAt; ResetHeroHits(hit); }
+                            break;
+                        }
                         if (l.vfx == "fez" || l.vfx == "sceau")
                         {
                             if (l.vfx == "fez") Pop(l.targetId, "", UiKit.Ochre, "fez", Mathf.Max(hit, now), false);
@@ -2251,8 +2368,16 @@ namespace Deck.UI
                         break;
                     case "Weakened": case "Cursed": case "Stunned":
                         if (l.vfx == "atout_piege") { TrapNotice(l.text, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
+                        if (IsArmorTheft(l)) StepAt(l.sourceId, 0, l.amount, Mathf.Max(hit, now));
                         if (l.vfx == "mauvais_oeil" && l.kind == "Cursed") { feelAt = EyeOpens(l, Mathf.Max(hit, now)); break; } // l'Œil qui frappe s'ouvre sur le héros
+                        // une carte qui ne fait qu'affaiblir (le Rayon tracteur de L'Enlèvement) : son coup se dessine comme les autres
+                        if (!string.IsNullOrEmpty(l.hit) && _unitsById.TryGetValue(l.targetId, out UnitW pulled) && pulled.monster) { feelAt = ScheduleHeroHit(l, hit, true); break; }
                         if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
+                        break;
+                    case "Probed":
+                        // la Sonde de L'Enlèvement : pas de dégâts, mais la sonde se voit (retour des bêta-testeurs de la bêta 9 : « les cartes aliens n'ont pas d'animations »)
+                        if (!string.IsNullOrEmpty(l.hit) && _unitsById.ContainsKey(l.targetId)) SpawnHit(l.hit, l.targetId, hit - HitImpact / HitFps);
+                        feelAt = hit;
                         break;
                     case "FoeDied":
                         NoteDeathHit(l, hit);
@@ -2274,6 +2399,7 @@ namespace Deck.UI
                 if (Application.isPlaying) Feel.OnLine(l, TryUnitRect, Mathf.Max(0f, feelAt - now));
             }
             if (famWait != null && famWait.Count > 0) FlushFamiliarHits(famWait, -1, Mathf.Max(hit, now));
+            FlushArmor(ref armorWait, Mathf.Max(hit, now), Mathf.Max(hit, now));
             _lastHitAt = Mathf.Max(_lastHitAt, hit);
             _animEnd = Mathf.Max(_animEnd, Mathf.Max(cursor, hit));
         }
@@ -2283,22 +2409,75 @@ namespace Deck.UI
         /// <summary>Tests : un coup a fait descendre le chiffre des PV d'une carte à l'impact (cible, avant, après).</summary>
         public string DebugLastHpStep = "";
 
-        /// <summary>Un coup touche la carte : le chiffre des PV descend de ce coup ; au dernier coup en route, PV et armure prennent leur vraie valeur.</summary>
-        private void LandHit(UnitW uw, int amount)
+        /// <summary>
+        /// Un pas de la vie ou de l'Armure d'une carte (un coup qui touche, un soin, une Armure qui arrive ou qui tombe) : le chiffre des PV,
+        /// la barre et l'écu bougent de ce pas, tout de suite. Avant le 23 décembre, l'Armure attendait le dernier coup en route et partait
+        /// d'un bloc, et celle des anges changeait au début de leur tour, avant leur geste. Quand plus rien n'est en route, PV et Armure
+        /// prennent leur vraie valeur (un changement sans ligne se rattrape là).
+        /// </summary>
+        private void LandHit(UnitW uw, int hp, int block)
         {
-            int before = uw.shownHp;
-            if (uw.deferredHp >= 0 && uw.shownHp >= 0 && amount > 0) uw.shownHp = Mathf.Max(uw.deferredHp, uw.shownHp - amount);
-            if (uw.pendingHits == 0)
+            int before = uw.shownHp, blockBefore = uw.shownBlock;
+            // le dernier coup du combat arrive avec l'écran suivant : plus de vraie valeur à attendre, le pas compte quand même
+            bool live = uw.deferredHp >= 0 || Now < _finaleUntil;
+            if (live && uw.shownHp >= 0 && hp != 0)
+            {
+                int floor = uw.deferredHp >= 0 && uw.pendingHeals == 0 ? Mathf.Min(uw.deferredHp, uw.shownHp) : 0;
+                uw.shownHp = Mathf.Clamp(uw.shownHp + hp, floor, uw.maxHp);
+            }
+            if (live && uw.shownBlock >= 0 && block != 0) uw.shownBlock = Mathf.Max(0, uw.shownBlock + block);
+            if (!uw.Waiting)
             {
                 if (uw.deferredHp >= 0) { uw.shownHp = uw.deferredHp; uw.deferredHp = -1; }
                 if (uw.deferredBlock >= 0) { uw.shownBlock = uw.deferredBlock; uw.deferredBlock = -1; }
             }
+            if (uw.shownHp >= 0) uw.target = Mathf.Clamp01(uw.shownHp / (float)Mathf.Max(1, uw.maxHp));
             if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
+            if (blockBefore != uw.shownBlock) { uw.blockAt = Now; DebugLastBlockStep = uw.id + " : " + blockBefore + " → " + uw.shownBlock; DebugBlockSteps++; }
             ShowBlock(uw);
             if ((uw.mine || uw.id == _topBossUnit) && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
             // la colonne des autres suit aussi (dans le duel de la Révélation, leur carte est en face : une ombre, ou le révélé)
             if (!uw.mine && before != uw.shownHp && _v != null) DrawOthers(_v);
             if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;
+        }
+
+        /// <summary>Tests : le dernier pas de l'Armure d'une carte (cible, avant, après), et combien il y en a eu.</summary>
+        public string DebugLastBlockStep = "";
+        public int DebugBlockSteps;
+
+        /// <summary>Un pas sans coup, programmé à l'heure « at » : soin (hp), Armure gagnée ou perdue (block).</summary>
+        private void StepAt(int unitId, int hp, int block, float at)
+        {
+            if (!_unitsById.TryGetValue(unitId, out UnitW uw) || (hp == 0 && block == 0)) return;
+            uw.pendingSteps++;
+            if (hp > 0) uw.pendingHeals++;
+            At(at, () =>
+            {
+                uw.pendingSteps = Mathf.Max(0, uw.pendingSteps - 1);
+                if (hp > 0) uw.pendingHeals = Mathf.Max(0, uw.pendingHeals - 1);
+                LandHit(uw, hp, block);
+            });
+        }
+
+        /// <summary>Melchisédech fait les poches d'un héros (carte du Rat) : la ligne porte l'Armure qui passe de son côté.</summary>
+        private static bool IsArmorTheft(EventLine l) => l.kind == "Cursed" && l.vfx == "vol_armure" && l.sourceId >= 0 && l.targetId >= 0 && l.amount > 0;
+
+        /// <summary>La Voix « Murmure » du possédé : elle donne de l'Armure à un ange, et sa ligne le dit.</summary>
+        private static bool IsMurmur(EventLine l) => l.kind == "Voice" && l.vfx == "voix_murmure" && l.targetId >= 0;
+
+        /// <summary>Le moment d'un ange s'ouvre : son Armure d'avant tombe quand il commence (open), celle qu'il prend à un héros quand son geste porte (hit).</summary>
+        private void FlushArmor(ref List<EventLine> wait, float open, float hit)
+        {
+            if (wait == null) return;
+            foreach (EventLine w in wait) StepAt(w.targetId, 0, -w.amount, w.vfx == "vol_armure" ? hit : open);
+            wait = null;
+        }
+
+        /// <summary>Un ange abattu qui quitte la scène : sa vie et son Armure finissent à zéro avec le dernier coup en route.</summary>
+        private void EmptyAtLastHit(UnitW uw)
+        {
+            uw.deferredHp = 0; uw.deferredBlock = 0;
+            if (!uw.Waiting) LandHit(uw, 0, 0);
         }
 
         /// <summary>Tests : nombre de fois où le filet a dû remettre d'accord la vie du haut, ou la colonne des autres, avec la carte.</summary>
@@ -2357,16 +2536,15 @@ namespace Deck.UI
         {
             foreach (int id in _holdHp)
             {
-                if (!_unitsById.TryGetValue(id, out UnitW uw) || uw.pendingHits > 0) continue;
-                if (uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
-                LandHit(uw, 0);
+                if (!_unitsById.TryGetValue(id, out UnitW uw) || uw.Waiting) continue;
+                LandHit(uw, 0, 0);
             }
             _holdHp.Clear();
         }
 
         /// <summary>Tests : la vie montrée d'une carte, la vraie vie qui attend les impacts (-1 : aucune), les coups encore en route.</summary>
         public (int shown, int deferred, int pending) DebugHpState(int unitId)
-            => _unitsById.TryGetValue(unitId, out UnitW uw) ? (uw.shownHp, uw.deferredHp, uw.pendingHits) : (-1, -1, 0);
+            => _unitsById.TryGetValue(unitId, out UnitW uw) ? (uw.shownHp, uw.deferredHp, uw.pendingHits + uw.pendingSteps) : (-1, -1, 0);
 
         /// <summary>La vie montrée d'une carte de héros (colonne des autres) : celle d'avant les coups encore en route.</summary>
         /// <summary>Pour le test : la vie écrite sur la carte de cette unité en ce moment.</summary>
@@ -2376,7 +2554,7 @@ namespace Deck.UI
             => _unitsById.TryGetValue(unitId, out UnitW uw) && uw.shownHp >= 0 && (uw.deferredHp >= 0 || _holdHp.Contains(unitId)) ? uw.shownHp : hp;
 
         /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>
-        private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0, bool punch = false)
+        private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0, bool punch = false, int blocked = 0)
         {
             if (!_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (damage) uw.pendingHits++;
@@ -2386,12 +2564,8 @@ namespace Deck.UI
                 {
                     uw.pendingHits = Mathf.Max(0, uw.pendingHits - 1);
                     uw.liftUntil = Now + 1.3f; // la cible sort du voile pour encaisser
-                    LandHit(uw, amount);
+                    LandHit(uw, -amount, -blocked);
                     HitEmote(uw, amount); // cri, sueur, étincelles, spirale (CombatScreen.Emanata.cs)
-                    if (uw.pendingHits == 0 && uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
-                    // plusieurs coups à suivre (le révélé, Melchisédech : 3 intentions dans le même tour) : la barre descend à chaque coup,
-                    // pas toute d'un coup au dernier (retour bêta du 9 décembre : « tous les dégâts tombent en même temps »)
-                    else if (uw.deferredTarget >= 0f && amount > 0) uw.target = Mathf.Max(uw.deferredTarget, uw.target - amount / (float)uw.maxHp);
                     uw.recoilStart = Now;
                     uw.shakeStart = Now;
                 }
@@ -2562,6 +2736,7 @@ namespace Deck.UI
                 f.tick(f, now - f.t0);
             }
             UpdateAim(now);
+            TickAimText();
             TickHud(now, st);
             TickPhase(now, st);
             TickFlow(now, st);
@@ -2583,10 +2758,10 @@ namespace Deck.UI
         public const float ActMaxScale = 1.08f;
 
         /// <summary>La carte qui joue lance son action sur place : 0 attaque (petit pas vers la cible), 1 parade (tassement), 2 pouvoir (soulèvement et halo).</summary>
-        private void Act(int unitId, int kind)
+        private void Act(int unitId, int kind, float skip = 0f)
         {
             if (!_unitsById.TryGetValue(unitId, out UnitW uw)) return;
-            uw.actStart = Now; uw.actKind = kind;
+            uw.actStart = kind == 0 ? Now - skip : Now; uw.actKind = kind; // le pas en avant tombe sur le coup ; parade et pouvoir se jouent en entier
         }
 
         /// <summary>Genre de la carte jouée à la ligne i, d'après ce qu'elle produit avant la carte suivante : dégâts → attaque, bouclier → parade, sinon pouvoir.</summary>
@@ -2730,13 +2905,19 @@ namespace Deck.UI
                 uw.fill.fillAmount = Mathf.Round(uw.shown * 48f) / 48f;
             }
             SyncLifeElsewhere(uw);
+            if (uw.blockRt != null)
+            {
+                float bk = now - uw.blockAt; // l'écu sursaute un quart de seconde quand l'Armure change
+                float bs = bk >= 0f && bk < 0.25f ? 1f + 0.35f * Bump(bk / 0.25f) : 1f;
+                uw.blockRt.localScale = new Vector3(bs, bs, 1f);
+            }
             if (uw.bubble != null && uw.bubble.gameObject.activeSelf)
             {
                 float bob = Mathf.Sin(st * 2.4f + uw.id) * 5f;
                 uw.bubble.anchoredPosition = new Vector2(0f, uw.h * 0.5f + 56f + bob);
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
-            bool aimTarget = (_aimCard != null || _aimPower >= 0) && AimTargets().Contains(uw.id);
+            bool aimTarget = (_aimCard != null || _aimPower >= 0 || _fioleAim >= 0) && AimTargets().Contains(uw.id);
             bool showGlow = uw.mine || aimTarget || uw.halo > 0.01f;
             if (uw.glow.gameObject.activeSelf != showGlow) uw.glow.gameObject.SetActive(showGlow);
             if (showGlow)
@@ -2812,11 +2993,12 @@ namespace Deck.UI
             if (c.state == 2)
             {
                 if (c.root.parent != _focusLayer) c.root.SetParent(_focusLayer, false);
-                // Un tiers de seconde : elle quitte la main et vole vers sa cible en rapetissant, puis l'impact prend le relais.
-                float q = Ease(ts / 0.33f);
+                // Elle quitte la main et vole vers sa cible en rapetissant ; elle y arrive quand le coup touche (HeroHitLead). Vol trop court
+                // pour avancer par pas de 1/12 s : il suit chaque image.
+                float q = Ease(t / HeroHitLead);
                 Vector2 mid = Vector2.Lerp(c.from, c.flyTo, 0.5f) + new Vector2(0f, -120f);
                 pos = Bez(c.from, mid, c.flyTo, q); rot = Mathf.Lerp(c.fromRot, 0f, q) + q * 8f; scale = Mathf.Lerp(c.fromScale, 0.12f, q * q);
-                if (t >= 0.33f) return true;
+                if (t >= HeroHitLead) return true;
                 c.root.SetAsLastSibling();
             }
             else
@@ -3111,6 +3293,7 @@ namespace Deck.UI
             RefreshBoardPins(v);
             TrapFollowsScreen(v); // l'avis « Atout piégé » ne suit pas sur l'écran suivant (CombatScreen.Fez.cs)
             string sig = v != null && v.hasFlow && v.flow != null ? FlowSignature(v) : PhaseSignature(v);
+            if (v != null && v.over) sig += "|" + _seats.ReplayNote;   // en ligne, un ami revenu à la table se lit sous REJOUER
             if (sig == _phaseSignature) return;
             // Tableau d'enquête ouvert et seule une épingle a changé : l'écran derrière ne se redessine pas. Avant, chaque clic sur le tableau
             // refaisait tout l'écran caché dessous, ses arrivées et ses coups compris (retour bêta du 9 décembre : « comme si un combat se
@@ -3125,7 +3308,19 @@ namespace Deck.UI
             if (v == null) { Veil(0.72f); PanelMessage("En attente de l'hôte…", null); return; }
             if (v.phase == "Combat" && !v.over) return;
             if (FinaleHolds(v)) return; // le dernier coup se joue : la feuille de Victoire ou de fin arrive après (FinaleDone redessine)
-            if (v.hasFlow && v.flow != null) { DrawFlowPhase(v); return; }
+            if (v.hasFlow && v.flow != null)
+            {
+                // un écran qui rate son dessin ne doit pas bloquer la table : l'erreur va au journal, et le bouton pour continuer reste là
+                try { DrawFlowPhase(v); }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    _phaseSignature = "";   // la prochaine vue redessine
+                    if (v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && !v.flow.grid.acked)
+                        KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(Deck.Rules.Flow.IntentKind.MapAck));
+                }
+                return;
+            }
             Veil(0.72f);
             if (v.over) { PanelMessage(Caps(v.winner), "Le journal révèle qui était le traître."); return; }
             switch (v.phase)
@@ -3401,6 +3596,7 @@ namespace Deck.UI
 
         private void TickPhase(float now, float st)
         {
+            TickUpgrades(now);
             foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -now * 9f); // tourne sans à-coups
             if (_hoverables.Count == 0) return;
             Vector2 m = MouseMock();
@@ -3449,6 +3645,7 @@ namespace Deck.UI
             if (!NeedsTarget(c.data)) return false;
             _aimCard = c;
             _aimByClick = true;
+            DebugAimWho = "essai DebugAim " + Time.frameCount;
             SimulatedPointer = pointer;
             _aimHover = HitUnit(pointer, c.data.validTargets);
             return true;
@@ -3481,7 +3678,7 @@ namespace Deck.UI
         /// <summary>Ferme le compte rendu affiché, comme le bouton « Compris » (captures).</summary>
         public void DebugDismissNotice()
         {
-            if (_v != null && _v.hasFlow && _v.flow != null) _noticeSeen[_v.playerId] = _v.flow.notice.id;
+            if (_v != null && _v.hasFlow && _v.flow != null) { _noticeSeen[_v.playerId] = _v.flow.notice.id; _upgradeSeen[_v.playerId] = LastUpgrade(_v.flow); }
             ClearNotice();
             _memoryPending.Clear();
             if (_memoryLayer != null) UiKit.Clear(_memoryLayer);

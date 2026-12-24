@@ -72,7 +72,7 @@ namespace Deck.Rules.Tests
             GridV gv = g.ViewFor(3).grid;
             Assert.Equal("Coup d'État", gv.title);
             Assert.Contains(gv.lines, l => l.Contains("J1") && l.Contains("bicorne") && l.Contains("Chef à vie"));
-            Assert.Contains(gv.lines, l => l.Contains("Plus d'élection") && l.Contains("J3") && l.Contains("parachute doré"));
+            Assert.Contains(gv.lines, l => l.Contains("plus d'élection") && l.Contains("J3") && l.Contains("parachute doré"));
             for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
             Assert.True(g.ViewFor(2).grid.chiefForLife);
             // au passage suivant à l'hôtel : Napoléon n'a plus rien à vendre, même à qui a de quoi

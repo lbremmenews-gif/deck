@@ -32,7 +32,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Le_possede_deplace_la_Porte_une_fois_dans_la_partie_et_toute_la_table_le_voit()
+        public void Le_possede_deplace_la_Porte_une_seule_fois_et_toute_la_table_le_voit()
         {
             ArcanaGame g = AtVote();
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
@@ -42,7 +42,7 @@ namespace Deck.Rules.Tests
             GridCoupV coup = Assert.Single(pv.grid.coups, c => c.id == ArcanaGame.CoupDoor);
             Assert.Equal("Déplacer la Porte", coup.name);
             Assert.True(coup.can); Assert.True(coup.direct); Assert.False(coup.used); Assert.Empty(coup.dirs); Assert.Equal(1, coup.left);
-            Assert.Contains("une fois dans la partie", coup.text);
+            Assert.Contains("une seule fois", coup.text);
             Assert.Equal(ArcanaGame.DoorMoveId, pv.secret.doorMove.id);
             Assert.True(pv.secret.doorMove.ready);
             Assert.Equal(ArcanaGame.CoupDoor, pv.secret.doorMove.a);
@@ -89,7 +89,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Un_nouveau_possede_ne_retrouve_pas_le_deplacement_de_la_Porte()
+        public void Un_nouveau_possede_retrouve_le_deplacement_de_la_Porte()
         {
             ArcanaGame g = AtVote();
             int poss = g.Run.Possessed, next = (poss + 1) % 4;
@@ -98,9 +98,10 @@ namespace Deck.Rules.Tests
             g.Run.SetPossessed(next);   // le pacte du Diable, ou un démasquage
             Assert.True(GridFlowTests.Play(g, 53, x => x.Phase == FlowPhase.GrandMap), "Pas de nouveau vote de direction.");
             next = g.Run.Possessed;
-            Assert.False(g.Apply(FlowIntent.Of(next, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
-            Assert.True(Assert.Single(g.ViewFor(next).grid.coups, c => c.id == ArcanaGame.CoupDoor).used);
-            Assert.True(g.ViewFor(next).secret.doorMove.used);
+            Assert.True(g.ViewFor(next).secret.doorMove.ready);
+            Assert.False(Assert.Single(g.ViewFor(next).grid.coups, c => c.id == ArcanaGame.CoupDoor).used);
+            Assert.True(g.Apply(FlowIntent.Of(next, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
+            Assert.False(g.Apply(FlowIntent.Of(next, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));   // lui aussi, une seule fois
         }
 
         [Fact]
@@ -138,6 +139,7 @@ namespace Deck.Rules.Tests
             ArcanaGame g = AtVote();
             int poss = g.Run.Possessed;
             DoorAt(g.Grid, 4);
+            Assert.True(g.Apply(FlowBot.PlantLie(g.ViewFor(poss))));   // sa fausse piste d'abord : elle passe avant les coups
             var rng = new Rng(3);
             for (int i = 0; i < 20; i++)
             {
@@ -150,6 +152,20 @@ namespace Deck.Rules.Tests
             Assert.Equal(IntentKind.Coup, it.Kind);
             Assert.Equal(ArcanaGame.CoupDoor, it.a);
             Assert.True(g.Apply(it));
+        }
+
+        /// Trouvé par le Sim le 21 décembre : sur un étage presque tout visité, le pouvoir était proposé, puis refusé au clic, et la partie de robots se figeait.
+        [Fact]
+        public void Sans_place_ou_partir_la_Porte_ne_se_propose_plus()
+        {
+            ArcanaGame g = AtVote();
+            int poss = g.Run.Possessed;
+            GridCoupV Door() => g.ViewFor(poss).grid.coups.First(c => c.id == ArcanaGame.CoupDoor);
+            Assert.True(Door().can);
+            foreach (MapCase c in g.Grid.Cases) if (c != g.Grid.Door) c.Done = true;
+            Assert.False(g.Grid.CanFleeDoor);
+            Assert.False(Door().can);
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupDoor, -1)));
         }
 
         [Fact]

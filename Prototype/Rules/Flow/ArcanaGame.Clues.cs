@@ -19,8 +19,9 @@ namespace Deck.Rules.Flow
     ///     s'essuyer, ou retoucher les fiches d'un joueur (elles diront le contraire).
     ///  4. LE REGISTRE, public, au matin : ce que chacun a fait depuis le dernier tribunal, le nombre de miettes
     ///     balayées, le palier le plus propre, et s'il y a de l'encre fraîche sur une fiche.
-    ///  5. LES DÉPOSITIONS : au tribunal, avant le vote, chacun pose une fiche devant tout le monde. La sienne,
-    ///     telle quelle, ou une qu'il écrit lui-même. Rien ne distingue les deux. Elles sont retournées ensemble.
+    /// Au tribunal, on vote tout de suite : ce que chacun sait, il le dit de vive voix.
+    /// On ne montre plus ses fiches aux autres (Loïc, 22 décembre) : chaque carnet n'est lu que par son joueur.
+    /// L'étape « Les dépositions » (chacun posait une fiche avant le vote) est retirée : Loïc, 22 décembre, « je veux plus ça ».
     public sealed partial class ArcanaGame
     {
         public const int CrumbVoice = 1, CrumbVoiceMaxPerFight = 2, CrumbSecretBuy = 1, CrumbExtraBallot = 1, CrumbLouche = 1, CrumbLoucheMaxPerFight = 1, CrumbLoucheTaken = 1,
@@ -38,9 +39,7 @@ namespace Deck.Rules.Flow
         private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore, FDamage, FHelp, FHurt, FCards, FIdle; }
         private sealed class Fiche
         {
-            public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped, Trapped; public int From = -1; public List<int> Cleared;
-            // à qui je l'ai déjà montrée, et à qui j'ai montré sa version piégée : on ne montre pas deux fois la même chose au même joueur
-            public readonly List<int> ShownTo = new List<int>(), TrapTo = new List<int>();
+            public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped; public List<int> Cleared;
         }
         private sealed class Ask { public int Kind, A, B; }
 
@@ -56,7 +55,7 @@ namespace Deck.Rules.Flow
             _bons = new int[N];
             _carnet = Enumerable.Range(0, N).Select(_ => new List<Fiche>()).ToArray();
             _vigilReady = new bool[N];
-            _depo = new Fiche[N];
+            _endNote = new (int, bool)[N];
             InitInquiry(_seed);
         }
 
@@ -117,11 +116,32 @@ namespace Deck.Rules.Flow
             int left = h != null && h.Alive && !h.Ended ? h.Energy : 0;
             if (!k.EndTurn(hero)) return false;
             Tally(_cIdle, seat, left);   // le Bilan du Conseil
+            if (seat >= 0 && seat < _endNote.Length) _endNote[seat] = (left, false);
             if (Tracking(seat) && left > 0)
             {
                 Ledger l = _led[seat];
                 l.EnergyLeft += left; l.FIdle += left;
-                if (left >= 1 && l.IdleThisFight < CrumbIdleMaxPerFight) { l.IdleThisFight++; Crumb(seat, CrumbIdle); }
+                if (left >= 1 && l.IdleThisFight < CrumbIdleMaxPerFight) { l.IdleThisFight++; Crumb(seat, CrumbIdle); _endNote[seat] = (left, true); }
+            }
+            return true;
+        }
+
+        /// Ce que la dernière fin de tour de chacun a fait noter (énergie laissée, miette) : reprendre son tour l'efface.
+        private (int left, bool crumb)[] _endNote = new (int, bool)[0];
+
+        /// Reprendre son tour avant que les autres aient fini : l'énergie n'était pas laissée, elle sort du registre.
+        private bool ResumeTurnOf(ArcanaCombat k, int seat, int hero)
+        {
+            if (!k.ResumeTurn(hero)) return false;
+            if (seat < 0 || seat >= _endNote.Length) return true;
+            (int left, bool crumb) = _endNote[seat];
+            _endNote[seat] = (0, false);
+            if (!Apart && seat < _cIdle.Length) _cIdle[seat] = Math.Max(0, _cIdle[seat] - left);
+            if (Tracking(seat) && left > 0)
+            {
+                Ledger l = _led[seat];
+                l.EnergyLeft = Math.Max(0, l.EnergyLeft - left); l.FIdle = Math.Max(0, l.FIdle - left);
+                if (crumb) { l.IdleThisFight = Math.Max(0, l.IdleThisFight - 1); Crumb(seat, -CrumbIdle); }
             }
             return true;
         }
@@ -234,8 +254,8 @@ namespace Deck.Rules.Flow
             : "Un établi sous une bâche, des outils qui ne sont à personne.";
         private string SacGood() => _trial == "garde_manger" ? SacGold + " pièces pour chacun"
             : _trial == "consigne" ? "une carte d'une autre classe pour chacun" : "une carte améliorée pour chacun";
-        private string SacBad() => _trial == "garde_manger" ? "un Membre fantôme (carte inutile) pour chacun"
-            : "un Stigmate (2 PV perdus s'il reste en main) pour chacun";
+        private string SacBad() => _trial == "garde_manger" ? "chacun reçoit un Membre fantôme (une carte inutile)"
+            : "chacun reçoit un Stigmate (2 PV perdus s'il reste en main)";
 
         private string TrialText()
         {
@@ -243,17 +263,17 @@ namespace Deck.Rules.Flow
             {
                 case "tronc":
                     return "Un tronc d'église. Chacun y glisse en secret de 0 à " + TroncMaxPains + " pains (" + TroncPainPrice
-                        + " pièces le pain). " + TroncGoal + " ou plus : " + TroncHeal
-                        + " PV chacun, et un bon pour la Taupe au plus généreux. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche.";
+                        + " pièces le pain). À " + TroncGoal + " pains ou plus, chacun gagne " + TroncHeal
+                        + " PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche.";
                 case "corde":
                     return _trialStage == 0
                         ? "Un puits, une corde, un sac au fond. Désignez deux volontaires : les deux plus nommés descendent."
-                        : "Tenir : si les deux tiennent, " + RopeGoldAll + " pièces pour chacun à la table, et un bon pour les deux. Lâcher : "
-                          + RopeGoldThief + " pièces pour toi, " + RopeHurt + " PV perdus pour les deux. La table ne saura pas qui a lâché.";
+                        : "Si les deux tiennent, chacun à la table gagne " + RopeGoldAll + " pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes "
+                          + RopeGoldThief + " pièces et vous perdez " + RopeHurt + " PV tous les deux. La table ne saura pas qui a lâché.";
                 case "garde_manger": case "consigne": case "etabli":
                     return _trialStage == 0
-                        ? SacPlace() + " Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Pain : " + SacGood() + ". Cendre : " + SacBad() + ". On verra les jetons, pas qui a posé lequel."
-                        : "Pose un de tes deux jetons. Pain : " + SacGood() + ". Cendre : " + SacBad() + ".";
+                        ? SacPlace() + " Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, " + SacGood() + ". Avec la Cendre, " + SacBad() + ". On verra les jetons, pas qui a posé lequel."
+                        : "Pose un de tes deux jetons. Avec le Pain, " + SacGood() + ". Avec la Cendre, " + SacBad() + ".";
                 default:
                     return "La Taupe compte tout. « " + QuestionTexts[_questionStat] + " » Chacun écrit un nom en secret. Le bon nom rapporte un bon.";
             }
@@ -420,7 +440,7 @@ namespace Deck.Rules.Flow
         private ArcanaCard OtherClassCard(int seat)
         {
             string mine = Run.Party[seat].ClassId;
-            List<ArcanaCard> pool = Cat.Classes.Values.Where(c => c.Id != mine).SelectMany(c => c.Loot).Select(id => Cat.Cards[id])
+            List<ArcanaCard> pool = Cat.Classes.Values.Where(c => c.Id != mine).SelectMany(c => Run.LootOf(c)).Select(id => Cat.Cards[id])
                 .Where(d => !d.Louche && (d.Rarity == Rarity.Commune || d.Rarity == Rarity.PeuCommune || d.Rarity == Rarity.Rare)).ToList();
             return pool.Count == 0 ? null : pool[Rng.Next(pool.Count)];
         }
@@ -464,7 +484,7 @@ namespace Deck.Rules.Flow
         private bool VigilIntent(FlowIntent it)
         {
             int p = it.player;
-            if (_vigilReady[p]) return false;
+            if (_vigilReady[p]) { if (it.Kind != IntentKind.VigilReady || it.a != 0) return false; _vigilReady[p] = false; return true; }   // « je me réveille »
             switch (it.Kind)
             {
                 case IntentKind.VigilAsk:
@@ -495,6 +515,7 @@ namespace Deck.Rules.Flow
                         return true;
                     }
                 case IntentKind.VigilReady:
+                    if (it.a == 0) return false;
                     _vigilReady[p] = true;
                     if (_vigilReady.All(r => r)) ResolveVigil();
                     return true;
@@ -574,81 +595,19 @@ namespace Deck.Rules.Flow
         private void GiveFiche(int seat, Fiche f)
         {
             _carnet[seat].Add(f);
-            string origin = f.From >= 0 ? NameOf(f.From) + " te montre une fiche. " : f.Slipped ? "Un billet glissé sous ta porte, sans signature. " : "";
-            // privé ; vfx « montree » (un joueur la montre, même une fiche qui venait de sous sa porte) ou « billet » (glissée sous la porte), card = le titre seul : l'écran en fait un billet bien visible
+            string origin = f.Slipped ? "Un billet glissé sous ta porte, sans signature. " : "";
+            // privé ; vfx « billet » : glissée sous la porte, card = le titre seul : l'écran en fait un billet bien visible
             _events.Add(new FlowEvent { kind = "fiche", text = origin + FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), vis = 1, forPlayer = seat,
                 key = "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : f.Kind == KindPiste ? "piste" : "temoin"),
-                target = seat, vfx = f.From >= 0 ? "montree" : f.Slipped ? "billet" : "", card = FicheTitle(f.Kind) });
+                target = seat, vfx = f.Slipped ? "billet" : "", card = FicheTitle(f.Kind) });
         }
 
         private FicheV FicheOf(Fiche f, int index) => new FicheV
         {
             index = index, night = f.Night, kind = f.Kind, a = f.A, b = f.B, answer = f.Answer, title = FicheTitle(f.Kind), text = FicheText(f.Kind, f.A, f.B, f.Answer),
             // une piste ne dit pas qui elle écarte : le joueur le retrouve dans le procès-verbal (le Flair, lui, nomme déjà les joueurs)
-            cleared = f.Kind == KindFlair ? ClearedBy(f) : new List<int>(), nightly = f.Nightly, slipped = f.Slipped, from = f.From
+            cleared = f.Kind == KindFlair ? ClearedBy(f) : new List<int>(), nightly = f.Nightly, slipped = f.Slipped
         };
-
-        // ================= Les dépositions =================
-
-        private int _tribStage = 1;
-        private Fiche[] _depo = new Fiche[0];
-        private static readonly Fiche Nothing = new Fiche { Kind = -1 };
-
-        private void OpenDepositions()
-        {
-            _tribStage = CluesOn ? 0 : 1;
-            _depo = new Fiche[N];
-        }
-
-        private bool Depose(int p, FlowIntent it)
-        {
-            if (_depo[p] != null) return false;
-            Fiche f;
-            if (it.a == -1) f = Nothing;
-            else if (it.a >= 0)
-            {
-                if (it.a >= _carnet[p].Count) return false;
-                f = _carnet[p][it.a];
-                // c = 1 : le possédé dépose la version piégée de sa fiche (rien ne la distingue d'une vraie)
-                if (it.c == ShareTrapped) { f = TrapOf(f, p); if (f == null) return false; TrapsShown++; }
-            }
-            else if (it.a == -2)
-            {
-                int[] q = it.pts;
-                if (q == null || q.Length < 4) return false;
-                int kind = q[0], a = q[1], b = q[2], ans = q[3];
-                if (kind == KindPiste)
-                {
-                    // une piste écrite doit coller au procès-verbal affiché (pts = { 3, mesure, forme, n° du combat }) ; vraie ou non, personne ne peut le vérifier
-                    if (PisteCleared(_fightLogs.FirstOrDefault(x => x.Number == ans), a, b) == null) return false;
-                }
-                else if (a < 0 || a >= N) return false;
-                else if (kind == KindTemoin)
-                {
-                    // on ne témoigne que de son voisin de gauche, et seulement s'il y a eu un Tronc
-                    if (!_carnet[p].Any(x => x.Kind == KindTemoin && x.A == a) || ans < 0 || ans > TroncMaxPains) return false;
-                    b = -1;
-                }
-                else
-                {
-                    if (b < 0 || b >= N || a == b) return false;
-                    if (kind == KindPesee) { if (ans < 0 || ans > 2) return false; }
-                    else if (kind == KindFlair) { if (ans < 0 || ans > 1 || (N > 3 && (a == p || b == p))) return false; }
-                    else return false;
-                }
-                f = new Fiche { Night = _night, Kind = kind, A = a, B = b, Answer = ans };
-            }
-            else return false;
-            _depo[p] = f;
-            if (_depo.Any(d => d == null)) return true;
-            _tribStage = 1;
-            var lines = new List<string>();
-            for (int i = 0; i < N; i++)
-                lines.Add(NameOf(i) + " dépose : " + (_depo[i].Kind < 0 ? "rien à déclarer." : FicheTitle(_depo[i].Kind) + ". " + FicheText(_depo[i].Kind, _depo[i].A, _depo[i].B, _depo[i].Answer)));
-            foreach (string s in lines) Say("deposition", s);
-            Narrate("depositions");
-            return true;
-        }
 
         /// Après le verdict : les miettes repartent de zéro. Si le possédé est délivré, les vieilles fiches parlaient de lui : elles ne valent plus rien.
         private void AfterVerdict(TribunalResult r, List<string> lines)
@@ -657,12 +616,8 @@ namespace Deck.Rules.Flow
             ResetLedger();
             if (r.Convicted && r.WasPossessed)
             {
-                bool any = _carnet.Any(c => c.Count > 0);
-                foreach (List<Fiche> c in _carnet) c.Clear();
-                ClearPins(); _publicPistes.Clear(); _plantQueue.Clear();
-                if (any) lines.Add("Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.");
+                if (InquiryNewHost(r.Accused)) lines.Add(FichesBurnt);
             }
-            _tribStage = 1;
         }
 
         private void ResetLedger()
@@ -679,12 +634,7 @@ namespace Deck.Rules.Flow
             if (_carnet.Length <= seat) return;
             for (int i = 0; i < _carnet[seat].Count; i++)
             {
-                FicheV fv = FicheOf(_carnet[seat][i], i);
-                // la fiche piégée : le possédé lit d'avance ce que dira la version qui ment (ArcanaGame.Inquiry.cs, TrapOf)
-                Fiche trap = TrapOf(_carnet[seat][i], seat);
-                if (trap != null) { fv.trap = FicheText(trap.Kind, trap.A, trap.B, trap.Answer); fv.trapFight = trap.Answer; }
-                fv.shownTo.AddRange(_carnet[seat][i].ShownTo); fv.trapShownTo.AddRange(_carnet[seat][i].TrapTo);
-                v.fiches.Add(fv);
+                v.fiches.Add(FicheOf(_carnet[seat][i], i));
             }
             v.register = _register;
             if (CluesOn) FillInquiry(v, seat);
@@ -703,15 +653,6 @@ namespace Deck.Rules.Flow
                     g.tricks.Add(new OptionV { index = TrickRetouch, label = "Retoucher", text = "Choisis un joueur : cette nuit, ses fiches mentiront pour t'écarter. La table saura qu'une fiche est retouchée, pas laquelle." });
                     foreach (Ask t in _tricks) g.myTricks.Add(new AskV { kind = t.Kind, a = t.A });
                 }
-            }
-            if (Phase == FlowPhase.Tribunal)
-            {
-                v.tribunal.stage = _tribStage;
-                v.tribunal.deposed = _depo.Length > seat && _depo[seat] != null;
-                if (_tribStage == 0) v.tribunal.votedCount = _depo.Count(d => d != null);
-                else if (_depo.Length == N && _depo.All(d => d != null))
-                    for (int i = 0; i < N; i++)
-                        v.tribunal.depositions.Add(new DepositionV { player = i, nothing = _depo[i].Kind < 0, fiche = _depo[i].Kind < 0 ? new FicheV() : FicheOf(_depo[i], -1) });
             }
         }
 

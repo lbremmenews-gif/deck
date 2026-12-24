@@ -62,6 +62,7 @@ namespace Deck.UI
 
         private void Update()
         {
+            SoloAutosave();
             // la boule de voyance : 15 s sans clic du Chef, ou 30 s sans nombre de pas, et la table élit un autre Chef (Loïc, 9 et 13 décembre au soir)
             if (_authority != null && _ui != null && !Over && _ballClock.Due(_authority.BallWaitKey, Time.unscaledTime, _authority.BallWaitSeconds))
             {
@@ -127,6 +128,27 @@ namespace Deck.UI
             else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
             else if (ClickTest.DirFromArgs() != null) gameObject.AddComponent<ClickTest>().Run(this, ClickTest.DirFromArgs());
             else if (WatchTest.DirFromArgs() != null) gameObject.AddComponent<WatchTest>().Run(this, WatchTest.DirFromArgs()); // regarder un vrai combat, rythme normal
+            else if (FairLaunch.Requested) StartCoroutine(OpenFair()); // « -foire » : essayer la fête foraine tout de suite (Loïc, 21 décembre)
+        }
+
+        /// <summary>
+        /// « -foire » (UI/FairLaunch.cs) : les robots mènent la partie jusqu'après le Bagage, puis la fête s'ouvre, avec les stands demandés
+        /// ou quatre au hasard ; 200 pièces au moins pour chacun. Ensuite la partie continue comme une vraie.
+        /// </summary>
+        private System.Collections.IEnumerator OpenFair()
+        {
+            yield return null;
+            if (_authority == null || _ui == null) yield break;
+            foreach (int p in _authority.Players) _ui.MarkRevealSeen(p);
+            AdvanceUntil(_seat, v => v.hasFlow && v.flow.phase != (int)FlowPhase.Bag && v.phase != "Combat", 2000);
+            var game = _authority.Game;
+            int[] keep = game.Fair.Fixed;
+            game.Fair.Fixed = FairLaunch.Stands();   // null : quatre au hasard
+            game.ForceFair();
+            game.Fair.Fixed = keep;                  // les fêtes suivantes de la partie tirent au sort, comme d'habitude
+            foreach (var l in game.Run.Party) l.Gold = Mathf.Max(l.Gold, 200);
+            SelectSeat(_seat);
+            Debug.Log("[FOIRE] fête ouverte pour l'essai : " + string.Join(", ", game.FairOpenStands.Select(i => FairRules.Names[i])));
         }
 
         /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>
@@ -137,11 +159,70 @@ namespace Deck.UI
             _ui.Build(uiCamera, art != null ? art : GetComponent<GreyboxArt>());
             _ui.IntentChosen += OnIntent;
             _ui.SeatChosen += SelectSeat;
-            _ui.NewGameRequested += () => NewGame(seed + 1);
+            _ui.NewGameRequested += () =>
+            {
+                // Une vraie partie solo : la scène repart de zéro (nouvelle graine). L'écran gardait des souvenirs de la partie d'avant et
+                // cachait, par exemple, les premiers comptes rendus de la suivante (22 décembre, comme en ligne : GreyboxUI.Discard).
+                if (SoloSaves) { FilmPlayer.Stop(); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); return; }
+                NewGame(seed + 1);
+            };
             _ui.BotsToggled += () => { botsForOtherSeats = !botsForOtherSeats; RunBots(); Refresh(); };
             _ui.LengthToggled += () => { fullGame = !fullGame; NewGame(seed + 1); };
             _ui.ReaderFrequencyChanged += f => { if (_authority?.Lecteur != null) _authority.Lecteur.Frequency = f; };
-            NewGame(seed != 0 ? seed : SeedFromArgs() ?? System.Environment.TickCount);
+            Deck.Authority.GameJournal resume = GameLaunch.Resume;
+            GameLaunch.Resume = null;
+            if (resume == null || !ResumeGame(resume)) NewGame(seed != 0 ? seed : SeedFromArgs() ?? System.Environment.TickCount);
+        }
+
+        // ------------------------------------------------------------------ sauvegarde de la partie (GameSave, GameJournal)
+
+        private int _savedSteps = -1;
+        private float _saveAt;
+        private bool _saveDeleted;
+        /// <summary>Une vraie partie solo, lancée depuis l'accueil (pas un essai, pas une capture) : elle se sauvegarde.</summary>
+        private bool SoloSaves => Application.isPlaying && GameLaunch.Requested && PlayShots.DirFromArgs() == null && GameSave.Enabled;
+
+        /// <summary>Toutes les 3 secondes, si la partie a bougé : la sauvegarde est réécrite. À la fin de la partie, elle est effacée.</summary>
+        private void SoloAutosave()
+        {
+            if (_authority == null || !SoloSaves) return;
+            if (Over) { if (!_saveDeleted) { _saveDeleted = true; GameSave.Delete(GameSave.Solo); } return; }
+            if (Time.unscaledTime < _saveAt || _authority.Journal == null || _authority.Journal.Count == _savedSteps) return;
+            _saveAt = Time.unscaledTime + 3f;
+            _savedSteps = _authority.Journal.Count;
+            GameSave.Write(GameSave.Solo, _authority, _seat);
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (_authority != null && SoloSaves && !Over) GameSave.Write(GameSave.Solo, _authority, _seat);
+        }
+
+        /// <summary>Reprend une partie sauvegardée (bouton « Reprendre ») : faux si elle ne se relit pas (une nouvelle partie part alors).</summary>
+        public bool ResumeGame(Deck.Authority.GameJournal j)
+        {
+            ArcanaAuthority a = ArcanaAuthority.Resume(j, GameSave.Build, out string error);
+            if (a == null)
+            {
+                Debug.LogWarning("[SAUVEGARDE] reprise impossible : " + error);
+                GameSave.Delete(GameSave.Solo);
+                return false;
+            }
+            _ui?.ResetForNewGame();
+            ArcanaAuthority.GrandMapMode = j.grandMap;
+            fullGame = j.full;
+            botsForOtherSeats = true;
+            _authority = a;
+            if (Application.isPlaying) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;
+            _logs.Clear();
+            foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();
+            _seat = j.localSeat >= 0 && j.localSeat < _authority.Players.Count ? j.localSeat : 0;
+            _savedSteps = _authority.Journal.Count; _saveDeleted = false;
+            Debug.Log("[SAUVEGARDE] partie reprise : " + j.steps.Count + " gestes rejoués, siège " + _seat);
+            RunBots();
+            _ui.SetStatus("Partie reprise.", false);
+            Refresh();
+            return true;
         }
 
         /// <summary>« -deck-seed N » : rejouer une partie précise (tests).</summary>
@@ -181,7 +262,9 @@ namespace Deck.UI
             // la mémoire des événements d'une partie à l'autre : pour les vraies parties seulement (une graine imposée ou des captures
             // doivent rejouer exactement la même partie)
             if (Application.isPlaying && chosen && SeedFromArgs() == null) EventMemory.Arm(); else EventMemory.Disarm();
+            ArcanaAuthority.Pages = Profile.Pages;   // les Pages du Livre de ce joueur (l'essai au clic les fixe par PagesOverride)
             _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame, forced);
+            _savedSteps = -1; _saveDeleted = false;
             if (ArcanaAuthority.TestCardsUnknown.Count > 0) { Debug.LogWarning("[ESSAI] cartes inconnues : " + string.Join(", ", ArcanaAuthority.TestCardsUnknown)); ArcanaAuthority.TestCardsUnknown.Clear(); }
             ArcanaAuthority.TestCards = null; ArcanaAuthority.TestCardsSeat = -1; ArcanaAuthority.TestCardsOnly = false; ArcanaAuthority.TestFezSeat = -1;
             if (Application.isPlaying && PlayShots.DirFromArgs() == null) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;

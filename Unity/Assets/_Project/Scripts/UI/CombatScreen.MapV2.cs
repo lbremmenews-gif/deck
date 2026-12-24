@@ -208,7 +208,7 @@ namespace Deck.UI
             TextMeshProUGUI vt = Txt(parent, canVote ? "CHOISISSEZ\nLE CHEMIN" : "TA PATTE\nEST LEVÉE", 23, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
             Place(vt.rectTransform, 174, 352, 260, 66);
             vt.lineSpacing = -8f;
-            TextMeshProUGUI vs = Txt(parent, "Clique une étape qui brille.\nÉgalité : le sort décide.", 18, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI vs = Txt(parent, "Clique une étape qui brille.\nEn cas d'égalité, le sort décide.", 18, UiKit.Ink, false, TextAlignmentOptions.Center);
             Place(vs.rectTransform, 174, 428, 270, 54);
             TextMeshProUGUI vc = Txt(parent, "Votes : " + f.map.votedCount + " / " + f.playerCount, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
             Place(vc.rectTransform, 174, 486, 260, 32);

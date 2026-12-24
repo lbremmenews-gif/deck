@@ -93,6 +93,7 @@ namespace Deck.Rules.Tests
             h.Armor = 20;
             int i = Give(k, 0, "ecrasement");
             FoeUnit t = First(k);
+            t.Hp = t.MaxHp = 60;   // assez de vie pour encaisser le coup entier, quel que soit l'équilibrage (Balance.FoeHpPercent)
             int hp = t.Hp;
             k.Play(0, i, t.Id);
             // Écrasement : 4 dégâts, plus ton Armure.
@@ -489,6 +490,15 @@ namespace Deck.Rules.Tests
             Assert.False(run.Party[1].Possessed);
             Assert.True(run.Party[r.NewPossessed].Possessed);
             Assert.Equal(1, run.Exorcisms);
+            // chacun des autres reçoit une relique puissante, une insigne que personne d'autre ne porte (Loïc, 20 décembre) ; le délivré, rien
+            Assert.Equal(new[] { 0, 2, 3 }, r.Relics.Keys.OrderBy(k => k));
+            Assert.Empty(run.Party[1].Relics);
+            foreach (var kv in r.Relics)
+            {
+                Assert.True(Cat.Relics[kv.Value].Insigne);
+                Assert.Contains(kv.Value, run.Party[kv.Key].Relics);
+            }
+            Assert.Equal(3, r.Relics.Values.Distinct().Count());
         }
 
         [Fact]

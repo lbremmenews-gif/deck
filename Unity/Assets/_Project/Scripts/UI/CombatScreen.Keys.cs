@@ -22,6 +22,10 @@ namespace Deck.UI
 
         /// <summary>Pour les essais : la dernière touche lue (« 3 », « E »…) et ce qu'elle a fait.</summary>
         public string DebugLastKey = "";
+        /// <summary>Pour les essais : un appui de souris attendait encore son relâché quand la dernière touche de carte est arrivée.</summary>
+        public bool DebugPressBefore;
+        private int _keyFrame = -1;
+        public bool DebugPressing => _press != null;
 
         /// <summary>Lit une touche de jeu. Vrai si elle a servi (le reste de HandleInput attend l'image suivante).</summary>
         private bool HandleKeys(bool sim)
@@ -30,10 +34,15 @@ namespace Deck.UI
             Keyboard kb = Keyboard.current;
             if (kb == null) return false;
             if (_fioleAim >= 0 || _popupOpen || _pickCard != null || _drag != null) return false;
+            // revue15 : une touche ne sert qu'une fois par image. Jouer une carte rafraîchit la main tout de suite (partie seule) et
+            // relit les touches dans la même image : la touche 3 jouait Vigile, puis levait pour viser la carte venue à sa place.
+            if (_keyFrame == Time.frameCount) return false;
 
             if (kb.eKey.wasPressedThisFrame)
             {
-                if (_endBtn != null && _endBtn.interactable && _endBtn.gameObject.activeInHierarchy)
+                _keyFrame = Time.frameCount;
+                // E finit le tour, jamais l'inverse : le tour se reprend au clic, sur le bouton
+                if (_endBtn != null && _endBtn.interactable && _endBtn.gameObject.activeInHierarchy && !CanTakeBack(_v))
                 {
                     // une carte encore en visée (prise au clavier ou à la souris) est reposée : E finit toujours le tour, comme dans le genre
                     if (_aimCard != null || _aimPower >= 0) CancelAim();
@@ -52,6 +61,11 @@ namespace Deck.UI
             for (int i = 0; i < keys.Length; i++)
                 if (kb[keys[i]].wasPressedThisFrame || kb[pad[i]].wasPressedThisFrame) { slot = i; break; }
             if (slot < 0) return false;
+            _keyFrame = Time.frameCount;
+            // revue13 : après une carte jouée au clavier, une autre se remettait en visée. Un appui de souris resté sans relâché (_press)
+            // relançait la visée au premier « relâché » ou au premier glissé : le clavier l'oublie.
+            DebugPressBefore = _press != null;
+            _press = null;
 
             // la main de gauche à droite, sans les cartes qui volent encore
             int n = 0; CardW pick = null;
@@ -66,7 +80,7 @@ namespace Deck.UI
             if (_aimCard != null || _aimPower >= 0) CancelAim();
             _hover = pick;   // elle se lève, comme sous la souris
             if (!pick.data.playable) { pick.t0 = Now; Refused(pick); DebugLastKey = (slot + 1) % 10 + " : refusée"; return true; }
-            if (NeedsTarget(pick.data)) { _aimCard = pick; _aimByClick = true; Sfx.Play("viser", 0.7f); DebugLastKey = (slot + 1) % 10 + " : vise"; }
+            if (NeedsTarget(pick.data)) { _aimCard = pick; _aimByClick = true; Sfx.Play("viser", 0.7f); DebugAimWho = "touche " + Time.frameCount; DebugLastKey = (slot + 1) % 10 + " : vise"; }
             else { Sfx.Play("carte_prise", 0.7f); PlayCard(pick, -1); DebugLastKey = (slot + 1) % 10 + " : jouée"; }
             return true;
         }

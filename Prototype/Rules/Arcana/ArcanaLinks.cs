@@ -107,6 +107,7 @@ namespace Deck.Rules.Arcana
                 case PassiveKind.ArmorPerCardPlayed: case PassiveKind.DamagePerCardPlayed: case PassiveKind.ZeroTwice: wants.Add("zero"); break;
                 case PassiveKind.ArmorOnExhaust: case PassiveKind.DrawOnExhaust: case PassiveKind.DrawOnFirstExhaust: case PassiveKind.ExhaustDamageAll: wants.Add("mue"); break;
                 case PassiveKind.ExhaustFeeds: wants.Add("mue"); wants.Add("familier"); break;
+                case PassiveKind.ExhaustBurnAll: wants.Add("mue"); gives.Add("brulure"); break;
                 case PassiveKind.TurnSummon: gives.Add("familier"); break;
                 case PassiveKind.FamiliarTwice: wants.Add("familier"); break;
                 case PassiveKind.TurnBurnAll: gives.Add("brulure"); break;

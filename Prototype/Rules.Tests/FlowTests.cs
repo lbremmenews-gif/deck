@@ -650,7 +650,7 @@ namespace Deck.FlowTests
                         if (e.hit.Length == 0) continue;
                         Assert.Contains(e.hit, FlowContent.HitNames);
                         // l'Assaut général est retiré (8 décembre) : plus de ligne GrandArcane, plus de dessin « assaut »
-                        Assert.True(e.kind == "Damaged" || e.kind == "MarkApplied", e.kind);
+                        Assert.True(e.kind == "Damaged" || e.kind == "MarkApplied" || new[] { "tracteur", "sonde", "implant" }.Contains(e.hit), e.kind);   // les cartes de l'ovni ont un dessin sans blesser
                         Assert.NotEqual("assaut", e.hit);
                         seen.Add(e.hit);
                     }

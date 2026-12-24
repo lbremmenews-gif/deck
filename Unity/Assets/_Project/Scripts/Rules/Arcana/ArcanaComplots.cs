@@ -33,7 +33,7 @@ namespace Deck.Rules.Arcana
                 HeroLoadout l = Party[d];
                 l.Deck = Catalog.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Catalog.Cards[id] }).ToList();
                 Exorcisms++; FormerPossessed.Add(d); Reign = 0;
-                if (Eyes) o.EyeBurst = BurstEye();   // les trois yeux : Melchisédech perd un œil pour toujours
+                if (Eyes) o.EyeBurst = BurstEye();   // les trois yeux : Melchisédech perd un œil pour le combat final
                 else { Dime /= Math.Max(1, b.DimeInheritDivisor); DimeGauge = Math.Max(0, DimeGauge - 1); }
                 l.VoiceDelta = 0;
                 o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée. Il est délivré, avec son jeu du premier jour.");
@@ -47,7 +47,7 @@ namespace Deck.Rules.Arcana
                 for (int i = 0; i < Party.Count; i++)
                 {
                     if (i == d) continue;
-                    string rel = JudgeRelic(i);
+                    string rel = UnmaskRelic(i);
                     if (rel == null) { Party[i].Gold += b.JudgeGold; o.JudgeGold[i] = b.JudgeGold; o.Lines.Add(Party[i].Name + " ne trouve rien à sa taille : " + b.JudgeGold + " pièces à la place."); continue; }
                     GiveRelic(i, rel);
                     o.JudgeRelics[i] = rel;
@@ -73,6 +73,28 @@ namespace Deck.Rules.Arcana
             o.Stamp = "INNOCENT"; o.Verdict = "Ce n'était pas la bonne âme.";
             o.JudgeCard = "opprobre";
             o.Short = new List<string> { up + " Quelque part, quelqu'un se retient de rire." };
+        }
+
+        /// Le possédé démasqué (tribunal, Jugement) : chacun des autres reçoit une relique PUISSANTE (Loïc, 20 décembre : « quand un traître
+        /// est dévoilé lors d'un tribunal par exemple, il faut qu'une puissante relique soit donnée aux autres joueurs »). Une insigne,
+        /// celles qui ne sortent qu'après un boss, que personne ne porte ; s'il n'y en a plus, une ordinaire ; sinon null (des pièces à la place).
+        public string UnmaskRelic(int player)
+        {
+            List<Relic> pool = Catalog.Relics.Values.Where(r => r.Insigne && !r.Louche && !r.Trophy && CanUse(player, r) && !Party.Any(p => p.Relics.Contains(r.Id))).OrderBy(r => r.Id).ToList();
+            return pool.Count > 0 ? pool[Rng.Next(pool.Count)].Id : JudgeRelic(player);
+        }
+
+        /// Donne à chacun, sauf au délivré, sa relique de démasquage (UnmaskRelic), ou JudgeGold pièces s'il n'y a plus rien à sa taille.
+        public void GiveUnmaskRelics(int freed, Dictionary<int, string> relics, Dictionary<int, int> gold)
+        {
+            for (int i = 0; i < Party.Count; i++)
+            {
+                if (i == freed) continue;
+                string rel = UnmaskRelic(i);
+                if (rel == null) { Party[i].Gold += Catalog.Balance.JudgeGold; gold[i] = Catalog.Balance.JudgeGold; continue; }
+                GiveRelic(i, rel);
+                relics[i] = rel;
+            }
         }
 
         /// Une relique ordinaire, jamais portée, que ce joueur peut utiliser (null s'il n'y en a plus).
@@ -160,7 +182,8 @@ namespace Deck.Rules.Arcana
             foreach (int i in carry) { o.Designated = i; foreach (EvFx fx in ev.Options[0].Effects) ApplyEvent(fx, o); }
             o.Designated = -1;
             int need = Math.Min(Party.Count, Math.Max(1, ev.ThresholdNeed - (Party.Count < 4 ? 1 : 0)));
-            o.Lines.Add(carry.Count + (carry.Count > 1 ? " pierres portées" : " pierre portée") + " sur " + need + " qu'il fallait.");
+            o.Lines.Add(ev.ThresholdLine != null ? string.Format(ev.ThresholdLine, carry.Count, need)
+                : carry.Count + (carry.Count > 1 ? " pierres portées" : " pierre portée") + " sur " + need + " qu'il fallait.");
             VoteOption res = carry.Count >= need ? ev.Success : ev.Failure;
             if (carry.Count < need)
             {

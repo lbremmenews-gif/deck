@@ -46,6 +46,33 @@ namespace Deck.Rules.Tests
             return d;
         }
 
+        /// Loïc, 22 décembre : « préciser au début que le traître peut donner de fausses pistes ».
+        [Fact]
+        public void La_partie_s_ouvre_sur_l_avis_que_les_pistes_de_la_Taupe_peuvent_etre_fausses()
+        {
+            ArcanaGame g = GridFlowTests.NewGame(41, null, 4, skipChief: false, skipMole: false);
+            Assert.Equal(FlowPhase.MapInfo, g.Phase);
+            Assert.Contains(g.Drain(), e => e.kind == "voix_off" && e.key == "taupe_explique");
+            for (int i = 0; i < 4; i++)
+            {
+                GridV v = g.ViewFor(i).grid;            // le même avis pour tous, possédé compris : il ne trahit personne
+                Assert.Equal(ArcanaGame.MoleTitle, v.title);
+                Assert.Equal(ArcanaGame.MoleRules, v.lines);
+            }
+            string all = string.Join(" ", ArcanaGame.MoleRules);
+            Assert.Contains("fausse piste", all);
+            Assert.Contains("une fois par étage", all);
+            Assert.Contains("la Taupe", all);
+            for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
+            Assert.Equal("Le Chef de l'étage", g.ViewFor(0).grid.title);   // puis le Chef, puis l'élection
+            for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
+            Assert.Equal(FlowPhase.Election, g.Phase);
+
+            // à deux, il n'y a pas de pistes : pas d'avis
+            ArcanaGame two = GridFlowTests.NewGame(41, null, 2, skipChief: false, skipMole: false);
+            Assert.NotEqual(ArcanaGame.MoleTitle, two.ViewFor(0).grid.title);
+        }
+
         [Fact]
         public void Avant_la_premiere_election_toute_la_table_lit_que_le_Chef_est_elu_pour_tout_l_etage()
         {
@@ -67,7 +94,7 @@ namespace Deck.Rules.Tests
             Assert.Contains("Lui seul voit les cases autour", all);
             Assert.Contains("nombre de pas", all);
             // 19 décembre : plus de Conclave ; Napoléon vend la place pour toute la partie
-            Assert.Contains("un Conclave par étage", all);
+            Assert.Contains("Un Conclave par étage", all);
             Assert.Contains("Napoléon", all);
             Assert.Contains("pour toute la partie", all);
             Assert.Contains("bicorne", all);

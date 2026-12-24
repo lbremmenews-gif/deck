@@ -90,7 +90,7 @@ namespace Deck.UI
             DrawFiolesFound(f);
             float dy = FiolesFoundRow; // la rangée des fioles trouvées pousse le reste vers le bas
 
-            DebugPacks = 0; DebugSwapShown = false;
+            DebugPacks = 0;
             if (r.done)
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
@@ -103,13 +103,12 @@ namespace Deck.UI
             if (packs) DrawPacks(r, dy);
             else
             {
-                // un souvenir seul par offre (partie complète, événements) : comme avant, avec le Troc dessous s'il reste une carte de base
+                // un souvenir seul par offre (partie complète, événements) : la carte choisie s'ajoute au deck
                 RewardRibbon(r, dy, false);
                 DebugSouvenirLinks = 0; DebugSouvenirLinkLine = "";
                 int n = r.offers.Count;
-                bool swap = r.swapIndex >= 0 && !string.IsNullOrEmpty(r.swapName);
                 var arrivals = new List<(RectTransform, float, string, string)>();
-                float cardW = swap ? 240f : 264f, cy = (swap ? 700f : 712f) + dy * 0.75f;
+                float cardW = 264f, cy = 712f + dy * 0.75f;
                 float scale = cardW / FaceW;
                 for (int i = 0; i < n; i++)
                 {
@@ -123,8 +122,7 @@ namespace Deck.UI
                     DebugTarget("reward:" + idx, frame);
                     arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                     _hoverables.Add((face, scale, glow));
-                    if (swap) SwapButton(r, idx, x, cy + FaceH * scale * 0.5f + 28f);
-                    else SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 12f);
+                    SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 12f);
                 }
                 ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             }
@@ -143,7 +141,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Souvenir seul (partie complète, événements) : sous la carte, « Va avec : A, B. » comme sous les paquets (trois noms au plus,
-        /// une ligne de 18 px entre le bas de la carte et la phrase du bas, même avec la rangée des fioles). Rien sous le Troc.
+        /// une ligne de 18 px entre le bas de la carte et la phrase du bas, même avec la rangée des fioles).
         /// </summary>
         private void SouvenirGoesWith(F.CardV o, float x, float y)
         {
@@ -230,6 +228,8 @@ namespace Deck.UI
             Juice.ClearStamps(); Juice.StampsOn = false; // ni mot ni tampon du dernier combat (« TRIPLÉ ») sur le bandeau, ni sur la feuille de fin
             if (_hpTopT != null) _hpTopT.text = f.hp + "/" + f.maxHp; // mes PV de la fin, pas ceux de la carte restée en scène
             UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant
+            SteamOverCheck(f); // les succès Steam de cette fin (SteamService.cs), une fois
+            PageCheck(o);   // la Page du Livre que ce joueur vient de gagner aussi (CombatScreen.Pages.cs)
             if (restes && FinFilm(f, o)) return; // le film de fin d'abord (CombatScreen.Films.cs) ; l'écran de fin se dessine à sa fin
             if (!restes && DefaiteFilm(f, o)) return; // Melchisédech l'emporte : le film de la défaite d'abord, de la même façon
             if (!_overIntroDone)
@@ -238,6 +238,7 @@ namespace Deck.UI
                 return;
             }
             if (DrawUnlock(o)) return; // « Nouveau héros » : entre le bandeau de fin et la feuille (CombatScreen.Unlock.cs)
+            if (DrawPageWon(o)) return; // « Une page du Livre s'ouvre » : après le nouveau héros, avant la feuille (CombatScreen.Pages.cs)
             PaperBack(_phase);
             TextMeshProUGUI w = Txt(_phase, head, 26, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 7);
             Place(w.rectTransform, 960, 120, 1200, 36);
@@ -323,12 +324,28 @@ namespace Deck.UI
             _bottomNotes.Add(stats);
             if (_seats.LocalSeats)
                 KitButton(_phase, "bouton_jaune", "REJOUER", 1785, 915, 220, 60, 24, UiKit.Ink, () => NewGameRequested?.Invoke());
+            else if (_seats.Replay != null)
+            {
+                // en ligne : tout le monde a le bouton, et chacun revient à la même table, avec le même code (Loïc, 22 décembre)
+                Action again = _seats.Replay;
+                KitButton(_phase, "bouton_jaune", "REJOUER", 1785, 915, 220, 60, 24, UiKit.Ink, () => again());
+                if (!string.IsNullOrEmpty(_seats.ReplayNote))
+                {
+                    TextMeshProUGUI rn = Txt(_phase, _seats.ReplayNote, 18, UiKit.Green, true);
+                    Place(rn.rectTransform, 1785, 852, 230, 52);
+                    rn.textWrappingMode = TextWrappingModes.Normal;
+                    rn.enableAutoSizing = true; rn.fontSizeMin = 12; rn.fontSizeMax = 18;
+                }
+            }
             // l'un sous l'autre, à droite du ruban du meilleur tour : en bas (y 1015) ils mordaient sur la ligne du Lecteur (capture du 12 décembre)
             KitButton(_phase, "bouton_creme", "QUITTER", 1785, 982, 180, 52, 20, UiKit.Ink, QuitToTitle);
         }
 
         /// <summary>Captures : passe le ruban de fin (combat gagné ou partie finie).</summary>
         public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; _finaleUntil = -10f; Redraw(); } // saute aussi l'attente du dernier coup (CombatScreen.Finale.cs)
+
+        /// <summary>Essai en ligne : le bouton QUITTER de la feuille de fin.</summary>
+        public void DebugQuitAtEnd() => QuitToTitle();
 
         private void QuitToTitle()
         {

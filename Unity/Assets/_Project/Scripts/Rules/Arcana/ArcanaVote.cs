@@ -123,6 +123,9 @@ namespace Deck.Rules.Arcana
         public int WhisperTo = -1;
         public int[] Tally;
         public int Abstentions;
+        /// Le possédé démasqué : la relique puissante de chacun des autres (ArcanaRun.GiveUnmaskRelics), ou ses pièces s'il n'y avait plus rien.
+        public readonly Dictionary<int, string> Relics = new Dictionary<int, string>();
+        public readonly Dictionary<int, int> Gold = new Dictionary<int, int>();
     }
 
     /// Le tribunal : chacun écrit en secret un nom, ou s'abstient. Il faut plus de la moitié des

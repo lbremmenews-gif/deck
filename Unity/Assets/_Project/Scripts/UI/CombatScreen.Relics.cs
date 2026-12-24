@@ -169,11 +169,23 @@ namespace Deck.UI
         private float RuleBox(Transform parent, string rules, float y, string heading = "LA RÈGLE")
         {
             if (string.IsNullOrEmpty(rules)) return y;
-            const float w = 780f, pad = 18f;
-            TextMeshProUGUI body = Txt(parent, rules, 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            const float w = 780f, pad = 18f, most = 176f;
+            string how = "", shout = heading == "LA RÈGLE" ? RuleShout(ref rules) : "";
+            if (shout.Length > 0)
+            {
+                // « COUPEZ VOS MICROS » : à part, en rouge, au-dessus de la règle (CombatScreen.Silence.cs)
+                ShoutBand(parent, shout, "micro_coupe", 1310f, y + 20f + 29f, w, 58f, 28f);
+                DebugShout = shout;
+                y += 72f;
+            }
+            if (heading == "LA RÈGLE") rules = RuleRows(rules, out how);
+            TextMeshProUGUI body = Txt(parent, rules, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
-            float th = Mathf.Min(body.GetPreferredValues(rules, w - pad * 2f, 0f).y, 150f);
-            float h = 14f + 26f + 4f + th + 12f;
+            body.paragraphSpacing = 46f;
+            float th = body.GetPreferredValues(rules, w - pad * 2f - 4f, 0f).y;
+            for (int size = 18; size >= 14 && th > most; size--) { body.fontSize = size; th = body.GetPreferredValues(rules, w - pad * 2f - 4f, 0f).y; }
+            th = Mathf.Min(th, most);
+            float h = 14f + 26f + 4f + th + 24f;
             float top = y + 14f;
             Image ink = Img(parent, "__aucun", "La règle (bord)"); ink.sprite = null; ink.color = UiKit.Ink;
             PlaceTL(ink.rectTransform, 920, top, w, h);
@@ -183,21 +195,40 @@ namespace Deck.UI
             PlaceTL(stripe.rectTransform, 922, top + 2f, 6f, h - 4f);
             TextMeshProUGUI title = Txt(parent, heading, 19, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(title.rectTransform, 920 + pad + 4f, top + pad - 4f, w - pad * 2f, 28f);
+            if (how.Length > 0)
+            {
+                TextMeshProUGUI ht = Txt(parent, how, 18, CountGrey, false, TextAlignmentOptions.MidlineRight);
+                ht.fontStyle = FontStyles.Italic;
+                PlaceTL(ht.rectTransform, 920 + pad + 4f, top + pad - 4f, w - pad * 2f - 4f, 28f);
+            }
             body.transform.SetAsLastSibling();
             PlaceTL(body.rectTransform, 920 + pad + 4f, top + pad + 30f, w - pad * 2f - 4f, th + 4f);
-            if (th >= 150f) { body.enableAutoSizing = true; body.fontSizeMin = 14; body.fontSizeMax = 18; }
             return top + h;
         }
 
+        /// <summary>
+        /// La règle d'un événement, une phrase par ligne avec sa puce (Loïc, 21 décembre : plus de texte « tout collé, tout serré »). Sa première
+        /// phrase, quand elle dit seulement comment on vote (« En secret. », « À patte levée. », « Vote secret. »), sort dans how : elle s'écrit
+        /// à droite du titre. Une règle d'une seule phrase reste telle quelle.
+        /// </summary>
+        public static string RuleRows(string rules, out string how)
+        {
+            how = "";
+            List<string> parts = System.Text.RegularExpressions.Regex.Split(rules.Trim(), "(?<=[.!])\\s+(?=[A-ZÀÂÇÉÈÊÎÔŒ])").Where(p => p.Length > 0).ToList();
+            if (parts.Count > 1 && (parts[0] == "En secret." || parts[0] == "À patte levée." || parts[0] == "Vote secret.")) { how = parts[0].TrimEnd('.').ToLowerInvariant(); parts.RemoveAt(0); }
+            if (parts.Count < 2) return string.Join(" ", parts.Select(KeepTogether));
+            return string.Join("\n", parts.Select(p => "<color=#c2412b>•</color><indent=22>" + KeepTogether(p) + "</indent>"));
+        }
+
         /// <summary>Possédé seul : un petit bouton discret sous la grande carte. Personne d'autre ne le voit (canSpoil n'est vrai que chez lui).</summary>
-        private void SpoilButton(Transform parent, F.EventV e, float cx = 590f, float cy = 978f)
+        private void SpoilButton(Transform parent, F.EventV e, float cx = 590f, float cy = 978f, float w = 470f)
         {
             if (!e.canSpoil) return;
             bool on = e.spoil;
             Image b = Img(parent, "__aucun", "Gâcher");
             b.sprite = null;
             b.color = on ? new Color(0.45f, 0.12f, 0.10f, 0.92f) : new Color(0.114f, 0.102f, 0.137f, 0.55f);
-            Place(b.rectTransform, cx, cy, 470, 38);
+            Place(b.rectTransform, cx, cy, w, 38);
             // La Cène : une fois le pain empoisonné, le bouton le dit (et un clic le rend bon)
             string label = e.id == "cene" && on ? "Pain empoisonné. Clique pour le garder bon." : string.IsNullOrEmpty(e.spoilLabel) ? (Flow != null && Flow.eyesOn ? "Si on me désigne, je gâche" : "Si on me désigne, je gâche (1 Dîme)") : e.spoilLabel;
             TextMeshProUGUI t = Txt(b.rectTransform, label, 17, UiKit.Cream, false, TextAlignmentOptions.Center);
@@ -322,7 +353,7 @@ namespace Deck.UI
             Place(t.rectTransform, 960, 150, 860, 70);
             t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
             Gothic(t, string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title);
-            TextMeshProUGUI sub = Txt(_phase, "Le coffre est ouvert. Dis quelle relique tu veux. Deux sur la même : le sort décide.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI sub = Txt(_phase, "Le coffre est ouvert. Dis quelle relique tu veux. Si deux joueurs veulent la même, le sort décide.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
             Place(sub.rectTransform, 960, 212, 872, 36); // entre x 524 et 1396 : à gauche, la colonne des PV et ses reliques
             sub.enableAutoSizing = true; sub.fontSizeMin = 15; sub.fontSizeMax = 24;
             float tableTop = 330f;

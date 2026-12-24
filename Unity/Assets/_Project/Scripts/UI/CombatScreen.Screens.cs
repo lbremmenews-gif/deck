@@ -238,7 +238,7 @@ namespace Deck.UI
         }
 
         /// <summary>Titre rouge et texte, à droite ; rend le y sous le texte.</summary>
-        private float EventHeader(Transform parent, string title, string text, string sub)
+        private float EventHeader(Transform parent, string title, string text, string sub, float airy = 0f)
         {
             TextMeshProUGUI t = Txt(parent, Caps(title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 1310, 192, 860, 70);
@@ -249,11 +249,14 @@ namespace Deck.UI
             {
                 TextMeshProUGUI b = Txt(parent, text, 26, UiKit.Ink, false, TextAlignmentOptions.Top);
                 b.textWrappingMode = TextWrappingModes.Normal;
-                b.lineSpacing = 8f;
-                if (b.GetPreferredValues(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
-                float th = Mathf.Min(b.GetPreferredValues(text, 780f, 0f).y, 210f);
+                // un compte rendu sans réponses dessous (airy : la hauteur qu'il peut prendre) : de l'air entre les lignes et entre les phrases
+                float room = airy > 0f ? airy : 210f;
+                b.lineSpacing = airy > 0f ? 14f : 8f;
+                if (airy > 0f) b.paragraphSpacing = 60f;
+                else if (b.GetPreferredValues(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
+                float th = Mathf.Min(b.GetPreferredValues(text, 780f, 0f).y, room);
                 PlaceTL(b.rectTransform, 920, y, 780, th + 6f);
-                if (th >= 210f) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
+                if (th >= room) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
                 y += th;
             }
             if (!string.IsNullOrEmpty(sub))
@@ -302,7 +305,7 @@ namespace Deck.UI
         /// <summary>
         /// Les Backrooms en plein écran (retour de Loïc, 10 décembre : « tout l'espace sur l'écran doit faire penser aux backrooms »).
         /// Le décor Resources/Decors/backrooms_piece (backrooms.js) : papier peint jaune, néons, moquette, et une feuille scotchée au mur où
-        /// s'écrivent le texte, la règle et le compte des bulletins. À gauche, les trois portes sont les réponses : on clique une porte
+        /// s'écrivent le texte, la règle et le compte des bulletins. Au milieu, les trois portes sont les réponses : on clique une porte
         /// (Resources/Ui/porte_*.png), dans l'ordre propre à chaque joueur. Un voile sombre passe par à-coups : le néon grésille.
         /// Rend faux, sans rien poser, si ce n'est pas cet événement ou si le décor manque : l'écran ordinaire (le livre) prend le relais.
         /// </summary>
@@ -312,6 +315,7 @@ namespace Deck.UI
         public int DebugBackroomsNeon { get; private set; }
         public int DebugBackroomsEye { get; private set; }
         private int _brNeon = 1, _brEye;
+        private const float BackroomW = 290f, BackroomH = 646f;   // une porte, au milieu de l'écran (Docs/maquette-vfx/backrooms.js)
 
         /// <summary>Le néon cassé, sur une boucle de 7 s (la même horloge que la maquette, Docs/maquette-vfx/backrooms.js) :
         /// il tient 2 s, clignote, reste mort près de 2 s, puis repart en deux étincelles.</summary>
@@ -332,8 +336,9 @@ namespace Deck.UI
             return 0;
         }
 
-        private bool DrawBackrooms(F.FlowView f, F.EventV e)
+        private bool DrawBackrooms(F.FlowView f, F.EventV e, int seat)
         {
+            DebugSilencePopup = false;
             DebugBackroomsRoom = false; DebugBackroomsDoors = 0;
             if (e == null || !e.doors || e.stage != 0) return false;
             if (!SceneBack(_phase, "backrooms_piece")) return false;
@@ -348,24 +353,26 @@ namespace Deck.UI
                 bool ajar = sprite == "porte_entrouverte";
                 bool mine = voted && e.myVote == idx;
                 Image door = Img(_phase, sprite, "Porte " + idx);
-                Place(door.rectTransform, 190f + k * 260f, 642f, 260f, 700f);
+                Place(door.rectTransform, 960f + (k - 1) * 340f, 669f, BackroomW, BackroomH);
                 if (door.sprite != null) door.color = voted && !mine ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
                 // les textes des portes : plus gros et plus foncés (sur le PC ils sortaient plus pâles que sur la maquette)
-                TextMeshProUGUI name = Txt(door.rectTransform, Caps(o.label), ajar ? 17 : 19, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                TextMeshProUGUI name = Txt(door.rectTransform, Caps(o.label), ajar ? 20 : 23, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                 name.textWrappingMode = TextWrappingModes.Normal;
-                Local(name.rectTransform, ajar ? -22f : 0f, -151f, ajar ? 164f : 196f, 56f);
-                TextMeshProUGUI flavor = Txt(door.rectTransform, o.text, 16, BackroomFlavor, false, TextAlignmentOptions.Top);
+                name.enableAutoSizing = true; name.fontSizeMin = 15; name.fontSizeMax = ajar ? 20 : 23;
+                Local(name.rectTransform, ajar ? -24f : 0f, -143f, ajar ? 184f : 226f, 60f);
+                TextMeshProUGUI flavor = Txt(door.rectTransform, o.text, ajar ? 18 : 20, BackroomFlavor, false, TextAlignmentOptions.Top);
                 flavor.textWrappingMode = TextWrappingModes.Normal;
                 flavor.fontStyle = FontStyles.Italic;
-                Local(flavor.rectTransform, ajar ? -22f : 0f, -56f, ajar ? 158f : 196f, 112f);
+                flavor.enableAutoSizing = true; flavor.fontSizeMin = 14; flavor.fontSizeMax = ajar ? 18 : 20;
+                Local(flavor.rectTransform, ajar ? -24f : 0f, -44f, ajar ? 176f : 224f, 122f);
                 if (sprite == "porte_neon")
                 {
                     // le néon cassé (retour de Loïc, 10 décembre) : il pend de travers au-dessus de la porte, s'éteint, se rallume en claquant
                     neonOn = Img(door.rectTransform, "neon_casse_allume", "Néon cassé allumé"); neonOn.raycastTarget = false;
                     neonOff = Img(door.rectTransform, "neon_casse_eteint", "Néon cassé éteint"); neonOff.raycastTarget = false;
                     neonSpark = Img(door.rectTransform, "neon_etincelle", "Étincelle du néon"); neonSpark.raycastTarget = false;
-                    Local(neonOn.rectTransform, 0f, -285f, 260f, 130f); Local(neonOff.rectTransform, 0f, -285f, 260f, 130f);
-                    Local(neonSpark.rectTransform, 60f, -264f, 60f, 60f);
+                    Local(neonOn.rectTransform, 0f, -263f, BackroomW, 120f); Local(neonOff.rectTransform, 0f, -263f, BackroomW, 120f);
+                    Local(neonSpark.rectTransform, 67f, -244f, 60f, 60f);
                 }
                 if (ajar)
                 {
@@ -373,14 +380,14 @@ namespace Deck.UI
                     for (int q = 0; q < 3; q++)
                     {
                         eye[q] = Img(door.rectTransform, BackroomEyes[q], "Œil de la porte " + q); eye[q].raycastTarget = false;
-                        Local(eye[q].rectTransform, 89f, 30f, 48f, 40f);
+                        Local(eye[q].rectTransform, 99f, 28f, 48f, 40f);
                     }
                 }
                 if (mine)
                 {
                     Image tag = Img(door.rectTransform, "__aucun", "Ta porte"); tag.sprite = null; tag.color = UiKit.Red;
-                    Local(tag.rectTransform, ajar ? -22f : 0f, 150f, 150f, 40f);
-                    TextMeshProUGUI tt = Txt(tag.rectTransform, "TA PORTE", 18, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
+                    Local(tag.rectTransform, ajar ? -24f : 0f, 138f, 160f, 44f);
+                    TextMeshProUGUI tt = Txt(tag.rectTransform, "TA PORTE", 20, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
                     UiKit.Stretch(tt.rectTransform);
                 }
                 if (!voted)
@@ -421,17 +428,21 @@ namespace Deck.UI
             _mapAnim.Add((now, st) => pose(now, true));
 
             DebugSilenceRibbon = e.silence;
-            if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 1310f, 108f, "MICROS COUPÉS");
-            float y = EventHeader(_phase, e.title, e.text, null);
-            y = RuleBox(_phase, e.rules, y);
-            // le bouton du possédé : au bas de la feuille (à y 1044 il passait sous la ligne du Lecteur, retour du PC)
-            SpoilButton(_phase, e, 1310f, 946f);
-            BallotCount(_phase, true, e.votedCount, f.playerCount, y + 40f);
-            // une phrase courte : la longue débordait de la feuille (x 884 à 1742), et la règle dit déjà que l'ordre change
-            TextMeshProUGUI foot = Txt(_phase, voted ? "Tu as pris ta porte. On attend les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle.", 19, CountGrey, false);
+            // à droite de la feuille : le ruban (sous l'ONGLET SOMBRE du possédé, y 82 à 126), la consigne en rouge, puis la ligne d'aide sur son petit papier
+            if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 1675f, 172f, "MICROS COUPÉS");
+            string rules = e.rules ?? "", shout = RuleShout(ref rules);
+            if (shout.Length > 0) { ShoutBand(_phase, shout, "micro_coupe", 1675f, 242f, 440f, 52f, 25f); DebugShout = shout; }
+            // en haut, comme l'enseigne des autres lieux : le titre, le récit, la règle, le compte
+            ClueTitle(_phase, e.title, "", "", "");
+            DesignateText(e.text, rules, 134f);
+            BallotLine(e.votedCount, f.playerCount, 308f);
+            // le bouton du possédé : au mur, à gauche des portes (x 475)
+            SpoilButton(_phase, e, 238f, 690f, 450f);
+            TextMeshProUGUI foot = Txt(_phase, voted ? "Ta porte est prise. Attends les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle.", 18, CountGrey, false);
             foot.fontStyle = FontStyles.Italic;
-            Place(foot.rectTransform, 1310, Mathf.Min(y + 130f, 900f), 760, 30);
-            GuideDouble(foot); // la bulle de Salem le redit et se pose dessus
+            foot.enableAutoSizing = true; foot.fontSizeMin = 13; foot.fontSizeMax = 18;
+            Place(foot.rectTransform, 1675, 307, 404, 30);
+            DrawSilencePopup(e, seat, voted); // en dernier : par-dessus toute la pièce
             return true;
         }
 
@@ -444,7 +455,7 @@ namespace Deck.UI
             if (e.stage == 2) { DrawChestV2(v, f, e); return; }
             if (e.stage == 3) { DrawInsigniaV2(v, f, e); return; }
             // Les Backrooms prennent tout l'écran : plus de livre, la pièce jaune et ses trois portes à cliquer
-            if (DrawBackrooms(f, e)) return;
+            if (DrawBackrooms(f, e, me)) return;
             // chaque événement dans son lieu (10 déc.) : les réponses sont des choses à cliquer dans le décor
             bool cardsVote0 = e.stage == 0 && (e.mode == 2 || e.mode == 5);
             if (!cardsVote0 && DrawScene(f, e)) return;
@@ -586,9 +597,6 @@ namespace Deck.UI
 
         private void DrawTribunalV2(PlayerView v, F.FlowView f)
         {
-            int me = v.playerId;
-            F.TribunalV tr0 = f.tribunal;
-            if (tr0.stage == 0) { DrawDepositionsV2(v, f); return; }
             DrawTribunalCards(v, f);
         }
 
@@ -599,6 +607,8 @@ namespace Deck.UI
 
         private void DrawNoticeV2(int seat, F.NoticeV notice)
         {
+            // des cartes améliorées d'office (la nuée, le Trésor, le Sacre, le Bras droit) : les vraies cartes (CombatScreen.Changes.cs)
+            if (DrawDeckChanges(seat, notice)) return;
             // un avis de la carte (Un ange majeur, le Trésor, le Sacre…) se lit dans son lieu, en plein écran (CombatScreen.MapScenes.cs)
             if (DrawNoticeScene(seat, notice)) return;
             // « Je conteste ! » : la boule montrée à toute la table et le tampon MENTEUR ou VRAI (CombatScreen.Contest.cs)
@@ -606,53 +616,9 @@ namespace Deck.UI
             // le compte rendu d'un vote : en images, avec peu de mots (CombatScreen.Report.cs)
             if (DrawReportCard(seat, notice)) return;
             DebugNoticeSceneId = "";
-            int id = notice.id;
-            Image veil = Img(_noticeLayer, "__aucun", "Voile");
-            veil.sprite = null;
-            // 0,82 avant : le mélange se fait en espace linéaire, le papier de l'écran du dessous ne tombait qu'à mi-gris et ses mots
-            // se lisaient autour de la feuille (« QUI SERA CHEF ? » sous le compte rendu de la Balance, captures du 12 décembre)
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.94f);
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-            // Lisibilité (captures du PC, 8 décembre) : le texte s'écrivait en crème à même le décor, par-dessus les cartes.
-            // Il tient maintenant sur une feuille de papier opaque, à l'encre, le ruban du titre juste au-dessus.
-            int n = Mathf.Min(10, notice.lines.Count);
-            string text = string.Join("\n", notice.lines.Take(n));
-            int rows = 0;
-            foreach (string l in notice.lines.Take(n)) rows += Mathf.Max(1, Mathf.CeilToInt((l ?? "").Length / 84f));
-            float sheetH = Mathf.Clamp(rows * 36f + 84f, 220f, 680f);
-            float top = Mathf.Max(262f, 600f - sheetH * 0.5f);
-            DebugNoticeSheet = new Rect(340f, top, 1240f, sheetH);
-            Image shade = Img(_noticeLayer, "__aucun", "Ombre de la feuille"); shade.sprite = null;
-            shade.color = new Color(0f, 0f, 0f, 0.35f);
-            PlaceTL(shade.rectTransform, 348f, top + 10f, 1240f, sheetH);
-            shade.raycastTarget = false;
-            Image sheet = Img(_noticeLayer, "__aucun", "Feuille"); sheet.sprite = null;
-            sheet.color = UiKit.Cream;
-            PlaceTL(sheet.rectTransform, 340f, top, 1240f, sheetH);
-            UiKit.InkOutline(sheet.gameObject, 4f);
-            sheet.raycastTarget = false;
-            PaperGrain(sheet.rectTransform);
-            Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
-            Place(rib.rectTransform, 960, top - 54f, 780, 84);
-            rib.color = UiKit.Hex(0xe8573f);
-            TextMeshProUGUI t = Txt(rib.rectTransform, Caps(notice.title), 32, UiKit.Cream, true, TextAlignmentOptions.Center, 7);
-            Local(t.rectTransform, 0, -2, 640, 60);
-            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 32;
-            TextMeshProUGUI body = Txt(_noticeLayer, text, 26, UiKit.Ink, false, TextAlignmentOptions.Midline);
-            PlaceTL(body.rectTransform, 380f, top + 30f, 1160f, sheetH - 60f);
-            body.textWrappingMode = TextWrappingModes.Normal;
-            body.lineSpacing = 14f;
-            body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 26;
-            body.fontStyle = FontStyles.Italic;
-            body.raycastTarget = false;
-            // sous la languette, le mot « suite » sur un fond plein : il ne se mêle plus au mot de l'écran du dessous (« repartir »)
-            Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
-            wordBack.color = new Color(0.114f, 0.102f, 0.137f, 1f);
-            Place(wordBack.rectTransform, 1846, 1028, 170, 34);
-            wordBack.raycastTarget = false;
-            Action ok = () => { _noticeSeen[seat] = id; ClearNotice(); };
-            SuiteTab(_noticeLayer, "suite", ok);
+            // les autres : une vignette illustrée par nouvelle, ou une phrase par ligne avec de l'air (CombatScreen.Tiles.cs)
+            if (DrawTiles(seat, notice)) return;
+            DrawNoticeRows(seat, notice);
         }
 
         /// <summary>La languette « suite » au bord droit (centre y 950), avec son mot dessous.</summary>

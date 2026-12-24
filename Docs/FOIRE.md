@@ -18,3 +18,21 @@ Demandes de Loïc du 19 décembre. Une case de l'étage 2, dans le coin le plus 
 - Bruits et valse : Audio/outils/bruitages_foire.py.
 - Test au clic : lot FO (`-deck-click-lots FO`), captures ArtDirection/foire/unity_foire_*.png.
 - Aucun éclair blanc plein écran.
+
+## Vingt stands, quatre par fête (demande de Loïc du 20 décembre)
+
+« Je veux qu'il y en ait une vingtaine et qu'à chaque fois, ce soit 4 tirés au sort. »
+
+- Catalogue : `FairRules.Ids` (20). À chaque fête, `FairDraw()` tire `PerFair = 4` stands différents avec son propre tirage
+  (graine de la partie + numéro de la visite) : le reste de la partie ne change pas. `Fixed` force les portes (essais, test au clic).
+  La vue donne `ids` et `stands` dans l'ordre des portes ; l'écran choisit le jeu d'après l'id. Gros Lot : 7 dents par joueur.
+- Les quinze nouveaux (CombatScreen.FairGames2.cs) : La Pêche aux Âmes (baignoire, cliquer quand une âme mord, pas la main d'ange),
+  Le Chamboule-Têtes (6 balles, 18 têtes de fer-blanc, ce qui ne tient plus tombe), Le Bonneteau du Diable (5 manches, de plus en plus vite),
+  La Roue des Supplices (le frein met 0,9 s : cliquer avant la case d'or), Le Marteau du Bourreau (4 coups, la cloche au rouge),
+  L'Ascenseur (retenir 3 à 9 étages), L'Anniversaire du Diable (souffler les bougies avant qu'elles fondent), La Course des Escargots
+  (cliquer en rythme), Les Ballons d'Anges (10 fléchettes, viser devant), Le Room-Service (plateau de 5 flûtes à porter jusqu'à la 145),
+  Le Grand Huit (changer de voie, éviter les mains), La Diseuse (6 paires), La Chambre 145 (7 erreurs), Le Lancer de Cornes
+  (tenir pour la force, lâcher), La Pince (3 essais, les lots glissent).
+- Dessins : Docs/maquette-vfx/foire2.js (décors foire_<id>, pièces, et `vitrine(id)` : le stand avec ses pièces, vu derrière sa porte) ;
+  les 20 portes foire_porte_<id> sont faites par foirekit.js avec `porteVide`. Bruits : 14 de plus dans bruitages_foire.py.
+- Allée : 4 portes (x 210, 590, 1330, 1710), l'enseigne au milieu. Test au clic : lot FO (les 15 jeux lancés au clic, un coup chacun).

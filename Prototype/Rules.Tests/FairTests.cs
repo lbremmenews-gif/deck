@@ -13,6 +13,8 @@ namespace Deck.Rules.Tests
         private static ArcanaGame Fair(ulong seed = 5, Action<FairRules> tune = null)
         {
             ArcanaGame g = GridFlowTests.NewGame(seed);
+            // les essais d'avant le 20 décembre : les cinq premiers stands, dans l'ordre, et le Gros Lot à 8 dents par joueur
+            g.Fair.Fixed = new[] { 0, 1, 2, 3, 4 }; g.Fair.JackpotPerSeat = 8;
             tune?.Invoke(g.Fair);
             g.ForceFair();
             Assert.Equal(FlowPhase.Fair, g.Phase);
@@ -21,6 +23,7 @@ namespace Deck.Rules.Tests
             return g;
         }
 
+        private static int[] DrawOf(ulong seed) { ArcanaGame x = GridFlowTests.NewGame(seed); x.ForceFair(); return x.FairOpenStands; }
         private static bool Do(ArcanaGame g, int seat, IntentKind k, int a = -1, int b = -1) => g.Apply(FlowIntent.Of(seat, k, a, b));
         private static void Play(ArcanaGame g, int seat, int stand, int score)
         {
@@ -42,11 +45,11 @@ namespace Deck.Rules.Tests
                     if (floor != 1) { Assert.Equal(0, n); Assert.Null(m.Foire); continue; }
                     Assert.Equal(1, n);
                     MapCase f = m.Foire;
-                    Assert.True((f.X == 0 || f.X == kf.N - 1) && (f.Y == 0 || f.Y == kf.N - 1));
+                    Assert.True((f.X == 0 || f.X == kf.N - 1) && (f.Y == 0 || f.Y == kf.H - 1));
                     Assert.True(f.Seen);
                     Assert.NotEqual(CaseKind.Porte, f.Kind);
-                    // loin : six pas du départ sur une carte de 7 sur 7
-                    Assert.Equal(6, GrandMap.Dist(f, m.Pos));
+                    // loin : cinq ou six pas du départ sur une carte de 6 sur 7 (le départ est l'une des deux cases du milieu)
+                    Assert.InRange(GrandMap.Dist(f, m.Pos), 5, 6);
                     Assert.Equal(CaseKind.Foire, m.Shown(f, false));
                 }
             }
@@ -311,6 +314,59 @@ namespace Deck.Rules.Tests
                 }
             }
             else Assert.True(moves >= 1);
+        }
+
+        [Fact]
+        public void Chaque_fete_tire_quatre_stands_differents_parmi_vingt()
+        {
+            Assert.Equal(20, FairRules.Stands);
+            Assert.Equal(20, FairRules.Ids.Distinct().Count());
+            Assert.Equal(20, FairRules.Names.Length); Assert.Equal(20, FairRules.Skills.Length); Assert.Equal(20, FairRules.Rules.Length);
+            var seen = new System.Collections.Generic.HashSet<int>();
+            var draws = new System.Collections.Generic.HashSet<string>();
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                ArcanaGame g = GridFlowTests.NewGame(seed);
+                g.ForceFair();
+                int[] open = g.FairOpenStands;
+                Assert.Equal(4, open.Length);
+                Assert.Equal(4, open.Distinct().Count());
+                Assert.All(open, i => Assert.InRange(i, 0, 19));
+                FairV v = g.ViewFor(0).fair;
+                Assert.Equal(4, v.ids.Length); Assert.Equal(4, v.medals.Length); Assert.Equal(4, v.names.Length);
+                Assert.Equal(open.Select(i => FairRules.Ids[i]).ToArray(), v.ids);
+                Assert.Equal(28, v.jackpotAt);                     // 7 dents par joueur, à quatre
+                Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.FairStart, 4)));   // pas de cinquième porte
+                foreach (int i in open) seen.Add(i);
+                draws.Add(string.Join(",", open.OrderBy(i => i)));
+            }
+            Assert.Equal(20, seen.Count);                          // en soixante parties, chaque stand finit par sortir
+            Assert.True(draws.Count > 40);                         // et les tirages changent d'une partie à l'autre
+        }
+
+        [Fact]
+        public void Le_tirage_des_stands_ne_change_pas_le_reste_de_la_partie()
+        {
+            ArcanaGame a = GridFlowTests.NewGame(12), b = GridFlowTests.NewGame(12);
+            a.ForceFair();
+            Assert.Equal(a.FairOpenStands, DrawOf(12));   // même graine : mêmes stands
+            Assert.Equal(b.Grid.Door.X, a.Grid.Door.X); Assert.Equal(b.Grid.Door.Y, a.Grid.Door.Y);
+        }
+
+        [Fact]
+        public void Les_robots_jouent_les_quatre_stands_tires()
+        {
+            ArcanaGame g = GridFlowTests.NewGame(21);
+            g.ForceFair(); g.Drain();
+            var rng = new Rng(8);
+            for (int guard = 0; g.Phase == FlowPhase.Fair && guard < 400; guard++)
+                for (int p = 0; p < 4 && g.Phase == FlowPhase.Fair; p++)
+                {
+                    FlowIntent it = FlowBot.Act(g.ViewFor(p), rng);
+                    if (it != null) Assert.True(g.Apply(it));
+                }
+            Assert.NotEqual(FlowPhase.Fair, g.Phase);
+            Assert.Equal(16, g.FairPlays);
         }
     }
 }

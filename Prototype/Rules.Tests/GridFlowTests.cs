@@ -23,17 +23,24 @@ namespace Deck.Rules.Tests
             return o;
         }
 
-        /// skipChief : l'avis « Le Chef de l'étage » (avant la toute première élection d'un Chef par étage) est lu tout de suite par chacun.
-        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4, bool skipChief = true, bool softBlows = false)
+        /// skipChief : les avis du début (« Les pistes de la Taupe », puis « Le Chef de l'étage » quand il y a un Chef par étage) sont lus tout de
+        /// suite par chacun. skipMole : seulement celui de la Taupe.
+        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4, bool skipChief = true, bool softBlows = false, bool skipMole = true)
         {
             // softBlows : voir FlowTests.SoftBlows (coups des anges d'avant le 19 décembre, pour les essais qui ont besoin d'aller loin)
             var g = new ArcanaGame(softBlows ? Deck.FlowTests.FlowTests.SoftBlows() : ArcanaContent.Build(), seed, opt ?? FlowOptions.GrandMap());
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
             g.AutoBags();
-            if (skipChief && g.Phase == FlowPhase.MapInfo && g.ViewFor(0).grid.title == "Le Chef de l'étage")
-                for (int i = 0; i < players; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
+            if (skipMole) ReadNote(g, ArcanaGame.MoleTitle);
+            if (skipChief) ReadNote(g, "Le Chef de l'étage");
             return g;
+        }
+
+        private static void ReadNote(ArcanaGame g, string title)
+        {
+            if (g.Phase != FlowPhase.MapInfo || g.ViewFor(0).grid.title != title) return;
+            for (int i = 0; i < g.Run.Party.Count; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
         }
 
         /// La table part dans la direction dir : le Chef tranche (ArcanaGame.ChiefDecides), ou tout le monde vote pareil.
@@ -141,37 +148,15 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Sur_la_carte_on_peut_epingler_noter_et_montrer_une_fiche()
+        public void Sur_la_carte_on_peut_epingler_et_noter()
         {
-            // 9 décembre : pendant les phases de la carte, l'hôte refusait l'épingle, la note, la fiche montrée et la piste glissée
+            // 9 décembre : pendant les phases de la carte, l'hôte refusait l'épingle, la note et la piste glissée
             // (elles passaient après le tri des phases de la carte). L'écran les proposait, le clic ne faisait rien.
             ArcanaGame g = NewGame(53);
             Assert.Equal(FlowPhase.Election, g.Phase);
             Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Pin, 1)), "épingler un soupçon pendant l'élection");
             Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Note, 2)), "cocher une note pendant l'élection");
             Assert.Equal(FlowPhase.Election, g.Phase);
-
-            bool shown = false;
-            for (ulong seed = 53; seed < 60 && !shown; seed++)
-            {
-                g = NewGame(seed);
-                Func<ArcanaGame, bool> onMapWithFiche = x =>
-                {
-                    if (x.Phase != FlowPhase.GrandMap && x.Phase != FlowPhase.Election && x.Phase != FlowPhase.Lantern) return false;
-                    for (int p = 0; p < 4; p++) { FlowView v = x.ViewFor(p); if (v.fiches.Count > 0 && v.seats.First(s => s.player == p).shares > 0) return true; }
-                    return false;
-                };
-                Play(g, seed, onMapWithFiche);
-                if (g.Phase == FlowPhase.Over) continue;
-                int who = Enumerable.Range(0, 4).First(p => g.ViewFor(p).fiches.Count > 0 && g.ViewFor(p).seats.First(s => s.player == p).shares > 0);
-                int to = (who + 1) % 4, before = g.ViewFor(to).fiches.Count;
-                FlowPhase phase = g.Phase;
-                Assert.True(g.Apply(FlowIntent.Of(who, IntentKind.Share, g.ViewFor(who).fiches[0].index, to)), "montrer une fiche pendant " + phase);
-                Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
-                Assert.Equal(phase, g.Phase);
-                shown = true;
-            }
-            Assert.True(shown, "aucune partie n'a mis une fiche dans un carnet pendant une phase de la carte");
         }
 
         [Fact]
@@ -443,7 +428,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(FlowPhase.MapInfo, g.Phase);
             GridV lv = g.ViewFor(loyal).grid;
             Assert.Equal("L'Autel du Prêtre", lv.title);
-            Assert.Contains(lv.lines, l => l.Contains("Le possédé avait gâté cette case") && l.Contains("une fois par partie"));
+            Assert.Contains(lv.lines, l => l.Contains("Le possédé avait gâté cette case") && l.Contains("une fois par possédé"));
 
             // un Autel d'origine : la table lit que ce n'est pas lui
             ArcanaGame h = NewGame(51, OldPossessed());
@@ -495,7 +480,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Trois_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_deux_fois_plus_petit()
+        public void Trois_etages_un_sous_boss_devant_chaque_Porte_et_des_cartes_de_plus_en_plus_petites()
         {
             int reachedTop = 0;
             for (ulong seed = 71; seed <= 78; seed++)
@@ -506,12 +491,12 @@ namespace Deck.Rules.Tests
                 var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;
                 Play(g, seed, null, x =>
                 {
-                    if (x.Grid.Floor != lastFloor) { lastFloor = x.Grid.Floor; names.Add(x.ViewFor(0).grid.floorName); }
+                    if (x.Grid.Floor != lastFloor) { lastFloor = x.Grid.Floor; GridV v = x.ViewFor(0).grid; names.Add(v.floorName); Assert.Equal((new[] { 7, 6, 6 }[lastFloor], new[] { 7, 7, 5 }[lastFloor]), (v.n, v.rows)); Assert.Equal(v.n * v.rows, v.cases.Count); }
                     if (x.Phase == FlowPhase.Combat && !x.Final && x.Combat != null && x.Combat.Encounter != null && x.Combat.Encounter.Boss && x.Grid.Pos.Kind == CaseKind.Porte) bossDoor = true;
                 });
                 Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom
                 if (g.Grid.Floor >= 1) Assert.True(bossDoor || g.Grid.Floor >= 1);
-                if (g.Grid.Floor == 2) { reachedTop++; Assert.Equal(6, g.Grid.K.N); Assert.Equal(36, g.Grid.Cases.Length); Assert.Equal("Salem", names.Last()); }
+                if (g.Grid.Floor == 2) { reachedTop++; Assert.Equal(6, g.Grid.K.N); Assert.Equal(30, g.Grid.Cases.Length); Assert.Equal("Salem", names.Last()); }
             }
             Assert.True(reachedTop >= 1, "Aucune partie n'arrive au dernier étage");
         }
@@ -696,7 +681,11 @@ namespace Deck.Rules.Tests
                 // Retour de Loïc du 13 décembre : un héros loyal frappe le corps ; chez le révélé, le coup de son ombre se dessine comme
                 // celui d'un héros (la planche de la carte jouée, « hit »), plus comme un coup de la Main du Paradis
                 g.Drain();
-                CardV atk = lv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque");
+                // celui des trois loyaux qui a une attaque en main (la pioche de chacun change avec la carte de l'étage)
+                Func<FlowView, CardV> attack = w => w.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque");
+                loyal = Enumerable.Range(0, 4).Where(x => x != poss).OrderBy(x => attack(g.ViewFor(x)) != null ? 0 : 1).First();
+                lv = g.ViewFor(loyal);
+                CardV atk = attack(lv);
                 Assert.NotNull(atk);
                 {
                     int loyalHero = lv.combat.myHero, body = lv.combat.foes[0].id;

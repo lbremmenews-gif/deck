@@ -146,9 +146,8 @@ namespace Deck.UI
                     return f.vigil != null && !f.vigil.ready ? First("veillee") : null;
                 case F.FlowPhase.Tribunal:
                     if (f.tribunal == null) return null;
-                    // d'abord le tableau d'enquête (s'il y a des indices dans cette partie), puis l'étape
+                    // d'abord le tableau d'enquête (s'il y a des indices dans cette partie), puis le vote
                     string board = f.clues ? "tribunal_tableau" : null;
-                    if (f.tribunal.stage == 0) return f.tribunal.deposed ? null : First(board, "depositions");
                     return f.tribunal.myVote == -2 ? First(board, "tribunal") : null;
                 case F.FlowPhase.Council:
                     return First("conseil", f.possessed && f.council != null && f.council.canTrap ? "possede_piege" : null);
@@ -168,7 +167,7 @@ namespace Deck.UI
         {
             if (_stage == null || _popup == null) return;
             if (_guideHold) { if (_guideBubble != null) { Narrator.Yield = _guideTop; TickGuidePointer(now); return; } _guideHold = false; }
-            bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen || _shareLayer != null; // le billet d'une fiche montrée passe devant Salem
+            bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen || DebugSilencePopup;
             string key = SalemGuide.Enabled && !hidden ? GuideKey() : null;
             if (_guideBubble != null && _guideKey == GuideBye)
             {
@@ -224,13 +223,12 @@ namespace Deck.UI
                 string o = f != null && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) ? "« " + f.secret.objectiveName + " »" : "dans l'ONGLET SOMBRE";
                 tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip, catIn = tip.catIn, okLabel = tip.okLabel };
             }
-            // les Backrooms : sur la feuille scotchée au mur (x 884 à 1742), sur la phrase d'aide (y 735) ; les portes et le bouton du possédé (y 927) restent libres
-            // plus large (x 900 à 1730) : trois lignes au plus, la bulle reste sous les quatre cases du vote secret (y 676 à 705)
-            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) { var bt = tip.At(900f, 918f, true); bt.w = 830f; return bt; } // finit au-dessus du bouton du possédé (y 927)
-            // un événement dans son lieu (CombatScreen.Scenes.cs) : les réponses sont dans la moitié gauche ; la bulle se pose comme aux Backrooms,
-            // au bas de la feuille de droite (x 884 à 1742), sur la phrase d'aide qui dit la même chose
-            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugSceneOn && DebugSceneObjets > 0) return tip.At(960f, 918f, true);
-            // la chambre du Christ cosmique : pareil, au bas de la feuille de droite
+            bool vote = f != null && ((F.FlowPhase)f.phase == F.FlowPhase.Event || (F.FlowPhase)f.phase == F.FlowPhase.Place);
+            // les Backrooms : au mur, à gauche des portes (x 475), sous la colonne des PV
+            if (vote && DebugBackroomsRoom) { var bt = tip.At(8f, 300f, false); bt.w = 455f; return bt; }
+            // un événement ou un lieu de la carte à réponses (CombatScreen.Scenes.cs) : en haut à droite, le chat assis au bout du ruban du titre
+            if (vote && DebugSceneOn && DebugSceneObjets > 0) { var st = tip.At(1446f, 72f, false); st.w = 460f; return st; }
+            // le compte rendu du Christ cosmique : au bas de la feuille de droite
             if (f != null && DebugChristOn) return tip.At(960f, 918f, true);
             // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).
             // Une bulle étroite, sur la petite carte de l'événement à gauche (décor, x 107 à 417, y 318 à 802), avec un texte à elle.
@@ -239,10 +237,10 @@ namespace Deck.UI
             if (f == null || !f.possessed || f.grid == null || f.grid.coups.Count == 0) return tip;
             var ph = (F.FlowPhase)f.phase;
             if (ph != F.FlowPhase.Election && ph != F.FlowPhase.Lantern && ph != F.FlowPhase.GrandMap) return tip;
-            float cell = GridSide / Mathf.Max(1, f.grid.n);
+            float cell = GridSide / GridSpan(f.grid), top = GridOrigin(f.grid, GridX0, GridY0, cell).y;
             const float h = 214f; // une bulle de quatre lignes
             // en haut si la rangée au-dessus de l'épingle commence sous la bulle ; sinon en bas
-            bool up = GridY0 + (f.grid.y - 1) * cell >= GridY0 + 4f + h;
+            bool up = top + (f.grid.y - 1) * cell >= GridY0 + 4f + h;
             return up ? tip.At(GridX0, GridY0 + 4f, false) : tip.At(GridX0, GridY0 + GridSide - 4f, true);
         }
 

@@ -2854,35 +2854,6 @@
    ]
   },
   {
-   "id": "depositions",
-   "priorite": 2,
-   "chance": 100,
-   "quand": "Le tribunal s'ouvre par les dépositions (chacun pose une fiche).",
-   "repliques": [
-    {
-     "id": "depositions_1",
-     "texte": "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout.",
-     "diction": "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout.",
-     "malaise": false,
-     "table_de_quatre": false
-    },
-    {
-     "id": "depositions_2",
-     "texte": "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe.",
-     "diction": "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe.",
-     "malaise": false,
-     "table_de_quatre": false
-    },
-    {
-     "id": "depositions_3",
-     "texte": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
-     "diction": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
-     "malaise": false,
-     "table_de_quatre": false
-    }
-   ]
-  },
-  {
    "id": "conseil",
    "priorite": 2,
    "chance": 100,
@@ -4205,6 +4176,29 @@
      "id": "cene_bonne_2",
      "texte": "Personne n'a rien glissé dans la mie. Cette fois. Notez la date.",
      "diction": "Personne n'a rien glissé dans la mie. Cette fois. Notez la date.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "taupe_explique",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Grande carte, tout début de la partie (22 décembre) : l'avis « Les pistes de la Taupe », qui dit que le possédé peut les fausser. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "taupe_explique_1",
+     "texte": "La Taupe creuse, la Taupe trouve. Mais quelqu'un passe parfois derrière elle.",
+     "diction": "La Taupe creuse, la Taupe trouve. Mais quelqu'un passe parfois derrière elle.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "taupe_explique_2",
+     "texte": "Une piste, c'est un bout de papier. N'importe qui sait écrire sur un bout de papier.",
+     "diction": "Une piste, c'est un bout de papier. N'importe qui sait écrire sur un bout de papier.",
      "malaise": false,
      "table_de_quatre": false
     }

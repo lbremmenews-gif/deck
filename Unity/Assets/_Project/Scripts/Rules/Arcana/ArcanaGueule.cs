@@ -35,7 +35,7 @@ namespace Deck.Rules.Arcana
                 "mue", "Le serpent ouvre une gueule plus large que le cadre ; trois anges se penchent pour voir le fond.");
             gb.Exhaust = true;
             Bridge(Power(c, Serpent, PC, "familier", "digestion", "Digestion", 1,
-                "Chaque fois que tu avales une Bouchée : {p} dégâts à TOUS les anges.", PassiveKind.SwallowAoe, 5),
+                "Chaque fois que tu avales une Bouchée, inflige {p} dégâts à TOUS les anges.", PassiveKind.SwallowAoe, 5),
                 null, "Le serpent dort, une bosse au milieu du corps ; autour de lui, les anges se tiennent le ventre.");
             Bridge(Card(c, Serpent, PC, "familier", "grosse_bouchee", "Grosse Bouchée", 2, A, Aim.Enemy,
                 "{0} dégâts, puis Gobe la cible.",
@@ -47,7 +47,7 @@ namespace Deck.Rules.Arcana
                 "mue", "Le serpent sort de sous une pierre une proie qu'il gardait pour plus tard, et la tend à son familier.");
             festin.Exhaust = true; festin.UpCost = false; festin.UpKeep = true;
             Bridge(Power(c, Serpent, R, "familier", "appetit", "L'Appétit Vient", 1,
-                "Chaque fois que tu avales une Bouchée : pioche {p}.", PassiveKind.SwallowDraw, 1),
+                "Chaque fois que tu avales une Bouchée, pioche {p}.", PassiveKind.SwallowDraw, 1),
                 null, "Le serpent, une serviette nouée autour du cou, regarde le prochain ange en se léchant les babines.");
             Bridge(Card(c, Serpent, L, "familier", "boa", "Le Boa", 3, A, Aim.None,
                 "{0} dégâts, +2 par point de Ventre, à TOUS les anges. Puis Gobe TOUS les anges.",
@@ -81,7 +81,7 @@ namespace Deck.Rules.Arcana
 
             // ---------- Deux cartes isolées ----------
             ArcanaCard knife = Bridge(Card(c, Rat, R, "enchainement", "couteau_plante", "Couteau Planté", 1, P, Aim.Enemy,
-                "Chaque autre carte que tu joues fait {0} dégâts à la cible. Revient quand elle tombe. Mue.",
+                "Chaque autre carte que tu joues fait {0} dégâts à la cible. Le couteau revient quand la cible tombe. Mue.",
                 new Fx { Op = Op.Knife, Amount = 2 }),
                 null, "Le rat laisse son couteau planté dans le dos d'un ange et s'en va en sifflotant ; le manche tremble encore.");
             knife.Exhaust = true;

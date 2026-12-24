@@ -11,8 +11,8 @@ using FK = Deck.Rules.Flow.IntentKind;
 namespace Deck.UI
 {
     /// <summary>
-    /// Les indices à l'écran : épreuves (tronc, corde, question, les deux envoyés), Veillée, registre du matin, carnet,
-    /// dépositions au tribunal. Papier clair, les cartes des héros en rang, des billets un peu de travers à la place des boutons,
+    /// Les indices à l'écran : épreuves (tronc, corde, question, les deux envoyés), Veillée, carnet.
+    /// Papier clair, les cartes des héros en rang, des billets un peu de travers à la place des boutons,
     /// des jetons ronds ; jamais de panneau plein. Repères : Docs/maquette-vfx/README.md, « Les indices à l'écran » ;
     /// maquettes ArtDirection/indices/.
     /// </summary>
@@ -21,9 +21,7 @@ namespace Deck.UI
         private static readonly Color TicketPaper = UiKit.Hex(0xf4efe0), TicketDark = UiKit.Hex(0x2b2833), PainGold = UiKit.Hex(0xf2dfa6),
             AshGrey = UiKit.Hex(0xd6d3cd), WoodBrown = UiKit.Hex(0x8a5a2b), NightWash = UiKit.Hex(0x9fb4d0);
 
-        private readonly List<int> _cluePick = new List<int>();   // Veillée et fiche écrite : les deux joueurs cliqués
-        private int _writeKind = -1;                               // dépositions : -1 rien, 0 Pesée, 1 Flair (fiche écrite de ma main)
-        private bool _writing;
+        private readonly List<int> _cluePick = new List<int>();   // Veillée : les deux joueurs cliqués
         private string _clueKey = "";
 
         /// <summary>Pour le test : le dernier écran d'indices dessiné.</summary>
@@ -53,8 +51,6 @@ namespace Deck.UI
             if (key == _clueKey) return;
             _clueKey = key;
             _cluePick.Clear();
-            _writeKind = -1;
-            _writing = false;
         }
 
         // ------------------------------------------------------------------ morceaux de papier
@@ -317,6 +313,21 @@ namespace Deck.UI
             return i < 0 ? 960f : RowXOf(i, f.seats.Count);
         }
 
+        /// <summary>
+        /// « On attend Hiro et le Rat… » : qui n'a pas encore fini, par son nom (21 décembre : « En attente des autres » ne disait pas si la
+        /// partie était bloquée ou si quelqu'un lisait encore). Tous les trois, ou personne de connu : la phrase d'avant.
+        /// </summary>
+        private string WaitFor(F.FlowView f)
+        {
+            int me = _v != null ? _v.playerId : -1;
+            List<string> late = f.seats.Where(s => !s.ready && s.player != me).Select(s => ClueName(f, s.player, me))
+                .Select(n => n.StartsWith("Le ") ? "le " + n.Substring(3) : n).ToList();
+            DebugWaitFor = late.Count == 0 || late.Count > 2 ? "En attente des autres…" : "On attend " + JoinEt(late) + "…";
+            return DebugWaitFor;
+        }
+        /// <summary>Tests : la dernière phrase d'attente écrite.</summary>
+        public string DebugWaitFor = "";
+
         private TextMeshProUGUI WaitLine(Transform parent, string text, float y, float x = 960f, float w = 1100f)
         {
             TextMeshProUGUI t = Txt(parent, text, 24, CountGrey, false, TextAlignmentOptions.Center);
@@ -473,8 +484,10 @@ namespace Deck.UI
             Image moonIn = Img(_phase, "pastille_nombre", "Lune (clair)"); moonIn.color = UiKit.Hex(0xf6ecbf); Place(moonIn.rectTransform, mx, my, 118, 118);
             Image bite = Img(_phase, "pastille_nombre", "Lune (ombre)"); bite.color = UiKit.Hex(_clueRoom ? 0x1d1a23 : 0xcdd3dc); Place(bite.rectTransform, mx + 30f, my - 18f, 100, 100);
             GuideDouble(ClueTitle(_phase, "La Veillée", "Tout le monde dort. La Taupe répond à voix basse, à toi seul.", "", "")); // la bulle de Salem le redit
-            TextMeshProUGUI night = Txt(_phase, "Nuit " + (f.night + 1) + "  ·  <i>micros coupés</i>", 22, CountGrey, false, TextAlignmentOptions.Center);
-            Place(night.rectTransform, 960, 236, 600, 30);
+            // la consigne en rouge, comme dans les Backrooms (Loïc, 22 décembre : « bien voyant »)
+            TextMeshProUGUI night = Txt(_phase, "Nuit " + (f.night + 1), 24, CountGrey, true, TextAlignmentOptions.MidlineRight);
+            Place(night.rectTransform, 740, 236, 160, 34);
+            ShoutBand(_phase, "MICROS COUPÉS", "micro_coupe", 1010, 236, 350, 46, 22);
 
             bool asleep = g.ready;
             Action<int> pick = asleep ? (Action<int>)null : (p =>
@@ -537,17 +550,16 @@ namespace Deck.UI
             {
                 Image flame = Img(_phase, "pastille_nombre", "Flamme"); flame.color = UiKit.Hex(0xe8a33a); Place(flame.rectTransform, 1730, 872, 22, 34);
             }
-            TextMeshProUGUI sleep = Txt(_phase, asleep ? "Tu dors" : "Je dors", 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI sleep = Txt(_phase, asleep ? "Me relever" : "Je dors", asleep ? 28 : 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             Place(sleep.rectTransform, 1840, 935, 170, 50);
             InkStroke(_phase, 1762, 962, 150, 4f, -1f);
             int sleeping = f.seats.Count(s => s.ready);
             TextMeshProUGUI sc = Txt(_phase, sleeping + " / " + f.playerCount + " dorment", 17, CountGrey, false, TextAlignmentOptions.MidlineLeft);
             Place(sc.rectTransform, 1840, 985, 170, 26);
-            if (!asleep)
             {
-                Image hit = Img(_phase, "__aucun", "Clic Je dors"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
+                Image hit = Img(_phase, "__aucun", asleep ? "Clic Me relever" : "Clic Je dors"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
                 Place(hit.rectTransform, 1800, 935, 220, 110);
-                PressClick(hit, () => { _cluePick.Clear(); PlayFlow(FK.VigilReady); });
+                PressClick(hit, () => { _cluePick.Clear(); PlayFlow(FK.VigilReady, asleep ? 0 : -1); });
                 HoverLift.Add(hit, sleep.rectTransform, new Vector2(0f, -4f));
             }
         }
@@ -601,151 +613,9 @@ namespace Deck.UI
             Local(dc.rectTransform, 16, 18, 26, 26);
             TextMeshProUGUI n = Txt(dc.transform, f.fiches.Count.ToString(), 14, UiKit.Ink, true); n.margin = Vector4.zero;
             UiKit.Stretch(n.rectTransform);
-            KeepCarnetBadge(dc, n);   // rouge tant qu'une fiche montrée (ou glissée sous la porte) n'est pas vue : CombatScreen.Share.cs
+            KeepCarnetBadge(dc, n);   // rouge tant qu'une fiche glissée sous la porte n'est pas vue : CombatScreen.Share.cs
             TipOnText(holder, "Le tableau d'enquête", "Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.");
             return x;
-        }
-
-        // ------------------------------------------------------------------ tribunal : registre et dépositions
-
-        /// <summary>Tribunal, étape 0 : le registre du matin à droite, les cartes en rang, chacun pose un billet face cachée.</summary>
-        private void DrawDepositionsV2(PlayerView v, F.FlowView f)
-        {
-            int me = v.playerId;
-            F.TribunalV tr = f.tribunal;
-            ClueReset("depositions|" + f.night);
-            DebugClueScreen = "depositions";
-            PaperBack(_phase);
-            _clueRoom = SceneBack(_phase, "chambre_depositions");
-            if (_clueRoom) DepositionToys();
-            ClueTitle(_phase, "Les dépositions", "Chacun pose un billet face cachée : une fiche de son carnet, une qu'il écrit, ou rien. Tous se retournent ensemble.", "", "");
-            bool writingPick = _writing && _writeKind == 1 && _cluePick.Count < 2;
-            HeroRow(_phase, f, me, writingPick ? (p => { if (!_cluePick.Contains(p)) _cluePick.Add(p); RedrawFlow(); }) : (Action<int>)null,
-                _writing ? _cluePick : null, _writing, writingPick && _writeKind == 1 && f.playerCount > 3 ? (Func<int, bool>)(p => p != me) : null, "Tribunal/depositions");
-            // Les billets déjà posés, face cachée, devant les cartes.
-            foreach (F.SeatV s in f.seats)
-                if (s.ready || (s.player == me && tr.deposed))
-                    Ticket(_phase, "?", "", "", RowCenterOf(f, s.player), RowY + RowH * 0.5f + 116f, 120f, 70f, (s.player % 2 == 0 ? -3f : 2.5f), null);
-            WaitLine(_phase, tr.votedCount + " / " + f.playerCount + " ont déposé", 104f, 1545f, 300f); // à gauche du bouton ONGLET SOMBRE (possédé)
-            if (f.register != null && f.register.known) DrawRegister(f, me, 1440f, 250f, 440f);
-            DebugDeposeTrapChoice = false;
-            if (tr.deposed) { _deposePick = -1; WaitLine(_phase, "Ton billet est posé. On attend les autres.", 900); return; }
-
-            // Le possédé a cliqué une piste qui a sa version piégée : deux billets, la vraie et celle qui ment, et « Retour »
-            // (mêmes places que le rang de billets : rien de neuf à caser). Les loyaux ne passent jamais par ici.
-            F.FicheV picked = !_writing && _deposePick >= 0 ? f.fiches.FirstOrDefault(x => x.index == _deposePick && !string.IsNullOrEmpty(x.trap)) : null;
-            if (picked == null) _deposePick = -1;
-            if (picked != null)
-            {
-                int idx = picked.index;
-                DebugDeposeTrapChoice = true;
-                FicheTicket(_phase, picked, "déposer la vraie", 380f, 890f, 330f, 150f, -1f, () => { _deposePick = -1; PlayFlow(FK.Depose, idx); });
-                RectTransform tp = Ticket(_phase, "Combat n° " + picked.trapFight + " · piégée", FicheBody(new F.FicheV { kind = 3, text = picked.trap }), "déposer celle qui ment", 730f, 890f, 330f, 150f, 1.2f,
-                    () => { _deposePick = -1; PlayFlow(FK.Depose, idx, -1, F.ArcanaGame.ShareTrapped); }, false, true);
-                RectTransform tpPaper = tp.Find("Papier") as RectTransform;
-                if (tpPaper != null) TipOnText(tpPaper, "La fiche piégée", TrapTip);
-                Ticket(_phase, "Retour", "", "", 1080f + 125f, 890f, 250f, 90f, -1.6f, () => { _deposePick = -1; RedrawFlow(); });
-                return;
-            }
-
-            if (!_writing)
-            {
-                var mine = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).Take(3).ToList();
-                float x0 = 380f;
-                foreach (F.FicheV fi in mine)
-                {
-                    int idx = fi.index;
-                    bool canTrap = !string.IsNullOrEmpty(fi.trap);
-                    FicheTicket(_phase, fi, canTrap ? "montrer : la vraie ou la piégée" : "montrer cette fiche", x0, 890f, 330f, 150f, (idx % 2 == 0 ? -1f : 1.2f),
-                        canTrap ? (Action)(() => { _deposePick = idx; RedrawFlow(); }) : () => PlayFlow(FK.Depose, idx));
-                    x0 += 350f;
-                }
-                Ticket(_phase, "J'en écris une", "Une fiche de ma main, vraie ou fausse : une piste ou un Flair.", "", x0, 890f, 280f, 130f, 1.4f, () => { _writing = true; _writeKind = -1; _cluePick.Clear(); RedrawFlow(); });
-                Ticket(_phase, "Rien à déclarer", "", "", x0 + 300f, 890f, 250f, 90f, -1.6f, () => PlayFlow(FK.Depose, -1));
-                return;
-            }
-            // Fiche écrite : le genre, deux cartes, puis la réponse.
-            if (_writeKind < 0)
-            {
-                Ticket(_phase, "Une piste", "Sur un combat : où le possédé n'était pas. Elle doit coller au procès-verbal.", f.reports.Count == 0 ? "pas encore de combat" : "", 560, 890, 380, 140, 0.8f, () => { _writeKind = 3; _writeFight = -1; _writeStat = -1; RedrawFlow(); }, f.reports.Count == 0);
-                Ticket(_phase, "Le Flair", "Le possédé est-il l'un de ces deux-là.", "", 980, 890, 380, 130, -1f, () => { _writeKind = 1; RedrawFlow(); });
-                Ticket(_phase, "Je reviens", "", "", 1330, 890, 200, 80, 1.6f, () => { _writing = false; _cluePick.Clear(); RedrawFlow(); });
-                return;
-            }
-            if (_writeKind == 3) { DrawWritePiste(f); return; }
-            if (_cluePick.Count < 2) { WaitLine(_phase, "Clique les deux cartes dont parle ta fiche.", 880); return; }
-            int pa = _cluePick[0], pb = _cluePick[1];
-            string a = ClueName(f, pa, me), b = ClueName(f, pb, me);
-            Ticket(_phase, "Oui, l'un des deux", "", "", 700, 890, 340, 90, -1f, () => Written(1, pa, pb, 1));
-            Ticket(_phase, "Non, aucun des deux", "", "", 1080, 890, 340, 90, 1f, () => Written(1, pa, pb, 0));
-        }
-
-        private void Written(int kind, int a, int b, int answer)
-        {
-            if (_v == null) return;
-            Emit(PlayerIntent.DeposeWritten(_v.playerId, kind, a, b, answer));
-            _writing = false; _writeKind = -1; _cluePick.Clear(); _writeFight = -1; _writeStat = -1;
-        }
-
-        /// <summary>Le registre de la Taupe : une feuille posée, une ligne par joueur et ses phrases ; une tache si une fiche a été retouchée.</summary>
-        private void DrawRegister(F.FlowView f, int me, float x, float y, float w)
-        {
-            F.RegisterV r = f.register;
-            RectTransform sheet = UiKit.Rect("Registre", _phase);
-            float h = 300f + Mathf.Min(4, r.lines.Count) * 30f;
-            PlaceTL(sheet, x, y, w, h);
-            sheet.localEulerAngles = new Vector3(0, 0, 0.8f);
-            Image shade = Img(sheet, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.16f); Local(shade.rectTransform, 7, 8, w, h);
-            Image bg = Img(sheet, "__aucun", "Feuille"); bg.sprite = null; bg.color = UiKit.Hex(0xfaf6ea); Local(bg.rectTransform, 0, 0, w, h);
-            TextMeshProUGUI t = Txt(sheet, "Le registre · nuit " + r.night, 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            Local(t.rectTransform, 0, -h * 0.5f + 26f, w - 36f, 34);
-            string[] heads = { "", "dég.", "aide", "énerg.", "louch.", "PV" };
-            float[] cols = { -w * 0.5f + 70f, -w * 0.5f + 175f, -w * 0.5f + 235f, -w * 0.5f + 300f, -w * 0.5f + 370f, -w * 0.5f + 420f };
-            float ry = -h * 0.5f + (r.retouched ? 92f : 62f); // sous « encre fraîche » quand le registre a été retouché
-            for (int c = 1; c < heads.Length; c++) { TextMeshProUGUI hh = Txt(sheet, heads[c], 15, CountGrey, true); Local(hh.rectTransform, cols[c], ry, 66, 22); }
-            ry += 26f;
-            foreach (F.RegisterRowV row in r.rows)
-            {
-                Image line = Img(sheet, "__aucun", "Ligne"); line.sprite = null; line.color = new Color(0.43f, 0.4f, 0.35f, 0.35f); Local(line.rectTransform, 0, ry - 14f, w - 30f, 1.5f);
-                TextMeshProUGUI nm = Txt(sheet, ClueName(f, row.player, me), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft); Local(nm.rectTransform, cols[0], ry, 120, 26);
-                int[] vals = { row.damage, row.help, row.energyLeft, row.louche, row.hpLost };
-                for (int c = 0; c < vals.Length; c++) { TextMeshProUGUI vt = Txt(sheet, vals[c].ToString(), 18, UiKit.Ink, false); Local(vt.rectTransform, cols[c + 1], ry, 66, 26); }
-                ry += 30f;
-            }
-            if (r.lines.Count > 0)
-            {
-                TextMeshProUGUI lines = Txt(sheet, string.Join("\n", r.lines.Take(4)), 16, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                lines.fontStyle = FontStyles.Italic;
-                lines.textWrappingMode = TextWrappingModes.Normal;
-                lines.enableAutoSizing = true; lines.fontSizeMin = 12; lines.fontSizeMax = 16;
-                float lh = h * 0.5f - 14f - (ry - 4f);
-                Local(lines.rectTransform, 0, ry - 4f + lh * 0.5f, w - 36f, lh);
-            }
-            if (r.retouched)
-            {
-                Image blot = Img(sheet, "pastille_nombre", "Encre fraîche"); blot.color = new Color(0.11f, 0.1f, 0.14f, 0.85f); Local(blot.rectTransform, w * 0.32f, -h * 0.5f + 30f, 70, 52);
-                TextMeshProUGUI bt = Txt(sheet, "encre fraîche", 14, UiKit.Red, true); Local(bt.rectTransform, w * 0.32f, -h * 0.5f + 64f, 120, 20);
-            }
-        }
-
-        /// <summary>Tribunal, étape 1 : les dépositions retournées, à gauche, à la place de la Taupe.</summary>
-        private bool DrawDepositionsShown(F.FlowView f, int me)
-        {
-            F.TribunalV tr = f.tribunal;
-            if (tr.depositions == null || tr.depositions.Count == 0) return false;
-            DebugClueScreen = "depositions_montrees";
-            TextMeshProUGUI h = Txt(_phase, "Les dépositions", 30, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(h.rectTransform, 340, 300, 520, 44);
-            float y = 420f;
-            float step = Mathf.Min(170f, 640f / Mathf.Max(1, tr.depositions.Count));
-            foreach (F.DepositionV d in tr.depositions)
-            {
-                string who = ClueName(f, d.player, me);
-                if (d.nothing) Ticket(_phase, who + " : rien à déclarer", "", "", 590, y, 500, step - 22f, (d.player % 2 == 0 ? -1f : 1f), null);
-                else Ticket(_phase, who + " · " + d.fiche.title, d.fiche.text, "", 590, y, 500, step - 18f, (d.player % 2 == 0 ? -1f : 1f), null);
-                y += step;
-            }
-            return true;
         }
 
         /// <summary>Redessine l'écran hors combat (après un clic qui ne passe pas par l'hôte : choix des deux cartes).</summary>

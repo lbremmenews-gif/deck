@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Deck.FlowTests
 {
-    /// Les indices : épreuves, miettes, Veillée, registre, dépositions.
+    /// Les indices : épreuves, miettes, Veillée, registre, et le vote du tribunal.
     public class CluesTests
     {
         private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
@@ -29,8 +29,6 @@ namespace Deck.FlowTests
         private static bool Act(ArcanaGame g, int seat, IntentKind k, int a = -1, int b = -1, int c = -1) => g.Apply(FlowIntent.Of(seat, k, a, b, c));
 
         private static void Sleep(ArcanaGame g) { for (int i = 0; i < g.Run.Party.Count; i++) Act(g, i, IntentKind.VigilReady); }
-
-        private static void DeposeNothing(ArcanaGame g) { for (int i = 0; i < g.Run.Party.Count; i++) Act(g, i, IntentKind.Depose, -1); }
 
         [Fact]
         public void Le_tronc_rempli_soigne_la_table_et_donne_un_bon_au_plus_genereux()
@@ -200,33 +198,18 @@ namespace Deck.FlowTests
         }
 
         [Fact]
-        public void Les_depositions_sont_retournees_ensemble_et_un_faux_ressemble_a_un_vrai()
+        public void Le_tribunal_ouvre_directement_le_vote_sans_depositions()
         {
             ArcanaGame g = AtVigil();
             Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, P));
             Sleep(g);
-            FlowView v = g.ViewFor(0);
-            Assert.Equal(0, v.tribunal.stage);
-            Assert.False(Act(g, 0, IntentKind.Accuse, P)); // pas de vote avant les dépositions
-            int flair = v.fiches.Single(f => f.kind == ArcanaGame.KindFlair).index;
-            Assert.True(Act(g, 0, IntentKind.Depose, flair));
-            Assert.Empty(g.ViewFor(1).tribunal.depositions); // rien ne se lit avant que tout le monde ait posé
-            Assert.True(g.ViewFor(1).seats[0].ready);
-            // le possédé écrit un Flair qui accuse J1 et J2
-            Assert.True(g.Apply(new FlowIntent { player = P, kind = (int)IntentKind.Depose, a = -2, pts = new[] { ArcanaGame.KindFlair, 0, 1, 1 } }));
-            Assert.False(g.Apply(new FlowIntent { player = 1, kind = (int)IntentKind.Depose, a = -2, pts = new[] { ArcanaGame.KindFlair, 1, 3, 1 } })); // pas soi-même
-            Assert.True(Act(g, 1, IntentKind.Depose, -1));
-            Assert.True(Act(g, 3, IntentKind.Depose, 0)); // son Témoin
-            v = g.ViewFor(3);
-            Assert.Equal(1, v.tribunal.stage);
-            Assert.Equal(4, v.tribunal.depositions.Count);
-            DepositionV real = v.tribunal.depositions[0], fake = v.tribunal.depositions[P];
-            Assert.Equal(real.fiche.kind, fake.fiche.kind);
-            Assert.Equal(real.fiche.title, fake.fiche.title);
-            Assert.Equal("J1 ou J2 : l'un des deux sent le pain.", fake.fiche.text);
-            Assert.True(v.tribunal.depositions[1].nothing);
-            // puis on vote comme avant
+            Assert.Equal(FlowPhase.Tribunal, g.Phase);
+            Assert.DoesNotContain(g.Drain(), x => x.kind == "deposition" || x.key == "depositions");
+            // l'ancien geste « déposer une fiche » (22) n'existe plus : il ne fait rien et ne bloque pas le vote
+            Assert.False(g.Apply(FlowIntent.Of(0, (IntentKind)22, -1)));
+            Assert.All(g.ViewFor(1).seats, s => Assert.False(s.ready));
             Assert.True(Act(g, 0, IntentKind.Accuse, P));
+            Assert.True(g.ViewFor(1).seats[0].ready);
             Assert.True(Act(g, 1, IntentKind.Accuse, P));
             Assert.True(Act(g, 3, IntentKind.Accuse, P));
             Assert.True(Act(g, P, IntentKind.Accuse, 0));
@@ -240,7 +223,6 @@ namespace Deck.FlowTests
         {
             ArcanaGame g = AtVigil();
             Sleep(g);
-            DeposeNothing(g);
             g.Drain();
             Assert.True(Act(g, 0, IntentKind.Accuse, P));
             Assert.True(Act(g, 1, IntentKind.Accuse, P));
@@ -259,7 +241,6 @@ namespace Deck.FlowTests
             // un innocent condamné : pas de film
             ArcanaGame h = AtVigil();
             Sleep(h);
-            DeposeNothing(h);
             h.Drain();
             for (int i = 0; i < 4; i++) Assert.True(Act(h, i, IntentKind.Accuse, i == 0 ? 1 : 0));
             Assert.DoesNotContain(h.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
@@ -279,7 +260,7 @@ namespace Deck.FlowTests
         public void Un_loyal_ne_voit_ni_miettes_ni_tours_ni_fiches_des_autres()
         {
             // Les trois moments doivent être vus sur l'ensemble des graines : une table de robots peut tomber avant l'hôtel sur l'une d'elles.
-            bool sawVigil = false, sawTrial = false, sawDepo = false;
+            bool sawVigil = false, sawTrial = false, sawVote = false;
             for (ulong seed = 1; seed <= 6; seed++)
             {
                 FlowOptions opt = FlowOptions.Short();
@@ -294,7 +275,7 @@ namespace Deck.FlowTests
                     {
                         FlowView v = g.ViewFor(seat);
                         sawVigil |= g.Phase == FlowPhase.Vigil; sawTrial |= g.Phase == FlowPhase.Trial;
-                        sawDepo |= g.Phase == FlowPhase.Tribunal && v.tribunal.stage == 1 && v.tribunal.depositions.Count == 4;
+                        sawVote |= g.Phase == FlowPhase.Tribunal && v.tribunal.candidates.Count == 4;
                         if (seat != g.Run.Possessed)
                         {
                             Assert.Empty(v.vigil.tricks);
@@ -311,7 +292,7 @@ namespace Deck.FlowTests
                 }
                 Assert.Equal(FlowPhase.Over, g.Phase);
             }
-            Assert.True(sawVigil && sawTrial && sawDepo, "veillée " + sawVigil + ", épreuve " + sawTrial + ", dépositions " + sawDepo);
+            Assert.True(sawVigil && sawTrial && sawVote, "veillée " + sawVigil + ", épreuve " + sawTrial + ", tribunal " + sawVote);
         }
 
         [Fact]
@@ -329,7 +310,6 @@ namespace Deck.FlowTests
                     Assert.NotEqual(FlowPhase.Trial, g.Phase);
                     Assert.NotEqual(FlowPhase.Vigil, g.Phase);
                     FlowView v = g.ViewFor(seat);
-                    if (g.Phase == FlowPhase.Tribunal) Assert.Equal(1, v.tribunal.stage);
                     if (g.BotStep(seat, rng)) continue;
                     FlowIntent it = FlowBot.Act(v, rng);
                     if (it == null) continue;
@@ -539,12 +519,16 @@ namespace Deck.FlowTests
                         FicheV fx = vx.fiches.Skip(before).FirstOrDefault(f => f.kind == ArcanaGame.KindPiste);
                         // la piste ne nomme personne : on la lit contre le procès-verbal, comme un joueur (FlowBot.Reads)
                         if (fx != null) Assert.Equal(vx.register.retouched, FlowBot.Reads(vx, fx).Contains(poss)); // retouchée, elle écarte le possédé, et l'encre est fraîche
-                        foreach (FicheV f in vy.fiches.Where(f => f.kind == ArcanaGame.KindPiste && !f.slipped && f.from < 0)) Assert.DoesNotContain(poss, FlowBot.Reads(vy, f));
+                        foreach (FicheV f in vy.fiches.Where(f => f.kind == ArcanaGame.KindPiste && !f.slipped)) Assert.DoesNotContain(poss, FlowBot.Reads(vy, f));
                         g.Drain();
                         continue;
                     }
                     bool any = false;
-                    for (int p = 0; p < 4; p++) { var it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; if (g.Phase == FlowPhase.Vigil && !nightDone) break; }
+                    for (int p = 0; p < 4; p++)
+                    {
+                        FlowView bv = g.ViewFor(p); bv.plantsLeft = 0;   // le possédé garde sa fausse piste : elle a son essai (FaussePisteTests)
+                        var it = FlowBot.Act(bv, rng); if (it != null && g.Apply(it)) any = true; if (g.Phase == FlowPhase.Vigil && !nightDone) break;
+                    }
                     if (!any) g.AutoBoss();
                     foreach (var e in g.Drain())
                     {
@@ -556,16 +540,13 @@ namespace Deck.FlowTests
                         Assert.NotEmpty(last.Value.cleared);
                         Assert.DoesNotContain(g.Run.Possessed, last.Value.cleared);            // une piste dit toujours vrai
                         FlowView hv = g.ViewFor(last.Value.holder);
-                        FicheV mine = hv.fiches.Last(f => f.kind == ArcanaGame.KindPiste && !f.slipped && f.from < 0);
+                        FicheV mine = hv.fiches.Last(f => f.kind == ArcanaGame.KindPiste && !f.slipped);
                         Assert.Empty(mine.cleared);                                            // la piste ne donne pas la réponse…
                         for (int sn = 0; sn < 4; sn++) Assert.DoesNotContain(hv.seats[sn].name, mine.text);
                         Assert.Equal(last.Value.cleared, FlowBot.Reads(hv, mine));             // … mais le procès-verbal permet toujours de la retrouver
                         Assert.Equal(hv.reports.Last().holder, last.Value.holder);             // la table sait à qui elle a été glissée
                         for (int p = 0; p < 4; p++)
-                            if (p != last.Value.holder) Assert.DoesNotContain(g.ViewFor(p).fiches, f => f.kind == ArcanaGame.KindPiste && !f.slipped && f.from < 0 && f.answer == hv.reports.Last().number);
-                        // le plus soupçonné (seul en tête, deux épingles au moins) ne reçoit rien
-                        int most = hv.board.Max(b => b.pinnedBy);
-                        if (most >= ArcanaGame.PinsToBeShunned && hv.board.Count(b => b.pinnedBy == most) == 1) Assert.NotEqual(hv.board.First(b => b.pinnedBy == most).player, last.Value.holder);
+                            if (p != last.Value.holder) Assert.DoesNotContain(g.ViewFor(p).fiches, f => f.kind == ArcanaGame.KindPiste && !f.slipped && f.answer == hv.reports.Last().number);
                         // le tableau ne coche plus rien pour une piste : c'est le porteur qui note, pour lui seul
                         int holderSeat = last.Value.holder, notedSeat = last.Value.cleared.First(x => x != last.Value.holder); // une piste apprend toujours quelque chose sur un autre
                         // (seul un Flair coche le tableau : on compte ceux que le porteur a déjà, le déroulé de la partie peut lui en avoir donné un)
@@ -627,16 +608,16 @@ namespace Deck.FlowTests
             Assert.True(given > 0 && shown > 0);
         }
         [Fact]
-        public void Le_possede_glisse_une_fausse_piste_sous_une_porte_et_chacun_peut_montrer_une_fiche()
+        public void La_Taupe_remet_la_fausse_piste_du_possede()
         {
-            int planted = 0, shared = 0;
+            int planted = 0;
             for (int seed = 1; seed <= 4; seed++)
             {
                 var g = new ArcanaGame(ArcanaContent.Build(), (ulong)seed, FlowOptions.Full());
                 foreach (string c in Classes) g.AddPlayer(c, c);
                 g.Start();
                 var rng = new Rng((ulong)(seed * 41));
-                int target = -1, poss = -1, fightsAtPlant = 0; PlantOptionV lie = null; bool didShare = false;
+                int target = -1, poss = -1, fightsAtPlant = 0;
                 for (int step = 0; step < 80000 && g.Phase != FlowPhase.Over; step++)
                 {
                     int reports = g.ViewFor(0).reports.Count;
@@ -644,55 +625,18 @@ namespace Deck.FlowTests
                     {
                         poss = g.Run.Possessed; target = (poss + 1) % 4;
                         FlowView pv = g.ViewFor(poss);
-                        Assert.Empty(g.ViewFor(target).plantOptions);                      // un loyal ne voit rien de tout ça
-                        Assert.False(g.Apply(new FlowIntent { player = target, kind = (int)IntentKind.Plant, a = poss, pts = new[] { 0, 0, 1 } }));
-                        Assert.True(pv.plantsLeft >= 1);
-                        lie = pv.plantOptions.FirstOrDefault(o => o.lie) ?? pv.plantOptions.First();
-                        Assert.False(g.Apply(new FlowIntent { player = poss, kind = (int)IntentKind.Plant, a = target, pts = new[] { lie.stat, lie.form, 99 } })); // ce combat n'existe pas
-                        Assert.True(g.Apply(new FlowIntent { player = poss, kind = (int)IntentKind.Plant, a = target, pts = new[] { lie.stat, lie.form, lie.fight } }));
+                        g.Drain();
+                        Assert.Equal(1, pv.plantsLeft);
+                        Assert.Equal(0, g.ViewFor(target).plantsLeft);                     // un loyal ne voit rien de tout ça
+                        Assert.False(Act(g, target, IntentKind.Plant, poss));
+                        Assert.False(Act(g, poss, IntentKind.Plant, poss));
+                        int before = pv.plantTarget;
+                        if (before == target) Assert.True(Act(g, poss, IntentKind.Plant, (poss + 2) % 4));
+                        Assert.True(Act(g, poss, IntentKind.Plant, target));               // il change d'avis tant qu'elle n'est pas partie
+                        Assert.Equal(target, g.ViewFor(poss).plantTarget);
+                        Assert.Equal(-1, g.ViewFor(target).plantTarget);
                         Assert.DoesNotContain(g.Drain(), e => e.vis == 0);                 // la table n'en sait rien
                         fightsAtPlant = reports;
-                    }
-                    if (!didShare && g.Run.Possessed >= 0)
-                    {
-                        int ps = g.Run.Possessed, giver = Enumerable.Range(0, 4).FirstOrDefault(i => i != ps && g.ViewFor(i).fiches.Count > 0 && g.ViewFor(i).seats[i].shares > 0, -1);
-                        if (giver >= 0)
-                        {
-                            didShare = true;
-                            int to = Enumerable.Range(0, 4).First(i => i != giver && i != ps);
-                            FlowView gv = g.ViewFor(giver);
-                            int before = g.ViewFor(to).fiches.Count;
-                            // autant de fiches à montrer que le dit son compteur (une au départ, une de plus par piste de la Taupe) : on vide le compteur ailleurs, puis on regarde la dernière
-                            int other = Enumerable.Range(0, 4).First(i => i != giver && i != to);
-                            if (gv.seats[giver].shares > 1 && gv.fiches[0].from != other)
-                            {
-                                Assert.True(Act(g, giver, IntentKind.Share, 0, other));
-                                Assert.False(Act(g, giver, IntentKind.Share, 0, other));   // pas deux fois la même fiche au même joueur
-                                Assert.Contains(other, g.ViewFor(giver).fiches[0].shownTo);
-                            }
-                            g.Drain();
-                            Assert.True(Act(g, giver, IntentKind.Share, 0, to));
-                            Assert.False(Act(g, giver, IntentKind.Share, 0, to));          // déjà montrée à ce joueur (ou compteur vide)
-                            FicheV copy = g.ViewFor(to).fiches.Last();
-                            Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
-                            Assert.Equal(gv.fiches[0].text, copy.text);
-                            Assert.Equal(gv.fiches[0].from >= 0 ? gv.fiches[0].from : giver, copy.from);
-                            List<FlowEvent> said = g.Drain();
-                            // l'écran prévient celui qui la reçoit (billet) ; les autres n'en savent rien (Loïc, 11 déc.)
-                            Assert.DoesNotContain(said, e => e.kind == "partage" && e.vis == 0);
-                            Assert.Contains(said, e => e.kind == "partage" && e.actor == giver && e.target == to && ArcanaGame.Visible(e, to) && !e.text.Contains(copy.text));
-                            Assert.Contains(said, e => e.kind == "partage" && e.actor == giver && e.target == to && ArcanaGame.Visible(e, giver));
-                            for (int o = 0; o < 4; o++)
-                                if (o != giver && o != to) Assert.DoesNotContain(said, e => (e.kind == "partage" || e.kind == "fiche") && ArcanaGame.Visible(e, o));
-                            FlowEvent got = Assert.Single(said, e => e.kind == "fiche");
-                            Assert.True(got.vis == 1 && got.forPlayer == to && got.target == to);
-                            Assert.Equal("montree", got.vfx);
-                            Assert.Equal(copy.title, got.card);
-                            Assert.Contains(copy.text, got.text);
-                            Assert.True(ArcanaGame.Visible(got, to) && !ArcanaGame.Visible(got, giver));
-                            Assert.Equal(0, g.ViewFor(0).seats[giver].shares);
-                            shared++;
-                        }
                     }
                     bool any = false;
                     for (int p = 0; p < 4; p++) { var it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; }
@@ -700,15 +644,19 @@ namespace Deck.FlowTests
                     g.Drain();
                     if (target >= 0 && g.Run.Possessed == poss && g.ViewFor(0).reports.Count > fightsAtPlant)
                     {
-                        // après le combat suivant, la fausse piste est sous la porte, marquée « sous la porte » comme une vraie
-                        Assert.Contains(g.ViewFor(target).fiches, f => f.slipped && f.kind == ArcanaGame.KindPiste && f.a == lie.stat && f.b == lie.form && f.answer == lie.fight);
+                        // après le combat, la Taupe la remet au joueur choisi, comme une vraie : rien ne la distingue, et elle écarte le possédé à tort
+                        FlowView tv = g.ViewFor(target);
+                        FightReportV rep = tv.reports.First(r => r.number == fightsAtPlant + 1);
+                        Assert.Equal(target, rep.holder);
+                        FicheV got = Assert.Single(tv.fiches, f => f.kind == ArcanaGame.KindPiste && f.answer == rep.number && !f.slipped);
+                        Assert.Contains(poss, FlowBot.Reads(tv, got));
+                        Assert.False(got.nightly);
                         planted++;
                         break;
                     }
                 }
             }
-            Assert.True(planted > 0, "aucune fausse piste livrée");
-            Assert.True(shared > 0, "aucun partage essayé");
+            Assert.True(planted > 0, "aucune fausse piste remise");
         }
     }
 }

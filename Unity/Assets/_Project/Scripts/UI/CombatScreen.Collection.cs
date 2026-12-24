@@ -41,6 +41,8 @@ namespace Deck.UI
         public int DebugCollectionCards;
         public float DebugCollectionScroll => _colScroll;
         public string DebugCollectionLast = "";
+        /// <summary>Pour le test : cartes et reliques montrées fermées (Pages du Livre pas encore ouvertes par ce joueur).</summary>
+        public int DebugCollectionLocked;
 
         /// <summary>Écran autonome (menu d'accueil) : seule la collection est montrée ; Échap ou la croix la referment.</summary>
         public void BuildCollectionOnly(RectTransform root, Camera cam, GreyboxArt art)
@@ -145,7 +147,7 @@ namespace Deck.UI
             _colAnims.Clear();
             UiKit.Clear(_colLayer);
             if (_tipLayer != null) UiKit.Clear(_tipLayer);
-            DebugCollectionCards = 0;
+            DebugCollectionCards = 0; DebugCollectionLocked = 0;
             PaperBack(_colLayer);
             LightVeil.Add(_colLayer, new Vector4(0.5f, 0.45f, 0.9f, 0.6f), 0.55f); // ombre chaude des bords et bougie sur la page (LightVeil.cs)
             TextMeshProUGUI title = Txt(_colLayer, "Collection", 64, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 1);
@@ -179,7 +181,12 @@ namespace Deck.UI
                 case 6: h = DrawCardGroups(_colContent, _codex.boss, 20f, "Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main."); break;
                 case 7:
                     // les reliques des coffres en grille ; les trophées à part, tout en bas (ils ne sortent d'aucun coffre)
-                    h = DrawItems(_colContent, _codex.relics.Where(r => !r.trophy).Select(r => (r.id, r.name, r.text, true)).ToList());
+                    // Les Pages du Livre : les reliques d'une page fermée viennent à la fin, sans dessin ni nom, avec le numéro de leur page
+                    h = DrawItems(_colContent, _codex.relics.Where(r => !r.trophy).OrderBy(r => r.page > Profile.Pages ? r.page : 0)
+                        .Select(r => r.page > Profile.Pages
+                            ? ("", "Page " + Deck.Rules.Arcana.ArcanaPages.Roman(r.page) + " du Livre", "Une relique à gagner.", true)
+                            : (r.id, r.name, r.text, true)).ToList());
+                    DebugCollectionLocked += _codex.relics.Count(r => !r.trophy && r.page > Profile.Pages);
                     h = DrawTrophies(_colContent, _codex.relics.Where(r => r.trophy).ToList(), h);
                     break;
                 case 8: h = DrawItems(_colContent, _codex.fioles.Select(f => (f.id, f.name, f.text, false)).ToList()); break;
@@ -490,6 +497,21 @@ namespace Deck.UI
             Place(face, cx, cy, FaceW, FaceH);
             float s = w / FaceW;
             face.localScale = new Vector3(s, s, 1f);
+            // Les Pages du Livre (20 décembre) : une carte d'une page que ce joueur n'a pas encore ouverte se montre fermée, avec son numéro
+            if (card.page > Profile.Pages)
+            {
+                Image veil = Img(face, null, "Page fermée"); veil.color = UiKit.Hex(0x2a2622); veil.raycastTarget = false;
+                UiKit.Stretch(veil.rectTransform);
+                UiKit.InkOutline(veil.gameObject, 6f);
+                TextMeshProUGUI pg = Txt(veil.rectTransform, "PAGE " + Deck.Rules.Arcana.ArcanaPages.Roman(card.page), 64, UiKit.Cream, true, TextAlignmentOptions.Center, 8);
+                Local(pg.rectTransform, 0f, 40f, FaceW - 40f, 90f);
+                TextMeshProUGUI hint = Txt(veil.rectTransform, "à gagner", 40, UiKit.Hex(0xbdb39c), false, TextAlignmentOptions.Center);
+                hint.fontStyle = FontStyles.Italic;
+                Local(hint.rectTransform, 0f, -50f, FaceW - 40f, 60f);
+                DebugCollectionLocked++;
+                DebugCollectionCards++;
+                return;
+            }
             if (up)
             {
                 Image plus = Img(parent, "__aucun", "Améliorée"); plus.sprite = null; plus.color = UiKit.Ochre;

@@ -6,10 +6,11 @@ window.SCENES.lieu_peage = S => {
   S.sansFiche();
   S.textes({
     name: 'Le Péage', mode: 'Public', vocal: false,
-    text: "Des anges barrent la case, sans hâte. Ils laissent passer contre 25 pièces par tête, ou si l'un de vous accepte de porter 2 cartes mortes dans son jeu jusqu'à la fin. Sinon, on se bat. Nul ne porte le fardeau sans l'avoir voté lui-même.",
-    rules: "Vote à patte levée. Un sac = le fardeau pour ce joueur : 2 cartes mortes dans son jeu, jusqu'à la fin. Nul ne le porte sans l'avoir voté lui-même. À égalité, le Chef tranche.",
-    options: [{ label: 'Combattre', text: 'Les anges attaquent : un combat ordinaire.' }, { label: 'Payer 25 pièces chacun', text: 'Pas de combat, pas de cartes non plus.' },
-      { label: 'Le Rat', text: '' }, { label: 'Le Crapaud', text: '' }, { label: 'Le Hibou', text: '' }, { label: 'Le Serpent', text: '' }],
+    text: "Des anges barrent la case.",
+    rules: "Personne ne porte le fardeau sans avoir voté pour lui-même. À égalité, le Chef tranche.",
+    groupe: { de: 2, a: 5, titre: "L'un de vous porte le fardeau", texte: "2 cartes mortes dans son jeu" },
+    options: [{ label: 'Combattre', text: 'Les anges attaquent.' }, { label: 'Payer 25 pièces chacun', text: 'Ni combat, ni carte à gagner.' },
+      { label: 'Le Rat', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Crapaud', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Hibou', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }, { label: 'Le Serpent', text: 'Porte le fardeau : 2 cartes mortes dans son jeu.' }],
   });
   S.layout('objets');
   S.decor((x, r) => {

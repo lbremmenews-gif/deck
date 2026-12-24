@@ -10,10 +10,6 @@
    "y": 670,
    "w": 360,
    "h": 460,
-   "tagX": 560,
-   "tagY": 950,
-   "tagW": 340,
-   "tagH": 110,
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -26,10 +22,6 @@
    "y": 800,
    "w": 260,
    "h": 200,
-   "tagX": 190,
-   "tagY": 950,
-   "tagW": 300,
-   "tagH": 110,
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -159,5 +151,7 @@
    "phase": 4,
    "devant": false
   }
- ]
+ ],
+ "colonne": 1250,
+ "decorInfo": "scene_lieu_longue_vue_info"
 }

@@ -128,7 +128,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Demasque_Melchisedech_perd_un_oeil_pour_toujours_et_un_innocent_condamne_le_lui_rend()
+        public void Demasque_Melchisedech_perd_un_oeil_au_combat_final_et_un_innocent_condamne_le_lui_rend()
         {
             ArcanaRun run = Run(1);
             run.ApplyVerdict(new TribunalResult { Accused = 1, Convicted = true, WasPossessed = true, NewPossessed = 2 });
@@ -137,16 +137,17 @@ namespace Deck.Rules.Tests
             Assert.InRange(lost, 0, 2);
             Assert.True(run.EyeLost[lost]);
             Assert.Equal(2, run.EyesKept);
-            Assert.False(run.EyeReady(lost));
-            run.EyesNewFloor();
-            Assert.False(run.EyeReady(lost));                            // perdu, pas seulement fermé
+            // le nouveau possédé s'en sert quand même en chemin (bêta-testeurs, 21 décembre) : l'œil ne manque qu'au combat final
+            Assert.True(run.EyeReady(lost));
+            Assert.DoesNotContain(ArcanaRun.EyeCardIds[lost], run.FinalEyeCards());
             Assert.Contains(ArcanaRun.EyeNames[lost], ArcanaRun.BurstLine(lost));
             // un innocent condamné : l'œil perdu revient
             run.ApplyVerdict(new TribunalResult { Accused = 0, Convicted = true, WasPossessed = false });
             Assert.Equal(lost, run.LastRegain);
             Assert.Equal(3, run.EyesKept);
             Assert.True(run.EyeReady(lost));
-            Assert.Contains("perdu pour toujours", run.RegainLine(run.LastRegain));
+            Assert.Contains("combat final", run.RegainLine(run.LastRegain));
+            Assert.Contains(ArcanaRun.EyeCardIds[lost], run.FinalEyeCards());
             // sans œil perdu : un œil déjà ouvert à cet étage se rouvre ; sans rien de fermé : rien
             run.OpenEye(ArcanaRun.EyeReveil);
             run.ApplyVerdict(new TribunalResult { Accused = 3, Convicted = true, WasPossessed = false });
@@ -273,7 +274,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void A_chaque_nouvel_etage_les_yeux_se_rouvrent_sauf_ceux_qu_il_a_perdus()
+        public void A_chaque_nouvel_etage_les_trois_yeux_se_rouvrent()
         {
             // Toutes les tables de robots ne passent pas la première Porte (la table perd 65 fois sur 100) : on en essaie plusieurs.
             int seen = 0;
@@ -283,7 +284,7 @@ namespace Deck.Rules.Tests
                 GridFlowTests.Play(g, seed, x => x.Grid != null && x.Grid.Floor >= 1, null);
                 if (g.Grid == null || g.Grid.Floor < 1) continue;
                 seen++;
-                for (int i = 0; i < ArcanaRun.EyeCount; i++) Assert.Equal(g.Run.EyeLost[i], !g.Run.EyeReady(i));
+                for (int i = 0; i < ArcanaRun.EyeCount; i++) Assert.True(g.Run.EyeReady(i));
             }
             Assert.True(seen > 0, "Le deuxième étage n'a pas été atteint.");
         }

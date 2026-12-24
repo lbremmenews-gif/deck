@@ -157,12 +157,12 @@ namespace Deck.Rules.Flow
                 Id = "secret_" + ch.Id, Name = ch.SecretName, Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45,
                 Text = "Au bout d'une ficelle rouge : « " + ch.SecretSign + " » " + ch.SecretText
             };
-            var dig = new VoteOption { Label = ch.SecretLabels[0], Text = "Un souvenir (une carte parmi trois) et 6 PV de moins chacun.", Result = ch.SecretResults[0] };
+            var dig = new VoteOption { Label = ch.SecretLabels[0], Text = "Chacun choisit un souvenir parmi trois cartes et perd 6 PV.", Result = ch.SecretResults[0] };
             dig.Effects.Add(new EvFx { Op = EvOp.LoseHpAll, Amount = 6 });
             var brk = new VoteOption { Label = ch.SecretLabels[1], Text = "Chacun améliore une carte au hasard. La Dîme monte de 1.", Result = ch.SecretResults[1] };
             brk.Effects.Add(new EvFx { Op = EvOp.UpgradeAll, Amount = 1 });
             brk.Effects.Add(new EvFx { Op = EvOp.Dime, Amount = 1 });
-            var leave = new VoteOption { Label = ch.SecretLabels[2], Text = "Rien.", Result = ch.SecretResults[2] };
+            var leave = new VoteOption { Label = ch.SecretLabels[2], Text = "Il ne se passe rien.", Result = ch.SecretResults[2] };
             leave.Effects.Add(new EvFx { Op = EvOp.Nothing });
             ev.Options.Add(dig); ev.Options.Add(brk); ev.Options.Add(leave);
             return ev;
@@ -175,7 +175,7 @@ namespace Deck.Rules.Flow
             "Un héros a 1 énergie de moins à son prochain tour.",
             "Une Marque d'un ange s'efface : il faudra le marquer à nouveau.",
             "Un ange gagne de la Force.",
-            "Un Stigmate sur la pioche d'un héros."
+            "Un Stigmate dans la pioche d'un héros."
         };
         /// Qui la Voix vise : 1 un ange, 2 un héros.
         public static readonly int[] VoiceAims = { 1, 2, 1, 1, 2 };
@@ -256,7 +256,9 @@ namespace Deck.Rules.Flow
         /// Les noms de tous les coups de héros dessinés (une planche chacun, Resources/Hits/touche_<nom>.png).
         public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage", "assaut",
             // Chien et Poisson (retour de Loïc du 13 décembre : le Chien mordait avec la gueule du Serpent, le Poisson frappait avec la patte du Crapaud)
-            "patte", "morsure", "nageoire", "bulle", "vague" };
+            "patte", "morsure", "nageoire", "bulle", "vague",
+            // les cartes de l'ovni (retour de la bêta 9 : « les cartes aliens n'ont pas d'animations »)
+            "rayon", "tracteur", "signal", "sonde", "implant" };
 
         private static readonly Dictionary<string, string> Hits = new Dictionary<string, string>
         {
@@ -298,6 +300,9 @@ namespace Deck.Rules.Flow
                 case "peche": return "vague";
                 case "mat": case "doigts": return "lancer";
                 case "maree": return "choc";
+                case "rayon_laser": return "rayon";
+                case "rayon_tracteur": return "tracteur";
+                case "sonde": return "sonde";
                 default: return null;
             }
         }

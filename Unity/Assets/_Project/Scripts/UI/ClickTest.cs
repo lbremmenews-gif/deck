@@ -74,7 +74,8 @@ namespace Deck.UI
         private Vector2 _pos;
         private MouseButton? _held;
 
-        private bool _grownShot;   // la capture « carte grossie » est faite (une fois par essai)
+        private bool _grownShot;
+        private bool _aimedShot;   // la capture « carte grossie » est faite (une fois par essai)
 
         private void SendMouse(Vector2 stage, bool left, bool right)
         {
@@ -150,16 +151,23 @@ namespace Deck.UI
         private IEnumerator Loop()
         {
             yield return new WaitForSecondsRealtime(2f);
-            _mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             // Le test tourne souvent sans le focus (autre fenêtre devant, deux jeux ouverts). Le vrai clavier est alors coupé en arrière-plan,
             // et les touches que le test lui envoie n'arrivent jamais au jeu (« Échap au comptoir » échouait une fois sur deux, puis 4 échecs
             // derrière). Un vrai joueur, lui, a le focus. Le test a donc son propre clavier, que rien ne coupe.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            if (!_mouse.enabled) InputSystem.EnableDevice(_mouse); // la vraie souris, coupée si la fenêtre a perdu le focus avant ce réglage
+            // La souris aussi (21 décembre) : le test pilotait la vraie, et un clic simulé se perdait quand Loïc bougeait la sienne ou changeait de
+            // fenêtre (stands de la fête qui ne se lançaient pas, jamais les mêmes). La vraie est coupée dans ce jeu-ci, le temps de l'essai.
+            foreach (Mouse real in InputSystem.devices.OfType<Mouse>().ToArray()) InputSystem.DisableDevice(real);
+            _mouse = InputSystem.AddDevice<Mouse>("Souris du test au clic");
+            _mouse.MakeCurrent();
             _kb = InputSystem.AddDevice<Keyboard>("Clavier du test au clic");
             // Les lots écrits avant les trois yeux de Melchisédech (13 décembre) gardent l'ancien possédé (Conseil, Dîme, objectifs, Voix) ;
             // seul le lot YX joue les yeux, comme le vrai jeu.
             ArcanaAuthority.EyesMode = false;
+            // Les Pages du Livre (20 décembre) : l'essai ne lit ni n'écrit le fichier pages.txt du joueur, et joue le jeu de base (aucune page
+            // ouverte) sauf dans le lot PG ; le profil d'essai a déjà ses 12 pages, pour qu'aucune fin de partie gagnée n'ajoute l'écran de la
+            // page devant la feuille de fin des autres lots
+            Profile.DebugSetPages(12); ArcanaAuthority.PagesOverride = 0;
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Settle();
             int me = Seat;
@@ -212,7 +220,9 @@ namespace Deck.UI
                 if (lots.Contains("YX")) yield return LotYeux(me);
                 if (lots.Contains("CF")) yield return LotChef(me);
                 if (lots.Contains("TC")) yield return LotTranche(me);
-                if (lots.Contains("FP")) yield return LotFichePiegee(me);
+                if (lots.Contains("PO")) yield return LotPolir(me);
+                if (lots.Contains("PG")) yield return LotPages(me);
+                if (lots.Contains("R9")) yield return LotRetours9(me);
                 if (lots.Contains("RV")) yield return LotRevue(me);
                 if (lots.Contains("FR")) yield return LotFiolesRevele(me);
                 SoundReport();
@@ -677,6 +687,11 @@ namespace Deck.UI
                     if (fv.aim != 0)
                     {
                         Check(Screen.DebugFioleAiming, "clic sur une fiole à cible : le choix de la cible s'ouvre");
+                        Check(Screen.DebugFioleArrow, "la souris encore sur la fiole, une flèche en sort déjà (pointe à " + Screen.DebugFioleArrowTip + ")");
+                        yield return Shot("../fioles/unity_fiole_fleche_depart.png");
+                        yield return Move(Screen.DebugUnitCenter(tgt)); yield return new WaitForSecondsRealtime(0.4f);
+                        Check(Screen.DebugFioleArrowTarget == tgt && (Screen.DebugFioleArrowTip - Screen.DebugUnitCenter(tgt)).magnitude < 90f,
+                            "la flèche s'accroche à la cible survolée (unité " + Screen.DebugFioleArrowTarget + ", pointe à " + Screen.DebugFioleArrowTip + ", « " + Screen.DebugFiolePromptNow + " »)");
                         yield return Shot("../fioles/unity_fiole_cible.png");
                         yield return Click(Screen.DebugUnitCenter(tgt));
                     }
@@ -690,7 +705,7 @@ namespace Deck.UI
             }
             else Debug.Log("[CLIC] (pas de combat avec une fiole utilisable)");
 
-            // 3 ter. Les indices : une épreuve, le carnet, la Veillée (deux cartes, la Pesée), les dépositions.
+            // 3 ter. Les indices : une épreuve, le carnet, la Veillée (deux cartes, la Pesée), le vote du tribunal.
             // Depuis les règles du combat du 9 décembre (Saisie, Gage), la partie de la graine 11 s'arrête avant la Veillée : on prend
             // la première graine de cette liste dont la partie de robots arrive à la Veillée, et on la rejoue depuis le début pour ce lot.
             int vigilSeed = -1;
@@ -776,178 +791,61 @@ namespace Deck.UI
                     Screen.DebugToggleNote(noteOn);
                     yield return new WaitForSecondsRealtime(0.5f);
                     Check(!View(me).flow.board.First(b => b.player == noteOn).noted, "la note « écarté » se retire d'un second clic");
-                    // Sous la porte : montrer une fiche à un joueur (MONTRER UNE FICHE, la fiche, puis le joueur)
-                    int sharer = _c.Authority.Players.FirstOrDefault(p => View(p).flow.seats.First(s => s.player == p).shares > 0 && View(p).flow.fiches.Count > 0 && p != pinOn);
-                    if (View(sharer).flow.seats.First(s => s.player == sharer).shares > 0 && View(sharer).flow.fiches.Count > 0 && sharer != pinOn)
-                    {
-                        Screen.DebugClosePopup(); _c.SelectSeat(sharer); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                        Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                        yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                        Check(Screen.DebugShareStep == 1, "MONTRER UNE FICHE : on choisit la fiche (étape " + Screen.DebugShareStep + ")");
-                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_fiche.png");
-                        yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
-                        Check(Screen.DebugShareStep == 2, "un clic sur une fiche : on choisit à qui la montrer (étape " + Screen.DebugShareStep + ")");
-                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_a_qui.png");
-                        int seenBy = _c.Authority.Players.Where(p => p != sharer && p != pinOn).DefaultIfEmpty(-1).First();
-                        int logTo = _c.LogOf(pinOn).Count, logSeen = seenBy >= 0 ? _c.LogOf(seenBy).Count : 0;
-                        yield return Click(Screen.DebugTargetStage("board:to" + pinOn)); yield return new WaitForSecondsRealtime(0.6f);
-                        var got = View(pinOn).flow.fiches.Where(x => x.from == sharer).ToList();
-                        Check(got.Count > 0, "le joueur reçoit la fiche montrée (" + got.Count + " copie" + (got.Count > 0 ? " ; « " + got[0].text + " »" : "") + ")");
-                        // Retour des bêta-testeurs (Loïc, 11 déc.) : « on ne sait pas quand un joueur montre une fiche à un autre »
-                        string toName = View(sharer).flow.seats.First(s => s.player == pinOn).name, fromName = View(pinOn).flow.seats.First(s => s.player == sharer).name;
-                        // la ligne remplace le bouton quand il n'a plus rien à montrer ; s'il lui reste une fiche à montrer (le possédé en a
-                        // parfois deux depuis la fiche piégée), le bouton MONTRER UNE FICHE revient à la place
-                        int sharesLeft = View(sharer).flow.seats.First(s => s.player == sharer).shares;
-                        if (sharesLeft <= 0) Check(Screen.DebugShareGiverLine.Contains(Tail(toName)), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
-                        else Check(Screen.DebugTargetStage("board:share").x > -900f, "celui qui montre a encore " + sharesLeft + " fiche(s) à montrer : le bouton MONTRER UNE FICHE est revenu");
-                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_montree_donneur.png");
-                        var toLines = _c.LogOf(pinOn).Skip(logTo).ToList();
-                        Check(toLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && toLines.Any(l => l.kind == "fiche" && l.vfx == "montree" && l.targetId == pinOn),
-                            "celui qui reçoit apprend qui la lui montre (ligne « partage » " + sharer + " → " + pinOn + ", fiche « montree »)");
-                        Screen.DebugClosePopup(); _c.SelectSeat(pinOn); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                        Screen.DebugReplayShares(toLines);
-                        yield return new WaitForSecondsRealtime(1.0f); // le billet tombe (0,4 s) et rebondit
-                        Check(Screen.DebugShareTicketOpen && Screen.DebugShareTicketHead == fromName.ToUpperInvariant() + " TE MONTRE UNE FICHE" && got.Count > 0 && Screen.DebugShareTicketText == got[got.Count - 1].text,
-                            "celui qui reçoit voit un billet au milieu de l'écran : « " + Screen.DebugShareTicketHead + " » ; « " + Screen.DebugShareTicketText + " »");
-                        Check(Screen.DebugCarnetUnread, "la pastille du carnet passe au rouge tant que la fiche n'est pas vue");
-                        yield return Shot("../indices/unity_fiche_recue.png");
-                        Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                        Check(!Screen.DebugCarnetUnread && !Screen.DebugShareTicketOpen, "ouvrir le tableau d'enquête range le billet et rend la pastille dorée");
-                        Screen.DebugClosePopup();
-                        if (seenBy >= 0)
-                        {
-                            var seenLines = _c.LogOf(seenBy).Skip(logSeen).ToList();
-                            // Loïc, 11 déc. 18 h 14 : « pas besoin que les autres sachent qu'un joueur montre une fiche à un autre »
-                            Check(!seenLines.Any(l => l.kind == "partage" || (l.kind == "fiche" && (l.vfx == "montree" || l.sourceId == sharer))), "les autres joueurs n'en savent rien (" + seenLines.Count + " ligne(s) reçue(s) pendant le geste : " + string.Join(", ", seenLines.Where(l => l.kind == "partage" || l.kind == "fiche").Select(l => l.kind + " " + l.sourceId + "→" + l.targetId + " " + l.vfx)) + ")");
-                            _c.SelectSeat(seenBy); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugClosePopup();
-                            int tickets = Screen.DebugShareTickets;
-                            Screen.DebugReplayShares(seenLines);
-                            yield return new WaitForSecondsRealtime(0.6f);
-                            Check(Screen.DebugShareTickets == tickets && !Screen.DebugShareTicketOpen && !Screen.DebugCarnetUnread, "un troisième joueur ne voit ni billet ni pastille rouge");
-                        }
-                    }
-                    else Debug.Log("[CLIC] (pas de fiche à montrer : parts " + string.Join(",", View(me).flow.seats.Select(s => s.shares)) + ", fiches " + View(me).flow.fiches.Count + ")");
-                    // La fiche piégée (Loïc, 19 décembre : « il faut que le traître puisse montrer des indices piégés aux autres ») : le possédé,
-                    // sur une piste qui a sa version piégée, voit LA VRAIE / LA PIÉGÉE ; celui qui reçoit lit la version qui ment, comme une vraie.
-                    {
-                        // 1er passage du PC (19 décembre) : le possédé n'avait encore aucune piste à piéger ; l'essai lui en glisse une
-                        int poss = _c.Authority.Game.Run.Possessed;
-                        if (poss >= 0 && !View(poss).flow.fiches.Any(x => !string.IsNullOrEmpty(x.trap)))
-                        {
-                            bool given = _c.Authority.Game.GivePisteTo(poss, false);
-                            Settle(); yield return new WaitForSecondsRealtime(0.4f);
-                            Debug.Log("[CLIC] (une piste glissée au possédé pour l'essai de la fiche piégée : " + given + ", parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
-                        }
-                        // 2e passage du PC : le possédé avait sa piste, mais plus de fiche à montrer (son robot l'avait déjà montrée) ; l'essai
-                        // lui en rend une, sans toucher aux règles
-                        if (poss >= 0 && View(poss).flow.seats.First(q => q.player == poss).shares <= 0)
-                        {
-                            var fsh = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                            if (fsh != null && fsh.GetValue(_c.Authority.Game) is int[] sh && poss < sh.Length) sh[poss]++;
-                            Settle(); yield return new WaitForSecondsRealtime(0.2f);
-                            Debug.Log("[CLIC] (une fiche à montrer rendue au possédé pour l'essai de la fiche piégée : parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
-                        }
-                        if (poss < 0) poss = _c.Authority.Players.First();
-                        var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
-                        int slotP = carnetP.FindIndex(x => !string.IsNullOrEmpty(x.trap));
-                        int loyal = _c.Authority.Players.FirstOrDefault(p => p != poss && View(p).flow.fiches.Count > 0 && View(p).flow.seats.First(q => q.player == p).shares > 0 && View(p).flow.fiches.All(x => string.IsNullOrEmpty(x.trap)));
-                        if (loyal != poss && View(loyal).flow.fiches.Count > 0 && View(loyal).flow.seats.First(q => q.player == loyal).shares > 0)
-                        {
-                            Screen.DebugClosePopup(); _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                            Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
-                            Check(Screen.DebugShareStep == 2 && !Screen.DebugTrapChoice, "un joueur loyal ne voit pas le choix « la vraie / la piégée » (étape " + Screen.DebugShareStep + ", choix " + Screen.DebugTrapChoice + ")");
-                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.3f); // ANNULER
-                        }
-                        if (slotP >= 0 && slotP < 3 && View(poss).flow.seats.First(q => q.player == poss).shares > 0)
-                        {
-                            int victim = _c.Authority.Players.First(p => p != poss);
-                            string lie = carnetP[slotP].trap;
-                            int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count;
-                            Screen.DebugClosePopup(); _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                            Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugTargetStage("board:fiche" + slotP)); yield return new WaitForSecondsRealtime(0.4f);
-                            Check(Screen.DebugShareStep == 2 && Screen.DebugTrapChoice && !Screen.DebugShareTrap, "le possédé, sur une de ses pistes : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord");
-                            yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
-                            Check(Screen.DebugShareTrap, "un clic sur LA PIÉGÉE : c'est la version qui ment qui partira");
-                            Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_piegee_choix.png");
-                            yield return Click(Screen.DebugTargetStage("board:to" + victim)); yield return new WaitForSecondsRealtime(0.6f);
-                            var gotT = View(victim).flow.fiches.Where(x => x.from == poss).ToList();
-                            Check(gotT.Count == had + 1 && gotT[gotT.Count - 1].text == lie && string.IsNullOrEmpty(gotT[gotT.Count - 1].trap),
-                                "celui qui reçoit lit la version piégée, sans rien qui la distingue (" + gotT.Count + " fiche(s) du possédé ; attendu « " + lie + " »" + (gotT.Count > 0 ? ", reçu « " + gotT[gotT.Count - 1].text + " »" : "") + ")");
-                            Check(_c.LogOf(poss).Skip(logP).Any(l => l.key == "partage_piege"), "le possédé relit ce qu'il a fait dire (ligne « partage_piege »)");
-                            Check(View(poss).flow.fiches.Any(x => x.trap == lie), "le possédé garde la vraie piste dans son carnet");
-                            Screen.DebugClosePopup();
-                        }
-                        else Debug.Log("[CLIC] (pas de piste piégée à montrer chez le possédé : place " + slotP + ")");
-                    }
                     _c.SelectSeat(me);
                     Screen.DebugClosePopup();
                     yield return new WaitForSecondsRealtime(0.3f);
                     _c.StepSeat(me);
                 }
                 else Debug.Log("[CLIC] (pas de Veillée rencontrée)");
-                System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
-                bool tribunal = _c.AdvanceUntil(me, atDepositions);
+                System.Func<PlayerView, bool> atVote = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2;
+                bool tribunal = _c.AdvanceUntil(me, atVote);
                 // la partie de la Veillée peut finir avant le tribunal (3e étage) : d'autres parties de robots, jusqu'à en trouver une qui y monte
                 for (int ts = 1; !tribunal && ts <= 10; ts++)
                 {
                     _c.NewGame(vigilSeed + 37 * ts);
                     foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                    tribunal = _c.AdvanceUntil(me, atDepositions);
+                    tribunal = _c.AdvanceUntil(me, atVote);
                     if (tribunal) { Debug.Log("[CLIC] tribunal : graine " + (vigilSeed + 37 * ts)); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); }
                 }
                 if (tribunal)
                 {
-                    yield return new WaitForSecondsRealtime(2.2f); // les cartes entrent en marchant dans la chambre (1,4 s) : on clique et on photographie une fois qu'elles sont posées
-                    Check(Screen.DebugClueScreen == "depositions", "les dépositions ont leur écran");
-                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions.png");
-                    yield return GuideOverlay("depositions", "depositions");
+                    yield return new WaitForSecondsRealtime(2.6f); // les cartes des joueurs entrent en marchant 2 s, et ne se cliquent qu'à l'arrivée
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     yield return GuideOverlay("tribunal_tableau", "tribunal_tableau"); // le trait d'encre vers l'icône du tableau d'enquête
-                    _c.StepSeat(me);
-                    if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
+                    // Le vote sur les cartes : un clic pose le bulletin plié, un autre clic le déplace, la fente prend la fiche blanche.
+                    Check(Screen.DebugClueScreen == "tribunal_vote", "le tribunal vote sur les cartes des héros");
+                    var keys = Screen.DebugVoteCards.Keys.ToList();
+                    Check(!Screen.DebugVoteCards.ContainsKey(me), "ma propre carte n'est pas cliquable");
+                    if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 2)
                     {
-                        yield return new WaitForSecondsRealtime(2.6f); // les cartes des joueurs entrent en marchant 2 s, et ne se cliquent qu'à l'arrivée
-                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions_montrees.png");
-                        // Le vote sur les cartes : un clic pose le bulletin plié, un autre clic le déplace, la fente prend la fiche blanche.
-                        Check(Screen.DebugClueScreen == "tribunal_vote", "le tribunal vote sur les cartes des héros");
-                        var keys = Screen.DebugVoteCards.Keys.ToList();
-                        Check(!Screen.DebugVoteCards.ContainsKey(me), "ma propre carte n'est pas cliquable");
-                        if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 2)
-                        {
-                            // En partie locale les robots votent dès que je vote : les déplacements se vérifient à l'écran seulement.
-                            Screen.DebugVotePreview = true;
-                            // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
-                            for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
-                            AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
-                            // un robot a pu me montrer une fiche : son billet prend le premier clic (un clic n'importe où le referme), on le range
-                            if (Screen.DebugShareTicketOpen) { Debug.Log("[CLIC] billet ouvert au tribunal : « " + Screen.DebugShareTicketHead + " », rangé avant le vote"); Screen.DebugCloseShare(); }
-                            yield return new WaitForSecondsRealtime(0.4f);
-                            yield return Click(Screen.DebugVoteCards[keys[0]]);
-                            yield return new WaitForSecondsRealtime(0.5f);
-                            Check(Screen.DebugBallotOn == keys[0], "clic sur une carte : le bulletin plié s'y pose");
-                            yield return Click(Screen.DebugVoteCards[keys[1]]);
-                            yield return new WaitForSecondsRealtime(0.15f);
-                            Check(Screen.DebugBallotOn == keys[1], "un autre clic déplace le bulletin");
-                            yield return new WaitForSecondsRealtime(0.4f);
-                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-                            yield return Shot("../indices/unity_tribunal_vote.png");
-                            MusicHeard("le tribunal");
-                            yield return GuideOverlay("tribunal", "tribunal");
-                            yield return Click(Screen.DebugBlankSlot);
-                            yield return new WaitForSecondsRealtime(0.5f);
-                            Check(Screen.DebugBallotOn == -1, "la fente prend la fiche blanche");
-                            yield return Shot("../indices/unity_tribunal_fiche_blanche.png");
-                            Screen.DebugVotePreview = false;
-                            yield return Click(Screen.DebugVoteCards[keys[0]]);
-                            yield return new WaitForSecondsRealtime(0.5f);
-                            Check(!(View(me).flow.phase == 5 && View(me).flow.tribunal.myVote == -2), "le clic sur une carte envoie le vote");
-                        }
+                        // En partie locale les robots votent dès que je vote : les déplacements se vérifient à l'écran seulement.
+                        Screen.DebugVotePreview = true;
+                        // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
+                        for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                        AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        yield return Click(Screen.DebugVoteCards[keys[0]]);
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Check(Screen.DebugBallotOn == keys[0], "clic sur une carte : le bulletin plié s'y pose");
+                        yield return Click(Screen.DebugVoteCards[keys[1]]);
+                        yield return new WaitForSecondsRealtime(0.15f);
+                        Check(Screen.DebugBallotOn == keys[1], "un autre clic déplace le bulletin");
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                        yield return Shot("../indices/unity_tribunal_vote.png");
+                        MusicHeard("le tribunal");
+                        yield return GuideOverlay("tribunal", "tribunal");
+                        yield return Click(Screen.DebugBlankSlot);
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Check(Screen.DebugBallotOn == -1, "la fente prend la fiche blanche");
+                        yield return Shot("../indices/unity_tribunal_fiche_blanche.png");
+                        Screen.DebugVotePreview = false;
+                        yield return Click(Screen.DebugVoteCards[keys[0]]);
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Check(!(View(me).flow.phase == 5 && View(me).flow.tribunal.myVote == -2), "le clic sur une carte envoie le vote");
                     }
                 }
-                else Debug.Log("[CLIC] (pas de dépositions rencontrées)");
+                else Debug.Log("[CLIC] (pas de tribunal rencontré)");
                 // L'écran de fin de partie, une fois la partie finie (après le tribunal s'il y en a eu un)
                 if (_c.AdvanceUntil(me, v => v.over))
                 {
@@ -1203,12 +1101,169 @@ namespace Deck.UI
         }
 
         // ------------------------------------------------------------------ lot V : la grande carte (refonte du 8 décembre)
-        // Le plateau de l'étage (5 x 5 cases, 7 x 7 au dernier), l'élection du Chef, la boule de voyance, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
+        // Le plateau de l'étage (7 x 7 cases, 6 x 7 au 2e, 6 x 5 au dernier), l'élection du Chef, la boule de voyance, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
 
         /// <summary>
         /// Lot H : un héros au membre robot (enlevé par l'ovni) et un héros au bras donné (Le Bras droit), forcés sur deux sièges, au premier
         /// combat ; puis les mains de départ du Hibou et du Serpent (Coup d'Aile, Coup de Croc), et une carte de l'ovni glissée dans un deck.
         /// </summary>
+        /// <summary>
+        /// Lot PO (fil « Polir le jeu », 20 décembre) : le clavier en combat (1 à 0 prend une carte, une carte qui vise attend la cible,
+        /// E finit le tour, étiquette « E » sur le bouton) et l'encre de la blessure (taches sous 60 % de vie, jamais devant les cartes).
+        /// Captures ArtDirection/polir/unity_*.png.
+        /// </summary>
+        private IEnumerator LotPolir(int me)
+        {
+            const string dir = "../polir/";
+            _c.NewGame(41);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ok = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count >= 3 && !v.endedTurn, 4000);
+            Check(ok, "lot PO : un combat arrive, avec au moins trois cartes en main");
+            if (!ok) yield break;
+            _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+            Screen.SimulatedPointer = null;
+            SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(3);   // la souris loin de la main
+            bool keysWere = CombatScreen.KeysOn;
+            CombatScreen.KeysOn = true;
+
+            // 1) l'encre de la blessure : rien au-dessus de 60 %, puis trois stades
+            CombatScreen.DebugWoundForce = -1f; yield return new WaitForSecondsRealtime(1.2f);
+            Debug.Log("[CLIC] lot PO : vie lue " + CombatScreen.DebugWoundRatio.ToString("0.00") + ", encre " + CombatScreen.DebugWoundAlpha.ToString("0.00"));
+            if (CombatScreen.DebugWoundRatio >= 0.6f) Check(CombatScreen.DebugWoundAlpha < 0.01f, "lot PO : au-dessus de 60 % de vie, pas d'encre (" + CombatScreen.DebugWoundAlpha.ToString("0.00") + ")");
+            float last = -1f;
+            foreach (float f in new[] { 0.5f, 0.25f, 0.05f })
+            {
+                CombatScreen.DebugWoundForce = f; yield return new WaitForSecondsRealtime(2.0f);
+                float a = CombatScreen.DebugWoundAlpha;
+                Check(a > 0.01f && a >= last - 0.01f, "lot PO : l'encre de la blessure monte quand la vie baisse (vie " + f.ToString("0.00") + ", encre " + a.ToString("0.00") + ")");
+                last = a;
+                yield return Shot(dir + "unity_encre_blessure_" + Mathf.RoundToInt(f * 100f).ToString("00") + ".png");
+            }
+            CombatScreen.DebugWoundForce = -1f; yield return new WaitForSecondsRealtime(1.5f);
+
+            // 2) le clavier : une touche par place, jusqu'à une carte qui part seule et une carte qui vise
+            int hand0 = View(me).hand.Count;
+            bool played = false, aimed = false;
+            for (int slot = 0; slot < Mathf.Min(hand0, 9) && !(played && aimed); slot++)
+            {
+                Key k = (Key)((int)UnityEngine.InputSystem.Key.Digit1 + slot);
+                int before = View(me).hand.Count;
+                Screen.DebugLastKey = "";
+                yield return Key(k); yield return new WaitForSecondsRealtime(0.4f);
+                string got = Screen.DebugLastKey;
+                Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " → « " + got + " » (visée en cours : " + Screen.DebugAimingCard + ", appui souris en l'air avant : " + Screen.DebugPressBefore + ", maintenant : " + Screen.DebugPressing + ", visée posée par : " + Screen.DebugAimWho + ", image " + Time.frameCount + ", cartes retenues " + Screen.DebugPlaysHeld + ")");
+                if (got.EndsWith("vise") && !aimed)
+                {
+                    aimed = true;
+                    SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
+                    yield return Shot(dir + "unity_clavier_vise.png");
+                    yield return Key(k); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLastKey.EndsWith("visée annulée") && View(me).hand.Count == before, "lot PO : une carte qui vise attend sa cible, la même touche la repose (« " + Screen.DebugLastKey + " »)");
+                }
+                else if (got.EndsWith("vise"))
+                {
+                    yield return Key(k); yield return new WaitForSecondsRealtime(0.3f);   // déjà vue : on la repose
+                    Debug.Log("[CLIC] lot PO : touche " + (slot + 1) + " encore → « " + Screen.DebugLastKey + " » (visée en cours : " + Screen.DebugAimingCard + ")");
+                }
+                else if (got.EndsWith("jouée") && !played)
+                {
+                    Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle();
+                    played = View(me).hand.Count < before;
+                    Check(!Screen.DebugAimingCard, "lot PO : après une carte jouée au clavier, aucune autre carte ne se met en visée (appui souris en l'air : " + Screen.DebugPressing + ")");
+                    Check(played, "lot PO : une touche joue une carte sans cible (« " + got + " », main " + before + " → " + View(me).hand.Count + ")");
+                    slot = -1;   // la main a changé : on repart de la gauche
+                }
+                else if (got.EndsWith("jouée")) { Settle(); yield return new WaitForSecondsRealtime(1.0f); slot = -1; }
+            }
+            Check(played, "lot PO : au moins une carte sans cible a été jouée au clavier");
+            Debug.Log("[CLIC] lot PO : carte qui vise trouvée : " + aimed);
+
+            // 3) E : FIN DU TOUR, et l'étiquette sur le bouton
+            yield return new WaitForSecondsRealtime(0.6f);
+            SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
+            yield return Shot(dir + "unity_clavier_bouton_e.png");
+            // revue12 : E n'a rien lu, une carte était encore en visée (flèche sur la capture) ; on le dit, on annule au clic droit, puis E
+            // (fil Polir, f79c415 : E repose d'abord la carte visée, puis finit le tour)
+            Debug.Log("[CLIC] lot PO : avant E, visée en cours : " + Screen.DebugAimingCard);
+            Screen.DebugLastKey = "";
+            int calls0 = Screen.DebugEndTurnCalls, round0 = View(me).round;
+            yield return Key(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(0.5f); Settle();
+            // revue16 : les robots finissent aussitôt, les anges jouent et un nouveau tour commence : « endedTurn » est déjà retombé
+            bool ended = View(me).endedTurn || View(me).round != round0 || View(me).phase != "Combat" || View(me).over;
+            Check(Screen.DebugLastKey == "E : fin du tour" && Screen.DebugEndTurnCalls == calls0 + 1 && ended,
+                "lot PO : E finit le tour, une seule fois (« " + Screen.DebugLastKey + " », appels " + (Screen.DebugEndTurnCalls - calls0) + ", tour " + round0 + " → " + View(me).round + ")");
+            CombatScreen.KeysOn = keysWere;
+            yield return new WaitForSecondsRealtime(1.0f);
+        }
+
+        /// <summary>
+        /// Lot PG, les Pages du Livre (fil des déblocages, 20 décembre) : les six lieux des événements des pages (laverie et phalene en votes
+        /// « heros », les quatre autres en votes « objets »), avec les douze pages ouvertes ; la Collection, pages fermées puis ouvertes ;
+        /// l'écran « Une page du Livre s'ouvre » sur la feuille de fin pour une page de cartes, de reliques et d'événements.
+        /// Captures ArtDirection/scenes/unity_<id>.png et ArtDirection/pages/unity_*.png.
+        /// </summary>
+        private static readonly string[] PageEventIds = { "laverie", "photomaton", "atlantide", "phalene", "cercle", "page_blanche" };
+
+        private IEnumerator LotPages(int me)
+        {
+            const string dir = "../pages/";
+            bool full = _c.fullGame;
+            // 1) les six lieux, toutes les pages ouvertes
+            ArcanaAuthority.PagesOverride = 12; Profile.DebugSetPages(12);
+            yield return LotLieux(me, PageEventIds, "photomaton");   // revue18 : la Laverie se vote sur les joueurs, pas de réponse à cliquer
+            Check(_c.Authority.Game.Run.Pages == 12, "lot PG : la partie d'essai a ses 12 pages ouvertes (" + _c.Authority.Game.Run.Pages + ")");
+
+            // 2) la Collection : un joueur sans page voit les cartes et reliques des pages fermées ; avec les 12, plus rien de fermé
+            Profile.DebugSetPages(0);
+            Screen.OpenCollection(2); yield return new WaitForSecondsRealtime(0.8f);
+            int lockedCards = Screen.DebugCollectionLocked;
+            Check(lockedCards == 3, "lot PG : Collection, onglet Crapaud, sans page : ses 3 cartes de page sont fermées (" + lockedCards + ")");
+            Screen.DebugCollectionWheel(99999f); yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot(dir + "unity_collection_crapaud_fermees.png");
+            Screen.OpenCollection(7); yield return new WaitForSecondsRealtime(0.8f);
+            Check(Screen.DebugCollectionLocked == 9, "lot PG : Collection, reliques, sans page : 9 reliques de page fermées (" + Screen.DebugCollectionLocked + ")");
+            Screen.DebugCollectionWheel(99999f); yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot(dir + "unity_collection_reliques_fermees.png");
+            Profile.DebugSetPages(12);
+            Screen.OpenCollection(2); yield return new WaitForSecondsRealtime(0.8f);
+            Check(Screen.DebugCollectionLocked == 0, "lot PG : Collection, avec les 12 pages : plus rien de fermé (" + Screen.DebugCollectionLocked + ")");
+            Screen.CloseCollection(); yield return new WaitForSecondsRealtime(0.3f);
+
+            // 3) l'écran de la page gagnée, sur la feuille de fin d'une partie courte
+            ArcanaAuthority.PagesOverride = 0; Profile.DebugSetPages(0);
+            _c.fullGame = false;
+            _c.NewGame(5);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ended = _c.AdvanceUntil(me, v => v.over, 30000);
+            Check(ended, "lot PG : une partie courte arrive à la feuille de fin");
+            if (ended)
+            {
+                var o = View(me).flow.over;
+                Debug.Log("[CLIC] lot PG : fin de partie, page gagnée par ce siège : " + o.pageWon + ", pages de la partie : " + o.pagesOpen + ", pages du joueur : " + Profile.Pages);
+                foreach (var (n, items) in new[] { (1, 3), (2, 3), (4, 2) })   // une page de chaque sorte : cartes, reliques, événements
+                {
+                    _c.SelectSeat(me); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    Screen.DebugSkipEndIntro(); Screen.DebugCloseUnlock();
+                    Screen.DebugShowPage(n);
+                    yield return new WaitForSecondsRealtime(1.6f);
+                    Check(Screen.DebugPageOpen && Screen.DebugPageShown == n && Screen.DebugPageItems == items,
+                        "lot PG : écran « Une page du Livre s'ouvre », page " + n + " « " + Screen.DebugPageTitle + " » (" + Screen.DebugPageItems + " choses posées, " + items + " attendues)");
+                    yield return Move(new Vector2(960f, 1060f));
+                    yield return Shot(dir + "unity_page_" + n + ".png");
+                    Vector2 cont = Screen.DebugTargetStage("page:continuer");
+                    Check(cont.x > -900f, "lot PG : bouton CONTINUER de la page à l'écran (" + cont + ")");
+                    yield return Click(cont);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Check(!Screen.DebugPageOpen, "lot PG : CONTINUER referme la page " + n);
+                }
+                yield return Shot(dir + "unity_fin_apres_page.png");
+            }
+            Profile.DebugSetPages(12); ArcanaAuthority.PagesOverride = 0;
+            _c.fullGame = full;
+            _c.SelectSeat(me);
+        }
+
         private IEnumerator LotHeros(int me)
         {
             _c.NewGame(41);
@@ -1278,7 +1333,7 @@ namespace Deck.UI
             Check(shown, "lot I : un combat avec au moins deux anges");
             if (!shown) { _c.botsForOtherSeats = bots; _c.fullGame = full; yield break; }
             var c = View(me).flow.combat;
-            int want = c.foes.Where(f => f.alive).Sum(f => Mathf.Min(3, f.intents.Count));
+            int want = c.foes.Where(f => f.alive).Sum(f => f.intents.Count);
             Check(want > 0 && Screen.DebugIntentTips == want, "chaque intention a sa zone de survol (" + Screen.DebugIntentTips + " pour " + want + " intentions)");
             Check(Screen.DebugIntentNoHelp == 0 && c.foes.Where(f => f.alive).SelectMany(f => f.intents).All(i => i.title.Length > 0 && i.help.Length > 20),
                 "chaque intention a un titre et une phrase écrits par les règles (sans phrase : " + Screen.DebugIntentNoHelp + ")");
@@ -1549,6 +1604,8 @@ namespace Deck.UI
             Debug.Log("[CLIC] lot E : avant l'événement, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase));
             // le Bagage refuse les événements : on avance d'abord jusqu'à une phase hors Bagage et hors combat
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            // et derrière elle, le message des cartes qui changent (Loïc, 22 décembre : « il faut que ça montre absolument les cartes »)
+            Screen.DebugDismissNotice(); CombatScreen.UpgradesForce = true; yield return null; yield return null;
             _c.Authority.Game.ForceEvent("enlevement");
             Debug.Log("[CLIC] lot E : après ForceEvent, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase));
             bool taken = _c.AdvanceUntil(me, v => v.hasFlow && v.flow != null && v.flow.seats.Any(s => s.robotLimb >= 0), 600);
@@ -1557,6 +1614,22 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(1.2f);
             Check(Screen.DebugAbductions > n1, "la scène part d'elle-même après le vote de l'Enlèvement (" + (Screen.DebugAbductions - n1) + " scène)");
             yield return new WaitForSecondsRealtime(5.5f);
+            // le compte rendu d'abord ; une fois lu, le message s'ouvre tout seul, et « suite » passe au suivant
+            for (int page = 0; page < 8; page++)
+            {
+                for (float w = 0f; Screen.DebugUpgradeTitle == "" && w < 4f; w += 0.2f)
+                {
+                    Screen.DebugCloseMemory();
+                    if (Screen.DebugNoticeOpen && Screen.DebugUpgradeTitle == "") Screen.DebugReadNotice();
+                    yield return new WaitForSecondsRealtime(0.2f);
+                }
+                if (Screen.DebugUpgradeTitle == "") { Check(page > 0, "après l'Enlèvement, le message des cartes s'ouvre tout seul (" + page + " messages lus, " + View(me).flow.upgrades.Count + " attendus)"); break; }
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugUpgradeTitle == "L'Enlèvement" && Screen.DebugChanges > 0, "message « " + Screen.DebugUpgradeTitle + " » : " + Screen.DebugChanges + " cartes montrées");
+                yield return Shot("../avis/unity_avis_enlevement_" + (page + 1) + ".png");
+                Screen.DebugReadNotice(); yield return new WaitForSecondsRealtime(0.2f);
+            }
+            CombatScreen.UpgradesForce = false; Screen.DebugDismissNotice();
             Settle();
         }
 
@@ -1586,6 +1659,16 @@ namespace Deck.UI
             int other = _c.Authority.Players.First(p => p != me);
             _c.SelectSeat(other); _c.SelectSeat(me);
             Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+            // le grand message du début (coupé d'habitude pendant les essais) : il cache les portes, un vrai clic le referme, et il ne revient pas
+            CombatScreen.SilenceForce = true;
+            _c.SelectSeat(other); _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.5f);
+            Check(Screen.DebugSilencePopup, "le message « COUPEZ VOS MICROS » ouvre l'événement");
+            yield return Shot("../backrooms/unity_backrooms_micros.png");
+            yield return Click(Screen.DebugTargetStage("silence:ok")); yield return new WaitForSecondsRealtime(0.5f);
+            _c.SelectSeat(other); _c.SelectSeat(me); Settle();
+            Check(!Screen.DebugSilencePopup, "« MON MICRO EST COUPÉ » referme le message, et il ne revient pas");
+            CombatScreen.SilenceForce = false; Settle();
+            Check(Screen.DebugShout == "COUPEZ VOS MICROS", "la consigne reste en rouge au-dessus de la règle (« " + Screen.DebugShout + " »)");
             var e = View(me).flow.evt;
             Check(e != null && e.id == "backrooms" && e.doors && e.options.Count == 3, "Les Backrooms : l'événement est ouvert, avec ses trois portes (« " + (e != null ? e.id : "?") + " », " + (e != null ? e.options.Count : 0) + " portes)");
             Check(Screen.DebugSilenceRibbon, "le ruban « MICROS COUPÉS » est à l'écran");
@@ -1641,7 +1724,7 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Lot FO, la Fête foraine du Diable (demandes de Loïc du 19 décembre : cinq mini-jeux à la première personne, « quand on est le chien, on voit
+        /// Lot FO, la Fête foraine du Diable (demandes de Loïc du 19 décembre, puis le 20 : vingt stands, 4 tirés au sort à chaque fête ; mini-jeux à la première personne, « quand on est le chien, on voit
         /// les pattes du chien ») : l'allée, la fiche d'un stand, les cinq jeux lancés au clic (une capture de chacun, vue par le héros du siège),
         /// le Train fantôme et le Palais des Glaces joués pour de vrai au clic, les trois autres finis par l'essai, les médailles, la Bouche, la sortie.
         /// Sur demande seulement (-deck-click-lots FO). Captures ArtDirection/foire/unity_foire_*.png.
@@ -1649,7 +1732,8 @@ namespace Deck.UI
         private static readonly string[] FoireSons =
         {
             "foire_entree", "foire_cloche", "foire_tic", "foire_partez", "foire_tir", "foire_touche", "foire_paupiere", "foire_or", "foire_medaille", "foire_rate", "foire_dent", "foire_gros_lot",
-            "foire_anneau", "foire_brule", "foire_sort", "foire_taupe_sort", "foire_tape", "foire_taupe", "foire_bois", "foire_juste", "foire_faux", "foire_bouh", "foire_miroir"
+            "foire_anneau", "foire_brule", "foire_sort", "foire_taupe_sort", "foire_tape", "foire_taupe", "foire_bois", "foire_juste", "foire_faux", "foire_bouh", "foire_miroir",
+            "foire_plouf", "foire_ferraille", "foire_lancer", "foire_gobelet", "foire_roue_clic", "foire_cloche_force", "foire_bouton", "foire_souffle", "foire_pop", "foire_verre", "foire_vent", "foire_carte", "foire_pince", "foire_glisse"
         };
 
         private IEnumerator LotFoire(int me)
@@ -1662,11 +1746,17 @@ namespace Deck.UI
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             var game = _c.Authority.Game; var run = game.Run;
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            // la fête tire 4 stands sur 20 : l'essai fixe les portes (0 tir, 1 train, 2 glaces, 3 queue) ; les quinze autres jeux sont vus à la fin
+            int[] fixedFo = game.Fair.Fixed; game.Fair.Fixed = new[] { 0, 3, 4, 1 };
             game.ForceFair();
             foreach (var l in run.Party) l.Gold = 200;
             int other = _c.Authority.Players.First(p => p != me);
             _c.SelectSeat(other); _c.SelectSeat(me);
             Settle(); yield return new WaitForSecondsRealtime(2.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+            // d'abord les quinze autres stands, quatre par fête relancée (lancés au clic, vus, un coup joué, finis par l'essai)
+            yield return FoireLesQuinze(me, other, game);
+            game.Fair.Fixed = new[] { 0, 3, 4, 1 }; game.ForceFair();
+            Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
             string[] heroes = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
             var art = new List<string> { "foire_bocal", "foire_viseur", "foire_balle", "foire_pif", "foire_pif_rouge", "foire_segment", "foire_pointe", "foire_diablotin", "foire_diablotin_ko", "foire_taupe", "foire_taupe_ko",
                 "foire_trou_devant", "foire_arche", "foire_cadre", "foire_fissure", "foire_dent", "foire_anneau_diable", "foire_oeil_ferme", "foire_oeil_ouvert", "foire_oeil_or", "foire_oeil_creve", "case_foire" };
@@ -1674,13 +1764,15 @@ namespace Deck.UI
             for (int i = 0; i < 8; i++) art.Add("foire_spectre_" + i);
             for (int i = 0; i < 4; i++) art.Add("foire_medaille_" + i);
             var missingArt = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            foreach (string d in new[] { "foire_allee", "foire_tir", "foire_queue", "foire_tape", "foire_train", "foire_glaces" }) if (Resources.Load<Texture2D>("Decors/" + d) == null) missingArt.Add("Decors/" + d);
+            foreach (string id in Deck.Rules.Flow.FairRules.Ids) { if (Resources.Load<Texture2D>("Decors/foire_" + id) == null) missingArt.Add("Decors/foire_" + id); if (Resources.Load<Sprite>("Ui/foire_porte_" + id) == null) missingArt.Add("foire_porte_" + id); }
+            if (Resources.Load<Texture2D>("Decors/foire_allee") == null) missingArt.Add("Decors/foire_allee");
+            missingArt.AddRange(Foire2Art.Concat(heroes.Select(h => "foire_escargot_" + h)).Where(n => Resources.Load<Sprite>("Ui/" + n) == null));
             Check(missingArt.Count == 0, "les dessins de la fête foraine se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
             var missingSfx = FoireSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
             if (Resources.Load<AudioClip>("Audio/Musique/foire") == null) missingSfx.Add("Musique/foire");
-            Check(missingSfx.Count == 0, "les 23 bruits et la valse de la fête foraine se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
+            Check(missingSfx.Count == 0, "les " + FoireSons.Length + " bruits et la valse de la fête foraine se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
             var f0 = View(me).flow;
-            Check(f0.phase == (int)Deck.Rules.Flow.FlowPhase.Fair && f0.fair.on && f0.fair.names.Length == 5 && f0.fair.teeth == 0, "la fête foraine est ouverte : 5 stands, 0 dent (phase " + f0.phase + ")");
+            Check(f0.phase == (int)Deck.Rules.Flow.FlowPhase.Fair && f0.fair.on && f0.fair.names.Length == 4 && f0.fair.ids.Length == 4 && f0.fair.ids[1] == "train" && f0.fair.teeth == 0, "la fête foraine est ouverte : 4 portes (" + string.Join(", ", f0.fair.ids) + "), 0 dent (phase " + f0.phase + ")");
             yield return Shot("../foire/unity_foire_allee.png");
             // la fiche d'un stand, puis JOUER
             yield return Click(Screen.DebugFairStand(0)); yield return new WaitForSecondsRealtime(0.4f);
@@ -1695,29 +1787,26 @@ namespace Deck.UI
             yield return Shot("../foire/unity_foire_tir_coup.png");
             yield return FoireFinish(me, 0, 70, 2, "le Tir aux Yeux à 70 points : l'argent, 2 dents");
             yield return Shot("../foire/unity_foire_resultat.png");
-            // la Queue du Diable et Tape-Diablotins : lancés au clic, vus, finis par l'essai
-            yield return FoireStart(me, 1); yield return new WaitForSecondsRealtime(4.5f); yield return Shot("../foire/unity_foire_queue.png");
-            yield return FoireFinish(me, 1, 90, 3, "la Queue du Diable à 90 points : l'or, 3 dents");
-            yield return FoireStart(me, 2); yield return new WaitForSecondsRealtime(5.5f); yield return Shot("../foire/unity_foire_tape.png");
-            yield return Click(new Vector2(960f, 500f)); yield return new WaitForSecondsRealtime(0.1f); yield return Shot("../foire/unity_foire_tape_coup.png");
-            yield return FoireFinish(me, 2, 20, 0, "Tape-Diablotins à 20 points : raté, 0 dent");
+            // la Queue du Diable : lancée au clic, vue, finie par l'essai
+            yield return FoireStart(me, 3); yield return new WaitForSecondsRealtime(4.5f); yield return Shot("../foire/unity_foire_queue.png");
+            yield return FoireFinish(me, 3, 90, 3, "la Queue du Diable à 90 points : l'or, 3 dents");
             // le Train fantôme, joué pour de vrai : on regarde passer les cinq spectres, puis trois bonnes réponses au clic
-            yield return FoireStart(me, 3); yield return new WaitForSecondsRealtime(6.5f); yield return Shot("../foire/unity_foire_train.png");
+            yield return FoireStart(me, 1); yield return new WaitForSecondsRealtime(6.5f); yield return Shot("../foire/unity_foire_train.png");
             for (float w = 0f; Screen.DebugTrainGood < 0 && w < 16f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
             Check(Screen.DebugTrainGood >= 0, "après les cinq spectres, le Diable interroge");
             yield return Shot("../foire/unity_foire_train_question.png");
             for (int q = 0; q < 3 && Screen.DebugTrainGood >= 0; q++) { yield return Click(Screen.DebugTrainCard(Screen.DebugTrainGood)); yield return new WaitForSecondsRealtime(0.5f); }
             yield return new WaitForSecondsRealtime(0.6f);
             var ft = View(me).flow.fair;
-            Check(ft.playing < 0 && ft.medals[3] == 3 && ft.scores[3] == 100, "trois bonnes réponses au clic : 100 points, l'or (médaille " + ft.medals[3] + ", score " + ft.scores[3] + ")");
+            Check(ft.playing < 0 && ft.medals[1] == 3 && ft.scores[1] == 100, "trois bonnes réponses au clic : 100 points, l'or (médaille " + ft.medals[1] + ", score " + ft.scores[1] + ")");
             // le Palais des Glaces, joué pour de vrai : l'imposteur cliqué cinq fois
-            yield return FoireStart(me, 4); yield return new WaitForSecondsRealtime(3.4f);
+            yield return FoireStart(me, 2); yield return new WaitForSecondsRealtime(3.4f);
             SendMouse(new Vector2(1500f, 300f), false, false); yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../foire/unity_foire_glaces.png");
-            for (int k = 0; k < 5 && View(me).flow.fair.playing == 4; k++) { yield return Click(Screen.DebugGlaceMirror(Screen.DebugGlaceImpostor)); yield return new WaitForSecondsRealtime(1.0f); }
+            for (int k = 0; k < 5 && View(me).flow.fair.playing == 2; k++) { yield return Click(Screen.DebugGlaceMirror(Screen.DebugGlaceImpostor)); yield return new WaitForSecondsRealtime(1.0f); }
             yield return new WaitForSecondsRealtime(0.6f);
             var fg = View(me).flow.fair;
-            Check(fg.playing < 0 && fg.medals[4] == 3 && fg.scores[4] == 100, "l'imposteur trouvé cinq fois au clic : 100 points, l'or (médaille " + fg.medals[4] + ", score " + fg.scores[4] + ")");
-            Check(fg.teeth == 11, "2 + 3 + 0 + 3 + 3 = 11 dents (" + fg.teeth + ")");
+            Check(fg.playing < 0 && fg.medals[2] == 3 && fg.scores[2] == 100, "l'imposteur trouvé cinq fois au clic : 100 points, l'or (médaille " + fg.medals[2] + ", score " + fg.scores[2] + ")");
+            Check(fg.teeth == 11, "2 + 3 + 3 + 3 = 11 dents (" + fg.teeth + ")");
             // la Bouche : une dent contre des pièces
             int gold0 = View(me).flow.gold;
             yield return Click(Screen.DebugFairBouche); yield return new WaitForSecondsRealtime(0.4f);
@@ -1737,7 +1826,7 @@ namespace Deck.UI
             // la sortie
             yield return Click(Screen.DebugFairExit); yield return new WaitForSecondsRealtime(0.5f);
             Check(View(me).flow.fair.ready, "SORTIE : j'attends les autres");
-            // le Champion du festival : les autres sortent sans jouer ; le plus haut total (moi : 380) choisit entre les pièces et l'anneau
+            // le Champion du festival : les autres sortent sans jouer ; le plus haut total (moi : 360) choisit entre les pièces et l'anneau
             bool fairBots = Deck.Rules.Flow.FlowBot.FairBots; Deck.Rules.Flow.FlowBot.FairBots = false;
             _c.AdvanceUntil(me, v => v.hasFlow && (v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Fair || v.flow.fair.stage == 1), 400);
             Deck.Rules.Flow.FlowBot.FairBots = fairBots;
@@ -1753,6 +1842,25 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2.6f); Settle(); yield return new WaitForSecondsRealtime(0.4f);
             Check(game.Phase != Deck.Rules.Flow.FlowPhase.Fair && game.RingHolder == me && game.FairPacts == 1 && View(me).flow.gold >= goldC && View(me).flow.gold < goldC + 250,
                 "l'anneau est à mon doigt, pas de 250 pièces, la fête est finie (porteur " + game.RingHolder + ", phase " + game.Phase + ")");
+            // le résultat de la fête, en vignettes (Loïc, 21 décembre : « tout collé, tout serré… rends ça beau ») ; puis les autres avis du même genre
+            var endFair = View(me).flow.notice;
+            Check(endFair.title == "La Fête foraine" && endFair.tiles.Count == 3, "le résultat de la fête a trois vignettes : le champion, son prix, le Gros Lot (" + endFair.tiles.Count + ")");
+            yield return AvisEnVignettes(endFair, "unity_avis_foire.png");
+            foreach (var kv in AvisEssais(me, other)) yield return AvisEnVignettes(kv.Value, kv.Key);
+            // les cartes améliorées d'office : une colonne par joueur (la nuée), puis deux cartes chacun (le Bras droit)
+            var mine = View(me).flow.deck.Where(c => c.upgradable).ToList();
+            if (mine.Count > 0)
+            {
+                Deck.Rules.Flow.DeckChangeV Ch(int player, int k, bool gone = false) => new Deck.Rules.Flow.DeckChangeV { player = player, gone = gone, card = mine[k % mine.Count] };
+                var cloud = new Deck.Rules.Flow.NoticeV { id = 1, title = "La nuée", sub = "Personne à combattre : chacun trie son jeu.", changes = new List<Deck.Rules.Flow.DeckChangeV> { Ch(0, 0), Ch(1, 6), Ch(2, 1, true), Ch(3, 7) } };
+                var arm = new Deck.Rules.Flow.NoticeV { id = 1, title = "Le Bras droit", sub = "Le Rat donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.", changes = Enumerable.Range(0, 8).Select(k => Ch(k / 2, k * 3)).ToList() };
+                foreach (var kv in new Dictionary<string, Deck.Rules.Flow.NoticeV> { { "unity_avis_nuee.png", cloud }, { "unity_avis_bras.png", arm } })
+                {
+                    Screen.DebugShowNotice(kv.Value); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugChanges == kv.Value.changes.Count, "avis « " + kv.Value.title + " » : " + Screen.DebugChanges + " cartes améliorées ou laissées, montrées en entier");
+                    yield return Shot("../avis/" + kv.Key);
+                }
+            }
             Screen.DebugDismissNotice();
             // sur la grande carte : le bouton ALLUMER, puis un seul clic de direction fait partir la table
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && v.flow.grid.canRing, 4000);
@@ -1766,13 +1874,109 @@ namespace Deck.UI
             int steps0 = game.Grid.TotalSteps, dir0 = View(me).flow.grid.dirs[0];
             Check(!game.Apply(Deck.Rules.Flow.FlowIntent.Of(other, Deck.Rules.Flow.IntentKind.MapMove, dir0)) && game.Apply(Deck.Rules.Flow.FlowIntent.Of(me, Deck.Rules.Flow.IntentKind.MapMove, dir0))
                 && game.Grid.TotalSteps == steps0 + 1 && game.RingLeft == 4, "le voisin ne vote plus ; ma seule direction fait partir la table, il reste 4 routes (" + game.RingLeft + ")");
-            _c.botsForOtherSeats = botsFo; Deck.Authority.ArcanaAuthority.GrandMapMode = grandFo;
+            _c.botsForOtherSeats = botsFo; Deck.Authority.ArcanaAuthority.GrandMapMode = grandFo; game.Fair.Fixed = fixedFo;
+        }
+
+        /// <summary>Un avis montré et photographié (../avis/) : ses vignettes sont là, et leur écriture reste lisible.</summary>
+        private IEnumerator AvisEnVignettes(Deck.Rules.Flow.NoticeV n, string file)
+        {
+            Screen.DebugShowNotice(n); yield return new WaitForSecondsRealtime(0.4f);
+            Check(n.HasCard || (Screen.DebugTiles == n.tiles.Count && Screen.DebugTileText >= 16f), "avis « " + n.title + " » : " + Screen.DebugTiles + " vignettes, écriture " + Screen.DebugTileText.ToString("0"));
+            yield return Shot("../avis/" + file);
+        }
+
+        /// <summary>Un exemple de chaque avis en vignettes, avec les textes les plus longs vus en partie.</summary>
+        private static Dictionary<string, Deck.Rules.Flow.NoticeV> AvisEssais(int me, int other)
+        {
+            Deck.Rules.Flow.TileV T(string kind, string id, int player, string tag, string big, string text) => new Deck.Rules.Flow.TileV { kind = kind, id = id, player = player, tag = tag, big = big, text = text };
+            Deck.Rules.Flow.NoticeV N(string title, params Deck.Rules.Flow.TileV[] tiles) => new Deck.Rules.Flow.NoticeV { id = 1, title = title, tiles = tiles.ToList() };
+            return new Dictionary<string, Deck.Rules.Flow.NoticeV>
+            {
+                { "unity_avis_revelation.png", N("La Révélation",
+                    T("heros", "", other, "Délivré", "Le Crapaud", "Il revient avec son jeu du premier jour."),
+                    T("relique", "diable_par_la_queue", -1, "Pour chaque vainqueur", "Le Diable par la Queue", "+1 énergie à chaque tour."),
+                    T("image", "oeil_perdu", -1, "Melchisédech", "Un œil en moins", "Il n'aura pas L'Œil qui réveille au combat final."),
+                    T("image", "oeil_pret", -1, "Mais…", "Il est encore là", "Melchisédech est entré dans l'un de vous."),
+                    T("image", "fiche_mention", -1, "La Taupe", "Fiches brûlées", "Elles parlaient de l'ancien possédé.")) },
+                { "unity_avis_porte.png", N("Derrière la Porte",
+                    T("carte", "atout_braise", 0, "Le Rat", "La Braise", "7 dégâts à TOUS les anges, puis elle passe à l'allié choisi. Chacun peut la jouer une fois par tour. En fin de tour, celui qui la tient perd 7 PV."),
+                    T("carte", "bouc", 1, "Le Crapaud", "Le Bouc émissaire", "L'allié choisi gagne 14 Armure. Ce tour, il encaisse tous les coups des anges à la place de toute la table."),
+                    T("carte", "signal", 2, "Le Hibou", "Le Signal", "Pose sur un ange 4 de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue."),
+                    T("carte", "bouc", 3, "Le Serpent", "Le Bouc émissaire", "L'allié choisi gagne 14 Armure.")) },
+                { "unity_avis_backrooms.png", N("Les Backrooms",
+                    T("image", "porte_neon", -1, "La porte au néon", "Le Rat et Le Crapaud", "Ils se retrouvent et boivent : 10 PV chacun."),
+                    T("image", "porte_entrouverte", -1, "La porte entrouverte", "Le Hibou", "Perdu tout seul : « Déjà-vu » pendant 3 combats."),
+                    T("image", "porte_sortie", -1, "La porte SORTIE", "Le Serpent", "Perdu tout seul : « Déjà-vu » pendant 3 combats.")) },
+                { "unity_avis_tresor.png", N("Le trésor", Enumerable.Range(0, 8).Select(i => T("relique", "diable_par_la_queue", i % 4, "Le Crapaud", "La Vertèbre de Secours", "Au début de ton tour, si tu es à la moitié de tes PV ou moins, gagne 6 Armure.")).ToArray()) },
+                { "unity_avis_conclave.png", new Deck.Rules.Flow.NoticeV { id = 1, title = "Le Conclave", votes = new List<int> { 3, 3, -1, 1 }, focus = 3, stamp = "CHEF", verdict = "Fumée blanche : Le Serpent remplace Le Hibou." } },
+                { "unity_avis_lignes.png", new Deck.Rules.Flow.NoticeV { id = 1, title = "Le Tronc", lines = new List<string> { "Dans le tronc : 6 pains (il en fallait 6).", "Le pain est partagé : chacun récupère 12 PV.",
+                    "Les plus généreux : Le Crapaud, Le Hibou, Le Serpent. Un bon pour la Taupe.", "Chacun a vu la patte de son voisin de gauche. À lui de dire ce qu'il a vu." } } },
+            };
+        }
+
+        private static readonly string[] Foire2Art =
+        {
+            "foire_ame", "foire_ame_or", "foire_main_eau", "foire_hamecon", "foire_canne", "foire_tete", "foire_boule", "foire_gobelet", "foire_dent_or", "foire_main_diable",
+            "foire_roue", "foire_roue_fleche", "foire_palet", "foire_aiguille", "foire_bouton", "foire_bouton_on", "foire_bougie", "foire_flamme", "foire_souffle", "foire_escargot_diable",
+            "foire_ballon_0", "foire_ballon_1", "foire_ballon_2", "foire_ballon_3", "foire_ballon_or", "foire_flechette", "foire_plateau", "foire_verre", "foire_main_ange",
+            "foire_carte_dos", "foire_carte_0", "foire_carte_1", "foire_carte_2", "foire_carte_3", "foire_carte_4", "foire_carte_5", "foire_erreurs_a", "foire_erreurs_b", "foire_rond",
+            "foire_cerceau", "foire_pince_ouverte", "foire_pince_fermee", "foire_lot_0", "foire_lot_1", "foire_lot_2", "foire_lot_3", "foire_lot_4"
+        };
+
+        /// <summary>
+        /// Les quinze stands ajoutés le 20 décembre (Loïc : « une vingtaine, et à chaque fois 4 tirés au sort ») : quatre fêtes relancées, quatre portes
+        /// chacune ; chaque jeu est lancé au clic (l'écran choisit le bon jeu d'après l'id de la porte), vu à travers les yeux du héros, joué d'un vrai
+        /// coup de souris (un clic, ou un appui tenu pour le Lancer de Cornes), puis fini par l'essai avec un score qui donne une médaille connue.
+        /// Captures ../foire/unity_foire_<id>.png et unity_foire_<id>_coup.png ; l'allée de chaque fête : unity_foire_allee_<n>.png.
+        /// </summary>
+        private IEnumerator FoireLesQuinze(int me, int other, Deck.Rules.Flow.ArcanaGame game)
+        {
+            string[] ids = Deck.Rules.Flow.FairRules.Ids;
+            var news = Enumerable.Range(5, ids.Length - 5).ToList();
+            var coup = new Dictionary<string, Vector2>
+            {
+                { "peche", new Vector2(900f, 760f) }, { "chamboule", new Vector2(960f, 450f) }, { "bonneteau", new Vector2(960f, 660f) }, { "roue", new Vector2(960f, 540f) },
+                { "marteau", new Vector2(960f, 540f) }, { "ascenseur", new Vector2(960f, 580f) }, { "bougies", new Vector2(900f, 330f) }, { "escargots", new Vector2(960f, 540f) },
+                { "ballons", new Vector2(960f, 500f) }, { "plateau", new Vector2(1300f, 540f) }, { "grandhuit", new Vector2(300f, 540f) }, { "cartes", new Vector2(600f, 290f) },
+                { "erreurs", new Vector2(1440f, 320f) }, { "cornes", new Vector2(960f, 600f) }, { "pince", new Vector2(1100f, 540f) }
+            };
+            int[] scores = { 20, 45, 70, 95 }, medals = { 0, 1, 2, 3 };
+            for (int g = 0; g * 4 < news.Count; g++)
+            {
+                var four = news.Skip(g * 4).Take(4).ToList();
+                while (four.Count < 4) four.Add(four.Count == 3 ? 0 : 2);   // la dernière fête complète avec des stands déjà vus
+                game.Fair.Fixed = four.ToArray(); game.ForceFair();
+                int seat = g % 2 == 0 ? me : other;   // deux héros différents : leurs pattes, leur museau, leur coiffe
+                _c.SelectSeat(seat); Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                var a0 = View(seat).flow.fair;
+                Check(a0.ids.Length == 4 && Enumerable.Range(0, 4).All(i => a0.ids[i] == ids[four[i]]), "fête " + (g + 1) + " : les portes " + string.Join(", ", a0.ids));
+                yield return Shot("../foire/unity_foire_allee_" + (g + 1) + ".png");
+                for (int slot = 0; slot < 4; slot++)
+                {
+                    string id = ids[four[slot]];
+                    if (four[slot] < 5) continue;
+                    yield return FoireStart(seat, slot);
+                    Check(Screen.DebugFairId == id, "la porte " + slot + " lance « " + id + " » (écran : " + Screen.DebugFairId + ")");
+                    yield return new WaitForSecondsRealtime(3.6f); yield return Shot("../foire/unity_foire_" + id + ".png");
+                    Vector2 at = coup[id];
+                    if (id == "cornes") { SendMouse(at, true, false); yield return new WaitForSecondsRealtime(0.5f); SendMouse(at, false, false); yield return new WaitForSecondsRealtime(0.35f); }
+                    else if (id == "plateau" || id == "grandhuit") { SendMouse(at, false, false); yield return new WaitForSecondsRealtime(1.2f); }
+                    else { yield return Click(at); yield return new WaitForSecondsRealtime(id == "chamboule" || id == "ballons" ? 0.4f : 0.25f); }
+                    yield return Shot("../foire/unity_foire_" + id + "_coup.png");
+                    Check(View(seat).flow.fair.playing == slot, "« " + id + " » tient après un coup de souris (le jeu continue)");
+                    yield return FoireFinish(seat, slot, scores[slot], medals[slot], "« " + id + " » fini à " + scores[slot] + " points");
+                }
+            }
+            _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.4f);
         }
 
         private IEnumerator FoireStart(int seat, int stand)
         {
+            string under = HitsAt(Screen.DebugFairStand(stand));   // en cas d'échec, le journal dit ce qui a pris le clic et quelle souris Unity écoutait
             yield return Click(Screen.DebugFairStand(stand)); yield return new WaitForSecondsRealtime(0.3f);
+            int pick = Screen.DebugFairPick;
             yield return Click(Screen.DebugFairPlay); yield return new WaitForSecondsRealtime(0.4f);
+            if (View(seat).flow.fair.playing != stand) Debug.Log("[CLIC] foire, stand " + stand + " : sous la porte " + under + " ; fiche ouverte " + pick + " ; focus " + Application.isFocused);
             Check(View(seat).flow.fair.playing == stand && Screen.DebugFairGame == stand, "le stand " + stand + " se lance au clic (hôte " + View(seat).flow.fair.playing + ", écran " + Screen.DebugFairGame + ")");
         }
 
@@ -2110,6 +2314,12 @@ namespace Deck.UI
                     int want = spec.objets.Count(o => o.option >= 0 && e.options.Any(x => x.index == o.option));
                     Check(want >= 2 && Screen.DebugSceneObjets == want, "« " + e.title + " » : ses " + want + " réponses sont des choses à cliquer dans le lieu (" + Screen.DebugSceneObjets + " à l'écran)");
                     Check(spec.objets.Where(o => o.option >= 0).All(o => Screen.DebugTargetStage("event:" + o.option).x > 0f), "« " + e.title + " » : chaque réponse est bien à l'écran");
+                    // les choix à mi-hauteur, dans la moitié vide du décor, l'un sous l'autre (Loïc, 22 et 23 décembre) ; la chose reste dans le lieu, à gauche
+                    var mids = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("event:" + o.option)).ToList();
+                    bool apart = true; for (int k = 1; k < mids.Count; k++) if (mids[k].y - mids[k - 1].y < 120f) apart = false;
+                    Check(mids.Count > 0 && apart && mids.All(m => Mathf.Abs(m.x - spec.colonne) < 5f && m.y > 250f && m.y < 850f), "« " + e.title + " » : les choix sont l'un sous l'autre, à mi-hauteur (" + string.Join(" ", mids) + ")");
+                    var things = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("chose:" + o.option)).ToList();
+                    Check(things.All(m => m.x > 0f && m.x < spec.colonne - 290f), "« " + e.title + " » : ses choses se voient dans le décor, hors de la colonne (" + string.Join(" ", things) + ")");
                 }
                 else Check(!Screen.DebugBackroomsRoom, "« " + e.title + " » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne");
                 if (spec.layout != "objets") yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant : la capture attend qu'elles soient posées
@@ -2281,35 +2491,35 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Lot D, sous la porte : vu du possédé, après deux combats, il glisse une piste sous la porte d'un joueur ; le joueur la trouve
-        /// après le combat suivant (« Combat n° k · sous ta porte »).
+        /// Lot D, la fausse piste : vu du possédé, il choisit un joueur ; à la fin du combat suivant, la Taupe la remet à ce joueur, devant tous, à la
+        /// place de la vraie.
         /// </summary>
         private IEnumerator LotPorte(int me)
         {
             _c.NewGame(17);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             int ps = _c.Authority.Players.FirstOrDefault(p => View(p).hasFlow && View(p).flow.possessed);
-            bool ok = _c.AdvanceUntil(ps, v => v.hasFlow && v.flow.plantsLeft > 0 && v.flow.plantOptions.Count > 0 && v.phase != "Combat" && !v.over, 8000);
-            if (!ok) { Check(false, "lot A : le possédé a une piste à glisser (pistes " + (View(ps).hasFlow ? View(ps).flow.plantsLeft : -1) + ", fin " + _c.Over + ")"); yield break; }
+            bool bots = Deck.Rules.Flow.FlowBot.BotsPlant; Deck.Rules.Flow.FlowBot.BotsPlant = false;   // sinon le robot choisit avant le clic
+            bool ok = _c.AdvanceUntil(ps, v => v.hasFlow && v.flow.plantsLeft > 0 && v.phase != "Combat" && !v.over, 8000);
+            Deck.Rules.Flow.FlowBot.BotsPlant = bots;
+            if (!ok) { Check(false, "lot D : le possédé a une fausse piste à donner (reste " + (View(ps).hasFlow ? View(ps).flow.plantsLeft : -1) + ", fin " + _c.Over + ")"); yield break; }
             _c.SelectSeat(ps);
             Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
-            int left0 = View(ps).flow.plantsLeft;
             Screen.DebugOpenPlant(); yield return new WaitForSecondsRealtime(0.4f);
-            Check(Screen.DebugPlantRows > 0, "le possédé ouvre « glisser une piste » (" + Screen.DebugPlantRows + " phrases, dont " + Screen.DebugPlantLies + " qui mentent)");
-            yield return Click(Screen.DebugTargetStage("plant:opt0")); yield return new WaitForSecondsRealtime(0.4f);
-            yield return Shot("../indices/unity_glisser_piste.png");
+            Check(Screen.DebugPlantRows == 3, "lot D : le possédé ouvre « une fausse piste » (" + Screen.DebugPlantRows + " joueurs)");
+            yield return Shot("../indices/unity_fausse_piste.png");
             int to = _c.Authority.Players.First(p => p != ps);
             yield return Click(Screen.DebugTargetStage("plant:to" + to)); yield return new WaitForSecondsRealtime(0.6f);
-            Check(View(ps).flow.plantsLeft == left0 - 1, "la piste part sous la porte (il en restait " + left0 + ", il en reste " + View(ps).flow.plantsLeft + ")");
-            int slipped0 = View(to).flow.fiches.Count(x => x.slipped);
-            ok = _c.AdvanceUntil(to, v => v.hasFlow && v.flow.fiches.Count(x => x.slipped) > slipped0 && v.phase != "Combat", 8000);
-            Check(ok, "le joueur la trouve après le combat suivant (" + View(to).flow.fiches.Count(x => x.slipped) + " fiche(s) sous sa porte)");
+            Check(View(ps).flow.plantTarget == to && View(ps).flow.plantsLeft == 1, "lot D : la fausse piste attend la fin du combat (pour le siège " + View(ps).flow.plantTarget + ")");
+            int reports0 = View(to).flow.reports.Count;
+            ok = _c.AdvanceUntil(to, v => v.hasFlow && v.flow.reports.Count > reports0 && v.phase != "Combat", 8000);
+            Check(ok && _c.LogOf(ps).Any(l => l.key == "piste_echangee") && View(to).flow.fiches.Any(x => x.kind == 3 && !x.slipped), "lot D : après le combat, la Taupe la remet au joueur choisi");
             if (ok)
             {
                 _c.SelectSeat(to);
                 Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.6f);
-                yield return Shot("../indices/unity_sous_la_porte.png");
+                yield return Shot("../indices/unity_fausse_piste_recue.png");
                 // le tableau d'enquête avec une piste cliquée (sa colonne soulignée) : la grande partie de robots finit souvent avant la Veillée, depuis que la vie est rare
                 if (Screen.DebugFocusFirstPiste()) { yield return new WaitForSecondsRealtime(0.5f); Check(Screen.DebugBoardOpen && Screen.DebugBoardFocus >= 0, "lot A : un clic sur une piste ouvre son procès-verbal, la colonne soulignée"); yield return Shot("../indices/unity_tableau_enquete.png"); }
                 else Debug.Log("[CLIC] lot D : aucune piste à cliquer dans le carnet");
@@ -2433,7 +2643,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Lot P : quatre paquets au choix (relique « Œil de verre ») : les colonnes se resserrent (1800 / 4 = 450) et tiennent dans l'écran,
-        /// avec la bande basse de Salem ; puis un souvenir seul (après un événement), avec sa bande basse au-dessus du Troc.
+        /// avec la bande basse de Salem ; puis un souvenir seul (après un événement), avec sa bande basse ; plus de bouton « À LA PLACE DE » (Troc retiré le 22 décembre).
         /// </summary>
         private IEnumerator LotPaquets(int me)
         {
@@ -2488,7 +2698,7 @@ namespace Deck.UI
                     yield return Move(new Vector2(960f, 1060f));
                     yield return new WaitForSecondsRealtime(2.5f);
                     Settle(); Screen.DebugCloseMemory(); yield return null;
-                    Debug.Log("[CLIC] lot P : souvenir seul (Archives), Troc à l'écran : " + Screen.DebugSwapShown);
+                    Check(OnScreen("À LA PLACE DE").Count == 0, "lot P : un souvenir seul s'ajoute au deck, rien ne propose de remplacer une carte");
                     yield return Shot("../salem/unity_souvenir_seul.png");
                     yield return GuideOverlay("souvenir", "souvenir");
                 }
@@ -2870,6 +3080,17 @@ namespace Deck.UI
             _c.NewGame(31);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             _c.SelectSeat(me);
+            // 0 a. le tout premier avis (22 décembre) : les pistes de la Taupe peuvent être fausses
+            {
+                bool moleNote = _c.AdvanceUntil(me, v => v.hasFlow && ((v.flow.phase == Info && v.flow.grid.title == Deck.Rules.Flow.ArcanaGame.MoleTitle) || v.flow.phase == Elec), 400);
+                Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                for (float w = 0f; Screen.DebugGridStepOpen && w < 6f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                bool seen = moleNote && View(me).flow.phase == Info;
+                Check(seen && Screen.DebugMoleInfoRows == 3 && Screen.DebugMoleInfoSize >= 16f,
+                    "au tout début, l'avis « Les pistes de la Taupe » en trois lignes lisibles (" + Screen.DebugMoleInfoRows + " lignes, texte " + Screen.DebugMoleInfoSize.ToString("0") + " px)");
+                if (seen) yield return Shot("../grande-carte/unity_pistes_de_la_taupe_avis.png");
+            }
             // 0. l'avis « Le Chef de l'étage » (Chef par étage, 13 décembre au soir), lu par toute la table avant la toute première élection
             {
                 bool chiefNote = _c.AdvanceUntil(me, v => v.hasFlow && ((v.flow.phase == Info && v.flow.grid.title == "Le Chef de l'étage") || v.flow.phase == Elec), 400);
@@ -2915,6 +3136,7 @@ namespace Deck.UI
                         var lg = View(gentil).flow.grid;
                         int hidden = lg.cases.Count(c => c.kind == 0);
                         Check(Screen.DebugGridMotifs == hidden && hidden > 0, "au départ, chez un joueur loyal, le motif de l'étage est posé sur chaque case face cachée (" + Screen.DebugGridMotifs + " motifs, " + hidden + " cases face cachée sur " + (lg.n * lg.n) + ")");
+                        Check(Screen.DebugGridAwake == "+" + lg.awake + " %" && Screen.DebugTopAwake == "ÉVEIL +" + lg.awake + " %", "la jauge de l'Éveil des anges est posée au-dessus de la carte et dans la barre du haut (« " + Screen.DebugGridAwake + " », « " + Screen.DebugTopAwake + " », " + lg.totalSteps + " pas)");
                     }
                     yield return Shot("../grande-carte/unity_election_loyal.png");
                     _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.8f);
@@ -3135,6 +3357,17 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.55f);
                 yield return Shot("../grande-carte/unity_pas_2.png", false);   // arrivé, les cases retournées, la ligne du bas
                 Check(replay && Screen.DebugGridSteps == stepsShown + 1 && Screen.DebugGridStepLine.Length > 0, "le pas se montre : « " + Screen.DebugGridStepLine + " », " + Screen.DebugGridStepFlips + " cases retournées");
+                {
+                    // l'Éveil des anges (Loïc, 20 décembre) : il monte à chaque pas, la jauge et la barre du haut l'écrivent
+                    // (lu une fois la scène du pas refermée : pendant qu'elle rejoue, la carte dessous peut encore être celle d'avant le pas)
+                    for (float w = 0f; Screen.DebugGridStepOpen && w < 3f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                    Settle(); yield return new WaitForSecondsRealtime(0.4f);
+                    var gw = View(me).flow.grid;
+                    // un pas qui mène à un combat ouvre le combat : la carte n'est pas redessinée, seule la barre du haut compte alors
+                    bool mapShown = View(me).phase != "Combat" && View(me).flow.phase == Move;
+                    Check(gw.totalSteps >= 1 && gw.awake > 0 && (!mapShown || Screen.DebugGridAwake == "+" + gw.awake + " %") && Screen.DebugTopAwake == "ÉVEIL +" + gw.awake + " %",
+                        "l'Éveil des anges se voit : « " + Screen.DebugGridAwake + " » sur la carte, « " + Screen.DebugTopAwake + " » en haut, après " + gw.totalSteps + " pas (vie " + gw.angelHp + " %, coups " + gw.angelDamage + " %)");
+                }
                 // la souris sur une case de la carte dessous, pendant la scène : aucune bulle ne passe sous la feuille
                 if (Screen.DebugGridStepOpen || Screen.DebugGridStepReplay())
                 {
@@ -3156,8 +3389,7 @@ namespace Deck.UI
             {
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.4f); // la possession tombe parfois sur ce pas : son écran passait devant le lieu
-                // 19 décembre : un robot montrait une fiche à ce moment, son billet couvrait CONTINUER et prenait le clic
-                Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 yield return Shot("../grande-carte/unity_lieu_a_lire.png");
                 if (!trailChecked) { trailChecked = true; Check(Screen.DebugGridTrail >= 1, "après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (" + Screen.DebugGridTrail + ")"); }
                 if (Screen.DebugChristInfo)
@@ -3169,7 +3401,6 @@ namespace Deck.UI
                 // avec les films (-deck-films), un film ou une cinématique pouvait encore couvrir le lieu : le clic tombait dessus (13 décembre)
                 if (FilmPlayer.Playing || _c.Ui.CinematicPlaying) { yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f); }
                 string infoTitle = View(me).flow.grid.title;
-                Screen.DebugCloseShare();
                 yield return Click(Screen.DebugTargetStage("grid:ack"));
                 yield return new WaitForSecondsRealtime(0.4f);
                 // un autre lieu peut s'ouvrir juste derrière (6e passage du 14 déc. : « La Carte au trésor », puis « La Porte de l'étage ») : il compte comme refermé
@@ -3286,7 +3517,7 @@ namespace Deck.UI
                 // et la carte d'un loyal montre le compte en rouge au-dessus du feutre.
                 if (paths >= 1)
                 {
-                    Check(Screen.DebugOmenRest.Contains("pour toute la partie") || Screen.DebugOmenRest.Contains("dernier"), "sous « Quelque chose d'horrible », le compte des sabotages qui restent (« " + Screen.DebugOmenRest + " »)");
+                    Check(Screen.DebugOmenRest.Contains("ne lui en reste que") || Screen.DebugOmenRest.Contains("dernier"), "sous « Quelque chose d'horrible », le compte des sabotages qui restent (« " + Screen.DebugOmenRest + " »)");
                     int sl = View(loyal).hasFlow ? View(loyal).flow.grid.sabLeft : -1;
                     if (View(loyal).hasFlow && View(loyal).flow.phase == Move)
                     {
@@ -3338,7 +3569,7 @@ namespace Deck.UI
                 _c.SelectSeat(me);
             }
             else Debug.Log("[CLIC] lot V : pas de phase de marche pour le possédé (fin " + _c.Over + ", phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ")");
-            // 7. l'étage suivant, puis le dernier étage (deux fois plus petit depuis le 12 décembre : 6 sur 6) : des parties de robots jusqu'à y arriver
+            // 7. l'étage suivant, puis le dernier étage (réduits le 22 décembre : 6 colonnes sur 7 lignes, puis 6 sur 5) : des parties de robots jusqu'à y arriver
             {
                 bool second = false, final = false;
                 for (int seed = 31; seed < 43 && !(second && final); seed++)
@@ -3365,6 +3596,13 @@ namespace Deck.UI
                         Check(Screen.DebugGridFloorScenes >= scenes + 1 || Screen.DebugPassageFilms > films, "en arrivant au deuxième étage, sa pancarte passe devant, ou le film du passage (« " + Screen.DebugGridFloorLine + " », film « " + Screen.DebugPassageFilm + " »)");
                         if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_2_pancarte.png", false);
                         Check(Screen.DebugGridFloorNow == 2 && View(me).flow.grid.strokes.Count == 0, "l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : " + Screen.DebugGridFloorNow + ")");
+                        // le plateau qui n'est plus carré : 6 colonnes, 7 lignes, et la case de la table est bien sous le point que donne le plateau
+                        {
+                            var g2 = View(me).flow.grid; int r2 = CombatScreen.GridRows(g2);
+                            Check(g2.n == 6 && r2 == 7 && Screen.DebugGridCases == 42, "le deuxième étage a une colonne de moins : carte de " + g2.n + " x " + r2 + ", " + Screen.DebugGridCases + " cases dessinées");
+                            Vector2 left = Screen.DebugGridPoint(0f, 0f), right = Screen.DebugGridPoint(g2.n, r2);
+                            Check(Mathf.Abs((left.x + right.x) * 0.5f - (80f + CombatScreen.DebugGridSide * 0.5f)) < 1f, "le plateau du deuxième étage est centré dans sa page (de x " + left.x.ToString("0") + " à x " + right.x.ToString("0") + ")");
+                        }
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_2.png");
                     }
@@ -3376,12 +3614,12 @@ namespace Deck.UI
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                         float w0 = Time.realtimeSinceStartup;
                         while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 4f) yield return null;
-                        int ln = View(me).flow.grid.n;
+                        int ln = View(me).flow.grid.n, lr = CombatScreen.GridRows(View(me).flow.grid);
                         if (View(me).flow.grid.tribunalEveryFloor)
                             Check(!Screen.DebugGridStatus.Contains("tribunal"), "au dernier étage, plus de tribunal annoncé : derrière la Porte, Melchisédech (« " + Screen.DebugGridStatus + " »)");
-                        Check(ln == 6 && Screen.DebugGridCases == 36 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est deux fois plus petit : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
-                        // taille paire : la table part de l'une des 4 cases du milieu, et sa case est bien dessinée sur le plateau
-                        { var gv = View(me).flow.grid; int sx = gv.trail.Count > 0 ? gv.trail[0] % ln : -1, sy = gv.trail.Count > 0 ? gv.trail[0] / ln : -1; Check(sx >= 2 && sx <= 3 && sy >= 2 && sy <= 3, "le dernier étage part du milieu de la carte (case " + sx + ", " + sy + ")"); }
+                        Check(ln == 6 && lr == 5 && Screen.DebugGridCases == 30 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est le plus petit : carte de " + ln + " x " + lr + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
+                        // la table part du milieu (l'une des deux cases du milieu de la ligne du milieu), et sa case est bien dessinée sur le plateau
+                        { var gv = View(me).flow.grid; int sx = gv.trail.Count > 0 ? gv.trail[0] % ln : -1, sy = gv.trail.Count > 0 ? gv.trail[0] / ln : -1; Check(sx >= 2 && sx <= 3 && sy == 2, "le dernier étage part du milieu de la carte (case " + sx + ", " + sy + ")"); }
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_final.png");
                         Screen.DebugMap(true);
@@ -3614,7 +3852,9 @@ namespace Deck.UI
         {
             card = "";
             var cv = View(seat).flow?.combat;
-            var atk = cv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0);
+            // revue12 : « Venin de Nichée » sans familier invoque une Couleuvre au lieu de frapper : une carte qui écrit « dégâts » d'abord
+            var atk = cv?.hand.Where(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0)
+                .OrderByDescending(c => (c.text ?? "").Contains("dégât")).FirstOrDefault();
             var foe = cv?.foes.FirstOrDefault(f => f.alive);
             if (atk == null || foe == null) return false;
             card = atk.id;
@@ -3690,7 +3930,7 @@ namespace Deck.UI
                 game.Duel.Rogue.Fioles.Clear(); foreach (string id in new[] { "vinaigre", "eau_benite", "encens_liquide" }) game.Duel.Rogue.Fioles.Add(cat.Fioles[id]);
 
                 // ---- 1. la table : un héros loyal contre le révélé
-                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 Check(!View(loyal).flow.combat.announcing && View(loyal).flow.combat.duel, "lot FR : le duel a commencé, c'est le tour de la table (graine " + seed + ", possédé " + poss + ", héros loyal " + loyal + ")");
                 SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 // la colonne de gauche dit la vie de la carte du révélé, pas sa vie d'avant le duel (retour de Loïc du 19 décembre)
@@ -3703,7 +3943,11 @@ namespace Deck.UI
                 // ---- 2. le révélé : la table finit son tour, il joue
                 foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.SubmitAs(PlayerIntent.Of(p, IntentKind.EndTurn));
                 for (float w = 0f; View(poss).flow.combat.announcing && w < 6f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
-                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(2.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                // la ligne « possession » du début de partie, lue la première fois que l'écran passe sur ce siège, relance la cinématique
+                // et la carte « Le sort est tombé sur toi » (revue 10 : le clic sur le Vinaigre tombait dessus) : on la passe et on accepte
+                for (float w = 0f; _c.Ui.CinematicPlaying && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                AcceptRole(poss); yield return new WaitForSecondsRealtime(0.3f);
                 Check(!View(poss).flow.combat.announcing, "lot FR : c'est le tour du révélé");
                 SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 Rect rack = Screen.DebugRackRect(), cap = Screen.DebugDuelCapRect();
@@ -4040,7 +4284,7 @@ namespace Deck.UI
             var hu = game.Combat.Hero(View(loyal).flow.combat.myHero);
             if (hu == null) { Check(false, "lot FR : le héros loyal est au combat final"); _c.fullGame = full; yield break; }
             hu.Fioles.Clear(); foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" }) hu.Fioles.Add(cat.Fioles[id]);
-            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
             var cb = View(loyal).flow.combat;
             Check(game.Final && !cb.announcing && cb.foes.Any(x => x.alive), "lot FR : combat final, c'est le tour de la table face à " + string.Join(", ", cb.foes.Where(x => x.alive).Select(x => x.name + " (" + x.id + ")")));
             SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
@@ -4053,6 +4297,7 @@ namespace Deck.UI
         /// <summary>Lot FR : le siège affiché clique sa fiole « id » puis sa cible (le premier ennemi, ou lui-même), pour de vrai.</summary>
         private IEnumerator FioleInDuel(int seat, string id, string who, string shot)
         {
+            AcceptRole(seat);
             var cb = View(seat).flow.combat;
             var mine = cb.heroes.Where(h => h.player == seat).SelectMany(h => h.fioles).ToList();
             var fv = mine.FirstOrDefault(q => q.id == id);
@@ -4081,7 +4326,7 @@ namespace Deck.UI
             Check(gone && !Screen.DebugFioleAiming, "lot FR : " + who + " utilise « " + fv.name + " »" + (fv.aim == 1 ? " sur son adversaire" : fv.aim == 2 ? " sur lui-même" : "") + " (partie " + gone + effect + ")");
             if (id == "vinaigre" && fv.aim == 1 && after.foes.Any(x => x.id == tgt))
                 Check(after.foes.First(x => x.id == tgt).hp < hp0 || after.foes.First(x => x.id == tgt).armor > 0, "lot FR : le Vinaigre de " + who + " fait mal à sa cible (" + hp0 + " → " + after.foes.First(x => x.id == tgt).hp + ")");
-            Screen.DebugCloseShare(); Screen.DebugDismissNotice();
+            Screen.DebugDismissNotice();
             yield return new WaitForSecondsRealtime(0.8f);
         }
 
@@ -4258,7 +4503,7 @@ namespace Deck.UI
                 if (pill.x > -900f)
                 {
                     yield return Move(pill); yield return new WaitForSecondsRealtime(0.7f);
-                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastTitle == "Le Diable par la Queue" && Screen.DebugTipLastText.Contains("Ne se gagne que d'une façon"),
+                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastTitle == "Le Diable par la Queue" && Screen.DebugTipLastText.Contains("ne se gagne que d'une façon"),
                         "lot TR : la bulle de la pastille dit l'effet et la seule façon de la gagner (« " + Screen.DebugTipLastText + " »)");
                     yield return Shot(dir + "unity_trophee_4_pastille.png");
                     SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
@@ -4298,9 +4543,11 @@ namespace Deck.UI
                 // 6) la Collection : les reliques des coffres en grille, le trophée à part tout en bas, avec la façon de le gagner
                 Screen.OpenCollection(7);
                 yield return new WaitForSecondsRealtime(0.8f);
-                Check(Screen.CollectionOpen && Screen.DebugCollectionTrophies == 1 && Screen.DebugCollectionCards == 33,
-                    "lot TR : Collection, onglet des reliques : 32 en grille et le trophée à part (" + Screen.DebugCollectionCards + " en tout, " + Screen.DebugCollectionTrophies + " trophée)");
-                Check(Screen.DebugCollectionTrophyHow.Contains("Ne se gagne que d'une façon"), "lot TR : la Collection dit comment on le gagne (« " + Screen.DebugCollectionTrophyHow + " »)");
+                // les reliques des Pages du Livre (20 décembre) sont dans la grille aussi, fermées tant que la page ne l'est pas
+                int relicsAll = Deck.Rules.Flow.ArcanaGame.CodexOf().relics.Count;
+                Check(Screen.CollectionOpen && Screen.DebugCollectionTrophies == 1 && Screen.DebugCollectionCards == relicsAll,
+                    "lot TR : Collection, onglet des reliques : " + (relicsAll - 1) + " en grille et le trophée à part (" + Screen.DebugCollectionCards + " en tout, " + Screen.DebugCollectionTrophies + " trophée)");
+                Check(Screen.DebugCollectionTrophyHow.Contains("ne se gagne que d'une façon"), "lot TR : la Collection dit comment on le gagne (« " + Screen.DebugCollectionTrophyHow + " »)");
                 yield return Shot(dir + "unity_collection_reliques_haut.png");
                 Screen.DebugCollectionWheel(99999f);
                 yield return new WaitForSecondsRealtime(0.4f);
@@ -4333,7 +4580,7 @@ namespace Deck.UI
             foreach (int s in new[] { 3, 5, 11, 13, 21, 29, 34, 42, 7, 9, 17, 19 })
             {
                 _c.NewGame(s);
-                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1 && v.flow.tribunal.myVote == -2)) { seed = s; break; }
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2)) { seed = s; break; }
             }
             Debug.Log("[CLIC] lot A : graine " + seed + " (la première qui arrive au vote du tribunal)");
             if (seed < 0) { Check(false, "lot A : une partie arrive au vote du tribunal"); yield break; }
@@ -4348,7 +4595,7 @@ namespace Deck.UI
                 if (pass > 0)
                 {
                     _c.NewGame(guilty ? seeds[pass] : seed);
-                    if (!_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1 && v.flow.tribunal.myVote == -2)) { Debug.Log("[CLIC] lot A : la graine " + (guilty ? seeds[pass] : seed) + " n'arrive pas au tribunal"); continue; }
+                    if (!_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2)) { Debug.Log("[CLIC] lot A : la graine " + (guilty ? seeds[pass] : seed) + " n'arrive pas au tribunal"); continue; }
                 }
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                 for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
@@ -4880,6 +5127,12 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(1.2f);
                 Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 yield return new WaitForSecondsRealtime(1.5f);
+                // revue27 : les anges abattus des combats sautés finissaient de tomber sur la capture (cartes empilées) : on attend qu'ils soient partis
+                for (float t = 0f; t < 6f && Screen.DebugDyingCount > 0; t += 0.25f) { Settle(); yield return new WaitForSecondsRealtime(0.25f); }
+                Settle(); yield return new WaitForSecondsRealtime(0.4f);
+                int aliveFoes = View(me).flow.combat.foes.Count(f => f.alive);
+                Debug.Log("[CLIC] lot T : cartes d'anges à l'écran " + Screen.DebugAngelsOnScreen + ", anges vivants " + aliveFoes + ", chutes en cours " + Screen.DebugDyingCount);
+                Check(Screen.DebugAngelsOnScreen == aliveFoes, "lot T : autant de cartes d'anges à l'écran que d'anges vivants (" + Screen.DebugAngelsOnScreen + " pour " + aliveFoes + ")");
                 shown = true;
                 break;
             }
@@ -4974,8 +5227,11 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2.5f);
             if (LocalGameController.BotsAfterMe && mine != null && foeV != null)
                 Check(LocalGameController.DebugPacedSteps == 0 && LocalGameController.DebugBotsWaited, "en combat, les robots attendent que j'aie fini mon tour (" + LocalGameController.DebugPacedSteps + " geste(s) pendant mon tour)");
+            // retour de Loïc du 23 décembre (« latence sur les dommages ») : ma carte touche 0,2 s après le clic au plus
+            if (mine != null && foeV != null) Check(Screen.DebugLastHeroLead >= 0f && Screen.DebugLastHeroLead <= 0.21f, "ma carte touche presque au clic (" + Screen.DebugLastHeroLead.ToString("0.00") + " s)");
             Screen.DebugLastAllyStart = -1f; Screen.DebugFirstAngelStart = -1f;
             Screen.DebugClearFoeSlots();
+            int blockSteps0 = Screen.DebugBlockSteps;
             int myUnit = View(me).myUnitId;
             int hpBefore = Screen.DebugHpState(myUnit).shown;
             if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
@@ -5009,6 +5265,7 @@ namespace Deck.UI
                 float tw = Time.realtimeSinceStartup;
                 while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 12f) yield return null;
                 var end = Screen.DebugHpState(myUnit);
+                Debug.Log("[CLIC] lot S : pas d'Armure montrés pendant le tour : " + (Screen.DebugBlockSteps - blockSteps0) + " (dernier : " + Screen.DebugLastBlockStep + ")");
                 if (real >= 0) Check(end.shown == real, "après les coups, la vie montrée est la vraie (" + end.shown + " / " + real + ", dernier pas : " + Screen.DebugLastHpStep + ")");
                 // Retour de Loïc du 12 décembre (« trop rapide, illisible, les attaques se superposent ») : un ennemi à la fois, une petite
                 // pause entre deux, et jamais deux planches de coup l'une sur l'autre (deux ennemis, ou deux coups sur la même carte).
@@ -5064,8 +5321,6 @@ namespace Deck.UI
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
             Screen.DebugDismissNotice();
-            // le billet d'une fiche montrée par un robot passe devant Salem dans le jeu (la bulle attend) : on le range avant de poser la bulle de force
-            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
             yield return null;
             RectTransform b = Screen.DebugGuideShow(key, withOff);
             Check(b != null, "Salem : la bulle « " + key + " » se pose sur cet écran");
@@ -5428,13 +5683,30 @@ namespace Deck.UI
                             for (float w = 0f; (Screen.DebugAbductionOpen || FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 12f; w += 0.2f) { Settle(); yield return new WaitForSecondsRealtime(0.2f); }
                             yield return new WaitForSecondsRealtime(1.2f);
                             Check(Screen.DebugGrownFaces > 0, "une carte qui a grossi en main écrit son chiffre du moment en vert (« " + gc.textBase + " » devenu « " + gc.text + " », " + Screen.DebugGrownFaces + " face(s))");
-                            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             // la carte se lit quand on la survole : on la lève pour la capture (le chiffre vert est dans son texte)
                             int gi = pv.flow.combat.hand.IndexOf(gc);
-                            Screen.DebugHover(gi); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseShare();
+                            Screen.DebugHover(gi); yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot(LotODir + "unity_carte_grossie.png");
                             Screen.DebugHover(-1);
                             _grownShot = true;
+                        }
+                        // Loïc, 23 décembre : le chiffre change aussi sur la carte (vert s'il monte, rouge s'il baisse). Tenue au-dessus d'un ange
+                        // qui porte des Entailles, ou dont la règle change le coup, la carte écrit ce qu'elle fera à cet ange.
+                        if (!_aimedShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => c.playable && c.aimed.Count > 0))
+                        {
+                            int ai = pv.flow.combat.hand.FindIndex(c => c.playable && c.aimed.Count > 0);
+                            var ac = pv.flow.combat.hand[ai];
+                            Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            yield return new WaitForSecondsRealtime(1.5f);
+                            if (Screen.DebugAim(ai, Screen.DebugUnitCenter(ac.aimed[0].target)))
+                            {
+                                yield return new WaitForSecondsRealtime(0.8f);
+                                Check(Screen.DebugAimedText == ac.aimed[0].text, "la carte qui vise un ange écrit ce qu'elle lui fera (« " + ac.text + " » devient « " + ac.aimed[0].text + " », lu « " + Screen.DebugAimedText + " »)");
+                                yield return Shot(LotODir + "unity_carte_visee.png");
+                                _aimedShot = true;
+                            }
+                            Screen.DebugCancelAim(); Screen.DebugHover(-1);
                         }
                         if (!shadowShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.shadowText)))
                         {
@@ -5445,6 +5717,9 @@ namespace Deck.UI
                             // entoure la carte du Hibou tant qu'il est en Ombre
                             Check(!string.IsNullOrEmpty(sc.shadowFull) && Screen.DebugShadowFaces > 0 && sc.shadowFull.Contains("dégâts à"),
                                 "une carte du Hibou en Ombre : son texte est réécrit à sa place (« " + sc.text + " » devient « " + sc.shadowFull + " »)");
+                            // Loïc, 22 décembre : une carte qui fait des dégâts « à un ange » en Ombre laisse choisir l'ange, plus un héros
+                            Check(pv.flow.combat.hand.Where(c => (c.shadowText ?? "").Contains("à un ange")).All(c => c.aim == 1),
+                                "en Ombre, chaque carte qui frappe « un ange » demande de viser un ange");
                             bool inShadow = pv.flow.combat.heroes.Any(h => h.id == pv.flow.combat.myHero && h.shadow);
                             if (inShadow)
                             {
@@ -5452,14 +5727,13 @@ namespace Deck.UI
                                 Check(Screen.DebugShadowHalos >= 1, "le Hibou en Ombre : un halo d'ombre autour de sa carte (" + Screen.DebugShadowHalos + " halo, volutes à " + Screen.DebugShadowHaloAlpha.ToString("0.00") + ")");
                                 Check(Screen.DebugShadowBorders >= 1, "le Hibou en Ombre : le bord de sa carte rongé d'encre (" + Screen.DebugShadowBorders + " bord)");
                                 // 18 décembre : un robot montrait une fiche au même moment, son billet couvrait le Hibou sur les deux captures
-                                Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                                Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                                 SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
                                 yield return Shot(LotODir + "unity_halo_ombre.png");
                             }
-                            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
-                            Screen.DebugCloseShare();
                             yield return Shot(LotODir + "unity_texte_ombre.png");
                             Screen.DebugHover(-1);
                             shadowShot = true;
@@ -5673,7 +5947,7 @@ namespace Deck.UI
         /// ArtDirection/beau/&lt;dossier&gt;/. Le dossier se choisit avec « -deck-beau-dossier apres » (« avant » sans l'argument ; un chemin
         /// complet est pris tel quel) : le même lot, relancé après les retouches, donne les images « après » sous les mêmes noms.
         /// Les parties se jouent comme « JOUER » dans le vrai jeu (grande carte, partie complète), sauf l'enquête (épreuve, Veillée,
-        /// dépositions, tribunal), prise sur l'ancienne carte comme dans le test complet. Chaque partie du lot est à part : si l'une
+        /// tribunal), prise sur l'ancienne carte comme dans le test complet. Chaque partie du lot est à part : si l'une
         /// casse, les autres passent quand même. Le titre, le choix du héros et la table en ligne ne sont pas dans cette scène : ils
         /// viennent de « -deck-title-shots » (voir Tools/beau-captures.sh, qui lance les deux et range tout au même endroit).
         /// </summary>
@@ -5773,7 +6047,6 @@ namespace Deck.UI
             BeauAccept();
             if (!keepNotice) Screen.DebugDismissNotice();
             Screen.DebugCloseMemory();
-            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare(); // un billet « … te montre une fiche » ne reste pas sur la capture
             yield return null;
         }
 
@@ -6070,6 +6343,27 @@ namespace Deck.UI
             }
             else Check(false, "lot FI : l'étiquette désigne une de mes fioles (« " + noteId + " »)");
             hero.Hp = hero.MaxHp; // pour que les robots gagnent le combat
+
+            // 3 bis. la flèche (23 déc.) : on tire une fiole dans le vide, elle revient ; tirée jusqu'à un héros, il la boit
+            Screen.DebugHoldFioleNote = true;
+            if (k.Catalog.Fioles.TryGetValue("eau_benite", out Deck.Rules.Arcana.Fiole eau))
+            {
+                var rest = hero.Fioles.ToList();
+                hero.Fioles.Clear(); hero.Fioles.Add(eau);
+                _c.SelectSeat(me);
+                for (float w = 0f; !(Screen.DebugHangCount == 1 && Screen.DebugRackLanded) && w < 4f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Vector2 fa = Screen.DebugFiolePos(0), hc = Screen.DebugUnitCenter(heroId), none = new Vector2(1000f, 760f);
+                yield return Drag(new List<Vector2> { fa, Vector2.Lerp(fa, none, 0.3f), Vector2.Lerp(fa, none, 0.7f), none });
+                Check(!Screen.DebugFioleAiming && myCount() == 1, "lot FI : une fiole tirée dans le vide revient à sa ficelle (" + myCount() + " fiole)");
+                yield return Drag(new List<Vector2> { fa, Vector2.Lerp(fa, hc, 0.3f), Vector2.Lerp(fa, hc, 0.7f), hc, hc });
+                for (float w = 0f; myCount() == 1 && w < 3f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                Check(!Screen.DebugFioleAiming && myCount() == 0, "lot FI : une fiole tirée jusqu'à mon héros est bue (" + myCount() + " fiole)");
+                hero.Fioles.AddRange(rest);
+                _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(1f);
+            }
+            Screen.DebugHoldFioleNote = false;
 
             // 4. vu du possédé : les fioles et l'étiquette restent à gauche de ses deux boutons (x 1708)
             int poss = _c.Authority.Players.Where(p => View(p).isTraitor).DefaultIfEmpty(-1).First();
@@ -7367,7 +7661,7 @@ namespace Deck.UI
         }
 
         /// <summary>Lot BEAU, c : l'enquête, sur l'ancienne carte comme dans le test complet : une épreuve, la Veillée, le tableau d'enquête,
-        /// les dépositions, le vote du tribunal.</summary>
+        /// le vote du tribunal.</summary>
         private IEnumerator BeauEnquete(int me)
         {
             ArcanaAuthority.GrandMapMode = false; _c.fullGame = false;
@@ -7399,37 +7693,24 @@ namespace Deck.UI
                 Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
             }
             else BeauMiss("veillee, tableau_d_enquete");
-            System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
-            bool tribunal = _c.AdvanceUntil(me, atDepositions);
+            System.Func<PlayerView, bool> atVote = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.myVote == -2;
+            bool tribunal = _c.AdvanceUntil(me, atVote);
             for (int ts = 1; !tribunal && ts <= 10; ts++)
             {
                 BeauFresh(vigilSeed + 37 * ts);
-                tribunal = _c.AdvanceUntil(me, atDepositions);
+                tribunal = _c.AdvanceUntil(me, atVote);
             }
-            if (!tribunal) { BeauMiss("tribunal_depositions, tribunal_vote (aucune partie n'arrive au tribunal)"); yield break; }
+            if (!tribunal) { BeauMiss("tribunal_vote (aucune partie n'arrive au tribunal)"); yield break; }
             _c.SelectSeat(me);
-            yield return BeauCalm(2.6f);
-            yield return B("tribunal_depositions");
-            _c.StepSeat(me);
-            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
-            {
-                _c.SelectSeat(me);
-                yield return BeauCalm(3.0f);
-                if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
-                yield return B("tribunal_depositions_montrees");
-                var keys = Screen.DebugVoteCards.Keys.ToList();
-                if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 1)
-                {
-                    Screen.DebugVotePreview = true;
-                    yield return Click(Screen.DebugVoteCards[keys[0]]);
-                    yield return new WaitForSecondsRealtime(0.9f);
-                    yield return Move(new Vector2(960f, 330f));
-                    yield return B("tribunal_vote");
-                    Screen.DebugVotePreview = false;
-                }
-                else BeauMiss("tribunal_vote (pas de carte à cliquer)");
-            }
-            else BeauMiss("tribunal_depositions_montrees, tribunal_vote");
+            yield return BeauCalm(3.0f);
+            var keys = Screen.DebugVoteCards.Keys.ToList();
+            if (keys.Count == 0) { BeauMiss("tribunal_vote (pas de carte à cliquer)"); yield break; }
+            Screen.DebugVotePreview = true;
+            yield return Click(Screen.DebugVoteCards[keys[0]]);
+            yield return new WaitForSecondsRealtime(0.9f);
+            yield return Move(new Vector2(960f, 330f));
+            yield return B("tribunal_vote");
+            Screen.DebugVotePreview = false;
         }
 
         /// <summary>Lot BEAU : la défaite (la table tombe au premier combat, sur la grande carte) ; puis, si la partie de la grande carte
@@ -7936,130 +8217,6 @@ namespace Deck.UI
             return fi != null ? (int)fi.GetValue(game) : -99;
         }
 
-        /// <summary>
-        /// Lot FP (sur demande : « -deck-click-lots FP »), la fiche piégée du possédé (Loïc, 19 décembre : « il faut que le traître puisse
-        /// montrer des indices piégés aux autres quand il reçoit un indice ») sur la vraie partie : grande carte, tribunal de fin d'étage.
-        /// Au tableau d'enquête, le choix LA VRAIE / LA PIÉGÉE ; aux dépositions, les deux billets « déposer la vraie » / « déposer celle
-        /// qui ment ». Captures indices/unity_fiche_piegee_choix.png, unity_fiche_piegee_recue.png et unity_deposition_piegee_choix.png.
-        /// </summary>
-        private IEnumerator LotFichePiegee(int me)
-        {
-            bool grand0 = Deck.Authority.ArcanaAuthority.GrandMapMode;
-            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
-            System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
-            System.Func<Deck.Rules.Flow.FicheV, bool> canTrap = x => !string.IsNullOrEmpty(x.trap);
-            int seed = -1, poss = -1;
-            foreach (int sd in new[] { 31, 11, 5, 3, 13, 21, 29, 34, 42, 7, 9, 17 })
-            {
-                _c.NewGame(sd);
-                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                if (!_c.AdvanceUntil(me, atDepositions, 20000) || View(me).over) continue;
-                poss = _c.Authority.Game.Run.Possessed;
-                if (poss < 0 || View(poss).flow.tribunal.deposed) continue; // son robot a déjà déposé : une autre partie
-                seed = sd; break;
-            }
-            Check(seed >= 0, "lot FP : une partie de robots arrive aux dépositions du tribunal de fin d'étage, le possédé n'a pas encore déposé (graine " + seed + ", possédé " + poss + ")");
-            if (seed < 0) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; yield break; }
-            var game = _c.Authority.Game;
-            if (!View(poss).flow.fiches.Any(canTrap))
-            {
-                bool given = game.GivePisteTo(poss, false);
-                Debug.Log("[CLIC] lot FP : (une piste glissée au possédé pour l'essai : " + given + ")");
-            }
-            if (View(poss).flow.seats.First(q => q.player == poss).shares <= 0)
-            {
-                var fsh = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (fsh != null && fsh.GetValue(game) is int[] sh && poss < sh.Length) sh[poss]++;
-                Debug.Log("[CLIC] lot FP : (une fiche à montrer rendue au possédé pour l'essai : parts " + View(poss).flow.seats.First(q => q.player == poss).shares + ")");
-            }
-            _c.SelectSeat(poss); Settle();
-            yield return SkipFilms();
-            yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant dans la chambre
-            Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-            Check(Screen.DebugClueScreen == "depositions", "lot FP : le possédé est aux dépositions (écran « " + Screen.DebugClueScreen + " »)");
-            var carnetP = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
-            int slotP = carnetP.FindIndex(x => canTrap(x));
-            int sharesP = View(poss).flow.seats.First(q => q.player == poss).shares;
-            Check(slotP >= 0 && slotP < 3 && sharesP > 0, "lot FP : le possédé a une piste qui peut mentir parmi ses trois dernières fiches, et une fiche à montrer (place " + slotP + ", parts " + sharesP + ", " + carnetP.Count + " fiche(s))");
-            if (slotP < 0 || slotP >= 3) { Deck.Authority.ArcanaAuthority.GrandMapMode = grand0; _c.SelectSeat(me); yield break; }
-            string lie = carnetP[slotP].trap;
-
-            // 1. Au tableau d'enquête : MONTRER UNE FICHE, la piste, LA VRAIE / LA PIÉGÉE, à qui
-            if (sharesP > 0)
-            {
-                int victim = _c.Authority.Players.First(p => p != poss);
-                int had = View(victim).flow.fiches.Count(x => x.from == poss), logP = _c.LogOf(poss).Count, logV = _c.LogOf(victim).Count;
-                Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.5f);
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                yield return Shot("../indices/unity_fiche_piegee_tableau.png");
-                yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                yield return Click(Screen.DebugTargetStage("board:fiche" + slotP)); yield return new WaitForSecondsRealtime(0.4f);
-                Check(Screen.DebugShareStep == 2 && Screen.DebugTrapChoice && !Screen.DebugShareTrap, "lot FP : le possédé, sur sa piste : le choix LA VRAIE / LA PIÉGÉE est là, sur « la vraie » d'abord (étape " + Screen.DebugShareStep + ", choix " + Screen.DebugTrapChoice + ")");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                yield return Shot("../indices/unity_fiche_piegee_vraie.png");
-                yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
-                Check(Screen.DebugShareTrap, "lot FP : un clic sur LA PIÉGÉE : c'est la version qui ment qui partira");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_piegee_choix.png");
-                yield return Click(Screen.DebugTargetStage("board:to" + victim)); yield return new WaitForSecondsRealtime(0.8f);
-                var gotT = View(victim).flow.fiches.Where(x => x.from == poss).ToList();
-                Check(gotT.Count == had + 1 && gotT[gotT.Count - 1].text == lie && string.IsNullOrEmpty(gotT[gotT.Count - 1].trap),
-                    "lot FP : celui qui reçoit lit la version piégée, sans rien qui la distingue (" + gotT.Count + " fiche(s) du possédé ; attendu « " + lie + " »" + (gotT.Count > 0 ? ", reçu « " + gotT[gotT.Count - 1].text + " »" : "") + ")");
-                Check(_c.LogOf(poss).Skip(logP).Any(l => l.key == "partage_piege"), "lot FP : le possédé relit ce qu'il a fait dire (ligne « partage_piege »)");
-                Check(View(poss).flow.fiches.Any(x => x.trap == lie), "lot FP : le possédé garde la vraie piste dans son carnet");
-                Debug.Log("[CLIC] lot FP : ligne lue par le possédé au tableau : « " + Screen.DebugShareGiverLine + " »");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                yield return Shot("../indices/unity_fiche_piegee_montree.png");
-                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
-                // la même version piégée ne se remontre pas au même joueur : il est grisé dans « À qui la montrer ? » (règle du 19 décembre)
-                {
-                    var fsh2 = typeof(Deck.Rules.Flow.ArcanaGame).GetField("_shares", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                    if (fsh2 != null && fsh2.GetValue(game) is int[] sh2 && poss < sh2.Length && sh2[poss] <= 0) sh2[poss]++;
-                    _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                    int slotG = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList().FindIndex(x => x.trap == lie);
-                    Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.5f);
-                    yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
-                    yield return Click(Screen.DebugTargetStage("board:fiche" + slotG)); yield return new WaitForSecondsRealtime(0.4f);
-                    yield return Click(Screen.DebugTargetStage("board:trap")); yield return new WaitForSecondsRealtime(0.4f);
-                    Check(Screen.DebugShareTrap && Screen.DebugShareGreyed == 1, "lot FP : celui qui a déjà lu la version piégée est grisé dans « À qui la montrer ? » (" + Screen.DebugShareGreyed + " grisé, place " + slotG + ")");
-                    SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.2f);
-                    yield return Shot("../indices/unity_fiche_piegee_deja_lue.png");
-                    yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.3f); // ANNULER
-                    Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
-                }
-                // vu de celui qui la reçoit : un billet comme les autres
-                var toLines = _c.LogOf(victim).Skip(logV).ToList();
-                _c.SelectSeat(victim); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                Screen.DebugReplayShares(toLines);
-                yield return new WaitForSecondsRealtime(1.0f);
-                Check(Screen.DebugShareTicketOpen && Screen.DebugShareTicketText == lie, "lot FP : celui qui reçoit voit le billet d'une fiche montrée, avec le texte qui ment (« " + Screen.DebugShareTicketHead + " » ; « " + Screen.DebugShareTicketText + " »)");
-                yield return Shot("../indices/unity_fiche_piegee_recue.png");
-                Screen.DebugCloseShare(); Screen.DebugClosePopup();
-                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.6f); Screen.DebugCloseShare(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-            }
-
-            // 2. Aux dépositions : la piste cliquée ouvre deux billets, la vraie et celle qui ment
-            var mine = View(poss).flow.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).Take(3).ToList();
-            int slotD = mine.FindIndex(x => canTrap(x));
-            if (slotD >= 0 && !View(poss).flow.tribunal.deposed)
-            {
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                yield return Shot("../indices/unity_deposition_piegee_rang.png");
-                yield return Click(new Vector2(380f + 350f * slotD, 890f)); yield return new WaitForSecondsRealtime(0.5f);
-                Check(Screen.DebugDeposeTrapChoice, "lot FP : aux dépositions, la piste du possédé ouvre deux billets, la vraie et celle qui ment (place " + slotD + ")");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                yield return Shot("../indices/unity_deposition_piegee_choix.png");
-                int traps0 = game.TrapsShown;
-                yield return Click(new Vector2(730f, 890f)); yield return new WaitForSecondsRealtime(0.6f);
-                Check(View(poss).flow.tribunal.deposed && game.TrapsShown == traps0 + 1, "lot FP : « déposer celle qui ment » pose le billet piégé (déposé " + View(poss).flow.tribunal.deposed + ", fiches piégées " + traps0 + " → " + game.TrapsShown + ")");
-                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                yield return Shot("../indices/unity_deposition_piegee_posee.png");
-            }
-            else Check(false, "lot FP : pas de piste piégée parmi les trois billets des dépositions (place " + slotD + ", déjà déposé " + View(poss).flow.tribunal.deposed + ")");
-            Deck.Authority.ArcanaAuthority.GrandMapMode = grand0;
-            _c.SelectSeat(me);
-        }
-
         private IEnumerator LotTranche(int me)
         {
             const string dir = "../chef/";
@@ -8226,6 +8383,165 @@ namespace Deck.UI
             restore();
         }
 
+        /// <summary>
+        /// Lot R9, les retours des bêta-testeurs de la bêta 9 (21 décembre) : les cinq cartes OVNI ont leur dessin, le tour fini se reprend
+        /// au clic (« REPRENDRE MON TOUR ») mais pas avec E, et Melchisédech montre toutes ses cartes posées, plus seulement trois.
+        /// Captures ArtDirection/retours9/unity_*.png.
+        /// </summary>
+        private IEnumerator LotRetours9(int me)
+        {
+            const string dir = "../retours9/";
+            bool full = _c.fullGame, map = ArcanaAuthority.GrandMapMode, bots = _c.botsForOtherSeats;
+            _c.fullGame = false; ArcanaAuthority.GrandMapMode = false;
+
+            // 1) les cinq planches neuves, posées sur un ange, puis les vraies cartes jouées
+            _c.NewGame(7);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ok = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
+            Check(ok, "lot R9 : un combat arrive");
+            if (ok)
+            {
+                _c.botsForOtherSeats = false;
+                _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                foreach (string n in new[] { "rayon", "tracteur", "signal", "sonde", "implant" })
+                {
+                    float t = Screen.DebugPlayHit(n, 12);
+                    Check(t > 0f, "lot R9 : la planche « " + n + " » se joue");
+                    if (t <= 0f) continue;
+                    float r0 = Time.realtimeSinceStartup;
+                    while (Screen.DebugNow < t + 0.14f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                    yield return Shot(dir + "unity_alien_" + n + ".png", false);
+                    yield return new WaitForSecondsRealtime(0.9f);
+                }
+                var game = _c.Authority.Game;
+                foreach (string id in new[] { "rayon_laser", "rayon_tracteur", "signal_ovni", "sonde", "implant" })
+                {
+                    PlayerView v = View(me);
+                    if (v.phase != "Combat" || v.over || v.endedTurn) break;
+                    var hu = game.Combat.Hero(v.flow.combat.myHero);
+                    foreach (var foe in game.Combat.Foes) if (foe.Hp > 0) foe.Hp = foe.MaxHp;   // le combat ne doit pas finir ici
+                    hu.Energy = 9; hu.Hand.Add(new Deck.Rules.Arcana.CardInst { Def = game.Run.Catalog.Cards[id] });
+                    _c.SelectSeat(me); yield return null;
+                    var card = View(me).flow.combat.hand.LastOrDefault(x => x.id == id);
+                    if (card == null) { Check(false, "lot R9 : « " + id + " » est en main"); continue; }
+                    int target = card.aim == 0 ? -1 : View(me).hand.Where(x => x.cardId == id).SelectMany(x => x.validTargets).DefaultIfEmpty(-1).First();
+                    int hits0 = Screen.DebugHeroHits;
+                    _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlayCard, card.index, target, -1));
+                    yield return new WaitForSecondsRealtime(0.45f);
+                    yield return Shot(dir + "unity_alien_carte_" + id + ".png", false);
+                    yield return new WaitForSecondsRealtime(0.9f);
+                    Check(Screen.DebugHeroHits > hits0, "lot R9 : jouer « " + card.name + " » dessine son coup (" + (Screen.DebugHeroHits - hits0) + " planche(s))");
+                }
+
+                // Charité Aveugle : un héros entré presque mort ne prend plus la place de celui qu'on peut soigner, et la carte dit qui ce sera
+                if (View(me).phase == "Combat" && !View(me).over && !View(me).endedTurn)
+                {
+                    var hs = game.Combat.Heroes.Where(x => x.Alive).ToList();
+                    var hu = game.Combat.Hero(View(me).flow.combat.myHero);
+                    var entered = hs.First(x => x != hu); var hurt = hs.Last(x => x != hu);
+                    foreach (var x in hs) { x.Hp = x.StartHp = x.MaxHp; }
+                    foreach (var foe in game.Combat.Foes) if (foe.Hp > 0) foe.Hp = foe.MaxHp;
+                    entered.Hp = entered.StartHp = 5; hurt.Hp -= 20;
+                    hu.Energy = 9; hu.Hand.Add(new Deck.Rules.Arcana.CardInst { Def = game.Run.Catalog.Cards["charite_aveugle"] });
+                    _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.8f);
+                    var card = View(me).flow.combat.hand.LastOrDefault(x => x.id == "charite_aveugle");
+                    Check(card != null && card.text.Contains("Ce sera " + hurt.Name), "lot R9 : Charité Aveugle dit qui elle va soigner (« " + (card != null ? card.text : "") + " »)");
+                    yield return Shot(dir + "unity_charite_aveugle.png");
+                    int hp0 = hurt.Hp;
+                    if (card != null) _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlayCard, card.index, -1, -1));
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    Check(hurt.Hp == hp0 + 14, "lot R9 : elle rend 14 PV au blessé de ce combat (" + hp0 + " puis " + hurt.Hp + ")");
+                }
+
+                // 2) FIN DU TOUR, puis REPRENDRE MON TOUR ; E ne reprend jamais
+                if (View(me).phase == "Combat" && !View(me).over && !View(me).endedTurn)
+                {
+                    Vector2 end = new Vector2(1715f, 885f);
+                    yield return Click(end); yield return new WaitForSecondsRealtime(0.15f);
+                    Check(View(me).endedTurn, "lot R9 : FIN DU TOUR finit mon tour");
+                    yield return Click(end); yield return new WaitForSecondsRealtime(0.8f);
+                    Check(View(me).endedTurn, "lot R9 : un double clic ne le reprend pas");
+                    Check(Screen.DebugEndInteractable && Screen.DebugEndText == "REPRENDRE MON TOUR", "lot R9 : le bouton propose de le reprendre (« " + Screen.DebugEndText + " »)");
+                    yield return Shot(dir + "unity_reprendre_tour.png");
+                    bool keys = CombatScreen.KeysOn; CombatScreen.KeysOn = true;
+                    yield return Key(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(0.3f);
+                    CombatScreen.KeysOn = keys;
+                    Check(View(me).endedTurn, "lot R9 : la touche E ne reprend pas le tour");
+                    yield return Click(end); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(!View(me).endedTurn && Screen.DebugEndText.StartsWith("FIN DU TOUR"), "lot R9 : un clic le reprend (« " + Screen.DebugEndText + " »)");
+                }
+                else Check(false, "lot R9 : encore mon tour après les cartes OVNI");
+            }
+
+            // 3) le combat final : cinq cartes posées, cinq dessins dans la bulle
+            _c.botsForOtherSeats = bots;
+            bool ready = false; int loyal = -1;
+            foreach (int seed in new[] { 5, 11, 13, 21 })
+            {
+                FilmPlayer.Stop();
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                loyal = _c.Authority.Players.First(p => p != poss);
+                ready = _c.AdvanceUntil(loyal, v =>
+                {
+                    var g = _c.Authority.Game;
+                    if (g != null && g.Combat != null && !g.Combat.Over)
+                    {
+                        foreach (var h in g.Combat.Heroes) if (h.Hp > 0) h.Hp = h.MaxHp;
+                        if (!g.Final) foreach (var foe in g.Combat.Foes) if (foe.Hp > 0) foe.Hp = 1;
+                    }
+                    return v.over || (g != null && g.Final && v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.combat != null && !v.flow.combat.announcing);
+                }, 12000) && !View(loyal).over && _c.Authority.Game.Final;
+                if (ready) break;
+            }
+            Check(ready, "lot R9 : une partie arrive au combat final");
+            if (ready)
+            {
+                _c.botsForOtherSeats = false;
+                _c.SelectSeat(loyal);
+                for (float w = 0f; w < 11f && (w < 3f || FilmPlayer.Playing || _c.Ui.CinematicPlaying); w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else if (_c.Ui.CinematicPlaying) _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+                var posed = _c.Authority.Game.Combat.Boss.Committed;
+                Check(posed.Count > 0, "lot R9 : Melchisédech a posé des cartes (" + posed.Count + ")");
+                for (int i = 0; posed.Count > 0 && posed.Count < 5; i++) posed.Add(posed[i]);
+                _c.SelectSeat(loyal); yield return new WaitForSecondsRealtime(0.8f);
+                int shown = View(loyal).flow.combat.foes.Where(x => x.alive).Sum(x => x.intents.Count);
+                Check(shown >= 5 && Screen.DebugIntentTips == shown, "lot R9 : toutes ses cartes posées se voient (" + Screen.DebugIntentTips + " à l'écran pour " + shown + ")");
+                yield return Shot(dir + "unity_melchisedech_cinq_cartes.png");
+            }
+            // 4) « On attend … » : l'avis du Chef, lu par moi et un autre ; le sablier est à gauche des mots, jamais dessus (capture à regarder)
+            _c.botsForOtherSeats = false; ArcanaAuthority.GrandMapMode = true;
+            _c.NewGame(31);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool info = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && !v.flow.grid.acked, 400);
+            Check(info, "lot R9 : un avis de la carte attend toute la table");
+            if (info)
+            {
+                foreach (int p in _c.Authority.Players) if (p != me) { _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapAck, -1, -1, -1)); break; }
+                _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.MapAck, -1, -1, -1));
+                Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                for (float w = 0f; Screen.DebugGridStepOpen && w < 6f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                Check(Screen.DebugWaitFor.StartsWith("On attend ") && Screen.DebugWaitFor.Contains(" et "), "lot R9 : l'attente dit qui manque (« " + Screen.DebugWaitFor + " »)");
+                yield return Shot(dir + "unity_attente_sablier.png");
+            }
+            // 5) la même attente après le choix d'une carte : « Choix fait. En attente des autres… » (deuxième capture de Loïc)
+            _c.botsForOtherSeats = bots;
+            const int Rew = (int)Deck.Rules.Flow.FlowPhase.Reward;
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Rew && !v.flow.reward.done, 3000))
+            {
+                _c.botsForOtherSeats = false;
+                _c.SubmitAs(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.SkipReward, -1, -1, -1));
+                Settle(); yield return new WaitForSecondsRealtime(2.5f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                if (View(me).flow.phase == Rew && View(me).flow.reward.done) yield return Shot(dir + "unity_attente_choix_fait.png");
+                else Debug.Log("[CLIC] lot R9 : les autres avaient déjà choisi, pas d'attente à photographier");
+            }
+            else Check(false, "lot R9 : une récompense arrive");
+            _c.botsForOtherSeats = bots; _c.fullGame = full; ArcanaAuthority.GrandMapMode = map;
+        }
+
         private IEnumerator LotCoupsChienPoisson(int me)
         {
             bool full = _c.fullGame, req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;
@@ -8259,7 +8575,9 @@ namespace Deck.UI
                     PlayerView v = View(seat);
                     if (v.phase != "Combat" || v.over || v.endedTurn) break;
                     var cv = v.flow?.combat;
-                    var atk = cv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0);
+                    // revue12 : « Venin de Nichée » sans familier invoque une Couleuvre au lieu de frapper : une carte qui écrit « dégâts » d'abord
+            var atk = cv?.hand.Where(c => c.playable && c.aim == 1 && c.kind == "attaque" && c.pick == 0)
+                .OrderByDescending(c => (c.text ?? "").Contains("dégât")).FirstOrDefault();
                     var foe = cv?.foes.FirstOrDefault(f => f.alive);
                     if (atk == null || foe == null) break;
                     Debug.Log("[CLIC] lot CH : le " + cls + " joue « " + atk.id + " »");
@@ -8377,6 +8695,8 @@ namespace Deck.UI
             cam.targetTexture = rt;
             cam.aspect = 16f / 9f;
             Canvas.ForceUpdateCanvases();
+            string touched = WaitDots.DebugTouching();
+            if (touched != null) Check(false, "sablier posé sur les lettres de « " + touched + " » (" + Path.GetFileName(name) + ")");
             cam.Render();
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);

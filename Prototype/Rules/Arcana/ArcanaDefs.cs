@@ -116,7 +116,9 @@ namespace Deck.Rules.Arcana
         /// Le Rat : des Babioles au début de chaque combat (FightBabiole, son don « Mains Lestes »).
         KeptFast, KeptEnergy, EndTurnDamagePerKept, KeptAct, FightBabiole,
         /// « La Cuirasse » (Forge maximale du Crapaud, 13 décembre) : à la fin de son tour, Armure égale à Balance.CuirassePercent % de sa Forge.
-        ForgeArmor
+        ForgeArmor,
+        /// Les Pages du Livre (20 décembre) : chaque carte que le héros Mue pose des Brûlures sur tous les anges (L'Encensoir du Serpent).
+        ExhaustBurnAll
     }
 
     public sealed class Fx
@@ -184,6 +186,9 @@ namespace Deck.Rules.Arcana
         public List<Fx> Effects = new List<Fx>();
         public PassiveKind Passive;
         public int PassiveValue;
+        /// « Les Pages du Livre » (ArcanaPages.cs) : 0 pour les cartes de base ; sinon le numéro de la page qui l'ouvre. Une carte de page
+        /// n'entre jamais dans HeroClass.Loot : elle est dans HeroClass.PageLoot, et ne sort que si la table a ouvert sa page (ArcanaRun.Pages).
+        public int Page;
     }
 
     public enum MentionKind { Vive, Lourde, Veilleuse, Marquee, Vorace, Brouillonne }
@@ -320,6 +325,9 @@ namespace Deck.Rules.Arcana
         public string InnateText;
         public List<string> Starter = new List<string>();
         public List<string> Loot = new List<string>();
+        /// Les cartes de cette classe écrites sur une Page du Livre (ArcanaPages.cs) : hors de Loot, elles ne sortent qu'une fois leur page
+        /// ouverte par la table. Pour tout ce qui pioche des souvenirs, passer par ArcanaRun.LootOf, qui ajoute à Loot celles qui sont ouvertes.
+        public List<string> PageLoot = new List<string>();
         /// Le souvenir interdit de cette classe : une seule fois par partie, donné par ArcanaRun.GiveForbidden.
         public string Forbidden;
         /// Héros à débloquer : il n'a pas de Marque à lui (ni Entaille, ni Brûlure, ni Aveu, ni Gage).
@@ -356,7 +364,9 @@ namespace Deck.Rules.Arcana
         /// Plafond de la jauge de Dîme lue par les cartes (Denier du Culte).
         public int DimeScaleCap = 8;
         /// La Forge : dégâts de L'Épée avant tout coup de marteau.
-        public int SwordDamage = 8;
+        /// 12 depuis le 21 décembre (8 avant) : les bêta-testeurs trouvent le Crapaud « trop faible maintenant ». À 8, L'Épée (2 énergie) ne
+        /// battait deux Coups de Langue qu'à partir de Forge 5 : forger ne payait qu'après plusieurs tours.
+        public int SwordDamage = 12;
         /// La Forge maximale : la première fois dans un combat que la Forge d'un héros atteint CuirasseForge, « La Cuirasse » arrive dans sa main
         /// (demande de Loïc du 13 décembre : « une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte »). C'est aussi la
         /// Forge où l'écran met la cuirasse sur la carte du Crapaud (CombatScreen.ForgeSteps). 0 : jamais.
@@ -369,12 +379,19 @@ namespace Deck.Rules.Arcana
         /// « La Cuirasse » : à la fin de chacun de ses tours, le héros gagne CuirassePercent % de sa Forge en Armure.
         /// 100 jusqu'au 18 décembre (20 Armure par tour, puis 40, 60… sans plafond : trois à quatre fois l'Armure des autres héros) ;
         /// 50 depuis : avec la Forge plafonnée à ForgeMax, c'est 10 Armure par tour, et la carte le dit en chiffre.
-        public int CuirassePercent = 50;
+        /// 75 depuis le 21 décembre : 15 Armure par tour (les anges frappent 45 % plus fort que lorsque le chiffre de 10 a été choisi).
+        public int CuirassePercent = 75;
         /// Le Poisson : une bulle d'Innate vaut tant par énergie non dépensée ; Glissant ne s'empile pas au-delà de SlipMax.
         public int SlipMax = 3;
         /// Le Chien : dégâts d'une morsure avant tout Croc ; ce que ses coups font en plus à sa Proie ; quand sa Proie tombe : pioche et énergie.
-        public int DogBite = 3;
-        public int PreyBonus = 3;
+        /// 21 décembre, Loïc après la bêta 10 : « le chien est trop fort ». Dans un premier combat long, il faisait 350 à 380 dégâts quand les
+        /// autres en faisaient 200, et ses morsures, presque toutes gratuites (pendant le tour des alliés), en faisaient plus des deux tiers.
+        /// Morsure et Proie passent de 3 à 2, et le Croc a un plafond (il n'en avait pas : 24 vu chez les robots).
+        public int DogBite = 2;
+        /// Le Croc gagné dans un combat ne dépasse pas ce chiffre (0 : pas de plafond) : une morsure fait donc DogBite + FangMax au plus,
+        /// avant Force, Marques et Proie. Comme la Forge du Crapaud (ForgeMax).
+        public int FangMax = 6;
+        public int PreyBonus = 2;
         public int PreyKillDraw = 1;
         public int PreyKillEnergy = 1;
         /// Les Cierges : emplacements, effets de fin de tour, facteur du souffle.
@@ -398,7 +415,8 @@ namespace Deck.Rules.Arcana
         /// Construire son deck plus vite (demande de Loïc du 8 décembre). Le Bagage : BagChoices bonus de départ au choix (deux styles et une surprise) ;
         /// « Voyager Léger » retire BagRemove cartes de base, « Bien Rodé » en améliore BagUpgrades.
         /// Le fil rouge : StyleOffers des souvenirs proposés sont toujours du style du joueur.
-        /// Le Troc (RewardSwap) : un souvenir pris peut remplacer une carte de départ.
+        /// Une carte gagnée s'ajoute toujours au deck : le Troc (la prendre à la place d'une carte de base) est retiré. DÉCISION de Loïc, 22 décembre :
+        /// « enlève le fait que quand on gagne des cartes on peut choisir de les faire remplacer par les cartes de bases ».
         /// Les paquets (récompense d'un combat) : PackSize cartes par paquet en partie courte ; en partie complète, PackSizeLong selon le combat
         /// (ordinaire, élite, boss). Prendre un paquet de plusieurs cartes retire PackRemove carte(s) de base.
         public int PackSize = 3;
@@ -412,7 +430,7 @@ namespace Deck.Rules.Arcana
         public int PackEarly = 0;
         /// DÉCISION de Loïc, 11 décembre 10 h 53 : « ne mets pas de limite de carte dans le deck, ne remplace pas automatiquement les cartes de base
         /// quand on obtient de nouvelles cartes ». Un paquet ajoute toutes ses cartes et rien ne sort : PackRemove et PackRemoveMap à 0
-        /// (le Tri ne se déclenche donc plus). Pour se délester, il reste des choix volontaires : Voyager Léger, le Troc d'un souvenir seul, la Nuée.
+        /// (le Tri ne se déclenche donc plus). Pour se délester, il reste des choix volontaires : Voyager Léger, la Nuée, oublier une carte à l'hôtel, le Grand Oubli.
         public int PackRemove = 0;
         /// Sur la grande carte (run.Steps >= 0), un paquet faisait sortir PackRemoveMap cartes de base (2 jusqu'au 11 décembre).
         public int PackRemoveMap = 0;
@@ -450,11 +468,22 @@ namespace Deck.Rules.Arcana
         /// 22 890 tours chez les robots). Robots, 8 400 combats : médiane 3 tours, 99 % finissent avant le 15e. 0 : jamais.
         public int ImpatienceRound = 20, ImpatienceForce = 5;
         public int FirstFightHp = 75, FirstFightDamage = 80;
-        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
+        /// L'Éveil marqué (Loïc, 20 décembre : « il faut que les monstres soient de plus en plus forts à force que les joueurs se déplacent,
+        /// pour punir le fait de ne pas trouver vite la porte ») : il compte CHAQUE pas de la partie (ArcanaRun.Walked), plus un pas sur trois.
+        /// Vie et coups des anges = AwakeHp / AwakeDamage % au départ, puis + AwakeGrowth centièmes de % de cette base à chaque pas
+        /// (375 : +3,75 % par pas, les deux ensemble ; l'écran l'écrit « Éveil +N % »). Avant (94 + 5 et 23 + 1 tous les trois pas),
+        /// la table au pas 12 avait 114 % et 27 % ; maintenant 116 % et 29 % : pareil au milieu de la partie, plus doux pour une table
+        /// rapide (80 % et 20 % au départ), bien plus dur pour une table qui erre (pas 30 : 170 % et 42 %, contre 144 % et 33 %).
+        /// Pas mesuré par les robots (ils meurent tous au 1er étage depuis les coups doublés du 19 décembre) : choisi pour croiser l'ancienne courbe.
+        public int AwakeHp = 80, AwakeDamage = 20, AwakeGrowth = 375;
         /// Melchisédech sur la grande carte : PV et coups en % selon les pas faits. Demande de Loïc du 12 décembre (« le boss final n'est pas
         /// assez fort, il faut que ce soit un vrai challenge ») : ses coups passent de 38 à 48 %, avec les cartes d'hôte (ArcanaHost.cs).
         /// Robots : la table qui l'atteint le bat 57 fois sur 100 avec les quatre héros de départ (78 avant), voir Docs/COMBAT.md section 16.
         public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 48, AwakeFinalDamageStep = 5;
+        /// Melchisédech compte au moins ce nombre de crans d'Éveil (8 : comme au 24e pas), même si la table arrive plus vite (Loïc,
+        /// 23 décembre : « trop faible »). Sans plancher, une table au 15e pas trouvait un boss à 88 % de PV et 73 % de coups, au lieu de
+        /// 112 et 88 % ; les étages réduits du 22 décembre y mènent un peu plus vite.
+        public int AwakeFinalMin = 8;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -483,7 +512,6 @@ namespace Deck.Rules.Arcana
         public int BagRemove = 3;
         public int BagUpgrades = 3;
         public int StyleOffers = 1;
-        public bool RewardSwap = true;
         public int LoucheOfferPercent = 22;
         public int AccordOfferPercent = 18;
         public int VoiceCharges = 3;
@@ -531,6 +559,9 @@ namespace Deck.Rules.Arcana
         public string FezMovedLine = "Le chapeau est resté. Ce qu'il y a dessous a changé.";
         /// Quand un ange meurt, ses Présages sautent sur l'ange vivant le plus marqué.
         public bool MarksJumpOnDeath = true;
+        /// La Brûlure, elle, s'éteint avec l'ange qui la porte (Loïc, 22 décembre : « quand on tue un monstre avec la brûlure, elle se propage,
+        /// c'est pas normal »).
+        public bool BurnJumpsOnDeath = false;
         /// Un ange ordinaire qui « efface les Présages » n'en efface que cette part (les boss effacent tout).
         public int PurgePercent = 50;
         public int UpgradePercent = 40;
@@ -586,14 +617,27 @@ namespace Deck.Rules.Arcana
         /// À 97 : 30 % ; à 95 : 33 % ; à 93 : 34 % (35, 34, 31, 36) ; à 92 : 36 % ; à 91 : 36 %.
         /// Les deux ensemble (fusion du 18 décembre au soir, avec Melchisédech sans carte cachée), séries de 300 parties, graines 0, 5000,
         /// 10000 : à 90 : 31, 33 ; à 88 : 31, 34, 33 ; à 85 : 37, 41, 37. 87 : entre les deux, la cible de 35 %.
-        public int FoeHpPercent = 87;
+        /// 71 depuis le 22 décembre : Loïc retire le Troc (une carte gagnée prenait la place d'une carte de base). Les robots troquaient toujours :
+        /// sans lui, leurs decks passent de 19 à 23 cartes et la table tombe de 12 à 3-4 % (séries de 600 parties, coups à 100, graines 0, 5000).
+        /// À 86 : 4 % ; à 80 : 6 % ; à 74 : 10 % ; à 72 : 10, 10 % ; à 68 : 16 %. 71 : 10, 15, 11 % (graines 0, 5000, 10000), les chances d'avant.
+        public int FoeHpPercent = 71;
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 ensuite, 100 depuis le 14 décembre (voir FoeHpPercent).
         /// 200 depuis le 19 décembre : Loïc, après le zip 7 ter, « il faut qu'ils frappent deux fois plus fort », sans mesure d'équilibre
         /// (sa consigne) : rien n'est compensé ailleurs, le taux de victoire de la table n'a pas été remesuré.
-        public int FoeDamagePercent = 200;
+        /// 145 depuis le 20 décembre : Loïc, sur la bêta 8, d'abord « baisser un tout petit peu les dégâts des anges » (175), puis
+        /// « baisse de 20 pour cent les dmg des ennemis » (remplace, ne s'ajoute pas). Calculé avec l'Éveil à chaque pas (AwakeGrowth,
+        /// même jour) : sur une partie de 25 pas, les coups moyens passent de 200 × 26,7 (bêta 8 : 200 × (23 + pas / 3)) à 145 × 29,4
+        /// (145 × 20 × (1 + 3,75 % par pas)), soit 20 % de moins. Une table rapide y gagne plus (−37 % au départ, −22 % au pas 12),
+        /// une table qui erre un peu moins (−9 % au pas 25, −7 % au pas 30). Melchisédech et le combat final : FinalDamagePercent, inchangé.
+        public int FoeDamagePercent = 145;
         /// Coups du combat final (Melchisédech, son escorte, la Révélation), en %, à la place de FoeDamagePercent. Loïc, 19 décembre,
         /// vingt minutes après le doublement : « Melchisédech est bien comme il est » : le combat final garde les coups d'avant.
         public int FinalDamagePercent = 100;
+        /// PV de Melchisédech au combat final, en %, à la place de FoeHpPercent (il le suivait jusqu'au 23 décembre). Loïc, 23 décembre :
+        /// « Melchisédech est trop faible, il faut vraiment le buff ». Le 22, les anges étaient passés de 87 à 71 % de PV et l'avaient
+        /// affaibli avec eux. Il remonte à 80, et régler les anges ne le touche plus. Robots (ANGES_COUPS=45, 293 combats finaux), la table le
+        /// bat : 44 % avant ; 16 % avec 4 énergies et 6 cartes seules ; avec le plancher AwakeFinalMin en plus : à 71 = 12 %, à 80 = 9 %, à 87 = 6 %.
+        public int FinalHpPercent = 80;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat
@@ -627,8 +671,10 @@ namespace Deck.Rules.Arcana
         /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
         public int FinalHp = 900;
         public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
-        public int BossEnergy = 3;
-        public int BossHand = 5;
+        /// 4 énergies et 6 cartes depuis le 23 décembre (3 et 5 avant) : Loïc, « il faut vraiment le buff ». Seul contre trois, il pose une
+        /// carte de plus par tour. C'est ce qui pèse le plus chez les robots, et le combat ne s'allonge pas (Docs/COMBAT.md section 16).
+        public int BossEnergy = 4;
+        public int BossHand = 6;
         /// Cartes que Melchisédech peut poser face cachée par tour. 0 depuis le 18 décembre (Loïc, en le jouant : « ça me propose
         /// encore de cacher mes cartes, je veux pas de ça ») : tout ce qu'il pose se voit.
         public int BossHiddenPerTurn = 0;

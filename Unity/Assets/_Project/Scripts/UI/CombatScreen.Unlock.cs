@@ -30,7 +30,18 @@ namespace Deck.UI
         public void DebugShowUnlock(string id) { _unlockChecked = true; _unlockSung = false; _unlockShow = id ?? ""; Redraw(); }
 
         /// <summary>Hors de l'écran de fin : on oublie (une nouvelle partie pourra ouvrir un autre héros).</summary>
-        private void UnlockForget() { _unlockChecked = false; _unlockSung = false; _unlockShow = ""; }
+        private void UnlockForget() { _unlockChecked = false; _unlockSung = false; _unlockShow = ""; _steamOverDone = false; }
+
+        private bool _steamOverDone;
+
+        /// <summary>Les succès Steam de cette fin de partie (SteamAchievements.GameOver), une fois par partie.</summary>
+        private void SteamOverCheck(F.FlowView f)
+        {
+            if (_steamOverDone) return;
+            _steamOverDone = true;
+            try { SteamAchievements.GameOver(f, _seats != null && !_seats.LocalSeats); }
+            catch (System.Exception e) { Debug.LogWarning("[SUCCÈS] " + e.Message); }
+        }
 
         /// <summary>À l'arrivée de la fin de partie : le héros ouvert est écrit dans le fichier du joueur ; s'il est nouveau, son écran est à montrer.</summary>
         private void UnlockCheck(F.OverV o)

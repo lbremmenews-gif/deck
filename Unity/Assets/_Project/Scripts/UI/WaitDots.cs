@@ -16,6 +16,7 @@ namespace Deck.UI
         private string _base;
         private int _shown = -1;
         private RectTransform _glass;
+        private Image _glassImg;
         private float _t0;
 
         public static WaitDots On(TextMeshProUGUI t, Sprite hourglass)
@@ -28,24 +29,62 @@ namespace Deck.UI
             w._t = t; w._base = b; w._t0 = Time.unscaledTime; w._shown = -1;
             if (hourglass != null && w._glass == null)
             {
-                // à gauche du texte, à sa hauteur, sans changer la place du texte
-                t.ForceMeshUpdate();
-                float tw = Mathf.Min(t.GetPreferredValues(b + "...").x, t.rectTransform.rect.width);
-                float x = t.alignment == TextAlignmentOptions.Left || t.alignment == TextAlignmentOptions.MidlineLeft || t.alignment == TextAlignmentOptions.TopLeft
-                    ? -t.rectTransform.rect.width * 0.5f - 22f : -tw * 0.5f - 22f;
+                // à gauche du texte, à sa hauteur, sans changer la place du texte (PlaceGlass)
                 var go = new GameObject("Sablier", typeof(RectTransform), typeof(Image));
                 go.transform.SetParent(t.transform, false);
                 w._glass = (RectTransform)go.transform;
                 w._glass.anchorMin = w._glass.anchorMax = new Vector2(0.5f, 0.5f);
-                w._glass.sizeDelta = new Vector2(t.fontSize * 0.75f, t.fontSize);
-                w._glass.anchoredPosition = new Vector2(x, 0f);
-                Image im = go.GetComponent<Image>(); im.sprite = hourglass; im.raycastTarget = false; im.color = new Color(t.color.r, t.color.g, t.color.b, 0.9f);   // le sablier est dessiné en blanc : il prend la couleur du texte
+                Image im = go.GetComponent<Image>(); w._glassImg = im; im.enabled = false; im.sprite = hourglass; im.raycastTarget = false; im.color = new Color(t.color.r, t.color.g, t.color.b, 0.9f);   // le sablier est dessiné en blanc : il prend la couleur du texte
             }
             w.Tick();
+            if (w._glass != null) { t.ForceMeshUpdate(); w.PlaceGlass(); }
             return w;
         }
 
         private void Update() => Tick();
+        private void LateUpdate() => PlaceGlass();
+
+        /// <summary>
+        /// Le sablier se pose à gauche de la première lettre dessinée. Avant, sa place venait d'une largeur calculée à l'avance, fausse
+        /// quand le texte ajuste sa taille : il tombait au milieu de « En attente des autres » (capture de Loïc, 21 décembre).
+        /// </summary>
+        private void PlaceGlass()
+        {
+            if (_t == null || _glass == null) return;
+            TMP_TextInfo info = _t.textInfo;
+            float left = float.MaxValue, top = 0f, bottom = 0f;
+            for (int i = 0; info != null && i < info.characterCount && i < info.characterInfo.Length; i++)
+            {
+                TMP_CharacterInfo c = info.characterInfo[i];
+                if (c.character == ' ' || c.character == '\n') continue;
+                if (left < float.MaxValue && c.lineNumber != 0) break;   // un texte sur deux lignes : à côté de la première
+                if (c.origin < left) { left = c.origin; top = c.ascender; bottom = c.descender; }
+            }
+            _glassImg.enabled = left < float.MaxValue;
+            if (!_glassImg.enabled) return;
+            float size = _t.fontSize;
+            Vector2 mid = _t.rectTransform.rect.center;
+            _glass.sizeDelta = new Vector2(size * 0.75f, size);
+            _glass.anchoredPosition = new Vector2(left - size * 0.75f - 4f - mid.x, (top + bottom) * 0.5f - mid.y);
+        }
+
+        /// <summary>Tests (à chaque capture) : le texte d'une attente dont le sablier touche une lettre dessinée, sinon null.</summary>
+        public static string DebugTouching()
+        {
+            foreach (WaitDots w in FindObjectsByType<WaitDots>(FindObjectsSortMode.None))
+            {
+                if (w._t == null || w._glass == null || !w._glassImg.enabled || !w._t.isActiveAndEnabled) continue;
+                Vector2 at = w._glass.anchoredPosition + w._t.rectTransform.rect.center, half = w._glass.sizeDelta * 0.5f;
+                TMP_TextInfo info = w._t.textInfo;
+                for (int i = 0; info != null && i < info.characterCount && i < info.characterInfo.Length; i++)
+                {
+                    TMP_CharacterInfo c = info.characterInfo[i];
+                    if (!c.isVisible) continue;
+                    if (c.topRight.x > at.x - half.x && c.bottomLeft.x < at.x + half.x && c.topRight.y > at.y - half.y && c.bottomLeft.y < at.y + half.y) return w._base;
+                }
+            }
+            return null;
+        }
 
         private void Tick()
         {

@@ -36,15 +36,15 @@ namespace Deck.Rules.Flow
             "Élisez un Chef pour tout l'étage : quelqu'un de confiance.",
             "Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.",
             "S'il est possédé, il peut mentir sur ce nombre.",
-            "Pour le changer : deux Conclaves par étage, visibles sur la carte. Un Chef trop lent est remplacé.",
+            "Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.",
         };
         /// La dernière ligne de l'avis quand il n'y a plus de Conclave et que Napoléon vend la place pour toute la partie (19 décembre).
-        public const string ChiefRulesLife = "Pour changer de Chef : un Conclave par étage, vu de tous ; trop lent, il est remplacé. Au Carole Hotel, Napoléon vend la place pour toute la partie : plus de Conclave, et l'acheteur porte son bicorne.";
+        public const string ChiefRulesLife = "Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.";
         /// L'avis tel que cette partie le lit.
         public string[] ChiefRulesNow => Grid != null && Suite.Open && Suite.ForLife
             ? new[] { ChiefRules[0], ChiefRules[1], ChiefRules[2], ChiefRulesLife } : ChiefRules;
         /// La règle du Conclave, en une phrase (l'écran d'élection, quand GridV.conclave).
-        public const string ConclaveRules = "On revote pour le Chef. À égalité, il reste.";
+        public const string ConclaveRules = "On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.";
 
         /// Ce qu'on dit après une Porte qui bouge : un Chef par étage relit la boule ; sinon on élit un nouveau Chef.
         public static string ChiefAfterDoor(bool chiefPerFloor) => chiefPerFloor ? "Le Chef relira la boule." : "On élit un nouveau Chef.";
@@ -53,7 +53,26 @@ namespace Deck.Rules.Flow
         /// Pour le Sim et les tests : Conclaves tenus, Chefs tombés au Conclave, Chefs trop lents (à la boule, à l'annonce).
         public int Conclaves, ConclaveFalls, ChiefTimeouts, AnnounceTimeouts;
 
-        private bool _gConclave, _gChiefExplained;
+        private bool _gConclave, _gChiefExplained, _gMoleExplained;
+
+        /// L'avis « Les pistes de la Taupe », le tout premier de la partie. Demande de Loïc du 22 décembre : « préciser au début que le traître
+        /// peut donner de fausses pistes. Comme ça, les joueurs savent que les indices donnés par la Taupe peuvent être faussés ».
+        public const string MoleTitle = "Les pistes de la Taupe";
+        public static readonly string[] MoleRules =
+        {
+            "Après chaque combat, la Taupe glisse une piste à l'un de vous, pour démasquer le possédé.",
+            "Attention : une fois par étage, le possédé peut l'échanger contre une fausse piste.",
+            "Rien ne le signale, même à celui qui la reçoit. Comparez vos pistes avant d'accuser.",
+        };
+
+        /// Avant tout le reste, quand la partie a des pistes : l'avis de la Taupe, lu par chacun. Vrai s'il est ouvert.
+        private bool ExplainMole()
+        {
+            if (!CluesOn || _gMoleExplained) return false;
+            _gMoleExplained = true;
+            Info(MoleTitle, MoleRules, "taupe_explique");
+            return true;
+        }
 
         /// Avant la toute première élection d'un Chef d'étage : l'avis qui dit la règle. Vrai s'il est ouvert (l'élection suit les « vu »).
         private bool ExplainChief()
@@ -69,7 +88,7 @@ namespace Deck.Rules.Flow
             if (!ChiefPerFloor)
                 return Grid.Chief < 0 ? "On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour." : "Le mandat de " + NameOf(Grid.Chief) + " est fini. On élit un nouveau Chef.";
             return Grid.Chief < 0 ? "On élit le Chef de l'étage, jusqu'à la Porte."
-                : "Nouvel étage : on élit son Chef, jusqu'à la Porte. " + NameOf(Grid.Chief) + " a été Chef de l'étage d'avant : pas tout de suite.";
+                : "Nouvel étage : on élit son Chef, jusqu'à la Porte. " + NameOf(Grid.Chief) + " a été Chef de l'étage d'avant : il ne peut pas l'être tout de suite.";
         }
 
         /// La table entre dans un Conclave : on revote pour le Chef de l'étage, le Chef en place compris.
@@ -92,7 +111,7 @@ namespace Deck.Rules.Flow
             Phase = FlowPhase.Election;
             _gConclave = true;
             ResetVotes();
-            Say("conclave", "Le Conclave : on revote pour le Chef de l'étage. " + NameOf(Grid.Chief) + " reste si vous votez pour lui, ou à égalité.", 0, -1, "conclave");
+            Say("conclave", "Le Conclave : on revote pour le Chef de l'étage. " + NameOf(Grid.Chief) + " reste Chef si vous votez pour lui, ou en cas d'égalité.", 0, -1, "conclave");
             Narrate("conclave");
         }
 
@@ -113,12 +132,14 @@ namespace Deck.Rules.Flow
                 ConclaveFalls++;
                 Say("election", "Fumée blanche. " + NameOf(old) + " tombe : " + NameOf(chief) + " est Chef de l'étage, jusqu'à la Porte.", 0, -1, "conclave_tombe");
                 Notice("Le Conclave", new[] { "Fumée blanche : " + NameOf(old) + " tombe, " + NameOf(chief) + " est Chef de l'étage jusqu'à la Porte.", votes });
+                _noticeCard = ConclaveCard(old, chief);
                 Narrate("conclave_tombe");
             }
             else
             {
                 Say("election", "Fumée blanche. " + NameOf(chief) + " reste Chef de l'étage.", 0, -1, "conclave_reste");
                 Notice("Le Conclave", new[] { "Fumée blanche : " + NameOf(chief) + " reste Chef de l'étage.", votes });
+                _noticeCard = ConclaveCard(old, chief);
                 Narrate("conclave_reste");
             }
             GridResume();

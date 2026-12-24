@@ -14,7 +14,8 @@ namespace Deck.Rules.Arcana
     //   - l'Œil qui frappe (en combat) : ce tour-ci, les anges font double dégâts au héros choisi (Balance.EvilEyePercent) ;
     //   - l'Œil qui réveille (en combat) : un ange au choix regagne la moitié de la vie qu'il a perdue (Balance.WakePercent) ;
     //   - l'Œil qui piège (sur la carte) : une case voisine devient un piège (ArcanaGame.Eyes.cs).
-    // Démasqué, le possédé fait perdre un œil à Melchisédech pour toujours (au hasard) ; un innocent condamné le lui rend. Au combat final,
+    // Démasqué, le possédé fait perdre un œil à Melchisédech pour le combat final (au hasard) ; un innocent condamné le lui rend. Le nouveau
+    // possédé, lui, retrouve tout (NewHost) : retour des bêta-testeurs du 21 décembre, « le deuxième traître a moins de fun ». Au combat final,
     // les yeux qui lui restent sont dans sa main dès le premier tour : des cartes à 0 énergie, gardées jusqu'à ce qu'il les joue.
 
     public sealed partial class ArcanaRun
@@ -26,7 +27,8 @@ namespace Deck.Rules.Arcana
 
         /// Les trois yeux sont en jeu (FlowOptions.Eyes, sur la grande carte). Faux : les anciennes règles (Dîme, objectifs, Voix).
         public bool Eyes;
-        /// Les yeux déjà ouverts à cet étage (ils se rouvrent à l'étage suivant), et ceux que Melchisédech a perdus pour toujours.
+        /// Les yeux déjà ouverts à cet étage (ils se rouvrent à l'étage suivant), et ceux que Melchisédech n'aura pas au
+        /// combat final. Un œil perdu sert encore en chemin : le nouveau possédé n'est pas puni pour l'ancien.
         public readonly bool[] EyeUsed = new bool[EyeCount];
         public readonly bool[] EyeLost = new bool[EyeCount];
         /// Pour les mesures : yeux ouverts (par œil), perdus, rendus, rouverts depuis le début de la partie.
@@ -34,13 +36,22 @@ namespace Deck.Rules.Arcana
         public int EyesBurst, EyesRegained, EyesReopened;
         /// Le dernier œil perdu au démasquage, et le dernier rendu (un innocent condamné), pour les textes du verdict (-1 : aucun).
         public int LastBurst = -1, LastRegain = -1;
-        /// « Déplacer la Porte » (ArcanaGame.Eyes.cs) : une fois dans la partie, à Melchisédech et non à l'âme qui le porte. Un nouveau possédé
-        /// (pacte du Diable, démasquage) ne le retrouve pas.
+        /// « Déplacer la Porte » (ArcanaGame.Eyes.cs) : une fois par possédé. Un nouveau possédé (pacte du Diable, démasquage)
+        /// le retrouve (NewHost).
         public bool DoorMoveUsed;
 
-        /// Cet œil peut s'ouvrir à cet étage (ni déjà ouvert, ni perdu).
-        public bool EyeReady(int eye) => Eyes && eye >= 0 && eye < EyeCount && !EyeUsed[eye] && !EyeLost[eye];
-        /// Les yeux que Melchisédech n'a pas perdus.
+        /// Melchisédech vient d'entrer dans une autre âme : elle reçoit tout ce que l'ancienne avait pu dépenser, les trois yeux ouverts et la
+        /// Porte à déplacer (les sabotages : ArcanaGame.SabSync ; la Révélation : ArcanaGame.RevealCan). Bêta-testeurs, 21 décembre : « le
+        /// deuxième traître a moins de fun comparé au premier, car il ne peut plus rien faire si le premier a tout utilisé ».
+        private void NewHost()
+        {
+            for (int i = 0; i < EyeCount; i++) EyeUsed[i] = false;
+            DoorMoveUsed = false;
+        }
+
+        /// Cet œil peut s'ouvrir à cet étage (pas déjà ouvert).
+        public bool EyeReady(int eye) => Eyes && eye >= 0 && eye < EyeCount && !EyeUsed[eye];
+        /// Les yeux que Melchisédech aura au combat final.
         public int EyesKept => Enumerable.Range(0, EyeCount).Count(i => !EyeLost[i]);
 
         /// Un œil s'ouvre : il est fait pour cet étage.
@@ -51,13 +62,13 @@ namespace Deck.Rules.Arcana
             EyesOpened[eye]++;
         }
 
-        /// Un nouvel étage : les yeux qu'il n'a pas perdus se rouvrent.
+        /// Un nouvel étage : les trois yeux se rouvrent.
         public void EyesNewFloor()
         {
             for (int i = 0; i < EyeCount; i++) EyeUsed[i] = false;
         }
 
-        /// Démasqué : Melchisédech perd un œil pour toujours, au hasard parmi ceux qui lui restent. Rend lequel (-1 : il n'en avait plus).
+        /// Démasqué : Melchisédech perd un œil pour le combat final, au hasard parmi ceux qui lui restent. Rend lequel (-1 : il n'en avait plus).
         public int BurstEye()
         {
             LastBurst = -1;
@@ -88,7 +99,7 @@ namespace Deck.Rules.Arcana
         public int ReopenEye()
         {
             if (!Eyes) return -1;
-            List<int> used = Enumerable.Range(0, EyeCount).Where(i => EyeUsed[i] && !EyeLost[i]).ToList();
+            List<int> used = Enumerable.Range(0, EyeCount).Where(i => EyeUsed[i]).ToList();
             if (used.Count == 0) return -1;
             int e = used[Rng.Next(used.Count)];
             EyeUsed[e] = false;
@@ -97,10 +108,10 @@ namespace Deck.Rules.Arcana
         }
 
         /// Ce que la table lit quand Melchisédech perd un œil (e : l'œil ; -1 : il n'en avait plus).
-        public static string BurstLine(int e) => e < 0 ? "Melchisédech n'avait déjà plus d'yeux à perdre." : "Melchisédech perd un œil pour toujours : " + EyeNames[e] + " se ferme et ne se rouvrira plus.";
+        public static string BurstLine(int e) => e < 0 ? "Melchisédech n'avait déjà plus d'yeux à perdre." : "Melchisédech perd un œil : il n'aura pas " + EyeNames[e] + " au combat final.";
         /// Ce que la table lit quand un innocent est condamné (e : l'œil rendu ou rouvert ; -1 : rien).
         public string RegainLine(int e) => e < 0 ? "Melchisédech sourit : il avait déjà tous ses yeux ouverts."
-            : "Melchisédech rit : " + EyeNames[e] + " se rouvre" + (LastRegainWasLost ? ", lui qu'on croyait perdu pour toujours." : ".");
+            : "Melchisédech rit : " + EyeNames[e] + (LastRegainWasLost ? " lui revient pour le combat final." : " se rouvre.");
         private bool LastRegainWasLost;
 
         /// Les yeux qui entrent dans la main de Melchisédech au combat final : tous ceux qu'il n'a pas perdus.
@@ -195,13 +206,13 @@ namespace Deck.Rules.Arcana
         {
             Balance b = c.Balance;
             c.Add(new BossCard { Id = "oeil_frappe", Name = "L'Œil qui frappe", Cost = 0, NeedsTarget = true, Exhaust = true, Retain = true, Vfx = "mauvais_oeil",
-                Text = "Ce tour-ci, tes coups et ceux de tes anges font double dégâts au héros visé. Gratuit, une seule fois.",
+                Text = "Ce tour-ci, tes coups et ceux de tes anges font double dégâts au héros visé. C'est gratuit, une seule fois.",
                 Move = new Move { Op = MoveOp.Glare }, Flavor = "Il les a regardés pendant toute la partie. Il sait lequel il veut." });
             c.Add(new BossCard { Id = "oeil_reveil", Name = "L'Œil qui réveille", Cost = 0, NeedsTarget = false, Exhaust = true, Retain = true, Vfx = "oeil_reveil",
-                Text = "Après le tour des héros : toi, ou ton ange le plus blessé, regagne {0} % de la vie perdue. Gratuit, une seule fois.",
+                Text = "Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la vie perdue. C'est gratuit, une seule fois.",
                 Move = new Move { Op = MoveOp.Mend, Amount = b.WakePercent }, Flavor = "On ne tue pas ce qui a encore les yeux ouverts." });
             c.Add(new BossCard { Id = "oeil_piege", Name = "L'Œil qui piège", Cost = 0, NeedsTarget = false, Exhaust = true, Retain = true, Vfx = "appel",
-                Text = "Après le tour des héros : un ange majeur vient se battre à tes côtés. Gratuit, une seule fois.",
+                Text = "Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.",
                 Move = new Move { Op = MoveOp.Summon, FoeId = b.SealThroneEscort }, Flavor = "Le dernier piège. Vous étiez déjà dedans." });
         }
     }

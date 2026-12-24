@@ -22,7 +22,7 @@ namespace Deck.Rules.Arcana
             ArcanaCard d;
 
             d = Card(c, K, T, "atout", "atout_braise", "La Braise", 0, A, Aim.Other,
-                "{0} dégâts à TOUS les anges, puis elle passe à l'allié choisi. Une fois par tour chacun. En fin de tour, qui la tient perd 7 PV.",
+                "{0} dégâts à TOUS les anges, puis elle passe à l'allié choisi. Chacun peut la jouer une fois par tour. En fin de tour, celui qui la tient perd 7 PV.",
                 Dmg(7, 1, Sel.AllEnemies), F(Op.PassTo));
             d.EndTurnHpLoss = 7; d.Accord = true;
             d.Scene = "Une braise rouge passe de patte en patte : le rat la lance, le crapaud la rattrape du bout de la langue.";
@@ -82,7 +82,7 @@ namespace Deck.Rules.Arcana
             d.Scene = "Une patte arrête le balancier d'une pendule ; derrière, les anges restent figés en l'air.";
 
             d = Card(c, K, T, "atout", "tribut", "Le Tribut", 0, P, Aim.None,
-                "Chaque AUTRE héros perd 4 PV. Gagne 2 énergies et pioche {2} cartes.",
+                "Chaque AUTRE héros perd 4 PV. Gagne 2 énergie et pioche {2} cartes.",
                 new Fx { Op = Op.LoseHp, Amount = 4, Sel = Sel.OtherHeroes, NoUp = true }, new Fx { Op = Op.Energy, Amount = 2, Sel = Sel.Self, NoUp = true }, new Fx { Op = Op.Draw, Amount = 2, Sel = Sel.Self });
             d.UpCost = false;
             d.Scene = "Une bête assise sur un coussin, patte tendue ; les trois autres y déposent chacune une goutte d'encre rouge.";
@@ -161,7 +161,9 @@ namespace Deck.Rules.Arcana
                     }
                 case Op.SwapHp:
                     {
-                        if (th == null || th == h || !th.Alive) break;
+                        // tombé en posant la carte (la Vigie, un compte à payer) : un mort n'échange rien, sinon il se relevait à terre et son allié
+                        // restait debout à 0 PV, et le tour ne finissait plus jamais
+                        if (th == null || th == h || !th.Alive || !h.Alive) break;
                         int mine = h.Hp, his = th.Hp;
                         h.Hp = Math.Min(h.MaxHp, his); th.Hp = Math.Min(th.MaxHp, mine);
                         Emit(AEvent.Buffed, actor: h.Id, target: th.Id, vfx: "vases", text: h.Name + " et " + th.Name + " échangent leurs PV : " + h.Name + " en a " + h.Hp + ", " + th.Name + " en a " + th.Hp + ".");

@@ -334,8 +334,7 @@ namespace Deck.UI
             RectTransform rt = Rect("Tampon " + word, _layer, StageW * 0.5f, y, 1600f, shown * 1.4f);
             TextMeshProUGUI t = Label(rt, word, shown, color, true);
             t.characterSpacing = 6f;
-            t.outlineWidth = 0.2f;
-            t.outlineColor = UiKit.Ink;
+            Outline(t, 0.2f, UiKit.Ink);
             float rot = (Hash(Real * 91.7f) - 0.5f) * 4f;
             Add(rt, 1.25f, (i, s) =>
             {
@@ -354,8 +353,7 @@ namespace Deck.UI
             RectTransform rt = Rect("Tampon " + word, _layer, at.x, at.y, 900f, size * 1.4f);
             TextMeshProUGUI t = Label(rt, word, size, color, true);
             t.characterSpacing = 4f;
-            t.outlineWidth = 0.2f;
-            t.outlineColor = UiKit.Ink;
+            Outline(t, 0.2f, UiKit.Ink);
             Add(rt, 1.4f, (i, s) =>
             {
                 int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
@@ -401,6 +399,16 @@ namespace Deck.UI
             return at;
         }
 
+        /// <summary>
+        /// Le contour d'un mot. revue23 : chez les invités en ligne, un texte posé avant que l'interface soit montrée n'a pas encore
+        /// son matériau, et outlineWidth levait une NullReferenceException (TMP SetOutlineThickness) : sans matériau, pas de contour.
+        /// </summary>
+        private static void Outline(TextMeshProUGUI t, float width, Color color)
+        {
+            if (t == null || t.font == null || t.fontSharedMaterial == null) return;
+            try { t.outlineWidth = width; t.outlineColor = color; } catch (System.NullReferenceException) { }
+        }
+
         public static void Word(string word, Vector2 at, Color color, float size = 46f)
         {
             if (!Ready || Quiet || string.IsNullOrEmpty(word)) return;
@@ -409,12 +417,12 @@ namespace Deck.UI
             TextMeshProUGUI t = Label(rt, word, size, color, true);
             t.characterSpacing = 4f;
             // la vraie largeur du mot (les longs, COUP DE GRÂCE, LA PEAU REPOUSSE, dépassaient la boîte et sortaient de l'écran)
-            float wPx = t.GetPreferredValues(word).x + 24f;
+            float wPx = word.Length * size * 0.62f + 24f;
+            try { if (t.font != null && t.fontSharedMaterial != null) wPx = t.GetPreferredValues(word).x + 24f; } catch (System.NullReferenceException) { }
             rt.sizeDelta = new Vector2(wPx, size * 1.5f);
             at = FreeWordSpot(at, wPx * 0.5f * 1.15f, size * 0.62f * 1.15f + wPx * 0.5f * 0.09f); // + la pente du mot (jusqu'à 5 degrés)
             t.characterSpacing = 4f;
-            t.outlineWidth = 0.22f;
-            t.outlineColor = UiKit.Ink;
+            Outline(t, 0.22f, UiKit.Ink);
             float rot = (Hash(Real * 37.3f) - 0.5f) * 10f;
             Add(rt, 1.0f, (i, s) =>
             {
@@ -450,8 +458,10 @@ namespace Deck.UI
             }
             TextMeshProUGUI t = Label(rt, text, 28f, UiKit.Ink, false, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            if (paper == null) { t.outlineWidth = 0.18f; t.outlineColor = UiKit.Cream; }
-            float w = Mathf.Min(1200f, t.GetPreferredValues(text).x + 64f);
+            if (paper == null) Outline(t, 0.18f, UiKit.Cream);
+            float pw = text.Length * 15f; // repli si la police n'est pas prête (NRE déjà vue chez les invités)
+            try { if (t.font != null) pw = t.GetPreferredValues(text).x; } catch (System.Exception) { }
+            float w = Mathf.Min(1200f, pw + 64f);
             rt.sizeDelta = new Vector2(w, 52f); // billet visible de y 183 à 247, au-dessus des bulles d'intention (y 250)
             if (paper != null)
             {

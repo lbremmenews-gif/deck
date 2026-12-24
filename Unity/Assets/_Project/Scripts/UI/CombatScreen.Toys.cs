@@ -409,17 +409,6 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>Les dépositions : le clapet de la boîte claque, la plume remue dans l'encrier, le tampon saute et retombe.</summary>
-        private void DepositionToys()
-        {
-            Image flap = ToyPiece(_phase, "jouet_clapet", 62, 384, 96, 30, 0.5f, 0.1f);
-            if (flap != null) { ToyHit(flap, "clapet", "toc", 0.6f); ToyAnim(flap.rectTransform, null, "clapet", ToyMove.Squash, 2.4f); }
-            Image quill = ToyPiece(_phase, "jouet_plume", 30, 652, 150, 170, 54f / 150f, 160f / 170f);
-            if (quill != null) { ToyHit(quill, "plume_depot", "plume", 0.6f); ToyAnim(quill.rectTransform, null, "plume_depot", ToyMove.Swing, 0.5f, 1.6f); }
-            Image stamp = ToyPiece(_phase, "jouet_tampon", 128, 804, 56, 76, 0.5f, 1f);
-            if (stamp != null) { ToyHit(stamp, "tampon", "toc", 0.8f, null, 0.32f); ToyAnim(stamp.rectTransform, null, "tampon", ToyMove.Hop, 0.8f); }
-        }
-
         /// <summary>Les épreuves, dans la réserve : l'applique grésille, on frappe au trou de souris et deux yeux y viennent, le bocal tinte.</summary>
         private void TrialToys()
         {

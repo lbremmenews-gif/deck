@@ -228,13 +228,22 @@ namespace Deck.Rules.Tests
             Assert.Equal(CaseKind.Piege, n.Kind);
             Assert.True(n.Sabotaged); Assert.False(n.ByEye);
             List<FlowEvent> ev = g.Drain();
-            Assert.Contains(ev, e => e.kind == "menace_reste" && e.vis == 0 && e.text.Contains("pour toute la partie"));
+            Assert.Contains(ev, e => e.kind == "menace_reste" && e.vis == 0 && e.text.Contains("Il ne lui en reste que 4"));
             Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupSpoil, 0)));  // une fois par partie
             Assert.True(g.Run.EyeReady(ArcanaRun.EyePiege));                     // l'Œil qui piège n'a pas été touché
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupBall)));      // Troubler la boule
             Assert.True(m.Fog);
             Assert.Equal(3, g.SabotagesLeft);
             Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, sb + ArcanaGame.CoupBall)));
+            // un nouveau possédé retrouve tous les sabotages (Loïc, 20 décembre : « quand il y a un nouveau traître, il faut reset les sabotages »)
+            g.Run.SetPossessed(loyal);
+            Assert.Equal(5, g.SabotagesLeft);
+            Assert.Equal(5, g.ViewFor(poss).grid.sabotagesLeft);
+            m.Fog = false;
+            Assert.True(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, sb + ArcanaGame.CoupBall)));     // le nouvel hôte peut troubler la boule
+            Assert.Equal(4, g.SabotagesLeft);
+            g.Run.SetPossessed(loyal);                                            // la même âme reprise : c'est aussi un nouvel hôte
+            Assert.Equal(5, g.SabotagesLeft);
             // sans l'option : les yeux seuls
             FlowOptions o = FlowOptions.GrandMap(); o.EyesSabotages = false;
             ArcanaGame h = GridFlowTests.NewGame(51, o);

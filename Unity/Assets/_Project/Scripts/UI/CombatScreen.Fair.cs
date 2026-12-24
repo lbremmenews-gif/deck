@@ -13,16 +13,18 @@ namespace Deck.UI
     /// <summary>
     /// La Fête foraine du Diable (demandes de Loïc du 19 décembre : cinq mini-jeux à la première personne, tenue par le Diable, « quand on est le chien,
     /// on voit les pattes du chien »). Règles : Rules/Flow/ArcanaGame.Fair.cs (une case de l'étage 2, on paie en dents).
-    /// Ici : l'allée (les cinq stands à cliquer, la Bouche où la Taupe échange les dents, l'ardoise des scores de toute la table, la sortie).
-    /// Les cinq jeux : CombatScreen.FairGames.cs. L'écran joue, compte un score de 0 à 100 et l'envoie (FairScore) ; l'hôte donne la médaille.
+    /// Ici : l'allée (les quatre portes des stands tirés au sort parmi vingt, la Bouche où la Taupe échange les dents, l'ardoise des scores de toute la table, la sortie).
+    /// Les jeux : CombatScreen.FairGames.cs (les cinq premiers) et CombatScreen.FairGames2.cs (quinze de plus ; le 20 déc. Loïc en a voulu une vingtaine, 4 tirés au sort à chaque fête). L'écran joue, compte un score de 0 à 100 et l'envoie (FairScore) ; l'hôte donne la médaille.
     /// Images : Docs/maquette-vfx/foirekit.js (aperçus : foireshot.js). Bruits : Audio/outils/bruitages_foire.py. Test au clic : lot FO.
     /// </summary>
     public sealed partial class CombatScreen
     {
-        // les places peintes dans le décor foire_allee (foire.js, ALLEE) : tir, queue, tape, train, glaces
+        // les quatre portes des stands tirés (foire.js, PORTES) : la pièce foire_porte_<id> fait 340 x 540, son haut en y 104 ;
+        // son ouverture (ce qu'on clique) va de x - 118 à x + 118 et de y 214 à 634
+        private static readonly float[] FairDoorX = { 210f, 590f, 1330f, 1710f };
         private static readonly float[][] FairStandRect =
         {
-            new[] { 82f, 214f, 318f, 634f }, new[] { 462f, 214f, 698f, 634f }, new[] { 1222f, 214f, 1458f, 634f }, new[] { 842f, 214f, 1078f, 540f }, new[] { 1602f, 214f, 1838f, 634f }
+            new[] { 92f, 214f, 328f, 634f }, new[] { 472f, 214f, 708f, 634f }, new[] { 1212f, 214f, 1448f, 634f }, new[] { 1592f, 214f, 1828f, 634f }
         };
         private static readonly float[] FairBouche = { 50f, 640f, 410f, 1080f }, FairSlate = { 1340f, 846f, 1870f, 1054f }, FairExit = { 1138f, 906f, 1312f, 972f };
         // la carte du Diable (la même qu'à la chambre 145), debout au milieu de l'allée ; celle de la Taupe, posée sur le comptoir de la Bouche
@@ -111,7 +113,7 @@ namespace Deck.UI
             // ---- ce que dit le Diable, sur la marge de papier du haut : une phrase, pas plus
             bool allTried = a.medals.All(m => m >= 0);
             string say = a.stage == 1 ? "Le festival a son Champion." : a.ready ? "Tu attends les autres à la sortie." : a.jackpot ? "Le Gros Lot est tombé. Tu me dois une faveur."
-                : a.medals.All(m => m < 0) ? "Cinq stands. Un essai offert à chacun. Ici, on paie en dents."
+                : a.medals.All(m => m < 0) ? "Quatre stands ce soir. Chacun a un essai offert. Ici, on paie en dents."
                 : allTried ? "Le plus haut total sera mon Champion : " + a.championGold + " pièces, ou mon anneau." : a.teeth > 0 ? "Tes dents s'échangent à la Bouche." : "Rejoue, ou sors. La nuit est courte.";
             DebugFairSay = say;
             FairTxt(_phase, "« " + say + " »", 330, 8, 1260, 44, 25, ink, false).fontStyle = FontStyles.Italic;
@@ -123,10 +125,13 @@ namespace Deck.UI
             ToyPiece(_phase, "foire_dent", 24, 5, 40, 50);
             FairTxt(_phase, "× " + a.teeth, 70, 6, 200, 48, 34, ink, true, TextAlignmentOptions.MidlineLeft);
 
-            // ---- les cinq stands : un clic ouvre leur fiche ; ma médaille pend à l'enseigne
+            // ---- les quatre stands tirés pour cette fête : leur porte (on voit le stand derrière) ; un clic ouvre leur fiche ; ma médaille pend à l'enseigne
             for (int i = 0; i < FairStandRect.Length && i < a.names.Length; i++)
             {
                 float[] r = FairStandRect[i]; int stand = i;
+                string sid = i < a.ids.Length ? a.ids[i] : "";
+                Image door = ToyPiece(_phase, "foire_porte_" + sid, FairDoorX[i] - 170f, 104f, 340, 540);
+                if (door != null) door.raycastTarget = false;
                 Image hit = FairBox(_phase, r[0], r[1], r[2] - r[0], r[3] - r[1], new Color(1f, 1f, 1f, 0f), "Stand " + a.names[i]);
                 if (!a.ready) MakeClickable(hit, () => { _fairPick = _fairPick == stand ? -1 : stand; Redraw(); });
                 int m = i < a.medals.Length ? a.medals[i] : -1;
@@ -158,12 +163,12 @@ namespace Deck.UI
                 Color rc = row.champion ? UiKit.Ochre : cream;
                 TextMeshProUGUI nm = FairTxt(_phase, SeatName(row.player) + (row.playing >= 0 ? "…" : ""), sx + 14, y, 152, 32, 20, rc, row.champion, TextAlignmentOptions.MidlineLeft);
                 nm.textWrappingMode = TextWrappingModes.NoWrap; nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 20;
-                for (int s = 0; s < row.medals.Length && s < 5; s++)
+                for (int s = 0; s < row.medals.Length && s < 4; s++)
                 {
-                    if (row.medals[s] < 0) { FairBox(_phase, sx + 184 + s * 38, y + 14, 7, 7, new Color(1f, 1f, 1f, 0.25f), "Pas joué"); continue; }
-                    ToyPiece(_phase, "foire_medaille_" + row.medals[s], sx + 173 + s * 38, y + 1, 27, 32);
+                    if (row.medals[s] < 0) { FairBox(_phase, sx + 184 + s * 46, y + 14, 7, 7, new Color(1f, 1f, 1f, 0.25f), "Pas joué"); continue; }
+                    ToyPiece(_phase, "foire_medaille_" + row.medals[s], sx + 173 + s * 46, y + 1, 27, 32);
                 }
-                // le total des cinq stands : c'est lui qui fait le Champion du festival
+                // le total des quatre stands : c'est lui qui fait le Champion du festival
                 FairTxt(_phase, row.total + " pts", sx + 364, y, 86, 32, 19, rc, row.champion, TextAlignmentOptions.MidlineRight);
                 FairTxt(_phase, row.ready ? "sorti" : row.teeth.ToString(), sx + 452, y, row.ready ? 70 : 38, 32, row.ready ? 15 : 19, cream, false, TextAlignmentOptions.MidlineRight);
                 if (!row.ready) ToyPiece(_phase, "foire_dent", sx + 494, y + 4, 21, 26);
@@ -176,8 +181,15 @@ namespace Deck.UI
                 MakeClickable(exit, () => { _fairPick = -1; PlayFlow(FK.FairReady); });
                 if (a.teeth > 0) FairTxt(_phase, "tes dents restantes\nsont rachetées", 1105, 978, 240, 40, 14, cream, false);
             }
+            else
+            {
+                // déjà sorti, les autres jouent encore : on peut revenir
+                Image back = FairBox(_phase, FairExit[0], FairExit[1], FairExit[2] - FairExit[0], FairExit[3] - FairExit[1], new Color(1f, 1f, 1f, 0f), "Revenir");
+                MakeClickable(back, () => PlayFlow(FK.FairReady, 0));
+                FairTxt(_phase, "sorti : clique\npour revenir", 1105, 978, 240, 40, 14, cream, false);
+            }
 
-            if (_fairPick >= 0 && _fairPick < 5) FairStandPanel(a, _fairPick);
+            if (_fairPick >= 0 && _fairPick < a.names.Length) FairStandPanel(a, _fairPick);
             else if (_fairPick == 5) FairLotsPanel(a);
 
             // ---- les nouvelles : mon essai fini, un lot pris, le Gros Lot
@@ -252,7 +264,7 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Le Champion du festival (demandes de Loïc du 19 décembre) : le plus haut total des cinq stands. Toute la table voit son nom ; lui choisit :
+        /// Le Champion du festival (demandes de Loïc du 19 décembre) : le plus haut total des quatre stands. Toute la table voit son nom ; lui choisit :
         /// les pièces, ou l'anneau de commandement du Diable (sur la carte, une fois allumé, il choisit seul la route, sans vote).
         /// S'il prend l'anneau, une petite scène joue (l'anneau descend sur sa patte) avant que le choix parte. Aucun éclair blanc.
         /// </summary>
@@ -304,7 +316,7 @@ namespace Deck.UI
                 _fairPactAt = Now; _fairPactSent = false; Sfx.Play("foire_anneau", 1f); Sfx.Play("foire_cloche", 0.7f, 0.7f, 0.5f); Redraw();
             });
             b.interactable = a.canPact;
-            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Plus de vote.", 1125, 694, 540, 56, 18, cream, false);
+            FairTxt(_phase, "Sur la carte, quand tu l'allumes : pendant " + a.ringMoves + " déplacements, tu choisis seul la route. Il n'y a plus de vote.", 1125, 694, 540, 56, 18, cream, false);
         }
 
         /// <summary>

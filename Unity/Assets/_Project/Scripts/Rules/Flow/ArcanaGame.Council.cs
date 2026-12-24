@@ -253,7 +253,7 @@ namespace Deck.Rules.Flow
                             Say("conseil", NameOf(Chief) + " ne réquisitionne rien.", 0, -1, "conseil_requisition_rien");
                         }
                         NextStage(StageSoupcon);
-                        Say("conseil", GridOn ? "Avant de se lever : chacun pose son épingle. Le plus épinglé restera sous surveillance jusqu'au prochain Conseil." : "Avant de se lever : chacun pose son épingle. Le plus épinglé passera le prochain chapitre sous surveillance.", 0, -1, "conseil_soupcon");
+                        Say("conseil", GridOn ? "Avant de se lever, chacun pose son épingle. Le plus épinglé restera sous surveillance jusqu'au prochain Conseil." : "Avant de se lever, chacun pose son épingle. Le plus épinglé passera le prochain chapitre sous surveillance.", 0, -1, "conseil_soupcon");
                         return true;
                     }
 
@@ -362,20 +362,20 @@ namespace Deck.Rules.Flow
             switch (_cStage)
             {
                 case StageBilan:
-                    return "Tous les combats " + (GridOn ? "depuis le dernier Conseil" : "du chapitre") + ". Main lourde (le plus de dégâts) et Bonne Âme (le plus d'Armure et de soins donnés) : " + b.TitleGold
+                    return "Tous les combats " + (GridOn ? "depuis le dernier Conseil" : "du chapitre") + ". La Main lourde (le plus de dégâts) et la Bonne Âme (le plus d'Armure et de soins donnés) gagnent " + b.TitleGold
                         + " pièces. Le Tire-au-flanc (le plus d'énergie perdue) ne peut pas être élu Chef.";
                 case StageChef:
                     return "À patte levée, chacun choisit un AUTRE joueur. Le Chef tranche les égalités des votes à patte levée, "
-                        + "et a droit à une Réquisition : prendre une carte à un joueur pour la donner à un autre." + (Chief >= 0 ? " Égalité : le vote du Chef sortant (" + NameOf(Chief) + ") l'emporte." : " Égalité : le sort décide.");
+                        + "et a droit à une Réquisition : prendre une carte à un joueur pour la donner à un autre." + (Chief >= 0 ? " En cas d'égalité, le vote du Chef sortant (" + NameOf(Chief) + ") l'emporte." : " En cas d'égalité, le sort décide.");
                 case StageAtouts:
-                    return "Un Atout : une carte sans classe, plus forte. À patte levée, chacun choisit un AUTRE joueur, qui la reçoit. Égalité : le Chef tranche. "
+                    return "Un Atout est une carte sans classe, plus forte. À patte levée, chacun choisit un AUTRE joueur pour la recevoir. En cas d'égalité, le Chef tranche. "
                         + "Un seul Atout par joueur et par Conseil. Au combat final, un Atout donné au possédé est perdu.";
                 case StageRequisition:
                     return "Le Chef peut prendre UNE carte à un joueur et la donner à un autre, jamais à lui-même. Toute la table le voit. "
-                        + "Ni Malédiction ni souvenir interdit ; un deck garde au moins " + FlowContent.MinDeck + " cartes.";
+                        + "Il ne peut prendre ni Malédiction ni souvenir interdit, et un deck garde au moins " + FlowContent.MinDeck + " cartes.";
                 default:
                     return "Chacun épingle un joueur, ou personne. Avec au moins " + PinsToWatch + " épingles, le plus épinglé passe sous surveillance : toute la table voit sa main en combat jusqu'au prochain Conseil. "
-                        + "Égalité : l'épingle du Chef l'emporte. Si le possédé n'est pas celui qu'on surveille, il touche " + b.CouncilDime + " Dîme en secret.";
+                        + "En cas d'égalité, l'épingle du Chef l'emporte. Si le possédé n'est pas celui qu'on surveille, il touche " + b.CouncilDime + " Dîme en secret.";
             }
         }
 

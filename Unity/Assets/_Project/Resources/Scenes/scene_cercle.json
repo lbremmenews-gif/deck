@@ -1,0 +1,114 @@
+{
+ "id": "cercle",
+ "layout": "objets",
+ "decor": "scene_cercle",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_cercle_places",
+   "x": 400,
+   "y": 706,
+   "w": 320,
+   "h": 128,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_cercle_barriere",
+   "x": 745,
+   "y": 820,
+   "w": 270,
+   "h": 200,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "toc"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_cercle_anneaux"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 400,
+   "y": 706,
+   "w": 780,
+   "h": 296,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_cercle_ovni"
+   ],
+   "durees": [
+    11
+   ],
+   "sons": [
+    "ovni"
+   ],
+   "volume": 0.08,
+   "x": 690,
+   "y": 230,
+   "w": 160,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 12,
+   "bobT": 11,
+   "bx": 100,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "feuilles",
+    ""
+   ],
+   "volume": 0.16,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ],
+ "colonne": 1250
+}

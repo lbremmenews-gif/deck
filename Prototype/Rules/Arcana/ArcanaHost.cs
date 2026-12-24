@@ -72,8 +72,47 @@ namespace Deck.Rules.Arcana
         public int BossPlayHit(BossPlay p)
         {
             if (Boss == null || p == null || !p.Card.Move.IsAttack) return 0;
-            int v = FoeHit(Boss.Unit, p.Card.Move.Amount);
+            int v = AsPlayed(p, () => FoeHit(Boss.Unit, p.Card.Move.Amount));
             return p.Card.Move.Op == MoveOp.Swoop && SwoopBare(p) ? v * 2 : v;
+        }
+
+        /// Calcule quelque chose sur Melchisédech tel qu'il sera quand cette carte tombera : les cartes posées AVANT elle ont déjà joué
+        /// (il a pris de la Force, il n'est plus Affaibli). null : une carte encore en main, posée après toutes les autres. Rien ne change pour de vrai.
+        private T AsPlayed<T>(BossPlay p, Func<T> what)
+        {
+            FoeUnit u = Boss.Unit;
+            int force = u.Force, sap = u.Sap, weak = u.Weak;
+            foreach (BossPlay q in Boss.Committed)
+            {
+                if (q == p) break;
+                Move m = (q.Card.Move.Op == MoveOp.Fetch ? FetchedBy(q) : q)?.Card.Move;
+                if (m == null) continue;
+                if (m.Op == MoveOp.Strengthen) u.Force += m.Amount;
+                else if (m.Op == MoveOp.Anvil) u.Force += m.Extra;
+                else if (m.Op == MoveOp.Purge || m.Op == MoveOp.Dissonance) { u.Sap = 0; u.Weak = 0; }
+            }
+            try { return what(); }
+            finally { u.Force = force; u.Sap = sap; u.Weak = weak; }
+        }
+
+        /// « Trou de Mémoire » et « Sans Père ni Mère » : Melchisédech se nettoie. Retour de la bêta 9 (21 décembre) : « la carte qui est
+        /// censée enlever la marque ne marche pas sur l'Affaibli, que sur la Brûlure ». Pour un joueur, l'Affaibli est une marque comme les
+        /// autres : elle part donc aussi. Trou de Mémoire n'ôte que la moitié de sa plus grosse Marque, comme avant, mais la carte le dit maintenant.
+        private void BossShakeOff(FoeUnit f, bool all)
+        {
+            bool weak = f.Weak > 0 || f.Sap > 0;
+            f.Weak = 0; f.Sap = 0;
+            if (all)
+            {
+                foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) { o.Marks[i] = 0; o.Tagged[i] = false; }
+                Emit(AEvent.Purged, actor: f.Id, target: f.Id, vfx: "purge", text: f.Name + " efface toutes les Marques" + (weak ? ", et il n'est plus Affaibli." : "."));
+                return;
+            }
+            bool any = f.Marks.Sum() > 0 || f.Tagged.Any(x => x);
+            int cut = HalveBestMark(f, out Suit suit);
+            string mark = any ? "coupe en deux sa Marque « " + SuitName(suit) + " »" + (cut > 0 ? " (" + cut + " en moins)" : "") : "";
+            Emit(AEvent.MarksConsumed, actor: f.Id, target: f.Id, amount: cut, vfx: "voix_parjure",
+                text: f.Name + " " + (!any && !weak ? "n'avait rien à oublier." : mark + (any && weak ? ", et " : "") + (weak ? "n'est plus Affaibli" : "") + "."));
         }
 
         /// Les Serres du Hibou : celui qui prendra le coup n'aura-t-il plus d'Armure quand elles tomberont ? On compte l'Armure qu'il a
@@ -213,7 +252,7 @@ namespace Deck.Rules.Arcana
             if (dealt >= h.Hp && Holder(h) != null) dealt = h.Hp - 1;
             HeroHpLost += Math.Min(dealt, h.Hp);
             h.Hp = Math.Max(0, h.Hp - dealt);
-            Emit(AEvent.Damaged, actor: f.Id, target: h.Id, amount: dealt, vfx: "piquants",
+            Emit(AEvent.Damaged, actor: f.Id, target: h.Id, amount: dealt, blocked: blocked, vfx: "piquants",
                 text: h.Name + " se pique sur " + f.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             if (!h.Alive) Down(h); else HeroSeize(h);
         }
@@ -244,7 +283,7 @@ namespace Deck.Rules.Arcana
                     if (dealt >= h.Hp && Holder(h) != null) dealt = h.Hp - 1;
                     HeroHpLost += Math.Min(dealt, h.Hp);
                     h.Hp = Math.Max(0, h.Hp - dealt);
-                    Emit(AEvent.Damaged, target: h.Id, amount: dealt, vfx: "burn_tick", text: "La Brûlure ronge " + h.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
+                    Emit(AEvent.Damaged, target: h.Id, amount: dealt, blocked: blocked, vfx: "burn_tick", text: "La Brûlure ronge " + h.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
                     h.Burn--;
                     if (!h.Alive) { Down(h); continue; }
                     HeroSeize(h);
@@ -310,7 +349,7 @@ namespace Deck.Rules.Arcana
                     return name + " va retirer " + m.Amount + " d'Armure à chaque héros, juste avant les coups posés après cette carte.";
                 case MoveOp.Scorch:
                     title = "Brûlures";
-                    return name + " va poser " + m.Amount + " Brûlures sur chaque héros : en fin de tour, 1 dégât par Brûlure, puis elles baissent de 1.";
+                    return name + " va poser " + m.Amount + " Brûlures sur chaque héros : en fin de tour, chaque Brûlure fait 1 dégât, puis elles baissent de 1.";
                 case MoveOp.Bellows:
                     title = "Soufflet";
                     return name + " va doubler les Brûlures de chaque héros.";

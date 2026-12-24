@@ -31,6 +31,13 @@ namespace Deck.Net
         private readonly HashSet<int> _botPlayers = new HashSet<int>();
         /// <summary>Joueurs présents dont l'hôte a confié le siège au robot parce qu'ils ne répondent plus. Ils reçoivent toujours leur vue.</summary>
         private readonly HashSet<int> _autoPlayers = new HashSet<int>();
+        /// <summary>Partie reprise d'une sauvegarde : les amis pas encore revenus. Leur siège attend (ni robot ni joueur) ; l'hôte peut le confier au robot.</summary>
+        private readonly HashSet<int> _awaitPlayers = new HashSet<int>();
+        /// <summary>
+        /// Posée par OnlineGame avant de créer la table : la partie en ligne sauvegardée à reprendre (bouton « Reprendre » de « Jouer à plusieurs »).
+        /// La table la relit dès qu'elle s'ouvre, au lieu d'attendre le choix des héros.
+        /// </summary>
+        public static Deck.Authority.GameJournal PendingResume;
 
         /// <summary>Hôte : partie complète (6 chapitres) ou courte (2 chapitres).</summary>
         public bool FullGame = true;
@@ -48,8 +55,9 @@ namespace Deck.Net
                 NetworkManager.OnClientConnectedCallback += OnClientConnected;
                 NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
                 foreach (ulong id in NetworkManager.ConnectedClientsIds) AddClient(id);
+                if (PendingResume != null) { var j = PendingResume; PendingResume = null; ResumeFrom(j); }
             }
-            else HelloRpc(BuildStamp.Value, LocalName);
+            else HelloRpc(BuildStamp.Value, LocalName, Deck.UI.Profile.Pages);
             Changed?.Invoke();
         }
 
@@ -92,6 +100,56 @@ namespace Deck.Net
             if (Lobby.AllReady) StartGame(out _);
         }
 
+        // ---------------------------------------------------------------- rejouer (22 décembre)
+
+        /// <summary>Vrai entre « REJOUER » et le début de la partie suivante : une vue attardée de la partie finie ne ramène pas à l'écran de fin.</summary>
+        private bool _backAtTable;
+
+        /// <summary>
+        /// REJOUER, à l'écran de fin : ce joueur revient à la même table (même code, mêmes amis). Le premier qui clique la rouvre pour tous ;
+        /// les autres reviennent quand ils cliquent à leur tour.
+        /// </summary>
+        public void RequestReplay()
+        {
+            _backAtTable = true;
+            MyView = null;
+            MyLog.Clear();
+            if (IsServer) HandleReplay(NetworkManager.LocalClientId, Deck.UI.Profile.Pages);
+            else RequestReplayRpc(Deck.UI.Profile.Pages);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RequestReplayRpc(int pages, RpcParams rpc = default) => HandleReplay(rpc.Receive.SenderClientId, pages);
+
+        private void HandleReplay(ulong client, int pages)
+        {
+            if (Lobby.started)
+            {
+                if (_auth == null || !HostGameOver) { ResendView(client); return; }   // la partie n'est pas finie : il y retourne
+                Reopen();
+            }
+            Lobby.ComeBack(client);
+            LobbySeat s = Lobby.SeatOf(client);
+            if (s != null) s.pages = Mathf.Clamp(pages, 0, Deck.Rules.Arcana.ArcanaPages.Count);   // la partie finie a pu lui ouvrir une Page du Livre
+            BroadcastLobby();
+        }
+
+        /// <summary>Hôte : la partie finie est rangée, la table redevient un salon.</summary>
+        private void Reopen()
+        {
+            HostAutosave();   // la sauvegarde de la partie finie s'efface, si ce n'est pas déjà fait
+            _auth = null;
+            _clientToPlayer.Clear();
+            _playerToClient.Clear();
+            _botPlayers.Clear();
+            _autoPlayers.Clear();
+            _awaitPlayers.Clear();
+            _botAt = -1f; _botNext = 0;
+            _savedSteps = -1; _saveDeleted = false;
+            Lobby.Reopen();
+            Debug.Log("[TABLE] la table rouvre pour une autre partie : " + Lobby.seats.Count + " joueur(s)");
+        }
+
         /// <summary>Envoyer une intention de jeu. Le siège est déduit de la connexion par l'hôte, jamais déclaré.</summary>
         public void Submit(PlayerIntent intent)
         {
@@ -104,7 +162,7 @@ namespace Deck.Net
         /// (les deux jeux ne se comprendraient pas). S'il revient en cours de partie, il reçoit sa vue ici.
         /// </summary>
         [Rpc(SendTo.Server)]
-        private void HelloRpc(string build, string name, RpcParams rpc = default)
+        private void HelloRpc(string build, string name, int pages, RpcParams rpc = default)
         {
             ulong id = rpc.Receive.SenderClientId;
             if ((build ?? "") != (Lobby.build ?? ""))
@@ -113,6 +171,9 @@ namespace Deck.Net
                 NetworkManager.DisconnectClient(id, "ce n'est pas la même version du jeu que l'hôte. Demande-lui son dossier de jeu.");
                 return;
             }
+            if (Lobby.started) TakeNamedSeat(id, CleanName(name));   // partie reprise : chacun retrouve SON héros, par son nom
+            LobbySeat hs = Lobby.SeatOf(id);
+            if (hs != null) hs.pages = Mathf.Clamp(pages, 0, Deck.Rules.Arcana.ArcanaPages.Count);   // ses Pages du Livre
             HandleName(id, name);
             SendLobbyTo(id);
             ResendView(id);
@@ -121,7 +182,14 @@ namespace Deck.Net
         // ---------------------------------------------------------------- le nom du joueur
 
         /// <summary>Le nom que ce joueur s'est donné sur cette machine (réglage « nom_joueur »), vide s'il n'en a pas.</summary>
-        public static string LocalName => CleanName(PlayerPrefs.GetString("nom_joueur", ""));
+        public static string LocalName
+        {
+            get
+            {
+                string n = CleanName(PlayerPrefs.GetString("nom_joueur", ""));
+                return n.Length > 0 ? n : CleanName(Deck.UI.SteamService.PersonaName); // sans nom choisi : son nom Steam (vide sans Steam)
+            }
+        }
 
         /// <summary>Un nom affichable : sans balises, sans retours à la ligne, 14 caractères au plus.</summary>
         public static string CleanName(string raw)
@@ -215,6 +283,8 @@ namespace Deck.Net
 
         private void ApplyView(PlayerView view, List<EventLine> events)
         {
+            if (_backAtTable && view != null && view.over) return;
+            _backAtTable = false;
             MyView = view;
             if (events != null) MyLog.AddRange(events);
             Changed?.Invoke();
@@ -239,6 +309,7 @@ namespace Deck.Net
                 _playerToClient[player] = id;
                 _clientToPlayer[id] = player;
                 _botPlayers.Remove(player);
+                _awaitPlayers.Remove(player);
                 foreach (ulong other in _clientToPlayer.Keys) if (other != id) NoticeTo(other, back.label + " est de retour.");
                 Debug.Log("[TABLE] retour en cours de partie : siège " + player);
                 BroadcastLobby();
@@ -247,7 +318,7 @@ namespace Deck.Net
             if (Lobby.seats.Count >= LobbyState.MaxSeats) { NetworkManager.DisconnectClient(id, "la table est complète (4 joueurs)."); return; }
             int seat = Enumerable.Range(0, LobbyState.MaxSeats).First(s => Lobby.seats.All(x => x.seat != s));
             var added = new LobbySeat { seat = seat, clientId = (long)id };
-            if (id == NetworkManager.LocalClientId) added.name = LocalName; // l'hôte : son nom vient de sa machine ; un invité le donne en disant bonjour
+            if (id == NetworkManager.LocalClientId) { added.name = LocalName; added.pages = Deck.UI.Profile.Pages; } // l'hôte : son nom et ses pages viennent de sa machine ; un invité les donne en disant bonjour
             added.label = SeatLabel(added, id);
             Lobby.seats.Add(added);
             Lobby.seats.Sort((a, b) => a.seat.CompareTo(b.seat));
@@ -266,6 +337,12 @@ namespace Deck.Net
                 if (s == null || !s.connected) continue;
                 list.Add((kv.Value, GameName(s), _autoPlayers.Contains(kv.Value)));
             }
+            // partie reprise : les amis pas encore revenus (l'hôte peut confier leur siège au robot pour ne pas attendre)
+            foreach (int p in _awaitPlayers)
+            {
+                LobbySeat s = _playerToClient.TryGetValue(p, out ulong c) ? Lobby.SeatOf(c) : null;
+                list.Add((p, (s != null ? GameName(s) : "Joueur " + (p + 1)) + " (absent)", false));
+            }
             list.Sort((a, b) => a.player.CompareTo(b.player));
             return list;
         }
@@ -278,6 +355,16 @@ namespace Deck.Net
         {
             if (!IsServer || _auth == null) return;
             if (!_playerToClient.TryGetValue(player, out ulong client)) return;
+            if (on && _awaitPlayers.Remove(player))
+            {
+                // un ami absent de la partie reprise : le robot joue pour lui ; s'il revient, il reprend son siège
+                _botPlayers.Add(player);
+                LobbySeat ws = Lobby.SeatOf(client);
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) NoticeTo(other, (ws != null ? GameName(ws) : "Un joueur") + " n'est pas là : le robot joue pour lui.");
+                RunBots();
+                Changed?.Invoke();
+                return;
+            }
             if (client == NetworkManager.LocalClientId || _botPlayers.Contains(player)) return;
             LobbySeat s = Lobby.SeatOf(client);
             string who = s != null ? GameName(s) : "Un joueur";
@@ -301,7 +388,17 @@ namespace Deck.Net
             if (s == null) return;
             if (!Lobby.started)
             {
-                Lobby.seats.Remove(s);
+                if (Lobby.Remove(s))
+                    foreach (LobbySeat other in Lobby.seats) NoticeTo((ulong)other.clientId, GameName(s) + " a quitté la table. Remettez « prêt » pour jouer quand même.");
+                BroadcastLobby();
+                return;
+            }
+            if (HostGameOver)
+            {
+                // la partie est finie : pas de robot à asseoir, les autres lisent la feuille de fin
+                s.connected = false;
+                _clientToPlayer.Remove(id);
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) NoticeTo(other, GameName(s) + " a quitté la table.");
                 BroadcastLobby();
                 return;
             }
@@ -369,6 +466,9 @@ namespace Deck.Net
             var cmd = Environment.GetCommandLineArgs(); int forced = -1;
             for (int i = 0; i + 1 < cmd.Length; i++) if (cmd[i] == "-deck-possede") int.TryParse(cmd[i + 1], out forced);
             Deck.UI.EventMemory.Arm();   // les événements vus aux parties d'avant ne ressortent pas tout de suite
+            // les Pages du Livre : la partie ouvre celles du plus avancé de la table
+            ArcanaAuthority.Pages = ordered.Count > 0 ? ordered.Max(s => s.pages) : 0;
+            Debug.Log("[TABLE] Pages du Livre ouvertes pour cette partie : " + ArcanaAuthority.Pages);
             _auth = ArcanaAuthority.NewGame(seed, classes, names, FullGame, forced);
             _auth.Lecteur.Frequency = Mathf.Clamp(PlayerPrefs.GetInt("lecteur_frequence", 2), 0, 2); // réglage du menu de l'hôte (SoundSettings)
             _clientToPlayer.Clear();
@@ -448,8 +548,98 @@ namespace Deck.Net
 
         private readonly ArcanaAuthority.BallClock _ballClock = new ArcanaAuthority.BallClock();
 
+        private int _savedSteps = -1;
+        private float _saveAt;
+        private bool _saveDeleted;
+
+        /// <summary>L'hôte réécrit la sauvegarde de la partie toutes les 3 secondes si elle a bougé, et l'efface à la fin (GameSave).</summary>
+        private void HostAutosave(bool force = false)
+        {
+            if (!IsServer || _auth == null || !Lobby.started) return;
+            if (_auth.Over) { if (!_saveDeleted) { _saveDeleted = true; Deck.UI.GameSave.Delete(Deck.UI.GameSave.Online); } return; }
+            if (!force && (Time.unscaledTime < _saveAt || _auth.Journal == null || _auth.Journal.Count == _savedSteps)) return;
+            _saveAt = Time.unscaledTime + 3f;
+            _savedSteps = _auth.Journal != null ? _auth.Journal.Count : -1;
+            int hostPlayer = _clientToPlayer.TryGetValue(NetworkManager.LocalClientId, out int hp) ? hp : 0;
+            Deck.UI.GameSave.Write(Deck.UI.GameSave.Online, _auth, hostPlayer);
+        }
+
+        private void OnApplicationQuit() => HostAutosave(true);
+
+        /// <summary>
+        /// Reprend la partie en ligne sauvegardée par cet hôte : le moteur rejoue la partie (ArcanaAuthority.Resume), l'hôte retrouve son
+        /// siège, les sièges des amis attendent leur retour (ils rejoignent avec le nouveau code, ou par Steam) et les robots gardent les leurs.
+        /// </summary>
+        private void ResumeFrom(Deck.Authority.GameJournal j)
+        {
+            ArcanaAuthority a = ArcanaAuthority.Resume(j, BuildStamp.Value, out string error);
+            if (a == null)
+            {
+                Debug.LogWarning("[TABLE] reprise impossible : " + error);
+                Deck.UI.GameSave.Delete(Deck.UI.GameSave.Online);
+                NoticeTo(NetworkManager.LocalClientId, "La partie sauvegardée ne peut pas reprendre : " + error + ". Nouvelle table.");
+                return;
+            }
+            _auth = a;
+            _auth.Lecteur.Frequency = Mathf.Clamp(PlayerPrefs.GetInt("lecteur_frequence", 2), 0, 2);
+            ArcanaAuthority.GrandMapMode = j.grandMap;
+            GrandMap = j.grandMap; FullGame = j.full;
+            int hostPlayer = j.localSeat >= 0 && j.localSeat < j.classes.Count ? j.localSeat : 0;
+            ulong host = NetworkManager.LocalClientId;
+            _clientToPlayer.Clear(); _playerToClient.Clear(); _botPlayers.Clear(); _autoPlayers.Clear(); _awaitPlayers.Clear();
+            Lobby.seats.Clear();
+            for (int p = 0; p < j.classes.Count; p++)
+            {
+                string name = p < j.names.Count ? j.names[p] : "";
+                bool human = !string.IsNullOrEmpty(name) || p == hostPlayer;
+                if (!human) { _botPlayers.Add(p); continue; }
+                long cid = p == hostPlayer ? (long)host : -1000 - p;   // un ami pas encore là : un numéro de connexion qui n'existe pas
+                var seat = new LobbySeat { seat = p, clientId = cid, name = name, classId = j.classes[p], connected = p == hostPlayer, ready = true };
+                seat.label = SeatLabel(seat, (ulong)cid);
+                Lobby.seats.Add(seat);
+                _playerToClient[p] = (ulong)cid;
+                if (p == hostPlayer) _clientToPlayer[host] = p;
+                else _awaitPlayers.Add(p);
+            }
+            Lobby.started = true;
+            _savedSteps = _auth.Journal.Count; _saveDeleted = false;
+            Debug.Log("[TABLE] partie reprise : " + j.steps.Count + " gestes rejoués ; amis attendus : " + _awaitPlayers.Count);
+            BroadcastLobby();
+            ApplyView(_auth.ViewFor(hostPlayer), null);
+            if (_awaitPlayers.Count > 0)
+                NoticeTo(host, "Partie reprise. Tes amis la rejoignent avec le nouveau code (ou par Steam). Pour ne pas les attendre : menu Échap, le robot joue pour eux.");
+            RunBots();
+        }
+
+        /// <summary>
+        /// Partie reprise : un ami revenu a pris le premier siège libre (AddClient) ; s'il porte le nom d'un autre siège libre, il passe à
+        /// celui-là (le sien), pour retrouver son héros et sa main.
+        /// </summary>
+        private void TakeNamedSeat(ulong id, string name)
+        {
+            if (string.IsNullOrEmpty(name) || !_clientToPlayer.TryGetValue(id, out int now)) return;
+            LobbySeat mine = Lobby.SeatOf(id);
+            if (mine == null || string.Equals(mine.name, name, StringComparison.OrdinalIgnoreCase)) return;
+            LobbySeat target = Lobby.seats.FirstOrDefault(x => !x.connected && string.Equals(x.name, name, StringComparison.OrdinalIgnoreCase));
+            if (target == null) return;
+            int player = -1;
+            foreach (KeyValuePair<int, ulong> kv in _playerToClient) if (kv.Value == (ulong)target.clientId) { player = kv.Key; break; }
+            if (player < 0) return;
+            // il rend le siège pris d'office (qui retrouve son attente) et prend le sien
+            long freed = -1000 - now;
+            mine.clientId = freed; mine.connected = false;
+            _playerToClient[now] = (ulong)freed;
+            if (!_botPlayers.Contains(now)) _awaitPlayers.Add(now);
+            target.clientId = (long)id; target.connected = true;
+            _playerToClient[player] = id;
+            _clientToPlayer[id] = player;
+            _awaitPlayers.Remove(player); _botPlayers.Remove(player);
+            Debug.Log("[TABLE] " + name + " retrouve son siège " + player + " (au lieu de " + now + ")");
+        }
+
         private void Update()
         {
+            HostAutosave();
             // la boule de voyance : 15 s sans clic du Chef, ou 30 s sans nombre de pas, et la table élit un autre Chef
             if (IsServer && _auth != null && _ballClock.Due(_auth.BallWaitKey, Time.unscaledTime, _auth.BallWaitSeconds))
             {

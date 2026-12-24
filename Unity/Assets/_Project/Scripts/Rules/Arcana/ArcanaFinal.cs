@@ -42,6 +42,8 @@ namespace Deck.Rules.Arcana
         public string HostClass;
         /// D'où viennent les bonus, en clair (pour l'écran du possédé et la révélation finale).
         public List<string> Notes = new List<string>();
+        /// Les mêmes, en une ligne chacun : la page secrète du possédé (Loïc, 21 décembre : « plus concis »).
+        public List<string> Short = new List<string>();
     }
 
     /// Le siège de Melchisédech : un deck, une main, de l'énergie, comme un héros,
@@ -81,7 +83,7 @@ namespace Deck.Rules.Arcana
         public static int FinalBossHp(Balance b, int heroes, BossLoadout bl)
         {
             int n = Math.Max(1, Math.Min(4, heroes));
-            return Math.Max(1, (bl.BaseHp > 0 ? bl.BaseHp : b.FinalHp) * b.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * b.FoeHpPercent / 100);
+            return Math.Max(1, (bl.BaseHp > 0 ? bl.BaseHp : b.FinalHp) * b.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * b.FinalHpPercent / 100);
         }
 
         /// Le combat final : les héros (sans le possédé) contre Melchisédech, tenu par le possédé.
@@ -155,10 +157,10 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisédech choisit ce qu'il va faire.");
         }
 
-        public string BossCardText(BossCard c)
+        public string BossCardText(BossCard c, bool live = true)
         {
             if (Boss == null || c.Move == null) return c.Text;
-            int v = c.Move.IsAttack || c.Move.Op == MoveOp.DarkBubble ? FoeHit(Boss.Unit, c.Move.Amount) : c.Move.Amount;
+            int v = live && (c.Move.IsAttack || c.Move.Op == MoveOp.DarkBubble) ? AsPlayed(null, () => FoeHit(Boss.Unit, c.Move.Amount)) : c.Move.Amount;
             return (c.Text ?? "").Replace("{0}", v.ToString()).Replace("{1}", c.Move.Extra.ToString());
         }
 
@@ -249,7 +251,7 @@ namespace Deck.Rules.Arcana
         /// Le texte d'une carte posée (la Balle du Chien dit ce qu'elle rapporte).
         public string PlayText(BossPlay p)
         {
-            if (p.Card.Move.Op != MoveOp.Fetch) return MoveText(Boss.Unit, p.Card.Move, p.Target);
+            if (p.Card.Move.Op != MoveOp.Fetch) return AsPlayed(p, () => MoveText(Boss.Unit, p.Card.Move, p.Target));
             BossPlay prev = FetchedBy(p);
             return prev == null ? "ne rapportera rien (aucune carte avant elle)" : "va rejouer « " + prev.Card.Name + " »";
         }

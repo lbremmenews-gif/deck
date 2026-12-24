@@ -16,26 +16,41 @@ des effets immédiats et visibles, ni compteur ni jauge. D'où les trois yeux.
   - **L'Œil qui frappe** (en combat) : ce tour-ci, les anges font **double dégâts** au héros choisi (lui-même compris : se viser
     soi-même est une bonne fausse piste).
   - **L'Œil qui réveille** (en combat) : un ange blessé, au choix, regagne **la moitié de la vie qu'il a perdue**.
-  - **L'Œil qui piège** (sur la grande carte) : une case voisine de la table devient un piège. Un combat y devient un ange majeur, un
-    mystère ou un trésor y est gâché. La table voit toujours l'ancienne case, et lit seulement qu'un piège a été posé.
+  - **L'Œil qui piège** (sur la grande carte) : un mystère voisin de la table, ou le Trésor, est gâché. Depuis le 21 décembre il ne lâche plus
+    d'ange majeur : c'est le travail du sabotage « Lâcher un ange majeur », une seule fois par possédé (retour des bêta-testeurs : « il a pu
+    mettre 2 fois des anges majeurs »). La table voit toujours l'ancienne case, et lit seulement qu'un piège a été posé.
 - **Un œil qui n'a pas servi avant la Porte est perdu pour l'étage.** Au nouvel étage, les yeux qui restent se rouvrent.
 - **Le murmure** : sur sa page noire, le possédé lit à chaque instant le bon moment, chiffres compris (« Maintenant. L'Œil qui frappe
   sur le Crapaud : les anges vont lui faire 14, et 28 avec l'œil. », « … n'a plus que 30 PV. L'Œil qui réveille lui en rendrait 60. »,
   « L'Œil qui piège sur la case au nord : c'est par là que la table voudra passer. », et, s'il traîne, « Tes deux yeux de combat n'ont
   pas encore servi à cet étage. À la Porte, ils se refermeront pour rien. »). C'est l'incitation demandée : il n'a jamais à calculer.
-- **Démasqué** (tribunal, Jugement, Révélation vaincue) : **Melchisédech perd un œil pour toujours**, tiré au hasard parmi ceux qui lui
-  restent. **Un innocent condamné** lui rend un œil (un œil perdu revient ; sinon un œil déjà ouvert à cet étage se rouvre).
+- **Démasqué** (tribunal, Jugement, Révélation vaincue) : **Melchisédech aura un œil de moins au combat final**, tiré au hasard. Pendant
+  l'exploration, le nouveau possédé s'en sert quand même (voir « Un nouveau possédé repart entier »). **Un innocent condamné** lui rend
+  un œil (un œil perdu revient pour le final ; sinon un œil déjà ouvert à cet étage se rouvre).
 - **Le combat final** : Melchisédech garde dans sa main, dès le premier tour, **les yeux qui lui restent**, en cartes à 0 énergie
   qu'il joue quand il veut (une fois chacune) : l'Œil qui frappe (annoncé au-dessus du héros visé), l'Œil qui réveille (le plus blessé
   de son camp, lui compris, regagne la moitié de ce qu'il a perdu), l'Œil qui piège (Le Greffier le rejoint). Ses PV de base : 900 (au lieu du Règne, de la
   Dîme, de l'Alliance et des Sceaux).
 
-## Déplacer la Porte (une fois dans la partie)
+## Un nouveau possédé repart entier (retour des bêta-testeurs, 21 décembre)
+
+« Le deuxième traître a moins de fun comparé au premier, car il ne peut plus rien faire si le premier a tout utilisé. »
+
+- À chaque changement d'hôte (tribunal, Jugement, Révélation vaincue, pacte avec le Diable), le nouveau possédé retrouve **ses trois yeux
+  fermés, Déplacer la Porte, la Révélation et ses sabotages** (`ArcanaRun.NewHost`, `ArcanaRun.Possessions`).
+- **La Révélation** : une fois par possédé, et une seule par étage pour la table (`RevealSpent`, `ArcanaGame.Map.cs`).
+- Il lit en secret ce qu'il retrouve (journal privé, clé `yeux_rendus`). La table ne lit rien de plus.
+- La table garde sa récompense : l'œil perdu manque à Melchisédech au combat final (`EyeV.noFinal`).
+- Mesures (2 × 200 parties, anges à 100 % des coups) : 11,2 coups pour le premier possédé, 7,7 à 7,9 pour les suivants, à qui il reste
+  moins d'étages.
+- Essais : `Prototype/Rules.Tests/DeuxiemePossedeTests.cs`.
+
+## Déplacer la Porte (une fois par possédé)
 
 Demande de Loïc du 13 décembre à 20 h 51 : « je veux que le traître ait la possibilité une fois de changer l'emplacement de la porte
 dans la game aussi » (comme après un pacte avec le Diable).
 
-- **Une fois dans la partie**, sur la grande carte, pendant le vote de direction, le possédé clique « Déplacer la Porte ». Pas de case à
+- **Une fois par possédé** (une fois dans la partie jusqu'au 21 décembre), sur la grande carte, pendant le vote de direction, le possédé clique « Déplacer la Porte ». Pas de case à
   choisir : la Porte de l'étage part **loin de sa place** (3 cases au moins), sur une case que la table n'a pas vue, et **plus loin de la
   table** qu'avant (1 à 3 pas de plus, `GrandMap.FleeDoor`).
 - **Toute la table le voit, jamais qui** : avis « La Porte a changé de place » (« En un clin d'œil, la Porte de l'étage est partie loin
@@ -43,7 +58,7 @@ dans la game aussi » (comme après un pacte avec le Diable).
   et **le Chef de l'étage relit la boule** (depuis le Chef par étage du 13 décembre au soir, voir Docs/CHEF.md ; sans lui, on élisait un
   nouveau Chef). Le possédé lit en secret à combien de pas elle est partie.
 - La table sait s'il peut encore le faire (`FlowView.doorMoveLeft`), comme elle voit les yeux ouverts.
-- C'est un pouvoir de Melchisédech, pas de l'âme qui le porte : un nouveau possédé (pacte, démasquage) ne le retrouve pas.
+- Un nouveau possédé (pacte, démasquage) le retrouve.
 - **Le murmure** le souffle au bon moment : « La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce
   qu'ils savent ne vaudra plus rien. » (à 2 pas ou moins ; le bouton de la page noire rougeoie alors).
 - Robots : le possédé s'en sert dès que la table est à 2 pas de la Porte ou moins (`ArcanaGame.BotsDoorMoveDist`, variables PORTE_FUIT,
@@ -60,7 +75,7 @@ décembre au soir, il est élu pour tout l'étage (Conclaves, Suite présidentie
 
 ## Ce qui reste
 
-La Révélation, le Diable de la chambre 145 (l'acheteur hérite des yeux comme ils sont), le Manchot, les fausses pistes, le tribunal,
+La Révélation, le Diable de la chambre 145 (l'acheteur repart avec tous ses pouvoirs), le Manchot, les fausses pistes, le tribunal,
 le Jugement. Les événements qui parlaient de Dîme parlent des yeux : là où « la Dîme montait », **un œil déjà ouvert se rouvre**
 (ArcanaGame.Eyes.cs, EyesReword). Le Tour de Garde confié au possédé renforce toujours les anges du combat suivant ; l'avis dit
 « Cette nuit, quelqu'un a ouvert la porte ».
@@ -74,7 +89,7 @@ deux joueurs jurent avoir nourri celui qui n'a reçu qu'un pain, l'un des deux m
 
 ## Les chiffres (Balance)
 
-`EvilEyePercent = 100` (double dégâts), `WakePercent = 50`, `EyesFinalHp = 900`, `CeneBread = 6`, `CenePoison = 10`.
+`EvilEyePercent = 100` (double dégâts), `WakePercent = 50`, `EyesFinalHp = 900` (× `FinalHpPercent` 80 % depuis le 23 décembre), `CeneBread = 6`, `CenePoison = 10`.
 Robots (Sim) : `ArcanaBot.EyeFrappeOdds = 30`, `EyeReveilOdds = 35`, `EyeSelfOdds = 12` (variables FRAPPE, REVEIL, SOI ; YEUX=0 pour
 l'ancien possédé).
 
@@ -111,10 +126,10 @@ Yeux ouverts par partie : frappe 2,3, réveille 2,05, piège 2,4. Au final, Melc
 ## Un tribunal à chaque fin d'étage (demande de Loïc du 14 décembre)
 
 « Du coup il faut un tribunal à chaque fin d'étage. » Règle (`GrandMapRules.TribunalEveryFloor`, vrai dans `FlowOptions.GrandMap()`) :
-dès que la Porte d'un étage est tombée, avant de monter, la table tient le tribunal (dépositions, vote, verdict, comme avant). Pas après
+dès que la Porte d'un étage est tombée, avant de monter, la table tient le tribunal (vote, verdict). Pas après
 la dernière Porte : derrière, c'est Melchisédech. Avec 3 étages, cela fait donc 2 tribunaux (fin de l'étage 1, fin de l'étage 2).
 Il remplace le tribunal unique en arrivant au dernier étage et le Jugement (qui faisait doublon : deux procès pour le même étage, c'est
-lourd). Démasqué : Melchisédech perd un œil, la table se soigne, un autre devient possédé. Innocent condamné : l'Opprobre, et
+lourd). Démasqué : Melchisédech perd un œil pour le final, la table se soigne, un autre devient possédé. Innocent condamné : l'Opprobre, et
 Melchisédech retrouve un œil. Sim : `TRIBUNAL_ETAGE=0` pour l'ancien déroulé.
 
 Textes du tribunal sans accord sur le nom d'un joueur : « X portait Melchisédech : délivrance. », « X n'avait rien mangé, et reçoit

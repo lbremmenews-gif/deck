@@ -34,9 +34,9 @@ namespace Deck.Rules.Arcana
             int cut = f.Marks[(int)Suit.Epee], burn = f.Marks[(int)Suit.Baton], vow = f.Marks[(int)Suit.Coupe], pawn = f.Marks[(int)Suit.Denier];
             if (f.Stunned) Put(l, "sonne", "Sonné", 0, true, "Il perd son prochain coup.");
             if (f.Weak > 0) Put(l, "affaibli", "Affaibli", f.Weak, true, "Ses coups font " + B.WeakPercent + " % de dégâts en moins, encore " + f.Weak + " tour" + (f.Weak > 1 ? "s" : "") + ".");
-            if (cut > 0) Put(l, "entaille", "Entaille", cut, true, "Chaque coup qu'il reçoit fait +" + cut + " dégât" + (cut > 1 ? "s" : "") + ". Baisse de 1 par tour.");
+            if (cut > 0) Put(l, "entaille", "Entaille", cut, true, "Chaque coup qu'il reçoit fait +" + cut + " dégât" + (cut > 1 ? "s" : "") + ". Elle baisse de 1 par tour.");
             if (burn > 0) Put(l, "brulure", "Brûlure", burn, true, "À la fin du tour, il perd " + burn + " PV, puis la Brûlure baisse de 1.");
-            if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros. Baisse de " + Catalog.Balance.AveuDecay + " par tour.");
+            if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros. Il baisse de " + Catalog.Balance.AveuDecay + " par tour.");
             if (pawn > 0) Put(l, "gage", "Gage", pawn, true, "Dès qu'il lui reste " + pawn + " PV ou moins, il est saisi : il tombe.");
             if (f.ExposedBy >= 0) Put(l, "expose", "Tenu", 0, true, "Ce tour, il subit le double des dégâts des autres joueurs que " + Hero(f.ExposedBy).Name + ".");
             if (f.KnifeBy >= 0) Put(l, "couteau", "Couteau planté", f.Knife, true, "Chaque carte que joue " + Hero(f.KnifeBy).Name + " lui inflige " + f.Knife + " dégâts. S'il tombe, le couteau revient dans sa main.");
@@ -46,7 +46,7 @@ namespace Deck.Rules.Arcana
             {
                 HeroUnit dog = Hero(f.PreyOf);
                 int own = B.PreyBonus + dog.Power(PassiveKind.PreyMore), shared = dog.Power(PassiveKind.PreyShare);
-                Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe : 1 carte et 1 énergie pour lui.");
+                Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe, il pioche 1 carte et gagne 1 énergie.");
             }
             if (f.Force > 0) Put(l, "force", "Force", f.Force, false, "Chacun de ses coups fait +" + f.Force + " dégât" + (f.Force > 1 ? "s" : "") + ".");
             HostStatuses(f, l);
@@ -66,8 +66,8 @@ namespace Deck.Rules.Arcana
             if (h.LostArm) Put(l, "bras_droit", "Un bras en moins", 0, true, "Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.");
             if (h.Sealed) Put(l, "scelle", "Derrière la Porte", 0, true, "Ce tour, ses alliés ne peuvent rien jouer sur lui.");
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");
-            if (h.EnergyNext < 0) Put(l, "energie", "Engourdi", -h.EnergyNext, true, "Au prochain tour : " + -h.EnergyNext + " énergie de moins.");
-            if (h.DrawNext < 0) Put(l, "pioche", "Main courte", -h.DrawNext, true, "Au prochain tour : " + -h.DrawNext + " carte" + (h.DrawNext < -1 ? "s" : "") + " de moins.");
+            if (h.EnergyNext < 0) Put(l, "energie", "Engourdi", -h.EnergyNext, true, "Il aura " + -h.EnergyNext + " énergie de moins au prochain tour.");
+            if (h.DrawNext < 0) Put(l, "pioche", "Main courte", -h.DrawNext, true, "Il piochera " + -h.DrawNext + " carte" + (h.DrawNext < -1 ? "s" : "") + " de moins au prochain tour.");
             int sky = DuelForce(h), force = h.Force + h.TempForce + sky;
             if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)" : "") + (sky > 0 ? " (dont " + sky + " : le Ciel s'impatiente)" : "") + ".");
             // La Forge du Crapaud, en chiffre sous sa carte (question de Loïc du 9 décembre : « que le joueur sache »)
@@ -81,18 +81,18 @@ namespace Deck.Rules.Arcana
                     + (dmg > 0 ? dmg + " dégâts aux anges" : "") + (dmg > 0 && arm > 0 ? " et " : "") + (arm > 0 ? arm + " Armure" : "") + (h.Has(PassiveKind.BubbleTwice) ? ", deux fois." : "."));
             }
             if (h.Has(PassiveKind.AllyBite) || h.Fang > 0)
-                Put(l, "croc", "Croc", FangOf(h), false, "Chacune de ses morsures fait " + FangOf(h) + " dégâts" + (h.Has(PassiveKind.BiteTwice) ? ", et il mord deux fois" : "") + (h.Has(PassiveKind.BiteAll) ? ", sur tous les anges" : "") + ". Il mord la cible de "
+                Put(l, "croc", "Croc", FangOf(h), false, "Chacune de ses morsures fait " + FangOf(h) + " dégâts" + (B.FangMax > 0 && h.Fang >= B.FangMax ? " (son maximum)" : "") + (h.Has(PassiveKind.BiteTwice) ? ", et il mord deux fois" : "") + (h.Has(PassiveKind.BiteAll) ? ", sur tous les anges" : "") + ". Il mord la cible de "
                     + (h.Has(PassiveKind.BiteEvery) ? "chaque Attaque de ses alliés." : "la première Attaque de chaque allié à chaque tour."));
             int thorns = h.Thorns + h.TempThorns;
-            if (thorns > 0) Put(l, "epines", "Piquants", thorns, false, "Qui le frappe subit " + thorns + " dégât" + (thorns > 1 ? "s" : "") + (h.TempThorns > 0 && h.Thorns == 0 ? ", ce tour." : "."));
+            if (thorns > 0) Put(l, "epines", "Piquants", thorns, false, "Celui qui le frappe subit " + thorns + " dégât" + (thorns > 1 ? "s" : "") + (h.TempThorns > 0 && h.Thorns == 0 ? ", ce tour." : "."));
             if (h.Taunt) Put(l, "provocation", "Provocation", 0, false, "Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.");
             if (h.GuardedBy >= 0 && h.GuardedBy != h.Id && Hero(h.GuardedBy) != null) Put(l, "protege", "Protégé", 0, false, "Ce tour, " + Hero(h.GuardedBy).Name + " encaisse les coups à sa place.");
             if (h.HeldBy >= 0 && h.HeldBy != h.Id && Hero(h.HeldBy) != null) Put(l, "main_tenue", "Main tenue", 0, false, "Ce tour, le coup qui le ferait tomber va à " + Hero(h.HeldBy).Name + ".");
             if (h.BurnOnHit > 0) Put(l, "brulure_coups", "Coups brûlants", h.BurnOnHit, false, "Ce tour, chacune de ses attaques pose " + h.BurnOnHit + " Brûlure" + (h.BurnOnHit > 1 ? "s" : "") + ".");
             if (h.EchoNext > 0) Put(l, "bis", "Bis", h.EchoNext, false, h.EchoNext > 1 ? "Ses " + h.EchoNext + " prochaines cartes sont jouées deux fois." : "Sa prochaine carte est jouée deux fois.");
             if (h.Shadow) Put(l, "ombre", "En Ombre", 0, false, "L'Armure et les soins de ses cartes deviennent des dégâts, jusqu'à ce qu'il revienne en Lumière.");
-            if (h.EnergyNext > 0) Put(l, "energie", "Élan", h.EnergyNext, false, "Au prochain tour : " + h.EnergyNext + " énergie de plus.");
-            if (h.DrawNext > 0) Put(l, "pioche", "Main pleine", h.DrawNext, false, "Au prochain tour : " + h.DrawNext + " carte" + (h.DrawNext > 1 ? "s" : "") + " de plus.");
+            if (h.EnergyNext > 0) Put(l, "energie", "Élan", h.EnergyNext, false, "Il aura " + h.EnergyNext + " énergie de plus au prochain tour.");
+            if (h.DrawNext > 0) Put(l, "pioche", "Main pleine", h.DrawNext, false, "Il piochera " + h.DrawNext + " carte" + (h.DrawNext > 1 ? "s" : "") + " de plus au prochain tour.");
             if (h.KeptArmor > 0) Put(l, "armure_gardee", "Armure gardée", h.KeptArmor, false, h.KeptArmor + " Armure gardée du tour d'avant (" + h.KeptArmorBy + ").");
             return l;
         }

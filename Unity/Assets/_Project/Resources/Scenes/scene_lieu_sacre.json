@@ -10,10 +10,6 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 130,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -26,10 +22,6 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 330,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -42,10 +34,6 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 530,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -58,10 +46,6 @@
    "y": 770,
    "w": 160,
    "h": 220,
-   "tagX": 730,
-   "tagY": 948,
-   "tagW": 190,
-   "tagH": 84,
    "bob": 0,
    "bobT": 3,
    "phase": 0,
@@ -203,5 +187,7 @@
    "phase": 0,
    "devant": false
   }
- ]
+ ],
+ "colonne": 1250,
+ "decorInfo": "scene_lieu_sacre_info"
 }

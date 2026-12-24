@@ -248,6 +248,14 @@ namespace Deck.Rules.Arcana
 
         // ---------- Début de tour ----------
 
+        /// L'Armure que sa règle rend à un ange au début d'un tour : sans phrase (sa règle le dit déjà), mais l'écran la voit arriver.
+        private void QuietArmor(FoeUnit f, int n)
+        {
+            if (n <= 0) return;
+            f.Armor += n;
+            Emit(AEvent.ArmorGained, target: f.Id, amount: n, vfx: "armure");
+        }
+
         /// Appelé au début de SetIntents : postures du tour, compteurs remis à zéro.
         private void TraitRoundSetup()
         {
@@ -257,13 +265,13 @@ namespace Deck.Rules.Arcana
                 switch (f.Def.Trait)
                 {
                     case Trait.MilleYeux: f.Counter = EyeCount; break;
-                    case Trait.Empaille: f.Armor = Math.Max(f.Armor, Math.Min(f.Def.TraitValue, f.Armor + f.Def.TraitValue / 3)); break;
+                    case Trait.Empaille: QuietArmor(f, Math.Min(f.Def.TraitValue, f.Armor + f.Def.TraitValue / 3) - f.Armor); break;
                     case Trait.TeteEnBas: f.Mode = Round % 2 == 0 ? 1 : 0; break;
                     case Trait.Phases: f.Mode = Round % 3 == 0 ? 1 : 0; break;
                     case Trait.Etiquette: f.Mode = Round % 2; break;
                     case Trait.QuatreFaces:
                         f.Mode = (Round - 1) % 4;
-                        if (f.Mode == 1) f.Armor += f.Def.TraitValue * (Encounter?.HpPercent ?? 100) / 100 * B.HpByPlayers[Math.Max(1, Math.Min(4, Heroes.Count))] / 100;
+                        if (f.Mode == 1) QuietArmor(f, f.Def.TraitValue * (Encounter?.HpPercent ?? 100) / 100 * B.HpByPlayers[Math.Max(1, Math.Min(4, Heroes.Count))] / 100);
                         break;
                     case Trait.Preference:
                         {
@@ -319,7 +327,7 @@ namespace Deck.Rules.Arcana
                 case Trait.QuatreFaces:
                     switch (f.Mode)
                     {
-                        case 0: return "Face du Lion : il blesse qui le frappe";
+                        case 0: return "Face du Lion : il blesse celui qui le frappe";
                         case 1: return "Face du Bœuf : il s'est cuirassé";
                         case 2: return "Face de l'Aigle : les coups de moins de " + f.Def.TraitValue / 4 + " ne l'atteignent pas";
                         default: return "La Tache : il prend moitié plus";
@@ -400,27 +408,33 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.Weakened, actor: h.Id, target: f.Id, amount: f.Counter, vfx: "oeil_ferme", text: f.Counter > 0 ? "Un œil de " + f.Name + " se ferme. Il en reste " + f.Counter + "." : "Le dernier œil de " + f.Name + " se ferme : frappez.");
                     return Math.Min(damage, d.TraitValue);
                 case Trait.TeteEnBas:
-                    if (f.Mode == 1)
                     {
-                        int back = damage / 2;
+                        int back = f.Mode == 1 ? damage / 2 : 0, left = RuledHit(h, f, damage);
                         if (back > 0) LoseHp(h, back, "Le Pendu, à l'envers");
-                        return damage - back;
+                        return left;
                     }
-                    return damage * 3 / 2;
-                case Trait.Phases: return f.Mode == 1 ? 0 : damage;
                 case Trait.QuatreFaces:
-                    if (f.Mode == 0) { LoseHp(h, 2, "la face du Lion"); return damage; }
-                    if (f.Mode == 2) return damage < d.TraitValue / 4 ? 0 : damage;
-                    if (f.Mode == 3) return damage * 3 / 2;
-                    return damage;
+                    if (f.Mode == 0) LoseHp(h, 2, "la face du Lion");
+                    return RuledHit(h, f, damage);
+                default: return RuledHit(h, f, damage);
+            }
+        }
+
+        /// Ce qu'il reste d'une Attaque de ce héros après la règle de l'ange, sans rien déclencher : la carte qui vise l'ange l'écrit d'avance.
+        private int RuledHit(HeroUnit h, FoeUnit f, int damage)
+        {
+            if (damage <= 0) return damage;
+            Foe d = f.Def;
+            switch (d.Trait)
+            {
+                case Trait.MilleYeux: return f.Counter > 0 ? Math.Min(damage, d.TraitValue) : damage;
+                case Trait.TeteEnBas: return f.Mode == 1 ? damage - damage / 2 : damage * 3 / 2;
+                case Trait.Phases: return f.Mode == 1 ? 0 : damage;
+                case Trait.QuatreFaces: return f.Mode == 2 && damage < d.TraitValue / 4 ? 0 : f.Mode == 3 ? damage * 3 / 2 : damage;
                 case Trait.Reflet: return f.Bound >= 0 && h.Id != f.Bound ? damage / 2 : damage;
                 case Trait.Preference: return h.Id == f.Bound && AliveHeroes.Count() > 1 ? damage / 2 : damage;
-                case Trait.Formulaire:
-                    {
-                        int need = Math.Min(d.TraitValue, HeroCount);
-                        if (f.HitBy.Count >= need) return damage;
-                        return Math.Min(damage, 2);
-                    }
+                // celui qui frappe compte parmi ceux qui ont signé
+                case Trait.Formulaire: return f.HitBy.Count + (f.HitBy.Contains(h.Id) ? 0 : 1) >= Math.Min(d.TraitValue, HeroCount) ? damage : Math.Min(damage, 2);
                 default: return damage;
             }
         }
@@ -575,7 +589,11 @@ namespace Deck.Rules.Arcana
                 int low = alive.Count > 0 ? alive.Min(h => h.Armor) : 0;
                 if (alive.Any(h => h.Armor > low))
                 {
-                    foreach (HeroUnit h in alive) h.Armor = low;
+                    foreach (HeroUnit h in alive.Where(h => h.Armor > low))
+                    {
+                        Emit(AEvent.ArmorLost, target: h.Id, amount: h.Armor - low, vfx: "vol_armure");
+                        h.Armor = low;
+                    }
                     Emit(AEvent.Cursed, actor: cutter.Id, amount: low, vfx: "taille", text: cutter.Name + " taille tout à la même hauteur : chacun garde " + low + " Armure.");
                 }
             }
@@ -800,7 +818,7 @@ namespace Deck.Rules.Arcana
             double s = 0;
             bool attack = d.Kind == CardKind.Attaque;
             bool sweeps = attack && d.Effects.Any(e => e.Op == Op.Damage && e.Sel == Sel.AllEnemies);
-            FoeUnit tf = d.Aim == Aim.Enemy ? Foe(targetId) : null;
+            FoeUnit tf = AimOf(h, c) == Aim.Enemy ? Foe(targetId) : null;
             // Melchisédech porté par le Poisson (Glissant : les premières Attaques passent à côté, on les use avec ses plus petits coups)
             // ou par le Crapaud (Piquants : chaque Attaque qui le touche pique son auteur).
             if (Boss != null && attack && (tf == Boss.Unit || sweeps) && (Boss.Unit.Slip > 0 || Boss.Unit.Thorns > 0))

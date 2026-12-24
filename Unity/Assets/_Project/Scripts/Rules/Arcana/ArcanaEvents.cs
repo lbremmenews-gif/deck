@@ -132,6 +132,10 @@ namespace Deck.Rules.Arcana
         /// chiffres de l'Onction.
         public bool Judgement, ColdBlood, Majority, Threshold;
         public int ThresholdNeed = 3;
+        /// Le compte d'un seuil, si l'événement n'est pas celui des pyramides : {0} ceux qui ont porté, {1} ce qu'il fallait.
+        public string ThresholdLine;
+        /// « Les Pages du Livre » : 0 pour les événements de base ; sinon le numéro de la page qui l'ouvre (ArcanaRun.CanOffer).
+        public int Page;
         /// Ce qui arrive à toute la table quand ça réussit (Vials : la bonne réponse ; Threshold : assez de porteurs ; ColdBlood : ce que gagnent
         /// les autres), et quand ça rate. Null : les chiffres d'origine.
         public VoteOption Success, Failure;
@@ -229,7 +233,7 @@ namespace Deck.Rules.Arcana
 
         /// Les événements déjà joués dans cette partie, et le droit de proposer celui-ci (les uniques ne reviennent pas).
         public readonly HashSet<string> SeenEvents = new HashSet<string>();
-        public bool CanOffer(VoteEvent ev) => !(ev.Unique && SeenEvents.Contains(ev.Id)) && !(ev.Bread && (!Eyes || Party.Count < 3));
+        public bool CanOffer(VoteEvent ev) => !(ev.Unique && SeenEvents.Contains(ev.Id)) && !(ev.Bread && (!Eyes || Party.Count < 3)) && Open(ev);
 
         public EventOutcome ResolveEvent(VoteEvent ev, VoteSession vote)
         {
@@ -469,7 +473,7 @@ namespace Deck.Rules.Arcana
             {
                 if (behind[d].Count < 2) continue;
                 string who = Names(behind[d].Select(i => Party[i].Name).ToList());
-                if (d == o.DryDoor) { o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Aucun PV."); continue; }
+                if (d == o.DryDoor) { o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV."); continue; }
                 int heal = b.BackroomsWaterPerHero * behind[d].Count;
                 foreach (int i in behind[d]) { int before = Party[i].Hp; HealPlayer(i, heal); o.Water[i] = Party[i].Hp - before; }
                 o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent et boivent l'eau d'amande. " + heal + " PV chacun.");
@@ -480,7 +484,7 @@ namespace Deck.Rules.Arcana
                 int i = behind[d][0];
                 Party[i].DejaVu = Math.Max(Party[i].DejaVu, b.BackroomsDejaVuFights);
                 o.Lost.Add(i);
-                o.Lines.Add("« " + ev.Options[d].Label + " » : " + Party[i].Name + " l'a prise tout seul. Il ressort longtemps après les autres, et pas tout à fait seul. Déjà-vu pendant " + b.BackroomsDejaVuFights + " combats.");
+                o.Lines.Add("« " + ev.Options[d].Label + " » : " + Party[i].Name + " l'a prise tout seul. Il ressort longtemps après les autres, et pas tout à fait seul. Il garde Déjà-vu pendant " + b.BackroomsDejaVuFights + " combats.");
             }
             if (o.Lost.Count == 0 && o.DryDoor < 0 && behind.Any(g => g.Count == Party.Count) && Party.Count > 1) o.Lines.Add("Personne ne manque. Derrière vous, la porte n'est plus là.");
         }
@@ -555,7 +559,7 @@ namespace Deck.Rules.Arcana
             if (bitten)
             {
                 Party[d].Hp = Math.Max(1, Party[d].Hp - b.TrouBite);
-                o.Lines.Add("Le Trou l'a mordu : " + b.TrouBite + " PV. Il remonte en serrant les dents.");
+                o.Lines.Add("Le Trou l'a mordu : il perd " + b.TrouBite + " PV. Il remonte en serrant les dents.");
             }
             else
             {
@@ -671,7 +675,7 @@ namespace Deck.Rules.Arcana
                 case SanctionKind.Confiscation:
                     {
                         List<CardInst> pool = t.Deck.Where(c => c.Def.Rarity != Rarity.Depart && c.Def.Kind != CardKind.Malediction).ToList();
-                        if (pool.Count == 0) return Party[judge].Name + " fouille " + t.Name + " : rien à confisquer.";
+                        if (pool.Count == 0) return Party[judge].Name + " fouille " + t.Name + ", qui n'a rien qu'on puisse confisquer.";
                         CardInst c = pool[Rng.Next(pool.Count)];
                         t.Deck.Remove(c);
                         return Party[judge].Name + " confisque « " + c.Label + " » à " + t.Name + ".";
@@ -679,7 +683,7 @@ namespace Deck.Rules.Arcana
                 default:
                     t.FirstTurnEnergy -= 1;
                     if (poss) t.VoiceDelta -= 1;
-                    return Party[judge].Name + " bâillonne " + t.Name + " : 1 énergie de moins au début du prochain combat.";
+                    return Party[judge].Name + " bâillonne " + t.Name + ", qui aura 1 énergie de moins au début du prochain combat.";
             }
         }
     }

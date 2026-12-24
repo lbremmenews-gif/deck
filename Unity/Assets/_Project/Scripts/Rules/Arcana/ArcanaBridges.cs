@@ -22,7 +22,7 @@ namespace Deck.Rules.Arcana
                 "Chaque ange qui te frappe, même paré, reçoit {p} Entailles.", PassiveKind.HitGash, 2, true),
                 "entaille", "Le crapaud tend le dos ; ses verrues sont devenues de petites lames, et le poing de l'ange en revient griffé.");
             Bridge(Power(c, Crapaud, R, "forge", "rancune_forgee", "Rancune Forgée", 1,
-                "Chaque fois qu'un ange te blesse : Forge {p}.", PassiveKind.HurtForge, 2),
+                "Chaque fois qu'un ange te blesse, Forge {p}.", PassiveKind.HurtForge, 2),
                 "carapace", "Le crapaud, une bosse sur le crâne, tape sur l'enclume à chaque coup qu'il reçoit.");
 
             // ---------- Rat : La Pluie (babioles), Le Bonneteau (enchainement), La Saisie (gage) ----------
@@ -77,7 +77,7 @@ namespace Deck.Rules.Arcana
                 F(Op.LoseHp, 2, Sel.Self), Put(Suit.Baton, 5)),
                 "brulure", "Le serpent crache une goutte de son sang ; elle prend feu avant de toucher l'ange.");
             Bridge(Card(c, Serpent, PC, "familier", "venin_de_nichee", "Venin de Nichée", 1, A, Aim.Enemy,
-                "Ton familier mord la cible, puis {1} Brûlures. Sans familier : invoque une Couleuvre.",
+                "Ton familier mord la cible, puis {1} Brûlures. Sans familier, invoque une Couleuvre.",
                 Bite(1, "couleuvre"), Put(Suit.Baton, 3)),
                 "brulure", "Une petite couleuvre aux crochets rougis mord la cheville de l'ange ; la morsure fume.");
             Bridge(Card(c, Serpent, PC, "mue", "mue_sanglante", "Mue Sanglante", 0, P, Aim.None,
@@ -90,7 +90,7 @@ namespace Deck.Rules.Arcana
                 "brulure", "Le serpent laisse couler quelques gouttes de sang dans le foyer de l'alambic ; les flammes doublent.");
             spf.Exhaust = true; spf.UpKeep = true;
             Bridge(Card(c, Serpent, R, "familier", "gaver", "Gaver", -1, A, Aim.Enemy,
-                "Coûte X. Ton familier gagne {0} PV, puis mord X fois. Sans familier : invoque une Couleuvre, qui mord X fois.",
+                "Coûte X. Ton familier gagne {0} PV, puis mord X fois. Sans familier, invoque une Couleuvre, qui mord X fois.",
                 Feed(4, 0, "couleuvre"), new Fx { Op = Op.Bite, Amount = 1, X = true, CardId = "couleuvre", NoUp = true }),
                 "brulure", "Le serpent verse une louche fumante dans la gueule de son familier, qui gonfle à vue d'œil.");
         }

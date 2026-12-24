@@ -101,7 +101,10 @@ namespace Deck.UI
             if (rev.Length > 0)
             {
                 name = rev;
-                hit = Mathf.Max(hit, Now + 0.1f); // son élan est long (6 images) : on en voit au moins la fin
+                // son élan est long (6 images) et doit se voir en entier : le coup, et ceux qui le suivent, l'attendent (depuis le 23 décembre,
+                // une carte de héros touche 0,2 s après le clic ; les coups du révélé gardent leur mise en scène)
+                float full = Now + RevImpact / HitFps;
+                if (hit < full) { _hitBase = Mathf.Max(Now, _hitBase) + full - hit; hit = full; }
             }
             _lastHitTail = (HitFramesOf(name) - HitImpactOf(name)) / HitFps;
             int target = l.targetId, amount = l.amount, src = l.sourceId;

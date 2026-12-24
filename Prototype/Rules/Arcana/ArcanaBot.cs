@@ -112,7 +112,7 @@ namespace Deck.Rules.Arcana
 
         private static IEnumerable<int> Targets(ArcanaCombat k, HeroUnit h, CardInst c)
         {
-            switch (c.Def.Aim)
+            switch (k.AimOf(h, c))
             {
                 case Aim.Enemy: return k.AliveFoes.Select(f => f.Id).ToList();
                 case Aim.Ally: return k.Heroes.Select(x => x.Id).ToList();
@@ -170,9 +170,10 @@ namespace Deck.Rules.Arcana
                             {
                                 int lit = s.Unit.Tagged.Count(x => x);
                                 sc = lit >= 2 ? 22 : lit > 0 || s.Unit.Marks.Sum() > 0 ? 6 : 0;
+                                sc += ShakeOffScore(s, struck, attackLeft);
                                 break;
                             }
-                        case MoveOp.Purge: sc = s.Unit.Marks.Sum() * 2.2; break;
+                        case MoveOp.Purge: sc = s.Unit.Marks.Sum() * 2.2 + ShakeOffScore(s, struck, attackLeft); break;
                         case MoveOp.Stigma: sc = 11; target = alive[rng.Next(alive.Count)].Id; break;
                         case MoveOp.NumbAll: sc = 13 * alive.Count; break;
                         case MoveOp.Numb: sc = 13; target = alive.OrderByDescending(h => h.Hand.Count).First().Id; break;
@@ -231,6 +232,10 @@ namespace Deck.Rules.Arcana
             k.BossCommit();
         }
 
+        /// Affaibli : se nettoyer avant de frapper rend leur force aux coups posés ensuite.
+        private static double ShakeOffScore(BossSeat s, bool struck, bool attackLeft)
+            => s.Unit.Weak <= 0 ? 0 : !struck && attackLeft ? 26 : s.Unit.Weak > 1 ? 12 : 0;
+
         /// Le Hibou en Ombre : l'Armure ou le soin de la carte devient des dégâts.
         private static double ShadowScore(ArcanaCombat k, HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int n)
         {
@@ -277,6 +282,7 @@ namespace Deck.Rules.Arcana
         {
             if (n <= 0) return 0;
             double v = n * (h.Power(PassiveKind.ArmorOnExhaust) * 0.9 + h.Power(PassiveKind.DrawOnExhaust) * 2.4 + h.Power(PassiveKind.ExhaustDamageAll) * k.AliveFoes.Count() * 0.9
+                + h.Power(PassiveKind.ExhaustBurnAll) * k.AliveFoes.Count() * 1.4
                 + (h.Familiar != null ? h.Power(PassiveKind.ExhaustFeeds) * 1.5 : 0));
             if (!h.ExhaustedThisTurn)
             {
@@ -289,8 +295,9 @@ namespace Deck.Rules.Arcana
         private static double Score(ArcanaCombat k, HeroUnit h, CardInst c, int target, BotStyle st)
         {
             ArcanaCard d = c.Def;
-            FoeUnit tf = d.Aim == Aim.Enemy ? k.Foe(target) : null;
-            HeroUnit th = d.Aim == Aim.Ally || d.Aim == Aim.Other ? k.Hero(target) : null;
+            Aim aim = k.AimOf(h, c);
+            FoeUnit tf = aim == Aim.Enemy ? k.Foe(target) : null;
+            HeroUnit th = aim == Aim.Ally || aim == Aim.Other ? k.Hero(target) : null;
             double s = 0;
             int x = d.CostX ? h.Energy : 0;
             if (d.CostX && x == 0) return -10;
@@ -418,7 +425,7 @@ namespace Deck.Rules.Arcana
                             s += pool.Count * h.Power(PassiveKind.FishDamage);
                             break;
                         }
-                    case Op.Fang: s += n * (k.Round <= 3 ? 4.2 : 2.2); break;
+                    case Op.Fang: { int room = k.Catalog.Balance.FangMax > 0 ? Math.Min(n, Math.Max(0, k.Catalog.Balance.FangMax - h.Fang)) : n; s += room * (k.Round <= 3 ? 4.2 : 2.2); break; }
                     case Op.DogBite:
                         {
                             FoeUnit f = fx.Candle == 1 ? k.AliveFoes.FirstOrDefault(o => o.PreyOf == h.Id) ?? k.AliveFoes.FirstOrDefault() : fx.Candle == 2 ? k.AliveFoes.FirstOrDefault() : tf;
@@ -580,7 +587,7 @@ namespace Deck.Rules.Arcana
                     case Op.DrawLessNext: s += st == BotStyle.Traitre ? 6 : -fx.Amount * 2.4 * k.AliveHeroes.Count(o => o != h); break;
                     case Op.HealWoundedAny:
                         {
-                            Fighter w = k.AliveHeroes.Cast<Fighter>().Concat(k.AliveFoes).Where(f => f.Hp < f.MaxHp).OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+                            Fighter w = k.MostHealable(true);
                             if (w is HeroUnit wh) s += Math.Min(n, k.HealRoom(wh)) * 1.4;
                             else if (w is FoeUnit) s += st == BotStyle.Traitre ? 10 : -Math.Min(n, w.MaxHp - w.Hp);
                             break;

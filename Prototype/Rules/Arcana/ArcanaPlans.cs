@@ -49,11 +49,33 @@ namespace Deck.Rules.Arcana
 
         // ---------- Les deux formes du Hibou ----------
 
+        /// Ce que la carte demande de viser EN CE MOMENT. En Ombre, une carte d'Armure ou de soin devient une attaque : elle vise l'ange que le
+        /// joueur choisit, plus un héros (retour de Loïc du 22 décembre : « il doit se cibler lui-même et ça fait aléatoirement des dégâts sur
+        /// les anges »). Suit les changements de forme de la carte elle-même (Mèche Noire vise un ange, Aube vise un héros). Une carte qui a
+        /// encore besoin d'un allié pour autre chose (Prendre sur soi) garde sa visée : ses dégâts vont à l'ange le plus faible, et son texte le dit.
+        public Aim AimOf(HeroUnit h, CardInst c)
+        {
+            Aim aim = c.Def.Aim;
+            if (h == null || aim == Aim.Enemy) return aim;
+            bool shadow = h.Shadow, turned = false, one = false, ally = false;
+            foreach (Fx fx in c.Def.Effects)
+            {
+                if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
+                if (shadow && (fx.Op == Op.Armor || fx.Op == Op.Heal)) { turned = true; one |= !ShadowHitsAll(h, fx); continue; }
+                // Une pioche destinée à l'allié revient au Hibou, une morsure va à l'ange visé : elles n'ont pas besoin d'un héros
+                ally |= fx.Sel == Sel.Target && fx.Op != Op.Draw && fx.Op != Op.DogBite;
+            }
+            if (!turned || (aim != Aim.None && ally)) return aim;
+            return one ? Aim.Enemy : Aim.None;
+        }
+
+        public static bool ShadowHitsAll(HeroUnit h, Fx fx) => fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe);
+
         /// En Ombre, ce que la carte aurait donné en Armure ou en soin devient des dégâts (Balance.ShadowPercent).
         /// Cible : l'ange visé par la carte, sinon l'ange le plus faible ; une carte qui sert toute la table frappe tous les anges.
         public IEnumerable<FoeUnit> ShadowTargets(HeroUnit h, Fx fx, FoeUnit tf)
         {
-            if (fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe)) return AliveFoes.ToList();
+            if (ShadowHitsAll(h, fx)) return AliveFoes.ToList();
             FoeUnit f = tf != null && tf.Alive ? tf : WeakestFoe();
             return f == null ? new FoeUnit[0] : new[] { f };
         }
@@ -109,11 +131,12 @@ namespace Deck.Rules.Arcana
                 {
                     if (Over || !h.Alive) break;
                     if (q.Def.Kind == CardKind.Pouvoir || q.Def.Effects.Any(e => e.Op == Op.Revive || e.Op == Op.FreeKept || e.Op == Op.AgeKept)) continue;
-                    FoeUnit tf = q.Def.Aim == Aim.Enemy ? WeakestFoe() : null;
-                    HeroUnit th = q.Def.Aim == Aim.Ally ? MostWounded()
-                        : q.Def.Aim == Aim.Other ? AliveHeroes.Where(o => o != h).OrderBy(o => o.Hp * 100 / o.MaxHp).FirstOrDefault() : null;
-                    if (q.Def.Aim == Aim.Other && th == null) continue;
-                    if (q.Def.Aim == Aim.Enemy && tf == null) continue;
+                    Aim aim = AimOf(h, q);
+                    FoeUnit tf = aim == Aim.Enemy ? WeakestFoe() : null;
+                    HeroUnit th = aim == Aim.Ally ? MostWounded()
+                        : aim == Aim.Other ? AliveHeroes.Where(o => o != h).OrderBy(o => o.Hp * 100 / o.MaxHp).FirstOrDefault() : null;
+                    if (aim == Aim.Other && th == null) continue;
+                    if (aim == Aim.Enemy && tf == null) continue;
                     Emit(AEvent.Buffed, actor: h.Id, target: h.Id, card: q.Def.Id, vfx: "buisson_ardent", text: "Le Buisson Ardent : " + q.Label + " agit depuis la main de " + h.Name + ".");
                     int counted = 0;
                     foreach (Fx fx in q.Def.Effects) { if (Over) break; Apply(h, q, fx, tf, th, null, 0, ref counted); }
@@ -236,7 +259,7 @@ namespace Deck.Rules.Arcana
             switch (q.Kind)
             {
                 case 0: { FoeUnit f = tf != null && tf.Alive ? tf : WeakestFoe(); if (f != null) HitFoe(h, f, (B.RedCandle + h.Flame) * B.BlowFactor, false, "souffle_rouge"); break; }
-                case 1: Heal(MostWounded(), B.WhiteCandleHeal + h.Flame); break;
+                case 1: Heal(MostHealable(false) as HeroUnit ?? MostWounded(), B.WhiteCandleHeal + h.Flame); break;
                 default:
                     foreach (FoeUnit f in AliveFoes.ToList()) HitFoe(h, f, q.Charge, false, "souffle_noir");
                     q.Charge = B.BlackCandleStart;
@@ -339,7 +362,7 @@ namespace Deck.Rules.Arcana
                     if (th == null) break;
                     foreach (CardInst p in th.Hand.Where(q => q.Def.Kind == CardKind.Malediction).ToList())
                     {
-                        th.Hand.Remove(p); th.Exhausted.Add(p); counted++;
+                        th.Hand.Remove(p); th.Exhausted.Add(p); ExhaustedByAnyone++; counted++;
                         Emit(AEvent.Exhausted, actor: h.Id, target: th.Id, card: p.Def.Id, vfx: "mue", text: h.Name + " prend sur lui : " + p.Def.Name + " quitte la main de " + th.Name + ".");
                     }
                     break;
