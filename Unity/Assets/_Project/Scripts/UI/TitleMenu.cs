@@ -1327,6 +1327,7 @@ namespace Deck.UI
                         _collection.DebugCollectionWheel(100000f); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot(Path.Combine(dir, "unity_collection_reliques_bas.png"));
                     }
+                    if (tab == 5) yield return Shot(Path.Combine(dir, "unity_collection_pour_tous.png"));
                     if (tab == 8) yield return Shot(Path.Combine(dir, "unity_collection_fioles.png"));
                     // le Lexique en imagier (24 décembre) : un chapitre à la fois, chaque mot a sa vignette et sa phrase tient
                     if (tab == 10)
