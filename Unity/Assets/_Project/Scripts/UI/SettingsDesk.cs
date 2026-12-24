@@ -118,7 +118,7 @@ namespace Deck.UI
                 {
                     int n = k; float w = widths[k] * grow;
                     Image b = Pic(panel, k == lit ? "onglet_jaune" : "onglet_creme", bx + w * 0.5f, y, w, SdChoiceH);
-                    TextMeshProUGUI t = Word(b.transform, names[k], 18f, UiKit.Ink, true, TextAlignmentOptions.Center, 0f, 0f, w - 14f, SdChoiceH - 12f, 1f);
+                    TextMeshProUGUI t = Word(b.transform, names[k], 17f, UiKit.Ink, true, TextAlignmentOptions.Center, 0f, 0f, w - 14f, SdChoiceH - 12f, 1f);
                     if (k != lit) HoverLift.Add(b, t.rectTransform, new Vector2(0f, -2f));
                     Press(b, () => { Pick(id, n); Again("clic"); });
                     bx += w + SdGap;
