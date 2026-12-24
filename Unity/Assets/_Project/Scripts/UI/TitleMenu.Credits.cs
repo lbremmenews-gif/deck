@@ -41,10 +41,11 @@ namespace Deck.UI
             Image shade = Img(panel, null, "Ombre"); shade.color = new Color(0.05f, 0.04f, 0.06f, 0.45f); Local(shade.rectTransform, 12f, 14f, CrW, CrH);
             Image sheet = Img(panel, "paquet_feuille", "Fond"); Stretch(sheet.rectTransform);
             if (sheet.sprite == null) sheet.color = UiKit.Cream;
-            Image band = Img(panel, "paquet_bandeau", "Bandeau"); band.color = UiKit.Hex(0x2b4f8f);
+            Image band = Img(panel, "bandeau_reglages", "Bandeau"); band.color = UiKit.Hex(0x2b4f8f); // le même bandeau que les réglages
             Local(band.rectTransform, 0f, top + CrBand * 0.5f, CrW, CrBand);
             TextMeshProUGUI title = Txt(panel, "CRÉDITS", 46, UiKit.Cream, true, TextAlignmentOptions.Center, 8);
-            Local(title.rectTransform, 0f, top + CrBand * 0.5f + 5f, 900f, 70f);
+            Local(title.rectTransform, 0f, top + CrBand * 0.5f + 2f, 900f, 70f);
+            InkHalo.Add(title, 4f, UiKit.Ink);
 
             for (int i = 0; i < CreditLines.GetLength(0); i++)
             {
