@@ -50,6 +50,7 @@ namespace Deck.UI
         public float Len = 17f, Old = 17f, Lamp;        // la longueur de ce couloir et de celui d'avant ; la lampe, de 0 à 1
         public int From;                                // de quel côté est le couloir d'où on vient (-1, 1) ; 0 : on part de l'ascenseur
         public bool Last, Wax;                          // le dernier couloir ; celui-ci est ciré
+        public float Fade = 1f;                         // la clarté devient une transparence, à cette puissance : 1 dans le film ; plus si l'écran mélange les couleurs en lumière vraie (Unity)
         public readonly Color32[] Tint = { new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255) };   // les murs : avant, ici, après
 
         private struct Wall { public bool across; public float at, a, b, u0, s, qa, qb; public int pic, room; }
@@ -108,6 +109,9 @@ namespace Deck.UI
             float b = Math.Max(1.14f - far / 16f, Lamp <= 0f ? 0f : Lamp * (1.25f - far / 34f) * (float)Math.Exp(-x * x / 217800f)); return b < 0.07f ? 0.07f : b > 1f ? 1f : b;
         }
 
+        /// <summary>La même clarté, en transparence sur le noir du couloir.</summary>
+        public float Veil(float far, float x) { float b = Light(far, x); return Fade == 1f || b >= 1f ? b : (float)Math.Pow(b, Fade); }
+
         private static float Slant(float x) => (float)Math.Sqrt(1f + x * x / (F * F));
         private static byte Byte(float a) => (byte)(a <= 0f ? 0f : a >= 1f ? 255f : a * 255f + 0.5f);
 
@@ -165,7 +169,7 @@ namespace Deck.UI
 
         private void Corner(LiveMesh to, float sx, float q, int kind, bool floor, float rise)
         {
-            float t = 1f / q, side = sx * t / F, x = X + side * _cos + t * _sin, z = Z - side * _sin + t * _cos, u = x, v = z; Color32 ink = kind == 3 ? BrassInk : new Color32(255, 255, 255, 255); ink.a = Byte(Light(t * Slant(sx), sx));
+            float t = 1f / q, side = sx * t / F, x = X + side * _cos + t * _sin, z = Z - side * _sin + t * _cos, u = x, v = z; Color32 ink = kind == 3 ? BrassInk : new Color32(255, 255, 255, 255); ink.a = Byte(Veil(t * Slant(sx), sx));
             if (kind == 2) { u = z - Len; v = -x; } else if (kind == 0) { u = From * z; v = Old - From * x; }
             to.Add(Margin + sx, Horizon + F * rise * q, (u + 1f) * 0.5f, floor ? v * 0.5f : v * 0.25f, ink);
         }
@@ -184,6 +188,16 @@ namespace Deck.UI
         }
 
         // ------------------------------------------------------------------ les murs
+
+        /// <summary>Le noir plein sous les murs. Un mur lointain est à demi transparent : sans ce noir, on verrait à travers lui le plafond et le sol du carrefour.</summary>
+        public void Backs(LiveMesh to, Color32 ink)
+        {
+            foreach (Span s in _spans)
+            {
+                if (s.wall < 0) continue; Wall w = _wall[s.wall]; float a = F * (w.qa + w.qb * s.from), b = F * (w.qa + w.qb * s.to), up = Eye - High, x0 = Margin + s.from, x1 = Margin + s.to;
+                to.Open(); to.Add((x0 + x1) * 0.5f, Horizon + (a + b) * (Eye + up) * 0.25f, 0f, 0f, ink); to.Add(x0, Horizon + a * Eye, 0f, 0f, ink); to.Add(x0, Horizon + a * up, 0f, 0f, ink); to.Add(x1, Horizon + b * up, 0f, 0f, ink); to.Add(x1, Horizon + b * Eye, 0f, 0f, ink);
+            }
+        }
 
         /// <summary>Tous les murs qu'on voit, chacun sur la feuille de son image ; et, dans un couloir ciré, leur reflet dans le parquet.</summary>
         public void Walls(LiveMesh[] to)
@@ -216,11 +230,12 @@ namespace Deck.UI
         /// <summary>Un morceau de mur, de la colonne from à la colonne to, de la hauteur low à la hauteur top (négatives : dans le reflet). L'image : u * ku + cu en large, de v0 à v1 en haut.</summary>
         private void Slab(LiveMesh to, Wall w, float from, float until, float low, float top, float v0, float v1, float ku, float cu, Color32 tint, float alpha)
         {
-            float x0 = from;
+            // autant de rangées d'un bout à l'autre du mur : deux carreaux voisins ont les mêmes coins, et aucun point noir ne passe entre eux
+            float x0 = from, slope = Math.Abs(w.qb), span = top - low, near = Math.Max(w.qa + w.qb * from, w.qa + w.qb * until); int rows = Math.Max(1, Math.Min(8, (int)Math.Ceiling(F * Math.Abs(span) * slope * Tile1(near, slope) / 16f)));
             while (x0 < until - 0.01f)
             {
-                float q0 = w.qa + w.qb * x0, slope = Math.Abs(w.qb), step = slope < 1e-7f ? 150f : Math.Min(150f, Math.Max(7f, (float)Math.Sqrt(5f * q0 / slope))), x1 = x0 + step; if (x1 > until - step * 0.4f) x1 = until;
-                float q1 = w.qa + w.qb * x1, xm = (x0 + x1) * 0.5f, qm = (q0 + q1) * 0.5f, span = top - low; int rows = Math.Max(1, Math.Min(8, (int)Math.Ceiling(F * Math.Abs(span) * Math.Abs(q1 - q0) / 16f)));
+                float q0 = w.qa + w.qb * x0, step = Tile1(q0, slope), x1 = x0 + step; if (x1 > until - step * 0.4f) x1 = until;
+                float q1 = w.qa + w.qb * x1, xm = (x0 + x1) * 0.5f, qm = (q0 + q1) * 0.5f;
                 float u0 = Along(w, x0, q0) * ku + cu, u1 = Along(w, x1, q1) * ku + cu, um = Along(w, xm, qm) * ku + cu; Color32 c0 = tint, c1 = tint, cm = tint; c0.a = Shade(x0, q0, alpha); c1.a = Shade(x1, q1, alpha); cm.a = Shade(xm, qm, alpha);
                 for (int r = 0; r < rows; r++)
                 {
@@ -232,8 +247,10 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>La largeur d'un carreau, à cette profondeur (inverse) et pour cette pente : assez petite pour que l'image ne se torde pas.</summary>
+        private static float Tile1(float q, float slope) => slope < 1e-7f ? 150f : Math.Min(150f, Math.Max(7f, (float)Math.Sqrt(5f * q / slope)));
         private float Along(Wall w, float x, float q) => w.u0 + w.s * (w.across ? X + (_cos * x / F + _sin) / q : Z + (_cos - _sin * x / F) / q);
-        private byte Shade(float x, float q, float alpha) => Byte(alpha * Light(Slant(x) / q, x));
+        private byte Shade(float x, float q, float alpha) => Byte(alpha * Veil(Slant(x) / q, x));
 
         // ------------------------------------------------------------------ ce qui se tient dans le couloir
 

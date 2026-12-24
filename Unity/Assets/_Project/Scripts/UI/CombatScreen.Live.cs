@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les événements en mini-jeux (demande de Loïc du 24 décembre 2026) : ce que les écrans ont en commun. La consigne, puis la scène : la main du
     /// joueur part vers l'hôte (LiveLink.Send), l'image de l'hôte revient quinze fois par seconde et l'écran glisse de l'une à l'autre.
-    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames12.cs.
+    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames13.cs.
     /// Règles : Rules/Flow/LiveGame.cs. Décors et pièces : Docs/maquette-vfx/minijeux.js (mêmes mesures). Notice : Docs/MINI_JEUX.md.
     /// </summary>
     public sealed partial class CombatScreen
@@ -91,6 +91,7 @@ namespace Deck.UI
                 case "cube": CuBuild(world, top, f); break;
                 case "bois": BoBuild(world, top, f); break;
                 case "chaine": ChBuild(world, top, f); break;
+                case "tricycle": TcBuild(world, top, f); break;
                 default: GardeBuild(world, top, f); break;
             }
             LivePopBuild(top);
@@ -134,6 +135,7 @@ namespace Deck.UI
             else if (a.id == "cube") CuTeaser(world, f);
             else if (a.id == "bois") BoTeaser(world, f);
             else if (a.id == "chaine") ChTeaser(world, f);
+            else if (a.id == "tricycle") TcTeaser(world);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             LiveBriefSheet(a);
@@ -408,6 +410,11 @@ namespace Deck.UI
                 big = l == 2 ? "FIN DES PROGRAMMES" : l == 1 ? "UNE PAGE DE PUBLICITÉ" : "RENDEZ LA TÉLÉCOMMANDE";
                 small = l == 2 ? "Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent." : l == 1 ? "La moitié des chaînes remarche. Les fantômes gardent les bonnes." : "Les fantômes ont gardé la télé, et presque tous vos meubles.";
             }
+            else if (v.id == "tricycle")
+            {
+                big = l == 2 ? "DEHORS !" : l == 1 ? "JUSQU'AU HALL" : "À TABLE !";
+                small = l == 2 ? "Il fait moins trente. La soupe a gelé avant d'avoir passé la porte." : l == 1 ? "La soupe vous a portés le reste du chemin. Elle manque de sel." : "Les jumelles vous ont gardé une place. Dans le bol.";
+            }
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
@@ -452,6 +459,11 @@ namespace Deck.UI
             {
                 if (l == 2) { Sfx.Play("mini_chaine_image_5", 0.7f, 1f, 0.1f); Sfx.Play("mini_chaine_eteint", 1f, 1f, 1.1f); for (int i = 0; i < 5; i++) Sfx.Play("mini_chaine_sautille", 0.7f, 0.9f + 0.08f * (i % 3), 2f + 0.436f * i); }
                 else if (l == 1) Sfx.Play("mini_chaine_image_2", 0.8f, 1f, 0.2f); else { Sfx.Play("mini_chaine_avale", 1f, 1f, 0.1f); Sfx.Play("mini_chaine_rire", 0.9f, 1f, 2.3f); }
+            }
+            else if (v.id == "tricycle")
+            {
+                if (l == 2) { Sfx.Play("mini_tricycle_sortie", 1f, 1f, 0.12f); Sfx.Play("mini_tricycle_vent", 0.8f, 1f, 0.5f); Sfx.Play("mini_tricycle_gele", 0.8f, 1f, 0.9f); }
+                else { Sfx.Play("mini_tricycle_flot", 1f); Sfx.Play(l == 1 ? "mini_tricycle_soupe" : "mini_tricycle_couverts", 0.9f, 1f, 0.75f); if (l == 0) Sfx.Play("mini_tricycle_jumelles", 0.9f, 1f, 1f); }
             }
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
             Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, 0.9f);
