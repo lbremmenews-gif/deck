@@ -515,12 +515,9 @@ namespace Deck.UI
                 if (l.kind == "fiole" && l.vfx == "fiole_trouvee") _fiolesFound.Add((l.sourceId, l.key, l.text));
         }
 
-        /// <summary>Hauteur de la rangée des fioles trouvées sous le bilan (0 sans fiole) : l'écran des souvenirs descend d'autant.</summary>
-        private float FiolesFoundRow => _fiolesFound.Count > 0 ? 52f : 0f;
-
         /// <summary>
-        /// Une rangée à elle, sous le bilan et ses étiquettes (ENCHAÎNEMENT, PLUS GROS COUP, jusqu'à y 357), centrée en cy (sous le titre pendant le choix) : par fiole
-        /// trouvée, son flacon, à qui elle va (TOI en rouge) et son nom ; ce qu'elle fait dans la bulle au survol. Avant le 13 décembre,
+        /// Une rangée à elle, centrée en cy (sous le titre pendant le choix, sous le bilan ensuite), écrite en crème sur la scène : par fiole
+        /// trouvée, son flacon, à qui elle va (TOI en or) et son nom ; ce qu'elle fait dans la bulle au survol. Avant le 13 décembre,
         /// toute la phrase tenait sur une ligne et quatre fioles se chevauchaient (capture fond_apres_combat_souvenirs).
         /// </summary>
         private void DrawFiolesFound(F.FlowView f, float cy)
@@ -545,15 +542,15 @@ namespace Deck.UI
                 Place(chip, x, cy, 300f, 52f);
                 RectTransform flask = FlaskArt(chip, it.id, fd != null && fd.Louche, 46f);
                 flask.anchoredPosition = new Vector2(-124f, 0f);
-                TextMeshProUGUI w = Txt(chip, who, 14, mine ? UiKit.Red : UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-                w.enableAutoSizing = true; w.fontSizeMin = 10; w.fontSizeMax = 14;
+                TextMeshProUGUI w = Txt(chip, who, 15, mine ? WsGold : UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
+                w.enableAutoSizing = true; w.fontSizeMin = 10; w.fontSizeMax = 15;
                 w.overflowMode = TextOverflowModes.Ellipsis;
                 Local(w.rectTransform, 30f, -12f, 236f, 20f);
-                TextMeshProUGUI nm = Txt(chip, name.Length > 0 ? name : text, 16, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI nm = Txt(chip, name.Length > 0 ? name : text, 18, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
                 nm.fontStyle = FontStyles.Italic;
-                nm.enableAutoSizing = true; nm.fontSizeMin = 11; nm.fontSizeMax = 16;
+                nm.enableAutoSizing = true; nm.fontSizeMin = 11; nm.fontSizeMax = 18;
                 nm.overflowMode = TextOverflowModes.Ellipsis;
-                Local(nm.rectTransform, 30f, 10f, 236f, 22f);
+                Local(nm.rectTransform, 30f, 11f, 236f, 24f);
                 TipOnText(chip, name.Length > 0 ? name : "Fiole", effect.Length > 0 ? effect : text, "");
             }
         }

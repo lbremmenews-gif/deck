@@ -123,9 +123,6 @@ namespace Deck.UI
             if (seat.ready && seat.hp > 0) Place(Img(line, "pastille_pret", "A fini").rectTransform, x - 18f, y + 6f, 24f, 24f);
         }
 
-        /// <summary>Le procès-verbal est à l'écran (ou va s'y poser) : la colonne des vies, à gauche, laisse la place au rideau.</summary>
-        private bool VictoryReportUp(F.FlowView f) => f != null && (F.FlowPhase)f.phase == F.FlowPhase.Reward && f.reward != null && !f.reward.done && !_rewardIntroDone && f.clues && f.reports.Count > 0;
-
         /// <summary>
         /// Premier écran de Victoire, en mode enquête : le procès-verbal du combat, puis le billet de la Taupe qui vole de sa carte vers la
         /// colonne « piste » de celui qui le reçoit. Si c'est moi, la Taupe me lit ma piste.

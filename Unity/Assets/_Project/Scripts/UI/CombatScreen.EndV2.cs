@@ -64,7 +64,7 @@ namespace Deck.UI
             if (!_rewardIntroDone && !r.done)
             {
                 // en mode enquête : le procès-verbal du combat et la piste glissée, à la place du simple ruban
-                if (DrawVictoryReport(f, r, () => { _rewardIntroDone = true; if (_v != null) DrawOthers(_v); Redraw(); })) return;
+                if (DrawVictoryReport(f, r, () => { _rewardIntroDone = true; Redraw(); })) return;
                 string line = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
                 string bledLine = BledLine(f, r, v.playerId);
                 if (bledLine.Length > 0) line += "\n" + bledLine;
@@ -74,34 +74,16 @@ namespace Deck.UI
             // « Le Tri » : le paquet choisi demande de désigner les cartes qui sortent ; son écran prend toute la place
             if (r.done) TriReset();
             else if (DrawTri(v, f, r)) return;
-            PaperVeil(_phase);
-            BookMargins(_phase); // les récompenses aussi sont une page du livre
+            RewardStage(); // la scène sauge du compte rendu, qui reste ouverte (CombatScreen.RewardStage.cs)
             // pendant le choix, le ruban dit quoi faire (RewardRibbon) et le bilan des dégâts, déjà lu sur le procès-verbal, laisse la place aux
             // cartes ; il revient quand on attend les autres
             if (r.done) TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
-            float coinX = r.done ? 1349f : 1440f;
-            if (r.goldGained > 0)
-            {
-                Image coin = Img(_phase, "pastille_compte", "Pièce");
-                Place(coin.rectTransform, coinX, 133, 30, 30);
-                coin.color = UiKit.Ochre;
-                TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 25, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-                PlaceTL(g.rectTransform, coinX + 27f, 116, 300, 34);
-            }
-            if (_rewardShownAt < 0f) { _rewardShownAt = Now; if (r.goldGained > 0) FlyCoins(coinX, 133f, r.goldGained); }   // les pièces gagnées filent au compteur
-            if (r.done) DrawRecap(f);
-            DrawFiolesFound(f, r.done ? 392f : 246f);
-            float dy = FiolesFoundRow; // la rangée des fioles trouvées pousse le reste vers le bas
+            RewardCoins(r.goldGained);
+            if (_rewardShownAt < 0f) { _rewardShownAt = Now; if (r.goldGained > 0) FlyCoins(RsCoinX, RsCoinY, r.goldGained); }   // les pièces gagnées filent au compteur
 
             DebugPacks = 0;
-            if (r.done)
-            {
-                TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
-                Place(w.rectTransform, 960, 640 + dy, 1200, 60);
-                WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
-                DrawRewardTaken(r, dy);
-                return;
-            }
+            if (r.done) { DrawRewardDone(f, r); return; }
+            DrawFiolesFound(f, 246f);
             bool packs = r.packSize > 1 && r.packs.Count > 0;
             if (packs) DrawPacks(r);
             else
@@ -133,7 +115,7 @@ namespace Deck.UI
             string hint = r.hidden ? "Personne ne voit ton choix."
                 : packs ? "La table voit quel paquet tu prends, pas ses cartes."
                 : "Personne ne voit ta carte.";
-            TextMeshProUGUI note = Txt(_phase, hint, 20, UiKit.Ink, false);
+            TextMeshProUGUI note = Txt(_phase, hint, 22, UiKit.Cream, false);
             Place(note.rectTransform, 960, 998, 1000, 32);
             _bottomNotes.Add(note);
         }
@@ -154,67 +136,11 @@ namespace Deck.UI
             var names = g.Substring(k + 1).TrimEnd('.', ' ').Split(',').Select(n => n.Trim()).Where(n => n.Length > 0).Distinct().ToList();
             if (names.Count == 0) return;
             string line = "Va avec : " + string.Join(", ", names.Take(3)) + (names.Count > 3 ? "…" : ".");
-            TextMeshProUGUI gl = Txt(_phase, line, 20, UiKit.Hex(0x2f6b45), true, TextAlignmentOptions.Center);
-            gl.enableAutoSizing = true; gl.fontSizeMin = 14; gl.fontSizeMax = 20;
+            TextMeshProUGUI gl = Txt(_phase, line, 21, WsGold, true, TextAlignmentOptions.Center);
+            gl.enableAutoSizing = true; gl.fontSizeMin = 14; gl.fontSizeMax = 21;
             gl.raycastTarget = false;
             Place(gl.rectTransform, x, y, 390, 28);
             if (DebugSouvenirLinks++ == 0) DebugSouvenirLinkLine = line;
-        }
-
-        /// <summary>Le récapitulatif du combat (le même pour tous) : une entrée par héros, dégâts qui comptent jusqu'à leur valeur.</summary>
-        private void DrawRecap(F.FlowView f)
-        {
-            var heroes = f.reward.recap.Where(a => a.key == "recap").ToList();
-            if (heroes.Count == 0) return;
-            int best = Mathf.Max(1, heroes.Max(a => a.amount));
-            float start = _rewardShownAt;
-            for (int i = 0; i < heroes.Count && i < 4; i++)
-            {
-                F.AwardV a = heroes[i];
-                float x = 290f + i * 350f;
-                string cls = ClassOf(f, a.player);
-                Texture2D tex = _art != null ? _art.HeroCard(cls, out _) : null;
-                RectTransform card = UiKit.Rect("Carte " + cls, _phase);
-                PlaceTL(card, x, 200, 70, 109);
-                var ri = card.gameObject.AddComponent<RawImage>();
-                ri.texture = tex; ri.raycastTarget = false;
-                if (tex == null) ri.color = UiKit.Muted;
-                UiKit.InkOutline(card.gameObject, 2f);
-                TextMeshProUGUI name = Txt(_phase, Caps(HeroName(cls)), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-                PlaceTL(name.rectTransform, x + 84, 206, 260, 28);
-                TextMeshProUGUI num = Txt(_phase, "0", 38, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(num.rectTransform, x + 84, 236, 100, 46);
-                TextMeshProUGUI unit = Txt(_phase, "dégâts", 20, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(unit.rectTransform, x + 84 + 20 + 24f * Mathf.Max(1, a.amount.ToString().Length), 246, 120, 30);
-                RectTransform track = UiKit.Rect("Barre", _phase);
-                PlaceTL(track, x + 84, 290, 216, 14);
-                Image bg = Img(track, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Hex(0xc9bfa8); UiKit.Stretch(bg.rectTransform);
-                Image fill = Img(track, "__aucun", "Plein"); fill.sprite = null; fill.color = UiKit.Red; UiKit.Stretch(fill.rectTransform);
-                float ratio = a.amount / (float)best;
-                int amount = a.amount;
-                _mapAnim.Add((now, st) =>
-                {
-                    if (num == null || fill == null) return;
-                    float k = Mathf.Clamp01((now - start) / 1.4f);
-                    k = 1f - (1f - k) * (1f - k);
-                    num.text = Mathf.RoundToInt(amount * k).ToString();
-                    fill.rectTransform.anchorMax = new Vector2(ratio * k, 1f);
-                });
-                foreach (F.AwardV tag in f.reward.recap.Where(t => t.player == a.player && (t.key == "recap_gros_coup" || t.key == "recap_enchainement")))
-                {
-                    bool hit = tag.key == "recap_gros_coup";
-                    string label = hit ? "PLUS GROS COUP  " + tag.amount : "ENCHAÎNEMENT  ×" + tag.amount;
-                    Image plate = Img(_phase, "__aucun", "Étiquette");
-                    plate.sprite = null;
-                    plate.color = UiKit.Cream;
-                    Place(plate.rectTransform, x + 190, 340, 222, 34);
-                    plate.rectTransform.localEulerAngles = new Vector3(0, 0, hit ? 2f : -1.5f);
-                    UiKit.InkOutline(plate.gameObject, 2f);
-                    TextMeshProUGUI tt = Txt(plate.rectTransform, label, 17, hit ? UiKit.Red : UiKit.Blue, true, TextAlignmentOptions.Center, 3);
-                    UiKit.Stretch(tt.rectTransform);
-                    tt.enableAutoSizing = true; tt.fontSizeMin = 11; tt.fontSizeMax = 17;
-                }
-            }
         }
 
         // ------------------------------------------------------------------ fin de partie
