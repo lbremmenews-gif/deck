@@ -10,8 +10,8 @@ window.SCENES.arc = S => {
   S.layout('objets'); S.colonne(1340); S.sansFiche();
   S.decor((x, r) => {
     // après l'averse : le ciel d'orage s'en va par le haut, une bande de lumière à l'horizon
-    P.ciel(x, 0, 780, [[0, '#262c4e'], [0.4, '#4a6384'], [0.75, '#a9c2b4'], [1, '#f6e7b4']]);
-    [[330, 150, 700, 110, '#39426a'], [1250, 110, 800, 120, '#333c62'], [1700, 300, 520, 80, '#4d5c80'], [760, 300, 420, 60, '#566a8c']].forEach(q => P.nuage(x, r, q[0], q[1], q[2], q[3], q[4], 4, { n: 7 }));
+    P.ciel(x, 0, 780, [[0, '#4c5ca0'], [0.4, '#6c98c4'], [0.75, '#b8dcc8'], [1, '#fbe8a4']]);
+    [[330, 150, 700, 110, '#7480b4'], [1250, 110, 800, 120, '#6c78b0'], [1700, 300, 520, 80, '#8c9cc8'], [760, 300, 420, 60, '#98acd0']].forEach(q => P.nuage(x, r, q[0], q[1], q[2], q[3], q[4], 4, { n: 7 }));
     // la pluie qui s'éloigne, à droite
     x.save(); x.globalAlpha = 0.22; for (let i = 0; i < 90; i++) { const rx = 1100 + r() * 800, ry = 260 + r() * 420; K.line(x, r, [[rx, ry], [rx - 18, ry + 60]], 1.6, '#e9f0f2', 0.5); } x.restore();
     P.lueur(x, CX, 760, 900, '255,236,170', 0.5, 0.45);
@@ -20,13 +20,19 @@ window.SCENES.arc = S => {
     P.brume(x, 640, 780, '246,236,190', 0, 0.4);
     P.collines(x, r, 790, 70, [0.8, 0.4, 0.2, 0.6, 0.9, 0.5, 0.3, 0.7, 0.4], '#6f9a62', '#8fb26c', 4, 860);
     for (let i = 0; i < 14; i++) P.arbre(x, r, 60 + i * 140 + r() * 60, 762 + r() * 30, 36 + r() * 22, { fill: '#3f6b4a', lw: 2.5 });
-    P.forme(x, r, [[-20, 850], [300, 826], [700, 846], [1100, 824], [1500, 842], [1940, 828], [1940, 1100], [-20, 1100]], '#6f9e52', '#2f5a34', 6);
+    P.forme(x, r, [[-20, 850], [300, 826], [700, 846], [1100, 824], [1500, 842], [1940, 828], [1940, 1100], [-20, 1100]], '#8cc45c', '#3f8048', 6);
     // des flaques qui gardent un morceau de ciel, de l'herbe haute, des fleurs
     [[610, 968, 120, 20], [300, 1030, 150, 18], [1500, 960, 160, 22]].forEach(q => { P.forme(x, r, K.ellipsePts(q[0], q[1], q[2], q[3], 22), '#cfe0d4', '#7f9cb0', 3); x.save(); x.globalAlpha = 0.5; BANDS.forEach((c, i) => K.line(x, r, [[q[0] - q[2] * 0.5 + i * 8, q[1] - 4], [q[0] - q[2] * 0.2 + i * 8, q[1] + 6]], 4, c, 1)); x.restore(); });
     P.herbe(x, r, 0, 860, 1920, 1080, 170, '#1f3d24', 18);
     for (let i = 0; i < 46; i++) { const fx = r() * 1920, fy = 880 + r() * 190; K.blob(x, r, fx, fy, 5, 5, ['#f6efdc', '#f2c63a', '#d8402c'][i % 3], 1.5); }
+    // à droite, une chaumière qui fume, et un mouton qui avait prévu un parapluie
+    x.save(); x.translate(56, 0); P.ombre(x, 1760, 862, 220, 16, 0.4, '#1c3a30'); P.forme(x, r, [[1826, 590], [1826, 500], [1866, 500], [1866, 610]], '#c8705c', '#8a4048', 6); [[1846, 468, 17], [1868, 430, 23], [1850, 382, 29]].forEach(q => K.blob(x, r, q[0], q[1], q[2], q[2] * 0.8, '#eef2f4', 4));
+    P.forme(x, r, [[1640, 660], [1886, 660], [1886, 856], [1640, 856]], '#fbf0d8', '#d8bca4', 7); P.forme(x, r, [[1604, 680], [1668, 556], [1862, 556], [1926, 680]], '#e8b050', '#a86c38', 7); [[1664, 660, 1694, 574], [1730, 664, 1744, 572], [1800, 664, 1790, 572], [1862, 660, 1836, 574]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 3, '#7a4c2c', 0.8));
+    P.forme(x, r, P.archePts(1700, 856, 34, 116, 1), '#3a78b8', '#24508c', 6); K.blob(x, r, 1720, 806, 5, 5, '#f8d058', 2.5); P.forme(x, r, [[1772, 730], [1850, 730], [1850, 800], [1772, 800]], '#ffe07a', '#f0a840', 6); K.line(x, r, [[1811, 730], [1811, 800]], 5, C.INK, 0.2); K.line(x, r, [[1772, 765], [1850, 765]], 5, C.INK, 0.2); P.forme(x, r, [[1766, 800], [1856, 800], [1850, 824], [1772, 824]], '#d8483c', '#8a2834', 5);
+    x.restore(); x.save(); x.translate(70, 40); P.ombre(x, 1640, 990, 80, 10, 0.4, '#1c3a30'); [1604, 1626, 1658, 1678].forEach(q => K.line(x, r, [[q, 944], [q, 988]], 9, C.INK, 0.2)); [[1602, 930, 30], [1636, 916, 36], [1676, 930, 30], [1640, 946, 38]].forEach(q => K.blob(x, r, q[0], q[1], q[2], q[2] * 0.8, '#fbf8f0', 5)); K.blob(x, r, 1640, 932, 46, 26, '#fbf8f0', 0); K.blob(x, r, 1580, 916, 20, 25, '#4a3c50', 5); [1574, 1588].forEach(q => K.blob(x, r, q, 910, 4.5, 5.5, '#fff', 0));
+    K.line(x, r, [[1660, 916], [1652, 790]], 6, C.INK, 0.2); { const d = []; for (let i = 0; i <= 14; i++) { const a = Math.PI - i / 14 * Math.PI; d.push([1650 + Math.cos(a) * 82, 842 - Math.sin(a) * 62]); } for (let i = 1; i < 4; i++) d.push([1732 - i * 41, 842 - (i % 2) * 13]); P.forme(x, r, d, '#d8483c', '#9a2c3c', 6); K.line(x, r, [[1650, 780], [1610, 832]], 3, C.INK, 0.4); K.line(x, r, [[1650, 780], [1691, 832]], 3, C.INK, 0.4); } x.restore();
     // le jour revient par l'horizon : le haut et les coins restent dans l'orage
-    P.lumiere(x, { ombre: '#141a3c', force: 0.34, haut: 0.3, feux: [{ x: CX, y: 760, r: 900, sy: 0.7, k: 1 }, { x: 140, y: 950, r: 260, k: 0.9, c: '255,236,170', a: 0.3 }] });
+    P.lumiere(x, { ombre: '#28346c', force: 0.16, haut: 0.1, feux: [{ x: CX, y: 760, r: 900, sy: 0.7, k: 1 }, { x: 140, y: 950, r: 260, k: 0.9, c: '255,236,170', a: 0.3 }] });
     // l'arc, avec son trou : il luit devant le ciel sombre
     P.lueur(x, CX, CY, 620, '255,246,210', 0.22);
     BANDS.forEach((col, i) => { band(x, r, i, Math.PI, GAP0, col); band(x, r, i, GAP1, Math.PI * 2, col); });
