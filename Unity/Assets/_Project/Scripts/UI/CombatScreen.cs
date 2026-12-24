@@ -318,14 +318,13 @@ namespace Deck.UI
             if (contour.sprite == null) contour.color = new Color(0, 0, 0, 0);
             label = Txt(bar, "", fine ? h * 0.85f : h * 0.72f, UiKit.Cream, true);
             UiKit.Stretch(label.rectTransform);
-            label.outlineWidth = 0.28f;
-            label.outlineColor = UiKit.Ink;
+            InkHalo.Add(label, fine ? 1.4f : 2f, UiKit.Ink);
             if (fine)
             {
                 // Sous les cartes : chiffres clairs sur le rouge, et le vide de la barre en sombre pour qu'ils se lisent aussi dessus
                 // (avant : encre sur rouge, illisible). Le texte a sa propre boîte, plus haute que la barre : rien n'est rogné.
                 bg.color = new Color(0.27f, 0.25f, 0.3f, 1f);
-                label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
+                label.color = UiKit.Cream;
                 label.fontSize = Mathf.Max(h * 0.72f, 12.8f);
                 label.rectTransform.offsetMin = new Vector2(0f, -6f); label.rectTransform.offsetMax = new Vector2(0f, 6f);
             }
@@ -1006,8 +1005,7 @@ namespace Deck.UI
                 Local(uw.bubblePicto.rectTransform, -36f, -8f, 70f, 70f);
                 uw.bubbleT = Txt(uw.bubble, "", 50, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
                 Local(uw.bubbleT.rectTransform, 40f, -8f, 120f, 70f);
-                uw.bubbleT.outlineWidth = 0.22f;
-                uw.bubbleT.outlineColor = UiKit.Cream;
+                InkHalo.Add(uw.bubbleT, 3f, UiKit.Cream);
                 uw.bubble.gameObject.SetActive(false);
             }
             if (!uw.creature)
@@ -1069,7 +1067,6 @@ namespace Deck.UI
                 {
                     TextMeshProUGUI t = Txt(im.transform, s.n, 16, UiKit.Ink, true);
                     Local(t.rectTransform, 22, 2, 24, 20);
-                    t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
                 }
                 sx += 34f;
             }
@@ -1906,7 +1903,7 @@ namespace Deck.UI
                 _pickPrompt = Txt(_hud, "Choisis une autre carte de ta main\n<size=70%>clic droit : annuler</size>", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                 Place(_pickPrompt.rectTransform, 960f, 846f, 850f, 72f);
                 _pickPrompt.textWrappingMode = TextWrappingModes.NoWrap;
-                _pickPrompt.outlineWidth = 0.2f; _pickPrompt.outlineColor = UiKit.Cream;
+                InkHalo.Add(_pickPrompt, 2.6f, UiKit.Cream);
             }
             _pickPrompt.gameObject.SetActive(on);
         }
@@ -2623,10 +2620,9 @@ namespace Deck.UI
                 {
                     // La taille dit le poids du coup : petit sous 8, normal, gros dès 16, géant dès 30.
                     float big = !damage ? 54f : amount < 8 ? 56f : amount < 16 ? 78f : amount < 30 ? 104f : 140f;
-                    t = Txt(rt, text, big, color, true);
+                    t = Txt(rt, text, big, InkHalo.Bright(color), true);
                     Local(t.rectTransform, picto != null ? 26f : 0f, 0f, 120f + big * 2.6f, big * 1.4f);
-                    t.outlineWidth = 0.22f;
-                    t.outlineColor = UiKit.Ink;
+                    InkHalo.Add(t, Mathf.Clamp(big * 0.055f, 3f, 7f), UiKit.Ink);
                 }
                 float seed = UnityEngine.Random.value * 10f;
                 var fx = new Fx { rt = rt, t0 = Now, life = 1.0f };

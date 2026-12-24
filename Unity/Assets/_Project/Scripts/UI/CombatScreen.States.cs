@@ -166,7 +166,6 @@ namespace Deck.UI
                     Local(nm.rectTransform, 0f, ph * 0.5f + PillNameH * scale * 0.5f, pw - 2f, PillNameH * scale); // un peu plus étroit que la pastille : deux noms voisins (ENTAILLE, BRÛLURE) ne se touchent plus
                     nm.enableAutoSizing = true; nm.fontSizeMin = 6f; nm.fontSizeMax = 12f * scale;
                     nm.textWrappingMode = TextWrappingModes.NoWrap;
-                    nm.outlineWidth = 0.2f; nm.outlineColor = UiKit.Cream;
                     nm.raycastTarget = false;
                 }
                 TipOnText(cell, s.name + (num && s.id != "mauvais_oeil" ? " " + s.amount : ""), s.text);

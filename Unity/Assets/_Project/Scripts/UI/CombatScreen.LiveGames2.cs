@@ -80,7 +80,7 @@ namespace Deck.UI
             Image lines = ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556);
             Image bar = FairBox(tv, 0, 0, 900, 44, new Color(1f, 1f, 1f, 0.35f), "La bande saute");
             TextMeshProUGUI osd = LiveFit(FairTxt(tv, "", 30, 16, 460, 44, 30, green, true, TextAlignmentOptions.MidlineLeft), 17f, true), num = LiveFit(FairTxt(tv, "", 530, 16, 340, 44, 30, green, true, TextAlignmentOptions.MidlineRight), 17f, true);
-            osd.outlineWidth = num.outlineWidth = 0.2f; osd.outlineColor = num.outlineColor = new Color32(8, 13, 13, 255);   // il se lit aussi sur une image claire
+            InkHalo.Add(osd, 2f, new Color32(8, 13, 13, 255)); InkHalo.Add(num, 2f, new Color32(8, 13, 13, 255));   // il se lit aussi sur une image claire
             Image tellBack = FairBox(tv, 0, 486, 900, 70, new Color(0.03f, 0.05f, 0.05f, 0.8f), "Fond de la ligne");
             TextMeshProUGUI tell = LiveFit(FairTxt(tv, "", 20, 490, 860, 62, 34, UiKit.Cream), 17f, true); tellBack.enabled = false;
             TextMeshProUGUI ask = FairTxt(tv, "", 60, 170, 780, 190, 76, UiKit.Cream); Gothic(ask, "Combien ?"); ask.enableAutoSizing = true; ask.fontSizeMin = 40f; ask.fontSizeMax = 78f; ask.text = "";
@@ -105,7 +105,7 @@ namespace Deck.UI
             var tokens = f.seats.OrderBy(s => s.player).ToDictionary(s => s.player, s => LiveToken(world, s, 40f));
             Image phone0 = ToyPiece(world, "mini_cassette_telephone", 1536, 452, 340, 300, 0.5f, 0.92f), phone1 = ToyPiece(world, "mini_cassette_telephone_1", 1536, 452, 340, 300, 0.5f, 0.92f);
             if (phone1 != null) phone1.enabled = false;
-            TextMeshProUGUI dring = LiveFit(FairTxt(world, "DRING !", 1458, 376, 340, 80, 58, UiKit.Ochre), 30f, true); dring.enabled = false; dring.outlineWidth = 0.22f; dring.outlineColor = new Color32(29, 26, 35, 255);
+            TextMeshProUGUI dring = LiveFit(FairTxt(world, "DRING !", 1458, 376, 340, 80, 58, UiKit.Ochre), 30f, true); dring.enabled = false; InkHalo.Add(dring, 4f, UiKit.Ink);
 
             int seen = -9, count = -1; float ringAt = -10f; var items = new List<Image>(); var home = new List<Vector2>(); bool hopped = false;
             _mapAnim.Add((now, st) =>
@@ -342,7 +342,7 @@ namespace Deck.UI
             RectTransform fr = UiKit.Rect("Portrait", edge.transform); PlaceTL(fr, 5, 5, 104, 162);
             z.face = fr.gameObject.AddComponent<RawImage>(); z.face.texture = _art != null ? _art.HeroCard(s.classId, out _) : null; z.face.raycastTarget = false; if (z.face.texture == null) z.face.color = UiKit.Muted;
             z.cactus = ToyPiece(z.root, "mini_zone51_cactus", -78, -192, 156, 198, 0.5f, 1f);
-            z.mark = FairTxt(z.root, me ? "TOI" : "", -70, -270, 140, 40, 30, UiKit.Ochre); z.mark.outlineWidth = 0.22f; z.mark.outlineColor = new Color32(29, 26, 35, 255);
+            z.mark = FairTxt(z.root, me ? "TOI" : "", -70, -270, 140, 40, 30, UiKit.Ochre); InkHalo.Add(z.mark, 3f, UiKit.Ink);
             return z;
         }
 

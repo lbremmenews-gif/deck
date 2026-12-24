@@ -223,7 +223,7 @@ namespace Deck.UI
             t.gameObject.name = "Mot de la cellule";
             t.textWrappingMode = TextWrappingModes.Normal;
             t.enableAutoSizing = true; t.fontSizeMin = 12f; t.fontSizeMax = 17f;
-            t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream;
+            InkHalo.Add(t, 1.6f, UiKit.Cream);
             t.raycastTarget = false;
             Local(t.rectTransform, 0f, top + high * 0.5f, wide, high);
             DebugCellNote = t.text;

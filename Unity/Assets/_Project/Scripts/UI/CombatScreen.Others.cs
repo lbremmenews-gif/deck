@@ -65,7 +65,7 @@ namespace Deck.UI
             TextMeshProUGUI life = Txt(bar, hp + "/" + max, 18, UiKit.Cream, true, TextAlignmentOptions.Center);
             Local(life.rectTransform, 0f, -1f, OtBarW - 12f, OtBarH + 8f);
             life.enableAutoSizing = true; life.fontSizeMin = 11; life.fontSizeMax = 18; life.textWrappingMode = TextWrappingModes.NoWrap;
-            life.outlineWidth = 0.2f; life.outlineColor = UiKit.Ink;
+            InkHalo.Add(life, 1.2f, UiKit.Ink);
             _otherLife[seat.player] = new OtherLife { label = life, fill = fill, hp = hp, max = max };
 
             if (hand >= 0) OtherCount("carte_dos", "Cartes en main", hand, OtHandX, up, 17f, 24f);

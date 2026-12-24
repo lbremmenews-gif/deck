@@ -113,7 +113,7 @@ namespace Deck.UI
                 fill.fillAmount = Mathf.Clamp01(s.hp / (float)Mathf.Max(1, s.maxHp));
                 label.text = s.hp + "/" + s.maxHp; label.fontSize = 21f;
                 // chiffres clairs sur le rouge, vide de la barre en sombre : lisible partout (comme sous les cartes au combat)
-                label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
+                label.color = UiKit.Cream;
                 Image trough = holder.GetComponentInChildren<Image>();
                 if (trough != null) trough.color = new Color(0.27f, 0.25f, 0.3f, 1f);
                 // L'entrée (Loïc, 9 déc. : « on voit les cartes se déplacer, elles gigotent sur leurs coins inférieurs, de la gauche hors cadre vers leur place »).
@@ -125,7 +125,7 @@ namespace Deck.UI
                 if (heal > 0 && s.hp > 0 && Now - _hotelArriveAt < WalkInTime + 3f)
                 {
                     TextMeshProUGUI up = Txt(_phase, "+" + heal + " PV", w > 200f ? 40 : 30, hall ? UiKit.Hex(0x8fe09a) : UiKit.Green, true, TextAlignmentOptions.Center, 1);
-                    if (hall) { up.outlineColor = UiKit.Ink; up.outlineWidth = 0.25f; }
+                    if (hall) InkHalo.Add(up, 3f, UiKit.Ink);
                     float y0 = ground - h - 40f, start = _hotelArriveAt + WalkInTime;
                     Place(up.rectTransform, cx, y0, w, 56);
                     RectTransform rt = up.rectTransform;

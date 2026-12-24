@@ -261,7 +261,7 @@ namespace Deck.UI
                 Place(_fiolePrompt.rectTransform, 960f, 875f, 850f, 60f); // sous « 18 dégâts », au-dessus de la table (y 920)
                 _fiolePrompt.enableAutoSizing = true; _fiolePrompt.fontSizeMin = 16; _fiolePrompt.fontSizeMax = 26;
                 _fiolePrompt.textWrappingMode = TextWrappingModes.NoWrap;
-                _fiolePrompt.outlineWidth = 0.2f; _fiolePrompt.outlineColor = UiKit.Cream;
+                InkHalo.Add(_fiolePrompt, 2.6f, UiKit.Cream);
             }
             _fiolePrompt.text = text == null ? "" : text + "\n<size=70%>clic droit : annuler</size>";
             _fiolePrompt.gameObject.SetActive(text != null);

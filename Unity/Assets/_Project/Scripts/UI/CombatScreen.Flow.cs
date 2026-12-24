@@ -377,7 +377,7 @@ namespace Deck.UI
                         if (label.Length > 0)
                         {
                             t = Txt(row, label, solo ? 48 : 34, UiKit.Red, true, TextAlignmentOptions.Center);
-                            t.outlineWidth = 0.22f; t.outlineColor = UiKit.Cream;
+                            InkHalo.Add(t, solo ? 3f : 2.4f, UiKit.Cream);
                             t.textWrappingMode = TextWrappingModes.NoWrap;
                             tw = t.Measure(label).x + 6f;
                         }
@@ -445,7 +445,7 @@ namespace Deck.UI
                     TextMeshProUGUI rl = Txt(uw.root, line, 17, UiKit.Ink, false, TextAlignmentOptions.Top, 1);
                     rl.gameObject.name = "Règle de l'ange";
                     rl.textWrappingMode = TextWrappingModes.Normal;
-                    rl.outlineWidth = 0.2f; rl.outlineColor = UiKit.Cream;
+                    InkHalo.Add(rl, 2f, UiKit.Cream);
                     bool alone = f.combat.foes.Count(x => x.alive) == 1;
                     int ruleLines = 1 + line.Count(ch => ch == '\n');
                     // Le texte reste dans la colonne de son ange (largeur de la carte + 16) : plus large, il passait sur la phrase du

@@ -23,7 +23,7 @@ namespace Deck.UI
             return t;
         }
 
-        private TextMeshProUGUI LiveOutlined(TextMeshProUGUI t, float width = 0.22f) { t.outlineWidth = width; t.outlineColor = new Color32(29, 26, 35, 255); return t; }
+        private TextMeshProUGUI LiveOutlined(TextMeshProUGUI t) { InkHalo.Add(t, Mathf.Clamp(t.fontSize * 0.06f, 2.5f, 6f), UiKit.Ink); return t; }
 
         private static void LiveText(TextMeshProUGUI t, string s) { if (t.text != s) t.text = s; }
 
