@@ -166,7 +166,7 @@ namespace Deck.Rules.Tests
         public void Pages_ouvertes_on_croise_les_nouvelles_cartes_et_les_nouveaux_evenements()
         {
             var cards = new HashSet<string>(); var events = new HashSet<string>();
-            for (ulong seed = 720; seed < 730; seed++)
+            for (ulong seed = 720; seed < 734; seed++)   // 14 parties depuis le 24 décembre : la prison prend la place d'un mystère
             {
                 ArcanaGame g = Play(seed, ArcanaPages.Count);
                 Assert.Equal(FlowPhase.Over, g.Phase);

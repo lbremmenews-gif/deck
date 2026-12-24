@@ -439,6 +439,7 @@ namespace Deck.Rules.Arcana
             Card(c, "", Rarity.Rare, "ovni", "implant", "Le Membre Neuf", 0, CardKind.Parade, Aim.None,
                 "{0} Armure. Gagne 2 énergie. Un Membre fantôme arrive dans ta main.",
                 Arm(5), new Fx { Op = Op.Energy, Amount = 2, Sel = Sel.Self, NoUp = true }, Fixed(Give("parasite", 1)));
+            PrisonCards(c);
 
         }
 

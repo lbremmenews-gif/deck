@@ -86,6 +86,7 @@ namespace Deck.Sim
             var eOpened = new long[3]; long eSilenced = 0, eBurst = 0, eRegained = 0, eReopened = 0, eFinalEyes = 0; int eFinals = 0;
             var eBucketN = new int[4]; var eBucketW = new int[4];
             // YEUX=0 : le possédé d'avant (objectifs, Dîme, Voix, Conseil) pour comparer
+            int jSeen = 0, jFilled = 0, jKeys = 0, jFights = 0, jWon = 0;   // la prison de Guantanamen
             bool eyesOff = Environment.GetEnvironmentVariable("YEUX") == "0";
             // FRAPPE=30, REVEIL=35, SOI=12 : chances (en %, par tour) que le robot possédé ouvre l'Œil qui frappe, l'Œil qui réveille, ou se vise lui-même
             if (int.TryParse(Environment.GetEnvironmentVariable("FRAPPE"), out int oeil)) ArcanaBot.EyeFrappeOdds = oeil;
@@ -129,6 +130,9 @@ namespace Deck.Sim
                 if (Environment.GetEnvironmentVariable("CHEF_ETAGE") == "0") opt.Map.ChiefPerFloor = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("CONCLAVES"), out int concl)) opt.Map.Conclaves = concl;
                 // CURIOS=0 : pas de Curiosités à la place des Conclaves (19 décembre) ; SUITE_VIE=0 : Napoléon vend la place pour l'étage seulement
+                // la prison de Guantanamen : PRISON=0 sans elle ; CLE=3 : les robots ne vont à la clé qu'à 3 pas ou moins (-1 : jamais)
+                if (Environment.GetEnvironmentVariable("PRISON") == "0") opt.Prison = false;
+                if (int.TryParse(Environment.GetEnvironmentVariable("CLE"), out int cleDist)) ArcanaGame.BotsCleDist = cleDist;
                 if (int.TryParse(Environment.GetEnvironmentVariable("CURIOS"), out int curios)) opt.Map.Curios = curios;
                 if (fleeGain != -99) opt.Map.FleeGain = fleeGain;
                 if (fleeAway != -99) opt.Map.FleeAway = fleeAway;
@@ -305,6 +309,8 @@ namespace Deck.Sim
                         if (g.Grid != null) { int fl = g.Grid.Floor; if (g.Grid.Steps > stepsOn[fl]) stepsOn[fl] = g.Grid.Steps; }
                     }
                 }
+                jSeen += g.PrisonsSeen; jKeys += g.KeysTaken; jFights += g.Run.CellFights;
+                if (g.PrisonsFilled > 0) { jFilled++; if (g.Run.Outcome == RunOutcome.Table) jWon++; }
                 if (g.Phase != FlowPhase.Over) { Console.WriteLine("BLOQUE graine " + seed + " phase " + g.Phase + " pas " + g.Grid.Steps + " case " + g.Grid.Pos.Kind + (g.Combat != null ? " manche " + g.Combat.Round + " ennemis " + string.Join(",", g.Combat.Foes.Select(x => x.Hp)) + " heros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + "/m" + h.Hand.Count + "/e" + h.Energy + (h.Ended ? "f" : ""))) : "")); if (g.Combat != null) { foreach (var h in g.Combat.Heroes.Where(h => h.Alive && !h.Ended)) Console.WriteLine("   main de " + h.Name + " : " + string.Join(", ", h.Hand.Select(c => c.Def.Id + "(" + c.Def.Cost + ")")) + " jailed " + h.Jailed + " lostArm " + h.LostArm); var ev = g.Drain(); Console.WriteLine("   " + string.Join(" | ", ev.Skip(Math.Max(0, ev.Count - 6)).Select(e => e.kind + ":" + e.text))); } continue; }
                 for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; if (fl < g.Grid.Floor || final) climbed[fl].Add(stepsOn[fl]); }
                 if (!g.Run.Eyes && (g.SabDone > 3 + g.SabRestored || g.FogDone > ArcanaGame.BallSabotages)) Console.WriteLine("TROP DE SABOTAGES graine " + seed + " : cases " + g.SabDone + ", rendus " + g.SabRestored + ", boule " + g.FogDone);
@@ -403,6 +409,7 @@ namespace Deck.Sim
                 + "la table gagne " + (100 * cPossChiefWon / Math.Max(1, cPossChiefGames)) + " % des parties où le possédé a été Chef (" + cPossChiefGames + "), " + (100 * cOtherWon / Math.Max(1, cOtherGames)) + " % des autres (" + cOtherGames + ")");
             Console.WriteLine("    Je conteste !           : " + (cCont * 100 / games) / 100.0 + " par partie, le Chef menteur tombe " + (100 * cContFalls / Math.Max(1, cCont)) + " % des fois");
             Console.WriteLine("    Suite présidentielle    : " + (cSuite * 100 / games) / 100.0 + " couronnes vendues par partie, dont " + (cSuitePoss * 100 / games) / 100.0 + " au possédé (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => cSuiteFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + cSuiteFloors[i])) + ")");
+            Console.WriteLine("  la prison                 : " + (jSeen * 100 / games) / 100.0 + " par partie, quelqu'un y entre " + (100 * jFilled / Math.Max(1, jSeen)) + " % des fois, pour " + (jFights * 10 / Math.Max(1, jFilled)) / 10.0 + " combats ; clé prise " + (100 * jKeys / Math.Max(1, jFilled)) + " % des fois ; la table gagne alors " + (100 * jWon / Math.Max(1, jFilled)) + " %");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             if (classStats) ClassStats.Print();
             Console.WriteLine("  La Cuirasse (Crapaud)     : arrivée dans " + (cuiIn * 1000 / Math.Max(1, cuiFights)) / 10.0 + " % de ses combats (" + cuiIn + " fois sur " + cuiFights + "), " + (cuiIn > 0 ? cuiArmor / cuiIn : 0) + " Armure donnée par carte arrivée");

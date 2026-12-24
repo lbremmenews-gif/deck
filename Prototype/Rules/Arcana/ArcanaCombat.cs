@@ -54,7 +54,7 @@ namespace Deck.Rules.Arcana
             var h = new HeroUnit
             {
                 Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = l.MaxHp > 0 ? l.MaxHp : cls.MaxHp,
-                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm, Belly = l.Belly, DejaVu = l.DejaVu
+                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm, Belly = l.Belly, DejaVu = l.DejaVu, Cell = l.InPrison
             };
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.StartHp = h.Hp;
@@ -122,7 +122,8 @@ namespace Deck.Rules.Arcana
 
         public HeroUnit Hero(int id) => id >= 0 && id < Heroes.Count ? Heroes[id] : null;
         public FoeUnit Foe(int id) => Foes.FirstOrDefault(f => f.Id == id);
-        public IEnumerable<HeroUnit> AliveHeroes => Heroes.Where(h => h.Alive);
+        /// Les héros debout, face aux anges. Celui qui est en prison (HeroUnit.Cell) n'en est pas : rien ne le touche, et il ne compte pas pour tenir le combat.
+        public IEnumerable<HeroUnit> AliveHeroes => Heroes.Where(h => h.Alive && !h.Cell);
         public IEnumerable<FoeUnit> AliveFoes => Foes.Where(f => f.Alive);
 
         public List<ArcanaEvent> Drain()
@@ -356,7 +357,7 @@ namespace Deck.Rules.Arcana
             if (B.Assault && StandingSuits.Count() > 1)
                 foreach (int id in AliveFoes.Select(AssaultMissing).Where(m => m.Count == 1).Select(m => m[0]).Distinct().ToList())
                     Hero(id).AssaultHeldUp++;
-            foreach (HeroUnit h in AliveHeroes.ToList())
+            foreach (HeroUnit h in Heroes.Where(x => x.Alive).ToList())
             {
                 int aur = h.Power(PassiveKind.EndTurnArmorPerHandCard);
                 if (aur > 0 && h.Hand.Count > 0) GainArmor(h, aur * h.Hand.Count, false);
@@ -505,8 +506,8 @@ namespace Deck.Rules.Arcana
             switch (aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
-                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
-                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && (Revives(c) ? !t.Alive : t.Alive) && !t.Sealed; }
+                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && !t.Cell && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
+                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && !t.Cell && (Revives(c) ? !t.Alive : t.Alive) && !t.Sealed; }
                 default: return true;
             }
         }

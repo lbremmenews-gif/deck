@@ -172,6 +172,9 @@ namespace Deck.Rules.Flow
         public bool Backrooms = true;
         /// « Le Jugement » : une fois par étage de la grande carte (sauf l'étage du tribunal), la table désigne qui elle juge. Faux : jamais.
         public bool Judgement = true;
+        /// « La prison de Guantanamen » (Loïc, 24 décembre : « c'est un test, je ne sais pas si je vais le garder ») : une fois par partie au plus,
+        /// à la place d'un mystère de la grande carte (ArcanaGame.Prison.cs). Pour la retirer du jeu : enlever « Prison = true » de GrandMap().
+        public bool Prison;
         /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, sur la grande carte) : à la place des objectifs, de la Dîme,
         /// des Voix et du Conseil (ArcanaGame.Eyes.cs, Arcana/ArcanaEyes.cs). Faux : le possédé d'avant.
         public bool Eyes;
@@ -196,7 +199,7 @@ namespace Deck.Rules.Flow
         /// remplacées par d'autres événements aléatoires très cool » : plus de Conclave (0), deux Curiosités par étage (ArcanaGame.Curios.cs).
         /// 19 décembre, 16 h 32 : « laisse une case conclave par étage, sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon, là plus
         /// de conclave, plus de moyen de changer le chef » : un Conclave et une Curiosité par étage ; l'achat ferme les Conclaves (CloseConclaves).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Prison = true, Eyes = true, EyesSabotages = true, Doubt = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -301,6 +304,7 @@ namespace Deck.Rules.Flow
         public List<FioleV> fioles = new List<FioleV>();   // fioles en poche (publiques), trois au plus ; hors combat c'est cette liste qui fait foi
         public int fioleSlots;                             // nombre de poches à fioles
         public string bag = "";    // le bagage qu'il a pris au départ (public une fois pris), vide sinon
+        public bool prison;        // La prison de Guantanamen : enfermé jusqu'à la clé ou à l'étage suivant (public)
         public bool lostArm;       // Le Bras droit : bras donné, aucune énergie un tour sur deux ; sa carte est déchirée à l'épaule (public)
         public int robotLimb = -1; // enlevé par l'ovni : le membre remplacé par un membre robot (0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite), -1 sinon. Public, jusqu'à la fin de la partie.
     }
@@ -413,6 +417,7 @@ namespace Deck.Rules.Flow
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool open;          // sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) : openHand est remplie pour toute la table
         public List<CardV> openHand = new List<CardV>();
+        public bool cell;          // La prison de Guantanamen : il joue depuis sa cellule ; ni les anges ni les alliés ne l'atteignent (public)
         public bool lostArm;       // Le Bras droit : aucune énergie aux tours pairs (public)
         public int robotLimb = -1; // enlevé par l'ovni : 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite ; -1 sinon (public)
         public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)

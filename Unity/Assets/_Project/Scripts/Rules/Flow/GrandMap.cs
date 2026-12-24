@@ -19,7 +19,9 @@ namespace Deck.Rules.Flow
         /// Le Conclave (demande de Loïc du 13 décembre au soir) : vu de toute la table ; en y entrant, on revote pour le Chef de l'étage.
         Conclave = 18,
         /// La Fête foraine du Diable (demande de Loïc du 19 décembre) : au 2e étage seulement, dans un coin de la carte ; toute la table la voit de loin.
-        Foire = 19
+        Foire = 19,
+        /// La Clé de la prison (Loïc, 24 décembre) : posée quand la table met un joueur en prison, marquée pour tous ; y entrer le libère (ArcanaGame.Prison.cs).
+        Cle = 20
     }
 
     public sealed class MapCase
@@ -92,6 +94,8 @@ namespace Deck.Rules.Flow
         /// « cartejeu 600 » 54 %, « diagnostic 600 » robot réfléchi 54 %.
         public int AwakeNum = 1, AwakeDen = 3;
 
+        /// La clé de la prison est à CleMin..CleMax pas de la table au moment du vote.
+        public int CleMin = 3, CleMax = 5;
         /// La Carte au trésor : la case marquée est à TresorMin..TresorMax pas de la table, jamais plus près de la Porte que la table ne l'est.
         public int TresorMin = 4, TresorMax = 6;
         /// Un événement sur TresorOdds est la Carte au trésor, une fois par étage (0 : jamais).
@@ -405,6 +409,31 @@ namespace Deck.Rules.Flow
             MapCase to = Pick(away.Count > 0 ? away : opts);
             if (to != null) { to.Kind = CaseKind.Tresor; to.Encounter = null; to.Seen = true; Quest = to; }
             return to;
+        }
+
+        /// La case de la clé de la prison (null : personne n'est en prison à cet étage).
+        public MapCase Cle;
+
+        private List<MapCase> CleSpots() => Cases.Where(c => !c.Done && !c.Seen && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden && !c.Curio
+            && Dist(c, Pos) >= K.CleMin && Dist(c, Pos) <= K.CleMax).ToList();
+        /// Reste-t-il une case où poser la clé ? Sinon la prison ne se présente pas.
+        public bool CanPlaceCle => CleSpots().Count > 0;
+
+        /// Quelqu'un entre en prison : la clé se pose sur une case ordinaire, de préférence à l'écart de la Porte (c'est un détour). Toute la table la voit.
+        public MapCase PlaceCle()
+        {
+            List<MapCase> opts = CleSpots();
+            var away = opts.Where(c => Dist(c, Door) >= Dist(Pos, Door)).ToList();
+            MapCase to = Pick(away.Count > 0 ? away : opts);
+            if (to != null) { to.Kind = CaseKind.Cle; to.Encounter = null; to.Seen = true; Cle = to; }
+            return to;
+        }
+
+        /// Le prisonnier est sorti sans la clé : la case redevient ordinaire (une nuée).
+        public void DropCle()
+        {
+            if (Cle != null && !Cle.Done && Cle.Kind == CaseKind.Cle) Cle.Kind = CaseKind.Nuee;
+            Cle = null;
         }
 
         /// Un Chef nommé sans vote (le Conseil d'après Gardien en élit un ; une table d'un seul joueur).
