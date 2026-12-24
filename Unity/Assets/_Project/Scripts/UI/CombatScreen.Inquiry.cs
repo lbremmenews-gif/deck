@@ -310,6 +310,9 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ le tableau d'enquête
 
+        // une fiche de joueur punaisée au liège : son papier, puis la carte et le nom posés dessus (décor : Docs/maquette-vfx/liege.js)
+        private const float BoTop = 298f, BoPaperW = 200f, BoPaperH = 330f, BoCardY = 442f, BoNameY = 598f, BoHintY = 252f;
+
         private void OpenBoard()
         {
             if (_v == null || !_v.hasFlow || _v.flow == null) return;
@@ -321,13 +324,18 @@ namespace Deck.UI
             DebugClueScreen = "tableau";
             _boardOpen = true;
             DebugPopupTitle = "Le tableau d'enquête";
-            RawImage veil = PaperVeil(_popup, 1f);   // revue21 : à 0,97 le titre de l'écran du dessous transparaissait en haut
+            // un vrai panneau de liège (24 décembre, « trop austère »), opaque : rien de l'écran du dessous ne se lit au travers ;
+            // écran plus large que 16/9 : le bois du cadre continue de chaque côté
+            Image wood = Img(_popup, "__aucun", "Bois"); wood.sprite = null; wood.color = UiKit.Hex(0x7d4c2b); wood.raycastTarget = true;
+            PlaceTL(wood.rectTransform, -400f, -400f, StageW + 800f, StageH + 800f);
+            if (!SceneBack(_popup, "tableau_liege")) PaperVeil(_popup, 1f);
             TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Place(t.rectTransform, 960, 188, 1300, 76);
+            Place(t.rectTransform, 960, 180, 1000, 76);
             Gothic(t, "Le tableau d'enquête");
-            TextMeshProUGUI st = Txt(_popup, "Clic gauche : tu l'écartes, pour toi seul. Clic droit : tu épingles ton soupçon, vu de tous.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI st = Txt(_popup, "Clic gauche : tu l'écartes, pour toi seul. Clic droit : tu épingles ton soupçon, vu de tous.", 22, UiKit.Ink, false, TextAlignmentOptions.Center);
             st.fontStyle = FontStyles.Italic;
-            Place(st.rectTransform, 960, 246, 1500, 34);
+            Place(st.rectTransform, 650, BoHintY, 1010, 34);
+            st.enableAutoSizing = true; st.fontSizeMin = 14; st.fontSizeMax = 22; st.textWrappingMode = TextWrappingModes.NoWrap;
             TextMeshProUGUI esc = Txt(_popup, "Échap : refermer", 22, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
             esc.fontStyle = FontStyles.Italic;
             Place(esc.rectTransform, 1640, 186, 300, 30);
@@ -338,7 +346,7 @@ namespace Deck.UI
 
             // les cartes en rang, avec les épingles
             int n = f.seats.Count;
-            const float cw = 156f, ch = 244f, cy = 440f;
+            const float cw = 156f, ch = 244f, cy = BoCardY;
             float step = n <= 4 ? 236f : 944f / Mathf.Max(1, n - 1);
             float x0 = 650f - step * (n - 1) * 0.5f;
             F.SeatV mine = SeatOf(f, me);
@@ -349,6 +357,7 @@ namespace Deck.UI
                 F.SeatV s = f.seats[i];
                 float cx = x0 + i * step;
                 Texture2D tex = _art != null ? _art.HeroCard(s.classId, out _) : null;
+                SheetBack(_popup, "Fiche " + s.classId, cx - BoPaperW * 0.5f, BoTop, BoPaperW, BoPaperH, i % 2 == 0 ? -0.6f : 0.7f);
                 RectTransform card = UiKit.Rect("Carte " + s.classId, _popup);
                 Place(card, cx, cy, cw, ch);
                 card.localEulerAngles = new Vector3(0, 0, i % 2 == 0 ? 0.6f : -0.7f);
@@ -356,8 +365,10 @@ namespace Deck.UI
                 if (tex == null) ri.color = UiKit.Muted;
                 UiKit.InkOutline(card.gameObject, 3f);
                 TextMeshProUGUI nm = Txt(_popup, ClueName(f, s.player, me), 30, UiKit.Ink, true, TextAlignmentOptions.Center);
-                Place(nm.rectTransform, cx, cy + ch * 0.5f + 34f, 230f, 40f);
-                nm.enableAutoSizing = true; nm.fontSizeMin = 16; nm.fontSizeMax = 30;
+                Place(nm.rectTransform, cx, BoNameY, BoPaperW - 16f, 42f);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 16; nm.fontSizeMax = 30; nm.textWrappingMode = TextWrappingModes.NoWrap;
+                Image nail = Img(_popup, "fiche_punaise", "Punaise"); nail.raycastTarget = false; nail.enabled = nail.sprite != null;
+                Place(nail.rectTransform, cx, BoTop + 4f, 32f, 32f); nail.preserveAspect = true;
                 string sub = ""; // le nom dit déjà « Toi »
                 if (s.pinnedBy > 0)
                 {
@@ -367,13 +378,14 @@ namespace Deck.UI
                 if (shunnedOne && s.pinnedBy == most) sub += (sub.Length > 0 ? "\n" : "") + "plus de piste pour lui";
                 if (sub.Length > 0)
                 {
-                    TextMeshProUGUI sb = Txt(_popup, sub, 20, CountGrey, false, TextAlignmentOptions.Top);
+                    TextMeshProUGUI sb = Txt(_popup, sub, 20, UiKit.Ink, false, TextAlignmentOptions.Top);
                     sb.fontStyle = FontStyles.Italic;
-                    PlaceTL(sb.rectTransform, cx - 140f, cy + ch * 0.5f + 58f, 280f, 56f);
+                    PlaceTL(sb.rectTransform, cx - 116f, BoTop + BoPaperH + 14f, 232f, 58f);
+                    sb.enableAutoSizing = true; sb.fontSizeMin = 13; sb.fontSizeMax = 20;
                 }
                 F.BoardRowV row = f.board.FirstOrDefault(b => b.player == s.player);
                 // le tampon « écarté » est posé par le joueur (clic gauche), jamais par le jeu
-                if (row != null && row.noted && s.player != me) Stamp(_popup, "écarté", cx, cy + ch * 0.5f + 124f, -3f);
+                if (row != null && row.noted && s.player != me) Stamp(_popup, "écarté", cx, cy + 62f, -8f);
                 Image hit = null;
                 if (s.player != me)
                 {
@@ -387,13 +399,13 @@ namespace Deck.UI
             }
             TextMeshProUGUI sum = Txt(_popup, BoardSummary(f, me), 25, UiKit.Ink, false, TextAlignmentOptions.Center);
             sum.fontStyle = FontStyles.Italic;
-            Place(sum.rectTransform, 650, 772, 1000, 40);
+            Place(sum.rectTransform, 650, 752, 1000, 40);
             sum.enableAutoSizing = true; sum.fontSizeMin = 16; sum.fontSizeMax = 25;
 
             // mon carnet, en billets
             TextMeshProUGUI ch2 = Txt(_popup, "Ton carnet", 32, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(ch2.rectTransform, 150, 812, 400, 44);
-            InkStroke(_popup, 150, 862, 930, 2.5f, 0f);
+            InkStroke(_popup, 150, 857, 930, 2.5f, 0f);
             var fiches = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
             if (fiches.Count == 0)
                 Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste à l'un de vous. Une fois par étage, le possédé peut l'échanger contre une fausse.", "", 470, 955, 600, 120, -0.6f, null);
@@ -458,6 +470,8 @@ namespace Deck.UI
             UiKit.Stretch(layer);
             const float x = 1236f, y = 300f, w = 610f, h = 640f;
             SheetBack(layer, "Feuille", x, y, w, h, -0.5f);
+            Image nail = Img(layer, "fiche_punaise", "Punaise"); nail.raycastTarget = false; nail.enabled = nail.sprite != null; nail.preserveAspect = true;
+            Place(nail.rectTransform, x + w * 0.5f, y + 6f, 34f, 34f);
             TextMeshProUGUI head = Txt(layer, "Procès-verbal", 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(head.rectTransform, x + 34f, y + 26f, 330f, 44f);
             if (f.reports.Count == 0)
@@ -504,14 +518,15 @@ namespace Deck.UI
 
         private static string Number(int n) => n == 2 ? "Deux" : n == 3 ? "Trois" : n == 4 ? "Quatre" : n.ToString();
 
-        /// <summary>Un tampon vert de travers (« écarté × 2 »).</summary>
+        /// <summary>Un tampon vert, en travers d'une fiche (« écarté »).</summary>
         private void Stamp(Transform parent, string word, float cx, float cy, float tilt)
         {
             RectTransform holder = UiKit.Rect("Tampon " + word, parent);
             float w = 30f + word.Length * 13f;
             Place(holder, cx, cy, w, 44f);
             holder.localEulerAngles = new Vector3(0, 0, -tilt);
-            Image bg = Img(holder, "__aucun", "Fond"); bg.sprite = null; bg.color = new Color(StampGreen.r, StampGreen.g, StampGreen.b, 0.08f); Local(bg.rectTransform, 0, 0, w, 44f);
+            Image bg = Img(holder, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Hex(0xdfe5cf);   // un papier opaque : il est posé en travers de la carte
+            Local(bg.rectTransform, 0, 0, w, 44f);
             void Edge(float x, float y, float ew, float eh) { Image e = Img(holder, "__aucun", "Bord"); e.sprite = null; e.color = StampGreen; Local(e.rectTransform, x, y, ew, eh); }
             Edge(0, -22f, w, 4f); Edge(0, 22f, w, 4f); Edge(-w * 0.5f, 0, 4f, 44f); Edge(w * 0.5f, 0, 4f, 44f);
             TextMeshProUGUI t = Txt(holder, word, 24, StampGreen, true, TextAlignmentOptions.Center);

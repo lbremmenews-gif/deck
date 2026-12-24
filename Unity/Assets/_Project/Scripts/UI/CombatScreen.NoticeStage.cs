@@ -11,21 +11,22 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private const float NsCurtainW = 230f, NsValanceH = 112f, NsRays = 0.13f, NsRaysSize = 2600f, NsRaysY = 560f, NsOpen = 0.8f, NsClosedW = 1120f;
-        // bleu, sauge, violet : assez sombres pour une phrase crème écrite à même le fond
-        private static readonly Color[] NsFlats = { UiKit.Hex(0x2f548f), UiKit.Hex(0x42694a), UiKit.Hex(0x5d4585) };
-        private static readonly Color[] NsCloths = { UiKit.Hex(0x24406f), UiKit.Hex(0x335439), UiKit.Hex(0x47336a) };
+        // bleu, sauge, violet : assez sombres pour une phrase crème écrite à même le fond ; puis le vermillon, gardé pour la partie perdue
+        private const int NsRed = 3;
+        private static readonly Color[] NsFlats = { UiKit.Hex(0x2f548f), UiKit.Hex(0x42694a), UiKit.Hex(0x5d4585), UiKit.Hex(0x96301f) };
+        private static readonly Color[] NsCloths = { UiKit.Hex(0x24406f), UiKit.Hex(0x335439), UiKit.Hex(0x47336a), UiKit.Hex(0x6e2015) };
 
         private static int NoticeHue(string title)
         {
             int h = 0;
             foreach (char c in title ?? "") h = (h * 31 + c) & 0xffff;
-            return h % NsFlats.Length;
+            return h % NsRed;
         }
 
         /// <summary>Pose la scène d'un avis : opaque (aucun mot de l'écran du dessous ne se lit derrière) ; elle prend les clics.</summary>
         private void NoticeStage(string title) => Stage(_noticeLayer, NoticeHue(title), NsRaysY, 0f);
 
-        /// <summary>La scène seule : sa couleur (0 bleu, 1 sauge, 2 violet), le centre des rayons, et le haut de la frise (sous la barre du jeu, quand elle se voit).</summary>
+        /// <summary>La scène seule : sa couleur (0 bleu, 1 sauge, 2 violet, NsRed), le centre des rayons, et le haut de la frise (sous la barre du jeu, quand elle se voit).</summary>
         private void Stage(RectTransform layer, int hue, float raysY, float top)
         {
             Image flat = Img(layer, "__aucun", "Fond de l'avis"); flat.sprite = null;
@@ -44,6 +45,12 @@ namespace Deck.UI
                 rrt.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(now * 8f) * 0.15f % 360f);   // par à-coups, comme les affiches
                 return true;
             });
+            // écran plus large que 16/9 : le rideau continue de chaque côté, sinon une bande du fond restait à découvert derrière lui
+            foreach (float x in new[] { -400f, StageW - 2f })
+            {
+                Image wing = Img(layer, "__aucun", "Rideau, hors du cadre"); wing.sprite = null; wing.color = NsCloths[hue]; wing.raycastTarget = false;
+                PlaceTL(wing.rectTransform, x, 0f, 402f, StageH);
+            }
             NoticeCloth(layer, "avis_rideau", 0f, 0f, NsCurtainW, StageH, hue, false);
             NoticeCloth(layer, "avis_rideau", StageW - NsCurtainW, 0f, NsCurtainW, StageH, hue, true);
             NoticeCloth(layer, "avis_lambrequin", 0f, top, StageW, NsValanceH, hue, false);

@@ -41,9 +41,9 @@ namespace Deck.UI
                 else if (r.packRemove > 0) sub += ", " + (r.packRemove > 1 ? r.packRemove + " cartes de base en sortent" : "une carte de base en sort");
             }
             DebugPackLine = sub;
-            TextMeshProUGUI rs = Txt(_phase, sub + ".", 24, UiKit.Ink, false);
+            TextMeshProUGUI rs = Txt(_phase, sub + ".", 25, UiKit.Cream, false);
             Place(rs.rectTransform, 960, 202, 1360, 36);
-            rs.enableAutoSizing = true; rs.fontSizeMin = 17; rs.fontSizeMax = 24; rs.textWrappingMode = TextWrappingModes.NoWrap;
+            rs.enableAutoSizing = true; rs.fontSizeMin = 17; rs.fontSizeMax = 25; rs.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         /// <summary>Tests : combien de paquets portent une ligne « Va avec ton deck », et la première.</summary>
@@ -164,7 +164,7 @@ namespace Deck.UI
         }
 
         /// <summary>Après le choix : ce qui est entré et ce qui est sorti du deck.</summary>
-        private void DrawRewardTaken(F.RewardV r, float dy)
+        private void DrawRewardTaken(F.RewardV r, float cy)
         {
             string line = "";
             if (!string.IsNullOrEmpty(r.took))
@@ -175,9 +175,9 @@ namespace Deck.UI
             DebugTookLine = line;
             if (line.Length > 0)
             {
-                TextMeshProUGUI t = Txt(_phase, line, 24, UiKit.Ink, false, TextAlignmentOptions.Center);
-                Place(t.rectTransform, 960, 590 + dy, 1500, 40);
-                t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 24;
+                TextMeshProUGUI t = Txt(_phase, line, 26, UiKit.Cream, false, TextAlignmentOptions.Center);
+                Place(t.rectTransform, 960, cy, 1400, 44);
+                t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 26;
             }
         }
     }
