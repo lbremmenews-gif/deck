@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Les bruits des événements en mini-jeux (demande de Loïc du 24 déc.) : la planche qui grave une lettre, la bougie soufflée, la pierre qui racle,
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
-le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ.
+le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ ;
+l'anneau de pierre, l'eau et la tôle de la Porte des Étables.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -167,6 +168,34 @@ S['mini_champ_polaroid'] = pose(0.95, [(0.0, env(filtre(np.sign(np.sin(2 * np.pi
 S['mini_champ_prete'] = pose(0.7, [(0.0, env(glisse(2600, 6400, 0.42) * np.linspace(0.2, 1, int(0.42 * SR)), 0.05, 0.03), 0.1), (0.42, ton(1568, 0.26, 0.09, (1, 0.3)), 0.4)])
 # on se passe l'appareil : la courroie qui siffle, la main qui l'attrape, un hibou qui n'est pas dans le jeu
 S['mini_champ_echange'] = pose(1.5, [(0.0, env(filtre(bruit(0.42, 741), 500, 4200) * np.sin(np.pi * np.linspace(0, 1, int(0.42 * SR))) ** 2, 0.05, 0.1), 0.7), (0.4, env(filtre(bruit(0.09, 742), 200, 3000) * decay(0.09, 0.02)), 1.0), (0.41, ton(196, 0.16, 0.04, (1, 0.5, 0.3)), 0.5)] + [(x, env(glisse(f, f * 0.93, d, (1, 0.14)), 0.05, 0.1), 0.35) for x, f, d in ((0.72, 349, 0.2), (1.0, 349, 0.38))])
+
+# ---- lot 6 : la Porte des Étables
+# l'anneau de pierre tourne : un roulement sourd, des grains, un cran
+S['mini_etables_tourne'] = pose(0.62, [(0.0, env(filtre(bruit(0.6, 801), 45, 420) * (0.62 + 0.38 * np.sin(2 * np.pi * 12.5 * t(0.6))), 0.09, 0.22), 1.0), (0.0, env(filtre(bruit(0.6, 802), 900, 3600) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 21 * t(0.6)))), 0.1, 0.25), 0.13), (0.2, env(ton(74, 0.32, 0.09, (1, 0.6, 0.3))), 0.5)])
+# la mâchoire du haut se referme : un vérin, deux déclics
+S['mini_etables_machoire'] = pose(0.62, [(0.0, env(glisse(210, 340, 0.4, (1, 0.7, 0.5, 0.4, 0.3)) * (0.7 + 0.3 * np.sin(2 * np.pi * 43 * t(0.4))), 0.03, 0.06), 0.2), (0.0, env(filtre(bruit(0.42, 805), 1500, 5200), 0.06, 0.12), 0.18), (0.38, env(filtre(bruit(0.05, 806), 700, 6200) * decay(0.05, 0.011)), 0.8), (0.47, env(filtre(bruit(0.05, 807), 500, 5200) * decay(0.05, 0.012)), 0.9)])
+# un signe est engagé : le poids de la pierre, le métal qui sonne, la vapeur
+S['mini_etables_clac'] = pose(1.3, [(0.0, env(glisse(128, 40, 0.6) * decay(0.6, 0.17)), 1.0), (0.0, env(filtre(bruit(0.12, 810), 250, 6200) * decay(0.12, 0.022)), 0.95), (0.012, sum(g * ton(f, 1.0, q, (1, 0.25)) for f, q, g in ((311, 0.24, 1.0), (468, 0.17, 0.7), (741, 0.12, 0.5), (1187, 0.07, 0.3))), 0.3), (0.12, env(filtre(bruit(0.9, 811), 3200, 10500) * decay(0.9, 0.26), 0.02, 0.3), 0.2)])
+# un signe faux : le courant tombe
+S['mini_etables_rate'] = pose(1.2, [(0.0, env(ton(92, 0.42, None, (1, 0.9, 0.8, 0.7, 0.6, 0.5)), 0.004, 0.06), 0.5), (0.0, env(filtre(bruit(0.1, 815), 200, 4200) * decay(0.1, 0.03)), 0.7), (0.38, env(glisse(310, 42, 0.75, (1, 0.6, 0.4, 0.25)) * decay(0.75, 0.34), 0.004, 0.2), 0.75)])
+# trop tard : une horloge avale sa dernière seconde
+S['mini_etables_tard'] = pose(1.0, [(0.0, env(filtre(bruit(0.04, 818), 1200, 7000) * decay(0.04, 0.008)), 0.8), (0.14, env(glisse(262, 196, 0.35, (1, 0.7, 0.5, 0.3)), 0.01, 0.08), 0.42), (0.46, env(glisse(208, 139, 0.5, (1, 0.7, 0.5, 0.3)) * decay(0.5, 0.25), 0.01, 0.12), 0.46)])
+# la tablette change de main : la pierre glisse, puis se pose
+S['mini_etables_tablette'] = pose(0.7, [(0.0, env(filtre(bruit(0.32, 820), 500, 3600) * (0.6 + 0.4 * np.sin(2 * np.pi * 27 * t(0.32))), 0.03, 0.08), 0.5), (0.3, env(glisse(190, 82, 0.2) * decay(0.2, 0.055)), 1.0), (0.3, env(filtre(bruit(0.1, 821), 300, 3000) * decay(0.1, 0.02)), 0.8), (0.42, env(filtre(bruit(0.06, 822), 400, 2600) * decay(0.06, 0.014)), 0.4)])
+# les gyrophares s'allument : deux coups de corne de sous-sol
+S['mini_etables_alarme'] = pose(1.5, [(x, env(filtre(glisse(f * 0.93, f, 0.5, (1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4)), 180, 1900), 0.03, 0.09), 0.5) for x, f in ((0.0, 233), (0.62, 233))])
+# la vague : l'eau se retire, puis la porte la recrache ; des bulles longtemps après
+_v = np.random.default_rng(830)
+S['mini_etables_vague'] = pose(3.4, [(0.0, env((filtre(bruit(0.34, 831), 300, 4200) * decay(0.34, 0.12))[::-1], 0.01, 0.01), 0.6), (0.33, env(glisse(96, 27, 1.4) * decay(1.4, 0.42)), 1.0), (0.33, env(filtre(bruit(1.9, 832), 90, 1500) * decay(1.9, 0.5), 0.01, 0.4), 0.95), (0.33, env(filtre(bruit(2.4, 833), 1800, 10500) * decay(2.4, 0.46), 0.015, 0.5), 0.55)]
+                                 + [(0.6 + 2.3 * _v.random() ** 0.8, env(glisse(fr, fr * _v.uniform(1.5, 2.3), 0.07) * decay(0.07, 0.022), 0.002, 0.02), 0.22) for fr in _v.uniform(260, 900, 34)])
+# quelqu'un saute dedans
+S['mini_etables_goutte'] = pose(0.8, [(0.0, env(glisse(240, 820, 0.13) * decay(0.13, 0.06), 0.004, 0.03), 1.0), (0.02, env(filtre(bruit(0.5, 840), 900, 7800) * decay(0.5, 0.11), 0.01, 0.2), 0.45), (0.16, env(glisse(420, 980, 0.07) * decay(0.07, 0.03), 0.003, 0.02), 0.45), (0.27, env(glisse(560, 1240, 0.05) * decay(0.05, 0.02), 0.003, 0.02), 0.28)])
+# la machine à laver : le tambour qui cogne, l'eau, puis la petite cloche
+S['mini_etables_lessive'] = pose(3.3, [(0.27 * k, env(glisse(92, 50, 0.2) * decay(0.2, 0.07)), 0.75 if k % 2 else 1.0) for k in range(10)] + [(0.0, env(ton(50, 2.8, None, (1, 0.8, 0.5, 0.35, 0.2)) * (0.75 + 0.25 * np.sin(2 * np.pi * 3.7 * t(2.8))), 0.25, 0.5), 0.3), (0.0, env(filtre(bruit(2.8, 850), 350, 2600) * (0.45 + 0.55 * np.sin(2 * np.pi * 1.85 * t(2.8)) ** 2), 0.2, 0.5), 0.4), (2.72, cloche(1568, 0.55, 0.22), 0.55)])
+# l'iris : les lames glissent l'une sur l'autre, et se rejoignent
+S['mini_etables_iris'] = pose(1.5, [(0.0, env(filtre(bruit(0.44, 860), 1200, 8200) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 34 * t(0.44)))) * np.linspace(0.4, 1, int(0.44 * SR)), 0.03, 0.03), 0.6), (0.0, env(glisse(520, 1500, 0.44, (1, 0.6, 0.5)), 0.05, 0.03), 0.16), (0.43, env(filtre(bruit(0.14, 861), 250, 6800) * decay(0.14, 0.028)), 1.0), (0.43, env(glisse(140, 52, 0.4) * decay(0.4, 0.12)), 0.9), (0.44, sum(g * ton(f, 1.0, q, (1,)) for f, q, g in ((392, 0.3, 1.0), (623, 0.22, 0.8), (1003, 0.15, 0.6), (1571, 0.1, 0.4))), 0.26)])
+# bong : une tête contre la tôle
+S['mini_etables_bong'] = pose(1.5, [(0.0, env(filtre(bruit(0.05, 870), 200, 3600) * decay(0.05, 0.01)), 0.7), (0.0, sum(g * ton(f, 1.4, q, (1,)) for f, q, g in ((98, 0.55, 1.0), (167, 0.42, 0.75), (251, 0.33, 0.55), (384, 0.22, 0.4), (559, 0.14, 0.25))) * (1 + 0.35 * np.sin(2 * np.pi * 7.5 * t(1.4)) * decay(1.4, 0.4)), 0.62), (0.0, env(glisse(150, 70, 0.14) * decay(0.14, 0.05)), 0.8)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient

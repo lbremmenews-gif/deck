@@ -76,6 +76,8 @@ namespace Deck.Rules.Flow
             _botTurn = Enumerable.Repeat(-1, N).ToArray(); _botSlot = Enumerable.Repeat(-1, N).ToArray(); _botNot = Enumerable.Repeat(-1, N).ToArray(); _botPlan = new int[N]; _botAt = new float[N]; _botHeard = new int[N]; _botAlone = new float[N];
         }
 
+        private bool Free(int slot) => !_address.Contains(_ring[slot]);
+
         private void Open()
         {
             _turn++; _on = true; _turnAt = T; _cross = -1; _ink.Clear(); _pen = false; _jaw = 0f;
@@ -92,7 +94,7 @@ namespace Deck.Rules.Flow
         protected override void Act(int seat, LiveInput i)
         {
             if (!_on) return;
-            if (seat != Teller) { if (i.act < Slots) _hand[seat] = i.act; else if (i.act == Shout) Bark(seat, Again); return; }
+            if (seat != Teller) { if (i.act < Slots) { if (Free(i.act)) _hand[seat] = i.act; } else if (i.act == Shout) Bark(seat, Again); return; }   // un signe déjà engagé ne se pousse plus
             int no = i.act - Shout - 1; if (no >= 0 && no < Slots && Bark(seat, No)) { _cross = no; _crossAt = T; }
         }
 
@@ -167,12 +169,12 @@ namespace Deck.Rules.Flow
             return all / Marks;
         }
 
-        /// Les cases de l'anneau, de celle qui ressemble le plus à ce dessin à celle qui lui ressemble le moins.
+        /// Les cases encore libres, de celle qui ressemble le plus à ce dessin à celle qui lui ressemble le moins.
         public List<int> Read(List<float[]> strokes)
         {
             float[] me = Sample(strokes);
             float Far(int slot) { int s = _ring[slot]; if (!Shapes.TryGetValue(s, out float[] it)) Shapes[s] = it = Sample(LiveSigns.Strokes(s)); return 0.55f * Apart(me, it) + 0.45f * Apart(it, me); }
-            return Enumerable.Range(0, Slots).OrderBy(Far).ToList();
+            return Enumerable.Range(0, Slots).Where(Free).OrderBy(Far).ToList();
         }
 
         private List<float[]> InkStrokes()
@@ -196,12 +198,13 @@ namespace Deck.Rules.Flow
         {
             var hand = new LiveInput(In[seat].x, In[seat].y); if (!_on) return hand;
             bool fresh = _botTurn[seat] != _turn, bad = seat == Possessed;
-            if (fresh) { _botTurn[seat] = _turn; _botSlot[seat] = _botNot[seat] = -1; _botAt[seat] = 1e9f; _botAlone[seat] = 0f; _botHeard[seat] = Barks.Count == 0 ? _botHeard[seat] : Barks.Max(b => b.serial); _botPlan[seat] = bad ? R.Next(100) < 70 ? 1 : R.Next(100) < 60 ? 2 : 0 : 0; }
+            if (fresh) { _botTurn[seat] = _turn; _botSlot[seat] = _botNot[seat] = -1; _botAt[seat] = 1e9f; _botAlone[seat] = 0f; _botHeard[seat] = Barks.Count == 0 ? _botHeard[seat] : Barks.Max(b => b.serial); _botPlan[seat] = bad ? R.Next(100) < 82 ? 1 : R.Next(100) < 60 ? 2 : 0 : 0; }
             LiveBarkV heard = Barks.LastOrDefault(b => b.seat != seat && b.serial > _botHeard[seat]); if (heard != null) _botHeard[seat] = heard.serial;
             return seat == Teller ? BotTells(seat, hand, dt, fresh, heard) : BotSeeks(seat, hand, heard);
         }
 
-        private int Alike(int sign) { List<int> o = _ring.Where(s => s != sign && Family(s) == Family(sign)).ToList(); return o.Count == 0 ? sign : o[R.Next(o.Count)]; }
+        /// Un signe qui lui ressemble, encore libre ; s'il n'y en a plus, n'importe quel autre.
+        private int Alike(int sign) { List<int> o = _ring.Where(s => s != sign && !_address.Contains(s)).ToList(), f = o.Where(s => Family(s) == Family(sign)).ToList(); if (f.Count > 0) o = f; return o.Count == 0 ? sign : o[R.Next(o.Count)]; }
 
         private LiveInput BotTells(int seat, LiveInput hand, float dt, bool fresh, LiveBarkV heard)
         {
@@ -246,8 +249,8 @@ namespace Deck.Rules.Flow
             {
                 _botAt[seat] = T + 1.1f; int pick = _botSlot[seat];
                 if (bad && plan == 1) { int s = Alike(_sign); pick = Array.IndexOf(_ring, s); _botAt[seat] = 1e7f; }
-                else if (!blind) { List<int> like = Read(InkStrokes()).Where(k => k != _botNot[seat]).ToList(); pick = _botSlot[seat] < 0 && R.Next(100) < 12 ? like[1] : like[0]; }
-                else if (pick < 0) { List<int> fam = Enumerable.Range(0, Slots).Where(k => k != _botNot[seat] && Family(_ring[k]) == Family(_sign)).ToList(); pick = fam[R.Next(fam.Count)]; }
+                else if (!blind) { List<int> like = Read(InkStrokes()).Where(k => k != _botNot[seat]).ToList(); pick = _botSlot[seat] < 0 && R.Next(100) < 12 && like.Count > 1 ? like[1] : like[0]; }
+                else if (pick < 0) { List<int> fam = Enumerable.Range(0, Slots).Where(k => k != _botNot[seat] && Free(k) && Family(_ring[k]) == Family(_sign)).ToList(); if (fam.Count > 0) pick = fam[R.Next(fam.Count)]; }
                 if (pick != _botSlot[seat]) { _botSlot[seat] = pick; hand.act = pick; }
             }
             hand.held = _botSlot[seat] >= 0;

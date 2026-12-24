@@ -5,6 +5,7 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
                  notes jouées à l'envers.
   mini_champ : Aux Frontières du Champ. Un arpège de cinq notes et son écho, qui se décalent sans cesse de la mesure, une nappe, des grillons, une scie
                musicale qui siffle au loin, et une cloche de vache.
+  mini_etables : la Porte des Étables. Une marche de désert : des tambours, un cor grave, une corde pincée, et des sabots de cheval en guise de caisse claire.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -104,7 +105,54 @@ def champ():
     return salle(p.boucle(), 2.2, 0.6, 160, 6000, 720, 0.36)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ}
+def etables():
+    b = 60 / 104; bars = 24; T = bars * 4 * b; p = Piste(T); rng = np.random.default_rng(1928)
+    def cuivre(f, d, fort=1.0, n=3):   # quelques cors ensemble : plus la note est tenue, plus elle s'ouvre
+        tt = t(d); u = np.clip(tt / 0.16, 0, 1) * np.clip((d - tt) / 0.14, 0, 1); o = np.zeros(len(tt))
+        for i in range(n):
+            ph = 2 * np.pi * np.cumsum(f * (1 + 0.0035 * (i - 1) + 0.03 * np.exp(-tt / 0.03) * (-1) ** i * 0.4 + 0.0045 * np.sin(2 * np.pi * (4.9 + 0.3 * i) * tt + i) * np.clip(tt / 0.6, 0, 1))) / SR
+            o += sum(np.sin(k * ph + i) * k ** -0.75 * np.exp(-(k - 1) / (0.9 + 4.6 * fort * u)) for k in range(1, 13))
+        return env(np.tanh(0.45 * o), 0.05, 0.12)
+    def grosse(f=62, d=0.8): return env(glisse(f * 1.5, f, d) * decay(d, 0.24) + 0.35 * np.pad(filtre(bruit(0.06, int(f)), 100, 1500) * decay(0.06, 0.014), (0, int(d * SR) - int(0.06 * SR))), 0.002, 0.1)
+    def darbouka(k, sec): d = 0.2; return env((ton(235 if not sec else 430, d, 0.045, (1, 0.5, 0.3)) if not sec else 0.4 * ton(640, d, 0.02, (1, 0.6))) + (0.5 if sec else 0.2) * filtre(bruit(d, 60 + k % 9), 1200, 6000) * decay(d, 0.022), 0.001, 0.05)
+    def sabot(k, haut): d = 0.12; f = 980 if haut else 690; return env(filtre(bruit(d, 30 + k % 7), f * 0.75, f * 1.3) * decay(d, 0.016) * 2 + ton(f, d, 0.018, (1, 0.3)), 0.001, 0.04)   # deux demi-noix de coco
+    def oud(f, d=1.3):
+        tt = t(d); return env(sum(np.sin(2 * np.pi * f * k * np.sqrt(1 + 0.0004 * k * k) * tt) * a * np.exp(-tt * (1.7 + 1.25 * k)) for k, a in ((1, 0.9), (2, 1.0), (3, 0.55), (4, 0.62), (5, 0.3), (6, 0.24), (7, 0.12), (8, 0.1))) + 0.35 * np.pad(filtre(bruit(0.02, int(f)), 700, 5000) * decay(0.02, 0.005), (0, len(tt) - int(0.02 * SR))), 0.002, 0.15)
+    def cordes(notes, d, trem=False):
+        tt = t(d); x = sum(np.sin(2 * np.pi * f * k * (1 + e) * tt + i + 1.7 * k) / k ** 1.15 for i, f in enumerate(notes) for e in (-0.003, 0.0028) for k in range(1, 7)); return env(filtre(x, 90, 3400) * ((0.55 + 0.45 * np.abs(np.sin(2 * np.pi * 6.93 * tt))) if trem else 1), 0.35, 0.5)
+    # la gamme du désert : ré, mi bémol, fa dièse, sol, la, si bémol, do
+    basse = ['D2', 'D2', 'D#2', 'D2', 'G2', 'G2', 'D#2', 'A2'] * 2 + ['D2'] * 4 + ['G2', 'G2', 'A2', 'A2']
+    accords = {'D2': ('D3', 'F#3', 'A3'), 'D#2': ('D#3', 'G3', 'A#3'), 'G2': ('D3', 'G3', 'A#3'), 'A2': ('E3', 'A3', 'C4')}
+    for m in range(bars):
+        z = m * 4 * b; calme = 16 <= m < 20; f = N[basse[m]]
+        # les tambours : un, deux et demi, quatre ; ils se taisent quand la corde pincée raconte
+        for c, g in ((0, 1.0), (1.5, 0.7), (3, 0.55)) if not calme else ((0, 0.7),): p.pose(z + c * b, grosse(), 0.9 * g)
+        for c in range(8):
+            if not calme or c in (3, 6): p.pose(z + c * b / 2 + rng.uniform(-0.004, 0.004), darbouka(c + m, c in (2, 3, 6, 7)), 0.2 if c % 2 else 0.28, 0.4)
+        # les sabots : clop, clop-clop, et ils s'arrêtent au bout de quatre mesures pour regarder
+        if m % 8 != 7:
+            for c in (0, 0.67, 1, 1.67, 2, 2.67, 3, 3.67): p.pose(z + c * b, sabot(int(c * 3) + m, c % 1 < 0.1), 0.17 if c % 1 < 0.1 else 0.11, -0.45 + 0.3 * np.sin(2 * np.pi * m / 8))
+        else: p.pose(z + 3 * b, sabot(m, False), 0.2, -0.2)
+        # la basse : un tuba qui marche
+        for c, q, g in ((0, 1, 1.0), (1.5, 1, 0.8), (2, 1.4983, 0.8), (3, 1, 0.85), (3.5, 1.0595 if m % 2 else 0.8909, 0.7)) if not calme else ((0, 1, 0.7),): p.pose(z + c * b, cuivre(f * q, 0.42 * b * (2.2 if c == 0 else 1.1) if not calme else 3.4 * b, 0.35, 2), 0.26 * g)
+        if m >= 4: p.pose(z, cordes([N[n] for n in accords[basse[m]]], 4 * b + 0.4, trem=m % 8 >= 4), 0.055 if not calme else 0.035, 0.25)
+    # le cor : une question de quatre mesures, puis la même qui monte ; au retour, à deux voix
+    chant = [(0, 1.5, 'D4'), (1.5, 0.5, 'F#4'), (2, 2, 'A4'), (4, 1, 'A#4'), (5, 1, 'A4'), (6, 2, 'F#4'), (8, 1.5, 'G4'), (9.5, 0.5, 'F#4'), (10, 1, 'D#4'), (11, 1, 'F#4'), (12, 3.5, 'D4'),
+             (16, 1.5, 'G4'), (17.5, 0.5, 'A4'), (18, 2, 'A#4'), (20, 1, 'C5'), (21, 1, 'A#4'), (22, 2, 'G4'), (24, 1, 'A#4'), (25, 1, 'G4'), (26, 1.5, 'D#4'), (27.5, 0.5, 'F#4'), (28, 3.5, 'E4')]
+    for c, d, n in chant:
+        p.pose(c * b, cuivre(N[n], d * b * 0.96, 0.8), 0.3, -0.15)
+        p.pose((32 + c) * b, cuivre(N[n], d * b * 0.96, 1.0), 0.32, -0.15); bas = {'D4': 'A3', 'F#4': 'D4', 'A4': 'F#4', 'A#4': 'G4', 'G4': 'D4', 'D#4': 'A#3', 'C5': 'G4', 'E4': 'C#4'}[n]; p.pose((32 + c) * b, cuivre(N[bas], d * b * 0.96, 0.7), 0.2, 0.2)
+    # la corde pincée, seule dans le sable, et son écho
+    for i, (c, n) in enumerate(((0, 'D4'), (0.5, 'D#4'), (1, 'F#4'), (1.5, 'G4'), (2, 'A4'), (3, 'A#4'), (3.5, 'A4'), (4, 'G4'), (4.5, 'F#4'), (5, 'G4'), (5.5, 'F#4'), (6, 'D#4'), (7, 'D4'), (8, 'A4'), (8.5, 'A#4'), (9, 'C5'), (9.5, 'A#4'), (10, 'A4'), (10.5, 'G4'), (11, 'F#4'), (12, 'G4'), (12.33, 'F#4'), (12.67, 'D#4'), (13, 'F#4'), (14, 'D4'))):
+        x = oud(N[n]); p.pose((64 + c) * b, x, 0.4, 0.1)
+        for e, g in ((1, 0.3), (2, 0.14)): p.pose((64 + c + 0.75 * e) * b, x, 0.4 * g, -0.5 if e % 2 else 0.5)
+    # tout le monde revient : un roulement, une montée
+    for i in range(32): p.pose((80 + i * 0.5) * b if i < 16 else (88 + (i - 16) * 0.5) * b, darbouka(i, True), 0.1 + 0.012 * i, -0.2)
+    for c, d, n in ((80, 3.8, 'D4'), (84, 3.8, 'G4'), (88, 3.8, 'A4'), (92, 1.9, 'C#5'), (94, 1.9, 'E5')): p.pose(c * b, cuivre(N[n], d * b, 0.4 + 0.01 * (c - 80) * 4), 0.24, 0.1); p.pose(c * b, cuivre(N[n] / 2, d * b, 0.4), 0.2, -0.3)
+    return salle(p.boucle(), 2.0, 0.5, 120, 6500, 740, 0.34)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables}
 
 
 def ecrire(chemin, x, rms_db=-21.0):

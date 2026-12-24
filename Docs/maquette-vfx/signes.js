@@ -4,10 +4,12 @@
 // celui d'un joueur. `node signes.js` écrit la table des règles : Rules/Flow/LiveSigns.cs, dans les deux arbres.
 (function (root) {
   const TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
+  // pas : la finesse des arcs, en degrés ; 24 pour les règles (peu de points), 7 pour les images
+  const faire = pas => {
   const L = (...p) => { const o = []; for (let i = 0; i < p.length; i += 2) o.push([p[i], p[i + 1]]); return o; };                    // une ligne brisée
-  const A = (cx, cy, rx, ry, a0, a1) => { const n = Math.max(5, Math.ceil(Math.abs(a1 - a0) / 24)), o = []; for (let i = 0; i <= n; i++) { const a = rad(a0 + (a1 - a0) * i / n); o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return o; };
+  const A = (cx, cy, rx, ry, a0, a1) => { const n = Math.max(5, Math.ceil(Math.abs(a1 - a0) / pas)), o = []; for (let i = 0; i <= n; i++) { const a = rad(a0 + (a1 - a0) * i / n); o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return o; };
   const C = (cx, cy, r, ry) => A(cx, cy, r, ry || r, -90, 270);                                                                        // un rond
-  const S = (cx, cy, r0, r1, tours, a0) => { const n = Math.ceil(tours * 14), o = []; for (let i = 0; i <= n; i++) { const u = i / n, a = rad(a0) + TAU * tours * u, r = r0 + (r1 - r0) * u; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; };
+  const S = (cx, cy, r0, r1, tours, a0) => { const n = Math.ceil(tours * 336 / pas), o = []; for (let i = 0; i <= n; i++) { const u = i / n, a = rad(a0) + TAU * tours * u, r = r0 + (r1 - r0) * u; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; };
   const Q = (...p) => { const k = L(...p), o = []; for (let i = 0; i < k.length - 1; i++) { const a = k[Math.max(0, i - 1)], b = k[i], c = k[i + 1], d = k[Math.min(k.length - 1, i + 2)]; for (let j = 0; j < 5; j++) { const t = j / 5, f = m => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t * t * t); o.push([f(0), f(1)]); } } o.push(k[k.length - 1]); return o; };
   const D = (x, y) => [[x, y]];                                                                                                         // un gros point
   const miroir = t => t.map(s => s.map(p => [100 - p[0], p[1]])), envers = t => t.map(s => s.map(p => [p[0], 100 - p[1]]));
@@ -71,7 +73,9 @@
   ];
   // l'origine : l'hôtel, sous la lune. Il s'engage tout seul, à la fin
   const ICI = [L(22, 94, 22, 40, 78, 40, 78, 94, 22, 94), L(16, 40, 50, 14, 84, 40), L(42, 94, 42, 70, 58, 70, 58, 94), D(36, 54), D(64, 54), A(88, 14, 9, 9, 60, 300)];
-  const o = { SIGNES, ICI, familles: [...new Set(SIGNES.map(s => s[0]))] };
+  return { SIGNES, ICI };
+  };
+  const { SIGNES, ICI } = faire(24), o = { SIGNES, ICI, fins: faire(7), familles: [...new Set(SIGNES.map(s => s[0]))] };
   if (typeof module === 'undefined' || !module.exports) { root.signes = o; return; }
   module.exports = o; if (require.main !== module) return;
   // la table des règles : quatre chiffres par point (x puis y, de 00 à 99), une espace entre deux traits
