@@ -23,9 +23,10 @@ namespace Deck.UI
         }
 
         /// <summary>Pose la scène d'un avis : opaque (aucun mot de l'écran du dessous ne se lit derrière) ; elle prend les clics.</summary>
-        private void NoticeStage(string title) => Stage(_noticeLayer, NoticeHue(title), NsRaysY);
+        private void NoticeStage(string title) => Stage(_noticeLayer, NoticeHue(title), NsRaysY, 0f);
 
-        private void Stage(RectTransform layer, int hue, float raysY)
+        /// <summary>La scène seule : sa couleur (0 bleu, 1 sauge, 2 violet), le centre des rayons, et le haut de la frise (sous la barre du jeu, quand elle se voit).</summary>
+        private void Stage(RectTransform layer, int hue, float raysY, float top)
         {
             Image flat = Img(layer, "__aucun", "Fond de l'avis"); flat.sprite = null;
             flat.color = NsFlats[hue];
@@ -45,7 +46,7 @@ namespace Deck.UI
             });
             NoticeCloth(layer, "avis_rideau", 0f, 0f, NsCurtainW, StageH, hue, false);
             NoticeCloth(layer, "avis_rideau", StageW - NsCurtainW, 0f, NsCurtainW, StageH, hue, true);
-            NoticeCloth(layer, "avis_lambrequin", 0f, 0f, StageW, NsValanceH, hue, false);
+            NoticeCloth(layer, "avis_lambrequin", 0f, top, StageW, NsValanceH, hue, false);
         }
 
         private void NoticeCloth(RectTransform layer, string sprite, float x, float y, float w, float h, int hue, bool flip)

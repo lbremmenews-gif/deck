@@ -90,7 +90,7 @@ namespace Deck.UI
             cg.alpha = 0f;
 
             // la scène des avis, en violet : pleine, elle prend aussi les clics (un clic passe la scène)
-            Stage(layer, 2, 350f);
+            Stage(layer, 2, 350f, 0f);
             Image veil = layer.GetChild(0).GetComponent<Image>();
 
             // les rayons d'or, derrière la relique : seize traits fins qui tournent lentement, et un rond de lumière

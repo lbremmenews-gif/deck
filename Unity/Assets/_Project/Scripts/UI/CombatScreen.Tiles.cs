@@ -236,15 +236,18 @@ namespace Deck.UI
         private CanvasGroup _cg;
         private Vector2 _home;
         private float _at;
+        private bool _clicks;
         private static readonly bool Still = Environment.GetCommandLineArgs().Any(a => a.StartsWith("-deck-", StringComparison.Ordinal));
 
-        public static void Add(RectTransform rt, float delay)
+        /// <summary>clicks : ce qui est posé dessus prend la souris (une carte qu'on survole) une fois arrivé.</summary>
+        public static void Add(RectTransform rt, float delay, bool clicks = false)
         {
             if (Still) return;
             var d = rt.gameObject.AddComponent<TileDrop>();
             d._rt = rt; d._home = rt.anchoredPosition; d._at = Time.unscaledTime + delay;
             d._cg = rt.gameObject.AddComponent<CanvasGroup>();
             d._cg.blocksRaycasts = false;
+            d._clicks = clicks;
             d.Pose(0f);
         }
 
@@ -259,7 +262,9 @@ namespace Deck.UI
         {
             float k = Mathf.Clamp01((Time.unscaledTime - _at) / Dur);
             Pose(k);
-            if (k >= 1f) enabled = false;
+            if (k < 1f) return;
+            if (_clicks) _cg.blocksRaycasts = true;
+            enabled = false;
         }
     }
 }
