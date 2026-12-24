@@ -5887,6 +5887,7 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+CRÉER	CREAR
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display y LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: {1} ángeles rematados.
 À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	A pata alzada. Si es el poseído, queda liberado, los demás reciben una reliquia y Melquisedec cambia de huésped en secreto. ¿Un inocente? Queda maldito, y Melquisedec recupera un ojo.

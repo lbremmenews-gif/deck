@@ -737,7 +737,7 @@ namespace Deck.UI
             Image strip = Img(_page, null, "Étiquette"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);
             TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Hex(0xa8321f), false);
             Place(warn.rectTransform, 700, 1040, 1100, 30);
-            Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.GetPreferredValues(warn.text).x + 48f), 42);
+            Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.Measure(warn.text).x + 48f), 42);
         }
 
         private void DrawSettings()

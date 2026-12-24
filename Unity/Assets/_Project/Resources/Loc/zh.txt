@@ -5876,6 +5876,7 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+CRÉER	创建
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif（Bitstream Vera, DejaVu）、Liberation Sans、Alegreya、Ruslan Display、LXGW WenKai（OFL 1.1）
 {0} : {1} anges achevés.	{0}：终结{1}位天使。
 À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	举爪表决。若是附身者，他得到解脱，其他人获得一件遗物，麦基洗德秘密更换宿主。若是无辜者，他受到诅咒，麦基洗德找回一只眼睛。
