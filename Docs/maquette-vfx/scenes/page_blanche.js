@@ -8,9 +8,13 @@ window.SCENES.page_blanche = S => {
   const PAGE = [[150, 436], [806, 424], [868, 902], [60, 914]];
   S.decor((x, r) => {
     // le mur du fond, sombre, et le bord du bureau
-    P.ciel(x, 0, 400, [[0, '#1a1418'], [1, '#2e2420']]);
+    P.ciel(x, 0, 400, [[0, '#2f6a78'], [1, '#4f9a90']]);
+    // derrière le bureau : la bibliothèque, tous ses livres bien rangés (sauf celui-ci)
+    { const cs = ['#d8483c', '#e8b040', '#3a78b8', '#f0e0c0', '#7a5ab0', '#3a9a78']; [170, 366].forEach((y, j) => { let q = -6; let k = j; while (q < 1920) { const w = 24 + r() * 26, h = 96 + r() * 46; if (r() < 0.07) { q += 40; continue; } const c = cs[k++ % 6]; P.forme(x, r, [[q, y], [q, y - h], [q + w, y - h], [q + w, y]], c, P.mix(c, '#2a1838', 0.35), 4.5); K.line(x, r, [[q + 5, y - h + 18], [q + w - 5, y - h + 18]], 3, '#fbf0d8', 0.2); q += w + 2; } P.forme(x, r, [[-10, y], [1930, y], [1930, y + 18], [-10, y + 18]], '#c07a48', '#7a4434', 5); }); }
     P.poussiere(x, r, 0, 0, 1920, 400, 60, '255,220,170', { min: 0.8, max: 2.2 });
-    P.plancher(x, r, 380, 1080, 460, { c0: '#5a3a26', c1: '#7a5236', n: 10, vy: 120, large: 3000, air: '20,10,12', airA: 0.5 });
+    P.plancher(x, r, 380, 1080, 460, { c0: '#b06c40', c1: '#d8935a', n: 10, vy: 120, large: 3000, air: '90,40,40', airA: 0.15 });
+    // l'encrier et sa plume, à droite ; un rond de tasse
+    K.shape(x, r, K.ellipsePts(1660, 990, 74, 24, 30), null, 5); P.ombre(x, 1750, 800, 130, 18, 0.45); P.forme(x, r, [[1660, 792], [1650, 690], [1690, 652], [1810, 652], [1850, 690], [1840, 792]], '#3a5aa8', '#243a78', 7); P.forme(x, r, K.ellipsePts(1750, 648, 58, 15, 26), '#1c2448', '#10142c', 5); K.line(x, r, [[1762, 650], [1836, 440]], 8, C.INK, 0.3); P.forme(x, r, [[1800, 540], [1812, 440], [1860, 330], [1886, 300], [1894, 400], [1868, 480], [1826, 548]], '#fbf0d8', '#e0b0a0', 6); K.line(x, r, [[1812, 536], [1876, 330]], 4, C.INK, 0.4); K.shape(x, r, [[1716, 712], [1784, 712], [1784, 756], [1716, 756]], '#fbf0d8', 4); K.almond(x, r, 1750, 734, 18, 9, C.RED, 0, 0, 1);
     K.line(x, r, [[-10, 380], [1930, 380]], 6, C.INK, 1.5);
     // la bougie, derrière le coin de la page
     P.ombre(x, 820, 402, 40, 8, 0.5);
@@ -21,11 +25,11 @@ window.SCENES.page_blanche = S => {
     P.forme(x, r, PAGE, '#fdfaf0', '#ece4d0', 5, [0, 424, 0, 914]);
     x.save(); x.globalAlpha = 0.18; K.line(x, r, [[214, 450], [150, 900]], 2, C.RED, 1); K.line(x, r, [[140, 492], [810, 482]], 1.6, C.BLUE, 1); x.restore();
     // la lumière : la bougie, et la page qui renvoie sa clarté
-    P.lumiere(x, { ombre: '#0e0810', force: 0.55, haut: 0.3,
+    P.lumiere(x, { ombre: '#4a2434', force: 0.22, haut: 0.1,
       feux: [{ x: 820, y: 330, r: 640, k: 0.95, c: '255,200,120', a: 0.3 }, { x: 460, y: 670, r: 640, sy: 0.6, k: 1 }, { x: 460, y: 670, r: 360, sy: 0.6, k: 1 }, { x: 1313, y: 560, r: 760, k: 0.75 }] });
     S.fiche(x);
     S.support(x, r, 'feuille', { fill: '#f4ecd8' });
-    P.vignette(x, 0.5, 700, 600, 680, 1350, '10,6,10');
+    P.vignette(x, 0.24, 900, 600, 780, 1380, '70,30,40');
   });
   S.flamme(820, 328, 58, { k: 2 });
   S.halo(820, 318, 120, { c: 'feu', min: 0.55, T: 1.4 });
