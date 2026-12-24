@@ -50,7 +50,9 @@ namespace Deck.Rules.Tests
             }
             // et il en sort assez pour que la partie ait ses événements : plus d'un par partie en moyenne
             Assert.True(seen.Count > games, seen.Count + " événements en " + games + " parties");
-            Assert.Equal(seen.Count, seen.Distinct().Count());
+            // la moitié des cases libres sont des mystères : un événement revient une fois sorti de la mémoire, jamais avant (vérifié plus haut)
+            int distinct = seen.Distinct().Count();
+            Assert.True(distinct >= System.Math.Min(seen.Count, ArcanaGame.EventMemory), distinct + " événements différents sur " + seen.Count);
         }
 
         /// Loïc, 19 décembre : « j'ai l'impression qu'il n'y a pas les événements conspirationnistes […] Je veux vraiment les voir dans le jeu. »
