@@ -171,7 +171,7 @@ namespace Deck.Rules.Tests
             int total = k.AliveFoes.Sum(x => x.Hp), armor = h.Armor;
             Assert.True(k.Play(0, Give(k, 0, "meche_noire"), First(k).Id));
             Assert.True(h.Shadow);
-            // L'Armure arrive après le passage en Ombre : elle devient des dégâts (8 à +50 %).
+            // L'Armure arrive après le passage en Ombre : elle devient des dégâts (8, au triple).
             Assert.Equal(armor, h.Armor);
             Assert.Equal(total - 8 * Cat.Balance.ShadowPercent / 100, k.AliveFoes.Sum(x => x.Hp));
         }
@@ -185,9 +185,11 @@ namespace Deck.Rules.Tests
             int hp = f.Hp;
             k.Play(0, Give(k, 0, "ombre_de_l_aveu"), f.Id);
             Assert.Equal(hp, f.Hp);
-            h.Shadow = true;
-            k.Play(0, Give(k, 0, "ombre_de_l_aveu"), f.Id);
-            Assert.True(f.Hp < hp);
+            h.Shadow = true; h.ShadowFoe = f.Id; f.Hp = f.MaxHp = 200;
+            int at = Give(k, 0, "ombre_de_l_aveu");
+            Assert.Equal("2 Aveux. En Ombre : 6 dégâts par Aveu sur l'ange désigné.", k.ViewFor(0).Heroes[0].Hand[at].ShadowFull);
+            k.Play(0, at);
+            Assert.Equal(200 - 4 * 6, f.Hp);   // les 2 Aveux d'avant et les 2 de la carte
         }
 
         [Fact]

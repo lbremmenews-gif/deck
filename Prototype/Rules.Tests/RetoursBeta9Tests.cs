@@ -356,9 +356,9 @@ namespace Deck.Rules.Tests
 
         // ---------------------------------------------------------------- Bêta 11, Loïc, 22 décembre : « il y a un problème avec les cartes quand tu passes en ombre »
 
-        /// Toutes les cartes du Hibou dont l'Armure ou le soin devient des dégâts à UN ange : on vise un ange, et c'est lui qui est frappé.
+        /// Il ne se vise plus lui-même, et depuis le 24 décembre il n'y a plus rien à viser : le coup tombe sur l'ange désigné d'avance.
         [Fact]
-        public void En_Ombre_les_cartes_du_Hibou_frappent_l_ange_vise()
+        public void En_Ombre_les_cartes_du_Hibou_frappent_l_ange_designe()
         {
             var seen = new List<string>();
             foreach (bool shadow in new[] { false, true })
@@ -368,15 +368,17 @@ namespace Deck.Rules.Tests
                     HeroUnit h = k.Hero(2);
                     FoeUnit weak = k.Foes[0], strong = k.Foes[1];
                     weak.Hp = weak.MaxHp = 300; strong.Hp = strong.MaxHp = 400;
-                    h.Shadow = shadow;
+                    h.Shadow = shadow; h.ShadowFoe = strong.Id;
                     int i = Give(k, 2, d.Id);
                     CardView v = k.ViewFor(2).Heroes[2].Hand[i];
-                    if (v.ShadowText == null || !v.ShadowText.Contains("à un ange")) { Assert.NotEqual(Aim.Enemy, v.Aim); continue; }
+                    Assert.NotEqual(Aim.Enemy, v.Aim);
+                    if (v.ShadowText == null || !v.ShadowText.Contains("à l'ange désigné")) { Assert.Equal(-1, v.FallsOn); continue; }
+                    Assert.Equal(strong.Id, v.FallsOn);
+                    if (d.Id == "prendre_sur_soi") continue;   // vise encore l'allié : essai plus bas
                     seen.Add(d.Id);
-                    Assert.True(v.Aim == Aim.Enemy, d.Id + " doit viser un ange");
-                    Assert.False(k.CanPlay(2, i, 2), d.Id + " ne se joue plus sur soi");
-                    Assert.True(k.Play(2, i, strong.Id), d.Id);
-                    Assert.True(strong.Hp < 400, d.Id + " frappe l'ange visé");
+                    Assert.True(v.Aim == Aim.None, d.Id + " n'a plus rien à viser");
+                    Assert.True(k.Play(2, i), d.Id);
+                    Assert.True(strong.Hp < 400, d.Id + " frappe l'ange désigné");
                     Assert.Equal(300, weak.Hp);
                 }
             foreach (string id in new[] { "aile_repliee", "benediction", "onction", "nuit_gardee", "psaume_par_coeur", "imposition", "patience", "vigile", "clair_obscur", "meche_noire", "entre_chien_et_loup" })
@@ -390,7 +392,7 @@ namespace Deck.Rules.Tests
             HeroUnit h = k.Hero(2), ally = k.Hero(0);
             h.Shadow = true;
             int hand = h.Hand.Count, other = ally.Hand.Count;
-            Assert.True(k.Play(2, Give(k, 2, "imposition"), k.Foes[1].Id));
+            Assert.True(k.Play(2, Give(k, 2, "imposition")));
             Assert.Equal(hand + 1, h.Hand.Count);
             Assert.Equal(other, ally.Hand.Count);
             int aube = Give(k, 2, "aube");
@@ -421,11 +423,11 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Fight();
             HeroUnit h = k.Hero(2);
             h.Shadow = true;
-            k.Foes[0].Hp = 300; k.Foes[1].Hp = 200;
+            k.Foes[0].Hp = 300; k.Foes[1].Hp = 200; h.ShadowFoe = k.Foes[1].Id;
             int i = Give(k, 2, "prendre_sur_soi");
             CardView v = k.ViewFor(2).Heroes[2].Hand[i];
             Assert.Equal(Aim.Other, v.Aim);
-            Assert.Contains("à l'ange le plus faible", v.ShadowFull);
+            Assert.Contains("à l'ange désigné", v.ShadowFull);
             Assert.True(k.Play(2, i, 0));
             Assert.Equal(300, k.Foes[0].Hp);
             Assert.True(k.Foes[1].Hp < 200);

@@ -36,11 +36,13 @@ namespace Deck.Rules.Flow
             l.Add(new Entry { V = new KeywordV { id = id, name = name, text = text, suit = suit, classId = cls }, Words = words.Split('|'), AnyCase = anyCase });
         }
 
+        /// 200 : « deux fois », 300 : « trois fois » ; un réglage qui ne tombe pas juste s'écrit en pourcentage.
+        private static string Times(int percent) => percent == 200 ? "deux fois" : percent == 300 ? "trois fois" : "à " + percent + " %";
+
         private static List<Entry> Build()
         {
             Balance b = new Balance();
             var l = new List<Entry>();
-            int shadow = b.ShadowPercent - 100;
             // ----- Les mots écrits sur les cartes -----
             Add(l, "mue", "Mue", "Jouée, la carte quitte le combat. Elle revient au suivant.", "Mue|Mues|Muée|Muées|Mué|Mués|Muer");
             Add(l, "veille", "Veille", "La carte reste en main à la fin du tour.", "Veille");
@@ -83,7 +85,8 @@ namespace Deck.Rules.Flow
             // ----- Le Hibou -----
             // (Les cierges, le Souffle et la Flamme sont retirés depuis la refonte du 10 décembre : La Longue Nuit les a remplacés.)
             Add(l, "deja_vu", "Déjà-vu", "Perdu dans les Backrooms. Pendant " + b.BackroomsDejaVuFights + " combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.", "Déjà-vu");
-            Add(l, "ombre", "Ombre", "Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +" + shadow + " %.", "Ombre", -1, "hibou");
+            Add(l, "ombre", "Ombre", "Forme du Hibou : ses Attaques font " + Times(b.ShadowAttackPercent) + " les dégâts. L'Armure et les soins de ses cartes deviennent " + Times(b.ShadowPercent) + " leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.", "Ombre", -1, "hibou");
+            Add(l, "designe", "Ange désigné", "L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.", "ange désigné", -1, "hibou");
             Add(l, "lumiere", "Lumière", "C'est la forme de départ du Hibou. Quand il y revient, chaque héros gagne " + b.DawnArmorPerCard + " Armure par carte jouée en Ombre.", "Lumière", -1, "hibou");
             // ----- Le Poisson et le Chien (héros à débloquer) : leurs mots ont une bulle, leurs cartes restent courtes -----
             Add(l, "glissant", "Glissant", "Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont les deux prochains. Il reste d'un tour à l'autre (" + b.SlipMax + " au plus).", "Glissant|Glissants", -1, "poisson");

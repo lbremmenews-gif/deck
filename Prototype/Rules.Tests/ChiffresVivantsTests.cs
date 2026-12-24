@@ -156,6 +156,7 @@ namespace Deck.Rules.Tests
                         if (rng.Next(3) == 0) x.HitBy.Add(1);
                     }
                     FoeUnit f = k.Foes[rng.Next(k.Foes.Count)];
+                    h.ShadowFoe = f.Id;   // en Ombre, le coup tombe sur l'ange désigné
                     if (rng.Next(4) == 0) f.ExposedBy = 1;
                     if (rng.Next(4) == 0) f.PreyOf = h.Class.Id == ArcanaContent.Chien ? 0 : -1;
                     var c = new CardInst { Def = d, Kept = rng.Next(3), Up = rng.Next(2) == 0 };
