@@ -1971,8 +1971,11 @@ namespace Deck.UI
                     if (four[slot] < 5) continue;
                     yield return FoireStart(seat, slot);
                     Check(Screen.DebugFairId == id, "la porte " + slot + " lance « " + id + " » (écran : " + Screen.DebugFairId + ")");
-                    yield return new WaitForSecondsRealtime(3.6f); yield return Shot("../foire/unity_foire_" + id + ".png");
+                    // la capture montre la bulle du Diable : elle ne doit pas couvrir l'endroit où l'on joue
                     Vector2 at = coup[id];
+                    yield return new WaitForSecondsRealtime(2.4f); Screen.DebugFairTaunt(); yield return new WaitForSecondsRealtime(1.2f);
+                    yield return Shot("../foire/unity_foire_" + id + ".png");
+                    Check(!Screen.DebugFairBubble.Contains(at), "« " + id + " » : la bulle du Diable (" + Screen.DebugFairBubble + ") laisse le jeu libre");
                     if (id == "cornes") { SendMouse(at, true, false); yield return new WaitForSecondsRealtime(0.5f); SendMouse(at, false, false); yield return new WaitForSecondsRealtime(0.35f); }
                     else if (id == "plateau" || id == "grandhuit") { SendMouse(at, false, false); yield return new WaitForSecondsRealtime(1.2f); }
                     else { yield return Click(at); yield return new WaitForSecondsRealtime(id == "chamboule" || id == "ballons" ? 0.4f : 0.25f); }

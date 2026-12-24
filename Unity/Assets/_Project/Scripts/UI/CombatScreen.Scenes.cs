@@ -344,7 +344,7 @@ namespace Deck.UI
             if (!alone)
             {
                 TextMeshProUGUI te = SceneText(holder, KeepTogether(char.ToUpperInvariant(effect[0]) + effect.Substring(1)), 23f, 14f, soft, false, true);
-                Local(te.rectTransform, tx, (low ? 72f : 92f) - h * 0.5f, tw, low ? 40f : 70f);
+                Local(te.rectTransform, tx, (low ? 70f : 87f) - h * 0.5f, tw, low ? 40f : 70f); // un peu au-dessus du milieu : l'écriture des cartes tombe bas, la 2e ligne frôlait le cadre (24 décembre)
             }
             if (open && !c.extra) ChoiceVoices(f, e, idx, holder, ColW * 0.5f - 34f, -h * 0.5f + 2f, 44f, false);
             if (c.mine) ChoiceStamp(holder, ColW * 0.5f - 96f, h * 0.5f + 2f, 168f);

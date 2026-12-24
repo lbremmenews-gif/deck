@@ -17,6 +17,9 @@ namespace Deck.UI
         public sealed class Section
         {
             public readonly string Title, Picto; public readonly string[] Lines;
+            /// <summary>L'image de sa vignette : une carte (Resources/CardArt) ou un décor (Resources/Decors). Vide : celle de son titre.</summary>
+            public string Image { get; private set; } = "";
+            public Section Pic(string image) { Image = image; return this; }
             public Section(string title, string picto, params string[] lines) { Title = title; Picto = picto; Lines = lines; }
         }
 
@@ -45,14 +48,17 @@ namespace Deck.UI
                     "Les coups touchent dès que tu joues ta carte.",
                     "L'Armure descend coup par coup.",
                     "Les chiffres des cartes changent en direct.",
-                    "Une flèche montre qui reçoit ta fiole."),
+                    "Une flèche montre qui reçoit ta fiole.").Pic("flechette"),
                 new Section("LES HÉROS", "picto_main",
                     "En Ombre, le Hibou vise l'ange qu'il veut.",
                     "La Brûlure s'éteint avec l'ange qui meurt.",
-                    "Bûcher des Vanités écrit son compte de Mues."),
+                    "Bûcher des Vanités écrit son compte de Mues.").Pic("eclipse"),
                 new Section("LE VOYAGE", "picto_boule",
                     "Les événements laissent voir tout le décor.",
-                    "On ne montre plus ses fiches : on en parle.")),
+                    "On ne montre plus ses fiches : on en parle.").Pic("scene_ile"),
+                new Section("CONFORT", "picto_etoile",
+                    "De la lumière et du grain de papier sur l'image.",
+                    "Ces effets se règlent ou se coupent.").Pic("cierge_noir")),
             new Release("beta-11", "11", "Bêta 11 · 22 décembre", "hibou",
                 "Les choix des événements en grand, au centre.", "Chaque réponse a sa carte illustrée.",
                 new Section("COMBAT", "picto_epee",
@@ -60,73 +66,73 @@ namespace Deck.UI
                     "Une carte gagnée s'ajoute toujours au deck.",
                     "Les anges ont moins de vie. Le Chien est calmé.",
                     "Charité Aveugle soigne enfin, et dit qui.",
-                    "Carapace Tranchante dit combien d'Entailles."),
+                    "Carapace Tranchante dit combien d'Entailles.").Pic("charite_aveugle"),
                 new Section("LE POSSÉDÉ", "picto_oeil",
                     "La Taupe peut remettre une fausse piste.",
-                    "Plus de dépositions : le tribunal vote."),
+                    "Plus de dépositions : le tribunal vote.").Pic("oeil_taupe"),
                 new Section("LE VOYAGE", "picto_boule",
                     "Les étages 2 et 3 sont plus petits.",
-                    "Backrooms : l'avis de couper son micro."),
+                    "Backrooms : l'avis de couper son micro.").Pic("scene_lieu_peage"),
                 new Section("CONFORT", "picto_etoile",
                     "Rejouer ensemble sans refaire la table.",
-                    "On voit qui la table attend.")),
+                    "On voit qui la table attend.").Pic("singerie")),
             new Release("beta-10", "10", "Bêta 10 · 21 décembre", "crapaud",
                 "Chaque victoire ouvre une page du Livre.", "De nouvelles cartes, reliques et événements.",
                 new Section("COMBAT", "picto_epee",
                     "Le Crapaud est plus fort : épée, Forge, Armure.",
                     "Ton tour fini se reprend tant qu'un autre joue.",
                     "Melchisédech montre toutes ses cartes posées.",
-                    "Nouvelle musique quand un combat est gagné."),
+                    "Nouvelle musique quand un combat est gagné.").Pic("epee_forge4"),
                 new Section("LE POSSÉDÉ", "picto_oeil",
                     "Nouveau possédé : tous ses pouvoirs reviennent.",
-                    "Les pistes laissent toujours deux suspects."),
+                    "Les pistes laissent toujours deux suspects.").Pic("prenom"),
                 new Section("LE VOYAGE", "picto_boule",
-                    "Fête foraine : vingt stands, quatre par soir."),
+                    "Fête foraine : vingt stands, quatre par soir.").Pic("foire_allee"),
                 new Section("CONFORT", "picto_etoile",
                     "Une partie jouée seul se reprend au menu.",
                     "Vitesse des animations et secousses au choix.",
                     "Clavier corrigé, deck trié, cartes en grand.",
                     "Les bilans en images, avec bien moins de texte.",
-                    "CODES DE TRICHE : tout débloquer d'un clic.")),
+                    "CODES DE TRICHE : tout débloquer d'un clic.").Pic("tour_de_cartes")),
             new Release("beta-9", "9", "Bêta 9 · 20 décembre", "seraphin",
                 "Chaque pas réveille un peu plus les anges.", "La jauge de l'Éveil le montre.",
                 new Section("COMBAT", "picto_epee",
                     "Les anges frappent 20 % moins fort.",
                     "Touches 1 à 0 : une carte. E : fin du tour.",
-                    "Ta page se tache d'encre quand ta vie baisse."),
+                    "Ta page se tache d'encre quand ta vie baisse.").Pic("premier_sang"),
                 new Section("LE POSSÉDÉ", "picto_oeil",
                     "Un nouveau possédé retrouve tous les sabotages.",
-                    "Démasqué : les autres reçoivent une relique."),
+                    "Démasqué : les autres reçoivent une relique.").Pic("oeil_piege"),
                 new Section("CONFORT", "picto_etoile",
                     "Le jeu s'ouvre sur l'écran principal.",
                     "Un dé HASARD pour choisir son héros.",
                     "Réglages refaits : plein écran, clavier.",
-                    "Des phrases complètes, sans mots qui manquent.")),
+                    "Des phrases complètes, sans mots qui manquent.").Pic("le_mat")),
             new Release("beta-8", "8", "Bêta 8 · 19 décembre", "gabriel",
                 "Les anges frappent deux fois plus fort.", "Melchisédech, lui, ne change pas.",
                 new Section("COMBAT", "picto_epee",
                     "Le héros qui se révèle a plus de 1000 PV.",
                     "La vie du haut suit celle des cartes.",
-                    "Le révélé voit toujours ses fioles."),
+                    "Le révélé voit toujours ses fioles.").Pic("stigmate"),
                 new Section("LE VOYAGE", "picto_boule",
                     "Étage 2 : la Fête foraine du Diable, cinq jeux.",
                     "Deux fois plus de mystères, complots d'abord.",
                     "Napoléon vend la place de Chef à vie (bicorne).",
                     "Un Conclave par étage, aucun après Napoléon.",
-                    "Péage plus rare. Manchot : 15 tirages."),
+                    "Péage plus rare. Manchot : 15 tirages.").Pic("foire_bougies"),
                 new Section("LE POSSÉDÉ", "picto_oeil",
-                    "Jamais deux fois la même fiche au même joueur."),
+                    "Jamais deux fois la même fiche au même joueur.").Pic("hote_doigts"),
                 new Section("CONFORT", "picto_etoile",
                     "Passer une cinématique : appui de 2 secondes.",
                     "Moins de texte partout.",
-                    "Une enveloppe glissée : les pièces aussitôt.")),
+                    "Une enveloppe glissée : les pièces aussitôt.").Pic("pot_de_vin")),
             new Release("beta-7-ter", "7 ter", "Bêta 7 ter · 19 décembre", "possede",
                 "Le possédé peut montrer une fiche piégée.", "Une fiche montrée peut donc mentir.",
                 new Section("LE VOYAGE", "picto_boule",
                     "« Où aller ? » : une boussole vivante et quatre écriteaux à cliquer.",
-                    "Un film se joue quand la Porte change de place."),
+                    "Un film se joue quand la Porte change de place.").Pic("la_porte"),
                 new Section("COMBAT", "picto_epee",
-                    "Une carte qui grossit en main écrit son chiffre du moment, en vert.")),
+                    "Une carte qui grossit en main écrit son chiffre du moment, en vert.").Pic("trempe")),
             new Release("beta-7-bis", "7 bis", "Bêta 7 bis · 19 décembre", "roue",
                 "Plus aucun flash blanc pendant les combats.", "Demandé quatre fois. C'est fait.",
                 new Section("COMBAT", "picto_epee",
@@ -134,77 +140,77 @@ namespace Deck.UI
                     "Les cartes du Hibou changent.",
                     "Le Crapaud forge moins vite, et sa Cuirasse protège moins.",
                     "Les Roues du Trône ont leur animation.",
-                    "Le héros révélé a ses propres coups."),
+                    "Le héros révélé a ses propres coups.").Pic("roues"),
                 new Section("LE VOYAGE", "picto_boule",
                     "La direction se vote de nouveau. « Je conteste ! » est retiré.",
                     "Les Conclaves se voient de toute la table.",
                     "Le Diable de la 145 attend à chaque étage du Carole Hotel.",
-                    "Les textes des événements sont plus courts."),
+                    "Les textes des événements sont plus courts.").Pic("diable_chambre"),
                 new Section("CONFORT", "picto_etoile",
                     "Les héros débloqués rejoignent la rangée du menu.",
-                    "Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.")),
+                    "Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.").Pic("le_bocal")),
             new Release("beta-7", "7", "Bêta 7 · 18 décembre", "melchisedech",
                 "Un tribunal à la fin de chaque étage.", "Et des anges plus durs : la table doit se battre.",
                 new Section("LE POSSÉDÉ", "picto_oeil",
                     "Il suit les trois yeux de Melchisédech.",
                     "Il peut déplacer la Porte, une fois dans la partie.",
-                    "Un nouvel événement : La Cène."),
+                    "Un nouvel événement : La Cène.").Pic("oeil_frappe"),
                 new Section("LE CHEF", "picto_couronne",
                     "Le Chef est élu pour tout l'étage.",
                     "Deux Conclaves par étage pour en changer.",
-                    "Napoléon vend la place de Chef, Suite présidentielle."),
+                    "Napoléon vend la place de Chef, Suite présidentielle.").Pic("le_pape"),
                 new Section("COMBAT", "picto_epee",
                     "Le Crapaud gagne « La Cuirasse » à la Forge maximale.",
                     "Des paquets de trois cartes aux trois premiers combats.",
-                    "Les fioles pendent sous la barre du haut : « Bois-moi »."),
+                    "Les fioles pendent sous la barre du haut : « Bois-moi ».").Pic("cuirasse"),
                 new Section("CONFORT", "picto_etoile",
-                    "Les cartes animées tournent en boucle, sans saut.")),
+                    "Les cartes animées tournent en boucle, sans saut.").Pic("fanfare")),
             new Release("beta-6", "6", "Bêta 6 · 13 décembre", "cherubin",
                 "Le Diable loge chambre 145.", "Il vend la place du possédé. 250 pièces.",
                 new Section("LE LIVRE", "picto_main",
                     "Le Livre s'ouvre comme un vrai livre, d'un clic sur l'œil.",
                     "Les combats se jouent sur sa double page.",
-                    "Le curseur est une main d'ange."),
+                    "Le curseur est une main d'ange.").Pic("scene_agartha"),
                 new Section("CAROLE HOTEL", "picto_couronne",
                     "L'élection du Chef est refaite.",
                     "« Le Grand Oubli » au bazar de Salem : ne garde que vingt cartes.",
-                    "La mention « Marquée » : la carte est toujours dans ta main de départ."),
+                    "La mention « Marquée » : la carte est toujours dans ta main de départ.").Pic("hall_carole"),
                 new Section("CONFORT", "picto_etoile",
                     "Le jeu pèse moins lourd.",
-                    "Deux musiques neuves : la Révélation et Melchisédech.")),
+                    "Deux musiques neuves : la Révélation et Melchisédech.").Pic("la_cloche")),
             new Release("beta-5", "5", "Bêta 5 · 12 décembre", "seraphin",
                 "Le héros révélé se bat avec son propre deck.", "Et Melchisédech joue les cartes du héros qui le tient.",
                 new Section("COMBAT", "picto_epee",
                     "Le combat final est plus dur.",
                     "Les intentions des anges s'expliquent au survol.",
-                    "Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue »."),
+                    "Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue ».").Pic("l_etoile"),
                 new Section("LE VOYAGE", "picto_boule",
                     "Le dernier étage est deux fois plus petit.",
                     "Un film à chaque passage d'étage.",
-                    "Tous les lieux d'événements sont repeints."),
+                    "Tous les lieux d'événements sont repeints.").Pic("scene_arc"),
                 new Section("CONFORT", "picto_etoile",
                     "Un film quand Melchisédech gagne.",
-                    "Le menu, la page noire du possédé et le bazar sont refaits.")),
+                    "Le menu, la page noire du possédé et le bazar sont refaits.").Pic("grand_soir")),
             new Release("beta-4", "4", "Bêta 4 · 11 décembre", "hibou",
                 "Le deck n'a plus de limite.", "Plus aucune carte de base remplacée d'office.",
                 new Section("COMBAT", "picto_epee",
                     "La Maîtrise est retirée.",
                     "Tout l'équilibre est revu : anges, styles, possédé.",
-                    "La vie baisse à chaque impact, et non d'un seul bloc."),
+                    "La vie baisse à chaque impact, et non d'un seul bloc.").Pic("seisme"),
                 new Section("LE POSSÉDÉ", "picto_oeil",
                     "Un film de la Délivrance quand il est démasqué.",
                     "Une fiche montrée reste cachée aux autres joueurs.",
-                    "Salem lui glisse ses conseils.")),
+                    "Salem lui glisse ses conseils.").Pic("confession")),
             new Release("beta-3", "3", "Bêta 3 · 11 décembre", "serpent",
                 "Toutes les cartes sont refaites.", "Trois styles par héros, des combos, des textes courts.",
                 new Section("LE VOYAGE", "picto_boule",
                     "Chaque événement se joue dans son lieu, en plein écran.",
-                    "Un événement rare : Les Backrooms."),
+                    "Un événement rare : Les Backrooms.").Pic("scene_pyramides"),
                 new Section("CONFORT", "picto_etoile",
                     "Salem guide le premier joueur, bulle après bulle.",
                     "Les familiers du Serpent sont animés.",
                     "La Révélation est animée, héros par héros.",
-                    "Les écrans hors combat prennent vie : bougie, poussière, pages.")),
+                    "Les écrans hors combat prennent vie : bougie, poussière, pages.").Pic("nichee")),
         };
 
         /// <summary>Le nom de la bêta du moment : tant que le joueur n'a pas lu ces notes-là, elles s'ouvrent au lancement.</summary>
@@ -267,46 +273,87 @@ namespace Deck.UI
         }
 
         // ------------------------------------------------------------------ les notes de mise à jour
-        // Refaites le 19 décembre (Loïc : « fais un truc beau, agréable à lire, quelque chose de vraiment pro »). Un feuillet glissé
-        // dans le Livre : le soleil à l'œil de la couverture (sa pupille suit la souris), la bêta sur un ruban rouge, « À LA UNE »
-        // sur un lavis jaune à côté d'une carte du jeu, puis les changements par rubrique, sur deux colonnes qui s'écrivent
-        // l'une après l'autre. Maquette, mêmes chiffres : node Docs/maquette-vfx/notes.js <Resources/Ui> maquette.png.
+        // Refaites en affiche le 24 décembre (Loïc : « J'aimerais que l'écran de note de mise à jour soit plus beau aussi »). À gauche,
+        // l'affiche de la bêta : des rayons qui tournent par à-coups, sa carte de tarot, le soleil à l'œil dont la pupille suit la souris.
+        // À droite, la grande nouvelle, puis une vignette illustrée par rubrique ; celle qu'on survole écrit ses nouveautés dessous, une
+        // rubrique à la fois. En bas, toutes les bêtas d'avant, en main de cartes. Maquette, mêmes chiffres :
+        // node Docs/maquette-vfx/affichenotes.js <Resources/Ui> maquette.png fond.jpg <n° de la bêta> <n° de la rubrique>.
 
-        private const float NW = 1400f, NH = 960f, NColW = 590f, NColTop = 366f, NColBottom = 850f;
-        private static readonly float[] NColX = { 80f, 730f };
-        private readonly List<(Graphic[] g, float at)> _noteRows = new List<(Graphic[], float)>();
-        private readonly List<(RectTransform rt, float x, float y, bool cur)> _noteTabs = new List<(RectTransform, float, float, bool)>();
-        private RectTransform _notePupil, _noteCard, _noteOk;
-        private float _noteBlinkAt, _noteBlinkUntil, _noteAt;
-        private int _noteIndex;
+        private const float NW = 1720f, NH = 860f, NCX = 960f, NCY = 460f;                 // le papier, et son milieu à l'écran
+        private const float NTextX = 592f, NTextW = 1080f, NTileY = 246f, NTileH = 222f, NTileGap = 24f, NLinesY = 546f, NLinesH = 284f;
+        private const float NHandX = 214f, NHandStep = 104f, NHandY = 1022f, NHandUp = 32f, NOkX = 1660f, NOkY = 984f;
+        /// <summary>Ce qui s'écrit peu à peu ; sec : la rubrique à laquelle la pièce appartient (-1 : la page).</summary>
+        private readonly List<(Graphic[] g, float at, int sec)> _noteRows = new List<(Graphic[], float, int)>();
+        private readonly List<(RectTransform rt, RawImage card, float x, float turn, bool cur)> _noteTabs = new List<(RectTransform, RawImage, float, float, bool)>();
+        private readonly List<NoteTile> _noteTiles = new List<NoteTile>();
+        private RectTransform _notePupil, _noteCard, _noteOk, _noteRays;
+        private float _noteBlinkAt, _noteBlinkUntil, _noteAt, _notePickAt;
+        private int _noteIndex, _noteSec, _noteOver = -1;
         private bool _noteTurn, _noteAtLaunch;
-        private const float NTabTop = 250f, NTabStep = 56f;
-        /// <summary>Pour le test : la bêta dont on lit les notes (0 : la plus récente) et le nombre d'onglets.</summary>
+        /// <summary>Pour le test : la bêta dont on lit les notes (0 : la plus récente), le nombre de bêtas en main, la rubrique ouverte et leur nombre.</summary>
         public int DebugNotesIndex => _noteIndex;
         public int DebugNotesTabs => _noteTabs.Count;
+        public int DebugNotesSection => _noteSec;
+        public int DebugNotesSections => _noteTiles.Count;
+        /// <summary>Pour le test : les images de vignette ou de carte introuvables (vide : tout est là).</summary>
+        public string DebugNotesMissing = "";
 
-        /// <summary>Ouvre le feuillet sur la bêta du moment (du menu : le mot « NOTES DE MISE À JOUR » au-dessus de la version).</summary>
+        /// <summary>Une vignette : son image, son étiquette, et les lignes de sa rubrique.</summary>
+        private sealed class NoteTile
+        {
+            public RectTransform Box, Lines;
+            public RawImage Pic;
+            public Image Label, Mark;
+            public TextMeshProUGUI Name;
+            public float X, W;
+        }
+
+        /// <summary>Ouvre l'affiche de la bêta du moment (du menu : le mot « NOTES DE MISE À JOUR » au-dessus de la version).</summary>
         private void OpenNotes(bool atLaunch)
         {
-            _noteIndex = 0; _noteTurn = false; _noteAtLaunch = atLaunch;
+            _noteIndex = 0; _noteSec = 0; _noteTurn = false; _noteAtLaunch = atLaunch;
             Show(Page.Notes);
         }
 
-        /// <summary>Passe aux notes d'une autre bêta (un onglet, ou les flèches du clavier).</summary>
+        /// <summary>Passe aux notes d'une autre bêta (une carte de la main, ou les flèches haut et bas).</summary>
         private void NoteGo(int i)
         {
             i = Mathf.Clamp(i, 0, ReleaseNotes.All.Length - 1);
             if (_current != Page.Notes || i == _noteIndex) return;
-            _noteIndex = i; _noteTurn = true;
+            _noteIndex = i; _noteSec = 0; _noteTurn = true;
             Show(Page.Notes);
         }
 
-        /// <summary>Pose une pièce du feuillet par son centre, en pixels du papier (0, 0 en haut à gauche, 1400 x 960).</summary>
+        /// <summary>Ouvre une rubrique (sa vignette survolée ou cliquée, ou les flèches gauche et droite) : ses lignes remplacent celles d'avant.</summary>
+        private void NotePick(int k)
+        {
+            if (_noteTiles.Count == 0) return;
+            k = Mathf.Clamp(k, 0, _noteTiles.Count - 1);
+            if (k == _noteSec) return;
+            _noteSec = k; _notePickAt = Time.unscaledTime;
+            Sfx.Varied("onglet", 0.4f, 0.06f);
+            ShowSection();
+        }
+
+        private void ShowSection()
+        {
+            for (int i = 0; i < _noteTiles.Count; i++)
+            {
+                NoteTile n = _noteTiles[i]; bool on = i == _noteSec;
+                n.Lines.gameObject.SetActive(on);
+                n.Mark.enabled = on;
+                n.Name.color = on ? UiKit.Cream : UiKit.Ink;
+                Sprite label = _art != null ? _art.Ui(on ? "notes_etiquette_rouge" : "notes_etiquette") : null;
+                if (label != null) { n.Label.sprite = label; n.Label.color = Color.white; } else n.Label.color = on ? UiKit.Red : UiKit.Cream;
+            }
+        }
+
+        /// <summary>Pose une pièce par son centre, en pixels du papier (0, 0 en haut à gauche, 1720 x 860).</summary>
         private static void N(RectTransform rt, float px, float py, float w, float h) => Local(rt, px - NW * 0.5f, py - NH * 0.5f, w, h);
 
-        private void Row(float at, params Graphic[] g)
+        private void Row(int sec, float at, params Graphic[] g)
         {
-            _noteRows.Add((g, at));
+            _noteRows.Add((g, at, sec));
             foreach (Graphic x in g) Fade(x, 0f);
         }
 
@@ -344,224 +391,273 @@ namespace Deck.UI
             return null;
         }
 
+        /// <summary>La couleur de l'affiche, d'après la carte de la bêta.</summary>
+        private static Color NoteTint(string card)
+        {
+            switch (card)
+            {
+                case "melchisedech": case "gabriel": return UiKit.Hex(0xc23c26);
+                case "crapaud": case "serpent": return UiKit.Hex(0xd79a2b);
+                case "roue": case "rat": return UiKit.Hex(0x4d7f56);
+                case "possede": case "cherubin": return UiKit.Hex(0x4b3a63);
+                default: return UiKit.Hex(0x2c4f9e);
+            }
+        }
+
+        /// <summary>L'image d'une vignette, recadrée pour la remplir : le dessin d'une carte sans son cadre, ou le côté gauche d'un décor (son sujet y est).</summary>
+        private void NotePicture(RawImage im, string name, float w, float h)
+        {
+            Texture2D card = Resources.Load<Texture2D>("CardArt/" + name), tex = card != null ? card : GreyboxArt.Extra("Decors/" + name);
+            if (tex == null) { im.color = UiKit.Ochre; DebugNotesMissing += " " + name; return; }
+            im.texture = tex;
+            bool scene = card == null && name.StartsWith("scene_", StringComparison.Ordinal);
+            float part = card != null ? 0.86f : scene ? 0.8f : 1f;                          // la part de l'image gardée
+            float uh = part, uw = uh * tex.height * (w / h) / tex.width;
+            if (uw > part && !scene) { uw = part; uh = uw * tex.width * (h / w) / tex.height; }
+            im.uvRect = new Rect(scene ? 0f : (1f - uw) * 0.5f, scene ? 0.05f : (1f - uh) * 0.5f, uw, uh);
+        }
+
         private void DrawNotes()
         {
-            _noteRows.Clear(); _notePupil = null; _noteCard = null; _noteOk = null; _noteTabs.Clear();
+            _noteRows.Clear(); _noteTabs.Clear(); _noteTiles.Clear();
+            _notePupil = null; _noteCard = null; _noteOk = null; _noteRays = null; _noteOver = -1;
+            DebugNotesMissing = "";
             _noteIndex = Mathf.Clamp(_noteIndex, 0, ReleaseNotes.All.Length - 1);
             ReleaseNotes.Release rel = ReleaseNotes.All[_noteIndex];
-            RectTransform panel = Sheet("Notes de mise à jour", "feuille_notes", 960f, 548f, NW, NH);
-            if (_noteTurn) { _sheetAt = Time.unscaledTime - SheetIn; TickSheet(); }   // on change d'onglet : la feuille ne revient pas, seules ses lignes se récrivent
+
+            DrawNoteHand();   // avant la feuille : la main dépasse de derrière elle
+            RectTransform panel = Sheet("Notes de mise à jour", "feuille_notes", NCX, NCY, NW, NH);
+            if (_noteTurn) { _sheetAt = Time.unscaledTime - SheetIn; TickSheet(); }   // d'une bêta à l'autre, la feuille ne revient pas : son encre se récrit
             _noteAt = Time.unscaledTime - (_noteTurn ? 0.1f : 0f);
-            bool drawn = _art != null && _art.Ui("feuille_notes") != null;
+            DrawNotePoster(panel, rel);
 
-            // les onglets des bêtas, qui dépassent du bord droit de la feuille (la plus récente en haut) ; celui qu'on lit est rouge et sort plus
-            for (int i = 0; i < ReleaseNotes.All.Length; i++)
-            {
-                bool cur = i == _noteIndex; int idx = i;
-                Image tab = Img(panel, cur ? "notes_onglet_rouge" : "notes_onglet", "Onglet " + ReleaseNotes.All[i].Tab);
-                if (tab.sprite == null) { tab.color = cur ? UiKit.Red : UiKit.Cream; UiKit.InkOutline(tab.gameObject, 3f); } else tab.color = Color.white;
-                float tx = NW + (cur ? 50f : 36f), ty = NTabTop + i * NTabStep;
-                N(tab.rectTransform, tx, ty, 124, 48);
-                TextMeshProUGUI tl = Txt(tab.rectTransform, ReleaseNotes.All[i].Tab, 19, cur ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 1);
-                Local(tl.rectTransform, 10, -1, 96, 40);
-                Clickable(tab, () => NoteGo(idx));
-                tab.transform.SetSiblingIndex(i);   // sous le papier : la feuille passe devant le pied de l'onglet
-                _noteTabs.Add((tab.rectTransform, tx, ty, cur));
-            }
-            if (ReleaseNotes.All.Length > 1)
-            {
-                TextMeshProUGUI th = Txt(panel, "les bêtas\nd'avant", 15, new Color(0.94f, 0.89f, 0.78f, 0.8f), false, TextAlignmentOptions.Center);
-                th.fontStyle = FontStyles.Italic;
-                N(th.rectTransform, NW + 62f, NTabTop + ReleaseNotes.All.Length * NTabStep + 8f, 130, 44);
-            }
-
-            // l'en-tête : le soleil à cheval sur le bord du haut, le titre, la bêta sur son ruban, le filet
-            if (drawn)
-            {
-                Image sun = Img(panel, "notes_soleil", "Soleil"); N(sun.rectTransform, 700, 8, 150, 150);
-                Image pupil = Img(panel, "notes_pupille", "Pupille"); N(pupil.rectTransform, 700, 8, 44, 44);
-                _notePupil = pupil.rectTransform;
-                _noteBlinkAt = Time.unscaledTime + 2.5f;
-            }
-            TextMeshProUGUI title = Txt(panel, ReleaseNotes.Title, 38, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-            N(title.rectTransform, 700, 112, 1100, 56);
-            Image ribbon = Img(panel, "notes_ruban", "Ruban");
-            N(ribbon.rectTransform, 700, 164, 400, 54);
-            if (ribbon.sprite == null) ribbon.color = UiKit.Red;
-            TextMeshProUGUI sub = Txt(panel, rel.Subtitle, 20, UiKit.Cream, true, TextAlignmentOptions.Center, 2);
-            N(sub.rectTransform, 700, 161, 330, 34);
-            sub.enableAutoSizing = true; sub.fontSizeMin = 14; sub.fontSizeMax = 20;
-            Image rule = Img(panel, "notes_filet", "Filet");
-            if (rule.sprite != null) N(rule.rectTransform, 700, 206, 1240, 20); else { rule.color = UiKit.Ink; N(rule.rectTransform, 700, 206, 1240, 3); }
-
-            // à la une : un lavis jaune, une carte du jeu posée de travers, le changement en gros avec sa lettrine
-            Image wash = Img(panel, null, "Lavis de la une"); wash.color = new Color(UiKit.Ochre.r, UiKit.Ochre.g, UiKit.Ochre.b, 0.5f);
-            N(wash.rectTransform, 700, 286, 1216, 108);
-            Texture2D cardTex = NoteCard(rel.Card);
-            float textX = 262f;
-            if (cardTex != null)
-            {
-                RectTransform holder = UiKit.Rect("Carte de la une", panel); N(holder, 166, 276, 108, 169);
-                Image shade = Img(holder, null, "Ombre"); shade.color = new Color(0.03f, 0.02f, 0.01f, 0.28f); Local(shade.rectTransform, 4, 7, 108, 169);
-                RawImage card = Raw(holder, "Carte", cardTex); Stretch(card.rectTransform);
-                holder.localEulerAngles = new Vector3(0, 0, 5f);
-                _noteCard = holder;
-            }
-            else textX = 120f;
-            TextMeshProUGUI une = Txt(panel, "À LA UNE", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 5);
-            N(une.rectTransform, textX + 200f, 247, 400, 26);
+            // la grande nouvelle, avec sa lettrine
+            TextMeshProUGUI over = Txt(panel, ReleaseNotes.Title, 19, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 6);
+            N(over.rectTransform, NTextX + NTextW * 0.5f, 54, NTextW, 28);
             string hl = rel.Headline ?? "";
             string rich = hl.Length > 1
-                ? "<font=\"Lettrine SDF\"><size=170%><color=#" + ColorUtility.ToHtmlStringRGB(UiKit.Red) + ">" + hl[0] + "</color></size></font>" + hl.Substring(1)
+                ? "<font=\"Lettrine SDF\"><size=165%><color=#" + ColorUtility.ToHtmlStringRGB(UiKit.Red) + ">" + hl[0] + "</color></size></font>" + hl.Substring(1)
                 : hl;
-            float headW = 1296f - textX;
-            TextMeshProUGUI head = Txt(panel, rich, 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 34;
-            N(head.rectTransform, textX + headW * 0.5f, 286, headW, 64);
-            TextMeshProUGUI hsub = Txt(panel, rel.HeadlineSub, 21, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
-            hsub.fontStyle = FontStyles.Italic;
-            hsub.enableAutoSizing = true; hsub.fontSizeMin = 16; hsub.fontSizeMax = 21;
-            N(hsub.rectTransform, textX + 2f + headW * 0.5f, 324, headW, 30);
+            TextMeshProUGUI head = Txt(panel, rich, 50, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            head.textWrappingMode = TextWrappingModes.NoWrap;
+            head.enableAutoSizing = true; head.fontSizeMin = 32; head.fontSizeMax = 50;
+            N(head.rectTransform, NTextX + NTextW * 0.5f, 118, NTextW, 84);
+            TextMeshProUGUI hsub = Txt(panel, rel.HeadlineSub, 25, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+            hsub.fontStyle = FontStyles.Italic; hsub.textWrappingMode = TextWrappingModes.NoWrap;
+            hsub.enableAutoSizing = true; hsub.fontSizeMin = 18; hsub.fontSizeMax = 25;
+            N(hsub.rectTransform, NTextX + NTextW * 0.5f, 178, NTextW, 34);
             head.ForceMeshUpdate(); hsub.ForceMeshUpdate();
             DebugNotesLines = 1; DebugNotesMinSize = 99f; DebugNotesOverflow = head.isTextOverflowing || hsub.isTextOverflowing;
-            Row(0.12f, wash, une, head, hsub);
+            Row(-1, 0.1f, head, hsub);
+            Image rule = Img(panel, "notes_filet", "Filet");
+            if (rule.sprite == null) rule.color = UiKit.Ink;
+            N(rule.rectTransform, NTextX + NTextW * 0.5f, 216, NTextW, rule.sprite != null ? 18f : 3f);
 
-            // le trait entre les deux colonnes
-            Image mid = Img(panel, "notes_trait", "Trait du milieu");
-            if (mid.sprite == null) mid.color = UiKit.Ink;
-            N(mid.rectTransform, 700, (NColTop + NColBottom) * 0.5f, NColBottom - NColTop, mid.sprite != null ? 8f : 2f);
-            mid.rectTransform.localEulerAngles = new Vector3(0, 0, 90f);
-            mid.color = new Color(mid.color.r, mid.color.g, mid.color.b, 0.55f);
+            // une vignette par rubrique, et ses lignes dessous
+            int count = rel.Sections.Length;
+            _noteSec = Mathf.Clamp(_noteSec, 0, Mathf.Max(0, count - 1));
+            float vw = Mathf.Min(344f, (NTextW - NTileGap * (count - 1)) / Mathf.Max(1, count));
+            for (int i = 0; i < count; i++) DrawNoteTile(panel, rel.Sections[i], i, NTextX + vw * 0.5f + i * (vw + NTileGap), vw);
+            ShowSection();
+            _notePickAt = _noteAt + 0.2f;
 
-            // les rubriques : toutes les pièces d'abord, puis on cherche la plus grande écriture qui tient (22 à 18)
-            var blocks = new List<(Image picto, TextMeshProUGUI name, Image line, List<(Image dot, TextMeshProUGUI t)> items)>();
-            foreach (ReleaseNotes.Section s in rel.Sections)
-            {
-                Image picto = Img(panel, s.Picto, "Picto " + s.Title); if (picto.sprite == null) picto.enabled = false; else picto.color = Color.white;
-                TextMeshProUGUI name = Txt(panel, s.Title, 20, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-                Image line = Img(panel, "notes_trait", "Trait " + s.Title);
-                line.color = line.sprite != null ? new Color(1, 1, 1, 0.6f) : new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.6f);
-                var items = new List<(Image, TextMeshProUGUI)>();
-                foreach (string l in s.Lines)
-                {
-                    Image dot = Img(panel, "notes_puce", "Puce");
-                    if (dot.sprite == null) { dot.color = UiKit.Red; dot.rectTransform.localEulerAngles = new Vector3(0, 0, 45f); }
-                    TextMeshProUGUI t = Txt(panel, Glue(l), 22, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                    t.textWrappingMode = TextWrappingModes.Normal; t.lineSpacing = 16f;
-                    items.Add((dot, t));
-                    DebugNotesLines++;
-                }
-                blocks.Add((picto, name, line, items));
-            }
-            float textW = NColW - 40f, room = NColBottom - NColTop;
-            int fs = 22; int[] colOf = new int[blocks.Count]; float[] yOf = new float[blocks.Count]; float[] hgt = new float[2];
-            for (; ; fs--)
-            {
-                hgt[0] = hgt[1] = 0f;
-                for (int i = 0; i < blocks.Count; i++)
-                {
-                    int k = hgt[0] <= hgt[1] ? 0 : 1;   // la colonne la plus courte reçoit la rubrique suivante
-                    float h = 52f;
-                    foreach (var it in blocks[i].items) { it.t.fontSize = fs; h += it.t.GetPreferredValues(it.t.text, textW, 0f).y + 10f; }
-                    colOf[i] = k; yOf[i] = hgt[k]; hgt[k] += h + 16f;
-                }
-                if (Mathf.Max(hgt[0], hgt[1]) - 16f <= room || fs <= 18) break;
-            }
-            DebugNotesMinSize = Mathf.Min(DebugNotesMinSize, fs);
-            if (Mathf.Max(hgt[0], hgt[1]) - 16f > room) DebugNotesOverflow = true;
-            float at = 0.2f;
-            for (int k = 0; k < 2; k++)
-                for (int i = 0; i < blocks.Count; i++)
-                {
-                    if (colOf[i] != k) continue;
-                    var bl = blocks[i]; float x0 = NColX[k], y = NColTop + yOf[i];
-                    N(bl.picto.rectTransform, x0 + 22f, y + 20f, 40, 40);
-                    N(bl.name.rectTransform, x0 + 54f + 250f, y + 21f, 500, 30);
-                    N(bl.line.rectTransform, x0 + NColW * 0.5f, y + 44f, NColW, bl.line.sprite != null ? 8f : 2f);
-                    Row(at, bl.picto, bl.name, bl.line); at += 0.03f;
-                    y += 52f;
-                    foreach (var it in bl.items)
-                    {
-                        float h = it.t.GetPreferredValues(it.t.text, textW, 0f).y;
-                        N(it.dot.rectTransform, x0 + 18f, y + fs * 0.66f, it.dot.sprite != null ? 16f : 9f, it.dot.sprite != null ? 16f : 9f);
-                        N(it.t.rectTransform, x0 + 40f + textW * 0.5f, y + h * 0.5f, textW, h);
-                        Row(at, it.dot, it.t); at += 0.03f;
-                        y += h + 10f;
-                    }
-                }
-
-            // le cul-de-lampe ferme la colonne la plus courte, s'il lui reste de la place
-            {
-                int k = hgt[0] <= hgt[1] ? 0 : 1; float used = Mathf.Max(0f, hgt[k] - 16f), left = room - used;
-                Sprite tail = _art != null ? _art.Ui("notes_cul_de_lampe") : null;
-                if (tail != null && left >= 190f)
-                {
-                    Image orn = Img(panel, "notes_cul_de_lampe", "Cul-de-lampe"); orn.color = new Color(1, 1, 1, 0.9f);
-                    N(orn.rectTransform, NColX[k] + NColW * 0.5f, NColTop + used + left * 0.5f + 6f, 320, 160);
-                    Row(at + 0.05f, orn);
-                }
-            }
-
-            // « C'EST LU »
-            Image ok = Img(panel, "bouton_jaune", "C'est lu");
-            N(ok.rectTransform, 700, 900, 300, 72);
+            // « C'EST LU », sous la feuille, à droite de la main
+            Image ok = Img(_page, "bouton_jaune", "C'est lu");
+            Place(ok.rectTransform, NOkX, NOkY, 290, 78);
             if (ok.sprite == null) { ok.color = UiKit.Ochre; UiKit.InkOutline(ok.gameObject, 4f); } else ok.color = Color.white;
-            TextMeshProUGUI ot = Txt(ok.rectTransform, _noteAtLaunch ? "C'EST LU" : "FERMER", 23, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            TextMeshProUGUI ot = Txt(ok.rectTransform, _noteAtLaunch ? "C'EST LU" : "FERMER", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Stretch(ot.rectTransform);
             Clickable(ok, CloseNotes);
             _noteOk = ok.rectTransform;
-            TextMeshProUGUI hint = Txt(panel, "ou Entrée", 17, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI hint = Txt(_page, "ou Entrée", 17, new Color(0.94f, 0.89f, 0.78f, 0.85f), false, TextAlignmentOptions.Center);
             hint.fontStyle = FontStyles.Italic;
-            N(hint.rectTransform, 866f + 100f, 902, 200, 26);
+            Place(hint.rectTransform, NOkX, 1042, 240, 26);
             if (_noteTurn) Sfx.Varied("onglet", 0.6f, 0.05f); else Sfx.Play("feuilles", 0.5f);
             _noteTurn = false;
             TickNotes(new Vector2(-999f, -999f), null);
         }
 
-        /// <summary>À chaque image : la feuille se pose, les lignes s'écrivent l'une après l'autre, la pupille suit la souris et cligne,
-        /// la carte de la une se balance à peine, le bouton grossit sous la souris. m : la souris, en pixels de l'écran (1920 x 1080).</summary>
+        /// <summary>L'affiche de gauche : la couleur de la bêta, ses rayons, sa carte, son nom en gothique et sa date.</summary>
+        private void DrawNotePoster(RectTransform panel, ReleaseNotes.Release rel)
+        {
+            Image poster = Img(panel, "notes_affiche", "Affiche"); poster.color = NoteTint(rel.Card);
+            N(poster.rectTransform, 286, 430, 520, 808);
+            RectTransform win = UiKit.Rect("Fenêtre des rayons", panel); N(win, 286, 430, 502, 790);
+            win.gameObject.AddComponent<RectMask2D>();
+            Image rays = Img(win, "notes_rayons", "Rayons");
+            if (rays.sprite == null) rays.enabled = false; else rays.color = new Color(1f, 1f, 1f, 0.17f);
+            Local(rays.rectTransform, 0, -32, 1180, 1180);
+            _noteRays = rays.rectTransform;
+
+            Image sun = Img(panel, "notes_soleil", "Soleil"); N(sun.rectTransform, 286, 126, 176, 176);
+            Image pupil = Img(panel, "notes_pupille", "Pupille"); N(pupil.rectTransform, 286, 126, 52, 52);
+            if (sun.sprite == null || pupil.sprite == null) { sun.enabled = false; pupil.enabled = false; } else _notePupil = pupil.rectTransform;
+            _noteBlinkAt = Time.unscaledTime + 2.5f;
+
+            Texture2D tex = NoteCard(rel.Card);
+            if (tex != null)
+            {
+                RectTransform holder = UiKit.Rect("Carte de la bêta", panel); N(holder, 286, 418, 296, 463);
+                Image shade = Img(holder, null, "Ombre"); shade.color = new Color(0.03f, 0.02f, 0.01f, 0.3f); Local(shade.rectTransform, 7, 11, 296, 463);
+                RawImage card = Raw(holder, "Carte", tex); Stretch(card.rectTransform);
+                _noteCard = holder;
+            }
+            else DebugNotesMissing += " " + rel.Card;
+
+            // le nom deux fois : son ombre d'encre, puis la crème
+            string name = "<font=\"Lettrine SDF\">Bêta " + rel.Tab + "</font>";
+            for (int k = 0; k < 2; k++)
+            {
+                TextMeshProUGUI big = Txt(panel, name, 92, k == 0 ? new Color(0f, 0f, 0f, 0.35f) : UiKit.Cream, false, TextAlignmentOptions.Center);
+                big.textWrappingMode = TextWrappingModes.NoWrap;
+                big.enableAutoSizing = true; big.fontSizeMin = 50; big.fontSizeMax = 92;
+                N(big.rectTransform, 286, k == 0 ? 727 : 723, 460, 110);
+            }
+            int dot = rel.Subtitle.IndexOf('·');
+            TextMeshProUGUI date = Txt(panel, dot >= 0 ? rel.Subtitle.Substring(dot + 1).Trim() : rel.Subtitle, 22, UiKit.Cream, false, TextAlignmentOptions.Center, 1);
+            date.fontStyle = FontStyles.Italic;
+            N(date.rectTransform, 286, 790, 440, 32);
+        }
+
+        /// <summary>Une vignette (image, cadre d'encre, étiquette) à x, large de w, et les lignes de sa rubrique, sous la rangée.</summary>
+        private void DrawNoteTile(RectTransform panel, ReleaseNotes.Section s, int index, float x, float w)
+        {
+            var n = new NoteTile { X = x, W = w };
+            n.Box = UiKit.Rect("Vignette " + s.Title, panel); N(n.Box, x, NTileY + NTileH * 0.5f, w, NTileH);
+            Image hit = n.Box.gameObject.AddComponent<Image>(); hit.color = UiKit.Cream;     // le fond, qui reçoit le clic
+            Clickable(hit, () => NotePick(index));
+            n.Pic = Raw(n.Box, "Image", null); Local(n.Pic.rectTransform, 0, 0, w - 8f, NTileH - 8f);
+            NotePicture(n.Pic, s.Image, w - 8f, NTileH - 8f);
+            Image frame = Img(n.Box, "notes_vignette", "Cadre"); Local(frame.rectTransform, 0, 0, w, NTileH);
+            if (frame.sprite == null) frame.enabled = false;
+            n.Label = Img(n.Box, "notes_etiquette", "Étiquette"); Local(n.Label.rectTransform, 0, NTileH * 0.5f + 16f, w, 46);
+            float size = w < 300f ? 17f : 19f;
+            n.Name = Txt(n.Label.rectTransform, s.Title, size, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            n.Name.textWrappingMode = TextWrappingModes.NoWrap;
+            float tw = n.Name.GetPreferredValues(s.Title).x;
+            Local(n.Name.rectTransform, 18, -1, tw + 8f, 36);
+            Image picto = Img(n.Label.rectTransform, s.Picto, "Picto"); Local(picto.rectTransform, -tw * 0.5f - 4f, -1, 30, 30);
+            if (picto.sprite == null) picto.enabled = false; else picto.color = Color.white;
+            n.Mark = Img(n.Box, "notes_marque", "Marque"); Local(n.Mark.rectTransform, 0, NTileH * 0.5f + 48f, 30, 18);
+            if (n.Mark.sprite == null) n.Mark.color = Color.clear;
+
+            // ses lignes : aérées, chacune sur une seule ligne, en 30 (trois lignes ou moins) ou en 28, un peu moins si l'une est longue
+            n.Lines = UiKit.Rect("Lignes " + s.Title, panel); N(n.Lines, NW * 0.5f, NH * 0.5f, NW, NH);
+            int count = s.Lines.Length; bool few = count <= 3;
+            float step = few ? 66f : Mathf.Min(58f, NLinesH / count), textW = NTextW - 46f, wide = 0f, fs = few ? 30f : 28f;
+            var texts = new List<TextMeshProUGUI>();
+            foreach (string l in s.Lines)
+            {
+                TextMeshProUGUI t = Txt(n.Lines, l, fs, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                wide = Mathf.Max(wide, t.GetPreferredValues(l).x);
+                texts.Add(t);
+            }
+            if (wide > textW - 4f) fs = Mathf.Floor(fs * (textW - 4f) / wide * 2f) * 0.5f;
+            if (fs < 20f) { fs = 20f; DebugNotesOverflow = true; }
+            DebugNotesMinSize = Mathf.Min(DebugNotesMinSize, fs);
+            float y = NLinesY + step * 0.5f + (NLinesH - step * count) * 0.25f;
+            for (int i = 0; i < count; i++)
+            {
+                texts[i].fontSize = fs;
+                N(texts[i].rectTransform, NTextX + 46f + textW * 0.5f, y, textW, step);
+                Image dot = Img(n.Lines, "notes_puce", "Puce"); N(dot.rectTransform, NTextX + 16f, y, dot.sprite != null ? 22f : 10f, dot.sprite != null ? 22f : 10f);
+                if (dot.sprite == null) dot.color = UiKit.Red;
+                Row(index, i * 0.06f, dot, texts[i]);
+                if (i < count - 1)
+                {
+                    Image line = Img(n.Lines, "notes_trait", "Trait"); N(line.rectTransform, NTextX + 46f + textW * 0.5f, y + step * 0.5f, textW, line.sprite != null ? 8f : 1.5f);
+                    line.color = line.sprite != null ? new Color(1f, 1f, 1f, 0.28f) : new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.2f);
+                }
+                DebugNotesLines++;
+                y += step;
+            }
+            _noteTiles.Add(n);
+        }
+
+        /// <summary>Toutes les bêtas, en main de cartes sous la feuille (la plus récente à gauche) ; celle qu'on lit est levée, en pleine lumière.</summary>
+        private void DrawNoteHand()
+        {
+            int count = ReleaseNotes.All.Length;
+            float step = Mathf.Min(NHandStep, NHandStep * 11f / Mathf.Max(1, count - 1));     // au-delà de douze, les cartes se serrent
+            for (int i = 0; i < count; i++)
+            {
+                bool cur = i == _noteIndex; int idx = i;
+                RectTransform box = UiKit.Rect("Bêta " + ReleaseNotes.All[i].Tab, _page);
+                float x = NHandX + i * step, turn = -(i - (count - 1) * 0.5f) * 0.69f;
+                Place(box, x, cur ? NHandY - NHandUp : NHandY, 92, 144);
+                box.localEulerAngles = new Vector3(0f, 0f, turn);
+                Image hit = box.gameObject.AddComponent<Image>(); hit.color = new Color(1f, 1f, 1f, 0f);
+                Clickable(hit, () => NoteGo(idx));
+                RawImage card = Raw(box, "Carte", NoteCard(ReleaseNotes.All[i].Card)); Stretch(card.rectTransform);
+                Image tag = Img(box, cur ? "notes_etiquette_rouge" : "notes_etiquette", "Numéro"); Local(tag.rectTransform, 0, 34, 84, 32);
+                if (tag.sprite == null) tag.color = cur ? UiKit.Red : UiKit.Cream;
+                TextMeshProUGUI num = Txt(tag.rectTransform, ReleaseNotes.All[i].Tab, 17, cur ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center);
+                num.textWrappingMode = TextWrappingModes.NoWrap;
+                Local(num.rectTransform, 0, -1, 80, 28);
+                _noteTabs.Add((box, card, x, turn, cur));
+            }
+        }
+
+        /// <summary>À chaque image : la feuille se pose, l'encre s'écrit, les rayons tournent par à-coups, la pupille suit la souris et cligne,
+        /// la carte se balance à peine, la vignette et la carte survolées se lèvent. m : la souris, en pixels de l'écran (1920 x 1080).</summary>
         private void TickNotes(Vector2 m, UnityEngine.InputSystem.Keyboard kb)
         {
             if (kb != null)
             {
-                if (kb.rightArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame) { NoteGo(_noteIndex + 1); return; }
-                if (kb.leftArrowKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame) { NoteGo(_noteIndex - 1); return; }
+                if (kb.downArrowKey.wasPressedThisFrame) { NoteGo(_noteIndex + 1); return; }
+                if (kb.upArrowKey.wasPressedThisFrame) { NoteGo(_noteIndex - 1); return; }
+                if (kb.rightArrowKey.wasPressedThisFrame) NotePick(_noteSec + 1);
+                if (kb.leftArrowKey.wasPressedThisFrame) NotePick(_noteSec - 1);
             }
             TickSheet();
-            float t = Time.unscaledTime - _noteAt;
+            float now = Time.unscaledTime, t = now - _noteAt, k = 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime);
             foreach (var r in _noteRows)
             {
-                float a = Mathf.Clamp01((t - r.at) / 0.22f);
+                if (r.sec >= 0 && r.sec != _noteSec) continue;
+                float a = Mathf.Clamp01((now - (r.sec < 0 ? _noteAt : _notePickAt) - r.at) / 0.2f);
                 foreach (Graphic g in r.g) Fade(g, a);
             }
-            Vector2 origin = new Vector2(960f - NW * 0.5f, 548f - NH * 0.5f);   // le coin du papier à l'écran
+            Vector2 q = m - new Vector2(NCX - NW * 0.5f, NCY - NH * 0.5f);   // la souris, en pixels du papier
             if (_notePupil != null)
             {
-                Vector2 c = new Vector2(700f, 8f), d = m - origin - c;
-                Vector2 off = m.x > -900f && d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(5.5f, d.magnitude * 0.02f) : Vector2.zero;
-                N(_notePupil, c.x + off.x, c.y + off.y * 0.6f, 44, 44);
-                if (Time.unscaledTime > _noteBlinkAt) { _noteBlinkUntil = Time.unscaledTime + 0.12f; _noteBlinkAt = Time.unscaledTime + UnityEngine.Random.Range(4f, 7f); }
-                _notePupil.localScale = new Vector3(1f, Time.unscaledTime < _noteBlinkUntil ? 0.12f : 1f, 1f);
+                Vector2 c = new Vector2(286f, 126f), d = q - c;
+                Vector2 off = m.x > -900f && d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(6.5f, d.magnitude * 0.02f) : Vector2.zero;
+                N(_notePupil, c.x + off.x, c.y + off.y * 0.6f, 52, 52);
+                if (now > _noteBlinkAt) { _noteBlinkUntil = now + 0.12f; _noteBlinkAt = now + UnityEngine.Random.Range(4f, 7f); }
+                _notePupil.localScale = new Vector3(1f, now < _noteBlinkUntil ? 0.12f : 1f, 1f);
+            }
+            if (_noteRays != null) _noteRays.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(now * 8f) * 0.5f % 360f);   // huit crans par seconde, comme un dessin animé
+            if (_noteCard != null) _noteCard.localEulerAngles = new Vector3(0f, 0f, 2f + Mathf.Sin(now * 1.1f) * 0.9f);
+
+            int hover = -1;
+            for (int i = 0; i < _noteTiles.Count; i++)
+            {
+                NoteTile n = _noteTiles[i];
+                if (Mathf.Abs(q.x - n.X) < n.W * 0.5f && q.y > NTileY - 8f && q.y < NTileY + NTileH + 40f) hover = i;
+            }
+            if (hover != _noteOver) { _noteOver = hover; if (hover >= 0) NotePick(hover); }   // seulement en entrant : le clavier garde la main sous une souris posée là
+            for (int i = 0; i < _noteTiles.Count; i++)
+            {
+                NoteTile n = _noteTiles[i]; bool on = i == _noteSec;
+                Vector2 p = n.Box.anchoredPosition; float home = NH * 0.5f - NTileY - NTileH * 0.5f;
+                n.Box.anchoredPosition = new Vector2(p.x, Mathf.Lerp(p.y, home + (on ? 8f : 0f), k));
+                if (n.Pic.texture != null) n.Pic.color = Color.Lerp(n.Pic.color, on ? Color.white : new Color(0.79f, 0.76f, 0.71f, 1f), k);
             }
             foreach (var tb in _noteTabs)
             {
                 if (tb.rt == null) continue;
-                Vector2 q = m - origin;
-                bool over = !tb.cur && Mathf.Abs(q.x - tb.x) < 62f && Mathf.Abs(q.y - tb.y) < 24f;
-                float wantX = tb.x + (over ? 10f : 0f), nowX = tb.rt.anchoredPosition.x + NW * 0.5f;
-                N(tb.rt, Mathf.Lerp(nowX, wantX, 1f - Mathf.Exp(-20f * Time.unscaledDeltaTime)), tb.y, 124, 48);
+                bool over = !tb.cur && Mathf.Abs(m.x - tb.x) < 50f && m.y > NHandY - 72f - (tb.rt.anchoredPosition.y + NHandY);
+                float want = tb.cur ? NHandUp : over ? NHandUp * 0.7f : 0f;
+                Vector2 p = tb.rt.anchoredPosition;
+                tb.rt.anchoredPosition = new Vector2(p.x, Mathf.Lerp(p.y, -NHandY + want, k));
+                tb.card.color = Color.Lerp(tb.card.color, tb.cur || over ? Color.white : new Color(0.6f, 0.58f, 0.56f, 1f), k);
             }
-            if (_noteCard != null) _noteCard.localEulerAngles = new Vector3(0f, 0f, 5f + Mathf.Sin(Time.unscaledTime * 1.3f) * 1.2f);
-            if (_noteOk != null)
+            // sous la souris, c'est ButtonFeel qui fait gonfler le bouton ; au repos il respire à peine, pour dire « c'est ici »
+            if (_noteOk != null && !(Mathf.Abs(m.x - NOkX) < 145f && Mathf.Abs(m.y - NOkY) < 39f))
             {
-                Vector2 p = m - origin;
-                bool over = Mathf.Abs(p.x - 700f) < 150f && Mathf.Abs(p.y - 900f) < 36f;
-                // sous la souris, c'est ButtonFeel qui le fait gonfler ; au repos il respire à peine, pour dire « c'est ici »
-                if (!over)
-                {
-                    float s = 1f + Mathf.Max(0f, Mathf.Sin(Time.unscaledTime * 2.2f)) * 0.012f * Mathf.Clamp01(t - 1.5f);
-                    _noteOk.localScale = new Vector3(s, s, 1f);
-                }
+                float s = 1f + Mathf.Max(0f, Mathf.Sin(now * 2.2f)) * 0.012f * Mathf.Clamp01(t - 1.5f);
+                _noteOk.localScale = new Vector3(s, s, 1f);
             }
         }
 
