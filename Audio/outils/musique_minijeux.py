@@ -13,6 +13,8 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
               rangs de trois : à chaque tour, un rang ou une colonne tourne, comme sur le jouet, et l'air ne revient à sa place qu'à la fin.
   mini_bois : Au Coin du Bois. Une ronde jouée à la flûte à bec par une classe qui n'a pas répété ; la règle bat la mesure, claque, et tout se tait : il ne
               reste que le vent, des brindilles, et une boîte à musique qui connaît l'air.
+  mini_chaine : la Chaîne Fantôme. Une berceuse de boîte à musique dans un salon, avec la neige de la télé en guise de balais ; puis quelqu'un change de chaîne
+              toutes les deux mesures, et l'air continue, joué par la météo, les escargots, le téléachat et l'avis de recherche ; à la fin, on la fredonne.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -387,7 +389,78 @@ def bois():
     return salle(p.boucle(), 1.7, 0.42, 240, 5200, 1999, 0.3)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube, 'mini_bois': bois}
+def chaine():
+    n = 60 / 84; mes = 3 * n; bars = 32; p = Piste(bars * mes); rng = np.random.default_rng(1982); m = lambda k: k * mes
+    # l'air : une berceuse à trois temps, écrite pour ce salon ; elle part contente et finit toujours une marche trop bas. (note, nombre de noires)
+    A = [('B4', 2), ('D5', 1), ('A4', 3), ('G4', 1), ('A4', 1), ('B4', 1), ('E4', 3), ('C5', 2), ('E5', 1), ('D#5', 2), ('B4', 1), ('A4', 1), ('F#4', 1), ('D#4', 1), ('E4', 3)]
+    A2 = A[:11] + [('A4', 1), ('C5', 1), ('F#4', 1), ('G4', 3)]
+    B = [[('E5', 2), ('F#5', 1), ('G5', 3)], [('F#5', 1), ('E5', 1), ('D5', 1), ('B4', 3)], [('C5', 1), ('D5', 1), ('E5', 1), ('D#5', 2), ('F#5', 1)], [('B4', 1), ('A4', 1), ('F#4', 1), ('D#4', 3)]]
+    accords = [('G2', 'B3 D4'), ('F#2', 'A3 D4'), ('E2', 'G3 B3'), ('C2', 'G3 C4'), ('A2', 'C4 E4'), ('B2', 'A3 D#4'), ('B2', 'F#3 A3'), ('E2', 'G3 B3')]; fin = [('D2', 'F#3 C4'), ('G2', 'B3 D4')]
+    def boite(f, d=2.0, g=1): return env(ton(f, d, 0.55, (1, 0.1)) + 0.4 * ton(f * 3.01, d, 0.17, (1,)) + 0.16 * ton(f * 6.3, d, 0.05, (1,)) + 0.22 * np.pad(filtre(bruit(0.02, int(f) + 7), 2500, 9000) * decay(0.02, 0.004), (0, int(d * SR) - int(0.02 * SR))), 0.001, 0.3) * g
+    def corde(f, d, tau=0.35): z = t(d); return env(np.tanh(1.2 * sum(a * np.sin(2 * np.pi * f * k * z) * np.exp(-z / (tau / (0.55 + 0.45 * k))) for k, a in ((1, 0.55), (2, 0.85), (3, 0.6), (4, 0.4), (5, 0.25), (6, 0.12)))), 0.004, 0.08)
+    def orgue_(f, d): z = t(d); return env(sum(a * np.sin(2 * np.pi * f * k * z + 0.1 * k * np.sin(2 * np.pi * 6.1 * z)) for k, a in ((1, 1.0), (2, 0.6), (3, 0.22), (4, 0.3), (6, 0.1))), 0.012, 0.06)
+    def lame(f, d, tau=0.7): return env((ton(f, d, tau) + 0.3 * ton(f * 4, d, tau * 0.35) + 0.08 * ton(f * 10, d, 0.05)) * (0.78 + 0.22 * np.sin(2 * np.pi * 5.6 * t(d))), 0.004, 0.2)
+    def clairon(f, d, mou): z = t(d); ph = 2 * np.pi * np.cumsum(f * (1 - mou * (z / d) ** 2) * (1 + 0.004 * np.sin(2 * np.pi * 5 * z))) / SR; return env(np.tanh(1.2 * sum(a * np.sin(ph * k) for k, a in ((1, 1.0), (2, 0.7), (3, 0.5), (4, 0.3), (5, 0.18)))), 0.03, 0.07)
+    def eglise(f, d): z = t(d); return env(sum(a * np.sin(2 * np.pi * f * k * z * (1 + e)) for k, a, e in ((0.5, 0.3, 0), (1, 1.0, 0.0008), (2, 0.6, -0.001), (3, 0.3, 0.0005), (4, 0.25, 0))), 0.06, 0.16)
+    def voix(f, d, f0=None):   # celle qui habite la télé fredonne : « hou », bouche fermée, la note arrive toujours par en dessous
+        z = t(d); h = f * (1 - 0.06 * np.exp(-z / 0.07)) * (1 + 0.011 * np.sin(2 * np.pi * 5.4 * z) * np.clip(z / 0.35, 0, 1)); ph = 2 * np.pi * np.cumsum(h) / SR
+        return env(np.sin(ph) + 0.2 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph) + 0.35 * filtre(bruit(d, int(f)), f * 0.8, f * 1.7), 0.07, 0.14)
+    def balai(k, d=0.16): return env(filtre(bruit(d, 2000 + k), 2200, 8500) * (0.62 + 0.38 * np.sign(np.sin(2 * np.pi * 50 * t(d)))) * np.sin(np.pi * np.linspace(0, 1, int(d * SR)) ** 0.6) ** 1.5, 0.008, 0.04)
+    def craque(k, f):   # le fauteuil à bascule, tout seul dans son coin
+        d = 0.42; z = t(d); return env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + 0.5 * np.sin(np.pi * z / d))) / SR)), 420, 2100) * (0.5 + 0.5 * np.sin(2 * np.pi * 21 * z + k)) ** 2, 0.06, 0.12)
+    def zap(k, d=0.34): return env(filtre(bruit(d, 2100 + k), 700, 8000) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 50 * t(d)))), 0.004, 0.05) + 0.8 * np.pad(filtre(bruit(0.04, 2110 + k), 500, 5000) * decay(0.04, 0.008), (0, int(d * SR) - int(0.04 * SR)))
+    hp = lambda x: filtre(np.tanh(1.3 * x), 260, 4000)
+    def air(notes, t0, son, g, pan, oct_=1, traine=1.0, flou=0.014):
+        x = t0
+        for k, (q, l) in enumerate(notes): p.pose(x + rng.uniform(0, flou), son(N[q] * oct_, l * n), g, pan if not callable(pan) else pan(k)); x += l * n * traine
+    # ---- 1 à 8 : la boîte à musique, toute seule dans le salon. 9 à 16 : la télé l'accompagne, avec sa neige en guise de balais
+    b_ = lambda f, l: boite(f, 2.2)
+    air(A, m(0), b_, 0.24, lambda k: 0.25 * np.sin(k * 1.7), 2); air(A2, m(8), b_, 0.22, lambda k: 0.25 * np.sin(k * 1.7), 2)
+    for k in range(16):
+        b, h = (accords[:6] + fin)[k - 8] if k >= 14 else accords[k % 8]
+        if k >= 2: p.pose(m(k), corde(N[b] * (2 if N[b] < 90 else 1), 1.4), 0.26 if k < 8 else 0.33, -0.05)
+        if k >= 8:
+            for i in (1, 2):
+                for j, q in enumerate(h.split()): p.pose(m(k) + i * n + 0.008 * j, orgue_(N[q], 0.5 * n), 0.075, -0.4)
+                p.pose(m(k) + i * n, balai(3 * k + i), 0.13 if i == 1 else 0.09, 0.4)
+    air([(q, l) for q, l in A2 if l > 1], m(8), lambda f, l: voix(f, l * 0.95), 0.0, 0.3)   # (muette au début : elle écoute)
+    # ---- 17 à 24 : quelqu'un change de chaîne toutes les deux mesures ; l'air continue, joué par chaque émission
+    accB = [('C3', 'E4 G4'), ('E3', 'G4 B4'), ('B2', 'D4 F#4'), ('G2', 'B3 D4'), ('A2', 'C4 E4'), ('B2', 'A3 D#4'), ('B2', 'F#3 A3'), ('B2', 'A3 D#4')]
+    for q in range(4):
+        x0 = m(16 + 2 * q); p.pose(x0 - 0.17, zap(q), 0.26, 0.1); p.pose(x0 + 2 * mes - 0.45, zap(9 + q, 0.2), 0.1, -0.2); x = x0 + 0.1
+        for i, (nn, l) in enumerate(B[q]):
+            d = l * n - 0.02 - (0.1 if i == 0 else 0); f = N[nn]
+            s = orgue_(f, d) + 0.5 * orgue_(f * 2, d) if q == 0 else clairon(f / 2, d, 0.02 + 0.03 * i) if q == 1 else lame(f, max(d, 0.9)) + 0.4 * lame(f * 2, max(d, 0.9)) if q == 2 else eglise(f / 2, d) + 0.5 * eglise(f, d)
+            p.pose(x, hp(s), (0.22, 0.25, 0.32, 0.24)[q], 0.05); x += l * n - (0.1 if i == 0 else 0)
+        for k in range(2):
+            b, h = accB[2 * q + k]; y = x0 + k * mes
+            if q == 0:   # la météo : une boîte à rythmes de grand-père
+                for i in range(6): p.pose(y + i * n / 2 + 0.02, hp(env(filtre(bruit(0.05, 2200 + i), 3000, 9000) * decay(0.05, 0.012)) + (0.8 * env(glisse(820, 760, 0.05) * decay(0.05, 0.015)) if i in (2, 5) else 0)), 0.2 if i % 2 else 0.12, 0.5)
+                for i in (1, 2):
+                    for w in h.split(): p.pose(y + i * n, hp(orgue_(N[w], 0.4 * n)), 0.09, -0.35)
+            elif q == 1:   # les escargots : une grosse caisse lointaine, une foule qui dort
+                p.pose(y + 0.02, hp(env(glisse(210, 120, 0.3, (1, 0.6, 0.3)) * decay(0.3, 0.1))), 0.42, -0.2); p.pose(y + 2 * n, hp(env(filtre(bruit(0.12, 2230 + k), 900, 4000) * decay(0.12, 0.03))), 0.2, -0.2)
+            elif q == 2:   # le téléachat : des maracas, une basse toute lisse
+                for i in range(6): p.pose(y + i * n / 2 + (0.02 if i % 2 else 0), balai(60 + i, 0.09), 0.17 if i % 3 == 0 else 0.1, 0.45)
+                for i, w in enumerate(h.split()): p.pose(y + (1 + i) * n, hp(lame(N[w], 0.8, 0.3)), 0.2, -0.4)
+            else:   # l'avis de recherche : trois tuyaux et de la buée
+                for w in h.split(): p.pose(y + 0.03, hp(eglise(N[w], mes * 0.94)), 0.11, -0.3)
+            p.pose(y + 0.02, hp(corde(N[b] * 2, 1.1, 0.25)), 0.16, 0.0)
+    # ---- 25 à 32 : on éteint. La boîte à musique n'a jamais cessé ; quelqu'un la fredonne depuis la vitre, et elle ralentit
+    faux = lambda f, l: boite(f * 2 ** (rng.uniform(-14, 8) / 1200), 2.2)
+    p.pose(m(24) - 0.2, zap(20, 0.5), 0.2, 0.0); air(A[:11], m(24), faux, 0.23, lambda k: 0.3 * np.sin(k * 1.7), 2, 1.0); air([('A4', 1), ('F#4', 1), ('D#4', 1.6)], m(30), faux, 0.2, 0.1, 2, 1.12)
+    air(A[:8], m(24), lambda f, l: voix(f, l * 0.97), 0.2, 0.45, 1, 1.0, 0.03); air(A[8:11], m(28), lambda f, l: voix(f, l * 0.97), 0.2, 0.3, 1, 1.0, 0.03); p.pose(m(30) + 0.1, voix(N['A4'], 1.0), 0.17, 0.2); p.pose(m(30) + 1.3, voix(N['F#4'], 2.4), 0.17, 0.0)
+    for k in range(24, 32):
+        b, h = accords[k % 8]
+        if k < 31: p.pose(m(k), corde(N[b] * (2 if N[b] < 90 else 1), 1.6), 0.24, -0.05)
+    # le salon : la neige très bas, le transformateur, le fauteuil à bascule, un robinet
+    q = np.arange(p.n) / p.n; ne = filtre(bruit(bars * mes, 2300), 900, 5200)[:p.n]; p.pose(0, ne * (0.4 + 0.35 * np.sin(2 * np.pi * 5 * q) ** 2 + 1.1 * np.exp(-((q - 0.985) / 0.02) ** 2) + 1.1 * np.exp(-((q + 0.015) / 0.02) ** 2)) * (1 - 0.8 * ((q > 0.5) & (q < 0.75))), 0.024, 0.15)
+    z = np.arange(p.n) / SR; p.pose(0, (np.sin(2 * np.pi * 100 * z) * 0.5 + np.sin(2 * np.pi * 200 * z) + 0.6 * np.sin(2 * np.pi * 300 * z) + 0.3 * np.sin(2 * np.pi * 500 * z)) * (0.6 + 0.4 * np.sin(2 * np.pi * 4 * q)), 0.014, 0.1)
+    for k in list(range(0, 16)) + list(range(24, 32)): p.pose(m(k) + 0.03, craque(k, 92), 0.05, -0.85); p.pose(m(k) + 1.5 * n, craque(k + 1, 128), 0.038, -0.7)
+    return salle(p.boucle(), 1.5, 0.4, 300, 6000, 1982, 0.24)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube, 'mini_bois': bois, 'mini_chaine': chaine}
 
 
 def ecrire(chemin, x, rms_db=-21.0):

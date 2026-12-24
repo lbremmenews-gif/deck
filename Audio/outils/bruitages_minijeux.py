@@ -4,7 +4,7 @@ le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratt
 le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ ;
 l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
 le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête ;
-la brindille, la caméra et la règle d'Au Coin du Bois.
+la brindille, la caméra et la règle d'Au Coin du Bois ; la neige, les émissions et les chaises de la Chaîne Fantôme.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -395,6 +395,60 @@ S['mini_bois_tombe'] = pose(1.2, [(d, _masse(20 + k, 0.22, 165 - 12 * k), g) for
 S['mini_bois_neige'] = pose(0.75, [(0.0, env(filtre(bruit(0.7, 1700), 1000, 9000) * (0.65 + 0.35 * np.sign(np.sin(2 * np.pi * 25 * t(0.7)))) * np.interp(t(0.7), [0, 0.45, 0.7], [1, 0.7, 0]), 0.004, 0.1), 0.55), (0.0, env(ton(100, 0.6, 0.3, (1, 0.7, 0.5, 0.4, 0.3)), 0.01, 0.2), 0.16)])
 # au coin, elle renifle, deux fois, et elle boude
 S['mini_bois_renifle'] = pose(1.75, [(d, env(filtre(bruit(0.17, 1710 + k), 900, 4200) * np.linspace(0.2, 1, int(0.17 * SR)) ** 1.5, 0.02, 0.03), g) for k, (d, g) in enumerate(((0.0, 0.6), (0.24, 0.8)))] + [(0.62, env(gorge(0.62, [[0, 470], [0.2, 540], [1, 300]], [[0, 330], [1, 290]], [[0, 1300], [1, 950]], 1715, 0.28, 0.06), 0.02, 0.2), 0.8), (1.4, env(filtre(bruit(0.14, 1716), 1000, 4000) * np.linspace(0.2, 1, int(0.14 * SR)), 0.02, 0.03), 0.4)])
+
+# ---- lot 12 : la Chaîne Fantôme
+# la neige d'une vieille télé (un souffle haché par le balayage), le verre bombé sous une patte, et le haut-parleur de quinze centimètres d'où sortent les émissions
+_neige = lambda d, g, lo=900, hi=8200: filtre(bruit(d, 1800 + g), lo, hi) * (0.62 + 0.38 * np.sign(np.sin(2 * np.pi * 50 * t(d))))
+_verre = lambda f, d=0.25: env(ton(f, d, 0.05, (1, 0.0, 0.3)) + 0.5 * ton(f * 2.32, d, 0.03, (1,)) + 0.25 * ton(f * 4.25, d, 0.014, (1,)), 0.001, 0.05)
+_hp = lambda x: filtre(np.tanh(1.4 * x), 240, 4300)
+_om = lambda f, d: env(sum(a * np.sin(2 * np.pi * f * k * t(d) + 0.12 * k * np.sin(2 * np.pi * 6.4 * t(d))) for k, a in ((1, 1.0), (2, 0.6), (3, 0.22), (4, 0.34), (6, 0.12))), 0.008, 0.05)
+# « hop » : un bouchon, le drap qui claque trois fois, et deux notes contentes
+S['mini_chaine_pop'] = pose(1.15, [(0.0, env(glisse(150, 760, 0.075, (1, 0.35)) * decay(0.075, 0.05), 0.001, 0.02), 1.2), (0.0, env(filtre(bruit(0.05, 1820), 600, 7000) * decay(0.05, 0.008)), 0.8), (0.03, env(_neige(0.3, 1) * decay(0.3, 0.09), 0.002, 0.1), 0.35)]
+                                 + [(0.07 + 0.075 * k, env(filtre(bruit(0.09, 1821 + k), 180, 2300) * np.sin(np.pi * np.linspace(0, 1, int(0.09 * SR)) ** 0.5) ** 2, 0.004, 0.03), 0.75 - 0.17 * k) for k in range(3)]
+                                 + [(0.1, cloche(784, 0.9, 0.26), 0.42), (0.21, cloche(1174.7, 0.9, 0.3), 0.42)])
+# un numéro s'allume : une grosse touche de bakélite, l'ampoule, le transformateur
+S['mini_chaine_bouton'] = pose(0.55, [(0.0, _cran(90, 1.3, 0.8), 1.0), (0.045, _cran(91, 0.8, 1.25), 0.6), (0.05, env(ton(100, 0.45, 0.2, (1, 0.7, 0.6, 0.4, 0.3)), 0.01, 0.15), 0.2), (0.05, cloche(1568, 0.45, 0.12), 0.22)])
+# la molette : deux crans
+S['mini_chaine_clac'] = pose(0.3, [(0.0, _cran(92, 1.6, 0.55), 1.0), (0.0, _masse(60, 0.14, 150), 0.6), (0.085, _cran(93, 1.4, 0.65), 0.8), (0.09, env(ton(1210, 0.18, 0.05, (1, 0.4, 0.3)), 0.002, 0.05), 0.12)])
+# ce que passe chaque chaîne : la météo et son petit orgue ; la soupe qui bout, et une trompette bouchée ; le téléachat et sa caisse ; la course d'escargots, sonnée au ralenti ; l'avis de recherche ; la mire
+S['mini_chaine_image_0'] = pose(1.5, [(0.0, _hp(pose(1.4, [(x, _om(f, d), 0.4) for x, f, d in ((0.0, 523.3, 0.12), (0.13, 659.3, 0.12), (0.26, 784.0, 0.12), (0.39, 880.0, 0.12), (0.52, 784.0, 0.55))] + [(0.52, _om(f, 0.55), 0.2) for f in (329.6, 523.3)])), 0.75), (0.55, env(filtre(bruit(0.9, 1830), 420, 1500) * np.sin(np.pi * np.linspace(0, 1, int(0.9 * SR))) ** 2, 0.1, 0.3), 0.3)])
+S['mini_chaine_image_1'] = pose(1.5, [(0.02 + 0.105 * k + 0.03 * (k * 5 % 3), _goutte(230 + 47 * (k * 7 % 6), 0.1), 0.5) for k in range(13)] + [(0.0, env(filtre(bruit(1.4, 1831), 200, 900) * (0.7 + 0.3 * np.sin(2 * np.pi * 9 * t(1.4))), 0.1, 0.4), 0.12), (0.25, _hp(_wa(392, 0.32)), 0.5), (0.62, _hp(_wa(311.1, 0.6)), 0.5)])
+S['mini_chaine_image_2'] = pose(1.5, [(0.085 * k, lame(f, 0.7, 0.3), 0.42) for k, f in enumerate((523.3, 659.3, 784.0, 1046.5, 1318.5))] + [(0.62, _cran(94, 1.2, 0.9), 0.6), (0.68, cloche(2093, 0.8, 0.3) + 0.8 * cloche(2637, 0.8, 0.26), 0.32), (0.74, env(filtre(bruit(0.16, 1832), 500, 3500) * decay(0.16, 0.05)), 0.4)])
+def _lent(f, d, k): return _hp(env(sum(np.tanh(1.3 * np.sin(2 * np.pi * np.cumsum(f * h * (1 - 0.012 * k - 0.05 * (t(d) / d) ** 2 * k / 3)) / SR)) * a for h, a in ((1, 1.0), (2, 0.55), (3, 0.4), (4, 0.2))), 0.02, 0.06))
+S['mini_chaine_image_3'] = pose(1.55, [(x, _lent(f, d, k), 0.4) for k, (x, f, d) in enumerate(((0.0, 392.0, 0.12), (0.13, 523.3, 0.13), (0.28, 659.3, 0.16), (0.47, 784.0, 0.22), (0.73, 659.3, 0.7)))] + [(0.5, env(foule(0.7, 170, 150, ((350, 620, 1.0), (760, 1050, 0.6)), 1833, 14), 0.15, 0.4) * 0.12, 0.6)])
+S['mini_chaine_image_4'] = pose(1.6, [(0.0, _hp(orgue(220, 0.7) + 0.8 * orgue(261.6, 0.7) + 0.7 * orgue(329.6, 0.7)), 0.4), (0.7, _hp(orgue(207.7, 0.85) + 0.8 * orgue(246.9, 0.85) + 0.7 * orgue(329.6, 0.85, 5.5, 0.006)), 0.42), (0.0, env(filtre(bruit(1.5, 1834), 260, 900), 0.3, 0.6), 0.1)] + [(x, _bois(980), 0.25) for x in (0.05, 0.55, 1.05)])
+S['mini_chaine_image_5'] = pose(1.2, [(0.0, _hp(env(ton(1000, 1.1, None, (1, 0.05, 0.08)), 0.01, 0.04)), 0.4), (0.0, env(ton(100, 1.15, None, (1, 0.6, 0.5, 0.3)), 0.02, 0.05), 0.12)])
+# une chaise de plus sur la pile ; elle sort de la télé en ressort de matelas ; elle sautille sur ses quatre pieds
+S['mini_chaine_chaise'] = pose(0.55, [(0.0, _bois(395), 0.9), (0.0, _masse(61, 0.16, 170), 0.5), (0.07, _bois(520), 0.7), (0.12, _bois(445), 0.55), (0.2, _bois(560), 0.35), (0.25, _bois(480), 0.25), (0.02, env(filtre(np.sign(glisse(210, 260, 0.22, (1,))), 700, 2400) * np.linspace(1, 0.2, int(0.22 * SR)), 0.02, 0.08), 0.1)])
+_boing = lambda f, d: env(np.sin(2 * np.pi * np.cumsum(f * (1 + 0.42 * np.exp(-t(d) / 0.16) * np.sin(2 * np.pi * 15 * t(d))) * (1 + 0.5 * t(d))) / SR) + 0.4 * np.sin(4 * np.pi * np.cumsum(f * (1 + 0.42 * np.exp(-t(d) / 0.16) * np.sin(2 * np.pi * 15 * t(d))) * (1 + 0.5 * t(d))) / SR), 0.003, 0.2) * decay(d, d * 0.45)
+S['mini_chaine_chaise_sort'] = pose(1.0, [(0.0, env(_neige(0.26, 2) * decay(0.26, 0.07), 0.001, 0.08), 0.8), (0.0, _masse(62, 0.25, 130), 0.9), (0.03, _boing(196, 0.75), 0.55)] + [(0.05 + 0.09 * k, _bois(360 + 61 * (k * 3 % 5)), 0.55 - 0.06 * k) for k in range(6)])
+S['mini_chaine_sautille'] = pose(0.3, [(0.0, _bois(430), 0.9), (0.022, _bois(505), 0.6), (0.0, _masse(63, 0.1, 190), 0.5), (0.05, env(glisse(640, 980, 0.1, (1, 0.5, 0.3)), 0.01, 0.05), 0.16)])
+# l'ange tout nu se sauve : douze petits pieds sur un tapis
+S['mini_chaine_pieds'] = pose(1.35, [(sum(0.125 - 0.0035 * j for j in range(k)), env(filtre(bruit(0.05, 1840 + k), 500, 3400) * decay(0.05, 0.011)) + 0.8 * env(glisse(330 + 60 * (k % 2), 210, 0.05) * decay(0.05, 0.016), 0.001, 0.01), 0.85 - 0.05 * k) for k in range(12)])
+# il se moque : cinq « hou », dans un drap, par le haut-parleur de la télé
+S['mini_chaine_rire'] = env(echo(filtre(pose(1.15, [(x, env(gorge(d, [[0, f * 0.86], [0.35, f * 1.08], [1, f]], [[0, 340], [1, 360]], [[0, 820], [1, 900]], 1850 + k, 0.24, 0.03), 0.02, 0.05), 0.9) for k, (x, d, f) in enumerate(((0.0, 0.13, 392), (0.17, 0.13, 415), (0.34, 0.13, 440), (0.51, 0.13, 466), (0.68, 0.4, 554)))]), 260, 3600), 0.09, 3, 0.35)[:int(1.4 * SR)], 0.004, 0.25)
+# le jus : l'étincelle, le ronflement de la prise, et ça crépite
+S['mini_chaine_jus'] = pose(0.75, [(0.0, env(filtre(bruit(0.03, 1860), 1500, 10500) * decay(0.03, 0.006)), 0.7), (0.0, env(filtre(np.sign(np.sin(2 * np.pi * 100 * t(0.55) + 1.5 * np.sin(2 * np.pi * 13 * t(0.55)))) * (0.6 + 0.4 * bruit(0.55, 1861)), 380, 5200) * decay(0.55, 0.2), 0.001, 0.15), 1.0), (0.0, env(glisse(2600, 380, 0.16, (1, 0.6, 0.4)) * decay(0.16, 0.06)), 0.3)]
+                               + [(0.05 + 0.058 * k + 0.02 * (k * 5 % 3), env(filtre(bruit(0.02, 1862 + k), 2200, 10500) * decay(0.02, 0.003)), 0.8 - 0.06 * k) for k in range(10)])
+# une patte se pose dans la neige ; une patte se pose sur quelqu'un (l'écran monte d'un cran pour chaque patte de plus)
+S['mini_chaine_patte'] = pose(0.24, [(0.0, _verre(262, 0.2), 0.7), (0.0, env(filtre(bruit(0.05, 1880), 300, 2600) * decay(0.05, 0.014)), 0.6), (0.01, env(_neige(0.16, 3, 1800, 7000) * decay(0.16, 0.05), 0.002, 0.05), 0.22)])
+S['mini_chaine_touche'] = pose(0.5, [(0.0, _verre(440, 0.3), 0.8), (0.0, env(filtre(bruit(0.05, 1881), 300, 3200) * decay(0.05, 0.012)), 0.6), (0.02, lame(659.3, 0.45, 0.16), 0.5), (0.03, env(gorge(0.13, [[0, 420], [1, 640]], [[0, 360], [1, 420]], [[0, 900], [1, 1100]], 1882, 0.2, 0.02), 0.01, 0.04), 0.4)])
+# « Ici ! » : on toque deux fois au carreau, et le doigt couine
+S['mini_chaine_ici'] = pose(0.5, [(0.0, _verre(988, 0.2), 0.9), (0.11, _verre(988, 0.25), 1.0), (0.0, env(filtre(bruit(0.02, 1884), 1200, 6000) * decay(0.02, 0.004)), 0.5), (0.11, env(filtre(bruit(0.02, 1885), 1200, 6000) * decay(0.02, 0.004)), 0.5), (0.2, _coin(1180, 0.16), 0.14)])
+# quelque chose glisse derrière la neige : le souffle se creuse, et presque un mot
+S['mini_chaine_souffle'] = pose(0.75, [(0.0, env(sum(g * filtre(bruit(0.7, 1886 + k), lo, hi) * np.exp(-((t(0.7) - c_) / 0.12) ** 2) for k, (lo, hi, c_, g) in enumerate(((380, 760, 0.2, 1.0), (700, 1250, 0.34, 0.9), (1150, 2100, 0.46, 0.6), (420, 820, 0.52, 0.7)))), 0.04, 0.12), 0.9), (0.08, env(glisse(311, 262, 0.5, (1, 0.12)) * np.sin(np.pi * np.linspace(0, 1, int(0.5 * SR))) ** 2, 0.05, 0.1), 0.14)])
+# une main sort de l'écran : la neige gonfle, cinq doigts tâtent le verre par-dehors, et ça repart d'un coup
+S['mini_chaine_main'] = pose(2.85, [(0.0, env(_neige(2.55, 4, 700, 6500) * np.interp(t(2.55), [0, 0.9, 2.3, 2.55], [0.05, 0.8, 0.45, 0.0]), 0.05, 0.05), 0.3), (0.2, env(glisse(82, 124, 1.0, (1, 0.6, 0.4, 0.2)) * np.sin(np.pi * np.linspace(0, 1, SR)) ** 2, 0.1, 0.2), 0.45)]
+                                + [(1.02 + 0.06 * k + 0.012 * (k * 3 % 4), _verre(520 + 70 * (k * 2 % 5), 0.16), 0.45) for k in range(5)] + [(1.55 + 0.075 * k, _verre(560 + 60 * (k * 3 % 4), 0.16), 0.4) for k in range(4)] + [(0.95 + 0.05 * k, _brindille(80 + k, 0.8 + 0.09 * k), 0.22) for k in range(4)]
+                                + [(1.92, _coin(700, 0.24), 0.12), (2.38, env(filtre(bruit(0.2, 1890), 400, 5200) * np.linspace(0.2, 1, int(0.2 * SR)) ** 2, 0.02, 0.01), 0.55), (2.58, env(glisse(260, 620, 0.06, (1, 0.4)) * decay(0.06, 0.04), 0.001, 0.02), 0.9)])
+# on éteint : le gros bouton, l'image qui s'écrase, l'électricité qui reste dans le verre
+S['mini_chaine_eteint'] = pose(1.7, [(0.0, _cran(95, 1.6, 0.6), 1.0), (0.0, _masse(64, 0.3, 120), 0.9), (0.03, env(glisse(5200, 160, 0.42, (1, 0.35)) * decay(0.42, 0.16), 0.002, 0.08), 0.3), (0.06, env(filtre(bruit(1.2, 1891), 2400, 9500) * decay(1.2, 0.26), 0.01, 0.4), 0.28)]
+                                  + [(0.3 + 0.09 * k + 0.05 * (k * 5 % 4), env(filtre(bruit(0.012, 1892 + k), 2500, 10500) * decay(0.012, 0.002)), 0.45 - 0.03 * k) for k in range(12)])
+# la télé avale les meubles : tout est aspiré, le bois s'entrechoque de plus en plus haut, elle déglutit, et elle rote
+_asp = t(1.15); S['mini_chaine_avale'] = pose(2.5, [(0.0, env(sum(filtre(bruit(1.15, 1905 + k), lo, hi) * np.exp(-((_asp - c_) / 0.3) ** 2) for k, (lo, hi, c_) in enumerate(((120, 420, 0.3), (380, 1100, 0.6), (900, 2800, 0.85), (2200, 7000, 1.05)))), 0.05, 0.03), 0.8), (0.0, env(glisse(48, 330, 1.12, (1, 0.6, 0.4, 0.2)) * np.linspace(0.2, 1, int(1.12 * SR)), 0.05, 0.02), 0.4)]
+                                  + [(0.18 + 0.94 * (1 - (1 - k / 11) ** 1.4), _bois(300 + 58 * k), 0.4 + 0.02 * k) for k in range(12)]
+                                  + [(1.16, env(glisse(420, 95, 0.16, (1, 0.5, 0.2)) * decay(0.16, 0.09), 0.004, 0.04), 1.0), (1.36, env(glisse(300, 80, 0.14, (1, 0.5, 0.2)) * decay(0.14, 0.08), 0.004, 0.04), 0.7),
+                                     (1.72, env(gorge(0.6, [[0, 92], [0.4, 116], [1, 70]], [[0, 480], [0.5, 620], [1, 420]], [[0, 1050], [0.5, 1180], [1, 900]], 1910, 0.3, 0.12), 0.02, 0.14), 0.95)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient

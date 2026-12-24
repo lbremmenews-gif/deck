@@ -395,6 +395,27 @@
   };
   INFO.implant = { nom: 'L\'Implant', quoi: 'une puce à pattes tombe, s\'agrippe à la carte, ses fils verts poussent et son voyant clignote' };
 
+  // ---------- la chaise sortie de la télé (mini-jeu « La Chaîne Fantôme ») ----------
+  const WOOD = '#b57a3c', WOOD2 = '#8f5a2a';
+  const seat = (ctx, r) => {   // une chaise de cuisine, de face, le milieu en (0, 0)
+    [[-58, 44, -52, 112], [58, 44, 52, 112]].forEach(q => K.shape(ctx, r, [[q[0] - 9, q[1]], [q[0] + 9, q[1]], [q[2] + 8, q[3]], [q[2] - 8, q[3]]], WOOD2, 5));
+    [-1, 1].forEach(d => K.shape(ctx, r, [[d * 58 - 11, -142], [d * 58 + 11, -142], [d * 62 + 12, 24], [d * 62 - 12, 24]], WOOD, 6));
+    K.shape(ctx, r, [[-66, -132], [0, -146], [66, -132], [66, -98], [-66, -98]], WOOD, 6); [[-74, -54], [-32, -12]].forEach(q => K.shape(ctx, r, [[-58, q[0]], [58, q[0]], [59, q[1]], [-59, q[1]]], WOOD, 5)); K.blob(ctx, r, 0, -118, 11, 7, INK, 0);
+    K.shape(ctx, r, [[-78, 6], [78, 6], [98, 46], [-98, 46]], RED, 7); K.shape(ctx, r, [[-98, 46], [98, 46], [96, 64], [-96, 64]], WOOD, 6);
+    [-1, 1].forEach(d => K.shape(ctx, r, [[d * 84 - 12, 62], [d * 84 + 12, 62], [d * 88 + 10, 148], [d * 88 - 10, 148]], WOOD, 6)); K.shape(ctx, r, [[-82, 92], [82, 92], [83, 107], [-83, 107]], WOOD2, 5);
+  };
+  H.chaise = (ctx, f, r) => {
+    const y = [-120, 70, 270, 476, 456, 392, 372, 432, 462, 458, 458, 458][f], x = [286, 300, 312, 320, 320, 326, 334, 338, 338, 338, 338, 338][f], rot = [-1.5, -0.85, -0.25, 0.05, -0.04, 0.12, 0.2, 0.08, -0.03, 0.02, 0, 0][f];
+    const sx = [1, 1, 0.96, 1.2, 0.95, 0.97, 1, 1.08, 0.98, 1, 1, 1][f], sy = [1, 1, 1.08, 0.78, 1.08, 1.04, 1, 0.9, 1.03, 1, 1, 1][f];
+    if (f === 1 || f === 2) [-70, -20, 34, 82].forEach((d, i) => K.line(ctx, r, [[x + d, y - 190 - 20 * (i % 2)], [x + d, y - 330 - 40 * (i % 3)]], 5, INK, 0.3));
+    if (f === 3) { star(ctx, r, CX, CY + 10, 3.1, YELLOW); star(ctx, r, CX, CY + 10, 2.1, CREAM); } if (f === 4) star(ctx, r, CX, CY + 10, 2.4, YELLOW);
+    if (f >= 3) dust(ctx, r, CX, CB - 20, key(f, [[3, 1], [10, 2.1]]), key(f, [[3, 0.9], [7, 0.5], [11, 0]]));
+    // (dessinée à part : quand elle s'efface, on ne voit pas ses pieds à travers son siège)
+    const c2 = document.createElement('canvas'), t2 = c2.getContext('2d'); c2.width = 640; c2.height = 800; t2.lineJoin = 'round'; t2.translate(x, y); t2.rotate(rot); t2.scale(1.25 * sx, 1.25 * sy); seat(t2, r); fade(ctx, key(f, [[0, 1], [9, 1], [11, 0]]), () => ctx.drawImage(c2, 0, 0));
+    if (f >= 3 && f <= 10) fade(ctx, key(f, [[3, 1], [7, 0.9], [10, 0.1]]), () => { for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.08 + 0.105 * i), d = key(f, [[3, 120], [6, 245], [10, 300]]) * (0.8 + 0.06 * (i * 5 % 7)), fall = 7 * (f - 3) * (f - 3); at(ctx, CX + Math.cos(a) * d, CY + 60 + Math.sin(a) * d * 0.9 + fall, a + f * (0.5 + 0.1 * i), 1, () => K.shape(ctx, r, [[-22, -5], [18, -6], [26, 1], [-20, 6]], i % 3 ? WOOD : WOOD2, 4)); } });
+  };
+  INFO.chaise = { nom: 'La Chaise', quoi: 'une chaise de cuisine tombe d\'en haut en tournant, s\'écrase sur la carte, rebondit et se repose dessus' };
+
   // ---------- L'Assaut général : tous les héros debout ont marqué le même ange ; quatre traits à leurs couleurs claquent ensemble ----------
   const TEAM = [RED, GREEN, '#d49a16', BLUE];   // Rat, Crapaud, Hibou, Serpent (les couleurs des tracés sur le chemin)
   H.assaut = (ctx, f, r) => {

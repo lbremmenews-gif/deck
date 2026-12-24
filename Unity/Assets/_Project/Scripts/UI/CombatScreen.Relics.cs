@@ -110,7 +110,7 @@ namespace Deck.UI
 
         /// <summary>
         /// À droite de la barre du haut, avant la carte : mes trois poches de fioles à place fixe (x 1486 à 1654, les crochets du combat),
-        /// puis, vers la gauche, mes reliques, le jeton « Pari tenu » et le carnet. Rend le bord gauche occupé.
+        /// puis, vers la gauche, mes reliques, le jeton « Pari tenu », les chaises de la télé et le carnet. Rend le bord gauche occupé.
         /// </summary>
         private float DrawMyRelics(PlayerView v)
         {
@@ -121,7 +121,7 @@ namespace Deck.UI
             sb.Append(wager ? "pari|" : "|");
             if (me != null) foreach (F.RelicV r in me.relics) sb.Append(r.id).Append(',');
             sb.Append(FioleSig(v));
-            sb.Append('|').Append(f.clues).Append(f.fiches.Count);
+            sb.Append('|').Append(f.clues).Append(f.fiches.Count).Append('|').Append(f.chairs);
             string sig = sb.ToString();
             if (sig == _myRelicsSig && _myRelics != null) return _myRelicsLeft;
             _myRelicsSig = sig;
@@ -148,6 +148,16 @@ namespace Deck.UI
                     F.KeywordV k = F.FlowGlossary.Get("pari");
                     return new List<F.KeywordV> { k ?? new F.KeywordV { id = "", name = "Pari tenu", text = "La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.", classId = "" } };
                 }, false);
+            }
+            if (f.chairs > 0)
+            {
+                // « La Chaîne Fantôme » : les chaises de la télé suivent encore la table
+                x -= 58f;
+                RectTransform seat = UiKit.Rect("Chaises", _myRelics); Place(seat, x + 29f, 32f, 44f, 50f);
+                Local(Img(seat, "mini_chaine_chaise", "Chaise").rectTransform, -2f, 0f, 35f, 49f);
+                Image pill = Img(seat, "pastille_compte", "Combats"); pill.color = TopGold; Local(pill.rectTransform, 16, 18, 26, 26);
+                TextMeshProUGUI n = Txt(pill.transform, f.chairs.ToString(), 14, UiKit.Ink, true); n.margin = Vector4.zero; UiKit.Stretch(n.rectTransform);
+                TipOnText(seat, "Les chaises de la télé", "Au début d'un combat, une chaise tombe sur chaque ange : " + f.chairHit + " dégâts." + (f.chairs > 1 ? " Encore " + f.chairs + " combats." : " Encore un combat."));
             }
             x = CarnetIcon(_myRelics, f, x);
             _myRelicsLeft = x;
