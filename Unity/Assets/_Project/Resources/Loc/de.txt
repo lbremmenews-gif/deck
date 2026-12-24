@@ -5928,6 +5928,31 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	DEINE KRÄFTE AUF DER KARTE
+vers le nord, au départ	nach Norden, beim nächsten Zug
+vers l'est, au départ	nach Osten, beim nächsten Zug
+vers le sud, au départ	nach Süden, beim nächsten Zug
+vers l'ouest, au départ	nach Westen, beim nächsten Zug
+Cases sombres : toi seul les vois	Dunkle Felder: Nur du siehst sie
+{0} carte de base sort de ton deck	{0} Grundkarte verlässt dein Deck
+{0} cartes de base sortent de ton deck	{0} Grundkarten verlassen dein Deck
+carte de base sort	Grundkarte verlässt
+cartes de base sortent	Grundkarten verlassen
+bord de la carte	Kartenrand
+Ta direction	Deine Richtung
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Klicke auf ein Schild oder ein Nachbarfeld auf der Karte. Du kannst wechseln, bis alle geantwortet haben.
+Tribunal à la fin de l'étage	Tribunal am Ende des Stockwerks
+Tribunal à l'étage {0}	Tribunal im Stockwerk {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Hinter der Tür ein Tribunal, dann das nächste Stockwerk. Je weiter der Tisch läuft, desto stärker werden die Engel, und Melchisedek auch.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Nur du siehst die Felder ringsum: Sag es dem Tisch. Bei Gleichstand entscheidest du.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Nur der Anführer sieht die Felder ringsum. Die Mehrheit gewinnt.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Nur du siehst diese Zahl. Sag die Wahrheit, oder etwas anderes.
+coche : ses cases s'allument	anhaken: die Felder leuchten auf
+coche : ses cases s'allument  ·  + {0} plus anciennes	anhaken: die Felder leuchten auf  ·  + {0} ältere
+coche : ses cases s'allument  ·  + {0} plus ancienne	anhaken: die Felder leuchten auf  ·  + {0} ältere
+Un souvenir rare, tout de suite.	Ein seltenes Andenken, sofort.
+Une relique, pour toute la partie.	Ein Relikt, für das ganze Spiel.
+en prison	im Gefängnis
 Des événements se jouent en mini-jeux.	Manche Ereignisse sind jetzt Minispiele.
 À l'essai : la prison de Guantanamen.	Auf Probe: das Gefängnis von Guantanamen.
 Le jeu se lit en sept langues.	Das Spiel gibt es in sieben Sprachen.
@@ -6183,7 +6208,7 @@ Elle change de case.	Sie wechselt das Feld.
 LA TABLE VOULAIT	DER TISCH WOLLTE
 ELLE EST PARTIE	ER GING
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  Kugel und Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  die Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  die Tür geht mit einem Klick  ·  die anderen zielen auf ein Nachbarfeld
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  wohin geht der Tisch beim nächsten Zug?
 vers {0} au prochain départ	Richtung {0} beim nächsten Zug
 C'est décidé : la table ira vers {0}.	Es ist entschieden: Der Tisch geht Richtung {0}.

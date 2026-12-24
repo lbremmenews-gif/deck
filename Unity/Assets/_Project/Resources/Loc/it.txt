@@ -5884,6 +5884,31 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	I TUOI POTERI SULLA MAPPA
+vers le nord, au départ	a nord, alla partenza
+vers l'est, au départ	a est, alla partenza
+vers le sud, au départ	a sud, alla partenza
+vers l'ouest, au départ	a ovest, alla partenza
+Cases sombres : toi seul les vois	Caselle scure: le vedi solo tu
+{0} carte de base sort de ton deck	{0} carta base esce dal tuo mazzo
+{0} cartes de base sortent de ton deck	{0} carte base escono dal tuo mazzo
+carte de base sort	carta base esce
+cartes de base sortent	carte base escono
+bord de la carte	bordo della mappa
+Ta direction	La tua direzione
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Clicca un cartello, o una casella vicina sulla mappa. Puoi cambiare finché non hanno risposto tutti.
+Tribunal à la fin de l'étage	Tribunale alla fine del piano
+Tribunal à l'étage {0}	Tribunale al piano {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Dietro la Porta, un tribunale, poi il piano successivo. Più il tavolo cammina, più gli angeli sono forti, e anche Melchisedec.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Solo tu vedi le caselle intorno: dillo al tavolo. In parità, decidi tu.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Solo il Capo vede le caselle intorno. Vince la maggioranza.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Solo tu vedi questa cifra. Di' la verità, o altro.
+coche : ses cases s'allument	spunta: le sue caselle si illuminano
+coche : ses cases s'allument  ·  + {0} plus anciennes	spunta: le sue caselle si illuminano  ·  + {0} più vecchie
+coche : ses cases s'allument  ·  + {0} plus ancienne	spunta: le sue caselle si illuminano  ·  + {0} più vecchia
+Un souvenir rare, tout de suite.	Un ricordo raro, subito.
+Une relique, pour toute la partie.	Una reliquia, per tutta la partita.
+en prison	in prigione
 Des événements se jouent en mini-jeux.	Alcuni eventi si giocano come minigiochi.
 À l'essai : la prison de Guantanamen.	In prova: la prigione di Guantanamen.
 Le jeu se lit en sept langues.	Il gioco si legge in sette lingue.

@@ -538,3 +538,4 @@ La bande saute
 Le noir
 Réponse
 Écran sombre
+Petite case {0},{1}

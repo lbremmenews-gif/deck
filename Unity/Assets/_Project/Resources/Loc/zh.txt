@@ -5876,6 +5876,31 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	你在地图上的能力
+vers le nord, au départ	下次出发时往北
+vers l'est, au départ	下次出发时往东
+vers le sud, au départ	下次出发时往南
+vers l'ouest, au départ	下次出发时往西
+Cases sombres : toi seul les vois	暗色格子：只有你看得见
+{0} carte de base sort de ton deck	{0}张基础牌离开你的牌组
+{0} cartes de base sortent de ton deck	{0}张基础牌离开你的牌组
+carte de base sort	张基础牌离开
+cartes de base sortent	张基础牌离开
+bord de la carte	地图边缘
+Ta direction	你的方向
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	点击路牌，或地图上相邻的格子。在所有人回答之前都可以改。
+Tribunal à la fin de l'étage	本层结束时审判
+Tribunal à l'étage {0}	第{0}层审判
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	门后是审判，然后是下一层。全桌走得越久，天使就越强，麦基洗德也一样。
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	只有你能看到周围的格子：告诉大家。平票时由你决定。
+Seul le Chef voit les cases autour. La majorité l'emporte.	只有首领能看到周围的格子。少数服从多数。
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	只有你能看到这个数字。说真话，或者说点别的。
+coche : ses cases s'allument	勾选：它的格子会亮起
+coche : ses cases s'allument  ·  + {0} plus anciennes	勾选：它的格子会亮起  ·  + {0}条更早的
+coche : ses cases s'allument  ·  + {0} plus ancienne	勾选：它的格子会亮起  ·  + {0}条更早的
+Un souvenir rare, tout de suite.	立刻获得一个稀有纪念品。
+Une relique, pour toute la partie.	一件遗物，整局有效。
+en prison	在监狱里
 Des événements se jouent en mini-jeux.	部分事件变成了小游戏。
 À l'essai : la prison de Guantanamen.	试行：关塔那阿门监狱。
 Le jeu se lit en sept langues.	游戏现有七种语言。
@@ -6131,7 +6156,7 @@ Elle change de case.	它换到另一格。
 LA TABLE VOULAIT	全桌想去
 ELLE EST PARTIE	实际去了
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  水晶球和门只需点击  ·  其他瞄准相邻格子
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  门只需点击  ·  其他瞄准相邻格子
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	你在地图上的能力  ·  门：点一下就走  ·  其他的要选一个相邻格子
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  下次移动时全桌去哪里？
 vers {0} au prochain départ	下次出发往{0}
 C'est décidé : la table ira vers {0}.	就这么定了：全桌会往{0}走。

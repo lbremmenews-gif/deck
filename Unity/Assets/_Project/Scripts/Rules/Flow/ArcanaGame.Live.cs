@@ -266,13 +266,17 @@ namespace Deck.Rules.Flow
             {
                 lines.Add("La voix raccroche, un peu vexée. Chacun améliore " + LiveK.CassetteUpgrades + " cartes.");
                 tiles.Add(PictureTile("mini_cassette_bande", "La cassette", good, "La voix raccroche, un peu vexée."));
+                var all = new List<DeckChangeV>();
                 for (int i = 0; i < N; i++)
                 {
                     var changes = new List<DeckChangeV>(); UpgradeSome(i, LiveK.CassetteUpgrades, changes);
                     foreach (DeckChangeV c in changes) lines.Add(ChangeLine(c));
+                    all.AddRange(changes);
                     if (changes.Count == 0) continue;
                     tiles.Add(new TileV { kind = "carte", id = changes[0].card.id, player = i, tag = NameOf(i), big = changes[0].card.name, text = changes.Count > 1 ? "Améliorée, avec une autre carte." : "Elle est améliorée." });
                 }
+                // les vraies cartes, avant et après, se lisent ensuite dans leur propre message (ArcanaGame.Changes.cs)
+                if (all.Count > 0) Publish(new UpNotice { Notice = new NoticeV { title = "La Cassette Maudite", sub = "Voici les cartes améliorées.", changes = all } });
                 return;
             }
             if (r.Level == 1)
