@@ -240,6 +240,7 @@ namespace Deck.Rules.Flow
             Grid = new GrandMap(Rng, k, _gThemes[Math.Min(floor, _gThemes.Count - 1)]) { Floor = floor, StepsBefore = stepsBefore, BossBonusHp = bossBonus, Elections = elections, TribunalDone = true };
             // nouvel étage : on réélit tout de suite, sauf un Chef à vie (la place achetée à Napoléon, ArcanaGame.Suite.cs)
             if (chief >= 0) { Grid.Appoint(chief); if (chief != ChiefForLife) Grid.Since = k.Mandate; }
+            OpenPrison();   // un nouvel étage : le prisonnier est libre (ArcanaGame.Prison.cs)
             CloseConclaves();   // un Chef à vie : pas de Conclave à cet étage non plus
             _gNightSaid = false; _gStage = 0;
             _strokes.Clear();
@@ -548,6 +549,9 @@ namespace Deck.Rules.Flow
                     // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
                     else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
                     { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
+                    else if (PrisonDue && Rng.Next(PrisonOdds) == 0) StartPrison();   // la prison de Guantanamen, une fois par partie (ArcanaGame.Prison.cs)
+                    // un événement en mini-jeu : toute la table joue en même temps (ArcanaGame.Live.cs)
+                    else if (StartLiveMaybe()) { }
                     else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
                     else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.",
@@ -562,6 +566,7 @@ namespace Deck.Rules.Flow
                 case CaseKind.Hotel: StartHotel(false); break;
                 case CaseKind.Foire: StartFair(); break;          // la Fête foraine du Diable (ArcanaGame.Fair.cs)
                 case CaseKind.Conclave: StartConclave(); break;   // on revote pour le Chef de l'étage (ArcanaGame.Chief.cs)
+                case CaseKind.Cle: TakeCle(); break;   // la clé de la prison (ArcanaGame.Prison.cs)
                 case CaseKind.Sacre:
                     {
                         var opts = new List<string>();
@@ -701,6 +706,7 @@ namespace Deck.Rules.Flow
         private void GridFinal()
         {
             _gInFinal = true;
+            OpenPrison();   // devant Melchisédech, tout le monde se bat (ArcanaGame.Prison.cs)
             ChapterOrder = Opt.Chapters.Count - 1;
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[ChapterOrder] + 1 : 0;
             // les pas sont déjà comptés par Run.Steps (courbe du fil combat) : ici, seulement les Autels et la Nuit
@@ -788,6 +794,7 @@ namespace Deck.Rules.Flow
                         if (!StartTreasure()) GridResume();
                     }
                     break;
+                case PrisonPlace: CloseCell(win); break;
                 case "peage":
                     if (win == TollPay)
                     {
@@ -891,7 +898,7 @@ namespace Deck.Rules.Flow
         private bool RevealSpent => _gRevealHost == Run.Possessions || (_gRevealHost >= 0 && Grid != null && Grid.Floor <= _gRevealFloor);
         private int _gRevealer = -1;
 
-        private bool RevealCan(int p) => GridOn && Grid != null && Grid.Floor >= RevealFirstFloor && p == Run.Possessed && !RevealSpent && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null;
+        private bool RevealCan(int p) => GridOn && Grid != null && Grid.Floor >= RevealFirstFloor && p == Run.Possessed && !RevealSpent && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null && !Run.Party[p].InPrison;
 
         private bool GridReveal(int p)
         {
@@ -901,6 +908,7 @@ namespace Deck.Rules.Flow
             _gRevealHost = Run.Possessions; _gRevealFloor = Grid.Floor; _gRevealFight = true; _gRevealer = p;
             // les blessures du combat interrompu restent
             for (int i = 0; i < N && i < old.Heroes.Count; i++) Run.Party[i].Hp = Math.Max(1, old.Heroes[i].Hp);
+            OpenPrison();   // il se révèle : la porte de la cellule saute avec le reste (ArcanaGame.Prison.cs)
             GridSteps();
             // le duel : il garde son deck, ses reliques, ses fioles ; la table joue d'abord
             Final = false;
@@ -1377,6 +1385,7 @@ namespace Deck.Rules.Flow
                             bool low = me != null && me.hp * 2 < me.maxHp;
                             return FlowIntent.Of(p, IntentKind.PlaceVote, low ? 0 : rng.Next(2));
                         }
+                        if (g.placeId == ArcanaGame.PrisonPlace) return FlowIntent.Of(p, IntentKind.PlaceVote, ArcanaGame.PrisonVote(v, rng));
                         if (g.placeId == "bras")
                         {
                             if (v.possessed) return FlowIntent.Of(p, IntentKind.PlaceVote, (p + 1) % v.playerCount);
@@ -1457,8 +1466,11 @@ namespace Deck.Rules.Flow
             // un Chef pris à mentir : un Conclave tout proche, pour le faire tomber
             GridCaseV conc = g.chief >= 0 && g.chief != v.player && Liar(g, g.chief)
                 ? g.cases.Where(c => c.kind == (int)CaseKind.Conclave && !c.done && Dist(g.x, g.y, c.x, c.y) <= 3).OrderBy(c => Dist(g.x, g.y, c.x, c.y)).FirstOrDefault() : null;
+            // un ami en prison : la clé, si elle n'est pas trop loin
+            GridCaseV cle = g.cases.FirstOrDefault(c => c.kind == (int)CaseKind.Cle && !c.done && Dist(g.x, g.y, c.x, c.y) <= ArcanaGame.BotsCleDist);
             if (seenDoor != null) { tx = seenDoor.x; ty = seenDoor.y; }
             else if (conc != null) { tx = conc.x; ty = conc.y; }
+            else if (cle != null) { tx = cle.x; ty = cle.y; }
             else if (g.questX >= 0 && !g.questDone && hurt && (g.night > 0 ? g.steps + Dist(g.x, g.y, g.questX, g.questY) < g.night : Dist(g.x, g.y, g.questX, g.questY) <= 6)) { tx = g.questX; ty = g.questY; }
             else
             {

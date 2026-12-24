@@ -153,7 +153,8 @@ namespace Deck.UI
             flavour.fontStyle = FontStyles.Italic;
             flavour.enableAutoSizing = true; flavour.fontSizeMin = 15; flavour.fontSizeMax = 21;
             Place(flavour.rectTransform, 960, 188, 1400, 30);
-            PvBox("phrase", 260, 173, 1400, 30);
+            float said = Mathf.Min(1400f, flavour.GetPreferredValues(flavour.text, 4000f, 30f).x + 8f);   // le texte, pas la boîte où il se centre
+            PvBox("phrase", 960f - said * 0.5f, 173, said, 30);
 
             // ------------------------------------------------------------------ la feuille
             List<PvCol> cols = PvColumns(rep);

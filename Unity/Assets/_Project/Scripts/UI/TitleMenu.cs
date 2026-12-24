@@ -731,7 +731,7 @@ namespace Deck.UI
             if (_okTab.sprite == null) _okTab.color = UiKit.Green;
             _okTab.color = _picked ? Color.white : new Color(0.55f, 0.55f, 0.55f, 1f);
             Clickable(_okTab, Validate);
-            TextMeshProUGUI ready = Txt(_page, _tableSeats != null && MeReady ? "prêt ✓" : "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
+            TextMeshProUGUI ready = Txt(_page, "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
             Place(ready.rectTransform, 1846, 876, 120, 30);
             // sur une étiquette de papier : écrit à même le fond de couleur, il se perdait
             Image strip = Img(_page, null, "Étiquette"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);

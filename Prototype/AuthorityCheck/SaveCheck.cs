@@ -63,8 +63,43 @@ namespace Deck.AuthorityCheck
                 if (auth.Over) finished++;
                 Console.WriteLine("partie " + g + (full ? " (longue)" : " (courte)") + " : " + auth.Journal.Count + " gestes, " + (auth.Over ? "finie" : "pas finie") + ", phase " + auth.Game.Phase);
             }
+            if (grand && !Live(Views)) return 1;
             Console.WriteLine("OK : " + games + " parties, " + finished + " finies, " + resumes + " sauvegardes relues à l'identique. Plus longue : " + maxSteps + " gestes, sauvegarde la plus lourde " + (maxBytes / 1024) + " Ko.");
             return 0;
+        }
+
+        /// Un événement en mini-jeu joué en temps réel par l'hôte : la sauvegarde écrite après lui se relit à l'identique, et celle qu'on écrit
+        /// en plein jeu reprend le mini-jeu depuis le début.
+        private static bool Live(Func<ArcanaAuthority, string> views)
+        {
+            int seen = 0;
+            for (int g = 0; g < 12 && seen < 3; g++)
+            {
+                var auth = ArcanaAuthority.NewGame((ulong)(g * 31 + 5), new[] { "rat", "crapaud", "hibou", "serpent" }, null, true);
+                auth.LiveRealTime = true; auth.Start();
+                for (int step = 0; step < 60000 && !auth.Over && auth.Game.LiveNow == null; step++) auth.BotStep(step % 4);
+                if (auth.Game.LiveNow == null) continue;
+                seen++;
+                int before = auth.Journal.Count, sent = 0; float t = 0f;
+                var bots = new[] { 0, 1, 2, 3 };
+                while (auth.Game.LiveNow != null && t < 90f)
+                {
+                    auth.LiveTick(1f / 60f, bots, out bool send); t += 1f / 60f; if (send) sent++;
+                    if (t > 6f && t < 6.02f)
+                    {
+                        var mid = ArcanaAuthority.Resume(GameJournal.Read(auth.SaveText("essai"), out _), "essai", out string e1);
+                        if (mid == null || mid.Game.LiveNow == null || mid.Game.LiveNow.T > 0f) { Fail("mini-jeu en cours mal repris : " + e1); return false; }
+                    }
+                }
+                if (auth.Journal.Count != before + 1) { Fail("le mini-jeu a écrit " + (auth.Journal.Count - before) + " gestes au lieu d'un"); return false; }
+                for (int step = 0; step < 40; step++) auth.BotStep(step % 4);
+                auth.LiveRealTime = false;
+                var back = ArcanaAuthority.Resume(GameJournal.Read(auth.SaveText("essai"), out _), "essai", out string err);
+                if (back == null || views(back) != views(auth)) { Fail("après un mini-jeu : " + (err ?? "vues différentes")); return false; }
+                Console.WriteLine("mini-jeu " + auth.Game.LivePlayed[0].Key + " en temps réel : " + t.ToString("0") + " s, " + sent + " images envoyées, sauvegarde relue");
+            }
+            if (seen == 0) { Fail("aucun mini-jeu rencontré en 12 parties"); return false; }
+            return true;
         }
 
         /// « sauvegarde-ecrire dossier » puis « sauvegarde-lire dossier » : écrire dans un programme, relire dans un autre

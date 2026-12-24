@@ -114,7 +114,7 @@ namespace Deck.UI
             if (f != null && f.combat != null)
                 foreach (F.HeroV h in f.combat.heroes)
                 {
-                    if (_unitsById.TryGetValue(h.id, out UnitW su) && su.root != null) { ShownMark(su, h); JailMark(su, h, f); OpenMark(su, h, su.mine); }
+                    if (_unitsById.TryGetValue(h.id, out UnitW su) && su.root != null) { ShownMark(su, h); JailMark(su, h, f); CellMark(su, h); OpenMark(su, h, su.mine); }
                     if (!h.hasFamiliar || h.familiar == null || string.IsNullOrEmpty(h.familiar.id) || !_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
                     seen.Add(h.id);
                     if (!_familiars.TryGetValue(h.id, out FamW fw) || fw.root == null || fw.id != h.familiar.id || fw.leaving || fw.going)

@@ -64,15 +64,17 @@ namespace Deck.UI
             return cage;
         }
 
-        /// <summary>Le bandeau au-dessus de ma main quand je suis enfermé (cage négatif : pas de bandeau).</summary>
-        private void JailBanner(int cage)
+        private static string JailWords(int cage)
+            => "Tu es enfermé. " + (cage > 0 ? "Si tes alliés blessent la Main de " + cage + ", tu pourras jouer ce tour-ci." : "Tes alliés peuvent te libérer en blessant la Main.");
+
+        /// <summary>Le bandeau au-dessus de ma main quand je suis enfermé, par la Main ou en prison (null : pas de bandeau).</summary>
+        private void JailBanner(string s)
         {
             DestroyChildren(_hud, "Bandeau enfermé");
-            if (cage < 0) return;
+            if (s == null) return;
             Image bg = Img(_hud, "__aucun", "Bandeau enfermé"); bg.sprite = null; bg.color = UiKit.Cream; bg.raycastTarget = false;
             Place(bg.rectTransform, 960, 884, 640, 36);
             UiKit.InkOutline(bg.gameObject, 2f);
-            string s = "Tu es enfermé. " + (cage > 0 ? "Si tes alliés blessent la Main de " + cage + ", tu pourras jouer ce tour-ci." : "Tes alliés peuvent te libérer en blessant la Main.");
             TextMeshProUGUI t = Txt(bg.rectTransform, s, 17, UiKit.Red, true, TextAlignmentOptions.Center);
             UiKit.Stretch(t.rectTransform);
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;

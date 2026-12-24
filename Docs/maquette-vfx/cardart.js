@@ -39,9 +39,19 @@
   }
 
   // ---------- les quatre héros, en petit, articulés ----------
+  // le pyjama du prisonnier (« La prison de Guantanamen », 24 décembre) : un corps rayé, un membre rayé (o.raye sur le Rat, le Crapaud, le Hibou)
+  function raye(ctx, r, pts, lw, y0, y1) {
+    K.shape(ctx, r, pts, CREAM, 0); ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+    for (let yy = y0; yy < y1; yy += 12) K.line(ctx, r, [[-70, yy], [0, yy + 3], [70, yy]], 5.5, INK, 0.4);
+    ctx.restore(); K.shape(ctx, r, pts, null, lw);
+  }
+  function rayeLimb(ctx, r, p, w) {
+    limb(ctx, r, p, w, CREAM); const a = p[0], b = p[p.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(L / 9)), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    for (let i = 1; i < n; i++) { const cx = a[0] + (b[0] - a[0]) * i / n, cy = a[1] + (b[1] - a[1]) * i / n; K.line(ctx, r, [[cx - uy * w * 0.5, cy + ux * w * 0.5], [cx + uy * w * 0.5, cy - ux * w * 0.5]], 3.6, INK, 0.1); }
+  }
   function arm(ctx, r, x, y, ang, len, col, hand, hold) {
     const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
-    limb(ctx, r, [[x, y], [ex, ey]], 7, col); K.blob(ctx, r, ex, ey, 5.5, 5.5, hand, 2.5);
+    if (col === 'raye') rayeLimb(ctx, r, [[x, y], [ex, ey]], 9); else limb(ctx, r, [[x, y], [ex, ey]], 7, col); K.blob(ctx, r, ex, ey, 5.5, 5.5, hand, 2.5);
     if (hold) at(ctx, ex, ey, ang, 1, () => hold(ctx, r));
   }
   // Le Rat : museau à droite. o : lean, head, step, legL, legR, armR, armL, hold, holdL, mad
@@ -51,10 +61,12 @@
       K.line(ctx, r, [[-16, -24], [-38, -12], [-54, -26], [-46, -42]], 5, INK, 0.5); K.line(ctx, r, [[-16, -24], [-38, -12], [-54, -26], [-46, -42]], 2, FLESH, 0.5);
       const st = o.step || 0;
       // o.legL / o.legR : où se pose le pied (la jambe tendue d'un croche-patte, d'un coup de pied) : le Rat n'a jamais que deux jambes
-      limb(ctx, r, [[-8, -34], o.legL || [-10 - 12 * st, -3]], 7, RED); limb(ctx, r, [[8, -34], o.legR || [10 + 16 * st, -3]], 7, BLUE);
-      if (o.armL !== undefined) arm(ctx, r, -8, -70, o.armL, 30, YELLOW, FLESH, o.holdL);
-      K.shape(ctx, r, [[-20, -78], [0, -82], [0, -30], [-18, -32]], BLUE, 4); K.shape(ctx, r, [[0, -82], [20, -78], [18, -32], [0, -30]], RED, 4);
-      [-70, -56, -42].forEach(yy => dot(ctx, r, 0, yy, 2.5, YELLOW));
+      if (o.raye) [[[-8, -34], o.legL || [-10 - 12 * st, -3]], [[8, -34], o.legR || [10 + 16 * st, -3]]].forEach(p => rayeLimb(ctx, r, p, 9));
+      else { limb(ctx, r, [[-8, -34], o.legL || [-10 - 12 * st, -3]], 7, RED); limb(ctx, r, [[8, -34], o.legR || [10 + 16 * st, -3]], 7, BLUE); }
+      if (o.armL !== undefined) arm(ctx, r, -8, -70, o.armL, 30, o.raye ? 'raye' : YELLOW, FLESH, o.holdL);
+      if (o.raye) raye(ctx, r, [[-20, -78], [0, -82], [20, -78], [18, -31], [0, -30], [-18, -32]], 4, -74, -30);
+      else { K.shape(ctx, r, [[-20, -78], [0, -82], [0, -30], [-18, -32]], BLUE, 4); K.shape(ctx, r, [[0, -82], [20, -78], [18, -32], [0, -30]], RED, 4);
+        [-70, -56, -42].forEach(yy => dot(ctx, r, 0, yy, 2.5, YELLOW)); }
       at(ctx, 4, -90, o.head || 0, 1, () => {
         K.blob(ctx, r, -14, -16, 11, 11, FLESH, 3.5);
         K.shape(ctx, r, [[-22, -8], [-12, -26], [10, -22], [44, 2], [8, 12], [-16, 8]], FLESH, 4);
@@ -65,7 +77,7 @@
         K.shape(ctx, r, [[-18, -14], [-40, -44], [-58, -38], [-30, -30], [-4, -26]], RED, 4); K.blob(ctx, r, -60, -39, 5, 5, YELLOW, 2.5);
         K.shape(ctx, r, [[-4, -26], [4, -52], [24, -62], [18, -40], [14, -20]], BLUE, 4); K.blob(ctx, r, 27, -65, 5, 5, YELLOW, 2.5);
       });
-      arm(ctx, r, 8, -70, o.armR === undefined ? 0.5 : o.armR, 32, YELLOW, FLESH, o.hold);
+      arm(ctx, r, 8, -70, o.armR === undefined ? 0.5 : o.armR, 32, o.raye ? 'raye' : YELLOW, FLESH, o.hold);
     });
   }
   // Le Crapaud : o : lean, mouth (ouverte), tongue ([x, y] du bout), armR, hold, crown (inclinaison), squash, back (vu de dos, en boule)
@@ -77,8 +89,11 @@
       K.blob(ctx, r, 0, -44 + 10 * q, 50 + 8 * q, 40 - 9 * q, GREEN, 5);
       if (o.back) { for (let i = 0; i < 7; i++) K.blob(ctx, r, -30 + (i % 4) * 20 + (i > 3 ? 10 : 0), -58 + (i > 3 ? 22 : 0), 6 + (i % 3), 5 + (i % 2) * 2, null, 2.5); }
       else {
-        K.blob(ctx, r, 6, -30 + 8 * q, 30, 23 - 6 * q, FLESH, 3);
-        K.shape(ctx, r, [[-28, -52 + 8 * q], [40, -54 + 8 * q], [36, -44 + 8 * q], [-24, -42 + 8 * q]], RED, 3); [-12, 4, 20].forEach(xx => dot(ctx, r, xx, -48 + 8 * q, 2.5, YELLOW));
+        if (o.raye) raye(ctx, r, [[-47, -46], [-30, -40], [0, -38], [30, -40], [47, -46], [49, -30], [34, -9], [0, -4], [-34, -9], [-49, -30]], 4, -40, 0);
+        else {
+          K.blob(ctx, r, 6, -30 + 8 * q, 30, 23 - 6 * q, FLESH, 3);
+          K.shape(ctx, r, [[-28, -52 + 8 * q], [40, -54 + 8 * q], [36, -44 + 8 * q], [-24, -42 + 8 * q]], RED, 3); [-12, 4, 20].forEach(xx => dot(ctx, r, xx, -48 + 8 * q, 2.5, YELLOW));
+        }
       }
       const ey = -84 + 14 * q;
       if (!o.back) {
@@ -88,7 +103,7 @@
         else K.line(ctx, r, [[-28, -62 + 10 * q], [4, -56 + 10 * q], [44, -64 + 10 * q]], 3, INK, 0.4);
       }
       at(ctx, 0, o.back ? -84 : ey - 14, o.crown || 0, 1, () => { K.shape(ctx, r, [[-22, 0], [-26, -24], [-12, -10], [0, -30], [12, -10], [26, -24], [22, 0]], YELLOW, 4); dot(ctx, r, 0, -8, 3, RED); });
-      if (o.armR !== undefined) arm(ctx, r, 36, -44 + 8 * q, o.armR, 30, GREEN, GREEN, o.hold);
+      if (o.armR !== undefined) arm(ctx, r, 36, -44 + 8 * q, o.armR, 30, o.raye ? 'raye' : GREEN, GREEN, o.hold);
     });
   }
   // Le Hibou : o : lean, wingL, wingR (angle, 0 = repliée le long du corps), staff, shut (yeux fermés), mad, peck
@@ -98,8 +113,9 @@
       [[-12, 0], [12, 0]].forEach(f => tri(ctx, r, [f[0] - 8, 0], [f[0], -10], [f[0] + 8, 0], YELLOW, 3));
       if (o.staff) { K.line(ctx, r, [[46, 0], [46, -150]], 5, INK, 0.3); K.line(ctx, r, [[46, 0], [46, -150]], 2, YELLOW, 0.3); K.line(ctx, r, [[34, -134], [58, -134]], 5, INK, 0.2); K.line(ctx, r, [[34, -134], [58, -134]], 2, YELLOW, 0.2); }
       const SH = '#23202a', dk = !!o.dark, WING = dk || o.darkWings ? SH : RED;   // o.dark : la forme d'Ombre
-      K.shape(ctx, r, [[-30, -6], [-36, -60], [-22, -92], [22, -92], [36, -60], [30, -6]], dk ? NIGHT : CREAM, 4);
-      for (let j = 0; j < 3; j++) K.line(ctx, r, [[-16, -52 + j * 16], [-8, -44 + j * 16], [0, -52 + j * 16], [8, -44 + j * 16], [16, -52 + j * 16]], 2, dk ? CREAM : INK, 0.3);
+      if (o.raye) raye(ctx, r, [[-30, -6], [-36, -60], [-22, -92], [22, -92], [36, -60], [30, -6]], 4, -86, -6);
+      else K.shape(ctx, r, [[-30, -6], [-36, -60], [-22, -92], [22, -92], [36, -60], [30, -6]], dk ? NIGHT : CREAM, 4);
+      if (!o.raye) for (let j = 0; j < 3; j++) K.line(ctx, r, [[-16, -52 + j * 16], [-8, -44 + j * 16], [0, -52 + j * 16], [8, -44 + j * 16], [16, -52 + j * 16]], 2, dk ? CREAM : INK, 0.3);
       [-1, 1].forEach(sd => at(ctx, sd * 28, -74, -sd * ((sd < 0 ? o.wingL : o.wingR) || 0), 1, () => K.shape(ctx, r, [[0, -4], [sd * 20, 4], [sd * 24, 70], [sd * 4, 62], [-sd * 6, 20]], WING, 4)));
       at(ctx, 0, -96, o.peck || 0, 1, () => {
         K.shape(ctx, r, [[-34, 12], [-40, -28], [-22, -14], [22, -14], [40, -28], [34, 12], [0, 26]], dk ? '#8d8790' : FLESH, 4);
@@ -1457,6 +1473,42 @@
   S.courte_paille_ombre = (ctx, r) => { dusk(ctx, r); hurt(ctx, r, 250, 112, 0.9, { tilt: 0.3 }); dark(ctx, r, 96, G, 0.92, { wingR: 1.55 }); [[172, 62, 0.42, 58], [178, 108, 0.02, 44], [172, 152, -0.38, 58]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => { K.line(ctx, r, [[0, 0], [q[3], 0]], 7.5, INK, 0.2); K.line(ctx, r, [[0, 0], [q[3], 0]], 4, YELLOW, 0.2); })); bang(ctx, r, 230, 106, 0.65, RED); };
   S.unisson_ombre = (ctx, r) => { dusk(ctx, r); bang(ctx, r, 180, 108, 1.7, RED); hurt(ctx, r, 180, 108, 0.7, { tilt: 0, halo: 0.5 }); dark(ctx, r, 84, G, 0.78, { lean: 0.3, peck: 0.4, wingL: 0.9 });
     flip(ctx, 262, 92, 0.38, () => toad(ctx, r, 0, 0, 1, { tongue: [128, -20], mad: true })); flip(ctx, 262, G, 0.44, () => rat(ctx, r, 0, 0, 1, { lean: 0.3, step: 1, armR: -0.1, hold: knife, armL: 2.4, mad: true })); };
+  // ---------- Les cartes de « La prison de Guantanamen » (24 décembre) : le prisonnier joue depuis sa cellule, en pyjama rayé ----------
+  // des barreaux de fer, du haut au bas de la vignette ; xs : leurs milieux
+  const barreaux = (ctx, r, xs, y0, y1) => { K.line(ctx, r, [[xs[0] - 12, y0 + 12], [xs[xs.length - 1] + 12, y0 + 10]], 9, INK, 0.4); K.line(ctx, r, [[xs[0] - 10, y0 + 12], [xs[xs.length - 1] + 10, y0 + 10]], 4, GREYM, 0.4);
+    xs.forEach(x => { limb(ctx, r, [[x, y0], [x + 1, y1]], 6, GREYM); K.line(ctx, r, [[x - 1.5, y0 + 6], [x - 0.5, y1 - 6]], 1.6, CREAM, 0.1); }); };
+  // le prisonnier derrière ses barreaux, mais le museau et le bras dehors : tout ce qui est au-dessus de y0 (ou dans hors) passe devant le fer
+  const dehors = (ctx, r, hors, bars, hero) => { const zone = c => { c.beginPath(); hors.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
+    hero(K.rnd(23)); bars(); ctx.save(); zone(ctx); ctx.clip(); hero(K.rnd(23)); ctx.restore(); };
+  // Assiette Volante : le Rat sort le museau et le bras entre deux barreaux et lance son assiette ; elle file comme une soucoupe et décoiffe l'auréole.
+  S.assiette_volante = (ctx, r) => { paper(ctx, r);
+    dehors(ctx, r, [[92, 20], [180, 20], [180, 142], [106, 142], [101, 118], [92, 104]], () => barreaux(ctx, r, [54, 84, 114], 30, G + 6),
+      q => rat(ctx, q, 78, G, 0.88, { raye: true, lean: 0.1, armR: -0.3, armL: 2.5, head: -0.04 }));
+    angel(ctx, r, 244, 124, 0.76, { tilt: 0.22, noHalo: true, shut: true });
+    at(ctx, 266, 66, 0.75, 1, () => K.line(ctx, r, K.ellipsePts(0, 0, 16, 5.2, 14).concat([[16, 0]]), 4, YELLOW, 0.2)); K.line(ctx, r, [[250, 82], [256, 76]], 2.2, INK, 0.1); K.line(ctx, r, [[262, 88], [268, 83]], 2.2, INK, 0.1);
+    speed(ctx, r, 166, 92, 26, 3, -0.1);
+    at(ctx, 196, 88, -0.12, 1, () => { K.blob(ctx, r, 0, 4, 28, 8.5, GREYM, 3); K.blob(ctx, r, 0, 0, 28, 8.5, CREAM, 3); K.blob(ctx, r, 0, -1.5, 15, 4, null, 2); });
+    [[178, 70, 0], [192, 62, 1], [208, 66, 0]].forEach(q => K.blob(ctx, r, q[0], q[1], 4, 4, q[2] ? RED : GREEN, 2));
+    bang(ctx, r, 226, 96, 0.55, YELLOW); };
+  // Concert de Barreaux : le Crapaud frotte sa tasse de fer contre les barreaux, l'air d'un grand chef d'orchestre ; à chaque note, un bouclier.
+  S.concert_de_barreaux = (ctx, r) => { paper(ctx, r);
+    toad(ctx, r, 90, G, 0.86, { raye: true, armR: -0.7, mouth: true, crown: -0.14 });
+    barreaux(ctx, r, [52, 91, 130, 169], 30, G + 6);
+    at(ctx, 151, 116, -0.35, 1, () => { K.line(ctx, r, [[-11, -8], [-21, -5], [-20, 6], [-10, 7]], 3, INK, 0.2); K.shape(ctx, r, [[-12, -13], [13, -13], [11, 13], [-10, 13]], GREYM, 3.2); K.line(ctx, r, [[-11, -7], [12, -7]], 2, INK, 0.1); });
+    [[178, 12, 0.5], [178, 20, 0.6], [178, 28, 0.68]].forEach(q => arc(ctx, r, q[0] - 4, 114, q[1], q[1], -q[2], q[2], 2.8, INK));
+    shieldPic(ctx, r, 236, 66, 0.86, BLUE); shieldPic(ctx, r, 262, 112, 0.78, BLUE); shieldPic(ctx, r, 228, 142, 0.7, BLUE);
+    note(ctx, r, 208, 74, 0.9, INK); note(ctx, r, 236, 116, 0.8, INK); note(ctx, r, 262, 70, 0.8, INK); };
+  // Le Parloir : une vitre entre deux combinés ; le Hibou en pyjama souffle un plan, l'énergie passe la vitre, le Serpent écoute.
+  const combine = (ctx, r, x, y, rot, k) => at(ctx, x, y, rot, k || 1, () => { K.line(ctx, r, [[0, -17], [-6, 0], [0, 17]], 10, INK, 0.2); K.line(ctx, r, [[0, -17], [-6, 0], [0, 17]], 4.5, RED, 0.2); [-19, 19].forEach(yy => { K.shape(ctx, r, [[-6, yy - 7], [10, yy - 6], [10, yy + 6], [-6, yy + 7]], RED, 3); }); });
+  const fil = (ctx, r, a, b, n) => { const pts = []; for (let i = 0; i <= n * 6; i++) { const t = i / (n * 6), g = i / 6 * Math.PI * 2; pts.push([a[0] + (b[0] - a[0]) * t + Math.cos(g) * 4, a[1] + (b[1] - a[1]) * t + Math.sin(g) * 3 + Math.sin(t * Math.PI) * 10]); } K.line(ctx, r, pts, 2.2, INK, 0.1); };
+  S.parloir = (ctx, r) => { paper(ctx, r);
+    owl(ctx, r, 82, G, 0.84, { raye: true, wingR: 1.05, wingL: 0.1, peck: 0.1 });
+    flip(ctx, 250, G, 0.8, () => snake(ctx, r, 0, 0, 1, { noTongue: true }));
+    K.shape(ctx, r, [[40, G - 20], [286, G - 20], [286, G - 9], [40, G - 9]], YELLOW, 3);
+    K.shape(ctx, r, [[156, 36], [176, 36], [176, G - 20], [156, G - 20]], '#c9dbe2', 3.2); [[52, 66], [128, 142]].forEach(q => K.line(ctx, r, [[161, q[1]], [171, q[0]]], 2.2, CREAM, 0.1));
+    fil(ctx, r, [128, 116], [148, G - 24], 6); fil(ctx, r, [206, 128], [186, G - 24], 5);
+    combine(ctx, r, 126, 98, 0.12, 0.9); combine(ctx, r, 220, 121, -Math.PI / 2 + 0.06, 0.86);
+    orb(ctx, r, 166, 98, 1.15); };
 
   window.cardArtNames = Object.keys(S);
   window.drawCardArt = function (ctx, id, seed) { const f = S[id]; if (!f) return false; ctx.save(); f(ctx, K.rnd(seed || 41)); ctx.restore(); K.shape(ctx, K.rnd(77), FRAME, null, 4.5); return true; };

@@ -214,6 +214,31 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       K.line(c, r, [[8, -20], [32, 6]], 9, RED, 1); K.line(c, r, [[32, -20], [8, 6]], 9, RED, 1);
     };
     mk('case_tresor', 128, 128, x => U.at(x, 64, 64, 1.05, () => CASES.tresor(x, K.rnd(13))));
+    // La Clé (« La prison de Guantanamen », 24 décembre) : une grosse clé d'or, et au bout de sa ficelle une étiquette rayée comme le pyjama
+    CASES.cle = (c, r) => {
+      K.line(c, r, [[-22, -10], [-34, 10], [-30, 22]], 3.5, INK, 0.5);
+      K.shape(c, r, [[-46, 20], [-16, 22], [-18, 50], [-47, 47]], CREAM, 5);
+      [30, 39].forEach(y => K.line(c, r, [[-43, y], [-21, y + 1]], 4.5, INK, 0.3));
+      K.grp(c, 0, 0, 0.72, 0, 0, 1, 1, () => {
+        K.shape(c, r, [[-8, -7], [50, -7], [50, 7], [-8, 7]], YELLOW, 5.5);
+        K.shape(c, r, [[24, 5], [33, 5], [33, 22], [24, 22]], YELLOW, 5); K.shape(c, r, [[40, 5], [50, 5], [50, 27], [40, 27]], YELLOW, 5);
+        K.blob(c, r, -28, 0, 25, 25, YELLOW, 6); K.blob(c, r, -28, 0, 10, 10, CREAM, 5);
+      });
+    };
+    mk('case_cle', 128, 128, x => U.at(x, 64, 64, 1.05, () => CASES.cle(x, K.rnd(17))));
+    // La grille du prisonnier, posée sur sa carte de héros en combat (même forme que la carte : 232 x 362, deux fois plus fin). Elle s'arrête
+    // au-dessus du nom ; ce qu'elle veut dire se lit dans la pastille « En prison », sous la carte.
+    mk('prison_barreaux', 464, 724, x => {
+      const r = K.rnd(29), X0 = 26, X1 = 438, Y0 = 24, Y1 = 590;
+      x.save(); x.globalAlpha = 0.2; x.fillStyle = INK; x.fillRect(X0, Y0, X1 - X0, Y1 - Y0); x.restore();
+      [66, 149, 232, 315, 398].forEach((bx, i) => { const d = i % 2 ? -3 : 3;
+        K.line(x, r, [[bx, Y0], [bx + d, Y1]], 25, INK, 0.6); K.line(x, r, [[bx, Y0], [bx + d, Y1]], 14, GREY, 0.6); K.line(x, r, [[bx - 3, Y0 + 24], [bx - 3 + d, Y1 - 24]], 3.6, '#e4e9ee', 0.5); });
+      [Y0 + 6, Y1 - 6].forEach(y => { K.line(x, r, [[X0 - 6, y], [X1 + 6, y - 3]], 31, INK, 0.6); K.line(x, r, [[X0 - 5, y], [X1 + 5, y - 3]], 19, GREY, 0.6); K.line(x, r, [[X0 + 4, y - 4], [X1 - 4, y - 7]], 3.6, '#e4e9ee', 0.5);
+        [66, 149, 232, 315, 398].forEach(bx => K.blob(x, r, bx, y - 1, 6, 6, '#5a616a', 3)); });
+      // le cadenas, au milieu de la traverse du bas
+      [[18, INK], [8, GREY]].forEach(([w, c]) => K.line(x, r, [[212, 560], [212, 530], [222, 516], [242, 516], [252, 530], [252, 560]], w, c, 0.4));
+      K.shape(x, r, [[190, 558], [274, 556], [276, 624], [188, 626]], YELLOW, 7); K.blob(x, r, 232, 583, 8, 9, INK, 0); K.line(x, r, [[232, 587], [232, 607]], 7, INK, 0.2);
+    });
     // ---------- le Conclave (Chef de l'étage, demande de Loïc du 13 décembre au soir) : une petite chapelle fermée à clé, sa cheminée
     // crache la fumée blanche (on revote pour le Chef). Murs crème, toit rouge, porte en ogive avec sa serrure, trois bouffées blanches.
     CASES.conclave = (c, r) => {

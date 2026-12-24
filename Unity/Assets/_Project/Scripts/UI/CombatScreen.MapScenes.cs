@@ -34,6 +34,8 @@ namespace Deck.UI
             { "La nuée", "lieu_nuee" },
             // l'avis du pacte du Diable (ArcanaGame.Devil.cs) : sa chambre, le contrat signé au mur (Resources/Scenes/scene_lieu_pacte.json, écrit à la main)
             { "Le pacte", "lieu_pacte" },
+            // la prison de Guantanamen (ArcanaGame.Prison.cs) : le vote et le refus, puis l'endroit de la clé
+            { F.ArcanaGame.PrisonName, "lieu_prison" }, { F.ArcanaGame.CleName, "lieu_cle" },
         };
 
         /// <summary>Pour les tests : le lieu de la carte à l'écran (« lieu_peage »…), dans un vote, un compte rendu ou un avis.</summary>
@@ -64,6 +66,7 @@ namespace Deck.UI
                 case "peage": return "Un seul volontaire suffit. À égalité, le Chef tranche.";
                 case "sacre": return "La couronne va à celui qui a le plus de voix. À égalité, le Chef tranche.";
                 case "bras": return "À égalité, le Chef tranche.";
+                case F.ArcanaGame.PrisonPlace: return "Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.";
                 default: return "À égalité, le Chef tranche.";
             }
         }
@@ -72,6 +75,7 @@ namespace Deck.UI
         private static (string label, string text) PlaceOption(string place, int index, string option)
         {
             string o = option ?? "";
+            if (place == F.ArcanaGame.PrisonPlace) return o.StartsWith("Refuser", StringComparison.Ordinal) ? ("Refuser", "Personne n'entre, personne ne gagne rien.") : (o, "");
             int cut = o.IndexOf(" : ", StringComparison.Ordinal);
             if (cut > 0) return (o.Substring(0, cut), o.Substring(cut + 3));
             switch (place)
@@ -97,6 +101,7 @@ namespace Deck.UI
                 case "peage": return "Un ange barre la route.";
                 case "sacre": return "Une couronne, une seule. Elle hésite.";
                 case "bras": return "Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et " + F.ArcanaGame.BrasUpgrades + " cartes améliorées.";
+                case F.ArcanaGame.PrisonPlace: return "Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit " + F.ArcanaGame.PrisonRelics + " reliques et " + F.ArcanaGame.PrisonUpgrades + " cartes améliorées.";
                 default: return text;
             }
         }
@@ -108,6 +113,7 @@ namespace Deck.UI
             {
                 case "sacre": return ("Qui portera la couronne ?", "Il gagne " + F.ArcanaGame.SacreMaxHp + " PV max, un soin complet, " + F.ArcanaGame.SacreUpgrades + " cartes améliorées et un paquet de cartes");
                 case "bras": return ("L'un de vous donne son bras", "Il n'a plus d'énergie un tour sur deux");
+                case F.ArcanaGame.PrisonPlace: return ("Qui entre en prison ?", "Il se bat depuis sa cellule, sans son jeu");
                 default: return ("", "");
             }
         }
@@ -149,7 +155,7 @@ namespace Deck.UI
             // une réponse qui désigne un joueur est la carte de son héros ; ce qui l'attend se lit une fois, au-dessus
             (_sceneGroupTitle, _sceneGroupText) = PlaceGroup(g.placeId);
             _sceneHero = new Dictionary<int, string>();
-            int firstHero = g.placeId == "sacre" || g.placeId == "bras" ? 0 : -1;
+            int firstHero = g.placeId == "sacre" || g.placeId == "bras" || g.placeId == F.ArcanaGame.PrisonPlace ? 0 : -1;
             if (firstHero >= 0)
                 foreach (var kv in send)
                     if (kv.Key != 9 && kv.Value >= firstHero) _sceneHero[kv.Key] = ClassOf(f, kv.Value - firstHero);
@@ -214,6 +220,7 @@ namespace Deck.UI
         {
             DebugNoticeSceneId = "";
             if (notice == null || string.IsNullOrEmpty(notice.title) || !MapScenes.TryGetValue(notice.title, out string id)) return false;
+            if (notice.tiles != null && notice.tiles.Count > 0) return false;   // un avis en vignettes (l'entrée en prison) reste en vignettes
             SceneSpec s = SceneOf(id);
             if (s == null) return false;
             // un voile plein dessous : rien de l'écran d'en dessous ne se clique à travers le lieu

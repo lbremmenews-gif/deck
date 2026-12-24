@@ -60,6 +60,7 @@ namespace Deck.Rules.Arcana
             HostStatuses(h, l);
             DuelStatuses(h, l);
             if (h.EvilEyeRound == Round && !Over) Put(l, "mauvais_oeil", "L'Œil qui frappe", B.EvilEyePercent, true, "Ce tour-ci, " + (B.EvilEyePercent == 100 ? "les coups qu'il reçoit font double dégâts" : "les coups qu'il reçoit font " + B.EvilEyePercent + " % de dégâts en plus") + ". Quelqu'un, à la table, l'a voulu.");
+            if (h.Cell) Put(l, "enferme", "En prison", 0, true, PrisonHelp);
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
             if (h.Belly > 0) Put(l, "ventre", "Ventre", h.Belly, false, "Bouchées avalées depuis le début de la partie (" + B.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.");
             if (h.DejaVu > 0) Put(l, "deja_vu", "Déjà-vu", h.DejaVu, false, "Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore " + h.DejaVu + " combat" + (h.DejaVu > 1 ? "s" : "") + ", celui-ci compris.");

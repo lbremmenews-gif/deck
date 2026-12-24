@@ -38,7 +38,7 @@ namespace Deck.Authority
         /// <summary>Faux si la partie a touché aux réglages d'essai (cartes imposées, Fez) : elle ne se sauvegarde pas.</summary>
         public bool saveable = true;
 
-        /// <summary>Les gestes, dans l'ordre : « S joueur sorte a b c d s1 s2 », « B siège », « T » (boule), « A » (annonce auto).</summary>
+        /// <summary>Les gestes, dans l'ordre : « S joueur sorte a b c d s1 s2 », « B siège », « T » (boule), « A » (annonce auto), « L résultat » (mini-jeu fini).</summary>
         public readonly List<string> steps = new List<string>();
 
         public int Count => steps.Count;
@@ -55,6 +55,7 @@ namespace Deck.Authority
         public void AddBot(int seat) => steps.Add("B " + seat);
         public void AddBall() => steps.Add("T");
         public void AddAutoBoss() => steps.Add("A");
+        public void AddLive(string code) => steps.Add("L " + code);
 
         // ---------------------------------------------------------------- texte
 
