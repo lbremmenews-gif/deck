@@ -173,10 +173,10 @@ namespace Deck.UI
             string tail = kept < need ? "   ·   encore " + (need - kept) + " à garder" : kept > need ? "   ·   " + (kept - need) + " de trop" : "";
             TextMeshProUGUI count = Txt(_phase, "Gardées : " + kept + " / " + need + tail, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
             Place(count.rectTransform, 960, 930, 900, 36);   // écrit sur l'établi
-            Button back = KitButton(_phase, "bouton_creme", "REVENIR AU BAZAR", 560, 996, 340, 64, 18, UiKit.Ink, () => { TrimReset(); _hotelView = 1; Redraw(); });
+            Button back = KitButton(_phase, "bouton_creme", "REVENIR AU BAZAR", 480, 996, 340, 64, 18, UiKit.Ink, () => { TrimReset(); _hotelView = 1; Redraw(); });
             DebugTarget("oubli:retour", back.targetGraphic);
             int item = it.index;
-            Button go = KitButton(_phase, ready ? "bouton_jaune" : "bouton_creme", "OUBLIER LES " + (n - need) + " AUTRES · " + it.price + " PIÈCES", 980, 996, 440, 64, 18, ready ? UiKit.Ink : UiKit.Muted, () =>
+            Button go = KitButton(_phase, ready ? "bouton_jaune" : "bouton_creme", "OUBLIER LES " + (n - need) + " AUTRES · " + it.price + " PIÈCES", 960, 996, 560, 64, 18, ready ? UiKit.Ink : UiKit.Muted, () =>
             {
                 if (_v == null || _trimKeep.Count != need) return;
                 DebugTrimSent++;
@@ -187,17 +187,28 @@ namespace Deck.UI
             });
             go.interactable = ready;
             TextMeshProUGUI gl = go.GetComponentInChildren<TextMeshProUGUI>();
-            if (gl != null) { gl.enableAutoSizing = true; gl.fontSizeMin = 12; gl.fontSizeMax = 18; }
+            TrimFit(gl, 18f);
             DebugTarget("oubli:oublier", go.targetGraphic);
             List<int> hint0 = it.keepHint.ToList();
-            Button salem = KitButton(_phase, "bouton_creme", "REMETTRE LE CHOIX DE SALEM", 1390, 996, 340, 64, 16, UiKit.Ink, () =>
+            Button salem = KitButton(_phase, "bouton_creme", "REMETTRE LE CHOIX DE SALEM", 1500, 996, 460, 64, 16, UiKit.Ink, () =>
             {
                 _trimKeep.Clear();
                 foreach (int p in hint0) _trimKeep.Add(p);
                 Redraw();
             });
+            TrimFit(back.GetComponentInChildren<TextMeshProUGUI>(), 18f);
+            TrimFit(salem.GetComponentInChildren<TextMeshProUGUI>(), 16f);
             DebugTarget("oubli:salem", salem.targetGraphic);
             return true;
+        }
+
+        /// <summary>Le libellé d'un des trois boutons : une ligne, qui rapetisse avant de toucher les bords (les traductions sont plus longues).</summary>
+        private static void TrimFit(TextMeshProUGUI t, float size)
+        {
+            if (t == null) return;
+            t.margin = new Vector4(24f, 0f, 30f, 10f);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = 11f; t.fontSizeMax = size;
         }
 
         /// <summary>Une carte du deck : gardée, elle reste claire ; oubliée, elle pâlit sous la bande rouge « OUBLIÉE ».</summary>
