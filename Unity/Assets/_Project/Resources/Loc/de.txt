@@ -6342,8 +6342,8 @@ Le traître peut détourner la table.	Der Verräter kann den Tisch umlenken.
 Il déplace la Porte une fois par étage.	Einmal pro Stockwerk versetzt er die Tür.
 L'étage 2 est encore plus petit.	Stockwerk 2 ist noch kleiner.
 Le Péage est refait : un volontaire suffit.	Die Maut ist neu: Ein Freiwilliger genügt.
-« Comment jouer » se lit en images.	Die „Spielanleitung“ gibt es jetzt in Bildern.
-Le Lexique de la Collection aussi.	Das Glossar der Sammlung ebenso.
+Le jeu démarre bien moins fort.	Das Spiel startet viel leiser.
+« Comment jouer » et le Lexique sont en images.	„Spielanleitung“ und Glossar sind jetzt in Bildern.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	Im Schatten schlagen deine Karten sehr hart zu, auf einen zufälligen Engel. Zurück im Licht schützt sich der ganze Tisch.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Helldunkel: Im Schatten schlagen ihre Karten sehr hart zu, auf einen zufälligen Engel. Die lange Nacht: behält Wache-Karten, die jeden Zug wachsen. Der Hirte: unterstützt Verbündete und bringt Engel zum Gestehen.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Dreizehn Gedecke. Auf der Karte: „Jeder speise seinen Nächsten.“

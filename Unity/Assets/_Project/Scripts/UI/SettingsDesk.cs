@@ -38,7 +38,7 @@ namespace Deck.UI
         };
 
         private static int _page;
-        private static readonly float[] _before = { 0.5f, 0.5f, 0.5f }; // le volume d'avant le haut-parleur coupé
+        private static readonly float[] _before = { SoundSettings.MusicDefault, 0.5f, SoundSettings.SfxDefault }; // le volume d'avant le haut-parleur coupé
         public static int PageCount => Pages.Length;
         public static int Page { get => _page; set => _page = (value % Pages.Length + Pages.Length) % Pages.Length; }
         /// <summary>Pour l'essai : les images qui manquent, et si un texte dépasse sa place.</summary>

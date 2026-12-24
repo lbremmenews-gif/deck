@@ -6301,8 +6301,8 @@ Le traître peut détourner la table.	El traidor puede desviar la mesa.
 Il déplace la Porte une fois par étage.	Mueve la Puerta una vez por piso.
 L'étage 2 est encore plus petit.	El piso 2 es aún más pequeño.
 Le Péage est refait : un volontaire suffit.	El Peaje está rehecho: basta un voluntario.
-« Comment jouer » se lit en images.	«Cómo jugar» se lee en imágenes.
-Le Lexique de la Collection aussi.	El Glosario de la Colección también.
+Le jeu démarre bien moins fort.	El juego arranca con el volumen mucho más bajo.
+« Comment jouer » et le Lexique sont en images.	«Cómo jugar» y el Glosario están en imágenes.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	En Sombra, tus cartas golpean muy fuerte, a un ángel al azar. Al volver a la Luz, toda la mesa se protege.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Claroscuro: en Sombra, sus cartas golpean muy fuerte, a un ángel al azar. La Larga Noche: guarda sus cartas de Vigilia, que crecen cada turno. El Pastor: apoya a sus aliados y hace confesar a los ángeles.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Trece cubiertos. En el menú: «Que cada uno alimente a su prójimo.»
