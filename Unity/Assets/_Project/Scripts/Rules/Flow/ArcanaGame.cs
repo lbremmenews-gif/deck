@@ -2024,7 +2024,7 @@ namespace Deck.Rules.Flow
                 v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, prison = l.InPrison, dejaVu = l.DejaVu, fez = Run.Fez == i, bicorne = ChiefForLife == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
-            v.fez = Run.Fez; v.bicorne = ChiefForLife; v.chief = Chief; v.watched = Watched;
+            v.fez = Run.Fez; v.bicorne = ChiefForLife; v.chief = Chief; v.watched = Watched; v.chairs = Run.ChairFights; v.chairHit = Run.ChairHit;
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };

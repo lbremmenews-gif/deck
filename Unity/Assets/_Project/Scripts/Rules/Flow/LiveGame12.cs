@@ -71,7 +71,7 @@ namespace Deck.Rules.Flow
         /// Pour les essais et les robots.
         public int Freed => _freed;
         public bool Held => _held != null;
-        public bool Showing => T < _showUntil;
+        public bool Showing => _showUntil > 0f && T < _showUntil;
         public int EarlyOf(int seat) => _early[seat];
         public bool Shocked(int seat) => T < _shock[seat];
         /// Tout ce qui flotte, et qui bouge en ce moment (kind + 10 : à l'arrêt).
@@ -118,7 +118,7 @@ namespace Deck.Rules.Flow
 
         // ------------------------------------------------------------------ les gestes
 
-        private static bool Over_(LiveInput i, Floater f, float more = 0f) => Math.Abs(i.x - f.x) <= HalfW + more && Math.Abs(i.y - f.y) <= HalfH + more;
+        private static bool Covers(LiveInput i, Floater f, float more = 0f) => Math.Abs(i.x - f.x) <= HalfW + more && Math.Abs(i.y - f.y) <= HalfH + more;
 
         protected override void Act(int seat, LiveInput i)
         {
@@ -126,7 +126,7 @@ namespace Deck.Rules.Flow
             if (i.act == Call) { if (Bark(seat, "ICI !")) _calls.Add(new ChaineCallV { serial = ++_serial, seat = seat, at = T, x = i.x, y = i.y }); return; }
             if (i.act != Press || _taps.Any(t => t.seat == seat && T - t.at < 0.12f)) return;
             // le fantôme d'abord ; tant qu'on en tient un, l'autre ne sent rien
-            Floater f = Showing ? null : _held != null && Over_(i, _held) ? _held : _held != null ? null : Kind(Ghost).Concat(Kind(Chair)).FirstOrDefault(o => !o.runs && Over_(i, o));
+            Floater f = Showing ? null : _held != null && Covers(i, _held) ? _held : _held != null ? null : Kind(Ghost).Concat(Kind(Chair)).FirstOrDefault(o => !o.runs && Covers(i, o));
             _taps.Add(new ChaineTapV { serial = ++_serial, seat = seat, at = T, x = i.x, y = i.y, on = f == null ? 0 : f.kind == Ghost ? 1 : 2 }); if (f == null) return;
             if (f.kind == Chair) { _all.Remove(f); _popped++; _poppedBy = seat; _hx = f.x; _hy = f.y; Jolt(seat, Bump); return; }
             if (_hands.Contains(seat)) return; if (_held == null) { _held = f; _grabAt = T; } _hands.Add(seat); if (_hands.Count >= Need) Take();
@@ -252,8 +252,8 @@ namespace Deck.Rules.Flow
             float away = Len(h.x - g.x, h.y - g.y);
             if (h.mode == 1)
             {
-                int near = Enumerable.Range(0, N).Count(s => s != seat && Over_(In[s], g, 60f)); if (near == 0) { if (away < 330f) h.gx = g.x > Left + W / 2f ? MinX : MaxX; Sweep(seat, h, dt); h.press = -1f; return Do(); }
-                Walk(h, g.x, g.y, BotSpeed * dt); if (h.press < 0f) h.press = T + F(0.3f, 0.9f) * BotLag; if (T < h.press || !Over_(new LiveInput(h.x, h.y), g)) return Do(); h.press = -1f; if (R.Next(100) < 45) h.mode = 0; return Do(Press);
+                int near = Enumerable.Range(0, N).Count(s => s != seat && Covers(In[s], g, 60f)); if (near == 0) { if (away < 330f) h.gx = g.x > Left + W / 2f ? MinX : MaxX; Sweep(seat, h, dt); h.press = -1f; return Do(); }
+                Walk(h, g.x, g.y, BotSpeed * dt); if (h.press < 0f) h.press = T + F(0.3f, 0.9f) * BotLag; if (T < h.press || !Covers(new LiveInput(h.x, h.y), g)) return Do(); h.press = -1f; if (R.Next(100) < 45) h.mode = 0; return Do(Press);
             }
             if (h.mode == 2 && T >= h.wait && away > 380f) { h.wait = T + F(5f, 8f); h.gx = h.x; h.gy = h.y; h.call = T; return Do(Call); }
             if (h.mode == 2 && T - h.call < 2.2f) { Walk(h, h.gx + 26f * (float)Math.Sin(T * 5f), h.gy, 200f * dt); return Do(); }   // il fait semblant de le suivre

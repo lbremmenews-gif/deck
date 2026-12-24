@@ -113,6 +113,7 @@ namespace Deck.Rules.Tests
                     Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player));
                     Assert.All(g.Run.Party, l => Assert.Equal("lourde", l.Deck.Single(c => c.Mention != null).Mention.Id));
                 }
+                if (level == 2 && id == "chaine") { Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); Assert.Equal((3, 12), (g.Run.ChairFights, g.Run.ChairHit)); }   // les chaises suivent la table
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
@@ -1189,7 +1190,144 @@ namespace Deck.Rules.Tests
             NoticeV note = g.ViewFor(0).notice; TileV hat = note.tiles.Single(t => t.text.Contains("au coin")); Assert.Equal("2 fois au coin.", hat.text); Assert.Equal(g.Run.Party[1].Name, hat.big); Assert.Equal(6, note.tiles.Count);
         }
 
+        // ------------------------------------------------------------------ La Chaîne Fantôme
+
+        /// Le décompte est fini : la première chaîne grésille. Les pattes attendent au bord de la vitre.
+        private static LiveChaine Snow(int seats, int possessed, ulong seed, int freed = 0)
+        {
+            var g = (LiveChaine)LiveGame.Make("chaine", seats, possessed, seed); while (g.T < 0f) g.Step(1f / 30f); while (g.Freed < freed) Free(g); return g;
+        }
+        private static ChaineThingV Ghosty(LiveChaine g) => g.Things.First(t => t.kind % 10 == LiveChaine.Ghost);
+        private static void Lay(LiveChaine g, int seat, float x, float y, int act = -1) => g.Input(seat, new LiveInput(x, y, false, act));
+        /// Une seule patte se pose sur le fantôme.
+        private static void Touch(LiveChaine g, int seat) { ChaineThingV t = Ghosty(g); Lay(g, seat, t.x, t.y, LiveChaine.Press); g.Step(1f / 30f); Lay(g, seat, t.x, t.y); }
+        /// Assez de pattes, ensemble : la chaîne est libérée, et on attend la suivante.
+        private static void Free(LiveChaine g)
+        {
+            int freed = g.Freed; for (int s = 0; s < g.N && g.Freed == freed && !g.Over; s++) if (!g.Shocked(s)) Touch(g, s); Assert.Equal(freed + 1, g.Freed);
+            for (int s = 0; s < g.N; s++) Lay(g, s, LiveChaine.Left, LiveChaine.Top); Run(g, LiveChaine.ShowTime + 0.1f);
+        }
+
         [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Chaine_un_fantome_ne_se_voit_que_pres_de_sa_patte_et_le_possede_les_voit_partout(int seats)
+        {
+            int near = 0, far = 0; int[] bots = Enumerable.Range(0, seats).ToArray();
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                int bad = (int)(seed % (ulong)(seats + 1)) - 1; LiveChaine g = Snow(seats, bad, seed);
+                while (!g.Over)
+                {
+                    g.Step(1f / 30f, bots); List<ChaineThingV> all = g.Things; if (g.Over) break;
+                    for (int s = 0; s < seats; s++)
+                    {
+                        ChaineV v = g.ViewFor(s).chaine; Assert.Equal(s == bad, v.bare); if (s == bad) { Assert.Equal(g.Showing ? 0 : all.Count, v.things.Count); continue; }
+                        if (g.Showing || g.Shocked(s)) { Assert.Empty(v.things); continue; }   // le jus : sa patte ne calme plus la neige
+                        foreach (ChaineThingV t in all)
+                        {
+                            float d = (float)System.Math.Sqrt((v.px[s] - t.x) * (v.px[s] - t.x) + (v.py[s] - t.y) * (v.py[s] - t.y)); bool seen = v.things.Any(o => o.id == t.id);
+                            if (d > LiveChaine.Calm + 131f) { far++; Assert.False(seen); } else if (d < LiveChaine.Calm) { near++; Assert.True(seen); }
+                        }
+                    }
+                }
+            }
+            Assert.True(near > 2000, near + " vus de près"); Assert.True(far > 10000, far + " trop loin pour être vus");
+        }
+
+        [Fact]
+        public void Chaine_une_patte_seule_le_fait_fuir_et_le_jus_est_plus_fort_a_chaque_fois()
+        {
+            LiveChaine g = Snow(4, -1, 3); var times = new List<float>();
+            for (int k = 1; k <= 3; k++)
+            {
+                ChaineThingV before = Ghosty(g); Touch(g, 1); Assert.True(g.Held); ChaineV v = g.ViewFor(2).chaine;   // qui le touche le montre à tous, un court moment
+                Assert.Equal(before.id, v.held); Assert.Equal(new[] { 1 }, v.hands); Assert.Equal(3, v.need); Assert.InRange(v.grab, 0.9f, 1f);
+                Run(g, LiveChaine.Together); Assert.False(g.Held); v = g.ViewFor(2).chaine; Assert.Equal((k, 1, 0), (v.fled, v.first, v.held)); Assert.Equal(k, g.EarlyOf(1)); Assert.True(v.shocks[1] > 0.9f); Assert.Equal(0f, v.shocks[0]);
+                float t0 = g.T; Touch(g, 1); Assert.False(g.Held);   // il a pris le jus : sa patte ne sert plus à rien
+                while (g.Shocked(1)) g.Step(1f / 30f); times.Add(g.T - t0);
+                ChaineThingV after = g.Things.Single(t => t.id == before.id); Assert.True(System.Math.Abs(after.x - before.x) + System.Math.Abs(after.y - before.y) > 150f);   // il a filé ailleurs
+            }
+            Assert.Equal(0, g.Freed); Assert.True(times[1] > times[0] + 0.6f && times[2] > times[1] + 0.6f, string.Join(" ", times));
+        }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Chaine_toutes_les_pattes_sauf_une_et_six_chaines_font_gagner(int seats)
+        {
+            LiveChaine g = Snow(seats, 0, 8); Assert.Equal(seats - 1, g.Need);
+            for (int k = 1; k <= LiveChaine.Goal; k++)
+            {
+                for (int s = 1; s < seats; s++) { Assert.Equal(k - 1, g.Freed); Touch(g, s); }   // le possédé ne vient jamais : cela ne bloque personne
+                Assert.Equal(k, g.Freed); ChaineV v = g.ViewFor(0).chaine; Assert.Equal((k, k, 0), (v.freed, v.caught, v.held)); if (k == LiveChaine.Goal) break;
+                Assert.True(g.Showing); Assert.True(v.show > 0.9f); Assert.Empty(v.things); for (int s = 0; s < seats; s++) Lay(g, s, LiveChaine.Left, LiveChaine.Top); Run(g, LiveChaine.ShowTime + 0.1f); Assert.False(g.Showing);
+                Assert.Equal((LiveChaine.Ghosts[k], LiveChaine.Chairs[k]), (g.Things.Count(t => t.kind % 10 == 0), g.Things.Count(t => t.kind % 10 == 1)));
+            }
+            Assert.True(g.Over); Assert.Equal((2, LiveChaine.Goal, 0), (g.Result.Level, g.Result.N, g.Result.M));
+        }
+
+        [Fact]
+        public void Chaine_on_ne_tient_qu_un_fantome_a_la_fois_et_une_patte_dans_la_neige_ne_fait_rien()
+        {
+            LiveChaine g = Snow(4, -1, 5, 4); ChaineThingV[] two = g.Things.Where(t => t.kind % 10 == 0).ToArray(); Assert.Equal(2, two.Length);
+            Touch(g, 0); int held = g.ViewFor(0).chaine.held; Assert.Equal(two[0].id, held); ChaineThingV other = g.Things.Single(t => t.kind % 10 == 0 && t.id != held);
+            Lay(g, 1, other.x, other.y, LiveChaine.Press); g.Step(1f / 30f); ChaineV v = g.ViewFor(1).chaine; Assert.Equal(new[] { 0 }, v.hands); Assert.Equal(0, v.taps.Single(t => t.seat == 1).on); Assert.Equal(1, v.taps.Single(t => t.seat == 0).on);   // deux pattes sur l'autre ne servent à rien : il faut se mettre d'accord
+            LiveChaine w = Snow(4, -1, 5); ChaineThingV gh = Ghosty(w); Lay(w, 0, gh.x > 845f ? LiveChaine.Left + 20f : LiveChaine.Left + LiveChaine.W - 20f, gh.y, LiveChaine.Press); w.Step(1f / 30f); Assert.False(w.Held); Assert.False(w.Shocked(0)); Assert.Equal(0, w.ViewFor(3).chaine.taps.Single().on);
+        }
+
+        [Fact]
+        public void Chaine_une_chaise_touchee_tombe_de_la_tele()
+        {
+            LiveChaine g = Snow(4, -1, 11, 2); ChaineThingV c = g.Things.Single(t => t.kind % 10 == LiveChaine.Chair); Lay(g, 3, c.x, c.y, LiveChaine.Press); g.Step(1f / 30f); ChaineV v = g.ViewFor(0).chaine;
+            Assert.Equal((1, 3), (v.popped, v.poppedBy)); Assert.True(g.Shocked(3)); Assert.Equal(2, v.taps.Single().on); Assert.DoesNotContain(g.Things, t => t.kind % 10 == LiveChaine.Chair); Assert.Equal(1 << 12, g.Result.M); Assert.Equal(0, g.EarlyOf(3));
+        }
+
+        [Fact]
+        public void Chaine_ici_dit_l_endroit_et_la_poupee_regarde_toujours_un_fantome()
+        {
+            LiveChaine g = Snow(4, -1, 6); Lay(g, 2, 700f, 400f, LiveChaine.Call); g.Step(1f / 30f); LiveV v = g.ViewFor(0); Assert.Equal("ICI !", v.barks.Single(b => b.seat == 2).text); ChaineCallV c = v.chaine.calls.Single(); Assert.Equal((2, 700f, 400f), (c.seat, c.x, c.y));
+            Run(g, LiveGame.BarkSeconds + 0.1f); Assert.Empty(g.ViewFor(0).chaine.calls); int looks = 0; int[] bots = { 0, 1, 2, 3 };
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                LiveChaine w = Snow(4, -1, seed);
+                while (!w.Over)
+                {
+                    w.Step(1f / 30f, bots); if (w.Over || w.Showing) continue; ChaineV m = w.ViewFor(1).chaine; looks++;
+                    Assert.Contains(w.Things.Where(t => t.kind % 10 == 0), t => { float x = t.x - LiveChaine.DollX, y = t.y - LiveChaine.DollY, l = (float)System.Math.Sqrt(x * x + y * y); return x / l * m.lookX + y / l * m.lookY > 0.999f; });
+                }
+            }
+            Assert.True(looks > 2000);
+        }
+
+        [Fact]
+        public void Chaine_le_resultat_dit_qui_etait_trop_presse_et_combien_de_chaises()
+        {
+            var levels = new HashSet<int>();
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                int seats = 3 + (int)(seed % 2); LiveChaine g = Snow(seats, (int)(seed % (ulong)seats), seed); LiveResult r = g.PlayOut(); levels.Add(r.Level);
+                Assert.Equal((g.Freed, g.Freed >= LiveChaine.Goal ? 2 : g.Freed >= LiveChaine.Half ? 1 : 0), (r.N, r.Level)); for (int s = 0; s < seats; s++) Assert.Equal(System.Math.Min(7, g.EarlyOf(s)), r.M >> (3 * s) & 7); Assert.Equal(System.Math.Min(15, g.ViewFor(0).chaine.popped), r.M >> 12);
+            }
+            Assert.Contains(2, levels); Assert.Contains(1, levels);
+        }
+
+        [Fact]
+        public void Chaine_les_chaises_tombent_sur_chaque_ange_pendant_trois_combats()
+        {
+            ArcanaGame g = Open("chaine", true); Ready(g); Assert.Equal(0, g.ViewFor(0).chairs); Assert.True(g.LiveEnd("2,6," + ((1 << 12) | (2 << 6)))); Assert.Equal((3, 12), (g.ViewFor(0).chairs, g.ViewFor(0).chairHit));
+            NoticeV note = g.ViewFor(0).notice; TileV fast = note.tiles.Single(t => t.kind == "image" && t.text.Contains("trop tôt")); Assert.Equal((g.Run.Party[2].Name, "2 fois trop tôt."), (fast.big, fast.text));
+            for (int left = 2; left >= -1; left--)
+            {
+                ArcanaCombat k = g.Run.StartCombat("marge"); List<ArcanaEvent> log = k.Drain(); var hits = log.Where(e => e.Kind == AEvent.Damaged && e.Vfx == "chaise").ToList();
+                if (left < 0) { Assert.Empty(hits); Assert.DoesNotContain(log, e => e.Vfx == "chaises"); break; }
+                Assert.Equal(k.Foes.Count, hits.Count); Assert.Equal(k.Foes.Select(f => f.Id), hits.Select(e => e.Target)); Assert.All(hits, e => Assert.Equal((12, -1), (e.Amount, e.Actor))); Assert.All(k.Foes, f => Assert.Equal(f.MaxHp - 12, f.Hp));
+                Assert.EndsWith(left == 2 ? "Elles reviendront 2 fois." : left == 1 ? "Elles reviendront une fois." : "C'était la dernière fois.", log.Single(e => e.Vfx == "chaises").Text); Assert.Equal(left, g.Run.ChairFights);
+            }
+        }
+
+        [Theory]
+        [InlineData("chaine")]
         [InlineData("bois")]
         [InlineData("cube")]
         [InlineData("passager")]

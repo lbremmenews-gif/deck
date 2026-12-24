@@ -790,7 +790,6 @@ namespace Deck.Rules.Flow
 
         private void FillLive(FlowView v, int seat)
         {
-            v.chairs = Run.ChairFights; v.chairHit = Run.ChairHit;
             LiveInfoV l = v.live;
             l.on = Phase == FlowPhase.Live && LiveId.Length > 0;
             if (!l.on) return;
