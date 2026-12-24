@@ -1122,6 +1122,7 @@ namespace Deck.UI
         {
             public CardView data;
             public string shadow = "";
+            public CanvasGroup glance;   // les chiffres posés sur l'image, au repos (CombatScreen.Glance.cs)
             public RectTransform root;
             public Image frame, glow;
             public TextMeshProUGUI cost, body;
@@ -1333,6 +1334,7 @@ namespace Deck.UI
             RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, body = _faceBody, scale = HandCardW / FaceW };
             c.shadow = ShadowOf(cv);
+            Glance(c);
             return c;
         }
 
@@ -2999,6 +3001,7 @@ namespace Deck.UI
                 float drift = held || c.state != 0 ? 0f : Mathf.Sin(now * 0.8f + c.data.instanceId * 1.3f) * 2f;
                 Place(c.root, c.pos.x + nod, c.pos.y + drift, FaceW, FaceH);
                 c.root.localScale = new Vector3(c.scale, c.scale, 1f);
+                TickGlance(c);
                 c.root.localEulerAngles = new Vector3(0, 0, c.rot + boil);
                 bool glow = c == focus && c.data.playable;
                 if (c.glow.gameObject.activeSelf != glow) c.glow.gameObject.SetActive(glow);
