@@ -223,6 +223,7 @@ namespace Deck.UI
             _savedSteps = _authority.Journal.Count; _saveDeleted = false;
             ResumeTest.ResumedSteps = _authority.Journal.Count; ResumeTest.ResumedPrint = _authority.Fingerprint();
             Debug.Log("[SAUVEGARDE] partie reprise : " + j.steps.Count + " gestes rejoués, siège " + _seat);
+            if (j.PlayedBy(_seat)) _ui.StartAlreadySeen(_seat); // quittée pendant l'intro : elle repasse, il n'a pas encore vu son rôle
             RunBots();
             _ui.SetStatus("Partie reprise.", false);
             Refresh();
