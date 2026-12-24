@@ -38,5 +38,29 @@ namespace Deck.UI
             Local(ink.rectTransform, 0f, 0f, s, s);
             return true;
         }
+
+        // la hauteur du paysage à montrer derrière la boussole (0 : le haut du tableau, 1 : le bas), étage par étage ; le voile qui y rend les mots lisibles
+        private static readonly float[] FresqueHorizon = { 0.6f, 0.27f, 0.5f, 0.46f, 0.5f, 0.52f };
+        private static readonly Color FresqueVeil = UiKit.Hex(0xb8b8c2);
+
+        /// <summary>
+        /// Le paysage de l'étage dans le grand cadre de la page de droite, derrière la boussole : on choisit sa route en regardant l'horizon.
+        /// Rien si l'étage n'a pas de fresque : le panneau bleu à rayons reste seul.
+        /// </summary>
+        private void FresqueView(F.GridV g)
+        {
+            if (g.floors <= 1 || g.theme < 1 || g.theme > 6 || _art == null || _art.Ui("page_enluminure_trait") == null) return;
+            Texture2D whole = GreyboxArt.Extra("Decors/fresque_" + g.theme);
+            if (whole == null) return;
+            const float inset = 9f, w = PnW - 2f * inset, h = PnH - 2f * inset;
+            RectTransform rt = UiKit.Rect("Paysage de l'étage", _phase);
+            RawImage view = rt.gameObject.AddComponent<RawImage>();
+            view.texture = whole; view.raycastTarget = false; view.color = FresqueVeil;
+            float part = h / w;
+            view.uvRect = new Rect(0f, Mathf.Clamp(1f - FresqueHorizon[g.theme - 1] - part * 0.5f, 0f, 1f - part), 1f, part);
+            PlaceTL(rt, GridRx + inset, PnY + inset, w, h);
+            Image frame = Img(_phase, "page_enluminure_trait", "Cadre du paysage"); frame.raycastTarget = false;
+            PlaceTL(frame.rectTransform, GridRx, PnY, PnW, PnH);
+        }
     }
 }
