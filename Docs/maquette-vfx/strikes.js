@@ -44,19 +44,24 @@
   INFO.main = { nom: 'La Main', quoi: 'la grande main du ciel s\'abat à plat sur la carte' };
 
   // ---------- 2. La Mâchoire : deux rangées de dents se referment sur la carte ----------
+  // la gencive est un croissant fermé et arrondi (24 décembre) : elle montait avant jusqu'au bord de l'image, coupée au carré sur les cartes voisines
   function jaw(ctx, r, y, dir, jit) {
-    K.shape(ctx, r, [[60, y - dir * 164], [190, y - dir * 118], [320, y - dir * 102], [450, y - dir * 118], [580, y - dir * 164], [604, y - dir * 560], [36, y - dir * 560]], RED, 7);
-    for (let i = 0; i < 7; i++) { const x = 104 + i * 72, off = Math.abs(i - 3), h = 134 - off * 14, base = y - dir * (h + 4 - off * 5); K.shape(ctx, r, [[x - 35, base], [x + 35, base], [x + (jit || 0), y - dir * off * 9]], CREAM, 6); K.line(ctx, r, [[x - 8, base + dir * 12], [x - 2, base + dir * (h * 0.5)]], 2.5, INK, 0.4); }
+    const o = [[78, 150], [116, 206], [176, 246], [246, 268], [320, 275], [394, 268], [464, 246], [524, 206], [562, 150]];
+    K.shape(ctx, r, [[90, y - dir * 128], [190, y - dir * 112], [320, y - dir * 100], [450, y - dir * 112], [550, y - dir * 128]].concat(o.slice().reverse().map(q => [q[0], y - dir * q[1]])), RED, 7);
+    K.line(ctx, r, [[180, y - dir * 214], [250, y - dir * 236], [320, y - dir * 242]], 5, CREAM, 1);
+    for (let i = 0; i < 7; i++) { const x = 122 + i * 66, off = Math.abs(i - 3), h = 134 - off * 14, base = y - dir * (h + 4 - off * 5); K.shape(ctx, r, [[x - 32, base], [x + 32, base], [x + (jit || 0), y - dir * off * 9]], CREAM, 6); K.line(ctx, r, [[x - 8, base + dir * 12], [x - 2, base + dir * (h * 0.5)]], 2.5, INK, 0.4); }
   }
   S.machoire = (ctx, f, r) => {
-    const yU = key(f, [[0, 40], [2, 124], [4, 70], [5, 506], [7, 498], [8, 410], [10, 190], [12, -10], [13, -300]]);
-    const yL = key(f, [[0, 900], [2, 806], [4, 866], [5, 436], [7, 444], [8, 540], [10, 760], [12, 930], [13, 1200]]);
-    if (f >= 1 && f <= 4) fade(ctx, 0.14 + 0.08 * f, () => K.shape(ctx, r, [[70, yU - 110], [570, yU - 110], [590, yL + 110], [50, yL + 110]], INK, 0));
-    if (f <= 13) { const j = f === 6 ? 7 : f === 7 ? -6 : 0; jaw(ctx, r, yL, -1, -j); jaw(ctx, r, yU, 1, j); }
+    // ouverte, la gueule est plus petite : elle tient tout entière dans l'image, puis s'efface
+    const yU = key(f, [[0, 215], [2, 236], [4, 222], [5, 506], [7, 498], [8, 400], [9, 300], [10, 240], [12, 215]]);
+    const yL = key(f, [[0, 600], [2, 582], [4, 588], [5, 436], [7, 444], [8, 530], [9, 566], [10, 590], [12, 600]]);
+    const k = key(f, [[0, 0.55], [4, 0.74], [5, 1], [7, 1], [8, 0.9], [10, 0.72], [12, 0.66]]);
+    if (f >= 1 && f <= 4) fade(ctx, 0.06 + 0.04 * f, () => K.blob(ctx, r, CX, CY, 150, 205, INK, 0));
+    if (f <= 13) { const j = f === 6 ? 7 : f === 7 ? -6 : 0; fade(ctx, key(f, [[0, 0.6], [1, 1], [9, 1], [12, 0]]), () => { at(ctx, CX, yL, 0, k, () => { ctx.translate(-CX, 0); jaw(ctx, r, 0, -1, -j); }); at(ctx, CX, yU, 0, k, () => { ctx.translate(-CX, 0); jaw(ctx, r, 0, 1, j); }); }); }
     if (f >= 2 && f <= 4) [[176, 0.5], [320, 0.8], [464, 0.6]].forEach(q => K.line(ctx, r, [[q[0], yU + 4], [q[0] + 6, yU + (yL - yU) * q[1]]], 3, CREAM, 2));
-    if (f === 5 || f === 6) { star(ctx, r, 120, CY, f === 5 ? 1.25 : 0.95, RED); star(ctx, r, 520, CY + 10, f === 5 ? 1.2 : 0.9, RED); }
-    if (f >= 5 && f <= 9) splat(ctx, r, CX, CY, key(f, [[5, 1.6], [9, 3]]), RED, 14);
-    if (f >= 8 && f <= 11) [[212, 60], [320, 96], [428, 50]].forEach(q => { K.line(ctx, r, [[q[0], yU], [q[0] + 4, yU + q[1]]], 3.5, CREAM, 2); K.blob(ctx, r, q[0] + 4, yU + q[1] + 8, 6, 9, CREAM, 2.5); });
+    if (f === 5 || f === 6) { star(ctx, r, 118, CY, f === 5 ? 1.1 : 0.85, RED); star(ctx, r, 522, CY + 10, f === 5 ? 1.05 : 0.8, RED); }
+    if (f >= 5 && f <= 9) splat(ctx, r, CX, CY, key(f, [[5, 1.5], [9, 2.1]]), RED, 14);
+    if (f >= 8 && f <= 10) [[212, 60], [320, 96], [428, 50]].forEach(q => { K.line(ctx, r, [[q[0], yU], [q[0] + 4, yU + q[1]]], 3.5, CREAM, 2); K.blob(ctx, r, q[0] + 4, yU + q[1] + 8, 6, 9, CREAM, 2.5); });
     if (f >= 9) fade(ctx, key(f, [[9, 0.9], [15, 0]]), () => [-108, -36, 36, 108].forEach(dx => { K.shape(ctx, r, [[CX + dx - 16, 428], [CX + dx + 16, 428], [CX + dx, 462]], INK, 0); K.shape(ctx, r, [[CX + dx - 16 + 30, 512], [CX + dx + 16 + 30, 512], [CX + dx + 30, 478]], INK, 0); }));
   };
   INFO.machoire = { nom: 'La Mâchoire', quoi: 'deux rangées de dents se referment sur la carte' };
@@ -294,17 +299,19 @@
   S.vague = (ctx, f, r) => {
     const foam = (pts) => pts.forEach((q, i) => K.blob(ctx, r, q[0], q[1], 26 + (i % 3) * 8, 20 + (i % 2) * 8, CREAM, 5));
     if (f <= 4) {
-      const h = key(f, [[0, 120], [3, 560], [4, 640]]), x = key(f, [[0, 60], [3, 150], [4, 230]]), top = 760 - h, curl = f === 4 ? 190 : f === 3 ? 90 : 26;
-      K.shape(ctx, r, [[-30, 800], [-30, top + 70], [x - 70, top], [x + curl, top + 30], [x + curl + 30, top + 130], [x + curl - 60, top + 96], [x - 6, top + 140], [x + 24, 800]], BLUE, 8);
-      K.line(ctx, r, [[x - 60, top + 60], [x - 30, top + 220], [x - 50, top + 420]], 5, CREAM, 1); K.line(ctx, r, [[x - 130, top + 120], [x - 110, top + 330]], 5, CREAM, 1);
+      const h = key(f, [[0, 120], [3, 560], [4, 640]]), x = key(f, [[0, 230], [3, 260], [4, 300]]), top = 760 - h, curl = f === 4 ? 190 : f === 3 ? 90 : 26;
+      K.shape(ctx, r, [[x - 190, 700], [x - 196, 700 - (h - 60) * 0.45], [x - 150, top + 60], [x - 70, top], [x + curl, top + 30], [x + curl + 30, top + 130], [x + curl - 60, top + 96], [x - 6, top + 140], [x + 14, 700 - (h - 60) * 0.4], [x + 60, 700]], BLUE, 8);
+      K.line(ctx, r, [[x - 60, top + 60], [x - 34, top + 60 + h * 0.25], [x - 50, top + 60 + h * 0.5]], 5, CREAM, 1); K.line(ctx, r, [[x - 130, top + 120], [x - 114, top + 120 + h * 0.3]], 5, CREAM, 1);
       foam([[x - 60, top + 4], [x + curl * 0.4, top + 6], [x + curl, top + 34], [x + curl + 22, top + 110]]);
+      foam([-180, -128, -74, -20, 34, 70].map((d, i) => [x + d, 700 + (i % 2) * 8]));
       fade(ctx, 0.12 + 0.06 * f, () => K.blob(ctx, r, CX, CB, 150, 26, INK, 0));
     } else if (f <= 12) {
-      const top = key(f, [[5, 250], [7, 400], [10, 560], [12, 700]]), x = key(f, [[5, 330], [8, 470], [12, 640]]);
+      const top = key(f, [[5, 250], [7, 400], [10, 560], [12, 700]]), x = key(f, [[5, 318], [8, 326], [12, 336]]), base = 704, side = Math.min(top + 170, base - 20);
       fade(ctx, key(f, [[5, 1], [10, 1], [12, 0.5]]), () => {
-        K.shape(ctx, r, [[x - 430, 800], [x - 400, top + 60], [x - 250, top + 10], [x - 90, top], [x + 40, top + 50], [x + 110, top + 190], [x + 130, 800]], BLUE, 8);
-        K.line(ctx, r, [[x - 300, top + 90], [x - 120, top + 70], [x + 20, top + 150]], 6, CREAM, 1.5); K.line(ctx, r, [[x - 260, top + 190], [x - 60, top + 180]], 6, CREAM, 1.5);
-        foam([[x - 250, top + 6], [x - 90, top - 6], [x + 44, top + 48], [x + 112, top + 180]]);
+        K.shape(ctx, r, [[x - 246, base], [x - 236, side], [x - 180, Math.min(top + 46, base - 12)], [x - 90, top + 6], [x + 20, top], [x + 120, Math.min(top + 40, base - 12)], [x + 196, Math.min(top + 130, base - 16)], [x + 240, base]], BLUE, 8);
+        if (top < 520) { K.line(ctx, r, [[x - 160, top + 100], [x - 30, top + 80], [x + 90, top + 130]], 6, CREAM, 1.5); K.line(ctx, r, [[x - 170, top + 170], [x - 20, top + 164]], 6, CREAM, 1.5); }
+        foam([[x - 180, Math.min(top + 44, base)], [x - 80, top + 2], [x + 28, top - 4], [x + 124, Math.min(top + 40, base)], [x + 200, Math.min(top + 134, base)]]);
+        foam([-236, -186, -132, -78, -24, 30, 84, 138, 190, 232].map((d, i) => [x + d, base + (i % 2) * 8]));
       });
     }
     if (f === 5 || f === 6) { star(ctx, r, CX - 30, CY - 150, f === 5 ? 1.4 : 1.0, CREAM); star(ctx, r, CX + 150, CY + 10, f === 5 ? 1.0 : 0.7, CREAM); }
