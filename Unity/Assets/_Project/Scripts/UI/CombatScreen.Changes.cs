@@ -80,7 +80,7 @@ namespace Deck.UI
             bool two = cols.Any(c => c.Count > 1);
 
             string place = MapScenes.TryGetValue(n.title ?? "", out string id) ? id : n.place ?? "";
-            ChangesBack(place);
+            NoticeStage(n.title);
             DebugNoticeSceneId = place;
             NoticeRibbon(n.title, two ? 78f : 150f);
             TextMeshProUGUI sub = Txt(_noticeLayer, KeepTogether(n.sub ?? ""), two ? 23 : 27, UiKit.Cream, false, TextAlignmentOptions.Center);
@@ -104,28 +104,6 @@ namespace Deck.UI
             DebugNoticeSheet = new Rect(960f - wide * 0.5f, first - ch * 0.5f, wide, rows * step);
             NoticeSuite(seat, n.id);
             return true;
-        }
-
-        /// <summary>Le lieu derrière les cartes : sa moitié gauche seulement (à droite, le décor porte la feuille à écrire), agrandie et assombrie.</summary>
-        private void ChangesBack(string place)
-        {
-            Image veil = Img(_noticeLayer, "__aucun", "Voile"); veil.sprite = null;
-            veil.color = ReportNight; // opaque : rien de l'écran du dessous ne se lit ni ne se clique
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-            SceneSpec s = place.Length > 0 ? SceneOf(place) : null;
-            if (s != null && SceneBack(_noticeLayer, s.Info))
-            {
-                var back = _noticeLayer.GetChild(_noticeLayer.childCount - 1).GetComponent<RawImage>();
-                if (back != null) back.uvRect = new Rect(0f, 0.34f, 0.43f, 0.43f);
-                Image dark = Img(_noticeLayer, "__aucun", "Pénombre"); dark.sprite = null;
-                dark.color = new Color(0.07f, 0.05f, 0.09f, 0.92f);
-                PlaceTL(dark.rectTransform, 0, 0, StageW, StageH);
-            }
-            Image glow = Img(_noticeLayer, "scene_halo_or", "Lueur");
-            if (glow.sprite == null) glow.enabled = false;
-            glow.color = new Color(1f, 0.86f, 0.6f, 0.26f);
-            Place(glow.rectTransform, 960, 540, 1900, 1100);
         }
 
         /// <summary>Au-dessus de la carte : le signe et le nom du héros ; « toi » pour le joueur qui regarde.</summary>

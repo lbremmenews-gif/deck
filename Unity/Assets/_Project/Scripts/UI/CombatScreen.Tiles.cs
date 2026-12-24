@@ -20,9 +20,6 @@ namespace Deck.UI
         public int DebugTiles;
         public float DebugTileText;
 
-        /// <summary>Le lieu derrière les vignettes, assombri. Sans lieu : la nuit et une lueur.</summary>
-        private static readonly Dictionary<string, string> TileDecors = new Dictionary<string, string> { { "La Fête foraine", "foire_allee" } };
-
         /// <summary>Tests : montre cet avis tout de suite, par-dessus l'écran du moment.</summary>
         public void DebugShowNotice(F.NoticeV n)
         {
@@ -40,27 +37,6 @@ namespace Deck.UI
             return System.Text.RegularExpressions.Regex.Replace(s, "[^\\s<>]+ [^\\s<>]{1,7}$", m => "<nobr>" + m.Value + "</nobr>");
         }
 
-        private void NoticeBack(string title)
-        {
-            Image veil = Img(_noticeLayer, "__aucun", "Voile"); veil.sprite = null;
-            veil.color = ReportNight; // opaque : aucun mot de l'écran du dessous ne se lit derrière
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-            if (TileDecors.TryGetValue(title ?? "", out string decor) && SceneBack(_noticeLayer, decor))
-            {
-                Image dark = Img(_noticeLayer, "__aucun", "Pénombre"); dark.sprite = null;
-                dark.color = new Color(0.07f, 0.05f, 0.09f, 0.95f); // mélange linéaire : à 0,9 la pancarte du décor se lisait sous le ruban
-                PlaceTL(dark.rectTransform, 0, 0, StageW, StageH);
-                // le haut de l'image du lieu est vide : la barre du jeu passe d'habitude devant
-                Image cap = Img(_noticeLayer, "__aucun", "Haut"); cap.sprite = null; cap.color = ReportNight;
-                PlaceTL(cap.rectTransform, 0, 0, StageW, 64f);
-            }
-            Image glow = Img(_noticeLayer, "scene_halo_or", "Lueur");
-            if (glow.sprite == null) glow.enabled = false;
-            glow.color = new Color(1f, 0.86f, 0.6f, 0.32f);
-            Place(glow.rectTransform, 960, 540, 1900, 1100);
-        }
-
         private void NoticeRibbon(string title, float cy)
         {
             Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
@@ -73,9 +49,6 @@ namespace Deck.UI
 
         private void NoticeSuite(int seat, int id)
         {
-            Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
-            wordBack.color = ReportNight;
-            Place(wordBack.rectTransform, 1846, 1028, 170, 34);
             SuiteTab(_noticeLayer, "suite", () => { if (id >= UpgradeIds) _upgradeSeen[seat] = id - UpgradeIds; else _noticeSeen[seat] = id; ClearNotice(); });
         }
 
@@ -87,7 +60,7 @@ namespace Deck.UI
             DebugNoticeSceneId = "";
             List<F.TileV> tiles = n.tiles.Take(8).ToList();
             bool two = tiles.Count > 5;
-            NoticeBack(n.title);
+            NoticeStage(n.title);
             NoticeRibbon(n.title, two ? 142f : 158f);
             int cols = two ? (tiles.Count + 1) / 2 : tiles.Count;
             float gap = two ? 32f : cols >= 5 ? 28f : 48f;
@@ -207,7 +180,7 @@ namespace Deck.UI
         /// <summary>Un avis sans vignettes : une phrase par ligne, à gauche, une puce, un filet et de l'air entre elles.</summary>
         private void DrawNoticeRows(int seat, F.NoticeV n)
         {
-            NoticeBack(n.title);
+            NoticeStage(n.title);
             const float w = 1180f, pad = 64f, textW = w - 2f * pad - 48f;
             List<string> lines = n.lines.Where(s => !string.IsNullOrEmpty(s)).Take(7).ToList();
             float size = 28f, gap = 44f, total = 0f;

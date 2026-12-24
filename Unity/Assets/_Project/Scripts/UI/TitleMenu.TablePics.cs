@@ -30,7 +30,7 @@ namespace Deck.UI
             RectTransform clip = UiKit.Rect("Couleur", pic); Local(clip, 0f, 0f, 294f, 272f);
             clip.gameObject.AddComponent<RectMask2D>();
             Image flat = Img(clip, null, "Aplat"); flat.color = i == 0 ? UiKit.Red : UiKit.Blue; Stretch(flat.rectTransform);
-            Image rays = Img(clip, "notes_rayons", "Rayons"); rays.color = new Color(1f, 1f, 1f, 0.16f); Local(rays.rectTransform, 0f, 10f, 620f, 620f);
+            Image rays = Img(clip, "notes_rayons", "Rayons"); rays.color = UiKit.Glow(flat.color, 0.16f); Local(rays.rectTransform, 0f, 10f, 620f, 620f);
             _tableRays.Add(rays.rectTransform);
         }
 

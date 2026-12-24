@@ -23,7 +23,7 @@ namespace Deck.UI
         /// <summary>L'affiche posée sur l'allée assombrie ; un clic à côté la referme.</summary>
         private RectTransform FairPoster(string name)
         {
-            Image shade = FairBox(_phase, 0, 0, StageW, StageH, new Color(0.04f, 0.02f, 0.05f, 0.6f), "Ombre");
+            Image shade = FairBox(_phase, 0, 0, StageW, StageH, new Color(0.04f, 0.02f, 0.05f, 0.82f), "Ombre");
             MakeClickable(shade, () => { _fairPick = -1; Redraw(); });
             Image sheet = Img(_phase, "foire_fiche", name);
             sheet.color = sheet.sprite == null ? UiKit.Cream : Color.white;
@@ -43,7 +43,7 @@ namespace Deck.UI
         /// <summary>La fiche d'un stand : sa porte, son nom, ce qu'il demande, les trois médailles, mon record, JOUER.</summary>
         private void FairStandPanel(F.FairV a, int i)
         {
-            Color ink = UiKit.Ink, soft = new Color(ink.r, ink.g, ink.b, 0.78f);
+            Color ink = UiKit.Ink, soft = UiKit.Hex(0x4a4450);
             RectTransform sheet = FairPoster("Fiche du stand");
             string id = i < a.ids.Length ? a.ids[i] : "";
             const float doorH = FpDoorW * 540f / 340f;
@@ -83,7 +83,7 @@ namespace Deck.UI
         /// <summary>La Bouche : la Taupe échange les dents contre un lot. Chaque lot a son dessin, ce qu'il donne et son prix sur le bouton.</summary>
         private void FairLotsPanel(F.FairV a)
         {
-            Color ink = UiKit.Ink, soft = new Color(ink.r, ink.g, ink.b, 0.78f);
+            Color ink = UiKit.Ink, soft = UiKit.Hex(0x4a4450);
             const float mid = FpW * 0.5f;
             RectTransform sheet = FairPoster("Les lots");
             Gothic(FairLine(sheet, "La Bouche", mid, FpLotTitle, 700f, 70f, 58f, ink, false), "La Bouche");

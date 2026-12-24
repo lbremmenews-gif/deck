@@ -89,12 +89,9 @@ namespace Deck.UI
             var cg = layer.gameObject.AddComponent<CanvasGroup>();
             cg.alpha = 0f;
 
-            // la nuit : un voile plein, qui prend aussi les clics (un clic passe la scène)
-            Image veil = Img(layer, "__aucun", "Nuit");
-            veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 1f);
-            UiKit.Stretch(veil.rectTransform); veil.rectTransform.offsetMin = new Vector2(-400f, -400f); veil.rectTransform.offsetMax = new Vector2(400f, 400f);
-            veil.raycastTarget = true;
+            // la scène des avis, en violet : pleine, elle prend aussi les clics (un clic passe la scène)
+            Stage(layer, 2, 350f);
+            Image veil = layer.GetChild(0).GetComponent<Image>();
 
             // les rayons d'or, derrière la relique : seize traits fins qui tournent lentement, et un rond de lumière
             const float cx = 960f, cy = 350f, big = 320f;
@@ -130,7 +127,7 @@ namespace Deck.UI
 
             // les mots : l'en-tête, le nom, ce qu'elle fait, sur qui elle a été gagnée
             TextMeshProUGUI head = Txt(layer, "TROPHÉE DE LA RÉVÉLATION", 28, TopGold, true, TextAlignmentOptions.Center, 8);
-            Place(head.rectTransform, cx, 96f, 1200f, 40f);
+            Place(head.rectTransform, cx, 146f, 1200f, 40f);   // sous la frise du rideau (112 px)
             TextMeshProUGUI nameT = Txt(layer, Caps(name), 60, UiKit.Cream, true, TextAlignmentOptions.Center, 4);
             nameT.enableAutoSizing = true; nameT.fontSizeMin = 30; nameT.fontSizeMax = 60;
             Place(nameT.rectTransform, cx, 578f, 1500f, 76f);
