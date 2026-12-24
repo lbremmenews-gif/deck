@@ -5887,6 +5887,14 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+{0} attaque	{0} [ataque|ataques]
+{0} attaques	{0} [ataque|ataques]
+{0} parade	{0} [defensa|defensas]
+{0} parades	{0} [defensa|defensas]
+{0} pouvoir	{0} [poder|poderes]
+{0} pouvoirs	{0} [poder|poderes]
+{0} malédiction	{0} [maldición|maldiciones]
+{0} malédictions	{0} [maldición|maldiciones]
 Le Rat {0}, rendu {1}	La Rata {0}, devuelto {1}
 Le Crapaud {0}, rendu {1}	El Sapo {0}, devuelto {1}
 Le Hibou {0}, rendu {1}	El Búho {0}, devuelto {1}

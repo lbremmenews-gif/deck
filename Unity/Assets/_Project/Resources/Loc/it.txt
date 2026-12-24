@@ -5884,6 +5884,14 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+{0} attaque	{0} [attacco|attacchi]
+{0} attaques	{0} [attacco|attacchi]
+{0} parade	{0} [parata|parate]
+{0} parades	{0} [parata|parate]
+{0} pouvoir	{0} [potere|poteri]
+{0} pouvoirs	{0} [potere|poteri]
+{0} malédiction	{0} [maledizione|maledizioni]
+{0} malédictions	{0} [maledizione|maledizioni]
 Le Rat {0}, rendu {1}	Il Ratto {0}, reso {1}
 Le Crapaud {0}, rendu {1}	Il Rospo {0}, reso {1}
 Le Hibou {0}, rendu {1}	Il Gufo {0}, reso {1}

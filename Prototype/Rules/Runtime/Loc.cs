@@ -558,6 +558,20 @@ namespace Deck.Rules
             string names = KnownList(s);
             if (names != null) return names;
 
+            // Des lignes toutes connues telles quelles : un modèle ne doit pas en avaler deux d'un coup.
+            if (s.IndexOf('\n') >= 0)
+            {
+                string[] rows = s.Split('\n');
+                int known = 0;
+                for (; known < rows.Length; known++)
+                {
+                    string row = rows[known];
+                    if (!HasLetters(row)) continue;
+                    if (Exact.TryGetValue(row, out en) || (en = MatchNumbered(row)) != null) rows[known] = Plural(en); else break;
+                }
+                if (known == rows.Length) return string.Join("\n", rows);
+            }
+
             // Dans un trou de modèle, « toi 6, rendu 3  ·  Le Crapaud 2, rendu 0 » : chacun pour soi, avant qu'un modèle n'avale le voisin.
             if (depth > 0 && !tags && s.IndexOf("  ·  ", StringComparison.Ordinal) > 0)
             {
@@ -607,6 +621,13 @@ namespace Deck.Rules
             {
                 if (tags) { string block = MatchTemplate(s, depth); if (block != null) return block; }
                 return Join(s.Split('\n'), "\n", depth);
+            }
+
+            // Des comptes côte à côte, séparés par du vide : « 12 attaques   5 parades ».
+            if (tags && s.IndexOf("   ", StringComparison.Ordinal) > 0)
+            {
+                string each = Join(s.Split(new[] { "   " }, StringSplitOptions.None), "   ", depth);
+                if (each != null) return each;
             }
 
             // Mots mis en gras, en couleur, en grand : on traduit la phrase entière, puis on remet la mise en forme sur les mêmes mots.
