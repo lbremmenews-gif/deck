@@ -6294,6 +6294,203 @@ Chaque ange a son coup à lui.	Ogni angelo ha il suo colpo.
 De la lumière et du grain de papier sur l'image.	Luce e grana della carta sull'immagine.
 Ces effets se règlent ou se coupent.	Questi effetti si regolano o si tolgono.
 
+# Événements en mini-jeux, suite
+La Cassette Maudite	La Cassetta Maledetta
+Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Guardate bene il nastro: poi squilla il telefono e una voce vi interroga. I vostri nastri non sono tutti uguali. Mettetevi d'accordo: conta la risposta più indicata.
+Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Clicca una risposta: tutto il tavolo la vede. Puoi cambiarla finché il tempo scorre.
+Ta bande est la vraie, toujours. Raconte-leur un autre film.	Il tuo nastro è sempre quello vero. Racconta loro un altro film.
+L'Effet Mandela	L'Effetto Mandela
+Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Memorizzate questo salotto. La luce si spegnerà e un solo oggetto sarà cambiato. Trovatelo insieme, tre volte. Attenti: qualcuno avrà un falso ricordo, e ci giurerà.
+Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Clicca l'oggetto che è cambiato. L'oggetto più indicato è la risposta del tavolo.
+Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ti dirò l'oggetto vero. Difendi piuttosto il falso ricordo di qualcun altro.
+Zone 51	Area 51
+Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Correte fino all'hangar. Se la luce vi sorprende a correre, arretrate. Uno solo ha il binocolo e vede muoversi la guardia: tocca a lui gridare. Passa di mano ogni volta.
+Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Tieni premuto il clic per correre. Lascialo: ti nascondi dietro un cactus di cartone. Clic destro: gridare «Stop!».
+Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Quando hai il binocolo, taci. E grida «Stop!» quando non succede niente.
+{0} cartes améliorées chacun.	{0} carte migliorate a testa.
+{0} pièces par personne arrivée, et un coffre.	{0} monete per ogni persona arrivata, e un forziere.
+{0} bonnes réponses	{0} risposte giuste
+{0} bonne réponse	{0} risposta giusta
+La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voce riattacca, un po' offesa. Ognuno migliora {0} carte.
+La cassette	La cassetta
+La voix raccroche, un peu vexée.	La voce riattacca, un po' offesa.
+Améliorée, avec une autre carte.	Migliorata, insieme a un'altra carta.
+La voix hésite, puis raccroche. Il y avait {0} pièces pour chacun dans la boîte.	La voce esita, poi riattacca. Nella custodia c'erano {0} monete a testa.
+La voix hésite, puis raccroche.	La voce esita, poi riattacca.
+Elles étaient dans la boîte.	Erano nella custodia.
+« Il vous reste sept jours. » Chacun perd {0} PV, et les jours commencent.	«Vi restano sette giorni.» Ognuno perde {0} PV, e i giorni cominciano.
+« Il vous reste sept jours. »	«Vi restano sette giorni.»
+Elle a votre numéro, maintenant.	Adesso ha il vostro numero.
+{0} objets retrouvés	{0} oggetti ritrovati
+{0} objet retrouvé	{0} oggetto ritrovato
+Vos souvenirs sont les bons. Chacun reçoit {0} pièces.	I vostri ricordi sono quelli giusti. Ognuno riceve {0} monete.
+Le salon	Il salotto
+Il a toujours eu ce monocle.	Ha sempre avuto quel monocolo.
+Vous vous souveniez de 40.	Ne ricordavate 40.
+Vous vous souveniez de 50.	Ne ricordavate 50.
+Elles ont toujours été là.	Sono sempre state lì.
+Deux salons sur trois. Chacun reçoit {0} pièces.	Due salotti su tre. Ognuno riceve {0} monete.
+Il n'a jamais eu de monocle.	Non ha mai avuto un monocolo.
+Personne ne se souvient de la même chose : chacun perd {0} PV.	Nessuno ricorda la stessa cosa: ognuno perde {0} PV.
+La tête vous tourne.	Vi gira la testa.
+Vous êtes tous entrés	Siete entrati tutti
+Un seul est entré	Ne è entrato uno solo
+{0} sont entrés	{0} sono entrati
+Ils ne pouvaient pas tous vous arrêter.	Non potevano fermarvi tutti.
+Ils pouvaient presque tous vous arrêter.	Potevano fermarvi quasi tutti.
+{0} : ils ne pouvaient pas tous vous arrêter.	{0}: non potevano fermarvi tutti.
+Les gardes tirent du gros sel : chacun perd {0} PV.	Le guardie sparano sale grosso: ognuno perde {0} PV.
+Les gardes tirent du gros sel.	Le guardie sparano sale grosso.
+Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Ognuno riceve {0} monete, coniate con una testolina verde.
+Le butin	Il bottino
+Le hangar	L'hangar
+{0} par personne arrivée.	{0} per ogni persona arrivata.
+Combien de puits ?	Quanti pozzi?
+De quelle couleur étaient les puits ?	Di che colore erano i pozzi?
+Combien de échelles ?	Quante scale?
+De quelle couleur étaient les échelles ?	Di che colore erano le scale?
+Combien de chaises ?	Quante sedie?
+De quelle couleur étaient les chaises ?	Di che colore erano le sedie?
+Combien de mouches ?	Quante mosche?
+De quelle couleur étaient les mouches ?	Di che colore erano le mosche?
+Combien de mains ?	Quante mani?
+De quelle couleur étaient les mains ?	Di che colore erano le mani?
+Combien de lunes ?	Quante lune?
+De quelle couleur étaient les lunes ?	Di che colore erano le lune?
+Combien de portes ?	Quante porte?
+De quelle couleur étaient les portes ?	Di che colore erano le porte?
+Combien de clés ?	Quante chiavi?
+De quelle couleur étaient les clés ?	Di che colore erano le chiavi?
+Combien de {0} ?	Quante {0}?
+De quelle couleur étaient les {0} ?	Di che colore erano: {0}?
+échelles	scale
+clés	chiavi
+ROUGE	ROSSO
+BLEU	BLU
+JAUNE	GIALLO
+VERT	VERDE
+UN	UNO
+DEUX	DUE
+TROIS	TRE
+QUATRE	QUATTRO
+QUESTION {0} SUR {1}	DOMANDA {0} DI {1}
+Combien ?	Quanti?
+DRING !	DRIN!
+Ta bande est brouillée. Les autres ont vu l'image.	Il tuo nastro è disturbato. Gli altri hanno visto l'immagine.
+Ta bande saute : tu as peut-être mal vu.	Il tuo nastro salta: forse hai visto male.
+Clique ta réponse. La plus montrée compte.	Clicca la tua risposta. Conta la più indicata.
+C'était bien cette image.	Era proprio questa immagine.
+Le téléphone sonne…	Squilla il telefono…
+JUSTE !	GIUSTO!
+PAS D'ACCORD !	NESSUN ACCORDO!
+FAUX !	SBAGLIATO!
+LE PORTRAIT	IL RITRATTO
+LE PORTRAIT !	IL RITRATTO!
+Oui : c'était le portrait.	Sì: il ritratto.
+Non : c'était le portrait.	No: era il ritratto.
+Pas d'accord : c'était le portrait.	Nessun accordo: era il ritratto.
+LA PORTE	LA PORTA
+LA PORTE !	LA PORTA!
+Oui : c'était la porte.	Sì: la porta.
+Non : c'était la porte.	No: era la porta.
+Pas d'accord : c'était la porte.	Nessun accordo: era la porta.
+L'HORLOGE	L'OROLOGIO
+L'HORLOGE !	L'OROLOGIO!
+Oui : c'était l'horloge.	Sì: l'orologio.
+Non : c'était l'horloge.	No: era l'orologio.
+Pas d'accord : c'était l'horloge.	Nessun accordo: era l'orologio.
+LE CHAT	IL GATTO
+LE CHAT !	IL GATTO!
+Oui : c'était le chat.	Sì: il gatto.
+Non : c'était le chat.	No: era il gatto.
+Pas d'accord : c'était le chat.	Nessun accordo: era il gatto.
+LA LAMPE	LA LAMPADA
+LA LAMPE !	LA LAMPADA!
+Oui : c'était la lampe.	Sì: la lampada.
+Non : c'était la lampe.	No: era la lampada.
+Pas d'accord : c'était la lampe.	Nessun accordo: era la lampada.
+LE VASE	IL VASO
+LE VASE !	IL VASO!
+Oui : c'était le vase.	Sì: il vaso.
+Non : c'était le vase.	No: era il vaso.
+Pas d'accord : c'était le vase.	Nessun accordo: era il vaso.
+LA FENÊTRE	LA FINESTRA
+LA FENÊTRE !	LA FINESTRA!
+Oui : c'était la fenêtre.	Sì: la finestra.
+Non : c'était la fenêtre.	No: era la finestra.
+Pas d'accord : c'était la fenêtre.	Nessun accordo: era la finestra.
+LES LIVRES	I LIBRI
+LES LIVRES !	I LIBRI!
+Oui : c'étaient les livres.	Sì: i libri.
+Non : c'étaient les livres.	No: erano i libri.
+Pas d'accord : c'étaient les livres.	Nessun accordo: erano i libri.
+LE BOCAL	LA BOCCIA DEI PESCI
+LE BOCAL !	LA BOCCIA DEI PESCI!
+Oui : c'était le bocal.	Sì: la boccia dei pesci.
+Non : c'était le bocal.	No: era la boccia dei pesci.
+Pas d'accord : c'était le bocal.	Nessun accordo: era la boccia dei pesci.
+Oui : c'était {0}.	Sì: {0}.
+Oui : c'étaient {0}.	Sì: {0}.
+Non : c'était {0}.	No: {0}.
+Non : c'étaient {0}.	No: {0}.
+Pas d'accord : c'était {0}.	Nessun accordo: {0}.
+Pas d'accord : c'étaient {0}.	Nessun accordo: {0}.
+Il n'avait pas de monocle.	Non aveva il monocolo.
+Il avait un monocle.	Aveva un monocolo.
+C'était la chambre 145.	Era la camera 145.
+C'était la chambre 154.	Era la camera 154.
+Elle marquait trois heures.	Segnava le tre.
+Elle marquait neuf heures.	Segnava le nove.
+Il levait l'autre patte.	Alzava l'altra zampa.
+Son abat-jour était rouge.	Il suo paralume era rosso.
+Son abat-jour était vert.	Il suo paralume era verde.
+Ses fleurs étaient rouges.	I suoi fiori erano rossi.
+Ses fleurs étaient jaunes.	I suoi fiori erano gialli.
+On y voyait la lune.	Si vedeva la luna.
+On y voyait une soucoupe.	Si vedeva un disco volante.
+Il y en avait trois.	Ce n'erano tre.
+Il y en avait quatre.	Ce n'erano quattro.
+Il n'y avait qu'un poisson.	C'era un solo pesce.
+Il y avait deux poissons.	C'erano due pesci.
+Ne bougez plus.	Non muovetevi.
+Salon {0} : retenez tout.	Salotto {0}: memorizzate tutto.
+Qu'est-ce qui a changé ?	Che cosa è cambiato?
+Tu avais un faux souvenir.	Avevi un falso ricordo.
+{0} avait un faux souvenir.	{0} aveva un falso ricordo.
+STOP !	STOP!
+COUREZ !	CORRETE!
+IL VA RALLUMER !	STA PER RIACCENDERE!
+Attendez qu'il éteigne.	Aspettate che spenga.
+Tu as les jumelles. Surveille-le.	Hai il binocolo. Tienilo d'occhio.
+{0} a les jumelles.	{0} ha il binocolo.
+AU HANGAR : {0} SUR {1}	NELL'HANGAR: {0} SU {1}
+Tu es au hangar. Clic droit : aider les autres.	Sei nell'hangar. Clic destro: aiutare gli altri.
+Clic droit : « Courez ! »	Clic destro: «Correte!»
+Clic droit : « Stop ! »	Clic destro: «Stop!»
+REPÉRÉ !	TI VEDO!
+{0} SAUVÉS !	{0} IN SALVO!
+{0} SAUVÉ !	{0} IN SALVO!
+ELLE RACCROCHE	RIATTACCA
+ELLE HÉSITE	ESITA
+« SEPT JOURS »	«SETTE GIORNI»
+La voix n'a plus rien à demander.	La voce non ha più niente da chiedere.
+La voix a votre numéro, maintenant.	Adesso la voce ha il vostro numero.
+VOUS N'ÊTES PAS FOUS	NON SIETE PAZZI
+PRESQUE SÛRS	QUASI SICURI
+ET SI C'ÉTAIT VOUS ?	E SE FOSTE VOI?
+Le salon a bien changé, trois fois.	Il salotto è cambiato davvero, tre volte.
+Un salon vous a échappé.	Un salotto vi è sfuggito.
+Le salon dit qu'il n'a jamais changé.	Il salotto dice di non essere mai cambiato.
+TOUS AU HANGAR	TUTTI NELL'HANGAR
+PERSONNE AU HANGAR	NESSUNO NELL'HANGAR
+{0} AU HANGAR	{0} NELL'HANGAR
+Les autres sont restés des cactus.	Gli altri sono rimasti cactus.
+Finalement, ils pouvaient tous vous arrêter.	Alla fine, potevano fermarvi tutti.
+Pour chacun	Per ognuno
+Elle est améliorée.	È migliorata.
+CAMÉRA {0} : {1}	TELECAMERA {0}: {1}
+IMAGE {0} SUR {1}	IMMAGINE {0} DI {1}
+{0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sono entrati: non potevano fermarvi tutti.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.
