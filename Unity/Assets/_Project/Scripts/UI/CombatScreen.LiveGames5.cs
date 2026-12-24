@@ -52,6 +52,9 @@ namespace Deck.UI
             return best;
         }
 
+        /// <summary>Tests : où cliquer pour toucher cette cachette.</summary>
+        public static Vector2 DebugChampSpot(int i) => new Vector2((ChampZone[i][0] + ChampZone[i][2]) * 0.5f, (ChampZone[i][1] + ChampZone[i][3]) * 0.5f);
+
         /// <summary>Le milieu de ce qu'on photographie : entre la cachette et la tête qui dépasse.</summary>
         private static Vector2 ChampAim(int i) => new Vector2(ChampPeek[i][0] * 0.45f + ChampAt[i][0] * 0.55f, (ChampPeek[i][1] - 330f * ChampPeek[i][2]) * 0.5f + (ChampAt[i][1] - ChampAt[i][3] * 0.5f) * 0.5f);
 
