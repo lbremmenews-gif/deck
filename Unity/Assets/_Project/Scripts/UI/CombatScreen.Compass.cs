@@ -106,7 +106,7 @@ namespace Deck.UI
                 int dd = d;
                 bool can = g.dirs.Contains(d), vertical = d % 2 == 0;
                 F.GridCaseV to = g.cases.FirstOrDefault(c => c.x == g.x + GridDx[dd] && c.y == g.y + GridDy[dd]);
-                string cap = !can || to == null ? "le bord de la carte" : to.done ? "déjà traversée" : to.kind == 0 ? (g.floors > 1 && !g.seesAround ? "seul le Chef la voit" : "face cachée") : GridKindName(to.kind);
+                string cap = !can || to == null ? "bord de la carte" : to.done ? "déjà traversée" : to.kind == 0 ? (g.floors > 1 && !g.seesAround ? "" : "face cachée") : GridKindName(to.kind);
                 float w = vertical ? 200f : 236f, h = vertical ? 66f : 64f;
                 float sx = d == 1 ? 1f : d == 3 ? -1f : 0f, sy = d == 2 ? 1f : d == 0 ? -1f : 0f;
                 float cx = CompassX + sx * (half + 14f + w * 0.5f), cy = CompassY + sy * (half + 5f + h * 0.5f);
@@ -143,22 +143,27 @@ namespace Deck.UI
                     }
                 shown += who.Count;
 
-                // ce qu'il y a derrière, en italique : à droite de l'écriteau (nord, sud), dessous (est, ouest)
-                TextMeshProUGUI note = Txt(_phase, cap, 18, can ? UiKit.Ink : CountGrey, false, d == 3 ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
+                // ce qu'il y a derrière : la case elle-même, en petit, comme sur la carte, et son nom. À droite de l'écriteau (nord, sud), dessous
+                // (est, ouest). Face cachée, le dos de la case suffit : « seul le Chef la voit » s'écrivait trois fois, et la consigne le dit déjà.
+                const float mini = 50f;
+                bool tileOn = can && to != null;
+                float tx = vertical ? cx + w * 0.5f + 14f + mini * 0.5f : d == 1 ? cx - w * 0.5f + 6f + mini * 0.5f : cx + w * 0.5f - 6f - mini * 0.5f;
+                float ty = vertical ? cy - sy * 4f : cy + h * 0.5f + 7f + mini * 0.5f;
+                if (tileOn) GridMiniCase(_phase, to, g, tx, ty, mini);
+                TextMeshProUGUI note = Txt(_phase, cap, 21, can ? UiKit.Ink : CountGrey, false, d == 3 ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
                 note.fontStyle = FontStyles.Italic;
-                note.enableAutoSizing = true; note.fontSizeMin = 12; note.fontSizeMax = 18;
                 note.textWrappingMode = TextWrappingModes.NoWrap;
+                float nw = vertical ? 165f : 230f, wide = cap.Length > 0 ? Mathf.Min(nw, note.GetPreferredValues(cap).x) : 0f;
+                note.enableAutoSizing = true; note.fontSizeMin = 14; note.fontSizeMax = 21;
+                float step = tileOn ? mini * 0.5f + 12f : -mini * 0.5f; // sans case dessinée, le mot prend sa place
+                if (d == 3) PlaceTL(note.rectTransform, tx - step - nw, ty - 15f, nw, 30f);
+                else PlaceTL(note.rectTransform, tx + step, ty - 15f, nw, 30f);
                 if (vertical)
                 {
-                    PlaceTL(note.rectTransform, cx + w * 0.5f + 12f, cy - sy * 8f - 14f, 340f, 28f);
-                    // la légende fait 200 px au plus : les sceaux se rangent juste après elle (quatre sceaux tiennent avant le bord de la page)
-                    note.rectTransform.sizeDelta = new Vector2(200f, 28f);
-                    PlaceTL(note.rectTransform, cx + w * 0.5f + 12f, cy - sy * 8f - 14f, 200f, 28f);
-                    float sx0 = cx + w * 0.5f + 12f + Mathf.Min(200f, note.GetPreferredValues(cap).x) + 12f;
-                    for (int j = 0; j < who.Count; j++) GridSeal(who[j], sx0 + seal * 0.5f + j * (seal + gap), cy - sy * 8f, seal);
+                    // les sceaux de ceux qui la montrent se rangent juste après (quatre tiennent avant le bord de la page)
+                    float sx0 = tx + step + wide + (wide > 0f ? 10f : 2f);
+                    for (int j = 0; j < who.Count; j++) GridSeal(who[j], sx0 + seal * 0.5f + j * (seal + gap), ty, seal);
                 }
-                else if (d == 1) PlaceTL(note.rectTransform, cx - w * 0.5f + 4f, cy + h * 0.5f + 4f, 300f, 26f);
-                else PlaceTL(note.rectTransform, cx + w * 0.5f - 4f - 300f, cy + h * 0.5f + 4f, 300f, 26f);
 
                 // la zone qu'on clique : tout l'écriteau (elle ne bouge pas, lui se soulève au survol)
                 Image hit = GridBox(_phase, new Color(1f, 1f, 1f, 0f), "Aller " + GridDirNames[d]);
@@ -208,6 +213,7 @@ namespace Deck.UI
                 TextMeshProUGUI what = Txt(_phase, "CLIQUE UNE DIRECTION", 21, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                 what.enableAutoSizing = true; what.fontSizeMin = 15; what.fontSizeMax = 21;
                 Place(what.rectTransform, 1115f, 356f, 318f, 30f);
+                TipOnText(what.rectTransform, "Ta direction", "Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.");
                 Image arrow = Img(_phase, "fleche_courbe", "Flèche vers la boussole");
                 if (arrow.sprite != null)
                 {
@@ -232,21 +238,32 @@ namespace Deck.UI
                 Place(you.rectTransform, 1115f, 322f, 330f, 30f);
                 TextMeshProUGUI where = Txt(_phase, (mine == 1 || mine == 3 ? "L'" : "LE ") + GridDirNames[mine], 26, UiKit.Red, true, TextAlignmentOptions.Center, 3);
                 Place(where.rectTransform, 1115f, 354f, 330f, 34f);
-                TextMeshProUGUI still = Txt(_phase, "Tu peux encore changer.", 16, CountGrey, false, TextAlignmentOptions.Center);
+                TextMeshProUGUI still = Txt(_phase, "Tu peux encore changer.", 19, CountGrey, false, TextAlignmentOptions.Center);
                 still.fontStyle = FontStyles.Italic;
-                Place(still.rectTransform, 1115f, 390f, 330f, 24f);
+                Place(still.rectTransform, 1115f, 392f, 330f, 28f);
             }
-            // en bas à gauche : l'autre façon de montrer ; en bas à droite : où en est la table
-            TextMeshProUGUI hint = Txt(_phase, "Tu peux aussi cliquer une case voisine, sur la carte.", 16, CountGrey, false, TextAlignmentOptions.TopLeft);
-            hint.fontStyle = FontStyles.Italic;
-            hint.textWrappingMode = TextWrappingModes.Normal;
-            hint.enableAutoSizing = true; hint.fontSizeMin = 12; hint.fontSizeMax = 16;
-            PlaceTL(hint.rectTransform, GridRx, 558f, 228f, 46f);
+            // Les deux lignes grises du bas sont parties (24 décembre) : les flèches de la carte montrent qu'on peut y cliquer (la bulle de la
+            // consigne le dit aussi), et la rangée des joueurs dit déjà qui a répondu.
             DebugCompassCount = shown == 0 ? "Personne n'a encore montré de direction." : shown + " sur " + f.seats.Count + (shown > 1 ? " ont montré une direction." : " a montré une direction.");
-            TextMeshProUGUI count = Txt(_phase, DebugCompassCount, 16, CountGrey, false, TextAlignmentOptions.TopRight);
-            count.fontStyle = FontStyles.Italic;
-            count.enableAutoSizing = true; count.fontSizeMin = 12; count.fontSizeMax = 16;
-            PlaceTL(count.rectTransform, 1560f, 558f, 310f, 26f);
+        }
+
+        /// <summary>Une case de la carte, en petit : son dos si on ne la connaît pas, sinon son dessin (mêmes couleurs que le plateau, GridBoard).</summary>
+        private void GridMiniCase(Transform parent, F.GridCaseV c, F.GridV g, float cx, float cy, float size)
+        {
+            Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
+            bool secret = !c.seen;
+            Image bg = GridBox(parent, c.kind == 0 || secret ? Color.Lerp(GridBack, region, 0.4f) : c.done ? GridDonePaper : GridSeenPaper, "Petite case " + c.x + "," + c.y);
+            Sprite tile = _art != null ? _art.Ui("case_tuile") : null;
+            if (tile != null) bg.sprite = tile; else UiKit.InkOutline(bg.gameObject, 2f);
+            bg.raycastTarget = false;
+            Place(bg.rectTransform, cx, cy, size, size);
+            string art = c.kind != 0 ? GridKindPicto(c.kind) : g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
+            if (art == null) return;
+            Image ic = Img(bg.transform, art, "Dessin");
+            ic.raycastTarget = false;
+            if (ic.sprite == null) { ic.enabled = false; return; }
+            ic.color = new Color(1f, 1f, 1f, c.kind == 0 ? 0.3f : c.done ? 0.45f : 1f);
+            Local(ic.rectTransform, 0f, 0f, size * 0.62f, size * 0.62f);
         }
     }
 }
