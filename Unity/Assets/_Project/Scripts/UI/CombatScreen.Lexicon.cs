@@ -31,7 +31,7 @@ namespace Deck.UI
             ("Rat, Crapaud, Hibou", "4f7d55", new[] { "babiole:c/babiole", "forge:c/coup_d_enclume", "epee:c/epee", "ombre:etat_ombre;d49a16", "designe:designe_sceau;f0e4c6", "lumiere:orbe_energie;4b3a63" }),
             ("Le Serpent", "2b4f8f", new[] { "familier:c/nichee", "morsure_familier:c/venin_de_nichee", "gober:c/gueule_beante", "bouchee:c/bouchee", "ventre:etat_ventre;f0e4c6" }),
             ("Poisson et Chien", "3f8f9a", new[] { "glissant:etat_glissant;f0e4c6", "bulle:etat_bulles", "repeche:c/belle_prise", "mordre:c/montrer_les_crocs", "croc:etat_croc;a5683a", "proie:etat_proie;f0e4c6" }),
-            ("Le possédé", "4b3a63", new[] { "voix:picto_echo;f0e4c6", "yeux:etat_mauvais_oeil", "oeil_frappe:c/oeil_frappe", "oeil_reveil:c/oeil_reveil", "oeil_piege:c/oeil_piege", "deplacer_porte:porte_prete" }),
+            ("Le possédé", "4b3a63", new[] { "voix:picto_echo;f0e4c6", "yeux:etat_mauvais_oeil", "oeil_frappe:c/oeil_frappe", "oeil_reveil:c/oeil_reveil", "oeil_piege:c/oeil_piege", "deplacer_porte:porte_prete", "detourner_table:boussole_cadran" }),
             ("Le Chef et l'hôtel", "2c4f9e", new[] { "chef_etage:picto_couronne", "conclave:case_conclave", "suite_presidentielle:hotel_enseigne_neon", "chef_a_vie:bicorne;c2412b", "enveloppe:enveloppe" }),
         };
 

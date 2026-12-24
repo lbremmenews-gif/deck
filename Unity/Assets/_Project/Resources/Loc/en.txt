@@ -74,7 +74,7 @@ Combat	Combat
 Souvenirs	Keepsakes
 Carole Hotel	Carole Hotel
 Le tribunal	The Trial
-Le Bagage	The Baggage
+Le Bagage	The Suitcase
 La Fête foraine du Diable	The Devil's Funfair
 La carte	The map
 L'élection du Chef	The Chief election
@@ -1891,7 +1891,7 @@ Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et 
 À chaque étage, on élit un Chef de confiance. Lui seul voit les cases autour et lit dans la boule le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre. {0} Conclaves par étage peuvent le changer.	On each floor, you elect a trusted Chief. They alone see the tiles around and read in the ball the number of steps to the Door. They announce a number, the true one or another. {0} Conclaves per floor can change them.
 On élit un Chef à chaque étage, puis tous les {0} pas. Lui seul voit les cases autour et lit la boule : le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre.	A Chief is elected on each floor, then every {0} steps. Only they see the tiles around and read the ball: the number of steps to the Door. They announce a number, the true one or another.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu reçois un paquet de {0} cartes. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After each combat, you receive a pack of {0} cards. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
-Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis une carte parmi {0} après chaque combat. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. A baggage kicks off your deck, then one card out of {0} after each combat. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
+Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis une carte parmi {0} après chaque combat. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. A suitcase kicks off your deck, then one card out of {0} after each combat. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After each of the {0} first combats, you receive a pack of {1} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After the first combat, you receive a pack of {0} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule deux fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {0} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball Two times. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat {0} coins.
@@ -2449,7 +2449,7 @@ Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce
 # ArcanaGame.cs
 La partie a commencé.	The game has begun.
 L'un de vous a mangé. Ce n'est pas toi.	One of you has eaten. It's not you.
-Avant de partir, chacun choisit un bagage.	Before leaving, each chooses a baggage.
+Avant de partir, chacun choisit un bagage.	Before leaving, each chooses a suitcase.
 Le trésor	The treasure
 La table fait le détour.	The table takes the detour.
 La main qui poussait vos pions ne les pousse plus. Elle s'abat sur le chemin.	The hand that pushed your pawns pushes them no more. It comes crashing down on the path.
@@ -3760,7 +3760,7 @@ il ne manque que <color=#{0}><b>{1}</b></color>	only missing <color=#{0}><b>{1}<
 manque : {0}	missing: {0}
 
 # CombatScreen.Bag.cs
-Prends un bagage : c'est le début de ton deck.	Take a baggage: it's the start of your deck.
+Prends un bagage : c'est le début de ton deck.	Take a suitcase: it's the start of your deck.
 LANCE UN STYLE	STARTS A STYLE
 SURPRISE	SURPRISE
 carte de base retirée	basic card removed
@@ -3770,7 +3770,7 @@ cartes améliorées	upgraded cards
 PRENDRE	TAKE
 Les autres choisissent en même temps.	The others choose at the same time.
 Tu as pris « {0} ».	You took "{0}".
-Bagage {0} carte {1}	Baggage {0} card {1}
+Bagage {0} carte {1}	Suitcase {0} card {1}
 
 # CombatScreen.Bonds.cs
 {0} a choisi {1}.	{0} chose {1}.
@@ -6187,8 +6187,8 @@ Vous partez du milieu. C'est l'endroit le plus loin de tout. Choisissez une dire
 Premier combat. Les anges sont encore engourdis. Profitez-en : ça ne durera pas.	First combat. The angels are still numb. Enjoy it: it won't last.
 Ils se réveillent à peine. C'est le moment d'apprendre vos cartes. Le prochain ne bâillera pas.	They're barely awake. It's time to learn your cards. The next one won't yawn.
 Le premier ange dort debout. Ne vous habituez pas : chaque pas que vous faites les réveille un peu plus.	The first angel sleeps standing up. Don't get used to it: each step you take wakes them a little more.
-Avant de partir, un bagage chacun. On ne choisit pas ce qu'on emporte au Paradis. Ici, si.	Before leaving, a baggage each. One doesn't choose what one takes to Paradise. Here, one does.
-Trois bagages, un seul à prendre. Les deux autres resteront là. Ils ont l'habitude.	Three baggages, only one to take. The other two will stay. They're used to it.
+Avant de partir, un bagage chacun. On ne choisit pas ce qu'on emporte au Paradis. Ici, si.	Before leaving, a suitcase each. One doesn't choose what one takes to Paradise. Here, one does.
+Trois bagages, un seul à prendre. Les deux autres resteront là. Ils ont l'habitude.	Three suitcases, only one to take. The other two will stay. They're used to it.
 Prenez ce qui vous ressemble. Vous aurez tout le chemin pour le regretter.	Take what's most like you. You'll have the whole way to regret it.
 Il vous faut un Chef. Lui seul lira la boule. Vous, vous lirez son visage.	You need a Chief. They alone will read the ball. You will read their face.
 On vote. Pas pour soi : ce serait trop simple, et l'un de vous n'attend que cela.	You're voting. Not for yourself: that would be too easy, and one of you is just waiting for it.
@@ -6680,7 +6680,7 @@ la malédiction {0} rejoint ton deck	the curse {0} joins your deck
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	I'm Salem, the Carole Hotel's cat. To try it out, click PLAY SOLO: bots hold the other seats.
-Choisis un bagage : un bonus gardé toute la partie.	Choose a baggage: a bonus kept all game.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Choose a suitcase: three cards for your deck, or a relic.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. You're the Possessed. Make the table lose without showing yourself. Your powers: the DARK TAB, top right.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	The Snaring Eye, at the bottom of the map: click it, then a neighboring mystery. The table sees nothing. You can do it once per floor.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Last floor. At the Door, you'll play Melchisédech, with the eyes he has left in hand.
@@ -7043,6 +7043,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	You open a table\nand giv
 Tu tapes le code\nqu'on t'a donné.	You type the code\nyou were given.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	TO PLAY, YOU NEED TO BE\nIN VOICE CHAT ON DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Before starting a game, meet the other players\nin a Discord voice channel.\nHere everything is decided out loud:\nyou vote, you suspect, you lie.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Here everything is decided out loud:\nyou vote, you suspect, you lie.
 Vocal sur Discord	Voice chat on Discord
 C'est compris	Got it
 C'EST COMPRIS	GOT IT
@@ -7090,6 +7091,10 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+question {0} / 3	question {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	At the end of the combat, the Mole will deliver it instead of the true one. To whom?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Only one per floor. You can change until the end of the combat.
+LA CARTE	THE MAP
 {0} attaque	{0} [attack|attacks]
 {0} attaques	{0} [attack|attacks]
 {0} parade	{0} [parry|parries]
@@ -7491,7 +7496,7 @@ le narrateur, écrit en haut de l'écran	the narrator, written at the top of the
 la vitesse des gestes en combat	how fast things move in combat
 ANIMATIONS	ANIMATIONS
 1 à 0 : une carte  ·  E : fin du tour	1 to 0: a card  ·  E: end turn
-Bêta 13 · décembre	Beta 13 · December
+Bêta 13 · 24 décembre	Beta 13 · December 24
 Des parties plus courtes.	Shorter games.
 Moins de combats, plus d'événements.	Fewer combats, more events.
 En Ombre, le Hibou frappe bien plus fort.	In Shadow, the Owl hits much harder.
@@ -7501,8 +7506,8 @@ Le traître peut détourner la table.	The traitor can divert the table.
 Il déplace la Porte une fois par étage.	They move the Door once per floor.
 L'étage 2 est encore plus petit.	Floor 2 is even smaller.
 Le Péage est refait : un volontaire suffit.	The Toll is redone: one volunteer is enough.
-« Comment jouer » se lit en images.	"How to play" is now told in pictures.
-Le Lexique de la Collection aussi.	So is the Collection's Glossary.
+Le jeu démarre bien moins fort.	The game starts much quieter.
+« Comment jouer » et le Lexique sont en images.	"How to play" and the Glossary are in pictures.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	In Shadow, your cards strike very hard, at a random angel. Back in Light, the whole table shields itself.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Chiaroscuro: in Shadow, its cards strike very hard, at a random angel. The Long Night: keeps its Vigil cards, which grow every turn. The Shepherd: supports its allies and makes the angels confess.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Thirteen places set. On the menu: "Let each feed his neighbor."
@@ -7563,7 +7568,7 @@ Il annonce un chiffre : le vrai, ou un autre.	They announce a number: the true o
 Deux Conclaves par étage peuvent le changer.	Two Conclaves per floor can change them.
 {0} Conclaves par étage peuvent le changer.	{0} Conclaves per floor can change them.
 Tu pars avec des attaques et des armures simples.	You start with simple attacks and blocks.
-Un bagage lance ton deck.	A baggage kicks off your deck.
+Un bagage lance ton deck.	A suitcase kicks off your deck.
 Après chaque combat, tu prends une carte parmi {0}.	After each fight, you pick one card out of {0}.
 Les cartes d'un même style vont ensemble.	Cards of the same style go together.
 La vie est rare : seul le Carole Hotel soigne vraiment.	Life is scarce: only the Carole Hotel really heals.
@@ -8713,7 +8718,7 @@ Un Conclave par étage peut le changer, sauf après Napoléon.	One Conclave per 
 On élit un Chef à chaque étage, puis tous les 	A Chief is elected on each floor, then every 
  pas. Lui seul voit les cases autour et lit la boule : le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre.	 steps. Only they see the tiles around and read the ball: the number of steps to the Door. They announce a number, the true one or another.
 Tu pars avec des attaques et des armures simples. 	You start with simple attacks and blocks. 
-Un bagage lance ton deck, puis une carte parmi 	A baggage kicks off your deck, then one card out of 
+Un bagage lance ton deck, puis une carte parmi 	A suitcase kicks off your deck, then one card out of 
  après chaque combat.	 after each combat.
 chacun des 	each of the 
  premiers combats	 first combats
@@ -9774,7 +9779,7 @@ objectif 	objective
  par 	 by 
  ajoute 	 adds 
  devient 	 becomes 
-Bagage 	Baggage 
+Bagage 	Suitcase 
 Avant 	Before 
  descendent. 	 go down. 
  choisissent. 	 are choosing. 

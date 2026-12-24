@@ -369,10 +369,10 @@ namespace Deck.UI
             TipOn(orb.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Énergie", text = "Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.", classId = "" } }, true, 262f, 912f); // revue 35-36 : bulle étroite, à droite du soleil, finie avant la main (y 915) : bulle étroite, à droite du soleil, dans le vide avant la main (x 250 à 525)
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
-            Place(draw.rectTransform, 62, 1008, 72, 88);
+            Place(draw.rectTransform, 66, 1012, 92, 112); // 72 x 88 avant le 24 décembre : perdue dans le coin d'une grande table
             Image dn = Img(draw.transform, "pastille_nombre", "Nombre");
-            Local(dn.rectTransform, 27, 33, 34, 34);
-            _drawT = Txt(dn.transform, "", 17, UiKit.Ink, true);
+            Local(dn.rectTransform, 34, 38, 44, 44);
+            _drawT = Txt(dn.transform, "", 22, UiKit.Ink, true);
             UiKit.Stretch(_drawT.rectTransform);
             MakeClickable(draw, () => ShowPile(0));
             TipOn(draw.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Pioche" + (_drawT != null && _drawT.text.Length > 0 ? " : " + _drawT.text : ""), text = "Les cartes qui te restent à piocher. Au début de ton tour, tu en prends 5. Clic : les voir.", classId = "" } }, false);
@@ -380,10 +380,10 @@ namespace Deck.UI
             _pioLabel.gameObject.SetActive(false);
 
             Image disc = Img(_hud, "pile_defausse", "Défausse");
-            Place(disc.rectTransform, 1852, 1008, 72, 88);
+            Place(disc.rectTransform, 1850, 1012, 92, 112);
             Image dd = Img(disc.transform, "pastille_nombre", "Nombre");
-            Local(dd.rectTransform, -27, 33, 34, 34);
-            _discardT = Txt(dd.transform, "", 17, UiKit.Ink, true);
+            Local(dd.rectTransform, -34, 38, 44, 44);
+            _discardT = Txt(dd.transform, "", 22, UiKit.Ink, true);
             UiKit.Stretch(_discardT.rectTransform);
             MakeClickable(disc, () => ShowPile(1));
             TipOn(disc.rectTransform, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Défausse" + (_discardT != null && _discardT.text.Length > 0 ? " : " + _discardT.text : ""), text = "Tes cartes jouées, et celles de ta main à la fin du tour. Quand la pioche est vide, la défausse est mélangée et devient la pioche. Clic : la voir.", classId = "" } }, false);
@@ -3115,14 +3115,39 @@ namespace Deck.UI
             g.raycastTarget = false;
         }
 
+        /// <summary>Habille une fenêtre crème : la feuille des paquets, un bandeau de couleur en tête et le titre gothique en crème.</summary>
+        private void PopupSheet(RectTransform panel, float w, float h, float bandH, Color hue, string title)
+        {
+            Sprite sheet = _art != null ? _art.Ui("paquet_feuille") : null;
+            Image p = panel.GetComponent<Image>();
+            if (sheet == null || p == null) return;
+            p.sprite = sheet; p.color = Color.white;
+            foreach (Outline o in panel.GetComponents<Outline>()) o.enabled = false;
+            Transform grain = panel.Find("Grain du papier");
+            if (grain != null) grain.gameObject.SetActive(false);
+            TextMeshProUGUI head = panel.GetComponentInChildren<TextMeshProUGUI>();
+            Image band = Img(panel, "paquet_bandeau", "Bandeau"); band.raycastTarget = false; band.color = hue;
+            Local(band.rectTransform, 0f, -h * 0.5f + bandH * 0.5f, w, bandH);
+            band.transform.SetAsFirstSibling();
+            if (head == null) return;
+            head.color = UiKit.Cream; head.fontSize = 48f;
+            Local(head.rectTransform, 0f, -h * 0.5f + bandH * 0.5f, w - 120f, bandH - 20f);
+            Gothic(head, title);
+        }
+
         private void ShowHistoryPopup()
         {
             Sfx.Play("onglet");
-            RectTransform panel = OpenPopup("Journal", 1000, 760);
+            const float w = 1180f, h = 880f, bandH = 96f;
+            RectTransform panel = OpenPopup("Journal", w, h);
+            PopupSheet(panel, w, h, bandH, UiKit.Hex(0x2b4f8f), "Journal");
             var lines = _log.Where(l => l.kind != "CardDrawn" && l.kind != "voix_off" && l.kind != "possession" && l.kind != "souffle" && !string.IsNullOrEmpty(l.text)).Select(l => l.text).ToList();
-            string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 22)));
-            TextMeshProUGUI t = Txt(panel, text, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-            Local(t.rectTransform, 0, 10, 900, 560);
+            string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 16)));
+            // 24 décembre : seize lignes aérées au lieu de vingt-deux tassées ; ce qui ne tiendrait pas rapetisse au lieu d'être coupé
+            TextMeshProUGUI t = Txt(panel, text, 22, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            Local(t.rectTransform, 0, 4, w - 140f, 620);
+            t.lineSpacing = 22f;
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 22;
             t.textWrappingMode = TextWrappingModes.Normal;
             t.overflowMode = TextOverflowModes.Truncate;
         }

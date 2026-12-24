@@ -16,7 +16,7 @@ namespace Deck.UI
     public sealed class Sfx : MonoBehaviour
     {
         /// <summary>Volume des bruitages, de 0 à 1 (réglage du joueur).</summary>
-        public static float Volume = 0.8f;
+        public static float Volume = SoundSettings.SfxDefault;
         /// <summary>Pour les tests : dernière clé demandée et nombre de sons réellement partis.</summary>
         public static string LastKey { get; private set; } = "";
         public static int Played { get; private set; }

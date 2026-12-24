@@ -17,6 +17,8 @@ namespace Deck.UI
         /// <summary>« Reprendre » sur l'accueil (partie solo) et sur « Jouer à plusieurs » (partie en ligne de l'hôte).</summary>
         public event Action ResumeSoloChosen, ResumeOnlineChosen;
 
+        private const float ReX = 1448f, ReY = 476f, ReW = 640f, ReH = 208f, ReStub = 140f, ReCard = 100f, ReOnY = 1006f, ReOnW = 980f, ReOnH = 104f;
+
         /// <summary>Pour le test : le billet « Une partie t'attend » est à l'écran.</summary>
         public bool DebugResumeShown { get; private set; }
 
@@ -51,43 +53,52 @@ namespace Deck.UI
             string summary = GameSave.Summary(kind);
             if (summary == null) return;
             DebugResumeShown = true;
+            // 24 décembre : agrandi, avec la carte du héros qui attend ; accueil : posé sur l'échelle de la page de droite, entre l'œil (qui doit
+            // rester entier, son bas est à y 335) et la bulle de Salem ou les cartes du pied de l'échelle (y 640 et plus bas) ;
+            // « Jouer à plusieurs » : sous les deux panneaux et le rappel du vocal (il finit à y 940)
+            float w = online ? ReOnW : ReW, h = online ? ReOnH : ReH, y = online ? ReOnY : ReY;
+            RectTransform slip = UiKit.Rect("Partie sauvegardée", _page);
+            Place(slip, online ? 960f : ReX, y, w, h);
+            Image shade = Img(slip, null, "Ombre"); shade.color = new Color(0.05f, 0.04f, 0.06f, 0.35f); Local(shade.rectTransform, 8f, 9f, w, h);
             bool billet = _art != null && _art.Ui("billet_papier") != null;
-            Image paper = Img(_page, billet ? "billet_papier" : null, "Partie sauvegardée");
+            Image paper = Img(slip, billet ? "billet_papier" : null, "Billet");
+            Stretch(paper.rectTransform);
             if (billet) paper.type = Image.Type.Sliced; else { paper.color = UiKit.Cream; UiKit.InkOutline(paper.gameObject, 3f); }
-            // accueil : posé sur l'échelle de la page de droite, entre l'œil (qui doit rester entier) et la bulle de Salem ou les cartes du
-            // pied de l'échelle (y 640 et plus bas) ; « Jouer à plusieurs » : sous les deux panneaux et le rappel du vocal
-            if (online) Place(paper.rectTransform, 960, 1004, 700, 92);
-            else Place(paper.rectTransform, 1448, 490, 560, 128);
-            float w = online ? 700 : 560, h = online ? 92 : 128;
-            TextMeshProUGUI head = Txt(paper.rectTransform, online ? "UNE PARTIE EN LIGNE T'ATTEND" : "UNE PARTIE T'ATTEND", online ? 19 : 21, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
-            TextMeshProUGUI sub = Txt(paper.rectTransform, summary, 18, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            if (online)
-            {
-                Local(head.rectTransform, -w * 0.5f + 30 + 190, -14, 380, 30);
-                Local(sub.rectTransform, -w * 0.5f + 30 + 190, 16, 380, 26);
-            }
-            else
-            {
-                Local(head.rectTransform, -w * 0.5f + 30 + 160, -28, 320, 32);
-                Local(sub.rectTransform, -w * 0.5f + 30 + 160, 6, 320, 28);
-                TextMeshProUGUI hint = Txt(paper.rectTransform, "reprends là où tu t'étais arrêté", 15, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
-                hint.fontStyle = FontStyles.Italic;
-                Local(hint.rectTransform, -w * 0.5f + 30 + 160, 34, 320, 24);
-            }
-            head.enableAutoSizing = sub.enableAutoSizing = true; head.fontSizeMin = 13; sub.fontSizeMin = 12;
 
-            Image go = Img(paper.rectTransform, "bouton_jaune", "Reprendre");
-            Local(go.rectTransform, w * 0.5f - 30 - 80 - (online ? 120 : 0), online ? 0 : -18, 160, 48);
-            if (go.sprite == null) go.color = UiKit.Cream;
-            TextMeshProUGUI gt = Txt(go.transform, "REPRENDRE", 17, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Stretch(gt.rectTransform); gt.margin = new Vector4(6, 0, 10, 6);
+            float left = -w * 0.5f + 34f;
+            string cls = online ? null : GameSave.HeroId(kind);
+            if (cls != null)
+            {
+                // le talon : la couleur du héros, sa carte posée dessus, un peu de travers
+                Image stub = Img(slip, null, "Talon"); stub.color = CombatScreen.ClassInk(cls);
+                Local(stub.rectTransform, -w * 0.5f + 14f + ReStub * 0.5f, 0f, ReStub, h - 28f);
+                HomeCard(slip, cls, -w * 0.5f + 14f + ReStub * 0.5f, 0f, ReCard, 5f);
+                left = -w * 0.5f + 14f + ReStub + 28f;
+            }
+            float tw = online ? w - 456f : w * 0.5f - 30f - left;
+            TextMeshProUGUI head = Txt(slip, online ? "UNE PARTIE EN LIGNE T'ATTEND" : "UNE PARTIE T'ATTEND", online ? 22 : 27, UiKit.Hex(0xa8321f), true, TextAlignmentOptions.MidlineLeft, 2);
+            TextMeshProUGUI sub = Txt(slip, summary, online ? 20 : 22, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            Local(head.rectTransform, left + tw * 0.5f, online ? -17f : -62f, tw, 38f);
+            Local(sub.rectTransform, left + tw * 0.5f, online ? 18f : -22f, tw, 32f);
+            head.enableAutoSizing = sub.enableAutoSizing = true;
+            head.fontSizeMin = sub.fontSizeMin = 14f; head.fontSizeMax = head.fontSize; sub.fontSizeMax = sub.fontSize;
+
+            Vector2 goAt = online ? new Vector2(w * 0.5f - 34f - 140f - 14f - 105f, 0f) : new Vector2(left + 115f, 44f);
+            Vector2 noAt = online ? new Vector2(w * 0.5f - 34f - 70f, 0f) : new Vector2(left + 230f + 14f + 70f, 44f);
+            Image go = Img(slip, "bouton_jaune", "Reprendre");
+            Local(go.rectTransform, goAt.x, goAt.y, online ? 210f : 230f, 66f);
+            if (go.sprite == null) go.color = UiKit.Ochre;
+            TextMeshProUGUI gt = Txt(go.transform, "REPRENDRE", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            Stretch(gt.rectTransform); gt.margin = new Vector4(10, 0, 14, 7);
+            gt.enableAutoSizing = true; gt.fontSizeMin = 13f; gt.fontSizeMax = 22f;
             Clickable(go, () => { Sfx.Play("clic"); if (online) ResumeOnlineChosen?.Invoke(); else ResumeSoloChosen?.Invoke(); });
 
-            Image forget = Img(paper.rectTransform, "bouton_creme", "Oublier");
-            Local(forget.rectTransform, w * 0.5f - 30 - 55, online ? 0 : 34, 110, online ? 48 : 36);
+            Image forget = Img(slip, "bouton_creme", "Oublier");
+            Local(forget.rectTransform, noAt.x, noAt.y, 140f, 56f);
             if (forget.sprite == null) forget.color = UiKit.Cream;
-            TextMeshProUGUI ft = Txt(forget.transform, "OUBLIER", 14, UiKit.Muted, true, TextAlignmentOptions.Center, 1);
-            Stretch(ft.rectTransform); ft.margin = new Vector4(4, 0, 8, 4);
+            TextMeshProUGUI ft = Txt(forget.transform, "OUBLIER", 17, UiKit.Hex(0x5c5347), true, TextAlignmentOptions.Center, 1);
+            Stretch(ft.rectTransform); ft.margin = new Vector4(8, 0, 12, 6);
+            ft.enableAutoSizing = true; ft.fontSizeMin = 11f; ft.fontSizeMax = 17f;
             // deux clics, comme QUITTER : « SÛR ? » puis la sauvegarde s'efface
             bool armed = false;
             Clickable(forget, () =>

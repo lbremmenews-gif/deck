@@ -5547,7 +5547,7 @@ la malédiction {0} rejoint ton deck	der Fluch {0} kommt in dein Deck
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	Ich bin Salem, der Kater vom Carole Hotel. Zum Ausprobieren klick auf ALLEIN SPIELEN: Roboter übernehmen die anderen Plätze.
-Choisis un bagage : un bonus gardé toute la partie.	Wähle ein Gepäckstück: ein Bonus für das ganze Spiel.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Wähle ein Gepäckstück: drei Karten für dein Deck oder ein Relikt.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. Du bist der Besessene. Lass den Tisch verlieren, ohne dich zu zeigen. Deine Kräfte: der DUNKLE REITER, oben rechts.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	Das Auge, das Fallen stellt, unten auf der Karte: Klick darauf, dann auf ein Geheimnis daneben. Der Tisch sieht nichts. Einmal pro Stockwerk.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Letztes Stockwerk. An der Tür spielst du Melchisedek, mit den Augen, die ihm geblieben sind, auf der Hand.
@@ -5882,6 +5882,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Du öffnest einen Tisch\n
 Tu tapes le code\nqu'on t'a donné.	Du gibst den Code ein,\nden du bekommen hast.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	ZUM SPIELEN MÜSST IHR\nIM DISCORD-SPRACHCHAT SEIN
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Triff dich vor dem Start mit den anderen Spielern\nin einem Discord-Sprachkanal.\nHier wird alles laut entschieden:\nMan stimmt ab, man verdächtigt, man lügt.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Hier wird alles laut entschieden:\nMan stimmt ab, man verdächtigt, man lügt.
 Vocal sur Discord	Discord-Sprachchat
 C'est compris	Verstanden
 C'EST COMPRIS	VERSTANDEN
@@ -5928,6 +5929,10 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+question {0} / 3	Frage {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Am Ende des Kampfes übergibt der Maulwurf sie statt der echten. An wen?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Nur eine pro Stockwerk. Du kannst bis zum Ende des Kampfes wechseln.
+LA CARTE	DIE LANDKARTE
 {0} attaque	{0} [Angriff|Angriffe]
 {0} attaques	{0} [Angriff|Angriffe]
 {0} parade	{0} [Parade|Paraden]
@@ -6332,7 +6337,7 @@ le narrateur, écrit en haut de l'écran	der Erzähler, oben auf dem Bildschirm
 la vitesse des gestes en combat	wie schnell sich im Kampf alles bewegt
 ANIMATIONS	ANIMATIONEN
 1 à 0 : une carte  ·  E : fin du tour	1 bis 0: eine Karte  ·  E: Zugende
-Bêta 13 · décembre	Beta 13 · Dezember
+Bêta 13 · 24 décembre	Beta 13 · 24. Dezember
 Des parties plus courtes.	Kürzere Partien.
 Moins de combats, plus d'événements.	Weniger Kämpfe, mehr Ereignisse.
 En Ombre, le Hibou frappe bien plus fort.	Im Schatten schlägt die Eule viel härter zu.
@@ -6342,8 +6347,8 @@ Le traître peut détourner la table.	Der Verräter kann den Tisch umlenken.
 Il déplace la Porte une fois par étage.	Einmal pro Stockwerk versetzt er die Tür.
 L'étage 2 est encore plus petit.	Stockwerk 2 ist noch kleiner.
 Le Péage est refait : un volontaire suffit.	Die Maut ist neu: Ein Freiwilliger genügt.
-« Comment jouer » se lit en images.	Die „Spielanleitung“ gibt es jetzt in Bildern.
-Le Lexique de la Collection aussi.	Das Glossar der Sammlung ebenso.
+Le jeu démarre bien moins fort.	Das Spiel startet viel leiser.
+« Comment jouer » et le Lexique sont en images.	„Spielanleitung“ und Glossar sind jetzt in Bildern.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	Im Schatten schlagen deine Karten sehr hart zu, auf einen zufälligen Engel. Zurück im Licht schützt sich der ganze Tisch.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Helldunkel: Im Schatten schlagen ihre Karten sehr hart zu, auf einen zufälligen Engel. Die lange Nacht: behält Wache-Karten, die jeden Zug wachsen. Der Hirte: unterstützt Verbündete und bringt Engel zum Gestehen.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Dreizehn Gedecke. Auf der Karte: „Jeder speise seinen Nächsten.“

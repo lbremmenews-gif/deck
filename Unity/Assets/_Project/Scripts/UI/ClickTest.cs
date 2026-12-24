@@ -4422,7 +4422,7 @@ namespace Deck.UI
             const string dir = "../revue/";
             bool bots = _c.botsForOtherSeats, grand = ArcanaAuthority.GrandMapMode, eyes = ArcanaAuthority.EyesMode, full = _c.fullGame, park = _parkPointer;
             ArcanaAuthority.GrandMapMode = true; ArcanaAuthority.EyesMode = true; _parkPointer = true;
-            // le lot RV joue avec les réglages du vrai jeu (étages à 30 % de mystères, Longue-Vue, Péage, complots d'abord)
+            // le lot RV joue avec les réglages du vrai jeu (étages à 50 % de mystères, Longue-Vue, Péage, complots d'abord)
             bool oldFloors = ArcanaAuthority.OldFloors; int lv = Deck.Rules.Flow.ArcanaGame.LongueVueOdds, to = Deck.Rules.Flow.ArcanaGame.TollOdds, tf = Deck.Rules.Flow.ArcanaGame.TollPerFloor, cp = Deck.Rules.Flow.ArcanaGame.ComplotPercent;
             ArcanaAuthority.OldFloors = false; Deck.Rules.Flow.ArcanaGame.LongueVueOdds = 8; Deck.Rules.Flow.ArcanaGame.TollOdds = 8; Deck.Rules.Flow.ArcanaGame.TollPerFloor = 1; Deck.Rules.Flow.ArcanaGame.ComplotPercent = 75;
             yield return RvSafe("combat, flashs, Dîme, récompense", RvCombat(me, dir));
@@ -4448,8 +4448,8 @@ namespace Deck.UI
             Check(game.Opt.Eyes && game.Opt.Grid, "RV : la partie tourne comme chez un joueur (grande carte " + game.Opt.Grid + ", trois yeux " + game.Opt.Eyes + ")");
             // RV 13. « j'ai l'impression de toujours voir les mêmes events », « il n'y a pas les événements conspirationnistes […] je veux vraiment les voir »
             var complotsAbsents = Deck.Rules.Flow.ArcanaGame.ComplotIds.Where(id => !game.Cat.Events.ContainsKey(id)).ToList();
-            Check(game.Opt.Map != null && game.Opt.Map.FloorEventPercent == 30 && Deck.Rules.Flow.ArcanaGame.ComplotPercent == 75 && complotsAbsents.Count == 0,
-                "RV 13 : les étages ont 30 % de mystères, et trois mystères ordinaires sur quatre tirent un des " + Deck.Rules.Flow.ArcanaGame.ComplotIds.Length + " complots (mystères " + (game.Opt.Map != null ? game.Opt.Map.FloorEventPercent : -1) + " %, complots d'abord " + Deck.Rules.Flow.ArcanaGame.ComplotPercent + " %, absents du catalogue : " + complotsAbsents.Count + ")");
+            Check(game.Opt.Map != null && game.Opt.Map.FloorEventPercent == 50 && Deck.Rules.Flow.ArcanaGame.ComplotPercent == 75 && complotsAbsents.Count == 0,
+                "RV 13 : les étages ont 50 % de mystères, et trois mystères ordinaires sur quatre tirent un des " + Deck.Rules.Flow.ArcanaGame.ComplotIds.Length + " complots (mystères " + (game.Opt.Map != null ? game.Opt.Map.FloorEventPercent : -1) + " %, complots d'abord " + Deck.Rules.Flow.ArcanaGame.ComplotPercent + " %, absents du catalogue : " + complotsAbsents.Count + ")");
 
             // RV 4. « ça parle de la dime, il faut retirer toutes les mentions à ça dans le jeu » : le lexique, « Comment jouer », la collection, ma vue
             var codex = Mentions(game.Codex(), "collection", "dîme");

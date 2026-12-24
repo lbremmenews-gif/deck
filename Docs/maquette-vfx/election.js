@@ -1,0 +1,10 @@
+// « Qui sera Chef ? » et « Le Conclave » agrandis (24 décembre). Mesures Elect… lues dans UI/CombatScreen.GridElect.cs.   node election.js <maquette.png> <capture unity_conclave_election>
+const vue = require('./outils/theatre'), [sortie, capture] = process.argv.slice(2);
+vue({ sortie, capture, mesures: ['GridElect'], images: { tenture: 'election_tenture', sol: 'sol_chef', couronne: 'picto_couronne', rayons: 'scene_couronnement_rayons', bulletin: 'bulletin_attendu', attente: 'attente_encre' }, dessin: g => {
+  const { x, C, im } = g, X = 1415, cap = (a, b, w, h, A, B, W, H) => { const k = im.capture.width / 1920; x.drawImage(im.capture, a * k, b * k, w * k, h * k, A, B, W, H); }; cap(0, 0, 1920, 1080, 0, 0, 1920, 1080);
+  for (const y of [166, 366, 566, 730]) cap(940, 730, 950, 200, 940, y, 950, 200);
+  x.drawImage(im.tenture, X - C.ElectClothW / 2, C.ElectClothY, C.ElectClothW, C.ElectClothH); x.drawImage(im.rayons, X - 95, C.ElectCrownY - 95, 190, 190); x.drawImage(im.couronne, X - C.ElectCrownSize / 2, C.ElectCrownY - C.ElectCrownSize / 2, C.ElectCrownSize, C.ElectCrownSize);
+  x.drawImage(im.sol, X - 470, C.ElectGroundY - C.ElectGroundH / 2, 940, C.ElectGroundH);
+  [['toi', 982], ['Le Crapaud', 1214], ['Le Hibou', 1445], ['Le Serpent', 1677]].forEach(([n, sx], i) => { const cx = X + (i - 1.5) * C.ElectStep, W = C.ElectCardW, H = C.ElectCardH; x.fillStyle = 'rgba(21,19,26,.22)'; x.fillRect(cx - W / 2 + 8, C.ElectCardY - H / 2 + 10, W, H); cap(sx, 277, 171, 270, cx - W / 2, C.ElectCardY - H / 2, W, H); g.t(n, cx, C.ElectNameY, 24, i ? g.INK : '#6d5a30', i ? 'SerifB' : 'Serif'); const w = x.measureText(n).width; x.drawImage(im.attente, cx + w / 2 + 6, C.ElectNameY - 12, 24, 24); if (i === 3) g.t('Chef en place', cx, C.ElectNoteY, 18, g.INK, 'SerifB'); });
+  g.t('Clique la carte de celui que tu veux pour Chef.', 962, C.ElectHintY, 25, g.INK, 'SerifB', 0, 'left'); x.drawImage(im.bulletin, C.ElectBlankX - 101, C.ElectHintY - 15, 42, 30); g.t('voter blanc', C.ElectBlankX - 50, C.ElectHintY, 23, g.INK, 'Serif', 0, 'left');
+  cap(940, 655, 950, 80, 940, 655 + C.ElectSaidDy, 950, 80); } });

@@ -5514,7 +5514,7 @@ la malédiction {0} rejoint ton deck	la maldición {0} entra en tu mazo
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	Soy Salem, el gato del Carole Hotel. Para probar, haz clic en JUGAR EN SOLITARIO: unos robots ocupan los demás asientos.
-Choisis un bagage : un bonus gardé toute la partie.	Elige un equipaje: una ventaja que conservas toda la partida.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Elige un equipaje: tres cartas para tu mazo o una reliquia.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. El poseído eres tú. Haz perder a la mesa sin que se note. Tus poderes: la PESTAÑA OSCURA, arriba a la derecha.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	El Ojo que tiende trampas, al pie del mapa: haz clic en él y luego en un misterio vecino. La mesa no ve nada. Puedes hacerlo una vez por piso.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Último piso. En la Puerta, jugarás como Melquisedec, con los ojos que le queden en la mano.
@@ -5781,7 +5781,7 @@ Salem guide le premier joueur, bulle après bulle.	Salem guía al primer jugador
 Les familiers du Serpent sont animés.	Los familiares de la Serpiente están animados.
 La Révélation est animée, héros par héros.	La Revelación está animada, héroe a héroe.
 Les écrans hors combat prennent vie : bougie, poussière, pages.	Las pantallas fuera de combate cobran vida: vela, polvo, páginas.
-Notes de mise à jour	Notas de la actualización
+Notes de mise à jour	Novedades
 les bêtas\nd'avant	las betas\nde antes
 À LA UNE	EN PORTADA
 C'EST LU	LEÍDO
@@ -5842,6 +5842,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Abres una mesa\ny das el 
 Tu tapes le code\nqu'on t'a donné.	Escribes el código\nque te han dado.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	PARA JUGAR HAY QUE ESTAR\nEN VOZ EN DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Antes de empezar una partida, reúnete con los demás jugadores\nen un canal de voz de Discord.\nAquí todo se decide en voz alta:\nse vota, se sospecha, se miente.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Aquí todo se decide en voz alta:\nse vota, se sospecha, se miente.
 Vocal sur Discord	Voz en Discord
 C'EST COMPRIS	ENTENDIDO
 Rappel vocal	Recordatorio de voz
@@ -5887,6 +5888,10 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+question {0} / 3	pregunta {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Al final del combate, el Topo la entregará en lugar de la verdadera. ¿A quién?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Solo una por piso. Puedes cambiar hasta el final del combate.
+LA CARTE	EL MAPA
 {0} attaque	{0} [ataque|ataques]
 {0} attaques	{0} [ataque|ataques]
 {0} parade	{0} [defensa|defensas]
@@ -6291,7 +6296,7 @@ le narrateur, écrit en haut de l'écran	el narrador, escrito en lo alto de la p
 la vitesse des gestes en combat	la velocidad de los gestos en combate
 ANIMATIONS	ANIMACIONES
 1 à 0 : une carte  ·  E : fin du tour	1 a 0: una carta  ·  E: fin del turno
-Bêta 13 · décembre	Beta 13 · diciembre
+Bêta 13 · 24 décembre	Beta 13 · 24 de diciembre
 Des parties plus courtes.	Partidas más cortas.
 Moins de combats, plus d'événements.	Menos combates, más eventos.
 En Ombre, le Hibou frappe bien plus fort.	En Sombra, el Búho golpea mucho más fuerte.
@@ -6301,8 +6306,8 @@ Le traître peut détourner la table.	El traidor puede desviar la mesa.
 Il déplace la Porte une fois par étage.	Mueve la Puerta una vez por piso.
 L'étage 2 est encore plus petit.	El piso 2 es aún más pequeño.
 Le Péage est refait : un volontaire suffit.	El Peaje está rehecho: basta un voluntario.
-« Comment jouer » se lit en images.	«Cómo jugar» se lee en imágenes.
-Le Lexique de la Collection aussi.	El Glosario de la Colección también.
+Le jeu démarre bien moins fort.	El juego arranca con el volumen mucho más bajo.
+« Comment jouer » et le Lexique sont en images.	«Cómo jugar» y el Glosario están en imágenes.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	En Sombra, tus cartas golpean muy fuerte, a un ángel al azar. Al volver a la Luz, toda la mesa se protege.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Claroscuro: en Sombra, sus cartas golpean muy fuerte, a un ángel al azar. La Larga Noche: guarda sus cartas de Vigilia, que crecen cada turno. El Pastor: apoya a sus aliados y hace confesar a los ángeles.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Trece cubiertos. En el menú: «Que cada uno alimente a su prójimo.»

@@ -58,9 +58,6 @@ namespace Deck.UI
         private bool _simClick;
 
         // éléments de page à animer
-        private readonly List<(TextMeshProUGUI t, Image left, Image right, float y)> _words = new List<(TextMeshProUGUI, Image, Image, float)>();
-        private readonly List<Image> _wordLines = new List<Image>();
-        private int _wordLineSel = -1; private float _wordLineAt;
         private readonly List<(RectTransform rt, Image im, float x, float y)> _panels = new List<(RectTransform, Image, float, float)>();
         private readonly List<(RectTransform rt, string cls)> _thumbs = new List<(RectTransform, string)>();
         private RectTransform _bigCard;
@@ -73,12 +70,11 @@ namespace Deck.UI
         public bool DebugShownLocked;
         public string DebugShownClass => _shownCls;
         private const string CheatWord = "CODES DE TRICHE";
-        /// <summary>Les choix de l'accueil ; QUITTER toujours en dernier (TitleMenu.Tear.cs). « CODES DE TRICHE » n'est là que si CheatMenu, et pas à la
-        /// hauteur de RÉGLAGES : ses deux yeux toucheraient l'enseigne HOTEL.</summary>
+        /// <summary>Les choix de l'accueil ; QUITTER toujours en dernier (TitleMenu.Tear.cs). « CODES DE TRICHE » n'est là que si CheatMenu.
+        /// Les deux premiers sont les grandes plaques (TitleMenu.Home.cs).</summary>
         private static readonly string[] TitleWords = CheatMenu
             ? new[] { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", CheatWord, "RÉGLAGES", "QUITTER" }
             : new[] { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", "RÉGLAGES", "QUITTER" };
-        private static readonly float[] TitleY = { 558f, 620f, 682f, 744f, 806f, 868f };
         private static readonly Color Veil = new Color(0.114f, 0.102f, 0.137f, 0.7f);
         private static readonly Color HpRed = UiKit.Hex(0xe8573f);
 
@@ -209,7 +205,7 @@ namespace Deck.UI
             _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _wordLines.Clear(); _climbers.Clear(); ClearTablePics(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _ficheMedal = null; _okTab = null; _randomTile = null;
+            _words.Clear(); _climbers.Clear(); ClearTablePics(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _ficheMedal = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -245,7 +241,7 @@ namespace Deck.UI
         /// <summary>Pour le test : la feuille « vocal sur Discord » est à l'écran.</summary>
         public bool DebugDiscordShown => _current == Page.Discord;
         public const string DiscordTitle = "POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD";
-        public const string DiscordText = "Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.";
+        public const string DiscordText = "Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.";
 
         /// <summary>Au lancement seulement, et jamais pendant un test ou une série de captures (lancés avec un argument « -deck-… »).</summary>
         private static bool DiscordAtLaunch()
@@ -253,29 +249,6 @@ namespace Deck.UI
             if (_discordSeen) return false;
             foreach (string a in Environment.GetCommandLineArgs()) if (a != null && a.StartsWith("-deck-", StringComparison.Ordinal)) return false;
             return true;
-        }
-
-        private void DrawDiscord()
-        {
-            _discordSeen = true;
-            RectTransform panel = Sheet("Vocal sur Discord", "feuille_avis", 960f, 540f, 900f, 600f);
-            Image ic = Img(panel, "picto_casque", "Casque");
-            Local(ic.rectTransform, 0, -208, 124, 124);
-            if (ic.sprite == null) ic.enabled = false;
-            TextMeshProUGUI title = Txt(panel, DiscordTitle, 36, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-            title.lineSpacing = 6f;
-            Local(title.rectTransform, 0, -84, 820, 110);
-            TextMeshProUGUI tx = Txt(panel, DiscordText, 24, UiKit.Ink, false);
-            tx.textWrappingMode = TextWrappingModes.Normal;
-            tx.lineSpacing = 6f;
-            tx.enableAutoSizing = true; tx.fontSizeMin = 18; tx.fontSizeMax = 24;
-            Local(tx.rectTransform, 0, 52, 760, 150);
-            Image ok = Img(panel, "bouton_jaune", "C'est compris");
-            Local(ok.rectTransform, 0, 214, 320, 84);
-            if (ok.sprite == null) { ok.color = UiKit.Ochre; UiKit.InkOutline(ok.gameObject, 4f); }
-            TextMeshProUGUI ot = Txt(ok.rectTransform, "C'EST COMPRIS", 24, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-            Stretch(ot.rectTransform);
-            Clickable(ok, CloseDiscord);
         }
 
         private void CloseDiscord()
@@ -315,14 +288,14 @@ namespace Deck.UI
             // le logo imprimé (20 décembre : lettrine rouge des cartes + capitales d'imprimerie, Resources/Ui/logo_titre, Docs/maquette-vfx/logo.js) ;
             // sans lui, l'ancien titre tapé
             Image logo = Img(_page, "logo_titre", "Logo");
-            if (logo.sprite != null) Place(logo.rectTransform, x, _hasBook ? 302 : 322, _hasBook ? 840 : 1100, _hasBook ? 202 : 264);
+            if (logo.sprite != null) Place(logo.rectTransform, x, _hasBook ? HoLogoY : 322, _hasBook ? 840 : 1100, _hasBook ? 202 : 264);
             else
             {
                 Destroy(logo.gameObject);
                 TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
-                Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
+                Place(title.rectTransform, x, _hasBook ? HoLogoY + 8f : 330, _hasBook ? 840 : 1200, 130);
             }
-            float ly = _hasBook ? 396f : 416f;
+            float ly = _hasBook ? HoRuleY : 416f;
             // deux traits tremblés à la plume (notes_trait) plutôt que deux rectangles nets
             Image l1 = Img(_page, "notes_trait", "Trait"), l2 = Img(_page, "notes_trait", "Trait");
             foreach ((Image l, float dx) in new[] { (l1, -235f), (l2, 235f) })
@@ -332,23 +305,8 @@ namespace Deck.UI
             }
             Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, x, ly, 80, 52);
             TextMeshProUGUI sub = Txt(_page, Tagline, 27, UiKit.Ink, false);
-            Place(sub.rectTransform, x, _hasBook ? 448 : 470, _hasBook ? 820 : 900, 40);
-            for (int i = 0; i < TitleWords.Length; i++)
-            {
-                TextMeshProUGUI w = Txt(_page, TitleWords[i], 34, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-                Place(w.rectTransform, x, WordY(i), 700, 56);
-                Image a = Img(_page, "picto_oeil", "Œil gauche"), b = Img(_page, "picto_oeil", "Œil droit");
-                a.rectTransform.sizeDelta = b.rectTransform.sizeDelta = new Vector2(46, 30);
-                a.enabled = b.enabled = false;
-                _words.Add((w, a, b, WordY(i)));
-                // le trait de plume qui se trace sous le mot choisi (polir, 21 décembre)
-                Image ul = Img(_page, "notes_trait", "Trait sous le mot");
-                if (ul.sprite == null) ul.color = UiKit.Red;
-                ul.rectTransform.anchorMin = ul.rectTransform.anchorMax = new Vector2(0f, 1f);
-                ul.rectTransform.pivot = new Vector2(0f, 0.5f);
-                ul.enabled = false;
-                _wordLines.Add(ul);
-            }
+            Place(sub.rectTransform, x, _hasBook ? HoTagY : 470, _hasBook ? 820 : 900, 40);
+            DrawHomeWords(); // les plaques et les fiches (TitleMenu.Home.cs)
             DrawIdentity(UiKit.Ink, _hasBook ? new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.9f) : UiKit.Muted, !_hasBook);
             SalemWelcome();
         }
@@ -595,7 +553,6 @@ namespace Deck.UI
             // ni son nom, ni sa couleur de fond, ni son dessin, ni ce qui l'ouvre.
             if (!locked) SetLavis(cls); else if (_lavisA.texture == null) SetLavis("rat");
             HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
-            int gold = new FlowOptions().StartGold;
 
             // La fiche du héros, refaite le 20 décembre (Loïc : « des plus beaux menus… que le jeu sorte de son aspect beta, amateur ») :
             // une feuille du Livre punaisée à côté de la grande carte (Resources/Ui/fiche_heros, Docs/maquette-vfx/fiche.js), écrite à l'encre.
@@ -617,73 +574,18 @@ namespace Deck.UI
             _ficheInk = ink.gameObject.AddComponent<CanvasGroup>(); _ficheInk.blocksRaycasts = false; _ficheInk.interactable = false;
             TickHeroInk();
             float L = FX + 80f, TW = FW - 130f;   // après la marge rouge
-            string arc = hc != null && !string.IsNullOrEmpty(hc.Arcana) ? "  ·  ARCANE " + Caps(hc.Arcana).Replace(" · ", "  ·  ") : "";
-            TextMeshProUGUI over = Txt(ink, locked ? "FICHE DU HÉROS" : "FICHE DU HÉROS" + arc, 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
+            string arc = hc != null && !string.IsNullOrEmpty(hc.Arcana) ? "ARCANE " + Caps(hc.Arcana).Replace(" · ", "  ·  ") : "";
+            TextMeshProUGUI over = Txt(ink, locked || arc == "" ? "FICHE DU HÉROS" : arc, 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
             PlaceTL(over.rectTransform, L, FY + 42, TW, 28);
-            over.enableAutoSizing = true; over.fontSizeMin = 12; over.fontSizeMax = 16;
+            over.enableAutoSizing = true; over.fontSizeMin = 12; over.fontSizeMax = 17;
             TextMeshProUGUI name = Txt(ink, locked ? "???" : Caps(hc != null ? hc.Name : cls), 72, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-            PlaceTL(name.rectTransform, L - 4, FY + 74, TW, 92);
+            PlaceTL(name.rectTransform, L - 4, FY + (locked ? 74f : 66f), TW, 92);
             name.enableAutoSizing = true; name.fontSizeMin = 44; name.fontSizeMax = 72;
             DebugShownLocked = locked;
             if (locked) DrawLockedHero();
             else
             {
-            Color hpInk = UiKit.Hex(0xa8321f), goldInk = UiKit.Hex(0x8a5d12), soft = UiKit.Hex(0x3b342c);
-            Image heart = Img(ink, "picto_coeur", "Coeur"); Place(heart.rectTransform, L + 16, FY + 190, 34, 34);
-            TextMeshProUGUI hp = Txt(ink, hc != null ? hc.MaxHp + " PV" : "", 26, hpInk, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(hp.rectTransform, L + 42, FY + 171, 150, 40);
-            Image coin = Img(ink, "pastille_compte", "Pièce"); coin.color = UiKit.Ochre; Place(coin.rectTransform, L + 196, FY + 190, 30, 30);
-            TextMeshProUGUI g = Txt(ink, gold + " pièces", 26, goldInk, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(g.rectTransform, L + 220, FY + 171, 220, 40);
-            Image filet = Img(ink, "notes_filet", "Filet");
-            if (filet.sprite != null) Place(filet.rectTransform, FX + FW * 0.5f + 20f, FY + 232, FW - 140f, 16); else { filet.color = UiKit.Ink; Place(filet.rectTransform, FX + FW * 0.5f + 20f, FY + 232, FW - 140f, 2); }
-
-            // sa façon de jouer : une ligne par style (« La Pluie : … »), le nom en gras ; l'écriture rétrécit si les trois débordent
-            TextMeshProUGUI head = Txt(ink, "SA FAÇON DE JOUER", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(head.rectTransform, L, FY + 256, TW, 28);
-            List<string> styles = HeroStyles(hc);
-            float top = FY + 290f, room = 186f, textW = TW - 30f; // jusqu'à FY 476 : le don remonte (revue PC 20, il frôlait le filet du bas)
-            var lines = new List<TextMeshProUGUI>();
-            foreach (string s in styles)
-            {
-                TextMeshProUGUI st = Txt(ink, s, 23, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                st.textWrappingMode = TextWrappingModes.Normal; st.lineSpacing = 4f;
-                lines.Add(st);
-            }
-            float size = 23f, total = 0f;
-            for (; size >= 16f; size -= 1f)
-            {
-                total = 0f;
-                foreach (TextMeshProUGUI st in lines) { st.fontSize = size; total += st.Measure(st.text, textW, 0f).y + 8f; }
-                if (total <= room) break;
-            }
-            float yy = top;
-            foreach (TextMeshProUGUI st in lines)
-            {
-                float hgt = st.Measure(st.text, textW, 0f).y;
-                PlaceTL(st.rectTransform, L + 30, yy, textW, hgt + 4f);
-                Image dot = Img(ink, "notes_puce", "Puce");
-                if (dot.sprite != null) Place(dot.rectTransform, L + 9, yy + size * 0.68f, 16, 16); else { dot.color = UiKit.Red; Place(dot.rectTransform, L + 9, yy + size * 0.68f, 8, 8); }
-                yy += hgt + 8f;
-            }
-            DebugHeroStyleSize = size; DebugHeroStyleLines = lines.Count;
-
-            // le don de naissance, dans un médaillon au soleil
-            Image sep = Img(ink, "notes_trait", "Trait");
-            if (sep.sprite == null) sep.color = UiKit.Ink;
-            sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.5f);
-            Place(sep.rectTransform, FX + FW * 0.5f + 20f, FY + 486, FW - 140f, sep.sprite != null ? 8 : 1);
-            Image medal = Img(ink, "fiche_medaillon", "Médaillon"); if (medal.sprite != null) { Place(medal.rectTransform, L + 56, FY + 566, 124, 124); _ficheMedal = medal.rectTransform; } else medal.enabled = false;
-            Image sign = Img(ink, "signe_" + cls, "Atout"); Place(sign.rectTransform, L + 56, FY + 566, 60, 60);
-            TextMeshProUGUI dh = Txt(ink, "DON DE NAISSANCE", 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(dh.rectTransform, L + 140, FY + 506, TW - 140, 26);
-            TextMeshProUGUI an = Txt(ink, hc != null ? hc.InnateName : "", 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(an.rectTransform, L + 140, FY + 530, TW - 140, 40);
-            TextMeshProUGUI at = Txt(ink, hc != null ? hc.InnateText : "", 21, soft, false, TextAlignmentOptions.TopLeft);
-            at.fontStyle = FontStyles.Italic;
-            at.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(at.rectTransform, L + 140, FY + 572, TW - 140, 70); // finit à FY 642, le filet du bas est à FY 665
-            at.enableAutoSizing = true; at.fontSizeMin = 14; at.fontSizeMax = 20; // trois lignes dans la fiche étroite de la table : il rétrécit plutôt que de déborder
+            HeroSheet(ink, hc, cls, FX, FY, FW); // PV, façons de jouer illustrées, don de naissance (TitleMenu.HeroSheet.cs)
 
             // La carte animée du héros, en très grand.
             _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
@@ -924,48 +826,7 @@ namespace Deck.UI
             switch (_current)
             {
                 case Page.Cover: TickCover(m, click, kb); break;
-                case Page.Title:
-                {
-                    int hover = -1;
-                    for (int i = 0; i < _words.Count; i++) if (Mathf.Abs(m.x - MenuX) < 300f && Mathf.Abs(m.y - _words[i].y) < 28f) hover = i;
-                    if (hover >= 0 && hover != _sel) { _sel = hover; Sfx.Varied("survol", 0.4f, 0.08f); }
-                    if (hover >= 0) GameCursor.Over(); // les mots du menu ne sont pas des boutons : la main d'ange rayonne quand même
-                    if (kb != null && kb.downArrowKey.wasPressedThisFrame) { _sel = (_sel + 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
-                    if (kb != null && kb.upArrowKey.wasPressedThisFrame) { _sel = (_sel + _words.Count - 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
-                    for (int i = 0; i < _words.Count; i++)
-                    {
-                        var w = _words[i];
-                        bool on = i == _sel;
-                        w.t.color = on ? UiKit.Red : UiKit.Ink;
-                        w.t.fontSize = on ? 40f : 34f;
-                        w.left.enabled = w.right.enabled = on;
-                        if (on)
-                        {
-                            float half = w.t.preferredWidth * 0.5f;
-                            Place(w.left.rectTransform, MenuX - half - 52f, w.y, 46, 30);
-                            Place(w.right.rectTransform, MenuX + half + 52f, w.y, 46, 30);
-                        }
-                        if (i < _wordLines.Count && _wordLines[i] != null)
-                        {
-                            // le trait d'encre se trace de gauche à droite en 0,18 s sous le mot choisi
-                            Image ul = _wordLines[i];
-                            ul.enabled = on;
-                            if (on)
-                            {
-                                if (_wordLineSel != i) { _wordLineSel = i; _wordLineAt = Time.time; }
-                                float k = Mathf.Clamp01((Time.time - _wordLineAt) / 0.18f);
-                                k = 1f - (1f - k) * (1f - k);
-                                float full = w.t.preferredWidth + 16f;
-                                ul.rectTransform.sizeDelta = new Vector2(full, 8f);
-                                ul.rectTransform.anchoredPosition = new Vector2(MenuX - full * 0.5f, -(w.y + 26f));
-                                if (ul.sprite != null) { ul.type = Image.Type.Filled; ul.fillMethod = Image.FillMethod.Horizontal; ul.fillOrigin = 0; ul.fillAmount = k; }
-                                else ul.rectTransform.sizeDelta = new Vector2(full * k, 4f);
-                            }
-                        }
-                    }
-                    if ((click && hover >= 0) || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))) Activate(_sel);
-                    break;
-                }
+                case Page.Title: TickHome(m, click, kb); break; // TitleMenu.Home.cs
                 case Page.Mode:
                 case Page.Table:
                 {
@@ -1033,6 +894,7 @@ namespace Deck.UI
             if (_current == Page.Notes) TickNotes(m, kb); else if (_current == Page.Discord || _current == Page.Settings || _current == Page.Credits || _current == Page.Cheats) TickSheet();
             if (_current == Page.Discord && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseDiscord();
             else if (_current == Page.Notes && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseNotes();
+            if (_current == Page.Discord) TickVocal(); // TitleMenu.Vocal.cs
             // Lavis : fondu de 0,25 s quand on change de héros.
             if (_lavisB.enabled)
             {
@@ -1142,9 +1004,9 @@ namespace Deck.UI
                 float until = Time.realtimeSinceStartup + 3f;
                 while (DebugBookOpening && Time.realtimeSinceStartup < until) yield return null;
                 yield return new WaitForSecondsRealtime(0.5f);
-                Debug.Log("[TITRE] Livre ouvert : " + _bookOpen + ", page " + _current + ", " + _words.Count + " choix, le premier à x " + MenuX + ", y " + WordY(0));
+                Debug.Log("[TITRE] Livre ouvert : " + _bookOpen + ", page " + _current + ", " + _words.Count + " choix, le premier à x " + WordAt(0).x + ", y " + WordAt(0).y + ", images manquantes «" + DebugHomeMissing + " »" + (DebugHomeMissing == "" ? "" : " (ÉCHEC)"));
             }
-            _simPointer = new Vector2(MenuX, WordY(0));
+            _simPointer = WordAt(0);
             _blinkUntil = 0f; _nextBlink = Time.time + 6f; // l'œil ouvert sur la capture (il clignait juste à l'ouverture du Livre)
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
@@ -1163,6 +1025,10 @@ namespace Deck.UI
                 yield return Shot(Path.Combine(dir, k == 0 ? "unity_reglages.png" : "unity_reglages_" + (k + 1) + ".png"));
             }
             SettingsDesk.Page = 0;
+            Show(Page.Credits);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Debug.Log("[TITRE] crédits : à l'écran " + DebugCreditsShown + (DebugCreditsShown ? "" : " (ÉCHEC)"));
+            yield return Shot(Path.Combine(dir, "unity_credits.png"));
             Show(Page.Title);
             yield return new WaitForSecondsRealtime(0.4f);
             if (!SalemGuide.TestOff)
@@ -1184,7 +1050,7 @@ namespace Deck.UI
                 Show(Page.Title);
                 yield return new WaitForSecondsRealtime(0.4f);
             }
-            _simPointer = new Vector2(MenuX, WordY(0));
+            _simPointer = WordAt(0);
             // les jouets de l'accueil : l'œil cligne, une carte au pied de l'échelle saute (comme après un clic)
             _blinkUntil = Time.time + 0.3f; if (_footHopAt.Length > 1) _footHopAt[1] = Time.time;
             yield return new WaitForSecondsRealtime(0.12f);
@@ -1291,11 +1157,11 @@ namespace Deck.UI
             // les deux autres fiches du héros (revue PC 20 : elles n'étaient jamais capturées)
             Pick("crapaud");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] fiche du Crapaud : façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] fiche du Crapaud : façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_personnage_crapaud.png"));
             Pick("serpent");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] fiche du Serpent : façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] fiche du Serpent : façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_personnage_serpent.png"));
             // le dé du hasard (Loïc, 20 décembre) : chaque tirage donne un autre héros jouable, et pas toujours le même
             {
@@ -1308,6 +1174,7 @@ namespace Deck.UI
             }
             // Les héros à débloquer (demandes de Loïc du 9 décembre) : d'abord cachés (carte retournée, rien d'eux), puis ouverts.
             Profile.DebugSet();
+            Pick("rat"); // le dé a pu tomber sur le Poisson, encore à l'écran : la fiche ne se redessinerait pas
             Pick("poisson"); // refusé : on ne voit qu'une carte retournée
             yield return new WaitForSecondsRealtime(0.6f);
             Debug.Log("[TITRE] héros caché : montré " + _shownCls + ", caché " + DebugShownLocked + (_shownCls == "poisson" && DebugShownLocked ? "" : " (ÉCHEC)") + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
@@ -1315,11 +1182,11 @@ namespace Deck.UI
             Profile.DebugSet("poisson", "chien");
             Pick("poisson");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_heros_poisson.png"));
             Pick("chien");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_heros_chien.png"));
             // la petite phrase du héros (polir, 20 décembre) : la bulle est en l'air à 0,6 s
             Debug.Log("[TITRE] phrase du Chien : « " + DebugQuip + " »" + (DebugQuip.Length > 0 ? "" : " (ÉCHEC)"));
@@ -1328,13 +1195,13 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             int footAll = DebugFootCards;
             yield return Shot(Path.Combine(dir, "unity_accueil_six_heros.png"));
-            // le trait de plume sous le mot choisi, sous QUITTER (revue PC 26 : vérifier qu'il ne touche pas le Q)
+            // la fiche choisie se lève et passe à l'ocre
             {
                 int keepSel = _sel;
                 _sel = _words.Count - 1;
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot(Path.Combine(dir, "unity_accueil_quitter.png"));
-                Debug.Log("[TITRE] trait sous le mot : " + (_wordLines.Count > _sel && _wordLines[_sel] != null && _wordLines[_sel].enabled ? "posé sous " + _words[_sel].t.text : "absent (ÉCHEC)"));
+                Debug.Log("[TITRE] QUITTER choisi : fiche levée " + _words[_sel].lift.ToString("0.0") + (_words[_sel].lift > 0.9f ? "" : " (ÉCHEC)"));
                 _sel = keepSel;
             }
             // l'escargot des marges (polir, 20 décembre) : posé sur l'horizon, il avance, et rentre dans sa coquille quand on le pique
@@ -1413,6 +1280,7 @@ namespace Deck.UI
             _cam.targetTexture = rt;
             _cam.aspect = 16f / 9f;
             Canvas.ForceUpdateCanvases();
+            Fit(); Canvas.ForceUpdateCanvases(); // la toile à la taille de la capture, même si la fenêtre est plus petite (le Livre qui s'ouvre n'en remplissait qu'une partie)
             _cam.Render();
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);

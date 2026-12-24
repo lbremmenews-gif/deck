@@ -74,8 +74,6 @@ namespace Deck.UI
 
         /// <summary>Le milieu de la page de gauche, où s'écrivent le titre et les choix (660 sans le Livre).</summary>
         private float MenuX => _hasBook ? 500f : 660f;
-        /// <summary>La hauteur du choix i (dans le Livre l'image est un peu réduite : l'horizon monte, les mots aussi).</summary>
-        private float WordY(int i) => _hasBook ? 822f - (TitleWords.Length - 1 - i) * 58f : TitleY[Mathf.Clamp(i, 0, TitleY.Length - 1)];
         /// <summary>La souris, ramenée dans le repère de l'image de la double page (la pupille, les cartes au pied de l'échelle).</summary>
         private Vector2 ToPage(Vector2 m) => _hasBook ? new Vector2((m.x - PageX0) * StageW / PageW, (m.y - PageY0) * StageH / PageH) : m;
 
@@ -385,10 +383,15 @@ namespace Deck.UI
             // les notes de mise à jour se rouvrent d'ici, juste au-dessus de la version (Loïc, 19 décembre : les relire quand on veut)
             if (_current == Page.Title || _current == Page.Cover)
             {
-                Image hit = Img(_page, null, "Notes de mise à jour (rouvrir)"); hit.color = new Color(0, 0, 0, 0);
-                Place(hit.rectTransform, (onTable ? 1880f : 1812f) - 130f, (onTable ? 1048f : 1004f) - 30f, 260, 30);
-                TextMeshProUGUI nt = Txt(hit.rectTransform, "<u>NOTES DE MISE À JOUR</u>", 15, ink, true, TextAlignmentOptions.MidlineRight, 2);
-                Stretch(nt.rectTransform);
+                // 24 décembre : une étiquette de papier au lieu d'un petit mot souligné
+                float nx = (onTable ? 1880f : 1812f) - HoNotesW * 0.5f, ny = onTable ? HoNotesY + 44f : HoNotesY;
+                Image hit = Img(_page, "accueil_notes", "Notes de mise à jour (rouvrir)");
+                if (hit.sprite == null) hit.color = UiKit.Cream;
+                Place(hit.rectTransform, nx, ny, HoNotesW, HoNotesH);
+                TextMeshProUGUI nt = Txt(hit.rectTransform, "NOTES DE MISE À JOUR", 19, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                Local(nt.rectTransform, -2f, -2f, HoNotesW - 28f, HoNotesH - 10f);
+                nt.enableAutoSizing = true; nt.fontSizeMin = 13f; nt.fontSizeMax = 19f;
+                HoverLift.Add(hit, hit.rectTransform, new Vector2(0f, 4f));
                 Clickable(hit, () => { Sfx.Play("clic"); OpenNotes(false); });
             }
         }

@@ -17,7 +17,7 @@ namespace Deck.UI
         private float _duck = 1f, _duckTarget = 1f, _duckUntil = -1f;
         public const float FadeTime = 1.5f;
         /// <summary>Volume de la musique, de 0 à 1 (réglage du joueur).</summary>
-        public static float Volume = 0.55f;
+        public static float Volume = SoundSettings.MusicDefault;
 
         public static string CurrentKey => _instance != null ? _instance._key : "";
         public static string LastJingle { get; private set; } = "";

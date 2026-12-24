@@ -5536,7 +5536,7 @@ la malédiction {0} rejoint ton deck	проклятие {0} теперь в тв
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	Я Салем, кот из Carole Hotel. Чтобы попробовать, нажми ИГРАТЬ ОДНОМУ: остальные места займут роботы.
-Choisis un bagage : un bonus gardé toute la partie.	Выбери багаж: бонус на всю партию.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Выбери багаж: три карты в колоду или реликвия.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Тсс. Одержимый — это ты. Заставь стол проиграть и не выдай себя. Твои силы: ТЁМНАЯ ВКЛАДКА, справа вверху.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	Око, что ставит ловушки, внизу карты: нажми на него, потом на соседнюю тайну. Стол ничего не видит. Можно раз за этаж.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Последний этаж. У Двери ты сыграешь за Мелхиседека, с оставшимися у него глазами в руке.
@@ -5864,6 +5864,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Открой стол\nи
 Tu tapes le code\nqu'on t'a donné.	Введи код,\nкоторый тебе дали.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	ЧТОБЫ ИГРАТЬ, НУЖЕН\nГОЛОСОВОЙ ЧАТ В DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Прежде чем начать партию, соберись с другими игроками\nв голосовом канале Discord.\nЗдесь всё решают вслух:\nголосуют, подозревают, лгут.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Здесь всё решают вслух:\nголосуют, подозревают, лгут.
 Vocal sur Discord	Голос в Discord
 C'EST COMPRIS	ПОНЯТНО
 Rappel vocal	Напоминание о голосе
@@ -5909,6 +5910,10 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+question {0} / 3	вопрос {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	В конце боя Крот передаст её вместо настоящей. Кому?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Только одна на этаж. Можно передумать до конца боя.
+LA CARTE	КАРТА
 {0} attaque	{0} [атака|атаки|атак]
 {0} attaques	{0} [атака|атаки|атак]
 {0} parade	{0} [защита|защиты|защит]
@@ -6312,7 +6317,7 @@ le narrateur, écrit en haut de l'écran	рассказчик, текст вве
 la vitesse des gestes en combat	скорость движений в бою
 ANIMATIONS	АНИМАЦИЯ
 1 à 0 : une carte  ·  E : fin du tour	1–0: карта  ·  E: конец хода
-Bêta 13 · décembre	Бета 13 · декабрь
+Bêta 13 · 24 décembre	Бета 13 · 24 декабря
 Des parties plus courtes.	Партии стали короче.
 Moins de combats, plus d'événements.	Меньше боёв, больше событий.
 En Ombre, le Hibou frappe bien plus fort.	В Тени Сова бьёт гораздо сильнее.
@@ -6322,8 +6327,8 @@ Le traître peut détourner la table.	Предатель может сбить �
 Il déplace la Porte une fois par étage.	Раз за этаж он двигает Дверь.
 L'étage 2 est encore plus petit.	Этаж 2 стал ещё меньше.
 Le Péage est refait : un volontaire suffit.	Пошлина переделана: хватит одного добровольца.
-« Comment jouer » se lit en images.	«Как играть» теперь в картинках.
-Le Lexique de la Collection aussi.	Словарь в Коллекции тоже.
+Le jeu démarre bien moins fort.	Игра запускается гораздо тише.
+« Comment jouer » et le Lexique sont en images.	«Как играть» и Словарь теперь в картинках.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	В Тени твои карты бьют очень сильно, но по случайному ангелу. По возвращении в Свет защищается весь стол.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Светотень: в Тени её карты бьют очень сильно, но по случайному ангелу. Долгая ночь: хранит карты с Бдением, растущие каждый ход. Пастырь: поддерживает союзников и вытягивает Признания из ангелов.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Стол на тринадцать. В меню: «Да накормит каждый ближнего своего».

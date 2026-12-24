@@ -26,9 +26,9 @@ namespace Deck.UI
             bool beside = start.Count > 0 && start.Count <= 2; // plus de deux cartes de départ : elles gardent leur rangée, comme les autres
             Texture2D art = _art != null ? _art.HeroCard(cls.id, out _) : null;
             RectTransform banner = Poster(c, art, Color.Lerp(ClassInk(cls.id), UiKit.Ink, cls.id == "hibou" ? 0.38f : 0.26f), cls.name, cls.maxHp + " PV");
-            PosterText(banner, "SON DON", "<b>" + cls.innateName + "</b> : " + cls.innateText, 108f, 23f, 58f, false);
+            PosterText(banner, "SON DON", "<b>" + cls.innateName + "</b> : " + cls.innateText, 102f, 23f, 58f, false);
             var lines = TitleMenu.StyleLines(cls.mechanic, cls.mechanicText);
-            PosterText(banner, "SA FAÇON DE JOUER", string.Join("\n", lines), 214f, 22f, 132f, true);
+            PosterStyles(banner, cls.id, lines, 200f);
             if (beside)
             {
                 TextMeshProUGUI t = Txt(banner, start.Count > 1 ? "SES CARTES DE DÉPART" : "SA CARTE DE DÉPART", 17, UiKit.Hex(0xf0cf7a), true, TextAlignmentOptions.Center, 4);
@@ -111,6 +111,35 @@ namespace Deck.UI
             TextMeshProUGUI v = Txt(box, hp, 30, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(v.rectTransform, tx + tw + 90f, 40f, 200f, 44f);
             return box;
+        }
+
+        private const float HpStylesH = 138f, HpStylePic = 42f, HpStyleX = 58f;
+
+        /// <summary>Les façons de jouer, chacune avec sa vignette (les mêmes que sur la fiche du choix du héros : Docs/maquette-vfx/styles.js).</summary>
+        private void PosterStyles(RectTransform box, string cls, List<string> lines, float y)
+        {
+            TextMeshProUGUI head = Txt(box, "SA FAÇON DE JOUER", 17, UiKit.Hex(0xf0cf7a), true, TextAlignmentOptions.MidlineLeft, 4);
+            PlaceTL(head.rectTransform, HpTextX, y, HpTextW, 26f);
+            float step = HpStylesH / Mathf.Max(1, lines.Count), w = HpTextW - HpStyleX;
+            var ts = new List<TextMeshProUGUI>();
+            for (int i = 0; i < lines.Count; i++)
+            {
+                float cy = y + 32f + (i + 0.5f) * step;
+                Image pic = Img(box, "style_" + cls + "_" + i, "Vignette " + i); pic.raycastTarget = false;
+                Place(pic.rectTransform, HpTextX + HpStylePic * 0.5f, cy, HpStylePic, HpStylePic);
+                if (pic.sprite == null) pic.enabled = false;
+                TextMeshProUGUI t = Txt(box, lines[i], 22, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
+                t.textWrappingMode = TextWrappingModes.Normal;
+                PlaceTL(t.rectTransform, HpTextX + HpStyleX, cy - step * 0.5f, w, step);
+                ts.Add(t);
+            }
+            // la même taille pour toutes les lignes : celle qui fait tenir la plus longue
+            for (float size = 22f; size >= 15f; size -= 0.5f)
+            {
+                bool fits = true;
+                foreach (TextMeshProUGUI t in ts) { t.fontSize = size; fits &= t.Measure(t.text, w, 0f).y <= step + 1f; }
+                if (fits) break;
+            }
         }
 
         /// <summary>Un petit titre doré et, dessous, son texte : une phrase, ou une ligne par façon de jouer avec sa puce. Le texte rapetisse s'il dépasse la place.</summary>

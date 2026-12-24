@@ -5511,7 +5511,7 @@ la malédiction {0} rejoint ton deck	la maledizione {0} entra nel tuo mazzo
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	Sono Salem, il gatto del Carole Hotel. Per provare, clicca GIOCA DA SOLO: dei robot tengono gli altri posti.
-Choisis un bagage : un bonus gardé toute la partie.	Scegli un bagaglio: un bonus che tieni per tutta la partita.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Scegli un bagaglio: tre carte per il tuo mazzo, o una reliquia.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. Sei tu il posseduto. Fai perdere il tavolo senza farti scoprire. I tuoi poteri: la SCHEDA SCURA, in alto a destra.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	L'Occhio che intrappola, in fondo alla mappa: cliccalo, poi un mistero vicino. Il tavolo non vede niente. Puoi farlo una volta per piano.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Ultimo piano. Alla Porta, giocherai Melchisedec, con gli occhi che gli restano in mano.
@@ -5839,6 +5839,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Apri un tavolo\ne dai il 
 Tu tapes le code\nqu'on t'a donné.	Digiti il codice\nche ti hanno dato.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	PER GIOCARE BISOGNA ESSERE\nIN VOCALE SU DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Prima di avviare una partita, ritrova gli altri giocatori\nin un canale vocale di Discord.\nQui tutto si decide ad alta voce:\nsi vota, ci si sospetta, si mente.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Qui tutto si decide ad alta voce:\nsi vota, ci si sospetta, si mente.
 Vocal sur Discord	Vocale su Discord
 C'EST COMPRIS	HO CAPITO
 Rappel vocal	Promemoria vocale
@@ -5884,6 +5885,10 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+question {0} / 3	domanda {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Alla fine del combattimento, la Talpa la consegnerà al posto di quella vera. A chi?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Una sola per piano. Puoi cambiare fino alla fine del combattimento.
+LA CARTE	LA MAPPA
 {0} attaque	{0} [attacco|attacchi]
 {0} attaques	{0} [attacco|attacchi]
 {0} parade	{0} [parata|parate]
@@ -6288,7 +6293,7 @@ le narrateur, écrit en haut de l'écran	il narratore, scritto in cima allo sche
 la vitesse des gestes en combat	la velocità dei gesti in combattimento
 ANIMATIONS	ANIMAZIONI
 1 à 0 : une carte  ·  E : fin du tour	da 1 a 0: una carta  ·  E: fine turno
-Bêta 13 · décembre	Beta 13 · dicembre
+Bêta 13 · 24 décembre	Beta 13 · 24 dicembre
 Des parties plus courtes.	Partite più corte.
 Moins de combats, plus d'événements.	Meno combattimenti, più eventi.
 En Ombre, le Hibou frappe bien plus fort.	In Ombra, il Gufo colpisce molto più forte.
@@ -6298,8 +6303,8 @@ Le traître peut détourner la table.	Il traditore può deviare il tavolo.
 Il déplace la Porte une fois par étage.	Sposta la Porta una volta per piano.
 L'étage 2 est encore plus petit.	Il piano 2 è ancora più piccolo.
 Le Péage est refait : un volontaire suffit.	Il Pedaggio è rifatto: basta un volontario.
-« Comment jouer » se lit en images.	«Come si gioca» si legge in immagini.
-Le Lexique de la Collection aussi.	Anche il Glossario della Collezione.
+Le jeu démarre bien moins fort.	Il gioco parte a volume molto più basso.
+« Comment jouer » et le Lexique sont en images.	«Come si gioca» e il Glossario sono in immagini.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	In Ombra, le tue carte colpiscono molto forte, un angelo a caso. Tornando in Luce, tutto il tavolo si protegge.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Chiaroscuro: in Ombra, le sue carte colpiscono molto forte, un angelo a caso. La Lunga Notte: conserva le carte Veglia, che crescono a ogni turno. Il Pastore: sostiene gli alleati e fa confessare gli angeli.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Tredici coperti. Nel menu: «Ciascuno nutra il suo prossimo.»

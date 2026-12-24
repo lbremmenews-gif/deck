@@ -1194,16 +1194,19 @@ namespace Deck.UI
             int factRows = Mathf.Min(2, g.facts.Count);
             // 5 lignes au plus : la dernière finit (y 872) au-dessus des coups du possédé (y 890) ; 4 quand ils sont six, sur deux rangs (dès y 852)
             int max = (GridSixCoups(g) ? 4 : 5) - factRows;
+            // l'élection prend plus de place (24 décembre) : la liste descend et ne garde que les deux dernières lignes, le reste se compte à droite
+            float dy = (F.FlowPhase)f.phase == F.FlowPhase.Election && GridElectStage ? ElectSaidDy : 0f;
+            if (dy > 0f) { max = GridSixCoups(g) ? 1 : 2; factRows = Mathf.Min(max - Mathf.Min(1, rows.Count), factRows); max -= factRows; }
             int more = Mathf.Max(0, rows.Count - max);
             bool ink = GridInk;
             TextMeshProUGUI h = Txt(_phase, "CE QUI A ÉTÉ DIT SUR LA PORTE" + (more > 0 && !ink ? "  (+ " + more + " plus anciennes)" : ""), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
-            PlaceTL(h.rectTransform, GridRx, 663f, GridRw - 20f, 26f);
+            PlaceTL(h.rectTransform, GridRx, 663f + dy, GridRw - 20f, 26f);
             if (ink)
             {
                 // à l'encre (13 décembre, « rends ça beau ») : le titre dans l'écriture des cartes, souligné ; à droite, en petit, comment s'en servir
-                if (Gothic(h, "Ce qui a été dit sur la Porte").font == _cardTitleFont && _cardTitleFont != null) { h.fontSize = 27f; h.rectTransform.sizeDelta = new Vector2(440f, 34f); PlaceTL(h.rectTransform, GridRx, 658f, 440f, 34f); }
+                if (Gothic(h, "Ce qui a été dit sur la Porte").font == _cardTitleFont && _cardTitleFont != null) { h.fontSize = 27f; h.rectTransform.sizeDelta = new Vector2(440f, 34f); PlaceTL(h.rectTransform, GridRx, 658f + dy, 440f, 34f); }
                 Image ul = Img(_phase, "souligne_encre", "Trait sous le titre");
-                PlaceTL(ul.rectTransform, GridRx, 690f, 400f, 6f);
+                PlaceTL(ul.rectTransform, GridRx, 690f + dy, 400f, 6f);
                 bool anyLive = rows.Any(x => !x.old);
                 string how = (anyLive ? "coche : ses cases s'allument" : "") + (anyLive && more > 0 ? "  ·  " : "") + (more > 0 ? "+ " + more + " plus ancienne" + (more > 1 ? "s" : "") : "");
                 if (how.Length > 0)
@@ -1212,7 +1215,7 @@ namespace Deck.UI
                     hw.fontStyle = FontStyles.Italic;
                     hw.textWrappingMode = TextWrappingModes.NoWrap;
                     hw.enableAutoSizing = true; hw.fontSizeMin = 13; hw.fontSizeMax = 17;
-                    PlaceTL(hw.rectTransform, GridRx + 450f, 664f, GridRw - 20f - 450f, 24f);
+                    PlaceTL(hw.rectTransform, GridRx + 450f, 664f + dy, GridRw - 20f - 450f, 24f);
                 }
             }
             float w = GridRw - 20f;
@@ -1222,7 +1225,7 @@ namespace Deck.UI
                 F.GridAnnounceV a = rows[i];
                 string k = GridAnnKey(a);
                 bool on = !a.old && _gridChecked.Contains(k);
-                float y = 712f + i * 36f;
+                float y = 712f + dy + i * 36f;
                 Image row = GridBox(_phase, on && !ink ? new Color(0.95f, 0.75f, 0.2f, 0.32f) : new Color(1f, 1f, 1f, 0f), "Annonce " + i);
                 PlaceTL(row.rectTransform, GridRx, y - 16f, w, 32f);
                 if (ink)
@@ -1277,7 +1280,7 @@ namespace Deck.UI
             }
             for (int j = 0; j < factRows; j++)
             {
-                float y = 712f + (shown + j) * 36f;
+                float y = 712f + dy + (shown + j) * 36f;
                 TextMeshProUGUI t = Txt(_phase, "La Longue-Vue : " + g.facts[g.facts.Count - factRows + j], 18, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.fontStyle = FontStyles.Italic;
                 t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 18;
@@ -1287,7 +1290,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI none = Txt(_phase, "Rien encore. Le Chef lira la boule de voyance et dira un chiffre.", 19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                 none.fontStyle = FontStyles.Italic;
-                PlaceTL(none.rectTransform, GridRx + 4f, 698f, w - 8f, 28f);
+                PlaceTL(none.rectTransform, GridRx + 4f, 698f + dy, w - 8f, 28f);
             }
         }
 
@@ -1982,7 +1985,13 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>La carte par-dessus l'écran en cours (C, ou l'icône de la carte) : le plateau seul, pour regarder.</summary>
+        // la carte en grand (C) : le nom de l'étage à gauche, le plateau au milieu, les étages dessous (Docs/maquette-vfx/cartegrande.js lit ces mesures)
+        private const float CgSide = 812f, CgX = 554f, CgY = 108f, CgTextX = 277f, CgTextW = 470f, CgFloorY = 466f, CgNameY = 546f, CgRightX = 1643f, CgMotifY = 460f, CgMotif = 300f, CgHintY = 680f;
+        // le pas : à droite, la direction, la case où la table arrive, son nom
+        private const float CgDirY = 366f, CgCaseY = 516f, CgCase = 190f, CgKindY = 672f;
+
+        /// <summary>La carte par-dessus l'écran en cours (C, ou l'icône de la carte) : le plateau seul, pour regarder. Depuis le 24 décembre,
+        /// sur un fond plein à la couleur de l'étage (comme son affiche, GridStep.cs), et non plus dans une boîte crème par-dessus l'écran voilé.</summary>
         private void ShowGridOverlay()
         {
             F.FlowView f = Flow;
@@ -1991,29 +2000,55 @@ namespace Deck.UI
             _popupOpen = true;
             RectTransform root = UiKit.Rect(MapOverlayName, _popup);
             UiKit.Stretch(root);
-            Image veil = GridBox(root, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
-            PlaceTL(veil.rectTransform, -200f, 66f, StageW + 400f, StageH + 400f);
+            F.GridV g = f.grid;
+            bool floors = g.floors > 1;
+            Color ground;
+            Image veil = GridStageOn(root, g, out ground);
             veil.raycastTarget = true;
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
-            const float side = 750f, y0 = 150f; // 750 : la feuille crème du plateau (14 de marge), puis les étages, finissent au-dessus de la ligne du lecteur
-            F.GridV g = f.grid;
+            float cell = CgSide / GridSpan(g);
+            Sprite motif = floors && g.theme >= 1 && g.theme <= 6 && _art != null ? _art.Ui("motif_etage_" + g.theme) : null;
+            if (motif != null)
+            {
+                Image m = Img(root, "motif_etage_" + g.theme, "Motif de l'étage"); m.raycastTarget = false; m.preserveAspect = true;
+                m.color = UiKit.Glow(ground, 0.45f);
+                Place(m.rectTransform, CgRightX, CgMotifY, CgMotif, CgMotif);
+            }
+            GridBoard(root, _v, f, CgX, CgY, cell, false);
+            if (floors) GridFloors(root, g, CgX, CgY + CgSide + 30f, CgSide);
+            else GridLegend(root, CgX, CgY + CgSide + 44f, CgSide);
+            GridOverlayText(root, "C ou Échap pour refermer", 22, false, CgRightX, CgHintY, 400f, 36f);
+        }
+
+        /// <summary>Le fond plein à la couleur de l'étage, sous la barre du haut, ses rayons, et le nom de l'étage à gauche : la carte en grand et le pas.</summary>
+        private Image GridStageOn(RectTransform root, F.GridV g, out Color ground)
+        {
             bool floors = g.floors > 1;
-            float cell = side / GridSpan(g), x0 = (StageW - side) * 0.5f;
-            Image paper = GridBox(root, UiKit.Hex(0xe6dfcc), "Feuille");
-            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 64f);
-            UiKit.InkOutline(paper.gameObject, 4f);
-            string head = floors ? Caps(g.floorName) + "  ·  ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LE PARADIS  ·  PAS " + g.steps;
-            TextMeshProUGUI title = Txt(root, head, 26, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-            title.enableAutoSizing = true; title.fontSizeMin = 14; title.fontSizeMax = 26;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(title.rectTransform, x0, 94f, side - 236f, 40f); // s'arrête avant « C ou Échap pour refermer »
-            GridBoard(root, _v, f, x0, y0, cell, false);
-            if (floors) GridFloors(root, g, x0, y0 + side + 26f, side);
-            else GridLegend(root, x0, y0 + side + 38f, side);
-            TextMeshProUGUI hint = Txt(root, "C ou Échap pour refermer", 15, CountGrey, false, TextAlignmentOptions.MidlineRight);
-            Place(hint.rectTransform, x0 + side - 110f, 114f, 220f, 26f); // dans la feuille, en haut à droite : ni sur le plateau de gauche ni sur sa légende
+            ground = Color.Lerp(UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), UiKit.Ink, 0.34f);
+            Image flat = GridBox(root, ground, "Fond de l'étage");
+            PlaceTL(flat.rectTransform, -400f, 62f, StageW + 800f, StageH + 400f); // la barre du haut reste visible
+            RectTransform frame = UiKit.Rect("Rayons, sous la barre", root);
+            PlaceTL(frame, -400f, 62f, StageW + 800f, StageH);
+            frame.gameObject.AddComponent<RectMask2D>();
+            Image rays = Img(frame, "notes_rayons", "Rayons"); rays.raycastTarget = false;
+            if (rays.sprite == null) rays.enabled = false;
+            rays.color = UiKit.Glow(ground, NsRays);
+            Local(rays.rectTransform, 0f, CgY + CgSide * 0.5f - 62f - StageH * 0.5f, NsRaysSize, NsRaysSize);
+            GridOverlayText(root, floors ? "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LA CARTE", 26, true, CgTextX, CgFloorY, CgTextW, 40f);
+            string place = floors && !string.IsNullOrEmpty(g.floorName) ? g.floorName : "Le Paradis";
+            Gothic(GridOverlayText(root, Caps(place), 66, true, CgTextX, CgNameY, CgTextW, 86f), place);
+            return flat;
+        }
+
+        private TextMeshProUGUI GridOverlayText(Transform parent, string s, float size, bool bold, float cx, float cy, float w, float h)
+        {
+            TextMeshProUGUI t = Txt(parent, s, size, UiKit.Cream, bold, TextAlignmentOptions.Center, bold ? 4 : 0);
+            Place(t.rectTransform, cx, cy, w, h);
+            t.enableAutoSizing = true; t.fontSizeMin = Mathf.Min(size, 14f); t.fontSizeMax = size;
+            t.textWrappingMode = TextWrappingModes.NoWrap; t.raycastTarget = false;
+            return t;
         }
     }
 }

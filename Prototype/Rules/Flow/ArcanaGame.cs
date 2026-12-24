@@ -2168,7 +2168,7 @@ namespace Deck.Rules.Flow
                     winner = table ? "restes" : "melchisedech",
                     title = table ? "IL RESTE TOUJOURS UN RESTE" : "PRÊTRE POUR TOUJOURS",
                     text = table
-                        ? (Run.Possessed >= 0 ? "Melchisédech tombe et lâche " + who + ". " : "Melchisédech tombe. ") + "Le Paradis se referme comme un livre."   // pas d'accord sur le nom : ce peut être un pseudo
+                        ? (Run.Possessed >= 0 ? "Melchisédech tombe et lâche " + (who.StartsWith("Le ") ? "le " + who.Substring(3) : who) + ". " : "Melchisédech tombe. ") + "Le Paradis se referme comme un livre."   // pas d'accord sur le nom : ce peut être un pseudo
                         : "Les Restes sont tombés. " + who + " portait Melchisédech, et s'assoit à table. Le pain est servi.",
                     possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
