@@ -31,7 +31,7 @@ namespace Deck.Rules.Flow
     {
         public const int Shots = 5, NeedWin = 4, NeedHalf = 3;
         public static float ShotTime = 2.3f, RingTime = 2.2f, AskTime = 6.5f, AnswerTime = 1.6f, HurryTime = 1f;
-        /// Au pluriel, pour « Combien de … ? » ; Of : « des puits ».
+        /// Au pluriel, pour « Combien de … ? » (« d'échelles »).
         public static readonly string[] Motifs = { "puits", "échelles", "chaises", "mouches", "mains", "lunes", "portes", "clés" };
         public static readonly string[] Colors = { "ROUGE", "BLEU", "JAUNE", "VERT" };
         public static readonly string[] Counts = { "UN", "DEUX", "TROIS", "QUATRE" };
@@ -45,7 +45,7 @@ namespace Deck.Rules.Flow
         private string _marks = "";
         private float[] _botAt = new float[0];
 
-        public static string Ask(int motif, int kind) => kind == 0 ? "Combien de " + Motifs[motif] + " ?" : "De quelle couleur étaient les " + Motifs[motif] + " ?";
+        public static string Ask(int motif, int kind) => kind == 0 ? "Combien " + (motif == 1 ? "d'" : "de ") + Motifs[motif] + " ?" : "De quelle couleur étaient les " + Motifs[motif] + " ?";
         public static string Option(int kind, int i) => kind == 0 ? Counts[i] : Colors[i];
 
         protected override void Setup()

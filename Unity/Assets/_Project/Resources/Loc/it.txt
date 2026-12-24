@@ -5885,6 +5885,7 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+question {0} / 3	domanda {0} / 3
 À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Alla fine del combattimento, la Talpa la consegnerà al posto di quella vera. A chi?
 Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Una sola per piano. Puoi cambiare fino alla fine del combattimento.
 LA CARTE	LA MAPPA
@@ -6431,7 +6432,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Tieni premuto il clic per correre. Lascialo: ti nascondi dietro un cactus di cartone. Clic destro: gridare «Stop!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Quando hai il binocolo, taci. E grida «Stop!» quando non succede niente.
 {0} cartes améliorées chacun.	{0} carte migliorate a testa.
-{0} pièces par personne arrivée, et un coffre.	{0} monete per ogni persona arrivata, e un forziere.
+{0} pièces par joueur arrivé, et un coffre.	{0} monete per ogni giocatore arrivato, e un forziere.
 {0} bonnes réponses	{0} risposte giuste
 {0} bonne réponse	{0} risposta giusta
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voce riattacca, un po' offesa. Ognuno migliora {0} carte.
@@ -6467,10 +6468,10 @@ Les gardes tirent du gros sel.	Le guardie sparano sale grosso.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Ognuno riceve {0} monete, coniate con una testolina verde.
 Le butin	Il bottino
 Le hangar	L'hangar
-{0} par personne arrivée.	{0} per ogni persona arrivata.
+{0} par joueur arrivé.	{0} per ogni giocatore arrivato.
 Combien de puits ?	Quanti pozzi?
 De quelle couleur étaient les puits ?	Di che colore erano i pozzi?
-Combien de échelles ?	Quante scale?
+Combien d'échelles ?	Quante scale?
 De quelle couleur étaient les échelles ?	Di che colore erano le scale?
 Combien de chaises ?	Quante sedie?
 De quelle couleur étaient les chaises ?	Di che colore erano le sedie?
@@ -6485,6 +6486,7 @@ De quelle couleur étaient les portes ?	Di che colore erano le porte?
 Combien de clés ?	Quante chiavi?
 De quelle couleur étaient les clés ?	Di che colore erano le chiavi?
 Combien de {0} ?	Quante {0}?
+Combien d'{0} ?	Quante {0}?
 De quelle couleur étaient les {0} ?	Di che colore erano: {0}?
 échelles	scale
 clés	chiavi
@@ -6614,6 +6616,110 @@ Elle est améliorée.	È migliorata.
 CAMÉRA {0} : {1}	TELECAMERA {0}: {1}
 IMAGE {0} SUR {1}	IMMAGINE {0} DI {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sono entrati: non potevano fermarvi tutti.
+{0} cartes améliorées	{0} carte migliorate
+Elle voulait juste parler à quelqu'un.	Voleva solo parlare con qualcuno.
+La Radio des Nombres	La Radio dei Numeri
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Una voce di bambino recita un codice. Ognuno ne sente solo due cifre. Ditele ad alta voce, poi digitate il codice in ordine. Un tasto conta solo se lo premete in due.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Tieni premuto il clic sul tuo quadrante per cercare la voce. Clicca un tasto per premerlo. Clic destro su un tasto: gridare quella cifra.
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Tu conosci tutto il codice. Premi prima degli altri una cifra falsa: nessuno vede di chi è il dito.
+Le Direct du Pape Reptilien	La Diretta del Papa Rettiliano
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Il Papa parla in diretta, e la pelle gli scivola. Ognuno sorveglia una telecamera. Se la tua mostra una squama, grida e cliccate quasi tutti insieme: è una prova. Cliccare per niente fa scandalo.
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic sinistro: andare in onda. Clic destro: gridare «Adesso!».
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic: andare in onda. Clic destro: gridare «Adesso!».
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Grida quando non succede niente. E quando la tua telecamera mostra tutto, non dire niente.
+{0} cartes de départ oubliées chacun.	{0} carte iniziali dimenticate a testa.
+{0} pièces chacun, et {1} de plus pour le scoop.	{0} monete a testa, e {1} in più per lo scoop.
+{0} chiffres sur {1}	{0} cifre su {1}
+{0} chiffre sur {1}	{0} cifra su {1}
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	La porta si apre, e vi svegliate. Ognuno ha dimenticato {0} carte iniziali.
+Elle s'est ouverte	Si è aperta
+Derrière, il y avait la même pièce, et la même radio.	Dietro c'era la stessa stanza, e la stessa radio.
+Elle est oubliée.	È dimenticata.
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	La voce ha taciuto prima della fine. Ognuno trova {0} monete nel cassetto della radio.
+La voix s'est tue avant la fin.	La voce ha taciuto prima della fine.
+Elles étaient dans le tiroir de la radio.	Erano nel cassetto della radio.
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	Ora la voce recita i vostri nomi. Ognuno perde {0} PV.
+La voix récite vos noms, maintenant.	Ora la voce recita i vostri nomi.
+Vous aviez déjà entendu cette voix.	Avevate già sentito quella voce.
+Aucune preuve	Nessuna prova
+{0} preuves	{0} prove
+{0} preuve	{0} prova
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	Tre scandali: la folla si arrabbia. Ognuno perde {0} PV.
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	Il mondo non ha visto niente, e la folla si arrabbia. Ognuno perde {0} PV.
+À l'antenne	In onda
+Le monde entier a regardé un vieux monsieur lire.	Il mondo intero ha guardato un vecchio signore leggere.
+La foule lance ses chaises pliantes.	La folla lancia le sedie pieghevoli.
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	Il mondo intero ha visto le squame. Ognuno riceve {0} monete.
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Le immagini sono sfocate, ma si vendono. Ognuno riceve {0} monete.
+Le Vatican parle d'un problème d'éclairage.	Il Vaticano parla di un problema di illuminazione.
+Les experts y voient une serviette mouillée.	Gli esperti ci vedono un asciugamano bagnato.
+Toutes les télés ont payé.	Tutte le tivù hanno pagato.
+{0} a le scoop : {1} pièces de plus.	{0} ha lo scoop: {1} monete in più.
+Le scoop	Lo scoop
+{0} cliquait avant tout le monde.	{0} cliccava prima di tutti.
+MAINTENANT !	ADESSO!
+LA PORTE S'OUVRE	LA PORTA SI APRE
+TROIS ALARMES	TRE ALLARMI
+LA VOIX SE TAIT	LA VOCE TACE
+Derrière, il y a la même pièce, et la même radio.	Dietro c'è la stessa stanza, e la stessa radio.
+Le clavier ne répond plus.	Il tastierino non risponde più.
+Le code est resté incomplet.	Il codice è rimasto incompleto.
+ANTENNE COUPÉE	TRASMISSIONE INTERROTTA
+LE MONDE A VU	IL MONDO HA VISTO
+L'IMAGE ÉTAIT FLOUE	L'IMMAGINE ERA SFOCATA
+IL A FINI SON DISCOURS	HA FINITO IL DISCORSO
+La moitié du monde y croit déjà.	Mezzo mondo ci crede già.
+Trois scandales, et la foule se lève.	Tre scandali, e la folla si alza.
+Personne n'a rien remarqué.	Nessuno si è accorto di niente.
+KCHHH…	KSSSH…
+Clic droit sur une touche : crier ce chiffre.	Clic destro su un tasto: gridare quella cifra.
+ALARME !	ALLARME!
+Dis tes deux chiffres aux autres, avec leur place.	Di' agli altri le tue due cifre, con il loro posto.
+Ne bouge plus : la voix parle.	Non muoverti: la voce sta parlando.
+Tu chauffes : l'œil vert se ferme.	Fuochino: l'occhio verde si chiude.
+Garde le clic sur le cadran, et cherche la voix.	Tieni premuto il clic sul quadrante, e cerca la voce.
+Le clavier est bloqué.	Il tastierino è bloccato.
+Il manque le 1er chiffre.	Manca la 1ª cifra.
+Il manque le {0}e chiffre.	Manca la {0}ª cifra.
+« Mes frères, mes sœurs, gardons notre sang-froid. »	«Fratelli, sorelle, manteniamo il sangue freddo.»
+« On dit des choses sur moi. Cela glisse sur ma peau. »	«Si dicono cose su di me. Mi scivolano sulla pelle.»
+« Aimez-vous les uns les autres. Surtout les mouches. »	«Amatevi gli uni gli altri. Soprattutto le mosche.»
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	«Fa un po' freschino, qui. Qualcuno ha una lampada riscaldante?»
+« Je n'ai pas changé. J'ai seulement mué. »	«Non sono cambiato. Ho solo fatto la muta.»
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	«Non cercate il pelo nell'uovo. L'uovo l'ho mangiato.»
+« Le Malin a la langue fourchue. La mienne est au repos. »	«Il Maligno ha la lingua biforcuta. La mia è a riposo.»
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Beati i tiepidi, perché hanno la borsa dell'acqua calda.»
+« Je ne rampe devant personne. Enfin, pas en public. »	«Io non striscio davanti a nessuno. Cioè, non in pubblico.»
+« Allez en paix, et laissez la lumière allumée. »	«Andate in pace, e lasciate la luce accesa.»
+Personne d'autre ne voit cette image.	Nessun altro vede questa immagine.
+PREUVE !	PROVA!
+SCANDALE !	SCANDALO!
+Le monde entier a vu.	Il mondo intero ha visto.
+Le monde entier a vu un vieux monsieur lire.	Il mondo intero ha visto un vecchio signore leggere.
+Il faut {0} clics presque ensemble.	Servono {0} clic quasi insieme.
+CAMÉRA 1 : L'ŒIL	TELECAMERA 1: L'OCCHIO
+CAMÉRA 2 : LA MAIN	TELECAMERA 2: LA MANO
+CAMÉRA 3 : LA BOUCHE	TELECAMERA 3: LA BOCCA
+CAMÉRA 4 : LA MITRE	TELECAMERA 4: LA MITRA
+UN !	UNO!
+DEUX !	DUE!
+TROIS !	TRE!
+QUATRE !	QUATTRO!
+CINQ	CINQUE
+CINQ !	CINQUE!
+SIX	SEI
+SIX !	SEI!
+SEPT	SETTE
+SEPT !	SETTE!
+HUIT	OTTO
+HUIT !	OTTO!
+NEUF	NOVE
+NEUF !	NOVE!
+{0} oublie « {1} » et « {2} ».	{0} dimentica «{1}» e «{2}».
+{0} oublie « {1} ».	{0} dimentica «{1}».
+Elle est oubliée, avec « {0} ».	È dimenticata, insieme a «{0}».
+Elle est oubliée deux fois.	È dimenticata due volte.
+{0} oublie deux fois « {1} ».	{0} dimentica due volte «{1}».
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

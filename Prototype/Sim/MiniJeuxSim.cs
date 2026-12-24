@@ -13,7 +13,7 @@ namespace Deck.Sim
         {
             if (args.Length > 1 && args[0] == "trace") { Trace(args[1], args.Length > 2 ? ulong.Parse(args[2]) : 1UL, args.Length > 3 ? int.Parse(args[3]) : -2); return 0; }
             int n = args.Length > 0 ? int.Parse(args[0]) : 1000;
-            foreach (string id in LiveGame.Ids)
+            foreach (string id in LiveGame.Ids.Where(i => args.Length < 2 || args[1].Split(',').Contains(i)))
                 foreach (int seats in new[] { 4, 3 })
                     foreach (bool traitor in new[] { true, false })
                     {

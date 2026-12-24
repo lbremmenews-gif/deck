@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + '</style></head><body></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   const papier = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'outils/papier.png')).toString('base64');
   // les pattes des héros (foire_patte_*) : à la séance, elles sortent de l'ombre, le bras s'efface
   const pattes = {}; for (const h of ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien']) pattes[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Resources/Ui/foire_patte_' + h + '.png')).toString('base64');
@@ -59,6 +59,16 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('mini_zone51_jumelles_0', 560, 320, x => M.jumelles(x, K.rnd(8064), 0)); mk('mini_zone51_jumelles_1', 560, 320, x => M.jumelles(x, K.rnd(8064), 1));
     mk('mini_zone51_lumiere', 480, 270, x => M.lumiereZone(x)); mk('mini_zone51_iris', 80, 80, x => M.iris(x, K.rnd(8067)));
     mk('mini_zone51_projecteur', 300, 260, x => M.projecteur(x, K.rnd(8065), 1)); mk('mini_zone51_projecteur_0', 300, 260, x => M.projecteur(x, K.rnd(8065), 0)); mk('mini_zone51_hangar', 420, 320, x => M.hangar(x, K.rnd(8066)));
+    // la Radio des Nombres
+    mk('D:mini_radio', 1920, 1080, x => M.radio(x, K.rnd(9001)));
+    for (let k = 0; k < 2; k++) { mk('mini_radio_oeil_' + k, 140, 140, x => M.oeilMagique(x, K.rnd(9031), k)); mk('mini_radio_alarme_' + k, 160, 170, x => M.alarme(x, K.rnd(9032), k)); }
+    mk('mini_radio_poupee', 300, 400, x => M.poupee(x, K.rnd(9033))); mk('mini_radio_touche', 260, 220, x => M.touche(x, K.rnd(9034))); mk('mini_radio_gant', 200, 260, x => M.gant(x, K.rnd(9035))); mk('mini_radio_porte_1', 460, 420, x => M.porteOuverte(x, K.rnd(9036))); mk('D:mini_radio_ouverte', 688, 834, x => { x.translate(-6, -8); M.porteBunker(x, K.rnd(9037)); });
+    // le Direct du Pape Reptilien : la régie, l'antenne en deux poses, quatre caméras et leurs quatre images
+    mk('D:mini_pape', 1920, 1080, x => M.regie(x, K.rnd(9002)));
+    for (let k = 0; k < 2; k++) mk('D:mini_pape_antenne_' + k, 900, 556, x => M.balcon(x, K.rnd(9040), k));
+    for (let cam = 0; cam < 4; cam++) for (let e = 0; e < 4; e++) mk('D:mini_pape_cam_' + cam + e, 900, 556, x => M.gros(x, K.rnd(9050 + cam), cam, e));
+    for (let k = 0; k < 2; k++) { mk('mini_pape_bouton_' + k, 320, 260, x => M.bouton2(x, K.rnd(9061), k)); mk('mini_pape_ampoule_' + k, 120, 160, x => M.ampoule(x, K.rnd(9062), k)); mk('mini_pape_voyant_' + k, 100, 100, x => M.voyant(x, K.rnd(9063), k)); mk('mini_pape_oeil_' + k, 460, 340, x => M.petitPoste(x, K.rnd(9064), k)); }
+    mk('mini_pape_chaise', 340, 340, x => M.chaise(x, K.rnd(9065)));
     return res;
   }, [papier, pattes, process.env.ONLY || '']);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };

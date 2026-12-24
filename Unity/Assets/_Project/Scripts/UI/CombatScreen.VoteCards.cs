@@ -221,6 +221,8 @@ namespace Deck.UI
             }
         }
 
+        private static readonly Color StoryGrey = UiKit.Hex(0x4a4138); // le récit, en italique : assez foncé pour se lire sur le papier
+
         /// <summary>
         /// Sous le titre d'un vote qui désigne quelqu'un : le récit en gris et en italique, un petit filet rouge, puis la règle bien droite. Les deux
         /// se suivaient dans le même pavé en italique (Loïc, 21 décembre : « tous les textes c'est tout collé, tout serré »).
@@ -231,14 +233,16 @@ namespace Deck.UI
             bool both = !string.IsNullOrEmpty(story) && !string.IsNullOrEmpty(rule);
             TextMeshProUGUI Line(string s, bool italic)
             {
-                TextMeshProUGUI t = Txt(_phase, KeepTogether(s), 22, italic ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.Top);
+                TextMeshProUGUI t = Txt(_phase, KeepTogether(s), 22, italic ? StoryGrey : UiKit.Ink, false, TextAlignmentOptions.Top);
                 if (italic) t.fontStyle = FontStyles.Italic;
                 t.textWrappingMode = TextWrappingModes.Normal;
                 return t;
             }
-            TextMeshProUGUI a = string.IsNullOrEmpty(story) ? null : Line(story, true), b = string.IsNullOrEmpty(rule) ? null : Line(rule, false);
+            // un récit sans règle à part dit lui-même ce qui va se passer : en noir, droit et plus grand (en gris italique, il se lisait mal ; revue 46)
+            bool alone = string.IsNullOrEmpty(rule);
+            TextMeshProUGUI a = string.IsNullOrEmpty(story) ? null : Line(story, !alone), b = string.IsNullOrEmpty(rule) ? null : Line(rule, false);
             float ha = 0f, hb = 0f;
-            for (int size = 22; size >= 14; size--)
+            for (int size = alone ? 28 : 22; size >= 14; size--)
             {
                 if (a != null) { a.fontSize = size - 2; ha = a.Measure(a.text, w, 0f).y; }
                 if (b != null) { b.fontSize = size; hb = b.Measure(b.text, w, 0f).y; }

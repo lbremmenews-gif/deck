@@ -415,7 +415,7 @@
       box(c, r, x0 + 10, top + 14, x1 + 12, bot, INK, 0); box(c, r, x0, top + 22, x1, bot, L.WOOD, 6);
       for (let i = 0; i < 2; i++) { const px = x0 + 20 + i * 168; box(c, r, px, top + 44, px + 148, bot - 6, '#57403a', 2.5); }
       box(c, r, x0 - 14, top, x1 + 14, top + 26, '#e8dcc0', 5);
-      L.plaque(c, 5531, (x0 + x1) / 2, top + 84, 290, 50, 'LA BOUCHE', { size: 20, sub: 'les lots, contre des dents', subSize: 12 });
+      L.plaque(c, 5531, (x0 + x1) / 2, top + 84, 300, 72, 'LA BOUCHE', { size: 22, sub: 'les lots, contre des dents', subSize: 18 });
       [[x0 + 300, 0], [x0 + 340, 1]].forEach(q => { const bx = q[0], by = top; K.shape(c, r, [[bx - 20, by], [bx - 22, by - 50], [bx - 12, by - 60], [bx + 12, by - 60], [bx + 22, by - 50], [bx + 20, by]], 'rgba(190,220,225,0.55)', 3); box(c, r, bx - 14, by - 68, bx + 14, by - 58, L.BRASS, 2.5); for (let t = 0; t < 4; t++) dent(c, r, bx - 9 + (t % 2) * 18, by - 14 - Math.floor(t / 2) * 20 - q[1] * 4, 0.2); });
     })();
     // l'ardoise des scores, sur son chevalet (le jeu écrit dessus)

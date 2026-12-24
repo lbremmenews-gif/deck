@@ -196,7 +196,9 @@ namespace Deck.UI
                 Image pi = Img(parent, rows[i].picto, "Légende " + rows[i].name);
                 Place(pi.rectTransform, 1674, y, 34, rows[i].picto == "picto_oeil" ? 22 : 34);
                 TextMeshProUGUI nt = Txt(parent, rows[i].name, 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(nt.rectTransform, 1710, y - 16, 176, 32);
+                // un nom long (« La Fabrique de Nuages ») passe sur deux lignes au lieu de sortir du papier
+                PlaceTL(nt.rectTransform, 1706, y - 25, 168, 50);
+                nt.textWrappingMode = TextWrappingModes.Normal; nt.lineSpacing = -12f;
                 nt.enableAutoSizing = true; nt.fontSizeMin = 13; nt.fontSizeMax = 21;
             }
 
@@ -209,7 +211,8 @@ namespace Deck.UI
             Place(vt.rectTransform, 174, 352, 260, 66);
             vt.lineSpacing = -8f;
             TextMeshProUGUI vs = Txt(parent, "Clique une étape qui brille.\nEn cas d'égalité, le sort décide.", 18, UiKit.Ink, false, TextAlignmentOptions.Center);
-            Place(vs.rectTransform, 174, 428, 270, 54);
+            Place(vs.rectTransform, 174, 428, 248, 54);
+            vs.textWrappingMode = TextWrappingModes.NoWrap; vs.enableAutoSizing = true; vs.fontSizeMin = 12; vs.fontSizeMax = 18; // de l'air avant les bords du panneau
             TextMeshProUGUI vc = Txt(parent, "Votes : " + f.map.votedCount + " / " + f.playerCount, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
             Place(vc.rectTransform, 174, 486, 260, 32);
             DrawHowToDraw(parent, f);

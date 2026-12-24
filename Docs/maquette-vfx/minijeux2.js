@@ -244,14 +244,32 @@
     K.blob(c, r, 132, 92, 15, 13, INK, 0); K.blob(c, r, 170, 92, 15, 13, INK, 0); K.blob(c, r, 134, 93, 9, 9, OS, 0); K.blob(c, r, 172, 93, 9, 9, OS, 0); K.blob(c, r, 137, 94, 4, 5, INK, 0); K.blob(c, r, 175, 94, 4, 5, INK, 0);
     at(c, 150, 268, 1, () => { box(c, r, -34, -13, 34, 13, '#d8cba6', 3); L.txt(c, 'HAUT', 0, 1, 15, { font: L.TITLE, color: RED }); }, -0.12); K.shape(c, r, [[140, 12], [150, -2], [162, 12], [158, 26], [144, 26]], RED, 5);
   }
-  // les jumelles du guetteur (560 x 320) : le garde lit son journal, ou il a la main sur le levier
+  // les jumelles du guetteur (560 x 320) : le garde lit son journal, ou il a la main sur le levier. C'est un ange gardien, au sens propre :
+  // il n'y a plus un seul visage humain dans ce monde (retour du fil prototype, 24 décembre)
   function jumelles(c, r, k) {
-    c.save(); c.beginPath(); c.arc(160, 160, 142, 0, TAU); c.arc(400, 160, 142, 0, TAU); c.clip(); P.ciel(c, 0, 320, [[0, '#4a4382'], [1, '#b0606c']], 0, 560); box(c, r, -10, 214, 570, 330, '#8a5530', 7); for (let i = 0; i < 7; i++) K.line(c, r, [[i * 90, 216], [i * 90 + 4, 330]], 3, INK, 1); box(c, r, -10, -10, 570, 26, '#a63a2b', 6);
-    // le garde : une casquette, une moustache, des lunettes noires en pleine nuit
-    const x = 262, y = 142; K.shape(c, r, [[x - 92, 330], [x - 78, 232], [x - 34, 206], [x + 34, 206], [x + 78, 232], [x + 92, 330]], '#5f6f4a', 7); K.blob(c, r, x, y + 6, 54, 60, '#e6b48c', 6); K.shape(c, r, [[x - 60, y - 24], [x - 52, y - 72], [x + 52, y - 72], [x + 60, y - 24]], '#4b5a3a', 6); K.shape(c, r, [[x - 66, y - 26], [x + 66, y - 26], [x + 74, y - 10], [x - 74, y - 10]], '#2b2430', 5); K.blob(c, r, x, y - 50, 14, 12, LAITON, 4); L.txt(c, '51', x, y - 49, 13, { font: L.TITLE });
-    if (k) { [-1, 1].forEach(s => { K.blob(c, r, x + s * 22, y + 8, 17, 18, OS, 5); K.blob(c, r, x + s * 22 + 5, y + 8, 7, 8, INK, 0); }); K.shape(c, r, [[x - 36, y + 34], [x, y + 28], [x + 36, y + 34], [x + 28, y + 46], [x - 28, y + 46]], '#3b2417', 4); K.blob(c, r, x, y + 54, 10, 7, '#4a1518', 3.5); box(c, r, 414, 96, 492, 250, '#6d6675', 7); K.blob(c, r, 453, 124, 14, 14, RED, 5); P.lueur(c, 453, 124, 60, '255,80,50', 0.7); K.limb(c, r, [[453, 214], [444, 168]], 13, LAITON); K.blob(c, r, 443, 162, 17, 17, RED, 5); K.limb(c, r, [[x + 70, 250], [386, 236], [434, 178]], 34, '#5f6f4a'); K.blob(c, r, 436, 174, 24, 21, '#e6b48c', 5); }
-    else { [-1, 1].forEach(s => K.shape(c, r, [[x + s * 4, y - 4], [x + s * 44, y - 4], [x + s * 38, y + 18], [x + s * 10, y + 18]], '#17131f', 5)); K.shape(c, r, [[x - 36, y + 34], [x, y + 28], [x + 36, y + 34], [x + 28, y + 46], [x - 28, y + 46]], '#3b2417', 4); box(c, r, 414, 96, 492, 250, '#6d6675', 7); K.blob(c, r, 453, 124, 14, 14, '#3b3443', 5); K.limb(c, r, [[453, 214], [474, 168]], 13, LAITON); K.blob(c, r, 476, 162, 17, 17, RED, 5);
-      K.shape(c, r, [[150, 214], [262, 200], [374, 214], [374, 318], [262, 306], [150, 318]], OS, 6); K.line(c, r, [[262, 200], [262, 306]], 4, INK, 1); L.txt(c, 'LE TERRIEN', 206, 232, 18, { font: L.TITLE, max: 100 }); [250, 264, 278, 292].forEach(q => { K.line(c, r, [[166, q], [248, q - 5]], 3, '#8d8573', 0.5); }); box(c, r, 278, 222, 356, 268, '#a9a2b4', 3); K.blob(c, r, 317, 248, 24, 8, INK, 0); K.blob(c, r, 317, 240, 10, 8, INK, 0); [280, 292].forEach(q => K.line(c, r, [[278, q - 2], [356, q + 3]], 3, '#8d8573', 0.5)); [150, 374].forEach(q => K.blob(c, r, q, 268, 17, 20, '#e6b48c', 5)); }
+    c.save(); c.beginPath(); c.arc(160, 160, 142, 0, TAU); c.arc(400, 160, 142, 0, TAU); c.clip(); P.ciel(c, 0, 320, [[0, '#4a4382'], [1, '#b0606c']], 0, 560); box(c, r, -10, 232, 570, 330, '#8a5530', 7); for (let i = 0; i < 7; i++) K.line(c, r, [[i * 90, 234], [i * 90 + 4, 330]], 3, INK, 1); box(c, r, -10, -10, 570, 26, '#a63a2b', 6);
+    const x = 262, y = 170, PEAU = '#cdd2de', KAKI = '#5f6f4a';
+    // les ailes, plume par plume comme sur les cartes des anges, un œil dans chacune : baissées quand il lit, dressées quand il va rallumer
+    const plume = (x0, y0, a, l, w) => { const u = Math.cos(a), v = Math.sin(a), q = (t, e) => [x0 + u * l * t - v * w * e, y0 + v * l * t + u * w * e]; K.shape(c, r, [q(0, 0.4), q(0.35, 1), q(0.78, 0.9), q(0.94, 0.5), q(1, 0), q(0.94, -0.5), q(0.78, -0.9), q(0.35, -1), q(0, -0.4)], OS, 5); K.line(c, r, [q(0.34, 0), q(0.88, 0)], 2.5, INK, 0.6); };
+    [-1, 1].forEach(s => {
+      const lev = k ? 0 : 0.3; for (let i = 0; i < 6; i++) { const a = 0.42 - i * 0.36 + lev; plume(x + s * 46, y + 78, s > 0 ? a : Math.PI - a, 104 + 15 * i - (i === 5 ? 22 : 0), 19); }
+      const a = -0.62 + lev; P.oeil(c, r, x + s * (46 + Math.cos(a) * 84), y + 78 + Math.sin(a) * 84, 22, RED, 1, { lw: 4.5 });
+    });
+    // l'uniforme, la tête de pierre, la casquette « 51 », et l'auréole posée dessus
+    K.shape(c, r, [[x - 92, 340], [x - 80, 254], [x - 34, 226], [x + 34, 226], [x + 80, 254], [x + 92, 340]], KAKI, 7); K.blob(c, r, x, y + 6, 55, 60, PEAU, 6);
+    [[17, INK], [8, LAITON]].forEach(q => { c.beginPath(); c.ellipse(x, y - 87, 47, 11, -0.05, 0, TAU); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); });
+    K.shape(c, r, [[x - 58, y - 32], [x - 50, y - 72], [x + 50, y - 72], [x + 58, y - 32]], '#4b5a3a', 6); K.shape(c, r, [[x - 64, y - 36], [x + 64, y - 36], [x + 72, y - 22], [x - 72, y - 22]], '#2b2430', 5); K.blob(c, r, x, y - 54, 14, 11, LAITON, 4); L.txt(c, '51', x, y - 53, 13, { font: L.TITLE });
+    if (k) {
+      // tous ses yeux sur nous
+      [[-22, 0, 17], [22, 0, 17], [-38, 28, 11], [0, 28, 12], [38, 28, 11]].forEach(q => { K.blob(c, r, x + q[0], y + q[1], q[2], q[2], '#fbf7ea', 5); K.blob(c, r, x + q[0] + q[2] * 0.18, y + q[1], q[2] * 0.52, q[2] * 0.52, RED, 0); K.blob(c, r, x + q[0] + q[2] * 0.18, y + q[1], q[2] * 0.24, q[2] * 0.24, INK, 0); });
+      K.blob(c, r, x, y + 51, 9, 7, '#2a1016', 3.5);
+      box(c, r, 414, 96, 492, 250, '#6d6675', 7); K.blob(c, r, 453, 124, 14, 14, RED, 5); P.lueur(c, 453, 124, 60, '255,80,50', 0.7); K.limb(c, r, [[453, 214], [444, 168]], 13, LAITON); K.blob(c, r, 443, 162, 17, 17, RED, 5); K.limb(c, r, [[x + 70, 268], [386, 246], [434, 182]], 34, KAKI); K.blob(c, r, 436, 174, 24, 21, OS, 5);
+    } else {
+      // trois paires de lunettes noires, en pleine nuit
+      [[0, 30, 15], [21, 34, 12], [39, 28, 10]].forEach(q => { K.line(c, r, [[x - q[1] - 14, y + q[0] - 9], [x + q[1] + 14, y + q[0] - 9]], 4, INK, 0.4); [-1, 1].forEach(s => K.shape(c, r, [[x + s * 4, y + q[0] - q[2] * 0.7], [x + s * (q[1] + 10), y + q[0] - q[2] * 0.7], [x + s * (q[1] + 5), y + q[0] + q[2] * 0.6], [x + s * 9, y + q[0] + q[2] * 0.6]], '#17131f', 4)); });
+      box(c, r, 414, 96, 492, 250, '#6d6675', 7); K.blob(c, r, 453, 124, 14, 14, '#3b3443', 5); K.limb(c, r, [[453, 214], [474, 168]], 13, LAITON); K.blob(c, r, 476, 162, 17, 17, RED, 5);
+      K.shape(c, r, [[150, 232], [262, 220], [374, 232], [374, 330], [262, 320], [150, 330]], OS, 6); K.line(c, r, [[262, 220], [262, 320]], 4, INK, 1); L.txt(c, 'LE TERRIEN', 206, 250, 18, { font: L.TITLE, max: 100 }); [266, 279, 292].forEach(q => { K.line(c, r, [[166, q], [248, q - 5]], 3, '#8d8573', 0.5); }); box(c, r, 278, 238, 356, 280, '#a9a2b4', 3); K.blob(c, r, 317, 262, 24, 8, INK, 0); K.blob(c, r, 317, 254, 10, 8, INK, 0); K.line(c, r, [[278, 292], [356, 296]], 3, '#8d8573', 0.5); [150, 374].forEach(q => K.blob(c, r, q, 276, 17, 20, OS, 5));
+    }
     P.vignette(c, 0.5, 280, 160, 170, 330); c.restore();
     c.save(); c.lineWidth = 17; c.strokeStyle = '#100d15'; c.beginPath(); c.arc(160, 160, 146, Math.acos(120 / 146), TAU - Math.acos(120 / 146)); c.stroke(); c.beginPath(); c.arc(400, 160, 146, Math.PI + Math.acos(120 / 146), Math.PI - Math.acos(120 / 146) + TAU); c.stroke(); c.restore();
   }

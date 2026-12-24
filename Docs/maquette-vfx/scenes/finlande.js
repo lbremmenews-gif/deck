@@ -19,7 +19,7 @@ window.SCENES.finlande = S => {
     const TROU = [[540, 640], [520, 560], [548, 480], [530, 400], [570, 350], [620, 372], [640, 450], [626, 540], [650, 610], [600, 650]];
     P.dans(x, r, TROU, 0, () => { P.ciel(x, 340, 660, [[0, '#8a5a30'], [1, '#6a4020']], 500, 680); for (let i = 7; i < 11; i++) { x.fillStyle = 'rgba(60,24,10,0.3)'; x.fillRect(i * 66, 330, 24, 340); } });
     x.save(); x.setLineDash([9, 7]); x.strokeStyle = C.RED; x.lineWidth = 3; x.beginPath(); TROU.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.stroke(); x.restore();
-    K.line(x, r, [[650, 400], [700, 440]], 2.2, C.RED, 0.3); S.text(x, 'ICI : RIEN', 706, 462, 19, C.RED, { spacing: 1 });
+    K.line(x, r, [[650, 400], [700, 440]], 2.2, C.RED, 0.3); S.text(x, 'ICI :', 700, 458, 18, C.RED, { spacing: 1 }); S.text(x, 'RIEN', 700, 480, 18, C.RED, { spacing: 1 });
     // les ciseaux, pendus à leur ficelle
     K.line(x, r, [[600, 314], [588, 372]], 2, C.INK, 0.4); K.blob(x, r, 580, 382, 8, 10, null, 3); K.blob(x, r, 598, 384, 8, 10, null, 3); K.line(x, r, [[584, 392], [600, 430]], 3, '#8d88a8', 0.2); K.line(x, r, [[596, 394], [578, 430]], 3, '#8d88a8', 0.2);
     x.restore();
