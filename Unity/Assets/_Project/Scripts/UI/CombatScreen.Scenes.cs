@@ -340,11 +340,11 @@ namespace Deck.UI
             bool alone = effect.Length == 0 || label.ToLowerInvariant().Contains(effect.ToLowerInvariant());
             float tw = ColW - PlateBand - 12f - 34f, tx = PlateBand + (ColW - PlateBand - 12f) * 0.5f - ColW * 0.5f;
             TextMeshProUGUI tl = SceneText(holder, label, 36f, 20f, ink, true, false);
-            Local(tl.rectTransform, tx, alone ? 0f : (low ? 34f : 38f) - h * 0.5f, tw, 46f);
+            Local(tl.rectTransform, tx, alone ? 0f : (low ? 32f : 33f) - h * 0.5f, tw, 46f);
             if (!alone)
             {
                 TextMeshProUGUI te = SceneText(holder, KeepTogether(char.ToUpperInvariant(effect[0]) + effect.Substring(1)), 23f, 14f, soft, false, true);
-                Local(te.rectTransform, tx, (low ? 70f : 87f) - h * 0.5f, tw, low ? 40f : 70f); // un peu au-dessus du milieu : l'écriture des cartes tombe bas, la 2e ligne frôlait le cadre (24 décembre)
+                Local(te.rectTransform, tx, (low ? 71f : 89f) - h * 0.5f, tw, low ? 38f : 66f); // un peu au-dessus du milieu : l'écriture des cartes tombe bas, la 2e ligne frôlait le cadre (24 décembre)
             }
             if (open && !c.extra) ChoiceVoices(f, e, idx, holder, ColW * 0.5f - 34f, -h * 0.5f + 2f, 44f, false);
             if (c.mine) ChoiceStamp(holder, ColW * 0.5f - 96f, h * 0.5f + 2f, 168f);

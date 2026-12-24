@@ -292,9 +292,11 @@ namespace Deck.UI
                     // au repos : il se balance ; pacte signé : il grossit, tourne et descend vers le bas de l'écran (la patte du Champion)
                     if (u < 0f || u > FairPactSecs + 1f) { rrt.localEulerAngles = new Vector3(0, 0, 5f * Mathf.Sin(st * 1.7f)); rrt.localScale = Vector3.one; return; }
                     float k = Mathf.Clamp01(u / FairPactSecs), e = k * k * (3f - 2f * k);
-                    rrt.localScale = Vector3.one * (1f + 0.9f * Mathf.Sin(e * Mathf.PI));
+                    // il tourne autour de son milieu : autour du haut, il remontait sur le nom et les points du Champion (24 décembre)
+                    float size = 1f + 0.9f * Mathf.Sin(e * Mathf.PI), turn = 2f * Mathf.PI * e, arm = 125.5f * size;
+                    rrt.localScale = Vector3.one * size;
                     rrt.localEulerAngles = new Vector3(0, 0, 360f * e);
-                    rrt.anchoredPosition = new Vector2(960f, -(282f + 330f * e));
+                    rrt.anchoredPosition = new Vector2(960f - arm * Mathf.Sin(turn), -(407.5f + 330f * e + 30f * Mathf.Sin(e * Mathf.PI)) + arm * Mathf.Cos(turn));
                 });
             }
             if (!a.iChoose)

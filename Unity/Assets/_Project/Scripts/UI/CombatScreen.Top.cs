@@ -436,7 +436,8 @@ namespace Deck.UI
                 Image ct = Img(bar, "barre_fine_contour"); UiKit.Stretch(ct.rectTransform);
                 if (ct.sprite == null) ct.enabled = false;
                 TextMeshProUGUI t = Txt(_others, r.hp + "/" + r.max, 16, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(t.rectTransform, 180, y - 13, 70, 26);
+                PlaceTL(t.rectTransform, 180, y - 13, r.hand >= 0 ? 66 : 90, 26);
+                t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 16; t.textWrappingMode = TextWrappingModes.NoWrap; // « 100/100 » touchait la petite carte
                 _otherLife[r.seat.player] = new OtherLife { label = t, fill = fill, hp = r.hp, max = r.max };
                 if (r.hand >= 0)
                 {

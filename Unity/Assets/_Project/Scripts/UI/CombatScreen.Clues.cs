@@ -267,7 +267,7 @@ namespace Deck.UI
                 float tilt = i % 2 == 0 ? -0.6f : 0.7f;
                 RectTransform card = BigCard(parent, FlipNamed(s.classId), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, cx, RowY, RowW, RowH, tilt);
                 card.name = "Carte de " + s.name;
-                // ce qui attend la carte : son nom, « (toi) », ses épingles
+                // ce qui attend la carte : son nom (« Toi » pour moi), ses épingles
                 Transform row = parent;
                 RectTransform late = null;
                 if (walkAt >= 0f)
@@ -279,12 +279,6 @@ namespace Deck.UI
                 TextMeshProUGUI nm = Txt(parent, ClueName(f, s.player, me), 28, UiKit.Ink, true, TextAlignmentOptions.Center);
                 Place(nm.rectTransform, cx, RowY + RowH * 0.5f + 40f, 240, 40);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 16; nm.fontSizeMax = 28;
-                if (s.player == me)
-                {
-                    TextMeshProUGUI toi = Txt(parent, "(toi)", 18, CountGrey, false, TextAlignmentOptions.Center);
-                    toi.fontStyle = FontStyles.Italic;
-                    Place(toi.rectTransform, cx, RowY + RowH * 0.5f + 70f, 200, 26);
-                }
                 parent = row;
                 int k = circled == null ? -1 : circled.IndexOf(s.player);
                 if (k >= 0)

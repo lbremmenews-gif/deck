@@ -735,9 +735,10 @@ namespace Deck.Rules.Arcana
             c.Add(off);
             c.Add(new VoteEvent { Id = "pari", Name = "Le Pari", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 30, PossessedBreaksTies = true, BeforeCombat = true,
                 Text = "Devant la porte, un chat tient les paris : « Je dis que vous n'y arriverez pas. »",
+                Rules = "Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.",
                 Why = "Vote à patte levée, juste avant un combat : plus dur contre mieux payé. On voit qui pousse au risque quand la table est blessée ; à égalité, le côté du possédé l'emporte sans que personne le sache.",
                 Options = {
-                    Opt("Tenir le Pari", "Les anges du prochain combat ont +25 % de PV et +15 % de dégâts. Si vous gagnez, chacun gagne 20 pièces et de meilleurs souvenirs.", "Le chat note quelque chose et sourit.", Ev(EvOp.Wager)),
+                    Opt("Tenir le Pari", "Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.", "Le chat note quelque chose et sourit.", Ev(EvOp.Wager)),
                     Opt("Passer", "Rien ne change.", "Le chat range son carnet.") } });
             // --- L'enquête ou la puissance du deck (demande de Loïc du 8 décembre) : on ne peut pas avoir les deux. ---
             c.Add(new VoteEvent { Id = "archives", Name = "Les Archives", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 40, PossessedBreaksTies = true,
@@ -815,7 +816,7 @@ namespace Deck.Rules.Arcana
             var finlande = new VoteEvent { Id = "finlande", Name = "La Finlande n'existe pas", Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45, KeepGold = 35,
                 KeptLines = new[] { "Tout le monde est monté à bord.", "Quelqu'un s'est fait rembourser.", "{0} billets ont été remboursés." },
                 Text = "Une agence : « LA FINLANDE N'EXISTE PAS ». Le ferry part s'il est plein. Le guichet rembourse.",
-                Rules = "Vote secret. Si aucun billet n'est remboursé, tous apprennent la vraie distance de la Porte et améliorent une carte. Avec un seul remboursé, chacun garde la carte. Avec deux, chacun perd 4 PV.",
+                Rules = "Vote secret. Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte. Un seul remboursé : chacun améliore une carte. Dès deux, chacun perd 4 PV.",
                 Why = "L'Offrande, avec la vérité sur la Porte au bout : de quoi confondre un Chef qui ment. Le possédé se fait rembourser, mais un loyal fauché aussi.",
                 Options = {
                     Opt("Monter à bord", "Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte.", ""),
