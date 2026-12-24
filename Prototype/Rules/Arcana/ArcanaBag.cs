@@ -112,7 +112,7 @@ namespace Deck.Rules.Arcana
             S(ArcanaContent.Rat, "babioles", "La Pluie", "Joue des Babioles à 0 énergie et des Copies de tes cartes, puis les cartes qui les comptent.", "poignee", "cape", "aiguisees");
             S(ArcanaContent.Rat, "enchainement", "Le Bonneteau", "Enchaîne les petites cartes : la dernière frappe pour toutes les autres.", "flechette", "croche_patte", "final");
             S(ArcanaContent.Rat, "gage", "La Saisie", "Empile du Gage sur un ange : il tombe dès que ses PV descendent à ce Gage.", "chapardage", "mise_en_gage", "surenchere");
-            S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "En Ombre, l'Armure de tes cartes devient des dégâts. En revenant en Lumière, toute la table se protège.", "eclipse", "aube", "benediction");
+            S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.", "eclipse", "aube", "benediction");
             S(ArcanaContent.Hibou, "veille", "La Longue Nuit", "Garde tes cartes Veille : elles grandissent à chaque tour passé dans ta main.", "coup_de_bec", "patience", "vigile");
             S(ArcanaContent.Hibou, "benediction", "Le Berger", "Soutiens tes alliés et fais avouer les anges : celui qui les frappe se protège.", "confession", "hululement", "penitence");
             S(ArcanaContent.Serpent, "brulure", "Le Four", "Pose des Brûlures qui rongent à chaque tour, puis double-les.", "venin", "braise", "catalyseur");

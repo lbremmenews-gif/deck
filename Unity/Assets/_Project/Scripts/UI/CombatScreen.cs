@@ -1241,8 +1241,10 @@ namespace Deck.UI
                         // la tenait ou visait avec elle suit la nouvelle (avant, la carte survolée retombait et ne se relevait plus).
                         CardW old = c;
                         Vector2 p = c.pos; float r = c.rot, s = c.scale;
+                        RawImage oldArt = HandArt(c);
+                        Texture before = oldArt != null ? oldArt.texture : null;
                         DestroyNow(c.root.gameObject);
-                        c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; c.state = old.state; c.t0 = old.t0; c.from = old.from; c.fromRot = old.fromRot; c.fromScale = old.fromScale;
+                        c = NewCard(cv); DissolveArt(c, before); c.pos = p; c.rot = r; c.scale = s; c.state = old.state; c.t0 = old.t0; c.from = old.from; c.fromRot = old.fromRot; c.fromScale = old.fromScale;
                         c.flyTo = old.flyTo; c.parked = old.parked;
                         if (c.parked) c.root.gameObject.SetActive(false);
                         int li = _leaving.IndexOf(old);
@@ -1357,7 +1359,8 @@ namespace Deck.UI
             Local(costT.rectTransform, 48 - 192, 46 - 300, 70, 70);
             costT.margin = new Vector4(0, 0, 0, 4);
             CardTitle(frame.transform, title ?? "");
-            Texture2D art = CardArt(ForgeArtId(artId)); // l'image de « L'Épée » grossit avec ma Forge (CombatScreen.Heroes.cs)
+            Texture2D art = CardArt(ShadowArtId(ForgeArtId(artId), meta)); // l'image de « L'Épée » grossit avec ma Forge (CombatScreen.Heroes.cs) ; en Ombre, les cartes du Hibou ont la leur (CombatScreen.OwlShadow.cs)
+            if (art != null && art.name.EndsWith("_ombre")) DebugShadowArt = art.name;
             if (art != null)
             {
                 // Le héros de la classe en action, sur le panneau d'image du cadre (30, 80, 324 × 224 sur la face 384 × 600).
@@ -1590,15 +1593,21 @@ namespace Deck.UI
             t = Resources.Load<Texture2D>("CardArt/" + id);
             if (t == null)
             {
-                string b = id;
-                int cut = 0;
-                while (cut < b.Length && (char.IsLetterOrDigit(b[cut]) || b[cut] == '_')) cut++;
-                b = b.Substring(0, cut);
-                foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+                string b = BaseArtId(id);
                 if (b.Length > 0 && b != id) t = Resources.Load<Texture2D>("CardArt/" + b);
             }
             CardArtCache[id] = t;
             return t;
+        }
+
+        /// <summary>L'identifiant sans sa marque d'amélioration (« eclipse+ », « eclipse_plus » : « eclipse »).</summary>
+        private static string BaseArtId(string id)
+        {
+            int cut = 0;
+            while (cut < id.Length && (char.IsLetterOrDigit(id[cut]) || id[cut] == '_')) cut++;
+            string b = id.Substring(0, cut);
+            foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+            return b;
         }
 
         private static float HandW(int n) => n <= 7 ? HandCardW : Mathf.Min(HandCardW, (1560f - 6f * 7f) / 8f);
@@ -1916,7 +1925,7 @@ namespace Deck.UI
             c.t0 = Now;
             _myPlayAt = Now;
             c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
-            c.flyTo = FlyTarget(target);
+            c.flyTo = FlyTarget(target >= 0 ? target : ShadowTarget(c));
             c.parked = false;
             _pendingPlay.Add(c.data.instanceId);
             if (!_leaving.Contains(c)) _leaving.Add(c); // elle s'envole au clic, sans attendre la réponse de l'hôte (en ligne : un aller-retour)
@@ -2933,7 +2942,8 @@ namespace Deck.UI
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
             bool aimTarget = (_aimCard != null || _aimPower >= 0 || _fioleAim >= 0) && AimTargets().Contains(uw.id);
-            bool showGlow = uw.mine || aimTarget || uw.halo > 0.01f;
+            bool falls = !aimTarget && uw.monster && !uw.dead && ShadowFocus() == uw.id; // la carte que je tiens tombera sur l'ange désigné (CombatScreen.OwlShadow.cs)
+            bool showGlow = uw.mine || aimTarget || falls || uw.halo > 0.01f;
             if (uw.glow.gameObject.activeSelf != showGlow) uw.glow.gameObject.SetActive(showGlow);
             if (showGlow)
             {
@@ -2941,7 +2951,8 @@ namespace Deck.UI
                 float pulse = aimTarget ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(st * 4f)) : 1f;
                 if (aimTarget && _aimHover == uw.id) pulse = 1f;
                 g.color = aimTarget && !uw.mine ? new Color(1f, 0.82f, 0.62f, pulse * 0.85f) : new Color(1, 1, 1, pulse);
-                if (!uw.mine && !aimTarget) g.color = new Color(1f, 0.9f, 0.6f, uw.halo);
+                if (falls) g.color = new Color(0.72f, 0.5f, 1f, 0.6f + 0.35f * Mathf.Abs(Mathf.Sin(st * 4f)));
+                else if (!uw.mine && !aimTarget) g.color = new Color(1f, 0.9f, 0.6f, uw.halo);
                 else if (uw.halo > 0.01f) g.color = Color.Lerp(g.color, new Color(1f, 0.9f, 0.6f, 1f), uw.halo * 0.6f);
                 float sc = aimTarget && _aimHover == uw.id ? 1.06f : 1f;
                 uw.glow.localScale = new Vector3(sc, sc, 1);
@@ -3045,6 +3056,19 @@ namespace Deck.UI
 
         private RectTransform OpenPopup(string title, float w, float h)
         {
+            PopupVeil();
+            RectTransform panel = PaperPanel(_popup, 960, 540, w, h);
+            TextMeshProUGUI t = Txt(panel, Caps(title), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
+            Local(t.rectTransform, 0, -h * 0.5f + 46f, w - 60f, 50f);
+            KitButton(panel, "bouton_creme", "FERMER", 0, 0, 200, 64, 20, UiKit.Ink, ClosePopup).GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -h * 0.5f + 52f);
+            var fr = panel.Find("Bouton FERMER") as RectTransform;
+            if (fr != null) { fr.anchorMin = fr.anchorMax = new Vector2(0.5f, 0.5f); fr.anchoredPosition = new Vector2(0, -h * 0.5f + 54f); }
+            return panel;
+        }
+
+        /// <summary>Referme ce qui était ouvert et pose le voile sombre ; un clic dessus referme.</summary>
+        private void PopupVeil()
+        {
             ClosePopup();
             _popupOpen = true;
             Image veil = Img(_popup, "__aucun", "Voile");
@@ -3055,13 +3079,6 @@ namespace Deck.UI
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
-            RectTransform panel = PaperPanel(_popup, 960, 540, w, h);
-            TextMeshProUGUI t = Txt(panel, Caps(title), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
-            Local(t.rectTransform, 0, -h * 0.5f + 46f, w - 60f, 50f);
-            KitButton(panel, "bouton_creme", "FERMER", 0, 0, 200, 64, 20, UiKit.Ink, ClosePopup).GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -h * 0.5f + 52f);
-            var fr = panel.Find("Bouton FERMER") as RectTransform;
-            if (fr != null) { fr.anchorMin = fr.anchorMax = new Vector2(0.5f, 0.5f); fr.anchoredPosition = new Vector2(0, -h * 0.5f + 54f); }
-            return panel;
         }
 
         private void ClosePopup()
@@ -3166,35 +3183,25 @@ namespace Deck.UI
             Sfx.Play("onglet");
             RectTransform panel = OpenPopup("Menu", 760, 960);
             MenuHanger(panel, 760f, 960f);
-            // Le son : deux curseurs par pas de 10 % (musique, bruitages et ambiance), et la fréquence du Lecteur (sous-titres seulement :
-            // « zap les voix », Narrator.Voices ; le curseur VOIX ne servirait à rien)
-            VolumeRow(panel, 0, "MUSIQUE", -220f);
-            VolumeRow(panel, 2, "BRUITAGES", -116f);
-            TextMeshProUGUI vo = Txt(panel, "LE LECTEUR", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            Local(vo.rectTransform, -220f, -12f, 200f, 40f);
-            string[] freq = { "JAMAIS", "PARFOIS", "SOUVENT" };
-            int cur = SoundSettings.ReaderFrequency;
-            for (int k = 2; k >= 0; k--)
-            {
-                int f = k;
-                Button b = KitButton(panel, cur == f ? "onglet_jaune" : "onglet_creme", freq[f], 0, 0, 130, 50, 16, UiKit.Ink, () =>
-                {
-                    SoundSettings.ReaderFrequency = f;
-                    ReaderFrequencyChanged?.Invoke(f);
-                    DebugEscapeBranch = "menu"; ShowMenuPopup();
-                });
-                Center(b, 230f - (2 - f) * 140f - 0f, -12f);
-            }
-            GuideMenuRow(panel, 50f); // Salem guide le premier joueur : oui, non, tout redire
+            // 24 décembre : le son, le Lecteur et Salem tassaient ce carton. Ils sont dans RÉGLAGES, la même feuille qu'à l'accueil
+            // (SettingsDesk.cs), avec l'affichage, la vitesse et les effets. Ici, il ne reste que des boutons, également espacés.
+            bool local = _seats.LocalSeats, robots = local && DebugBar;
+            float step = robots ? 108f : local ? 134f : 112f, top = robots ? -186f : local ? -164f : -190f;
+            Button rules = KitButton(panel, "bouton_creme", "RÈGLES", 0, 0, 220, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(0); }); // « Comment jouer » de la Collection
+            Center(rules, -122f, top);
+            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 220, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
+            Center(col, 122f, top);
+            Button set = KitButton(panel, "bouton_creme", "RÉGLAGES", 0, 0, 464, 76, 22, UiKit.Ink, () => { SettingsDesk.Page = 0; ShowSettingsPopup(); });
+            Center(set, 0f, top + step);
             if (_seats.LocalSeats)
             {
-                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
-                Center(a, 0, DebugBar ? 194f : 234f);
+                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 464, 76, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
+                Center(a, 0, top + step * 2f);
                 ConfirmTwice(a, "SÛR ? CLIQUE ENCORE", () => { ClosePopup(); NewGameRequested?.Invoke(); }); // la partie en cours serait perdue
                 if (DebugBar)
                 {
-                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
-                    Center(b, 0, 270);
+                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 464, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
+                    Center(b, 0, top + step * 3f);
                 }
             }
             else
@@ -3203,21 +3210,21 @@ namespace Deck.UI
                 string code = _seats.TableCode ?? "";
                 string head = code.Length > 0 ? "Partie en ligne · code <color=#c2412b><b>" + code + "</b></color>" : "Partie en ligne.";
                 TextMeshProUGUI t = Txt(panel, head, 21, UiKit.Ink, false);
-                Local(t.rectTransform, 0, 205, 560, 60);
+                Local(t.rectTransform, 0, 38, 560, 40);
                 // Chez l'hôte : un ami ne répond plus ? Le robot joue pour lui, et il reprend la main dès qu'il rejoue.
                 int nh = Mathf.Min(_seats.HostNames.Count, 3);
                 if (nh > 0)
                 {
-                    t.text = head + "\nUn joueur ne répond plus ? Confie son siège au robot :";
-                    t.fontSize = 19;
-                    Local(t.rectTransform, 0, 200, 700, 56);
+                    TextMeshProUGUI lost = Txt(panel, "Un joueur ne répond plus ? Confie son siège au robot :", 19, UiKit.Ink, false);
+                    lost.fontStyle = FontStyles.Italic;
+                    Local(lost.rectTransform, 0, 92, 640, 34);
                     for (int k = 0; k < nh; k++)
                     {
                         int kk = k;
                         bool on = k < _seats.HostAuto.Count && _seats.HostAuto[k];
                         string who = _seats.HostNames[k].ToUpperInvariant();
-                        Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 224, 54, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
-                        Center(hb, (k - (nh - 1) * 0.5f) * 236f, 268f);
+                        Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 204, 58, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
+                        Center(hb, (k - (nh - 1) * 0.5f) * 214f, 146f);
                     }
                 }
                 if (code.Length > 0)
@@ -3230,53 +3237,34 @@ namespace Deck.UI
                         TextMeshProUGUI ct = cp != null ? cp.GetComponentInChildren<TextMeshProUGUI>() : null;
                         if (ct != null) ct.text = "COPIÉ";
                     });
-                    Center(cp, 250f, nh > 0 ? 187f : 205f);
+                    Center(cp, 250f, 38f);
                 }
             }
-            // confort (21 décembre) : les règles à portée de main pendant la partie (« Comment jouer » de la Collection), à côté de COLLECTION
-            Button rules = KitButton(panel, "bouton_creme", "RÈGLES", 0, 0, 220, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(0); });
-            // revue PC 34 : les lignes réparties dans la hauteur (RÈGLES / COLLECTION était collée à OUI / NON et à NOUVELLE PARTIE)
-            // revue 35 : ROBOTS caché (partie locale sans barre d'essai) → écarts égaux, ~27 px entre chaque ligne
-            bool noBots = _seats.LocalSeats && !DebugBar;
-            float colY = DebugBar && _seats.LocalSeats ? 118f : noBots ? 137f : 130f;
-            Center(rules, -122f, colY);
-            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 220, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
-            Center(col, 122f, colY);
             // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
             bool leave = !_seats.LocalSeats && _seats.Leave != null;
-            // boutons de 70 tous les 76 : QUITTER LE JEU finit à y 921, FERMER commence à y 935 (capture du 10 décembre : ils se touchaient)
-            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 70, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
-            Center(q, leave ? 165f : 0f, noBots ? 331f : 346f);
+            float quitY = robots ? top + step * 4f : local ? top + step * 3f : _seats.HostNames.Count > 0 ? 256f : 160f;
+            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 464, 76, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
+            Center(q, leave ? 165f : 0f, quitY);
             ConfirmTwice(q, "SÛR ? CLIQUE ENCORE", () => Application.Quit());
             if (leave)
             {
                 Action go = _seats.Leave;
-                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 70, 20, UiKit.Ink, () => { ClosePopup(); go(); });
-                Center(lp, -165f, 346);
+                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 76, 20, UiKit.Ink, () => { ClosePopup(); go(); });
+                Center(lp, -165f, quitY);
                 ConfirmTwice(lp, "SÛR ? CLIQUE ENCORE", () => { ClosePopup(); go(); });
             }
         }
 
-        private void VolumeRow(RectTransform panel, int which, string label, float y)
+        /// <summary>RÉGLAGES pendant la partie : la feuille de l'accueil (SettingsDesk.cs). RETOUR ramène au menu, Échap au jeu.</summary>
+        private void ShowSettingsPopup()
         {
-            TextMeshProUGUI l = Txt(panel, label, 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            Local(l.rectTransform, -220f, y, 200f, 40f);
-            float v = SoundSettings.Get(which);
-            // dix cases d'encre : pleines jusqu'au volume
-            for (int k = 0; k < 10; k++)
-            {
-                Image cell = Img(panel, "__aucun", "Case");
-                cell.sprite = null;
-                cell.color = k < Mathf.RoundToInt(v * 10f) ? UiKit.Red : new Color(0.08f, 0.07f, 0.1f, 0.18f);
-                Local(cell.rectTransform, -10f + k * 26f, y, 20f, 30f);
-                int step = k + 1;
-                MakeClickable(cell, () => { SoundSettings.Set(which, step / 10f); if (which == 2) Sfx.Play("clic"); ShowMenuPopup(); });
-            }
-            Button minus = KitButton(panel, "bouton_creme", "−", 0, 0, 52, 48, 24, UiKit.Ink, () => { SoundSettings.Set(which, v - 0.1f); ShowMenuPopup(); });
-            Center(minus, -60f, y);
-            Button plus = KitButton(panel, "bouton_creme", "+", 0, 0, 52, 48, 24, UiKit.Ink, () => { SoundSettings.Set(which, v + 0.1f); ShowMenuPopup(); });
-            Center(plus, 290f, y);
+            PopupVeil();
+            RectTransform panel = UiKit.Rect("Réglages", _popup);
+            Place(panel, 960f, 540f, SettingsDesk.SdW, SettingsDesk.SdH);
+            SettingsDesk.Draw(panel, _art, ShowSettingsPopup, ShowMenuPopup, null, f => ReaderFrequencyChanged?.Invoke(f), DropGuide);
         }
+        /// <summary>Tests : ouvre les réglages comme le bouton du menu.</summary>
+        public void DebugShowSettings() => ShowSettingsPopup();
 
         private static void Center(Button b, float x, float y)
         {
@@ -3288,7 +3276,7 @@ namespace Deck.UI
         private void ShowPowersPopup()
         {
             if (_v == null || !_v.isTraitor) return;
-            // La feuille noire du possédé (CombatScreen.Shadow.cs), comme l'onglet sombre : encre de nuit, écriture crème, boutons rouges.
+            // La feuille noire du possédé (CombatScreen.OwlShadow.cs), comme l'onglet sombre : encre de nuit, écriture crème, boutons rouges.
             bool eyes = Flow != null && Flow.eyesOn;
             string sub = !_v.canUsePower ? "Indisponible ce tour." : eyes ? "Chacun s'ouvre une fois par étage. Choisis-en un, puis vise."
                 : _v.traitorCharges + (_v.traitorCharges > 1 ? " charges. " : " charge. ") + "Choisis un pouvoir, puis vise.";

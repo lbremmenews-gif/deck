@@ -21,7 +21,7 @@ namespace Deck.UI
         public float DebugTileText;
 
         /// <summary>Le lieu derrière les vignettes, assombri. Sans lieu : la nuit et une lueur.</summary>
-        private static readonly Dictionary<string, string> TileDecors = new Dictionary<string, string> { { "La Fête foraine", "foire_allee" }, { F.ArcanaGame.PrisonName, "scene_lieu_prison" } };
+        private static readonly Dictionary<string, string> TileDecors = new Dictionary<string, string> { { "La Fête foraine", "foire_allee" }, { "La Planche Ouija", "mini_ouija" }, { "La Statue", "mini_statue" }, { "La Garde de Nuit", "mini_garde" }, { F.ArcanaGame.PrisonName, "scene_lieu_prison" } };
 
         /// <summary>Tests : montre cet avis tout de suite, par-dessus l'écran du moment.</summary>
         public void DebugShowNotice(F.NoticeV n)
@@ -223,7 +223,7 @@ namespace Deck.UI
             for (int pass = 0; pass < 3; pass++)
             {
                 heights.Clear(); total = 0f;
-                foreach (TextMeshProUGUI t in texts) { t.fontSize = size; float lh = t.GetPreferredValues(t.text, textW, 0f).y; heights.Add(lh); total += lh; }
+                foreach (TextMeshProUGUI t in texts) { t.fontSize = size; float lh = t.Measure(t.text, textW, 0f).y; heights.Add(lh); total += lh; }
                 total += gap * Mathf.Max(0, lines.Count - 1);
                 if (total <= 580f) break;
                 size -= 3f; gap -= 6f;

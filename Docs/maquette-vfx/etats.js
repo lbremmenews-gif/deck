@@ -12,6 +12,12 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const files = await p.evaluate((sheet) => {
     const K = window.inkKit, U = window.inkUI, res = {};
     const { CREAM, RED, BLUE, YELLOW, GREEN, INK } = K;
+    // La tête du hibou en Ombre, seule : la pastille « Désigné » et, en grand, le sceau posé sur la carte de l'ange
+    const owlSeal = (c, r) => {
+      K.shape(c, r, [[-34, 26], [-44, -36], [-22, -16], [22, -16], [44, -36], [34, 26], [0, 44]], '#23202a', 6);
+      for (const sd of [-1, 1]) { K.blob(c, r, sd * 16, 2, 15, 15, CREAM, 4); K.blob(c, r, sd * 16, 2, 9, 9, RED, 0); K.blob(c, r, sd * 16, 2, 3.4, 3.4, INK, 0); }
+      K.shape(c, r, [[-6, 14], [6, 14], [0, 32]], YELLOW, 3);
+    };
     const PALE_RED = '#f4cdbd', PALE_GREEN = '#d6e6c9', GREY = '#9aa3ad';
     // ---------- les pictos, dessinés dans une boîte de ±50 ----------
     const G = {
@@ -69,6 +75,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       // Couteau planté (Rat) : un couteau planté droit, une goutte rouge au pied de la lame
       couteau: (c, r) => { K.grp(c, 0, 0, 0.35, 0, 0, 1, 1, () => { K.shape(c, r, [[-9, -48], [9, -48], [9, -14], [-9, -14]], RED, 5); K.shape(c, r, [[-20, -14], [20, -14], [20, -6], [-20, -6]], INK, 3); K.shape(c, r, [[-9, -6], [9, -6], [9, 26], [0, 42], [-9, 26]], CREAM, 5); }); K.blob(c, r, 22, 40, 7, 9, RED, 3); },
       proie: (c, r) => { K.shape(c, r, [[0, -4], [20, 4], [32, 24], [22, 42], [0, 36], [-22, 42], [-32, 24], [-20, 4]], RED, 6); for (const [x, y, k] of [[-34, -12, 1], [-13, -34, 1.1], [13, -34, 1.1], [34, -12, 1]]) K.blob(c, r, x, y, 9.5 * k, 12 * k, RED, 5); },
+      // Ange désigné (Hibou en Ombre) : la tête du hibou noir, deux yeux rouges ; sa prochaine carte tombera sur cet ange
+      designe: (c, r) => owlSeal(c, r)
     };
     // Le casque (message du lancement : « il faut être en vocal sur Discord pour jouer »)
     const casque = (c, r) => { const arc = []; for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; arc.push([Math.cos(a) * 36, 4 + Math.sin(a) * 42]); } K.line(c, r, arc, 8, INK, 1); K.shape(c, r, [[-48, 0], [-28, 0], [-28, 36], [-48, 36]], RED, 6); K.shape(c, r, [[28, 0], [48, 0], [48, 36], [28, 36]], RED, 6); K.line(c, r, [[-38, 36], [-34, 47], [-10, 47]], 5, INK, 1); K.blob(c, r, -4, 47, 7, 7, YELLOW, 4); };
@@ -289,6 +297,13 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const tearPts = [[62, -46], [30, -52], [14, -36], [-2, -42], [-14, -22], [-32, -18], [-22, 0], [-36, 14], [-16, 22], [-8, 42], [10, 34], [24, 50], [62, 46]];
     const tear = (c, r) => { K.shape(c, r, tearPts, CREAM, 5); K.shape(c, r, tearPts.map(([x, y]) => [62 + (x - 62) * 0.8, y * 0.8]), '#2a2630', 3); };
     mk('carte_dechirure', 256, 256, x => U.at(x, 124, 128, 2.0, () => tear(x, K.rnd(5))));
+    // ---------- le sceau de l'ange désigné (Resources/Ui/designe_sceau) : une tache d'encre violette hérissée, la tête du hibou dedans ----------
+    mk('designe_sceau', 256, 256, x => {
+      const r = K.rnd(23), pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, d = i % 2 ? 88 : 112 + 9 * r(); pts.push([128 + Math.cos(a) * d, 128 + Math.sin(a) * d]); }
+      K.shape(x, r, pts, '#5a3f96', 7);
+      K.line(x, r, K.ellipsePts(128, 128, 78, 78, 24).concat([[206, 128]]), 4, '#c9b8ea', 0.4);
+      U.at(x, 128, 124, 1.55, () => owlSeal(x, K.rnd(29)));
+    });
     // ---------- les fonds de pastille (184 x 92 : posés à 92 x 46 à l'écran) ----------
     const pill = (x, fill, edge, seed) => {
       const r = K.rnd(seed);

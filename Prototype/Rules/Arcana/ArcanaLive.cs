@@ -35,18 +35,22 @@ namespace Deck.Rules.Arcana
             Fx fx = c.Def.Effects[index];
             int v = Value(c, fx);
             if (h == null) return v;
-            bool hit = fx.Op == Op.Damage || fx.Op == Op.Drain;
+            bool hit = IsHit(fx), dark = hit && ShadowAt(h, c, index), all = shadowed && ShadowHitsAll(h, fx);
             if (!live)
             {
                 if (hit) v -= c.Bonus;   // gagné pendant ce combat (Le Grelot)
-                return shadowed ? ShadowAmount(v) : v;
+                // Le Hibou déjà en Ombre : le chiffre normal est celui de la Lumière, et ce que l'Ombre ajoute s'écrit en vert. Une carte qui
+                // passe elle-même en Ombre avant de frapper (Mèche Noire) fait toujours ces dégâts-là : c'est son chiffre normal.
+                return h.Shadow ? v : shadowed ? ShadowAmount(v, all) : dark ? ShadowAttack(v) : v;
             }
             v += ShownScale(h, c, fx);
             if (fx.Op == Op.Bubble) return v + h.Power(PassiveKind.BubbleGrow);
             if (!hit && !shadowed) return v;
-            FoeUnit f = shadowed ? (ShadowHitsAll(h, fx) ? null : on) : fx.Sel == Sel.Target && !HitsAllFoes(h, c) ? on : null;
-            if (shadowed) return ShownAttack(h, f, "ombre", ShadowAmount(v));
-            if (f == null) return ShownAttack(h, null, c.Def.Vfx ?? c.Def.Id, v);
+            // En Ombre, on sait déjà qui sera frappé : le chiffre de la main compte les Marques et la règle de l'ange désigné.
+            if (HitsDesignated(h, c, index)) on = Designated(h);
+            FoeUnit f = shadowed ? (all ? null : on) : fx.Sel == Sel.Target && !HitsAllFoes(h, c) ? on : null;
+            if (shadowed) return ShownAttack(h, f, "ombre", ShadowAmount(v, all));
+            if (f == null) return ShownAttack(h, null, c.Def.Vfx ?? c.Def.Id, dark ? ShadowAttack(v) : v);
             // Les Marques que la carte pose avant de frapper comptent déjà : « 2 Entailles, puis 2 dégâts ».
             int[] marks = (int[])f.Marks.Clone();
             try
@@ -64,7 +68,7 @@ namespace Deck.Rules.Arcana
                     case Scale.DoubleIfMarked: if (f.Marks[(int)fx.Suit] > 0) v *= 2; break;
                     case Scale.DoubleIfPrey: if (f.PreyOf == h.Id) v *= 2; break;
                 }
-                return ShownAttack(h, f, c.Def.Vfx ?? c.Def.Id, v);
+                return ShownAttack(h, f, c.Def.Vfx ?? c.Def.Id, dark ? ShadowAttack(v) : v);
             }
             finally { Array.Copy(marks, f.Marks, marks.Length); }
         }
@@ -84,6 +88,7 @@ namespace Deck.Rules.Arcana
         public int ShownEqual(HeroUnit h, CardInst c, int index, FoeUnit on)
         {
             Fx fx = c.Def.Effects[index];
+            if (h != null && HitsDesignated(h, c, index)) on = Designated(h);
             if (fx.Scale == Scale.GageOnTarget && on == null) return -1;
             // « Forge 2, puis dégâts égaux à ta Forge » : la Forge que la carte donne compte déjà.
             int forge = h.Forge;

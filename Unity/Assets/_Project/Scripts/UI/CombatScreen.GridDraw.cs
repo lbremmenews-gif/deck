@@ -22,7 +22,7 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private const int FeltPx = 792;        // côté de la texture des traits : le plateau de l'écran principal (9 cases de 88 px)
-        private int _feltCols = 9, _feltRows = 9;                // la carte, en cases : 7 sur 7, 6 sur 7 ou 6 sur 5 selon l'étage, 9 sur 9 sur l'ancienne grande carte
+        private int _feltCols = 9, _feltRows = 9;                // la carte, en cases : 7 sur 7, 6 sur 6 ou 6 sur 5 selon l'étage, 9 sur 9 sur l'ancienne grande carte
         private int FeltSpan => Mathf.Max(1, Mathf.Max(_feltCols, _feltRows));   // la texture est carrée : elle couvre la plus grande dimension, en haut à gauche
         private float FeltUnits => 100f * FeltSpan;  // côté de la texture en unités de trait : une case = 100
         private float FeltScale => FeltSpan / 9f;    // les seuils du geste sont pensés en pixels d'écran : ils suivent la taille de la carte

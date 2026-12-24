@@ -228,8 +228,8 @@ namespace Deck.UI
             float ha = 0f, hb = 0f;
             for (int size = 22; size >= 14; size--)
             {
-                if (a != null) { a.fontSize = size - 2; ha = a.GetPreferredValues(a.text, w, 0f).y; }
-                if (b != null) { b.fontSize = size; hb = b.GetPreferredValues(b.text, w, 0f).y; }
+                if (a != null) { a.fontSize = size - 2; ha = a.Measure(a.text, w, 0f).y; }
+                if (b != null) { b.fontSize = size; hb = b.Measure(b.text, w, 0f).y; }
                 if (ha + hb + (both ? gap : 0f) <= room) break;
             }
             if (a != null) PlaceTL(a.rectTransform, x, top, w, ha + 4f);

@@ -435,6 +435,8 @@ namespace Deck.Rules.Flow
 
         /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
         public const int EventMemory = 30;
+        /// Tous déjà vus : on tire parmi ceux-là, les plus anciens de la mémoire.
+        public const int OldestEvents = 6;
         /// La mémoire de l'hôte après une partie : l'ancienne, plus les événements de cette partie (les plus récents à la fin), coupée à « keep ».
         public static List<string> Remember(IEnumerable<string> before, IEnumerable<string> shown, int keep = EventMemory)
         {
@@ -1111,9 +1113,10 @@ namespace Deck.Rules.Flow
             {
                 List<string> pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && Run.CanOffer(Cat.Events[id])).ToList(); }
-                // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus, tous
+                // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus (une partie a deux
+                // fois plus de mystères depuis le 24 décembre), les OldestEvents vus il y a le plus longtemps (la mémoire va du plus ancien au plus récent)
                 List<string> fresh = pool.Where(Fresh).ToList();
-                if (fresh.Count > 0) pool = fresh;
+                pool = fresh.Count > 0 ? fresh : pool.OrderBy(id => Opt.RecentEvents.IndexOf(id)).Take(OldestEvents).ToList();
                 // les événements d'une Page du Livre que cette table n'a pas encore vus passent d'abord (PagePercent) : on vient de les gagner
                 if (Run.Pages > 0 && PagePercent > 0)
                 {
@@ -1715,6 +1718,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Event: return EventIntent(it);
                 case FlowPhase.Hotel: return HotelIntent(it);
                 case FlowPhase.Fair: return FairIntent(it);
+                case FlowPhase.Live: return LiveIntent(it);
                 case FlowPhase.Tribunal: return TribunalIntent(it);
                 case FlowPhase.Trial: return TrialIntent(it);
                 case FlowPhase.Vigil: return VigilIntent(it);
@@ -1947,6 +1951,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Event: return _ev != null && _ev.Id == BackroomsId ? "backrooms" : _evSecret ? "zone_secrete" : "evenement";   // les Backrooms : le bourdonnement des néons, pas de musique
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
                 case FlowPhase.Fair: return "foire";
+                case FlowPhase.Live: return "zone_secrete";
                 case FlowPhase.Trial: case FlowPhase.Council: return "evenement";
                 case FlowPhase.Tribunal: return "tribunal";
                 case FlowPhase.Over: return Run.Outcome == RunOutcome.Table ? "fin_restes" : "fin_melchisedech";
@@ -1980,6 +1985,7 @@ namespace Deck.Rules.Flow
                     return _evBallot.Length > i && _evBallot[i] != -2;
                 case FlowPhase.Hotel: return _hotelReady.Length > i && _hotelReady[i];
                 case FlowPhase.Fair: return _fairReady.Length > i && _fairReady[i];
+                case FlowPhase.Live: return _liveReady.Length > i && _liveReady[i];
                 case FlowPhase.Tribunal: return _tribBallot.Length > i && _tribBallot[i] != -2;
                 case FlowPhase.Trial: return TrialSeatReady(i);
                 case FlowPhase.Vigil: return _vigilReady.Length > i && _vigilReady[i];
@@ -2111,6 +2117,7 @@ namespace Deck.Rules.Flow
             if (Phase == FlowPhase.Event && _ev != null) FillEvent(v, seat);
             if (Phase == FlowPhase.Council) FillCouncil(v, seat);
             if (Phase == FlowPhase.Fair) FillFair(v, seat);
+            if (Phase == FlowPhase.Live) FillLive(v, seat);
             if (Phase == FlowPhase.Hotel)
             {
                 v.hotel.action = _hotelAction[seat];
@@ -2238,7 +2245,7 @@ namespace Deck.Rules.Flow
                     {
                         index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, baseCost = cv.PrintedCost, costWhy = cv.CostWhy ?? "", playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
-                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", shadowFull = cv.ShadowFull ?? "", textBase = cv.TextBase ?? "", shadowBase = cv.ShadowBase ?? "", atout = d.Rarity == Rarity.Atout,
+                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", shadowFull = cv.ShadowFull ?? "", textBase = cv.TextBase ?? "", shadowBase = cv.ShadowBase ?? "", fallsOn = cv.FallsOn, atout = d.Rarity == Rarity.Atout,
                         breakIn = cv.BreakIn, uses = cv.Uses,
                         aimed = cv.Aimed.Select(a => new AimedV { target = a.Target, text = a.Text, basis = a.Basis ?? "" }).ToList(),
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
@@ -2278,7 +2285,7 @@ namespace Deck.Rules.Flow
                 {
                     id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, gobbleAt = f.GobbleAt, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
                     intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone,
-                    ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound, finger = f.Finger, cage = f.Cage,
+                    ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound, shadowBy = f.ShadowBy, finger = f.Finger, cage = f.Cage,
                     link = f.Link ?? "", linkHero = f.LinkHero, linkTitle = f.LinkTitle ?? "", linkText = f.LinkText ?? "",
                     heroClass = f.HeroClass ?? "", heroPlayer = f.HeroId < 0 || Duel == null ? -1 : rogue ? SeatOf(f.HeroId) : _gRevealer,
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)

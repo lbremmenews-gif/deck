@@ -242,7 +242,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, D, "base", "coup_d_aile", "Coup d'Aile", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(5));
             Card(c, K, D, "base", "aile_repliee", "Aile Repliée", 1, P, Aim.Ally, "Un héros gagne {0} Armure.", Arm(5, Sel.Target));
 
-            // --- Clair-Obscur : passer en Ombre (préparer), puis ses cartes d'Armure frappent à +50 % (profiter) ; l'Aube protège toute la table ---
+            // --- Clair-Obscur : passer en Ombre (préparer), puis tout frappe bien plus fort, sur l'ange désigné (profiter) ; l'Aube protège toute la table ---
             Card(c, K, C1, "formes", "eclipse", "Éclipse", 1, A, Aim.Enemy, "{0} dégâts. Passe en Ombre.", Dmg(7), Form(1));
             Card(c, K, C1, "formes", "aube", "Aube", 1, P, Aim.Ally, "Passe en Lumière. Un héros gagne {1} Armure.", Form(0), Arm(6, Sel.Target));
             Card(c, K, C1, "formes", "ombre_portee", "Ombre Portée", 1, A, Aim.Enemy, "{0} dégâts. En Ombre, elle frappe deux fois.", Dmg(7), InShadow(Dmg(7)));
@@ -553,7 +553,7 @@ namespace Deck.Rules.Arcana
                 PassiveKind.FightBabiole, 2, "Mains Lestes", "Au début de chaque combat, il reçoit 2 Babioles (0 énergie, 4 dégâts).",
                 Deck("pickpocket*5", "esquive*5"));
             Make(Hibou, "Le Hibou", "hibou", "V · Le Pape", 72, Suit.Coupe, "Clair-Obscur, La Longue Nuit, Le Berger",
-                "Clair-Obscur : en Ombre, l'Armure de ses cartes devient des dégâts. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.",
+                "Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.",
                 PassiveKind.RevealIntents, 1, "Œil de Nuit", "Il voit seul les intentions cachées des anges. À lui de le dire. Ou pas.",
                 Deck("coup_d_aile*5", "aile_repliee*5"));
             Make(Serpent, "Le Serpent", "serpent", "I · Le Bateleur", 66, Suit.Baton, "Le Four, La Bête, La Peau Morte",

@@ -69,6 +69,7 @@ namespace Deck.Rules.Flow
         {
             int p = v.player;
             if ((FlowPhase)v.phase == FlowPhase.Fair) return FairAct(v, rng);
+            if ((FlowPhase)v.phase == FlowPhase.Live) return v.live.stage == 0 && !v.live.ready ? FlowIntent.Of(p, IntentKind.LiveReady) : null;
             if (v.grid.on && v.phase >= (int)FlowPhase.GrandMap) return GridBot.Act(v, rng);   // la grande carte
             switch ((FlowPhase)v.phase)
             {

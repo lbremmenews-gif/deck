@@ -648,7 +648,7 @@ namespace Deck.Sim
                 + ",\"foeHp\":" + b.FoeHpPercent + ",\"foeDamage\":" + b.FoeDamagePercent + ",\"swordDamage\":" + b.SwordDamage + ",\"candleSlots\":" + b.CandleSlots + ",\"redCandle\":" + b.RedCandle
                 + ",\"whiteCandle\":" + b.WhiteCandle + ",\"whiteCandleHeal\":" + b.WhiteCandleHeal + ",\"blackStart\":" + b.BlackCandleStart + ",\"blackGrow\":" + b.BlackCandleGrow + ",\"blowFactor\":" + b.BlowFactor
                 + ",\"dimeScaleCap\":" + b.DimeScaleCap + ",\"rarityPity\":" + b.RarityPity + ",\"rarityNormal\":[" + string.Join(",", b.RarityNormal) + "],\"rarityElite\":[" + string.Join(",", b.RarityElite) + "],\"rarityBoss\":[" + string.Join(",", b.RarityBoss) + "]"
-                + ",\"shadowPercent\":" + b.ShadowPercent + ",\"dawnArmorPerCard\":" + b.DawnArmorPerCard + ",\"fioleSlots\":" + b.FioleSlots + ",\"fioleDropPercent\":" + b.FioleDropPercent
+                + ",\"shadowPercent\":" + b.ShadowPercent + ",\"shadowAttackPercent\":" + b.ShadowAttackPercent + ",\"shadowAllPercent\":" + b.ShadowAllPercent + ",\"dawnArmorPerCard\":" + b.DawnArmorPerCard + ",\"fioleSlots\":" + b.FioleSlots + ",\"fioleDropPercent\":" + b.FioleDropPercent
                 + ",\"fioleDropStep\":" + b.FioleDropStep + ",\"fioleDropMin\":" + b.FioleDropMin + ",\"fioleDropMax\":" + b.FioleDropMax + ",\"loucheFioleWeight\":" + b.LoucheFioleWeight
                 + ",\"wagerHp\":" + b.WagerHpPercent + ",\"wagerDamage\":" + b.WagerDamagePercent + ",\"spoilCost\":" + b.SpoilCost + ",\"loucheRelicPercent\":" + b.LoucheRelicPercent
                 + ",\"insigneOffers\":" + b.InsigneOffers + ",\"finalRelicHp\":" + b.FinalRelicHpPercent

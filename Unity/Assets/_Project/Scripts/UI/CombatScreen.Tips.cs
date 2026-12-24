@@ -111,9 +111,10 @@ namespace Deck.UI
                 key = h; area = StageRectOf(h.root); card = true;
                 get = () =>
                 {
-                    var l = new List<KW>(Glossary.For(h.data.text ?? ""));
                     // Son coût a changé : la première bulle dit pourquoi (tampon « REFUSÉ », Étiquette…).
                     Deck.Rules.Flow.CardV m = FlowCard(h.data.instanceId);
+                    // en Ombre, les bulles expliquent le texte écrit sur la carte (« ange désigné »), pas celui de la Lumière
+                    var l = new List<KW>(Glossary.For(m != null && !string.IsNullOrEmpty(m.shadowFull) ? m.shadowFull : h.data.text ?? ""));
                     if (m != null && m.kind == "pouvoir") l.Insert(0, PowerTip);
                     if (m != null && m.baseCost >= 0 && !string.IsNullOrEmpty(m.costWhy))
                         l.Insert(0, new KW { id = "cout", name = "Coûte " + h.data.cost + " au lieu de " + m.baseCost, text = m.costWhy });
@@ -210,7 +211,7 @@ namespace Deck.UI
             TextMeshProUGUI body = Txt(box, k.text ?? "", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
             float textW = _tipWNow - 22f - 20f;
-            float th = body.GetPreferredValues(k.text ?? "", textW, 0f).y;
+            float th = body.Measure(k.text ?? "", textW, 0f).y;
             float h = 20f + 30f + 10f + th + 18f;
             Image shadow = Img(box, "__aucun", "Ombre"); shadow.sprite = null; shadow.color = new Color(0f, 0f, 0f, 0.22f);
             Image ink = Img(box, "__aucun", "Bord"); ink.sprite = null; ink.color = UiKit.Ink;

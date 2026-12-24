@@ -49,7 +49,7 @@ namespace Deck.UI
             // Avec les trois yeux de Melchisédech (refonte du possédé, 13 décembre), il n'y a plus de Dîme : le même cadre montre les trois yeux.
             TipOn(dime.rectTransform, () =>
             {
-                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + (Flow.doorMoveLeft ? " Il peut encore déplacer la Porte, une seule fois." : " Il a déjà déplacé la Porte. Un nouveau possédé pourra le refaire.") } };
+                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + " Il peut aussi déplacer la Porte et détourner la table, une fois par étage." } };
                 KW k = Glossary.Get("dime"); return k != null ? new List<KW> { k } : new List<KW>();
             }, false);
             Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
@@ -233,7 +233,7 @@ namespace Deck.UI
             // la boîte du titre garde son bord gauche (790) et s'arrête avant les reliques : avec beaucoup de reliques, « PAS 0 · SALEM » passait dessous
             PlaceTL(_chapterT.rectTransform, 790f, 10f, Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
             // pas la place pour le nom de l'étage : on ne l'écrit pas, plutôt que « LA … » (24 décembre) ; il se lit au-dessus de la carte
-            if (DebugTopAwake.Length > 0 && _chapterT.GetPreferredValues(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
+            if (DebugTopAwake.Length > 0 && _chapterT.Measure(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
                 _chapterT.text = "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>";
             DrawOthers(v);
         }
@@ -256,7 +256,7 @@ namespace Deck.UI
         {
             if (_eyesTop == null) return;
             var sb = new StringBuilder();
-            if (f.eyesOn) { foreach (F.EyeV e in f.eyes) sb.Append(e.id).Append(e.used ? 'u' : '-').Append(e.lost ? 'l' : e.noFinal ? 'n' : '-'); sb.Append(f.doorMoveLeft ? 'P' : 'p'); }
+            if (f.eyesOn) { foreach (F.EyeV e in f.eyes) sb.Append(e.id).Append(e.used ? 'u' : '-').Append(e.lost ? 'l' : e.noFinal ? 'n' : '-'); sb.Append(f.doorMoveLeft ? 'P' : 'p').Append(f.detourLeft ? 'D' : 'd'); }
             string sig = sb.ToString();
             if (sig == _eyesTopSig) return;
             _eyesTopSig = sig;
@@ -269,7 +269,7 @@ namespace Deck.UI
                     string st = e.lost ? "perdu" : e.used ? "ferme" : "ouvert";
                     drawn.Add(st);
                     Image im = Img(_eyesTop, "oeil_barre_" + st, e.name);
-                    Place(im.rectTransform, 420f + i * 54f, 32f, 46f, 46f);
+                    Place(im.rectTransform, 388f + i * 52f, 32f, 46f, 46f);   // trois yeux, la Porte, le détour, dans le cadre de 356 à 646
                     string state = e.lost ? "Cet œil est perdu, car le possédé a été démasqué."
                         : e.used ? "Déjà ouvert à cet étage. Il se rouvre à l'étage suivant."
                         : "Pas encore ouvert à cet étage.";
@@ -277,26 +277,24 @@ namespace Deck.UI
                     TipOnText(im.rectTransform, e.name, state + " " + e.text);
                 }
             DebugTopEyes = string.Join(",", drawn);
-            // « Déplacer la Porte » (13 décembre au soir) : une petite porte à droite des yeux, entrouverte tant que le possédé ne l'a pas fait, barrée ensuite
-            DebugTopDoor = "";
-            if (f.eyesOn)
-            {
-                bool left = f.doorMoveLeft;
-                Image door = Img(_eyesTop, left ? "porte_barre" : "porte_barre_faite", "Déplacer la Porte");
-                if (door.sprite != null)
-                {
-                    Place(door.rectTransform, 596f, 32f, 42f, 42f);
-                    TipOnText(door.rectTransform, "Déplacer la Porte", (left ? "Le possédé peut encore le faire, une seule fois. " : "Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. ")
-                        + "Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. "
-                        + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
-                    DebugTopDoor = left ? "encore" : "fait";
-                }
-                else door.gameObject.SetActive(false);
-            }
+            // à droite des yeux, les deux pouvoirs de la carte (une fois par étage chacun) : la petite porte, entrouverte puis barrée, et la flèche du détour
+            DebugTopDoor = ""; DebugTopDetour = "";
+            if (!f.eyesOn) return;
+            if (TopPower(f.doorMoveLeft ? "porte_barre" : "porte_barre_faite", F.ArcanaGame.DoorMoveName, DoorLeftTip(f), 554f)) DebugTopDoor = f.doorMoveLeft ? "encore" : "fait";
+            if (TopPower(f.detourLeft ? "detour_barre" : "detour_barre_fait", F.ArcanaGame.DetourName, DetourLeftTip(f), 606f)) DebugTopDetour = f.detourLeft ? "encore" : "fait";
         }
 
-        /// <summary>Pour le test : la petite porte de la barre du haut (« encore », « fait » ; vide sans elle).</summary>
-        public string DebugTopDoor = "";
+        private bool TopPower(string sprite, string name, string tip, float x)
+        {
+            Image im = Img(_eyesTop, sprite, name);
+            if (im.sprite == null) { im.gameObject.SetActive(false); return false; }
+            Place(im.rectTransform, x, 32f, 42f, 42f);
+            TipOnText(im.rectTransform, name, tip);
+            return true;
+        }
+
+        /// <summary>Pour le test : la petite porte et la flèche du détour de la barre du haut (« encore », « fait » ; vide sans elles).</summary>
+        public string DebugTopDoor = "", DebugTopDetour = "";
 
         /// <summary>Les icônes de la barre du haut grossissent de 10 % au survol ; C et D les ouvrent.</summary>
         private void TickTopIcons()
@@ -368,8 +366,9 @@ namespace Deck.UI
             if (_others == null) return;
             F.FlowView f = Flow;
             // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
+            // Dans un mini-jeu, la bande du bas montre déjà toute la table.
             // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
-            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair))
+            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair || (F.FlowPhase)f.phase == F.FlowPhase.Live))
             {
                 if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _otherRows.Clear(); _othersSig = "grille"; }
                 return;

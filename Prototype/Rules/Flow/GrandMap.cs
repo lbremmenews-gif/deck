@@ -78,8 +78,10 @@ namespace Deck.Rules.Flow
         /// Melchisédech. Le tribunal se tient en arrivant au dernier, vers le milieu de la partie en pas.
         public int Floors = 3, SmallN = 7, TribunalFloor = 2;
         /// Le 2e étage perd une colonne (Loïc, 22 décembre : « réduire la map 2 d'une colonne et la 3 d'une ligne supplémentaire […] pour la
-        /// durée des games ») : 6 colonnes et 7 lignes, 42 cases au lieu de 49.
-        public int SecondN = 6, SecondRows = 7;
+        /// durée des games ») : 6 colonnes et 7 lignes, 42 cases au lieu de 49. Loïc, 24 décembre (« les parties sont aussi un peu trop
+        /// longues […] que tu le raccourcisses encore un petit peu ») : une ligne de moins, 6 sur 6, 36 cases. Une colonne de moins encore
+        /// (5 sur 6) ne raccourcit pas plus les parties des robots, et rapprocher la Porte non plus.
+        public int SecondN = 6, SecondRows = 6;
         /// Le dernier étage, celui de Melchisédech. Loïc, 12 décembre : « le dernier étage est trop grand, il faut qu'il soit deux fois
         /// plus petit ». Il faisait 9 sur 9 (81 cases, Porte à 3 à 6 pas, 2 gardiens, 3 Carole Hotel, 4 coffres, 4 Autels, 3 secrets) ;
         /// il est passé à 6 sur 6 (36 cases) avec deux fois moins de lieux, puis a perdu une ligne le 22 décembre (voir SecondN) :
@@ -128,7 +130,9 @@ namespace Deck.Rules.Flow
         /// (retour de Loïc du 19 décembre : « j'ai l'impression de toujours voir les mêmes events »).
         /// Depuis : 30 % de mystères et 70 % de combats (plus de nuées vides), la Longue-Vue un mystère sur 8 au lieu de 4. Robots, « evenements 40 10 » :
         /// 2,25 événements ordinaires par partie au lieu de 0,57, autant de combats (15,9), la table gagne toujours 34 à 38 %.
-        public int FloorCombatPercent = 70, FloorEventPercent = 30;
+        /// Un combat sur deux cases depuis le 24 décembre (70 et 30 avant ; Loïc : « les parties sont un peu trop longues ») : environ 13 combats
+        /// par partie au lieu de 16, et deux fois plus d'événements ordinaires, sans redite d'une partie à l'autre (« evenements 6 8 »).
+        public int FloorCombatPercent = 50, FloorEventPercent = 50;
         /// Ce que la table voit de loin dès le départ. Décision de Loïc du 9 décembre, 8 h 46 : « Seules les cartes Carole Hotel pour se
         /// soigner sont visibles par l'ensemble des joueurs » (ils ont ainsi envie d'explorer vers les Hôtels, la vie étant rare).
         /// Gardiens et Christ ne se voient plus de loin ; le possédé, lui, voit tout.
@@ -140,10 +144,11 @@ namespace Deck.Rules.Flow
         /// Le pacte du Diable (ArcanaGame.Devil.cs ; Loïc, 13 décembre : « quand quelqu'un achète la place du traître, la place de la porte
         /// change d'emplacement ») : la Porte part à PactAway cases au moins de son ancienne place, que l'ancien possédé connaissait.
         public int PactAway = 3;
-        /// « Déplacer la Porte », le pouvoir du possédé une fois dans la partie (les trois yeux ; Loïc, 13 décembre : « je veux que le traître ait
+        /// « Déplacer la Porte », le pouvoir du possédé une fois par étage (les trois yeux ; Loïc, 13 décembre : « je veux que le traître ait
         /// la possibilité une fois de changer l'emplacement de la porte dans la game aussi ») : la Porte part à FleeAway cases au moins de sa place,
         /// et s'éloigne de la table de FleeGain à FleeGain + 2 pas.
-        public int FleeAway = 3, FleeGain = 1;
+        /// FleeGain = 0 depuis le 24 décembre : la Porte peut bouger à chaque étage au lieu d'une fois par partie, elle s'éloigne donc un peu moins.
+        public int FleeAway = 3, FleeGain = 0;
         /// Un Chef par étage (Loïc, 13 décembre au soir, « on va faire un test pour le prochain build […] on élit un chef par étage, on va voir si
         /// ça crée de la discorde entre les joueurs ») : plus d'élection tous les Mandate pas, et une Porte qui bouge ne fait plus élire personne
         /// (le Chef relit la boule). Le Chef ne change qu'au Conclave, à la Suite présidentielle du Carole Hotel, ou s'il tarde trop à la boule.
@@ -186,6 +191,10 @@ namespace Deck.Rules.Flow
         public bool Fog, TribunalDone;
         /// Le dernier vote de direction, par siège (0 haut, 1 droite, 2 bas, 3 gauche ; -1 : pas voté).
         public int[] LastVotes = new int[0];
+        /// La direction que donnait le dernier vote, même si le possédé a détourné la table.
+        public int Wanted = -1;
+        /// La direction où la table est vraiment partie.
+        public int Took = -1;
         private readonly Rng _rng;
 
         public static readonly int[] Dx = { 0, 1, 0, -1 }, Dy = { -1, 0, 1, 0 };
@@ -358,7 +367,7 @@ namespace Deck.Rules.Flow
             return true;
         }
 
-        /// « Déplacer la Porte » (le possédé, une fois dans la partie) : comme le pacte, la Porte part loin de sa place (FleeAway cases au moins),
+        /// « Déplacer la Porte » (le possédé, une fois par étage) : comme le pacte, la Porte part loin de sa place (FleeAway cases au moins),
         /// sur une case que la table n'a pas vue ; mais elle s'éloigne aussi de la table, de FleeGain à FleeGain + 2 pas. Sinon, la place la plus
         /// proche de ce vœu. Comme JumpDoor : annonces périmées, élection.
         public bool FleeDoor()
@@ -510,13 +519,17 @@ namespace Deck.Rules.Flow
 
         /// Le vote de direction : la majorité l'emporte, le Chef tranche les égalités, sinon la courte paille.
         /// Rend la case où la table entre (elle n'est pas encore marquée comme vidée).
-        public MapCase Move(int[] votes)
+        /// detour : la direction imposée en secret par le possédé (« Détourner la table »), -1 : aucune. Le vote se compte quand même (Wanted).
+        public MapCase Move(int[] votes, int detour = -1)
         {
             LastVotes = (int[])votes.Clone();
             var tally = new int[4];
             foreach (int v in votes) if (v >= 0 && v < 4 && Toward(v) != null) tally[v]++;
             int max = tally.Max(); var tied = Enumerable.Range(0, 4).Where(d => tally[d] == max && Toward(d) != null).ToList();
             int dir = tied.Count == 1 ? tied[0] : Chief >= 0 && Chief < votes.Length && tied.Contains(votes[Chief]) ? votes[Chief] : tied[_rng.Next(tied.Count)];
+            Wanted = dir;
+            if (detour >= 0 && detour < 4 && Toward(detour) != null) dir = detour;
+            Took = dir;
             Pos = Toward(dir); Steps++; Since++; Trail.Add(Pos); Reveal();
             return Pos;
         }

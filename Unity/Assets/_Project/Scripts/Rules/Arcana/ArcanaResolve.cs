@@ -335,7 +335,7 @@ namespace Deck.Rules.Arcana
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), PrintedCost = c.Def.CostX ? CostOf(h, c) : PrintedCost(c), CostWhy = CostNote(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c), ShadowFull = ArcanaText.ShadowDescribe(this, h, c),
                         TextBase = Grown(ArcanaText.Describe(this, h, c, false), ArcanaText.Describe(this, h, c)), ShadowBase = Grown(ArcanaText.ShadowDescribe(this, h, c, false), ArcanaText.ShadowDescribe(this, h, c)),
                         Aimed = h.Id == player ? AimedTexts(h, c) : new List<AimedText>(),
-                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = AimOf(h, c),
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = AimOf(h, c), FallsOn = FallsOnDesignated(h, c) ? Designated(h)?.Id ?? -1 : -1,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
@@ -360,6 +360,14 @@ namespace Deck.Rules.Arcana
                     Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
                     IntentTarget = !IsHidden(f) || sees ? f.IntentTarget : -1
                 };
+                // L'ange désigné par l'Ombre du Hibou : vu de toute la table tant qu'il est en Ombre ; en Lumière, de lui seul, s'il a en main une
+                // carte qui passe en Ombre et frappe aussitôt.
+                HeroUnit owl = Heroes.FirstOrDefault(h => h.Alive && Designated(h) == f && (h.Shadow || (h.Id == player && h.Hand.Any(q => FallsOnDesignated(h, q)))));
+                if (owl != null && f.Alive)
+                {
+                    fv.ShadowBy = owl.Id;
+                    fv.Statuses.Insert(0, new StatusView { Id = "designe", Name = "Désigné", Bad = true, Text = "L'Ombre l'a tiré au hasard : la prochaine carte de " + owl.Name + " qui frappe un ange tombe sur lui. Puis elle en désigne un autre." });
+                }
                 if (Duel != null)
                 {
                     HeroUnit real = Duel.RealOf(this, f);
@@ -509,6 +517,8 @@ namespace Deck.Rules.Arcana
         /// Le texte (et son texte d'Ombre) sans ce que la carte a gagné depuis qu'elle est en main : tours passés en main, Forge, Armure…
         /// Null quand rien n'a changé. L'écran compare avec Text : vert pour un chiffre qui a monté, rouge pour un chiffre qui a baissé.
         public string TextBase; public string ShadowBase;
+        /// Hibou en Ombre : l'ange désigné que cette carte frappera (il n'y a rien à viser). -1 sinon.
+        public int FallsOn = -1;
         /// Le texte de la carte pour chaque ange qui change ses chiffres (Entailles, Proie, règle de l'ange), à montrer pendant la visée.
         public List<AimedText> Aimed = new List<AimedText>();
     }
@@ -530,6 +540,8 @@ namespace Deck.Rules.Arcana
         public string RuleName; public string Rule; public string RuleState;
         /// Le héros lié à cet ange (son reflet, son préféré), -1 sinon.
         public int Bound = -1;
+        /// Le Hibou dont l'Ombre a désigné cet ange (ses coups tomberont sur lui) ; -1 : aucun.
+        public int ShadowBy = -1;
         /// Le héros que sa règle désigne en ce moment et le dessin qui le dit (coeur, miroir, regard, echo) : ArcanaCombat.TraitLink. -1 et vide : personne.
         public string Link = ""; public int LinkHero = -1; public string LinkTitle = ""; public string LinkText = "";
         /// La Main de Dieu : le doigt qui joue ce tour (0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing ; -1 : aucun, ou ce n'est pas elle),
@@ -632,23 +644,35 @@ namespace Deck.Rules.Arcana
 
         /// Le texte entier de la carte tel qu'elle agit quand le Hibou est en Ombre (demande de Loïc du 14 décembre : « que le texte sur
         /// les cartes change quand il passe en ombre, pas juste un texte écrit dessous ») : chaque Armure ou soin qui devient des dégâts est
-        /// réécrit à sa place (« Un héros gagne 8 Armure. » devient « 8 dégâts à un ange. »), le reste ne bouge pas. Suit les changements de
+        /// réécrit à sa place (« Un héros gagne 5 Armure. » devient « 15 dégâts à l'ange désigné. »), le reste ne bouge pas. Suit les changements de
         /// forme de la carte elle-même, comme ShadowNote. Null si rien ne change, ou si une phrase n'a pas pu être réécrite (l'écran garde
         /// alors la ligne de ShadowNote sous le texte normal).
         public static string ShadowDescribe(ArcanaCombat k, HeroUnit h, CardInst c, bool live = true, FoeUnit on = null)
         {
             if (k == null || h == null || c == null || c.Def == null) return null;
-            bool shadow = h.Shadow;
             string s = c.Def.Text ?? "";
             var turned = new HashSet<int>();
+            bool struck = false;
+            // Les chiffres normaux (live faux) d'un Hibou déjà en Ombre sont ceux de la Lumière : ArcanaCombat.ShownValue.
+            int Grow(int per, Func<int, int> dark) => !live && h.Shadow ? per : dark(per);
             for (int i = 0; i < c.Def.Effects.Count; i++)
             {
                 Fx fx = c.Def.Effects[i];
-                if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
-                if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
+                bool hit = fx.Op == Op.Damage || fx.Op == Op.Drain;
+                if ((!hit && fx.Op != Op.Armor && fx.Op != Op.Heal) || !ArcanaCombat.ShadowAt(h, c, i)) continue;
+                if (hit)
+                {
+                    // Une Attaque : « 7 dégâts. » devient « 14 dégâts à l'ange désigné. » ; à TOUS les anges, seul le chiffre change
+                    struck = true;
+                    if (fx.Per > 1 || (fx.Per == 1 && fx.Div <= 1)) s = PerEach(s, fx.Per, Grow(fx.Per, k.ShadowAttack));
+                    if (k.AimOf(h, c) != Aim.None || c.Def.Aim != Aim.Enemy) continue;
+                    string own = "{" + i + "} dégâts";
+                    if (s.Contains(own)) s = s.Replace(own, own + " à l'ange désigné").Replace("sur la cible", "sur lui").Replace(". La cible", ". Il"); else s = s.Replace("sur la cible", "sur l'ange désigné");
+                    continue;
+                }
                 bool all = ArcanaCombat.ShadowHitsAll(h, fx);
                 string ph = System.Text.RegularExpressions.Regex.Escape("{" + i + "}");
-                string dmg = "{" + i + "} dégâts à " + (all ? "TOUS les anges" : k.AimOf(h, c) == Aim.Enemy ? "un ange" : "l'ange le plus faible");
+                string dmg = "{" + i + "} dégâts à " + (all ? "TOUS les anges" : "l'ange désigné");
                 // « Un héros gagne {0} Armure », « TOUS les héros gagnent {0} Armure », « Un héros récupère {0} PV » : le sujet part avec
                 string before = s;
                 s = System.Text.RegularExpressions.Regex.Replace(s,
@@ -661,12 +685,13 @@ namespace Deck.Rules.Arcana
                     s = System.Text.RegularExpressions.Regex.Replace(s, @"(?:(?:Gagne|gagne|Récupère|récupère) )?" + ph + @" (?:Armure|PV)", dmg);
                 // « Encore {1} si… » juste après une Armure déjà réécrite : le chiffre suit, la phrase garde son sens
                 if (s == before && !(turned.Count > 0 && s.Contains("{" + i + "}"))) return null;
+                if (fx.Per > 0 && fx.Div <= 1) s = PerEach(s, fx.Per, Grow(fx.Per, n => k.ShadowAmount(n, all)));
                 turned.Add(i);
             }
-            if (turned.Count == 0) return null;
+            if (turned.Count == 0 && !struck) return null;
             // Le héros choisi n'est plus nommé par la phrase réécrite : la suite le nomme, sinon « il » désignerait l'ange
             if (c.Def.Aim == Aim.Other && k.AimOf(h, c) == Aim.Other)
-                s = s.Replace(". Ce tour, il encaisse", ". Ce tour, l'allié choisi encaisse").Replace("l'ange le plus faible et devient", "l'ange le plus faible. L'allié choisi devient")
+                s = s.Replace(". Ce tour, il encaisse", ". Ce tour, l'allié choisi encaisse").Replace("l'ange désigné et devient", "l'ange désigné. L'allié choisi devient")
                     .Replace("à la place de cet allié", "à la place de l'allié choisi");
             for (int i = 0; i < c.Def.Effects.Count; i++)
             {
@@ -681,8 +706,12 @@ namespace Deck.Rules.Arcana
             return s;
         }
 
+        /// Ce que l'effet gagne par tour, par Aveu… suit l'Ombre aussi : « +3 par tour passé dans ta main » devient « +9 par tour… ».
+        private static string PerEach(string s, int per, int now) =>
+            System.Text.RegularExpressions.Regex.Replace(s, @"(?<!\d)" + per + @"(?= (?:dégâts )?par )", now.ToString());
+
         /// Ce que la carte fait à la place de son Armure ou de ses soins parce que le Hibou est en Ombre au moment de l'effet
-        /// (« En Ombre : 7 dégâts à un ange »). Suit les changements de forme de la carte elle-même. Null si rien ne change.
+        /// (« En Ombre : 15 dégâts à l'ange désigné »). Suit les changements de forme de la carte elle-même. Null si rien ne change.
         public static string ShadowNote(ArcanaCombat k, HeroUnit h, CardInst c)
         {
             if (k == null || h == null) return null;
@@ -694,7 +723,7 @@ namespace Deck.Rules.Arcana
                 if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
                 if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
                 bool all = ArcanaCombat.ShadowHitsAll(h, fx);
-                parts.Add(k.ShownValue(h, c, i, true, null, true) + " dégâts " + (all ? "à tous les anges" : k.AimOf(h, c) == Aim.Enemy ? "à un ange" : "à l'ange le plus faible"));
+                parts.Add(k.ShownValue(h, c, i, true, null, true) + " dégâts " + (all ? "à tous les anges" : "à l'ange désigné"));
             }
             return parts.Count == 0 ? null : "En Ombre : " + string.Join(", puis ", parts) + ".";
         }

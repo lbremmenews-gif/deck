@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Deck.UI
 {
@@ -17,12 +18,28 @@ namespace Deck.UI
         private const string TableEmpty = "CODE : <color=#c2412b>? ? ? ?</color>";
         private const string TableLetters = "ABCDEFHKMNPRTX23456789";
 
-        private void ClearTablePics() { _tableFan.Clear(); _tableCrown = null; _tableEnv = null; _tableCodeTxt = null; _tableHover = -1; }
+        private void ClearTablePics() { _tableFan.Clear(); _tableCrown = null; _tableEnv = null; _tableCodeTxt = null; _tableHover = -1; _tableRays.Clear(); }
+
+        private const float PanelScale = 1.15f, PanelY = 498f; // les deux feuilles de DrawPanels : leur taille, et leur milieu à l'écran
+        private readonly List<RectTransform> _tableRays = new List<RectTransform>();
+
+        /// <summary>Derrière le dessin : un aplat (vermillon pour créer, cobalt pour rejoindre) et des rayons qui tournent par à-coups.</summary>
+        private void TableRays(RectTransform pic, int i)
+        {
+            if (_art == null || _art.Ui("notes_rayons") == null) return;
+            RectTransform clip = UiKit.Rect("Couleur", pic); Local(clip, 0f, 0f, 294f, 272f);
+            clip.gameObject.AddComponent<RectMask2D>();
+            Image flat = Img(clip, null, "Aplat"); flat.color = i == 0 ? UiKit.Red : UiKit.Blue; Stretch(flat.rectTransform);
+            Image rays = Img(clip, "notes_rayons", "Rayons"); rays.color = new Color(1f, 1f, 1f, 0.16f); Local(rays.rectTransform, 0f, 10f, 620f, 620f);
+            _tableRays.Add(rays.rectTransform);
+        }
 
         private void TickTablePics(int hover)
         {
             if (hover != _tableHover) { _tableHover = hover; _tableAt = Time.time; }
             float t = Time.time - _tableAt;
+            for (int k = 0; k < _tableRays.Count; k++) // la feuille survolée tourne plus vite
+                if (_tableRays[k] != null) _tableRays[k].localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(Time.time * 8f) * (k == hover ? 1.2f : 0.3f) % 360f);
             // CRÉER
             float open = hover == 0 ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.25f)) : 0f;
             for (int k = 0; k < _tableFan.Count; k++)
