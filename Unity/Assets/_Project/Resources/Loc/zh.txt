@@ -7101,6 +7101,54 @@ Tu tiens Salem : à la navette, vite !	你抱着塞勒姆：快去飞船！
 Reste là : sans toi, personne ne voit la chose.	留在这里：没有你，谁都看不见那东西。
 Salem fuit : il faut boucher toutes ses issues.	塞勒姆会逃跑：要把他的出路全都堵住。
 DÉPART : {0}	出发：{0}
+Le Casse-Tête	烧脑盒子
+Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	一扇有陷阱的门在对你眨眼：喊出是哪一扇。每人只看得见自己的那扇：没人提到的门才是对的。通过四个房间，小心会说谎的门。
+Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	点击一扇门，走到它前面。拿起你的靴子，在一扇门上松开：有陷阱会立刻现形。右键点击一扇门：喊出它有陷阱。
+Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	你知道哪扇门是对的。把你的叉放在上面：大家会以为是门骗了你。
+Le plan des alentours, et {0} pièces chacun.	一张周围的地图，每人{0}枚金币。
+PIÈGE EN FACE !	正前方有陷阱！
+PIÈGE AU PLAFOND !	天花板有陷阱！
+PIÈGE À DROITE !	右边有陷阱！
+PIÈGE AU SOL !	地上有陷阱！
+PIÈGE À GAUCHE !	左边有陷阱！
+Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	你们走出盒子，原来地图就印在盒底。每人还捡到{0}枚金币。
+{0} cases autour de vous se retournent pour toute la table.	你们周围有{0}个格子为全桌翻开。
+Une case autour de vous se retourne pour toute la table.	你们周围有一个格子为全桌翻开。
+La boîte se lasse et vous recrache. Chacun ramasse {0} pièces, un peu carrées.	盒子玩腻了，把你们吐了出来。每人捡到{0}枚有点方的金币。
+Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd {0} PV.	盒子又被打乱了，而你们还在里面：每人失去{0}点生命。
+La sortie	出口
+La boîte	盒子
+Le plan	地图
+Aucune salle passée	一个房间也没过
+{0} salle passée	通过{0}个房间
+{0} salles passées	通过{0}个房间
+{0} case retournée	翻开{0}个格子
+{0} cases retournées	翻开{0}个格子
+Dehors, quelqu'un jouait avec la boîte.	外面，不知是谁在玩这个盒子。
+S'il reste un trou, ce n'est pas une erreur.	如果还留着一个空格，那不是印错了。
+Coincées entre deux salles.	卡在两个房间中间。
+Elle se lasse et vous recrache.	它玩腻了，把你们吐了出来。
+Elles sont un peu carrées.	它们有点方。
+Quelqu'un la remélange.	它又被打乱了。
+Et une botte dans la figure.	脸上还挨了一靴子。
+Rien n'a bougé : c'est la bonne porte !	什么都没动：就是这扇门！
+La porte dorée est la bonne. Dis le contraire !	金色的门才是对的。反着说！
+Une porte te fait de l'œil. Crie-la aux autres !	一扇门在对你眨眼。快喊给大家听！
+Écoute bien : quelle porte personne ne nomme ?	仔细听：哪扇门没人提到？
+Tu as choisi. Tu peux encore changer.	你已经选好了。还可以改。
+ÇA S'OUVRE : {0}	开门：{0}
+TA BOTTE	你的靴子
+PLUS DE BOTTE	没有靴子了
+ON PASSE !	通过！
+REMÉLANGÉS !	打乱了！
+PIÈGE !	陷阱！
+RIEN NE BOUGE !	什么都没动！
+VOUS ÊTES SORTIS	你们出来了
+PRESQUE DEHORS	差一点就出来了
+ON VOUS REMÉLANGE	你们又被打乱了
+Dehors, quelqu'un vous tient dans sa main.	外面，不知是谁把你们拿在手里。
+On vous a tournés du mauvais côté.	你们被转错了方向。
+Quelqu'un s'amuse avec vous, et il n'est pas doué.	不知是谁在拿你们玩，而且玩得很差。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

@@ -7110,6 +7110,54 @@ Tu tiens Salem : à la navette, vite !	Tienes a Salem: ¡a la lanzadera, rápido
 Reste là : sans toi, personne ne voit la chose.	Quédate aquí: sin ti, nadie ve la cosa.
 Salem fuit : il faut boucher toutes ses issues.	Salem huye: hay que cerrarle todas las salidas.
 DÉPART : {0}	SALIDA: {0}
+Le Casse-Tête	El Rompecabezas
+Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una puerta con trampa te guiña el ojo: grita cuál es. Cada uno ve la suya: la que nadie nombra es la buena. Pasad cuatro salas, y cuidado con las puertas que mienten.
+Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Haz clic en una puerta para ir a ella. Coge tu bota y suéltala sobre una puerta: si hay una trampa, se ve enseguida. Clic derecho en una puerta: gritar que tiene trampa.
+Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Tú conoces la puerta buena. Pon tu cruz en ella: creerán que una puerta te ha mentido.
+Le plan des alentours, et {0} pièces chacun.	El plano de los alrededores, y {0} monedas cada uno.
+PIÈGE EN FACE !	¡TRAMPA DE FRENTE!
+PIÈGE AU PLAFOND !	¡TRAMPA EN EL TECHO!
+PIÈGE À DROITE !	¡TRAMPA A LA DERECHA!
+PIÈGE AU SOL !	¡TRAMPA EN EL SUELO!
+PIÈGE À GAUCHE !	¡TRAMPA A LA IZQUIERDA!
+Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Salís de la caja, y el plano estaba impreso debajo. Cada uno encuentra además {0} monedas.
+{0} cases autour de vous se retournent pour toute la table.	{0} casillas a vuestro alrededor se dan la vuelta para toda la mesa.
+Une case autour de vous se retourne pour toute la table.	Una casilla a vuestro alrededor se da la vuelta para toda la mesa.
+La boîte se lasse et vous recrache. Chacun ramasse {0} pièces, un peu carrées.	La caja se aburre y os escupe. Cada uno recoge {0} monedas, un poco cuadradas.
+Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd {0} PV.	Alguien vuelve a mezclar la caja, con vosotros dentro: cada uno pierde {0} PV.
+La sortie	La salida
+La boîte	La caja
+Le plan	El plano
+Aucune salle passée	Ninguna sala superada
+{0} salle passée	{0} sala superada
+{0} salles passées	{0} salas superadas
+{0} case retournée	{0} casilla descubierta
+{0} cases retournées	{0} casillas descubiertas
+Dehors, quelqu'un jouait avec la boîte.	Fuera, alguien jugaba con la caja.
+S'il reste un trou, ce n'est pas une erreur.	Si queda un hueco, no es un error.
+Coincées entre deux salles.	Atascadas entre dos salas.
+Elle se lasse et vous recrache.	Se aburre y os escupe.
+Elles sont un peu carrées.	Son un poco cuadradas.
+Quelqu'un la remélange.	Alguien la vuelve a mezclar.
+Et une botte dans la figure.	Y una bota en la cara.
+Rien n'a bougé : c'est la bonne porte !	No se ha movido nada: ¡es la puerta buena!
+La porte dorée est la bonne. Dis le contraire !	La puerta dorada es la buena. ¡Di lo contrario!
+Une porte te fait de l'œil. Crie-la aux autres !	Una puerta te guiña el ojo. ¡Grítaselo a los demás!
+Écoute bien : quelle porte personne ne nomme ?	Escucha bien: ¿qué puerta no nombra nadie?
+Tu as choisi. Tu peux encore changer.	Ya has elegido. Aún puedes cambiar.
+ÇA S'OUVRE : {0}	SE ABRE: {0}
+TA BOTTE	TU BOTA
+PLUS DE BOTTE	SIN BOTA
+ON PASSE !	¡PASAMOS!
+REMÉLANGÉS !	¡REVUELTOS!
+PIÈGE !	¡TRAMPA!
+RIEN NE BOUGE !	¡NO SE MUEVE NADA!
+VOUS ÊTES SORTIS	HABÉIS SALIDO
+PRESQUE DEHORS	CASI FUERA
+ON VOUS REMÉLANGE	OS VUELVEN A MEZCLAR
+Dehors, quelqu'un vous tient dans sa main.	Fuera, alguien os tiene en la mano.
+On vous a tournés du mauvais côté.	Os han girado hacia el lado equivocado.
+Quelqu'un s'amuse avec vous, et il n'est pas doué.	Alguien juega con vosotros, y no se le da nada bien.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

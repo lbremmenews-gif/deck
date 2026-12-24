@@ -7107,6 +7107,54 @@ Tu tiens Salem : à la navette, vite !	Hai Salem: alla navetta, presto!
 Reste là : sans toi, personne ne voit la chose.	Resta qui: senza di te, nessuno vede la cosa.
 Salem fuit : il faut boucher toutes ses issues.	Salem scappa: bisogna chiudergli tutte le uscite.
 DÉPART : {0}	PARTENZA: {0}
+Le Casse-Tête	Il Rompicapo
+Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una porta con una trappola ti fa l'occhiolino: grida quale. Ognuno vede la sua: quella che nessuno nomina è quella giusta. Superate quattro stanze, e attenti alle porte che mentono.
+Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Clicca una porta per andarci. Prendi il tuo stivale e lascialo su una porta: se c'è una trappola, si vede subito. Clic destro su una porta: gridare che ha una trappola.
+Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Tu conosci la porta giusta. Mettici la tua croce: crederanno che una porta ti abbia mentito.
+Le plan des alentours, et {0} pièces chacun.	La mappa dei dintorni, e {0} monete a testa.
+PIÈGE EN FACE !	TRAPPOLA DI FRONTE!
+PIÈGE AU PLAFOND !	TRAPPOLA SUL SOFFITTO!
+PIÈGE À DROITE !	TRAPPOLA A DESTRA!
+PIÈGE AU SOL !	TRAPPOLA SUL PAVIMENTO!
+PIÈGE À GAUCHE !	TRAPPOLA A SINISTRA!
+Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Uscite dalla scatola, e la mappa era stampata sotto. Ognuno trova anche {0} monete.
+{0} cases autour de vous se retournent pour toute la table.	{0} caselle intorno a voi si girano per tutto il tavolo.
+Une case autour de vous se retourne pour toute la table.	Una casella intorno a voi si gira per tutto il tavolo.
+La boîte se lasse et vous recrache. Chacun ramasse {0} pièces, un peu carrées.	La scatola si annoia e vi sputa fuori. Ognuno raccoglie {0} monete, un po' quadrate.
+Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd {0} PV.	Qualcuno rimescola la scatola, con voi dentro: ognuno perde {0} PV.
+La sortie	L'uscita
+La boîte	La scatola
+Le plan	La mappa
+Aucune salle passée	Nessuna stanza superata
+{0} salle passée	{0} stanza superata
+{0} salles passées	{0} stanze superate
+{0} case retournée	{0} casella scoperta
+{0} cases retournées	{0} caselle scoperte
+Dehors, quelqu'un jouait avec la boîte.	Fuori, qualcuno giocava con la scatola.
+S'il reste un trou, ce n'est pas une erreur.	Se resta un buco, non è un errore.
+Coincées entre deux salles.	Incastrate tra due stanze.
+Elle se lasse et vous recrache.	Si annoia e vi sputa fuori.
+Elles sont un peu carrées.	Sono un po' quadrate.
+Quelqu'un la remélange.	Qualcuno la rimescola.
+Et une botte dans la figure.	E uno stivale in faccia.
+Rien n'a bougé : c'est la bonne porte !	Non si è mosso niente: è la porta giusta!
+La porte dorée est la bonne. Dis le contraire !	La porta dorata è quella giusta. Di' il contrario!
+Une porte te fait de l'œil. Crie-la aux autres !	Una porta ti fa l'occhiolino. Gridalo agli altri!
+Écoute bien : quelle porte personne ne nomme ?	Ascolta bene: quale porta non nomina nessuno?
+Tu as choisi. Tu peux encore changer.	Hai scelto. Puoi ancora cambiare.
+ÇA S'OUVRE : {0}	SI APRE: {0}
+TA BOTTE	IL TUO STIVALE
+PLUS DE BOTTE	NIENTE STIVALE
+ON PASSE !	SI PASSA!
+REMÉLANGÉS !	RIMESCOLATI!
+PIÈGE !	TRAPPOLA!
+RIEN NE BOUGE !	NON SI MUOVE NIENTE!
+VOUS ÊTES SORTIS	SIETE FUORI
+PRESQUE DEHORS	QUASI FUORI
+ON VOUS REMÉLANGE	VI RIMESCOLANO
+Dehors, quelqu'un vous tient dans sa main.	Fuori, qualcuno vi tiene in mano.
+On vous a tournés du mauvais côté.	Vi hanno girati dalla parte sbagliata.
+Quelqu'un s'amuse avec vous, et il n'est pas doué.	Qualcuno gioca con voi, e non è per niente bravo.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

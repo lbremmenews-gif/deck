@@ -8308,6 +8308,54 @@ Tu tiens Salem : à la navette, vite !	You've got Salem: to the shuttle, quick!
 Reste là : sans toi, personne ne voit la chose.	Stay here: without you, nobody can see the thing.
 Salem fuit : il faut boucher toutes ses issues.	Salem runs away: block all his exits.
 DÉPART : {0}	LEAVING: {0}
+Le Casse-Tête	The Brain Teaser
+Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	A trapped door is winking at you: shout which one. Everyone sees their own: the one nobody mentions is the right door. Get through four rooms, and beware of doors that lie.
+Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Click a door to go to it. Grab your boot and drop it on a door: a trap shows itself at once. Right-click a door: shout that it is trapped.
+Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	You know the right door. Put your cross on it: they will think a door lied to you.
+Le plan des alentours, et {0} pièces chacun.	A map of the area, and {0} coins each.
+PIÈGE EN FACE !	TRAP STRAIGHT AHEAD!
+PIÈGE AU PLAFOND !	TRAP ON THE CEILING!
+PIÈGE À DROITE !	TRAP ON THE RIGHT!
+PIÈGE AU SOL !	TRAP ON THE FLOOR!
+PIÈGE À GAUCHE !	TRAP ON THE LEFT!
+Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	You get out of the box, and the map was printed underneath. Everyone also finds {0} coins.
+{0} cases autour de vous se retournent pour toute la table.	{0} tiles around you flip over for the whole table.
+Une case autour de vous se retourne pour toute la table.	One tile next to you flips over for the whole table.
+La boîte se lasse et vous recrache. Chacun ramasse {0} pièces, un peu carrées.	The box gets bored and spits you out. Everyone picks up {0} coins, slightly square ones.
+Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd {0} PV.	Someone scrambles the box again, with you inside: each player loses {0} HP.
+La sortie	The way out
+La boîte	The box
+Le plan	The map
+Aucune salle passée	No room cleared
+{0} salle passée	{0} room cleared
+{0} salles passées	{0} rooms cleared
+{0} case retournée	{0} tile revealed
+{0} cases retournées	{0} tiles revealed
+Dehors, quelqu'un jouait avec la boîte.	Outside, someone was playing with the box.
+S'il reste un trou, ce n'est pas une erreur.	If there is a gap left, it is not a mistake.
+Coincées entre deux salles.	Stuck between two rooms.
+Elle se lasse et vous recrache.	It gets bored and spits you out.
+Elles sont un peu carrées.	They are slightly square.
+Quelqu'un la remélange.	Someone is scrambling it again.
+Et une botte dans la figure.	And a boot in the face.
+Rien n'a bougé : c'est la bonne porte !	Nothing moved: this is the right door!
+La porte dorée est la bonne. Dis le contraire !	The golden door is the right one. Say the opposite!
+Une porte te fait de l'œil. Crie-la aux autres !	A door is winking at you. Shout it to the others!
+Écoute bien : quelle porte personne ne nomme ?	Listen closely: which door does nobody mention?
+Tu as choisi. Tu peux encore changer.	You have chosen. You can still change.
+ÇA S'OUVRE : {0}	OPENING: {0}
+TA BOTTE	YOUR BOOT
+PLUS DE BOTTE	NO BOOT LEFT
+ON PASSE !	WE'RE THROUGH!
+REMÉLANGÉS !	SCRAMBLED!
+PIÈGE !	TRAP!
+RIEN NE BOUGE !	NOTHING MOVES!
+VOUS ÊTES SORTIS	YOU ARE OUT
+PRESQUE DEHORS	ALMOST OUT
+ON VOUS REMÉLANGE	SCRAMBLED AGAIN
+Dehors, quelqu'un vous tient dans sa main.	Outside, someone is holding you in their hand.
+On vous a tournés du mauvais côté.	Someone turned you the wrong way.
+Quelqu'un s'amuse avec vous, et il n'est pas doué.	Someone is playing with you, and they're not very good at it.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

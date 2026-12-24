@@ -156,14 +156,14 @@ namespace Deck.UI
             // ---- du fond vers le devant : le dehors (on ne le voit qu'à la fin), la salle et ce qu'elle contient, les joueurs une fois sortis
             RectTransform outside = UiKit.Rect("Dehors", world); PlaceTL(outside, 0, 0, StageW, StageH); LiveDecor(outside, "mini_cube_dehors", StageW, StageH, LiveNight); RectTransform toy = CuPoint("Jouet", outside, 960f, 500f);
             Image[] twist = { ToyPiece(toy, "mini_cube_jouet_0", -459, -350, 1000, 640), ToyPiece(toy, "mini_cube_jouet_1", -459, -350, 1000, 640) }; outside.gameObject.SetActive(false);
-            CuRoom r = CuMake(CuStage(world), hero); RectTransform hands = UiKit.Rect("Dans ses mains", world); PlaceTL(hands, 0, 0, StageW, StageH); hands.gameObject.SetActive(false);
+            CuRoom r = CuMake(CuStage(world), hero); RectTransform hands = UiKit.Rect("Mains", world); PlaceTL(hands, 0, 0, StageW, StageH); hands.gameObject.SetActive(false);
             CuPawn[] pawn = new CuPawn[all], last = new CuPawn[all]; foreach (int s in meLast) { pawn[s] = CuMakePawn(r.players, hero[s], s == me); last[s] = CuMakePawn(hands, hero[s], s == me); }
 
             // ---- autour : les salles passées, le temps, un conseil, ma botte, et « ça s'ouvre »
             RectTransform aside = UiKit.Rect("Autour", top); PlaceTL(aside, 0, 0, StageW, StageH); Image[] cell = Enumerable.Range(0, F.LiveCube.Goal).Select(i => ToyPiece(aside, "mini_cube_case_0", 114, 256 + 92 * i, 72, 72)).ToArray(); float[] cellAt = Enumerable.Repeat(-9f, cell.Length).ToArray(); LiveTimer(top, 150, 150);
             Image hint = FairBox(aside, 44, 872, 430, 84, UiKit.Cream, "Conseil"); UiKit.InkOutline(hint.gameObject, 5f); TextMeshProUGUI said = LiveFit(FairTxt(hint.transform, "", 12, 2, 406, 80, 28, UiKit.Ink), 14f); hint.gameObject.SetActive(false);
-            Image box = FairBox(aside, CuBox.x, CuBox.y, CuBox.width, CuBox.height, UiKit.Ochre, "Ma botte"); UiKit.InkOutline(box.gameObject, 6f); Image kept = ToyPiece(box.transform, "mini_cube_botte", 33, 15, 170, 170); TextMeshProUGUI label = LiveFit(FairTxt(box.transform, "", 8, 186, 220, 46, 30, UiKit.Ink), 12f, true);
-            Image soon = FairBox(aside, 1556, 116, 320, 68, LiveRed, "Ça s'ouvre"); UiKit.InkOutline(soon.gameObject, 6f); TextMeshProUGUI count = LiveFit(FairTxt(soon.transform, "", 6, 0, 308, 68, 36, UiKit.Cream), 14f, true); soon.gameObject.SetActive(false);
+            Image box = FairBox(aside, CuBox.x, CuBox.y, CuBox.width, CuBox.height, UiKit.Ochre, "Boite"); UiKit.InkOutline(box.gameObject, 6f); Image kept = ToyPiece(box.transform, "mini_cube_botte", 33, 15, 170, 170); TextMeshProUGUI label = LiveFit(FairTxt(box.transform, "", 8, 186, 220, 46, 30, UiKit.Ink), 12f, true);
+            Image soon = FairBox(aside, 1556, 116, 320, 68, LiveRed, "Ouverture"); UiKit.InkOutline(soon.gameObject, 6f); TextMeshProUGUI count = LiveFit(FairTxt(soon.transform, "", 6, 0, 308, 68, 36, UiKit.Cream), 14f, true); soon.gameObject.SetActive(false);
             Image dragged = ToyPiece(aside, "mini_cube_botte", 0, 0, 150, 150); CuShow(dragged, false);
 
             int room = -1, phase = -1, turn = 0, dir = 0, passed = 0, sec = -1; float at = 0f, ang = 0f, from = 0f, rollAt = -9f, overAt = -1f, threw = -9f, backAt = -9f; bool shaking = false, proved = false, settled = true, shook = true, told = true, drag = false, had = true;

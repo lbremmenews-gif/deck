@@ -7151,6 +7151,54 @@ Tu tiens Salem : à la navette, vite !	Du hast Salem: Schnell zum Shuttle!
 Reste là : sans toi, personne ne voit la chose.	Bleib hier: Ohne dich sieht niemand das Ding.
 Salem fuit : il faut boucher toutes ses issues.	Salem haut ab: Versperrt ihm alle Auswege.
 DÉPART : {0}	ABFLUG: {0}
+Le Casse-Tête	Die Kopfnuss
+Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Eine Tür mit einer Falle zwinkert dir zu: Ruf, welche. Jeder sieht seine eigene: Die Tür, die niemand nennt, ist die richtige. Schafft vier Räume, und traut keiner Tür, die lügt.
+Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Klicke eine Tür an, um hinzugehen. Nimm deinen Stiefel und lass ihn auf einer Tür los: Eine Falle zeigt sich sofort. Rechtsklick auf eine Tür: rufen, dass sie eine Falle hat.
+Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Du kennst die richtige Tür. Setz dein Kreuz darauf: Alle werden glauben, eine Tür hat dich belogen.
+Le plan des alentours, et {0} pièces chacun.	Der Plan der Umgebung, und je {0} Münzen.
+PIÈGE EN FACE !	FALLE GERADEAUS!
+PIÈGE AU PLAFOND !	FALLE AN DER DECKE!
+PIÈGE À DROITE !	FALLE RECHTS!
+PIÈGE AU SOL !	FALLE AM BODEN!
+PIÈGE À GAUCHE !	FALLE LINKS!
+Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Ihr kommt aus der Schachtel, und der Plan war unten aufgedruckt. Jeder findet außerdem {0} Münzen.
+{0} cases autour de vous se retournent pour toute la table.	{0} Felder um euch herum drehen sich für den ganzen Tisch um.
+Une case autour de vous se retourne pour toute la table.	Ein Feld neben euch dreht sich für den ganzen Tisch um.
+La boîte se lasse et vous recrache. Chacun ramasse {0} pièces, un peu carrées.	Die Schachtel langweilt sich und spuckt euch aus. Jeder sammelt {0} leicht eckige Münzen auf.
+Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd {0} PV.	Jemand verdreht die Schachtel wieder, und ihr seid drin: Jeder verliert {0} LP.
+La sortie	Der Ausgang
+La boîte	Die Schachtel
+Le plan	Der Plan
+Aucune salle passée	Kein Raum geschafft
+{0} salle passée	{0} Raum geschafft
+{0} salles passées	{0} Räume geschafft
+{0} case retournée	{0} Feld aufgedeckt
+{0} cases retournées	{0} Felder aufgedeckt
+Dehors, quelqu'un jouait avec la boîte.	Draußen hat jemand mit der Schachtel gespielt.
+S'il reste un trou, ce n'est pas une erreur.	Wenn ein Loch bleibt, ist das kein Fehler.
+Coincées entre deux salles.	Zwischen zwei Räumen eingeklemmt.
+Elle se lasse et vous recrache.	Sie langweilt sich und spuckt euch aus.
+Elles sont un peu carrées.	Sie sind leicht eckig.
+Quelqu'un la remélange.	Jemand verdreht sie wieder.
+Et une botte dans la figure.	Und ein Stiefel ins Gesicht.
+Rien n'a bougé : c'est la bonne porte !	Nichts hat sich gerührt: Das ist die richtige Tür!
+La porte dorée est la bonne. Dis le contraire !	Die goldene Tür ist die richtige. Sag das Gegenteil!
+Une porte te fait de l'œil. Crie-la aux autres !	Eine Tür zwinkert dir zu. Ruf es den anderen zu!
+Écoute bien : quelle porte personne ne nomme ?	Hör gut zu: Welche Tür nennt niemand?
+Tu as choisi. Tu peux encore changer.	Du hast gewählt. Du kannst noch wechseln.
+ÇA S'OUVRE : {0}	ES ÖFFNET: {0}
+TA BOTTE	DEIN STIEFEL
+PLUS DE BOTTE	KEIN STIEFEL
+ON PASSE !	WIR SIND DURCH!
+REMÉLANGÉS !	DURCHGEMISCHT!
+PIÈGE !	FALLE!
+RIEN NE BOUGE !	NICHTS RÜHRT SICH!
+VOUS ÊTES SORTIS	IHR SEID DRAUSSEN
+PRESQUE DEHORS	FAST DRAUSSEN
+ON VOUS REMÉLANGE	IHR WERDET NEU GEMISCHT
+Dehors, quelqu'un vous tient dans sa main.	Draußen hält euch jemand in der Hand.
+On vous a tournés du mauvais côté.	Jemand hat euch in die falsche Richtung gedreht.
+Quelqu'un s'amuse avec vous, et il n'est pas doué.	Jemand spielt mit euch, und besonders gut kann er es nicht.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

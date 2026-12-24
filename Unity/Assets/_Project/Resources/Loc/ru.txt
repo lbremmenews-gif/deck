@@ -7131,6 +7131,54 @@ Tu tiens Salem : à la navette, vite !	Салем у тебя: скорее в �
 Reste là : sans toi, personne ne voit la chose.	Стой здесь: без тебя тварь никто не видит.
 Salem fuit : il faut boucher toutes ses issues.	Салем убегает: перекройте ему все выходы.
 DÉPART : {0}	ОТЛЁТ: {0}
+Le Casse-Tête	Головоломка
+Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Дверь с ловушкой подмигивает тебе: крикни, какая. Каждый видит свою: та, о которой никто не сказал, и есть верная. Пройдите четыре комнаты и не верьте дверям, которые врут.
+Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Нажми на дверь, чтобы подойти к ней. Возьми свой ботинок и отпусти его на двери: ловушка сразу себя покажет. Правая кнопка на двери: крикнуть, что там ловушка.
+Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Ты знаешь верную дверь. Поставь на неё свой крест: все решат, что дверь тебе соврала.
+Le plan des alentours, et {0} pièces chacun.	План окрестностей и по {0} [монета|монеты|монет] каждому.
+PIÈGE EN FACE !	ЛОВУШКА ПРЯМО!
+PIÈGE AU PLAFOND !	ЛОВУШКА НА ПОТОЛКЕ!
+PIÈGE À DROITE !	ЛОВУШКА СПРАВА!
+PIÈGE AU SOL !	ЛОВУШКА НА ПОЛУ!
+PIÈGE À GAUCHE !	ЛОВУШКА СЛЕВА!
+Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Вы выбираетесь из коробки, а план был напечатан снизу. Каждый находит ещё {0} [монету|монеты|монет].
+{0} cases autour de vous se retournent pour toute la table.	Для всего стола вокруг вас открывается клеток: {0}.
+Une case autour de vous se retourne pour toute la table.	Для всего стола рядом с вами открывается одна клетка.
+La boîte se lasse et vous recrache. Chacun ramasse {0} pièces, un peu carrées.	Коробке надоело, и она вас выплёвывает. Каждый подбирает {0} [монету|монеты|монет], слегка квадратных.
+Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd {0} PV.	Кто-то снова перемешивает коробку, а вы внутри: каждый теряет {0} ОЗ.
+La sortie	Выход
+La boîte	Коробка
+Le plan	План
+Aucune salle passée	Ни одной комнаты
+{0} salle passée	Пройдена {0} комната
+{0} salles passées	Пройдено комнат: {0}
+{0} case retournée	Открыта {0} клетка
+{0} cases retournées	Открыто клеток: {0}
+Dehors, quelqu'un jouait avec la boîte.	Снаружи кто-то играл с коробкой.
+S'il reste un trou, ce n'est pas une erreur.	Если осталась дыра, это не ошибка.
+Coincées entre deux salles.	Застряли между двумя комнатами.
+Elle se lasse et vous recrache.	Ей надоело, и она вас выплюнула.
+Elles sont un peu carrées.	Они слегка квадратные.
+Quelqu'un la remélange.	Кто-то снова её перемешивает.
+Et une botte dans la figure.	И ботинок в лицо.
+Rien n'a bougé : c'est la bonne porte !	Ничего не шевельнулось: это верная дверь!
+La porte dorée est la bonne. Dis le contraire !	Золотая дверь верная. Говори наоборот!
+Une porte te fait de l'œil. Crie-la aux autres !	Дверь тебе подмигивает. Крикни остальным!
+Écoute bien : quelle porte personne ne nomme ?	Слушай внимательно: какую дверь никто не назвал?
+Tu as choisi. Tu peux encore changer.	Выбор сделан. Его ещё можно изменить.
+ÇA S'OUVRE : {0}	ОТКРЫТИЕ: {0}
+TA BOTTE	ТВОЙ БОТИНОК
+PLUS DE BOTTE	БОТИНКА НЕТ
+ON PASSE !	ПРОШЛИ!
+REMÉLANGÉS !	ПЕРЕМЕШАНЫ!
+PIÈGE !	ЛОВУШКА!
+RIEN NE BOUGE !	ВСЁ ТИХО!
+VOUS ÊTES SORTIS	ВЫ ВЫБРАЛИСЬ
+PRESQUE DEHORS	ПОЧТИ СНАРУЖИ
+ON VOUS REMÉLANGE	ВАС СНОВА МЕШАЮТ
+Dehors, quelqu'un vous tient dans sa main.	Снаружи кто-то держит вас в руке.
+On vous a tournés du mauvais côté.	Вас повернули не в ту сторону.
+Quelqu'un s'amuse avec vous, et il n'est pas doué.	Кто-то играет с вами, и у него плохо получается.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.
