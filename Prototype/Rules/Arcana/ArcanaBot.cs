@@ -15,7 +15,7 @@ namespace Deck.Rules.Arcana
             if (k.Announcing) PlayBoss(k, rng);
             int round = k.Round;
             // Un héros enfermé passe en dernier : ses alliés ont peut-être de quoi le libérer avant.
-            List<HeroUnit> order = k.AliveHeroes.Where(h => !h.Ended).OrderBy(h => h.Jailed > 0 ? 1 : 0).ThenBy(h => Priority(h.Class.Id)).ToList();
+            List<HeroUnit> order = k.Heroes.Where(h => h.Alive && !h.Ended).OrderBy(h => h.Jailed > 0 ? 1 : 0).ThenBy(h => Priority(h.Class.Id)).ToList();
             foreach (HeroUnit h in order)
             {
                 if (k.Over || k.Round != round) return;
@@ -237,12 +237,12 @@ namespace Deck.Rules.Arcana
             => s.Unit.Weak <= 0 ? 0 : !struck && attackLeft ? 26 : s.Unit.Weak > 1 ? 12 : 0;
 
         /// Le Hibou en Ombre : l'Armure ou le soin de la carte devient des dégâts.
-        private static double ShadowScore(ArcanaCombat k, HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int n)
+        private static double ShadowScore(ArcanaCombat k, HeroUnit h, CardInst c, Fx fx, int n)
         {
             double s = 0;
-            foreach (FoeUnit f in k.ShadowTargets(h, fx, tf))
+            foreach (FoeUnit f in k.ShadowTargets(h, fx))
             {
-                int per = k.PreviewHit(h, f, c, k.ShadowAmount(n));
+                int per = k.PreviewHit(h, f, c, k.ShadowAmount(n, ArcanaCombat.ShadowHitsAll(h, fx)));
                 s += Math.Min(per, f.Hp + f.Armor) + (per >= f.Hp + f.Armor ? 6 : 0);
             }
             return s;
@@ -296,7 +296,7 @@ namespace Deck.Rules.Arcana
         {
             ArcanaCard d = c.Def;
             Aim aim = k.AimOf(h, c);
-            FoeUnit tf = aim == Aim.Enemy ? k.Foe(target) : null;
+            FoeUnit tf = aim == Aim.Enemy ? k.Foe(target) : aim == Aim.None && ArcanaCombat.FallsOnDesignated(h, c) ? k.Designated(h) : null;
             HeroUnit th = aim == Aim.Ally || aim == Aim.Other ? k.Hero(target) : null;
             double s = 0;
             int x = d.CostX ? h.Energy : 0;
@@ -339,6 +339,7 @@ namespace Deck.Rules.Arcana
                                     case Scale.DiscardPile: amt += h.Discard.Count * fx.Per; break;
                                     case Scale.DoubleIfPrey: if (f.PreyOf == h.Id) amt *= 2; break;
                                 }
+                                if (h.Shadow) amt = k.ShadowAttack(amt);
                                 int per = k.PreviewHit(h, f, c, amt);
                                 int total = Math.Min(per * hits, f.Hp + f.Armor);
                                 s += total;
@@ -368,7 +369,7 @@ namespace Deck.Rules.Arcana
                         }
                     case Op.Armor:
                         {
-                            if (h.Shadow) { s += ShadowScore(k, h, c, fx, tf, n); break; }
+                            if (h.Shadow) { s += ShadowScore(k, h, c, fx, n); break; }
                             int amt = n + (fx.Scale == Scale.Slip ? h.Slip * fx.Per : fx.Scale == Scale.Kept ? c.Kept * fx.Per : fx.Scale == Scale.Counted ? counted * fx.Per : fx.Scale == Scale.Dime ? Math.Min(k.B.DimeScaleCap, k.Dime) * fx.Per : 0);
                             if (fx.Sel == Sel.Self) s += ArmorValue(k, h, amt);
                             else if (fx.Sel == Sel.AllHeroes) s += k.AliveHeroes.Sum(t => ArmorValue(k, t, amt));
@@ -376,7 +377,7 @@ namespace Deck.Rules.Arcana
                             if (fx.Scale == Scale.Kept && c.Kept < 1 && Incoming(k, h) <= h.Armor) s -= 3;
                             break;
                         }
-                    case Op.Heal: { if (h.Shadow) { s += ShadowScore(k, h, c, fx, tf, n); break; } HeroUnit t = th ?? h; s += t.Alive ? Math.Min(n, k.HealRoom(t)) * 1.4 : -5; break; }
+                    case Op.Heal: { if (h.Shadow) { s += ShadowScore(k, h, c, fx, n); break; } HeroUnit t = th ?? h; s += t.Alive ? Math.Min(n, k.HealRoom(t)) * 1.4 : -5; break; }
                     case Op.Draw: s += (fx.Scale == Scale.Counted ? counted : n) * 2.4 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count() : 1) - ((fx.Sel == Sel.Target && th != null && (th.Ended || !th.Alive)) ? 6 : 0); break;
                     case Op.Energy:
                         if (fx.Sel == Sel.Self) s += n * 3.2 + (h.Hand.Count <= 1 ? -6 : 0);
@@ -532,7 +533,7 @@ namespace Deck.Rules.Arcana
                             if (toShadow == h.Shadow) break;
                             int lack = Math.Max(0, Incoming(k, h) - h.Armor);
                             int soft = h.Hand.Count(q => q != c && q.Def.Effects.Any(e => e.Op == Op.Armor || e.Op == Op.Heal) && k.CostOf(h, q) <= h.Energy);
-                            if (toShadow) s += st == BotStyle.Traitre ? 3 : (h.Hp - lack > h.MaxHp * 0.45 ? 2 + soft * 3.5 : -6);
+                            if (toShadow) s += st == BotStyle.Traitre ? 3 : (h.Hp - lack > h.MaxHp * 0.45 ? 3 + soft * 5 : -6);
                             else s += h.ShadowPlays * k.B.DawnArmorPerCard * 1.6 + (h.Hp - lack < h.MaxHp * 0.4 ? 6 : 0) - (soft > 0 && h.ShadowPlays < 2 && h.Hp > h.MaxHp * 0.6 ? 4 : 0);
                             if (h.Has(PassiveKind.FormEnergy) && !h.FormSwitched) s += 5;
                             break;

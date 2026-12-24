@@ -49,42 +49,106 @@ namespace Deck.Rules.Arcana
 
         // ---------- Les deux formes du Hibou ----------
 
-        /// Ce que la carte demande de viser EN CE MOMENT. En Ombre, une carte d'Armure ou de soin devient une attaque : elle vise l'ange que le
-        /// joueur choisit, plus un héros (retour de Loïc du 22 décembre : « il doit se cibler lui-même et ça fait aléatoirement des dégâts sur
-        /// les anges »). Suit les changements de forme de la carte elle-même (Mèche Noire vise un ange, Aube vise un héros). Une carte qui a
-        /// encore besoin d'un allié pour autre chose (Prendre sur soi) garde sa visée : ses dégâts vont à l'ange le plus faible, et son texte le dit.
+        // Demande de Loïc du 24 décembre : « je trouve qu'il est trop faible quand il passe en forme d'ombre. Il faut qu'il fasse beaucoup plus de
+        // dommages, pas uniquement que ce soit les mêmes chiffres qui passent de armure à dommage. […] la contrepartie, c'est que ses coups sont
+        // aléatoires, mais que c'est marqué sur les monstres. » En Ombre : ses Attaques font le double, l'Armure et les soins de ses cartes
+        // deviennent le triple en dégâts (le double si toute la table était servie), et tout ce qui frappe UN ange tombe sur l'ange désigné,
+        // tiré au hasard d'avance et montré sur lui. Après chaque carte qui l'a frappé, l'Ombre en désigne un autre.
+
+        /// La forme du Hibou au moment où cet effet agira : la carte peut en changer elle-même avant (Mèche Noire, Clair-Obscur, Aube).
+        public static bool ShadowAt(HeroUnit h, CardInst c, int index)
+        {
+            bool shadow = h.Shadow;
+            for (int i = 0; i < index; i++) { Fx fx = c.Def.Effects[i]; if (fx.Op == Op.Form) shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; }
+            return shadow;
+        }
+
+        /// Cet effet frappe-t-il l'ange désigné ? Une Armure ou un soin changé en dégâts, ou les dégâts d'une carte qui vise un ange.
+        private static bool HitsDesignated(HeroUnit h, CardInst c, int index)
+        {
+            Fx fx = c.Def.Effects[index];
+            if (!ShadowAt(h, c, index)) return false;
+            if (fx.Op == Op.Armor || fx.Op == Op.Heal) return !ShadowHitsAll(h, fx);
+            return IsHit(fx) && fx.Sel == Sel.Target && c.Def.Aim == Aim.Enemy && !HitsAllFoes(h, c);
+        }
+
+        private static bool IsHit(Fx fx) => fx.Op == Op.Damage || fx.Op == Op.Drain;
+
+        /// La carte, jouée maintenant, frappera l'ange désigné par l'Ombre.
+        public static bool FallsOnDesignated(HeroUnit h, CardInst c)
+        {
+            for (int i = 0; i < c.Def.Effects.Count; i++) if (HitsDesignated(h, c, i)) return true;
+            return false;
+        }
+
+        /// L'ange que l'Ombre de ce héros a désigné ; null s'il n'y en a pas encore. Ne tire rien au sort : la vue s'en sert.
+        public FoeUnit Designated(HeroUnit h)
+        {
+            FoeUnit f = h.ShadowFoe >= 0 ? Foe(h.ShadowFoe) : null;
+            return f != null && f.Alive ? f : null;
+        }
+
+        /// L'Ombre désigne un ange au hasard (le même peut ressortir).
+        private void Designate(HeroUnit h)
+        {
+            List<FoeUnit> alive = AliveFoes.ToList();
+            h.ShadowFoe = alive.Count == 0 ? -1 : alive[alive.Count == 1 ? 0 : Rng.Next(alive.Count)].Id;
+        }
+
+        private FoeUnit DesignatedNow(HeroUnit h)
+        {
+            if (Designated(h) == null) Designate(h);
+            return Designated(h);
+        }
+
+        /// Début de tour : le Hibou a toujours un ange désigné, même en Lumière. Une carte qui passe en Ombre et frappe aussitôt
+        /// (Mèche Noire) peut ainsi montrer d'avance qui elle va toucher.
+        private void KeepDesignated()
+        {
+            foreach (HeroUnit h in Heroes)
+                if (h.Alive && (h.Shadow || h.Class?.Id == ArcanaContent.Hibou) && Designated(h) == null) Designate(h);
+        }
+
+        /// Ce que la carte demande de viser EN CE MOMENT. En Ombre, ses coups vont à l'ange désigné : il n'y a plus rien à viser, sauf si la
+        /// carte a encore besoin d'un allié pour autre chose (Prendre sur soi). Suit les changements de forme de la carte elle-même : Aube,
+        /// qui ramène en Lumière avant de protéger, vise toujours un héros.
         public Aim AimOf(HeroUnit h, CardInst c)
         {
             Aim aim = c.Def.Aim;
-            if (h == null || aim == Aim.Enemy) return aim;
-            bool shadow = h.Shadow, turned = false, one = false, ally = false;
-            foreach (Fx fx in c.Def.Effects)
+            if (h == null) return aim;
+            bool falls = false, turned = false, ally = false;
+            for (int i = 0; i < c.Def.Effects.Count; i++)
             {
-                if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
-                if (shadow && (fx.Op == Op.Armor || fx.Op == Op.Heal)) { turned = true; one |= !ShadowHitsAll(h, fx); continue; }
-                // Une pioche destinée à l'allié revient au Hibou, une morsure va à l'ange visé : elles n'ont pas besoin d'un héros
-                ally |= fx.Sel == Sel.Target && fx.Op != Op.Draw && fx.Op != Op.DogBite;
+                Fx fx = c.Def.Effects[i];
+                if (HitsDesignated(h, c, i) && IsHit(fx)) { falls = true; continue; }
+                if ((fx.Op == Op.Armor || fx.Op == Op.Heal) && ShadowAt(h, c, i)) { turned = true; continue; }
+                // Une pioche destinée à l'allié revient au Hibou, une morsure va à l'ange : elles n'ont pas besoin d'un héros
+                ally |= fx.Sel == Sel.Target && fx.Op != Op.Draw && fx.Op != Op.DogBite && fx.Op != Op.Form;
             }
-            if (!turned || (aim != Aim.None && ally)) return aim;
-            return one ? Aim.Enemy : Aim.None;
+            if (aim == Aim.Enemy) return falls ? Aim.None : aim;
+            return !turned || (aim != Aim.None && ally) ? aim : Aim.None;
         }
 
         public static bool ShadowHitsAll(HeroUnit h, Fx fx) => fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe);
 
-        /// En Ombre, ce que la carte aurait donné en Armure ou en soin devient des dégâts (Balance.ShadowPercent).
-        /// Cible : l'ange visé par la carte, sinon l'ange le plus faible ; une carte qui sert toute la table frappe tous les anges.
-        public IEnumerable<FoeUnit> ShadowTargets(HeroUnit h, Fx fx, FoeUnit tf)
+        /// Qui reçoit l'Armure ou le soin changé en dégâts : l'ange désigné, ou tous les anges si la carte servait toute la table.
+        public IEnumerable<FoeUnit> ShadowTargets(HeroUnit h, Fx fx)
         {
             if (ShadowHitsAll(h, fx)) return AliveFoes.ToList();
-            FoeUnit f = tf != null && tf.Alive ? tf : WeakestFoe();
+            FoeUnit f = Designated(h);
             return f == null ? new FoeUnit[0] : new[] { f };
         }
 
-        public int ShadowAmount(int n) => n * B.ShadowPercent / 100;
+        /// Les dégâts d'une Armure ou d'un soin en Ombre. all : la carte frappe tous les anges.
+        public int ShadowAmount(int n, bool all = false) => n * (all ? B.ShadowAllPercent : B.ShadowPercent) / 100;
 
-        private void ShadowStrike(HeroUnit h, Fx fx, FoeUnit tf, int n)
+        /// Les dégâts d'une Attaque en Ombre.
+        public int ShadowAttack(int n) => n * B.ShadowAttackPercent / 100;
+
+        private void ShadowStrike(HeroUnit h, Fx fx, int n)
         {
-            foreach (FoeUnit f in ShadowTargets(h, fx, tf)) if (!Over) HitFoe(h, f, ShadowAmount(n), true, "ombre");
+            DesignatedNow(h);
+            foreach (FoeUnit f in ShadowTargets(h, fx)) if (!Over) HitFoe(h, f, ShadowAmount(n, ShadowHitsAll(h, fx)), true, "ombre");
         }
 
         private void SetForm(HeroUnit h, int mode)
@@ -95,8 +159,9 @@ namespace Deck.Rules.Arcana
             if (shadow)
             {
                 h.ShadowPlays = 0;
+                DesignatedNow(h);
                 Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: 1, vfx: "forme_ombre",
-                    text: h.Name + " passe en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts.");
+                    text: h.Name + " passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.");
             }
             else
             {
@@ -132,7 +197,8 @@ namespace Deck.Rules.Arcana
                     if (Over || !h.Alive) break;
                     if (q.Def.Kind == CardKind.Pouvoir || q.Def.Effects.Any(e => e.Op == Op.Revive || e.Op == Op.FreeKept || e.Op == Op.AgeKept)) continue;
                     Aim aim = AimOf(h, q);
-                    FoeUnit tf = aim == Aim.Enemy ? WeakestFoe() : null;
+                    bool falls = FallsOnDesignated(h, q);
+                    FoeUnit tf = aim == Aim.Enemy ? WeakestFoe() : falls && aim == Aim.None ? DesignatedNow(h) : null;
                     HeroUnit th = aim == Aim.Ally ? MostWounded()
                         : aim == Aim.Other ? AliveHeroes.Where(o => o != h).OrderBy(o => o.Hp * 100 / o.MaxHp).FirstOrDefault() : null;
                     if (aim == Aim.Other && th == null) continue;
@@ -140,6 +206,7 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.Buffed, actor: h.Id, target: h.Id, card: q.Def.Id, vfx: "buisson_ardent", text: "Le Buisson Ardent : " + q.Label + " agit depuis la main de " + h.Name + ".");
                     int counted = 0;
                     foreach (Fx fx in q.Def.Effects) { if (Over) break; Apply(h, q, fx, tf, th, null, 0, ref counted); }
+                    if (falls && !Over) Designate(h);
                 }
         }
 

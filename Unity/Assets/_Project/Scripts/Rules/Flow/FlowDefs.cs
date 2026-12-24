@@ -178,12 +178,16 @@ namespace Deck.Rules.Flow
         public bool Live;
         /// « Le Jugement » : une fois par étage de la grande carte (sauf l'étage du tribunal), la table désigne qui elle juge. Faux : jamais.
         public bool Judgement = true;
+        /// « La prison de Guantanamen » (Loïc, 24 décembre : « c'est un test, je ne sais pas si je vais le garder ») : une fois par partie au plus,
+        /// à la place d'un mystère de la grande carte (ArcanaGame.Prison.cs). Pour la retirer du jeu : enlever « Prison = true » de GrandMap().
+        public bool Prison;
         /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, sur la grande carte) : à la place des objectifs, de la Dîme,
         /// des Voix et du Conseil (ArcanaGame.Eyes.cs, Arcana/ArcanaEyes.cs). Faux : le possédé d'avant.
         public bool Eyes;
-        /// Avec les trois yeux, les quatre sabotages de la carte d'avant restent aussi (Loïc, 13 décembre au soir : « il y a toujours les 4 sabotages
-        /// du traître hein ? ») : Gâter, Lâcher un ange majeur, Fausser la Porte et Troubler la boule, chacun pour toute la partie, en plus de l'Œil
-        /// qui piège et de « Déplacer la Porte ». Leurs ids dans GridV.coups : ArcanaGame.SabEyesBase + 0 à 3. Faux : les yeux seuls.
+        /// Avec les trois yeux, les sabotages de la carte d'avant restent aussi (Loïc, 13 décembre au soir : « il y a toujours les 4 sabotages
+        /// du traître hein ? ») : Gâter, Lâcher un ange majeur et Troubler la boule, chacun pour toute la partie, en plus de l'Œil qui piège, de
+        /// « Déplacer la Porte » et de « Détourner la table ». Leurs ids dans GridV.coups : ArcanaGame.SabEyesBase + 0, 1 et 3. Le 2 (« Fausser la
+        /// Porte ») est parti le 24 décembre : il faisait bouger la Porte une deuxième fois dans l'étage. Faux : les yeux seuls.
         public bool EyesSabotages;
         /// Le doute : aucune vraie piste n'écarte jamais un certain loyal, tiré au sort pour chaque possédé. L'enquête finit donc à deux suspects,
         /// jamais sur un seul nom (bêta-testeurs, 21 décembre : « trop facile de trouver qui est le traître avec les indices »). ArcanaGame.Inquiry.cs.
@@ -202,7 +206,7 @@ namespace Deck.Rules.Flow
         /// remplacées par d'autres événements aléatoires très cool » : plus de Conclave (0), deux Curiosités par étage (ArcanaGame.Curios.cs).
         /// 19 décembre, 16 h 32 : « laisse une case conclave par étage, sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon, là plus
         /// de conclave, plus de moyen de changer le chef » : un Conclave et une Curiosité par étage ; l'achat ferme les Conclaves (CloseConclaves).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Live = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Live = true, Prison = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -250,11 +254,12 @@ namespace Deck.Rules.Flow
         public int baseCost = -1;   // en main : le coût écrit sur la carte ; -1 hors de la main
         public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (tampon REFUSÉ, Étiquette…), vide sinon
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
-        public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
+        public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 15 dégâts à l'ange désigné. »), à écrire en violet sous le texte ; vide sinon
         public string textBase = "";    // en main : le texte sans ce que la carte a gagné depuis qu'elle y est (tours en main, Forge, Armure…) ; vide si rien n'a changé. L'écran compare avec « text » : vert si le chiffre a monté, rouge s'il a baissé
         public List<AimedV> aimed = new List<AimedV>(); // en main : le texte pour chaque ange qui en change les chiffres (Entailles, Proie, règle de l'ange), à montrer pendant la visée
         public string shadowBase = "";  // pareil pour shadowFull (Hibou en Ombre)
-        public string shadowFull = "";  // main du Hibou en Ombre : le texte entier de la carte tel qu'elle agit (« 7 dégâts à un ange. » à la place de « Un héros gagne 7 Armure. »), à écrire à la place du texte ; vide sinon
+        public string shadowFull = "";  // main du Hibou en Ombre : le texte entier de la carte tel qu'elle agit (« 21 dégâts à l'ange désigné. » à la place de « Un héros gagne 7 Armure. »), à écrire à la place du texte ; vide sinon
+        public int fallsOn = -1;        // main du Hibou en Ombre : l'ange (id d'unité) sur qui cette carte tombera, tiré d'avance ; -1 : elle ne tombe pas sur l'ange désigné
         public int cost;
         public bool playable;
         public int aim;            // 0 aucune, 1 ennemi, 2 allié, 3 un autre héros
@@ -307,6 +312,7 @@ namespace Deck.Rules.Flow
         public List<FioleV> fioles = new List<FioleV>();   // fioles en poche (publiques), trois au plus ; hors combat c'est cette liste qui fait foi
         public int fioleSlots;                             // nombre de poches à fioles
         public string bag = "";    // le bagage qu'il a pris au départ (public une fois pris), vide sinon
+        public bool prison;        // La prison de Guantanamen : enfermé jusqu'à la clé ou à l'étage suivant (public)
         public bool lostArm;       // Le Bras droit : bras donné, aucune énergie un tour sur deux ; sa carte est déchirée à l'épaule (public)
         public int robotLimb = -1; // enlevé par l'ovni : le membre remplacé par un membre robot (0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite), -1 sinon. Public, jusqu'à la fin de la partie.
     }
@@ -419,6 +425,7 @@ namespace Deck.Rules.Flow
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool open;          // sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) : openHand est remplie pour toute la table
         public List<CardV> openHand = new List<CardV>();
+        public bool cell;          // La prison de Guantanamen : il joue depuis sa cellule ; ni les anges ni les alliés ne l'atteignent (public)
         public bool lostArm;       // Le Bras droit : aucune énergie aux tours pairs (public)
         public int robotLimb = -1; // enlevé par l'ovni : 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite ; -1 sinon (public)
         public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)
@@ -470,6 +477,7 @@ namespace Deck.Rules.Flow
         public string rule = "";
         public string ruleState = "";
         public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
+        public int shadowBy = -1;                     // héros dont l'Ombre désigne cet ange (id d'unité) : sa prochaine carte tombera sur lui ; -1 : aucun
         public string heroClass = "";                 // la Révélation en duel : cet ennemi est un héros (foeId « revele » ou « ombre_heros »), sa classe ; vide sinon
         public int heroPlayer = -1;                   // et le siège de ce joueur (-1 sinon)
         public string link = "";                      // le dessin du héros que sa règle désigne : coeur (son préféré), miroir (son modèle), regard, echo ; vide : personne
@@ -734,10 +742,15 @@ namespace Deck.Rules.Flow
         public string whisper = "";       // le Murmure : la bulle rouge (vide : rien à souffler)
         public int whisperEye = -1;       // l'œil soufflé (ArcanaRun.Eye*), -1 : un simple rappel
         public int whisperTarget = -1;    // en combat : l'id du héros ou de l'ange soufflé ; sur la carte : la direction (l'Œil qui piège) ; -1 sinon
-        // « Déplacer la Porte », une fois par possédé, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
-        // id = ArcanaGame.DoorMoveId (3), combat faux, used (déjà fait dans la partie), ready (possible maintenant), a = ArcanaGame.CoupDoor
+        // « Déplacer la Porte », une fois par étage, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
+        // id = ArcanaGame.DoorMoveId (3), combat faux, used (déjà fait à cet étage, par lui ou par le possédé d'avant), ready (possible maintenant), a = ArcanaGame.CoupDoor
         // (IntentKind.Coup, sans case à viser). Rempli seulement avec eyesOn.
         public EyeV doorMove = new EyeV { id = -1 };
+        // « Détourner la table », une fois par étage, sur la carte (whisperEye = ArcanaGame.DetourId quand le Murmure le souffle, whisperTarget
+        // = la direction). id = ArcanaGame.DetourId (4), a = ArcanaGame.CoupDetour (IntentKind.Coup, b = la direction). detourDir : la direction déjà
+        // choisie pour le prochain déplacement (-1 : aucune).
+        public EyeV detour = new EyeV { id = -1 };
+        public int detourDir = -1;
     }
 
     [Serializable]
@@ -989,7 +1002,8 @@ namespace Deck.Rules.Flow
         public int dimeMax;
         public bool eyesOn;               // les trois yeux de Melchisédech sont en jeu (pas de Dîme : dime et dimeMax restent à 0)
         public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, absents du combat final
-        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte, une fois par possédé (public, comme les yeux)
+        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte à cet étage (public, comme les yeux)
+        public bool detourLeft;           // les trois yeux : il peut encore détourner la table à cet étage (public ; reste vrai tant que le détour choisi n'a pas eu lieu)
         public bool possessed;            // toi, maintenant
         public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;

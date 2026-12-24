@@ -36,17 +36,20 @@ namespace Deck.Rules.Arcana
         public int EyesBurst, EyesRegained, EyesReopened;
         /// Le dernier œil perdu au démasquage, et le dernier rendu (un innocent condamné), pour les textes du verdict (-1 : aucun).
         public int LastBurst = -1, LastRegain = -1;
-        /// « Déplacer la Porte » (ArcanaGame.Eyes.cs) : une fois par possédé. Un nouveau possédé (pacte du Diable, démasquage)
-        /// le retrouve (NewHost).
+        /// « Déplacer la Porte » (ArcanaGame.Eyes.cs) : une seule fois par étage pour toute la table, même si Melchisédech change d'âme
+        /// (Loïc, 24 décembre : « c'est beaucoup trop que le traître puisse 2 fois par étage, et à chaque fois qu'il y a un nouveau traître,
+        /// déplacer la Porte »). Elle revient à l'étage suivant (EyesNewFloor), pas avec un nouveau possédé.
         public bool DoorMoveUsed;
+        /// « Détourner la table » (ArcanaGame.Eyes.cs) : une fois par étage, comme un œil ; un nouveau possédé le retrouve (NewHost).
+        public bool DetourUsed;
 
-        /// Melchisédech vient d'entrer dans une autre âme : elle reçoit tout ce que l'ancienne avait pu dépenser, les trois yeux ouverts et la
-        /// Porte à déplacer (les sabotages : ArcanaGame.SabSync ; la Révélation : ArcanaGame.RevealCan). Bêta-testeurs, 21 décembre : « le
+        /// Melchisédech vient d'entrer dans une autre âme : elle reçoit ce que l'ancienne avait pu dépenser, les trois yeux ouverts et la
+        /// table à détourner. Pas la Porte : une fois par étage, quel que soit le possédé (les sabotages : ArcanaGame.SabSync ; la Révélation : ArcanaGame.RevealCan). Bêta-testeurs, 21 décembre : « le
         /// deuxième traître a moins de fun comparé au premier, car il ne peut plus rien faire si le premier a tout utilisé ».
         private void NewHost()
         {
             for (int i = 0; i < EyeCount; i++) EyeUsed[i] = false;
-            DoorMoveUsed = false;
+            DetourUsed = false;
         }
 
         /// Cet œil peut s'ouvrir à cet étage (pas déjà ouvert).
@@ -62,10 +65,11 @@ namespace Deck.Rules.Arcana
             EyesOpened[eye]++;
         }
 
-        /// Un nouvel étage : les trois yeux se rouvrent.
+        /// Un nouvel étage : les trois yeux se rouvrent, la Porte peut de nouveau être déplacée, et la table détournée.
         public void EyesNewFloor()
         {
             for (int i = 0; i < EyeCount; i++) EyeUsed[i] = false;
+            DoorMoveUsed = false; DetourUsed = false;
         }
 
         /// Démasqué : Melchisédech perd un œil pour le combat final, au hasard parmi ceux qui lui restent. Rend lequel (-1 : il n'en avait plus).

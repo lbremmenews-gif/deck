@@ -224,7 +224,7 @@ namespace Deck.UI
                 case Page.Mode: DrawPanels(new[] { "PARTIE COURTE", "PARTIE COMPLÈTE" },
                     new[] { "Deux chapitres :\nL'Échelle, puis Salem.\nPour découvrir.", "Six chapitres, de\nL'Échelle jusqu'à Salem." },
                     new[] { 2, 6 }, new[] { true, true }); break;
-                case Page.Table: DrawPanels(new[] { "CRÉER UNE TABLE", "REJOINDRE UNE TABLE" },
+                case Page.Table: DrawPanels(new[] { "CRÉER", "REJOINDRE" },
                     new[] { "Tu ouvres une table\net tu donnes le code\naux autres.", "Tu tapes le code\nqu'on t'a donné." },
                     new[] { 0, 0 }, new[] { true, true }); DiscordReminder(); ResumeSlip(true); break;
                 case Page.Hero: DrawHero(); break;
@@ -370,21 +370,24 @@ namespace Deck.UI
         private void DrawPanels(string[] titles, string[] texts, int[] dots, bool[] on)
         {
             { Image lv = LightVeil.Add(_page, new Vector4(0.5f, 0.5f, 0.8f, 0.8f), 0.7f); if (lv != null) lv.transform.SetAsFirstSibling(); } // bougie sur les deux panneaux
-            float[] xs = { 540f, 1000f };
+            // 24 décembre : les deux feuilles un peu plus grandes (PanelScale), le dessin de « Jouer à plusieurs » sur un fond de couleur à rayons
+            float[] xs = { 690f, 1230f };
             for (int i = 0; i < 2; i++)
             {
                 RectTransform p = UiKit.Rect("Panneau " + titles[i], _page);
-                PlaceTL(p, xs[i], 222, 380, 620);
+                Place(p, xs[i], PanelY, 380, 620);
+                p.localScale = new Vector3(PanelScale, PanelScale, 1f);
                 Image im = Img(p, "panneau_mode", "Fond");
                 Local(im.rectTransform, 0, 0, 400, 640);
                 if (im.sprite == null) im.color = UiKit.Cream;
-                TextMeshProUGUI t = Txt(p, titles[i], 28, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                TextMeshProUGUI t = Txt(p, titles[i], 34, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
                 Local(t.rectTransform, 0, 58 - 310, 336, 44);
-                t.enableAutoSizing = true; t.fontSizeMin = 20f; t.fontSizeMax = 28f; // « REJOINDRE UNE TABLE » débordait du panneau
+                t.enableAutoSizing = true; t.fontSizeMin = 20f; t.fontSizeMax = dots[i] == 0 ? 34f : 28f;
                 RectTransform pic = UiKit.Rect("Image", p);
                 Local(pic, 0, 104 + 140 - 310, 300, 280);
                 Image frame = Img(pic, "panneau_mode_image", "Cadre");
                 Local(frame.rectTransform, 0, 0, 320, 300);
+                if (dots[i] == 0) TableRays(pic, i);
                 if (dots[i] > 0) Ladder(pic, dots[i]);
                 else if (!TablePicture(pic, i))
                 {
@@ -399,7 +402,7 @@ namespace Deck.UI
                 Image rule = Img(p, "notes_trait", "Filet");
                 if (rule.sprite != null) { rule.color = new Color(1f, 1f, 1f, 0.55f); Local(rule.rectTransform, 0, 108, 220, 8); } else rule.enabled = false;
                 if (!on[i]) { foreach (Graphic g in p.GetComponentsInChildren<Graphic>()) g.color *= new Color(1, 1, 1, 0.45f); }
-                _panels.Add((p, im, xs[i] + 190f, 222f + 310f));
+                _panels.Add((p, im, xs[i], PanelY));
             }
             BackTab();
         }
@@ -544,6 +547,7 @@ namespace Deck.UI
         private void TickHeroInk()
         {
             // le médaillon du don de naissance tourne très lentement, comme un soleil (polir, 21 décembre : moins austère)
+            TickHeroBackdrop(Time.unscaledDeltaTime);
             if (_ficheMedal != null) _ficheMedal.localEulerAngles = new Vector3(0, 0, -Time.time * 7f);
             if (_ficheInk == null) return;
             float e = Mathf.Clamp01((Time.time - _cardIn) / 0.3f);
@@ -601,6 +605,7 @@ namespace Deck.UI
             // une flaque de lumière chaude sur la table, sous la fiche et la carte (LightVeil : ombre sépia des bords, bougie qui tremble)
             Image veil = LightVeil.Add(_page, new Vector4(0.5f, 0.52f, 0.78f, 0.85f), 0.8f);
             if (veil != null) veil.transform.SetAsFirstSibling();
+            HeroBackdrop(cls, locked); // l'aplat et les rayons à sa couleur, sous la lumière (TitleMenu.HeroColor.cs)
             float FX = atTable ? 466f : 176f, FY = 100f, FW = atTable ? 700f : 940f, FH = 680f;
             _ficheDx = FX - 176f; _ficheDw = 940f - FW;
             Image fiche = Img(_page, atTable ? "fiche_table" : "fiche_heros", "Fiche");
@@ -649,13 +654,13 @@ namespace Deck.UI
             for (; size >= 16f; size -= 1f)
             {
                 total = 0f;
-                foreach (TextMeshProUGUI st in lines) { st.fontSize = size; total += st.GetPreferredValues(st.text, textW, 0f).y + 8f; }
+                foreach (TextMeshProUGUI st in lines) { st.fontSize = size; total += st.Measure(st.text, textW, 0f).y + 8f; }
                 if (total <= room) break;
             }
             float yy = top;
             foreach (TextMeshProUGUI st in lines)
             {
-                float hgt = st.GetPreferredValues(st.text, textW, 0f).y;
+                float hgt = st.Measure(st.text, textW, 0f).y;
                 PlaceTL(st.rectTransform, L + 30, yy, textW, hgt + 4f);
                 Image dot = Img(ink, "notes_puce", "Puce");
                 if (dot.sprite != null) Place(dot.rectTransform, L + 9, yy + size * 0.68f, 16, 16); else { dot.color = UiKit.Red; Place(dot.rectTransform, L + 9, yy + size * 0.68f, 8, 8); }
@@ -728,117 +733,18 @@ namespace Deck.UI
             Clickable(_okTab, Validate);
             TextMeshProUGUI ready = Txt(_page, "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
             Place(ready.rectTransform, 1846, 876, 120, 30);
-            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Red, false);
-            Place(warn.rectTransform, 904, 1052, 1100, 30);
+            // sur une étiquette de papier : écrit à même le fond de couleur, il se perdait
+            Image strip = Img(_page, null, "Étiquette"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);
+            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Hex(0xa8321f), false);
+            Place(warn.rectTransform, 700, 1040, 1100, 30);
+            Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.Measure(warn.text).x + 48f), 42);
         }
 
         private void DrawSettings()
         {
-            // la même feuille que les notes de mise à jour (Sheet, TitleMenu.Notes.cs) ; refaite le 20 décembre (Loïc : « des plus beaux menus,
-            // de la qualité de vie ») : une ligne par réglage, le nom à gauche, ses choix à droite, un filet entre les lignes
-            RectTransform panel = Sheet("Réglages", "feuille_avis", 960f, 540f, 900f, 780f);
-            TextMeshProUGUI title = Txt(panel, "RÉGLAGES", 36, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-            Local(title.rectTransform, 0, -326, 600, 50);
-            Image rule = Img(panel, "notes_filet", "Filet");
-            if (rule.sprite != null) Local(rule.rectTransform, 0, -280, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -280, 760, 3); }
-            float y0 = -224f, step = 56f; // 9 lignes au-dessus de RETOUR (24 décembre : feuille de 780 pour EFFETS D'IMAGE)
-            int row = 0;
-            float RowY() => y0 + step * row;
-            void Label(string name, string hint)
-            {
-                float y = RowY();
-                TextMeshProUGUI l = Txt(panel, name, 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-                Local(l.rectTransform, -215, y - (hint != null ? 9 : 0), 330, 30);
-                if (hint != null)
-                {
-                    TextMeshProUGUI h = Txt(panel, hint, 15, Color.Lerp(UiKit.Muted, UiKit.Ink, 0.45f), false, TextAlignmentOptions.MidlineLeft); // revue 45 : gris trop pâle
-                    h.fontStyle = FontStyles.Italic;
-                    Local(h.rectTransform, -215, y + 14, 330, 20);
-                }
-                if (row > 0)
-                {
-                    Image sep = Img(panel, "notes_trait", "Trait");
-                    if (sep.sprite == null) sep.color = UiKit.Ink;
-                    sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.35f);
-                    Local(sep.rectTransform, 0, y - step * 0.5f, 760, sep.sprite != null ? 6 : 1);
-                }
-            }
-            void Choices(string[] names, int lit, Action<int> pick, params float[] widths)
-            {
-                float y = RowY(), x = -30f;
-                for (int i = 0; i < names.Length; i++)
-                {
-                    int k = i;
-                    float w = widths.Length > i ? widths[i] : 120f;
-                    Image b = Img(panel, i == lit ? "onglet_jaune" : "onglet_creme", names[i]);
-                    Local(b.rectTransform, x + w * 0.5f, y, w, 46);
-                    x += w + 10f;
-                    TextMeshProUGUI bt = Txt(b.transform, names[i], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = Vector4.zero; // revue 35 : la marge (0, 0, 6, 6) poussait les mots 3 px à gauche et 3 px en haut
-                    Clickable(b, () => { pick(k); Sfx.Play("clic"); Show(Page.Settings); });
-                }
-            }
-
-            // musique et bruitages (l'ambiance suit les bruitages) : dix crans, cernés d'encre ; plus de curseur VOIX (« zap les voix »)
-            string[] names = { "MUSIQUE", "BRUITAGES" };
-            int[] whichOf = { 0, 2 };
-            for (int i = 0; i < 2; i++, row++)
-            {
-                int which = whichOf[i];
-                Label(names[i], null);
-                float v = SoundSettings.Get(which), y = RowY();
-                int on = Mathf.RoundToInt(v * 10f);
-                for (int st = 1; st <= 10; st++)
-                {
-                    int stepN = st;
-                    Image cell = Img(panel, null, "Cran " + st);
-                    cell.color = st <= on ? UiKit.Red : new Color(0.86f, 0.82f, 0.72f);
-                    UiKit.InkOutline(cell.gameObject, 1.5f);
-                    float hgt = 16f + st * 2.2f;   // des crans qui montent, comme un vrai bouton de volume
-                    Local(cell.rectTransform, -6 + st * 30, y + (38f - hgt) * 0.5f - 4f, 22, hgt);
-                    Clickable(cell, () => { SoundSettings.Set(which, stepN / 10f); if (which == 2) Sfx.Play("clic"); Show(Page.Settings); });
-                }
-                TextMeshProUGUI pc = Txt(panel, on * 10 + " %", 15, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
-                Local(pc.rectTransform, 362, y, 80, 30);
-            }
-            Label("LE LECTEUR", "le narrateur, écrit en haut");
-            Choices(new[] { "JAMAIS", "PARFOIS", "SOUVENT" }, SoundSettings.ReaderFrequency, k => SoundSettings.ReaderFrequency = k);
-            row++;
-            // Salem guide le premier joueur : oui, non, tout redire (le même réglage que dans le menu Échap)
-            Label("CONSEILS DE SALEM", "les bulles du chat");
-            Choices(new[] { "OUI", "NON", "TOUT REDIRE" }, SalemGuide.Wanted ? 0 : 1, k => { if (k == 0) SalemGuide.Wanted = true; else if (k == 1) SalemGuide.Wanted = false; else SalemGuide.Restart(); }, 110f, 110f, 170f);
-            row++;
-            Label("CLAVIER EN COMBAT", "1 à 0 : une carte · E : fin du tour");
-            Choices(new[] { "OUI", "NON" }, CombatScreen.KeysOn ? 0 : 1, k => CombatScreen.KeysOn = k == 0);
-            row++;
-            bool full = Screen.fullScreenMode != FullScreenMode.Windowed;
-            Label("AFFICHAGE", "aussi Alt + Entrée");
-            Choices(new[] { "PLEIN ÉCRAN", "FENÊTRE" }, full ? 0 : 1, k =>
-            {
-                if (k == 0) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
-                else Screen.SetResolution(Mathf.RoundToInt(Display.main.systemWidth * 0.75f), Mathf.RoundToInt(Display.main.systemHeight * 0.75f), FullScreenMode.Windowed);
-            }, 160f, 140f);
-            row++;
-            // confort (21 décembre) : l'horloge du combat avance plus vite (Juice.AnimSpeed) ; les règles et les tours ne changent pas
-            Label("VITESSE DES ANIMATIONS", "en combat");
-            Choices(new[] { "NORMALE", "RAPIDE", "TRÈS RAPIDE" }, Juice.AnimSpeedLevel, k => Juice.AnimSpeedLevel = k, 132f, 104f, 154f); // revue PC 34 : NORMALE collé au bord à 120
-            row++;
-            Label("SECOUSSES", "l'écran tremble aux gros coups");
-            Choices(new[] { "OUI", "NON" }, Juice.ShakeOn ? 0 : 1, k => Juice.ShakeOn = k == 0);
-            row++;
-            // les effets sur l'image entière (24 décembre, ImageFx.cs) : on les voit changer aussitôt derrière la feuille
-            Label("EFFETS D'IMAGE", "lueurs, couleurs, grain du papier");
-            Choices(new[] { "PLEINS", "LÉGERS", "SANS" }, 2 - ImageFx.Level, k => ImageFx.Level = 2 - k);
-            row++;
-
-            // RETOUR et CRÉDITS côte à côte (21 décembre : crédits et licences avant Steam, TitleMenu.Credits.cs)
-            Image ret = Img(panel, "bouton_creme", "Retour");
-            Local(ret.rectTransform, -150, 330, 260, 66);
-            TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
-            Clickable(ret, Back);
-            Image cred = Img(panel, "bouton_creme", "Crédits");
-            Local(cred.rectTransform, 150, 330, 260, 66);
-            TextMeshProUGUI ct = Txt(cred.transform, "CRÉDITS", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(ct.rectTransform); ct.margin = new Vector4(10, 0, 16, 10);
-            Clickable(cred, () => { Sfx.Play("clic"); Show(Page.Credits); });
+            // trois pages de trois réglages, la même feuille que pendant la partie (SettingsDesk.cs, 24 décembre)
+            RectTransform panel = Sheet("Réglages", null, 960f, 540f, SettingsDesk.SdW, SettingsDesk.SdH);
+            SettingsDesk.Draw(panel, _art, () => Show(Page.Settings), Back, () => { Sfx.Play("clic"); Show(Page.Credits); });
         }
 
         // ------------------------------------------------------------------ actions
@@ -1064,7 +970,7 @@ namespace Deck.UI
                 case Page.Table:
                 {
                     int hover = -1;
-                    for (int i = 0; i < _panels.Count; i++) if (Mathf.Abs(m.x - _panels[i].x) < 190f && Mathf.Abs(m.y - _panels[i].y) < 310f) hover = i;
+                    for (int i = 0; i < _panels.Count; i++) if (Mathf.Abs(m.x - _panels[i].x) < 190f * PanelScale && Mathf.Abs(m.y - _panels[i].y) < 310f * PanelScale) hover = i;
                     if (hover >= 0) GameCursor.Over();
                     if (hover != _hoverPanel)
                     {
@@ -1248,7 +1154,15 @@ namespace Deck.UI
             _simPointer = new Vector2(-999, -999);
             Show(Page.Settings);
             yield return new WaitForSecondsRealtime(0.6f);
-            yield return Shot(Path.Combine(dir, "unity_reglages.png"));
+            for (int k = 0; k < SettingsDesk.PageCount; k++)
+            {
+                SettingsDesk.Page = k; Show(Page.Settings);
+                yield return new WaitForSecondsRealtime(0.6f);
+                bool ok = SettingsDesk.DebugMissing == "" && !SettingsDesk.DebugOverflow;
+                Debug.Log("[TITRE] réglages, page " + (k + 1) + " : images manquantes «" + SettingsDesk.DebugMissing + " », débordement " + SettingsDesk.DebugOverflow + (ok ? "" : " (ÉCHEC)"));
+                yield return Shot(Path.Combine(dir, k == 0 ? "unity_reglages.png" : "unity_reglages_" + (k + 1) + ".png"));
+            }
+            SettingsDesk.Page = 0;
             Show(Page.Title);
             yield return new WaitForSecondsRealtime(0.4f);
             if (!SalemGuide.TestOff)
@@ -1283,6 +1197,15 @@ namespace Deck.UI
             yield return Shot(Path.Combine(dir, "unity_comment_jouer.png"));
             if (_collection != null)
             {
+                // « Comment jouer » (24 décembre) : une page illustrée à la fois ; chacune a ses images, et ses lignes tiennent
+                for (int k = 0; k < _collection.DebugHowToCount; k++)
+                {
+                    _collection.HowToGo(k);
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    bool pageOk = _collection.DebugHowToPage == k && _collection.DebugHowToMissing == "" && !_collection.DebugHowToOverflow;
+                    Debug.Log("[TITRE] comment jouer, page " + (k + 1) + " : images manquantes «" + _collection.DebugHowToMissing + " », débordement " + _collection.DebugHowToOverflow + (pageOk ? "" : " (ÉCHEC)"));
+                    yield return Shot(Path.Combine(dir, "unity_comment_jouer_" + (k + 1) + ".png"));
+                }
                 _collection.ShowCollectionTab(3);
                 yield return new WaitForSecondsRealtime(0.8f);
                 Debug.Log("[TITRE] Hibou : " + _collection.DebugCollectionCards + " cartes");
@@ -1298,6 +1221,12 @@ namespace Deck.UI
                 yield return Shot(Path.Combine(dir, "unity_collection_anges.png"));
                 yield return new WaitForSecondsRealtime(1.0f);
                 yield return Shot(Path.Combine(dir, "unity_collection_anges_fin.png"));
+                // rangés par lieu (24 décembre) : le Jardin et la Mer de Verre, puis tout en bas
+                Debug.Log("[TITRE] bestiaire : bandeaux manquants «" + _collection.DebugBestiaryMissing + " »" + (_collection.DebugBestiaryMissing == "" ? "" : " (ÉCHEC)"));
+                _collection.DebugCollectionWheel(1800f); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges_milieu.png"));
+                _collection.DebugCollectionWheel(100000f); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges_bas.png"));
                 foreach (int tab in new[] { 1, 2, 4, 5, 6, 7, 8, 10, 11, 12 })
                 {
                     _collection.ShowCollectionTab(tab);
@@ -1305,8 +1234,25 @@ namespace Deck.UI
                     Debug.Log("[TITRE] onglet " + tab + " : " + _collection.DebugCollectionCards + " éléments");
                     // l'en-tête de chaque héros (son pouvoir de départ y est écrit, comme au choix des héros)
                     if (tab == 1 || tab == 2 || tab == 11 || tab == 12) yield return Shot(Path.Combine(dir, "unity_collection_heros_" + tab + ".png"));
-                    if (tab == 7) yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
-                    if (tab == 10) yield return Shot(Path.Combine(dir, "unity_collection_lexique.png"));
+                    if (tab == 7)
+                    {
+                        // sur leurs étagères (24 décembre) ; tout en bas, la relique sous son drap et la niche du trophée
+                        yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
+                        _collection.DebugCollectionWheel(100000f); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot(Path.Combine(dir, "unity_collection_reliques_bas.png"));
+                    }
+                    if (tab == 5) yield return Shot(Path.Combine(dir, "unity_collection_pour_tous.png"));
+                    if (tab == 8) yield return Shot(Path.Combine(dir, "unity_collection_fioles.png"));
+                    // le Lexique en imagier (24 décembre) : un chapitre à la fois, chaque mot a sa vignette et sa phrase tient
+                    if (tab == 10)
+                        for (int k = 0; k < _collection.DebugLexiconCount; k++)
+                        {
+                            _collection.HowToGo(k);
+                            yield return new WaitForSecondsRealtime(1.0f);
+                            bool wordsOk = _collection.DebugHowToPage == k && _collection.DebugHowToMissing == "" && !_collection.DebugHowToOverflow && _collection.DebugLexiconUnsorted == "";
+                            Debug.Log("[TITRE] lexique, page " + (k + 1) + " : images manquantes «" + _collection.DebugHowToMissing + " », mots sans chapitre «" + _collection.DebugLexiconUnsorted + " », débordement " + _collection.DebugHowToOverflow + (wordsOk ? "" : " (ÉCHEC)"));
+                            yield return Shot(Path.Combine(dir, k == 0 ? "unity_collection_lexique.png" : "unity_collection_lexique_" + (k + 1) + ".png"));
+                        }
                     if (tab == 6) yield return Shot(Path.Combine(dir, "unity_collection_melchisedech.png"));
                     if (tab == 4)
                     {

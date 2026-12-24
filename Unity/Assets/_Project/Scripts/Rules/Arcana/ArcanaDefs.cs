@@ -588,8 +588,12 @@ namespace Deck.Rules.Arcana
         public int FioleDropMax = 70;
         public int FiolePrice = 25;
         public int LoucheFioleWeight = 4;
-        /// Le Hibou en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts, à ce pourcentage.
-        public int ShadowPercent = 150;
+        /// Le Hibou en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts, à ce pourcentage (ShadowAllPercent quand la carte
+        /// servait toute la table et frappe tous les anges), et ses Attaques font ShadowAttackPercent. 150, sans rien pour les Attaques, jusqu'au
+        /// 24 décembre : Loïc le trouvait « trop faible quand il passe en forme d'ombre ». En échange, ses coups vont à l'ange désigné.
+        public int ShadowPercent = 300;
+        public int ShadowAllPercent = 200;
+        public int ShadowAttackPercent = 200;
         /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.
         public int DawnArmorPerCard = 2;
         /// PV de tous les anges, en %. 117 avant la refonte des cartes du 10 décembre ; 112 avec l'Éveil à 1/3 des pas (GrandMapRules,

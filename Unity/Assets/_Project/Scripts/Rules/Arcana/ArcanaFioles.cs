@@ -117,7 +117,7 @@ namespace Deck.Rules.Arcana
                 case Aim.Ally:
                     {
                         HeroUnit t = Hero(targetId);
-                        return t != null && (t.Alive || f.Effects.Any(e => e.Op == Op.Revive)) && !(t.Sealed && t != h);
+                        return t != null && !t.Cell && (t.Alive || f.Effects.Any(e => e.Op == Op.Revive)) && !(t.Sealed && t != h);
                     }
                 default: return true;
             }
@@ -260,7 +260,7 @@ namespace Deck.Rules.Arcana
         {
             Balance b = Catalog.Balance;
             for (int i = 0; i < Party.Count; i++)
-                Party[i].Fioles = k.Heroes[i].Fioles.Select(f => f.Id).ToList();
+                if (!k.Heroes[i].Cell) Party[i].Fioles = k.Heroes[i].Fioles.Select(f => f.Id).ToList();
             if (b.FioleSlots <= 0) return;
             for (int i = 0; i < Party.Count; i++)
             {

@@ -60,7 +60,7 @@ namespace Deck.UI
             Image band = Img(parent, "__aucun", "Consigne"); band.sprite = null; band.color = UiKit.Hex(0xd23b24);
             Place(band.rectTransform, cx, cy, w - 6f, h - 6f);
             TextMeshProUGUI t = Txt(parent, words, size, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
-            float tw = Mathf.Min(t.GetPreferredValues(words, 2000f, h).x + 6f, w - h - 40f), side = h - 10f;
+            float tw = Mathf.Min(t.Measure(words, 2000f, h).x + 6f, w - h - 40f), side = h - 10f;
             t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = size;
             Place(t.rectTransform, cx + side * 0.5f + 5f, cy, tw, h - 8f);
             Image disc = Img(parent, "pastille_nombre", "Rond"); disc.color = UiKit.Cream;

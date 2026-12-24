@@ -43,7 +43,7 @@ namespace Deck.UI
             if (_popup == null) return;
             TextMeshProUGUI lab = Txt(_popup, "Ranger :", 19, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
             lab.fontStyle = FontStyles.Italic;
-            Place(lab.rectTransform, 1426, 186, 140, 40);
+            Place(lab.rectTransform, 1426, 196, 140, 40);
             float[] widths = { 116f, 86f, 80f };
             float x = 1506f;
             for (int i = 0; i < 3; i++)
@@ -52,7 +52,7 @@ namespace Deck.UI
                 bool on = i == DeckSortMode;
                 Image b = Img(_popup, on ? "onglet_jaune" : "onglet_creme", "Tri " + DeckSortNames[i]);
                 if (b.sprite == null) b.color = on ? UiKit.Ochre : UiKit.Cream;
-                Place(b.rectTransform, x + widths[i] * 0.5f, 186, widths[i], 40);
+                Place(b.rectTransform, x + widths[i] * 0.5f, 196, widths[i], 40);
                 x += widths[i] + 8f;
                 TextMeshProUGUI t = Txt(b.transform, DeckSortNames[i], 14, UiKit.Ink, true);
                 UiKit.Stretch(t.rectTransform); t.margin = Vector4.zero;

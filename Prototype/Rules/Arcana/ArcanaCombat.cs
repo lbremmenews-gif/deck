@@ -54,7 +54,7 @@ namespace Deck.Rules.Arcana
             var h = new HeroUnit
             {
                 Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = l.MaxHp > 0 ? l.MaxHp : cls.MaxHp,
-                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm, Belly = l.Belly, DejaVu = l.DejaVu
+                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm, Belly = l.Belly, DejaVu = l.DejaVu, Cell = l.InPrison
             };
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.StartHp = h.Hp;
@@ -122,7 +122,8 @@ namespace Deck.Rules.Arcana
 
         public HeroUnit Hero(int id) => id >= 0 && id < Heroes.Count ? Heroes[id] : null;
         public FoeUnit Foe(int id) => Foes.FirstOrDefault(f => f.Id == id);
-        public IEnumerable<HeroUnit> AliveHeroes => Heroes.Where(h => h.Alive);
+        /// Les héros debout, face aux anges. Celui qui est en prison (HeroUnit.Cell) n'en est pas : rien ne le touche, et il ne compte pas pour tenir le combat.
+        public IEnumerable<HeroUnit> AliveHeroes => Heroes.Where(h => h.Alive && !h.Cell);
         public IEnumerable<FoeUnit> AliveFoes => Foes.Where(f => f.Alive);
 
         public List<ArcanaEvent> Drain()
@@ -155,6 +156,7 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.RoundStarted, amount: Round, text: "Tour " + Round);
             foreach (FoeUnit f in AliveFoes) { f.ExposedBy = -1; f.RelayBy = -1; f.HitBy.Clear(); f.Sap = 0; }
             PlayedThisRound.Clear();
+            KeepDesignated();
             if (B.ImpatienceRound > 0 && Round >= B.ImpatienceRound) Impatience();
             SetIntents();
             foreach (HeroUnit h in Heroes)
@@ -356,7 +358,7 @@ namespace Deck.Rules.Arcana
             if (B.Assault && StandingSuits.Count() > 1)
                 foreach (int id in AliveFoes.Select(AssaultMissing).Where(m => m.Count == 1).Select(m => m[0]).Distinct().ToList())
                     Hero(id).AssaultHeldUp++;
-            foreach (HeroUnit h in AliveHeroes.ToList())
+            foreach (HeroUnit h in Heroes.Where(x => x.Alive).ToList())
             {
                 int aur = h.Power(PassiveKind.EndTurnArmorPerHandCard);
                 if (aur > 0 && h.Hand.Count > 0) GainArmor(h, aur * h.Hand.Count, false);
@@ -505,8 +507,8 @@ namespace Deck.Rules.Arcana
             switch (aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
-                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
-                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && (Revives(c) ? !t.Alive : t.Alive) && !t.Sealed; }
+                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && !t.Cell && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
+                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && !t.Cell && (Revives(c) ? !t.Alive : t.Alive) && !t.Sealed; }
                 default: return true;
             }
         }
@@ -546,12 +548,13 @@ namespace Deck.Rules.Arcana
         {
             ArcanaCard d = c.Def;
             Aim aim = AimOf(h, c);
-            FoeUnit tf = aim == Aim.Enemy ? Foe(targetId) : null;
+            bool falls = FallsOnDesignated(h, c);   // le Hibou en Ombre : ses coups vont à l'ange désigné
+            FoeUnit tf = aim == Aim.Enemy ? Foe(targetId) : falls && aim == Aim.None ? DesignatedNow(h) : null;
             HeroUnit th = aim == Aim.Ally || aim == Aim.Other ? Hero(targetId) : null;
             if (aim == Aim.Enemy && (IsBrouillon(c) || tf == null || !tf.Alive))
             {
                 List<FoeUnit> alive = AliveFoes.ToList();
-                tf = d.Aim != Aim.Enemy ? WeakestFoe() : alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
+                tf = alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
             }
             h.CardsPlayed++;
             if (d.Effects.Any(q => q.Scale == Scale.AlliesEnded)) foreach (HeroUnit o in Heroes) if (o != h) o.EndedByChoice = false;   // comptés : ils ne reprennent plus leur tour
@@ -635,6 +638,7 @@ namespace Deck.Rules.Arcana
                 c.Uses++;
                 if (c.Uses >= d.BreakIn) { c.Up = true; Emit(AEvent.Buffed, actor: h.Id, target: h.Id, card: d.Id, vfx: "rodage", text: d.Name + " est rodée : elle est améliorée pour le reste de la partie."); }
             }
+            if (falls && !Over) Designate(h);
             if (d.Kind == CardKind.Attaque) { h.AttacksPlayed++; h.AttackedThisTurn = true; if (!Over) PackFollows(h, tf); }
             c.FreeTurn = false;
 
@@ -741,6 +745,7 @@ namespace Deck.Rules.Arcana
             if (fx.IfFirst && !PlaysFirst(h)) return;
             if (fx.IfShadow && !h.Shadow) return;
             int n = Value(c, fx) + ScaleOf(h, c, fx, tf, counted);
+            if (h.Shadow && !_fiole && IsHit(fx)) n = ShadowAttack(n);
             int hits = fx.X ? x : fx.Hits;
             bool sword = c.Def.Id == "epee";
             bool aoe = (c.Def.Id == "babiole" && h.Has(PassiveKind.BabioleAoe)) || (sword && h.Has(PassiveKind.SwordAoe));
@@ -769,11 +774,11 @@ namespace Deck.Rules.Arcana
                         foreach (FoeUnit f in FoesFor(fx.Sel, tf)) AddMark(h, f, fx.Suit, n);
                     break;
                 case Op.Armor:
-                    if (h.Shadow && !_fiole) { ShadowStrike(h, fx, tf, n); break; }
+                    if (h.Shadow && !_fiole) { ShadowStrike(h, fx, n); break; }
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) { GainArmor(t, n, t == h && !_fiole); Cover(h, t, n); }
                     break;
                 case Op.Heal:
-                    if (h.Shadow && !_fiole) { ShadowStrike(h, fx, tf, n); break; }
+                    if (h.Shadow && !_fiole) { ShadowStrike(h, fx, n); break; }
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) { Heal(t, n); Cover(h, t, n); }
                     break;
                 case Op.Draw:
@@ -1264,6 +1269,7 @@ namespace Deck.Rules.Arcana
             for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
             PreyDown(f);
+            foreach (HeroUnit o in Heroes) if (o.ShadowFoe == f.Id) Designate(o);   // l'Ombre du Hibou en désigne un autre
             // Le Couteau Planté revient dans la main de son lanceur.
             if (f.KnifeBy >= 0 && f.KnifeCard != null)
             {

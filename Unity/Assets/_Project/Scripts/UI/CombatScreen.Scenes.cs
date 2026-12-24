@@ -214,7 +214,7 @@ namespace Deck.UI
             return c;
         }
 
-        /// <summary>Le héros d'une réponse qui désigne un joueur (le fardeau du Péage, le bras, la couronne).</summary>
+        /// <summary>Le héros d'une réponse qui désigne un joueur (le bras, la couronne).</summary>
         private Dictionary<int, string> _sceneHero;
         /// <summary>Ce qui attend le joueur désigné : écrit une seule fois, au-dessus des cartes des héros.</summary>
         private string _sceneGroupTitle = "", _sceneGroupText = "";
@@ -237,7 +237,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(s)) return 0;
             t.enableAutoSizing = false; t.fontSize = size;
-            float one = Mathf.Max(1f, t.GetPreferredValues("Ag", 4000f, 0f).y), all = t.GetPreferredValues(s, w, 0f).y;
+            float one = Mathf.Max(1f, t.Measure("Ag", 4000f, 0f).y), all = t.Measure(s, w, 0f).y;
             t.enableAutoSizing = true;
             return Mathf.Max(1, Mathf.RoundToInt(all / one));
         }

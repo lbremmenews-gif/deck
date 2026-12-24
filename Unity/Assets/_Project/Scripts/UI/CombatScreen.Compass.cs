@@ -154,7 +154,7 @@ namespace Deck.UI
                     // la légende fait 200 px au plus : les sceaux se rangent juste après elle (quatre sceaux tiennent avant le bord de la page)
                     note.rectTransform.sizeDelta = new Vector2(200f, 28f);
                     PlaceTL(note.rectTransform, cx + w * 0.5f + 12f, cy - sy * 8f - 14f, 200f, 28f);
-                    float sx0 = cx + w * 0.5f + 12f + Mathf.Min(200f, note.GetPreferredValues(cap).x) + 12f;
+                    float sx0 = cx + w * 0.5f + 12f + Mathf.Min(200f, note.Measure(cap).x) + 12f;
                     for (int j = 0; j < who.Count; j++) GridSeal(who[j], sx0 + seal * 0.5f + j * (seal + gap), cy - sy * 8f, seal);
                 }
                 else if (d == 1) PlaceTL(note.rectTransform, cx - w * 0.5f + 4f, cy + h * 0.5f + 4f, 300f, 26f);

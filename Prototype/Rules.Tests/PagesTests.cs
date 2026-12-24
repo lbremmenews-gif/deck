@@ -19,6 +19,7 @@ namespace Deck.Rules.Tests
             FlowOptions opt = FlowOptions.GrandMap();
             opt.Live = false;   // sans les mini-jeux (MiniJeuxTests) : ce sont les événements du catalogue qu'on regarde ici
             opt.Pages = pages;
+            opt.Prison = false;   // elle prend la place d'un mystère : ici, on compte les événements des pages
             var g = new ArcanaGame(Deck.FlowTests.FlowTests.SoftBlows(), seed, opt);
             foreach (string c in classes ?? Four) g.AddPlayer(c);
             g.Start(); g.AutoBags();

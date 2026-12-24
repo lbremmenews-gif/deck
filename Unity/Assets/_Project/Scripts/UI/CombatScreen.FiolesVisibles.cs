@@ -369,7 +369,7 @@ namespace Deck.UI
         /// <summary>Les coups visibles qui tombent sur ce héros ce tour (attaques sur lui, sur toute la table), avant son Armure.</summary>
         private static int IncomingOn(F.CombatV c, F.HeroV me)
         {
-            if (me.guardedBy >= 0 || me.jailed > 0) return 0;
+            if (me.guardedBy >= 0 || me.jailed > 0 || me.cell) return 0;
             int sum = 0;
             foreach (F.FoeV f in c.foes)
             {

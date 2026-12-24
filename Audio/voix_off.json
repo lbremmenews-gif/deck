@@ -3372,7 +3372,7 @@
    "id": "porte_deplacee",
    "priorite": 3,
    "chance": 100,
-   "quand": "La Porte de l'étage a changé de place par la main du possédé : case faussée (ancien possédé) ou « Déplacer la Porte » (les trois yeux, une fois dans la partie). Sous-titre seul.",
+   "quand": "La Porte de l'étage a changé de place par la main du possédé : case faussée (ancien possédé) ou « Déplacer la Porte » (les trois yeux, une fois par étage). Sous-titre seul.",
    "sous_titre_seul": true,
    "repliques": [
     {
@@ -3393,6 +3393,36 @@
      "id": "porte_deplacee_3",
      "texte": "En un clin d'œil, la Porte n'est plus là où vous la cherchiez. Quelqu'un, ici, sait où elle est.",
      "diction": "En un clin d'œil, la Porte n'est plus là où vous la cherchiez. Quelqu'un, ici, sait où elle est.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "table_detournee",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Le possédé a détourné la table (« Détourner la table », une fois par étage) : elle part où il l'a voulu, pas où elle a voté. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "table_detournee_1",
+     "texte": "Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.",
+     "diction": "Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "table_detournee_2",
+     "texte": "Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.",
+     "diction": "Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "table_detournee_3",
+     "texte": "Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.",
+     "diction": "Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.",
      "malaise": false,
      "table_de_quatre": false
     }

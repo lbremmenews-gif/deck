@@ -141,6 +141,7 @@ ANGES_PV=n.
   « Le Chef choisit » avec le décompte (`routeWaiting`, `waitSeconds`).
 - Bouton « JE CONTESTE ! » quand `canContest` (grisé et barré quand `contestUsed`), puis l'animation : la boule grossit au milieu de
   l'écran et montre `contest.ball` à tous, à côté de `contest.said` ; tampon « MENTEUR » (il tombe) ou « VRAI » (−10 PV à `by`).
+- Depuis le 24 décembre : Œil qui piège, 3 sabotages (« Fausser la Porte » est parti), Détourner la table, Déplacer la Porte (Docs/POSSEDE.md).
 - Les coups du possédé en mode yeux sont maintenant 6 (Œil qui piège, 4 sabotages, Déplacer la Porte) : la barre en montrait 4.
 - Au Carole Hotel : l'enveloppe (choisir un joueur et une somme, un clic pour glisser), le murmure à celui qui reçoit, l'avis
   « Les enveloppes » en revenant sur la carte.

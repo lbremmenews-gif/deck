@@ -131,9 +131,10 @@ namespace Deck.Rules.Tests
 
         /// Loïc, 12 décembre : « le dernier étage est trop grand, il faut qu'il soit deux fois plus petit » (81 cases, puis 36).
         /// Loïc, 22 décembre : « réduire la map 2 d'une colonne et la 3 d'une ligne supplémentaire » (42 cases au 2e, 30 au dernier).
+        /// Loïc, 24 décembre : l'étage 2 « encore un petit peu » plus court (36 cases au 2e).
         [Theory]
         [InlineData(0, 7, 7, 1)]
-        [InlineData(1, 6, 7, 2)]
+        [InlineData(1, 6, 6, 4)]
         [InlineData(2, 6, 5, 2)]
         public void Chaque_etage_a_sa_taille_part_du_milieu_et_garde_tous_ses_lieux(int floor, int cols, int rows, int startsCount)
         {
@@ -158,8 +159,8 @@ namespace Deck.Rules.Tests
                 Lieu(m, CaseKind.Hotel, last.Hotels); Lieu(m, CaseKind.Gardien, last.Gardiens); Lieu(m, CaseKind.Coffre, last.Coffres);
                 Lieu(m, CaseKind.Secret, last.Secrets); Lieu(m, CaseKind.Piege, last.Pieges);
                 Assert.DoesNotContain(m.Cases, c => c.Kind == CaseKind.Hidden);
-                // il reste de quoi se battre avant Melchisédech
-                Assert.True(m.Cases.Count(c => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite) >= 8);
+                // il reste de quoi se battre avant Melchisédech (7 combats au dernier étage depuis qu'une case sur deux est un mystère, 24 décembre)
+                Assert.True(m.Cases.Count(c => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite) >= 7);
             }
             Assert.Equal(startsCount, starts.Count);   // toutes les cases du milieu sortent
         }

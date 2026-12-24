@@ -132,7 +132,11 @@ namespace Deck.Rules.Arcana
             Balance b = Catalog.Balance;
             Encounter enc = Catalog.Encounters[encounterId];
             var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge };
-            foreach (HeroLoadout l in Party) { k.AddHero(l); l.FirstTurnEnergy = 0; l.VoiceDelta = 0; if (l.AnointFights > 0) l.AnointFights--; }
+            foreach (HeroLoadout l in Party)
+            {
+                if (l.InPrison) { k.AddHero(CellLoadout(l)); CellFights++; continue; }   // en prison : ses affaires l'attendent au greffe (ArcanaPrison.cs)
+                k.AddHero(l); l.FirstTurnEnergy = 0; l.VoiceDelta = 0; if (l.AnointFights > 0) l.AnointFights--;
+            }
             foreach (string id in Pending.ToList())
             {
                 PossessedBuy buy = Catalog.Buys[id];
@@ -160,8 +164,9 @@ namespace Deck.Rules.Arcana
             {
                 // les trois yeux : plus d'objectif secret ni de Voix ; le possédé a ici ses yeux de combat encore fermés à cet étage (ArcanaEyes.cs)
                 k.EyesMode = true;
-                if (EyeReady(EyeFrappe)) k.EyesLeft.Add(ShadowOp.OeilFrappe);
-                if (EyeReady(EyeReveil)) k.EyesLeft.Add(ShadowOp.OeilReveil);
+                bool shut = Possessed >= 0 && Party[Possessed].InPrison;   // un possédé en prison n'ouvre aucun œil en combat
+                if (!shut && EyeReady(EyeFrappe)) k.EyesLeft.Add(ShadowOp.OeilFrappe);
+                if (!shut && EyeReady(EyeReveil)) k.EyesLeft.Add(ShadowOp.OeilReveil);
                 foreach (HeroUnit h in k.Heroes) h.Voices = h.Possessed ? k.EyesLeft.Count : 0;
             }
             else if (Possessed >= 0 && Catalog.Objectives.Count > 0)
@@ -207,6 +212,7 @@ namespace Deck.Rules.Arcana
             if (_wagered) { OfferTier = Math.Min(2, OfferTier + 1); rep.Gold += b.WagerGold; rep.WagerWon = true; _wagered = false; }
             for (int i = 0; i < Party.Count; i++)
             {
+                if (k.Heroes[i].Cell) { rep.SelfBled.Add(0); rep.BledBack.Add(0); Party[i].Gold += rep.Gold; continue; }   // en prison : ni blessure, ni relique
                 int max = k.Heroes[i].MaxHp;
                 int back = b.SelfBleedFastRounds <= 0 || k.Round <= b.SelfBleedFastRounds ? k.Heroes[i].SelfBled * b.SelfBleedReturnPercent / 100 : 0;
                 int before = Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight);
