@@ -5864,6 +5864,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Открой стол\nи
 Tu tapes le code\nqu'on t'a donné.	Введи код,\nкоторый тебе дали.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	ЧТОБЫ ИГРАТЬ, НУЖЕН\nГОЛОСОВОЙ ЧАТ В DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Прежде чем начать партию, соберись с другими игроками\nв голосовом канале Discord.\nЗдесь всё решают вслух:\nголосуют, подозревают, лгут.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Здесь всё решают вслух:\nголосуют, подозревают, лгут.
 Vocal sur Discord	Голос в Discord
 C'EST COMPRIS	ПОНЯТНО
 Rappel vocal	Напоминание о голосе

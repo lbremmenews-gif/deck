@@ -7043,6 +7043,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	You open a table\nand giv
 Tu tapes le code\nqu'on t'a donné.	You type the code\nyou were given.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	TO PLAY, YOU NEED TO BE\nIN VOICE CHAT ON DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Before starting a game, meet the other players\nin a Discord voice channel.\nHere everything is decided out loud:\nyou vote, you suspect, you lie.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Here everything is decided out loud:\nyou vote, you suspect, you lie.
 Vocal sur Discord	Voice chat on Discord
 C'est compris	Got it
 C'EST COMPRIS	GOT IT

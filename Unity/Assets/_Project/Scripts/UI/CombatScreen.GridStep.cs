@@ -188,8 +188,8 @@ namespace Deck.UI
             if (_stepLayer != null) Destroy(_stepLayer.gameObject);
             F.GridV g = f.grid;
             int n = Mathf.Max(1, g.n);
-            const float side = 750f, y0 = 150f; // la feuille crème du plateau dépasse les cases de 14, la ligne du pas s'écrit dessous
-            float cell = side / GridSpan(g), x0 = (StageW - side) * 0.5f;
+            const float side = CgSide, x0 = CgX, y0 = CgY; // la même place que la carte en grand (C)
+            float cell = side / GridSpan(g);
             Vector2 o = GridOrigin(g, x0, y0, cell);   // le coin des cases (une carte qui n'est pas carrée est centrée dans sa place)
             float s = _art != null && _art.Ui("case_tuile") != null ? Mathf.Round(cell * 0.9f) : cell - 6f; // la taille des cases de GridBoard
             float kk = Mathf.Clamp(cell / 88f, 0.9f, 1.5f);
@@ -203,16 +203,9 @@ namespace Deck.UI
             var cg = layer.gameObject.AddComponent<CanvasGroup>();
             cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false;   // la scène ne prend aucun clic
 
-            Image veil = GridBox(layer, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
-            PlaceTL(veil.rectTransform, -400f, 66f, StageW + 800f, StageH + 400f);   // sous la barre du haut, comme la carte ouverte avec C
-            Image paper = GridBox(layer, UiKit.Hex(0xe6dfcc), "Feuille");
-            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 62f);
-            UiKit.InkOutline(paper.gameObject, 4f);
-            string place = g.floors > 1 && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
-            TextMeshProUGUI title = Txt(layer, place + "  ·  PAS " + g.steps, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            title.enableAutoSizing = true; title.fontSizeMin = 16; title.fontSizeMax = 26;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            Place(title.rectTransform, StageW * 0.5f, 114f, side, 40f);
+            // 24 décembre : un fond plein à la couleur de l'étage, au lieu d'une boîte crème sur le combat voilé
+            Color ground;
+            GridStageOn(layer, g, out ground).raycastTarget = false;
 
             // le plateau tel qu'il est après le pas, sans son cadre « ICI » : c'est le pion ci-dessous qui le porte
             int dc = DebugGridCases, ds = DebugGridSeen, dl = DebugGridLit, dr = DebugGridRigged;
@@ -248,8 +241,19 @@ namespace Deck.UI
             string what = here != null && here.kind != 0 ? GridKindName(here.kind) : "";
             string line = dir.Length > 0 && what.Length > 0 ? dir + "  ·  " + what : dir + what;
             DebugGridSteps++; DebugGridStepLine = line; DebugGridStepFlips = covers.Count;
-            TextMeshProUGUI cap = Txt(layer, line, 24, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Place(cap.rectTransform, StageW * 0.5f, y0 + side + 40f, side, 34f);
+            if (dir.Length > 0) GridOverlayText(layer, dir, 30, false, CgRightX, CgDirY, 420f, 46f);
+            RectTransform goal = UiKit.Rect("Case d'arrivée", layer);   // elle se pose quand le pion arrive
+            Place(goal, CgRightX, CgCaseY, CgCase, CgCase);
+            if (here != null)
+            {
+                GridMiniCase(goal, here, g, 0f, 0f, CgCase);
+                Local((RectTransform)goal.GetChild(0), 0f, 0f, CgCase, CgCase);
+                Transform pic = goal.GetChild(0).Find("Dessin");
+                if (pic != null) pic.GetComponent<Image>().color = Color.white;   // pas pâlie, même si la case est déjà jouée
+            }
+            goal.localScale = Vector3.zero;
+            TextMeshProUGUI cap = null;
+            if (what.Length > 0) { cap = GridOverlayText(layer, Caps(what), 50, true, CgRightX, CgKindY, 440f, 70f); Gothic(cap, what); cap.alpha = 0f; }
 
             float start = Now;
             bool landed = false;
@@ -275,6 +279,10 @@ namespace Deck.UI
                 float squash = t >= 0.6f ? Mathf.Sin(land * Mathf.PI) * 0.08f : 0f;
                 pawn.localScale = new Vector3(1f + hop * 0.1f + squash, 1f + hop * 0.1f - squash, 1f);
                 if (!landed && t >= 0.6f) { landed = true; Sfx.Play("etape", 0.55f, 1.0f); }
+                float pop = Mathf.Clamp01((t - 0.55f) / 0.2f);
+                float grow = pop < 1f ? pop * (1f + 0.35f * Mathf.Sin(pop * Mathf.PI)) : 1f;
+                goal.localScale = new Vector3(grow, grow, 1f);
+                if (cap != null) cap.alpha = Mathf.Clamp01((t - 0.62f) / 0.12f);
                 // puis les cases découvertes se retournent, l'une après l'autre
                 for (int k = 0; k < covers.Count; k++)
                 {

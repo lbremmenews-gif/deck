@@ -118,7 +118,7 @@ namespace Deck.UI
             Profile.DebugSet(); Profile.DebugSetPages(3); // rien de débloqué, trois pages gagnées
             Show(Page.Title);
             int word = System.Array.IndexOf(TitleWords, CheatWord);
-            _simPointer = new Vector2(MenuX, WordY(word));
+            _simPointer = WordAt(word);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_accueil_triche.png"));
             _simClick = true;
