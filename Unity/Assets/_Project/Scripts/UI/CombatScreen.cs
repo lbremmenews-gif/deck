@@ -3104,14 +3104,39 @@ namespace Deck.UI
             g.raycastTarget = false;
         }
 
+        /// <summary>Habille une fenêtre crème : la feuille des paquets, un bandeau de couleur en tête et le titre gothique en crème.</summary>
+        private void PopupSheet(RectTransform panel, float w, float h, float bandH, Color hue, string title)
+        {
+            Sprite sheet = _art != null ? _art.Ui("paquet_feuille") : null;
+            Image p = panel.GetComponent<Image>();
+            if (sheet == null || p == null) return;
+            p.sprite = sheet; p.color = Color.white;
+            foreach (Outline o in panel.GetComponents<Outline>()) o.enabled = false;
+            Transform grain = panel.Find("Grain du papier");
+            if (grain != null) grain.gameObject.SetActive(false);
+            TextMeshProUGUI head = panel.GetComponentInChildren<TextMeshProUGUI>();
+            Image band = Img(panel, "paquet_bandeau", "Bandeau"); band.raycastTarget = false; band.color = hue;
+            Local(band.rectTransform, 0f, -h * 0.5f + bandH * 0.5f, w, bandH);
+            band.transform.SetAsFirstSibling();
+            if (head == null) return;
+            head.color = UiKit.Cream; head.fontSize = 48f;
+            Local(head.rectTransform, 0f, -h * 0.5f + bandH * 0.5f, w - 120f, bandH - 20f);
+            Gothic(head, title);
+        }
+
         private void ShowHistoryPopup()
         {
             Sfx.Play("onglet");
-            RectTransform panel = OpenPopup("Journal", 1000, 760);
+            const float w = 1180f, h = 880f, bandH = 96f;
+            RectTransform panel = OpenPopup("Journal", w, h);
+            PopupSheet(panel, w, h, bandH, UiKit.Hex(0x2b4f8f), "Journal");
             var lines = _log.Where(l => l.kind != "CardDrawn" && l.kind != "voix_off" && l.kind != "possession" && l.kind != "souffle" && !string.IsNullOrEmpty(l.text)).Select(l => l.text).ToList();
-            string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 22)));
-            TextMeshProUGUI t = Txt(panel, text, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-            Local(t.rectTransform, 0, 10, 900, 560);
+            string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 16)));
+            // 24 décembre : seize lignes aérées au lieu de vingt-deux tassées ; ce qui ne tiendrait pas rapetisse au lieu d'être coupé
+            TextMeshProUGUI t = Txt(panel, text, 22, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            Local(t.rectTransform, 0, 4, w - 140f, 620);
+            t.lineSpacing = 22f;
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 22;
             t.textWrappingMode = TextWrappingModes.Normal;
             t.overflowMode = TextOverflowModes.Truncate;
         }
