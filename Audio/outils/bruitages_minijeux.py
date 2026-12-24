@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Les bruits des événements en mini-jeux (demande de Loïc du 24 déc.) : la planche qui grave une lettre, la bougie soufflée, la pierre qui racle,
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
-le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule.
+le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -117,8 +117,44 @@ if shutil.which('espeak-ng'):
     for i, (l, mots) in enumerate(CHIFFRES.items()):
         for k, mot in enumerate(mots.split()): S['mini_chiffre_%d%s' % (k + 1, '' if l == 'fr' else '_' + l)] = chiffre(mot, l, 400 + 20 * i + k)
 
+# ---- lot 4 : la Chambre Rouge
+# la lumière vacille : l'arc électrique, le ronflement qui s'éteint puis revient
+S['mini_chambre_vacille'] = pose(1.3, [(x, env(filtre(bruit(d, 501 + i), 1400, 9000) * (np.sin(2 * np.pi * 50 * t(d)) > -0.2) * decay(d, d * 0.5)), 0.6) for i, (x, d) in enumerate(((0.0, 0.16), (0.2, 0.07), (0.86, 0.12)))]
+                                    + [(0.0, env(glisse(104, 60, 0.4, (1, 0.7, 0.6, 0.4, 0.4, 0.3)), 0.01, 0.2), 0.4), (0.84, env(glisse(58, 100, 0.42, (1, 0.7, 0.6, 0.4, 0.4, 0.3)), 0.1, 0.15), 0.4)])
+# un double s'assoit : une cymbale à l'envers, le cuir qui grince, une note de contrebasse trop basse
+S['mini_chambre_double'] = pose(2.0, [(0.0, env((filtre(bruit(0.75, 505), 2500, 11000) * decay(0.75, 0.22))[::-1], 0.01, 0.01), 0.55), (0.76, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(70 + 60 * np.sin(2 * np.pi * 1.6 * t(0.4)) ** 2) / SR)), 350, 1900) * decay(0.4, 0.2), 0.02, 0.1), 0.3),
+                                      (0.76, env(glisse(74, 65.4, 1.2, (1, 0.7, 0.45, 0.25, 0.12)) * decay(1.2, 0.5), 0.004, 0.2), 1.0), (0.76, env(filtre(bruit(0.1, 506), 80, 900) * decay(0.1, 0.03)), 0.7)])
+# le rideau avance d'un pli : les anneaux sur la tringle, le velours
+S['mini_chambre_rideau'] = pose(0.75, [(0.03 + 0.05 * k + 0.012 * (k % 3), env(ton(2100 + 340 * (k % 4), 0.16, 0.035, (1, 0.6, 0.3))), 0.22) for k in range(9)] + [(0.0, env(filtre(bruit(0.7, 508), 250, 3200) * np.sin(np.pi * np.linspace(0, 1, int(0.7 * SR))) ** 1.5, 0.05, 0.2), 0.6)])
+# un mot juste, un mot faux : deux lames de vibraphone ; la seconde fois, le même accord part à l'envers
+def lame(f, n, tau): return env((ton(f, n, tau, (1, 0.0, 0.0, 0.28)) + 0.12 * ton(f * 10, n, tau * 0.12)) * (0.8 + 0.2 * np.sin(2 * np.pi * 5.2 * t(n))), 0.003, 0.1)
+S['mini_chambre_juste'] = pose(1.2, [(0.0, lame(587.3, 1.1, 0.5), 0.6), (0.09, lame(880.0, 1.1, 0.5), 0.6), (0.18, lame(1174.7, 1.0, 0.45), 0.45)])
+S['mini_chambre_faux'] = pose(1.3, [(0.0, (lame(277.2, 0.8, 0.3) + lame(293.7, 0.8, 0.3) + lame(415.3, 0.8, 0.3))[::-1], 0.6), (0.8, env(glisse(110, 58, 0.45, (1, 0.6, 0.3)) * decay(0.45, 0.15)), 0.8)])
+# la main touche une chose que personne n'a dite : elle s'engourdit
+S['mini_chambre_crampe'] = env(filtre(bruit(0.4, 510), 300, 2600) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 31 * t(0.4)))) * decay(0.4, 0.14), 0.004, 0.1)
+# le rideau s'ouvre pour de bon : une longue glissade d'anneaux, le vent dans les sapins, une chouette
+S['mini_chambre_ouvre'] = pose(3.6, [(0.05 * k + 0.0009 * k * k, env(ton(1900 + 410 * (k % 5), 0.18, 0.04, (1, 0.6, 0.3))), 0.2) for k in range(24)] + [(0.0, env(filtre(bruit(1.5, 512), 250, 3000) * np.sin(np.pi * np.linspace(0, 1, int(1.5 * SR))) ** 1.2, 0.1, 0.4), 0.6),
+                                     (0.9, env(filtre(bruit(2.6, 513), 180, 1100) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.55 * t(2.6))), 0.6, 0.9), 0.5)] + [(x, env(glisse(f, f * 0.94, d, (1, 0.12)) * (1 + 0.05 * np.sin(2 * np.pi * 7 * t(d))), 0.05, 0.12), 0.35) for x, f, d in ((1.7, 392, 0.26), (2.05, 392, 0.16), (2.27, 392, 0.55))])
+
+# les huit mots, dits à l'envers dans la langue du joueur : la voix est réverbérée d'abord, puis la bande est retournée (l'écho arrive avant le mot)
+CHOSES = {'fr': 'la lampe|le café|la tarte|la bûche|le disque|la chouette|la bague|le miroir', 'en': 'the lamp|the coffee|the pie|the log|the record|the barn owl|the ring|the mirror',
+          'es': 'la lámpara|el café|la tarta|el tronco|el disco|la lechuza|el anillo|el espejo', 'it': 'la lampada|il caffè|la torta|il ceppo|il disco|la civetta|l\'anello|lo specchio',
+          'de': 'die Lampe|der Kaffee|der Kuchen|das Holz|die Platte|der Uhu|der Ring|der Spiegel', 'ru': 'лампа|кофе|пирог|полено|пластинка|филин|кольцо|зеркало', 'zh': '台灯|咖啡|樱桃派|木头|唱片|标本|戒指|镜子'}
+def envers(mot, langue, graine):
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, 'x.wav'); subprocess.run(['espeak-ng', '-v', {'zh': 'cmn', 'en': 'en-us'}.get(langue, langue) + '+m3', '-p', '30', '-s', '112', '-w', f, mot], check=True)
+        with wave.open(f) as w: sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
+    fort = np.nonzero(np.abs(x) > 0.02)[0]; x = x[max(0, fort[0] - 200):fort[-1] + 800]; n = int(len(x) / sr * SR); x = np.interp(np.arange(n) * sr / SR, np.arange(len(x)), x)
+    x = filtre(np.tanh(2.2 * x / max(1e-6, np.abs(x).max())), 90, 5200); q = 0.6; salle = filtre(bruit(q, graine), 200, 3800) * decay(q, 0.16); salle /= np.sqrt(np.sum(salle ** 2)); m = len(x) + len(salle)
+    y = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(salle, m), m); y = 0.55 * y / max(1e-6, np.abs(y).max()); y[:len(x)] += 0.8 * x / max(1e-6, np.abs(x).max()); y = y[:int(len(x) + 0.42 * SR)]
+    return env(y[::-1], 0.12, 0.05)
+if shutil.which('espeak-ng'):
+    for i, (l, mots) in enumerate(CHOSES.items()):
+        for k, mot in enumerate(mots.split('|')): S['mini_envers_%d%s' % (k, '' if l == 'fr' else '_' + l)] = envers(mot, l, 600 + 20 * i + k)
+
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else '.'
+    out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient
     for k, x in S.items():
+        if seul not in k: continue
         f = os.path.join(out, k + '.wav'); x = np.asarray(x, dtype=np.float64); kk = int(0.03 * SR); x[-kk:] *= np.linspace(1, 0, kk)
         ecrire(f, x); meta(f, os.path.join(out, 'manchot_piece.wav.meta')); print(k, '%.2f s' % (len(x) / SR))
