@@ -45,7 +45,8 @@ namespace Deck.UI
         public const string CoverHintSaved = "Une partie t'attend dans le Livre : clique sur l'œil pour la reprendre.";
 
         private RawImage _tableBack, _castShadow;
-        private Image _bookShadow, _tranche;
+        private Image _bookShadow, _tranche, _candleFlame, _candleGlow;
+        private RectTransform _candle; // la bougie posée sur la table (menutable.js) : sa lueur et sa flamme
         private RectTransform _bookClip, _bookImage, _coverLayer;
         private RectMask2D _bookMask;
         private BookLeaf _face, _facePupil, _backFond, _backFrame;
@@ -86,6 +87,13 @@ namespace Deck.UI
             if (!_hasBook) return;
             _tableBack = Raw(_stage, "Table", table);
             Stretch(_tableBack.rectTransform);
+            _candle = UiKit.Rect("Bougie", _stage);
+            CenterRect(_candle, 0f, 0f, StageW, StageH);
+            _candleGlow = Img(_candle, "table_lueur", "Lueur"); Local(_candleGlow.rectTransform, CandleX - StageW * 0.5f, CandleY - StageH * 0.5f, 480f, 480f);
+            _candleFlame = Img(_candle, "table_flamme", "Flamme"); Local(_candleFlame.rectTransform, CandleX - StageW * 0.5f, CandleY + 20f - StageH * 0.5f, 56f, 88f);
+            _candleFlame.rectTransform.pivot = new Vector2(0.5f, 6f / 88f); // le pied de la flamme
+            _candle.gameObject.SetActive(_candleFlame.sprite != null && _candleGlow.sprite != null);
+            TickCandle();
             _bookShadow = SoftShadow(_stage, "Ombre du Livre");
             _tranche = Img(_stage, "livre_tranche", "Tranche du Livre fermé");
             _tranche.color = Color.white;
@@ -348,6 +356,7 @@ namespace Deck.UI
             bool closed = _hasBook && !_bookOpen;
             _scene.gameObject.SetActive(!hero); // livre fermé : la double page attend sous la couverture (seule sa page de droite, découpée)
             if (_tableBack != null) _tableBack.enabled = !hero;
+            if (_candle != null) _candle.gameObject.SetActive(!hero && closed && _candleFlame.sprite != null && _candleGlow.sprite != null);
             if (_coverLayer != null) _coverLayer.gameObject.SetActive(!hero && closed);
             if (_coverHint != null) _coverHint.gameObject.SetActive(p == Page.Cover);
             if (_hasBook && _moveAt <= -1f) { if (closed && !hero) PoseClosed(); else ResetBookPose(); }
@@ -462,9 +471,23 @@ namespace Deck.UI
             return true;
         }
 
+        private const float CandleX = 1668f, CandleY = 232f;
+
+        /// <summary>La flamme de la bougie penche et se dresse, sa lueur la suit : dix dessins par seconde, comme le reste du Livre.</summary>
+        private void TickCandle()
+        {
+            if (_candle == null || !_candle.gameObject.activeSelf) return;
+            float t = Mathf.Floor(Time.unscaledTime * 10f) * 0.1f, n = Mathf.PerlinNoise(t * 1.7f, 3.1f), lean = Mathf.PerlinNoise(t * 1.1f, 9.4f) - 0.5f;
+            _candleFlame.rectTransform.localRotation = Quaternion.Euler(0f, 0f, lean * 22f);
+            _candleFlame.rectTransform.localScale = new Vector3(1.04f - n * 0.1f, 0.92f + n * 0.26f, 1f);
+            _candleGlow.color = new Color(1f, 1f, 1f, 0.06f + n * 0.12f);
+            _candleGlow.rectTransform.localScale = Vector3.one * (0.94f + n * 0.12f);
+        }
+
         /// <summary>Devant la couverture : la pupille suit la souris, l'œil cligne ; un clic sur l'œil (ou Entrée) ouvre le Livre.</summary>
         private void TickCover(Vector2 m, bool click, UnityEngine.InputSystem.Keyboard kb)
         {
+            TickCandle();
             if (_face == null) return;
             Vector2 c = new Vector2(CoverEyeX, CoverEyeY), d = m - c;
             bool over = d.magnitude < CoverEyeRadius; // tout le soleil de la couverture
