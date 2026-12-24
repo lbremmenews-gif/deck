@@ -454,6 +454,7 @@ namespace Deck.Rules.Flow
     public sealed class GardeV
     {
         public int cam;                                  // ma caméra (0 hall, 1 escalier, 2 buanderie, 3 bazar)
+        public List<int> cams = new List<int>();         // celle de chaque joueur : le plan sur le bureau dit qui regarde quoi
         public List<int> seen = new List<int>();         // les mascottes que j'y vois (0 à 2)
         public bool left, right;                         // les portes fermées
         public float battery = 100f;
@@ -562,7 +563,7 @@ namespace Deck.Rules.Flow
         protected override void Fill(LiveV v, int seat)
         {
             GardeV g = v.garde;
-            g.cam = _cam[seat];
+            g.cam = _cam[seat]; g.cams.AddRange(_cam);
             for (int m = 0; m < _count; m++) { if (_room[m] == g.cam) g.seen.Add(m); if (_room[m] >= AtLeft) g.scratching = true; }
             g.left = _shut[0]; g.right = _shut[1]; g.battery = Battery; g.hits = Hits; g.knock = _knock; g.scratch = _scratch; g.door = _door; g.scare = _scare;
             g.flash = Clamp(1f - (T - _flashAt[seat]) / FlashRest, 0f, 1f); g.flashed = _flashed[seat];

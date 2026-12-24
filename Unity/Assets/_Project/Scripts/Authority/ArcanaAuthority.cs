@@ -314,7 +314,8 @@ namespace Deck.Authority
         public AuthorityUpdate BotStep(int seat)
         {
             if (_game.Phase == FlowPhase.Over) return null;
-            if (_game.LiveNow != null) return null;   // un mini-jeu en cours : les robots y jouent avec LiveTick
+            // un mini-jeu en cours : les robots y jouent avec LiveTick ; en accéléré (Split), ils le finissent d'un coup, sinon la partie resterait là
+            if (_game.LiveNow != null) return LiveRealTime || _replaying ? null : Split(true, null, seat);
             if (!_replaying) Journal?.AddBot(seat);
             // en combat et aux souvenirs : le joueur automatique du fil combat (plus fort) ; ailleurs : FlowBot
             if (_game.BotStep(seat, _botRng)) return Split(true, null, seat);

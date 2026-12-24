@@ -56,7 +56,7 @@ namespace Deck.Rules.Flow
             : "Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.";
         private static string LiveHand(string id) =>
             id == "ouija" ? "Ta souris tire la goutte. Clique une lettre pour la souffler aux autres."
-            : id == "statue" ? "Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : « Je ferme ! »"
+            : id == "statue" ? "Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres."
             : "Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.";
         private static string LiveWhisper(string id) =>
             id == "ouija" ? "Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche."
@@ -192,7 +192,7 @@ namespace Deck.Rules.Flow
         {
             string got = r.N == 0 ? "Personne n'est entré" : r.N == 1 ? "Une intrusion" : r.N + " intrusions";
             int gold = r.Level == 2 ? LiveK.GardeGold * 2 : r.Level == 1 ? LiveK.GardeGold : 0, hurt = r.N * LiveK.GardeHurt;
-            lines.Add(r.Level == 2 ? "Six heures. Personne n'est entré." : r.N >= LiveGarde.MaxHits ? "Trois mascottes sont entrées. La nuit s'arrête là." : "Six heures. " + got + " cette nuit.");
+            lines.Add(r.Level == 2 ? "Six heures. Personne n'est entré." : r.N >= LiveGarde.MaxHits ? "C'est la troisième intrusion : la garde s'arrête là." : "Six heures. " + got + " cette nuit.");
             tiles.Add(PictureTile("mini_garde_masque_" + (r.N % 3), "La nuit", got, r.Level == 2 ? "Les mascottes sont rentrées dormir." : "Elles voulaient juste jouer."));
             if (hurt > 0)
             {
@@ -214,7 +214,7 @@ namespace Deck.Rules.Flow
                 if (f == null || !Run.AddFiole(i, f.Id)) { full++; continue; }
                 lines.Add(NameOf(i) + " reçoit une fiole : " + f.Name + ".");
             }
-            if (full < N) tiles.Add(PictureTile("mini_garde_fiole", "En prime", "Une fiole chacun", full > 0 ? "Sauf ceux qui ont les poches pleines." : "Trouvées dans la buanderie."));
+            if (full < N) tiles.Add(PictureTile("manchot_fiole", "En prime", "Une fiole chacun", full > 0 ? "Sauf ceux qui ont les poches pleines." : "Trouvées dans la buanderie."));
         }
 
         private void FillLive(FlowView v, int seat)
