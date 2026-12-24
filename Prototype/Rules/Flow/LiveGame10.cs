@@ -49,7 +49,7 @@ namespace Deck.Rules.Flow
     {
         public const int Doors = 5, Go = 10, Cry = 20, Boot = 30, Kinds = 3;
         public static float Seconds = 58f, Seconds3 = 58f, Talk = 13f, Enter = 0.8f, Show = 2.3f, Grace = 0.7f, Late = 2.6f, Fly = 0.55f, After = 1.4f, Tremble = 0.7f;
-        public static int Goal = 5, Goal3 = 5, HalfGoal = 3;
+        public static int Goal = 4, Goal3 = 4, HalfGoal = 2;
         /// D'où vient le cri : la porte telle qu'on la voit, après les quarts de tour.
         public static readonly string[] Cries = { "PIÈGE EN FACE !", "PIÈGE AU PLAFOND !", "PIÈGE À DROITE !", "PIÈGE AU SOL !", "PIÈGE À GAUCHE !" };
         /// Des nombres premiers sur les pièges, et des nombres qui en ont l'air sur la bonne porte.
@@ -161,7 +161,7 @@ namespace Deck.Rules.Flow
 
         // ------------------------------------------------------------------ les robots
 
-        public static float BotLag = 1f; public static int BotSharp = 50, BotLie = 45, BotCareful = 20, BotGrudge = 60, BotWary = 45;
+        public static float BotLag = 1.5f; public static int BotSharp = 50, BotLie = 45, BotCareful = 20, BotGrudge = 60, BotWary = 45;
         private sealed class Hand { public float next = 1f, x = 960f, y = 540f; public int room = -1, faults; public bool said, sharp, lies, careful; }
         private Hand[] _hand = new Hand[0]; private int _mood;
 

@@ -38,7 +38,7 @@ namespace Deck.Rules.Flow
         public int SeauGold = 25, SeauHurt = 6;
         // Le Passager en Trop : Salem et tout l'équipage dans la navette (ou tous sauf un), il s'endort sur la meilleure carte de chacun (Veilleuse) ; l'un ou l'autre, des pièces ; ni l'un ni l'autre, des PV.
         public int PassagerGold = 25, PassagerHurt = 6;
-        // Le Casse-Tête : cinq salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; trois, des pièces ; sinon des PV.
+        // Le Casse-Tête : quatre salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
         public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
     }
 
@@ -134,7 +134,7 @@ namespace Deck.Rules.Flow
                 Hand = "Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.",
                 Whisper = "Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries." } },
             { "cube", new LiveText { Title = "Le Casse-Tête",
-                Rule = "Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez cinq salles, et méfiez-vous des portes qui mentent.",
+                Rule = "Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.",
                 Hand = "Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.",
                 Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti." } }
         };
