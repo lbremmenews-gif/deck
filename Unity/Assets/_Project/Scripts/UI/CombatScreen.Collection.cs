@@ -184,8 +184,8 @@ namespace Deck.UI
             {
                 case 0: h = DrawHowTo(_colContent); break;
                 case 1: case 2: case 3: case 4: case 11: case 12: h = DrawClassCards(_colContent, _codex.classes.FirstOrDefault(c => c.id == ColClass[_colTab])); break;
-                case 5: h = DrawCardGroups(_colContent, _codex.neutral, 20f, "Cartes que tout le monde peut trouver, et les malédictions."); break;
-                case 6: h = DrawCardGroups(_colContent, _codex.boss, 20f, "Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main."); break;
+                case 5: h = DrawSharedCards(_colContent); break;
+                case 6: h = DrawBossCards(_colContent); break;
                 case 7:
                     // les reliques des coffres en grille ; les trophées à part, tout en bas (ils ne sortent d'aucun coffre)
                     // Les Pages du Livre : les reliques d'une page fermée viennent à la fin, sans dessin ni nom, avec le numéro de leur page
@@ -235,25 +235,33 @@ namespace Deck.UI
             // plus haut, couleur de la page, le trait s'interrompt sous lui et un liseré à la couleur de la classe le coiffe.
             // Sans le dessin : l'ancienne rangée de mots soulignés.
             if (_art == null || _art.Ui("onglet_papier") == null) { DrawColTabsPlain(); return; }
+            // 24 décembre : treize mots tassés, en petit. Les héros sont devenus leurs médaillons ; les mots ont repris leur place et leur taille.
             const float x0 = 76f, full = 1760f, line = 184f, gap = -8f; // 8 px de marge avant le bord du trait (revue PC 24 : 1844 pile) // les intercalaires se chevauchent un peu, comme dans un classeur
-            float size = 29f, pad = 19f;
-            var widths = new List<float>();
+            float size = 28f, pad = 21f;
             List<int> order = ColOrder();
+            var words = new List<float>(); // la largeur du mot, 0 pour un médaillon seul
             foreach (int id in order)
             {
-                TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, false);
-                widths.Add(probe.GetPreferredValues(ColTabs[id]).x);
+                bool shown = !ColHasFace(id) || id == _colTab;
+                if (!shown) { words.Add(0f); continue; }
+                TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, id == _colTab);
+                words.Add(probe.GetPreferredValues(ColTabs[id]).x);
                 DestroyNow(probe.gameObject);
             }
-            int n = order.Count;
-            float fixedW = n * pad * 2f + (n - 1) * gap;
-            if (widths.Sum() + fixedW > full) size *= Mathf.Clamp01((full - fixedW) / widths.Sum());
-            float k = size / 29f;
-            pad += Mathf.Clamp((full - widths.Sum() * k - fixedW) / (2f * n), 0f, 14f);
+            int n = order.Count, faces = order.Count(ColHasFace);
+            float fixedW = (n - 1) * gap + (n - faces) * pad * 2f + faces * CtFaceTab + (ColHasFace(_colTab) ? CtFaceOpen : 0f);
+            float k = Mathf.Min(1f, (full - fixedW) / Mathf.Max(1f, words.Sum()));
+            size *= k;
+            pad += Mathf.Clamp((full - words.Sum() * k - fixedW) / (2f * Mathf.Max(1, n - faces)), 0f, 14f);
             var rects = new List<(int id, float x, float w)>();
             float x = x0;
-            for (int i = 0; i < n; i++) { float w = widths[i] * k + pad * 2f; rects.Add((order[i], x, w)); x += w + gap; }
+            for (int i = 0; i < n; i++)
+            {
+                float w = words[i] * k + (ColHasFace(order[i]) ? CtFaceTab + (order[i] == _colTab ? CtFaceOpen : 0f) : pad * 2f);
+                rects.Add((order[i], x, w)); x += w + gap;
+            }
             DebugColTabsRight = x - gap;
+            DebugColTabCenters = rects.ToDictionary(q => q.id, q => new Vector2(q.x + q.w * 0.5f, line - 22f));
 
             (int id, float x, float w) open = rects.FirstOrDefault(q => q.id == _colTab);
             // les fermés, derrière
@@ -270,6 +278,12 @@ namespace Deck.UI
         }
 
         public float DebugColTabsRight;
+        /// <summary>Pour les essais : le milieu de chaque onglet, à l'écran (1920 x 1080, y vers le bas).</summary>
+        public Dictionary<int, Vector2> DebugColTabCenters = new Dictionary<int, Vector2>();
+
+        // l'onglet d'un héros : son médaillon (CtFace de côté, un peu plus haut que le papier) ; ouvert, son nom à côté (CtFaceOpen de plus que le mot)
+        private const float CtFace = 60f, CtFaceTab = 86f, CtFaceOpen = 14f;
+        private bool ColHasFace(int id) => ColClass[id].Length > 0 && _art != null && _art.Ui("lien_rond_" + ColClass[id]) != null;
 
         /// <summary>Un intercalaire : papier en neuf tranches, nom au milieu, clic pour ouvrir.</summary>
         private void ColTab(int id, float x, float w, float size, bool on, float line)
@@ -277,23 +291,40 @@ namespace Deck.UI
             float top = on ? line - 58f : line - 48f, bottom = on ? line + 5f : line + 1f;
             Image tab = Img(_colLayer, "onglet_papier", "Onglet " + ColTabs[id]);
             tab.type = Image.Type.Sliced; tab.pixelsPerUnitMultiplier = 2f;
-            tab.color = on ? Color.white : new Color(0.88f, 0.83f, 0.73f, 1f);
+            bool face = ColHasFace(id);
+            Color shut = new Color(0.88f, 0.83f, 0.73f, 1f);
+            tab.color = on ? Color.white : face ? Color.Lerp(shut, ClassInk(ColClass[id]), 0.42f) : shut;
             PlaceTL(tab.rectTransform, x, top, w, bottom - top);
             tab.raycastTarget = true;
             int t = id;
             var b = tab.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() => { Sfx.Play("onglet"); ShowCollectionTab(t); });
-            TextMeshProUGUI label = Txt(_colLayer, ColTabs[id], size, on ? UiKit.Ink : UiKit.Hex(0x5f564b), on, TextAlignmentOptions.Center);
-            PlaceTL(label.rectTransform, x + 10f, top + (on ? 12f : 2f), w - 20f, bottom - top - (on ? 16f : 6f));
-            if (on) { label.enableAutoSizing = true; label.fontSizeMin = size * 0.8f; label.fontSizeMax = size; } // en gras, il doit tenir dans la largeur mesurée en maigre
             if (on)
             {
                 Color c = ColClass[id].Length > 0 ? ClassInk(ColClass[id]) : UiKit.Red;
-                Image band = Img(_colLayer, "__aucun", "Liseré"); band.sprite = null; band.color = c;
-                Place(band.rectTransform, x + w * 0.5f, top + 12f, w - 30f, 5f);
+                Image band = Img(_colLayer, "__aucun", "Liseré"); band.sprite = null; band.color = c; band.raycastTarget = false;
+                float bx = face ? x + CtFaceTab - 14f : x + 15f; // après le médaillon
+                Place(band.rectTransform, (bx + x + w - 15f) * 0.5f, top + 12f, x + w - 15f - bx, 5f);
                 band.rectTransform.localEulerAngles = new Vector3(0, 0, -0.6f);
             }
+            if (face)
+            {
+                Image medal = Img(_colLayer, "lien_rond_" + ColClass[id], "Médaillon " + ColTabs[id]); medal.preserveAspect = true; medal.raycastTarget = false;
+                Place(medal.rectTransform, on ? x + CtFaceTab * 0.5f - 2f : x + w * 0.5f, line - 29f, CtFace, CtFace);
+                if (!on)
+                {
+                    HoverLift.Add(tab, medal.rectTransform, new Vector2(0f, -5f));
+                    F.CodexClassV cls = _codex.classes.FirstOrDefault(q => q.id == ColClass[id]);
+                    if (cls != null) TipOnText(tab.rectTransform, cls.name, cls.maxHp + " PV. " + cls.mechanic + ".", cls.id);
+                    return;
+                }
+            }
+            float lx = face ? x + CtFaceTab - 8f : x + 10f, lw = face ? w - CtFaceTab : w - 20f;
+            TextMeshProUGUI label = Txt(_colLayer, ColTabs[id], size, on ? UiKit.Ink : UiKit.Hex(0x453d33), on, TextAlignmentOptions.Center);
+            PlaceTL(label.rectTransform, lx, top + (on ? 12f : 2f), lw, bottom - top - (on ? 16f : 6f));
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            if (!on) HoverLift.Add(tab, label.rectTransform, new Vector2(0f, -3f));
         }
 
         private void DrawColTabsPlain()
@@ -349,6 +380,7 @@ namespace Deck.UI
                 case "legendaire": return pl ? "Légendaires" : "Légendaire";
                 case "mythique": return pl ? "Mythiques" : "Mythique";
                 case "interdit": return pl ? "Souvenirs interdits" : "Souvenir interdit";
+                case "atout": return pl ? "Atouts" : "Atout";
                 case "jeton": return "Jetons";
                 case "malediction": return pl ? "Malédictions" : "Malédiction";
                 case "boss": return "Melchisédech";
@@ -356,19 +388,8 @@ namespace Deck.UI
             }
         }
 
-        private float DrawClassCards(RectTransform c, F.CodexClassV cls)
-        {
-            if (cls == null) return 100f;
-            TextMeshProUGUI head = Txt(c, "<b>" + cls.name + "</b>  ·  <b>" + cls.maxHp + " PV</b>  ·  <b>" + cls.mechanic + "</b>   <i>" + cls.innateName + " : " + cls.innateText + "</i>",
-                26, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(head.rectTransform, 76, 4, 1768, 40);
-            head.enableAutoSizing = true; head.fontSizeMin = 15; head.fontSizeMax = 26;
-            float y = DrawCardGroups(c, cls.cards, 56f, null, cls);
-            return y;
-        }
-
         /// <summary>Les cartes rangées par rareté (un petit titre, le nombre, un trait) ; 8 par rangée.</summary>
-        private float DrawCardGroups(RectTransform c, List<F.CardV> cards, float y, string intro, F.CodexClassV cls = null)
+        private float DrawCardGroups(RectTransform c, List<F.CardV> cards, float y, string intro, string skip = null)
         {
             if (!string.IsNullOrEmpty(intro))
             {
@@ -379,7 +400,7 @@ namespace Deck.UI
             }
             const float w = 190f, sx = 218f;
             float h = w * 1.5625f;
-            foreach (var g in cards.GroupBy(k => k.rarity))
+            foreach (var g in cards.Where(k => k.rarity != skip).GroupBy(k => k.rarity))
             {
                 var list = g.ToList();
                 TextMeshProUGUI gt = Txt(c, "<b>" + RarityTitle(g.Key, list.Count) + "</b>   <i><color=#6f6559>" + list.Count + (list.Count > 1 ? " cartes" : " carte") + "</color></i>", 25, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
@@ -392,7 +413,6 @@ namespace Deck.UI
                     float cx = 76f + w * 0.5f + (i % 8) * sx, cy = y + h * 0.5f + (i / 8) * (h + 28f);
                     ColCard(c, list[i], cx, cy, w);
                 }
-                if (cls != null && g.Key == "depart") MechanicNote(c, cls, 76f + Mathf.Min(8, list.Count) * sx + 40f, y);
                 y += Mathf.CeilToInt(list.Count / 8f) * (h + 28f) + 26f;
             }
             return y;
@@ -411,14 +431,14 @@ namespace Deck.UI
             // Les Pages du Livre (20 décembre) : une carte d'une page que ce joueur n'a pas encore ouverte se montre fermée, avec son numéro
             if (card.page > Profile.Pages)
             {
-                Image veil = Img(face, null, "Page fermée"); veil.color = UiKit.Hex(0x2a2622); veil.raycastTarget = false;
+                Image veil = Img(face, "carte_fermee", "Page fermée"); veil.raycastTarget = false; // l'œil du Livre, fermé (24 décembre ; avant, un rectangle noir)
                 UiKit.Stretch(veil.rectTransform);
-                UiKit.InkOutline(veil.gameObject, 6f);
-                TextMeshProUGUI pg = Txt(veil.rectTransform, "PAGE " + Deck.Rules.Arcana.ArcanaPages.Roman(card.page), 64, UiKit.Cream, true, TextAlignmentOptions.Center, 8);
-                Local(pg.rectTransform, 0f, 40f, FaceW - 40f, 90f);
+                if (veil.sprite == null) { veil.color = UiKit.Hex(0x2a2622); UiKit.InkOutline(veil.gameObject, 6f); }
+                TextMeshProUGUI pg = Txt(veil.rectTransform, "PAGE " + Deck.Rules.Arcana.ArcanaPages.Roman(card.page), 54, UiKit.Cream, true, TextAlignmentOptions.Center, 6);
+                Local(pg.rectTransform, 0f, 92f, FaceW - 90f, 80f); pg.textWrappingMode = TextWrappingModes.NoWrap; pg.enableAutoSizing = true; pg.fontSizeMin = 30; pg.fontSizeMax = 54;
                 TextMeshProUGUI hint = Txt(veil.rectTransform, "à gagner", 40, UiKit.Hex(0xbdb39c), false, TextAlignmentOptions.Center);
                 hint.fontStyle = FontStyles.Italic;
-                Local(hint.rectTransform, 0f, -50f, FaceW - 40f, 60f);
+                Local(hint.rectTransform, 0f, 152f, FaceW - 90f, 56f);
                 DebugCollectionLocked++;
                 DebugCollectionCards++;
                 return;
@@ -449,148 +469,18 @@ namespace Deck.UI
             DebugCollectionCards++;
         }
 
-        /// <summary>À droite des cartes de départ : « Sa façon de jouer », avec un trait à la couleur de la classe.</summary>
-        private void MechanicNote(RectTransform c, F.CodexClassV cls, float x, float y)
-        {
-            // 20 décembre (« des plus beaux menus ») : comme sur la fiche du héros, une ligne par façon de jouer, le nom en gras, une puce rouge
-            float w = Mathf.Max(400f, 1844f - x);
-            Image bar = Img(c, "__aucun", "Trait de classe"); bar.sprite = null; bar.color = ClassInk(cls.id);
-            PlaceTL(bar.rectTransform, x, y + 16f, 5f, 250f);
-            TextMeshProUGUI t = Txt(c, "SA FAÇON DE JOUER", 21, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(t.rectTransform, x + 30f, y + 14f, w - 34f, 34f);
-            List<string> lines = TitleMenu.StyleLines(cls.mechanic, cls.mechanicText);
-            float textW = w - 80f, room = 210f, size = 28f;
-            var ts = new List<TextMeshProUGUI>();
-            foreach (string s in lines)
-            {
-                TextMeshProUGUI l = Txt(c, s, size, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                l.textWrappingMode = TextWrappingModes.Normal; l.lineSpacing = 4f;
-                ts.Add(l);
-            }
-            for (; size >= 17f; size -= 1f)
-            {
-                float total = 0f;
-                foreach (TextMeshProUGUI l in ts) { l.fontSize = size; total += l.GetPreferredValues(l.text, textW, 0f).y + 10f; }
-                if (total <= room) break;
-            }
-            float yy = y + 58f;
-            foreach (TextMeshProUGUI l in ts)
-            {
-                float hgt = l.GetPreferredValues(l.text, textW, 0f).y;
-                PlaceTL(l.rectTransform, x + 66f, yy, textW, hgt + 4f);
-                Image dot = Img(c, "notes_puce", "Puce");
-                if (dot.sprite != null) Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 18, 18); else { dot.color = UiKit.Red; Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 9, 9); }
-                yy += hgt + 10f;
-            }
-        }
-
         // ------------------------------------------------------------------ reliques et fioles
-
-        private float DrawItems(RectTransform c, List<(string id, string name, string text, bool relic)> items)
-        {
-            const float colW = 442f, rowH = 250f;
-            for (int i = 0; i < items.Count; i++)
-            {
-                var it = items[i];
-                float x = 76f + (i % 4) * colW, y = 14f + (i / 4) * rowH;
-                RectTransform icon = UiKit.Rect("Icône " + it.name, c);
-                PlaceTL(icon, x + colW * 0.5f - 60f - 10f, y, 120, 120);
-                Texture2D tex = it.relic ? RelicTex(it.id) : FioleTex(it.id);
-                if (tex != null) { var ri = icon.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false; }
-                else
-                {
-                    Image p = icon.gameObject.AddComponent<Image>(); p.color = UiKit.Muted;
-                    if (it.id.Length == 0) { TextMeshProUGUI q = Txt(icon, "?", 72, UiKit.Cream, true, TextAlignmentOptions.Center); q.raycastTarget = false; UiKit.Stretch(q.rectTransform); } // pas encore gagnée
-                }
-                TextMeshProUGUI n = Txt(c, it.name, 23, UiKit.Ink, true, TextAlignmentOptions.Top);
-                PlaceTL(n.rectTransform, x, y + 126f, colW - 20f, 32f);
-                n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 23;
-                TextMeshProUGUI t = Txt(c, it.text, 18, UiKit.Ink, false, TextAlignmentOptions.Top);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 18;
-                PlaceTL(t.rectTransform, x + 10f, y + 160f, colW - 40f, 80f);
-                DebugCollectionCards++;
-            }
-            return 14f + Mathf.CeilToInt(items.Count / 4f) * rowH;
-        }
 
         /// <summary>Pour le test : trophées rangés à part dans l'onglet des reliques, et le bas du dernier (en px du contenu).</summary>
         public int DebugCollectionTrophies;
         public float DebugCollectionTrophyBottom;
         public string DebugCollectionTrophyHow = "";
 
-        /// <summary>
-        /// Les trophées, sous la grille des reliques : un titre, puis pour chacun son dessin, son nom, ce qu'il fait,
-        /// et la seule façon de le gagner (« Le Diable par la Queue » : en battant le possédé quand il se révèle).
-        /// </summary>
-        private float DrawTrophies(RectTransform c, List<F.RelicV> list, float y)
-        {
-            DebugCollectionTrophies = list.Count; DebugCollectionTrophyBottom = 0f; DebugCollectionTrophyHow = "";
-            if (list.Count == 0) return y;
-            y += 6f;
-            string head = list.Count > 1 ? "Trophées" : "Trophée";
-            TextMeshProUGUI gt = Txt(c, "<b>" + head + "</b>   <i><color=#6f6559>ne sort d'aucun coffre</color></i>", 25, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(gt.rectTransform, 76, y, 700, 36);
-            float tw = gt.GetPreferredValues().x;
-            InkStroke(c, 76 + tw + 24f, y + 19f, 1768 - tw - 24f, 2, 0f);
-            y += 54f;
-            foreach (F.RelicV r in list)
-            {
-                RectTransform icon = UiKit.Rect("Icône " + r.name, c);
-                PlaceTL(icon, 96, y, 120, 120);
-                Texture2D tex = RelicTex(r.id);
-                if (tex != null) { var ri = icon.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false; }
-                else { Image p = icon.gameObject.AddComponent<Image>(); p.color = UiKit.Muted; }
-                Image crown = Img(c, "picto_couronne", "Trophée");
-                crown.raycastTarget = false;
-                PlaceTL(crown.rectTransform, 252, y + 4f, 40, 40);
-                TextMeshProUGUI n = Txt(c, r.name, 27, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(n.rectTransform, 304, y + 4f, 1100f, 40f);
-                TextMeshProUGUI t = Txt(c, r.text, 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(t.rectTransform, 252, y + 50f, 1500f, 30f);
-                TextMeshProUGUI hw = Txt(c, r.how, 19, UiKit.Muted, false, TextAlignmentOptions.TopLeft);
-                hw.fontStyle = FontStyles.Italic;
-                hw.textWrappingMode = TextWrappingModes.Normal;
-                hw.enableAutoSizing = true; hw.fontSizeMin = 14; hw.fontSizeMax = 19;
-                PlaceTL(hw.rectTransform, 252, y + 84f, 1500f, 36f);
-                DebugCollectionCards++;
-                DebugCollectionTrophyHow = r.how;
-                y += 134f;
-                DebugCollectionTrophyBottom = y;
-            }
-            return y;
-        }
-
         // ------------------------------------------------------------------ anges
-
-        private float DrawFoes(RectTransform c)
-        {
-            float y = 4f;
-            const float colW = 442f, cardW = 150f;
-            float cardH = cardW * 1.5625f, blockH = cardH + 40f;
-            foreach (var g in _codex.foes.GroupBy(f => f.chapter).OrderBy(g => g.Key == 0 ? 99 : g.Key))
-            {
-                var list = g.ToList();
-                string head = g.Key == 0 ? "Partie courte et renforts" : "Chapitre " + g.Key;
-                TextMeshProUGUI gt = Txt(c, "<b>" + head + "</b>   <i><color=#6f6559>" + list.Count + (list.Count > 1 ? " anges" : " ange") + "</color></i>", 25, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(gt.rectTransform, 76, y, 600, 36);
-                float tw = gt.GetPreferredValues().x;
-                InkStroke(c, 76 + tw + 24f, y + 19f, 1768 - tw - 24f, 2, 0f);
-                y += 50f;
-                for (int i = 0; i < list.Count; i++)
-                {
-                    F.CodexFoeV f = list[i];
-                    float x = 76f + (i % 4) * colW, top = y + (i / 4) * blockH;
-                    FoeBlock(c, f, x, top, cardW, cardH, colW);
-                }
-                y += Mathf.CeilToInt(list.Count / 4f) * blockH + 20f;
-            }
-            return y;
-        }
 
         private void FoeBlock(RectTransform c, F.CodexFoeV f, float x, float top, float cardW, float cardH, float colW)
         {
-            string cardName = _art != null ? _art.MonsterCardName(f.id, 0, f.boss) : f.id;
+            string cardName = f.chapter == 0 ? "possede" : _art != null ? _art.MonsterCardName(f.id, 0, f.boss) : f.id; // « Parmi vous » : le possédé (Gabriel, avant)
             Texture2D flip = FlipNamed(cardName);
             float cx = x + cardW * 0.5f + 4f, cy = top + cardH * 0.5f + 6f;
             RectTransform card = flip != null
@@ -604,9 +494,9 @@ namespace Deck.UI
             TextMeshProUGUI n = Txt(c, f.name, 24, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
             PlaceTL(n.rectTransform, x + cardW + 22f, top + 4f, colW - cardW - 40f, 32f);
             n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 24;
-            TextMeshProUGUI hp = Txt(c, f.hp + " PV" + tag, 19, UiKit.Red, true, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI hp = Txt(c, f.hp > 1 ? f.hp + " PV" + tag : "une carte de héros", 19, UiKit.Red, true, TextAlignmentOptions.TopLeft);
             PlaceTL(hp.rectTransform, x + cardW + 22f, top + 38f, colW - cardW - 40f, 26f);
-            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName + "</b>. ") + f.rule, 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName.TrimEnd('.') + "</b>. ") + FoeRule(f), 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             r.textWrappingMode = TextWrappingModes.Normal;
             r.enableAutoSizing = true; r.fontSizeMin = 12; r.fontSizeMax = 18;
             PlaceTL(r.rectTransform, x + cardW + 22f, top + 68f, colW - cardW - 40f, cardH - 60f);

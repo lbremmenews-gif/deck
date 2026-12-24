@@ -1307,6 +1307,12 @@ namespace Deck.UI
                 yield return Shot(Path.Combine(dir, "unity_collection_anges.png"));
                 yield return new WaitForSecondsRealtime(1.0f);
                 yield return Shot(Path.Combine(dir, "unity_collection_anges_fin.png"));
+                // rangés par lieu (24 décembre) : le Jardin et la Mer de Verre, puis tout en bas
+                Debug.Log("[TITRE] bestiaire : bandeaux manquants «" + _collection.DebugBestiaryMissing + " »" + (_collection.DebugBestiaryMissing == "" ? "" : " (ÉCHEC)"));
+                _collection.DebugCollectionWheel(1800f); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges_milieu.png"));
+                _collection.DebugCollectionWheel(100000f); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges_bas.png"));
                 foreach (int tab in new[] { 1, 2, 4, 5, 6, 7, 8, 10, 11, 12 })
                 {
                     _collection.ShowCollectionTab(tab);
@@ -1314,7 +1320,15 @@ namespace Deck.UI
                     Debug.Log("[TITRE] onglet " + tab + " : " + _collection.DebugCollectionCards + " éléments");
                     // l'en-tête de chaque héros (son pouvoir de départ y est écrit, comme au choix des héros)
                     if (tab == 1 || tab == 2 || tab == 11 || tab == 12) yield return Shot(Path.Combine(dir, "unity_collection_heros_" + tab + ".png"));
-                    if (tab == 7) yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
+                    if (tab == 7)
+                    {
+                        // sur leurs étagères (24 décembre) ; tout en bas, la relique sous son drap et la niche du trophée
+                        yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
+                        _collection.DebugCollectionWheel(100000f); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot(Path.Combine(dir, "unity_collection_reliques_bas.png"));
+                    }
+                    if (tab == 5) yield return Shot(Path.Combine(dir, "unity_collection_pour_tous.png"));
+                    if (tab == 8) yield return Shot(Path.Combine(dir, "unity_collection_fioles.png"));
                     // le Lexique en imagier (24 décembre) : un chapitre à la fois, chaque mot a sa vignette et sa phrase tient
                     if (tab == 10)
                         for (int k = 0; k < _collection.DebugLexiconCount; k++)
