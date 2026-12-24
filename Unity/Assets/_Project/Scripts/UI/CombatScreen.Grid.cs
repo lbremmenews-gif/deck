@@ -356,13 +356,15 @@ namespace Deck.UI
 
             // À gauche : le nom de l'étage, où en est la marche, puis le plateau.
             bool floors = g.floors > 1;
+            bool band = GridBand(g);   // le bandeau à la couleur de l'étage porte les deux titres (CombatScreen.GridBand.cs)
+            Color onBand = band ? UiKit.Cream : UiKit.Ink;
             float cell = GridSide / GridSpan(g);
             _gridCellNow = cell; _gridOriginNow = GridOrigin(g, GridX0, GridY0, cell);
             string place = floors && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
-            TextMeshProUGUI head = Txt(_phase, place, 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-            head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 44;
+            TextMeshProUGUI head = Txt(_phase, place, 34, onBand, true, TextAlignmentOptions.MidlineLeft, 4);
+            head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 46;
             head.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(head.rectTransform, GridX0, 80f, 400f, 56f);
+            PlaceTL(head.rectTransform, GridX0, band ? GbMid - 28f : 80f, 400f, 56f);
             Gothic(head, floors && !string.IsNullOrEmpty(g.floorName) ? g.floorName : "Le Paradis");
             string region = g.cases.Where(c => c.x == g.x && c.y == g.y).Select(c => GridRegionNames[Mathf.Clamp(c.region, 0, 6)]).FirstOrDefault() ?? "";
             bool darkNote = f.possessed || (floors && g.seesAround);
@@ -386,15 +388,15 @@ namespace Deck.UI
             DebugGridStatus = status;
             string beside = darkNote ? "Cases sombres : toi seul les vois" : trib.Length > 0 ? "Tribunal à la fin de l'étage" : "Dernier étage";
             if (brief && !darkNote && trib.Length > 0 && !g.tribunalEveryFloor) beside = "Tribunal à l'étage " + (g.tribunalFloor + 1);
-            TextMeshProUGUI st = Txt(_phase, brief ? beside : status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI st = Txt(_phase, brief ? beside : status, 20, nightLeft <= 3 ? UiKit.Red : brief ? onBand : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
             st.enableAutoSizing = true; st.fontSizeMin = 13; st.fontSizeMax = 20;
             st.textWrappingMode = TextWrappingModes.NoWrap;
             if (brief)
             {
                 st.alignment = TextAlignmentOptions.MidlineRight; st.fontStyle = FontStyles.Italic;
-                PlaceTL(st.rectTransform, GridX0 + 410f, 94f, GridSide - 410f, 32f);
+                PlaceTL(st.rectTransform, GridX0 + 410f, band ? GbMid - 14f : 94f, GridSide - 410f, 32f);
             }
-            else PlaceTL(st.rectTransform, GridX0, 132f, darkNote ? 544f : GridSide, 30f);
+            else PlaceTL(st.rectTransform, GridX0, band ? 146f : 132f, darkNote ? 544f : GridSide, 30f);
             TipOnText(st.rectTransform, "La marche", nightAt <= 0
                 ? (floors && trib.Length > 0 ? "Derrière la Porte, un tribunal, puis l'étage suivant. " : "") + "Plus la table marche, plus les anges sont forts, et Melchisédech aussi."
                 : floors
@@ -469,9 +471,9 @@ namespace Deck.UI
                     break;
             }
             DebugGridTitle = title;
-            TextMeshProUGUI tt = Txt(_phase, title, 38, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
+            TextMeshProUGUI tt = Txt(_phase, title, 38, onBand, true, TextAlignmentOptions.MidlineLeft, 3);
             tt.enableAutoSizing = true; tt.fontSizeMin = 22; tt.fontSizeMax = 38;
-            PlaceTL(tt.rectTransform, GridRx, 82f, 740f, 50f); // s'arrête avant l'« onglet sombre » du possédé (x 1708 à 1904, y 82 à 126)
+            PlaceTL(tt.rectTransform, GridRx, band ? GbMid - 25f : 82f, 740f, 50f); // s'arrête avant l'« onglet sombre » du possédé (x 1708 à 1904, y 82 à 126)
             if (!string.IsNullOrEmpty(plain)) { Gothic(tt, plain); tt.fontSizeMax = 46; }
             if (!string.IsNullOrEmpty(sub))
             {
@@ -479,12 +481,12 @@ namespace Deck.UI
                 sb.fontStyle = FontStyles.Italic;
                 sb.textWrappingMode = TextWrappingModes.Normal;
                 sb.enableAutoSizing = true; sb.fontSizeMin = 14; sb.fontSizeMax = 21;
-                PlaceTL(sb.rectTransform, GridRx, 132f, GridRw - 20f, 60f);
+                PlaceTL(sb.rectTransform, GridRx, band ? GbSub : 132f, GridRw - 20f, band ? 46f : 60f);
                 if (subTip != null)
                 {
                     // la boîte suit la ligne écrite (une ligne) : la bulle ne s'ouvre pas sous les cartes
                     sb.rectTransform.sizeDelta = new Vector2(Mathf.Min(GridRw - 20f, sb.Measure(sub).x + 8f), 30f);
-                    PlaceTL(sb.rectTransform, GridRx, 134f, sb.rectTransform.sizeDelta.x, 30f);
+                    PlaceTL(sb.rectTransform, GridRx, band ? GbSub : 134f, sb.rectTransform.sizeDelta.x, 30f);
                     TipOnText(sb.rectTransform, "Le Chef", subTip);
                 }
             }
