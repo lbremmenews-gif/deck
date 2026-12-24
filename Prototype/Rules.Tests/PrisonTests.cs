@@ -23,17 +23,11 @@ namespace Deck.Rules.Tests
         /// Une partie arrêtée sur le vote de la prison.
         private static ArcanaGame AtPrison(ulong seed)
         {
-            int odds = ArcanaGame.PrisonOdds;
-            ArcanaGame.PrisonOdds = 1; ArcanaGame.BotsSabotage = false;
-            try
+            for (ulong k = 0; k < 60; k++)
             {
-                for (ulong k = 0; k < 60; k++)
-                {
-                    ArcanaGame g = NewGame(seed * 100 + k);
-                    if (GridFlowTests.Play(g, seed, x => x.Phase == FlowPhase.Place && x.ViewFor(0).grid.placeId == ArcanaGame.PrisonPlace)) return g;
-                }
+                ArcanaGame g = NewGame(seed * 100 + k);
+                if (GridFlowTests.Play(g, seed, x => x.Phase == FlowPhase.Place && x.ViewFor(0).grid.placeId == ArcanaGame.PrisonPlace)) return g;
             }
-            finally { ArcanaGame.PrisonOdds = odds; ArcanaGame.BotsSabotage = true; }
             throw new InvalidOperationException("aucune prison");
         }
 
@@ -232,10 +226,15 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Le_robot_de_secours_joue_avec_un_prisonnier_et_ne_le_vise_jamais()
         {
-            ArcanaGame g = AtPrison(4);
-            VoteAll(g, 2);
-            Assert.True(GridFlowTests.Play(g, 4, x => x.Phase == FlowPhase.Combat || x.Prisoner < 0));
+            ArcanaGame g = null;
+            for (ulong k = 4; k < 24 && (g == null || g.Prisoner != 2); k++)
+            {
+                g = AtPrison(k);
+                VoteAll(g, 2);
+                GridFlowTests.Play(g, k, x => x.Phase == FlowPhase.Combat || x.Prisoner < 0);   // la clé avant le premier combat : une autre partie
+            }
             Assert.Equal(2, g.Prisoner);
+            Assert.Equal(FlowPhase.Combat, g.Phase);
             int cell = g.ViewFor(2).combat.myHero, played = 0;
             var rng = new Rng(9);
             for (int t = 0; t < 600 && g.Phase == FlowPhase.Combat; t++)

@@ -18,6 +18,7 @@ namespace Deck.Rules.Tests
         {
             FlowOptions opt = FlowOptions.GrandMap();
             opt.Pages = pages;
+            opt.Prison = false;   // elle prend la place d'un mystère : ici, on compte les événements des pages
             var g = new ArcanaGame(Deck.FlowTests.FlowTests.SoftBlows(), seed, opt);
             foreach (string c in classes ?? Four) g.AddPlayer(c);
             g.Start(); g.AutoBags();
@@ -166,7 +167,7 @@ namespace Deck.Rules.Tests
         public void Pages_ouvertes_on_croise_les_nouvelles_cartes_et_les_nouveaux_evenements()
         {
             var cards = new HashSet<string>(); var events = new HashSet<string>();
-            for (ulong seed = 720; seed < 734; seed++)   // 14 parties depuis le 24 décembre : la prison prend la place d'un mystère
+            for (ulong seed = 720; seed < 730; seed++)
             {
                 ArcanaGame g = Play(seed, ArcanaPages.Count);
                 Assert.Equal(FlowPhase.Over, g.Phase);

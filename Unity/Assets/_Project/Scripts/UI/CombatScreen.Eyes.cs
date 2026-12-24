@@ -78,6 +78,7 @@ namespace Deck.UI
         private void ShadowEyes(RectTransform panel, F.FlowView f, F.SecretV s, float W, float H)
         {
             bool inCombat = (F.FlowPhase)f.phase == F.FlowPhase.Combat;
+            bool jailed = _v != null && f.seats.Any(x => x.player == _v.playerId && x.prison);   // en prison : ni œil de combat, ni Révélation
 
             // ---------------- page de gauche : les trois yeux et la Porte, quatre rangs de 134
             const float lx = -680f, lw = 620f, row0 = -186f, rowStep = 134f;
@@ -100,7 +101,7 @@ namespace Deck.UI
                     case "perdu": label = "PERDU"; when = "Il manquera au dernier combat."; ink = EyeLost; break;
                     case "ferme": label = "DÉJÀ OUVERT"; when = "Il se rouvre à l'étage suivant."; ink = ShadowDim; break;
                     case "pret": label = "PRÊT"; when = e.combat ? "Clique-le pour viser." : "Au bas de la carte."; ink = UiKit.Ochre; break;
-                    default: label = "EN RÉSERVE"; when = !e.combat ? "Sur la carte, pendant le vote." : inCombat ? "En combat, mais pas maintenant." : "Au prochain combat."; ink = ShadowDim; break;
+                    default: label = "EN RÉSERVE"; when = !e.combat ? "Sur la carte, pendant le vote." : jailed ? "Pas depuis la prison." : inCombat ? "En combat, mais pas maintenant." : "Au prochain combat."; ink = ShadowDim; break;
                 }
                 Image icon = ShadowPower(panel, live ? "oeil_pret" : "oeil_" + st, 120f, st == "reserve", whispered, e.name, label, ink, when, EyeBody(e), !live, lx, lw, row0 + i * rowStep);
                 if (whispered) DebugShadowWhisperEye = e.id;
@@ -150,7 +151,7 @@ namespace Deck.UI
             {
                 ShadowRule(panel, rx, y, rw);
                 ShadowHead(panel, "LA RÉVÉLATION", rx, y + 28f, rw);
-                TextMeshProUGUI where = Txt(panel, f.grid != null && f.grid.canReveal ? "le bouton rouge, en combat" : f.grid != null && f.grid.revealUsed ? "à l'étage suivant" : "en combat, à partir du 2e étage", 16, ShadowDim, false, TextAlignmentOptions.MidlineRight);
+                TextMeshProUGUI where = Txt(panel, jailed ? "pas depuis la prison" : f.grid != null && f.grid.canReveal ? "le bouton rouge, en combat" : f.grid != null && f.grid.revealUsed ? "à l'étage suivant" : "en combat, à partir du 2e étage", 16, ShadowDim, false, TextAlignmentOptions.MidlineRight);
                 where.fontStyle = FontStyles.Italic;
                 Local(where.rectTransform, rx + rw * 0.5f, y + 28f, rw, 24f);
                 // le détail (le trophée des vainqueurs, la réserve de PV) reste dans la bulle du bouton SE RÉVÉLER
