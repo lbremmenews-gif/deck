@@ -3315,6 +3315,7 @@ namespace Deck.UI
             const string dir = "../prison/", Name = Deck.Rules.Flow.ArcanaGame.PrisonName;
             const int PlacePh = (int)Deck.Rules.Flow.FlowPhase.Place, InfoPh = (int)Deck.Rules.Flow.FlowPhase.MapInfo, MovePh = (int)Deck.Rules.Flow.FlowPhase.GrandMap;
             var away = new Vector2(1400f, 1060f);   // la souris loin des réponses : aucun survol sur les captures
+            var air = new Vector2(1040f, 800f);     // en combat, « away » est sur la main (une carte se levait) : la page vide entre mon héros et les anges
             bool grand0 = ArcanaAuthority.GrandMapMode, bots0 = _c.botsForOtherSeats, timer0 = ArcanaAuthority.BallTimer, sab0 = Deck.Rules.Flow.ArcanaGame.BotsSabotage;
             int odds0 = Deck.Rules.Flow.ArcanaGame.PrisonOdds, dist0 = Deck.Rules.Flow.ArcanaGame.BotsCleDist;
             System.Action restore = () =>
@@ -3408,11 +3409,13 @@ namespace Deck.UI
                 string sheet = "flip_" + mine.flow.combat.heroes.First(h => h.id == unit).classId.ToLowerInvariant() + "_prison";
                 Check(Screen.DebugPrisonSheet == sheet && Screen.DebugCageBars >= 4 && Screen.DebugCageSign == "EN PRISON",
                     "lot PRI : sa carte est en pyjama rayé, derrière des barreaux, sous la pancarte (« " + Screen.DebugPrisonSheet + " », " + Screen.DebugCageBars + " barreaux, « " + Screen.DebugCageSign + " »)");
-                yield return Move(away); yield return Shot(dir + "unity_prison_combat_cellule.png");
+                Check(Screen.DebugCellNote.StartsWith("Rien ne t'atteint"), "lot PRI : au premier tour, la règle est écrite sous sa pastille (« " + Screen.DebugCellNote.Replace("\n", " ") + " »)");
+                yield return Move(air); yield return Shot(dir + "unity_prison_combat_cellule.png");
                 _c.SelectSeat(me); yield return BeauCalm(1.6f);
                 Check(Screen.DebugCellHero == unit && Screen.DebugPrisonSheet == sheet && Screen.DebugCellBadges == 1 && View(me).hand.All(c => !c.validTargets.Contains(unit)),
                     "lot PRI : un allié voit la cage, les barreaux sur l'écusson, et aucune de ses cartes ne peut viser le prisonnier (« " + Screen.DebugPrisonSheet + " », " + Screen.DebugCellBadges + " écusson)");
-                yield return Move(away); yield return Shot(dir + "unity_prison_combat_allie.png");
+                Check(Screen.DebugCellNote == "", "lot PRI : ce mot n'est écrit que chez le prisonnier");
+                yield return Move(air); yield return Shot(dir + "unity_prison_combat_allie.png");
                 // la cage tombe (au début d'un vrai combat ; ici, à la demande), puis le prisonnier lance une assiette : les barreaux tremblent chez son allié
                 Screen.DebugDropCage(); yield return new WaitForSecondsRealtime(0.2f);
                 yield return Shot(dir + "unity_prison_cage_tombe.png", false);
@@ -3422,6 +3425,8 @@ namespace Deck.UI
                 for (float w = 0f; Screen.DebugCageRattles == rattles && w < 4f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
                 Check(thrown && Screen.DebugCageRattles > rattles, "lot PRI : le prisonnier joue « " + plate + " », ses barreaux tremblent chez son allié (" + (Screen.DebugCageRattles - rattles) + ")");
                 yield return new WaitForSecondsRealtime(Deck.Vfx.CardFlipbook.HitTime); yield return Shot(dir + "unity_prison_barreaux_tremblent.png", false);
+                _c.SelectSeat(cell); yield return BeauCalm(1f);
+                Check(View(cell).endedTurn || View(cell).discardCount == 0 || Screen.DebugCellNote == "", "lot PRI : une carte jouée, le mot laisse sa place au compteur de dégâts");
             }
 
             // 3. la table refuse

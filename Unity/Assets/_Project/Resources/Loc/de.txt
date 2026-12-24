@@ -6228,7 +6228,7 @@ Personne n'entre, personne ne gagne rien.	Niemand geht hinein, niemand gewinnt e
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Eine freie Zelle. Geht einer von euch hinein, erhalten alle anderen je {0} Relikte und {1} verbesserte Karten.
 Qui entre en prison ?	Wer geht ins Gefängnis?
 Il se bat depuis sa cellule, sans son jeu	Er kämpft aus seiner Zelle, ohne sein Deck
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Du kämpfst aus deiner Zelle. Nichts erreicht dich, und dein Deck wartet draußen.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Nichts erreicht dich.\nDein Deck wartet draußen.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Ihr habt abgestimmt. Der Tisch ging woandershin. Jemand hält die Karte an eurer Stelle.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Das ist nicht der Weg, den ihr gewählt habt. Einer von euch wusste es schon.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Eure Füße haben jemandem gehorcht. Nicht euch. Sucht den, der nicht überrascht ist.

@@ -7387,7 +7387,7 @@ Personne n'entre, personne ne gagne rien.	No one goes in, no one gains anything.
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	A free cell. If one of you goes in, each of the others gets {0} relics and {1} upgraded cards.
 Qui entre en prison ?	Who goes to prison?
 Il se bat depuis sa cellule, sans son jeu	They fight from their cell, without their deck
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	You fight from your cell. Nothing reaches you, and your deck is waiting outside.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Nothing reaches you.\nYour deck is waiting outside.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	You voted. The table went elsewhere. Someone is holding the map for you.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	This is not the path you had chosen. One of you already knew.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Your feet obeyed someone. Not you. Look for the one who isn't surprised.

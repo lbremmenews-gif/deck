@@ -15,10 +15,9 @@ namespace Deck.UI
     /// (elle se cale sur la direction qu'on a montrée). Autour, quatre écriteaux fléchés, NORD, EST, SUD, OUEST : ce sont eux qu'on
     /// clique ; tant qu'on n'a rien montré, ils battent l'un après l'autre et une consigne surlignée dit « CLIQUE UNE DIRECTION ».
     /// Les pièces viennent de Docs/maquette-vfx/boussole.js (Resources/Ui) ; sans elles, la rose d'avant reste (CombatScreen.GridInk.cs).
-    /// Rien ne se touche : écriteau du nord y 302 à 368, cadran y 373 à 583, écriteau du sud y 588 à 654 (« Ce qui a été dit sur la
-    /// Porte » commence à y 658) ; ouest x 1060 à 1296, est x 1534 à 1770 ; consigne x 950 à 1280, y 304 à 373 (l'écriteau du nord
-    /// commence à x 1315) ; flèche x 1112 à 1188, y 375 à 433 ; sceaux de l'ouest au-dessus de son écriteau (y 417 à 443, x 1209 au plus tôt
-    /// tant que je n'ai rien montré : trois autres joueurs au plus).
+    /// Le 24 décembre (« trop austère »), le tout est posé sur une enluminure : un grand panneau de couleur peint sur la page (PagePlate, y 282 à
+    /// 644), bleu pour la boussole, violet pour la boule. Rien ne se touche : écriteau du nord y 299 à 361, cadran y 365 à 561, écriteau du
+    /// sud y 565 à 627 ; consigne x 970 à 1290, à gauche de l'écriteau du nord (x 1315).
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -32,7 +31,18 @@ namespace Deck.UI
         /// <summary>Pour les tests : le texte de la ligne sous la consigne, et le décompte des joueurs qui ont montré une direction.</summary>
         public string DebugCompassCount { get; private set; } = "";
 
-        private const float CompassX = 1415f, CompassY = 478f, CompassSize = 210f;
+        private const float CompassX = 1415f, CompassY = 463f, CompassSize = 196f;
+        // l'enluminure de la page de droite (image : Docs/maquette-vfx/enluminure.js)
+        private const float PnY = 282f, PnW = 910f, PnH = 362f;
+        private static readonly Color PnBlue = UiKit.Hex(0x2f548f), PnViolet = UiKit.Hex(0x5d4585), PnSoft = UiKit.Hex(0xc3c9d6);
+
+        /// <summary>Le grand panneau de couleur peint sur la page de droite, derrière la boussole ou la boule : cadre d'encre, filet crème, rayons.</summary>
+        private void PagePlate(Color hue)
+        {
+            Image plate = Img(_phase, "page_enluminure", "Enluminure");
+            plate.color = hue; plate.raycastTarget = false;
+            PlaceTL(plate.rectTransform, GridRx, PnY, PnW, PnH);
+        }
         private float _compassAngle, _compassVel, _compassAt = -1f;
 
         private void GridMoveCompass(F.FlowView f, F.GridV g, int me)
@@ -40,8 +50,12 @@ namespace Deck.UI
             DebugGridRose = true; DebugCompass = true;
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
             float half = CompassSize * 0.5f;
+            PagePlate(PnBlue);
 
             // ---- le cadran, l'aiguille, l'œil
+            // le cadran est une encre transparente, faite pour le papier : un rond crème la porte sur l'enluminure
+            Image paper = Img(_phase, "pastille_nombre", "Fond du cadran"); paper.color = UiKit.Cream; paper.raycastTarget = false;
+            Place(paper.rectTransform, CompassX, CompassY, CompassSize - 6f, CompassSize - 6f);
             Image dial = Img(_phase, "boussole_cadran", "Cadran de la boussole");
             Place(dial.rectTransform, CompassX, CompassY, CompassSize, CompassSize);
             Image needle = Img(_phase, "boussole_aiguille", "Aiguille de la boussole");
@@ -107,15 +121,15 @@ namespace Deck.UI
                 bool can = g.dirs.Contains(d), vertical = d % 2 == 0;
                 F.GridCaseV to = g.cases.FirstOrDefault(c => c.x == g.x + GridDx[dd] && c.y == g.y + GridDy[dd]);
                 string cap = !can || to == null ? "bord de la carte" : to.done ? "déjà traversée" : to.kind == 0 ? (g.floors > 1 && !g.seesAround ? "" : "face cachée") : GridKindName(to.kind);
-                float w = vertical ? 200f : 236f, h = vertical ? 66f : 64f;
+                float w = vertical ? 200f : 236f, h = vertical ? 62f : 60f;
                 float sx = d == 1 ? 1f : d == 3 ? -1f : 0f, sy = d == 2 ? 1f : d == 0 ? -1f : 0f;
-                float cx = CompassX + sx * (half + 14f + w * 0.5f), cy = CompassY + sy * (half + 5f + h * 0.5f);
+                float cx = CompassX + sx * (half + 14f + w * 0.5f), cy = CompassY + sy * (half + 4f + h * 0.5f);
 
                 RectTransform box = UiKit.Rect("Écriteau " + GridDirNames[d], _phase);
                 Place(box, cx, cy, w, h);
                 Image plate = Img(box, "panneau_dir_" + d, "Papier");
                 Local(plate.rectTransform, 0f, 0f, w, h);
-                if (!can) plate.color = new Color(1f, 1f, 1f, 0.55f);
+                if (!can) plate.color = new Color(0.66f, 0.66f, 0.7f, 1f);
                 Image wash = null;
                 if (can)
                 {
@@ -123,7 +137,7 @@ namespace Deck.UI
                     Local(wash.rectTransform, 0f, 0f, w, h);
                 }
                 // le nom, dans la partie droite de l'écriteau (pas dans la pointe)
-                Color ink = d == mine ? UiKit.Red : can ? UiKit.Ink : CountGrey;
+                Color ink = d == mine ? UiKit.Red : UiKit.Ink;
                 TextMeshProUGUI lab = Txt(box, GridDirNames[d], vertical ? 24 : 26, ink, true, TextAlignmentOptions.Center, 4);
                 Local(lab.rectTransform, vertical ? 0f : -sx * 17f, vertical ? -sy * 11f : 0f, 150f, 34f);
                 if (!can)
@@ -150,7 +164,7 @@ namespace Deck.UI
                 float tx = vertical ? cx + w * 0.5f + 14f + mini * 0.5f : d == 1 ? cx - w * 0.5f + 6f + mini * 0.5f : cx + w * 0.5f - 6f - mini * 0.5f;
                 float ty = vertical ? cy - sy * 4f : cy + h * 0.5f + 7f + mini * 0.5f;
                 if (tileOn) GridMiniCase(_phase, to, g, tx, ty, mini);
-                TextMeshProUGUI note = Txt(_phase, cap, 21, can ? UiKit.Ink : CountGrey, false, d == 3 ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI note = Txt(_phase, cap, 21, can ? UiKit.Cream : PnSoft, false, d == 3 ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
                 note.fontStyle = FontStyles.Italic;
                 note.textWrappingMode = TextWrappingModes.NoWrap;
                 float nw = vertical ? 165f : 230f, wide = cap.Length > 0 ? Mathf.Min(nw, note.Measure(cap).x) : 0f;
@@ -206,19 +220,20 @@ namespace Deck.UI
             if (mine < 0)
             {
                 // 1er passage du PC : dans 225 px la consigne tombait à 14 points ; elle prend 330 px (les sceaux du nord sont partis à droite)
-                TextMeshProUGUI who = Txt(_phase, "À TOI :", 24, UiKit.Red, true, TextAlignmentOptions.Center, 2);
-                Place(who.rectTransform, 1115f, 320f, 330f, 32f);
-                Image mark = Img(_phase, "lavis_jaune", "Surligneur de la consigne");
-                Place(mark.rectTransform, 1115f, 356f, 330f, 34f);
+                TextMeshProUGUI who = Txt(_phase, "À TOI :", 24, WsGold, true, TextAlignmentOptions.Center, 2);
+                Place(who.rectTransform, 1130f, 312f, 320f, 32f);
+                Image mark = Img(_phase, "__aucun", "Étiquette de la consigne"); mark.sprite = null; mark.color = UiKit.Ochre; mark.raycastTarget = false;
+                Place(mark.rectTransform, 1130f, 354f, 320f, 42f);
+                UiKit.InkOutline(mark.gameObject, 2.5f);
                 TextMeshProUGUI what = Txt(_phase, "CLIQUE UNE DIRECTION", 21, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                 what.enableAutoSizing = true; what.fontSizeMin = 15; what.fontSizeMax = 21;
-                Place(what.rectTransform, 1115f, 356f, 318f, 30f);
+                Place(what.rectTransform, 1130f, 353f, 300f, 32f);
                 TipOnText(what.rectTransform, "Ta direction", "Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.");
-                Image arrow = Img(_phase, "fleche_courbe", "Flèche vers la boussole");
+                Image arrow = Img(_phase, "fleche_courbe_claire", "Flèche vers la boussole");
                 if (arrow.sprite != null)
                 {
                     arrow.color = Color.white;
-                    Place(arrow.rectTransform, 1150f, 404f, 76f, 57f);
+                    Place(arrow.rectTransform, 1150f, 403f, 64f, 48f);
                     RectTransform ar = arrow.rectTransform;
                     Vector2 home = ar.anchoredPosition;
                     float a0 = Now;
@@ -234,13 +249,13 @@ namespace Deck.UI
             }
             else
             {
-                TextMeshProUGUI you = Txt(_phase, "TU MONTRES", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-                Place(you.rectTransform, 1115f, 322f, 330f, 30f);
-                TextMeshProUGUI where = Txt(_phase, (mine == 1 || mine == 3 ? "L'" : "LE ") + GridDirNames[mine], 26, UiKit.Red, true, TextAlignmentOptions.Center, 3);
-                Place(where.rectTransform, 1115f, 354f, 330f, 34f);
-                TextMeshProUGUI still = Txt(_phase, "Tu peux encore changer.", 19, CountGrey, false, TextAlignmentOptions.Center);
+                TextMeshProUGUI you = Txt(_phase, "TU MONTRES", 20, UiKit.Cream, true, TextAlignmentOptions.Center, 2);
+                Place(you.rectTransform, 1130f, 314f, 320f, 30f);
+                TextMeshProUGUI where = Txt(_phase, (mine == 1 || mine == 3 ? "L'" : "LE ") + GridDirNames[mine], 30, WsGold, true, TextAlignmentOptions.Center, 3);
+                Place(where.rectTransform, 1130f, 349f, 320f, 38f);
+                TextMeshProUGUI still = Txt(_phase, "Tu peux encore changer.", 19, UiKit.Cream, false, TextAlignmentOptions.Center);
                 still.fontStyle = FontStyles.Italic;
-                Place(still.rectTransform, 1115f, 392f, 330f, 28f);
+                Place(still.rectTransform, 1130f, 387f, 320f, 28f);
             }
             // Les deux lignes grises du bas sont parties (24 décembre) : les flèches de la carte montrent qu'on peut y cliquer (la bulle de la
             // consigne le dit aussi), et la rangée des joueurs dit déjà qui a répondu.

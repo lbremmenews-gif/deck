@@ -234,7 +234,12 @@ namespace Deck.UI
             PlaceTL(_chapterT.rectTransform, 790f, 10f, Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
             // pas la place pour le nom de l'étage : on ne l'écrit pas, plutôt que « LA … » (24 décembre) ; il se lit au-dessus de la carte
             if (DebugTopAwake.Length > 0 && _chapterT.Measure(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
+            {
                 _chapterT.text = "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>";
+                // encore trop long (sept reliques et plus) : le pourcentage seul, entier ; le pas se lit au-dessus de la carte
+                if (_chapterT.Measure(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
+                    _chapterT.text = "<color=#E8735A>" + DebugTopAwake + "</color>";
+            }
             DrawOthers(v);
         }
 
@@ -339,6 +344,9 @@ namespace Deck.UI
         private void OthersVeil(List<(int hand, int en, F.SeatV seat)> rows)
         {
             if (rows.Count == 0 || _art == null || _art.Ui("voile_papier") == null) return;
+            // La Cène et les lieux où l'on désigne un héros ont déjà leur feuille claire peinte dans le décor, sous cette colonne :
+            // le voile par-dessus débordait sur le ciel (24 décembre)
+            if (Flow != null && (F.FlowPhase)Flow.phase == F.FlowPhase.Event && Flow.evt != null && SceneOf(Flow.evt.id)?.layout == "heros") return;
             bool pockets = rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0);
             float step = pockets ? 66f : 50f, right = 244f; // le papier plein passe sous toute la vie (« 100/100 » finit à x 245) : sur un lieu sombre, sa fin ne se lisait pas (24 décembre)
             foreach (var r in rows)
@@ -368,7 +376,7 @@ namespace Deck.UI
             // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
             // Dans un mini-jeu, la bande du bas montre déjà toute la table.
             // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
-            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair || (F.FlowPhase)f.phase == F.FlowPhase.Live || _pageShow > 0 || VictoryReportUp(f) || TreasureUp(f) || (F.FlowPhase)f.phase == F.FlowPhase.Tribunal || (F.FlowPhase)f.phase == F.FlowPhase.Bag
+            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair || (F.FlowPhase)f.phase == F.FlowPhase.Live || _pageShow > 0 || (F.FlowPhase)f.phase == F.FlowPhase.Reward || OverScreen || TreasureUp(f) || (F.FlowPhase)f.phase == F.FlowPhase.Tribunal || (F.FlowPhase)f.phase == F.FlowPhase.Bag
                 // le hall du Carole Hotel : les héros sont là, en grand, leur vie dessous ; la colonne la redisait par-dessus le mur (24 décembre) ;
                 // au bazar et à l'atelier, elle posait un carré clair sur le décor
                 || (F.FlowPhase)f.phase == F.FlowPhase.Hotel))
