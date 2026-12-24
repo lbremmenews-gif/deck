@@ -7,6 +7,7 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
                musicale qui siffle au loin, et une cloche de vache.
   mini_etables : la Porte des Étables. Une marche de désert : des tambours, un cor grave, une corde pincée, et des sabots de cheval en guise de caisse claire.
   mini_machin : le Machin. Le cœur d'une station polaire, à sept temps ; du vent, des verres frottés, et la boîte à musique d'une guirlande, avec une dent cassée.
+  mini_seau : Seau. Une valse de salle de bains : des gouttes, une horloge, des cordes pincées, et la scie du mur, jouée à l'archet.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -187,7 +188,44 @@ def machin():
     return salle(o, 2.4, 0.7, 150, 6000, 760, 0.34)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin}
+def seau():
+    b = 60 / 138; bars = 48; T = bars * 3 * b; p = Piste(T); rng = np.random.default_rng(2004)
+    def pince(f, d=0.5, tau=0.13):   # des cordes pincées dans une pièce carrelée
+        tt = t(d); return env(sum(np.sin(2 * np.pi * f * k * tt) * k ** -0.9 * np.exp(-tt / tau * (0.7 + 0.45 * k)) for k in range(1, 8)) + 0.16 * filtre(bruit(d, int(f)), 1200, 6000) * decay(d, 0.006), 0.002, 0.08)
+    def basse(f, d=0.75): tt = t(d); return env(np.tanh(1.3 * sum(np.sin(2 * np.pi * f * k * tt) * k ** -1.1 * np.exp(-tt * (2.4 + 1.6 * k)) for k in range(1, 7))), 0.004, 0.2)
+    def lame(notes):   # la scie du mur, sous son archet : elle glisse d'une note à l'autre, et tremble quand elle la tient
+        d = sum(q for _, q in notes) * b; n = int(d * SR); cible = np.zeros(n); fort = np.zeros(n); x = 0
+        for f, q in notes: k = int(q * b * SR); cible[x:x + k] = f or cible[x - 1]; fort[x:x + k] = 0.0 if not f else 1.0; x += k
+        cible[x:] = cible[x - 1]; k = int(0.085 * SR); w = np.hanning(2 * k + 1); w /= w.sum(); g = np.exp(np.convolve(np.pad(np.log(cible), k, mode='edge'), w, mode='valid')); e = np.convolve(np.pad(fort, k, mode='edge'), w, mode='valid')
+        tt = np.arange(n) / SR; tenue = np.convolve(np.pad((np.abs(np.gradient(g)) < 0.004) * 1.0, 4 * k, mode='edge'), np.ones(8 * k + 1) / (8 * k + 1), mode='valid'); ph = 2 * np.pi * np.cumsum(g * (1 + 0.013 * tenue * np.sin(2 * np.pi * 5.7 * tt))) / SR
+        return env((np.sin(ph) + 0.1 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph) + 0.035 * filtre(bruit(n / SR, 41)[:n], 2500, 7500)) * e * (0.82 + 0.18 * np.sin(2 * np.pi * 5.7 * tt + 1)), 0.12, 0.25)
+    def goutte(f): d = 0.16; return env(glisse(f * 0.8, f * 1.32, 0.05) * decay(0.05, 0.03), 0.002, 0.015) if f > 3000 else env(np.pad(glisse(f * 0.82, f * 1.2, 0.045), (0, int(d * SR) - int(0.045 * SR))) + ton(f * 1.2, d, 0.03), 0.002, 0.05)
+    def canard(): return env(filtre(np.tanh(3 * glisse(820, 1180, 0.08, (1, 0.8, 0.6))), 700, 6000), 0.006, 0.03)
+    # une valse de salle de bains : la mineur, un accord par mesure
+    A = [('A2', ('C4', 'E4')), ('A2', ('C4', 'E4')), ('G#2', ('B3', 'E4')), ('E2', ('B3', 'D4')), ('D3', ('D4', 'F4')), ('C3', ('C4', 'E4')), ('B2', ('B3', 'D#4')), ('E2', ('B3', 'D4'))]
+    B = [('F2', ('A3', 'C4')), ('F2', ('A3', 'C4')), ('C3', ('C4', 'E4')), ('C3', ('C4', 'E4')), ('D3', ('A3', 'F4')), ('A2', ('C4', 'E4')), ('B2', ('A3', 'D#4')), ('E2', ('G#3', 'D4'))]
+    C = [('A2', ('C4', 'E4')), ('A#2', ('C#4', 'E4')), ('B2', ('D4', 'F4')), ('C3', ('D#4', 'F#4')), ('C#3', ('E4', 'G4')), ('D3', ('F4', 'G#4')), ('D#3', ('F#4', 'A4')), ('E2', ('G#3', 'D4'))]
+    for m, (g, acc) in enumerate(A + A + B + A + C + A):
+        z = m * 3 * b; p.pose(z, basse(N[g]), 0.5, -0.1)
+        for c in (1, 2):
+            for i, n in enumerate(acc): p.pose((m * 3 + c) * b + 0.008 * i, pince(N[n]), 0.17, 0.3 if i else 0.12)
+        # l'horloge ; les gouttes tombent dans l'accord, jamais tout à fait au même endroit
+        for c in range(3): p.pose((m * 3 + c) * b, env(filtre(bruit(0.03, 7 + c % 2), 2600 if c else 1700, 8000) * decay(0.03, 0.005)), 0.13 if c else 0.2, 0.5 if (m * 3 + c) % 2 else -0.5)
+        for c in rng.choice([0.5, 1.5, 2.5, 1, 2], 2 if m % 2 else 1, replace=False): p.pose((m * 3 + c) * b, goutte(N[acc[rng.integers(2)]] * rng.choice([2, 4])), 0.15, rng.uniform(-0.9, 0.9))
+        if m in (7, 23, 47): p.pose((m * 3 + 1) * b, canard(), 0.13, 0.6); p.pose((m * 3 + 1.5) * b, canard(), 0.1, 0.6)
+        if m % 16 == 13: p.pose((m * 3 + 2) * b, env(filtre(np.tanh(3 * glisse(560, 760, 0.5)) * (0.55 + 0.45 * np.sin(2 * np.pi * 29 * t(0.5))), 500, 4200), 0.05, 0.15), 0.05, -0.7)
+    f = lambda q: [(N[n] if n else 0, d) for n, d in q]
+    chant = f([('E5', 2), ('D#5', 1), ('E5', 2), ('C5', 1), ('B4', 2), ('G#4', 1), ('B4', 3), ('D5', 2), ('C5', 1), ('C5', 2), ('A4', 1), ('F#5', 2), ('D#5', 1), ('E5', 2), (None, 1)])
+    reponse = f([('E5', 2), ('D#5', 1), ('E5', 2), ('A5', 1), ('G#5', 2), ('F5', 1), ('E5', 3), ('F5', 1), ('E5', 1), ('D5', 1), ('C5', 2), ('A4', 1), ('B4', 1), ('C5', 1), ('D#5', 1), ('E5', 2), (None, 1)])
+    pont = f([('A5', 2), ('G5', 1), ('F5', 3), ('G5', 2), ('E5', 1), ('C5', 3), ('F5', 1), ('E5', 1), ('D5', 1), ('E5', 2), ('C5', 1), ('B4', 1), ('C5', 1), ('D#5', 1), ('E5', 2), (None, 1)])
+    for m, notes, g in ((8, chant, 0.2), (16, pont, 0.2), (24, reponse, 0.21), (40, chant, 0.2)): p.pose(m * 3 * b, lame(notes), g, 0.15)
+    # l'heure tourne : la gamme monte d'un demi-ton par mesure, les cordes tremblent
+    for m in range(32, 40):
+        x = N['A4'] * 2 ** ((m - 32) / 12); d = 3 * b + 0.1; tt = t(d); q = sum(np.sin(2 * np.pi * x * k * (1 + e) * tt + k) / k for e in (-0.004, 0.004) for k in range(1, 7)); p.pose(m * 3 * b, env(filtre(q, 400, 5200) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 7.8 * tt))), 0.06, 0.1), 0.026 + 0.004 * (m - 32), -0.35)
+    return salle(p.boucle(), 1.7, 0.5, 260, 7800, 145, 0.36)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau}
 
 
 def ecrire(chemin, x, rms_db=-21.0):

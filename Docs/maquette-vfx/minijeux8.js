@@ -50,7 +50,7 @@
   function cle(c, r, k) {
     const brun = '#8a5a18';
     [[122, 1], [146, 0.72]].forEach(q => K.shape(c, r, [[q[0] - 8, 48], [q[0] + 9, 48], [q[0] + 9, 48 + 28 * q[1]], [q[0] - 8, 48 + 28 * q[1]]], degrade(c, 0, 44, 0, 78, '#e0ac3d', '#a8741f'), 6));
-    P.forme(c, r, arrondi(76, 36, 172, 54, 8, 4), '#f0c65a', '#b57e24', 6); reflet(c, r, [[92, 41], [160, 41]], 4, 0.8); K.shape(c, r, [[86, 30], [97, 30], [97, 60], [86, 60]], '#e0ac3d', 5.5);
+    P.forme(c, r, arrondi(k === 2 || k === 3 ? 34 : 58, 36, 172, 54, 8, 4), '#f0c65a', '#b57e24', 6); reflet(c, r, [[92, 41], [160, 41]], 4, 0.8); K.shape(c, r, [[86, 30], [97, 30], [97, 60], [86, 60]], '#e0ac3d', 5.5);
     at(c, 1, 2, 0.84, () => FORMES[k](c, r, degrade(c, 0, 5, 0, 96, '#ffe08a', '#e2ae3c', brun === 1 ? brun : '#c08a2c'), 7.5));
   }
 
@@ -149,8 +149,8 @@
   const objetBain = (c, r, k) => { OBJETS[k](c, r); P.matiere(c, { atop: true, pigment: 0.35, grain: 0.45 }); };
 
   // ================================================================== LES POSTES : poulie, seau, cadenas, chaîne
-  // une poulie accrochée au tuyau (90 x 100) : la corde sort en bas, au milieu
-  function poulie(c, r) { K.line(c, r, [[45, 0], [45, 34]], 15, INK, 0.3); K.line(c, r, [[45, 0], [45, 34]], 6, '#8b96b2', 0.3); P.forme(c, r, rond(45, 52, 30, 30), '#c3ccd9', '#7e8aa6', 7); K.blob(c, r, 45, 52, 18, 18, '#6d4a22', 5); K.blob(c, r, 45, 52, 5.5, 5.5, INK, 0); K.line(c, r, [[45, 80], [45, 100]], 11, INK, 0.3); K.line(c, r, [[45, 80], [45, 100]], 5, '#d8b98a', 0.3); }
+  // la corde, nouée autour du tuyau (70 x 60)
+  function noeud(c, r) { [14, 27, 40, 53].forEach((x, i) => { const q = fil([[x + 5, 7], [x - 3, 28], [x + 3, 52]]); K.line(c, r, q, 17, INK, 0.4); K.line(c, r, q, 8, i % 2 ? '#d8b98a' : '#e8cda0', 0.4); }); }
   // l'anse et la corde (170 x 120) : les deux pointes tiennent le seau
   function anse(c, r) { K.line(c, r, [[85, 0], [85, 40]], 11, INK, 0.3); K.line(c, r, [[85, 0], [85, 40]], 5, '#d8b98a', 0.3); const a = fil([[15, 114], [20, 66], [52, 38], [85, 32], [118, 38], [150, 66], [155, 114]]); K.line(c, r, a, 15, INK, 0.5); K.line(c, r, a, 5.5, '#b4bfd0', 0.5); K.blob(c, r, 85, 34, 11, 9, LAITON, 5); }
   // le seau (200 x 190), il tourne autour de (100, 60) ; k : 0 plein, 1 vide
@@ -161,9 +161,11 @@
     else { P.dans(c, r, rond(100, 46, 83, 17), 8, () => { c.fillStyle = '#48526d'; c.fillRect(0, 20, 200, 60); K.shape(c, r, lisse([[24, 40], [80, 34], [110, 46], [84, 56], [40, 54]]), '#f4ecd6', 0); }); [[40, 60, 34], [148, 60, 22]].forEach(q => { P.forme(c, r, lisse([[q[0] - 9, q[1]], [q[0] + 9, q[1]], [q[0] + 8, q[1] + q[2]], [q[0], q[1] + q[2] + 10], [q[0] - 8, q[1] + q[2]]]), '#fffdf2', '#e9dfc4', 5); }); }
     [22, 178].forEach(x => K.blob(c, r, x, 60, 9, 9, LAITON, 5));
   }
-  // une plume (70 x 110)
+  // une plume (70 x 110) : étroite, courbe, deux barbes écartées, le tuyau nu en bas
   function plume(c, r, k) {
-    const t = ['#fffdf6', '#f4ead2', '#dfe8f2'][k || 0]; P.forme(c, r, lisse([[35, 6], [54, 24], [60, 52], [50, 82], [38, 96], [22, 84], [11, 54], [17, 24]]), t, '#d9ceb4', 6.5); K.line(c, r, fil([[36, 18], [33, 60], [38, 106]]), 5, INK, 0.4); [[34, 36, 50, 24], [33, 52, 54, 42], [33, 68, 52, 62], [34, 44, 18, 32], [33, 62, 14, 52]].forEach(q => K.line(c, r, [[q[0], q[1]], [q[2], q[3]]], 3, '#8d8470', 0.4));
+    const t = ['#ffffff', '#fbf3df', '#e9f0f7'][k || 0]; K.line(c, r, fil([[30, 74], [25, 92], [27, 106]]), 8, INK, 0.3);
+    P.forme(c, r, lisse([[50, 5], [59, 18], [60, 36], [53, 44], [57, 52], [47, 70], [33, 84], [24, 80], [15, 64], [18, 56], [11, 48], [16, 28], [31, 12]], 4), t, '#dcd3bd', 6);
+    K.line(c, r, fil([[47, 18], [36, 44], [29, 78]]), 3, '#8d8470', 0.4); [[40, 36, 52, 30], [35, 50, 21, 42], [33, 62, 46, 60]].forEach(q => K.line(c, r, [[q[0], q[1]], [q[2], q[3]]], 2.4, '#b3a98f', 0.3));
   }
   // la colle qui tombe d'un seau (260 x 440), puis la flaque (260 x 90)
   function coulee(c, r) { P.forme(c, r, lisse([[96, 4], [168, 6], [176, 90], [190, 200], [214, 300], [226, 380], [204, 420], [176, 392], [158, 432], [126, 404], [98, 434], [76, 392], [46, 414], [32, 372], [52, 290], [74, 190], [86, 90]]), '#fffef8', '#e9dfc4', 9); K.line(c, r, fil([[118, 40], [112, 160], [90, 290]]), 9, '#d9ceb4', 0.8); K.line(c, r, fil([[150, 60], [158, 200], [176, 320]]), 7, '#d9ceb4', 0.8); [[92, 250, -0.4], [150, 170, 0.5], [180, 330, 0.2], [116, 350, -0.8]].forEach((q, i) => at(c, q[0], q[1], 0.5, () => { c.translate(-35, -55); plume(c, r, i % 3); }, q[2])); }
@@ -180,9 +182,10 @@
   // ================================================================== LES HÉROS ENCHAÎNÉS (240 x 340) : leur carte, deux jambes, et des plumes à la fin
   const JAMBES = { rat: ['#c2412b', '#2f55a4'], crapaud: ['#4d7d58', '#4d7d58'], hibou: ['#e2a93a', '#e2a93a'], serpent: ['#2f55a4', '#2f55a4'], poisson: ['#c2412b', '#c2412b'], chien: ['#e4c096', '#e4c096'] };
   function heros(c, r, im, h, plumes) {
+    if (plumes) c.translate(20, 56);
     const w = 166, k = w / 512, H = 800 * k, X = 37, Y = 14, B = Y + H; const j = JAMBES[h];
     [[88, -1], [152, 1]].forEach((q, i) => { tube(c, r, [[q[0], B - 6], [q[0] + q[1] * 4, B + 40]], 17, j[i], null, 6); P.forme(c, r, lisse([[q[0] - 12, B + 34], [q[0] + 12, B + 34], [q[0] + 26 * q[1] + 6, B + 48], [q[0] + 24 * q[1], B + 58], [q[0] - 14 * q[1], B + 58]]), '#3a3040', '#1d1726', 6); });
-    if (!plumes) { K.ring(c, r, 154, B + 28, 20, 9, 12, 3, '#c3ccd9', 5); }
+    if (!plumes) { P.forme(c, r, [[139, B + 17], [168, B + 17], [168, B + 31], [139, B + 31]], '#dfe5ec', '#8f9cb2', 5); K.line(c, r, arc(176, B + 24, 7, 7, -1.9, 1.9, 9), 5, INK, 0.3); }
     P.portee(c, x => x.fillRect(X, Y, w, H), 5, 7, 7, 0.5); c.save(); c.translate(X, Y); c.scale(k, k); c.drawImage(im, 0, 0, 512, 800); c.restore(); box(c, r, X, Y, X + w, Y + H, null, 6);
     if (!plumes) return;
     // la colle, puis les plumes, une auréole de travers : de loin, on dirait un ange
@@ -192,52 +195,50 @@
   }
 
   // ================================================================== LA MARIONNETTE À LA TÉLÉ (270 x 220) : calme, elle rit, elle râle, elle boude
+  // un ange de bois : un grand œil au milieu, un autre sur chaque joue, une mâchoire de ventriloque
   function marionnette(c, r, k) {
-    c.save(); c.beginPath(); c.rect(0, 0, 270, 220); c.clip(); c.fillStyle = degrade(c, 0, 0, 0, 220, '#9cc3cf', '#5f8ea8'); c.fillRect(0, 0, 270, 220); for (let y = 6; y < 220; y += 9) alpha(c, 0.16, () => K.line(c, r, [[0, y], [270, y]], 3, '#1e3350', 0.3));
-    P.halo(c, 135, 96, 118, '236,246,240', 0.5); const bois = '#e8c793', rot = [0, -0.12, 0.06, 0][k];
-    // les fils
+    c.save(); c.beginPath(); c.rect(0, 0, 270, 220); c.clip(); c.fillStyle = degrade(c, 0, 0, 0, 220, '#a9d0da', '#6796b0'); c.fillRect(0, 0, 270, 220); for (let y = 6; y < 220; y += 9) alpha(c, 0.14, () => K.line(c, r, [[0, y], [270, y]], 3, '#1e3350', 0.3));
+    P.halo(c, 135, 96, 118, '236,246,240', 0.5); const bois = '#e2ba80', rot = [0, -0.12, 0.06, 0][k];
     [[88, 40], [182, 40]].forEach((q, i) => K.line(c, r, [[q[0], q[1] + 30], [q[0] + (i ? 10 : -10), -6]], 3.5, INK, 0.4));
-    // les ailes de bois, le petit costume
-    [-1, 1].forEach(s => { P.forme(c, r, lisse([[135 + s * 50, 176], [135 + s * 84, 128], [135 + s * 122, 118], [135 + s * 116, 150], [135 + s * 126, 172], [135 + s * 104, 184], [135 + s * 110, 206], [135 + s * 60, 212]], 4), '#f7ecd2', '#cdb98f', 7); K.line(c, r, [[135 + s * 70, 176], [135 + s * 106, 146]], 4, INK, 0.5); });
+    [-1, 1].forEach(s => { P.forme(c, r, lisse([[135 + s * 50, 176], [135 + s * 84, 128], [135 + s * 122, 118], [135 + s * 116, 150], [135 + s * 126, 172], [135 + s * 104, 184], [135 + s * 110, 206], [135 + s * 60, 212]], 4), '#fbf3df', '#d3c199', 7); K.line(c, r, [[135 + s * 70, 176], [135 + s * 106, 146]], 4, INK, 0.5); });
     P.forme(c, r, lisse([[82, 226], [86, 184], [112, 166], [158, 166], [184, 184], [188, 226]]), '#3a3350', '#241d33', 8);
     at(c, 135, 106, 1, () => {
-      if (k === 3) { // de dos : une boule de bois, un trou de clé, deux plumes
+      if (k === 3) { // de dos : elle boude
         P.forme(c, r, lisse([[-54, -10], [-44, -50], [0, -68], [44, -50], [54, -10], [40, 42], [0, 58], [-40, 42]]), '#d9b078', '#a87a45', 8); K.line(c, r, fil([[-30, -40], [-36, 0], [-24, 36]]), 4, '#8a5f33', 0.6); K.line(c, r, fil([[30, -40], [36, 0], [24, 36]]), 4, '#8a5f33', 0.6); K.blob(c, r, 0, -6, 9, 9, INK, 0); K.shape(c, r, [[-5, -2], [5, -2], [9, 20], [-9, 20]], INK, 0);
       } else {
-        P.forme(c, r, lisse([[-56, -12], [-46, -50], [0, -68], [46, -50], [56, -12], [44, 40], [22, 58], [-22, 58], [-44, 40]]), '#f3dbb0', bois, 8);
-        // la mâchoire : deux fentes, elle descend quand elle rit
-        const d = k === 1 ? 22 : k === 2 ? 5 : 0; if (d) K.shape(c, r, [[-24, 26], [24, 26], [22, 40 + d], [-22, 40 + d]], '#7c1f1f', 6); P.forme(c, r, [[-23, 30 + d], [23, 30 + d], [20, 58 + d], [-20, 58 + d]], '#f3dbb0', '#cfa468', 6); if (!d) K.line(c, r, [[-23, 32], [23, 32]], 5, INK, 0.3); if (k === 1) [-12, 0, 12].forEach(x => box(c, r, x - 5, 26, x + 5, 35, '#fffaf0', 3.5));
-        // les yeux, puis les yeux des joues (elle en a trop)
-        [-1, 1].forEach(s => { K.blob(c, r, s * 22, -18, 14, k === 1 ? 7 : 14, '#fffaf0', 6); if (k !== 1) K.blob(c, r, s * 22 + (k === 2 ? 0 : 3), -16, 5.5, 5.5, INK, 0); else K.line(c, r, arc(s * 22, -14, 10, 9, PI * 1.1, PI * 1.9, 7), 5, INK, 0.3); P.oeil(c, r, s * 38, 14, 11, RED, 1, { lw: 4, blanc: '#fffaf0' }); if (k === 2) K.line(c, r, [[s * 36, -44], [s * 10, -31]], 8, INK, 0.4); else K.line(c, r, arc(s * 22, -34, 15, 8, PI * 1.1, PI * 1.9, 7), 5.5, INK, 0.4); });
-        K.shape(c, r, [[-6, -4], [6, -4], [9, 14], [-9, 14]], '#e2a35c', 5);
+        P.forme(c, r, lisse([[-56, -12], [-46, -50], [0, -68], [46, -50], [56, -12], [44, 40], [22, 58], [-22, 58], [-44, 40]]), '#f0d3a2', bois, 8); K.line(c, r, fil([[-40, -36], [-46, -8]]), 3, '#a87a45', 0.5); K.line(c, r, fil([[40, -40], [46, -10]]), 3, '#a87a45', 0.5);
+        const d = k === 1 ? 24 : k === 2 ? 5 : 0; if (d) K.shape(c, r, [[-24, 24], [24, 24], [22, 40 + d], [-22, 40 + d]], '#7c1f1f', 6); P.forme(c, r, [[-23, 30 + d], [23, 30 + d], [20, 58 + d], [-20, 58 + d]], '#f0d3a2', '#cfa468', 6); if (!d) K.line(c, r, [[-23, 32], [23, 32]], 5, INK, 0.3); if (k === 1) [-12, 0, 12].forEach(x => box(c, r, x - 5, 24, x + 5, 34, '#fffaf0', 3.5));
+        // le grand œil, sa paupière de bois
+        const Y = -20; K.shape(c, r, rond(0, Y, 32, 29), '#fffaf0', 7); K.shape(c, r, rond(k === 0 ? 5 : 0, Y + 2, 15, 15), LAITON, 5); K.blob(c, r, k === 0 ? 5 : 0, Y + 2, k === 2 ? 4 : 7.5, k === 2 ? 4 : 7.5, INK, 0); K.blob(c, r, (k === 0 ? 5 : 0) - 5, Y - 4, 3.4, 3.4, '#fff', 0);
+        if (k) { c.save(); K.wobblyPath(c, rond(0, Y, 32, 29), r, 0.6, true); c.clip(); if (k === 1) { K.shape(c, r, [[-40, Y - 34], [40, Y - 34], [40, Y - 12], [0, Y - 17], [-40, Y - 12]], bois, 6); K.shape(c, r, [[-40, Y + 34], [40, Y + 34], [40, Y + 9], [0, Y + 15], [-40, Y + 9]], bois, 6); } else K.shape(c, r, [[-40, Y - 40], [40, Y - 40], [40, Y - 20], [0, Y - 4], [-40, Y - 20]], bois, 7); c.restore(); K.shape(c, r, rond(0, Y, 32, 29), null, 7); }
+        [-1, 1].forEach(s => { P.oeil(c, r, s * 38, 18, 11, RED, 1, { lw: 4, blanc: '#fffaf0' }); [0.5, 1.5, 2.5].forEach(a => K.line(c, r, [pol(s * 38, 18, 15, PI / 6 * (a * 2 - 0.5) + PI * 0.03), pol(s * 38, 18, 19, PI / 6 * (a * 2 - 0.5) + PI * 0.03)], 2.6, RED, 0.2)); });
       }
-      // l'auréole en fil de fer, tenue par un ressort
       K.line(c, r, fil([[0, -66], [7, -74], [-6, -80], [5, -86]]), 4.5, INK, 0.3); K.line(c, r, arc(0, -92, 34, 9, 0, TAU, 26), 13, INK, 0.4); K.line(c, r, arc(0, -92, 34, 9, 0, TAU, 26), 5.5, YELLOW, 0.4);
     }, rot);
-    // le nœud papillon
-    if (k !== 3) at(c, 112, 164 + (k === 1 ? 14 : 0), 0.46, () => FORMES[9](c, r, COBALT, 12));
+    if (k !== 3) at(c, 112, 164 + (k === 1 ? 16 : 0), 0.46, () => FORMES[9](c, r, COBALT, 12));
     alpha(c, 0.5, () => K.line(c, r, fil([[26, 40], [40, 24], [66, 18]]), 10, '#ffffff', 0.5)); c.restore();
-    const v = c.createRadialGradient(135, 110, 90, 135, 110, 176); v.addColorStop(0, 'rgba(12,16,34,0)'); v.addColorStop(1, 'rgba(12,16,34,0.55)'); c.fillStyle = v; c.fillRect(0, 0, 270, 220);
+    const v = c.createRadialGradient(135, 110, 90, 135, 110, 176); v.addColorStop(0, 'rgba(12,16,34,0)'); v.addColorStop(1, 'rgba(12,16,34,0.5)'); c.fillStyle = v; c.fillRect(0, 0, 270, 220);
   }
-
-  // ================================================================== LA PORTE (230 x 420) : fermée par cinq verrous, puis ouverte
+  // ================================================================== LA PORTE (176 x 350) : fermée, ouverte ; un verrou par joueur, à part (74 x 30)
   function porte(c, r, ouverte) {
-    P.forme(c, r, [[8, 8], [222, 8], [222, 414], [8, 414]], '#8fa8a0', '#5f7d78', 8); if (!ouverte) {
-      P.forme(c, r, [[26, 26], [204, 26], [204, 414], [26, 414]], '#c9695a', '#8f3129', 7); [[44, 48, 186, 190], [44, 216, 186, 390]].forEach(q => { box(c, r, q[0], q[1], q[2], q[3], '#a8413a', 5); K.line(c, r, [[q[0] + 8, q[3] - 8], [q[0] + 8, q[1] + 8], [q[2] - 8, q[1] + 8]], 4, '#e08a78', 0.5); });
-      [70, 132, 196, 262, 330].forEach((y, i) => { P.forme(c, r, arrondi(150, y, 214, y + 24, 6, 4), '#c3ccd9', '#7e8aa6', 6); K.blob(c, r, 164, y + 12, 5.5, 5.5, i % 2 ? RED : LAITON, 4); }); P.oeil(c, r, 100, 120, 24, SAUGE, 1, { lw: 5 }); K.blob(c, r, 178, 300, 9, 9, LAITON, 5); return;
+    P.forme(c, r, [[7, 8], [169, 8], [169, 346], [7, 346]], '#8fa8a0', '#5f7d78', 8); const d = [[23, 24], [153, 24], [153, 346], [23, 346]];
+    if (!ouverte) {
+      P.forme(c, r, d, '#d0705f', '#8f3129', 7); [[38, 42, 138, 150], [38, 172, 138, 326]].forEach(q => { box(c, r, q[0], q[1], q[2], q[3], '#b5493f', 5); K.line(c, r, [[q[0] + 7, q[3] - 8], [q[0] + 7, q[1] + 8], [q[2] - 8, q[1] + 8]], 4, '#e79a88', 0.5); });
+      P.oeil(c, r, 80, 92, 24, SAUGE, 1, { lw: 5 }); K.blob(c, r, 126, 161, 8, 8, LAITON, 5); return;
     }
-    // ouverte : le couloir de l'hôtel, sa lumière, et sur le haut de la porte, un dernier seau
-    P.dans(c, r, [[26, 26], [204, 26], [204, 414], [26, 414]], 7, () => { c.fillStyle = degrade(c, 0, 26, 0, 414, '#ffe9ac', '#f2b95c'); c.fillRect(20, 20, 200, 400); P.halo(c, 128, 200, 170, '255,252,226', 0.9); K.shape(c, r, [[70, 414], [100, 262], [156, 262], [186, 414]], RED, 5); [[84, 340, 172, 340]].forEach(q => K.line(c, r, [[q[0], q[1]], [q[2], q[3]]], 4, '#e08a78', 0.5)); box(c, r, 104, 150, 152, 262, '#c98a4a', 5); K.blob(c, r, 143, 208, 4, 4, INK, 0); });
-    P.forme(c, r, [[26, 26], [76, 52], [76, 414], [26, 414]], '#b5503f', '#7a2822', 7); [80, 150, 220, 290, 360].forEach(y => { K.line(c, r, [[56, y], [72, y + 3]], 9, INK, 0.3); K.line(c, r, [[56, y], [72, y + 3]], 4, '#c3ccd9', 0.3); }); at(c, 24, 4, 0.36, () => seau(c, r, 0), 0.08);
+    // ouverte : le couloir de l'hôtel, sa moquette, et sur le haut de la porte, un dernier seau
+    P.dans(c, r, d, 7, () => { c.fillStyle = degrade(c, 0, 24, 0, 346, '#fff0bd', '#f4c068'); c.fillRect(16, 16, 150, 340); P.halo(c, 98, 160, 120, '255,252,226', 0.9); K.shape(c, r, [[56, 348], [80, 222], [122, 222], [146, 348]], RED, 5); K.line(c, r, [[68, 290], [134, 290]], 4, '#e08a78', 0.5); box(c, r, 82, 132, 120, 222, '#c98a4a', 5); K.blob(c, r, 112, 180, 3.6, 3.6, INK, 0); });
+    P.forme(c, r, [[23, 24], [60, 46], [60, 346], [23, 346]], '#b5503f', '#7a2822', 7); at(c, 14, 2, 0.32, () => seau(c, r, 0), 0.08);
   }
+  function verrou(c, r) { P.forme(c, r, arrondi(5, 5, 69, 25, 6, 4), '#dfe5ec', '#8f9cb2', 5.5); K.blob(c, r, 19, 15, 5, 5, RED, 4); reflet(c, r, [[34, 11], [60, 11]], 3, 0.8); }
 
   // ================================================================== LA SALLE DE BAINS (1920 x 1080)
   const SEAU = { tuyau: 92, sol: 540, bain: [430, 566, 1490, 962], ecran: [86, 640, 270, 220], tele: [40, 596, 366, 330], bord: [416, 900, 1088, 90] };
   function carrelage(c, r) {
-    c.fillStyle = '#cbbf9f'; c.fillRect(0, 40, 1920, 510); const q = 60;
-    for (let y = 40, j = 0; y < 560; y += q, j++) for (let x = -q, i = 0; x < 1930; x += q, i++) { const h = r(), f = h < 0.05 ? '#bcd2cf' : h < 0.1 ? '#d9e2cc' : h < 0.14 ? '#e8d3b4' : ['#f3ecd8', '#efe6cf', '#f6f0df'][Math.floor(r() * 3)]; K.shape(c, r, [[x + 2, y + 2], [x + q - 2, y + 2], [x + q - 2, y + q - 2], [x + 2, y + q - 2]], f, 0); alpha(c, 0.75, () => K.line(c, r, [[x + 7, y + q - 9], [x + 7, y + 7], [x + q - 9, y + 7]], 2.6, '#ffffff', 0.4)); alpha(c, 0.4, () => K.line(c, r, [[x + q - 4, y + 8], [x + q - 4, y + q - 4], [x + 8, y + q - 4]], 2.6, '#a99b78', 0.4)); }
+    c.fillStyle = '#d3c39c'; c.fillRect(0, 40, 1920, 510); const q = 60;
+    for (let y = 40, j = 0; y < 560; y += q, j++) for (let x = -q, i = 0; x < 1930; x += q, i++) { const h = r(), f = h < 0.05 ? '#a9d3d8' : h < 0.1 ? '#cfe3bf' : h < 0.14 ? '#f3cfa4' : h < 0.16 ? '#eab3a4' : ['#fff8e6', '#fdf3dc', '#fffbee'][Math.floor(r() * 3)]; K.shape(c, r, [[x + 2, y + 2], [x + q - 2, y + 2], [x + q - 2, y + q - 2], [x + 2, y + q - 2]], f, 0); alpha(c, 0.75, () => K.line(c, r, [[x + 7, y + q - 9], [x + 7, y + 7], [x + q - 9, y + 7]], 2.6, '#ffffff', 0.4)); alpha(c, 0.4, () => K.line(c, r, [[x + q - 4, y + 8], [x + q - 4, y + q - 4], [x + 8, y + q - 4]], 2.6, '#a99b78', 0.4)); }
     // des carreaux cassés, fendus
-    [[540, 460], [60, 400], [1440, 460], [1860, 220], [960, 160]].forEach((p, i) => { K.shape(c, r, [[p[0] + 4, p[1] + 3], [p[0] + 57, p[1] + 4], [p[0] + 56, p[1] + 40], [p[0] + 34, p[1] + 34], [p[0] + 22, p[1] + 57], [p[0] + 3, p[1] + 57]], '#b8a27c', 4); K.line(c, r, [[p[0] + 12, p[1] + 16], [p[0] + 40, p[1] + 14]], 3, '#8d7753', 0.5); if (i % 2) K.line(c, r, fil([[p[0] + 60, p[1] + 34], [p[0] + 92, p[1] + 50], [p[0] + 104, p[1] + 88]]), 3.6, '#6d5f45', 0.8); });
+    [[0, 400], [1500, 400], [1860, 160], [780, 160]].forEach((p, i) => { K.shape(c, r, [[p[0] + 4, p[1] + 3], [p[0] + 57, p[1] + 4], [p[0] + 56, p[1] + 40], [p[0] + 34, p[1] + 34], [p[0] + 22, p[1] + 57], [p[0] + 3, p[1] + 57]], '#b8a27c', 4); K.line(c, r, [[p[0] + 12, p[1] + 16], [p[0] + 40, p[1] + 14]], 3, '#8d7753', 0.5); if (i % 2) K.line(c, r, fil([[p[0] + 60, p[1] + 34], [p[0] + 92, p[1] + 50], [p[0] + 104, p[1] + 88]]), 3.6, '#6d5f45', 0.8); });
     // la frise : une bande bleue, des gouttes blanches
     box(c, r, -10, 462, 1930, 494, COBALT, 5); for (let x = 22; x < 1920; x += 52) K.shape(c, r, lisse([[x, 468], [x + 8, 480], [x + 5, 488], [x - 5, 488], [x - 8, 480]]), OS, 2.5); K.line(c, r, [[-10, 500], [1930, 500]], 4, '#fffaf0', 0.8);
   }
@@ -252,7 +253,7 @@
     const y = SEAU.tuyau; flou(c, 7, 0.35, () => K.line(c, r, [[-10, y + 22], [1930, y + 22]], 22, '#1a1430', 0.5)); tube(c, r, [[-10, y], [1930, y]], 24, '#c9824c', '#f3c79c', 6);
     [120, 540, 960, 1420, 1840].forEach(x => { P.forme(c, r, arrondi(x - 17, y - 21, x + 17, y + 21, 6, 4), '#d99a64', '#94582c', 6); }); tube(c, r, fil([[540, y + 14], [540, 118], [556, 128], [580, 128]]), 13, '#c9824c', '#f3c79c', 5);
     // un volant rouge, une goutte
-    at(c, 1420, 134, 1, () => { K.line(c, r, [[0, -26], [0, 0]], 15, INK, 0.3); K.line(c, r, [[0, -26], [0, 0]], 6, '#d99a64', 0.3); K.ring(c, r, 0, 6, 31, 12, 21, 5, RED, 5); K.line(c, r, [[-24, 6], [24, 6]], 5, INK, 0.3); });
+    at(c, 1420, 146, 1, () => { K.line(c, r, [[0, -40], [0, -24]], 17, INK, 0.3); K.line(c, r, [[0, -40], [0, -24]], 7, '#d99a64', 0.3); const v = arc(0, 0, 25, 25, 0, TAU, 28); K.line(c, r, v, 17, INK, 0.4); [0.4, 0.4 + PI / 2].forEach(a => K.line(c, r, [pol(0, 0, 24, a), pol(0, 0, 24, a + PI)], 14, INK, 0.3)); K.line(c, r, v, 7.5, RED, 0.4); [0.4, 0.4 + PI / 2].forEach(a => K.line(c, r, [pol(0, 0, 24, a), pol(0, 0, 24, a + PI)], 5, RED, 0.3)); K.blob(c, r, 0, 0, 6.5, 6.5, LAITON, 4); });
   }
   // la scie : elle est là, sur son clou, avec son archet. C'est une scie musicale
   function scie(c, r, X, Y) {
@@ -271,11 +272,12 @@
   function baignoire(c, r) {
     const [x0, y0, x1, y1] = SEAU.bain; flou(c, 18, 0.5, () => K.blob(c, r, 960, 962, 580, 44, '#1a1430', 0));
     [[520, 1], [1400, -1]].forEach(q => { P.forme(c, r, lisse([[q[0] - 34, 930], [q[0] + 34, 930], [q[0] + 26, 962], [q[0] + 40, 984], [q[0] - 40, 984], [q[0] - 26, 962]]), '#f0c65a', '#a8741f', 7); [-16, 0, 16].forEach(d => K.line(c, r, [[q[0] + d, 968], [q[0] + d, 982]], 4, INK, 0.3)); });
-    P.forme(c, r, lisse([[x0 + 6, 780], [x0 + 30, 900], [x0 + 90, 958], [960, 972], [x1 - 90, 958], [x1 - 30, 900], [x1 - 6, 780]], 6), '#ffffff', '#b9c6d6', 8);
+    P.forme(c, r, lisse([[x0 + 120, 700], [x0 + 16, 800], [x0 + 34, 902], [x0 + 96, 956], [960, 974], [x1 - 96, 956], [x1 - 34, 902], [x1 - 16, 800], [x1 - 120, 700]], 6), '#ffffff', '#b9c6d6', 8);
     P.forme(c, r, arrondi(x0, y0, x1, y1 - 14, 128, 12), '#ffffff', '#dfe6ee', 9); const dedans = arrondi(x0 + 26, y0 + 24, x1 - 26, y1 - 40, 106, 12);
     P.dans(c, r, dedans, 8, () => { c.fillStyle = degrade(c, 0, y0, 0, y1, '#6fa3bd', '#8dc0d2', '#a9d4df'); c.fillRect(x0, y0, x1 - x0, y1 - y0); flou(c, 16, 0.55, () => K.line(c, r, arrondi(x0 + 26, y0 + 20, x1 - 26, y1, 106, 12).slice(0, 30).concat([]), 40, '#2f5878', 0.5)); box(c, r, x0, y0 + 10, x1, y0 + 62, 'rgba(38,72,104,0.35)', 0); for (let i = 0; i < 16; i++) { const x = x0 + 60 + r() * 940, y = y0 + 90 + r() * 230; alpha(c, 0.5, () => K.line(c, r, fil([[x, y], [x + 26, y - 6], [x + 56, y + 3], [x + 84, y - 4]]), 5, '#e4f4f6', 0.6)); }
-      // la mousse, sur les bords
-      for (let i = 0; i < 74; i++) { const a = i / 74 * TAU, ex = 960 + Math.cos(a) * 486 * (1 - 0.05 * r()), ey = 756 + Math.sin(a) * 160 * (1 - 0.06 * r()), q = 14 + r() * 22; K.blob(c, r, ex, ey, q, q * 0.86, ['#ffffff', '#f1f8fa', '#e2f0f4'][i % 3], 4); } });
+      // la mousse : un seul nuage au bord de l'eau, plus épais dans les angles
+      const m = []; for (let i = 0; i < 96; i++) { const a = i / 96 * TAU + r() * 0.05, w = Math.pow(Math.abs(Math.sin(2 * a)), 0.7), q = 11 + 21 * w + r() * 8, ca = Math.cos(a), sa = Math.sin(a), e = q => Math.sign(q) * Math.pow(Math.abs(q), 0.62); m.push([960 + e(ca) * (510 - 6 * w), 758 + e(sa) * (172 - 2 * w), q, q * 0.84]); if (w > 0.8 && r() < 0.55) m.push([960 + e(ca) * (452 - r() * 14), 758 + e(sa) * (140 - r() * 10), q * 0.8, q * 0.66]); }
+      m.forEach(q => K.shape(c, r, rond(q[0], q[1], q[2] + 5, q[3] + 5, 20), INK, 0)); m.forEach((q, i) => K.shape(c, r, rond(q[0], q[1], q[2], q[3], 20), ['#ffffff', '#f4fbfd', '#e8f5f8'][i % 3], 0)); m.forEach((q, i) => { if (i % 3 === 0) K.line(c, r, arc(q[0], q[1], q[2] * 0.62, q[3] * 0.62, 0.4, 1.9, 7), 3, '#a9cdd8', 0.3); }); });
     reflet(c, r, [[x0 + 130, y0 + 12], [x1 - 420, y0 + 11]], 7, 0.9);
     // la robinetterie, au fond
     tube(c, r, fil([[960, 590], [960, 552], [960, 540]]), 17, '#f0c65a', '#fff2c4', 6); P.forme(c, r, arrondi(934, 536, 986, 556, 9, 5), '#f7d57c', '#b57e24', 6); [-1, 1].forEach(s => { tube(c, r, [[960 + s * 24, 548], [960 + s * 58, 548]], 11, '#f0c65a', null, 5); K.blob(c, r, 960 + s * 66, 546, 15, 15, s < 0 ? RED : COBALT, 6); });
@@ -308,9 +310,9 @@
   function salle(c, r) {
     if (window.foirePapier) c.drawImage(window.foirePapier, 0, 0, 1920, 1080);
     carrelage(c, r); scie(c, r, 520, 128); miroir(c, r, 1432, 312); solDeBain(c, r); tuyaux(c, r); baignoire(c, r); tele(c, r); magneto(c, r);
-    P.lumiere(c, { ombre: '#24304e', force: 0.08, haut: 0.08, bas: 0.06, feux: [{ x: 960, y: 740, r: 720, k: 1, c: '240,250,250', a: 0.16 }, { x: 480, y: 200, r: 560, k: 1, c: '255,240,200', a: 0.18 }, { x: 1440, y: 200, r: 560, k: 1, c: '255,240,200', a: 0.18 }] });
-    P.matiere(c, { pigment: 0.38, grain: 0.5 }); L.vignette(c, 0.22, 960, 540, 880, 1400);
+    P.lumiere(c, { ombre: '#24304e', force: 0.03, haut: 0.05, bas: 0.04, feux: [{ x: 960, y: 740, r: 720, k: 1, c: '240,250,250', a: 0.16 }, { x: 480, y: 200, r: 560, k: 1, c: '255,240,200', a: 0.18 }, { x: 1440, y: 200, r: 560, k: 1, c: '255,240,200', a: 0.18 }] });
+    P.matiere(c, { pigment: 0.26, grain: 0.42 }); L.vignette(c, 0.18, 960, 540, 900, 1420);
   }
 
-  Object.assign(window.minijeux, { FORMES_SEAU: FORMES, TAILLES_SEAU: TAILLES, SEAU, salleDeBain: salle, bordBain: bord, objetBain, cleSeau: cle, gravure, serrureInconnue: inconnue, poulie, anse, seau, plumeSeau: plume, coulee, cadenas, cadenasPetit: petit, maillons, herosEnchaine: heros, marionnette, porteSeau: porte });
+  Object.assign(window.minijeux, { FORMES_SEAU: FORMES, TAILLES_SEAU: TAILLES, SEAU, salleDeBain: salle, bordBain: bord, objetBain, cleSeau: cle, gravure, serrureInconnue: inconnue, noeudSeau: noeud, anse, seau, plumeSeau: plume, coulee, cadenas, cadenasPetit: petit, verrouSeau: verrou, maillons, herosEnchaine: heros, marionnette, porteSeau: porte });
 })();

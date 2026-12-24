@@ -2,7 +2,8 @@
 """Les bruits des événements en mini-jeux (demande de Loïc du 24 déc.) : la planche qui grave une lettre, la bougie soufflée, la pierre qui racle,
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
 le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ ;
-l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin.
+l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
+le canard, les cadenas et la colle de Seau.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -227,6 +228,49 @@ _s = lambda d, lo, hi, g: env(filtre(bruit(d, g), lo, hi) * np.sin(np.pi * np.li
 S['mini_machin_souffle'] = pose(2.9, [(0.0, _s(0.95, 500, 2300, 975), 0.45), (1.15, _s(1.45, 180, 1100, 976), 0.75), (1.15, _s(1.45, 90, 260, 977) * (0.6 + 0.4 * np.sin(2 * np.pi * 22 * t(1.45))), 0.6)])
 # à moitié : une cuillère dans une tasse, et quelqu'un qui boit très bruyamment
 S['mini_machin_the'] = pose(2.0, [(0.16 * k, sum(g * ton(f * (1 + 0.012 * (k % 3)), 0.4, q, (1,)) for f, q, g in ((2210, 0.09, 1.0), (3520, 0.06, 0.6), (5230, 0.035, 0.35))), 0.34) for k in range(5)] + [(1.02, env(filtre(bruit(0.62, 980), 700, 4200) * (0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 17 * t(0.62)))) * np.linspace(0.2, 1, int(0.62 * SR)), 0.05, 0.04), 0.6), (1.72, env(glisse(320, 190, 0.12, (1, 0.5)) * decay(0.12, 0.04)), 0.5)])
+
+# ---- lot 8 : Seau (la salle de bains)
+_goutte = lambda f, d=0.07: env(glisse(f * 0.72, f * 1.55, d) * decay(d, d * 0.35), 0.002, 0.02)
+_anneau = lambda k, d=0.3: sum(g * ton(f * (1 + 0.013 * (k % 5)), d, q, (1,)) for f, q, g in ((2350, 0.05, 1.0), (3780, 0.04, 0.8), (5460, 0.025, 0.5)))
+# on plonge la patte : un petit plouf, trois gouttes
+S['mini_seau_prise'] = pose(0.5, [(0.0, env(filtre(bruit(0.2, 1001), 700, 5200) * decay(0.2, 0.05), 0.004, 0.05), 0.55), (0.0, env(glisse(300, 620, 0.09) * decay(0.09, 0.04)), 0.5)] + [(0.14 + 0.08 * k, _goutte(900 + 260 * k), 0.4 - 0.08 * k) for k in range(3)])
+# l'objet retombe dans l'eau
+S['mini_seau_plouf'] = pose(0.8, [(0.0, env(glisse(230, 78, 0.26) * decay(0.26, 0.09)), 1.0), (0.0, env(filtre(bruit(0.4, 1003), 260, 3600) * decay(0.4, 0.1), 0.004, 0.1), 0.8)] + [(0.18 + 0.07 * k, env(glisse(240 + 50 * (k % 3), 460 + 60 * (k % 4), 0.06) * decay(0.06, 0.03)), 0.35 - 0.05 * k) for k in range(5)])
+# l'objet part sur le carrelage : il tape, il rebondit, il glisse
+S['mini_seau_jette'] = pose(0.85, [(d, env(filtre(bruit(0.09, 1006 + k), 260, 3400) * decay(0.09, 0.014)) + 0.7 * env(glisse(250 - 20 * k, 130, 0.09) * decay(0.09, 0.028)), g) for k, (d, g) in enumerate(((0.05, 1.0), (0.25, 0.6), (0.38, 0.38), (0.47, 0.22)))]
+                                + [(0.46, env(filtre(bruit(0.34, 1012), 1400, 6500) * np.linspace(1, 0.1, int(0.34 * SR)), 0.02, 0.15), 0.14)])
+# le canard : il n'était pas d'accord
+_coin = lambda f, d: env(filtre(np.tanh(3 * glisse(f, f * 1.42, d * 0.45, (1, 0.8, 0.6))), 700, 6800), 0.006, 0.02)
+S['mini_seau_coin'] = pose(0.42, [(0.0, _coin(860, 0.16), 0.55), (0.075, env(filtre(np.tanh(3 * glisse(1240, 780, 0.1, (1, 0.8, 0.6))), 700, 6800), 0.004, 0.05), 0.55), (0.2, _coin(700, 0.12), 0.4), (0.255, env(filtre(np.tanh(3 * glisse(990, 620, 0.1, (1, 0.8, 0.6))), 600, 6000), 0.004, 0.06), 0.4)])
+# une clé vole : un souffle, et le trousseau qui sonne
+S['mini_seau_lance'] = pose(0.75, [(0.0, env(filtre(bruit(0.42, 1015), 500, 3800) * np.sin(np.pi * np.linspace(0, 1, int(0.42 * SR))) ** 2, 0.02, 0.1), 0.5)] + [(0.04 + 0.075 * k, _anneau(k), 0.2 + 0.05 * (k % 2)) for k in range(6)])
+# le cadenas saute : la clé tourne, l'anse claque, la chaîne tombe maillon après maillon
+S['mini_seau_ouvre'] = pose(1.7, [(0.0, env(filtre(bruit(0.04, 1020), 1600, 9000) * decay(0.04, 0.008)), 0.7), (0.09, env(filtre(bruit(0.04, 1021), 1200, 8000) * decay(0.04, 0.008)), 0.7), (0.2, env(filtre(bruit(0.06, 1022), 500, 7000) * decay(0.06, 0.012)), 1.0), (0.2, ton(1320, 0.5, 0.1, (1, 0.6, 0.4)), 0.4), (0.24, cloche(1175, 1.2, 0.35), 0.3), (0.36, cloche(1760, 1.2, 0.35), 0.28)]
+                                + [(0.5 + d, _anneau(k + 2, 0.2) + 0.8 * env(filtre(bruit(0.2, 1025 + k), 900, 5200) * decay(0.2, 0.02)), 0.34 - 0.02 * k) for k, d in enumerate((0.0, 0.07, 0.12, 0.2, 0.25, 0.33, 0.44, 0.47, 0.62, 0.7))])
+# ce n'était pas la bonne : la clé cogne, l'heure tombe, et la marionnette rit avec ses mâchoires de bois
+_bois = lambda f: env(ton(f, 0.12, 0.018, (1, 0.7, 0.5, 0.3)) + 0.9 * np.pad(filtre(bruit(0.03, int(f)), 700, 5200) * decay(0.03, 0.006), (0, int(0.12 * SR) - int(0.03 * SR))), 0.001, 0.03)
+_he = lambda f, k: env(filtre(np.sign(glisse(f, f * 0.84, 0.1, (1,))) * 0.6 + 0.3 * bruit(0.1, 1050 + k), 620, 1150) + 0.8 * filtre(np.sign(glisse(f, f * 0.84, 0.1, (1,))), 1700, 2500), 0.008, 0.04)
+S['mini_seau_rate'] = pose(1.9, [(0.0, env(filtre(bruit(0.08, 1040), 300, 5200) * decay(0.08, 0.016)), 1.0), (0.0, ton(196, 0.5, 0.12, (1, 0.8, 0.6, 0.5, 0.3)), 0.6), (0.06, ton(185, 0.6, 0.14, (1, 0.8, 0.6, 0.5, 0.3)), 0.5)]
+                               + [(0.55 + 0.165 * k, _bois(560 - 34 * k), 0.55) for k in range(7)] + [(0.56 + 0.165 * k, _he(330 - 16 * k, k), 0.42 - 0.03 * k) for k in range(7)])
+# la patte est collée : elle tire, ça tire aussi
+S['mini_seau_colle'] = pose(0.65, [(0.0, env(filtre(glisse(130, 420, 0.4, (1, 0.8, 0.6, 0.4)) * (0.45 + 0.55 * np.abs(np.sin(2 * np.pi * 21 * t(0.4)))) + 0.6 * bruit(0.4, 1060), 200, 2600) * np.linspace(0.3, 1, int(0.4 * SR)), 0.03, 0.03), 0.6), (0.4, env(glisse(620, 210, 0.08) * decay(0.08, 0.03)), 0.7), (0.4, env(filtre(bruit(0.08, 1061), 500, 5000) * decay(0.08, 0.016)), 0.6)])
+# le seau penche encore : son anse grince
+_g = t(0.95); _gr = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(610 + 150 * np.sin(2 * np.pi * 0.85 * _g) + 26 * np.sign(np.sin(2 * np.pi * 31 * _g))) / SR))
+S['mini_seau_grince'] = env(filtre(_gr * (0.55 + 0.45 * np.sin(2 * np.pi * 31 * _g)) * np.sin(np.pi * np.linspace(0, 1, len(_g))) ** 0.7, 500, 5600), 0.06, 0.2) * 0.5
+# SPLAF : toute la colle d'un coup, puis ce qui en reste
+S['mini_seau_splaf'] = pose(2.0, [(0.0, env(filtre(bruit(0.5, 1070), 90, 3000) * decay(0.5, 0.11), 0.004, 0.1), 1.0), (0.0, env(glisse(210, 42, 0.5) * decay(0.5, 0.15)), 1.0), (0.05, env(filtre(bruit(0.35, 1071), 1200, 6500) * decay(0.35, 0.07)), 0.5)]
+                                + [(0.34 + d, env(glisse(f, f * 1.9, 0.09, (1, 0.5)) * decay(0.09, 0.04)) + 0.4 * env(filtre(bruit(0.09, 1075 + k), 400, 2600) * decay(0.09, 0.02)), 0.42 - 0.03 * k) for k, (d, f) in enumerate(((0.0, 170), (0.16, 240), (0.27, 150), (0.5, 210), (0.78, 130), (1.05, 260), (1.32, 160)))])
+# les plumes : un oreiller qui crève, un froufrou, et trois anges qui chantent un peu faux
+_ch = lambda f, d: env(filtre(sum(np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + e) * (1 + 0.006 * np.sin(2 * np.pi * 5.1 * t(d) + 40 * e))) / SR)) for e in (-0.006, 0.0, 0.007)), 560, 1250), 0.35, 0.7)
+S['mini_seau_plumes'] = pose(3.2, [(0.0, env(filtre(bruit(0.25, 1080), 150, 2200) * decay(0.25, 0.06)), 0.9), (0.05, env(filtre(bruit(2.4, 1081), 2400, 9000) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 6.5 * t(2.4)))) * np.linspace(1, 0.05, int(2.4 * SR)), 0.05, 0.5), 0.26)]
+                                 + [(0.5 + 0.12 * k, _ch(f, 2.3 - 0.12 * k), 0.16) for k, f in enumerate((349, 440, 519))])
+# la porte : les verrous un par un, les gonds, et la lumière du couloir
+S['mini_seau_porte'] = pose(3.4, [(0.17 * k, env(filtre(bruit(0.05, 1090 + k), 400, 6500) * decay(0.05, 0.01)) + 0.6 * ton(420 + 60 * k, 0.12, 0.03, (1, 0.7, 0.5))[:int(0.05 * SR)], 0.8) for k in range(4)]
+                                + [(0.8, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(70 + 46 * np.sin(2 * np.pi * 0.45 * t(1.1))) / SR)), 420, 2400) * (0.5 + 0.5 * np.sin(2 * np.pi * 17 * t(1.1))), 0.12, 0.35), 0.34), (0.8, env(glisse(96, 52, 0.7) * decay(0.7, 0.25)), 0.5)]
+                                + [(1.35 + 0.13 * k, cloche(f, 1.9, 0.5), 0.26) for k, f in enumerate((784, 988, 1175, 1568))])
+# à moitié : la marionnette boude, deux notes de trombone bouché
+_wa = lambda f, d: env(filtre(np.tanh(2 * glisse(f, f * 0.93, d, (1, 0.8, 0.7, 0.5, 0.4, 0.3))) * (0.62 + 0.38 * np.sin(2 * np.pi * 4.6 * t(d) - 1.2)), 260, 1700), 0.04, 0.16)
+S['mini_seau_boude'] = pose(1.9, [(0.0, _wa(233, 0.5), 0.6), (0.55, _wa(185, 1.05), 0.62), (1.66, _bois(330), 0.6)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient
