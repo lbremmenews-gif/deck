@@ -339,6 +339,7 @@ namespace Deck.UI
                 return;
             }
             HotelOverlay("LE BAZAR DE SALEM", 640, "bazar_salem");
+            _shopSpots.Clear();
             var cards = ho.shop.Where(s => s.kind == "carte").ToList();
             var bin = ho.shop.Where(s => s.kind == "retrait").ToList();
             var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait" && s.kind != "fiole" && s.kind != "soin" && s.kind != "grand_oubli").ToList();
@@ -365,6 +366,7 @@ namespace Deck.UI
                 }
                 if (!it.sold) arrivals.Add((face, 220f / FaceW, it.card.rarity, it.card.id + "#" + i));
                 PriceTag(cx + 6f, 622f, it.price, ok, it.sold);
+                ShopZone(it, cx, 446f, 236f, 412f);
             }
             ArriveCards("comptoir|" + string.Join(",", cards.Select(c => c.card.id)), arrivals);
             DebugTrimArticle = "";
@@ -400,6 +402,7 @@ namespace Deck.UI
                 b.enableAutoSizing = true; b.fontSizeMin = 9; b.fontSizeMax = 19;
                 if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(st, () => BuyItem(item)); HoverLift.Add(st, st.rectTransform, new Vector2(0f, -6f)); }
                 PriceTag(cx + 6f, cy + (_bazar ? 118f : 98f), it.price, ok, it.sold);
+                ShopZone(it, cx, cy + 35f, 160f, 214f);
             }
             DrawShopFioles(f, flasks, used + stamps.Count);
             if (nights.Count > 0) DrawNight(f, nights[0]);
@@ -423,28 +426,9 @@ namespace Deck.UI
                 Local(b.rectTransform, 0, 12, 110, 22);
                 if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(c, () => BuyItem(item)); HoverLift.Add(c, c.rectTransform, new Vector2(0f, -6f)); }
                 PriceTag(_bazar ? 1606 : 1596, _bazar ? 778 : 652, it.price, ok, it.sold);
+                ShopZone(it, _bazar ? 1600f : 1590f, _bazar ? 704f : 588f, 146f, 200f);
             }
-            if (_bazar)
-            {
-                // l'aide et le détail des articles, sur un carton posé sous la vitrine des cartes
-                Image help = Img(_phase, "carton_aide", "Carton d'aide");
-                Place(help.rectTransform, 722, 774, 1260, 176); // jusqu'à y 851 : la quatrième ligne (y 832) ne touche plus le bas du carton
-                if (help.sprite != null) help.color = Color.white;
-            }
-            float hx = _bazar ? 722f : 960f;
-            TextMeshProUGUI h1 = Txt(_phase, "Étiquette grise : il te manque des pièces.", 21, UiKit.Ink, false);
-            Place(h1.rectTransform, hx, _bazar ? 724 : 717, 1000, 32);
-            TextMeshProUGUI h2 = Txt(_phase, "Survole un article pour le lire en grand. Clique pour acheter.", 21, UiKit.Ink, false);
-            Place(h2.rectTransform, hx, _bazar ? 756 : 753, 1000, 32);
-            if (stamps.Count > 0 || bin.Count > 0)
-            {
-                // les mentions sur fiche disent déjà tout : elles ne sont plus répétées ici (stamps ne garde que les tampons ronds)
-                string desc = string.Join("   ·   ", nights.Concat(stamps).Concat(bin).Concat(flasks).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
-                TextMeshProUGUI d = Txt(_phase, desc, 17, UiKit.Muted, false);
-                Place(d.rectTransform, hx, _bazar ? 812 : 810, _bazar ? 1180 : 1500, 58); // deux lignes au plus : la ligne seule sortait de l'écran des deux côtés
-                d.color = UiKit.Hex(0x6f6559);
-                d.enableAutoSizing = true; d.fontSizeMin = 11; d.fontSizeMax = 17; d.textWrappingMode = TextWrappingModes.Normal;
-            }
+            DrawShopCounter(f); // le carton sous la vitrine : l'article survolé, en grand (CombatScreen.ShopCounter.cs)
         }
 
         /// <summary>Tests : le nombre de fiches de mention posées dans l'armoire du bazar.</summary>
@@ -492,7 +476,7 @@ namespace Deck.UI
         /// <summary>
         /// Une mention du bazar (demande de Loïc du 12 décembre : « les mentions ne sont pas claires et c'est vraiment laid ») : une fiche
         /// de papier (Resources/Ui/fiche_mention, 400 x 156) avec son tampon dessiné (mention_&lt;id&gt;), son nom, ce qu'elle fait en clair
-        /// et « à tamponner sur une de tes cartes ». L'étiquette du prix reste sur le bord de la planche. Dessins : Docs/maquette-vfx/bazarkit.js.
+        /// et « pour une carte de ton deck ». L'étiquette du prix reste sur le bord de la planche. Dessins : Docs/maquette-vfx/bazarkit.js.
         /// </summary>
         private void MentionSlip(F.FlowView f, F.ShopItemV it, float cx, float cy)
         {
@@ -513,14 +497,14 @@ namespace Deck.UI
             Local(tx.rectTransform, 50, 17, 216, 40);
             tx.textWrappingMode = TextWrappingModes.Normal;
             tx.enableAutoSizing = true; tx.fontSizeMin = 11; tx.fontSizeMax = 16;
-            TextMeshProUGUI foot = Txt(rt, "à tamponner sur une carte", 12, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI foot = Txt(rt, "pour une carte de ton deck", 14, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
             foot.fontStyle = FontStyles.Italic;
             Local(foot.rectTransform, 16, 52, 148, 16); // s'arrête 10 px avant l'étiquette du prix, pincée sur le coin
-            foot.enableAutoSizing = true; foot.fontSizeMin = 9; foot.fontSizeMax = 12; foot.textWrappingMode = TextWrappingModes.NoWrap;
+            foot.enableAutoSizing = true; foot.fontSizeMin = 10; foot.fontSizeMax = 14; foot.textWrappingMode = TextWrappingModes.NoWrap;
             foreach (TextMeshProUGUI t in new[] { head, nm, tx, foot }) t.raycastTarget = false;
             if (it.sold) { var cg = slip.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.35f; }
             else if (ok) { F.ShopItemV item = it; MakeClickable(slip, () => BuyItem(item)); HoverLift.Add(slip, rt, new Vector2(0f, -6f)); }
-            TipOnText(rt, it.name, it.text + "\n" + MentionWho(it.id) + "\nTu choisis ensuite la carte, qui la garde toute la partie. Une seule mention par carte.");
+            ShopZone(it, cx, cy, 400f, 172f);
             // Le prix est pincé sur le coin bas droit de la fiche. Pendu sous la planche (cy + 118) comme pour une fiole, il mordait
             // sur le haut de la fiche de la planche du dessous (les fiches prennent toute la largeur de l'armoire).
             PriceTag(cx + 150f, cy + 60f, it.price, ok, it.sold);
@@ -545,7 +529,7 @@ namespace Deck.UI
             TextMeshProUGUI pv = Txt(_phase, it.full && !it.sold ? "tu as tous tes PV" : "+" + it.heal + " PV", it.full && !it.sold ? 18 : 28, it.full && !it.sold ? (_bazar ? UiKit.Hex(0xb9ac8f) : UiKit.Muted) : (_bazar ? UiKit.Hex(0x8fe09a) : UiKit.Green), !it.full || it.sold, TextAlignmentOptions.Center);
             Place(pv.rectTransform, cx, cy + 134f, 250f, 34f);
             if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(key, () => BuyItem(item)); HoverLift.Add(key, key.rectTransform, new Vector2(0f, -6f)); }
-            TipOnText(key.rectTransform, "Une nuit de plus", it.text);
+            ShopZone(it, cx, 460f, 236f, 380f);
             PriceTag(cx + 6f, 622f, it.price, it.price <= f.gold, it.sold);
         }
 

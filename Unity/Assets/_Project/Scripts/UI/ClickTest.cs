@@ -7456,7 +7456,15 @@ namespace Deck.UI
             Debug.Log("[CLIC] BEAU : bazar (graine " + seedMain + ") : " + string.Join(" ; ", shop.Select(x => x.kind + " « " + x.name + " » " + x.price + " : " + x.text)));
             Check(Screen.DebugMentionSlips == Mathf.Min(2, shop.Count(x => x.kind == "mention")), "lot BEAU : le bazar pose ses fiches de mention (" + Screen.DebugMentionSlips + ")");
             yield return B(two >= 0 ? "hotel_bazar_deux_mentions" : "hotel_bazar_mentions");
+            // le carton sous la vitrine : la bourse, puis l'article survolé, en grand (24 décembre)
+            Check(Screen.DebugShopTalk == "bourse", "lot BEAU : sans rien sous la souris, le carton du bazar montre la bourse (" + Screen.DebugShopTalk + ")");
+            yield return this.Move(new Vector2(440f, 410f)); yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugShopTalk.StartsWith(shop.First(x => x.kind == "carte").name + " | "), "lot BEAU : le carton du bazar dit la carte survolée (" + Screen.DebugShopTalk + ")");
+            yield return BHover("hotel_bazar_carton_carte", new Vector2(446f, 414f));
+            yield return BHover("hotel_bazar_carton_fiole", new Vector2(1454f, 666f));
+            Debug.Log("[CLIC] BEAU : carton du bazar sur la planche du bas : " + Screen.DebugShopTalk);
             yield return this.Move(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugShopTalk.StartsWith("Mention « "), "lot BEAU : le carton du bazar dit la mention survolée (" + Screen.DebugShopTalk + ")");
             yield return BHover("hotel_bazar_fiche_survolee", new Vector2(1652f, 288f));
             Debug.Log("[CLIC] BEAU : sous la souris, sur la fiche : " + HitsAt(new Vector2(1652f, 288f)));
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);

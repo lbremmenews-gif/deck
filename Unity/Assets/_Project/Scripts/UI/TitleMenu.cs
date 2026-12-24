@@ -224,7 +224,7 @@ namespace Deck.UI
                 case Page.Mode: DrawPanels(new[] { "PARTIE COURTE", "PARTIE COMPLÈTE" },
                     new[] { "Deux chapitres :\nL'Échelle, puis Salem.\nPour découvrir.", "Six chapitres, de\nL'Échelle jusqu'à Salem." },
                     new[] { 2, 6 }, new[] { true, true }); break;
-                case Page.Table: DrawPanels(new[] { "CRÉER UNE TABLE", "REJOINDRE UNE TABLE" },
+                case Page.Table: DrawPanels(new[] { "CRÉER", "REJOINDRE" },
                     new[] { "Tu ouvres une table\net tu donnes le code\naux autres.", "Tu tapes le code\nqu'on t'a donné." },
                     new[] { 0, 0 }, new[] { true, true }); DiscordReminder(); ResumeSlip(true); break;
                 case Page.Hero: DrawHero(); break;
@@ -370,21 +370,24 @@ namespace Deck.UI
         private void DrawPanels(string[] titles, string[] texts, int[] dots, bool[] on)
         {
             { Image lv = LightVeil.Add(_page, new Vector4(0.5f, 0.5f, 0.8f, 0.8f), 0.7f); if (lv != null) lv.transform.SetAsFirstSibling(); } // bougie sur les deux panneaux
-            float[] xs = { 540f, 1000f };
+            // 24 décembre : les deux feuilles un peu plus grandes (PanelScale), le dessin de « Jouer à plusieurs » sur un fond de couleur à rayons
+            float[] xs = { 690f, 1230f };
             for (int i = 0; i < 2; i++)
             {
                 RectTransform p = UiKit.Rect("Panneau " + titles[i], _page);
-                PlaceTL(p, xs[i], 222, 380, 620);
+                Place(p, xs[i], PanelY, 380, 620);
+                p.localScale = new Vector3(PanelScale, PanelScale, 1f);
                 Image im = Img(p, "panneau_mode", "Fond");
                 Local(im.rectTransform, 0, 0, 400, 640);
                 if (im.sprite == null) im.color = UiKit.Cream;
-                TextMeshProUGUI t = Txt(p, titles[i], 28, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                TextMeshProUGUI t = Txt(p, titles[i], 34, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
                 Local(t.rectTransform, 0, 58 - 310, 336, 44);
-                t.enableAutoSizing = true; t.fontSizeMin = 20f; t.fontSizeMax = 28f; // « REJOINDRE UNE TABLE » débordait du panneau
+                t.enableAutoSizing = true; t.fontSizeMin = 20f; t.fontSizeMax = dots[i] == 0 ? 34f : 28f;
                 RectTransform pic = UiKit.Rect("Image", p);
                 Local(pic, 0, 104 + 140 - 310, 300, 280);
                 Image frame = Img(pic, "panneau_mode_image", "Cadre");
                 Local(frame.rectTransform, 0, 0, 320, 300);
+                if (dots[i] == 0) TableRays(pic, i);
                 if (dots[i] > 0) Ladder(pic, dots[i]);
                 else if (!TablePicture(pic, i))
                 {
@@ -399,7 +402,7 @@ namespace Deck.UI
                 Image rule = Img(p, "notes_trait", "Filet");
                 if (rule.sprite != null) { rule.color = new Color(1f, 1f, 1f, 0.55f); Local(rule.rectTransform, 0, 108, 220, 8); } else rule.enabled = false;
                 if (!on[i]) { foreach (Graphic g in p.GetComponentsInChildren<Graphic>()) g.color *= new Color(1, 1, 1, 0.45f); }
-                _panels.Add((p, im, xs[i] + 190f, 222f + 310f));
+                _panels.Add((p, im, xs[i], PanelY));
             }
             BackTab();
         }
@@ -544,6 +547,7 @@ namespace Deck.UI
         private void TickHeroInk()
         {
             // le médaillon du don de naissance tourne très lentement, comme un soleil (polir, 21 décembre : moins austère)
+            TickHeroBackdrop(Time.unscaledDeltaTime);
             if (_ficheMedal != null) _ficheMedal.localEulerAngles = new Vector3(0, 0, -Time.time * 7f);
             if (_ficheInk == null) return;
             float e = Mathf.Clamp01((Time.time - _cardIn) / 0.3f);
@@ -601,6 +605,7 @@ namespace Deck.UI
             // une flaque de lumière chaude sur la table, sous la fiche et la carte (LightVeil : ombre sépia des bords, bougie qui tremble)
             Image veil = LightVeil.Add(_page, new Vector4(0.5f, 0.52f, 0.78f, 0.85f), 0.8f);
             if (veil != null) veil.transform.SetAsFirstSibling();
+            HeroBackdrop(cls, locked); // l'aplat et les rayons à sa couleur, sous la lumière (TitleMenu.HeroColor.cs)
             float FX = atTable ? 466f : 176f, FY = 100f, FW = atTable ? 700f : 940f, FH = 680f;
             _ficheDx = FX - 176f; _ficheDw = 940f - FW;
             Image fiche = Img(_page, atTable ? "fiche_table" : "fiche_heros", "Fiche");
@@ -728,8 +733,11 @@ namespace Deck.UI
             Clickable(_okTab, Validate);
             TextMeshProUGUI ready = Txt(_page, _tableSeats != null && MeReady ? "prêt ✓" : "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
             Place(ready.rectTransform, 1846, 876, 120, 30);
-            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Red, false);
-            Place(warn.rectTransform, 904, 1052, 1100, 30);
+            // sur une étiquette de papier : écrit à même le fond de couleur, il se perdait
+            Image strip = Img(_page, null, "Étiquette"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);
+            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Hex(0xa8321f), false);
+            Place(warn.rectTransform, 700, 1040, 1100, 30);
+            Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.GetPreferredValues(warn.text).x + 48f), 42);
         }
 
         private void DrawSettings()
@@ -962,7 +970,7 @@ namespace Deck.UI
                 case Page.Table:
                 {
                     int hover = -1;
-                    for (int i = 0; i < _panels.Count; i++) if (Mathf.Abs(m.x - _panels[i].x) < 190f && Mathf.Abs(m.y - _panels[i].y) < 310f) hover = i;
+                    for (int i = 0; i < _panels.Count; i++) if (Mathf.Abs(m.x - _panels[i].x) < 190f * PanelScale && Mathf.Abs(m.y - _panels[i].y) < 310f * PanelScale) hover = i;
                     if (hover >= 0) GameCursor.Over();
                     if (hover != _hoverPanel)
                     {
