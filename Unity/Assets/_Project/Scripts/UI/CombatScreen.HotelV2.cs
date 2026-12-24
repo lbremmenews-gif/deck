@@ -241,7 +241,7 @@ namespace Deck.UI
             t.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
-        /// <summary>Vrai quand l'écran d'achat est posé sur le décor sombre du bazar de Salem : les places et les couleurs changent avec lui.</summary>
+        /// <summary>Vrai quand l'écran d'achat est posé sur le décor du bazar de Salem (bazarfond.js) : les places et les couleurs changent avec lui.</summary>
         private bool _bazar;
 
         private void HotelOverlay(string title, float ribbonW, string decor = null, int hue = 0, float raysX = 960f)

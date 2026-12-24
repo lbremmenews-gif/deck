@@ -577,9 +577,9 @@ namespace Deck.UI
                 // planche. Le carton du bazar donne le nom et l'effet en grand au survol (CombatScreen.ShopCounter.cs), « poches pleines » compris.
                 if (!_bazar || si < 4)
                 {
-                    TextMeshProUGUI nm = Txt(_phase, Caps(it.name), 15, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
-                    Place(nm.rectTransform, cx, cy + (_bazar ? 84f : 70f), 170f, 22f);
-                    nm.enableAutoSizing = true; nm.fontSizeMin = 10; nm.fontSizeMax = 15;
+                    TextMeshProUGUI nm = Txt(_phase, Caps(it.name), 18, _bazar ? UiKit.Ink : UiKit.Cream, true, TextAlignmentOptions.Center, 1); // à l'encre sur la planche de bois clair du bazar
+                    Place(nm.rectTransform, cx, cy + (_bazar ? 85f : 70f), _bazar ? 188f : 170f, 24f);
+                    nm.enableAutoSizing = true; nm.fontSizeMin = 10; nm.fontSizeMax = _bazar ? 18 : 15; nm.textWrappingMode = TextWrappingModes.NoWrap;
                 }
                 if (!it.sold && ok)
                 {

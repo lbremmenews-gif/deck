@@ -24,7 +24,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const full = (name, fn) => mk('D:' + name, 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); fn(x); });
     // --- le Carole Hotel
     full('hall_carole', x => L.hotelHall(x, { toys: 1 }));
-    full('bazar_salem', x => L.bazar(x, { toys: 1 }));
+    // bazar_salem : bazarfond.js depuis le 24 décembre
     crop('hotel_enseigne_neon', 680, 50, 560, 150, x => L.hotelSign(x, 1502, 960, 96, 0.92));
     crop('hotel_reception', 920, 620, 880, 240, x => L.hotelDesk(x, { toys: 1 }));
     mk('plaque_laiton', 380, 96, x => L.plaque(x, 1520, 190, 48, 360, 76, null));
