@@ -328,16 +328,19 @@
   const HALL = { ox: 1811, oy: 642, k: 0.28 };
   function corner(c) {
     const r = K.rnd(2801), J = 870;
-    L.wallpaper(c, 2802, 0, 0, 1920, J - 86, {});
-    box(c, r, -10, J - 92, 1930, J - 76, BRASS, 3.5);
-    box(c, r, -10, J - 76, 1930, J, WOOD, 4);
-    for (let x = 30; x < 1920; x += 150) box(c, r, x, J - 64, x + 120, J - 12, null, 2);
-    L.carpet(c, 2803, { vpx: 930, vpy: 420, yNear: 1080, yFar: J, x0: 0, x1: 1920, a: 92, b: 0.074 });
-    c.save(); const gf = c.createLinearGradient(0, J, 0, 1080); gf.addColorStop(0, 'rgba(29,26,35,0.35)'); gf.addColorStop(1, 'rgba(29,26,35,0.5)'); c.fillStyle = gf; c.fillRect(0, J, 1920, 1080 - J); c.restore();
+    // une petite salle de jeu (24 décembre ; avant, le papier crème du hall, éteint) : des rayons vermillon derrière la machine, un filet d'or, un damier prune
+    c.fillStyle = '#a8362a'; c.fillRect(0, 0, 1920, J);
+    for (let i = 0; i < 28; i += 2) { const q = k => [FULL.ox + Math.cos(k * Math.PI / 14) * 1500, 600 + Math.sin(k * Math.PI / 14) * 1500]; K.shape(c, r, [[FULL.ox, 600], q(i), q(i + 1)], '#bd4933', 0); }
+    for (let i = 0; i < 25; i++) for (let j = 0; j < 2; j++) { const px = 10 + i * 80 + j * 40, py = 100 + j * 660; K.shape(c, r, [[px, py - 14], [px + 9, py], [px, py + 14], [px - 9, py]], BRASS, 2.5); }
+    box(c, r, -10, J - 92, 1930, J - 72, BRASS, 4.5);
+    box(c, r, -10, J - 72, 1930, J, '#7d4a2b', 5);
+    for (let x = 30; x < 1920; x += 150) box(c, r, x, J - 60, x + 120, J - 14, '#935a35', 3);
+    { const Y = [J, 912, 976, 1080], X = (k, y) => FULL.ox + k * (118 + (y - J) * 0.42);
+      for (let j = 0; j < 3; j++) for (let i = -10; i < 11; i++) K.shape(c, r, [[X(i, Y[j]), Y[j]], [X(i + 1, Y[j]), Y[j]], [X(i + 1, Y[j + 1]), Y[j + 1]], [X(i, Y[j + 1]), Y[j + 1]]], (i + j) & 1 ? '#3b2348' : '#5c3868', 2.5); }
     K.line(c, r, [[-10, J], [960, J + 2], [1930, J]], 6, INK, 1.5);
     L.sconce(c, 2804, 560, 250, 1.1); L.sconce(c, 2805, 1324, 250, 1.1);
     // la lumière tombe sur la machine
-    L.glow(c, FULL.ox, 620, 640, 0.32);
+    L.glow(c, FULL.ox, 620, 640, 0.2);
     // l'ombre de la machine sur la moquette, quelques pièces tombées
     c.save(); c.globalAlpha = 0.55; K.blob(c, r, FULL.ox + 20, FULL.oy + G.foot - 2, 270, 22, NIGHT, 0); c.restore();
     [[640, 1000, 0.5, 0.3], [1210, 1036, 0.46, -0.5], [1262, 1018, 0.42, 1.1]].forEach((q, i) => { c.save(); c.translate(q[0], q[1]); c.rotate(q[3]); c.scale(q[2], q[2] * 0.6); L.piece(c, 2810 + i, -32, -32); c.restore(); });
@@ -354,8 +357,8 @@
     const s = FULL.sheet;
     L.sheet(c, 2820, s[0], s[1], s[2], s[3], { pin: true, jit: 5 });
     L.plaque(c, 2821, (s[0] + s[2]) / 2, 200, 440, 52, 'LA MAISON NE FAIT PAS CRÉDIT', { size: 17, spacing: 2 });
-    L.vignette(c, 0.45, 930, 560, 600, 1300);
-    c.save(); const g = c.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(29,26,35,0.4)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, 0, 1920, 260); c.restore();
+    L.vignette(c, 0.26, 930, 560, 700, 1300);
+    c.save(); const g = c.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(29,26,35,0.16)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, 0, 1920, 260); c.restore();
   }
 
   // le bras du hall, dessiné petit (k) avec des traits renforcés comme le reste de la petite machine
