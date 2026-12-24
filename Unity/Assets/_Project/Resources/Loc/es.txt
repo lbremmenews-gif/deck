@@ -6223,7 +6223,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Este no es el camino que habíais elegido. Uno de vosotros ya lo sabía.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Vuestros pies obedecieron a alguien. No a vosotros. Buscad a quien no se sorprende.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Una vez por piso, abre cada uno de sus tres ojos, mueve la Puerta y desvía la mesa.
-Il a aussi trois sabotages pour la partie.	También tiene tres sabotajes para la partida.
+Il a aussi quatre sabotages pour la partie.	También tiene cuatro sabotajes para la partida.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Tus tres ojos, una vez por piso cada uno: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. También una vez por piso puedes mover la Puerta y desviar la mesa: va adonde tú quieras. La mesa ve el efecto, nunca quién. Si te desenmascaran, Melchisédech pierde un ojo para el combate final; un inocente condenado se lo devuelve.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar y la Revelación.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar.
@@ -6288,7 +6288,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  ¿adónde irá la mesa en el próximo movimiento?
 vers {0} au prochain départ	hacia {0} en la próxima salida
 C'est décidé : la table ira vers {0}.	Está decidido: la mesa irá hacia {0}.
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene tres sabotajes: estropear un evento, soltar un ángel mayor (una vez cada uno) y enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor (una vez cada uno) y enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
 LE POSSÉDÉ PEUT ENCORE	EL POSEÍDO AÚN PUEDE
 Le possédé l'a déjà fait.	El poseído ya lo ha hecho.
 C'est le dernier étage : il ne pourra plus.	Es el último piso: ya no podrá.

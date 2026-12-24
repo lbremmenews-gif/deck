@@ -6214,7 +6214,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	这不是你们选的路。你们当中有一个早就知道。
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	你们的脚听了某人的话。不是你们的。找找谁一点也不惊讶。
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	每层一次，他可以睁开三只眼睛各一次、移动门、并让全桌改道。
-Il a aussi trois sabotages pour la partie.	整局游戏他还有三次破坏。
+Il a aussi quatre sabotages pour la partie.	整局游戏他还有四次破坏。
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	你的三只眼睛每层各用一次：战斗中的打击之眼和唤醒之眼，地图上的陷阱之眼。每层还可以各一次移动门、让全桌改道：去你想去的地方。全桌只看得到效果，看不到是谁。你若被揭穿，麦基洗德在最终战少一只眼；无辜者被定罪，则还给他一只。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道，还有现身。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道。
@@ -6279,7 +6279,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  下次移动时全桌去哪里？
 vers {0} au prochain départ	下次出发往{0}
 C'est décidé : la table ira vers {0}.	就这么定了：全桌会往{0}走。
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	除了三只眼睛，附身者还有三种破坏：破坏事件、放出大天使（各一次），以及搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	除了三只眼睛，附身者还有四次破坏：破坏事件、放出大天使（各一次），以及搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
 LE POSSÉDÉ PEUT ENCORE	附身者还可以
 Le possédé l'a déjà fait.	附身者已经做过了。
 C'est le dernier étage : il ne pourra plus.	这是最后一层：他不能再做了。

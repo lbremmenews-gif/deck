@@ -6264,7 +6264,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Das ist nicht der Weg, den ihr gewählt habt. Einer von euch wusste es schon.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Eure Füße haben jemandem gehorcht. Nicht euch. Sucht den, der nicht überrascht ist.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Einmal pro Stockwerk öffnet er jedes seiner drei Augen, versetzt die Tür und lenkt den Tisch um.
-Il a aussi trois sabotages pour la partie.	Außerdem hat er drei Sabotagen für die ganze Partie.
+Il a aussi quatre sabotages pour la partie.	Außerdem hat er vier Sabotagen für die ganze Partie.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Deine drei Augen, jedes einmal pro Stockwerk: das Auge, das schlägt, und das Auge, das weckt, im Kampf, das Auge, das Fallen stellt, auf der Karte. Ebenfalls einmal pro Stockwerk kannst du die Tür versetzen und den Tisch umlenken: Er geht, wohin du willst. Der Tisch sieht die Wirkung, nie wer. Wirst du entlarvt, verliert Melchisédech ein Auge für den Endkampf; ein verurteilter Unschuldiger gibt es ihm zurück.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches und die Offenbarung.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches.
@@ -6329,7 +6329,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  wohin geht der Tisch beim nächsten Zug?
 vers {0} au prochain départ	Richtung {0} beim nächsten Zug
 C'est décidé : la table ira vers {0}.	Es ist entschieden: Der Tisch geht Richtung {0}.
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Neben seinen drei Augen hat der Besessene drei Sabotagen: ein Ereignis verderben, einen höheren Engel loslassen (jede einmal) und die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Neben seinen drei Augen hat der Besessene vier Sabotagen: ein Ereignis verderben, einen höheren Engel loslassen (jede einmal) und die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
 LE POSSÉDÉ PEUT ENCORE	DER BESESSENE KANN NOCH
 Le possédé l'a déjà fait.	Der Besessene hat es schon getan.
 C'est le dernier étage : il ne pourra plus.	Es ist das letzte Stockwerk: Er kann es nicht mehr.
