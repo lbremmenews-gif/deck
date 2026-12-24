@@ -22,6 +22,20 @@ namespace Deck.UI
         public int DebugBags, DebugBagCards;
         public string DebugBagTaken = "";
 
+        /// <summary>La phrase du bagage, sans la liste des cartes quand elles sont dessinées dessous.</summary>
+        private static string BagLine(F.BagOfferV o)
+        {
+            string t = o.text ?? "";
+            // une relique ou un souvenir rare : son nom et son effet sont dessinés dessous, la phrase s'arrête aux deux points
+            if (o.kind == "relique" || o.kind == "rare")
+            {
+                int colon = t.IndexOf(" : ", System.StringComparison.Ordinal);
+                return colon > 0 && (o.hasRelic || o.cards.Count > 0) ? t.Substring(0, colon) + "." : t;
+            }
+            int cut = o.cards.Count > 0 ? t.IndexOf(" Tu reçois ", System.StringComparison.Ordinal) : -1;
+            return cut > 0 ? t.Substring(0, cut) : t;
+        }
+
         private void DrawBagV2(PlayerView v, F.FlowView f)
         {
             F.BagV bag = f.bag;
@@ -53,9 +67,9 @@ namespace Deck.UI
             }
             int n = bag.offers.Count;
             DebugBags = n;
-            const float colStep = 600f, cardW = 164f;
+            const float colStep = 600f, cardW = 158f;
             float cardScale = cardW / FaceW, cardH = FaceH * cardScale;
-            const float cardsTop = 470f;
+            const float cardsTop = 488f; // dans la valise ; à y 470, le haut des cartes mordait sur la charnière
             var arrivals = new List<(RectTransform, float, string, string)>();
             for (int i = 0; i < n; i++)
             {
@@ -63,23 +77,25 @@ namespace Deck.UI
                 float cx = 960f + (i - (n - 1) * 0.5f) * colStep;
                 bool style = !string.IsNullOrEmpty(o.style);
                 if (room) ToyPiece(_phase, "valise_ouverte", cx - 288f, 290f, 576f, 560f);
-                TextMeshProUGUI name = Txt(_phase, Caps(o.name), 28, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-                Place(name.rectTransform, cx, 330, 540, 38);
-                name.enableAutoSizing = true; name.fontSizeMin = 16; name.fontSizeMax = 28;
+                TextMeshProUGUI name = Txt(_phase, Caps(o.name), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
+                Place(name.rectTransform, cx, 338, 500, 42);
+                name.enableAutoSizing = true; name.fontSizeMin = 18; name.fontSizeMax = 30;
                 name.raycastTarget = false;
-                // une étiquette dit ce que c'est : un style à lancer, ou une surprise
-                Image tag = Img(_phase, "__aucun", "Genre du bagage"); tag.sprite = null; tag.color = style ? UiKit.Ochre : UiKit.Cream;
-                Place(tag.rectTransform, cx, 366, style ? 190 : 150, 26);
-                tag.rectTransform.localEulerAngles = new Vector3(0, 0, -1.5f);
-                UiKit.InkOutline(tag.gameObject, 2f);
-                TextMeshProUGUI tt = Txt(tag.rectTransform, style ? "LANCE UN STYLE" : "SURPRISE", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-                UiKit.Stretch(tt.rectTransform);
-                tt.raycastTarget = false;
-                TextMeshProUGUI text = Txt(_phase, o.text ?? "", 17, UiKit.Ink, false, TextAlignmentOptions.Top);
-                Place(text.rectTransform, cx, 420, 500, 66); // 20 px de marge de chaque côté : le texte ne touche plus le cadre de la malle
-                text.textWrappingMode = TextWrappingModes.Normal;
-                text.enableAutoSizing = true; text.fontSizeMin = 11; text.fontSizeMax = 17;
+                // Le couvercle : le nom, ce que fait le style, et ce qui sort du deck (24 décembre, polissage). La liste « Tu reçois … » de la phrase
+                // répétait en petit les cartes dessinées juste dessous, et l'étiquette « LANCE UN STYLE » serrait le tout : retirées.
+                bool leaves = o.cards.Count > 0 && o.remove > 0;
+                TextMeshProUGUI text = Txt(_phase, BagLine(o), 21, UiKit.Ink, false, TextAlignmentOptions.Center);
+                Place(text.rectTransform, cx, leaves ? 390 : 402, 500, 62);
+                text.textWrappingMode = TextWrappingModes.Normal; text.lineSpacing = 4f;
+                text.enableAutoSizing = true; text.fontSizeMin = 14; text.fontSizeMax = 21;
                 text.raycastTarget = false;
+                if (leaves)
+                {
+                    TextMeshProUGUI gone = Txt(_phase, Plural(o.remove, "carte de base sort", "cartes de base sortent") + " de ton deck", 17, UiKit.Red, true, TextAlignmentOptions.Center);
+                    Place(gone.rectTransform, cx, 438, 480, 24);
+                    gone.enableAutoSizing = true; gone.fontSizeMin = 13; gone.fontSizeMax = 17;
+                    gone.raycastTarget = false;
+                }
                 // ce qu'il y a dedans : des cartes, ou une relique, ou rien à montrer (voyager léger, cartes améliorées)
                 int m = o.cards.Count;
                 float step = m <= 3 ? cardW + 12f : (540f - cardW) / Mathf.Max(1, m - 1);
@@ -95,24 +111,34 @@ namespace Deck.UI
                 }
                 if (m == 0 && o.hasRelic && o.relic != null)
                 {
-                    RelicIcon(_phase, o.relic, cx, cardsTop + 70f, 110f);
-                    TextMeshProUGUI rn = Txt(_phase, Caps(o.relic.name), 20, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-                    Place(rn.rectTransform, cx, cardsTop + 150f, 520, 30);
-                    TextMeshProUGUI rx = Txt(_phase, o.relic.text ?? "", 17, UiKit.Ink, false, TextAlignmentOptions.Top);
-                    Place(rx.rectTransform, cx, cardsTop + 200f, 480, 60);
+                    RelicIcon(_phase, o.relic, cx, cardsTop + 66f, 120f);
+                    TextMeshProUGUI rn = Txt(_phase, Caps(o.relic.name), 24, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                    Place(rn.rectTransform, cx, cardsTop + 150f, 500, 34);
+                    TextMeshProUGUI rx = Txt(_phase, o.relic.text ?? "", 20, UiKit.Ink, false, TextAlignmentOptions.Top);
+                    Place(rx.rectTransform, cx, cardsTop + 206f, 480, 64);
                     rx.textWrappingMode = TextWrappingModes.Normal;
-                    rx.enableAutoSizing = true; rx.fontSizeMin = 12; rx.fontSizeMax = 17;
+                    rx.enableAutoSizing = true; rx.fontSizeMin = 14; rx.fontSizeMax = 20;
                 }
                 else if (m == 0)
                 {
                     string what = o.remove > 0 ? Plural(o.remove, "carte de base retirée", "cartes de base retirées") : "";
                     if (o.upgrades > 0) what += (what.Length > 0 ? "\n" : "") + Plural(o.upgrades, "carte améliorée", "cartes améliorées");
-                    TextMeshProUGUI big = Txt(_phase, what, 30, UiKit.Ink, true, TextAlignmentOptions.Center);
-                    Place(big.rectTransform, cx, cardsTop + cardH * 0.5f, 500, 120);
+                    TextMeshProUGUI big = Txt(_phase, what, 27, UiKit.Ink, true, TextAlignmentOptions.Center);
+                    Place(big.rectTransform, cx, cardsTop + cardH - 34f, 500, 72);
                     big.textWrappingMode = TextWrappingModes.Normal;
+                    // autant de dos de cartes que de cartes touchées, en éventail
+                    int backs = Mathf.Clamp(o.remove + o.upgrades, 1, 5);
+                    for (int c = 0; c < backs; c++)
+                    {
+                        float at = c - (backs - 1) * 0.5f;
+                        Image back = Img(_phase, "carte_dos", "Dos " + c); back.raycastTarget = false; back.preserveAspect = true;
+                        if (back.sprite == null) { back.enabled = false; continue; }
+                        Place(back.rectTransform, cx + at * 74f, cardsTop + 92f + at * at * 7f, 104f, 162f);
+                        back.rectTransform.localEulerAngles = new Vector3(0f, 0f, -at * 9f);
+                    }
                 }
                 int idx = o.index;
-                Button take = KitButton(_phase, style ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, cardsTop + cardH + 46f, 250, 60, 22, UiKit.Ink, () => PlayFlow(FK.Bag, idx));
+                Button take = KitButton(_phase, style ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, cardsTop + cardH + 40f, 250, 54, 23, UiKit.Ink, () => PlayFlow(FK.Bag, idx));
                 DebugTarget("bag:" + idx, take.targetGraphic);
             }
             ArriveCards("bagage|" + string.Join(",", bag.offers.Select(o => o.id)), arrivals);
