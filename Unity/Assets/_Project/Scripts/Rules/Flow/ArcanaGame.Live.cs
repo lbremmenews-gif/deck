@@ -34,6 +34,8 @@ namespace Deck.Rules.Flow
         public int EtablesGold = 25, EtablesHurt = 6;
         // Le Machin : deux copies trouvées, une carte de départ de chacun se change en carte rare ; une seule, des pièces ; aucune, elle mord tout le monde.
         public int MachinGold = 25, MachinHurt = 6;
+        // Seau : tout le monde libre, ou tous sauf un, chacun accroche sa meilleure carte à sa main (Marquée) ; la moitié des cadenas, des pièces ; sinon la colle s'arrache.
+        public int SeauGold = 25, SeauHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -118,11 +120,15 @@ namespace Deck.Rules.Flow
             { "machin", new LiveText { Title = "Le Machin",
                 Rule = "Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.",
                 Hand = "Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.",
-                Whisper = "Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit." } }
+                Whisper = "Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit." } },
+            { "seau", new LiveText { Title = "Seau",
+                Rule = "Un seau de colle et de plumes pend sur chacun. Toi seul vois la forme de ta serrure, et ta clé est dans la baignoire d'un autre ! Fouillez, criez, lancez-vous les clés avant la fin.",
+                Hand = "Clic tenu : tu prends un objet. Lâche-le hors de la baignoire, il s'en va ; lâche une clé sur un joueur, il la reçoit. Clic droit : tu cries ta forme, ou celle d'une clé.",
+                Whisper = "Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -139,6 +145,7 @@ namespace Deck.Rules.Flow
                 case "champ": return "Une piste pour toute la table, et " + LiveK.ChampWin + " pièces chacun.";
                 case "etables": return "Une carte venue d'ailleurs, chacun.";
                 case "machin": return "Une carte de départ de chacun devient une carte rare.";
+                case "seau": return "Une carte de chacun sera toujours en main au début d'un combat.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -201,6 +208,7 @@ namespace Deck.Rules.Flow
             else if (id == "champ") ChampEnd(r, lines, tiles);
             else if (id == "etables") EtablesEnd(r, lines, tiles);
             else if (id == "machin") MachinEnd(r, lines, tiles);
+            else if (id == "seau") SeauEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -574,10 +582,43 @@ namespace Deck.Rules.Flow
             }
         }
 
-        /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.
-        private CardInst BestCard(int seat)
+        private void SeauEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            List<CardInst> ok = Run.Party[seat].Deck.Where(c => !c.Token && c.Def.Kind != CardKind.Malediction && c.Def.Rarity != Rarity.Atout && c.Def.Rarity != Rarity.Jeton && c.Def.Rarity != Rarity.Interdit).ToList();
+            string open = r.N == 0 ? "Aucun cadenas ouvert" : r.N + (r.N > 1 ? " cadenas ouverts" : " cadenas ouvert");
+            if (r.Level == 2)
+            {
+                lines.Add("La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.");
+                tiles.Add(PictureTile("mini_seau_cadenas_1", "Les cadenas", open, "La marionnette boude. Elle avait prévu d'autres seaux."));
+                Mention marked = Cat.Mentions["marquee"];
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst best = BestCard(i, c => c.Mention == null && ArcanaRun.MentionFits(c.Def, marked)); if (best == null) continue;
+                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(best), marked.Id);
+                    lines.Add(NameOf(i) + " : « " + best.Def.Name + " » sera toujours en main au début d'un combat.");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Marquée : en main au début de chaque combat." });
+                }
+                for (int i = 0; i < N; i++) if ((r.M >> i & 1) == 1) lines.Add(NameOf(i) + " reçoit quand même son seau. Les plumes, ça tient chaud.");
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.SeauGold);
+                lines.Add("La moitié des cadenas a sauté. La marionnette paie la serpillière : " + LiveK.SeauGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_seau_cadenas_1", "Les cadenas", open, "Les autres seaux se sont renversés."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.SeauGold + " pièces", "C'est pour la serpillière."));
+            }
+            else
+            {
+                LiveHurt(LiveK.SeauHurt);
+                lines.Add("Les seaux se renversent. La colle s'arrache d'un coup : chacun perd " + LiveK.SeauHurt + " PV.");
+                tiles.Add(PictureTile("mini_seau_seau_1", "Les seaux", open, "Des plumes partout. De loin, on dirait des anges."));
+                tiles.Add(PictureTile("mini_seau_plume_0", "Pour chacun", "-" + LiveK.SeauHurt + " PV", "La colle s'arrache d'un coup."));
+            }
+        }
+
+        /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.
+        private CardInst BestCard(int seat, Func<CardInst, bool> also = null)
+        {
+            List<CardInst> ok = Run.Party[seat].Deck.Where(c => (also == null || also(c)) && !c.Token && c.Def.Kind != CardKind.Malediction && c.Def.Rarity != Rarity.Atout && c.Def.Rarity != Rarity.Jeton && c.Def.Rarity != Rarity.Interdit).ToList();
             if (ok.Count == 0) return null;
             int Worth(CardInst c) => ArcanaCombat.RarityRank(c.Def.Rarity) * 2 + (c.Up ? 1 : 0);
             int top = ok.Max(Worth); List<CardInst> best = ok.Where(c => Worth(c) == top).ToList();

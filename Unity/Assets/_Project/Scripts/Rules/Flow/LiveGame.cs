@@ -58,6 +58,7 @@ namespace Deck.Rules.Flow
         public ChampV champ = new ChampV();
         public EtablesV etables = new EtablesV();
         public MachinV machin = new MachinV();
+        public SeauV seau = new SeauV();
     }
 
     /// Le résultat : c'est tout ce que la partie retient. level : 2 réussi, 1 à moitié, 0 raté ; n et m : deux nombres pour le compte rendu.
@@ -78,7 +79,7 @@ namespace Deck.Rules.Flow
     public abstract class LiveGame
     {
         public const float Countdown = 3f, StepMax = 1f / 30f, BarkSeconds = 3f;
-        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin" };
+        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin", "seau" };
 
         public string Id = "";
         public int Serial, N, Possessed = -1;
@@ -124,6 +125,7 @@ namespace Deck.Rules.Flow
                 case "champ": return new LiveChamp();
                 case "etables": return new LiveEtables();
                 case "machin": return new LiveMachin();
+                case "seau": return new LiveSeau();
                 default: return new LiveGarde();
             }
         }
