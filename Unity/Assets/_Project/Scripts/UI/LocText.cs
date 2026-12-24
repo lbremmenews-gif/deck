@@ -26,7 +26,7 @@ namespace Deck.UI
                 LocBoot.Ensure();
                 _src = value;
                 _ver = Loc.Version;
-                base.text = Loc.T(value);
+                base.text = Typo.Keep(Loc.T(value));
             }
         }
 
@@ -35,7 +35,7 @@ namespace Deck.UI
         {
             _src = french;
             _ver = Loc.Version;
-            base.text = shown;
+            base.text = Typo.Keep(shown);
         }
 
         /// <summary>Le texte réellement affiché (traduit).</summary>
@@ -62,11 +62,39 @@ namespace Deck.UI
         }
     }
 
+    /// <summary>
+    /// Les coupures de ligne du français : jamais un « ? », un « : » ou un « » » seul au début d'une ligne, ni un tout petit dernier mot
+    /// seul sur la dernière. Chaque espace concernée devient insécable, à l'affichage seulement ; le texte garde sa longueur.
+    /// </summary>
+    public static class Typo
+    {
+        private const char Hard = '\u00A0';
+        private const int LongText = 40, TinyWord = 5;   // sous 40 lettres, une étiquette peut se couper où elle veut
+
+        public static string Keep(string s)
+        {
+            if (string.IsNullOrEmpty(s) || !Loc.IsFrench || s.IndexOf(' ') < 0) return s;
+            char[] c = null;
+            for (int i = 1; i < s.Length - 1; i++)
+            {
+                if (s[i] != ' ') continue;
+                char before = s[i - 1], after = s[i + 1];
+                bool hold = after == '?' || after == '!' || after == ':' || after == ';' || after == '»' || after == '%' || before == '«'
+                            || (after == 'P' && char.IsDigit(before) && i + 2 < s.Length && s[i + 2] == 'V');   // « 12 PV »
+                if (hold) (c ??= s.ToCharArray())[i] = Hard;
+            }
+            int last = s.LastIndexOf(' ');
+            if (s.Length > LongText && last > 0 && s.Length - last - 1 <= TinyWord && s.IndexOf('>', last) < 0 && s.IndexOf('\n', last) < 0)
+                (c ??= s.ToCharArray())[last] = Hard;
+            return c == null ? s : new string(c);
+        }
+    }
+
     /// <summary>La place que prendra un texte français une fois affiché dans la langue choisie (à la place de GetPreferredValues).</summary>
     public static class LocMeasure
     {
-        public static Vector2 Measure(this TMP_Text t, string french) { LocBoot.Ensure(); return t.GetPreferredValues(Loc.T(french)); }
-        public static Vector2 Measure(this TMP_Text t, string french, float width, float height) { LocBoot.Ensure(); return t.GetPreferredValues(Loc.T(french), width, height); }
+        public static Vector2 Measure(this TMP_Text t, string french) { LocBoot.Ensure(); return t.GetPreferredValues(Typo.Keep(Loc.T(french))); }
+        public static Vector2 Measure(this TMP_Text t, string french, float width, float height) { LocBoot.Ensure(); return t.GetPreferredValues(Typo.Keep(Loc.T(french)), width, height); }
     }
 
     /// <summary>

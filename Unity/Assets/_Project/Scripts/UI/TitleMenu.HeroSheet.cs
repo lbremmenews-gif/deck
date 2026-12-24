@@ -15,7 +15,7 @@ namespace Deck.UI
     public sealed partial class TitleMenu
     {
         // depuis le haut de la fiche (680 de haut) ; la marge rouge finit 80 px après son bord gauche
-        private const float HsHpY = 180f, HsRuleY = 212f, HsRow = 262f, HsStep = 84f, HsPic = 74f, HsTextX = 98f, HsName = 24f, HsLine = 20f;
+        private const float HsHpY = 180f, HsRuleY = 212f, HsRow = 262f, HsStep = 84f, HsPic = 74f, HsTextX = 98f, HsName = 24f, HsLine = 21f;
         private const float HsSepY = 487f, HsGiftY = 571f;
 
         private static readonly Regex HsNamed = new Regex(@"^<b>(.+?)</b>\s*[:：]\s*(.+)$", RegexOptions.Compiled | RegexOptions.Singleline);
@@ -26,7 +26,7 @@ namespace Deck.UI
         private void HeroSheet(RectTransform ink, HeroClass hc, string cls, float fx, float fy, float fw)
         {
             float left = fx + 80f, width = fw - 130f, mid = fx + fw * 0.5f + 20f;
-            Color soft = UiKit.Hex(0x3b342c);
+            Color soft = UiKit.Hex(0x2a2520);
             Image heart = Img(ink, "picto_coeur", "Coeur"); Place(heart.rectTransform, left + 18f, fy + HsHpY, 36, 36);
             TextMeshProUGUI hp = Txt(ink, hc != null ? hc.MaxHp + " PV" : "", 28, UiKit.Hex(0xa8321f), true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(hp.rectTransform, left + 46f, fy + HsHpY - 20f, 200f, 40f);
@@ -36,7 +36,7 @@ namespace Deck.UI
 
             List<string> styles = HeroStyles(hc);
             DebugHeroStyleLines = styles.Count; DebugHeroStyleSize = HsLine; DebugStyleMissing = "";
-            // deux façons de jouer seulement (le Poisson) : elles se partagent la place des trois
+            // s'il n'y en a que deux, elles se partagent la place des trois
             float step = HsStep * 3f / Mathf.Clamp(styles.Count, 2, 6), first = fy + HsRow + (step - HsStep) * 0.5f;
             for (int i = 0; i < styles.Count; i++)
             {
@@ -69,7 +69,7 @@ namespace Deck.UI
         /// <summary>« La Pluie : des Babioles… » : le nom en grand, la phrase dessous. La phrase entière est traduite d'abord, puis coupée.</summary>
         private void HeroStyleRow(RectTransform ink, string style, float x, float y, float w, float room)
         {
-            Color soft = UiKit.Hex(0x3b342c);
+            Color soft = UiKit.Hex(0x2a2520);
             TextMeshProUGUI line = Txt(ink, style, HsLine, soft, false, TextAlignmentOptions.TopLeft);
             line.textWrappingMode = TextWrappingModes.Normal;
             Match m = line is LocText shown ? HsNamed.Match(shown.Shown) : HsNamed.Match(style);

@@ -240,12 +240,12 @@ namespace Deck.Rules.Arcana
                 c.Add(h);
                 return h;
             }
-            Make(Poisson, "Le Poisson", "poisson", "XVII · L'Étoile", 66, "Bulles",
-                "Il joue un tour en avance : ses bulles flottent, puis éclatent au début de son prochain tour, plus fort qu'un coup ordinaire. Il glisse entre les coups des anges et repêche ses meilleures cartes dans sa défausse.",
+            Make(Poisson, "Le Poisson", "poisson", "XVII · L'Étoile", 66, "Les Bulles, L'Anguille, La Pêche",
+                "Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.",
                 PassiveKind.EnergyBubble, 5, "Respiration", "À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.",
                 Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Il se débloque quand les héros battent Melchisédech.");
-            Make(Chien, "Le Chien", "chien", "XI · La Force", 76, "Croc",
-                "Il mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit pendant tout le combat. Il traque une Proie et se met devant ses alliés.",
+            Make(Chien, "Le Chien", "chien", "XI · La Force", 76, "La Meute, La Traque, Le Chien de Garde",
+                "La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.",
                 PassiveKind.AllyBite, 1, "Bon Chien", "À chaque tour, à la première Attaque de chaque allié, il mord la cible (" + c.Balance.DogBite + " dégâts, plus son Croc).",
                 Deck("coup_de_patte*5", "en_boule*5"), Unlocks.ByPossessed, "Il se débloque quand le possédé gagne avec Melchisédech.");
         }
