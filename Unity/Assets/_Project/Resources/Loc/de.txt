@@ -5928,6 +5928,148 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Six heures. Une intrusion cette nuit.	Sechs Uhr. Ein Einbruch heute Nacht.
+La Planche Ouija	Das Ouija-Brett
+La Statue	Die Statue
+La Garde de Nuit	Die Nachtwache
+Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Ein Geist antwortet mit einem Wort aus sechs Buchstaben, auf Französisch. Jeder kennt einen Teil davon. Schiebt den Zeiger gemeinsam auf den richtigen Buchstaben, der Reihe nach. Beim dritten Fehler geht er.
+Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Zwei steinerne Engel erwarten euch, einer in jedem Gang. Sie rücken vor, sobald niemand hinsieht. Eure Augen werden müde: Wechselt euch laut ab.
+Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Jeder überwacht nur eine Kamera. Drei Maskottchen schleichen herum und wollen rein. Sagt, wo sie sind, und schließt die richtige Tür. Eine geschlossene Tür leert die Batterie.
+Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Deine Maus zieht den Zeiger. Klicke einen Buchstaben an, um ihn den anderen zuzuflüstern.
+Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Halte die Maustaste gedrückt, um die Augen zu öffnen. Deine Maus wählt den Gang. Rechtsklick: die anderen warnen.
+Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Klicke eine Tür an, um sie zu schließen oder zu öffnen. Klicke ein Maskottchen an, um es zu blenden. Rechtsklick: rufen, wo es ist.
+Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Du kennst das ganze Wort. Zieh sanft daneben: Niemand spürt, welcher Finger mogelt.
+Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Sag, dass du hinsiehst, und lass die Augen zu. Niemand sieht deine.
+Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Ruf die falsche Tür, oder ruf zu spät. Man wird glauben, du hast dich verguckt.
+Une carte rare chacun.	Eine seltene Karte für jeden.
+Un coffre de reliques.	Eine Truhe voller Relikte.
+{0} pièces et une fiole chacun.	{0} Münzen und eine Phiole für jeden.
+Le mot est complet. L'esprit tient parole : chacun reçoit une carte rare.	Das Wort ist vollständig. Der Geist hält Wort: Jeder erhält eine seltene Karte.
+Le mot est complet	Das Wort ist vollständig
+La planche	Das Brett
+L'esprit tient parole.	Der Geist hält Wort.
+Elle rejoint son jeu.	Sie kommt in das Deck.
+L'esprit n'a dit que {0}. Il laisse {1} pièces à chacun.	Der Geist sagte nur {0}. Er lässt jedem {1} Münzen da.
+{0} lettre sur 6	{0} Buchstabe von 6
+{0} lettres sur 6	{0} Buchstaben von 6
+L'esprit est parti avant la fin.	Der Geist ging vor dem Ende.
+Il les a oubliées sur la table.	Er hat sie auf dem Tisch vergessen.
+L'esprit se fâche : chacun perd {0} PV.	Der Geist wird wütend: Jeder verliert {0} LP.
+L'esprit se fâche.	Der Geist wird wütend.
+La dernière bougie s'est éteinte.	Die letzte Kerze ist erloschen.
+Un doigt a tiré à l'envers pendant {0} secondes.	Ein Finger zog {0} Sekunden lang in die falsche Richtung.
+La goutte a senti	Der Zeiger spürte
+{0} secondes à l'envers	{0} Sekunden falsch herum
+Un doigt tirait contre les autres.	Ein Finger zog gegen die anderen.
+Les deux statues sont restées loin. Elles gardaient un coffre.	Beide Statuen blieben fern. Sie bewachten eine Truhe.
+Les statues	Die Statuen
+Elles sont restées loin	Sie blieben fern
+Elles gardaient un coffre.	Sie bewachten eine Truhe.
+Vous avez tenu, mais elles étaient tout près. Chacun ramasse {0} pièces en fuyant.	Ihr habt durchgehalten, aber sie waren ganz nah. Jeder rafft auf der Flucht {0} Münzen zusammen.
+Elles étaient tout près	Sie waren ganz nah
+Vous avez tenu jusqu'au bout.	Ihr habt bis zum Schluss durchgehalten.
+Elles étaient tombées du socle.	Sie waren vom Sockel gefallen.
+de droite	rechts
+de gauche	links
+La statue {0} vous a touchés : chacun perd {1} PV.	Die Statue {0} hat euch berührt: Jeder verliert {1} LP.
+Celle de droite	Die rechte
+Celle de gauche	Die linke
+Personne ne la regardait.	Niemand sah sie an.
+Sa main est froide.	Ihre Hand ist kalt.
+Personne n'est entré	Niemand kam herein
+Une intrusion	Ein Einbruch
+{0} intrusions	{0} Einbrüche
+Six heures. Personne n'est entré.	Sechs Uhr. Niemand kam herein.
+C'est la troisième intrusion : la garde s'arrête là.	Das ist der dritte Einbruch: Die Wache endet hier.
+Six heures. {0} cette nuit.	Sechs Uhr. {0} heute Nacht.
+Les mascottes sont rentrées dormir.	Die Maskottchen sind schlafen gegangen.
+Elles voulaient juste jouer.	Sie wollten nur spielen.
+Il fallait fermer la porte.	Man hätte die Tür schließen sollen.
+La Taupe paie la garde : {0} pièces chacun.	Der Maulwurf bezahlt die Wache: {0} Münzen für jeden.
+La paie	Der Lohn
+La Taupe compte deux fois.	Der Maulwurf zählt zweimal.
+{0} reçoit une fiole : {1}.	{0} erhält eine Phiole: {1}.
+En prime	Als Zugabe
+Une fiole chacun	Eine Phiole für jeden
+Sauf ceux qui ont les poches pleines.	Außer denen mit vollen Taschen.
+Trouvées dans la buanderie.	Gefunden in der Waschküche.
+Qui gouverne le monde ?	Wer regiert die Welt?
+Qui te surveille depuis le toit ?	Wer überwacht dich vom Dach aus?
+Comment on t'appelle, là-haut ?	Wie nennt man dich da oben?
+Que font-ils au sous-sol ?	Was treiben sie im Keller?
+Qu'y a-t-il sur ton visage ?	Was ist auf deinem Gesicht?
+Par quoi a-t-on remplacé les stars ?	Wodurch wurden die Stars ersetzt?
+Qui es-tu vraiment ?	Wer bist du wirklich?
+Qu'y a-t-il dans l'eau du robinet ?	Was ist im Leitungswasser?
+Qui te regarde te brosser les dents ?	Wer sieht dir beim Zähneputzen zu?
+Qui écrit les discours du Pape ?	Wer schreibt die Reden des Papstes?
+« LEZARD »	„LEZARD“: ECHSE
+« PIGEON »	„PIGEON“: TAUBE
+« MOUTON »	„MOUTON“: SCHAF
+« RITUEL »	„RITUEL“: RITUAL
+« MASQUE »	„MASQUE“: MASKE
+« CLONES »	„CLONES“: KLONE
+« COBAYE »	„COBAYE“: VERSUCHSTIER
+« POISON »	„POISON“: GIFT
+« MIROIR »	„MIROIR“: SPIEGEL
+« ROBOTS »	„ROBOTS“: ROBOTER
+JE FERME À GAUCHE !	LINKS MACH ICH ZU!
+JE FERME À DROITE !	RECHTS MACH ICH ZU!
+JE PRENDS LA GAUCHE !	ICH NEHME LINKS!
+JE PRENDS LA DROITE !	ICH NEHME RECHTS!
+LE HALL	DIE LOBBY
+L'ESCALIER	DIE TREPPE
+LA BUANDERIE	DIE WASCHKÜCHE
+LE BAZAR	DER BASAR
+{0} : ELLE EST LÀ !	{0}: ES IST HIER!
+PORTE GAUCHE !	LINKE TÜR!
+PORTE DROITE !	RECHTE TÜR!
+TA SOURIS	DEINE MAUS
+SI VOUS RÉUSSISSEZ	WENN IHR ES SCHAFFT
+On attend les autres…	Warten auf die anderen…
+<size=70%>EST PRÊT</size>	<size=70%>IST BEREIT</size>
+<size=70%>LIT LA CONSIGNE</size>	<size=70%>LIEST DIE REGELN</size>
+{0} (TOI)	{0} (DU)
+L'ESPRIT S'EN VA	DER GEIST GEHT
+L'esprit a répondu. Il tient parole.	Der Geist hat geantwortet. Er hält Wort.
+La dernière bougie vient de s'éteindre.	Die letzte Kerze ist gerade erloschen.
+Il n'a pas eu le temps de finir son mot.	Er hatte keine Zeit, sein Wort zu beenden.
+ELLE VOUS A TOUCHÉS	SIE HAT EUCH BERÜHRT
+VOUS AVEZ TENU	IHR HABT DURCHGEHALTEN
+Personne ne regardait à droite.	Niemand sah nach rechts.
+Personne ne regardait à gauche.	Niemand sah nach links.
+Elles n'ont presque pas bougé.	Sie haben sich kaum bewegt.
+Elles étaient tout près.	Sie waren ganz nah.
+TROIS INTRUSIONS	DREI EINBRÜCHE
+SIX HEURES	SECHS UHR
+Personne n'est entré cette nuit.	Niemand kam heute Nacht herein.
+La garde s'arrête là.	Die Wache endet hier.
+Une mascotte est entrée cette nuit.	Ein Maskottchen kam heute Nacht herein.
+Deux mascottes sont entrées cette nuit.	Zwei Maskottchen kamen heute Nacht herein.
+C'est ta lettre : clique-la pour la souffler.	Das ist dein Buchstabe: Klicke ihn an, um ihn zu flüstern.
+Quelqu'un d'autre connaît cette lettre. Écoute.	Jemand anders kennt diesen Buchstaben. Hör zu.
+COULOIR\nDE GAUCHE	LINKER\nGANG
+COULOIR\nDE DROITE	RECHTER\nGANG
+Tes yeux piquent trop. Laisse-les se reposer.	Deine Augen brennen zu sehr. Lass sie ausruhen.
+Garde le clic enfoncé pour ouvrir les yeux.	Halte die Maustaste gedrückt, um die Augen zu öffnen.
+Clic droit : « Je ferme ! »	Rechtsklick: „Ich mach zu!“
+Clic droit : « Je prends la gauche ! »	Rechtsklick: „Ich nehme links!“
+Clic droit : « Je prends la droite ! »	Rechtsklick: „Ich nehme rechts!“
+PLUS DE BATTERIE	BATTERIE LEER
+ELLE EST LÀ !	ES IST HIER!
+FLASH PRÊT	BLITZ BEREIT
+FLASH : {0} S	BLITZ: {0} S
+INTRUSIONS : {0} / {1}	EINBRÜCHE: {0} / {1}
+On gratte à une porte…	Etwas kratzt an einer Tür…
+CHASSÉE !	VERJAGT!
+PAR OÙ ELLES ARRIVENT	WOHER SIE KOMMEN
+VOUS	IHR
+FERMÉE	ZU
+OUVERTE	OFFEN
+Ta pioche	Dein Nachziehstapel
+Rangée par nom, pas dans l'ordre du tirage.	Nach Namen sortiert, nicht in Ziehreihenfolge.
+Des événements se jouent en mini-jeux.	Manche Ereignisse sind jetzt Minispiele.
+À l'essai : la prison de Guantanamen.	Auf Probe: das Gefängnis von Guantanamen.
 Il te manque {0}	Dir fehlen {0}
 pour une carte de ton deck	für eine Karte deines Decks
 Survole un article pour savoir ce qu'il fait.	Fahr über eine Ware, um zu sehen, was sie tut.

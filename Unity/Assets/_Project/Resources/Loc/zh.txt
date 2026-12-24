@@ -5876,6 +5876,148 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Six heures. Une intrusion cette nuit.	六点了。今晚一次入侵。
+La Planche Ouija	通灵板
+La Statue	雕像
+La Garde de Nuit	守夜班
+Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	幽灵用一个六个字母的法语单词回答。你们每人知道其中一部分。一起把指针按顺序移到正确的字母上。错到第三次，它就走了。
+Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	两尊石天使在等你们，每条走廊一尊。没人盯着，它们就前进。眼睛会累：大声喊着轮班吧。
+Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	每人只看一个摄像头。三只吉祥物在游荡，想要进来。说出它们在哪，关对那扇门。门关着会耗电池。
+Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	鼠标拉动指针。点击一个字母，悄悄告诉其他人。
+Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	按住左键睁开眼睛。鼠标选择走廊。右键：提醒其他人。
+Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	点击门来开关。点击吉祥物用闪光晃它。右键：喊出它在哪。
+Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	你知道整个单词。轻轻往歪处拉：没人感觉得到是哪根手指在作弊。
+Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	说你在看，然后闭着眼睛。没人看得见你的眼睛。
+Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	喊错门，或者喊得太晚。大家会以为你看错了。
+Une carte rare chacun.	每人一张稀有牌。
+Un coffre de reliques.	一箱遗物。
+{0} pièces et une fiole chacun.	每人{0}枚金币和一个药瓶。
+Le mot est complet. L'esprit tient parole : chacun reçoit une carte rare.	单词拼完了。幽灵说话算话：每人获得一张稀有牌。
+Le mot est complet	单词拼完了
+La planche	通灵板
+L'esprit tient parole.	幽灵说话算话。
+Elle rejoint son jeu.	加入其牌组。
+L'esprit n'a dit que {0}. Il laisse {1} pièces à chacun.	幽灵只说了{0}。它给每人留下{1}枚金币。
+{0} lettre sur 6	6个字母中的{0}个
+{0} lettres sur 6	6个字母中的{0}个
+L'esprit est parti avant la fin.	幽灵没等结束就走了。
+Il les a oubliées sur la table.	它把钱忘在桌上了。
+L'esprit se fâche : chacun perd {0} PV.	幽灵发火了：每人失去{0}点生命。
+L'esprit se fâche.	幽灵发火了。
+La dernière bougie s'est éteinte.	最后一根蜡烛灭了。
+Un doigt a tiré à l'envers pendant {0} secondes.	有一根手指反着拉了{0}秒。
+La goutte a senti	指针感觉到了
+{0} secondes à l'envers	反着拉了{0}秒
+Un doigt tirait contre les autres.	有一根手指在和别人对着拉。
+Les deux statues sont restées loin. Elles gardaient un coffre.	两尊雕像都离得很远。它们守着一个宝箱。
+Les statues	雕像
+Elles sont restées loin	它们离得很远
+Elles gardaient un coffre.	它们守着一个宝箱。
+Vous avez tenu, mais elles étaient tout près. Chacun ramasse {0} pièces en fuyant.	你们撑住了，但它们已经很近。逃跑时每人捡到{0}枚金币。
+Elles étaient tout près	它们已经很近
+Vous avez tenu jusqu'au bout.	你们撑到了最后。
+Elles étaient tombées du socle.	是从基座上掉下来的。
+de droite	右边
+de gauche	左边
+La statue {0} vous a touchés : chacun perd {1} PV.	{0}的雕像碰到了你们：每人失去{1}点生命。
+Celle de droite	右边那尊
+Celle de gauche	左边那尊
+Personne ne la regardait.	没人盯着它。
+Sa main est froide.	它的手很凉。
+Personne n'est entré	没人进来
+Une intrusion	一次入侵
+{0} intrusions	{0}次入侵
+Six heures. Personne n'est entré.	六点了。没人进来。
+C'est la troisième intrusion : la garde s'arrête là.	这是第三次入侵：守夜到此为止。
+Six heures. {0} cette nuit.	六点了。今晚{0}。
+Les mascottes sont rentrées dormir.	吉祥物回去睡觉了。
+Elles voulaient juste jouer.	它们只是想玩。
+Il fallait fermer la porte.	早该把门关上。
+La Taupe paie la garde : {0} pièces chacun.	鼹鼠付守夜费：每人{0}枚金币。
+La paie	工钱
+La Taupe compte deux fois.	鼹鼠数了两遍。
+{0} reçoit une fiole : {1}.	{0}获得一个药瓶：{1}。
+En prime	额外奖励
+Une fiole chacun	每人一个药瓶
+Sauf ceux qui ont les poches pleines.	口袋满了的人除外。
+Trouvées dans la buanderie.	在洗衣房找到的。
+Qui gouverne le monde ?	谁在统治世界？
+Qui te surveille depuis le toit ?	谁在屋顶上监视你？
+Comment on t'appelle, là-haut ?	上面的人管你叫什么？
+Que font-ils au sous-sol ?	他们在地下室干什么？
+Qu'y a-t-il sur ton visage ?	你脸上是什么？
+Par quoi a-t-on remplacé les stars ?	明星们被换成了什么？
+Qui es-tu vraiment ?	你到底是谁？
+Qu'y a-t-il dans l'eau du robinet ?	自来水里有什么？
+Qui te regarde te brosser les dents ?	谁在看你刷牙？
+Qui écrit les discours du Pape ?	谁替教皇写讲稿？
+« LEZARD »	“LEZARD”：蜥蜴
+« PIGEON »	“PIGEON”：鸽子
+« MOUTON »	“MOUTON”：绵羊
+« RITUEL »	“RITUEL”：仪式
+« MASQUE »	“MASQUE”：面具
+« CLONES »	“CLONES”：克隆人
+« COBAYE »	“COBAYE”：小白鼠
+« POISON »	“POISON”：毒药
+« MIROIR »	“MIROIR”：镜子
+« ROBOTS »	“ROBOTS”：机器人
+JE FERME À GAUCHE !	左边我要闭眼了！
+JE FERME À DROITE !	右边我要闭眼了！
+JE PRENDS LA GAUCHE !	左边交给我！
+JE PRENDS LA DROITE !	右边交给我！
+LE HALL	大厅
+L'ESCALIER	楼梯
+LA BUANDERIE	洗衣房
+LE BAZAR	杂货铺
+{0} : ELLE EST LÀ !	{0}：它在这！
+PORTE GAUCHE !	左门！
+PORTE DROITE !	右门！
+TA SOURIS	你的鼠标
+SI VOUS RÉUSSISSEZ	如果成功
+On attend les autres…	等待其他人……
+<size=70%>EST PRÊT</size>	<size=70%>已就绪</size>
+<size=70%>LIT LA CONSIGNE</size>	<size=70%>正在看规则</size>
+{0} (TOI)	{0}（你）
+L'ESPRIT S'EN VA	幽灵离开了
+L'esprit a répondu. Il tient parole.	幽灵回答了。它说话算话。
+La dernière bougie vient de s'éteindre.	最后一根蜡烛刚刚熄灭。
+Il n'a pas eu le temps de finir son mot.	它没来得及拼完单词。
+ELLE VOUS A TOUCHÉS	它碰到你们了
+VOUS AVEZ TENU	你们撑住了
+Personne ne regardait à droite.	没人盯着右边。
+Personne ne regardait à gauche.	没人盯着左边。
+Elles n'ont presque pas bougé.	它们几乎没动。
+Elles étaient tout près.	它们已经很近。
+TROIS INTRUSIONS	三次入侵
+SIX HEURES	六点了
+Personne n'est entré cette nuit.	今晚没人进来。
+La garde s'arrête là.	守夜到此为止。
+Une mascotte est entrée cette nuit.	今晚有一只吉祥物进来了。
+Deux mascottes sont entrées cette nuit.	今晚有两只吉祥物进来了。
+C'est ta lettre : clique-la pour la souffler.	这是你的字母：点击它来提示。
+Quelqu'un d'autre connaît cette lettre. Écoute.	别人知道这个字母。仔细听。
+COULOIR\nDE GAUCHE	左侧\n走廊
+COULOIR\nDE DROITE	右侧\n走廊
+Tes yeux piquent trop. Laisse-les se reposer.	眼睛太酸了。让它们休息一下。
+Garde le clic enfoncé pour ouvrir les yeux.	按住左键睁开眼睛。
+Clic droit : « Je ferme ! »	右键：“我要闭眼了！”
+Clic droit : « Je prends la gauche ! »	右键：“左边交给我！”
+Clic droit : « Je prends la droite ! »	右键：“右边交给我！”
+PLUS DE BATTERIE	电池耗尽
+ELLE EST LÀ !	它在这！
+FLASH PRÊT	闪光就绪
+FLASH : {0} S	闪光：{0}秒
+INTRUSIONS : {0} / {1}	入侵：{0} / {1}
+On gratte à une porte…	有东西在挠门……
+CHASSÉE !	赶跑了！
+PAR OÙ ELLES ARRIVENT	它们从哪里来
+VOUS	你们
+FERMÉE	已关
+OUVERTE	已开
+Ta pioche	你的抽牌堆
+Rangée par nom, pas dans l'ordre du tirage.	按名称排列，不是抽牌顺序。
+Des événements se jouent en mini-jeux.	部分事件变成了小游戏。
+À l'essai : la prison de Guantanamen.	试行：关塔那阿门监狱。
 Il te manque {0}	你还差{0}
 pour une carte de ton deck	用于你牌组中的一张牌
 Survole un article pour savoir ce qu'il fait.	将鼠标移到商品上，查看它的作用。

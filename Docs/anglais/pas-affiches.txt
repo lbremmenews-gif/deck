@@ -513,3 +513,18 @@ Carton du bazar
 Dit du carton
 Rayons du héros
 Couleur du héros
+Monde du mini-jeu
+Par-dessus
+Ombre du papier
+Bande de la table
+Une bougie de moins
+Écran de la télévision
+Caméra
+Ligne du bas
+Vous
+Porte gauche
+Porte droite
+Carte dessous
+Papier dessous
+\n<size=70%>EST PRÊT</size>
+\n<size=70%>LIT LA CONSIGNE</size>

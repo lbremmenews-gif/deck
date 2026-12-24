@@ -7090,6 +7090,148 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Six heures. Une intrusion cette nuit.	Six o'clock. One break-in tonight.
+La Planche Ouija	The Ouija Board
+La Statue	The Statue
+La Garde de Nuit	The Night Shift
+Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	A spirit answers with a six-letter word, in French. Each of you knows part of it. Together, set the pointer on the right letter, in order. At the third mistake, it leaves.
+Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Two stone angels await you, one in each corridor. They advance whenever nobody is watching. Your eyes get tired: take turns, out loud.
+Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Each of you watches a single camera. Three mascots are prowling and want in. Say where they are, and close the right door. A closed door drains the battery.
+Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Your mouse pulls the pointer. Click a letter to whisper it to the others.
+Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Hold the click to open your eyes. Your mouse picks the corridor. Right-click: warn the others.
+Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Click a door to close or open it. Click a mascot to dazzle it. Right-click: shout where it is.
+Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	You know the whole word. Pull gently askew: nobody can feel which finger is cheating.
+Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Say you're watching, and keep your eyes shut. Nobody can see yours.
+Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Shout the wrong door, or shout too late. They'll think you misread the screen.
+Une carte rare chacun.	A rare card each.
+Un coffre de reliques.	A chest of relics.
+{0} pièces et une fiole chacun.	{0} coins and a vial each.
+Le mot est complet. L'esprit tient parole : chacun reçoit une carte rare.	The word is complete. The spirit keeps its word: everyone gets a rare card.
+Le mot est complet	The word is complete
+La planche	The board
+L'esprit tient parole.	The spirit keeps its word.
+Elle rejoint son jeu.	It joins their deck.
+L'esprit n'a dit que {0}. Il laisse {1} pièces à chacun.	The spirit only said {0}. It leaves {1} coins to each of you.
+{0} lettre sur 6	{0} letter out of 6
+{0} lettres sur 6	{0} letters out of 6
+L'esprit est parti avant la fin.	The spirit left before the end.
+Il les a oubliées sur la table.	It left them on the table.
+L'esprit se fâche : chacun perd {0} PV.	The spirit gets angry: everyone loses {0} HP.
+L'esprit se fâche.	The spirit gets angry.
+La dernière bougie s'est éteinte.	The last candle has gone out.
+Un doigt a tiré à l'envers pendant {0} secondes.	One finger pulled the wrong way for {0} seconds.
+La goutte a senti	The pointer felt
+{0} secondes à l'envers	{0} seconds the wrong way
+Un doigt tirait contre les autres.	One finger pulled against the others.
+Les deux statues sont restées loin. Elles gardaient un coffre.	Both statues stayed far away. They were guarding a chest.
+Les statues	The statues
+Elles sont restées loin	They stayed far away
+Elles gardaient un coffre.	They were guarding a chest.
+Vous avez tenu, mais elles étaient tout près. Chacun ramasse {0} pièces en fuyant.	You held out, but they were very close. Each of you grabs {0} coins on the way out.
+Elles étaient tout près	They were very close
+Vous avez tenu jusqu'au bout.	You held out to the end.
+Elles étaient tombées du socle.	They had fallen off the pedestal.
+de droite	on the right
+de gauche	on the left
+La statue {0} vous a touchés : chacun perd {1} PV.	The statue {0} touched you: everyone loses {1} HP.
+Celle de droite	The one on the right
+Celle de gauche	The one on the left
+Personne ne la regardait.	Nobody was watching it.
+Sa main est froide.	Its hand is cold.
+Personne n'est entré	Nobody got in
+Une intrusion	One break-in
+{0} intrusions	{0} break-ins
+Six heures. Personne n'est entré.	Six o'clock. Nobody got in.
+C'est la troisième intrusion : la garde s'arrête là.	That's the third break-in: the shift ends here.
+Six heures. {0} cette nuit.	Six o'clock. {0} tonight.
+Les mascottes sont rentrées dormir.	The mascots went home to sleep.
+Elles voulaient juste jouer.	They just wanted to play.
+Il fallait fermer la porte.	You should have closed the door.
+La Taupe paie la garde : {0} pièces chacun.	The Mole pays for the shift: {0} coins each.
+La paie	The pay
+La Taupe compte deux fois.	The Mole counts twice.
+{0} reçoit une fiole : {1}.	{0} gets a vial: {1}.
+En prime	As a bonus
+Une fiole chacun	A vial each
+Sauf ceux qui ont les poches pleines.	Except those with full pockets.
+Trouvées dans la buanderie.	Found in the laundry room.
+Qui gouverne le monde ?	Who rules the world?
+Qui te surveille depuis le toit ?	Who watches you from the roof?
+Comment on t'appelle, là-haut ?	What do they call you, up there?
+Que font-ils au sous-sol ?	What are they doing in the basement?
+Qu'y a-t-il sur ton visage ?	What's on your face?
+Par quoi a-t-on remplacé les stars ?	What were the stars replaced with?
+Qui es-tu vraiment ?	Who are you, really?
+Qu'y a-t-il dans l'eau du robinet ?	What's in the tap water?
+Qui te regarde te brosser les dents ?	Who watches you brush your teeth?
+Qui écrit les discours du Pape ?	Who writes the Pope's speeches?
+« LEZARD »	"LEZARD": LIZARD
+« PIGEON »	"PIGEON"
+« MOUTON »	"MOUTON": SHEEP
+« RITUEL »	"RITUEL": RITUAL
+« MASQUE »	"MASQUE": MASK
+« CLONES »	"CLONES"
+« COBAYE »	"COBAYE": GUINEA PIG
+« POISON »	"POISON"
+« MIROIR »	"MIROIR": MIRROR
+« ROBOTS »	"ROBOTS"
+JE FERME À GAUCHE !	I'M BLINKING LEFT!
+JE FERME À DROITE !	I'M BLINKING RIGHT!
+JE PRENDS LA GAUCHE !	I'VE GOT THE LEFT!
+JE PRENDS LA DROITE !	I'VE GOT THE RIGHT!
+LE HALL	THE LOBBY
+L'ESCALIER	THE STAIRS
+LA BUANDERIE	THE LAUNDRY
+LE BAZAR	THE BAZAAR
+{0} : ELLE EST LÀ !	{0}: IT'S HERE!
+PORTE GAUCHE !	LEFT DOOR!
+PORTE DROITE !	RIGHT DOOR!
+TA SOURIS	YOUR MOUSE
+SI VOUS RÉUSSISSEZ	IF YOU SUCCEED
+On attend les autres…	Waiting for the others…
+<size=70%>EST PRÊT</size>	<size=70%>IS READY</size>
+<size=70%>LIT LA CONSIGNE</size>	<size=70%>READING THE RULES</size>
+{0} (TOI)	{0} (YOU)
+L'ESPRIT S'EN VA	THE SPIRIT LEAVES
+L'esprit a répondu. Il tient parole.	The spirit has answered. It keeps its word.
+La dernière bougie vient de s'éteindre.	The last candle just went out.
+Il n'a pas eu le temps de finir son mot.	It didn't have time to finish its word.
+ELLE VOUS A TOUCHÉS	IT TOUCHED YOU
+VOUS AVEZ TENU	YOU HELD OUT
+Personne ne regardait à droite.	Nobody was watching the right.
+Personne ne regardait à gauche.	Nobody was watching the left.
+Elles n'ont presque pas bougé.	They barely moved.
+Elles étaient tout près.	They were very close.
+TROIS INTRUSIONS	THREE BREAK-INS
+SIX HEURES	SIX O'CLOCK
+Personne n'est entré cette nuit.	Nobody got in tonight.
+La garde s'arrête là.	The shift ends here.
+Une mascotte est entrée cette nuit.	One mascot got in tonight.
+Deux mascottes sont entrées cette nuit.	Two mascots got in tonight.
+C'est ta lettre : clique-la pour la souffler.	This is your letter: click it to whisper it.
+Quelqu'un d'autre connaît cette lettre. Écoute.	Someone else knows this letter. Listen.
+COULOIR\nDE GAUCHE	LEFT\nCORRIDOR
+COULOIR\nDE DROITE	RIGHT\nCORRIDOR
+Tes yeux piquent trop. Laisse-les se reposer.	Your eyes sting too much. Let them rest.
+Garde le clic enfoncé pour ouvrir les yeux.	Hold the click to open your eyes.
+Clic droit : « Je ferme ! »	Right-click: "I'm blinking!"
+Clic droit : « Je prends la gauche ! »	Right-click: "I've got the left!"
+Clic droit : « Je prends la droite ! »	Right-click: "I've got the right!"
+PLUS DE BATTERIE	BATTERY DEAD
+ELLE EST LÀ !	IT'S HERE!
+FLASH PRÊT	FLASH READY
+FLASH : {0} S	FLASH: {0} S
+INTRUSIONS : {0} / {1}	BREAK-INS: {0} / {1}
+On gratte à une porte…	Something's scratching at a door…
+CHASSÉE !	CHASED OFF!
+PAR OÙ ELLES ARRIVENT	WHERE THEY COME FROM
+VOUS	YOU
+FERMÉE	CLOSED
+OUVERTE	OPEN
+Ta pioche	Your draw pile
+Rangée par nom, pas dans l'ordre du tirage.	Sorted by name, not in draw order.
+Des événements se jouent en mini-jeux.	Some events play as mini-games.
+À l'essai : la prison de Guantanamen.	On trial: Guantanamen prison.
 Il te manque {0}	You're short {0}
 pour une carte de ton deck	for a card in your deck
 Survole un article pour savoir ce qu'il fait.	Hover over an item to see what it does.
