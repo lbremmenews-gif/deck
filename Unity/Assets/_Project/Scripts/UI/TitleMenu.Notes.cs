@@ -39,6 +39,20 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
+            new Release("beta-12", "12", "Bêta 12 · 24 décembre", "melchisedech",
+                "Melchisédech est bien plus fort.", "Plus de vie, plus d'énergie, plus de cartes.",
+                new Section("COMBAT", "picto_epee",
+                    "Les coups touchent dès que tu joues ta carte.",
+                    "L'Armure descend coup par coup.",
+                    "Les chiffres des cartes changent en direct.",
+                    "Une flèche montre qui reçoit ta fiole."),
+                new Section("LES HÉROS", "picto_main",
+                    "En Ombre, le Hibou vise l'ange qu'il veut.",
+                    "La Brûlure s'éteint avec l'ange qui meurt.",
+                    "Bûcher des Vanités écrit son compte de Mues."),
+                new Section("LE VOYAGE", "picto_boule",
+                    "Les événements laissent voir tout le décor.",
+                    "On ne montre plus ses fiches : on en parle.")),
             new Release("beta-11", "11", "Bêta 11 · 22 décembre", "hibou",
                 "Les choix des événements en grand, au centre.", "Chaque réponse a sa carte illustrée.",
                 new Section("COMBAT", "picto_epee",
