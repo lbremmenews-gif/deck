@@ -599,7 +599,7 @@ namespace Deck.UI
 
             // La fiche du héros, refaite le 20 décembre (Loïc : « des plus beaux menus… que le jeu sorte de son aspect beta, amateur ») :
             // une feuille du Livre punaisée à côté de la grande carte (Resources/Ui/fiche_heros, Docs/maquette-vfx/fiche.js), écrite à l'encre.
-            // À la table en ligne, le cadre TABLE (x 30 à 450) descend jusqu'à y 386 à quatre joueurs : la fiche, plus étroite (fiche_table),
+            // À la table en ligne, la feuille de la table (x 28 à 448, y 30 à 672 : TitleMenu.Lobby.cs) est à gauche : la fiche, plus étroite (fiche_table),
             // passe à sa droite et finit avant la grande carte (x 1176). Seul, elle va de x 176 à 1116, y 100 à 780.
             bool atTable = _tableSeats != null;
             // une flaque de lumière chaude sur la table, sous la fiche et la carte (LightVeil : ombre sépia des bords, bougie qui tremble)
@@ -735,7 +735,7 @@ namespace Deck.UI
             Place(ready.rectTransform, 1846, 876, 120, 30);
             // sur une étiquette de papier : écrit à même le fond de couleur, il se perdait
             Image strip = Img(_page, null, "Étiquette"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);
-            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Hex(0xa8321f), false);
+            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Hex(0xa8321f), false);
             Place(warn.rectTransform, 700, 1040, 1100, 30);
             Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.Measure(warn.text).x + 48f), 42);
         }

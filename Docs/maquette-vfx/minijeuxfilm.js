@@ -8,20 +8,24 @@ const HEROES = ['crapaud', 'rat', 'hibou', 'serpent'], NAMES = ['CRAPAUD', 'RAT'
 const TXT = {
   ouija: ['La Planche Ouija', 'Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l\'ordre. À la troisième erreur, il s\'en va.', 'Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.', 'Une carte rare chacun.'],
   statue: ['La Statue', 'Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.', 'Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.', 'Un coffre de reliques.'],
-  garde: ['La Garde de Nuit', 'Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.', 'Clique une porte pour la fermer ou l\'ouvrir. Clique une mascotte pour l\'éblouir. Clic droit : crier où elle est.', '50 pièces et une fiole chacun.']
+  garde: ['La Garde de Nuit', 'Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.', 'Clique une porte pour la fermer ou l\'ouvrir. Clique une mascotte pour l\'éblouir. Clic droit : crier où elle est.', '50 pièces et une fiole chacun.'],
+  cassette: ['La Cassette Maudite', 'Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d\'accord : la réponse la plus montrée compte.', 'Clique une réponse : toute la table la voit. Tu peux en changer tant que l\'heure tourne.', '2 cartes améliorées chacun.'],
+  mandela: ['L\'Effet Mandela', 'Retenez ce salon. La lumière va s\'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu\'un aura un faux souvenir, et il en sera sûr.', 'Clique l\'objet qui a changé. L\'objet le plus montré est la réponse de la table.', '50 pièces et une fiole chacun.'],
+  zone51: ['Zone 51', 'Courez jusqu\'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c\'est à lui de crier. Elles changent de main à chaque fois.', 'Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».', '10 pièces par personne arrivée, et un coffre.']
 };
 (async () => {
   const b64 = f => fs.readFileSync(f).toString('base64');
   const F = { Titre: 'MelchisedecTitre-SemiBold.ttf', Texte: 'MelchisedecTexte-Medium.ttf', Gras: 'MelchisedecTexte-Bold.ttf', Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
   let css = ''; for (const k in F) css += '@font-face{font-family:"' + k + '";src:url(data:font/ttf;base64,' + b64(path.join(ART, 'Fonts', F[k])) + ');}\n';
-  const imgs = {};
-  for (const f of fs.readdirSync(RES + '/Ui')) if (f.startsWith('mini_') && f.endsWith('.png')) imgs[f.slice(0, -4)] = 'data:image/png;base64,' + b64(RES + '/Ui/' + f);
-  for (const f of fs.readdirSync(RES + '/Decors')) if (f.startsWith('mini_') && f.endsWith('.jpg')) imgs[f.slice(0, -4)] = 'data:image/jpeg;base64,' + b64(RES + '/Decors/' + f);
+  const imgs = {}, needed = f => f.startsWith('mini_' + tr.id) || f.startsWith('mini_bulle') || f.startsWith('mini_garde_lignes') || (tr.id === 'ouija' && f.startsWith('mini_flamme'));   // seulement les images de ce jeu
+  for (const f of fs.readdirSync(RES + '/Ui')) if (needed(f) && f.endsWith('.png')) imgs[f.slice(0, -4)] = 'data:image/png;base64,' + b64(RES + '/Ui/' + f);
+  for (const f of fs.readdirSync(RES + '/Decors')) if (needed(f) && f.endsWith('.jpg')) imgs[f.slice(0, -4)] = 'data:image/jpeg;base64,' + b64(RES + '/Decors/' + f);
   for (const h of HEROES) imgs['carte_' + h] = 'data:image/png;base64,' + b64(ART + '/Placeholders/carte_' + h + '.png');
   imgs.visee_point = 'data:image/png;base64,' + b64(ART + '/UI/visee_point.png'); imgs.bouton_rouge = 'data:image/png;base64,' + b64(ART + '/UI/bouton_rouge.png');
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } });
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + 'body{margin:0}</style></head><body><canvas id=c width=' + W + ' height=' + H + '></canvas></body></html>');
+  await p.addScriptTag({ path: path.resolve(__dirname, 'minijeuxfilm2.js') });
   await p.evaluate(async ([imgs, tr, seat, HEROES, NAMES, TXT, fonts, W, BRIEF, FPS]) => {
     await Promise.all(fonts.map(f => document.fonts.load('30px "' + f + '"')));
     const I = {}; for (const k in imgs) { const im = new Image(); im.src = imgs[k]; await im.decode(); I[k] = im; }
@@ -120,12 +124,13 @@ const TXT = {
       if (isNew('door', g.door)) { snd(now, 'mini_rideau', 0.8); shake(now, 5); } if (isNew('scr', g.scratch)) snd(now, 'mini_gratte', 0.9); if (isNew('kn', g.knock)) { snd(now, 'toc', 1, 0.7); shake(now, 9); }
       pop(now);
     };
-    const level = v => id === 'ouija' ? (v.ouija.done >= 6 ? 2 : v.ouija.done >= 4 ? 1 : 0) : id === 'statue' ? (v.statue.touched >= 0 ? 0 : Math.min(v.statue.dist0, v.statue.dist1) >= 34 ? 2 : 1) : v.garde.hits === 0 ? 2 : v.garde.hits === 1 ? 1 : 0;
-    const words = v => { const l = level(v); return id === 'ouija' ? [l === 2 ? '« ' + v.ouija.slots + ' »' : "L'ESPRIT S'EN VA", l === 2 ? "L'esprit a répondu. Il tient parole." : v.ouija.candles <= 0 ? "La dernière bougie vient de s'éteindre." : "Il n'a pas eu le temps de finir son mot."] : id === 'statue' ? [l === 0 ? 'ELLE VOUS A TOUCHÉS' : 'VOUS AVEZ TENU', l === 0 ? 'Personne ne regardait à ' + (v.statue.touched ? 'droite.' : 'gauche.') : l === 2 ? "Elles n'ont presque pas bougé." : 'Elles étaient tout près.'] : [v.garde.hits >= 3 ? 'TROIS INTRUSIONS' : 'SIX HEURES', l === 2 ? "Personne n'est entré cette nuit." : v.garde.hits >= 3 ? "La garde s'arrête là." : v.garde.hits === 1 ? 'Une mascotte est entrée cette nuit.' : 'Deux mascottes sont entrées cette nuit.']; };
+    const E2 = window.ecrans2({ c, I, G, seat, HEROES, NAMES, FPS, box, obox, piece, txt, snd, shake, isNew, doPop, pop, timer, world, cl, lerp, toward, INK, CREAM, OCRE, RED, HOT })[id];
+    const level = v => E2 ? v.level : id === 'ouija' ? (v.ouija.done >= 6 ? 2 : v.ouija.done >= 4 ? 1 : 0) : id === 'statue' ? (v.statue.touched >= 0 ? 0 : Math.min(v.statue.dist0, v.statue.dist1) >= 34 ? 2 : 1) : v.garde.hits === 0 ? 2 : v.garde.hits === 1 ? 1 : 0;
+    const words = v => { const l = level(v); return E2 ? E2.words(v) : id === 'ouija' ? [l === 2 ? '« ' + v.ouija.slots + ' »' : "L'ESPRIT S'EN VA", l === 2 ? "L'esprit a répondu. Il tient parole." : v.ouija.candles <= 0 ? "La dernière bougie vient de s'éteindre." : "Il n'a pas eu le temps de finir son mot."] : id === 'statue' ? [l === 0 ? 'ELLE VOUS A TOUCHÉS' : 'VOUS AVEZ TENU', l === 0 ? 'Personne ne regardait à ' + (v.statue.touched ? 'droite.' : 'gauche.') : l === 2 ? "Elles n'ont presque pas bougé." : 'Elles étaient tout près.'] : [v.garde.hits >= 3 ? 'TROIS INTRUSIONS' : 'SIX HEURES', l === 2 ? "Personne n'est entré cette nuit." : v.garde.hits >= 3 ? "La garde s'arrête là." : v.garde.hits === 1 ? 'Une mascotte est entrée cette nuit.' : 'Deux mascottes sont entrées cette nuit.']; };
     const banner = (a, b, k = 1, y = 0) => { c.save(); c.translate(0, y); box(0, 400, 1920, 236, 'rgba(13,10,18,0.86)'); box(0, 400, 1920, 5, OCRE); box(0, 631, 1920, 5, OCRE); c.save(); c.translate(960, 478); c.scale(k, k); txt(a, -800, -64, 1600, 128, 96, CREAM, { one: 1 }); c.restore(); txt(b, 260, 542, 1400, 76, 30, CREAM, { thin: 1 }); c.restore(); };
     const brief = now => {
       const T = TXT[id]; world(now, () => {
-        if (id === 'ouija') { candles(now, 3); c.drawImage(I.mini_ouija_goutte, 640, 720, 187, 216); } else if (id === 'statue') { angel(0, 0, 60); angel(0, 1, 60); } else { c.drawImage(I.mini_garde_cam_0, 510, 116); piece('mini_garde_masque_0', 780, 206, 340, 453); c.drawImage(I.mini_garde_lignes, 510, 116); }
+        if (E2) E2.brief(now); else if (id === 'ouija') { candles(now, 3); c.drawImage(I.mini_ouija_goutte, 640, 720, 187, 216); } else if (id === 'statue') { angel(0, 0, 60); angel(0, 1, 60); } else { c.drawImage(I.mini_garde_cam_0, 510, 116); piece('mini_garde_masque_0', 780, 206, 340, 453); c.drawImage(I.mini_garde_lignes, 510, 116); }
       });
       const x = 1214, y = 158, w = 650, h = 736; box(x + 10, y + 14, w, h, 'rgba(0,0,0,0.4)'); obox(x, y, w, h, '#f1ead7', 5); box(x + 16, y + 16, w - 32, 4, INK); box(x + 16, y + h - 20, w - 32, 4, INK);
       txt(T[0], x + 30, y + 34, w - 60, 84, 66, RED, { font: 'Titre', one: 1 }); txt(T[1], x + 44, y + 130, w - 88, 200, 27, INK, { thin: 1 }); box(x + 44, y + 346, w - 88, 3, INK); txt('TA SOURIS', x + 44, y + 360, w - 88, 30, 20, RED); txt(T[2], x + 44, y + 392, w - 88, 112, 25, INK, { thin: 1 });
@@ -136,9 +141,9 @@ const TXT = {
     window.frame = i => {
       c.setTransform(K, 0, 0, K, 0, 0); box(0, 0, 1920, 1080, '#0d0a12'); const now = i / FPS, nB = Math.round(BRIEF * FPS);
       if (i === 0) snd(0, 'mini_entree', 0.8); if (i < nB) { brief(now); box(0, 0, 1920, 64, '#0d0a12'); return; }
-      const v = tr.frames[Math.min(tr.frames.length - 1, i - nB)][seat]; if (v.over && G.overAt < 0) { G.overAt = now; const l = level(v); if (id === 'statue' && l === 0) { G.scareAt = now; shake(now, 34); snd(now, 'mini_cri_pierre'); } else if (id === 'ouija' && l === 0) shake(now, 16); snd(now + 0.9, l === 2 ? 'foire_or' : l === 1 ? 'foire_medaille' : 'foire_rate', 0.8); }
-      (id === 'ouija' ? ouija : id === 'statue' ? statue : garde)(now, v); strip(now, v); box(0, 0, 1920, 64, '#0d0a12');
-      if (v.t < 0) { const n = cl(Math.ceil(-v.t), 1, 3); if (n !== G.count) { G.count = n; snd(now, 'tictac', 0.6, 0.8); } banner('' + n, TXT[id][2], 1 + 0.25 * cl(1 - (n + v.t), 0, 1)); } else { if (G.count > 0) { G.count = 0; snd(now, 'foire_partez', 0.8); } if (v.over && now - G.overAt > 0.9) banner(...words(v), 1, 312); }
+      const v = tr.frames[Math.min(tr.frames.length - 1, i - nB)][seat]; if (v.over && G.overAt < 0) { G.overAt = now; const l = level(v); if (id === 'statue' && l === 0) { G.scareAt = now; shake(now, 34); snd(now, 'mini_cri_pierre'); } else if (id === 'ouija' && l === 0) shake(now, 16); else if (id === 'cassette') snd(now, 'mini_decroche', 1, 0.8); snd(now + 0.9, l === 2 ? 'foire_or' : l === 1 ? 'foire_medaille' : 'foire_rate', 0.8); }
+      (E2 ? E2.draw : id === 'ouija' ? ouija : id === 'statue' ? statue : garde)(now, v); strip(now, v); box(0, 0, 1920, 64, '#0d0a12');
+      if (v.t < 0) { const n = cl(Math.ceil(-v.t), 1, 3); if (n !== G.count) { G.count = n; snd(now, 'tictac', 0.6, 0.8); } banner('' + n, TXT[id][2], 1 + 0.25 * cl(1 - (n + v.t), 0, 1)); } else { if (G.count > 0) { G.count = 0; snd(now, 'foire_partez', 0.8); } if (v.over && now - G.overAt > 0.9) banner(...words(v), 1, id === 'zone51' ? -328 : 312); }
     };
     window.total = Math.round(BRIEF * FPS) + tr.frames.length;
   }, [imgs, tr, seat, HEROES, NAMES, TXT, Object.keys(F), W, BRIEF, FPS]);

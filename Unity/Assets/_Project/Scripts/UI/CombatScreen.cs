@@ -326,7 +326,7 @@ namespace Deck.UI
                 // (avant : encre sur rouge, illisible). Le texte a sa propre boîte, plus haute que la barre : rien n'est rogné.
                 bg.color = new Color(0.27f, 0.25f, 0.3f, 1f);
                 label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
-                label.fontSize = h * 0.8f;
+                label.fontSize = Mathf.Max(h * 0.72f, 12.8f);
                 label.rectTransform.offsetMin = new Vector2(0f, -6f); label.rectTransform.offsetMax = new Vector2(0f, 6f);
             }
             return bar;
@@ -973,8 +973,8 @@ namespace Deck.UI
             }
 
             // Barre de vie sous les pieds, nom en petit dessous, états encore dessous (comme les jeux du genre).
-            float barW = uw.creature ? w + 10f : w * 0.82f, barH = uw.creature ? 16f : 20f;
-            float barY = h * 0.5f + (uw.creature ? 14f : 26f); // le haut de la barre a y 706
+            float barW = uw.creature ? w + 10f : w * 0.82f, barH = uw.creature ? 16f : 28f; // 28 (20 avant le 24 décembre) : le haut des chiffres sortait de la barre
+            float barY = h * 0.5f + (uw.creature ? 14f : 30f); // le haut de la barre reste a y 706 : les repères (GageMark, GobbleMark, StartHpMark) y sont posés
             Bar(uw.root, 0, barY, barW, barH, out uw.fill, out uw.hpT, true);
             uw.trail = Img(uw.fill.transform.parent, "__aucun", "Traînée");
             uw.trail.sprite = null;
@@ -986,7 +986,7 @@ namespace Deck.UI
             Local(uw.nameT.rectTransform, 0, barY + barH * 0.5f + 14f, w + 120f, 24f);
             uw.nameT.gameObject.SetActive(false); // plus de nom sous la carte : le nom est sur la carte
             uw.status = UiKit.Rect("États", uw.root);
-            Local(uw.status, 0, barY + 34f, w, 30f); // etats a y 750
+            Local(uw.status, 0, barY + (uw.creature ? 34f : 30f), w, 30f); // etats a y 750
             if (uw.hero)
             {
                 uw.pastille = Img(uw.body, "pastille_attente", "Pastille du tour");

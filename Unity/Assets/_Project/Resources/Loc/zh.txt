@@ -5876,6 +5876,31 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	你在地图上的能力
+vers le nord, au départ	下次出发时往北
+vers l'est, au départ	下次出发时往东
+vers le sud, au départ	下次出发时往南
+vers l'ouest, au départ	下次出发时往西
+Cases sombres : toi seul les vois	暗色格子：只有你看得见
+{0} carte de base sort de ton deck	{0}张基础牌离开你的牌组
+{0} cartes de base sortent de ton deck	{0}张基础牌离开你的牌组
+carte de base sort	张基础牌离开
+cartes de base sortent	张基础牌离开
+bord de la carte	地图边缘
+Ta direction	你的方向
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	点击路牌，或地图上相邻的格子。在所有人回答之前都可以改。
+Tribunal à la fin de l'étage	本层结束时审判
+Tribunal à l'étage {0}	第{0}层审判
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	门后是审判，然后是下一层。全桌走得越久，天使就越强，麦基洗德也一样。
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	只有你能看到周围的格子：告诉大家。平票时由你决定。
+Seul le Chef voit les cases autour. La majorité l'emporte.	只有首领能看到周围的格子。少数服从多数。
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	只有你能看到这个数字。说真话，或者说点别的。
+coche : ses cases s'allument	勾选：它的格子会亮起
+coche : ses cases s'allument  ·  + {0} plus anciennes	勾选：它的格子会亮起  ·  + {0}条更早的
+coche : ses cases s'allument  ·  + {0} plus ancienne	勾选：它的格子会亮起  ·  + {0}条更早的
+Un souvenir rare, tout de suite.	立刻获得一个稀有纪念品。
+Une relique, pour toute la partie.	一件遗物，整局有效。
+en prison	在监狱里
 Des événements se jouent en mini-jeux.	部分事件变成了小游戏。
 À l'essai : la prison de Guantanamen.	试行：关塔那阿门监狱。
 Le jeu se lit en sept langues.	游戏现有七种语言。
@@ -6131,7 +6156,7 @@ Elle change de case.	它换到另一格。
 LA TABLE VOULAIT	全桌想去
 ELLE EST PARTIE	实际去了
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  水晶球和门只需点击  ·  其他瞄准相邻格子
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  门只需点击  ·  其他瞄准相邻格子
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	你在地图上的能力  ·  门：点一下就走  ·  其他的要选一个相邻格子
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  下次移动时全桌去哪里？
 vers {0} au prochain départ	下次出发往{0}
 C'est décidé : la table ira vers {0}.	就这么定了：全桌会往{0}走。
@@ -6286,6 +6311,203 @@ Chaque ange a son coup à lui.	每位天使都有自己的招式。
 De la lumière et du grain de papier sur l'image.	画面加上光影和纸张颗粒。
 Ces effets se règlent ou se coupent.	这些效果可调节或关闭。
 
+# Événements en mini-jeux, suite
+La Cassette Maudite	诅咒录像带
+Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	仔细看录像：随后电话会响，一个声音会向你们提问。你们的带子不全一样。商量好：选的人最多的答案算数。
+Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	点击一个答案：全桌都看得见。时间没到之前可以改。
+Ta bande est la vraie, toujours. Raconte-leur un autre film.	你的带子永远是真的。给他们讲另一部电影吧。
+L'Effet Mandela	曼德拉效应
+Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	记住这间客厅。灯会熄灭，之后只有一件东西变了。一起把它找出来，共三次。当心：有人会有一段假记忆，而且深信不疑。
+Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	点击变了的东西。选的人最多的那件就是全桌的答案。
+Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	我会告诉你真正变了的东西。你不如去替别人的假记忆辩护。
+Zone 51	51区
+Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	跑到机库去。奔跑时被灯光照到就要后退。只有一个人拿着望远镜，能看见守卫的动作：由他来喊。望远镜每次都会换人。
+Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	按住左键奔跑。松开就躲到纸板仙人掌后面。右键：大喊“停！”
+Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	望远镜在你手里时，别出声。什么都没有的时候，就喊“停！”
+{0} cartes améliorées chacun.	每人升级{0}张牌。
+{0} pièces par personne arrivée, et un coffre.	每到一人得{0}枚金币，外加一个宝箱。
+{0} bonnes réponses	答对{0}题
+{0} bonne réponse	答对{0}题
+La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	那声音挂断了，有点不高兴。每人升级{0}张牌。
+La cassette	录像带
+La voix raccroche, un peu vexée.	那声音挂断了，有点不高兴。
+Améliorée, avec une autre carte.	已升级，另有一张也升级了。
+La voix hésite, puis raccroche. Il y avait {0} pièces pour chacun dans la boîte.	那声音迟疑了一下，挂断了。盒子里有给每人的{0}枚金币。
+La voix hésite, puis raccroche.	那声音迟疑了一下，挂断了。
+Elles étaient dans la boîte.	就放在盒子里。
+« Il vous reste sept jours. » Chacun perd {0} PV, et les jours commencent.	“你们还剩七天。”每人失去{0}点生命，日子开始倒数。
+« Il vous reste sept jours. »	“你们还剩七天。”
+Elle a votre numéro, maintenant.	它现在有你们的号码了。
+{0} objets retrouvés	找到{0}件东西
+{0} objet retrouvé	找到{0}件东西
+Vos souvenirs sont les bons. Chacun reçoit {0} pièces.	你们的记忆是对的。每人获得{0}枚金币。
+Le salon	客厅
+Il a toujours eu ce monocle.	他一直都戴着这片眼镜。
+Vous vous souveniez de 40.	你们记得的是40枚。
+Vous vous souveniez de 50.	你们记得的是50枚。
+Elles ont toujours été là.	它们一直都在那里。
+Deux salons sur trois. Chacun reçoit {0} pièces.	三间客厅对了两间。每人获得{0}枚金币。
+Il n'a jamais eu de monocle.	他从来没戴过单片眼镜。
+Personne ne se souvient de la même chose : chacun perd {0} PV.	每个人记得的都不一样：每人失去{0}点生命。
+La tête vous tourne.	你们头晕目眩。
+Vous êtes tous entrés	你们全都进去了
+Un seul est entré	只有一个人进去了
+{0} sont entrés	{0}个人进去了
+Ils ne pouvaient pas tous vous arrêter.	他们拦不住你们所有人。
+Ils pouvaient presque tous vous arrêter.	他们差点把你们全拦下。
+{0} : ils ne pouvaient pas tous vous arrêter.	{0}：他们拦不住你们所有人。
+Les gardes tirent du gros sel : chacun perd {0} PV.	守卫开枪打粗盐：每人失去{0}点生命。
+Les gardes tirent du gros sel.	守卫开枪打粗盐。
+Chacun reçoit {0} pièces, frappées d'une petite tête verte.	每人获得{0}枚金币，上面铸着一个小绿头。
+Le butin	战利品
+Le hangar	机库
+{0} par personne arrivée.	每到一人得{0}枚。
+Combien de puits ?	有几口井？
+De quelle couleur étaient les puits ?	井是什么颜色的？
+Combien de échelles ?	有几架梯子？
+De quelle couleur étaient les échelles ?	梯子是什么颜色的？
+Combien de chaises ?	有几把椅子？
+De quelle couleur étaient les chaises ?	椅子是什么颜色的？
+Combien de mouches ?	有几只苍蝇？
+De quelle couleur étaient les mouches ?	苍蝇是什么颜色的？
+Combien de mains ?	有几只手？
+De quelle couleur étaient les mains ?	手是什么颜色的？
+Combien de lunes ?	有几个月亮？
+De quelle couleur étaient les lunes ?	月亮是什么颜色的？
+Combien de portes ?	有几扇门？
+De quelle couleur étaient les portes ?	门是什么颜色的？
+Combien de clés ?	有几把钥匙？
+De quelle couleur étaient les clés ?	钥匙是什么颜色的？
+Combien de {0} ?	有几个{0}？
+De quelle couleur étaient les {0} ?	{0}是什么颜色的？
+échelles	梯子
+clés	钥匙
+ROUGE	红
+BLEU	蓝
+JAUNE	黄
+VERT	绿
+UN	一
+DEUX	二
+TROIS	三
+QUATRE	四
+QUESTION {0} SUR {1}	第{0}题，共{1}题
+Combien ?	多少？
+DRING !	叮铃铃！
+Ta bande est brouillée. Les autres ont vu l'image.	你的带子全是雪花。其他人看到了画面。
+Ta bande saute : tu as peut-être mal vu.	你的带子在跳：你可能看错了。
+Clique ta réponse. La plus montrée compte.	点击你的答案。选的人最多的算数。
+C'était bien cette image.	就是这个画面。
+Le téléphone sonne…	电话响了……
+JUSTE !	答对了！
+PAS D'ACCORD !	意见不一！
+FAUX !	答错了！
+LE PORTRAIT	肖像
+LE PORTRAIT !	肖像！
+Oui : c'était le portrait.	对：是肖像。
+Non : c'était le portrait.	不对：是肖像。
+Pas d'accord : c'était le portrait.	意见不一：是肖像。
+LA PORTE	门
+LA PORTE !	门！
+Oui : c'était la porte.	对：是门。
+Non : c'était la porte.	不对：是门。
+Pas d'accord : c'était la porte.	意见不一：是门。
+L'HORLOGE	时钟
+L'HORLOGE !	时钟！
+Oui : c'était l'horloge.	对：是时钟。
+Non : c'était l'horloge.	不对：是时钟。
+Pas d'accord : c'était l'horloge.	意见不一：是时钟。
+LE CHAT	猫
+LE CHAT !	猫！
+Oui : c'était le chat.	对：是猫。
+Non : c'était le chat.	不对：是猫。
+Pas d'accord : c'était le chat.	意见不一：是猫。
+LA LAMPE	灯
+LA LAMPE !	灯！
+Oui : c'était la lampe.	对：是灯。
+Non : c'était la lampe.	不对：是灯。
+Pas d'accord : c'était la lampe.	意见不一：是灯。
+LE VASE	花瓶
+LE VASE !	花瓶！
+Oui : c'était le vase.	对：是花瓶。
+Non : c'était le vase.	不对：是花瓶。
+Pas d'accord : c'était le vase.	意见不一：是花瓶。
+LA FENÊTRE	窗户
+LA FENÊTRE !	窗户！
+Oui : c'était la fenêtre.	对：是窗户。
+Non : c'était la fenêtre.	不对：是窗户。
+Pas d'accord : c'était la fenêtre.	意见不一：是窗户。
+LES LIVRES	书
+LES LIVRES !	书！
+Oui : c'étaient les livres.	对：是书。
+Non : c'étaient les livres.	不对：是书。
+Pas d'accord : c'étaient les livres.	意见不一：是书。
+LE BOCAL	鱼缸
+LE BOCAL !	鱼缸！
+Oui : c'était le bocal.	对：是鱼缸。
+Non : c'était le bocal.	不对：是鱼缸。
+Pas d'accord : c'était le bocal.	意见不一：是鱼缸。
+Oui : c'était {0}.	对：是{0}。
+Oui : c'étaient {0}.	对：是{0}。
+Non : c'était {0}.	不对：是{0}。
+Non : c'étaient {0}.	不对：是{0}。
+Pas d'accord : c'était {0}.	意见不一：是{0}。
+Pas d'accord : c'étaient {0}.	意见不一：是{0}。
+Il n'avait pas de monocle.	他没戴单片眼镜。
+Il avait un monocle.	他戴着单片眼镜。
+C'était la chambre 145.	那是145号房。
+C'était la chambre 154.	那是154号房。
+Elle marquait trois heures.	它指着三点。
+Elle marquait neuf heures.	它指着九点。
+Il levait l'autre patte.	它举的是另一只爪子。
+Son abat-jour était rouge.	它的灯罩是红色的。
+Son abat-jour était vert.	它的灯罩是绿色的。
+Ses fleurs étaient rouges.	里面的花是红色的。
+Ses fleurs étaient jaunes.	里面的花是黄色的。
+On y voyait la lune.	窗外是月亮。
+On y voyait une soucoupe.	窗外是飞碟。
+Il y en avait trois.	原来有三本。
+Il y en avait quatre.	原来有四本。
+Il n'y avait qu'un poisson.	里面只有一条鱼。
+Il y avait deux poissons.	里面有两条鱼。
+Ne bougez plus.	都别动。
+Salon {0} : retenez tout.	第{0}间客厅：全部记住。
+Qu'est-ce qui a changé ?	什么变了？
+Tu avais un faux souvenir.	你有一段假记忆。
+{0} avait un faux souvenir.	{0}有一段假记忆。
+STOP !	停！
+COUREZ !	快跑！
+IL VA RALLUMER !	他要开灯了！
+Attendez qu'il éteigne.	等他关灯。
+Tu as les jumelles. Surveille-le.	望远镜在你手里。盯着他。
+{0} a les jumelles.	望远镜在{0}手里。
+AU HANGAR : {0} SUR {1}	进入机库：{0}/{1}
+Tu es au hangar. Clic droit : aider les autres.	你到机库了。右键：帮帮其他人。
+Clic droit : « Courez ! »	右键：“快跑！”
+Clic droit : « Stop ! »	右键：“停！”
+REPÉRÉ !	被发现了！
+{0} SAUVÉS !	{0}人脱险！
+{0} SAUVÉ !	{0}人脱险！
+ELLE RACCROCHE	它挂断了
+ELLE HÉSITE	它迟疑了
+« SEPT JOURS »	“七天”
+La voix n'a plus rien à demander.	那声音没什么可问的了。
+La voix a votre numéro, maintenant.	那声音现在有你们的号码了。
+VOUS N'ÊTES PAS FOUS	你们没疯
+PRESQUE SÛRS	差不多确定
+ET SI C'ÉTAIT VOUS ?	万一变的是你们呢？
+Le salon a bien changé, trois fois.	客厅确实变了，三次。
+Un salon vous a échappé.	有一间客厅你们没看出来。
+Le salon dit qu'il n'a jamais changé.	客厅说它从来没变过。
+TOUS AU HANGAR	全员进入机库
+PERSONNE AU HANGAR	没人进入机库
+{0} AU HANGAR	{0}人进入机库
+Les autres sont restés des cactus.	其他人留下当仙人掌了。
+Finalement, ils pouvaient tous vous arrêter.	结果，他们真能拦下你们所有人。
+Pour chacun	每人
+Elle est améliorée.	它升级了。
+CAMÉRA {0} : {1}	摄像头{0}：{1}
+IMAGE {0} SUR {1}	第{0}幅，共{1}幅
+{0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0}个人进去了：他们拦不住你们所有人。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

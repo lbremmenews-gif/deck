@@ -5928,6 +5928,31 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	DEINE KRÄFTE AUF DER KARTE
+vers le nord, au départ	nach Norden, beim nächsten Zug
+vers l'est, au départ	nach Osten, beim nächsten Zug
+vers le sud, au départ	nach Süden, beim nächsten Zug
+vers l'ouest, au départ	nach Westen, beim nächsten Zug
+Cases sombres : toi seul les vois	Dunkle Felder: Nur du siehst sie
+{0} carte de base sort de ton deck	{0} Grundkarte verlässt dein Deck
+{0} cartes de base sortent de ton deck	{0} Grundkarten verlassen dein Deck
+carte de base sort	Grundkarte verlässt
+cartes de base sortent	Grundkarten verlassen
+bord de la carte	Kartenrand
+Ta direction	Deine Richtung
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Klicke auf ein Schild oder ein Nachbarfeld auf der Karte. Du kannst wechseln, bis alle geantwortet haben.
+Tribunal à la fin de l'étage	Tribunal am Ende des Stockwerks
+Tribunal à l'étage {0}	Tribunal im Stockwerk {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Hinter der Tür ein Tribunal, dann das nächste Stockwerk. Je weiter der Tisch läuft, desto stärker werden die Engel, und Melchisedek auch.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Nur du siehst die Felder ringsum: Sag es dem Tisch. Bei Gleichstand entscheidest du.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Nur der Anführer sieht die Felder ringsum. Die Mehrheit gewinnt.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Nur du siehst diese Zahl. Sag die Wahrheit, oder etwas anderes.
+coche : ses cases s'allument	anhaken: die Felder leuchten auf
+coche : ses cases s'allument  ·  + {0} plus anciennes	anhaken: die Felder leuchten auf  ·  + {0} ältere
+coche : ses cases s'allument  ·  + {0} plus ancienne	anhaken: die Felder leuchten auf  ·  + {0} ältere
+Un souvenir rare, tout de suite.	Ein seltenes Andenken, sofort.
+Une relique, pour toute la partie.	Ein Relikt, für das ganze Spiel.
+en prison	im Gefängnis
 Des événements se jouent en mini-jeux.	Manche Ereignisse sind jetzt Minispiele.
 À l'essai : la prison de Guantanamen.	Auf Probe: das Gefängnis von Guantanamen.
 Le jeu se lit en sept langues.	Das Spiel gibt es in sieben Sprachen.
@@ -6183,7 +6208,7 @@ Elle change de case.	Sie wechselt das Feld.
 LA TABLE VOULAIT	DER TISCH WOLLTE
 ELLE EST PARTIE	ER GING
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  Kugel und Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  die Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  die Tür geht mit einem Klick  ·  die anderen zielen auf ein Nachbarfeld
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  wohin geht der Tisch beim nächsten Zug?
 vers {0} au prochain départ	Richtung {0} beim nächsten Zug
 C'est décidé : la table ira vers {0}.	Es ist entschieden: Der Tisch geht Richtung {0}.
@@ -6338,6 +6363,203 @@ Chaque ange a son coup à lui.	Jeder Engel hat seinen eigenen Schlag.
 De la lumière et du grain de papier sur l'image.	Licht und Papierkörnung über dem Bild.
 Ces effets se règlent ou se coupent.	Diese Effekte sind einstellbar oder abschaltbar.
 
+# Événements en mini-jeux, suite
+La Cassette Maudite	Das verfluchte Band
+Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Seht euch das Band gut an: Dann klingelt das Telefon, und eine Stimme fragt euch aus. Eure Bänder sind nicht alle gleich. Einigt euch: Die meistgezeigte Antwort zählt.
+Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Klicke eine Antwort an: Der ganze Tisch sieht sie. Du kannst sie ändern, solange die Uhr läuft.
+Ta bande est la vraie, toujours. Raconte-leur un autre film.	Dein Band ist immer das echte. Erzähl ihnen einen anderen Film.
+L'Effet Mandela	Der Mandela-Effekt
+Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Merkt euch diesen Salon. Das Licht geht aus, und ein einziges Ding ist dann anders. Findet es gemeinsam, dreimal. Vorsicht: Jemand hat eine falsche Erinnerung und schwört darauf.
+Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Klicke an, was sich verändert hat. Das meistgezeigte Ding ist die Antwort des Tisches.
+Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ich sage dir, was wirklich anders ist. Verteidige lieber eine fremde falsche Erinnerung.
+Zone 51	Area 51
+Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Lauft zum Hangar. Erwischt euch das Licht beim Laufen, geht es zurück. Nur einer hat das Fernglas und sieht, was die Wache tut: Er muss rufen. Es wandert jedes Mal weiter.
+Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Halte die Maustaste gedrückt, um zu laufen. Lass los: Du versteckst dich hinter einem Pappkaktus. Rechtsklick: „Stopp!“ rufen.
+Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Wenn du das Fernglas hast, schweig. Und ruf „Stopp!“, wenn gar nichts ist.
+{0} cartes améliorées chacun.	{0} verbesserte Karten für jeden.
+{0} pièces par personne arrivée, et un coffre.	{0} Münzen pro Person im Ziel, und eine Truhe.
+{0} bonnes réponses	{0} richtige Antworten
+{0} bonne réponse	{0} richtige Antwort
+La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	Die Stimme legt auf, leicht beleidigt. Jeder verbessert {0} Karten.
+La cassette	Das Band
+La voix raccroche, un peu vexée.	Die Stimme legt auf, leicht beleidigt.
+Améliorée, avec une autre carte.	Verbessert, zusammen mit einer weiteren Karte.
+La voix hésite, puis raccroche. Il y avait {0} pièces pour chacun dans la boîte.	Die Stimme zögert, dann legt sie auf. In der Hülle lagen {0} Münzen für jeden.
+La voix hésite, puis raccroche.	Die Stimme zögert, dann legt sie auf.
+Elles étaient dans la boîte.	Sie lagen in der Hülle.
+« Il vous reste sept jours. » Chacun perd {0} PV, et les jours commencent.	„Euch bleiben sieben Tage.“ Jeder verliert {0} LP, und die Tage beginnen.
+« Il vous reste sept jours. »	„Euch bleiben sieben Tage.“
+Elle a votre numéro, maintenant.	Sie hat jetzt eure Nummer.
+{0} objets retrouvés	{0} Dinge gefunden
+{0} objet retrouvé	{0} Ding gefunden
+Vos souvenirs sont les bons. Chacun reçoit {0} pièces.	Eure Erinnerungen stimmen. Jeder erhält {0} Münzen.
+Le salon	Der Salon
+Il a toujours eu ce monocle.	Er hatte schon immer dieses Monokel.
+Vous vous souveniez de 40.	Ihr hattet 40 in Erinnerung.
+Vous vous souveniez de 50.	Ihr hattet 50 in Erinnerung.
+Elles ont toujours été là.	Sie waren schon immer da.
+Deux salons sur trois. Chacun reçoit {0} pièces.	Zwei von drei Salons. Jeder erhält {0} Münzen.
+Il n'a jamais eu de monocle.	Er hatte nie ein Monokel.
+Personne ne se souvient de la même chose : chacun perd {0} PV.	Jeder erinnert sich an etwas anderes: Jeder verliert {0} LP.
+La tête vous tourne.	Euch dreht sich der Kopf.
+Vous êtes tous entrés	Ihr seid alle drin
+Un seul est entré	Nur einer ist drin
+{0} sont entrés	{0} sind drin
+Ils ne pouvaient pas tous vous arrêter.	Sie konnten euch nicht alle aufhalten.
+Ils pouvaient presque tous vous arrêter.	Fast alle von euch konnten sie aufhalten.
+{0} : ils ne pouvaient pas tous vous arrêter.	{0}: Sie konnten euch nicht alle aufhalten.
+Les gardes tirent du gros sel : chacun perd {0} PV.	Die Wachen schießen mit Steinsalz: Jeder verliert {0} LP.
+Les gardes tirent du gros sel.	Die Wachen schießen mit Steinsalz.
+Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Jeder erhält {0} Münzen, geprägt mit einem kleinen grünen Kopf.
+Le butin	Die Beute
+Le hangar	Der Hangar
+{0} par personne arrivée.	{0} pro Person im Ziel.
+Combien de puits ?	Wie viele Brunnen?
+De quelle couleur étaient les puits ?	Welche Farbe hatten die Brunnen?
+Combien de échelles ?	Wie viele Leitern?
+De quelle couleur étaient les échelles ?	Welche Farbe hatten die Leitern?
+Combien de chaises ?	Wie viele Stühle?
+De quelle couleur étaient les chaises ?	Welche Farbe hatten die Stühle?
+Combien de mouches ?	Wie viele Fliegen?
+De quelle couleur étaient les mouches ?	Welche Farbe hatten die Fliegen?
+Combien de mains ?	Wie viele Hände?
+De quelle couleur étaient les mains ?	Welche Farbe hatten die Hände?
+Combien de lunes ?	Wie viele Monde?
+De quelle couleur étaient les lunes ?	Welche Farbe hatten die Monde?
+Combien de portes ?	Wie viele Türen?
+De quelle couleur étaient les portes ?	Welche Farbe hatten die Türen?
+Combien de clés ?	Wie viele Schlüssel?
+De quelle couleur étaient les clés ?	Welche Farbe hatten die Schlüssel?
+Combien de {0} ?	Wie viele {0}?
+De quelle couleur étaient les {0} ?	Welche Farbe hatten: {0}?
+échelles	Leitern
+clés	Schlüssel
+ROUGE	ROT
+BLEU	BLAU
+JAUNE	GELB
+VERT	GRÜN
+UN	EINS
+DEUX	ZWEI
+TROIS	DREI
+QUATRE	VIER
+QUESTION {0} SUR {1}	FRAGE {0} VON {1}
+Combien ?	Wie viele?
+DRING !	KLINGELING!
+Ta bande est brouillée. Les autres ont vu l'image.	Dein Band ist gestört. Die anderen haben das Bild gesehen.
+Ta bande saute : tu as peut-être mal vu.	Dein Band springt: Vielleicht hast du dich versehen.
+Clique ta réponse. La plus montrée compte.	Klicke deine Antwort an. Die meistgezeigte zählt.
+C'était bien cette image.	Es war wirklich dieses Bild.
+Le téléphone sonne…	Das Telefon klingelt…
+JUSTE !	RICHTIG!
+PAS D'ACCORD !	KEINE EINIGUNG!
+FAUX !	FALSCH!
+LE PORTRAIT	DAS PORTRÄT
+LE PORTRAIT !	DAS PORTRÄT!
+Oui : c'était le portrait.	Ja: das Porträt.
+Non : c'était le portrait.	Nein: Es war das Porträt.
+Pas d'accord : c'était le portrait.	Keine Einigung: Es war das Porträt.
+LA PORTE	DIE TÜR
+LA PORTE !	DIE TÜR!
+Oui : c'était la porte.	Ja: die Tür.
+Non : c'était la porte.	Nein: Es war die Tür.
+Pas d'accord : c'était la porte.	Keine Einigung: Es war die Tür.
+L'HORLOGE	DIE UHR
+L'HORLOGE !	DIE UHR!
+Oui : c'était l'horloge.	Ja: die Uhr.
+Non : c'était l'horloge.	Nein: Es war die Uhr.
+Pas d'accord : c'était l'horloge.	Keine Einigung: Es war die Uhr.
+LE CHAT	DIE KATZE
+LE CHAT !	DIE KATZE!
+Oui : c'était le chat.	Ja: die Katze.
+Non : c'était le chat.	Nein: Es war die Katze.
+Pas d'accord : c'était le chat.	Keine Einigung: Es war die Katze.
+LA LAMPE	DIE LAMPE
+LA LAMPE !	DIE LAMPE!
+Oui : c'était la lampe.	Ja: die Lampe.
+Non : c'était la lampe.	Nein: Es war die Lampe.
+Pas d'accord : c'était la lampe.	Keine Einigung: Es war die Lampe.
+LE VASE	DIE VASE
+LE VASE !	DIE VASE!
+Oui : c'était le vase.	Ja: die Vase.
+Non : c'était le vase.	Nein: Es war die Vase.
+Pas d'accord : c'était le vase.	Keine Einigung: Es war die Vase.
+LA FENÊTRE	DAS FENSTER
+LA FENÊTRE !	DAS FENSTER!
+Oui : c'était la fenêtre.	Ja: das Fenster.
+Non : c'était la fenêtre.	Nein: Es war das Fenster.
+Pas d'accord : c'était la fenêtre.	Keine Einigung: Es war das Fenster.
+LES LIVRES	DIE BÜCHER
+LES LIVRES !	DIE BÜCHER!
+Oui : c'étaient les livres.	Ja: die Bücher.
+Non : c'étaient les livres.	Nein: Es waren die Bücher.
+Pas d'accord : c'étaient les livres.	Keine Einigung: Es waren die Bücher.
+LE BOCAL	DAS GOLDFISCHGLAS
+LE BOCAL !	DAS GOLDFISCHGLAS!
+Oui : c'était le bocal.	Ja: das Goldfischglas.
+Non : c'était le bocal.	Nein: Es war das Goldfischglas.
+Pas d'accord : c'était le bocal.	Keine Einigung: Es war das Goldfischglas.
+Oui : c'était {0}.	Ja: {0}.
+Oui : c'étaient {0}.	Ja: {0}.
+Non : c'était {0}.	Nein: {0}.
+Non : c'étaient {0}.	Nein: {0}.
+Pas d'accord : c'était {0}.	Keine Einigung: {0}.
+Pas d'accord : c'étaient {0}.	Keine Einigung: {0}.
+Il n'avait pas de monocle.	Er hatte kein Monokel.
+Il avait un monocle.	Er hatte ein Monokel.
+C'était la chambre 145.	Es war Zimmer 145.
+C'était la chambre 154.	Es war Zimmer 154.
+Elle marquait trois heures.	Sie zeigte drei Uhr.
+Elle marquait neuf heures.	Sie zeigte neun Uhr.
+Il levait l'autre patte.	Sie hob die andere Pfote.
+Son abat-jour était rouge.	Ihr Schirm war rot.
+Son abat-jour était vert.	Ihr Schirm war grün.
+Ses fleurs étaient rouges.	Ihre Blumen waren rot.
+Ses fleurs étaient jaunes.	Ihre Blumen waren gelb.
+On y voyait la lune.	Man sah den Mond.
+On y voyait une soucoupe.	Man sah eine fliegende Untertasse.
+Il y en avait trois.	Es waren drei.
+Il y en avait quatre.	Es waren vier.
+Il n'y avait qu'un poisson.	Es war nur ein Fisch.
+Il y avait deux poissons.	Es waren zwei Fische.
+Ne bougez plus.	Nicht bewegen.
+Salon {0} : retenez tout.	Salon {0}: Merkt euch alles.
+Qu'est-ce qui a changé ?	Was ist anders?
+Tu avais un faux souvenir.	Du hattest eine falsche Erinnerung.
+{0} avait un faux souvenir.	{0} hatte eine falsche Erinnerung.
+STOP !	STOPP!
+COUREZ !	LAUFT!
+IL VA RALLUMER !	GLEICH MACHT ER AN!
+Attendez qu'il éteigne.	Wartet, bis er ausmacht.
+Tu as les jumelles. Surveille-le.	Du hast das Fernglas. Behalte ihn im Auge.
+{0} a les jumelles.	{0} hat das Fernglas.
+AU HANGAR : {0} SUR {1}	IM HANGAR: {0} VON {1}
+Tu es au hangar. Clic droit : aider les autres.	Du bist im Hangar. Rechtsklick: den anderen helfen.
+Clic droit : « Courez ! »	Rechtsklick: „Lauft!“
+Clic droit : « Stop ! »	Rechtsklick: „Stopp!“
+REPÉRÉ !	ENTDECKT!
+{0} SAUVÉS !	{0} GERETTET!
+{0} SAUVÉ !	{0} GERETTET!
+ELLE RACCROCHE	SIE LEGT AUF
+ELLE HÉSITE	SIE ZÖGERT
+« SEPT JOURS »	„SIEBEN TAGE“
+La voix n'a plus rien à demander.	Die Stimme hat nichts mehr zu fragen.
+La voix a votre numéro, maintenant.	Die Stimme hat jetzt eure Nummer.
+VOUS N'ÊTES PAS FOUS	IHR SEID NICHT VERRÜCKT
+PRESQUE SÛRS	FAST SICHER
+ET SI C'ÉTAIT VOUS ?	UND WENN IHR ES WART?
+Le salon a bien changé, trois fois.	Der Salon hat sich wirklich verändert, dreimal.
+Un salon vous a échappé.	Ein Salon ist euch entgangen.
+Le salon dit qu'il n'a jamais changé.	Der Salon sagt, er war schon immer so.
+TOUS AU HANGAR	ALLE IM HANGAR
+PERSONNE AU HANGAR	NIEMAND IM HANGAR
+{0} AU HANGAR	{0} IM HANGAR
+Les autres sont restés des cactus.	Die anderen blieben Kakteen.
+Finalement, ils pouvaient tous vous arrêter.	Am Ende konnten sie euch doch alle aufhalten.
+Pour chacun	Für jeden
+Elle est améliorée.	Sie ist verbessert.
+CAMÉRA {0} : {1}	KAMERA {0}: {1}
+IMAGE {0} SUR {1}	BILD {0} VON {1}
+{0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sind drin: Sie konnten euch nicht alle aufhalten.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

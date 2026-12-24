@@ -5887,6 +5887,31 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	TUS PODERES EN EL MAPA
+vers le nord, au départ	al norte, en la próxima salida
+vers l'est, au départ	al este, en la próxima salida
+vers le sud, au départ	al sur, en la próxima salida
+vers l'ouest, au départ	al oeste, en la próxima salida
+Cases sombres : toi seul les vois	Casillas oscuras: solo las ves tú
+{0} carte de base sort de ton deck	{0} carta básica sale de tu mazo
+{0} cartes de base sortent de ton deck	{0} cartas básicas salen de tu mazo
+carte de base sort	carta básica sale
+cartes de base sortent	cartas básicas salen
+bord de la carte	borde del mapa
+Ta direction	Tu dirección
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Haz clic en un letrero o en una casilla vecina del mapa. Puedes cambiar mientras no hayan respondido todos.
+Tribunal à la fin de l'étage	Tribunal al final del piso
+Tribunal à l'étage {0}	Tribunal en el piso {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Tras la Puerta, un tribunal, y luego el piso siguiente. Cuanto más camina la mesa, más fuertes son los ángeles, y también Melquisedec.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Solo tú ves las casillas de alrededor: díselo a la mesa. Si hay empate, decides tú.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Solo el Jefe ve las casillas de alrededor. Gana la mayoría.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Solo tú ves este número. Di la verdad, u otra cosa.
+coche : ses cases s'allument	marca: sus casillas se iluminan
+coche : ses cases s'allument  ·  + {0} plus anciennes	marca: sus casillas se iluminan  ·  + {0} más antiguas
+coche : ses cases s'allument  ·  + {0} plus ancienne	marca: sus casillas se iluminan  ·  + {0} más antigua
+Un souvenir rare, tout de suite.	Un recuerdo raro, ahora mismo.
+Une relique, pour toute la partie.	Una reliquia, para toda la partida.
+en prison	en prisión
 Des événements se jouent en mini-jeux.	Algunos eventos se juegan como minijuegos.
 À l'essai : la prison de Guantanamen.	A prueba: la prisión de Guantanamén.
 Le jeu se lit en sept langues.	El juego se lee en siete idiomas.
@@ -6142,7 +6167,7 @@ Elle change de case.	Cambia de casilla.
 LA TABLE VOULAIT	LA MESA QUERÍA
 ELLE EST PARTIE	HA IDO
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la bola y la Puerta, con un clic  ·  los demás apuntan a una casilla vecina
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la Puerta, con un clic  ·  los demás apuntan a una casilla vecina
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la Puerta se va con un clic  ·  los demás apuntan a una casilla vecina
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  ¿adónde irá la mesa en el próximo movimiento?
 vers {0} au prochain départ	hacia {0} en la próxima salida
 C'est décidé : la table ira vers {0}.	Está decidido: la mesa irá hacia {0}.
@@ -6297,6 +6322,203 @@ Chaque ange a son coup à lui.	Cada ángel tiene su propio golpe.
 De la lumière et du grain de papier sur l'image.	Luz y grano de papel sobre la imagen.
 Ces effets se règlent ou se coupent.	Estos efectos se ajustan o se quitan.
 
+# Événements en mini-jeux, suite
+La Cassette Maudite	La Cinta Maldita
+Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Mirad bien la cinta: luego suena el teléfono y una voz os interroga. Vuestras cintas no son todas iguales. Poneos de acuerdo: cuenta la respuesta más señalada.
+Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Haz clic en una respuesta: toda la mesa la ve. Puedes cambiarla mientras corra el tiempo.
+Ta bande est la vraie, toujours. Raconte-leur un autre film.	Tu cinta es siempre la verdadera. Cuéntales otra película.
+L'Effet Mandela	El Efecto Mandela
+Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Memorizad este salón. Se apagará la luz y un solo objeto habrá cambiado. Encontradlo juntos, tres veces. Cuidado: alguien tendrá un falso recuerdo, y lo jurará.
+Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Haz clic en el objeto que ha cambiado. El objeto más señalado es la respuesta de la mesa.
+Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Te diré el objeto verdadero. Defiende mejor el falso recuerdo de otra persona.
+Zone 51	Área 51
+Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Corred hasta el hangar. Si la luz os pilla corriendo, retrocedéis. Una sola persona tiene los prismáticos y ve moverse al guardia: le toca gritar. Cambian de manos cada vez.
+Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Mantén el clic para correr. Suéltalo: te escondes tras un cactus de cartón. Clic derecho: gritar «¡Alto!».
+Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Cuando tengas los prismáticos, calla. Y grita «¡Alto!» cuando no pase nada.
+{0} cartes améliorées chacun.	{0} cartas mejoradas cada uno.
+{0} pièces par personne arrivée, et un coffre.	{0} monedas por cada persona que llegue, y un cofre.
+{0} bonnes réponses	{0} respuestas correctas
+{0} bonne réponse	{0} respuesta correcta
+La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voz cuelga, un poco ofendida. Cada uno mejora {0} cartas.
+La cassette	La cinta
+La voix raccroche, un peu vexée.	La voz cuelga, un poco ofendida.
+Améliorée, avec une autre carte.	Mejorada, junto con otra carta.
+La voix hésite, puis raccroche. Il y avait {0} pièces pour chacun dans la boîte.	La voz duda y luego cuelga. En la caja había {0} monedas para cada uno.
+La voix hésite, puis raccroche.	La voz duda y luego cuelga.
+Elles étaient dans la boîte.	Estaban en la caja.
+« Il vous reste sept jours. » Chacun perd {0} PV, et les jours commencent.	«Os quedan siete días.» Cada uno pierde {0} PV, y empiezan los días.
+« Il vous reste sept jours. »	«Os quedan siete días.»
+Elle a votre numéro, maintenant.	Ahora tiene vuestro número.
+{0} objets retrouvés	{0} objetos encontrados
+{0} objet retrouvé	{0} objeto encontrado
+Vos souvenirs sont les bons. Chacun reçoit {0} pièces.	Vuestros recuerdos son los buenos. Cada uno recibe {0} monedas.
+Le salon	El salón
+Il a toujours eu ce monocle.	Siempre ha tenido ese monóculo.
+Vous vous souveniez de 40.	Recordabais 40.
+Vous vous souveniez de 50.	Recordabais 50.
+Elles ont toujours été là.	Siempre han estado ahí.
+Deux salons sur trois. Chacun reçoit {0} pièces.	Dos salones de tres. Cada uno recibe {0} monedas.
+Il n'a jamais eu de monocle.	Nunca ha tenido monóculo.
+Personne ne se souvient de la même chose : chacun perd {0} PV.	Nadie recuerda lo mismo: cada uno pierde {0} PV.
+La tête vous tourne.	Os da vueltas la cabeza.
+Vous êtes tous entrés	Habéis entrado todos
+Un seul est entré	Solo ha entrado uno
+{0} sont entrés	{0} han entrado
+Ils ne pouvaient pas tous vous arrêter.	No podían pararos a todos.
+Ils pouvaient presque tous vous arrêter.	Podían pararos a casi todos.
+{0} : ils ne pouvaient pas tous vous arrêter.	{0}: no podían pararos a todos.
+Les gardes tirent du gros sel : chacun perd {0} PV.	Los guardias disparan sal gorda: cada uno pierde {0} PV.
+Les gardes tirent du gros sel.	Los guardias disparan sal gorda.
+Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Cada uno recibe {0} monedas con una cabecita verde acuñada.
+Le butin	El botín
+Le hangar	El hangar
+{0} par personne arrivée.	{0} por cada persona que llegó.
+Combien de puits ?	¿Cuántos pozos?
+De quelle couleur étaient les puits ?	¿De qué color eran los pozos?
+Combien de échelles ?	¿Cuántas escaleras?
+De quelle couleur étaient les échelles ?	¿De qué color eran las escaleras?
+Combien de chaises ?	¿Cuántas sillas?
+De quelle couleur étaient les chaises ?	¿De qué color eran las sillas?
+Combien de mouches ?	¿Cuántas moscas?
+De quelle couleur étaient les mouches ?	¿De qué color eran las moscas?
+Combien de mains ?	¿Cuántas manos?
+De quelle couleur étaient les mains ?	¿De qué color eran las manos?
+Combien de lunes ?	¿Cuántas lunas?
+De quelle couleur étaient les lunes ?	¿De qué color eran las lunas?
+Combien de portes ?	¿Cuántas puertas?
+De quelle couleur étaient les portes ?	¿De qué color eran las puertas?
+Combien de clés ?	¿Cuántas llaves?
+De quelle couleur étaient les clés ?	¿De qué color eran las llaves?
+Combien de {0} ?	¿Cuántas {0}?
+De quelle couleur étaient les {0} ?	¿De qué color eran: {0}?
+échelles	escaleras
+clés	llaves
+ROUGE	ROJO
+BLEU	AZUL
+JAUNE	AMARILLO
+VERT	VERDE
+UN	UNO
+DEUX	DOS
+TROIS	TRES
+QUATRE	CUATRO
+QUESTION {0} SUR {1}	PREGUNTA {0} DE {1}
+Combien ?	¿Cuántos?
+DRING !	¡RIIING!
+Ta bande est brouillée. Les autres ont vu l'image.	Tu cinta está borrosa. Los demás vieron la imagen.
+Ta bande saute : tu as peut-être mal vu.	Tu cinta salta: quizá viste mal.
+Clique ta réponse. La plus montrée compte.	Haz clic en tu respuesta. Cuenta la más señalada.
+C'était bien cette image.	Sí que era esta imagen.
+Le téléphone sonne…	Suena el teléfono…
+JUSTE !	¡CORRECTO!
+PAS D'ACCORD !	¡SIN ACUERDO!
+FAUX !	¡INCORRECTO!
+LE PORTRAIT	EL RETRATO
+LE PORTRAIT !	¡EL RETRATO!
+Oui : c'était le portrait.	Sí: el retrato.
+Non : c'était le portrait.	No: era el retrato.
+Pas d'accord : c'était le portrait.	Sin acuerdo: era el retrato.
+LA PORTE	LA PUERTA
+LA PORTE !	¡LA PUERTA!
+Oui : c'était la porte.	Sí: la puerta.
+Non : c'était la porte.	No: era la puerta.
+Pas d'accord : c'était la porte.	Sin acuerdo: era la puerta.
+L'HORLOGE	EL RELOJ
+L'HORLOGE !	¡EL RELOJ!
+Oui : c'était l'horloge.	Sí: el reloj.
+Non : c'était l'horloge.	No: era el reloj.
+Pas d'accord : c'était l'horloge.	Sin acuerdo: era el reloj.
+LE CHAT	EL GATO
+LE CHAT !	¡EL GATO!
+Oui : c'était le chat.	Sí: el gato.
+Non : c'était le chat.	No: era el gato.
+Pas d'accord : c'était le chat.	Sin acuerdo: era el gato.
+LA LAMPE	LA LÁMPARA
+LA LAMPE !	¡LA LÁMPARA!
+Oui : c'était la lampe.	Sí: la lámpara.
+Non : c'était la lampe.	No: era la lámpara.
+Pas d'accord : c'était la lampe.	Sin acuerdo: era la lámpara.
+LE VASE	EL JARRÓN
+LE VASE !	¡EL JARRÓN!
+Oui : c'était le vase.	Sí: el jarrón.
+Non : c'était le vase.	No: era el jarrón.
+Pas d'accord : c'était le vase.	Sin acuerdo: era el jarrón.
+LA FENÊTRE	LA VENTANA
+LA FENÊTRE !	¡LA VENTANA!
+Oui : c'était la fenêtre.	Sí: la ventana.
+Non : c'était la fenêtre.	No: era la ventana.
+Pas d'accord : c'était la fenêtre.	Sin acuerdo: era la ventana.
+LES LIVRES	LOS LIBROS
+LES LIVRES !	¡LOS LIBROS!
+Oui : c'étaient les livres.	Sí: los libros.
+Non : c'étaient les livres.	No: eran los libros.
+Pas d'accord : c'étaient les livres.	Sin acuerdo: eran los libros.
+LE BOCAL	LA PECERA
+LE BOCAL !	¡LA PECERA!
+Oui : c'était le bocal.	Sí: la pecera.
+Non : c'était le bocal.	No: era la pecera.
+Pas d'accord : c'était le bocal.	Sin acuerdo: era la pecera.
+Oui : c'était {0}.	Sí: {0}.
+Oui : c'étaient {0}.	Sí: {0}.
+Non : c'était {0}.	No: {0}.
+Non : c'étaient {0}.	No: {0}.
+Pas d'accord : c'était {0}.	Sin acuerdo: {0}.
+Pas d'accord : c'étaient {0}.	Sin acuerdo: {0}.
+Il n'avait pas de monocle.	No tenía monóculo.
+Il avait un monocle.	Tenía un monóculo.
+C'était la chambre 145.	Era la habitación 145.
+C'était la chambre 154.	Era la habitación 154.
+Elle marquait trois heures.	Marcaba las tres.
+Elle marquait neuf heures.	Marcaba las nueve.
+Il levait l'autre patte.	Levantaba la otra pata.
+Son abat-jour était rouge.	Su pantalla era roja.
+Son abat-jour était vert.	Su pantalla era verde.
+Ses fleurs étaient rouges.	Sus flores eran rojas.
+Ses fleurs étaient jaunes.	Sus flores eran amarillas.
+On y voyait la lune.	Se veía la luna.
+On y voyait une soucoupe.	Se veía un platillo volante.
+Il y en avait trois.	Había tres.
+Il y en avait quatre.	Había cuatro.
+Il n'y avait qu'un poisson.	Solo había un pez.
+Il y avait deux poissons.	Había dos peces.
+Ne bougez plus.	No os mováis.
+Salon {0} : retenez tout.	Salón {0}: memorizadlo todo.
+Qu'est-ce qui a changé ?	¿Qué ha cambiado?
+Tu avais un faux souvenir.	Tenías un falso recuerdo.
+{0} avait un faux souvenir.	{0} tenía un falso recuerdo.
+STOP !	¡ALTO!
+COUREZ !	¡CORRED!
+IL VA RALLUMER !	¡VA A ENCENDER!
+Attendez qu'il éteigne.	Esperad a que apague.
+Tu as les jumelles. Surveille-le.	Tienes los prismáticos. Vigílalo.
+{0} a les jumelles.	{0} tiene los prismáticos.
+AU HANGAR : {0} SUR {1}	EN EL HANGAR: {0} DE {1}
+Tu es au hangar. Clic droit : aider les autres.	Estás en el hangar. Clic derecho: ayudar a los demás.
+Clic droit : « Courez ! »	Clic derecho: «¡Corred!»
+Clic droit : « Stop ! »	Clic derecho: «¡Alto!»
+REPÉRÉ !	¡TE VEO!
+{0} SAUVÉS !	¡{0} A SALVO!
+{0} SAUVÉ !	¡{0} A SALVO!
+ELLE RACCROCHE	CUELGA
+ELLE HÉSITE	DUDA
+« SEPT JOURS »	«SIETE DÍAS»
+La voix n'a plus rien à demander.	La voz ya no tiene nada que preguntar.
+La voix a votre numéro, maintenant.	Ahora la voz tiene vuestro número.
+VOUS N'ÊTES PAS FOUS	NO ESTÁIS LOCOS
+PRESQUE SÛRS	CASI SEGUROS
+ET SI C'ÉTAIT VOUS ?	¿Y SI FUERAIS VOSOTROS?
+Le salon a bien changé, trois fois.	El salón sí que cambió, tres veces.
+Un salon vous a échappé.	Se os escapó un salón.
+Le salon dit qu'il n'a jamais changé.	El salón dice que nunca cambió.
+TOUS AU HANGAR	TODOS EN EL HANGAR
+PERSONNE AU HANGAR	NADIE EN EL HANGAR
+{0} AU HANGAR	{0} EN EL HANGAR
+Les autres sont restés des cactus.	Los demás se quedaron en cactus.
+Finalement, ils pouvaient tous vous arrêter.	Al final, sí podían pararos a todos.
+Pour chacun	Para cada uno
+Elle est améliorée.	Está mejorada.
+CAMÉRA {0} : {1}	CÁMARA {0}: {1}
+IMAGE {0} SUR {1}	IMAGEN {0} DE {1}
+{0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} han entrado: no podían pararos a todos.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

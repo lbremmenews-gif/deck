@@ -7090,6 +7090,31 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	YOUR POWERS ON THE MAP
+vers le nord, au départ	north, on the next move
+vers l'est, au départ	east, on the next move
+vers le sud, au départ	south, on the next move
+vers l'ouest, au départ	west, on the next move
+Cases sombres : toi seul les vois	Dark tiles: only you see them
+{0} carte de base sort de ton deck	{0} basic card leaves your deck
+{0} cartes de base sortent de ton deck	{0} basic cards leave your deck
+carte de base sort	basic card leaves
+cartes de base sortent	basic cards leave
+bord de la carte	edge of the map
+Ta direction	Your direction
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Click a sign, or a neighboring tile on the map. You can change until everyone has answered.
+Tribunal à la fin de l'étage	Trial at the end of the floor
+Tribunal à l'étage {0}	Trial on floor {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Behind the Door, a trial, then the next floor. The more the table walks, the stronger the angels get, and Melchisédech too.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	You alone see the tiles around: tell the table. On a tie, you decide.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Only the Chief sees the tiles around. The majority wins.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	You alone see this number. Tell the truth, or something else.
+coche : ses cases s'allument	tick: its tiles light up
+coche : ses cases s'allument  ·  + {0} plus anciennes	tick: its tiles light up  ·  + {0} older
+coche : ses cases s'allument  ·  + {0} plus ancienne	tick: its tiles light up  ·  + {0} older
+Un souvenir rare, tout de suite.	A rare keepsake, right away.
+Une relique, pour toute la partie.	A relic, for the whole game.
+en prison	in prison
 Des événements se jouent en mini-jeux.	Some events play as mini-games.
 À l'essai : la prison de Guantanamen.	On trial: Guantanamen prison.
 Le jeu se lit en sept langues.	The game now reads in seven languages.
@@ -7500,6 +7525,203 @@ Chaque ange a son coup à lui.	Each angel has its own blow.
 De la lumière et du grain de papier sur l'image.	Light and paper grain over the picture.
 Ces effets se règlent ou se coupent.	These effects can be adjusted or turned off.
 
+# Événements en mini-jeux, suite
+La Cassette Maudite	The Cursed Tape
+Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Watch the tape closely: then the phone rings and a voice asks questions. Your tapes aren't all the same. Agree with each other: the most shown answer counts.
+Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Click an answer: the whole table sees it. You can change it while the clock is running.
+Ta bande est la vraie, toujours. Raconte-leur un autre film.	Your tape is always the true one. Tell them about a different movie.
+L'Effet Mandela	The Mandela Effect
+Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Memorize this lounge. The light goes out, and just one object will have changed. Find it together, three times. Careful: someone will have a false memory, and swear by it.
+Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Click the object that changed. The most shown object is the table's answer.
+Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	I'll tell you the real object. Better to defend someone else's false memory.
+Zone 51	Area 51
+Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Run to the hangar. If the light catches you running, you get sent back. Only one of you has the binoculars and sees the guard move: they must shout. The binoculars change hands every time.
+Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Hold the click to run. Let go: you hide behind a cardboard cactus. Right-click: shout "Stop!".
+Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	When you have the binoculars, keep quiet. And shout "Stop!" when there's nothing.
+{0} cartes améliorées chacun.	{0} upgraded cards each.
+{0} pièces par personne arrivée, et un coffre.	{0} coins per person who makes it, and a chest.
+{0} bonnes réponses	{0} right answers
+{0} bonne réponse	{0} right answer
+La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	The voice hangs up, a bit offended. Everyone upgrades {0} cards.
+La cassette	The tape
+La voix raccroche, un peu vexée.	The voice hangs up, a bit offended.
+Améliorée, avec une autre carte.	Upgraded, along with another card.
+La voix hésite, puis raccroche. Il y avait {0} pièces pour chacun dans la boîte.	The voice hesitates, then hangs up. There were {0} coins for each of you in the box.
+La voix hésite, puis raccroche.	The voice hesitates, then hangs up.
+Elles étaient dans la boîte.	They were in the box.
+« Il vous reste sept jours. » Chacun perd {0} PV, et les jours commencent.	"You have seven days left." Everyone loses {0} HP, and the days begin.
+« Il vous reste sept jours. »	"You have seven days left."
+Elle a votre numéro, maintenant.	It has your number now.
+{0} objets retrouvés	{0} objects found
+{0} objet retrouvé	{0} object found
+Vos souvenirs sont les bons. Chacun reçoit {0} pièces.	Your memories are right. Everyone gets {0} coins.
+Le salon	The lounge
+Il a toujours eu ce monocle.	He always had that monocle.
+Vous vous souveniez de 40.	You remembered 40.
+Vous vous souveniez de 50.	You remembered 50.
+Elles ont toujours été là.	They were always there.
+Deux salons sur trois. Chacun reçoit {0} pièces.	Two lounges out of three. Everyone gets {0} coins.
+Il n'a jamais eu de monocle.	He never had a monocle.
+Personne ne se souvient de la même chose : chacun perd {0} PV.	No one remembers the same thing: everyone loses {0} HP.
+La tête vous tourne.	Your heads are spinning.
+Vous êtes tous entrés	You all got in
+Un seul est entré	Only one got in
+{0} sont entrés	{0} got in
+Ils ne pouvaient pas tous vous arrêter.	They couldn't stop all of you.
+Ils pouvaient presque tous vous arrêter.	They could stop almost all of you.
+{0} : ils ne pouvaient pas tous vous arrêter.	{0}: they couldn't stop all of you.
+Les gardes tirent du gros sel : chacun perd {0} PV.	The guards fire rock salt: everyone loses {0} HP.
+Les gardes tirent du gros sel.	The guards fire rock salt.
+Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Everyone gets {0} coins, stamped with a little green head.
+Le butin	The loot
+Le hangar	The hangar
+{0} par personne arrivée.	{0} per person who made it.
+Combien de puits ?	How many wells?
+De quelle couleur étaient les puits ?	What color were the wells?
+Combien de échelles ?	How many ladders?
+De quelle couleur étaient les échelles ?	What color were the ladders?
+Combien de chaises ?	How many chairs?
+De quelle couleur étaient les chaises ?	What color were the chairs?
+Combien de mouches ?	How many flies?
+De quelle couleur étaient les mouches ?	What color were the flies?
+Combien de mains ?	How many hands?
+De quelle couleur étaient les mains ?	What color were the hands?
+Combien de lunes ?	How many moons?
+De quelle couleur étaient les lunes ?	What color were the moons?
+Combien de portes ?	How many doors?
+De quelle couleur étaient les portes ?	What color were the doors?
+Combien de clés ?	How many keys?
+De quelle couleur étaient les clés ?	What color were the keys?
+Combien de {0} ?	How many {0}?
+De quelle couleur étaient les {0} ?	What color were the {0}?
+échelles	ladders
+clés	keys
+ROUGE	RED
+BLEU	BLUE
+JAUNE	YELLOW
+VERT	GREEN
+UN	ONE
+DEUX	TWO
+TROIS	THREE
+QUATRE	FOUR
+QUESTION {0} SUR {1}	QUESTION {0} OF {1}
+Combien ?	How many?
+DRING !	RING!
+Ta bande est brouillée. Les autres ont vu l'image.	Your tape is scrambled. The others saw the picture.
+Ta bande saute : tu as peut-être mal vu.	Your tape is skipping: you may have seen it wrong.
+Clique ta réponse. La plus montrée compte.	Click your answer. The most shown one counts.
+C'était bien cette image.	It really was this picture.
+Le téléphone sonne…	The phone is ringing…
+JUSTE !	RIGHT!
+PAS D'ACCORD !	NO AGREEMENT!
+FAUX !	WRONG!
+LE PORTRAIT	THE PORTRAIT
+LE PORTRAIT !	THE PORTRAIT!
+Oui : c'était le portrait.	Yes: the portrait.
+Non : c'était le portrait.	No: it was the portrait.
+Pas d'accord : c'était le portrait.	No agreement: it was the portrait.
+LA PORTE	THE DOOR
+LA PORTE !	THE DOOR!
+Oui : c'était la porte.	Yes: the door.
+Non : c'était la porte.	No: it was the door.
+Pas d'accord : c'était la porte.	No agreement: it was the door.
+L'HORLOGE	THE CLOCK
+L'HORLOGE !	THE CLOCK!
+Oui : c'était l'horloge.	Yes: the clock.
+Non : c'était l'horloge.	No: it was the clock.
+Pas d'accord : c'était l'horloge.	No agreement: it was the clock.
+LE CHAT	THE CAT
+LE CHAT !	THE CAT!
+Oui : c'était le chat.	Yes: the cat.
+Non : c'était le chat.	No: it was the cat.
+Pas d'accord : c'était le chat.	No agreement: it was the cat.
+LA LAMPE	THE LAMP
+LA LAMPE !	THE LAMP!
+Oui : c'était la lampe.	Yes: the lamp.
+Non : c'était la lampe.	No: it was the lamp.
+Pas d'accord : c'était la lampe.	No agreement: it was the lamp.
+LE VASE	THE VASE
+LE VASE !	THE VASE!
+Oui : c'était le vase.	Yes: the vase.
+Non : c'était le vase.	No: it was the vase.
+Pas d'accord : c'était le vase.	No agreement: it was the vase.
+LA FENÊTRE	THE WINDOW
+LA FENÊTRE !	THE WINDOW!
+Oui : c'était la fenêtre.	Yes: the window.
+Non : c'était la fenêtre.	No: it was the window.
+Pas d'accord : c'était la fenêtre.	No agreement: it was the window.
+LES LIVRES	THE BOOKS
+LES LIVRES !	THE BOOKS!
+Oui : c'étaient les livres.	Yes: the books.
+Non : c'étaient les livres.	No: it was the books.
+Pas d'accord : c'étaient les livres.	No agreement: it was the books.
+LE BOCAL	THE FISHBOWL
+LE BOCAL !	THE FISHBOWL!
+Oui : c'était le bocal.	Yes: the fishbowl.
+Non : c'était le bocal.	No: it was the fishbowl.
+Pas d'accord : c'était le bocal.	No agreement: it was the fishbowl.
+Oui : c'était {0}.	Yes: {0}.
+Oui : c'étaient {0}.	Yes: {0}.
+Non : c'était {0}.	No: {0}.
+Non : c'étaient {0}.	No: {0}.
+Pas d'accord : c'était {0}.	No agreement: {0}.
+Pas d'accord : c'étaient {0}.	No agreement: {0}.
+Il n'avait pas de monocle.	He had no monocle.
+Il avait un monocle.	He had a monocle.
+C'était la chambre 145.	It was room 145.
+C'était la chambre 154.	It was room 154.
+Elle marquait trois heures.	It showed three o'clock.
+Elle marquait neuf heures.	It showed nine o'clock.
+Il levait l'autre patte.	It was raising the other paw.
+Son abat-jour était rouge.	Its shade was red.
+Son abat-jour était vert.	Its shade was green.
+Ses fleurs étaient rouges.	Its flowers were red.
+Ses fleurs étaient jaunes.	Its flowers were yellow.
+On y voyait la lune.	You could see the moon in it.
+On y voyait une soucoupe.	You could see a saucer in it.
+Il y en avait trois.	There were three of them.
+Il y en avait quatre.	There were four of them.
+Il n'y avait qu'un poisson.	There was only one fish.
+Il y avait deux poissons.	There were two fish.
+Ne bougez plus.	Don't move.
+Salon {0} : retenez tout.	Lounge {0}: remember everything.
+Qu'est-ce qui a changé ?	What changed?
+Tu avais un faux souvenir.	You had a false memory.
+{0} avait un faux souvenir.	{0} had a false memory.
+STOP !	STOP!
+COUREZ !	RUN!
+IL VA RALLUMER !	HE'S ABOUT TO SWITCH IT ON!
+Attendez qu'il éteigne.	Wait for him to switch it off.
+Tu as les jumelles. Surveille-le.	You have the binoculars. Watch him.
+{0} a les jumelles.	{0} has the binoculars.
+AU HANGAR : {0} SUR {1}	IN THE HANGAR: {0} OF {1}
+Tu es au hangar. Clic droit : aider les autres.	You're in the hangar. Right-click: help the others.
+Clic droit : « Courez ! »	Right-click: "Run!"
+Clic droit : « Stop ! »	Right-click: "Stop!"
+REPÉRÉ !	SPOTTED!
+{0} SAUVÉS !	{0} SAFE!
+{0} SAUVÉ !	{0} SAFE!
+ELLE RACCROCHE	IT HANGS UP
+ELLE HÉSITE	IT HESITATES
+« SEPT JOURS »	"SEVEN DAYS"
+La voix n'a plus rien à demander.	The voice has nothing left to ask.
+La voix a votre numéro, maintenant.	The voice has your number now.
+VOUS N'ÊTES PAS FOUS	YOU'RE NOT CRAZY
+PRESQUE SÛRS	ALMOST SURE
+ET SI C'ÉTAIT VOUS ?	WHAT IF IT WAS YOU?
+Le salon a bien changé, trois fois.	The lounge did change, three times.
+Un salon vous a échappé.	One lounge got past you.
+Le salon dit qu'il n'a jamais changé.	The lounge says it never changed.
+TOUS AU HANGAR	ALL IN THE HANGAR
+PERSONNE AU HANGAR	NO ONE IN THE HANGAR
+{0} AU HANGAR	{0} IN THE HANGAR
+Les autres sont restés des cactus.	The others stayed cacti.
+Finalement, ils pouvaient tous vous arrêter.	Turns out they could stop all of you.
+Pour chacun	For each of you
+Elle est améliorée.	It is upgraded.
+CAMÉRA {0} : {1}	CAMERA {0}: {1}
+IMAGE {0} SUR {1}	PICTURE {0} OF {1}
+{0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} got in: they couldn't stop all of you.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

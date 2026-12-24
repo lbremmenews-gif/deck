@@ -1735,12 +1735,13 @@ namespace Deck.UI
             Settle();
         }
 
-        private static readonly string[] MiniSons = { "mini_entree", "mini_cri", "mini_lettre", "mini_souffle", "mini_pierre", "mini_cri_pierre", "mini_neige", "mini_rideau", "mini_gratte", "mini_flash" };
+        private static readonly string[] MiniSons = { "mini_entree", "mini_cri", "mini_lettre", "mini_souffle", "mini_pierre", "mini_cri_pierre", "mini_neige", "mini_rideau", "mini_gratte", "mini_flash",
+            "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
         /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash), la fin et son compte rendu.
-        /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ trois minutes. Captures ArtDirection/mini-jeux/.
+        /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
         {
@@ -1754,8 +1755,12 @@ namespace Deck.UI
             var art = new List<string> { "mini_bulle", "mini_ouija_goutte", "mini_ouija_planche", "mini_ouija_bougie_0", "mini_ouija_bougie_1", "mini_statue_main", "mini_statue_oeil", "mini_garde_lignes", "mini_garde_porte", "mini_garde_bouton_0", "mini_garde_bouton_1", "manchot_fiole", "enveloppe_pieces_25" };
             for (int i = 0; i < 3; i++) art.AddRange(new[] { "mini_flamme_" + i, "mini_statue_" + i, "mini_garde_masque_" + i });
             art.AddRange(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "mini_ouija_patte_" + h));
+            art.AddRange(new[] { "mini_cassette_bande", "mini_cassette_telephone", "mini_cassette_telephone_1", "mini_mandela_fauteuil", "mini_zone51_cactus", "mini_zone51_hangar", "mini_zone51_iris", "mini_zone51_jumelles_0", "mini_zone51_jumelles_1", "mini_zone51_lumiere", "mini_zone51_projecteur", "mini_zone51_projecteur_0" });
+            for (int i = 0; i < 8; i++) art.Add("mini_cassette_motif_" + i);
+            for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
+            foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3" }.Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
             missing.AddRange(MiniSons.Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
@@ -1795,6 +1800,56 @@ namespace Deck.UI
                     SendMouse(new Vector2(1440f, 540f), false, false); yield return new WaitForSecondsRealtime(2.5f);
                     SendMouse(new Vector2(1440f, 540f), true, false); yield return new WaitForSecondsRealtime(1.2f); yield return Shot("../mini-jeux/unity_statue_droite.png", false);
                     SendMouse(new Vector2(1440f, 540f), false, false);
+                }
+                else if (id == "cassette")
+                {
+                    // la bande passe, puis le téléphone sonne ; à la première question, je montre la deuxième cassette
+                    for (float w = 0f; w < 6f && Screen.DebugLiveView != null && (Screen.DebugLiveView.cassette.shot < 1 || Screen.DebugLiveView.cassette.snow); w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.6f); yield return Shot("../mini-jeux/unity_cassette_bande.png", false);
+                    for (float w = 0f; w < 20f && Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.phase < 1; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_cassette_sonne.png", false);
+                    for (float w = 0f; w < 6f && Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.phase < 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return Click(new Vector2(837f, 884f)); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.cassette.votes.Count && Screen.DebugLiveView.cassette.votes[me] == 1, "un clic sur la deuxième cassette : toute la table voit ma réponse");
+                    yield return Shot("../mini-jeux/unity_cassette_question.png", false);
+                    for (float w = 0f; w < 9f && Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.phase == 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.marks.Length == 1 && Screen.DebugLiveView.cassette.answer >= 0, "la vraie image revient, et une lampe du poste s'allume ou s'éteint");
+                    yield return new WaitForSecondsRealtime(0.7f); yield return Shot("../mini-jeux/unity_cassette_reponse.png", false);
+                }
+                else if (id == "mandela")
+                {
+                    yield return Shot("../mini-jeux/unity_mandela_salon.png", false);
+                    for (float w = 0f; w < 9f && Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.phase < 1; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../mini-jeux/unity_mandela_noir.png", false);
+                    for (float w = 0f; w < 4f && Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.phase < 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.4f); yield return Click(new Vector2(754f, 423f)); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.mandela.picks.Count && Screen.DebugLiveView.mandela.picks[me] == 3, "un clic sur le chat : mon portrait se pose à côté");
+                    yield return Shot("../mini-jeux/unity_mandela_cherche.png", false);
+                    for (float w = 0f; w < 11f && Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.phase == 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.changed >= 0, "la réponse dit quel objet a changé");
+                    yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../mini-jeux/unity_mandela_reponse.png", false);
+                }
+                else if (id == "zone51")
+                {
+                    // le clic tenu : je cours ; je le lâche : le cactus ; clic droit : « Stop ! ». Ensuite je joue bien, pour voir la lumière, les jumelles et le hangar
+                    var lane = new Vector2(960f, 760f); SendMouse(lane, true, false); yield return new WaitForSecondsRealtime(1.2f);
+                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.zone.at.Count && Screen.DebugLiveView.zone.at[me] > 3f, "clic tenu : je cours vers le hangar");
+                    yield return Shot("../mini-jeux/unity_zone51_course.png", false);
+                    SendMouse(lane, false, false); yield return new WaitForSecondsRealtime(0.5f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.zone.state[me] == 0, "clic lâché : je suis derrière mon cactus");
+                    yield return Click(lane, true); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me), "clic droit : je crie, et ma bulle est à l'écran");
+                    bool lightSeen = false, glassSeen = false, homeSeen = false;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 44f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && !homeSeen;)
+                    {
+                        var z = Screen.DebugLiveView.zone; SendMouse(lane, !z.light && !z.warn, false);
+                        if (z.light && z.lamp > 0.3f && !lightSeen) { lightSeen = true; yield return Shot("../mini-jeux/unity_zone51_lumiere.png", false); }
+                        if (z.watcher == me && z.warn && !glassSeen) { glassSeen = true; yield return Shot("../mini-jeux/unity_zone51_jumelles.png", false); }
+                        if (z.state[me] == 3) { homeSeen = true; SendMouse(lane, false, false); yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../mini-jeux/unity_zone51_hangar.png", false); }
+                        yield return null;
+                    }
+                    SendMouse(lane, false, false);
+                    Check(lightSeen && homeSeen, "le projecteur s'est allumé et je suis au hangar (jumelles eues : " + glassSeen + ")");
                 }
                 else
                 {

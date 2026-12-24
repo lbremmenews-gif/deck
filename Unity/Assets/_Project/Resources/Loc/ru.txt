@@ -5909,6 +5909,31 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	ТВОИ СИЛЫ НА КАРТЕ
+vers le nord, au départ	на север, в следующий ход
+vers l'est, au départ	на восток, в следующий ход
+vers le sud, au départ	на юг, в следующий ход
+vers l'ouest, au départ	на запад, в следующий ход
+Cases sombres : toi seul les vois	Тёмные клетки видишь только ты
+{0} carte de base sort de ton deck	{0} базовая карта покидает колоду
+{0} cartes de base sortent de ton deck	Базовых карт покидает колоду: {0}
+carte de base sort	базовая карта уходит
+cartes de base sortent	базовые карты уходят
+bord de la carte	край карты
+Ta direction	Твоё направление
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Нажми на табличку или на соседнюю клетку карты. Можно передумать, пока не ответили все.
+Tribunal à la fin de l'étage	Трибунал в конце этажа
+Tribunal à l'étage {0}	Трибунал на этаже {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	За Дверью трибунал, потом следующий этаж. Чем дольше идёт стол, тем сильнее ангелы, да и Мелхиседек тоже.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Только ты видишь клетки вокруг: скажи столу. При равенстве решаешь ты.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Клетки вокруг видит только Вожак. Побеждает большинство.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Это число видишь только ты. Скажи правду или что-нибудь ещё.
+coche : ses cases s'allument	отметь: его клетки загорятся
+coche : ses cases s'allument  ·  + {0} plus anciennes	отметь: его клетки загорятся  ·  + старых: {0}
+coche : ses cases s'allument  ·  + {0} plus ancienne	отметь: его клетки загорятся  ·  + старых: {0}
+Un souvenir rare, tout de suite.	Редкий сувенир, прямо сейчас.
+Une relique, pour toute la partie.	Реликвия на всю партию.
+en prison	в тюрьме
 Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
 À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанаминь.
 Le jeu se lit en sept langues.	Игра доступна на семи языках.
@@ -6164,7 +6189,7 @@ Elle change de case.	Она меняет клетку.
 LA TABLE VOULAIT	СТОЛ ХОТЕЛ
 ELLE EST PARTIE	А ПОШЁЛ
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  шар и Дверь одним кликом  ·  остальные метят в соседнюю клетку
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  Дверь одним кликом  ·  остальные метят в соседнюю клетку
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  Дверь уходит одним нажатием  ·  остальные целятся в соседнюю клетку
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  куда стол пойдёт в следующий ход?
 vers {0} au prochain départ	на {0} в следующий ход
 C'est décidé : la table ira vers {0}.	Решено: стол пойдёт на {0}.
@@ -6319,6 +6344,203 @@ Chaque ange a son coup à lui.	У каждого ангела свой удар.
 De la lumière et du grain de papier sur l'image.	Свет и зерно бумаги на картинке.
 Ces effets se règlent ou se coupent.	Эти эффекты можно настроить или отключить.
 
+# Événements en mini-jeux, suite
+La Cassette Maudite	Проклятая кассета
+Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Смотрите запись внимательно: потом зазвонит телефон, и голос начнёт расспросы. Плёнки у вас не совсем одинаковые. Договоритесь: считается самый частый ответ.
+Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Нажми на ответ: его увидит весь стол. Менять можно, пока идёт время.
+Ta bande est la vraie, toujours. Raconte-leur un autre film.	Твоя плёнка всегда настоящая. Расскажи им другое кино.
+L'Effet Mandela	Эффект Манделы
+Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Запомните эту гостиную. Свет погаснет, и изменится только один предмет. Найдите его вместе, три раза. Осторожно: у кого-то будет ложное воспоминание, и он готов поклясться.
+Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Нажми на предмет, который изменился. Самый частый выбор и есть ответ стола.
+Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Я назову тебе настоящий предмет. А ты защищай чужое ложное воспоминание.
+Zone 51	Зона 51
+Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Бегите к ангару. Застанет свет на бегу — отступаете назад. Бинокль только у одного, и он видит, что делает охранник: ему и кричать. Бинокль каждый раз переходит к другому.
+Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпустишь — спрячешься за картонным кактусом. Правая кнопка: крикнуть «Стой!».
+Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.
+{0} cartes améliorées chacun.	Каждому по {0} [улучшенной карте|улучшенные карты|улучшенных карт].
+{0} pièces par personne arrivée, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
+{0} bonnes réponses	{0} [верный ответ|верных ответа|верных ответов]
+{0} bonne réponse	{0} [верный ответ|верных ответа|верных ответов]
+La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	Голос вешает трубку, слегка обидевшись. Каждый улучшает {0} [карту|карты|карт].
+La cassette	Кассета
+La voix raccroche, un peu vexée.	Голос вешает трубку, слегка обидевшись.
+Améliorée, avec une autre carte.	Улучшена вместе с ещё одной картой.
+La voix hésite, puis raccroche. Il y avait {0} pièces pour chacun dans la boîte.	Голос мнётся, потом вешает трубку. В коробке нашлось по {0} [монете|монеты|монет] каждому.
+La voix hésite, puis raccroche.	Голос мнётся, потом вешает трубку.
+Elles étaient dans la boîte.	Они лежали в коробке.
+« Il vous reste sept jours. » Chacun perd {0} PV, et les jours commencent.	«Вам осталось семь дней». Каждый теряет {0} ОЗ, и дни пошли.
+« Il vous reste sept jours. »	«Вам осталось семь дней».
+Elle a votre numéro, maintenant.	Теперь у него есть ваш номер.
+{0} objets retrouvés	{0} [предмет найден|предмета найдено|предметов найдено]
+{0} objet retrouvé	{0} [предмет найден|предмета найдено|предметов найдено]
+Vos souvenirs sont les bons. Chacun reçoit {0} pièces.	Память вас не подвела. Каждый получает {0} [монету|монеты|монет].
+Le salon	Гостиная
+Il a toujours eu ce monocle.	У него всегда был этот монокль.
+Vous vous souveniez de 40.	А помнилось вам 40.
+Vous vous souveniez de 50.	А помнилось вам 50.
+Elles ont toujours été là.	Они всегда тут были.
+Deux salons sur trois. Chacun reçoit {0} pièces.	Две гостиные из трёх. Каждый получает {0} [монету|монеты|монет].
+Il n'a jamais eu de monocle.	У него никогда не было монокля.
+Personne ne se souvient de la même chose : chacun perd {0} PV.	Все помнят разное: каждый теряет {0} ОЗ.
+La tête vous tourne.	У вас кружится голова.
+Vous êtes tous entrés	Вы все внутри
+Un seul est entré	Внутри только один
+{0} sont entrés	Внутри: {0}
+Ils ne pouvaient pas tous vous arrêter.	Всех вас им было не остановить.
+Ils pouvaient presque tous vous arrêter.	Почти всех вас они могли остановить.
+{0} : ils ne pouvaient pas tous vous arrêter.	{0}: всех вас им было не остановить.
+Les gardes tirent du gros sel : chacun perd {0} PV.	Охранники палят солью: каждый теряет {0} ОЗ.
+Les gardes tirent du gros sel.	Охранники палят солью.
+Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Каждый получает {0} [монету|монеты|монет] с маленькой зелёной головой.
+Le butin	Добыча
+Le hangar	Ангар
+{0} par personne arrivée.	{0} за каждого, кто добежал.
+Combien de puits ?	Сколько было колодцев?
+De quelle couleur étaient les puits ?	Какого цвета были колодцы?
+Combien de échelles ?	Сколько было лестниц?
+De quelle couleur étaient les échelles ?	Какого цвета были лестницы?
+Combien de chaises ?	Сколько было стульев?
+De quelle couleur étaient les chaises ?	Какого цвета были стулья?
+Combien de mouches ?	Сколько было мух?
+De quelle couleur étaient les mouches ?	Какого цвета были мухи?
+Combien de mains ?	Сколько было рук?
+De quelle couleur étaient les mains ?	Какого цвета были руки?
+Combien de lunes ?	Сколько было лун?
+De quelle couleur étaient les lunes ?	Какого цвета были луны?
+Combien de portes ?	Сколько было дверей?
+De quelle couleur étaient les portes ?	Какого цвета были двери?
+Combien de clés ?	Сколько было ключей?
+De quelle couleur étaient les clés ?	Какого цвета были ключи?
+Combien de {0} ?	Сколько: {0}?
+De quelle couleur étaient les {0} ?	Какого цвета были: {0}?
+échelles	лестницы
+clés	ключи
+ROUGE	КРАСНЫЙ
+BLEU	СИНИЙ
+JAUNE	ЖЁЛТЫЙ
+VERT	ЗЕЛЁНЫЙ
+UN	ОДИН
+DEUX	ДВА
+TROIS	ТРИ
+QUATRE	ЧЕТЫРЕ
+QUESTION {0} SUR {1}	ВОПРОС {0} ИЗ {1}
+Combien ?	Сколько?
+DRING !	ДЗЫНЬ!
+Ta bande est brouillée. Les autres ont vu l'image.	У тебя на плёнке помехи. Другие видели картинку.
+Ta bande saute : tu as peut-être mal vu.	Твоя плёнка дёргается: возможно, тебе показалось.
+Clique ta réponse. La plus montrée compte.	Нажми на свой ответ. Считается самый частый.
+C'était bien cette image.	Да, это была именно эта картинка.
+Le téléphone sonne…	Звонит телефон…
+JUSTE !	ВЕРНО!
+PAS D'ACCORD !	НЕ ДОГОВОРИЛИСЬ!
+FAUX !	НЕВЕРНО!
+LE PORTRAIT	ПОРТРЕТ
+LE PORTRAIT !	ПОРТРЕТ!
+Oui : c'était le portrait.	Да: портрет.
+Non : c'était le portrait.	Нет: портрет.
+Pas d'accord : c'était le portrait.	Не договорились: портрет.
+LA PORTE	ДВЕРЬ
+LA PORTE !	ДВЕРЬ!
+Oui : c'était la porte.	Да: дверь.
+Non : c'était la porte.	Нет: дверь.
+Pas d'accord : c'était la porte.	Не договорились: дверь.
+L'HORLOGE	ЧАСЫ
+L'HORLOGE !	ЧАСЫ!
+Oui : c'était l'horloge.	Да: часы.
+Non : c'était l'horloge.	Нет: часы.
+Pas d'accord : c'était l'horloge.	Не договорились: часы.
+LE CHAT	КОТ
+LE CHAT !	КОТ!
+Oui : c'était le chat.	Да: кот.
+Non : c'était le chat.	Нет: кот.
+Pas d'accord : c'était le chat.	Не договорились: кот.
+LA LAMPE	ЛАМПА
+LA LAMPE !	ЛАМПА!
+Oui : c'était la lampe.	Да: лампа.
+Non : c'était la lampe.	Нет: лампа.
+Pas d'accord : c'était la lampe.	Не договорились: лампа.
+LE VASE	ВАЗА
+LE VASE !	ВАЗА!
+Oui : c'était le vase.	Да: ваза.
+Non : c'était le vase.	Нет: ваза.
+Pas d'accord : c'était le vase.	Не договорились: ваза.
+LA FENÊTRE	ОКНО
+LA FENÊTRE !	ОКНО!
+Oui : c'était la fenêtre.	Да: окно.
+Non : c'était la fenêtre.	Нет: окно.
+Pas d'accord : c'était la fenêtre.	Не договорились: окно.
+LES LIVRES	КНИГИ
+LES LIVRES !	КНИГИ!
+Oui : c'étaient les livres.	Да: книги.
+Non : c'étaient les livres.	Нет: книги.
+Pas d'accord : c'étaient les livres.	Не договорились: книги.
+LE BOCAL	АКВАРИУМ
+LE BOCAL !	АКВАРИУМ!
+Oui : c'était le bocal.	Да: аквариум.
+Non : c'était le bocal.	Нет: аквариум.
+Pas d'accord : c'était le bocal.	Не договорились: аквариум.
+Oui : c'était {0}.	Да: {0}.
+Oui : c'étaient {0}.	Да: {0}.
+Non : c'était {0}.	Нет: {0}.
+Non : c'étaient {0}.	Нет: {0}.
+Pas d'accord : c'était {0}.	Не договорились: {0}.
+Pas d'accord : c'étaient {0}.	Не договорились: {0}.
+Il n'avait pas de monocle.	У него не было монокля.
+Il avait un monocle.	У него был монокль.
+C'était la chambre 145.	Это была комната 145.
+C'était la chambre 154.	Это была комната 154.
+Elle marquait trois heures.	Они показывали три часа.
+Elle marquait neuf heures.	Они показывали девять часов.
+Il levait l'autre patte.	Он поднимал другую лапу.
+Son abat-jour était rouge.	Её абажур был красным.
+Son abat-jour était vert.	Её абажур был зелёным.
+Ses fleurs étaient rouges.	Цветы в ней были красными.
+Ses fleurs étaient jaunes.	Цветы в ней были жёлтыми.
+On y voyait la lune.	В нём была видна луна.
+On y voyait une soucoupe.	В нём была видна летающая тарелка.
+Il y en avait trois.	Их было три.
+Il y en avait quatre.	Их было четыре.
+Il n'y avait qu'un poisson.	Там была только одна рыбка.
+Il y avait deux poissons.	Там были две рыбки.
+Ne bougez plus.	Не двигайтесь.
+Salon {0} : retenez tout.	Гостиная {0}: запомните всё.
+Qu'est-ce qui a changé ?	Что изменилось?
+Tu avais un faux souvenir.	У тебя было ложное воспоминание.
+{0} avait un faux souvenir.	{0}: ложное воспоминание.
+STOP !	СТОЙ!
+COUREZ !	БЕГИТЕ!
+IL VA RALLUMER !	СЕЙЧАС ВКЛЮЧИТ!
+Attendez qu'il éteigne.	Ждите, пока он выключит.
+Tu as les jumelles. Surveille-le.	Бинокль у тебя. Следи за ним.
+{0} a les jumelles.	Бинокль у другого: {0}.
+AU HANGAR : {0} SUR {1}	В АНГАРЕ: {0} ИЗ {1}
+Tu es au hangar. Clic droit : aider les autres.	Ты в ангаре. Правая кнопка: помочь другим.
+Clic droit : « Courez ! »	Правая кнопка: «Бегите!»
+Clic droit : « Stop ! »	Правая кнопка: «Стой!»
+REPÉRÉ !	ВИЖУ!
+{0} SAUVÉS !	СПАСЕНО: {0}!
+{0} SAUVÉ !	СПАСЕНО: {0}!
+ELLE RACCROCHE	ГОЛОС ВЕШАЕТ ТРУБКУ
+ELLE HÉSITE	ГОЛОС МНЁТСЯ
+« SEPT JOURS »	«СЕМЬ ДНЕЙ»
+La voix n'a plus rien à demander.	Голосу больше не о чем спросить.
+La voix a votre numéro, maintenant.	Теперь у голоса есть ваш номер.
+VOUS N'ÊTES PAS FOUS	ВЫ НЕ СОШЛИ С УМА
+PRESQUE SÛRS	ПОЧТИ УВЕРЕНЫ
+ET SI C'ÉTAIT VOUS ?	А ЕСЛИ ЭТО ВЫ?
+Le salon a bien changé, trois fois.	Гостиная и правда менялась, три раза.
+Un salon vous a échappé.	Одну гостиную вы упустили.
+Le salon dit qu'il n'a jamais changé.	Гостиная говорит, что никогда не менялась.
+TOUS AU HANGAR	ВСЕ В АНГАРЕ
+PERSONNE AU HANGAR	В АНГАРЕ НИКОГО
+{0} AU HANGAR	В АНГАРЕ: {0}
+Les autres sont restés des cactus.	Остальные так и остались кактусами.
+Finalement, ils pouvaient tous vous arrêter.	Оказалось, они могли остановить всех вас.
+Pour chacun	Каждому
+Elle est améliorée.	Она улучшена.
+CAMÉRA {0} : {1}	КАМЕРА {0}: {1}
+IMAGE {0} SUR {1}	КАДР {0} ИЗ {1}
+{0} sont entrés : ils ne pouvaient pas tous vous arrêter.	Внутри {0}: всех вас им было не остановить.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.
