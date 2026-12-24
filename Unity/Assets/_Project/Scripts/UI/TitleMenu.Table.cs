@@ -88,15 +88,7 @@ namespace Deck.UI
             if (_page != null) Show(Page.Title);
         }
 
-        /// <summary>« Ton nom » : un champ sur la feuille de la table, rempli avec le nom gardé sur cette machine. Fait une fois, puis seulement replacé.</summary>
-        private void NameField(TextMeshProUGUI like, float y)
-        {
-            TextMeshProUGUI lab = Txt(_page, "Ton nom", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-            PlaceTL(lab.rectTransform, 58, y + 4f, 100, 30);
-            if (_nameField == null) BuildNameField(like);
-            PlaceTL((RectTransform)_nameField.transform, 160, y, 260, 40);
-        }
-
+        /// <summary>« Ton nom » : un champ sur la feuille de la table, rempli avec le nom gardé sur cette machine. Fait une fois, puis seulement replacé (DrawTableInfo).</summary>
         private void BuildNameField(TextMeshProUGUI like)
         {
             string draft = PlayerPrefs.GetString("nom_joueur", "");
@@ -182,79 +174,6 @@ namespace Deck.UI
             return before;
         }
         public void DebugStopTyping(string restore) { if (_nameField == null) return; _nameField.caretBlinkRate = 0.85f; _nameField.SetTextWithoutNotify(restore ?? ""); _nameField.DeactivateInputField(); }
-
-        private void DrawTableInfo()
-        {
-            // 20 décembre (polir) : le billet de papier dessiné (neuf tranches) plutôt que l'ancien panneau
-            bool billet = _art != null && _art.Ui("billet_papier") != null;
-            Image paper = Img(_page, billet ? "billet_papier" : "panneau_chemin", "Table");
-            string steamRow = SteamRow != null ? SteamRow() : null;
-            float ph = 92 + 44 * Mathf.Max(1, _tableSeats.Count) + 16 + 78 + (steamRow != null ? 50 : 0);
-            if (billet) { paper.type = Image.Type.Sliced; PlaceTL(paper.rectTransform, 22, 16, 436, ph + 18); }
-            else PlaceTL(paper.rectTransform, 30, 24, 420, ph);
-            if (paper.sprite == null) paper.color = UiKit.Cream;
-            TextMeshProUGUI k = Txt(_page, "TABLE", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(k.rectTransform, 58, 40, 120, 30);
-            TextMeshProUGUI code = Txt(_page, string.IsNullOrEmpty(_tableCode) ? "…" : _tableCode, 40, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 6);
-            PlaceTL(code.rectTransform, 146, 30, 174, 56); // finit à x 320 : 18 px d'air avant COPIER (le T le touchait, revue PC 20)
-            code.enableAutoSizing = true; code.fontSizeMin = 22; code.fontSizeMax = 38;
-            // Le code se copie d'un clic, pour le coller dans un message aux amis (retour des bêta-testeurs du 9 déc.).
-            if (!string.IsNullOrEmpty(_tableCode))
-            {
-                Image copy = Img(_page, "bouton_creme", "Copier le code");
-                PlaceTL(copy.rectTransform, 338, 38, 88, 40); // dans le cadre (son bord droit, trait compris, est à x 436)
-                if (copy.sprite == null) copy.color = UiKit.Cream;
-                TextMeshProUGUI ct = Txt(copy.transform, "COPIER", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-                Stretch(ct.rectTransform); ct.margin = new Vector4(4, 0, 4, 4);
-                string toCopy = _tableCode;
-                Clickable(copy, () => { GUIUtility.systemCopyBuffer = toCopy; Sfx.Play("clic"); if (ct != null) ct.text = "COPIÉ"; });
-            }
-            for (int i = 0; i < _tableSeats.Count; i++)
-            {
-                TableSeatInfo s = _tableSeats[i];
-                float y = 112f + i * 44f;
-                Image sign = Img(_page, string.IsNullOrEmpty(s.cls) ? "pastille_attente" : "signe_" + s.cls, "Écusson");
-                Place(sign.rectTransform, 76, y, 36, 36);
-                string who = s.label + (s.me ? " (toi)" : "");
-                TextMeshProUGUI n = Txt(_page, who, 21, UiKit.Ink, s.me, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(n.rectTransform, 104, y - 15, 196, 30);
-                TextMeshProUGUI st = Txt(_page, s.away ? "lit la fin…" : s.ready ? "prêt" : string.IsNullOrEmpty(s.cls) ? "choisit…" : "réfléchit", 18, s.ready ? UiKit.Green : UiKit.Muted, s.ready, TextAlignmentOptions.MidlineRight);
-                PlaceTL(st.rectTransform, 296, y - 14, 118, 28);
-                n.enableAutoSizing = true; n.fontSizeMin = 13; n.fontSizeMax = 21;
-            }
-            NameField(k, 112f + _tableSeats.Count * 44f + 6f);
-            float statusY = 112f + _tableSeats.Count * 44f + 102f;
-            if (steamRow != null)
-            {
-                // Steam : inviter un ami (fenêtre de Steam, ou la liste du jeu) ; l'hôte ouvre sa table au public ou la garde aux amis
-                float ry = 112f + _tableSeats.Count * 44f + 56f;
-                bool host = steamRow != "invite";
-                Image inv = Img(_page, "bouton_creme", "Inviter (Steam)");
-                PlaceTL(inv.rectTransform, 58, ry, host ? 176 : 368, 40);
-                if (inv.sprite == null) inv.color = UiKit.Cream;
-                TextMeshProUGUI it = Txt(inv.transform, "INVITER UN AMI", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-                Stretch(it.rectTransform); it.margin = new Vector4(4, 0, 4, 4);
-                Clickable(inv, () => { Sfx.Play("clic"); TableInvite?.Invoke(); });
-                if (host)
-                {
-                    bool pub = steamRow == "public";
-                    Image tog = Img(_page, pub ? "bouton_jaune" : "bouton_creme", "Table publique (Steam)");
-                    PlaceTL(tog.rectTransform, 246, ry, 180, 40);
-                    if (tog.sprite == null) tog.color = UiKit.Cream;
-                    TextMeshProUGUI tt = Txt(tog.transform, pub ? "TABLE PUBLIQUE" : "ENTRE AMIS", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-                    Stretch(tt.rectTransform); tt.margin = new Vector4(4, 0, 4, 4);
-                    Clickable(tog, () => { Sfx.Play("clic"); TablePublicToggle?.Invoke(); });
-                }
-                statusY += 50f;
-            }
-            if (!string.IsNullOrEmpty(_tableStatus))
-            {
-                TextMeshProUGUI m = Txt(_page, _tableStatus, 19, UiKit.Red, false, TextAlignmentOptions.TopLeft);
-                PlaceTL(m.rectTransform, 40, statusY, 410, 90); // à gauche de la fiche (x 466)
-                m.textWrappingMode = TextWrappingModes.Normal;
-            }
-        }
-    
 
         // ------------------------------------------------------------------ essai de la case du nom (« -deck-nom-test dossier »)
         // Sans réseau : la table est montrée à la main. Les touches sont données à la case comme Windows les lui donne
@@ -343,12 +262,12 @@ namespace Deck.UI
             _simPointer = new Vector2(-999, -999);
             yield return null; yield return null;
 
-            // --- un joueur arrive : la feuille s'allonge, la case descend
+            // --- un joueur arrive : il prend un des quatre sièges déjà dessinés, la case ne bouge pas
             float y0 = frt.anchoredPosition.y;
             seats = new List<TableSeatInfo>(seats) { new TableSeatInfo { label = "Joueur 3" } };
             ShowTable("TEST42", seats, "");
             yield return null; yield return null;
-            NameCheck(_nameField == f && f.isFocused && f.text == "Loick" && Mathf.Abs(y0 - frt.anchoredPosition.y - 44f) < 0.5f, "un joueur arrive : la case descend d'une ligne et garde tout (texte « " + f.text + " »)");
+            NameCheck(_nameField == f && f.isFocused && f.text == "Loick" && Mathf.Abs(y0 - frt.anchoredPosition.y) < 0.5f, "un joueur arrive : la case reste à sa place et garde tout (texte « " + f.text + " »)");
 
             // --- curseur, effacement, accents, balises
             yield return NameKey(KeyCode.LeftArrow); yield return NameKey(KeyCode.LeftArrow);
