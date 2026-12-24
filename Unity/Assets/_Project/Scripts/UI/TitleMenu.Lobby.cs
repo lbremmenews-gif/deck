@@ -88,7 +88,7 @@ namespace Deck.UI
             PlaceTL(st.rectTransform, textX, cy, room, 30f);
             st.textWrappingMode = TextWrappingModes.NoWrap; st.enableAutoSizing = true; st.fontSizeMin = 14; st.fontSizeMax = 19;
             if (!s.ready || s.away) return;
-            Image ok = Img(_page, "siege_pret", "Prêt");
+            Image ok = Img(_page, "siege_pret", "Coche prêt");
             if (ok.sprite != null) Place(ok.rectTransform, LbRight - 20f, cy, 40f, 40f); else ok.enabled = false;
         }
 

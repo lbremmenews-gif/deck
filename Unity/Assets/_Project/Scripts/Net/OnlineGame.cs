@@ -948,15 +948,23 @@ namespace Deck.Net
             }
             if (Time.time >= until) { Debug.Log("[HOTE] essai du robot : pas de deuxième combat"); yield break; }
             yield return new WaitForSecondsRealtime(2f);
+            // revue 46 : la fenêtre de l'hôte n'a pas le focus (l'invité est passé devant) et la touche simulée était jetée ; jusqu'à trois
+            // appuis, parce que le premier peut fermer une fenêtre ou annuler une visée
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
-            yield return null; yield return null; yield return null;
-            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
-            yield return new WaitForSecondsRealtime(1f);
             var other = _table.HostOthers()[0];
             string who = other.name.ToUpperInvariant();
-            UnityEngine.UI.Button btn = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
-                .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text == who));
+            UnityEngine.UI.Button btn = null;
+            for (int tries = 0; tries < 3 && btn == null; tries++)
+            {
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+                yield return null; yield return null; yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return new WaitForSecondsRealtime(1f);
+                btn = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                    .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text == who));
+                Debug.Log("[HOTE] Échap n° " + (tries + 1) + " : " + (_ui.Combat != null ? _ui.Combat.DebugEscapeState : "pas d'écran de combat"));
+            }
             yield return WinShot(Path.Combine(dir, "hote_menu_robot.png"));
             Debug.Log("[HOTE] menu Échap : bouton « " + who + " » " + (btn != null ? "présent" : "ABSENT"));
             if (btn == null) yield break;
