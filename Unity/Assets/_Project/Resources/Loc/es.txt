@@ -5842,6 +5842,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	Abres una mesa\ny das el 
 Tu tapes le code\nqu'on t'a donné.	Escribes el código\nque te han dado.
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	PARA JUGAR HAY QUE ESTAR\nEN VOZ EN DISCORD
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Antes de empezar una partida, reúnete con los demás jugadores\nen un canal de voz de Discord.\nAquí todo se decide en voz alta:\nse vota, se sospecha, se miente.
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	Aquí todo se decide en voz alta:\nse vota, se sospecha, se miente.
 Vocal sur Discord	Voz en Discord
 C'EST COMPRIS	ENTENDIDO
 Rappel vocal	Recordatorio de voz

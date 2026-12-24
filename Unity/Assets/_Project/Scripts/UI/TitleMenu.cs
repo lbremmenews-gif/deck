@@ -241,7 +241,7 @@ namespace Deck.UI
         /// <summary>Pour le test : la feuille « vocal sur Discord » est à l'écran.</summary>
         public bool DebugDiscordShown => _current == Page.Discord;
         public const string DiscordTitle = "POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD";
-        public const string DiscordText = "Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.";
+        public const string DiscordText = "Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.";
 
         /// <summary>Au lancement seulement, et jamais pendant un test ou une série de captures (lancés avec un argument « -deck-… »).</summary>
         private static bool DiscordAtLaunch()
@@ -249,29 +249,6 @@ namespace Deck.UI
             if (_discordSeen) return false;
             foreach (string a in Environment.GetCommandLineArgs()) if (a != null && a.StartsWith("-deck-", StringComparison.Ordinal)) return false;
             return true;
-        }
-
-        private void DrawDiscord()
-        {
-            _discordSeen = true;
-            RectTransform panel = Sheet("Vocal sur Discord", "feuille_avis", 960f, 540f, 900f, 600f);
-            Image ic = Img(panel, "picto_casque", "Casque");
-            Local(ic.rectTransform, 0, -208, 124, 124);
-            if (ic.sprite == null) ic.enabled = false;
-            TextMeshProUGUI title = Txt(panel, DiscordTitle, 36, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-            title.lineSpacing = 6f;
-            Local(title.rectTransform, 0, -84, 820, 110);
-            TextMeshProUGUI tx = Txt(panel, DiscordText, 24, UiKit.Ink, false);
-            tx.textWrappingMode = TextWrappingModes.Normal;
-            tx.lineSpacing = 6f;
-            tx.enableAutoSizing = true; tx.fontSizeMin = 18; tx.fontSizeMax = 24;
-            Local(tx.rectTransform, 0, 52, 760, 150);
-            Image ok = Img(panel, "bouton_jaune", "C'est compris");
-            Local(ok.rectTransform, 0, 214, 320, 84);
-            if (ok.sprite == null) { ok.color = UiKit.Ochre; UiKit.InkOutline(ok.gameObject, 4f); }
-            TextMeshProUGUI ot = Txt(ok.rectTransform, "C'EST COMPRIS", 24, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-            Stretch(ot.rectTransform);
-            Clickable(ok, CloseDiscord);
         }
 
         private void CloseDiscord()
@@ -973,6 +950,7 @@ namespace Deck.UI
             if (_current == Page.Notes) TickNotes(m, kb); else if (_current == Page.Discord || _current == Page.Settings || _current == Page.Credits || _current == Page.Cheats) TickSheet();
             if (_current == Page.Discord && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseDiscord();
             else if (_current == Page.Notes && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseNotes();
+            if (_current == Page.Discord) TickVocal(); // TitleMenu.Vocal.cs
             // Lavis : fondu de 0,25 s quand on change de héros.
             if (_lavisB.enabled)
             {

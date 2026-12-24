@@ -5831,6 +5831,7 @@ Tu ouvres une table\net tu donnes le code\naux autres.	你开一张牌桌\n然�
 Tu tapes le code\nqu'on t'a donné.	输入别人\n给你的代码。
 POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD	要玩这个游戏，\n必须开着DISCORD语音
 Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.	开始游戏前，请先和其他玩家\n在Discord语音频道会合。\n这里一切都靠说话决定：\n投票，互相怀疑，撒谎。
+Ici tout se décide à voix haute :\non vote, on se soupçonne, on ment.	这里一切都靠说话决定：\n投票，互相怀疑，撒谎。
 Vocal sur Discord	Discord语音
 C'EST COMPRIS	明白了
 Rappel vocal	语音提醒
