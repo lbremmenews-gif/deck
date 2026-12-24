@@ -7090,6 +7090,13 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+pour une carte de ton deck	for a card in your deck
+Survole un article pour savoir ce qu'il fait.	Hover over an item to see what it does.
+{0}\nLouche : elle aide et elle abîme.	{0}\nShady: it helps and it harms.
+Louche : elle aide et elle abîme.	Shady: it helps and it harms.
+Bois une fiole d'abord.	Drink a vial first.
+Il ne te restera rien.	You'll have nothing left.
+Il te restera {0}.	You'll have {0} left.
 CRÉER	CREATE
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display and LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: {1} angels finished off.

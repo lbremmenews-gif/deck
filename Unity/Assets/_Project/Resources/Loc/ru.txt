@@ -5909,6 +5909,13 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+pour une carte de ton deck	для карты из твоей колоды
+Survole un article pour savoir ce qu'il fait.	Наведи на товар, чтобы узнать, что он делает.
+{0}\nLouche : elle aide et elle abîme.	{0}\nСомнительная: и помогает, и вредит.
+Louche : elle aide et elle abîme.	Сомнительная: и помогает, и вредит.
+Bois une fiole d'abord.	Сначала выпей флакон.
+Il ne te restera rien.	У тебя ничего не останется.
+Il te restera {0}.	У тебя останется {0}.
 CRÉER	СОЗДАТЬ
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display и LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: добито ангелов {1}.

@@ -5876,6 +5876,13 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+pour une carte de ton deck	用于你牌组中的一张牌
+Survole un article pour savoir ce qu'il fait.	将鼠标移到商品上，查看它的作用。
+{0}\nLouche : elle aide et elle abîme.	{0}\n可疑：有好处，也有坏处。
+Louche : elle aide et elle abîme.	可疑：有好处，也有坏处。
+Bois une fiole d'abord.	先喝掉一瓶药。
+Il ne te restera rien.	你将一无所剩。
+Il te restera {0}.	你还会剩下{0}。
 CRÉER	创建
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif（Bitstream Vera, DejaVu）、Liberation Sans、Alegreya、Ruslan Display、LXGW WenKai（OFL 1.1）
 {0} : {1} anges achevés.	{0}：终结{1}位天使。

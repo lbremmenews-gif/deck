@@ -5928,6 +5928,13 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+pour une carte de ton deck	für eine Karte deines Decks
+Survole un article pour savoir ce qu'il fait.	Fahr über eine Ware, um zu sehen, was sie tut.
+{0}\nLouche : elle aide et elle abîme.	{0}\nZwielichtig: Sie hilft und sie schadet.
+Louche : elle aide et elle abîme.	Zwielichtig: Sie hilft und sie schadet.
+Bois une fiole d'abord.	Trink erst eine Phiole.
+Il ne te restera rien.	Dir bleibt nichts übrig.
+Il te restera {0}.	Dir bleiben {0}.
 CRÉER	ERSTELLEN
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display und LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: {1} Engel erledigt.

@@ -509,3 +509,7 @@ vitesse|ANIMATIONS|la vitesse des gestes en combat|NORMALE,RAPIDE,TRÈS RAPIDE
 affichage|AFFICHAGE|aussi Alt + Entrée|PLEIN ÉCRAN,FENÊTRE
 secousses|SECOUSSES|l'écran tremble aux gros coups|OUI,NON
 effets|EFFETS D'IMAGE|lueurs, couleurs, grain du papier|PLEINS,LÉGERS,SANS
+Carton du bazar
+Dit du carton
+Rayons du héros
+Couleur du héros

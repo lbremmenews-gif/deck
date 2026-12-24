@@ -5887,6 +5887,13 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+pour une carte de ton deck	para una carta de tu mazo
+Survole un article pour savoir ce qu'il fait.	Pasa el ratón por un artículo para saber qué hace.
+{0}\nLouche : elle aide et elle abîme.	{0}\nTurbia: ayuda y estropea.
+Louche : elle aide et elle abîme.	Turbia: ayuda y estropea.
+Bois une fiole d'abord.	Bébete antes un frasco.
+Il ne te restera rien.	No te quedará nada.
+Il te restera {0}.	Te quedarán {0}.
 CRÉER	CREAR
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display y LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: {1} ángeles rematados.
