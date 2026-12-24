@@ -231,6 +231,8 @@ namespace Deck.Rules.Tests
             var rng = new Rng(12);
             for (int step = 0; step < 40; step++)
             {
+                // il peut acheter des cartes au bazar : dès que son deck n'est plus mince, la question ne se pose plus
+                if (g.Run.Party[seat].Deck.Count >= FlowBot.TrimAt) { Assert.True(step > 0); break; }
                 FlowIntent it = FlowBot.Act(g.ViewFor(seat), rng);
                 if (it == null || it.Kind == IntentKind.HotelReady) break;
                 Assert.False(it.Kind == IntentKind.Buy && it.a == Item(g, seat).index, "Le robot a pris le Grand Oubli avec un deck mince.");

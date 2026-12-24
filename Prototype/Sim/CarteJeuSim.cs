@@ -106,6 +106,8 @@ namespace Deck.Sim
             // l'enquête : à l'ouverture de chaque tribunal, combien de suspects il reste si la table met toutes ses vraies pistes en commun ; et ce que
             // font les possédés suivants (sabotages, yeux, Porte) par rapport au premier
             var inqLeft = new int[5]; bool inqIn = false; int hosts2 = 0, hosts1 = 0; long acts1 = 0, acts2 = 0;
+            // PAS_MAX=250 : arrête une partie où les robots tournent en rond (chaque pas y est de plus en plus lent) ; elle compte comme non finie
+            int maxSteps = int.TryParse(Environment.GetEnvironmentVariable("PAS_MAX"), out int pm) ? pm : int.MaxValue;
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
@@ -140,13 +142,16 @@ namespace Deck.Sim
                 if (int.TryParse(Environment.GetEnvironmentVariable("ETAGES"), out int etages) && etages > 0) opt.Map.Floors = etages;
                 // FINAL=n,porteMin,porteMax,gardiens,hotels,coffres,sacres,cloches,pieges,secrets : un autre dernier étage
                 // (carré ; FINAL=9,3,6,2,3,4,1,1,4,3 : celui d'avant le 12 décembre)
-                // TAILLES=6x7,6x5 : colonnes x lignes du 2e étage et du dernier (TAILLES=7x7,6x6 : celles d'avant le 22 décembre)
+                // TAILLES=6x6,6x5 : colonnes x lignes du 2e étage et du dernier (TAILLES=6x7,6x5 : avant le 24 décembre ; 7x7,6x6 : avant le 22)
                 string tailles = Environment.GetEnvironmentVariable("TAILLES");
                 if (tailles != null)
                 {
                     int[] t = tailles.Split(',', 'x').Select(int.Parse).ToArray();
                     opt.Map.SecondN = t[0]; opt.Map.SecondRows = t[1]; opt.Map.FinalN = t[2]; opt.Map.FinalRows = t[3];
                 }
+                // ETAGE1=6 : le côté du premier étage ; PART_COMBATS=50 : la part de combats des cases ordinaires, en % (le reste : des mystères)
+                if (int.TryParse(Environment.GetEnvironmentVariable("ETAGE1"), out int cote1)) opt.Map.SmallN = cote1;
+                if (int.TryParse(Environment.GetEnvironmentVariable("PART_COMBATS"), out int partCombats)) { opt.Map.FloorCombatPercent = partCombats; opt.Map.FloorEventPercent = 100 - partCombats; }
                 string fin = Environment.GetEnvironmentVariable("FINAL");
                 if (fin != null)
                 {
@@ -208,7 +213,7 @@ namespace Deck.Sim
                 bool finIn = false; int finLastRound = 0; ArcanaCombat finK = null; string finHost = null;
                 var dLast = g.Run.Party.Select(l => l.Gold).ToArray(); var dSum = new int[4]; bool dInHotel = false;
                 bool possChief = false; int hostSeen = 0, actsAt = 0; Func<int> acts = () => g.SabDone + g.FogDone + g.DoorMoves + g.Run.EyesOpened[0] + g.Run.EyesOpened[1];
-                while (g.Phase != FlowPhase.Over && guard++ < 60000)
+                while (g.Phase != FlowPhase.Over && guard++ < 60000 && (g.Grid == null || g.Grid.TotalSteps < maxSteps))
                 {
                     if (!possChief && g.Grid != null && g.Run.Possessed >= 0 && g.Grid.Chief == g.Run.Possessed && g.Phase == FlowPhase.Lantern) possChief = true;
                     if (evt)

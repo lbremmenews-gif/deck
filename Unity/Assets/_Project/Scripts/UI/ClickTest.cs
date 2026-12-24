@@ -1102,7 +1102,7 @@ namespace Deck.UI
         }
 
         // ------------------------------------------------------------------ lot V : la grande carte (refonte du 8 décembre)
-        // Le plateau de l'étage (7 x 7 cases, 6 x 7 au 2e, 6 x 5 au dernier), l'élection du Chef, la boule de voyance, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
+        // Le plateau de l'étage (7 x 7 cases, 6 x 6 au 2e, 6 x 5 au dernier), l'élection du Chef, la boule de voyance, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
 
         /// <summary>
         /// Lot H : un héros au membre robot (enlevé par l'ovni) et un héros au bras donné (Le Bras droit), forcés sur deux sièges, au premier
@@ -3586,7 +3586,7 @@ namespace Deck.UI
                 _c.SelectSeat(me);
             }
             else Debug.Log("[CLIC] lot V : pas de phase de marche pour le possédé (fin " + _c.Over + ", phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ")");
-            // 7. l'étage suivant, puis le dernier étage (réduits le 22 décembre : 6 colonnes sur 7 lignes, puis 6 sur 5) : des parties de robots jusqu'à y arriver
+            // 7. l'étage suivant, puis le dernier étage (réduits les 22 et 24 décembre : 6 sur 6, puis 6 colonnes sur 5 lignes) : des parties de robots jusqu'à y arriver
             {
                 bool second = false, final = false;
                 for (int seed = 31; seed < 43 && !(second && final); seed++)
@@ -3613,10 +3613,10 @@ namespace Deck.UI
                         Check(Screen.DebugGridFloorScenes >= scenes + 1 || Screen.DebugPassageFilms > films, "en arrivant au deuxième étage, sa pancarte passe devant, ou le film du passage (« " + Screen.DebugGridFloorLine + " », film « " + Screen.DebugPassageFilm + " »)");
                         if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_2_pancarte.png", false);
                         Check(Screen.DebugGridFloorNow == 2 && View(me).flow.grid.strokes.Count == 0, "l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : " + Screen.DebugGridFloorNow + ")");
-                        // le plateau qui n'est plus carré : 6 colonnes, 7 lignes, et la case de la table est bien sous le point que donne le plateau
+                        // le plateau du 2e étage : 6 sur 6 depuis le 24 décembre, il remplit sa page
                         {
                             var g2 = View(me).flow.grid; int r2 = CombatScreen.GridRows(g2);
-                            Check(g2.n == 6 && r2 == 7 && Screen.DebugGridCases == 42, "le deuxième étage a une colonne de moins : carte de " + g2.n + " x " + r2 + ", " + Screen.DebugGridCases + " cases dessinées");
+                            Check(g2.n == 6 && r2 == 6 && Screen.DebugGridCases == 36, "le deuxième étage est plus petit que le premier : carte de " + g2.n + " x " + r2 + ", " + Screen.DebugGridCases + " cases dessinées");
                             Vector2 left = Screen.DebugGridPoint(0f, 0f), right = Screen.DebugGridPoint(g2.n, r2);
                             Check(Mathf.Abs((left.x + right.x) * 0.5f - (80f + CombatScreen.DebugGridSide * 0.5f)) < 1f, "le plateau du deuxième étage est centré dans sa page (de x " + left.x.ToString("0") + " à x " + right.x.ToString("0") + ")");
                         }

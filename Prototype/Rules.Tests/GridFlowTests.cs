@@ -491,7 +491,7 @@ namespace Deck.Rules.Tests
                 var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;
                 Play(g, seed, null, x =>
                 {
-                    if (x.Grid.Floor != lastFloor) { lastFloor = x.Grid.Floor; GridV v = x.ViewFor(0).grid; names.Add(v.floorName); Assert.Equal((new[] { 7, 6, 6 }[lastFloor], new[] { 7, 7, 5 }[lastFloor]), (v.n, v.rows)); Assert.Equal(v.n * v.rows, v.cases.Count); }
+                    if (x.Grid.Floor != lastFloor) { lastFloor = x.Grid.Floor; GridV v = x.ViewFor(0).grid; names.Add(v.floorName); Assert.Equal((new[] { 7, 6, 6 }[lastFloor], new[] { 7, 6, 5 }[lastFloor]), (v.n, v.rows)); Assert.Equal(v.n * v.rows, v.cases.Count); }
                     if (x.Phase == FlowPhase.Combat && !x.Final && x.Combat != null && x.Combat.Encounter != null && x.Combat.Encounter.Boss && x.Grid.Pos.Kind == CaseKind.Porte) bossDoor = true;
                 });
                 Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom

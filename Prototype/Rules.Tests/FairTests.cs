@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Deck.Rules;
 using Deck.Rules.Arcana;
@@ -48,8 +49,12 @@ namespace Deck.Rules.Tests
                     Assert.True((f.X == 0 || f.X == kf.N - 1) && (f.Y == 0 || f.Y == kf.H - 1));
                     Assert.True(f.Seen);
                     Assert.NotEqual(CaseKind.Porte, f.Kind);
-                    // loin : cinq ou six pas du départ sur une carte de 6 sur 7 (le départ est l'une des deux cases du milieu)
-                    Assert.InRange(GrandMap.Dist(f, m.Pos), 5, 6);
+                    // loin : quatre à six pas du départ sur une carte de 6 sur 6 (le départ est l'une des quatre cases du milieu)
+                    Assert.InRange(GrandMap.Dist(f, m.Pos), 4, 6);
+                    // et on peut y aller sans passer par la Porte, qui fait quitter l'étage
+                    var seen = new HashSet<MapCase> { m.Pos }; var todo = new Queue<MapCase>(seen);
+                    while (todo.Count > 0) foreach (MapCase c in m.Neighbors(todo.Dequeue())) if (c.Kind != CaseKind.Porte && seen.Add(c)) todo.Enqueue(c);
+                    Assert.Contains(f, seen);
                     Assert.Equal(CaseKind.Foire, m.Shown(f, false));
                 }
             }
