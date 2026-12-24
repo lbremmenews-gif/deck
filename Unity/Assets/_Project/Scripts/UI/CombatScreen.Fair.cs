@@ -180,15 +180,15 @@ namespace Deck.UI
             DebugRingLine = "";
             if (g.ringHolder < 0 || (g.ringUsed && g.ringLeft <= 0)) return;
             bool mine = g.ringHolder == me, lit = g.ringLeft > 0;
-            // à gauche du panneau SUD (x 1320 à 1510, y 590 à 650), qui occupe le milieu de la bande sous la boussole (PC, 19 décembre)
-            Image ic = ToyPiece(_phase, "foire_anneau_diable", GridRx, 606f, 44f, 48f, 0.5f, 0f);
+            // à gauche du panneau SUD (x 1315 à 1515, y 565 à 627), qui occupe le milieu de la bande sous la boussole (PC, 19 décembre)
+            Image ic = ToyPiece(_phase, "foire_anneau_diable", GridRx + 18f, 578f, 44f, 48f, 0.5f, 0f);
             if (ic != null && lit) { RectTransform irt = ic.rectTransform; _mapAnim.Add((now, st) => { if (irt != null) irt.localEulerAngles = new Vector3(0, 0, 9f * Mathf.Sin(st * 3f)); }); }
             string line = lit ? (mine ? "Ton anneau commande : clique une direction, la table part. Encore " + g.ringLeft + "." : SeatName(g.ringHolder) + " porte l'anneau du Diable : il choisit seul. Encore " + g.ringLeft + ".")
                 : mine ? "L'anneau du Diable : " + g.ringMoves + " routes sans vote." : SeatName(g.ringHolder) + " porte l'anneau du Diable, éteint.";
             DebugRingLine = line;
-            TextMeshProUGUI t = Txt(_phase, line, 18, lit ? UiKit.Red : UiKit.Ink, lit, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI t = Txt(_phase, line, 18, lit ? WsGold : UiKit.Cream, lit, TextAlignmentOptions.MidlineLeft);
             t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
-            PlaceTL(t.rectTransform, GridRx + 52f, 604f, 300f, 52f);
+            PlaceTL(t.rectTransform, GridRx + 72f, 576f, 280f, 52f);
             if (g.canRing)
             {
                 Button b = KitButton(_phase, "bouton_rouge", "ALLUMER L'ANNEAU", 1740f, 726f, 270f, 48f, 19f, UiKit.Cream, () => { Sfx.Play("foire_anneau", 1f); PlayFlow(FK.Ring); });
