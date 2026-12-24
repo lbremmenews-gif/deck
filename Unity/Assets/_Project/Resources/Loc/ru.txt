@@ -6516,6 +6516,8 @@ Elle est améliorée.	Она улучшена.
 CAMÉRA {0} : {1}	КАМЕРА {0}: {1}
 IMAGE {0} SUR {1}	КАДР {0} ИЗ {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	Внутри {0}: всех вас им было не остановить.
+{0} cartes améliorées	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
+Elle voulait juste parler à quelqu'un.	Ему просто хотелось с кем-то поговорить.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

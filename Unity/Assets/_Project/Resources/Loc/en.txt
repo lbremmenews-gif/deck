@@ -7697,6 +7697,8 @@ Elle est améliorée.	It is upgraded.
 CAMÉRA {0} : {1}	CAMERA {0}: {1}
 IMAGE {0} SUR {1}	PICTURE {0} OF {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} got in: they couldn't stop all of you.
+{0} cartes améliorées	{0} upgraded cards
+Elle voulait juste parler à quelqu'un.	It only wanted someone to talk to.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

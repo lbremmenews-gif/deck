@@ -144,17 +144,19 @@ namespace Deck.Rules.Flow
             string id = LiveId;
             LiveNow = null; LiveId = ""; _liveReady = new bool[0];
             LivePlayed.Add(new KeyValuePair<string, int>(id, r.Level));
-            var lines = new List<string>(); var tiles = new List<TileV>();
+            var lines = new List<string>(); var tiles = new List<TileV>(); var changes = new List<DeckChangeV>();
             bool chest = false;
             if (id == "ouija") OuijaEnd(r, lines, tiles);
             else if (id == "statue") chest = StatueEnd(r, lines, tiles);
-            else if (id == "cassette") CassetteEnd(r, lines, tiles);
+            else if (id == "cassette") CassetteEnd(r, lines, tiles, changes);
             else if (id == "mandela") MandelaEnd(r, lines, tiles);
             else if (id == "zone51") chest = ZoneEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
             Tiles(tiles.ToArray());
+            // les cartes améliorées se lisent ensuite, dans leur propre message (ArcanaGame.Changes.cs)
+            if (changes.Count > 0) ChangesNotice(LiveTitle(id), "Voici les cartes améliorées.", changes);
             if (chest) { _treasureChest = true; if (StartTreasure()) return true; }
             GridOrMapResume();
             return true;
@@ -259,20 +261,15 @@ namespace Deck.Rules.Flow
             if (full < N) tiles.Add(PictureTile("manchot_fiole", "En prime", "Une fiole chacun", full > 0 ? "Sauf ceux qui ont les poches pleines." : where));
         }
 
-        private void CassetteEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        private void CassetteEnd(LiveResult r, List<string> lines, List<TileV> tiles, List<DeckChangeV> changes)
         {
             string good = r.N + (r.N > 1 ? " bonnes réponses" : " bonne réponse");
             if (r.Level == 2)
             {
                 lines.Add("La voix raccroche, un peu vexée. Chacun améliore " + LiveK.CassetteUpgrades + " cartes.");
                 tiles.Add(PictureTile("mini_cassette_bande", "La cassette", good, "La voix raccroche, un peu vexée."));
-                for (int i = 0; i < N; i++)
-                {
-                    var changes = new List<DeckChangeV>(); UpgradeSome(i, LiveK.CassetteUpgrades, changes);
-                    foreach (DeckChangeV c in changes) lines.Add(ChangeLine(c));
-                    if (changes.Count == 0) continue;
-                    tiles.Add(new TileV { kind = "carte", id = changes[0].card.id, player = i, tag = NameOf(i), big = changes[0].card.name, text = changes.Count > 1 ? "Améliorée, avec une autre carte." : "Elle est améliorée." });
-                }
+                for (int i = 0; i < N; i++) UpgradeSome(i, LiveK.CassetteUpgrades, changes);
+                tiles.Add(PictureTile("mini_cassette_telephone", "Pour chacun", LiveK.CassetteUpgrades + " cartes améliorées", "Elle voulait juste parler à quelqu'un."));
                 return;
             }
             if (r.Level == 1)

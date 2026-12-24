@@ -73,7 +73,13 @@ namespace Deck.Rules.Tests
                 if (level == 2 && id == "ouija") Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count));
                 if (level == 2 && id == "statue") Assert.Equal(FlowPhase.Event, g.Phase);   // le coffre de reliques
                 if (level == 2 && (id == "garde" || id == "mandela")) Assert.All(g.Run.Party, l => Assert.Equal(150, l.Gold));
-                if (level == 2 && id == "cassette") Assert.All(g.Run.Party, l => Assert.True(l.Deck.Count(c => c.Up) >= 2));
+                if (level == 2 && id == "cassette")
+                {
+                    Assert.All(g.Run.Party, l => Assert.True(l.Deck.Count(c => c.Up) >= 2));
+                    // « il faut que ça montre absolument les cartes qui ont été améliorées » : les huit, dans leur propre message
+                    NoticeV up = g.ViewFor(0).upgrades.Single(x => x.title == note.title);
+                    Assert.Equal(new[] { 0, 0, 1, 1, 2, 2, 3, 3 }, up.changes.Select(c => c.player)); Assert.All(up.changes, c => Assert.NotEqual("", c.card.upGain));
+                }
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }

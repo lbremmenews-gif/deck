@@ -6494,6 +6494,8 @@ Elle est améliorée.	Está mejorada.
 CAMÉRA {0} : {1}	CÁMARA {0}: {1}
 IMAGE {0} SUR {1}	IMAGEN {0} DE {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} han entrado: no podían pararos a todos.
+{0} cartes améliorées	{0} cartas mejoradas
+Elle voulait juste parler à quelqu'un.	Solo quería hablar con alguien.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

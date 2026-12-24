@@ -6491,6 +6491,8 @@ Elle est améliorée.	È migliorata.
 CAMÉRA {0} : {1}	TELECAMERA {0}: {1}
 IMAGE {0} SUR {1}	IMMAGINE {0} DI {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sono entrati: non potevano fermarvi tutti.
+{0} cartes améliorées	{0} carte migliorate
+Elle voulait juste parler à quelqu'un.	Voleva solo parlare con qualcuno.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

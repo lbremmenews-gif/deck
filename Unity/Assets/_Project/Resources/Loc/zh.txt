@@ -6483,6 +6483,8 @@ Elle est améliorée.	它升级了。
 CAMÉRA {0} : {1}	摄像头{0}：{1}
 IMAGE {0} SUR {1}	第{0}幅，共{1}幅
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0}个人进去了：他们拦不住你们所有人。
+{0} cartes améliorées	升级{0}张牌
+Elle voulait juste parler à quelqu'un.	它只是想找人说说话。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

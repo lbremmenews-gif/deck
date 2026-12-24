@@ -6535,6 +6535,8 @@ Elle est améliorée.	Sie ist verbessert.
 CAMÉRA {0} : {1}	KAMERA {0}: {1}
 IMAGE {0} SUR {1}	BILD {0} VON {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sind drin: Sie konnten euch nicht alle aufhalten.
+{0} cartes améliorées	{0} verbesserte Karten
+Elle voulait juste parler à quelqu'un.	Sie wollte nur mit jemandem reden.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.
