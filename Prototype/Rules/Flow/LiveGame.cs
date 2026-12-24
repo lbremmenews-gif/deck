@@ -44,10 +44,14 @@ namespace Deck.Rules.Flow
         public float t;                  // le temps écoulé depuis le « partez » (négatif pendant le décompte)
         public float left;               // ce qui reste
         public bool over;
+        public int level;                // à la fin : 2 réussi, 1 à moitié, 0 raté
         public List<LiveBarkV> barks = new List<LiveBarkV>();
         public OuijaV ouija = new OuijaV();
         public StatueV statue = new StatueV();
         public GardeV garde = new GardeV();
+        public CassetteV cassette = new CassetteV();
+        public MandelaV mandela = new MandelaV();
+        public ZoneV zone = new ZoneV();
     }
 
     /// Le résultat : c'est tout ce que la partie retient. level : 2 réussi, 1 à moitié, 0 raté ; n et m : deux nombres pour le compte rendu.
@@ -68,7 +72,7 @@ namespace Deck.Rules.Flow
     public abstract class LiveGame
     {
         public const float Countdown = 3f, StepMax = 1f / 30f, BarkSeconds = 3f;
-        public static readonly string[] Ids = { "ouija", "statue", "garde" };
+        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51" };
 
         public string Id = "";
         public int Serial, N, Possessed = -1;
@@ -89,7 +93,7 @@ namespace Deck.Rules.Flow
         /// seed : le même jeu repart pareil. possessed : le siège du possédé (-1 : personne).
         public static LiveGame Make(string id, int seats, int possessed, ulong seed, int serial = 1, IEnumerable<string> names = null)
         {
-            LiveGame g = id == "ouija" ? new LiveOuija() : id == "statue" ? new LiveStatue() : (LiveGame)new LiveGarde();
+            LiveGame g = id == "ouija" ? new LiveOuija() : id == "statue" ? new LiveStatue() : id == "cassette" ? new LiveCassette() : id == "mandela" ? new LiveMandela() : id == "zone51" ? new LiveZone() : (LiveGame)new LiveGarde();
             g.Id = id; g.N = Math.Max(1, seats); g.Possessed = possessed; g.Serial = serial;
             g.R = new Rng(seed * 6364136223846793005UL + 1442695040888963407UL);
             g.In = Enumerable.Range(0, g.N).Select(_ => new LiveInput()).ToArray();
@@ -136,7 +140,7 @@ namespace Deck.Rules.Flow
 
         public LiveV ViewFor(int seat)
         {
-            var v = new LiveV { id = Id, serial = Serial, tick = ++_tick, t = T, left = Math.Max(0f, Length - Math.Max(0f, T)), over = Over };
+            var v = new LiveV { id = Id, serial = Serial, tick = ++_tick, t = T, left = Math.Max(0f, Length - Math.Max(0f, T)), over = Over, level = Over ? Result.Level : 0 };
             foreach (LiveBarkV b in Barks) v.barks.Add(b);
             Fill(v, seat);
             return v;

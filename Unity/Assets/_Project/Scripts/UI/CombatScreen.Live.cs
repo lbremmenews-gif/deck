@@ -67,11 +67,19 @@ namespace Deck.UI
             PlaceTL(world, 0, 0, StageW, StageH);
             FairBox(world, -40, -40, StageW + 80, StageH + 80, LiveNight);
             SceneBack(world, "mini_" + a.id);
-            if (a.stage == 0) { LiveBrief(a, world); LiveSeats(f, a); return; }
+            if (a.stage == 0) { LiveBrief(a, world, f); LiveSeats(f, a); return; }
             _mapAnim.Add((now, st) => LiveTick(now, world));
             RectTransform top = UiKit.Rect("Par-dessus", _phase);
             PlaceTL(top, 0, 0, StageW, StageH);
-            if (a.id == "ouija") OuijaBuild(world, top, f); else if (a.id == "statue") StatueBuild(world, top); else GardeBuild(world, top, f);
+            switch (a.id)
+            {
+                case "ouija": OuijaBuild(world, top, f); break;
+                case "statue": StatueBuild(world, top); break;
+                case "cassette": CassetteBuild(world, top, f); break;
+                case "mandela": MandelaBuild(world, top, f); break;
+                case "zone51": ZoneBuild(world, top, f); break;
+                default: GardeBuild(world, top, f); break;
+            }
             LivePopBuild(top);
             LiveSeats(f, a);
             LiveCountBuild(a);
@@ -80,10 +88,23 @@ namespace Deck.UI
         // ------------------------------------------------------------------ la consigne
 
         /// <summary>Le lieu en pleine lumière à gauche, la consigne sur un papier à droite : ce qu'il faut faire, ce que fait la souris, ce qu'on gagne.</summary>
-        private void LiveBrief(F.LiveInfoV a, RectTransform world)
+        private void LiveBrief(F.LiveInfoV a, RectTransform world, F.FlowView f)
         {
             if (a.id == "ouija") { OuijaCandles(world, null); ToyPiece(world, "mini_ouija_goutte", 640, 720, 187, 216); }
             else if (a.id == "statue") for (int s = 0; s < 2; s++) LiveAngel(ToyPiece(world, "mini_statue_0", 0, 0, 760, 960, 0.5f, 1f), s, 60f);
+            else if (a.id == "cassette")
+            {
+                RectTransform screen = LiveMask(world, "Écran de la télévision", 510, 100, 900, 556);
+                CassetteShot(UiKit.Rect("Image", screen), 5, 1, 0); ToyPiece(screen, "mini_garde_lignes", 0, 0, 900, 556);
+                foreach (float cx in CassetteX) ToyPiece(world, "mini_cassette_bande", cx - 116, 810, 232, 148);
+            }
+            else if (a.id == "mandela") MandelaThings(world);
+            else if (a.id == "zone51")
+            {
+                List<F.SeatV> seats = f.seats.OrderBy(s => s.player).ToList(); int skip = Mathf.Max(0, 4 - seats.Count) / 2;
+                ZoneLamp(world, false);
+                for (int i = 0; i < seats.Count; i++) { int lane = Mathf.Min(3, i + skip), k = i; ZoneRunner z = ZoneMake(world, seats[i], lane); _mapAnim.Add((now, st) => ZonePose(z, k % 2 == 0 ? 1 : 0, 8f + 17f * k, lane, 0, now)); }
+            }
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             bool told = !string.IsNullOrEmpty(a.whisper);
@@ -256,19 +277,15 @@ namespace Deck.UI
                 }
                 else if (word)
                 {
-                    big.transform.localScale = Vector3.one; LivePut(band, 960f, 830f);   // en bas : la dernière image reste visible
+                    big.transform.localScale = Vector3.one; LivePut(band, 960f, a.id == "zone51" ? 190f : 830f);   // en bas, la dernière image reste visible ; à Zone 51, dans le ciel : on voit qui est au hangar
                     LiveEndWords(_lv, out string b, out string s); big.text = b; small.text = s;
                 }
                 else if (_liveCount > 0) { _liveCount = 0; Sfx.Play("foire_partez", 0.8f); }
             });
         }
 
-        private static int LiveLevel(F.LiveV v)
-        {
-            if (v.id == "ouija") return v.ouija.done >= v.ouija.slots.Length ? 2 : v.ouija.done * 3 >= v.ouija.slots.Length * 2 ? 1 : 0;
-            if (v.id == "statue") { float d = Mathf.Min(v.statue.dist0, v.statue.dist1); return v.statue.touched >= 0 || d <= 0f ? 0 : d >= F.LiveStatue.FarLine ? 2 : 1; }
-            return v.garde.hits == 0 ? 2 : v.garde.hits == 1 ? 1 : 0;
-        }
+        /// <summary>2 réussi, 1 à moitié, 0 raté : l'hôte l'a dit avec sa dernière image.</summary>
+        private static int LiveLevel(F.LiveV v) => v.level;
 
         private static void LiveEndWords(F.LiveV v, out string big, out string small)
         {
@@ -283,6 +300,21 @@ namespace Deck.UI
                 big = l == 0 ? "ELLE VOUS A TOUCHÉS" : "VOUS AVEZ TENU";
                 small = l == 0 ? "Personne ne regardait à " + (v.statue.touched == 1 ? "droite." : "gauche.") : l == 2 ? "Elles n'ont presque pas bougé." : "Elles étaient tout près.";
             }
+            else if (v.id == "cassette")
+            {
+                big = l == 2 ? "ELLE RACCROCHE" : l == 1 ? "ELLE HÉSITE" : "« SEPT JOURS »";
+                small = l == 2 ? "La voix n'a plus rien à demander." : l == 1 ? "La voix hésite, puis raccroche." : "La voix a votre numéro, maintenant.";
+            }
+            else if (v.id == "mandela")
+            {
+                big = l == 2 ? "VOUS N'ÊTES PAS FOUS" : l == 1 ? "PRESQUE SÛRS" : "ET SI C'ÉTAIT VOUS ?";
+                small = l == 2 ? "Le salon a bien changé, trois fois." : l == 1 ? "Un salon vous a échappé." : "Le salon dit qu'il n'a jamais changé.";
+            }
+            else if (v.id == "zone51")
+            {
+                big = v.zone.home >= v.zone.at.Count ? "TOUS AU HANGAR" : v.zone.home == 0 ? "PERSONNE AU HANGAR" : v.zone.home + " AU HANGAR";
+                small = l == 2 ? "Ils ne pouvaient pas tous vous arrêter." : l == 1 ? "Les autres sont restés des cactus." : "Finalement, ils pouvaient tous vous arrêter.";
+            }
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
@@ -295,6 +327,7 @@ namespace Deck.UI
             int l = LiveLevel(v);
             if (v.id == "statue" && l == 0) { _liveScareAt = Now; LiveShake(34f); Sfx.Play("mini_cri_pierre", 1f); }
             else if (v.id == "ouija" && l == 0) { LiveShake(16f); Sfx.Play("mini_souffle", 1f); }
+            else if (v.id == "cassette") Sfx.Play("mini_decroche", 1f, 0.8f);
             Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, 0.9f);
         }
     }

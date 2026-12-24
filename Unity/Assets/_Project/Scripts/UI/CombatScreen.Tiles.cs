@@ -21,7 +21,8 @@ namespace Deck.UI
         public float DebugTileText;
 
         /// <summary>Le lieu derrière les vignettes, assombri. Sans lieu : la nuit et une lueur.</summary>
-        private static readonly Dictionary<string, string> TileDecors = new Dictionary<string, string> { { "La Fête foraine", "foire_allee" }, { "La Planche Ouija", "mini_ouija" }, { "La Statue", "mini_statue" }, { "La Garde de Nuit", "mini_garde" } };
+        private static readonly Dictionary<string, string> TileDecors = new Dictionary<string, string> { { "La Fête foraine", "foire_allee" }, { "La Planche Ouija", "mini_ouija" }, { "La Statue", "mini_statue" }, { "La Garde de Nuit", "mini_garde" },
+            { "La Cassette Maudite", "mini_cassette" }, { "L'Effet Mandela", "mini_mandela" }, { "Zone 51", "mini_zone51" } };
 
         /// <summary>Tests : montre cet avis tout de suite, par-dessus l'écran du moment.</summary>
         public void DebugShowNotice(F.NoticeV n)

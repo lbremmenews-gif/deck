@@ -19,8 +19,11 @@ joueurs au moins (`LiveRules`, `Rules/Flow/ArcanaGame.Live.cs`). Le tirage est �
 | `ouija` La Planche Ouija | un mot de six lettres ; chacun en connaît une partie ; la goutte suit la moyenne des souris ; clic = souffler une lettre | les 6 lettres : une carte rare chacun | 4 ou 5 lettres : 25 pièces | -6 PV |
 | `statue` La Statue | deux anges avancent quand personne ne les regarde ; clic tenu = yeux ouverts, la souris choisit le couloir, clic droit = prévenir | elles sont restées loin : un coffre de reliques | elles étaient près : 30 pièces | touchés : -8 PV |
 | `garde` La Garde de Nuit | une caméra chacun, deux portes pour tous, trois mascottes ; clic = porte ou flash, clic droit = crier | aucune intrusion : 50 pièces et une fiole | une : 25 pièces, -4 PV | -4 PV par intrusion |
+| `cassette` La Cassette Maudite | une bande de cinq images, puis cinq questions au téléphone ; à chaque image, l'un n'a que de la neige et un autre voit un détail faux ; clic = la réponse que je montre, la plus montrée compte | 4 bonnes réponses : 2 cartes améliorées chacun | 3 : 25 pièces | -7 PV |
+| `mandela` L'Effet Mandela | un salon à retenir, le noir, un seul objet a changé, trois fois de suite ; dès le deuxième salon, un joueur reçoit un faux souvenir sans le savoir ; clic = l'objet que je montre | 3 sur 3 : 50 pièces et une fiole | 2 : 25 pièces | -6 PV |
+| `zone51` Zone 51 | courir jusqu'au hangar ; clic tenu = courir, lâché = se cacher derrière un cactus en carton ; la lumière fait reculer qui court ; un seul a les jumelles et voit le garde bouger, elles tournent ; clic droit = crier | tous sauf un au hangar : 10 pièces par personne arrivée et un coffre | la moitié : les pièces | -5 PV |
 
-Avec un possédé, des robots réussissent entre 32 et 57 % du temps à quatre ; sans possédé, 88 à 100 % (`Sim minijeux 500`).
+Avec un possédé, des robots réussissent entre un quart et deux tiers du temps à quatre ; sans possédé, 87 à 100 % (`Sim minijeux 500`).
 
 ## Comment ça marche
 
@@ -28,14 +31,15 @@ Avec un possédé, des robots réussissent entre 32 et 57 % du temps à quatre ;
   joueur n'a pas le droit de savoir ne part jamais vers son écran.
 - `ArcanaGame.Live.cs` : la consigne (tout le monde dit PRÊT), le tirage, les récompenses. Seul le résultat (« niveau,n,m ») entre dans la partie et la sauvegarde.
 - `Authority/ArcanaAuthority.cs` (`LiveTick`), `UI/LocalGameController.cs` (partie seule), `Net/NetTable.cs` (en ligne : 15 images par seconde, 20 mains par seconde).
-- Écrans : `UI/CombatScreen.Live.cs` (commun), `UI/CombatScreen.LiveGames.cs` (un `…Build` par jeu). Le fil entre les deux : `UI/LiveLink.cs`.
-- Dessins : `Docs/maquette-vfx/minijeux.js`, export `node minijeuxkit.js <Resources/Decors> <Resources/Ui>`. Bruits : `Audio/outils/bruitages_minijeux.py`.
+- Règles : `Rules/Flow/LiveGame.cs` (moteur, lot 1), `Rules/Flow/LiveGame2.cs` (lot 2).
+- Écrans : `UI/CombatScreen.Live.cs` (commun), `UI/CombatScreen.LiveGames.cs` et `.LiveGames2.cs` (un `…Build` par jeu). Le fil entre les deux : `UI/LiveLink.cs`.
+- Dessins : `Docs/maquette-vfx/minijeux.js` et `minijeux2.js`, export `node minijeuxkit.js <Resources/Decors> <Resources/Ui>` (`ONLY=zone51` : les images dont le nom contient ce mot). Bruits : `Audio/outils/bruitages_minijeux.py`.
 - Aperçu en film sans Unity : `Sim minijeux trace ouija 3 2 > t.json` puis `node minijeuxfilm.js t.json 0 film.mp4`.
 
 ## Essayer
 
-- `Melchisedec.exe -minijeu ouija` (ou `statue`, `garde`) ouvre le mini-jeu tout de suite.
-- Lot `MJ` de l'essai au clic (`-deck-click-lots MJ`, environ trois minutes) ; captures dans `ArtDirection/mini-jeux/`.
+- `Melchisedec.exe -minijeu ouija` (ou `statue`, `garde`, `cassette`, `mandela`, `zone51`) ouvre le mini-jeu tout de suite.
+- Lot `MJ` de l'essai au clic (`-deck-click-lots MJ`, environ une minute par jeu) ; captures dans `ArtDirection/mini-jeux/`.
 
 ## Ajouter un jeu
 
