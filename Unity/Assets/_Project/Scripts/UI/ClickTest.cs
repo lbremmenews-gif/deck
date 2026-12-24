@@ -270,10 +270,11 @@ namespace Deck.UI
             yield return Move(new Vector2(1100f, 140f));
             yield return Shot("../interface-v2/unity_carte_traces.png");
             MusicHeard("la carte de l'étage");
+            robots = View(other).flow.map.strokes.Count(s => s.player != me);   // un robot peut tracer entre-temps : on recompte juste avant d'effacer
             yield return Click(new Vector2(1300f, 900f), true);
             yield return new WaitForSecondsRealtime(0.3f);
             Check(!View(other).flow.map.strokes.Any(s => s.player == me), "clic droit : mes traits sont effacés");
-            Check(View(other).flow.map.strokes.Count(s => s.player != me) == robots, "clic droit : les traits des autres restent");
+            Check(View(other).flow.map.strokes.Count(s => s.player != me) >= robots, "clic droit : les traits des autres restent");
             Deck.Rules.Flow.NodeV target = View(me).flow.map.nodes.FirstOrDefault(n => n.state == 3);
             if (target != null)
             {
