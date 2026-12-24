@@ -1980,7 +1980,11 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>La carte par-dessus l'écran en cours (C, ou l'icône de la carte) : le plateau seul, pour regarder.</summary>
+        // la carte en grand (C) : le nom de l'étage à gauche, le plateau au milieu, les étages dessous (Docs/maquette-vfx/cartegrande.js lit ces mesures)
+        private const float CgSide = 812f, CgX = 554f, CgY = 108f, CgTextX = 277f, CgTextW = 470f, CgFloorY = 466f, CgNameY = 546f, CgRightX = 1643f, CgMotifY = 460f, CgMotif = 300f, CgHintY = 680f;
+
+        /// <summary>La carte par-dessus l'écran en cours (C, ou l'icône de la carte) : le plateau seul, pour regarder. Depuis le 24 décembre,
+        /// sur un fond plein à la couleur de l'étage (comme son affiche, GridStep.cs), et non plus dans une boîte crème par-dessus l'écran voilé.</summary>
         private void ShowGridOverlay()
         {
             F.FlowView f = Flow;
@@ -1989,29 +1993,48 @@ namespace Deck.UI
             _popupOpen = true;
             RectTransform root = UiKit.Rect(MapOverlayName, _popup);
             UiKit.Stretch(root);
-            Image veil = GridBox(root, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
-            PlaceTL(veil.rectTransform, -200f, 66f, StageW + 400f, StageH + 400f);
+            F.GridV g = f.grid;
+            bool floors = g.floors > 1;
+            Color ground = Color.Lerp(UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), UiKit.Ink, 0.34f);
+            Image veil = GridBox(root, ground, "Fond de l'étage");
+            PlaceTL(veil.rectTransform, -400f, 62f, StageW + 800f, StageH + 400f); // la barre du haut reste visible
             veil.raycastTarget = true;
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
-            const float side = 750f, y0 = 150f; // 750 : la feuille crème du plateau (14 de marge), puis les étages, finissent au-dessus de la ligne du lecteur
-            F.GridV g = f.grid;
-            bool floors = g.floors > 1;
-            float cell = side / GridSpan(g), x0 = (StageW - side) * 0.5f;
-            Image paper = GridBox(root, UiKit.Hex(0xe6dfcc), "Feuille");
-            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 64f);
-            UiKit.InkOutline(paper.gameObject, 4f);
-            string head = floors ? Caps(g.floorName) + "  ·  ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LE PARADIS  ·  PAS " + g.steps;
-            TextMeshProUGUI title = Txt(root, head, 26, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-            title.enableAutoSizing = true; title.fontSizeMin = 14; title.fontSizeMax = 26;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(title.rectTransform, x0, 94f, side - 236f, 40f); // s'arrête avant « C ou Échap pour refermer »
-            GridBoard(root, _v, f, x0, y0, cell, false);
-            if (floors) GridFloors(root, g, x0, y0 + side + 26f, side);
-            else GridLegend(root, x0, y0 + side + 38f, side);
-            TextMeshProUGUI hint = Txt(root, "C ou Échap pour refermer", 15, CountGrey, false, TextAlignmentOptions.MidlineRight);
-            Place(hint.rectTransform, x0 + side - 110f, 114f, 220f, 26f); // dans la feuille, en haut à droite : ni sur le plateau de gauche ni sur sa légende
+            RectTransform frame = UiKit.Rect("Rayons, sous la barre", root);
+            PlaceTL(frame, -400f, 62f, StageW + 800f, StageH);
+            frame.gameObject.AddComponent<RectMask2D>();
+            Image rays = Img(frame, "notes_rayons", "Rayons"); rays.raycastTarget = false;
+            if (rays.sprite == null) rays.enabled = false;
+            rays.color = UiKit.Glow(ground, NsRays);
+            Local(rays.rectTransform, 0f, CgY + CgSide * 0.5f - 62f - StageH * 0.5f, NsRaysSize, NsRaysSize);
+
+            float cell = CgSide / GridSpan(g);
+            GridOverlayText(root, floors ? "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LA CARTE", 26, true, CgTextX, CgFloorY, CgTextW, 40f);
+            string place = floors ? g.floorName : "Le Paradis";
+            TextMeshProUGUI name = GridOverlayText(root, Caps(place), 66, true, CgTextX, CgNameY, CgTextW, 86f);
+            Gothic(name, place);
+            Sprite motif = floors && g.theme >= 1 && g.theme <= 6 && _art != null ? _art.Ui("motif_etage_" + g.theme) : null;
+            if (motif != null)
+            {
+                Image m = Img(root, "motif_etage_" + g.theme, "Motif de l'étage"); m.raycastTarget = false; m.preserveAspect = true;
+                m.color = UiKit.Glow(ground, 0.45f);
+                Place(m.rectTransform, CgRightX, CgMotifY, CgMotif, CgMotif);
+            }
+            GridBoard(root, _v, f, CgX, CgY, cell, false);
+            if (floors) GridFloors(root, g, CgX, CgY + CgSide + 30f, CgSide);
+            else GridLegend(root, CgX, CgY + CgSide + 44f, CgSide);
+            GridOverlayText(root, "C ou Échap pour refermer", 22, false, CgRightX, CgHintY, 400f, 36f);
+        }
+
+        private TextMeshProUGUI GridOverlayText(Transform parent, string s, float size, bool bold, float cx, float cy, float w, float h)
+        {
+            TextMeshProUGUI t = Txt(parent, s, size, UiKit.Cream, bold, TextAlignmentOptions.Center, bold ? 4 : 0);
+            Place(t.rectTransform, cx, cy, w, h);
+            t.enableAutoSizing = true; t.fontSizeMin = Mathf.Min(size, 14f); t.fontSizeMax = size;
+            t.textWrappingMode = TextWrappingModes.NoWrap; t.raycastTarget = false;
+            return t;
         }
     }
 }
