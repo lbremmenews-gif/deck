@@ -154,7 +154,9 @@ namespace Deck.UI
             TextMeshProUGUI left = FairTxt(_phase, "", 60, 1020, 460, 48, 32, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
             TextMeshProUGUI right = FairTxt(_phase, "", 1400, 1020, 460, 48, 32, UiKit.Cream, true, TextAlignmentOptions.MidlineRight);
             TextMeshProUGUI count = FairTxt(_phase, "", 660, 380, 600, 220, 190, UiKit.Cream);
+            Image ruleBox = FairBox(_phase, 340, 632, 1240, 66, new Color(0.07f, 0.04f, 0.08f, 0.86f), "Bande de la consigne"); ruleBox.raycastTarget = false;   // elle s'écrivait sur les paupières du tir (24 décembre)
             TextMeshProUGUI rule = FairTxt(_phase, _fairGame < a.rules.Length ? a.rules[_fairGame] : "", 360, 620, 1200, 90, 30, UiKit.Cream, false);
+            float ruleH = Mathf.Min(120f, rule.GetPreferredValues(rule.text, 1200f, 0f).y + 26f); PlaceTL(ruleBox.rectTransform, 340, 665f - ruleH * 0.5f, 1240, ruleH);
             float t0 = _fairT0; int game = _fairKind; string id = _fairId; int last = -1;
             _mapAnim.Add((now, st) =>
             {
@@ -167,7 +169,7 @@ namespace Deck.UI
                     count.rectTransform.localScale = Vector3.one * (0.8f + 0.4f * u);
                     if (n != last) { last = n; Sfx.Play("foire_tic", 0.7f, 1f + 0.12f * (3 - n)); }
                 }
-                else { if (count.text.Length > 0) { count.text = ""; Sfx.Play("foire_partez", 0.8f); } rule.alpha = Mathf.Clamp01(1f - t * 0.8f); }
+                else { if (count.text.Length > 0) { count.text = ""; Sfx.Play("foire_partez", 0.8f); } rule.alpha = Mathf.Clamp01(1f - t * 0.8f); ruleBox.color = new Color(0.07f, 0.04f, 0.08f, 0.86f * rule.alpha); }
                 left.text = game >= 0 ? FairHudLeft(game) : Fair2HudLeft(id); right.text = _fairSent ? "…" : game >= 0 ? FairHudRight(game, Mathf.Max(0f, t)) : Fair2HudRight(id, Mathf.Max(0f, t));
             });
         }
