@@ -3176,7 +3176,7 @@ namespace Deck.UI
             // 24 décembre : le son, le Lecteur et Salem tassaient ce carton. Ils sont dans RÉGLAGES, la même feuille qu'à l'accueil
             // (SettingsDesk.cs), avec l'affichage, la vitesse et les effets. Ici, il ne reste que des boutons, également espacés.
             bool local = _seats.LocalSeats, robots = local && DebugBar;
-            float step = robots ? 108f : local ? 134f : 100f, top = robots ? -186f : local ? -164f : -192f;
+            float step = robots ? 108f : local ? 134f : 112f, top = robots ? -186f : local ? -164f : -190f;
             Button rules = KitButton(panel, "bouton_creme", "RÈGLES", 0, 0, 220, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(0); }); // « Comment jouer » de la Collection
             Center(rules, -122f, top);
             Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 220, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
@@ -3200,21 +3200,21 @@ namespace Deck.UI
                 string code = _seats.TableCode ?? "";
                 string head = code.Length > 0 ? "Partie en ligne · code <color=#c2412b><b>" + code + "</b></color>" : "Partie en ligne.";
                 TextMeshProUGUI t = Txt(panel, head, 21, UiKit.Ink, false);
-                Local(t.rectTransform, 0, 30, 560, 60);
+                Local(t.rectTransform, 0, 38, 560, 40);
                 // Chez l'hôte : un ami ne répond plus ? Le robot joue pour lui, et il reprend la main dès qu'il rejoue.
                 int nh = Mathf.Min(_seats.HostNames.Count, 3);
                 if (nh > 0)
                 {
-                    t.text = head + "\nUn joueur ne répond plus ? Confie son siège au robot :";
-                    t.fontSize = 19;
-                    Local(t.rectTransform, 0, 26, 700, 64);
+                    TextMeshProUGUI lost = Txt(panel, "Un joueur ne répond plus ? Confie son siège au robot :", 19, UiKit.Ink, false);
+                    lost.fontStyle = FontStyles.Italic;
+                    Local(lost.rectTransform, 0, 92, 640, 34);
                     for (int k = 0; k < nh; k++)
                     {
                         int kk = k;
                         bool on = k < _seats.HostAuto.Count && _seats.HostAuto[k];
                         string who = _seats.HostNames[k].ToUpperInvariant();
-                        Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 224, 54, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
-                        Center(hb, (k - (nh - 1) * 0.5f) * 236f, 104f);
+                        Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 204, 58, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
+                        Center(hb, (k - (nh - 1) * 0.5f) * 214f, 146f);
                     }
                 }
                 if (code.Length > 0)
@@ -3227,12 +3227,12 @@ namespace Deck.UI
                         TextMeshProUGUI ct = cp != null ? cp.GetComponentInChildren<TextMeshProUGUI>() : null;
                         if (ct != null) ct.text = "COPIÉ";
                     });
-                    Center(cp, 250f, nh > 0 ? 11f : 30f);
+                    Center(cp, 250f, 38f);
                 }
             }
             // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
             bool leave = !_seats.LocalSeats && _seats.Leave != null;
-            float quitY = robots ? top + step * 4f : local ? top + step * 3f : _seats.HostNames.Count > 0 ? 226f : 150f;
+            float quitY = robots ? top + step * 4f : local ? top + step * 3f : _seats.HostNames.Count > 0 ? 256f : 160f;
             Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 464, 76, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
             Center(q, leave ? 165f : 0f, quitY);
             ConfirmTwice(q, "SÛR ? CLIQUE ENCORE", () => Application.Quit());
