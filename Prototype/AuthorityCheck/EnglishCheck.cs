@@ -11,8 +11,8 @@ using Deck.Rules.Flow;
 
 namespace Deck.AuthorityCheck
 {
-    /// « anglais N [manquants.txt] [première graine] [paires.txt] » : N parties de robots, et tout texte qu'un écran recevrait est cherché dans la table anglaise.
-    /// Écrit ceux qui n'ont pas de traduction (un par ligne, avec le champ d'où il vient) ; à compléter dans Resources/Loc/en.txt.
+    /// « anglais N [manquants.txt] [première graine] [paires.txt] » ou « langue es N … » (es, it, de, ru, zh) : N parties de robots, et tout texte qu'un écran recevrait est cherché dans la table de la langue.
+    /// Écrit ceux qui n'ont pas de traduction (un par ligne, avec le champ d'où il vient) ; à compléter dans Resources/Loc.
     public static class EnglishCheck
     {
         /// Champs qui portent un identifiant, jamais un texte à lire.
@@ -21,10 +21,10 @@ namespace Deck.AuthorityCheck
         private static readonly Dictionary<string, string> Seen = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<Type, FieldInfo[]> Fields = new Dictionary<Type, FieldInfo[]>();
 
-        public static int Go(int games, string output, int from = 0, string pairs = null)
+        public static int Go(int games, string output, int from = 0, string pairs = null, string lang = Loc.English)
         {
-            string table = Path.Combine(AppContext.BaseDirectory, "../../../../../Unity/Assets/_Project/Resources/Loc/en.txt");
-            Loc.Load(File.ReadAllText(File.Exists(table) ? table : "Unity/Assets/_Project/Resources/Loc/en.txt"));
+            string file = "Unity/Assets/_Project/Resources/Loc/" + lang + ".txt", table = Path.Combine(AppContext.BaseDirectory, "../../../../../" + file);
+            Loc.Load(File.ReadAllText(File.Exists(table) ? table : file), lang);
             ArcanaAuthority.CouncilScreens = true;
             ArcanaAuthority.CluesEnabled = true;
             string[][] tables = { new[] { "bouffon", "guerrier", "pretre", "mage" }, new[] { "poisson", "chien", "pretre", "mage" }, new[] { "poisson", "guerrier", "bouffon", "chien" } };
@@ -61,7 +61,7 @@ namespace Deck.AuthorityCheck
             missing.Sort(StringComparer.Ordinal);
             if (output != null) File.WriteAllLines(output, missing);
             else foreach (string m in missing.Take(60)) Console.WriteLine(m);
-            Console.WriteLine(games + " parties, " + Seen.Count + " textes différents, " + missing.Count + " sans anglais.");
+            Console.WriteLine(games + " parties, " + Seen.Count + " textes différents, " + missing.Count + " sans traduction (" + lang + ").");
             return 0;
         }
 

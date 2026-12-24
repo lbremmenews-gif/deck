@@ -162,8 +162,9 @@ namespace Deck.Rules
             }
         }
 
-        /// <summary>Charge (ou complète) la table de traduction d'une langue étrangère ; une autre langue remplace la précédente.</summary>
-        public static void Load(string table, string lang = English)
+        /// <summary>Charge (ou complète) la table de traduction d'une langue étrangère ; une autre langue remplace la précédente.
+        /// « spare » : la table anglaise ; ses phrases entières servent quand la langue choisie n'a pas encore les siennes.</summary>
+        public static void Load(string table, string lang = English, string spare = null)
         {
             if (string.IsNullOrEmpty(table)) return;
             lock (Gate)
@@ -184,6 +185,7 @@ namespace Deck.Rules
                 }
                 AddMolts(whole);
                 foreach (var pair in whole) AddParts(pair.Key, pair.Value);
+                if (spare != null) AddSpare(spare, new HashSet<string>(whole.Select(p => p.Key), StringComparer.Ordinal));
                 Templates.Sort(BySharpness);
                 for (int i = 0; i < Templates.Count; i++) Templates[i].Rank = i;
                 _index = new GramIndex(Templates, false);
@@ -194,6 +196,29 @@ namespace Deck.Rules
                 Cache.Clear();
                 Version++;
             }
+        }
+
+        private const string PartsHeader = "# Morceaux de phrases";
+
+        /// <summary>Les phrases anglaises que la langue n'a pas, même une fois découpées ; jamais les morceaux, qui mêleraient deux langues dans une phrase.</summary>
+        private static void AddSpare(string table, HashSet<string> known)
+        {
+            Templates.Sort(BySharpness);
+            for (int i = 0; i < Templates.Count; i++) Templates[i].Rank = i;
+            _index = new GramIndex(Templates, false);
+            _indexUp = new GramIndex(Templates, true);
+            _sortedPieces = null;
+            var more = new List<KeyValuePair<string, string>>();
+            foreach (string raw in table.Split('\n'))
+            {
+                string line = raw.TrimEnd('\r');
+                if (line == PartsHeader) break;
+                int tab = line.IndexOf('\t');
+                if (tab <= 0 || line[0] == '#' || known.Contains(Unescape(line.Substring(0, tab)))) continue;
+                string fr = Unescape(line.Substring(0, tab));
+                if (Translate(HoleRx.Replace(fr, "7"), 0) == null) more.Add(new KeyValuePair<string, string>(fr, Unescape(line.Substring(tab + 1))));
+            }
+            foreach (var pair in more) Add(pair.Key, pair.Value);
         }
 
         public static void Clear()

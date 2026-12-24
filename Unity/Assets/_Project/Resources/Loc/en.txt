@@ -7097,6 +7097,120 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (amélioré)	{0} (upgraded)
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
+# Textes du 24 décembre
+En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	In Shadow, your cards strike very hard, at a random angel. Back in Light, the whole table shields itself.
+Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Chiaroscuro: in Shadow, its cards strike very hard, at a random angel. The Long Night: keeps its Vigil cards, which grow every turn. The Shepherd: supports its allies and makes the angels confess.
+Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Thirteen places set. On the menu: "Let each feed his neighbor."
+Chacun tend son pain à un autre, qui gagne {0} PV. Le possédé peut empoisonner le sien, qui coûte alors {1} PV. On saura qui l'a mangé, jamais qui l'a tendu.	Everyone hands their bread to someone else, who gains {0} HP. The Possessed can poison theirs, which then costs {1} HP. We will know who ate it, never who handed it over.
+Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.	Vote by raised paw. If the bet is on, the angels of the next fight have +25% HP and +15% damage.
+Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	If you win the next fight, everyone receives 20 coins and better memories.
+Vote secret. Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte. Un seul remboursé : chacun améliore une carte. Dès deux, chacun perd 4 PV.	Secret vote. If no one asks for a refund, everyone learns the true distance to the Door and upgrades a card. Just one refund: everyone upgrades a card. From two on, everyone loses 4 HP.
+Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.	Whoever holds the lantern draws the moth and loses 8 HP. Each of the others upgrades two cards.
+{0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} switches to Shadow: it strikes much harder, but the Shadow picks the angel.
+L'Ombre l'a tiré au hasard : la prochaine carte de {0} qui frappe un ange tombe sur lui. Puis elle en désigne un autre.	The Shadow picked it at random: the next card of {0} that strikes an angel lands on it. Then the Shadow picks another.
+Désigné	Shadowed
+{0} à l'ange désigné	{0} to the shadowed angel
+à l'ange désigné	to the shadowed angel
+l'ange désigné	the shadowed angel
+sur la cible	on the target
+sur lui	on it
+sur l'ange désigné	on the shadowed angel
+{0} dégâts à l'ange désigné	{0} damage to the shadowed angel
+{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} damage to the shadowed angel, +{1} per turn spent in your hand.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} damage to the shadowed angel, +{1} per ally who has already ended their turn.
+{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} damage to the shadowed angel, +{1} per Confession on it.
+{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} damage to the shadowed angel, +{1} per card removed.
+{0} dégâts par Aveu sur l'ange désigné	{0} damage per Confession on the shadowed angel
+Il perd {0} Force ce tour.	It loses {0} Strength this turn.
+{0} dégâts à l'ange désigné et devient	{0} damage to the shadowed angel and becomes
+l'ange désigné et devient	the shadowed angel and becomes
+l'ange désigné. L'allié choisi devient	the shadowed angel. The chosen ally becomes
+Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	It strikes much harder: Attacks doubled, Block and heals turned into heavy damage. But the Shadow picks the angel, at random.
+deux fois	twice
+trois fois	three times
+Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal twice the damage. The Block and heals of its cards become three times their number in damage. But the Shadow picks the angel, at random.
+Forme du Hibou : ses Attaques font {0} les dégâts. L'Armure et les soins de ses cartes deviennent {1} leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal damage {0}. The Block and heals of its cards become damage, {1} their number. But the Shadow picks the angel, at random.
+Ange désigné	Shadowed angel
+ange désigné	shadowed angel
+L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.	The Owl's Shadow picked it at random: the Owl's next card will land on it, then another angel will be picked.
+Tu pioches {0} cartes et reçois {1} énergie.	You draw {0} cards and get {1} energy.
+Tout le monde joue en même temps.	Everyone plays at the same time.
+Parlez-vous : c'est là que naissent les combos.	Talk to each other: that's where combos are born.
+Ce que tu ne joues pas part à la défausse.	What you don't play goes to the discard pile.
+L'Entaille : les coups font plus mal.	Gash: hits hurt more.
+La Brûlure : des PV perdus en fin de tour.	Burn: HP lost at the end of the turn.
+L'Aveu : de l'Armure pour ta première carte sur l'ange.	Confession: Block for your first card on the angel.
+Le Gage : l'ange tombe dès qu'il lui reste peu de PV.	Pledge: the angel falls as soon as it has few HP left.
+Pastille rouge : malus. Pastille verte : bonus.	Red badge: penalty. Green badge: bonus.
+Montez les {0} étages du Paradis.	Climb the {0} floors of Paradise.
+À chaque étage, trouvez la Porte et battez son gardien.	On each floor, find the Door and beat its guardian.
+Tout en haut, battez Melchisédech, ou tombez tous.	At the very top, beat Melchisédech, or all fall.
+Mais l'un de vous est possédé par lui, en secret.	But one of you is possessed by him, in secret.
+On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	You start in the middle. The tiles are hidden, except the Carole Hotels.
+À chaque pas, le Chef choisit où aller.	At each step, the Chief chooses where to go.
+À chaque pas, on vote une direction.	At each step, you vote on a direction.
+Chaque pas renforce les anges : ne traînez pas.	Every step strengthens the angels: don't dawdle.
+Tu peux dessiner sur la carte, au feutre.	You can draw on the map, with a marker.
+À chaque étage, on élit un Chef de confiance.	On each floor, you elect a Chief you trust.
+Lui seul voit les cases autour et lit la boule.	Only they see the tiles around and read the crystal ball.
+La boule dit combien de pas il reste jusqu'à la Porte.	The ball tells how many steps remain to the Door.
+Il annonce un chiffre : le vrai, ou un autre.	They announce a number: the true one, or another.
+Deux Conclaves par étage peuvent le changer.	Two Conclaves per floor can change them.
+{0} Conclaves par étage peuvent le changer.	{0} Conclaves per floor can change them.
+Tu pars avec des attaques et des armures simples.	You start with simple attacks and blocks.
+Un bagage lance ton deck.	A baggage kicks off your deck.
+Après chaque combat, tu prends une carte parmi {0}.	After each fight, you pick one card out of {0}.
+Les cartes d'un même style vont ensemble.	Cards of the same style go together.
+La vie est rare : seul le Carole Hotel soigne vraiment.	Life is scarce: only the Carole Hotel really heals.
+Il voit toute la carte. On voit ses effets, jamais qui les fait.	They see the whole map. You see their effects, never who causes them.
+Trois yeux, une fois par étage : coups doublés, ange soigné, mystère gâché.	Three eyes, once per floor: blows doubled, angel healed, mystery spoiled.
+Il a quatre sabotages, et déplace la Porte une fois.	They have four sabotages, and move the Door once.
+Dès l'étage 2, il peut se révéler.	From floor 2 on, they can reveal themselves.
+Après un combat, la Taupe donne une piste.	After a fight, the Mole gives a lead.
+Une fois par étage, le possédé la remplace par une fausse.	Once per floor, the Possessed swaps it for a false one.
+Les vraies pistes laissent toujours 2 suspects.	True leads always leave 2 suspects.
+À chaque Porte, le tribunal vote.	At every Door, the trial votes.
+Démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin.	Unmasked, they cost Melchisédech an eye, and play him at the end.
+Un ange barre la route. Il veut {0} pièces de chacun, ou un volontaire pour son fardeau. Sinon, on se bat.	An angel blocks the way. It wants {0} coins from each of you, or a volunteer for its burden. Otherwise, you fight.
+Un ange barre la route.	An angel blocks the way.
+Se battre	Fight
+Il y a des cartes à gagner.	There are cards to win.
+Chacun donne {0} pièces, ou sa bourse entière.	Everyone gives {0} coins, or their whole purse.
+Porter le fardeau	Carry the burden
+Toi seul : {0} cartes mortes dans ton jeu.	You alone: {0} dead cards in your deck.
+Un seul volontaire suffit. À égalité, le Chef tranche.	A single volunteer is enough. In a tie, the Chief decides.
+Chacun a payé. L'ange lève le bras.	Everyone has paid. The angel raises its arm.
+{0} porte le fardeau : {1} cartes « {2} » dans son jeu.	{0} carries the burden: {1} "{2}" cards in their deck.
+Parmi vous	Among you
+Regarde bien ta table.	Take a good look at your table.
+Un joueur le tient : le possédé. Ses cartes sont dans l'onglet à son nom.	A player controls him: the Possessed. His cards are in the tab with his name.
+À chaque tour, un doigt et son coup : le Pouce écrase, l'Index enferme un héros. Blessez-la assez : un doigt replié ne revient plus.	Each turn, one finger and its blow: the Thumb crushes, the Index locks up a hero. Hurt it enough: a folded finger never comes back.
+une carte de héros	a hero card
+SON DON	ITS GIFT
+SES CARTES DE DÉPART	ITS STARTING CARDS
+SA CARTE DE DÉPART	ITS STARTING CARD
+Le possédé le prend en main et joue ces cartes contre vous.	The Possessed takes control of him and plays these cards against you.
+4 pas !	4 steps!
+Le Rat ?	The Rat?
+Jouer la carte de ce rang	Play the card in that position
+Finir le tour	End the turn
+Reposer la carte visée	Put the aimed card back
+La carte de l'étage	The floor map
+Le menu et les réglages	The menu and settings
+Flèches	Arrows
+Feuilleter la Collection	Browse the Collection
+Espace 2 s	Space 2 s
+Les touches	The keys
+Les chiffres et E se coupent dans les Réglages.	Number keys and E can be turned off in Settings.
+Piste du combat n° {0}	Lead from fight no. {0}
+Les états	States
+Les Marques	Marks
+Le Chef et l'hôtel	The Chief and the hotel
+Salem les ajoute à tes cartes, pour toute la partie.	Salem adds them to your cards, for the whole game.
+Chaque ange a son coup à lui.	Each angel has its own blow.
+De la lumière et du grain de papier sur l'image.	Light and paper grain over the picture.
+Ces effets se règlent ou se coupent.	These effects can be adjusted or turned off.
+
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

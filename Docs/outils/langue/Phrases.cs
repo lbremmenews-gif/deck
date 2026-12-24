@@ -23,13 +23,14 @@ internal static class Phrases
 
     private static void Main(string[] a)
     {
-        const string Scripts = "Unity/Assets/_Project/Scripts", Table = "Unity/Assets/_Project/Resources/Loc/en.txt", Hidden = "Docs/anglais/pas-affiches.txt";
+        string lang = a.FirstOrDefault(x => x.Length == 2) ?? "en";   // « es », « it », « de », « ru », « zh » : une autre table que l'anglaise
+        const string Scripts = "Unity/Assets/_Project/Scripts", Hidden = "Docs/anglais/pas-affiches.txt";
         if (!Directory.Exists(Scripts)) { Console.WriteLine("À lancer depuis la racine du dépôt."); return; }
         var seen = new Dictionary<string, (List<string> parts, string at)>();
         foreach (string f in Directory.EnumerateFiles(Scripts, "*.cs", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal))
         {
             string n = Path.GetFileName(f);
-            if (n.Contains("Test") || f.Contains("Editor") || n == "ViewBot.cs") continue;
+            if (n.Contains("Test") || f.Contains("Editor") || n == "ViewBot.cs" || n == "Loc.cs") continue;
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(f)).GetRoot();
             foreach (var e in root.DescendantNodes().OfType<ExpressionSyntax>())
             {
@@ -48,7 +49,7 @@ internal static class Phrases
                 }
             }
         }
-        Deck.Rules.Loc.Load(File.ReadAllText(Table));
+        Deck.Rules.Loc.Load(File.ReadAllText("Unity/Assets/_Project/Resources/Loc/" + lang + ".txt"), lang);
         var hidden = new HashSet<string>(File.Exists(Hidden) ? File.ReadAllLines(Hidden) : new string[0]);
         var missing = new List<(string At, string Fr)>();
         foreach (var k in seen)
@@ -60,7 +61,7 @@ internal static class Phrases
         }
         if (a.Contains("tout")) File.WriteAllLines(Hidden, hidden.Concat(missing.Select(m => m.Fr)).OrderBy(x => x, StringComparer.Ordinal));
         foreach (var m in missing) Console.WriteLine(m.At + "\t" + m.Fr);
-        Console.WriteLine(seen.Count + " phrases dans le code, " + missing.Count + " sans anglais.");
+        Console.WriteLine(seen.Count + " phrases dans le code, " + missing.Count + " sans traduction (" + lang + ").");
     }
 
     private static bool Try(string fr, string hole) => Deck.Rules.Loc.TryT(Hole.Replace(fr, hole)) != null;
