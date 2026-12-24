@@ -6419,7 +6419,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Tieni premuto il clic per correre. Lascialo: ti nascondi dietro un cactus di cartone. Clic destro: gridare «Stop!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Quando hai il binocolo, taci. E grida «Stop!» quando non succede niente.
 {0} cartes améliorées chacun.	{0} carte migliorate a testa.
-{0} pièces par personne arrivée, et un coffre.	{0} monete per ogni persona arrivata, e un forziere.
+{0} pièces par joueur arrivé, et un coffre.	{0} monete per ogni giocatore arrivato, e un forziere.
 {0} bonnes réponses	{0} risposte giuste
 {0} bonne réponse	{0} risposta giusta
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voce riattacca, un po' offesa. Ognuno migliora {0} carte.
@@ -6455,10 +6455,10 @@ Les gardes tirent du gros sel.	Le guardie sparano sale grosso.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Ognuno riceve {0} monete, coniate con una testolina verde.
 Le butin	Il bottino
 Le hangar	L'hangar
-{0} par personne arrivée.	{0} per ogni persona arrivata.
+{0} par joueur arrivé.	{0} per ogni giocatore arrivato.
 Combien de puits ?	Quanti pozzi?
 De quelle couleur étaient les puits ?	Di che colore erano i pozzi?
-Combien de échelles ?	Quante scale?
+Combien d'échelles ?	Quante scale?
 De quelle couleur étaient les échelles ?	Di che colore erano le scale?
 Combien de chaises ?	Quante sedie?
 De quelle couleur étaient les chaises ?	Di che colore erano le sedie?

@@ -6443,7 +6443,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпустишь — спрячешься за картонным кактусом. Правая кнопка: крикнуть «Стой!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.
 {0} cartes améliorées chacun.	Каждому по {0} [улучшенной карте|улучшенные карты|улучшенных карт].
-{0} pièces par personne arrivée, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
+{0} pièces par joueur arrivé, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
 {0} bonnes réponses	{0} [верный ответ|верных ответа|верных ответов]
 {0} bonne réponse	{0} [верный ответ|верных ответа|верных ответов]
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	Голос вешает трубку, слегка обидевшись. Каждый улучшает {0} [карту|карты|карт].
@@ -6479,10 +6479,10 @@ Les gardes tirent du gros sel.	Охранники палят солью.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Каждый получает {0} [монету|монеты|монет] с маленькой зелёной головой.
 Le butin	Добыча
 Le hangar	Ангар
-{0} par personne arrivée.	{0} за каждого, кто добежал.
+{0} par joueur arrivé.	{0} за каждого, кто добежал.
 Combien de puits ?	Сколько было колодцев?
 De quelle couleur étaient les puits ?	Какого цвета были колодцы?
-Combien de échelles ?	Сколько было лестниц?
+Combien d'échelles ?	Сколько было лестниц?
 De quelle couleur étaient les échelles ?	Какого цвета были лестницы?
 Combien de chaises ?	Сколько было стульев?
 De quelle couleur étaient les chaises ?	Какого цвета были стулья?

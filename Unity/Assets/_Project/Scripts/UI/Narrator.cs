@@ -59,7 +59,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(key)) return false;
             LastKey = key; LastSubtitle = subtitle ?? "";
-            if (!Application.isPlaying || FilmPlayer.Hushing) return false; // un film plein écran joue : le Lecteur se tait
+            if (!Application.isPlaying || FilmPlayer.Hushing || Quiet) return false; // un film plein écran joue, ou un mini-jeu de la table : le Lecteur se tait
             Spoken++;
             AudioClip clip = Voices ? Resources.Load<AudioClip>("Audio/VoixOff/" + key) : null;
             float life = Mathf.Max(seconds, 2.5f);
@@ -190,11 +190,21 @@ namespace Deck.UI
         }
         private static float _yieldUntil, _yieldLast = -1f;
 
+        /// <summary>Un mini-jeu de la table est ouvert (CombatScreen.Live.cs) : le Lecteur se tait et sa bande s'efface, elle couvrait les noms et
+        /// les bulles du bas (retour du PC, 24 décembre). Tenu à vrai à chaque image par le mini-jeu ; il retombe seul 0,3 s après.</summary>
+        public static bool Quiet
+        {
+            get => Time.realtimeSinceStartup < _quietUntil;
+            set => _quietUntil = value ? Time.realtimeSinceStartup + 0.3f : 0f;
+        }
+        private static float _quietUntil;
+
         private void Update()
         {
             if (_group == null) return;
             PlaceBox();
             float now = Time.realtimeSinceStartup;
+            if (Quiet) { _hideAt = Mathf.Min(_hideAt, now); _group.alpha = 0f; return; }
             if (Yield && !Bottom)
             {
                 if (_yieldLast >= 0f && now < _hideAt) _hideAt += now - _yieldLast;

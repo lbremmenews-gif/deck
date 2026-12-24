@@ -6413,7 +6413,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	按住左键奔跑。松开就躲到纸板仙人掌后面。右键：大喊“停！”
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	望远镜在你手里时，别出声。什么都没有的时候，就喊“停！”
 {0} cartes améliorées chacun.	每人升级{0}张牌。
-{0} pièces par personne arrivée, et un coffre.	每到一人得{0}枚金币，外加一个宝箱。
+{0} pièces par joueur arrivé, et un coffre.	每到一名玩家得{0}枚金币，外加一个宝箱。
 {0} bonnes réponses	答对{0}题
 {0} bonne réponse	答对{0}题
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	那声音挂断了，有点不高兴。每人升级{0}张牌。
@@ -6449,10 +6449,10 @@ Les gardes tirent du gros sel.	守卫开枪打粗盐。
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	每人获得{0}枚金币，上面铸着一个小绿头。
 Le butin	战利品
 Le hangar	机库
-{0} par personne arrivée.	每到一人得{0}枚。
+{0} par joueur arrivé.	每到一名玩家得{0}枚。
 Combien de puits ?	有几口井？
 De quelle couleur étaient les puits ?	井是什么颜色的？
-Combien de échelles ?	有几架梯子？
+Combien d'échelles ?	有几架梯子？
 De quelle couleur étaient les échelles ?	梯子是什么颜色的？
 Combien de chaises ?	有几把椅子？
 De quelle couleur étaient les chaises ?	椅子是什么颜色的？
@@ -6631,7 +6631,7 @@ Le monde entier a regardé un vieux monsieur lire.	全世界看了一位老先�
 La foule lance ses chaises pliantes.	人群扔来了折叠椅。
 Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	全世界都看见了鳞片。每人获得{0}枚金币。
 Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	画面很糊，但卖得出去。每人获得{0}枚金币。
-Le Vatican parle d'un problème d'éclairage.	梵蒂冈说，那是灯光问题。
+Le Vatican parle d'un problème d'éclairage.	教廷说，那是灯光问题。
 Les experts y voient une serviette mouillée.	专家们说，那是一条湿毛巾。
 Toutes les télés ont payé.	所有电视台都付了钱。
 {0} a le scoop : {1} pièces de plus.	{0}抢到了独家：多得{1}枚金币。

@@ -7622,7 +7622,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Hold the click to run. Let go: you hide behind a cardboard cactus. Right-click: shout "Stop!".
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	When you have the binoculars, keep quiet. And shout "Stop!" when there's nothing.
 {0} cartes améliorées chacun.	{0} upgraded cards each.
-{0} pièces par personne arrivée, et un coffre.	{0} coins per person who makes it, and a chest.
+{0} pièces par joueur arrivé, et un coffre.	{0} coins per player who makes it, and a chest.
 {0} bonnes réponses	{0} right answers
 {0} bonne réponse	{0} right answer
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	The voice hangs up, a bit offended. Everyone upgrades {0} cards.
@@ -7658,10 +7658,10 @@ Les gardes tirent du gros sel.	The guards fire rock salt.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Everyone gets {0} coins, stamped with a little green head.
 Le butin	The loot
 Le hangar	The hangar
-{0} par personne arrivée.	{0} per person who made it.
+{0} par joueur arrivé.	{0} per player who made it.
 Combien de puits ?	How many wells?
 De quelle couleur étaient les puits ?	What color were the wells?
-Combien de échelles ?	How many ladders?
+Combien d'échelles ?	How many ladders?
 De quelle couleur étaient les échelles ?	What color were the ladders?
 Combien de chaises ?	How many chairs?
 De quelle couleur étaient les chaises ?	What color were the chairs?

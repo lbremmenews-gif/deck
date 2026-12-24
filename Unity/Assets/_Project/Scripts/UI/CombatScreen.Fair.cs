@@ -66,8 +66,7 @@ namespace Deck.UI
         private string FairHero()
         {
             F.SeatV me = Flow?.seats.FirstOrDefault(s => _v != null && s.player == _v.playerId);
-            string c = me != null ? me.classId : "";
-            switch (c) { case "bouffon": return "rat"; case "guerrier": return "crapaud"; case "pretre": return "hibou"; case "mage": return "serpent"; case "poisson": return "poisson"; case "chien": return "chien"; default: return "rat"; }
+            return Deck.Authority.ArcanaAuthority.ToArcana(me != null ? me.classId : "");   // « crapaud » comme « guerrier » : avant le 24 décembre, le Crapaud, le Hibou et le Serpent voyaient les pattes du Rat
         }
 
         private Image FairBox(Transform parent, float x, float y, float w, float h, Color c, string name = "Fond")

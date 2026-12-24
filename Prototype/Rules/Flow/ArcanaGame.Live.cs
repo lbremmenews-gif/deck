@@ -20,7 +20,7 @@ namespace Deck.Rules.Flow
         public int CassetteUpgrades = 2, CassetteGold = 25, CassetteHurt = 7;
         // L'Effet Mandela : trois salons sur trois, la double paie et une fiole ; deux, la paie ; sinon la tête tourne.
         public int MandelaGold = 25, MandelaHurt = 6;
-        // Zone 51 : chacun touche ZoneGold par personne arrivée ; toute la table, ou presque, ouvre aussi un coffre ; trop peu, les gardes tirent.
+        // Zone 51 : chacun touche ZoneGold par joueur arrivé ; toute la table, ou presque, ouvre aussi un coffre ; trop peu, les gardes tirent.
         public int ZoneGold = 10, ZoneHurt = 5;
         // La Radio des Nombres : le code entier ouvre la porte, et chacun oublie des cartes de départ ; les trois cinquièmes, des pièces ; sinon la voix récite vos noms.
         public int RadioForget = 2, RadioGold = 25, RadioHurt = 6;
@@ -109,7 +109,7 @@ namespace Deck.Rules.Flow
                 case "mandela": return LiveK.MandelaGold * 2 + " pièces et une fiole chacun.";
                 case "radio": return LiveK.RadioForget + " cartes de départ oubliées chacun.";
                 case "pape": return LiveK.PapeGold * 2 + " pièces chacun, et " + LiveK.PapeScoop + " de plus pour le scoop.";
-                default: return LiveK.ZoneGold + " pièces par personne arrivée, et un coffre.";
+                default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
 
@@ -345,7 +345,7 @@ namespace Deck.Rules.Flow
             {
                 LivePay(gold);
                 lines.Add("Chacun reçoit " + gold + " pièces, frappées d'une petite tête verte.");
-                tiles.Add(PictureTile("enveloppe_pieces_25", "Le butin", gold + " pièces chacun", LiveK.ZoneGold + " par personne arrivée."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Le butin", gold + " pièces chacun", LiveK.ZoneGold + " par joueur arrivé."));
             }
             return r.Level == 2;
         }

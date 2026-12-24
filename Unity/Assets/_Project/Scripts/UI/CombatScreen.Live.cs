@@ -67,6 +67,7 @@ namespace Deck.UI
             PlaceTL(world, 0, 0, StageW, StageH);
             FairBox(world, -40, -40, StageW + 80, StageH + 80, LiveNight);
             SceneBack(world, "mini_" + a.id);
+            Narrator.Quiet = true; _mapAnim.Add((now, st) => Narrator.Quiet = true);   // pas de phrase du Lecteur ici : sa bande couvre la table
             if (a.stage == 0) { LiveBrief(a, world, f); LiveSeats(f, a); return; }
             _mapAnim.Add((now, st) => LiveTick(now, world));
             RectTransform top = UiKit.Rect("Par-dessus", _phase);
@@ -97,7 +98,8 @@ namespace Deck.UI
             else if (a.id == "cassette")
             {
                 RectTransform screen = LiveMask(world, "Écran de la télévision", 510, 100, 900, 556);
-                CassetteShot(UiKit.Rect("Image", screen), 5, 1, 0); ToyPiece(screen, "mini_garde_lignes", 0, 0, 900, 556);
+                RectTransform shot = UiKit.Rect("Image", screen); PlaceTL(shot, 0, 0, 900, 556);
+                CassetteShot(shot, 5, 1, 0); ToyPiece(screen, "mini_garde_lignes", 0, 0, 900, 556);
                 foreach (float cx in CassetteX) ToyPiece(world, "mini_cassette_bande", cx - 116, 810, 232, 148);
             }
             else if (a.id == "mandela") MandelaThings(world);
@@ -123,17 +125,18 @@ namespace Deck.UI
             FairBox(_phase, x + 16, y + 16, w - 32, 4, UiKit.Ink); FairBox(_phase, x + 16, y + h - 20, w - 32, 4, UiKit.Ink);
             TextMeshProUGUI title = FairTxt(_phase, a.title, x + 30, y + 34, w - 60, 84, 64, LiveRed);
             Gothic(title, a.title); title.enableAutoSizing = true; title.fontSizeMin = 40f; title.fontSizeMax = 66f;
-            FairTxt(_phase, a.rule, x + 44, y + 130, w - 88, 200, 27, UiKit.Ink, false);
+            LiveFit(FairTxt(_phase, a.rule, x + 44, y + 130, w - 88, 200, 27, UiKit.Ink, false), 18f);
             FairBox(_phase, x + 44, y + 346, w - 88, 3, UiKit.Ink);
             FairTxt(_phase, "TA SOURIS", x + 44, y + 360, w - 88, 30, 20, LiveRed);
-            FairTxt(_phase, a.hand, x + 44, y + 392, w - 88, 112, 25, UiKit.Ink, false);
+            LiveFit(FairTxt(_phase, a.hand, x + 44, y + 392, w - 88, 112, 25, UiKit.Ink, false), 17f);
             FairTxt(_phase, "SI VOUS RÉUSSISSEZ", x + 44, y + 516, w - 88, 30, 20, LiveRed);
-            FairTxt(_phase, a.prize, x + 44, y + 548, w - 88, 40, 27, UiKit.Ink);
+            LiveFit(FairTxt(_phase, a.prize, x + 44, y + 548, w - 88, 40, 27, UiKit.Ink), 15f, true);
             if (told)
             {
                 // à l'écran du possédé seulement
                 FairBox(_phase, x + 36, y + 604, w - 72, 116, UiKit.Hex(0x2a1016), "Murmure");
-                FairTxt(_phase, "« " + a.whisper + " »", x + 54, y + 610, w - 108, 104, 23, UiKit.Hex(0xf0a08c), false).fontStyle = FontStyles.Italic;
+                TextMeshProUGUI low = FairTxt(_phase, "« " + a.whisper + " »", x + 54, y + 610, w - 108, 104, 23, UiKit.Hex(0xf0a08c), false);
+                low.fontStyle = FontStyles.Italic; LiveFit(low, 15f);
             }
             DebugLiveReady = new Vector2(x + w * 0.5f, y + go);
             if (!a.ready) KitButton(_phase, "bouton_rouge", "PRÊT", x + w * 0.5f, y + go, 360, 88, 36, UiKit.Cream, () => PlayFlow(FK.LiveReady));
@@ -168,7 +171,7 @@ namespace Deck.UI
                 }
                 Image bubble = ToyPiece(_phase, "mini_bulle", x + 76, LiveStripY - 6, Mathf.Min(w - 84, 396), 99, 0.16f, 1f);
                 TextMeshProUGUI said = FairTxt(bubble != null ? bubble.transform : _phase, "", 14, 6, Mathf.Min(w - 84, 396) - 30, 62, 25, UiKit.Ink);
-                said.enableAutoSizing = true; said.fontSizeMin = 13f; said.fontSizeMax = 26f;
+                LiveFit(said, 11f, true);   // une bulle, une ligne : « JE PRENDS LA GAUCHE ! » passait à la ligne et son haut était coupé
                 RectTransform br = bubble != null ? bubble.rectTransform : said.rectTransform; int seat = s.player; float at = -10f;
                 br.gameObject.SetActive(false);
                 _mapAnim.Add((now, st) =>
@@ -184,6 +187,14 @@ namespace Deck.UI
                     br.localScale = Vector3.one * (0.6f + 0.4f * u + 0.12f * Mathf.Sin(u * Mathf.PI));
                 });
             }
+        }
+
+        /// <summary>L'écriture se resserre plutôt que de déborder (l'allemand et le russe sont plus longs). oneLine : jamais deux lignes.</summary>
+        private static TextMeshProUGUI LiveFit(TextMeshProUGUI t, float min, bool oneLine = false)
+        {
+            t.fontSizeMax = t.fontSize; t.fontSizeMin = min; t.enableAutoSizing = true;
+            if (oneLine) t.textWrappingMode = TextWrappingModes.NoWrap;
+            return t;
         }
 
         // ------------------------------------------------------------------ la main et l'image
@@ -243,7 +254,7 @@ namespace Deck.UI
             });
         }
 
-        /// <summary>Le temps qui reste, sur une pastille noire.</summary>
+        /// <summary>Le temps qui reste, sur une pastille noire. Sous le bandeau du décompte (y 400 à 636), elle attend que le jeu parte.</summary>
         private void LiveTimer(RectTransform top, float cx, float cy)
         {
             Image chip = FairBox(top, cx - 62, cy - 38, 124, 76, LiveNight, "Temps");
@@ -253,7 +264,9 @@ namespace Deck.UI
             _mapAnim.Add((now, st) =>
             {
                 if (t == null || _lv == null) return;
-                if (_lv.over) { chip.enabled = false; t.enabled = false; return; }
+                bool on = !_lv.over && (_liveT >= 0f || cy < 340f || cy > 700f);
+                if (chip.gameObject.activeSelf != on) { chip.gameObject.SetActive(on); t.enabled = on; }
+                if (!on) return;
                 int left = Mathf.CeilToInt(_lv.left);
                 if (left == shown) return;
                 if (shown > left && left <= 10 && left > 0 && !_lv.over) Sfx.Play("tictac", 0.4f);
@@ -264,10 +277,12 @@ namespace Deck.UI
         /// <summary>Trois, deux, un, avec le geste à faire ; à la fin, une phrase dit comment cela s'est passé.</summary>
         private void LiveCountBuild(F.LiveInfoV a)
         {
-            Image band = FairBox(_phase, 0, 400, StageW, 236, new Color(0.05f, 0.04f, 0.07f, 0.86f), "Bandeau");
+            // opaque : rien de ce qu'il couvre ne se lit derrière ses mots. À la Garde, il descend un peu : la ligne de la batterie ne dépasse pas dessous
+            Image band = FairBox(_phase, 0, a.id == "garde" ? 440 : 400, StageW, 236, LiveNight, "Bandeau");
             FairBox(band.transform, 0, 0, StageW, 5, UiKit.Ochre); FairBox(band.transform, 0, 231, StageW, 5, UiKit.Ochre);
             TextMeshProUGUI big = FairTxt(band.transform, "", 160, 14, 1600, 128, 96, UiKit.Cream);
-            TextMeshProUGUI small = FairTxt(band.transform, "", 260, 142, 1400, 76, 30, UiKit.Cream, false);
+            TextMeshProUGUI small = LiveFit(FairTxt(band.transform, "", 260, 142, 1400, 76, 30, UiKit.Cream, false), 20f);
+            LiveFit(big, 48f, true);
             float overAt = -1f;
             _mapAnim.Add((now, st) =>
             {

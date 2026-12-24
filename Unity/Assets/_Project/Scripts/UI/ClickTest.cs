@@ -1736,11 +1736,12 @@ namespace Deck.UI
         }
 
         private static readonly string[] MiniSons = { "mini_entree", "mini_cri", "mini_lettre", "mini_souffle", "mini_pierre", "mini_cri_pierre", "mini_neige", "mini_rideau", "mini_gratte", "mini_flash",
-            "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas" };
+            "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas",
+            "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_crayon", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash), la fin et son compte rendu.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne), la fin et son compte rendu.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1757,11 +1758,14 @@ namespace Deck.UI
             art.AddRange(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "mini_ouija_patte_" + h));
             art.AddRange(new[] { "mini_cassette_bande", "mini_cassette_telephone", "mini_cassette_telephone_1", "mini_mandela_fauteuil", "mini_zone51_cactus", "mini_zone51_hangar", "mini_zone51_iris", "mini_zone51_jumelles_0", "mini_zone51_jumelles_1", "mini_zone51_lumiere", "mini_zone51_projecteur", "mini_zone51_projecteur_0" });
             for (int i = 0; i < 8; i++) art.Add("mini_cassette_motif_" + i);
+            art.AddRange(new[] { "mini_radio_poupee", "mini_radio_touche", "mini_radio_gant", "mini_radio_porte_1", "mini_pape_chaise", "enveloppe_pieces_50" });
+            foreach (string n in new[] { "radio_oeil", "radio_alarme", "pape_bouton", "pape_ampoule", "pape_voyant", "pape_oeil" }) { art.Add("mini_" + n + "_0"); art.Add("mini_" + n + "_1"); }
             for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
-            missing.AddRange(MiniSons.Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            // la voix d'enfant dit les neuf chiffres dans les sept langues
+            missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => new[] { "", "_en", "_es", "_it", "_de", "_ru", "_zh" }.Select(l => "mini_chiffre_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -1794,8 +1798,11 @@ namespace Deck.UI
                     yield return Shot("../mini-jeux/unity_statue_gauche.png", false);
                     SendMouse(new Vector2(480f, 540f), true, true); yield return Frames(4); SendMouse(new Vector2(480f, 540f), true, false); yield return new WaitForSecondsRealtime(0.3f);
                     Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == "JE FERME À GAUCHE !"), "clic droit les yeux ouverts : « Je ferme à gauche ! »");
-                    yield return new WaitForSecondsRealtime(6f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.statue.forced, "le clic toujours tenu : mes yeux se sont fermés tout seuls");
+                    // ils tiennent 5,5 s à quatre et se rouvrent 1,5 s plus tard : on attend l'instant où ils se ferment (24 décembre : 7,5 s fixes tombaient après)
+                    bool tired = false;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 12f && !tired && Screen.DebugLiveView != null && !Screen.DebugLiveView.over;) { tired = Screen.DebugLiveView.statue.forced; yield return null; }
+                    Check(tired, "le clic toujours tenu : mes yeux se sont fermés tout seuls");
+                    yield return new WaitForSecondsRealtime(0.3f);
                     yield return Shot("../mini-jeux/unity_statue_yeux_fatigues.png", false);
                     SendMouse(new Vector2(1440f, 540f), false, false); yield return new WaitForSecondsRealtime(2.5f);
                     SendMouse(new Vector2(1440f, 540f), true, false); yield return new WaitForSecondsRealtime(1.2f); yield return Shot("../mini-jeux/unity_statue_droite.png", false);
@@ -1851,6 +1858,73 @@ namespace Deck.UI
                     SendMouse(lane, false, false);
                     Check(lightSeen && homeSeen, "le projecteur s'est allumé et je suis au hangar (jumelles eues : " + glassSeen + ")");
                 }
+                else if (id == "radio")
+                {
+                    // le clic tenu à gauche du cadran : l'aiguille y va ; un doigt sur le 5 ; clic droit : je le crie
+                    var five = new Vector2(1555f, 480f);
+                    SendMouse(new Vector2(250f, 525f), true, false); yield return new WaitForSecondsRealtime(1.2f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.radio.needle < 0.2f, "clic tenu sur le cadran : mon aiguille vient sous la souris");
+                    yield return Shot("../mini-jeux/unity_radio_cherche.png", false);
+                    yield return Click(five); yield return new WaitForSecondsRealtime(0.25f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.radio.keys.Length == 9 && (Screen.DebugLiveView.radio.keys[4] == '2' || Screen.DebugLiveView.radio.stamp > 0), "un clic sur le 5 : mon doigt y attend celui d'un autre");
+                    yield return Shot("../mini-jeux/unity_radio_doigt.png", false);
+                    yield return Click(five, true); yield return new WaitForSecondsRealtime(0.25f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == "CINQ !"), "clic droit sur le 5 : je le crie à la table");
+                    // ensuite je joue bien : je suis la voix jusqu'à mes deux chiffres, puis je crie le chiffre qui manque et j'y mets le doigt
+                    bool heard = false, noted = false; int typed = 0;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 50f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveRadio radio && !radio.Over;)
+                    {
+                        var r = Screen.DebugLiveView.radio; typed = radio.Typed.Length;
+                        if (!r.done)
+                        {
+                            SendMouse(new Vector2(Deck.Rules.Flow.LiveRadio.DialX0 + (Deck.Rules.Flow.LiveRadio.DialX1 - Deck.Rules.Flow.LiveRadio.DialX0) * radio.Station(me), 525f), true, false);
+                            if (r.saying > 0 && r.hear > 0.2f && !heard) { heard = true; yield return Shot("../mini-jeux/unity_radio_voix.png", false); }
+                            yield return null; continue;
+                        }
+                        if (!noted) { noted = true; SendMouse(new Vector2(1180f, 760f), false, false); yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_radio_note.png", false); continue; }
+                        if (r.jam > 0f || typed >= radio.CodeLength) { yield return null; continue; }
+                        int d = radio.CodeAt(typed) - 1; var key = new Vector2(five.x + (d % 3 - 1) * 146f, five.y + (d / 3 - 1) * 124f);
+                        yield return Click(key, true); yield return Click(key);
+                        for (float w = 0f; w < 1.6f && !radio.Over && radio.Typed.Length == typed; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                        typed = radio.Typed.Length;
+                    }
+                    SendMouse(new Vector2(1180f, 760f), false, false);
+                    Check(heard && noted && typed > 0, "la voix m'a dit mes deux chiffres, et la porte en a " + typed + ", tapés à deux doigts");
+                }
+                else if (id == "pape")
+                {
+                    // un clic : mon ampoule s'allume ; clic droit : « MAINTENANT ! » (crié pour rien : la table peut y gagner un scandale)
+                    var button = new Vector2(960f, 850f);
+                    yield return Click(button); yield return new WaitForSecondsRealtime(0.25f);
+                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.pape.lit.Count && Screen.DebugLiveView.pape.lit[me] >= 0f, "un clic : je passe à l'antenne, et mon ampoule s'allume");
+                    yield return Shot("../mini-jeux/unity_pape_bouton.png", false);
+                    yield return Click(button, true); yield return new WaitForSecondsRealtime(0.25f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LivePape.Now), "clic droit : je crie « MAINTENANT ! »");
+                    // ensuite je joue bien : ma caméra montre l'écaille, je crie et je clique ; une autre la montre, je clique
+                    bool slip = false, lure = false, proofShot = false, scandalShot = false; int proofs = 0, stamp = Screen.DebugLiveView != null ? Screen.DebugLiveView.pape.stamp : 0, tried = -1;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 70f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LivePape pape && !pape.Over;)
+                    {
+                        var p = Screen.DebugLiveView.pape; proofs = pape.Proofs;
+                        if (p.stamp != stamp)
+                        {
+                            stamp = p.stamp; bool ok = p.stampKind == 1; yield return new WaitForSecondsRealtime(0.4f);
+                            if (ok ? !proofShot : !scandalShot) yield return Shot(ok ? "../mini-jeux/unity_pape_preuve.png" : "../mini-jeux/unity_pape_scandale.png", false);
+                            if (ok) proofShot = true; else scandalShot = true;
+                            continue;
+                        }
+                        if (p.what == 1 && p.u > 0.1f && !slip) { slip = true; yield return Shot("../mini-jeux/unity_pape_ecaille.png", false); }
+                        else if (p.what > 1 && p.u > 0.25f && !lure) { lure = true; yield return Shot("../mini-jeux/unity_pape_fausse_alerte.png", false); }
+                        // un clic par occasion, dès que mon bouton est rechargé
+                        if (pape.SlipSeat >= 0 && tried != p.reel.Length && p.cool <= 0f)
+                        {
+                            tried = p.reel.Length;
+                            if (pape.SlipSeat == me) yield return Click(button, true);
+                            yield return Click(button);
+                        }
+                        yield return null;
+                    }
+                    Check(proofs > 0, "l'écaille est passée à l'antenne " + proofs + " fois (vue sur ma caméra : " + slip + ")");
+                }
                 else
                 {
                     yield return Shot("../mini-jeux/unity_garde_jeu.png", false);
@@ -1872,7 +1946,11 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(1.0f); yield return Shot("../mini-jeux/unity_" + id + "_fin.png", false);
                 for (float w = 0f; w < 8f && game.LiveNow != null; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                 Check(game.Phase != Deck.Rules.Flow.FlowPhase.Live && game.LivePlayed.Count > 0 && game.LivePlayed.Last().Key == id, "le mini-jeu est fini et la partie continue (phase " + game.Phase + ")");
-                Settle(); yield return new WaitForSecondsRealtime(1.6f); yield return Shot("../mini-jeux/unity_" + id + "_resultat.png", false);
+                // le compte rendu s'ouvre tout seul : on le photographie avant de le fermer (Settle le ferme ; jusqu'au 24 décembre la photo montrait la page d'après)
+                for (float w = 0f; w < 5f && !Screen.DebugNoticeOpen; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                Check(Screen.DebugNoticeOpen, "le compte rendu du mini-jeu est à l'écran");
+                yield return new WaitForSecondsRealtime(1.6f); yield return Shot("../mini-jeux/unity_" + id + "_resultat.png", false);
+                Settle();
             }
             LocalGameController.LiveRealTime = live; _c.botsForOtherSeats = bots; Deck.Authority.ArcanaAuthority.GrandMapMode = grand;
         }

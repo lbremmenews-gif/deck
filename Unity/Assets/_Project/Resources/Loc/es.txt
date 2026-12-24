@@ -6422,7 +6422,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Mantén el clic para correr. Suéltalo: te escondes tras un cactus de cartón. Clic derecho: gritar «¡Alto!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Cuando tengas los prismáticos, calla. Y grita «¡Alto!» cuando no pase nada.
 {0} cartes améliorées chacun.	{0} cartas mejoradas cada uno.
-{0} pièces par personne arrivée, et un coffre.	{0} monedas por cada persona que llegue, y un cofre.
+{0} pièces par joueur arrivé, et un coffre.	{0} monedas por cada jugador que llegue, y un cofre.
 {0} bonnes réponses	{0} respuestas correctas
 {0} bonne réponse	{0} respuesta correcta
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voz cuelga, un poco ofendida. Cada uno mejora {0} cartas.
@@ -6458,10 +6458,10 @@ Les gardes tirent du gros sel.	Los guardias disparan sal gorda.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Cada uno recibe {0} monedas con una cabecita verde acuñada.
 Le butin	El botín
 Le hangar	El hangar
-{0} par personne arrivée.	{0} por cada persona que llegó.
+{0} par joueur arrivé.	{0} por cada jugador que llegó.
 Combien de puits ?	¿Cuántos pozos?
 De quelle couleur étaient les puits ?	¿De qué color eran los pozos?
-Combien de échelles ?	¿Cuántas escaleras?
+Combien d'échelles ?	¿Cuántas escaleras?
 De quelle couleur étaient les échelles ?	¿De qué color eran las escaleras?
 Combien de chaises ?	¿Cuántas sillas?
 De quelle couleur étaient les chaises ?	¿De qué color eran las sillas?

@@ -6463,7 +6463,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Halte die Maustaste gedrückt, um zu laufen. Lass los: Du versteckst dich hinter einem Pappkaktus. Rechtsklick: „Stopp!“ rufen.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Wenn du das Fernglas hast, schweig. Und ruf „Stopp!“, wenn gar nichts ist.
 {0} cartes améliorées chacun.	{0} verbesserte Karten für jeden.
-{0} pièces par personne arrivée, et un coffre.	{0} Münzen pro Person im Ziel, und eine Truhe.
+{0} pièces par joueur arrivé, et un coffre.	{0} Münzen pro Spieler im Ziel, und eine Truhe.
 {0} bonnes réponses	{0} richtige Antworten
 {0} bonne réponse	{0} richtige Antwort
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	Die Stimme legt auf, leicht beleidigt. Jeder verbessert {0} Karten.
@@ -6499,10 +6499,10 @@ Les gardes tirent du gros sel.	Die Wachen schießen mit Steinsalz.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Jeder erhält {0} Münzen, geprägt mit einem kleinen grünen Kopf.
 Le butin	Die Beute
 Le hangar	Der Hangar
-{0} par personne arrivée.	{0} pro Person im Ziel.
+{0} par joueur arrivé.	{0} pro Spieler im Ziel.
 Combien de puits ?	Wie viele Brunnen?
 De quelle couleur étaient les puits ?	Welche Farbe hatten die Brunnen?
-Combien de échelles ?	Wie viele Leitern?
+Combien d'échelles ?	Wie viele Leitern?
 De quelle couleur étaient les échelles ?	Welche Farbe hatten die Leitern?
 Combien de chaises ?	Wie viele Stühle?
 De quelle couleur étaient les chaises ?	Welche Farbe hatten die Stühle?
