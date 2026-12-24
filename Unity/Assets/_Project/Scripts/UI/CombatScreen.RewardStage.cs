@@ -69,7 +69,7 @@ namespace Deck.UI
                 Place(s, 960f + (i - (heroes.Count - 1) * 0.5f) * RsStep, RsTop + h * 0.5f, RsW, h);
                 float top = -h * 0.5f;
                 Image band = Img(s, "paquet_bandeau", "Bandeau"); band.raycastTarget = false;
-                band.color = Color.Lerp(ClassInk(cls), UiKit.Ink, cls == "hibou" ? 0.2f : 0.1f);
+                band.color = HeroBand(cls);
                 Local(band.rectTransform, 0f, top + RsBand * 0.5f, RsW, RsBand);
                 TextMeshProUGUI name = Txt(band.rectTransform, Caps(HeroName(cls)), 27, UiKit.Cream, true, TextAlignmentOptions.Center, 4);
                 Local(name.rectTransform, 0f, 1f, RsW - 40f, 40f);

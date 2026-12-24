@@ -20,17 +20,8 @@ namespace Deck.UI
         /// <summary>QUITTER à la fin d'une partie en ligne : l'hôte du réseau ramène à l'écran de démarrage.</summary>
         public event Action QuitToTitleRequested;
 
-        private bool _rewardIntroDone, _overIntroDone;
+        private bool _rewardIntroDone;
         private float _rewardShownAt = -1f;
-
-        private void SceneVeil(float alpha)
-        {
-            Image veil = Img(_phase, "__aucun", "Voile");
-            veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, alpha);
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-        }
 
         private void TitleRibbon(string title, float cy, float w, float h, Color tint, Color text, float size)
         {
@@ -43,12 +34,12 @@ namespace Deck.UI
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = size;
         }
 
-        /// <summary>Le ruban de fin (combat gagné, partie finie) : titre, phrase en italique, languette « suite ».</summary>
-        private void EndIntro(string title, Color tint, string line, Action next, bool light = false)
+        /// <summary>Le ruban d'un combat gagné hors enquête : titre, phrase en italique, languette « suite ».</summary>
+        private void EndIntro(string title, Color tint, string line, Action next)
         {
-            if (light) PaperVeil(_phase); else SceneVeil(0.9f);
+            RewardStage();
             TitleRibbon(title, 300, 680, 80, tint, UiKit.Ink, 44);
-            TextMeshProUGUI t = Txt(_phase, line, 26, light ? UiKit.Ink : UiKit.Cream, false, TextAlignmentOptions.Top);
+            TextMeshProUGUI t = Txt(_phase, line, 28, UiKit.Cream, false, TextAlignmentOptions.Top);
             PlaceTL(t.rectTransform, 360, 372, 1200, 200);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.fontStyle = FontStyles.Italic;
@@ -68,7 +59,7 @@ namespace Deck.UI
                 string line = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
                 string bledLine = BledLine(f, r, v.playerId);
                 if (bledLine.Length > 0) line += "\n" + bledLine;
-                EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); }, true);
+                EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); });
                 return;
             }
             // « Le Tri » : le paquet choisi demande de désigner les cartes qui sortent ; son écran prend toute la place
@@ -160,109 +151,13 @@ namespace Deck.UI
             PageCheck(o);   // la Page du Livre que ce joueur vient de gagner aussi (CombatScreen.Pages.cs)
             if (restes && FinFilm(f, o)) return; // le film de fin d'abord (CombatScreen.Films.cs) ; l'écran de fin se dessine à sa fin
             if (!restes && DefaiteFilm(f, o)) return; // Melchisédech l'emporte : le film de la défaite d'abord, de la même façon
-            if (!_overIntroDone)
-            {
-                EndIntro(head, restes ? UiKit.Cream : UiKit.Hex(0xe8573f), o.text, () => { _overIntroDone = true; Redraw(); if (restes) Confetti(); });
-                return;
-            }
-            if (DrawUnlock(o)) return; // « Nouveau héros » : entre le bandeau de fin et la feuille (CombatScreen.Unlock.cs)
+            if (DrawUnlock(o)) return; // « Nouveau héros » : entre le film et la feuille (CombatScreen.Unlock.cs)
             if (DrawPageWon(o)) return; // « Une page du Livre s'ouvre » : après le nouveau héros, avant la feuille (CombatScreen.Pages.cs)
-            PaperBack(_phase);
-            EndPoster(o, head, restes); // qui l'emporte, le titre, la phrase (CombatScreen.EndPoster.cs)
-
-            F.AwardV pretre = o.awards.FirstOrDefault(a => a.key == "pretre");
-            if (o.possessedPlayer >= 0)
-            {
-                string cls = ClassOf(f, o.possessedPlayer);
-                BigCard(_phase, FlipNamed(cls), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 275, 576, 330, 516, 2f);
-                Image stamp = Img(_phase, "tampon_ordonne", "L'ordonné");
-                Place(stamp.rectTransform, 275, 596, 380, 110);
-                stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 11f);
-                if (stamp.sprite == null) stamp.color = UiKit.Red;
-                if (pretre != null)
-                {
-                    int cut = pretre.text.IndexOf(" : ", StringComparison.Ordinal);
-                    string line = cut > 0 ? pretre.text.Substring(cut + 3) : pretre.text;
-                    TextMeshProUGUI pl = Txt(_phase, line.Length > 0 ? char.ToUpperInvariant(line[0]) + line.Substring(1) : line, 21, UiKit.Red, false);
-                    Place(pl.rectTransform, 275, 878, 420, 30);
-                    pl.enableAutoSizing = true; pl.fontSizeMin = 13; pl.fontSizeMax = 21;
-                }
-            }
-
-            var list = o.awards.Where(a => a.key != "pretre" && a.key != "meilleur_tour").Take(5).ToList();
-            for (int i = 0; i < list.Count; i++)
-            {
-                F.AwardV a = list[i];
-                float x = 640f + i * 250f;
-                Image coc = Img(_phase, "cocarde", "Cocarde " + a.title);
-                Place(coc.rectTransform, x, 380, 130, 170);
-                Image pic = Img(coc.rectTransform, AwardPicto(a.key), "Picto");
-                Local(pic.rectTransform, 0, -24, 50, 50);
-                TextMeshProUGUI at = Txt(_phase, a.title, 17, UiKit.Ink, true, TextAlignmentOptions.Center);
-                Place(at.rectTransform, x, 476, 240, 28);
-                at.enableAutoSizing = true; at.fontSizeMin = 11; at.fontSizeMax = 17;
-                if (a.player >= 0)
-                {
-                    string cls = ClassOf(f, a.player);
-                    BigCard(_phase, FlipNamed(cls), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, x, 609, 132, 206, 0f);
-                }
-                string legend = a.text;
-                int cut = legend.IndexOf(" : ", StringComparison.Ordinal);
-                if (cut > 0) legend = legend.Substring(cut + 3);
-                string num = a.key == "moulin" ? "×" + a.amount : a.amount.ToString();
-                string amountStr = a.amount.ToString();
-                if (legend.StartsWith("×" + amountStr)) legend = legend.Substring(amountStr.Length + 1);
-                else if (legend.StartsWith(amountStr)) legend = legend.Substring(amountStr.Length);
-                legend = legend.Trim().TrimEnd('.');
-                TextMeshProUGUI nt = Txt(_phase, num, 44, UiKit.Red, true);
-                Place(nt.rectTransform, x, 748, 240, 56);
-                TextMeshProUGUI lt = Txt(_phase, legend, 17, UiKit.Ink, false);
-                Place(lt.rectTransform, x, 794, 240, 28);
-                lt.enableAutoSizing = true; lt.fontSizeMin = 11; lt.fontSizeMax = 17;
-            }
-
-            F.AwardV bestT = o.awards.FirstOrDefault(a => a.key == "meilleur_tour");
-            if (bestT != null)
-            {
-                Image rib = Img(_phase, "ruban_titre", "Meilleur tour");
-                Place(rib.rectTransform, 1140, 916, 1040, 64);
-                if (rib.sprite == null) rib.color = UiKit.Cream;
-                Image crown = Img(_phase, "picto_couronne", "Couronne");
-                Place(crown.rectTransform, 690, 914, 38, 32);
-                TextMeshProUGUI bt = Txt(_phase, "LE MEILLEUR TOUR", 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 5);
-                PlaceTL(bt.rectTransform, 738, 898, 340, 34);
-                string txt = bestT.text;
-                if (txt.Length > 0) txt = char.ToLowerInvariant(txt[0]) + txt.Substring(1);
-                TextMeshProUGUI bx = Txt(_phase, txt.TrimEnd('.'), 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(bx.rectTransform, 1114, 898, 500, 34);
-                bx.enableAutoSizing = true; bx.fontSizeMin = 13; bx.fontSizeMax = 21;
-            }
-
-            TextMeshProUGUI stats = Txt(_phase, "Étages franchis : " + o.chaptersCleared + "    ·    Délivrances : " + o.exorcisms + "    ·    Erreurs du tribunal : " + o.wrongVerdicts,
-                19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(stats.rectTransform, 432, 998, 900, 32);
-            _bottomNotes.Add(stats);
-            if (_seats.LocalSeats)
-                KitButton(_phase, "bouton_jaune", "REJOUER", 1785, 915, 220, 60, 24, UiKit.Ink, () => NewGameRequested?.Invoke());
-            else if (_seats.Replay != null)
-            {
-                // en ligne : tout le monde a le bouton, et chacun revient à la même table, avec le même code (Loïc, 22 décembre)
-                Action again = _seats.Replay;
-                KitButton(_phase, "bouton_jaune", "REJOUER", 1785, 915, 220, 60, 24, UiKit.Ink, () => again());
-                if (!string.IsNullOrEmpty(_seats.ReplayNote))
-                {
-                    TextMeshProUGUI rn = Txt(_phase, _seats.ReplayNote, 18, UiKit.Green, true);
-                    Place(rn.rectTransform, 1785, 852, 230, 52);
-                    rn.textWrappingMode = TextWrappingModes.Normal;
-                    rn.enableAutoSizing = true; rn.fontSizeMin = 12; rn.fontSizeMax = 18;
-                }
-            }
-            // l'un sous l'autre, à droite du ruban du meilleur tour : en bas (y 1015) ils mordaient sur la ligne du Lecteur (capture du 12 décembre)
-            KitButton(_phase, "bouton_creme", "QUITTER", 1785, 982, 180, 52, 20, UiKit.Ink, QuitToTitle);
+            DrawEndStage(f, o, head, restes); // la feuille de fin, sur la scène (CombatScreen.EndStage.cs)
         }
 
-        /// <summary>Captures : passe le ruban de fin (combat gagné ou partie finie).</summary>
-        public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; _finaleUntil = -10f; if (_v != null) DrawOthers(_v); Redraw(); } // saute aussi l'attente du dernier coup (CombatScreen.Finale.cs)
+        /// <summary>Captures : passe le ruban d'un combat gagné.</summary>
+        public void DebugSkipEndIntro() { _rewardIntroDone = true; _finaleUntil = -10f; if (_v != null) DrawOthers(_v); Redraw(); } // saute aussi l'attente du dernier coup (CombatScreen.Finale.cs)
 
         /// <summary>Essai en ligne : le bouton QUITTER de la feuille de fin.</summary>
         public void DebugQuitAtEnd() => QuitToTitle();
