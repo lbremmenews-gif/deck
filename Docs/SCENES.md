@@ -21,7 +21,7 @@ je n'aime pas ça ». Cette partie l'emporte sur ce qui est écrit plus bas.
 
 - **La règle** : le décor est la vedette. Il est en pleine lumière et rien ne couvre ses choses. Les choix sont lisibles, à mi-hauteur, jamais en
   bas ni en grand au milieu. Une chose ne se montre qu'une fois : dans le lieu.
-- **Le lieu** : tout ce qui compte se dessine à gauche de x 940. Les choses à choisir y sont, sans étiquette ; pour un joueur (Péage, Sacre, Bras
+- **Le lieu** : tout ce qui compte se dessine à gauche de x 940. Les choses à choisir y sont, sans étiquette ; pour un joueur (Sacre, Bras
   droit), le signe de son héros est posé dessus. Plus de feuille sous les PV des autres : le voile du jeu (`OthersVeil`) suffit.
 - **La colonne** (milieu x 1250, 580 de large, centrée en hauteur entre y 74 et 1010) : ruban du titre, récit, une plaque par réponse (140 de
   haut), la règle avec les bulletins, le ruban du vocal, le bouton du possédé. `S.colonne(x)` la déplace si elle couvre quelque chose (l'Arc : 1340).
@@ -143,7 +143,7 @@ toutes ces interfaces »). Comme le Christ cosmique : chaque écran de lieu de l
 colonne des PV : ces lieux appellent `S.sansFiche()` et le coin en haut à gauche reste au décor. Ce qui leur est commun (ciel, nuage du sol,
 anges couverts d'yeux, écriteau) est dans `scenes/_carte.js` (`window.CARTE`), chargé avant les autres.
 
-- Votes de lieu (phase `Place`, `GridV.placeId`) : `lieu_peage` (l'épée = Combattre, le tronc à pièces = Payer, un sac par joueur = le fardeau),
+- Votes de lieu (phase `Place`, `GridV.placeId`) : `lieu_peage` (l'épée = Se battre, la main pleine de pièces = Payer, les deux cartes au boulet = Porter le fardeau),
   `lieu_sacre` (un tabouret par joueur, la couronne passe de l'un à l'autre), `lieu_longue_vue` (la longue-vue = Regarder, la malle = Fouiller),
   `lieu_bras` (une manche par joueur sur la tringle, le linge = Refuser : la case 9, rangée par le jeu sur la réponse qui commence par « Refuser »).
   Le vote passe par `DrawScene` avec un `EventV` fabriqué (`CombatScreen.MapScenes.cs`, `MapPlaceScene`) ; le clic envoie `PlaceVote` avec
@@ -152,11 +152,15 @@ anges couverts d'yeux, écriteau) est dans `scenes/_carte.js` (`window.CARTE`), 
 - Comptes rendus (phase `MapInfo`, par leur titre, table `CombatScreen.MapScenes`) : `lieu_autel` (L'Autel du Prêtre : pain tiède, mâchoire
   sous la nappe), `lieu_pain` (Le Pain rompu : table mise, chaise reculée), `lieu_gardien` (Le Gardien parle : vaincu, assis, un œil s'ouvre),
   `lieu_porte` (La Porte et La Porte de l'étage : lumière dessous), `lieu_cloche` (La Cloche : elle balance et sonne), `lieu_repousse` (source
-  tiède), `lieu_carte_tresor` (parchemin cloué) ; Le Péage, La Longue-Vue et Le Bras droit gardent leur lieu, pièces immobiles. La feuille de
+  tiède), `lieu_carte_tresor` (parchemin cloué) ; La Longue-Vue et Le Bras droit gardent leur lieu, pièces immobiles. La feuille de
   droite porte le titre, les lignes du jeu et CONTINUER (`grid:ack`). La Nuit a été retirée du jeu : pas de lieu.
 - Avis (`Notice`, par leur titre) : `lieu_ange` (Un ange majeur, immense, ses yeux clignent), `lieu_tresor` (Le Trésor, le coffre ouvert),
   `lieu_faussee` (Case faussée, le sol fendu, la Porte qui a sauté), `lieu_nuee` (La nuée, des cartes qui flottent), Le Sacre, La Longue-Vue,
   Le Bras droit. Le lieu immobile sous la feuille, la languette « suite » (`DrawNoticeScene`).
+- **Le Péage, refait le 24 décembre** (Loïc : « vraiment moche », « vraiment trop long ») : un ange douanier dans sa guérite, son bras rayé fait la
+  barrière. Trois réponses au lieu de six ; le premier qui porte le fardeau règle l'affaire sans attendre les autres ; qui a moins de 25 pièces
+  donne tout ce qu'il a ; après, un avis (`Notice`) au lieu d'un compte rendu à refermer à quatre. Sur le décor de l'avis, le bras est levé :
+  `S.vue()` dit ce qu'on peint (`jeu`, `nu`, `info`).
 - Tous les comptes rendus sont dans `scenes/lieu_rapports.js` (fonction `rapport`, mode `Info` : la maquette dessine CONTINUER).
 - Test au clic : lot Y (`-deck-click-lots Y`) ; le Péage est aussi vérifié au lot M. Sans les images d'un lieu, l'écran d'avant reprend.
 

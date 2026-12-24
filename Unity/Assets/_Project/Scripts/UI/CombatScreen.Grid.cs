@@ -877,8 +877,7 @@ namespace Deck.UI
         private void GridPlaceZone(F.FlowView f, F.GridV g, int me)
         {
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
-            // Le Péage a jusqu'à six réponses (combattre, payer, le fardeau pour chacun des quatre joueurs) : à six, les boutons se serrent
-            // pour finir au-dessus de la ligne d'attente (y 638).
+            // à six réponses, les boutons se serrent pour finir au-dessus de la ligne d'attente (y 638)
             int n = Mathf.Min(g.options.Count, 6);
             float step = n > 5 ? 51f : 62f, bh = n > 5 ? 46f : 54f;
             DebugGridOptions = n;

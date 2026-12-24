@@ -4953,11 +4953,11 @@ namespace Deck.UI
                     peage = true;
                     Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                    Check(Screen.DebugGridOptions >= 3, "le Péage propose ses réponses (" + Screen.DebugGridOptions + " : " + string.Join(" · ", vv.flow.grid.options) + ")");
+                    Check(Screen.DebugGridOptions == 3, "le Péage propose ses trois réponses (" + Screen.DebugGridOptions + " : " + string.Join(" · ", vv.flow.grid.options) + ")");
                     Check(Screen.DebugMapSceneId == "lieu_peage", "le Péage se joue dans son lieu, plein écran (« " + Screen.DebugMapSceneId + " »)");
                 { float o0 = Time.realtimeSinceStartup; while (Screen.DebugOmenOpen && Time.realtimeSinceStartup - o0 < 5f) yield return null; }
                     yield return Shot("../coups/unity_peage.png");
-                    _c.Authority.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlaceVote, 0, -1, -1)); // Combattre
+                    _c.Authority.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlaceVote, 0, -1, -1)); // Se battre
                     continue;
                 }
                 if (vv.phase != "Reward") continue;
