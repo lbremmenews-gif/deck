@@ -547,6 +547,7 @@ namespace Deck.UI
         private void TickHeroInk()
         {
             // le médaillon du don de naissance tourne très lentement, comme un soleil (polir, 21 décembre : moins austère)
+            TickHeroBackdrop(Time.unscaledDeltaTime);
             if (_ficheMedal != null) _ficheMedal.localEulerAngles = new Vector3(0, 0, -Time.time * 7f);
             if (_ficheInk == null) return;
             float e = Mathf.Clamp01((Time.time - _cardIn) / 0.3f);
@@ -604,6 +605,7 @@ namespace Deck.UI
             // une flaque de lumière chaude sur la table, sous la fiche et la carte (LightVeil : ombre sépia des bords, bougie qui tremble)
             Image veil = LightVeil.Add(_page, new Vector4(0.5f, 0.52f, 0.78f, 0.85f), 0.8f);
             if (veil != null) veil.transform.SetAsFirstSibling();
+            HeroBackdrop(cls, locked); // l'aplat et les rayons à sa couleur, sous la lumière (TitleMenu.HeroColor.cs)
             float FX = atTable ? 466f : 176f, FY = 100f, FW = atTable ? 700f : 940f, FH = 680f;
             _ficheDx = FX - 176f; _ficheDw = 940f - FW;
             Image fiche = Img(_page, atTable ? "fiche_table" : "fiche_heros", "Fiche");
@@ -731,8 +733,11 @@ namespace Deck.UI
             Clickable(_okTab, Validate);
             TextMeshProUGUI ready = Txt(_page, "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
             Place(ready.rectTransform, 1846, 876, 120, 30);
-            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Red, false);
-            Place(warn.rectTransform, 904, 1052, 1100, 30);
+            // sur une étiquette de papier : écrit à même le fond de couleur, il se perdait
+            Image strip = Img(_page, null, "Étiquette"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);
+            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Hex(0xa8321f), false);
+            Place(warn.rectTransform, 700, 1040, 1100, 30);
+            Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.GetPreferredValues(warn.text).x + 48f), 42);
         }
 
         private void DrawSettings()
