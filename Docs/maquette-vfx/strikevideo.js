@@ -1,15 +1,21 @@
-// node strikevideo.js <dossier d'images> : aperçu des coups du Paradis (une scène par coup : l'ange, le héros visé, le coup, la secousse, le nombre).
+// node strikevideo.js <dossier d'images> [anges|noms] [début] : aperçu des coups du Paradis (une scène par coup : l'ange, le héros visé, le coup, la secousse,
+// le nombre). « anges » : les coups propres du 24 décembre (strikesanges.js). [début] : numéro de la première image (pour partager le rendu en plusieurs lancements).
+// Puis : ffmpeg -framerate 12 -i <dossier>/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 20 -r 24 coups.mp4
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.setContent('<html><body></body></html>');
-  for (const f of ['cards.js', 'strikes.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
-  const paper = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'out/paper_0.png')).toString('base64');
+  for (const f of ['cards.js', 'strikes.js', 'strikesanges.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  const paper = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'outils/papier.png')).toString('base64');
   await p.evaluate(async (paper) => { const img = new Image(); img.src = paper; await img.decode(); window.PAPER = img; }, paper);
   const dir = process.argv[2]; fs.mkdirSync(dir, { recursive: true });
-  const segs = [['main', 'reflet', 'rat', 12], ['machoire', 'affame', 'crapaud', 16], ['rayon', 'delta', 'hibou', 18], ['glaive', 'justice', 'serpent', 22], ['trompette', 'clairon', 'rat', 11], ['plumes', 'seraphin', 'crapaud', 15], ['roue', 'roue', 'hibou', 20], ['corde', 'pendu', 'serpent', 13], ['faux', 'moissonneur', 'crapaud', 19], ['fleche', 'amoureux', 'hibou', 14], ['tampon', 'tamponneur', 'serpent', 12], ['gomme', 'blanc', 'rat', 10], ['etoile', 'voix', 'crapaud', 16], ['vague', 'eclusier', 'hibou', 15], ['calice', 'melchisedech', 'rat', 24]];
-  const PER = 24; let n = 0;
+  const old = [['main', 'reflet', 'rat', 12], ['machoire', 'affame', 'crapaud', 16], ['rayon', 'delta', 'hibou', 18], ['glaive', 'justice', 'serpent', 22], ['trompette', 'clairon', 'rat', 11], ['plumes', 'seraphin', 'crapaud', 15], ['roue', 'roue', 'hibou', 20], ['corde', 'pendu', 'serpent', 13], ['faux', 'moissonneur', 'crapaud', 19], ['fleche', 'amoureux', 'hibou', 14], ['tampon', 'tamponneur', 'serpent', 12], ['gomme', 'blanc', 'rat', 10], ['etoile', 'voix', 'crapaud', 16], ['vague', 'eclusier', 'hibou', 15], ['calice', 'melchisedech', 'rat', 24]];
+  const anges = [['fourche', 'epouvantail', 'rat', 15], ['note', 'choriste', 'crapaud', 11], ['cisailles', 'jardinier', 'hibou', 12], ['ecriteau', 'piquet', 'serpent', 15], ['fruit', 'raccrocheur', 'poisson', 12],
+    ['aplomb', 'delta', 'chien', 14], ['projecteur', 'luminaire', 'hibou', 17], ['compte', 'guetteur', 'rat', 11], ['miroir', 'reflet', 'crapaud', 15], ['harpe', 'harpe', 'serpent', 6], ['verre', 'braise', 'chien', 12],
+    ['rature', 'greffier', 'poisson', 17], ['rideau', 'guichetier', 'rat', 18], ['couverts', 'convive', 'crapaud', 16], ['cloche', 'tablee', 'hibou', 34], ['livre', 'papesse', 'serpent', 28], ['croissant', 'lune', 'rat', 32], ['epee_feu', 'cherubin', 'chien', 34], ['mille_yeux', 'gabriel', 'crapaud', 32]];
+  const want = process.argv[3], segs = !want ? old : want === 'anges' ? anges : old.concat(anges).filter(s => want.split(',').indexOf(s[0]) >= 0);
+  const PER = 24; let n = +(process.argv[4] || 0);
   for (let si = 0; si < segs.length; si++) for (let k = 0; k < PER; k++) {
     const d = await p.evaluate(a => { const [seg, k, si] = a, [strike, foe, hero, dmg] = seg; const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const x = c.getContext('2d');
       const f = k < 3 ? -1 : k <= 8 ? k - 3 : k === 9 ? 5 : k <= 19 ? k - 4 : 16, hit = k - 8;        // hit : images depuis l'impact

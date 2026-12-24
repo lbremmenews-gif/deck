@@ -195,8 +195,70 @@ namespace Deck.UI
         private static Texture2D StrikeSheet(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
-            if (!StrikeSheets.TryGetValue(name, out Texture2D t)) { t = Resources.Load<Texture2D>("Strikes/coup_" + name); StrikeSheets[name] = t; }
+            if (!StrikeSheets.TryGetValue(name, out Texture2D t))
+            {
+                t = StrikeLoads.TryGetValue(name, out ResourceRequest ahead) && ahead.isDone ? ahead.asset as Texture2D : Resources.Load<Texture2D>("Strikes/coup_" + name);
+                StrikeLoads.Remove(name);
+                StrikeSheets[name] = t;
+            }
             return t;
+        }
+
+        private static readonly Dictionary<string, ResourceRequest> StrikeLoads = new Dictionary<string, ResourceRequest>();
+
+        /// <summary>
+        /// Chaque ange a son coup à lui (24 décembre) : les planches des anges de ce combat se chargent en tâche de fond dès qu'ils sont là,
+        /// pour que le premier coup de chacun ne fasse pas attendre l'écran.
+        /// </summary>
+        private void PreloadStrikes()
+        {
+            if (!Application.isPlaying || _v == null || !_v.hasFlow || _v.flow == null || _v.flow.combat == null) return;
+            foreach (var f in _v.flow.combat.foes) { PreloadStrike(f.strike); if (f.strikeAll != f.strike) PreloadStrike(f.strikeAll); }
+        }
+
+        private static void PreloadStrike(string name)
+        {
+            if (string.IsNullOrEmpty(name) || StrikeSheets.ContainsKey(name) || StrikeLoads.ContainsKey(name)) return;
+            StrikeLoads[name] = Resources.LoadAsync<Texture2D>("Strikes/coup_" + name);
+        }
+
+        /// <summary>
+        /// Le bruit propre à chaque coup, par-dessus celui des dégâts (les bruitages du jeu, plus graves ou plus aigus) : la paille et le bois
+        /// de la fourche, le verre du miroir, le livre qui claque. Clé, volume, hauteur.
+        /// </summary>
+        private static readonly Dictionary<string, (string key, float volume, float pitch)> StrikeSounds = new Dictionary<string, (string, float, float)>
+        {
+            { "fourche", ("feuilles", 0.8f, 0.9f) }, { "note", ("foire_cloche", 0.55f, 0.7f) }, { "cisailles", ("foire_pince", 0.7f, 1.1f) }, { "mille_yeux", ("foire_bouton", 0.6f, 0.6f) },
+            { "aplomb", ("foire_bois", 0.8f, 0.6f) }, { "compte", ("plume", 0.8f, 0.7f) }, { "projecteur", ("neon", 0.75f, 0.9f) }, { "croissant", ("lancer", 0.8f, 0.7f) },
+            { "verre", ("foire_verre", 0.75f, 0.85f) }, { "fruit", ("splash", 0.8f, 0.8f) }, { "harpe", ("presage", 0.8f, 0.55f) }, { "ecriteau", ("marteau", 0.7f, 0.9f) },
+            { "miroir", ("foire_miroir", 0.8f, 1f) }, { "livre", ("livre_ferme", 0.9f, 0.9f) }, { "epee_feu", ("feu", 0.7f, 1.1f) }, { "rature", ("plume", 0.9f, 0.9f) },
+            { "rideau", ("foire_ferraille", 0.75f, 0.8f) }, { "couverts", ("tasse", 0.8f, 1.1f) }, { "cloche", ("foire_cloche_force", 0.5f, 0.75f) }
+        };
+
+        /// <summary>Le bruit du dernier coup d'ange (tests).</summary>
+        public string DebugLastStrikeSound = "";
+
+        private void StrikeSound(string name)
+        {
+            if (string.IsNullOrEmpty(name) || !StrikeSounds.TryGetValue(name, out var s)) return;
+            DebugLastStrikeSound = s.key;
+            Sfx.Play(s.key, s.volume, s.pitch);
+        }
+
+        /// <summary>Tests (lot AN) : joue le coup d'un ange sur le premier héros à l'écran ; rend l'heure d'écran de l'impact, -1 si la planche manque.</summary>
+        public float DebugPlayStrike(string name, int amount)
+        {
+            if (StrikeSheet(name) == null) return -1f;
+            UnitW pick = null;
+            foreach (UnitW uw in _unitsById.Values) if (uw.root != null && uw.hero && !uw.creature && !uw.key.Contains(":demon:")) { pick = uw; break; }
+            if (pick == null) return -1f;
+            float t0 = Now + 0.05f, hit = t0 + StrikeImpactTime;
+            int target = pick.id;
+            DebugLastStrikeSound = "";
+            SpawnStrike(name, target, t0, ++_foeSlotN);
+            At(hit, () => StrikeImpactAt(target, amount, name));
+            Pop(target, "-" + amount, UiKit.Red, null, hit, true, amount, true);
+            return hit;
         }
 
         private Deck.Rules.Flow.FoeV FoeView(int id)
@@ -332,6 +394,7 @@ namespace Deck.UI
             if (!_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (Application.isPlaying)
             {
+                if (lead) StrikeSound(name);
                 if (lead) Juice.HitStop(0.09f);
                 Juice.Shake(name == "poing" ? 28f : amount <= 0 ? 4f : amount < 10 ? 6f : amount <= 20 ? 12f : 18f, name == "poing" ? 0.55f : 0.3f);
                 if (name == "poing") Juice.HitStop(0.12f);
