@@ -21,6 +21,9 @@ namespace Deck.UI
         public bool DebugPopupOpen => _popupOpen;
 
         private static readonly string[] PileTitles = { "Ta pioche", "Ta défausse", "Parties pour ce combat" };
+        // le tapis de jeu : vert pour le deck, puis une couleur par pile (l'ordre de PileTitles)
+        private static readonly Color DeckFelt = UiKit.Hex(0x3f6a48);
+        private static readonly Color[] PileFelts = { UiKit.Hex(0x2f548f), UiKit.Hex(0x96301f), UiKit.Hex(0x5d4585) };
 
         /// <summary>0 pioche, 1 défausse, 2 cartes parties.</summary>
         public void ShowPile(int which)
@@ -29,45 +32,53 @@ namespace Deck.UI
             List<Deck.Rules.Flow.CardV> pile = null;
             if (f != null && f.combat != null)
                 pile = which == 0 ? f.combat.drawPile : which == 1 ? f.combat.discardPile : f.combat.exhaustPile;
-            ShowCardGrid(PileTitles[Mathf.Clamp(which, 0, 2)], pile ?? new List<Deck.Rules.Flow.CardV>());
+            which = Mathf.Clamp(which, 0, 2);
+            ShowCardGrid(PileTitles[which], pile ?? new List<Deck.Rules.Flow.CardV>(), PileFelts[which]);
             if (which != 0 || pile == null || pile.Count < 2) return;
-            TextMeshProUGUI note = Txt(_popup, "Rangée par nom, pas dans l'ordre du tirage.", 19, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI note = Txt(_popup, "Rangée par nom, pas dans l'ordre du tirage.", 20, UiKit.Cream, false, TextAlignmentOptions.MidlineRight);
             note.fontStyle = FontStyles.Italic;
             Place(note.rectTransform, 1590f, 196f, 420f, 36f); // à la place des intercalaires du deck
-            note.enableAutoSizing = true; note.fontSizeMin = 14; note.fontSizeMax = 19; note.textWrappingMode = TextWrappingModes.NoWrap;
+            note.enableAutoSizing = true; note.fontSizeMin = 14; note.fontSizeMax = 20; note.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         /// <summary>
-        /// La grille des cartes (pioche, défausse, cartes parties, deck) : pas de panneau ni de bouton FERMER ; voile de papier clair,
-        /// titre et nombre de cartes à l'encre, petite croix d'encre en haut à droite ; les vraies faces des cartes, à la taille qui tient.
+        /// La grille des cartes (pioche, défausse, cartes parties, deck) : posées sur un tapis de jeu cousu, à la couleur de la pile
+        /// (24 décembre, « trop austère » ; Docs/maquette-vfx/tapis.js), titre et nombre de cartes en crème, petite croix en haut à droite ; les vraies faces des cartes, à la taille qui tient.
         /// Échap, la croix ou un clic à côté la referme.
         /// </summary>
-        private void ShowCardGrid(string title, List<Deck.Rules.Flow.CardV> cards)
+        private void ShowCardGrid(string title, List<Deck.Rules.Flow.CardV> cards, Color? felt = null)
         {
             ClosePopup();
             _popupOpen = true;
-            RawImage veil = PaperVeil(_popup, 0.94f);
+            // écran plus large que 16/9 : l'ourlet du tapis continue de chaque côté
+            Image hem = Img(_popup, "__aucun", "Ourlet"); hem.sprite = null; hem.color = Color.Lerp(felt ?? DeckFelt, UiKit.Ink, 0.3f); hem.raycastTarget = true;
+            PlaceTL(hem.rectTransform, -400f, -400f, StageW + 800f, StageH + 800f);
+            Image veil = Img(_popup, "tapis_cartes", "Tapis de jeu");
+            veil.color = felt ?? DeckFelt;
+            veil.raycastTarget = true;
+            UiKit.Stretch(veil.rectTransform);
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
             string head = title + " · " + cards.Count + (cards.Count > 1 ? " cartes" : " carte");
             DebugPopupTitle = title + " · " + cards.Count;
-            TextMeshProUGUI t = Txt(_popup, Caps(head), 32, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
-            Place(t.rectTransform, 960, 196, 800, 50); // sous la bande du Lecteur, qui finit à y 166 : à y 186, ils se touchaient
-            t.enableAutoSizing = true; t.fontSizeMin = 20; t.fontSizeMax = 32; t.textWrappingMode = TextWrappingModes.NoWrap;
-            InkStroke(_popup, 960 - 150, 226, 300, 4, 0.6f);
-            // la petite croix d'encre
+            TextMeshProUGUI t = Txt(_popup, Caps(head), 46, UiKit.Cream, true, TextAlignmentOptions.Center, 4);
+            Place(t.rectTransform, 960, 200, 780, 58); // sous la bande du Lecteur, qui finit à y 166 : à y 186, ils se touchaient
+            t.enableAutoSizing = true; t.fontSizeMin = 24; t.fontSizeMax = 46; t.textWrappingMode = TextWrappingModes.NoWrap;
+            Gothic(t, head);
+            // la petite croix
             Image hit = Img(_popup, "__aucun", "Croix");
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0.004f);
             hit.canvasRenderer.cullTransparentMesh = false;
             Place(hit.rectTransform, 1834, 86, 64, 64);
             hit.raycastTarget = true;
-            InkStrokeLocal(hit.rectTransform, 0, 0, 46, 6, 45f);
-            InkStrokeLocal(hit.rectTransform, 0, 0, 46, 6, -45f);
+            InkStrokeLocal(hit.rectTransform, 0, 0, 46, 7, 45f);
+            InkStrokeLocal(hit.rectTransform, 0, 0, 46, 7, -45f);
+            foreach (Image bar in hit.GetComponentsInChildren<Image>()) if (bar != hit) bar.color = UiKit.Cream;
             MakeClickable(hit, ClosePopup);
             if (cards.Count == 0)
             {
-                TextMeshProUGUI e = Txt(_popup, "Aucune carte.", 26, UiKit.Ink, false);
+                TextMeshProUGUI e = Txt(_popup, "Aucune carte.", 32, UiKit.Cream, false);
                 e.fontStyle = FontStyles.Italic;
                 Place(e.rectTransform, 960, 520, 600, 60);
                 return;
@@ -149,11 +160,11 @@ namespace Deck.UI
             foreach (var k in new[] { ("attaque", "attaque"), ("parade", "parade"), ("pouvoir", "pouvoir"), ("malediction", "malédiction") })
             {
                 int n = cards.Count(c => c.kind == k.Item1);
-                if (n > 0) parts.Add("<b>" + n + "</b> " + k.Item2 + (n > 1 ? "s" : ""));
+                if (n > 0) parts.Add("<b><color=#f0c04a>" + n + "</color></b> " + k.Item2 + (n > 1 ? "s" : ""));
             }
-            TextMeshProUGUI t = Txt(_popup, string.Join("   ", parts), 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI t = Txt(_popup, string.Join("   ", parts), 23, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
             Place(t.rectTransform, 330f, 196f, 430f, 36f); // x 115 à 545 : le titre le plus long (« Parties pour ce combat ») commence après
-            t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 21; t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 23; t.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         private string ShadowOf(CardView cv)

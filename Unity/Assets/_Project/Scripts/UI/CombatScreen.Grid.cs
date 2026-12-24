@@ -479,12 +479,12 @@ namespace Deck.UI
                 sb.fontStyle = FontStyles.Italic;
                 sb.textWrappingMode = TextWrappingModes.Normal;
                 sb.enableAutoSizing = true; sb.fontSizeMin = 14; sb.fontSizeMax = 21;
-                PlaceTL(sb.rectTransform, GridRx, 136f, GridRw - 20f, 82f);
+                PlaceTL(sb.rectTransform, GridRx, 132f, GridRw - 20f, 60f);
                 if (subTip != null)
                 {
                     // la boîte suit la ligne écrite (une ligne) : la bulle ne s'ouvre pas sous les cartes
                     sb.rectTransform.sizeDelta = new Vector2(Mathf.Min(GridRw - 20f, sb.Measure(sub).x + 8f), 30f);
-                    PlaceTL(sb.rectTransform, GridRx, 136f, sb.rectTransform.sizeDelta.x, 30f);
+                    PlaceTL(sb.rectTransform, GridRx, 134f, sb.rectTransform.sizeDelta.x, 30f);
                     TipOnText(sb.rectTransform, "Le Chef", subTip);
                 }
             }
@@ -522,7 +522,7 @@ namespace Deck.UI
                 float cx = GridSeatX(i);
                 Image chip = ink ? Img(_phase, "lavis_jaune", "Joueur " + s.name) : GridBox(_phase, GridSeenPaper, "Joueur " + s.name);
                 if (ink) chip.color = rest;
-                Place(chip.rectTransform, cx, 258f, 222f, 56f);
+                Place(chip.rectTransform, cx, 226f, 222f, 56f);
                 if (!ink) UiKit.InkOutline(chip.gameObject, 2f);
                 Image sign = Img(chip.transform, "signe_" + s.classId, "Signe");
                 Local(sign.rectTransform, -86f, 0f, ink ? 44f : 40f, ink ? 44f : 40f);
@@ -568,7 +568,7 @@ namespace Deck.UI
             if (ink && f.seats.Count > 0)
             {
                 Image line = Img(_phase, "souligne_encre", "Trait sous les joueurs");
-                PlaceTL(line.rectTransform, GridRx, 292f, GridRw - 20f, 8f);
+                PlaceTL(line.rectTransform, GridRx, 260f, GridRw - 20f, 8f);
             }
         }
 
@@ -679,6 +679,7 @@ namespace Deck.UI
         {
             bool chief = g.chief == me;
             bool troubled = f.possessed && !chief && (_gridFogWas || g.fog);
+            PagePlate(PnViolet);   // l'enluminure violette derrière la boule (CombatScreen.Compass.cs)
             DebugBallShown = true; DebugBallWaits = g.ballReady; DebugBallNumber = g.lantern; DebugBallTroubled = troubled; DebugBallSays = 0;
             if (g.lantern < 0)
             {
@@ -686,42 +687,43 @@ namespace Deck.UI
                 {
                     // le Chef : la boule attend son clic (les rayons battent, elle respire)
                     const float size = 290f;
-                    RectTransform ball = GridBall(_phase, 1415f, 458f, size, true, -1, false);
+                    RectTransform ball = GridBall(_phase, 1415f, 450f, size, true, -1, false);
                     Image hit = GridBox(ball, new Color(1f, 1f, 1f, 0f), "Toucher la boule");
                     Local(hit.rectTransform, 0f, -BallGlassY * size, 0.72f * size, 0.72f * size);
                     MakeClickable(hit, () => PlayFlow(FK.MapAck));
                     DebugTarget("grid:ball", hit);
                     BallHint(() => PlayFlow(FK.MapAck));
                     // le décompte, sous la boule (ses rayons s'arrêtent vers y 607 quand elle respire ; « Annonces » commence à y 663)
-                    TextMeshProUGUI left = Txt(_phase, "", 20, UiKit.Red, true, TextAlignmentOptions.Center);
+                    TextMeshProUGUI left = Txt(_phase, "", 20, UiKit.Cream, true, TextAlignmentOptions.Center);
                     left.textWrappingMode = TextWrappingModes.NoWrap;
                     left.enableAutoSizing = true; left.fontSizeMin = 14; left.fontSizeMax = 20;
-                    Place(left.rectTransform, 1415f, 632f, 520f, 28f);
+                    Place(left.rectTransform, 1415f, 618f, 520f, 28f);
                     BallCountdown(g, left, "Encore {0} s, sinon " + TimeoutWho(f) + ".");
                     return;
                 }
-                GridBall(_phase, 1415f, 446f, 260f, false, -1, troubled);
+                GridBall(_phase, 1415f, 430f, 260f, false, -1, troubled);
                 string wait = troubled ? "Tu as troublé la boule : elle ment de 2 pas à ce Chef, sans qu'il le sache."
                     : g.ballWaiting ? "Le Chef doit cliquer la boule, puis annoncer un chiffre à la table." : "Le Chef a lu la boule. La table attend son annonce.";
-                TextMeshProUGUI wl = WaitLine(_phase, wait, 612f, 1415f, 900f);
+                TextMeshProUGUI wl = WaitLine(_phase, wait, 600f, GridRx + PnW * 0.5f, PnW - 70f);
+                wl.color = UiKit.Cream;
                 if (g.ballWaiting || g.announceWaiting) BallCountdown(g, wl, wait + " Encore {0} s, sinon " + TimeoutWho(f) + ".");
                 return;
             }
             // le Chef a touché la boule : le chiffre s'allume (une seule fois par lecture, même si l'écran se redessine entre-temps)
             string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief;
             if (key != _ballRevealKey) { _ballRevealKey = key; _ballRevealAt = Now; DebugBallReveals++; Sfx.Play("vote_resultat", 0.7f, 1.25f); }
-            GridBall(_phase, 1108f, 470f, 270f, false, g.lantern, false);
+            GridBall(_phase, 1108f, 466f, 270f, false, g.lantern, false);
             // le chiffre est écrit en grand dans la boule : la ligne qui le répétait est partie (24 décembre), les boutons ont pris sa place
-            TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 24, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
             l2.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(l2.rectTransform, 1270f, 322f, 600f, 34f);
+            PlaceTL(l2.rectTransform, 1270f, 312f, 560f, 34f);
             // on ne peut pas être plus loin que d'un coin à l'autre : 12 pas sur une carte de 7 sur 7, 9 sur une de 6 sur 5
             int max = Mathf.Clamp(g.n + GridRows(g) - 2, 4, 16);
             for (int k = 1; k <= max; k++)
             {
                 int say = k;
                 int col = (k - 1) % 4, row = (k - 1) / 4;
-                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1339f + col * 150f, 396f + row * 64f, 140f, 56f, 28f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
+                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1335f + col * 146f, 386f + row * 64f, 136f, 56f, 28f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
                 DebugTarget("grid:say" + k, b.targetGraphic);
                 DebugBallSays++;
             }
@@ -730,10 +732,10 @@ namespace Deck.UI
             if (g.announceWaiting)
             {
                 int rows = (max + 3) / 4;
-                TextMeshProUGUI left = Txt(_phase, "", 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI left = Txt(_phase, "", 21, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
                 left.textWrappingMode = TextWrappingModes.NoWrap;
                 left.enableAutoSizing = true; left.fontSizeMin = 15; left.fontSizeMax = 21;
-                PlaceTL(left.rectTransform, 1270f, 396f + (rows - 1) * 64f + 36f, 600f, 28f);
+                PlaceTL(left.rectTransform, 1270f, 386f + (rows - 1) * 64f + 38f, 566f, 28f);
                 BallCountdown(g, left, "Encore {0} s, sinon " + TimeoutWho(f) + ".");
             }
         }
@@ -771,7 +773,7 @@ namespace Deck.UI
                 {
                     shown = left; DebugBallLeft = left;
                     t.text = string.Format(format, left);
-                    if (left <= 5) t.color = UiKit.Red;
+                    if (left <= 5) t.color = DebugBallShown ? WsGold : UiKit.Red;   // sur l'enluminure violette, le rouge ne se lirait pas
                 }
                 return true;
             });
@@ -783,16 +785,16 @@ namespace Deck.UI
         private void BallHint(System.Action click)
         {
             DebugBallHint = true;
-            TextMeshProUGUI who = Txt(_phase, "À TOI, CHEF :", 22, UiKit.Red, true, TextAlignmentOptions.Center, 2);
+            TextMeshProUGUI who = Txt(_phase, "À TOI, CHEF :", 22, WsGold, true, TextAlignmentOptions.Center, 2);
             who.textWrappingMode = TextWrappingModes.NoWrap;
-            Place(who.rectTransform, 1100f, 372f, 290f, 30f);
-            TextMeshProUGUI what = Txt(_phase, "CLIQUE LA BOULE", 28, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            Place(who.rectTransform, 1118f, 366f, 270f, 30f);
+            TextMeshProUGUI what = Txt(_phase, "CLIQUE LA BOULE", 28, UiKit.Cream, true, TextAlignmentOptions.Center, 2);
             what.textWrappingMode = TextWrappingModes.NoWrap;
             what.enableAutoSizing = true; what.fontSizeMin = 18; what.fontSizeMax = 28;
-            Place(what.rectTransform, 1100f, 404f, 290f, 36f);
+            Place(what.rectTransform, 1118f, 400f, 270f, 36f);
             Image arrow = Img(_phase, "fleche_suite", "Flèche vers la boule");
             arrow.color = Color.white;
-            Place(arrow.rectTransform, 1110f, 452f, 140f, 51f);
+            Place(arrow.rectTransform, 1118f, 452f, 140f, 51f);
             MakeClickable(arrow, click);
             RectTransform ar = arrow.rectTransform;
             Vector2 home = ar.anchoredPosition;
@@ -805,10 +807,10 @@ namespace Deck.UI
                 ar.anchoredPosition = home + new Vector2(14f * p, 0f);
                 return true;
             });
-            TextMeshProUGUI why = Txt(_phase, "elle te dira, à toi seul, à combien de pas est la Porte", 17, CountGrey, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI why = Txt(_phase, "elle te dira, à toi seul, à combien de pas est la Porte", 19, UiKit.Cream, false, TextAlignmentOptions.Center);
             why.fontStyle = FontStyles.Italic;
             why.textWrappingMode = TextWrappingModes.Normal;
-            Place(why.rectTransform, 1100f, 516f, 290f, 52f);
+            Place(why.rectTransform, 1118f, 528f, 264f, 78f);
         }
 
         /// <summary>Où est le centre du verre dans l'image de la boule (au-dessus du centre, en part du côté) et son rayon.</summary>

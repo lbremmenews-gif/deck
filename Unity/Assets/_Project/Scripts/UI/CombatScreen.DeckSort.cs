@@ -41,7 +41,7 @@ namespace Deck.UI
         private void DeckSortPills()
         {
             if (_popup == null) return;
-            TextMeshProUGUI lab = Txt(_popup, "Ranger :", 19, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI lab = Txt(_popup, "Ranger :", 20, UiKit.Cream, false, TextAlignmentOptions.MidlineRight);
             lab.fontStyle = FontStyles.Italic;
             Place(lab.rectTransform, 1426, 196, 140, 40);
             float[] widths = { 116f, 86f, 80f };

@@ -107,42 +107,42 @@ namespace Deck.UI
             var cg = layer.gameObject.AddComponent<CanvasGroup>();
             cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false;
 
-            Image veil = GridBox(layer, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
+            Image veil = GridBox(layer, new Color(0.114f, 0.102f, 0.137f, 0.5f), "Voile");
             PlaceTL(veil.rectTransform, -400f, 66f, StageW + 800f, StageH + 400f);
+            // une affiche à la couleur de l'étage (24 décembre, « trop austère »), rayons et cadre de l'enluminure de la page de droite (PagePlate)
+            const float sw = 1240f, sh = 493f;
             RectTransform sign = UiKit.Rect("Pancarte", layer);
-            Place(sign, StageW * 0.5f, 500f, 1000f, 330f);
-            Image paper = GridBox(sign, UiKit.Hex(0xe6dfcc), "Feuille");
-            Local(paper.rectTransform, 0f, 0f, 1000f, 330f);
-            UiKit.InkOutline(paper.gameObject, 4f);
-            Image band = GridBox(sign, UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), "Couleur de l'étage");
-            Local(band.rectTransform, 0f, -153f, 992f, 16f);
+            Place(sign, StageW * 0.5f, 500f, sw, sh);
+            Image paper = Img(sign, "page_enluminure", "Affiche de l'étage");
+            paper.color = Color.Lerp(UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), UiKit.Ink, 0.34f);   // assez sombre pour une phrase crème
+            Local(paper.rectTransform, 0f, 0f, sw, sh);
             bool last = g.floor >= g.floors - 1;
-            // le motif de l'étage dans les deux coins du haut, à l'encre (le même, très pâle, est sur les cases face cachée de la carte)
+            // le motif de l'étage, en grand, de chaque côté du nom (le même, très pâle, est sur les cases face cachée de la carte)
             if (g.theme >= 1 && g.theme <= 6)
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Image mo = Img(sign, "motif_etage_" + g.theme, "Motif de l'étage");
                     if (mo.sprite == null) { mo.enabled = false; continue; }
-                    mo.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.85f);
-                    Local(mo.rectTransform, side * 440f, -104f, 56f, 56f);
+                    mo.color = WsGold;
+                    Local(mo.rectTransform, side * 478f, -58f, 128f, 128f);
                 }
-            TextMeshProUGUI up = Txt(sign, (last ? "DERNIER ÉTAGE" : "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors), 24, CountGrey, true, TextAlignmentOptions.Center, 6);
-            Local(up.rectTransform, 0f, -108f, 900f, 34f);
-            TextMeshProUGUI name = Txt(sign, Caps(g.floorName), 64, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
-            name.enableAutoSizing = true; name.fontSizeMin = 34; name.fontSizeMax = 64;
+            TextMeshProUGUI up = Txt(sign, (last ? "DERNIER ÉTAGE" : "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors), 30, WsGold, true, TextAlignmentOptions.Center, 7);
+            Local(up.rectTransform, 0f, -168f, 900f, 40f);
+            TextMeshProUGUI name = Txt(sign, Caps(g.floorName), 104, UiKit.Cream, true, TextAlignmentOptions.Center, 6);
+            name.enableAutoSizing = true; name.fontSizeMin = 40; name.fontSizeMax = 104;
             name.textWrappingMode = TextWrappingModes.NoWrap;
-            Local(name.rectTransform, 0f, -44f, 920f, 84f);
+            Local(name.rectTransform, 0f, -72f, 800f, 128f);
             Gothic(name, g.floorName);
             string tag = GridFloorTag(g.theme);
-            TextMeshProUGUI line = Txt(sign, tag, 24, UiKit.Ink, false);
+            TextMeshProUGUI line = Txt(sign, tag, 27, UiKit.Cream, false);
             line.fontStyle = FontStyles.Italic;
-            line.enableAutoSizing = true; line.fontSizeMin = 16; line.fontSizeMax = 24;
+            line.enableAutoSizing = true; line.fontSizeMin = 16; line.fontSizeMax = 27;
             line.textWrappingMode = TextWrappingModes.NoWrap;
-            Local(line.rectTransform, 0f, 24f, 920f, 36f);
-            TextMeshProUGUI rule = Txt(sign, last ? "Melchisédech garde la Porte de cet étage." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 20, UiKit.Red, true);
-            Local(rule.rectTransform, 0f, 68f, 920f, 30f);
+            Local(line.rectTransform, 0f, 40f, 1100f, 42f);
+            TextMeshProUGUI rule = Txt(sign, last ? "Melchisédech garde la Porte de cet étage." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 24, WsGold, true);
+            Local(rule.rectTransform, 0f, 96f, 1100f, 36f);
             int df = DebugGridFloorBoxes, dn = DebugGridFloorNow;
-            GridFloors(layer, g, StageW * 0.5f - 396f, 500f + 106f, 792f);
+            GridFloors(layer, g, StageW * 0.5f - 430f, 500f + 156f, 860f);
             DebugGridFloorBoxes = df; DebugGridFloorNow = dn;
             DebugGridFloorScenes++; DebugGridFloorLine = "ÉTAGE " + (g.floor + 1) + " · " + g.floorName + " · " + tag;
 
