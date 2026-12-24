@@ -526,13 +526,13 @@ namespace Deck.Rules.Flow
             f.jackpotAt = FairJackpotAt;
             f.jackpot = _fairJackpot;
             f.jackpotCard = _fairJackCard[seat];
-            string[] names = { "Une poignée de pièces", "Une fiole", "Une carte rare", "Une relique" };
+            string[] names = { "Des pièces", "Une fiole", "Une carte rare", "Une relique" };
             string[] texts =
             {
                 "+" + Fair.GoldPerTooth * Fair.GoldTeeth + " pièces.",
-                "Une fiole au hasard.",
-                "Une carte rare de ta classe, déjà améliorée.",
-                "Une relique au hasard."
+                "Au hasard.",
+                "De ta classe, déjà améliorée.",
+                "Au hasard."
             };
             bool pockets = !Run.HasFioleRoom(seat);
             for (int k = 0; k < FairLotIds.Length; k++)

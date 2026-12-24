@@ -61,7 +61,7 @@ namespace Deck.UI
             float tx = lx + 160f, tw = lw - 160f;
             TextMeshProUGUI n = Txt(panel, name, 25, dim ? ShadowDim : UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
             Local(n.rectTransform, tx + tw * 0.5f, cy - 40f, tw, 32f);
-            TextMeshProUGUI st = Txt(panel, state, 14, stateInk, true, TextAlignmentOptions.MidlineRight, 2);
+            TextMeshProUGUI st = Txt(panel, state, 17, stateInk, true, TextAlignmentOptions.MidlineRight, 2);
             Local(st.rectTransform, tx + tw * 0.5f, cy - 40f, tw, 24f);
             TextMeshProUGUI wt = Txt(panel, when, 16, dim ? ShadowDim : EyeSteel, false, TextAlignmentOptions.MidlineLeft);
             wt.fontStyle = FontStyles.Italic;
