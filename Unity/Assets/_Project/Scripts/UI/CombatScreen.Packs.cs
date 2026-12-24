@@ -178,6 +178,7 @@ namespace Deck.UI
             Local(body.rectTransform, tx + tw * 0.5f, h * 0.5f - bodyH * 0.5f, tw, bodyH);
             body.textWrappingMode = TextWrappingModes.Normal; body.raycastTarget = false;
             body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 23;
+            body.lineSpacing = -22f; // lignes plus serrées : un texte de trois lignes (Cierge Rouge) reste presque aussi grand que ses voisins (revue 47)
             TipOnCard(row, o.text, o.kind == "pouvoir");
             HoverLift.Add(hit, ink, new Vector2(0f, 4f));
             return row;
