@@ -584,3 +584,11 @@ Ma carte
 Menu de pause
 Rayons du talon
 Feuille {0}
+Où il en est
+{0} (survol)
+Cases à {0} pas
+À portée
+Trait de la case
+Urne devant
+En-tête
+Trait d'encre

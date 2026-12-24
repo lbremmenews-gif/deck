@@ -9944,10 +9944,10 @@ Clique la porte.	Click the door.
 Reste caché : tu y joueras Melchisédech.	Stay hidden: you will play Melchisédech there.
 Tes pouvoirs sur la carte	Your powers on the map
 Où ira la table au prochain pas ?	Where will the table go next?
-Sur quelle case ?	On which space?
-Ce que le possédé peut encore faire	What the possessed can still do
+Sur quelle case ?	On which tile?
+Ce que le possédé peut encore faire	What the Possessed can still do
 Sabotages	Sabotages
-cire rouge : pour toute la partie  ·  violette : à chaque étage	red wax: for the whole game  ·  purple: on every floor
+cire rouge : pour toute la partie  ·  violette : à chaque étage	red wax: for the whole game  ·  purple: once per floor
 À patte levée. En cas d'égalité, le sort décide.	By raised paw. On a tie, fate decides.
 VA AVEC	GOES WITH
 VA AVEC TON DECK	GOES WITH YOUR DECK
