@@ -43,6 +43,14 @@ function readEvents() {
       mode: (chunk.match(/Mode = VoteMode\.(\w+)/) || [])[1], vocal: /Vocal = true/.test(chunk), secs: +((chunk.match(/DiscussSeconds = (\d+)/) || [])[1] || 0),
       options: opts(body.replace(/Extra = Opt\([^;]*$/, '').replace(/Spoiled = Opt\([^;]*$/, '')), extra: extraI >= 0 ? opts(chunk.slice(extraI))[0] : null, spoil: spoilI >= 0 ? opts(chunk.slice(spoilI))[0] : null };
   });
+  // les zones secrètes (une par chapitre) : leurs textes sont dans FlowContent.cs (SecretEvent)
+  const flow = path.resolve(HERE, '../../Prototype/Rules/Flow/FlowContent.cs');
+  if (fs.existsSync(flow)) fs.readFileSync(flow, 'utf8').split('new ChapterDef').slice(1).forEach(raw => {
+    const id = (raw.match(/Id = "([^"]+)"/) || [])[1], labels = raw.match(/SecretLabels = new\[\] \{([^}]*)\}/); if (!id || !labels) return;
+    const gain = ['Chacun choisit un souvenir parmi trois cartes et perd 6 PV.', 'Chacun améliore une carte au hasard. Un œil de Melchisédech se rouvre.', 'Il ne se passe rien.'];
+    ev['secret_' + id] = { id: 'secret_' + id, name: field(raw, 'SecretName'), text: "Au bout d'une ficelle rouge : « " + field(raw, 'SecretSign') + ' » ' + field(raw, 'SecretText'), rules: '', mode: 'Secret', vocal: true, secs: 45,
+      options: lit(labels[1]).map((label, i) => ({ label, text: gain[i] })), extra: null, spoil: null };
+  });
   return ev;
 }
 

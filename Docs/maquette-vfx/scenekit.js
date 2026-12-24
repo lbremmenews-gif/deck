@@ -146,7 +146,7 @@
   // Le lieu est en pleine lumière et rien ne le couvre : ses choses à choisir sont dans le décor, à gauche. Une colonne de papier se tient dans la
   // moitié vide, à mi-hauteur : le titre, le récit, une plaque par réponse, la règle, le vocal. Aucune image en double : la chose est dans le lieu.
   // Les mêmes mesures que le jeu (CombatScreen.Scenes.cs, SceneColumn) : changer les deux ensemble.
-  const COL = { cx: 1250, w: 580, haut: 74, bas: 1010, titre: 76, recit: { 1: 56, 2: 92 }, plaque: 140, basse: 104, pas: 16, air: 24, vocal: 75, gage: 38,
+  const COL = { cx: 1250, w: 580, haut: 74, bas: 1010, titre: 76, recit: { 1: 56, 2: 92, 3: 120 }, plaque: 140, basse: 104, pas: 16, air: 24, vocal: 75, gage: 38,
     regle: { 0: 58, 1: 96, 2: 126, 3: 162, 4: 188 }, groupe: 344, tete: 86, hw: 128, hh: 200, hg: 12 };
   const TEINTES = { bleu: ['#28508f', '#1d3d73'], rouge: ['#c2412b', '#9c3122'], vert: ['#4f7f55', '#3a6342'], ocre: ['#e0ab35', '#c48c22'], nuit: ['#3a2f4a', '#292136'] };
   const ORDRE = ['bleu', 'rouge', 'vert', 'ocre'], ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -209,7 +209,7 @@
     Object.keys(TEINTES).forEach((t, i) => { _commun['scene_plaque_' + t] = papier(COL.w, COL.plaque, t, i); });
     ['bleu', 'ocre'].forEach((t, i) => { _commun['scene_plaque_basse_' + t] = papier(COL.w, COL.basse, t, 10 + i); });
     _commun.scene_plaque_heros = papier(COL.w, COL.groupe, null, 20);
-    [1, 2].forEach(n => { _commun['scene_billet_recit_' + n] = papier(COL.w - 60, COL.recit[n] + 20, null, 30 + n); });
+    [1, 2, 3].forEach(n => { _commun['scene_billet_recit_' + n] = papier(COL.w - 60, COL.recit[n] + 20, null, 30 + n); });
     // les votes où l'on désigne un joueur : la feuille sous le ruban du titre (une par nombre de lignes), et la carte « Personne »
     Object.keys(RANG.haut).forEach(n => { _commun['scene_billet_rang_' + n] = papier(RANG.w, RANG.haut[n], null, 40 + +n); });
     _commun.scene_carte_personne = personne();
@@ -323,7 +323,7 @@
   const lignes = (s, z, w) => { const x = mk(1, 1).getContext('2d'); x.font = z + 'px ' + TEXTE; let n = 1, cur = ''; s.split(' ').forEach(m => { const t = cur ? cur + ' ' + m : m; if (cur && x.measureText(t).width > w) { n++; cur = m; } else cur = t; }); return n; };
   // la hauteur de chaque morceau de la colonne, centrée dans l'écran (CombatScreen.Scenes.cs, SceneColumn)
   function colonne(ordinaires, heros, regle, vocal, recit) {
-    const nr = Math.min(2, lignes(recit || '', 23, COL.w - 110)), hr = COL.recit[nr];
+    const nr = Math.min(3, lignes(recit || '', 23, COL.w - 110)), hr = COL.recit[nr];
     const nl = regle ? Math.min(4, lignes(regle, 23, COL.w - 56)) : 0, ph = heros && ordinaires ? COL.basse : COL.plaque, rh = COL.regle[nl];
     const choix = ordinaires * ph + (heros ? COL.groupe : 0) + (ordinaires + (heros ? 1 : 0) - 1) * COL.pas;
     const total = COL.titre + hr + COL.air + choix + COL.air + rh + (vocal ? 14 + COL.vocal : 0);

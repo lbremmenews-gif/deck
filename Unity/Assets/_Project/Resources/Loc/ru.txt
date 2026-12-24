@@ -4733,7 +4733,7 @@ Vous reposez le pinceau sec où il était.	Вы кладёте сухую кис
 Ne touchez à rien. On n'a touché à rien.	Ничего не трогайте. Мы ничего не трогали.
 Sous une souche, un puits. Quelqu'un a écrit : « de la part de la Taupe ».	Под пнём колодец. Кто-то написал: «от Крота».
 C'EST CREUX. IL Y A UN SOLEIL DEDANS.	ОНА ПОЛАЯ. ВНУТРИ СОЛНЦЕ.
-Le verso de la page. Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Обратная сторона страницы. Солнце: фонарь на гвозде. Повсюду кротовины. На каждой башмак.
+Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Солнце: фонарь на гвозде. Повсюду кротовины. На каждой башмак.
 Chercher la vôtre	Поискать свой
 Décrocher la lanterne	Снять фонарь
 Remonter	Подняться обратно

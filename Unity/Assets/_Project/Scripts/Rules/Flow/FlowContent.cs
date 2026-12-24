@@ -50,7 +50,7 @@ namespace Deck.Rules.Flow
                 SecretName = "Agartha",
                 SecretClue = "Sous une souche, un puits. Quelqu'un a écrit : « de la part de la Taupe ».",
                 SecretSign = "C'EST CREUX. IL Y A UN SOLEIL DEDANS.",
-                SecretText = "Le verso de la page. Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.",
+                SecretText = "Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.",
                 SecretLabels = new[] { "Chercher la vôtre", "Décrocher la lanterne", "Remonter" },
                 SecretResults = new[]
                 {

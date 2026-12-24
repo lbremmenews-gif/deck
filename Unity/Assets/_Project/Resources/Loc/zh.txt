@@ -4700,7 +4700,7 @@ Vous reposez le pinceau sec où il était.	你们把干掉的画笔放回原处�
 Ne touchez à rien. On n'a touché à rien.	什么都别碰。我们什么都没碰。
 Sous une souche, un puits. Quelqu'un a écrit : « de la part de la Taupe ».	树桩下有一口井。有人写着：“鼹鼠敬上”。
 C'EST CREUX. IL Y A UN SOLEIL DEDANS.	它是空心的。里面有个太阳。
-Le verso de la page. Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	书页的背面。太阳：挂在钉子上的一盏灯笼。到处是鼹鼠丘。每一座上都有一只鞋。
+Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	太阳：挂在钉子上的一盏灯笼。到处是鼹鼠丘。每一座上都有一只鞋。
 Chercher la vôtre	找你们自己的
 Décrocher la lanterne	摘下灯笼
 Remonter	回到上面

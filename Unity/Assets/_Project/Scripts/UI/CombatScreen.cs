@@ -2580,6 +2580,27 @@ namespace Deck.UI
         private int ShownHpOf(int unitId, int hp)
             => _unitsById.TryGetValue(unitId, out UnitW uw) && uw.shownHp >= 0 && (uw.deferredHp >= 0 || _holdHp.Contains(unitId)) ? uw.shownHp : hp;
 
+        /// <summary>Un nombre encore en l'air : de combien il est monté pour laisser la place aux suivants.</summary>
+        private sealed class PopLift { public int target; public float t0, top, lift, seen, small = 1f, shownSmall = 1f; }
+        private readonly List<PopLift> _popLifts = new List<PopLift>();
+        private const float PopLife = 1.0f, PopLiftMax = 200f;
+
+        /// <summary>Un nombre arrive sur une cible : ceux qui y flottent encore montent d'un cran et rapetissent, pour que le dernier coup
+        /// se lise au point d'impact (24 décembre : « −31 » se posait sur un autre nombre quand la table frappait ensemble).</summary>
+        private PopLift LiftPops(int target, float y, float height)
+        {
+            _popLifts.RemoveAll(p => Now - p.t0 > PopLife || Now < p.t0);
+            foreach (PopLift p in _popLifts)
+            {
+                if (p.target != target) continue;
+                p.lift = Mathf.Min(p.lift + height * 0.75f, Mathf.Min(PopLiftMax, Mathf.Max(0f, p.top - 130f))); // jamais sous la barre du haut
+                p.small = Mathf.Max(0.55f, p.small * 0.8f);
+            }
+            var fresh = new PopLift { target = target, t0 = Now, top = y };
+            _popLifts.Add(fresh);
+            return fresh;
+        }
+
         /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>
         private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0, bool punch = false, int blocked = 0)
         {
@@ -2625,7 +2646,8 @@ namespace Deck.UI
                     InkHalo.Add(t, Mathf.Clamp(big * 0.055f, 3f, 7f), UiKit.Ink);
                 }
                 float seed = UnityEngine.Random.value * 10f;
-                var fx = new Fx { rt = rt, t0 = Now, life = 1.0f };
+                PopLift up = LiftPops(targetId, c.y, t != null ? t.fontSize : 58f);
+                var fx = new Fx { rt = rt, t0 = Now, life = PopLife };
                 // Coup d'ange : le nombre jaillit tout de suite à × 1,5 à l'image d'impact, puis revient.
                 float[] pop = punch ? new[] { 1.5f, 1.5f, 1.28f, 1.1f, 1.02f, 1f } : new[] { 0.4f, 1.45f, 1.2f, 1.05f, 1f };
                 if (punch) DebugPunchSeen = true;
@@ -2634,8 +2656,10 @@ namespace Deck.UI
                     float st = Step(Now - f.t0);
                     int frame = Mathf.FloorToInt(st * 12f);
                     float sc = frame < pop.Length ? pop[frame] : 1f;
+                    up.seen = Mathf.Lerp(up.seen, up.lift, 0.35f); up.shownSmall = Mathf.Lerp(up.shownSmall, up.small, 0.35f);
+                    sc *= up.shownSmall;
                     f.rt.localScale = new Vector3(sc, sc, 1f);
-                    f.rt.anchoredPosition = new Vector2(c.x + Mathf.Sin(seed + frame) * 2f, -(c.y - st * 46f));
+                    f.rt.anchoredPosition = new Vector2(c.x + Mathf.Sin(seed + frame) * 2f, -(c.y - st * 46f - up.seen));
                     float alpha = 1f - Mathf.Clamp01((st - 0.7f) / 0.3f);
                     if (t != null) t.alpha = alpha;
                     for (int i = 0; i < splat.Count; i++)

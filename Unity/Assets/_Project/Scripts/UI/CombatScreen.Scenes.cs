@@ -188,7 +188,7 @@ namespace Deck.UI
         // Les mêmes mesures que la maquette (Docs/maquette-vfx/scenekit.js, COL) : changer les deux ensemble.
         private const float ColW = 580f, ColTop = 74f, ColBottom = 1010f, TitleH = 76f, PlateH = 140f, LowPlateH = 104f, PlateGap = 16f, ColAir = 24f,
             VocalH = 75f, SpoilH = 38f, HeroesH = 344f, HeroesTop = 86f, HeroW = 128f, HeroH = 200f, HeroGap = 12f, PaperEdge = 16f, PlateBand = 130f;
-        private static readonly float[] StoryH = { 56f, 56f, 92f }, RuleH = { 58f, 96f, 126f, 162f, 188f };
+        private static readonly float[] StoryH = { 56f, 56f, 92f, 120f }, RuleH = { 58f, 96f, 126f, 162f, 188f };
         private static readonly string[] PlateTints = { "bleu", "rouge", "vert", "ocre" }, LowTints = { "bleu", "ocre" }, PlateNumbers = { "I", "II", "III", "IV", "V", "VI" };
         private static readonly Color SceneSoft = UiKit.Hex(0x4a4038), SceneGold = UiKit.Hex(0xe8c25a), SceneEffectInk = UiKit.Hex(0x2f2822), SceneRust = UiKit.Hex(0x8a3a2a);
 
@@ -263,7 +263,7 @@ namespace Deck.UI
 
             RectTransform papers = UiKit.Rect("Colonne", _phase); UiKit.Stretch(papers);
             TextMeshProUGUI st = SceneText(papers, story, 23f, 16f, SceneSoft, false, true), ru = SceneText(papers, rule, 23f, 15f, UiKit.Ink, false, true);
-            int storyLines = Mathf.Clamp(LinesOf(st, story, 23f, ColW - 110f), 1, 2), ruleLines = Mathf.Clamp(LinesOf(ru, rule, 23f, ColW - 56f), 0, 4);
+            int storyLines = Mathf.Clamp(LinesOf(st, story, 23f, ColW - 110f), 1, 3), ruleLines = Mathf.Clamp(LinesOf(ru, rule, 23f, ColW - 56f), 0, 4);
             float storyH = StoryH[storyLines], ruleH = RuleH[ruleLines];
             ColumnPlan at = PlanColumn(shown.Count - heroes.Count, heroes.Count > 0, storyH, ruleH, ribbon, e.canSpoil);
 
