@@ -51,6 +51,12 @@ namespace Deck.Sim
                     Console.WriteLine(string.Join("|", f.chapter, f.id, f.name, f.hp, f.boss ? "gardien" : f.elite ? "élite" : "", f.ruleName, f.rule));
                 return 0;
             }
+            // « pour-tous » : les cartes sans héros (pour la maquette Docs/maquette-vfx/onglets.js)
+            if (args.Length > 0 && args[0] == "pour-tous")
+            {
+                foreach (var k in Deck.Rules.Flow.ArcanaGame.CodexOf().neutral) Console.WriteLine(string.Join("|", k.rarity, k.id, k.name, k.cost, k.page, k.text));
+                return 0;
+            }
             // « lexique » : les mots du Lexique, un par ligne (pour la maquette Docs/maquette-vfx/lexique.js)
             if (args.Length > 0 && args[0] == "lexique")
             {

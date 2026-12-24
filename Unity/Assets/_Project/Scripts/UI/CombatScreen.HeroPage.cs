@@ -17,7 +17,7 @@ namespace Deck.UI
     {
         // l'affiche : HpX, HpY son coin dans la page ; les autres mesures partent de ce coin
         private const float HpX = 76f, HpY = 14f, HpW = 1768f, HpH = 398f;
-        private const float HpArtX = 146f, HpArtW = 194f, HpTextX = 296f, HpTextW = 980f, HpCardX = 1410f, HpCardStep = 214f, HpCardW = 186f, HpCardY = 216f;
+        private const float HpArtX = 146f, HpArtW = 194f, HpTextX = 296f, HpTextW = 980f, HpCardX = 1410f, HpCardStep = 214f, HpCardW = 186f, HpCardY = 216f, HpSharedX = 56f;
 
         private float DrawClassCards(RectTransform c, F.CodexClassV cls)
         {
@@ -45,8 +45,37 @@ namespace Deck.UI
             return DrawCardGroups(c, _codex.boss, HpY + HpH + 26f, null);
         }
 
+        // « Pour tous » : les cartes sans héros. À droite, les six héros en éventail (les héros pas encore gagnés y sont aussi, la carte retournée).
+        private const float HpFanX = 1322f, HpFanStep = 92f, HpFanW = 160f, HpFanY = 190f;
+
+        private float DrawSharedCards(RectTransform c)
+        {
+            RectTransform banner = Poster(c, null, Color.Lerp(UiKit.Hex(0xb9752f), UiKit.Ink, 0.3f), "Pour tous", null, HpSharedX);
+            PosterText(banner, "SANS HÉROS", "Elles vont dans n'importe quel deck.", 108f, 23f, 58f, false, HpSharedX);
+            PosterText(banner, "D'OÙ ELLES VIENNENT",
+                "<b>Les Atouts</b> : un pour chacun, derrière la Porte de chaque étage.\n<b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.\n<b>Les jetons</b> : ils se glissent dans ta main sans demander.", 196f, 22f, 132f, true, HpSharedX);
+            string[] ids = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
+            for (int i = 0; i < ids.Length; i++)
+            {
+                float t = i - (ids.Length - 1) * 0.5f, h = HpFanW * 1.5625f;
+                Texture2D tex = _art != null ? _art.HeroCard(ids[i], out _) : null;
+                bool open = Profile.Open(ids[i]) && tex != null;
+                RectTransform card = UiKit.Rect("Carte " + ids[i], banner);
+                Place(card, HpFanX + t * HpFanStep, HpFanY + t * t * 5f, HpFanW, h);
+                Image shade = Img(card, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.03f, 0.02f, 0.01f, 0.3f); shade.raycastTarget = false; Local(shade.rectTransform, -5f, 7f, HpFanW, h);
+                if (open)
+                {
+                    RectTransform face = UiKit.Rect("Dessin", card); UiKit.Stretch(face);
+                    var ri = face.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false;
+                }
+                else { Image back = Img(card, "carte_fermee", "Dos"); back.raycastTarget = false; UiKit.Stretch(back.rectTransform); }
+                card.localEulerAngles = new Vector3(0f, 0f, -t * 4f);
+            }
+            return DrawCardGroups(c, _codex.neutral, HpY + HpH + 26f, null);
+        }
+
         /// <summary>L'affiche : sa couleur et ses rayons, la carte de tarot un peu penchée, le nom en grand et les PV sur un cœur.</summary>
-        private RectTransform Poster(RectTransform c, Texture2D art, Color hue, string name, string hp)
+        private RectTransform Poster(RectTransform c, Texture2D art, Color hue, string name, string hp, float tx = HpTextX)
         {
             RectTransform box = UiKit.Rect("Affiche " + name, c);
             PlaceTL(box, HpX, HpY, HpW, HpH);
@@ -75,20 +104,20 @@ namespace Deck.UI
             Gothic(t, name);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             float tw = Mathf.Min(620f, t.GetPreferredValues().x);
-            PlaceTL(t.rectTransform, HpTextX, 22f, 640f, 76f);
+            PlaceTL(t.rectTransform, tx, 22f, 640f, 76f);
             if (hp == null) return box;
             Image heart = Img(box, "picto_coeur", "PV"); heart.preserveAspect = true; heart.raycastTarget = false;
-            PlaceTL(heart.rectTransform, HpTextX + tw + 34f, 38f, 46f, 46f);
+            PlaceTL(heart.rectTransform, tx + tw + 34f, 38f, 46f, 46f);
             TextMeshProUGUI v = Txt(box, hp, 30, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(v.rectTransform, HpTextX + tw + 90f, 40f, 200f, 44f);
+            PlaceTL(v.rectTransform, tx + tw + 90f, 40f, 200f, 44f);
             return box;
         }
 
         /// <summary>Un petit titre doré et, dessous, son texte : une phrase, ou une ligne par façon de jouer avec sa puce. Le texte rapetisse s'il dépasse la place.</summary>
-        private void PosterText(RectTransform box, string title, string text, float y, float size, float room, bool dots)
+        private void PosterText(RectTransform box, string title, string text, float y, float size, float room, bool dots, float tx = HpTextX)
         {
             TextMeshProUGUI head = Txt(box, title, 17, UiKit.Hex(0xf0cf7a), true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(head.rectTransform, HpTextX, y, HpTextW, 26f);
+            PlaceTL(head.rectTransform, tx, y, HpTextW, 26f);
             string[] lines = text.Split('\n');
             float dx = dots ? 28f : 0f, w = HpTextW - dx;
             var ts = lines.Select(l => { TextMeshProUGUI t = Txt(box, l, size, UiKit.Cream, false, TextAlignmentOptions.TopLeft); t.textWrappingMode = TextWrappingModes.Normal; return t; }).ToList();
@@ -102,11 +131,11 @@ namespace Deck.UI
             foreach (TextMeshProUGUI t in ts)
             {
                 float h = t.GetPreferredValues(t.text, w, 0f).y;
-                PlaceTL(t.rectTransform, HpTextX + dx, yy, w, h + 2f);
+                PlaceTL(t.rectTransform, tx + dx, yy, w, h + 2f);
                 if (dots)
                 {
                     Image d = Img(box, "__aucun", "Puce"); d.sprite = null; d.color = UiKit.Hex(0xf0cf7a); d.raycastTarget = false;
-                    Place(d.rectTransform, HpTextX + 9f, yy + t.fontSize * 0.62f, 9f, 9f); d.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+                    Place(d.rectTransform, tx + 9f, yy + t.fontSize * 0.62f, 9f, 9f); d.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
                 }
                 yy += h + 8f;
             }

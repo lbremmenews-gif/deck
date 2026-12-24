@@ -184,7 +184,7 @@ namespace Deck.UI
             {
                 case 0: h = DrawHowTo(_colContent); break;
                 case 1: case 2: case 3: case 4: case 11: case 12: h = DrawClassCards(_colContent, _codex.classes.FirstOrDefault(c => c.id == ColClass[_colTab])); break;
-                case 5: h = DrawCardGroups(_colContent, _codex.neutral, 20f, "Cartes que tout le monde peut trouver, et les malédictions."); break;
+                case 5: h = DrawSharedCards(_colContent); break;
                 case 6: h = DrawBossCards(_colContent); break;
                 case 7:
                     // les reliques des coffres en grille ; les trophées à part, tout en bas (ils ne sortent d'aucun coffre)
@@ -235,25 +235,33 @@ namespace Deck.UI
             // plus haut, couleur de la page, le trait s'interrompt sous lui et un liseré à la couleur de la classe le coiffe.
             // Sans le dessin : l'ancienne rangée de mots soulignés.
             if (_art == null || _art.Ui("onglet_papier") == null) { DrawColTabsPlain(); return; }
+            // 24 décembre : treize mots tassés, en petit. Les héros sont devenus leurs médaillons ; les mots ont repris leur place et leur taille.
             const float x0 = 76f, full = 1760f, line = 184f, gap = -8f; // 8 px de marge avant le bord du trait (revue PC 24 : 1844 pile) // les intercalaires se chevauchent un peu, comme dans un classeur
-            float size = 29f, pad = 19f;
-            var widths = new List<float>();
+            float size = 28f, pad = 21f;
             List<int> order = ColOrder();
+            var words = new List<float>(); // la largeur du mot, 0 pour un médaillon seul
             foreach (int id in order)
             {
-                TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, false);
-                widths.Add(probe.GetPreferredValues(ColTabs[id]).x);
+                bool shown = !ColHasFace(id) || id == _colTab;
+                if (!shown) { words.Add(0f); continue; }
+                TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, id == _colTab);
+                words.Add(probe.GetPreferredValues(ColTabs[id]).x);
                 DestroyNow(probe.gameObject);
             }
-            int n = order.Count;
-            float fixedW = n * pad * 2f + (n - 1) * gap;
-            if (widths.Sum() + fixedW > full) size *= Mathf.Clamp01((full - fixedW) / widths.Sum());
-            float k = size / 29f;
-            pad += Mathf.Clamp((full - widths.Sum() * k - fixedW) / (2f * n), 0f, 14f);
+            int n = order.Count, faces = order.Count(ColHasFace);
+            float fixedW = (n - 1) * gap + (n - faces) * pad * 2f + faces * CtFaceTab + (ColHasFace(_colTab) ? CtFaceOpen : 0f);
+            float k = Mathf.Min(1f, (full - fixedW) / Mathf.Max(1f, words.Sum()));
+            size *= k;
+            pad += Mathf.Clamp((full - words.Sum() * k - fixedW) / (2f * Mathf.Max(1, n - faces)), 0f, 14f);
             var rects = new List<(int id, float x, float w)>();
             float x = x0;
-            for (int i = 0; i < n; i++) { float w = widths[i] * k + pad * 2f; rects.Add((order[i], x, w)); x += w + gap; }
+            for (int i = 0; i < n; i++)
+            {
+                float w = words[i] * k + (ColHasFace(order[i]) ? CtFaceTab + (order[i] == _colTab ? CtFaceOpen : 0f) : pad * 2f);
+                rects.Add((order[i], x, w)); x += w + gap;
+            }
             DebugColTabsRight = x - gap;
+            DebugColTabCenters = rects.ToDictionary(q => q.id, q => new Vector2(q.x + q.w * 0.5f, line - 22f));
 
             (int id, float x, float w) open = rects.FirstOrDefault(q => q.id == _colTab);
             // les fermés, derrière
@@ -270,6 +278,12 @@ namespace Deck.UI
         }
 
         public float DebugColTabsRight;
+        /// <summary>Pour les essais : le milieu de chaque onglet, à l'écran (1920 x 1080, y vers le bas).</summary>
+        public Dictionary<int, Vector2> DebugColTabCenters = new Dictionary<int, Vector2>();
+
+        // l'onglet d'un héros : son médaillon (CtFace de côté, un peu plus haut que le papier) ; ouvert, son nom à côté (CtFaceOpen de plus que le mot)
+        private const float CtFace = 60f, CtFaceTab = 86f, CtFaceOpen = 14f;
+        private bool ColHasFace(int id) => ColClass[id].Length > 0 && _art != null && _art.Ui("lien_rond_" + ColClass[id]) != null;
 
         /// <summary>Un intercalaire : papier en neuf tranches, nom au milieu, clic pour ouvrir.</summary>
         private void ColTab(int id, float x, float w, float size, bool on, float line)
@@ -277,23 +291,40 @@ namespace Deck.UI
             float top = on ? line - 58f : line - 48f, bottom = on ? line + 5f : line + 1f;
             Image tab = Img(_colLayer, "onglet_papier", "Onglet " + ColTabs[id]);
             tab.type = Image.Type.Sliced; tab.pixelsPerUnitMultiplier = 2f;
-            tab.color = on ? Color.white : new Color(0.88f, 0.83f, 0.73f, 1f);
+            bool face = ColHasFace(id);
+            Color shut = new Color(0.88f, 0.83f, 0.73f, 1f);
+            tab.color = on ? Color.white : face ? Color.Lerp(shut, ClassInk(ColClass[id]), 0.42f) : shut;
             PlaceTL(tab.rectTransform, x, top, w, bottom - top);
             tab.raycastTarget = true;
             int t = id;
             var b = tab.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() => { Sfx.Play("onglet"); ShowCollectionTab(t); });
-            TextMeshProUGUI label = Txt(_colLayer, ColTabs[id], size, on ? UiKit.Ink : UiKit.Hex(0x5f564b), on, TextAlignmentOptions.Center);
-            PlaceTL(label.rectTransform, x + 10f, top + (on ? 12f : 2f), w - 20f, bottom - top - (on ? 16f : 6f));
-            if (on) { label.enableAutoSizing = true; label.fontSizeMin = size * 0.8f; label.fontSizeMax = size; } // en gras, il doit tenir dans la largeur mesurée en maigre
             if (on)
             {
                 Color c = ColClass[id].Length > 0 ? ClassInk(ColClass[id]) : UiKit.Red;
-                Image band = Img(_colLayer, "__aucun", "Liseré"); band.sprite = null; band.color = c;
-                Place(band.rectTransform, x + w * 0.5f, top + 12f, w - 30f, 5f);
+                Image band = Img(_colLayer, "__aucun", "Liseré"); band.sprite = null; band.color = c; band.raycastTarget = false;
+                float bx = face ? x + CtFaceTab - 14f : x + 15f; // après le médaillon
+                Place(band.rectTransform, (bx + x + w - 15f) * 0.5f, top + 12f, x + w - 15f - bx, 5f);
                 band.rectTransform.localEulerAngles = new Vector3(0, 0, -0.6f);
             }
+            if (face)
+            {
+                Image medal = Img(_colLayer, "lien_rond_" + ColClass[id], "Médaillon " + ColTabs[id]); medal.preserveAspect = true; medal.raycastTarget = false;
+                Place(medal.rectTransform, on ? x + CtFaceTab * 0.5f - 2f : x + w * 0.5f, line - 29f, CtFace, CtFace);
+                if (!on)
+                {
+                    HoverLift.Add(tab, medal.rectTransform, new Vector2(0f, -5f));
+                    F.CodexClassV cls = _codex.classes.FirstOrDefault(q => q.id == ColClass[id]);
+                    if (cls != null) TipOnText(tab.rectTransform, cls.name, cls.maxHp + " PV. " + cls.mechanic + ".", cls.id);
+                    return;
+                }
+            }
+            float lx = face ? x + CtFaceTab - 8f : x + 10f, lw = face ? w - CtFaceTab : w - 20f;
+            TextMeshProUGUI label = Txt(_colLayer, ColTabs[id], size, on ? UiKit.Ink : UiKit.Hex(0x453d33), on, TextAlignmentOptions.Center);
+            PlaceTL(label.rectTransform, lx, top + (on ? 12f : 2f), lw, bottom - top - (on ? 16f : 6f));
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            if (!on) HoverLift.Add(tab, label.rectTransform, new Vector2(0f, -3f));
         }
 
         private void DrawColTabsPlain()
@@ -349,6 +380,7 @@ namespace Deck.UI
                 case "legendaire": return pl ? "Légendaires" : "Légendaire";
                 case "mythique": return pl ? "Mythiques" : "Mythique";
                 case "interdit": return pl ? "Souvenirs interdits" : "Souvenir interdit";
+                case "atout": return pl ? "Atouts" : "Atout";
                 case "jeton": return "Jetons";
                 case "malediction": return pl ? "Malédictions" : "Malédiction";
                 case "boss": return "Melchisédech";

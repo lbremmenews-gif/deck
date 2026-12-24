@@ -988,11 +988,11 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(0.6f);
                 }
                 Check(Screen.CollectionOpen && Screen.DebugCollectionTab == 1, "menu Échap : COLLECTION ouvre la collection");
-                yield return Click(new Vector2(645f, 142f));
+                yield return Click(Screen.DebugColTabCenters[3]);
                 yield return new WaitForSecondsRealtime(0.4f);
                 if (Screen.DebugCollectionTab != 3)
                 {
-                    Debug.Log("[CLIC] (le clic sur l'onglet Hibou n'a rien changé ; sous la souris : " + HitsAt(new Vector2(645f, 142f)) + ")");
+                    Debug.Log("[CLIC] (le clic sur l'onglet Hibou n'a rien changé ; sous la souris : " + HitsAt(Screen.DebugColTabCenters[3]) + ")");
                     Screen.ShowCollectionTab(3);
                     yield return new WaitForSecondsRealtime(0.4f);
                 }
