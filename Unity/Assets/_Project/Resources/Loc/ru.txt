@@ -1343,7 +1343,7 @@ La Couleuvre	Уж
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 ОЗ. Кусает самого раненого ангела: 7 урона и 2 Ожога, и добыча Ослаблена.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} призывает: {1} ({2} ОЗ, Укус {3}).
 {0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} получает еду: +{1} ОЗ: +{2} Укус ({3} ОЗ, Укус {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} получает еду: +{1} ОЗ ({2} ОЗ, Укус {3}).
+{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0}: сыт, +{1} ОЗ ({2} ОЗ, Укус {3}).
 {0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} получает еду, +{1} Укус ({2} ОЗ, Укус {3}).
 {0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} получает еду: +{1} Укус ({2} ОЗ, Укус {3}).
 {0} est nourri ({1} PV, Morsure {2}).	{0} получает еду ({1} ОЗ, Укус {2}).
@@ -5909,6 +5909,69 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+L'anneau commande : {0}. Encore {1}.	Кольцо велит: {0}. Осталось: {1}.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} теперь Добыча Пса: его удары и укусы наносят +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Сетевая партия · код <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	Крыса, маска сброшена
+Le Crapaud, révélé	Жаба, маска сброшена
+Le Hibou, révélé	Сова, маска сброшена
+Le Poisson, révélé	Рыба, маска сброшена
+Le Chien, révélé	Пёс, маска сброшена
+Le Serpent, révélé	Змея, маска сброшена
+Tu reçois {0}.	Ты получаешь: {0}.
+Va avec : {0}.	Сочетается с: {0}.
+{0} joue Prendre sur Soi sur {1}.	{0} играет «Взять на себя». Цель: {1}.
+{0} perd {1} PV (blessure).	{0} теряет {1} ОЗ (рана).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: открытых глаз {1}, один потерян, избавлений до него: {2}.
+CHOISIS UNE PORTE ET UNE SOMME	ВЫБЕРИ ДВЕРЬ И СУММУ
+L'anneau commande : la table part {0}. Encore {1}.	Кольцо велит: стол идёт {0}. Осталось: {1}.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	Кольцо велит: стол идёт {0}. Кольцо гаснет.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	Добыча Пса пала: он берёт {0} и получает {1} энергии.
+Payer	Заплатить
+Tu as 1 pièce	Монет: 1
+{0} reçoit {1} pièces.	{0} получает {1} [монету|монеты|монет].
+Encore {0}.	Осталось: {0}.
+BATTERIE	БАТАРЕЯ
+INVITER	ПРИГЛАСИТЬ
+PUBLIQUE	ОТКРЫТЫЙ
+MINUIT	ПОЛНОЧЬ
+{0} H	{0} Ч
+LECTURE	ПУСК
+sorti	вышел
+avant	до
+{0} dents	{0} [зуб|зуба|зубов]
+{0} dent	{0} [зуб|зуба|зубов]
+{0} DENTS	{0} [ЗУБ|ЗУБА|ЗУБОВ]
+{0} DENT	{0} [ЗУБ|ЗУБА|ЗУБОВ]
+{0} pièce	{0} [монета|монеты|монет]
+Des pièces	Монеты
+Essai offert	Попытка даром
+clique pour revenir	нажми, чтобы вернуться
+Le premier essai est offert.	Первая попытка бесплатная.
+offert, une fois	даром, один раз
+cartes, fioles, repos	карты, флаконы, отдых
+Les cartes	Карты
+Le reste	Остальное
+{0}. Elle rejoint ton deck.	{0}. Она теперь в твоей колоде.
+{0} cartes ou moins	карт: {0} или меньше
+Ton deck est léger	Твоя колода и так легка
+Personne ne sait qui l'a fait.	Никто не знает, кто это сделал.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	Он тайно выбирает, куда пойдёт стол в следующий ход, как бы ни голосовали.
+Vous le verrez en partant, sans savoir qui.	Вы увидите это в пути, но не узнаете, кто.
+Le possédé l'a voulu.	Так захотел одержимый.
+L'anneau commande : {0}. L'anneau s'éteint.	Кольцо велит: {0}. Кольцо гаснет.
+Partie en ligne · code <b>{0}</b>	Сетевая партия · код <b>{0}</b>
+De ta classe, déjà améliorée.	Твоего класса, уже улучшена.
+tes dents sont rachetées	твои зубы выкупают
+Il te reste {0} revanches. Le meilleur score compte.	Реваншей осталось: {0}. Засчитан лучший счёт.
+Il te reste une revanche. Le meilleur score compte.	Остался один реванш. Засчитан лучший счёт.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Зажги его на карте. Следующие пути выбираешь ты один: {0}.
+PRENDRE L'ANNEAU	ВЗЯТЬ КОЛЬЦО
+CODE DE LA TABLE	КОД СТОЛА
+Un robot	Робот
+lit la fin de la partie…	читает финал партии…
+choisit son héros…	выбирает героя…
+{0}, prêt	{0}, готово
 TES POUVOIRS SUR LA CARTE	ТВОИ СИЛЫ НА КАРТЕ
 vers le nord, au départ	на север, в следующий ход
 vers l'est, au départ	на восток, в следующий ход
@@ -6199,7 +6262,7 @@ Le possédé l'a déjà fait.	Одержимый уже сделал это.
 C'est le dernier étage : il ne pourra plus.	Это последний этаж: больше он не сможет.
 Il pourra recommencer à l'étage suivant.	На следующем этаже он сможет повторить.
 Le possédé peut encore le faire, une fois à cet étage.	Одержимый ещё может это сделать, один раз на этом этаже.
-Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Во время голосования о направлении он отсылает Дверь далеко от её места, на невиданную клетку.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Во время голосования он отсылает Дверь далеко, на ещё не виденную клетку.
 Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	Он тайно выбирает, куда стол пойдёт в следующий ход, как бы ни проголосовали. Вы увидите это, уходя, но не узнаете кто.
 SANS HÉROS	БЕЗ ГЕРОЯ
 Elles vont dans n'importe quel deck.	Они подходят любой колоде.
@@ -6620,8 +6683,8 @@ PAS 	ШАГОВ
  Force	 Сила
  Entaille	 Порез
  Armure	 Броня
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	Прежние слова не в счёт, и Вожаку надо заново смотреть в шар.
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	Прежние слова не в счёт, и выбирают нового Вожака.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Прежние сообщения ничего не стоят, и Вожак должен снова прочесть шар.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Прежние сообщения ничего не стоят, и выбирают нового Вожака.
 Page 	Страница 
 Morsure 	Укус 
 Fiole 	Флакон 

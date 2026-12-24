@@ -377,7 +377,7 @@ La Brûlure ronge {0} : {1}.	La Quemadura roe a {0}: {1}.
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1: {0} (las Defensas cuestan 1 más este turno).
  sur {0}	 sobre {0}
 {0} joue {1}.	{0} juega {1}.
-Déjà-vu : {0} est jouée deux fois.	Déjà vu: {0} se juega dos veces.
+Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} se juega dos veces.
 Bis : {0} est jouée deux fois.	Bis: {0} se juega dos veces.
 {0} gagne un pouvoir : {1}.	{0} gana un poder: {1}.
 {0} est rodée : elle est améliorée pour le reste de la partie.	{0} está rodada: queda mejorada para el resto de la partida.
@@ -1338,7 +1338,7 @@ La Couleuvre	La Culebra
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} invoca a {1} ({2} PV, Mordisco {3}).
 {0} est nourri : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} ha comido: +{1} PV, +{2} de Mordisco ({3} PV, Mordisco {4}).
 {0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} recibe comida: +{1} PV: +{2} Mordisco ({3} PV, Mordisco {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} recibe comida: +{1} PV ({2} PV, Mordisco {3}).
+{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} come: +{1} PV ({2} PV, Mordisco {3}).
 {0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} recibe comida, +{1} Mordisco ({2} PV, Mordisco {3}).
 {0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} recibe comida: +{1} Mordisco ({2} PV, Mordisco {3}).
 {0} est nourri ({1} PV, Morsure {2}).	{0} recibe comida ({1} PV, Mordisco {2}).
@@ -5887,6 +5887,70 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+L'anneau commande : {0}. Encore {1}.	El anillo manda: {0}. Quedan {1}.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} es ahora la Presa del Perro: sus golpes y mordiscos le hacen +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Partida en línea · código <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	La Rata, al descubierto
+Le Crapaud, révélé	El Sapo, al descubierto
+Le Hibou, révélé	El Búho, al descubierto
+Le Poisson, révélé	El Pez, al descubierto
+Le Chien, révélé	El Perro, al descubierto
+Le Serpent, révélé	La Serpiente, al descubierto
+Tu reçois {0}.	Recibes {0}.
+Va avec : {0}.	Combina con: {0}.
+{0} tombe.	{0} cae.
+{0} joue Prendre sur Soi sur {1}.	{0} juega Cargar con Ello sobre {1}.
+{0} perd {1} PV (blessure).	{0} pierde {1} PV (herida).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} ojos abiertos, uno perdido, {2} liberación antes.
+CHOISIS UNE PORTE ET UNE SOMME	ELIGE UNA PUERTA Y UNA SUMA
+L'anneau commande : la table part {0}. Encore {1}.	El anillo manda: la mesa va {0}. Quedan {1}.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	El anillo manda: la mesa va {0}. El anillo se apaga.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	La Presa del Perro cayó: roba {0} y gana {1} de energía.
+Payer	Pagar
+Tu as 1 pièce	Tienes 1 moneda
+{0} reçoit {1} pièces.	{0} recibe {1} monedas.
+Encore {0}.	Quedan {0}.
+BATTERIE	BATERÍA
+INVITER	INVITAR
+PUBLIQUE	PÚBLICA
+MINUIT	MEDIANOCHE
+{0} H	{0} H
+LECTURE	PLAY
+sorti	fuera
+avant	antes
+{0} dents	{0} dientes
+{0} dent	{0} diente
+{0} DENTS	{0} DIENTES
+{0} DENT	{0} DIENTE
+{0} pièce	{0} moneda
+Des pièces	Monedas
+Essai offert	Intento gratis
+clique pour revenir	clic para volver
+Le premier essai est offert.	El primer intento es gratis.
+offert, une fois	gratis, una vez
+cartes, fioles, repos	cartas, frascos, descanso
+Les cartes	Las cartas
+Le reste	Lo demás
+{0}. Elle rejoint ton deck.	{0}. Se une a tu mazo.
+{0} cartes ou moins	{0} cartas o menos
+Ton deck est léger	Tu mazo es ligero
+Personne ne sait qui l'a fait.	Nadie sabe quién lo hizo.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	Elige en secreto adónde irá la mesa en el próximo movimiento, sea cual sea el voto.
+Vous le verrez en partant, sans savoir qui.	Lo veréis al salir, sin saber quién.
+Le possédé l'a voulu.	El poseído lo quiso.
+L'anneau commande : {0}. L'anneau s'éteint.	El anillo manda: {0}. El anillo se apaga.
+Partie en ligne · code <b>{0}</b>	Partida en línea · código <b>{0}</b>
+De ta classe, déjà améliorée.	De tu clase, ya mejorada.
+tes dents sont rachetées	te compran los dientes
+Il te reste {0} revanches. Le meilleur score compte.	Te quedan {0} revanchas. Cuenta la mejor puntuación.
+Il te reste une revanche. Le meilleur score compte.	Te queda una revancha. Cuenta la mejor puntuación.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Enciéndelo en el mapa. Eliges tú solo las {0} rutas siguientes.
+PRENDRE L'ANNEAU	COGER EL ANILLO
+CODE DE LA TABLE	CÓDIGO DE LA MESA
+Un robot	Un robot
+lit la fin de la partie…	lee el final de la partida…
+choisit son héros…	elige su héroe…
+{0}, prêt	{0}, listo
 TES POUVOIRS SUR LA CARTE	TUS PODERES EN EL MAPA
 vers le nord, au départ	al norte, en la próxima salida
 vers l'est, au départ	al este, en la próxima salida
@@ -6598,7 +6662,7 @@ PAS 	PASOS
  Force	 Fuerza
  Entaille	 Tajo
  Armure	 Armadura
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	Los anuncios ya no valen nada, y el Jefe debe volver a leer la bola.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Los anuncios ya no valen nada, y el Jefe debe releer la bola.
 Les annonces ne valent plus rien, et on élit un nouveau Chef.	Los anuncios ya no valen nada, y se elige un nuevo Jefe.
 Page 	Página 
 Morsure 	Mordisco 

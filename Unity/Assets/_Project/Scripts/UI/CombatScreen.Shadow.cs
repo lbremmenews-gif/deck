@@ -104,7 +104,7 @@ namespace Deck.UI
         /// <summary>Un titre de rubrique : petites capitales rouges espacées, calées à gauche.</summary>
         private TextMeshProUGUI ShadowHead(RectTransform panel, string s, float x, float y, float w)
         {
-            TextMeshProUGUI t = Txt(panel, s, 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
+            TextMeshProUGUI t = Txt(panel, s, 18, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
             Local(t.rectTransform, x + w * 0.5f, y, w, 24f);
             return t;
         }

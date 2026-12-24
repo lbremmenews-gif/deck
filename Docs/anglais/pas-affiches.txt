@@ -539,3 +539,9 @@ Le noir
 Réponse
 Écran sombre
 Petite case {0},{1}
+Ticket du Champion
+Le Diable parle au Champion
+un joueur arrive : la case reste à sa place et garde tout (texte « {0} »)
+Fiche du stand
+Écrit sur l'étiquette
+Croix sur les yeux

@@ -314,11 +314,11 @@ namespace Deck.UI
             foreach (F.HeroV h in f.combat.heroes)
             {
                 if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
-                float t = uw.center.y + uw.h * 0.5f + 42f;
+                float t = uw.center.y + uw.h * 0.5f + 48f;
                 if (h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id))
                 {
                     // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar
-                    t = uw.center.y + uw.h * 0.5f + FamiliarSize(uw) * 0.117f + 64f;
+                    t = uw.center.y + uw.h * 0.5f + FamiliarSize(uw) * 0.117f + 72f;
                 }
                 rowY = Mathf.Max(rowY, t);
             }
