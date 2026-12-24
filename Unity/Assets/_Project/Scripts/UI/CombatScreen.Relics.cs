@@ -182,8 +182,8 @@ namespace Deck.UI
             TextMeshProUGUI body = Txt(parent, rules, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.paragraphSpacing = 46f;
-            float th = body.GetPreferredValues(rules, w - pad * 2f - 4f, 0f).y;
-            for (int size = 18; size >= 14 && th > most; size--) { body.fontSize = size; th = body.GetPreferredValues(rules, w - pad * 2f - 4f, 0f).y; }
+            float th = body.Measure(rules, w - pad * 2f - 4f, 0f).y;
+            for (int size = 18; size >= 14 && th > most; size--) { body.fontSize = size; th = body.Measure(rules, w - pad * 2f - 4f, 0f).y; }
             th = Mathf.Min(th, most);
             float h = 14f + 26f + 4f + th + 24f;
             float top = y + 14f;

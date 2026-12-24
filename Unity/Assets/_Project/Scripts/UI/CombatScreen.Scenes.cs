@@ -235,7 +235,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(s)) return 0;
             t.enableAutoSizing = false; t.fontSize = size;
-            float one = Mathf.Max(1f, t.GetPreferredValues("Ag", 4000f, 0f).y), all = t.GetPreferredValues(s, w, 0f).y;
+            float one = Mathf.Max(1f, t.Measure("Ag", 4000f, 0f).y), all = t.Measure(s, w, 0f).y;
             t.enableAutoSizing = true;
             return Mathf.Max(1, Mathf.RoundToInt(all / one));
         }

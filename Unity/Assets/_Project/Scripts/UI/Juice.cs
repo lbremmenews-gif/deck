@@ -418,7 +418,7 @@ namespace Deck.UI
             t.characterSpacing = 4f;
             // la vraie largeur du mot (les longs, COUP DE GRÂCE, LA PEAU REPOUSSE, dépassaient la boîte et sortaient de l'écran)
             float wPx = word.Length * size * 0.62f + 24f;
-            try { if (t.font != null && t.fontSharedMaterial != null) wPx = t.GetPreferredValues(word).x + 24f; } catch (System.NullReferenceException) { }
+            try { if (t.font != null && t.fontSharedMaterial != null) wPx = t.Measure(word).x + 24f; } catch (System.NullReferenceException) { }
             rt.sizeDelta = new Vector2(wPx, size * 1.5f);
             at = FreeWordSpot(at, wPx * 0.5f * 1.15f, size * 0.62f * 1.15f + wPx * 0.5f * 0.09f); // + la pente du mot (jusqu'à 5 degrés)
             t.characterSpacing = 4f;
@@ -460,7 +460,7 @@ namespace Deck.UI
             t.textWrappingMode = TextWrappingModes.NoWrap;
             if (paper == null) Outline(t, 0.18f, UiKit.Cream);
             float pw = text.Length * 15f; // repli si la police n'est pas prête (NRE déjà vue chez les invités)
-            try { if (t.font != null) pw = t.GetPreferredValues(text).x; } catch (System.Exception) { }
+            try { if (t.font != null) pw = t.Measure(text).x; } catch (System.Exception) { }
             float w = Mathf.Min(1200f, pw + 64f);
             rt.sizeDelta = new Vector2(w, 52f); // billet visible de y 183 à 247, au-dessus des bulles d'intention (y 250)
             if (paper != null)

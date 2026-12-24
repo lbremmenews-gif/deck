@@ -235,7 +235,7 @@ namespace Deck.UI
             foreach (int id in order)
             {
                 TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, false);
-                widths.Add(probe.GetPreferredValues(ColTabs[id]).x);
+                widths.Add(probe.Measure(ColTabs[id]).x);
                 DestroyNow(probe.gameObject);
             }
             int n = order.Count;
@@ -298,7 +298,7 @@ namespace Deck.UI
             foreach (int id in order)
             {
                 TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, false);
-                widths.Add(probe.GetPreferredValues(ColTabs[id]).x);
+                widths.Add(probe.Measure(ColTabs[id]).x);
                 DestroyNow(probe.gameObject);
             }
             float gap = Mathf.Max(18f, (1768f - widths.Sum()) / (order.Count - 1));
@@ -559,13 +559,13 @@ namespace Deck.UI
             for (; size >= 17f; size -= 1f)
             {
                 float total = 0f;
-                foreach (TextMeshProUGUI l in ts) { l.fontSize = size; total += l.GetPreferredValues(l.text, textW, 0f).y + 10f; }
+                foreach (TextMeshProUGUI l in ts) { l.fontSize = size; total += l.Measure(l.text, textW, 0f).y + 10f; }
                 if (total <= room) break;
             }
             float yy = y + 58f;
             foreach (TextMeshProUGUI l in ts)
             {
-                float hgt = l.GetPreferredValues(l.text, textW, 0f).y;
+                float hgt = l.Measure(l.text, textW, 0f).y;
                 PlaceTL(l.rectTransform, x + 66f, yy, textW, hgt + 4f);
                 Image dot = Img(c, "notes_puce", "Puce");
                 if (dot.sprite != null) Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 18, 18); else { dot.color = UiKit.Red; Place(dot.rectTransform, x + 44f, yy + size * 0.68f, 9, 9); }
@@ -774,7 +774,7 @@ namespace Deck.UI
                 F.KeywordV kw = ks[i];
                 TextMeshProUGUI t = Txt(c, "<b>" + kw.name + "</b>  " + kw.text, 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
                 t.textWrappingMode = TextWrappingModes.Normal;
-                float th = t.GetPreferredValues(t.text, 840f, 0f).y + 6f;
+                float th = t.Measure(t.text, 840f, 0f).y + 6f;
                 PlaceTL(t.rectTransform, x + (kw.classId.Length > 0 ? 18f : 0f), ys[col], 840f, th);
                 if (kw.classId.Length > 0)
                 {

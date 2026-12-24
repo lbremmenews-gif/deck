@@ -584,7 +584,7 @@ namespace Deck.UI
             float hintW = 300f;
             if (_cinemaHint.gameObject.activeInHierarchy && _cinemaHint.font != null)
             {
-                try { hintW = _cinemaHint.GetPreferredValues(SkipHold.Hint).x; } catch (System.NullReferenceException) { hintW = 300f; }
+                try { hintW = _cinemaHint.Measure(SkipHold.Hint).x; } catch (System.NullReferenceException) { hintW = 300f; }
             }
             _cinemaSkip.AttachRing(_cinemaHint.rectTransform, 396f - hintW - 24f, 17f, 28f, UiKit.Ink);
             _cinemaHint.gameObject.SetActive(!play && frozenAt >= CinematicSkipDelay);

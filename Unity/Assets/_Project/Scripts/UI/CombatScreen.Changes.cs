@@ -136,7 +136,7 @@ namespace Deck.UI
             bool me = player == seat;
             TextMeshProUGUI t = Txt(_noticeLayer, me ? who.name + " (toi)" : who.name, 24, me ? TopGold : UiKit.Cream, true, TextAlignmentOptions.Center, 2);
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 24;
-            float w = Mathf.Min(280f, t.GetPreferredValues(t.text, 600f, 40f).x + 6f);
+            float w = Mathf.Min(280f, t.Measure(t.text, 600f, 40f).x + 6f);
             Place(t.rectTransform, cx + 24f, cy, w, 40);
             Image sg = Img(_noticeLayer, "signe_" + who.classId, "Signe " + who.classId);
             if (sg.sprite == null) sg.enabled = false;

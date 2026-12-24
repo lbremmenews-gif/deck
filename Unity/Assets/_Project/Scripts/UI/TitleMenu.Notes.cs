@@ -462,7 +462,7 @@ namespace Deck.UI
                 {
                     int k = hgt[0] <= hgt[1] ? 0 : 1;   // la colonne la plus courte reçoit la rubrique suivante
                     float h = 52f;
-                    foreach (var it in blocks[i].items) { it.t.fontSize = fs; h += it.t.GetPreferredValues(it.t.text, textW, 0f).y + 10f; }
+                    foreach (var it in blocks[i].items) { it.t.fontSize = fs; h += it.t.Measure(it.t.text, textW, 0f).y + 10f; }
                     colOf[i] = k; yOf[i] = hgt[k]; hgt[k] += h + 16f;
                 }
                 if (Mathf.Max(hgt[0], hgt[1]) - 16f <= room || fs <= 18) break;
@@ -482,7 +482,7 @@ namespace Deck.UI
                     y += 52f;
                     foreach (var it in bl.items)
                     {
-                        float h = it.t.GetPreferredValues(it.t.text, textW, 0f).y;
+                        float h = it.t.Measure(it.t.text, textW, 0f).y;
                         N(it.dot.rectTransform, x0 + 18f, y + fs * 0.66f, it.dot.sprite != null ? 16f : 9f, it.dot.sprite != null ? 16f : 9f);
                         N(it.t.rectTransform, x0 + 40f + textW * 0.5f, y + h * 0.5f, textW, h);
                         Row(at, it.dot, it.t); at += 0.03f;

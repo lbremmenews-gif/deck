@@ -253,8 +253,8 @@ namespace Deck.UI
                 float room = airy > 0f ? airy : 210f;
                 b.lineSpacing = airy > 0f ? 14f : 8f;
                 if (airy > 0f) b.paragraphSpacing = 60f;
-                else if (b.GetPreferredValues(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
-                float th = Mathf.Min(b.GetPreferredValues(text, 780f, 0f).y, room);
+                else if (b.Measure(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
+                float th = Mathf.Min(b.Measure(text, 780f, 0f).y, room);
                 PlaceTL(b.rectTransform, 920, y, 780, th + 6f);
                 if (th >= room) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
                 y += th;
@@ -263,7 +263,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI s = Txt(parent, sub, 20, CountGrey, false, TextAlignmentOptions.Top);
                 s.textWrappingMode = TextWrappingModes.Normal;
-                float sh = Mathf.Min(s.GetPreferredValues(sub, 780f, 0f).y, 90f);
+                float sh = Mathf.Min(s.Measure(sub, 780f, 0f).y, 90f);
                 PlaceTL(s.rectTransform, 920, y + 10f, 780, sh + 4f);
                 y += sh + 10f;
             }

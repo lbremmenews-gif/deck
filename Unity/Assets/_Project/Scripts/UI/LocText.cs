@@ -54,6 +54,13 @@ namespace Deck.UI
         }
     }
 
+    /// <summary>La place que prendra un texte français une fois affiché dans la langue choisie (à la place de GetPreferredValues).</summary>
+    public static class LocMeasure
+    {
+        public static Vector2 Measure(this TMP_Text t, string french) { LocBoot.Ensure(); return t.GetPreferredValues(Loc.T(french)); }
+        public static Vector2 Measure(this TMP_Text t, string french, float width, float height) { LocBoot.Ensure(); return t.GetPreferredValues(Loc.T(french), width, height); }
+    }
+
     /// <summary>Choix de la langue (Réglages, LANGUE ; PlayerPrefs « langue ») et chargement de la table Resources/Loc/en.</summary>
     public static class LocBoot
     {
