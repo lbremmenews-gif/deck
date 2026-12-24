@@ -30,7 +30,7 @@ namespace Deck.Rules.Flow
         public int punished, victim = -1;                    // monte quand elle envoie quelqu'un au coin ; qui
         public List<BoisCallV> calls = new List<BoisCallV>();
         // ce que ce joueur est seul à voir
-        public bool she; public float sx, sy, su; public int pose, dir = 1;   // la Maîtresse, si ma caméra peut la voir (le possédé la voit toujours) : où elle est, ce qu'elle fait, où elle en est
+        public bool she, bare; public float sx, sy, su; public int pose, dir = 1;   // la Maîtresse, si ma caméra peut la voir : où elle est, ce qu'elle fait, où elle en est ; bare : je la vois même sans caméra (le possédé)
         public bool behind;                                  // je me suis retourné, ou la caméra me montre mon nez : elle est là
         public float claws;                                  // ses doigts entrent par les bords de mon écran, 0 à 1 : c'est la dernière chance de se retourner
     }
@@ -47,8 +47,8 @@ namespace Deck.Rules.Flow
         public const int Turn = 1, Throw = 10, Shout = 20;
         public const int Walk = 0, Peek = 1, Come = 2, Loom = 3, Point = 4, Flee = 5;   // ce qu'elle fait : elle court, guette derrière un arbre, arrive, se penche, montre le coin, s'enfuit
         public const int Sits = 0, Turned = 1, Dizzy = 2, Corner = 3;                    // ce que fait un joueur
-        public const float FrameW = 560f, FrameH = 420f, WalkY = 392f, LoomY = 462f, PlaceY = 700f, Blind = 125f;
-        public static float Seconds = 60f, Film4 = 25f, Film3 = 22f, Fine = 3f, Paws = 9f, Drop = 4f, FlyTime = 0.55f, FrameSpeed = 1700f;
+        public const float FrameW = 560f, FrameH = 420f, EdgeX = 320f, WalkY = 392f, LoomY = 462f, PlaceY = 700f, Blind = 125f;
+        public static float Seconds = 60f, Film4 = 26f, Film3 = 23f, Fine = 3f, Paws = 9f, Drop = 4f, FlyTime = 0.55f, FrameSpeed = 1700f;
         public static float Patience = 3.7f, Haste = 0.7f, Breath = 0.9f, TurnTime = 1.4f, DizzyTime = 5f, CornerTime = 7f, Letters = 36f, Shy = 8f;
         public static float Dash = 560f, Rush = 620f, Run = 900f, PeekMin = 0.5f, PeekMax = 1f; public static int HolderTaste = 60, DizzyTaste = 250;
 
@@ -126,7 +126,7 @@ namespace Deck.Rules.Flow
                 _holder = _to; _to = -1; _since = T; return;
             }
             float dx = In[_holder].x - _fx, dy = In[_holder].y - _fy, d = Len(dx, dy), k = d < 0.01f ? 0f : Math.Min(1f, FrameSpeed * dt / d);
-            _fx = Clamp(_fx + dx * k, FrameW / 2f, 1920f - FrameW / 2f); _fy = Clamp(_fy + dy * k, 64f + FrameH / 2f, 1080f - FrameH / 2f);
+            _fx = Clamp(_fx + dx * k, EdgeX, 1920f - EdgeX); _fy = Clamp(_fy + dy * k, 64f + FrameH / 2f, 1080f - FrameH / 2f);
             // trop longtemps dans les mêmes pattes : elle ne filme plus que son nez, puis elle lui échappe
             if (T - _since >= Paws) _selfie = true;
             if (T - _since >= Paws + Drop && Enumerable.Range(0, N).Any(s => s != _holder && CanCatch(s))) { _from = _holder; _holder = -1; _to = -1; _selfie = false; }
@@ -210,7 +210,7 @@ namespace Deck.Rules.Flow
             m.from = _from; m.to = _to; m.fly = _holder >= 0 ? 1f : Clamp(_fly, 0f, 1f); m.crack = _crack; m.smoke = _smoke; m.poses.AddRange(_pose); m.caught.AddRange(_caught); m.calls.AddRange(_calls);
             for (int s = 0; s < N; s++) m.lefts.Add(_pose[s] == Sits ? 0f : _pose[s] == Corner ? 1f - Clamp(_ink[s], 0f, 1f) : Clamp((_until[s] - T) / (_pose[s] == Turned ? TurnTime : DizzyTime), 0f, 1f));
             m.scared = _scared; m.scaredBy = _scaredBy; m.punished = _punished; m.victim = _victim;
-            bool sees = seat == Possessed || mine && Sees(170f); m.she = sees;
+            bool sees = seat == Possessed || mine && Sees(170f); m.she = sees; m.bare = seat == Possessed;
             if (sees) { m.sx = _x; m.sy = _y; m.pose = _she; m.dir = _dir; m.su = _she == Loom ? Clamp((T - _began) / PatienceNow, 0f, 1f) : 0f; }
             m.behind = _pose[seat] == Turned ? _behind[seat] : mine && _selfie && _target == seat && _she == Loom;
             if (_target == seat && _she == Loom) m.claws = Clamp(1f - (PatienceNow - (T - _began)) / Breath, 0f, 1f);
@@ -254,9 +254,9 @@ namespace Deck.Rules.Flow
                 if (h.react < 90f && (h.react -= dt) <= 0f) { h.react = 99f; int to = Friend(seat); if (to >= 0) { h.turnAt = T + F(0.2f, 0.5f) * BotLag; return Do(Throw + to); } }
             }
             if (h.mode == 3) { wantX = _x < 960f ? _x + 620f : _x - 620f; }                       // il filme à côté
-            else if (!sees) { h.lost += dt; if (h.x <= 320f) h.side = 1; if (h.x >= 1600f) h.side = -1; wantX = h.x + h.side * 400f; wantY = 425f; } else h.lost = 0f;
+            else if (!sees) { h.lost += dt; if (h.x <= EdgeX + 40f) h.side = 1; if (h.x >= 1880f - EdgeX) h.side = -1; wantX = h.x + h.side * 400f; wantY = 425f; } else h.lost = 0f;
             float dx = wantX - h.x, dy = wantY - h.y, d = Len(dx, dy), step = (sees || h.mode == 3 ? BotSpeed : BotSweep) * dt; if (d > step) { dx *= step / d; dy *= step / d; }
-            hand.x = h.x = Clamp(h.x + dx, 280f, 1640f); hand.y = h.y = Clamp(h.y + dy, 274f, 870f);
+            hand.x = h.x = Clamp(h.x + dx, EdgeX, 1920f - EdgeX); hand.y = h.y = Clamp(h.y + dy, 274f, 870f);
             // elle s'est arrêtée derrière quelqu'un
             if (sees && _she == Loom && h.mode != 3)
             {

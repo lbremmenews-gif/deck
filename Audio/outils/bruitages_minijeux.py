@@ -3,7 +3,8 @@
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
 le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ ;
 l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
-le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête.
+le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête ;
+la brindille, la caméra et la règle d'Au Coin du Bois.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -351,6 +352,49 @@ S['mini_cube_tour'] = pose(1.2, [(0.0, env(filtre(bruit(0.5, 1385), 500, 3600) *
 # dehors : tout s'éloigne d'un coup, le ciel s'ouvre, et ça sort en bouchons de champagne
 S['mini_cube_dehors'] = pose(2.9, [(0.0, env(filtre(bruit(0.75, 1390), 260, 5200) * np.linspace(0.1, 1, int(0.75 * SR)) ** 2, 0.05, 0.05), 0.6), (0.0, env(glisse(660, 110, 0.75, (1, 0.4)), 0.05, 0.1), 0.25), (0.75, _masse(13, 0.5, 120), 0.8)]
                                  + [(0.78, env(sum(orgue(f, 1.9, faux=0.004) for f in (294, 370, 440, 587)), 0.12, 0.9), 0.13)] + [(0.95 + 0.17 * k, env(glisse(300 + 60 * k, 900 + 120 * k, 0.07) * decay(0.07, 0.03)) + 0.5 * env(filtre(bruit(0.07, 1391 + k), 600, 5000) * decay(0.07, 0.01)), 0.8) for k in range(4)])
+
+# ---- lot 11 : Au Coin du Bois
+_feuilles = lambda k, d=0.3, g=1.0: sum(np.pad(env(filtre(bruit(0.05, 1500 + 40 * k + j), 1800, 8200) * decay(0.05, 0.009), 0.001, 0.02), (int(d * SR * u), max(0, int(d * SR) - int(d * SR * u))))[:int(d * SR) + int(0.05 * SR)] * g * (1 - 0.6 * u) for j, u in enumerate((0.0, 0.11, 0.17, 0.33, 0.41, 0.58, 0.79)))
+_brindille = lambda k, f=1.0, g=1.0: env(filtre(bruit(0.09, 1550 + k), 1300, 9000) * decay(0.09, 0.0045) + 0.8 * ton(720 * f, 0.09, 0.011, (1, 0.7, 0.5, 0.35)) + 0.5 * ton(1730 * f, 0.09, 0.006, (1, 0.6)), 0.0005, 0.03) * g
+# crac : le talon, la branche qui casse en deux fois, et les feuilles
+S['mini_bois_crac'] = pose(0.95, [(0.0, env(glisse(130, 62, 0.16) * decay(0.16, 0.05)), 0.7), (0.0, _brindille(1, 0.8, 1.2), 1.0), (0.035, _brindille(2, 1.15), 0.8), (0.052, _brindille(3, 0.95), 0.7), (0.11, _brindille(4, 1.5), 0.4), (0.09, _feuilles(1, 0.42), 0.5)])
+# la caméra vole : elle tourne sur elle-même, sa dragonne tinte ; puis deux pattes la rattrapent
+S['mini_bois_lance'] = pose(0.62, [(0.075 * k, env(filtre(bruit(0.11, 1590 + k), 420 + 60 * k, 3000) * np.sin(np.pi * np.linspace(0, 1, int(0.11 * SR))) ** 2), 0.7 - 0.06 * k) for k in range(6)] + [(d, _anneau(k), 0.11) for k, d in enumerate((0.08, 0.21, 0.37))])
+S['mini_bois_attrape'] = pose(0.42, [(0.0, env(filtre(bruit(0.1, 1600), 500, 5200) * decay(0.1, 0.016)), 0.9), (0.0, env(glisse(250, 140, 0.09) * decay(0.09, 0.03)), 0.7), (0.03, _cran(80, 0.6, 1.5), 0.4), (0.085, _cran(81, 0.5, 1.9), 0.25)])
+# on se retourne dans son sac : la toile, puis la fermeture qui coince
+S['mini_bois_tourne'] = pose(0.5, [(0.0, env(filtre(bruit(0.34, 1605), 900, 6800) * np.sin(np.pi * np.linspace(0, 1, int(0.34 * SR)) ** 0.7) ** 1.5 * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * t(0.34))), 0.02, 0.08), 0.7), (0.24, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(np.linspace(95, 190, int(0.12 * SR))) / SR)) * bruit(0.12, 1606), 2200, 8800), 0.01, 0.04), 0.4)])
+# la tête tourne : une flûte à coulisse qui descend en rond
+_v = t(1.25); S['mini_bois_tournis'] = env((np.sin(2 * np.pi * np.cumsum(np.linspace(980, 330, len(_v)) * (1 + 0.11 * np.sin(2 * np.pi * np.cumsum(np.linspace(8.5, 3.2, len(_v))) / SR))) / SR)) + 0.14 * filtre(bruit(1.25, 1608), 700, 2600), 0.02, 0.3) * 0.55
+# bouh : c'est elle qui crie, et toutes ses brindilles s'entrechoquent
+S['mini_bois_bouh'] = pose(1.25, [(0.0, env(gorge(0.62, [[0, 520], [0.18, 1180], [0.55, 1020], [1, 640]], [[0, 420], [0.3, 760], [1, 520]], [[0, 2500], [0.4, 2900], [1, 2100]], 1610, 0.22, 0.05), 0.008, 0.16), 1.0)] + [(0.05 + 0.047 * k, _brindille(10 + k, 1.2 + 0.23 * (k * 5 % 4)), 0.34 - 0.012 * k) for k in range(15)] + [(0.0, _bois(520), 0.6)])
+# personne : un grillon, un silence, et le champignon fait « ploc »
+S['mini_bois_personne'] = pose(1.5, [(0.42 * j + 0.062 * k, _gri, 0.24 - 0.05 * j) for j in range(2) for k in range(4)] + [(0.98, env(glisse(210, 520, 0.09, (1, 0.25)) * decay(0.09, 0.04), 0.003, 0.03), 0.8), (1.14, env(glisse(180, 400, 0.08, (1, 0.2)) * decay(0.08, 0.035), 0.003, 0.03), 0.35)])
+# elle s'enfuit : deux jambes de bois, de plus en plus vite, de plus en plus loin
+S['mini_bois_fuit'] = pose(1.35, [(1.1 * (k / 13) ** 0.86, _bois(430 if k % 2 else 350), 0.95 * (1 - k / 15)) for k in range(13)] + [(1.1 * (k / 13) ** 0.86, _feuilles(3 + k, 0.1), 0.3 * (1 - k / 15)) for k in range(0, 13, 2)])
+# la règle sur le bureau, et la cloche de la cour qu'on secoue
+S['mini_bois_regle'] = pose(0.9, [(0.0, env(filtre(bruit(0.12, 1640), 700, 9500) * decay(0.12, 0.007)), 1.2), (0.0, env(glisse(190, 120, 0.2) * decay(0.2, 0.05)), 0.8), (0.0, ton(610, 0.35, 0.05, (1, 0.6, 0.45, 0.2)), 0.5)] + [(0.045 + 0.021 * k, env(filtre(bruit(0.04, 1641 + k), 1200, 6000) * decay(0.04, 0.005)), 0.45 * 0.78 ** k) for k in range(12)])
+S['mini_bois_coin'] = pose(1.7, [(d, cloche(f, 0.9, 0.2) + 0.3 * env(filtre(bruit(0.9, 1660 + k), 3000, 9000) * decay(0.9, 0.006)), 0.42) for k, (d, f) in enumerate(((0.0, 1480), (0.13, 1397), (0.27, 1480), (0.4, 1397), (0.55, 1480), (0.72, 1397)))])
+# elle confisque un bout du film : la bande repart en arrière, et la cassette claque
+_v = t(0.85); _rem = np.sin(2 * np.pi * np.cumsum(np.interp(_v, [0, 0.2, 0.7, 0.85], [420, 1500, 2300, 900]) * (1 + 0.16 * np.sign(np.sin(2 * np.pi * 27 * _v)) + 0.07 * np.sin(2 * np.pi * 11 * _v))) / SR)
+S['mini_bois_rembobine'] = pose(1.15, [(0.0, env(filtre(np.tanh(2 * _rem) + 0.6 * bruit(0.85, 1670), 700, 5200) * (0.7 + 0.3 * np.sin(2 * np.pi * 27 * _v)), 0.03, 0.08), 0.42), (0.86, _cran(82, 1.2, 0.8), 0.9), (0.95, _cran(83, 0.8, 1.1), 0.5)])
+# on crie « derrière toi ! » : deux cordes graves pincées, et une troisième qui reste en l'air
+_pz = lambda f, d, tau: env(np.tanh(1.3 * sum(a * np.sin(2 * np.pi * f * k * t(d)) * np.exp(-t(d) / (tau / (0.6 + 0.4 * k))) for k, a in ((1, 0.9), (2, 0.8), (3, 0.55), (4, 0.35), (5, 0.2)))), 0.002, 0.05)
+S['mini_bois_derriere'] = pose(1.0, [(0.0, _pz(146.8, 0.3, 0.12), 0.8), (0.14, _pz(146.8, 0.3, 0.12), 0.8), (0.28, _pz(207.7, 0.7, 0.32), 0.95), (0.28, _pz(415.3, 0.7, 0.22), 0.4)])
+# la caméra se retourne vers ton nez : un petit moteur, deux bips contents
+S['mini_bois_selfie'] = pose(0.85, [(0.0, env(glisse(260, 540, 0.32, (1, 0.7, 0.5, 0.35)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 46 * t(0.32)))), 0.02, 0.05), 0.3), (0.33, _cran(84, 0.7, 1.4), 0.5), (0.44, env(ton(1568, 0.09, None, (1, 0.15)), 0.004, 0.03), 0.5), (0.58, env(ton(2093, 0.13, None, (1, 0.15)), 0.004, 0.05), 0.5)])
+# la bande tourne, la bande s'arrête : un bip, un déclic
+S['mini_bois_rec'] = pose(0.2, [(0.0, _cran(85, 0.5, 1.6), 0.4), (0.02, env(ton(1318, 0.1, None, (1, 0.12)), 0.004, 0.04), 0.5)])
+S['mini_bois_stop'] = pose(0.2, [(0.0, _cran(86, 0.6, 1.2), 0.6), (0.03, env(ton(880, 0.08, None, (1, 0.12)), 0.004, 0.04), 0.35)])
+# ses doigts : dix petites branches qui se plient, et elle se racle la gorge
+S['mini_bois_doigts'] = pose(1.35, [(0.05 * k + 0.012 * (k * 3 % 4), _brindille(50 + k, 0.9 + 0.17 * (k * 7 % 5)), 0.24 + 0.02 * k) for k in range(10)] + [(0.0, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(44 + 26 * np.sin(2 * np.pi * 1.3 * t(0.55)) ** 2) / SR)), 420, 2400), 0.05, 0.15), 0.24),
+                                    (0.56, env(gorge(0.17, [[0, 250], [1, 232]], [[0, 300], [1, 280]], [[0, 1000], [1, 900]], 1690, 0.35, 0.02), 0.012, 0.05), 0.85), (0.83, env(gorge(0.34, [[0, 262], [0.4, 285], [1, 214]], [[0, 310], [1, 270]], [[0, 1050], [1, 850]], 1692, 0.3, 0.02), 0.012, 0.12), 0.95)])
+# la craie copie une lettre
+S['mini_bois_craie'] = pose(0.24, [(0.0, _bois(1250), 0.3), (0.015, env(filtre(bruit(0.09, 1695), 2300, 8800) * (0.6 + 0.4 * np.sin(2 * np.pi * 62 * t(0.09))), 0.006, 0.03), 0.5), (0.12, env(filtre(bruit(0.07, 1696), 2600, 9200), 0.006, 0.03), 0.32)])
+# la caméra tombe dans les feuilles, rebondit, et filme encore
+S['mini_bois_tombe'] = pose(1.2, [(d, _masse(20 + k, 0.22, 165 - 12 * k), g) for k, (d, g) in enumerate(((0.0, 1.0), (0.24, 0.55), (0.37, 0.3)))] + [(d, _cran(87 + k, 1.2, 0.8 + 0.1 * k), g) for k, (d, g) in enumerate(((0.0, 0.9), (0.05, 0.4), (0.24, 0.5), (0.37, 0.25)))] + [(d, _feuilles(20 + k, 0.36), g) for k, (d, g) in enumerate(((0.02, 0.6), (0.26, 0.4), (0.4, 0.3)))])
+S['mini_bois_neige'] = pose(0.75, [(0.0, env(filtre(bruit(0.7, 1700), 1000, 9000) * (0.65 + 0.35 * np.sign(np.sin(2 * np.pi * 25 * t(0.7)))) * np.interp(t(0.7), [0, 0.45, 0.7], [1, 0.7, 0]), 0.004, 0.1), 0.55), (0.0, env(ton(100, 0.6, 0.3, (1, 0.7, 0.5, 0.4, 0.3)), 0.01, 0.2), 0.16)])
+# au coin, elle renifle, deux fois, et elle boude
+S['mini_bois_renifle'] = pose(1.75, [(d, env(filtre(bruit(0.17, 1710 + k), 900, 4200) * np.linspace(0.2, 1, int(0.17 * SR)) ** 1.5, 0.02, 0.03), g) for k, (d, g) in enumerate(((0.0, 0.6), (0.24, 0.8)))] + [(0.62, env(gorge(0.62, [[0, 470], [0.2, 540], [1, 300]], [[0, 330], [1, 290]], [[0, 1300], [1, 950]], 1715, 0.28, 0.06), 0.02, 0.2), 0.8), (1.4, env(filtre(bruit(0.14, 1716), 1000, 4000) * np.linspace(0.2, 1, int(0.14 * SR)), 0.02, 0.03), 0.4)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient

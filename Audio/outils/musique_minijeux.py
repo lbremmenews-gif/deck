@@ -11,6 +11,8 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
   mini_passager : le Passager en Trop. Le haut-parleur de la cantine joue une bossa d'ascenseur ; la bande s'arrête, le vaisseau respire, et quelqu'un la fredonne.
   mini_cube : le Casse-Tête. Une machine qui respire ; ses crans ne tombent que sur les nombres premiers. Un piano de jouet joue neuf notes, rangées en trois
               rangs de trois : à chaque tour, un rang ou une colonne tourne, comme sur le jouet, et l'air ne revient à sa place qu'à la fin.
+  mini_bois : Au Coin du Bois. Une ronde jouée à la flûte à bec par une classe qui n'a pas répété ; la règle bat la mesure, claque, et tout se tait : il ne
+              reste que le vent, des brindilles, et une boîte à musique qui connaît l'air.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -330,7 +332,62 @@ def cube():
     return salle(p.boucle(), 1.9, 0.5, 200, 5600, 1997, 0.3)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube}
+def bois():
+    c = 60 / 66 / 3; mes = 6 * c; bars = 32; p = Piste(bars * mes); rng = np.random.default_rng(1999); m = lambda k: k * mes
+    # l'air : une ronde à six temps, écrite pour elle. (note, nombre de croches)
+    A = [('A4', 2), ('F4', 1), ('D4', 2), ('E4', 1), ('F4', 2), ('G4', 1), ('A4', 3), ('A#4', 2), ('A4', 1), ('G4', 2), ('E4', 1), ('F4', 3), ('E4', 3)]
+    A2 = A[:7] + [('G4', 2), ('F4', 1), ('E4', 2), ('C#4', 1), ('D4', 6)]
+    B = [('D5', 2), ('C5', 1), ('A4', 2), ('C5', 1), ('A#4', 2), ('G4', 1), ('A4', 3), ('D5', 2), ('C5', 1), ('A#4', 2), ('G4', 1), ('A4', 6)]
+    def flute(f, d, faux, graine, couac=False):   # une flûte à bec d'école : du souffle, une langue qui claque, et jamais tout à fait la note
+        z = t(d); j = 2 ** ((faux + 14 * np.sin(2 * np.pi * 0.9 * z + graine)) / 1200) * (1 - 0.035 * np.exp(-z / 0.03)) * (1 + 0.005 * np.sin(2 * np.pi * 5.3 * z) * np.clip((z - 0.2) / 0.3, 0, 1))
+        if couac: j = j * np.where(z > d * 0.35, 2.02 + 0.05 * np.sin(2 * np.pi * 31 * z), 1)
+        ph = 2 * np.pi * np.cumsum(f * j) / SR; x = np.sin(ph) + 0.16 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph) + 0.05 * np.sin(4 * ph) + 0.5 * filtre(bruit(d, 700 + graine), f * 0.9, f * 2.4) * (0.5 + 0.5 * np.exp(-z / 0.05))
+        return env(x, 0.022, 0.05)
+    def air(notes, t0, oct_, faux, g, pan, graine, couacs=()):
+        x = t0
+        for k, (n, q) in enumerate(notes):
+            p.pose(x + rng.uniform(-0.012, 0.02), flute(N[n] * oct_, q * c * (0.94 if q > 1 else 0.86), faux + rng.uniform(-16, 16), graine + k, k in couacs), g, pan); x += q * c
+    def boite(f, d=1.8): return env(ton(f, d, 0.5, (1, 0.1)) + 0.4 * ton(f * 3.01, d, 0.16, (1,)) + 0.16 * ton(f * 6.3, d, 0.05, (1,)) + 0.2 * np.pad(filtre(bruit(0.02, int(f)), 2500, 9000) * decay(0.02, 0.004), (0, int(d * SR) - int(0.02 * SR))), 0.001, 0.3)
+    def corde(f, d, tau=0.4): z = t(d); return env(np.tanh(1.25 * sum(a * np.sin(2 * np.pi * f * k * z) * np.exp(-z / (tau / (0.55 + 0.45 * k))) for k, a in ((1, 0.75), (2, 0.85), (3, 0.6), (4, 0.4), (5, 0.25), (6, 0.12)))), 0.003, 0.08)
+    def regle(k, g=1.0): return env(filtre(bruit(0.1, 760 + k), 900, 7000) * decay(0.1, 0.006) + g * sum(a * ton(f, 0.1, z, (1,)) for f, z, a in ((440 + 9 * (k % 3), 0.03, 0.9), (905, 0.018, 0.5), (1760, 0.01, 0.3))), 0.001, 0.03)
+    def brindille(k): d = 0.16; o = np.zeros(int(d * SR)); r = np.random.default_rng(790 + k); return env(sum((np.pad(filtre(bruit(0.03, 800 + 7 * k + i), 1500, 8500) * decay(0.03, 0.004), (int(q * SR), len(o) - int(q * SR) - int(0.03 * SR))) for i, q in enumerate(sorted(r.uniform(0, 0.12, 4)))), o), 0.001, 0.02)
+    def feuille(k): return env(filtre(bruit(0.16, 850 + k), 2600, 9500) * np.sin(np.pi * np.linspace(0, 1, int(0.16 * SR)) ** 0.6) ** 2, 0.01, 0.04)
+    def chouette(f, d): return env(glisse(f, f * 0.94, d, (1, 0.14)) * (1 + 0.05 * np.sin(2 * np.pi * 7 * t(d))), 0.05, 0.12)
+    # ---- 1 à 8 : un seul élève. 9 à 16 : un deuxième, en retard d'une mesure et pas d'accord. Au milieu de la note, la règle claque : silence.
+    air(A, m(0), 2, -8, 0.17, -0.25, 1); air(A2, m(4), 2, -8, 0.17, -0.25, 21, couacs=(9,)); air(B, m(8), 2, -6, 0.17, -0.3, 41); air(A2, m(12), 2, -6, 0.17, -0.3, 61)
+    air(B, m(9), 1, 34, 0.17, 0.5, 81, couacs=(6,)); air(A2[:11], m(13), 1, 38, 0.17, 0.5, 101, couacs=(4,))
+    # ---- 17 à 24 : plus personne n'ose. Une boîte à musique, très loin, connaît l'air
+    for t0, notes, o in ((16.5, A, 2), (20.5, A2, 2)):
+        x = m(t0)
+        for k, (n, q) in enumerate(notes): p.pose(x + 0.012 * k + rng.uniform(0, 0.02), boite(N[n] * o * 2 ** (rng.uniform(-9, 9) / 1200)), 0.17, 0.35 * np.sin(k)); x += q * c * 0.985
+    # ---- 25 à 32 : tout le monde s'y remet, en canon, et tant pis
+    air(A, m(24), 2, -10, 0.16, -0.35, 121); air(A2, m(28), 2, -10, 0.16, -0.35, 141); air(A, m(25), 1, 26, 0.18, 0.45, 161, couacs=(8,)); air(A2[:11], m(29), 1, 30, 0.17, 0.45, 181); air(A, m(26), 0.5, -30, 0.13, 0.05, 201); air(A2[:7], m(30), 0.5, -26, 0.13, 0.05, 221, couacs=(6,))
+    # la basse : deux notes par mesure, sur la pointe des pieds
+    basse = ['D2 A2', 'D2 A2', 'A#1 F2', 'A1 E2', 'D2 A2', 'D2 A2', 'G2 A2', 'D2 A2', 'D2 A2', 'G2 E2', 'A#1 G2', 'A1 E2', 'D2 A2', 'D2 A2', 'G2 A2', 'D2 A2']
+    for k in range(bars):
+        if 16 <= k < 24: continue
+        for i, n in enumerate(basse[k % 16].split()): p.pose(m(k) + i * 3 * c + (0.01 if i else 0), corde(N[n] * (2 if N[n] < 60 else 1), 0.9, 0.3), 0.36 if i == 0 else 0.26, 0.05)
+    # la règle bat la mesure sur le bureau : un, quatre ; à la fin, elle s'impatiente
+    for k in range(bars):
+        if 16 <= k < 24: continue
+        for i in ((0, 3) if k < 24 else (0, 2, 3, 5)): p.pose(m(k) + i * c, regle(k * 7 + i), 0.3 if i == 0 else 0.17, 0.2)
+        for i in (2, 5): p.pose(m(k) + i * c, feuille(k + i), 0.11, -0.45 + 0.9 * (k % 2))
+    # le coup de règle qui fait taire tout le monde, et son écho entre les arbres
+    x = m(16)
+    for i, g in enumerate((1.0, 0.34, 0.15, 0.07)): p.pose(x + 0.31 * i, filtre(regle(300 + i, 1.6), 300, 7000 - 1500 * i), 1.5 * g, 0.5 * (-1) ** i)
+    # le bois : du vent dans le haut des arbres, des brindilles, une chouette, la cloche d'une école trop loin
+    n_ = p.n; vent = filtre(bruit(bars * mes, 900), 260, 1500)[:n_]; q = np.arange(n_) / n_; p.pose(0, vent * (0.35 + 0.3 * np.sin(2 * np.pi * 3 * q) + 0.3 * np.sin(2 * np.pi * (2 * q + 0.25)) ** 2 + 0.25 * np.exp(-((q - 0.625) / 0.09) ** 2)), 0.13, -0.3)
+    for k in range(26): p.pose(rng.uniform(0, bars * mes), brindille(k), rng.uniform(0.12, 0.34), rng.uniform(-0.95, 0.95))
+    for k, z in enumerate((17.1, 18.3, 19.0, 21.4, 22.6, 23.2, 23.5, 23.7)): p.pose(m(z), brindille(40 + k), 0.4 + 0.05 * k, -0.9 + 0.25 * k)
+    for x, pan in ((7.55, 0.8), (18.6, -0.8), (22.2, 0.75)):
+        for dx, d in ((0, 0.26), (0.36, 0.15), (0.58, 0.6)): p.pose(m(x) + dx, chouette(370, d), 0.15, pan)
+    for i in range(7): p.pose(m(19.6) + 0.24 * i, filtre(boite(1318 if i % 2 else 1396, 1.2), 500, 2600), 0.05, -0.6)
+    # un bourdon, deux quintes qui frottent, seulement quand la classe se tait
+    z = t(8.6 * mes); bo = sum(a * np.sin(2 * np.pi * f * z + a) for f, a in ((146.8, 0.5), (147.6, 0.5), (220.0, 0.45), (221.3, 0.35), (311.1, 0.16), (440.6, 0.1))); p.pose(m(16), env(np.tanh(bo), 2.5, 3.0), 0.13)
+    return salle(p.boucle(), 1.7, 0.42, 240, 5200, 1999, 0.3)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube, 'mini_bois': bois}
 
 
 def ecrire(chemin, x, rms_db=-21.0):
