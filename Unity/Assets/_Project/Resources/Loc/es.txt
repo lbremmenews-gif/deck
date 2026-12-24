@@ -5887,6 +5887,7 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Il te manque {0}	Te faltan {0}
 pour une carte de ton deck	para una carta de tu mazo
 Survole un article pour savoir ce qu'il fait.	Pasa el ratón por un artículo para saber qué hace.
 {0}\nLouche : elle aide et elle abîme.	{0}\nTurbia: ayuda y estropea.

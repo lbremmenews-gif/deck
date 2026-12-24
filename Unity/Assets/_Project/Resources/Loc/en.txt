@@ -7090,6 +7090,7 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Il te manque {0}	You're short {0}
 pour une carte de ton deck	for a card in your deck
 Survole un article pour savoir ce qu'il fait.	Hover over an item to see what it does.
 {0}\nLouche : elle aide et elle abîme.	{0}\nShady: it helps and it harms.

@@ -5928,6 +5928,7 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Il te manque {0}	Dir fehlen {0}
 pour une carte de ton deck	für eine Karte deines Decks
 Survole un article pour savoir ce qu'il fait.	Fahr über eine Ware, um zu sehen, was sie tut.
 {0}\nLouche : elle aide et elle abîme.	{0}\nZwielichtig: Sie hilft und sie schadet.
