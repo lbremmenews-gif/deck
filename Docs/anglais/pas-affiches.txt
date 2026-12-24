@@ -588,3 +588,7 @@ Où il en est
 {0} (survol)
 Cases à {0} pas
 À portée
+Trait de la case
+Urne devant
+En-tête
+Trait d'encre

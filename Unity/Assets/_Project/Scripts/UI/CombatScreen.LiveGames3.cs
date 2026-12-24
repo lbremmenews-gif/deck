@@ -23,7 +23,7 @@ namespace Deck.UI
             return t;
         }
 
-        private TextMeshProUGUI LiveOutlined(TextMeshProUGUI t, float width = 0.22f) { t.outlineWidth = width; t.outlineColor = new Color32(29, 26, 35, 255); return t; }
+        private TextMeshProUGUI LiveOutlined(TextMeshProUGUI t) { InkHalo.Add(t, Mathf.Clamp(t.fontSize * 0.06f, 2.5f, 6f), UiKit.Ink); return t; }
 
         private static void LiveText(TextMeshProUGUI t, string s) { if (t.text != s) t.text = s; }
 
@@ -216,19 +216,19 @@ namespace Deck.UI
 
         private void PapeBuild(RectTransform world, RectTransform top, F.FlowView f)
         {
-            Color hot = UiKit.Hex(0xf0624a), night = new Color(0.03f, 0.05f, 0.05f, 0.75f);
+            Color hot = UiKit.Hex(0xf0624a), night = new Color(0.03f, 0.05f, 0.05f, 0.94f);
             List<F.SeatV> seats = f.seats.OrderBy(s => s.player).ToList();
             // ma caméra : toujours la même image, et par moments autre chose
             RectTransform tv = LiveMask(world, "Mon écran", 100, 120, 900, 556);
             RawImage calm = LiveDecor(tv, "mini_pape_cam_00", 900, 556, UiKit.Hex(0xe0b08a)), other = LiveDecor(tv, "mini_pape_cam_01", 900, 556, UiKit.Hex(0x5f9a4f)); other.enabled = false;
             Image lines = ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); FairBox(tv, 0, 500, 900, 56, night, "Fond du nom");
-            TextMeshProUGUI cam = FairTxt(tv, "", 26, 506, 400, 44, 30, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), only = FairTxt(tv, "Personne d'autre ne voit cette image.", 430, 506, 444, 44, 24, UiKit.Hex(0xb9d8bf), true, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI cam = FairTxt(tv, "", 26, 506, 390, 44, 27, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), only = FairTxt(tv, "Personne d'autre ne voit cette image.", 450, 506, 424, 44, 21, UiKit.Hex(0xb9d8bf), true, TextAlignmentOptions.MidlineRight);
             foreach (TextMeshProUGUI t in new[] { cam, only }) { t.enableAutoSizing = true; t.fontSizeMin = 14f; t.fontSizeMax = t.fontSize; t.textWrappingMode = TextWrappingModes.NoWrap; }
             // l'antenne : le balcon, ou ce que la table vient de montrer au monde
             RectTransform air = LiveMask(world, "À l'antenne", 1110, 150, 690, 426);
             RawImage wide = LiveDecor(air, "mini_pape_antenne_0", 690, 426, UiKit.Hex(0xb9b2a0)); ToyPiece(air, "mini_garde_lignes", 0, 0, 690, 426);
             Texture2D pose0 = GreyboxArt.Extra("Decors/mini_pape_antenne_0"), pose1 = GreyboxArt.Extra("Decors/mini_pape_antenne_1");
-            Image glow = FairBox(air, 0, 0, 690, 426, new Color(1f, 0.91f, 0.69f, 0f), "Lueur"), subB = FairBox(air, 0, 346, 690, 80, new Color(0.03f, 0.03f, 0.05f, 0.84f), "Fond du sous-titre");
+            Image glow = FairBox(air, 0, 0, 690, 426, new Color(1f, 0.91f, 0.69f, 0f), "Lueur"), subB = FairBox(air, 0, 346, 690, 80, new Color(0.03f, 0.03f, 0.05f, 0.95f), "Fond du sous-titre");
             TextMeshProUGUI sub = FairTxt(air, "", 20, 350, 650, 72, 27, UiKit.Cream, false); sub.enableAutoSizing = true; sub.fontSizeMin = 18f; sub.fontSizeMax = 27f;
             // la pellicule des preuves, et les trois lampes des scandales
             var proof = new RawImage[F.LivePape.Shots]; var miss = new RectTransform[F.LivePape.Shots]; var num = new TextMeshProUGUI[F.LivePape.Shots];
@@ -251,7 +251,7 @@ namespace Deck.UI
                 RectTransform who = LiveToken(world, seats[i], 56f); who.gameObject.SetActive(true); LivePut(who, x, 912f);
             }
             TextMeshProUGUI need = FairTxt(world, "", 1136, 728, 596, 36, 24, UiKit.Ochre); need.textWrappingMode = TextWrappingModes.NoWrap; need.enableAutoSizing = true; need.fontSizeMin = 15f; need.fontSizeMax = 24f;
-            Image helpB = FairBox(top, 640, 942, 640, 40, new Color(0.05f, 0.04f, 0.07f, 0.85f), "Aide"); TextMeshProUGUI help = FairTxt(helpB.transform, "Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».", 8, 0, 624, 40, 24, UiKit.Cream); help.enableAutoSizing = true; help.fontSizeMin = 14f; help.fontSizeMax = 24f;
+            Image helpB = FairBox(top, 552, 946, 592, 40, new Color(0.05f, 0.04f, 0.07f, 0.85f), "Aide"); TextMeshProUGUI help = FairTxt(helpB.transform, "Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».", 8, 0, 576, 40, 22, UiKit.Cream); help.enableAutoSizing = true; help.fontSizeMin = 14f; help.fontSizeMax = 22f;
             LiveTimer(top, 1730, 662);
 
             int mine = -1, seen = 0, line = -1, airKind = 0, airCam = 0; float airAt = -10f, pressAt = -10f;
@@ -265,9 +265,9 @@ namespace Deck.UI
                     airAt = now; airKind = p.stampKind; airCam = p.stampCam;
                     if (airKind == 1)
                     {
-                        LivePop(1455f, 220f, "PREUVE !", UiKit.Ochre); LiveShake(6f); Sfx.Play("mini_photo", 1f); Sfx.Play("mini_foule_oh", 0.7f, 1f, 0.1f); Sfx.Play("mini_mue", 0.7f, 1f, 0.15f);
+                        LivePop(1455f, 380f, "PREUVE !", UiKit.Ochre); LiveShake(6f); Sfx.Play("mini_photo", 1f); Sfx.Play("mini_foule_oh", 0.7f, 1f, 0.1f); Sfx.Play("mini_mue", 0.7f, 1f, 0.15f);
                     }
-                    else { LivePop(1455f, 220f, "SCANDALE !", hot); LiveShake(14f); Sfx.Play("mini_foule_hou", 0.9f); }
+                    else { LivePop(1455f, 380f, "SCANDALE !", hot); LiveShake(14f); Sfx.Play("mini_foule_hou", 0.9f); }
                 }
                 if (LiveNew(1, p.reel.Length) && p.reel[p.reel.Length - 1] == '-') Sfx.Play("foire_faux", 0.35f);
                 // ma caméra

@@ -239,18 +239,34 @@ namespace Deck.UI
         /// <summary>Un mot qui jaillit (une lettre gravée, une mascotte chassée).</summary>
         private void LivePop(float x, float y, string text, Color c) { _livePopAt = Now; _livePopX = x; _livePopY = y; _livePopText = text; _livePopColor = c; }
 
+        // Le mot est sur un ruban (24 décembre : « SCANDALE ! » se coupait en deux et se perdait dans l'image), à la largeur du mot, sans sortir de l'écran.
         private void LivePopBuild(RectTransform top)
         {
-            TextMeshProUGUI t = FairTxt(top, "", 0, 0, 700, 160, 110, UiKit.Cream);
-            t.outlineWidth = 0.22f; t.outlineColor = new Color32(29, 26, 35, 255);
+            RectTransform box = UiKit.Rect("Mot", top);
+            PlaceTL(box, 0, 0, 700, 128); box.pivot = new Vector2(0.5f, 0.5f);
+            var veil = box.gameObject.AddComponent<CanvasGroup>(); veil.blocksRaycasts = false; veil.interactable = false;
+            Image rib = Img(box, "ruban_titre", "Ruban"); UiKit.Stretch(rib.rectTransform);
+            TextMeshProUGUI t = Txt(box, "", 68, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
+            UiKit.Stretch(t.rectTransform); t.textWrappingMode = TextWrappingModes.NoWrap;
+            box.gameObject.SetActive(false);
+            string shown = ""; float wide = 0f;
             _mapAnim.Add((now, st) =>
             {
-                if (t == null) return;
-                float u = (now - _livePopAt) / 0.9f; bool on = u >= 0f && u < 1f;
-                t.enabled = on; if (!on) return;
-                t.text = _livePopText; t.color = new Color(_livePopColor.r, _livePopColor.g, _livePopColor.b, 1f - Mathf.Clamp01((u - 0.6f) / 0.4f));
-                LivePut(t, Mathf.Clamp(_livePopX, 240f, 1680f), _livePopY - 90f * u);
-                t.transform.localScale = Vector3.one * (u < 0.15f ? 0.5f + 0.7f * u / 0.15f : 1.2f - 0.2f * Mathf.Clamp01((u - 0.15f) / 0.2f));
+                if (box == null) return;
+                float u = (now - _livePopAt) / 1.1f; bool on = u >= 0f && u < 1f;
+                if (box.gameObject.activeSelf != on) box.gameObject.SetActive(on);
+                if (!on) return;
+                if (shown != _livePopText)
+                {
+                    shown = _livePopText; t.text = shown;
+                    wide = Mathf.Max(260f, t.Measure(shown).x + 190f); box.sizeDelta = new Vector2(wide, 128f);
+                }
+                rib.color = _livePopColor;
+                t.color = _livePopColor.g > 0.5f ? UiKit.Ink : UiKit.Cream;   // encre sur l'ocre, crème sur le rouge
+                veil.alpha = 1f - Mathf.Clamp01((u - 0.75f) / 0.25f);
+                float half = wide * 0.55f + 20f;
+                LivePut(box, Mathf.Clamp(_livePopX, half, 1920f - half), Mathf.Max(150f, _livePopY - 60f * u));
+                box.localScale = Vector3.one * (u < 0.12f ? 0.5f + 0.65f * u / 0.12f : 1.15f - 0.15f * Mathf.Clamp01((u - 0.12f) / 0.15f));
             });
         }
 

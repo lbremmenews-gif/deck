@@ -106,25 +106,23 @@ namespace Deck.UI
             DrawBallot(f, blank || myVote >= 0 ? myVote : -2);
         }
 
-        /// <summary>La fente de la fiche blanche : une porte de papier grise, une fente à l'encre, le mot dessous.</summary>
+        /// <summary>
+        /// « Personne », « Fiche blanche » : une carte de la taille des autres, avec une urne (scene_carte_personne, scenekit.js). Avant le 24 décembre,
+        /// c'était un rectangle beige et une fente, posé à côté des cartes dessinées.
+        /// </summary>
         private void DrawBlankSlot(string title, string sub, bool chosen, Action click)
         {
             RectTransform door = UiKit.Rect("Fiche blanche", _phase);
-            Place(door, BlankX, VoteCardY, 230, 270);
-            door.localEulerAngles = new Vector3(0, 0, -0.8f);
-            Image shade = Img(door, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.18f); Local(shade.rectTransform, 6, 7, 230, 270);
-            Image bg = Img(door, "__aucun", "Porte"); bg.sprite = null; bg.color = chosen ? UiKit.Hex(0xd9cfb8) : UiKit.Hex(0xefe4c8); Local(bg.rectTransform, 0, 0, 230, 270);
+            Place(door, BlankX, VoteCardY, VoteCardW, VoteCardH);
+            Image bg = Img(door, "scene_carte_personne", "Urne"); Local(bg.rectTransform, 0, 0, VoteCardW + PaperEdge * 2f, VoteCardH + PaperEdge * 2f);
+            if (bg.sprite == null) bg.color = chosen ? UiKit.Hex(0xd9cfb8) : UiKit.Hex(0xefe4c8);
             bg.raycastTarget = true;
-            void Edge(float x, float y, float w, float h) { Image e = Img(door, "__aucun", "Bord"); e.sprite = null; e.color = UiKit.Ink; Local(e.rectTransform, x, y, w, h); }
-            Edge(0, -135, 230, 5); Edge(0, 135, 230, 5); Edge(-115, 0, 5, 270); Edge(115, 0, 5, 270);
-            TextMeshProUGUI t = Txt(door, Caps(title), 20, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-            Local(t.rectTransform, 0, 40, 200, 30);
-            t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 20;
+            TextMeshProUGUI t = Txt(door, Caps(title), 20, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            Local(t.rectTransform, 0, 92, 168, 30);
+            t.textWrappingMode = TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 20;
             TextMeshProUGUI s = Txt(door, sub, 17, UiKit.Ink, false, TextAlignmentOptions.Center);
-            Local(s.rectTransform, 0, 74, 200, 50);
-            s.textWrappingMode = TextWrappingModes.Normal;
-            s.enableAutoSizing = true; s.fontSizeMin = 11; s.fontSizeMax = 17;
-            Image slot = Img(door, "__aucun", "Fente"); slot.sprite = null; slot.color = UiKit.Ink; Local(slot.rectTransform, 0, -70, 150, 14);
+            Local(s.rectTransform, 0, 121, 166, 26);
+            s.textWrappingMode = TextWrappingModes.NoWrap; s.enableAutoSizing = true; s.fontSizeMin = 11; s.fontSizeMax = 17;
             MakeClickable(bg, click);
             HoverLift.Add(bg, door, new Vector2(0f, -6f));
             DebugBlankSlot = new Vector2(BlankX, VoteCardY);
@@ -147,13 +145,25 @@ namespace Deck.UI
             Image paper = Img(b, "bulletin", "Papier"); Local(paper.rectTransform, 0, 0, 112, 76);
             if (paper.sprite == null) { paper.sprite = null; paper.color = TicketPaper; }
             InkStrokeLocal(b, 0, 0, 100, 3, 0f);
-            Image cover = null;
+            Graphic cover = null;
             bool slot = myVote == -1;
             if (slot)
             {
-                // le bas du bulletin est déjà dans la fente : un morceau de porte le cache
-                cover = Img(_phase, "__aucun", "Porte devant"); cover.sprite = null; cover.color = UiKit.Hex(0xd9cfb8);
-                Place(cover.rectTransform, BlankX, to.y + 38f + 7f, 140, 62);
+                // le bas du bulletin est déjà dans la fente : le même morceau de l'urne, reposé par-dessus, le cache (de la fente au bas de la caisse)
+                Sprite urn = _art != null ? _art.Ui("scene_carte_personne") : null;
+                const float top = 88f, high = 62f, wide = 118f;
+                if (urn != null)
+                {
+                    RectTransform front = UiKit.Rect("Urne devant", _phase);
+                    var ri = front.gameObject.AddComponent<RawImage>();
+                    Rect all = urn.textureRect; float tw = urn.texture.width, th = urn.texture.height;
+                    float kx = all.width / (VoteCardW + PaperEdge * 2f), ky = all.height / (VoteCardH + PaperEdge * 2f);
+                    ri.texture = urn.texture; ri.raycastTarget = false;
+                    ri.uvRect = new Rect((all.x + (PaperEdge + (VoteCardW - wide) * 0.5f) * kx) / tw, (all.y + all.height - (PaperEdge + top + high) * ky) / th, wide * kx / tw, high * ky / th);
+                    cover = ri;
+                }
+                else { Image plain = Img(_phase, "__aucun", "Urne devant"); plain.sprite = null; plain.color = UiKit.Hex(0xd9cfb8); cover = plain; }
+                Place(cover.rectTransform, BlankX, VoteCardY - VoteCardH * 0.5f + top + high * 0.5f, wide, high);
             }
             Vector2 from0 = _ballotFrom, to0 = _ballotTo;
             float at = _ballotAnimAt;
@@ -257,6 +267,55 @@ namespace Deck.UI
             if (b != null) PlaceTL(b.rectTransform, x, top + ha + (both ? gap : 0f), w, hb + 4f);
         }
 
+        // Les mêmes mesures que la maquette (Docs/maquette-vfx/scenekit.js, RANG) : changer les deux ensemble. RangX : le milieu des cartes des héros.
+        private const float RangX = 1030f, RangW = 900f, RangRibbon = 660f, RangTop = 136f, RangText = 840f, RangLine = 31f;
+        private static readonly float[] RangH = { 108f, 108f, 138f, 168f, 200f };
+
+        /// <summary>
+        /// Dans un lieu où l'on désigne un joueur : le ruban du titre et, dessous, une seule feuille avec le récit, la règle, la ligne du vote et les
+        /// bulletins, comme la colonne des autres événements (SceneColumn). Avant le 24 décembre, une enseigne était peinte dans chaque décor, avec une
+        /// feuille vide derrière la vie des autres et un bandeau en bas : trois papiers de styles différents.
+        /// </summary>
+        private void RangHead(string title, string story, string rule, string foot, int voted, int total)
+        {
+            story = KeepTogether(story ?? ""); rule = KeepTogether(rule ?? "");
+            RectTransform papers = UiKit.Rect("En-tête", _phase); UiKit.Stretch(papers);
+            TextMeshProUGUI a = SceneText(papers, story, 25f, 15f, rule.Length > 0 ? SceneSoft : UiKit.Ink, false, true), b = SceneText(papers, rule, 25f, 15f, UiKit.Ink, false, true);
+            int la = 0, lb = 0; float size = 25f;
+            for (; size >= 17f; size--)
+            {
+                la = LinesOf(a, story, size, RangText); lb = LinesOf(b, rule, size, RangText);
+                if (la + lb <= 4) break;
+            }
+            int n = Mathf.Clamp(la + lb, 1, 4); la = Mathf.Min(la, n);
+            float h = RangH[n], top = RangTop + 22f;
+            Paper(papers, "scene_billet_rang_" + n, "Feuille", RangX, RangTop, RangW, h, UiKit.Hex(0xf1ead7)).transform.SetAsFirstSibling();
+            void Put(TextMeshProUGUI t, float y, int lines)
+            {
+                t.gameObject.SetActive(lines > 0);
+                t.fontSizeMax = size + 0.5f;
+                Place(t.rectTransform, RangX, y + lines * RangLine * 0.5f, RangText + 8f, lines * RangLine + 2f);
+            }
+            Put(a, top, la); Put(b, top + la * RangLine, n - la);
+
+            Image rib = Img(papers, "ruban_titre", "Ruban");
+            rib.raycastTarget = false; rib.color = UiKit.Hex(0xe8573f);
+            Place(rib.rectTransform, RangX, 112f, RangRibbon + 20f, TitleH + 6f);
+            TextMeshProUGUI head = SceneText(rib.rectTransform, Proper(title), 46f, 24f, UiKit.Cream, true, false);
+            Local(head.rectTransform, 0f, -1f, RangRibbon - 90f, 60f);
+
+            float footY = RangTop + h - 27f, left = RangX - RangW * 0.5f, ballots = total * 30f;
+            TextMeshProUGUI ft = SceneText(papers, foot, 19f, 12f, SceneRust, false, false);
+            ft.alignment = TextAlignmentOptions.MidlineLeft;
+            PlaceTL(ft.rectTransform, left + 30f, footY - 14f, RangW - 30f - 26f - ballots - 12f, 28f);
+            for (int i = 0; i < total; i++)
+            {
+                Image pip = Img(papers, "bulletin_petit_pose", "Bulletin");
+                pip.raycastTarget = false; pip.color = new Color(1f, 1f, 1f, i < voted ? 1f : 0.3f);
+                Place(pip.rectTransform, left + RangW - 26f - ballots + (i + 0.5f) * 30f, footY, 26f, 19f);
+            }
+        }
+
         /// <summary>Événement qui désigne un joueur : la carte de l'événement en petit à gauche, puis le même rang de cartes que le tribunal.</summary>
         private void DrawDesignateCards(PlayerView v, F.FlowView f, F.EventV e, string text, string rule, bool open)
         {
@@ -269,20 +328,25 @@ namespace Deck.UI
             bool page = scene || SceneBack(_phase, "page_vote");
             if (page && !scene) VotePageToys();
             if (!scene) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 262, 560, 310, 484, 1.2f);
-            // le ruban « vocal ouvert » : au milieu, entre les noms sous les cartes (y 766) et la ligne du bas (y 947) ;
+            // La Cène : son pain va forcément à quelqu'un, pas de carte « Personne »
+            bool cene = e.id == "cene";
+            string foot = cene ? "Personne ne saura à qui tu as tendu ton pain." : e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.";
+            // le ruban « vocal ouvert » : sous le milieu des cartes, entre leurs noms (y 766) et le bas de l'écran ;
             // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
-            if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 842f);
-            // dans un lieu, l'enseigne descend jusqu'à y 336 : la phrase a deux lignes de plus et le compte des bulletins s'écrit dans son bas
-            ClueTitle(_phase, e.title, "", "", "");
-            DesignateText(text, string.Join(" ", new[] { rule, e.rules }.Where(x => !string.IsNullOrEmpty(x))), scene ? 134f : 92f);
-            SpoilButton(_phase, e);
-            BallotLine(e.votedCount, f.playerCount, scene ? 308f : 286f);
+            if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, scene ? RangX : 960f, scene ? 868f : 842f);
+            string said = string.Join(" ", new[] { rule, scene ? ShortRule(e.rules) : e.rules }.Where(x => !string.IsNullOrEmpty(x)));
+            if (scene) RangHead(e.title, text, said, e.myVote != -2 && !cene ? "C'est noté. On attend les autres." : open ? "À patte levée. En cas d'égalité, le sort décide." : foot, e.votedCount, f.playerCount);
+            else
+            {
+                ClueTitle(_phase, e.title, "", "", "");
+                DesignateText(text, said, 92f);
+                BallotLine(e.votedCount, f.playerCount, 286f);
+            }
+            if (scene) SpoilButton(_phase, e, RangX, e.vocal ? 946f : 868f); else SpoilButton(_phase, e);
             var opts = e.options.Where(o => o.index >= 0).ToDictionary(o => o.index, o => o.allowed);
             F.OptionV none = e.options.FirstOrDefault(o => o.index < 0);
             Func<int, List<string>> voters = null;
             if (open) voters = p => e.ballots.Where(b => b.option == p).Select(b => ClassOf(f, b.player)).Where(c => c.Length > 0).ToList();
-            // La Cène : son pain va forcément à quelqu'un, pas de carte « Personne »
-            bool cene = e.id == "cene";
             VoteCards(f, me, "evt|" + e.id + "|" + e.title, p => opts.TryGetValue(p, out bool a) && a, e.myVote < 0 && e.myVote != -2 ? -1 : e.myVote,
                 p => PlayFlow(FK.VoteEvent, p == -1 && none != null ? none.index : p),
                 none != null ? none.label : "Personne", "tu ne nommes personne", voters, !cene,
@@ -294,8 +358,8 @@ namespace Deck.UI
                 Ticket(_phase, cut > 0 ? lab.Substring(0, cut) : "Bulletin en plus", cut > 0 ? lab.Substring(cut + 3) : lab, "", 1660, 900, 360, 120, 1.2f,
                     () => PlayFlow(FK.ExtraBallot), false, true);
             }
-            string foot = cene ? "Personne ne saura à qui tu as tendu ton pain." : e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.";
             // sur la page du vote, la ligne remonte au-dessus du bord du livre (y 996) et passe à droite du bouton du possédé (x 355 à 825)
+            if (scene) return;
             if (page) WaitLine(_phase, foot, 962f, 1160f, 620f); else WaitLine(_phase, foot, 1000f);
         }
     }

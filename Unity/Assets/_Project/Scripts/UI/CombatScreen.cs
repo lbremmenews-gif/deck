@@ -318,14 +318,13 @@ namespace Deck.UI
             if (contour.sprite == null) contour.color = new Color(0, 0, 0, 0);
             label = Txt(bar, "", fine ? h * 0.85f : h * 0.72f, UiKit.Cream, true);
             UiKit.Stretch(label.rectTransform);
-            label.outlineWidth = 0.28f;
-            label.outlineColor = UiKit.Ink;
+            InkHalo.Add(label, fine ? 1.4f : 2f, UiKit.Ink);
             if (fine)
             {
                 // Sous les cartes : chiffres clairs sur le rouge, et le vide de la barre en sombre pour qu'ils se lisent aussi dessus
                 // (avant : encre sur rouge, illisible). Le texte a sa propre boîte, plus haute que la barre : rien n'est rogné.
                 bg.color = new Color(0.27f, 0.25f, 0.3f, 1f);
-                label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
+                label.color = UiKit.Cream;
                 label.fontSize = Mathf.Max(h * 0.72f, 12.8f);
                 label.rectTransform.offsetMin = new Vector2(0f, -6f); label.rectTransform.offsetMax = new Vector2(0f, 6f);
             }
@@ -1006,8 +1005,7 @@ namespace Deck.UI
                 Local(uw.bubblePicto.rectTransform, -36f, -8f, 70f, 70f);
                 uw.bubbleT = Txt(uw.bubble, "", 50, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
                 Local(uw.bubbleT.rectTransform, 40f, -8f, 120f, 70f);
-                uw.bubbleT.outlineWidth = 0.22f;
-                uw.bubbleT.outlineColor = UiKit.Cream;
+                InkHalo.Add(uw.bubbleT, 3f, UiKit.Cream);
                 uw.bubble.gameObject.SetActive(false);
             }
             if (!uw.creature)
@@ -1069,7 +1067,6 @@ namespace Deck.UI
                 {
                     TextMeshProUGUI t = Txt(im.transform, s.n, 16, UiKit.Ink, true);
                     Local(t.rectTransform, 22, 2, 24, 20);
-                    t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
                 }
                 sx += 34f;
             }
@@ -1906,7 +1903,7 @@ namespace Deck.UI
                 _pickPrompt = Txt(_hud, "Choisis une autre carte de ta main\n<size=70%>clic droit : annuler</size>", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                 Place(_pickPrompt.rectTransform, 960f, 846f, 850f, 72f);
                 _pickPrompt.textWrappingMode = TextWrappingModes.NoWrap;
-                _pickPrompt.outlineWidth = 0.2f; _pickPrompt.outlineColor = UiKit.Cream;
+                InkHalo.Add(_pickPrompt, 2.6f, UiKit.Cream);
             }
             _pickPrompt.gameObject.SetActive(on);
         }
@@ -2583,6 +2580,27 @@ namespace Deck.UI
         private int ShownHpOf(int unitId, int hp)
             => _unitsById.TryGetValue(unitId, out UnitW uw) && uw.shownHp >= 0 && (uw.deferredHp >= 0 || _holdHp.Contains(unitId)) ? uw.shownHp : hp;
 
+        /// <summary>Un nombre encore en l'air : de combien il est monté pour laisser la place aux suivants.</summary>
+        private sealed class PopLift { public int target; public float t0, top, lift, seen, small = 1f, shownSmall = 1f; }
+        private readonly List<PopLift> _popLifts = new List<PopLift>();
+        private const float PopLife = 1.0f, PopLiftMax = 200f;
+
+        /// <summary>Un nombre arrive sur une cible : ceux qui y flottent encore montent d'un cran et rapetissent, pour que le dernier coup
+        /// se lise au point d'impact (24 décembre : « −31 » se posait sur un autre nombre quand la table frappait ensemble).</summary>
+        private PopLift LiftPops(int target, float y, float height)
+        {
+            _popLifts.RemoveAll(p => Now - p.t0 > PopLife || Now < p.t0);
+            foreach (PopLift p in _popLifts)
+            {
+                if (p.target != target) continue;
+                p.lift = Mathf.Min(p.lift + height * 0.75f, Mathf.Min(PopLiftMax, Mathf.Max(0f, p.top - 130f))); // jamais sous la barre du haut
+                p.small = Mathf.Max(0.55f, p.small * 0.8f);
+            }
+            var fresh = new PopLift { target = target, t0 = Now, top = y };
+            _popLifts.Add(fresh);
+            return fresh;
+        }
+
         /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>
         private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0, bool punch = false, int blocked = 0)
         {
@@ -2623,13 +2641,13 @@ namespace Deck.UI
                 {
                     // La taille dit le poids du coup : petit sous 8, normal, gros dès 16, géant dès 30.
                     float big = !damage ? 54f : amount < 8 ? 56f : amount < 16 ? 78f : amount < 30 ? 104f : 140f;
-                    t = Txt(rt, text, big, color, true);
+                    t = Txt(rt, text, big, InkHalo.Bright(color), true);
                     Local(t.rectTransform, picto != null ? 26f : 0f, 0f, 120f + big * 2.6f, big * 1.4f);
-                    t.outlineWidth = 0.22f;
-                    t.outlineColor = UiKit.Ink;
+                    InkHalo.Add(t, Mathf.Clamp(big * 0.055f, 3f, 7f), UiKit.Ink);
                 }
                 float seed = UnityEngine.Random.value * 10f;
-                var fx = new Fx { rt = rt, t0 = Now, life = 1.0f };
+                PopLift up = LiftPops(targetId, c.y, t != null ? t.fontSize : 58f);
+                var fx = new Fx { rt = rt, t0 = Now, life = PopLife };
                 // Coup d'ange : le nombre jaillit tout de suite à × 1,5 à l'image d'impact, puis revient.
                 float[] pop = punch ? new[] { 1.5f, 1.5f, 1.28f, 1.1f, 1.02f, 1f } : new[] { 0.4f, 1.45f, 1.2f, 1.05f, 1f };
                 if (punch) DebugPunchSeen = true;
@@ -2638,8 +2656,10 @@ namespace Deck.UI
                     float st = Step(Now - f.t0);
                     int frame = Mathf.FloorToInt(st * 12f);
                     float sc = frame < pop.Length ? pop[frame] : 1f;
+                    up.seen = Mathf.Lerp(up.seen, up.lift, 0.35f); up.shownSmall = Mathf.Lerp(up.shownSmall, up.small, 0.35f);
+                    sc *= up.shownSmall;
                     f.rt.localScale = new Vector3(sc, sc, 1f);
-                    f.rt.anchoredPosition = new Vector2(c.x + Mathf.Sin(seed + frame) * 2f, -(c.y - st * 46f));
+                    f.rt.anchoredPosition = new Vector2(c.x + Mathf.Sin(seed + frame) * 2f, -(c.y - st * 46f - up.seen));
                     float alpha = 1f - Mathf.Clamp01((st - 0.7f) / 0.3f);
                     if (t != null) t.alpha = alpha;
                     for (int i = 0; i < splat.Count; i++)
@@ -2774,6 +2794,7 @@ namespace Deck.UI
             TickEmanata(now); // petites réactions des cartes : sueur sous 25 %, « Z » quand mon tour traîne
             TickWound(now, dt); // l'encre de la blessure : la page boit l'encre quand ma vie baisse (CombatScreen.Wound.cs)
             TickTips(now);
+            Juice.ChainsUnder(LiftedArea(), _tipArea); // ce qu'on lit passe devant les compteurs du tour
             TickInkOpen(now); // au-dessus des bulles, le temps de s'ouvrir
             TickIncoming(); // les coups attendus suivent ma carte (CombatScreen.Incoming.cs)
             TickKeyHint(); // « touche 3 » au-dessus de la carte survolée (CombatScreen.KeyHint.cs)

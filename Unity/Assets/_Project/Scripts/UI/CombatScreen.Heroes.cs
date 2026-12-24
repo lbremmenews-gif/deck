@@ -323,7 +323,7 @@ namespace Deck.UI
                     {
                         TextMeshProUGUI sp = Txt(deco, "Ombre ×" + h.shadowPlays, 15, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
                         Local(sp.rectTransform, 0, top + 18f, uw.w, 22f);
-                        sp.outlineWidth = 0.25f; sp.outlineColor = UiKit.Ink;
+                        InkHalo.Add(sp, 2f, UiKit.Ink);
                         TipOnWord(sp.rectTransform, "ombre");
                     }
                     // Les cierges, posés au-dessus de la carte : bougeoirs vides en pointillé, cierges allumés à leur couleur.
@@ -361,7 +361,7 @@ namespace Deck.UI
                         {
                             TextMeshProUGUI fl = Txt(deco, "Flamme " + h.flame, 15, UiKit.Red, true, TextAlignmentOptions.Center, 1);
                             Local(fl.rectTransform, 0, top - 76f, uw.w, 20f);
-                            fl.outlineWidth = 0.2f; fl.outlineColor = UiKit.Cream;
+                            InkHalo.Add(fl, 1.8f, UiKit.Cream);
                             TipOnWord(fl.rectTransform, "flamme");
                         }
                     }

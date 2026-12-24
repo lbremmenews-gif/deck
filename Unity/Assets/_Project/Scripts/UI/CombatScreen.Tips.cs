@@ -36,6 +36,7 @@ namespace Deck.UI
         private object _tipKey;
         private float _tipSince;
         private bool _tipShown;
+        private Rect _tipArea; // la place des bulles ouvertes (vide si aucune)
 
         /// <summary>Une zone qui ouvre des bulles au survol.</summary>
         private void TipOn(RectTransform rt, Func<List<KW>> get, bool card, float w = 0f, float floor = 0f)
@@ -133,6 +134,8 @@ namespace Deck.UI
                     // la scène du pas ou la pancarte d'étage passe devant (au-dessus de la couche des bulles) : la bulle d'une case dessous
                     // se dessinait derrière, et son bas dépassait sous la feuille (PC, bêta n° 3 : « qu'il y a dessous. », « Carole Hotels. »)
                     if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
+                    // de même pour un compte rendu plein écran : la bulle d'une case de la carte restait posée sur ses papiers (revue 46, la Planche Ouija)
+                    if (NoticeOpen && !z.rt.IsChildOf(_noticeLayer)) continue;
                     Rect r = StageRectOf(z.rt);
                     if (!r.Contains(m)) continue;
                     key = z; area = r; get = z.get; card = z.card; wide = z.w > 0f ? z.w : TipW; under = z.floor;
@@ -146,9 +149,19 @@ namespace Deck.UI
             ShowTips(list, area, card, wide, under);
         }
 
+        /// <summary>La carte levée (survolée, visée ou tenue) ; vide si aucune.</summary>
+        private Rect LiftedArea()
+        {
+            CardW c = _drag ?? _aimCard ?? _hover;
+            if (c == null || c.root == null || c.state != 0) return default;
+            float w = FaceW * c.scale, h = FaceH * c.scale;
+            return new Rect(c.pos.x - w * 0.5f, c.pos.y - h * 0.5f, w, h);
+        }
+
         private void HideTips()
         {
             _tipShown = false;
+            _tipArea = default;
             if (_tipLayer != null) UiKit.Clear(_tipLayer);
         }
 
@@ -196,6 +209,7 @@ namespace Deck.UI
                 }
                 if (y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
             }
+            _tipArea = new Rect(x, y, _tipWNow, total);
             foreach (var b in boxes)
             {
                 PlaceTL(b.rt, x, y, _tipWNow, b.h);

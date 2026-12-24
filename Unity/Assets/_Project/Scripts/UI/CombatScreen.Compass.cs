@@ -271,6 +271,7 @@ namespace Deck.UI
             if (tile != null) bg.sprite = tile; else UiKit.InkOutline(bg.gameObject, 2f);
             bg.raycastTarget = false;
             Place(bg.rectTransform, cx, cy, size, size);
+            if (c.kind == 0 && FresquePiece(bg, g, c.x, c.y, size)) return bg;
             string art = c.kind != 0 ? GridKindPicto(c.kind) : g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
             if (art == null) return bg;
             Image ic = Img(bg.transform, art, "Dessin");

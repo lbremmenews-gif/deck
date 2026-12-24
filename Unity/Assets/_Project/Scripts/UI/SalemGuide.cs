@@ -136,7 +136,7 @@ namespace Deck.UI
 
             // le Bagage : en haut à droite, entre le titre (x 1052) et la liste des joueurs (x 1741), au-dessus des malles (y 295) ;
             // la phrase du bas dit déjà que les autres choisissent en même temps
-            new Tip { key = "bagage", x = 1190f, y = 70f, w = 530f, text = "Choisis un bagage : trois cartes pour ton deck, ou une relique." },
+            new Tip { key = "bagage", x = 1212f, y = 70f, w = 506f, text = "Choisis un bagage : trois cartes pour ton deck, ou une relique." },
             Low("possede", "Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite."),
             // au possédé seul (demande de Loïc du 11 déc.) : il voit la carte dévoilée, les autres non
             // le possédé, chaque chose à son heure (retour de Loïc du 11 déc. : « Salem n'aide pas assez le traître », la Dîme et les objectifs)

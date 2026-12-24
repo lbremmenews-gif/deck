@@ -2505,12 +2505,12 @@ Os à Ronger	Knochen zum Nagen
 Pioche {0}. Efface toutes les Marques de tous les ennemis.	Ziehe {0}. Lösche alle Male aller Gegner.
 La Laisse	Die Leine
 Bulles	Blasen
-Il joue un tour en avance : ses bulles flottent, puis éclatent au début de son prochain tour, plus fort qu'un coup ordinaire. Il glisse entre les coups des anges et repêche ses meilleures cartes dans sa défausse.	Er spielt einen Zug im Voraus: Seine Blasen schweben und platzen zu Beginn seines nächsten Zuges, stärker als ein gewöhnlicher Schlag. Er gleitet zwischen den Schlägen der Engel hindurch und fischt seine besten Karten aus dem Ablagestapel.
+Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	Die Blasen: Sie platzen zu Beginn seines nächsten Zuges, stärker als ein Schlag. Der Aal: Er wird Glitschig, der nächste Engelsschlag geht daneben. Der Fischfang: Er spielt die besten Karten seines Ablagestapels erneut.
 Respiration	Atmung
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	Am Ende seines Zuges wird jede unverbrauchte Energie zu einer Blase mit 5 über einem zufälligen Engel.
 Il se débloque quand les héros battent Melchisédech.	Wird freigeschaltet, wenn die Helden Melchisedek besiegen.
 Croc	Fangzahn
-Il mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit pendant tout le combat. Il traque une Proie et se met devant ses alliés.	Er beißt, wenn die anderen am Zug sind: Jeder Angriff eines Verbündeten kann ihn zubeißen lassen. Sein Fangzahn wächst den ganzen Kampf über. Er jagt eine Beute und stellt sich vor seine Verbündeten.
+La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	Die Meute: Er beißt, wenn ein Verbündeter angreift, und sein Fangzahn wächst. Die Jagd: Er wählt eine Beute; jeder Schlag schmerzt sie mehr. Der Wachhund: Er stellt sich vor seine Verbündeten und beißt jeden, der sie anrührt.
 Bon Chien	Braver Hund
 Il se débloque quand le possédé gagne avec Melchisédech.	Wird freigeschaltet, wenn der Besessene mit Melchisedek gewinnt.
 Les Bulles	Die Blasen
@@ -4734,7 +4734,7 @@ Vous reposez le pinceau sec où il était.	Ihr legt den trockenen Pinsel dorthin
 Ne touchez à rien. On n'a touché à rien.	Fasst nichts an. Wir haben nichts angefasst.
 Sous une souche, un puits. Quelqu'un a écrit : « de la part de la Taupe ».	Unter einem Baumstumpf ein Brunnen. Jemand hat geschrieben: „vom Maulwurf“.
 C'EST CREUX. IL Y A UN SOLEIL DEDANS.	SIE IST HOHL. DRINNEN IST EINE SONNE.
-Le verso de la page. Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Die Rückseite der Seite. Die Sonne: eine Laterne an einem Nagel. Überall Maulwurfshügel. Auf jedem ein Schuh.
+Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Die Sonne: eine Laterne an einem Nagel. Überall Maulwurfshügel. Auf jedem ein Schuh.
 Chercher la vôtre	Euren suchen
 Décrocher la lanterne	Die Laterne abhängen
 Remonter	Wieder hinaufsteigen
@@ -6904,3 +6904,4 @@ Sur quelle case ?	Auf welches Feld?
 Ce que le possédé peut encore faire	Was der Besessene noch kann
 Sabotages	Sabotagen
 cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: fürs ganze Spiel  ·  violett: einmal pro Stockwerk
+À patte levée. En cas d'égalité, le sort décide.	Per Pfotenzeichen. Bei Gleichstand entscheidet das Los.

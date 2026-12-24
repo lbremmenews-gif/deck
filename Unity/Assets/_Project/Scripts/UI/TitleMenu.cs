@@ -532,7 +532,7 @@ namespace Deck.UI
             at.Sort((x, y) => x.i.CompareTo(y.i));
             if (at.Count < 2 || at[0].i > 2)
             {
-                // pas de noms de styles (le Poisson, le Chien) : une ligne par phrase
+                // pas de noms de styles : une ligne par phrase
                 foreach (string ph in System.Text.RegularExpressions.Regex.Split(txt, @"(?<=[.!?])\s+(?=[A-ZÀ-Ý])"))
                     if (ph.Trim().Length > 0) o.Add(ph.Trim());
                 return o;

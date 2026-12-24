@@ -2514,12 +2514,12 @@ Os à Ronger	Кость погрызть
 Pioche {0}. Efface toutes les Marques de tous les ennemis.	Возьми {0}. Сотри все Метки у всех врагов.
 La Laisse	Поводок
 Bulles	Пузыри
-Il joue un tour en avance : ses bulles flottent, puis éclatent au début de son prochain tour, plus fort qu'un coup ordinaire. Il glisse entre les coups des anges et repêche ses meilleures cartes dans sa défausse.	Он играет на ход вперёд: пузыри парят, а в начале его следующего хода лопаются сильнее обычного удара. Он ускользает от ударов ангелов и вылавливает лучшие карты из сброса.
+Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	Пузыри: лопаются в начале его следующего хода, сильнее удара. Угорь: он становится Скользким, и следующий удар ангела проходит мимо. Рыбалка: он снова играет лучшие карты из сброса.
 Respiration	Дыхание
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	В конце его хода каждая неистраченная энергия становится пузырём на 5 над случайным ангелом.
 Il se débloque quand les héros battent Melchisédech.	Открывается, когда герои побеждают Мелхиседека.
 Croc	Клык
-Il mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit pendant tout le combat. Il traque une Proie et se met devant ses alliés.	Он кусает в ход других: каждая Атака союзника может заставить его вонзить клыки. Его Клык растёт весь бой. Он выслеживает Добычу и заслоняет союзников.
+La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	Стая: он кусает, когда атакует союзник, и его Клык растёт. Охота: он выбирает Добычу; каждый удар по ней больнее. Сторожевой пёс: он заслоняет союзников и кусает тех, кто их тронет.
 Bon Chien	Хороший пёс
 Il se débloque quand le possédé gagne avec Melchisédech.	Открывается, когда одержимый побеждает с Мелхиседеком.
 Les Bulles	Пузыри
@@ -4733,7 +4733,7 @@ Vous reposez le pinceau sec où il était.	Вы кладёте сухую кис
 Ne touchez à rien. On n'a touché à rien.	Ничего не трогайте. Мы ничего не трогали.
 Sous une souche, un puits. Quelqu'un a écrit : « de la part de la Taupe ».	Под пнём колодец. Кто-то написал: «от Крота».
 C'EST CREUX. IL Y A UN SOLEIL DEDANS.	ОНА ПОЛАЯ. ВНУТРИ СОЛНЦЕ.
-Le verso de la page. Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Обратная сторона страницы. Солнце: фонарь на гвозде. Повсюду кротовины. На каждой башмак.
+Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Солнце: фонарь на гвозде. Повсюду кротовины. На каждой башмак.
 Chercher la vôtre	Поискать свой
 Décrocher la lanterne	Снять фонарь
 Remonter	Подняться обратно
@@ -6882,3 +6882,4 @@ Sur quelle case ?	На какую клетку?
 Ce que le possédé peut encore faire	Что ещё может одержимый
 Sabotages	Саботажи
 cire rouge : pour toute la partie  ·  violette : à chaque étage	красный воск: на всю игру  ·  фиолетовый: на каждом этаже
+À patte levée. En cas d'égalité, le sort décide.	Поднятой лапой. При ничьей решает жребий.
