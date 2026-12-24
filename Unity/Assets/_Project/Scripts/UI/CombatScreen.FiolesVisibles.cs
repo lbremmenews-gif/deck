@@ -728,6 +728,8 @@ namespace Deck.UI
                 || _stepLayer != null;
         }
 
+        private const float FaY = 480f, FaW = 900f, FaH = 372f, FaStub = 300f, FaFlask = 224f;
+
         private void StartArrival(Arrival a, float now)
         {
             _arriveT0 = now;
@@ -735,7 +737,7 @@ namespace Deck.UI
             _arriveWhoosh = a.shop;
             _arriveRt = UiKit.Rect("Une fiole arrive · " + a.name, _arriveLayer);
             UiKit.Stretch(_arriveRt);
-            float s0 = a.shop ? 120f : 184f;
+            float s0 = a.shop ? 120f : FaFlask;
             if (!a.shop)
             {
                 _arriveVeil = Img(_arriveRt, "__aucun", "Voile"); _arriveVeil.sprite = null;
@@ -746,42 +748,47 @@ namespace Deck.UI
                 _arriveVeil.raycastTarget = false;
 
                 _arriveSlip = UiKit.Rect("Fiche", _arriveRt);
-                Place(_arriveSlip, 960f, 470f, 640f, 300f);
-                Image shade = Img(_arriveSlip, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.28f);
-                Local(shade.rectTransform, 9f, 10f, 640f, 300f);
-                Image border = Img(_arriveSlip, "__aucun", "Bord"); border.sprite = null; border.color = UiKit.Ink;
-                Local(border.rectTransform, 0f, 0f, 640f, 300f);
-                Image paper = Img(_arriveSlip, "__aucun", "Papier"); paper.sprite = null; paper.color = FiolePaper;
-                Local(paper.rectTransform, 0f, 0f, 634f, 294f);
+                // 24 décembre : la fiche agrandie. À gauche, un talon de couleur à rayons où tombe le flacon ; à droite, son nom et son effet
+                Place(_arriveSlip, 960f, FaY, FaW, FaH);
+                Color hue = a.louche ? NsFlats[2] : a.rare ? UiKit.Hex(0xb98518) : NsFlats[0];
+                Image shade = Img(_arriveSlip, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.35f);
+                Local(shade.rectTransform, 12f, 14f, FaW, FaH);
+                Image paper = Img(_arriveSlip, "paquet_feuille", "Papier"); if (paper.sprite == null) paper.color = FiolePaper;
+                UiKit.Stretch(paper.rectTransform);
                 MakeClickable(paper, () => { if (_arriveFlyAt < 0f) _arriveFlyAt = Now; });
-                if (a.rare || a.louche)
-                {
-                    Image band = Img(_arriveSlip, "__aucun", a.louche ? "Louche" : "Rare"); band.sprite = null;
-                    band.color = a.louche ? FioleViolet : TopGold;
-                    Local(band.rectTransform, 0f, -141f, 634f, 6f);
-                }
-                const float tx = -40f;
+                RectTransform stub = UiKit.Rect("Talon", _arriveSlip);
+                Local(stub, -FaW * 0.5f + 12f + FaStub * 0.5f, 0f, FaStub, FaH - 24f);
+                stub.gameObject.AddComponent<RectMask2D>();
+                Image flat = Img(stub, "__aucun", "Aplat"); flat.sprite = null; flat.color = hue; flat.raycastTarget = false; UiKit.Stretch(flat.rectTransform);
+                Image rays = Img(stub, "notes_rayons", "Rayons du talon"); rays.raycastTarget = false; rays.color = UiKit.Glow(hue, 0.2f);
+                if (rays.sprite == null) rays.enabled = false;
+                Local(rays.rectTransform, 0f, 0f, 1100f, 1100f);
+                Image seam = Img(_arriveSlip, "__aucun", "Pli"); seam.sprite = null; seam.color = UiKit.Ink; seam.raycastTarget = false;
+                Local(seam.rectTransform, -FaW * 0.5f + 12f + FaStub, 0f, 6f, FaH - 24f);
+
+                float tw = FaW - FaStub - 100f, tx = -FaW * 0.5f + 12f + FaStub + 42f + tw * 0.5f;
                 string head = a.giver.Length > 0 ? Caps(a.giver) + " TE TEND" : a.louche ? "NOUVELLE FIOLE · LOUCHE" : a.rare ? "NOUVELLE FIOLE · RARE" : "NOUVELLE FIOLE";
-                TextMeshProUGUI hd = Txt(_arriveSlip, head, 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 10);
-                Local(hd.rectTransform, tx + 170f, -96f, 340f, 24f);
-                hd.enableAutoSizing = true; hd.fontSizeMin = 11; hd.fontSizeMax = 15;
-                TextMeshProUGUI nm = Txt(_arriveSlip, Caps(a.name), 30, UiKit.Ink, true, TextAlignmentOptions.TopLeft, 1);
-                nm.textWrappingMode = TextWrappingModes.Normal;
-                nm.enableAutoSizing = true; nm.fontSizeMin = 20; nm.fontSizeMax = 30;
-                Local(nm.rectTransform, tx + 170f, -42f, 340f, 76f);
-                Image rule = Img(_arriveSlip, "__aucun", "Trait"); rule.sprite = null; rule.color = UiKit.Ink;
-                Local(rule.rectTransform, tx + 160f, 4f, 320f, 2.5f);
-                TextMeshProUGUI tt = Txt(_arriveSlip, a.text, 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                tt.fontStyle = FontStyles.Italic;
-                tt.textWrappingMode = TextWrappingModes.Normal;
-                tt.enableAutoSizing = true; tt.fontSizeMin = 14; tt.fontSizeMax = 21;
-                Local(tt.rectTransform, tx + 170f, 46f, 340f, 66f);
+                TextMeshProUGUI hd = Txt(_arriveSlip, head, 20, UiKit.Hex(0xa8321f), true, TextAlignmentOptions.MidlineLeft, 4);
+                Local(hd.rectTransform, tx, -128f, tw, 30f);
+                hd.enableAutoSizing = true; hd.fontSizeMin = 13; hd.fontSizeMax = 20;
+                TextMeshProUGUI nm = Txt(_arriveSlip, a.name, 50, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                Gothic(nm, a.name);
+                nm.textWrappingMode = TextWrappingModes.Normal; nm.lineSpacing = -14f;
+                nm.enableAutoSizing = true; nm.fontSizeMin = 30; nm.fontSizeMax = 50;
+                Local(nm.rectTransform, tx, -60f, tw, 100f);
+                Image rule = Img(_arriveSlip, "notes_trait", "Trait"); if (rule.sprite == null) rule.color = UiKit.Ink; rule.raycastTarget = false;
+                Local(rule.rectTransform, tx, 2f, tw, 8f);
                 bool inFight = _v != null && _v.phase == "Combat" && !_v.over;
-                TextMeshProUGUI ft = Txt(_arriveSlip, inFight ? "Elle est gratuite : clique-la quand c'est ton tour." : "Elle est gratuite et ne sert qu'une fois, en combat.", 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-                ft.fontStyle = FontStyles.Italic;
-                ft.enableAutoSizing = true; ft.fontSizeMin = 11; ft.fontSizeMax = 16;
-                Local(ft.rectTransform, tx + 170f, 104f, 340f, 24f);
-                _arriveSlip.localEulerAngles = new Vector3(0f, 0f, -0.8f);
+                TextMeshProUGUI tt = Txt(_arriveSlip, a.text, 26, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                tt.textWrappingMode = TextWrappingModes.Normal;
+                tt.enableAutoSizing = true; tt.fontSizeMin = 16; tt.fontSizeMax = 26;
+                Local(tt.rectTransform, tx, inFight ? 66f : 82f, tw, inFight ? 96f : 128f);
+                if (inFight)
+                {
+                    TextMeshProUGUI ft = Txt(_arriveSlip, "Elle est gratuite : clique-la quand c'est ton tour.", 19, UiKit.Hex(0x5c5347), false, TextAlignmentOptions.MidlineLeft);
+                    ft.enableAutoSizing = true; ft.fontSizeMin = 13; ft.fontSizeMax = 19;
+                    Local(ft.rectTransform, tx, 138f, tw, 28f);
+                }
                 Sfx.Play("butin", 0.55f);
             }
             _arriveFlask = UiKit.Rect("Flacon qui arrive", _arriveRt);
@@ -801,7 +808,7 @@ namespace Deck.UI
                     rr.localEulerAngles = new Vector3(0f, 0f, ang);
                 }
             FlaskArt(_arriveFlask, a.id, a.louche, s0).anchoredPosition = Vector2.zero;
-            Vector2 at0 = a.shop ? a.shopFrom : new Vector2(960f - 170f, 476f);
+            Vector2 at0 = a.shop ? a.shopFrom : new Vector2(960f - FaW * 0.5f + 12f + FaStub * 0.5f, FaY + 4f);
             Place(_arriveFlask, at0.x, at0.y, s0, s0);
             DebugArriving = a.id;
         }
@@ -816,8 +823,8 @@ namespace Deck.UI
                 var mouse = UnityEngine.InputSystem.Mouse.current;
                 if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) _arriveFlyAt = now; // le clic va aussi à l'écran dessous
             }
-            float s0 = a.shop ? 120f : 184f;
-            Vector2 from = a.shop ? a.shopFrom : new Vector2(960f - 170f, 476f);
+            float s0 = a.shop ? 120f : FaFlask;
+            Vector2 from = a.shop ? a.shopFrom : new Vector2(960f - FaW * 0.5f + 12f + FaStub * 0.5f, FaY + 4f);
             int slots = 3;
             if (_v != null && _v.flow != null) { F.SeatV me = _v.flow.seats.FirstOrDefault(s => s.player == _v.playerId); if (me != null) slots = Mathf.Max(me.fioleSlots, me.fioles.Count); }
             Vector2 to = new Vector2(PocketX(a.slot, slots), 32f);
