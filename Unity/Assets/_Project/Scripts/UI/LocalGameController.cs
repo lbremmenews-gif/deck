@@ -63,6 +63,7 @@ namespace Deck.UI
         private void Update()
         {
             SoloAutosave();
+            if (LiveUpdate()) return;   // un événement en mini-jeu tourne : rien d'autre n'avance
             // la boule de voyance : 15 s sans clic du Chef, ou 30 s sans nombre de pas, et la table élit un autre Chef (Loïc, 9 et 13 décembre au soir)
             if (_authority != null && _ui != null && !Over && _ballClock.Due(_authority.BallWaitKey, Time.unscaledTime, _authority.BallWaitSeconds))
             {
@@ -108,6 +109,25 @@ namespace Deck.UI
             Refresh();
         }
 
+        /// <summary>Vrai (le jeu) : les événements en mini-jeux se jouent en temps réel. Faux (captures et essais automatiques) : des robots les
+        /// jouent d'un coup, sauf si l'essai le remet à vrai (lot MJ du test au clic).</summary>
+        public static bool LiveRealTime = true;
+
+        /// <summary>L'hôte de la partie seule fait tourner le mini-jeu en cours. Rend vrai tant qu'il y en a un.</summary>
+        private bool LiveUpdate()
+        {
+            if (_authority == null || _ui == null) return false;
+            _authority.LiveRealTime = LiveRealTime && Application.isPlaying;
+            if (_authority.Game.LiveNow == null) { if (LiveLink.View != null) LiveLink.Clear(); return false; }
+            if (!_authority.LiveRealTime) return false;
+            LiveLink.Send = i => _authority.LiveHand(_seat, i);
+            if (FilmPlayer.Playing) return true;
+            AuthorityUpdate done = _authority.LiveTick(Time.unscaledDeltaTime, botsForOtherSeats ? _authority.Players.Where(p => p != _seat).ToList() : null, out bool send);
+            if (send) LiveLink.Show(_authority.LiveViewFor(_seat), Time.unscaledTime);
+            if (done != null) { LiveLink.Clear(); Absorb(done); RunBots(); Refresh(); }
+            return true;
+        }
+
         public ArcanaAuthority Authority => _authority;
         public int Seat => _seat;
         public GreyboxUI Ui => _ui;
@@ -122,7 +142,7 @@ namespace Deck.UI
             if (shots == null && GameLaunch.Requested) { fullGame = GameLaunch.FullGame; botsForOtherSeats = true; } // venu de l'ecran de demarrage
             if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
             // Captures et essais automatiques : robots d'un seul coup, comme ils ont été écrits (le lot « alliés » du test au clic remet le rythme).
-            if (shots != null || SoloTest.DirFromArgs() != null || ClickTest.DirFromArgs() != null || ResumeTest.DirFromArgs() != null) BotPace = 0f;
+            if (shots != null || SoloTest.DirFromArgs() != null || ClickTest.DirFromArgs() != null || ResumeTest.DirFromArgs() != null) { BotPace = 0f; LiveRealTime = false; }
             if (_ui == null) Init();
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
             else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
@@ -130,6 +150,7 @@ namespace Deck.UI
             else if (WatchTest.DirFromArgs() != null) gameObject.AddComponent<WatchTest>().Run(this, WatchTest.DirFromArgs()); // regarder un vrai combat, rythme normal
             else if (ResumeTest.DirFromArgs() != null) gameObject.AddComponent<ResumeTest>().Run(this, ResumeTest.DirFromArgs()); // la sauvegarde : quitter, relancer, reprendre
             else if (FairLaunch.Requested) StartCoroutine(OpenFair()); // « -foire » : essayer la fête foraine tout de suite (Loïc, 21 décembre)
+            else if (FairLaunch.LiveGame != null) StartCoroutine(OpenLive()); // « -minijeu ouija » : essayer un mini-jeu tout de suite
         }
 
         /// <summary>
@@ -150,6 +171,19 @@ namespace Deck.UI
             foreach (var l in game.Run.Party) l.Gold = Mathf.Max(l.Gold, 200);
             SelectSeat(_seat);
             Debug.Log("[FOIRE] fête ouverte pour l'essai : " + string.Join(", ", game.FairOpenStands.Select(i => FairRules.Names[i])));
+        }
+
+        /// <summary>« -minijeu ouija » (UI/FairLaunch.cs) : le mini-jeu demandé s'ouvre après le Bagage ; ensuite la partie continue.</summary>
+        private System.Collections.IEnumerator OpenLive()
+        {
+            yield return null;
+            if (_authority == null || _ui == null) yield break;
+            foreach (int p in _authority.Players) _ui.MarkRevealSeen(p);
+            AdvanceUntil(_seat, v => v.hasFlow && v.flow.phase != (int)FlowPhase.Bag && v.phase != "Combat", 2000);
+            _authority.Game.ForceLive(FairLaunch.LiveGame);
+            SelectSeat(_seat);
+            RunBots();
+            Refresh();
         }
 
         /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>
@@ -313,6 +347,7 @@ namespace Deck.UI
         /// <summary>Fait jouer tous les sièges par des robots jusqu'à ce que la vue du siège donné remplisse la condition (captures, tests).</summary>
         public bool AdvanceUntil(int seat, System.Func<PlayerView, bool> stop, int maxSteps = 20000)
         {
+            _authority.LiveRealTime = false;   // en accéléré, les robots jouent les mini-jeux d'un coup (Update le remet)
             for (int i = 0; i < maxSteps && !Over; i++)
             {
                 if (stop(_authority.ViewFor(seat))) { _seat = seat; Refresh(); return true; }
@@ -460,6 +495,7 @@ namespace Deck.UI
                     case FlowPhase.Event: return f.evt.stage == 1 ? f.evt.judge == v.playerId : f.evt.myVote == -2;
                     case FlowPhase.Hotel: return !f.hotel.ready;
                     case FlowPhase.Fair: return !f.fair.ready;
+                    case FlowPhase.Live: return f.live.stage == 0 && !f.live.ready;
                     case FlowPhase.Tribunal: return f.tribunal.myVote == -2;
                     default: return false;
                 }

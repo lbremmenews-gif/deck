@@ -96,7 +96,7 @@ namespace Deck.UI
         public static TextMeshProUGUI Text(Transform parent, string text, float size = 22f, Color? color = null, FontStyles style = FontStyles.Normal)
         {
             RectTransform rt = Rect("Texte", parent);
-            var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            var t = rt.gameObject.AddComponent<LocText>();
             t.text = text;
             t.fontSize = size;
             t.color = color ?? Paper;

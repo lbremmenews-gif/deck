@@ -170,7 +170,7 @@ namespace Deck.UI
             t.textWrappingMode = TextWrappingModes.NoWrap;
             UiKit.Anchor(t.rectTransform, Vector2.zero, Vector2.one, new Vector2(48, 0), new Vector2(-8, 0));
             // l'étiquette se serre autour du rond et de la consigne
-            float tagW = 48f + Mathf.Ceil(t.GetPreferredValues(SkipHold.Hint).x) + 18f;
+            float tagW = 48f + Mathf.Ceil(t.Measure(SkipHold.Hint).x) + 18f;
             UiKit.Anchor(tag, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24f - tagW, 18), new Vector2(-24, 58));
             _hint = tag.gameObject;
             _hint.SetActive(false);

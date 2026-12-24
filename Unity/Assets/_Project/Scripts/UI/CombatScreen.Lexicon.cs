@@ -138,8 +138,8 @@ namespace Deck.UI
             TextMeshProUGUI n = Txt(page, k.name, 27, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             TextMeshProUGUI t = Txt(page, say, 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             t.textWrappingMode = TextWrappingModes.Normal; t.lineSpacing = 6f;
-            float room = rowH - 18f - 38f, size = 21f, h = t.GetPreferredValues(say, tw, 0f).y;
-            while (h > room && size > 16f) { size -= 0.5f; t.fontSize = size; h = t.GetPreferredValues(say, tw, 0f).y; }
+            float room = rowH - 18f - 38f, size = 21f, h = t.Measure(say, tw, 0f).y;
+            while (h > room && size > 16f) { size -= 0.5f; t.fontSize = size; h = t.Measure(say, tw, 0f).y; }
             if (h > room + 2f) DebugHowToOverflow = true;
             float top = y - (38f + h) * 0.5f; // le nom et la phrase, centrés ensemble sur la vignette
             HtAt(n.rectTransform, tx + tw * 0.5f, top + 17f, tw, 36f);

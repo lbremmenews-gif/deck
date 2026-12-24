@@ -30,6 +30,17 @@ namespace Deck.UI
 
         public static bool Requested => Args().Contains("-foire");
 
+        /// <summary>« -minijeu ouija » (ou statue, garde, cassette, mandela, zone51 : les ids de LiveGame.Ids) : ouvre ce mini-jeu tout de suite. Null : rien de demandé.
+        /// « -foire-heros » choisit aussi le héros.</summary>
+        public static string LiveGame
+        {
+            get
+            {
+                string id = (After("-minijeu") ?? "").Trim().ToLowerInvariant();
+                return Array.IndexOf(Deck.Rules.Flow.LiveGame.Ids, id) >= 0 ? id : null;
+            }
+        }
+
         public static string Hero
         {
             get

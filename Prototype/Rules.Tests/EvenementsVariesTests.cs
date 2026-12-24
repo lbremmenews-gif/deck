@@ -15,6 +15,7 @@ namespace Deck.Rules.Tests
         private static ArcanaGame Play(ulong seed, List<string> recent)
         {
             FlowOptions opt = FlowOptions.GrandMap();
+            opt.Live = false;   // sans les mini-jeux (MiniJeuxTests) : ce sont les événements du catalogue qu'on regarde ici
             opt.RecentEvents = recent;
             var g = new ArcanaGame(Deck.FlowTests.FlowTests.SoftBlows(), seed, opt);   // coups d'avant le 19 décembre : les robots doivent aller assez loin pour croiser des événements
             foreach (string c in Four) g.AddPlayer(c);
@@ -42,7 +43,8 @@ namespace Deck.Rules.Tests
             for (ulong seed = 300; seed < 318; seed++)
             {
                 ArcanaGame g = Play(seed, new List<string>(recent));
-                Assert.Empty(g.EventsShown.Intersect(recent));
+                // jamais un événement des deux ou trois parties d'avant ; plus loin, seulement quand la table a tout vu
+                Assert.Empty(g.EventsShown.Intersect(recent.Skip(System.Math.Max(0, recent.Count - 12))));
                 Assert.Equal(g.EventsShown.Count, g.EventsShown.Distinct().Count());
                 seen.AddRange(g.EventsShown);
                 recent = ArcanaGame.Remember(recent, g.EventsShown);

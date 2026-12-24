@@ -530,7 +530,7 @@ namespace Deck.UI
             if (_cinema != CinemaState.NotPlayed || _view == null || _view.over || !Application.isPlaying) return;
             // l'intro d'abord (GreyboxUI.Films.cs) : elle part ici, et la cinématique attend qu'elle ait fini ou qu'on l'ait passée
             if (!_introFilmDone) TickFilms();
-            if (IntroHoldsTheStart) return;
+            if (IntroHoldsTheStart || _cinema != CinemaState.NotPlayed) return;   // partie déjà entamée : TickFilms a rangé la cinématique
             if (_art == null || _art.possession == null || _cinemaLayer == null) { _cinema = CinemaState.Done; return; }
             PlayCinematic(PossessionPlan.For(_view), 0f, true);
         }
@@ -586,7 +586,7 @@ namespace Deck.UI
             float hintW = 300f;
             if (_cinemaHint.gameObject.activeInHierarchy && _cinemaHint.font != null)
             {
-                try { hintW = _cinemaHint.GetPreferredValues(SkipHold.Hint).x; } catch (System.NullReferenceException) { hintW = 300f; }
+                try { hintW = _cinemaHint.Measure(SkipHold.Hint).x; } catch (System.NullReferenceException) { hintW = 300f; }
             }
             _cinemaSkip.AttachRing(_cinemaHint.rectTransform, 396f - hintW - 24f, 17f, 28f, UiKit.Ink);
             _cinemaHint.gameObject.SetActive(!play && frozenAt >= CinematicSkipDelay);

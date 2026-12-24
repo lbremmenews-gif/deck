@@ -104,6 +104,7 @@ namespace Deck.UI
                 case 17: return "Le Trésor";
                 case 18: return "Le Conclave";
                 case 19: return "La Fête foraine du Diable";
+                case 20: return "La Clé";
                 default: return "Face cachée";
             }
         }
@@ -131,6 +132,7 @@ namespace Deck.UI
                 case 17: return "TRÉSOR";
                 case 18: return "CONCLAVE";
                 case 19: return "FÊTE FORAINE";
+                case 20: return "CLÉ";
                 default: return "";
             }
         }
@@ -158,6 +160,7 @@ namespace Deck.UI
                 case 17: return "case_tresor";
                 case 18: return "case_conclave";
                 case 19: return "case_foire";
+                case 20: return "case_cle";
                 default: return "";
             }
         }
@@ -194,6 +197,7 @@ namespace Deck.UI
                 case 18: return "Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.";
                 case 19: return "La Fête foraine du Diable : des mini-jeux, et des dents à gagner puis à échanger. Elle est loin : chaque pas rend les anges plus forts.";
                 case 17: return "Le Trésor : chacun y gagne " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée, et la table une relique. Mais chaque pas rend les anges plus forts.";
+                case 20: return "La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -267,7 +271,7 @@ namespace Deck.UI
             sb.Append('|').Append(g.announces.Count).Append(':');
             foreach (F.GridAnnounceV a in g.announces) sb.Append(a.old ? 'o' : 'n');
             sb.Append('|').Append(g.facts.Count).Append('|').Append(g.lines.Count).Append('|').Append(g.options.Count).Append('|');
-            foreach (F.SeatV s in f.seats) sb.Append(s.ready ? '1' : '0');
+            foreach (F.SeatV s in f.seats) sb.Append(s.ready ? '1' : '0').Append(s.prison ? 'p' : '-');
             sb.Append('|').Append(g.cases.Count(c => c.kind != 0)).Append('/').Append(g.cases.Count(c => c.done)).Append('|');
             foreach (F.GridCoupV c in g.coups) { sb.Append(c.can ? '1' : '0').Append(c.used ? 'u' : '-').Append(c.left).Append(c.aim); foreach (int d in c.dirs) sb.Append(d); sb.Append(','); }
             sb.Append('|').Append(g.cases.Count(c => c.rigged)).Append('/').Append(g.cases.Count(c => c.trap));
@@ -448,7 +452,7 @@ namespace Deck.UI
                 if (subTip != null)
                 {
                     // la boîte suit la ligne écrite (une ligne) : la bulle ne s'ouvre pas sous les cartes
-                    sb.rectTransform.sizeDelta = new Vector2(Mathf.Min(GridRw - 20f, sb.GetPreferredValues(sub).x + 8f), 30f);
+                    sb.rectTransform.sizeDelta = new Vector2(Mathf.Min(GridRw - 20f, sb.Measure(sub).x + 8f), 30f);
                     PlaceTL(sb.rectTransform, GridRx, 136f, sb.rectTransform.sizeDelta.x, 30f);
                     TipOnText(sb.rectTransform, "Le Chef", subTip);
                 }
@@ -494,10 +498,11 @@ namespace Deck.UI
                 bool chief = g.chief == s.player;
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 21;
-                Local(nm.rectTransform, chief ? -6f : 10f, s.lostArm ? -11f : 0f, chief ? 112f : 144f, 28f); // la couronne dit « Chef » : le mot n'est plus écrit dessous
-                if (s.lostArm)
+                string word = s.prison ? "en prison" : s.lostArm ? "sans bras" : ""; // la couronne dit « Chef » : le mot n'est plus écrit dessous
+                Local(nm.rectTransform, chief ? -6f : 10f, word.Length > 0 ? -11f : 0f, chief ? 112f : 144f, 28f);
+                if (word.Length > 0)
                 {
-                    TextMeshProUGUI tag = Txt(chip.transform, "sans bras", 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                    TextMeshProUGUI tag = Txt(chip.transform, word, 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                     Local(tag.rectTransform, -6f, 14f, 112f, 22f);
                 }
                 if (chief)
@@ -1277,7 +1282,7 @@ namespace Deck.UI
                         TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
                         sab.textWrappingMode = TextWrappingModes.NoWrap;
                         PlaceTL(sab.rectTransform, GridRx, 966f, 290f, 28f);
-                        float sx = GridRx + Mathf.Min(290f, sab.GetPreferredValues("SABOTAGES DU POSSÉDÉ").x) + 22f;
+                        float sx = GridRx + Mathf.Min(290f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
                         for (int k = 0; k < total; k++)
                         {
                             Image drop = Img(_phase, k < g.sabLeft ? "sabot_reste" : "sabot_parti", k < g.sabLeft ? "Sabotage qui lui reste" : "Sabotage parti");
@@ -1424,7 +1429,7 @@ namespace Deck.UI
             TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
             sab.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(sab.rectTransform, GridRx, y, 290f, 28f);
-            float sx = GridRx + Mathf.Min(290f, sab.GetPreferredValues("SABOTAGES DU POSSÉDÉ").x) + 22f;
+            float sx = GridRx + Mathf.Min(290f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
             bool art = ink && _art.Ui("sabot_reste") != null;
             for (int k = 0; k < total; k++)
             {
@@ -1907,7 +1912,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = Txt(parent, GridRegionNames[r], 15, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
-                float tw = Mathf.Ceil(t.GetPreferredValues(GridRegionNames[r]).x) + 4f;
+                float tw = Mathf.Ceil(t.Measure(GridRegionNames[r]).x) + 4f;
                 texts.Add(t);
                 used += 20f + tw;
             }
@@ -1919,7 +1924,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = texts[r - 1];
                 t.fontSize = size;
-                float tw = Mathf.Ceil(t.GetPreferredValues(GridRegionNames[r]).x) + 4f;
+                float tw = Mathf.Ceil(t.Measure(GridRegionNames[r]).x) + 4f;
                 Image chip = GridBox(parent, UiKit.Hex(GridRegionHex[r]), "Région " + GridRegionNames[r]);
                 PlaceTL(chip.rectTransform, x, y - 7f, 14f, 14f);
                 PlaceTL(t.rectTransform, x + 20f, y - 11f, tw, 22f);

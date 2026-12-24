@@ -124,7 +124,7 @@ namespace Deck.UI
             f.textComponent.color = UiKit.Ink;
             f.textComponent.alignment = TextAlignmentOptions.MidlineLeft;
             f.textComponent.textWrappingMode = TextWrappingModes.NoWrap;
-            if (f.placeholder is TextMeshProUGUI ph) { ph.text = "écris ton nom"; ph.font = font; ph.fontSize = 20; ph.fontStyle = FontStyles.Italic; ph.color = UiKit.Muted; ph.alignment = TextAlignmentOptions.MidlineLeft; ph.textWrappingMode = TextWrappingModes.NoWrap; }
+            if (f.placeholder is TextMeshProUGUI ph) { ph.text = Deck.Rules.Loc.T("écris ton nom"); ph.font = font; ph.fontSize = 20; ph.fontStyle = FontStyles.Italic; ph.color = UiKit.Muted; ph.alignment = TextAlignmentOptions.MidlineLeft; ph.textWrappingMode = TextWrappingModes.NoWrap; }
             // on n'écrit que ce que la police sait dessiner (sinon un carré vide), et pas de balise
             f.onValidateInput = (text, index, ch) => ch == '<' || ch == '>' || char.IsControl(ch) || (font != null && !font.HasCharacter(ch, true, true)) ? '\0' : ch;
             f.SetTextWithoutNotify(draft);

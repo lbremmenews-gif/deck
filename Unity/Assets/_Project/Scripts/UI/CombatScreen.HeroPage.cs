@@ -124,13 +124,13 @@ namespace Deck.UI
             for (float s = size; ; s -= 0.5f)
             {
                 float total = 0f;
-                foreach (TextMeshProUGUI t in ts) { t.fontSize = s; total += t.GetPreferredValues(t.text, w, 0f).y + 8f; }
+                foreach (TextMeshProUGUI t in ts) { t.fontSize = s; total += t.Measure(t.text, w, 0f).y + 8f; }
                 if (total - 8f <= room || s <= 16f) break;
             }
             float yy = y + 30f;
             foreach (TextMeshProUGUI t in ts)
             {
-                float h = t.GetPreferredValues(t.text, w, 0f).y;
+                float h = t.Measure(t.text, w, 0f).y;
                 PlaceTL(t.rectTransform, tx + dx, yy, w, h + 2f);
                 if (dots)
                 {

@@ -206,12 +206,12 @@ namespace Deck.Rules.Tests
             h.Energy = 5;
             k.Play(0, Give(k, 0, "eclipse"), f.Id);
             Assert.True(h.Shadow);
-            // Aile Repliée en Ombre : 5 Armure deviennent 7 dégâts (150 %) sur l'ange visé, et l'allié ne gagne rien.
-            FoeUnit weak = k.WeakestFoe();
-            int hp = weak.Hp, armor = rat.Armor;
-            Assert.False(k.CanPlay(0, Give(k, 0, "aile_repliee"), rat.Id));
-            Assert.True(k.Play(0, h.Hand.Count - 1, weak.Id));
-            Assert.Equal(hp - 7, weak.Hp);
+            // Aile Repliée en Ombre : 5 Armure deviennent 15 dégâts (le triple) sur l'ange désigné, et l'allié ne gagne rien.
+            FoeUnit marked = k.Designated(h);
+            marked.Hp = marked.MaxHp = 200;
+            int armor = rat.Armor;
+            Assert.True(k.Play(0, Give(k, 0, "aile_repliee")));
+            Assert.Equal(200 - 15, marked.Hp);
             Assert.Equal(armor, rat.Armor);
             Assert.True(k.ViewFor(1).Heroes[0].Shadow);
         }
@@ -227,7 +227,7 @@ namespace Deck.Rules.Tests
             Assert.Null(k.ViewFor(0).Heroes[0].Hand[aile].ShadowText);
             h.Shadow = true;
             var hand = k.ViewFor(0).Heroes[0].Hand;
-            Assert.Equal("En Ombre : 7 dégâts à un ange.", hand[aile].ShadowText);
+            Assert.Equal("En Ombre : 15 dégâts à l'ange désigné.", hand[aile].ShadowText);
             // Aube ramène d'abord en Lumière : son Armure reste de l'Armure.
             Assert.Null(hand[aube].ShadowText);
             // Les phrases du journal contractent « de Le » et « à Le ».
@@ -244,13 +244,13 @@ namespace Deck.Rules.Tests
             var light = k.ViewFor(0).Heroes[0].Hand;
             Assert.Null(light[aile].ShadowFull);
             // Mèche Noire passe en Ombre avant son Armure : même en Lumière, son Armure part en dégâts
-            Assert.Equal("Passe en Ombre, puis 12 dégâts à un ange.", light[meche].ShadowFull);
+            Assert.Equal("Passe en Ombre, puis 24 dégâts à l'ange désigné.", light[meche].ShadowFull);
             h.Shadow = true;
             var hand = k.ViewFor(0).Heroes[0].Hand;
-            Assert.Equal("7 dégâts à un ange.", hand[aile].ShadowFull);
-            Assert.Equal("12 dégâts à TOUS les anges. Efface toutes les Marques des anges.", hand[pardon].ShadowFull);
+            Assert.Equal("15 dégâts à l'ange désigné.", hand[aile].ShadowFull);
+            Assert.Equal("16 dégâts à TOUS les anges. Efface toutes les Marques des anges.", hand[pardon].ShadowFull);
             Assert.Null(hand[aube].ShadowFull);
-            Assert.StartsWith("9 dégâts à un ange.", hand[onction].ShadowFull);
+            Assert.StartsWith("18 dégâts à l'ange désigné.", hand[onction].ShadowFull);
             // toutes les cartes du jeu qui changent en Ombre ont leur texte réécrit (sinon l'écran retombe sur la ligne violette)
             var missed = new List<string>();
             foreach (ArcanaCard d in Cat.Cards.Values.Where(c => c.Effects.Any(f => f.Op == Op.Armor || f.Op == Op.Heal)))
@@ -298,12 +298,14 @@ namespace Deck.Rules.Tests
             Assert.Equal(hp - 7, f.Hp);
             k.Play(0, Give(k, 0, "eclipse"), f.Id);
             Assert.True(h.Shadow);
+            foreach (FoeUnit x in k.Foes) x.Hp = x.MaxHp = 200;
+            f = k.Designated(h);
             hp = f.Hp;
-            k.Play(0, Give(k, 0, "ombre_portee"), f.Id);
-            Assert.Equal(hp - 14, f.Hp);
+            k.Play(0, Give(k, 0, "ombre_portee"));
+            Assert.Equal(hp - 28, f.Hp);   // deux coups de 14 : ses Attaques font le double en Ombre
             int[] hps = k.AliveFoes.Select(x => x.Hp).ToArray();
             k.Play(0, Give(k, 0, "office_des_tenebres"));
-            Assert.All(k.Foes.Where(x => x.Alive).Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(13, d));
+            Assert.All(k.Foes.Where(x => x.Alive).Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(18, d));
             Assert.Equal(0, k.Hero(1).Armor);
         }
 
@@ -490,10 +492,10 @@ namespace Deck.Rules.Tests
             CardView v = k.ViewFor(0).Heroes[0].Hand[pat];
             Assert.Equal("Veille. 13 Armure, +3 par tour passé dans ta main.", v.Text);
             Assert.NotNull(v.ShadowFull);
-            Assert.Contains(k.ShadowAmount(13) + " dégâts à un ange", v.ShadowFull);
-            Assert.NotNull(v.ShadowBase);
-            Assert.Contains(k.ShadowAmount(7) + " dégâts à un ange", v.ShadowBase);
-            Assert.Equal(new List<int> { 0 }, ArcanaText.GrownNumbers(v.ShadowBase, v.ShadowFull));
+            Assert.Equal("Veille. 39 dégâts à l'ange désigné, +9 par tour passé dans ta main.", v.ShadowFull);
+            // le texte normal garde les chiffres de la Lumière : tout ce que l'Ombre et l'attente ont ajouté s'écrit en vert
+            Assert.Equal("Veille. 7 dégâts à l'ange désigné, +3 par tour passé dans ta main.", v.ShadowBase);
+            Assert.Equal(new List<int> { 0, 1 }, ArcanaText.GrownNumbers(v.ShadowBase, v.ShadowFull));
         }
 
         [Fact]

@@ -84,8 +84,10 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Des_parties_entieres_de_robots_vont_au_bout()
         {
+            // 64 parties et non 16 (24 décembre) : une partie sur quatre environ arrive au bout (89 sur 320, 94 avant le Hibou en Ombre plus fort) ;
+            // sur 16, le hasard des graines suffisait à descendre sous la barre.
             int table = 0, final = 0;
-            for (ulong seed = 1; seed <= 16; seed++)
+            for (ulong seed = 1; seed <= 64; seed++)
             {
                 ArcanaGame g = NewGame(seed, softBlows: true);
                 bool sawFinal = false;
@@ -96,7 +98,7 @@ namespace Deck.Rules.Tests
                 if (g.Run.Outcome == RunOutcome.Table) { table++; Assert.True(sawFinal); }
                 if (sawFinal) final++;
             }
-            Assert.True(final >= 4, "Trop peu de parties arrivent au combat final : " + final + " sur 16");
+            Assert.True(final >= 10, "Trop peu de parties arrivent au combat final : " + final + " sur 64");
         }
 
         [Fact]

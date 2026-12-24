@@ -1,0 +1,541 @@
+ (clic sans effet)
+ Molt.
+ · étage {0} pas {1} lieu {2}
+-deck-carte
+14 signes au plus (« {0} »)
+Aiguille de la boussole
+Aiguille des étages
+Ancienne table sombre sous la main (par défaut : la scène au fusain, sol hachuré).
+Ange aux yeux
+Ange qui grimpe
+Anneau de Salem
+Bande du stand
+Bandeau de l'œil
+Bandeau du tour
+Bandeau enfermé
+Barre de vie
+Barre du haut
+Barré
+Billet de la Taupe
+Bord d'Ombre
+Bord de la bulle
+Bord de la page
+Bouchée|Bouchées
+Bout du doigt
+Bouton FERMER
+Bouton REJOUER
+Bras arraché
+Brume lente
+Brûlure|Brûlures
+Bulle de l'Éveil
+Bulle de la Taupe
+Bulle du Diable
+Cadran de la boussole
+Cadre (étiquette)
+Cadre bas
+Cadre droit
+Cadre gauche
+Cadre haut
+Carnet (page)
+Carré derrière la carte (matériau Deck/PowerVfx).
+Carré devant la carte (matériau Deck/PowerVfx).
+Carte de l'objectif
+Carte de la une
+Carte en vedette
+Carte inconnue : {0}
+Carte retournée
+Carte {0}:{1}
+Carte/
+Carte/{0}
+Carton d'aide
+Carton d'attente
+Carton de l'enveloppe
+Carton de la Suite
+Carton du code
+Carton du contrat
+Carton repartir
+Case du nom
+Case {0},{1}
+Case à cocher
+Cible du sabotage
+Cinématique
+Cinématique de la possession : matériau Deck/Possession (planche des héros), phrases du traître et des loyaux.
+Clic Je dors
+Clic Me relever
+Clic carte {0}
+Clic vote {0}
+Coché
+Col (papier)
+Collection (menu)
+Colonne piste
+Consigne (bord)
+Couleur de l'étage
+Couronne de l'hôte
+Couronne du meilleur
+Crâne
+Ctrl+A puis une lettre remplace tout (« {0} »)
+Ctrl+V colle le texte copié, sans ses chevrons (« {0} »)
+Cul-de-lampe
+Curseur du jeu (main d'ange)
+Câble
+Dessus {0},{1}
+Deux cartes portent l'identifiant « {0} ».
+Deux reliques portent l'identifiant « {0} ».
+Dos de la case
+Dos {0}:{1}
+Dé
+Début puis Suppr efface la première lettre (« {0} »)
+Décalage de la boucle de repos, pour que les cartes ne respirent pas toutes ensemble.
+Décor
+Décor (masque)
+Décor de la carte
+Décor du chapitre
+Décor plein écran
+Découpe du Livre
+Défausse|défausse|défaussée|défaussées
+Départ de l'ancienne session : {0}
+Départ de la session : {0}
+Déplacer la Porte|déplacer la Porte|déplace la Porte
+Dôme
+Effets sur l'image
+Encre autour
+Encre de la blessure
+Encre de la fiche
+Encre derrière les cartes
+Entracte entre les combats : matériau Deck/AngelEyes (l'ange aux yeux).
+Envol du fez
+Escargot des marges
+Fenêtre ramenée sur l'écran
+Fenêtres
+Fez qui s'envole
+Ficelle de l'étiquette
+Filet du bas
+Filet du haut
+Filet du numéro
+Fiole qui arrive
+Fiole qui remonte
+Fiole suspendue · {0}
+Fioles suspendues
+Flacon qui arrive
+Flacon vide
+Flèche vers la boule
+Flèche vers la boussole
+Fond de la Dîme
+Fond de la vue
+Fond du film
+Fond du mot
+Fond du titre
+Fond peint {0}
+Fonts & Materials/Carte Texte Gras SDF
+Fonts & Materials/Carte Texte SDF
+Fonts & Materials/Carte Titre SDF
+Fonts & Materials/Lettrine SDF
+Forge|forgé
+Genre d'étape
+Genre du bagage
+Gobe|Gober|Gobé|gobe|gober
+Goutte de sueur
+Goutte qui perle
+Grain du papier
+Grande carte (graine {0}).
+Halo d'Ombre {0}
+Halo des fioles
+Hors combat
+Image de la double page
+Interface greybox
+Jauge de la Dîme
+Je conteste !|« Je conteste ! »
+La carte (matériau Deck/CardInk).
+La carte « {0} » n'est pas du héros de sa page.
+La règle (bord)
+Larme de l'œil
+Lavis (fondu)
+Lavis bleu
+Lavis de la une
+Le Diable (hall)
+Le E de l'enseigne
+Le chien glisse sa patte dans les jambes d'un ange et lui mord la cheville.
+Le chien ouvre une gueule plus grande que lui ; dedans pousse une fleur de gueule-de-loup.
+Le chien, truffe au sol, rabat les anges en courant en rond autour d'eux.
+Le crapaud abat son épée à plat sur un ange, comme on écrase une mouche.
+Le crapaud gonfle son goitre plus gros que sa tête et croasse ; les anges plissent tous leurs yeux.
+Le crapaud passe sa langue râpeuse sur l'aile d'un ange, comme on lèche un timbre.
+Le hibou au crépuscule : une moitié dorée par le soleil couchant, l'autre déjà dans la nuit.
+Le hibou pose ses deux ailes sur la tête d'une autre bête, qui ferme les yeux.
+Le hibou souffle une chandelle ; à la fenêtre, tous les yeux des anges se ferment un par un.
+Le poisson colle un poisson de papier dans le dos d'un ange ; une grosse bulle flotte au-dessus.
+Le poisson file entre deux coups d'aile et donne un coup de nageoire en passant.
+Le poisson pêche à la ligne, assis au bord de son bocal ; au bout du fil, une carte.
+Le rat assis sur un tas de babioles, une pièce dans chaque patte, l'air de ne rien savoir.
+Le rat fait tourner trois gobelets sur une table ; sous chacun, un ange tout petit.
+Le rat glisse une enveloppe sous l'aile d'un ange, qui regarde ailleurs avec tous ses yeux.
+Le serpent balance un encensoir au bout de sa queue ; la fumée qui en sort brûle les ailes.
+Le serpent lové en spirale autour de son familier endormi, comme autour d'un œuf.
+Le serpent se drape dans une vieille peau qui rétrécit à vue d'œil.
+Lecture en grand
+Les héros de la planche, place par place (vide : la planche d'origine, rat, crapaud, hibou, serpent).
+Libellé
+Ligne barrée
+Ligne d'écriture
+Liseré
+Liseré du choix
+Liseré violet
+Livre : ce qui rayonne
+Livre : flou 1
+Livre : flou 2
+Livre : flou 3
+Livre : flou 4
+Livre : image
+Livre : image finale
+Livre : lueur A
+Livre : lueur B
+Livre : quart
+Livre fermé
+Livre fermé, la couverture dit «  »
+Livre fermé, la couverture dit « {0} »
+Livre ouvert
+Livre ouvert, le billet « UNE PARTIE T'ATTEND » est à l'écran
+Lueur de la bougie
+Lueur du lieu
+Lumière de la page
+Lune (clair)
+Lune (ombre)
+MELCHISEDEC  ·  greybox
+MELCHISEDEC-SAUVEGARDE 1
+Main (défilement)
+Main d'ange
+Main du Manchot
+Malédiction|Malédictions
+Marges du livre
+Marque|Marques|marqué|marquer
+Menu fiole
+Menu fiole (papier)
+Mon choix (fond)
+Monde du stand
+Mot 
+Mot d'état {0}
+Motif de l'étage
+Mue|Mues|Muée|Muées|Mué|Mués|Muer
+Médaillon
+Nom du joueur
+Nombre de fiches
+Notes de mise à jour (rouvrir)
+Numéro (fond)
+Néon cassé allumé
+Néon cassé éteint
+Néon qui grésille
+ONGLET SOMBRE
+Ombre au sol
+Ombre de la bulle
+Ombre de la couverture
+Ombre de la couverture levée
+Ombre de la feuille
+Ombre de la page
+Ombre de la table
+Ombre douce
+Ombre du Livre
+Onglet sombre
+Onglet sombre (fenêtre)
+Orbe d'énergie
+Oreille d
+Oreille g
+Oreilles du jeu (AudioListener)
+Page qui tourne
+Panse (papier)
+Paquet {0} carte {1}
+Partie complète (graine {0}).
+Partie courte (graine {0}).
+Pastille du tour
+Paupière
+Paupières du Diable
+Pause en fin de boucle (l'ange disparu) avant de recommencer.
+Petit héros qui monte
+Petit singe {0}
+Phrase du héros
+Pied du flacon
+Pièce volante
+Planche des héros de la table
+Plaque des héros
+Pli de la page
+Plume blanche
+Plume noire
+Poche qui attend
+Poche vide
+Point de visée
+Pointe de visée
+Pointillé
+Porte devant
+Pour l'interface (RawImage) : le matériau à piloter directement.
+Poussière
+Pupille de la couverture
+REJOUER : OK, revenu à la table
+REJOUER : ÉCHEC, pas de bouton sur la feuille de fin
+REJOUER : ÉCHEC, pas revenu à la table
+Rangée du code
+Rayons de la couronne
+Rayons du survol
+Relique posée {0}
+Repère
+Repêche|repêche|Repêches|repêches|repêchée|repêchées
+Ressenti (horloge)
+Retour arrière efface la lettre avant le curseur (« {0} »)
+Revers : le cadre
+Revers : le fond
+Rond (clair)
+Rond qui se remplit
+Rond sombre
+Récit
+Réplique de Napoléon
+Réplique du Diable
+Sceau de {0}
+Scène
+Secondes entre deux attaques.
+Sièges (test local)
+Sol ocre
+Somme choisie
+Sonné|sonné|Sonnée
+Souligné
+Souris de l'invité au clic
+Sous-titre du Lecteur
+Souvenir 
+Steam (listes)
+Surligneur de la consigne
+Surligné
+Tache d'encre de l'ouverture
+Tache du clic
+Tampon classé secret
+Tampon du combat
+The 
+Toile 1920x1080
+Toile du dessus 1920x1080
+Toucher des boutons
+Trait de Salem
+Trait de la note
+Trait du feutre
+Trait du milieu
+Trait sous le mot
+Trait sous le titre
+Trait sous le tour
+Trait sous les joueurs
+Tranche du Livre fermé
+Traînée
+Tri : le jeu choisit
+Triche chien
+Trophée (fond)
+Tu
+Tête
+Vie du fond
+Vignette poisson
+Visée
+Voile de fusain
+Voile de la cinématique
+Voile de papier
+Voile du coup
+Voile sous les joueurs
+Voix off
+Vol vers le deck
+Volutes retournées
+Vrai : partie complète (6 chapitres). Faux : partie courte (2 chapitres).
+Yeux de Melchisédech
+Zoe 12b
+Zone de clic
+Zone de la Suite
+Zone du Diable
+Zone du Manchot
+absente de la main
+annonce cochée puis décochée
+après le redessin : même case, toujours active, texte et curseur gardés, rien de sélectionné (texte « {0} », curseur {1})
+aucun écran connu
+bagage choisi
+bilan : {0}
+bête choisie
+carte jouée
+carte refaite {0}
+carte:{0}:{1}
+champ du nom PAS sélectionné au clic, texte écrit par l'essai
+champ du nom sélectionné au clic, texte écrit par l'essai
+clic droit (sans effet)
+clic droit efface
+clic sans effet : {0} ({1} a={2} b={3}) ; le robot le fait
+clic sans effet : {0} ({1} a={2} b={3}) ; main de {4} cartes, rang {5}, survol {6} ; {7} ; le robot le fait
+combat final : Melchisédech fusionné, planche « {0} »
+combat à Salem (le dernier est le combat final), vu de l'invité ; pas {0} ; anges tombés en plein combat : {1}, dont avant le dernier coup de leur lot : {2}
+conseil : vote
+conseil : vu
+coup mortel : cendre à +{0} s, dernier coup du lot à +{1} s
+dd/MM HH:mm
+deux ennemis {0}/{1} ({2} s)
+en quittant la table, la case s'en va
+essai DebugAim {0}
+fenêtre hors de l'écran en {0} ({1} × {2}) : ramenée en {3} sur « {4} »
+fenêtre visible en {0} sur « {1} »
+feutre (étage {0}) : trait tracé à la souris SANS EFFET ({1} à moi, {2} en tout)
+feutre (étage {0}) : trait tracé à la souris reçu par l'hôte ({1} à moi, {2} en tout)
+feutre : clic droit SANS EFFET ({0} → {1})
+feutre : clic droit efface mon dernier trait ({0} → {1})
+fin de partie : {0}
+flèche gauche deux fois puis « x » : la lettre entre au milieu (« {0} »)
+grande carte ({0})
+hors de la case, la flèche change de héros ({0} puis {1})
+intentions : {0} zone(s) de survol, {1} sans phrase ; {2}
+jouable {0}, coût {1}, énergie {2}, choix 2e carte {3}, invite de choix {4}, visée {5}, état {6}, en attente {7}, saisie bloquée {8}
+la case devient active
+la case du nom est là, hors de la page qui se redessine
+la lettre suivante s'ajoute au lieu d'effacer le nom (« {0} »)
+la ligne tient dans la case (texte {0} px de haut, zone ? px)
+la ligne tient dans la case (texte {0} px de haut, zone {1} px)
+la page s'est redessinée (survol d'une vignette : {0} puis {1})
+le curseur existe et se montre dans la case active (case active {0}, position {1}, objet aucun)
+le curseur existe et se montre dans la case active (case active {0}, position {1}, objet {2} actif {3} couleur {4} taille {5} sommets ?)
+le curseur existe et se montre dans la case active (case active {0}, position {1}, objet {2} actif {3} couleur {4} taille {5} sommets maillage)
+le curseur existe et se montre dans la case active (case active {0}, position {1}, objet {2} actif {3} couleur {4} taille {5} sommets sans maillage)
+les lettres accentuées, les chiffres et l'espace s'écrivent
+lien : {0} ({1} médaillon(s), {2} jeton(s), {3} sur un voisin)
+même carte {0}/{1} ({2} s)
+nom (texte posé)
+nom tapé
+note « écarté » (clic gauche)
+oubli:carte{0}
+pas de bouton REPRENDRE
+pas prêt à temps
+pas sous Windows : écran laissé tel quel
+pendant qu'on écrit, la flèche ne change pas de héros, Entrée valide le nom sans mettre « prêt » (héros {0}, journal : {1})
+pendant qu'on écrit, Échap ne fait pas quitter la table
+plateforme sans Steam
+plein écran, rien à faire
+pour:{0}
+relique du coffre
+reveal={0} chosen={1} text=loyal
+reveal={0} chosen={1} text=traître
+sabotage {0} vers la direction {1}
+salon : nom, bête, prêt
+salon : {0} vignettes dont {1} cachées ; poisson ouvert ici : {2}, chien : {3}
+sans changement, il ne repart pas
+sans coup mortel : cendre à +{0} s, dernier coup du lot à +{1} s
+souris {0}, entrée bloquée {1}, fenêtre {2}, scène du pas {3}, carte survolée {4}, zone {5}, montrée {6}, zones {7}
+souvenir choisi
+trait de feutre
+trait de feutre (sans effet)
+tri:carte{0}
+trois yeux|yeux de Melchisédech
+trop long
+un joueur arrive : la case descend d'une ligne et garde tout (texte « {0} »)
+une demi-seconde après, la case ne retient plus le clavier
+vidéo bloquée
+vote d'événement
+vote du tribunal
+{0} (siège {1}) accepté
+{0} (siège {1}) refusé : {2}
+{0} (tranches)
+{0} a={1} b={2} c={3} (phase {4}, {5})
+{0} a={1} b={2} c={3} (robot)
+{0} accepté
+{0} and {1}
+{0} bulle en l'air : au début de son prochain tour, , deux fois.
+{0} bulles en l'air : au début de son prochain tour, , deux fois.
+{0} refusé : {1}
+{{0}} Aveu 
+« -monitor » demandé : écran laissé tel quel
+« < » est refusé (« {0} »)
+« Loic » tapé lettre à lettre (texte « {0} », curseur {1})
+« prêt » envoie d'abord le nom en cours, puis prêt (journal : {0})
+Échap vus {0} ({1}) ; fiole {2}/{3} ; clavier aucun ; bloqué {4} ; collection {5} ; fenêtre {6} ; souvenir {7} ; vue hôtel {8} ; phase ?
+Échap vus {0} ({1}) ; fiole {2}/{3} ; clavier aucun ; bloqué {4} ; collection {5} ; fenêtre {6} ; souvenir {7} ; vue hôtel {8} ; phase {9}
+Échap vus {0} ({1}) ; fiole {2}/{3} ; clavier {4} ; bloqué {5} ; collection {6} ; fenêtre {7} ; souvenir {8} ; vue hôtel {9} ; phase ?
+Échap vus {0} ({1}) ; fiole {2}/{3} ; clavier {4} ; bloqué {5} ; collection {6} ; fenêtre {7} ; souvenir {8} ; vue hôtel {9} ; phase {10}
+Éclair
+Éclat amélioration
+Écran de combat
+Écran de démarrage
+Écran de jeu
+Écusson
+Éphémère|Éphémères
+Épi
+Épingle
+État factice, pour l'essai de mise en place.
+États
+Étincelle du néon
+Étiquette « {0} »
+Étiquettes
+Éveil rempli
+à l'{0}
+à la fin de la saisie le nom part une fois (journal : {0})
+à la souris : {0} | par le robot : {1} | attentes d'une carte en vol : {2}
+élection à l'encre : rond rouge autour du siège {0}
+épingle (clic droit)
+éèàçùêïôÉ-' 7
+Œil de la Dîme
+Œil de la boussole
+Œil de la porte {0}
+Œil droit
+Œil gauche
+Œil qui s'ouvre
+Panneau du Champion
+Filet du Champion
+Bande de la consigne
+Cadre large
+Détour
+Bord d'encre
+Tête de hibou
+Illustration d'avant
+Mur de l'étagère
+Page ouverte
+Fenêtre des rayons
+Carte de la bêta
+haut-parleur 
+Le héros en pyjama rayé lance son assiette entre deux barreaux ; un ange la prend en pleine auréole.
+Le héros en pyjama rayé frotte sa tasse contre les barreaux, l'air d'un grand chef d'orchestre.
+Deux combinés, une vitre : le héros en pyjama rayé chuchote un plan à un allié qui prend des notes.
+Grille de la cellule
+. La cible
+. Il
+Détourner la table|détourner la table|table détournée
+t,Brûlure,496,276,34,efe4c8
+t,4 pas !,1040,128,50,15131a
+t,Le Rat ?,556,140,40,15131a
+Carte Texte SDF
+Carte Texte Gras SDF
+Carte Titre SDF
+Lettrine SDF
+Fonts & Materials/{0}
+{0} SDF
+Police de secours absente : {0}
+musique|MUSIQUE|celle des lieux et des combats|
+bruitages|BRUITAGES|les coups, les cartes, l'ambiance|
+lecteur|LE LECTEUR|le narrateur, écrit en haut de l'écran|JAMAIS,PARFOIS,SOUVENT
+salem|CONSEILS DE SALEM|les bulles du chat|OUI,NON,TOUT REDIRE
+clavier|CLAVIER EN COMBAT|1 à 0 : une carte  ·  E : fin du tour|OUI,NON
+vitesse|ANIMATIONS|la vitesse des gestes en combat|NORMALE,RAPIDE,TRÈS RAPIDE
+affichage|AFFICHAGE|aussi Alt + Entrée|PLEIN ÉCRAN,FENÊTRE
+secousses|SECOUSSES|l'écran tremble aux gros coups|OUI,NON
+effets|EFFETS D'IMAGE|lueurs, couleurs, grain du papier|PLEINS,LÉGERS,SANS
+Carton du bazar
+Dit du carton
+Rayons du héros
+Couleur du héros
+Monde du mini-jeu
+Par-dessus
+Ombre du papier
+Bande de la table
+Une bougie de moins
+Écran de la télévision
+Caméra
+Ligne du bas
+Vous
+Porte gauche
+Porte droite
+Carte dessous
+Papier dessous
+\n<size=70%>EST PRÊT</size>
+\n<size=70%>LIT LA CONSIGNE</size>
+Affiche de fin
+choix:carte{0}
+C'était
+Consigne du moment
+Fond de la ligne
+Image de la bande
+La bande saute
+Le noir
+Réponse
+Écran sombre
+Petite case {0},{1}

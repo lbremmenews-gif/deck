@@ -818,7 +818,7 @@ namespace Deck.Rules.Arcana
             double s = 0;
             bool attack = d.Kind == CardKind.Attaque;
             bool sweeps = attack && d.Effects.Any(e => e.Op == Op.Damage && e.Sel == Sel.AllEnemies);
-            FoeUnit tf = AimOf(h, c) == Aim.Enemy ? Foe(targetId) : null;
+            FoeUnit tf = AimOf(h, c) == Aim.Enemy ? Foe(targetId) : FallsOnDesignated(h, c) ? Designated(h) : null;
             // Melchisédech porté par le Poisson (Glissant : les premières Attaques passent à côté, on les use avec ses plus petits coups)
             // ou par le Crapaud (Piquants : chaque Attaque qui le touche pique son auteur).
             if (Boss != null && attack && (tf == Boss.Unit || sweeps) && (Boss.Unit.Slip > 0 || Boss.Unit.Thorns > 0))

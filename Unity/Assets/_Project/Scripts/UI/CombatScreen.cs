@@ -617,7 +617,7 @@ namespace Deck.UI
             _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
             _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
             if (_endCap != null) _endCap.SetActive(!back);   // E ne reprend pas le tour : pas d'étiquette
-            JailBanner(canEnd ? jailCage : -1);
+            JailBanner(!canEnd ? null : jailCage >= 0 ? JailWords(jailCage) : CellWords(v));
             }
 
             // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.
@@ -858,6 +858,9 @@ namespace Deck.UI
                     uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
                     uw.dyingPending = true;
                     _dying.Add(uw);
+                    // sa règle et ses états s'effacent tout de suite : les vivants se resserrent et écrivent les leurs au même endroit (24 décembre)
+                    DestroyChildren(uw.root, "Règle de l'ange");
+                    if (uw.status != null) uw.status.gameObject.SetActive(false);
                 }
                 else DestroyNow(uw.root.gameObject);
             }
@@ -1229,8 +1232,10 @@ namespace Deck.UI
                         // la tenait ou visait avec elle suit la nouvelle (avant, la carte survolée retombait et ne se relevait plus).
                         CardW old = c;
                         Vector2 p = c.pos; float r = c.rot, s = c.scale;
+                        RawImage oldArt = HandArt(c);
+                        Texture before = oldArt != null ? oldArt.texture : null;
                         DestroyNow(c.root.gameObject);
-                        c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; c.state = old.state; c.t0 = old.t0; c.from = old.from; c.fromRot = old.fromRot; c.fromScale = old.fromScale;
+                        c = NewCard(cv); DissolveArt(c, before); c.pos = p; c.rot = r; c.scale = s; c.state = old.state; c.t0 = old.t0; c.from = old.from; c.fromRot = old.fromRot; c.fromScale = old.fromScale;
                         c.flyTo = old.flyTo; c.parked = old.parked;
                         if (c.parked) c.root.gameObject.SetActive(false);
                         int li = _leaving.IndexOf(old);
@@ -1345,7 +1350,8 @@ namespace Deck.UI
             Local(costT.rectTransform, 48 - 192, 46 - 300, 70, 70);
             costT.margin = new Vector4(0, 0, 0, 4);
             CardTitle(frame.transform, title ?? "");
-            Texture2D art = CardArt(ForgeArtId(artId)); // l'image de « L'Épée » grossit avec ma Forge (CombatScreen.Heroes.cs)
+            Texture2D art = CardArt(ShadowArtId(ForgeArtId(artId), meta)); // l'image de « L'Épée » grossit avec ma Forge (CombatScreen.Heroes.cs) ; en Ombre, les cartes du Hibou ont la leur (CombatScreen.OwlShadow.cs)
+            if (art != null && art.name.EndsWith("_ombre")) DebugShadowArt = art.name;
             if (art != null)
             {
                 // Le héros de la classe en action, sur le panneau d'image du cadre (30, 80, 324 × 224 sur la face 384 × 600).
@@ -1578,15 +1584,21 @@ namespace Deck.UI
             t = Resources.Load<Texture2D>("CardArt/" + id);
             if (t == null)
             {
-                string b = id;
-                int cut = 0;
-                while (cut < b.Length && (char.IsLetterOrDigit(b[cut]) || b[cut] == '_')) cut++;
-                b = b.Substring(0, cut);
-                foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+                string b = BaseArtId(id);
                 if (b.Length > 0 && b != id) t = Resources.Load<Texture2D>("CardArt/" + b);
             }
             CardArtCache[id] = t;
             return t;
+        }
+
+        /// <summary>L'identifiant sans sa marque d'amélioration (« eclipse+ », « eclipse_plus » : « eclipse »).</summary>
+        private static string BaseArtId(string id)
+        {
+            int cut = 0;
+            while (cut < id.Length && (char.IsLetterOrDigit(id[cut]) || id[cut] == '_')) cut++;
+            string b = id.Substring(0, cut);
+            foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+            return b;
         }
 
         private static float HandW(int n) => n <= 7 ? HandCardW : Mathf.Min(HandCardW, (1560f - 6f * 7f) / 8f);
@@ -1904,7 +1916,7 @@ namespace Deck.UI
             c.t0 = Now;
             _myPlayAt = Now;
             c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
-            c.flyTo = FlyTarget(target);
+            c.flyTo = FlyTarget(target >= 0 ? target : ShadowTarget(c));
             c.parked = false;
             _pendingPlay.Add(c.data.instanceId);
             if (!_leaving.Contains(c)) _leaving.Add(c); // elle s'envole au clic, sans attendre la réponse de l'hôte (en ligne : un aller-retour)
@@ -2751,7 +2763,7 @@ namespace Deck.UI
             TickTurnBanner();
             TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
-            if (!_colOnly) Juice.ChainsHidden = _popupOpen || _colOpen; // l'écran de la Collection seule (menu) ne touche pas au combat
+            if (!_colOnly) Juice.HideUnderWindow(_popupOpen || _colOpen); // l'écran de la Collection seule (menu) ne touche pas au combat
             TickFioles();
         }
 
@@ -2920,7 +2932,8 @@ namespace Deck.UI
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
             bool aimTarget = (_aimCard != null || _aimPower >= 0 || _fioleAim >= 0) && AimTargets().Contains(uw.id);
-            bool showGlow = uw.mine || aimTarget || uw.halo > 0.01f;
+            bool falls = !aimTarget && uw.monster && !uw.dead && ShadowFocus() == uw.id; // la carte que je tiens tombera sur l'ange désigné (CombatScreen.OwlShadow.cs)
+            bool showGlow = uw.mine || aimTarget || falls || uw.halo > 0.01f;
             if (uw.glow.gameObject.activeSelf != showGlow) uw.glow.gameObject.SetActive(showGlow);
             if (showGlow)
             {
@@ -2928,7 +2941,8 @@ namespace Deck.UI
                 float pulse = aimTarget ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(st * 4f)) : 1f;
                 if (aimTarget && _aimHover == uw.id) pulse = 1f;
                 g.color = aimTarget && !uw.mine ? new Color(1f, 0.82f, 0.62f, pulse * 0.85f) : new Color(1, 1, 1, pulse);
-                if (!uw.mine && !aimTarget) g.color = new Color(1f, 0.9f, 0.6f, uw.halo);
+                if (falls) g.color = new Color(0.72f, 0.5f, 1f, 0.6f + 0.35f * Mathf.Abs(Mathf.Sin(st * 4f)));
+                else if (!uw.mine && !aimTarget) g.color = new Color(1f, 0.9f, 0.6f, uw.halo);
                 else if (uw.halo > 0.01f) g.color = Color.Lerp(g.color, new Color(1f, 0.9f, 0.6f, 1f), uw.halo * 0.6f);
                 float sc = aimTarget && _aimHover == uw.id ? 1.06f : 1f;
                 uw.glow.localScale = new Vector3(sc, sc, 1);
@@ -3252,7 +3266,7 @@ namespace Deck.UI
         private void ShowPowersPopup()
         {
             if (_v == null || !_v.isTraitor) return;
-            // La feuille noire du possédé (CombatScreen.Shadow.cs), comme l'onglet sombre : encre de nuit, écriture crème, boutons rouges.
+            // La feuille noire du possédé (CombatScreen.OwlShadow.cs), comme l'onglet sombre : encre de nuit, écriture crème, boutons rouges.
             bool eyes = Flow != null && Flow.eyesOn;
             string sub = !_v.canUsePower ? "Indisponible ce tour." : eyes ? "Chacun s'ouvre une fois par étage. Choisis-en un, puis vise."
                 : _v.traitorCharges + (_v.traitorCharges > 1 ? " charges. " : " charge. ") + "Choisis un pouvoir, puis vise.";

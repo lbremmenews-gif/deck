@@ -60,6 +60,7 @@ namespace Deck.Rules.Arcana
             HostStatuses(h, l);
             DuelStatuses(h, l);
             if (h.EvilEyeRound == Round && !Over) Put(l, "mauvais_oeil", "L'Œil qui frappe", B.EvilEyePercent, true, "Ce tour-ci, " + (B.EvilEyePercent == 100 ? "les coups qu'il reçoit font double dégâts" : "les coups qu'il reçoit font " + B.EvilEyePercent + " % de dégâts en plus") + ". Quelqu'un, à la table, l'a voulu.");
+            if (h.Cell) Put(l, "enferme", "En prison", 0, true, PrisonHelp);
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
             if (h.Belly > 0) Put(l, "ventre", "Ventre", h.Belly, false, "Bouchées avalées depuis le début de la partie (" + B.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.");
             if (h.DejaVu > 0) Put(l, "deja_vu", "Déjà-vu", h.DejaVu, false, "Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore " + h.DejaVu + " combat" + (h.DejaVu > 1 ? "s" : "") + ", celui-ci compris.");
@@ -90,7 +91,7 @@ namespace Deck.Rules.Arcana
             if (h.HeldBy >= 0 && h.HeldBy != h.Id && Hero(h.HeldBy) != null) Put(l, "main_tenue", "Main tenue", 0, false, "Ce tour, le coup qui le ferait tomber va à " + Hero(h.HeldBy).Name + ".");
             if (h.BurnOnHit > 0) Put(l, "brulure_coups", "Coups brûlants", h.BurnOnHit, false, "Ce tour, chacune de ses attaques pose " + h.BurnOnHit + " Brûlure" + (h.BurnOnHit > 1 ? "s" : "") + ".");
             if (h.EchoNext > 0) Put(l, "bis", "Bis", h.EchoNext, false, h.EchoNext > 1 ? "Ses " + h.EchoNext + " prochaines cartes sont jouées deux fois." : "Sa prochaine carte est jouée deux fois.");
-            if (h.Shadow) Put(l, "ombre", "En Ombre", 0, false, "L'Armure et les soins de ses cartes deviennent des dégâts, jusqu'à ce qu'il revienne en Lumière.");
+            if (h.Shadow) Put(l, "ombre", "En Ombre", 0, false, "Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.");
             if (h.EnergyNext > 0) Put(l, "energie", "Élan", h.EnergyNext, false, "Il aura " + h.EnergyNext + " énergie de plus au prochain tour.");
             if (h.DrawNext > 0) Put(l, "pioche", "Main pleine", h.DrawNext, false, "Il piochera " + h.DrawNext + " carte" + (h.DrawNext > 1 ? "s" : "") + " de plus au prochain tour.");
             if (h.KeptArmor > 0) Put(l, "armure_gardee", "Armure gardée", h.KeptArmor, false, h.KeptArmor + " Armure gardée du tour d'avant (" + h.KeptArmorBy + ").");

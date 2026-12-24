@@ -153,7 +153,7 @@ namespace Deck.UI
                 TextMeshProUGUI note = Txt(_phase, cap, 21, can ? UiKit.Ink : CountGrey, false, d == 3 ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
                 note.fontStyle = FontStyles.Italic;
                 note.textWrappingMode = TextWrappingModes.NoWrap;
-                float nw = vertical ? 165f : 230f, wide = cap.Length > 0 ? Mathf.Min(nw, note.GetPreferredValues(cap).x) : 0f;
+                float nw = vertical ? 165f : 230f, wide = cap.Length > 0 ? Mathf.Min(nw, note.Measure(cap).x) : 0f;
                 note.enableAutoSizing = true; note.fontSizeMin = 14; note.fontSizeMax = 21;
                 float step = tileOn ? mini * 0.5f + 12f : -mini * 0.5f; // sans case dessinée, le mot prend sa place
                 if (d == 3) PlaceTL(note.rectTransform, tx - step - nw, ty - 15f, nw, 30f);

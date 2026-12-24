@@ -48,7 +48,7 @@ namespace Deck.UI
                 // les lots écrits sur des graines précises retrouvent leurs cartes. Le lot RV vérifie les vrais réglages de son côté.
                 ArcanaAuthority.OldFloors = true;
                 Deck.Rules.Flow.ArcanaGame.LongueVueOdds = 4; Deck.Rules.Flow.ArcanaGame.TollOdds = 3; Deck.Rules.Flow.ArcanaGame.TollPerFloor = 0;
-                Deck.Rules.Flow.ArcanaGame.ComplotPercent = 0;
+                Deck.Rules.Flow.ArcanaGame.ComplotPercent = 0; Deck.Rules.Flow.ArcanaGame.PrisonOdds = 0;   // la prison : seulement au lot PRI
                 if (c.Authority != null && c.Authority.Game != null) c.Authority.Game.Cat.Balance.FoeDamagePercent = 100; // la partie déjà ouverte par la scène
             }
             Debug.Log("[CLIC] coups des anges : " + (ArcanaAuthority.SoftBlows ? "ceux d'avant le 19 décembre (100 %)" : "ceux du vrai jeu"));
@@ -192,6 +192,7 @@ namespace Deck.UI
                 if (lots.Contains("J")) yield return LotManchot(me);
                 if (lots.Contains("FO")) yield return LotFoire(me);
                 if (lots.Contains("DI")) yield return LotDiable(me);
+                if (lots.Contains("MJ")) yield return LotMiniJeux(me);
                 if (lots.Contains("L")) yield return LotLieux(me);
                 if (lots.Contains("R")) yield return LotComplots(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
@@ -199,6 +200,7 @@ namespace Deck.UI
                 if (lots.Contains("Q")) yield return LotFamiliers(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("Y")) { _parkPointer = true; yield return LotLieuxCarte(me); _parkPointer = false; }
+                if (lots.Contains("PRI")) { _parkPointer = true; yield return LotPrison(me); _parkPointer = false; }
                 if (lots.Contains("W")) yield return LotVictoire(me);
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
@@ -268,10 +270,11 @@ namespace Deck.UI
             yield return Move(new Vector2(1100f, 140f));
             yield return Shot("../interface-v2/unity_carte_traces.png");
             MusicHeard("la carte de l'étage");
+            robots = View(other).flow.map.strokes.Count(s => s.player != me);   // un robot peut tracer entre-temps : on recompte juste avant d'effacer
             yield return Click(new Vector2(1300f, 900f), true);
             yield return new WaitForSecondsRealtime(0.3f);
             Check(!View(other).flow.map.strokes.Any(s => s.player == me), "clic droit : mes traits sont effacés");
-            Check(View(other).flow.map.strokes.Count(s => s.player != me) == robots, "clic droit : les traits des autres restent");
+            Check(View(other).flow.map.strokes.Count(s => s.player != me) >= robots, "clic droit : les traits des autres restent");
             Deck.Rules.Flow.NodeV target = View(me).flow.map.nodes.FirstOrDefault(n => n.state == 3);
             if (target != null)
             {
@@ -1732,6 +1735,148 @@ namespace Deck.UI
             Settle();
         }
 
+        private static readonly string[] MiniSons = { "mini_entree", "mini_cri", "mini_lettre", "mini_souffle", "mini_pierre", "mini_cri_pierre", "mini_neige", "mini_rideau", "mini_gratte", "mini_flash",
+            "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas" };
+
+        /// <summary>
+        /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash), la fin et son compte rendu.
+        /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
+        /// </summary>
+        private IEnumerator LotMiniJeux(int me)
+        {
+            bool grand = Deck.Authority.ArcanaAuthority.GrandMapMode, live = LocalGameController.LiveRealTime; Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            _c.NewGame(43);
+            bool bots = _c.botsForOtherSeats; _c.botsForOtherSeats = true;
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game;
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.MapInfo && v.phase != "Combat", 2000);
+            LocalGameController.LiveRealTime = true;
+            var art = new List<string> { "mini_bulle", "mini_ouija_goutte", "mini_ouija_planche", "mini_ouija_bougie_0", "mini_ouija_bougie_1", "mini_statue_main", "mini_statue_oeil", "mini_garde_lignes", "mini_garde_porte", "mini_garde_bouton_0", "mini_garde_bouton_1", "manchot_fiole", "enveloppe_pieces_25" };
+            for (int i = 0; i < 3; i++) art.AddRange(new[] { "mini_flamme_" + i, "mini_statue_" + i, "mini_garde_masque_" + i });
+            art.AddRange(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "mini_ouija_patte_" + h));
+            art.AddRange(new[] { "mini_cassette_bande", "mini_cassette_telephone", "mini_cassette_telephone_1", "mini_mandela_fauteuil", "mini_zone51_cactus", "mini_zone51_hangar", "mini_zone51_iris", "mini_zone51_jumelles_0", "mini_zone51_jumelles_1", "mini_zone51_lumiere", "mini_zone51_projecteur", "mini_zone51_projecteur_0" });
+            for (int i = 0; i < 8; i++) art.Add("mini_cassette_motif_" + i);
+            for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
+            foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
+            var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(MiniSons.Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
+            Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
+            foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
+            {
+                Screen.DebugDismissNotice(); game.ForceLive(id); _c.SelectSeat(me); Settle();
+                yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                var l0 = View(me).flow.live;
+                Check(Screen.DebugLiveId == id && l0.stage == 0 && !l0.ready, l0.title + " : la consigne est à l'écran (étape " + l0.stage + ")");
+                yield return Shot("../mini-jeux/unity_" + id + "_consigne.png");
+                yield return Click(Screen.DebugLiveReady); yield return new WaitForSecondsRealtime(0.6f);
+                Check(game.LiveNow != null, "PRÊT, et les robots aussi : le jeu part");
+                if (game.LiveNow == null) continue;
+                yield return Shot("../mini-jeux/unity_" + id + "_decompte.png", false);
+                while (game.LiveNow != null && game.LiveNow.T < 0.4f) yield return null;
+                int sent = Screen.DebugLiveSent, cries = Screen.DebugLiveBubbles;
+                if (id == "ouija")
+                {
+                    // je tire la goutte vers le A, puis je souffle une lettre
+                    Deck.Rules.Flow.LiveOuija.Spot(0, out float ax, out float ay);
+                    SendMouse(new Vector2(ax, ay), false, false); yield return new WaitForSecondsRealtime(0.8f);
+                    yield return Click(new Vector2(ax, ay)); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == "« A »"), "un clic sur le A : je le souffle à la table");
+                    yield return Shot("../mini-jeux/unity_ouija_souffle.png", false);
+                    yield return new WaitForSecondsRealtime(6f); yield return Shot("../mini-jeux/unity_ouija_jeu.png", false);
+                }
+                else if (id == "statue")
+                {
+                    yield return Shot("../mini-jeux/unity_statue_yeux_fermes.png", false);
+                    SendMouse(new Vector2(480f, 540f), true, false); yield return new WaitForSecondsRealtime(1.2f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.statue.open && Screen.DebugLiveView.statue.side == 0 && Screen.DebugLiveView.statue.dist > 0f, "clic tenu à gauche : mes yeux sont ouverts sur la statue de gauche");
+                    yield return Shot("../mini-jeux/unity_statue_gauche.png", false);
+                    SendMouse(new Vector2(480f, 540f), true, true); yield return Frames(4); SendMouse(new Vector2(480f, 540f), true, false); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == "JE FERME À GAUCHE !"), "clic droit les yeux ouverts : « Je ferme à gauche ! »");
+                    yield return new WaitForSecondsRealtime(6f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.statue.forced, "le clic toujours tenu : mes yeux se sont fermés tout seuls");
+                    yield return Shot("../mini-jeux/unity_statue_yeux_fatigues.png", false);
+                    SendMouse(new Vector2(1440f, 540f), false, false); yield return new WaitForSecondsRealtime(2.5f);
+                    SendMouse(new Vector2(1440f, 540f), true, false); yield return new WaitForSecondsRealtime(1.2f); yield return Shot("../mini-jeux/unity_statue_droite.png", false);
+                    SendMouse(new Vector2(1440f, 540f), false, false);
+                }
+                else if (id == "cassette")
+                {
+                    // la bande passe, puis le téléphone sonne ; à la première question, je montre la deuxième cassette
+                    for (float w = 0f; w < 6f && Screen.DebugLiveView != null && (Screen.DebugLiveView.cassette.shot < 1 || Screen.DebugLiveView.cassette.snow); w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.6f); yield return Shot("../mini-jeux/unity_cassette_bande.png", false);
+                    for (float w = 0f; w < 20f && Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.phase < 1; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_cassette_sonne.png", false);
+                    for (float w = 0f; w < 6f && Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.phase < 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return Click(new Vector2(837f, 884f)); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.cassette.votes.Count && Screen.DebugLiveView.cassette.votes[me] == 1, "un clic sur la deuxième cassette : toute la table voit ma réponse");
+                    yield return Shot("../mini-jeux/unity_cassette_question.png", false);
+                    for (float w = 0f; w < 9f && Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.phase == 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.cassette.marks.Length == 1 && Screen.DebugLiveView.cassette.answer >= 0, "la vraie image revient, et une lampe du poste s'allume ou s'éteint");
+                    yield return new WaitForSecondsRealtime(0.7f); yield return Shot("../mini-jeux/unity_cassette_reponse.png", false);
+                }
+                else if (id == "mandela")
+                {
+                    yield return Shot("../mini-jeux/unity_mandela_salon.png", false);
+                    for (float w = 0f; w < 9f && Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.phase < 1; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../mini-jeux/unity_mandela_noir.png", false);
+                    for (float w = 0f; w < 4f && Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.phase < 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.4f); yield return Click(new Vector2(754f, 423f)); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.mandela.picks.Count && Screen.DebugLiveView.mandela.picks[me] == 3, "un clic sur le chat : mon portrait se pose à côté");
+                    yield return Shot("../mini-jeux/unity_mandela_cherche.png", false);
+                    for (float w = 0f; w < 11f && Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.phase == 2; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.mandela.changed >= 0, "la réponse dit quel objet a changé");
+                    yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../mini-jeux/unity_mandela_reponse.png", false);
+                }
+                else if (id == "zone51")
+                {
+                    // le clic tenu : je cours ; je le lâche : le cactus ; clic droit : « Stop ! ». Ensuite je joue bien, pour voir la lumière, les jumelles et le hangar
+                    var lane = new Vector2(960f, 760f); SendMouse(lane, true, false); yield return new WaitForSecondsRealtime(1.2f);
+                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.zone.at.Count && Screen.DebugLiveView.zone.at[me] > 3f, "clic tenu : je cours vers le hangar");
+                    yield return Shot("../mini-jeux/unity_zone51_course.png", false);
+                    SendMouse(lane, false, false); yield return new WaitForSecondsRealtime(0.5f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.zone.state[me] == 0, "clic lâché : je suis derrière mon cactus");
+                    yield return Click(lane, true); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me), "clic droit : je crie, et ma bulle est à l'écran");
+                    bool lightSeen = false, glassSeen = false, homeSeen = false;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 44f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && !homeSeen;)
+                    {
+                        var z = Screen.DebugLiveView.zone; SendMouse(lane, !z.light && !z.warn, false);
+                        if (z.light && z.lamp > 0.3f && !lightSeen) { lightSeen = true; yield return Shot("../mini-jeux/unity_zone51_lumiere.png", false); }
+                        if (z.watcher == me && z.warn && !glassSeen) { glassSeen = true; yield return Shot("../mini-jeux/unity_zone51_jumelles.png", false); }
+                        if (z.state[me] == 3) { homeSeen = true; SendMouse(lane, false, false); yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../mini-jeux/unity_zone51_hangar.png", false); }
+                        yield return null;
+                    }
+                    SendMouse(lane, false, false);
+                    Check(lightSeen && homeSeen, "le projecteur s'est allumé et je suis au hangar (jumelles eues : " + glassSeen + ")");
+                }
+                else
+                {
+                    yield return Shot("../mini-jeux/unity_garde_jeu.png", false);
+                    yield return Click(new Vector2(230f, 500f)); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.garde.left, "un clic sur la porte gauche la ferme");
+                    yield return Shot("../mini-jeux/unity_garde_porte.png", false);
+                    yield return Click(new Vector2(230f, 920f)); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugLiveView != null && !Screen.DebugLiveView.garde.left, "un clic sur son bouton la rouvre");
+                    yield return Click(new Vector2(960f, 400f)); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.garde.flash > 0f, "un clic sur la télévision : mon flash part");
+                    yield return Click(new Vector2(945f, 706f)); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me), "ELLE EST LÀ ! : ma bulle est à l'écran");
+                    for (float w = 0f; w < 25f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && Screen.DebugLiveView.garde.seen.Count == 0; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                    yield return Shot("../mini-jeux/unity_garde_mascotte.png", false);
+                }
+                Check(Screen.DebugLiveSent > sent + 10 && Screen.DebugLiveBubbles > cries, "ma main part vers l'hôte (" + (Screen.DebugLiveSent - sent) + " fois) et les bulles s'affichent (" + (Screen.DebugLiveBubbles - cries) + ")");
+                for (float w = 0f; w < 70f && game.LiveNow != null && !game.LiveNow.Over; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_" + id + "_derniere_image.png", false);
+                yield return new WaitForSecondsRealtime(1.0f); yield return Shot("../mini-jeux/unity_" + id + "_fin.png", false);
+                for (float w = 0f; w < 8f && game.LiveNow != null; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                Check(game.Phase != Deck.Rules.Flow.FlowPhase.Live && game.LivePlayed.Count > 0 && game.LivePlayed.Last().Key == id, "le mini-jeu est fini et la partie continue (phase " + game.Phase + ")");
+                Settle(); yield return new WaitForSecondsRealtime(1.6f); yield return Shot("../mini-jeux/unity_" + id + "_resultat.png", false);
+            }
+            LocalGameController.LiveRealTime = live; _c.botsForOtherSeats = bots; Deck.Authority.ArcanaAuthority.GrandMapMode = grand;
+        }
+
         /// <summary>
         /// Lot FO, la Fête foraine du Diable (demandes de Loïc du 19 décembre, puis le 20 : vingt stands, 4 tirés au sort à chaque fête ; mini-jeux à la première personne, « quand on est le chien, on voit
         /// les pattes du chien ») : l'allée, la fiche d'un stand, les cinq jeux lancés au clic (une capture de chacun, vue par le héros du siège),
@@ -3079,6 +3224,124 @@ namespace Deck.UI
             Check(seen.Any(x => x.StartsWith("info:")), "lot Y : la partie croise au moins un compte rendu");
             Check(clicked, "lot Y : un vrai clic dans un lieu");
             Deck.Authority.ArcanaAuthority.GrandMapMode = false; _c.fullGame = full;
+        }
+
+        /// <summary>
+        /// Lot PRI, la prison de Guantanamen (Loïc, 24 décembre ; règle : Rules/Flow/ArcanaGame.Prison.cs), en trois parties : le vote dans son lieu
+        /// (un vrai clic sur un boulet), l'entrée en prison en vignettes, les cartes améliorées, la clé et « en prison » sur la carte, l'endroit de
+        /// la clé ; un combat vu du prisonnier, puis d'un allié ; le refus. Captures : ArtDirection/prison/.
+        /// Sur demande seulement (-deck-click-lots PRI).
+        /// </summary>
+        private IEnumerator LotPrison(int me)
+        {
+            const string dir = "../prison/", Name = Deck.Rules.Flow.ArcanaGame.PrisonName;
+            const int PlacePh = (int)Deck.Rules.Flow.FlowPhase.Place, InfoPh = (int)Deck.Rules.Flow.FlowPhase.MapInfo, MovePh = (int)Deck.Rules.Flow.FlowPhase.GrandMap;
+            var away = new Vector2(1400f, 1060f);   // la souris loin des réponses : aucun survol sur les captures
+            bool grand0 = ArcanaAuthority.GrandMapMode, bots0 = _c.botsForOtherSeats, timer0 = ArcanaAuthority.BallTimer, sab0 = Deck.Rules.Flow.ArcanaGame.BotsSabotage;
+            int odds0 = Deck.Rules.Flow.ArcanaGame.PrisonOdds, dist0 = Deck.Rules.Flow.ArcanaGame.BotsCleDist;
+            System.Action restore = () =>
+            {
+                ArcanaAuthority.GrandMapMode = grand0; _c.botsForOtherSeats = bots0; ArcanaAuthority.BallTimer = timer0; Deck.Rules.Flow.ArcanaGame.BotsSabotage = sab0;
+                Deck.Rules.Flow.ArcanaGame.PrisonOdds = odds0; Deck.Rules.Flow.ArcanaGame.BotsCleDist = dist0; CombatScreen.UpgradesForce = false; _c.SelectSeat(me);
+            };
+            // le premier mystère est la prison, et les robots laissent la clé où elle est
+            ArcanaAuthority.GrandMapMode = true; ArcanaAuthority.BallTimer = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = false;
+            Deck.Rules.Flow.ArcanaGame.PrisonOdds = 1; Deck.Rules.Flow.ArcanaGame.BotsCleDist = -1; _c.botsForOtherSeats = false;
+
+            var missing = new[] { "case_cle", "prison_barreaux" }.Where(n => Resources.Load<Sprite>("Ui/" + n) == null)
+                .Concat(Deck.Rules.Arcana.ArcanaContent.PrisonDeck.Distinct().Where(n => Resources.Load<Texture2D>("CardArt/" + n) == null)).ToList();
+            Check(missing.Count == 0, "lot PRI : la case de la clé, la grille et les trois cartes de la cellule se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
+
+            System.Func<int, bool> reach = first =>
+            {
+                for (int seed = first; seed < first + 30; seed++)
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    if (_c.AdvanceUntil(me, v => v.over || (v.hasFlow && v.flow.phase == PlacePh && v.flow.grid.placeId == Deck.Rules.Flow.ArcanaGame.PrisonPlace), 6000) && !View(me).over) return true;
+                }
+                return false;
+            };
+            System.Action<int, bool> vote = (answer, all) =>
+            {
+                foreach (int p in _c.Authority.Players)
+                    if (all || p != me) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.PlaceVote, answer));
+            };
+
+            // 1. le vote, l'entrée en prison, la carte, la clé
+            bool at = reach(31);
+            Check(at, "lot PRI : un mystère ouvre « " + Name + " »");
+            if (!at) { restore(); yield break; }
+            var game = _c.Authority.Game;
+            int cell = _c.Authority.Players.First(p => p != me && p != game.Run.Possessed);
+            _c.SelectSeat(me); yield return BeauCalm(1.2f);
+            var slots = Enumerable.Range(0, 10).Where(k => Screen.DebugTargetStage("event:" + k).x > 0f).ToList();
+            Check(Screen.DebugMapSceneId == "lieu_prison" && slots.Count == _c.Authority.Players.Count + 1, "lot PRI : le vote se fait dans son lieu, un boulet par joueur et la clé pour refuser (« " + Screen.DebugMapSceneId + " », " + slots.Count + " choses à cliquer)");
+            yield return Move(away); yield return Shot(dir + "unity_prison_vote.png");
+            yield return Click(Screen.DebugTargetStage("event:" + cell)); yield return new WaitForSecondsRealtime(0.6f);
+            Check(View(me).flow.grid.votes[me] == cell, "lot PRI : un clic sur un boulet vote (" + View(me).flow.grid.votes[me] + ")");
+            yield return Move(away); yield return Shot(dir + "unity_prison_choisi.png");
+            vote(cell, false);
+            _c.SelectSeat(me); yield return new WaitForSecondsRealtime(1.6f);
+            Check(game.Prisoner == cell && Screen.DebugTiles == 8 && Screen.DebugTileText >= 16f, "lot PRI : l'entrée en prison en 8 vignettes (" + Screen.DebugTiles + ", écriture " + Screen.DebugTileText.ToString("0") + ")");
+            yield return Move(away); yield return Shot(dir + "unity_prison_entree.png");
+            CombatScreen.UpgradesForce = true;
+            for (float w = 0f; Screen.DebugUpgradeTitle == "" && w < 5f; w += 0.2f) { if (Screen.DebugNoticeOpen) Screen.DebugReadNotice(); yield return new WaitForSecondsRealtime(0.2f); }
+            yield return new WaitForSecondsRealtime(3.6f);   // les six cartes se retournent l'une après l'autre
+            Check(Screen.DebugUpgradeTitle == Name && Screen.DebugChanges == 6, "lot PRI : puis les 6 cartes améliorées (« " + Screen.DebugUpgradeTitle + " », " + Screen.DebugChanges + ")");
+            yield return Shot(dir + "unity_prison_ameliorations.png");
+            CombatScreen.UpgradesForce = false;
+            bool walk = _c.AdvanceUntil(me, v => v.over || (v.hasFlow && v.flow.phase == MovePh), 1500) && !View(me).over && game.Prisoner == cell;
+            _c.SelectSeat(me); yield return BeauCalm(1.2f);
+            var g = View(me).flow;
+            Check(walk && g.grid.cases.Count(c => c.kind == (int)Deck.Rules.Flow.CaseKind.Cle) == 1 && g.seats.Count(s => s.prison) == 1, "lot PRI : la clé est sur la carte de tous et le prisonnier porte « en prison »");
+            yield return Move(away); yield return Shot(dir + "unity_prison_carte.png");
+            // la table est posée à côté de la clé, puis tout le monde vote d'y entrer
+            var cle = game.Grid.Cle;
+            int into = cle == null ? -1 : Enumerable.Range(0, 4).FirstOrDefault(d => { var n = game.Grid.At(cle.X - Deck.Rules.Flow.GrandMap.Dx[d], cle.Y - Deck.Rules.Flow.GrandMap.Dy[d]); return n != null && n != game.Grid.Door; });
+            if (walk && cle != null)
+            {
+                var from = game.Grid.At(cle.X - Deck.Rules.Flow.GrandMap.Dx[into], cle.Y - Deck.Rules.Flow.GrandMap.Dy[into]);
+                from.Done = true; from.Seen = true; game.Grid.Pos = from;
+                foreach (int p in _c.Authority.Players) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapMove, into));
+                _c.SelectSeat(me); yield return BeauCalm(2.2f);
+                Check(game.Prisoner < 0 && View(me).flow.phase == InfoPh && Screen.DebugMapSceneId == "lieu_cle", "lot PRI : la clé libère le prisonnier, dans son lieu (« " + Screen.DebugMapSceneId + " », prisonnier " + game.Prisoner + ")");
+                yield return Move(away); yield return Shot(dir + "unity_prison_cle.png");
+            }
+
+            // 2. un combat, vu de la cellule puis d'un allié
+            bool fight = false;
+            for (int first = 131; first < 431 && !fight; first += 100)
+            {
+                if (!reach(first)) continue;
+                game = _c.Authority.Game;
+                cell = _c.Authority.Players.First(p => p != me && p != game.Run.Possessed);
+                vote(cell, true);
+                fight = _c.AdvanceUntil(cell, v => v.over || game.Prisoner < 0 || (v.phase == "Combat" && v.hand.Count > 0 && !v.endedTurn), 6000) && !View(cell).over && game.Prisoner == cell;
+            }
+            Check(fight, "lot PRI : un combat commence avec un joueur en prison");
+            if (fight)
+            {
+                _c.SelectSeat(cell); yield return BeauCalm(2.6f);
+                var mine = View(cell); int unit = mine.flow.combat.myHero;
+                Check(mine.hand.All(c => Deck.Rules.Arcana.ArcanaContent.PrisonDeck.Contains(c.cardId)) && mine.hand.Any(c => c.playable) && Screen.DebugCellHero == unit,
+                    "lot PRI : le prisonnier a les cartes de la prison en main, derrière sa grille (" + string.Join(", ", mine.hand.Select(c => c.cardId)) + ")");
+                yield return Move(away); yield return Shot(dir + "unity_prison_combat_cellule.png");
+                _c.SelectSeat(me); yield return BeauCalm(1.6f);
+                Check(Screen.DebugCellHero == unit && View(me).hand.All(c => !c.validTargets.Contains(unit)), "lot PRI : un allié voit la grille et aucune de ses cartes ne peut viser le prisonnier");
+                yield return Move(away); yield return Shot(dir + "unity_prison_combat_allie.png");
+            }
+
+            // 3. la table refuse
+            if (reach(531))
+            {
+                vote(_c.Authority.Players.Count, true);
+                _c.SelectSeat(me); yield return BeauCalm(1.6f);
+                Check(_c.Authority.Game.Prisoner < 0 && View(me).flow.phase == InfoPh && Screen.DebugMapSceneId == "lieu_prison", "lot PRI : la table refuse, la cellule reste vide (« " + Screen.DebugMapSceneId + " »)");
+                yield return Move(away); yield return Shot(dir + "unity_prison_refus.png");
+            }
+            else Check(false, "lot PRI : une troisième prison, pour le refus");
+            restore();
         }
 
         private IEnumerator LotGrandeCarte(int me)
@@ -5730,9 +5993,13 @@ namespace Deck.UI
                             // entoure la carte du Hibou tant qu'il est en Ombre
                             Check(!string.IsNullOrEmpty(sc.shadowFull) && Screen.DebugShadowFaces > 0 && sc.shadowFull.Contains("dégâts à"),
                                 "une carte du Hibou en Ombre : son texte est réécrit à sa place (« " + sc.text + " » devient « " + sc.shadowFull + " »)");
-                            // Loïc, 22 décembre : une carte qui fait des dégâts « à un ange » en Ombre laisse choisir l'ange, plus un héros
-                            Check(pv.flow.combat.hand.Where(c => (c.shadowText ?? "").Contains("à un ange")).All(c => c.aim == 1),
-                                "en Ombre, chaque carte qui frappe « un ange » demande de viser un ange");
+                            // Loïc, 24 décembre : en Ombre, ses coups tombent au hasard, mais l'ange est désigné d'avance et marqué à l'écran
+                            var named = pv.flow.combat.hand.Where(c => (c.shadowFull ?? "").Contains("ange désigné")).ToList();
+                            int struck = pv.flow.combat.foes.Where(x => x.alive && x.shadowBy >= 0).Select(x => x.id).DefaultIfEmpty(-1).First();
+                            Check(named.All(c => c.fallsOn == struck && c.aim != 1), "en Ombre, chaque carte qui frappe « l'ange désigné » tombe sur lui sans qu'on vise (" + named.Count + " carte(s), ange " + struck + ")");
+                            Check(struck >= 0 && Screen.DebugDesignated == struck, "l'ange désigné porte le sceau du Hibou à l'écran (ange " + struck + ", sceau sur " + Screen.DebugDesignated + ")");
+                            // et l'illustration des cartes que l'Ombre change passe à sa version d'Ombre
+                            Check(Screen.DebugShadowArt.EndsWith("_ombre"), "une carte changée par l'Ombre prend son image d'Ombre (« " + Screen.DebugShadowArt + " »)");
                             bool inShadow = pv.flow.combat.heroes.Any(h => h.id == pv.flow.combat.myHero && h.shadow);
                             if (inShadow)
                             {
@@ -5748,6 +6015,15 @@ namespace Deck.UI
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot(LotODir + "unity_texte_ombre.png");
+                            // la carte survolée allume l'ange sur qui elle tombera
+                            int fi = pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0);
+                            if (fi >= 0)
+                            {
+                                Screen.DebugHover(fi);
+                                yield return new WaitForSecondsRealtime(0.8f);
+                                Check(Screen.ShadowFocus() == struck, "la carte survolée allume l'ange désigné (" + Screen.ShadowFocus() + ")");
+                                yield return Shot(LotODir + "unity_ange_designe.png");
+                            }
                             Screen.DebugHover(-1);
                             shadowShot = true;
                         }

@@ -27,6 +27,25 @@ UnifrakturCook (Bold)
   Copyright 2010 j. 'mach' wust, copyright 2009 Peter Wiegel
   SIL Open Font License 1.1 — OFL-UnifrakturCook.txt
 
+Alegreya (cyrillique, Medium et Bold) — sous les noms « Melchisedec Cyrillique » et « Melchisedec Cyrillique Gras »
+  Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+  SIL Open Font License 1.1 — OFL-Alegreya.txt
+  Modification : seulement les lettres cyrilliques, nom de famille changé.
+  Modified: Cyrillic letters only, family name changed.
+
+Ruslan Display (cyrillique) — sous le nom « Melchisedec Cyrillique Lettrine »
+  Copyright 2011 Oleg Snarsky, Denis Masharov, Vladimir Rabdu
+  SIL Open Font License 1.1 — OFL-RuslanDisplay.txt
+  Modification : seulement les lettres cyrilliques, nom de famille changé.
+  Modified: Cyrillic letters only, family name changed.
+
+LXGW WenKai (Bold) — sous le nom « Melchisedec Chinois »
+  Copyright 2021-2023 LXGW (https://github.com/lxgw/LxgwWenKai)
+  Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+  SIL Open Font License 1.1 — OFL-LXGWWenKai.txt
+  Modification : caractères courants seulement, nom de famille changé.
+  Modified: common characters only, family name changed.
+
 DejaVu Serif (Regular, Bold)
   Copyright 2003 Bitstream, Inc. (Bitstream Vera). DejaVu changes are in the public domain.
   Glyphs imported from Arev fonts: copyright 2006 Tavmjong Bah.

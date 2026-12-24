@@ -42,6 +42,24 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
+            new Release("beta-13", "13", "Bêta 13 · décembre", "hibou",
+                "Des parties plus courtes.", "Moins de combats, plus d'événements.",
+                new Section("LES HÉROS", "picto_main",
+                    "En Ombre, le Hibou frappe bien plus fort.",
+                    "Il frappe au hasard : l'ange visé est marqué.",
+                    "Ses cartes changent d'image en Ombre.").Pic("eclipse"),
+                new Section("LE POSSÉDÉ", "picto_oeil",
+                    "Le traître peut détourner la table.",
+                    "Il déplace la Porte une fois par étage.").Pic("oeil_piege"),
+                new Section("LE VOYAGE", "picto_boule",
+                    "L'étage 2 est encore plus petit.",
+                    "Le Péage est refait : un volontaire suffit.",
+                    "Des événements se jouent en mini-jeux.",
+                    "À l'essai : la prison de Guantanamen.").Pic("scene_lieu_peage"),
+                new Section("CONFORT", "picto_etoile",
+                    "« Comment jouer » se lit en images.",
+                    "Le Lexique de la Collection aussi.",
+                    "Le jeu se lit en sept langues.").Pic("cierge_noir")),
             new Release("beta-12", "12", "Bêta 12 · 24 décembre", "melchisedech",
                 "Melchisédech est bien plus fort.", "Plus de vie, plus d'énergie, plus de cartes.",
                 new Section("COMBAT", "picto_epee",
@@ -536,7 +554,7 @@ namespace Deck.UI
             float size = w < 300f ? 17f : 19f;
             n.Name = Txt(n.Label.rectTransform, s.Title, size, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
             n.Name.textWrappingMode = TextWrappingModes.NoWrap;
-            float tw = n.Name.GetPreferredValues(s.Title).x;
+            float tw = n.Name.Measure(s.Title).x;
             Local(n.Name.rectTransform, 18, -1, tw + 8f, 36);
             Image picto = Img(n.Label.rectTransform, s.Picto, "Picto"); Local(picto.rectTransform, -tw * 0.5f - 4f, -1, 30, 30);
             if (picto.sprite == null) picto.enabled = false; else picto.color = Color.white;
@@ -552,7 +570,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = Txt(n.Lines, l, fs, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
-                wide = Mathf.Max(wide, t.GetPreferredValues(l).x);
+                wide = Mathf.Max(wide, t.Measure(l).x);
                 texts.Add(t);
             }
             if (wide > textW - 4f) fs = Mathf.Floor(fs * (textW - 4f) / wide * 2f) * 0.5f;

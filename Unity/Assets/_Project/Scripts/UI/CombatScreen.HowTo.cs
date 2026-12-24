@@ -192,7 +192,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = Txt(page, l, fs, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
-                wide = Mathf.Max(wide, t.GetPreferredValues(l).x);
+                wide = Mathf.Max(wide, t.Measure(l).x);
                 texts.Add(t);
             }
             if (wide > textW) fs = Mathf.Floor(fs * textW / wide * 2f) * 0.5f;

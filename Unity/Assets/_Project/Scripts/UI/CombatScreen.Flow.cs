@@ -330,7 +330,7 @@ namespace Deck.UI
 
         private void FlowFoes(F.FlowView f)
         {
-            DebugGobbleMarks = 0; DebugGobbleAt = -1f; DebugGageMarks = 0; DebugGageAt = -1f;
+            DebugGobbleMarks = 0; DebugGobbleAt = -1f; DebugGageMarks = 0; DebugGageAt = -1f; DebugDesignated = -1;
             DebugIntentTips = 0; DebugIntentNoHelp = 0; DebugIntentSeen = 0; DebugIntentPictos.Clear();
             foreach (F.FoeV foe in f.combat.foes)
             {
@@ -379,7 +379,7 @@ namespace Deck.UI
                             t = Txt(row, label, solo ? 48 : 34, UiKit.Red, true, TextAlignmentOptions.Center);
                             t.outlineWidth = 0.22f; t.outlineColor = UiKit.Cream;
                             t.textWrappingMode = TextWrappingModes.NoWrap;
-                            tw = t.GetPreferredValues(label).x + 6f;
+                            tw = t.Measure(label).x + 6f;
                         }
                         pictos.Add(p); texts.Add(t); widths.Add(tw);
                         total += ps + (t != null ? gapIn + tw : 0f) + (i > 0 ? gapOut : 0f);
@@ -457,13 +457,13 @@ namespace Deck.UI
                         {
                             rl.fontSize = fs;
                             bool fits = true;
-                            foreach (string part in System.Text.RegularExpressions.Regex.Replace(line, "<[^>]+>", "").Split('\n'))
+                            foreach (string part in System.Text.RegularExpressions.Regex.Replace(Deck.Rules.Loc.T(line), "<[^>]+>", "").Split('\n'))
                                 foreach (string word in part.Split(' '))
                                     if (word.Length > 0 && rl.GetPreferredValues(word, 0f, 0f).x * 1.1f > boxW) fits = false; // le nom est en gras : un dixième de marge
                             if (fits) break;
                         }
                     }
-                    ruleH = Mathf.Max(ruleLines * 21f + 3f, rl.GetPreferredValues(line, boxW, 0f).y + 3f);
+                    ruleH = Mathf.Max(ruleLines * 21f + 3f, rl.Measure(line, boxW, 0f).y + 3f);
                     float ruleBox = Mathf.Max(44f, ruleH);
                     // le haut du texte sous la barre (28 de haut, du bord h/2 + 16 au bord h/2 + 44)
                     Local(rl.rectTransform, 0, foeBarY + 21f + ruleBox * 0.5f, boxW, ruleBox);
@@ -471,6 +471,7 @@ namespace Deck.UI
                 }
                 FoeStates(uw, foe, foeBarY + 21f + ruleH + (ruleH > 0f ? 3f : 2f));
                 HandPose(uw, foe);
+                DesignatedMark(uw, foe);
                 if (foe.playedBySomeone && f.combat.bossPlayer >= 0)
                     uw.nameT.text = Caps(foe.name) + "\n<size=12>TENU PAR " + Caps(SeatName(f.combat.bossPlayer)) + "</size>";
             }
@@ -533,7 +534,7 @@ namespace Deck.UI
                 TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false);
                 cap.fontStyle = FontStyles.Italic;
                 cap.raycastTarget = false;
-                float capW = Mathf.Min(760f, cap.GetPreferredValues(capText).x + 4f);
+                float capW = Mathf.Min(760f, cap.Measure(capText).x + 4f);
                 // calée à droite sur x 1690 : le bouton ONGLET SOMBRE commence à x 1710
                 Place(capBox, 1690f - (capW + 48f) * 0.5f, 112f, capW + 48f, 40f);
                 Local(cap.rectTransform, 0, 0, capW, 30);
@@ -615,7 +616,7 @@ namespace Deck.UI
                 TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false);
                 cap.fontStyle = FontStyles.Italic;
                 cap.raycastTarget = false;
-                float capW = Mathf.Min(760f, cap.GetPreferredValues(capText).x + 4f);
+                float capW = Mathf.Min(760f, cap.Measure(capText).x + 4f);
                 // Le révélé garde ses fioles, pendues sous la barre à droite (x 1424 à 1716, y 62 à 236) : la bandelette passait dessus
                 // et les cachait (19 décembre, après le retour de Loïc « on n'arrive pas à jouer certains items contre les joueurs
                 // révélés »). Elle s'arrête maintenant à gauche des crochets.
@@ -757,6 +758,9 @@ namespace Deck.UI
                 case F.FlowPhase.Fair:
                     sb.Append(FairSignature(f));
                     break;
+                case F.FlowPhase.Live:
+                    sb.Append(LiveSignature(f));
+                    break;
                 case F.FlowPhase.Vigil:
                     sb.Append(f.night).Append('|').Append(f.vigil.ready).Append(f.vigil.asks.Count).Append(f.vigil.myTricks.Count).Append(f.vigil.peseesLeft).Append(f.vigil.flairsLeft).Append('|').Append(f.fiches.Count);
                     break;
@@ -785,6 +789,7 @@ namespace Deck.UI
             var phase = (F.FlowPhase)f.phase;
             if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); DevilLeave(); SuiteLeave(); EnvelopeLeave(); TrimReset(); }
             if (phase != F.FlowPhase.Fair) FairLeave();
+            if (phase != F.FlowPhase.Live) LiveLeave();
             if (phase != F.FlowPhase.Event) { _silenceSeen.Clear(); DebugSilencePopup = false; }
             if (_arriveKey.Length > 0 && !_arriveKey.StartsWith(phase.ToString(), StringComparison.Ordinal)) _arriveKey = ""; // l'entrée en marchant d'un lieu (CombatScreen.Walk.cs) se rejoue à la prochaine visite
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
@@ -804,6 +809,7 @@ namespace Deck.UI
                 case F.FlowPhase.Council: DrawCouncilV2(v, f); return;
                 case F.FlowPhase.Bag: DrawBagV2(v, f); return;
                 case F.FlowPhase.Fair: DrawFair(v, f); return;
+                case F.FlowPhase.Live: DrawLive(v, f); return;
                 case F.FlowPhase.GrandMap:
                 case F.FlowPhase.Election:
                 case F.FlowPhase.Lantern:
