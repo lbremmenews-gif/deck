@@ -140,8 +140,14 @@
     });
   }
   const masked = (cv, m) => { const x = cv.getContext('2d'); x.save(); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); x.restore(); return cv; };
-  // un lavis : le ciel jusqu'à l'horizon, puis le sol qui descend jusqu'aux bandes de terre
-  function skyGround(x, hz, sky, ground) {
+  // un lavis : le ciel jusqu'à l'horizon, puis le sol qui descend jusqu'aux bandes de terre. Depuis le 24 décembre (bêta-testeurs : « un
+  // peu trop austère ») le sol a la vraie couleur du lieu, pas une teinte de papier : les cartes crème s'en détachent.
+  function plein(hex, more) {
+    const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), m = (v[0] + v[1] + v[2]) / 3;
+    return '#' + v.map(q => Math.round(clamp(m - 14 + (q - m) * more, 0, 255)).toString(16).padStart(2, '0')).join('');
+  }
+  function skyGround(x, hz, sky, ground, more) {
+    if (more) ground = ground.map(q => [q[0], plein(q[1], more)]);
     x.fillStyle = grad(x, 0, 0, 0, hz, sky); x.fillRect(0, 0, W, hz + 1);
     x.fillStyle = grad(x, 0, hz, 0, L.ground + 10, ground); x.fillRect(0, hz, W, L.ground + 10 - hz);
   }
@@ -307,7 +313,7 @@
     },
     wash(x, s, p) {
       const hz = this.hz;
-      skyGround(x, hz, [[0, p.sky[0]], [0.5, p.sky[1]], [0.84, p.sky[2]], [1, p.sky[3]]], [[0, p.ground[0]], [0.35, p.ground[1]], [1, p.ground[2]]]);
+      skyGround(x, hz, [[0, p.sky[0]], [0.5, p.sky[1]], [0.84, p.sky[2]], [1, p.sky[3]]], [[0, p.ground[0]], [0.35, p.ground[1]], [1, p.ground[2]]], 1.75);
       glow(x, 960, 30, 620, p.sun, 0.85);
       x.fillStyle = grad(x, 0, hz - 60, 0, hz + 30, [[0, rgba(p.haze, 0)], [0.7, rgba(p.haze, 0.7)], [1, rgba(p.haze, 0)]]); x.fillRect(0, hz - 60, W, 90);
     },
@@ -403,11 +409,11 @@
     tone: '#f1efe6', verse: [1, 6], hz: 300,
     pal(s) {
       const P = {
-        a: { vault: ['#15265a', '#22407e', '#5577b6'], floor: ['#e3e7ee', '#dbe1ea', '#ccd5e2'], star: '#f4e7c4', haze: '#c9d4e6', grid: '#9fb7e2', lamp: '#fff6d8' },
-        b: { vault: ['#183062', '#2a4d8c', '#6187c2'], floor: ['#e2e9f0', '#d7e2ec', '#c6d4e3'], star: '#f4e7c4', haze: '#cbd8e8', grid: '#a7c0e6', lamp: '#fff6d8' },
-        c: { vault: ['#0f1a44', '#1c2f68', '#41609e'], floor: ['#e1e3ea', '#d6dae4', '#c6ccda'], star: '#f6ecd0', haze: '#c4cbe0', grid: '#8ea5d6', lamp: '#fff2c4' },
-        elite: { vault: ['#1d1640', '#3a2a66', '#6b5a9a'], floor: ['#e5e2ec', '#dbd6e6', '#cdc6dc'], star: '#f3e0b0', haze: '#cfc8e0', grid: '#a99cd6', lamp: '#ffe9c0' },
-        boss: { vault: ['#0b1230', '#18275a', '#384f8e'], floor: ['#e0e2ea', '#d3d8e3', '#c2c9d8'], star: '#f6ecd0', haze: '#c1c8dd', grid: '#7d93c8', lamp: '#fdf3d6' },
+        a: { vault: ['#15265a', '#22407e', '#5577b6'], floor: ['#b4c8e8', '#9db5de', '#829fd0'], star: '#f4e7c4', haze: '#c9d4e6', grid: '#9fb7e2', lamp: '#fff6d8' },
+        b: { vault: ['#183062', '#2a4d8c', '#6187c2'], floor: ['#b6d0ea', '#9ec0e0', '#82aad2'], star: '#f4e7c4', haze: '#cbd8e8', grid: '#a7c0e6', lamp: '#fff6d8' },
+        c: { vault: ['#0f1a44', '#1c2f68', '#41609e'], floor: ['#a9b8e0', '#90a2d2', '#7488c0'], star: '#f6ecd0', haze: '#c4cbe0', grid: '#8ea5d6', lamp: '#fff2c4' },
+        elite: { vault: ['#1d1640', '#3a2a66', '#6b5a9a'], floor: ['#c4b4e4', '#ab98d6', '#9180c2'], star: '#f3e0b0', haze: '#cfc8e0', grid: '#a99cd6', lamp: '#ffe9c0' },
+        boss: { vault: ['#0b1230', '#18275a', '#384f8e'], floor: ['#a2b0d8', '#8898c8', '#6c7eb4'], star: '#f6ecd0', haze: '#c1c8dd', grid: '#7d93c8', lamp: '#fdf3d6' },
       };
       return P[s] || P.a;
     },
@@ -506,7 +512,7 @@
     },
     wash(x, s, p) {
       const hz = this.hz;
-      skyGround(x, hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]]);
+      skyGround(x, hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]], 1.4);
       x.fillStyle = grad(x, 0, hz - 50, 0, hz + 24, [[0, rgba(p.haze, 0)], [0.75, rgba(p.haze, 0.75)], [1, rgba(p.haze, 0)]]); x.fillRect(0, hz - 50, W, 74);
       x.save(); x.globalAlpha = 0.12; for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? '#ffffff' : 'rgba(0,0,0,0)'; const y0 = hz + 8 + k * k * 9, y1 = hz + 8 + (k + 1) * (k + 1) * 9; x.fillRect(0, y0, W, y1 - y0); } x.restore();
     },
@@ -587,7 +593,7 @@
     },
     wash(x, s, p) {
       const hz = this.hz;
-      skyGround(x, hz, [[0, p.sky[0]], [0.58, p.sky[1]], [1, p.sky[2]]], [[0, p.sea[0]], [0.28, p.sea[1]], [1, p.sea[2]]]);
+      skyGround(x, hz, [[0, p.sky[0]], [0.58, p.sky[1]], [1, p.sky[2]]], [[0, p.sea[0]], [0.28, p.sea[1]], [1, p.sea[2]]], 2.2);
       glow(x, 966, hz - 8, 560, p.sun, 0.75);
       glow(x, 966, hz - 6, 200, '#ffd99a', 0.55);
       // la colonne de reflets du soleil, dans le pli
@@ -667,7 +673,7 @@
     tone: '#fbf4e2', verse: [21, 12], hz: 264,
     pal(s) {
       const P = {
-        a: { sky: ['#ead8a8', '#f4e8c6', '#fbf2dc'], wall: '#f2e2b0', wall2: '#e2c98a', pearl: '#fbf6ea', light: '#ffe7a0', ground: ['#f8eed0', '#f1e2b6', '#e9d498'], haze: '#f8eed2' },
+        a: { sky: ['#ead8a8', '#f4e8c6', '#fbf2dc'], wall: '#f2e2b0', wall2: '#e2c98a', pearl: '#fbf6ea', light: '#ffe7a0', ground: ['#f8e6c0', '#f3d6a4', '#ebc284'], haze: '#f8eed2' },
         b: { sky: ['#e2d6b4', '#efe6cc', '#f8f0dc'], wall: '#efe0b6', wall2: '#dcc690', pearl: '#faf6ec', light: '#ffeab0', ground: ['#f6eed4', '#eee1bc', '#e5d3a0'], haze: '#f4ecd4' },
         c: { sky: ['#e8d6b0', '#f2e6ca', '#faf2e0'], wall: '#f0dfb2', wall2: '#dfc58e', pearl: '#faf5ea', light: '#ffe4a8', ground: ['#f7edd2', '#efe0ba', '#e6d29e'], haze: '#f6ecd4' },
         elite: { sky: ['#d9c094', '#ead8b0', '#f6ead0'], wall: '#ead6a0', wall2: '#d4b878', pearl: '#f8f2e4', light: '#ffdc90', ground: ['#f4e8c8', '#ebd9ac', '#e0c88e'], haze: '#f1e4c4' },
@@ -677,7 +683,7 @@
     },
     wash(x, s, p) {
       const hz = this.hz;
-      skyGround(x, hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]]);
+      skyGround(x, hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]], 1.7);
       // la place est d'or pur, comme du verre : les portes s'y reflètent
       x.save(); x.globalAlpha = 0.35; for (let i = 0; i < 12; i++) { const gx2 = 640 + i * 109; x.fillStyle = grad(x, 0, hz, 0, hz + 120, [[0, rgba(p.light, 0.9)], [1, rgba(p.light, 0)]]); x.fillRect(gx2 - 18, hz, 36, 120); } x.restore();
     },
@@ -787,11 +793,11 @@
     tone: '#fbf8f1', verse: [14, 18], hz: 254,
     pal(s) {
       const P = {
-        a: { sky: ['#f1ede4', '#f6f3ec', '#faf8f3'], ground: ['#f8f6f0', '#f1eee6', '#e9e5da'], pencil: '#6a6470', glow: '#fffaf0', gold: '#e8c86a' },
-        b: { sky: ['#f6f4ee', '#f9f7f2', '#fbfaf6'], ground: ['#faf9f4', '#f4f2ec', '#eeebe3'], pencil: '#7a7480', glow: '#ffffff', gold: '#eed48a' },
-        c: { sky: ['#efebe2', '#f5f2ea', '#f9f7f1'], ground: ['#f7f5ee', '#f0ece3', '#e7e2d6'], pencil: '#625c68', glow: '#fffaf0', gold: '#e8c86a' },
-        elite: { sky: ['#e9e2d6', '#f2ece2', '#f8f4ec'], ground: ['#f5f1e8', '#ece6da', '#e2dbcc'], pencil: '#5a5460', glow: '#fff4e0', gold: '#e2bc5a' },
-        boss: { sky: ['#ecdcb8', '#f4ead0', '#faf5e8'], ground: ['#f8f4ea', '#f0e9da', '#e6dcc6'], pencil: '#5a5460', glow: '#fff3d0', gold: '#e0b44a' },
+        a: { sky: ['#cf5a3c', '#e58e58', '#f5c884'], ground: ['#f7dca6', '#efc286', '#e0a266'], pencil: '#6a6470', glow: '#fffaf0', gold: '#e8c86a' },
+        b: { sky: ['#e6b0a0', '#f2cfbc', '#f9e6d6'], ground: ['#f6e4da', '#eed0c4', '#e0b6aa'], pencil: '#7a7480', glow: '#ffffff', gold: '#eed48a' },
+        c: { sky: ['#8a4a6a', '#c07a80', '#ecb48e'], ground: ['#f3d3b8', '#e6b69c', '#d49a86'], pencil: '#625c68', glow: '#fffaf0', gold: '#e8c86a' },
+        elite: { sky: ['#a83a34', '#d06a48', '#eeae72'], ground: ['#f3cf9c', '#e6ae78', '#d38c58'], pencil: '#5a5460', glow: '#fff4e0', gold: '#e2bc5a' },
+        boss: { sky: ['#6e2434', '#b04a3c', '#e6a058'], ground: ['#f0c890', '#e0a468', '#c98048'], pencil: '#5a5460', glow: '#fff3d0', gold: '#e0b44a' },
       };
       return P[s] || P.a;
     },
@@ -903,7 +909,7 @@
   // La Main de Dieu : la page a été touchée. Deux empreintes immenses, à l'encre passée, sur le haut des pages ; le ciel s'est vidé.
   PLACES.main = {
     tone: '#f6f2e8', verse: [4, 6], hz: 300,
-    pal() { return { sky: ['#d8d2ca', '#e9e4dc', '#f3efe6'], ground: ['#f4f0e8', '#ece7dd', '#e3ddd0'], ink: '#8a3f32' }; },
+    pal() { return { sky: ['#5a3f74', '#8f6d9e', '#cda9bd'], ground: ['#e4cfe0', '#cfb3d2', '#b796c2'], ink: '#3a1430' }; },
     wash(x, s, p) { skyGround(x, this.hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]]); },
     far(x, s, p) {
       fingerprint(x, 1690, 150, 150, 196, -0.35, p.ink, 7000);
@@ -931,13 +937,13 @@
       xx.restore();
       xx.save(); xx.globalCompositeOperation = 'destination-out'; xx.fillStyle = radial(xx, cx, cy, Math.min(rx, ry) * 0.5, Math.max(rx, ry) * 1.1, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,1)']]); xx.fillRect(cx - rx * 2, cy - ry * 2, rx * 4, ry * 4); xx.restore();
     });
-    put(x, lay, 0.45, 'multiply');
+    put(x, lay, 0.8, 'multiply');
   }
   // La Révélation : le possédé passe du côté des anges ; le ciel de la page brûle, une éclipse au haut du pli, l'encre rouge coule du
   // haut de la page.
   PLACES.revelation = {
     tone: '#f3ebe0', verse: [6, 12], hz: 300,
-    pal() { return { sky: ['#2c1418', '#6a2422', '#c0583a'], ground: ['#f0e2d4', '#e8d4c2', '#dcc3ae'], haze: '#d9886a' }; },
+    pal() { return { sky: ['#2c1418', '#6a2422', '#c0583a'], ground: ['#eeb890', '#de946c', '#c87450'], haze: '#d9886a' }; },
     wash(x, s, p) {
       skyGround(x, this.hz, [[0, p.sky[0]], [0.62, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]]);
       glow(x, 960, 150, 520, '#ff7a40', 0.45);
@@ -969,7 +975,7 @@
   // la longue table mise, le pain et le vin (Genèse 14:18).
   PLACES.final = {
     tone: '#fbf8f0', verse: [14, 18], hz: 262,
-    pal() { return { sky: ['#efd896', '#f7e9c4', '#fcf7ea'], ground: ['#faf7ee', '#f3eee2', '#ebe4d4'], pencil: '#5a5460', glow: '#fff3d0', gold: '#d9a840' }; },
+    pal() { return { sky: ['#d08a24', '#ecb84c', '#f9dc92'], ground: ['#fbe6ae', '#f2cc7e', '#e2ae54'], pencil: '#5a5460', glow: '#fff3d0', gold: '#d9a840' }; },
     wash(x, s, p) {
       skyGround(x, this.hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]]);
       glow(x, 960, 150, 820, '#fff6dc', 0.95);
