@@ -3645,6 +3645,7 @@ namespace Deck.UI
             // « Comment jouer » pendant une partie de la grande carte : les pages « Les étages » (la flèche) et « Le Chef et la boule »
             {
                 Screen.OpenCollection(0);
+                Screen.HowToGo(4);
                 yield return new WaitForSecondsRealtime(0.8f);
                 Check(Screen.CollectionOpen && Screen.DebugCollectionTab == 0, "Comment jouer s'ouvre pendant la grande carte (" + Screen.DebugCollectionLast + ")");
                 SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);

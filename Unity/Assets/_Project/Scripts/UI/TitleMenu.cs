@@ -1283,6 +1283,15 @@ namespace Deck.UI
             yield return Shot(Path.Combine(dir, "unity_comment_jouer.png"));
             if (_collection != null)
             {
+                // « Comment jouer » (24 décembre) : une page illustrée à la fois ; chacune a ses images, et ses lignes tiennent
+                for (int k = 0; k < _collection.DebugHowToCount; k++)
+                {
+                    _collection.HowToGo(k);
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    bool pageOk = _collection.DebugHowToPage == k && _collection.DebugHowToMissing == "" && !_collection.DebugHowToOverflow;
+                    Debug.Log("[TITRE] comment jouer, page " + (k + 1) + " : images manquantes «" + _collection.DebugHowToMissing + " », débordement " + _collection.DebugHowToOverflow + (pageOk ? "" : " (ÉCHEC)"));
+                    yield return Shot(Path.Combine(dir, "unity_comment_jouer_" + (k + 1) + ".png"));
+                }
                 _collection.ShowCollectionTab(3);
                 yield return new WaitForSecondsRealtime(0.8f);
                 Debug.Log("[TITRE] Hibou : " + _collection.DebugCollectionCards + " cartes");
