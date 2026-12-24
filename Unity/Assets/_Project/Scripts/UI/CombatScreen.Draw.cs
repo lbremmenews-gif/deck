@@ -64,7 +64,7 @@ namespace Deck.UI
             surf.up = e => OnDrawUp(e);
             surf.enter = () => _pencilOn = true;
             surf.exit = () => _pencilOn = false;
-            _strokeSig = "";
+            _strokeSig = null; // une feuille neuve : même sans aucun trait, il faut lui donner sa texture (sinon elle reste toute blanche)
             RefreshStrokes();
         }
 

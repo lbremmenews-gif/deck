@@ -234,6 +234,7 @@ namespace Deck.UI
             Local(t.rectTransform, -40, 0, 250, 44);
             _vocalT = Txt(r.rectTransform, "", 23, UiKit.Cream, true, TextAlignmentOptions.MidlineRight, 2);
             Local(_vocalT.rectTransform, 125, 0, 90, 44);
+            if (label.Length == 0) { Place(r.rectTransform, cx, cy, 300, 62); _vocalT.alignment = TextAlignmentOptions.Center; Local(_vocalT.rectTransform, 0, 0, 160, 40); }
             if (key != _vocalKey) { _vocalKey = key; _vocalEnd = Now + Mathf.Max(0, seconds); }
         }
 
@@ -431,18 +432,19 @@ namespace Deck.UI
 
             DebugSilenceRibbon = e.silence;
             // à droite de la feuille : le ruban (sous l'ONGLET SOMBRE du possédé, y 82 à 126), la consigne en rouge, puis la ligne d'aide sur son petit papier
-            if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 1675f, 172f, "MICROS COUPÉS");
             string rules = e.rules ?? "", shout = RuleShout(ref rules);
-            if (shout.Length > 0) { ShoutBand(_phase, shout, "micro_coupe", 1675f, 242f, 440f, 52f, 25f); DebugShout = shout; }
+            if (shout.Length > 0) { ShoutBand(_phase, shout, "micro_coupe", 1675f, 170f, 440f, 52f, 25f); DebugShout = shout; }
+            // sous la consigne, le ruban ne porte que le temps : deux bandeaux disaient la même chose (revue 46)
+            if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 1675f, 242f, shout.Length > 0 ? "" : "MICROS COUPÉS");
             // en haut, comme l'enseigne des autres lieux : le titre, le récit, la règle, le compte
             ClueTitle(_phase, e.title, "", "", "");
             DesignateText(e.text, rules, 134f);
             BallotLine(e.votedCount, f.playerCount, 308f);
             // le bouton du possédé : au mur, à gauche des portes (x 475)
             SpoilButton(_phase, e, 238f, 690f, 450f);
-            TextMeshProUGUI foot = Txt(_phase, voted ? "Ta porte est prise. Attends les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle.", 18, CountGrey, false);
+            TextMeshProUGUI foot = Txt(_phase, voted ? "Ta porte est prise. Attends les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle.", 21, UiKit.Ink, false);
             foot.fontStyle = FontStyles.Italic;
-            foot.enableAutoSizing = true; foot.fontSizeMin = 13; foot.fontSizeMax = 18;
+            foot.enableAutoSizing = true; foot.fontSizeMin = 13; foot.fontSizeMax = 21; foot.textWrappingMode = TextWrappingModes.NoWrap;
             Place(foot.rectTransform, 1675, 307, 404, 30);
             DrawSilencePopup(e, seat, voted); // en dernier : par-dessus toute la pièce
             return true;

@@ -211,7 +211,8 @@ namespace Deck.UI
             Place(vt.rectTransform, 174, 352, 260, 66);
             vt.lineSpacing = -8f;
             TextMeshProUGUI vs = Txt(parent, "Clique une étape qui brille.\nEn cas d'égalité, le sort décide.", 18, UiKit.Ink, false, TextAlignmentOptions.Center);
-            Place(vs.rectTransform, 174, 428, 270, 54);
+            Place(vs.rectTransform, 174, 428, 248, 54);
+            vs.textWrappingMode = TextWrappingModes.NoWrap; vs.enableAutoSizing = true; vs.fontSizeMin = 12; vs.fontSizeMax = 18; // de l'air avant les bords du panneau
             TextMeshProUGUI vc = Txt(parent, "Votes : " + f.map.votedCount + " / " + f.playerCount, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
             Place(vc.rectTransform, 174, 486, 260, 32);
             DrawHowToDraw(parent, f);
