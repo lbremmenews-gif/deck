@@ -80,7 +80,7 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     const seule = { margins: [1911], gutter: 0, gutterW: 70 };
     ecran('salle_conseil', seule, null, x => L.salleConseil(x, B));
     // les valises ouvertes (y 290 à 850) posées sur une bande de nuage, comme ce que les héros découvrent dans l'intro
-    ecran('bagagerie', seule, x => K.cloudGround(40, 1880, 836, 884, 3304), x => L.bagagerie(x, B));
+    // (bagagerie est faite par bagagerie.js depuis le 24 décembre)
     // les reliques (y 265 à 475) posées sur leur nuage ; « TON CHOIX » s'écrit dessous, dès y 532 (CombatScreen.Relics.cs)
     ecran('mur_reliques', seule, x => K.cloudGround(160, 1760, 470, 514, 3305), x => L.murReliques(x, B));
     // tous les autres écrans de papier (récompenses, Collection, fin de partie…) : la marge rouge de la page, sur fond transparent, posée
