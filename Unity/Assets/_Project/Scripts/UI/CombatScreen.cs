@@ -2463,7 +2463,9 @@ namespace Deck.UI
             if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
             if (blockBefore != uw.shownBlock) { uw.blockAt = Now; DebugLastBlockStep = uw.id + " : " + blockBefore + " → " + uw.shownBlock; DebugBlockSteps++; }
             ShowBlock(uw);
-            if ((uw.mine || uw.id == _topBossUnit) && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
+            // un coup encore en route quand le combat (ou la partie) a changé n'écrit plus la vie du haut : sa carte n'est plus à la table
+            bool seated = _v != null && _v.phase == "Combat" && _unitsById.TryGetValue(uw.id, out UnitW reg) && reg == uw;
+            if (seated && (uw.mine || uw.id == _topBossUnit) && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
             // la colonne des autres suit aussi (dans le duel de la Révélation, leur carte est en face : une ombre, ou le révélé)
             if (!uw.mine && before != uw.shownHp && _v != null) DrawOthers(_v);
             if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;

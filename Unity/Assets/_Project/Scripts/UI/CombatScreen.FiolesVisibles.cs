@@ -103,7 +103,13 @@ namespace Deck.UI
         {
             if (_rackLayer == null) return;
             _lastFioleView = Now;
-            if (seatChanged) { ClearRack(); _noteSaid.Clear(); }
+            if (seatChanged)
+            {
+                bool had = _hangs.Count > 0;
+                ClearRack(); _noteSaid.Clear();
+                // la barre a été dessinée pendant que les fioles de l'autre place pendaient encore : ses poches attendaient un vol qui ne vient pas
+                if (had) { _myRelicsSig = ""; UpdateBanner(); }
+            }
             if (!RackOn(v))
             {
                 if (_hangs.Count > 0) PackRack(animate && !seatChanged);
