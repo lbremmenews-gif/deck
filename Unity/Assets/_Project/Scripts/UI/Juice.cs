@@ -593,7 +593,7 @@ namespace Deck.UI
             // hauteur d'encre : « ×N » seul 1,05 fois la taille ; avec la ligne des dégâts 1,6 fois ; les dégâts seuls 0,73 fois
             float size = c.size > 0f ? c.size : 40f;
             float k = c.n >= 2 ? (c.damage > 0 ? 1.6f : 1.05f) : (c.damage > 0 ? 0.73f : 0f);
-            float room = bottom - top - (c.paper != null ? 6f : 0f);
+            float room = bottom - top - (c.paper != null ? 14f : 0f);
             if (k > 0f && size * k > room) size = Mathf.Max(18f, room / k);
             c.text.fontSize = size;
             c.area = new Rect(x - 78f, top, 156f, size * k);
@@ -601,10 +601,10 @@ namespace Deck.UI
             {
                 float w = 0f;
                 try { if (k > 0f && c.text.font != null) w = c.text.Measure(c.text.text).x; } catch (System.Exception) { }   // (police pas prête chez un invité)
-                if (w > 156f) { c.text.fontSize = size = Mathf.Max(16f, size * 156f / w); w = 156f; }   // le billet ne touche pas celui du voisin
+                if (w > 142f) { c.text.fontSize = size = Mathf.Max(16f, size * 142f / w); w = 142f; }   // le billet ne touche pas celui du voisin
                 c.paper.enabled = w > 0f;
-                c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size);
-                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 26f, 64f), size * (k - 0.08f) + 12f);
+                c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size + 4f);
+                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 40f, 72f), size * (k - 0.08f) + 20f);
                 Vector2 billet = c.paper.rectTransform.sizeDelta;
                 c.area = new Rect(x - billet.x * 0.5f, top, billet.x, billet.y);
             }
