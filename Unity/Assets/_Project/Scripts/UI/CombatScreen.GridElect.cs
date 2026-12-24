@@ -105,7 +105,7 @@ namespace Deck.UI
                 }
                 if (outgoing)
                 {
-                    TextMeshProUGUI no = Txt(_phase, silent ? "Chef sortant · ne vote pas" : "Chef sortant", 18, UiKit.Red, false);
+                    TextMeshProUGUI no = Txt(_phase, silent ? "Chef sortant · ne vote pas" : "Chef sortant", 18, UiKit.Ink, false);
                     no.fontStyle = FontStyles.Italic;
                     no.textWrappingMode = TextWrappingModes.NoWrap;
                     no.enableAutoSizing = true; no.fontSizeMin = 12; no.fontSizeMax = 18;
@@ -140,7 +140,7 @@ namespace Deck.UI
             else _electBallotFor = myVote;
 
             // une ligne sous le sol : ce qu'on fait, ou qui on attend ; à droite, le vote blanc (quelques mots soulignés et un petit bulletin)
-            List<string> waiting = f.seats.Where(s => !s.ready && s.player != me).Select(s => ClueName(f, s.player, me)).ToList();
+            List<string> waiting = f.seats.Where(s => !s.ready && s.player != me).Select(s => MidName(ClueName(f, s.player, me))).ToList();
             string hint = !voted ? (g.conclave ? (g.chief == me ? "Tu es le Chef en place : vote pour un autre, ou blanc." : "Clique la carte de celui que tu veux pour Chef.") : "Clique la carte de celui que tu veux pour Chef.")
                 : waiting.Count == 0 ? "Tout le monde a voté."
                 : (myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
