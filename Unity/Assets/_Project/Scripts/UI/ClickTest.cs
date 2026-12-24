@@ -8503,6 +8503,27 @@ namespace Deck.UI
                     Check(hurt.Hp == hp0 + 14, "lot R9 : elle rend 14 PV au blessé de ce combat (" + hp0 + " puis " + hurt.Hp + ")");
                 }
 
+                // Loïc, 24 décembre : un effet qui augmente les dégâts change le chiffre de toutes les cartes de la main (vert), un effet qui les baisse aussi (rouge)
+                if (View(me).phase == "Combat" && !View(me).over && !View(me).endedTurn)
+                {
+                    var hu = game.Combat.Hero(View(me).flow.combat.myHero);
+                    int force = hu.Force;
+                    hu.Hand.Add(new Deck.Rules.Arcana.CardInst { Def = game.Run.Catalog.Cards["bond"] });
+                    foreach (var (gain, name) in new[] { (3, "verts"), (-2, "rouges") })
+                    {
+                        hu.Force = force + gain;
+                        _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.8f);
+                        var hand = View(me).flow.combat.hand;
+                        var moved = hand.Where(x => !string.IsNullOrEmpty(x.textBase) && (gain > 0 ? Deck.Rules.Arcana.ArcanaText.GrownNumbers(x.textBase, x.text) : Deck.Rules.Arcana.ArcanaText.ShrunkNumbers(x.textBase, x.text)).Count > 0).ToList();
+                        Check(moved.Any(x => x.id == "bond"), "lot R9 : chiffres " + name + " en main, " + moved.Count + " carte(s) (« " + string.Join(" », « ", moved.Select(x => x.textBase + " devenu " + x.text)) + " »)");
+                        Screen.DebugHover(hand.FindIndex(x => x.id == "bond")); yield return new WaitForSecondsRealtime(0.8f);
+                        yield return Shot(dir + "unity_chiffres_" + name + ".png");
+                        Screen.DebugHover(-1);
+                    }
+                    hu.Force = force;
+                    _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.4f);
+                }
+
                 // 2) FIN DU TOUR, puis REPRENDRE MON TOUR ; E ne reprend jamais
                 if (View(me).phase == "Combat" && !View(me).over && !View(me).endedTurn)
                 {
