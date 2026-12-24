@@ -6855,3 +6855,11 @@ Ta partie est gardée : tu la reprendras à l'accueil.	Игра сохранен
 SÛR ? CLIQUE ENCORE	ТОЧНО? НАЖМИ ЕЩЁ РАЗ
 SABOTAGE	САБОТАЖ
 TROP DE PAS	СЛИШКОМ МНОГО ШАГОВ
+La Taupe la remettra {0}.	Крот передаст её. Получатель: {0}.
+COMMENT GAGNER	КАК ПОБЕДИТЬ
+Comment gagner	Как победить
+MES POUVOIRS	МОИ СИЛЫ
+DONNER	ОТДАТЬ
+CHANGER	СМЕНИТЬ
+Clique la porte.	Нажми на дверь.
+Reste caché : tu y joueras Melchisédech.	Оставайся в тени: там ты сыграешь за Мелхиседека.

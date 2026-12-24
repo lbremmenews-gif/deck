@@ -6829,3 +6829,11 @@ Ta partie est gardée : tu la reprendras à l'accueil.	Tu partida está guardada
 SÛR ? CLIQUE ENCORE	¿SEGURO? HAZ CLIC OTRA VEZ
 SABOTAGE	SABOTAJE
 TROP DE PAS	DEMASIADOS PASOS
+La Taupe la remettra {0}.	El Topo la entregará {0}.
+COMMENT GAGNER	CÓMO GANAR
+Comment gagner	Cómo ganar
+MES POUVOIRS	MIS PODERES
+DONNER	DAR
+CHANGER	CAMBIAR
+Clique la porte.	Haz clic en la puerta.
+Reste caché : tu y joueras Melchisédech.	Sigue oculto: allí jugarás como Melquisedec.

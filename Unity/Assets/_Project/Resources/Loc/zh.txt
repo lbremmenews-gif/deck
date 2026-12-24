@@ -6821,3 +6821,11 @@ Ta partie est gardée : tu la reprendras à l'accueil.	游戏已保存：可在�
 SÛR ? CLIQUE ENCORE	确定？再点一次
 SABOTAGE	破坏
 TROP DE PAS	步数太多
+La Taupe la remettra {0}.	鼹鼠会把它交{0}。
+COMMENT GAGNER	如何获胜
+Comment gagner	如何获胜
+MES POUVOIRS	我的能力
+DONNER	给出
+CHANGER	更换
+Clique la porte.	点击这扇门。
+Reste caché : tu y joueras Melchisédech.	继续隐藏：到时你将扮演麦基洗德。

@@ -6826,3 +6826,11 @@ Ta partie est gardée : tu la reprendras à l'accueil.	La tua partita è salva: 
 SÛR ? CLIQUE ENCORE	SICURO? CLICCA ANCORA
 SABOTAGE	SABOTAGGIO
 TROP DE PAS	TROPPI PASSI
+La Taupe la remettra {0}.	La Talpa la consegnerà {0}.
+COMMENT GAGNER	COME VINCERE
+Comment gagner	Come vincere
+MES POUVOIRS	I MIEI POTERI
+DONNER	DAI
+CHANGER	CAMBIA
+Clique la porte.	Clicca la porta.
+Reste caché : tu y joueras Melchisédech.	Resta nascosto: lì giocherai Melchisedec.

@@ -6877,3 +6877,11 @@ Ta partie est gardée : tu la reprendras à l'accueil.	Dein Spiel ist gespeicher
 SÛR ? CLIQUE ENCORE	SICHER? NOCH MAL KLICKEN
 SABOTAGE	SABOTAGE
 TROP DE PAS	ZU VIELE SCHRITTE
+La Taupe la remettra {0}.	Der Maulwurf übergibt sie {0}.
+COMMENT GAGNER	WIE MAN GEWINNT
+Comment gagner	Wie man gewinnt
+MES POUVOIRS	MEINE KRÄFTE
+DONNER	GEBEN
+CHANGER	ÄNDERN
+Clique la porte.	Klicke auf die Tür.
+Reste caché : tu y joueras Melchisédech.	Bleib verborgen: Dort spielst du Melchisedek.

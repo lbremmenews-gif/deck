@@ -9921,3 +9921,11 @@ ACCUEIL	HOME
 Ta partie est gardée : tu la reprendras à l'accueil.	Your game is saved: pick it up again from the home screen.
 SABOTAGE	SABOTAGE
 TROP DE PAS	TOO MANY STEPS
+La Taupe la remettra {0}.	The Mole will deliver it {0}.
+COMMENT GAGNER	HOW TO WIN
+Comment gagner	How to win
+MES POUVOIRS	MY POWERS
+DONNER	GIVE
+CHANGER	CHANGE
+Clique la porte.	Click the door.
+Reste caché : tu y joueras Melchisédech.	Stay hidden: you will play Melchisédech there.
