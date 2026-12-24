@@ -96,7 +96,10 @@ namespace Deck.UI
         private void FairPop(float x, float y, string text, Color c)
         {
             int i = _fjPopNext; _fjPopNext = (_fjPopNext + 1) % FjPops;
-            _fjPopAt[i] = Now; _fjPopX[i] = Mathf.Clamp(x, 140f, 1780f); _fjPopY[i] = Mathf.Clamp(y, 160f, 900f); _fjPopText[i] = text; _fjPopCol[i] = c;
+            // la moitié de la ligne la plus longue (24 px par signe) : « HORS TEMPO » sortait à gauche au départ des escargots (24 décembre)
+            string first = text.Split('\n')[0];
+            float half = Mathf.Min(900f, first.Length * 24f + 30f);
+            _fjPopAt[i] = Now; _fjPopX[i] = Mathf.Clamp(x, half, StageW - half); _fjPopY[i] = Mathf.Clamp(y, 160f, 900f); _fjPopText[i] = text; _fjPopCol[i] = c;
         }
 
         private void FairShake(float amp) { if (Now - _fjShakeAt > 0.25f || amp > _fjShakeAmp) { _fjShakeAt = Now; _fjShakeAmp = amp; } }
