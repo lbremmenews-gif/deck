@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +20,30 @@ namespace Deck.UI
         /// <summary>Pour le test : le billet « Une partie t'attend » est à l'écran.</summary>
         public bool DebugResumeShown { get; private set; }
 
+        /// <summary>
+        /// Second lancement de l'essai de la sauvegarde (ResumeTest) : la phrase de la couverture, le Livre s'ouvre, le billet est là, à côté
+        /// de l'œil, et son bouton REPRENDRE relance la partie.
+        /// </summary>
+        public IEnumerator ResumeSlipTest(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            yield return new WaitForSecondsRealtime(1.2f);
+            if (_hasBook)
+            {
+                ResumeTest.Say("Livre fermé, la couverture dit « " + (_coverHint != null ? _coverHint.text : "") + " »", _current == Page.Cover && _coverHint != null && _coverHint.text == CoverHintSaved);
+                yield return Shot(Path.Combine(dir, "unity_reprise_couverture.png"));
+                OpenBook(true);
+            }
+            yield return new WaitForSecondsRealtime(0.8f);
+            var paper = _page.Find("Partie sauvegardée") as RectTransform;
+            ResumeTest.Say("Livre ouvert, le billet « UNE PARTIE T'ATTEND » est à l'écran", DebugResumeShown && paper != null);
+            yield return Shot(Path.Combine(dir, "unity_reprise_billet.png"));
+            Transform go = paper != null ? paper.Find("Reprendre") : null;
+            Button b = go != null ? go.GetComponent<Button>() : null;
+            if (b == null) { ResumeTest.Say("pas de bouton REPRENDRE", false); Application.Quit(); yield break; }
+            b.onClick.Invoke();   // la scène change ; ResumeTest prend la suite dans la partie
+        }
+
         private void ResumeSlip(bool online)
         {
             DebugResumeShown = false;
@@ -28,9 +54,10 @@ namespace Deck.UI
             bool billet = _art != null && _art.Ui("billet_papier") != null;
             Image paper = Img(_page, billet ? "billet_papier" : null, "Partie sauvegardée");
             if (billet) paper.type = Image.Type.Sliced; else { paper.color = UiKit.Cream; UiKit.InkOutline(paper.gameObject, 3f); }
-            // accueil : en haut de la page de droite ; « Jouer à plusieurs » : sous les deux panneaux et le rappel du vocal
+            // accueil : posé sur l'échelle de la page de droite, entre l'œil (qui doit rester entier) et la bulle de Salem ou les cartes du
+            // pied de l'échelle (y 640 et plus bas) ; « Jouer à plusieurs » : sous les deux panneaux et le rappel du vocal
             if (online) Place(paper.rectTransform, 960, 1004, 700, 92);
-            else Place(paper.rectTransform, 1440, 150, 560, 128);
+            else Place(paper.rectTransform, 1448, 490, 560, 128);
             float w = online ? 700 : 560, h = online ? 92 : 128;
             TextMeshProUGUI head = Txt(paper.rectTransform, online ? "UNE PARTIE EN LIGNE T'ATTEND" : "UNE PARTIE T'ATTEND", online ? 19 : 21, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
             TextMeshProUGUI sub = Txt(paper.rectTransform, summary, 18, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);

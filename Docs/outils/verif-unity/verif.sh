@@ -1,7 +1,7 @@
 #!/bin/bash
 # Vérifie que les scripts du jeu Unity compilent, sans Unity ni le PC : bash Docs/outils/verif-unity/verif.sh
 # (dotnet 8 : apt-get install -y dotnet-sdk-8.0). Les bibliothèques d'Unity viennent de NuGet (Unity 2021.3 : une fonction plus récente
-# peut manquer) ; TextMeshPro et l'Input System sont remplacés par de faux types (Faux*.cs). Une erreur dans ces fichiers-là, ou
+# peut manquer) ; TextMeshPro, l'Input System et, pour Scripts/Net, Netcode et les services en ligne sont remplacés par de faux types (Faux*.cs). Une erreur dans ces fichiers-là, ou
 # « ne contient pas de définition » sur un de ces types, veut dire que le faux est à compléter. CanvasRenderer.GetMesh n'existe
 # que dans Unity 6 : sa ligne est ignorée. Unity garde le dernier mot.
 set -e
