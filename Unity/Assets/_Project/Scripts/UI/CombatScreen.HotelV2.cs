@@ -48,7 +48,7 @@ namespace Deck.UI
                 if (sign.sprite == null) sign.color = UiKit.Cream;
             }
 
-            if (!_hotelArrived) { _hotelArrived = true; _hotelArriveAt = Now; _arrived.Clear(); if (ho.healAmount > 0) Sfx.Play("soin", 1f, 1f, WalkInTime); WalkInSteps(); }
+            if (!_hotelArrived) { _hotelArrived = true; _hotelArriveAt = Now; _arrived.Clear(); if (ho.healed.Any(x => x > 0)) Sfx.Play("soin", 1f, 1f, WalkInTime); WalkInSteps(); }
             HotelHeroes(v, f, hall);
 
             bool upOpen = ho.action < 0 && !ho.ready;
@@ -97,7 +97,6 @@ namespace Deck.UI
             for (int i = 0; i < no; i++) list.Add((others[i], 428f - (no - 1 - i) * 188f, 172f));
             F.SeatV mine = f.seats.FirstOrDefault(s => s.player == v.playerId);
             if (mine != null) list.Add((mine, 630f, 232f));
-            int heal = f.hotel.healAmount;
             int order = 0;
             foreach (var (s, left, w) in list.OrderByDescending(q => q.left))
             {
@@ -122,6 +121,7 @@ namespace Deck.UI
                 WalkIn(card, cx, ground - h * 0.5f, w, h, _hotelArriveAt + order * 0.16f, holder, toy);
                 ToyZoneIn(card, toy, w, h, "carte_pioche", 0.5f);
                 order++;
+                int heal = s.player >= 0 && s.player < f.hotel.healed.Count ? f.hotel.healed[s.player] : 0; // ce que CE héros a vraiment regagné
                 if (heal > 0 && s.hp > 0 && Now - _hotelArriveAt < WalkInTime + 3f)
                 {
                     TextMeshProUGUI up = Txt(_phase, "+" + heal + " PV", w > 200f ? 40 : 30, hall ? UiKit.Hex(0x8fe09a) : UiKit.Green, true, TextAlignmentOptions.Center, 1);
