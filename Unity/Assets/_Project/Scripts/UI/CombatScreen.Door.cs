@@ -34,7 +34,7 @@ namespace Deck.UI
 
         /// <summary>Page noire : où en est la fausse piste, en une ligne.</summary>
         private string PlantLine(F.FlowView f)
-            => f.plantsLeft <= 0 ? "Déjà remise à cet étage." : f.plantTarget >= 0 ? "La Taupe la remettra à " + SeatName(f.plantTarget) + "." : "Encore une à cet étage.";
+            => f.plantsLeft <= 0 ? "Déjà remise à cet étage." : f.plantTarget >= 0 ? "La Taupe la remettra " + ToWhom(SeatName(f.plantTarget)) + "." : "Encore une à cet étage.";
 
         /// <summary>Page noire : le bouton qui ouvre la fenêtre, tant que la fausse piste n'est pas partie.</summary>
         private void PlantButton(RectTransform panel, F.FlowView f, float y)

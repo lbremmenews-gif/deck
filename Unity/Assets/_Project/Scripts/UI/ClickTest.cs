@@ -75,7 +75,7 @@ namespace Deck.UI
         private MouseButton? _held;
 
         private bool _grownShot;
-        private bool _aimedShot;   // la capture « carte grossie » est faite (une fois par essai)
+        private bool _aimedShot, _manyShot;   // la capture « carte grossie » est faite (une fois par essai)
 
         private void SendMouse(Vector2 stage, bool left, bool right)
         {
@@ -6158,7 +6158,7 @@ namespace Deck.UI
                             Settle(); yield return new WaitForSecondsRealtime(1.5f);
                             // 2e passage : la scène de l'Enlèvement jouait encore par-dessus le combat
                             for (float w = 0f; (Screen.DebugAbductionOpen || FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 12f; w += 0.2f) { Settle(); yield return new WaitForSecondsRealtime(0.2f); }
-                            yield return new WaitForSecondsRealtime(1.2f);
+                            Screen.DebugCalm(); yield return new WaitForSecondsRealtime(1.2f);
                             Check(Screen.DebugGrownFaces > 0, "une carte qui a grossi en main écrit son chiffre du moment en vert (« " + gc.textBase + " » devenu « " + gc.text + " », " + Screen.DebugGrownFaces + " face(s))");
                             Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             // la carte se lit quand on la survole : on la lève pour la capture (le chiffre vert est dans son texte)
@@ -6190,7 +6190,7 @@ namespace Deck.UI
                             int si = pv.flow.combat.hand.FindIndex(c => !string.IsNullOrEmpty(c.shadowText));
                             var sc = pv.flow.combat.hand[si];
                             // revue 46 : la Main qui tombe sur le chemin, le Souffle et les coups déjà joués passaient encore sur les captures
-                            Settle(); yield return new WaitForSecondsRealtime(7f); Settle(); yield return new WaitForSecondsRealtime(0.3f);
+                            Settle(); Screen.DebugCalm(); yield return new WaitForSecondsRealtime(4f); Settle(); Screen.DebugCalm(); yield return new WaitForSecondsRealtime(1.2f);
                             // Loïc, 14 décembre : le texte de la carte change en Ombre (plus de ligne ajoutée dessous), et un halo d'ombre
                             // entoure la carte du Hibou tant qu'il est en Ombre
                             Check(!string.IsNullOrEmpty(sc.shadowFull) && Screen.DebugShadowFaces > 0 && sc.shadowFull.Contains("dégâts à"),
@@ -6217,6 +6217,11 @@ namespace Deck.UI
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot(LotODir + "unity_texte_ombre.png");
+                            // 24 décembre : le compteur du tour (« 23 dégâts ») passait devant la carte levée et sa bulle ; il s'efface quand on lit dessous
+                            foreach (var h in pv.flow.combat.heroes) if (h.alive) Juice.Chain(h.id, new Vector2(960f, 760f), 3, 23);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            Check(Juice.DebugChainsOverReading == 0, "aucun compteur du tour devant la carte levée ni sa bulle (" + Juice.DebugChainsAway + " effacé(s), " + Juice.DebugChainsOverReading + " devant)");
+                            Juice.ClearChains();
                             // la carte survolée allume l'ange sur qui elle tombera
                             int fi = pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0);
                             if (fi >= 0)
@@ -6228,6 +6233,17 @@ namespace Deck.UI
                             }
                             Screen.DebugHover(-1);
                             shadowShot = true;
+                        }
+                        // le même, avec plusieurs anges debout (la première capture se joue souvent contre la Main de Dieu, seule en face)
+                        if (!_manyShot && pv.flow?.combat != null && pv.flow.combat.foes.Count(x => x.alive) >= 2 && pv.flow.combat.hand.Any(c => c.fallsOn >= 0))
+                        {
+                            _manyShot = true;
+                            Settle(); Screen.DebugCalm(); yield return new WaitForSecondsRealtime(3f); Settle(); Screen.DebugCalm(); yield return new WaitForSecondsRealtime(1f);
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugHover(pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0));
+                            yield return new WaitForSecondsRealtime(0.8f);
+                            yield return Shot(LotODir + "unity_ange_designe_plusieurs.png");
+                            Screen.DebugHover(-1);
                         }
                         if (!_c.StepAll()) break;
                         yield return null; yield return null;

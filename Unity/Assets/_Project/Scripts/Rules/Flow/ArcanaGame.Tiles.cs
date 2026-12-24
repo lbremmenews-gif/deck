@@ -87,7 +87,7 @@ namespace Deck.Rules.Flow
         /// Le Conclave, comme un vote : les voix au-dessus des cartes, l'élu soulevé et tamponné.
         private NoticeV ConclaveCard(int old, int chief)
         {
-            var c = new NoticeV { focus = chief, stamp = "CHEF", verdict = chief != old ? "Fumée blanche : " + NameOf(chief) + " remplace " + NameOf(old) + "." : "Fumée blanche : " + NameOf(chief) + " reste Chef." };
+            var c = new NoticeV { focus = chief, stamp = "CHEF", verdict = chief != old ? "Fumée blanche : " + MidName(NameOf(chief)) + " remplace " + MidName(NameOf(old)) + "." : "Fumée blanche : " + MidName(NameOf(chief)) + " reste Chef." };
             for (int i = 0; i < N; i++) c.votes.Add(_gVotes[i]);
             return c;
         }

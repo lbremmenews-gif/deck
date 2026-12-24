@@ -502,7 +502,7 @@ namespace Deck.UI
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();
             }
-            if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
+            if (_lastWasCombat && !combat && Now >= _finaleUntil) { Juice.ClearStamps(); Juice.StampsOn = false; } // combat fini sans dernier coup à montrer : ses mots ne restent pas
             if (combat && !_lastWasCombat && animate && !seatChanged) InkOpen(); // la tache d'encre qui ouvre le combat (CombatScreen.InkOpen.cs)
             if (combat && !_lastWasCombat) _cageDrop = animate && !seatChanged; // un combat commence : la cage du prisonnier tombe (CombatScreen.Prison.cs)
             UpdateTurnBanner(view, animate && !seatChanged); // « Tour 3 » à l'encre au début de chaque tour (CombatScreen.TurnBanner.cs)
@@ -2767,6 +2767,7 @@ namespace Deck.UI
             TickEmanata(now); // petites réactions des cartes : sueur sous 25 %, « Z » quand mon tour traîne
             TickWound(now, dt); // l'encre de la blessure : la page boit l'encre quand ma vie baisse (CombatScreen.Wound.cs)
             TickTips(now);
+            Juice.ChainsUnder(LiftedArea(), _tipArea); // ce qu'on lit passe devant les compteurs du tour
             TickInkOpen(now); // au-dessus des bulles, le temps de s'ouvrir
             TickIncoming(); // les coups attendus suivent ma carte (CombatScreen.Incoming.cs)
             TickKeyHint(); // « touche 3 » au-dessus de la carte survolée (CombatScreen.KeyHint.cs)

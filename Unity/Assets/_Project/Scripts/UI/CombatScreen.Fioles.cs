@@ -258,8 +258,8 @@ namespace Deck.UI
                 // deux lignes entre les deux numéros de page peints dans le Livre (« — 6 — » vers x 480, « — 12 — » vers x 1440, y 862) :
                 // sur une seule ligne large, la consigne passait dessus
                 _fiolePrompt = Txt(_hud, "", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
-                Place(_fiolePrompt.rectTransform, 960f, 875f, 850f, 60f); // sous « 18 dégâts », au-dessus de la table (y 920)
-                _fiolePrompt.enableAutoSizing = true; _fiolePrompt.fontSizeMin = 16; _fiolePrompt.fontSizeMax = 26;
+                Place(_fiolePrompt.rectTransform, 960f, 867f, 850f, 60f); _fiolePrompt.lineSpacing = -18f; // sous « 18 dégâts » ; le bord de la table (y 895) coupait la deuxième ligne (revue 46)
+                _fiolePrompt.enableAutoSizing = true; _fiolePrompt.fontSizeMin = 16; _fiolePrompt.fontSizeMax = 24;
                 _fiolePrompt.textWrappingMode = TextWrappingModes.NoWrap;
                 _fiolePrompt.outlineWidth = 0.2f; _fiolePrompt.outlineColor = UiKit.Cream;
             }

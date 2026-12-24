@@ -5885,6 +5885,19 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+ARCANE XVII  ·  L'ÉTOILE	ARCANO XVII  ·  LA STELLA
+ARCANE XI  ·  LA FORCE	ARCANO XI  ·  LA FORZA
+ARCANE VII  ·  LE CHARIOT	ARCANO VII  ·  IL CARRO
+ARCANE 0  ·  LE MAT	ARCANO 0  ·  IL MATTO
+ARCANE V  ·  LE PAPE	ARCANO V  ·  IL PAPA
+ARCANE I  ·  LE BATELEUR	ARCANO I  ·  IL BAGATTO
+ARCANE {0}  ·  {1}	ARCANO {0}  ·  {1}
+au Rat	al Ratto
+au Crapaud	al Rospo
+au Hibou	al Gufo
+au Poisson	al Pesce
+au Chien	al Cane
+au Serpent	al Serpente
 question {0} / 3	domanda {0} / 3
 À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Alla fine del combattimento, la Talpa la consegnerà al posto di quella vera. A chi?
 Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Una sola per piano. Puoi cambiare fino alla fine del combattimento.

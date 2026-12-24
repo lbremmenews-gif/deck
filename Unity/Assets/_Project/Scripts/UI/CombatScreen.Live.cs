@@ -33,6 +33,7 @@ namespace Deck.UI
         private float _liveShakeAt = -10f, _liveShakeAmp, _liveScareAt = -100f;
         private float _livePopAt = -10f, _livePopX, _livePopY;
         private string _livePopText = "";
+        private float _livePopRoom = 1880f; // la largeur où le mot doit tenir (l'écran de télé du Pape : 620)
         private Color _livePopColor;
 
         /// <summary>Tests : le clic droit, le jeu à l'écran, et ce qui y a été dessiné.</summary>
@@ -245,7 +246,7 @@ namespace Deck.UI
         private static void LivePut(Component c, float x, float y) { ((RectTransform)c.transform).anchoredPosition = new Vector2(x, -y); }
 
         /// <summary>Un mot qui jaillit (une lettre gravée, une mascotte chassée).</summary>
-        private void LivePop(float x, float y, string text, Color c) { _livePopAt = Now; _livePopX = x; _livePopY = y; _livePopText = text; _livePopColor = c; }
+        private void LivePop(float x, float y, string text, Color c, float room = 1880f) { _livePopRoom = room; _livePopAt = Now; _livePopX = x; _livePopY = y; _livePopText = text; _livePopColor = c; }
 
         private void LivePopBuild(RectTransform top)
         {
@@ -259,7 +260,7 @@ namespace Deck.UI
                 float u = (now - _livePopAt) / 0.9f; bool on = u >= 0f && u < 1f;
                 t.enabled = on; if (!on) return;
                 if (t.text != _livePopText) { t.text = _livePopText; wide = t.Measure(_livePopText).x * 1.2f; }
-                float px = Mathf.Clamp(_livePopX, 240f, 1680f), pop = Mathf.Min(1f, (2f * Mathf.Min(px, 1920f - px) - 40f) / Mathf.Max(1f, wide));
+                float px = Mathf.Clamp(_livePopX, 240f, 1680f), pop = Mathf.Min(1f, Mathf.Min(_livePopRoom, 2f * Mathf.Min(px, 1920f - px) - 40f) / Mathf.Max(1f, wide));
                 t.color = new Color(_livePopColor.r, _livePopColor.g, _livePopColor.b, 1f - Mathf.Clamp01((u - 0.6f) / 0.4f));
                 LivePut(t, px, _livePopY - 90f * u);
                 t.transform.localScale = Vector3.one * pop * (u < 0.15f ? 0.5f + 0.7f * u / 0.15f : 1.2f - 0.2f * Mathf.Clamp01((u - 0.15f) / 0.2f));

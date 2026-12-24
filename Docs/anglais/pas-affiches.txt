@@ -600,3 +600,10 @@ Bloc de glace
 Petit bloc
 Ligne visée
 Le possédé sait
+ARCANE {0}
+Billet du code
+Bouton REPRENDRE
+Ma carte
+Menu de pause
+Rayons du talon
+Feuille {0}
