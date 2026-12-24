@@ -17,6 +17,7 @@ namespace Deck.Rules.Tests
         private static ArcanaGame Play(ulong seed, int pages, string[] classes = null)
         {
             FlowOptions opt = FlowOptions.GrandMap();
+            opt.Live = false;   // sans les mini-jeux (MiniJeuxTests) : ce sont les événements du catalogue qu'on regarde ici
             opt.Pages = pages;
             var g = new ArcanaGame(Deck.FlowTests.FlowTests.SoftBlows(), seed, opt);
             foreach (string c in classes ?? Four) g.AddPlayer(c);

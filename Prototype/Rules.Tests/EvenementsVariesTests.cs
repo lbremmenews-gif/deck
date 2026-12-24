@@ -15,6 +15,7 @@ namespace Deck.Rules.Tests
         private static ArcanaGame Play(ulong seed, List<string> recent)
         {
             FlowOptions opt = FlowOptions.GrandMap();
+            opt.Live = false;   // sans les mini-jeux (MiniJeuxTests) : ce sont les événements du catalogue qu'on regarde ici
             opt.RecentEvents = recent;
             var g = new ArcanaGame(Deck.FlowTests.FlowTests.SoftBlows(), seed, opt);   // coups d'avant le 19 décembre : les robots doivent aller assez loin pour croiser des événements
             foreach (string c in Four) g.AddPlayer(c);
