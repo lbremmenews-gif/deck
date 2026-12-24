@@ -150,8 +150,8 @@ namespace Deck.UI
                 // en combat : de x 550 à 1430, à droite de la feuille des autres joueurs (x 0 à 524) ; avant, de 370 à 1550, la bande
                 // passait sur le coin de la feuille et sur les reliques de la première ligne (captures du 12 décembre). Depuis le 13 décembre,
                 // elle s'arrête à x 1430 : mes fioles pendent sous la barre de x 1436 à 1704 (CombatScreen.FiolesVisibles.cs).
-                int lines = Mathf.Clamp(Mathf.CeilToInt((_text.text ?? "").Length / 68f), 1, 4);
-                _box.sizeDelta = new Vector2(880f, 20f + 32f * lines);
+                int lines = Mathf.Clamp(Mathf.CeilToInt((_text.text ?? "").Length / 60f), 1, 4);
+                _box.sizeDelta = new Vector2(790f, 20f + 32f * lines);   // jusqu'à x 1340 : l'intention de la Main de Dieu commence à 1364
                 _text.enableAutoSizing = true; _text.fontSizeMin = 18f; _text.fontSizeMax = 24f;
             }
         }
@@ -179,7 +179,7 @@ namespace Deck.UI
             if (_box == null) return;
             SizeBox();
             float y = Bottom ? -1048f : -(81f + _box.sizeDelta.y * 0.5f); // en combat : le haut de la bande reste sous la barre
-            _box.anchoredPosition = new Vector2(!Bottom ? 990f : AtFair ? 775f : 960f, y);
+            _box.anchoredPosition = new Vector2(!Bottom ? 945f : AtFair ? 775f : 960f, y);
         }
 
         /// <summary>Une bulle de Salem occupe la bande du haut en combat (guide du premier joueur) : la phrase du Lecteur attend, cachée,

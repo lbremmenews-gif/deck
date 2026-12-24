@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	陷阱
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	剧情反转：每位英雄丢弃手牌并重新抽牌。
 Temps mort : ce tour, aucun ange n'agit.	暂停：本回合天使都不行动。
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0}被设了陷阱：毫无效果，每位英雄失去{1}点生命。现在这张牌干净了。
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	“{0}”这张牌被设了陷阱：毫无效果，每位英雄失去{1}点生命。现在它干净了。
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	鼹鼠从{0}的肩头张望：其手牌将公开，直到战斗结束。
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0}发出信号：{1}以全桌之名被打上印记。
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0}指定{1}：本回合由其承受天使的所有攻击。
@@ -5533,7 +5533,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	一个
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	卡罗尔旅馆：你的伤治好了。我在塞勒姆集市卖东西。要离开，点击右下角的红色箭头。
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	我右边：独臂机，一台老虎机。点它可以押上你的金币。
 Porte 145 : le Diable y vend la place du possédé, très cher.	145号门：魔鬼在那里出售附身者的位置，非常贵。
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	每次十枚金币，每次入住五次机会。三只眼睛赢得奖池。三只蜥蜴，它就咬人。
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	每次十枚金币，每次入住十五次机会。三只眼睛赢得奖池。三只蜥蜴，它就咬人。
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	我的集市卖牌、印章和药瓶。你的金币在左上角。按Esc返回大厅。
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	一场考验：可以赢得券，用来向鼹鼠打听附身者。读一下规则。
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	夜谈：鼹鼠会秘密地在你的笔记里回答。线索可能是假的。
@@ -7168,3 +7168,7 @@ II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
 Onglet sombre	暗色标签页
+L'Échelle	天梯
+Le Firmament	苍穹
+Le Jardin	花园
+La Mer de Verre	玻璃海

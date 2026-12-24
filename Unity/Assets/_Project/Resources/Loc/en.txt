@@ -47,7 +47,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	the trap
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Plot twist: each hero throws away their hand and draws a new one.
 Temps mort : ce tour, aucun ange n'agit.	Time out: this turn, no angel acts.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0} was trapped: it does nothing, and each hero loses {1} HP. The card is clean now.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	The card "{0}" was trapped: it does nothing, and each hero loses {1} HP. It is clean now.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	The Mole looks over the shoulder of {0}: their hand is played face up until the end of combat.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} gives the signal: {1} is marked in the name of the whole table.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} points at {1}: this turn, they take every angel blow.
@@ -6711,7 +6711,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	An eve
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	The Carole Hotel: you're healed. I sell at SALEM'S BAZAAR. To leave, click the red arrow at the bottom right.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	To my right: the One-Armed Bandit, a slot machine. Click it to bet your coins.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Door 145: the Devil sells the Possessed's seat there, very dear.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	A pull costs ten coins, five pulls per visit. Three eyes win the jackpot. Three lizards, and it bites.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	A pull costs ten coins, fifteen pulls per visit. Three eyes win the jackpot. Three lizards, and it bites.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	My bazaar sells cards, stamps and vials. Your coins are top left. Esc to go back to the hall.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	A trial: you win vouchers to question the Mole about the Possessed. Read the rule.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	The Wake: the Mole answers in secret, in your notebook. A lead can lie.

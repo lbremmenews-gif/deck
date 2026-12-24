@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	la trampa
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Golpe de teatro: cada héroe tira su mano y roba otra.
 Temps mort : ce tour, aucun ange n'agit.	Tiempo muerto: este turno ningún ángel actúa.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0} tenía trampa: no hace nada, y cada héroe pierde {1} PV. Ahora la carta está limpia.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	La carta «{0}» tenía trampa: no hace nada, y cada héroe pierde {1} PV. Ahora está limpia.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	El Topo mira por encima del hombro de {0}: su mano se juega a la vista hasta el final del combate.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} da la señal: {1} queda marcado en nombre de toda la mesa.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} señala a {1}: este turno recibe todos los golpes de los ángeles.
@@ -5544,7 +5544,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Un eve
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	El Carole Hotel: ya estás curado. Yo vendo en el BAZAR DE SALEM. Para irte, haz clic en la flecha roja, abajo a la derecha.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	A mi derecha: el Manco, una máquina tragaperras. Haz clic en él para apostar tus monedas.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Puerta 145: el Diablo vende allí el puesto del poseído, muy caro.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	La tirada cuesta diez monedas, cinco tiradas por visita. Tres ojos ganan el bote. Tres lagartos, y muerde.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	La tirada cuesta diez monedas, quince tiradas por visita. Tres ojos ganan el bote. Tres lagartos, y muerde.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	Mi bazar vende cartas, sellos y frascos. Tus monedas están arriba a la izquierda. Esc para volver al vestíbulo.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Una prueba: se ganan vales para preguntarle al Topo sobre el poseído. Lee la regla.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	La Velada: el Topo responde en secreto, en tu cuaderno. Una pista puede mentir.
@@ -7176,3 +7176,7 @@ II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
 Onglet sombre	Pestaña oscura
+L'Échelle	La Escalera
+Le Firmament	El Firmamento
+Le Jardin	El Jardín
+La Mer de Verre	El Mar de Cristal

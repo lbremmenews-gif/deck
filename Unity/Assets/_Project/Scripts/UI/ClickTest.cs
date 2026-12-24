@@ -1358,9 +1358,9 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.3f);
 
             // l'avis « Atout piégé » (fil des cartes du 11 déc.) : la bande sous la barre du haut ne cache ni les bulles des anges ni la liste des héros
-            Screen.DebugShowTrap("Les Vases communicants était piégé : il ne fait rien, et chaque héros perd 6 PV. La carte est saine, maintenant.");
+            Screen.DebugShowTrap("La carte « Les Vases communicants » était piégée : elle ne fait rien, et chaque héros perd 6 PV. Elle est saine, maintenant.");
             yield return new WaitForSecondsRealtime(0.5f);
-            Rect trap = Screen.DebugShowTrap("Les Vases communicants était piégé : il ne fait rien, et chaque héros perd 6 PV. La carte est saine, maintenant.");
+            Rect trap = Screen.DebugShowTrap("La carte « Les Vases communicants » était piégée : elle ne fait rien, et chaque héros perd 6 PV. Elle est saine, maintenant.");
             yield return new WaitForSecondsRealtime(0.6f);
             Check(Screen.DebugTrapNotice.Length > 0 && trap.width > 0, "l'avis « Atout piégé » s'affiche (bande de " + (int)trap.width + " x " + (int)trap.height + " à y " + (int)trap.y + ")");
             Check(trap.yMax <= Screen.DebugIntentTop, "la bande « Atout piégé » s'arrête au-dessus des bulles des anges (bas " + (int)trap.yMax + ", bulles à " + (int)Screen.DebugIntentTop + ")");

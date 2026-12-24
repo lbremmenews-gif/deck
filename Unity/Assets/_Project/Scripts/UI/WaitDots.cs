@@ -96,7 +96,7 @@ namespace Deck.UI
             {
                 _shown = n;
                 string dots = "";
-                for (int i = 0; i < 3; i++) dots += i < n ? "." : "<alpha=#00>.</alpha>";
+                for (int i = 0; i < 3; i++) dots += i == n ? "<alpha=#00>." : ".";   // une fois transparents, les points restants le restent (« </alpha> » n'existe pas : écrit en transparent, il poussait la phrase à gauche)
                 // la phrase est traduite entière, avec ses points de suspension : les points animés empêchaient de la reconnaître
                 if (_t is LocText l && !Loc.IsFrench) l.Put(_base + dots, Loc.T(_base + "…").TrimEnd('…', ' ') + dots);
                 else _t.text = _base + dots;

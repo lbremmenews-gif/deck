@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	la trappola
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Colpo di scena: ogni eroe getta la mano e ne pesca un'altra.
 Temps mort : ce tour, aucun ange n'agit.	Tempo morto: in questo turno nessun angelo agisce.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0} aveva una trappola: non fa nulla, e ogni eroe perde {1} PV. Ora la carta è sana.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	La carta «{0}» aveva una trappola: non fa nulla, e ogni eroe perde {1} PV. Ora è sana.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	La Talpa guarda da sopra la spalla di {0}: la sua mano si gioca scoperta fino alla fine del combattimento.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} dà il segnale: {1} è marchiato a nome di tutto il tavolo.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} indica {1}: in questo turno è lui a incassare tutti i colpi degli angeli.
@@ -5541,7 +5541,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Un eve
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	Il Carole Hotel: eccoti curato. Io vendo al BAZAR DI SALEM. Per ripartire, clicca la freccia rossa in basso a destra.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	Alla mia destra: il Monco, una slot machine. Cliccalo per puntare le tue monete.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Porta 145: il Diavolo ci vende il posto del posseduto, a caro prezzo.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	La giocata costa dieci monete, cinque giocate per visita. Tre occhi vincono il montepremi. Tre lucertole, e morde.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	La giocata costa dieci monete, quindici giocate per visita. Tre occhi vincono il montepremi. Tre lucertole, e morde.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	Il mio bazar vende carte, timbri e fiale. Le tue monete sono in alto a sinistra. Esc per tornare nella hall.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Una prova: ci si vincono dei buoni per interrogare la Talpa sul posseduto. Leggi la regola.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	La Veglia: la Talpa risponde in segreto, nel tuo taccuino. Una pista può mentire.
@@ -7173,3 +7173,7 @@ II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
 Onglet sombre	Scheda scura
+L'Échelle	La Scala
+Le Firmament	Il Firmamento
+Le Jardin	Il Giardino
+La Mer de Verre	Il Mare di Vetro

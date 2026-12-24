@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	ловушка
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Поворот сюжета: каждый герой бросает руку и берёт новую.
 Temps mort : ce tour, aucun ange n'agit.	Тайм-аут: в этот ход ни один ангел не действует.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0}: внутри была ловушка. Эффекта нет, каждый герой теряет {1} ОЗ. Теперь карта чиста.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	В карте «{0}» была ловушка: эффекта нет, каждый герой теряет {1} ОЗ. Теперь она чиста.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	Крот заглядывает через плечо ({0}): эта рука играется в открытую до конца боя.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} подаёт знак: {1} получает метку от имени всего стола.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} указывает: {1} в этот ход принимает все удары ангелов.
@@ -5566,7 +5566,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Соб
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	Carole Hotel: здоровье поправлено. Я торгую на БАЗАРЕ САЛЕМА. Чтобы уйти, нажми красную стрелку справа внизу.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	Справа от меня: Однорукий, игровой автомат. Нажми на него, чтобы поставить монеты.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Дверь 145: там Дьявол продаёт место одержимого, очень дорого.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Попытка стоит десять монет, пять попыток за заход. Три глаза забирают джекпот. Три ящерицы, и он кусается.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Попытка стоит десять монет, пятнадцать попыток за заход. Три глаза забирают джекпот. Три ящерицы, и он кусается.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	Мой базар продаёт карты, штампы и флаконы. Твои монеты слева вверху. Esc: вернуться в вестибюль.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Испытание: здесь выигрывают талоны, чтобы расспросить Крота об одержимом. Прочти правило.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Посиделки: Крот отвечает тайно, в твоём блокноте. Зацепка может лгать.
@@ -7202,3 +7202,7 @@ II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
 Onglet sombre	Тёмная вкладка
+L'Échelle	Лестница
+Le Firmament	Твердь
+Le Jardin	Сад
+La Mer de Verre	Стеклянное море

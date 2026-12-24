@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	die Falle
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Theatercoup: Jeder Held wirft seine Hand weg und zieht eine neue.
 Temps mort : ce tour, aucun ange n'agit.	Auszeit: In diesem Zug handelt kein Engel.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0} war präpariert: keine Wirkung, und jeder Held verliert {1} LP. Jetzt ist die Karte sauber.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	Die Karte „{0}“ war präpariert: keine Wirkung, und jeder Held verliert {1} LP. Jetzt ist sie sauber.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	Der Maulwurf schaut {0} über die Schulter: Diese Hand wird bis zum Kampfende offen gespielt.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} gibt das Zeichen: {1} ist im Namen des ganzen Tisches gezeichnet.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} zeigt auf {1}: In diesem Zug gehen alle Schläge der Engel dorthin.
@@ -5577,7 +5577,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Ein Er
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	Das Carole Hotel: Du bist geheilt. Ich verkaufe in SALEMS BASAR. Zum Weiterziehen klick auf den roten Pfeil unten rechts.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	Rechts von mir: der Einarmige, ein Spielautomat. Klick darauf, um deine Münzen zu setzen.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Tür 145: Dort verkauft der Teufel den Platz des Besessenen, sehr teuer.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Ein Versuch kostet zehn Münzen, fünf Versuche pro Besuch. Drei Augen gewinnen den Jackpot. Drei Echsen, und er beißt.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Ein Versuch kostet zehn Münzen, fünfzehn Versuche pro Besuch. Drei Augen gewinnen den Jackpot. Drei Echsen, und er beißt.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	Mein Basar verkauft Karten, Stempel und Phiolen. Deine Münzen stehen oben links. Esc bringt dich zurück in die Lobby.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Eine Prüfung: Hier gewinnt man Gutscheine, um den Maulwurf über den Besessenen zu befragen. Lies die Regel.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Die Abendrunde: Der Maulwurf antwortet heimlich, in deinem Notizbuch. Eine Spur kann lügen.
@@ -7224,3 +7224,7 @@ II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
 Onglet sombre	Dunkler Reiter
+L'Échelle	Die Leiter
+Le Firmament	Das Firmament
+Le Jardin	Der Garten
+La Mer de Verre	Das Gläserne Meer

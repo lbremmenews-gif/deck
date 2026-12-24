@@ -136,7 +136,7 @@ namespace Deck.UI
 
             // le Bagage : en haut à droite, entre le titre (x 1052) et la liste des joueurs (x 1741), au-dessus des malles (y 295) ;
             // la phrase du bas dit déjà que les autres choisissent en même temps
-            new Tip { key = "bagage", x = 1212f, y = 70f, w = 506f, text = "Choisis un bagage : trois cartes pour ton deck, ou une relique." },
+            new Tip { key = "bagage", x = 1264f, y = 66f, w = 444f, text = "Choisis un bagage : trois cartes pour ton deck, ou une relique." },
             Low("possede", "Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite."),
             // au possédé seul (demande de Loïc du 11 déc.) : il voit la carte dévoilée, les autres non
             // le possédé, chaque chose à son heure (retour de Loïc du 11 déc. : « Salem n'aide pas assez le traître », la Dîme et les objectifs)
@@ -187,7 +187,7 @@ namespace Deck.UI
             // et sa bulle (x 126 à 624) restent libres, ta carte (y 455) et celle de la Taupe (y 359, sous la bulle) aussi
             new Tip { key = "diable_hall", x = 690f, y = 196f, text = "Porte 145 : le Diable y vend la place du possédé, très cher." },
             // devant la machine : en haut, sur le ruban LE MANCHOT et l'auréole (décor) ; le tableau des gains, le bras, la feuille et les boutons restent libres
-            new Tip { key = "manchot", x = 600f, y = 64f, text = "Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord." },
+            new Tip { key = "manchot", x = 600f, y = 64f, text = "Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord." },
             // le bazar : une bande basse sous le panneau des articles et sa ligne grise (y 783 à 841), à droite de la flèche du retour
             // (revue PC 24 : la bulle haute de 196, posée en bas comme les autres, couvrait la fin de la ligne grise)
             new Tip { key = "bazar", x = 180f, y = 1012f, bottom = true, w = 1520f, strip = true, text = "Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall." },

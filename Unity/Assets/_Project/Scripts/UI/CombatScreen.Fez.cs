@@ -378,7 +378,7 @@ namespace Deck.UI
             RectTransform strip = UiKit.Rect("Souffle", _topStage);
             strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
             strip.pivot = new Vector2(0.5f, 0.5f);
-            float sw = italic ? 980f : 1180f;
+            float sw = italic ? 980f : 1100f;   // de x 410 à 1510 : les fiches des alliés s'arrêtent à 400
             strip.anchoredPosition = new Vector2(960, -y);
             slot = strip;
             Image paper = Img(strip, "panneau_chemin", "Papier");

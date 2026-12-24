@@ -236,6 +236,13 @@ namespace Deck.UI
             string label = f.hotel.ready ? "TU REPARS" : s.pullsLeft <= 0 ? "IL DORT JUSQU'AU PROCHAIN PASSAGE" : f.gold < s.stake ? "PAS ASSEZ DE PIÈCES" : "TIRER LE BRAS  ·  " + s.stake;
             Button pull = KitButton(_phase, "bouton_jaune", label, 1635, 690, 420, 86, label.Length > 22 ? 19 : 28, UiKit.Ink, () => SlotPull(f));
             pull.interactable = canPull && !rolling;
+            if (label.Length > 22 && pull.GetComponentInChildren<TextMeshProUGUI>() is TextMeshProUGUI pl)
+            {
+                // « IL DORT JUSQU'AU PROCHAIN PASSAGE » dépassait du bouton des deux côtés : sur deux lignes, dans le cadre
+                pl.textWrappingMode = TextWrappingModes.Normal;
+                pl.margin = new Vector4(26f, 4f, 30f, 12f);
+                pl.enableAutoSizing = true; pl.fontSizeMin = 12f; pl.fontSizeMax = 20f;
+            }
             Button rig = null;
             if (s.canRig && !f.hotel.ready)
             {
