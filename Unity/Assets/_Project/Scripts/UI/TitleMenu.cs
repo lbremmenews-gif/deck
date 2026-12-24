@@ -58,9 +58,6 @@ namespace Deck.UI
         private bool _simClick;
 
         // éléments de page à animer
-        private readonly List<(TextMeshProUGUI t, Image left, Image right, float y)> _words = new List<(TextMeshProUGUI, Image, Image, float)>();
-        private readonly List<Image> _wordLines = new List<Image>();
-        private int _wordLineSel = -1; private float _wordLineAt;
         private readonly List<(RectTransform rt, Image im, float x, float y)> _panels = new List<(RectTransform, Image, float, float)>();
         private readonly List<(RectTransform rt, string cls)> _thumbs = new List<(RectTransform, string)>();
         private RectTransform _bigCard;
@@ -73,12 +70,11 @@ namespace Deck.UI
         public bool DebugShownLocked;
         public string DebugShownClass => _shownCls;
         private const string CheatWord = "CODES DE TRICHE";
-        /// <summary>Les choix de l'accueil ; QUITTER toujours en dernier (TitleMenu.Tear.cs). « CODES DE TRICHE » n'est là que si CheatMenu, et pas à la
-        /// hauteur de RÉGLAGES : ses deux yeux toucheraient l'enseigne HOTEL.</summary>
+        /// <summary>Les choix de l'accueil ; QUITTER toujours en dernier (TitleMenu.Tear.cs). « CODES DE TRICHE » n'est là que si CheatMenu.
+        /// Les deux premiers sont les grandes plaques (TitleMenu.Home.cs).</summary>
         private static readonly string[] TitleWords = CheatMenu
             ? new[] { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", CheatWord, "RÉGLAGES", "QUITTER" }
             : new[] { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", "RÉGLAGES", "QUITTER" };
-        private static readonly float[] TitleY = { 558f, 620f, 682f, 744f, 806f, 868f };
         private static readonly Color Veil = new Color(0.114f, 0.102f, 0.137f, 0.7f);
         private static readonly Color HpRed = UiKit.Hex(0xe8573f);
 
@@ -209,7 +205,7 @@ namespace Deck.UI
             _redraw = _current == p;   // la même page redessinée (un réglage cliqué) : sa feuille ne revient pas en glissant
             _current = p;
             UiKit.Clear(_page);
-            _words.Clear(); _wordLines.Clear(); _climbers.Clear(); ClearTablePics(); _wordLineSel = -1; _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _ficheMedal = null; _okTab = null; _randomTile = null;
+            _words.Clear(); _climbers.Clear(); ClearTablePics(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _ficheInk = null; _ficheMedal = null; _okTab = null; _randomTile = null;
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
@@ -315,14 +311,14 @@ namespace Deck.UI
             // le logo imprimé (20 décembre : lettrine rouge des cartes + capitales d'imprimerie, Resources/Ui/logo_titre, Docs/maquette-vfx/logo.js) ;
             // sans lui, l'ancien titre tapé
             Image logo = Img(_page, "logo_titre", "Logo");
-            if (logo.sprite != null) Place(logo.rectTransform, x, _hasBook ? 302 : 322, _hasBook ? 840 : 1100, _hasBook ? 202 : 264);
+            if (logo.sprite != null) Place(logo.rectTransform, x, _hasBook ? HoLogoY : 322, _hasBook ? 840 : 1100, _hasBook ? 202 : 264);
             else
             {
                 Destroy(logo.gameObject);
                 TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
-                Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
+                Place(title.rectTransform, x, _hasBook ? HoLogoY + 8f : 330, _hasBook ? 840 : 1200, 130);
             }
-            float ly = _hasBook ? 396f : 416f;
+            float ly = _hasBook ? HoRuleY : 416f;
             // deux traits tremblés à la plume (notes_trait) plutôt que deux rectangles nets
             Image l1 = Img(_page, "notes_trait", "Trait"), l2 = Img(_page, "notes_trait", "Trait");
             foreach ((Image l, float dx) in new[] { (l1, -235f), (l2, 235f) })
@@ -332,23 +328,8 @@ namespace Deck.UI
             }
             Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, x, ly, 80, 52);
             TextMeshProUGUI sub = Txt(_page, Tagline, 27, UiKit.Ink, false);
-            Place(sub.rectTransform, x, _hasBook ? 448 : 470, _hasBook ? 820 : 900, 40);
-            for (int i = 0; i < TitleWords.Length; i++)
-            {
-                TextMeshProUGUI w = Txt(_page, TitleWords[i], 34, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-                Place(w.rectTransform, x, WordY(i), 700, 56);
-                Image a = Img(_page, "picto_oeil", "Œil gauche"), b = Img(_page, "picto_oeil", "Œil droit");
-                a.rectTransform.sizeDelta = b.rectTransform.sizeDelta = new Vector2(46, 30);
-                a.enabled = b.enabled = false;
-                _words.Add((w, a, b, WordY(i)));
-                // le trait de plume qui se trace sous le mot choisi (polir, 21 décembre)
-                Image ul = Img(_page, "notes_trait", "Trait sous le mot");
-                if (ul.sprite == null) ul.color = UiKit.Red;
-                ul.rectTransform.anchorMin = ul.rectTransform.anchorMax = new Vector2(0f, 1f);
-                ul.rectTransform.pivot = new Vector2(0f, 0.5f);
-                ul.enabled = false;
-                _wordLines.Add(ul);
-            }
+            Place(sub.rectTransform, x, _hasBook ? HoTagY : 470, _hasBook ? 820 : 900, 40);
+            DrawHomeWords(); // les plaques et les fiches (TitleMenu.Home.cs)
             DrawIdentity(UiKit.Ink, _hasBook ? new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.9f) : UiKit.Muted, !_hasBook);
             SalemWelcome();
         }
@@ -924,48 +905,7 @@ namespace Deck.UI
             switch (_current)
             {
                 case Page.Cover: TickCover(m, click, kb); break;
-                case Page.Title:
-                {
-                    int hover = -1;
-                    for (int i = 0; i < _words.Count; i++) if (Mathf.Abs(m.x - MenuX) < 300f && Mathf.Abs(m.y - _words[i].y) < 28f) hover = i;
-                    if (hover >= 0 && hover != _sel) { _sel = hover; Sfx.Varied("survol", 0.4f, 0.08f); }
-                    if (hover >= 0) GameCursor.Over(); // les mots du menu ne sont pas des boutons : la main d'ange rayonne quand même
-                    if (kb != null && kb.downArrowKey.wasPressedThisFrame) { _sel = (_sel + 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
-                    if (kb != null && kb.upArrowKey.wasPressedThisFrame) { _sel = (_sel + _words.Count - 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
-                    for (int i = 0; i < _words.Count; i++)
-                    {
-                        var w = _words[i];
-                        bool on = i == _sel;
-                        w.t.color = on ? UiKit.Red : UiKit.Ink;
-                        w.t.fontSize = on ? 40f : 34f;
-                        w.left.enabled = w.right.enabled = on;
-                        if (on)
-                        {
-                            float half = w.t.preferredWidth * 0.5f;
-                            Place(w.left.rectTransform, MenuX - half - 52f, w.y, 46, 30);
-                            Place(w.right.rectTransform, MenuX + half + 52f, w.y, 46, 30);
-                        }
-                        if (i < _wordLines.Count && _wordLines[i] != null)
-                        {
-                            // le trait d'encre se trace de gauche à droite en 0,18 s sous le mot choisi
-                            Image ul = _wordLines[i];
-                            ul.enabled = on;
-                            if (on)
-                            {
-                                if (_wordLineSel != i) { _wordLineSel = i; _wordLineAt = Time.time; }
-                                float k = Mathf.Clamp01((Time.time - _wordLineAt) / 0.18f);
-                                k = 1f - (1f - k) * (1f - k);
-                                float full = w.t.preferredWidth + 16f;
-                                ul.rectTransform.sizeDelta = new Vector2(full, 8f);
-                                ul.rectTransform.anchoredPosition = new Vector2(MenuX - full * 0.5f, -(w.y + 26f));
-                                if (ul.sprite != null) { ul.type = Image.Type.Filled; ul.fillMethod = Image.FillMethod.Horizontal; ul.fillOrigin = 0; ul.fillAmount = k; }
-                                else ul.rectTransform.sizeDelta = new Vector2(full * k, 4f);
-                            }
-                        }
-                    }
-                    if ((click && hover >= 0) || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))) Activate(_sel);
-                    break;
-                }
+                case Page.Title: TickHome(m, click, kb); break; // TitleMenu.Home.cs
                 case Page.Mode:
                 case Page.Table:
                 {
@@ -1142,9 +1082,9 @@ namespace Deck.UI
                 float until = Time.realtimeSinceStartup + 3f;
                 while (DebugBookOpening && Time.realtimeSinceStartup < until) yield return null;
                 yield return new WaitForSecondsRealtime(0.5f);
-                Debug.Log("[TITRE] Livre ouvert : " + _bookOpen + ", page " + _current + ", " + _words.Count + " choix, le premier à x " + MenuX + ", y " + WordY(0));
+                Debug.Log("[TITRE] Livre ouvert : " + _bookOpen + ", page " + _current + ", " + _words.Count + " choix, le premier à x " + WordAt(0).x + ", y " + WordAt(0).y + ", images manquantes «" + DebugHomeMissing + " »" + (DebugHomeMissing == "" ? "" : " (ÉCHEC)"));
             }
-            _simPointer = new Vector2(MenuX, WordY(0));
+            _simPointer = WordAt(0);
             _blinkUntil = 0f; _nextBlink = Time.time + 6f; // l'œil ouvert sur la capture (il clignait juste à l'ouverture du Livre)
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
@@ -1184,7 +1124,7 @@ namespace Deck.UI
                 Show(Page.Title);
                 yield return new WaitForSecondsRealtime(0.4f);
             }
-            _simPointer = new Vector2(MenuX, WordY(0));
+            _simPointer = WordAt(0);
             // les jouets de l'accueil : l'œil cligne, une carte au pied de l'échelle saute (comme après un clic)
             _blinkUntil = Time.time + 0.3f; if (_footHopAt.Length > 1) _footHopAt[1] = Time.time;
             yield return new WaitForSecondsRealtime(0.12f);
@@ -1328,13 +1268,13 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             int footAll = DebugFootCards;
             yield return Shot(Path.Combine(dir, "unity_accueil_six_heros.png"));
-            // le trait de plume sous le mot choisi, sous QUITTER (revue PC 26 : vérifier qu'il ne touche pas le Q)
+            // la fiche choisie se lève et passe à l'ocre
             {
                 int keepSel = _sel;
                 _sel = _words.Count - 1;
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot(Path.Combine(dir, "unity_accueil_quitter.png"));
-                Debug.Log("[TITRE] trait sous le mot : " + (_wordLines.Count > _sel && _wordLines[_sel] != null && _wordLines[_sel].enabled ? "posé sous " + _words[_sel].t.text : "absent (ÉCHEC)"));
+                Debug.Log("[TITRE] QUITTER choisi : fiche levée " + _words[_sel].lift.ToString("0.0") + (_words[_sel].lift > 0.9f ? "" : " (ÉCHEC)"));
                 _sel = keepSel;
             }
             // l'escargot des marges (polir, 20 décembre) : posé sur l'horizon, il avance, et rentre dans sa coquille quand on le pique
