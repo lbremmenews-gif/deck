@@ -454,22 +454,23 @@
 
   function owl(ctx, P) {
     P = P || Z; const sd = 37 + 977 * (P.f % 3);
-    const r = rnd(sd); frame(ctx, r, 'V', 'LE HIBOU', '#f1e7cf'); heroGround(ctx, r, YELLOW);
+    const r = rnd(sd); frame(ctx, r, 'V', 'LE HIBOU', OMBRE ? OMB.sky : '#f1e7cf'); heroGround(ctx, r, OMBRE ? OMB.ground : YELLOW);
     // colonnes
     if (!PRISON) {
     shape(ctx, r, [[62, 140], [108, 140], [108, 600], [62, 600]], BLUE, 5); shape(ctx, r, [[404, 140], [450, 140], [450, 600], [404, 600]], BLUE, 5);
     hatch(ctx, r, 70, 160, 70, 590, 30, 30, 0); hatch(ctx, r, 412, 160, 412, 590, 30, 30, 0);
-    shape(ctx, r, [[52, 118], [118, 118], [118, 142], [52, 142]], YELLOW, 5); shape(ctx, r, [[394, 118], [460, 118], [460, 142], [394, 142]], YELLOW, 5);
+    const cap = OMBRE ? OMB.cap : YELLOW;
+    shape(ctx, r, [[52, 118], [118, 118], [118, 142], [52, 142]], cap, 5); shape(ctx, r, [[394, 118], [460, 118], [460, 142], [394, 142]], cap, 5);
     }
     // auréole qui jaillit derrière lui
     if (P.act > 0.03) { const R = 150 * P.act; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 + P.t * 0.5, l = (i % 2 ? 1.0 : 0.78) * R; shape(ctx, r, [[256 + Math.cos(a - 0.17) * 60, 262 + Math.sin(a - 0.17) * 60], [256 + Math.cos(a) * (60 + l), 262 + Math.sin(a) * (60 + l)], [256 + Math.cos(a + 0.17) * 60, 262 + Math.sin(a + 0.17) * 60]], i % 2 ? RED : YELLOW, 2.5); } }
     // manteau qui s'ouvre
     const w = 22 * P.act - 10 * P.an;
     shape(ctx, r, [[176, 330], [336, 330], [398 + w, 520], [380 + w, 604], [132 - w, 604], [114 - w, 520]], HB(RED), 7);
-    shape(ctx, r, [[222, 340], [290, 340], [316, 604], [196, 604]], CREAM, 5);
+    shape(ctx, r, [[222, 340], [290, 340], [316, 604], [196, 604]], OMBRE ? OMB.belly : CREAM, 5);
     for (let row = 0; row < 6; row++) for (let i = 0; i < 3; i++) {
       const x = 226 + i * 30 + (row % 2) * 8, y = 372 + row * 38 + 5 * P.act * Math.sin(P.t * 10 + row * 1.3);
-      wobblyPath(ctx, [[x - 12, y], [x, y + 14], [x + 12, y]], r, 1.5, false); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+      wobblyPath(ctx, [[x - 12, y], [x, y + 14], [x + 12, y]], r, 1.5, false); ctx.lineWidth = 3; ctx.strokeStyle = OMBRE ? CREAM : INK; ctx.stroke();
     }
     if (!PRISON) { hatch(ctx, r, 130, 520, 190, 590, 10, 30, 1.2); hatch(ctx, r, 330, 590, 384, 520, 10, 30, 1.9); }
     else boulet(ctx, r, 330, 612, 424, 636);
@@ -509,18 +510,20 @@
         blob(ctx, r, 210, 256, 44, 44, FLESH, 5); blob(ctx, r, 302, 256, 44, 44, FLESH, 5);
         line(ctx, r, [[176, 258], [210, 272], [244, 258]], 5, INK, 1.5); line(ctx, r, [[268, 258], [302, 272], [336, 258]], 5, INK, 1.5);
       } else {
-        eye(ctx, r, 210, 256, 44 + 5 * P.act, P.act > 0.4 ? RED : YELLOW, 0.3 - 0.14 * P.act); eye(ctx, r, 302, 256, 44 + 5 * P.act, P.act > 0.4 ? RED : YELLOW, 0.3 - 0.14 * P.act);
+        const iris = OMBRE ? HOT : P.act > 0.4 ? RED : YELLOW;
+        eye(ctx, r, 210, 256, 44 + 5 * P.act, iris, 0.3 - 0.14 * P.act); eye(ctx, r, 302, 256, 44 + 5 * P.act, iris, 0.3 - 0.14 * P.act);
       }
       blob(ctx, r, 210, 256, 54 + 5 * P.act, 54 + 5 * P.act, null, 2.5); blob(ctx, r, 302, 256, 54 + 5 * P.act, 54 + 5 * P.act, null, 2.5);
       shape(ctx, r, [[240, 288], [256, 330 + 6 * P.act], [272, 288]], YELLOW, 5);
       // tiare
       grp(ctx, 256, 192, 0, 0, -20 * P.hop * (P.act > 0 ? 1 : 0), 1, 1, () => {
         if (DEMON) { horns(ctx, r, 256, 200, 120); return; }
-        if (FEZ) { fez(ctx, r, 256, 194, 104, tass(P)); return; }
+        if (FEZ) { fez(ctx, r, 256, 194, 104, tass(P), OMBRE && !BICORNE ? HOT : undefined); return; }   // le Fez reste rouge : on doit le reconnaître
+        const band = OMBRE ? HOT : YELLOW;   // en Ombre : la tiare noire à bandeau et pointe rouges, celle de ses cartes
         shape(ctx, r, [[206, 192], [216, 150], [296, 150], [306, 192]], RED, 6);
-        shape(ctx, r, [[220, 150], [228, 116], [284, 116], [292, 150]], YELLOW, 6);
+        shape(ctx, r, [[220, 150], [228, 116], [284, 116], [292, 150]], band, 6);
         shape(ctx, r, [[234, 116], [256, 84], [278, 116]], RED, 6);
-        blob(ctx, r, 256, 76, 8 + 5 * P.act, 8 + 5 * P.act, YELLOW, 3);
+        blob(ctx, r, 256, 76, 8 + 5 * P.act, 8 + 5 * P.act, band, 3);
       });
     });
     if (ROBOT === 0 || ROBOT === 1) torn(ctx, r, 300, 657, RED, FLESH, false, P);
@@ -660,6 +663,7 @@
   const BLUE_COCARDE = '#3f6fb0', RED_COCARDE = '#c8452f';
   const DEVIL_TAIL = '#6f6878';   // la queue de diable du Rat révélé : le gris de son corps (un rouge se perdait dans le ciel rouge)
   let DEMON = 0;   // 1 : le héros est dessiné sous sa forme démoniaque (la Révélation du possédé) : ciel rouge, corps sombre, cornes, yeux fendus
+  let OMBRE = 0;   // 1 : le Hibou en Ombre, aux couleurs de ses cartes <id>_ombre (cardart.js) : ciel violet, plumage noir, yeux rouges (planches flip_hibou*_ombre)
   let FORGE = 0;   // 0 à 4 : la taille de l'épée du Crapaud (planches flip_crapaud_forge1 à 4)
   const tass = (P, k) => (k || 1) * (7 * Math.sin(loopT(P) * Math.PI * 2) + 16 * P.st - 10 * P.an);
   function fan(ctx, r, x, y, a0, a1, n, len0, len1, wid, fills, lw, iris) {
@@ -2203,6 +2207,12 @@
     ALL[name] = (ctx, P) => { ROBOT = m; try { base(ctx, P); } finally { ROBOT = -1; } };
     window.robotNames.push(name);
   })));
+  // Le Hibou en Ombre (Loïc, 24 décembre) : la même carte, geste pour geste, aux couleurs de ses cartes <id>_ombre. L'écran échange les deux
+  // planches quand il change de forme (UI/CombatScreen.OwlShadow.cs) ; il en faut une par tenue qu'il peut porter en combat.
+  const OMB = { sky: '#786c98', ground: '#4d4270', cap: '#8d8790', belly: '#45424d', robe: '#23202a', column: '#372b57', skin: '#8d8790', tuft: '#23202a' };
+  window.shadowNames = ['hibou', 'hibou_fez', 'hibou_bicorne', 'hibou_robot0', 'hibou_robot2', 'hibou_robot3'].map(k => { const base = ALL[k], name = k + '_ombre';
+    ALL[name] = (ctx, P) => { const keep = [BLUE, GREEN, FLESH, RED]; OMBRE = 1; BLUE = OMB.column; GREEN = OMB.tuft; FLESH = OMB.skin; RED = OMB.robe;
+      try { base(ctx, P); } finally { OMBRE = 0; BLUE = keep[0]; GREEN = keep[1]; FLESH = keep[2]; RED = keep[3]; } }; return name; });
   // ---------- Les cartes des événements votés : un lieu, un objet, un détail qui dérange. Repos seulement. ----------
   const SKY = '#f1e7cf', NIGHT = '#45424d';
   function ground(ctx, r, y, fill) { shape(ctx, r, [[30, y], [482, y - 4], [482, 700], [30, 700]], fill || YELLOW, 5); hatch(ctx, r, 70, y + 44, 440, y + 48, 14, 24, 0.5); }

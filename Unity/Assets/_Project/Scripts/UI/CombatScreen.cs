@@ -740,6 +740,7 @@ namespace Deck.UI
             public bool dyingPending;
             public float enterAt = -10f; // l'ange se retourne comme une carte de tarot à son arrivée (TickFocus)
             public CageW cage; // en prison : la cage autour de sa carte (CombatScreen.Prison.cs)
+            public Texture light; // le Hibou : la planche de sa tenue en Lumière, à remettre quand il quitte l'Ombre (CombatScreen.OwlShadow.cs)
         }
 
         private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();

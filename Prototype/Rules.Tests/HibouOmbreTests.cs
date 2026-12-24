@@ -207,6 +207,18 @@ namespace Deck.Rules.Tests
             Assert.True(missing.Count == 0, "sans image d'Ombre : " + string.Join(", ", missing));
         }
 
+        /// Son portrait change aussi (CombatScreen.OwlShadow.cs) : une planche d'Ombre par tenue qu'il peut porter en combat.
+        [Fact]
+        public void Chaque_tenue_du_Hibou_a_son_portrait_d_Ombre()
+        {
+            string root = AppContext.BaseDirectory;
+            while (root != null && !System.IO.Directory.Exists(System.IO.Path.Combine(root, "Unity"))) root = System.IO.Path.GetDirectoryName(root);
+            Assert.NotNull(root);
+            string res = System.IO.Path.Combine(root, "Unity", "Assets", "_Project", "Resources");
+            foreach (string outfit in new[] { "", "_fez", "_bicorne", "_robot0", "_robot2", "_robot3" })
+                Assert.True(System.IO.File.Exists(System.IO.Path.Combine(res, "CardFlips", "flip_hibou" + outfit + "_ombre.png")), "sans portrait d'Ombre : flip_hibou" + outfit);
+        }
+
         [Fact]
         public void L_ange_designe_a_sa_bulle_et_sa_pastille()
         {

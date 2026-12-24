@@ -6241,6 +6241,7 @@ namespace Deck.UI
                                 float ts = Time.realtimeSinceStartup; while (Screen.DebugShadowHaloAlpha < 0.6f && Time.realtimeSinceStartup - ts < 4f) yield return null;
                                 Check(Screen.DebugShadowHalos >= 1, "le Hibou en Ombre : un halo d'ombre autour de sa carte (" + Screen.DebugShadowHalos + " halo, volutes à " + Screen.DebugShadowHaloAlpha.ToString("0.00") + ")");
                                 Check(Screen.DebugShadowBorders >= 1, "le Hibou en Ombre : le bord de sa carte rongé d'encre (" + Screen.DebugShadowBorders + " bord)");
+                                Check(Screen.DebugOwlSheet.EndsWith("_ombre"), "le Hibou en Ombre : son portrait change aussi (« " + Screen.DebugOwlSheet + " »)");
                                 // 18 décembre : un robot montrait une fiche au même moment, son billet couvrait le Hibou sur les deux captures
                                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                                 SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);

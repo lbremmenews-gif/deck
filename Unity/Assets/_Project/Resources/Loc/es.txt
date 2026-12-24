@@ -6354,6 +6354,7 @@ Il perd {0} Force ce tour.	Pierde {0} de Fuerza este turno.
 l'ange désigné et devient	el ángel señalado y se vuelve
 l'ange désigné. L'allié choisi devient	el ángel señalado. El aliado elegido se vuelve
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Golpea mucho más fuerte: Ataques duplicados, Armadura y curas convertidas en mucho daño. Pero es la Sombra quien señala al ángel, al azar.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	Cuando vuelva a la Luz, cada héroe ganará {0} de Armadura por carta jugada en Sombra ({1} por ahora).
 deux fois	dos veces
 trois fois	tres veces
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Forma del Búho: sus Ataques hacen el doble de daño. La Armadura y las curas de sus cartas se vuelven daño, tres veces su número. Pero es la Sombra quien señala al ángel, al azar.

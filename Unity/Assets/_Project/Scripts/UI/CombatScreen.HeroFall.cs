@@ -10,7 +10,7 @@ namespace Deck.UI
     /// pour dire qu'ils sont morts »). Quand un héros tombe à 0 PV, sa carte bascule en arrière et se couche sur le sol, au moment
     /// du coup qui l'abat ; une croix à l'encre se pose alors sur chacun de ses yeux (Art/UI/croix_oeil). Couchée, la carte est plus
     /// longue que large : elle rétrécit (FallScale) pour tenir dans sa place, sans toucher la carte voisine. Relevé, le héros se
-    /// redresse et les croix s'en vont. Tout ce qui est posé sur la carte (nom du joueur, plumes, bras arraché) tombe avec elle.
+    /// redresse et les croix s'en vont. Tout ce qui est posé sur la carte (nom du joueur, cierges, bras arraché) tombe avec elle.
     /// </summary>
     public sealed partial class CombatScreen
     {

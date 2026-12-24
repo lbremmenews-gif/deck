@@ -6351,6 +6351,7 @@ Il perd {0} Force ce tour.	Perde {0} Forza in questo turno.
 l'ange désigné et devient	l'angelo designato e diventa
 l'ange désigné. L'allié choisi devient	l'angelo designato. L'alleato scelto diventa
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Colpisce molto più forte: Attacchi raddoppiati, Armatura e cure cambiate in danni pesanti. Ma è l'Ombra a designare l'angelo, a caso.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	Quando tornerà in Luce, ogni eroe otterrà {0} Armatura per ogni carta giocata in Ombra ({1} per ora).
 deux fois	due volte
 trois fois	tre volte
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Forma del Gufo: i suoi Attacchi fanno il doppio dei danni. L'Armatura e le cure delle sue carte diventano danni, tre volte il loro numero. Ma è l'Ombra a designare l'angelo, a caso.

@@ -81,7 +81,7 @@
     }
   }
 
-  // Le bord d'Ombre : posé DEVANT la carte (sous la pastille du tour, les plumes, les cierges et l'étiquette du nom), il ronge le
+  // Le bord d'Ombre : posé DEVANT la carte (sous la pastille du tour, les cierges et l'étiquette du nom), il ronge le
   // bord de la carte d'une bande d'encre qui ne sort JAMAIS de la carte : la surbrillance jaune (mon héros, cible qu'on vise) reste
   // entière autour. Ce qui déborde vit dans la nappe, derrière tout. Il se voit même quand les cartes voisines cachent la nappe.
   // Repère : la carte (384 × 600) occupe BORD_CARTE dans l'image BW × BH ; l'écran pose l'image à 460/384 × la largeur et

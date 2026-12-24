@@ -7554,6 +7554,7 @@ Il perd {0} Force ce tour.	It loses {0} Strength this turn.
 l'ange désigné et devient	the shadowed angel and becomes
 l'ange désigné. L'allié choisi devient	the shadowed angel. The chosen ally becomes
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	It strikes much harder: Attacks doubled, Block and heals turned into heavy damage. But the Shadow picks the angel, at random.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	When it returns to Light, each hero will gain {0} Block per card played in Shadow ({1} for now).
 deux fois	twice
 trois fois	three times
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal twice the damage. The Block and heals of its cards become three times their number in damage. But the Shadow picks the angel, at random.

@@ -6345,6 +6345,7 @@ Il perd {0} Force ce tour.	它本回合失去{0}点力量。
 l'ange désigné et devient	指定天使，并变得
 l'ange désigné. L'allié choisi devient	指定天使。所选盟友变得
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	打得重得多：攻击翻倍，护甲和治疗变成大量伤害。但由暗影随机指定天使。
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	回到光明时，每名英雄按暗影中打出的牌数，每张获得{0}点护甲（目前{1}张）。
 deux fois	两倍
 trois fois	三倍
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	猫头鹰的形态：攻击造成双倍伤害。牌上的护甲和治疗变成三倍数值的伤害。但由暗影随机指定天使。

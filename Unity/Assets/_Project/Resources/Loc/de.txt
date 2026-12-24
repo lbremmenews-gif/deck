@@ -6395,6 +6395,7 @@ Il perd {0} Force ce tour.	Er verliert in diesem Zug {0} Stärke.
 l'ange désigné et devient	den beschatteten Engel und wird
 l'ange désigné. L'allié choisi devient	den beschatteten Engel. Der gewählte Verbündete wird
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Schläge sind viel härter: Angriffe verdoppelt, Rüstung und Heilung werden zu hohem Schaden. Aber der Schatten wählt den Engel, zufällig.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	Bei der Rückkehr ins Licht erhält jeder Held {0} Rüstung pro im Schatten gespielter Karte (bisher {1}).
 deux fois	zweimal
 trois fois	dreimal
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Form der Eule: Ihre Angriffe machen doppelten Schaden. Rüstung und Heilung ihrer Karten werden zu Schaden, dreimal so viel wie ihre Zahl. Aber der Schatten wählt den Engel, zufällig.
