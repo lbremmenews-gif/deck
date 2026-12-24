@@ -495,6 +495,7 @@ namespace Deck.UI
                 if (!ink) UiKit.InkOutline(chip.gameObject, 2f);
                 Image sign = Img(chip.transform, "signe_" + s.classId, "Signe");
                 Local(sign.rectTransform, -86f, 0f, ink ? 44f : 40f, ink ? 44f : 40f);
+                if (s.prison) CellBadge(chip.transform, -86f, 0f, ink ? 50f : 46f, true);
                 bool chief = g.chief == s.player;
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 21;

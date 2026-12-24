@@ -44,7 +44,7 @@ const VFX = path.resolve(__dirname, '..'), CIN = path.join(VFX, 'cinematiques');
     const out = [];
     const want = k => what === 'tout' || what === k;
     if (want('cartes') || want('evenements')) {
-      const flips = window.cardNames.concat(window.fezNames || [], window.demonNames || [], window.forgeNames || [], window.robotNames || []).filter((n, i, a) => a.indexOf(n) === i && n.indexOf('evt_') !== 0);
+      const flips = window.cardNames.concat(window.fezNames || [], window.demonNames || [], window.forgeNames || [], window.prisonNames || [], window.robotNames || []).filter((n, i, a) => a.indexOf(n) === i && n.indexOf('evt_') !== 0);
       const evts = (window.eventNames || []).map(n => 'evt_' + n);
       let names = (want('cartes') ? flips : []).concat(want('evenements') ? evts : []);
       if (pick) names = names.filter(n => pick.indexOf(n) >= 0);
