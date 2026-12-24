@@ -145,7 +145,7 @@ namespace Deck.Rules.Flow
                 case "champ": return "Une piste pour toute la table, et " + LiveK.ChampWin + " pièces chacun.";
                 case "etables": return "Une carte venue d'ailleurs, chacun.";
                 case "machin": return "Une carte de départ de chacun devient une carte rare.";
-                case "seau": return "Une carte de chacun sera toujours en main au début d'un combat.";
+                case "seau": return "La meilleure carte de chacun commence en main.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }

@@ -279,9 +279,10 @@
       const m = []; for (let i = 0; i < 96; i++) { const a = i / 96 * TAU + r() * 0.05, w = Math.pow(Math.abs(Math.sin(2 * a)), 0.7), q = 11 + 21 * w + r() * 8, ca = Math.cos(a), sa = Math.sin(a), e = q => Math.sign(q) * Math.pow(Math.abs(q), 0.62); m.push([960 + e(ca) * (510 - 6 * w), 758 + e(sa) * (172 - 2 * w), q, q * 0.84]); if (w > 0.8 && r() < 0.55) m.push([960 + e(ca) * (452 - r() * 14), 758 + e(sa) * (140 - r() * 10), q * 0.8, q * 0.66]); }
       m.forEach(q => K.shape(c, r, rond(q[0], q[1], q[2] + 5, q[3] + 5, 20), INK, 0)); m.forEach((q, i) => K.shape(c, r, rond(q[0], q[1], q[2], q[3], 20), ['#ffffff', '#f4fbfd', '#e8f5f8'][i % 3], 0)); m.forEach((q, i) => { if (i % 3 === 0) K.line(c, r, arc(q[0], q[1], q[2] * 0.62, q[3] * 0.62, 0.4, 1.9, 7), 3, '#a9cdd8', 0.3); }); });
     reflet(c, r, [[x0 + 130, y0 + 12], [x1 - 420, y0 + 11]], 7, 0.9);
-    // la robinetterie, au fond
-    tube(c, r, fil([[960, 590], [960, 552], [960, 540]]), 17, '#f0c65a', '#fff2c4', 6); P.forme(c, r, arrondi(934, 536, 986, 556, 9, 5), '#f7d57c', '#b57e24', 6); [-1, 1].forEach(s => { tube(c, r, [[960 + s * 24, 548], [960 + s * 58, 548]], 11, '#f0c65a', null, 5); K.blob(c, r, 960 + s * 66, 546, 15, 15, s < 0 ? RED : COBALT, 6); });
+    robinet(c, K.rnd(9578));
   }
+  // la robinetterie, au fond : aussi une pièce à part, pour passer devant la porte
+  function robinet(c, r, X = 0, Y = 0) { c.save(); c.translate(-X, -Y); tube(c, r, fil([[960, 590], [960, 552], [960, 540]]), 17, '#f0c65a', '#fff2c4', 6); P.forme(c, r, arrondi(934, 536, 986, 556, 9, 5), '#f7d57c', '#b57e24', 6); [-1, 1].forEach(s => { tube(c, r, [[960 + s * 24, 548], [960 + s * 58, 548]], 11, '#f0c65a', null, 5); K.blob(c, r, 960 + s * 66, 546, 15, 15, s < 0 ? RED : COBALT, 6); }); c.restore(); }
   function bord(c, r) { // 1088 x 90 : du coin (416, 900)
     c.save(); c.translate(-416, -900); const [x0, , x1, y1] = SEAU.bain; c.save(); c.beginPath(); c.rect(416, 900, 1088, 90); c.clip();
     perce(c, r, arrondi(x0, 566, x1, y1 - 14, 128, 12), arrondi(x0 + 26, 590, x1 - 26, y1 - 40, 106, 12).reverse(), degrade(c, 0, 900, 0, 950, '#ffffff', '#dfe6ee'), 0); c.restore();
@@ -314,5 +315,5 @@
     P.matiere(c, { pigment: 0.26, grain: 0.42 }); L.vignette(c, 0.18, 960, 540, 900, 1420);
   }
 
-  Object.assign(window.minijeux, { FORMES_SEAU: FORMES, TAILLES_SEAU: TAILLES, SEAU, salleDeBain: salle, bordBain: bord, objetBain, cleSeau: cle, gravure, serrureInconnue: inconnue, noeudSeau: noeud, anse, seau, plumeSeau: plume, coulee, cadenas, cadenasPetit: petit, verrouSeau: verrou, maillons, herosEnchaine: heros, marionnette, porteSeau: porte });
+  Object.assign(window.minijeux, { FORMES_SEAU: FORMES, TAILLES_SEAU: TAILLES, SEAU, salleDeBain: salle, bordBain: bord, robinetBain: robinet, objetBain, cleSeau: cle, gravure, serrureInconnue: inconnue, noeudSeau: noeud, anse, seau, plumeSeau: plume, coulee, cadenas, cadenasPetit: petit, verrouSeau: verrou, maillons, herosEnchaine: heros, marionnette, porteSeau: porte });
 })();

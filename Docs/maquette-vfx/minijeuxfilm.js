@@ -5,34 +5,28 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 const RES = path.resolve(__dirname, '../../Unity/Assets/_Project/Resources'), ART = path.resolve(__dirname, '../../Unity/Assets/_Project/Art');
 const [, , traceF, seatS, out, still] = process.argv; const seat = +seatS, tr = JSON.parse(fs.readFileSync(traceF)), W = 1280, H = 720, FPS = 30, BRIEF = 4.5;
 const HEROES = ['crapaud', 'rat', 'hibou', 'serpent'], NAMES = ['CRAPAUD', 'RAT', 'HIBOU', 'SERPENT'];
-const TXT = {
-  ouija: ['La Planche Ouija', 'Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l\'ordre. À la troisième erreur, il s\'en va.', 'Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.', 'Une carte rare chacun.'],
-  statue: ['La Statue', 'Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.', 'Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.', 'Un coffre de reliques.'],
-  garde: ['La Garde de Nuit', 'Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.', 'Clique une porte pour la fermer ou l\'ouvrir. Clique une mascotte pour l\'éblouir. Clic droit : crier où elle est.', '50 pièces et une fiole chacun.'],
-  cassette: ['La Cassette Maudite', 'Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d\'accord : la réponse la plus montrée compte.', 'Clique une réponse : toute la table la voit. Tu peux en changer tant que l\'heure tourne.', '2 cartes améliorées chacun.'],
-  mandela: ['L\'Effet Mandela', 'Retenez ce salon. La lumière va s\'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu\'un aura un faux souvenir, et il en sera sûr.', 'Clique l\'objet qui a changé. L\'objet le plus montré est la réponse de la table.', '50 pièces et une fiole chacun.'],
-  zone51: ['Zone 51', 'Courez jusqu\'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c\'est à lui de crier. Elles changent de main à chaque fois.', 'Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».', '10 pièces par joueur arrivé, et un coffre.'],
-  radio: ['La Radio des Nombres', 'Une voix d\'enfant récite un code. Chacun n\'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l\'ordre. Une touche ne compte que si deux d\'entre vous appuient dessus.', 'Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.', '2 cartes de départ oubliées chacun.'],
-  pape: ['Le Direct du Pape Reptilien', 'Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c\'est une preuve. Cliquer pour rien fait scandale.', 'Clic gauche : passer à l\'antenne. Clic droit : crier « Maintenant ! ».', '60 pièces chacun, et 25 de plus pour le scoop.'],
-  chambre: ['La Chambre Rouge', 'Ici, on parle à l\'envers. Le mot que tu entends est toujours pour un autre : remets-le à l\'endroit et dis-le-lui, il touchera l\'objet. À chaque erreur, un double s\'assoit. Au quatrième, c\'est fini.', 'Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l\'attend.', 'Chacun reçoit le double de sa meilleure carte.'],
-  champ: ['Aux Frontières du Champ', 'Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L\'autre moitié a l\'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.', 'Tu la vois : clique sa cachette pour la crier. Tu as l\'appareil : clique une cachette pour la photographier.', 'Un vrai indice, et 40 pièces chacun.'],
-  etables: ['La Porte des Étables', 'Un seul a la tablette, et voit le signe à trouver. Qu\'il le décrive, ou le dessine dans l\'eau ! Les autres le cherchent sur l\'anneau et le poussent en haut. Toute l\'adresse, et la porte s\'ouvre.', 'Avec la tablette : clic tenu, tu dessines dans l\'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».', 'Une carte venue d\'ailleurs, chacun.'],
-  machin: ['Le Machin', 'Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n\'est pas d\'accord.', 'Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l\'accuser, même la tienne.', 'Une carte de départ de chacun devient une carte rare.'],
-};
+// Les textes et les mesures de la consigne viennent du jeu : ArcanaGame.Live.cs (titre, étapes, gestes, lot) et CombatScreen.LiveBrief.cs (« Lb… », la souris de chaque geste, la couleur).
+const CS = path.resolve(__dirname, '../../Unity/Assets/_Project/Scripts'), REGLES = fs.readFileSync(CS + '/Rules/Flow/ArcanaGame.Live.cs', 'utf8'), FEUILLE = fs.readFileSync(CS + '/UI/CombatScreen.LiveBrief.cs', 'utf8');
+const T = (() => {
+  const m = new RegExp('\\{ "' + tr.id + '", new LiveText \\{ Title = "([^"]+)",\\s+Rule = "([^"]+)",\\s+Hand = "([^"]+)"').exec(REGLES), look = new RegExp('\\{ "' + tr.id + '", \\("(\\w+)", 0x(\\w{6})\\) \\}').exec(FEUILLE), coupe = q => q.split(/(?<=\.)\s+/);
+  const lot = (new RegExp('case "' + tr.id + '": return ([^;]+);').exec(REGLES) || /default: return ([^;]+);/.exec(REGLES))[1], K = new Proxy({}, { get: (_, n) => +new RegExp('\\b' + n + ' = (\\d+)').exec(REGLES)[1] });
+  return { titre: m[1], etapes: coupe(m[2]), gestes: coupe(m[3]), main: m[3], lot: new Function('LiveK', 'return ' + lot)(K), souris: look[1].toLowerCase(), teinte: '#' + look[2], C: Object.fromEntries([...FEUILLE.matchAll(/\b(Lb[A-Z]\w*) = ([\d.]+)f/g)].map(q => [q[1], +q[2]])) };
+})();
 (async () => {
   const b64 = f => fs.readFileSync(f).toString('base64');
   const F = { Titre: 'MelchisedecTitre-SemiBold.ttf', Texte: 'MelchisedecTexte-Medium.ttf', Gras: 'MelchisedecTexte-Bold.ttf', Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
   let css = ''; for (const k in F) css += '@font-face{font-family:"' + k + '";src:url(data:font/ttf;base64,' + b64(path.join(ART, 'Fonts', F[k])) + ');}\n';
-  const imgs = {}, needed = f => f.startsWith('mini_' + tr.id) || f.startsWith('mini_bulle') || f.startsWith('mini_garde_lignes') || (tr.id === 'ouija' && f.startsWith('mini_flamme')) || (['radio', 'chambre'].includes(tr.id) && f.startsWith('mini_ouija_patte')) || (['etables', 'machin'].includes(tr.id) && /^(lien_rond_|mini_rond)/.test(f));   // seulement les images de ce jeu
+  const imgs = {}, needed = f => f.startsWith('mini_' + tr.id) || f.startsWith('mini_bulle') || f.startsWith('mini_garde_lignes') || (tr.id === 'ouija' && f.startsWith('mini_flamme')) || (['radio', 'chambre', 'seau'].includes(tr.id) && f.startsWith('mini_ouija_patte')) || (['etables', 'machin'].includes(tr.id) && /^(lien_rond_|mini_rond)/.test(f));   // seulement les images de ce jeu
   for (const f of fs.readdirSync(RES + '/Ui')) if (needed(f) && f.endsWith('.png')) imgs[f.slice(0, -4)] = 'data:image/png;base64,' + b64(RES + '/Ui/' + f);
   for (const f of fs.readdirSync(RES + '/Decors')) if (needed(f) && f.endsWith('.jpg')) imgs[f.slice(0, -4)] = 'data:image/jpeg;base64,' + b64(RES + '/Decors/' + f);
   for (const h of HEROES) imgs['carte_' + h] = 'data:image/png;base64,' + b64(ART + '/Placeholders/carte_' + h + '.png');
+  for (const n of ['paquet_feuille', 'paquet_bandeau', 'consigne_rond', 'ruban_titre', 'souris_g', 'souris_t', 'souris_m', 'souris_d', 'souris_n']) imgs[n] = 'data:image/png;base64,' + b64([RES + '/Ui/', ART + '/UI/'].map(d => d + n + '.png').find(q => fs.existsSync(q)));
   imgs.visee_point = 'data:image/png;base64,' + b64(ART + '/UI/visee_point.png'); imgs.bouton_rouge = 'data:image/png;base64,' + b64(ART + '/UI/bouton_rouge.png');
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } });
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + 'body{margin:0}</style></head><body><canvas id=c width=' + W + ' height=' + H + '></canvas></body></html>');
-  for (const f of ['minijeuxfilm2.js', 'minijeuxfilm3.js', 'minijeuxfilm4.js', 'minijeuxfilm5.js', 'minijeuxfilm6.js', 'minijeuxfilm7.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
-  await p.evaluate(async ([imgs, tr, seat, HEROES, NAMES, TXT, fonts, W, BRIEF, FPS]) => {
+  for (const f of ['minijeuxfilm2.js', 'minijeuxfilm3.js', 'minijeuxfilm4.js', 'minijeuxfilm5.js', 'minijeuxfilm6.js', 'minijeuxfilm7.js', 'minijeuxfilm8.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  await p.evaluate(async ([imgs, tr, seat, HEROES, NAMES, T, fonts, W, BRIEF, FPS]) => {
     await Promise.all(fonts.map(f => document.fonts.load('30px "' + f + '"')));
     const I = {}; for (const k in imgs) { const im = new Image(); im.src = imgs[k]; await im.decode(); I[k] = im; }
     const cv = document.getElementById('c'), c = cv.getContext('2d', { alpha: false }), K = W / 1920;
@@ -70,7 +64,11 @@ const TXT = {
       }
     };
     const world = (now, fn) => { const s = (now - G.shakeAt) / 0.45, a = s >= 0 && s < 1 ? G.amp * (1 - s) : 0; c.save(); c.translate(a * Math.sin(now * 71), a * Math.cos(now * 57)); c.drawImage(I['mini_' + id], 0, 0); fn(); c.restore(); };
-    const pop = now => { const u = (now - G.popAt) / 0.9; if (u < 0 || u >= 1) return; c.save(); c.globalAlpha = 1 - cl((u - 0.6) / 0.4, 0, 1); c.translate(cl(G.popX, 240, 1680), G.popY - 90 * u); const k = u < 0.15 ? 0.5 + 0.7 * u / 0.15 : 1.2 - 0.2 * cl((u - 0.15) / 0.2, 0, 1); c.scale(k, k); txt(G.popT, -350, -80, 700, 160, 110, G.popC, { stroke: 18 }); c.restore(); };
+    const teintes = {}, teinte = (n, col) => { const k = n + col; if (teintes[k]) return teintes[k]; const im = I[n], m = document.createElement('canvas'); m.width = im.width; m.height = im.height; const g = m.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, m.width, m.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); return teintes[k] = m; };
+    const pop = now => { // le mot est sur un ruban, à sa largeur, sans sortir de l'écran (LivePopBuild)
+      const u = (now - G.popAt) / 1.1; if (u < 0 || u >= 1) return; c.font = '68px "SerifB"'; const w = Math.max(260, c.measureText(G.popT).width + 5 * G.popT.length + 190), half = w * 0.55 + 20, k = u < 0.12 ? 0.5 + 0.65 * u / 0.12 : 1.15 - 0.15 * cl((u - 0.12) / 0.15, 0, 1);
+      c.save(); c.globalAlpha = 1 - cl((u - 0.75) / 0.25, 0, 1); c.translate(cl(G.popX, half, 1920 - half), Math.max(150, G.popY - 60 * u)); c.scale(k, k); c.drawImage(teinte('ruban_titre', G.popC), -w / 2, -64, w, 128); c.letterSpacing = '5px'; txt(G.popT, -w / 2, -66, w, 128, 68, parseInt(G.popC.slice(3, 5), 16) > 127 ? INK : CREAM, { one: 1 }); c.letterSpacing = '0px'; c.restore();
+    };
     const doPop = (t, x, y, s, col) => { G.popAt = t; G.popX = x; G.popY = y; G.popT = s; G.popC = col; };
 
     const ouija = (now, v) => {
@@ -130,18 +128,21 @@ const TXT = {
       if (isNew('door', g.door)) { snd(now, 'mini_rideau', 0.8); shake(now, 5); } if (isNew('scr', g.scratch)) snd(now, 'mini_gratte', 0.9); if (isNew('kn', g.knock)) { snd(now, 'toc', 1, 0.7); shake(now, 9); }
       pop(now);
     };
-    const outils = { c, I, G, seat, tr, HEROES, NAMES, FPS, box, obox, piece, txt, snd, shake, isNew, doPop, pop, timer, world, cl, lerp, toward, INK, CREAM, OCRE, RED, HOT }, E2 = [window.ecrans2, window.ecrans3, window.ecrans4, window.ecrans5, window.ecrans6, window.ecrans7].map(f => f(outils)[id]).find(e => e);
+    const outils = { c, I, G, seat, tr, teinte, HEROES, NAMES, FPS, box, obox, piece, txt, snd, shake, isNew, doPop, pop, timer, world, cl, lerp, toward, INK, CREAM, OCRE, RED, HOT }, E2 = [window.ecrans2, window.ecrans3, window.ecrans4, window.ecrans5, window.ecrans6, window.ecrans7, window.ecrans8].map(f => f(outils)[id]).find(e => e);
     const level = v => E2 ? v.level : id === 'ouija' ? (v.ouija.done >= 6 ? 2 : v.ouija.done >= 4 ? 1 : 0) : id === 'statue' ? (v.statue.touched >= 0 ? 0 : Math.min(v.statue.dist0, v.statue.dist1) >= 34 ? 2 : 1) : v.garde.hits === 0 ? 2 : v.garde.hits === 1 ? 1 : 0;
     const words = v => { const l = level(v); return E2 ? E2.words(v) : id === 'ouija' ? [l === 2 ? '« ' + v.ouija.slots + ' »' : "L'ESPRIT S'EN VA", l === 2 ? "L'esprit a répondu. Il tient parole." : v.ouija.candles <= 0 ? "La dernière bougie vient de s'éteindre." : "Il n'a pas eu le temps de finir son mot."] : id === 'statue' ? [l === 0 ? 'ELLE VOUS A TOUCHÉS' : 'VOUS AVEZ TENU', l === 0 ? 'Personne ne regardait à ' + (v.statue.touched ? 'droite.' : 'gauche.') : l === 2 ? "Elles n'ont presque pas bougé." : 'Elles étaient tout près.'] : [v.garde.hits >= 3 ? 'TROIS INTRUSIONS' : 'SIX HEURES', l === 2 ? "Personne n'est entré cette nuit." : v.garde.hits >= 3 ? "La garde s'arrête là." : v.garde.hits === 1 ? 'Une mascotte est entrée cette nuit.' : 'Deux mascottes sont entrées cette nuit.']; };
     const banner = (a, b, k = 1, y = 0) => { c.save(); c.translate(0, y); box(0, 400, 1920, 236, 'rgba(13,10,18,0.86)'); box(0, 400, 1920, 5, OCRE); box(0, 631, 1920, 5, OCRE); c.save(); c.translate(960, 478); c.scale(k, k); txt(a, -800, -64, 1600, 128, 96, CREAM, { one: 1 }); c.restore(); txt(b, 260, 542, 1400, 76, 30, CREAM, { thin: 1 }); c.restore(); };
     const brief = now => {
-      const T = TXT[id]; world(now, () => {
+      world(now, () => {
         if (E2) E2.brief(now); else if (id === 'ouija') { candles(now, 3); c.drawImage(I.mini_ouija_goutte, 640, 720, 187, 216); } else if (id === 'statue') { angel(0, 0, 60); angel(0, 1, 60); } else { c.drawImage(I.mini_garde_cam_0, 510, 116); piece('mini_garde_masque_0', 780, 206, 340, 453); c.drawImage(I.mini_garde_lignes, 510, 116); }
       });
-      const x = 1214, y = 158, w = 650, h = 736; box(x + 10, y + 14, w, h, 'rgba(0,0,0,0.4)'); obox(x, y, w, h, '#f1ead7', 5); box(x + 16, y + 16, w - 32, 4, INK); box(x + 16, y + h - 20, w - 32, 4, INK);
-      txt(T[0], x + 30, y + 34, w - 60, 84, 66, RED, { font: 'Titre', one: 1 }); txt(T[1], x + 44, y + 130, w - 88, 200, 27, INK, { thin: 1 }); box(x + 44, y + 346, w - 88, 3, INK); txt('TA SOURIS', x + 44, y + 360, w - 88, 30, 20, RED); txt(T[2], x + 44, y + 392, w - 88, 112, 25, INK, { thin: 1 });
-      txt('SI VOUS RÉUSSISSEZ', x + 44, y + 516, w - 88, 30, 20, RED); txt(T[3], x + 44, y + 548, w - 88, 40, 27, INK);
-      if (now < 1 + seat * 0.7) { c.drawImage(I.bouton_rouge, x + 145, y + 616, 360, 88); txt('PRÊT', x + 145, y + 614, 350, 84, 36, CREAM); } else txt('On attend les autres…', x + 44, y + 632, w - 88, 56, 27, INK, { thin: 1 });
+      // la feuille : les mêmes lignes que LiveBriefSheet
+      const C = T.C, x = C.LbX, w = C.LbW, h = C.LbBand + C.LbPad + 3 * C.LbStep + C.LbGap + T.gestes.length * C.LbHand + C.LbPrize + C.LbFoot; let y = 66 + (984 - 66 - h) / 2;
+      box(x + 10, y + 14, w, h, 'rgba(0,0,0,0.4)'); c.drawImage(I.paquet_feuille, x, y, w, h); c.drawImage(teinte('paquet_bandeau', T.teinte), x, y, w, C.LbBand); txt(T.titre, x + 34, y + 16, w - 68, C.LbBand - 32, 56, CREAM, { font: 'Titre', one: 1 }); y += C.LbBand + C.LbPad;
+      T.etapes.forEach((q, i) => { c.drawImage(teinte('consigne_rond', T.teinte), x + 34, y + C.LbStep / 2 - 30, 60, 60); txt('' + (i + 1), x + 34, y + C.LbStep / 2 - 29, 60, 60, 30, CREAM); txt(q, x + 116, y + 2, w - 150, C.LbStep - 4, 27, INK, { al: 'left', thin: 1 }); y += C.LbStep; }); box(x + 34, y + C.LbGap / 2 - 1, w - 68, 3, INK); y += C.LbGap;
+      T.gestes.forEach((q, i) => { c.drawImage(I['souris_' + T.souris[i]], x + 33, y + C.LbHand / 2 - 33, 62, 66); txt(q, x + 116, y + 2, w - 150, C.LbHand - 4, 25, INK, { al: 'left', thin: 1 }); y += C.LbHand; });
+      obox(x + 34, y + 10, w - 68, C.LbPrize - 20, '#f0c04a', 4); txt('SI VOUS RÉUSSISSEZ', x + 44, y + 16, w - 88, 28, 19, '#8f2a1c'); txt(T.lot, x + 44, y + 44, w - 88, 40, 28, INK, { one: 1 }); y += C.LbPrize;
+      if (now < 1 + seat * 0.7) { c.drawImage(I.bouton_rouge, x + w / 2 - 180, y + 12, 360, 84); txt('PRÊT', x + w / 2 - 180, y + 10, 360, 84, 36, CREAM); } else txt('On attend les autres…', x + 44, y + 26, w - 88, 56, 27, INK, { thin: 1 });
       strip(now, null, now);
     };
     window.frame = i => {
@@ -149,10 +150,10 @@ const TXT = {
       if (i === 0) snd(0, 'mini_entree', 0.8); if (i < nB) { brief(now); box(0, 0, 1920, 64, '#0d0a12'); return; }
       const v = tr.frames[Math.min(tr.frames.length - 1, i - nB)][seat]; if (v.over && G.overAt < 0) { G.overAt = now; const l = level(v); if (id === 'statue' && l === 0) { G.scareAt = now; shake(now, 34); snd(now, 'mini_cri_pierre'); } else if (id === 'ouija' && l === 0) shake(now, 16); else if (id === 'cassette') snd(now, 'mini_decroche', 1, 0.8); else if (id === 'radio' && l === 2) snd(now, 'mini_porte_forte', 1); else if (id === 'chambre' && l === 2) snd(now, 'mini_chambre_ouvre', 1); else if (id === 'champ' && l === 0) snd(now, 'mini_champ_meuh', 1); else if (id === 'pape' && l !== 1) snd(now, l ? 'mini_foule_oh' : 'mini_foule_hou', 0.9); snd(now + 0.9, l === 2 ? 'foire_or' : l === 1 ? 'foire_medaille' : 'foire_rate', 0.8); }
       (E2 ? E2.draw : id === 'ouija' ? ouija : id === 'statue' ? statue : garde)(now, v); strip(now, v); if (E2 && E2.after) E2.after(v); box(0, 0, 1920, 64, '#0d0a12');
-      if (v.t < 0) { const n = cl(Math.ceil(-v.t), 1, 3); if (n !== G.count) { G.count = n; snd(now, 'tictac', 0.6, 0.8); } banner('' + n, TXT[id][2], 1 + 0.25 * cl(1 - (n + v.t), 0, 1)); } else { if (G.count > 0) { G.count = 0; snd(now, 'foire_partez', 0.8); } if (v.over && now - G.overAt > 0.9) banner(...words(v), 1, id === 'zone51' ? -328 : 312); }
+      if (v.t < 0) { const n = cl(Math.ceil(-v.t), 1, 3); if (n !== G.count) { G.count = n; snd(now, 'tictac', 0.6, 0.8); } banner('' + n, T.main, 1 + 0.25 * cl(1 - (n + v.t), 0, 1)); } else { if (G.count > 0) { G.count = 0; snd(now, 'foire_partez', 0.8); } if (v.over && now - G.overAt > 0.9) banner(...words(v), 1, id === 'zone51' ? -328 : 312); }
     };
     window.total = Math.round(BRIEF * FPS) + tr.frames.length;
-  }, [imgs, tr, seat, HEROES, NAMES, TXT, Object.keys(F), W, BRIEF, FPS]);
+  }, [imgs, tr, seat, HEROES, NAMES, T, Object.keys(F), W, BRIEF, FPS]);
   const total = await p.evaluate(() => window.total);
   const grab = async (a, n) => p.evaluate(([a, n]) => { const o = []; for (let i = a; i < a + n; i++) { window.frame(i); o.push(document.getElementById('c').toDataURL('image/jpeg', 0.9)); } return o; }, [a, n]);
   if (still !== undefined) { const at = still.split(',').map(s => Math.round(+s * FPS)); for (let i = 0; i <= Math.max(...at) && i < total; i++) { await p.evaluate(i => window.frame(i), i); if (at.includes(i)) fs.writeFileSync(out.replace(/\.\w+$/, '') + '_' + (i / FPS) + '.jpg', Buffer.from((await p.evaluate(() => document.getElementById('c').toDataURL('image/jpeg', 0.92))).split(',')[1], 'base64')); } await b.close(); return; }
