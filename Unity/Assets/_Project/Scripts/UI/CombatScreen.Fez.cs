@@ -255,12 +255,17 @@ namespace Deck.UI
             });
         }
 
-        /// <summary>Le souffle : une ligne pour moi seul, en italique, sur une bande de papier en bas au milieu, 6 secondes.</summary>
+        /// <summary>Le souffle : une ligne pour moi seul, en italique, sur une bande de papier, 6 secondes : en bas au milieu, ou en haut pendant un combat.</summary>
         private void ShowWhisper(string text)
         {
             // Hors combat (événement, coffre, insigne, carte…) : tout en bas, sur la même bande que le Lecteur, une réplique à la fois.
             if (Narrator.Bottom) { Narrator.Hide(); BottomStrip(text, 6f, "murmure", ref _whisperRt); }
-            else PaperStrip(text, 900f, true, 6f, "murmure", ref _whisperRt);
+            else
+            {
+                // En combat, à la place du Lecteur, en haut : plus bas, la bande couvrait la carte levée de la main (revue 46).
+                Narrator.Hide();
+                PaperStrip(text, 126f, true, 6f, "murmure", ref _whisperRt);
+            }
             _whisperAt = Time.realtimeSinceStartup;
         }
 

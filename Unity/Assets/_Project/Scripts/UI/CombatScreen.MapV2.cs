@@ -196,7 +196,9 @@ namespace Deck.UI
                 Image pi = Img(parent, rows[i].picto, "Légende " + rows[i].name);
                 Place(pi.rectTransform, 1674, y, 34, rows[i].picto == "picto_oeil" ? 22 : 34);
                 TextMeshProUGUI nt = Txt(parent, rows[i].name, 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(nt.rectTransform, 1710, y - 16, 176, 32);
+                // un nom long (« La Fabrique de Nuages ») passe sur deux lignes au lieu de sortir du papier
+                PlaceTL(nt.rectTransform, 1706, y - 25, 168, 50);
+                nt.textWrappingMode = TextWrappingModes.Normal; nt.lineSpacing = -12f;
                 nt.enableAutoSizing = true; nt.fontSizeMin = 13; nt.fontSizeMax = 21;
             }
 

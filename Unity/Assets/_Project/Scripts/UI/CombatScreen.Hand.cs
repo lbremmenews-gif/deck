@@ -76,7 +76,11 @@ namespace Deck.UI
             Place(bg.rectTransform, 960, 884, 640, 36);
             UiKit.InkOutline(bg.gameObject, 2f);
             TextMeshProUGUI t = Txt(bg.rectTransform, s, 17, UiKit.Red, true, TextAlignmentOptions.Center);
-            UiKit.Stretch(t.rectTransform);
+            // le papier suit sa phrase, avec de l'air de chaque côté
+            float w = Mathf.Clamp(t.Measure(s).x + 48f, 400f, 860f);
+            Place(bg.rectTransform, 960, 884, w, 36);
+            Local(t.rectTransform, 0, 0, w - 32f, 34f);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
             t.raycastTarget = false;
         }
