@@ -1,15 +1,16 @@
 // La fiche d'un stand et le comptoir de la Bouche, à la fête foraine (24 décembre) : une affiche crème sous un auvent rayé.
 //   foire_fiche : l'affiche (feuille, cadre d'encre, auvent) ; foire_prix_<id> : les quatre lots de la Taupe (pieces, fiole, carte, relique).
-//   node foirefiche.js <Resources/Ui | -> [maquette.png <capture 1920x1080 de l'allée> <stand | lots>]
-// Mesures : UI/CombatScreen.FairPoster.cs (Fp…), en pixels de l'écran 1920 x 1080.
+//   foire_ticket, foire_ticket_petit (papier blanc, teinté par le jeu) et foire_choix : le Champion et le résultat d'un stand.
+//   node foirefiche.js <Resources/Ui | -> [maquette.png <capture 1920x1080 de l'allée> <stand | lots | champion>]
+// Mesures : UI/CombatScreen.FairPoster.cs (Fp…) et FairStage.cs (Fc…), en pixels de l'écran 1920 x 1080.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'), b64 = f => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
 (async () => {
-  const [outU, preview, shot, view] = process.argv.slice(2), C = {}, ext = {}, cs = fs.readFileSync(path.join(UNITY, 'Scripts/UI/CombatScreen.FairPoster.cs'), 'utf8');
-  for (const m of cs.matchAll(/\b(Fp\w+) = (-?[\d.]+)f/g)) C[m[1]] = +m[2];
+  const [outU, preview, shot, view] = process.argv.slice(2), C = {}, ext = {}, cs = ['FairPoster', 'FairStage'].map(n => fs.readFileSync(path.join(UNITY, `Scripts/UI/CombatScreen.${n}.cs`), 'utf8')).join('\n');
+  for (const m of cs.matchAll(/\b(F[pc]\w+) = (-?[\d.]+)f/g)) C[m[1]] = +m[2];
   if (preview) {
     ext.shot = b64(shot);
-    for (const n of ['bouton_rouge', 'bouton_jaune', 'bouton_sombre', 'foire_porte_queue', 'foire_medaille_1', 'foire_medaille_2', 'foire_medaille_3', 'foire_dent'])
+    for (const n of ['bouton_rouge', 'bouton_jaune', 'bouton_sombre', 'foire_porte_queue', 'foire_medaille_1', 'foire_medaille_2', 'foire_medaille_3', 'foire_dent', 'foire_anneau_diable'])
       ext[n] = b64([`Art/UI/${n}.png`, `Resources/Ui/${n}.png`].map(q => path.join(UNITY, q)).find(q => fs.existsSync(q)));
   }
   const b = await chromium.launch({ args: ['--force-color-profile=srgb'] }), p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
@@ -38,6 +39,17 @@ const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'
       }
       K.shape(x, K.rnd(7140), [[4, 5], [W - 4, 5], [W - 4, 24], [4, 24]], OCHRE, 5.5);
     });
+    // ---- les tickets : les petits côtés sont mordus de demi-ronds, un filet pointillé fait le tour
+    const ticket = (n, w, h, s) => mk(n, w, h, x => {
+      K.setAmp(1.2); const pts = [[6, 6], [w - 6, 6]], k = Math.round((h - 12) / 28), r = (h - 12) / k / 2;
+      const bite = (cx, cy, a0, dir) => { for (let i = 1; i < 6; i++) { const a = a0 + dir * Math.PI * i / 6; pts.push([cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4)]); } };
+      for (let i = 0; i < k; i++) { const cy = 6 + r * (2 * i + 1); pts.push([w - 6, cy - r + 4]); bite(w - 6, cy, -Math.PI / 2, -1); pts.push([w - 6, cy + r - 4]); }
+      pts.push([w - 6, h - 6], [6, h - 6]);
+      for (let i = k - 1; i >= 0; i--) { const cy = 6 + r * (2 * i + 1); pts.push([6, cy + r - 4]); bite(6, cy, Math.PI / 2, -1); pts.push([6, cy - r + 4]); }
+      K.shape(x, K.rnd(s), pts, '#ffffff', 6); x.setLineDash([11, 8]); K.shape(x, K.rnd(s + 1), [[34, 17], [w - 34, 17], [w - 34, h - 17], [34, h - 17]], null, 2.5); x.setLineDash([]);
+    });
+    ticket('foire_ticket', C.FcTitleW, C.FcTitleH, 7601); ticket('foire_ticket_petit', C.FcResultW, C.FcResultH, 7611);
+    mk('foire_choix', C.FcW, C.FcH, x => { K.setAmp(1.5); const w = C.FcW, h = C.FcH; K.shape(x, K.rnd(7621), [[6, 6], [w - 6, 6], [w - 6, h - 6], [6, h - 6]], '#f5ebd1', 6.5); K.shape(x, K.rnd(7622), [[17, 17], [w - 17, 17], [w - 17, h - 17], [17, h - 17]], null, 2.5); });
     // ---- les quatre lots
     const coin = (x, s, cx, cy, c) => { K.blob(x, K.rnd(s), cx, cy + 7, 34, 15, c || OCHRE, 5); K.blob(x, K.rnd(s + 1), cx, cy, 34, 15, c || OCHRE, 5); K.blob(x, K.rnd(s + 2), cx, cy, 19, 7, null, 2.5); };
     mk('foire_prix_pieces', 200, 170, x => { K.setAmp(1.4); [[62, 134], [62, 116], [62, 98], [134, 138], [134, 120], [134, 102], [134, 84], [134, 66], [98, 146]].forEach((q, i) => coin(x, 7200 + i * 5, q[0], q[1])); K.line(x, K.rnd(7260), [[62, 40], [62, 62]], 4); K.line(x, K.rnd(7261), [[34, 50], [44, 68]], 4); K.line(x, K.rnd(7262), [[90, 50], [80, 68]], 4); });
@@ -63,8 +75,15 @@ const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'
       const m = document.createElement('canvas'); m.width = 1920; m.height = 1080; const x = m.getContext('2d'); x.textBaseline = 'middle';
       const t = (s, px, py, sz, col, f, al) => { x.font = sz + 'px "' + (f || 'Serif') + '"'; x.textAlign = al || 'center'; x.fillStyle = col || INK; x.fillText(s, px, py); };
       const wrap = (s, px, py, sz, w, lh, al, col) => { x.font = sz + 'px "Serif"'; let l = '', ls = []; for (const q of s.split(' ')) { if (x.measureText(l + q).width > w) { ls.push(l.trim()); l = ''; } l += q + ' '; } ls.push(l.trim()); ls.forEach((q, i) => t(q, px, py + (i - (ls.length - 1) / 2) * lh, sz, col, 'Serif', al)); };
-      x.drawImage(im.shot, 0, 0); x.fillStyle = 'rgba(10,5,13,.6)'; x.fillRect(0, 0, 1920, 1080); x.drawImage(res.foire_fiche, C.FpX, C.FpY);
-      if (view === 'lots') {
+      const tint = (c, col) => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const y = o.getContext('2d'); y.drawImage(c, 0, 0); y.globalCompositeOperation = 'multiply'; y.fillStyle = col; y.fillRect(0, 0, o.width, o.height); y.globalCompositeOperation = 'destination-in'; y.drawImage(c, 0, 0); return o; };
+      x.drawImage(im.shot, 0, 0); x.fillStyle = 'rgba(10,5,13,' + (view === 'champion' ? .34 : .6) + ')'; x.fillRect(0, 0, 1920, 1080); if (view !== 'champion') x.drawImage(res.foire_fiche, C.FpX, C.FpY);
+      if (view === 'champion') {
+        x.drawImage(tint(res.foire_ticket, OCHRE), 960 - C.FcTitleW / 2, C.FcTitleY); t('Champion du festival', 960, C.FcTitleY + 54, 54, INK, 'Titre'); t('Le Hibou · 360 points', 960, C.FcTitleY + 107, 29, INK, 'SerifB');
+        x.drawImage(im.foire_anneau_diable, 846, 282, 228, 251);
+        const ch = (cx, a, w, h, s, l, bt, col) => { const X = cx - C.FcW / 2, Y = C.FcTop; x.drawImage(res.foire_choix, X, Y); x.drawImage(res[a] || im[a], X + 104 - w / 2, Y + 86 - h / 2, w, h); wrap(s, X + 194, Y + 88, 23, 262, 29, 'left'); x.drawImage(im[bt], cx - 200, Y + C.FcButton - 37, 400, 74); t(l, cx, Y + C.FcButton - 2, 26, col, 'SerifB'); };
+        ch(C.FcLeft, 'foire_prix_pieces', 160, 136, 'Tout de suite, dans ta bourse.', 'PRENDRE 250 PIÈCES', 'bouton_jaune', INK); ch(C.FcRight, 'foire_anneau_diable', 116, 128, 'Allume-le sur la carte. Tu choisis seul les 3 routes suivantes.', "PRENDRE L'ANNEAU", 'bouton_rouge', CREAM);
+        x.drawImage(tint(res.foire_ticket_petit, CREAM), 40, 850); x.drawImage(im.foire_medaille_2, 92, 875, 104, 123); t('Le Tir aux Yeux', 220, 887, 23, INK, 'Serif', 'left'); t('ARGENT · 70', 220, 933, 42, INK, 'SerifB', 'left'); t('+2 dents', 220, 981, 24, RED, 'SerifB', 'left');
+      } else if (view === 'lots') {
         t('La Bouche', 960, C.FpY + C.FpLotTitle, 58, INK, 'Titre'); x.drawImage(im.foire_dent, 900, C.FpY + C.FpLotTeeth - 24, 38, 48); t('× 4', 950, C.FpY + C.FpLotTeeth, 32, INK, 'SerifB', 'left');
         const L = [['pieces', 'Des pièces', '+60 pièces.', 1, 1], ['fiole', 'Une fiole', 'Au hasard.', 2, 1], ['carte', 'Une carte rare', 'De ta classe, déjà améliorée.', 4, 1], ['relique', 'Une relique', 'Au hasard.', 7, 0]];
         L.forEach((q, k) => { const cx = 960 + (k - 1.5) * C.FpLotStep, Y = C.FpY;
