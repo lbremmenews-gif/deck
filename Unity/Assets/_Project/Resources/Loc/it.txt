@@ -5884,6 +5884,21 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	Il Ratto {0}, reso {1}
+Le Crapaud {0}, rendu {1}	Il Rospo {0}, reso {1}
+Le Hibou {0}, rendu {1}	Il Gufo {0}, reso {1}
+Le Poisson {0}, rendu {1}	Il Pesce {0}, reso {1}
+Le Chien {0}, rendu {1}	Il Cane {0}, reso {1}
+Le Serpent {0}, rendu {1}	Il Serpente {0}, reso {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Scegli la tua reliquia. Se due giocatori vogliono la stessa, decide la sorte.
+{0} / {1} ont choisi	{0} / {1} hanno scelto
+Sang versé	Sangue versato
+POUR LE RAT	PER IL RATTO
+POUR LE CRAPAUD	PER IL ROSPO
+POUR LE HIBOU	PER IL GUFO
+POUR LE POISSON	PER IL PESCE
+POUR LE CHIEN	PER IL CANE
+POUR LE SERPENT	PER IL SERPENTE
 NOUVELLE PAGE  ·  {0}	NUOVA PAGINA  ·  {0}
 Souvenirs du Rat.	Souvenir del Ratto.
 Souvenirs du Crapaud.	Souvenir del Rospo.

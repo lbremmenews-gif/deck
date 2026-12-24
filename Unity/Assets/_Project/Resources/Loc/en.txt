@@ -5176,8 +5176,8 @@ Peu importe	Doesn't matter
 PEU IMPORTE	DOESN'T MATTER
 Ton choix : peu importe	Your choice: doesn't matter
 Tu n'as pas encore choisi	You haven't chosen yet
-L'insigne	The badge
-Choisis ton insigne.	Choose your badge.
+L'insigne	The insignia
+Choisis ton insigne.	Choose your insignia.
 Qui choisit	Who chooses
 Tout le monde regarde.	Everyone is watching.
 Ton choix : {0}	Your choice: {0}
@@ -7090,6 +7090,21 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	The Rat {0}, returned {1}
+Le Crapaud {0}, rendu {1}	The Toad {0}, returned {1}
+Le Hibou {0}, rendu {1}	The Owl {0}, returned {1}
+Le Poisson {0}, rendu {1}	The Fish {0}, returned {1}
+Le Chien {0}, rendu {1}	The Dog {0}, returned {1}
+Le Serpent {0}, rendu {1}	The Snake {0}, returned {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Choose your relic. If two players want the same one, chance decides.
+{0} / {1} ont choisi	{0} / {1} have chosen
+Sang versé	Blood spilled
+POUR LE RAT	FOR THE RAT
+POUR LE CRAPAUD	FOR THE TOAD
+POUR LE HIBOU	FOR THE OWL
+POUR LE POISSON	FOR THE FISH
+POUR LE CHIEN	FOR THE DOG
+POUR LE SERPENT	FOR THE SNAKE
 NOUVELLE PAGE  ·  {0}	NEW PAGE  ·  {0}
 Souvenirs du Rat.	Keepsakes of the Rat.
 Souvenirs du Crapaud.	Keepsakes of the Toad.

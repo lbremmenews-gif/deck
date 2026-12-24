@@ -5928,6 +5928,21 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	Ratte {0}, zurück {1}
+Le Crapaud {0}, rendu {1}	Kröte {0}, zurück {1}
+Le Hibou {0}, rendu {1}	Eule {0}, zurück {1}
+Le Poisson {0}, rendu {1}	Fisch {0}, zurück {1}
+Le Chien {0}, rendu {1}	Hund {0}, zurück {1}
+Le Serpent {0}, rendu {1}	Schlange {0}, zurück {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Wähle dein Relikt. Wollen zwei Spieler dasselbe, entscheidet das Los.
+{0} / {1} ont choisi	{0} / {1} haben gewählt
+Sang versé	Vergossenes Blut
+POUR LE RAT	FÜR DIE RATTE
+POUR LE CRAPAUD	FÜR DIE KRÖTE
+POUR LE HIBOU	FÜR DIE EULE
+POUR LE POISSON	FÜR DEN FISCH
+POUR LE CHIEN	FÜR DEN HUND
+POUR LE SERPENT	FÜR DIE SCHLANGE
 NOUVELLE PAGE  ·  {0}	NEUE SEITE  ·  {0}
 Souvenirs du Rat.	Andenken der Ratte.
 Souvenirs du Crapaud.	Andenken der Kröte.

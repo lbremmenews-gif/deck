@@ -548,3 +548,10 @@ Fiche du stand
 Croix sur les yeux
 Fond de l'avis
 Place de {0}
+Rideau qui s'ouvre
+Mur du trésor
+Rayons d'or
+Pour ma bête
+Papier sous le tampon
+Mur de l'atelier
+Établi

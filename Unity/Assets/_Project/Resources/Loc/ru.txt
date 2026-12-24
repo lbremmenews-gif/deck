@@ -5909,6 +5909,21 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	Крыса {0}, возврат {1}
+Le Crapaud {0}, rendu {1}	Жаба {0}, возврат {1}
+Le Hibou {0}, rendu {1}	Сова {0}, возврат {1}
+Le Poisson {0}, rendu {1}	Рыба {0}, возврат {1}
+Le Chien {0}, rendu {1}	Пёс {0}, возврат {1}
+Le Serpent {0}, rendu {1}	Змея {0}, возврат {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Выбери реликвию. Если двое хотят одну и ту же, решает жребий.
+{0} / {1} ont choisi	Выбрали: {0} / {1}
+Sang versé	Пролитая кровь
+POUR LE RAT	ДЛЯ КРЫСЫ
+POUR LE CRAPAUD	ДЛЯ ЖАБЫ
+POUR LE HIBOU	ДЛЯ СОВЫ
+POUR LE POISSON	ДЛЯ РЫБЫ
+POUR LE CHIEN	ДЛЯ ПСА
+POUR LE SERPENT	ДЛЯ ЗМЕИ
 NOUVELLE PAGE  ·  {0}	НОВАЯ СТРАНИЦА  ·  {0}
 Souvenirs du Rat.	Сувениры Крысы.
 Souvenirs du Crapaud.	Сувениры Жабы.

@@ -2083,7 +2083,7 @@ Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.	�
 Objectif réussi. La Dîme te revient.	目标达成。什一税归你。
 Le coffre	宝箱
 Un coffre. Une relique pour chacun : dites laquelle vous voulez.	一只宝箱。每人一件遗物：说说你们想要哪件。
-Les insignes	至尊徽记
+Les insignes	徽记
 Le gardien tombé laisse ses insignes. Chacun en choisit un, l'un après l'autre.	倒下的守护者留下了徽记。每人依次选一件。
 Rien à sa taille dans le coffre.	宝箱里没有合适的东西。
 Décompte :	计票：
@@ -4327,8 +4327,8 @@ PAS POUR TOI	不是给你的
 Peu importe	随便
 Ton choix : peu importe	你的选择：随便
 Tu n'as pas encore choisi	你还没有选择
-L'insigne	至尊徽记
-Choisis ton insigne.	选择你的至尊徽记。
+L'insigne	徽记
+Choisis ton insigne.	选择你的徽记。
 Qui choisit	谁在选择
 Tout le monde regarde.	所有人都在看。
 {0}   ·   {1} / {2} ont choisi	{0}   ·   {1} / {2}已选择
@@ -4583,7 +4583,7 @@ Attention : la piste elle-même peut être fausse. Vérifiez sur le procès-verb
 au {0}	给{0}
 aux {0}	给{0}
 à la {0}	给{0}
-toi {0}, rendu {1}	你{0}，返还{1}
+toi {0}, rendu {1}	你 {0}，返还{1}
 {0} {1}, rendu {2}	{0} {1}，返还{2}
 Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	自己的牌所流的血：{0}。至于天使的攻击，从不返还。
 COMBAT N° {0}	第{0}场战斗
@@ -5876,6 +5876,21 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	老鼠 {0}，返还{1}
+Le Crapaud {0}, rendu {1}	蟾蜍 {0}，返还{1}
+Le Hibou {0}, rendu {1}	猫头鹰 {0}，返还{1}
+Le Poisson {0}, rendu {1}	鱼 {0}，返还{1}
+Le Chien {0}, rendu {1}	狗 {0}，返还{1}
+Le Serpent {0}, rendu {1}	蛇 {0}，返还{1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	选择你的遗物。如果两名玩家想要同一件，由运气决定。
+{0} / {1} ont choisi	{0} / {1}人已选择
+Sang versé	流出的血
+POUR LE RAT	给老鼠
+POUR LE CRAPAUD	给蟾蜍
+POUR LE HIBOU	给猫头鹰
+POUR LE POISSON	给鱼
+POUR LE CHIEN	给狗
+POUR LE SERPENT	给蛇
 NOUVELLE PAGE  ·  {0}	新的一页  ·  {0}
 Souvenirs du Rat.	老鼠的纪念品。
 Souvenirs du Crapaud.	蟾蜍的纪念品。

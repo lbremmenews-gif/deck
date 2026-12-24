@@ -5887,6 +5887,21 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	La Rata {0}, devuelto {1}
+Le Crapaud {0}, rendu {1}	El Sapo {0}, devuelto {1}
+Le Hibou {0}, rendu {1}	El Búho {0}, devuelto {1}
+Le Poisson {0}, rendu {1}	El Pez {0}, devuelto {1}
+Le Chien {0}, rendu {1}	El Perro {0}, devuelto {1}
+Le Serpent {0}, rendu {1}	La Serpiente {0}, devuelto {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Elige tu reliquia. Si dos jugadores quieren la misma, decide el azar.
+{0} / {1} ont choisi	{0} / {1} han elegido
+Sang versé	Sangre derramada
+POUR LE RAT	PARA LA RATA
+POUR LE CRAPAUD	PARA EL SAPO
+POUR LE HIBOU	PARA EL BÚHO
+POUR LE POISSON	PARA EL PEZ
+POUR LE CHIEN	PARA EL PERRO
+POUR LE SERPENT	PARA LA SERPIENTE
 NOUVELLE PAGE  ·  {0}	PÁGINA NUEVA  ·  {0}
 Souvenirs du Rat.	Recuerdos de la Rata.
 Souvenirs du Crapaud.	Recuerdos del Sapo.

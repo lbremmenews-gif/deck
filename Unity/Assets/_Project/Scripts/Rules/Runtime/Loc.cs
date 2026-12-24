@@ -558,6 +558,13 @@ namespace Deck.Rules
             string names = KnownList(s);
             if (names != null) return names;
 
+            // Dans un trou de modèle, « toi 6, rendu 3  ·  Le Crapaud 2, rendu 0 » : chacun pour soi, avant qu'un modèle n'avale le voisin.
+            if (depth > 0 && !tags && s.IndexOf("  ·  ", StringComparison.Ordinal) > 0)
+            {
+                string each = Join(s.Split(new[] { "  ·  " }, StringSplitOptions.None), "  ·  ", depth);
+                if (each != null) return each;
+            }
+
             char end = s[s.Length - 1];
             // Une phrase de la table qui porte son point passe avant la même coupée de son point.
             if (end == '.' && !tags && _index != null && s.IndexOf(". ", StringComparison.Ordinal) < 0)
