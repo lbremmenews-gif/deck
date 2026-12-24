@@ -126,18 +126,18 @@ namespace Deck.UI
             _trimKeep.RemoveWhere(x => !places.Contains(x));
             DebugTrimOpen = true; DebugTrimNeed = need; DebugTrimCards = 0;
 
-            HotelOverlay("LE GRAND OUBLI", 600);
+            HotelOverlay("LE GRAND OUBLI", 600, null, 2);
             string line = "Tu gardes " + need + " cartes, les autres partent pour de bon. Salem en a déjà choisi " + need + " : clique une carte pour la garder ou l'oublier.";
-            TextMeshProUGUI head = Txt(_phase, line, 22, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI head = Txt(_phase, line, 22, UiKit.Cream, false, TextAlignmentOptions.Center);
             head.fontStyle = FontStyles.Italic;
             head.enableAutoSizing = true; head.fontSizeMin = 15; head.fontSizeMax = 22;
             Place(head.rectTransform, 960, 204, 1500, 32);
 
             // à gauche, tout le deck (rangé par genre puis par nom : les copies d'une même carte se suivent) ; à droite, la carte survolée
             const float ax = 110f, aw = 1390f, ay = 286f, ah = 590f, gap = 12f;
-            TextMeshProUGUI lt = Txt(_phase, "TON DECK · " + n + " CARTES", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
+            TextMeshProUGUI lt = Txt(_phase, "TON DECK · " + n + " CARTES", 18, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(lt.rectTransform, ax, 246f, 600f, 26f);
-            Image rule = GridBox(_phase, new Color(0.114f, 0.102f, 0.137f, 0.35f), "Filet");
+            Image rule = GridBox(_phase, UiKit.Hex(0x8f7bb0), "Filet");
             PlaceTL(rule.rectTransform, 1530f, 250f, 3f, 620f);
 
             List<F.CardV> shown = deck.OrderBy(c => TrimKindOrder(c.kind)).ThenBy(c => c.name).ThenBy(c => c.up ? 1 : 0).ThenBy(c => c.index).ToList();
@@ -160,7 +160,7 @@ namespace Deck.UI
             if (hover != null) TrimShow(hover);
             else
             {
-                TextMeshProUGUI hint = Txt(_trimPreview, "Survole une carte pour la lire en grand.", 19, UiKit.Muted, false, TextAlignmentOptions.Center);
+                TextMeshProUGUI hint = Txt(_trimPreview, "Survole une carte pour la lire en grand.", 20, UiKit.Cream, false, TextAlignmentOptions.Center);
                 hint.fontStyle = FontStyles.Italic;
                 hint.textWrappingMode = TextWrappingModes.Normal;
                 Place(hint.rectTransform, 1690, 480, 300, 60);
@@ -171,8 +171,8 @@ namespace Deck.UI
             bool ready = kept == need;
             DebugTrimKept = kept; DebugTrimReady = ready;
             string tail = kept < need ? "   ·   encore " + (need - kept) + " à garder" : kept > need ? "   ·   " + (kept - need) + " de trop" : "";
-            TextMeshProUGUI count = Txt(_phase, "Gardées : " + kept + " / " + need + tail, 26, ready ? UiKit.Green : kept > need ? UiKit.Red : UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Place(count.rectTransform, 960, 922, 900, 36);
+            TextMeshProUGUI count = Txt(_phase, "Gardées : " + kept + " / " + need + tail, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            Place(count.rectTransform, 960, 930, 900, 36);   // écrit sur l'établi
             Button back = KitButton(_phase, "bouton_creme", "REVENIR AU BAZAR", 560, 996, 340, 64, 18, UiKit.Ink, () => { TrimReset(); _hotelView = 1; Redraw(); });
             DebugTarget("oubli:retour", back.targetGraphic);
             int item = it.index;
@@ -243,9 +243,9 @@ namespace Deck.UI
             face.localScale = new Vector3(w / FaceW, w / FaceW, 1f);
             if (frame != null) frame.raycastTarget = false;
             bool kept = _trimKeep.Contains(c.index);
-            TextMeshProUGUI st = Txt(_trimPreview, kept ? "GARDÉE" : "OUBLIÉE", 24, kept ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 4);
+            TextMeshProUGUI st = Txt(_trimPreview, kept ? "GARDÉE" : "OUBLIÉE", 24, kept ? UiKit.Hex(0x9fdc9a) : UiKit.Hex(0xff9a80), true, TextAlignmentOptions.Center, 4);
             Place(st.rectTransform, cx, cy + w * 0.78125f + 32f, 300f, 32f);
-            TextMeshProUGUI how = Txt(_trimPreview, kept ? "clique-la pour l'oublier" : "clique-la pour la garder", 18, UiKit.Muted, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI how = Txt(_trimPreview, kept ? "clique-la pour l'oublier" : "clique-la pour la garder", 18, UiKit.Cream, false, TextAlignmentOptions.Center);
             how.fontStyle = FontStyles.Italic;
             Place(how.rectTransform, cx, cy + w * 0.78125f + 64f, 300f, 26f);
         }

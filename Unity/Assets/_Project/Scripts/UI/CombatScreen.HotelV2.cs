@@ -244,7 +244,7 @@ namespace Deck.UI
         /// <summary>Vrai quand l'écran d'achat est posé sur le décor sombre du bazar de Salem : les places et les couleurs changent avec lui.</summary>
         private bool _bazar;
 
-        private void HotelOverlay(string title, float ribbonW, string decor = null)
+        private void HotelOverlay(string title, float ribbonW, string decor = null, int hue = 0, float raysX = 960f)
         {
             _bazar = decor != null && SceneBack(_phase, decor);
             if (_bazar)
@@ -254,7 +254,8 @@ namespace Deck.UI
                 Image cat = ToyPiece(_phase, "jouet_salem", 1716, 72, 140, 224, 50f / 140f, 118f / 224f);
                 if (cat != null) { ToyHit(cat, "salem", "miaou", 0.6f); ToyAnim(cat.rectTransform, null, "salem", ToyMove.Hop); }
             }
-            if (!_bazar) PaperVeil(_phase, 0.965f, 66f); // 0,93 avant : sur le parchemin clair, le hall se lisait encore sous les cartes
+            if (decor == null) Workshop(hue, raysX);
+            else if (!_bazar) PaperVeil(_phase, 0.965f, 66f); // 0,93 avant : sur le parchemin clair, le hall se lisait encore sous les cartes
             Image rib = Img(_phase, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, 132, ribbonW, 84);
             if (rib.sprite == null) rib.color = UiKit.Cream;
@@ -328,10 +329,10 @@ namespace Deck.UI
                 string word = stamp ? MentionWord(buying.name) : "";
                 DrawDeckPick(f, stamp ? "TAMPONNER « " + Caps(word) + " » SUR QUELLE CARTE ?" : "QUELLE CARTE OUBLIER ?",
                     c => !stamp || MentionMayFit(buying.id, c),
-                    c => { int item = _pendingBuy; _pendingBuy = -1; _hotelView = 1; PlayFlow(FK.Buy, item, c.index); });
+                    c => { int item = _pendingBuy; _pendingBuy = -1; _hotelView = 1; PlayFlow(FK.Buy, item, c.index); }, stamp ? 1 : 2);
                 if (stamp)
                 {
-                    TextMeshProUGUI why = Txt(_phase, buying.text + "   ·   " + MentionWho(buying.id) + " Une seule mention par carte.", 19, UiKit.Ink, false);
+                    TextMeshProUGUI why = Txt(_phase, buying.text + "   ·   " + MentionWho(buying.id) + " Une seule mention par carte.", 19, UiKit.Cream, false);
                     // entre le bas de la bannière (y 165) et le haut de la première rangée de cartes (y 200) : à y 192, elle touchait les cartes (PC, 13 décembre)
                     Place(why.rectTransform, 960, 182, 1500, 22);
                     why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = 18;
@@ -550,10 +551,10 @@ namespace Deck.UI
             if (pick == null || !pick.upgradable)
             {
                 // à la place des deux cartes « avant / après » : la page de droite ne reste pas vide
-                TextMeshProUGUI hint = Txt(_phase, "Clique la carte\nà améliorer.", 34, UiKit.Ink, true);
+                TextMeshProUGUI hint = Txt(_phase, "Clique la carte\nà améliorer.", 38, UiKit.Cream, true);
                 Place(hint.rectTransform, 1550, 400, 560, 110);
                 hint.lineSpacing = 12f;
-                TextMeshProUGUI free = Txt(_phase, "Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.", 22, UiKit.Ink, false);
+                TextMeshProUGUI free = Txt(_phase, "Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.", 23, UiKit.Cream, false);
                 Place(free.rectTransform, 1550, 510, 560, 80);
                 free.lineSpacing = 10f;
                 return;
@@ -563,46 +564,51 @@ namespace Deck.UI
             Image arrow = Img(_phase, "fleche_suite", "Flèche");
             Place(arrow.rectTransform, 1547, 430, 96, 35);
             arrow.color = Color.white;
-            TextMeshProUGUI a = Txt(_phase, "avant", 22, UiKit.Ink, false);
+            TextMeshProUGUI a = Txt(_phase, "avant", 23, UiKit.Cream, false);
             Place(a.rectTransform, 1375, 638, 200, 32);
-            TextMeshProUGUI b = Txt(_phase, "après", 22, UiKit.Hex(0x9a6a10), false);
+            TextMeshProUGUI b = Txt(_phase, "après", 23, WsGold, true);
             Place(b.rectTransform, 1725, 638, 200, 32);
             // Ce que l'amélioration apporte, en clair, entre les deux cartes et le bouton (retour de Loïc du 11 décembre : « certaines cartes
             // n'ont pas d'amélioration ») : le gain saute aux yeux même quand il tient en un mot qui disparaît (« Mue ») ou dans le coût.
             DebugUpGain = pick.upGain ?? "";
             if (!string.IsNullOrEmpty(pick.upGain))
             {
-                TextMeshProUGUI g = Txt(_phase, pick.upGain, 22, UiKit.Hex(0x9a6a10), true);
-                Place(g.rectTransform, 1550, 680, 640, 34);
-                g.enableAutoSizing = true; g.fontSizeMin = 15; g.fontSizeMax = 22;
+                TextMeshProUGUI g = Txt(_phase, pick.upGain, 25, WsGold, true);
+                Place(g.rectTransform, 1550, 683, 640, 36);
+                g.enableAutoSizing = true; g.fontSizeMin = 15; g.fontSizeMax = 25;
             }
             int idx = pick.index;
-            KitButton(_phase, "bouton_jaune", "AMÉLIORER", 1550, 738, 300, 76, 30, UiKit.Ink, () => StartUpgrade(idx));
+            KitButton(_phase, "bouton_jaune", "AMÉLIORER", 1550, 748, 300, 76, 30, UiKit.Ink, () => StartUpgrade(idx));
         }
 
-        // la grille du choix : de x 250 (à droite de la colonne des autres joueurs) à x 1230 (avant « avant / après ») ou 1830, de y 206 à 1000
-        // (dessous, la bande du Lecteur)
-        private const float PickX = 250f, PickRightUp = 1225f, PickRight = 1830f, PickY = 206f, PickBottom = 1000f, PickMaxW = 210f, PickGap = 20f;
+        // la grille du choix : de x 200 (à droite de la languette du retour) à x 1225 (avant « avant / après ») ou 1830. Elle tient au-dessus de
+        // l'établi (y 876) tant que les cartes y gardent 150 de large ; un très grand deck descend dessus, jusqu'à la bande du Lecteur (y 1000)
+        private const float PickX = 200f, PickRightUp = 1225f, PickRight = 1830f, PickY = 206f, PickBench = 876f, PickBottom = 1000f, PickMaxW = 230f, PickGap = 20f;
 
         /// <summary>
         /// Le deck en grille, pour en choisir une carte. Les cartes pareilles se mettent en paquet et la grille prend la plus grande taille qui
         /// tient (24 décembre) : avant, seules les 18 premières cartes se montraient, et un grand deck ne pouvait plus améliorer ni oublier les autres.
         /// </summary>
-        private void DrawDeckPick(F.FlowView f, string title, System.Func<F.CardV, bool> allowed, System.Action<F.CardV> click)
+        private void DrawDeckPick(F.FlowView f, string title, System.Func<F.CardV, bool> allowed, System.Action<F.CardV> click, int hue = 0)
         {
-            HotelOverlay(title, title.Length > 16 ? 800 : 560);
+            HotelOverlay(title, title.Length > 16 ? 880 : 560, null, hue, _hotelView == 2 ? WsRaysX : 960f);
             var stacks = StackCards(f.deck.Where(allowed).ToList());
             DebugStacks = stacks.Count;
             if (stacks.Count == 0) return;
-            float right = _hotelView == 2 ? PickRightUp : PickRight, areaW = right - PickX, areaH = PickBottom - PickY;
+            float right = _hotelView == 2 ? PickRightUp : PickRight, areaW = right - PickX;
             float cw = 60f; int cols = 1;
-            for (float w = PickMaxW; w >= 60f; w -= 5f)
+            bool Fits(float areaH, float least)
             {
-                int c = Mathf.Max(1, Mathf.FloorToInt((areaW + PickGap) / (w + PickGap)));
-                int rows = Mathf.CeilToInt(stacks.Count / (float)c);
-                cw = w; cols = c;
-                if (rows * (w * 1.5625f + PickGap) - PickGap <= areaH) break;
+                for (float w = PickMaxW; w >= least; w -= 5f)
+                {
+                    int c = Mathf.Max(1, Mathf.FloorToInt((areaW + PickGap) / (w + PickGap)));
+                    int rows = Mathf.CeilToInt(stacks.Count / (float)c);
+                    cw = w; cols = c;
+                    if (rows * (w * 1.5625f + PickGap) - PickGap <= areaH) return true;
+                }
+                return false;
             }
+            if (!Fits(PickBench - PickY, 150f)) Fits(PickBottom - PickY, 60f);
             float ch = cw * 1.5625f;
             for (int i = 0; i < stacks.Count; i++)
             {
