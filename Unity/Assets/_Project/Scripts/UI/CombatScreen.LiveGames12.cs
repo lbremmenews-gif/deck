@@ -161,7 +161,7 @@ namespace Deck.UI
             Image dark = FairBox(glass, 0, 0, ChW, ChH, UiKit.Hex(0x0b0e18), "Noir"); CuShow(dark, false); RawImage[] show = Enumerable.Range(0, 6).Select(i => LiveDecor(glass, "mini_chaine_image_" + i, ChW, ChH, UiKit.Muted)).ToArray(); foreach (RawImage s in show) LiveShow(s, 0f);
             Image strip = FairBox(glass, 0, 742f - ChY, ChW, 66, new Color(0.05f, 0.04f, 0.07f, 0.82f), "Sous-titre"); TextMeshProUGUI legend = LiveFit(FairTxt(strip.transform, "", 90, 1, ChW - 180f, 64, 38, UiKit.Cream), 18f, true); strip.gameObject.SetActive(false);
             Image reach = ToyPiece(glass, "mini_chaine_main", 0, 0, 420, 520); CuShow(reach, false); Image white = FairBox(glass, 0, 0, ChW, 8, Color.white, "Trait"); CuShow(white, false); Image halo = ToyPiece(glass, "mini_lueur", 470, 270, 160, 160), dot = ToyPiece(glass, "consigne_rond", 541, 341, 18, 18); LiveShow(halo, 0f); LiveShow(dot, 0f);
-            RectTransform kept = CuPoint("Dans la tele", glass), prey = ChMakeDoll(kept, out Image[] stare), wave = CuPoint("Main", kept, 560f - ChX, 760f - ChY); ChLook(stare, 0f, 0.4f); ToyPiece(wave, "mini_chaine_main", -210, 0, 420, 520); kept.gameObject.SetActive(false);
+            RectTransform kept = CuPoint("Retenus", glass), prey = ChMakeDoll(kept, out Image[] stare), wave = CuPoint("Main", kept, 560f - ChX, 760f - ChY); ChLook(stare, 0f, 0.4f); ToyPiece(wave, "mini_chaine_main", -210, 0, 420, 520); kept.gameObject.SetActive(false);
             ChRoom room = ChMakeRoom(stage);
 
             // ---- sur la vitre : les traces, les cris, le fantôme qu'on tient, les pattes ; puis ce qui sort de la télé
@@ -174,7 +174,7 @@ namespace Deck.UI
 
             // ---- autour : l'heure, sur l'horloge de la télé ; un conseil ; un mot, petit, à côté de ce qu'il raconte
             LiveTimer(top, 1545, 179); Image hint = FairBox(top, 430, 914, 830, 54, UiKit.Cream, "Conseil"); UiKit.InkOutline(hint.gameObject, 5f); TextMeshProUGUI said = LiveFit(FairTxt(hint.transform, "", 16, 1, 798, 52, 28, UiKit.Ink), 13f, true); hint.gameObject.SetActive(false);
-            RectTransform word = CuPoint("Petit mot", top); CanvasGroup wordVeil = word.gameObject.AddComponent<CanvasGroup>(); wordVeil.blocksRaycasts = false; Image cloth = ToyPiece(word, "ruban_titre", -290, -40, 580, 80); TextMeshProUGUI told = LiveFit(FairTxt(word, "", -225, -39, 450, 76, 34, UiKit.Cream), 13f, true); word.gameObject.SetActive(false);
+            RectTransform word = CuPoint("Ruban", top); CanvasGroup wordVeil = word.gameObject.AddComponent<CanvasGroup>(); wordVeil.blocksRaycasts = false; Image cloth = ToyPiece(word, "ruban_titre", -290, -40, 580, 80); TextMeshProUGUI told = LiveFit(FairTxt(word, "", -225, -39, 450, 76, 34, UiKit.Cream), 13f, true); word.gameObject.SetActive(false);
 
             float[] ax = Enumerable.Repeat(845f, all).ToArray(), ay = Enumerable.Repeat(560f, all).ToArray(), shock = new float[all], shockAt = Enumerable.Repeat(-9f, all).ToArray(), pressAt = Enumerable.Repeat(-9f, all).ToArray(); var stirs = new Dictionary<int, float>(); var heard = new Dictionary<int, float>();
             float caughtAt = -9f, fledAt = -9f, wordAt = -9f, breathAt = -9f, heldAt = -9f, overAt = -1f, side = 1f; Vector2 caught = Vector2.zero, fled = Vector2.zero; int touched = 0; bool first = true, reached = false;

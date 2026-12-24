@@ -8409,6 +8409,63 @@ Une carte de chacun : +3 dégâts ou Armure.	One card each: +3 damage or Block.
 Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	She saw herself in the film, and off to the corner she goes. She grades one card each, with a heavy hand.
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}: "{1}" does 3 more, forever.
 Lourde : +3 dégâts ou Armure.	Heavy: +3 damage or Block.
+La Chaîne Fantôme	The Ghost Channel
+Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	Each channel has its ghost: you only see it when it moves, right next to your paw. Found it? Shout: nearly every paw has to be on it. Press at the same time: a single paw scares it away.
+Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Move the mouse to slide your paw over the glass. Click the ghost, at the same time as the others. Right-click: shout “Here!” where your paw is.
+Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	You see them everywhere, even standing still. Press too early, or shout far from them: in the snow, everyone gets it wrong.
+Une chaise sur chaque ange, pendant {0} combats.	A chair on every angel, for {0} combats.
+Aucune chaîne libérée	No channel freed
+{0} chaînes libérées	{0} channels freed
+{0} chaîne libérée	{0} channel freed
+Toutes les chaînes remarchent. Les chaises ont pris goût au voyage : elles vous suivent.	All the channels work again. The chairs have caught the travel bug: they're following you.
+Pendant {0} combats, une chaise tombe sur chaque ange : {1} dégâts.	For {0} combats, a chair falls on every angel: {1} damage.
+La télé	The TV
+Il n'y a rien à voir, mais c'est net.	There's nothing on, but it's crystal clear.
+Pour toute la table	For the whole table
+Les chaises vous suivent	The chairs follow you
+{0} combats : {1} dégâts à chaque ange.	{0} combats: {1} damage to every angel.
+Une chaîne sur deux remarche, et c'est de la publicité. Chacun trouve {0} pièces dans le canapé.	Every other channel works again, and it's all commercials. You each find {0} coins in the couch.
+Surtout de la publicité.	Mostly commercials.
+Elles étaient dans le canapé.	They were in the couch.
+Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	The ghosts keep the TV, and the remote. You each lose {0} HP looking for it.
+Ils regardent la neige. Ils adorent.	They're watching the snow. They love it.
+Elle était sous un meuble. Vous aussi.	It was under the furniture. So were you.
+Tombées de la télé	Fell out of the TV
+{0} chaises	{0} chairs
+{0} chaise	{0} chair
+Elles se sont empilées toutes seules.	They stacked themselves.
+Elle est montée sur la table toute seule.	It climbed onto the table by itself.
+La patte la plus pressée	The most impatient paw
+Une fois trop tôt.	Too early, once.
+{0} fois trop tôt.	Too early, {0} times.
+Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	The chairs followed you: one per angel. They'll be back {0} more times.
+Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	The chairs followed you: one per angel. They'll be back one more time.
+Les chaises vous ont suivis : une par ange. C'était la dernière fois.	The chairs followed you: one per angel. That was the last time.
+Une chaise tombe sur {0} : {1}.	A chair falls on {0}: {1}.
+Les chaises de la télé	The chairs from the TV
+Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	At the start of a combat, a chair falls on every angel: {0} damage. {1} combats left.
+Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	At the start of a combat, a chair falls on every angel: {0} damage. One combat left.
+ICI !	HERE!
+Météo : il neige partout, même dans la télé.	Weather: snow everywhere, even in the TV.
+C'est prêt : la soupe vous regarde.	Dinner's ready: the soup is watching you.
+Quatre chaises en bois, dont une possédée.	Four wooden chairs, one of them possessed.
+La course d'escargots, en direct, troisième jour.	The snail race, live, day three.
+Avis de recherche : on ne sait plus qui.	Missing: we forget who.
+Fin des programmes.	End of transmission.
+IL MANQUAIT UNE PATTE !	ONE PAW SHORT!
+TROP TÔT !	TOO EARLY!
+CE N'ÉTAIT QU'UNE CHAISE !	IT WAS JUST A CHAIR!
+Tu as pris le jus : ta patte ne calme plus la neige.	You got a shock: your paw can't calm the snow for now.
+Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	Something's moving! A ghost, or a chair? Look closely.
+Il est là ! Clic droit pour crier « Ici ! », et suis-le.	There it is! Right-click to shout “Here!”, and follow it.
+Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Channel {0} of {1}: there are two of them. Pick the same one!
+Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Channel {0} of {1}: {2} paws on it, together.
+FIN DES PROGRAMMES	END OF TRANSMISSION
+Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	The ghosts have signed off. The chairs, though, are following you.
+UNE PAGE DE PUBLICITÉ	A WORD FROM OUR SPONSORS
+La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Half the channels work again. The ghosts kept the good ones.
+RENDEZ LA TÉLÉCOMMANDE	GIVE BACK THE REMOTE
+Les fantômes ont gardé la télé, et presque tous vos meubles.	The ghosts kept the TV, and nearly all your furniture.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

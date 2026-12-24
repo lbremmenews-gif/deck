@@ -7253,6 +7253,63 @@ Une carte de chacun : +3 dégâts ou Armure.	Je eine Karte: +3 Schaden oder Rüs
 Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	Sie hat sich im Film gesehen und geht in die Ecke. Sie benotet je eine Karte: mit schwerer Hand.
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}: „{1}“ macht 3 mehr, für immer.
 Lourde : +3 dégâts ou Armure.	Schwer: +3 Schaden oder Rüstung.
+La Chaîne Fantôme	Der Geisterkanal
+Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	Jeder Kanal hat einen Geist: sichtbar nur, wenn er sich bewegt, nah an deiner Pfote. Gefunden? Ruf: Fast alle Pfoten müssen drauf. Drückt gleichzeitig: Eine Pfote allein verjagt ihn.
+Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Bewege die Maus, um mit der Pfote über die Scheibe zu streichen. Klicke den Geist an, gleichzeitig mit den anderen. Rechtsklick: „Hier!“ rufen, wo deine Pfote ist.
+Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	Du siehst sie überall, auch wenn sie stillstehen. Drück zu früh, oder ruf weit weg von ihnen: Im Schnee irrt sich jeder.
+Une chaise sur chaque ange, pendant {0} combats.	Ein Stuhl auf jeden Engel, {0} Kämpfe lang.
+Aucune chaîne libérée	Kein Kanal befreit
+{0} chaînes libérées	{0} Kanäle befreit
+{0} chaîne libérée	{0} Kanal befreit
+Toutes les chaînes remarchent. Les chaises ont pris goût au voyage : elles vous suivent.	Alle Kanäle laufen wieder. Die Stühle haben Reiselust bekommen: Sie folgen euch.
+Pendant {0} combats, une chaise tombe sur chaque ange : {1} dégâts.	{0} Kämpfe lang fällt ein Stuhl auf jeden Engel: {1} Schaden.
+La télé	Der Fernseher
+Il n'y a rien à voir, mais c'est net.	Es läuft nichts, aber gestochen scharf.
+Pour toute la table	Für den ganzen Tisch
+Les chaises vous suivent	Die Stühle folgen euch
+{0} combats : {1} dégâts à chaque ange.	{0} Kämpfe: {1} Schaden an jedem Engel.
+Une chaîne sur deux remarche, et c'est de la publicité. Chacun trouve {0} pièces dans le canapé.	Jeder zweite Kanal läuft wieder, und es ist Werbung. Jeder findet {0} Münzen im Sofa.
+Surtout de la publicité.	Vor allem Werbung.
+Elles étaient dans le canapé.	Sie lagen im Sofa.
+Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	Die Geister behalten den Fernseher und die Fernbedienung. Jeder verliert {0} LP beim Suchen.
+Ils regardent la neige. Ils adorent.	Sie schauen Schnee. Sie lieben es.
+Elle était sous un meuble. Vous aussi.	Sie lag unter einem Schrank. Ihr auch.
+Tombées de la télé	Aus dem Fernseher gefallen
+{0} chaises	{0} Stühle
+{0} chaise	{0} Stuhl
+Elles se sont empilées toutes seules.	Sie haben sich selbst gestapelt.
+Elle est montée sur la table toute seule.	Er ist ganz allein auf den Tisch geklettert.
+La patte la plus pressée	Die eiligste Pfote
+Une fois trop tôt.	Einmal zu früh.
+{0} fois trop tôt.	{0} Mal zu früh.
+Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	Die Stühle sind euch gefolgt: einer pro Engel. Sie kommen noch {0} Mal.
+Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	Die Stühle sind euch gefolgt: einer pro Engel. Sie kommen noch einmal.
+Les chaises vous ont suivis : une par ange. C'était la dernière fois.	Die Stühle sind euch gefolgt: einer pro Engel. Das war das letzte Mal.
+Une chaise tombe sur {0} : {1}.	{0} bekommt einen Stuhl auf den Kopf: {1}.
+Les chaises de la télé	Die Stühle aus dem Fernseher
+Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	Zu Beginn eines Kampfes fällt ein Stuhl auf jeden Engel: {0} Schaden. Noch {1} Kämpfe.
+Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	Zu Beginn eines Kampfes fällt ein Stuhl auf jeden Engel: {0} Schaden. Noch ein Kampf.
+ICI !	HIER!
+Météo : il neige partout, même dans la télé.	Wetter: Es schneit überall, sogar im Fernseher.
+C'est prêt : la soupe vous regarde.	Fertig: Die Suppe schaut euch an.
+Quatre chaises en bois, dont une possédée.	Vier Holzstühle, einer davon besessen.
+La course d'escargots, en direct, troisième jour.	Das Schneckenrennen, live, dritter Tag.
+Avis de recherche : on ne sait plus qui.	Vermisst: Wir wissen nicht mehr, wer.
+Fin des programmes.	Sendeschluss.
+IL MANQUAIT UNE PATTE !	EINE PFOTE ZU WENIG!
+TROP TÔT !	ZU FRÜH!
+CE N'ÉTAIT QU'UNE CHAISE !	NUR EIN STUHL!
+Tu as pris le jus : ta patte ne calme plus la neige.	Du hast einen Schlag bekommen: Deine Pfote beruhigt den Schnee nicht mehr.
+Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	Da bewegt sich was! Ein Geist oder ein Stuhl? Schau genau hin.
+Il est là ! Clic droit pour crier « Ici ! », et suis-le.	Da ist er! Rechtsklick, um „Hier!“ zu rufen, und folge ihm.
+Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Kanal {0} von {1}: Es sind zwei. Nehmt denselben!
+Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Kanal {0} von {1}: {2} Pfoten drauf, gleichzeitig.
+FIN DES PROGRAMMES	SENDESCHLUSS
+Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	Die Geister haben sich verabschiedet. Die Stühle aber folgen euch.
+UNE PAGE DE PUBLICITÉ	WERBEPAUSE
+La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Die Hälfte der Kanäle läuft wieder. Die guten behalten die Geister.
+RENDEZ LA TÉLÉCOMMANDE	FERNBEDIENUNG HER
+Les fantômes ont gardé la télé, et presque tous vos meubles.	Die Geister haben den Fernseher behalten, und fast alle eure Möbel.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

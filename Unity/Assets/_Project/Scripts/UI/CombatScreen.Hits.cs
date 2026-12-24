@@ -151,6 +151,7 @@ namespace Deck.UI
         {
             DebugLastHeroHitAt = Now;
             DebugLastHeroHit = name;
+            if (name == "chaise") Sfx.Play("mini_chaine_chaise", 0.8f);   // du bois, pas une lame
             if (presage || !_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (IsRevealedHit(name))
             {

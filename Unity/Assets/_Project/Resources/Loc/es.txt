@@ -7212,6 +7212,63 @@ Une carte de chacun : +3 dégâts ou Armure.	Una carta de cada uno: +3 de daño 
 Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	Se ha visto en la película, y se va al rincón. Pone nota a una carta de cada uno: tiene la mano pesada.
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}: «{1}» hace 3 más, para siempre.
 Lourde : +3 dégâts ou Armure.	Pesada: +3 de daño o Armadura.
+La Chaîne Fantôme	El Canal Fantasma
+Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	Cada canal tiene su fantasma: solo lo ves si se mueve, muy cerca de tu pata. ¿Lo tienes? Grita: hacen falta casi todas las patas encima. Pulsad a la vez: una pata sola lo espanta.
+Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Mueve el ratón para pasar la pata por el cristal. Haz clic en el fantasma, a la vez que los demás. Clic derecho: gritar «¡Aquí!», donde está tu pata.
+Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	Tú los ves por todas partes, incluso quietos. Pulsa demasiado pronto, o grita lejos de ellos: en la nieve, todos se equivocan.
+Une chaise sur chaque ange, pendant {0} combats.	Una silla sobre cada ángel, durante {0} combates.
+Aucune chaîne libérée	Ningún canal liberado
+{0} chaînes libérées	{0} canales liberados
+{0} chaîne libérée	{0} canal liberado
+Toutes les chaînes remarchent. Les chaises ont pris goût au voyage : elles vous suivent.	Todos los canales vuelven a funcionar. Las sillas le han cogido gusto a viajar: os siguen.
+Pendant {0} combats, une chaise tombe sur chaque ange : {1} dégâts.	Durante {0} combates, una silla cae sobre cada ángel: {1} de daño.
+La télé	La tele
+Il n'y a rien à voir, mais c'est net.	No hay nada que ver, pero se ve nítido.
+Pour toute la table	Para toda la mesa
+Les chaises vous suivent	Las sillas os siguen
+{0} combats : {1} dégâts à chaque ange.	{0} combates: {1} de daño a cada ángel.
+Une chaîne sur deux remarche, et c'est de la publicité. Chacun trouve {0} pièces dans le canapé.	Uno de cada dos canales vuelve a funcionar, y es publicidad. Cada uno encuentra {0} monedas en el sofá.
+Surtout de la publicité.	Sobre todo, publicidad.
+Elles étaient dans le canapé.	Estaban en el sofá.
+Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	Los fantasmas se quedan con la tele, y con el mando. Cada uno pierde {0} PV buscándolo.
+Ils regardent la neige. Ils adorent.	Están viendo la nieve. Les encanta.
+Elle était sous un meuble. Vous aussi.	Estaba debajo de un mueble. Vosotros también.
+Tombées de la télé	Caídas de la tele
+{0} chaises	{0} sillas
+{0} chaise	{0} silla
+Elles se sont empilées toutes seules.	Se han apilado ellas solas.
+Elle est montée sur la table toute seule.	Se ha subido ella sola a la mesa.
+La patte la plus pressée	La pata con más prisa
+Une fois trop tôt.	Demasiado pronto, una vez.
+{0} fois trop tôt.	Demasiado pronto, {0} veces.
+Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	Las sillas os han seguido: una por ángel. Volverán {0} veces más.
+Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	Las sillas os han seguido: una por ángel. Volverán una vez más.
+Les chaises vous ont suivis : une par ange. C'était la dernière fois.	Las sillas os han seguido: una por ángel. Era la última vez.
+Une chaise tombe sur {0} : {1}.	Una silla cae sobre {0}: {1}.
+Les chaises de la télé	Las sillas de la tele
+Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	Al empezar un combate, una silla cae sobre cada ángel: {0} de daño. Quedan {1} combates.
+Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	Al empezar un combate, una silla cae sobre cada ángel: {0} de daño. Queda un combate.
+ICI !	¡AQUÍ!
+Météo : il neige partout, même dans la télé.	El tiempo: nieva en todas partes, hasta en la tele.
+C'est prêt : la soupe vous regarde.	Ya está lista: la sopa os mira.
+Quatre chaises en bois, dont une possédée.	Cuatro sillas de madera, una de ellas poseída.
+La course d'escargots, en direct, troisième jour.	La carrera de caracoles, en directo, tercer día.
+Avis de recherche : on ne sait plus qui.	Se busca: ya no sabemos a quién.
+Fin des programmes.	Fin de la emisión.
+IL MANQUAIT UNE PATTE !	¡FALTABA UNA PATA!
+TROP TÔT !	¡DEMASIADO PRONTO!
+CE N'ÉTAIT QU'UNE CHAISE !	¡ERA SOLO UNA SILLA!
+Tu as pris le jus : ta patte ne calme plus la neige.	Te ha dado calambre: tu pata ya no calma la nieve.
+Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	¡Algo se mueve! ¿Un fantasma, o una silla? Fíjate bien.
+Il est là ! Clic droit pour crier « Ici ! », et suis-le.	¡Está ahí! Clic derecho para gritar «¡Aquí!», y síguelo.
+Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Canal {0} de {1}: son dos. ¡Elegid el mismo!
+Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Canal {0} de {1}: hacen falta {2} patas a la vez.
+FIN DES PROGRAMMES	FIN DE LA EMISIÓN
+Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	Los fantasmas devuelven la conexión. Las sillas, en cambio, os siguen.
+UNE PAGE DE PUBLICITÉ	UNA PAUSA PUBLICITARIA
+La moitié des chaînes remarche. Les fantômes gardent les bonnes.	La mitad de los canales funciona. Los fantasmas se quedan con los buenos.
+RENDEZ LA TÉLÉCOMMANDE	DEVOLVED EL MANDO
+Les fantômes ont gardé la télé, et presque tous vos meubles.	Los fantasmas se han quedado con la tele, y con casi todos vuestros muebles.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.
