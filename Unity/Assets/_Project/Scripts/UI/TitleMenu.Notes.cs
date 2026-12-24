@@ -505,7 +505,7 @@ namespace Deck.UI
             RectTransform win = UiKit.Rect("Fenêtre des rayons", panel); N(win, 286, 430, 502, 790);
             win.gameObject.AddComponent<RectMask2D>();
             Image rays = Img(win, "notes_rayons", "Rayons");
-            if (rays.sprite == null) rays.enabled = false; else rays.color = new Color(1f, 1f, 1f, 0.17f);
+            if (rays.sprite == null) rays.enabled = false; else rays.color = UiKit.Glow(NoteTint(rel.Card), 0.17f);
             Local(rays.rectTransform, 0, -32, 1180, 1180);
             _noteRays = rays.rectTransform;
 

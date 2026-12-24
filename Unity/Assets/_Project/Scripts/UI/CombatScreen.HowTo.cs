@@ -271,7 +271,7 @@ namespace Deck.UI
                         Image flat = Img(band, "__aucun", "Couleur"); flat.sprite = null; flat.color = Hue(p[1]); UiKit.Stretch(flat.rectTransform);
                         Image rays = Img(band, "notes_rayons", "Rayons");
                         if (rays.sprite == null) { rays.enabled = false; break; }
-                        rays.color = new Color(1f, 1f, 1f, 0.16f); Local(rays.rectTransform, 0f, 40f, 1500f, 1500f);
+                        rays.color = UiKit.Glow(flat.color, 0.16f); Local(rays.rectTransform, 0f, 40f, 1500f, 1500f);
                         RectTransform spin = rays.rectTransform;
                         _colAnims.Add(now => { if (spin == null) return false; spin.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(Time.unscaledTime * 8f) * 0.4f % 360f); return true; });
                         break;

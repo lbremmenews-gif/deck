@@ -23,7 +23,7 @@ namespace Deck.UI
         public int DebugReportFocus = -2, DebugReportGifts, DebugReportWinner = -2;
         public string DebugReportStamp = "";
 
-        private static readonly Color ReportRed = UiKit.Hex(0xc2412b), ReportGreen = UiKit.Hex(0x3f6b4a), ReportNight = UiKit.Hex(0x1d1a23);
+        private static readonly Color ReportRed = UiKit.Hex(0xc2412b), ReportGreen = UiKit.Hex(0x3f6b4a);
         private const float ReportCardW = 180f, ReportCardH = 281f, ReportCardY = 384f, ReportFocusK = 1.14f;
 
         /// <summary>Le compte rendu en images ; faux s'il n'y a rien à montrer ainsi (l'écran garde alors la feuille de texte).</summary>
@@ -33,14 +33,7 @@ namespace Deck.UI
             if (f == null || f.seats == null || f.seats.Count == 0 || n == null || !n.HasCard) return false;
             DebugNoticeSceneId = "";
             int id = n.id;
-            Image veil = Img(_noticeLayer, "__aucun", "Voile"); veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 1f); // opaque : en mélange linéaire, même à 0,99 le texte de la salle derrière se devinait
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-            Image dusk = Img(_noticeLayer, "scene_halo_or", "Lueur du lieu");
-            if (dusk.sprite == null) dusk.enabled = false;
-            dusk.color = new Color(1f, 0.86f, 0.6f, 0.32f);
-            Place(dusk.rectTransform, 960, 540, 1900, 1100);
+            NoticeStage(n.title);
             int first = _noticeLayer.childCount;
             Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, 92, 780, 84);
@@ -56,7 +49,7 @@ namespace Deck.UI
             string verdict = n.verdict ?? "";
             List<string> rest = (n.rest ?? new List<string>()).Where(s => !string.IsNullOrEmpty(s)).ToList();
             if (verdict.Length == 0 && rest.Count > 0) { verdict = rest[0]; rest.RemoveAt(0); }
-            if (verdict.Length > 0) { ReportVerdict(verdict, y + 48f); y += 110f; }
+            if (verdict.Length > 0) { ReportVerdict(verdict, y + 64f); y += 126f; }
             if (n.gifts.Count > 0) { ReportGifts(f, n, y + 84f, seat); y += 186f; }
             int shown = 0;
             foreach (string l in rest)
@@ -74,10 +67,6 @@ namespace Deck.UI
             for (int i = first; i < _noticeLayer.childCount; i++) ((RectTransform)_noticeLayer.GetChild(i)).anchoredPosition += new Vector2(0f, -down);
             DebugNoticeSheet = new Rect(300f, 140f + down, 1320f, Mathf.Max(100f, y - 140f));
             DebugReportFocus = designate ? n.focus : -2; DebugReportStamp = n.stamp ?? ""; DebugReportGifts = n.gifts.Count; DebugReportWinner = designate ? -2 : n.winner;
-            Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
-            wordBack.color = ReportNight;
-            Place(wordBack.rectTransform, 1846, 1028, 170, 34);
-            wordBack.raycastTarget = false;
             SuiteTab(_noticeLayer, "suite", () => { _noticeSeen[seat] = id; ClearNotice(); });
             return true;
         }
@@ -104,8 +93,8 @@ namespace Deck.UI
                 RectTransform card = BigCard(_noticeLayer, FlipNamed(s.classId), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f,
                     cx, cy, ReportCardW * k, ReportCardH * k, focus ? -2.5f : (i % 2 == 0 ? -0.6f : 0.7f));
                 card.name = "Compte rendu : " + s.name;
-                if (n.focus >= 0 && !focus) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.42f;
-                TextMeshProUGUI nm = Txt(_noticeLayer, s.player == me ? "toi" : s.name, 22, focus || n.focus < 0 ? UiKit.Cream : TopMuted, focus, TextAlignmentOptions.Center);
+                if (n.focus >= 0 && !focus) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.55f;
+                TextMeshProUGUI nm = Txt(_noticeLayer, s.player == me ? "toi" : s.name, 22, focus || n.focus < 0 ? UiKit.Cream : new Color(UiKit.Cream.r, UiKit.Cream.g, UiKit.Cream.b, 0.72f), focus, TextAlignmentOptions.Center);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 22;
                 if (s.player == me) nm.fontStyle = FontStyles.Italic;
                 Place(nm.rectTransform, cx, bottom + 20f, step - 10f, 30);
