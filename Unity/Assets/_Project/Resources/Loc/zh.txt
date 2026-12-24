@@ -6733,7 +6733,7 @@ Elle est oubliée, avec « {0} ».	它和“{0}”一起被遗忘了。
 Elle est oubliée deux fois.	这张牌被遗忘了两次。
 {0} oublie deux fois « {1} ».	{0}忘掉了两张“{1}”。
 La Chambre Rouge	红房间
-Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	这里说话都是倒着的。你听到的词永远是给别人的：把它正过来告诉他，由他去碰那样东西。每错一次，就有一个分身坐下。坐满四个就结束。
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	你会收到一个倒着的词：把它正过来。它是给别人的：告诉他，由他去碰那样东西。每错一次，就有一个分身坐下；坐满四个就结束。
 Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	点击一样东西就是碰它。右键点一样东西：把这个词告诉等着它的人。
 Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	把你的词念错，或者碰错东西。房间永远会指出两个可疑的人。
 Chacun reçoit le double de sa meilleure carte.	每人得到自己最好那张牌的分身。
@@ -6788,7 +6788,7 @@ LA CHOUETTE !	标本！
 LA BAGUE !	戒指！
 LE MIROIR !	镜子！
 Aux Frontières du Champ	牛档案
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	这片田里藏着一个没有角也没有耳朵的东西。一半人看得见它。另一半人拿着相机，什么都看不见。快喊出它在哪儿！然后互相交换。
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	这片田里藏着一个没有角也没有耳朵的东西。一半人看得见它：快喊出它在哪儿。另一半人拿着相机，什么都看不见；然后互相交换。
 Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	看得见它：点击它的藏身处，把地点喊出来。拿着相机：点击一个藏身处，给它拍照。
 Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	看得见它的时候，指别的地方。拿着相机的时候，把胶卷浪费掉。
 Une piste pour toute la table, et {0} pièces chacun.	全桌得到一条线索，每人{0}枚金币。
@@ -6850,8 +6850,8 @@ Le possédé n'est pas celui qui a {0}.	附身者不是{0}的那个人。
 Le possédé est l'un des deux qui ont {0}.	附身者是{0}的两人之一。
 La Porte des Étables	牲际之门
 PORTE DES ÉT··LES	·际之门
-Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	只有一个人拿着石板，看得见要找的符号。说出来，或者画在水里！其他人在圆环上找到它，把它推到最上面。地址拼全，大门就会打开。
-Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	拿着石板：按住左键在水里画；右键点一个符号，喊“不对！”。没拿石板：按住左键推一个符号；点右键，喊“再说一遍！”。
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	只有一个人拿着石板：由他说出符号，或者画在水里。其他人在圆环上找到它，把它推到最上面。地址拼全，大门就会打开。
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	拿着石板：按住左键来画。没拿石板：按住左键推一个符号。点右键：拿着石板喊“不对！”，没拿喊“再说一遍！”。
 Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	你始终看得见石板。描述别的符号，或者去推那个长得像的。
 Une carte venue d'ailleurs, chacun.	每人一张来自别处的牌。
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	大门打开了。那一边是一间牲口棚，里面停着一架飞碟。
@@ -6893,7 +6893,7 @@ TOI, TU VOIS	你看得见
 ENGAGÉ !	锁定！
 RATÉ !	错了！
 Le Machin	怪东西
-Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	冰里冻着一件东西。你们看到的都一样，只有复制体不同：它看到的是别的，自己却不知道！描述它，但别说出名字，然后扎那份不同意的血。
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	你们看到的冰里的东西都一样，只有复制体不同：它自己却不知道。描述它，但别说出名字。然后扎那份不同意的血。
 Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	点击表格上的一行，大家都会听到，每件东西可以说两次。点击一碟血来指控它，自己的也行。
 Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	你知道谁是复制体。让大家去扎别人。但如果它被找到，谎话就会露馅。
 Une carte de départ de chacun devient une carte rare.	每人的一张初始牌变成一张稀有牌。
@@ -7004,6 +7004,12 @@ IL Y A UN REBORD	边上有一圈
 IL Y A DE L'EAU DEDANS	里面有水
 C'EST PLEIN DE PLIS	全是褶子
 C'EST LOURD	很重
+LES MINI-JEUX	小游戏
+La Chambre Rouge : ici, on parle à l'envers.	红房间：这里说话都是倒着的。
+Aux Frontières du Champ : photographiez-la vite.	牛档案：快把它拍下来。
+La Porte des Étables : des signes à décrire.	牲际之门：描述那些怪符号。
+Le Machin : l'un de vous est une copie.	怪东西：你们当中有一个是复制体。
+Quatre mini-jeux de plus, à toute la table.	新增四个全桌一起玩的小游戏。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

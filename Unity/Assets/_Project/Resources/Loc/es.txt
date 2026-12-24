@@ -6742,7 +6742,7 @@ Elle est oubliée, avec « {0} ».	Queda olvidada, junto con «{0}».
 Elle est oubliée deux fois.	Queda olvidada dos veces.
 {0} oublie deux fois « {1} ».	{0} olvida dos veces «{1}».
 La Chambre Rouge	La Habitación Roja
-Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	Aquí se habla al revés. La palabra que oyes es siempre para otro: dale la vuelta y dísela, y tocará el objeto. Con cada error se sienta un doble. Al cuarto, se acabó.
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	Te llega una palabra al revés: dale la vuelta. Es para otro: dísela, y tocará el objeto. Con cada error se sienta un doble; al cuarto, se acabó.
 Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Haz clic en un objeto para tocarlo. Clic derecho en un objeto: decir esa palabra a quien la espera.
 Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Lee mal tu palabra, o toca lo que no es. La habitación siempre mostrará a dos sospechosos.
 Chacun reçoit le double de sa meilleure carte.	Cada uno recibe un doble de su mejor carta.
@@ -6797,7 +6797,7 @@ LA CHOUETTE !	¡LA LECHUZA!
 LA BAGUE !	¡EL ANILLO!
 LE MIROIR !	¡EL ESPEJO!
 Aux Frontières du Champ	Expediente Heno
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Una cosa sin cuernos ni orejas se esconde en este campo. La mitad de la mesa la ve. La otra mitad tiene la cámara y no ve nada. ¡Gritad dónde está! Luego, cambiáis.
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Una cosa sin cuernos ni orejas se esconde en este campo. La mitad de la mesa la ve: gritad dónde está. La otra mitad tiene la cámara y no ve nada; luego, cambiáis.
 Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	La ves: haz clic en su escondite para gritarlo. Tienes la cámara: haz clic en un escondite para fotografiarlo.
 Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Cuando la veas, señala otro escondite. Cuando tengas la cámara, desperdicia el carrete.
 Une piste pour toute la table, et {0} pièces chacun.	Una pista para toda la mesa, y {0} monedas cada uno.
@@ -6859,8 +6859,8 @@ Le possédé n'est pas celui qui a {0}.	El poseído no es quien ha {0}.
 Le possédé est l'un des deux qui ont {0}.	El poseído es uno de los dos que han {0}.
 La Porte des Étables	La Puerta de los Establos
 PORTE DES ÉT··LES	PUERTA DE L·S EST····S
-Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Solo uno tiene la tablilla y ve el signo que hay que encontrar. ¡Que lo describa, o lo dibuje en el agua! Los demás lo buscan en el anillo y lo empujan arriba. Con toda la dirección, la puerta se abre.
-Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	Con la tablilla: mantén el clic y dibujas en el agua; clic derecho en un signo, «¡No!». Sin ella: mantén el clic en un signo y lo empujas; clic derecho, «¡Repite!».
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Solo uno tiene la tablilla: describe el signo, o lo dibuja en el agua. Los demás lo buscan en el anillo y lo empujan arriba. Con toda la dirección, la puerta se abre.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Con la tablilla, mantén el clic para dibujar. Sin ella, mantén el clic en un signo para empujarlo. Clic derecho: gritar «¡No!» con la tablilla, «¡Repite!» sin ella.
 Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Tú siempre ves la tablilla. Describe otro signo, o empuja el que se le parece.
 Une carte venue d'ailleurs, chacun.	Una carta de otro mundo cada uno.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	La puerta se abre. Al otro lado hay un establo, y dentro, un platillo aparcado.
@@ -6902,7 +6902,7 @@ TOI, TU VOIS	TÚ LO VES
 ENGAGÉ !	¡FIJADO!
 RATÉ !	¡MAL!
 Le Machin	La Cosita
-Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	Hay un objeto atrapado en el hielo. Todos veis el mismo, menos la copia: ella ve otra cosa, ¡y no lo sabe! Describidlo sin nombrarlo y pinchad la sangre que no está de acuerdo.
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Todos veis el mismo objeto en el hielo, menos la copia: ella no lo sabe. Describidlo sin nombrarlo. Luego pinchad la sangre que no está de acuerdo.
 Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Haz clic en una línea de la ficha: se lo dices a todos, dos veces por objeto. Haz clic en un platillo de sangre para acusarlo, aunque sea el tuyo.
 Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Tú sabes quién es la copia. Haz que pinchen otra sangre. Pero si la encuentran, una mentira se nota.
 Une carte de départ de chacun devient une carte rare.	Una carta inicial de cada uno se convierte en una carta rara.
@@ -7013,6 +7013,12 @@ IL Y A UN REBORD	TIENE UN REBORDE
 IL Y A DE L'EAU DEDANS	TIENE AGUA DENTRO
 C'EST PLEIN DE PLIS	ESTÁ LLENO DE PLIEGUES
 C'EST LOURD	PESA MUCHO
+LES MINI-JEUX	LOS MINIJUEGOS
+La Chambre Rouge : ici, on parle à l'envers.	La Habitación Roja: aquí se habla al revés.
+Aux Frontières du Champ : photographiez-la vite.	Expediente Heno: fotografiadla, rápido.
+La Porte des Étables : des signes à décrire.	La Puerta de los Establos: signos que describir.
+Le Machin : l'un de vous est une copie.	La Cosita: uno de vosotros es una copia.
+Quatre mini-jeux de plus, à toute la table.	Cuatro minijuegos más, para toda la mesa.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

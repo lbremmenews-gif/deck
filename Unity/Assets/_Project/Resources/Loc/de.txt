@@ -6783,7 +6783,7 @@ Elle est oubliée, avec « {0} ».	Sie ist vergessen, zusammen mit „{0}“.
 Elle est oubliée deux fois.	Sie ist zweimal vergessen.
 {0} oublie deux fois « {1} ».	{0} vergisst zweimal „{1}“.
 La Chambre Rouge	Der Rote Raum
-Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	Hier spricht man rückwärts. Dein Wort ist immer für jemand anderen: Dreh es um und sag es weiter, dann berührt er den Gegenstand. Bei jedem Fehler setzt sich ein Doppelgänger. Beim vierten ist Schluss.
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	Bei dir kommt ein Wort rückwärts an: Dreh es um. Es ist für jemand anderen: Sag es weiter, dann berührt er den Gegenstand. Bei jedem Fehler setzt sich ein Doppelgänger; beim vierten ist Schluss.
 Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Klicke einen Gegenstand an, um ihn zu berühren. Rechtsklick auf einen Gegenstand: dieses Wort dem sagen, der darauf wartet.
 Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Lies dein Wort falsch, oder greif daneben. Der Raum zeigt immer zwei Verdächtige.
 Chacun reçoit le double de sa meilleure carte.	Jeder bekommt ein Doppel seiner besten Karte.
@@ -6838,7 +6838,7 @@ LA CHOUETTE !	DER UHU!
 LA BAGUE !	DER RING!
 LE MIROIR !	DER SPIEGEL!
 Aux Frontières du Champ	Die Akte Muh
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Etwas ohne Hörner und ohne Ohren versteckt sich auf diesem Feld. Die Hälfte des Tisches sieht es. Die andere Hälfte hat die Kamera und sieht nichts. Ruft, wo es ist! Danach wird gewechselt.
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Etwas ohne Hörner und ohne Ohren versteckt sich auf diesem Feld. Die Hälfte des Tisches sieht es: Ruft, wo es ist. Die andere Hälfte hat die Kamera und sieht nichts; danach wird gewechselt.
 Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	Du siehst es: Klicke sein Versteck an, um es zu rufen. Du hast die Kamera: Klicke ein Versteck an, um es zu fotografieren.
 Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Wenn du es siehst, zeig auf ein anderes Versteck. Wenn du die Kamera hast, verschwende den Film.
 Une piste pour toute la table, et {0} pièces chacun.	Eine Spur für den ganzen Tisch, und je {0} Münzen.
@@ -6900,8 +6900,8 @@ Le possédé n'est pas celui qui a {0}.	Der Besessene ist nicht der, der {0} hat
 Le possédé est l'un des deux qui ont {0}.	Der Besessene ist einer der beiden, die {0} haben.
 La Porte des Étables	Das Stallentor
 PORTE DES ÉT··LES	ST···ENTOR
-Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Nur einer hat die Tafel und sieht das gesuchte Zeichen. Beschreib es, oder mal es ins Wasser! Die anderen suchen es auf dem Ring und schieben es nach oben. Steht die ganze Adresse, geht das Tor auf.
-Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	Mit der Tafel: Halte die Maustaste gedrückt und mal ins Wasser; Rechtsklick auf ein Zeichen: „Nein!“. Ohne: Halte die Maustaste auf einem Zeichen gedrückt und schieb es; Rechtsklick: „Noch mal!“.
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Nur einer hat die Tafel: Er beschreibt das Zeichen oder malt es ins Wasser. Die anderen suchen es auf dem Ring und schieben es nach oben. Steht die ganze Adresse, geht das Tor auf.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Mit der Tafel: Halte die Maustaste gedrückt, um zu malen. Ohne sie: Halte die Maustaste auf einem Zeichen gedrückt, um es zu schieben. Rechtsklick: „Nein!“ mit der Tafel, „Noch mal!“ ohne sie.
 Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Du siehst die Tafel immer. Beschreib ein anderes Zeichen, oder schieb das, das ihm ähnelt.
 Une carte venue d'ailleurs, chacun.	Für jeden eine Karte von anderswo.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	Das Tor geht auf. Auf der anderen Seite ist ein Stall, und darin parkt eine Untertasse.
@@ -6943,7 +6943,7 @@ TOI, TU VOIS	DU SIEHST ES
 ENGAGÉ !	EINGERASTET!
 RATÉ !	FALSCH!
 Le Machin	Das Dings
-Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	Im Eis steckt ein Ding. Ihr seht alle dasselbe, nur die Kopie nicht: Sie sieht etwas anderes und weiß es nicht! Beschreibt es, ohne es zu nennen, und stecht dann das Blut, das nicht einverstanden ist.
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Ihr seht alle denselben Gegenstand im Eis, nur die Kopie nicht: Sie weiß es nicht. Beschreibt ihn, ohne ihn zu nennen. Stecht dann das Blut, das nicht einverstanden ist.
 Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Klicke eine Zeile auf dem Blatt an: Alle hören sie, zweimal pro Ding. Klicke eine Blutschale an, um sie zu beschuldigen, auch deine eigene.
 Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Du weißt, wer die Kopie ist. Lass ein anderes Blut stechen. Aber wird sie gefunden, fällt jede Lüge auf.
 Une carte de départ de chacun devient une carte rare.	Eine Startkarte von jedem wird zu einer seltenen Karte.
@@ -7054,6 +7054,12 @@ IL Y A UN REBORD	ES HAT EINEN RAND
 IL Y A DE L'EAU DEDANS	ES IST WASSER DRIN
 C'EST PLEIN DE PLIS	ES IST VOLLER FALTEN
 C'EST LOURD	ES IST SCHWER
+LES MINI-JEUX	DIE MINISPIELE
+La Chambre Rouge : ici, on parle à l'envers.	Der Rote Raum: Hier spricht man rückwärts.
+Aux Frontières du Champ : photographiez-la vite.	Die Akte Muh: Fotografiert es, schnell.
+La Porte des Étables : des signes à décrire.	Das Stallentor: Zeichen zum Beschreiben.
+Le Machin : l'un de vous est une copie.	Das Dings: Jemand von euch ist eine Kopie.
+Quatre mini-jeux de plus, à toute la table.	Vier neue Minispiele für den ganzen Tisch.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

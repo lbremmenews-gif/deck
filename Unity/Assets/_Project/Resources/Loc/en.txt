@@ -7942,7 +7942,7 @@ Elle est oubliée, avec « {0} ».	It is forgotten, along with "{0}".
 Elle est oubliée deux fois.	It is forgotten twice.
 {0} oublie deux fois « {1} ».	{0} forgets "{1}" twice.
 La Chambre Rouge	The Red Room
-Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	They speak backwards in here. The word you hear is always for someone else: turn it around and tell them, and they touch the object. With each mistake, a double sits down. At the fourth, it's over.
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	A word reaches you backwards: turn it around. It is for someone else: tell them, and they touch the object. With each mistake, a double sits down; at the fourth, it's over.
 Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Click an object to touch it. Right-click an object: say that word to the one waiting for it.
 Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Misread your word, or touch the wrong thing. The room will always show two suspects.
 Chacun reçoit le double de sa meilleure carte.	Each of you gets a double of your best card.
@@ -7997,7 +7997,7 @@ LA CHOUETTE !	THE BARN OWL!
 LA BAGUE !	THE RING!
 LE MIROIR !	THE MIRROR!
 Aux Frontières du Champ	The Hay-Files
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Something with no horns and no ears is hiding in this field. Half the table can see it. The other half has the camera, and sees nothing. Shout where it is! Then you switch.
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Something with no horns and no ears is hiding in this field. Half the table can see it: shout where it is. The other half has the camera and sees nothing; then you switch.
 Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	You see it: click its hiding place to shout it out. You have the camera: click a hiding place to photograph it.
 Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	When you see it, point to another hiding place. When you have the camera, waste the film.
 Une piste pour toute la table, et {0} pièces chacun.	A lead for the whole table, and {0} coins each.
@@ -8059,8 +8059,8 @@ Le possédé n'est pas celui qui a {0}.	The Possessed is not the one who {0}.
 Le possédé est l'un des deux qui ont {0}.	The Possessed is one of the two who {0}.
 La Porte des Étables	The Stablegate
 PORTE DES ÉT··LES	THE STA···GATE
-Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Only one of you has the tablet and sees the sign to find. Describe it, or draw it in the water! The others look for it on the ring and push it to the top. Get the whole address, and the gate opens.
-Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	With the tablet: hold the click to draw in the water; right-click a sign for "No!". Without it: hold the click on a sign to push it; right-click for "Say it again!".
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Only one of you has the tablet: describe the sign, or draw it in the water. The others look for it on the ring and push it to the top. Get the whole address, and the gate opens.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	With the tablet, hold the click to draw. Without it, hold the click on a sign to push it. Right-click: shout "No!" with the tablet, "Say it again!" without it.
 Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	You always see the tablet. Describe a different sign, or push the one that looks like it.
 Une carte venue d'ailleurs, chacun.	A card from elsewhere, for each of you.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	The gate opens. On the other side there is a stable, with a saucer parked inside.
@@ -8102,7 +8102,7 @@ TOI, TU VOIS	YOU CAN SEE
 ENGAGÉ !	LOCKED!
 RATÉ !	WRONG!
 Le Machin	The Thingy
-Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	An object is trapped in the ice. You all see the same one, except the copy: it sees something else, and doesn't know it! Describe it without naming it, then prick the blood that disagrees.
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	You all see the same object in the ice, except the copy: it doesn't know it. Describe it without naming it. Then prick the blood that disagrees.
 Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Click a line on the form to say it to everyone, twice per object. Click a dish of blood to accuse it, even your own.
 Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	You know who the copy is. Get someone else pricked. But if the copy is found, a lie will show.
 Une carte de départ de chacun devient une carte rare.	One starting card of each player becomes a rare card.
@@ -8213,6 +8213,12 @@ IL Y A UN REBORD	IT HAS A RIM
 IL Y A DE L'EAU DEDANS	THERE'S WATER INSIDE
 C'EST PLEIN DE PLIS	IT'S FULL OF FOLDS
 C'EST LOURD	IT'S HEAVY
+LES MINI-JEUX	THE MINI-GAMES
+La Chambre Rouge : ici, on parle à l'envers.	The Red Room: in here, they speak backwards.
+Aux Frontières du Champ : photographiez-la vite.	The Hay-Files: get it on film, quick.
+La Porte des Étables : des signes à décrire.	The Stablegate: odd signs to describe.
+Le Machin : l'un de vous est une copie.	The Thingy: one of you is a copy.
+Quatre mini-jeux de plus, à toute la table.	Four more mini-games for the whole table.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

@@ -6739,7 +6739,7 @@ Elle est oubliée, avec « {0} ».	È dimenticata, insieme a «{0}».
 Elle est oubliée deux fois.	È dimenticata due volte.
 {0} oublie deux fois « {1} ».	{0} dimentica due volte «{1}».
 La Chambre Rouge	La Stanza Rossa
-Ici, on parle à l'envers. Le mot que tu entends est toujours pour un autre : remets-le à l'endroit et dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit. Au quatrième, c'est fini.	Qui si parla al contrario. La parola che senti è sempre per un altro: rimettila dritta e digliela, e toccherà l'oggetto. A ogni errore si siede un sosia. Al quarto, è finita.
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	Ti arriva una parola al contrario: rimettila dritta. È per un altro: digliela, e toccherà l'oggetto. A ogni errore si siede un sosia; al quarto, è finita.
 Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Clicca un oggetto per toccarlo. Clic destro su un oggetto: dire quella parola a chi l'aspetta.
 Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Leggi male la tua parola, o tocca la cosa sbagliata. La stanza mostrerà sempre due sospetti.
 Chacun reçoit le double de sa meilleure carte.	Ognuno riceve un sosia della sua carta migliore.
@@ -6794,7 +6794,7 @@ LA CHOUETTE !	LA CIVETTA!
 LA BAGUE !	L'ANELLO!
 LE MIROIR !	LO SPECCHIO!
 Aux Frontières du Champ	I Fieno-Files
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.	Una cosa senza corna né orecchie si nasconde in questo campo. Metà del tavolo la vede. L'altra metà ha la fotocamera e non vede niente. Gridate dov'è! Poi ci si scambia.
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Una cosa senza corna né orecchie si nasconde in questo campo. Metà del tavolo la vede: gridate dov'è. L'altra metà ha la fotocamera e non vede niente; poi ci si scambia.
 Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	La vedi: clicca il suo nascondiglio per gridarlo. Hai la fotocamera: clicca un nascondiglio per fotografarlo.
 Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Quando la vedi, indica un altro nascondiglio. Quando hai la fotocamera, spreca il rullino.
 Une piste pour toute la table, et {0} pièces chacun.	Una pista per tutto il tavolo, e {0} monete a testa.
@@ -6856,8 +6856,8 @@ Le possédé n'est pas celui qui a {0}.	Il posseduto non è chi ha {0}.
 Le possédé est l'un des deux qui ont {0}.	Il posseduto è uno dei due che hanno {0}.
 La Porte des Étables	La Porta delle Stalle
 PORTE DES ÉT··LES	PORTA DELLE ST·LLE
-Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Uno solo ha la tavoletta e vede il segno da trovare. Che lo descriva, o lo disegni nell'acqua! Gli altri lo cercano sull'anello e lo spingono in cima. Con tutto l'indirizzo, la porta si apre.
-Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».	Con la tavoletta: tieni premuto il clic e disegni nell'acqua; clic destro su un segno, «No!». Senza: tieni premuto il clic su un segno e lo spingi; clic destro, «Ripeti!».
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Uno solo ha la tavoletta: descrive il segno, o lo disegna nell'acqua. Gli altri lo cercano sull'anello e lo spingono in cima. Con tutto l'indirizzo, la porta si apre.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Con la tavoletta, tieni premuto il clic per disegnare. Senza, tieni premuto il clic su un segno per spingerlo. Clic destro: gridare «No!» con la tavoletta, «Ripeti!» senza.
 Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Tu vedi sempre la tavoletta. Descrivi un altro segno, o spingi quello che gli somiglia.
 Une carte venue d'ailleurs, chacun.	Una carta venuta da altrove, a testa.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	La porta si apre. Dall'altra parte c'è una stalla, con un disco volante parcheggiato dentro.
@@ -6899,7 +6899,7 @@ TOI, TU VOIS	TU LO VEDI
 ENGAGÉ !	AGGANCIATO!
 RATÉ !	SBAGLIATO!
 Le Machin	Il Coso
-Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	Un oggetto è intrappolato nel ghiaccio. Vedete tutti lo stesso, tranne la copia: lei vede altro, e non lo sa! Descrivetelo senza nominarlo, poi pungete il sangue che non è d'accordo.
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Vedete tutti lo stesso oggetto nel ghiaccio, tranne la copia: lei non lo sa. Descrivetelo senza nominarlo. Poi pungete il sangue che non è d'accordo.
 Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Clicca una riga della scheda: la dici a tutti, due volte per oggetto. Clicca un piattino di sangue per accusarlo, anche il tuo.
 Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Tu sai chi è la copia. Fai pungere qualcun altro. Ma se la trovano, una bugia si vede.
 Une carte de départ de chacun devient une carte rare.	Una carta iniziale di ognuno diventa una carta rara.
@@ -7010,6 +7010,12 @@ IL Y A UN REBORD	HA UN BORDO
 IL Y A DE L'EAU DEDANS	C'È ACQUA DENTRO
 C'EST PLEIN DE PLIS	È PIENO DI PIEGHE
 C'EST LOURD	È PESANTE
+LES MINI-JEUX	I MINIGIOCHI
+La Chambre Rouge : ici, on parle à l'envers.	La Stanza Rossa: qui si parla al contrario.
+Aux Frontières du Champ : photographiez-la vite.	I Fieno-Files: fotografatela, presto.
+La Porte des Étables : des signes à décrire.	La Porta delle Stalle: segni da descrivere.
+Le Machin : l'un de vous est une copie.	Il Coso: uno di voi è una copia.
+Quatre mini-jeux de plus, à toute la table.	Altri quattro minigiochi, per tutto il tavolo.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

@@ -79,7 +79,8 @@ namespace Deck.UI
         private void MaTeaser(RectTransform world)
         {
             Action<float, float> storm = MaWindow(world); for (int i = 0; i < 3; i++) ToyPiece(world, "mini_machin_bocal", MaJarX(i, 3) - 56f, 324, 112, 142);
-            MaBlock b = MaHang(world, 960f, true); foreach (float x in new[] { 240f, 720f }) ToyPiece(world, "mini_machin_coupelle", x - 140f, MaDish - 68f, 280, 150);
+            RectTransform left = UiKit.Rect("Bloc à gauche de la feuille", world); PlaceTL(left, -60, 0, StageW, StageH);
+            MaBlock b = MaHang(left, 960f, true); foreach (float x in new[] { 240f, 720f }) ToyPiece(world, "mini_machin_coupelle", x - 140f, MaDish - 68f, 280, 150);
             Image blood = ToyPiece(world, "mini_machin_sang", 620, 690, 200, 200, 0.5f, 1f); int shown = -1;
             _mapAnim.Add((now, st) =>
             {

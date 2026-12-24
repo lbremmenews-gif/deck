@@ -87,7 +87,7 @@ namespace Deck.UI
             Action<float> curtain = ChambreCurtain(world); ChambreDouble(world, FairHero(), 0);
             for (int i = 0; i < F.LiveChambre.Things; i++) ChambreThing(world, i, i);
             List<F.SeatV> seats = f.seats.OrderBy(s => s.player).ToList(); int me = seats.FindIndex(s => _v != null && s.player == _v.playerId);
-            ChambreCard card = ChambreCardMake(world); if (seats.Count > 0) ChambreCardSay(card, seats[(me + 1) % seats.Count], 2);
+            ChambreCard card = ChambreCardMake(world); card.root.anchoredPosition += new Vector2(-84f, 0f); if (seats.Count > 0) ChambreCardSay(card, seats[(me + 1) % seats.Count], 2);   // entier, à gauche de la feuille
             card.fill.sizeDelta = new Vector2(306f, 8f);
             _mapAnim.Add((now, st) => { if (card.root != null) curtain(0.35f + 0.1f * Mathf.Sin(now * 1.1f)); });
         }
