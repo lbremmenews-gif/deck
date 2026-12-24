@@ -3,6 +3,7 @@
 # l'enseigne de l'hôtel, l'étiquette, la ligne du sol) sont repris tels quels : même place au pixel près, le jeu pose toujours la
 # pupille et les cartes des héros aux mêmes endroits.
 #   node fonds.js <Resources/Decors> /tmp/fonds/ctl ch1_a   puis   python3 outils/titre.py /tmp/fonds/ctl/titre_peint.png
+# (24 décembre : remplacé par titrepeint.js, qui redessine tout le fond ; ne plus lancer ce script)
 import io, os, subprocess, sys
 from PIL import Image
 

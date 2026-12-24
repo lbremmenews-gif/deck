@@ -6055,12 +6055,12 @@ Six heures. Une intrusion cette nuit.	Шесть часов. За ночь: од
 La Planche Ouija	Доска Уиджа
 La Statue	Статуя
 La Garde de Nuit	Ночная смена
-Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Дух отвечает словом из шести букв, по-французски. Каждый знает его часть. Вместе ставьте указатель на верную букву, по порядку. После третьей ошибки он уходит.
-Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Вас ждут два каменных ангела, по одному в каждом коридоре. Они идут, как только никто не смотрит. Глаза устают: сменяйте друг друга вслух.
-Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Каждый следит за одной камерой. Три маскота бродят и хотят войти. Говорите, где они, и закрывайте нужную дверь. Закрытая дверь сажает батарею.
-Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Твоя мышь тянет указатель. Нажми на букву, чтобы подсказать её другим.
+Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Дух загадал французское слово из шести букв. Каждый знает его часть: назовите её. После третьей ошибки он уходит.
+Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Два каменных ангела, по одному в коридоре. Они идут, как только никто не смотрит. Глаза устают: сменяйте друг друга.
+Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Три маскота хотят войти. У каждого только одна камера: говорите, что видите. Закрытая дверь сажает батарею.
+Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Тяни указатель к верной букве. Нажми на букву, чтобы подсказать её другим.
 Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Удерживай кнопку, чтобы открыть глаза. Мышь выбирает коридор. Правая кнопка: предупредить других.
-Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Нажми на дверь, чтобы закрыть или открыть её. Нажми на маскота, чтобы ослепить его. Правая кнопка: крикнуть, где он.
+Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Нажми на дверь, чтобы закрыть её, на маскота, чтобы ослепить его. Правая кнопка: крикнуть, где он.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Ты знаешь всё слово. Тяни чуть вбок: никто не почувствует, чей палец жульничает.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Скажи, что смотришь, и держи глаза закрытыми. Твоих никто не видит.
 Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Крикни не ту дверь или крикни слишком поздно. Подумают, что ты не разглядел.
@@ -6457,16 +6457,16 @@ Ces effets se règlent ou se coupent.	Эти эффекты можно наст�
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	Проклятая кассета
-Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Смотрите запись внимательно: потом зазвонит телефон, и голос начнёт расспросы. Плёнки у вас не совсем одинаковые. Договоритесь: считается самый частый ответ.
-Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Нажми на ответ: его увидит весь стол. Менять можно, пока идёт время.
+Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Смотрите запись внимательно: голос будет вас расспрашивать. Плёнки у вас не совсем одинаковые. Считается самый частый ответ.
+Clique ta réponse : toute la table la voit, et tu peux en changer.	Нажми на свой ответ: его увидит весь стол, и его можно менять.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Твоя плёнка всегда настоящая. Расскажи им другое кино.
 L'Effet Mandela	Эффект Манделы
-Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Запомните эту гостиную. Свет погаснет, и изменится только один предмет. Найдите его вместе, три раза. Осторожно: у кого-то будет ложное воспоминание, и он готов поклясться.
-Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Нажми на предмет, который изменился. Самый частый выбор и есть ответ стола.
+Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Хорошо запомните эту гостиную. Свет гаснет трижды: каждый раз меняется один предмет. У кого-то из вас будет ложное воспоминание.
+Clique l'objet qui a changé : le plus montré est la réponse de la table.	Нажми на изменившийся предмет: самый частый выбор и есть ответ стола.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Я назову тебе настоящий предмет. А ты защищай чужое ложное воспоминание.
 Zone 51	Зона 51
-Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Бегите к ангару. Застанет свет на бегу — отступаете назад. Бинокль только у одного, и он видит, что делает охранник: ему и кричать. Бинокль каждый раз переходит к другому.
-Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпустишь — спрячешься за картонным кактусом. Правая кнопка: крикнуть «Стой!».
+Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Бегите к ангару. Застанет свет на бегу — отступаете назад. Бинокль только у одного, и он видит охранника: ему и кричать.
+Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпусти, чтобы спрятаться. Правая кнопка: крикнуть «Стой!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.
 {0} cartes améliorées chacun.	Каждому по {0} [улучшенной карте|улучшенные карты|улучшенных карт].
 {0} pièces par joueur arrivé, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
@@ -6656,11 +6656,11 @@ IMAGE {0} SUR {1}	КАДР {0} ИЗ {1}
 {0} cartes améliorées	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
 Elle voulait juste parler à quelqu'un.	Ему просто хотелось с кем-то поговорить.
 La Radio des Nombres	Номерная радиостанция
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Детский голос читает код. Каждый слышит только две цифры. Назовите их вслух и наберите код по порядку. Клавиша считается, только если её нажали двое.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Удерживай кнопку на своей шкале, чтобы найти голос. Нажми на клавишу, чтобы прижать её пальцем. Правая кнопка на клавише: выкрикнуть эту цифру.
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Детский голос читает код. Каждый слышит только две цифры: назовите их. На каждую клавишу нужно два пальца.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Удерживай кнопку на своей шкале, чтобы найти голос. Нажми на клавишу, чтобы прижать её. Правая кнопка на клавише: выкрикнуть эту цифру.
 Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Ты знаешь весь код. Нажми раньше других неверную цифру: никто не увидит, чей это был палец.
 Le Direct du Pape Reptilien	Папа-рептилоид в прямом эфире
-Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Папа говорит в прямом эфире, и его кожа сползает. Каждый следит за одной камерой. Если на твоей видна чешуя, кричи, и жмите почти все вместе: это улика. Нажать зря — это скандал.
+Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Папа говорит в прямом эфире, и его кожа сползает. На твоей камере чешуя? Кричи, и жмите почти все вместе. Нажать зря — это скандал.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Левая кнопка: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
 Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Клик: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
 Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Кричи, когда ничего не происходит. А когда твоя камера показывает всё, молчи.

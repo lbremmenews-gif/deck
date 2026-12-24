@@ -6075,12 +6075,12 @@ Six heures. Une intrusion cette nuit.	Sechs Uhr. Ein Einbruch heute Nacht.
 La Planche Ouija	Das Ouija-Brett
 La Statue	Die Statue
 La Garde de Nuit	Die Nachtwache
-Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Ein Geist antwortet mit einem Wort aus sechs Buchstaben, auf Französisch. Jeder kennt einen Teil davon. Schiebt den Zeiger gemeinsam auf den richtigen Buchstaben, der Reihe nach. Beim dritten Fehler geht er.
-Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Zwei steinerne Engel erwarten euch, einer in jedem Gang. Sie rücken vor, sobald niemand hinsieht. Eure Augen werden müde: Wechselt euch laut ab.
-Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Jeder überwacht nur eine Kamera. Drei Maskottchen schleichen herum und wollen rein. Sagt, wo sie sind, und schließt die richtige Tür. Eine geschlossene Tür leert die Batterie.
-Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Deine Maus zieht den Zeiger. Klicke einen Buchstaben an, um ihn den anderen zuzuflüstern.
+Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Ein Geist denkt an ein französisches Wort mit sechs Buchstaben. Jeder kennt einen Teil davon: Sagt ihn. Beim dritten Fehler geht er.
+Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Zwei steinerne Engel, einer pro Gang. Sie rücken vor, sobald niemand hinsieht. Eure Augen werden müde: Wechselt euch ab.
+Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Drei Maskottchen wollen rein. Jeder hat nur eine Kamera: Sagt, was ihr seht. Eine geschlossene Tür leert die Batterie.
+Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Zieh den Zeiger auf den richtigen Buchstaben. Klick einen Buchstaben an, um ihn den anderen zuzuflüstern.
 Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Halte die Maustaste gedrückt, um die Augen zu öffnen. Deine Maus wählt den Gang. Rechtsklick: die anderen warnen.
-Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Klicke eine Tür an, um sie zu schließen oder zu öffnen. Klicke ein Maskottchen an, um es zu blenden. Rechtsklick: rufen, wo es ist.
+Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Klick eine Tür an, um sie zu schließen, ein Maskottchen, um es zu blenden. Rechtsklick: rufen, wo es ist.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Du kennst das ganze Wort. Zieh sanft daneben: Niemand spürt, welcher Finger mogelt.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Sag, dass du hinsiehst, und lass die Augen zu. Niemand sieht deine.
 Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Ruf die falsche Tür, oder ruf zu spät. Man wird glauben, du hast dich verguckt.
@@ -6477,16 +6477,16 @@ Ces effets se règlent ou se coupent.	Diese Effekte sind einstellbar oder abscha
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	Das verfluchte Band
-Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Seht euch das Band gut an: Dann klingelt das Telefon, und eine Stimme fragt euch aus. Eure Bänder sind nicht alle gleich. Einigt euch: Die meistgezeigte Antwort zählt.
-Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Klicke eine Antwort an: Der ganze Tisch sieht sie. Du kannst sie ändern, solange die Uhr läuft.
+Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Seht euch das Band gut an: Eine Stimme wird euch ausfragen. Eure Bänder sind nicht alle gleich. Die meistgezeigte Antwort zählt.
+Clique ta réponse : toute la table la voit, et tu peux en changer.	Klick deine Antwort an: Der ganze Tisch sieht sie, und du kannst sie ändern.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Dein Band ist immer das echte. Erzähl ihnen einen anderen Film.
 L'Effet Mandela	Der Mandela-Effekt
-Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Merkt euch diesen Salon. Das Licht geht aus, und ein einziges Ding ist dann anders. Findet es gemeinsam, dreimal. Vorsicht: Jemand hat eine falsche Erinnerung und schwört darauf.
-Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Klicke an, was sich verändert hat. Das meistgezeigte Ding ist die Antwort des Tisches.
+Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Merkt euch diesen Salon gut. Das Licht geht dreimal aus: Jedes Mal ändert sich ein Gegenstand. Einer von euch wird eine falsche Erinnerung haben.
+Clique l'objet qui a changé : le plus montré est la réponse de la table.	Klick den veränderten Gegenstand an: Der meistgezeigte ist die Antwort des Tisches.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ich sage dir, was wirklich anders ist. Verteidige lieber eine fremde falsche Erinnerung.
 Zone 51	Area 51
-Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Lauft zum Hangar. Erwischt euch das Licht beim Laufen, geht es zurück. Nur einer hat das Fernglas und sieht, was die Wache tut: Er muss rufen. Es wandert jedes Mal weiter.
-Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Halte die Maustaste gedrückt, um zu laufen. Lass los: Du versteckst dich hinter einem Pappkaktus. Rechtsklick: „Stopp!“ rufen.
+Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Rennt zum Hangar. Wer im Licht beim Rennen erwischt wird, muss zurück. Nur einer hat das Fernglas und sieht den Wächter: Er muss rufen.
+Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Halt die Maustaste gedrückt, um zu rennen. Lass sie los, um dich zu verstecken. Rechtsklick: „Stopp!“ rufen.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Wenn du das Fernglas hast, schweig. Und ruf „Stopp!“, wenn gar nichts ist.
 {0} cartes améliorées chacun.	{0} verbesserte Karten für jeden.
 {0} pièces par joueur arrivé, et un coffre.	{0} Münzen pro Spieler im Ziel, und eine Truhe.
@@ -6676,11 +6676,11 @@ IMAGE {0} SUR {1}	BILD {0} VON {1}
 {0} cartes améliorées	{0} verbesserte Karten
 Elle voulait juste parler à quelqu'un.	Sie wollte nur mit jemandem reden.
 La Radio des Nombres	Der Zahlensender
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Eine Kinderstimme sagt einen Code auf. Jeder hört nur zwei Ziffern. Sagt sie laut und tippt den Code der Reihe nach ein. Eine Taste zählt nur, wenn zwei von euch sie drücken.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Halte die Maustaste auf deiner Skala gedrückt, um die Stimme zu suchen. Klicke eine Taste an, um sie zu drücken. Rechtsklick auf eine Taste: diese Ziffer rufen.
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Eine Kinderstimme sagt einen Code auf. Jeder hört nur zwei Ziffern: Sagt sie. Jede Taste braucht zwei Finger.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Halt die Maustaste auf deiner Skala gedrückt, um die Stimme zu suchen. Klick eine Taste an, um sie zu drücken. Rechtsklick auf eine Taste: diese Ziffer rufen.
 Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Du kennst den ganzen Code. Drück vor den anderen eine falsche Ziffer: Niemand sieht, wessen Finger es war.
 Le Direct du Pape Reptilien	Der Reptilienpapst live
-Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Der Papst spricht live, und seine Haut verrutscht. Jeder bewacht eine Kamera. Zeigt deine eine Schuppe, ruf laut, und klickt fast alle zusammen: Das ist ein Beweis. Umsonst klicken gibt Skandal.
+Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Der Papst spricht live, und seine Haut verrutscht. Eine Schuppe auf deiner Kamera? Ruf, und klickt fast alle zusammen. Ein Klick umsonst ist ein Skandal.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Linksklick: auf Sendung gehen. Rechtsklick: „Jetzt!“ rufen.
 Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Klick: auf Sendung gehen. Rechtsklick: „Jetzt!“ rufen.
 Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Ruf, wenn nichts passiert. Und wenn deine Kamera alles zeigt, sag nichts.

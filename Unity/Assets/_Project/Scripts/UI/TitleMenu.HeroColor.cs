@@ -6,7 +6,8 @@ namespace Deck.UI
     /// <summary>
     /// Le fond du choix du héros à sa couleur (24 décembre). Le lavis gris et pâle derrière la fiche faisait austère (mot des bêta-testeurs) :
     /// un aplat à la couleur du héros montré et des rayons qui partent de sa grande carte, comme sur les affiches de la Collection. D'un héros
-    /// à l'autre, la couleur glisse. Un héros caché garde le fond de papier : sa couleur dirait qui il est.
+    /// à l'autre, la couleur glisse. Un héros caché est sur le violet des secrets, le même pour tous :
+    /// sa couleur dirait qui il est.
     /// </summary>
     public partial class TitleMenu
     {
@@ -16,9 +17,9 @@ namespace Deck.UI
 
         private void HeroBackdrop(string cls, bool locked)
         {
-            Color c = Color.Lerp(CombatScreen.ClassInk(cls), UiKit.Cream, 0.16f);
-            c.a = locked ? 0f : HeroFlatAlpha;
-            _heroHueTo = locked ? new Color(_heroHue.r, _heroHue.g, _heroHue.b, 0f) : c;
+            Color c = locked ? UiKit.Hex(0x7a67a8) : Color.Lerp(CombatScreen.ClassInk(cls), UiKit.Cream, 0.16f);
+            c.a = HeroFlatAlpha;
+            _heroHueTo = c;
             if (_heroHue.a <= 0f) _heroHue = new Color(c.r, c.g, c.b, 0f);
             _heroRays = Img(_page, "notes_rayons", "Rayons du héros");
             Place(_heroRays.rectTransform, 1450f, 502f, 3400f, 3400f);

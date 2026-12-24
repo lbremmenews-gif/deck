@@ -1,6 +1,6 @@
 // Reliques et fioles de la Collection rangées sur des étagères (24 décembre), comme un cabinet de curiosités.
 //   etagere_niche 1768 x 186 : le mur peint d'une étagère (blanc cassé et losanges gris : Unity le teinte) ; etagere_planche 1816 x 52 : la planche ;
-//   etagere_etiquette 424 x 126 (en double) : l'étiquette de papier pendue sous la planche ; etagere_drap 170 x 170 (en double) : une chose pas encore gagnée, sous son drap.
+//   etagere_etiquette 424 x 154 (en double) : l'étiquette de papier pendue sous la planche ; etagere_drap 170 x 170 (en double) : une chose pas encore gagnée, sous son drap.
 //   node etageres.js <Resources/Ui | -> [maquette.png [reliques | fioles [défilement en px [capture d'un onglet de la Collection]]]]
 // Mêmes mesures que DrawItems (UI/CombatScreen.Shelves.cs, lues dans ce fichier) ; noms et textes : dotnet run --project Prototype/Sim -- objets.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
@@ -41,8 +41,8 @@ const b64 = f => 'data:image/' + (f.endsWith('.jpg') ? 'jpeg' : 'png') + ';base6
       const r = K.rnd(9504); c.strokeStyle = 'rgba(40,20,8,0.45)'; c.lineWidth = 1.6; for (let i = 0; i < 46; i++) { const x = r() * 1780, y = 17 + r() * 13, l = 24 + r() * 80; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + l / 2, y + (r() - 0.5) * 5, x + l, y); c.stroke(); }
       c.restore(); K.shape(c, K.rnd(9503), e, null, 4.5); [28, 908, 1788].forEach((x, i) => K.blob(c, K.rnd(9505 + i), x, 23, 4, 4, INK, 0)); K.setAmp(2.2);
     });
-    mk('etagere_etiquette', 424, 126, 2, c => {
-      K.setAmp(1.4); const e = box(6, 14, 412, 104);
+    mk('etagere_etiquette', 424, 154, 2, c => {
+      K.setAmp(1.4); const e = box(6, 14, 412, 132);
       c.save(); c.shadowColor = 'rgba(40,24,10,0.32)'; c.shadowBlur = 8; c.shadowOffsetY = 5; K.shape(c, K.rnd(9510), e, '#f5ecd3', 0); c.restore();
       K.shape(c, K.rnd(9510), e, '#f5ecd3', 3); [34, 390].forEach((x, i) => { K.line(c, K.rnd(9511 + i), [[x, 0], [x, 24]], 2.4, INK, 1); K.blob(c, K.rnd(9513 + i), x, 25, 4.5, 4.5, RED, 2.4); }); K.setAmp(2.2);
     });
@@ -61,9 +61,9 @@ const b64 = f => 'data:image/' + (f.endsWith('.jpg') ? 'jpeg' : 'png') + ';base6
       items.forEach((it, i) => {
         const cx = 76 + 442 * (i % 4) + 221, y = C.ShTop + Math.floor(i / 4) * C.ShStep, shut = i === items.length - 1; const S = C.ShIcon;
         if (shut) put(res.etagere_drap, cx - S / 2, y + C.ShFoot - S * 0.94, S, S); else put(im['o_' + it[1]], cx - S / 2, y + C.ShFoot - S * 0.94, S, S);
-        put(res.etagere_etiquette, cx - 212, y + C.ShTagY, 424, 126);
-        x.fillStyle = INK; font(22, 'SerifB'); let s = 22; while (x.measureText(it[2]).width > 340) font(--s, 'SerifB'); x.fillText(shut ? 'Page V du Livre' : it[2], cx, y + C.ShTagY + 38);
-        s = 17; let L; do { font(s, 'Serif'); L = wrap(shut ? 'Une relique à gagner.' : it[3], 384); if (L.length * s * 1.17 <= 62) break; s -= 0.5; } while (s > 13); L.forEach((l, q) => x.fillText(l, cx, y + C.ShTagY + 82 + (q - (L.length - 1) / 2) * s * 1.17));
+        put(res.etagere_etiquette, cx - 212, y + C.ShTagY, 424, C.ShTagH);
+        x.fillStyle = INK; font(25, 'SerifB'); let s = 25; while (x.measureText(it[2]).width > 350) font(--s, 'SerifB'); x.fillText(shut ? 'Page V du Livre' : it[2], cx, y + C.ShTagY + 40);
+        s = 21; let L; do { font(s, 'Serif'); L = wrap(shut ? 'Une relique à gagner.' : it[3], 384); if (L.length * s * 1.17 <= 82) break; s -= 0.5; } while (s > 13); L.forEach((l, q) => x.fillText(l, cx, y + C.ShTagY + 97 + (q - (L.length - 1) / 2) * s * 1.17));
       });
       x.restore();
     });

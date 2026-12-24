@@ -6025,12 +6025,12 @@ Six heures. Une intrusion cette nuit.	六点了。今晚一次入侵。
 La Planche Ouija	通灵板
 La Statue	雕像
 La Garde de Nuit	守夜班
-Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	幽灵用一个六个字母的法语单词回答。你们每人知道其中一部分。一起把指针按顺序移到正确的字母上。错到第三次，它就走了。
-Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	两尊石天使在等你们，每条走廊一尊。没人盯着，它们就前进。眼睛会累：大声喊着轮班吧。
-Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	每人只看一个摄像头。三只吉祥物在游荡，想要进来。说出它们在哪，关对那扇门。门关着会耗电池。
-Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	鼠标拉动指针。点击一个字母，悄悄告诉其他人。
+Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	幽灵想着一个六个字母的法语单词。你们每人知道一部分：说出来。错到第三次，它就走了。
+Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	两尊石天使，每条走廊一尊。没人盯着，它们就前进。眼睛会累：轮流来看。
+Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	三只吉祥物想要进来。每人只有一个摄像头：说出你看到的。关门会耗电池。
+Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	把指针拉到正确的字母上。点击一个字母，悄悄告诉其他人。
 Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	按住左键睁开眼睛。鼠标选择走廊。右键：提醒其他人。
-Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	点击门来开关。点击吉祥物用闪光晃它。右键：喊出它在哪。
+Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	点击门来关门，点击吉祥物用闪光晃它。右键：喊出它在哪。
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	你知道整个单词。轻轻往歪处拉：没人感觉得到是哪根手指在作弊。
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	说你在看，然后闭着眼睛。没人看得见你的眼睛。
 Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	喊错门，或者喊得太晚。大家会以为你看错了。
@@ -6427,16 +6427,16 @@ Ces effets se règlent ou se coupent.	这些效果可调节或关闭。
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	诅咒录像带
-Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	仔细看录像：随后电话会响，一个声音会向你们提问。你们的带子不全一样。商量好：选的人最多的答案算数。
-Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	点击一个答案：全桌都看得见。时间没到之前可以改。
+Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	仔细看录像：一个声音会向你们提问。你们的带子不全一样。选的人最多的答案算数。
+Clique ta réponse : toute la table la voit, et tu peux en changer.	点击你的答案：全桌都看得见，还可以改。
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	你的带子永远是真的。给他们讲另一部电影吧。
 L'Effet Mandela	曼德拉效应
-Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	记住这间客厅。灯会熄灭，之后只有一件东西变了。一起把它找出来，共三次。当心：有人会有一段假记忆，而且深信不疑。
-Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	点击变了的东西。选的人最多的那件就是全桌的答案。
+Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	好好记住这间客厅。灯会熄灭三次：每次有一件东西变了。你们当中会有人有一段假记忆。
+Clique l'objet qui a changé : le plus montré est la réponse de la table.	点击变了的东西：选的人最多的那件就是全桌的答案。
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	我会告诉你真正变了的东西。你不如去替别人的假记忆辩护。
 Zone 51	51区
-Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	跑到机库去。奔跑时被灯光照到就要后退。只有一个人拿着望远镜，能看见守卫的动作：由他来喊。望远镜每次都会换人。
-Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	按住左键奔跑。松开就躲到纸板仙人掌后面。右键：大喊“停！”
+Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	跑到机库去。奔跑时被灯光照到就要后退。只有一个人有望远镜，能看见守卫的动作：由他来喊。
+Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	按住左键奔跑。松开就躲起来。右键：大喊“停！”。
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	望远镜在你手里时，别出声。什么都没有的时候，就喊“停！”
 {0} cartes améliorées chacun.	每人升级{0}张牌。
 {0} pièces par joueur arrivé, et un coffre.	每到一名玩家得{0}枚金币，外加一个宝箱。
@@ -6626,11 +6626,11 @@ IMAGE {0} SUR {1}	第{0}幅，共{1}幅
 {0} cartes améliorées	升级{0}张牌
 Elle voulait juste parler à quelqu'un.	它只是想找人说说话。
 La Radio des Nombres	数字电台
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	一个孩子的声音在念密码。每人只听得到两个数字。大声说出来，再按顺序输入密码。一个键要两个人一起按才算数。
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	在你的刻度盘上按住左键，寻找那个声音。点击一个键就是按住它。右键点一个键：喊出这个数字。
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	一个孩子的声音在念密码。每人只听得到两个数字：说出来。每个键要两个人一起按。
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	在你的刻度盘上按住左键，寻找那个声音。点击一个键就是按下它。右键点一个键：喊出这个数字。
 Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	你知道整个密码。抢先按一个错误的数字：没人看得出是谁的手指。
 Le Direct du Pape Reptilien	蜥蜴教皇直播
-Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	教皇正在直播讲话，他的皮在往下滑。每人盯一个摄像头。你的画面里露出鳞片就喊，大家几乎同时点击：这就是证据。白点一场就是丑闻。
+Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	教皇正在直播讲话，他的皮在往下滑。你的画面里露出鳞片？快喊，大家几乎同时点击。白点一场就是丑闻。
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	左键：切上直播。右键：大喊“就是现在！”
 Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	点击：切上直播。右键：大喊“就是现在！”
 Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	什么都没发生的时候就喊。等你的画面里什么都露出来了，别出声。

@@ -45,22 +45,19 @@
     c.save(); c.filter = 'blur(10px)'; c.globalCompositeOperation = 'screen'; c.drawImage(cv, 0, 0); c.restore();
   }
 
-  // ---------------------------------------------------------------- la table, sous le bord du livre (celle du menu, en plus sombre)
+  // ---------------------------------------------------------------- la nappe, sous le bord du livre
+  // 24 décembre (« trop austère ») : le bois presque noir laisse la place au velours bordeaux d'une table de tirage, semé de losanges et d'étoiles
+  // passées, deux fils d'or le long du livre. Sombre et sans contraste : la main de cartes posée dessus reste ce qu'on voit.
   function table(c) {
-    begin(8123); const r = CN.rnd(8123);
-    c.fillStyle = '#211712'; c.fillRect(0, 0, W, H);
-    let y = L.pageB - 40;
-    while (y < H) {
-      const h = 120 + r() * 60, t = 0.5 + r() * 0.5;
-      c.fillStyle = 'rgb(' + Math.round(44 + t * 20) + ',' + Math.round(29 + t * 12) + ',' + Math.round(22 + t * 8) + ')'; c.fillRect(0, y, W, h);
-      c.save(); c.beginPath(); c.rect(0, y, W, h); c.clip();
-      for (let k = 0; k < 14; k++) { c.globalAlpha = 0.06 + r() * 0.1; const vy = y + r() * h, bend = (r() - 0.5) * 26; line([[-10, vy], [W * 0.3, vy + bend * 0.4], [W * 0.62, vy + bend], [W + 10, vy + bend * 0.3]], 1 + r() * 2.2, r() < 0.5 ? '#120b09' : '#6e4a31', 2.5); }
-      c.restore();
-      c.save(); c.globalAlpha = 0.7; line([[-10, y], [W * 0.5, y + (r() - 0.5) * 3], [W + 10, y]], 4, '#100a08', 0.8); c.restore();
-      y += h;
+    const y0 = L.pageB; c.fillStyle = '#4d1c24'; c.fillRect(0, 0, W, H);
+    for (let r = 0; r < 3; r++) for (let k = -1; k < 21; k++) {
+      const x = k * 96 + (r % 2) * 48, y = y0 + 74 + r * 62;
+      begin(8200 + r * 40 + k); shape([[x, y - 27], [x + 41, y], [x, y + 27], [x - 41, y]], '#5b222a', 0);
+      begin(8400 + r * 40 + k); shape([[x, y - 8], [x + 2.6, y - 2.6], [x + 8, y], [x + 2.6, y + 2.6], [x, y + 8], [x - 2.6, y + 2.6], [x - 8, y], [x - 2.6, y - 2.6]], '#8a5530', 0);
     }
-    c.fillStyle = grad(c, 0, L.pageB, 0, H, [[0, 'rgba(255,190,120,0.12)'], [0.45, 'rgba(10,6,8,0.2)'], [1, 'rgba(10,6,8,0.6)']]); c.fillRect(0, L.pageB, W, H - L.pageB);
-    c.fillStyle = grad(c, 0, 0, W, 0, [[0, 'rgba(10,6,8,0.45)'], [0.22, 'rgba(10,6,8,0)'], [0.78, 'rgba(10,6,8,0)'], [1, 'rgba(10,6,8,0.45)']]); c.fillRect(0, L.pageB, W, H - L.pageB);
+    [[40, 3.4], [48, 1.6]].forEach((q, i) => { begin(8600 + i); line([[-10, y0 + q[0]], [W * 0.3, y0 + q[0] + 1], [W * 0.7, y0 + q[0] - 1], [W + 10, y0 + q[0]]], q[1], '#b98233', 0.8); });
+    c.fillStyle = grad(c, 0, y0, 0, H, [[0, 'rgba(18,6,12,0.42)'], [0.35, 'rgba(18,6,12,0)'], [1, 'rgba(18,6,12,0.3)']]); c.fillRect(0, y0, W, H - y0);
+    c.fillStyle = grad(c, 0, 0, W, 0, [[0, 'rgba(14,6,10,0.34)'], [0.24, 'rgba(14,6,10,0)'], [0.76, 'rgba(14,6,10,0)'], [1, 'rgba(14,6,10,0.34)']]); c.fillRect(0, y0, W, H - y0);
   }
 
   // ---------------------------------------------------------------- la double page

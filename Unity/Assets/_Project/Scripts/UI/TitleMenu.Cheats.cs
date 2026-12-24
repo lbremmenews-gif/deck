@@ -24,12 +24,11 @@ namespace Deck.UI
         private void DrawCheats()
         {
             RectTransform panel = Sheet("Codes de triche", "feuille_reglages", 960f, 540f, SettingsDesk.SdW, SettingsDesk.SdH);
-            TextMeshProUGUI title = Txt(panel, CheatWord, 42, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-            Local(title.rectTransform, 0, -334, 800, 60);
+            SettingsDesk.Band(panel, _art, CheatWord, UiKit.Blue);
             bool all = true;
             foreach (string key in Cheats.Keys) all &= Profile.Earned(key) || Profile.Cheated(key);
             Image big = Img(panel, all ? "bouton_creme" : "bouton_jaune", "Tout débloquer");
-            Local(big.rectTransform, 0, -238, 500, 88);
+            Local(big.rectTransform, 0, -228, 480, 80);
             TextMeshProUGUI bt = Txt(big.transform, all ? "TOUT EST DÉBLOQUÉ" : "TOUT DÉBLOQUER", 26, all ? UiKit.Muted : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Stretch(bt.rectTransform); bt.margin = new Vector4(10, 0, 16, 10);
             if (!all) Clickable(big, () => { Sfx.Play("butin"); Profile.CheatAll(); CheatsChanged(); });

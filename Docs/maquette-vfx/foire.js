@@ -530,6 +530,7 @@
   function train(c, r) {
     // le couloir du Carole, la nuit : les portes de chaque côté, les lampes du plafond, et les rails posés sur la moquette
     L.corridor(c, 5680, 0, -140, 1920, 1080);
+    c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = 'rgba(255,205,120,0.6)'; c.fillRect(0, 0, 1920, 1080); c.restore(); // les murs prennent la lumière chaude des lampes
     for (let i = 0; i < 16; i++) { const t = Math.pow(i / 15, 2.2), y = lerp(486, 1080, t), hw = lerp(18, 700, t); K.line(c, r, [[960 - hw * 1.22, y], [960 + hw * 1.22, y]], 2 + t * 24, '#2a1c16', 1); }
     [-1, 1].forEach(sd => { K.line(c, r, [[960 + sd * 14, 484], [960 + sd * 700, 1080]], 15, INK, 1); K.line(c, r, [[960 + sd * 14, 484], [960 + sd * 700, 1080]], 8, '#8a8290', 1); });
     P.lumiere(c, { ombre: '#0e0714', force: 0.86, feux: [{ x: 960, y: 470, r: 360, k: 0.9, c: '200,40,40', a: 0.5 }, { x: 960, y: 60, r: 620, sy: 0.6, k: 0.75, c: '240,190,80', a: 0.22 }, { x: 960, y: 1000, r: 900, sy: 0.35, k: 0.6 }] });

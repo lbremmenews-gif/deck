@@ -6031,12 +6031,12 @@ Six heures. Une intrusion cette nuit.	Le sei. Un'intrusione stanotte.
 La Planche Ouija	La Tavola Ouija
 La Statue	La Statua
 La Garde de Nuit	La Guardia di Notte
-Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Uno spirito risponde con una parola di sei lettere, in francese. Ognuno ne conosce una parte. Posate tutti insieme la goccia sulla lettera giusta, in ordine. Al terzo errore, se ne va.
-Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Due angeli di pietra vi aspettano, uno in ogni corridoio. Avanzano appena nessuno li guarda. I vostri occhi si stancano: datevi il cambio ad alta voce.
-Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Ognuno sorveglia una sola telecamera. Tre mascotte si aggirano e vogliono entrare. Dite dove sono, e chiudete la porta giusta. Una porta chiusa scarica la batteria.
-Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Il tuo mouse tira la goccia. Clicca una lettera per suggerirla agli altri.
+Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Uno spirito pensa a una parola francese di sei lettere. Ognuno ne conosce una parte: ditela. Al terzo errore, se ne va.
+Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Due angeli di pietra, uno per corridoio. Avanzano appena nessuno li guarda. I vostri occhi si stancano: datevi il cambio.
+Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Tre mascotte vogliono entrare. Ognuno ha una sola telecamera: dite cosa vedete. Chiudere una porta scarica la batteria.
+Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Tira il puntatore sulla lettera giusta. Clicca una lettera per suggerirla agli altri.
 Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Tieni premuto il clic per aprire gli occhi. Il mouse sceglie il corridoio. Clic destro: avvisare gli altri.
-Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Clicca una porta per chiuderla o aprirla. Clicca una mascotte per abbagliarla. Clic destro: gridare dov'è.
+Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Clicca una porta per chiuderla, una mascotte per abbagliarla. Clic destro: gridare dov'è.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tu conosci tutta la parola. Tira piano di traverso: nessuno sente quale dito bara.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di' che stai guardando, e tieni gli occhi chiusi. Nessuno vede i tuoi.
 Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Grida la porta sbagliata, o grida troppo tardi. Penseranno che hai visto male.
@@ -6433,16 +6433,16 @@ Ces effets se règlent ou se coupent.	Questi effetti si regolano o si tolgono.
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	La Cassetta Maledetta
-Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Guardate bene il nastro: poi squilla il telefono e una voce vi interroga. I vostri nastri non sono tutti uguali. Mettetevi d'accordo: conta la risposta più indicata.
-Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Clicca una risposta: tutto il tavolo la vede. Puoi cambiarla finché il tempo scorre.
+Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Guardate bene il nastro: una voce vi interrogherà. I vostri nastri non sono tutti uguali. Conta la risposta più indicata.
+Clique ta réponse : toute la table la voit, et tu peux en changer.	Clicca la tua risposta: tutto il tavolo la vede, e puoi cambiarla.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Il tuo nastro è sempre quello vero. Racconta loro un altro film.
 L'Effet Mandela	L'Effetto Mandela
-Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Memorizzate questo salotto. La luce si spegnerà e un solo oggetto sarà cambiato. Trovatelo insieme, tre volte. Attenti: qualcuno avrà un falso ricordo, e ci giurerà.
-Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Clicca l'oggetto che è cambiato. L'oggetto più indicato è la risposta del tavolo.
+Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorizzate bene questo salotto. La luce si spegne tre volte: ogni volta un oggetto cambia. Uno di voi avrà un falso ricordo.
+Clique l'objet qui a changé : le plus montré est la réponse de la table.	Clicca l'oggetto che è cambiato: il più indicato è la risposta del tavolo.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ti dirò l'oggetto vero. Difendi piuttosto il falso ricordo di qualcun altro.
 Zone 51	Area 51
-Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Correte fino all'hangar. Se la luce vi sorprende a correre, arretrate. Uno solo ha il binocolo e vede muoversi la guardia: tocca a lui gridare. Passa di mano ogni volta.
-Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Tieni premuto il clic per correre. Lascialo: ti nascondi dietro un cactus di cartone. Clic destro: gridare «Stop!».
+Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Correte fino all'hangar. Se la luce vi sorprende a correre, tornate indietro. Uno solo ha il binocolo e vede muoversi la guardia: tocca a lui gridare.
+Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Tieni premuto per correre. Lascia per nasconderti. Clic destro: gridare «Stop!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Quando hai il binocolo, taci. E grida «Stop!» quando non succede niente.
 {0} cartes améliorées chacun.	{0} carte migliorate a testa.
 {0} pièces par joueur arrivé, et un coffre.	{0} monete per ogni giocatore arrivato, e un forziere.
@@ -6632,11 +6632,11 @@ IMAGE {0} SUR {1}	IMMAGINE {0} DI {1}
 {0} cartes améliorées	{0} carte migliorate
 Elle voulait juste parler à quelqu'un.	Voleva solo parlare con qualcuno.
 La Radio des Nombres	La Radio dei Numeri
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Una voce di bambino recita un codice. Ognuno ne sente solo due cifre. Ditele ad alta voce, poi digitate il codice in ordine. Un tasto conta solo se lo premete in due.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Tieni premuto il clic sul tuo quadrante per cercare la voce. Clicca un tasto per premerlo. Clic destro su un tasto: gridare quella cifra.
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Una voce di bambino recita un codice. Ognuno sente solo due cifre: ditele. Servono due dita su ogni tasto.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Tieni premuto sulla tua scala per cercare la voce. Clicca un tasto per premerlo. Clic destro su un tasto: gridare quella cifra.
 Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Tu conosci tutto il codice. Premi prima degli altri una cifra falsa: nessuno vede di chi è il dito.
 Le Direct du Pape Reptilien	La Diretta del Papa Rettiliano
-Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Il Papa parla in diretta, e la pelle gli scivola. Ognuno sorveglia una telecamera. Se la tua mostra una squama, grida e cliccate quasi tutti insieme: è una prova. Cliccare per niente fa scandalo.
+Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Il Papa parla in diretta, e gli scivola la pelle. Una squama sulla tua telecamera? Grida, e cliccate quasi tutti insieme. Cliccare per niente fa scandalo.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic sinistro: andare in onda. Clic destro: gridare «Adesso!».
 Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic: andare in onda. Clic destro: gridare «Adesso!».
 Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Grida quando non succede niente. E quando la tua telecamera mostra tutto, non dire niente.
