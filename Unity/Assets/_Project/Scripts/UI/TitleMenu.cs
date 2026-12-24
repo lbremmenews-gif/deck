@@ -1410,18 +1410,25 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.2f);
             Debug.Log("[TITRE] cartes au pied de l'échelle : " + footAll + " avec le Poisson et le Chien (attendu 6), " + DebugFootCards + " sans eux (attendu 4)" + (footAll == 6 && DebugFootCards == 4 ? "" : " (ÉCHEC)"));
             // les notes de mise à jour (Loïc, 18 décembre) : la feuille, ses lignes sur une seule ligne chacune, et « C'EST LU » qui ramène au menu
-            // (refaites le 19 décembre : un feuillet par bêta, toutes les bêtas d'avant à feuilleter par les onglets ou les flèches)
+            // (refaites en affiche le 24 décembre : une vignette par rubrique, toutes les bêtas d'avant en main de cartes)
             OpenNotes(false);
             yield return new WaitForSecondsRealtime(1.4f);
-            bool notesOk = DebugNotesShown && DebugNotesLines == ReleaseNotes.Count && !DebugNotesOverflow && DebugNotesTabs == ReleaseNotes.All.Length;
-            Debug.Log("[TITRE] notes de mise à jour « " + ReleaseNotes.Id + " » : montrées " + DebugNotesShown + ", " + DebugNotesLines + " lignes, plus petite écriture " + DebugNotesMinSize.ToString("0.#") + ", débordement " + DebugNotesOverflow + (notesOk ? "" : " (ÉCHEC)"));
+            bool notesOk = DebugNotesShown && DebugNotesLines == ReleaseNotes.Count && !DebugNotesOverflow && DebugNotesMissing == "" && DebugNotesTabs == ReleaseNotes.All.Length;
+            Debug.Log("[TITRE] notes de mise à jour « " + ReleaseNotes.Id + " » : montrées " + DebugNotesShown + ", " + DebugNotesLines + " lignes, plus petite écriture " + DebugNotesMinSize.ToString("0.#") + ", débordement " + DebugNotesOverflow + ", images manquantes «" + DebugNotesMissing + " »" + (notesOk ? "" : " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_notes_maj.png"));
+            for (int k = 1; k < DebugNotesSections; k++)
+            {
+                NotePick(k);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Debug.Log("[TITRE] notes, rubrique " + (k + 1) + " ouverte : " + (DebugNotesSection == k ? "oui" : "non (ÉCHEC)"));
+                yield return Shot(Path.Combine(dir, "unity_notes_maj_rubrique" + (k + 1) + ".png"));
+            }
             for (int i = 1; i < ReleaseNotes.All.Length; i++)
             {
                 NoteGo(i);
                 yield return new WaitForSecondsRealtime(1.2f);
-                bool pageOk = DebugNotesIndex == i && DebugNotesLines == ReleaseNotes.All[i].Count && !DebugNotesOverflow;
-                Debug.Log("[TITRE] notes de « " + ReleaseNotes.All[i].Id + " » : " + DebugNotesLines + " lignes, écriture " + DebugNotesMinSize.ToString("0.#") + ", débordement " + DebugNotesOverflow + (pageOk ? "" : " (ÉCHEC)"));
+                bool pageOk = DebugNotesIndex == i && DebugNotesLines == ReleaseNotes.All[i].Count && !DebugNotesOverflow && DebugNotesMissing == "";
+                Debug.Log("[TITRE] notes de « " + ReleaseNotes.All[i].Id + " » : " + DebugNotesLines + " lignes, écriture " + DebugNotesMinSize.ToString("0.#") + ", débordement " + DebugNotesOverflow + ", images manquantes «" + DebugNotesMissing + " »" + (pageOk ? "" : " (ÉCHEC)"));
                 yield return Shot(Path.Combine(dir, "unity_notes_maj_" + ReleaseNotes.All[i].Id + ".png"));
             }
             CloseNotes();
