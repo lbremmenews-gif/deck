@@ -614,11 +614,14 @@
     // le mur : papier peint, cimaise, lambris sombre
     wallpaper(c, 1402, 0, 60, 1920, J - 86, {});
     box(c, r, -10, J - 92, 1930, J - 76, BRASS, 3.5);
-    box(c, r, -10, J - 76, 1930, J, WOOD, 4);
-    for (let x = 30; x < 1920; x += 150) box(c, r, x, J - 64, x + 120, J - 12, null, 2);
-    // la moquette
-    carpet(c, 1403, { vpx: 960, vpy: 300, yNear: 1080, yFar: J, x0: 0, x1: 1920, a: 92, b: 0.074 });
-    c.save(); const gf = c.createLinearGradient(0, J, 0, 1080); gf.addColorStop(0, 'rgba(29,26,35,0.30)'); gf.addColorStop(0.35, 'rgba(29,26,35,0.05)'); gf.addColorStop(1, 'rgba(29,26,35,0.42)'); c.fillStyle = gf; c.fillRect(0, J, 1920, 1080 - J); c.restore();
+    box(c, r, -10, J - 76, 1930, J, '#7d4a2b', 5);
+    for (let x = 30; x < 1920; x += 150) box(c, r, x, J - 62, x + 120, J - 14, '#935a35', 3);
+    // la moquette : bordeaux, de grands losanges d'un ton plus clair, un point d'or (24 décembre ; avant, un damier noir et jaune qui vibrait sous les héros)
+    c.fillStyle = '#7d2a30'; c.fillRect(0, J, 1920, 1080 - J);
+    c.save(); c.beginPath(); c.rect(0, J, 1920, 1080 - J); c.clip();
+    { const P = (u, z) => [960 + u / z, 300 + (J - 300) / z], DU = 190, DZ = 0.17;
+      for (let k = 0; k < 9; k++) for (let i = -8; i <= 8; i++) { const z = 1.03 - k * DZ / 2, u = (i + (k & 1) * 0.5) * DU, L = (a, h, col, lw) => K.shape(c, r, [P(u, z + h), P(u + a, z), P(u, z - h), P(u - a, z)], col, lw); if (z - DZ / 2 < 0.3) continue; L(DU * 0.42, DZ * 0.42, '#93383a', 0); L(DU * 0.1, DZ * 0.11, BRASS, 3 / z * 0.7); } }
+    c.restore();
     K.line(c, r, [[-10, J], [960, J + 2], [1930, J]], 6, INK, 1.5);
     // à gauche : le couloir
     // (les barres de vie des autres joueurs occupent le haut gauche, jusqu'à x 340 et y 270 : le couloir et sa plaque commencent après)
@@ -631,8 +634,8 @@
     keyRack(c, 1420, 1290, 110, 9, 3, 56, 74, { first: 101, gone: [103, 108, 112, 117, 121, 126], eyes: [112], mail: [105, 119, 124], loose: !!o.toys });
     sconce(c, 1421, 1856, 300, 1.1);
     // l'ombre du haut et des coins
-    vignette(c, 0.5, 960, 560, 560, 1300);
-    c.save(); const g = c.createLinearGradient(0, 60, 0, 300); g.addColorStop(0, 'rgba(29,26,35,0.38)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, 60, 1920, 240); c.restore();
+    vignette(c, 0.24, 960, 560, 700, 1300);
+    c.save(); const g = c.createLinearGradient(0, 60, 0, 300); g.addColorStop(0, 'rgba(29,26,35,0.14)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, 60, 1920, 240); c.restore();
   }
   // Le comptoir de la réception : il passe DEVANT les cartes de la Taupe et de Salem (ils sont derrière leur comptoir).
   function hotelDesk(c, o) {
