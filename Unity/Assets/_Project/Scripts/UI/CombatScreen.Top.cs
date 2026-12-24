@@ -234,7 +234,12 @@ namespace Deck.UI
             PlaceTL(_chapterT.rectTransform, 790f, 10f, Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
             // pas la place pour le nom de l'étage : on ne l'écrit pas, plutôt que « LA … » (24 décembre) ; il se lit au-dessus de la carte
             if (DebugTopAwake.Length > 0 && _chapterT.Measure(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
+            {
                 _chapterT.text = "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>";
+                // encore trop long (sept reliques et plus) : le pourcentage seul, entier ; le pas se lit au-dessus de la carte
+                if (_chapterT.Measure(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
+                    _chapterT.text = "<color=#E8735A>" + DebugTopAwake + "</color>";
+            }
             DrawOthers(v);
         }
 
@@ -374,7 +379,7 @@ namespace Deck.UI
             var sb = new StringBuilder();
             foreach (var r in rows)
             {
-                sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive);
+                sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive).Append(r.seat.prison ? "prison" : "");
                 foreach (F.RelicV rl in r.seat.relics) sb.Append(rl.id).Append(',');
                 foreach (F.FioleV fv in r.seat.fioles) sb.Append(fv.id).Append(';');
                 sb.Append(r.seat.fioleSlots);
@@ -389,6 +394,7 @@ namespace Deck.UI
             UiKit.Clear(_others);
             _otherLife.Clear();
             _otherRows.Clear();
+            DebugCellBadges = 0;
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];

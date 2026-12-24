@@ -50,7 +50,7 @@ namespace Deck.UI
             foreach (F.SeatV s in f.seats)
             {
                 int rel = ((s.player - mine) % n + n) % n;
-                string hero = HeroOfClass(s.classId);
+                string hero = Deck.Authority.ArcanaAuthority.ToArcana(s.classId);
                 Image paw = ToyPiece(world, "mini_ouija_patte_" + hero, 0, 0, 200, 262, PawTip(hero), 0.11f);
                 if (paw == null) continue;
                 int side = sides[Mathf.Min(rel, sides.Length - 1)];
@@ -63,7 +63,7 @@ namespace Deck.UI
             Image gloom = FairBox(world, -40, -40, StageW + 80, StageH + 80, new Color(0.03f, 0.02f, 0.06f, 0f), "Une bougie de moins");
 
             // la question, puis le mot : mes lettres en rouge, les lettres gravées en or, un « ? » pour ce que je ne sais pas
-            TextMeshProUGUI ask = FairTxt(top, "", 300, 74, 1320, 62, 42, UiKit.Cream, false); ask.fontStyle = FontStyles.Italic;
+            TextMeshProUGUI ask = LiveFit(FairTxt(top, "", 300, 74, 1320, 62, 42, UiKit.Cream, false), 24f, true); ask.fontStyle = FontStyles.Italic;
             var tiles = new List<(Image back, Image face, TextMeshProUGUI t)>();
             for (int i = 0; i < 6; i++)
             {
@@ -73,7 +73,7 @@ namespace Deck.UI
                 tiles.Add((back, face, t));
             }
             Image hintBack = FairBox(top, 610, 244, 700, 44, new Color(0.05f, 0.04f, 0.07f, 0.82f), "Aide");
-            TextMeshProUGUI hint = FairTxt(top, "", 610, 244, 700, 44, 25, UiKit.Cream);
+            TextMeshProUGUI hint = LiveFit(FairTxt(top, "", 620, 244, 680, 44, 25, UiKit.Cream), 15f, true); hintBack.enabled = false;
             LiveTimer(top, 1790, 122);
 
             _mapAnim.Add((now, st) =>
@@ -125,11 +125,6 @@ namespace Deck.UI
             });
         }
 
-        private static string HeroOfClass(string c)
-        {
-            switch (c) { case "guerrier": return "crapaud"; case "pretre": return "hibou"; case "mage": return "serpent"; case "poisson": return "poisson"; case "chien": return "chien"; default: return "rat"; }
-        }
-
         /// <summary>Où est le bout de la patte dans son image, en largeur (de 0 à 1) : celle du Serpent est sa tête, un peu à gauche.</summary>
         private static float PawTip(string hero) => hero == "serpent" ? 0.45f : 0.5f;
 
@@ -176,13 +171,13 @@ namespace Deck.UI
             lidA.transform.SetAsLastSibling();   // les cils passent devant la paupière du bas
             // les yeux fermés, on ne voit que de quel côté on tourne la tête
             var sideT = new[] { FairTxt(top, "COULOIR\nDE GAUCHE", 180, 600, 600, 130, 46, UiKit.Cream), FairTxt(top, "COULOIR\nDE DROITE", 1140, 600, 600, 130, 46, UiKit.Cream) };
-            TextMeshProUGUI how = FairTxt(top, "", 460, 250, 1000, 60, 34, UiKit.Cream);
+            TextMeshProUGUI how = LiveFit(FairTxt(top, "", 460, 250, 1000, 60, 34, UiKit.Cream), 20f, true);
             // mon œil et ce qui lui reste
             Image eye = ToyPiece(top, "mini_statue_oeil", 852, 752, 216, 120);
             Image bar = FairBox(top, 832, 890, 256, 30, UiKit.Ink, "Fatigue"), fill = FairBox(bar.transform, 5, 5, 246, 20, UiKit.Blue);
             fill.rectTransform.pivot = new Vector2(0f, 0.5f);
-            TextMeshProUGUI tell = FairTxt(top, "", 660, 924, 600, 44, 22, UiKit.Cream);
-            Image tellBack = FairBox(top, 700, 926, 520, 40, new Color(0.05f, 0.04f, 0.07f, 0.85f)); tellBack.transform.SetSiblingIndex(tell.transform.GetSiblingIndex());
+            TextMeshProUGUI tell = LiveFit(FairTxt(top, "", 710, 924, 500, 44, 22, UiKit.Cream), 14f, true);
+            Image tellBack = FairBox(top, 700, 926, 520, 40, new Color(0.05f, 0.04f, 0.07f, 0.85f)); tellBack.transform.SetSiblingIndex(tell.transform.GetSiblingIndex()); tellBack.enabled = false;
             LiveTimer(top, 960, 440);
             // la fin ratée : elle est sur nous
             Image scare = ToyPiece(world, "mini_statue_2", 0, 0, 760, 960, 0.5f, 0.17f); if (scare != null) scare.enabled = false;
@@ -203,9 +198,9 @@ namespace Deck.UI
                     float d = over ? (k == 0 ? s.dist0 : s.dist1) : s.open && s.side == k && side == k ? s.dist : -1f; int pose = over ? (d < 25f ? 2 : 1) : s.pose;
                     for (int j = 0; j < 3; j++) if (angels[k, j] != null) { bool on = d >= 0f && j == pose && !(over && s.touched == k); angels[k, j].enabled = on; if (on) LiveAngel(angels[k, j], k, Mathf.Max(d, 3f), k * 960f); }
                     if (dark[k] != null) { Color c = dark[k].color; c.a = Mathf.MoveTowards(c.a, over || k == side ? 0f : 0.9f, Time.unscaledDeltaTime * 7f); dark[k].color = c; }
-                    sideT[k].enabled = _liveLid < 0.2f; sideT[k].color = k == side ? UiKit.Ochre : new Color(1f, 1f, 1f, 0.28f);
+                    sideT[k].enabled = _liveLid < 0.2f && _liveT >= 0f; sideT[k].color = k == side ? UiKit.Ochre : new Color(1f, 1f, 1f, 0.28f);
                 }
-                how.enabled = _liveLid < 0.2f && !over;
+                how.enabled = _liveLid < 0.2f && !over && _liveT >= 0f;   // pendant le décompte, le bandeau le dit déjà
                 if (open && !over && _liveT >= 0f) _liveOpened = true;
                 string say = s.forced ? "Tes yeux piquent trop. Laisse-les se reposer." : _liveOpened ? "" : "Garde le clic enfoncé pour ouvrir les yeux.";
                 if (how.text != say) how.text = say;
@@ -263,14 +258,14 @@ namespace Deck.UI
             Image lines = ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556);
             Image off = FairBox(tv, 0, 0, 900, 556, new Color(0.03f, 0.04f, 0.04f, 0f), "Écran noir");
             FairBox(tv, 0, 496, 900, 60, new Color(0.05f, 0.09f, 0.08f, 0.78f), "Ligne du bas");
-            TextMeshProUGUI camT = FairTxt(tv, "", 26, 14, 520, 44, 30, green, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI camT = LiveFit(FairTxt(tv, "", 26, 14, 590, 44, 30, green, true, TextAlignmentOptions.MidlineLeft), 17f, true);
             TextMeshProUGUI hourT = FairTxt(tv, "", 640, 14, 234, 44, 34, green, true, TextAlignmentOptions.MidlineRight);
-            TextMeshProUGUI cue = FairTxt(tv, "", 100, 440, 700, 50, 34, red);
-            FairTxt(tv, "BATTERIE", 26, 500, 130, 40, 20, green, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI cue = LiveFit(FairTxt(tv, "", 100, 440, 700, 50, 34, red), 20f, true);
+            LiveFit(FairTxt(tv, "BATTERIE", 26, 500, 126, 40, 20, green, true, TextAlignmentOptions.MidlineLeft), 11f, true);
             Image bat = FairBox(tv, 160, 508, 210, 24, UiKit.Ink), batF = FairBox(bat.transform, 4, 4, 202, 16, green); batF.rectTransform.pivot = new Vector2(0f, 0.5f);
-            TextMeshProUGUI flashT = FairTxt(tv, "", 390, 500, 220, 40, 20, green);
-            TextMeshProUGUI hitsT = FairTxt(tv, "", 620, 500, 254, 40, 20, green, true, TextAlignmentOptions.MidlineRight);
-            TextMeshProUGUI deadT = FairTxt(tv, "PLUS DE BATTERIE", 50, 230, 800, 90, 54, red); deadT.enabled = false;
+            TextMeshProUGUI flashT = LiveFit(FairTxt(tv, "", 390, 500, 220, 40, 20, green), 11f, true);
+            TextMeshProUGUI hitsT = LiveFit(FairTxt(tv, "", 620, 500, 254, 40, 20, green, true, TextAlignmentOptions.MidlineRight), 11f, true);
+            TextMeshProUGUI deadT = LiveFit(FairTxt(tv, "PLUS DE BATTERIE", 50, 230, 800, 90, 54, red), 28f, true); deadT.enabled = false;
 
             // les deux portes : un rideau de fer descend dans l'embrasure
             var doors = new Image[2]; var btn = new Image[2, 2]; var doorX = new[] { 70f, 1530f }; var slide = new float[2];
@@ -282,7 +277,7 @@ namespace Deck.UI
             }
             Button cry = KitButton(top, "bouton_rouge", "ELLE EST LÀ !", 945, 706, 330, 62, 25, UiKit.Cream, () => _liveAct = GardeCry());
 
-            TextMeshProUGUI cryT = cry.GetComponentInChildren<TextMeshProUGUI>();
+            TextMeshProUGUI cryT = cry.GetComponentInChildren<TextMeshProUGUI>(); if (cryT != null) LiveFit(cryT, 14f, true);
 
             // le plan sur le bureau : le chemin des mascottes, et qui regarde quelle caméra
             RectTransform plan = UiKit.Rect("Plan", world); PlaceTL(plan, 560, 772, 800, 190);
@@ -330,6 +325,7 @@ namespace Deck.UI
                 }
                 if (cry != null)
                 {
+                    if (cry.gameObject.activeSelf == over) cry.gameObject.SetActive(!over);   // à la fin, la mascotte est devant tout
                     cry.interactable = play; int c = GardeCry(); string w = c == F.LiveGarde.Cry ? "ELLE EST LÀ !" : c == F.LiveGarde.Cry + 1 ? "PORTE GAUCHE !" : "PORTE DROITE !";
                     if (cryT != null && cryT.text != w) cryT.text = w;
                 }
@@ -371,12 +367,12 @@ namespace Deck.UI
         {
             UiKit.Clear(plan);
             float[] xs = { 28, 184, 478, 634 };
-            FairTxt(plan, "PAR OÙ ELLES ARRIVENT", 0, 19, 800, 28, 18, LiveRed);
+            LiveFit(FairTxt(plan, "PAR OÙ ELLES ARRIVENT", 60, 19, 680, 28, 18, LiveRed), 12f, true);
             for (int i = 0; i < 4; i++)
             {
                 int cam = i; bool mine = cam == g.cam;
                 Image box = FairBox(plan, xs[i], 52, 138, 96, mine ? UiKit.Hex(0xf3d27a) : UiKit.Hex(0xe3d8bd), "Pièce " + cam); UiKit.InkOutline(box.gameObject, 3f);
-                FairTxt(plan, F.LiveGarde.Cams[cam], xs[i], 56, 138, 34, 17, UiKit.Ink);
+                LiveFit(FairTxt(plan, F.LiveGarde.Cams[cam], xs[i] + 5, 56, 128, 34, 17, UiKit.Ink), 9f, true);
                 int seat = g.cams.IndexOf(cam); F.SeatV s = seat >= 0 ? f.seats.FirstOrDefault(k => k.player == seat) : null;
                 TextMeshProUGUI who = FairTxt(plan, mine ? "TOI" : s != null ? s.name : "Personne", xs[i] + 4, 90, 130, 50, 20, mine ? LiveRed : UiKit.Ink, mine);
                 who.enableAutoSizing = true; who.fontSizeMin = 12f; who.fontSizeMax = 20f;

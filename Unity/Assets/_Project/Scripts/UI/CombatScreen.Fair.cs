@@ -66,8 +66,7 @@ namespace Deck.UI
         private string FairHero()
         {
             F.SeatV me = Flow?.seats.FirstOrDefault(s => _v != null && s.player == _v.playerId);
-            string c = me != null ? me.classId : "";
-            switch (c) { case "bouffon": return "rat"; case "guerrier": return "crapaud"; case "pretre": return "hibou"; case "mage": return "serpent"; case "poisson": return "poisson"; case "chien": return "chien"; default: return "rat"; }
+            return Deck.Authority.ArcanaAuthority.ToArcana(me != null ? me.classId : "");   // « crapaud » comme « guerrier » : avant le 24 décembre, le Crapaud, le Hibou et le Serpent voyaient les pattes du Rat
         }
 
         private Image FairBox(Transform parent, float x, float y, float w, float h, Color c, string name = "Fond")
@@ -96,7 +95,7 @@ namespace Deck.UI
         private void DrawFair(PlayerView v, F.FlowView f)
         {
             F.FairV a = f.fair;
-            if (a.playing >= 0) { _fairPick = -1; DrawFairGame(v, f); return; }
+            if (a.playing >= 0) { _fairPick = -1; Narrator.Hide(); /* la barre des points occupe le bas */ DrawFairGame(v, f); return; }
             _fairGame = -1;
             if (!SceneBack(_phase, "foire_allee")) PaperVeil(_phase, 0.93f, 66f);
             if (!_fairHello) { _fairHello = true; Sfx.Play("foire_entree", 0.8f); }
@@ -136,14 +135,14 @@ namespace Deck.UI
             {
                 Image exit = FairBox(_phase, FairExit[0], FairExit[1], FairExit[2] - FairExit[0], FairExit[3] - FairExit[1], new Color(1f, 1f, 1f, 0f), "Sortie");
                 MakeClickable(exit, () => { _fairPick = -1; PlayFlow(FK.FairReady); });
-                if (a.teeth > 0) FairNote("tes dents sont rachetées", 1212f, 1000f, 218f, 0f, UiKit.Ink);
+                if (a.teeth > 0) FairNote("tes dents sont rachetées", 1218f, 1008f, 190f, 0f, UiKit.Ink, 64f);
             }
             else
             {
                 // déjà sorti, les autres jouent encore : on peut revenir
                 Image back = FairBox(_phase, FairExit[0], FairExit[1], FairExit[2] - FairExit[0], FairExit[3] - FairExit[1], new Color(1f, 1f, 1f, 0f), "Revenir");
                 MakeClickable(back, () => PlayFlow(FK.FairReady, 0));
-                FairNote("clique pour revenir", 1212f, 1000f, 218f, 0f, UiKit.Ink);
+                FairNote("clique pour revenir", 1218f, 1008f, 190f, 0f, UiKit.Ink, 64f);
             }
 
             if (_fairPick >= 0 && _fairPick < a.names.Length) FairStandPanel(a, _fairPick);
@@ -197,17 +196,17 @@ namespace Deck.UI
         }
 
         /// <summary>Un mot sur un petit carton crème : il se lit sur la moquette comme sur les portes sombres. Il ne prend pas le clic.</summary>
-        private void FairNote(string text, float cx, float cy, float w, float tilt, Color ink)
+        private void FairNote(string text, float cx, float cy, float w, float tilt, Color ink, float h = 46f)
         {
             Image card = Img(_phase, "carton_note", "Carton " + text);
             card.raycastTarget = false;
             if (card.sprite == null) card.color = UiKit.Cream;
-            Place(card.rectTransform, cx, cy, w, 46f);
+            Place(card.rectTransform, cx, cy, w, h);
             card.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
             TextMeshProUGUI t = Txt(card.rectTransform, text, 20, ink, true, TextAlignmentOptions.Center);
-            t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.raycastTarget = false; t.textWrappingMode = h > 50f ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; t.lineSpacing = -12f;
             t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 20;
-            Local(t.rectTransform, 0f, 0f, w - 26f, 34f);
+            Local(t.rectTransform, 0f, 0f, w - 26f, h - 12f);
         }
     }
 }

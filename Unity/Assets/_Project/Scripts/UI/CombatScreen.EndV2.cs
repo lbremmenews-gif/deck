@@ -102,7 +102,7 @@ namespace Deck.UI
                 }
                 ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             }
-            KitButton(_phase, "bouton_creme", "PASSER", 1620, 995, 240, 70, 26, UiKit.Ink, () => PlayFlow(FK.SkipReward));
+            KitButton(_phase, "bouton_creme", "PASSER", 1620, 978, 240, 70, 26, UiKit.Ink, () => PlayFlow(FK.SkipReward));
             string hint = r.hidden ? "Personne ne voit ton choix."
                 : packs ? "La table voit quel paquet tu prends, pas ses cartes."
                 : "Personne ne voit ta carte.";

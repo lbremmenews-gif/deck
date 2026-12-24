@@ -226,19 +226,41 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       });
     };
     mk('case_cle', 128, 128, x => U.at(x, 64, 64, 1.05, () => CASES.cle(x, K.rnd(17))));
-    // La grille du prisonnier, posée sur sa carte de héros en combat (même forme que la carte : 232 x 362, deux fois plus fin). Elle s'arrête
-    // au-dessus du nom ; ce qu'elle veut dire se lit dans la pastille « En prison », sous la carte.
-    mk('prison_barreaux', 464, 724, x => {
-      const r = K.rnd(29), X0 = 26, X1 = 438, Y0 = 24, Y1 = 590;
-      x.save(); x.globalAlpha = 0.2; x.fillStyle = INK; x.fillRect(X0, Y0, X1 - X0, Y1 - Y0); x.restore();
-      [66, 149, 232, 315, 398].forEach((bx, i) => { const d = i % 2 ? -3 : 3;
-        K.line(x, r, [[bx, Y0], [bx + d, Y1]], 25, INK, 0.6); K.line(x, r, [[bx, Y0], [bx + d, Y1]], 14, GREY, 0.6); K.line(x, r, [[bx - 3, Y0 + 24], [bx - 3 + d, Y1 - 24]], 3.6, '#e4e9ee', 0.5); });
-      [Y0 + 6, Y1 - 6].forEach(y => { K.line(x, r, [[X0 - 6, y], [X1 + 6, y - 3]], 31, INK, 0.6); K.line(x, r, [[X0 - 5, y], [X1 + 5, y - 3]], 19, GREY, 0.6); K.line(x, r, [[X0 + 4, y - 4], [X1 - 4, y - 7]], 3.6, '#e4e9ee', 0.5);
-        [66, 149, 232, 315, 398].forEach(bx => K.blob(x, r, bx, y - 1, 6, 6, '#5a616a', 3)); });
-      // le cadenas, au milieu de la traverse du bas
-      [[18, INK], [8, GREY]].forEach(([w, c]) => K.line(x, r, [[212, 560], [212, 530], [222, 516], [242, 516], [252, 530], [252, 560]], w, c, 0.4));
-      K.shape(x, r, [[190, 558], [274, 556], [276, 624], [188, 626]], YELLOW, 7); K.blob(x, r, 232, 583, 8, 9, INK, 0); K.line(x, r, [[232, 587], [232, 607]], 7, INK, 0.2);
+    // La cage du prisonnier en combat (« La prison de Guantanamen » ; Loïc, 24 décembre : « ça serait bien qu'en combat, on voit que la personne
+    // soit emprisonnée »). Quatre morceaux, que CombatScreen.Prison.cs assemble autour de sa carte : le bâti (572 x 956 : la carte 512 x 800 posée
+    // en 30, 130), un barreau (posé quatre ou cinq fois, là où il ne cache pas les yeux du héros, et qui peut trembler tout seul), le cadenas
+    // et la pancarte rouge. Le mot « EN PRISON » est écrit par le jeu, jamais dans l'image (il se traduit).
+    const IRON = '#a9b2b9', IRON2 = '#dfe5e9', RIVET = '#5a616a';
+    const beam = (x, r, a, b, w) => { K.line(x, r, [a, b], w + 11, INK, 0.7); K.line(x, r, [a, b], w, IRON, 0.7);
+      const h = Math.abs(a[1] - b[1]) < Math.abs(a[0] - b[0]), o = w * 0.24, e = 16; K.line(x, r, h ? [[a[0] + e, a[1] - o], [b[0] - e, b[1] - o]] : [[a[0] - o, a[1] + e], [b[0] - o, b[1] - e]], w * 0.16, IRON2, 0.5); };
+    mk('prison_cage', 572, 956, x => {
+      const r = K.rnd(29), X = v => v + 30, Y = v => v + 130;
+      // le rouleau d'auréoles en guise de barbelés, comme sur le grillage de Guantanamen ; il passe derrière la traverse du haut
+      for (let i = 0; i < 13; i++) { const cx = X(4 + i * 42), pts = K.ellipsePts(cx, Y(-44), 31, 33, 20).concat([[cx + 31, Y(-44)]]);
+        K.line(x, r, pts, 12, INK, 0.8); K.line(x, r, pts, 5.5, YELLOW, 0.8); }
+      for (let i = 0; i < 12; i++) { const cx = X(25 + i * 42), cy = Y(i % 2 ? -66 : -60); K.line(x, r, [[cx - 9, cy - 10], [cx + 9, cy + 10]], 4.5, INK, 0.3); K.line(x, r, [[cx + 9, cy - 10], [cx - 9, cy + 10]], 4.5, INK, 0.3); }
+      // les montants, le socle, la traverse au-dessus du nom, puis la traverse du haut
+      beam(x, r, [X(-6), Y(-6)], [X(-6), Y(812)], 21); beam(x, r, [X(518), Y(-6)], [X(518), Y(812)], 21);
+      beam(x, r, [X(-6), Y(676)], [X(518), Y(674)], 17); beam(x, r, [X(-14), Y(812)], [X(526), Y(812)], 19); beam(x, r, [X(-14), Y(-8)], [X(526), Y(-8)], 21);
+      [[-6, -8], [518, -8], [-6, 675], [518, 675], [-6, 812], [518, 812], [170, -8], [342, -8], [130, 675], [382, 675]].forEach(q => K.blob(x, r, X(q[0]), Y(q[1]), 6.5, 6.5, RIVET, 3.2));
     });
+    mk('prison_barre', 44, 712, x => { const r = K.rnd(31);
+      K.line(x, r, [[22, 12], [23, 700]], 28, INK, 0.7); K.line(x, r, [[22, 12], [23, 700]], 17, IRON, 0.7); K.line(x, r, [[18, 34], [19, 680]], 3.6, IRON2, 0.5); });
+    // une chaîne passée autour des barreaux du milieu, et le gros cadenas qui la ferme : il reste au-dessus du nom
+    mk('prison_cadenas', 300, 190, x => { const r = K.rnd(37);
+      for (let i = 0; i < 11; i++) { const u = i / 10, cx = 16 + 268 * u, cy = 26 + 34 * Math.sin(Math.PI * u), flat = i % 2; const pts = K.ellipsePts(cx, cy, flat ? 15 : 17, flat ? 5 : 10, 16).concat([[cx + (flat ? 15 : 17), cy]]);
+        K.line(x, r, pts, 13, INK, 0.4); K.line(x, r, pts, 5.5, IRON, 0.4); }
+      [[21, INK], [10, IRON]].forEach(([w, c]) => K.line(x, r, [[122, 116], [122, 72], [134, 54], [166, 54], [178, 72], [178, 116]], w, c, 0.5));
+      K.shape(x, r, [[100, 104], [200, 102], [203, 178], [98, 180]], YELLOW, 8); K.line(x, r, [[111, 116], [189, 114]], 4, '#f6d98a', 0.5);
+      K.blob(x, r, 150, 132, 9.5, 10.5, INK, 0); K.line(x, r, [[150, 136], [150, 160]], 9, INK, 0.3); });
+    mk('prison_pancarte', 480, 132, x => { const r = K.rnd(41);
+      K.shape(x, r, [[14, 20], [466, 14], [468, 114], [12, 118]], RED, 10); K.shape(x, r, [[29, 34], [451, 28], [453, 100], [27, 104]], null, 0);
+      x.save(); x.strokeStyle = CREAM; x.lineWidth = 4; x.beginPath(); [[30, 35], [450, 29], [452, 99], [28, 103]].forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.stroke(); x.restore();
+      [[44, 68], [436, 64]].forEach(q => K.blob(x, r, q[0], q[1], 8, 8, IRON, 4)); });
+    // la petite grille posée sur l'écusson du prisonnier, dans la colonne des joueurs (44 x 44 à l'écran)
+    mk('prison_grille', 96, 96, x => { const r = K.rnd(43);
+      [22, 48, 74].forEach(bx => K.line(x, r, [[bx, 10], [bx, 86]], 15, INK, 0.6)); [14, 82].forEach(y => K.line(x, r, [[9, y], [87, y]], 16, INK, 0.6));
+      [22, 48, 74].forEach(bx => K.line(x, r, [[bx, 12], [bx, 84]], 7, IRON2, 0.4)); [14, 82].forEach(y => K.line(x, r, [[10, y], [86, y]], 7.5, IRON2, 0.4)); });
     // ---------- le Conclave (Chef de l'étage, demande de Loïc du 13 décembre au soir) : une petite chapelle fermée à clé, sa cheminée
     // crache la fumée blanche (on revote pour le Chef). Murs crème, toit rouge, porte en ogive avec sa serrure, trois bouffées blanches.
     CASES.conclave = (c, r) => {

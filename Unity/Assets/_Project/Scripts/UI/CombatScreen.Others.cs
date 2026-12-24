@@ -44,7 +44,9 @@ namespace Deck.UI
             Image sign = Img(_others, "signe_" + cls, Caps(name));
             Place(sign.rectTransform, signX, y, OtSign, OtSign);
             if (!alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
-            HatBadge(_others, cls, signX, y, OtSign, false);
+            // en prison : des barreaux sur l'écusson, sans le chapeau gagné (il l'attend dehors, comme sur sa carte)
+            if (seat.prison) { CellBadge(_others, signX, y, OtSign + 6f, false); DebugCellBadges++; }
+            else HatBadge(_others, cls, signX, y, OtSign, false);
             // épingles de soupçon sur le portrait ; clic droit : j'épingle (ou retire) le mien
             PinsOn(_others, f, seat.player, signX + 18f, y - 18f, 18f);
             if (f != null && f.clues) { int pl = seat.player; RightClick(sign, () => TogglePin(pl)); }

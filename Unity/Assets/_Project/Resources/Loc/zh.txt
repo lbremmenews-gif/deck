@@ -2083,7 +2083,7 @@ Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.	�
 Objectif réussi. La Dîme te revient.	目标达成。什一税归你。
 Le coffre	宝箱
 Un coffre. Une relique pour chacun : dites laquelle vous voulez.	一只宝箱。每人一件遗物：说说你们想要哪件。
-Les insignes	至尊徽记
+Les insignes	徽记
 Le gardien tombé laisse ses insignes. Chacun en choisit un, l'un après l'autre.	倒下的守护者留下了徽记。每人依次选一件。
 Rien à sa taille dans le coffre.	宝箱里没有合适的东西。
 Décompte :	计票：
@@ -4327,8 +4327,8 @@ PAS POUR TOI	不是给你的
 Peu importe	随便
 Ton choix : peu importe	你的选择：随便
 Tu n'as pas encore choisi	你还没有选择
-L'insigne	至尊徽记
-Choisis ton insigne.	选择你的至尊徽记。
+L'insigne	徽记
+Choisis ton insigne.	选择你的徽记。
 Qui choisit	谁在选择
 Tout le monde regarde.	所有人都在看。
 {0}   ·   {1} / {2} ont choisi	{0}   ·   {1} / {2}已选择
@@ -4583,7 +4583,7 @@ Attention : la piste elle-même peut être fausse. Vérifiez sur le procès-verb
 au {0}	给{0}
 aux {0}	给{0}
 à la {0}	给{0}
-toi {0}, rendu {1}	你{0}，返还{1}
+toi {0}, rendu {1}	你 {0}，返还{1}
 {0} {1}, rendu {2}	{0} {1}，返还{2}
 Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	自己的牌所流的血：{0}。至于天使的攻击，从不返还。
 COMBAT N° {0}	第{0}场战斗
@@ -5877,6 +5877,106 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+question {0} / 3	第{0} / 3题
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	战斗结束时，鼹鼠会用它代替真线索。给谁？
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	每层只有一条。战斗结束前都可以更改。
+LA CARTE	地图
+{0} attaque	{0}张攻击
+{0} attaques	{0}张攻击
+{0} parade	{0}张防御
+{0} parades	{0}张防御
+{0} pouvoir	{0}张能力
+{0} pouvoirs	{0}张能力
+{0} malédiction	{0}张诅咒
+{0} malédictions	{0}张诅咒
+Le Rat {0}, rendu {1}	老鼠 {0}，返还{1}
+Le Crapaud {0}, rendu {1}	蟾蜍 {0}，返还{1}
+Le Hibou {0}, rendu {1}	猫头鹰 {0}，返还{1}
+Le Poisson {0}, rendu {1}	鱼 {0}，返还{1}
+Le Chien {0}, rendu {1}	狗 {0}，返还{1}
+Le Serpent {0}, rendu {1}	蛇 {0}，返还{1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	选择你的遗物。如果两名玩家想要同一件，由运气决定。
+{0} / {1} ont choisi	{0} / {1}人已选择
+Sang versé	流出的血
+POUR LE RAT	给老鼠
+POUR LE CRAPAUD	给蟾蜍
+POUR LE HIBOU	给猫头鹰
+POUR LE POISSON	给鱼
+POUR LE CHIEN	给狗
+POUR LE SERPENT	给蛇
+NOUVELLE PAGE  ·  {0}	新的一页  ·  {0}
+Souvenirs du Rat.	老鼠的纪念品。
+Souvenirs du Crapaud.	蟾蜍的纪念品。
+Souvenirs du Hibou.	猫头鹰的纪念品。
+Souvenirs du Poisson.	鱼的纪念品。
+Souvenirs du Chien.	狗的纪念品。
+Souvenirs du Serpent.	蛇的纪念品。
+L'anneau commande : {0}. Encore {1}.	戒指下令：{0}。还剩{1}次。
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0}成为狗的猎物：狗的攻击和撕咬对其伤害+2。
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	联机游戏 · 代码<color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	老鼠，已现身
+Le Crapaud, révélé	蟾蜍，已现身
+Le Hibou, révélé	猫头鹰，已现身
+Le Poisson, révélé	鱼，已现身
+Le Chien, révélé	狗，已现身
+Le Serpent, révélé	蛇，已现身
+Tu reçois {0}.	你获得{0}。
+Va avec : {0}.	搭配：{0}。
+{0} tombe.	{0}倒下了。
+Déjà-vu : {0} est jouée deux fois.	既视感：{0}打出两次。
+Bis : {0} est jouée deux fois.	再来一次：{0}打出两次。
+{0} joue Prendre sur Soi sur {1}.	{0}对{1}打出一肩承担。
+{0} perd {1} PV (blessure).	{0}失去{1}点生命（伤口）。
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}：睁开{1}只眼，失去一只，在他之前有{2}次解救。
+CHOISIS UNE PORTE ET UNE SOMME	选择一扇门和金额
+L'anneau commande : la table part {0}. Encore {1}.	戒指下令：全桌{0}走。还剩{1}次。
+L'anneau commande : la table part {0}. L'anneau s'éteint.	戒指下令：全桌{0}走。戒指熄灭了。
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	狗的猎物倒下了：他抽{0}张牌并获得{1}点能量。
+Payer	付钱
+Tu as 1 pièce	你有1枚金币
+{0} reçoit {1} pièces.	{0}获得{1}枚金币。
+Encore {0}.	还剩{0}次。
+BATTERIE	电池
+INVITER	邀请
+PUBLIQUE	公开
+MINUIT	午夜
+{0} H	{0}点
+LECTURE	播放
+sorti	已离开
+avant	之前
+{0} dents	{0}颗牙
+{0} dent	{0}颗牙
+{0} DENTS	{0}颗牙
+{0} DENT	{0}颗牙
+{0} pièce	{0}枚金币
+Des pièces	金币
+Essai offert	免费试玩
+clique pour revenir	点击返回
+Le premier essai est offert.	第一次免费。
+offert, une fois	免费，一次
+cartes, fioles, repos	卡牌、药瓶、休息
+Les cartes	卡牌
+Le reste	其他
+{0}. Elle rejoint ton deck.	{0}。加入你的牌组。
+{0} cartes ou moins	不超过{0}张牌
+Ton deck est léger	你的牌组已经很轻
+Personne ne sait qui l'a fait.	没人知道是谁干的。
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	不管投票结果如何，他暗中决定全桌下一步去哪。
+Vous le verrez en partant, sans savoir qui.	出发时你们会发现，但不知道是谁。
+Le possédé l'a voulu.	是附身者想要的。
+L'anneau commande : {0}. L'anneau s'éteint.	戒指下令：{0}。戒指熄灭了。
+Partie en ligne · code <b>{0}</b>	联机游戏 · 代码<b>{0}</b>
+De ta classe, déjà améliorée.	你职业的牌，已升级。
+tes dents sont rachetées	你的牙齿会被回收
+Il te reste {0} revanches. Le meilleur score compte.	你还能再战{0}次。取最高分。
+Il te reste une revanche. Le meilleur score compte.	你还能再战一次。取最高分。
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	在地图上点亮它。接下来的{0}条路由你一人决定。
+PRENDRE L'ANNEAU	拿走戒指
+CODE DE LA TABLE	桌子代码
+Un robot	机器人
+lit la fin de la partie…	正在看结局……
+choisit son héros…	正在选择英雄……
+{0}, prêt	{0}，已就绪
 TES POUVOIRS SUR LA CARTE	你在地图上的能力
 vers le nord, au départ	下次出发时往北
 vers l'est, au départ	下次出发时往东
@@ -6091,7 +6191,7 @@ Personne n'entre, personne ne gagne rien.	没人进去，也没人得到任何�
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	一间空牢房。只要你们当中有一人进去，其他人每人获得{0}件遗物和{1}张已升级的牌。
 Qui entre en prison ?	谁去坐牢？
 Il se bat depuis sa cellule, sans son jeu	他在牢房里战斗，不带自己的牌组
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	你在牢房里战斗。什么都碰不到你，你的牌组在外面等你。
+Rien ne t'atteint.\nTon jeu t'attend dehors.	什么都碰不到你。\n你的牌组在外面等你。
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	你们投了票。全桌却去了别处。有人替你们拿着地图。
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	这不是你们选的路。你们当中有一个早就知道。
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	你们的脚听了某人的话。不是你们的。找找谁一点也不惊讶。
@@ -6167,7 +6267,7 @@ Le possédé l'a déjà fait.	附身者已经做过了。
 C'est le dernier étage : il ne pourra plus.	这是最后一层：他不能再做了。
 Il pourra recommencer à l'étage suivant.	到下一层他可以再来一次。
 Le possédé peut encore le faire, une fois à cet étage.	附身者还可以这么做，本层一次。
-Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	在方向投票时，他把门送离原位，送到远处一个没人见过的格子。
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	投票选方向时，他把门送到远处一个从未见过的格子。
 Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	他秘密决定全桌下次移动去哪里，不管怎么投票。你们出发时会发现，但不知道是谁。
 SANS HÉROS	无英雄
 Elles vont dans n'importe quel deck.	可以放进任何牌组。
@@ -6176,7 +6276,7 @@ D'OÙ ELLES VIENNENT	它们从哪来
 <b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>稀有牌</b>：在绑架之日从天而降。
 <b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>衍生牌</b>：不请自来，溜进你的手牌。
 Atouts	王牌
-Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	他还可以移动门、让全桌改道，每层各一次。
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	他还可以移动门、让全桌改道，每层一次。
 Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	让全桌改道：选择下次出发去哪里，不管怎么投票。每层一次。然后像大家一样投票。
 SON	声音
 JEU	游戏
@@ -6326,7 +6426,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	按住左键奔跑。松开就躲到纸板仙人掌后面。右键：大喊“停！”
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	望远镜在你手里时，别出声。什么都没有的时候，就喊“停！”
 {0} cartes améliorées chacun.	每人升级{0}张牌。
-{0} pièces par personne arrivée, et un coffre.	每到一人得{0}枚金币，外加一个宝箱。
+{0} pièces par joueur arrivé, et un coffre.	每到一名玩家得{0}枚金币，外加一个宝箱。
 {0} bonnes réponses	答对{0}题
 {0} bonne réponse	答对{0}题
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	那声音挂断了，有点不高兴。每人升级{0}张牌。
@@ -6362,10 +6462,10 @@ Les gardes tirent du gros sel.	守卫开枪打粗盐。
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	每人获得{0}枚金币，上面铸着一个小绿头。
 Le butin	战利品
 Le hangar	机库
-{0} par personne arrivée.	每到一人得{0}枚。
+{0} par joueur arrivé.	每到一名玩家得{0}枚。
 Combien de puits ?	有几口井？
 De quelle couleur étaient les puits ?	井是什么颜色的？
-Combien de échelles ?	有几架梯子？
+Combien d'échelles ?	有几架梯子？
 De quelle couleur étaient les échelles ?	梯子是什么颜色的？
 Combien de chaises ?	有几把椅子？
 De quelle couleur étaient les chaises ?	椅子是什么颜色的？
@@ -6380,6 +6480,7 @@ De quelle couleur étaient les portes ?	门是什么颜色的？
 Combien de clés ?	有几把钥匙？
 De quelle couleur étaient les clés ?	钥匙是什么颜色的？
 Combien de {0} ?	有几个{0}？
+Combien d'{0} ?	有几个{0}？
 De quelle couleur étaient les {0} ?	{0}是什么颜色的？
 échelles	梯子
 clés	钥匙
@@ -6509,6 +6610,110 @@ Elle est améliorée.	它升级了。
 CAMÉRA {0} : {1}	摄像头{0}：{1}
 IMAGE {0} SUR {1}	第{0}幅，共{1}幅
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0}个人进去了：他们拦不住你们所有人。
+{0} cartes améliorées	升级{0}张牌
+Elle voulait juste parler à quelqu'un.	它只是想找人说说话。
+La Radio des Nombres	数字电台
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	一个孩子的声音在念密码。每人只听得到两个数字。大声说出来，再按顺序输入密码。一个键要两个人一起按才算数。
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	在你的刻度盘上按住左键，寻找那个声音。点击一个键就是按住它。右键点一个键：喊出这个数字。
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	你知道整个密码。抢先按一个错误的数字：没人看得出是谁的手指。
+Le Direct du Pape Reptilien	蜥蜴教皇直播
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	教皇正在直播讲话，他的皮在往下滑。每人盯一个摄像头。你的画面里露出鳞片就喊，大家几乎同时点击：这就是证据。白点一场就是丑闻。
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	左键：切上直播。右键：大喊“就是现在！”
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	点击：切上直播。右键：大喊“就是现在！”
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	什么都没发生的时候就喊。等你的画面里什么都露出来了，别出声。
+{0} cartes de départ oubliées chacun.	每人遗忘{0}张初始牌。
+{0} pièces chacun, et {1} de plus pour le scoop.	每人{0}枚金币，抢到独家再加{1}枚。
+{0} chiffres sur {1}	{0}个数字（共{1}个）
+{0} chiffre sur {1}	{0}个数字（共{1}个）
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	门开了，你们醒了过来。每人都忘掉了{0}张初始牌。
+Elle s'est ouverte	它开了
+Derrière, il y avait la même pièce, et la même radio.	门后是同一个房间，同一台收音机。
+Elle est oubliée.	这张牌被遗忘了。
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	声音没念完就停了。每人在收音机的抽屉里找到{0}枚金币。
+La voix s'est tue avant la fin.	声音没念完就停了。
+Elles étaient dans le tiroir de la radio.	它们就在收音机的抽屉里。
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	现在，那个声音在念你们的名字。每人失去{0}点生命。
+La voix récite vos noms, maintenant.	现在，那个声音在念你们的名字。
+Vous aviez déjà entendu cette voix.	你们以前听过这个声音。
+Aucune preuve	没有证据
+{0} preuves	{0}份证据
+{0} preuve	{0}份证据
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	三次丑闻：人群发怒了。每人失去{0}点生命。
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	全世界什么都没看见，人群发怒了。每人失去{0}点生命。
+À l'antenne	直播中
+Le monde entier a regardé un vieux monsieur lire.	全世界看了一位老先生念稿子。
+La foule lance ses chaises pliantes.	人群扔来了折叠椅。
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	全世界都看见了鳞片。每人获得{0}枚金币。
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	画面很糊，但卖得出去。每人获得{0}枚金币。
+Le Vatican parle d'un problème d'éclairage.	教廷说，那是灯光问题。
+Les experts y voient une serviette mouillée.	专家们说，那是一条湿毛巾。
+Toutes les télés ont payé.	所有电视台都付了钱。
+{0} a le scoop : {1} pièces de plus.	{0}抢到了独家：多得{1}枚金币。
+Le scoop	独家新闻
+{0} cliquait avant tout le monde.	{0}总是比谁都先点。
+MAINTENANT !	就是现在！
+LA PORTE S'OUVRE	门开了
+TROIS ALARMES	三次警报
+LA VOIX SE TAIT	声音停了
+Derrière, il y a la même pièce, et la même radio.	门后是同一个房间，同一台收音机。
+Le clavier ne répond plus.	键盘不再有反应。
+Le code est resté incomplet.	密码没有输完。
+ANTENNE COUPÉE	直播中断
+LE MONDE A VU	全世界都看见了
+L'IMAGE ÉTAIT FLOUE	画面太糊了
+IL A FINI SON DISCOURS	他讲完了
+La moitié du monde y croit déjà.	半个世界已经信了。
+Trois scandales, et la foule se lève.	三次丑闻，人群站了起来。
+Personne n'a rien remarqué.	谁也没有发现什么。
+KCHHH…	沙沙……
+Clic droit sur une touche : crier ce chiffre.	右键点一个键：喊出这个数字。
+ALARME !	警报！
+Dis tes deux chiffres aux autres, avec leur place.	把你的两个数字和它们的位置告诉大家。
+Ne bouge plus : la voix parle.	别动：声音在说话。
+Tu chauffes : l'œil vert se ferme.	越来越近了：绿眼睛正在合上。
+Garde le clic sur le cadran, et cherche la voix.	在刻度盘上按住左键，寻找声音。
+Le clavier est bloqué.	键盘锁住了。
+Il manque le 1er chiffre.	还差第1个数字。
+Il manque le {0}e chiffre.	还差第{0}个数字。
+« Mes frères, mes sœurs, gardons notre sang-froid. »	“兄弟姐妹们，让我们保持冷血……我是说，冷静。”
+« On dit des choses sur moi. Cela glisse sur ma peau. »	“有人说我的闲话。那些话都从我皮上滑过去了。”
+« Aimez-vous les uns les autres. Surtout les mouches. »	“要彼此相爱。尤其要爱苍蝇。”
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	“这里有点凉。谁有加热灯？”
+« Je n'ai pas changé. J'ai seulement mué. »	“我没有变。我只是蜕了层皮。”
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	“别在鸡蛋里挑骨头。鸡蛋我吃了。”
+« Le Malin a la langue fourchue. La mienne est au repos. »	“恶魔的舌头是分叉的。我的正在休息。”
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	“温吞的人有福了，因为他们有热水袋。”
+« Je ne rampe devant personne. Enfin, pas en public. »	“我不向任何人爬行。至少不当着人面。”
+« Allez en paix, et laissez la lumière allumée. »	“平安地去吧，灯别关。”
+Personne d'autre ne voit cette image.	别人都看不到这个画面。
+PREUVE !	证据！
+SCANDALE !	丑闻！
+Le monde entier a vu.	全世界都看见了。
+Le monde entier a vu un vieux monsieur lire.	全世界看见一位老先生在念稿子。
+Il faut {0} clics presque ensemble.	需要{0}次几乎同时的点击。
+CAMÉRA 1 : L'ŒIL	摄像头1：眼睛
+CAMÉRA 2 : LA MAIN	摄像头2：手
+CAMÉRA 3 : LA BOUCHE	摄像头3：嘴
+CAMÉRA 4 : LA MITRE	摄像头4：法冠
+UN !	一！
+DEUX !	二！
+TROIS !	三！
+QUATRE !	四！
+CINQ	五
+CINQ !	五！
+SIX	六
+SIX !	六！
+SEPT	七
+SEPT !	七！
+HUIT	八
+HUIT !	八！
+NEUF	九
+NEUF !	九！
+{0} oublie « {1} » et « {2} ».	{0}忘掉了“{1}”和“{2}”。
+{0} oublie « {1} ».	{0}忘掉了“{1}”。
+Elle est oubliée, avec « {0} ».	它和“{0}”一起被遗忘了。
+Elle est oubliée deux fois.	这张牌被遗忘了两次。
+{0} oublie deux fois « {1} ».	{0}忘掉了两张“{1}”。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。
@@ -6589,7 +6794,7 @@ PAS 	步
  Entaille	 割伤
  Armure	 护甲
 Les annonces ne valent plus rien, et le Chef doit relire la boule.	之前的报数全部作废，首领必须重新看水晶球。
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	之前的报数全部作废，并重新选出首领。
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	之前的报数全部作废，并选出新首领。
 Page 	书页 
 Morsure 	撕咬 
 Fiole 	药瓶 

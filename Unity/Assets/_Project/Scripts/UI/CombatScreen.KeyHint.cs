@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Deck.UI
 {
@@ -9,10 +10,11 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private TextMeshProUGUI _keyHint;
+        private RectTransform _keyHintBox;   // le petit papier : à même le dessin, le mot se perdait sur la carte de l'ange derrière (24 décembre)
         private CardW _keyHintOn;
 
         /// <summary>Tests : le mot montré au-dessus de la carte survolée (vide sinon).</summary>
-        public string DebugKeyHint => _keyHint != null && _keyHint.gameObject.activeSelf ? _keyHint.text : "";
+        public string DebugKeyHint => _keyHint != null && _keyHint.gameObject.activeInHierarchy ? _keyHint.text : "";
 
         private void TickKeyHint()
         {
@@ -33,32 +35,43 @@ namespace Deck.UI
             }
             if (!show)
             {
-                if (_keyHint != null) _keyHint.gameObject.SetActive(false);
+                if (_keyHintBox != null) _keyHintBox.gameObject.SetActive(false);
                 _keyHintOn = null;
                 return;
             }
             if (_keyHint == null || _keyHintOn != h)
             {
-                if (_keyHint != null) Destroy(_keyHint.gameObject);
-                _keyHint = Txt(h.root, "", 19, UiKit.Ink, false, TextAlignmentOptions.Bottom);
-                _keyHint.name = "Touche";
+                if (_keyHintBox != null) Destroy(_keyHintBox.gameObject);
+                var box = new GameObject("Touche", typeof(RectTransform), typeof(Image), typeof(Outline));
+                _keyHintBox = (RectTransform)box.transform;
+                _keyHintBox.SetParent(h.root, false);
+                Image paper = box.GetComponent<Image>();
+                paper.color = UiKit.Cream;
+                paper.raycastTarget = false;
+                Outline edge = box.GetComponent<Outline>();
+                edge.effectColor = UiKit.Ink;
+                edge.effectDistance = new Vector2(1.5f, -1.5f);
+                _keyHintBox.anchorMin = _keyHintBox.anchorMax = new Vector2(0.5f, 1f);
+                _keyHintBox.pivot = new Vector2(0.5f, 0f);
+                _keyHint = Txt(_keyHintBox, "", 18, UiKit.Ink, false, TextAlignmentOptions.Center);
                 _keyHint.fontStyle = FontStyles.Italic;
                 _keyHint.raycastTarget = false;
                 _keyHint.textWrappingMode = TextWrappingModes.NoWrap;
-                try { _keyHint.outlineWidth = 0.2f; _keyHint.outlineColor = UiKit.Cream; } catch (System.NullReferenceException) { }
                 RectTransform r = _keyHint.rectTransform;
-                r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f);
-                r.pivot = new Vector2(0.5f, 0f);
+                r.anchorMin = Vector2.zero;
+                r.anchorMax = Vector2.one;
+                r.offsetMin = r.offsetMax = Vector2.zero;
                 _keyHintOn = h;
             }
-            _keyHint.gameObject.SetActive(true);
-            _keyHint.text = "touche " + ((slot + 1) % 10);
+            _keyHintBox.gameObject.SetActive(true);
+            string word = "touche " + ((slot + 1) % 10);
+            if (_keyHint.text != word) _keyHint.text = word;
             // l'étiquette garde la même taille à l'écran quelle que soit l'échelle de la carte (main, survol)
             float s = Mathf.Max(0.05f, Mathf.Abs(h.root.localScale.x));
-            RectTransform rt = _keyHint.rectTransform;
+            RectTransform rt = _keyHintBox;
             rt.localScale = new Vector3(1f / s, 1f / s, 1f);
-            rt.sizeDelta = new Vector2(160f, 28f);
-            rt.anchoredPosition = new Vector2(0f, 6f / s);
+            rt.sizeDelta = new Vector2(Mathf.Max(84f, _keyHint.preferredWidth + 18f), 26f);
+            rt.anchoredPosition = new Vector2(0f, 5f / s);
             rt.SetAsLastSibling();
         }
     }

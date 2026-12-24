@@ -157,19 +157,20 @@ namespace Deck.UI
         {
             int m = Mathf.Clamp(a.lastMedal, 0, 3);
             Color ink = UiKit.Ink;
-            // il couvre toute l'enseigne de la fête (elle finit à y 260)
-            RectTransform box = FairTicket("foire_ticket_petit", 960f - FcResultW * 0.5f, 98f, FcResultW, FcResultH, UiKit.Cream, "Résultat du stand");
+            // posé sur le cadre vide, entre les deux portes du milieu (x 740 à 1175) : au-dessus, il cachait le nom des stands voisins
+            RectTransform box = FairTicket("foire_ticket_petit", 960f - FcResultW * 0.5f, 400f - FcResultH * 0.5f, FcResultW, FcResultH, UiKit.Cream, "Résultat du stand");
+            Place(box, 960f, 400f, FcResultW, FcResultH); // centré : il rétrécit sur place
             ToyPiece(box, "foire_medaille_" + m, 52, 25, 104, 123);
             string name = a.lastStand >= 0 && a.lastStand < a.names.Length ? a.names[a.lastStand] : "";
-            FairTxt(box, name, 180, 20, 420, 34, 23, ink, false, TextAlignmentOptions.MidlineLeft);
+            FairTxt(box, name, 180, 16, 420, 42, 31, ink, false, TextAlignmentOptions.MidlineLeft);
             FairTxt(box, FairMedalName[m] + " · " + a.lastScore, 180, 56, 420, 54, 42, m >= 1 ? ink : UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
-            FairTxt(box, a.lastGain > 0 ? "+" + a.lastGain + (a.lastGain > 1 ? " dents" : " dent") : m >= 1 ? "Pas mieux que ton record." : "Le Diable rit.", 180, 114, 420, 34, 24, a.lastGain > 0 ? UiKit.Red : ink, a.lastGain > 0, TextAlignmentOptions.MidlineLeft);
+            FairTxt(box, a.lastGain > 0 ? "+" + a.lastGain + (a.lastGain > 1 ? " dents" : " dent") : m >= 1 ? "Pas mieux que ton record." : "Le Diable rit.", 180, 110, 440, 42, 27, a.lastGain > 0 ? UiKit.Red : ink, a.lastGain > 0, TextAlignmentOptions.MidlineLeft);
             float t0 = _fairResultAt; var cg = box.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false;
             _mapAnim.Add((now, st) =>
             {
                 if (box == null) return;
                 float u = now - t0;
-                box.localScale = Vector3.one * (u < 0.25f ? 0.7f + 1.4f * u : 1.05f - 0.05f * Mathf.Clamp01((u - 0.25f) * 6f));
+                box.localScale = Vector3.one * 0.68f * (u < 0.25f ? 0.7f + 1.4f * u : 1.05f - 0.05f * Mathf.Clamp01((u - 0.25f) * 6f));
                 cg.alpha = u > 4.5f ? 0f : u > 4f ? 1f - (u - 4f) * 2f : 1f;
             });
         }

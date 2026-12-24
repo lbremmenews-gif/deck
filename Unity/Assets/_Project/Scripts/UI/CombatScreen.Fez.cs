@@ -255,12 +255,17 @@ namespace Deck.UI
             });
         }
 
-        /// <summary>Le souffle : une ligne pour moi seul, en italique, sur une bande de papier en bas au milieu, 6 secondes.</summary>
+        /// <summary>Le souffle : une ligne pour moi seul, en italique, sur une bande de papier, 6 secondes : en bas au milieu, ou en haut pendant un combat.</summary>
         private void ShowWhisper(string text)
         {
             // Hors combat (événement, coffre, insigne, carte…) : tout en bas, sur la même bande que le Lecteur, une réplique à la fois.
             if (Narrator.Bottom) { Narrator.Hide(); BottomStrip(text, 6f, "murmure", ref _whisperRt); }
-            else PaperStrip(text, 900f, true, 6f, "murmure", ref _whisperRt);
+            else
+            {
+                // En combat, à la place du Lecteur, en haut : plus bas, la bande couvrait la carte levée de la main (revue 46).
+                Narrator.Hide();
+                PaperStrip(text, 126f, true, 6f, "murmure", ref _whisperRt);
+            }
             _whisperAt = Time.realtimeSinceStartup;
         }
 
@@ -274,8 +279,8 @@ namespace Deck.UI
             RectTransform strip = UiKit.Rect("Souffle", _topStage);
             strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
             strip.pivot = new Vector2(0.5f, 0.5f);
-            strip.sizeDelta = new Vector2(1500f, 56f);
-            strip.anchoredPosition = new Vector2(960f, -1048f);
+            strip.sizeDelta = new Vector2(Narrator.AtFair ? 690f : 1500f, 56f);
+            strip.anchoredPosition = new Vector2(Narrator.AtFair ? 775f : 960f, -1048f);
             slot = strip;
             Image back = Img(strip, "__aucun", "Papier"); back.sprite = null; back.color = new Color(0.937f, 0.894f, 0.784f, 0.92f);
             UiKit.Stretch(back.rectTransform);
@@ -283,7 +288,7 @@ namespace Deck.UI
             t.fontStyle = FontStyles.Italic;
             t.textWrappingMode = TextWrappingModes.Normal;
             t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 22;
-            Local(t.rectTransform, 0, 0, 1460f, 50f);
+            Local(t.rectTransform, 0, 0, Narrator.AtFair ? 650f : 1460f, 50f);
             var cg = strip.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             if (sound != null) Sfx.Play(sound, 0.7f);

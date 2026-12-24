@@ -14,6 +14,7 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private TextMeshProUGUI _incomingT;
+        private Image _incomingPaper;   // un petit papier derrière : le rouge se perdait sur la grange et sur les harpes du décor (24 décembre)
         /// <summary>Pour l'essai : le texte montré au-dessus de ma carte (vide : rien), et le total des coups compté.</summary>
         public string DebugIncoming => _incomingT != null && _incomingT.gameObject.activeSelf ? _incomingT.text : "";
         public int DebugIncomingTotal;
@@ -46,9 +47,14 @@ namespace Deck.UI
             // revue PC 34 : la Main de Dieu en « inconnu » seule donnait 0 et rien ; un « ? » seul le dit
             bool show = me != null && me.root != null && hv != null && (total > 0 || unsure) && !v.endedTurn;
             _incomingMe = show ? me : null;
-            if (!show) { if (_incomingT != null) _incomingT.gameObject.SetActive(false); return; }
+            if (!show) { if (_incomingT != null) { _incomingT.gameObject.SetActive(false); _incomingPaper.gameObject.SetActive(false); } return; }
             if (_incomingT == null)
             {
+                _incomingPaper = GridBox(_units, new Color(UiKit.Cream.r, UiKit.Cream.g, UiKit.Cream.b, 0.92f), "Papier des coups attendus");
+                _incomingPaper.raycastTarget = false;
+                Outline edge = _incomingPaper.gameObject.AddComponent<Outline>();
+                edge.effectColor = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.8f);
+                edge.effectDistance = new Vector2(1.5f, -1.5f);
                 _incomingT = Txt(_units, "", 21, UiKit.Ink, true, TextAlignmentOptions.Center);
                 _incomingT.name = "Coups attendus";
                 _incomingT.raycastTarget = true;
@@ -62,6 +68,8 @@ namespace Deck.UI
                 + (loss > 0 ? "Tu perdrais " + loss + " PV si rien ne change." : "Ton Armure les arrête tous.")
                 + (unsure ? " Le « ? » : une intention est cachée, ou quelqu'un encaisse à la place d'un autre ; le compte peut changer." : "");
             _incomingT.gameObject.SetActive(true);
+            _incomingPaper.gameObject.SetActive(true);
+            _incomingPaper.transform.SetAsLastSibling();
             _incomingT.transform.SetAsLastSibling();
             TickIncoming();
         }
@@ -76,6 +84,7 @@ namespace Deck.UI
             float top = me.center.y - me.h * 0.5f;
             if (me.body != null) top = Mathf.Min(top, StageRectOf(me.body).yMin);
             Place(_incomingT.rectTransform, me.center.x, top - 30f, 240f, 30f);
+            Place(_incomingPaper.rectTransform, me.center.x, top - 30f, _incomingT.preferredWidth + 22f, 30f);
         }
     }
 }

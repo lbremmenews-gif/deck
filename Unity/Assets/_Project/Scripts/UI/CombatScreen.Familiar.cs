@@ -144,6 +144,8 @@ namespace Deck.UI
                 fw.leaving = true;
                 // parti avec un effet prévu (mort, ravalé) : l'effet le fera partir ; sinon (fin de combat) il s'efface, sauf si l'effet arrive entre-temps
                 fw.leaveAt = fw.going ? Mathf.Max(Now, fw.goingAt) + 2f : Now + 2.5f;
+                // son héros n'est plus là (combat fini, révélation) : ses mots partent tout de suite, ils s'écrivaient sur « UNE OMBRE » (24 décembre)
+                if (!fw.going && fw.labels != null) fw.labels.gameObject.SetActive(false);
             }
             foreach (int k in _famArrive.Keys.ToList()) if (_famArrive[k] < Now - 5f) _famArrive.Remove(k);
         }

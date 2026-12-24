@@ -59,7 +59,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(key)) return false;
             LastKey = key; LastSubtitle = subtitle ?? "";
-            if (!Application.isPlaying || FilmPlayer.Hushing) return false; // un film plein écran joue : le Lecteur se tait
+            if (!Application.isPlaying || FilmPlayer.Hushing || Quiet) return false; // un film plein écran joue, ou un mini-jeu de la table : le Lecteur se tait
             Spoken++;
             AudioClip clip = Voices ? Resources.Load<AudioClip>("Audio/VoixOff/" + key) : null;
             float life = Mathf.Max(seconds, 2.5f);
@@ -136,13 +136,15 @@ namespace Deck.UI
 
         /// <summary>Hors combat, la bande descend en bas de l'écran (les titres du haut restent visibles) ; en combat, sous la barre du haut.</summary>
         public static bool Bottom;
+        /// <summary>Dans l'allée de la fête foraine, la bande tient entre le comptoir de la Bouche et la sortie (x 430 à 1120).</summary>
+        public static bool AtFair;
         private static bool _long;
 
         /// <summary>Hors combat : une seule bande tout en bas (1500 × 56), le texte se resserre pour tenir sur une ou deux lignes ; en combat, sous la barre du haut.</summary>
         private static void SizeBox()
         {
             if (_box == null || _text == null) return;
-            if (Bottom) { _box.sizeDelta = new Vector2(1500f, 56f); _text.enableAutoSizing = true; _text.fontSizeMin = 14f; _text.fontSizeMax = 22f; }
+            if (Bottom) { _box.sizeDelta = new Vector2(AtFair ? 690f : 1500f, 56f); _text.enableAutoSizing = true; _text.fontSizeMin = 14f; _text.fontSizeMax = 22f; }
             else
             {
                 // en combat : de x 550 à 1430, à droite de la feuille des autres joueurs (x 0 à 524) ; avant, de 370 à 1550, la bande
@@ -177,7 +179,7 @@ namespace Deck.UI
             if (_box == null) return;
             SizeBox();
             float y = Bottom ? -1048f : -(81f + _box.sizeDelta.y * 0.5f); // en combat : le haut de la bande reste sous la barre
-            _box.anchoredPosition = new Vector2(Bottom ? 960f : 990f, y);
+            _box.anchoredPosition = new Vector2(!Bottom ? 990f : AtFair ? 775f : 960f, y);
         }
 
         /// <summary>Une bulle de Salem occupe la bande du haut en combat (guide du premier joueur) : la phrase du Lecteur attend, cachée,
@@ -190,11 +192,21 @@ namespace Deck.UI
         }
         private static float _yieldUntil, _yieldLast = -1f;
 
+        /// <summary>Un mini-jeu de la table est ouvert (CombatScreen.Live.cs) : le Lecteur se tait et sa bande s'efface, elle couvrait les noms et
+        /// les bulles du bas (retour du PC, 24 décembre). Tenu à vrai à chaque image par le mini-jeu ; il retombe seul 0,3 s après.</summary>
+        public static bool Quiet
+        {
+            get => Time.realtimeSinceStartup < _quietUntil;
+            set => _quietUntil = value ? Time.realtimeSinceStartup + 0.3f : 0f;
+        }
+        private static float _quietUntil;
+
         private void Update()
         {
             if (_group == null) return;
             PlaceBox();
             float now = Time.realtimeSinceStartup;
+            if (Quiet) { _hideAt = Mathf.Min(_hideAt, now); _group.alpha = 0f; return; }
             if (Yield && !Bottom)
             {
                 if (_yieldLast >= 0f && now < _hideAt) _hideAt += now - _yieldLast;

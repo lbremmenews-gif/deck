@@ -888,7 +888,8 @@ namespace Deck.UI
                 world.anchoredPosition = new Vector2(960f, -470f + bob * 0.4f);
                 tray.anchoredPosition = new Vector2(960f + (_fairMx - 960f) * 0.05f, -(905f + bob));
                 tray.localEulerAngles = new Vector3(0, 0, -tau * Mathf.Rad2Deg);
-                stack.localEulerAngles = new Vector3(0, 0, -_ptS * Mathf.Rad2Deg * 1.3f);
+                // chaque flûte penche sur son pied, posée sur le plateau (la rangée tournée d'un bloc volait au-dessus : revue 46)
+                for (int i = 0; i < 5; i++) if (glass[i] != null) FRot(glass[i], _ptS * Mathf.Rad2Deg * 1.3f);
                 for (int i = 0; i < 5; i++) if (glass[i] != null) glass[i].enabled = i < _ptGlasses || now - _ptFallAt < 0.01f;
                 if (crash != null) { float u = (now - _ptFallAt) / 0.3f; crash.enabled = u >= 0f && u < 1f; FScale(crash, 0.6f + u, 0.6f + u); }
                 if (gust != null)

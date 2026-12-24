@@ -377,8 +377,8 @@ La Brûlure ronge {0} : {1}.	La Bruciatura rode {0}: {1}.
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1: {0} (le Parate costano 1 in più in questo turno).
  sur {0}	 su {0}
 {0} joue {1}.	{0} gioca {1}.
-Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} è giocata due volte.
-Bis : {0} est jouée deux fois.	Bis: {0} è giocata due volte.
+Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} si gioca due volte.
+Bis : {0} est jouée deux fois.	Bis: {0} si gioca due volte.
 {0} gagne un pouvoir : {1}.	{0} ottiene un potere: {1}.
 {0} est rodée : elle est améliorée pour le reste de la partie.	{0} è rodata: resta migliorata per il resto della partita.
 {0} passe dans la main de {1}.	{0} passa nella mano di {1}.
@@ -1337,7 +1337,7 @@ La Couleuvre	La Biscia
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 PV. Morde l'angelo più ferito: 7 danni e 2 Bruciature, e la sua preda è Indebolita.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} evoca {1} ({2} PV, Morso {3}).
 {0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} è nutrito: +{1} PV: +{2} Morso ({3} PV, Morso {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} è nutrito: +{1} PV ({2} PV, Morso {3}).
+{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} ha mangiato: +{1} PV ({2} PV, Morso {3}).
 {0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} è nutrito, +{1} Morso ({2} PV, Morso {3}).
 {0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} è nutrito: +{1} Morso ({2} PV, Morso {3}).
 {0} est nourri ({1} PV, Morsure {2}).	{0} è nutrito ({1} PV, Morso {2}).
@@ -5885,6 +5885,104 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+question {0} / 3	domanda {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Alla fine del combattimento, la Talpa la consegnerà al posto di quella vera. A chi?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Una sola per piano. Puoi cambiare fino alla fine del combattimento.
+LA CARTE	LA MAPPA
+{0} attaque	{0} [attacco|attacchi]
+{0} attaques	{0} [attacco|attacchi]
+{0} parade	{0} [parata|parate]
+{0} parades	{0} [parata|parate]
+{0} pouvoir	{0} [potere|poteri]
+{0} pouvoirs	{0} [potere|poteri]
+{0} malédiction	{0} [maledizione|maledizioni]
+{0} malédictions	{0} [maledizione|maledizioni]
+Le Rat {0}, rendu {1}	Il Ratto {0}, reso {1}
+Le Crapaud {0}, rendu {1}	Il Rospo {0}, reso {1}
+Le Hibou {0}, rendu {1}	Il Gufo {0}, reso {1}
+Le Poisson {0}, rendu {1}	Il Pesce {0}, reso {1}
+Le Chien {0}, rendu {1}	Il Cane {0}, reso {1}
+Le Serpent {0}, rendu {1}	Il Serpente {0}, reso {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Scegli la tua reliquia. Se due giocatori vogliono la stessa, decide la sorte.
+{0} / {1} ont choisi	{0} / {1} hanno scelto
+Sang versé	Sangue versato
+POUR LE RAT	PER IL RATTO
+POUR LE CRAPAUD	PER IL ROSPO
+POUR LE HIBOU	PER IL GUFO
+POUR LE POISSON	PER IL PESCE
+POUR LE CHIEN	PER IL CANE
+POUR LE SERPENT	PER IL SERPENTE
+NOUVELLE PAGE  ·  {0}	NUOVA PAGINA  ·  {0}
+Souvenirs du Rat.	Souvenir del Ratto.
+Souvenirs du Crapaud.	Souvenir del Rospo.
+Souvenirs du Hibou.	Souvenir del Gufo.
+Souvenirs du Poisson.	Souvenir del Pesce.
+Souvenirs du Chien.	Souvenir del Cane.
+Souvenirs du Serpent.	Souvenir del Serpente.
+L'anneau commande : {0}. Encore {1}.	L'anello comanda: {0}. Ancora {1}.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} diventa la Preda del Cane: i suoi colpi e i suoi morsi gli fanno +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Partita online · codice <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	Il Ratto, allo scoperto
+Le Crapaud, révélé	Il Rospo, allo scoperto
+Le Hibou, révélé	Il Gufo, allo scoperto
+Le Poisson, révélé	Il Pesce, allo scoperto
+Le Chien, révélé	Il Cane, allo scoperto
+Le Serpent, révélé	Il Serpente, allo scoperto
+Tu reçois {0}.	Ricevi {0}.
+Va avec : {0}.	Va con: {0}.
+{0} tombe.	{0} cade.
+{0} joue Prendre sur Soi sur {1}.	{0} gioca Prendere su di Sé su {1}.
+{0} perd {1} PV (blessure).	{0} perde {1} PV (ferita).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} occhi aperti, uno perso, {2} liberazione prima.
+CHOISIS UNE PORTE ET UNE SOMME	SCEGLI UNA PORTA E UNA SOMMA
+L'anneau commande : la table part {0}. Encore {1}.	L'anello comanda: il tavolo va {0}. Ancora {1}.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	L'anello comanda: il tavolo va {0}. L'anello si spegne.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	La Preda del Cane è caduta: pesca {0} e guadagna {1} energia.
+Payer	Pagare
+Tu as 1 pièce	Hai 1 moneta
+{0} reçoit {1} pièces.	{0} riceve {1} monete.
+Encore {0}.	Ancora {0}.
+BATTERIE	BATTERIA
+INVITER	INVITARE
+PUBLIQUE	PUBBLICO
+MINUIT	MEZZANOTTE
+{0} H	ORE {0}
+LECTURE	PLAY
+sorti	uscito
+avant	prima
+{0} dents	{0} denti
+{0} dent	{0} dente
+{0} DENTS	{0} DENTI
+{0} DENT	{0} DENTE
+{0} pièce	{0} moneta
+Des pièces	Monete
+Essai offert	Prova gratis
+clique pour revenir	clicca per tornare
+Le premier essai est offert.	Il primo tentativo è gratis.
+offert, une fois	gratis, una volta
+cartes, fioles, repos	carte, fiale, riposo
+Les cartes	Le carte
+Le reste	Il resto
+{0}. Elle rejoint ton deck.	{0}. Si unisce al tuo mazzo.
+{0} cartes ou moins	{0} carte o meno
+Ton deck est léger	Il tuo mazzo è leggero
+Personne ne sait qui l'a fait.	Nessuno sa chi è stato.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	Sceglie in segreto dove andrà il tavolo al prossimo spostamento, qualunque sia il voto.
+Vous le verrez en partant, sans savoir qui.	Lo vedrete partendo, senza sapere chi.
+Le possédé l'a voulu.	L'ha voluto il posseduto.
+L'anneau commande : {0}. L'anneau s'éteint.	L'anello comanda: {0}. L'anello si spegne.
+Partie en ligne · code <b>{0}</b>	Partita online · codice <b>{0}</b>
+De ta classe, déjà améliorée.	Della tua classe, già migliorata.
+tes dents sont rachetées	i tuoi denti vengono ricomprati
+Il te reste {0} revanches. Le meilleur score compte.	Ti restano {0} rivincite. Conta il punteggio migliore.
+Il te reste une revanche. Le meilleur score compte.	Ti resta una rivincita. Conta il punteggio migliore.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Accendilo sulla mappa. Scegli da solo le prossime {0} strade.
+PRENDRE L'ANNEAU	PRENDERE L'ANELLO
+CODE DE LA TABLE	CODICE DEL TAVOLO
+Un robot	Un robot
+lit la fin de la partie…	legge la fine della partita…
+choisit son héros…	sceglie il suo eroe…
+{0}, prêt	{0}, pronto
 TES POUVOIRS SUR LA CARTE	I TUOI POTERI SULLA MAPPA
 vers le nord, au départ	a nord, alla partenza
 vers l'est, au départ	a est, alla partenza
@@ -6099,7 +6197,7 @@ Personne n'entre, personne ne gagne rien.	Nessuno entra, nessuno guadagna niente
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Una cella libera. Se uno di voi entra, ognuno degli altri riceve {0} reliquie e {1} carte migliorate.
 Qui entre en prison ?	Chi entra in prigione?
 Il se bat depuis sa cellule, sans son jeu	Combatte dalla sua cella, senza il suo mazzo
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Combatti dalla tua cella. Niente ti raggiunge, e il tuo mazzo ti aspetta fuori.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Niente ti raggiunge.\nIl tuo mazzo ti aspetta fuori.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Avete votato. Il tavolo è andato altrove. Qualcuno tiene la mappa al posto vostro.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Non è la strada che avevate scelto. Uno di voi lo sapeva già.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	I vostri piedi hanno obbedito a qualcuno. Non a voi. Cercate chi non è sorpreso.
@@ -6334,7 +6432,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Tieni premuto il clic per correre. Lascialo: ti nascondi dietro un cactus di cartone. Clic destro: gridare «Stop!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Quando hai il binocolo, taci. E grida «Stop!» quando non succede niente.
 {0} cartes améliorées chacun.	{0} carte migliorate a testa.
-{0} pièces par personne arrivée, et un coffre.	{0} monete per ogni persona arrivata, e un forziere.
+{0} pièces par joueur arrivé, et un coffre.	{0} monete per ogni giocatore arrivato, e un forziere.
 {0} bonnes réponses	{0} risposte giuste
 {0} bonne réponse	{0} risposta giusta
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voce riattacca, un po' offesa. Ognuno migliora {0} carte.
@@ -6370,10 +6468,10 @@ Les gardes tirent du gros sel.	Le guardie sparano sale grosso.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Ognuno riceve {0} monete, coniate con una testolina verde.
 Le butin	Il bottino
 Le hangar	L'hangar
-{0} par personne arrivée.	{0} per ogni persona arrivata.
+{0} par joueur arrivé.	{0} per ogni giocatore arrivato.
 Combien de puits ?	Quanti pozzi?
 De quelle couleur étaient les puits ?	Di che colore erano i pozzi?
-Combien de échelles ?	Quante scale?
+Combien d'échelles ?	Quante scale?
 De quelle couleur étaient les échelles ?	Di che colore erano le scale?
 Combien de chaises ?	Quante sedie?
 De quelle couleur étaient les chaises ?	Di che colore erano le sedie?
@@ -6388,6 +6486,7 @@ De quelle couleur étaient les portes ?	Di che colore erano le porte?
 Combien de clés ?	Quante chiavi?
 De quelle couleur étaient les clés ?	Di che colore erano le chiavi?
 Combien de {0} ?	Quante {0}?
+Combien d'{0} ?	Quante {0}?
 De quelle couleur étaient les {0} ?	Di che colore erano: {0}?
 échelles	scale
 clés	chiavi
@@ -6517,6 +6616,110 @@ Elle est améliorée.	È migliorata.
 CAMÉRA {0} : {1}	TELECAMERA {0}: {1}
 IMAGE {0} SUR {1}	IMMAGINE {0} DI {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sono entrati: non potevano fermarvi tutti.
+{0} cartes améliorées	{0} carte migliorate
+Elle voulait juste parler à quelqu'un.	Voleva solo parlare con qualcuno.
+La Radio des Nombres	La Radio dei Numeri
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Una voce di bambino recita un codice. Ognuno ne sente solo due cifre. Ditele ad alta voce, poi digitate il codice in ordine. Un tasto conta solo se lo premete in due.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Tieni premuto il clic sul tuo quadrante per cercare la voce. Clicca un tasto per premerlo. Clic destro su un tasto: gridare quella cifra.
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Tu conosci tutto il codice. Premi prima degli altri una cifra falsa: nessuno vede di chi è il dito.
+Le Direct du Pape Reptilien	La Diretta del Papa Rettiliano
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Il Papa parla in diretta, e la pelle gli scivola. Ognuno sorveglia una telecamera. Se la tua mostra una squama, grida e cliccate quasi tutti insieme: è una prova. Cliccare per niente fa scandalo.
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic sinistro: andare in onda. Clic destro: gridare «Adesso!».
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic: andare in onda. Clic destro: gridare «Adesso!».
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Grida quando non succede niente. E quando la tua telecamera mostra tutto, non dire niente.
+{0} cartes de départ oubliées chacun.	{0} carte iniziali dimenticate a testa.
+{0} pièces chacun, et {1} de plus pour le scoop.	{0} monete a testa, e {1} in più per lo scoop.
+{0} chiffres sur {1}	{0} cifre su {1}
+{0} chiffre sur {1}	{0} cifra su {1}
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	La porta si apre, e vi svegliate. Ognuno ha dimenticato {0} carte iniziali.
+Elle s'est ouverte	Si è aperta
+Derrière, il y avait la même pièce, et la même radio.	Dietro c'era la stessa stanza, e la stessa radio.
+Elle est oubliée.	È dimenticata.
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	La voce ha taciuto prima della fine. Ognuno trova {0} monete nel cassetto della radio.
+La voix s'est tue avant la fin.	La voce ha taciuto prima della fine.
+Elles étaient dans le tiroir de la radio.	Erano nel cassetto della radio.
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	Ora la voce recita i vostri nomi. Ognuno perde {0} PV.
+La voix récite vos noms, maintenant.	Ora la voce recita i vostri nomi.
+Vous aviez déjà entendu cette voix.	Avevate già sentito quella voce.
+Aucune preuve	Nessuna prova
+{0} preuves	{0} prove
+{0} preuve	{0} prova
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	Tre scandali: la folla si arrabbia. Ognuno perde {0} PV.
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	Il mondo non ha visto niente, e la folla si arrabbia. Ognuno perde {0} PV.
+À l'antenne	In onda
+Le monde entier a regardé un vieux monsieur lire.	Il mondo intero ha guardato un vecchio signore leggere.
+La foule lance ses chaises pliantes.	La folla lancia le sedie pieghevoli.
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	Il mondo intero ha visto le squame. Ognuno riceve {0} monete.
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Le immagini sono sfocate, ma si vendono. Ognuno riceve {0} monete.
+Le Vatican parle d'un problème d'éclairage.	Il Vaticano parla di un problema di illuminazione.
+Les experts y voient une serviette mouillée.	Gli esperti ci vedono un asciugamano bagnato.
+Toutes les télés ont payé.	Tutte le tivù hanno pagato.
+{0} a le scoop : {1} pièces de plus.	{0} ha lo scoop: {1} monete in più.
+Le scoop	Lo scoop
+{0} cliquait avant tout le monde.	{0} cliccava prima di tutti.
+MAINTENANT !	ADESSO!
+LA PORTE S'OUVRE	LA PORTA SI APRE
+TROIS ALARMES	TRE ALLARMI
+LA VOIX SE TAIT	LA VOCE TACE
+Derrière, il y a la même pièce, et la même radio.	Dietro c'è la stessa stanza, e la stessa radio.
+Le clavier ne répond plus.	Il tastierino non risponde più.
+Le code est resté incomplet.	Il codice è rimasto incompleto.
+ANTENNE COUPÉE	TRASMISSIONE INTERROTTA
+LE MONDE A VU	IL MONDO HA VISTO
+L'IMAGE ÉTAIT FLOUE	L'IMMAGINE ERA SFOCATA
+IL A FINI SON DISCOURS	HA FINITO IL DISCORSO
+La moitié du monde y croit déjà.	Mezzo mondo ci crede già.
+Trois scandales, et la foule se lève.	Tre scandali, e la folla si alza.
+Personne n'a rien remarqué.	Nessuno si è accorto di niente.
+KCHHH…	KSSSH…
+Clic droit sur une touche : crier ce chiffre.	Clic destro su un tasto: gridare quella cifra.
+ALARME !	ALLARME!
+Dis tes deux chiffres aux autres, avec leur place.	Di' agli altri le tue due cifre, con il loro posto.
+Ne bouge plus : la voix parle.	Non muoverti: la voce sta parlando.
+Tu chauffes : l'œil vert se ferme.	Fuochino: l'occhio verde si chiude.
+Garde le clic sur le cadran, et cherche la voix.	Tieni premuto il clic sul quadrante, e cerca la voce.
+Le clavier est bloqué.	Il tastierino è bloccato.
+Il manque le 1er chiffre.	Manca la 1ª cifra.
+Il manque le {0}e chiffre.	Manca la {0}ª cifra.
+« Mes frères, mes sœurs, gardons notre sang-froid. »	«Fratelli, sorelle, manteniamo il sangue freddo.»
+« On dit des choses sur moi. Cela glisse sur ma peau. »	«Si dicono cose su di me. Mi scivolano sulla pelle.»
+« Aimez-vous les uns les autres. Surtout les mouches. »	«Amatevi gli uni gli altri. Soprattutto le mosche.»
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	«Fa un po' freschino, qui. Qualcuno ha una lampada riscaldante?»
+« Je n'ai pas changé. J'ai seulement mué. »	«Non sono cambiato. Ho solo fatto la muta.»
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	«Non cercate il pelo nell'uovo. L'uovo l'ho mangiato.»
+« Le Malin a la langue fourchue. La mienne est au repos. »	«Il Maligno ha la lingua biforcuta. La mia è a riposo.»
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Beati i tiepidi, perché hanno la borsa dell'acqua calda.»
+« Je ne rampe devant personne. Enfin, pas en public. »	«Io non striscio davanti a nessuno. Cioè, non in pubblico.»
+« Allez en paix, et laissez la lumière allumée. »	«Andate in pace, e lasciate la luce accesa.»
+Personne d'autre ne voit cette image.	Nessun altro vede questa immagine.
+PREUVE !	PROVA!
+SCANDALE !	SCANDALO!
+Le monde entier a vu.	Il mondo intero ha visto.
+Le monde entier a vu un vieux monsieur lire.	Il mondo intero ha visto un vecchio signore leggere.
+Il faut {0} clics presque ensemble.	Servono {0} clic quasi insieme.
+CAMÉRA 1 : L'ŒIL	TELECAMERA 1: L'OCCHIO
+CAMÉRA 2 : LA MAIN	TELECAMERA 2: LA MANO
+CAMÉRA 3 : LA BOUCHE	TELECAMERA 3: LA BOCCA
+CAMÉRA 4 : LA MITRE	TELECAMERA 4: LA MITRA
+UN !	UNO!
+DEUX !	DUE!
+TROIS !	TRE!
+QUATRE !	QUATTRO!
+CINQ	CINQUE
+CINQ !	CINQUE!
+SIX	SEI
+SIX !	SEI!
+SEPT	SETTE
+SEPT !	SETTE!
+HUIT	OTTO
+HUIT !	OTTO!
+NEUF	NOVE
+NEUF !	NOVE!
+{0} oublie « {1} » et « {2} ».	{0} dimentica «{1}» e «{2}».
+{0} oublie « {1} ».	{0} dimentica «{1}».
+Elle est oubliée, avec « {0} ».	È dimenticata, insieme a «{0}».
+Elle est oubliée deux fois.	È dimenticata due volte.
+{0} oublie deux fois « {1} ».	{0} dimentica due volte «{1}».
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.
@@ -6596,8 +6799,8 @@ PAS 	PASSI
  Force	 Forza
  Entaille	 Taglio
  Armure	 Armatura
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	Gli annunci non valgono più niente, e il Capo deve rileggere la sfera.
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	Gli annunci non valgono più niente, e si elegge un nuovo Capo.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Gli annunci non valgono più nulla, e il Capo deve rileggere la sfera.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Gli annunci non valgono più nulla, e si elegge un nuovo Capo.
 Page 	Pagina 
 Morsure 	Morso 
 Fiole 	Fiala 

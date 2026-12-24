@@ -354,6 +354,7 @@ namespace Deck.UI
                 Local(uw.status, 0, top, slot, 2f);
                 float used = StatePills(uw.status, list, slot, maxH, grown);
                 StateDebug("héros", h.id, list, uw.center.y + top + used);
+                CellNote(uw, f, h, top + used + 4f); // en prison : la règle, sous la pastille (CombatScreen.Prison.cs)
                 Juice.ChainSlot(h.id, uw.center.x, Mathf.Max(uw.center.y + top + (n > 0 ? used + 4f : 0f), FamLabelsBottom(h.id) + 4f), floor);
             }
         }

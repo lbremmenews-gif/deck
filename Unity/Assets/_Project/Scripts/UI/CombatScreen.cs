@@ -461,6 +461,7 @@ namespace Deck.UI
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             Narrator.Bottom = view != null && !combat;
+            Narrator.AtFair = Narrator.Bottom && view.hasFlow && view.flow != null && view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Fair && view.flow.fair.playing < 0;
             if (!combat && _fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); }
             if (combat) _fioleMenu = -1;
             if (animate && !seatChanged && newLines != null && newLines.Any(l => l.kind == "main" && l.key == "main_s_abat")) HandFall(view?.flow);
@@ -503,6 +504,7 @@ namespace Deck.UI
             }
             if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
             if (combat && !_lastWasCombat && animate && !seatChanged) InkOpen(); // la tache d'encre qui ouvre le combat (CombatScreen.InkOpen.cs)
+            if (combat && !_lastWasCombat) _cageDrop = animate && !seatChanged; // un combat commence : la cage du prisonnier tombe (CombatScreen.Prison.cs)
             UpdateTurnBanner(view, animate && !seatChanged); // « Tour 3 » à l'encre au début de chaque tour (CombatScreen.TurnBanner.cs)
             _lastWasCombat = combat;
             if (combat) _finaleCalmUntil = -10f;
@@ -617,7 +619,7 @@ namespace Deck.UI
             _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
             _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
             if (_endCap != null) _endCap.SetActive(!back);   // E ne reprend pas le tour : pas d'étiquette
-            JailBanner(!canEnd ? null : jailCage >= 0 ? JailWords(jailCage) : CellWords(v));
+            JailBanner(canEnd && jailCage >= 0 ? JailWords(jailCage) : null);
             }
 
             // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.
@@ -736,6 +738,7 @@ namespace Deck.UI
             public string death = "";
             public bool dyingPending;
             public float enterAt = -10f; // l'ange se retourne comme une carte de tarot à son arrivée (TickFocus)
+            public CageW cage; // en prison : la cage autour de sa carte (CombatScreen.Prison.cs)
         }
 
         private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();
@@ -769,6 +772,7 @@ namespace Deck.UI
             string demonBefore = _demonClass;
             SyncDemon(v); // la Révélation : la carte du révélé prend sa forme démoniaque
             SyncFused(v); // le combat final : Melchisédech porte l'animal du possédé
+            SyncCells(v); // la prison de Guantanamen : la carte du prisonnier est dans sa cellule (CombatScreen.Prison.cs)
             // les anges qui laissent la place au révélé ne meurent pas : pas de cendre (elle couvrait la carte démoniaque, capture du 9 décembre)
             bool revealSwap = demonBefore.Length == 0 && _demonClass.Length > 0;
             var seen = new HashSet<int>();
@@ -864,6 +868,7 @@ namespace Deck.UI
                 }
                 else DestroyNow(uw.root.gameObject);
             }
+            if (_cells.Count == 0) ReleasePrisonSheets();
         }
 
         private UnitW EnsureUnit(UnitView u, string kind, float w, float h, float cx, float cy)
@@ -878,6 +883,8 @@ namespace Deck.UI
             if (robot >= 0) key += ":robot" + robot;
             string demon = DemonFor(u, kind);
             if (demon.Length > 0) key += ":demon:" + demon;
+            string cell = kind == "h" && _cells.TryGetValue(u.id, out string cellClass) ? cellClass : "";
+            if (cell.Length > 0) key += ":prison";
             // la Révélation en duel : chez le révélé, l'ombre d'un héros loyal porte la carte de ce héros (CombatScreen.Revelation.cs)
             string shade = ShadeClassFor(u, kind);
             if (shade.Length > 0) key += ":ombre:" + shade;
@@ -937,8 +944,11 @@ namespace Deck.UI
                 uw.card = cr.gameObject.AddComponent<RawImage>();
                 uw.card.raycastTarget = false;
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
-                Texture2D bv = bicorneOn && flip != null ? BicorneVariant(flip) : null;
-                if (bv != null) { flip = bv; DebugBicorneCards++; }
+                // en prison, le pyjama rayé passe avant tout : le chapeau gagné et le bras de fer-blanc l'attendent dehors
+                Texture2D pv = cell.Length > 0 && flip != null ? PrisonSheet(cell) : null;
+                Texture2D bv = pv == null && bicorneOn && flip != null ? BicorneVariant(flip) : null;
+                if (pv != null) flip = pv;
+                else if (bv != null) { flip = bv; DebugBicorneCards++; }
                 else if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
                 else if (robot >= 0 && flip != null) { Texture2D rv = RobotVariant(flip, robot); if (rv != null) { flip = rv; DebugRobotCards++; } }
                 else if (fused.Length > 0) { Texture2D fv = FusedSheet(fused); if (fv != null) { flip = fv; DebugFusedSheet = fv.name; } }
@@ -2904,6 +2914,7 @@ namespace Deck.UI
             if (sk >= 0f && sk < 0.2f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f * 2.1f) * 5f * (1f - sk / 0.2f); // 0,2 s, sans grossir
             uw.body.localEulerAngles = new Vector3(0, 0, boil + shake * 0.25f);
             uw.body.anchoredPosition = new Vector2(uw.actOff.x + shake, -uw.actOff.y); // seul le corps de la carte bouge : barre et nombres restent en place
+            if (uw.cage != null) TickCage(uw, now, boil); // en prison : la cage ne bouge pas, c'est lui qui bouge derrière (CombatScreen.Prison.cs)
             TickHeroFall(uw, now);
             // Barre de vie : elle rattrape la valeur par à-coups.
             // Elle tombe vite ; la traînée ocre reste un quart de seconde puis fond.

@@ -1343,7 +1343,7 @@ La Couleuvre	Уж
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 ОЗ. Кусает самого раненого ангела: 7 урона и 2 Ожога, и добыча Ослаблена.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} призывает: {1} ({2} ОЗ, Укус {3}).
 {0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} получает еду: +{1} ОЗ: +{2} Укус ({3} ОЗ, Укус {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} получает еду: +{1} ОЗ ({2} ОЗ, Укус {3}).
+{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0}: сыт, +{1} ОЗ ({2} ОЗ, Укус {3}).
 {0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} получает еду, +{1} Укус ({2} ОЗ, Укус {3}).
 {0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} получает еду: +{1} Укус ({2} ОЗ, Укус {3}).
 {0} est nourri ({1} PV, Morsure {2}).	{0} получает еду ({1} ОЗ, Укус {2}).
@@ -5910,6 +5910,103 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+question {0} / 3	вопрос {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	В конце боя Крот передаст её вместо настоящей. Кому?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Только одна на этаж. Можно передумать до конца боя.
+LA CARTE	КАРТА
+{0} attaque	{0} [атака|атаки|атак]
+{0} attaques	{0} [атака|атаки|атак]
+{0} parade	{0} [защита|защиты|защит]
+{0} parades	{0} [защита|защиты|защит]
+{0} pouvoir	{0} [дар|дара|даров]
+{0} pouvoirs	{0} [дар|дара|даров]
+{0} malédiction	{0} [проклятие|проклятия|проклятий]
+{0} malédictions	{0} [проклятие|проклятия|проклятий]
+Le Rat {0}, rendu {1}	Крыса {0}, возврат {1}
+Le Crapaud {0}, rendu {1}	Жаба {0}, возврат {1}
+Le Hibou {0}, rendu {1}	Сова {0}, возврат {1}
+Le Poisson {0}, rendu {1}	Рыба {0}, возврат {1}
+Le Chien {0}, rendu {1}	Пёс {0}, возврат {1}
+Le Serpent {0}, rendu {1}	Змея {0}, возврат {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Выбери реликвию. Если двое хотят одну и ту же, решает жребий.
+{0} / {1} ont choisi	Выбрали: {0} / {1}
+Sang versé	Пролитая кровь
+POUR LE RAT	ДЛЯ КРЫСЫ
+POUR LE CRAPAUD	ДЛЯ ЖАБЫ
+POUR LE HIBOU	ДЛЯ СОВЫ
+POUR LE POISSON	ДЛЯ РЫБЫ
+POUR LE CHIEN	ДЛЯ ПСА
+POUR LE SERPENT	ДЛЯ ЗМЕИ
+NOUVELLE PAGE  ·  {0}	НОВАЯ СТРАНИЦА  ·  {0}
+Souvenirs du Rat.	Сувениры Крысы.
+Souvenirs du Crapaud.	Сувениры Жабы.
+Souvenirs du Hibou.	Сувениры Совы.
+Souvenirs du Poisson.	Сувениры Рыбы.
+Souvenirs du Chien.	Сувениры Пса.
+Souvenirs du Serpent.	Сувениры Змеи.
+L'anneau commande : {0}. Encore {1}.	Кольцо велит: {0}. Осталось: {1}.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} теперь Добыча Пса: его удары и укусы наносят +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Сетевая партия · код <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	Крыса, маска сброшена
+Le Crapaud, révélé	Жаба, маска сброшена
+Le Hibou, révélé	Сова, маска сброшена
+Le Poisson, révélé	Рыба, маска сброшена
+Le Chien, révélé	Пёс, маска сброшена
+Le Serpent, révélé	Змея, маска сброшена
+Tu reçois {0}.	Ты получаешь: {0}.
+Va avec : {0}.	Сочетается с: {0}.
+{0} joue Prendre sur Soi sur {1}.	{0} играет «Взять на себя». Цель: {1}.
+{0} perd {1} PV (blessure).	{0} теряет {1} ОЗ (рана).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: открытых глаз {1}, один потерян, избавлений до него: {2}.
+CHOISIS UNE PORTE ET UNE SOMME	ВЫБЕРИ ДВЕРЬ И СУММУ
+L'anneau commande : la table part {0}. Encore {1}.	Кольцо велит: стол идёт {0}. Осталось: {1}.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	Кольцо велит: стол идёт {0}. Кольцо гаснет.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	Добыча Пса пала: он берёт {0} и получает {1} энергии.
+Payer	Заплатить
+Tu as 1 pièce	Монет: 1
+{0} reçoit {1} pièces.	{0} получает {1} [монету|монеты|монет].
+Encore {0}.	Осталось: {0}.
+BATTERIE	БАТАРЕЯ
+INVITER	ПРИГЛАСИТЬ
+PUBLIQUE	ОТКРЫТЫЙ
+MINUIT	ПОЛНОЧЬ
+{0} H	{0} Ч
+LECTURE	ПУСК
+sorti	вышел
+avant	до
+{0} dents	{0} [зуб|зуба|зубов]
+{0} dent	{0} [зуб|зуба|зубов]
+{0} DENTS	{0} [ЗУБ|ЗУБА|ЗУБОВ]
+{0} DENT	{0} [ЗУБ|ЗУБА|ЗУБОВ]
+{0} pièce	{0} [монета|монеты|монет]
+Des pièces	Монеты
+Essai offert	Попытка даром
+clique pour revenir	нажми, чтобы вернуться
+Le premier essai est offert.	Первая попытка бесплатная.
+offert, une fois	даром, один раз
+cartes, fioles, repos	карты, флаконы, отдых
+Les cartes	Карты
+Le reste	Остальное
+{0}. Elle rejoint ton deck.	{0}. Она теперь в твоей колоде.
+{0} cartes ou moins	карт: {0} или меньше
+Ton deck est léger	Твоя колода и так легка
+Personne ne sait qui l'a fait.	Никто не знает, кто это сделал.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	Он тайно выбирает, куда пойдёт стол в следующий ход, как бы ни голосовали.
+Vous le verrez en partant, sans savoir qui.	Вы увидите это в пути, но не узнаете, кто.
+Le possédé l'a voulu.	Так захотел одержимый.
+L'anneau commande : {0}. L'anneau s'éteint.	Кольцо велит: {0}. Кольцо гаснет.
+Partie en ligne · code <b>{0}</b>	Сетевая партия · код <b>{0}</b>
+De ta classe, déjà améliorée.	Твоего класса, уже улучшена.
+tes dents sont rachetées	твои зубы выкупают
+Il te reste {0} revanches. Le meilleur score compte.	Реваншей осталось: {0}. Засчитан лучший счёт.
+Il te reste une revanche. Le meilleur score compte.	Остался один реванш. Засчитан лучший счёт.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Зажги его на карте. Следующие пути выбираешь ты один: {0}.
+PRENDRE L'ANNEAU	ВЗЯТЬ КОЛЬЦО
+CODE DE LA TABLE	КОД СТОЛА
+Un robot	Робот
+lit la fin de la partie…	читает финал партии…
+choisit son héros…	выбирает героя…
+{0}, prêt	{0}, готово
 TES POUVOIRS SUR LA CARTE	ТВОИ СИЛЫ НА КАРТЕ
 vers le nord, au départ	на север, в следующий ход
 vers l'est, au départ	на восток, в следующий ход
@@ -6124,7 +6221,7 @@ Personne n'entre, personne ne gagne rien.	Никто не входит, никт
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Свободная камера. Если один из вас войдёт, каждый из остальных получит реликвий: {0}, улучшенных карт: {1}.
 Qui entre en prison ?	Кто сядет в тюрьму?
 Il se bat depuis sa cellule, sans son jeu	Он сражается из камеры, без своей колоды
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Ты сражаешься из камеры. Тебя никто не достанет, а твоя колода ждёт снаружи.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Тебя никто не достанет.\nТвоя колода ждёт снаружи.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Вы проголосовали. Стол ушёл в другую сторону. Кто-то держит карту вместо вас.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Это не тот путь, что вы выбрали. Один из вас уже знал об этом.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Ваши ноги кого-то послушались. Не вас. Ищите того, кто не удивлён.
@@ -6200,7 +6297,7 @@ Le possédé l'a déjà fait.	Одержимый уже сделал это.
 C'est le dernier étage : il ne pourra plus.	Это последний этаж: больше он не сможет.
 Il pourra recommencer à l'étage suivant.	На следующем этаже он сможет повторить.
 Le possédé peut encore le faire, une fois à cet étage.	Одержимый ещё может это сделать, один раз на этом этаже.
-Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Во время голосования о направлении он отсылает Дверь далеко от её места, на невиданную клетку.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Во время голосования он отсылает Дверь далеко, на ещё не виденную клетку.
 Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	Он тайно выбирает, куда стол пойдёт в следующий ход, как бы ни проголосовали. Вы увидите это, уходя, но не узнаете кто.
 SANS HÉROS	БЕЗ ГЕРОЯ
 Elles vont dans n'importe quel deck.	Они подходят любой колоде.
@@ -6359,7 +6456,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпустишь — спрячешься за картонным кактусом. Правая кнопка: крикнуть «Стой!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.
 {0} cartes améliorées chacun.	Каждому по {0} [улучшенной карте|улучшенные карты|улучшенных карт].
-{0} pièces par personne arrivée, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
+{0} pièces par joueur arrivé, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
 {0} bonnes réponses	{0} [верный ответ|верных ответа|верных ответов]
 {0} bonne réponse	{0} [верный ответ|верных ответа|верных ответов]
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	Голос вешает трубку, слегка обидевшись. Каждый улучшает {0} [карту|карты|карт].
@@ -6395,10 +6492,10 @@ Les gardes tirent du gros sel.	Охранники палят солью.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Каждый получает {0} [монету|монеты|монет] с маленькой зелёной головой.
 Le butin	Добыча
 Le hangar	Ангар
-{0} par personne arrivée.	{0} за каждого, кто добежал.
+{0} par joueur arrivé.	{0} за каждого, кто добежал.
 Combien de puits ?	Сколько было колодцев?
 De quelle couleur étaient les puits ?	Какого цвета были колодцы?
-Combien de échelles ?	Сколько было лестниц?
+Combien d'échelles ?	Сколько было лестниц?
 De quelle couleur étaient les échelles ?	Какого цвета были лестницы?
 Combien de chaises ?	Сколько было стульев?
 De quelle couleur étaient les chaises ?	Какого цвета были стулья?
@@ -6413,6 +6510,7 @@ De quelle couleur étaient les portes ?	Какого цвета были две�
 Combien de clés ?	Сколько было ключей?
 De quelle couleur étaient les clés ?	Какого цвета были ключи?
 Combien de {0} ?	Сколько: {0}?
+Combien d'{0} ?	Сколько: {0}?
 De quelle couleur étaient les {0} ?	Какого цвета были: {0}?
 échelles	лестницы
 clés	ключи
@@ -6542,6 +6640,110 @@ Elle est améliorée.	Она улучшена.
 CAMÉRA {0} : {1}	КАМЕРА {0}: {1}
 IMAGE {0} SUR {1}	КАДР {0} ИЗ {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	Внутри {0}: всех вас им было не остановить.
+{0} cartes améliorées	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
+Elle voulait juste parler à quelqu'un.	Ему просто хотелось с кем-то поговорить.
+La Radio des Nombres	Номерная радиостанция
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Детский голос читает код. Каждый слышит только две цифры. Назовите их вслух и наберите код по порядку. Клавиша считается, только если её нажали двое.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Удерживай кнопку на своей шкале, чтобы найти голос. Нажми на клавишу, чтобы прижать её пальцем. Правая кнопка на клавише: выкрикнуть эту цифру.
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Ты знаешь весь код. Нажми раньше других неверную цифру: никто не увидит, чей это был палец.
+Le Direct du Pape Reptilien	Папа-рептилоид в прямом эфире
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Папа говорит в прямом эфире, и его кожа сползает. Каждый следит за одной камерой. Если на твоей видна чешуя, кричи, и жмите почти все вместе: это улика. Нажать зря — это скандал.
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Левая кнопка: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Клик: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Кричи, когда ничего не происходит. А когда твоя камера показывает всё, молчи.
+{0} cartes de départ oubliées chacun.	Каждый забывает {0} [начальную карту|начальные карты|начальных карт].
+{0} pièces chacun, et {1} de plus pour le scoop.	{0} [монета|монеты|монет] каждому, и ещё {1} за сенсацию.
+{0} chiffres sur {1}	{0} из {1} цифр
+{0} chiffre sur {1}	{0} из {1} цифр
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	Дверь открывается, и вы просыпаетесь. Каждый забыл {0} [начальную карту|начальные карты|начальных карт].
+Elle s'est ouverte	Она открылась
+Derrière, il y avait la même pièce, et la même radio.	За ней была та же комната и то же радио.
+Elle est oubliée.	Она забыта.
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	Голос умолк раньше времени. Каждый находит {0} [монету|монеты|монет] в ящике радио.
+La voix s'est tue avant la fin.	Голос умолк раньше времени.
+Elles étaient dans le tiroir de la radio.	Они лежали в ящике радио.
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	Теперь голос читает ваши имена. Каждый теряет {0} ОЗ.
+La voix récite vos noms, maintenant.	Теперь голос читает ваши имена.
+Vous aviez déjà entendu cette voix.	Вы уже слышали этот голос.
+Aucune preuve	Ни одной улики
+{0} preuves	{0} [улика|улики|улик]
+{0} preuve	{0} [улика|улики|улик]
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	Три скандала: толпа злится. Каждый теряет {0} ОЗ.
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	Мир ничего не увидел, и толпа злится. Каждый теряет {0} ОЗ.
+À l'antenne	В эфире
+Le monde entier a regardé un vieux monsieur lire.	Весь мир смотрел, как читает старичок.
+La foule lance ses chaises pliantes.	Толпа бросает складные стулья.
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	Весь мир увидел чешую. Каждый получает {0} [монету|монеты|монет].
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Снимки мутные, но продаются. Каждый получает {0} [монету|монеты|монет].
+Le Vatican parle d'un problème d'éclairage.	Ватикан говорит о проблеме с освещением.
+Les experts y voient une serviette mouillée.	Эксперты видят там мокрое полотенце.
+Toutes les télés ont payé.	Заплатили все телеканалы.
+{0} a le scoop : {1} pièces de plus.	{0} получает сенсацию: ещё {1} [монета|монеты|монет].
+Le scoop	Сенсация
+{0} cliquait avant tout le monde.	{0} жмёт раньше всех.
+MAINTENANT !	СЕЙЧАС!
+LA PORTE S'OUVRE	ДВЕРЬ ОТКРЫВАЕТСЯ
+TROIS ALARMES	ТРИ ТРЕВОГИ
+LA VOIX SE TAIT	ГОЛОС УМОЛКАЕТ
+Derrière, il y a la même pièce, et la même radio.	За ней та же комната и то же радио.
+Le clavier ne répond plus.	Клавиатура больше не отвечает.
+Le code est resté incomplet.	Код так и остался неполным.
+ANTENNE COUPÉE	ЭФИР ПРЕРВАН
+LE MONDE A VU	МИР УВИДЕЛ
+L'IMAGE ÉTAIT FLOUE	КАРТИНКА БЫЛА МУТНОЙ
+IL A FINI SON DISCOURS	ОН ДОЧИТАЛ РЕЧЬ
+La moitié du monde y croit déjà.	Полмира уже верит.
+Trois scandales, et la foule se lève.	Три скандала, и толпа встаёт.
+Personne n'a rien remarqué.	Никто ничего не заметил.
+KCHHH…	КШШШ…
+Clic droit sur une touche : crier ce chiffre.	Правая кнопка на клавише: выкрикнуть эту цифру.
+ALARME !	ТРЕВОГА!
+Dis tes deux chiffres aux autres, avec leur place.	Назови остальным свои две цифры и их места.
+Ne bouge plus : la voix parle.	Замри: голос говорит.
+Tu chauffes : l'œil vert se ferme.	Теплее: зелёный глаз закрывается.
+Garde le clic sur le cadran, et cherche la voix.	Удерживай кнопку на шкале и ищи голос.
+Le clavier est bloqué.	Клавиатура заблокирована.
+Il manque le 1er chiffre.	Не хватает 1-й цифры.
+Il manque le {0}e chiffre.	Не хватает {0}-й цифры.
+« Mes frères, mes sœurs, gardons notre sang-froid. »	«Братья, сёстры, сохраним хладнокровие.»
+« On dit des choses sur moi. Cela glisse sur ma peau. »	«Обо мне говорят разное. С моей кожи всё соскальзывает.»
+« Aimez-vous les uns les autres. Surtout les mouches. »	«Любите друг друга. Особенно мух.»
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	«Здесь прохладно. Ни у кого нет греющей лампы?»
+« Je n'ai pas changé. J'ai seulement mué. »	«Я не изменился. Я только перелинял.»
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	«Не ищите блох. Я их съел.»
+« Le Malin a la langue fourchue. La mienne est au repos. »	«У Лукавого раздвоенный язык. Мой сейчас отдыхает.»
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Блаженны тёплые, ибо у них есть грелка.»
+« Je ne rampe devant personne. Enfin, pas en public. »	«Я ни перед кем не ползаю. Ну, не на людях.»
+« Allez en paix, et laissez la lumière allumée. »	«Идите с миром, и не гасите свет.»
+Personne d'autre ne voit cette image.	Этого больше никто не видит.
+PREUVE !	УЛИКА!
+SCANDALE !	СКАНДАЛ!
+Le monde entier a vu.	Это увидел весь мир.
+Le monde entier a vu un vieux monsieur lire.	Весь мир увидел, как читает старичок.
+Il faut {0} clics presque ensemble.	Нужно {0} [нажатие|нажатия|нажатий] почти одновременно.
+CAMÉRA 1 : L'ŒIL	КАМЕРА 1: ГЛАЗ
+CAMÉRA 2 : LA MAIN	КАМЕРА 2: РУКА
+CAMÉRA 3 : LA BOUCHE	КАМЕРА 3: РОТ
+CAMÉRA 4 : LA MITRE	КАМЕРА 4: МИТРА
+UN !	ОДИН!
+DEUX !	ДВА!
+TROIS !	ТРИ!
+QUATRE !	ЧЕТЫРЕ!
+CINQ	ПЯТЬ
+CINQ !	ПЯТЬ!
+SIX	ШЕСТЬ
+SIX !	ШЕСТЬ!
+SEPT	СЕМЬ
+SEPT !	СЕМЬ!
+HUIT	ВОСЕМЬ
+HUIT !	ВОСЕМЬ!
+NEUF	ДЕВЯТЬ
+NEUF !	ДЕВЯТЬ!
+{0} oublie « {1} » et « {2} ».	{0} забывает «{1}» и «{2}».
+{0} oublie « {1} ».	{0} забывает «{1}».
+Elle est oubliée, avec « {0} ».	Она забыта вместе с картой «{0}».
+Elle est oubliée deux fois.	Она забыта дважды.
+{0} oublie deux fois « {1} ».	{0} дважды забывает «{1}».
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.
@@ -6621,8 +6823,8 @@ PAS 	ШАГОВ
  Force	 Сила
  Entaille	 Порез
  Armure	 Броня
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	Прежние слова не в счёт, и Вожаку надо заново смотреть в шар.
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	Прежние слова не в счёт, и выбирают нового Вожака.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Прежние сообщения ничего не стоят, и Вожак должен снова прочесть шар.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Прежние сообщения ничего не стоят, и выбирают нового Вожака.
 Page 	Страница 
 Morsure 	Укус 
 Fiole 	Флакон 

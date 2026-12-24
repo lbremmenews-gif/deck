@@ -84,7 +84,7 @@ namespace Deck.UI
             // à gauche, mon jeu ; à droite, les cartes du paquet
             const float ax = 110f, aw = 1220f, ay = 286f, ah = 590f, gap = 14f;
             TextMeshProUGUI lt = Txt(_phase, "TON JEU · " + n + (n > 1 ? " CARTES" : " CARTE"), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(lt.rectTransform, ax, 246f, 600f, 26f);
+            PlaceTL(lt.rectTransform, 300f, 246f, 600f, 26f);   // après la colonne des alliés, qui descend jusqu'ici
             TextMeshProUGUI rt = Txt(_phase, "DU PAQUET", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(rt.rectTransform, 1424f, 246f, 380f, 26f);
             Image rule = GridBox(_phase, new Color(0.114f, 0.102f, 0.137f, 0.35f), "Filet");

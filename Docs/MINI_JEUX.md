@@ -21,7 +21,9 @@ joueurs au moins (`LiveRules`, `Rules/Flow/ArcanaGame.Live.cs`). Le tirage est �
 | `garde` La Garde de Nuit | une caméra chacun, deux portes pour tous, trois mascottes ; clic = porte ou flash, clic droit = crier | aucune intrusion : 50 pièces et une fiole | une : 25 pièces, -4 PV | -4 PV par intrusion |
 | `cassette` La Cassette Maudite | une bande de cinq images, puis cinq questions au téléphone ; à chaque image, l'un n'a que de la neige et un autre voit un détail faux ; clic = la réponse que je montre, la plus montrée compte | 4 bonnes réponses : 2 cartes améliorées chacun | 3 : 25 pièces | -7 PV |
 | `mandela` L'Effet Mandela | un salon à retenir, le noir, un seul objet a changé, trois fois de suite ; dès le deuxième salon, un joueur reçoit un faux souvenir sans le savoir ; clic = l'objet que je montre | 3 sur 3 : 50 pièces et une fiole | 2 : 25 pièces | -6 PV |
-| `zone51` Zone 51 | courir jusqu'au hangar ; clic tenu = courir, lâché = se cacher derrière un cactus en carton ; la lumière fait reculer qui court ; un seul a les jumelles et voit le garde bouger, elles tournent ; clic droit = crier | tous sauf un au hangar : 10 pièces par personne arrivée et un coffre | la moitié : les pièces | -5 PV |
+| `zone51` Zone 51 | courir jusqu'au hangar ; clic tenu = courir, lâché = se cacher derrière un cactus en carton ; la lumière fait reculer qui court ; un seul a les jumelles et voit le garde bouger, elles tournent ; clic droit = crier | tous sauf un au hangar : 10 pièces par joueur arrivé et un coffre | la moitié : les pièces | -5 PV |
+| `radio` La Radio des Nombres | une voix d'enfant récite le code d'une porte ; chacun n'en capte que deux chiffres, en gardant le clic sur le cadran pour suivre sa station ; une touche ne s'enfonce que si deux joueurs y mettent un doigt ; clic droit sur une touche = crier ce chiffre | la porte s'ouvre : 2 cartes de départ oubliées chacun | trois cinquièmes du code : 25 pièces | -6 PV (trois alarmes, ou trop peu de chiffres) |
+| `pape` Le Direct du Pape Reptilien | une caméra chacun sur un morceau du Pape ; quand sa peau glisse, un seul le voit ; clic droit = crier « Maintenant ! », clic = passer à l'antenne ; toute la table sauf un doit cliquer avant que l'écaille disparaisse ; deux clics pour rien = un scandale | 4 preuves sur 6 : 60 pièces, et 25 de plus au plus rapide | 2 ou 3 : 30 pièces, et le scoop | -6 PV (moins de 2 preuves, ou trois scandales et trop peu de preuves) |
 
 Avec un possédé, des robots réussissent entre un quart et deux tiers du temps à quatre ; sans possédé, 87 à 100 % (`Sim minijeux 500`).
 
@@ -31,14 +33,16 @@ Avec un possédé, des robots réussissent entre un quart et deux tiers du temps
   joueur n'a pas le droit de savoir ne part jamais vers son écran.
 - `ArcanaGame.Live.cs` : la consigne (tout le monde dit PRÊT), le tirage, les récompenses. Seul le résultat (« niveau,n,m ») entre dans la partie et la sauvegarde.
 - `Authority/ArcanaAuthority.cs` (`LiveTick`), `UI/LocalGameController.cs` (partie seule), `Net/NetTable.cs` (en ligne : 15 images par seconde, 20 mains par seconde).
-- Règles : `Rules/Flow/LiveGame.cs` (moteur, lot 1), `Rules/Flow/LiveGame2.cs` (lot 2).
-- Écrans : `UI/CombatScreen.Live.cs` (commun), `UI/CombatScreen.LiveGames.cs` et `.LiveGames2.cs` (un `…Build` par jeu). Le fil entre les deux : `UI/LiveLink.cs`.
-- Dessins : `Docs/maquette-vfx/minijeux.js` et `minijeux2.js`, export `node minijeuxkit.js <Resources/Decors> <Resources/Ui>` (`ONLY=zone51` : les images dont le nom contient ce mot). Bruits : `Audio/outils/bruitages_minijeux.py`.
+- Règles : `Rules/Flow/LiveGame.cs` (moteur, lot 1), `Rules/Flow/LiveGame2.cs` (lot 2), `Rules/Flow/LiveGame3.cs` (lot 3).
+- Écrans : `UI/CombatScreen.Live.cs` (commun), `UI/CombatScreen.LiveGames.cs`, `.LiveGames2.cs` et `.LiveGames3.cs` (un `…Build` par jeu). Le fil entre les deux : `UI/LiveLink.cs`.
+- Pendant un mini-jeu, le Lecteur se tait (`Narrator.Quiet`) : sa bande couvrirait celle de la table. Les textes passent par `LiveFit` : ils se resserrent au lieu de déborder.
+- Dessins : `Docs/maquette-vfx/minijeux.js`, `minijeux2.js` et `minijeux3.js`, export `node minijeuxkit.js <Resources/Decors> <Resources/Ui>` (`ONLY=zone51` : les images dont le nom contient ce mot). Bruits : `Audio/outils/bruitages_minijeux.py`
+  (les chiffres de la radio, dans les sept langues, demandent `espeak-ng`).
 - Aperçu en film sans Unity : `Sim minijeux trace ouija 3 2 > t.json` puis `node minijeuxfilm.js t.json 0 film.mp4`.
 
 ## Essayer
 
-- `Melchisedec.exe -minijeu ouija` (ou `statue`, `garde`, `cassette`, `mandela`, `zone51`) ouvre le mini-jeu tout de suite.
+- `Melchisedec.exe -minijeu ouija` (ou `statue`, `garde`, `cassette`, `mandela`, `zone51`, `radio`, `pape`) ouvre le mini-jeu tout de suite.
 - Lot `MJ` de l'essai au clic (`-deck-click-lots MJ`, environ une minute par jeu) ; captures dans `ArtDirection/mini-jeux/`.
 
 ## Ajouter un jeu

@@ -377,7 +377,7 @@ La Brûlure ronge {0} : {1}.	La Quemadura roe a {0}: {1}.
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1: {0} (las Defensas cuestan 1 más este turno).
  sur {0}	 sobre {0}
 {0} joue {1}.	{0} juega {1}.
-Déjà-vu : {0} est jouée deux fois.	Déjà vu: {0} se juega dos veces.
+Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} se juega dos veces.
 Bis : {0} est jouée deux fois.	Bis: {0} se juega dos veces.
 {0} gagne un pouvoir : {1}.	{0} gana un poder: {1}.
 {0} est rodée : elle est améliorée pour le reste de la partie.	{0} está rodada: queda mejorada para el resto de la partida.
@@ -1338,7 +1338,7 @@ La Couleuvre	La Culebra
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} invoca a {1} ({2} PV, Mordisco {3}).
 {0} est nourri : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} ha comido: +{1} PV, +{2} de Mordisco ({3} PV, Mordisco {4}).
 {0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} recibe comida: +{1} PV: +{2} Mordisco ({3} PV, Mordisco {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} recibe comida: +{1} PV ({2} PV, Mordisco {3}).
+{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} come: +{1} PV ({2} PV, Mordisco {3}).
 {0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} recibe comida, +{1} Mordisco ({2} PV, Mordisco {3}).
 {0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} recibe comida: +{1} Mordisco ({2} PV, Mordisco {3}).
 {0} est nourri ({1} PV, Morsure {2}).	{0} recibe comida ({1} PV, Mordisco {2}).
@@ -5781,7 +5781,7 @@ Salem guide le premier joueur, bulle après bulle.	Salem guía al primer jugador
 Les familiers du Serpent sont animés.	Los familiares de la Serpiente están animados.
 La Révélation est animée, héros par héros.	La Revelación está animada, héroe a héroe.
 Les écrans hors combat prennent vie : bougie, poussière, pages.	Las pantallas fuera de combate cobran vida: vela, polvo, páginas.
-Notes de mise à jour	Notas de la actualización
+Notes de mise à jour	Novedades
 les bêtas\nd'avant	las betas\nde antes
 À LA UNE	EN PORTADA
 C'EST LU	LEÍDO
@@ -5888,6 +5888,104 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+question {0} / 3	pregunta {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Al final del combate, el Topo la entregará en lugar de la verdadera. ¿A quién?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Solo una por piso. Puedes cambiar hasta el final del combate.
+LA CARTE	EL MAPA
+{0} attaque	{0} [ataque|ataques]
+{0} attaques	{0} [ataque|ataques]
+{0} parade	{0} [defensa|defensas]
+{0} parades	{0} [defensa|defensas]
+{0} pouvoir	{0} [poder|poderes]
+{0} pouvoirs	{0} [poder|poderes]
+{0} malédiction	{0} [maldición|maldiciones]
+{0} malédictions	{0} [maldición|maldiciones]
+Le Rat {0}, rendu {1}	La Rata {0}, devuelto {1}
+Le Crapaud {0}, rendu {1}	El Sapo {0}, devuelto {1}
+Le Hibou {0}, rendu {1}	El Búho {0}, devuelto {1}
+Le Poisson {0}, rendu {1}	El Pez {0}, devuelto {1}
+Le Chien {0}, rendu {1}	El Perro {0}, devuelto {1}
+Le Serpent {0}, rendu {1}	La Serpiente {0}, devuelto {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Elige tu reliquia. Si dos jugadores quieren la misma, decide el azar.
+{0} / {1} ont choisi	{0} / {1} han elegido
+Sang versé	Sangre derramada
+POUR LE RAT	PARA LA RATA
+POUR LE CRAPAUD	PARA EL SAPO
+POUR LE HIBOU	PARA EL BÚHO
+POUR LE POISSON	PARA EL PEZ
+POUR LE CHIEN	PARA EL PERRO
+POUR LE SERPENT	PARA LA SERPIENTE
+NOUVELLE PAGE  ·  {0}	PÁGINA NUEVA  ·  {0}
+Souvenirs du Rat.	Recuerdos de la Rata.
+Souvenirs du Crapaud.	Recuerdos del Sapo.
+Souvenirs du Hibou.	Recuerdos del Búho.
+Souvenirs du Poisson.	Recuerdos del Pez.
+Souvenirs du Chien.	Recuerdos del Perro.
+Souvenirs du Serpent.	Recuerdos de la Serpiente.
+L'anneau commande : {0}. Encore {1}.	El anillo manda: {0}. Quedan {1}.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} es ahora la Presa del Perro: sus golpes y mordiscos le hacen +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Partida en línea · código <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	La Rata, al descubierto
+Le Crapaud, révélé	El Sapo, al descubierto
+Le Hibou, révélé	El Búho, al descubierto
+Le Poisson, révélé	El Pez, al descubierto
+Le Chien, révélé	El Perro, al descubierto
+Le Serpent, révélé	La Serpiente, al descubierto
+Tu reçois {0}.	Recibes {0}.
+Va avec : {0}.	Combina con: {0}.
+{0} tombe.	{0} cae.
+{0} joue Prendre sur Soi sur {1}.	{0} juega Cargar con Ello sobre {1}.
+{0} perd {1} PV (blessure).	{0} pierde {1} PV (herida).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} ojos abiertos, uno perdido, {2} liberación antes.
+CHOISIS UNE PORTE ET UNE SOMME	ELIGE UNA PUERTA Y UNA SUMA
+L'anneau commande : la table part {0}. Encore {1}.	El anillo manda: la mesa va {0}. Quedan {1}.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	El anillo manda: la mesa va {0}. El anillo se apaga.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	La Presa del Perro cayó: roba {0} y gana {1} de energía.
+Payer	Pagar
+Tu as 1 pièce	Tienes 1 moneda
+{0} reçoit {1} pièces.	{0} recibe {1} monedas.
+Encore {0}.	Quedan {0}.
+BATTERIE	BATERÍA
+INVITER	INVITAR
+PUBLIQUE	PÚBLICA
+MINUIT	MEDIANOCHE
+{0} H	{0} H
+LECTURE	PLAY
+sorti	fuera
+avant	antes
+{0} dents	{0} dientes
+{0} dent	{0} diente
+{0} DENTS	{0} DIENTES
+{0} DENT	{0} DIENTE
+{0} pièce	{0} moneda
+Des pièces	Monedas
+Essai offert	Intento gratis
+clique pour revenir	clic para volver
+Le premier essai est offert.	El primer intento es gratis.
+offert, une fois	gratis, una vez
+cartes, fioles, repos	cartas, frascos, descanso
+Les cartes	Las cartas
+Le reste	Lo demás
+{0}. Elle rejoint ton deck.	{0}. Se une a tu mazo.
+{0} cartes ou moins	{0} cartas o menos
+Ton deck est léger	Tu mazo es ligero
+Personne ne sait qui l'a fait.	Nadie sabe quién lo hizo.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	Elige en secreto adónde irá la mesa en el próximo movimiento, sea cual sea el voto.
+Vous le verrez en partant, sans savoir qui.	Lo veréis al salir, sin saber quién.
+Le possédé l'a voulu.	El poseído lo quiso.
+L'anneau commande : {0}. L'anneau s'éteint.	El anillo manda: {0}. El anillo se apaga.
+Partie en ligne · code <b>{0}</b>	Partida en línea · código <b>{0}</b>
+De ta classe, déjà améliorée.	De tu clase, ya mejorada.
+tes dents sont rachetées	te compran los dientes
+Il te reste {0} revanches. Le meilleur score compte.	Te quedan {0} revanchas. Cuenta la mejor puntuación.
+Il te reste une revanche. Le meilleur score compte.	Te queda una revancha. Cuenta la mejor puntuación.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Enciéndelo en el mapa. Eliges tú solo las {0} rutas siguientes.
+PRENDRE L'ANNEAU	COGER EL ANILLO
+CODE DE LA TABLE	CÓDIGO DE LA MESA
+Un robot	Un robot
+lit la fin de la partie…	lee el final de la partida…
+choisit son héros…	elige su héroe…
+{0}, prêt	{0}, listo
 TES POUVOIRS SUR LA CARTE	TUS PODERES EN EL MAPA
 vers le nord, au départ	al norte, en la próxima salida
 vers l'est, au départ	al este, en la próxima salida
@@ -6102,7 +6200,7 @@ Personne n'entre, personne ne gagne rien.	Nadie entra, nadie gana nada.
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Una celda libre. Si uno de vosotros entra, cada uno de los demás recibe {0} reliquias y {1} cartas mejoradas.
 Qui entre en prison ?	¿Quién entra en prisión?
 Il se bat depuis sa cellule, sans son jeu	Lucha desde su celda, sin su mazo
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Luchas desde tu celda. Nada te alcanza, y tu mazo te espera fuera.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Nada te alcanza.\nTu mazo te espera fuera.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Votasteis. La mesa se fue a otra parte. Alguien sostiene el mapa por vosotros.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Este no es el camino que habíais elegido. Uno de vosotros ya lo sabía.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Vuestros pies obedecieron a alguien. No a vosotros. Buscad a quien no se sorprende.
@@ -6337,7 +6435,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Mantén el clic para correr. Suéltalo: te escondes tras un cactus de cartón. Clic derecho: gritar «¡Alto!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Cuando tengas los prismáticos, calla. Y grita «¡Alto!» cuando no pase nada.
 {0} cartes améliorées chacun.	{0} cartas mejoradas cada uno.
-{0} pièces par personne arrivée, et un coffre.	{0} monedas por cada persona que llegue, y un cofre.
+{0} pièces par joueur arrivé, et un coffre.	{0} monedas por cada jugador que llegue, y un cofre.
 {0} bonnes réponses	{0} respuestas correctas
 {0} bonne réponse	{0} respuesta correcta
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voz cuelga, un poco ofendida. Cada uno mejora {0} cartas.
@@ -6373,10 +6471,10 @@ Les gardes tirent du gros sel.	Los guardias disparan sal gorda.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Cada uno recibe {0} monedas con una cabecita verde acuñada.
 Le butin	El botín
 Le hangar	El hangar
-{0} par personne arrivée.	{0} por cada persona que llegó.
+{0} par joueur arrivé.	{0} por cada jugador que llegó.
 Combien de puits ?	¿Cuántos pozos?
 De quelle couleur étaient les puits ?	¿De qué color eran los pozos?
-Combien de échelles ?	¿Cuántas escaleras?
+Combien d'échelles ?	¿Cuántas escaleras?
 De quelle couleur étaient les échelles ?	¿De qué color eran las escaleras?
 Combien de chaises ?	¿Cuántas sillas?
 De quelle couleur étaient les chaises ?	¿De qué color eran las sillas?
@@ -6391,6 +6489,7 @@ De quelle couleur étaient les portes ?	¿De qué color eran las puertas?
 Combien de clés ?	¿Cuántas llaves?
 De quelle couleur étaient les clés ?	¿De qué color eran las llaves?
 Combien de {0} ?	¿Cuántas {0}?
+Combien d'{0} ?	¿Cuántas {0}?
 De quelle couleur étaient les {0} ?	¿De qué color eran: {0}?
 échelles	escaleras
 clés	llaves
@@ -6520,6 +6619,110 @@ Elle est améliorée.	Está mejorada.
 CAMÉRA {0} : {1}	CÁMARA {0}: {1}
 IMAGE {0} SUR {1}	IMAGEN {0} DE {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} han entrado: no podían pararos a todos.
+{0} cartes améliorées	{0} cartas mejoradas
+Elle voulait juste parler à quelqu'un.	Solo quería hablar con alguien.
+La Radio des Nombres	La Radio de los Números
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Una voz de niño recita un código. Cada uno oye solo dos cifras. Decidlas en voz alta y teclead el código en orden. Una tecla solo cuenta si la pulsáis entre dos.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Mantén el clic sobre tu dial para buscar la voz. Haz clic en una tecla para pulsarla. Clic derecho en una tecla: gritar esa cifra.
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Tú conoces el código entero. Pulsa antes que los demás una cifra falsa: nadie ve de quién es el dedo.
+Le Direct du Pape Reptilien	El Directo del Papa Reptiliano
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	El Papa habla en directo y se le resbala la piel. Cada uno vigila una cámara. Si la tuya muestra una escama, grita y haced clic casi todos a la vez: es una prueba. Un clic por nada es un escándalo.
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic izquierdo: salir en antena. Clic derecho: gritar «¡Ahora!».
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic: salir en antena. Clic derecho: gritar «¡Ahora!».
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Grita cuando no pase nada. Y cuando tu cámara lo muestre todo, no digas nada.
+{0} cartes de départ oubliées chacun.	{0} cartas iniciales olvidadas para cada uno.
+{0} pièces chacun, et {1} de plus pour le scoop.	{0} monedas para cada uno, y {1} más por la exclusiva.
+{0} chiffres sur {1}	{0} cifras de {1}
+{0} chiffre sur {1}	{0} cifra de {1}
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	La puerta se abre, y os despertáis. Cada uno ha olvidado {0} cartas iniciales.
+Elle s'est ouverte	Se ha abierto
+Derrière, il y avait la même pièce, et la même radio.	Detrás estaba la misma habitación, y la misma radio.
+Elle est oubliée.	Queda olvidada.
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	La voz calló antes del final. Cada uno encuentra {0} monedas en el cajón de la radio.
+La voix s'est tue avant la fin.	La voz calló antes del final.
+Elles étaient dans le tiroir de la radio.	Estaban en el cajón de la radio.
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	Ahora la voz recita vuestros nombres. Cada uno pierde {0} PV.
+La voix récite vos noms, maintenant.	Ahora la voz recita vuestros nombres.
+Vous aviez déjà entendu cette voix.	Ya habíais oído esa voz.
+Aucune preuve	Ninguna prueba
+{0} preuves	{0} pruebas
+{0} preuve	{0} prueba
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	Tres escándalos: la multitud se enfada. Cada uno pierde {0} PV.
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	El mundo no ha visto nada, y la multitud se enfada. Cada uno pierde {0} PV.
+À l'antenne	En antena
+Le monde entier a regardé un vieux monsieur lire.	El mundo entero ha mirado leer a un señor mayor.
+La foule lance ses chaises pliantes.	La multitud lanza sus sillas plegables.
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	El mundo entero ha visto las escamas. Cada uno recibe {0} monedas.
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Las imágenes están borrosas, pero se venden. Cada uno recibe {0} monedas.
+Le Vatican parle d'un problème d'éclairage.	El Vaticano habla de un problema de iluminación.
+Les experts y voient une serviette mouillée.	Los expertos ven una toalla mojada.
+Toutes les télés ont payé.	Todas las teles han pagado.
+{0} a le scoop : {1} pièces de plus.	{0} consigue la exclusiva: {1} monedas más.
+Le scoop	La exclusiva
+{0} cliquait avant tout le monde.	{0} hacía clic antes que nadie.
+MAINTENANT !	¡AHORA!
+LA PORTE S'OUVRE	LA PUERTA SE ABRE
+TROIS ALARMES	TRES ALARMAS
+LA VOIX SE TAIT	LA VOZ SE CALLA
+Derrière, il y a la même pièce, et la même radio.	Detrás está la misma habitación, y la misma radio.
+Le clavier ne répond plus.	El teclado ya no responde.
+Le code est resté incomplet.	El código se quedó incompleto.
+ANTENNE COUPÉE	EMISIÓN CORTADA
+LE MONDE A VU	EL MUNDO LO HA VISTO
+L'IMAGE ÉTAIT FLOUE	LA IMAGEN ERA BORROSA
+IL A FINI SON DISCOURS	HA TERMINADO SU DISCURSO
+La moitié du monde y croit déjà.	Medio mundo ya se lo cree.
+Trois scandales, et la foule se lève.	Tres escándalos, y la multitud se levanta.
+Personne n'a rien remarqué.	Nadie ha notado nada.
+KCHHH…	KSSSH…
+Clic droit sur une touche : crier ce chiffre.	Clic derecho en una tecla: gritar esa cifra.
+ALARME !	¡ALARMA!
+Dis tes deux chiffres aux autres, avec leur place.	Di tus dos cifras a los demás, con su lugar.
+Ne bouge plus : la voix parle.	No te muevas: la voz está hablando.
+Tu chauffes : l'œil vert se ferme.	Caliente, caliente: el ojo verde se cierra.
+Garde le clic sur le cadran, et cherche la voix.	Mantén el clic en el dial, y busca la voz.
+Le clavier est bloqué.	El teclado está bloqueado.
+Il manque le 1er chiffre.	Falta la 1.ª cifra.
+Il manque le {0}e chiffre.	Falta la {0}.ª cifra.
+« Mes frères, mes sœurs, gardons notre sang-froid. »	«Hermanos, hermanas, conservemos la sangre fría.»
+« On dit des choses sur moi. Cela glisse sur ma peau. »	«Se dicen cosas de mí. Me resbalan por la piel.»
+« Aimez-vous les uns les autres. Surtout les mouches. »	«Amaos los unos a los otros. Sobre todo a las moscas.»
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	«Hace un poco de fresco, aquí. ¿Alguien tiene una lámpara de calor?»
+« Je n'ai pas changé. J'ai seulement mué. »	«No he cambiado. Solo he mudado de piel.»
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	«No le busquéis tres pies al gato. Me lo he comido.»
+« Le Malin a la langue fourchue. La mienne est au repos. »	«El Maligno tiene la lengua bífida. La mía está descansando.»
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Bienaventurados los tibios, porque tienen una bolsa de agua caliente.»
+« Je ne rampe devant personne. Enfin, pas en public. »	«Yo no me arrastro ante nadie. Bueno, en público no.»
+« Allez en paix, et laissez la lumière allumée. »	«Id en paz, y dejad la luz encendida.»
+Personne d'autre ne voit cette image.	Nadie más ve esta imagen.
+PREUVE !	¡PRUEBA!
+SCANDALE !	¡ESCÁNDALO!
+Le monde entier a vu.	El mundo entero lo ha visto.
+Le monde entier a vu un vieux monsieur lire.	El mundo entero ha visto leer a un señor mayor.
+Il faut {0} clics presque ensemble.	Hacen falta {0} clics casi a la vez.
+CAMÉRA 1 : L'ŒIL	CÁMARA 1: EL OJO
+CAMÉRA 2 : LA MAIN	CÁMARA 2: LA MANO
+CAMÉRA 3 : LA BOUCHE	CÁMARA 3: LA BOCA
+CAMÉRA 4 : LA MITRE	CÁMARA 4: LA MITRA
+UN !	¡UNO!
+DEUX !	¡DOS!
+TROIS !	¡TRES!
+QUATRE !	¡CUATRO!
+CINQ	CINCO
+CINQ !	¡CINCO!
+SIX	SEIS
+SIX !	¡SEIS!
+SEPT	SIETE
+SEPT !	¡SIETE!
+HUIT	OCHO
+HUIT !	¡OCHO!
+NEUF	NUEVE
+NEUF !	¡NUEVE!
+{0} oublie « {1} » et « {2} ».	{0} olvida «{1}» y «{2}».
+{0} oublie « {1} ».	{0} olvida «{1}».
+Elle est oubliée, avec « {0} ».	Queda olvidada, junto con «{0}».
+Elle est oubliée deux fois.	Queda olvidada dos veces.
+{0} oublie deux fois « {1} ».	{0} olvida dos veces «{1}».
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.
@@ -6599,7 +6802,7 @@ PAS 	PASOS
  Force	 Fuerza
  Entaille	 Tajo
  Armure	 Armadura
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	Los anuncios ya no valen nada, y el Jefe debe volver a leer la bola.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Los anuncios ya no valen nada, y el Jefe debe releer la bola.
 Les annonces ne valent plus rien, et on élit un nouveau Chef.	Los anuncios ya no valen nada, y se elige un nuevo Jefe.
 Page 	Página 
 Morsure 	Mordisco 

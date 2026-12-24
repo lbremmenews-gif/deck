@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 35395b1b5d504215a6330f6315014b95
+guid: 2c6c0c9439cb3e83a5df0c3a6a611793
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: -958869953354504051
-    second: case_tresor_0
+    second: mini_radio_alarme_1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: case_tresor_0
+      name: cle_chambre_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
-        height: 128
+        width: 200
+        height: 200
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,7 +115,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bfba08c5129245f18cff437a61ab92d3
+      spriteID: d0fc23a9fbfb4ac7a5794ea626498332
       internalID: -958869953354504051
       vertices: []
       indices: 
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: bfba08c5129245f18cff437a61ab92d3
+    spriteID: d0fc23a9fbfb4ac7a5794ea626498332
     internalID: 0
     vertices: []
     indices: 
