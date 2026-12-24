@@ -6115,6 +6115,11 @@ namespace Deck.UI
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot(LotODir + "unity_texte_ombre.png");
+                            // 24 décembre : le compteur du tour (« 23 dégâts ») passait devant la carte levée et sa bulle ; il s'efface quand on lit dessous
+                            foreach (var h in pv.flow.combat.heroes) if (h.alive) Juice.Chain(h.id, new Vector2(960f, 760f), 3, 23);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            Check(Juice.DebugChainsOverReading == 0, "aucun compteur du tour devant la carte levée ni sa bulle (" + Juice.DebugChainsAway + " effacé(s), " + Juice.DebugChainsOverReading + " devant)");
+                            Juice.ClearChains();
                             // la carte survolée allume l'ange sur qui elle tombera
                             int fi = pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0);
                             if (fi >= 0)

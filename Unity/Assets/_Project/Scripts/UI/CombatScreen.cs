@@ -2767,6 +2767,7 @@ namespace Deck.UI
             TickEmanata(now); // petites réactions des cartes : sueur sous 25 %, « Z » quand mon tour traîne
             TickWound(now, dt); // l'encre de la blessure : la page boit l'encre quand ma vie baisse (CombatScreen.Wound.cs)
             TickTips(now);
+            Juice.ChainsUnder(LiftedArea(), _tipArea); // ce qu'on lit passe devant les compteurs du tour
             TickInkOpen(now); // au-dessus des bulles, le temps de s'ouvrir
             TickIncoming(); // les coups attendus suivent ma carte (CombatScreen.Incoming.cs)
             TickKeyHint(); // « touche 3 » au-dessus de la carte survolée (CombatScreen.KeyHint.cs)
