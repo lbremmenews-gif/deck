@@ -6930,8 +6930,8 @@ Aucune copie trouvée	Копий не найдено
 {0} copies trouvées	Найдено копий: {0}
 {0} copie trouvée	Найдено копий: {0}
 Elles font semblant d'être des cornichons.	Они притворяются огурчиками.
-{0} : « {1} » devient « {2} ».	{0}: «{1}» становится «{2}».
-Avant, c'était « {0} ».	Раньше это была «{0}».
+{0} : « {1} » devient « {2} ».	{0}: карта «{1}» становится картой «{2}».
+Avant, c'était « {0} ».	Раньше это была карта «{0}».
 Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	В банке только одна копия. Она возвращает каждому {0} монет: она их проглотила.
 Les autres courent encore dans la station.	Остальные ещё бегают по станции.
 La copie les avait avalées.	Копия их проглотила.

@@ -5,7 +5,7 @@ namespace Deck.UI
 {
     /// <summary>
     /// La musique de fond : charge Resources/Audio/Musique/&lt;clé&gt; s'il existe (menu, carte_&lt;chapitre&gt;, combat_&lt;chapitre&gt;, elite,
-    /// boss_&lt;chapitre&gt;, revelation, revelation_2, melchisedech, melchisedech_2, evenement, zone_secrete, mini_chambre, mini_champ, mini_etables, hotel, boutique, tribunal, fin_restes, fin_melchisedech) et l'enchaîne
+    /// boss_&lt;chapitre&gt;, revelation, revelation_2, melchisedech, melchisedech_2, evenement, zone_secrete, mini_chambre, mini_champ, mini_etables, mini_machin, hotel, boutique, tribunal, fin_restes, fin_melchisedech) et l'enchaîne
     /// en fondu ; sans fichier, elle se tait. Elle s'efface quand le Lecteur parle (Duck) et pendant un jingle (Jingle).
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour

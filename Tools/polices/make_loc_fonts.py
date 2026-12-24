@@ -1,7 +1,9 @@
 """Polices du russe et du chinois (24 décembre 2026) : Resources/Loc/Polices.
 Usage, depuis la racine du dépôt : python3 Tools/polices/make_loc_fonts.py <dossier des sources>
-Sources (toutes SIL OFL 1.1) : LXGWWenKai-Bold.ttf (https://github.com/lxgw/LxgwWenKai), alegreya-cyrillic-500-normal.woff2,
+Sources (toutes SIL OFL 1.1) : LXGWWenKai-Bold.ttf (https://github.com/lxgw/LxgwWenKai) ou lxgw-wenkai-latin-700-normal.woff2 (paquet npm
+@fontsource/lxgw-wenkai : la police entière, mêmes dessins), alegreya-cyrillic-500-normal.woff2,
 alegreya-cyrillic-700-normal.woff2 et ruslan-display-cyrillic-400-normal.woff2 (paquets npm @fontsource/alegreya et @fontsource/ruslan-display).
+Une source absente du dossier : sa police reste comme elle est. Pour un nouveau caractère chinois, la première suffit.
 Le chinois ne garde que les 3 755 caractères courants (GB2312, premier niveau) et ceux de Loc/zh.txt : 1,5 Mo au lieu de 18.
 La liste gardée est écrite dans Tools/polices/chinois.txt ; l'essai LanguesTests vérifie que zh.txt n'en sort pas : sinon, relancer ce script.
 Il faut : pip install fonttools brotli
@@ -44,13 +46,14 @@ def save(font, name, family):
     print(name, os.path.getsize(path) // 1024, "Ko")
 
 
-def main(src):
+def chinese(path):
     kept = chars()
-    font = TTFont(os.path.join(src, "LXGWWenKai-Bold.ttf"))
+    font = TTFont(path)
     options = subset.Options()
     options.hinting = False
     options.layout_features = []
     options.name_IDs = ["*"]
+    options.drop_tables += ["BASE", "GDEF", "GPOS", "bsln", "morx", "prop"]   # rien que des dessins : le jeu ne s'en sert pas
     s = subset.Subsetter(options)
     s.populate(text="".join(kept))
     s.subset(font)
@@ -60,9 +63,17 @@ def main(src):
     with open(os.path.join(ICI, "chinois.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(sorted(have)) + "\n")
     save(font, "chinois", "Melchisedec Chinois")
-    save(TTFont(os.path.join(src, "alegreya-cyrillic-500-normal.woff2")), "cyrillique", "Melchisedec Cyrillique")
-    save(TTFont(os.path.join(src, "alegreya-cyrillic-700-normal.woff2")), "cyrillique_gras", "Melchisedec Cyrillique Gras")
-    save(TTFont(os.path.join(src, "ruslan-display-cyrillic-400-normal.woff2")), "cyrillique_lettrine", "Melchisedec Cyrillique Lettrine")
+
+
+def main(src):
+    here = lambda n: os.path.join(src, n)
+    wenkai = [here(n) for n in ("LXGWWenKai-Bold.ttf", "lxgw-wenkai-latin-700-normal.woff2") if os.path.exists(here(n))]
+    if wenkai:
+        chinese(wenkai[0])
+    for n, name, family in (("alegreya-cyrillic-500-normal", "cyrillique", "Melchisedec Cyrillique"), ("alegreya-cyrillic-700-normal", "cyrillique_gras", "Melchisedec Cyrillique Gras"),
+                            ("ruslan-display-cyrillic-400-normal", "cyrillique_lettrine", "Melchisedec Cyrillique Lettrine")):
+        if os.path.exists(here(n + ".woff2")):
+            save(TTFont(here(n + ".woff2")), name, family)
 
 
 main(sys.argv[1])
