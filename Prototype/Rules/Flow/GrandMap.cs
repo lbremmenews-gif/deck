@@ -76,8 +76,10 @@ namespace Deck.Rules.Flow
         /// Melchisédech. Le tribunal se tient en arrivant au dernier, vers le milieu de la partie en pas.
         public int Floors = 3, SmallN = 7, TribunalFloor = 2;
         /// Le 2e étage perd une colonne (Loïc, 22 décembre : « réduire la map 2 d'une colonne et la 3 d'une ligne supplémentaire […] pour la
-        /// durée des games ») : 6 colonnes et 7 lignes, 42 cases au lieu de 49.
-        public int SecondN = 6, SecondRows = 7;
+        /// durée des games ») : 6 colonnes et 7 lignes, 42 cases au lieu de 49. Loïc, 24 décembre (« les parties sont aussi un peu trop
+        /// longues […] que tu le raccourcisses encore un petit peu ») : une ligne de moins, 6 sur 6, 36 cases. Une colonne de moins encore
+        /// (5 sur 6) ne raccourcit pas plus les parties des robots, et rapprocher la Porte non plus.
+        public int SecondN = 6, SecondRows = 6;
         /// Le dernier étage, celui de Melchisédech. Loïc, 12 décembre : « le dernier étage est trop grand, il faut qu'il soit deux fois
         /// plus petit ». Il faisait 9 sur 9 (81 cases, Porte à 3 à 6 pas, 2 gardiens, 3 Carole Hotel, 4 coffres, 4 Autels, 3 secrets) ;
         /// il est passé à 6 sur 6 (36 cases) avec deux fois moins de lieux, puis a perdu une ligne le 22 décembre (voir SecondN) :
