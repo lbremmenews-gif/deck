@@ -336,6 +336,7 @@ namespace Deck.UI
                 Juice.Shake(name == "poing" ? 28f : amount <= 0 ? 4f : amount < 10 ? 6f : amount <= 20 ? 12f : 18f, name == "poing" ? 0.55f : 0.3f);
                 if (name == "poing") Juice.HitStop(0.12f);
                 if (lead) Juice.Flash(UiKit.Cream, 0.45f, 1f / 12f);
+                if (name == "poing" || amount >= 12) ImageFx.Punch(uw.center, name == "poing" ? 1f : Mathf.Clamp01(amount / 30f)); // la page gondole
             }
             if (amount > 0)
             {

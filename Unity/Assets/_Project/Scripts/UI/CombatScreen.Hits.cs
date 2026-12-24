@@ -155,7 +155,7 @@ namespace Deck.UI
             if (IsRevealedHit(name))
             {
                 // le coup du révélé : plus lourd (recul 34 px, secousse 26 ou 34 px), et jamais d'éclair plein écran (Loïc les a fait retirer)
-                if (Application.isPlaying) Juice.Shake(amount >= 15 ? 34f : 26f, 0.4f);
+                if (Application.isPlaying) { Juice.Shake(amount >= 15 ? 34f : 26f, 0.4f); ImageFx.Punch(uw.center, 1f); }
                 uw.recoilStart = Now; uw.recoilAmp = 34f; uw.recoilLife = 6f / 15f;
                 uw.squashStart = Now; uw.squashX = -0.12f; uw.squashY = 0.09f; uw.squashLife = 6f / 15f;
                 if (RevEchoes.TryGetValue(name.Substring(RevPrefix.Length), out int[] echoes))
@@ -166,6 +166,7 @@ namespace Deck.UI
             {
                 Juice.Flash(UiKit.Cream, 0.4f, 1f / 15f);
                 Juice.Shake(amount >= 15 ? 24f : 16f, 0.28f);
+                if (amount >= 10) ImageFx.Punch(uw.center, Mathf.Clamp01(amount / 25f));
             }
             uw.recoilStart = Now;
             uw.recoilAmp = 22f;

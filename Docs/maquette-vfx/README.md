@@ -505,3 +505,7 @@ Refonte du possédé (Docs/POSSEDE.md). Dessins : `node yeux.js <maquettes> 1 <R
 ## « La Cuirasse » du Crapaud (13 décembre)
 
 Demande de Loïc : à la Forge maximale, une carte spéciale de super armure arrive dans la main du Crapaud, « d'où le fait qu'il ait une armure sur lui sur la carte ». Scène `S.cuirasse` de `cardart.js` : le Crapaud porte la cuirasse bleue de sa carte de héros à Forge 20 (bande rouge en col, liseré doré, deux rivets, deux épaulières), se tape le plastron du poing (éclat jaune, le métal neuf brille), et l'épée de la Forge maximale (`swordF(…, 4)`) est plantée à côté. Exportée par `node artsheet.js <planche.png> <dossier> 1.5 cuirasse` vers `Resources/CardArt/cuirasse.png` (486 × 336). Règle, chiffres et branchement : `Docs/COMBAT.md` (sections 5, 14, 16 et 17).
+
+## effetsimage.js : effets sur l'image entière
+
+`node effetsimage.js <sortie> <livre|combat|lieu|backrooms|paradis> <capture.png>…` passe de vraies captures du jeu dans le même calcul que `Resources/Shaders/LivreImage.shader`. Les forces sont dans `effetsimage.json` ; les recopier dans `UI/ImageFx.cs`. Options : `choc=0.25 x=.4 y=.5` (l'onde d'un gros coup), `fusain=0.55` (mon héros à terre), `nom=_essai`.
