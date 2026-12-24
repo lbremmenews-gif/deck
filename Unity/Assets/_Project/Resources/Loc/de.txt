@@ -6867,3 +6867,21 @@ Le Hibou.	Eule.
 Le Serpent.	Schlange.
 Le Poisson.	Fisch.
 Le Chien.	Hund.
+SIX VISAGES	SECHS GESICHTER
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Er nimmt den Kopf des besessenen Helden an und drei Karten aus dessen Gaben.
+Tu peux encore jouer	Du kannst noch spielen
+Énergie : {0}. Cartes jouables : {1}.	Energie: {0}. Spielbare Karten: {1}.
+Quand toute la table a fini, les anges jouent.	Wenn der ganze Tisch fertig ist, sind die Engel dran.
+ACCUEIL	STARTSEITE
+Ta partie est gardée : tu la reprendras à l'accueil.	Dein Spiel ist gespeichert: Du setzt es auf der Startseite fort.
+SÛR ? CLIQUE ENCORE	SICHER? NOCH MAL KLICKEN
+SABOTAGE	SABOTAGE
+TROP DE PAS	ZU VIELE SCHRITTE
+La Taupe la remettra {0}.	Der Maulwurf übergibt sie {0}.
+COMMENT GAGNER	WIE MAN GEWINNT
+Comment gagner	Wie man gewinnt
+MES POUVOIRS	MEINE KRÄFTE
+DONNER	GEBEN
+CHANGER	ÄNDERN
+Clique la porte.	Klicke auf die Tür.
+Reste caché : tu y joueras Melchisédech.	Bleib verborgen: Dort spielst du Melchisedek.

@@ -30,6 +30,14 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Affiche un morceau déjà traduit (coupé dans « Shown ») ; « french » est ce que rend « text ».</summary>
+        public void Put(string french, string shown)
+        {
+            _src = french;
+            _ver = Loc.Version;
+            base.text = shown;
+        }
+
         /// <summary>Le texte réellement affiché (traduit).</summary>
         public string Shown => base.text;
 

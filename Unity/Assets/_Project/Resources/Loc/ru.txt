@@ -6845,3 +6845,21 @@ Rond pour passer	Круг: пропустить
 {0} Entailles	{0} [Порез|Пореза|Порезов]
 Améliorer une carte	Улучшить карту
 POUR LE DERNIER COMBAT	ДЛЯ ПОСЛЕДНЕГО БОЯ
+SIX VISAGES	ШЕСТЬ ЛИЦ
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Он берёт голову одержимого героя и три карты из его даров.
+Tu peux encore jouer	Можно ещё играть
+Énergie : {0}. Cartes jouables : {1}.	Энергия: {0}. Можно сыграть карт: {1}.
+Quand toute la table a fini, les anges jouent.	Когда весь стол закончит, ходят ангелы.
+ACCUEIL	В МЕНЮ
+Ta partie est gardée : tu la reprendras à l'accueil.	Игра сохранена: её можно продолжить из главного меню.
+SÛR ? CLIQUE ENCORE	ТОЧНО? НАЖМИ ЕЩЁ РАЗ
+SABOTAGE	САБОТАЖ
+TROP DE PAS	СЛИШКОМ МНОГО ШАГОВ
+La Taupe la remettra {0}.	Крот передаст её. Получатель: {0}.
+COMMENT GAGNER	КАК ПОБЕДИТЬ
+Comment gagner	Как победить
+MES POUVOIRS	МОИ СИЛЫ
+DONNER	ОТДАТЬ
+CHANGER	СМЕНИТЬ
+Clique la porte.	Нажми на дверь.
+Reste caché : tu y joueras Melchisédech.	Оставайся в тени: там ты сыграешь за Мелхиседека.

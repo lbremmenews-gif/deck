@@ -201,6 +201,16 @@ namespace Deck.UI
                 if (SoloSaves) { FilmPlayer.Stop(); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); return; }
                 NewGame(seed + 1);
             };
+            _ui.SavesItself = () => SoloSaves && !Over;
+            _ui.HomeRequested += () =>
+            {
+                // comme QUITTER à la fin d'une partie, mais la partie en cours est d'abord sauvée : le billet « Une partie t'attend » la rend
+                if (SoloSaves && !Over) GameSave.Write(GameSave.Solo, _authority, _seat);
+                FilmPlayer.Stop();
+                LiveLink.Clear();
+                GameLaunch.Requested = false;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+            };
             _ui.BotsToggled += () => { botsForOtherSeats = !botsForOtherSeats; RunBots(); Refresh(); };
             _ui.LengthToggled += () => { fullGame = !fullGame; NewGame(seed + 1); };
             _ui.ReaderFrequencyChanged += f => { if (_authority?.Lecteur != null) _authority.Lecteur.Frequency = f; };

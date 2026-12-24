@@ -133,12 +133,11 @@ namespace Deck.UI
             F.FlowView f = Flow;
             if (f == null || !f.secret.active) return;
             F.SecretV s = f.secret;
+            if (s.eyesOn) { OngletPowers(f, s); return; }   // les trois yeux de Melchisédech : plus d'objectif ni de Dîme (CombatScreen.Onglet.cs)
             const float W = 1500f, H = 920f;
             RectTransform panel = OpenShadowPopup("Onglet sombre", "ombre_page", W, H, "Toi seul vois cette page.");
             panel.name = "Onglet sombre (fenêtre)";
             DebugShadowOpen = true; DebugShadowSeals = 0; DebugShadowSealsDone = 0;
-            // les trois yeux de Melchisédech : plus d'objectif ni de Dîme, une autre double page (CombatScreen.Eyes.cs)
-            if (s.eyesOn) { DebugShadowObjective = ""; ShadowEyes(panel, f, s, W, H); return; }
             bool grid = f.grid != null && f.grid.on;
 
             // ---------------- page de gauche : l'objectif, la Dîme, le dernier combat, les pistes

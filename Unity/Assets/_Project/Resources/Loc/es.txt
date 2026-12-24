@@ -6819,3 +6819,21 @@ Bulle 	Burbuja
 
 # Phrases ajoutées
 POUR LE DERNIER COMBAT	PARA EL ÚLTIMO COMBATE
+SIX VISAGES	SEIS ROSTROS
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Toma la cabeza del héroe poseído y tres cartas hechas con sus dones.
+Tu peux encore jouer	Aún puedes jugar
+Énergie : {0}. Cartes jouables : {1}.	Energía: {0}. Cartas jugables: {1}.
+Quand toute la table a fini, les anges jouent.	Cuando toda la mesa termina, juegan los ángeles.
+ACCUEIL	INICIO
+Ta partie est gardée : tu la reprendras à l'accueil.	Tu partida está guardada: la retomarás en el inicio.
+SÛR ? CLIQUE ENCORE	¿SEGURO? HAZ CLIC OTRA VEZ
+SABOTAGE	SABOTAJE
+TROP DE PAS	DEMASIADOS PASOS
+La Taupe la remettra {0}.	El Topo la entregará {0}.
+COMMENT GAGNER	CÓMO GANAR
+Comment gagner	Cómo ganar
+MES POUVOIRS	MIS PODERES
+DONNER	DAR
+CHANGER	CAMBIAR
+Clique la porte.	Haz clic en la puerta.
+Reste caché : tu y joueras Melchisédech.	Sigue oculto: allí jugarás como Melquisedec.

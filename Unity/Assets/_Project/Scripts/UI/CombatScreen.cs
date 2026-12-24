@@ -357,6 +357,7 @@ namespace Deck.UI
             // dans le disque crème du milieu (41 % du dessin : 64 px), en se resserrant seul pour « 10/10 ».
             Image orb = Img(_hud, "orbe_energie", "Orbe d'énergie");
             Place(orb.rectTransform, 163, 890, 160, 160);
+            BuildSun(orb);   // les rayons tournent, le chiffre non (CombatScreen.Sun.cs)
             _energyT = Txt(orb.transform, "", 32, UiKit.Ink, true);
             Local(_energyT.rectTransform, 0, 0, 58, 44);
             _energyT.enableAutoSizing = true; _energyT.fontSizeMin = 12; _energyT.fontSizeMax = 32;
@@ -408,6 +409,7 @@ namespace Deck.UI
                 TextMeshProUGUI capT = Txt(cap, "E", 15, UiKit.Ink, true);
                 UiKit.Stretch(capT.rectTransform);
             }
+            TipOn(_endRt, EndTurnTip, true, 300f, 912f);   // ce qu'il me reste à jouer (CombatScreen.Sun.cs)
             BuildExhaustAndVeil();
         }
 
@@ -1122,6 +1124,7 @@ namespace Deck.UI
         {
             public CardView data;
             public string shadow = "";
+            public CanvasGroup glance;   // les chiffres posés sur l'image, au repos (CombatScreen.Glance.cs)
             public RectTransform root;
             public Image frame, glow;
             public TextMeshProUGUI cost, body;
@@ -1333,6 +1336,7 @@ namespace Deck.UI
             RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, body = _faceBody, scale = HandCardW / FaceW };
             c.shadow = ShadowOf(cv);
+            Glance(c);
             return c;
         }
 
@@ -2999,6 +3003,7 @@ namespace Deck.UI
                 float drift = held || c.state != 0 ? 0f : Mathf.Sin(now * 0.8f + c.data.instanceId * 1.3f) * 2f;
                 Place(c.root, c.pos.x + nod, c.pos.y + drift, FaceW, FaceH);
                 c.root.localScale = new Vector3(c.scale, c.scale, 1f);
+                TickGlance(c);
                 c.root.localEulerAngles = new Vector3(0, 0, c.rot + boil);
                 bool glow = c == focus && c.data.playable;
                 if (c.glow.gameObject.activeSelf != glow) c.glow.gameObject.SetActive(glow);
@@ -3044,6 +3049,7 @@ namespace Deck.UI
         private void TickHud(float now, float st)
         {
             if (_v == null || _endRt == null) return;
+            TickSun(now);
             // Le bouton de fin de tour pulse quand plus rien n'est jouable.
             bool idle = _v.phase == "Combat" && !_v.endedTurn && !_v.downed && _v.hand.All(c => !c.playable);
             float s = idle ? 1f + 0.045f * Mathf.Abs(Mathf.Sin(st * 3.2f)) : 1f;
@@ -3201,83 +3207,6 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (t != null && t.text == label) { b.onClick.Invoke(); return; }
-            }
-        }
-
-        private void ShowMenuPopup()
-        {
-            Sfx.Play("onglet");
-            RectTransform panel = OpenPopup("Menu", 760, 960);
-            MenuHanger(panel, 760f, 960f);
-            // 24 décembre : le son, le Lecteur et Salem tassaient ce carton. Ils sont dans RÉGLAGES, la même feuille qu'à l'accueil
-            // (SettingsDesk.cs), avec l'affichage, la vitesse et les effets. Ici, il ne reste que des boutons, également espacés.
-            bool local = _seats.LocalSeats, robots = local && DebugBar;
-            float step = robots ? 108f : local ? 134f : 112f, top = robots ? -186f : local ? -164f : -190f;
-            Button rules = KitButton(panel, "bouton_creme", "RÈGLES", 0, 0, 220, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(0); }); // « Comment jouer » de la Collection
-            Center(rules, -122f, top);
-            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 220, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
-            Center(col, 122f, top);
-            Button set = KitButton(panel, "bouton_creme", "RÉGLAGES", 0, 0, 464, 76, 22, UiKit.Ink, () => { SettingsDesk.Page = 0; ShowSettingsPopup(); });
-            Center(set, 0f, top + step);
-            if (_seats.LocalSeats)
-            {
-                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 464, 76, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
-                Center(a, 0, top + step * 2f);
-                ConfirmTwice(a, "SÛR ? CLIQUE ENCORE", () => { ClosePopup(); NewGameRequested?.Invoke(); }); // la partie en cours serait perdue
-                if (DebugBar)
-                {
-                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 464, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
-                    Center(b, 0, top + step * 3f);
-                }
-            }
-            else
-            {
-                // le code reste à portée de main pendant la partie : un ami coupé le retape, et une partie reprise en a un nouveau
-                string code = _seats.TableCode ?? "";
-                string head = code.Length > 0 ? "Partie en ligne · code <color=#c2412b><b>" + code + "</b></color>" : "Partie en ligne.";
-                TextMeshProUGUI t = Txt(panel, head, 21, UiKit.Ink, false);
-                Local(t.rectTransform, 0, 38, 560, 40);
-                // Chez l'hôte : un ami ne répond plus ? Le robot joue pour lui, et il reprend la main dès qu'il rejoue.
-                int nh = Mathf.Min(_seats.HostNames.Count, 3);
-                if (nh > 0)
-                {
-                    TextMeshProUGUI lost = Txt(panel, "Un joueur ne répond plus ? Confie son siège au robot :", 19, UiKit.Ink, false);
-                    lost.fontStyle = FontStyles.Italic;
-                    Local(lost.rectTransform, 0, 92, 640, 34);
-                    for (int k = 0; k < nh; k++)
-                    {
-                        int kk = k;
-                        bool on = k < _seats.HostAuto.Count && _seats.HostAuto[k];
-                        string who = _seats.HostNames[k].ToUpperInvariant();
-                        Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 204, 58, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
-                        Center(hb, (k - (nh - 1) * 0.5f) * 214f, 146f);
-                    }
-                }
-                if (code.Length > 0)
-                {
-                    // au bout de la ligne du code (deux lignes de texte chez l'hôte : le code est sur la première)
-                    Button cp = null;
-                    cp = KitButton(panel, "onglet_creme", "COPIER", 0, 0, 104, 34, 13, UiKit.Ink, () =>
-                    {
-                        GUIUtility.systemCopyBuffer = code;
-                        TextMeshProUGUI ct = cp != null ? cp.GetComponentInChildren<TextMeshProUGUI>() : null;
-                        if (ct != null) ct.text = "COPIÉ";
-                    });
-                    Center(cp, 250f, 38f);
-                }
-            }
-            // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
-            bool leave = !_seats.LocalSeats && _seats.Leave != null;
-            float quitY = robots ? top + step * 4f : local ? top + step * 3f : _seats.HostNames.Count > 0 ? 256f : 160f;
-            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 464, 76, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
-            Center(q, leave ? 165f : 0f, quitY);
-            ConfirmTwice(q, "SÛR ? CLIQUE ENCORE", () => Application.Quit());
-            if (leave)
-            {
-                Action go = _seats.Leave;
-                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 76, 20, UiKit.Ink, () => { ClosePopup(); go(); });
-                Center(lp, -165f, quitY);
-                ConfirmTwice(lp, "SÛR ? CLIQUE ENCORE", () => { ClosePopup(); go(); });
             }
         }
 

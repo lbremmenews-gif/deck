@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ca15d5d84d258eca3ff78f683bb7bf42
+guid: 8b4e9c9271b7a4de967fe3e3a3b81b70
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: -958869953354504051
-    second: menu_carton_0
+    second: style_hibou_1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:

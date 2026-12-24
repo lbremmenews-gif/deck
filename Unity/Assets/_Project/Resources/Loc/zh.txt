@@ -6811,3 +6811,21 @@ Bulle 	泡泡
 # Phrases ajoutées
 Clic 	点击
 POUR LE DERNIER COMBAT	为了最后一战
+SIX VISAGES	六张面孔
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	他会换上被附身英雄的头，并得到三张由其天赋化成的牌。
+Tu peux encore jouer	你还能出牌
+Énergie : {0}. Cartes jouables : {1}.	能量：{0}。可出的牌：{1}。
+Quand toute la table a fini, les anges jouent.	全桌都结束后，轮到天使行动。
+ACCUEIL	主页
+Ta partie est gardée : tu la reprendras à l'accueil.	游戏已保存：可在主页继续。
+SÛR ? CLIQUE ENCORE	确定？再点一次
+SABOTAGE	破坏
+TROP DE PAS	步数太多
+La Taupe la remettra {0}.	鼹鼠会把它交{0}。
+COMMENT GAGNER	如何获胜
+Comment gagner	如何获胜
+MES POUVOIRS	我的能力
+DONNER	给出
+CHANGER	更换
+Clique la porte.	点击这扇门。
+Reste caché : tu y joueras Melchisédech.	继续隐藏：到时你将扮演麦基洗德。
