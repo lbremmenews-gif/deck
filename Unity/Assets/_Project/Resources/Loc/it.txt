@@ -4120,7 +4120,7 @@ Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se cliq
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Intesi, sto zitto. Se cambi idea: Esc, poi CONSIGLI DI SALEM.
 CONSEILS DE SALEM	CONSIGLI DI SALEM
 NON	NO
-TOUT REDIRE	RIPETERE TUTTO
+TOUT REDIRE	RIPETI TUTTO
 
 # CombatScreen.Hand.cs
  est enfermé	 è rinchiuso
@@ -5868,7 +5868,7 @@ VITESSE DES ANIMATIONS	VELOCITÀ DELLE ANIMAZIONI
 en combat	in combattimento
 NORMALE	NORMALE
 RAPIDE	RAPIDA
-TRÈS RAPIDE	MOLTO RAPIDA
+TRÈS RAPIDE	RAPIDISSIMA
 SECOUSSES	SCOSSE
 l'écran tremble aux gros coups	lo schermo trema ai colpi forti
 Au hasard	A caso
@@ -5885,6 +5885,11 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+1 à 0	1 a 0
+Clic droit	Clic destro
+Le bazar de Salem	Il bazar di Salem
+L'enquête et le tribunal	L'indagine e il tribunale
+PASSER	PASSA
 Garde le clic enfoncé pour courir.	Tieni premuto per correre.
 Lâche-le pour te cacher.	Lascia per nasconderti.
 Clic droit : crier « Stop ! ».	Clic destro: gridare «Stop!».

@@ -7091,6 +7091,10 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+1 à 0	1 to 0
+Clic droit	Right click
+Le bazar de Salem	Salem's bazaar
+L'enquête et le tribunal	The inquiry and the trial
 Garde le clic enfoncé pour courir.	Hold the click to run.
 Lâche-le pour te cacher.	Let go to hide.
 Clic droit : crier « Stop ! ».	Right-click: shout "Stop!".
