@@ -202,16 +202,19 @@
   const ASC = { x: [800, 960, 1120], y: [420, 580, 740], s: 120, labels: ['S', '0', '1', '2', '3', '4', '5', '6', '145'] };
   function ascenseur(c, r) {
     papier(c);
-    // la cabine : des panneaux de bois sombre, une main courante de laiton, le grillage du fond
-    box(c, r, -10, -10, 1930, 1090, '#3a241e', 0);
-    for (let i = 0; i < 6; i++) { const x0 = i * 330 - 30; box(c, r, x0 + 16, 60, x0 + 314, 860, '#5a3a2c', 4); box(c, r, x0 + 40, 90, x0 + 290, 830, null, 2); }
+    // la cabine : des panneaux de laque rouge à losange d'or, une main courante de laiton, un damier au sol (24 décembre : tout était brun et noir)
+    box(c, r, -10, -10, 1930, 1090, '#6e2a24', 0);
+    for (let i = 0; i < 6; i++) { const x0 = i * 330 - 30, mx = x0 + 165; box(c, r, x0 + 16, 60, x0 + 314, 860, '#b8432f', 5); box(c, r, x0 + 40, 90, x0 + 290, 830, null, 2.5); K.shape(c, r, [[mx, 250], [mx + 84, 460], [mx, 670], [mx - 84, 460]], '#a23626', 3); K.shape(c, r, [[mx, 400], [mx + 26, 460], [mx, 520], [mx - 26, 460]], LAITON, 3); }
+    box(c, r, -10, 860, 1930, 960, '#3f5f8f', 0);
+    for (let j = 0; j < 2; j++) for (let i = -10; i < 11; i++) { const Y = [960, 1008, 1090], q = (k, y) => 960 + k * lerp(130, 190, (y - 960) / 130); K.shape(c, r, [[q(i, Y[j]), Y[j]], [q(i + 1, Y[j]), Y[j]], [q(i + 1, Y[j + 1]), Y[j + 1]], [q(i, Y[j + 1]), Y[j + 1]]], (i + j) & 1 ? '#efe2c6' : '#2c2430', 2.5); }
+    K.line(c, r, [[-10, 960], [1930, 960]], 5, INK, 1);
     K.line(c, r, [[-10, 860], [1930, 860]], 14, INK, 1); K.line(c, r, [[-10, 858], [1930, 858]], 8, L.BRASS, 1);
     // en haut, l'aiguille des étages sur son demi-cercle
     c.save(); c.beginPath(); c.arc(960, 210, 200, Math.PI, 0); c.closePath(); c.fillStyle = L.BRASS; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.restore();
     ASC.labels.forEach((l, i) => { const a = Math.PI + (i + 0.5) / 9 * Math.PI; L.txt(c, l, 960 + Math.cos(a) * 160, 210 + Math.sin(a) * 160, l.length > 1 ? 20 : 26, { font: L.TITLE }); });
     // la plaque des boutons
     box(c, r, 670, 300, 1250, 860, 'rgba(20,12,18,0.5)', 0); box(c, r, 660, 290, 1240, 850, L.BRASS, 6); box(c, r, 690, 320, 1210, 820, '#e8c260', 3);
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const x = ASC.x[i], y = ASC.y[j]; K.blob(c, r, x, y, 66, 66, '#a8822a', 4); L.txt(c, ASC.labels[j * 3 + i], x + 92 - 92, y - 92 + 30, 18, { font: L.TITLE, color: INK }); }
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const x = ASC.x[i], y = ASC.y[j]; K.blob(c, r, x, y, 62, 62, '#a8822a', 4); L.txt(c, ASC.labels[j * 3 + i], x - 66, y - 50, 24, { font: L.TITLE, color: INK }); }
     L.txt(c, 'ON NE DESCEND PAS', 960, 836, 15, { font: L.TITLE, spacing: 3 });
     // le plafonnier, un œil de verre dépoli
     K.blob(c, r, 960, 30, 140, 40, '#efe2c6', 4); K.almond(c, r, 960, 30, 40, 18, RED, 0, 1);
@@ -303,6 +306,7 @@
   // ================================================================== 14 · LE ROOM-SERVICE (le couloir ; on porte un plateau de flûtes au Diable)
   function plateau(c, r) {
     L.corridor(c, 6800, 0, -140, 1920, 1080);
+    c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = 'rgba(255,205,120,0.85)'; c.fillRect(0, 0, 1920, 1080); c.restore(); // les murs prennent la lumière chaude des lampes
     // au bout, la porte 145 entrouverte, une lueur rouge
     L.glow(c, 960, 470, 180, 0.4, '220,60,40');
     P.lumiere(c, { ombre: '#1a1018', force: 0.5, feux: [{ x: 960, y: 60, r: 700, sy: 0.6, k: 0.8, c: '240,190,80', a: 0.18 }, { x: 960, y: 470, r: 260, k: 0.8, c: '220,60,40', a: 0.3 }] });
@@ -314,12 +318,15 @@
   // ================================================================== 15 · LE GRAND HUIT (dans le puits de l'ascenseur ; des mains d'anges pendent)
   const HUIT = { vx: 960, vy: 400, lanes: [560, 960, 1360] };
   function grandhuit(c, r) {
-    c.fillStyle = '#0d0a12'; c.fillRect(0, 0, 1920, 1080);
-    // le puits : quatre murs de brique qui filent vers le haut et le loin, des étages éclairés
-    for (let i = 0; i < 12; i++) { const t = Math.pow(i / 11, 1.6), hw = lerp(60, 1100, t), hh = lerp(40, 760, t); c.save(); c.strokeStyle = 'rgba(120,70,60,' + (0.25 + t * 0.5) + ')'; c.lineWidth = 2 + t * 10; c.strokeRect(960 - hw, 400 - hh, hw * 2, hh * 1.9); c.restore(); if (i % 3 === 1) L.glow(c, 960 - hw * 0.9, 400 - hh * 0.4, 80 + 200 * t, 0.2); }
+    // le puits en affiche (24 décembre : il était tout noir) : des étages en aplats, du prune au vermillon, une ampoule à chaque coin
+    c.fillStyle = '#3b2550'; c.fillRect(0, 0, 1920, 1080);
+    const ETAGES = ['#3b2550', '#54306a', '#7a3560', '#a63d48', '#c9502f', '#e0862f', '#f0bd4a'];
+    ETAGES.forEach((col, i) => { const t = Math.pow(1 - i / 6.6, 1.5), hw = lerp(70, 1130, t), hh = lerp(48, 790, t); box(c, r, 960 - hw, 400 - hh, 960 + hw, 400 + hh * 1.05, col, i ? 5 : 0);
+      if (i) [[-1, -1], [1, -1], [-1, 1.05], [1, 1.05]].forEach(q => { const s = 5 + 13 * t; K.blob(c, r, 960 + q[0] * hw * 0.93, 400 + q[1] * hh * 0.9, s, s, '#ffe9a0', 3); }); });
+    for (let i = 0; i < 12; i++) { const t = Math.pow(i / 11, 1.6), hw = lerp(60, 1100, t), hh = lerp(40, 760, t); c.save(); c.strokeStyle = 'rgba(21,19,26,0.16)'; c.lineWidth = 1.5 + t * 3; c.strokeRect(960 - hw, 400 - hh, hw * 2, hh * 2.05); c.restore(); }
     // les rails, la traverse, en fuite
-    for (let i = 0; i < 16; i++) { const t = Math.pow(i / 15, 2), y = lerp(410, 1080, t), hw = lerp(16, 820, t); K.line(c, r, [[960 - hw, y], [960 + hw, y]], 2 + t * 18, '#3a2618', 1); }
-    [-1, 1].forEach(sd => { K.line(c, r, [[960 + sd * 12, 404], [960 + sd * 800, 1080]], 14, INK, 1); K.line(c, r, [[960 + sd * 12, 404], [960 + sd * 800, 1080]], 7, '#8a8290', 1); });
+    for (let i = 0; i < 16; i++) { const t = Math.pow(i / 15, 2), y = lerp(410, 1080, t), hw = lerp(16, 820, t); K.line(c, r, [[960 - hw, y], [960 + hw, y]], 2 + t * 18, '#2a1c26', 1); }
+    [-1, 1].forEach(sd => { K.line(c, r, [[960 + sd * 12, 404], [960 + sd * 800, 1080]], 14, INK, 1); K.line(c, r, [[960 + sd * 12, 404], [960 + sd * 800, 1080]], 7, '#cfc6d2', 1); });
     K.almond(c, r, 960, 380, 26, 15, RED, 0, 1); L.glow(c, 960, 380, 160, 0.5, '220,60,40');
     P.lumiere(c, { ombre: '#0b0710', force: 0.7, feux: [{ x: 960, y: 390, r: 400, k: 0.9, c: '200,40,40', a: 0.4 }, { x: 960, y: 1080, r: 900, sy: 0.4, k: 0.5 }] });
     P.vignette(c, 0.7, 960, 480, 480, 1150, '0,0,0');
