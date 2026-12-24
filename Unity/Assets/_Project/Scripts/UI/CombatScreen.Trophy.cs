@@ -77,7 +77,7 @@ namespace Deck.UI
             string who = loser == me ? "toi" : ClueName(f, loser, me);
             string line = loser == me
                 ? "Gagné sur toi, au combat de la Révélation. Chacun de tes vainqueurs en garde un bout. Toi, rien."
-                : "Gagné sur " + who + ", au combat de la Révélation. Chacun des vainqueurs en garde un bout.";
+                : "Gagné sur " + MidName(who) + ", au combat de la Révélation. Chacun des vainqueurs en garde un bout.";
             DebugTrophies++; DebugTrophyName = name; DebugTrophyText = text; DebugTrophyLine = line; DebugTrophyWinners = winners.Count;
 
             RectTransform layer = UiKit.Rect("Trophée", _topStage);

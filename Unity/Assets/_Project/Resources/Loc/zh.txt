@@ -5503,7 +5503,7 @@ la malédiction {0} rejoint ton deck	诅咒{0}加入你的牌组
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	我是塞勒姆，卡罗尔旅馆的猫。想试试就点单人游戏：其他座位由机器人代打。
-Choisis un bagage : un bonus gardé toute la partie.	选一件行李：整局保留的加成。
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	选一件行李：三张牌加入牌组，或一件遗物。
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	嘘。你就是附身者。让全桌输掉，又别暴露自己。你的能力：右上角的暗色标签页。
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	陷阱之眼在地图底部：点它，再点一个相邻的谜团。全桌什么都看不见。每层可以用一次。
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	最后一层。到了门前，你将扮演麦基洗德，手中握有他剩下的眼睛。
@@ -6287,7 +6287,7 @@ le narrateur, écrit en haut de l'écran	旁白，写在屏幕上方
 la vitesse des gestes en combat	战斗动作的速度
 ANIMATIONS	动画
 1 à 0 : une carte  ·  E : fin du tour	1到0：出牌  ·  E：结束回合
-Bêta 13 · décembre	测试版13 · 12月
+Bêta 13 · 24 décembre	测试版13 · 12月24日
 Des parties plus courtes.	每局更短。
 Moins de combats, plus d'événements.	战斗更少，事件更多。
 En Ombre, le Hibou frappe bien plus fort.	在暗影中，猫头鹰的攻击强得多。
@@ -6297,8 +6297,8 @@ Le traître peut détourner la table.	叛徒可以让全桌改道。
 Il déplace la Porte une fois par étage.	他每层可移动一次门。
 L'étage 2 est encore plus petit.	第2层变得更小了。
 Le Péage est refait : un volontaire suffit.	过路费重做了：一个志愿者就够。
-« Comment jouer » se lit en images.	“玩法说明”改成了图画。
-Le Lexique de la Collection aussi.	收藏里的词汇表也是。
+Le jeu démarre bien moins fort.	游戏启动时的音量小多了。
+« Comment jouer » et le Lexique sont en images.	“玩法说明”和词汇表都改成了图画。
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	在暗影中，你的牌打得很重，但目标是随机天使。回到光明时，全桌得到保护。
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	明暗：暗影中，卡牌打得很重，但目标是随机天使。长夜：保留每回合成长的守夜牌。牧者：支援盟友，让天使忏悔。
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	十三副餐具。菜单上写着：“愿人人喂饱自己的邻人。”

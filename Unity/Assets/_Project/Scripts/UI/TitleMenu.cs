@@ -1025,6 +1025,10 @@ namespace Deck.UI
                 yield return Shot(Path.Combine(dir, k == 0 ? "unity_reglages.png" : "unity_reglages_" + (k + 1) + ".png"));
             }
             SettingsDesk.Page = 0;
+            Show(Page.Credits);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Debug.Log("[TITRE] crédits : à l'écran " + DebugCreditsShown + (DebugCreditsShown ? "" : " (ÉCHEC)"));
+            yield return Shot(Path.Combine(dir, "unity_credits.png"));
             Show(Page.Title);
             yield return new WaitForSecondsRealtime(0.4f);
             if (!SalemGuide.TestOff)
@@ -1170,6 +1174,7 @@ namespace Deck.UI
             }
             // Les héros à débloquer (demandes de Loïc du 9 décembre) : d'abord cachés (carte retournée, rien d'eux), puis ouverts.
             Profile.DebugSet();
+            Pick("rat"); // le dé a pu tomber sur le Poisson, encore à l'écran : la fiche ne se redessinerait pas
             Pick("poisson"); // refusé : on ne voit qu'une carte retournée
             yield return new WaitForSecondsRealtime(0.6f);
             Debug.Log("[TITRE] héros caché : montré " + _shownCls + ", caché " + DebugShownLocked + (_shownCls == "poisson" && DebugShownLocked ? "" : " (ÉCHEC)") + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
@@ -1275,6 +1280,7 @@ namespace Deck.UI
             _cam.targetTexture = rt;
             _cam.aspect = 16f / 9f;
             Canvas.ForceUpdateCanvases();
+            Fit(); Canvas.ForceUpdateCanvases(); // la toile à la taille de la capture, même si la fenêtre est plus petite (le Livre qui s'ouvre n'en remplissait qu'une partie)
             _cam.Render();
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);

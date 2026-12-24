@@ -42,7 +42,7 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
-            new Release("beta-13", "13", "Bêta 13 · décembre", "hibou",
+            new Release("beta-13", "13", "Bêta 13 · 24 décembre", "hibou",
                 "Des parties plus courtes.", "Moins de combats, plus d'événements.",
                 new Section("LES HÉROS", "picto_main",
                     "En Ombre, le Hibou frappe bien plus fort.",
@@ -57,8 +57,8 @@ namespace Deck.UI
                     "Des événements se jouent en mini-jeux.",
                     "À l'essai : la prison de Guantanamen.").Pic("scene_lieu_peage"),
                 new Section("CONFORT", "picto_etoile",
-                    "« Comment jouer » se lit en images.",
-                    "Le Lexique de la Collection aussi.",
+                    "Le jeu démarre bien moins fort.",
+                    "« Comment jouer » et le Lexique sont en images.",
                     "Le jeu se lit en sept langues.").Pic("cierge_noir")),
             new Release("beta-12", "12", "Bêta 12 · 24 décembre", "melchisedech",
                 "Melchisédech est bien plus fort.", "Plus de vie, plus d'énergie, plus de cartes.",

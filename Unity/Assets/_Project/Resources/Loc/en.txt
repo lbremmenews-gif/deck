@@ -6680,7 +6680,7 @@ la malédiction {0} rejoint ton deck	the curse {0} joins your deck
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	I'm Salem, the Carole Hotel's cat. To try it out, click PLAY SOLO: bots hold the other seats.
-Choisis un bagage : un bonus gardé toute la partie.	Choose a baggage: a bonus kept all game.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Choose a baggage: three cards for your deck, or a relic.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. You're the Possessed. Make the table lose without showing yourself. Your powers: the DARK TAB, top right.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	The Snaring Eye, at the bottom of the map: click it, then a neighboring mystery. The table sees nothing. You can do it once per floor.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Last floor. At the Door, you'll play Melchisédech, with the eyes he has left in hand.
@@ -7496,7 +7496,7 @@ le narrateur, écrit en haut de l'écran	the narrator, written at the top of the
 la vitesse des gestes en combat	how fast things move in combat
 ANIMATIONS	ANIMATIONS
 1 à 0 : une carte  ·  E : fin du tour	1 to 0: a card  ·  E: end turn
-Bêta 13 · décembre	Beta 13 · December
+Bêta 13 · 24 décembre	Beta 13 · December 24
 Des parties plus courtes.	Shorter games.
 Moins de combats, plus d'événements.	Fewer combats, more events.
 En Ombre, le Hibou frappe bien plus fort.	In Shadow, the Owl hits much harder.
@@ -7506,8 +7506,8 @@ Le traître peut détourner la table.	The traitor can divert the table.
 Il déplace la Porte une fois par étage.	They move the Door once per floor.
 L'étage 2 est encore plus petit.	Floor 2 is even smaller.
 Le Péage est refait : un volontaire suffit.	The Toll is redone: one volunteer is enough.
-« Comment jouer » se lit en images.	"How to play" is now told in pictures.
-Le Lexique de la Collection aussi.	So is the Collection's Glossary.
+Le jeu démarre bien moins fort.	The game starts much quieter.
+« Comment jouer » et le Lexique sont en images.	"How to play" and the Glossary are in pictures.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	In Shadow, your cards strike very hard, at a random angel. Back in Light, the whole table shields itself.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Chiaroscuro: in Shadow, its cards strike very hard, at a random angel. The Long Night: keeps its Vigil cards, which grow every turn. The Shepherd: supports its allies and makes the angels confess.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Thirteen places set. On the menu: "Let each feed his neighbor."
