@@ -138,17 +138,17 @@ namespace Deck.UI
                 : waiting.Count == 0 ? "Tout le monde a voté."
                 : (myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
             DebugElectHint = hint;
-            TextMeshProUGUI ht = Txt(_phase, hint, 18, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-            ht.fontStyle = FontStyles.Italic;
+            TextMeshProUGUI ht = Txt(_phase, hint, 21, voted ? CountGrey : UiKit.Ink, !voted, TextAlignmentOptions.MidlineLeft);
+            if (voted) ht.fontStyle = FontStyles.Italic;
             ht.textWrappingMode = TextWrappingModes.NoWrap;
-            ht.enableAutoSizing = true; ht.fontSizeMin = 13; ht.fontSizeMax = 18;
+            ht.enableAutoSizing = true; ht.fontSizeMin = 15; ht.fontSizeMax = 21;
             PlaceTL(ht.rectTransform, GridRx + 12f, ElectHintY - 14f, ElectBlankX - 110f - GridRx - 12f, 28f);
 
             bool blank = myVote == -1;
             Image slip = Img(_phase, blank ? "bulletin_pose" : "bulletin_attendu", "Bulletin blanc");
             Place(slip.rectTransform, ElectBlankX - 74f, ElectHintY, 32f, 23f);
             if (voted && !blank) slip.color = new Color(1f, 1f, 1f, 0.45f);
-            TextMeshProUGUI w = Txt(_phase, blank ? "<u>tu votes blanc</u>" : "<u>voter blanc</u>", 18, blank ? UiKit.Red : voted ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI w = Txt(_phase, blank ? "<u>tu votes blanc</u>" : "<u>voter blanc</u>", 20, blank ? UiKit.Red : voted ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
             w.fontStyle = FontStyles.Italic;
             w.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(w.rectTransform, ElectBlankX - 52f, ElectHintY - 14f, 150f, 28f);

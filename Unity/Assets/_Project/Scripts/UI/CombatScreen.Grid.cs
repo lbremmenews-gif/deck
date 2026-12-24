@@ -420,7 +420,7 @@ namespace Deck.UI
                     break;
                 case F.FlowPhase.Lantern:
                     title = "LA BOULE DE VOYANCE"; plain = "La boule de voyance";
-                    sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Annonce à la table ce que tu veux : la vérité, ou autre chose."
+                    sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Dis la vérité, ou autre chose."
                         : g.ballReady ? "Tu es le Chef. Toi seul liras le chiffre, puis tu annonces ce que tu veux."
                         : GridAuthorName(f, g.chief, me) + " lit la boule. Lui seul voit le chiffre : écoutez ce qu'il annonce.";
                     break;
@@ -673,19 +673,17 @@ namespace Deck.UI
             string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief;
             if (key != _ballRevealKey) { _ballRevealKey = key; _ballRevealAt = Now; DebugBallReveals++; Sfx.Play("vote_resultat", 0.7f, 1.25f); }
             GridBall(_phase, 1108f, 470f, 270f, false, g.lantern, false);
-            TextMeshProUGUI l1 = Txt(_phase, "La boule te le montre, à toi seul : la Porte est à " + g.lantern + " pas.", 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            l1.enableAutoSizing = true; l1.fontSizeMin = 15; l1.fontSizeMax = 21;
-            l1.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(l1.rectTransform, 1270f, 318f, 600f, 30f);
-            TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(l2.rectTransform, 1270f, 354f, 600f, 28f);
+            // le chiffre est écrit en grand dans la boule : la ligne qui le répétait est partie (24 décembre), les boutons ont pris sa place
+            TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            l2.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(l2.rectTransform, 1270f, 322f, 600f, 34f);
             // on ne peut pas être plus loin que d'un coin à l'autre : 12 pas sur une carte de 7 sur 7, 9 sur une de 6 sur 5
             int max = Mathf.Clamp(g.n + GridRows(g) - 2, 4, 16);
             for (int k = 1; k <= max; k++)
             {
                 int say = k;
                 int col = (k - 1) % 4, row = (k - 1) / 4;
-                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1339f + col * 150f, 420f + row * 58f, 140f, 50f, 24f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
+                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1339f + col * 150f, 396f + row * 64f, 140f, 56f, 28f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
                 DebugTarget("grid:say" + k, b.targetGraphic);
                 DebugBallSays++;
             }
@@ -694,11 +692,11 @@ namespace Deck.UI
             if (g.announceWaiting)
             {
                 int rows = (max + 3) / 4;
-                TextMeshProUGUI left = Txt(_phase, "", 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI left = Txt(_phase, "", 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 left.textWrappingMode = TextWrappingModes.NoWrap;
-                left.enableAutoSizing = true; left.fontSizeMin = 13; left.fontSizeMax = 19;
-                PlaceTL(left.rectTransform, 1270f, 420f + (rows - 1) * 58f + 34f, 600f, 26f);
-                BallCountdown(g, left, "Encore {0} s pour donner le nombre de pas, sinon " + TimeoutWho(f) + ".");
+                left.enableAutoSizing = true; left.fontSizeMin = 15; left.fontSizeMax = 21;
+                PlaceTL(left.rectTransform, 1270f, 396f + (rows - 1) * 64f + 36f, 600f, 28f);
+                BallCountdown(g, left, "Encore {0} s, sinon " + TimeoutWho(f) + ".");
             }
         }
 
@@ -1317,14 +1315,14 @@ namespace Deck.UI
             bool four = g.coups.Count > 3;
             bool eyes = f.eyesOn;
             string labText = pick == null && six
-                ? "TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine"
+                ? "TES POUVOIRS SUR LA CARTE"
                 : pick == null && eyes
                 ? "TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine"
                 : pick == null
                 ? (four ? "TES SABOTAGES  ·  choisis-en un, puis une case voisine  ·  la boule se trouble d'un clic" : "TES SABOTAGES  ·  une fois chacun  ·  choisis-en un, puis une case voisine")
                 : Caps(pick.name) + (eyes && pick.id == F.ArcanaGame.CoupDetour ? "  ·  où ira la table au prochain déplacement ?" : "  ·  clique une case cerclée de violet, ou sa direction");
-            TextMeshProUGUI lab = Txt(_phase, labText, 16, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
-            lab.enableAutoSizing = true; lab.fontSizeMin = 11; lab.fontSizeMax = 16;
+            TextMeshProUGUI lab = Txt(_phase, labText, 18, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
+            lab.enableAutoSizing = true; lab.fontSizeMin = 13; lab.fontSizeMax = 18;
             PlaceTL(lab.rectTransform, GridRx + 14f, top + 4f, w - 28f, 26f);
             DebugGridSixCoups = six;
             if (pick != null)
@@ -1365,7 +1363,7 @@ namespace Deck.UI
                 // Deux lignes par bouton, à la même taille pour les quatre : le nom, puis où il en est (capture du 9 décembre : « · fait »
                 // au bout du nom rapetissait un bouton sur deux, et un sabotage impossible ici ressemblait à un sabotage déjà fait).
                 string state = c.used ? (eyeC ? "déjà ouvert" : "fait") : ball && g.fog ? "déjà troublée" : ball ? (c.left > 1 ? "encore " + c.left + " fois" : "encore 1 fois")
-                    : aimed ? "vers " + GridDirThe[c.aim] + " au prochain départ" : doorC || detourC ? (ok ? "une fois par étage" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
+                    : aimed ? "vers " + GridDirThe[c.aim] + ", au départ" : doorC || detourC ? (ok ? "une fois par étage" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
                 string label = c.name + "\n<size=88%><i>" + state + "</i></size>";
                 Action act = !ok ? (Action)null : direct ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
                 Button b = KitButton(_phase, "bouton_sombre", label, bx, by, cw, bh, four ? 14f : 16f, UiKit.Cream, act);
@@ -1380,6 +1378,8 @@ namespace Deck.UI
                 {
                     bl.textWrappingMode = TextWrappingModes.Normal; bl.characterSpacing = 0f; bl.fontSize = four ? 13f : 15f;
                     bl.alignment = TextAlignmentOptions.MidlineLeft; bl.margin = new Vector4(58f, 0f, 14f, six ? 6f : 8f);
+                    // deux rangs de trois : la place d'écrire plus grand, un nom par ligne
+                    if (six) { bl.textWrappingMode = TextWrappingModes.NoWrap; bl.enableAutoSizing = true; bl.fontSizeMin = 13f; bl.fontSizeMax = 17f; bl.lineSpacing = -6f; }
                     DebugGridSeals++;
                 }
                 if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = ball && g.fog || aimed ? 0.8f : 0.5f; }

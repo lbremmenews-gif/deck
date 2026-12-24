@@ -367,7 +367,9 @@ namespace Deck.UI
             F.FlowView f = Flow;
             // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
             // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
-            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair))
+            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair
+                // le hall du Carole Hotel : les héros sont là, en grand, leur vie dessous ; la colonne la redisait par-dessus le mur (24 décembre)
+                || ((F.FlowPhase)f.phase == F.FlowPhase.Hotel && _hotelView == 0)))
             {
                 if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _otherRows.Clear(); _othersSig = "grille"; }
                 return;
