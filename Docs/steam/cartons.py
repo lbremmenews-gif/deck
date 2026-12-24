@@ -20,12 +20,13 @@ def carton(text, out, size=96):
 def final(l1, l2, out):
     im=fin.copy(); d=ImageDraw.Draw(im)
     f=ImageFont.truetype(F+'DejaVuSerif-Bold.ttf', 44); g=ImageFont.truetype(F+'DejaVuSerif.ttf', 36)
+    while d.textlength(l2, font=g) > 570: g=g.font_variant(size=g.size-1)  # rester dans le cadre
     d.rectangle([636,618,1284,752], fill=(239,228,200), outline=INK, width=5); d.rectangle([648,630,1272,740], outline=INK, width=2)
     for dx,dy,c in ((2,2,(239,228,200)),(0,0,INK)): d.text((960+dx,662+dy), l1, font=f, fill=c, anchor='mm')
     for dx,dy,c in ((2,2,(239,228,200)),(0,0,RED)): d.text((960+dx,710+dy), l2, font=g, fill=c, anchor='mm')
     im.save(out, quality=95)
 lang=sys.argv[1]; o='/home/user/trailer/'+lang+'_'
 T={'fr':["Quatre montent au Paradis.","L'un d'eux ment.","Construisez votre deck.","Démasquez le possédé.","Reposez-vous au Carole Hotel.","Affrontez Melchisédech."],
-   'en':["Four climb to Heaven.","One of them is lying.","Build your deck.","Unmask the possessed.","Rest at the Carole Hotel.","Face Melchisedec."]}[lang]
+   'en':["Four climb to Heaven.","One of them is lying.","Build your deck.","Unmask the Possessed.","Rest at the Carole Hotel.","Face Melchisédech."]}[lang]
 for i,t in enumerate(T): carton(t, o+'c%d.jpg'%(i+1))
 final(*({'fr':("Bientôt sur Steam","Ajoutez-le à votre liste de souhaits"),'en':("Coming soon to Steam","Add it to your wishlist")}[lang]), o+'fin.jpg')
