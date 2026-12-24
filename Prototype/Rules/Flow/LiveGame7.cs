@@ -33,7 +33,7 @@ namespace Deck.Rules.Flow
     public sealed class LiveMachin : LiveGame
     {
         public const int Lines = 6, Says = 2, Blame = 10;
-        public static float First = 17f, Talk = 15f, First3 = 14f, Talk3 = 11f, Needle = 1.7f, Show = 2.6f, Calm = 1.2f;
+        public static float First = 17f, Talk = 15f, First3 = 14f, Talk3 = 11f, Needle = 1.7f, Show = 2.6f, ShowHit = 3.6f, Calm = 1.2f;
 
         /// Deux par deux, ils se ressemblent : le bloc montre l'un à tout le monde, et l'autre à la copie.
         public static readonly string[] Things =
@@ -49,9 +49,9 @@ namespace Deck.Rules.Flow
             "ÇA VIT DANS UN POT", "ÇA FAIT DES FLEURS", "ÇA MANGE DES LIMACES", "ÇA SE MET EN BOULE", "ÇA PIQUE", "ÇA NE SE CARESSE PAS",
             "ÇA SERT QUAND IL PLEUT", "ÇA S'OUBLIE DANS LE TRAIN", "ÇA VOLE", "ÇA DORT LA TÊTE EN BAS", "C'EST NOIR", "ÇA S'OUVRE EN GRAND",
             "ÇA FAIT PEUR", "ÇA TRAVERSE LES MURS", "ÇA SE REPASSE", "ÇA VA SUR UN LIT", "C'EST BLANC", "ÇA FLOTTE AU VENT",
-            "ÇA SORT DU FOUR", "ÇA SE PARTAGE", "ÇA FAIT TIC-TAC", "ÇA DONNE L'HEURE", "C'EST ROND ET PLAT", "ON LE REGARDE QUAND ON A FAIM",
-            "ÇA VIT DANS L'EAU", "ÇA CRACHE DE L'ENCRE", "ÇA PEND AU PLAFOND", "ÇA S'ALLUME LE SOIR", "ÇA A PLEIN DE BRAS", "ÇA NE RENTRE PAS DANS UN TIROIR",
-            "ÇA VIENT DU CIEL", "ÇA ENLÈVE LES VACHES", "ÇA SE MET SUR LA TÊTE", "ÇA CACHE LES OREILLES", "IL Y A UN REBORD TOUT AUTOUR", "ÇA S'ENVOLE",
+            "ÇA SORT DU FOUR", "ÇA SE PARTAGE", "ÇA FAIT TIC-TAC", "ÇA DONNE L'HEURE", "C'EST ROND ET PLAT", "ÇA FAIT QUATRE QUARTS",
+            "ÇA VIT DANS L'EAU", "ÇA CRACHE DE L'ENCRE", "ÇA PEND AU PLAFOND", "ÇA S'ALLUME LE SOIR", "ÇA A PLEIN DE BRAS", "ÇA PREND DE LA PLACE",
+            "ÇA VIENT DU CIEL", "ÇA ENLÈVE LES VACHES", "ÇA SE MET SUR LA TÊTE", "ÇA CACHE LES OREILLES", "IL Y A UN REBORD", "ÇA S'ENVOLE",
             "ÇA JOUE DE LA MUSIQUE", "ÇA S'ÉTIRE", "ÇA CHAUFFE", "IL Y A DE L'EAU DEDANS", "C'EST PLEIN DE PLIS", "C'EST LOURD"
         };
         public const string Me = "C'EST MOI !";
@@ -69,7 +69,7 @@ namespace Deck.Rules.Flow
 
         /// À trois, le possédé pèse lourd : un bloc de plus, et moins de monde à écouter pour chacun.
         public int Rounds => N < 4 ? 4 : 3;
-        public override float Length => (N < 4 ? First3 + Talk3 * 3f : First + Talk * 2f) + Rounds * (Needle + Show) + 1f;
+        public override float Length => (N < 4 ? First3 + Talk3 * 3f : First + Talk * 2f) + Rounds * (Needle + ShowHit) + 1f;
         /// Pour les essais : le bloc en cours, sa phase, la copie, ce que voit la table, combien on en a trouvé.
         public int Round => _round;
         public int Phase => _phase;
@@ -125,7 +125,7 @@ namespace Deck.Rules.Flow
                 _phase = 2; _at = T; _marks += _hit ? '1' : '0'; if (!_hit) return;
                 _found++; foreach (int k in _said) if (k / 10 != _copy && !True(_facts[k % 10], _thing)) _doubt[k / 10] = 6f;   // les robots ont de la mémoire : celui-là a menti
             }
-            else if (_phase == 2 && T - _at >= Show) { if (_round + 1 >= Rounds) Finish(); else Open(); }
+            else if (_phase == 2 && T - _at >= (_hit ? ShowHit : Show)) { if (_round + 1 >= Rounds) Finish(); else Open(); }
         }
 
         /// N : les copies trouvées. M : les blocs où l'on a piqué quelqu'un d'autre, ou personne.
@@ -133,8 +133,10 @@ namespace Deck.Rules.Flow
 
         protected override void Fill(LiveV v, int seat)
         {
-            MachinV m = v.machin; m.round = Math.Max(0, _round); m.rounds = Rounds; m.need = Need; m.found = _found; m.marks = _marks; if (_round < 0) return;
-            float all = _phase == 0 ? TalkTime : _phase == 1 ? _target < 0 ? 0.3f : Needle : Show; m.phase = _phase; m.u = Clamp((T - _at) / all, 0f, 1f);
+            MachinV m = v.machin; m.round = Math.Max(0, _round); m.rounds = Rounds; m.need = Need; m.found = _found; m.marks = _marks;
+            v.left = _round < 0 ? (N < 4 ? First3 : First) : _phase == 0 ? Math.Max(0f, TalkTime - (T - _at)) : 0f;   // la pendule compte jusqu'à l'aiguille, pas jusqu'à la fin
+            if (_round < 0) return;
+            float all = _phase == 0 ? TalkTime : _phase == 1 ? _target < 0 ? 0.3f : Needle : _hit ? ShowHit : Show; m.phase = _phase; m.u = Clamp((T - _at) / all, 0f, 1f);
             bool told = seat == Possessed || (_phase == 2 && _hit);   // le possédé sait tout ; les autres, seulement quand la copie est trouvée
             m.mine = Sees(seat); if (told) { m.other = m.mine ^ 1; m.copy = _copy; }
             m.facts.AddRange(_facts); m.said.AddRange(_said); m.votes.AddRange(_votes); m.target = _target; m.tie = _tie; m.hit = _phase == 2 && _hit;

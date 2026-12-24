@@ -6,6 +6,7 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
   mini_champ : Aux Frontières du Champ. Un arpège de cinq notes et son écho, qui se décalent sans cesse de la mesure, une nappe, des grillons, une scie
                musicale qui siffle au loin, et une cloche de vache.
   mini_etables : la Porte des Étables. Une marche de désert : des tambours, un cor grave, une corde pincée, et des sabots de cheval en guise de caisse claire.
+  mini_machin : le Machin. Le cœur d'une station polaire, à sept temps ; du vent, des verres frottés, et la boîte à musique d'une guirlande, avec une dent cassée.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -152,7 +153,41 @@ def etables():
     return salle(p.boucle(), 2.0, 0.5, 120, 6500, 740, 0.34)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables}
+def machin():
+    b = 60 / 92; bars = 14; T = bars * 7 * b; p = Piste(T); rng = np.random.default_rng(1938)
+    def pouls(f, d=0.95):   # le cœur de la station : une corde grave de synthétiseur, bouchée, qui retombe un peu
+        tt = t(d); ph = 2 * np.pi * np.cumsum(f * (1 + 0.05 * np.exp(-tt / 0.05))) / SR; x = sum(np.sin(k * ph) * k ** -0.8 * np.exp(-tt * (1.2 + 0.9 * k)) for k in range(1, 9)); return env(np.tanh(1.2 * x), 0.012, 0.2)
+    def glace(notes, d):   # des verres frottés du bout du doigt : la note met longtemps à venir
+        tt = t(d); x = sum(np.sin(2 * np.pi * f * (1 + e) * tt + 1.9 * i) * (0.75 + 0.25 * np.sin(2 * np.pi * (0.37 + 0.06 * i) * tt + i)) + 0.16 * np.sin(2 * np.pi * f * 2.76 * tt) for i, f in enumerate(notes) for e in (-0.0016, 0.0019)); return env(x, 1.6, 2.2)
+    def boite(f, d=1.5): return env(ton(f, d, 0.42) + 0.3 * ton(f * 4.07, d, 0.12) + 0.12 * ton(f * 9.3, d, 0.03) + 0.2 * np.pad(filtre(bruit(0.02, int(f)), 2500, 9000) * decay(0.02, 0.004), (0, int(d * SR) - int(0.02 * SR))), 0.001, 0.2)
+    def cordes(notes, d):   # quelques archets tout près du chevalet, qui tremblent de froid
+        tt = t(d); x = sum(np.sin(2 * np.pi * f * k * (1 + e) * tt + i + 1.3 * k) / k ** 0.9 for i, f in enumerate(notes) for e in (-0.004, 0.0035) for k in range(1, 9)); return env(filtre(x, 300, 5200) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 7.3 * tt))) * np.linspace(0.15, 1, len(tt)), 0.5, 0.12)
+    # sept temps : boum, boum-ba, et un trou où l'on écoute dehors
+    graves = ['D2', 'D2', 'D2', 'D#2', 'D2', 'D2', 'C2', 'C#2', 'D2', 'D2', 'A#1', 'A1', 'D2', 'D2']
+    accords = [('A3', 'D4', 'E4'), ('A3', 'C4', 'G4'), ('G3', 'C4', 'F#4'), ('A3', 'D4', 'G#4'), ('F3', 'A#3', 'E4'), ('G3', 'C#4', 'E4')]
+    for m in range(bars):
+        z = m * 7 * b; f = N[graves[m]]
+        for c, q, g in ((0, 1, 1.0), (1, 1, 0.72), (1.5, 2 ** (1 / 12) if m % 4 == 3 else 1, 0.6), (4, 1, 0.8)): p.pose(z + c * b, pouls(f * q), 0.62 * g)
+        p.pose(z, env(ton(f / 2, 7 * b + 0.3, None, (1, 0.5, 0.2)), 0.8, 0.8), 0.16)
+        if m % 2 == 0 and 2 <= m < 14: p.pose(z, glace([N[n] * 2 for n in accords[(m // 2 - 1) % 6]], 14 * b + 1.6), 0.05, -0.3 if m % 4 else 0.3)
+        # la glace qui travaille, dehors
+        if m % 3 == 1: q = rng.uniform(2, 3.4); p.pose(z + q * b, env(filtre(glisse(1500, 260, 0.5, (1, 0.6, 0.4)) * decay(0.5, 0.06) + bruit(0.5, 60 + m) * decay(0.5, 0.012), 220, 5200), 0.001, 0.2), 0.2, rng.uniform(-0.8, 0.8))
+    # la boîte à musique de la guirlande : une ritournelle de fête, trop lente, avec une dent cassée
+    ritournelle = [(0, 'D5'), (1, 'F5'), (1.5, 'E5'), (2, 'D5'), (3, 'A5'), (4, 'G5'), (5, 'E5'), (7, 'F5'), (8, 'A5'), (8.5, 'G5'), (9, 'F5'), (10, 'D6'), (11, None), (12, 'C#6'), (14, 'D5'), (15, 'F5'), (15.5, 'E5'), (16, 'D5'), (17, 'A5'), (18, 'G5'), (19, 'G#5'), (21, 'F5'), (22, 'E5'), (23, 'C#5'), (24, 'D5')]
+    for t0, trans, g in ((28, 1, 0.25), (63, 0.5, 0.19)):
+        for i, (c, n) in enumerate(ritournelle):
+            if n is None: p.pose((t0 + c) * b, env(filtre(bruit(0.03, 77), 900, 5000) * decay(0.03, 0.006)), 0.25, 0.45); continue
+            if t0 == 63 and c > 19: break
+            p.pose((t0 + c) * b + 0.012 * i % 0.05, boite(N[n] * trans * (1 + 0.004 * np.sin(i * 1.7))), g, 0.45); p.pose((t0 + c + 0.75) * b, boite(N[n] * trans, 0.9), g * 0.25, -0.5)
+    p.pose(84 * b, cordes([N['D4'], N['D#4'], N['A4']], 14 * b), 0.028, 0.2); p.pose(49 * b, cordes([N['C4'], N['C#4'], N['G4']], 7 * b), 0.024, -0.3)
+    # le vent : deux souffles qui tournent, un nombre entier de fois
+    n = p.n; tt = np.arange(n) / SR; o = p.boucle()
+    for lo, hi, g, k, pan in ((140, 620, 0.16, 5, -0.5), (650, 1250, 0.075, 7, 0.55), (2200, 5200, 0.03, 11, 0.0)):
+        x = filtre(np.random.default_rng(int(lo)).standard_normal(n), lo, hi); x = x / np.sqrt(np.mean(x ** 2)) * (0.45 + 0.55 * np.sin(2 * np.pi * k * tt / T + lo) ** 2) * (0.8 + 0.2 * np.sin(2 * np.pi * (3 * k + 1) * tt / T)); a = (pan + 1) * np.pi / 4; o[:, 0] += x * g * np.cos(a); o[:, 1] += x * g * np.sin(a)
+    return salle(o, 2.4, 0.7, 150, 6000, 760, 0.34)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin}
 
 
 def ecrire(chemin, x, rms_db=-21.0):
