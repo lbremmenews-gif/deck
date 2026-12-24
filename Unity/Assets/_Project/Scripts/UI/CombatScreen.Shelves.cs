@@ -15,7 +15,7 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         // une rangée, depuis son haut : le mur (ShNicheH de haut), le dessus de la planche (ShFoot, où posent les objets), l'étiquette dessous
-        private const float ShTop = 14f, ShStep = 342f, ShNicheH = 186f, ShPlankY = 170f, ShFoot = 182f, ShIcon = 170f, ShTagY = 198f;
+        private const float ShTop = 14f, ShStep = 376f, ShNicheH = 186f, ShPlankY = 170f, ShFoot = 182f, ShIcon = 170f, ShTagY = 198f, ShTagH = 154f;
         private static readonly Color ShelfRelics = UiKit.Hex(0xdba380), ShelfFioles = UiKit.Hex(0xa9c2a0), ShelfTrophies = UiKit.Hex(0x3a60ad);
 
         private float DrawItems(RectTransform c, List<(string id, string name, string text, bool relic)> items)
@@ -42,16 +42,16 @@ namespace Deck.UI
 
                 // l'étiquette : elle se balance d'un rien quand on passe la souris, et l'objet se soulève
                 RectTransform tag = UiKit.Rect("Étiquette " + it.name, c);
-                PlaceTL(tag, cx - 212f, y + ShTagY, 424f, 126f);
+                PlaceTL(tag, cx - 212f, y + ShTagY, 424f, ShTagH);
                 Image paper = Img(tag, "etagere_etiquette", "Papier"); paper.raycastTarget = false; UiKit.Stretch(paper.rectTransform);
                 if (paper.sprite == null) paper.color = UiKit.Cream;
-                TextMeshProUGUI n = Txt(tag, it.name, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
-                n.textWrappingMode = TextWrappingModes.NoWrap; n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 22;
-                Local(n.rectTransform, 0f, 38f - 63f, 340f, 32f);
-                TextMeshProUGUI t = Txt(tag, it.text, 17, shut ? UiKit.Muted : UiKit.Ink, false, TextAlignmentOptions.Center);
+                TextMeshProUGUI n = Txt(tag, it.name, 25, UiKit.Ink, true, TextAlignmentOptions.Center);
+                n.textWrappingMode = TextWrappingModes.NoWrap; n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 25;
+                Local(n.rectTransform, 0f, 40f - ShTagH * 0.5f, 350f, 36f);
+                TextMeshProUGUI t = Txt(tag, it.text, 21, shut ? UiKit.Muted : UiKit.Ink, false, TextAlignmentOptions.Center);
                 if (shut) t.fontStyle = FontStyles.Italic;
-                t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 17;
-                Local(t.rectTransform, 0f, 82f - 63f, 384f, 62f);
+                t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 21;
+                Local(t.rectTransform, 0f, 97f - ShTagH * 0.5f, 384f, 84f);
 
                 Image zone = Img(c, "__aucun", "Survol " + it.name); zone.sprite = null; zone.color = new Color(1f, 1f, 1f, 0.004f); zone.canvasRenderer.cullTransparentMesh = false;
                 PlaceTL(zone.rectTransform, cx - 110f, y + 4f, 220f, ShFoot - 4f); zone.raycastTarget = true;
