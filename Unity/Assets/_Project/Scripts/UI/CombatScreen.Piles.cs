@@ -96,7 +96,7 @@ namespace Deck.UI
             {
                 Deck.Rules.Flow.CardV c = stacks[i][0];
                 float cx = x0 + (i % cols) * (w + gapX), cy = y0 + (i / cols) * (h + gapY);
-                StackPapers(cx, cy, w, h, stacks[i].Count);
+                StackPapers(_popup, cx, cy, w, h, stacks[i].Count);
                 RectTransform face = BuildFace(_popup, "Carte " + c.name, c.classId, FlowType(c.kind), c.glyph, c.name, c.text, c.cost, out _, out _, out _, c.id, c);
                 Place(face, cx, cy, FaceW, FaceH);
                 face.localScale = new Vector3(s, s, 1f);
@@ -117,14 +117,14 @@ namespace Deck.UI
             => cards.GroupBy(c => (c.id, c.name, c.up, c.mention, c.text, c.cost, c.ephemeral)).Select(g => g.ToList()).ToList();
 
         /// <summary>Les bords des autres cartes du paquet, qui dépassent à droite et en bas (deux au plus).</summary>
-        private void StackPapers(float cx, float cy, float w, float h, int n)
+        private void StackPapers(Transform parent, float cx, float cy, float w, float h, int n)
         {
             for (int k = Mathf.Min(n - 1, 2); k >= 1; k--)
             {
                 float off = 6f * k;
-                Image edge = Img(_popup, "__aucun", "Carte dessous"); edge.sprite = null; edge.color = UiKit.Ink; edge.raycastTarget = false;
+                Image edge = Img(parent, "__aucun", "Carte dessous"); edge.sprite = null; edge.color = UiKit.Ink; edge.raycastTarget = false;
                 Place(edge.rectTransform, cx + off, cy + off, w - 6f, h - 6f);
-                Image page = Img(_popup, "__aucun", "Papier dessous"); page.sprite = null; page.color = UiKit.Hex(0xe2d3ac); page.raycastTarget = false;
+                Image page = Img(parent, "__aucun", "Papier dessous"); page.sprite = null; page.color = UiKit.Hex(0xe2d3ac); page.raycastTarget = false;
                 Place(page.rectTransform, cx + off, cy + off, w - 12f, h - 12f);
             }
         }

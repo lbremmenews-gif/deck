@@ -234,21 +234,13 @@ namespace Deck.UI
             if (!restes && DefaiteFilm(f, o)) return; // Melchisédech l'emporte : le film de la défaite d'abord, de la même façon
             if (!_overIntroDone)
             {
-                EndIntro(head, restes ? UiKit.Cream : UiKit.Hex(0xe8573f), o.text, () => { _overIntroDone = true; Redraw(); });
+                EndIntro(head, restes ? UiKit.Cream : UiKit.Hex(0xe8573f), o.text, () => { _overIntroDone = true; Redraw(); if (restes) Confetti(); });
                 return;
             }
             if (DrawUnlock(o)) return; // « Nouveau héros » : entre le bandeau de fin et la feuille (CombatScreen.Unlock.cs)
             if (DrawPageWon(o)) return; // « Une page du Livre s'ouvre » : après le nouveau héros, avant la feuille (CombatScreen.Pages.cs)
             PaperBack(_phase);
-            TextMeshProUGUI w = Txt(_phase, head, 26, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 7);
-            Place(w.rectTransform, 960, 120, 1200, 36);
-            TextMeshProUGUI t = Txt(_phase, Caps(o.title), 60, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
-            Place(t.rectTransform, 960, 178, 1500, 80);
-            t.enableAutoSizing = true; t.fontSizeMin = 32; t.fontSizeMax = 60;
-            Gothic(t, o.title);
-            TextMeshProUGUI body = Txt(_phase, o.text, 24, UiKit.Ink, false, TextAlignmentOptions.Center);
-            Place(body.rectTransform, 960, 244, 1500, 40);
-            body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 24;
+            EndPoster(o, head, restes); // qui l'emporte, le titre, la phrase (CombatScreen.EndPoster.cs)
 
             F.AwardV pretre = o.awards.FirstOrDefault(a => a.key == "pretre");
             if (o.possessedPlayer >= 0)
@@ -318,7 +310,7 @@ namespace Deck.UI
                 bx.enableAutoSizing = true; bx.fontSizeMin = 13; bx.fontSizeMax = 21;
             }
 
-            TextMeshProUGUI stats = Txt(_phase, "Chapitres franchis : " + o.chaptersCleared + "    ·    Délivrances : " + o.exorcisms + "    ·    Erreurs du tribunal : " + o.wrongVerdicts,
+            TextMeshProUGUI stats = Txt(_phase, "Étages franchis : " + o.chaptersCleared + "    ·    Délivrances : " + o.exorcisms + "    ·    Erreurs du tribunal : " + o.wrongVerdicts,
                 19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
             PlaceTL(stats.rectTransform, 432, 998, 900, 32);
             _bottomNotes.Add(stats);

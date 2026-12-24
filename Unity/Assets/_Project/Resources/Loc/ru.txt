@@ -6202,6 +6202,9 @@ L'étage 2 est encore plus petit.	Этаж 2 стал ещё меньше.
 Le Péage est refait : un volontaire suffit.	Пошлина переделана: хватит одного добровольца.
 « Comment jouer » se lit en images.	«Как играть» теперь в картинках.
 Le Lexique de la Collection aussi.	Словарь в Коллекции тоже.
+Le jeu se lit en sept langues.	Игра доступна на семи языках.
+Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
+À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанаминь.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	В Тени твои карты бьют очень сильно, но по случайному ангелу. По возвращении в Свет защищается весь стол.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Светотень: в Тени её карты бьют очень сильно, но по случайному ангелу. Долгая ночь: хранит карты с Бдением, растущие каждый ход. Пастырь: поддерживает союзников и вытягивает Признания из ангелов.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Стол на тринадцать. В меню: «Да накормит каждый ближнего своего».

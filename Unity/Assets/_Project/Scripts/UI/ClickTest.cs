@@ -635,25 +635,19 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugHotelView == 2, "clic sur la taupe : l'amélioration s'ouvre");
                     {
-                        int nUp = View(me).flow.deck.Count(d => d.upgradable);
-                        bool sm = nUp > 12; float cw0 = sm ? 140f : 160f, sx0 = sm ? 158f : 166f, top0 = sm ? 200f : 214f;
                         for (int k = 0; k < upIds.Count; k++)
                         {
-                            var ups = View(me).flow.deck.Where(d => d.upgradable).Take(18).ToList();
-                            int pos = ups.FindIndex(d => d.id == upIds[k] && !d.up);
-                            var cv = pos >= 0 ? ups[pos] : null;
-                            float sy0 = sm ? 246f : 290f;
-                            if (pos >= 0) yield return Click(new Vector2(250f + cw0 * 0.5f + (pos % 6) * sx0, top0 + cw0 * 0.78f + (pos / 6) * sy0));
+                            var cv = View(me).flow.deck.FirstOrDefault(d => d.upgradable && d.id == upIds[k] && !d.up);
+                            if (cv != null) yield return Click(Screen.DebugTargetStage("choix:carte" + cv.index));
                             yield return new WaitForSecondsRealtime(0.4f);
                             Check(cv != null && Screen.DebugUpGain.Length > 0 && Screen.DebugUpGain == cv.upGain, "à l'hôtel, « " + (cv?.name ?? "?") + " » dit ce que l'amélioration apporte : « " + Screen.DebugUpGain + " »");
                             yield return Shot("../interface-v2/unity_amelioration_gain_" + upIds[k] + ".png");
                         }
                     }
                     int upBefore = View(me).flow.deck.Count(d => d.up);
-                    int n = View(me).flow.deck.Count(d => d.upgradable);
-                    bool small = n > 12;
-                    float cw = small ? 140f : 160f, top = small ? 200f : 214f;
-                    yield return Click(new Vector2(250f + cw * 0.5f, top + cw * 0.78f));
+                    var hidden = View(me).flow.deck.Where(d => d.upgradable && Screen.DebugTargetStage("choix:carte" + d.index).x < -900f).ToList();
+                    Check(hidden.Count == 0, "à l'hôtel, toutes les cartes améliorables se choisissent, même dans un grand deck (" + hidden.Count + " absentes, " + Screen.DebugStacks + " paquets)");
+                    yield return Click(Screen.DebugTargetStage("choix:carte" + View(me).flow.deck.First(d => d.upgradable).index));
                     yield return new WaitForSecondsRealtime(0.4f);
                     yield return Shot("../interface-v2/unity_clic_amelioration.png");
                     yield return Click(new Vector2(1550f, 738f));
