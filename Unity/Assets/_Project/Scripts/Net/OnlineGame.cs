@@ -930,6 +930,17 @@ namespace Deck.Net
         /// <summary>Capture de la table (rendu de la caméra du jeu, rien d'autre).</summary>
 
         /// <summary>
+        /// Essais : les touches simulées passent même si la fenêtre n'a pas le focus. Le réglage seul ne suffit pas quand le focus est déjà
+        /// perdu : le clavier et la souris ont été éteints à ce moment-là, et y restent (revue 46 : « Échap vus 0 » en plein combat).
+        /// </summary>
+        private static void KeysWithoutFocus()
+        {
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            foreach (UnityEngine.InputSystem.InputDevice d in new UnityEngine.InputSystem.InputDevice[] { UnityEngine.InputSystem.Keyboard.current, UnityEngine.InputSystem.Mouse.current })
+                if (d != null && !d.enabled) { Debug.Log("[AUTOTEST] " + d.name + " était éteint : rallumé"); UnityEngine.InputSystem.InputSystem.EnableDevice(d); }
+        }
+
+        /// <summary>
         /// Essai (-deck-hostauto dossier, chez l'hôte) : au deuxième combat, Échap, puis un vrai clic sur le bouton du premier ami
         /// (« NOM ») : le robot joue pour lui. On note quand il reprend la main de lui-même en rejouant.
         /// </summary>
@@ -950,7 +961,7 @@ namespace Deck.Net
             yield return new WaitForSecondsRealtime(2f);
             // revue 46 : la fenêtre de l'hôte n'a pas le focus (l'invité est passé devant) et la touche simulée était jetée ; jusqu'à trois
             // appuis, parce que le premier peut fermer une fenêtre ou annuler une visée
-            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            KeysWithoutFocus();
             var kb = UnityEngine.InputSystem.Keyboard.current;
             var other = _table.HostOthers()[0];
             string who = other.name.ToUpperInvariant();
@@ -1036,7 +1047,7 @@ namespace Deck.Net
             _autoQuitAt = Time.time + 30f; // le robot s'arrête ; si le menu ne ferme pas le jeu, l'essai sort quand même (code 0, mais sans la ligne « quitte »)
             // revue22 : « Échap vus 0 » : la fenêtre de l'hôte n'a plus le focus une fois les invités lancés, et le système d'entrée
             // jetait les touches simulées ; comme le test au clic (ClickTest, NetClickGuest), on garde les entrées sans focus
-            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            KeysWithoutFocus();
             var kb = UnityEngine.InputSystem.Keyboard.current;
             UnityEngine.UI.Button quit = null;
             // revue20 : un seul Échap n'a pas ouvert le menu (il peut d'abord fermer une fenêtre ou annuler une visée du robot) :
