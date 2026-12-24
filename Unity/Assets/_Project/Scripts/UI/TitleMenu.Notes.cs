@@ -42,6 +42,21 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
+            new Release("beta-13", "13", "Bêta 13 · décembre", "hibou",
+                "Des parties plus courtes.", "Moins de combats, plus d'événements.",
+                new Section("LES HÉROS", "picto_main",
+                    "En Ombre, le Hibou frappe bien plus fort.",
+                    "Il frappe au hasard : l'ange visé est marqué.",
+                    "Ses cartes changent d'image en Ombre.").Pic("eclipse"),
+                new Section("LE POSSÉDÉ", "picto_oeil",
+                    "Le traître peut détourner la table.",
+                    "Il déplace la Porte une fois par étage.").Pic("oeil_piege"),
+                new Section("LE VOYAGE", "picto_boule",
+                    "L'étage 2 est encore plus petit.",
+                    "Le Péage est refait : un volontaire suffit.").Pic("scene_lieu_peage"),
+                new Section("CONFORT", "picto_etoile",
+                    "« Comment jouer » se lit en images.",
+                    "Le Lexique de la Collection aussi.").Pic("cierge_noir")),
             new Release("beta-12", "12", "Bêta 12 · 24 décembre", "melchisedech",
                 "Melchisédech est bien plus fort.", "Plus de vie, plus d'énergie, plus de cartes.",
                 new Section("COMBAT", "picto_epee",
