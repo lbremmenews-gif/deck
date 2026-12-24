@@ -31,7 +31,7 @@ namespace Deck.UI
             Texture2D plain = FlipNamed(buyer.classId), hat = BicorneVariant(plain);
             RectTransform hero = BigCard(_phase, hat != null ? hat : plain, cols, rows, 12, 12f, CeHeroX, CeCardY, CeHeroW, CeHeroH, 2f);
             hero.name = "Chef à vie";
-            TileDrop.Add(hero, 0.15f, true);
+            if (StageFirst(g)) TileDrop.Add(hero, 0.15f, true);
 
             NewsSheet(f, g, Caps(ClueName(f, buyer.player, _v != null ? _v.playerId : -1)), UiKit.Hex(0x2f548f)); // CombatScreen.NewsStage.cs
             return true;

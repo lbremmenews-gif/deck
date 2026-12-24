@@ -490,10 +490,7 @@ namespace Deck.UI
             }
             // l'élection : les cartes des héros portent les noms et qui a voté, la rangée des joueurs se retire (elle redisait la même chose)
             bool electCards = phase == F.FlowPhase.Election && GridElectStage;
-            // l'avis « Le Chef de l'étage » (13 décembre au soir) prend toute la page de droite : quatre lignes à lire avant la première élection
-            bool chiefInfo = phase == F.FlowPhase.MapInfo && GridChiefInfo(g);
-            chiefInfo |= phase == F.FlowPhase.MapInfo && GridMoleInfo(g);   // l'avis de la Taupe, au tout début : la page entière aussi
-            if (electCards || chiefInfo) GridCrownTrack(g); else GridSeats(f, g, me);
+            if (electCards) GridCrownTrack(g); else GridSeats(f, g, me);
             switch (phase)
             {
                 case F.FlowPhase.GrandMap: GridMoveZone(f, g, me); break;
@@ -502,7 +499,7 @@ namespace Deck.UI
                 case F.FlowPhase.Place: GridPlaceZone(f, g, me); break;
                 default: GridInfoZone(f, g, me); break;
             }
-            if (!chiefInfo) GridSaid(f, g, me);   // les avis du début : rien n'a encore été dit
+            GridSaid(f, g, me);
             // l'anneau du Diable après les annonces : leurs lignes cliquables couvrent toute la largeur et prenaient le clic du bouton ALLUMER (PC, 19 décembre)
             if (phase == F.FlowPhase.GrandMap) GridRing(f, g, me);
             GridBottom(f, g, me);
@@ -997,109 +994,11 @@ namespace Deck.UI
         /// <summary>La case du Christ cosmique où sa flûte a déjà joué (une fois par arrivée, pas à chaque redessin).</summary>
         private string _christTune = "";
 
-        /// <summary>La hauteur du bouton CONTINUER des deux avis du début : ils ont toute la page (rien n'a encore été dit sur la Porte).</summary>
-        private const float InfoButtonY = 736f;
-
-        /// <summary>L'avis « Le Chef de l'étage » (ArcanaGame.ChiefRules), lu par toute la table avant la toute première élection.</summary>
-        private static bool GridChiefInfo(F.GridV g) => g.title == "Le Chef de l'étage" && g.lines.Count == F.ArcanaGame.ChiefRules.Length;
-
-        /// <summary>L'avis « Les pistes de la Taupe » (ArcanaGame.MoleRules), le tout premier de la partie.</summary>
-        private static bool GridMoleInfo(F.GridV g) => g.title == F.ArcanaGame.MoleTitle;
-
-        /// <summary>Pour le test : lignes dessinées de l'avis de la Taupe (0 sinon) et la plus petite taille de texte qu'il a prise.</summary>
-        public int DebugMoleInfoRows;
-        public float DebugMoleInfoSize;
-
-        /// <summary>
-        /// L'avis « Les pistes de la Taupe » (Loïc, 22 décembre : « préciser au début que le traître peut donner de fausses pistes »). La carte de la
-        /// Taupe à gauche, trois lignes à droite ; celle du possédé qui échange la piste est en rouge et en gras. CONTINUER dessous.
-        /// </summary>
-        private void GridMoleInfoZone(F.FlowView f, F.GridV g)
-        {
-            const float top = 208f, step = 146f, cardW = 262f, cardH = 409f;
-            // la Taupe debout sur le sol ocre des candidats
-            Image ground = Img(_phase, "sol_chef", "Sol ocre"); ground.raycastTarget = false;
-            if (ground.sprite == null) ground.enabled = false;
-            Place(ground.rectTransform, GridRx + 154f, top + 392f, 330f, 120f);
-            BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, GridRx + 154f, top + 200f, cardW, cardH, -2f);
-            float tx = GridRx + 350f, tw = GridRw - 372f;
-            DebugMoleInfoRows = 0; DebugMoleInfoSize = 99f;
-            for (int i = 0; i < g.lines.Count && i < 3; i++)
-            {
-                bool warn = i == 1;
-                TextMeshProUGUI t = Txt(_phase, warn ? "<b>" + g.lines[i] + "</b>" : g.lines[i], 28, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 28;
-                t.lineSpacing = 2f;
-                PlaceTL(t.rectTransform, tx, top + i * step, tw, step - 14f);
-                t.ForceMeshUpdate();
-                DebugMoleInfoSize = Mathf.Min(DebugMoleInfoSize, t.fontSize);
-                DebugMoleInfoRows++;
-            }
-            if (g.acked) { WaitLine(_phase, WaitFor(f), InfoButtonY, 1415f, 900f); return; }
-            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, InfoButtonY, 320f, 74f, 27f, UiKit.Ink, () => PlayFlow(FK.MapAck));
-            DebugTarget("grid:ack", b.targetGraphic);
-        }
-
-        /// <summary>Pour le test : l'avis du Chef de l'étage est dessiné en quatre lignes (0 sinon) ; la plus petite taille de texte qu'il a prise.</summary>
-        public int DebugChiefInfoRows;
-        public float DebugChiefInfoSize;
-
-        /// <summary>
-        /// L'avis « Le Chef de l'étage » (demande de Loïc du 13 décembre au soir : « expliquons bien au début du jeu qu'on va élire un chef, que c'est
-        /// pour tout l'étage […] explique bien aussi que seul le chef peut voir les cases alentour et donner le nombre de pas »). Quatre lignes
-        /// numérotées sur la page de droite, chacune avec son dessin (la couronne, la boule, l'œil du possédé, la chapelle du Conclave), la première
-        /// phrase en gras ; la troisième (le possédé peut mentir) en rouge. CONTINUER dessous.
-        /// </summary>
-        private void GridChiefInfoZone(F.FlowView f, F.GridV g)
-        {
-            string[] icons = { "picto_couronne", "picto_boule", "picto_oeil", "case_conclave" };
-            // 19 décembre : plus de Conclave ; la quatrième ligne parle de Napoléon, qui vend la place pour toute la partie : son bicorne
-            if (g.lines.Count > 3 && g.lines[3].Contains("Napoléon")) icons[3] = "bicorne";
-            const float top = 158f, step = 128f, iconX = GridRx + 52f;
-            // chaque dessin sur une case de la carte, à sa couleur (24 décembre)
-            Color[] hues = { UiKit.Hex(0x4f76b8), UiKit.Hex(0x8a72bd), UiKit.Hex(0xc9574a), UiKit.Hex(0x7f9f6a) };
-            Sprite tile = _art != null ? _art.Ui("case_tuile") : null;
-            float tx = GridRx + 128f, tw = GridRw - 150f;
-            DebugChiefInfoRows = 0; DebugChiefInfoSize = 99f;
-            for (int i = 0; i < g.lines.Count && i < 4; i++)
-            {
-                float cy = top + i * step + step * 0.5f - 6f;
-                if (tile != null)
-                {
-                    Image back = Img(_phase, "case_tuile", "Case " + (i + 1)); back.raycastTarget = false; back.color = hues[i];
-                    Place(back.rectTransform, iconX, cy, 98f, 98f);
-                }
-                Image ic = Img(_phase, icons[i], "Dessin " + (i + 1));
-                if (ic.sprite == null) ic.enabled = false;
-                Place(ic.rectTransform, iconX, cy, 64f, 64f);
-                ic.raycastTarget = false;
-                string line = g.lines[i];
-                bool warn = i == 2;
-                int cut = line.IndexOf(". ");
-                string rich = warn ? "<b>" + line + "</b>" : cut > 0 ? "<b>" + line.Substring(0, cut + 1) + "</b>" + line.Substring(cut + 1) : "<b>" + line + "</b>";
-                TextMeshProUGUI t = Txt(_phase, rich, 25, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 25;
-                t.lineSpacing = 2f;
-                PlaceTL(t.rectTransform, tx, top + i * step, tw, step - 12f);
-                t.ForceMeshUpdate();
-                DebugChiefInfoSize = Mathf.Min(DebugChiefInfoSize, t.fontSize);
-                DebugChiefInfoRows++;
-            }
-            if (g.acked) { WaitLine(_phase, WaitFor(f), InfoButtonY, 1415f, 900f); return; }
-            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, InfoButtonY, 320f, 74f, 27f, UiKit.Ink, () => PlayFlow(FK.MapAck));
-            DebugTarget("grid:ack", b.targetGraphic);
-        }
-
         /// <summary>Pour le test : l'avis « La table a été détournée » montrait ses deux écriteaux (« 0>2 » : voulu au nord, partie au sud) ; vide sans lui.</summary>
         public string DebugDetourSigns = "";
 
         private void GridInfoZone(F.FlowView f, F.GridV g, int me)
         {
-            DebugChiefInfoRows = 0; DebugMoleInfoRows = 0;
-            if (GridMoleInfo(g)) { GridMoleInfoZone(f, g); return; }
-            if (GridChiefInfo(g)) { GridChiefInfoZone(f, g); return; }
             // Le faux Christ cosmique a sa carte (une caricature dessinée, sans nom ni photo) : elle se pose à gauche du texte.
             float tx = GridRx, tw = GridRw - 30f;
             F.GridCaseV here = g.cases.FirstOrDefault(c => c.x == g.x && c.y == g.y);
