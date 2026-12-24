@@ -32,7 +32,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_autel', "L'Autel du Prêtre", "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Chacun perd 6 PV. Melchisédech gagne 5 % de PV pour le combat final. Cet autel était là avant vous : ce n'est pas un sabotage du possédé.", 'pierre',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 760, seed: 51, heure: 'braise', sx: 440, sy: 560 });
+      G.ciel(S, x, { rapport: 1, ground: 760, seed: 51, heure: 'braise', sx: 440, sy: 560 });
       P.lueur(x, 440, 600, 380, '255,190,120', 0.32);
       P.ombre(x, 452, 908, 320, 34, 0.6, '40,10,20');
       // le bloc de pierre : la face dans le contre-jour, plus sombre en bas ; quelques joints
@@ -70,7 +70,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_pain', 'Le Pain rompu', "Une table mise, un pain rompu, encore tiède. L'un de vous a déjà mangé ici. Le possédé vient de retrouver un sabotage déjà usé. Il ne lui en reste que 1 pour toute la partie.", 'feuille',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 780, seed: 53, heure: 'soir', sx: 440, sy: 580 });
+      G.ciel(S, x, { rapport: 1, ground: 780, seed: 53, heure: 'soir', sx: 440, sy: 580 });
       P.ombre(x, 446, 906, 360, 30, 0.5, '70,30,60'); P.ombre(x, 826, 906, 74, 12, 0.5, '70,30,60');
       // les pieds de la table
       [[200, -10], [690, 10]].forEach(l => poteau(S, x, r, l[0], 700, l[0] + l[1], 902, 7, 6));
@@ -108,7 +108,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_ange', 'Un ange majeur', "Ce n'était pas la case que vous pensiez : le possédé y avait lâché un ange majeur. « Lâcher un ange majeur » ne sert qu'une fois par partie : c'est fait.", 'feuille',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 800, seed: 55, heure: 'braise', sx: 440, sy: 330, nu: 1 });
+      G.ciel(S, x, { rapport: 1, ground: 800, seed: 55, heure: 'braise', sx: 440, sy: 330, nu: 1 });
       P.lueur(x, 440, 420, 460, '255,120,90', 0.3);
       P.ombre(x, 440, 812, 230, 26, 0.6, '30,6,16');
       G.ange(S, x, r, 440, 330, 2.05, { robe: 230, iris: C.RED });
@@ -126,7 +126,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_tresor', 'Le Trésor', 'La croix disait vrai : un coffre, sous le nuage. Chacun se soigne de 8 PV et améliore une carte. La table ouvre le coffre : une relique.', 'parchemin',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 740, seed: 57, heure: 'or', sx: 440, sy: 540 });
+      G.ciel(S, x, { rapport: 1, ground: 740, seed: 57, heure: 'or', sx: 440, sy: 540 });
       // le trou creusé dans le nuage, sombre dedans, et le nuage retourné tout autour
       reflet(S, x, r, ell(440, 862, 300, 52), ['#3a2414', '#7a5634', '#c9a878'], [440, 810, 440, 914], 4);
       // la lèvre du trou : le nuage est épais
@@ -161,7 +161,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_carte_tresor', 'La Carte au trésor', "Un parchemin cloué au nuage, une croix à l'encre rouge. Elle est à 5 pas d'ici, marquée sur la carte de tous.", 'feuille',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 760, seed: 59, heure: 'matin', sx: 440, sy: 560 });
+      G.ciel(S, x, { rapport: 1, ground: 760, seed: 59, heure: 'matin', sx: 440, sy: 560 });
       P.ombre(x, 470, 904, 120, 14, 0.45, '52,64,106');
       poteau(S, x, r, 440, 520, 446, 900, 8, 9, 4);
       // le pied du piquet, enfoncé dans un bourrelet de nuage
@@ -195,7 +195,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_gardien', 'Le Gardien parle', "Le Gardien tombé dit la vérité : la Porte de l'étage est à 3 pas d'ici. Cette distance est sûre. Elle est inscrite sur la carte.", 'pierre',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 720, seed: 61, heure: 'soir', sx: 440, sy: 520 });
+      G.ciel(S, x, { rapport: 1, ground: 720, seed: 61, heure: 'soir', sx: 440, sy: 520 });
       P.ombre(x, 420, 800, 300, 40, 0.5, '70,30,70');
       x.save(); x.translate(GX, GY); x.rotate(GR); x.scale(GK, GK);
       // les ailes tombent jusqu'au nuage, plumes froissées
@@ -227,7 +227,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_porte', 'La Porte de l\'étage', "Elle est là. Derrière, l'étage suivant. Devant, quelqu'un vous attend.", 'pierre',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 860, seed: 63, heure: 'azur', sx: 440, sy: 660 });
+      G.ciel(S, x, { rapport: 1, ground: 860, seed: 63, heure: 'azur', sx: 440, sy: 660 });
       P.portee(x, c => { c.beginPath(); c.moveTo(210, 880); c.lineTo(210, 300); c.lineTo(440, 190); c.lineTo(670, 300); c.lineTo(670, 880); c.fill(); }, 26, 18, 18, 0.3, '#1c3464');
       // le chambranle de pierre
       const cadre = [[210, 880], [210, 300], [440, 190], [670, 300], [670, 880]];
@@ -264,7 +264,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_cloche', 'La Cloche', "La cloche sonne. Quelque part, la Porte a bougé de 2 cases. Toutes les annonces d'avant ne valent plus rien. On élit un nouveau Chef.", 'feuille',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 820, seed: 65, heure: 'matin', sx: 440, sy: 620 });
+      G.ciel(S, x, { rapport: 1, ground: 820, seed: 65, heure: 'matin', sx: 440, sy: 620 });
       [[222, 870], [658, 870]].forEach(q => P.ombre(x, q[0], q[1], 70, 12, 0.45, '52,64,106'));
       P.ombre(x, 446, 880, 150, 16, 0.3, '52,64,106');
       // le portique : deux poteaux écartés, une poutre, un petit toit de tuiles
@@ -293,7 +293,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_faussee', 'Case faussée', "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte. Toutes les annonces d'avant ne valent plus rien. « Fausser une case » ne sert qu'une fois par partie : c'est fait.", 'feuille',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 700, seed: 67, heure: 'braise', sx: 440, sy: 500 });
+      G.ciel(S, x, { rapport: 1, ground: 700, seed: 67, heure: 'braise', sx: 440, sy: 500 });
       // le trou : on voit la paroi du fond, éclairée, et le noir en dessous
       reflet(S, x, r, ell(440, 820, 224, 56), ['#7a4a50', '#2a1820', '#060408'], [440, 764, 440, 876], 5);
       P.dans(x, r, ell(440, 820, 224, 56), 0, () => { x.save(); x.globalAlpha = 0.5; [[300, 786, 300, 830], [380, 772, 384, 820], [520, 774, 516, 818], [590, 790, 594, 826]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 1.8, '#1a0e12', 1)); x.restore(); });
@@ -327,6 +327,7 @@ window.SCENES = window.SCENES || {};
       x.save(); x.globalAlpha = 0.55; G.nuage(S, x, 520, 69, { fill: '#f7f3ea', open: true, flat: true }); x.restore();
       P.brume(x, 520, 860, '240,240,234', 0.2, 0.6);
       G.nuage(S, x, 860, 71, {});
+      G.ville(S, x, 2, 1700, 990);
       G.lumiere(S, x, { cx: 440, cy: 560 });
     },
     (S, C, K) => {
@@ -350,7 +351,7 @@ window.SCENES = window.SCENES || {};
   rapport('lieu_repousse', 'La Repousse', 'Une source tiède. Le Crapaud y plonge l\'épaule. Son bras repousse. Il retrouve toute son énergie.', 'parchemin',
     (S, x, r, C, K, G) => {
       const P = S.P;
-      G.ciel(S, x, { ground: 700, seed: 73, heure: 'matin', sx: 440, sy: 500 });
+      G.ciel(S, x, { rapport: 1, ground: 700, seed: 73, heure: 'matin', sx: 440, sy: 500 });
       P.ombre(x, 450, 870, 330, 40, 0.45, '52,64,106');
       // la margelle de pierre, l'eau, la paroi intérieure dans l'ombre
       reflet(S, x, r, ell(440, 800, 300, 80), ['#f6efdc', '#d8ccb0', '#9c8e78'], [440, 720, 440, 880], 6);

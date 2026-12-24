@@ -45,18 +45,20 @@ window.SCENES.christ = S => {
 
   S.decor((x, r) => {
     // le papier peint cosmique : bleu nuit, étoiles, planètes à anneaux, une lune
-    P.ciel(x, 0, 1080, [[0, '#0e1440'], [0.5, '#22307a'], [0.8, '#3a3a86'], [1, '#2c2a60']]);
+    P.ciel(x, 0, 1080, [[0, '#22308c'], [0.5, '#4458c0'], [0.8, '#7a62c0'], [1, '#5a4a9c']]);
     // des nébuleuses peintes sur le papier peint
     [[330, 200, 420, '190,90,200', 0.3], [900, 560, 520, '80,170,220', 0.22], [1500, 240, 480, '230,120,150', 0.24], [1750, 760, 380, '120,220,200', 0.18], [60, 720, 360, '120,110,240', 0.25]].forEach(n => P.lueur(x, n[0], n[1], n[2], n[3], n[4], 0.6));
     const calm = (px, py) => px < 500 && py < 285;   // la colonne des PV des autres (x 0 à 490, y 66 à 270) reste calme
     for (let i = 0; i < 70; i++) { const sx = r() * 1920, sy = r() * 860; if (calm(sx, sy)) continue; K.blob(x, r, sx, sy, 1.4 + r() * 1.6, 1.4 + r() * 1.6, '#f1e7cf', 0); }
     for (let i = 0; i < 16; i++) { const sx = 40 + r() * 1840, sy = 60 + r() * 760, k = 0.6 + r() * 0.6; if (!calm(sx, sy)) star4(x, r, sx, sy, k); }
     [[690, 104, 26, C.RED], [820, 230, 18, C.ORANGE], [1836, 66, 14, C.SAGE]].forEach(p => { K.blob(x, r, p[0], p[1], p[2], p[2], p[3], 3.5); K.line(x, r, [[p[0] - p[2] * 1.8, p[1] + p[2] * 0.4], [p[0] + p[2] * 1.8, p[1] - p[2] * 0.4]], 3, C.CREAM, 1); });
+    // un grand soleil et sa lune, brodés au mur, à droite : ils ne se quittent pas des yeux
+    K.rays(x, r, 1726, 430, 92, 128, 168, 18, '#f8d058', '#e8633f', 5); K.blob(x, r, 1726, 430, 92, 92, '#fbe49a', 7); K.shape(x, r, K.ellipsePts(1770, 430, 76, 86, 30), '#4458c0', 5); K.almond(x, r, 1670, 420, 15, 9, C.CREAM, 0, 1, 1); K.line(x, r, [[1652, 470], [1670, 480], [1686, 474]], 4.5, C.INK, 0.4); K.almond(x, r, 1786, 420, 15, 9, C.CREAM, 0, 1, 1); K.line(x, r, [[1772, 472], [1788, 480], [1804, 472]], 4.5, C.INK, 0.4);
     // la plinthe et le plancher
-    P.plancher(x, r, 846, 1090, CX, { c0: '#7a5236', c1: '#24160f', n: 16, vy: 560, large: 3400 });
+    P.plancher(x, r, 846, 1090, CX, { c0: '#c87c4c', c1: '#8a4c3c', n: 16, vy: 560, large: 3400 });
     K.shape(x, r, [[-10, 836], [1930, 836], [1930, 852], [-10, 852]], '#c9bb94', 4);
     // le tapis rond sous le lit
-    P.forme(x, r, K.ellipsePts(CX, 920, 330, 62, 36), '#a83a5a', '#5a1c34', 6); K.blob(x, r, CX, 920, 290, 48, null, 2.5); K.blob(x, r, CX, 920, 200, 30, '#b5486a', 3);
+    P.forme(x, r, K.ellipsePts(CX, 920, 330, 62, 36), '#e0587c', '#96305c', 6); K.blob(x, r, CX, 920, 290, 48, null, 2.5); K.blob(x, r, CX, 920, 200, 30, '#b5486a', 3);
     // sa photo encadrée, au mur, avec son auréole : il est très sûr de lui
     x.save(); x.translate(780, 380); x.rotate(0.05);
     S.box(x, r, -62, -78, 62, 78, '#d9a531', 6); S.box(x, r, -48, -64, 48, 64, '#cfe0f0', 4);
@@ -65,7 +67,7 @@ window.SCENES.christ = S => {
     // la lucarne ronde : par la vitre, l'étage vu d'en haut, la nuit ; très loin, la Porte
     const LX = 190, LY = 430, LR = 104;
     x.save(); x.beginPath(); x.arc(LX, LY, LR - 8, 0, Math.PI * 2); x.clip();
-    S.sky(x, LY - LR, LY + LR, '#0e1428', '#26315a');
+    S.sky(x, LY - LR, LY + LR, '#22306c', '#5a6ab4');
     for (let gx = -4; gx <= 4; gx++) for (let gy = -4; gy <= 4; gy++) { const px = LX + gx * 26 + gy * 6, py = LY + gy * 20 + 10; x.strokeStyle = 'rgba(241,231,207,0.25)'; x.lineWidth = 1.2; x.strokeRect(px - 11, py - 8, 22, 16); }
     K.line(x, r, [[LX - 30, LY + 70], [LX - 10, LY + 30], [LX + 20, LY + 20], [LX + 36, LY - 22]], 2.2, '#e8842c', 0.4);
     x.restore();
@@ -89,9 +91,9 @@ window.SCENES.christ = S => {
     // la lumière : la nuit, la lampe à lave, la lucarne qui pose un rond de lune sur le plancher, et lui qui éclaire un peu
     const MOON = [[110, 360], [270, 360], [560, 1100], [180, 1100]];
     P.ombre(x, CX, 880, 230, 26, 0.6);
-    P.lumiere(x, { ombre: '#050720', force: 0.58, flou: 26, feux: [{ x: 560, y: 470, r: 520, k: 1, c: '255,236,180', a: 0.2 }, { x: 796, y: 690, r: 330, k: 0.9, c: '232,132,44', a: 0.45 }, { x: 190, y: 430, r: 250, k: 0.9, c: '150,180,255', a: 0.3 }, { x: 1313, y: 560, r: 760, k: 0.6 }, { x: 380, y: 960, r: 420, sy: 0.4, k: 0.7 }], formes: [c => P.poly(c, MOON, 'rgba(255,255,255,0.55)')] });
+    P.lumiere(x, { ombre: '#1c2060', force: 0.22, flou: 26, feux: [{ x: 560, y: 470, r: 520, k: 1, c: '255,236,180', a: 0.2 }, { x: 796, y: 690, r: 330, k: 0.9, c: '232,132,44', a: 0.45 }, { x: 190, y: 430, r: 250, k: 0.9, c: '150,180,255', a: 0.3 }, { x: 1313, y: 560, r: 760, k: 0.6 }, { x: 380, y: 960, r: 420, sy: 0.4, k: 0.7 }], formes: [c => P.poly(c, MOON, 'rgba(255,255,255,0.55)')] });
     P.rayon(x, MOON, '150,180,255', 0.1, 26);
-    P.vignette(x, 0.55, 620, 560, 620, 1300, '4,6,22');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '20,20,80');
     S.support(x, r, 'feuille');
   });
 

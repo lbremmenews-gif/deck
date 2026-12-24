@@ -5,7 +5,7 @@
 // le jour à droite, du côté du couloir). Le Diable passe la tête par l'entrebâillement, une main fait « viens », une lueur rouge déborde.
 // Chaque pièce du hall est découpée à sa place d'écran (coin haut gauche, taille : HALL ci-dessous) ; l'écran la repose au même endroit.
 // La chambre (« diable_chambre », décor plein écran) : le papier peint couleur sang de la 145, une ampoule nue, un pupitre pour le contrat.
-// L'avis du pacte (« diable_chambre_avis ») : la même chambre, un parchemin pendu au mur au-dessus du lutrin, où le jeu écrit « Le pacte » (lieu_pacte).
+// L'avis du pacte (lieu_pacte) se lit dans la même chambre : le jeu y pose sa feuille (CombatScreen.ReportColumn.cs).
 (function () {
   const CN = window.CN, G = CN.G, C = CN.col, K = CN.K, P = CN.Pc, E = CN.E;
   const { begin, shape, blob, line, limb, at, rgba, lerp, hatch } = CN;
@@ -113,25 +113,6 @@
     const c = G.ctx; c.save(); c.translate(250, 40); c.scale(CK, CK); P.contract(0, 0, 1, { sign: signed ? 1 : 0, noPrice: 1 }); c.restore();
   }
 
-  // ---------------------------------------------------------------- l'avis « Le pacte » (lieu_pacte, CombatScreen.MapScenes.cs)
-  // Le jeu y écrit le compte rendu en quittant l'hôtel (EventHeader : titre de y 157 à 227, texte dès y 254, de x 920 à 1700 ; CONTINUER
-  // au plus bas à y 760). Un grand parchemin pendu à sa tringle, comme le contrat, sur le papier peint de la chambre 145.
-  const AVIS = { x0: 884, x1: 1742, y0: 140, y1: 700 };
-  function avisSheet() {
-    const c = G.ctx, { x0, x1, y0, y1 } = AVIS, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-    c.save(); c.globalAlpha = 0.5; c.filter = 'blur(16px)'; c.fillStyle = '#1a0a0c'; c.fillRect(x0 + 14, y0 + 22, x1 - x0, y1 - y0); c.restore();
-    // le papier des autres lieux (scenekit.js, paperFill) : plus clair au centre, un peu bruni vers les bords
-    const g = c.createRadialGradient(mx, my, 80, mx, my, Math.max(x1 - x0, y1 - y0) * 0.75); g.addColorStop(0, '#f5ecd6'); g.addColorStop(1, '#e3d4b6');
-    begin(9900); shape([[x0 + 8, y0 + 6], [x1 - 8, y0 + 6], [x1 - 12, y1], [x0 + 12, y1]], g, 5);
-    // un filet rouge, comme sur les actes, loin du texte (le jeu écrit de x 920 à 1700, le titre de y 157 à 227)
-    begin(9902); shape([[x0 + 22, y0 + 18], [x1 - 22, y0 + 18], [x1 - 25, y1 - 22], [x0 + 25, y1 - 22]], null, 2, true, 'rgba(163,48,30,0.5)');
-    // la tringle et ses deux bouts de laiton, le rouleau du bas
-    begin(9903); shape([[x0 - 14, y0 - 14], [x1 + 14, y0 - 14], [x1 + 14, y0 + 12], [x0 - 14, y0 + 12]], '#7a4a30', 4);
-    begin(9904); blob(x0 - 20, y0 - 1, 11, 17, BRASS, 3.5); blob(x1 + 20, y0 - 1, 11, 17, BRASS, 3.5);
-    begin(9905); shape([[x0 + 2, y1 - 12], [x1 - 2, y1 - 12], [x1 - 2, y1 + 12], [x0 + 2, y1 + 12]], '#e3d6b4', 4);
-    begin(9906); blob(x0 + 2, y1, 9, 12, '#cdbb92', 3); blob(x1 - 2, y1, 9, 12, '#cdbb92', 3);
-  }
-
   // ---------------------------------------------------------------- l'export
   function png(w, h, fn) { const cv = CN.canvas(w, h), x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); const o = G.ctx; G.ctx = x; G.u = 1; G.lwk = 1; G.t = 0; G.boil = 0; try { fn(x); } finally { G.ctx = o; } return cv.toDataURL('image/png'); }
   const crop = (box, fn) => png(box[2], box[3], x => { x.translate(-box[0], -box[1]); fn(); });
@@ -145,7 +126,6 @@
     r['diable_main_b'] = crop(HALL.diable_main_b, () => hallHand(1));
     r['diable_bulle'] = crop(HALL.diable_bulle, hallBubble);
     r['D:diable_chambre'] = png(1920, 1080, x => { x.drawImage(CN.paperImg, 0, 0, 1920, 1080); room(); });
-    r['D:diable_chambre_avis'] = png(1920, 1080, x => { x.drawImage(CN.paperImg, 0, 0, 1920, 1080); room({ lectern: false }); avisSheet(); lectern(); });
     r['diable_ampoule'] = png(280, 420, () => bulb());
     r['diable_contrat'] = png(500, 560, () => bigContract(false));
     r['diable_contrat_signe'] = png(500, 560, () => bigContract(true));
@@ -156,5 +136,5 @@
     return png(1920, 1080, () => { hallGlow(); hallDoor(); hallHead(false); hallHand(beck || 0); hallBubble(); });
   }
   window.PIECES = window.PIECES || {};
-  window.PIECES.diable = { pieces, hallSheet, HALL, ROOM, HD, HEAD, HAND, BUBBLE, AVIS };
+  window.PIECES.diable = { pieces, hallSheet, HALL, ROOM, HD, HEAD, HAND, BUBBLE };
 })();

@@ -51,6 +51,7 @@ namespace Deck.UI
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
             float half = CompassSize * 0.5f;
             PagePlate(PnBlue);
+            FresqueView(g);   // le paysage de l'étage dans le cadre (CombatScreen.Fresque.cs)
 
             // ---- le cadran, l'aiguille, l'œil
             // le cadran est une encre transparente, faite pour le papier : un rond crème la porte sur l'enluminure
@@ -172,6 +173,7 @@ namespace Deck.UI
                 float step = tileOn ? mini * 0.5f + 12f : -mini * 0.5f; // sans case dessinée, le mot prend sa place
                 if (d == 3) PlaceTL(note.rectTransform, tx - step - nw, ty - 15f, nw, 30f);
                 else PlaceTL(note.rectTransform, tx + step, ty - 15f, nw, 30f);
+                InkHalo.Add(note, 2.5f, UiKit.Ink); // les mots sont posés sur le paysage
                 if (vertical)
                 {
                     // les sceaux de ceux qui la montrent se rangent juste après (quatre tiennent avant le bord de la page)
@@ -222,6 +224,7 @@ namespace Deck.UI
                 // 1er passage du PC : dans 225 px la consigne tombait à 14 points ; elle prend 330 px (les sceaux du nord sont partis à droite)
                 TextMeshProUGUI who = Txt(_phase, "À TOI :", 24, WsGold, true, TextAlignmentOptions.Center, 2);
                 Place(who.rectTransform, 1130f, 312f, 320f, 32f);
+                InkHalo.Add(who, 3f, UiKit.Ink);
                 Image mark = Img(_phase, "__aucun", "Étiquette de la consigne"); mark.sprite = null; mark.color = UiKit.Ochre; mark.raycastTarget = false;
                 Place(mark.rectTransform, 1130f, 354f, 320f, 42f);
                 UiKit.InkOutline(mark.gameObject, 2.5f);
@@ -256,6 +259,7 @@ namespace Deck.UI
                 TextMeshProUGUI still = Txt(_phase, "Tu peux encore changer.", 19, UiKit.Cream, false, TextAlignmentOptions.Center);
                 still.fontStyle = FontStyles.Italic;
                 Place(still.rectTransform, 1130f, 387f, 320f, 28f);
+                InkHalo.Add(you, 2.5f, UiKit.Ink); InkHalo.Add(where, 3f, UiKit.Ink); InkHalo.Add(still, 2.5f, UiKit.Ink);
             }
             // Les deux lignes grises du bas sont parties (24 décembre) : les flèches de la carte montrent qu'on peut y cliquer (la bulle de la
             // consigne le dit aussi), et la rangée des joueurs dit déjà qui a répondu.
@@ -263,7 +267,7 @@ namespace Deck.UI
         }
 
         /// <summary>Une case de la carte, en petit : son dos si on ne la connaît pas, sinon son dessin (mêmes couleurs que le plateau, GridBoard).</summary>
-        private void GridMiniCase(Transform parent, F.GridCaseV c, F.GridV g, float cx, float cy, float size)
+        private Image GridMiniCase(Transform parent, F.GridCaseV c, F.GridV g, float cx, float cy, float size)
         {
             Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
             Image bg = GridBox(parent, GridCaseColor(c, region), "Petite case " + c.x + "," + c.y);
@@ -271,13 +275,15 @@ namespace Deck.UI
             if (tile != null) bg.sprite = tile; else UiKit.InkOutline(bg.gameObject, 2f);
             bg.raycastTarget = false;
             Place(bg.rectTransform, cx, cy, size, size);
+            if (c.kind == 0 && FresquePiece(bg, g, c.x, c.y, size)) return bg;
             string art = c.kind != 0 ? GridKindPicto(c.kind) : g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
-            if (art == null) return;
+            if (art == null) return bg;
             Image ic = Img(bg.transform, art, "Dessin");
             ic.raycastTarget = false;
-            if (ic.sprite == null) { ic.enabled = false; return; }
+            if (ic.sprite == null) { ic.enabled = false; return bg; }
             ic.color = new Color(1f, 1f, 1f, c.kind == 0 ? 0.3f : c.done ? 0.45f : 1f);
             Local(ic.rectTransform, 0f, 0f, size * 0.62f, size * 0.62f);
+            return bg;
         }
     }
 }

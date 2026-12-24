@@ -261,10 +261,10 @@ namespace Deck.UI
             TextMeshProUGUI camT = LiveFit(FairTxt(tv, "", 26, 14, 590, 44, 30, green, true, TextAlignmentOptions.MidlineLeft), 17f, true);
             TextMeshProUGUI hourT = FairTxt(tv, "", 640, 14, 234, 44, 34, green, true, TextAlignmentOptions.MidlineRight);
             TextMeshProUGUI cue = LiveFit(FairTxt(tv, "", 100, 440, 700, 50, 34, red), 20f, true);
-            LiveFit(FairTxt(tv, "BATTERIE", 26, 500, 126, 40, 20, green, true, TextAlignmentOptions.MidlineLeft), 11f, true);
+            LiveFit(FairTxt(tv, "BATTERIE", 26, 500, 128, 40, 23, green, true, TextAlignmentOptions.MidlineLeft), 11f, true);
             Image bat = FairBox(tv, 160, 508, 210, 24, UiKit.Ink), batF = FairBox(bat.transform, 4, 4, 202, 16, green); batF.rectTransform.pivot = new Vector2(0f, 0.5f);
-            TextMeshProUGUI flashT = LiveFit(FairTxt(tv, "", 390, 500, 220, 40, 20, green), 11f, true);
-            TextMeshProUGUI hitsT = LiveFit(FairTxt(tv, "", 620, 500, 254, 40, 20, green, true, TextAlignmentOptions.MidlineRight), 11f, true);
+            TextMeshProUGUI flashT = LiveFit(FairTxt(tv, "", 390, 500, 220, 40, 23, green), 11f, true);
+            TextMeshProUGUI hitsT = LiveFit(FairTxt(tv, "", 620, 500, 254, 40, 23, green, true, TextAlignmentOptions.MidlineRight), 11f, true);
             TextMeshProUGUI deadT = LiveFit(FairTxt(tv, "PLUS DE BATTERIE", 50, 230, 800, 90, 54, red), 28f, true); deadT.enabled = false;
 
             // les deux portes : un rideau de fer descend dans l'embrasure
@@ -382,7 +382,7 @@ namespace Deck.UI
             // les flèches et les deux portes
             FairTxt(plan, "›", 159, 76, 32, 44, 36, UiKit.Ink); FairTxt(plan, "‹", 609, 76, 32, 44, 36, UiKit.Ink);
             FairBox(plan, 331, 46, 11, 108, g.left ? LiveRed : UiKit.Hex(0xb9ac8f), "Porte gauche"); FairBox(plan, 458, 46, 11, 108, g.right ? LiveRed : UiKit.Hex(0xb9ac8f), "Porte droite");
-            FairTxt(plan, g.left ? "FERMÉE" : "OUVERTE", 276, 152, 120, 24, 15, g.left ? LiveRed : UiKit.Ink); FairTxt(plan, g.right ? "FERMÉE" : "OUVERTE", 404, 152, 120, 24, 15, g.right ? LiveRed : UiKit.Ink);
+            FairTxt(plan, g.left ? "FERMÉE" : "OUVERTE", 272, 150, 124, 26, 18, g.left ? LiveRed : UiKit.Ink); FairTxt(plan, g.right ? "FERMÉE" : "OUVERTE", 404, 150, 124, 26, 18, g.right ? LiveRed : UiKit.Ink);
         }
     }
 }

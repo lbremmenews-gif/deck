@@ -34,12 +34,12 @@ window.SCENES.pole = S => {
     // le piquet
     K.line(x, r, [[440, 760], [446, 880]], 10, C.WOOD, 0.2);
     // la lumière : tout est bleu nuit ; le soleil du dedans monte par le trou
-    P.lumiere(x, { ombre: '#040a26', force: 0.6, flou: 24, feux: [{ x: 250, y: 900, r: 460, k: 1, c: '255,170,70', a: 0.4 }, { x: 250, y: 470, r: 330, k: 0.7 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }], formes: [c => P.poly(c, PUITS, 'rgba(255,255,255,0.6)')] });
+    P.lumiere(x, { ombre: '#151f4c', force: 0.24, flou: 24, feux: [{ x: 250, y: 900, r: 460, k: 1, c: '255,170,70', a: 0.4 }, { x: 250, y: 470, r: 330, k: 0.7 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }], formes: [c => P.poly(c, PUITS, 'rgba(255,255,255,0.6)')] });
     P.rayon(x, PUITS, '255,180,80', 0.34, 26, [250, 912, 250, 250]);
     S.fiche(x);
     S.enseigne(x, r, 'parchemin');
     S.cartel(x, r);
-    P.vignette(x, 0.55, 960, 560, 700, 1350, '2,6,22');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '2,6,22');
   });
   S.halo(250, 915, 200, { min: 0.5, T: 3, sy: 0.4 });
   { const puits = S.piece('puits_lueur', -40, 230, 580, 700, (x, r) => P.rayon(x, PUITS, '255,190,90', 0.2, 22, [250, 912, 250, 250]), { brut: 1 }); S.calque({ frames: [puits], alphaMin: 0.35, alphaT: 4 }); }

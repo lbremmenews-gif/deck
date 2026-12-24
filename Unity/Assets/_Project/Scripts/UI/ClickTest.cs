@@ -977,11 +977,11 @@ namespace Deck.UI
             if (Screen.DebugPopupOpen)
             {
                 _c.Ui.SkipCinematic(); for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); } yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../interface-v2/unity_menu_echap.png"); // le carton « NE PAS DÉRANGER »
-                yield return Click(new Vector2(960f, 540f + 80f));
+                yield return Click(Screen.DebugMenuCollection);
                 yield return new WaitForSecondsRealtime(0.6f);
                 if (!Screen.CollectionOpen)
                 {
-                    Debug.Log("[CLIC] (le clic sur COLLECTION n'a rien ouvert ; sous la souris : " + HitsAt(new Vector2(960f, 620f)) + ")");
+                    Debug.Log("[CLIC] (le clic sur COLLECTION n'a rien ouvert ; sous la souris : " + HitsAt(Screen.DebugMenuCollection) + ")");
                     Screen.DebugPressMenu("COLLECTION");
                     yield return new WaitForSecondsRealtime(0.6f);
                 }
@@ -2523,7 +2523,6 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(3.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
             var missingArt = DiableUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             if (Resources.Load<Texture2D>("Decors/diable_chambre") == null) missingArt.Add("Decors/diable_chambre");
-            if (Resources.Load<Texture2D>("Decors/diable_chambre_avis") == null) missingArt.Add("Decors/diable_chambre_avis");
             if (Resources.Load<Texture2D>("CardFlips/flip_diable") == null) missingArt.Add("CardFlips/flip_diable");
             Check(missingArt.Count == 0, "les 13 dessins du Diable se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
             var missingSfx = DiableSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
@@ -8962,7 +8961,7 @@ namespace Deck.UI
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 var gp = View(poss).flow.grid;
                 Check(gp.coups.Count == 6 && Screen.DebugGridSixCoups && Screen.DebugGridCoups == 6,
-                    "lot TC : chez le possédé, six coups sur deux rangs au bas de la carte (" + gp.coups.Count + " coups, " + Screen.DebugGridCoups + " boutons)");
+                    "lot TC : chez le possédé, six coups au bas de la carte (" + gp.coups.Count + " coups, " + Screen.DebugGridCoups + " boutons)");
                 SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
                 yield return Shot(dir + "unity_six_coups.png");
                 _c.SelectSeat(watcher); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;

@@ -20,6 +20,12 @@ window.SCENES.trainees = S => {
     P.herbe(x, r, 0, 770, 1920, 1070, 200, '#3a6a2a', 14);
     for (let i = 0; i < 40; i++) { const fx = r() * 1900, fy = 790 + r() * 270; K.blob(x, r, fx, fy, 4, 4, ['#f4f1ea', '#f4c542', '#f0a0b4'][i % 3], 1.5); }
     [[210, 884, 110], [490, 884, 120], [750, 884, 90]].forEach(q => P.ombre(x, q[0], q[1], q[2], 14, 0.4, '#1c3a1c'));
+    // à droite, une montgolfière monte voir de plus près ; elle a un œil, elle aussi
+    P.ombre(x, 1752, 900, 130, 12, 0.35, '#1c3a1c'); { const d = []; for (let i = 0; i <= 22; i++) { const a = Math.PI * 0.86 + i / 22 * Math.PI * 1.28; d.push([1752 + Math.cos(a) * 160, 330 + Math.sin(a) * 178]); } d.push([1790, 560], [1714, 560]);
+      P.dans(x, r, d, 8, () => { ['#e2503c', '#fbdc8c', '#3a78b8', '#fbdc8c', '#e2503c', '#fbdc8c', '#3a78b8'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); const u = -1 + i * 2 / 7, v = -1 + (i + 1) * 2 / 7; x.moveTo(1752, 130); x.quadraticCurveTo(1752 + u * 262, 330, 1752 + u * 40, 570); x.lineTo(1752 + v * 40, 570); x.quadraticCurveTo(1752 + v * 262, 330, 1752, 130); x.fill(); K.line(x, r, Array.from({ length: 12 }, (_, k) => { const t = k / 11; return [1752 + 2 * t * (1 - t) * u * 262 + t * t * u * 40, (1 - t) * (1 - t) * 130 + 2 * t * (1 - t) * 330 + t * t * 570]; }), 4, C.INK, 0.4); }); }); }
+    K.blob(x, r, 1752, 330, 74, 74, '#fbf0d8', 6); K.almond(x, r, 1752, 330, 52, 31, C.BLUE, 0, 0, 1); P.forme(x, r, [[1710, 552], [1794, 552], [1798, 578], [1706, 578]], '#d8483c', '#8a2834', 5);
+    [[1712, 578, 1716, 672], [1792, 578, 1788, 672]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 4, C.INK, 0.2)); K.shape(x, r, [[1740, 632], [1752, 594], [1764, 632]], '#f8c040', 3.5); P.forme(x, r, [[1702, 668], [1802, 668], [1792, 746], [1712, 746]], '#d89c5c', '#8a5438', 6); [694, 720].forEach(y => K.line(x, r, [[1706, y], [1798, y]], 3, C.INK, 0.4)); [1728, 1752, 1776].forEach(q => K.line(x, r, [[q, 670], [q, 744]], 2.5, C.INK, 0.4)); P.forme(x, r, [[1694, 658], [1810, 658], [1810, 676], [1694, 676]], '#a86c44', '#6c3c34', 5);
+    K.line(x, r, [[1716, 746], [1660, 840], [1612, 880]], 4, C.INK, 0.6); P.forme(x, r, [[1590, 880], [1632, 880], [1638, 912], [1584, 912]], '#c8a07c', '#8a6450', 5);
     // la lumière : plein jour, un peu trop blanc
     P.lumiere(x, { ombre: '#24406a', force: 0.26, feux: [{ x: 760, y: 330, r: 700, k: 1 }, { x: 450, y: 800, r: 620, k: 0.9 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);

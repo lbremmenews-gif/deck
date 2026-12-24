@@ -1,5 +1,6 @@
 // Illustrations des cartes : une petite scène par carte, où le héros de la classe FAIT ce que dit la carte.
 // Dessinées en code, dans le même trait que le reste (window.inkKit de cards.js). Repère d'une scène : 324 × 224,
+// Après l'export vers Resources/CardArt : python3 outils/fonddecarte.py - <images>, qui détoure le papier (le jeu glisse une couleur dessous, CardTint.cs).
 // posée sur le panneau d'image du cadre de carte (à 30 × 80 sur la face 384 × 600).
 (function () {
   const K = window.inkKit, INK = K.INK, CREAM = K.CREAM, RED = K.RED, GREEN = K.GREEN, BLUE = K.BLUE, YELLOW = K.YELLOW, FLESH = K.FLESH;

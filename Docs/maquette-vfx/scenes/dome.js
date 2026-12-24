@@ -29,8 +29,15 @@ window.SCENES.dome = S => {
     P.forme(x, r, [[-10, 760], [1930, 760], [1930, 1090], [-10, 1090]], '#fbf8f0', '#b4c0d6', 6);
     for (let i = 0; i < 13; i++) K.blob(x, r, i * 160, 764 + (i % 2) * 8, 110, 20, '#fbf8f0', 0);
     [[220, 900, 150], [640, 900, 150]].forEach(q => P.ombre(x, q[0], q[1], q[2], 16, 0.35, '#3a5a8a'));
+    // à droite, un escalier peint en ciel et une porte, au bout du monde ; elle est restée entrouverte
+    { const n = 7; for (let k = n; k >= 0; k--) { const y = 900 - k * 34, x0 = 1572 + k * 18; P.forme(x, r, [[x0, y], [1932, y], [1932, y + 38], [x0, y + 38]], '#e8f2f8', '#8cb8dc', 5); } }
+    P.ombre(x, 1740, 944, 190, 12, 0.3, '#3a5a8a'); P.forme(x, r, [[1716, 662], [1716, 372], [1880, 372], [1880, 662]], '#fbf0d8', '#d8c0a8', 7); P.forme(x, r, [[1734, 660], [1734, 392], [1862, 392], [1862, 660]], '#2c2450', '#4a2c5c', 5); [[1838, 440], [1812, 500], [1846, 560], [1826, 612]].forEach(q => K.blob(x, r, q[0], q[1], 3, 3, '#fbe49a', 0));
+    P.forme(x, r, [[1734, 660], [1734, 392], [1804, 410], [1804, 690]], '#8cc4e8', '#5a9ccc', 6); K.blob(x, r, 1790, 552, 7, 7, '#f8d058', 3.5); K.blob(x, r, 1764, 470, 24, 10, '#f4f8fa', 0); K.blob(x, r, 1772, 460, 14, 10, '#f4f8fa', 0);
+    P.forme(x, r, [[1748, 312], [1848, 312], [1848, 354], [1748, 354]], '#4fa868', '#2c7054', 5); K.line(x, r, [[1772, 333], [1820, 333]], 6, C.CREAM, 0.2); K.line(x, r, [[1806, 321], [1822, 333], [1806, 345]], 6, C.CREAM, 0.2);
+    // les pots de peinture et le rouleau de l'équipe de nuit
+    P.ombre(x, 1626, 1004, 110, 10, 0.35, '#3a5a8a'); [[1580, 944, '#6cb4e4'], [1652, 952, '#fbfaf4']].forEach(q => { P.forme(x, r, [[q[0] - 32, q[1]], [q[0] + 32, q[1]], [q[0] + 29, q[1] + 54], [q[0] - 29, q[1] + 54]], '#d4d8e4', '#8c94ac', 5); P.forme(x, r, K.ellipsePts(q[0], q[1], 32, 10, 20), q[2], q[2], 5); P.forme(x, r, [[q[0] - 18, q[1] + 2], [q[0] - 6, q[1] + 4], [q[0] - 7, q[1] + 34], [q[0] - 16, q[1] + 28]], q[2], q[2], 3); });
     // la lumière : un jour de théâtre
-    P.lumiere(x, { ombre: '#1c3a6a', force: 0.3, feux: [{ x: 780, y: 340, r: 640, k: 1 }, { x: 430, y: 640, r: 600, k: 0.9 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
+    P.lumiere(x, { ombre: '#1c3a6a', force: 0.16, feux: [{ x: 780, y: 340, r: 640, k: 1 }, { x: 430, y: 640, r: 600, k: 0.9 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'feuille');
     P.vignette(x, 0.42, 760, 560, 700, 1350, '10,30,70');

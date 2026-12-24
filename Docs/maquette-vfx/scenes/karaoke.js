@@ -8,10 +8,10 @@ window.SCENES.karaoke = S => {
   const BULBS = []; for (let k = 0; k <= 14; k++) { const t = k / 14; BULBS.push([520 + t * 1380, 30 + Math.sin(t * Math.PI) * 26 + (k % 2 ? 4 : 0)]); }
   S.decor((x, r) => {
     // le rideau de velours, pli après pli
-    for (let i = 0; i < 27; i++) { const cx = i * 74 - 10 + r() * 14; P.forme(x, r, [[cx, -10], [cx + 78, -10], [cx + 84, 836], [cx - 6, 836]], i % 2 ? '#8c2f55' : '#a53a62', i % 2 ? '#3a0f2c' : '#4a1436', 0, null); K.line(x, r, [[cx, -10], [cx - 4, 836]], 2.2, '#2a0a1c', 1.5); }
+    for (let i = 0; i < 27; i++) { const cx = i * 74 - 10 + r() * 14; P.forme(x, r, [[cx, -10], [cx + 78, -10], [cx + 84, 836], [cx - 6, 836]], i % 2 ? '#c8407c' : '#e0588c', i % 2 ? '#7a2460' : '#8c2c68', 0, null); K.line(x, r, [[cx, -10], [cx - 4, 836]], 2.2, '#2a0a1c', 1.5); }
     for (let i = 0; i < 16; i++) star(x, r, 540 + r() * 1340, 360 + r() * 300, 7 + r() * 9, '#f2d27a', 2);
     P.forme(x, r, [[-10, 820], [1930, 820], [1930, 846], [-10, 846]], '#d9a531', '#8a6420', 4);
-    P.plancher(x, r, 846, 1080, 960, { c0: '#3a1c28', c1: '#7a4636', n: 18 });
+    P.plancher(x, r, 846, 1080, 960, { c0: '#a8503c', c1: '#d88a50', n: 18 });
     // la guirlande
     P.chainette(x, r, 520, 30, 1900, 30, 34, 2.5, C.INK);
     BULBS.forEach((b, i) => K.blob(x, r, b[0], b[1] + 12, 8, 10, ['#f6d06a', '#ff8aa8', '#8ad0ff'][i % 3], 2.5));
@@ -19,7 +19,7 @@ window.SCENES.karaoke = S => {
     S.bande(x, r, 'planches', { fill: '#e0b070' });
     // l'écran des paroles, sur son meuble à roulettes
     P.ombre(x, 210, 968, 170, 18, 0.5);
-    P.forme(x, r, [[110, 700], [310, 700], [322, 950], [98, 950]], '#5a4a66', '#221a2c', 5); K.blob(x, r, 120, 958, 10, 10, C.INK, 0); K.blob(x, r, 300, 958, 10, 10, C.INK, 0);
+    P.forme(x, r, [[110, 700], [310, 700], [322, 950], [98, 950]], '#8a6cb0', '#54407c', 6); K.blob(x, r, 120, 958, 10, 10, C.INK, 0); K.blob(x, r, 300, 958, 10, 10, C.INK, 0);
     P.forme(x, r, [[60, 430], [360, 430], [360, 690], [60, 690]], '#d8ccb0', '#8a7f6a', 6);
     P.forme(x, r, [[82, 452], [338, 452], [338, 640], [82, 640]], '#3a4aa8', '#1a1c5a', 4);
     S.text(x, '♪  je suis son sosie  ♪', 210, 520, 20, '#f6eed6', { max: 236 });
@@ -40,13 +40,13 @@ window.SCENES.karaoke = S => {
     P.forme(x, r, K.ellipsePts(1680, 218, 68, 68, 26), '#e6eaf2', '#6a708a', 5);
     for (let k = -2; k <= 2; k++) { K.line(x, r, K.ellipsePts(1680, 218 + k * 24, Math.sqrt(68 * 68 - k * k * 576), 6, 14).slice(0, 8), 1.4, '#4a4e66', 0.3); K.line(x, r, [[1680 + k * 24, 152 + Math.abs(k) * 8], [1680 + k * 26, 284 - Math.abs(k) * 8]], 1.4, '#4a4e66', 0.3); }
     // la lumière : la salle dans le noir, la poursuite sur la scène, le néon, l'écran
-    P.lumiere(x, { ombre: '#12061c', force: 0.6, flou: 30,
+    P.lumiere(x, { ombre: '#4a1650', force: 0.24, flou: 30,
       feux: [{ x: 1035, y: 600, r: 760, sy: 0.6, k: 1, c: '255,230,170', a: 0.14 }, { x: 250, y: 360, r: 300, k: 0.9, c: '255,130,190', a: 0.3 }, { x: 210, y: 560, r: 300, k: 0.9, c: '130,150,255', a: 0.2 },
         { x: 420, y: 800, r: 260, k: 0.7 }, { x: 1680, y: 218, r: 260, k: 0.9 }, { x: 1200, y: 30, r: 900, sy: 0.16, k: 0.7 }, { x: 1160, y: 960, r: 520, sy: 0.3, k: 0.5 }] });
     S.fiche(x);
     S.enseigne(x, r, 'bois', { wood: '#5a2a3c' });
     S.cartel(x, r);
-    P.vignette(x, 0.5, 960, 580, 740, 1350, '10,2,16');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '10,2,16');
   });
   // le néon grésille, les ampoules clignent une sur deux
   S.halo(250, 357, 230, { c: 'rose', min: 0.35, T: 0.7, sy: 0.5 });

@@ -126,30 +126,7 @@ namespace Deck.UI
             else if (a.id == "machin") MaTeaser(world);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
-            bool told = !string.IsNullOrEmpty(a.whisper);
-            float x = 1214f, y = told ? 96f : 158f, w = 650f, h = told ? 860f : 736f, go = told ? 784f : 660f;
-            FairBox(_phase, x + 10, y + 14, w, h, new Color(0f, 0f, 0f, 0.4f), "Ombre du papier");
-            Image paper = FairBox(_phase, x, y, w, h, UiKit.Hex(0xf1ead7), "Consigne");
-            UiKit.InkOutline(paper.gameObject, 5f);
-            FairBox(_phase, x + 16, y + 16, w - 32, 4, UiKit.Ink); FairBox(_phase, x + 16, y + h - 20, w - 32, 4, UiKit.Ink);
-            TextMeshProUGUI title = FairTxt(_phase, a.title, x + 30, y + 34, w - 60, 84, 64, LiveRed);
-            Gothic(title, a.title); title.enableAutoSizing = true; title.fontSizeMin = 40f; title.fontSizeMax = 66f;
-            LiveFit(FairTxt(_phase, a.rule, x + 44, y + 130, w - 88, 200, 27, UiKit.Ink, false), 18f);
-            FairBox(_phase, x + 44, y + 346, w - 88, 3, UiKit.Ink);
-            FairTxt(_phase, "TA SOURIS", x + 44, y + 360, w - 88, 30, 20, LiveRed);
-            LiveFit(FairTxt(_phase, a.hand, x + 44, y + 392, w - 88, 112, 25, UiKit.Ink, false), 17f);
-            FairTxt(_phase, "SI VOUS RÉUSSISSEZ", x + 44, y + 516, w - 88, 30, 20, LiveRed);
-            LiveFit(FairTxt(_phase, a.prize, x + 44, y + 548, w - 88, 40, 27, UiKit.Ink), 15f, true);
-            if (told)
-            {
-                // à l'écran du possédé seulement
-                FairBox(_phase, x + 36, y + 604, w - 72, 116, UiKit.Hex(0x2a1016), "Murmure");
-                TextMeshProUGUI low = FairTxt(_phase, "« " + a.whisper + " »", x + 54, y + 610, w - 108, 104, 23, UiKit.Hex(0xf0a08c), false);
-                low.fontStyle = FontStyles.Italic; LiveFit(low, 15f);
-            }
-            DebugLiveReady = new Vector2(x + w * 0.5f, y + go);
-            if (!a.ready) KitButton(_phase, "bouton_rouge", "PRÊT", x + w * 0.5f, y + go, 360, 88, 36, UiKit.Cream, () => PlayFlow(FK.LiveReady));
-            else FairTxt(_phase, "On attend les autres…", x + 44, y + go - 28, w - 88, 56, 27, UiKit.Ink, false);
+            LiveBriefSheet(a);
         }
 
         // ------------------------------------------------------------------ la bande de la table
@@ -248,22 +225,34 @@ namespace Deck.UI
         /// <summary>Un mot qui jaillit (une lettre gravée, une mascotte chassée).</summary>
         private void LivePop(float x, float y, string text, Color c, float room = 1880f) { _livePopRoom = room; _livePopAt = Now; _livePopX = x; _livePopY = y; _livePopText = text; _livePopColor = c; }
 
+        // Le mot est sur un ruban (24 décembre : « SCANDALE ! » se coupait en deux et se perdait dans l'image), à la largeur du mot, sans sortir de l'écran.
         private void LivePopBuild(RectTransform top)
         {
-            TextMeshProUGUI t = FairTxt(top, "", 0, 0, 700, 160, 110, UiKit.Cream);
-            t.textWrappingMode = TextWrappingModes.NoWrap; // « SCANDALE ! » se coupait en « SCANDAL / E ! » (revue 46)
-            t.outlineWidth = 0.22f; t.outlineColor = new Color32(29, 26, 35, 255);
-            float wide = 1f; // un mot long près d'un bord se réduit pour rester entier à l'écran
+            RectTransform box = UiKit.Rect("Mot", top);
+            PlaceTL(box, 0, 0, 700, 128); box.pivot = new Vector2(0.5f, 0.5f);
+            var veil = box.gameObject.AddComponent<CanvasGroup>(); veil.blocksRaycasts = false; veil.interactable = false;
+            Image rib = Img(box, "ruban_titre", "Ruban"); UiKit.Stretch(rib.rectTransform);
+            TextMeshProUGUI t = Txt(box, "", 68, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
+            UiKit.Stretch(t.rectTransform); t.textWrappingMode = TextWrappingModes.NoWrap;
+            box.gameObject.SetActive(false);
+            string shown = ""; float wide = 0f;
             _mapAnim.Add((now, st) =>
             {
-                if (t == null) return;
-                float u = (now - _livePopAt) / 0.9f; bool on = u >= 0f && u < 1f;
-                t.enabled = on; if (!on) return;
-                if (t.text != _livePopText) { t.text = _livePopText; wide = t.Measure(_livePopText).x * 1.2f; }
-                float px = Mathf.Clamp(_livePopX, 240f, 1680f), pop = Mathf.Min(1f, Mathf.Min(_livePopRoom, 2f * Mathf.Min(px, 1920f - px) - 40f) / Mathf.Max(1f, wide));
-                t.color = new Color(_livePopColor.r, _livePopColor.g, _livePopColor.b, 1f - Mathf.Clamp01((u - 0.6f) / 0.4f));
-                LivePut(t, px, _livePopY - 90f * u);
-                t.transform.localScale = Vector3.one * pop * (u < 0.15f ? 0.5f + 0.7f * u / 0.15f : 1.2f - 0.2f * Mathf.Clamp01((u - 0.15f) / 0.2f));
+                if (box == null) return;
+                float u = (now - _livePopAt) / 1.1f; bool on = u >= 0f && u < 1f;
+                if (box.gameObject.activeSelf != on) box.gameObject.SetActive(on);
+                if (!on) return;
+                if (shown != _livePopText)
+                {
+                    shown = _livePopText; t.text = shown;
+                    wide = Mathf.Max(260f, t.Measure(shown).x + 190f); box.sizeDelta = new Vector2(wide, 128f);
+                }
+                rib.color = _livePopColor;
+                t.color = _livePopColor.g > 0.5f ? UiKit.Ink : UiKit.Cream;   // encre sur l'ocre, crème sur le rouge
+                veil.alpha = 1f - Mathf.Clamp01((u - 0.75f) / 0.25f);
+                float fit = Mathf.Min(1f, _livePopRoom / (wide * 1.05f)), half = wide * fit * 0.55f + 20f; // la place donnée au mot (l'écran de télé du Pape : 620)
+                LivePut(box, Mathf.Clamp(_livePopX, half, 1920f - half), Mathf.Max(150f, _livePopY - 60f * u));
+                box.localScale = Vector3.one * fit * (u < 0.12f ? 0.5f + 0.65f * u / 0.12f : 1.15f - 0.15f * Mathf.Clamp01((u - 0.12f) / 0.15f));
             });
         }
 

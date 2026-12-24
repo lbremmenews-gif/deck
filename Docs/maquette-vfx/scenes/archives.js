@@ -3,26 +3,29 @@
 window.SCENES = window.SCENES || {};
 window.SCENES.archives = S => {
   const { C, K, P } = S;
-  const STEEL = '#7d8a7a', STEEL2 = '#66725f';
-  const cabinet = (x, r, x0, y0, x1, y1, rows) => { P.forme(x, r, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#93a08e', '#56614f', 6); const h = (y1 - y0) / rows; for (let i = 0; i < rows; i++) { S.box(x, r, x0 + 12, y0 + i * h + 10, x1 - 12, y0 + (i + 1) * h - 6, STEEL2, 3); K.shape(x, r, [[(x0 + x1) / 2 - 22, y0 + i * h + 30], [(x0 + x1) / 2 + 22, y0 + i * h + 30], [(x0 + x1) / 2 + 22, y0 + i * h + 40], [(x0 + x1) / 2 - 22, y0 + i * h + 40]], '#cfc6b0', 2); S.box(x, r, (x0 + x1) / 2 - 30, y0 + i * h + 48, (x0 + x1) / 2 + 30, y0 + i * h + 64, C.CREAM, 2); } };
+  const STEEL = '#8fb09a', STEEL2 = '#6f9a86';
+  const cabinet = (x, r, x0, y0, x1, y1, rows) => { P.forme(x, r, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#a4c4a4', '#5c8a7c', 6); const h = (y1 - y0) / rows; for (let i = 0; i < rows; i++) { S.box(x, r, x0 + 12, y0 + i * h + 10, x1 - 12, y0 + (i + 1) * h - 6, STEEL2, 3); K.shape(x, r, [[(x0 + x1) / 2 - 22, y0 + i * h + 30], [(x0 + x1) / 2 + 22, y0 + i * h + 30], [(x0 + x1) / 2 + 22, y0 + i * h + 40], [(x0 + x1) / 2 - 22, y0 + i * h + 40]], '#cfc6b0', 2); S.box(x, r, (x0 + x1) / 2 - 30, y0 + i * h + 48, (x0 + x1) / 2 + 30, y0 + i * h + 64, C.CREAM, 2); } };
   S.layout('objets'); S.sansFiche();
   const VX = 690, VY = 430;
   S.decor((x, r) => {
     // les Archives : une allée de classeurs qui s'enfonce dans le noir, une lampe tous les dix pas
-    x.fillStyle = '#131c20'; x.fillRect(0, 0, 1920, 1080);
-    const mur = (xa, xb, ya0, ya1, yb0, yb1) => { P.forme(x, r, [[xa, ya0], [xb, yb0], [xb, yb1], [xa, ya1]], '#7d8a7a', '#3a463e', 5, [xa, 0, xb, 0]);
+    x.fillStyle = '#2c5a5c'; x.fillRect(0, 0, 1920, 1080);
+    const mur = (xa, xb, ya0, ya1, yb0, yb1) => { P.forme(x, r, [[xa, ya0], [xb, yb0], [xb, yb1], [xa, ya1]], '#8fb09a', '#44706a', 5, [xa, 0, xb, 0]);
       for (let k = 1; k < 7; k++) K.line(x, r, [[xa, ya0 + (ya1 - ya0) * k / 7], [xb, yb0 + (yb1 - yb0) * k / 7]], 2.2, C.INK, 1);
       for (let k = 1; k < 9; k++) { const t = 1 - Math.pow(1 - k / 9, 2.1), xx = xa + (xb - xa) * t, y0 = ya0 + (yb0 - ya0) * t, y1 = ya1 + (yb1 - ya1) * t; K.line(x, r, [[xx, y0], [xx, y1]], 3 - t * 1.6, C.INK, 1);
         for (let j = 0; j < 7; j++) { const yy = y0 + (y1 - y0) * (j + 0.5) / 7, w = 22 * (1 - t * 0.8) * (xb > xa ? -1 : 1); x.save(); x.globalAlpha = 0.8; K.line(x, r, [[xx + w * 0.4, yy], [xx + w * 1.5, yy + (VY - yy) * 0.02]], 3.5 * (1 - t * 0.6), '#e9e2cf', 0.5); x.restore(); } } };
     mur(470, 646, 20, 900, 392, 500); mur(910, 734, 20, 900, 392, 500);
-    P.forme(x, r, [[470, 900], [646, 500], [734, 500], [910, 900]], '#5a5148', '#231e22', 4);
-    P.forme(x, r, [[470, 20], [646, 392], [734, 392], [910, 20]], '#2a3236', '#161e22', 4);
-    x.fillStyle = '#0a1014'; x.fillRect(646, 392, 88, 108); P.oeil(x, r, VX, 446, 16, '#f0c552', 1, { blanc: '#f0c552', trait: '#0a1014', fente: 1, lw: 2 });
+    P.forme(x, r, [[470, 900], [646, 500], [734, 500], [910, 900]], '#c2412b', '#6a2430', 4);
+    P.forme(x, r, [[470, 20], [646, 392], [734, 392], [910, 20]], '#3f7478', '#24484e', 4);
+    x.fillStyle = '#16282e'; x.fillRect(646, 392, 88, 108); P.oeil(x, r, VX, 446, 16, '#f0c552', 1, { blanc: '#f0c552', trait: '#0a1014', fente: 1, lw: 2 });
     [[0.0, 1], [0.42, 0.62], [0.66, 0.4], [0.82, 0.25]].forEach(q => { const t = q[0], ly = 20 + (392 - 20) * t, s = q[1]; K.line(x, r, [[VX, ly], [VX, ly + 70 * s]], 3 * s + 1, C.INK, 0.5); P.forme(x, r, [[VX - 36 * s, ly + 110 * s], [VX + 36 * s, ly + 110 * s], [VX + 16 * s, ly + 68 * s], [VX - 16 * s, ly + 68 * s]], '#58a05c', '#2f5a34', 3); });
     // les classeurs de face, à droite, qui continuent derrière la feuille ; le sol
     for (let i = 0; i < 7; i++) cabinet(x, r, 910 + i * 150, 20, 1060 + i * 150, 900, 8);
-    P.forme(x, r, [[-10, 900], [1930, 896], [1930, 1090], [-10, 1090]], '#6a5f58', '#2a2428', 6);
+    P.forme(x, r, [[-10, 900], [1930, 896], [1930, 1090], [-10, 1090]], '#d0a878', '#8a6058', 6);
     for (let i = 0; i < 16; i++) { x.save(); x.globalAlpha = 0.4; K.line(x, r, [[VX + (i - 8) * 60, 902], [VX + (i - 8) * 240, 1082]], 2, C.INK, 1.5); x.restore(); }
+    // l'échelle roulante, sur son rail, et un tiroir resté ouvert tout en haut
+    K.line(x, r, [[912, 46], [1930, 44]], 12, C.INK, 0.4); K.line(x, r, [[912, 46], [1930, 44]], 6, C.BRASS, 0.4); [[1600, 1560], [1730, 1700]].forEach(q => { K.line(x, r, [[q[0], 40], [q[1], 946]], 20, C.INK, 0.6); K.line(x, r, [[q[0], 40], [q[1], 946]], 11, '#c8844c', 0.6); }); for (let k = 0; k < 11; k++) { const t = (k + 0.6) / 11.4, y = 40 + 906 * t; K.line(x, r, [[1600 - 40 * t, y], [1730 - 30 * t, y]], 16, C.INK, 0.5); K.line(x, r, [[1602 - 40 * t, y], [1728 - 30 * t, y]], 8, '#e0a868', 0.5); } [1560, 1700].forEach(q => K.blob(x, r, q, 950, 13, 13, '#3a3448', 5));
+    P.forme(x, r, [[1798, 250], [1930, 250], [1930, 340], [1780, 340]], '#a4c4a4', '#5c8a7c', 6); [[1822, '#d8402c'], [1856, '#f0c552'], [1890, '#3a78b8']].forEach(q => K.shape(x, r, [[q[0] - 16, 190], [q[0] + 22, 184], [q[0] + 24, 252], [q[0] - 16, 252]], q[1], 4)); S.box(x, r, 1836, 286, 1900, 308, C.CREAM, 3);
     // devant, le grand classeur
     P.ombre(x, 270, 986, 250, 20, 0.6);
     cabinet(x, r, 60, 300, 460, 980, 5);
@@ -33,12 +36,12 @@ window.SCENES.archives = S => {
     [[560, 930, 5], [600, 940, 8], [880, 938, 6]].forEach(q => { for (let k = 0; k < q[2]; k++) K.shape(x, r, [[q[0] - 34 + (k % 2) * 4, q[1] - k * 9], [q[0] + 34 + (k % 3) * 3, q[1] - k * 9], [q[0] + 34, q[1] - k * 9 + 9], [q[0] - 34, q[1] - k * 9 + 9]], k % 3 ? '#e9d7a8' : '#f1e7cf', 2.5); });
     K.line(x, r, [[810, 760], [790, 680], [826, 640]], 6, C.INK, 0.3); P.forme(x, r, [[796, 628], [864, 628], [852, 598], [810, 598]], '#58a05c', '#2f5a34', 4);
     // la lumière : le noir bleu des Archives, les lampes de l'allée de plus en plus petites, la lampe du bureau
-    P.lumiere(x, { ombre: '#060e14', force: 0.68,
+    P.lumiere(x, { ombre: '#10343c', force: 0.26,
       feux: [{ x: 830, y: 690, r: 360, k: 1, c: '255,200,110', a: 0.34 }, { x: VX, y: 130, r: 330, k: 0.95, c: '255,214,150', a: 0.2 }, { x: VX, y: 250, r: 200, k: 0.8, c: '255,214,150', a: 0.16 }, { x: VX, y: 330, r: 120, k: 0.7, c: '255,214,150', a: 0.14 }, { x: 260, y: 600, r: 520, k: 0.75 }, { x: 690, y: 900, r: 420, sy: 0.3, k: 0.5 }] });
     P.brume(x, 380, 520, '40,70,80', 0.18, 0, 640, 740);
     S.fiche(x);
     S.support(x, r, 'fiche');
-    P.vignette(x, 0.5, 560, 600, 600, 1300, '2,8,12');
+    P.vignette(x, 0.26, 900, 600, 760, 1350, '8,40,46');
   });
   // les lampes de l'allée vacillent chacune à son rythme ; des feuilles volantes descendent l'allée
   S.halo(VX, 130, 170, { c: 'or', min: 0.5, T: 2.3 }); S.halo(VX, 250, 100, { c: 'or', min: 0.3, T: 0.4, phase: 1 }); S.halo(VX, 330, 60, { c: 'or', min: 0.5, T: 3.1, phase: 2 });

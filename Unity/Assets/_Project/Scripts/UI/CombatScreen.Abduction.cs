@@ -11,7 +11,7 @@ namespace Deck.UI
     /// <summary>
     /// « L'Enlèvement » à l'écran (demande de Loïc du 8 décembre : un héros est enlevé par l'ovni et revient avec un membre robot).
     /// Quand les règles envoient l'événement « enlevement » (siège enlevé, membre remplacé), une scène de cinq secondes passe
-    /// par-dessus tout : la nuit, la soucoupe qui descend, le rayon vert, la carte du héros qui monte dedans, puis qui retombe
+    /// par-dessus tout : la campagne endormie, la soucoupe qui descend, le rayon vert, la carte du héros qui monte dedans, puis qui retombe
     /// avec son membre en fer-blanc, et une phrase. Un clic la passe. Le compte rendu du vote attend dessous.
     /// Dessin de la soucoupe : Resources/Ovni/soucoupe.png (source Docs/maquette-vfx/etats.js).
     /// </summary>
@@ -51,6 +51,18 @@ namespace Deck.UI
             return cls == "hibou" ? "une patte en fer-blanc" : "une jambe en fer-blanc";
         }
 
+        /// <summary>Un des deux tableaux de la campagne, plein écran ; rien si l'image manque (le voile de nuit reste).</summary>
+        private RawImage AbductionField(RectTransform layer, string decor)
+        {
+            Texture2D tex = GreyboxArt.Extra("Decors/" + decor);
+            if (tex == null) return null;
+            RectTransform rt = UiKit.Rect("Campagne", layer);
+            var ri = rt.gameObject.AddComponent<RawImage>();
+            ri.texture = tex; ri.raycastTarget = false;
+            Place(rt, 960, 540, StageW, StageH);
+            return ri;
+        }
+
         private void AbductionShow(F.FlowView f, int seat, int limb, int me)
         {
             if (_topStage == null) return;
@@ -81,19 +93,26 @@ namespace Deck.UI
             UiKit.Stretch(veil.rectTransform); veil.rectTransform.offsetMin = new Vector2(-400f, -400f); veil.rectTransform.offsetMax = new Vector2(400f, 400f);
             veil.raycastTarget = true;
 
-            // le rayon : trois bandes vert acide l'une dans l'autre, de la trappe de la soucoupe jusqu'au sol
+            // la campagne endormie, puis la même éclairée par la soucoupe : les vaches se réveillent (dessins : Docs/maquette-vfx/enlevement.js)
+            AbductionField(layer, "enlevement_nuit");
+            RawImage lit = AbductionField(layer, "enlevement_rayon");
+            if (lit != null) lit.color = new Color(1f, 1f, 1f, 0f);
+
+            // le rayon : un cône vert acide, de la trappe de la soucoupe jusqu'au rond couché dans les blés, et des épis qui s'envolent dedans
             RectTransform beam = UiKit.Rect("Rayon", layer);
-            Place(beam, 960, 590, 440, 720); // de la trappe (y 230) au sol sous la carte (y 950) : la phrase, plus bas, reste hors du rayon
+            Place(beam, 960, 605, 760, 740);
             var beamCg = beam.gameObject.AddComponent<CanvasGroup>();
             beamCg.alpha = 0f; beamCg.blocksRaycasts = false;
-            float[] widths = { 440f, 320f, 200f };
-            for (int i = 0; i < widths.Length; i++)
+            Image cone = Img(beam, "enlevement_faisceau", "Lumière");
+            if (cone.sprite == null) cone.color = new Color(AlienGreen.r, AlienGreen.g, AlienGreen.b, 0.2f);
+            Local(cone.rectTransform, 0, 0, 760, 740);
+            cone.raycastTarget = false;
+            var straws = new RectTransform[_art != null && _art.Ui("enlevement_brin") != null ? 9 : 0];
+            for (int i = 0; i < straws.Length; i++)
             {
-                Image b = Img(beam, "__aucun", "Lumière");
-                b.sprite = null;
-                b.color = new Color(AlienGreen.r, AlienGreen.g, AlienGreen.b, 0.14f + i * 0.04f);
-                Local(b.rectTransform, 0, 0, widths[i], 720);
-                b.raycastTarget = false;
+                Image s = Img(beam, "enlevement_brin", "Épi"); s.raycastTarget = false;
+                straws[i] = s.rectTransform;
+                Local(straws[i], 0, 330, 36, 72);
             }
 
             // la carte du héros (elle monte), puis la même avec son membre en fer-blanc (elle retombe)
@@ -112,11 +131,14 @@ namespace Deck.UI
             const float saucerY = 170f;
             Place(saucer, 960, -200, 600, 300);
 
-            // la phrase, en bas, sous la carte (la carte s'arrête à y 925)
-            TextMeshProUGUI line = Txt(layer, taken, 34, UiKit.Cream, false, TextAlignmentOptions.Center);
+            // la phrase, en bas, sous la carte (la carte s'arrête à y 925), sur sa bande de papier
+            Image strip = Img(layer, "__aucun", "Bande de la phrase"); strip.sprite = null; strip.color = UiKit.Cream; strip.raycastTarget = false;
+            Place(strip.rectTransform, 960, 988, 860, 62);
+            UiKit.InkOutline(strip.gameObject, 4f);
+            TextMeshProUGUI line = Txt(layer, taken, 34, UiKit.Ink, false, TextAlignmentOptions.Center);
             line.fontStyle = FontStyles.Italic;
             line.enableAutoSizing = true; line.fontSizeMin = 20; line.fontSizeMax = 34;
-            Place(line.rectTransform, 960, 985, 1500, 54);
+            Place(line.rectTransform, 960, 986, 800, 54);
             line.raycastTarget = false;
 
             float start = Now;
@@ -139,7 +161,16 @@ namespace Deck.UI
                 saucer.localEulerAngles = new Vector3(0, 0, Mathf.Sin(now * 2.1f) * 2.5f);
                 // 0,6 s : le rayon s'allume ; il s'éteint quand le héros est reposé
                 float on = Mathf.Clamp01((t - 0.6f) / 0.25f) * (t > 3.9f ? Mathf.Clamp01(1f - (t - 3.9f) / 0.3f) : 1f);
-                beamCg.alpha = on * (0.85f + 0.15f * Mathf.Sin(now * 17f));
+                beamCg.alpha = on * (0.88f + 0.12f * Mathf.Sin(now * 17f));
+                if (lit != null) lit.color = new Color(1f, 1f, 1f, on); // sans trembler : la vache endormie se verrait à travers la vache debout
+                for (int i = 0; i < straws.Length; i++)
+                {
+                    // chacun monte à son pas, de plus en plus près du milieu, et disparaît sous la trappe
+                    float u = Mathf.Repeat(t * (0.3f + 0.05f * (i % 4)) + i * 0.37f, 1f), side = (i % 2 == 0 ? -1f : 1f) * (0.35f + 0.6f * ((i * 0.618f) % 1f));
+                    straws[i].anchoredPosition = new Vector2(side * Mathf.Lerp(310f, 50f, u) + Mathf.Sin(now * 2f + i) * 8f, Mathf.Lerp(-320f, 330f, u));
+                    straws[i].localEulerAngles = new Vector3(0f, 0f, now * (i % 2 == 0 ? 70f : -55f) + i * 40f);
+                    float z = Mathf.Lerp(1f, 0.4f, u); straws[i].localScale = new Vector3(z, z, 1f);
+                }
                 // 0,9 à 2,1 s : la carte monte dans le rayon, rapetisse et tourne un peu
                 if (t < 2.1f)
                 {

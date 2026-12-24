@@ -31,24 +31,24 @@ window.SCENES.phalene = S => {
   };
   S.decor((x, r) => {
     // le ciel de nuit, la lune pleine à droite, les étoiles
-    P.ciel(x, 0, 640, [[0, '#0b1030'], [0.6, '#1e2c58'], [1, '#3a4a78']]);
+    P.ciel(x, 0, 640, [[0, '#24307c'], [0.6, '#4a5cb0'], [1, '#a08cc8']]);
     P.etoiles(x, r, 200, 0, 0, 1920, 600);
     P.lune(x, r, 1690, 170, 50, { croissant: 0, fill: '#f2ecd2' });
     // l'orée du bois au loin, puis le pré
-    P.collines(x, r, 640, 60, [0.5, 0.9, 0.6, 1, 0.7, 0.4, 0.8, 0.6, 0.9], '#16203e', '#1c2848', 4, 700);
-    for (let i = 0; i < 22; i++) P.arbre(x, r, 30 + i * 90 + r() * 40, 640 - r() * 30, 120 + r() * 90, { sapin: i % 3 !== 1, fill: '#0f1830', fill2: '#16223e', bois: '#0f1426', lw: 3 });
-    P.forme(x, r, [[-10, 660], [700, 650], [1930, 664], [1930, 1090], [-10, 1090]], '#2c4a44', '#16302c', 5);
-    P.herbe(x, r, 0, 700, 1920, 1060, 260, '#0c1c1a', 18);
+    P.collines(x, r, 640, 60, [0.5, 0.9, 0.6, 1, 0.7, 0.4, 0.8, 0.6, 0.9], '#3f5a8c', '#304878', 5, 700);
+    for (let i = 0; i < 22; i++) P.arbre(x, r, 30 + i * 90 + r() * 40, 640 - r() * 30, 120 + r() * 90, { sapin: i % 3 !== 1, fill: '#2c6470', fill2: '#24505f', bois: '#3a2c44', lw: 4 });
+    P.forme(x, r, [[-10, 660], [700, 650], [1930, 664], [1930, 1090], [-10, 1090]], '#5c9a60', '#2c6a54', 6);
+    P.herbe(x, r, 0, 700, 1920, 1060, 260, '#235646', 18);
     // l'armoire plantée dans l'herbe, à droite, les portes entrouvertes, un cintre vide
     P.ombre(x, 1740, 996, 130, 16, 0.5);
-    P.forme(x, r, [[1652, 738], [1828, 738], [1828, 990], [1652, 990]], '#8a5a3a', '#4a2e1e', 6);
+    P.forme(x, r, [[1652, 738], [1828, 738], [1828, 990], [1652, 990]], '#d08850', '#8a4c3c', 6);
     P.forme(x, r, [[1640, 724], [1840, 724], [1840, 744], [1640, 744]], '#9a6a44', '#5b3f2a', 5);
     P.forme(x, r, [[1740, 752], [1740, 976], [1690, 984], [1690, 760]], '#14121c', '#0a0810', 3);
     K.line(x, r, [[1700, 780], [1730, 772]], 3, '#c9c4b4', 0.3); K.line(x, r, [[1715, 776], [1715, 766]], 2, '#c9c4b4', 0.3);
     P.forme(x, r, [[1740, 752], [1822, 752], [1822, 976], [1740, 976]], '#9a6a44', '#5b3f2a', 4); K.blob(x, r, 1752, 864, 5, 5, C.BRASS, 2);
     // le poteau de la lanterne, son bras, et la lanterne pendue
     P.ombre(x, 190, 1000, 120, 14, 0.5);
-    P.forme(x, r, [[128, 520], [154, 520], [160, 1000], [122, 1000]], '#6a4a32', '#3a281c', 5, [122, 0, 160, 0]);
+    P.forme(x, r, [[128, 520], [154, 520], [160, 1000], [122, 1000]], '#c08450', '#744434', 6, [122, 0, 160, 0]);
     K.line(x, r, [[140, 548], [LX, 548]], 8, C.INK, 0.3); K.line(x, r, [[150, 600], [210, 550]], 5, C.INK, 0.3);
     K.line(x, r, [[LX, 548], [LX, LY - 66]], 3, C.INK, 0.2);
     K.shape(x, r, [[LX - 26, LY - 66], [LX + 26, LY - 66], [LX + 34, LY - 50], [LX - 34, LY - 50]], '#3a3a44', 4);
@@ -59,12 +59,12 @@ window.SCENES.phalene = S => {
     [[LX - 14, LY - 20], [LX + 16, LY + 6], [LX - 6, LY + 24]].forEach(q => { K.blob(x, r, q[0] - 5, q[1], 6, 4, '#7a6a58', 1.5); K.blob(x, r, q[0] + 5, q[1], 6, 4, '#7a6a58', 1.5); });
     S.bande(x, r, 'herbe', { fill: '#d4cfa6' });
     // la lumière : la nuit bleue, la lanterne chaude à gauche, la lune à droite
-    P.lumiere(x, { ombre: '#060a24', force: 0.62, haut: 0.2,
+    P.lumiere(x, { ombre: '#1c2464', force: 0.24, haut: 0.2,
       feux: [{ x: LX, y: LY, r: 520, k: 0.95, c: '255,196,110', a: 0.4 }, { x: 1690, y: 170, r: 460, k: 0.7, c: '190,205,255', a: 0.15 }, { x: 1035, y: 760, r: 760, sy: 0.2, k: 1 }, { x: 1740, y: 860, r: 220, k: 0.5 }] });
     S.fiche(x);
     S.enseigne(x, r, 'bois');
     S.cartel(x, r);
-    P.vignette(x, 0.5, 900, 560, 720, 1350, '2,4,20');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '20,24,80');
   });
   // la lanterne respire ; la poussière dorée tourne dans sa lumière
   S.halo(LX, LY, 200, { c: 'feu', min: 0.5, T: 1.6 });

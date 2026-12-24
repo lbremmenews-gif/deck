@@ -61,7 +61,7 @@ namespace Deck.UI
         {
             float x = pts.Max(p => p.x) + 70f, y = pts.Average(p => p.y);
             TextMeshProUGUI t = Txt(parent, "LA MAIN", 26, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 6);
-            t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
+            InkHalo.Add(t, 2.4f, UiKit.Cream);
             PlaceTL(t.rectTransform, x, y - 18f, 200f, 36f);
             t.rectTransform.localEulerAngles = new Vector3(0, 0, 4f);
         }

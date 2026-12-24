@@ -222,6 +222,7 @@ namespace Deck.UI
                 Image cov = GridBox(layer, Color.Lerp(GridBack, region, 0.4f), "Dos de la case");
                 if (_art != null && _art.Ui("case_tuile") != null) cov.sprite = _art.Ui("case_tuile");
                 Place(cov.rectTransform, o.x + (c.x + 0.5f) * cell, o.y + (c.y + 0.5f) * cell, s, s);
+                FresquePiece(cov, g, c.x, c.y, s);
                 covers.Add(cov.rectTransform);
             }
 

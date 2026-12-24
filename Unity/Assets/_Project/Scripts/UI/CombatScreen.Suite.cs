@@ -125,13 +125,13 @@ namespace Deck.UI
             }
             // sa réplique, sur un carton au-dessus de sa carte
             Image note = Img(box, "carton_aide", "Réplique de Napoléon");
-            Place(note.rectTransform, ccx, 286, 680, 112);
+            Place(note.rectTransform, ccx, 284, 720, 134);
             if (note.sprite != null) note.color = Color.white;
-            TextMeshProUGUI said = Txt(note.rectTransform, s.line ?? "", 22, UiKit.Ink, false);
+            TextMeshProUGUI said = Txt(note.rectTransform, s.line ?? "", 27, UiKit.Ink, false);
             said.fontStyle = FontStyles.Italic;
             said.textWrappingMode = TextWrappingModes.Normal;
-            Local(said.rectTransform, 0, -2, 620, 88);
-            said.enableAutoSizing = true; said.fontSizeMin = 15; said.fontSizeMax = 22;
+            Local(said.rectTransform, 0, -2, 650, 108);
+            said.enableAutoSizing = true; said.fontSizeMin = 15; said.fontSizeMax = 27;
 
             // l'affiche sur son chevalet : « À VENDRE » et le prix, ou « VENDU » sans rien écrire
             bool gone = s.sold || s.boughtHere || s.deposedMe;
@@ -144,12 +144,12 @@ namespace Deck.UI
 
             // ce que ça fait, en clair, sur un carton posé devant le chevalet
             Image help = Img(box, "carton_aide", "Carton de la Suite");
-            Place(help.rectTransform, 1300, 822, 660, 118);
+            Place(help.rectTransform, 1300, 824, 720, 142);
             if (help.sprite != null) help.color = Color.white;
-            TextMeshProUGUI what = Txt(help.rectTransform, SuiteExplain(s), 20, UiKit.Ink, false);
+            TextMeshProUGUI what = Txt(help.rectTransform, SuiteExplain(s), 24, UiKit.Ink, false);
             what.textWrappingMode = TextWrappingModes.Normal;
-            Local(what.rectTransform, 0, -2, 610, 96);
-            what.enableAutoSizing = true; what.fontSizeMin = 14; what.fontSizeMax = 20;
+            Local(what.rectTransform, 0, -2, 650, 116);
+            what.enableAutoSizing = true; what.fontSizeMin = 14; what.fontSizeMax = 24;
 
             // le bouton : se couronner (deux clics), ou pourquoi on ne peut pas
             bool can = s.canBuy && !f.hotel.ready;
@@ -163,17 +163,7 @@ namespace Deck.UI
             TextMeshProUGUI lab = buy.GetComponentInChildren<TextMeshProUGUI>();
 
             // le titre et la languette du retour (comme devant le Manchot et le Diable)
-            Image rib = Img(_phase, "ruban_titre", "Ruban");
-            Place(rib.rectTransform, 960, 132, 520, 84);
-            if (rib.sprite == null) rib.color = UiKit.Cream;
-            TextMeshProUGUI title = Txt(rib.rectTransform, "SUITE PRÉSIDENTIELLE", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
-            Local(title.rectTransform, 0, -2, 440, 56);
-            title.enableAutoSizing = true; title.fontSizeMin = 18; title.fontSizeMax = 26;
-            Image back = Img(_phase, "languette_retour", "Retour");
-            Place(back.rectTransform, 85, 950, 190, 120);
-            if (back.sprite == null) back.color = UiKit.Red;
-            MakeClickable(back, HotelBack);
-            HoverLift.Add(back, back.rectTransform, new Vector2(8f, 0f));
+            Image back = HotelSign("Suite présidentielle", 560f);
             DebugTarget("suite:retour", back);
 
             float confirmAt = _suiteConfirmAt, crownAt = _suiteCrownAt;

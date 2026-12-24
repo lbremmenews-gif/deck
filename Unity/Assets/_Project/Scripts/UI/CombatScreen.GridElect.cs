@@ -26,7 +26,7 @@ namespace Deck.UI
         private const float ElectSaidDy = 112f;
         private const float ElectBlankX = 1772f;
         // la tenture rouge derrière la couronne et les cartes (24 décembre, « trop austère ») ; Docs/maquette-vfx/tenture.js lit ces mesures
-        private const float ElectClothY = 172f, ElectClothW = 940f, ElectClothH = 448f;
+        private const float ElectClothY = 178f, ElectClothW = 940f, ElectClothH = 442f;
 
         private int _electBallotFor = -2;
         private float _electBallotAt = -10f;

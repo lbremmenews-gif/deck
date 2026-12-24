@@ -9,10 +9,14 @@ window.SCENES.illuminati = S => {
   const OEIL = [[440, 372], [460, 372], [760, 1100], [140, 1100]];
   S.decor((x, r) => {
     // l'alcôve : un mur de brique noire, un damier au sol, le néon rose qui bave, et l'œil qui éclaire ce qu'il regarde
-    P.mur(x, r, -10, 0, 1930, 764, { c0: '#3a3044', c1: '#1c1626', clair: '#4a4056', sombre: '#120e1a', dens: 0.3 });
-    P.dallage(x, r, 760, 1090, 450, { c0: '#e6dcc8', c1: '#1c1626', n: 16, rows: 5, vy: 520, large: 3200, air: '20,10,30', airA: 0.5 });
+    P.mur(x, r, -10, 0, 1930, 764, { c0: '#5a4aa0', c1: '#3c2f78', clair: '#7464b8', sombre: '#2c2260', dens: 0.34 });
+    // des yeux d'or peints au pochoir, une frise, et à droite le vestiaire : des toges violettes, toutes à la même taille
+    x.save(); x.globalAlpha = 0.8; for (let i = 0; i < 9; i++) { const cx = 60 + i * 226; K.shape(x, r, [[cx - 34, 92], [cx, 34], [cx + 34, 92]], '#e0ac35', 4); K.almond(x, r, cx, 74, 12, 7, C.CREAM, 0, 0, 1); } x.restore(); K.line(x, r, [[-10, 118], [1930, 117]], 8, '#e0ac35', 0.8); K.line(x, r, [[-10, 126], [1930, 125]], 3, C.INK, 0.8);
+    P.ombre(x, 1740, 800, 210, 18, 0.5); [1590, 1886].forEach(q => K.line(x, r, [[q, 340], [q, 800]], 13, C.INK, 0.4)); [1590, 1886].forEach(q => K.line(x, r, [[q, 344], [q, 796]], 6, '#e0ac35', 0.4)); K.line(x, r, [[1570, 344], [1906, 344]], 14, C.INK, 0.4); K.line(x, r, [[1574, 344], [1902, 344]], 7, '#e0ac35', 0.4);
+    [1646, 1738, 1830].forEach((q, i) => { K.line(x, r, [[q, 346], [q, 392]], 5, C.INK, 0.4); P.forme(x, r, [[q - 14, 392], [q + 14, 392], [q + 40, 424], [q + 50, 730], [q + 14, 744], [q - 18, 734], [q - 50, 742], [q - 40, 424]], i === 1 ? '#d8402c' : '#8a5ac0', i === 1 ? '#8a2430' : '#5a3490', 6); K.line(x, r, [[q - 8, 430], [q - 14, 728]], 3, C.INK, 0.8); K.line(x, r, [[q + 16, 440], [q + 22, 730]], 3, C.INK, 0.8); K.shape(x, r, [[q - 15, 500], [q, 474], [q + 15, 500]], '#f0c552', 3); });
+    P.dallage(x, r, 760, 1090, 450, { c0: '#e6dcc8', c1: '#4a2f78', n: 16, rows: 5, vy: 520, large: 3200, air: '60,30,100', airA: 0.2 });
     // deux rideaux de velours noir de chaque côté
-    P.rideau(x, r, -10, 110, 280, 780, { c0: '#3a2a4a', c1: '#0e0a16', plis: 4 }); P.rideau(x, r, 890, 780, 0, 780, { c0: '#3a2a4a', c1: '#0e0a16', plis: 4, embrasse: 0 });
+    P.rideau(x, r, -10, 110, 126, 780, { c0: '#d8483c', c1: '#7a1f38', plis: 4 }); P.rideau(x, r, 900, 790, 126, 780, { c0: '#d8483c', c1: '#7a1f38', plis: 4, embrasse: 0 });
     // la pyramide en carton, ses agrafes, son scotch
     P.ombre(x, 450, 770, 360, 26, 0.6);
     P.forme(x, r, [[140, 760], [450, 300], [760, 760]], '#d9b76a', '#8a6430', 7, [140, 0, 760, 0]);
@@ -23,11 +27,11 @@ window.SCENES.illuminati = S => {
     P.forme(x, r, [[380, 400], [450, 300], [520, 400]], '#f6e49a', '#d9a531', 5);
     S.text(x, 'ANNUIT CŒPTIS', 450, 540, 16, '#5b3f2a', { spacing: 2 }); S.text(x, '(OU PRESQUE)', 450, 562, 13, '#5b3f2a', { spacing: 2 });
     // la lumière
-    P.lumiere(x, { ombre: '#0a0614', force: 0.7, flou: 22, feux: [{ x: 700, y: 285, r: 460, k: 0.9, c: '255,90,170', a: 0.4 }, { x: 450, y: 360, r: 260, k: 1, c: '255,226,130', a: 0.5 }, { x: 1313, y: 560, r: 760, k: 0.6 }], formes: [c => P.poly(c, OEIL, 'rgba(255,255,255,0.75)')] });
+    P.lumiere(x, { ombre: '#241450', force: 0.26, flou: 22, feux: [{ x: 700, y: 285, r: 460, k: 0.9, c: '255,90,170', a: 0.4 }, { x: 450, y: 360, r: 260, k: 1, c: '255,226,130', a: 0.5 }, { x: 1313, y: 560, r: 760, k: 0.6 }], formes: [c => P.poly(c, OEIL, 'rgba(255,255,255,0.75)')] });
     P.rayon(x, OEIL, '255,226,130', 0.12, 22);
     S.fiche(x);
     S.support(x, r, 'parchemin', { fill: '#efe3c0' });
-    P.vignette(x, 0.6, 760, 560, 660, 1300, '6,2,12');
+    P.vignette(x, 0.28, 960, 560, 760, 1350, '30,10,60');
   });
   S.halo(450, 362, 150, { c: 'or', min: 0.5, T: 2.8 });
   S.halo(700, 285, 260, { c: 'rose', min: 0.35, T: 0.4, sy: 0.6 });

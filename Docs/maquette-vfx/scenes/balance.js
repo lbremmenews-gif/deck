@@ -8,20 +8,22 @@ window.SCENES.balance = S => {
   const CIERGES = [[286, 948, 70], [318, 962, 44], [806, 900, 84], [838, 914, 52], [778, 918, 40]];
   S.decor((x, r) => {
     // le mur du fond, bleu de nuit, et sa fresque passée : un soleil à œil, comme au dos du Livre
-    P.mur(x, r, 0, 0, 1920, 832, { c0: '#3c5894', c1: '#243563', clair: '#8fa6d8', sombre: '#0c1230', dens: 0.34, traits: 0.5, bh: 84, bw: 190 });
-    x.save(); x.globalAlpha = 0.5;
+    P.mur(x, r, 0, 0, 1920, 832, { c0: '#5a82cc', c1: '#3c5aa8', clair: '#9cb8ec', sombre: '#2a4080', dens: 0.34, traits: 0.5, bh: 84, bw: 190 });
+    x.save(); x.globalAlpha = 0.9;
     K.rays(x, r, 440, 540, 250, 330, 400, 24, '#6f8bc6', '#c9a24a', 2.5);
     K.ring(x, r, 440, 540, 250, 250, 226, 226, '#c9a24a', 2.5); K.ring(x, r, 440, 540, 206, 206, 198, 198, '#6f8bc6', 2);
     x.restore();
     x.save(); x.globalAlpha = 0.3; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 + 0.26; P.oeil(x, r, 440 + Math.cos(a) * 300, 540 + Math.sin(a) * 300, 17, '#c9a24a', 1, { lw: 2, blanc: '#8fa6d8' }); } x.restore();
     // une frise dorée en haut du mur, des pilastres sur les côtés
-    P.forme(x, r, [[-10, 0], [1930, 0], [1930, 40], [-10, 40]], '#1c2748', '#141c38', 5);
+    P.forme(x, r, [[-10, 0], [1930, 0], [1930, 40], [-10, 40]], '#2c4488', '#223468', 5);
     for (let i = 0; i < 40; i++) K.shape(x, r, [[i * 50 + 10, 44], [i * 50 + 35, 62], [i * 50 + 60, 44]], i % 2 ? '#c9a24a' : '#a33a2c', 3);
-    P.colonne(x, r, 6, 70, 800, 92, { c0: '#8fa0c4', c1: '#232a4c', cap: '#c9a24a', cap2: '#8a6a26' });
-    P.colonne(x, r, 872, 70, 800, 70, { c0: '#8fa0c4', c1: '#232a4c', cap: '#c9a24a', cap2: '#8a6a26' });
-    P.colonne(x, r, 1846, 70, 800, 96, { c0: '#8fa0c4', c1: '#232a4c', cap: '#c9a24a', cap2: '#8a6a26' });
+    P.colonne(x, r, 6, 70, 800, 92, { c0: '#f0e6d0', c1: '#8a94b8', cap: '#c9a24a', cap2: '#8a6a26' });
+    P.colonne(x, r, 872, 70, 800, 70, { c0: '#f0e6d0', c1: '#8a94b8', cap: '#c9a24a', cap2: '#8a6a26' });
+    P.colonne(x, r, 1846, 70, 800, 96, { c0: '#f0e6d0', c1: '#8a94b8', cap: '#c9a24a', cap2: '#8a6a26' });
     // le dallage en damier, qui fuit vers la balance
-    P.dallage(x, r, 832, 1080, 440, { c0: '#e6d9b6', c1: '#27223a', n: 16, rows: 5, vy: 600, large: 3400, air: '20,24,60', airA: 0.5 });
+    P.dallage(x, r, 832, 1080, 440, { c0: '#e6d9b6', c1: '#3c5aa8', n: 16, rows: 5, vy: 600, large: 3400, air: '50,70,140', airA: 0.2 });
+    // à droite, l'étagère des poids : du plus gros au plus petit
+    P.forme(x, r, [[1566, 560], [1800, 558], [1800, 584], [1566, 586]], '#e0a058', '#a8683c', 6); [[1602, 34, 74], [1666, 27, 58], [1720, 21, 44], [1762, 15, 32]].forEach(q => { K.ring(x, r, q[0], 558 - q[2] - 9, 10, 10, 5, 5, '#f0c552', 3); P.forme(x, r, [[q[0] - q[1], 558], [q[0] - q[1] * 0.8, 558 - q[2]], [q[0] + q[1] * 0.8, 558 - q[2]], [q[0] + q[1], 558]], '#f8d058', '#c88a30', 5); }); [1590, 1776].forEach(q => K.line(x, r, [[q, 586], [q, 622]], 9, C.INK, 0.3));
     // l'ombre de la balance sur le mur (elle vient du rayon, en haut à droite) et sur le sol
     P.portee(x, c => { c.fillRect(404, 330, 72, 520); c.fillRect(170, 290, 540, 22); c.fillRect(70, 512, 220, 40); c.fillRect(590, 512, 220, 40); }, -46, 34, 16, 0.38, '#080a22');
     P.ombre(x, 430, 905, 330, 46, 0.6, '6,8,30');
@@ -45,16 +47,16 @@ window.SCENES.balance = S => {
     // des cierges posés au sol, de part et d'autre des marches
     CIERGES.forEach(q => { P.ombre(x, q[0], q[1] + 4, 30, 7, 0.5); P.bougie(x, r, q[0], q[1], q[2], 22, '#f3ecd8'); });
     // la lumière : la nuit bleue de la salle, trouée par le rayon et par les deux flammes
-    P.lumiere(x, { ombre: '#0a0c34', force: 0.62, haut: 0.3, flou: 26,
+    P.lumiere(x, { ombre: '#1c2c74', force: 0.26, haut: 0.3, flou: 26,
       feux: [{ x: 300, y: 880, r: 230, k: 0.8, c: '255,180,90', a: 0.25 }, { x: 812, y: 820, r: 260, k: 0.85, c: '255,180,90', a: 0.28 }, { x: 420, y: 900, r: 420, sy: 0.3, k: 0.7 }, { x: 440, y: 420, r: 380, k: 0.5 }],
       formes: [c => P.poly(c, RAY, '#fff')] });
     P.rayon(x, RAY, '255,232,170', 0.2, 30);
     P.lueur(x, 410, 915, 300, '255,226,160', 0.12, 0.24);
     // le rideau rouge du premier plan, à droite ; la fiche des PV ; le support du texte
-    P.rideau(x, r, 1930, 1700, -20, 1100, { c0: '#8e2f27', c1: '#3f1220', plis: 4, drape: 0.5, embrasse: 0 });
+    P.rideau(x, r, 1930, 1700, -20, 1100, { c0: '#d8483c', c1: '#7a1f38', plis: 4, drape: 0.5, embrasse: 0 });
     S.fiche(x);
     S.support(x, r, 'pierre');
-    P.vignette(x, 0.5, 700, 560, 620, 1300, '6,6,28');
+    P.vignette(x, 0.26, 900, 560, 760, 1350, '20,24,80');
   });
   // le rayon qui respire, la poussière qui y monte
   const ray = S.piece('rayon', 90, 0, 850, 980, (x, r) => { x.filter = 'blur(26px)'; P.poly(x, RAY, 'rgba(255,236,180,0.2)'); x.filter = 'none'; }, { brut: 1 });

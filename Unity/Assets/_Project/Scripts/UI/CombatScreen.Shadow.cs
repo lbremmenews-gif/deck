@@ -133,12 +133,11 @@ namespace Deck.UI
             F.FlowView f = Flow;
             if (f == null || !f.secret.active) return;
             F.SecretV s = f.secret;
+            if (s.eyesOn) { OngletPowers(f, s); return; }   // les trois yeux de Melchisédech : plus d'objectif ni de Dîme (CombatScreen.Onglet.cs)
             const float W = 1500f, H = 920f;
             RectTransform panel = OpenShadowPopup("Onglet sombre", "ombre_page", W, H, "Toi seul vois cette page.");
             panel.name = "Onglet sombre (fenêtre)";
             DebugShadowOpen = true; DebugShadowSeals = 0; DebugShadowSealsDone = 0;
-            // les trois yeux de Melchisédech : plus d'objectif ni de Dîme, une autre double page (CombatScreen.Eyes.cs)
-            if (s.eyesOn) { DebugShadowObjective = ""; ShadowEyes(panel, f, s, W, H); return; }
             bool grid = f.grid != null && f.grid.on;
 
             // ---------------- page de gauche : l'objectif, la Dîme, le dernier combat, les pistes
@@ -277,17 +276,6 @@ namespace Deck.UI
                 Local((RectTransform)b.transform, rx + rw - 85f, y, 170, 60);
                 y += 92f;
             }
-        }
-
-        /// <summary>Un sceau de cire posé à gauche dans un bouton de sabotage (bande du bas de la carte). Rend faux si l'image manque.</summary>
-        private bool ShadowSealOn(Button b, int id, bool done, float bw)
-        {
-            Sprite sp = _art != null ? _art.Ui("ombre_sceau_" + id) : null;
-            if (sp == null || b == null) return false;
-            Image seal = Img(b.transform, "ombre_sceau_" + id, "Sceau");
-            seal.color = done ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
-            Local(seal.rectTransform, -bw * 0.5f + 30f, 3f, 46f, 46f);
-            return true;
         }
     }
 }

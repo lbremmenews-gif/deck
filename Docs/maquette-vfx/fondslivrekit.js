@@ -4,11 +4,11 @@
 // Le combat se joue dans le Livre, comme dans l'intro : la double page ouverte sur la table, les héros sur la page de gauche, debout
 // sur leur bande de terre ocre, les anges sur la page de droite, sur le sol du ciel où l'on se bat. Chaque ciel est peint en vignette
 // dans le haut de la double page, comme une illustration de livre d'images : le ciel, l'horizon très haut, et le sol qui descend calme
-// jusqu'aux bandes de terre. Le texte de la page (la colonne des autres joueurs) garde son coin de papier nu, la peinture l'entoure.
+// jusqu'aux bandes de terre. L'image est encadrée d'encre et peinte en aplats.
 // Règles de lisibilité, tenues par tous les fonds :
 //   - les choses du lieu vivent au-dessus des cartes (y 0 à 250 à droite, 0 à 320 au-dessus de ma carte) et dans le pli ;
 //   - derrière les cartes, rien que le sol qui descend : un lavis calme, sans objet ni trait fort ;
-//   - la colonne des autres joueurs (x 0 à 560, y 64 à 290) s'écrit sur le papier nu ;
+//   - la colonne des autres joueurs (x 0 à 400, y 64 à 290) a ses fiches de papier plein : rien d'important dessous ;
 //   - le pli (x 890 à 1080) porte la chose du lieu, sans toucher ma carte (son cadre va jusqu'à x 870) ni pendre au-dessus d'elle
 //     plus bas que y 250 ; dessous y 560, les familiers du Serpent se posent (x 848 à 1132) : rien de fin ;
 //   - sous les bandes de terre (y 700 à 880 : PV, états, règles des anges, dégâts annoncés), la page nue ;
@@ -23,7 +23,7 @@
   const OCHRE = '#e3b54a', COVER = '#2b4f8f', EDGE = '#e6dcc2', WOOD = '#c99b5f', WOOD2 = '#a77a45', WHITE = '#fcf9f1';
   // La mise en page du combat (CombatScreen.cs) : pieds des cartes à y 690, ma carte de x 630 à 862 (haut 327), les alliés de 52 à 600
   // (haut 421), les anges de 1088 à 1892 (haut 359, bulles d'intention de 250 à 345), les familiers de 848 à 1132 (haut 559).
-  const L = { gx: 960, feet: 690, ground: 700, pageB: 896, mL: 30, mR: 1902, cutX: 574, cutY: 298 };
+  const L = { gx: 960, feet: 690, ground: 700, pageB: 896, mL: 30, mR: 1902, x0: 44, x1: 1888 };
   const OPT = window.FONDS_OPT || {};
 
   const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); if (fn) { const o = G.ctx; G.ctx = x; try { fn(x); } finally { G.ctx = o; } } return c; };
@@ -45,22 +45,19 @@
     c.save(); c.filter = 'blur(10px)'; c.globalCompositeOperation = 'screen'; c.drawImage(cv, 0, 0); c.restore();
   }
 
-  // ---------------------------------------------------------------- la table, sous le bord du livre (celle du menu, en plus sombre)
+  // ---------------------------------------------------------------- la nappe, sous le bord du livre
+  // 24 décembre (« trop austère ») : le bois presque noir laisse la place au velours bordeaux d'une table de tirage, semé de losanges et d'étoiles
+  // passées, deux fils d'or le long du livre. Sombre et sans contraste : la main de cartes posée dessus reste ce qu'on voit.
   function table(c) {
-    begin(8123); const r = CN.rnd(8123);
-    c.fillStyle = '#211712'; c.fillRect(0, 0, W, H);
-    let y = L.pageB - 40;
-    while (y < H) {
-      const h = 120 + r() * 60, t = 0.5 + r() * 0.5;
-      c.fillStyle = 'rgb(' + Math.round(44 + t * 20) + ',' + Math.round(29 + t * 12) + ',' + Math.round(22 + t * 8) + ')'; c.fillRect(0, y, W, h);
-      c.save(); c.beginPath(); c.rect(0, y, W, h); c.clip();
-      for (let k = 0; k < 14; k++) { c.globalAlpha = 0.06 + r() * 0.1; const vy = y + r() * h, bend = (r() - 0.5) * 26; line([[-10, vy], [W * 0.3, vy + bend * 0.4], [W * 0.62, vy + bend], [W + 10, vy + bend * 0.3]], 1 + r() * 2.2, r() < 0.5 ? '#120b09' : '#6e4a31', 2.5); }
-      c.restore();
-      c.save(); c.globalAlpha = 0.7; line([[-10, y], [W * 0.5, y + (r() - 0.5) * 3], [W + 10, y]], 4, '#100a08', 0.8); c.restore();
-      y += h;
+    const y0 = L.pageB; c.fillStyle = '#4d1c24'; c.fillRect(0, 0, W, H);
+    for (let r = 0; r < 3; r++) for (let k = -1; k < 21; k++) {
+      const x = k * 96 + (r % 2) * 48, y = y0 + 74 + r * 62;
+      begin(8200 + r * 40 + k); shape([[x, y - 27], [x + 41, y], [x, y + 27], [x - 41, y]], '#5b222a', 0);
+      begin(8400 + r * 40 + k); shape([[x, y - 8], [x + 2.6, y - 2.6], [x + 8, y], [x + 2.6, y + 2.6], [x, y + 8], [x - 2.6, y + 2.6], [x - 8, y], [x - 2.6, y - 2.6]], '#8a5530', 0);
     }
-    c.fillStyle = grad(c, 0, L.pageB, 0, H, [[0, 'rgba(255,190,120,0.12)'], [0.45, 'rgba(10,6,8,0.2)'], [1, 'rgba(10,6,8,0.6)']]); c.fillRect(0, L.pageB, W, H - L.pageB);
-    c.fillStyle = grad(c, 0, 0, W, 0, [[0, 'rgba(10,6,8,0.45)'], [0.22, 'rgba(10,6,8,0)'], [0.78, 'rgba(10,6,8,0)'], [1, 'rgba(10,6,8,0.45)']]); c.fillRect(0, L.pageB, W, H - L.pageB);
+    [[40, 3.4], [48, 1.6]].forEach((q, i) => { begin(8600 + i); line([[-10, y0 + q[0]], [W * 0.3, y0 + q[0] + 1], [W * 0.7, y0 + q[0] - 1], [W + 10, y0 + q[0]]], q[1], '#b98233', 0.8); });
+    c.fillStyle = grad(c, 0, y0, 0, H, [[0, 'rgba(18,6,12,0.42)'], [0.35, 'rgba(18,6,12,0)'], [1, 'rgba(18,6,12,0.3)']]); c.fillRect(0, y0, W, H - y0);
+    c.fillStyle = grad(c, 0, 0, W, 0, [[0, 'rgba(14,6,10,0.34)'], [0.24, 'rgba(14,6,10,0)'], [0.76, 'rgba(14,6,10,0)'], [1, 'rgba(14,6,10,0.34)']]); c.fillRect(0, y0, W, H - y0);
   }
 
   // ---------------------------------------------------------------- la double page
@@ -96,9 +93,9 @@
     c.restore();
     begin(5503); A(0.32, () => line([[gx, 0], [gx + 1, 420], [gx - 1, pb]], 2, INK, 0.6));
   }
-  // les marges rouges (le rouge de l'œil) : à gauche seulement sous la colonne des autres joueurs
+  // les marges rouges (le rouge de l'œil)
   function margins(c, col, a) {
-    begin(5504); A(a === undefined ? 0.55 : a, () => { line([[L.mL, 304], [L.mL + 1, L.pageB - 16]], 2.5, col || RED, 0.8); line([[L.mR, 40], [L.mR - 1, L.pageB - 16]], 2.5, col || RED, 0.8); });
+    begin(5504); A(a === undefined ? 0.55 : a, () => { line([[L.mL, 40], [L.mL + 1, L.pageB - 16]], 2.5, col || RED, 0.8); line([[L.mR, 40], [L.mR - 1, L.pageB - 16]], 2.5, col || RED, 0.8); });
   }
   // les numéros des pages : le verset du lieu (chapitre à gauche, verset à droite), en petit, au bas de chaque page
   function folios(c, a, b, col) {
@@ -117,28 +114,17 @@
   }
 
   // ---------------------------------------------------------------- la vignette peinte
-  // Le contour : tout le haut de la double page, sauf le coin du texte (x 0 à 574, y 0 à 298), puis le sol jusque sous les bandes de
-  // terre ; un bord de lavis, irrégulier, à peine flou.
-  function vigPts(seed, inset) {
-    const k = inset || 0, pts = [], cx = L.cutX + k, cy = L.cutY + k * 0.8, xl = 40 + k * 0.25, xr = 1893 - k * 0.35, yb = L.ground + 6, R = 64 + k * 0.6;
-    const jit = (i, q) => (hash(seed + k * 7, i, q) - 0.5);
-    pts.push([cx + 6, -40], [W + 40, -40]);
-    for (let y = 14; y <= yb; y += 26) pts.push([xr + jit(y, 1) * 9, y]);
-    for (let x = xr; x >= xl; x -= 38) pts.push([x, yb + jit(x, 2) * 6]);
-    for (let y = yb; y >= cy + R; y -= 26) pts.push([xl + jit(y, 3) * 9, y]);
-    for (let x = xl + 30; x <= cx - R; x += 34) pts.push([x, cy + jit(x, 4) * 12]);
-    for (let q = 0; q <= 6; q++) { const f = q / 6 * Math.PI / 2; pts.push([cx - R + R * Math.sin(f), cy - R + R * Math.cos(f)]); }
-    for (let y = cy - R - 20; y >= 0; y -= 26) pts.push([cx + jit(y, 5) * 12, y]);
+  // Le contour : une image encadrée d'encre, sur toute la largeur de la double page, du haut jusqu'aux bandes de terre. (Jusqu'au 24 décembre,
+  // un lavis aux bords flous qui laissait le coin des autres joueurs en papier nu ; leurs fiches sont maintenant des papiers pleins, posés sur le ciel.)
+  function vigPts(seed) {
+    const pts = [[L.x0, -40], [L.x1, -40]], yb = L.ground + 2, jit = (i, q) => (hash(seed, i, q) - 0.5) * 5;
+    for (let y = 30; y < yb; y += 60) pts.push([L.x1 + jit(y, 1), y]);
+    pts.push([L.x1, yb], [L.x0, yb]);
+    for (let y = yb - 60; y >= 0; y -= 60) pts.push([L.x0 + jit(y, 3), y]);
     return pts;
   }
-  // le lavis sèche en flaques : quatre contours l'un dans l'autre, chacun laisse son bord ; le coin du texte se fond dans la page
-  function vigMask(seed) {
-    return mk(W, H, x => {
-      const st = G.step; G.step = 24; x.filter = 'blur(1.8px)'; x.globalCompositeOperation = 'lighter';
-      [[0, 0.3], [12, 0.26], [26, 0.24], [44, 0.2]].forEach(q => { x.globalAlpha = q[1]; begin(seed); withAmp(3.4, () => shape(vigPts(seed, q[0]), '#000', 0)); });
-      G.step = st; x.filter = 'none'; x.globalAlpha = 1;
-    });
-  }
+  function vigMask(seed) { return mk(W, H, () => { begin(seed); withAmp(1.2, () => shape(vigPts(seed), '#000', 0)); }); }
+  function vigEdge(seed) { begin(seed); withAmp(1.2, () => shape(vigPts(seed), null, 5)); }
   const masked = (cv, m) => { const x = cv.getContext('2d'); x.save(); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); x.restore(); return cv; };
   // un lavis : le ciel jusqu'à l'horizon, puis le sol qui descend jusqu'aux bandes de terre. Depuis le 24 décembre (bêta-testeurs : « un
   // peu trop austère ») le sol a la vraie couleur du lieu, pas une teinte de papier : les cartes crème s'en détachent.
@@ -146,10 +132,20 @@
     const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), m = (v[0] + v[1] + v[2]) / 3;
     return '#' + v.map(q => Math.round(clamp(m - 14 + (q - m) * more, 0, 255)).toString(16).padStart(2, '0')).join('');
   }
+  // Le ciel en trois ou quatre aplats, le sol en trois : des bords francs, à peine ondulés, comme une affiche ; deux tons voisins, jamais plus,
+  // pour que rien ne se dispute avec les cartes posées devant.
+  function tonAt(stops, t) { for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) return mixc(stops[i - 1][1], stops[i][1], (t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0])); return stops[stops.length - 1][1]; }
+  function aplats(x, y0, y1, stops, cuts, amp, seed) {
+    x.fillStyle = tonAt(stops, cuts[0] * 0.5); x.fillRect(0, y0 - 1, W, y1 - y0 + 1);
+    cuts.forEach((q, i) => {
+      const y = lerp(y0, y1, q), pts = [[-20, y1]]; for (let k = 0; k <= 32; k++) pts.push([k * 62 - 20, y + Math.sin(k * 0.42 + seed + i * 2.1) * amp + Math.sin(k * 1.13 + i) * amp * 0.35]);
+      pts.push([W + 20, y1]); x.fillStyle = tonAt(stops, (q + (cuts[i + 1] || 1)) / 2); begin(seed + i); withAmp(0.6, () => { wpath(pts, true); x.fill(); });
+    });
+  }
   function skyGround(x, hz, sky, ground, more) {
     if (more) ground = ground.map(q => [q[0], plein(q[1], more)]);
-    x.fillStyle = grad(x, 0, 0, 0, hz, sky); x.fillRect(0, 0, W, hz + 1);
-    x.fillStyle = grad(x, 0, hz, 0, L.ground + 10, ground); x.fillRect(0, hz, W, L.ground + 10 - hz);
+    x.save(); x.beginPath(); x.rect(0, 0, W, hz + 1); x.clip(); aplats(x, 0, hz, sky, [0.3, 0.52, 0.74, 0.9], 9, 71); x.restore();
+    aplats(x, hz, L.ground + 10, ground, [0.16, 0.42, 0.74], 5, 83);
   }
   // le lavis prend la matière du papier : il est un peu plus dense là où le papier boit
   function bloom(x, a) { if (!CN.paperImg) return; x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.filter = 'contrast(1.6)'; x.drawImage(CN.paperImg, 0, 0, W, H); x.restore(); }
@@ -211,13 +207,13 @@
   // ---------------------------------------------------------------- les six cieux
   // Chaque lieu : tone (le papier), verse ([chapitre, verset]), hz (l'horizon), pal(s) (les couleurs selon le combat), wash (le lavis
   // du ciel et du sol), far (le lointain, perdu dans l'air), near (le haut de la page : nuages, branches), center (la chose du pli),
-  // ground (le sol des anges, x 986 à 1898, y 630 à 700). s : a, b, c, elite, boss.
+  // ground (le sol des anges, x 986 à 1888, y 630 à 700). s : a, b, c, elite, boss.
   const PLACES = {};
 
   // ---------------------------------------------------------------- choses partagées par les cieux
-  // la bande de nuage de l'intro, sous les anges (x 986 à 1898, y 636 à 700)
+  // la bande de nuage de l'intro, sous les anges (x 986 à 1888, y 636 à 700)
   function cloudStrip(x, fill, mark, seed) {
-    const x0 = 986, x1 = 1898, y0 = 640, y1 = L.ground, n = 16, pts = [];
+    const x0 = 986, x1 = L.x1, y0 = 640, y1 = L.ground, n = 16, pts = [];
     for (let i = 0; i <= n; i++) pts.push([lerp(x0, x1, i / n), y0 + (i % 2 ? 9 : -7) + (hash(seed, i, 1) - 0.5) * 6]);
     pts.push([x1, y1 + 2], [lerp(x0, x1, 0.5), y1 + 4], [x0, y1 + 1]);
     band(x, pts, fill || WHITE);
@@ -319,11 +315,12 @@
     },
     far(x, s, p) {
       const hz = this.hz;
-      begin(1010); shape(hillPts(hz - 6, 40, 24, 1010, 0.004), p.hill, 0);
-      begin(1011); shape(hillPts(hz + 2, 24, 16, 1011, 0.007), p.hill2, 0);
-      begin(1012); shape([[0, hz + 4]].concat(Array.from({ length: 49 }, (_, i) => [i * 40, hz - 2 + (hash(i, 1, 1012) - 0.5) * 5])).concat([[W, hz + 4], [W, hz + 60], [0, hz + 60]]), p.field, 0);
+      begin(1010); shape(hillPts(hz - 6, 58, 30, 1010, 0.004), p.hill, 3);
+      begin(1011); shape(hillPts(hz + 2, 30, 18, 1011, 0.007), p.hill2, 3);
+      begin(1012); shape([[0, hz + 4]].concat(Array.from({ length: 49 }, (_, i) => [i * 40, hz - 2 + (hash(i, 1, 1012) - 0.5) * 5])).concat([[W, hz + 4], [W + 20, hz + 14], [-20, hz + 14]]), p.field, 0);
+      begin(1013); line([[0, hz - 2], [W * 0.3, hz], [W * 0.7, hz - 3], [W, hz - 1]], 3, INK, 1);
       A(0.5, () => { for (let i = 0; i < 230; i++) { const px = 40 + i * 8.2 + hash(i, 1, 9) * 5, py = hz + 2 + hash(i, 2, 9) * 3; line([[px, py], [px + 1, py - 6 - hash(i, 3, 9) * 4]], 1.5, mixc(p.field, '#8a6420', 0.6), 0.3); } });
-      [[612, 1], [642, 0.8], [1250, 0.9], [1286, 1.1], [1720, 1], [1752, 0.8], [1782, 0.95]].forEach((q, i) => { begin(1020 + i); const h = 74 * q[1]; shape([[q[0], hz - h], [q[0] + 11, hz - h * 0.55], [q[0] + 9, hz - 4], [q[0] - 9, hz - 4], [q[0] - 11, hz - h * 0.55]], '#6f8a74', 2); });
+      [[452, 1.05], [484, 0.85], [612, 1], [642, 0.8], [1250, 0.9], [1286, 1.1], [1720, 1], [1752, 0.8], [1782, 0.95]].forEach((q, i) => { begin(1020 + i); const h = 74 * q[1]; shape([[q[0], hz - h], [q[0] + 11, hz - h * 0.55], [q[0] + 9, hz - 4], [q[0] - 9, hz - 4], [q[0] - 11, hz - h * 0.55]], '#6f8a74', 2); });
       barn(x, 768, hz - 2, p);
       [[1082, 0.9], [1140, 0.7], [1500, 0.8], [1546, 1]].forEach((q, i) => { begin(1030 + i); blob(q[0], hz - 7 * q[1], 13 * q[1], 9 * q[1], '#dcb764', 1.8); A(0.6, () => line([[q[0] - 7 * q[1], hz - 8 * q[1]], [q[0] + 7 * q[1], hz - 9 * q[1]]], 1.2, '#8a6420', 0.3)); });
       if (s !== 'boss') scarecrow(1404, hz - 2, 0.9, 1040);
@@ -331,13 +328,14 @@
       hazeOf(x, p.haze, 0.4);
     },
     near(x, s, p) {
-      const lines = layer(() => { for (let k = 0; k < 5; k++) { begin(110 + k); line([[L.cutX + 10, 92 + k * 46], [W - 30, 92 + k * 46 + 1]], 1.6, '#3f62a0', 0.5); } }, xx => fadeDown(xx, 170, 300));
+      const lines = layer(() => { for (let k = 0; k < 5; k++) { begin(110 + k); line([[L.x0, 92 + k * 46], [W - 30, 92 + k * 46 + 1]], 1.6, '#3f62a0', 0.5); } }, xx => fadeDown(xx, 170, 300));
       put(x, lines, 0.15);
       beams(x, 960, 20, [[-0.95, 60], [-0.62, 70], [-0.34, 50], [0.3, 60], [0.6, 46], [0.92, 80]], 520, p.sun, 0.42);
       const sh = p.shade, lit = p.lit;
       cloud(1560, 150, 440, 84, 121, { fill: p.cloud, shade: sh, lit });
       cloud(1250, 226, 230, 50, 122, { fill: p.cloud, shade: sh, lit, lw: 2.6 });
       cloud(1820, 238, 150, 38, 123, { fill: p.cloud, shade: sh, lit, lw: 2.4 });
+      cloud(500, 172, 260, 56, 126, { fill: p.cloud, shade: sh, lit, lw: 2.6 }); cloud(210, 120, 330, 62, 127, { fill: p.cloud, shade: sh, lit, lw: 2.6 });
       birds([[1380, 112, 0.9], [1412, 100, 0.7], [1440, 118, 0.8], [700, 236, 0.7], [726, 248, 0.6], [1700, 250, 0.6]]);
       if (s === 'b') robes(x);
       if (s === 'elite') ophanim(x, p);
@@ -427,12 +425,12 @@
       const hz = this.hz, vx = 1236, vy = -760;
       // les fuseaux et les cercles de la coupole
       const grid = layer(() => {
-        for (let i = 0; i < 17; i++) { const bx = 560 + i * 86; begin(2010 + i); line([[bx, hz], [lerp(bx, vx, 0.18) + (bx - vx) * 0.04, hz - 120], [lerp(bx, vx, 0.34), 0]], 1.6, p.grid, 0.4); }
-        [90, 170, 240].forEach((d, i) => { begin(2030 + i); const pts = []; for (let px = 560; px <= W; px += 40) pts.push([px, hz - d - 30 * Math.sin(clamp((px - 560) / 1360, 0, 1) * Math.PI)]); line(pts, 1.6, p.grid, 0.4); });
+        for (let i = -6; i < 17; i++) { const bx = 560 + i * 86; begin(2010 + i); line([[bx, hz], [lerp(bx, vx, 0.18) + (bx - vx) * 0.04, hz - 120], [lerp(bx, vx, 0.34), 0]], 1.6, p.grid, 0.4); }
+        [90, 170, 240].forEach((d, i) => { begin(2030 + i); const pts = []; for (let px = 0; px <= W; px += 40) pts.push([px, hz - d - 30 * Math.sin(px / W * Math.PI)]); line(pts, 1.6, p.grid, 0.4); });
       });
       put(x, grid, 0.28);
       // les étoiles : têtes de clous ; il en manque, il reste le trou (et parfois un œil dedans : les Veilleurs)
-      const stars = [[640, 118, 5], [700, 214, 4], [760, 150, 6], [836, 236, 4], [1060, 110, 6], [1114, 200, 4], [1170, 142, 5], [1236, 232, 4], [1300, 96, 6], [1352, 176, 5], [1430, 118, 4], [1484, 230, 6], [1540, 158, 4], [1606, 96, 5], [1660, 206, 5], [1716, 140, 4], [1780, 236, 5], [1836, 112, 6], [1870, 190, 4], [1010, 250, 4], [600, 260, 4]];
+      const stars = [[640, 118, 5], [700, 214, 4], [760, 150, 6], [836, 236, 4], [1060, 110, 6], [1114, 200, 4], [1170, 142, 5], [1236, 232, 4], [1300, 96, 6], [1352, 176, 5], [1430, 118, 4], [1484, 230, 6], [1540, 158, 4], [1606, 96, 5], [1660, 206, 5], [1716, 140, 4], [1780, 236, 5], [1836, 112, 6], [1870, 190, 4], [1010, 250, 4], [600, 260, 4], [430, 110, 6], [478, 196, 4], [540, 142, 5], [452, 262, 4], [250, 110, 5], [120, 150, 4]];
       stars.forEach((q, i) => {
         if (i % 6 === 4) { begin(2050 + i); dot(q[0], q[1], q[2] + 0.5, '#0a1028'); A(0.5, () => line([[q[0] - 7, q[1] + 6], [q[0] + 8, q[1] - 5]], 1.2, p.grid, 0.2)); if (s === 'a') eye(q[0], q[1], q[2] + 3, YELLOW, { lw: 0.6, lx: -0.4, ly: 0.5 }); return; }
         nailStar(x, q[0], q[1], q[2], i % 3 ? p.star : YELLOW, 2050 + i);
@@ -518,18 +516,18 @@
     },
     far(x, s, p) {
       const hz = this.hz;
-      for (let i = 0; i < 15; i++) { const tx = 620 + i * 92; if (tx > 1880) break; begin(3020 + i); line([[tx, hz - 20], [tx, hz - 52]], 4, '#5a4a36', 0.3); blob(tx, hz - 74, 28, 28, p.tree, 2.6); A(0.35, () => blob(tx - 9, hz - 84, 10, 8, '#d9ecc4', 0)); }
+      for (let i = -6; i < 15; i++) { const tx = 620 + i * 92; if (tx > 1880) break; begin(3020 + i); line([[tx, hz - 20], [tx, hz - 52]], 4, '#5a4a36', 0.3); blob(tx, hz - 74, 28, 28, p.tree, 2.6); A(0.35, () => blob(tx - 9, hz - 84, 10, 8, '#d9ecc4', 0)); }
       begin(3010); shape([[40, hz + 2], [40, hz - 26], [W - 26, hz - 28], [W - 26, hz + 2]], p.hedge, 2.6);
       A(0.4, () => { for (let i = 0; i < 60; i++) { const px = 60 + i * 30; begin(3011 + i); line([[px, hz - 22], [px + 8, hz - 8]], 1.4, '#2f4f36', 0.3); } });
       if (s === 'b') [[760, 0], [1240, 1], [1612, 0]].forEach((q, i) => { begin(3040 + i); at(q[0], hz - 4, q[1] ? 0.12 : -0.1, 0.9, () => { line([[-10, 0], [-2, -92]], 2.4, '#6b5134', 0.4); line([[10, 0], [6, -92]], 2.4, '#6b5134', 0.4); for (let k = 1; k < 7; k++) line([[-10 + k * 1.2, -k * 13], [10 - k * 0.6, -k * 13]], 1.8, '#6b5134', 0.3); }); });
-      if (s === 'c') for (let i = 0; i < 18; i++) { const px = 620 + i * 72; begin(3050 + i); line([[px, hz + 14], [px, hz - 6]], 2, '#6b5134', 0.3); shape(rect(px - 9, hz - 18, px + 9, hz - 6), WHITE, 1.6); }
+      if (s === 'c') for (let i = -8; i < 18; i++) { const px = 620 + i * 72; begin(3050 + i); line([[px, hz + 14], [px, hz - 6]], 2, '#6b5134', 0.3); shape(rect(px - 9, hz - 18, px + 9, hz - 6), WHITE, 1.6); }
       if (s === 'boss') bellJar(x, 742, hz - 4, 0.95);
       hazeOf(x, p.haze, 0.36);
     },
     near(x, s, p) {
       canopy(x, [[1010, -40], [1050, 120], [1150, 156], [1290, 142], [1410, 172], [1540, 146], [1680, 168], [1800, 136], [1900, 156], [1960, -40]], 3300, p);
-      canopy(x, [[L.cutX + 4, -40], [L.cutX + 30, 110], [660, 132], [760, 118], [850, 144], [892, 92], [905, -40]], 3301, p);
-      [[1130, 200, 0, 0], [1282, 206, 0, 1], [1416, 224, 1, 0], [1530, 198, 0, 0], [1660, 220, 2, 0], [1786, 190, 0, 1], [1870, 210, 0, 0], [700, 176, 0, 0], [804, 190, 0, 0]].forEach((q, i) => fruit(q[0], q[1], q[2], q[3], 330 + i));
+      canopy(x, [[L.x0 - 20, -40], [L.x0 - 10, 96], [190, 122], [330, 104], [470, 128], [660, 132], [760, 118], [850, 144], [892, 92], [905, -40]], 3301, p);
+      [[1130, 200, 0, 0], [1282, 206, 0, 1], [1416, 224, 1, 0], [1530, 198, 0, 0], [1660, 220, 2, 0], [1786, 190, 0, 1], [1870, 210, 0, 0], [700, 176, 0, 0], [804, 190, 0, 0], [560, 182, 0, 1], [440, 172, 1, 0]].forEach((q, i) => fruit(q[0], q[1], q[2], q[3], 330 + i));
       if (s === 'elite') figLeaves(x);
     },
     center(x, s, p) { sword(x, s, p); },
@@ -571,7 +569,7 @@
     A(0.6, () => { begin(375); line([[cx - 2, y0 + 24], [cx - 1, y1 - 34]], 2, '#ffffff', 0.3); });
   }
   function lawn(x, s, p) {
-    const x0 = 986, x1 = 1896, y0 = 632, y1 = L.ground;
+    const x0 = 986, x1 = L.x1, y0 = 632, y1 = L.ground;
     band(x, bandPts(x0, x1, y0, y1, 8, 3, 3, 3301), '#8fb27f');
     x.save(); begin(3301); wpath(bandPts(x0, x1, y0, y1, 8, 3, 3, 3301), true, 0); x.clip(); x.globalAlpha = 0.28; for (let k = 0; k < 10; k++) { x.fillStyle = k % 2 ? '#d2e8bd' : 'rgba(0,0,0,0)'; x.fillRect(x0 + k * 92, y0 - 10, 92, y1 - y0 + 20); } x.restore();
     A(0.75, () => { for (let i = 0; i < 64; i++) { const px = x0 + 12 + i * 14.2, py = y0 + 1; begin(3310 + i); line([[px, py + 5], [px + 1, py - 6]], 1.6, '#2f5a3a', 0.3); } });
@@ -604,18 +602,18 @@
     },
     far(x, s, p) {
       const hz = this.hz;
-      [[1300, 112, 320], [1720, 150, 240], [780, 128, 220], [1100, 176, 160]].forEach((q, i) => { begin(4100 + i); A(0.85, () => { line([[q[0] - q[2] / 2, q[1]], [q[0] + q[2] / 2, q[1] - 2]], 3.2, '#ffffff', 0.6); line([[q[0] - q[2] / 3, q[1] + 10], [q[0] + q[2] / 2.4, q[1] + 9]], 2.2, '#ffffff', 0.6); }); });
+      [[1300, 112, 320], [1720, 150, 240], [480, 120, 260], [780, 128, 220], [1100, 176, 160]].forEach((q, i) => { begin(4100 + i); A(0.85, () => { line([[q[0] - q[2] / 2, q[1]], [q[0] + q[2] / 2, q[1] - 2]], 3.2, '#ffffff', 0.6); line([[q[0] - q[2] / 3, q[1] + 10], [q[0] + q[2] / 2.4, q[1] + 9]], 2.2, '#ffffff', 0.6); }); });
       // le soleil bas, posé sur l'horizon dans le pli
       x.save(); x.beginPath(); x.rect(0, 0, W, hz); x.clip(); begin(4001); x.fillStyle = radial(x, 966, hz, 0, 64, [[0, '#fffaf0'], [0.55, mixc(p.sun, '#f6c86e', 0.35)], [1, mixc(p.sun, '#eea85a', 0.55)]]); wpath(ell(966, hz + 4, 60, 60, 40), true, 0.8); x.fill(); x.lineWidth = 2.6; x.strokeStyle = INK; x.stroke(); x.restore();
       begin(4002); line([[44, hz], [800, hz - 1], [1300, hz + 1], [W - 30, hz]], 2.4, p.line, 0.6);
       A(0.95, () => { for (let k = 0; k < 10; k++) { const y = hz + 12 + k * k * 4.4, w = 54 - k * 3 + hash(k, 1, 4) * 18; begin(4010 + k); line([[966 - w / 2, y], [966 + w / 2, y]], 2.6, '#ffffff', 0.4); } });
-      const harps = s === 'b' ? [[1160, 1.9], [1440, 1.5], [1730, 1.75], [700, 1.4]] : [[1160, 1.35], [1440, 1.05], [1730, 1.25], [720, 0.9]];
+      const harps = s === 'b' ? [[1160, 1.9], [1440, 1.5], [1730, 1.75], [700, 1.4], [500, 1.6]] : [[1160, 1.35], [1440, 1.05], [1730, 1.25], [720, 0.9], [500, 1.15]];
       harps.forEach((q, i) => harp(x, q[0], hz, q[1], 4020 + i, p.harp));
-      [[1260, 0.9], [1296, 0.75], [1580, 0.85], [1848, 0.7], [640, 0.6], [1050, 0.6], [820, 0.7]].forEach((q, i) => delta(q[0], hz - 2, q[1], false, 4030 + i));
+      [[1260, 0.9], [1296, 0.75], [1580, 0.85], [1848, 0.7], [610, 0.6], [440, 0.7], [1050, 0.6], [820, 0.7]].forEach((q, i) => delta(q[0], hz - 2, q[1], false, 4030 + i));
       // Les Braises : le feu sous le verre affleure à l'horizon, une lueur basse et de petites flammes debout
       if (s === 'c') {
-        x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = grad(x, 0, hz - 10, 0, hz + 26, [[0, 'rgba(255,170,120,0)'], [0.45, 'rgba(250,150,100,0.5)'], [1, 'rgba(255,170,120,0)']]); x.fillRect(600, hz - 10, W - 640, 36); x.restore();
-        for (let i = 0; i < 11; i++) { const px = 640 + hash(i, 1, 46) * 1220; if (Math.abs(px - 966) < 70) continue; flame(x, px, hz + 3, 9 + hash(i, 2, 46) * 7, 4060 + i, 0.9); }
+        x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = grad(x, 0, hz - 10, 0, hz + 26, [[0, 'rgba(255,170,120,0)'], [0.45, 'rgba(250,150,100,0.5)'], [1, 'rgba(255,170,120,0)']]); x.fillRect(0, hz - 10, W, 36); x.restore();
+        for (let i = 0; i < 11; i++) { const px = 420 + hash(i, 1, 46) * 1440; if (Math.abs(px - 966) < 70) continue; flame(x, px, hz + 3, 9 + hash(i, 2, 46) * 7, 4060 + i, 0.9); }
       }
       hazeOf(x, p.haze, 0.16);
     },
@@ -657,12 +655,12 @@
     begin(4203); line([[cx, 150], [cx - 64, L.ground - 6]], 1.6, '#7a5c3a', 0.5); line([[cx, 150], [cx + 64, L.ground - 6]], 1.6, '#7a5c3a', 0.5);
   }
   function glass(x, s, p) {
-    const x0 = 986, x1 = 1896, y0 = 634, y1 = L.ground;
+    const x0 = 986, x1 = L.x1, y0 = 634, y1 = L.ground;
     band(x, [[x0, y0 + 4], [x1, y0 - 2], [x1, y1 + 2], [x0, y1]], '#cfe7e4');
     // « une mer de verre mêlée de feu » (Apocalypse 15:2) : de petites flammes prises sous le verre, à demi couvertes par les reflets
     const emb = s === 'c' ? 9 : 5;
     for (let i = 0; i < emb; i++) { const px = x0 + 50 + hash(i, 1, 44) * (x1 - x0 - 100), py = y0 + 40 + hash(i, 2, 44) * 20; flame(x, px, py, 12 + hash(i, 3, 44) * 8, 3440 + i, 0.55); }
-    A(0.85, () => { for (let i = 0; i < 9; i++) { const px = x0 + 40 + i * 100 + hash(i, 1, 4) * 40, py = y0 + 14 + hash(i, 2, 4) * 30; begin(3410 + i); line([[px, py], [px + 50 + hash(i, 3, 4) * 50, py - 1]], 2.6, '#ffffff', 0.4); } });
+    A(0.85, () => { for (let i = 0; i < 9; i++) { const px = x0 + 40 + i * 92 + hash(i, 1, 4) * 40, py = y0 + 14 + hash(i, 2, 4) * 30; begin(3410 + i); line([[px, py], [Math.min(x1 - 14, px + 50 + hash(i, 3, 4) * 50), py - 1]], 2.6, '#ffffff', 0.4); } });
     A(0.55, () => { for (let g = 0; g < 3; g++) { const bx = 1460 + g * 34; begin(3420 + g); for (let k = 0; k < 4; k++) line([[bx + k * 6, y1 - 24], [bx + k * 6 + 1, y1 - 8]], 1.6, '#3f6f7a', 0.3); if (g < 2) line([[bx - 3, y1 - 12], [bx + 23, y1 - 20]], 1.6, '#3f6f7a', 0.3); } });
   }
 
@@ -685,19 +683,19 @@
       const hz = this.hz;
       skyGround(x, hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]], 1.7);
       // la place est d'or pur, comme du verre : les portes s'y reflètent
-      x.save(); x.globalAlpha = 0.35; for (let i = 0; i < 12; i++) { const gx2 = 640 + i * 109; x.fillStyle = grad(x, 0, hz, 0, hz + 120, [[0, rgba(p.light, 0.9)], [1, rgba(p.light, 0)]]); x.fillRect(gx2 - 18, hz, 36, 120); } x.restore();
+      x.save(); x.globalAlpha = 0.35; for (let i = -5; i < 12; i++) { const gx2 = 640 + i * 109; x.fillStyle = grad(x, 0, hz, 0, hz + 120, [[0, rgba(p.light, 0.9)], [1, rgba(p.light, 0)]]); x.fillRect(gx2 - 18, hz, 36, 120); } x.restore();
     },
     far(x, s, p) {
       const hz = this.hz, top = hz - 116;
-      if (s === 'c') [[1180, 0.8], [1330, 1], [1660, 0.9], [1820, 0.75], [760, 0.8]].forEach((q, i) => paperStack(x, q[0], top - 2, q[1], 5070 + i));
+      if (s === 'c') [[1180, 0.8], [1330, 1], [1660, 0.9], [1820, 0.75], [760, 0.8], [520, 0.95]].forEach((q, i) => paperStack(x, q[0], top - 2, q[1], 5070 + i));
       // la muraille (créneaux), puis les douze portes
-      begin(5001); const wallPts = [[590, hz], [590, top]]; for (let px = 590; px < W - 30; px += 36) { wallPts.push([px, top], [px, top - 12], [px + 20, top - 12], [px + 20, top]); } wallPts.push([W - 27, top], [W - 27, hz]);
+      begin(5001); const wallPts = [[14, hz], [14, top]]; for (let px = 14; px < W - 30; px += 36) { wallPts.push([px, top], [px, top - 12], [px + 20, top - 12], [px + 20, top]); } wallPts.push([W - 27, top], [W - 27, hz]);
       shape(wallPts, p.wall, 3);
-      A(0.35, () => { for (let r = 1; r < 5; r++) { begin(5002 + r); line([[600, top + r * 23], [W - 34, top + r * 23 + 1]], 1.4, '#9a7a2e', 0.4); } });
-      for (let i = 0; i < 12; i++) gate(x, 640 + i * 109, hz - 16, p, 5010 + i);
+      A(0.35, () => { for (let r = 1; r < 5; r++) { begin(5002 + r); line([[14, top + r * 23], [W - 34, top + r * 23 + 1]], 1.4, '#9a7a2e', 0.4); } });
+      for (let i = -5; i < 12; i++) gate(x, 640 + i * 109, hz - 16, p, 5010 + (i + 12) % 12);
       // les douze fondements : une bande de pierres de couleur au pied de la muraille
       const stones = ['#5f8f6a', '#3f62a0', '#8fa3b8', '#3f8a5a', '#c96a4a', '#b8402e', '#c8c060', '#6fb0a8', '#e0ac35', '#8fc07a', '#d98a4a', '#8a5aa0'];
-      for (let i = 0; i < 36; i++) { const x0 = 590 + i * 36.6; begin(5030 + i); shape(rect(x0, hz - 16, x0 + 36.6, hz), stones[i % 12], 2); }
+      for (let i = -16; i < 36; i++) { const x0 = 590 + i * 36.6; begin(5046 + i); shape(rect(x0, hz - 16, x0 + 36.6, hz), stones[(i + 24) % 12], 2); }
       hazeOf(x, p.haze, 0.12);
     },
     near(x, s, p) {},
@@ -781,7 +779,7 @@
     begin(557); shape([[cx - 5, 118], [cx + 5, 118], [cx + 4, 520], [cx, 540], [cx - 4, 520]], '#efe9dc', 3);
   }
   function tiles(x, p) {
-    const x0 = 986, x1 = 1896, y0 = 634, y1 = L.ground;
+    const x0 = 986, x1 = L.x1, y0 = 634, y1 = L.ground;
     band(x, [[x0, y0], [x1, y0 - 2], [x1, y1 + 2], [x0, y1]], '#f0d68c');
     A(0.5, () => { begin(3501); line([[x0, y0 + 32], [x1, y0 + 31]], 1.8, '#9a7a2e', 0.4); for (let i = 1; i < 18; i++) { const px = x0 + i * 51; begin(3502 + i); line([[px + (i % 2) * 20, y0 + 4], [px + (i % 2) * 20, y0 + 30]], 1.6, '#9a7a2e', 0.3); line([[px, y0 + 34], [px, y1 - 4]], 1.6, '#9a7a2e', 0.3); } });
   }
@@ -793,11 +791,11 @@
     tone: '#fbf8f1', verse: [14, 18], hz: 254,
     pal(s) {
       const P = {
-        a: { sky: ['#cf5a3c', '#e58e58', '#f5c884'], ground: ['#f7dca6', '#efc286', '#e0a266'], pencil: '#6a6470', glow: '#fffaf0', gold: '#e8c86a' },
+        a: { sky: ['#cf5a3c', '#e58e58', '#f5c884'], ground: ['#f7dca6', '#efc286', '#e0a266'], pencil: '#332d3a', glow: '#fffaf0', gold: '#e8c86a' },
         b: { sky: ['#e6b0a0', '#f2cfbc', '#f9e6d6'], ground: ['#f6e4da', '#eed0c4', '#e0b6aa'], pencil: '#7a7480', glow: '#ffffff', gold: '#eed48a' },
-        c: { sky: ['#8a4a6a', '#c07a80', '#ecb48e'], ground: ['#f3d3b8', '#e6b69c', '#d49a86'], pencil: '#625c68', glow: '#fffaf0', gold: '#e8c86a' },
-        elite: { sky: ['#a83a34', '#d06a48', '#eeae72'], ground: ['#f3cf9c', '#e6ae78', '#d38c58'], pencil: '#5a5460', glow: '#fff4e0', gold: '#e2bc5a' },
-        boss: { sky: ['#6e2434', '#b04a3c', '#e6a058'], ground: ['#f0c890', '#e0a468', '#c98048'], pencil: '#5a5460', glow: '#fff3d0', gold: '#e0b44a' },
+        c: { sky: ['#8a4a6a', '#c07a80', '#ecb48e'], ground: ['#f3d3b8', '#e6b69c', '#d49a86'], pencil: '#332d3a', glow: '#fffaf0', gold: '#e8c86a' },
+        elite: { sky: ['#a83a34', '#d06a48', '#eeae72'], ground: ['#f3cf9c', '#e6ae78', '#d38c58'], pencil: '#332d3a', glow: '#fff4e0', gold: '#e2bc5a' },
+        boss: { sky: ['#6e2434', '#b04a3c', '#e6a058'], ground: ['#f0c890', '#e0a468', '#c98048'], pencil: '#332d3a', glow: '#fff3d0', gold: '#e0b44a' },
       };
       return P[s] || P.a;
     },
@@ -810,16 +808,16 @@
       const hz = this.hz, vx = 1450, vy = 200;
       const lay = layer(() => {
         for (let k = -9; k <= 9; k++) { begin(600 + k + 9); line([[vx, vy], [vx + k * 170, hz + 380]], 1.3, p.pencil, 0.4); }
-        begin(620); line([[600, hz], [W - 30, hz + 1]], 1.4, p.pencil, 0.4);
-        for (let k = 1; k <= 3; k++) { begin(621 + k); line([[600, hz + k * k * 18], [W - 30, hz + k * k * 18 + 1]], 1.2, p.pencil, 0.3); }
-      }, xx => { fadeDown(xx, hz - 10, hz + 90); fadeLeft(xx, 560, 760); });
+        begin(620); line([[0, hz], [W, hz + 1]], 1.4, p.pencil, 0.4);
+        for (let k = 1; k <= 3; k++) { begin(621 + k); line([[0, hz + k * k * 18], [W - 30, hz + k * k * 18 + 1]], 1.2, p.pencil, 0.3); }
+      }, xx => { fadeDown(xx, hz - 10, hz + 90); fadeLeft(xx, 40, 300); });
       put(x, lay, s === 'b' ? 0.14 : 0.22);
       // des rayons au crayon autour du Trône
       A(0.3, () => { for (let k = 0; k < 18; k++) { const a = Math.PI + k / 17 * Math.PI; begin(630 + k); line([[vx + Math.cos(a) * 80, vy + Math.sin(a) * 80], [vx + Math.cos(a) * (150 + (k % 2) * 50), vy + Math.sin(a) * (150 + (k % 2) * 50)]], 1.4, p.pencil, 0.3); } });
       throneBack(x, vx, hz - 4, 1, p, s);
       if (s === 'a' || s === 'boss') farTable(x, p, s);
-      if (s === 'elite') [1040, 1130, 1220, 1310, 1600, 1690, 1780, 1860, 680, 770].forEach((cx, i) => smallChair(x, cx, hz - 2, 0.62, p, 680 + i));
-      if (s === 'c') [[1180, 0], [1300, 1], [1640, 2], [1780, 0], [720, 1]].forEach((q, i) => clothesChair(x, q[0], hz - 2, 0.7, q[1], p, 700 + i));
+      if (s === 'elite') [1040, 1130, 1220, 1310, 1600, 1690, 1780, 1860, 680, 770, 590, 500, 410].forEach((cx, i) => smallChair(x, cx, hz - 2, 0.62, p, 680 + i));
+      if (s === 'c') [[1180, 0], [1300, 1], [1640, 2], [1780, 0], [720, 1], [480, 2]].forEach((q, i) => clothesChair(x, q[0], hz - 2, 0.7, q[1], p, 700 + i));
     },
     near(x, s, p) {},
     center(x, s, p) { if (s === 'boss') breadWine(x, 976, 420, 1.0, p); else chair(x, s, p); },
@@ -845,9 +843,9 @@
   }
   function farTable(x, p, s) {
     const y = 254 - 2;
-    begin(650); shape([[1040, y - 22], [1860, y - 22], [1860, y - 6], [1040, y - 6]], '#fdfbf6', 2, true, p.pencil);
-    A(0.6, () => { begin(651); line([[1040, y - 6], [1860, y - 6]], 3, RED, 0.4); });
-    for (let i = 0; i < 9; i++) { const cx = 1080 + i * 92; if (Math.abs(cx - 1450) < 60) continue; begin(652 + i); if (i % 2) { shape([[cx - 5, y - 22], [cx + 5, y - 22], [cx + 7, y - 36], [cx - 7, y - 36]], '#b8402e', 1.6, true, p.pencil); } else blob(cx, y - 27, 11, 6, '#e3c48a', 1.6); }
+    begin(650); shape([[10, y - 22], [W - 10, y - 22], [W - 10, y - 6], [10, y - 6]], '#fdfbf6', 3, true, p.pencil);
+    A(0.6, () => { begin(651); line([[10, y - 6], [W - 10, y - 6]], 3, RED, 0.4); });
+    for (let i = -7; i < 9; i++) { const cx = 1080 + i * 92; if (Math.abs(cx - 1450) < 60) continue; begin(659 + i); if (i % 2) { shape([[cx - 5, y - 22], [cx + 5, y - 22], [cx + 7, y - 36], [cx - 7, y - 36]], '#b8402e', 1.6, true, p.pencil); } else blob(cx, y - 27, 11, 6, '#e3c48a', 1.6); }
   }
   function smallChair(x, cx, y, k, p, seed) { at(cx, y, 0, k, () => { begin(seed); shape([[-16, -70], [16, -70], [16, -36], [-16, -36]], null, 2, true, p.pencil); line([[-20, -36], [20, -36]], 2.4, p.pencil, 0.3); line([[-18, -36], [-18, 0]], 2, p.pencil, 0.3); line([[18, -36], [18, 0]], 2, p.pencil, 0.3); }); }
   function clothesChair(x, cx, y, k, kind, p, seed) {
@@ -900,7 +898,7 @@
     });
   }
   function cloth(x, s, p) {
-    const x0 = 986, x1 = 1896, y0 = 640, y1 = L.ground;
+    const x0 = 986, x1 = L.x1, y0 = 640, y1 = L.ground;
     band(x, [[x0, y0], [x1, y0 - 2], [x1, y1 + 2], [x0, y1]], '#fbf9f3');
     A(0.45, () => { for (let i = 1; i < 9; i++) { begin(3610 + i); line([[x0 + i * 101, y0 + 4], [x0 + i * 101 + 3, y1 - 4]], 1.6, '#b8b0a2', 0.6); } begin(3601); line([[x0 + 8, y1 - 14], [x1 - 8, y1 - 15]], 3, RED, 0.6); });
   }
@@ -912,6 +910,7 @@
     pal() { return { sky: ['#5a3f74', '#8f6d9e', '#cda9bd'], ground: ['#e4cfe0', '#cfb3d2', '#b796c2'], ink: '#3a1430' }; },
     wash(x, s, p) { skyGround(x, this.hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]]); },
     far(x, s, p) {
+      begin(3790); { const pts = [[-20, 330], [-20, 292]]; for (let i = 0; i <= 26; i++) pts.push([i * 76, 292 + (i % 2 ? 12 : -10) + (hash(3790, i, 1) - 0.5) * 10]); pts.push([W + 20, 330]); shape(pts, '#eadcea', 3); }
       fingerprint(x, 1690, 150, 150, 196, -0.35, p.ink, 7000);
       fingerprint(x, 780, 120, 130, 170, 0.5, p.ink, 7050);
     },
@@ -949,14 +948,14 @@
       glow(x, 960, 150, 520, '#ff7a40', 0.45);
     },
     far(x, s, p) {
-      const hills = layer(() => { begin(7200); shape(hillPts(300, 30, 18, 7200, 0.005), '#3a1a1c', 0); }, xx => fadeLeft(xx, 560, 820));
+      const hills = layer(() => { begin(7200); shape(hillPts(300, 38, 20, 7200, 0.005), '#3a1a1c', 3); });
       put(x, hills);
       // des braises qui montent
-      for (let i = 0; i < 40; i++) { const px = 600 + hash(i, 1, 72) * 1290, py = 80 + hash(i, 2, 72) * 210; glow(x, px, py, 9, '#ffb070', 0.9); }
+      for (let i = 0; i < 40; i++) { const px = 60 + hash(i, 1, 72) * 1830, py = 80 + hash(i, 2, 72) * 210; glow(x, px, py, 9, '#ffb070', 0.9); }
     },
     near(x) {
       // l'encre rouge coule du haut de la page
-      for (let i = 0; i < 16; i++) { const px = 600 + hash(i, 1, 73) * 1280, len = 40 + hash(i, 2, 73) * 150, w = 5 + hash(i, 3, 73) * 8; begin(7210 + i); shape([[px - w / 2, -10], [px + w / 2, -10], [px + w * 0.4, len], [px, len + w * 0.8], [px - w * 0.4, len]], '#7a1612', 0); }
+      for (let i = 0; i < 21; i++) { const px = 60 + hash(i, 1, 73) * 1820, len = 40 + hash(i, 2, 73) * 150, w = 5 + hash(i, 3, 73) * 8; begin(7210 + i); shape([[px - w / 2, -10], [px + w / 2, -10], [px + w * 0.4, len], [px, len + w * 0.8], [px - w * 0.4, len]], '#7a1612', 0); }
     },
     center(x) {
       const cx = 960, cy = 150;
@@ -966,7 +965,7 @@
       A(0.8, () => { begin(7231); ring(cx, cy, 90, 84, '#ffcf8a', 0); });
     },
     ground(x) {
-      const x0 = 986, x1 = 1896, y0 = 634, y1 = L.ground;
+      const x0 = 986, x1 = L.x1, y0 = 634, y1 = L.ground;
       band(x, bandPts(x0, x1, y0, y1, 8, 4, 3, 7301), '#3a2a2e');
       A(0.9, () => { for (let i = 0; i < 12; i++) { const px = x0 + 40 + hash(i, 1, 74) * (x1 - x0 - 80), py = y0 + 16 + hash(i, 2, 74) * 40; glow(x, px, py, 14, '#ff7a40', 0.9); } });
     },
@@ -975,7 +974,7 @@
   // la longue table mise, le pain et le vin (Genèse 14:18).
   PLACES.final = {
     tone: '#fbf8f0', verse: [14, 18], hz: 262,
-    pal() { return { sky: ['#d08a24', '#ecb84c', '#f9dc92'], ground: ['#fbe6ae', '#f2cc7e', '#e2ae54'], pencil: '#5a5460', glow: '#fff3d0', gold: '#d9a840' }; },
+    pal() { return { sky: ['#d08a24', '#ecb84c', '#f9dc92'], ground: ['#fbe6ae', '#f2cc7e', '#e2ae54'], pencil: '#332d3a', glow: '#fff3d0', gold: '#d9a840' }; },
     wash(x, s, p) {
       skyGround(x, this.hz, [[0, p.sky[0]], [0.6, p.sky[1]], [1, p.sky[2]]], [[0, p.ground[0]], [0.4, p.ground[1]], [1, p.ground[2]]]);
       glow(x, 960, 150, 820, '#fff6dc', 0.95);
@@ -985,9 +984,9 @@
       // la gloire : de fins rayons d'or, longs et courts, autour du Trône
       A(0.55, () => { for (let k = 0; k < 64; k++) { const a = Math.PI + 0.06 + k / 63 * (Math.PI - 0.12), r0 = 120, r1 = 230 + (k % 3 === 0 ? 260 : k % 3 === 1 ? 150 : 90) + hash(k, 1, 7) * 60; begin(7380 + k); line([[960 + Math.cos(a) * r0, 196 + Math.sin(a) * r0], [960 + Math.cos(a) * r1, 196 + Math.sin(a) * r1]], k % 3 === 0 ? 2.4 : 1.4, p.gold, 0.3); } });
       // la longue table mise, d'une page à l'autre, le pain et le vin
-      begin(7400); shape([[600, hz - 26], [W - 34, hz - 28], [W - 34, hz - 8], [600, hz - 6]], '#fdfbf6', 2.4, true, p.pencil);
-      A(0.7, () => { begin(7401); line([[600, hz - 7], [W - 34, hz - 9]], 3, RED, 0.4); });
-      for (let i = 0; i < 13; i++) { const cx = 640 + i * 98; if (Math.abs(cx - 960) < 90) continue; begin(7402 + i); if (i % 2) shape([[cx - 6, hz - 26], [cx + 6, hz - 26], [cx + 8, hz - 42], [cx - 8, hz - 42]], '#9e2a2a', 1.6, true, p.pencil); else blob(cx, hz - 32, 13, 7, '#e3b36a', 1.6, 14); }
+      begin(7400); shape([[10, hz - 26], [W - 10, hz - 28], [W - 10, hz - 8], [10, hz - 6]], '#fdfbf6', 3, true, p.pencil);
+      A(0.7, () => { begin(7401); line([[10, hz - 7], [W - 10, hz - 9]], 3, RED, 0.4); });
+      for (let i = -2; i < 13; i++) { const cx = 640 + i * 98; if (Math.abs(cx - 960) < 90) continue; begin(7404 + i); if (i % 2) shape([[cx - 6, hz - 26], [cx + 6, hz - 26], [cx + 8, hz - 42], [cx - 8, hz - 42]], '#9e2a2a', 1.6, true, p.pencil); else blob(cx, hz - 32, 13, 7, '#e3b36a', 1.6, 14); }
     },
     near(x, s, p) { beams(x, 960, 60, [[-1.15, 60], [-0.8, 50], [-0.45, 44], [0.45, 44], [0.8, 50], [1.15, 60]], 560, '#fff2c8', 0.45); },
     center(x, s, p) {
@@ -1009,6 +1008,7 @@
         put(x, masked(layer(xx => { P.wash(xx, s, p); bloom(xx, 0.1); }), msk), 0.92);
         if (P.far) put(x, masked(layer(xx => P.far(xx, s, p)), msk));
         if (P.near) put(x, masked(layer(xx => P.near(xx, s, p)), msk));
+        vigEdge(4400 + (m ? key : 9));
         if (P.center) P.center(x, s, p);
         heroGround(x);
         P.ground(x, s, p);

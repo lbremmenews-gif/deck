@@ -182,7 +182,7 @@ namespace Deck.UI
                     }
                 case "coup_de_grace":
                     {
-                        Vector2 at = hasTarget ? new Vector2(c.x, c.y) : new Vector2(960f, 420f);
+                        Vector2 at = hasTarget ? new Vector2(c.x, c.y + size.y * 0.28f) : new Vector2(960f, 420f); // sous le nombre des dégâts, plus dessus
                         Juice.After(delay, () => { Juice.Word("COUP DE GRÂCE", at, UiKit.Red, 50f); Sfx.Play("coup_de_grace"); Juice.HitStop(0.12f); Juice.Shake(10f, 0.35f); });
                         break;
                     }

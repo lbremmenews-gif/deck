@@ -8,16 +8,16 @@ window.SCENES.nibiru = S => {
   S.sansFiche();
   S.decor((x, r) => {
     // la fin du monde, vue d'un terrain vague : le ciel vire au rouge, la ville est toute petite, la terre se fend
-    P.ciel(x, 0, 730, [[0, '#1c1436'], [0.45, '#5a2a56'], [0.8, '#c2553a'], [1, '#f6a45a']]);
+    P.ciel(x, 0, 730, [[0, '#44287c'], [0.45, '#a8407c'], [0.8, '#e8704c'], [1, '#fbc068']]);
     P.etoiles(x, r, 110, 0, 0, 1920, 380);
     P.lueur(x, 710, 270, 640, '255,90,70', 0.5);
-    [[1500, 420, 520, 70], [200, 520, 360, 50], [1000, 560, 300, 40]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#8a3a4a', 3, { ventre: '40,16,50', ventreA: 0.7 }));
+    [[1500, 420, 520, 70], [200, 520, 360, 50], [1000, 560, 300, 40]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#d8607c', 5, { ventre: '110,30,90', ventreA: 0.7 }));
     // la ville, au loin
-    { const pts = [[-10, 730]]; let px = -10; const rr = K.rnd(14); while (px < 1930) { const w = 30 + rr() * 60, h = 20 + rr() * 90; pts.push([px, 730 - h], [px + w, 730 - h]); px += w; } pts.push([1930, 730]); P.forme(x, r, pts, '#3a1c3a', '#22102a', 2.5); for (let i = 0; i < 50; i++) { x.fillStyle = '#f6b45a'; x.fillRect(rr() * 1900, 670 + rr() * 50, 4, 5); } }
+    { const pts = [[-10, 730]]; let px = -10; const rr = K.rnd(14); while (px < 1930) { const w = 30 + rr() * 60, h = 20 + rr() * 90; pts.push([px, 730 - h], [px + w, 730 - h]); px += w; } pts.push([1930, 730]); P.forme(x, r, pts, '#6a3470', '#46245c', 4); for (let i = 0; i < 50; i++) { x.fillStyle = '#f6b45a'; x.fillRect(rr() * 1900, 670 + rr() * 50, 4, 5); } }
     P.brume(x, 620, 740, '255,140,90', 0, 0.35);
     // le terrain vague, craquelé
-    P.forme(x, r, [[-10, 720], [1930, 700], [1930, 1090], [-10, 1090]], '#8a5a4a', '#2a1620', 6);
-    for (let i = 0; i < 16; i++) { let px = r() * 1900, py = 760 + r() * 300; const pts = [[px, py]]; for (let k = 0; k < 4; k++) { px += 30 + r() * 50; py += r() * 30 - 15; pts.push([px, py]); } K.line(x, r, pts, 2, '#1c0c14', 1); }
+    P.forme(x, r, [[-10, 720], [1930, 700], [1930, 1090], [-10, 1090]], '#d88c5c', '#8a4454', 7);
+    for (let i = 0; i < 16; i++) { let px = r() * 1900, py = 760 + r() * 300; const pts = [[px, py]]; for (let k = 0; k < 4; k++) { px += 30 + r() * 50; py += r() * 30 - 15; pts.push([px, py]); } K.line(x, r, pts, 3, '#6a2c44', 1); }
     [[80, 720, 90], [820, 716, 70]].forEach(q => P.arbre(x, r, q[0], q[1], q[2], { mort: 1, bois: '#1c0c14', lw: 0 }));
     // le tonneau et le prophète
     x.save(); x.globalAlpha = 0.45; x.filter = 'blur(5px)'; P.poly(x, [[330, 760], [470, 760], [300, 1000], [80, 1000]], '#12060e'); x.restore();
@@ -31,10 +31,10 @@ window.SCENES.nibiru = S => {
     ['LUNDI', 'JEUDI', 'L\'AN 2000'].forEach((d, i) => { S.text(x, d, 340 + i * 54, 500, 11, C.INK, { max: 52 }); K.line(x, r, [[316 + i * 54, 500], [364 + i * 54, 500]], 2, C.RED, 0.2); });
     S.text(x, 'MARDI', 400, 534, 24, C.INK, { spacing: 3 });
     // la lumière : rouge, d'en haut à droite ; elle grossit
-    P.lumiere(x, { ombre: '#1a0626', force: 0.56, feux: [{ x: 710, y: 270, r: 620, k: 1, c: '255,100,70', a: 0.3 }, { x: 400, y: 520, r: 360, k: 0.8 }, { x: 450, y: 860, r: 560, sy: 0.5, k: 0.75 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
+    P.lumiere(x, { ombre: '#441458', force: 0.2, feux: [{ x: 710, y: 270, r: 620, k: 1, c: '255,100,70', a: 0.3 }, { x: 400, y: 520, r: 360, k: 0.8 }, { x: 450, y: 860, r: 560, sy: 0.5, k: 0.75 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'feuille');
-    P.vignette(x, 0.55, 760, 560, 680, 1350, '14,2,14');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '60,14,60');
   });
   S.halo(710, 270, 300, { c: 'rouge', min: 0.4, T: 3.6 });
   { const cendre = k => S.piece('cendre_' + k, 0, 300, 880, 700, (x, r) => P.poussiere(x, K.rnd(70 + k), 10, 310, 870, 990, 34, '255,150,90', { min: 1, max: 3 }), { brut: 1 }); S.calque({ frames: [cendre(0)], bob: 60, bobT: 9, bx: -30, alphaMin: 0.2, alphaT: 4 }); S.calque({ frames: [cendre(1)], bob: 80, bobT: 12, bx: -40, alphaMin: 0.1, alphaT: 5, phase: 2 }); }

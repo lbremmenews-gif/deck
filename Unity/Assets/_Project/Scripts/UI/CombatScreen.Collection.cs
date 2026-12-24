@@ -157,10 +157,11 @@ namespace Deck.UI
             DebugCollectionCards = 0; DebugCollectionLocked = 0;
             PaperBack(_colLayer);
             LightVeil.Add(_colLayer, new Vector4(0.5f, 0.45f, 0.9f, 0.6f), 0.55f); // ombre chaude des bords et bougie sur la page (LightVeil.cs)
-            TextMeshProUGUI title = Txt(_colLayer, "Collection", 64, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 1);
+            ColCover(_colLayer);
+            TextMeshProUGUI title = Txt(_colLayer, "Collection", 64, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 1);
             PlaceTL(title.rectTransform, 76, 30, 700, 84);
             Gothic(title, "Collection");
-            TextMeshProUGUI esc = Txt(_colLayer, "Flèches : feuilleter   ·   Échap : refermer", 24, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI esc = Txt(_colLayer, "Flèches : feuilleter   ·   Échap : refermer", 24, UiKit.Cream, false, TextAlignmentOptions.MidlineRight);
             esc.fontStyle = FontStyles.Italic;
             PlaceTL(esc.rectTransform, 1160, 56, 600, 40); // le texte grandit vers la gauche (aligné à droite, finit toujours à x 1760)
             Image cross = Img(_colLayer, "__aucun", "Croix");
@@ -168,6 +169,7 @@ namespace Deck.UI
             Place(cross.rectTransform, 1810, 76, 56, 56);
             InkStrokeLocal(cross.rectTransform, 0, 0, 40, 5, 45f);
             InkStrokeLocal(cross.rectTransform, 0, 0, 40, 5, -45f);
+            foreach (Image st in cross.GetComponentsInChildren<Image>()) if (st != cross) st.color = UiKit.Cream; // sur la couverture bleue
             MakeClickable(cross, CloseCollection);
             DrawColTabs();
 
@@ -226,6 +228,35 @@ namespace Deck.UI
                     return true;
                 });
             }
+        }
+
+        // la couverture du Livre, en haut de la Collection : le cobalt et les filets d'or de l'écran d'accueil
+        private static readonly Color CcBlue = UiKit.Hex(0x244a90), CcGold = UiKit.Hex(0xe8c25a);
+        private const float CcLine = 184f, CcRays = 2700f;
+
+        /// <summary>
+        /// Derrière le titre et les onglets, la couverture bleue du Livre et ses rayons (24 décembre : treize onglets de papier sur une page de
+        /// papier, le haut de l'écran était tout beige). La page crème commence au trait des onglets.
+        /// </summary>
+        private void ColCover(RectTransform layer)
+        {
+            RectTransform clip = UiKit.Rect("Couverture", layer);
+            PlaceTL(clip, -400f, -400f, StageW + 800f, 400f + CcLine);
+            clip.gameObject.AddComponent<RectMask2D>();
+            Image flat = Img(clip, "__aucun", "Cobalt"); flat.sprite = null; flat.color = CcBlue; flat.raycastTarget = false; UiKit.Stretch(flat.rectTransform);
+            Image rays = Img(clip, "notes_rayons", "Rayons"); rays.raycastTarget = false;
+            if (rays.sprite == null) rays.enabled = false;
+            rays.color = UiKit.Glow(CcBlue, 0.13f);
+            Local(rays.rectTransform, 0f, (400f + CcLine) * 0.5f, CcRays, CcRays); // ils se lèvent derrière la page
+            RectTransform spin = rays.rectTransform;
+            _colAnims.Add(now => { if (spin == null) return false; spin.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(Time.unscaledTime * 8f) * 0.15f % 360f); return true; });
+            foreach (var (y, h) in new[] { (12f, 4f), (21f, 1.5f) })
+            {
+                Image thread = Img(layer, "__aucun", "Filet d'or"); thread.sprite = null; thread.color = CcGold; thread.raycastTarget = false;
+                PlaceTL(thread.rectTransform, -400f, y, StageW + 800f, h);
+            }
+            Image edge = Img(layer, "__aucun", "Bord de la page"); edge.sprite = null; edge.color = UiKit.Ink; edge.raycastTarget = false;
+            PlaceTL(edge.rectTransform, -400f, CcLine - 2f, StageW + 800f, 5f);
         }
 
         private void DrawColTabs()
@@ -491,15 +522,15 @@ namespace Deck.UI
                 Image ph = Img(c, "carte_dos", "Dos"); Place(ph.rectTransform, cx, cy, cardW, cardH); card = ph.rectTransform;
             }
             string tag = f.boss ? "  ·  gardien" : f.elite ? "  ·  élite" : "";
-            TextMeshProUGUI n = Txt(c, f.name, 24, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
-            PlaceTL(n.rectTransform, x + cardW + 22f, top + 4f, colW - cardW - 40f, 32f);
-            n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 24;
-            TextMeshProUGUI hp = Txt(c, f.hp > 1 ? f.hp + " PV" + tag : "une carte de héros", 19, UiKit.Red, true, TextAlignmentOptions.TopLeft);
-            PlaceTL(hp.rectTransform, x + cardW + 22f, top + 38f, colW - cardW - 40f, 26f);
-            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName.TrimEnd('.') + "</b>. ") + FoeRule(f), 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI n = Txt(c, f.name, 28, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
+            PlaceTL(n.rectTransform, x + cardW + 28f, top + 6f, colW - cardW - 60f, 38f);
+            n.enableAutoSizing = true; n.fontSizeMin = 16; n.fontSizeMax = 28;
+            TextMeshProUGUI hp = Txt(c, f.hp > 1 ? f.hp + " PV" + tag : "une carte de héros", 21, UiKit.Red, true, TextAlignmentOptions.TopLeft);
+            PlaceTL(hp.rectTransform, x + cardW + 28f, top + 46f, colW - cardW - 60f, 30f);
+            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName.TrimEnd('.') + "</b>. ") + FoeRule(f), 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             r.textWrappingMode = TextWrappingModes.Normal;
-            r.enableAutoSizing = true; r.fontSizeMin = 12; r.fontSizeMax = 18;
-            PlaceTL(r.rectTransform, x + cardW + 22f, top + 68f, colW - cardW - 40f, cardH - 60f);
+            r.enableAutoSizing = true; r.fontSizeMin = 13; r.fontSizeMax = 21; r.lineSpacing = 6f;
+            PlaceTL(r.rectTransform, x + cardW + 28f, top + 86f, colW - cardW - 60f, cardH - 76f);
             Image hit = Img(c, "__aucun", "Clic " + f.name); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f);
             hit.canvasRenderer.cullTransparentMesh = false;
             Place(hit.rectTransform, cx, cy, cardW + 10f, cardH + 10f);

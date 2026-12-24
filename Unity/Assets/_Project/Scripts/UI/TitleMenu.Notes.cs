@@ -435,6 +435,7 @@ namespace Deck.UI
             float uh = part, uw = uh * tex.height * (w / h) / tex.width;
             if (uw > part && !scene) { uw = part; uh = uw * tex.width * (h / w) / tex.height; }
             im.uvRect = new Rect(scene ? 0f : (1f - uw) * 0.5f, scene ? 0.05f : (1f - uh) * 0.5f, uw, uh);
+            if (card != null) CardTint.Back(im, CardTint.OfArt(name));
         }
 
         private void DrawNotes()

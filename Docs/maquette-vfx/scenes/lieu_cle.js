@@ -17,7 +17,7 @@ window.SCENES.lieu_cle = S => {
     YEUX.forEach((e, i) => K.almond(x, r, e[0], e[1], e[2], e[2] * 0.62, C.BLUE, 0, false, i ? 0 : ouvert)); x.restore(); };
 
   S.decor((x, r) => {
-    G.ciel(S, x, { ground: 760, seed: 73, heure: 'nuit', sx: 720, sy: 196, loinX: 1500 });
+    G.ciel(S, x, { rapport: 1, ground: 760, seed: 73, heure: 'nuit', sx: 720, sy: 196, loinX: 1500 });
 
     // ---------- très loin, la petite prison sur son nuage : une fenêtre à barreaux encore allumée
     P.lueur(x, 766, 520, 130, '255,206,120', 0.45);

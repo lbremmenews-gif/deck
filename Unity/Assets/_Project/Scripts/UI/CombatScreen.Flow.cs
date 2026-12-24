@@ -377,7 +377,7 @@ namespace Deck.UI
                         if (label.Length > 0)
                         {
                             t = Txt(row, label, solo ? 48 : 34, UiKit.Red, true, TextAlignmentOptions.Center);
-                            t.outlineWidth = 0.22f; t.outlineColor = UiKit.Cream;
+                            InkHalo.Add(t, solo ? 3f : 2.4f, UiKit.Cream);
                             t.textWrappingMode = TextWrappingModes.NoWrap;
                             tw = t.Measure(label).x + 6f;
                         }
@@ -442,20 +442,23 @@ namespace Deck.UI
                         if (tied != null && (state ?? "").IndexOf(tied.name, System.StringComparison.OrdinalIgnoreCase) < 0)
                             line += (line.Length > 0 ? "\n" : "") + "<size=85%>lié à " + Caps(tied.name) + "</size>";
                     }
-                    TextMeshProUGUI rl = Txt(uw.root, line, 17, UiKit.Ink, false, TextAlignmentOptions.Top, 1);
+                    // 24 décembre (« tous les textes c'est tout serré ») : l'écriture grandit quand il y a la place, un ange seul ou deux ou trois
+                    int inLine = f.combat.foes.Count(x => x.alive);
+                    float rs = inLine == 1 ? 22f : inLine <= 3 ? 19f : 17f;
+                    TextMeshProUGUI rl = Txt(uw.root, line, rs, UiKit.Ink, false, TextAlignmentOptions.Top, 1);
                     rl.gameObject.name = "Règle de l'ange";
                     rl.textWrappingMode = TextWrappingModes.Normal;
-                    rl.outlineWidth = 0.2f; rl.outlineColor = UiKit.Cream;
-                    bool alone = f.combat.foes.Count(x => x.alive) == 1;
+                    InkHalo.Add(rl, 2f, UiKit.Cream);
+                    bool alone = inLine == 1;
                     int ruleLines = 1 + line.Count(ch => ch == '\n');
                     // Le texte reste dans la colonne de son ange (largeur de la carte + 16) : plus large, il passait sur la phrase du
                     // voisin (deux Reflets côte à côte, capture des bêta-testeurs du 9 décembre). Il passe à la ligne, et la hauteur suit.
                     // Revue PC 24 (Main de Dieu et ses anges, cartes serrées) : « DOIGTS·FAIM·NOTE TENUE » se touchaient ; seul, il garde
-                    // sa marge, à plusieurs il reste dans la largeur de sa carte et l'écriture se resserre (15 → 10) plutôt que de déborder
-                    float boxW = alone ? uw.w + (longState ? 180f : 16f) : uw.w - 4f;
+                    // sa marge, à plusieurs il reste dans la largeur de sa carte et l'écriture se resserre (jusqu'à 11) plutôt que de déborder
+                    float boxW = alone ? uw.w + (longState ? 260f : 90f) : uw.w - 4f;
                     if (!alone)
                     {
-                        for (float fs = 17f; fs > 10f; fs -= 1f)
+                        for (float fs = rs; fs > 10f; fs -= 1f)
                         {
                             rl.fontSize = fs;
                             bool fits = true;
@@ -465,7 +468,7 @@ namespace Deck.UI
                             if (fits) break;
                         }
                     }
-                    ruleH = Mathf.Max(ruleLines * 21f + 3f, rl.Measure(line, boxW, 0f).y + 3f);
+                    ruleH = Mathf.Max(ruleLines * rl.fontSize * 1.24f + 3f, rl.Measure(line, boxW, 0f).y + 3f);
                     float ruleBox = Mathf.Max(44f, ruleH);
                     // le haut du texte sous la barre (28 de haut, du bord h/2 + 16 au bord h/2 + 44)
                     Local(rl.rectTransform, 0, foeBarY + 21f + ruleBox * 0.5f, boxW, ruleBox);

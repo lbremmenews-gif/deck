@@ -230,37 +230,6 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Le menu Échap est un carton « Ne pas déranger » pendu à une poignée (Resources/Ui/menu_carton, 760 x 960, Docs/maquette-vfx/lieux.js menuCarton).
-        /// Le titre descend sous le trou ; un clic sur le trou, et le carton se balance. Sans l'image, le panneau crème reste tel quel.
-        /// </summary>
-        private void MenuHanger(RectTransform panel, float w, float h)
-        {
-            Sprite card = _art != null ? _art.Ui("menu_carton") : null;
-            Image p = panel.GetComponent<Image>();
-            if (card == null || p == null) return;
-            p.sprite = card; p.color = Color.white;
-            foreach (Outline o in panel.GetComponents<Outline>()) o.enabled = false;
-            TMPro.TextMeshProUGUI title = panel.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (title != null)
-            {
-                title.text = "NE PAS DÉRANGER";
-                LoadCardFonts();
-                if (_cardTitleFont != null) { Gothic(title, "Ne pas déranger"); title.fontSize = 40f; title.fontSizeMax = 40f; }
-                Local(title.rectTransform, 0, -h * 0.5f + 154f, w - 120f, 44f);
-            }
-            TMPro.TextMeshProUGUI sub = Txt(panel, "le monde attend dehors", 18, CountGrey, false);
-            sub.fontStyle = TMPro.FontStyles.Italic;
-            Local(sub.rectTransform, 0, -h * 0.5f + 184f, w - 120f, 24f);
-            // le carton tourne autour de son trou : le point d'attache monte au trou, sans que le carton bouge
-            const float holeY = 108f; // le carton commence à y 80 du panneau : le bandeau du narrateur (y 82 à 132 de l'écran) passe au-dessus de lui
-            float pv = 1f - holeY / h;
-            panel.pivot = new Vector2(0.5f, pv);
-            panel.anchoredPosition += new Vector2(0f, (pv - 0.5f) * h);
-            ToyZoneIn(panel, "carton", 100f, 56f, "cadre", 0.5f, -h * 0.5f + holeY);
-            ToyAnim(panel, null, "carton", ToyMove.Swing, 0.1f, 0.45f, true);
-        }
-
-        /// <summary>
         /// Les jouets de la table de la grande carte (décor Resources/Decors/table_carte, Docs/maquette-vfx/lieux.js, tableCarte) :
         /// la bougie entre les deux feuilles (un clic la souffle, l'écran s'assombrit une seconde, elle se rallume) et les six punaises.
         /// Posés en dernier, devant le reste : rien d'autre n'occupe ces places.

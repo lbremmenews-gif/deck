@@ -24,7 +24,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const full = (name, fn) => mk('D:' + name, 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); fn(x); });
     // --- le Carole Hotel
     full('hall_carole', x => L.hotelHall(x, { toys: 1 }));
-    full('bazar_salem', x => L.bazar(x, { toys: 1 }));
+    // bazar_salem : bazarfond.js depuis le 24 décembre
     crop('hotel_enseigne_neon', 680, 50, 560, 150, x => L.hotelSign(x, 1502, 960, 96, 0.92));
     crop('hotel_reception', 920, 620, 880, 240, x => L.hotelDesk(x, { toys: 1 }));
     mk('plaque_laiton', 380, 96, x => L.plaque(x, 1520, 190, 48, 360, 76, null));
@@ -45,8 +45,6 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('D:table_carte', 1920, 1080, x => L.tableCarte(x, img, { toys: 1 }));
     mk('jouet_flamme', 26, 44, x => L.flame(x, 1805, 0, 0));
     mk('jouet_punaise', 28, 28, x => L.pin(x, 1810, 13, 13));
-    // --- le menu Échap
-    mk('menu_carton', 760, 960, x => L.menuCarton(x, img));
     // --- le tribunal : la salle du petit-déjeuner
     mk('jouet_balancier', 40, 96, x => L.pendulum(x, 1903, 20, 16));
     mk('jouet_marteau', 200, 130, x => L.gavel(x, 1909, 0, 0));

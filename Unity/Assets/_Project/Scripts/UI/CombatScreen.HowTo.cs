@@ -20,7 +20,7 @@ namespace Deck.UI
     {
         private const float HtListX = 76f, HtListW = 396f, HtRowY = 24f, HtRowStep = 83f, HtRowH = 70f;     // repère : la vue de la Collection (son haut est à y 196 de l'écran)
         private const float HtPageX = 500f, HtPageY = 16f, HtPageW = 1344f, HtPageH = 838f, HtBandW = 1284f, HtBandH = 330f, HtPad = 30f;
-        private const float HtTitleY = 420f, HtLinesY = 468f, HtLinesH = 336f;
+        private const float HtTitleY = 420f, HtLinesY = 468f, HtLinesH = 336f, HtHeadH = 112f;
 
         private int _htPage;
         private float _htWheelAt;
@@ -41,7 +41,7 @@ namespace Deck.UI
         private static readonly Dictionary<string, string[]> HowToScenes = new Dictionary<string, string[]>
         {
             ["Le but"] = new[] { "d,fond_titre,0,0,1", "c,rat,150,246,150,-10", "c,crapaud,290,226,150,-4", "c,hibou,430,226,150,3", "c,serpent,570,244,150,9" },
-            ["Ton tour"] = new[] { "d,menu_table,0,0.2,1", "u,orbe_energie,170,166,230,230,0", "t,3,170,164,76,15131a",
+            ["Ton tour"] = new[] { "r,2f6d78", "u,orbe_energie,170,166,230,230,0", "t,3,170,164,76,15131a",
                 "f,esquive,470,238,190,-9", "f,pickpocket,640,214,190,-4", "f,flechette,810,206,190,0", "f,coup_fourre,980,214,190,4", "f,cape,1150,238,190,9" },
             ["Les anges"] = new[] { "d,scene_lieu_sacre,0,0.1,1", "c,gabriel,250,250,172,-4", "c,roue,510,250,172,2", "c,seraphin,770,250,172,-2", "c,cherubin,1030,250,172,4",
                 "u,bulle_intention,250,62,132,104,0", "u,picto_epee,226,52,54,54,0", "t,12,276,52,30,c2412b", "u,bulle_intention,770,62,132,104,0", "u,picto_epee,746,52,54,54,0", "t,18,796,52,30,c2412b" },
@@ -57,7 +57,7 @@ namespace Deck.UI
                 "u,bulle_intention_large,1040,150,360,190,0", "t,4 pas !,1040,128,50,15131a" },
             ["Ton deck et ta vie"] = new[] { "d,hall_carole,0,0.06,1", "f,esquive,210,214,180,-5", "f,chapardage,420,200,180,0", "f,pickpocket,630,214,180,5", "u,picto_coeur,1060,190,220,220,0" },
             ["Le possédé"] = new[] { "r,8d1f16", "c,possede,270,252,216,-3", "u,oeil_ciel_rouge,620,160,330,236,0", "u,oeil_ciel_rouge,860,160,330,236,0", "u,oeil_ciel_rouge,1100,160,330,236,0" },
-            ["L'enquête et le tribunal"] = new[] { "r,d79a2b", "u,foire_taupe,230,196,250,288,0", "u,bulletin,560,160,290,200,-4", "t,Le Rat ?,556,140,40,15131a", "u,jouet_marteau,830,170,300,195,0", "c,melchisedech,1110,250,200,4" },
+            ["L'enquête et le tribunal"] = new[] { "r,d79a2b", "u,foire_taupe,230,196,250,288,0", "u,bulletin,560,160,290,200,-4", "t,Le Rat ?,556,134,40,15131a", "u,jouet_marteau,830,170,300,195,0", "c,melchisedech,1110,250,200,4" },
         };
 
         /// <summary>Les touches : (ce qui est écrit sur la touche, ce qu'elle fait).</summary>
@@ -154,6 +154,15 @@ namespace Deck.UI
             Local(t.rectTransform, 40f, -1f, HtListW - 108f, 40f);
         }
 
+        /// <summary>Le haut d'une page sans image : un bandeau de couleur à rayons, le titre en crème (celui des réglages, bandeau_reglages).</summary>
+        private void HowToBand(RectTransform page, string title, int hue)
+        {
+            Image band = Img(page, "bandeau_reglages", "Bandeau"); band.color = UiKit.Hex(hue); band.raycastTarget = false;
+            HtAt(band.rectTransform, HtPageW * 0.5f, HtHeadH * 0.5f, HtPageW + 8f, HtHeadH + 8f);
+            TextMeshProUGUI t = HowToTitle(page, title, HtHeadH * 0.5f + 2f);
+            t.color = UiKit.Cream;
+        }
+
         private TextMeshProUGUI HowToTitle(RectTransform page, string title, float y)
         {
             TextMeshProUGUI t = Txt(page, title, 54, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
@@ -214,10 +223,7 @@ namespace Deck.UI
         /// <summary>La page des touches : huit touches dessinées, sur deux colonnes, et ce qu'elles font.</summary>
         private void HowToTouches(RectTransform page)
         {
-            HowToTitle(page, "Les touches", 84f);
-            Image rule = Img(page, "notes_filet", "Filet");
-            if (rule.sprite == null) rule.color = UiKit.Ink;
-            HtAt(rule.rectTransform, HtPageW * 0.5f, 140f, HtPageW - 2f * HtPad, rule.sprite != null ? 18f : 3f);
+            HowToBand(page, "Les touches", 0x2b4f8f);
             for (int i = 0; i < HowToKeys.Length; i++)
             {
                 float cx = HtPad + 20f + (i % 2) * 640f, y = 226f + (i / 2) * 136f;

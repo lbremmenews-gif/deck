@@ -8,10 +8,13 @@ window.SCENES.bug2000 = S => {
   const can = (x, r, cx, by, w, h, col) => { P.forme(x, r, [[cx - w, by - h], [cx + w, by - h], [cx + w, by], [cx - w, by]], '#c9ccd8', '#6a6e80', 3, [cx - w, 0, cx + w, 0]); P.forme(x, r, [[cx - w, by - h * 0.78], [cx + w, by - h * 0.78], [cx + w, by - h * 0.22], [cx - w, by - h * 0.22]], col, P.mix(col, '#1c1024', 0.4), 2, [cx - w, 0, cx + w, 0]); };
   S.decor((x, r) => {
     // le béton, ses coulures, un tuyau
-    P.mur(x, r, 0, 0, 1920, 770, { c0: '#8f968a', c1: '#4a5248', clair: '#a8b0a2', sombre: '#2a3028', bh: 190, bw: 380 });
+    P.mur(x, r, 0, 0, 1920, 770, { c0: '#a8c48c', c1: '#6c9a7c', clair: '#c0d8a0', sombre: '#4c7a68', bh: 190, bw: 380 });
     for (let i = 0; i < 9; i++) { const sx = 520 + r() * 380, sy = r() * 200; x.save(); x.globalAlpha = 0.2; K.line(x, r, [[sx, sy], [sx + 4, sy + 120 + r() * 200]], 5 + r() * 6, '#2a3028', 1); x.restore(); }
-    P.forme(x, r, [[500, 290], [1930, 290], [1930, 306], [500, 306]], '#7a6a5a', '#3a2c24', 3); [620, 860].forEach(q => S.box(x, r, q - 8, 284, q + 8, 312, '#5a4a3e', 2.5));
-    P.dallage(x, r, 770, 1080, 440, { c0: '#5c635a', c1: '#333a34', n: 12, rows: 3 });
+    P.forme(x, r, [[500, 290], [1930, 290], [1930, 306], [500, 306]], '#e08048', '#a04c34', 5); [620, 860].forEach(q => S.box(x, r, q - 8, 284, q + 8, 312, '#5a4a3e', 2.5));
+    P.dallage(x, r, 770, 1080, 440, { c0: '#e8d8a8', c1: '#5a8a78', n: 12, rows: 3 });
+    // à droite, les lits superposés, et la guirlande de la fête qu'on n'a pas osé enlever
+    P.ombre(x, 1744, 920, 210, 18, 0.45); [1576, 1906].forEach(q => { K.line(x, r, [[q, 400], [q, 916]], 17, C.INK, 0.3); K.line(x, r, [[q, 402], [q, 912]], 9, '#d8483c', 0.3); }); [[560, '#3a78b8', '#28508a'], [800, '#e8b040', '#b87a34']].forEach(q => { P.forme(x, r, [[1580, q[0] - 34], [1902, q[0] - 34], [1902, q[0] + 8], [1580, q[0] + 8]], '#fbf0d8', '#d0bc98', 5); P.forme(x, r, [[1580, q[0] - 46], [1810, q[0] - 48], [1816, q[0] + 26], [1580, q[0] + 24]], q[1], q[2], 6); P.forme(x, r, [[1826, q[0] - 66], [1896, q[0] - 68], [1898, q[0] - 32], [1828, q[0] - 30]], '#fffaf0', '#d8d0c0', 5); P.forme(x, r, [[1570, q[0] + 24], [1912, q[0] + 22], [1912, q[0] + 42], [1570, q[0] + 44]], '#d8483c', '#8a2834', 5); });
+    K.line(x, r, [[-10, 60], [300, 130], [640, 60], [980, 130], [1320, 60], [1640, 130], [1930, 60]], 5, C.INK, 0.8); for (let i = 0; i < 24; i++) { const q = 20 + i * 82, k = (q + 10) % 332 / 332, y = 60 + 70 * (1 - Math.abs(k * 2 - 1)); K.shape(x, r, [[q - 18, y], [q + 18, y], [q, y + 40]], ['#e8633f', '#f8d058', '#3a78b8', '#fbf0d8'][i % 4], 4); }
     // l'étagère des conserves
     P.ombre(x, 96, 778, 100, 12, 0.5);
     [[20, 310], [172, 310]].forEach(q => K.line(x, r, [[q[0], q[1]], [q[0], 772]], 8, '#3a3e44', 0.3));
@@ -37,12 +40,12 @@ window.SCENES.bug2000 = S => {
     [[380, 880], [430, 880], [480, 880], [405, 822], [455, 822], [430, 764]].forEach((q, i) => can(x, r, q[0], q[1], 23, 56, CANS[i % 5]));
     // le gyrophare, au mur
     S.box(x, r, 818, 330, 862, 350, '#3a3e44', 3); P.forme(x, r, [[824, 330], [826, 296], [854, 296], [856, 330]], '#d8402c', '#7a1c18', 4);
-    P.lumiere(x, { ombre: '#060c0a', force: 0.6, flou: 34,
+    P.lumiere(x, { ombre: '#1c4840', force: 0.22, flou: 34,
       feux: [{ x: 365, y: 550, r: 380, k: 1, c: '120,240,140', a: 0.16 }, { x: 840, y: 312, r: 300, k: 0.9, c: '255,90,70', a: 0.22 }, { x: 349, y: 364, r: 240, k: 0.8 }, { x: 96, y: 560, r: 300, k: 0.6 },
         { x: 480, y: 860, r: 520, sy: 0.4, k: 0.75 }, { x: 660, y: 600, r: 240, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'feuille');
-    P.vignette(x, 0.55, 600, 560, 660, 1350, '2,8,6');
+    P.vignette(x, 0.24, 900, 560, 780, 1380, '16,50,40');
   });
   // l'écran : les deux points clignent, à la seconde
   const points = S.piece('points', 352, 552, 26, 46, (x, r) => { K.blob(x, r, 365, 564, 4.5, 4.5, '#7af08a', 0); K.blob(x, r, 365, 586, 4.5, 4.5, '#7af08a', 0); }, { brut: 1 });

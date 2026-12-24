@@ -6,13 +6,13 @@ window.CARTE = (() => {
   const CLOUD = '#f6f1e4', CLOUD2 = '#e6dccb';
   // l'heure qu'il est au Paradis : le dégradé du ciel, la couleur des nuages, de leur ombre, de la lumière et de la nuit qu'on pose dessus
   const HEURES = {
-    matin: { ciel: [[0, '#5f95c4'], [0.5, '#a9cfdc'], [0.82, '#f6e6bc'], [1, '#fbd596']], cloud: '#fbf6ea', loin: '#eef0e6', ombreN: '196,160,170', soleil: '255,232,160', nuit: '#34406a', force: 0.3 },
-    soir: { ciel: [[0, '#4a3f86'], [0.42, '#b86f98'], [0.78, '#f6ae74'], [1, '#fbe09a']], cloud: '#fbecdc', loin: '#f3cdb8', ombreN: '170,100,130', soleil: '255,200,130', nuit: '#34204e', force: 0.36 },
-    or: { ciel: [[0, '#b9742e'], [0.4, '#eebb58'], [0.8, '#fbe9b0'], [1, '#fff6d8']], cloud: '#fff5da', loin: '#fbe2a8', ombreN: '200,130,70', soleil: '255,240,180', nuit: '#5a2c14', force: 0.3 },
-    gris: { ciel: [[0, '#6f7e90'], [0.55, '#b4bfc6'], [1, '#e6e2d6']], cloud: '#f1eee6', loin: '#d9dcdc', ombreN: '120,126,150', soleil: '240,240,230', nuit: '#232a3c', force: 0.36 },
-    azur: { ciel: [[0, '#2f5f9e'], [0.5, '#7fb4d6'], [0.85, '#d6ecec'], [1, '#f6efd0']], cloud: '#fbf8ee', loin: '#e2eef0', ombreN: '130,160,200', soleil: '255,244,200', nuit: '#1c3464', force: 0.26 },
-    nuit: { ciel: [[0, '#0a0e2c'], [0.55, '#27386a'], [1, '#66789f']], cloud: '#b9c2dc', loin: '#5d6e9c', ombreN: '30,40,90', soleil: '200,216,255', nuit: '#060a24', force: 0.5 },
-    braise: { ciel: [[0, '#1c1426'], [0.5, '#5a2a3a'], [0.85, '#c2552f'], [1, '#f0a04a']], cloud: '#e6cdb6', loin: '#8a4a48', ombreN: '110,40,50', soleil: '255,150,90', nuit: '#16081a', force: 0.48 },
+    matin: { ciel: [[0, '#5f95c4'], [0.5, '#a9cfdc'], [0.82, '#f6e6bc'], [1, '#fbd596']], cloud: '#fbf6ea', loin: '#eef0e6', ombreN: '196,160,170', soleil: '255,232,160', nuit: '#34406a', force: 0.18 },
+    soir: { ciel: [[0, '#4a3f86'], [0.42, '#b86f98'], [0.78, '#f6ae74'], [1, '#fbe09a']], cloud: '#fbecdc', loin: '#f3cdb8', ombreN: '170,100,130', soleil: '255,200,130', nuit: '#44286a', force: 0.2 },
+    or: { ciel: [[0, '#b9742e'], [0.4, '#eebb58'], [0.8, '#fbe9b0'], [1, '#fff6d8']], cloud: '#fff5da', loin: '#fbe2a8', ombreN: '200,130,70', soleil: '255,240,180', nuit: '#7a3c1c', force: 0.18 },
+    gris: { ciel: [[0, '#5a7cb0'], [0.5, '#a8b4dc'], [0.82, '#ecccd4'], [1, '#fbe2c0']], cloud: '#f8f2ec', loin: '#dcdcec', ombreN: '140,134,186', soleil: '255,240,214', nuit: '#343a6a', force: 0.2 },
+    azur: { ciel: [[0, '#2f5f9e'], [0.5, '#7fb4d6'], [0.85, '#d6ecec'], [1, '#f6efd0']], cloud: '#fbf8ee', loin: '#e2eef0', ombreN: '130,160,200', soleil: '255,244,200', nuit: '#28488c', force: 0.16 },
+    nuit: { ciel: [[0, '#1c2660'], [0.55, '#3c58a4'], [1, '#8ca4dc']], cloud: '#c8d2ee', loin: '#7488c4', ombreN: '60,70,150', soleil: '216,228,255', nuit: '#141c50', force: 0.24, air: 0.3 },
+    braise: { ciel: [[0, '#4c2458'], [0.45, '#a8404c'], [0.8, '#ec7c3c'], [1, '#fbc464']], cloud: '#f8dcc4', loin: '#d47c6c', ombreN: '170,70,90', soleil: '255,190,110', nuit: '#401440', force: 0.22, air: 0.16 },
   };
   let HEURE = HEURES.matin, SOL = [450, 520];
   // une rangée de bourrelets, le bas rempli : le sol de nuage. Le dessus est clair, le ventre prend l'ombre ; d'autres crêtes plus près de nous.
@@ -52,15 +52,52 @@ window.CARTE = (() => {
     const far = o.far || [[1700, ground - 250, 560, 150], [960, ground - 290, 420, 110], [120, ground - 240, 460, 130], [1330, ground - 120, 620, 150], [620, ground - 90, 520, 120], [-20, ground - 80, 420, 110]];
     far.forEach((f, i) => { if (i === 3) P.brume(x, ground - 420, ground + 20, P.tri(h.ciel[h.ciel.length - 1][1]), 0, 0.35); P.cumulus(x, r, f[0], f[1], f[2], f[3], i < 3 ? h.loin : P.mix(h.loin, h.cloud, 0.6), i < 3 ? 2.5 : 3.2, { ventre: h.ombreN, ventreA: 0.5 }); });
     // très loin, posée sur un banc : une colonnade. Le Paradis est grand.
-    if (!o.nu) { const cx = o.loinX || 1330, cy = ground - 262; x.save(); x.globalAlpha = 0.55; [-48, -24, 0, 24, 48].forEach(d => K.shape(x, r, [[cx + d - 5, cy], [cx + d + 5, cy], [cx + d + 5, cy - 54], [cx + d - 5, cy - 54]], h.loin, 1.6)); K.shape(x, r, [[cx - 62, cy - 54], [cx + 62, cy - 54], [cx, cy - 84]], h.loin, 1.6); x.restore(); }
+    if (!o.nu && o.ville === 0) { const cx = o.loinX || 1330, cy = ground - 262; x.save(); x.globalAlpha = 0.55; [-48, -24, 0, 24, 48].forEach(d => K.shape(x, r, [[cx + d - 5, cy], [cx + d + 5, cy], [cx + d + 5, cy - 54], [cx + d - 5, cy - 54]], h.loin, 1.6)); K.shape(x, r, [[cx - 62, cy - 54], [cx + 62, cy - 54], [cx, cy - 84]], h.loin, 1.6); x.restore(); }
     P.brume(x, ground - 200, ground + 40, P.tri(h.ciel[h.ciel.length - 1][1]), 0, 0.4);
     nuage(S, x, ground, o.seed || 31, { fill: o.cloud });
+    const bas = o.rapport || S.vue() === 'info';   // un compte rendu : sa feuille s'arrête à mi-hauteur, le quartier se tient dessous
+    if (o.ville !== 0) ville(S, x, o.ville === undefined ? (o.seed || 31) % 3 : o.ville, o.villeX || (bas ? 1700 : 1748), o.villeY || (bas ? 990 : Math.min(ground + 96, 880)));
+  }
+  // un quartier du Paradis, à droite de la colonne des textes : 0 le temple à l'œil et sa coupole d'or, 1 la grille et son escalier, 2 deux îles qui flottent
+  function ville(S, x, genre, bx, by) {
+    const { C, K, P } = S, h = HEURE, r = K.rnd(400 + genre), t = c => P.mix(c, h.loin, h.air || 0.08);
+    const f = (pts, a, b, lw) => P.forme(x, r, pts.map(q => [bx + q[0], by + q[1]]), t(a), t(b), lw === undefined ? 5 : lw), bl = (cx, cy, rx, ry, c, lw) => K.blob(x, r, bx + cx, by + cy, rx, ry, t(c), lw), li = (pts, lw, c) => K.line(x, r, pts.map(q => [bx + q[0], by + q[1]]), lw, c || C.INK, 0.4);
+    const PIERRE = ['#fff6e2', '#dcc4cc'], TOIT = ['#e2543c', '#a02c38'], DORE = ['#ffdc6c', '#d8922c'], BLEU = ['#4488cc', '#24508c'], VERT = ['#4f9a68', '#24604c'];
+    const oeil = (cx, cy, w) => { x.save(); K.almond(x, r, bx + cx, by + cy, w, w * 0.56, C.BLUE, 0, false, 1); x.restore(); };
+    const cypres = (cx, y, H) => { li([[cx, y], [cx, y - 16]], 7); f([[cx - H * 0.14, y - 14], [cx - H * 0.17, y - H * 0.34], [cx - H * 0.07, y - H * 0.8], [cx, y - H], [cx + H * 0.08, y - H * 0.78], [cx + H * 0.17, y - H * 0.34], [cx + H * 0.14, y - 14]], VERT[0], VERT[1]); };
+    const fanion = (cx, y, H, c) => { li([[cx, y], [cx, y - H]], 5); K.shape(x, r, [[bx + cx + 3, by + y - H], [bx + cx + 50, by + y - H + 12], [bx + cx + 3, by + y - H + 26]], t(c), 4); };
+    const colonne = (cx, y, H, w) => { f([[cx - w, y], [cx - w * 0.84, y - H], [cx + w * 0.84, y - H], [cx + w, y]], PIERRE[0], PIERRE[1], 4.5); li([[cx - w * 0.25, y - 6], [cx - w * 0.2, y - H + 6]], 2); f([[cx - w * 1.4, y - H + 2], [cx + w * 1.4, y - H + 2], [cx + w * 1.4, y - H - 11], [cx - w * 1.4, y - H - 11]], PIERRE[0], PIERRE[1], 4); f([[cx - w * 1.4, y + 6], [cx + w * 1.4, y + 6], [cx + w * 1.4, y - 7], [cx - w * 1.4, y - 7]], PIERRE[0], PIERRE[1], 4); };
+    P.ombre(x, bx, by + 12, 230, 22, 0.3, P.mix('#806090', h.nuit, 0.3));
+    if (genre === 0) {
+      // la coupole d'or derrière, deux tours, puis le temple
+      [[-128, 330, '#c2412b'], [128, 356, '#2a55a4']].forEach(q => { f([[q[0] - 34, -30], [q[0] - 30, -q[1]], [q[0] + 30, -q[1]], [q[0] + 34, -30]], PIERRE[0], PIERRE[1]); f([[q[0] - 42, -q[1] + 4], [q[0], -q[1] - 78], [q[0] + 42, -q[1] + 4]], TOIT[0], TOIT[1]); if (q[0] > 0) fanion(q[0], -q[1] - 74, 56, q[2]); K.shape(x, r, P.archePts(bx + q[0], by - q[1] + 78, 17, 48, 1), t('#5a4a8c'), 4); });
+      { const d = [[-86, -262]]; for (let i = 0; i <= 14; i++) { const a = Math.PI - i / 14 * Math.PI; d.push([Math.cos(a) * 86, -262 - Math.sin(a) * 96]); } f(d, DORE[0], DORE[1], 6); [-40, 0, 40].forEach(a => li([[a * 1.5, -264], [a * 0.9, -326], [0, -356]], 2.5)); li([[0, -356], [0, -394]], 6); bl(0, -400, 11, 11, '#ffdc6c', 4); }
+      f([[-120, -262], [120, -262], [120, -234], [-120, -234]], PIERRE[0], PIERRE[1]); f([[-134, -196], [0, -268], [134, -196]], TOIT[0], TOIT[1], 6); f([[-96, -204], [0, -254], [96, -204]], PIERRE[0], PIERRE[1], 4); oeil(0, -220, 25);
+      f([[-116, -170], [116, -170], [116, -28], [-116, -28]], '#7a6cb0', '#4a3c80', 4); K.shape(x, r, P.archePts(bx, by - 28, 40, 110, 1), t('#ffe49a'), 4.5); [-104, -58, 58, 104].forEach(cx => colonne(cx, -34, 130, 12)); f([[-140, -196], [140, -196], [140, -172], [-140, -172]], PIERRE[0], PIERRE[1]);
+      [[168, 0], [154, 14], [140, 28]].forEach(q => f([[-q[0], -q[1]], [q[0], -q[1]], [q[0], -q[1] + 16], [-q[0], -q[1] + 16]], PIERRE[0], PIERRE[1], 4.5)); cypres(-160, 6, 150); cypres(160, 6, 128);
+    } else if (genre === 1) {
+      // la grille : deux piliers, deux vantaux d'or, l'arc et son œil ; l'escalier descend vers nous
+      cypres(-168, -40, 190); cypres(172, -40, 214);
+      f([[-86, -60], [-86, -300], [86, -300], [86, -60]], '#fff0c0', '#f8c87c', 0); K.rays(x, r, bx, by - 180, 30, 60, 92, 14, t('#ffdc6c'), t('#ffdc6c'), 0);
+      for (let i = -3; i <= 3; i++) { const cx = i * 26, H = 300 + 34 * Math.cos(i / 3 * 1.35); li([[cx, -62], [cx, -H]], 9); li([[cx, -64], [cx, -H + 3]], 4.5, t('#f8c84c')); K.blob(x, r, bx + cx, by - H - 6, 6.5, 8, t('#ffdc6c'), 3); }
+      [-120, -250].forEach(y => { li([[-88, y], [88, y]], 11); li([[-86, y], [86, y]], 5.5, t('#f8c84c')); }); [-46, 46].forEach(cx => { K.ring(x, r, bx + cx, by - 186, 27, 27, 18, 18, t('#f8c84c'), 3.5); }); bl(-8, -160, 5, 5, '#c2412b', 3); bl(8, -160, 5, 5, '#c2412b', 3);
+      [-114, 114].forEach(cx => { f([[cx - 28, -46], [cx - 25, -310], [cx + 25, -310], [cx + 28, -46]], PIERRE[0], PIERRE[1], 6); [-110, -174, -238].forEach(y => li([[cx - 25, y], [cx + 25, y]], 2.5)); f([[cx - 38, -308], [cx + 38, -308], [cx + 38, -330], [cx - 38, -330]], PIERRE[0], PIERRE[1]); bl(cx, -356, 26, 26, '#ffdc6c', 5); oeil(cx, -356, 15); });
+      for (let k = 0; k < 5; k++) { const w = 104 + k * 17, y = -52 + k * 17; f([[-w, y], [w, y], [w + 6, y + 19], [-w - 6, y + 19]], PIERRE[0], PIERRE[1], 4.5); } f([[-26, -52], [26, -52], [44, 34], [-44, 34]], TOIT[0], TOIT[1], 4); [-33, -16, 1, 18].forEach((y, k) => li([[-28 - k * 4, y], [28 + k * 4, y]], 2.5));
+    } else {
+      // deux îles : une chapelle bleue et son jardin ; plus haut, un kiosque ; une cascade tombe dans les nuages
+      const ile = (cx, y, w, H) => { f([[cx - w, y], [cx - w * 0.72, y + H * 0.42], [cx - w * 0.3, y + H * 0.66], [cx - w * 0.08, y + H], [cx + w * 0.26, y + H * 0.6], [cx + w * 0.66, y + H * 0.46], [cx + w, y]], '#c88c70', '#7c4c70', 6); f([[cx - w - 8, y + 8], [cx - w * 0.7, y - 15], [cx, y - 21], [cx + w * 0.7, y - 15], [cx + w + 8, y + 8], [cx + w * 0.5, y + 19], [cx, y + 13], [cx - w * 0.5, y + 21]], '#8cc470', '#4f9a68', 5); };
+      ile(-6, -128, 166, 158); f([[-120, -118], [-96, -118], [-90, 10], [-126, 10]], '#d4f0fa', '#8cc8e8', 4); li([[-108, -108], [-108, -6]], 2.5, '#ffffff');
+      cypres(-74, -140, 116); cypres(136, -136, 92); f([[-40, -144], [-40, -244], [74, -244], [74, -144]], PIERRE[0], PIERRE[1]); f([[-56, -240], [17, -312], [90, -240]], BLEU[0], BLEU[1], 6); K.shape(x, r, P.archePts(bx + 17, by - 144, 19, 58, 1), t('#5a3448'), 4.5); K.ring(x, r, bx + 17, by - 258, 13, 13, 6, 6, t('#ffdc6c'), 3); li([[17, -312], [17, -350]], 6); li([[4, -336], [30, -336]], 6); [-20, 54].forEach(q => bl(q, -196, 9, 13, '#ffdc6c', 4));
+      ile(66, -424, 88, 84); [22, 66, 110].forEach(cx => colonne(cx, -438, 66, 7)); { const d = []; for (let i = 0; i <= 12; i++) { const a = Math.PI - i / 12 * Math.PI; d.push([66 + Math.cos(a) * 62, -514 - Math.sin(a) * 46]); } f(d, DORE[0], DORE[1], 5); } bl(66, -566, 8, 8, '#e2543c', 4);
+    }
+    // des nuages au pied : le quartier est posé dessus
+    const fl = [[-170, 26, 170, 46], [150, 30, 190, 50], [-20, 44, 210, 46]]; fl.forEach(q => P.cumulus(x, r, bx + q[0], by + q[1], q[2], q[3], h.cloud, 4, { ventre: h.ombreN, ventreA: 0.4 }));
   }
   // la lumière du lieu, à poser après le décor et avant la feuille du texte : l'ombre du soir partout, sauf autour du sujet (cx, cy)
   function lumiere(S, x, o) {
     const { P } = S; o = o || {}; const h = HEURE;
     P.lumiere(x, { ombre: o.ombre || h.nuit, force: o.force === undefined ? h.force : o.force, feux: [{ x: o.cx === undefined ? 450 : o.cx, y: o.cy === undefined ? 620 : o.cy, r: o.r || 760, k: 1 }, { x: SOL[0], y: SOL[1], r: 620, k: 0.9, c: h.soleil, a: 0.16 }, { x: 1313, y: 560, r: 760, k: 0.7 }].concat(o.feux || []) });
-    P.vignette(x, o.vignette === undefined ? 0.4 : o.vignette, 760, 560, 700, 1350, P.tri(o.ombre || h.nuit));
+    P.vignette(x, o.vignette === undefined ? 0.2 : o.vignette, 760, 560, 700, 1350, P.tri(o.ombre || h.nuit));
   }
   // la vie du lieu : les rais du soleil qui respirent, un nuage qui passe, la poussière d'or
   function vie(S, o) {
@@ -102,5 +139,5 @@ window.CARTE = (() => {
     x.fillStyle = gr; x.fill(); if (lw) { x.lineWidth = lw; x.strokeStyle = S.C.INK; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(); }
   }
   const BOIS = ['#3e2a1c', '#8a6240', '#5b3f2a'], OR = ['#fff0a6', '#f0c552', '#a87a22'], METAL = ['#6d747e', '#f4f6f8', '#aab1ba', '#5a616a'];
-  return { reflet, BOIS, OR, METAL, heure: n => { HEURE = HEURES[n] || HEURES.matin; SOL = [440, -400]; return HEURE; }, nuage, ciel, lumiere, vie, ange, ecriteau, CLOUD, CLOUD2, HEURES };
+  return { ville, reflet, BOIS, OR, METAL, heure: n => { HEURE = HEURES[n] || HEURES.matin; SOL = [440, -400]; return HEURE; }, nuage, ciel, lumiere, vie, ange, ecriteau, CLOUD, CLOUD2, HEURES };
 })();

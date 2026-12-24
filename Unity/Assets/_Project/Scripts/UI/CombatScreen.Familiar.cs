@@ -196,12 +196,12 @@ namespace Deck.UI
             float r = Mathf.Clamp01(shown / (float)Mathf.Max(1, q.maxHp));
             Image fill = Img(lab, "__aucun", "Plein"); fill.sprite = null; fill.color = UiKit.Red; Local(fill.rectTransform, -barW * (1f - r) * 0.5f, y, barW * r, 8f);
             TextMeshProUGUI hp = Txt(lab, shown + "/" + q.maxHp, 14, UiKit.Ink, true, TextAlignmentOptions.Center);
-            hp.outlineWidth = 0.2f; hp.outlineColor = UiKit.Cream;
+            InkHalo.Add(hp, 1.6f, UiKit.Cream);
             hp.alignment = TextAlignmentOptions.Left;
             Local(hp.rectTransform, barW * 0.5f + 8f + 30f, y, 60f, 16f);
             string bite = "Morsure " + q.bite + (q.burn > 0 ? " · Brûlure " + q.burn : "") + (q.all ? " · tous" : "");
             TextMeshProUGUI b = Txt(lab, bite, 15, UiKit.Ink, true, TextAlignmentOptions.Center);
-            b.outlineWidth = 0.2f; b.outlineColor = UiKit.Cream;
+            InkHalo.Add(b, 1.6f, UiKit.Cream);
             Local(b.rectTransform, 0, y + 18f, fw.size + 70f, 20f);
             TipOnWord(b.rectTransform, "morsure_familier");
             foreach (Graphic g in lab.GetComponentsInChildren<Graphic>()) if (g != b) g.raycastTarget = false;
@@ -422,8 +422,8 @@ namespace Deck.UI
         {
             RectTransform rt = UiKit.Rect("Chiffre du familier " + text, _fx);
             Place(rt, at.x, at.y - 30f, 160f, 60f);
-            TextMeshProUGUI t = Txt(rt, text, 40, col, true, TextAlignmentOptions.Center);
-            t.outlineWidth = 0.22f; t.outlineColor = UiKit.Cream;
+            TextMeshProUGUI t = Txt(rt, text, 40, InkHalo.Bright(col), true, TextAlignmentOptions.Center);
+            InkHalo.Add(t, 3f, UiKit.Ink);
             UiKit.Stretch(t.rectTransform);
             float y0 = at.y - 30f;
             var fx = new Fx { rt = rt, t0 = Now, life = 0.9f };

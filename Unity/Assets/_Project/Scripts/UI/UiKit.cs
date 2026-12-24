@@ -25,11 +25,14 @@ namespace Deck.UI
         /// <summary>
         /// Un voile clair (des rayons) posé sur un aplat. Le jeu mélange en espace linéaire : le même blanc à 0,15 y ressort deux fois plus
         /// que sur une maquette. Rend l'opacité qui donne à l'écran le mélange « look » voulu sur cette couleur.
+        /// Le voile garde un peu de la teinte du dessous : tout blanc, il grisait l'ocre et le rouge (Collection, 24 décembre).
         /// </summary>
         public static Color Glow(Color under, float look)
         {
-            float d = under.grayscale, lin = Mathf.GammaToLinearSpace(d);
-            return new Color(1f, 1f, 1f, (Mathf.GammaToLinearSpace(Mathf.Lerp(d, 1f, look)) - lin) / Mathf.Max(0.05f, 1f - lin));
+            float d = under.grayscale, lin = Mathf.GammaToLinearSpace(d), top = Mathf.Max(0.01f, under.maxColorComponent);
+            Color c = Color.Lerp(Color.white, new Color(under.r / top, under.g / top, under.b / top, 1f), 0.6f);
+            c.a = Mathf.Clamp01((Mathf.GammaToLinearSpace(Mathf.Lerp(d, 1f, look)) - lin) / Mathf.Max(0.05f, Mathf.GammaToLinearSpace(c.grayscale) - lin));
+            return c;
         }
 
         public static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);

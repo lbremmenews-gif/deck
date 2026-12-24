@@ -11,13 +11,13 @@ namespace Deck.UI
     /// chacun avec sa vignette, son nom et ses choix en grand. La même feuille s'ouvre à l'accueil (TitleMenu) et pendant la partie (menu Échap,
     /// CombatScreen), qui n'avait jusqu'ici ni l'affichage, ni la vitesse, ni les secousses, ni les effets.
     /// Quatrième page, LANGUE : les sept langues du jeu, chacune écrite dans sa langue (Loc.Codes, Loc.Names).
-    /// Images : Resources/Ui/feuille_reglages et reglage_*. Maquette, mêmes mesures et mêmes textes (lus ici) : node Docs/maquette-vfx/reglages.js.
+    /// Images : Resources/Ui/feuille_reglages, bandeau_reglages et reglage_*. Maquette, mêmes mesures et mêmes textes (lus ici) : node Docs/maquette-vfx/reglages.js.
     /// </summary>
     public static class SettingsDesk
     {
         public const float SdW = 1240f, SdH = 800f;
         // depuis le milieu de la feuille, y vers le bas
-        private const float SdTitleY = -334f, SdTabY = -236f, SdTabW = 226f, SdTabH = 62f, SdLineY = -206f;
+        private const float SdBandH = 116f, SdTabY = -236f, SdTabW = 226f, SdTabH = 62f, SdLineY = -206f;
         private const float SdRowY = -112f, SdRowStep = 136f, SdIconX = -498f, SdIcon = 100f, SdNameX = -422f, SdNameW = 440f;
         private const float SdChoiceX = 46f, SdChoiceW = 514f, SdChoiceH = 60f, SdGap = 14f, SdFootY = 316f;
 
@@ -37,6 +37,8 @@ namespace Deck.UI
             "effets|EFFETS D'IMAGE|lueurs, couleurs, grain du papier|PLEINS,LÉGERS,SANS",
         };
 
+        // le bandeau du titre prend la couleur de la page ; l'ocre est foncé pour que la crème s'y lise
+        private static readonly Color[] PageHue = { UiKit.Red, UiKit.Green, UiKit.Blue, UiKit.Hex(0xb87a1e) };
         private static int _page;
         private static readonly float[] _before = { SoundSettings.MusicDefault, 0.5f, SoundSettings.SfxDefault }; // le volume d'avant le haut-parleur coupé
         public static int PageCount => Pages.Length;
@@ -44,6 +46,19 @@ namespace Deck.UI
         /// <summary>Pour l'essai : les images qui manquent, et si un texte dépasse sa place.</summary>
         public static string DebugMissing = "";
         public static bool DebugOverflow;
+
+        /// <summary>Le bandeau du haut et son titre en crème (réglages, codes de triche).</summary>
+        public static void Band(RectTransform panel, GreyboxArt art, string title, Color hue)
+        {
+            float y = -SdH * 0.5f + SdBandH * 0.5f;
+            Image band = Img(panel, art, "bandeau_reglages"); band.color = hue;
+            Local(band.rectTransform, 0f, y, SdW + 8f, SdBandH + 8f);
+            TextMeshProUGUI t = UiKit.Text(panel, title, 46f, UiKit.Cream);
+            if (art != null && art.fontBold != null) t.font = art.fontBold;
+            t.alignment = TextAlignmentOptions.Center; t.characterSpacing = 8f; t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.NoWrap;
+            Local(t.rectTransform, 0f, y + 2f, SdW - 160f, 70f);
+            InkHalo.Add(t, 4f, UiKit.Ink);
+        }
 
         /// <summary>Dessine la feuille sur un panneau de SdW sur SdH. redraw : redessiner après un choix ; credits : null pendant la partie.</summary>
         public static void Draw(RectTransform panel, GreyboxArt art, Action redraw, Action back, Action credits, Action<int> readerChanged = null, Action salemOff = null)
@@ -73,7 +88,7 @@ namespace Deck.UI
 
             Image sheet = Pic(panel, "feuille_reglages", 0f, 0f, SdW + 80f, SdH + 80f); sheet.raycastTarget = true;
             if (sheet.sprite == null) { Local(sheet.rectTransform, 0f, 0f, SdW, SdH); sheet.color = UiKit.Cream; UiKit.InkOutline(sheet.gameObject, 5f); }
-            Word(panel, "RÉGLAGES", 42f, UiKit.Ink, true, TextAlignmentOptions.Center, 0f, SdTitleY, 700f, 60f, 6f);
+            Band(panel, art, "RÉGLAGES", PageHue[_page]);
 
             // les pages : des intercalaires posés sur le trait, comme dans la Collection
             Color[] hue = { UiKit.Red, UiKit.Green, UiKit.Blue, UiKit.Ochre };
@@ -135,15 +150,15 @@ namespace Deck.UI
             // deux colonnes de grands boutons ; la langue du jeu est en jaune ; le reste de la feuille suit aussitôt
             void Languages()
             {
-                const float w = 420f, h = 78f, gapX = 40f, stepY = 100f;
+                const float w = 400f, h = 84f, gapX = 40f, stepY = 100f;
                 string[] codes = Deck.Rules.Loc.Codes;
                 for (int k = 0; k < codes.Length; k++)
                 {
                     string code = codes[k];
                     bool lit = code == LocBoot.Language, alone = k == codes.Length - 1 && k % 2 == 0;
                     float x = alone ? 0f : (k % 2 == 0 ? -0.5f : 0.5f) * (w + gapX), y = SdLineY + 76f + k / 2 * stepY;
-                    Image b = Pic(panel, lit ? "onglet_jaune" : "onglet_creme", x, y, w, h);
-                    TextMeshProUGUI t = Word(b.transform, Deck.Rules.Loc.Names[k], 28f, UiKit.Ink, true, TextAlignmentOptions.Center, 0f, 0f, w - 30f, h - 16f, 1f);
+                    Image b = Pic(panel, lit ? "bouton_jaune" : "bouton_creme", x, y, w, h); // l'onglet, étiré à cette largeur, avait des bords flous
+                    TextMeshProUGUI t = Word(b.transform, Deck.Rules.Loc.Names[k], 28f, UiKit.Ink, true, TextAlignmentOptions.Center, -3f, -5f, w - 40f, h - 20f, 1f);
                     if (lit) continue;
                     HoverLift.Add(b, t.rectTransform, new Vector2(0f, -2f));
                     Press(b, () => { LocBoot.Set(code); Again("clic"); });

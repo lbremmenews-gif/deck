@@ -72,10 +72,10 @@ namespace Deck.UI
             if (slot)
             {
                 TextMeshProUGUI nm = Txt(_phase, "LE GRAND OUBLI", 19, light, true, TextAlignmentOptions.Center, 1);
-                Place(nm.rectTransform, cx, cy + 100f, 250f, 26f);
+                Place(nm.rectTransform, cx, cy + 100f, 218f, 26f);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 19;
                 TextMeshProUGUI sb = Txt(_phase, sub, 18, ok && !it.sold ? light : dim, false, TextAlignmentOptions.Center);
-                Place(sb.rectTransform, cx, cy + 132f, 250f, 28f);
+                Place(sb.rectTransform, cx, cy + 132f, 218f, 28f); // le montant de la vitrine commence à x 1366
                 sb.enableAutoSizing = true; sb.fontSizeMin = 12; sb.fontSizeMax = 18;
                 PriceTag(cx + 6f, 622f, it.price, ok, it.sold);
             }

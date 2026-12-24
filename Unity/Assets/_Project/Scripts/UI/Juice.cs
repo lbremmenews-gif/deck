@@ -368,7 +368,9 @@ namespace Deck.UI
             RectTransform rt = Rect("Tampon " + word, _layer, StageW * 0.5f, y, 1600f, shown * 1.4f);
             TextMeshProUGUI t = Label(rt, word, shown, color, true);
             t.characterSpacing = 6f;
-            Outline(t, 0.2f, UiKit.Ink);
+            Outline(t);
+            // un mot posé sur un ange pendant ce temps (GROS COUP) se range à côté
+            _recentWords.Add((new Vector2(StageW * 0.5f, y), word.Length * shown * 0.36f, shown * 0.75f, Real));
             float rot = (Hash(Real * 91.7f) - 0.5f) * 4f;
             Add(rt, 1.25f, (i, s) =>
             {
@@ -387,7 +389,7 @@ namespace Deck.UI
             RectTransform rt = Rect("Tampon " + word, _layer, at.x, at.y, 900f, size * 1.4f);
             TextMeshProUGUI t = Label(rt, word, size, color, true);
             t.characterSpacing = 4f;
-            Outline(t, 0.2f, UiKit.Ink);
+            Outline(t);
             Add(rt, 1.4f, (i, s) =>
             {
                 int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
@@ -434,13 +436,14 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Le contour d'un mot. revue23 : chez les invités en ligne, un texte posé avant que l'interface soit montrée n'a pas encore
-        /// son matériau, et outlineWidth levait une NullReferenceException (TMP SetOutlineThickness) : sans matériau, pas de contour.
+        /// Le trait d'encre d'un mot (InkHalo), à la mesure de ses lettres. Un mot à l'encre prend un trait crème.
         /// </summary>
-        private static void Outline(TextMeshProUGUI t, float width, Color color)
+        private static void Outline(TextMeshProUGUI t)
         {
-            if (t == null || t.font == null || t.fontSharedMaterial == null) return;
-            try { t.outlineWidth = width; t.outlineColor = color; } catch (System.NullReferenceException) { }
+            Color c = t.color;
+            bool dark = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f < 0.3f && c.r < 0.5f && c.b < 0.5f;
+            if (!dark) t.color = InkHalo.Bright(c);
+            InkHalo.Add(t, Mathf.Clamp(t.fontSize * 0.08f, 2.5f, 6f), dark ? UiKit.Cream : UiKit.Ink);
         }
 
         public static void Word(string word, Vector2 at, Color color, float size = 46f)
@@ -455,8 +458,7 @@ namespace Deck.UI
             try { if (t.font != null && t.fontSharedMaterial != null) wPx = t.Measure(word).x + 24f; } catch (System.NullReferenceException) { }
             rt.sizeDelta = new Vector2(wPx, size * 1.5f);
             at = FreeWordSpot(at, wPx * 0.5f * 1.15f, size * 0.62f * 1.15f + wPx * 0.5f * 0.09f); // + la pente du mot (jusqu'à 5 degrés)
-            t.characterSpacing = 4f;
-            Outline(t, 0.22f, UiKit.Ink);
+            Outline(t);
             float rot = (Hash(Real * 37.3f) - 0.5f) * 10f;
             Add(rt, 1.0f, (i, s) =>
             {
@@ -475,6 +477,16 @@ namespace Deck.UI
         public static void Ribbon(string text)
         {
             if (!Ready || string.IsNullOrEmpty(text)) return;
+            // Un grand mot (ENCHAÎNEMENT ×5) occupe la même bande : la ligne attend qu'il s'efface, et le mot suivant attend la ligne.
+            float wait = _stampFreeAt - Real;
+            if (wait > 0.02f && wait < 3f && Application.isPlaying) { int gen = _stampGen; _stampFreeAt += 1.7f; After(wait + 0.2f, () => { if (gen == _stampGen && StampsOn && !Quiet) RibbonNow(text); }); return; }
+            _stampFreeAt = Real + 1.7f;
+            RibbonNow(text);
+        }
+
+        private static void RibbonNow(string text)
+        {
+            if (!Ready) return;
             // Une seule ligne à la fois : la nouvelle remplace l'ancienne (deux totaux superposés étaient illisibles).
             for (int k = _layer.childCount - 1; k >= 0; k--) { Transform c = _layer.GetChild(k); if (c.name == "Ruban") Kill(c.gameObject); }
             // revue PC 35 : écrit nu à (960, 150), le bilan passait sur la main peinte du décor, l'échelle et « qui tient l'échelle ? ».
@@ -492,7 +504,7 @@ namespace Deck.UI
             }
             TextMeshProUGUI t = Label(rt, text, 28f, UiKit.Ink, false, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            if (paper == null) Outline(t, 0.18f, UiKit.Cream);
+            if (paper == null) Outline(t);
             float pw = text.Length * 15f; // repli si la police n'est pas prête (NRE déjà vue chez les invités)
             try { if (t.font != null) pw = t.Measure(text).x; } catch (System.Exception) { }
             float w = Mathf.Min(1200f, pw + 64f);
@@ -538,7 +550,7 @@ namespace Deck.UI
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
                 t.alignment = TextAlignmentOptions.Top;
                 t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
-                if (paper == null && t.font != null && t.fontSharedMaterial != null) { try { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } catch (System.NullReferenceException) { } } // en ligne, la police peut ne pas avoir encore son matériau
+                if (paper == null) InkHalo.Add(t, 2.5f, UiKit.Cream);
                 c = new ChainW { rt = rt, paper = paper, text = t, cg = cg };
                 Chains[heroId] = c;
             }
@@ -552,7 +564,7 @@ namespace Deck.UI
             if (c.damage > 0) s += (s.Length > 0 ? "\n" : "") + "<size=62%>" + c.damage + " dégâts</size>";
             c.text.text = s; c.text.color = c.paper == null ? col : c.n >= 8 ? UiKit.Cream : UiKit.Ink;
             if (c.paper != null) c.paper.color = c.n >= 8 ? UiKit.Hex(0xe8573f) : c.n >= 5 ? UiKit.Hex(0xf0c04a) : Color.white;
-            else if (c.text.fontSharedMaterial != null) c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
+            else InkHalo.Add(c.text, 2.5f, c.n >= 5 ? UiKit.Ink : UiKit.Cream);
             FitChain(c);
         }
 
@@ -581,7 +593,7 @@ namespace Deck.UI
             // hauteur d'encre : « ×N » seul 1,05 fois la taille ; avec la ligne des dégâts 1,6 fois ; les dégâts seuls 0,73 fois
             float size = c.size > 0f ? c.size : 40f;
             float k = c.n >= 2 ? (c.damage > 0 ? 1.6f : 1.05f) : (c.damage > 0 ? 0.73f : 0f);
-            float room = bottom - top - (c.paper != null ? 6f : 0f);
+            float room = bottom - top - (c.paper != null ? 14f : 0f);
             if (k > 0f && size * k > room) size = Mathf.Max(18f, room / k);
             c.text.fontSize = size;
             c.area = new Rect(x - 78f, top, 156f, size * k);
@@ -589,10 +601,10 @@ namespace Deck.UI
             {
                 float w = 0f;
                 try { if (k > 0f && c.text.font != null) w = c.text.Measure(c.text.text).x; } catch (System.Exception) { }   // (police pas prête chez un invité)
-                if (w > 156f) { c.text.fontSize = size = Mathf.Max(16f, size * 156f / w); w = 156f; }   // le billet ne touche pas celui du voisin
+                if (w > 142f) { c.text.fontSize = size = Mathf.Max(16f, size * 142f / w); w = 142f; }   // le billet ne touche pas celui du voisin
                 c.paper.enabled = w > 0f;
-                c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size);
-                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 26f, 64f), size * (k - 0.08f) + 12f);
+                c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size + 4f);
+                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 40f, 72f), size * (k - 0.08f) + 20f);
                 Vector2 billet = c.paper.rectTransform.sizeDelta;
                 c.area = new Rect(x - billet.x * 0.5f, top, billet.x, billet.y);
             }

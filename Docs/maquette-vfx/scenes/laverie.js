@@ -56,12 +56,12 @@ window.SCENES.laverie = S => {
     [[1656, 890, 1646, 990], [1820, 884, 1832, 984], [1700, 890, 1712, 970], [1782, 886, 1772, 966]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 6, C.INK, 0.3));
     S.bande(x, r, 'dalle', { fill: '#e8ece2' });
     // la lumière : le néon froid du plafond, la vitrine qui découpe la nuit, le hublot qui luit
-    P.lumiere(x, { ombre: '#0e1c22', force: 0.5, haut: 0.35,
+    P.lumiere(x, { ombre: '#1f3f4c', force: 0.24, haut: 0.35,
       feux: [{ x: 700, y: -40, r: 900, k: 0.9, c: '200,235,255', a: 0.18 }, { x: 1300, y: -40, r: 760, k: 0.8 }, { x: HX, y: HY, r: 260, k: 0.7, c: '180,220,255', a: 0.2 }, { x: 1670, y: 150, r: 300, k: 0.6, c: '255,110,150', a: 0.25 }, { x: 1035, y: 760, r: 760, sy: 0.2, k: 1 }] });
     S.fiche(x);
     S.enseigne(x, r, 'pierre', { fill: '#eef0e4' });
     S.cartel(x, r);
-    P.vignette(x, 0.5, 960, 560, 700, 1350, '6,16,20');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '6,16,20');
   });
   // l'enseigne de la vitrine, à l'envers depuis dedans, qui grésille
   const neon = on => S.piece('neon_' + (on ? 'allume' : 'eteint'), 1470, 70, 400, 120, (x, r) => {

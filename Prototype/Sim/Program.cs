@@ -53,6 +53,15 @@ namespace Deck.Sim
                 return 0;
             }
             // « pour-tous » : les cartes sans héros (pour la maquette Docs/maquette-vfx/onglets.js)
+            // les chiffres posés sur les cartes de la main (ArcanaGlance.cs) : « dégâts | Armure | carte : phrase »
+            if (args.Length > 0 && args[0] == "coup-d-oeil")
+            {
+                var cx = Deck.Rules.Flow.ArcanaGame.CodexOf();
+                foreach (var c in cx.classes.SelectMany(k => k.cards).Concat(cx.neutral).Concat(cx.boss))
+                    foreach (string t in new[] { c.text, c.upText }.Where(x => !string.IsNullOrEmpty(x)))
+                        Console.WriteLine(Deck.Rules.Arcana.ArcanaGlance.Damage(t).PadLeft(5) + " |" + Deck.Rules.Arcana.ArcanaGlance.Armor(t).PadLeft(4) + " | " + c.name + " : " + t.Replace("\n", " / "));
+                return 0;
+            }
             if (args.Length > 0 && args[0] == "pour-tous")
             {
                 foreach (var k in Deck.Rules.Flow.ArcanaGame.CodexOf().neutral) Console.WriteLine(string.Join("|", k.rarity, k.id, k.name, k.cost, k.page, k.text));

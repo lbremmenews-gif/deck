@@ -131,7 +131,6 @@ namespace Deck.UI
             if (line.Length > 0)
             {
                 TextMeshProUGUI t = Txt(row, line, 13, UiKit.Ink, false, TextAlignmentOptions.Center);
-                t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream;
                 Local(t.rectTransform, 0, 16f, uw.w + 6f, 22f);
                 t.enableAutoSizing = true; t.fontSizeMin = 9; t.fontSizeMax = 13;
                 t.raycastTarget = false;

@@ -18,7 +18,7 @@ const find = (n, dirs) => { for (const d of dirs) for (const e of ['.png', '.jpg
     const txt = execFileSync('dotnet', ['run', '--project', path.resolve(HERE, '../../Prototype/Sim'), '-c', 'Release', '--no-restore', '--', 'comment-jouer'], { encoding: 'utf8' });
     const low = Object.fromEntries(Object.keys(scenes).map(k => [k.toUpperCase(), k]));
     pages = txt.split(/\n(?=\d+\. )/).slice(1).map(b => { const [h, ...l] = b.trim().split('\n'); const t = h.replace(/^\d+\. /, ''); return { title: low[t] || t, lines: l.filter(Boolean) }; });
-    ['notes_puce', 'notes_trait', 'notes_filet', 'notes_rayons'].forEach(n => ext['u_' + n] = find(n, ['Resources/Ui']));
+    ['notes_puce', 'notes_trait', 'notes_rayons', 'bandeau_reglages'].forEach(n => ext['u_' + n] = find(n, ['Resources/Ui']));
     (scenes[(pages[sel] || {}).title] || []).forEach(p => { if (p[0] === 'd') ext['d_' + p[1]] = find(p[1], ['Resources/Decors']); if (p[0] === 'c') ext['c_' + p[1]] = find('carte_' + p[1], ['Art/Placeholders']); if (p[0] === 'u' && p[1] !== 'notes_disque') ext['u_' + p[1]] = find(p[1], ['Art/UI', 'Resources/Ui']); });
     if (shot) ext.shot = b64(shot);
   }
@@ -52,7 +52,7 @@ const find = (n, dirs) => { for (const d of dirs) for (const e of ['.png', '.jpg
       const rom = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], all = pages.map(q => q.title).concat('Les touches');
       all.forEach((t, i) => { const on = i === sel, y = V + 24 + i * 83 + 35; put(on ? res.aide_chapitre_rouge : res.aide_chapitre, 76 + 198, y, 396, 70); txt(rom[i], 76 + 46, y - 1, 26, on ? CREAM : RED, { b: 1, al: 'center' }); let s = 23; x.font = s + 'px "' + (on ? 'SerifB' : 'Serif') + '"'; while (x.measureText(t).width > 288) { s--; x.font = s + 'px "' + (on ? 'SerifB' : 'Serif') + '"'; } txt(t, 76 + 94, y - 1, s, on ? CREAM : INK, { b: on }); });
       const PX = 500, PY = V + 16; put(res.aide_page, PX + 672, PY + 419, 1404, 898);
-      const title = (t, y) => txt(t, PX + 36, PY + y, 54, INK, { f: 'Titre' });
+      const title = (t, y, col = INK) => txt(t, PX + 36, PY + y, 54, col, { f: 'Titre' });
       if (sel < pages.length) {
         const bx = PX + 30, by = PY + 30, W = 1284, H = 330; x.save(); x.beginPath(); x.rect(bx, by, W, H); x.clip();
         const faces = { esquive: [77, 297], pickpocket: [295, 297], flechette: [295, 692], cape: [513, 692], chapardage: [731, 692], coup_fourre: [949, 692] };
@@ -67,7 +67,7 @@ const find = (n, dirs) => { for (const d of dirs) for (const e of ['.png', '.jpg
         const L = pages[sel].lines, step = Math.min(68, 336 / L.length), tw = 1224; let fs = 28; const wide = () => { x.font = fs + 'px "Serif"'; return L.some(l => x.measureText(l).width > tw); }; while (wide()) fs -= 0.5;
         L.forEach((l, i) => { const y = PY + 468 + step * (i + 0.5); put(im.u_notes_puce, PX + 52, y, 22, 22); txt(l, PX + 84, y, fs, INK); if (i < L.length - 1) put(im.u_notes_trait, PX + 84 + tw / 2, y + step / 2, tw, 8, 0, 0.28); });
       } else {
-        title('Les touches', 84); put(im.u_notes_filet, PX + 672, PY + 140, 1284, 18);
+        { const c = document.createElement('canvas'), i = im.u_bandeau_reglages; c.width = i.width; c.height = i.height; const y = c.getContext('2d'); y.drawImage(i, 0, 0); y.globalCompositeOperation = 'multiply'; y.fillStyle = '#2b4f8f'; y.fillRect(0, 0, 2000, 200); y.globalCompositeOperation = 'destination-in'; y.drawImage(i, 0, 0); x.drawImage(c, PX - 4, PY - 4, 1352, 120); } title('Les touches', 58, '#efe4c8');
         keys.forEach(([k, t], i) => { const cx = PX + 50 + (i % 2) * 640, y = PY + 226 + (i >> 1) * 136, big = k.length > 2; put(big ? res.aide_touche_large : res.aide_touche, cx + 93, y, big ? 186 : 92, 88); txt(k, cx + 93, y - 6, big ? 25 : 34, INK, { b: 1, al: 'center' }); txt(t, cx + 206, y - 4, 25, INK); });
         txt('Les chiffres et E se coupent dans les Réglages.', PX + 50, PY + 776, 23, '#6f6559', { it: 1 });
       }

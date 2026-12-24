@@ -204,7 +204,7 @@ function kit() {
   const meta = (file, model) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; fs.writeFileSync(file + '.meta', fs.readFileSync(model, 'utf8').replace(/^guid: .*$/m, 'guid: ' + crypto.randomBytes(16).toString('hex'))); };
   const save = async (name, file, type, q) => { const d = await p.evaluate(a => window.LIVREMENU.pieces[a.n]().toDataURL(a.t, a.q), { n: name, t: type, q }); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64')); };
   const D = path.join(OUT, 'Decors'), U = path.join(OUT, 'Ui');
-  await save('menu_table', path.join(D, 'menu_table.jpg'), 'image/jpeg', 0.9); meta(path.join(D, 'menu_table.jpg'), path.join(D, 'scene_champ.jpg.meta'));
+  // Decors/menu_table.jpg : dessinée par menutable.js depuis le 24 décembre (le velours et ses objets) ; la table en bois reste ici pour mémoire
   await save('livre_ouvert', path.join(D, 'livre_ouvert.png'), 'image/png'); meta(path.join(D, 'livre_ouvert.png'), path.join(D, 'livre_marges.png.meta'));
   await save('livre_couverture', path.join(U, 'livre_couverture.png'), 'image/png'); meta(path.join(U, 'livre_couverture.png'), path.join(U, 'porte_neon.png.meta'));
   await save('livre_tranche', path.join(U, 'livre_tranche.png'), 'image/png'); meta(path.join(U, 'livre_tranche.png'), path.join(U, 'porte_neon.png.meta'));

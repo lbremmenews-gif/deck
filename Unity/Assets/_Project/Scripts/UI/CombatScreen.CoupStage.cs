@@ -1,9 +1,6 @@
 using System.Linq;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using F = Deck.Rules.Flow;
-using FK = Deck.Rules.Flow.IntentKind;
 
 namespace Deck.UI
 {
@@ -27,40 +24,16 @@ namespace Deck.UI
             int cols = Deck.Vfx.CardFlipbook.Columns, rows = Deck.Vfx.CardFlipbook.Rows;
             Stage(_phase, NsRed, CeCardY, 52f);
 
-            Image rib = Img(_phase, "ruban_titre", "Ruban"); rib.raycastTarget = false; rib.color = UiKit.Hex(0xe0ac35);
-            Place(rib.rectTransform, 960f, CeRibY, 760f, 104f);
-            TextMeshProUGUI head = Txt(rib.rectTransform, g.title, 48, UiKit.Ink, true, TextAlignmentOptions.Center);
-            Gothic(head, g.title);
-            Local(head.rectTransform, 0f, 3f, 580f, 66f); head.enableAutoSizing = true; head.fontSizeMin = 28; head.fontSizeMax = 48;
+            NewsRibbon(g.title, 760f);
 
             // le vendeur derrière, l'acheteur devant : sa carte porte déjà le bicorne
             BigCard(_phase, pig, cols, rows, 12, 12f, CePigX, CePigY, CePigW, CePigH, -5f).name = "Napoléon";
             Texture2D plain = FlipNamed(buyer.classId), hat = BicorneVariant(plain);
             RectTransform hero = BigCard(_phase, hat != null ? hat : plain, cols, rows, 12, 12f, CeHeroX, CeCardY, CeHeroW, CeHeroH, 2f);
             hero.name = "Chef à vie";
-            TileDrop.Add(hero, 0.15f, true);
+            if (StageFirst(g)) TileDrop.Add(hero, 0.15f, true);
 
-            RectTransform sheet = UiKit.Rect("Feuille", _phase);
-            Place(sheet, CeSheetX, CeSheetY, CeSheetW, CeSheetH);
-            Image paper = Img(sheet, "paquet_feuille", "Papier"); paper.raycastTarget = false;
-            if (paper.sprite == null) paper.color = UiKit.Cream;
-            UiKit.Stretch(paper.rectTransform);
-            Image band = Img(sheet, "paquet_bandeau", "Bandeau"); band.raycastTarget = false; band.color = UiKit.Hex(0x2f548f);
-            Local(band.rectTransform, 0f, -(CeSheetH - CeBand) * 0.5f, CeSheetW, CeBand);
-            string who = ClueName(f, buyer.player, _v != null ? _v.playerId : -1);
-            TextMeshProUGUI nm = Txt(band.rectTransform, Caps(who), 30, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
-            Local(nm.rectTransform, 0f, 0f, CeSheetW - 60f, 48f); nm.enableAutoSizing = true; nm.fontSizeMin = 18; nm.fontSizeMax = 30;
-
-            TextMeshProUGUI t = Txt(sheet, string.Join("\n", g.lines), 27, UiKit.Ink, false, TextAlignmentOptions.Center);
-            t.textWrappingMode = TextWrappingModes.Normal;
-            t.paragraphSpacing = 26f; t.lineSpacing = 4f;
-            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 27;
-            Local(t.rectTransform, 0f, -CeSheetH * 0.5f + CeBand + 14f + CeTextH * 0.5f, CeSheetW - 96f, CeTextH);
-
-            float by = CeSheetY + CeSheetH * 0.5f - 58f;
-            if (g.acked) { WaitLine(_phase, WaitFor(f), by, CeSheetX, CeSheetW - 80f); return true; }
-            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", CeSheetX, by, 320f, 76f, 26f, UiKit.Ink, () => PlayFlow(FK.MapAck));
-            DebugTarget("grid:ack", b.targetGraphic);
+            NewsSheet(f, g, Caps(ClueName(f, buyer.player, _v != null ? _v.playerId : -1)), UiKit.Hex(0x2f548f)); // CombatScreen.NewsStage.cs
             return true;
         }
     }

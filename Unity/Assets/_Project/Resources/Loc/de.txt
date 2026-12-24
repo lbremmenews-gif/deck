@@ -2505,12 +2505,12 @@ Os à Ronger	Knochen zum Nagen
 Pioche {0}. Efface toutes les Marques de tous les ennemis.	Ziehe {0}. Lösche alle Male aller Gegner.
 La Laisse	Die Leine
 Bulles	Blasen
-Il joue un tour en avance : ses bulles flottent, puis éclatent au début de son prochain tour, plus fort qu'un coup ordinaire. Il glisse entre les coups des anges et repêche ses meilleures cartes dans sa défausse.	Er spielt einen Zug im Voraus: Seine Blasen schweben und platzen zu Beginn seines nächsten Zuges, stärker als ein gewöhnlicher Schlag. Er gleitet zwischen den Schlägen der Engel hindurch und fischt seine besten Karten aus dem Ablagestapel.
+Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	Die Blasen: Sie platzen zu Beginn seines nächsten Zuges, stärker als ein Schlag. Der Aal: Er wird Glitschig, der nächste Engelsschlag geht daneben. Der Fischfang: Er spielt die besten Karten seines Ablagestapels erneut.
 Respiration	Atmung
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	Am Ende seines Zuges wird jede unverbrauchte Energie zu einer Blase mit 5 über einem zufälligen Engel.
 Il se débloque quand les héros battent Melchisédech.	Wird freigeschaltet, wenn die Helden Melchisedek besiegen.
 Croc	Fangzahn
-Il mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit pendant tout le combat. Il traque une Proie et se met devant ses alliés.	Er beißt, wenn die anderen am Zug sind: Jeder Angriff eines Verbündeten kann ihn zubeißen lassen. Sein Fangzahn wächst den ganzen Kampf über. Er jagt eine Beute und stellt sich vor seine Verbündeten.
+La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	Die Meute: Er beißt, wenn ein Verbündeter angreift, und sein Fangzahn wächst. Die Jagd: Er wählt eine Beute; jeder Schlag schmerzt sie mehr. Der Wachhund: Er stellt sich vor seine Verbündeten und beißt jeden, der sie anrührt.
 Bon Chien	Braver Hund
 Il se débloque quand le possédé gagne avec Melchisédech.	Wird freigeschaltet, wenn der Besessene mit Melchisedek gewinnt.
 Les Bulles	Die Blasen
@@ -4734,7 +4734,7 @@ Vous reposez le pinceau sec où il était.	Ihr legt den trockenen Pinsel dorthin
 Ne touchez à rien. On n'a touché à rien.	Fasst nichts an. Wir haben nichts angefasst.
 Sous une souche, un puits. Quelqu'un a écrit : « de la part de la Taupe ».	Unter einem Baumstumpf ein Brunnen. Jemand hat geschrieben: „vom Maulwurf“.
 C'EST CREUX. IL Y A UN SOLEIL DEDANS.	SIE IST HOHL. DRINNEN IST EINE SONNE.
-Le verso de la page. Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Die Rückseite der Seite. Die Sonne: eine Laterne an einem Nagel. Überall Maulwurfshügel. Auf jedem ein Schuh.
+Le soleil : une lanterne pendue à un clou. Partout, des taupinières. Sur chacune, une chaussure.	Die Sonne: eine Laterne an einem Nagel. Überall Maulwurfshügel. Auf jedem ein Schuh.
 Chercher la vôtre	Euren suchen
 Décrocher la lanterne	Die Laterne abhängen
 Remonter	Wieder hinaufsteigen
@@ -5929,6 +5929,11 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Garde le clic enfoncé pour courir.	Halt die Maustaste gedrückt, um zu rennen.
+Lâche-le pour te cacher.	Lass sie los, um dich zu verstecken.
+Clic droit : crier « Stop ! ».	Rechtsklick: „Stopp!“ rufen.
+Quand tu as les jumelles, tais-toi.	Wenn du das Fernglas hast, schweig.
+Et crie « Stop ! » quand il n'y a rien.	Und ruf „Stopp!“, wenn gar nichts ist.
 ARCANE XVII  ·  L'ÉTOILE	ARKANUM XVII  ·  DER STERN
 ARCANE XI  ·  LA FORCE	ARKANUM XI  ·  DIE KRAFT
 ARCANE VII  ·  LE CHARIOT	ARKANUM VII  ·  DER WAGEN
@@ -6075,12 +6080,12 @@ Six heures. Une intrusion cette nuit.	Sechs Uhr. Ein Einbruch heute Nacht.
 La Planche Ouija	Das Ouija-Brett
 La Statue	Die Statue
 La Garde de Nuit	Die Nachtwache
-Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Ein Geist antwortet mit einem Wort aus sechs Buchstaben, auf Französisch. Jeder kennt einen Teil davon. Schiebt den Zeiger gemeinsam auf den richtigen Buchstaben, der Reihe nach. Beim dritten Fehler geht er.
-Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Zwei steinerne Engel erwarten euch, einer in jedem Gang. Sie rücken vor, sobald niemand hinsieht. Eure Augen werden müde: Wechselt euch laut ab.
-Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Jeder überwacht nur eine Kamera. Drei Maskottchen schleichen herum und wollen rein. Sagt, wo sie sind, und schließt die richtige Tür. Eine geschlossene Tür leert die Batterie.
-Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Deine Maus zieht den Zeiger. Klicke einen Buchstaben an, um ihn den anderen zuzuflüstern.
+Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Ein Geist denkt an ein französisches Wort mit sechs Buchstaben. Jeder kennt einen Teil davon: Sagt ihn. Beim dritten Fehler geht er.
+Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Zwei steinerne Engel, einer pro Gang. Sie rücken vor, sobald niemand hinsieht. Eure Augen werden müde: Wechselt euch ab.
+Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Drei Maskottchen wollen rein. Jeder hat nur eine Kamera: Sagt, was ihr seht. Eine geschlossene Tür leert die Batterie.
+Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Zieh den Zeiger auf den richtigen Buchstaben. Klick einen Buchstaben an, um ihn den anderen zuzuflüstern.
 Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Halte die Maustaste gedrückt, um die Augen zu öffnen. Deine Maus wählt den Gang. Rechtsklick: die anderen warnen.
-Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Klicke eine Tür an, um sie zu schließen oder zu öffnen. Klicke ein Maskottchen an, um es zu blenden. Rechtsklick: rufen, wo es ist.
+Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Klick eine Tür an, um sie zu schließen, ein Maskottchen, um es zu blenden. Rechtsklick: rufen, wo es ist.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Du kennst das ganze Wort. Zieh sanft daneben: Niemand spürt, welcher Finger mogelt.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Sag, dass du hinsiehst, und lass die Augen zu. Niemand sieht deine.
 Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Ruf die falsche Tür, oder ruf zu spät. Man wird glauben, du hast dich verguckt.
@@ -6477,16 +6482,16 @@ Ces effets se règlent ou se coupent.	Diese Effekte sind einstellbar oder abscha
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	Das verfluchte Band
-Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Seht euch das Band gut an: Dann klingelt das Telefon, und eine Stimme fragt euch aus. Eure Bänder sind nicht alle gleich. Einigt euch: Die meistgezeigte Antwort zählt.
-Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Klicke eine Antwort an: Der ganze Tisch sieht sie. Du kannst sie ändern, solange die Uhr läuft.
+Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Seht euch das Band gut an: Eine Stimme wird euch ausfragen. Eure Bänder sind nicht alle gleich. Die meistgezeigte Antwort zählt.
+Clique ta réponse : toute la table la voit, et tu peux en changer.	Klick deine Antwort an: Der ganze Tisch sieht sie, und du kannst sie ändern.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Dein Band ist immer das echte. Erzähl ihnen einen anderen Film.
 L'Effet Mandela	Der Mandela-Effekt
-Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Merkt euch diesen Salon. Das Licht geht aus, und ein einziges Ding ist dann anders. Findet es gemeinsam, dreimal. Vorsicht: Jemand hat eine falsche Erinnerung und schwört darauf.
-Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Klicke an, was sich verändert hat. Das meistgezeigte Ding ist die Antwort des Tisches.
+Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Merkt euch diesen Salon gut. Das Licht geht dreimal aus: Jedes Mal ändert sich ein Gegenstand. Einer von euch wird eine falsche Erinnerung haben.
+Clique l'objet qui a changé : le plus montré est la réponse de la table.	Klick den veränderten Gegenstand an: Der meistgezeigte ist die Antwort des Tisches.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ich sage dir, was wirklich anders ist. Verteidige lieber eine fremde falsche Erinnerung.
 Zone 51	Area 51
-Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Lauft zum Hangar. Erwischt euch das Licht beim Laufen, geht es zurück. Nur einer hat das Fernglas und sieht, was die Wache tut: Er muss rufen. Es wandert jedes Mal weiter.
-Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Halte die Maustaste gedrückt, um zu laufen. Lass los: Du versteckst dich hinter einem Pappkaktus. Rechtsklick: „Stopp!“ rufen.
+Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Rennt zum Hangar. Wer im Licht beim Rennen erwischt wird, muss zurück. Nur einer hat das Fernglas und sieht den Wächter: Er muss rufen.
+Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Halt die Maustaste gedrückt, um zu rennen. Lass sie los, um dich zu verstecken. Rechtsklick: „Stopp!“ rufen.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Wenn du das Fernglas hast, schweig. Und ruf „Stopp!“, wenn gar nichts ist.
 {0} cartes améliorées chacun.	{0} verbesserte Karten für jeden.
 {0} pièces par joueur arrivé, et un coffre.	{0} Münzen pro Spieler im Ziel, und eine Truhe.
@@ -6676,11 +6681,11 @@ IMAGE {0} SUR {1}	BILD {0} VON {1}
 {0} cartes améliorées	{0} verbesserte Karten
 Elle voulait juste parler à quelqu'un.	Sie wollte nur mit jemandem reden.
 La Radio des Nombres	Der Zahlensender
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Eine Kinderstimme sagt einen Code auf. Jeder hört nur zwei Ziffern. Sagt sie laut und tippt den Code der Reihe nach ein. Eine Taste zählt nur, wenn zwei von euch sie drücken.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Halte die Maustaste auf deiner Skala gedrückt, um die Stimme zu suchen. Klicke eine Taste an, um sie zu drücken. Rechtsklick auf eine Taste: diese Ziffer rufen.
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Eine Kinderstimme sagt einen Code auf. Jeder hört nur zwei Ziffern: Sagt sie. Jede Taste braucht zwei Finger.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Halt die Maustaste auf deiner Skala gedrückt, um die Stimme zu suchen. Klick eine Taste an, um sie zu drücken. Rechtsklick auf eine Taste: diese Ziffer rufen.
 Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Du kennst den ganzen Code. Drück vor den anderen eine falsche Ziffer: Niemand sieht, wessen Finger es war.
 Le Direct du Pape Reptilien	Der Reptilienpapst live
-Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Der Papst spricht live, und seine Haut verrutscht. Jeder bewacht eine Kamera. Zeigt deine eine Schuppe, ruf laut, und klickt fast alle zusammen: Das ist ein Beweis. Umsonst klicken gibt Skandal.
+Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Der Papst spricht live, und seine Haut verrutscht. Eine Schuppe auf deiner Kamera? Ruf, und klickt fast alle zusammen. Ein Klick umsonst ist ein Skandal.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Linksklick: auf Sendung gehen. Rechtsklick: „Jetzt!“ rufen.
 Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Klick: auf Sendung gehen. Rechtsklick: „Jetzt!“ rufen.
 Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Ruf, wenn nichts passiert. Und wenn deine Kamera alles zeigt, sag nichts.
@@ -6748,7 +6753,7 @@ Il manque le {0}e chiffre.	Die {0}. Ziffer fehlt.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	„Selig sind die Lauwarmen, denn sie haben eine Wärmflasche.“
 « Je ne rampe devant personne. Enfin, pas en public. »	„Ich krieche vor niemandem. Na ja, nicht in der Öffentlichkeit.“
 « Allez en paix, et laissez la lumière allumée. »	„Gehet hin in Frieden, und lasst das Licht an.“
-Personne d'autre ne voit cette image.	Niemand sonst sieht dieses Bild.
+Toi seul la vois.	Nur du siehst das.
 PREUVE !	BEWEIS!
 SCANDALE !	SKANDAL!
 Le monde entier a vu.	Die ganze Welt hat es gesehen.
@@ -7152,3 +7157,30 @@ Le Hibou.	Eule.
 Le Serpent.	Schlange.
 Le Poisson.	Fisch.
 Le Chien.	Hund.
+SIX VISAGES	SECHS GESICHTER
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Er nimmt den Kopf des besessenen Helden an und drei Karten aus dessen Gaben.
+Tu peux encore jouer	Du kannst noch spielen
+Énergie : {0}. Cartes jouables : {1}.	Energie: {0}. Spielbare Karten: {1}.
+Quand toute la table a fini, les anges jouent.	Wenn der ganze Tisch fertig ist, sind die Engel dran.
+ACCUEIL	STARTSEITE
+Ta partie est gardée : tu la reprendras à l'accueil.	Dein Spiel ist gespeichert: Du setzt es auf der Startseite fort.
+SÛR ? CLIQUE ENCORE	SICHER? NOCH MAL KLICKEN
+SABOTAGE	SABOTAGE
+TROP DE PAS	ZU VIELE SCHRITTE
+La Taupe la remettra {0}.	Der Maulwurf übergibt sie {0}.
+COMMENT GAGNER	WIE MAN GEWINNT
+Comment gagner	Wie man gewinnt
+MES POUVOIRS	MEINE KRÄFTE
+DONNER	GEBEN
+CHANGER	ÄNDERN
+Clique la porte.	Klicke auf die Tür.
+Reste caché : tu y joueras Melchisédech.	Bleib verborgen: Dort spielst du Melchisedek.
+Tes pouvoirs sur la carte	Deine Kräfte auf der Karte
+Où ira la table au prochain pas ?	Wohin geht der Tisch als Nächstes?
+Sur quelle case ?	Auf welches Feld?
+Ce que le possédé peut encore faire	Was der Besessene noch kann
+Sabotages	Sabotagen
+cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: fürs ganze Spiel  ·  violett: einmal pro Stockwerk
+À patte levée. En cas d'égalité, le sort décide.	Per Pfotenzeichen. Bei Gleichstand entscheidet das Los.
+VA AVEC	PASST ZU
+VA AVEC TON DECK	PASST ZU DEINEM DECK

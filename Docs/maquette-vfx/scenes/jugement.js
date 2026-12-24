@@ -3,7 +3,7 @@
 // hautes fenêtres où passent les nuages, des rais de soleil couchant qui tombent sur le dallage, des bancs pour cent et personne dessus.
 // Le mur regarde : des yeux sculptés dans les colonnes, et la rosace en haut à droite est un œil. À gauche, la haute chaire du juge :
 // une robe noire vide, assise bien droite, un seul œil dans la capuche, un marteau dans la manche ; sur le devant de la chaire, en or,
-// la tête du bouc émissaire. Au-dessus de la porte, à droite, l'horaire au pochoir : « UNE FOIS PAR ÉTAGE ».
+// la tête du bouc émissaire.
 // Mise en page « heros » : la feuille du texte en haut, les cartes des joueurs y 409 à 721, leurs noms sur la barre à y 751, le ruban du
 // vocal à (960, 842), la ligne d'attente à y 962 (sur le cartel), « Personne » x 1610 à 1840 ; la feuille des PV x 0 à 506, y 40 à 292.
 window.SCENES = window.SCENES || {};
@@ -103,13 +103,11 @@ window.SCENES.jugement = S => {
     CIERGES.forEach(c => { P.ombre(x, c[0], c[1] + 2, 28, 6, 0.5); P.bougie(x, r, c[0], c[1], 104, 24, '#f6efdc'); });
     // ---- la lumière : la salle est sombre, sauf les rais des fenêtres, les cierges, la rosace
     const rais = FEN.map(cx => [[cx - 34, 230], [cx + 44, 230], [cx - 190, 1080], [cx - 340, 1080]]);
-    P.lumiere(x, { ombre: '#24122e', force: 0.64, haut: 0.45, bas: 0.2, flou: 30,
+    P.lumiere(x, { ombre: '#3b1d4c', force: 0.24, haut: 0.45, bas: 0.2, flou: 30,
       feux: [{ x: CIERGES[0][0], y: 480, r: 230, k: 0.8, c: '255,190,110', a: 0.3 }, { x: CIERGES[1][0], y: 480, r: 230, k: 0.8, c: '255,190,110', a: 0.3 },
         { x: ROSE[0], y: ROSE[1], r: 300, k: 0.7, c: '255,150,120', a: 0.2 }, { x: HOOD[0], y: 600, r: 280, k: 0.55 }, { x: 1040, y: 560, r: 640, sy: 0.6, k: 0.45 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }, { x: 1160, y: 960, r: 420, sy: 0.2, k: 0.8 }],
       formes: rais.map(p => c => P.poly(c, p, 'rgba(255,255,255,0.85)')) });
     rais.forEach(p => P.rayon(x, p, '255,214,160', 0.24, 22, [0, 230, 0, 1080]));
-    // l'horaire au pochoir, au-dessus de la porte
-    S.text(x, 'UNE FOIS PAR ÉTAGE', 1766, 406, 15, '#f6e6c8', { spacing: 3 });
     S.fiche(x);
     S.enseigne(x, r, 'pierre');
     S.cartel(x, r);

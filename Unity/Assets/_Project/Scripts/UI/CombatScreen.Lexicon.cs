@@ -16,7 +16,7 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private const float LxTop = 150f, LxBottom = 818f, LxLeft = 40f, LxColStep = 648f, LxColW = 616f, LxRowMax = 214f;
+        private const float LxTop = 136f, LxBottom = 818f, LxLeft = 40f, LxColStep = 648f, LxColW = 616f, LxRowMax = 214f;
 
         // Un chapitre : son titre, la couleur de ses vignettes, puis « mot:image ». L'image est une illustration de carte (c/…, Resources/CardArt,
         // déjà encadrée) ou un picto (Art/UI, Resources/Ui) posé sur la couleur ; après un point-virgule, une couleur propre à ce mot.
@@ -34,6 +34,9 @@ namespace Deck.UI
             ("Le possédé", "4b3a63", new[] { "voix:picto_echo;f0e4c6", "yeux:etat_mauvais_oeil", "oeil_frappe:c/oeil_frappe", "oeil_reveil:c/oeil_reveil", "oeil_piege:c/oeil_piege", "deplacer_porte:porte_prete", "detourner_table:boussole_cadran" }),
             ("Le Chef et l'hôtel", "2c4f9e", new[] { "chef_etage:picto_couronne", "conclave:case_conclave", "suite_presidentielle:hotel_enseigne_neon", "chef_a_vie:bicorne;c2412b", "enveloppe:enveloppe" }),
         };
+
+        // la couleur du bandeau de chaque chapitre, dans l'ordre
+        private static readonly int[] LexBands = { 0xb5771d, 0x4d7f56, 0xc2412b, 0x8a5a2b, 0xa5482f, 0x2b4f8f, 0x2f7d88, 0x4b3a63, 0x2c4f9e };
 
         // La bulle d'une carte dit d'où vient la mention ; sur la page du bazar, une seule ligne le dit pour les six.
         private const string LexSalem = " Mention du bazar de Salem, pour toute la partie.";
@@ -80,17 +83,14 @@ namespace Deck.UI
             for (int i = 0; i < pages.Count; i++) HowToRow(c, i, pages[i].Title);
 
             RectTransform page = HowToPaper(c);
-            HowToTitle(page, pages[_htPage].Title, 70f);
-            Image rule = Img(page, "notes_filet", "Filet");
-            if (rule.sprite == null) rule.color = UiKit.Ink;
-            HtAt(rule.rectTransform, HtPageW * 0.5f, 122f, HtPageW - 2f * HtPad, rule.sprite != null ? 18f : 3f);
+            HowToBand(page, pages[_htPage].Title, LexBands[_htPage % LexBands.Length]);
 
             var words = pages[_htPage].Words;
             if (words[0].word.text.EndsWith(LexSalem))
             {
-                TextMeshProUGUI note = Txt(page, "Salem les ajoute à tes cartes, pour toute la partie.", 22, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
+                TextMeshProUGUI note = Txt(page, "Salem les ajoute à tes cartes, pour toute la partie.", 23, UiKit.Cream, false, TextAlignmentOptions.MidlineRight);
                 note.fontStyle = FontStyles.Italic;
-                HtAt(note.rectTransform, HtPageW - LxLeft - 350f, 76f, 700f, 36f);
+                HtAt(note.rectTransform, HtPageW - LxLeft - 350f, HtHeadH * 0.5f + 2f, 700f, 36f);
             }
             int rows = (words.Count + 1) / 2;
             float step = Mathf.Min(LxRowMax, (LxBottom - LxTop) / rows), tileW = rows > 3 ? 160f : 200f;
@@ -119,6 +119,7 @@ namespace Deck.UI
                 RectTransform r = UiKit.Rect("Vignette " + k.name, page); HtAt(r, x + tileW * 0.5f, y, tileW * 1.08f, tileH * 1.08f); // ces dessins ont une marge vide autour de leur cadre
                 var ri = r.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false;
                 if (tex == null) { ri.color = UiKit.Muted; DebugHowToMissing += " " + image; }
+                else inks.Add(CardTint.Back(ri, UiKit.Hex(System.Convert.ToInt32(hue, 16))));
                 inks.Add(ri);
             }
             else
