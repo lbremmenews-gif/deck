@@ -8794,7 +8794,7 @@ namespace Deck.UI
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 var gp = View(poss).flow.grid;
                 Check(gp.coups.Count == 6 && Screen.DebugGridSixCoups && Screen.DebugGridCoups == 6,
-                    "lot TC : chez le possédé, six coups sur deux rangs au bas de la carte (" + gp.coups.Count + " coups, " + Screen.DebugGridCoups + " boutons)");
+                    "lot TC : chez le possédé, six coups au bas de la carte (" + gp.coups.Count + " coups, " + Screen.DebugGridCoups + " boutons)");
                 SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f);
                 yield return Shot(dir + "unity_six_coups.png");
                 _c.SelectSeat(watcher); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;

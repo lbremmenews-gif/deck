@@ -1136,11 +1136,11 @@ namespace Deck.UI
         {
             List<F.GridAnnounceV> rows = g.announces.OrderBy(a => a.old ? 1 : 0).ThenByDescending(a => a.step).ToList();
             int factRows = Mathf.Min(2, g.facts.Count);
-            // 5 lignes au plus : la dernière finit (y 872) au-dessus des coups du possédé (y 890) ; 4 quand ils sont six, sur deux rangs (dès y 852)
-            int max = (GridSixCoups(g) ? 4 : 5) - factRows;
+            // 5 lignes au plus : la dernière finit (y 872) au-dessus de ce que le possédé peut encore faire (y 884) ; 4 chez lui, ses pouvoirs commencent à y 838
+            int max = (g.coups.Count > 0 ? 4 : 5) - factRows;
             // l'élection prend plus de place (24 décembre) : la liste descend et ne garde que les deux dernières lignes, le reste se compte à droite
             float dy = (F.FlowPhase)f.phase == F.FlowPhase.Election && GridElectStage ? ElectSaidDy : 0f;
-            if (dy > 0f) { max = GridSixCoups(g) ? 1 : 2; factRows = Mathf.Min(max - Mathf.Min(1, rows.Count), factRows); max -= factRows; }
+            if (dy > 0f) { max = g.coups.Count > 0 ? 1 : 2; factRows = Mathf.Min(max - Mathf.Min(1, rows.Count), factRows); max -= factRows; }
             int more = Mathf.Max(0, rows.Count - max);
             bool ink = GridInk;
             TextMeshProUGUI h = Txt(_phase, "CE QUI A ÉTÉ DIT SUR LA PORTE" + (more > 0 && !ink ? "  (+ " + more + " plus anciennes)" : ""), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
@@ -1263,12 +1263,7 @@ namespace Deck.UI
                 // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Toute la table
                 // voit combien de sabotages hors combat il reste au possédé (cases et boule ensemble), jamais lesquels.
                 if (g.sabLeft >= 0 && f.eyesOn)
-                {
-                    float dy = inkBottom ? 966f : anySaid ? 914f : 942f;
-                    // les sabotages remis à côté des trois yeux (question de Loïc, 13 décembre à 23 h 12) : toute la table voit combien il en reste
-                    if (g.sabotagesLeft >= 0) GridSabDrops(g.sabotagesLeft, dy - 34f, inkBottom);
-                    GridDoorLine(f, dy, w);
-                }
+                    GridPowersLeft(f, g);
                 else if (g.sabLeft >= 0)
                 {
                     string why = "Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.";
@@ -1309,193 +1304,25 @@ namespace Deck.UI
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,
             // puis clique une case voisine cerclée de violet sur le plateau, ou sa direction ici.
-            bool six = GridSixCoups(g);
-            float top = six ? 852f : 890f;
-            Image strip = GridBox(_phase, GridDark, "Sabotages du possédé");
-            PlaceTL(strip.rectTransform, GridRx, top, w, 1006f - top); // au-dessus de la ligne du lecteur (y 1022)
-            F.GridCoupV pick = GridCoupPicked(g);
-            bool four = g.coups.Count > 3;
-            bool eyes = f.eyesOn;
-            string labText = pick == null && six
-                ? "TES POUVOIRS SUR LA CARTE"
-                : pick == null && eyes
-                ? "TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine"
-                : pick == null
-                ? (four ? "TES SABOTAGES  ·  choisis-en un, puis une case voisine  ·  la boule se trouble d'un clic" : "TES SABOTAGES  ·  une fois chacun  ·  choisis-en un, puis une case voisine")
-                : Caps(pick.name) + (eyes && pick.id == F.ArcanaGame.CoupDetour ? "  ·  où ira la table au prochain déplacement ?" : "  ·  clique une case cerclée de violet, ou sa direction");
-            TextMeshProUGUI lab = Txt(_phase, labText, 18, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
-            lab.enableAutoSizing = true; lab.fontSizeMin = 13; lab.fontSizeMax = 18;
-            PlaceTL(lab.rectTransform, GridRx + 14f, top + 4f, w - 28f, 26f);
-            DebugGridSixCoups = six;
-            if (pick != null)
-            {
-                // les directions permises, puis ANNULER
-                int id = pick.id, nd = pick.dirs.Count;
-                float bw = Mathf.Min(170f, (w - 28f) / (nd + 1) - 10f), step = bw + 10f, bx = GridRx + 14f + bw * 0.5f;
-                for (int i = 0; i < nd; i++)
-                {
-                    int d = pick.dirs[i];
-                    Button db = KitButton(_phase, "bouton_sombre", d >= 0 && d < GridDirNames.Length ? Caps(GridDirNames[d]) : "?", bx + i * step, 960f, bw, 64f, 17f, UiKit.Cream, () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id, d); });
-                    DebugTarget("grid:sab" + d, db.targetGraphic);
-                    DebugGridSabDirs++;
-                }
-                Button cancel = KitButton(_phase, "bouton_creme", "ANNULER", bx + nd * step, 960f, bw, 64f, 16f, UiKit.Ink, () => { _gridCoupPick = -1; Redraw(); });
-                DebugTarget("grid:sabcancel", cancel.targetGraphic);
-                return;
-            }
-            // six coups avec les yeux, trois sabotages, le détour et la Porte : deux rangs de trois, plus bas (54 de haut au lieu de 64)
-            int n = Mathf.Min(six ? 6 : 4, g.coups.Count);
-            float cw = six ? 286f : four ? 216f : 290f, cstep = six ? 294f : four ? 224f : 302f, cx0 = GridRx + (six ? 157f : four ? 122f : 152f);
-            float bh = six ? 54f : 64f;
-            for (int i = 0; i < n; i++)
-            {
-                F.GridCoupV c = g.coups[i];
-                int id = c.id;
-                // avec les yeux, les sabotages de la carte ont les ids SabEyesBase + 0 à 3 (sans « Fausser la Porte », parti le 24 décembre) : ils se dessinent comme sans les yeux
-                bool sabE = eyes && id >= F.ArcanaGame.SabEyesBase && id <= F.ArcanaGame.SabEyesBase + F.ArcanaGame.CoupBall;
-                int sabK = sabE ? id - F.ArcanaGame.SabEyesBase : id;
-                bool ball = (!eyes || sabE) && sabK == F.ArcanaGame.CoupBall;   // « Troubler la boule » : pas de case à montrer, il part d'un clic, deux fois par partie
-                // « Déplacer la Porte » (les trois yeux, 13 décembre au soir) : d'un clic aussi, une fois par étage
-                bool doorC = eyes && id == F.ArcanaGame.CoupDoor, direct = c.direct || ball;
-                // « Détourner la table » (Loïc, 24 décembre) : il choisit la direction du prochain déplacement, et peut encore en changer
-                bool detourC = eyes && id == F.ArcanaGame.CoupDetour, aimed = detourC && !c.used && c.aim >= 0 && c.aim < 4;
-                bool eyeC = eyes && !sabE && !doorC && !detourC;   // l'Œil qui piège
-                float bx = six ? cx0 + (i % 3) * cstep : cx0 + i * cstep, by = six ? (i < 3 ? 914f : 972f) : 960f;
-                bool ok = c.can && !c.used && (direct || c.dirs.Count > 0);
-                // Deux lignes par bouton, à la même taille pour les quatre : le nom, puis où il en est (capture du 9 décembre : « · fait »
-                // au bout du nom rapetissait un bouton sur deux, et un sabotage impossible ici ressemblait à un sabotage déjà fait).
-                string state = c.used ? (eyeC ? "déjà ouvert" : "fait") : ball && g.fog ? "déjà troublée" : ball ? (c.left > 1 ? "encore " + c.left + " fois" : "encore 1 fois")
-                    : aimed ? "vers " + GridDirThe[c.aim] + ", au départ" : doorC || detourC ? (ok ? "une fois par étage" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
-                string label = c.name + "\n<size=88%><i>" + state + "</i></size>";
-                Action act = !ok ? (Action)null : direct ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
-                Button b = KitButton(_phase, "bouton_sombre", label, bx, by, cw, bh, four ? 14f : 16f, UiKit.Cream, act);
-                TextMeshProUGUI bl = b.GetComponentInChildren<TextMeshProUGUI>();
-                if (bl != null) { bl.richText = true; bl.textWrappingMode = TextWrappingModes.NoWrap; bl.margin = new Vector4(6f, 0f, 12f, 8f); }
-                // le sceau de cire du sabotage, à gauche dans le bouton (les mêmes que dans l'onglet sombre) : le nom passe à sa droite,
-                // sur deux lignes s'il le faut, à la même taille pour les quatre
-                // avec les yeux : le petit œil (l'Œil qui piège) ou la porte, sur un rond de nuit, à la place du sceau
-                string eyeSeal = !eyes || sabE ? null : detourC ? (c.used ? "detour_barre_fait" : "detour_barre") : doorC ? (c.used ? "porte_barre_faite" : "porte_barre") : "oeil_barre_" + (c.used ? "ferme" : "ouvert");
-                bool whispered = ok && f.secret != null && (doorC && f.secret.whisperEye == F.ArcanaGame.DoorMoveId || detourC && !aimed && f.secret.whisperEye == F.ArcanaGame.DetourId);
-                if (bl != null && (eyes && !sabE ? GridEyeSealOn(b, eyeSeal, whispered, cw, six) : ShadowSealOn(b, sabK, c.used, cw)))
-                {
-                    bl.textWrappingMode = TextWrappingModes.Normal; bl.characterSpacing = 0f; bl.fontSize = four ? 13f : 15f;
-                    bl.alignment = TextAlignmentOptions.MidlineLeft; bl.margin = new Vector4(58f, 0f, 14f, six ? 6f : 8f);
-                    // deux rangs de trois : la place d'écrire plus grand, un nom par ligne
-                    if (six) { bl.textWrappingMode = TextWrappingModes.NoWrap; bl.enableAutoSizing = true; bl.fontSizeMin = 13f; bl.fontSizeMax = 17f; bl.lineSpacing = -6f; }
-                    DebugGridSeals++;
-                }
-                if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = ball && g.fog || aimed ? 0.8f : 0.5f; }
-                else DebugTarget("grid:coup" + id, b.targetGraphic);
-                if (doorC) DebugGridDoorButton = (c.used ? "fait" : ok ? "pret" : "reserve") + (whispered ? ",souffle" : "");
-                if (detourC) DebugGridDetourButton = (c.used ? "fait" : aimed ? "vise" + c.aim : ok ? "pret" : "reserve") + (whispered ? ",souffle" : "");
-                string why = doorC
-                    ? (c.used ? " Déjà fait à cet étage." : !ok ? " Seulement pendant le vote de direction." : " C'est gratuit.")
-                    : detourC
-                    ? (c.used ? " Déjà fait à cet étage." : aimed ? " C'est décidé : la table ira vers " + GridDirThe[c.aim] + "." + (ok ? " Tu peux encore changer." : "") : !ok ? " Seulement pendant le vote de direction." : " C'est gratuit.")
-                    : eyeC
-                    ? (c.used ? " Déjà ouvert à cet étage : il se rouvre à l'étage suivant." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une fois par étage.")
-                    : ball
-                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée." : !ok ? " Pas pendant que le Chef lit la boule." : " C'est gratuit. Il te reste " + c.left + " fois.")
-                    : (c.used ? " Tu l'as déjà fait." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " C'est gratuit, une seule fois.");
-                TipOnText((RectTransform)b.transform, c.name, c.text + why);
-                DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
-            }
+            GridPowers(f, g);
         }
 
         /// <summary>Pour le test : sceaux de cire posés dans les boutons de sabotage au dernier affichage.</summary>
         public int DebugGridSeals;
-        /// <summary>Pour le test : le bas de la carte portait six coups sur deux rangs (les yeux, les sabotages, le détour et la Porte).</summary>
+        /// <summary>Pour le test : le bas de la carte portait six coups (les yeux, les sabotages, le détour et la Porte).</summary>
         public bool DebugGridSixCoups;
         /// <summary>Pour le test : la ligne du haut de la carte (« Pas N · la Nuit … · tribunal à la fin de l'étage »).</summary>
         public string DebugGridStatus = "";
         /// <summary>Pour le test : avec les yeux, le nombre de sabotages de la carte montré à toute la table (-1 : pas de ligne).</summary>
         public int DebugGridSabDrops = -1;
 
-        /// <summary>Le possédé a plus de quatre coups sur la carte (l'Œil qui piège, trois sabotages, le détour, la Porte) : deux rangs de trois.</summary>
+        /// <summary>Le possédé a plus de quatre coups sur la carte (l'Œil qui piège, trois sabotages, le détour, la Porte).</summary>
         private static bool GridSixCoups(F.GridV g) => g.coups.Count > 4;
 
-        /// <summary>
-        /// Avec les yeux et les sabotages, au bas de la carte, pour toute la table : une goutte de cire rouge par sabotage qui reste
-        /// au possédé, un rond barré par sabotage parti (jamais lesquels), comme sans les yeux.
-        /// </summary>
-        private void GridSabDrops(int left, float y, bool ink)
-        {
-            // avec les yeux, « Fausser la Porte » n'existe plus (ArcanaGame.SabGone) : deux sabotages de cases, et la boule
-            int total = Mathf.Max(left, 2 + F.ArcanaGame.BallSabotages);
-            string why = "En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.";
-            TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
-            sab.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(sab.rectTransform, GridRx, y, 290f, 28f);
-            float sx = GridRx + Mathf.Min(290f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
-            bool art = ink && _art.Ui("sabot_reste") != null;
-            for (int k = 0; k < total; k++)
-            {
-                Image drop = art ? Img(_phase, k < left ? "sabot_reste" : "sabot_parti", k < left ? "Sabotage qui lui reste" : "Sabotage parti")
-                                 : Img(_phase, "pastille_nombre", k < left ? "Sabotage qui lui reste" : "Sabotage parti");
-                if (!art) drop.color = k < left ? UiKit.Red : new Color(CountGrey.r, CountGrey.g, CountGrey.b, 0.45f);
-                Place(drop.rectTransform, sx + k * 30f, y + 14f, art ? 26f : 18f, art ? 26f : 18f);
-            }
-            TextMeshProUGUI lt = Txt(_phase, left == 0 ? "plus aucun" : "", 17, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-            lt.fontStyle = FontStyles.Italic;
-            lt.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(lt.rectTransform, sx + total * 30f + 6f, y, 260f, 28f);
-            Image hitS = Img(_phase, "__aucun", "Sabotages du possédé (survol)");
-            hitS.sprite = null; hitS.color = new Color(1f, 1f, 1f, 0.004f);
-            PlaceTL(hitS.rectTransform, GridRx, y - 4f, sx + total * 30f + 230f - GridRx, 36f);
-            TipOnText(hitS.rectTransform, "Les sabotages du possédé", why);
-            DebugGridSabDrops = left;
-        }
         /// <summary>Pour le test : le bouton « Déplacer la Porte » du possédé (« pret », « reserve », « fait », suivi de « ,souffle » si le Murmure le souffle) ;
         /// la ligne vue de toute la table (« encore » ou « fait ») ; vides sans eux. Pareil pour « Détourner la table », dont le bouton dit aussi
         /// « vise » quand une direction est déjà choisie.</summary>
         public string DebugGridDoorButton = "", DebugGridDoorLine = "", DebugGridDetourButton = "", DebugGridDetourLine = "";
-
-        /// <summary>Avec les yeux : le petit dessin du pouvoir dans son bouton (œil ou porte, sur un rond de nuit), et l'anneau rouge si le Murmure le souffle.</summary>
-        private bool GridEyeSealOn(Button b, string sprite, bool whispered, float bw, bool small = false)
-        {
-            Sprite sp = _art != null && sprite != null ? _art.Ui(sprite) : null;
-            if (sp == null || b == null) return false;
-            Image seal = Img(b.transform, sprite, "Pouvoir");
-            seal.color = Color.white;
-            float sz = small ? 40f : 44f;
-            Local(seal.rectTransform, -bw * 0.5f + 30f, small ? 2f : 3f, sz, sz);
-            if (whispered)
-            {
-                Image ring = Img(b.transform, "oeil_vise", "Soufflé par le Murmure");
-                if (ring.sprite != null) { ring.color = Color.white; Local(ring.rectTransform, -bw * 0.5f + 30f, small ? 2f : 3f, sz + 12f, sz + 12f); } else ring.gameObject.SetActive(false);
-            }
-            return true;
-        }
-
-        /// <summary>
-        /// Avec les yeux, au bas de la carte, pour toute la table : ce que le possédé peut encore faire à cet étage, déplacer la Porte et
-        /// détourner la table (une fois chacun). Un petit dessin et un nom par pouvoir, en rouge ; une fois fait, le dessin et le nom sont barrés.
-        /// </summary>
-        private void GridDoorLine(F.FlowView f, float y, float w)
-        {
-            TextMeshProUGUI head = Txt(_phase, "LE POSSÉDÉ PEUT ENCORE", 17, f.doorMoveLeft || f.detourLeft ? UiKit.Red : CountGrey, true, TextAlignmentOptions.MidlineLeft, 2);
-            head.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(head.rectTransform, GridRx, y, 330f, 28f);
-            float x = GridRx + Mathf.Min(330f, head.preferredWidth) + 16f;
-            x = GridPowerLeft("porte_barre", "porte_barre_faite", F.ArcanaGame.DoorMoveName, f.doorMoveLeft, DoorLeftTip(f), x, y) + 20f;
-            GridPowerLeft("detour_barre", "detour_barre_fait", F.ArcanaGame.DetourName, f.detourLeft, DetourLeftTip(f), x, y);
-            DebugGridDoorLine = f.doorMoveLeft ? "encore" : "fait";
-            DebugGridDetourLine = f.detourLeft ? "encore" : "fait";
-        }
-
-        /// <summary>Un pouvoir de la ligne ci-dessus : son dessin, son nom (barrés s'il est parti), sa bulle. Rend le bord droit.</summary>
-        private float GridPowerLeft(string sprite, string spriteDone, string name, bool left, string tip, float x, float y)
-        {
-            Image icon = Img(_phase, left ? sprite : spriteDone, name);
-            if (icon.sprite != null) { icon.color = Color.white; Place(icon.rectTransform, x + 15f, y + 14f, 30f, 30f); x += 36f; } else icon.gameObject.SetActive(false);
-            TextMeshProUGUI t = Txt(_phase, left ? Caps(name) : "<s>" + Caps(name) + "</s>", 17, left ? UiKit.Red : CountGrey, true, TextAlignmentOptions.MidlineLeft, 1);
-            t.richText = true; t.textWrappingMode = TextWrappingModes.NoWrap;
-            float tw = Mathf.Min(290f, t.preferredWidth + 4f);
-            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 17;
-            PlaceTL(t.rectTransform, x, y, tw, 28f);
-            TipOnText(t.rectTransform, name, tip);
-            return x + tw;
-        }
 
         /// <summary>Quand un pouvoir de l'étage est parti : à l'étage suivant, s'il y en a un.</summary>
         private static string FloorDoneTip(F.FlowView f)

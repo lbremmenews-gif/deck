@@ -263,7 +263,7 @@ namespace Deck.UI
         }
 
         /// <summary>Une case de la carte, en petit : son dos si on ne la connaît pas, sinon son dessin (mêmes couleurs que le plateau, GridBoard).</summary>
-        private void GridMiniCase(Transform parent, F.GridCaseV c, F.GridV g, float cx, float cy, float size)
+        private Image GridMiniCase(Transform parent, F.GridCaseV c, F.GridV g, float cx, float cy, float size)
         {
             Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
             Image bg = GridBox(parent, GridCaseColor(c, region), "Petite case " + c.x + "," + c.y);
@@ -272,12 +272,13 @@ namespace Deck.UI
             bg.raycastTarget = false;
             Place(bg.rectTransform, cx, cy, size, size);
             string art = c.kind != 0 ? GridKindPicto(c.kind) : g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
-            if (art == null) return;
+            if (art == null) return bg;
             Image ic = Img(bg.transform, art, "Dessin");
             ic.raycastTarget = false;
-            if (ic.sprite == null) { ic.enabled = false; return; }
+            if (ic.sprite == null) { ic.enabled = false; return bg; }
             ic.color = new Color(1f, 1f, 1f, c.kind == 0 ? 0.3f : c.done ? 0.45f : 1f);
             Local(ic.rectTransform, 0f, 0f, size * 0.62f, size * 0.62f);
+            return bg;
         }
     }
 }
