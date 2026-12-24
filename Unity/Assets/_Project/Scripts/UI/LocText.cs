@@ -69,7 +69,7 @@ namespace Deck.UI
     public static class Typo
     {
         private const char Hard = '\u00A0';
-        private const int LongText = 40, TinyWord = 5;   // sous 40 lettres, une étiquette peut se couper où elle veut
+        private const int LongText = 40, TinyWord = 6;   // sous 40 lettres, une étiquette peut se couper où elle veut
 
         public static string Keep(string s)
         {

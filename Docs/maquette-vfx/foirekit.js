@@ -17,7 +17,11 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const files = await p.evaluate(async (papier) => {
     { const im = new Image(); im.src = papier; await im.decode(); window.foirePapier = im; }
     const K = window.inkKit, Fo = window.foire, res = {};
-    const mk = (name, w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x); res[name] = name.startsWith('D:') ? c.toDataURL('image/jpeg', 0.92) : c.toDataURL('image/png'); };
+    // 24 décembre : les stands en pleine lumière (Loïc : pas de demi-pénombre dans les événements). Restent noirs ceux dont c'est le jeu.
+    const P = window.peinture, lampe = P.lumiere, NOIRS = ['train', 'grandhuit', 'plateau', 'ascenseur']; let jour = 1;
+    P.lumiere = (x, o) => lampe(x, Object.assign({}, o, { force: (o.force === undefined ? 0.6 : o.force) * jour, haut: (o.haut || 0) * jour, bas: (o.bas || 0) * jour }));
+    const Li = window.lieux, bords = Li.vignette; Li.vignette = (c, a, ...q) => bords(c, a * jour, ...q);
+    const mk = (name, w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); jour = name.startsWith('D:') && !NOIRS.includes(name.slice(8)) ? 0.3 : 1; fn(x); res[name] = name.startsWith('D:') ? c.toDataURL('image/jpeg', 0.92) : c.toDataURL('image/png'); };
     // ---------------- les décors ----------------
     mk('D:foire_allee', 1920, 1080, x => Fo.allee(x, K.rnd(5001)));
     mk('D:foire_tir', 1920, 1080, x => Fo.tir(x, K.rnd(5002)));
@@ -62,16 +66,16 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 
     // ---------------- les quinze stands du 20 décembre (foire2.js) ----------------
     const F2 = window.foire2, decs = {};
-    const canv = fn => { const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; fn(c.getContext('2d')); return c; };
-    Object.keys(F2.DECORS).forEach((id, i) => { res['D:foire_' + id] = canv(x => F2.DECORS[id](x, K.rnd(6000 + i * 7))).toDataURL('image/jpeg', 0.92); decs[id] = canv(x => F2.vitrine(x, id)); });
+    const canv = (fn, id) => { jour = !id || NOIRS.includes(id) ? 1 : 0.3; const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; fn(c.getContext('2d')); return c; };
+    Object.keys(F2.DECORS).forEach((id, i) => { res['D:foire_' + id] = canv(x => F2.DECORS[id](x, K.rnd(6000 + i * 7)), id).toDataURL('image/jpeg', 0.92); decs[id] = canv(x => F2.vitrine(x, id), id); });
     // les cinq premiers stands, vus derrière leur porte avec leurs pièces en place (yeux, queue, diablotins, spectre, reflets)
     const at = (x, dx, dy, fn, sc) => { x.save(); x.translate(dx, dy); if (sc) x.scale(sc, sc); fn(); x.restore(); };
-    decs.tir = canv(x => { Fo.tir(x, K.rnd(5002)); Fo.TIR.eyes.forEach((e, i) => at(x, e[0] - 120, e[1] - 75, () => Fo.oeilCible(x, K.rnd(90 + i), i === 8 ? 'creve' : i % 3 === 1 ? 'ouvert' : 'ferme'))); });
+    decs.tir = canv(x => { Fo.tir(x, K.rnd(5002)); Fo.TIR.eyes.forEach((e, i) => at(x, e[0] - 120, e[1] - 75, () => Fo.oeilCible(x, K.rnd(90 + i), i === 8 ? 'creve' : i % 3 === 1 ? 'ouvert' : 'ferme'))); }, 'tir');
     decs.queue = canv(x => { Fo.queue(x, K.rnd(5003)); const Q = Fo.QUEUE, pts = []; for (let i = 0; i <= 44; i++) { const t = i / 44; pts.push([Q.x0 + (Q.x1 - Q.x0) * t, Q.y + Math.sin(t * 9) * 120 * (0.4 + t * 0.6) + Math.sin(t * 23) * 30]); }
-      K.line(x, K.rnd(1), pts, 46, K.INK, 0); K.line(x, K.rnd(1), pts, 34, '#7d1f24', 0); at(x, pts[0][0] - 96, pts[0][1] - 60, () => Fo.pointe(x, K.rnd(2))); });
-    decs.tape = canv(x => { Fo.tape(x, K.rnd(5004)); const H = Fo.TAPE.holes; [[1, 0], [5, 1], [6, 0]].forEach(a => { const h = H[a[0]]; at(x, h[0] - 100 * h[2], h[1] - 200 * h[2], () => { a[1] === 1 ? Fo.taupeTrou(x, K.rnd(7), false) : Fo.diablotin(x, K.rnd(8 + a[0]), false); }, h[2]); at(x, h[0] - 170 * h[2], h[1] - 10 * h[2], () => Fo.trouDevant(x, K.rnd(9)), h[2]); }); });
+      K.line(x, K.rnd(1), pts, 46, K.INK, 0); K.line(x, K.rnd(1), pts, 34, '#7d1f24', 0); at(x, pts[0][0] - 96, pts[0][1] - 60, () => Fo.pointe(x, K.rnd(2))); }, 'queue');
+    decs.tape = canv(x => { Fo.tape(x, K.rnd(5004)); const H = Fo.TAPE.holes; [[1, 0], [5, 1], [6, 0]].forEach(a => { const h = H[a[0]]; at(x, h[0] - 100 * h[2], h[1] - 200 * h[2], () => { a[1] === 1 ? Fo.taupeTrou(x, K.rnd(7), false) : Fo.diablotin(x, K.rnd(8 + a[0]), false); }, h[2]); at(x, h[0] - 170 * h[2], h[1] - 10 * h[2], () => Fo.trouDevant(x, K.rnd(9)), h[2]); }); }, 'tape');
     decs.train = canv(x => { Fo.train(x, K.rnd(5005)); at(x, 780, 260, () => Fo.spectre(x, K.rnd(5243), 3), 1.0); });
-    decs.glaces = canv(x => { Fo.glaces(x, K.rnd(5006)); Fo.GLACES.mirrors.forEach((m, i) => { at(x, m[0], m[1], () => Fo.reflet(x, 'rat', false)); at(x, m[0] - 30, m[1] - 90, () => Fo.cadre(x, K.rnd(40 + i))); }); });
+    decs.glaces = canv(x => { Fo.glaces(x, K.rnd(5006)); Fo.GLACES.mirrors.forEach((m, i) => { at(x, m[0], m[1], () => Fo.reflet(x, 'rat', false)); at(x, m[0] - 30, m[1] - 90, () => Fo.cadre(x, K.rnd(40 + i))); }); }, 'glaces');
     const NOMS = { tir: 'LE TIR AUX YEUX', queue: 'LA QUEUE DU DIABLE', tape: 'TAPE-DIABLOTINS', train: 'LE TRAIN FANTÔME', glaces: 'LE PALAIS DES GLACES', peche: 'LA PÊCHE AUX ÂMES', chamboule: 'LE CHAMBOULE-TÊTES', bonneteau: 'LE BONNETEAU', roue: 'LA ROUE DES SUPPLICES', marteau: 'LE MARTEAU', ascenseur: "L'ASCENSEUR", bougies: "L'ANNIVERSAIRE", escargots: 'LES ESCARGOTS', ballons: "LES BALLONS D'ANGES", plateau: 'LE ROOM-SERVICE', grandhuit: 'LE GRAND HUIT', cartes: 'LA DISEUSE', erreurs: 'LA CHAMBRE 145', cornes: 'LE LANCER DE CORNES', pince: 'LA PINCE' };
     const FOCUS = { roue: 960, marteau: 1040, escargots: 900, pince: 960 };
     Object.keys(NOMS).forEach((id, i) => mk('foire_porte_' + id, Fo.PORTES.w, Fo.PORTES.h, x => Fo.porteVide(x, 5600 + i * 3, NOMS[id], decs[id], FOCUS[id])));
