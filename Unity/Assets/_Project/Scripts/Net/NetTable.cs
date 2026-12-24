@@ -38,6 +38,8 @@ namespace Deck.Net
         /// La table la relit dès qu'elle s'ouvre, au lieu d'attendre le choix des héros.
         /// </summary>
         public static Deck.Authority.GameJournal PendingResume;
+        /// <summary>Hôte : ce qu'il faut lui dire après une reprise (« {code} » : le code de la table). OnlineGame l'affiche une fois l'écran posé, puis la vide.</summary>
+        public string ResumeNote = "";
 
         /// <summary>Hôte : partie complète (6 chapitres) ou courte (2 chapitres).</summary>
         public bool FullGame = true;
@@ -577,7 +579,7 @@ namespace Deck.Net
             {
                 Debug.LogWarning("[TABLE] reprise impossible : " + error);
                 Deck.UI.GameSave.Delete(Deck.UI.GameSave.Online);
-                NoticeTo(NetworkManager.LocalClientId, "La partie sauvegardée ne peut pas reprendre : " + error + ". Nouvelle table.");
+                ResumeNote = "La partie sauvegardée ne peut pas reprendre : " + error + ". Voici une nouvelle table.";
                 return;
             }
             _auth = a;
@@ -607,7 +609,7 @@ namespace Deck.Net
             BroadcastLobby();
             ApplyView(_auth.ViewFor(hostPlayer), null);
             if (_awaitPlayers.Count > 0)
-                NoticeTo(host, "Partie reprise. Tes amis la rejoignent avec le nouveau code (ou par Steam). Pour ne pas les attendre : menu Échap, le robot joue pour eux.");
+                ResumeNote = "Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).";
             RunBots();
         }
 

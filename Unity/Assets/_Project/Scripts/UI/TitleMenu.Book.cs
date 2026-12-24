@@ -41,6 +41,8 @@ namespace Deck.UI
         /// <summary>Durée de la fermeture du Livre.</summary>
         public const float BookCloseSeconds = 1.35f;
         public const string CoverHintText = "Clique sur l'œil pour ouvrir le Livre.";
+        /// <summary>La même phrase quand une partie solo est sauvegardée : le billet « UNE PARTIE T'ATTEND » n'est que sur la double page, Livre ouvert.</summary>
+        public const string CoverHintSaved = "Une partie t'attend dans le Livre : clique sur l'œil pour la reprendre.";
 
         private RawImage _tableBack, _castShadow;
         private Image _bookShadow, _tranche;
@@ -367,6 +369,7 @@ namespace Deck.UI
         /// <summary>Devant le livre fermé : mon signe, mon nom et la version, à l'encre claire sur la table.</summary>
         private void DrawCover()
         {
+            if (_coverHint != null) _coverHint.text = GameSave.Summary(GameSave.Solo) != null ? CoverHintSaved : CoverHintText;
             DrawIdentity(new Color(0.94f, 0.89f, 0.78f, 0.95f), new Color(0.94f, 0.89f, 0.78f, 0.6f), true);
         }
 

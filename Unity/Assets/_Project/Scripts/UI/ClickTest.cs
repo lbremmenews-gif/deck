@@ -1141,6 +1141,19 @@ namespace Deck.UI
             }
             CombatScreen.DebugWoundForce = -1f; yield return new WaitForSecondsRealtime(1.5f);
 
+            // 1 bis) les effets sur l'image entière (ImageFx.cs) : la même scène sans, légers, pleins, puis l'onde d'un gros coup au milieu de sa course
+            Check(ImageFx.DebugReady, "lot PO : le shader des effets d'image est là et la carte graphique l'accepte");
+            int fxWas = ImageFx.ForceLevel; string[] fxName = { "sans", "legers", "pleins" };
+            for (int lv = 0; lv < 3; lv++)
+            {
+                ImageFx.ForceLevel = lv; int fx0 = ImageFx.DebugFrames; yield return new WaitForSecondsRealtime(0.4f);
+                Check(lv == 0 ? ImageFx.DebugFrames == fx0 : ImageFx.DebugFrames > fx0, "lot PO : effets d'image " + fxName[lv] + " (" + (ImageFx.DebugFrames - fx0) + " images passées)");
+                yield return Shot(dir + "unity_image_" + fxName[lv] + ".png");
+            }
+            ImageFx.Punch(new Vector2(1500f, 480f), 1f); ImageFx.DebugPunchAge = 0.3f; yield return Frames(2);
+            yield return Shot(dir + "unity_image_onde.png"); // l'onde est centrée à droite, un peu au-dessus du milieu (pas en bas)
+            ImageFx.DebugPunchAge = -1f; ImageFx.ForceLevel = fxWas; yield return Frames(2);
+
             // 2) le clavier : une touche par place, jusqu'à une carte qui part seule et une carte qui vise
             int hand0 = View(me).hand.Count;
             bool played = false, aimed = false;

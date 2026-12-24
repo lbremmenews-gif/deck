@@ -11,13 +11,16 @@ namespace Deck.UI
     /// partie, effacés à sa fin. Un seul de chaque : une nouvelle partie remplace l'ancienne sauvegarde.
     ///
     /// Les essais automatiques (« -deck-… ») n'écrivent ni n'effacent rien (ils partagent le dossier du jeu de Loïc) ;
-    /// « -deck-sauvegarde » les y autorise, pour l'essai de la sauvegarde elle-même.
+    /// « -deck-sauvegarde » les y autorise, pour l'essai de la sauvegarde elle-même, dans des fichiers à part (« essai_partie_… »).
     /// </summary>
     public static class GameSave
     {
         public const string Solo = "solo", Online = "en_ligne";
 
-        public static string PathOf(string kind) => System.IO.Path.Combine(Application.persistentDataPath, "partie_" + kind + ".sav");
+        /// <summary>Un essai de la sauvegarde (« -deck-sauvegarde ») a ses propres fichiers : la vraie partie sauvegardée du joueur n'est ni lue ni écrasée.</summary>
+        private static bool Trial => Array.IndexOf(Environment.GetCommandLineArgs(), "-deck-sauvegarde") >= 0;
+
+        public static string PathOf(string kind) => System.IO.Path.Combine(Application.persistentDataPath, (Trial ? "essai_partie_" : "partie_") + kind + ".sav");
 
         private static int _enabled = -1;
         public static bool Enabled
@@ -27,8 +30,8 @@ namespace Deck.UI
                 if (_enabled >= 0) return _enabled == 1;
                 bool ok = !Application.isBatchMode;
                 string[] args = Environment.GetCommandLineArgs();
-                if (Array.IndexOf(args, "-deck-sauvegarde") < 0)
-                    foreach (string a in args) if (a.StartsWith("-deck-")) ok = false;
+                if (!Trial)
+                    foreach (string a in args) if (a.StartsWith("-deck-") || a == "-foire") ok = false;   // « -foire » : une partie d'essai de la fête, elle remplacerait la vraie
                 _enabled = ok ? 1 : 0;
                 return ok;
             }

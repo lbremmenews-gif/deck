@@ -97,6 +97,7 @@ Départ de l'ancienne session : {0}
 Départ de la session : {0}
 Déplacer la Porte|déplacer la Porte|déplace la Porte
 Dôme
+Effets sur l'image
 Encre autour
 Encre de la blessure
 Encre de la fiche
@@ -179,8 +180,21 @@ Ligne d'écriture
 Liseré
 Liseré du choix
 Liseré violet
+Livre : ce qui rayonne
+Livre : flou 1
+Livre : flou 2
+Livre : flou 3
+Livre : flou 4
+Livre : image
+Livre : image finale
+Livre : lueur A
+Livre : lueur B
+Livre : quart
 Livre fermé
+Livre fermé, la couverture dit «  »
+Livre fermé, la couverture dit « {0} »
 Livre ouvert
+Livre ouvert, le billet « UNE PARTIE T'ATTEND » est à l'écran
 Lueur de la bougie
 Lueur du lieu
 Lumière de la page
@@ -382,6 +396,7 @@ nom (texte posé)
 nom tapé
 note « écarté » (clic gauche)
 oubli:carte{0}
+pas de bouton REPRENDRE
 pas prêt à temps
 pas sous Windows : écran laissé tel quel
 pendant qu'on écrit, la flèche ne change pas de héros, Entrée valide le nom sans mettre « prêt » (héros {0}, journal : {1})

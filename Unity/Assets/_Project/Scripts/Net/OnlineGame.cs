@@ -77,6 +77,7 @@ namespace Deck.Net
                 _autoDeadline = Time.time + (_autoFull ? 3600f : 600f);
                 Debug.Log("[AUTOTEST] rôle " + _autoRole);
                 if (_autoRole == "host" && _winShot != null) StartCoroutine(WinShots(_winShot));
+                else if (_autoRole == "host" && _autoResume) ResumeOnline();
                 else if (_autoRole == "host") _ = CreateGame();
                 if (_autoRole == "host" && _hostAutoDir != null) StartCoroutine(HostAutoTest(_hostAutoDir));
                 // seul l'invité rejoint par le code : avant, l'hôte des captures (-deck-win-shots) se rejoignait lui-même
@@ -133,6 +134,13 @@ namespace Deck.Net
             _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
             string shots = TitleMenu.ShotsDirFromArgs();
             if (shots != null) StartCoroutine(_title.Shots(shots));
+            // l'essai de la sauvegarde (UI/ResumeTest.cs) : une partie à quitter au premier lancement, le billet à cliquer au second
+            string resumeTest = Deck.UI.ResumeTest.DirFromArgs();
+            if (_autoRole == null && resumeTest != null)
+            {
+                if (GameSave.Exists(GameSave.Solo)) StartCoroutine(_title.ResumeSlipTest(resumeTest));
+                else { Deck.Authority.ArcanaAuthority.GrandMapMode = true; GameLaunch.Solo(true, "rat"); SceneManager.LoadScene(localTestScene); }
+            }
             string nameTest = TitleMenu.NameTestDirFromArgs();
             if (nameTest != null) StartCoroutine(_title.NameFieldTest(nameTest)); // la case du nom à la table (-deck-nom-test dossier)
         }
@@ -352,6 +360,8 @@ namespace Deck.Net
             }
             if (_returning && _table != null && !_table.GameStarted) { _returning = false; SetScreen(Screen.Lobby, "", false); }
             if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
+
+            ResumeGreeting();
 
             if (_canvas != null) _canvas.enabled = _title == null || !_title.Visible;
             SteamTick();
@@ -628,6 +638,7 @@ namespace Deck.Net
             var seats = new GreyboxUI.SeatBarInfo
             {
                 LocalSeats = false,
+                TableCode = _code,
                 Subtitle = "En ligne · code " + _code + " · " + (mine != null ? mine.label : "") + " · " + _table.Lobby.seats.Count + " joueurs",
             };
             // L'hôte peut confier au robot le siège d'un ami qui ne répond plus (menu Échap).
@@ -667,6 +678,7 @@ namespace Deck.Net
                 else if (a[i] == "-deck-hostshots") _hostShotsDir = a[i + 1];
                 else if (a[i] == "-deck-rejouer") int.TryParse(a[i + 1], out _autoReplays);
                 else if (a[i] == "-deck-recreer") _autoRecreate = a[i + 1] == "1";
+                else if (a[i] == "-deck-reprendre") _autoResume = a[i + 1] == "1";
             }
         }
 

@@ -7143,6 +7143,16 @@ au est	east
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} blows a bubble of {1} over {2}: it will burst at the start of its next turn.
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisédech retrouve un œil.	The Possessed is delivered and the others receive a relic. An innocent receives Disgrace, and Melchisédech gets an eye back.
 Réchauffer le thermomètre	Warm up the thermometer
+La partie sauvegardée ne peut pas reprendre : {0}. Voici une nouvelle table.	The saved game can't be resumed: {0}. Here is a new table.
+Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).	Game resumed. Give your friends the new code: {code} (it's in the Esc menu too).
+{0}\\nUn joueur ne répond plus ? Confie son siège au robot :	{0}\\nA player isn't responding? Hand their seat to the bot:
+Un joueur ne répond plus ? Confie son siège au robot :	A player isn't responding? Hand their seat to the bot:
+Une partie t'attend dans le Livre : clique sur l'œil pour la reprendre.	A game awaits you in the Book: click the eye to resume it.
+EFFETS D'IMAGE	IMAGE EFFECTS
+lueurs, couleurs, grain du papier	glows, colors, paper grain
+LÉGERS	LIGHT
+PLEINS	FULL
+SANS	OFF
 
 # Morceaux de phrases
 Tu as dormi : +	You slept: +
