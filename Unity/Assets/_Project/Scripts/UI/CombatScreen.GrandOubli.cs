@@ -85,8 +85,7 @@ namespace Deck.UI
                 Place(nm.rectTransform, cx, cy + 62f, 220f, 22f);
                 PriceTag(cx + 126f, cy, it.price, ok, it.sold);
             }
-            string tip = it.text + (it.full ? " Ton deck n'a pas plus de " + it.keep + " cartes." : it.sold ? "" : " Salem a déjà choisi " + it.keep + " cartes pour toi : tu changes ce que tu veux avant de payer.");
-            TipOnText(pack.rectTransform, "Le Grand Oubli", tip);
+            if (slot) ShopZone(it, cx, 460f, 262f, 380f); else ShopZone(it, cx + 40f, cy + 10f, 290f, 130f);
             if (!it.sold && ok)
             {
                 F.ShopItemV item = it;

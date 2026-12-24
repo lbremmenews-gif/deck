@@ -583,28 +583,19 @@ namespace Deck.UI
                 _shopFioleAt[it.id] = new Vector2(cx, cy);
                 bool ok = it.price <= f.gold && !full;
                 var fv = new F.FioleV { id = it.id, name = it.name, text = it.text, rare = it.rare, louche = it.louche };
-                RectTransform icon = FioleIcon(_phase, fv, cx, cy, 120f);
+                RectTransform icon = FioleIcon(_phase, fv, cx, cy, 120f, false); // pas de bulle : le carton du bazar dit déjà tout
                 if (it.sold || full)
                 {
                     var cg = icon.gameObject.AddComponent<CanvasGroup>();
                     cg.alpha = 0.38f;
                 }
-                TextMeshProUGUI nm = Txt(_phase, Caps(it.name), 15, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
-                Place(nm.rectTransform, cx, cy + (_bazar ? 84f : 70f), 170f, 22f);
-                nm.enableAutoSizing = true; nm.fontSizeMin = 10; nm.fontSizeMax = 15;
-                if (_bazar && si >= 4)
+                // Le nom sous le flacon, sauf sur la planche du bas du bazar : il s'y écrivait sur deux lignes de 12 points, à cheval sur la
+                // planche. Le carton du bazar donne le nom et l'effet en grand au survol (CombatScreen.ShopCounter.cs), « poches pleines » compris.
+                if (!_bazar || si < 4)
                 {
-                    // Planche du bas, de part et d'autre de « OUBLIER » : le nom tient dans l'armoire (x 1400 à 1810), sur deux lignes
-                    // s'il le faut. Sur une ligne de 170 px il sortait du meuble des deux côtés (capture du 12 décembre).
-                    // Deux lignes bien détachées (elles se touchaient), un peu plus haut pour rester loin de l'étiquette du prix.
-                    Place(nm.rectTransform, si == 4 ? 1475f : 1735f, cy + 78f, 146f, 34f);
-                    nm.textWrappingMode = TextWrappingModes.Normal;
-                    nm.fontSizeMin = 9; nm.fontSizeMax = 12; nm.lineSpacing = 6f;
-                }
-                if (full && !it.sold)
-                {
-                    TextMeshProUGUI pf = Txt(_phase, "poches pleines", 14, UiKit.Hex(0xb9ac8f), false, TextAlignmentOptions.Center);
-                    Place(pf.rectTransform, cx, cy - 72f, 170f, 20f);
+                    TextMeshProUGUI nm = Txt(_phase, Caps(it.name), 15, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
+                    Place(nm.rectTransform, cx, cy + (_bazar ? 84f : 70f), 170f, 22f);
+                    nm.enableAutoSizing = true; nm.fontSizeMin = 10; nm.fontSizeMax = 15;
                 }
                 if (!it.sold && ok)
                 {
@@ -615,6 +606,7 @@ namespace Deck.UI
                     HoverLift.Add(hit, icon, new Vector2(0f, -6f));
                 }
                 PriceTag(cx + 6f, cy + (_bazar ? 118f : 104f), it.price, ok, it.sold);
+                ShopZone(it, cx, cy + 44f, _bazar && si >= 4 ? 140f : 176f, 200f);
             }
         }
 
