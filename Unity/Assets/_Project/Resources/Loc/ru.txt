@@ -5536,7 +5536,7 @@ la malédiction {0} rejoint ton deck	проклятие {0} теперь в тв
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	Я Салем, кот из Carole Hotel. Чтобы попробовать, нажми ИГРАТЬ ОДНОМУ: остальные места займут роботы.
-Choisis un bagage : un bonus gardé toute la partie.	Выбери багаж: бонус на всю партию.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Выбери багаж: три карты в колоду или реликвия.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Тсс. Одержимый — это ты. Заставь стол проиграть и не выдай себя. Твои силы: ТЁМНАЯ ВКЛАДКА, справа вверху.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	Око, что ставит ловушки, внизу карты: нажми на него, потом на соседнюю тайну. Стол ничего не видит. Можно раз за этаж.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Последний этаж. У Двери ты сыграешь за Мелхиседека, с оставшимися у него глазами в руке.

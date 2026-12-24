@@ -5547,7 +5547,7 @@ la malédiction {0} rejoint ton deck	der Fluch {0} kommt in dein Deck
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	Ich bin Salem, der Kater vom Carole Hotel. Zum Ausprobieren klick auf ALLEIN SPIELEN: Roboter übernehmen die anderen Plätze.
-Choisis un bagage : un bonus gardé toute la partie.	Wähle ein Gepäckstück: ein Bonus für das ganze Spiel.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Wähle ein Gepäckstück: drei Karten für dein Deck oder ein Relikt.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. Du bist der Besessene. Lass den Tisch verlieren, ohne dich zu zeigen. Deine Kräfte: der DUNKLE REITER, oben rechts.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	Das Auge, das Fallen stellt, unten auf der Karte: Klick darauf, dann auf ein Geheimnis daneben. Der Tisch sieht nichts. Einmal pro Stockwerk.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Letztes Stockwerk. An der Tür spielst du Melchisedek, mit den Augen, die ihm geblieben sind, auf der Hand.

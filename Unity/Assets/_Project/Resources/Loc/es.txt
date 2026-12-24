@@ -5514,7 +5514,7 @@ la malédiction {0} rejoint ton deck	la maldición {0} entra en tu mazo
 
 # SalemGuide.cs
 Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	Soy Salem, el gato del Carole Hotel. Para probar, haz clic en JUGAR EN SOLITARIO: unos robots ocupan los demás asientos.
-Choisis un bagage : un bonus gardé toute la partie.	Elige un equipaje: una ventaja que conservas toda la partida.
+Choisis un bagage : trois cartes pour ton deck, ou une relique.	Elige un equipaje: tres cartas para tu mazo o una reliquia.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. El poseído eres tú. Haz perder a la mesa sin que se note. Tus poderes: la PESTAÑA OSCURA, arriba a la derecha.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	El Ojo que tiende trampas, al pie del mapa: haz clic en él y luego en un misterio vecino. La mesa no ve nada. Puedes hacerlo una vez por piso.
 Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Último piso. En la Puerta, jugarás como Melquisedec, con los ojos que le queden en la mano.
