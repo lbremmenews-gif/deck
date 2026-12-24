@@ -5781,7 +5781,7 @@ Salem guide le premier joueur, bulle après bulle.	Salem guía al primer jugador
 Les familiers du Serpent sont animés.	Los familiares de la Serpiente están animados.
 La Révélation est animée, héros par héros.	La Revelación está animada, héroe a héroe.
 Les écrans hors combat prennent vie : bougie, poussière, pages.	Las pantallas fuera de combate cobran vida: vela, polvo, páginas.
-Notes de mise à jour	Notas de la actualización
+Notes de mise à jour	Novedades
 les bêtas\nd'avant	las betas\nde antes
 À LA UNE	EN PORTADA
 C'EST LU	LEÍDO
