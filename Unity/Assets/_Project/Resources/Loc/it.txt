@@ -6861,3 +6861,18 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	cera rossa: p
 À patte levée. En cas d'égalité, le sort décide.	A zampa alzata. In caso di parità, decide la sorte.
 VA AVEC	VA CON
 VA AVEC TON DECK	VA CON IL TUO MAZZO
+Bêta 14 · 24 décembre	Beta 14 · 24 dicembre
+Le Livre reprend des couleurs.	Il Libro riprende colore.
+Lieux, cartes et menus sont redessinés.	Luoghi, carte e menu ridisegnati.
+LES CARTES	LE CARTE
+LES LIEUX	I LUOGHI
+Attaque, parade, pouvoir : une couleur chacun.	Attacco, parata, potere: un colore ciascuno.
+Un paquet se lit sans survoler ses cartes.	Un pacchetto si legge senza passarci sopra.
+Ta main dit ce que chaque carte va faire.	La tua mano dice cosa farà ogni carta.
+Les 33 décors de combat sont redessinés.	I 33 sfondi di combattimento sono ridisegnati.
+Chaque événement a son lieu, en couleur.	Ogni evento ha il suo luogo, a colori.
+Salem tient enfin une vraie boutique.	Salem ha finalmente un vero negozio.
+Échap : retour à l'accueil, partie gardée.	Esc: ritorno al titolo, partita salvata.
+Les mini-jeux s'expliquent en trois étapes.	I minigiochi si spiegano in tre passi.
+Les nombres du combat ne se recouvrent plus.	I numeri del combattimento non si coprono più.
+La Collection s'écrit en plus grand.	La Collezione ha scritte più grandi.

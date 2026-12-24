@@ -6890,3 +6890,18 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	красны�
 À patte levée. En cas d'égalité, le sort décide.	Поднятой лапой. При ничьей решает жребий.
 VA AVEC	СОЧЕТАЕТСЯ С
 VA AVEC TON DECK	СОЧЕТАЕТСЯ С ТВОЕЙ КОЛОДОЙ
+Bêta 14 · 24 décembre	Бета 14 · 24 декабря
+Le Livre reprend des couleurs.	К Книге возвращаются краски.
+Lieux, cartes et menus sont redessinés.	Места, карты и меню перерисованы.
+LES CARTES	КАРТЫ
+LES LIEUX	МЕСТА
+Attaque, parade, pouvoir : une couleur chacun.	Атака, защита, дар: у каждого свой цвет.
+Un paquet se lit sans survoler ses cartes.	Набор читается без наведения на карты.
+Ta main dit ce que chaque carte va faire.	Рука показывает, что сделает каждая карта.
+Les 33 décors de combat sont redessinés.	Все 33 фона боя перерисованы.
+Chaque événement a son lieu, en couleur.	У каждого события своё место, в цвете.
+Salem tient enfin une vraie boutique.	У Салема наконец настоящая лавка.
+Échap : retour à l'accueil, partie gardée.	Esc: возврат на титул, партия сохранена.
+Les mini-jeux s'expliquent en trois étapes.	Мини-игры объясняются в три шага.
+Les nombres du combat ne se recouvrent plus.	Числа в бою больше не перекрываются.
+La Collection s'écrit en plus grand.	В Коллекции буквы стали крупнее.

@@ -9956,3 +9956,18 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	red wax: for 
 À patte levée. En cas d'égalité, le sort décide.	By raised paw. On a tie, fate decides.
 VA AVEC	GOES WITH
 VA AVEC TON DECK	GOES WITH YOUR DECK
+Bêta 14 · 24 décembre	Beta 14 · December 24
+Le Livre reprend des couleurs.	The Book gets its colors back.
+Lieux, cartes et menus sont redessinés.	Places, cards and menus are redrawn.
+LES CARTES	THE CARDS
+LES LIEUX	THE PLACES
+Attaque, parade, pouvoir : une couleur chacun.	Attack, parry, power: a color for each.
+Un paquet se lit sans survoler ses cartes.	Read a pack without hovering over its cards.
+Ta main dit ce que chaque carte va faire.	Your hand shows what each card will do.
+Les 33 décors de combat sont redessinés.	All 33 combat backgrounds are redrawn.
+Chaque événement a son lieu, en couleur.	Every event has its own place, in color.
+Salem tient enfin une vraie boutique.	Salem finally runs a real shop.
+Échap : retour à l'accueil, partie gardée.	Esc: back to the title, game saved.
+Les mini-jeux s'expliquent en trois étapes.	Mini-games are explained in three steps.
+Les nombres du combat ne se recouvrent plus.	Combat numbers no longer overlap.
+La Collection s'écrit en plus grand.	The Collection uses larger text.

@@ -6912,3 +6912,18 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: 
 À patte levée. En cas d'égalité, le sort décide.	Per Pfotenzeichen. Bei Gleichstand entscheidet das Los.
 VA AVEC	PASST ZU
 VA AVEC TON DECK	PASST ZU DEINEM DECK
+Bêta 14 · 24 décembre	Beta 14 · 24. Dezember
+Le Livre reprend des couleurs.	Das Buch bekommt wieder Farbe.
+Lieux, cartes et menus sont redessinés.	Orte, Karten und Menüs sind neu gezeichnet.
+LES CARTES	DIE KARTEN
+LES LIEUX	DIE ORTE
+Attaque, parade, pouvoir : une couleur chacun.	Angriff, Parade, Macht: jede mit eigener Farbe.
+Un paquet se lit sans survoler ses cartes.	Ein Paket liest man jetzt ohne Darüberfahren.
+Ta main dit ce que chaque carte va faire.	Deine Hand zeigt, was jede Karte tun wird.
+Les 33 décors de combat sont redessinés.	Alle 33 Kampfkulissen sind neu gezeichnet.
+Chaque événement a son lieu, en couleur.	Jedes Ereignis hat seinen Ort, in Farbe.
+Salem tient enfin une vraie boutique.	Salem führt endlich einen richtigen Laden.
+Échap : retour à l'accueil, partie gardée.	Esc: zurück zum Titel, Partie gespeichert.
+Les mini-jeux s'expliquent en trois étapes.	Minispiele werden in drei Schritten erklärt.
+Les nombres du combat ne se recouvrent plus.	Zahlen im Kampf überdecken sich nicht mehr.
+La Collection s'écrit en plus grand.	Die Sammlung hat größere Schrift.

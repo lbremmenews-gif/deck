@@ -42,6 +42,21 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
+            new Release("beta-14", "14", "Bêta 14 · 24 décembre", "serpent",
+                "Le Livre reprend des couleurs.", "Lieux, cartes et menus sont redessinés.",
+                new Section("LES CARTES", "picto_main",
+                    "Attaque, parade, pouvoir : une couleur chacun.",
+                    "Un paquet se lit sans survoler ses cartes.",
+                    "Ta main dit ce que chaque carte va faire.").Pic("serres"),
+                new Section("LES LIEUX", "picto_boule",
+                    "Les 33 décors de combat sont redessinés.",
+                    "Chaque événement a son lieu, en couleur.",
+                    "Salem tient enfin une vraie boutique.").Pic("scene_secret_firmament"),
+                new Section("CONFORT", "picto_etoile",
+                    "Échap : retour à l'accueil, partie gardée.",
+                    "Les mini-jeux s'expliquent en trois étapes.",
+                    "Les nombres du combat ne se recouvrent plus.",
+                    "La Collection s'écrit en plus grand.").Pic("cierge_noir")),
             new Release("beta-13", "13", "Bêta 13 · 24 décembre", "hibou",
                 "Des parties plus courtes.", "Moins de combats, plus d'événements.",
                 new Section("LES HÉROS", "picto_main",

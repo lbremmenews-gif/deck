@@ -6856,3 +6856,18 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	红蜡：整�
 À patte levée. En cas d'égalité, le sort décide.	举爪表决。平局由命运决定。
 VA AVEC	搭配
 VA AVEC TON DECK	与你的牌组搭配
+Bêta 14 · 24 décembre	测试版14 · 12月24日
+Le Livre reprend des couleurs.	《书》重新有了色彩。
+Lieux, cartes et menus sont redessinés.	场景、卡牌和菜单全部重绘。
+LES CARTES	卡牌
+LES LIEUX	地点
+Attaque, parade, pouvoir : une couleur chacun.	攻击、防御、能力：各有各的颜色。
+Un paquet se lit sans survoler ses cartes.	不用悬停，就能看懂卡包里的牌。
+Ta main dit ce que chaque carte va faire.	手牌会显示每张牌的效果。
+Les 33 décors de combat sont redessinés.	33个战斗背景全部重绘。
+Chaque événement a son lieu, en couleur.	每个事件都有自己的彩色场景。
+Salem tient enfin une vraie boutique.	塞勒姆终于有了真正的店铺。
+Échap : retour à l'accueil, partie gardée.	Esc：返回标题，进度会保存。
+Les mini-jeux s'expliquent en trois étapes.	小游戏分三步说明。
+Les nombres du combat ne se recouvrent plus.	战斗数字不再重叠。
+La Collection s'écrit en plus grand.	收藏的文字更大了。

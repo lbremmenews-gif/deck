@@ -6864,3 +6864,18 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	cera roja: pa
 À patte levée. En cas d'égalité, le sort décide.	A pata alzada. En caso de empate, decide la suerte.
 VA AVEC	COMBINA CON
 VA AVEC TON DECK	COMBINA CON TU MAZO
+Bêta 14 · 24 décembre	Beta 14 · 24 de diciembre
+Le Livre reprend des couleurs.	El Libro recupera sus colores.
+Lieux, cartes et menus sont redessinés.	Lugares, cartas y menús, redibujados.
+LES CARTES	LAS CARTAS
+LES LIEUX	LOS LUGARES
+Attaque, parade, pouvoir : une couleur chacun.	Ataque, defensa, poder: un color para cada uno.
+Un paquet se lit sans survoler ses cartes.	Un paquete se lee sin pasar por sus cartas.
+Ta main dit ce que chaque carte va faire.	Tu mano dice qué hará cada carta.
+Les 33 décors de combat sont redessinés.	Los 33 fondos de combate, redibujados.
+Chaque événement a son lieu, en couleur.	Cada evento tiene su lugar, a todo color.
+Salem tient enfin une vraie boutique.	Salem tiene por fin una tienda de verdad.
+Échap : retour à l'accueil, partie gardée.	Esc: vuelta al inicio, partida guardada.
+Les mini-jeux s'expliquent en trois étapes.	Los minijuegos se explican en tres pasos.
+Les nombres du combat ne se recouvrent plus.	Los números del combate ya no se tapan.
+La Collection s'écrit en plus grand.	La Colección usa letras más grandes.
