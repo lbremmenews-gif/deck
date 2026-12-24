@@ -108,10 +108,10 @@ namespace Deck.UI
                 Transform shade = card.Find("Ombre");
                 if (shade != null) shade.gameObject.SetActive(false);
                 RectTransform holder = UiKit.Rect("Vie de " + s.name, _phase);
-                Place(holder, cx, 833f, w * 0.82f, 24f);
-                Bar(holder, 0, 0, w * 0.82f, 24f, out Image fill, out TextMeshProUGUI label);
+                Place(holder, cx, 836f, w * 0.9f, 30f);
+                Bar(holder, 0, 0, w * 0.9f, 30f, out Image fill, out TextMeshProUGUI label);
                 fill.fillAmount = Mathf.Clamp01(s.hp / (float)Mathf.Max(1, s.maxHp));
-                label.text = s.hp + "/" + s.maxHp;
+                label.text = s.hp + "/" + s.maxHp; label.fontSize = 21f;
                 // chiffres clairs sur le rouge, vide de la barre en sombre : lisible partout (comme sous les cartes au combat)
                 label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
                 Image trough = holder.GetComponentInChildren<Image>();
@@ -197,8 +197,8 @@ namespace Deck.UI
             Image desk = Img(_phase, "hotel_reception", "Réception");
             Place(desk.rectTransform, 1360, 740, 880, 240);
             if (desk.sprite == null) desk.color = UiKit.Hex(0x3a2b2c); else desk.color = Color.white;
-            DeskPlaque(1145f, 768f, 360f, "AMÉLIORER UNE CARTE", upDone ? "la Taupe  ·  c'est fait" : "la Taupe  ·  offert, une fois par passage", upOpen, up);
-            DeskPlaque(1545f, 768f, 330f, "LE BAZAR DE SALEM", "cartes, mentions, fioles, une nuit de plus", shopOpen, shop);
+            DeskPlaque(1145f, 768f, 360f, "AMÉLIORER UNE CARTE", upDone ? "c'est fait" : "offert, une fois", upOpen, up);
+            DeskPlaque(1545f, 768f, 330f, "LE BAZAR DE SALEM", "cartes, fioles, repos", shopOpen, shop);
             DeskNote(1066f, 650f, upDone ? "« C'est fait. »" : "« Tu as dormi. »", 3f);
             DeskNote(1612f, 650f, "« Tout a un prix. »", -2.5f);
         }
@@ -209,12 +209,12 @@ namespace Deck.UI
             Place(p.rectTransform, cx, cy, w + 20f, 96f);
             if (p.sprite == null) { p.color = UiKit.Ochre; UiKit.InkOutline(p.gameObject, 4f); } else p.color = Color.white;
             TextMeshProUGUI t = Txt(p.rectTransform, label, 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-            Local(t.rectTransform, 0, -11, w - 44f, 30);
-            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 22;
+            Local(t.rectTransform, 0, -14, w - 44f, 32);
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 24;
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            TextMeshProUGUI u = Txt(p.rectTransform, sub, 15, UiKit.Ink, false);
-            Local(u.rectTransform, 0, 16, w - 44f, 22);
-            u.enableAutoSizing = true; u.fontSizeMin = 10; u.fontSizeMax = 15;
+            TextMeshProUGUI u = Txt(p.rectTransform, sub, 20, UiKit.Ink, false);
+            Local(u.rectTransform, 0, 18, w - 44f, 28);
+            u.enableAutoSizing = true; u.fontSizeMin = 14; u.fontSizeMax = 20;
             u.textWrappingMode = TextWrappingModes.NoWrap;
             if (open)
             {
@@ -234,10 +234,10 @@ namespace Deck.UI
             Place(n.rectTransform, cx, cy, 236, 52);
             n.rectTransform.localEulerAngles = new Vector3(0, 0, tilt);
             if (n.sprite != null) n.color = Color.white;
-            TextMeshProUGUI t = Txt(n.rectTransform, line, 19, UiKit.Ink, false);
-            Local(t.rectTransform, 0, 0, 200, 30);
+            TextMeshProUGUI t = Txt(n.rectTransform, line, 21, UiKit.Ink, false);
+            Local(t.rectTransform, 0, 0, 210, 32);
             t.fontStyle = FontStyles.Italic;
-            t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 19;
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 21;
             t.textWrappingMode = TextWrappingModes.NoWrap;
         }
 

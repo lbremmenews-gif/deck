@@ -519,15 +519,15 @@ namespace Deck.UI
         private float FiolesFoundRow => _fiolesFound.Count > 0 ? 52f : 0f;
 
         /// <summary>
-        /// Une rangée à elle, sous le bilan et ses étiquettes (ENCHAÎNEMENT, PLUS GROS COUP, jusqu'à y 357), centrée en y 392 : par fiole
+        /// Une rangée à elle, sous le bilan et ses étiquettes (ENCHAÎNEMENT, PLUS GROS COUP, jusqu'à y 357), centrée en cy (sous le titre pendant le choix) : par fiole
         /// trouvée, son flacon, à qui elle va (TOI en rouge) et son nom ; ce qu'elle fait dans la bulle au survol. Avant le 13 décembre,
         /// toute la phrase tenait sur une ligne et quatre fioles se chevauchaient (capture fond_apres_combat_souvenirs).
         /// </summary>
-        private void DrawFiolesFound(F.FlowView f)
+        private void DrawFiolesFound(F.FlowView f, float cy)
         {
             int n = Mathf.Min(4, _fiolesFound.Count);
             if (n == 0) return;
-            const float cy = 392f, step = 330f;
+            const float step = 330f;
             for (int i = 0; i < n; i++)
             {
                 var it = _fiolesFound[i];

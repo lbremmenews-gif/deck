@@ -350,13 +350,13 @@ namespace Deck.UI
                 TipOnText(pen.rectTransform, "Le feutre", how);
             }
             else pen.enabled = false;
-            TextMeshProUGUI lab = Txt(parent, "FEUTRE", 12, CountGrey, true, TextAlignmentOptions.Center, 1);
+            TextMeshProUGUI lab = Txt(parent, "FEUTRE", 17, CountGrey, true, TextAlignmentOptions.Center, 1);
             lab.alignment = TextAlignmentOptions.MidlineLeft;
-            Place(lab.rectTransform, x + 44f + 42f, y - 5f, 84f, 18f);
+            Place(lab.rectTransform, x + 44f + 48f, y - 3f, 96f, 24f);
             lab.raycastTarget = true;
             TipOnText(lab.rectTransform, "Le feutre", how);
             RectTransform line = UiKit.Rect("Trait du feutre", parent);
-            Place(line, x + 44f + 22f, y + 9f, 44f, 6f);
+            Place(line, x + 44f + 38f, y + 13f, 76f, 6f);
             var li = line.gameObject.AddComponent<Image>();
             li.sprite = _art != null ? _art.Ui("trait_pastille") : null;
             li.type = li.sprite != null && li.sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
