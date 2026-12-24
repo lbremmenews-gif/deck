@@ -6833,6 +6833,21 @@ namespace Deck.UI
             Check(Screen.DebugArrivalsDone > done0 && hu != null && Screen.DebugFiolePos(hu.slot).x >= 0f,
                 "lot FI : un clic sur la fiche, et elle file dans sa poche (poche " + (hu != null ? hu.slot.ToString() : "?") + ", " + (hu != null ? Screen.DebugFiolePos(hu.slot).ToString() : "") + ")");
             yield return Shot(dir + "unity_fiole_dans_sa_poche.png");
+            // la fiche d'une fiole rare, puis d'une louche : le tirage n'en donne pas à coup sûr, on les fait arriver pour l'image
+            var flasks = Deck.Rules.Arcana.ArcanaContent.Build().Fioles;
+            foreach (bool louche in new[] { false, true })
+            {
+                string id = flasks.Where(k => louche ? k.Value.Louche : k.Value.Rare && !k.Value.Louche).Select(k => k.Key).FirstOrDefault();
+                string kind = louche ? "louche" : "rare";
+                if (id == null) { Check(false, "lot FI : une fiole " + kind + " existe"); continue; }
+                Screen.DebugFioleArrival(id, 0);
+                for (float w = 0f; Screen.DebugArriving != id && w < 8f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(0.9f);
+                Check(Screen.DebugArriving == id, "lot FI : la fiche d'une fiole " + kind + " (« " + Screen.DebugArriving + " »)");
+                yield return Shot(dir + "unity_fiole_nouvelle_" + kind + ".png");
+                Screen.DebugSkipArrival();
+                for (float w = 0f; Screen.DebugArriving != "" && w < 5f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            }
             _c.botsForOtherSeats = bots; _c.fullGame = full;
         }
 
@@ -8546,6 +8561,7 @@ namespace Deck.UI
             Check(nb != null, "lot CF : une case voisine d'un Conclave");
             if (nb == null) { restore(); yield break; }
             nb.Done = true; nb.Seen = true; game.Grid.Pos = nb;
+            foreach (int far in new[] { 5, 4, 3 }) game.Grid.Announce(chief, far); // plusieurs annonces : la liste raccourcie sous l'élection se voit sur l'image
             foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapMove, into));
             yield return new WaitForSecondsRealtime(0.6f);
             var ge = View(loyal).flow;
@@ -8560,6 +8576,8 @@ namespace Deck.UI
             int T = _c.Authority.Players.First(p => p != chief && p != loyal);
             yield return Click(Screen.DebugTargetStage("grid:elect" + T));
             yield return new WaitForSecondsRealtime(0.4f);
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
+            yield return Shot(dir + "unity_conclave_mon_vote.png");
             foreach (int p in _c.Authority.Players.Where(p => p != loyal))
                 _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.Elect, p == chief ? -1 : p == T ? chief : T));
             _c.SelectSeat(loyal); yield return new WaitForSecondsRealtime(1.0f);   // l'écran suit (l'avis « Le Conclave » passe par-dessus la carte)
