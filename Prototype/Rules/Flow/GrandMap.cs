@@ -309,6 +309,13 @@ namespace Deck.Rules.Flow
         /// Ce que TOUTE la table voit. Aux étages (Theme > 0) : seulement la case où elle est ; les voisines ne se montrent qu'au Chef (ArcanaGame.Map.cs).
         private void Reveal() { Pos.Seen = true; if (Theme == 0) foreach (MapCase c in Neighbors(Pos)) c.Seen = true; }
 
+        /// Le plan du Casse-Tête (mini-jeu, 24 décembre) : toutes les cases à tant de pas de la table se retournent pour tout le monde. Une zone secrète
+        /// n'est pas sur le plan : elle reste face cachée, et c'est à la table de le remarquer. Rend le nombre de cases retournées.
+        public int ShowAround(int steps)
+        {
+            List<MapCase> near = Cases.Where(c => !c.Seen && c.Kind != CaseKind.Secret && Dist(c, Pos) <= steps).ToList(); foreach (MapCase c in near) c.Seen = true; return near.Count;
+        }
+
         /// Ce qu'un siège voit d'une case : son vrai type, son déguisement, ou rien.
         /// Le possédé connaît TOUTES les cases de la carte (règle de Loïc du 8 décembre).
         public CaseKind Shown(MapCase c, bool possessed)

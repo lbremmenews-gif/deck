@@ -38,6 +38,8 @@ namespace Deck.Rules.Flow
         public int SeauGold = 25, SeauHurt = 6;
         // Le Passager en Trop : Salem et tout l'équipage dans la navette (ou tous sauf un), il s'endort sur la meilleure carte de chacun (Veilleuse) ; l'un ou l'autre, des pièces ; ni l'un ni l'autre, des PV.
         public int PassagerGold = 25, PassagerHurt = 6;
+        // Le Casse-Tête : cinq salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; trois, des pièces ; sinon des PV.
+        public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -130,11 +132,15 @@ namespace Deck.Rules.Flow
             { "passager", new LiveText { Title = "Le Passager en Trop",
                 Rule = "De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.",
                 Hand = "Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.",
-                Whisper = "Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries." } }
+                Whisper = "Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries." } },
+            { "cube", new LiveText { Title = "Le Casse-Tête",
+                Rule = "Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez cinq salles, et méfiez-vous des portes qui mentent.",
+                Hand = "Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.",
+                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -153,6 +159,7 @@ namespace Deck.Rules.Flow
                 case "machin": return "Une carte de départ de chacun devient une carte rare.";
                 case "seau": return "La meilleure carte de chacun commence en main.";
                 case "passager": return "Une carte de chacun ne quitte plus sa main.";
+                case "cube": return "Le plan des alentours, et " + LiveK.CubeWin + " pièces chacun.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -217,6 +224,7 @@ namespace Deck.Rules.Flow
             else if (id == "machin") MachinEnd(r, lines, tiles);
             else if (id == "seau") SeauEnd(r, lines, tiles);
             else if (id == "passager") PassagerEnd(r, lines, tiles);
+            else if (id == "cube") CubeEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -654,6 +662,37 @@ namespace Deck.Rules.Flow
                 lines.Add("La navette part sans vous. La chose est très affectueuse : chacun perd " + LiveK.PassagerHurt + " PV.");
                 tiles.Add(PictureTile("mini_passager_chose_0", "La chose", hugs, "Au visage, et sans demander."));
                 tiles.Add(PictureTile("mini_passager_oeuf", "Pour chacun", "-" + LiveK.PassagerHurt + " PV", "Demain, pas d'œuf au petit déjeuner."));
+            }
+        }
+
+        private void CubeEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string rooms = r.N == 0 ? "Aucune salle passée" : r.N + (r.N > 1 ? " salles passées" : " salle passée");
+            if (r.Level == 2)
+            {
+                LivePay(LiveK.CubeWin); int shown = Grid != null ? Grid.ShowAround(LiveK.CubeSight) : 0;
+                lines.Add("Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi " + LiveK.CubeWin + " pièces.");
+                tiles.Add(PictureTile("mini_cube_jouet_0", "La sortie", rooms, "Dehors, quelqu'un jouait avec la boîte."));
+                if (shown > 0)
+                {
+                    lines.Add(shown > 1 ? shown + " cases autour de vous se retournent pour toute la table." : "Une case autour de vous se retourne pour toute la table.");
+                    tiles.Add(PictureTile("mini_cube_plan", "Le plan", shown + (shown > 1 ? " cases retournées" : " case retournée"), "S'il reste un trou, ce n'est pas une erreur."));
+                }
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.CubeWin + " pièces", "Coincées entre deux salles."));
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.CubeGold);
+                lines.Add("La boîte se lasse et vous recrache. Chacun ramasse " + LiveK.CubeGold + " pièces, un peu carrées.");
+                tiles.Add(PictureTile("mini_cube_jouet_0", "La boîte", rooms, "Elle se lasse et vous recrache."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.CubeGold + " pièces", "Elles sont un peu carrées."));
+            }
+            else
+            {
+                LiveHurt(LiveK.CubeHurt);
+                lines.Add("Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd " + LiveK.CubeHurt + " PV.");
+                tiles.Add(PictureTile("mini_cube_jouet_1", "La boîte", rooms, "Quelqu'un la remélange."));
+                tiles.Add(PictureTile("mini_cube_botte", "Pour chacun", "-" + LiveK.CubeHurt + " PV", "Et une botte dans la figure."));
             }
         }
 

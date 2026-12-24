@@ -12,14 +12,16 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + '</style></head><body></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js', 'minijeux4.js', 'minijeux5.js', 'signes.js', 'minijeux6.js', 'minijeux7.js', 'minijeux8.js', 'minijeux9.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js', 'minijeux4.js', 'minijeux5.js', 'signes.js', 'minijeux6.js', 'minijeux7.js', 'minijeux8.js', 'minijeux9.js', 'minijeux10.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   const papier = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'outils/papier.png')).toString('base64');
   // les pattes des héros (foire_patte_*) : à la séance, elles sortent de l'ombre, le bras s'efface
   const pattes = {}; for (const h of ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien']) pattes[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Resources/Ui/foire_patte_' + h + '.png')).toString('base64');
   // ONLY=cassette : seulement les images dont le nom contient ce mot (plus rapide pendant qu'on dessine)
   // les cartes des héros : dans la Chambre Rouge, leurs doubles s'assoient
   const heros = {}; for (const h in pattes) heros[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Art/Placeholders/carte_' + h + '.png')).toString('base64');
-  const files = await p.evaluate(async ([papier, pattes, heros, only]) => {
+  // les médaillons ronds : au Casse-Tête, la grille les coupe en neuf
+  const ronds = {}; for (const h in pattes) ronds[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Resources/Ui/lien_rond_' + h + '.png')).toString('base64');
+  const files = await p.evaluate(async ([papier, pattes, heros, ronds, only]) => {
     { const im = new Image(); im.src = papier; await im.decode(); window.foirePapier = im; window.peinture.setPapier(im); }
     const K = window.inkKit, M = window.minijeux, res = {};
     const mk = (name, w, h, fn) => { if (only && !name.includes(only)) return; const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); res[name] = name.startsWith('D:') ? c.toDataURL('image/jpeg', 0.92) : c.toDataURL('image/png'); };
@@ -109,8 +111,14 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('mini_passager_oeuf', 170, 204, x => M.oeufPassager(x, K.rnd(9725))); mk('mini_passager_navette', 280, 270, x => { x.save(); x.translate(5, 10); M.navette(x, K.rnd(9730)); x.restore(); window.peinture.matiere(x, { atop: true, pigment: 0.4, grain: 0.5 }); }); for (let k = 0; k < 2; k++) mk('mini_passager_flamme_' + k, 156, 76, x => { x.translate(4, 3); M.flammeNavette(x, K.rnd(9731), k); });
     mk('mini_passager_bocal', 200, 210, x => M.bocalPassager(x, K.rnd(9732))); mk('mini_passager_tache', 160, 160, x => M.tachePassager(x, K.rnd(9733))); mk('mini_passager_balai', 260, 16, x => M.balaiPassager(x)); mk('mini_passager_fleche', 120, 130, x => M.flechePassager(x, K.rnd(9734)));
     mk('mini_passager_anneau', 150, 150, x => M.anneauPassager(x)); mk('mini_passager_onde', 160, 160, x => M.ondePassager(x)); mk('mini_passager_ombre', 120, 52, x => M.ombrePassager(x)); mk('mini_passager_yeux', 64, 34, x => M.yeuxPassager(x, K.rnd(9735)));
+    // le Casse-Tête : la salle est en blanc cassé, l'écran la teinte ; elle est plus grande que l'écran, pour pouvoir rouler
+    mk('D:mini_cube', 1920, 1080, x => M.entreCube(x, K.rnd(9801))); mk('D:mini_cube_salle', M.CUBE.COTE, M.CUBE.COTE, x => M.salleCube(x, K.rnd(9802))); mk('D:mini_cube_dehors', 1920, 1080, x => M.dehorsCube(x, K.rnd(9803)));
+    for (let k = 0; k < 3; k++) { mk('mini_cube_porte_' + k, 240, 240, x => M.porteCube(x, K.rnd(9810 + k), k)); mk('mini_cube_trappe_' + k, 520, 270, x => M.trappeCube(x, K.rnd(9813 + k), k)); mk('mini_cube_piege_' + k, 200, 200, x => M.piegeCube(x, K.rnd(9820 + k), k)); }
+    for (let k = 0; k < 4; k++) mk('mini_cube_oeil_' + k, 140, 110, x => M.oeilCube(x, K.rnd(9825 + k), k)); for (let k = 0; k < 2; k++) { mk('mini_cube_forme_' + k, 150, 150, x => M.formeCube(x, K.rnd(9830 + k), k)); mk('mini_cube_case_' + k, 72, 72, x => M.caseCube(x, K.rnd(9835 + k), k === 1)); mk('mini_cube_jouet_' + k, 1000, 640, x => { M.jouetCube(x, K.rnd(9840), k === 1); window.peinture.matiere(x, { atop: true, pigment: 0.26, grain: 0.42 }); }); }
+    for (const h in ronds) { const im = new Image(); im.src = ronds[h]; await im.decode(); mk('mini_cube_morceaux_' + h, 150, 150, x => M.morceauxCube(x, K.rnd(9845), im)); }
+    mk('mini_cube_botte', 190, 190, x => M.botteCube(x, K.rnd(9850))); mk('mini_cube_miettes', 160, 110, x => M.miettesCube(x, K.rnd(9851))); mk('mini_cube_croix', 170, 170, x => M.croixCube(x, K.rnd(9852))); mk('mini_cube_planches', 260, 210, x => M.planchesCube(x, K.rnd(9853))); mk('mini_cube_plaque', 104, 42, x => M.plaqueCube(x, K.rnd(9854))); mk('mini_cube_plan', 260, 240, x => M.planCube(x, K.rnd(9855)));
     return res;
-  }, [papier, pattes, heros, process.env.ONLY || '']);
+  }, [papier, pattes, heros, ronds, process.env.ONLY || '']);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };
   let n = 0; for (const k in files) { const dec = k.startsWith('D:'), dir = dec ? outD : outU, file = path.join(dir, k.replace('D:', '') + (dec ? '.jpg' : '.png')); fs.writeFileSync(file, Buffer.from(files[k].split(',')[1], 'base64')); if (!dry) meta(file, dec ? path.join(outD, 'backrooms_piece.jpg.meta') : path.join(outU, 'cle_chambre.png.meta'), !dec); n++; }
   console.log(n, 'images'); await b.close();
