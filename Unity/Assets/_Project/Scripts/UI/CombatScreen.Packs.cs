@@ -11,10 +11,12 @@ namespace Deck.UI
     /// <summary>
     /// Les paquets de cartes (demande de Loïc du 8 décembre : « les récompenses pourraient être un pack de plusieurs cartes, sinon on n'a
     /// pas le sentiment de construire un deck »). Après un combat, trois paquets côte à côte : le nom du style, l'étiquette « TON STYLE »,
-    /// la phrase du style, ses cartes (elles grossissent au survol) et un bouton PRENDRE. La ligne du ruban dit combien de cartes entrent
+    /// la phrase du style, ses cartes et un bouton PRENDRE. La ligne du ruban dit combien de cartes entrent
     /// et combien de cartes de base sortent. (La ligne de la Maîtrise dessous est retirée : Loïc, 11 décembre, « personne n'aime ça ».)
     /// Refait le 24 décembre (polissage) : le bilan des dégâts, déjà lu sur la feuille d'avant, ne reste plus au-dessus des paquets ; chaque
     /// paquet est une grande feuille à bandeau de couleur (l'ocre pour « ton style »), et les textes ont enfin la place de respirer.
+    /// Ses cartes ne sont plus trois cartes en miniature, au texte illisible sans survol : une ligne chacune, le dessin à gauche, le nom et
+    /// ce qu'elle fait à droite, en grand. C'est le premier vrai choix d'une partie : il se lit d'un coup d'œil.
     /// Un souvenir seul (partie complète, événements) garde l'écran d'avant : la carte choisie s'ajoute au deck.
     /// Vue : RewardV.packs, packSize, packRemove, took, gone (Docs/COMBAT.md, « Construire son deck »).
     /// </summary>
@@ -65,7 +67,7 @@ namespace Deck.UI
         public float DebugPackColumn;
 
         // la feuille d'un paquet : sa hauteur, puis ce qu'elle porte, depuis son bord haut
-        private const float PkTop = 304f, PkH = 616f, PkBand = 74f, PkText = 113f, PkCards = 152f, PkCardW = 178f, PkCardGap = 8f, PkLinks = 460f, PkButton = 564f;
+        private const float PkTop = 304f, PkH = 616f, PkBand = 74f, PkText = 113f, PkCards = 156f, PkCardsLow = 520f, PkCardGap = 14f, PkRowMax = 110f, PkLinks = 460f, PkButton = 564f, PkSun = 46f, PkInset = 16f;
         private static readonly Color[] PkHues = { UiKit.Hex(0x2b4f8f), UiKit.Hex(0xb63c28), UiKit.Hex(0x4f7d55), UiKit.Hex(0x5b4a86) };
 
         /// <summary>Les paquets côte à côte, une feuille chacun.</summary>
@@ -80,8 +82,11 @@ namespace Deck.UI
             // qu'elles portent (nom, phrase, cartes, bouton) rétrécit avec elles.
             float colStep = Mathf.Min(600f, 1800f / Mathf.Max(1, n));
             float sheetW = colStep - 16f, inner = sheetW - 34f;
-            float cardW = Mathf.Min(PkCardW, (inner - 2f * PkCardGap) / 3f);
-            float cardScale = cardW / FaceW, cardH = FaceH * cardScale;
+            // la ligne « Va avec ton deck » sous un seul paquet suffit à tasser les cartes de tous : les quatre feuilles restent alignées
+            bool links = r.packs.Any(x => PackLinks(x).Count > 0);
+            int most = Mathf.Max(3, r.packs.Count > 0 ? r.packs.Max(x => x.cards.Count) : 3);
+            float low = links ? PkLinks - 18f : PkCardsLow;
+            float rowH = Mathf.Min(PkRowMax, (low - PkCards - PkCardGap * (most - 1)) / most), rowStep = rowH + PkCardGap;
             DebugPackColumn = colStep;
             // toutes les feuilles d'abord, les cartes ensuite : l'éclat d'une carte rare passe sous les cartes mais reste devant sa feuille
             int hue = 0;
@@ -95,17 +100,20 @@ namespace Deck.UI
             {
                 F.PackV p = r.packs[i];
                 float cx = 960f + (i - (n - 1) * 0.5f) * colStep;
-                // ses cartes, côte à côte ; au survol, une carte grossit et passe devant
+                // ses cartes, l'une sous l'autre
                 int m = p.cards.Count;
-                float step = m <= 3 ? cardW + PkCardGap : (inner - cardW) / Mathf.Max(1, m - 1);
+                float mid = PkTop + (PkCards + low) * 0.5f;
                 for (int c = 0; c < m; c++)
                 {
                     F.CardV o = p.cards[c];
-                    RectTransform face = BuildFace(_phase, "Paquet " + i + " carte " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id, o);
-                    Place(face, cx + (c - (m - 1) * 0.5f) * step, PkTop + PkCards + PkCardW * FaceH / FaceW * 0.5f, FaceW, FaceH);
-                    face.localScale = new Vector3(cardScale, cardScale, 1f);
-                    arrivals.Add((face, cardScale, o.rarity, o.id + "#" + i + "#" + c));
-                    _hoverables.Add((face, cardScale, glow));
+                    float cy = mid + (c - (m - 1) * 0.5f) * rowStep;
+                    if (c > 0)
+                    {
+                        Image rule = Img(_phase, "__aucun", "Filet"); rule.sprite = null; rule.color = UiKit.Hex(0xcdbf9f); rule.raycastTarget = false;
+                        Place(rule.rectTransform, cx, cy - rowStep * 0.5f, inner - 8f, 2f);
+                    }
+                    RectTransform row = PackRow("Paquet " + i + " carte " + o.name, o, cx + PkInset * 0.5f, cy, inner - PkInset, rowH); // le soleil du coût dépasse à gauche : il ne touche pas le bord de la feuille
+                    arrivals.Add((row, 1f, o.rarity, o.id + "#" + i + "#" + c));
                     DebugPackCards++;
                 }
                 int idx = i;
@@ -113,7 +121,66 @@ namespace Deck.UI
                 Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, PkTop + PkButton, Mathf.Min(280f, inner - 20f), 62, 25, UiKit.Ink, () => TakePackClicked(p));
                 DebugTarget("reward:" + idx, take.targetGraphic);
             }
-            ArriveCards("paquets|" + string.Join(",", r.packs.Select(p => p.id + ":" + string.Join("+", p.cards.Select(c => c.id)))), arrivals);
+            ArriveCards("paquets|" + string.Join(",", r.packs.Select(p => p.id + ":" + string.Join("+", p.cards.Select(c => c.id)))), arrivals, rowH / FaceH * 1.5f);
+        }
+
+        /// <summary>
+        /// Une carte d'un paquet, en une ligne : son dessin sur la couleur de sa sorte, son coût dans le soleil, son nom et ce qu'elle fait.
+        /// Un losange à la couleur de sa rareté (celle de l'étiquette des cartes) dès qu'elle est peu commune. Survolée, la bulle de ses mots.
+        /// </summary>
+        private RectTransform PackRow(string name, F.CardV o, float cx, float cy, float w, float h)
+        {
+            LoadCardFonts();
+            RectTransform row = UiKit.Rect(name, _phase);
+            Place(row, cx, cy, w, h);
+            Image hit = Img(row, "__aucun", "Survol"); hit.sprite = null; hit.color = Color.clear; hit.raycastTarget = true;
+            UiKit.Stretch(hit.rectTransform);
+            RectTransform ink = UiKit.Rect("Ligne", row);
+            Local(ink, 0f, 0f, w, h);
+            float aw = Mathf.Round(h * 324f / 224f), left = -w * 0.5f;
+            Texture2D art = CardArt(ShadowArtId(ForgeArtId(o.id), o));
+            if (art != null)
+            {
+                RectTransform ar = UiKit.Rect("Illustration", ink);
+                Local(ar, left + aw * 0.5f, 0f, aw, h);
+                RawImage pic = ar.gameObject.AddComponent<RawImage>();
+                pic.texture = art; pic.raycastTarget = false;
+                CardTint.Back(pic, CardTint.Of(o.kind));
+            }
+            else
+            {
+                Image pic = Img(ink, "picto_" + (string.IsNullOrEmpty(o.glyph) ? "etoile" : o.glyph), "Picto"); pic.raycastTarget = false;
+                Local(pic.rectTransform, left + aw * 0.5f, 0f, h * 0.9f, h * 0.9f);
+            }
+            Image sun = Img(ink, "paquet_cout", "Coût"); sun.raycastTarget = false;
+            Local(sun.rectTransform, left + 8f, -h * 0.5f + 8f, PkSun, PkSun);
+            TextMeshProUGUI cost = Txt(sun.rectTransform, o.cost.ToString(), 25, UiKit.Ink, true);
+            if (_cardTextBoldFont != null) cost.font = _cardTextBoldFont;
+            UiKit.Stretch(cost.rectTransform); cost.raycastTarget = false;
+
+            float tx = left + aw + 20f, tw = w * 0.5f - tx;
+            Color? rar = RarityTint(o.rarity, out _);
+            bool gem = rar.HasValue && RarityRank(o.rarity) >= 1;
+            TextMeshProUGUI title = Txt(ink, o.name, 30, UiKit.Ink, _cardTitleFont == null, TextAlignmentOptions.Left);
+            if (_cardTitleFont != null) title.font = _cardTitleFont;
+            float titleW = tw - (gem ? 30f : 0f);
+            Local(title.rectTransform, tx + titleW * 0.5f, -h * 0.5f + 16f, titleW, 36f);
+            title.enableAutoSizing = true; title.fontSizeMin = 18; title.fontSizeMax = 30; title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.raycastTarget = false;
+            if (gem)
+            {
+                Image d = Img(ink, "paquet_losange", "Rareté"); d.color = rar.Value; d.raycastTarget = false;
+                Local(d.rectTransform, w * 0.5f - 13f, -h * 0.5f + 17f, 26f, 26f);
+            }
+            float bodyH = h - 38f;
+            TextMeshProUGUI body = Txt(ink, GrownInk(BoldKeywords(o.text), o.textBase, o.text), 23, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            if (_cardTextFont != null) body.font = _cardTextFont;
+            Local(body.rectTransform, tx + tw * 0.5f, h * 0.5f - bodyH * 0.5f, tw, bodyH);
+            body.textWrappingMode = TextWrappingModes.Normal; body.raycastTarget = false;
+            body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 23;
+            TipOnCard(row, o.text, o.kind == "pouvoir");
+            HoverLift.Add(hit, ink, new Vector2(0f, 4f));
+            return row;
         }
 
         /// <summary>La feuille d'un paquet : le bandeau et son nom, la phrase du style, « Va avec ton deck », et le tampon « TON STYLE ».</summary>

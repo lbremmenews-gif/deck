@@ -68,7 +68,7 @@ namespace Deck.UI
         /// Les cartes d'un écran arrivent une par une (0,12 s d'écart, la plus rare en dernier) ; celles peu communes ou plus rares
         /// jouent leur éclat. Une seule fois par écran : un nouveau dessin du même écran les pose directement.
         /// </summary>
-        private void ArriveCards(string screen, List<(RectTransform face, float scale, string rarity, string id)> cards)
+        private void ArriveCards(string screen, List<(RectTransform face, float scale, string rarity, string id)> cards, float eclat = 0f)
         {
             string key = screen;
             if (!_arrived.Add(key)) return;
@@ -106,7 +106,7 @@ namespace Deck.UI
                         if (b > 0f) face.localScale = new Vector3(baseScale * (1f + 0.06f * b), baseScale * (1f + 0.06f * b), 1f);
                     }
                 });
-                if (rank >= 1) SpawnEclat(face, baseScale, rarity, at, bottom);
+                if (rank >= 1) SpawnEclat(face, eclat > 0f ? eclat : baseScale, rarity, at, bottom); // « eclat » : la taille de la planche quand la « carte » n'a pas la forme d'une carte
             }
         }
 
