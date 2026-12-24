@@ -7158,6 +7158,61 @@ ON VOUS REMÉLANGE	OS VUELVEN A MEZCLAR
 Dehors, quelqu'un vous tient dans sa main.	Fuera, alguien os tiene en la mano.
 On vous a tournés du mauvais côté.	Os han girado hacia el lado equivocado.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Alguien juega con vosotros, y no se le da nada bien.
+Au Coin du Bois	El Rincón del Bosque
+Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmad a la Maestra: solo la ve quien tiene la cámara. ¡Crac! Está detrás de alguien: grita su nombre, y se da la vuelta. ¿No está en ninguna parte? Es que está detrás de ti.
+Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Mueve el ratón para mantener a la Maestra en tu encuadre. Haz clic en un amigo para lanzarle la cámara; sin cámara, haz clic para darte la vuelta. Clic derecho en un amigo: gritar que está detrás de él.
+Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tú la ves siempre. Filma al lado, o grita otro nombre. En el rincón, nadie sospecha de ti.
+Ta carte la plus chère coûte 1 de moins.	Tu carta más cara cuesta 1 menos.
+DERRIÈRE TOI !	¡DETRÁS DE TI!
+Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Se ha visto en la película. Se ha castigado ella sola en el rincón, y ahora reparte sellos.
+La Maîtresse	La Maestra
+Au coin	En el rincón
+Elle n'aime pas du tout son profil.	No le gusta nada su perfil.
+{0} n'a pas de carte chère. À la place : {1} pièces.	{0} no tiene ninguna carta cara. En su lugar: {1} monedas.
+{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: «{1}» cuesta 1 menos, para siempre.
+Mention « Vive » : elle coûte 1 de moins.	Sello «Veloz»: cuesta 1 menos.
+Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	La película se corta a la mitad. Se ha dejado su caja de estrellitas: {0} monedas cada uno.
+Le film	La película
+{0} seconde filmée	{0} segundo filmado
+{0} secondes filmées	{0} segundos filmados
+On y voit surtout des arbres, et un nez.	Se ven sobre todo árboles, y una nariz.
+Contre dix bons points.	A cambio de diez estrellitas.
+Toute la classe est punie : cent lignes à copier. Chacun perd {0} PV, surtout au poignet.	Toda la clase castigada: cien líneas que copiar. Cada uno pierde {0} PV, sobre todo en la muñeca.
+Cent lignes à copier, sans rature.	Cien líneas que copiar, sin tachones.
+Le bonnet d'âne	Las orejas de burro
+Une fois au coin.	Una vez en el rincón.
+{0} fois au coin.	{0} veces en el rincón.
+CRAC !	¡CRAC!
+OUSTE !	¡FUERA!
+AU COIN !	¡AL RINCÓN!
+BOUH !	¡BU!
+PERSONNE	NADIE
+C'est elle qui a eu peur.	La que se ha asustado es ella.
+Juste un champignon. La tête te tourne.	Solo una seta. La cabeza te da vueltas.
+Je ne filmerai plus la Maîtresse.	No volveré a filmar a la Maestra.
+Clique pour écrire plus vite !	¡Haz clic para escribir más rápido!
+TON DOS	TU ESPALDA
+REC	REC
+FIN DE BANDE	FIN DE LA CINTA
+{0} s sur {1}	{0} s de {1}
+Elle est dans ton dos ! Lance la caméra, et retourne-toi !	¡La tienes detrás! ¡Lanza la cámara y date la vuelta!
+Elle ne filme plus que ton nez : lance-la à un ami !	Ya solo filma tu nariz: ¡lánzasela a un amigo!
+Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Encuéntrala. Si no está en ninguna parte, ¡está detrás de ti!
+Elle est derrière quelqu'un : clic droit, vite !	Está detrás de alguien: ¡clic derecho, rápido!
+Garde-la dans le cadre.	Mantenla en el encuadre.
+Tu as le tournis : tu ne peux plus te retourner.	La cabeza te da vueltas: ya no puedes girarte.
+{0} filme son nez.	{0} se está filmando la nariz.
+{0} l'a dans le cadre. Écoute !	{0} la tiene en el encuadre. ¡Escucha!
+{0} ne la voit pas…	{0} no la ve…
+C'EST DANS LA BOÎTE	TOMA BUENA
+Elle s'est vue dans le film. Elle est allée au coin toute seule.	Se ha visto en la película. Se ha ido ella sola al rincón.
+PLUS DE BANDE	SIN CINTA
+Toute la classe est punie. Et sans rature.	Toda la clase está castigada. Y sin tachones.
+{0} EN BOCAL !	¡{0} EN TARROS!
+LE RAT	LA RATA
+LE SERPENT	LA SERPIENTE
+LE RAT, {0}	LA RATA, {0}
+LE SERPENT, {0}	LA SERPIENTE, {0}
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

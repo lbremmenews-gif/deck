@@ -186,7 +186,7 @@ namespace Deck.UI
                     char k = i < m.marks.Length ? m.marks[i] : ' '; bool last = i == m.marks.Length - 1, on = k == '1' && !(last && fly); if (on) inside++; Sprite s = on ? full : empty; if (s != null && jar[i].sprite != s) jar[i].sprite = s;
                     float pop = on && last ? Mathf.Clamp01((since - 2.6f) / 0.3f) : 1f; LivePut(jar[i], MaJarX(i, m.rounds), k == '0' ? 410f : 395f); LiveTurn(jar[i], k == '0' ? -90f : on ? 1.2f * Mathf.Sin(now * 5f + i * 2f) : 0f); jar[i].transform.localScale = Vector3.one * (1f + 0.18f * Mathf.Sin(pop * Mathf.PI));
                 }
-                if (inside > landed) LiveShake(5f); landed = inside; LiveText(score, "EN BOCAL : " + inside + " SUR " + m.need); score.color = inside >= m.need ? LiveRed : UiKit.Ink;
+                if (inside > landed) LiveShake(5f); landed = inside; LiveText(score, inside > m.need ? inside + " EN BOCAL !" : "EN BOCAL : " + inside + " SUR " + m.need); score.color = inside >= m.need ? LiveRed : UiKit.Ink;
 
                 // la fiche : ce que j'ai dit est coché ; la ligne sous la souris s'éclaire
                 int said = m.said.Count(q => q / 10 == mine), left = F.LiveMachin.Says - said, row = -1;

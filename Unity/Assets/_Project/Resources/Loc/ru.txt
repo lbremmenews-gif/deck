@@ -7179,6 +7179,61 @@ ON VOUS REMÉLANGE	ВАС СНОВА МЕШАЮТ
 Dehors, quelqu'un vous tient dans sa main.	Снаружи кто-то держит вас в руке.
 On vous a tournés du mauvais côté.	Вас повернули не в ту сторону.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Кто-то играет с вами, и у него плохо получается.
+Au Coin du Bois	В лесном углу
+Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Снимайте Учительницу: её видит только тот, у кого камера. Хрусть! Она у кого-то за спиной: крикни имя, и он обернётся. Её нигде нет? Значит, она за спиной у тебя.
+Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Двигай мышью, чтобы держать Учительницу в кадре. Нажми на друга, чтобы бросить ему камеру; без камеры нажми, чтобы обернуться. Правая кнопка на друге: крикнуть, что она у него за спиной.
+Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Ты видишь её всегда. Снимай мимо или крикни не то имя. В углу тебя никто не заподозрит.
+Ta carte la plus chère coûte 1 de moins.	Твоя самая дорогая карта стоит на 1 меньше.
+DERRIÈRE TOI !	СЗАДИ!
+Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Она увидела себя на плёнке. Сама встала в угол и раздаёт штампы.
+La Maîtresse	Учительница
+Au coin	В углу
+Elle n'aime pas du tout son profil.	Ей совсем не нравится свой профиль.
+{0} n'a pas de carte chère. À la place : {1} pièces.	{0}: дорогих карт нет. Вместо этого {1} [монета|монеты|монет].
+{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: «{1}» стоит на 1 меньше, навсегда.
+Mention « Vive » : elle coûte 1 de moins.	Штамп «Быстрая»: стоит на 1 меньше.
+Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Плёнка обрывается на середине. Она забыла коробку со звёздочками: по {0} [монета|монеты|монет] каждому.
+Le film	Плёнка
+{0} seconde filmée	Снята {0} секунда
+{0} secondes filmées	Снято секунд: {0}
+On y voit surtout des arbres, et un nez.	Там в основном деревья и один нос.
+Contre dix bons points.	В обмен на десять звёздочек.
+Toute la classe est punie : cent lignes à copier. Chacun perd {0} PV, surtout au poignet.	Наказан весь класс: переписать сто строк. Каждый теряет {0} ОЗ, в основном в запястье.
+Cent lignes à copier, sans rature.	Сто строк, и без помарок.
+Le bonnet d'âne	Ослиный колпак
+Une fois au coin.	Один раз в углу.
+{0} fois au coin.	{0} [раз|раза|раз] в углу.
+CRAC !	ХРУСТЬ!
+OUSTE !	БРЫСЬ!
+AU COIN !	В УГОЛ!
+BOUH !	БУ!
+PERSONNE	НИКОГО
+C'est elle qui a eu peur.	Испугалась она, а не ты.
+Juste un champignon. La tête te tourne.	Просто гриб. Голова кружится.
+Je ne filmerai plus la Maîtresse.	Я больше не буду снимать.
+Clique pour écrire plus vite !	Нажимай, чтобы писать быстрее!
+TON DOS	ТВОЯ СПИНА
+REC	REC
+FIN DE BANDE	КОНЕЦ ПЛЁНКИ
+{0} s sur {1}	{0} с из {1}
+Elle est dans ton dos ! Lance la caméra, et retourne-toi !	Она у тебя за спиной! Бросай камеру и обернись!
+Elle ne filme plus que ton nez : lance-la à un ami !	Камера снимает только твой нос: бросай её другу!
+Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Найди её. Если её нигде нет, она у тебя за спиной!
+Elle est derrière quelqu'un : clic droit, vite !	Она у кого-то за спиной: правая кнопка, быстрее!
+Garde-la dans le cadre.	Держи её в кадре.
+Tu as le tournis : tu ne peux plus te retourner.	Голова кружится: обернуться пока нельзя.
+{0} filme son nez.	{0} снимает свой нос.
+{0} l'a dans le cadre. Écoute !	{0} держит её в кадре. Слушай!
+{0} ne la voit pas…	{0} её не видит…
+C'EST DANS LA BOÎTE	СТОП, СНЯТО!
+Elle s'est vue dans le film. Elle est allée au coin toute seule.	Она увидела себя на плёнке. И сама встала в угол.
+PLUS DE BANDE	ПЛЁНКА КОНЧИЛАСЬ
+Toute la classe est punie. Et sans rature.	Наказан весь класс. И без помарок.
+{0} EN BOCAL !	{0} В БАНКАХ!
+LE RAT	КРЫСА
+LE SERPENT	ЗМЕЯ
+LE RAT, {0}	КРЫСА, {0}
+LE SERPENT, {0}	ЗМЕЯ, {0}
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

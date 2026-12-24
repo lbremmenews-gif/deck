@@ -7199,6 +7199,61 @@ ON VOUS REMÉLANGE	IHR WERDET NEU GEMISCHT
 Dehors, quelqu'un vous tient dans sa main.	Draußen hält euch jemand in der Hand.
 On vous a tournés du mauvais côté.	Jemand hat euch in die falsche Richtung gedreht.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Jemand spielt mit euch, und besonders gut kann er es nicht.
+Au Coin du Bois	Ab in die Waldecke
+Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmt die Lehrerin: Nur wer die Kamera hält, sieht sie. Knacks! Sie steht hinter jemandem: Ruf den Namen, dann dreht er sich um. Sie ist nirgends? Dann steht sie hinter dir.
+Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Bewege die Maus, um die Lehrerin im Bild zu halten. Klicke einen Freund an, um ihm die Kamera zuzuwerfen; ohne Kamera klicke, um dich umzudrehen. Rechtsklick auf einen Freund: rufen, dass sie hinter ihm steht.
+Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Du siehst sie immer. Film daneben, oder ruf den falschen Namen. In der Ecke verdächtigt dich niemand.
+Ta carte la plus chère coûte 1 de moins.	Deine teuerste Karte kostet 1 weniger.
+DERRIÈRE TOI !	HINTER DIR!
+Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Sie hat sich im Film gesehen. Jetzt steht sie freiwillig in der Ecke und verteilt Stempel.
+La Maîtresse	Die Lehrerin
+Au coin	In der Ecke
+Elle n'aime pas du tout son profil.	Ihr Profil gefällt ihr überhaupt nicht.
+{0} n'a pas de carte chère. À la place : {1} pièces.	{0} hat keine teure Karte. Stattdessen: {1} Münzen.
+{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: „{1}“ kostet 1 weniger, für immer.
+Mention « Vive » : elle coûte 1 de moins.	Stempel „Flink“: Sie kostet 1 weniger.
+Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Der Film reißt in der Mitte ab. Sie hat ihre Schachtel Fleißsternchen vergessen: je {0} Münzen.
+Le film	Der Film
+{0} seconde filmée	{0} Sekunde gefilmt
+{0} secondes filmées	{0} Sekunden gefilmt
+On y voit surtout des arbres, et un nez.	Zu sehen sind vor allem Bäume, und eine Nase.
+Contre dix bons points.	Für zehn Fleißsternchen.
+Toute la classe est punie : cent lignes à copier. Chacun perd {0} PV, surtout au poignet.	Strafarbeit für die ganze Klasse: hundert Zeilen. Jeder verliert {0} LP, vor allem im Handgelenk.
+Cent lignes à copier, sans rature.	Hundert Zeilen, und nichts durchstreichen.
+Le bonnet d'âne	Die Eselsmütze
+Une fois au coin.	Einmal in der Ecke.
+{0} fois au coin.	{0}-mal in der Ecke.
+CRAC !	KNACKS!
+OUSTE !	HUSCH!
+AU COIN !	AB IN DIE ECKE!
+BOUH !	BUH!
+PERSONNE	NIEMAND
+C'est elle qui a eu peur.	Erschrocken ist nur sie.
+Juste un champignon. La tête te tourne.	Nur ein Pilz. Dir wird schwindelig.
+Je ne filmerai plus la Maîtresse.	Ich filme die Lehrerin nie wieder.
+Clique pour écrire plus vite !	Klicke, um schneller zu schreiben!
+TON DOS	DEIN RÜCKEN
+REC	REC
+FIN DE BANDE	BANDENDE
+{0} s sur {1}	{0} s von {1}
+Elle est dans ton dos ! Lance la caméra, et retourne-toi !	Sie steht hinter dir! Wirf die Kamera weg und dreh dich um!
+Elle ne filme plus que ton nez : lance-la à un ami !	Sie filmt nur noch deine Nase: Wirf sie einem Freund zu!
+Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Finde sie. Ist sie nirgends, steht sie hinter dir!
+Elle est derrière quelqu'un : clic droit, vite !	Sie steht hinter jemandem: Rechtsklick, schnell!
+Garde-la dans le cadre.	Halte sie im Bild.
+Tu as le tournis : tu ne peux plus te retourner.	Dir ist schwindelig: Du kannst dich nicht umdrehen.
+{0} filme son nez.	{0} filmt die eigene Nase.
+{0} l'a dans le cadre. Écoute !	{0} hat sie im Bild. Hör zu!
+{0} ne la voit pas…	{0} sieht sie nicht…
+C'EST DANS LA BOÎTE	ALLES IM KASTEN
+Elle s'est vue dans le film. Elle est allée au coin toute seule.	Sie hat sich im Film gesehen. Sie ging ganz von selbst in die Ecke.
+PLUS DE BANDE	BAND ZU ENDE
+Toute la classe est punie. Et sans rature.	Strafarbeit für die ganze Klasse. Und nichts durchstreichen.
+{0} EN BOCAL !	{0} IM GLAS!
+LE RAT	RATTE
+LE SERPENT	SCHLANGE
+LE RAT, {0}	RATTE, {0}
+LE SERPENT, {0}	SCHLANGE, {0}
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

@@ -28,7 +28,7 @@ window.ecrans7 = k => {
   const bocalX = (i, n) => 48 + 524 * (i + 0.5) / n;
   const bocaux = (now, m, pleinA) => {
     for (let i = 0; i < m.rounds; i++) { const x = bocalX(i, m.rounds), k = m.marks[i], plein = k === '1' && !(i === m.marks.length - 1 && now < pleinA), u = cl((now - pleinA) / 0.3, 0, 1), s = i === m.marks.length - 1 && k === '1' && u < 1 && now >= pleinA ? 1 + 0.18 * Math.sin(u * Math.PI) : 1; if (k === '0') piece('mini_machin_bocal', x - 56, 466 - 112 - 15, 112, 142, 0.5, 0.5, 1, -Math.PI / 2); else piece(plein ? 'mini_machin_bocal_plein' : 'mini_machin_bocal', x - 56, 466 - 142, 112, 142, 0.5, 1, s, plein ? 0.02 * Math.sin(now * 5 + i * 2) : 0); }
-    const n = [...m.marks].filter((q, i) => q === '1' && !(i === m.marks.length - 1 && now < pleinA)).length; obox(196, 490, 228, 30, '#f1ead7', 3); txt('EN BOCAL : ' + n + ' SUR ' + m.need, 200, 490, 220, 31, 20, n >= m.need ? RED : INK, { one: 1 });
+    const n = [...m.marks].filter((q, i) => q === '1' && !(i === m.marks.length - 1 && now < pleinA)).length; obox(196, 490, 228, 30, '#f1ead7', 3); txt(n > m.need ? n + ' EN BOCAL !' : 'EN BOCAL : ' + n + ' SUR ' + m.need, 200, 490, 220, 31, 20, n >= m.need ? RED : INK, { one: 1 });
   };
   const fiche = (now, m, act) => {
     const [X, Y] = FICHE; c.drawImage(I.mini_machin_fiche, X, Y); const mine = m.said.filter(q => Math.floor(q / 10) === seat).map(q => q % 10), n = 2 - mine.length, on = m.phase === 0;

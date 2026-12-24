@@ -7155,6 +7155,61 @@ ON VOUS REMÉLANGE	VI RIMESCOLANO
 Dehors, quelqu'un vous tient dans sa main.	Fuori, qualcuno vi tiene in mano.
 On vous a tournés du mauvais côté.	Vi hanno girati dalla parte sbagliata.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Qualcuno gioca con voi, e non è per niente bravo.
+Au Coin du Bois	L'Angolo del Bosco
+Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmate la Maestra: la vede solo chi tiene la videocamera. Crac! È dietro a qualcuno: grida il suo nome, e lui si volta. Non è da nessuna parte? Allora è dietro di te.
+Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Muovi il mouse per tenere la Maestra nell'inquadratura. Clicca un amico per lanciargli la videocamera; senza, clicca per voltarti. Clic destro su un amico: gridare che lei è dietro di lui.
+Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tu la vedi sempre. Filma di fianco, o grida il nome sbagliato. Nell'angolo nessuno sospetta di te.
+Ta carte la plus chère coûte 1 de moins.	La tua carta più cara costa 1 in meno.
+DERRIÈRE TOI !	DIETRO DI TE!
+Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Si è vista nel filmato. Si è messa nell'angolo da sola, e ora distribuisce timbri.
+La Maîtresse	La Maestra
+Au coin	Nell'angolo
+Elle n'aime pas du tout son profil.	Il suo profilo non le piace per niente.
+{0} n'a pas de carte chère. À la place : {1} pièces.	{0} non ha carte care. Al loro posto: {1} monete.
+{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: «{1}» costa 1 in meno, per sempre.
+Mention « Vive » : elle coûte 1 de moins.	Timbro «Vivace»: costa 1 in meno.
+Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Il filmato si ferma a metà. Ha dimenticato la sua scatola di stelline: {0} monete a testa.
+Le film	Il filmato
+{0} seconde filmée	{0} secondo filmato
+{0} secondes filmées	{0} secondi filmati
+On y voit surtout des arbres, et un nez.	Si vedono soprattutto alberi, e un naso.
+Contre dix bons points.	In cambio di dieci stelline.
+Toute la classe est punie : cent lignes à copier. Chacun perd {0} PV, surtout au poignet.	Tutta la classe è in castigo: cento righe da copiare. Ognuno perde {0} PV, soprattutto al polso.
+Cent lignes à copier, sans rature.	Cento righe da copiare, senza cancellature.
+Le bonnet d'âne	Le orecchie d'asino
+Une fois au coin.	Una volta nell'angolo.
+{0} fois au coin.	{0} volte nell'angolo.
+CRAC !	CRAC!
+OUSTE !	SCIÒ!
+AU COIN !	NELL'ANGOLO!
+BOUH !	BU!
+PERSONNE	NESSUNO
+C'est elle qui a eu peur.	È lei che si è spaventata.
+Juste un champignon. La tête te tourne.	Solo un fungo. Ti gira la testa.
+Je ne filmerai plus la Maîtresse.	Non filmerò più la Maestra.
+Clique pour écrire plus vite !	Clicca per scrivere più in fretta!
+TON DOS	LA TUA SCHIENA
+REC	REC
+FIN DE BANDE	FINE NASTRO
+{0} s sur {1}	{0} s su {1}
+Elle est dans ton dos ! Lance la caméra, et retourne-toi !	È dietro di te! Lancia la videocamera e voltati!
+Elle ne filme plus que ton nez : lance-la à un ami !	Ormai filma solo il tuo naso: lanciala a un amico!
+Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Trovala. Se non è da nessuna parte, è dietro di te!
+Elle est derrière quelqu'un : clic droit, vite !	È dietro a qualcuno: clic destro, presto!
+Garde-la dans le cadre.	Tienila nell'inquadratura.
+Tu as le tournis : tu ne peux plus te retourner.	Ti gira la testa: non puoi più voltarti.
+{0} filme son nez.	{0} si sta filmando il naso.
+{0} l'a dans le cadre. Écoute !	{0} ce l'ha nell'inquadratura. Ascolta!
+{0} ne la voit pas…	{0} non la vede…
+C'EST DANS LA BOÎTE	BUONA LA PRIMA
+Elle s'est vue dans le film. Elle est allée au coin toute seule.	Si è vista nel filmato. È andata nell'angolo da sola.
+PLUS DE BANDE	NASTRO FINITO
+Toute la classe est punie. Et sans rature.	Tutta la classe è in castigo. E senza cancellature.
+{0} EN BOCAL !	{0} IN BARATTOLO!
+LE RAT	IL RATTO
+LE SERPENT	IL SERPENTE
+LE RAT, {0}	IL RATTO, {0}
+LE SERPENT, {0}	IL SERPENTE, {0}
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.
