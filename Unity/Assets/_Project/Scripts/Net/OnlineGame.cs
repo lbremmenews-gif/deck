@@ -654,6 +654,7 @@ namespace Deck.Net
                 seats.Replay = Replay;
                 seats.ReplayNote = _table.Lobby.BackNote(NetworkManager.Singleton.LocalClientId);
             }
+            if (_table.ResumedSeat >= 0) { _ui.StartAlreadySeen(_table.ResumedSeat); _table.ResumedSeat = -1; }
             _ui.Render(_table.MyView, _table.MyLog, seats);
         }
 

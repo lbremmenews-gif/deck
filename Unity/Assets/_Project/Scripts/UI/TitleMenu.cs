@@ -726,7 +726,7 @@ namespace Deck.UI
             if (_okTab.sprite == null) _okTab.color = UiKit.Green;
             _okTab.color = _picked ? Color.white : new Color(0.55f, 0.55f, 0.55f, 1f);
             Clickable(_okTab, Validate);
-            TextMeshProUGUI ready = Txt(_page, _tableSeats != null && MeReady ? "prêt ✓" : "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
+            TextMeshProUGUI ready = Txt(_page, "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
             Place(ready.rectTransform, 1846, 876, 120, 30);
             TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Red, false);
             Place(warn.rectTransform, 904, 1052, 1100, 30);
