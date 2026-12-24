@@ -177,6 +177,9 @@ namespace Deck.Rules.Arcana
         public bool Open;
         /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup.
         public int Jailed;
+        /// En prison (événement « La prison de Guantanamen », ArcanaPrison.cs) : ni les anges ni les alliés ne l'atteignent, il n'est pas debout avec la table
+        /// (AliveHeroes ne le compte pas), mais il joue son tour depuis sa cellule, avec les cartes de la prison.
+        public bool Cell;
         public int RobotLimb = -1;
         /// « Le Bras droit » : son bras a été donné. Aucune énergie aux tours pairs, jusqu'à la Repousse.
         public bool LostArm;
@@ -202,7 +205,7 @@ namespace Deck.Rules.Arcana
         public int Power(PassiveKind k)
         {
             int v = Powers.TryGetValue(k, out int x) ? x : 0;
-            if (Class.Innate == k) v += Class.InnateValue;
+            if (Class.Innate == k && !Cell) v += Class.InnateValue;
             return v;
         }
         public bool Has(PassiveKind k) => Power(k) > 0;
@@ -268,6 +271,8 @@ namespace Deck.Rules.Arcana
         /// « Le Bras droit » (grande carte) : la table a donné son bras. Il n'a aucune énergie un tour sur deux (les tours pairs),
         /// jusqu'à ce que la table trouve la Repousse. Public : sa carte est déchirée à l'épaule.
         public bool LostArm;
+        /// « La prison de Guantanamen » (grande carte) : la table l'a mis en prison. Jusqu'à sa sortie, il se bat depuis sa cellule (ArcanaPrison.cs). Public.
+        public bool InPrison;
         public bool Possessed;
         /// « Le Ventre » du Serpent : Bouchées avalées depuis le début de la partie. Public : toute la table voit la bosse.
         public int Belly;

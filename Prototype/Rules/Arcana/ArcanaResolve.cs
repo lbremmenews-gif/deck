@@ -163,7 +163,7 @@ namespace Deck.Rules.Arcana
 
         private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
-            if (t.Jailed > 0) return;
+            if (t.Jailed > 0 || t.Cell) return;
             if (SlipAway(f, t, amount)) return;
             if (amount > 0) amount += PreyExtra(f, t);   // la Proie de Melchisédech (carte du Chien)
             if (amount > 0 && t.EvilEyeRound == Round) amount = amount * (100 + B.EvilEyePercent) / 100;   // l'Œil qui frappe
@@ -255,10 +255,10 @@ namespace Deck.Rules.Arcana
                     return Foes.Where(f => f.Alive && (f.Marks.Sum() > 0 || f.Tagged.Any(x => x))).Select(f => f.Id).ToList();
                 case ShadowOp.Grippe:
                 case ShadowOp.Malefice:
-                    return Heroes.Where(h => h.Alive).Select(h => h.Id).ToList();
+                    return AliveHeroes.Select(h => h.Id).ToList();
                 case ShadowOp.OeilFrappe:
                     // l'Œil qui frappe : n'importe quel héros debout, le possédé compris (pour brouiller les pistes)
-                    return EyesMode && EyesLeft.Contains(op) ? Heroes.Where(h => h.Alive).Select(h => h.Id).ToList() : new List<int>();
+                    return EyesMode && EyesLeft.Contains(op) ? AliveHeroes.Select(h => h.Id).ToList() : new List<int>();
                 case ShadowOp.OeilReveil:
                     // l'Œil qui réveille : un ange debout qui a perdu de la vie
                     return EyesMode && EyesLeft.Contains(op) ? AliveFoes.Where(f => f.Hp < f.MaxHp).Select(f => f.Id).ToList() : new List<int>();
@@ -272,6 +272,7 @@ namespace Deck.Rules.Arcana
         {
             FoeUnit f = Foe(targetId);
             HeroUnit t = targetId < FoeIdBase ? Hero(targetId) : null;
+            if (t != null && t.Cell) t = null;   // en prison : aucun œil ne l'atteint
             switch (op)
             {
                 case ShadowOp.Murmure:

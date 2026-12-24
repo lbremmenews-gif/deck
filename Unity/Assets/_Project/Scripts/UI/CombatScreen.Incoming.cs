@@ -27,7 +27,7 @@ namespace Deck.UI
             F.HeroV hv = null;
             if (c != null && v.myUnitId >= 0) foreach (F.HeroV h in c.heroes) if (h.id == v.myUnitId) { hv = h; break; }
             int total = 0; bool unsure = false;
-            if (c != null && hv != null && hv.alive && hv.jailed == 0)
+            if (c != null && hv != null && hv.alive && hv.jailed == 0 && !hv.cell)
             {
                 foreach (F.FoeV f in c.foes)
                 {

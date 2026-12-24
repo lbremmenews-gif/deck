@@ -1,0 +1,309 @@
+{
+ "id": "lieu_cle",
+ "layout": "objets",
+ "decor": "scene_lieu_cle",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_cle_lanterne"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 434,
+   "y": 441,
+   "w": 100,
+   "h": 150,
+   "px": 0.5,
+   "py": 0.06,
+   "rot": 2.2,
+   "rotT": 4.1,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 434,
+   "y": 452,
+   "w": 340,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.55,
+   "alphaT": 1.3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 560,
+   "y": 590,
+   "w": 460,
+   "h": 460,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 2.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_cle_cle"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 560,
+   "y": 593,
+   "w": 220,
+   "h": 330,
+   "px": 0.5,
+   "py": 0.09,
+   "rot": 2.6,
+   "rotT": 3.4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    "scene_lieu_cle_oeil_0",
+    ""
+   ],
+   "durees": [
+    6.2,
+    0.55,
+    1.1
+   ],
+   "sons": [
+    "",
+    "paupiere",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 262,
+   "y": 515,
+   "w": 80,
+   "h": 70,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_cle_z_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 344,
+   "y": 470,
+   "w": 80,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 7,
+   "bobT": 3.2,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 3.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_cle_z_2"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 372,
+   "y": 424,
+   "w": 80,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 7,
+   "bobT": 3.2,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 3.2,
+   "phase": 0.7,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_cle_z_3"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 346,
+   "y": 366,
+   "w": 80,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 7,
+   "bobT": 3.2,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 3.2,
+   "phase": 1.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 610,
+   "w": 820,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 26,
+   "bobT": 13,
+   "bx": 30,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 520,
+   "w": 700,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 17,
+   "bx": -24,
+   "alphaMin": 0.2,
+   "alphaT": 7,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "ronflement",
+    ""
+   ],
+   "volume": 0.18,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "cles",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  }
+ ],
+ "colonne": 1250
+}

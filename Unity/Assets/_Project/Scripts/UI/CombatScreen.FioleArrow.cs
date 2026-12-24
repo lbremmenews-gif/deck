@@ -89,7 +89,7 @@ namespace Deck.UI
             F.HeroV me = MyHeroV();
             bool revives = FioleCatalog.TryGetValue(_fioleAimId, out Deck.Rules.Arcana.Fiole def) && def.Effects.Any(e => e.Op == Deck.Rules.Arcana.Op.Revive);
             foreach (F.HeroV h in c.heroes)
-                if ((h.alive || revives) && !(h.sealedOff && (me == null || h.id != me.id))) _fioleTargets.Add(h.id);
+                if ((h.alive || revives) && !h.cell && !(h.sealedOff && (me == null || h.id != me.id))) _fioleTargets.Add(h.id);
             return _fioleTargets;
         }
 
