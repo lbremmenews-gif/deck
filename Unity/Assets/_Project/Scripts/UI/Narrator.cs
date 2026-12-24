@@ -136,13 +136,15 @@ namespace Deck.UI
 
         /// <summary>Hors combat, la bande descend en bas de l'écran (les titres du haut restent visibles) ; en combat, sous la barre du haut.</summary>
         public static bool Bottom;
+        /// <summary>Dans l'allée de la fête foraine, la bande tient entre le comptoir de la Bouche et la sortie (x 430 à 1120).</summary>
+        public static bool AtFair;
         private static bool _long;
 
         /// <summary>Hors combat : une seule bande tout en bas (1500 × 56), le texte se resserre pour tenir sur une ou deux lignes ; en combat, sous la barre du haut.</summary>
         private static void SizeBox()
         {
             if (_box == null || _text == null) return;
-            if (Bottom) { _box.sizeDelta = new Vector2(1500f, 56f); _text.enableAutoSizing = true; _text.fontSizeMin = 14f; _text.fontSizeMax = 22f; }
+            if (Bottom) { _box.sizeDelta = new Vector2(AtFair ? 690f : 1500f, 56f); _text.enableAutoSizing = true; _text.fontSizeMin = 14f; _text.fontSizeMax = 22f; }
             else
             {
                 // en combat : de x 550 à 1430, à droite de la feuille des autres joueurs (x 0 à 524) ; avant, de 370 à 1550, la bande
@@ -177,7 +179,7 @@ namespace Deck.UI
             if (_box == null) return;
             SizeBox();
             float y = Bottom ? -1048f : -(81f + _box.sizeDelta.y * 0.5f); // en combat : le haut de la bande reste sous la barre
-            _box.anchoredPosition = new Vector2(Bottom ? 960f : 990f, y);
+            _box.anchoredPosition = new Vector2(!Bottom ? 990f : AtFair ? 775f : 960f, y);
         }
 
         /// <summary>Une bulle de Salem occupe la bande du haut en combat (guide du premier joueur) : la phrase du Lecteur attend, cachée,

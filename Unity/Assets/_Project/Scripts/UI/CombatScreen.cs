@@ -461,6 +461,7 @@ namespace Deck.UI
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             Narrator.Bottom = view != null && !combat;
+            Narrator.AtFair = Narrator.Bottom && view.hasFlow && view.flow != null && view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Fair && view.flow.fair.playing < 0;
             if (!combat && _fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); }
             if (combat) _fioleMenu = -1;
             if (animate && !seatChanged && newLines != null && newLines.Any(l => l.kind == "main" && l.key == "main_s_abat")) HandFall(view?.flow);

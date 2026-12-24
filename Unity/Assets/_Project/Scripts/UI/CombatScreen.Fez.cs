@@ -279,8 +279,8 @@ namespace Deck.UI
             RectTransform strip = UiKit.Rect("Souffle", _topStage);
             strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
             strip.pivot = new Vector2(0.5f, 0.5f);
-            strip.sizeDelta = new Vector2(1500f, 56f);
-            strip.anchoredPosition = new Vector2(960f, -1048f);
+            strip.sizeDelta = new Vector2(Narrator.AtFair ? 690f : 1500f, 56f);
+            strip.anchoredPosition = new Vector2(Narrator.AtFair ? 775f : 960f, -1048f);
             slot = strip;
             Image back = Img(strip, "__aucun", "Papier"); back.sprite = null; back.color = new Color(0.937f, 0.894f, 0.784f, 0.92f);
             UiKit.Stretch(back.rectTransform);
@@ -288,7 +288,7 @@ namespace Deck.UI
             t.fontStyle = FontStyles.Italic;
             t.textWrappingMode = TextWrappingModes.Normal;
             t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 22;
-            Local(t.rectTransform, 0, 0, 1460f, 50f);
+            Local(t.rectTransform, 0, 0, Narrator.AtFair ? 650f : 1460f, 50f);
             var cg = strip.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             if (sound != null) Sfx.Play(sound, 0.7f);
