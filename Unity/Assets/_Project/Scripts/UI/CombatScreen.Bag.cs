@@ -39,12 +39,28 @@ namespace Deck.UI
         private void DrawBagV2(PlayerView v, F.FlowView f)
         {
             F.BagV bag = f.bag;
+            if (_othersSig != "grille") DrawOthers(v);   // la colonne des vies laisse la place aux étagères
             PaperBack(_phase);
-            // la bagagerie du Carole : un mur clair en haut, la moquette, une valise ouverte sous chaque bagage (CombatScreen.Toys.cs, lieux.js bagagerie)
+            // la bagagerie du Carole Hotel (24 décembre, « trop austère ») : papier peint, étagères, boiserie et moquette rouge ; une valise ouverte sous
+            // chaque bagage. Maquette : Docs/maquette-vfx/bagagerie.js ; étiquettes : BagToys (CombatScreen.Toys.cs)
             bool room = SceneBack(_phase, "bagagerie");
             if (room) BagToys();
-            ClueTitle(_phase, "Le Bagage", "Prends un bagage : c'est le début de ton deck.", "", "");
-            DrawFlowPastilles(v, f, room); // dans la bagagerie, les noms des joueurs s'empilent à droite : en ligne, ils passaient sur l'avis du titre
+            const string ask = "Prends un bagage : c'est le début de ton deck.";
+            if (room)
+            {
+                TextMeshProUGUI t = Gothic(Txt(_phase, "Le Bagage", 66, UiKit.Cream, false, TextAlignmentOptions.Center), "Le Bagage");
+                t.textWrappingMode = TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMin = 34; t.fontSizeMax = 66;
+                Place(t.rectTransform, 960, 124, 800, 80);
+                TextMeshProUGUI sub = Txt(_phase, ask, 25, UiKit.Cream, false, TextAlignmentOptions.Center);
+                sub.enableAutoSizing = true; sub.fontSizeMin = 16; sub.fontSizeMax = 25;
+                Place(sub.rectTransform, 960, 198, 820, 36);
+                BagWaiting(v, f);
+            }
+            else
+            {
+                ClueTitle(_phase, "Le Bagage", ask, "", "");
+                DrawFlowPastilles(v, f);
+            }
             DebugBags = 0; DebugBagCards = 0; DebugBagTaken = "";
             if (bag.mine >= 0)
             {
@@ -142,9 +158,26 @@ namespace Deck.UI
                 DebugTarget("bag:" + idx, take.targetGraphic);
             }
             ArriveCards("bagage|" + string.Join(",", bag.offers.Select(o => o.id)), arrivals);
-            TextMeshProUGUI note = Txt(_phase, "Les autres choisissent en même temps.", 20, UiKit.Ink, false);
-            Place(note.rectTransform, 960, 998, 1300, 32);
-            _bottomNotes.Add(note);
+        }
+
+        /// <summary>Les autres joueurs, en ligne sur la moquette : leur signe, leur nom, et la coche quand ils ont pris leur bagage.</summary>
+        private void BagWaiting(PlayerView v, F.FlowView f)
+        {
+            List<F.SeatV> others = f.seats.Where(s => s.player != v.playerId).ToList();
+            const float step = 330f, y = 950f;
+            for (int i = 0; i < others.Count; i++)
+            {
+                F.SeatV s = others[i];
+                float cx = 960f + (i - (others.Count - 1) * 0.5f) * step;
+                Image sign = Img(_phase, "signe_" + s.classId, "Signe de " + s.name); sign.raycastTarget = false;
+                Place(sign.rectTransform, cx - 112f, y, 50f, 50f);
+                if (sign.sprite == null) sign.enabled = false;
+                TextMeshProUGUI nm = Txt(_phase, s.name, 23, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
+                nm.textWrappingMode = TextWrappingModes.NoWrap; nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 23;
+                PlaceTL(nm.rectTransform, cx - 76f, y - 17f, 160f, 34f);
+                Image p = Img(_phase, s.ready ? "pastille_pret" : "pastille_attente", "Pastille " + s.name);
+                Place(p.rectTransform, cx + 108f, y, 36f, 36f);
+            }
         }
     }
 }

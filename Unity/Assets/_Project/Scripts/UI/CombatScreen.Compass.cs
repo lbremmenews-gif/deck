@@ -251,8 +251,7 @@ namespace Deck.UI
         private void GridMiniCase(Transform parent, F.GridCaseV c, F.GridV g, float cx, float cy, float size)
         {
             Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
-            bool secret = !c.seen;
-            Image bg = GridBox(parent, c.kind == 0 || secret ? Color.Lerp(GridBack, region, 0.4f) : c.done ? GridDonePaper : GridSeenPaper, "Petite case " + c.x + "," + c.y);
+            Image bg = GridBox(parent, GridCaseColor(c, region), "Petite case " + c.x + "," + c.y);
             Sprite tile = _art != null ? _art.Ui("case_tuile") : null;
             if (tile != null) bg.sprite = tile; else UiKit.InkOutline(bg.gameObject, 2f);
             bg.raycastTarget = false;
