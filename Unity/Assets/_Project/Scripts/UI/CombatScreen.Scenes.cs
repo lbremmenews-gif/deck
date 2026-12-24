@@ -22,7 +22,7 @@ namespace Deck.UI
     /// où sont les choses, leurs images, leurs horloges et leurs bruits. Ajouter un lieu ne demande donc pas de toucher à ce fichier.
     ///   - layout « objets » : les choses sont dans le lieu (ScenePiece), les réponses dans la colonne (ChoicePlate, ChoiceHeroes) ;
     ///   - layout « heros » : les votes où l'on désigne un joueur. Les cartes des joueurs entrent dans le lieu (VoteCards).
-    ///     Le titre, le récit, la règle et le compte des bulletins se lisent sur l'enseigne du haut (x 500 à 1420, y 72 à 336).
+    ///     Le titre, le récit, la règle et le compte des bulletins se lisent au-dessus, sur le même ruban et le même papier (RangHead).
     ///   - decorInfo : le même lieu avec la feuille à droite, pour le compte rendu d'un lieu de la carte (CombatScreen.MapScenes.cs).
     /// Sans le fichier du lieu, l'écran du livre d'avant reste.
     /// </summary>
@@ -499,25 +499,6 @@ namespace Deck.UI
             _mapAnim.Add((now, st) => { if (irt != null) irt.anchoredPosition = new Vector2(0f, -sso.bob * Mathf.Sin((now + sso.phase) * Mathf.PI * 2f / Mathf.Max(0.1f, sso.bobT))); });
         }
 
-        // l'enseigne et le cartel de la ligne du bas, tels qu'ils sont peints dans le décor (scenekit.js, SIGNES)
-        private static readonly Rect[] SceneSigns = { new Rect(502f, 75f, 916f, 259f), new Rect(862f, 941f, 596f, 44f) };
-
-        /// <summary>L'enseigne et le cartel repassent par-dessus les pièces qui bougent : une feuille qui vole ne traverse pas la règle.</summary>
-        private void SceneSignOver(string decor)
-        {
-            Texture2D t = DecorTex(decor);
-            if (t == null) t = GreyboxArt.Extra("Decors/" + decor);
-            if (t == null) return;
-            foreach (Rect q in SceneSigns)
-            {
-                RectTransform rt = UiKit.Rect("Enseigne", _phase);
-                var ri = rt.gameObject.AddComponent<RawImage>();
-                ri.texture = t; ri.raycastTarget = false;
-                ri.uvRect = new Rect(q.x / StageW, 1f - q.yMax / StageH, q.width / StageW, q.height / StageH);
-                PlaceTL(rt, q.x, q.y, q.width, q.height);
-            }
-        }
-
         private static string ExtraTitle(F.EventV e)
         {
             string lab = e.extraLabel ?? "";
@@ -542,7 +523,6 @@ namespace Deck.UI
             DebugSceneOn = true; DebugSceneId = e.id;
             SceneLayers(s, false);
             SceneLayers(s, true);
-            SceneSignOver(s.decor);
             return true;
         }
     }

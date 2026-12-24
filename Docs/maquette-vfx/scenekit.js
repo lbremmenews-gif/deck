@@ -171,6 +171,31 @@
     return mk(c.width, c.height, x => { x.save(); x.scale(PZ, PZ); x.translate(PM, PM); x.globalAlpha = 0.5; x.filter = 'blur(' + 7 * PZ + 'px)'; x.fillStyle = '#07040c'; x.fillRect(5, 8, w - 8, h - 6); x.restore(); x.drawImage(c, 0, 0); });
   }
 
+  // Le rang des héros (Loïc, 24 décembre : « le rendre plus pro ») : l'enseigne peinte dans chaque décor, la feuille vide derrière la colonne des PV et
+  // le cartel du bas ont laissé la place au même ruban et au même papier que la colonne des choix, posés par le jeu au-dessus des cartes.
+  // Les mêmes mesures que le jeu (CombatScreen.VoteCards.cs, RangHead) : changer les deux ensemble.
+  const RANG = { cx: 1030, w: 900, ruban: 660, haut: { 1: 108, 2: 138, 3: 168, 4: 200 }, titre: 112, papier: 136, texte: 840, ligne: 31 };
+  // la carte « Personne » : une urne sur des rayons, à la taille des cartes des héros. Sa face est unie sous la fente : le jeu en repose un
+  // morceau par-dessus le bulletin pour qu'il s'y glisse (DrawBallot)
+  function personne() {
+    const w = 200, h = 312, c = mk((w + 2 * PM) * PZ, (h + 2 * PM) * PZ, x => {
+      const r = K.rnd(6399); x.scale(PZ, PZ); x.translate(PM, PM);
+      K.shape(x, r, [[2, 3], [w - 3, 2], [w - 2, h - 3], [3, h - 2]], '#f6edd8', 5);
+      x.save(); x.beginPath(); x.rect(13, 13, w - 26, 209); x.clip(); x.fillStyle = '#e0ab35'; x.fillRect(0, 0, w, 230); x.fillStyle = '#cf9427';
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + 0.1, e = a + Math.PI / 16; x.beginPath(); x.moveTo(100, 130); x.lineTo(100 + Math.cos(a) * 220, 130 + Math.sin(a) * 220); x.lineTo(100 + Math.cos(e) * 220, 130 + Math.sin(e) * 220); x.fill(); } x.restore();
+      K.shape(x, r, [[13, 13], [w - 13, 14], [w - 14, 222], [14, 221]], null, 3);
+      // l'urne : le couvercle et sa fente, la caisse, un œil fermé, deux pieds
+      K.shape(x, r, [[52, 200], [68, 200], [66, 214], [54, 214]], '#1d3d73', 3.5); K.shape(x, r, [[132, 200], [148, 200], [146, 214], [134, 214]], '#1d3d73', 3.5);
+      K.shape(x, r, [[38, 92], [162, 92], [163, 203], [37, 203]], '#28508f', 4.5);
+      K.shape(x, r, [[34, 70], [166, 70], [172, 98], [28, 98]], '#3a66ab', 4.5);
+      K.shape(x, r, [[44, 82], [156, 82], [156, 90], [44, 90]], INK, 1);
+      K.line(x, r, [[76, 172], [88, 182], [100, 185], [112, 182], [124, 172]], 4, CREAM, 0.4); [[80, 180, 74, 188], [93, 187, 90, 195], [107, 187, 110, 195], [120, 180, 126, 188]].forEach(q => K.line(x, r, [[q[0], q[1]], [q[2], q[3]]], 3.2, CREAM, 0.2));
+      K.shape(x, r, [[13, 232], [w - 13, 231], [w - 14, h - 14], [14, h - 13]], null, 1.8);
+      P.matiere(x, { atop: 1, seed: 93, pigment: 0.25, grain: 0.5 });
+    });
+    return mk(c.width, c.height, x => { x.save(); x.scale(PZ, PZ); x.translate(PM, PM); x.globalAlpha = 0.5; x.filter = 'blur(' + 7 * PZ + 'px)'; x.fillStyle = '#07040c'; x.fillRect(5, 8, w - 8, h - 6); x.restore(); x.drawImage(c, 0, 0); });
+  }
+
   // ---------- les pièces partagées par tous les lieux : flammes (4 images), halos de lumière
   const HALOS = { feu: '255,186,96', froid: '186,206,255', vert: '150,255,170', rouge: '255,90,70', or: '255,226,150', blanc: '255,250,235', rose: '255,150,200' };
   let _commun = null;
@@ -185,6 +210,9 @@
     ['bleu', 'ocre'].forEach((t, i) => { _commun['scene_plaque_basse_' + t] = papier(COL.w, COL.basse, t, 10 + i); });
     _commun.scene_plaque_heros = papier(COL.w, COL.groupe, null, 20);
     [1, 2].forEach(n => { _commun['scene_billet_recit_' + n] = papier(COL.w - 60, COL.recit[n] + 20, null, 30 + n); });
+    // les votes où l'on désigne un joueur : la feuille sous le ruban du titre (une par nombre de lignes), et la carte « Personne »
+    Object.keys(RANG.haut).forEach(n => { _commun['scene_billet_rang_' + n] = papier(RANG.w, RANG.haut[n], null, 40 + +n); });
+    _commun.scene_carte_personne = personne();
     Object.keys(COL.regle).forEach(n => { _commun['scene_billet_regle_' + n] = papier(COL.w, COL.regle[n], null, 22 + +n); });
     return _commun;
   }
@@ -195,8 +223,15 @@
   function build(id, ev, wantMock, film) {
     const pieces = {}, canv = Object.assign({}, commun()), spec = { id: id, layout: 'objets', decor: 'scene_' + id, objets: [], calques: [], colonne: COL.cx };
     let decor = null, decorInfo = null, nue = false, peint = 'jeu', aSupport = false;
+    const heros = () => spec.layout === 'heros';
+    // la pénombre des lieux où l'on désigne un joueur, allégée de moitié (Loïc : les décors en pleine lumière)
+    const JOUR = 0.5, clair = Object.assign({}, P, {
+      lumiere: (x, o) => P.lumiere(x, heros() ? Object.assign({}, o, { force: (o.force === undefined ? 0.6 : o.force) * JOUR, haut: (o.haut || 0) * JOUR, bas: (o.bas || 0) * JOUR }) : o),
+      vignette: (x, a, ...q) => P.vignette(x, heros() ? a * JOUR : a, ...q) });
     const api = {
-      C, K, L, P, mk, box, text, wrap, glow, vignette, sky, shadow, drop, enseigne, bande, ev,
+      C, K, L, P: clair, mk, box, text, wrap, glow, vignette, sky, shadow, drop, bande, ev,
+      // l'enseigne du haut : le jeu pose maintenant son ruban et son papier (RANG)
+      enseigne: (x, r, kind, o) => { if (!heros()) enseigne(x, r, kind, o); },
       // les textes de la maquette, pour un lieu qui n'est pas un événement voté (le Christ cosmique) : à appeler en premier
       textes: o => { if (o.more) o.options[o.more[0]] = o.more[1]; ev = o; api.ev = o; },
       // le support du texte, aussi haut qu'il le faut pour les textes de l'événement
@@ -212,7 +247,7 @@
       decor: fn => { const peindre = quoi => { peint = quoi; const c = mk(1920, 1080, x => { const r = K.rnd(9000 + id.length * 31 + id.charCodeAt(0)); fn(x, r); if (!nue && quoi !== 'nu') fiche(x, K.rnd(77)); P.matiere(x, { seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); }); peint = 'jeu'; return c; };
         decor = peindre('jeu'); if (aSupport) { decor = peindre('nu'); if (id === 'christ' || id.indexOf('lieu_') === 0) { decorInfo = peindre('info'); spec.decorInfo = 'scene_' + id + '_info'; } } return decor; },
       // la fiche des PV, pour un lieu qui la pose lui-même avant sa lumière (sansFiche d'abord)
-      fiche: x => { if (peint !== 'nu') fiche(x, K.rnd(77)); },
+      fiche: x => { if (peint !== 'nu' && !heros()) fiche(x, K.rnd(77)); },
       // un lieu qui garde sa colonne des PV nue (à appeler avant decor)
       sansFiche: () => { nue = true; },
       // une pièce : dessinée en coordonnées de l'écran, découpée dans le cadre (x0, y0, w, h)
@@ -230,7 +265,7 @@
           rot: o.rot || 0, rotT: o.rotT || 4, bob: o.bob || 0, bobT: o.bobT || 3, bx: o.bx || 0, alphaMin: o.alphaMin === undefined ? 1 : o.alphaMin, alphaT: o.alphaT || 3,
           phase: o.phase || 0, devant: !!o.devant }); },
       // le cartel : un bandeau de papier sous la ligne d'attente des votes « heros » (écrite en gris à y 962 : illisible sur un sol sombre)
-      cartel: (x, r, o) => { o = o || {}; const x0 = o.x0 || 846, x1 = o.x1 || 1474, y0 = 938, y1 = 988; drop(x, x0, y0, x1, y1, 0.45, 8);
+      cartel: (x, r, o) => { if (heros()) return; o = o || {}; const x0 = o.x0 || 846, x1 = o.x1 || 1474, y0 = 938, y1 = 988; drop(x, x0, y0, x1, y1, 0.45, 8);
         K.shape(x, r, [[x0 + 14, y0], [x1 - 14, y0 + 1], [x1, (y0 + y1) / 2], [x1 - 14, y1], [x0 + 14, y1 - 1], [x0, (y0 + y1) / 2]], paperFill(x, x0, y0, x1, y1, '#f1e8d2'), 4); },
       // une flamme qui danse (pièces partagées) : cx, by = le pied de la flamme, h = sa hauteur
       flamme: (cx, by, h, o) => { o = o || {}; const w = h * 0.64; api.calque({ frames: [0, 1, 2, 3].map(k => ({ name: 'scene_flamme_' + (k + (o.k || 0)) % 4 })), durees: [0.16, 0.13, 0.17, 0.12],
@@ -273,7 +308,7 @@
     const x0 = c.x - c.w / 2 + c.bx * w, y0 = c.y - c.h / 2 + c.bob * w, px = x0 + c.px * c.w, py = y0 + c.py * c.h;
     x.save(); x.globalAlpha = a; x.translate(px, py); x.rotate(rot * Math.PI / 180); x.translate(-px, -py); x.drawImage(canv[f], x0, y0, c.w, c.h); x.restore();
   }
-  const TITRE = '"Titre", "SerifB"', TEXTE = '"Texte", "Serif"', SIGNES = [[502, 75, 916, 259], [862, 941, 596, 44]];
+  const TITRE = '"Titre", "SerifB"', TEXTE = '"Texte", "Serif"';
   // écrit s sur des lignes d'au plus w, centrées en cx ; milieu : y est le milieu du pavé ; rend la hauteur
   function pave(x, s, cx, y, w, h, z0, zmin, lh, police, color, milieu) {
     s = s.replace(/(\d) /g, '$1\u00a0').replace(/ (\S{1,7})$/, '\u00a0$1');
@@ -333,6 +368,24 @@
     // (les lieux de la carte n'ont pas la colonne des PV)
     if (window.__voile && spec.id.indexOf('lieu_') !== 0) { x.save(); x.globalAlpha = 0.94; x.drawImage(window.__voile, -36, 52, 296, 224); x.restore(); [['crapaud', 76], ['hibou', 66], ['serpent', 88]].forEach((v, i) => { const yy = 100 + i * 66; if (window.__signes[v[0]]) x.drawImage(window.__signes[v[0]], 16, yy - 20, 40, 40); box(x, r, 64, yy - 8, 174, yy + 8, RED, 2); text(x, v[1] + '/' + v[1], 180, yy, 16, INK, { align: 'left' }); }); }
   }
+  // un vote où l'on désigne un joueur (CombatScreen.VoteCards.cs, RangHead et VoteCards)
+  function mockRang(x, canv, ev) {
+    const r = K.rnd(9), X = RANG.cx, pose = (nom, cx, y, w, h) => x.drawImage(canv[nom], cx - w / 2 - PM, y - PM, w + 2 * PM, h + 2 * PM);
+    const recit = ev.text || '', regle = regleCourte(ev.rules, []); let z = 25, a = 0, b = 0;
+    for (; z >= 17; z--) { a = recit ? lignes(recit, z, RANG.texte) : 0; b = regle ? lignes(regle, z, RANG.texte) : 0; if (a + b <= 4) break; }
+    const n = Math.max(1, Math.min(4, a + b)), h = RANG.haut[n], y0 = RANG.papier, lh = RANG.ligne;
+    if (z < 21) console.log('  petit : ' + ev.id + ' ' + z);
+    pose('scene_billet_rang_' + n, X, y0, RANG.w, h);
+    pave(x, recit, X, y0 + 26, RANG.texte, a * lh, z, 15, lh / z, TEXTE, regle ? '#4a4038' : INK); if (regle) pave(x, regle, X, y0 + 26 + a * lh, RANG.texte, b * lh, z, 15, lh / z, TEXTE, INK);
+    const W = RANG.ruban / 2, y = RANG.titre; K.shape(x, r, [[X - W, y - 38], [X + W, y - 38], [X + W - 22, y], [X + W, y + 38], [X - W, y + 38], [X - W + 22, y]], RED, 5);
+    let t = 46; x.save(); x.fillStyle = CREAM; x.textAlign = 'center'; x.textBaseline = 'middle'; do x.font = t-- + 'px ' + TITRE; while (x.measureText(ev.name).width > RANG.ruban - 90); x.fillText(ev.name, X, y + 1); x.restore();
+    const pied = y0 + h - 27, L = X - RANG.w / 2; x.save(); x.font = '19px ' + TEXTE; x.fillStyle = '#8a3a2a'; x.textBaseline = 'middle'; x.fillText(ev.mode === 'Secret' ? 'Personne ne voit le nom que tu écris.' : "À patte levée. En cas d'égalité, le sort décide.", L + 30, pied); x.restore();
+    for (let i = 0; i < 4; i++) box(x, r, L + RANG.w - 146 + i * 30, pied - 9, L + RANG.w - 122 + i * 30, pied + 9, i < 1 ? '#c2412b' : null, 2.2);
+    (window.__heros || []).forEach((im, i) => { const cx = X + (i - 1.5) * 270; x.save(); x.translate(cx, 565); x.rotate((i % 2 ? 0.7 : -0.6) * Math.PI / 180); x.drawImage(im, 0, 0, 384, 600, -100, -156, 200, 312); x.restore(); text(x, ['Le Rat', 'Le Crapaud', 'Le Hibou', 'Le Serpent'][i], cx, 751, 21, INK); });
+    if (ev.id !== 'cene') { pose('scene_carte_personne', 1725, 565 - 156, 200, 312); text(x, 'PERSONNE', 1725, 565 + 92, 20, INK, { spacing: 3 }); text(x, 'tu ne nommes personne', 1725, 565 + 122, 16, INK, { plain: 1, max: 168 }); }
+    if (ev.vocal) { K.shape(x, r, [[X - 235, 832], [X + 235, 832], [X + 215, 868], [X + 235, 905], [X - 235, 905], [X - 215, 868]], RED, 5); text(x, 'VOCAL OUVERT', X - 40, 869, 23, CREAM, { spacing: 5 }); text(x, '0:' + String(ev.secs || 30).padStart(2, '0'), X + 160, 869, 23, CREAM); }
+    if (window.__voile) { x.save(); x.globalAlpha = 0.94; x.drawImage(window.__voile, -36, 52, 296, 224); x.restore(); }
+  }
   function mock(spec, decor, canv, ev, t) {
     ev = ev || { name: spec.id, text: '', rules: '', options: [], mode: 'Secret' };
     return mk(1920, 1080, x => {
@@ -341,8 +394,7 @@
       spec.objets.filter(o => o.option !== -9).forEach(o => x.drawImage(canv[o.sprite], o.x - o.w / 2, o.y - o.h / 2, o.w, o.h));
       spec.calques.filter(c => c.devant).forEach(c => drawCalque(x, c, canv, t));
       if (spec.layout === 'objets' && spec.objets.length && ev.mode !== 'Info') return mockChoix(x, spec, canv, ev, t);
-      // l'enseigne et le cartel repassent par-dessus les pièces qui bougent (le jeu fait pareil, SceneSignOver)
-      if (spec.layout === 'heros') SIGNES.forEach(q => x.drawImage(decor, q[0], q[1], q[2], q[3], q[0], q[1], q[2], q[3]));
+      if (spec.layout === 'heros') return mockRang(x, canv, ev);
       const n = 0;
       const r = K.rnd(9);
       const ribbon = (cx, cy, label) => { K.shape(x, r, [[cx - 235, cy - 36], [cx + 235, cy - 36], [cx + 215, cy], [cx + 235, cy + 37], [cx - 235, cy + 37], [cx - 215, cy]], RED, 5);
