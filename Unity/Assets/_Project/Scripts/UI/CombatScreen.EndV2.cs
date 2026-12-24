@@ -84,7 +84,7 @@ namespace Deck.UI
                 DebugSouvenirLinks = 0; DebugSouvenirLinkLine = "";
                 int n = r.offers.Count;
                 var arrivals = new List<(RectTransform, float, string, string)>();
-                const float cardW = 340f, cy = 574f; // de y 308 à 840 : presque deux fois l'ancienne surface (264 de large, sous le bilan)
+                const float cardW = 340f, cy = 550f; // de y 284 à 816 ; dessous, les vignettes « va avec » (jusqu'à y 926)
                 float scale = cardW / FaceW, step = Mathf.Min(420f, 1640f / Mathf.Max(1, n));
                 for (int i = 0; i < n; i++)
                 {
@@ -98,7 +98,7 @@ namespace Deck.UI
                     DebugTarget("reward:" + idx, frame);
                     arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                     _hoverables.Add((face, scale, glow));
-                    SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 26f);
+                    SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f);
                 }
                 ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             }
@@ -116,22 +116,20 @@ namespace Deck.UI
         public string DebugSouvenirLinkLine = "";
 
         /// <summary>
-        /// Souvenir seul (partie complète, événements) : sous la carte, « Va avec : A, B. » comme sous les paquets (trois noms au plus,
-        /// une ligne de 28 px sous la carte).
+        /// Souvenir seul (partie complète, événements) : sous la carte (son bord bas : « bottom »), les dessins de mes cartes qui vont avec elle,
+        /// trois au plus (CombatScreen.Links.cs) ; sans dessin, « Va avec : A, B. » sur une ligne.
         /// </summary>
-        private void SouvenirGoesWith(F.CardV o, float x, float y)
+        private void SouvenirGoesWith(F.CardV o, float x, float bottom)
         {
-            string g = o.goesWith ?? "";
-            int k = g.IndexOf(':');
-            if (k < 0) return;
-            var names = g.Substring(k + 1).TrimEnd('.', ' ').Split(',').Select(n => n.Trim()).Where(n => n.Length > 0).Distinct().ToList();
+            List<string> names = GoesWithNames(o.goesWith);
             if (names.Count == 0) return;
             string line = "Va avec : " + string.Join(", ", names.Take(3)) + (names.Count > 3 ? "…" : ".");
+            if (DebugSouvenirLinks++ == 0) DebugSouvenirLinkLine = line;
+            if (LinkThumbs(_phase, false, names.Take(3).ToList(), "VA AVEC", WsGold, x, bottom + 77f, bottom + 25f, 96f, 14f)) return;
             TextMeshProUGUI gl = Txt(_phase, line, 21, WsGold, true, TextAlignmentOptions.Center);
             gl.enableAutoSizing = true; gl.fontSizeMin = 14; gl.fontSizeMax = 21;
             gl.raycastTarget = false;
-            Place(gl.rectTransform, x, y, 390, 28);
-            if (DebugSouvenirLinks++ == 0) DebugSouvenirLinkLine = line;
+            Place(gl.rectTransform, x, bottom + 26f, 390, 28);
         }
 
         // ------------------------------------------------------------------ fin de partie

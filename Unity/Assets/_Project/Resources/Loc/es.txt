@@ -6857,3 +6857,5 @@ Ce que le possédé peut encore faire	Lo que el poseído aún puede hacer
 Sabotages	Sabotajes
 cire rouge : pour toute la partie  ·  violette : à chaque étage	cera roja: para toda la partida  ·  violeta: en cada piso
 À patte levée. En cas d'égalité, le sort décide.	A pata alzada. En caso de empate, decide la suerte.
+VA AVEC	COMBINA CON
+VA AVEC TON DECK	COMBINA CON TU MAZO

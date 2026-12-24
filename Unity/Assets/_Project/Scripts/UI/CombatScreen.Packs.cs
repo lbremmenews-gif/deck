@@ -50,21 +50,13 @@ namespace Deck.UI
         public int DebugPackLinks;
         public string DebugPackLinkLine = "";
 
+        /// <summary>Les cartes de mon deck citées par les cartes du paquet, sans doublon.</summary>
+        private static List<string> PackLinks(F.PackV p) => p.cards.SelectMany(c => GoesWithNames(c.goesWith)).Distinct().ToList();
+
         /// <summary>« Va avec ton deck : A, B, C. » : les cartes de mon deck citées par les cartes du paquet (cinq noms au plus).</summary>
         private static string PackGoesWith(F.PackV p)
         {
-            var names = new List<string>();
-            foreach (F.CardV c in p.cards)
-            {
-                string g = c.goesWith ?? "";
-                int k = g.IndexOf(':');
-                if (k < 0) continue;
-                foreach (string part in g.Substring(k + 1).TrimEnd('.', ' ').Split(','))
-                {
-                    string n = part.Trim();
-                    if (n.Length > 0 && !names.Contains(n)) names.Add(n);
-                }
-            }
+            List<string> names = PackLinks(p);
             if (names.Count == 0) return "";
             return "Va avec ton deck : " + string.Join(", ", names.Take(5)) + (names.Count > 5 ? "…" : ".");
         }
@@ -73,7 +65,7 @@ namespace Deck.UI
         public float DebugPackColumn;
 
         // la feuille d'un paquet : sa hauteur, puis ce qu'elle porte, depuis son bord haut
-        private const float PkTop = 304f, PkH = 590f, PkBand = 74f, PkText = 113f, PkCards = 152f, PkCardW = 178f, PkCardGap = 8f, PkLinks = 460f, PkButton = 538f;
+        private const float PkTop = 304f, PkH = 616f, PkBand = 74f, PkText = 113f, PkCards = 152f, PkCardW = 178f, PkCardGap = 8f, PkLinks = 460f, PkButton = 564f;
         private static readonly Color[] PkHues = { UiKit.Hex(0x2b4f8f), UiKit.Hex(0xb63c28), UiKit.Hex(0x4f7d55), UiKit.Hex(0x5b4a86) };
 
         /// <summary>Les paquets côte à côte, une feuille chacun.</summary>
@@ -156,6 +148,9 @@ namespace Deck.UI
             string gw = PackGoesWith(p);
             if (gw.Length == 0) return;
             DebugPackLinks++; if (DebugPackLinkLine.Length == 0) DebugPackLinkLine = gw;
+            // leurs dessins, en vignettes (CombatScreen.Links.cs) ; sans dessin, la ligne de noms d'avant
+            float tw = inner < 480f ? 70f : 82f;
+            if (LinkThumbs(sheet.rectTransform, true, PackLinks(p).Take(5).ToList(), "VA AVEC TON DECK", UiKit.Hex(0x2f6b45), 0f, PkLinks + 42f - PkH * 0.5f, PkLinks - 6f - PkH * 0.5f, tw, 10f)) return;
             TextMeshProUGUI gl = Txt(sheet.rectTransform, gw, 19, UiKit.Hex(0x2f6b45), true, TextAlignmentOptions.Center);
             Local(gl.rectTransform, 0f, PkLinks - PkH * 0.5f + 8f, inner - 20f, 54f);
             gl.textWrappingMode = TextWrappingModes.Normal;
