@@ -23,7 +23,9 @@ namespace Deck.Rules.Flow
         /// de départ parmi ceux qu'on lui propose (view.bag), en même temps ; le choix devient public une fois fait.
         Bag = 10,
         /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : quatre stands tirés au sort parmi vingt, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
-        Fair = 11
+        Fair = 11,
+        /// Un événement en mini-jeu (ArcanaGame.Live.cs) : toute la table joue en même temps, en temps réel, moins d'une minute.
+        Live = 12
     }
 
     public enum NodeKind { Start = 0, Combat = 1, Elite = 2, Mystery = 3, Hotel = 4, Boss = 5, Secret = 6 }
@@ -52,6 +54,8 @@ namespace Deck.Rules.Flow
         Ring = 71,
         /// Reprendre son tour après « Fin du tour », tant qu'un autre joue encore (CombatV.canResume). HotelReady, FairReady et VigilReady : a = 0, je ne suis plus prêt.
         ResumeTurn = 72,
+        /// Les événements en mini-jeux (ArcanaGame.Live.cs) : j'ai lu la consigne, je suis prêt. Les gestes du jeu n'en sont pas : ils passent à part.
+        LiveReady = 73,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
@@ -170,6 +174,8 @@ namespace Deck.Rules.Flow
         public bool Abduction = true;
         /// « Les Backrooms » : à peu près une partie sur quatre (ArcanaRun.BackroomsDue), ils prennent la place d'un événement de la grande carte. Faux : jamais.
         public bool Backrooms = true;
+        /// Les événements en mini-jeux (demande de Loïc du 24 décembre) : un mystère sur deux, un par étage au plus (ArcanaGame.Live.cs). Faux : jamais.
+        public bool Live;
         /// « Le Jugement » : une fois par étage de la grande carte (sauf l'étage du tribunal), la table désigne qui elle juge. Faux : jamais.
         public bool Judgement = true;
         /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, sur la grande carte) : à la place des objectifs, de la Dîme,
@@ -197,7 +203,7 @@ namespace Deck.Rules.Flow
         /// remplacées par d'autres événements aléatoires très cool » : plus de Conclave (0), deux Curiosités par étage (ArcanaGame.Curios.cs).
         /// 19 décembre, 16 h 32 : « laisse une case conclave par étage, sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon, là plus
         /// de conclave, plus de moyen de changer le chef » : un Conclave et une Curiosité par étage ; l'achat ferme les Conclaves (CloseConclaves).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Live = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -1018,6 +1024,7 @@ namespace Deck.Rules.Flow
         public EventV evt = new EventV();
         public HotelV hotel = new HotelV();
         public FairV fair = new FairV();     // la Fête foraine du Diable (ArcanaGame.Fair.cs)
+        public LiveInfoV live = new LiveInfoV();   // un événement en mini-jeu (ArcanaGame.Live.cs)
         public TribunalV tribunal = new TribunalV();
         public OverV over = new OverV();
         // les indices

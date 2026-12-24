@@ -128,7 +128,7 @@ namespace Deck.Net
             _title.TableLeave += () => { _title.EndTable(); _ = Leave("", false); };
             if (_autoRole == null && Deck.UI.SoloTest.DirFromArgs() != null && Deck.UI.SoloTest.GrandFromArgs()) { Deck.Authority.ArcanaAuthority.GrandMapMode = true; GameLaunch.Solo(true, "rat"); SceneManager.LoadScene(localTestScene); } // comme JOUER SEUL avec la grande carte (-deck-solo-grand)
             else if (_autoRole == null && (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null)) { GameLaunch.Solo(false, Deck.UI.SoloTest.DirFromArgs() != null ? Deck.UI.SoloTest.ClassFromArgs() : Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
-            if (_autoRole == null && Deck.UI.FairLaunch.Requested) { Deck.Authority.ArcanaAuthority.GrandMapMode = true; GameLaunch.Solo(true, Deck.UI.FairLaunch.Hero); SceneManager.LoadScene(localTestScene); } // « -foire » : droit à la fête foraine (UI/FairLaunch.cs)
+            if (_autoRole == null && (Deck.UI.FairLaunch.Requested || Deck.UI.FairLaunch.LiveGame != null)) { Deck.Authority.ArcanaAuthority.GrandMapMode = true; GameLaunch.Solo(true, Deck.UI.FairLaunch.Hero); SceneManager.LoadScene(localTestScene); } // « -foire » : droit à la fête foraine (UI/FairLaunch.cs)
             if (_autoRole == null && Deck.UI.WatchTest.DirFromArgs() != null) { GameLaunch.Solo(Deck.UI.PlayShots.FullFromArgs(), "rat"); SceneManager.LoadScene(localTestScene); } // comme le bouton « Seul » de l'accueil (-deck-short : partie courte)
             _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
             _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
@@ -352,7 +352,7 @@ namespace Deck.Net
                 // la grande carte pour les vraies tables ; les tests automatiques gardent les chapitres, sauf « -deck-carte »
                 _table.GrandMap = _autoRole != null ? System.Environment.GetCommandLineArgs().Contains("-deck-carte") : TitleMenu.GrandMapGame;
                 // Les robots de l'hôte jouent un geste à la fois et laissent son écran finir de montrer les coups ; en auto-test, vite et sans attendre l'écran.
-                if (_autoRole != null) NetTable.BotPace = 0.12f;
+                if (_autoRole != null) { NetTable.BotPace = 0.12f; NetTable.LiveRealTime = false; }
                 else _table.ScreenBusy = () => _screen == Screen.Game && _ui != null ? _ui.CombatBusy : 0f;
                 _table.Changed += () => { _viewVersion++; _dirty = true; };
                 _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); if (t.StartsWith("Action refusée")) { if (_lastIntentText == _refText) _refCount++; else { _refText = _lastIntentText; _refCount = 1; } } Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + " ; état : " + _hbState + ")" : "")); };
