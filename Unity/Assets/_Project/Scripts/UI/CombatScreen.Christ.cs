@@ -71,16 +71,12 @@ namespace Deck.UI
             SceneLayers(s, true);
             string mine = g.privateLine ?? "";
             List<string> said = g.lines.Where(l => l != mine).ToList();
-            float y = EventHeader(_phase, ChristTitle, string.Join("\n", said), null, 230f);
-            if (mine.Length > 0)
-            {
-                y = RuleBox(_phase, mine, y, "TOI SEUL, PAR LA LUCARNE");
-                DebugChristPrivate = mine;
-            }
-            if (g.acked) WaitLine(_phase, WaitFor(f), Mathf.Min(y + 64f, 700f), 1310f, 700f);
+            float by = ReportColumn(_phase, ChristTitle, string.Join("\n", said), mine, "TOI SEUL, PAR LA LUCARNE", true);
+            if (mine.Length > 0) DebugChristPrivate = mine;
+            if (g.acked) ReportWait(WaitFor(f), by);
             else
             {
-                Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1310f, Mathf.Min(y + 64f, 700f), 300f, 72f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
+                Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", RpX, by, 300f, RpButton, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
                 DebugTarget("grid:ack", b.targetGraphic);
             }
             ChristTune(g);

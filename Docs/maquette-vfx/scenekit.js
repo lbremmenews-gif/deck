@@ -202,6 +202,8 @@
 
   // ---------- les pièces partagées par tous les lieux : flammes (4 images), halos de lumière
   const HALOS = { feu: '255,186,96', froid: '186,206,255', vert: '150,255,170', rouge: '255,90,70', or: '255,226,150', blanc: '255,250,235', rose: '255,150,200' };
+  // les mesures d'un compte rendu (CombatScreen.ReportColumn.cs) : les changer ensemble
+  const COMPTE = { cx: 1313, w: 800, ruban: 720, hauts: [120, 165, 225, 305, 410], milieu: 450, corps: 32 };
   let _commun = null;
   function commun() {
     if (_commun) return _commun; _commun = {};
@@ -218,6 +220,8 @@
     Object.keys(RANG.haut).forEach(n => { _commun['scene_billet_rang_' + n] = papier(RANG.w, RANG.haut[n], null, 40 + +n); });
     _commun.scene_carte_personne = personne();
     Object.keys(COL.regle).forEach(n => { _commun['scene_billet_regle_' + n] = papier(COL.w, COL.regle[n], null, 22 + +n); });
+    // la feuille d'un compte rendu, sous le ruban de son titre : une image par hauteur, le jeu prend la plus proche
+    COMPTE.hauts.forEach((h, i) => { _commun['scene_compte_' + (i + 1)] = papier(COMPTE.w, h, null, 60 + i); });
     return _commun;
   }
 
@@ -241,8 +245,8 @@
       // le support du texte, aussi haut qu'il le faut pour les textes de l'événement
       // peint : « jeu » (l'enseigne du haut, comme les votes « heros », et le cartel de la ligne du bas), « info » (la feuille à droite, pour le compte
       // rendu d'un lieu de la carte), « nu » (rien : pour les fenêtres des cartes de choix). o.y1 : un lieu de compte rendu seul, toujours à droite.
-      support: (x, r, kind, o) => { aSupport = !(o && o.y1); if (peint !== 'info' && aSupport) return;
-        if (o && o.y1 || peint === 'info') support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {})); },
+      // (24 décembre : la feuille ne se peint plus dans le lieu, le jeu pose la sienne à la mesure du texte, CombatScreen.ReportColumn.cs)
+      support: (x, r, kind, o) => { aSupport = !(o && o.y1); },
       // ce qu'on peint : « jeu », « nu » ou « info » (le même lieu une fois l'affaire réglée : la barrière du Péage est levée)
       vue: () => peint,
       layout: v => { spec.layout = v; },
@@ -390,6 +394,14 @@
     if (ev.vocal) { K.shape(x, r, [[X - 235, 832], [X + 235, 832], [X + 215, 868], [X + 235, 905], [X - 235, 905], [X - 215, 868]], RED, 5); text(x, 'VOCAL OUVERT', X - 40, 869, 23, CREAM, { spacing: 5 }); text(x, '0:' + String(ev.secs || 30).padStart(2, '0'), X + 160, 869, 23, CREAM); }
     if (window.__voile) { x.save(); x.globalAlpha = 0.94; x.drawImage(window.__voile, -36, 52, 296, 224); x.restore(); }
   }
+  // un compte rendu : le ruban du titre, la feuille à la mesure du texte, CONTINUER dessous
+  function mockCompte(x, canv, ev) {
+    const Q = COMPTE, r = K.rnd(9), th = pave(mk(1, 1).getContext('2d'), ev.text, Q.cx, 0, Q.w - 100, 420, Q.corps, 19, 1.26, TEXTE, INK, 0).h, h = Math.max(120, th + 66), tout = 76 + h - 22 + 26 + 72, y = Math.max(96, Q.milieu - tout / 2);
+    const i = Q.hauts.reduce((b, v, k) => Math.abs(v - h) < Math.abs(Q.hauts[b] - h) ? k : b, 0); x.drawImage(canv['scene_compte_' + (i + 1)], Q.cx - Q.w / 2 - PM, y + 54 - PM, Q.w + 2 * PM, h + 2 * PM);
+    pave(x, ev.text, Q.cx, y + 54 + 14 + h / 2, Q.w - 100, 420, Q.corps, 19, 1.26, TEXTE, INK, 1);
+    const W = Q.ruban / 2, c = y + 38; K.shape(x, r, [[Q.cx - W, c - 38], [Q.cx + W, c - 38], [Q.cx + W - 22, c], [Q.cx + W, c + 38], [Q.cx - W, c + 38], [Q.cx - W + 22, c]], RED, 5); pave(x, ev.name, Q.cx, c + 2, Q.ruban - 90, 50, 46, 26, 1, TITRE, CREAM, 1);
+    const b = y + 54 + h + 26 + 36; box(x, r, Q.cx - 150, b - 36, Q.cx + 150, b + 36, '#e8b83a', 5); text(x, 'CONTINUER', Q.cx, b + 9, 24, INK, { spacing: 4 });
+  }
   function mock(spec, decor, canv, ev, t) {
     ev = ev || { name: spec.id, text: '', rules: '', options: [], mode: 'Secret' };
     return mk(1920, 1080, x => {
@@ -399,6 +411,7 @@
       spec.calques.filter(c => c.devant).forEach(c => drawCalque(x, c, canv, t));
       if (spec.layout === 'objets' && spec.objets.length && ev.mode !== 'Info') return mockChoix(x, spec, canv, ev, t);
       if (spec.layout === 'heros') return mockRang(x, canv, ev);
+      if (ev.mode === 'Info') return mockCompte(x, canv, ev);
       const n = 0;
       const r = K.rnd(9);
       const ribbon = (cx, cy, label) => { K.shape(x, r, [[cx - 235, cy - 36], [cx + 235, cy - 36], [cx + 215, cy], [cx + 235, cy + 37], [cx - 235, cy + 37], [cx - 215, cy]], RED, 5);

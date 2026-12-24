@@ -12,7 +12,7 @@ window.SCENES.lieu_longue_vue = S => {
   });
   S.layout('objets');
   S.decor((x, r) => {
-    G.ciel(S, x, { ground: 1300, seed: 45, heure: 'azur', sx: 760, sy: 200, nu: 1, far: [[1500, 330, 520, 130], [120, 250, 380, 100], [700, 660, 300, 70]] });
+    G.ciel(S, x, { ground: 1300, seed: 45, ville: 0, heure: 'azur', sx: 760, sy: 200, nu: 1, far: [[1500, 330, 520, 130], [120, 250, 380, 100], [700, 660, 300, 70]] });
     S.P.ombre(x, 330, 480, 300, 110, 0.25, '#1c3464');
     // une trouée dans les nuages : loin en bas, l'étage, ses cases comme des champs vus d'avion
     K.blob(x, r, 330, 470, 270, 96, '#b9c6a8', 4);
@@ -22,6 +22,7 @@ window.SCENES.lieu_longue_vue = S => {
     S.P.lueur(x, 420, 452, 70, '255,236,160', 0.9); S.text(x, '?', 420, 452, 30, C.RED, { spacing: 0 });
     // le bord du nuage, en avant
     G.nuage(S, x, 700, 45, {});
+    G.ville(S, x, 0, S.vue() === 'info' ? 1700 : 1748, S.vue() === 'info' ? 990 : 880);
     [[190, 884, 130], [540, 884, 120]].forEach(q => S.P.ombre(x, q[0], q[1], q[2], 14, 0.35, '#3a4a7a'));
     G.lumiere(S, x, { cx: 400, cy: 560 });
     S.support(x, r, 'feuille');

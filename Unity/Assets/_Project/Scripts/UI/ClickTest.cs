@@ -2391,7 +2391,6 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(3.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
             var missingArt = DiableUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             if (Resources.Load<Texture2D>("Decors/diable_chambre") == null) missingArt.Add("Decors/diable_chambre");
-            if (Resources.Load<Texture2D>("Decors/diable_chambre_avis") == null) missingArt.Add("Decors/diable_chambre_avis");
             if (Resources.Load<Texture2D>("CardFlips/flip_diable") == null) missingArt.Add("CardFlips/flip_diable");
             Check(missingArt.Count == 0, "les 13 dessins du Diable se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
             var missingSfx = DiableSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();

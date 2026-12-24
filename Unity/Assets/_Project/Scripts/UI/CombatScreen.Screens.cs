@@ -239,25 +239,21 @@ namespace Deck.UI
         }
 
         /// <summary>Titre rouge et texte, à droite ; rend le y sous le texte.</summary>
-        private float EventHeader(Transform parent, string title, string text, string sub, float airy = 0f)
+        private float EventHeader(Transform parent, string title, string text, string sub)
         {
             TextMeshProUGUI t = Txt(parent, Caps(title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 1310, 192, 860, 70);
             t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
             Gothic(t, title);
-            // un compte rendu court : tout descend un peu, le titre frôlait le filet du haut de la feuille (24 décembre)
             float y = 254f;
             if (!string.IsNullOrEmpty(text))
             {
                 TextMeshProUGUI b = Txt(parent, text, 26, UiKit.Ink, false, TextAlignmentOptions.Top);
                 b.textWrappingMode = TextWrappingModes.Normal;
-                // un compte rendu sans réponses dessous (airy : la hauteur qu'il peut prendre) : de l'air entre les lignes et entre les phrases
-                float room = airy > 0f ? airy : 210f;
-                b.lineSpacing = airy > 0f ? 14f : 8f;
-                if (airy > 0f) b.paragraphSpacing = 60f;
-                else if (b.Measure(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
+                const float room = 210f;
+                b.lineSpacing = 8f;
+                if (b.Measure(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
                 float th = Mathf.Min(b.Measure(text, 780f, 0f).y, room);
-                if (airy >= 400f && th < room - 130f) { Place(t.rectTransform, 1310, 218, 860, 70); y += 26f; }
                 PlaceTL(b.rectTransform, 920, y, 780, th + 6f);
                 if (th >= room) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
                 y += th;

@@ -183,18 +183,17 @@ namespace Deck.UI
             SceneLayers(s, false);
             SceneStillPieces(_phase, s, true);
             SceneLayers(s, true);
-            float y = EventHeader(_phase, g.title, SceneLines(g.lines), null, 400f);
-            float by = Mathf.Min(y + 70f, 760f);
-            if (g.acked) WaitLine(_phase, WaitFor(f), by, 1310f, 700f);
+            float by = ReportColumn(_phase, g.title, SceneLines(g.lines), null, null, true);
+            if (g.acked) ReportWait(WaitFor(f), by);
             else
             {
-                Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1310f, by, 300f, 72f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
+                Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", RpX, by, 300f, RpButton, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
                 DebugTarget("grid:ack", b.targetGraphic);
             }
             return true;
         }
 
-        /// <summary>Les phrases d'un compte rendu, une par paragraphe : l'espace entre elles vient d'EventHeader (airy).</summary>
+        /// <summary>Les phrases d'un compte rendu, une par paragraphe.</summary>
         private static string SceneLines(IEnumerable<string> lines) => string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
 
         /// <summary>Les pièces des réponses, posées sans étiquette ni clic (un compte rendu ou un avis). bob : elles se balancent encore.</summary>
@@ -236,8 +235,7 @@ namespace Deck.UI
             SceneStillLayers(_noticeLayer, s, false);
             SceneStillPieces(_noticeLayer, s, false);
             SceneStillLayers(_noticeLayer, s, true);
-            EventHeader(_noticeLayer, notice.title, SceneLines(notice.lines.Take(10)), null, 560f);
-            DebugNoticeSheet = new Rect(884f, 150f, 858f, 836f);
+            ReportColumn(_noticeLayer, notice.title, SceneLines(notice.lines.Take(10)), null, null, false);
             DebugNoticeSceneId = id;
             int id0 = notice.id;
             Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
