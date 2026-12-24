@@ -7,12 +7,15 @@ window.SCENES.gamelle = S => {
   S.layout('objets'); S.sansFiche();
   const CONE = [[520, -30], [640, -30], [960, 900], [860, 950], [570, 968], [280, 950], [180, 900]];
   S.decor((x, r) => {
-    // rien : le noir d'une scène vide, un sol qui file vers nulle part, et un seul projecteur sur la gamelle
-    P.ciel(x, 0, 640, [[0, '#2c2636'], [0.8, '#4a3f52'], [1, '#6a5866']]);
-    P.forme(x, r, [[-10, 640], [1930, 636], [1930, 1090], [-10, 1090]], '#6a5c5c', '#2a2226', 5);
+    // une salle d'attente : un mur en deux tons, une pendule, une rangée de chaises vides, et un projecteur sur la gamelle, sans raison
+    P.ciel(x, 0, 640, [[0, '#e0b45c'], [0.62, '#d89a50'], [0.621, '#4f8f7c'], [1, '#33685e']]); x.save(); x.globalAlpha = 0.18; for (let i = 0; i < 26; i++) { x.fillStyle = '#fbe6b0'; x.fillRect(i * 76, 0, 30, 392); } x.restore(); K.line(x, r, [[-10, 397], [1930, 396]], 9, C.INK, 1);
+    P.forme(x, r, [[-10, 640], [1930, 636], [1930, 1090], [-10, 1090]], '#c88a6c', '#7a4a54', 6);
+    [[1728, 190, 78]].forEach(q => { P.forme(x, r, K.ellipsePts(q[0], q[1], q[2], q[2], 34), '#fbf0d4', '#dcc79c', 7); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; K.line(x, r, [[q[0] + Math.cos(a) * 54, q[1] + Math.sin(a) * 54], [q[0] + Math.cos(a) * 62, q[1] + Math.sin(a) * 62]], 4, C.INK, 0.2); } K.line(x, r, [[q[0], q[1]], [q[0] + 4, q[1] - 46]], 5, C.INK, 0.3); K.line(x, r, [[q[0], q[1]], [q[0] - 30, q[1] + 18]], 6, C.RED, 0.3); });
+    P.ombre(x, 1720, 850, 260, 20, 0.45); K.line(x, r, [[1546, 716], [1930, 716]], 13, C.INK, 0.4); K.line(x, r, [[1546, 716], [1930, 716]], 6, '#a8a4b0', 0.4); [1572, 1900].forEach(q => K.line(x, r, [[q, 716], [q, 846]], 12, C.INK, 0.3));
+    [[1610, '#e8633f'], [1736, '#3a78b8'], [1862, '#e8633f']].forEach(q => { P.forme(x, r, [[q[0] - 54, 690], [q[0] - 50, 520], [q[0] - 34, 500], [q[0] + 34, 500], [q[0] + 50, 520], [q[0] + 54, 690]], q[1], P.mix(q[1], '#2a1838', 0.4), 6); P.forme(x, r, [[q[0] - 60, 686], [q[0] + 60, 686], [q[0] + 66, 718], [q[0] - 66, 718]], P.mix(q[1], '#fff0d0', 0.2), P.mix(q[1], '#2a1838', 0.25), 6); });
     x.save(); x.globalAlpha = 0.4; for (let i = -16; i <= 28; i++) K.line(x, r, [[570 + i * 30, 642], [570 + i * 220, 1090]], 1.8, C.INK, 1.5);
     [660, 690, 734, 800, 900, 1040].forEach(y => K.line(x, r, [[0, y], [1920, y - 2]], 1.6, C.INK, 1.5)); x.restore();
-    P.brume(x, 560, 700, '120,100,120', 0, 0.3); P.brume(x, 700, 640, '120,100,120', 0, 0.3);
+    P.brume(x, 560, 700, '120,70,80', 0, 0.14); P.brume(x, 700, 640, '120,70,80', 0, 0.14);
     // la ligne d'attente peinte au sol, qui mène au distributeur
     [[700, 860], [600, 872], [500, 884], [400, 896], [300, 906]].forEach((q, i) => K.shape(x, r, [[q[0] - 34, q[1] - 6], [q[0] + 34, q[1] - 8], [q[0] + 36, q[1] + 4], [q[0] - 32, q[1] + 6]], i % 2 ? '#f3ecd8' : '#e0ac35', 2.5));
     // le tapis de la gamelle
@@ -23,15 +26,15 @@ window.SCENES.gamelle = S => {
     K.line(x, r, [[620, 304], [620, 326]], 3, C.INK, 0.3); K.line(x, r, [[740, 304], [740, 326]], 3, C.INK, 0.3);
     P.forme(x, r, [[586, 326], [774, 326], [774, 420], [586, 420]], '#3a3644', '#17141f', 6);
     S.text(x, 'C\'EST AU N°', 680, 346, 15, '#f3ecd8', { spacing: 2 });
-    // la lumière : tout est noir, sauf le cône du projecteur, l'écran rouge et le voyant du distributeur
-    P.lumiere(x, { ombre: '#08060e', force: 0.78, flou: 34,
+    // la lumière : la salle garde ses couleurs, le cône du projecteur, l'écran rouge et le voyant du distributeur
+    P.lumiere(x, { ombre: '#3a1c3c', force: 0.3, flou: 34,
       feux: [{ x: 680, y: 380, r: 220, k: 0.9, c: '255,90,60', a: 0.3 }, { x: 196, y: 450, r: 300, k: 0.8, c: '255,120,90', a: 0.16 }, { x: 196, y: 880, r: 260, sy: 0.4, k: 0.5 }],
       formes: [c => P.poly(c, CONE, '#fff')] });
     P.rayon(x, CONE, '255,240,200', 0.13, 34);
     P.lueur(x, 570, 890, 360, '255,236,190', 0.2, 0.26);
     S.fiche(x);
     S.support(x, r, 'feuille');
-    P.vignette(x, 0.6, 600, 620, 620, 1300, '4,2,8');
+    P.vignette(x, 0.28, 960, 620, 760, 1350, '50,16,40');
   });
   // le cône du projecteur et sa poussière
   const cone = S.piece('cone', 100, 0, 940, 1050, (x, r) => { x.filter = 'blur(34px)'; P.poly(x, CONE, 'rgba(255,240,205,0.14)'); x.filter = 'none'; }, { brut: 1 });

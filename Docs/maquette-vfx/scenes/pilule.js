@@ -10,10 +10,15 @@ window.SCENES.pilule = S => {
       for (let k = 0; k < len; k++) { const yy = top + k * (size + 5); if (yy > y1) break; x.globalAlpha = a * (0.15 + 0.85 * k / len); x.fillStyle = k === len - 1 ? '#d8ffe0' : '#4ad070'; x.fillText('01?7Z4◊'[Math.floor(rr() * 7)], cx, yy); } }
     x.restore(); };
   S.decor((x, r) => {
-    P.ciel(x, 0, 1080, [[0, '#04100a'], [0.7, '#0a2216'], [1, '#06140c']]);
-    pluie(x, K.rnd(5), 0, 0, 900, 780, 70, 0.4);
+    P.ciel(x, 0, 1080, [[0, '#1c5a4c'], [0.72, '#3f9a6c'], [0.721, '#2f7a62'], [1, '#1f5a50']]);
+    pluie(x, K.rnd(5), 0, 0, 1920, 770, 190, 0.62); K.line(x, r, [[-10, 779], [1930, 777]], 7, C.INK, 1);
+    // le grand tapis rond, et à droite un vieux poste : dedans, un lapin blanc
+    P.forme(x, r, K.ellipsePts(450, 912, 420, 92, 40), '#e0b04a', '#b07a34', 6); P.forme(x, r, K.ellipsePts(450, 912, 350, 72, 40), '#f0e0b8', '#d0b480', 5); P.forme(x, r, K.ellipsePts(450, 912, 270, 52, 40), '#d8663f', '#a03c3c', 5);
+    P.ombre(x, 1736, 930, 190, 20, 0.5); [[1640, 1620], [1832, 1852]].forEach(q => K.line(x, r, [[q[0], 800], [q[1], 926]], 15, C.INK, 0.4)); P.forme(x, r, [[1570, 540], [1902, 540], [1908, 806], [1564, 806]], '#c87a48', '#8a4838', 8); P.forme(x, r, [[1592, 562], [1810, 562], [1810, 784], [1592, 784]], '#2c2440', '#1c1830', 6); P.forme(x, r, [[1606, 580], [1702, 572], [1796, 580], [1802, 674], [1796, 766], [1702, 774], [1606, 766], [1600, 674]], '#a8e8b8', '#4fa884', 5);
+    [600, 656].forEach(q => { K.blob(x, r, 1856, q, 19, 19, '#f0d08c', 5); K.line(x, r, [[1856, q], [1864, q - 14]], 4, C.INK, 0.2); }); [712, 730, 748, 766].forEach(q => K.line(x, r, [[1830, q], [1882, q]], 4, C.INK, 0.3)); K.line(x, r, [[1730, 540], [1650, 420]], 6, C.INK, 0.4); K.line(x, r, [[1742, 540], [1832, 430]], 6, C.INK, 0.4); [[1650, 420], [1832, 430]].forEach(q => K.blob(x, r, q[0], q[1], 9, 9, C.RED, 3));
+    [[1682, -0.12], [1722, 0.14]].forEach(q => { x.save(); x.translate(q[0], 640); x.rotate(q[1]); P.forme(x, r, K.ellipsePts(0, -8, 13, 40, 20), '#fffaf0', '#d8e0d0', 4.5); x.restore(); }); P.forme(x, r, K.ellipsePts(1702, 704, 46, 42, 26), '#fffaf0', '#d8e0d0', 5); [1684, 1720].forEach(q => K.blob(x, r, q, 698, 6, 8, C.INK, 0)); K.shape(x, r, [[1695, 714], [1709, 714], [1702, 723]], '#e8806a', 3); K.line(x, r, [[1702, 724], [1702, 734]], 3, C.INK, 0.2);
     // le sol : une grille qui fuit, à peine
-    x.save(); x.globalAlpha = 0.3; for (let i = -6; i <= 20; i++) K.line(x, r, [[450 + (i - 7) * 40, 780], [450 + (i - 7) * 190, 1090]], 1.6, '#4ad070', 0.3); [800, 836, 890, 968, 1070].forEach(y => K.line(x, r, [[-10, y], [1930, y]], 1.6, '#4ad070', 0.3)); x.restore();
+    x.save(); x.globalAlpha = 0.42; for (let i = -6; i <= 20; i++) K.line(x, r, [[450 + (i - 7) * 40, 780], [450 + (i - 7) * 190, 1090]], 1.6, '#4ad070', 0.3); [800, 836, 890, 968, 1070].forEach(y => K.line(x, r, [[-10, y], [1930, y]], 1.6, '#4ad070', 0.3)); x.restore();
     P.lueur(x, 450, 700, 520, '120,255,160', 0.16);
     // le fauteuil de cuir capitonné
     P.ombre(x, 450, 900, 230, 26, 0.7, '0,0,0');
@@ -31,7 +36,7 @@ window.SCENES.pilule = S => {
     P.lueur(x, 450, 600, 380, '255,120,90', 0.1);
     S.fiche(x);
     S.support(x, r, 'fiche', { fill: '#eef2e2' });
-    P.vignette(x, 0.6, 450, 620, 560, 1300, '0,6,2');
+    P.vignette(x, 0.28, 900, 620, 760, 1350, '4,40,40');
   });
   // les chiffres tombent, sur deux plans
   const code = k => S.piece('code_' + k, 0, 300, 900, 500, (x, r) => { pluie(x, K.rnd(80 + k), 0, 300, 900, 780, 26, 0.8); x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fillRect(250, 440, 400, 360); }, { brut: 1 });

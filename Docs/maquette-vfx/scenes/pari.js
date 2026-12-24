@@ -6,20 +6,24 @@ window.SCENES.pari = S => {
   S.layout('objets'); S.sansFiche();
   S.decor((x, r) => {
     // l'arrière-salle des paris : papier peint vert bouteille à rayures, lambris sombre, plancher qui fuit vers la porte
-    P.ciel(x, 0, 640, [[0, '#3a5a48'], [1, '#22382f']]);
-    for (let i = 0; i < 40; i++) { x.save(); x.globalAlpha = 0.22; x.fillStyle = i % 2 ? '#16261f' : '#5a7c62'; x.fillRect(i * 50, 0, 10, 640); x.restore(); }
-    for (let i = 0; i < 20; i++) for (let j = 0; j < 6; j++) { x.save(); x.globalAlpha = 0.3; K.shape(x, r, [[i * 100 + 30, j * 110 + 40], [i * 100 + 40, j * 110 + 26], [i * 100 + 50, j * 110 + 40], [i * 100 + 40, j * 110 + 54]], '#c9a24a', 0); x.restore(); }
-    P.forme(x, r, [[-10, 640], [1930, 640], [1930, 902], [-10, 902]], '#6a4a30', '#3a2618', 5);
+    P.ciel(x, 0, 640, [[0, '#4f9a6c'], [1, '#2f7258']]);
+    for (let i = 0; i < 40; i++) { x.save(); x.globalAlpha = 0.22; x.fillStyle = i % 2 ? '#1f5a44' : '#8ac88c'; x.fillRect(i * 50, 0, 10, 640); x.restore(); }
+    for (let i = 0; i < 20; i++) for (let j = 0; j < 6; j++) { x.save(); x.globalAlpha = 0.3; K.shape(x, r, [[i * 100 + 30, j * 110 + 40], [i * 100 + 40, j * 110 + 26], [i * 100 + 50, j * 110 + 40], [i * 100 + 40, j * 110 + 54]], '#f0c552', 0); x.restore(); }
+    P.forme(x, r, [[-10, 640], [1930, 640], [1930, 902], [-10, 902]], '#b06c40', '#743c30', 5);
     for (let i = 0; i < 12; i++) { K.shape(x, r, [[i * 170 + 20, 676], [i * 170 + 150, 676], [i * 170 + 150, 870], [i * 170 + 20, 870]], null, 2.5); x.save(); x.globalAlpha = 0.25; x.fillStyle = '#1a1010'; x.fillRect(i * 170 + 26, 682, 118, 182); x.restore(); }
-    P.forme(x, r, [[-10, 628], [1930, 628], [1930, 652], [-10, 652]], '#8a623a', '#5b3f2a', 4);
-    P.plancher(x, r, 902, 1080, 700, { c0: '#5b3f2a', c1: '#8a623a', n: 18, vy: 600, large: 3600 });
+    P.forme(x, r, [[-10, 628], [1930, 628], [1930, 652], [-10, 652]], '#e0a058', '#a8683c', 5);
+    P.plancher(x, r, 902, 1080, 700, { c0: '#a8643c', c1: '#d8935a', n: 18, vy: 600, large: 3600 });
+    // à droite : le tableau de la course (deux escargots ailés), l'étagère des coupes
+    S.drop(x, 1584, 170, 1876, 386, 0.4, 8); P.forme(x, r, [[1584, 170], [1876, 170], [1876, 386], [1584, 386]], '#e0ac35', '#a8702c', 7); P.forme(x, r, [[1606, 192], [1854, 192], [1854, 364], [1606, 364]], '#8fc4e0', '#5a94c0', 5); P.forme(x, r, [[1608, 306], [1852, 300], [1852, 362], [1608, 362]], '#e0b468', '#b87c40', 4);
+    [[1676, 306, '#d8402c'], [1782, 318, '#8a5ac0']].forEach(q => { P.forme(x, r, [[q[0] - 44, q[1]], [q[0] + 30, q[1] - 4], [q[0] + 38, q[1] - 32], [q[0] + 50, q[1] - 28], [q[0] + 48, q[1] + 10], [q[0] - 44, q[1] + 12]], '#f0dcb0', '#c8a878', 4); P.forme(x, r, K.ellipsePts(q[0] - 6, q[1] - 22, 28, 26, 22), q[2], P.mix(q[2], '#2a1838', 0.35), 5); K.ring(x, r, q[0] - 6, q[1] - 22, 12, 11, 7, 6, C.CREAM, 2); K.shape(x, r, [[q[0] - 18, q[1] - 42], [q[0] - 50, q[1] - 66], [q[0] - 46, q[1] - 40]], C.CREAM, 3); K.line(x, r, [[q[0] + 40, q[1] - 30], [q[0] + 38, q[1] - 48]], 3, C.INK, 0.2); });
+    P.forme(x, r, [[1572, 590], [1900, 588], [1900, 612], [1572, 614]], '#e0a058', '#a8683c', 6); [[1640, 1], [1738, 1.25], [1836, 0.9]].forEach((q, i) => { const k = q[1], b = 588, c = q[0]; P.forme(x, r, [[c - 34 * k, b - 104 * k], [c + 34 * k, b - 104 * k], [c + 22 * k, b - 50 * k], [c + 6 * k, b - 38 * k], [c + 6 * k, b - 16 * k], [c + 24 * k, b], [c - 24 * k, b], [c - 6 * k, b - 16 * k], [c - 6 * k, b - 38 * k], [c - 22 * k, b - 50 * k]], i === 1 ? '#f8d058' : '#d8dce4', i === 1 ? '#c88a30' : '#8f98b0', 5); [-1, 1].forEach(s => K.line(x, r, [[c + s * 33 * k, b - 94 * k], [c + s * 52 * k, b - 82 * k], [c + s * 26 * k, b - 60 * k]], 6, C.INK, 0.4)); P.oeil(x, r, c, b - 78 * k, 15 * k, C.RED, 1, { fente: 1, lw: 2.5 }); });
     // l'ardoise des cotes
     S.drop(x, 26, 316, 168, 520, 0.5, 8);
     P.forme(x, r, [[26, 316], [168, 316], [168, 520], [26, 520]], '#7a5a3a', '#4a3020', 5); P.forme(x, r, [[38, 328], [156, 328], [156, 508], [38, 508]], '#27322e', '#161e1c', 3);
     S.text(x, 'COTES', 97, 350, 16, '#e9e2cf', { spacing: 3 }); ['I', 'II', 'III', 'IV'].forEach((n, i) => { S.text(x, n, 60, 388 + i * 30, 15, '#e9e2cf'); for (let k = 0; k < [3, 5, 2, 4][i]; k++) K.line(x, r, [[84 + k * 12, 380 + i * 30], [86 + k * 12, 396 + i * 30]], 2, k === 4 ? '#d8402c' : '#e9e2cf', 0.5); });
     // la grande porte du combat dans son cadre de pierre : la lumière rouge passe par les fentes, les yeux sculptés regardent
-    P.forme(x, r, [[516, 908], [516, 300], [700, 200], [884, 300], [884, 908]], '#8d8170', '#4c4652', 6);
-    P.forme(x, r, [[540, 900], [540, 306], [700, 232], [860, 306], [860, 900]], '#4a3436', '#1c1216', 7);
+    P.forme(x, r, [[516, 908], [516, 300], [700, 200], [884, 300], [884, 908]], '#e0cca8', '#a08890', 7);
+    P.forme(x, r, [[540, 900], [540, 306], [700, 232], [860, 306], [860, 900]], '#a83238', '#5a1c30', 7);
     [380, 560, 760].forEach(y => { P.forme(x, r, [[540, y], [860, y], [860, y + 22], [540, y + 22]], '#4a465a', '#17141f', 3); [560, 640, 760, 840].forEach(bx => K.blob(x, r, bx, y + 11, 5, 5, '#8d88a8', 2)); });
     K.line(x, r, [[700, 236], [700, 900]], 4, C.INK, 0.3);
     [[620, 470], [780, 470], [620, 660], [780, 660]].forEach(q => P.oeil(x, r, q[0], q[1], 28, C.RED, 1, { fente: 1, blanc: '#e9d7a8' }));
@@ -27,20 +31,20 @@ window.SCENES.pari = S => {
     P.forme(x, r, [[610, 256], [790, 256], [790, 296], [610, 296]], '#1c1216', '#1c1216', 3); S.text(x, 'COMBAT', 700, 277, 19, '#e9d7a8', { spacing: 5 });
     // le pupitre du chat et sa lampe de banquier
     P.ombre(x, 290, 912, 230, 22, 0.6);
-    P.forme(x, r, [[120, 690], [460, 690], [440, 900], [140, 900]], '#8a623a', '#4a3020', 6);
+    P.forme(x, r, [[120, 690], [460, 690], [440, 900], [140, 900]], '#d0884c', '#8a5038', 6);
     K.shape(x, r, [[160, 730], [420, 730], [408, 860], [172, 860]], null, 3);
-    P.forme(x, r, [[100, 670], [480, 670], [480, 694], [100, 694]], '#6b4a30', '#3a2618', 5);
+    P.forme(x, r, [[100, 670], [480, 670], [480, 694], [100, 694]], '#e0a058', '#a8683c', 6);
     S.text(x, 'PARIS', 290, 796, 32, '#f0c552', { spacing: 7 });
     K.line(x, r, [[440, 670], [440, 590]], 5, C.BRASS, 0.3); K.blob(x, r, 440, 668, 20, 6, C.BRASS, 3);
     P.forme(x, r, [[404, 592], [476, 592], [460, 556], [420, 556]], '#58a05c', '#2f5a34', 4);
     // la lumière : la salle dans l'ombre verte, la lampe sur le pupitre, le rouge qui sort de sous la porte
-    P.lumiere(x, { ombre: '#07120e', force: 0.66,
+    P.lumiere(x, { ombre: '#1c3a3c', force: 0.24,
       feux: [{ x: 440, y: 640, r: 380, k: 1, c: '255,200,110', a: 0.34 }, { x: 290, y: 760, r: 300, k: 0.6 }, { x: 700, y: 905, r: 420, sy: 0.3, k: 0.9, c: '255,70,50', a: 0.5 }, { x: 700, y: 560, r: 300, k: 0.45 }, { x: 97, y: 420, r: 160, k: 0.5 }] });
     x.save(); x.filter = 'blur(6px)'; x.globalCompositeOperation = 'screen'; [[538, 306, 6, 594], [698, 240, 5, 660], [856, 306, 6, 594]].forEach(q => { x.fillStyle = 'rgba(255,70,50,0.5)'; x.fillRect(q[0], q[1], q[2], q[3]); }); x.fillStyle = 'rgba(255,110,70,0.9)'; x.fillRect(544, 894, 312, 8); x.restore();
     [[620, 470], [780, 470], [620, 660], [780, 660]].forEach(q => P.lueur(x, q[0], q[1], 50, '255,60,40', 0.45));
     S.fiche(x);
     S.support(x, r, 'panneau', { wood: '#5b3f2a' });
-    P.vignette(x, 0.55, 560, 620, 600, 1300, '4,10,8');
+    P.vignette(x, 0.26, 900, 620, 760, 1350, '16,44,40');
   });
   // la lampe grésille à peine, le rouge sous la porte bat comme un cœur
   S.halo(440, 630, 200, { min: 0.7, T: 0.31 });

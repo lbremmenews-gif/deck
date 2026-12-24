@@ -6,7 +6,7 @@ window.SCENES.offrande = S => {
   S.layout('objets'); S.sansFiche();
   const VIT = (x, r, cx, y0, w, h) => {   // un vitrail en ogive : un œil d'or dans sa rosace, des verres bleus et rouges
     const pts = P.archePts(cx, y0 + h, w, h, true);
-    P.dans(x, r, pts, 7, () => { P.ciel(x, y0, y0 + h, [[0, '#3a62ad'], [1, '#243a78']], cx - w, cx + w);
+    P.dans(x, r, pts, 7, () => { P.ciel(x, y0, y0 + h, [[0, '#5a8ae0'], [1, '#3458b0']], cx - w, cx + w);
       for (let k = 0; k < 5; k++) { x.fillStyle = k % 2 ? '#b8402c' : '#2f8a7a'; x.fillRect(cx - w / 2 + k * w / 5, y0 + h * 0.62, w / 5, h * 0.4); }
       K.rays(x, r, cx, y0 + h * 0.36, w * 0.2, w * 0.3, w * 0.4, 12, '#f2c63a', '#d8402c', 2.5); K.blob(x, r, cx, y0 + h * 0.36, w * 0.2, w * 0.2, '#f6e7b4', 3); P.oeil(x, r, cx, y0 + h * 0.36, w * 0.15, '#d8402c', 1, { fente: 1, lw: 2.5 });
       K.line(x, r, [[cx, y0], [cx, y0 + h * 0.14]], 3, C.INK, 1); K.line(x, r, [[cx - w / 2, y0 + h * 0.62], [cx + w / 2, y0 + h * 0.62]], 4, C.INK, 1); for (let k = 1; k < 5; k++) K.line(x, r, [[cx - w / 2 + k * w / 5, y0 + h * 0.62], [cx - w / 2 + k * w / 5, y0 + h]], 3, C.INK, 1); });
@@ -14,13 +14,15 @@ window.SCENES.offrande = S => {
   const SHAFT = [[560, 400], [700, 400], [470, 1120], [110, 1120]];
   S.decor((x, r) => {
     // la chapelle : un mur violet presque noir, deux vitraux, des colonnes
-    P.mur(x, r, 0, 0, 1920, 902, { c0: '#5a4a6c', c1: '#2a2038', clair: '#a593c0', sombre: '#0a0614', bh: 88, bw: 180 });
+    P.mur(x, r, 0, 0, 1920, 902, { c0: '#8f78b0', c1: '#5c4684', clair: '#b8a0d4', sombre: '#40305f', bh: 88, bw: 180 });
     VIT(x, r, 630, 96, 170, 310); VIT(x, r, 1836, 96, 170, 310);
-    P.colonne(x, r, 26, 0, 880, 84, { c0: '#8c7c9c', c1: '#1e1628', cap: '#6a5a7a', cap2: '#3a2c48' });
-    P.colonne(x, r, 866, 0, 880, 64, { c0: '#8c7c9c', c1: '#1e1628', cap: '#6a5a7a', cap2: '#3a2c48' });
-    P.dallage(x, r, 902, 1080, 400, { c0: '#6a5c70', c1: '#3a2e44', n: 18, rows: 4, vy: 640, large: 3600, air: '10,6,24', airA: 0.5 });
+    P.colonne(x, r, 26, 0, 880, 84, { c0: '#e0cfc8', c1: '#7a6494', cap: '#e0b04a', cap2: '#a8702c' });
+    P.colonne(x, r, 866, 0, 880, 64, { c0: '#e0cfc8', c1: '#7a6494', cap: '#e0b04a', cap2: '#a8702c' });
+    P.dallage(x, r, 902, 1080, 400, { c0: '#e8dcc8', c1: '#7a5c94', n: 18, rows: 4, vy: 640, large: 3600, air: '60,40,100', airA: 0.25 });
+    // les bancs vides, à droite : personne ne regarde
+    [[1560, 790, 0.8], [1600, 900, 1], [1650, 1030, 1.25]].forEach(q => { const w = 460 * q[2], h = 130 * q[2]; P.forme(x, r, [[q[0], q[1] - h], [q[0] + w, q[1] - h], [q[0] + w, q[1] - h * 0.42], [q[0], q[1] - h * 0.42]], '#a8683c', '#6a3c34', 6); P.forme(x, r, [[q[0] - 14, q[1] - h * 0.44], [q[0] + w, q[1] - h * 0.44], [q[0] + w, q[1] - h * 0.24], [q[0] - 14, q[1] - h * 0.24]], '#c8844c', '#8a5038', 6); P.forme(x, r, [[q[0] - 22, q[1]], [q[0] - 22, q[1] - h * 1.12], [q[0] - 4, q[1] - h * 1.24], [q[0] + 20, q[1] - h * 1.12], [q[0] + 20, q[1]]], '#b87444', '#6a3c34', 6); });
     // un tapis rouge qui file vers le tronc
-    P.forme(x, r, [[236, 904], [364, 904], [470, 1090], [130, 1090]], '#a33a2c', '#6a1e22', 5); K.line(x, r, [[252, 910], [160, 1086]], 3, '#e0ac35', 1); K.line(x, r, [[348, 910], [440, 1086]], 3, '#e0ac35', 1);
+    P.forme(x, r, [[236, 904], [364, 904], [470, 1090], [130, 1090]], '#d8483a', '#9a2c34', 5); K.line(x, r, [[252, 910], [160, 1086]], 3, '#e0ac35', 1); K.line(x, r, [[348, 910], [440, 1086]], 3, '#e0ac35', 1);
     // le socle du tronc, l'écriteau, la patère
     P.ombre(x, 300, 924, 150, 20, 0.6);
     P.forme(x, r, [[220, 760], [380, 760], [396, 920], [204, 920]], '#b0a493', '#5e5560', 6, [204, 0, 396, 0]);
@@ -35,7 +37,7 @@ window.SCENES.offrande = S => {
     K.line(x, r, [[500, 880], [500, 900]], 8, C.INK, 0.3); P.forme(x, r, [[436, 858], [564, 858], [560, 882], [440, 882]], '#4a465a', '#17141f', 4);
     [[456, 800], [500, 790], [540, 806]].forEach(q => P.bougie(x, r, q[0], 860, 860 - q[1], 16, '#f3ecd8'));
     // la lumière : la nuit de la chapelle, le rayon bleu du vitrail qui tombe sur le tronc, les cierges
-    P.lumiere(x, { ombre: '#0c0620', force: 0.66, flou: 30,
+    P.lumiere(x, { ombre: '#2a1a54', force: 0.26, flou: 30,
       feux: [{ x: 500, y: 770, r: 330, k: 0.95, c: '255,180,90', a: 0.32 }, { x: 630, y: 250, r: 240, k: 1 }, { x: 1836, y: 250, r: 240, k: 1 }, { x: 300, y: 960, r: 420, sy: 0.34, k: 0.8 }, { x: 300, y: 600, r: 300, k: 0.75 }, { x: 700, y: 640, r: 280, k: 0.45 }, { x: 800, y: 250, r: 150, k: 0.7, c: '255,90,70', a: 0.25 }],
       formes: [c => P.poly(c, SHAFT, 'rgba(255,255,255,0.75)')] });
     P.rayon(x, SHAFT, '130,170,255', 0.26, 34); P.lueur(x, 630, 250, 300, '120,160,255', 0.3); P.lueur(x, 1836, 250, 300, '120,160,255', 0.3);
@@ -43,7 +45,7 @@ window.SCENES.offrande = S => {
     [['216,64,44', 250, 980], ['242,198,58', 330, 960], ['53,102,184', 400, 990]].forEach(q => P.lueur(x, q[1], q[2], 90, q[0], 0.3, 0.3));
     S.fiche(x);
     S.support(x, r, 'feuille');
-    P.vignette(x, 0.6, 520, 600, 560, 1300, '6,2,16');
+    P.vignette(x, 0.28, 900, 600, 760, 1350, '30,12,60');
   });
   // le rayon du vitrail respire, la poussière y descend
   const ray = S.piece('rayon', 40, 320, 760, 760, (x, r) => { x.filter = 'blur(30px)'; P.poly(x, SHAFT, 'rgba(150,185,255,0.22)'); x.filter = 'none'; }, { brut: 1 });
