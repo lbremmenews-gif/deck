@@ -6186,7 +6186,7 @@ Personne n'entre, personne ne gagne rien.	没人进去，也没人得到任何�
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	一间空牢房。只要你们当中有一人进去，其他人每人获得{0}件遗物和{1}张已升级的牌。
 Qui entre en prison ?	谁去坐牢？
 Il se bat depuis sa cellule, sans son jeu	他在牢房里战斗，不带自己的牌组
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	你在牢房里战斗。什么都碰不到你，你的牌组在外面等你。
+Rien ne t'atteint.\nTon jeu t'attend dehors.	什么都碰不到你。\n你的牌组在外面等你。
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	你们投了票。全桌却去了别处。有人替你们拿着地图。
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	这不是你们选的路。你们当中有一个早就知道。
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	你们的脚听了某人的话。不是你们的。找找谁一点也不惊讶。

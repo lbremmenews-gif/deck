@@ -6195,7 +6195,7 @@ Personne n'entre, personne ne gagne rien.	Nadie entra, nadie gana nada.
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Una celda libre. Si uno de vosotros entra, cada uno de los demás recibe {0} reliquias y {1} cartas mejoradas.
 Qui entre en prison ?	¿Quién entra en prisión?
 Il se bat depuis sa cellule, sans son jeu	Lucha desde su celda, sin su mazo
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Luchas desde tu celda. Nada te alcanza, y tu mazo te espera fuera.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Nada te alcanza.\nTu mazo te espera fuera.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Votasteis. La mesa se fue a otra parte. Alguien sostiene el mapa por vosotros.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Este no es el camino que habíais elegido. Uno de vosotros ya lo sabía.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Vuestros pies obedecieron a alguien. No a vosotros. Buscad a quien no se sorprende.

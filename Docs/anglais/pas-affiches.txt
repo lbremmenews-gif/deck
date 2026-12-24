@@ -488,6 +488,7 @@ Le héros en pyjama rayé frotte sa tasse contre les barreaux, l'air d'un grand 
 Deux combinés, une vitre : le héros en pyjama rayé chuchote un plan à un allié qui prend des notes.
 Cage de la prison
 Bâti
+Mot de la cellule
 . La cible
 . Il
 Détourner la table|détourner la table|table détournée

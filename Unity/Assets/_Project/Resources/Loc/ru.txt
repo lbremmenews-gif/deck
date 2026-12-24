@@ -6216,7 +6216,7 @@ Personne n'entre, personne ne gagne rien.	Никто не входит, никт
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Свободная камера. Если один из вас войдёт, каждый из остальных получит реликвий: {0}, улучшенных карт: {1}.
 Qui entre en prison ?	Кто сядет в тюрьму?
 Il se bat depuis sa cellule, sans son jeu	Он сражается из камеры, без своей колоды
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Ты сражаешься из камеры. Тебя никто не достанет, а твоя колода ждёт снаружи.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Тебя никто не достанет.\nТвоя колода ждёт снаружи.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Вы проголосовали. Стол ушёл в другую сторону. Кто-то держит карту вместо вас.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Это не тот путь, что вы выбрали. Один из вас уже знал об этом.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Ваши ноги кого-то послушались. Не вас. Ищите того, кто не удивлён.

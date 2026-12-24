@@ -526,16 +526,17 @@ namespace Deck.UI
                 if (!ink) UiKit.InkOutline(chip.gameObject, 2f);
                 Image sign = Img(chip.transform, "signe_" + s.classId, "Signe");
                 Local(sign.rectTransform, -86f, 0f, ink ? 44f : 40f, ink ? 44f : 40f);
-                if (s.prison) CellBadge(chip.transform, -86f, 0f, ink ? 50f : 46f, true);
+                if (s.prison) CellBadge(chip.transform, -86f, 0f, ink ? 44f : 40f, true);
+                float bars = s.prison ? 5f : 0f; // la grille va jusqu'au bord de son image, l'écusson non : le nom s'écarte d'autant (revue 46)
                 bool chief = g.chief == s.player;
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 21;
                 string word = s.prison ? "en prison" : s.lostArm ? "sans bras" : ""; // la couronne dit « Chef » : le mot n'est plus écrit dessous
-                Local(nm.rectTransform, chief ? -6f : 10f, word.Length > 0 ? -11f : 0f, chief ? 112f : 144f, 28f);
+                Local(nm.rectTransform, (chief ? -6f : 10f) + bars * 0.5f, word.Length > 0 ? -11f : 0f, (chief ? 112f : 144f) - bars, 28f);
                 if (word.Length > 0)
                 {
                     TextMeshProUGUI tag = Txt(chip.transform, word, 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-                    Local(tag.rectTransform, -6f, 14f, 112f, 22f);
+                    Local(tag.rectTransform, -6f + bars, 14f, 112f, 22f);
                 }
                 if (chief)
                 {

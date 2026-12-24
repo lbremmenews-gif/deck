@@ -204,12 +204,29 @@ namespace Deck.UI
             if (local) Local(g.rectTransform, cx, cy, size, size); else Place(g.rectTransform, cx, cy, size, size);
         }
 
-        /// <summary>Le bandeau du prisonnier au-dessus de sa main, au premier tour de chaque combat (null : pas de bandeau).</summary>
-        private static string CellWords(PlayerView v)
+        /// <summary>Pour les tests : le mot du prisonnier sous sa pastille, vide quand il n'est pas affiché.</summary>
+        public string DebugCellNote = "";
+
+        /// <summary>
+        /// Le mot du prisonnier, sous la pastille de sa propre carte et dans l'écriture de la règle des anges : au premier tour de chaque combat,
+        /// jusqu'à sa première carte (le compteur « ×N / dégâts » prend alors la place). Avant la revue 46, un bandeau au-dessus de la main :
+        /// une carte levée passait dessus. top : y (depuis le centre de la carte) où il commence.
+        /// </summary>
+        private void CellNote(UnitW uw, F.FlowView f, F.HeroV h, float top)
         {
-            F.CombatV c = v != null && v.hasFlow && v.flow != null ? v.flow.combat : null;
-            F.HeroV me = c?.heroes.FirstOrDefault(h => h.id == c.myHero);
-            return me != null && me.cell && c.round <= 1 ? "Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors." : null;
+            DestroyChildren(uw.root, "Mot de la cellule");
+            if (h.id != f.combat.myHero) return;
+            DebugCellNote = "";
+            if (!h.cell || f.combat.round > 1 || _v == null || _v.endedTurn || _v.discardCount > 0) return;
+            const float wide = 300f, high = 46f;
+            TextMeshProUGUI t = Txt(uw.root, "Rien ne t'atteint.\nTon jeu t'attend dehors.", 17, UiKit.Hex(0xa3301e), false, TextAlignmentOptions.Top, 1);
+            t.gameObject.name = "Mot de la cellule";
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.enableAutoSizing = true; t.fontSizeMin = 12f; t.fontSizeMax = 17f;
+            t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream;
+            t.raycastTarget = false;
+            Local(t.rectTransform, 0f, top + high * 0.5f, wide, high);
+            DebugCellNote = t.text;
         }
     }
 }

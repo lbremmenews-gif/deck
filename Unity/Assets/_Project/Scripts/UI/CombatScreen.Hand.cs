@@ -67,7 +67,7 @@ namespace Deck.UI
         private static string JailWords(int cage)
             => "Tu es enfermé. " + (cage > 0 ? "Si tes alliés blessent la Main de " + cage + ", tu pourras jouer ce tour-ci." : "Tes alliés peuvent te libérer en blessant la Main.");
 
-        /// <summary>Le bandeau au-dessus de ma main quand je suis enfermé, par la Main ou en prison (null : pas de bandeau).</summary>
+        /// <summary>Le bandeau au-dessus de ma main quand la Main de Dieu m'enferme (null : pas de bandeau).</summary>
         private void JailBanner(string s)
         {
             DestroyChildren(_hud, "Bandeau enfermé");
