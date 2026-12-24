@@ -2259,6 +2259,7 @@ La Porte est plus à l'ouest que cette case.	The Door is further west than this 
 La Porte est plus à l'est que cette case.	The Door is further east than this tile.
 La Porte est sur la même colonne que cette case.	The Door is on the same column as this tile.
 Personne ne croit en lui. Il range sa flûte, vexé.	No one believes in him. He puts away his flute, offended.
+joueur	player
 Il ne jure rien, cette fois.	They swear nothing, this time.
 Gâter	Spoil
 Lâcher un ange majeur	Release a major angel
@@ -7153,6 +7154,7 @@ lueurs, couleurs, grain du papier	glows, colors, paper grain
 LÉGERS	LIGHT
 PLEINS	FULL
 SANS	OFF
+Le Poisson souffle une bulle de {0} sur tous les anges : elle éclatera au début de son prochain tour.	The Fish blows a bubble of {0} on all the angels: it will burst at the start of its next turn.
 
 # Morceaux de phrases
 Tu as dormi : +	You slept: +
