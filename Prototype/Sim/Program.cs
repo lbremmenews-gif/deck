@@ -20,6 +20,7 @@ namespace Deck.Sim
             if (args.Length > 0 && args[0] == "ameliorations") return UpgradeAudit.Go(args.Skip(1).ToArray());
             if (args.Length > 0 && args[0] == "evenements") return EvenementsSim.Go(args.Skip(1).ToArray());
             if (args.Length > 0 && args[0] == "textes") return Textes.Go(args.Skip(1).ToArray());
+            if (args.Length > 0 && args[0] == "minijeux") return MiniJeuxSim.Go(args.Skip(1).ToArray());
             if (args.Length > 0 && args[0] == "pages") return PagesSim.Go(args.Skip(1).ToArray());
             // « comment-jouer » : les neuf petites pages de « Comment jouer » en texte simple (pour le mode d'emploi joint au jeu)
             if (args.Length > 0 && args[0] == "comment-jouer")

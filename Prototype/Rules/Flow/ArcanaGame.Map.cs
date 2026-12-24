@@ -540,6 +540,8 @@ namespace Deck.Rules.Flow
                     // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
                     else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
                     { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
+                    // un événement en mini-jeu : toute la table joue en même temps (ArcanaGame.Live.cs)
+                    else if (StartLiveMaybe()) { }
                     else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
                     else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.",

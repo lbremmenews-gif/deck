@@ -125,7 +125,7 @@ namespace Deck.Authority
             FlowOptions opt = GrandMapMode ? FlowOptions.GrandMap() : full ? FlowOptions.Full() : FlowOptions.Short();
             opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
             if (GrandMapMode && OldChiefRules && opt.Map != null) { opt.Map.ChiefDecides = true; opt.Map.Contest = true; }
-            if (OldFloors && opt.Map != null) { opt.Map.FloorCombatPercent = 75; opt.Map.FloorEventPercent = 15; }
+            if (OldFloors && opt.Map != null) { opt.Map.FloorCombatPercent = 75; opt.Map.FloorEventPercent = 15; opt.Live = false; }   // ni mini-jeux : leurs graines sont fixées
             // Les trois yeux de Melchisédech (refonte du possédé, 13 décembre) remplacent le Conseil, la Dîme, les objectifs et les Voix sur la
             // grande carte. EyesMode faux : l'ancien possédé (le test au clic le garde pour ses lots écrits avant, sauf le lot YX des yeux).
             if (!EyesMode) opt.Eyes = false;
@@ -135,7 +135,7 @@ namespace Deck.Authority
             opt.Pages = PagesOverride >= 0 ? PagesOverride : Pages;   // les Pages du Livre ouvertes pour cette partie
             Deck.Rules.Arcana.ArcanaCatalog catalog = Deck.Rules.Arcana.ArcanaContent.Build();
             if (SoftBlows) catalog.Balance.FoeDamagePercent = 100;
-            _game = new ArcanaGame(catalog, seed, opt) { ForcedPossessed = forcedPossessed };
+            _game = new ArcanaGame(catalog, seed, opt) { ForcedPossessed = forcedPossessed, LiveHeld = true };
             Journal = new GameJournal
             {
                 seed = seed, full = full, forcedPossessed = forcedPossessed, classes = new List<string>(classIds),
@@ -268,6 +268,7 @@ namespace Deck.Authority
                         case 'B': a.BotStep(int.Parse(step.Substring(2))); break;
                         case 'T': a.BallTimeout(); break;
                         case 'A': a.AutoBoss(); break;
+                        case 'L': a.LiveFinish(step.Substring(2)); break;
                     }
                 }
             }
@@ -313,6 +314,7 @@ namespace Deck.Authority
         public AuthorityUpdate BotStep(int seat)
         {
             if (_game.Phase == FlowPhase.Over) return null;
+            if (_game.LiveNow != null) return null;   // un mini-jeu en cours : les robots y jouent avec LiveTick
             if (!_replaying) Journal?.AddBot(seat);
             // en combat et aux souvenirs : le joueur automatique du fil combat (plus fort) ; ailleurs : FlowBot
             if (_game.BotStep(seat, _botRng)) return Split(true, null, seat);
@@ -336,6 +338,45 @@ namespace Deck.Authority
         /// <summary>Le Chef a laissé passer son temps (boule pas touchée, ou nombre de pas pas donné) : la table élit un autre Chef, sans lui
         /// (demande de Loïc du 13 décembre au soir). Null s'il n'y avait rien à faire.</summary>
         public AuthorityUpdate BallTimeout() { if (!_replaying) Journal?.AddBall(); return _game.BallTimeout() ? Split(true, null, -1) : null; }
+
+        // ---------------------------------------------------------------- les événements en mini-jeux (Rules/Flow/LiveGame.cs)
+
+        /// <summary>
+        /// Vrai : celui qui tient la table appelle LiveTick à chaque image, et le mini-jeu se joue pour de bon. Faux (essais, captures, relecture
+        /// en accéléré) : des robots le jouent d'un coup dès que tout le monde est prêt. Dans les deux cas le journal ne garde que le résultat.
+        /// </summary>
+        public bool LiveRealTime;
+        /// <summary>Le temps entre deux images de la scène envoyées aux joueurs (quinze par seconde).</summary>
+        public const float LiveEvery = 1f / 15f;
+        private float _liveSend;
+
+        /// <summary>Fait avancer le mini-jeu en cours. bots : les sièges sans joueur. send : il est temps d'envoyer sa scène à chacun (LiveViewFor).
+        /// Rend une mise à jour quand il est fini, sinon null.</summary>
+        public AuthorityUpdate LiveTick(float dt, ICollection<int> bots, out bool send)
+        {
+            send = false;
+            LiveGame g = _game.LiveNow;
+            if (g == null) return null;
+            bool was = g.Over;
+            g.Step(Math.Min(Math.Max(0f, dt), 0.25f), bots);
+            _liveSend -= dt;
+            if (_liveSend <= 0f || g.Over != was) { _liveSend = LiveEvery; send = true; }
+            if (!g.Closed) return null;
+            LiveFinish(g.Result.Encode());
+            return Split(true, null, -1);
+        }
+
+        /// <summary>La scène du mini-jeu telle que ce joueur a le droit de la voir (null : aucun mini-jeu).</summary>
+        public LiveV LiveViewFor(int player) => _game.LiveNow?.ViewFor(player);
+        /// <summary>La main d'un joueur dans le mini-jeu : elle n'entre jamais dans la sauvegarde.</summary>
+        public void LiveHand(int player, LiveInput i) { _game.LiveNow?.Input(player, i); }
+
+        private void LiveFinish(string code)
+        {
+            if (_game.LiveNow == null) return;
+            if (!_replaying) Journal?.AddLive(code);
+            _game.LiveEnd(code);
+        }
 
         /// <summary>Melchisédech joue seul son annonce (son joueur est absent ou trop lent).</summary>
         public AuthorityUpdate AutoBoss()
@@ -434,6 +475,7 @@ namespace Deck.Authority
 
         private AuthorityUpdate Split(bool ok, string error, int fromPlayer)
         {
+            if (!_replaying && !LiveRealTime && _game.LiveNow != null) LiveFinish(_game.LiveNow.PlayOut().Encode());
             var update = new AuthorityUpdate { Ok = ok, Error = error, FromPlayer = fromPlayer };
             List<FlowEvent> events = _game.Drain();
             if (_game.EventsShown.Count != _shownCount) { _shownCount = _game.EventsShown.Count; EventsShownChanged?.Invoke(_game.EventsShown); }
@@ -494,6 +536,7 @@ namespace Deck.Authority
                 case FlowPhase.Tribunal: return "Le tribunal";
                 case FlowPhase.Bag: return "Le Bagage";
                 case FlowPhase.Fair: return "La Fête foraine du Diable";
+                case FlowPhase.Live: return f.live.title;
                 case FlowPhase.GrandMap: return "La carte";
                 case FlowPhase.Election: return "L'élection du Chef";
                 case FlowPhase.Lantern: return "La boule de voyance";

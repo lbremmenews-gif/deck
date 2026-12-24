@@ -276,6 +276,60 @@ namespace Deck.Net
             ApplyView(NetCodec.Unpack<PlayerView>(view), NetCodec.Unpack<EventBatch>(events).lines);
         }
 
+        // ---- les événements en mini-jeux (Rules/Flow/LiveGame.cs) : la scène va de l'hôte à chacun quinze fois par seconde, la main va à l'hôte.
+        //      Ni l'une ni l'autre n'entre dans la partie : seul le résultat compte, et c'est l'hôte qui le calcule.
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void LiveViewRpc(byte[] scene, RpcParams rpc)
+        {
+            if (!FromHost(rpc)) return;
+            Deck.UI.LiveLink.Send = SendLiveHand;
+            Deck.UI.LiveLink.Show(NetCodec.Unpack<Deck.Rules.Flow.LiveV>(scene), Time.unscaledTime);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void LiveHandRpc(float x, float y, bool held, int act, RpcParams rpc = default) =>
+            HandleLiveHand(rpc.Receive.SenderClientId, new Deck.Rules.Flow.LiveInput(x, y, held, act));
+
+        private void SendLiveHand(Deck.Rules.Flow.LiveInput i)
+        {
+            if (IsServer) HandleLiveHand(NetworkManager.LocalClientId, i);
+            else if (IsSpawned) LiveHandRpc(i.x, i.y, i.held, i.act);
+        }
+
+        private void HandleLiveHand(ulong client, Deck.Rules.Flow.LiveInput i)
+        {
+            if (_auth == null || !_clientToPlayer.TryGetValue(client, out int player)) return;
+            if (float.IsNaN(i.x) || float.IsNaN(i.y)) return;
+            // un siège que l'hôte a confié à un robot : son joueur le reprend dès qu'il clique, pas en bougeant sa souris
+            if (_autoPlayers.Contains(player)) { if (!i.held && i.act < 0) return; _autoPlayers.Remove(player); }
+            _auth.LiveHand(player, i);
+        }
+
+        /// <summary>Vrai (le jeu) : les mini-jeux se jouent en temps réel. Faux (essais automatiques en ligne) : des robots les jouent d'un coup.</summary>
+        public static bool LiveRealTime = true;
+
+        /// <summary>L'hôte fait tourner le mini-jeu en cours et envoie sa scène à chacun. Rend vrai tant qu'il y en a un.</summary>
+        private bool LiveUpdate()
+        {
+            if (!IsServer || _auth == null) return false;
+            _auth.LiveRealTime = LiveRealTime;
+            if (!LiveRealTime || _auth.Game.LiveNow == null) return false;
+            Deck.UI.LiveLink.Send = SendLiveHand;
+            AuthorityUpdate done = _auth.LiveTick(Time.unscaledDeltaTime, _botPlayers.Union(_autoPlayers).Union(_awaitPlayers).ToList(), out bool send);
+            if (send)
+                foreach (int p in _auth.Players)
+                {
+                    if (_botPlayers.Contains(p) || !_playerToClient.TryGetValue(p, out ulong client)) continue;
+                    Deck.Rules.Flow.LiveV scene = _auth.LiveViewFor(p);
+                    if (scene == null) continue;
+                    if (client == NetworkManager.LocalClientId) Deck.UI.LiveLink.Show(scene, Time.unscaledTime);
+                    else if (NetworkManager.ConnectedClientsIds.Contains(client)) LiveViewRpc(NetCodec.Pack(scene), RpcTarget.Single(client, RpcTargetUse.Temp));
+                }
+            if (done != null) { Distribute(done); RunBots(); }
+            return true;
+        }
+
         [Rpc(SendTo.SpecifiedInParams)]
         private void NoticeRpc(string text, RpcParams rpc)
         {
@@ -642,6 +696,7 @@ namespace Deck.Net
         private void Update()
         {
             HostAutosave();
+            if (LiveUpdate()) return;   // un événement en mini-jeu tourne : rien d'autre n'avance
             // la boule de voyance : 15 s sans clic du Chef, ou 30 s sans nombre de pas, et la table élit un autre Chef
             if (IsServer && _auth != null && _ballClock.Due(_auth.BallWaitKey, Time.unscaledTime, _auth.BallWaitSeconds))
             {
