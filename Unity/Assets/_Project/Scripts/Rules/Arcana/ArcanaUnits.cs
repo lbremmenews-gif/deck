@@ -129,6 +129,8 @@ namespace Deck.Rules.Arcana
         public bool Shadow;
         /// Cartes jouées en Ombre depuis qu'il y est entré : payées en Armure pour toute la table au retour en Lumière.
         public int ShadowPlays;
+        /// L'ange que l'Ombre a désigné, tiré au hasard : les coups du Hibou en Ombre tombent sur lui. -1 : aucun.
+        public int ShadowFoe = -1;
         public bool FormSwitched;
         /// Le héros qui, ce tour, encaisse à sa place les attaques des anges (Provocation). -1 : personne.
         public int GuardedBy = -1;

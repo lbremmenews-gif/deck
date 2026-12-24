@@ -345,7 +345,8 @@ Demande de Loïc du 18 décembre : « ça serait bien que chaque héros en mode 
 ## Piles consultables et texte « en Ombre » (8 décembre)
 
 - `combat.drawPile` (ma pioche, rangée par nom : l'ordre reste caché), `combat.discardPile`, `combat.exhaustPile` : des listes de cartes comme `deck`. À l'écran : un clic sur le paquet de pioche, la défausse ou le petit tas des cartes parties ouvre la même grille que le deck (touche D), avec le titre et le nombre de cartes.
-- `hand[i].shadowText` : pour le Hibou en Ombre, ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »). À écrire en violet sous le texte normal, cadre de la carte liseré de violet.
+- Depuis le 24 décembre : `hand[i].fallsOn` (l'ange sur qui la carte tombera, tiré d'avance) et `foes[i].shadowBy` (le Hibou dont l'Ombre le désigne). Écran : `CombatScreen.OwlShadow.cs` (sceau `Ui/designe_sceau`, bord d'encre, lueur au survol). Illustrations d'Ombre : `S.<id>_ombre` dans `cardart.js`, exportées en `CardArt/<id>_ombre.png` (`node artsheet.js contact.png dossier 1.5 <ids>`) ; l'essai `HibouOmbreTests` refuse une carte changée par l'Ombre qui n'a pas la sienne. Sceau et pastille : `etats.js`.
+- `hand[i].shadowText` : pour le Hibou en Ombre, ce que la carte fait vraiment (« En Ombre : 15 dégâts à l'ange désigné. »). À écrire en violet sous le texte normal, cadre de la carte liseré de violet.
 
 ## La fin des anges (8 décembre)
 

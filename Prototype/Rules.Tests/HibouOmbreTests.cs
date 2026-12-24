@@ -188,5 +188,33 @@ namespace Deck.Rules.Tests
             Assert.True(wrong.Count == 0, wrong.Count + " sur " + seen + "\n" + string.Join("\n", wrong.Distinct().Take(30)));
             Assert.True(seen > 400, seen + " coups");
         }
+
+        [Fact]
+        public void Chaque_carte_que_l_Ombre_change_a_son_image_d_Ombre()
+        {
+            string root = AppContext.BaseDirectory;
+            while (root != null && !System.IO.Directory.Exists(System.IO.Path.Combine(root, "Unity"))) root = System.IO.Path.GetDirectoryName(root);
+            Assert.NotNull(root);
+            var missing = new List<string>();
+            foreach (ArcanaCard d in Cat.Cards.Values)
+            {
+                if (d.ClassId != ArcanaContent.Hibou && d.Rarity != Rarity.Atout) continue;
+                ArcanaCombat k = Fight(3);
+                k.Play(0, At(k, Give(k, "eclipse")), k.Foes[0].Id);
+                if (See(k, Give(k, d.Id)).ShadowFull == null) continue;
+                if (!System.IO.File.Exists(System.IO.Path.Combine(root, "Unity", "Assets", "_Project", "Resources", "CardArt", d.Id + "_ombre.png"))) missing.Add(d.Id);
+            }
+            Assert.True(missing.Count == 0, "sans image d'Ombre : " + string.Join(", ", missing));
+        }
+
+        [Fact]
+        public void L_ange_designe_a_sa_bulle_et_sa_pastille()
+        {
+            Assert.Contains(Deck.Rules.Flow.FlowGlossary.For("10 dégâts à l'ange désigné."), w => w.name == "Ange désigné");
+            ArcanaCombat k = Fight(3);
+            k.Play(0, At(k, Give(k, "eclipse")), k.Foes[0].Id);
+            FoeView f = k.ViewFor(1).Foes.Single(x => x.ShadowBy == 0);
+            Assert.Equal("designe", f.Statuses[0].Id);
+        }
     }
 }
