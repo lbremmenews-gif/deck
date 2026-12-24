@@ -45,12 +45,12 @@ namespace Deck.Rules.Flow
         public const int Push = 1, Ring = 2, NotLeft = 3, NotRight = 4;
         public const int Cart = 0, Tray = 1, Cat = 2;
         public const int Roll = 0, Bend = 1, Table = 2, Wall = 3, Stuck = 4;
-        /// La longueur de chaque couloir (la largeur fait 2), et ce qu'on y trouve. Le dernier mène dehors.
-        public static float[] Long = { 17f, 18f, 19f, 20f, 21f, 24f };
+        /// La longueur de chaque couloir (la largeur fait 2), et ce qu'on y trouve. Le dernier mène dehors. Toujours un multiple de 4, plus 1 : le papier peint des murs se répète tous les 4, et tombe juste dans les coins.
+        public static float[] Long = { 17f, 17f, 21f, 21f, 21f, 25f };
         public static int[][] Stuff = { new[] { Cart }, new[] { Tray, Cart }, new[] { Cat, Cart }, new[] { Cart, Tray, Cart }, new[] { Cat, Cart, Tray }, new[] { Cart, Cat, Tray, Cart } };
         public static int Half = 3;
         /// Seconds : la soupe est arrivée à la sortie bien avant. Back : son retard au départ ; Late : quand elle arrive à la sortie ; Far : jamais plus loin derrière.
-        public static float Seconds = 62f, Back = 13f, Late = 55f, Far = 17f;
+        public static float Seconds = 62f, Back = 13f, Late = 56f, Far = 17f;
         public static float Top = 3.5f, Kick = 0.5f, Alone = 3.1f, Aside = 1.25f, BendTime = 0.9f, TableTime = 3.2f, WallTime = 1.4f, StuckTime = 0.9f, Reach = 7.5f, Seen = 14f;
         /// Où commence et où finit un couloir ; à quel point il faut être sur le côté pour prendre le virage ; jusqu'où va la roue ; la moitié du tricycle.
         public const float StartS = 1.6f, EndS = 1.3f, Side = 0.28f, Edge = 0.84f, Wide = 0.16f;
