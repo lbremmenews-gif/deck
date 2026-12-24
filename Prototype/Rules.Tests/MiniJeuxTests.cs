@@ -80,12 +80,14 @@ namespace Deck.Rules.Tests
                     NoticeV up = g.ViewFor(0).upgrades.Single(x => x.title == note.title);
                     Assert.Equal(new[] { 0, 0, 1, 1, 2, 2, 3, 3 }, up.changes.Select(c => c.player)); Assert.All(up.changes, c => Assert.NotEqual("", c.card.upGain));
                 }
+                if (level == 2 && id == "radio") { Assert.Equal(cards - 8, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); }
+                if (level == 2 && id == "pape") Assert.All(g.Run.Party, l => Assert.Equal(160, l.Gold));   // « 5 » : aucun siège n'a le scoop
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -330,21 +332,135 @@ namespace Deck.Rules.Tests
             Assert.Equal(2, g.ViewFor(0).zone.state[0]); Assert.Equal(0, g.ViewFor(0).zone.state[3]);
         }
 
+        // ------------------------------------------------------------------ la Radio des Nombres
+
+        private static LiveInput Tuned(LiveRadio g, int p) => new LiveInput(LiveRadio.DialX0 + g.Station(p) * (LiveRadio.DialX1 - LiveRadio.DialX0), 500, true);
+        private static LiveInput Key(int digit) => new LiveInput(1555, 480, false, digit - 1);
+
         [Fact]
-        public void Les_jeux_du_lot_2_se_gagnent_sans_possede_et_se_disputent_avec()
+        public void Radio_chacun_capte_ses_deux_chiffres_et_le_possede_connait_le_code()
         {
-            foreach (string id in new[] { "cassette", "mandela", "zone51" })
-                foreach (int seats in new[] { 3, 4 })
+            var g = (LiveRadio)LiveGame.Make("radio", 4, 2, 9);
+            Assert.Equal(8, g.CodeLength);
+            Assert.Equal(Enumerable.Range(0, 8), Enumerable.Range(0, 4).SelectMany(p => g.Mine(p)).OrderBy(i => i));   // le code entier, partagé sans rien en double
+            Assert.All(Enumerable.Range(0, 4), p => { Assert.True(g.Mine(p)[0] < 4); Assert.True(g.Mine(p)[1] >= 4); Assert.Empty(g.ViewFor(p).radio.digits); });
+            Run(g, LiveGame.Countdown + 14f, p => Tuned(g, p));
+            for (int p = 0; p < 4; p++)
+            {
+                RadioV v = g.ViewFor(p).radio;
+                Assert.True(v.done); Assert.Equal(g.Mine(p), v.pos); Assert.Equal(g.Mine(p).Select(g.CodeAt), v.digits);
+                Assert.Equal(p == 2 ? 8 : 0, v.code.Length);
+            }
+        }
+
+        [Fact]
+        public void Radio_une_touche_demande_deux_joueurs_et_trois_alarmes_arretent_tout()
+        {
+            var g = (LiveRadio)LiveGame.Make("radio", 4, -1, 3);
+            Run(g, LiveGame.Countdown + 0.2f);
+            int good = g.CodeAt(0);
+            g.Input(0, Key(good)); g.Input(0, Key(good));
+            Assert.Equal("", g.Typed);                                                      // deux fois le même doigt : rien
+            Assert.Equal('2', g.ViewFor(0).radio.keys[good - 1]); Assert.Equal('1', g.ViewFor(3).radio.keys[good - 1]);   // on voit un doigt, pas à qui il est
+            g.Input(1, Key(good)); Assert.Equal(good.ToString(), g.Typed);
+            Run(g, 0.5f);
+            for (int k = 1; k <= LiveRadio.MaxStrikes; k++)
+            {
+                int wrong = 1 + g.CodeAt(1) % 9;
+                g.Input(2, Key(wrong)); g.Input(3, Key(wrong));
+                Assert.Equal(k, g.ViewFor(0).radio.strikes);
+                g.Input(0, Key(g.CodeAt(1))); g.Input(1, Key(g.CodeAt(1))); Assert.Single(g.Typed);   // le clavier est bloqué
+                if (k < LiveRadio.MaxStrikes) Run(g, LiveRadio.JamTime + 0.1f);
+            }
+            Assert.True(g.Over); Assert.Equal(0, g.Result.Level);
+        }
+
+        [Fact]
+        public void Radio_appuyer_sur_une_touche_ne_derange_pas_l_aiguille()
+        {
+            var g = (LiveRadio)LiveGame.Make("radio", 4, -1, 5);
+            Run(g, LiveGame.Countdown + 0.2f);
+            float before = g.ViewFor(0).radio.needle;
+            g.Input(0, new LiveInput(1555, 480, true, 4)); Run(g, 0.5f);
+            Assert.Equal(before, g.ViewFor(0).radio.needle);
+            Assert.Equal('2', g.ViewFor(0).radio.keys[4]);
+        }
+
+        [Fact]
+        public void Radio_un_doigt_seul_se_retire_et_le_code_entier_ouvre_la_porte()
+        {
+            var g = (LiveRadio)LiveGame.Make("radio", 3, -1, 6);
+            Run(g, LiveGame.Countdown + 0.2f);
+            g.Input(0, Key(g.CodeAt(0))); Run(g, LiveRadio.FingerTime + 0.2f); g.Input(1, Key(g.CodeAt(0)));
+            Assert.Equal("", g.Typed);                                                      // le premier doigt était parti
+            for (int i = 0; i < g.CodeLength; i++) { Run(g, 0.5f); g.Input(0, Key(g.CodeAt(i))); g.Input(1, Key(g.CodeAt(i))); g.Input(2, Key(g.CodeAt(i))); }
+            Assert.True(g.Over); Assert.Equal((2, 6, 0), (g.Result.Level, g.Result.N, g.Result.M));
+        }
+
+        // ------------------------------------------------------------------ le Direct du Pape Reptilien
+
+        private static LiveInput Click => new LiveInput(960, 900, false, LivePape.Press);
+
+        [Fact]
+        public void Pape_une_seule_camera_voit_l_ecaille_et_presque_toute_la_table_doit_cliquer()
+        {
+            var g = (LivePape)LiveGame.Make("pape", 4, -1, 5);
+            Assert.Equal(3, g.Need); Assert.Equal(4, Enumerable.Range(0, 4).Select(p => g.ViewFor(p).pape.cam).Distinct().Count());
+            for (int k = 0; k < LivePape.Shots; k++)
+            {
+                while (g.SlipSeat < 0) { g.Step(1f / 30f); Assert.False(g.Over); }
+                Assert.Equal(new[] { g.SlipSeat }, Enumerable.Range(0, 4).Where(p => g.ViewFor(p).pape.what == 1));
+                g.Input(0, Click); g.Input(1, Click); g.Step(1f / 30f); Assert.Equal(k, g.Proofs);   // deux sur quatre : pas encore
+                g.Input(3, Click); g.Step(1f / 30f); Assert.Equal(k + 1, g.Proofs);
+                Assert.Equal((k + 1, 1, 0), (g.ViewFor(2).pape.stamp, g.ViewFor(2).pape.stampKind, g.ViewFor(2).pape.stampSeat));
+            }
+            while (!g.Over) g.Step(1f / 30f);
+            Assert.Equal((2, 6, 1), (g.Result.Level, g.Result.N, g.Result.M));   // aucun scandale, et le scoop au siège 0
+        }
+
+        [Fact]
+        public void Pape_deux_clics_pour_rien_font_scandale_un_seul_non_et_le_troisieme_coupe_l_antenne()
+        {
+            var g = (LivePape)LiveGame.Make("pape", 4, -1, 5);
+            Run(g, LiveGame.Countdown + 0.1f);
+            g.Input(0, Click); Run(g, 1f); Assert.Equal(0, g.Scandals);
+            int n = 0;
+            for (int k = 0; k < 3000 && !g.Over; k++)
+            {
+                if (g.SlipSeat < 0) { g.Input(1, Click); g.Input(2, Click); }
+                g.Step(1f / 30f); Assert.InRange(g.Scandals, n, n + 1); n = g.Scandals;
+            }
+            Assert.Equal(LivePape.MaxScandals, g.Scandals); Assert.True(g.T < g.Length); Assert.Equal(0, g.Result.Level);
+        }
+
+        [Fact]
+        public void Pape_le_scoop_paie_le_plus_rapide()
+        {
+            ArcanaGame g = Open("pape", true); Ready(g);
+            g.LiveEnd("1,3,12");                                                             // un scandale, et le deuxième siège a cliqué le premier
+            Assert.Equal(new[] { 130, 155, 130, 130 }, g.Run.Party.Select(l => l.Gold));
+            Assert.Contains(g.ViewFor(0).notice.tiles, t => t.kind == "heros" && t.player == 1);
+        }
+
+        [Theory]
+        [InlineData("cassette")]
+        [InlineData("mandela")]
+        [InlineData("zone51")]
+        [InlineData("radio")]
+        [InlineData("pape")]
+        public void Ils_se_gagnent_sans_possede_et_se_disputent_avec(string id)
+        {
+            foreach (int seats in new[] { 3, 4 })
+            {
+                int clean = 0, dirty = 0, half = 0;
+                for (int i = 0; i < 80; i++)
                 {
-                    int clean = 0, dirty = 0, half = 0;
-                    for (int i = 0; i < 80; i++)
-                    {
-                        if (LiveGame.Make(id, seats, -1, (ulong)i + 1).PlayOut().Level == 2) clean++;
-                        int l = LiveGame.Make(id, seats, i % seats, (ulong)i + 1).PlayOut().Level; if (l == 2) dirty++; if (l > 0) half++;
-                    }
-                    Assert.True(clean >= 60, id + " à " + seats + " sans possédé : " + clean + " sur 80");
-                    Assert.InRange(dirty, 10, 66); Assert.True(half >= 40, id + " à " + seats + " avec possédé : " + half + " sur 80");
+                    if (LiveGame.Make(id, seats, -1, (ulong)i + 1).PlayOut().Level == 2) clean++;
+                    int l = LiveGame.Make(id, seats, i % seats, (ulong)i + 1).PlayOut().Level; if (l == 2) dirty++; if (l > 0) half++;
                 }
+                Assert.True(clean >= 60, id + " à " + seats + " sans possédé : " + clean + " sur 80");
+                Assert.InRange(dirty, 10, 66); Assert.True(half >= 40, id + " à " + seats + " avec possédé : " + half + " sur 80");
+            }
         }
     }
 }

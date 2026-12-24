@@ -6485,6 +6485,108 @@ IMAGE {0} SUR {1}	第{0}幅，共{1}幅
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0}个人进去了：他们拦不住你们所有人。
 {0} cartes améliorées	升级{0}张牌
 Elle voulait juste parler à quelqu'un.	它只是想找人说说话。
+La Radio des Nombres	数字电台
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	一个孩子的声音在念密码。每人只听得到两个数字。大声说出来，再按顺序输入密码。一个键要两个人一起按才算数。
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	在你的刻度盘上按住左键，寻找那个声音。点击一个键就是按住它。右键点一个键：喊出这个数字。
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	你知道整个密码。抢先按一个错误的数字：没人看得出是谁的手指。
+Le Direct du Pape Reptilien	蜥蜴教皇直播
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	教皇正在直播讲话，他的皮在往下滑。每人盯一个摄像头。你的画面里露出鳞片就喊，大家几乎同时点击：这就是证据。白点一场就是丑闻。
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	左键：切上直播。右键：大喊“就是现在！”
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	点击：切上直播。右键：大喊“就是现在！”
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	什么都没发生的时候就喊。等你的画面里什么都露出来了，别出声。
+{0} cartes de départ oubliées chacun.	每人遗忘{0}张初始牌。
+{0} pièces chacun, et {1} de plus pour le scoop.	每人{0}枚金币，抢到独家再加{1}枚。
+{0} chiffres sur {1}	{0}个数字（共{1}个）
+{0} chiffre sur {1}	{0}个数字（共{1}个）
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	门开了，你们醒了过来。每人都忘掉了{0}张初始牌。
+Elle s'est ouverte	它开了
+Derrière, il y avait la même pièce, et la même radio.	门后是同一个房间，同一台收音机。
+Elle est oubliée.	这张牌被遗忘了。
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	声音没念完就停了。每人在收音机的抽屉里找到{0}枚金币。
+La voix s'est tue avant la fin.	声音没念完就停了。
+Elles étaient dans le tiroir de la radio.	它们就在收音机的抽屉里。
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	现在，那个声音在念你们的名字。每人失去{0}点生命。
+La voix récite vos noms, maintenant.	现在，那个声音在念你们的名字。
+Vous aviez déjà entendu cette voix.	你们以前听过这个声音。
+Aucune preuve	没有证据
+{0} preuves	{0}份证据
+{0} preuve	{0}份证据
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	三次丑闻：人群发怒了。每人失去{0}点生命。
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	全世界什么都没看见，人群发怒了。每人失去{0}点生命。
+À l'antenne	直播中
+Le monde entier a regardé un vieux monsieur lire.	全世界看了一位老先生念稿子。
+La foule lance ses chaises pliantes.	人群扔来了折叠椅。
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	全世界都看见了鳞片。每人获得{0}枚金币。
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	画面很糊，但卖得出去。每人获得{0}枚金币。
+Le Vatican parle d'un problème d'éclairage.	梵蒂冈说，那是灯光问题。
+Les experts y voient une serviette mouillée.	专家们说，那是一条湿毛巾。
+Toutes les télés ont payé.	所有电视台都付了钱。
+{0} a le scoop : {1} pièces de plus.	{0}抢到了独家：多得{1}枚金币。
+Le scoop	独家新闻
+{0} cliquait avant tout le monde.	{0}总是比谁都先点。
+MAINTENANT !	就是现在！
+LA PORTE S'OUVRE	门开了
+TROIS ALARMES	三次警报
+LA VOIX SE TAIT	声音停了
+Derrière, il y a la même pièce, et la même radio.	门后是同一个房间，同一台收音机。
+Le clavier ne répond plus.	键盘不再有反应。
+Le code est resté incomplet.	密码没有输完。
+ANTENNE COUPÉE	直播中断
+LE MONDE A VU	全世界都看见了
+L'IMAGE ÉTAIT FLOUE	画面太糊了
+IL A FINI SON DISCOURS	他讲完了
+La moitié du monde y croit déjà.	半个世界已经信了。
+Trois scandales, et la foule se lève.	三次丑闻，人群站了起来。
+Personne n'a rien remarqué.	谁也没有发现什么。
+KCHHH…	沙沙……
+Clic droit sur une touche : crier ce chiffre.	右键点一个键：喊出这个数字。
+ALARME !	警报！
+Dis tes deux chiffres aux autres, avec leur place.	把你的两个数字和它们的位置告诉大家。
+Ne bouge plus : la voix parle.	别动：声音在说话。
+Tu chauffes : l'œil vert se ferme.	越来越近了：绿眼睛正在合上。
+Garde le clic sur le cadran, et cherche la voix.	在刻度盘上按住左键，寻找声音。
+Le clavier est bloqué.	键盘锁住了。
+Il manque le 1er chiffre.	还差第1个数字。
+Il manque le {0}e chiffre.	还差第{0}个数字。
+« Mes frères, mes sœurs, gardons notre sang-froid. »	“兄弟姐妹们，让我们保持冷血……我是说，冷静。”
+« On dit des choses sur moi. Cela glisse sur ma peau. »	“有人说我的闲话。那些话都从我皮上滑过去了。”
+« Aimez-vous les uns les autres. Surtout les mouches. »	“要彼此相爱。尤其要爱苍蝇。”
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	“这里有点凉。谁有加热灯？”
+« Je n'ai pas changé. J'ai seulement mué. »	“我没有变。我只是蜕了层皮。”
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	“别在鸡蛋里挑骨头。鸡蛋我吃了。”
+« Le Malin a la langue fourchue. La mienne est au repos. »	“恶魔的舌头是分叉的。我的正在休息。”
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	“温吞的人有福了，因为他们有热水袋。”
+« Je ne rampe devant personne. Enfin, pas en public. »	“我不向任何人爬行。至少不当着人面。”
+« Allez en paix, et laissez la lumière allumée. »	“平安地去吧，灯别关。”
+Personne d'autre ne voit cette image.	别人都看不到这个画面。
+PREUVE !	证据！
+SCANDALE !	丑闻！
+Le monde entier a vu.	全世界都看见了。
+Le monde entier a vu un vieux monsieur lire.	全世界看见一位老先生在念稿子。
+Il faut {0} clics presque ensemble.	需要{0}次几乎同时的点击。
+CAMÉRA 1 : L'ŒIL	摄像头1：眼睛
+CAMÉRA 2 : LA MAIN	摄像头2：手
+CAMÉRA 3 : LA BOUCHE	摄像头3：嘴
+CAMÉRA 4 : LA MITRE	摄像头4：法冠
+UN !	一！
+DEUX !	二！
+TROIS !	三！
+QUATRE !	四！
+CINQ	五
+CINQ !	五！
+SIX	六
+SIX !	六！
+SEPT	七
+SEPT !	七！
+HUIT	八
+HUIT !	八！
+NEUF	九
+NEUF !	九！
+{0} oublie « {1} » et « {2} ».	{0}忘掉了“{1}”和“{2}”。
+{0} oublie « {1} ».	{0}忘掉了“{1}”。
+Elle est oubliée, avec « {0} ».	它和“{0}”一起被遗忘了。
+Elle est oubliée deux fois.	这张牌被遗忘了两次。
+{0} oublie deux fois « {1} ».	{0}忘掉了两张“{1}”。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

@@ -538,3 +538,9 @@ La bande saute
 Le noir
 Réponse
 Écran sombre
+Bord du bouton
+Écoute
+Bloqué
+Mon écran
+Fond du nom
+Fond du sous-titre

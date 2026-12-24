@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Les bruits des événements en mini-jeux (demande de Loïc du 24 déc.) : la planche qui grave une lettre, la bougie soufflée, la pierre qui racle,
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
-le cactus en carton. Mêmes outils que bruitages_foire.py (numpy seul).
+le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule.
+Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
-import os, sys
+import os, shutil, subprocess, sys, tempfile, wave
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bruitages_foire import SR, t, env, decay, ton, bruit, filtre, glisse, pose, echo, cloche, orgue, ecrire, meta
@@ -69,6 +70,52 @@ S['mini_alerte'] = pose(0.6, [(0.0, env(glisse(520, 780, 0.09, (1, 0.6, 0.4))), 
 # le cactus en carton se plante ; un pas dans le sable
 S['mini_cactus'] = pose(0.4, [(0.0, env(filtre(bruit(0.09, 240), 250, 1900) * decay(0.09, 0.03)), 1.0), (0.03, env(glisse(240, 130, 0.12, (1, 0.5)) * decay(0.12, 0.04)), 0.7), (0.1, env(ton(180, 0.25, 0.07, (1, 0.6, 0.2)) * (1 + 0.6 * np.sin(2 * np.pi * 17 * t(0.25)))), 0.35)])
 S['mini_pas'] = pose(0.16, [(0.0, env(filtre(bruit(0.12, 241), 500, 3800) * decay(0.12, 0.03), 0.004, 0.03), 0.8), (0.0, env(glisse(120, 70, 0.08) * decay(0.08, 0.02)), 0.6)])
+
+# ---- lot 3 : la Radio des Nombres, le Direct du Pape Reptilien
+# la boîte à musique de l'indicatif : huit notes à elle, la dernière fausse
+S['mini_boite'] = pose(3.4, [(k * 0.31 + (0.12 if k == 7 else 0), cloche(f, 1.1, 0.34) + 0.25 * env(filtre(bruit(1.1, 301 + k), 3000, 9000) * decay(1.1, 0.01)), 0.5) for k, f in enumerate((1175, 1397, 1760, 1568, 1397, 1047, 1175, 1109))])
+# entre les stations : le souffle, des craquements, un sifflet qui glisse
+S['mini_souffle_radio'] = pose(1.15, [(0.0, env(filtre(bruit(1.15, 310), 500, 5200) * (0.75 + 0.25 * np.sin(2 * np.pi * 3.3 * t(1.15))), 0.12, 0.25), 0.55), (0.0, env(glisse(1900, 700, 1.1), 0.2, 0.4), 0.07)] + [(x, env(filtre(bruit(0.03, 311 + i), 900, 8000) * decay(0.03, 0.006)), 0.8) for i, x in enumerate((0.13, 0.34, 0.39, 0.77))])
+# une touche du clavier, puis l'alarme quand elle est fausse
+S['mini_touche'] = pose(0.3, [(0.0, env(filtre(bruit(0.05, 320), 700, 6500) * decay(0.05, 0.01)), 1.0), (0.0, env(glisse(210, 90, 0.08) * decay(0.08, 0.03)), 0.8), (0.1, env(filtre(bruit(0.04, 321), 1200, 7000) * decay(0.04, 0.008)), 0.5), (0.02, ton(1480, 0.2, 0.05), 0.25)])
+S['mini_alarme'] = pose(1.2, [(x, env(ton(f, 0.27, None, (1, 0.8, 0.7, 0.5, 0.4, 0.3)), 0.01, 0.04), 0.5) for x, f in ((0.0, 466), (0.28, 370), (0.56, 466), (0.84, 370))])
+# le crayon note un chiffre
+S['mini_crayon'] = pose(0.5, [(x, env(filtre(bruit(d, 330 + i), 1800, 7500) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t(d))), 0.02, 0.04), 0.7) for i, (x, d) in enumerate(((0.0, 0.14), (0.17, 0.1), (0.3, 0.17)))])
+# la porte du bunker : un verrou, le volant qui tourne, le battant qui grince, un souffle
+S['mini_porte_forte'] = pose(2.6, [(0.0, env(glisse(110, 42, 0.4) * decay(0.4, 0.12)), 1.0), (0.0, env(filtre(bruit(0.12, 340), 300, 4500) * decay(0.12, 0.03)), 0.8)] + [(0.35 + 0.13 * k, env(filtre(bruit(0.05, 341 + k), 800, 5200) * decay(0.05, 0.012)), 0.55) for k in range(6)]
+                                  + [(1.2, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(46 + 18 * np.sin(2 * np.pi * 0.6 * t(1.2))) / SR)), 250, 1900), 0.2, 0.4), 0.35), (1.2, env(filtre(bruit(1.3, 349), 80, 700), 0.3, 0.6), 0.5)])
+# la caméra refait le point : le même bruit quand la peau glisse et quand il ne se passe rien, il ne trahit rien
+S['mini_point'] = pose(0.4, [(0.0, env(glisse(1300, 1750, 0.11, (1, 0.5, 0.3)), 0.01, 0.03), 0.4), (0.15, env(glisse(1700, 1450, 0.09, (1, 0.5, 0.3)), 0.01, 0.03), 0.35), (0.27, env(filtre(bruit(0.03, 350), 1500, 8000) * decay(0.03, 0.006)), 0.6)])
+# le gros bouton rouge
+S['mini_gros_bouton'] = pose(0.5, [(0.0, env(glisse(150, 48, 0.2) * decay(0.2, 0.07)), 1.0), (0.0, env(filtre(bruit(0.05, 351), 400, 5000) * decay(0.05, 0.012)), 0.8), (0.05, env(ton(120, 0.4, 0.14, (1, 0.8, 0.6, 0.5, 0.3))), 0.35)])
+# la photo part à l'antenne : l'obturateur, le moteur
+S['mini_photo'] = pose(0.8, [(0.0, env(filtre(bruit(0.04, 352), 1000, 9500) * decay(0.04, 0.008)), 1.0), (0.08, env(filtre(bruit(0.05, 353), 700, 7000) * decay(0.05, 0.012)), 0.9), (0.14, env(glisse(300, 620, 0.5, (1, 0.6, 0.5, 0.3)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 38 * t(0.5)))), 0.02, 0.1), 0.25)])
+# une langue de lézard : un sifflement qui tremble
+S['mini_mue'] = pose(0.9, [(0.0, env(filtre(bruit(0.85, 354), 3500, 10500) * (0.55 + 0.45 * np.sin(2 * np.pi * 19 * t(0.85))), 0.08, 0.35), 0.8), (0.0, env(filtre(bruit(0.2, 355), 1200, 3000) * decay(0.2, 0.06)), 0.3)])
+# la foule sur la place : trente gorges, une seule voyelle ; elle s'étonne, ou elle hue
+def foule(d, f0, f1, formants, graine, n=30):
+    r = np.random.default_rng(graine); out = np.zeros(int((d + 0.35) * SR))
+    for _ in range(n):
+        k = r.uniform(0.75, 1.9); dd = d * r.uniform(0.75, 1.0); x = env(glisse(f0 * k, f1 * k * r.uniform(0.94, 1.06), dd, (1, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3)) * (1 + 0.1 * np.sin(2 * np.pi * r.uniform(4, 7) * t(dd))), 0.08, 0.25); a = int(r.uniform(0, 0.3) * SR); out[a:a + len(x)] += x * r.uniform(0.4, 1)
+    out += 0.8 * bruit(d + 0.35, graine + 1)[:len(out)] * np.hanning(len(out)); return sum(g * filtre(out, lo, hi) for lo, hi, g in formants)
+S['mini_foule_oh'] = env(echo(foule(0.9, 150, 128, ((350, 620, 1.0), (760, 1050, 0.7), (2300, 2700, 0.12)), 360), 0.11, 2, 0.35), 0.03, 0.4)
+S['mini_foule_hou'] = env(echo(foule(1.5, 165, 112, ((250, 420, 1.0), (620, 860, 0.5), (2100, 2500, 0.06)), 362), 0.13, 2, 0.35), 0.06, 0.5)
+# le discours, dans les haut-parleurs de la place : on reconnaît le ton, pas les mots
+S['mini_discours'] = env(echo(filtre(voix(2.3, 104, 364), 250, 2600), 0.21, 3, 0.45)[:int(3.0 * SR)], 0.05, 0.6)
+
+# la voix d'enfant qui récite les chiffres, dans la langue du joueur : espeak-ng, poussé vers l'aigu, passé dans un vieux haut-parleur
+CHIFFRES = {'fr': 'un deux trois quatre cinq six sept huit neuf', 'en': 'one two three four five six seven eight nine', 'es': 'uno dos tres cuatro cinco seis siete ocho nueve', 'it': 'uno due tre quattro cinque sei sette otto nove',
+            'de': 'eins zwei drei vier fünf sechs sieben acht neun', 'ru': 'один два три четыре пять шесть семь восемь девять', 'zh': '一 二 三 四 五 六 七 八 九'}
+def chiffre(mot, langue, graine):
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, 'x.wav'); subprocess.run(['espeak-ng', '-v', {'zh': 'cmn', 'en': 'en-us'}.get(langue, langue) + '+f4', '-p', '88', '-s', '118', '-w', f, mot], check=True)
+        with wave.open(f) as w: sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
+    fort = np.nonzero(np.abs(x) > 0.02)[0]; x = x[max(0, fort[0] - 200):fort[-1] + 600]; n = int(len(x) / sr / 1.2 * SR)   # lu 1,2 fois plus vite : une petite gorge
+    x = np.interp(np.arange(n) * 1.2 * sr / SR, np.arange(len(x)), x); d = n / SR + 0.32; x = filtre(np.tanh(3 * x / max(1e-6, np.abs(x).max())), 420, 3400)
+    return pose(d, [(0.06, env(x, 0.004, 0.03), 0.9), (0.0, env(filtre(bruit(d, graine), 700, 5000), 0.03, 0.15), 0.05), (0.0, env(filtre(bruit(0.03, graine + 1), 900, 7000) * decay(0.03, 0.006)), 0.35)])
+if shutil.which('espeak-ng'):
+    for i, (l, mots) in enumerate(CHIFFRES.items()):
+        for k, mot in enumerate(mots.split()): S['mini_chiffre_%d%s' % (k + 1, '' if l == 'fr' else '_' + l)] = chiffre(mot, l, 400 + 20 * i + k)
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'

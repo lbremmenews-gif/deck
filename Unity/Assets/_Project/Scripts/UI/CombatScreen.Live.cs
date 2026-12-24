@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les événements en mini-jeux (demande de Loïc du 24 décembre 2026) : ce que les écrans ont en commun. La consigne, puis la scène : la main du
     /// joueur part vers l'hôte (LiveLink.Send), l'image de l'hôte revient quinze fois par seconde et l'écran glisse de l'une à l'autre.
-    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les trois jeux : CombatScreen.LiveGames.cs.
+    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, .LiveGames2.cs et .LiveGames3.cs.
     /// Règles : Rules/Flow/LiveGame.cs. Décors et pièces : Docs/maquette-vfx/minijeux.js (mêmes mesures). Notice : Docs/MINI_JEUX.md.
     /// </summary>
     public sealed partial class CombatScreen
@@ -78,6 +78,8 @@ namespace Deck.UI
                 case "cassette": CassetteBuild(world, top, f); break;
                 case "mandela": MandelaBuild(world, top, f); break;
                 case "zone51": ZoneBuild(world, top, f); break;
+                case "radio": RadioBuild(world, top); break;
+                case "pape": PapeBuild(world, top, f); break;
                 default: GardeBuild(world, top, f); break;
             }
             LivePopBuild(top);
@@ -105,6 +107,12 @@ namespace Deck.UI
                 ZoneLamp(world, false);
                 for (int i = 0; i < seats.Count; i++) { int lane = Mathf.Min(3, i + skip), k = i; ZoneRunner z = ZoneMake(world, seats[i], lane); _mapAnim.Add((now, st) => ZonePose(z, k % 2 == 0 ? 1 : 0, 8f + 17f * k, lane, 0, now)); }
             }
+            else if (a.id == "radio")
+            {
+                Action<float> eye = RadioEye(world), needle = RadioNeedle(world); Action<float, bool, float> doll = RadioDoll(world);
+                _mapAnim.Add((now, st) => { eye(0.5f + 0.3f * Mathf.Sin(now * 1.4f)); needle(0.5f + 0.28f * Mathf.Sin(now * 0.9f)); doll(now, false, 0f); });
+            }
+            else if (a.id == "pape") PapeTeaser(world);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             bool told = !string.IsNullOrEmpty(a.whisper);
@@ -315,6 +323,18 @@ namespace Deck.UI
                 big = v.zone.home >= v.zone.at.Count ? "TOUS AU HANGAR" : v.zone.home == 0 ? "PERSONNE AU HANGAR" : v.zone.home + " AU HANGAR";
                 small = l == 2 ? "Ils ne pouvaient pas tous vous arrêter." : l == 1 ? "Les autres sont restés des cactus." : "Finalement, ils pouvaient tous vous arrêter.";
             }
+            else if (v.id == "radio")
+            {
+                bool three = v.radio.strikes >= F.LiveRadio.MaxStrikes;
+                big = l == 2 ? "LA PORTE S'OUVRE" : three ? "TROIS ALARMES" : "LA VOIX SE TAIT";
+                small = l == 2 ? "Derrière, il y a la même pièce, et la même radio." : three ? "Le clavier ne répond plus." : "Le code est resté incomplet.";
+            }
+            else if (v.id == "pape")
+            {
+                bool cut = v.pape.scandals >= F.LivePape.MaxScandals;
+                big = cut ? "ANTENNE COUPÉE" : l == 2 ? "LE MONDE A VU" : l == 1 ? "L'IMAGE ÉTAIT FLOUE" : "IL A FINI SON DISCOURS";
+                small = l == 2 ? "Le Vatican parle d'un problème d'éclairage." : l == 1 ? "La moitié du monde y croit déjà." : cut ? "Trois scandales, et la foule se lève." : "Personne n'a rien remarqué.";
+            }
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
@@ -328,6 +348,8 @@ namespace Deck.UI
             if (v.id == "statue" && l == 0) { _liveScareAt = Now; LiveShake(34f); Sfx.Play("mini_cri_pierre", 1f); }
             else if (v.id == "ouija" && l == 0) { LiveShake(16f); Sfx.Play("mini_souffle", 1f); }
             else if (v.id == "cassette") Sfx.Play("mini_decroche", 1f, 0.8f);
+            else if (v.id == "radio" && l == 2) Sfx.Play("mini_porte_forte", 1f);
+            else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
             Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, 0.9f);
         }
     }

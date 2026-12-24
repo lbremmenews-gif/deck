@@ -25,7 +25,8 @@ namespace Deck.UI
         {
             { "La Fête foraine", "foire_allee" }, { F.ArcanaGame.PrisonName, "scene_lieu_prison" },
             { "La Planche Ouija", "mini_ouija" }, { "La Statue", "mini_statue" }, { "La Garde de Nuit", "mini_garde" },
-            { "La Cassette Maudite", "mini_cassette" }, { "L'Effet Mandela", "mini_mandela" }, { "Zone 51", "mini_zone51" }
+            { "La Cassette Maudite", "mini_cassette" }, { "L'Effet Mandela", "mini_mandela" }, { "Zone 51", "mini_zone51" },
+            { "La Radio des Nombres", "mini_radio" }, { "Le Direct du Pape Reptilien", "mini_pape" }
         };
 
         /// <summary>Tests : montre cet avis tout de suite, par-dessus l'écran du moment.</summary>
