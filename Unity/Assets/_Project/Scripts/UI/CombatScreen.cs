@@ -1076,7 +1076,8 @@ namespace Deck.UI
             {
                 bool show = !string.IsNullOrEmpty(u.intentKind);
                 uw.bubble.gameObject.SetActive(show);
-                if (show)
+                // une rangée du déroulé (FlowFoes) est déjà dedans, à sa mesure : lui rendre la petite bulle faisait sortir « 16 » du cadre (revue 47)
+                if (show && uw.bubble.Find("Intentions") == null)
                 {
                     string picto, label = "";
                     switch (u.intentKind)

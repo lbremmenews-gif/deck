@@ -78,7 +78,7 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(bg.rectTransform, s, 17, UiKit.Red, true, TextAlignmentOptions.Center);
             // le papier suit sa phrase, avec de l'air de chaque côté
             float w = Mathf.Clamp(t.Measure(s).x + 48f, 400f, 860f);
-            Place(bg.rectTransform, 960, 884, w, 36);
+            Place(bg.rectTransform, Mathf.Min(960f, 1274f - w * 0.5f), 884, w, 36); // la bulle de « Fin du tour » commence à x 1288 : elle cachait la fin de la phrase (revue 47)
             Local(t.rectTransform, 0, 0, w - 32f, 34f);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;

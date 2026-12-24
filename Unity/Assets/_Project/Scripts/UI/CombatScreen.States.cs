@@ -85,7 +85,7 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>La place en largeur sous une carte : jusqu'à mi-chemin de la voisine du même camp.</summary>
+        /// <summary>La place en largeur sous une carte : jusqu'à mi-chemin de la voisine du même camp, un peu moins quand ils sont cinq ou six.</summary>
         private float StateSlot(UnitW uw)
         {
             float gap = 400f;
@@ -94,7 +94,7 @@ namespace Deck.UI
                 if (o == uw || o.root == null || o.dead || o.creature || o.hero != uw.hero) continue;
                 gap = Mathf.Min(gap, Mathf.Abs(o.center.x - uw.center.x));
             }
-            return Mathf.Clamp(gap - 8f, 110f, uw.hero ? 250f : 320f);
+            return Mathf.Clamp(gap - (gap < 190f ? 22f : 8f), 110f, uw.hero ? 250f : 320f);
         }
 
         /// <summary>
