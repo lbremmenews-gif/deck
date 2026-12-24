@@ -7310,6 +7310,66 @@ UNE PAGE DE PUBLICITÉ	WERBEPAUSE
 La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Die Hälfte der Kanäle läuft wieder. Die guten behalten die Geister.
 RENDEZ LA TÉLÉCOMMANDE	FERNBEDIENUNG HER
 Les fantômes ont gardé la télé, et presque tous vos meubles.	Die Geister haben den Fernseher behalten, und fast alle eure Möbel.
+Pas Très Brillant	Nicht Gerade Helle
+L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	Der Aufzug ist übergelaufen: Flieht vor der Suppe, alle auf einem Dreirad. Jeder hat einen Griff, und in jeder Kurve wechseln sie die Pfoten. Meidet am Ende die Zwillinge: Nur wer die Lampe hat, sieht sie.
+Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Halte die Maustaste gedrückt, um an deinem Griff zu ziehen. Klicke schnell, um zu treten, und einmal, um zu klingeln. Rechtsklick auf eine Seite des Bildschirms: rufen, dass ihr da nicht hinfahren sollt.
+Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	Du siehst die Zwillinge immer. Zieh im falschen Moment, oder ruf die falsche Seite: Niemand sieht, wer was hält.
+Les anges passent un tour au prochain combat.	Die Engel setzen im nächsten Kampf einen Zug aus.
+Aucun couloir passé	Kein Flur geschafft
+{0} couloirs passés	{0} Flure geschafft
+{0} couloir passé	{0} Flur geschafft
+Vous êtes dehors. Derrière vous, la soupe a gelé en pleine vague.	Ihr seid draußen. Hinter euch ist die Suppe mitten in der Welle gefroren.
+Au prochain combat, vous arrivez en tricycle, sur la moquette : les anges passent leur premier tour.	Zum nächsten Kampf kommt ihr mit dem Dreirad, über Teppich: Die Engel setzen ihren ersten Zug aus.
+La course	Die Fahrt
+Il manque deux pédales et une roue.	Zwei Pedale und ein Rad fehlen.
+Sans un bruit	Ohne einen Laut
+Au prochain combat, les anges passent leur premier tour.	Im nächsten Kampf setzen die Engel ihren ersten Zug aus.
+La soupe vous porte jusqu'au hall. Chacun y repêche {0} pièces, un peu collantes.	Die Suppe trägt euch bis in die Halle. Jeder fischt {0} Münzen heraus, etwas klebrig.
+La soupe a fait le reste du chemin.	Den Rest hat die Suppe erledigt.
+Elles étaient au fond du bol.	Sie lagen am Boden der Schüssel.
+La soupe vous rattrape. Elle est brûlante, et les jumelles ont sorti les cuillères : chacun perd {0} PV.	Die Suppe holt euch ein. Sie ist kochend heiß, und die Zwillinge haben die Löffel gezückt: Jeder verliert {0} LP.
+La soupe allait plus vite.	Die Suppe war schneller.
+Il fallait souffler dessus.	Ihr hättet pusten sollen.
+Chez les jumelles	Bei den Zwillingen
+{0} dîners	{0} Abendessen
+{0} dîner	{0} Abendessen
+Elles ont gardé vos serviettes.	Sie haben eure Servietten behalten.
+Dans le décor	Gegen die Möbel
+{0} chocs	{0} Zusammenstöße
+{0} choc	{0} Zusammenstoß
+Le personnel de l'hôtel a tout noté.	Das Hotelpersonal hat alles notiert.
+La voix la plus sûre d'elle	Die selbstsicherste Stimme
+Une fois du mauvais côté.	Einmal auf der falschen Seite.
+{0} fois du mauvais côté.	{0}-mal auf der falschen Seite.
+PAS À GAUCHE !	NICHT LINKS!
+PAS À DROITE !	NICHT RECHTS!
+TU AS LA GAUCHE	DU LENKST LINKS
+TU AS LA DROITE	DU LENKST RECHTS
+TU AS LES PÉDALES	DU TRITTST
+TU AS LA LAMPE	DU HAST DIE LAMPE
+TU ES DERRIÈRE	DU SITZT HINTEN
+Garde le clic : on tourne à gauche.	Maustaste halten: Wir fahren nach links.
+Garde le clic : on tourne à droite.	Maustaste halten: Wir fahren nach rechts.
+Clique vite : c'est toi le moteur.	Klick schnell: Du bist der Motor.
+Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	Du siehst die Zwillinge, die anderen nicht. Ein Klick klingelt und weckt Salem.
+Tiens-toi bien, et crie ce que tu vois.	Halt dich fest, und ruf, was du siehst.
+DZING !	KLING!
+MRAOU !	MIAU!
+BADABOUM !	KRAWUMM!
+AÏE, LE MUR !	AUA, DIE WAND!
+À TABLE !	ZU TISCH!
+EPUOS	EPPUS
+DEHORS !	DRAUSSEN!
+Il fait moins trente. La soupe a gelé avant d'avoir passé la porte.	Dreißig Grad unter null. Die Suppe ist gefroren, bevor sie durch die Tür kam.
+JUSQU'AU HALL	BIS IN DIE HALLE
+La soupe vous a portés le reste du chemin. Elle manque de sel.	Die Suppe hat euch den Rest des Weges getragen. Es fehlt Salz.
+Les jumelles vous ont gardé une place. Dans le bol.	Die Zwillinge haben euch einen Platz freigehalten. In der Schüssel.
+Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.	Auf Teppich macht ein Dreirad kein Geräusch: Die Engel setzen ihren ersten Zug aus.
+Surprise	Überraschung
+{0} n'a rien entendu venir : ce tour, il ne fera rien.	{0} hat euch nicht kommen hören: In diesem Zug tut er nichts.
+n'a rien entendu venir : il ne fait rien ce tour	hat euch nicht kommen hören: tut in diesem Zug nichts
+Le tricycle de l'hôtel	Das Dreirad des Hotels
+Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	Im nächsten Kampf hören euch die Engel nicht kommen: Sie setzen ihren ersten Zug aus.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

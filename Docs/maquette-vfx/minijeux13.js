@@ -302,13 +302,22 @@
   }
   function pedale(c, r) { tube(c, r, [[95, 66], [95, 146]], 15, CHROME); K.shape(c, r, arrondi(18, 28, 172, 88, 14), OCRE, 7); [44, 76, 108, 140].forEach(x => K.line(c, r, [[x, 40], [x, 76]], 7, INK, 0.3)); K.shape(c, r, carre(24, 48, 14, 22), '#ff7a50', 3.4); K.shape(c, r, carre(152, 48, 14, 22), '#ff7a50', 3.4); grain(c); }
 
-  // le tricycle entier (620 sur 500), de trois quarts : pour l'affiche, les fins et le compte rendu
-  function tricycle(c, r) {
-    c.translate(20, 0); P.ombre(c, 310, 468, 270, 22, 0.5); const roue = (x, y, q) => { K.blob(c, r, x, y, q, q, '#1b1822', 7); K.blob(c, r, x, y, q * 0.76, q * 0.76, '#fbf3dd', 5); for (let i = 0; i < 9; i++) K.line(c, r, [[x, y], pol(x, y, q * 0.74, i / 9 * TAU + 0.2)], 5, INK, 0.3); K.blob(c, r, x, y, q * 0.2, q * 0.2, LAITON, 5); };
-    roue(492, 406, 60); tube(c, r, [[180, 178], [342, 330], [512, 372]], 27, RED); roue(170, 340, 124); [[-1, 0.7], [1, 0.7]].forEach(q => { const p = pol(170, 340, 52, q[1] + (q[0] > 0 ? PI : 0)); tube(c, r, [[170, 340], p], 12, CHROME); K.shape(c, r, carre(p[0] - 36, p[1] - 13, 72, 26), OCRE, 6); });
-    K.shape(c, r, lisse([[36, 300], [66, 226], [130, 190], [204, 192], [268, 226], [304, 300], [276, 304], [246, 250], [196, 222], [138, 220], [88, 252], [62, 304]], 3), RED, 7); tube(c, r, [[172, 336], [196, 150]], 19, CHROME); roue(398, 416, 64); K.shape(c, r, lisse([[330, 352], [342, 316], [470, 316], [500, 350], [488, 366], [340, 368]], 4), COBALT, 7); tube(c, r, [[414, 324], [410, 276]], 14, CHROME); K.shape(c, r, lisse([[320, 262], [344, 236], [440, 232], [500, 214], [512, 248], [470, 282], [350, 288]], 4), OCRE, 7); K.line(c, r, fil([[346, 254], [410, 252], [480, 240]]), 6, '#fbe0a0', 0.6);
+  // le tricycle entier (620 sur 500), de trois quarts : pour l'affiche, les fins et le compte rendu ; nu : sans roues ni pédales, elles tournent à part (au combat)
+  function roue(c, r, x, y, q) { K.blob(c, r, x, y, q, q, '#1b1822', 7); K.blob(c, r, x, y, q * 0.76, q * 0.76, '#fbf3dd', 5); for (let i = 0; i < 9; i++) K.line(c, r, [[x, y], pol(x, y, q * 0.74, i / 9 * TAU + 0.2)], 5, INK, 0.3); K.blob(c, r, x, y, q * 0.2, q * 0.2, LAITON, 5); }
+  function manivelle(c, r, x, y, a) { const p = pol(x, y, 52, a); tube(c, r, [[x, y], p], 12, CHROME); return p; }
+  function patin(c, r, x, y) { K.shape(c, r, carre(x - 36, y - 13, 72, 26), OCRE, 6); }
+  function tricycle(c, r, nu) {
+    c.translate(20, 0); if (!nu) { P.ombre(c, 310, 468, 270, 22, 0.5); roue(c, r, 492, 406, 60); }
+    c.save(); if (nu) { c.beginPath(); c.rect(0, 0, 600, 500); c.arc(170, 340, 128, 0, TAU, true); c.clip(); } tube(c, r, [[180, 178], [342, 330], [512, 372]], 27, RED); c.restore(); if (!nu) { roue(c, r, 170, 340, 124); [0.7, 0.7 + PI].forEach(a => patin(c, r, ...manivelle(c, r, 170, 340, a))); }
+    K.shape(c, r, lisse([[36, 300], [66, 226], [130, 190], [204, 192], [268, 226], [304, 300], [276, 304], [246, 250], [196, 222], [138, 220], [88, 252], [62, 304]], 3), RED, 7); tube(c, r, [[172, 336], [196, 150]], 19, CHROME); if (!nu) roue(c, r, 398, 416, 64); K.shape(c, r, lisse([[330, 352], [342, 316], [470, 316], [500, 350], [488, 366], [340, 368]], 4), COBALT, 7); tube(c, r, [[414, 324], [410, 276]], 14, CHROME); K.shape(c, r, lisse([[320, 262], [344, 236], [440, 232], [500, 214], [512, 248], [470, 282], [350, 288]], 4), OCRE, 7); K.line(c, r, fil([[346, 254], [410, 252], [480, 240]]), 6, '#fbe0a0', 0.6);
     tube(c, r, fil([[96, 96], [130, 130], [196, 138], [262, 130], [318, 108]]), 19, CHROME); [[96, 96, 66, 66, COBALT, -1], [318, 108, 356, 84, RED, 1]].forEach(q => { rubans(c, r, q[2], q[3], q[5]); tube(c, r, [[q[0], q[1]], [q[2], q[3]]], 29, q[4]); }); K.blob(c, r, 190, 112, 44, 42, SAUGE, 7); K.blob(c, r, 178, 110, 26, 30, '#fff4c4', 5); K.blob(c, r, 262, 104, 25, 23, CHROME, 6); grain(c);
   }
+
+  // ses morceaux qui tournent : la grande roue et ses manivelles (270 sur 270), une petite roue (150 sur 150), une pédale (90 sur 44) ; et le bout du rouleau de moquette (170 sur 170)
+  function grandeRoue(c, r) { roue(c, r, 135, 135, 124); [0.7, 0.7 + PI].forEach(a => manivelle(c, r, 135, 135, a)); grain(c); }
+  function petiteRoue(c, r) { roue(c, r, 75, 75, 64); grain(c); }
+  function petitPatin(c, r) { patin(c, r, 45, 22); grain(c); }
+  function boutRouleau(c, r) { K.blob(c, r, 85, 85, 76, 76, '#8a3a2a', 7); const s = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 2.6; s.push(pol(85, 85, 10 + 54 * i / 60, a)); } K.line(c, r, s, 7.5, '#e0953a', 0.5); grain(c); }
 
   // la pancarte pendue à la poignée de la porte (330 sur 440) ; k : la commande qu'on tient, avec son dessin ; en bas, la place du texte
   function pancarte(c, r, k) {
@@ -406,5 +415,5 @@
   }
   function radeau(c, r) { K.blob(c, r, 130, 96, 124, 30, 'rgba(120,28,20,0.55)', 0); K.shape(c, r, lisse([[18, 52], [60, 26], [204, 22], [246, 54], [232, 92], [128, 108], [26, 90]], 4), OCRE, 7); K.shape(c, r, lisse([[18, 52], [60, 26], [204, 22], [246, 54], [140, 70]], 4), '#f3cf7c', 6); [[80, 44], [130, 38], [182, 46], [124, 56]].forEach(q => K.blob(c, r, q[0], q[1], 9, 5, '#c98a3a', 0)); grain(c); }
 
-  Object.assign(window.minijeux, { AFFICHE, afficheTricycle: affiche, dehorsTricycle: dehors, hallTricycle: hall, fondDuBol: fond, radeauCrouton: radeau, guidonTricycle: guidon, lueurPoignee, pedaleTricycle: pedale, poigneeTricycle: poignee, tricycleEntier: tricycle, pancarteTricycle: pancarte, retroTricycle: retro, bandeauTricycle: bandeau, petitAscenseur, petiteSortie, petitTricycle, teteSoupe, rouleauMoquette, bolSoupe, lampeSeule, nouille, crouton, basilic, jumelleTricycle: jumelle, chariotTricycle: chariot, plateauTricycle: plateau, salemLong, salemSaut, jumellesTricycle: jumelles, dinerTricycle: diner, vagueSoupe, gicleeTricycle: giclee, portraitTricycle: portrait, sortieTricycle: sortie, ascenseurTricycle: ascenseur, battantTricycle: battant, moquette, parquet, plafondTricycle: plafond, murGauche, murDroit, TRICYCLE: { U, HM, CAGE } });
+  Object.assign(window.minijeux, { AFFICHE, afficheTricycle: affiche, dehorsTricycle: dehors, hallTricycle: hall, fondDuBol: fond, radeauCrouton: radeau, guidonTricycle: guidon, lueurPoignee, pedaleTricycle: pedale, poigneeTricycle: poignee, tricycleEntier: tricycle, grandeRoueTricycle: grandeRoue, petiteRoueTricycle: petiteRoue, patinTricycle: petitPatin, boutRouleau, pancarteTricycle: pancarte, retroTricycle: retro, bandeauTricycle: bandeau, petitAscenseur, petiteSortie, petitTricycle, teteSoupe, rouleauMoquette, bolSoupe, lampeSeule, nouille, crouton, basilic, jumelleTricycle: jumelle, chariotTricycle: chariot, plateauTricycle: plateau, salemLong, salemSaut, jumellesTricycle: jumelles, dinerTricycle: diner, vagueSoupe, gicleeTricycle: giclee, portraitTricycle: portrait, sortieTricycle: sortie, ascenseurTricycle: ascenseur, battantTricycle: battant, moquette, parquet, plafondTricycle: plafond, murGauche, murDroit, TRICYCLE: { U, HM, CAGE } });
 })();

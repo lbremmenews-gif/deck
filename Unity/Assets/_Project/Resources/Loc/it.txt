@@ -7266,6 +7266,66 @@ UNE PAGE DE PUBLICITÉ	PAUSA PUBBLICITARIA
 La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Metà dei canali funziona di nuovo. I fantasmi si tengono quelli belli.
 RENDEZ LA TÉLÉCOMMANDE	RIDATECI IL TELECOMANDO
 Les fantômes ont gardé la télé, et presque tous vos meubles.	I fantasmi si sono tenuti la TV, e quasi tutti i vostri mobili.
+Pas Très Brillant	Non Molto Brillante
+L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	L'ascensore ha traboccato: fuggite dalla zuppa su un solo triciclo. Ognuno ha un comando, e a ogni curva passano di zampa. In fondo, evitate le gemelle: le vede solo chi ha la lampada.
+Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Tieni premuto il clic per tirare la manopola che hai in zampa. Clicca veloce per pedalare, e una volta per suonare. Clic destro su un lato dello schermo: gridare di non andarci.
+Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	Tu vedi sempre le gemelle. Tira al momento sbagliato, o grida il lato sbagliato: non si vede chi tiene cosa.
+Les anges passent un tour au prochain combat.	Gli angeli saltano un turno al prossimo combattimento.
+Aucun couloir passé	Nessun corridoio superato
+{0} couloirs passés	{0} corridoi superati
+{0} couloir passé	{0} corridoio superato
+Vous êtes dehors. Derrière vous, la soupe a gelé en pleine vague.	Siete fuori. Dietro di voi, la zuppa è gelata a metà dell'onda.
+Au prochain combat, vous arrivez en tricycle, sur la moquette : les anges passent leur premier tour.	Al prossimo combattimento arrivate in triciclo, sulla moquette: gli angeli saltano il primo turno.
+La course	La corsa
+Il manque deux pédales et une roue.	Mancano due pedali e una ruota.
+Sans un bruit	Senza un rumore
+Au prochain combat, les anges passent leur premier tour.	Al prossimo combattimento, gli angeli saltano il primo turno.
+La soupe vous porte jusqu'au hall. Chacun y repêche {0} pièces, un peu collantes.	La zuppa vi porta fino all'atrio. Ognuno ripesca {0} monete, un po' appiccicose.
+La soupe a fait le reste du chemin.	La zuppa ha fatto il resto della strada.
+Elles étaient au fond du bol.	Erano in fondo alla ciotola.
+La soupe vous rattrape. Elle est brûlante, et les jumelles ont sorti les cuillères : chacun perd {0} PV.	La zuppa vi raggiunge. È bollente, e le gemelle hanno tirato fuori i cucchiai: ognuno perde {0} PV.
+La soupe allait plus vite.	La zuppa andava più veloce.
+Il fallait souffler dessus.	Bisognava soffiarci sopra.
+Chez les jumelles	Dalle gemelle
+{0} dîners	{0} cene
+{0} dîner	{0} cena
+Elles ont gardé vos serviettes.	Si sono tenute i vostri tovaglioli.
+Dans le décor	Contro i mobili
+{0} chocs	{0} urti
+{0} choc	{0} urto
+Le personnel de l'hôtel a tout noté.	Il personale dell'hotel ha annotato tutto.
+La voix la plus sûre d'elle	La voce più sicura di sé
+Une fois du mauvais côté.	Una volta, dal lato sbagliato.
+{0} fois du mauvais côté.	{0} volte, dal lato sbagliato.
+PAS À GAUCHE !	NON A SINISTRA!
+PAS À DROITE !	NON A DESTRA!
+TU AS LA GAUCHE	TU GIRI A SINISTRA
+TU AS LA DROITE	TU GIRI A DESTRA
+TU AS LES PÉDALES	TU PEDALI
+TU AS LA LAMPE	TU HAI LA LAMPADA
+TU ES DERRIÈRE	TU SEI DIETRO
+Garde le clic : on tourne à gauche.	Tieni premuto il clic: si gira a sinistra.
+Garde le clic : on tourne à droite.	Tieni premuto il clic: si gira a destra.
+Clique vite : c'est toi le moteur.	Clicca veloce: il motore sei tu.
+Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	Tu vedi le gemelle, gli altri no. Un clic suona e sveglia Salem.
+Tiens-toi bien, et crie ce que tu vois.	Tieniti forte, e grida quello che vedi.
+DZING !	DRIN!
+MRAOU !	MIAO!
+BADABOUM !	BADABUM!
+AÏE, LE MUR !	AHI, IL MURO!
+À TABLE !	A TAVOLA!
+EPUOS	APPUZ
+DEHORS !	FUORI!
+Il fait moins trente. La soupe a gelé avant d'avoir passé la porte.	Ci sono trenta gradi sotto zero. La zuppa è gelata prima di passare la porta.
+JUSQU'AU HALL	FINO ALL'ATRIO
+La soupe vous a portés le reste du chemin. Elle manque de sel.	La zuppa vi ha portati per il resto della strada. Manca di sale.
+Les jumelles vous ont gardé une place. Dans le bol.	Le gemelle vi hanno tenuto un posto. Nella ciotola.
+Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.	Sulla moquette un triciclo non fa alcun rumore: gli angeli saltano il primo turno.
+Surprise	Sorpresa
+{0} n'a rien entendu venir : ce tour, il ne fera rien.	{0} non vi ha sentiti arrivare: in questo turno non farà niente.
+n'a rien entendu venir : il ne fait rien ce tour	non vi ha sentiti arrivare: non fa nulla in questo turno
+Le tricycle de l'hôtel	Il triciclo dell'hotel
+Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	Al prossimo combattimento gli angeli non vi sentono arrivare: saltano il primo turno.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

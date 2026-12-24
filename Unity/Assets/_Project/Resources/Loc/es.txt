@@ -7269,6 +7269,66 @@ UNE PAGE DE PUBLICITÉ	UNA PAUSA PUBLICITARIA
 La moitié des chaînes remarche. Les fantômes gardent les bonnes.	La mitad de los canales funciona. Los fantasmas se quedan con los buenos.
 RENDEZ LA TÉLÉCOMMANDE	DEVOLVED EL MANDO
 Les fantômes ont gardé la télé, et presque tous vos meubles.	Los fantasmas se han quedado con la tele, y con casi todos vuestros muebles.
+Pas Très Brillant	Poco Resplandor
+L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	El ascensor se ha desbordado: huid de la sopa en un solo triciclo. Cada uno tiene un mando, y cambian de patas en cada curva. Al fondo, evitad a las gemelas: solo las ve quien lleva la lámpara.
+Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Mantén el clic para tirar del puño que llevas. Haz clic rápido para pedalear, y una vez para tocar el timbre. Clic derecho a un lado de la pantalla: gritar que no vayáis por ahí.
+Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	Tú siempre ves a las gemelas. Tira en mal momento, o grita el lado equivocado: no se ve quién lleva qué.
+Les anges passent un tour au prochain combat.	Los ángeles pasan un turno en el próximo combate.
+Aucun couloir passé	Ningún pasillo recorrido
+{0} couloirs passés	{0} pasillos recorridos
+{0} couloir passé	{0} pasillo recorrido
+Vous êtes dehors. Derrière vous, la soupe a gelé en pleine vague.	Estáis fuera. Detrás de vosotros, la sopa se ha helado en plena ola.
+Au prochain combat, vous arrivez en tricycle, sur la moquette : les anges passent leur premier tour.	En el próximo combate llegáis en triciclo, sobre moqueta: los ángeles pasan su primer turno.
+La course	La carrera
+Il manque deux pédales et une roue.	Faltan dos pedales y una rueda.
+Sans un bruit	Sin un ruido
+Au prochain combat, les anges passent leur premier tour.	En el próximo combate, los ángeles pasan su primer turno.
+La soupe vous porte jusqu'au hall. Chacun y repêche {0} pièces, un peu collantes.	La sopa os lleva hasta el vestíbulo. Cada uno pesca {0} monedas, algo pegajosas.
+La soupe a fait le reste du chemin.	La sopa hizo el resto del camino.
+Elles étaient au fond du bol.	Estaban en el fondo del bol.
+La soupe vous rattrape. Elle est brûlante, et les jumelles ont sorti les cuillères : chacun perd {0} PV.	La sopa os alcanza. Está ardiendo, y las gemelas han sacado las cucharas: cada uno pierde {0} PV.
+La soupe allait plus vite.	La sopa iba más rápido.
+Il fallait souffler dessus.	Había que soplar.
+Chez les jumelles	Con las gemelas
+{0} dîners	{0} cenas
+{0} dîner	{0} cena
+Elles ont gardé vos serviettes.	Se han quedado con vuestras servilletas.
+Dans le décor	Contra los muebles
+{0} chocs	{0} choques
+{0} choc	{0} choque
+Le personnel de l'hôtel a tout noté.	El personal del hotel lo ha apuntado todo.
+La voix la plus sûre d'elle	La voz más segura de sí
+Une fois du mauvais côté.	Una vez, hacia el lado malo.
+{0} fois du mauvais côté.	{0} veces, hacia el lado malo.
+PAS À GAUCHE !	¡A LA IZQUIERDA NO!
+PAS À DROITE !	¡A LA DERECHA NO!
+TU AS LA GAUCHE	GIRAS A LA IZQUIERDA
+TU AS LA DROITE	GIRAS A LA DERECHA
+TU AS LES PÉDALES	PEDALEAS TÚ
+TU AS LA LAMPE	LLEVAS LA LÁMPARA
+TU ES DERRIÈRE	VAS DETRÁS
+Garde le clic : on tourne à gauche.	Mantén el clic: giramos a la izquierda.
+Garde le clic : on tourne à droite.	Mantén el clic: giramos a la derecha.
+Clique vite : c'est toi le moteur.	Haz clic rápido: tú eres el motor.
+Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	Tú ves a las gemelas, los demás no. Un clic toca el timbre y despierta a Salem.
+Tiens-toi bien, et crie ce que tu vois.	Agárrate bien, y grita lo que veas.
+DZING !	¡RING!
+MRAOU !	¡MIAU!
+BADABOUM !	¡CATAPLÁN!
+AÏE, LE MUR !	¡AY, LA PARED!
+À TABLE !	¡A LA MESA!
+EPUOS	APOS
+DEHORS !	¡FUERA!
+Il fait moins trente. La soupe a gelé avant d'avoir passé la porte.	Estamos a treinta bajo cero. La sopa se ha helado antes de cruzar la puerta.
+JUSQU'AU HALL	HASTA EL VESTÍBULO
+La soupe vous a portés le reste du chemin. Elle manque de sel.	La sopa os ha llevado el resto del camino. Le falta sal.
+Les jumelles vous ont gardé une place. Dans le bol.	Las gemelas os han guardado un sitio. En el bol.
+Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.	Sobre la moqueta, un triciclo no hace ningún ruido: los ángeles pasan su primer turno.
+Surprise	Sorpresa
+{0} n'a rien entendu venir : ce tour, il ne fera rien.	{0} no os ha oído llegar: este turno no hará nada.
+n'a rien entendu venir : il ne fait rien ce tour	no os ha oído llegar: no hace nada este turno
+Le tricycle de l'hôtel	El triciclo del hotel
+Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	En el próximo combate, los ángeles no os oyen llegar: pasan su primer turno.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

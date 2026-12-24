@@ -7260,6 +7260,66 @@ UNE PAGE DE PUBLICITÉ	广告时间
 La moitié des chaînes remarche. Les fantômes gardent les bonnes.	一半的频道恢复了。好看的都被幽灵留下了。
 RENDEZ LA TÉLÉCOMMANDE	把遥控器还来
 Les fantômes ont gardé la télé, et presque tous vos meubles.	幽灵留下了电视，还有你们几乎所有的家具。
+Pas Très Brillant	不太闪灵
+L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	电梯里的汤漫出来了：全桌挤一辆三轮车，快逃。每人管一个操作，每次转弯都会换爪子。走廊尽头要避开双胞胎：只有拿灯的人看得见她们。
+Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	按住左键，拉你握着的把手。快速点击就是蹬车，点一下就是按铃。在屏幕的一侧点右键：喊大家别走那边。
+Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	你一直看得见双胞胎。在错误的时刻拉一把，或者喊错方向：谁也看不出谁握着什么。
+Les anges passent un tour au prochain combat.	下一场战斗，天使跳过一回合。
+Aucun couloir passé	一条走廊也没走完
+{0} couloirs passés	走完了{0}条走廊
+{0} couloir passé	走完了{0}条走廊
+Vous êtes dehors. Derrière vous, la soupe a gelé en pleine vague.	你们逃出来了。身后，汤刚掀起浪头就冻住了。
+Au prochain combat, vous arrivez en tricycle, sur la moquette : les anges passent leur premier tour.	下一场战斗，你们骑着三轮车、踩着地毯到场：天使跳过第一回合。
+La course	这趟车
+Il manque deux pédales et une roue.	少了两个踏板和一个轮子。
+Sans un bruit	悄无声息
+Au prochain combat, les anges passent leur premier tour.	下一场战斗，天使跳过第一回合。
+La soupe vous porte jusqu'au hall. Chacun y repêche {0} pièces, un peu collantes.	汤把你们一路冲到大厅。每人捞起{0}枚金币，有点黏。
+La soupe a fait le reste du chemin.	剩下的路，汤替你们走了。
+Elles étaient au fond du bol.	它们就在碗底。
+La soupe vous rattrape. Elle est brûlante, et les jumelles ont sorti les cuillères : chacun perd {0} PV.	汤追上了你们。它滚烫，双胞胎也拿出了勺子：每人失去{0}点生命。
+La soupe allait plus vite.	汤跑得更快。
+Il fallait souffler dessus.	该先吹一吹的。
+Chez les jumelles	在双胞胎那里
+{0} dîners	吃了{0}顿晚饭
+{0} dîner	吃了{0}顿晚饭
+Elles ont gardé vos serviettes.	她们留下了你们的餐巾。
+Dans le décor	撞了家具
+{0} chocs	撞了{0}次
+{0} choc	撞了{0}次
+Le personnel de l'hôtel a tout noté.	酒店员工全都记下来了。
+La voix la plus sûre d'elle	最自信的嗓门
+Une fois du mauvais côté.	有一次喊错了边。
+{0} fois du mauvais côté.	有{0}次喊错了边。
+PAS À GAUCHE !	别走左边！
+PAS À DROITE !	别走右边！
+TU AS LA GAUCHE	你管左转
+TU AS LA DROITE	你管右转
+TU AS LES PÉDALES	你来蹬车
+TU AS LA LAMPE	你拿着灯
+TU ES DERRIÈRE	你坐后面
+Garde le clic : on tourne à gauche.	按住左键：车往左转。
+Garde le clic : on tourne à droite.	按住左键：车往右转。
+Clique vite : c'est toi le moteur.	快速点击：你就是发动机。
+Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	你看得见双胞胎，别人看不见。点一下按铃，叫醒塞勒姆。
+Tiens-toi bien, et crie ce que tu vois.	抓紧了，看到什么就喊出来。
+DZING !	叮！
+MRAOU !	喵！
+BADABOUM !	轰隆！
+AÏE, LE MUR !	哎哟，撞墙了！
+À TABLE !	开饭了！
+EPUOS	茄番汤
+DEHORS !	逃出来了！
+Il fait moins trente. La soupe a gelé avant d'avoir passé la porte.	外面零下三十度。汤还没出门就冻住了。
+JUSQU'AU HALL	一路冲到大厅
+La soupe vous a portés le reste du chemin. Elle manque de sel.	剩下的路是汤载着你们走的。它有点淡。
+Les jumelles vous ont gardé une place. Dans le bol.	双胞胎给你们留了位子。在碗里。
+Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.	三轮车在地毯上一点声音也没有：天使跳过第一回合。
+Surprise	措手不及
+{0} n'a rien entendu venir : ce tour, il ne fera rien.	{0}没听见你们到来：这回合他什么也不会做。
+n'a rien entendu venir : il ne fait rien ce tour	没听见你们到来：这回合什么也不做
+Le tricycle de l'hôtel	酒店的三轮车
+Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	下一场战斗，天使听不见你们到来：它们跳过第一回合。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

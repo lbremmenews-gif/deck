@@ -69,13 +69,13 @@ namespace Deck.UI
 
         private TcHall TcMake(RectTransform world)
         {
-            var h = new TcHall(); RectTransform stage = CuStage(world); FairBox(stage, -60, -60, StageW + 120, StageH + 120, TcDark, "Noir du couloir"); h.tilt = CuPoint("Bascule", stage, 960f, TcY);
+            var h = new TcHall(); RectTransform stage = CuStage(world); FairBox(stage, -60, -60, StageW + 120, StageH + 120, TcDark, "Nuit"); h.tilt = CuPoint("Bascule", stage, 960f, TcY);
             LiveSheet Sheet(string name, Texture pic) => TcSheet(h.tilt, name, pic, -LiveCorridor.Margin, -TcY, 2f * LiveCorridor.Margin, StageH);
-            h.floor = new[] { Sheet("Moquette", TcDecor("sol_0")), Sheet("Parquet", TcDecor("sol_1")) }; h.ceiling = Sheet("Plafond", TcDecor("plafond")); h.brass = Sheet("Laiton", null); h.back = Sheet("Noir des murs", null);
-            h.wall = new[] { Sheet("Mur gauche", TcDecor("mur_g")), Sheet("Mur droit", TcDecor("mur_d")), Sheet("Fond", TcDecor("portrait_d")), Sheet("Fond quitté", TcDecor("portrait_g")), Sheet("Ascenseur", TcDecor("ascenseur")) }; h.walls = h.wall.Select(w => w.Mesh).ToArray();
+            h.floor = new[] { Sheet("Moquette", TcDecor("sol_0")), Sheet("Parquet", TcDecor("sol_1")) }; h.ceiling = Sheet("Plafond", TcDecor("plafond")); h.brass = Sheet("Laiton", null); h.back = Sheet("Dos", null);
+            h.wall = new[] { Sheet("Gauche", TcDecor("mur_g")), Sheet("Droite", TcDecor("mur_d")), Sheet("Fond", TcDecor("portrait_d")), Sheet("Ancien", TcDecor("portrait_g")), Sheet("Ascenseur", TcDecor("ascenseur")) }; h.walls = h.wall.Select(w => w.Mesh).ToArray();
             h.door = new[] { Sheet("Soupe", TcPic("vague_0")), Sheet("Porte gauche", TcPic("battant_0")), Sheet("Porte droite", TcPic("battant_1")) };
             // le mot peint sur la boiserie, au fond du quatrième couloir : il se lit dans le miroir ; et ses trois coulures
-            h.mark = CuPoint("Mot peint", h.tilt); LoadCardFonts(); h.word = FairTxt(h.mark, "EPUOS", -400, -90, 800, 180, 100, UiKit.Hex(0xc9301f), false); if (_cardTitleFont != null) h.word.font = _cardTitleFont; LiveFit(h.word, 40f, true);
+            h.mark = CuPoint("Mot", h.tilt); LoadCardFonts(); h.word = FairTxt(h.mark, "EPUOS", -400, -90, 800, 180, 100, UiKit.Hex(0xc9301f), false); if (_cardTitleFont != null) h.word.font = _cardTitleFont; LiveFit(h.word, 40f, true);
             foreach (Vector2 d in new[] { new Vector2(-0.52f, 0.2f), new Vector2(-0.12f, 0.27f), new Vector2(0.33f, 0.17f) }) FairBox(h.mark, d.x * 217f, 22f, 7.6f, d.y * 217f, UiKit.Hex(0xc9301f), "Coulure"); h.mark.gameObject.SetActive(false);
             h.stand = Enumerable.Range(0, 14).Select(i => Sheet("Debout", null)).ToArray(); h.lamp = ToyPiece(h.tilt, "mini_lueur", -460, -430, 920, 920); if (h.lamp != null) h.lamp.color = UiKit.Hex(0xffe296); LiveShow(h.lamp, 0f);
             if (QualitySettings.activeColorSpace == ColorSpace.Linear) h.eye.Fade = 1.8f;   // en lumière vraie, un mur à demi transparent paraît presque plein : le fond du couloir serait trop clair
@@ -157,8 +157,8 @@ namespace Deck.UI
             LiveStroke[] snow = Enumerable.Range(0, 4).Select(i => LiveInk(finale, "Neige", 1.613f * (3f + 1.6f * i), new Color(1f, 1f, 1f, 0.85f))).ToArray(); finale.gameObject.SetActive(false);
 
             // ---- la soupe sur l'écran, le rétroviseur, les étincelles du mur
-            LiveStroke spark = LiveInk(top, "Étincelles", 6f, UiKit.Ochre); Image[] splash = Enumerable.Range(0, 12).Select(i => ToyPiece(top, Tc("giclee_0"), 0, 0, 360, 360)).ToArray(); foreach (Image i in splash) LiveShow(i, 0f); LiveSheet rise = TcSheet(top, "Soupe qui monte", null, 0, 0, StageW, StageH);
-            RectTransform mirror = CuPoint("Rétroviseur", top, 1530f, 640f); Image next = ToyPiece(mirror, Tc("reflet_9"), -106, -106, 212, 212), near = ToyPiece(mirror, Tc("reflet_8"), -106, -106, 212, 212); ToyPiece(mirror, Tc("retro"), -130, -126, 260, 500);
+            LiveStroke spark = LiveInk(top, "Etincelles", 6f, UiKit.Ochre); Image[] splash = Enumerable.Range(0, 12).Select(i => ToyPiece(top, Tc("giclee_0"), 0, 0, 360, 360)).ToArray(); foreach (Image i in splash) LiveShow(i, 0f); LiveSheet rise = TcSheet(top, "Montee", null, 0, 0, StageW, StageH);
+            RectTransform mirror = CuPoint("Retro", top, 1530f, 640f); Image next = ToyPiece(mirror, Tc("reflet_9"), -106, -106, 212, 212), near = ToyPiece(mirror, Tc("reflet_8"), -106, -106, 212, 212); ToyPiece(mirror, Tc("retro"), -130, -126, 260, 500);
 
             // ---- le tricycle, vu de la selle ; mes pattes sont sur ma commande, et seulement les miennes : personne ne voit qui tient quoi
             RectTransform bike = CuPoint("Tricycle", top); Image[] pedal = { ToyPiece(bike, Tc("pedale"), 0, 0, 190, 150, 0.5f, 58f / 150f), ToyPiece(bike, Tc("pedale"), 0, 0, 190, 150, 0.5f, 58f / 150f) }, foot = { TcPaw(bike, me), TcPaw(bike, me) };
@@ -300,6 +300,66 @@ namespace Deck.UI
         private static readonly Vector3[] TcBowl = { new Vector3(330f, 640f, 0f), new Vector3(640f, 676f, 0f), new Vector3(1290f, 676f, 0f), new Vector3(1590f, 640f, 0f) };
 
         private Image TcPaw(Transform parent, string hero) => ToyPiece(parent, "mini_ouija_patte_" + hero, 0, 0, 320, 420, 0.5f, 0.2f);
+
+        // ================================================================== au combat suivant, la table arrive sans bruit
+
+        /// <summary>Au combat, la tache d'encre s'ouvre (0,9 s) : la moquette attend qu'on y voie. Si des chaises tombent aussi, elle attend qu'elles soient tombées.</summary>
+        private const float QuietAfter = 1f, QuietAfterChairs = 5.2f;
+        private const float QuietY = 842f, QuietHigh = 44f, QuietZ = 0.5f, QuietRoll = 0.9f;   // le milieu de la moquette, sa largeur ; la taille du tricycle ; en combien de temps elle se déroule
+        /// <summary>Pour l'essai : l'instant où le tricycle passe sous le nez des anges.</summary>
+        public float DebugTricycleAt = -10f;
+
+        /// <summary>
+        /// La table arrive sans bruit (ArcanaCombat.Quiet) : un rouleau de moquette se déroule en bas de la page, les héros passent dessus en tricycle, tout doucement devant
+        /// les anges, et la moquette s'en va derrière eux. Une bande de papier dit ce que cela change.
+        /// </summary>
+        private void TricycleRolls(IReadOnlyList<Deck.Authority.EventLine> lines, string text, float now)
+        {
+            float start = now + (lines.Any(l => l.vfx == "chaises") ? QuietAfterChairs : QuietAfter); DebugTricycleAt = start + 2.4f;
+            At(start, () => { _trapPhaseKey = _phaseKeyNow; PaperStrip(text, TrapY, false, 6f, null, ref _trapRt); QuietRide(); });
+        }
+
+        private void QuietRide()
+        {
+            if (_fx == null || _v == null || Flow == null) return;
+            const float period = 924f * QuietHigh / 56f, high = QuietY - QuietHigh * 0.5f, low = QuietY + QuietHigh * 0.5f, away = 210f;   // period : onze paires d'yeux, la partie de l'image qui se répète
+            RectTransform root = UiKit.Rect("Moquette", _fx); UiKit.Stretch(root);
+            Image shade = FairBox(root, 0f, low - 3f, 10f, 9f, new Color(0.05f, 0.04f, 0.07f, 0.3f), "Ombre"); LiveSheet strip = TcSheet(root, "Bande", TcPic("bandeau"), 0f, 0f, StageW, StageH); Image tail = FairBox(root, 0f, high, 6f, QuietHigh, UiKit.Ink, "Bout");
+            // le rouleau : son dos, rond au bout le plus loin, et le bout qu'on voit
+            RectTransform roll = CuPoint("Rouleau", root); Color hessian = UiKit.Hex(0x8a3a2a); LiveStroke[] far = { LiveInk(roll, "Rond", 100f, UiKit.Ink, 0f, 0f), LiveInk(roll, "Dos rond", 100f, hessian, 0f, 0f) }; foreach (LiveStroke q in far) q.Clear().Dot(0f, 0f, true).Done();
+            Image rim = FairBox(roll, 0f, 0f, 10f, QuietHigh, UiKit.Ink, "Bord"), body = FairBox(roll, 0f, 0f, 10f, QuietHigh, hessian, "Dos"), near = ToyPiece(roll, Tc("rouleau"), -85, -85, 170, 170);
+            // le tricycle : dessiné tourné vers la gauche, il est vu dans un miroir. Ses roues tournent, ses pédales restent à plat. Les héros, eux, ne sont pas retournés.
+            RectTransform trike = CuPoint("Tricycle", root), side = CuPoint("Profil", trike); side.localScale = new Vector3(-QuietZ, QuietZ, 1f);
+            Image Part(string piece, float x, float y, float w, float h) => ToyPiece(side, Tc(piece), x - 310f - w * 0.5f, y - 464f - h * 0.5f, w, h);   // (x, y) : son milieu, dans l'image du tricycle
+            Image shadow = ToyPiece(trike, "mini_lueur", -165f, -15f, 330f, 34f); if (shadow != null) { shadow.color = UiKit.Ink; LiveShow(shadow, 0.35f); shadow.transform.SetAsFirstSibling(); }
+            Image[] wheel = { Part("roue_1", 512f, 406f, 140f, 140f), Part("roue_0", 190f, 340f, 270f, 270f), Part("roue_1", 418f, 416f, 150f, 150f) }, pad = { Part("patin", 190f, 340f, 90f, 44f), Part("patin", 190f, 340f, 90f, 44f) }; Part("cadre", 310f, 250f, 620f, 500f);
+            Image[] rider = _v.heroes.Where(h => h.alive).OrderBy(h => h.playerId).Take(4).Select(h => Flow.seats.FirstOrDefault(s => s.player == h.playerId)).Where(s => s != null).Select(s => ToyPiece(trike, "lien_rond_" + Deck.Authority.ArcanaAuthority.ToArcana(s.classId), 0, 0, 160, 160)).ToArray();
+            float x = -away, turn = 0f, last = 0f, gone = -1f; Sfx.Play("mini_tricycle_deroule", 0.8f);
+            var fx = new Fx { rt = root, t0 = Now, life = 9f };
+            fx.tick = (f, k) =>
+            {
+                float dt = Mathf.Clamp(k - last, 0f, 0.1f); last = k;
+                // la moquette : elle se déroule vers la droite ; à la fin, on la tire
+                float u = 1f - Mathf.Pow(1f - Mathf.Clamp01(k / QuietRoll), 1.7f), right = Mathf.Lerp(-50f, StageW + 90f, u), pulled = gone < 0f ? 0f : Mathf.Pow(Mathf.Clamp01((k - gone) / 0.5f), 2f) * (StageW + 120f), left = -20f + pulled;
+                strip.Mesh.Clear(); for (float at = -20f + pulled; at < Mathf.Min(right, StageW + 20f); at += period) { float w = Mathf.Min(period, right - at), q = w / period; strip.Mesh.Quad(at + w * 0.5f, QuietY, w, QuietHigh, 0f, new Rect(0.043f, 0f, 0.924f * q, 1f), Color.white); } strip.Done();
+                LivePut(shade, (left + right) * 0.5f + 4f, low + 1f); shade.rectTransform.sizeDelta = new Vector2(Mathf.Max(0f, right - left), 9f); LivePut(tail, left, QuietY); CuShow(tail, gone >= 0f);
+                bool rolling = right < StageW + 80f; if (roll.gameObject.activeSelf != rolling) roll.gameObject.SetActive(rolling);
+                if (rolling)
+                {
+                    float r = Mathf.Lerp(37f, 17f, u), wide = r * 1.045f; LivePut(roll, right, low - r); for (int i = 0; i < 2; i++) { LivePut(far[i], 0f, -QuietHigh); far[i].transform.localScale = Vector3.one * ((wide - 3f * i) / 62f); } if (near != null) { near.transform.localScale = Vector3.one * (r / 76f); LiveTurn(near, right / r * Mathf.Rad2Deg); }
+                    LivePut(rim, 0f, -QuietHigh * 0.5f); rim.rectTransform.sizeDelta = new Vector2(2f * wide, QuietHigh); LivePut(body, 0f, -QuietHigh * 0.5f); body.rectTransform.sizeDelta = new Vector2(2f * wide - 6f, QuietHigh);
+                }
+                // le tricycle : vite, puis sur la pointe des roues devant les anges, puis dehors
+                if (k > 0.55f && gone < 0f) { float speed = Mathf.Lerp(1080f, 430f, EtSmooth((x - 760f) / 300f) * (1f - EtSmooth((x - 1660f) / 160f))); x += speed * dt; turn += speed * dt / (124f * QuietZ); if (x > StageW + away) { gone = k; f.life = k + 0.55f; Sfx.Play("mini_tricycle_deroule", 0.5f, 1.5f); } }
+                LivePut(trike, x, QuietY + 4f); LiveTurn(side, 0.7f * Mathf.Sin(turn * 0.5f)); if (wheel[1] != null) LiveTurn(wheel[1], -turn * Mathf.Rad2Deg); for (int i = 0; i < 3; i += 2) if (wheel[i] != null) LiveTurn(wheel[i], -turn * 1.94f * Mathf.Rad2Deg);
+                for (int i = 0; i < 2; i++) if (pad[i] != null) { float a = 0.7f - turn + i * Mathf.PI; LivePut(pad[i], 190f - 310f + 52f * Mathf.Cos(a), 340f - 464f + 52f * Mathf.Sin(a)); }
+                for (int i = 0; i < rider.Length; i++) if (rider[i] != null) { Vector3 a = QuietSeat[i]; LivePut(rider[i], (310f - a.x) * QuietZ, (a.y - 464f - 7f * Mathf.Abs(Mathf.Sin(turn * 0.5f + i))) * QuietZ); LiveTurn(rider[i], -a.z); rider[i].transform.localScale = Vector3.one * (0.83f * QuietZ); }
+            };
+            _fxList.Add(fx); fx.tick(fx, 0f);
+        }
+
+        /// <summary>Où chacun est assis sur le tricycle, dans son image (620 sur 500), et de combien il penche.</summary>
+        private static readonly Vector3[] QuietSeat = { new Vector3(214f, 10f, 0f), new Vector3(414f, 186f, 2.9f), new Vector3(433f, 64f, -4.6f), new Vector3(562f, 274f, 5.7f) };
 
         /// <summary>Tests : ce que tient ce joueur, à l'écran (0 la gauche, 1 la droite, 2 les pédales, 3 la lampe).</summary>
         public int DebugTricycleMine => _lv != null && _lv.id == "tricycle" ? _lv.tricycle.mine : -1;

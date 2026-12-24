@@ -7290,6 +7290,66 @@ UNE PAGE DE PUBLICITÉ	РЕКЛАМНАЯ ПАУЗА
 La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Половина каналов снова работает. Лучшие остались у призраков.
 RENDEZ LA TÉLÉCOMMANDE	ВЕРНИТЕ ПУЛЬТ
 Les fantômes ont gardé la télé, et presque tous vos meubles.	Призраки оставили себе телевизор и почти всю вашу мебель.
+Pas Très Brillant	Так себе сияние
+L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	Лифт переполнился: удирайте от супа на одном трёхколёсном велосипеде. У каждого своя ручка, и на каждом повороте они переходят в другие лапы. В конце объезжайте близняшек: их видит только тот, у кого лампа.
+Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Удерживай кнопку, чтобы тянуть за свою ручку. Нажимай быстро, чтобы крутить педали, и один раз, чтобы позвонить. Правая кнопка с одной стороны экрана: крикнуть, что туда нельзя.
+Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	Ты всегда видишь близняшек. Потяни не вовремя или крикни не ту сторону: никто не видит, кто что держит.
+Les anges passent un tour au prochain combat.	В следующем бою ангелы пропустят ход.
+Aucun couloir passé	Ни одного коридора
+{0} couloirs passés	Коридоров пройдено: {0}
+{0} couloir passé	Коридоров пройдено: {0}
+Vous êtes dehors. Derrière vous, la soupe a gelé en pleine vague.	Вы снаружи. Позади вас суп замёрз прямо посреди волны.
+Au prochain combat, vous arrivez en tricycle, sur la moquette : les anges passent leur premier tour.	В следующий бой вы въедете на велосипеде, по ковру: ангелы пропустят свой первый ход.
+La course	Поездка
+Il manque deux pédales et une roue.	Не хватает двух педалей и колеса.
+Sans un bruit	Без единого звука
+Au prochain combat, les anges passent leur premier tour.	В следующем бою ангелы пропустят свой первый ход.
+La soupe vous porte jusqu'au hall. Chacun y repêche {0} pièces, un peu collantes.	Суп выносит вас в вестибюль. Каждый вылавливает {0} [липкую монету|липкие монеты|липких монет].
+La soupe a fait le reste du chemin.	Остаток пути проделал суп.
+Elles étaient au fond du bol.	Они лежали на дне миски.
+La soupe vous rattrape. Elle est brûlante, et les jumelles ont sorti les cuillères : chacun perd {0} PV.	Суп вас догоняет. Он обжигает, а близняшки уже достали ложки: каждый теряет {0} ОЗ.
+La soupe allait plus vite.	Суп был быстрее.
+Il fallait souffler dessus.	Надо было подуть.
+Chez les jumelles	У близняшек
+{0} dîners	Ужинов: {0}
+{0} dîner	Ужинов: {0}
+Elles ont gardé vos serviettes.	Они оставили себе ваши салфетки.
+Dans le décor	По мебели
+{0} chocs	Ударов: {0}
+{0} choc	Ударов: {0}
+Le personnel de l'hôtel a tout noté.	Персонал отеля всё записал.
+La voix la plus sûre d'elle	Самый уверенный голос
+Une fois du mauvais côté.	Один раз не в ту сторону.
+{0} fois du mauvais côté.	Не в ту сторону: {0} [раз|раза|раз].
+PAS À GAUCHE !	НЕ НАЛЕВО!
+PAS À DROITE !	НЕ НАПРАВО!
+TU AS LA GAUCHE	РУЛИШЬ НАЛЕВО
+TU AS LA DROITE	РУЛИШЬ НАПРАВО
+TU AS LES PÉDALES	ТЫ НА ПЕДАЛЯХ
+TU AS LA LAMPE	У ТЕБЯ ЛАМПА
+TU ES DERRIÈRE	ТЫ СЗАДИ
+Garde le clic : on tourne à gauche.	Удерживай кнопку: едем налево.
+Garde le clic : on tourne à droite.	Удерживай кнопку: едем направо.
+Clique vite : c'est toi le moteur.	Нажимай быстро: мотор здесь ты.
+Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	Ты видишь близняшек, остальные нет. Нажми: звонок разбудит Салема.
+Tiens-toi bien, et crie ce que tu vois.	Держись крепче и кричи, что видишь.
+DZING !	ДЗИНЬ!
+MRAOU !	МЯУ!
+BADABOUM !	БАБАХ!
+AÏE, LE MUR !	ОЙ, СТЕНА!
+À TABLE !	К СТОЛУ!
+EPUOS	ПУС
+DEHORS !	НА СВОБОДЕ!
+Il fait moins trente. La soupe a gelé avant d'avoir passé la porte.	Минус тридцать. Суп замёрз раньше, чем вытек за дверь.
+JUSQU'AU HALL	ДО САМОГО ВЕСТИБЮЛЯ
+La soupe vous a portés le reste du chemin. Elle manque de sel.	Остаток пути вас нёс суп. Соли маловато.
+Les jumelles vous ont gardé une place. Dans le bol.	Близняшки приберегли вам место. В миске.
+Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.	По ковру велосипед едет без единого звука: ангелы пропускают свой первый ход.
+Surprise	Врасплох
+{0} n'a rien entendu venir : ce tour, il ne fera rien.	{0} вас не слышит: в этот ход ничего не сделает.
+n'a rien entendu venir : il ne fait rien ce tour	вас не слышит: в этот ход ничего не делает
+Le tricycle de l'hôtel	Велосипед из отеля
+Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	В следующем бою ангелы не услышат, как вы подъедете: они пропустят свой первый ход.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

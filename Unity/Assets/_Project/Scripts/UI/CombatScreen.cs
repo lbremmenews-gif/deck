@@ -2362,6 +2362,7 @@ namespace Deck.UI
                         break;
                     case "Voice":
                         if (l.vfx == "chaises") { feelAt = hit = ChairsCome(lines, l.text, now); break; }   // les chaises de la télé (CombatScreen.LiveGames12.cs)
+                        if (l.vfx == "tricycle") { TricycleRolls(lines, l.text, now); break; }   // la table arrive sans bruit (CombatScreen.LiveGames13.cs)
                         if (IsMurmur(l)) { StepAt(l.targetId, 0, l.amount, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "oeil_reveil") feelAt = EyeOpens(l, Mathf.Max(hit, now)); // Melchisédech ouvre l'Œil qui réveille, personne n'est blessé
                         break;

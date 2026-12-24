@@ -110,7 +110,7 @@ namespace Deck.UI
 
         /// <summary>
         /// À droite de la barre du haut, avant la carte : mes trois poches de fioles à place fixe (x 1486 à 1654, les crochets du combat),
-        /// puis, vers la gauche, mes reliques, le jeton « Pari tenu », les chaises de la télé et le carnet. Rend le bord gauche occupé.
+        /// puis, vers la gauche, mes reliques, le jeton « Pari tenu », les chaises de la télé, le tricycle et le carnet. Rend le bord gauche occupé.
         /// </summary>
         private float DrawMyRelics(PlayerView v)
         {
@@ -121,7 +121,7 @@ namespace Deck.UI
             sb.Append(wager ? "pari|" : "|");
             if (me != null) foreach (F.RelicV r in me.relics) sb.Append(r.id).Append(',');
             sb.Append(FioleSig(v));
-            sb.Append('|').Append(f.clues).Append(f.fiches.Count).Append('|').Append(f.chairs);
+            sb.Append('|').Append(f.clues).Append(f.fiches.Count).Append('|').Append(f.chairs).Append('|').Append(f.quiet);
             string sig = sb.ToString();
             if (sig == _myRelicsSig && _myRelics != null) return _myRelicsLeft;
             _myRelicsSig = sig;
@@ -158,6 +158,14 @@ namespace Deck.UI
                 Image pill = Img(seat, "pastille_compte", "Combats"); pill.color = TopGold; Local(pill.rectTransform, 16, 18, 26, 26);
                 TextMeshProUGUI n = Txt(pill.transform, f.chairs.ToString(), 14, UiKit.Ink, true); n.margin = Vector4.zero; UiKit.Stretch(n.rectTransform);
                 TipOnText(seat, "Les chaises de la télé", "Au début d'un combat, une chaise tombe sur chaque ange : " + f.chairHit + " dégâts." + (f.chairs > 1 ? " Encore " + f.chairs + " combats." : " Encore un combat."));
+            }
+            if (f.quiet > 0)
+            {
+                // « Pas Très Brillant » : au prochain combat, la table arrive sans bruit
+                x -= 68f;
+                RectTransform trike = UiKit.Rect("Tricycle", _myRelics); Place(trike, x + 34f, 32f, 60f, 50f);
+                Local(Img(trike, "mini_tricycle_ico_tricycle", "Image").rectTransform, 0f, 0f, 58f, 47f);
+                TipOnText(trike, "Le tricycle de l'hôtel", "Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.");
             }
             x = CarnetIcon(_myRelics, f, x);
             _myRelicsLeft = x;
