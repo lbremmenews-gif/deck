@@ -7152,3 +7152,6 @@ Salem tient enfin une vraie boutique.	塞勒姆终于有了真正的店铺。
 Les mini-jeux s'expliquent en trois étapes.	小游戏分三步说明。
 Les nombres du combat ne se recouvrent plus.	战斗数字不再重叠。
 La Collection s'écrit en plus grand.	收藏的文字更大了。
+MENTIONS · FIOLES · OUBLI	印章 · 药瓶 · 遗忘
+Aucune carte ne convient	没有合适的牌
+Dans ton deck, pour l'instant.	目前在你的牌组中。

@@ -7208,3 +7208,6 @@ Salem tient enfin une vraie boutique.	Salem führt endlich einen richtigen Laden
 Les mini-jeux s'expliquent en trois étapes.	Minispiele werden in drei Schritten erklärt.
 Les nombres du combat ne se recouvrent plus.	Zahlen im Kampf überdecken sich nicht mehr.
 La Collection s'écrit en plus grand.	Die Sammlung hat größere Schrift.
+MENTIONS · FIOLES · OUBLI	STEMPEL · PHIOLEN · VERGESSEN
+Aucune carte ne convient	Keine Karte passt
+Dans ton deck, pour l'instant.	In deinem Deck, im Moment.

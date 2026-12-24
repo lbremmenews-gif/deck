@@ -7160,3 +7160,6 @@ Salem tient enfin une vraie boutique.	Salem tiene por fin una tienda de verdad.
 Les mini-jeux s'expliquent en trois étapes.	Los minijuegos se explican en tres pasos.
 Les nombres du combat ne se recouvrent plus.	Los números del combate ya no se tapan.
 La Collection s'écrit en plus grand.	La Colección usa letras más grandes.
+MENTIONS · FIOLES · OUBLI	SELLOS · FRASCOS · OLVIDO
+Aucune carte ne convient	Ninguna carta sirve
+Dans ton deck, pour l'instant.	En tu mazo, por ahora.

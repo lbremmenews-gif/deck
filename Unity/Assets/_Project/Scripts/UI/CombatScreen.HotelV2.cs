@@ -250,7 +250,7 @@ namespace Deck.UI
             if (_bazar)
             {
                 // Salem, assis sur son armoire : un jouet (un clic, il saute et il miaule). Posé 16 px plus à droite que sa découpe
-                // (x 1700) : il touchait le bout de la plaque « MENTIONS · FIOLES · OUBLI » (qui finit à x 1701), il a maintenant de l'air.
+                // (x 1700) : il touchait le bout de la plaque « MENTIONS · FIOLES · OUBLI » (qui finit à x 1702), il a maintenant de l'air.
                 Image cat = ToyPiece(_phase, "jouet_salem", 1716, 72, 140, 224, 50f / 140f, 118f / 224f);
                 if (cat != null) { ToyHit(cat, "salem", "miaou", 0.6f); ToyAnim(cat.rectTransform, null, "salem", ToyMove.Hop); }
             }
@@ -350,6 +350,13 @@ namespace Deck.UI
                 return;
             }
             HotelOverlay("LE BAZAR DE SALEM", 640, "bazar_salem");
+            if (_bazar)
+            {
+                // l'enseigne de l'armoire : la plaque est dans le décor (bazarfond.js, x 1408 à 1702), les mots sont écrits ici pour changer de langue
+                TextMeshProUGUI sign = Txt(_phase, "MENTIONS · FIOLES · OUBLI", 15, UiKit.Ink, true);
+                Place(sign.rectTransform, 1555f, 197f, 236f, 26f);
+                sign.enableAutoSizing = true; sign.fontSizeMin = 9; sign.fontSizeMax = 15; sign.textWrappingMode = TextWrappingModes.NoWrap; sign.raycastTarget = false;
+            }
             _shopSpots.Clear();
             var cards = ho.shop.Where(s => s.kind == "carte").ToList();
             var bin = ho.shop.Where(s => s.kind == "retrait").ToList();
@@ -484,6 +491,11 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Une carte de mon deck peut-elle recevoir cette mention ? Sinon la fiche est grisée et le carton le dit (24 décembre : le choix s'ouvrait vide).</summary>
+        private static bool MentionHasCard(F.FlowView f, F.ShopItemV it) => f.deck.Any(c => MentionMayFit(it.id, c));
+        /// <summary>Tests : pareil, pour la partie affichée.</summary>
+        public bool DebugMentionHasCard(F.ShopItemV it) => _v != null && _v.flow != null && MentionHasCard(_v.flow, it);
+
         /// <summary>
         /// Une mention du bazar (demande de Loïc du 12 décembre : « les mentions ne sont pas claires et c'est vraiment laid ») : une fiche
         /// de papier (Resources/Ui/fiche_mention, 400 x 156) avec son tampon dessiné (mention_&lt;id&gt;), son nom, ce qu'elle fait en clair
@@ -491,7 +503,7 @@ namespace Deck.UI
         /// </summary>
         private void MentionSlip(F.FlowView f, F.ShopItemV it, float cx, float cy)
         {
-            bool ok = it.price <= f.gold;
+            bool fits = MentionHasCard(f, it), ok = it.price <= f.gold && fits;
             Image slip = Img(_phase, "fiche_mention", "Fiche " + it.name);
             Place(slip.rectTransform, cx, cy, 400, 156);
             RectTransform rt = slip.rectTransform;
@@ -513,7 +525,7 @@ namespace Deck.UI
             Local(foot.rectTransform, 16, 52, 148, 16); // s'arrête 10 px avant l'étiquette du prix, pincée sur le coin
             foot.enableAutoSizing = true; foot.fontSizeMin = 10; foot.fontSizeMax = 14; foot.textWrappingMode = TextWrappingModes.NoWrap;
             foreach (TextMeshProUGUI t in new[] { head, nm, tx, foot }) t.raycastTarget = false;
-            if (it.sold) { var cg = slip.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.35f; }
+            if (it.sold || !fits) { var cg = slip.gameObject.AddComponent<CanvasGroup>(); cg.alpha = it.sold ? 0.35f : 0.6f; }
             else if (ok) { F.ShopItemV item = it; MakeClickable(slip, () => BuyItem(item)); HoverLift.Add(slip, rt, new Vector2(0f, -6f)); }
             ShopZone(it, cx, cy, 400f, 172f);
             // Le prix est pincé sur le coin bas droit de la fiche. Pendu sous la planche (cy + 118) comme pour une fiole, il mordait
@@ -546,6 +558,7 @@ namespace Deck.UI
 
         private void BuyItem(F.ShopItemV item)
         {
+            if (item.kind == "mention" && _v != null && _v.flow != null && !MentionHasCard(_v.flow, item)) return; // aucune carte à tamponner : le choix s'ouvrirait vide
             if (item.needsCard) { _pendingBuy = item.index; Redraw(); return; }
             PlayFlow(FK.Buy, item.index);
         }

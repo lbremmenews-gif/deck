@@ -7157,3 +7157,6 @@ Salem tient enfin une vraie boutique.	Salem ha finalmente un vero negozio.
 Les mini-jeux s'expliquent en trois étapes.	I minigiochi si spiegano in tre passi.
 Les nombres du combat ne se recouvrent plus.	I numeri del combattimento non si coprono più.
 La Collection s'écrit en plus grand.	La Collezione ha scritte più grandi.
+MENTIONS · FIOLES · OUBLI	TIMBRI · FIALE · OBLIO
+Aucune carte ne convient	Nessuna carta va bene
+Dans ton deck, pour l'instant.	Nel tuo mazzo, per ora.

@@ -10252,3 +10252,6 @@ Salem tient enfin une vraie boutique.	Salem finally runs a real shop.
 Les mini-jeux s'expliquent en trois étapes.	Mini-games are explained in three steps.
 Les nombres du combat ne se recouvrent plus.	Combat numbers no longer overlap.
 La Collection s'écrit en plus grand.	The Collection uses larger text.
+MENTIONS · FIOLES · OUBLI	STAMPS · VIALS · FORGETTING
+Aucune carte ne convient	No card fits
+Dans ton deck, pour l'instant.	In your deck, for now.

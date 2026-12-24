@@ -8002,8 +8002,17 @@ namespace Deck.UI
             _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
             Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
             // un clic sur la première fiche : le choix de la carte à tamponner
-            var mention = View(s).flow.hotel.shop.First(x => x.kind == "mention");
-            yield return Click(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(1.0f);
+            // (de la première fiche qui a une carte à tamponner ; une fiche sans carte possible est grise et ne s'ouvre pas)
+            var slips = View(s).flow.hotel.shop.Where(x => x.kind == "mention").Take(2).ToList();
+            int gray = slips.FindIndex(x => !Screen.DebugMentionHasCard(x)), good = Mathf.Max(0, slips.FindIndex(x => Screen.DebugMentionHasCard(x)));
+            if (gray >= 0)
+            {
+                yield return this.Move(new Vector2(1640f, 282f + gray * 190f)); yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugShopTalk.EndsWith("Aucune carte ne convient"), "lot BEAU : une mention sans carte possible le dit (" + Screen.DebugShopTalk + ")");
+                yield return BHover("hotel_bazar_mention_sans_carte", new Vector2(1652f, 288f + gray * 190f));
+            }
+            var mention = slips[good];
+            yield return Click(new Vector2(1640f, 282f + good * 190f)); yield return new WaitForSecondsRealtime(1.0f);
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             yield return B("hotel_bazar_tamponner_quelle_carte");
             // l'achat lui-même, par les règles : la première carte du deck qui accepte la mention

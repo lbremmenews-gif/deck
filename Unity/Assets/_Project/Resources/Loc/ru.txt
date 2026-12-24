@@ -7186,3 +7186,6 @@ Salem tient enfin une vraie boutique.	У Салема наконец насто�
 Les mini-jeux s'expliquent en trois étapes.	Мини-игры объясняются в три шага.
 Les nombres du combat ne se recouvrent plus.	Числа в бою больше не перекрываются.
 La Collection s'écrit en plus grand.	В Коллекции буквы стали крупнее.
+MENTIONS · FIOLES · OUBLI	ШТАМПЫ · ФЛАКОНЫ · ЗАБВЕНИЕ
+Aucune carte ne convient	Нет подходящей карты
+Dans ton deck, pour l'instant.	В твоей колоде, пока что.
