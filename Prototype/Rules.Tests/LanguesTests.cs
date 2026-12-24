@@ -88,6 +88,22 @@ namespace Deck.Rules.Tests
             finally { Loc.SetLanguage(Loc.French); Loc.Clear(); }
         }
 
+        /// Un « et » dans le nom d'une carte, une liste après les deux-points, un héros révélé : la phrase ne doit pas se couper au milieu d'un nom.
+        [Theory, MemberData(nameof(All))]
+        public void Un_nom_compose_ne_se_coupe_pas(string lang)
+        {
+            Loc.Load(File.ReadAllText(FileOf(lang)), lang);
+            Loc.SetLanguage(lang);
+            try
+            {
+                Assert.Contains(Loc.T("Cape et Babiole"), Loc.T("Va avec : Cape et Babiole, Le Boa."));
+                Assert.Contains(Loc.T("Ventre Dur"), Loc.T("Tu reçois Ventre Dur, Vague de Vase, Écrasement."));
+                Assert.DoesNotContain("Crapaud", Loc.T("Le Crapaud, révélé"));
+                Assert.DoesNotContain("nourri", Loc.T("La Couleuvre est nourri : +4 PV (14 PV, Morsure 9)."));
+            }
+            finally { Loc.SetLanguage(Loc.French); Loc.Clear(); }
+        }
+
         [Theory, MemberData(nameof(All))]
         public void Cartes_et_evenements_sont_traduits(string lang)
         {
