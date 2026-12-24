@@ -63,6 +63,7 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(3f);
             yield return WindowShot(Path.Combine(dir, "unity_reprise_cinematique.png"));
             if (FilmPlayer.Playing) Say("un film « " + FilmPlayer.Current + " » repart à la reprise", !FilmPlayer.Current.StartsWith("intro_", StringComparison.Ordinal));
+            Say("la cinématique du rôle ne repasse pas à la reprise", !c.Ui.CinematicPlaying);
             c.Ui.SkipCinematic();
             c.Ui.MarkRevealSeen(c.Seat);
             yield return new WaitForSecondsRealtime(1.5f);

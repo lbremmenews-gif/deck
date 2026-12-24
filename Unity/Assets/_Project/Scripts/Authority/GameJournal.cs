@@ -43,8 +43,8 @@ namespace Deck.Authority
 
         public int Count => steps.Count;
 
-        /// <summary>Vrai si ce siège a déjà fait un geste (« S joueur … ») dans cette partie.</summary>
-        public bool PlayedBy(int seat) => steps.Exists(s => s.StartsWith("S " + seat + " ", StringComparison.Ordinal));
+        /// <summary>Vrai si ce siège a déjà fait un geste (« S joueur … », ou « B siège » quand l'essai joue à sa place) dans cette partie.</summary>
+        public bool PlayedBy(int seat) => steps.Exists(s => s == "B " + seat || s.StartsWith("S " + seat + " ", StringComparison.Ordinal));
 
         public void AddSubmit(PlayerIntent i)
         {

@@ -2852,7 +2852,8 @@ namespace Deck.UI
             uw.actOff = off; uw.actScale = s; uw.halo = halo;
             uw.shownCenter = uw.center + off;
             uw.shownScale = s;
-            Transform want = now < uw.liftUntil ? _focusLayer : _units;
+            // une carte de ma main que je lis ou que je tiens reste devant : l'ange qu'un allié frappe à ce moment-là cachait son nom (24 décembre)
+            Transform want = now < uw.liftUntil && _hover == null && _aimCard == null && _drag == null ? _focusLayer : _units;
             if (uw.root.parent != want) uw.root.SetParent(want, false);
             Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
             uw.root.localScale = Vector3.one;
