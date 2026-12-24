@@ -1285,6 +1285,7 @@ namespace Deck.UI
 
             // 1. le fond de chaque case
             var backs = new Dictionary<int, Image>();
+            var painted = new HashSet<int>(); // les cases dont le dos porte un morceau de la fresque de l'étage
             foreach (F.GridCaseV c in g.cases)
             {
                 float cx = x0 + (c.x + 0.5f) * cell, cy = y0 + (c.y + 0.5f) * cell;
@@ -1293,6 +1294,7 @@ namespace Deck.UI
                 Image bg = GridBox(parent, GridCaseColor(c, region), "Case " + c.x + "," + c.y);
                 if (intro) bg.sprite = tile;
                 Place(bg.rectTransform, cx, cy, s, s);
+                if (c.kind == 0 && FresquePiece(bg, g, c.x, c.y, s)) painted.Add(c.x + c.y * n);
                 backs[c.x + c.y * n] = bg;
                 DebugGridCases++;
             }
@@ -1342,6 +1344,7 @@ namespace Deck.UI
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = Mathf.Min(12f * k, 17f); // sur la carte de 5, les mots restent sobres et ne touchent pas les bords
                     Local(lab.rectTransform, 0f, s * 0.5f - 19f * k - (intro ? 5f : 0f), s - 12f * k, 16f * k);
                 }
+                else if (painted.Contains(c.x + c.y * n)) DebugGridMotifs++; // la fresque tient lieu de motif
                 else if (motif != null)
                 {
                     Image wm = Img(top, motif, "Motif de l'étage");
