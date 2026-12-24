@@ -8870,7 +8870,7 @@ Tu le sais, toi : c'est la bonne. 	You know it: it's the right one.
 Au bout d'une ficelle rouge : « 	On the end of a red string: "
 1 point par Bouchée avalée, gardé toute la partie (	1 point per Mouthful swallowed, kept all game (
  utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	 uses, the card upgrades itself for the game. The counter is in the corner of its picture.
- Mention du bazar de Salem, pour toute la partie.	 Mention from Salem's bazaar, for the whole game.
+ Mention du bazar de Salem, pour toute la partie.	 Stamp from Salem's bazaar, for the whole game.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand.
  : « La Cuirasse » arrive alors dans sa main.	: "The Cuirass" then arrives in their hand.
  À Forge 	 At Forge 
