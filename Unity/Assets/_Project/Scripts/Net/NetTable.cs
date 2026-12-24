@@ -40,6 +40,8 @@ namespace Deck.Net
         public static Deck.Authority.GameJournal PendingResume;
         /// <summary>Hôte : ce qu'il faut lui dire après une reprise (« {code} » : le code de la table). OnlineGame l'affiche une fois l'écran posé, puis la vide.</summary>
         public string ResumeNote = "";
+        /// <summary>Partie reprise : le siège de l'hôte s'il y avait déjà joué (l'intro et son rôle ne repassent pas), -1 sinon. Lu une fois par OnlineGame.</summary>
+        public int ResumedSeat = -1;
 
         /// <summary>Hôte : partie complète (6 chapitres) ou courte (2 chapitres).</summary>
         public bool FullGame = true;
@@ -661,6 +663,7 @@ namespace Deck.Net
             _savedSteps = _auth.Journal.Count; _saveDeleted = false;
             Debug.Log("[TABLE] partie reprise : " + j.steps.Count + " gestes rejoués ; amis attendus : " + _awaitPlayers.Count);
             BroadcastLobby();
+            if (j.PlayedBy(hostPlayer)) ResumedSeat = hostPlayer;
             ApplyView(_auth.ViewFor(hostPlayer), null);
             if (_awaitPlayers.Count > 0)
                 ResumeNote = "Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).";

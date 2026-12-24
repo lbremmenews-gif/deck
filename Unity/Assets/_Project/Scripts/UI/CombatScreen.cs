@@ -858,6 +858,9 @@ namespace Deck.UI
                     uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
                     uw.dyingPending = true;
                     _dying.Add(uw);
+                    // sa règle et ses états s'effacent tout de suite : les vivants se resserrent et écrivent les leurs au même endroit (24 décembre)
+                    DestroyChildren(uw.root, "Règle de l'ange");
+                    if (uw.status != null) uw.status.gameObject.SetActive(false);
                 }
                 else DestroyNow(uw.root.gameObject);
             }
@@ -2751,7 +2754,7 @@ namespace Deck.UI
             TickTurnBanner();
             TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
-            if (!_colOnly) Juice.ChainsHidden = _popupOpen || _colOpen; // l'écran de la Collection seule (menu) ne touche pas au combat
+            if (!_colOnly) Juice.HideUnderWindow(_popupOpen || _colOpen); // l'écran de la Collection seule (menu) ne touche pas au combat
             TickFioles();
         }
 
