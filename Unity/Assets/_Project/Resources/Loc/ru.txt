@@ -5909,6 +5909,12 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
+À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанаминь.
+Le jeu se lit en sept langues.	Игра доступна на семи языках.
+Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Пройдено этажей: {0}    ·    Избавлений: {1}    ·    Ошибок трибунала: {2}
+Clique la carte\nà améliorer.	Нажми на карту,\nкоторую улучшаешь.
+Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Одна, за счёт Крота.\nРезультат увидишь до подтверждения.
 Six heures. Une intrusion cette nuit.	Шесть часов. За ночь: одно вторжение.
 La Planche Ouija	Доска Уиджа
 La Statue	Статуя
@@ -5916,9 +5922,9 @@ La Garde de Nuit	Ночная смена
 Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Дух отвечает словом из шести букв, по-французски. Каждый знает его часть. Вместе ставьте указатель на верную букву, по порядку. После третьей ошибки он уходит.
 Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Вас ждут два каменных ангела, по одному в каждом коридоре. Они идут, как только никто не смотрит. Глаза устают: сменяйте друг друга вслух.
 Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Каждый следит за одной камерой. Три маскота бродят и хотят войти. Говорите, где они, и закрывайте нужную дверь. Закрытая дверь сажает батарею.
-Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Твоя мышь тянет указатель. Щёлкни по букве, чтобы подсказать её другим.
+Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Твоя мышь тянет указатель. Нажми на букву, чтобы подсказать её другим.
 Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Удерживай кнопку, чтобы открыть глаза. Мышь выбирает коридор. Правая кнопка: предупредить других.
-Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Щёлкни по двери, чтобы закрыть или открыть её. Щёлкни по маскоту, чтобы ослепить его. Правая кнопка: крикнуть, где он.
+Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Нажми на дверь, чтобы закрыть или открыть её. Нажми на маскота, чтобы ослепить его. Правая кнопка: крикнуть, где он.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Ты знаешь всё слово. Тяни чуть вбок: никто не почувствует, чей палец жульничает.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Скажи, что смотришь, и держи глаза закрытыми. Твоих никто не видит.
 Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Крикни не ту дверь или крикни слишком поздно. Подумают, что ты не разглядел.
@@ -6027,7 +6033,7 @@ Personne n'est entré cette nuit.	Этой ночью никто не вошёл
 La garde s'arrête là.	Смена окончена.
 Une mascotte est entrée cette nuit.	Этой ночью вошёл один маскот.
 Deux mascottes sont entrées cette nuit.	Этой ночью вошли два маскота.
-C'est ta lettre : clique-la pour la souffler.	Это твоя буква: щёлкни по ней, чтобы подсказать.
+C'est ta lettre : clique-la pour la souffler.	Это твоя буква: нажми на неё, чтобы подсказать.
 Quelqu'un d'autre connaît cette lettre. Écoute.	Эту букву знает кто-то другой. Слушай.
 COULOIR\nDE GAUCHE	ЛЕВЫЙ\nКОРИДОР
 COULOIR\nDE DROITE	ПРАВЫЙ\nКОРИДОР
@@ -6049,8 +6055,6 @@ FERMÉE	ЗАКРЫТА
 OUVERTE	ОТКРЫТА
 Ta pioche	Твоя стопка добора
 Rangée par nom, pas dans l'ordre du tirage.	По названию, а не в порядке добора.
-Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
-À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанамен.
 Il te manque {0}	Тебе не хватает: {0}
 pour une carte de ton deck	для карты из твоей колоды
 Survole un article pour savoir ce qu'il fait.	Наведи на товар, чтобы узнать, что он делает.
@@ -6202,9 +6206,6 @@ L'étage 2 est encore plus petit.	Этаж 2 стал ещё меньше.
 Le Péage est refait : un volontaire suffit.	Пошлина переделана: хватит одного добровольца.
 « Comment jouer » se lit en images.	«Как играть» теперь в картинках.
 Le Lexique de la Collection aussi.	Словарь в Коллекции тоже.
-Le jeu se lit en sept langues.	Игра доступна на семи языках.
-Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
-À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанаминь.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	В Тени твои карты бьют очень сильно, но по случайному ангелу. По возвращении в Свет защищается весь стол.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Светотень: в Тени её карты бьют очень сильно, но по случайному ангелу. Долгая ночь: хранит карты с Бдением, растущие каждый ход. Пастырь: поддерживает союзников и вытягивает Признания из ангелов.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Стол на тринадцать. В меню: «Да накормит каждый ближнего своего».

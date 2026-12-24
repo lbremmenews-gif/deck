@@ -5928,6 +5928,12 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Des événements se jouent en mini-jeux.	Manche Ereignisse sind jetzt Minispiele.
+À l'essai : la prison de Guantanamen.	Auf Probe: das Gefängnis von Guantanamen.
+Le jeu se lit en sept langues.	Das Spiel gibt es in sieben Sprachen.
+Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Geschaffte Stockwerke: {0}    ·    Erlösungen: {1}    ·    Irrtümer des Tribunals: {2}
+Clique la carte\nà améliorer.	Klicke die Karte an,\ndie besser werden soll.
+Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Nur eine, spendiert vom Maulwurf.\nDu siehst das Ergebnis vor dem Bestätigen.
 Six heures. Une intrusion cette nuit.	Sechs Uhr. Ein Einbruch heute Nacht.
 La Planche Ouija	Das Ouija-Brett
 La Statue	Die Statue
@@ -6068,8 +6074,6 @@ FERMÉE	ZU
 OUVERTE	OFFEN
 Ta pioche	Dein Nachziehstapel
 Rangée par nom, pas dans l'ordre du tirage.	Nach Namen sortiert, nicht in Ziehreihenfolge.
-Des événements se jouent en mini-jeux.	Manche Ereignisse sind jetzt Minispiele.
-À l'essai : la prison de Guantanamen.	Auf Probe: das Gefängnis von Guantanamen.
 Il te manque {0}	Dir fehlen {0}
 pour une carte de ton deck	für eine Karte deines Decks
 Survole un article pour savoir ce qu'il fait.	Fahr über eine Ware, um zu sehen, was sie tut.
@@ -6221,9 +6225,6 @@ L'étage 2 est encore plus petit.	Stockwerk 2 ist noch kleiner.
 Le Péage est refait : un volontaire suffit.	Die Maut ist neu: Ein Freiwilliger genügt.
 « Comment jouer » se lit en images.	Die „Spielanleitung“ gibt es jetzt in Bildern.
 Le Lexique de la Collection aussi.	Das Glossar der Sammlung ebenso.
-Le jeu se lit en sept langues.	Das Spiel gibt es in sieben Sprachen.
-Des événements se jouent en mini-jeux.	Einige Ereignisse sind jetzt Minispiele.
-À l'essai : la prison de Guantanamen.	Zur Probe: das Gefängnis von Guantanamen.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	Im Schatten schlagen deine Karten sehr hart zu, auf einen zufälligen Engel. Zurück im Licht schützt sich der ganze Tisch.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Helldunkel: Im Schatten schlagen ihre Karten sehr hart zu, auf einen zufälligen Engel. Die lange Nacht: behält Wache-Karten, die jeden Zug wachsen. Der Hirte: unterstützt Verbündete und bringt Engel zum Gestehen.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Dreizehn Gedecke. Auf der Karte: „Jeder speise seinen Nächsten.“

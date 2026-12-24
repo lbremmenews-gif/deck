@@ -7090,6 +7090,12 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Des événements se jouent en mini-jeux.	Some events play as mini-games.
+À l'essai : la prison de Guantanamen.	On trial: Guantanamen prison.
+Le jeu se lit en sept langues.	The game now reads in seven languages.
+Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Floors cleared: {0}    ·    Deliverances: {1}    ·    Trial mistakes: {2}
+Clique la carte\nà améliorer.	Click the card\nto upgrade.
+Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Just one, courtesy of the Mole.\nYou'll see the result before confirming.
 Six heures. Une intrusion cette nuit.	Six o'clock. One break-in tonight.
 La Planche Ouija	The Ouija Board
 La Statue	The Statue
@@ -7230,8 +7236,6 @@ FERMÉE	CLOSED
 OUVERTE	OPEN
 Ta pioche	Your draw pile
 Rangée par nom, pas dans l'ordre du tirage.	Sorted by name, not in draw order.
-Des événements se jouent en mini-jeux.	Some events play as mini-games.
-À l'essai : la prison de Guantanamen.	On trial: Guantanamen prison.
 Il te manque {0}	You're short {0}
 pour une carte de ton deck	for a card in your deck
 Survole un article pour savoir ce qu'il fait.	Hover over an item to see what it does.
@@ -7383,9 +7387,6 @@ L'étage 2 est encore plus petit.	Floor 2 is even smaller.
 Le Péage est refait : un volontaire suffit.	The Toll is redone: one volunteer is enough.
 « Comment jouer » se lit en images.	"How to play" is now told in pictures.
 Le Lexique de la Collection aussi.	So is the Collection's Glossary.
-Le jeu se lit en sept langues.	The game now reads in seven languages.
-Des événements se jouent en mini-jeux.	Some events are now mini-games.
-À l'essai : la prison de Guantanamen.	Being tested: the prison of Guantanamen.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	In Shadow, your cards strike very hard, at a random angel. Back in Light, the whole table shields itself.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Chiaroscuro: in Shadow, its cards strike very hard, at a random angel. The Long Night: keeps its Vigil cards, which grow every turn. The Shepherd: supports its allies and makes the angels confess.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Thirteen places set. On the menu: "Let each feed his neighbor."

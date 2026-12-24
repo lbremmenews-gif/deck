@@ -5876,6 +5876,12 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Des événements se jouent en mini-jeux.	部分事件变成了小游戏。
+À l'essai : la prison de Guantanamen.	试行：关塔那阿门监狱。
+Le jeu se lit en sept langues.	游戏现有七种语言。
+Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	通过楼层：{0}    ·    解救：{1}    ·    审判失误：{2}
+Clique la carte\nà améliorer.	点击要升级的\n牌。
+Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	只能一张，鼹鼠请客。\n确认前会先看到结果。
 Six heures. Une intrusion cette nuit.	六点了。今晚一次入侵。
 La Planche Ouija	通灵板
 La Statue	雕像
@@ -6016,8 +6022,6 @@ FERMÉE	已关
 OUVERTE	已开
 Ta pioche	你的抽牌堆
 Rangée par nom, pas dans l'ordre du tirage.	按名称排列，不是抽牌顺序。
-Des événements se jouent en mini-jeux.	部分事件变成了小游戏。
-À l'essai : la prison de Guantanamen.	试行：关塔那阿门监狱。
 Il te manque {0}	你还差{0}
 pour une carte de ton deck	用于你牌组中的一张牌
 Survole un article pour savoir ce qu'il fait.	将鼠标移到商品上，查看它的作用。
@@ -6169,9 +6173,6 @@ L'étage 2 est encore plus petit.	第2层变得更小了。
 Le Péage est refait : un volontaire suffit.	过路费重做了：一个志愿者就够。
 « Comment jouer » se lit en images.	“玩法说明”改成了图画。
 Le Lexique de la Collection aussi.	收藏里的词汇表也是。
-Le jeu se lit en sept langues.	游戏现有七种语言。
-Des événements se jouent en mini-jeux.	部分事件变成了小游戏。
-À l'essai : la prison de Guantanamen.	试验中：关塔那阿门监狱。
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	在暗影中，你的牌打得很重，但目标是随机天使。回到光明时，全桌得到保护。
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	明暗：暗影中，卡牌打得很重，但目标是随机天使。长夜：保留每回合成长的守夜牌。牧者：支援盟友，让天使忏悔。
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	十三副餐具。菜单上写着：“愿人人喂饱自己的邻人。”

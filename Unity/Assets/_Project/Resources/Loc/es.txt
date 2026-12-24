@@ -5887,6 +5887,12 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Des événements se jouent en mini-jeux.	Algunos eventos se juegan como minijuegos.
+À l'essai : la prison de Guantanamen.	A prueba: la prisión de Guantanamén.
+Le jeu se lit en sept langues.	El juego se lee en siete idiomas.
+Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Pisos superados: {0}    ·    Liberaciones: {1}    ·    Errores del tribunal: {2}
+Clique la carte\nà améliorer.	Haz clic en la carta\nque quieres mejorar.
+Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Una sola, invita el Topo.\nVerás el resultado antes de confirmar.
 Six heures. Une intrusion cette nuit.	Las seis. Una intrusión esta noche.
 La Planche Ouija	La Tabla Ouija
 La Statue	La Estatua
@@ -6027,8 +6033,6 @@ FERMÉE	CERRADA
 OUVERTE	ABIERTA
 Ta pioche	Tu pila de robo
 Rangée par nom, pas dans l'ordre du tirage.	Ordenada por nombre, no en el orden de robo.
-Des événements se jouent en mini-jeux.	Algunos eventos se juegan como minijuegos.
-À l'essai : la prison de Guantanamen.	A prueba: la prisión de Guantanamen.
 Il te manque {0}	Te faltan {0}
 pour une carte de ton deck	para una carta de tu mazo
 Survole un article pour savoir ce qu'il fait.	Pasa el ratón por un artículo para saber qué hace.
@@ -6180,9 +6184,6 @@ L'étage 2 est encore plus petit.	El piso 2 es aún más pequeño.
 Le Péage est refait : un volontaire suffit.	El Peaje está rehecho: basta un voluntario.
 « Comment jouer » se lit en images.	«Cómo jugar» se lee en imágenes.
 Le Lexique de la Collection aussi.	El Glosario de la Colección también.
-Le jeu se lit en sept langues.	El juego se lee en siete idiomas.
-Des événements se jouent en mini-jeux.	Algunos eventos son minijuegos.
-À l'essai : la prison de Guantanamen.	A prueba: la prisión de Guantanamén.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	En Sombra, tus cartas golpean muy fuerte, a un ángel al azar. Al volver a la Luz, toda la mesa se protege.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Claroscuro: en Sombra, sus cartas golpean muy fuerte, a un ángel al azar. La Larga Noche: guarda sus cartas de Vigilia, que crecen cada turno. El Pastor: apoya a sus aliados y hace confesar a los ángeles.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Trece cubiertos. En el menú: «Que cada uno alimente a su prójimo.»
