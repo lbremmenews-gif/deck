@@ -1982,6 +1982,8 @@ namespace Deck.UI
 
         // la carte en grand (C) : le nom de l'étage à gauche, le plateau au milieu, les étages dessous (Docs/maquette-vfx/cartegrande.js lit ces mesures)
         private const float CgSide = 812f, CgX = 554f, CgY = 108f, CgTextX = 277f, CgTextW = 470f, CgFloorY = 466f, CgNameY = 546f, CgRightX = 1643f, CgMotifY = 460f, CgMotif = 300f, CgHintY = 680f;
+        // le pas : à droite, la direction, la case où la table arrive, son nom
+        private const float CgDirY = 366f, CgCaseY = 516f, CgCase = 190f, CgKindY = 672f;
 
         /// <summary>La carte par-dessus l'écran en cours (C, ou l'icône de la carte) : le plateau seul, pour regarder. Depuis le 24 décembre,
         /// sur un fond plein à la couleur de l'étage (comme son affiche, GridStep.cs), et non plus dans une boîte crème par-dessus l'écran voilé.</summary>
@@ -1995,26 +1997,13 @@ namespace Deck.UI
             UiKit.Stretch(root);
             F.GridV g = f.grid;
             bool floors = g.floors > 1;
-            Color ground = Color.Lerp(UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), UiKit.Ink, 0.34f);
-            Image veil = GridBox(root, ground, "Fond de l'étage");
-            PlaceTL(veil.rectTransform, -400f, 62f, StageW + 800f, StageH + 400f); // la barre du haut reste visible
+            Color ground;
+            Image veil = GridStageOn(root, g, out ground);
             veil.raycastTarget = true;
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
-            RectTransform frame = UiKit.Rect("Rayons, sous la barre", root);
-            PlaceTL(frame, -400f, 62f, StageW + 800f, StageH);
-            frame.gameObject.AddComponent<RectMask2D>();
-            Image rays = Img(frame, "notes_rayons", "Rayons"); rays.raycastTarget = false;
-            if (rays.sprite == null) rays.enabled = false;
-            rays.color = UiKit.Glow(ground, NsRays);
-            Local(rays.rectTransform, 0f, CgY + CgSide * 0.5f - 62f - StageH * 0.5f, NsRaysSize, NsRaysSize);
-
             float cell = CgSide / GridSpan(g);
-            GridOverlayText(root, floors ? "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LA CARTE", 26, true, CgTextX, CgFloorY, CgTextW, 40f);
-            string place = floors ? g.floorName : "Le Paradis";
-            TextMeshProUGUI name = GridOverlayText(root, Caps(place), 66, true, CgTextX, CgNameY, CgTextW, 86f);
-            Gothic(name, place);
             Sprite motif = floors && g.theme >= 1 && g.theme <= 6 && _art != null ? _art.Ui("motif_etage_" + g.theme) : null;
             if (motif != null)
             {
@@ -2026,6 +2015,26 @@ namespace Deck.UI
             if (floors) GridFloors(root, g, CgX, CgY + CgSide + 30f, CgSide);
             else GridLegend(root, CgX, CgY + CgSide + 44f, CgSide);
             GridOverlayText(root, "C ou Échap pour refermer", 22, false, CgRightX, CgHintY, 400f, 36f);
+        }
+
+        /// <summary>Le fond plein à la couleur de l'étage, sous la barre du haut, ses rayons, et le nom de l'étage à gauche : la carte en grand et le pas.</summary>
+        private Image GridStageOn(RectTransform root, F.GridV g, out Color ground)
+        {
+            bool floors = g.floors > 1;
+            ground = Color.Lerp(UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), UiKit.Ink, 0.34f);
+            Image flat = GridBox(root, ground, "Fond de l'étage");
+            PlaceTL(flat.rectTransform, -400f, 62f, StageW + 800f, StageH + 400f); // la barre du haut reste visible
+            RectTransform frame = UiKit.Rect("Rayons, sous la barre", root);
+            PlaceTL(frame, -400f, 62f, StageW + 800f, StageH);
+            frame.gameObject.AddComponent<RectMask2D>();
+            Image rays = Img(frame, "notes_rayons", "Rayons"); rays.raycastTarget = false;
+            if (rays.sprite == null) rays.enabled = false;
+            rays.color = UiKit.Glow(ground, NsRays);
+            Local(rays.rectTransform, 0f, CgY + CgSide * 0.5f - 62f - StageH * 0.5f, NsRaysSize, NsRaysSize);
+            GridOverlayText(root, floors ? "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LA CARTE", 26, true, CgTextX, CgFloorY, CgTextW, 40f);
+            string place = floors && !string.IsNullOrEmpty(g.floorName) ? g.floorName : "Le Paradis";
+            Gothic(GridOverlayText(root, Caps(place), 66, true, CgTextX, CgNameY, CgTextW, 86f), place);
+            return flat;
         }
 
         private TextMeshProUGUI GridOverlayText(Transform parent, string s, float size, bool bold, float cx, float cy, float w, float h)
