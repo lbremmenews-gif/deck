@@ -47,6 +47,7 @@ namespace Deck.UI
         private void OnEndTurn()
         {
             DebugEndTurnCalls++;
+            DropTipOf(_endRt);
             if (IAmBoss) { CancelAim(); PlayFlow(FK.BossCommit); return; }
             if (CanTakeBack(_v))
             {
