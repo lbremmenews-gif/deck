@@ -654,13 +654,13 @@ namespace Deck.UI
             for (; size >= 16f; size -= 1f)
             {
                 total = 0f;
-                foreach (TextMeshProUGUI st in lines) { st.fontSize = size; total += st.GetPreferredValues(st.text, textW, 0f).y + 8f; }
+                foreach (TextMeshProUGUI st in lines) { st.fontSize = size; total += st.Measure(st.text, textW, 0f).y + 8f; }
                 if (total <= room) break;
             }
             float yy = top;
             foreach (TextMeshProUGUI st in lines)
             {
-                float hgt = st.GetPreferredValues(st.text, textW, 0f).y;
+                float hgt = st.Measure(st.text, textW, 0f).y;
                 PlaceTL(st.rectTransform, L + 30, yy, textW, hgt + 4f);
                 Image dot = Img(ink, "notes_puce", "Puce");
                 if (dot.sprite != null) Place(dot.rectTransform, L + 9, yy + size * 0.68f, 16, 16); else { dot.color = UiKit.Red; Place(dot.rectTransform, L + 9, yy + size * 0.68f, 8, 8); }
@@ -737,7 +737,7 @@ namespace Deck.UI
             Image strip = Img(_page, null, "Étiquette"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);
             TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Hex(0xa8321f), false);
             Place(warn.rectTransform, 700, 1040, 1100, 30);
-            Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.GetPreferredValues(warn.text).x + 48f), 42);
+            Place(strip.rectTransform, 700, 1040, Mathf.Min(1100f, warn.Measure(warn.text).x + 48f), 42);
         }
 
         private void DrawSettings()

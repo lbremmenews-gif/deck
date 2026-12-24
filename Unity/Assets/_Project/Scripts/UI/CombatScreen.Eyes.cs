@@ -343,7 +343,7 @@ namespace Deck.UI
             DebugEyeStrip = title + " | " + text;
             TextMeshProUGUI t = Txt(strip, body, 20, UiKit.Ink, false, TextAlignmentOptions.Center);
             t.textWrappingMode = TextWrappingModes.Normal;
-            float tw = sw - 140f, th = t.GetPreferredValues(body, tw, 0f).y;
+            float tw = sw - 140f, th = t.Measure(body, tw, 0f).y;
             float sh = Mathf.Min(140f, Mathf.Max(96f, th + 36f));
             if (th + 36f > sh) { t.enableAutoSizing = true; t.fontSizeMin = 14f; t.fontSizeMax = 20f; th = sh - 36f; }
             strip.sizeDelta = new Vector2(sw, sh);

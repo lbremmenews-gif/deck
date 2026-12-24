@@ -211,7 +211,7 @@ namespace Deck.UI
             TextMeshProUGUI body = Txt(box, k.text ?? "", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
             float textW = _tipWNow - 22f - 20f;
-            float th = body.GetPreferredValues(k.text ?? "", textW, 0f).y;
+            float th = body.Measure(k.text ?? "", textW, 0f).y;
             float h = 20f + 30f + 10f + th + 18f;
             Image shadow = Img(box, "__aucun", "Ombre"); shadow.sprite = null; shadow.color = new Color(0f, 0f, 0f, 0.22f);
             Image ink = Img(box, "__aucun", "Bord"); ink.sprite = null; ink.color = UiKit.Ink;

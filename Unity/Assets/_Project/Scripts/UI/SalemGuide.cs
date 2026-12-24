@@ -229,7 +229,7 @@ namespace Deck.UI
             TextMeshProUGUI body = Label(root, art, tip.text ?? "", 21f, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 4f;
-            float th = body.GetPreferredValues(tip.text ?? "", textW, 0f).y;
+            float th = body.Measure(tip.text ?? "", textW, 0f).y;
             float h = Mathf.Max(MinH, 16f + 28f + 8f + th + 14f + 50f + 16f);
             height = h;
             root.sizeDelta = new Vector2(bw, h);

@@ -553,7 +553,7 @@ namespace Deck.UI
             float size = w < 300f ? 17f : 19f;
             n.Name = Txt(n.Label.rectTransform, s.Title, size, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
             n.Name.textWrappingMode = TextWrappingModes.NoWrap;
-            float tw = n.Name.GetPreferredValues(s.Title).x;
+            float tw = n.Name.Measure(s.Title).x;
             Local(n.Name.rectTransform, 18, -1, tw + 8f, 36);
             Image picto = Img(n.Label.rectTransform, s.Picto, "Picto"); Local(picto.rectTransform, -tw * 0.5f - 4f, -1, 30, 30);
             if (picto.sprite == null) picto.enabled = false; else picto.color = Color.white;
@@ -569,7 +569,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = Txt(n.Lines, l, fs, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
-                wide = Mathf.Max(wide, t.GetPreferredValues(l).x);
+                wide = Mathf.Max(wide, t.Measure(l).x);
                 texts.Add(t);
             }
             if (wide > textW - 4f) fs = Mathf.Floor(fs * (textW - 4f) / wide * 2f) * 0.5f;

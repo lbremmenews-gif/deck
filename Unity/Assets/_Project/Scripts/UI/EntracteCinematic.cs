@@ -70,7 +70,7 @@ namespace Deck.UI
             _hint.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.85f); // il faut la lire : on ne passe plus d'un clic
             // le rond qui se remplit tant qu'on reste appuyé : à gauche de la consigne, sur sa ligne (il vit avec elle ;
             // au-dessus il toucherait le titre)
-            float hintW = _hint.GetPreferredValues(SkipHold.Hint).x;
+            float hintW = _hint.Measure(SkipHold.Hint).x;
             RectTransform ringBox = UiKit.Rect("Rond", _hint.rectTransform);
             ringBox.anchorMin = ringBox.anchorMax = new Vector2(0.5f, 0.5f);
             ringBox.pivot = new Vector2(0.5f, 0.5f);

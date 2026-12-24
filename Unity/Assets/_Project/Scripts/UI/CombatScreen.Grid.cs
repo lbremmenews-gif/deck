@@ -445,7 +445,7 @@ namespace Deck.UI
                 if (subTip != null)
                 {
                     // la boîte suit la ligne écrite (une ligne) : la bulle ne s'ouvre pas sous les cartes
-                    sb.rectTransform.sizeDelta = new Vector2(Mathf.Min(GridRw - 20f, sb.GetPreferredValues(sub).x + 8f), 30f);
+                    sb.rectTransform.sizeDelta = new Vector2(Mathf.Min(GridRw - 20f, sb.Measure(sub).x + 8f), 30f);
                     PlaceTL(sb.rectTransform, GridRx, 136f, sb.rectTransform.sizeDelta.x, 30f);
                     TipOnText(sb.rectTransform, "Le Chef", subTip);
                 }
@@ -1278,7 +1278,7 @@ namespace Deck.UI
                         TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
                         sab.textWrappingMode = TextWrappingModes.NoWrap;
                         PlaceTL(sab.rectTransform, GridRx, 966f, 250f, 28f);
-                        float sx = GridRx + Mathf.Min(250f, sab.GetPreferredValues("SABOTAGES DU POSSÉDÉ").x) + 22f;
+                        float sx = GridRx + Mathf.Min(250f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
                         for (int k = 0; k < total; k++)
                         {
                             Image drop = Img(_phase, k < g.sabLeft ? "sabot_reste" : "sabot_parti", k < g.sabLeft ? "Sabotage qui lui reste" : "Sabotage parti");
@@ -1423,7 +1423,7 @@ namespace Deck.UI
             TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
             sab.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(sab.rectTransform, GridRx, y, 250f, 28f);
-            float sx = GridRx + Mathf.Min(250f, sab.GetPreferredValues("SABOTAGES DU POSSÉDÉ").x) + 22f;
+            float sx = GridRx + Mathf.Min(250f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
             bool art = ink && _art.Ui("sabot_reste") != null;
             for (int k = 0; k < total; k++)
             {
@@ -1906,7 +1906,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = Txt(parent, GridRegionNames[r], 15, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
-                float tw = Mathf.Ceil(t.GetPreferredValues(GridRegionNames[r]).x) + 4f;
+                float tw = Mathf.Ceil(t.Measure(GridRegionNames[r]).x) + 4f;
                 texts.Add(t);
                 used += 20f + tw;
             }
@@ -1918,7 +1918,7 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = texts[r - 1];
                 t.fontSize = size;
-                float tw = Mathf.Ceil(t.GetPreferredValues(GridRegionNames[r]).x) + 4f;
+                float tw = Mathf.Ceil(t.Measure(GridRegionNames[r]).x) + 4f;
                 Image chip = GridBox(parent, UiKit.Hex(GridRegionHex[r]), "Région " + GridRegionNames[r]);
                 PlaceTL(chip.rectTransform, x, y - 7f, 14f, 14f);
                 PlaceTL(t.rectTransform, x + 20f, y - 11f, tw, 22f);

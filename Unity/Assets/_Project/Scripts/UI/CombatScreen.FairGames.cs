@@ -156,7 +156,7 @@ namespace Deck.UI
             TextMeshProUGUI count = FairTxt(_phase, "", 660, 380, 600, 220, 190, UiKit.Cream);
             Image ruleBox = FairBox(_phase, 340, 632, 1240, 66, new Color(0.07f, 0.04f, 0.08f, 0.86f), "Bande de la consigne"); ruleBox.raycastTarget = false;   // elle s'écrivait sur les paupières du tir (24 décembre)
             TextMeshProUGUI rule = FairTxt(_phase, _fairGame < a.rules.Length ? a.rules[_fairGame] : "", 360, 620, 1200, 90, 30, UiKit.Cream, false);
-            float ruleH = Mathf.Min(120f, rule.GetPreferredValues(rule.text, 1200f, 0f).y + 26f); PlaceTL(ruleBox.rectTransform, 340, 665f - ruleH * 0.5f, 1240, ruleH);
+            float ruleH = Mathf.Min(120f, rule.Measure(rule.text, 1200f, 0f).y + 26f); PlaceTL(ruleBox.rectTransform, 340, 665f - ruleH * 0.5f, 1240, ruleH);
             float t0 = _fairT0; int game = _fairKind; string id = _fairId; int last = -1;
             _mapAnim.Add((now, st) =>
             {

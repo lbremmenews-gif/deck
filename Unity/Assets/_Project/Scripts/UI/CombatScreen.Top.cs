@@ -233,7 +233,7 @@ namespace Deck.UI
             // la boîte du titre garde son bord gauche (790) et s'arrête avant les reliques : avec beaucoup de reliques, « PAS 0 · SALEM » passait dessous
             PlaceTL(_chapterT.rectTransform, 790f, 10f, Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
             // pas la place pour le nom de l'étage : on ne l'écrit pas, plutôt que « LA … » (24 décembre) ; il se lit au-dessus de la carte
-            if (DebugTopAwake.Length > 0 && _chapterT.GetPreferredValues(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
+            if (DebugTopAwake.Length > 0 && _chapterT.Measure(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
                 _chapterT.text = "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>";
             DrawOthers(v);
         }

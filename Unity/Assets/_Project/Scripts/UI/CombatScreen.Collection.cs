@@ -245,7 +245,7 @@ namespace Deck.UI
                 bool shown = !ColHasFace(id) || id == _colTab;
                 if (!shown) { words.Add(0f); continue; }
                 TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, id == _colTab);
-                words.Add(probe.GetPreferredValues(ColTabs[id]).x);
+                words.Add(probe.Measure(ColTabs[id]).x);
                 DestroyNow(probe.gameObject);
             }
             int n = order.Count, faces = order.Count(ColHasFace);
@@ -336,7 +336,7 @@ namespace Deck.UI
             foreach (int id in order)
             {
                 TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, false);
-                widths.Add(probe.GetPreferredValues(ColTabs[id]).x);
+                widths.Add(probe.Measure(ColTabs[id]).x);
                 DestroyNow(probe.gameObject);
             }
             float gap = Mathf.Max(18f, (1768f - widths.Sum()) / (order.Count - 1));

@@ -88,7 +88,7 @@ namespace Deck.UI
                 nm.textWrappingMode = TextWrappingModes.NoWrap;
                 nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 20;
                 Place(nm.rectTransform, cx, ElectNameY, 176f, 28f);
-                float tw = Mathf.Min(176f, nm.GetPreferredValues(label).x);
+                float tw = Mathf.Min(176f, nm.Measure(label).x);
                 // Chef par étage : un Chef sortant l'est parce qu'il a été trop lent ; il ne vote pas (bulletin blanc d'office) : pas de coche, la note le dit
                 bool silent = outgoing && g.chiefPerFloor;
                 if (!silent)
