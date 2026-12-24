@@ -87,6 +87,7 @@ namespace Deck.UI
         public void ShowCollectionTab(int tab)
         {
             _colTab = Mathf.Clamp(tab, 0, ColTabs.Length - 1);
+            _htPage = 0;
             if (!ColOrder().Contains(_colTab)) _colTab = 0; // un héros pas encore débloqué n'a pas d'onglet
             _colScroll = 0f;
             _colUp.Clear();
@@ -114,7 +115,7 @@ namespace Deck.UI
             if (mouse != null && Application.isPlaying)
             {
                 float wy = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(wy) > 0.01f) ScrollCollection(-Mathf.Sign(wy) * 90f);
+                if (Mathf.Abs(wy) > 0.01f && !HowToWheel(-wy)) ScrollCollection(-Mathf.Sign(wy) * 90f);
             }
             // confort (21 décembre) : le clavier feuillette aussi. Flèches gauche / droite = onglet voisin (les héros pas encore
             // débloqués sont sautés) ; haut / bas = un cran de molette ; Page préc. / suiv. = une page ; Début / Fin = tout en haut / en bas.
@@ -129,6 +130,12 @@ namespace Deck.UI
                     Sfx.Play("clic");
                     ShowCollectionTab(next);
                     return;
+                }
+                if (ColIsBook)
+                {
+                    // « Comment jouer » et le Lexique : une page à la fois (CombatScreen.HowTo.cs)
+                    if (kb.downArrowKey.wasPressedThisFrame || kb.pageDownKey.wasPressedThisFrame) { HowToGo(_htPage + 1); return; }
+                    if (kb.upArrowKey.wasPressedThisFrame || kb.pageUpKey.wasPressedThisFrame) { HowToGo(_htPage - 1); return; }
                 }
                 if (kb.downArrowKey.wasPressedThisFrame) ScrollCollection(90f);
                 if (kb.upArrowKey.wasPressedThisFrame) ScrollCollection(-90f);
@@ -326,102 +333,6 @@ namespace Deck.UI
                 x += w + gap;
             }
             InkStroke(_colLayer, 76, 184, 1768, 3, 0f);
-        }
-
-        // ------------------------------------------------------------------ comment jouer
-
-        private float DrawHowTo(RectTransform c)
-        {
-            var pages = _codex.howTo;
-            for (int i = 0; i < pages.Count && i < 9; i++)
-            {
-                float cx = 360f + (i % 3) * 600f, cy = 140f + (i / 3) * 284f;
-                float tilt = ((i * 53) % 5 - 2) * 0.55f;
-                RectTransform t = Ticket(c, pages[i].title, pages[i].text, "", cx, cy, 548, 252, tilt, null);
-                // survolé, le billet se soulève de 6 px, comme une carte de la Collection (polir, 21 décembre)
-                Transform paperT = t.Find("Papier");
-                if (paperT != null && paperT.GetComponent<Image>() is Image paperIm) { paperIm.raycastTarget = true; HoverLift.Add(paperIm, t, new Vector2(0f, -6f)); }
-                // le texte laisse la place du petit dessin à gauche
-                foreach (TextMeshProUGUI tx in t.GetComponentsInChildren<TextMeshProUGUI>())
-                {
-                    RectTransform r = tx.rectTransform;
-                    r.anchoredPosition += new Vector2(62f, 0f);
-                    r.sizeDelta -= new Vector2(124f, 0f);
-                    tx.enableAutoSizing = true; tx.fontSizeMin = 13;
-                    if (tx.textWrappingMode == TextWrappingModes.Normal) tx.lineSpacing = 6f; // un peu d'air entre les lignes
-                }
-                // 20 décembre (polir) : le numéro passe en chiffre romain rouge en tête de la colonne du dessin, sous lui un filet,
-                // et une marge rouge de cahier sépare le dessin du texte
-                TextMeshProUGUI num = Txt(t, Roman(i + 1), 34, UiKit.Red, true, TextAlignmentOptions.Center, 2);
-                Local(num.rectTransform, -206f, -88f, 116f, 44f);
-                Image under = Img(t, "notes_trait", "Filet du numéro");
-                if (under.sprite == null) { under.color = UiKit.Red; Local(under.rectTransform, -206f, -62f, 54f, 2f); }
-                else { under.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.8f); Local(under.rectTransform, -206f, -62f, 70f, 8f); }
-                Image margin = Img(t, "__aucun", "Marge"); margin.sprite = null;
-                margin.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.35f);
-                Local(margin.rectTransform, -140f, 0f, 2f, 216f);
-                HowToPicture(t, pages[i].title);
-            }
-            // confort (21 décembre) : les raccourcis, qu'on ne trouvait nulle part, sur un long billet sous les pages
-            int rows = Mathf.Max(1, Mathf.CeilToInt(Mathf.Min(pages.Count, 9) / 3f));
-            float ky = 140f + rows * 284f - 30f - 98f + 64f; // revue PC 39 : billet de 128 de haut (le bas de 196 restait vide), même haut
-            RectTransform keys = Ticket(c, "Raccourcis",
-                "<b>1</b> à <b>0</b> : jouer la carte de ce rang   ·   <b>E</b> : finir le tour   ·   <b>clic droit</b> : reposer la carte visée   ·   <b>C</b> : la carte   ·   <b>D</b> : ton deck\n"
-                + "<b>Échap</b> : le menu (règles, collection…)   ·   dans la Collection, les <b>flèches</b> feuillettent   ·   pour passer une cinématique, <b>maintiens</b> clic ou Espace 2 s\n"
-                + "<i>Les chiffres et E se coupent dans les Réglages (CLAVIER EN COMBAT).</i>",
-                "", 960f, ky, 1748f, 128f, 0f, null);
-            foreach (TextMeshProUGUI tx in keys.GetComponentsInChildren<TextMeshProUGUI>()) { tx.enableAutoSizing = true; tx.fontSizeMin = 13; tx.richText = true; }
-            DebugCollectionLast = "comment_jouer:" + pages.Count;
-            return ky + 64f + 40f;
-        }
-
-        /// <summary>Le petit dessin d'une page : des pièces déjà dans le jeu.</summary>
-        private void HowToPicture(RectTransform ticket, string pageTitle)
-        {
-            RectTransform pic = UiKit.Rect("Dessin", ticket);
-            Local(pic, -274f + 68f, 34f, 116f, 160f); // sous le numéro romain
-            pic.localScale = new Vector3(0.86f, 0.86f, 1f);
-            void Sprite(string name, float w, float h, Color? tint = null)
-            {
-                Image im = Img(pic, name, "Dessin " + name);
-                if (im.sprite == null) im.color = UiKit.Muted; else if (tint.HasValue) im.color = tint.Value;
-                Local(im.rectTransform, 0, 0, w, h);
-                im.preserveAspect = true;
-            }
-            void Card(Texture2D tex, float x, float y, float w, float tilt)
-            {
-                if (tex == null) return;
-                RectTransform r = UiKit.Rect("Carte", pic);
-                var ri = r.gameObject.AddComponent<RawImage>();
-                ri.texture = tex; ri.raycastTarget = false;
-                ri.uvRect = new Rect(0, 1f - 1f / Deck.Vfx.CardFlipbook.Rows, 1f / Deck.Vfx.CardFlipbook.Columns, 1f / Deck.Vfx.CardFlipbook.Rows);
-                Local(r, x, y, w * 1.2f, w * 1.5625f * 1.2f);
-                r.localEulerAngles = new Vector3(0, 0, tilt);
-            }
-            // le dessin suit le titre de la page (les pages ne sont pas les mêmes sur la grande carte et en chapitres)
-            switch (pageTitle)
-            {
-                case "Le but": { string[] cl = { "rat", "crapaud", "hibou", "serpent" }; for (int k = 0; k < 4; k++) Card(FlipNamed(cl[k]), -22.5f + k * 15f, -8f + k * 6f, 48f, 9f - k * 6f); break; } // éventail plus petit : il sortait du billet à gauche et touchait le texte à droite
-                case "Ton tour": Sprite("picto_main", 96, 96); break;
-                case "Les anges": Card(FlipNamed("gabriel") ?? FlipNamed("clairon"), 0, 0, 96f, -3f); break;
-                case "Les Marques et les états": Sprite("picto_oeil", 104, 68); break;
-                case "La grande carte":
-                case "Les étages": Sprite("picto_fleche", 92, 92); break;
-                case "Le Chef et la Lanterne": Sprite("picto_couronne", 96, 96); break;
-                case "Le Chef et la boule": Sprite("picto_boule", 104, 104); break;
-                case "Ton deck et ta vie": Sprite("picto_coeur", 96, 96); break;
-                case "Entre deux combats": Sprite("hotel_sonnette", 104, 104); break;
-                case "Les événements":
-                {
-                    Texture2D rt = _codex.relics.Count > 0 ? RelicTex(_codex.relics[0].id) : null;
-                    if (rt != null) { RectTransform r = UiKit.Rect("Relique", pic); var ri = r.gameObject.AddComponent<RawImage>(); ri.texture = rt; ri.raycastTarget = false; Local(r, 0, 0, 104, 104); }
-                    else Sprite("picto_couronne", 96, 96);
-                    break;
-                }
-                case "Le possédé": Sprite("picto_oeil", 104, 68, UiKit.Hex(0xe8573f)); break;
-                case "L'enquête": Sprite("bulletin", 104, 72); break;
-                default: Sprite("tampon_ordonne", 116, 60); break;
-            }
         }
 
         // ------------------------------------------------------------------ cartes
@@ -763,33 +674,6 @@ namespace Deck.UI
             if (hit == null) return false;
             hit.GetComponent<Button>()?.onClick.Invoke();
             return true;
-        }
-
-        // ------------------------------------------------------------------ lexique
-
-        private float DrawLexicon(RectTransform c)
-        {
-            var ks = _codex.keywords;
-            int half = (ks.Count + 1) / 2;
-            float[] ys = { 10f, 10f };
-            for (int i = 0; i < ks.Count; i++)
-            {
-                int col = i < half ? 0 : 1;
-                float x = 76f + col * 900f;
-                F.KeywordV kw = ks[i];
-                TextMeshProUGUI t = Txt(c, "<b>" + kw.name + "</b>  " + kw.text, 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                float th = t.GetPreferredValues(t.text, 840f, 0f).y + 6f;
-                PlaceTL(t.rectTransform, x + (kw.classId.Length > 0 ? 18f : 0f), ys[col], 840f, th);
-                if (kw.classId.Length > 0)
-                {
-                    Image dot = Img(c, "__aucun", "Classe"); dot.sprite = null; dot.color = ClassInk(kw.classId);
-                    PlaceTL(dot.rectTransform, x, ys[col] + 6f, 6f, Mathf.Min(th - 8f, 22f));
-                }
-                ys[col] += th + 14f;
-                DebugCollectionCards++;
-            }
-            return Mathf.Max(ys[0], ys[1]);
         }
     }
 }

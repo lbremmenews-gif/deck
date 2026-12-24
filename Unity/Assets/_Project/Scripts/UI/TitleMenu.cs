@@ -1283,6 +1283,15 @@ namespace Deck.UI
             yield return Shot(Path.Combine(dir, "unity_comment_jouer.png"));
             if (_collection != null)
             {
+                // « Comment jouer » (24 décembre) : une page illustrée à la fois ; chacune a ses images, et ses lignes tiennent
+                for (int k = 0; k < _collection.DebugHowToCount; k++)
+                {
+                    _collection.HowToGo(k);
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    bool pageOk = _collection.DebugHowToPage == k && _collection.DebugHowToMissing == "" && !_collection.DebugHowToOverflow;
+                    Debug.Log("[TITRE] comment jouer, page " + (k + 1) + " : images manquantes «" + _collection.DebugHowToMissing + " », débordement " + _collection.DebugHowToOverflow + (pageOk ? "" : " (ÉCHEC)"));
+                    yield return Shot(Path.Combine(dir, "unity_comment_jouer_" + (k + 1) + ".png"));
+                }
                 _collection.ShowCollectionTab(3);
                 yield return new WaitForSecondsRealtime(0.8f);
                 Debug.Log("[TITRE] Hibou : " + _collection.DebugCollectionCards + " cartes");
@@ -1306,7 +1315,16 @@ namespace Deck.UI
                     // l'en-tête de chaque héros (son pouvoir de départ y est écrit, comme au choix des héros)
                     if (tab == 1 || tab == 2 || tab == 11 || tab == 12) yield return Shot(Path.Combine(dir, "unity_collection_heros_" + tab + ".png"));
                     if (tab == 7) yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
-                    if (tab == 10) yield return Shot(Path.Combine(dir, "unity_collection_lexique.png"));
+                    // le Lexique en imagier (24 décembre) : un chapitre à la fois, chaque mot a sa vignette et sa phrase tient
+                    if (tab == 10)
+                        for (int k = 0; k < _collection.DebugLexiconCount; k++)
+                        {
+                            _collection.HowToGo(k);
+                            yield return new WaitForSecondsRealtime(1.0f);
+                            bool wordsOk = _collection.DebugHowToPage == k && _collection.DebugHowToMissing == "" && !_collection.DebugHowToOverflow && _collection.DebugLexiconUnsorted == "";
+                            Debug.Log("[TITRE] lexique, page " + (k + 1) + " : images manquantes «" + _collection.DebugHowToMissing + " », mots sans chapitre «" + _collection.DebugLexiconUnsorted + " », débordement " + _collection.DebugHowToOverflow + (wordsOk ? "" : " (ÉCHEC)"));
+                            yield return Shot(Path.Combine(dir, k == 0 ? "unity_collection_lexique.png" : "unity_collection_lexique_" + (k + 1) + ".png"));
+                        }
                     if (tab == 6) yield return Shot(Path.Combine(dir, "unity_collection_melchisedech.png"));
                     if (tab == 4)
                     {

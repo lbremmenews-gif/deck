@@ -37,7 +37,7 @@ namespace Deck.Rules.Flow
         public string death = "";
     }
 
-    /// Une page de « Comment jouer » : un titre et trois ou quatre phrases, sans jargon.
+    /// Une page de « Comment jouer » : un titre et trois à cinq lignes courtes (une idée par ligne, séparées par un retour à la ligne), sans jargon.
     [Serializable]
     public sealed class HowToV
     {
@@ -84,8 +84,8 @@ namespace Deck.Rules.Flow
         public static List<HowToV> HowTo(Balance b, bool grid = true, bool eyes = true)
         {
             HowToV P(string title, string text) => new HowToV { title = title, text = text };
-            string turn = "Tu pioches " + b.HandSize + " cartes et reçois " + b.Energy + " énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.";
-            string marks = "Chaque héros a sa Marque. L'Entaille fait plus mal aux coups, la Brûlure ôte des PV en fin de tour, l'Aveu te donne de l'Armure à ta première carte sur l'ange, le Gage fait tomber l'ange à peu de PV. Rouge : malus ; vert : bonus.";
+            string turn = "Tu pioches " + b.HandSize + " cartes et reçois " + b.Energy + " énergie.\nTout le monde joue en même temps.\nParlez-vous : c'est là que naissent les combos.\nCe que tu ne joues pas part à la défausse.";
+            string marks = "L'Entaille : les coups font plus mal.\nLa Brûlure : des PV perdus en fin de tour.\nL'Aveu : de l'Armure pour ta première carte sur l'ange.\nLe Gage : l'ange tombe dès qu'il lui reste peu de PV.\nPastille rouge : malus. Pastille verte : bonus.";
             if (grid)
             {
                 // La partie en étages (demande de Loïc du 9 décembre) : une Porte par étage, le Chef seul voit autour et lit la boule de voyance,
@@ -95,29 +95,29 @@ namespace Deck.Rules.Flow
                 GrandMapRules small = m.ForFloor(0), last = m.ForFloor(m.Floors - 1);
                 return new List<HowToV>
                 {
-                    P("Le but", "Montez les " + m.Floors + " étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre."),
+                    P("Le but", "Montez les " + m.Floors + " étages du Paradis.\nÀ chaque étage, trouvez la Porte et battez son gardien.\nTout en haut, battez Melchisédech, ou tombez tous.\nMais l'un de vous est possédé par lui, en secret."),
                     P("Ton tour", turn),
-                    P("Les anges", "Ils annoncent leur coup, puis frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour. Plus la table a marché, plus ils sont forts."),
+                    P("Les anges", "Ils annoncent leur coup, puis frappent toute la table.\nChacun pare pour soi.\nL'Armure ne tient qu'un tour.\nPlus la table a marché, plus ils sont forts."),
                     P("Les Marques et les états", marks),
-                    P("Les étages", "Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, " + (m.ChiefDecides ? "le Chef choisit où aller" : "on vote une direction") + ", et les anges se renforcent : ne traînez pas. Dessine dessus au feutre."),
+                    P("Les étages", "On part du milieu. Les cases sont cachées, sauf les Carole Hotels.\nÀ chaque pas, " + (m.ChiefDecides ? "le Chef choisit où aller" : "on vote une direction") + ".\nChaque pas renforce les anges : ne traînez pas.\nTu peux dessiner sur la carte, au feutre."),
                     // un Chef par étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs)
                     // « Le Chef tranche » et « Je conteste ! » (13 décembre au soir, ArcanaGame.Tranche.cs)
                     m.ChiefPerFloor && m.Contest
                     ? P("Le Chef et la boule", "Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre" + (m.ChiefDecides ? ", et choisit la direction" : "") + ". Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds " + ContestHurt + " PV.")
                     : m.ChiefPerFloor
-                    ? P("Le Chef et la boule", "À chaque étage, on élit un Chef de confiance. Lui seul voit les cases autour et lit dans la boule le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre. " + (m.Conclaves <= 0 ? "Au Carole Hotel, Napoléon vend la place de Chef à vie." : m.Conclaves == 1 ? "Un Conclave par étage peut le changer, sauf après Napoléon." : (m.Conclaves == 2 ? "Deux" : m.Conclaves.ToString()) + " Conclaves par étage peuvent le changer."))
+                    ? P("Le Chef et la boule", "À chaque étage, on élit un Chef de confiance.\nLui seul voit les cases autour et lit la boule.\nLa boule dit combien de pas il reste jusqu'à la Porte.\nIl annonce un chiffre : le vrai, ou un autre.\n" + (m.Conclaves <= 0 ? "Au Carole Hotel, Napoléon vend la place de Chef à vie." : m.Conclaves == 1 ? "Un Conclave par étage peut le changer, sauf après Napoléon." : (m.Conclaves == 2 ? "Deux" : m.Conclaves.ToString()) + " Conclaves par étage peuvent le changer."))
                     : P("Le Chef et la boule", "On élit un Chef à chaque étage, puis tous les " + small.Mandate + " pas. Lui seul voit les cases autour et lit la boule : le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre."),
                     // la bourse secrète et le Diable de la chambre 145 (demande de Loïc du 12 décembre, ArcanaGame.Devil.cs) : les pages sont pleines (330 signes)
                     // paquets au début, puis une carte (demande de Loïc du 13 décembre, Balance.PackEarly)
-                    P("Ton deck et ta vie", "Tu pars avec des attaques et des armures simples. " + (b.PackEarly < 0 ? "Après chaque combat, tu reçois un paquet de " + b.PackSize + " cartes." : b.PackEarly == 0 ? "Un bagage lance ton deck, puis une carte parmi " + b.RewardOffers + " après chaque combat." : "Après " + (b.PackEarly > 1 ? "chacun des " + b.PackEarly + " premiers combats" : "le premier combat") + ", tu reçois un paquet de " + b.PackSize + " cartes ; ensuite, tu choisis une carte.") + " Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment."),
+                    P("Ton deck et ta vie", "Tu pars avec des attaques et des armures simples.\n" + (b.PackEarly < 0 ? "Après chaque combat, tu reçois un paquet de " + b.PackSize + " cartes." : b.PackEarly == 0 ? "Un bagage lance ton deck.\nAprès chaque combat, tu prends une carte parmi " + b.RewardOffers + "." : "Après " + (b.PackEarly > 1 ? "chacun des " + b.PackEarly + " premiers combats" : "le premier combat") + ", tu reçois un paquet de " + b.PackSize + " cartes ; ensuite, tu choisis une carte.") + "\nLes cartes d'un même style vont ensemble.\nLa vie est rare : seul le Carole Hotel soigne vraiment."),
                     // les trois yeux (refonte du possédé du 13 décembre, ArcanaGame.Eyes.cs) : la page garde la Révélation et le Diable
-                    eyes && go.EyesSabotages ? P("Le possédé", "Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, gâcher un mystère. Il a aussi quatre sabotages et déplace la Porte une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.") :
+                    eyes && go.EyesSabotages ? P("Le possédé", "Il voit toute la carte. On voit ses effets, jamais qui les fait.\nTrois yeux, une fois par étage : coups doublés, ange soigné, mystère gâché.\nIl a quatre sabotages, et déplace la Porte une fois.\nDès l'étage 2, il peut se révéler.") :
                     eyes ? P("Le possédé", "Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une seule fois, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.") :
                     P("Le possédé", "Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule " + (BallSabotages == 2 ? "deux" : BallSabotages.ToString()) + " fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place " + new DevilRules().Price + " pièces."),
                     // un tribunal à chaque fin d'étage (demande de Loïc du 14 décembre, GrandMapRules.TribunalEveryFloor)
-                    eyes && m.TribunalEveryFloor ? P("L'enquête, le tribunal et la fin", "Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin. Battez-le, ou tombez tous.") :
-                    eyes ? P("L'enquête, le tribunal et la fin", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.") :
-                    P("L'enquête, le tribunal et la fin", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous."),
+                    eyes && m.TribunalEveryFloor ? P("L'enquête et le tribunal", "Après un combat, la Taupe donne une piste.\nUne fois par étage, le possédé la remplace par une fausse.\nLes vraies pistes laissent toujours 2 suspects.\nÀ chaque Porte, le tribunal vote.\nDémasqué, il coûte un œil à Melchisédech, qu'il joue à la fin.") :
+                    eyes ? P("L'enquête et le tribunal", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.") :
+                    P("L'enquête et le tribunal", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous."),
                 };
             }
             return new List<HowToV>
@@ -190,7 +190,8 @@ namespace Deck.Rules.Flow
                 });
             }
             v.foes = v.foes.OrderBy(f => f.chapter == 0 ? 99 : f.chapter).ThenBy(f => f.boss).ThenBy(f => f.elite).ThenBy(f => f.name, StringComparer.Ordinal).ToList();
-            v.keywords = Opt.Eyes ? FlowGlossary.All.Where(k => k.id != "dime").ToList() : FlowGlossary.All;   // avec les yeux, la Dîme n'existe plus
+            // la Dîme n'existe plus avec les yeux, ni dans la Collection du menu (elle y restait) ; « Je conteste ! » n'est expliqué que dans une partie qui l'a (retiré par Loïc le 18 décembre)
+            v.keywords = FlowGlossary.All.Where(k => (k.id != "dime" || (Opt.Grid && !Opt.Eyes)) && (k.id != "je_conteste" || (Opt.Map != null && Opt.Map.Contest))).ToList();
             v.howTo = HowTo(Cat.Balance, Opt.Grid || HowToGrandMap, !Opt.Grid || Opt.Eyes);
             return v;
         }
