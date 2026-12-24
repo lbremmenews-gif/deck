@@ -6811,3 +6811,5 @@ Bulle 	泡泡
 # Phrases ajoutées
 Clic 	点击
 POUR LE DERNIER COMBAT	为了最后一战
+SIX VISAGES	六张面孔
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	他会换上被附身英雄的头，并得到三张由其天赋化成的牌。

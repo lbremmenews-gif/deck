@@ -6816,3 +6816,5 @@ Bulle 	Bolla
 
 # Phrases ajoutées
 POUR LE DERNIER COMBAT	PER L'ULTIMO COMBATTIMENTO
+SIX VISAGES	SEI VOLTI
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Prende la testa dell'eroe posseduto e tre carte fatte con i suoi doni.

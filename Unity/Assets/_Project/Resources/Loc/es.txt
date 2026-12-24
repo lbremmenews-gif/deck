@@ -6819,3 +6819,5 @@ Bulle 	Burbuja
 
 # Phrases ajoutées
 POUR LE DERNIER COMBAT	PARA EL ÚLTIMO COMBATE
+SIX VISAGES	SEIS ROSTROS
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Toma la cabeza del héroe poseído y tres cartas hechas con sus dones.

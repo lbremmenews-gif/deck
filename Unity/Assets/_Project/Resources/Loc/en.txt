@@ -9912,3 +9912,5 @@ Effet 	Effect
 version 	version 
  : cartes, reliques, événements	: cards, relics, events
  puis 	 then 
+SIX VISAGES	SIX FACES
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	He takes the head of the possessed hero, and three cards made from that hero's gifts.

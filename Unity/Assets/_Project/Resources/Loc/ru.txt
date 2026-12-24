@@ -6845,3 +6845,5 @@ Rond pour passer	Круг: пропустить
 {0} Entailles	{0} [Порез|Пореза|Порезов]
 Améliorer une carte	Улучшить карту
 POUR LE DERNIER COMBAT	ДЛЯ ПОСЛЕДНЕГО БОЯ
+SIX VISAGES	ШЕСТЬ ЛИЦ
+Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Он берёт голову одержимого героя и три карты из его даров.
