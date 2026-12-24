@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + '</style></head><body></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js', 'minijeux4.js', 'minijeux5.js', 'signes.js', 'minijeux6.js', 'minijeux7.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js', 'minijeux4.js', 'minijeux5.js', 'signes.js', 'minijeux6.js', 'minijeux7.js', 'minijeux8.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   const papier = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'outils/papier.png')).toString('base64');
   // les pattes des héros (foire_patte_*) : à la séance, elles sortent de l'ombre, le bras s'efface
   const pattes = {}; for (const h of ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien']) pattes[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Resources/Ui/foire_patte_' + h + '.png')).toString('base64');
@@ -94,6 +94,14 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     for (let k = 0; k < 3; k++) { mk('mini_machin_sang' + (k === 2 ? '' : '_' + k), 300, 300, x => M.sang(x, K.rnd(9413), k)); mk('mini_machin_yeux_' + k, 300, 160, x => M.yeuxNoirs(x, K.rnd(9416 + k), k)); }
     mk('mini_machin_bocal', 150, 190, x => M.bocal(x, K.rnd(9420), false)); mk('mini_machin_bocal_plein', 150, 190, x => M.bocal(x, K.rnd(9420), true)); mk('mini_machin_fiche', 510, 490, x => M.ficheMachin(x, K.rnd(9421))); mk('mini_machin_coche', 70, 60, x => M.coche(x, K.rnd(9422))); mk('mini_machin_papier', 440, 56, x => M.papierDit(x, K.rnd(9423)));
     for (let k = 0; k < 18; k++) mk('mini_machin_objet_' + k, 300, 300, x => M.objetGele(x, K.rnd(9430 + k), k));
+    // Seau
+    mk('D:mini_seau', 1920, 1080, x => M.salleDeBain(x, K.rnd(9501))); mk('mini_seau_bord', 1088, 90, x => { M.bordBain(x, K.rnd(9501)); window.peinture.matiere(x, { atop: true, pigment: 0.38, grain: 0.5, ox: 416, oy: 900 }); });
+    for (let k = 0; k < 16; k++) mk('mini_seau_objet_' + k, M.TAILLES_SEAU[k][0], M.TAILLES_SEAU[k][1], x => M.objetBain(x, K.rnd(9510 + k), k));
+    for (let k = 0; k < 12; k++) { mk('mini_seau_cle_' + k, 178, 88, x => M.cleSeau(x, K.rnd(9530 + k), k)); mk('mini_seau_forme_' + k, 80, 80, x => M.gravure(x, K.rnd(9550 + k), k)); }
+    mk('mini_seau_serrure', 80, 80, x => M.serrureInconnue(x, K.rnd(9562))); mk('mini_seau_poulie', 90, 100, x => M.poulie(x, K.rnd(9563))); mk('mini_seau_anse', 170, 120, x => M.anse(x, K.rnd(9564))); mk('mini_seau_coulee', 260, 440, x => M.coulee(x, K.rnd(9565))); mk('mini_seau_chaine', 260, 60, x => M.maillons(x, K.rnd(9566)));
+    for (let k = 0; k < 2; k++) { mk('mini_seau_seau_' + k, 200, 190, x => M.seau(x, K.rnd(9567 + k), k)); mk('mini_seau_cadenas_' + k, 140, 180, x => M.cadenas(x, K.rnd(9569 + k), k === 1)); mk('mini_seau_petit_' + k, 44, 54, x => M.cadenasPetit(x, K.rnd(9571 + k), k === 1)); mk('mini_seau_porte_' + k, 230, 420, x => { M.porteSeau(x, K.rnd(9573 + k), k === 1); window.peinture.matiere(x, { atop: true, pigment: 0.4, grain: 0.5 }); }); }
+    for (let k = 0; k < 3; k++) mk('mini_seau_plume_' + k, 70, 110, x => M.plumeSeau(x, K.rnd(9575 + k), k)); for (let k = 0; k < 4; k++) mk('mini_seau_marionnette_' + k, 270, 220, x => M.marionnette(x, K.rnd(9580 + k), k));
+    for (const h in heros) { const im = new Image(); im.src = heros[h]; await im.decode(); mk('mini_seau_heros_' + h, 240, 340, x => M.herosEnchaine(x, K.rnd(9590), im, h, false)); mk('mini_seau_plumes_' + h, 240, 340, x => M.herosEnchaine(x, K.rnd(9590), im, h, true)); }
     return res;
   }, [papier, pattes, heros, process.env.ONLY || '']);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };
