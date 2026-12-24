@@ -270,8 +270,9 @@ namespace Deck.UI
         {
             RectTransform panel = UiKit.Rect(name, _page);
             Place(panel, cx, cy, w, h);
-            Image bg = Img(panel, sprite, "Fond");
-            if (bg.sprite != null) Local(bg.rectTransform, 0, 0, w + 80f, h + 80f);
+            Image bg = sprite == null ? null : Img(panel, sprite, "Fond"); // sans nom : la feuille est dessinée par qui l'a demandée
+            if (bg == null) { }
+            else if (bg.sprite != null) Local(bg.rectTransform, 0, 0, w + 80f, h + 80f);
             else { Stretch(bg.rectTransform); bg.color = UiKit.Cream; UiKit.InkOutline(bg.gameObject, 5f); }   // sans le dessin : l'ancienne feuille
             _sheet = panel; _sheetHome = panel.anchoredPosition; _sheetAt = Time.unscaledTime - (_redraw ? SheetIn : 0f);
             _sheetGroup = panel.gameObject.AddComponent<CanvasGroup>();

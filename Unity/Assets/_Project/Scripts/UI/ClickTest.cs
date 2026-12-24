@@ -7219,6 +7219,8 @@ namespace Deck.UI
             {
                 Screen.DebugShowMenu(); yield return new WaitForSecondsRealtime(0.7f);
                 yield return B("menu_echap");
+                Screen.DebugShowSettings(); yield return new WaitForSecondsRealtime(0.5f);
+                yield return B("menu_reglages");
                 Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
             }
             if (seen.Add("carte_ouverte"))

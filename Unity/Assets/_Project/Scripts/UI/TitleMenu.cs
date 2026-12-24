@@ -734,115 +734,9 @@ namespace Deck.UI
 
         private void DrawSettings()
         {
-            // la même feuille que les notes de mise à jour (Sheet, TitleMenu.Notes.cs) ; refaite le 20 décembre (Loïc : « des plus beaux menus,
-            // de la qualité de vie ») : une ligne par réglage, le nom à gauche, ses choix à droite, un filet entre les lignes
-            RectTransform panel = Sheet("Réglages", "feuille_avis", 960f, 540f, 900f, 780f);
-            TextMeshProUGUI title = Txt(panel, "RÉGLAGES", 36, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-            Local(title.rectTransform, 0, -326, 600, 50);
-            Image rule = Img(panel, "notes_filet", "Filet");
-            if (rule.sprite != null) Local(rule.rectTransform, 0, -280, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -280, 760, 3); }
-            float y0 = -224f, step = 50f; // 10 lignes au-dessus de RETOUR (24 décembre : feuille de 780 pour EFFETS D'IMAGE et LANGUE)
-            int row = 0;
-            float RowY() => y0 + step * row;
-            void Label(string name, string hint)
-            {
-                float y = RowY();
-                TextMeshProUGUI l = Txt(panel, name, 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-                Local(l.rectTransform, -215, y - (hint != null ? 9 : 0), 330, 30);
-                if (hint != null)
-                {
-                    TextMeshProUGUI h = Txt(panel, hint, 15, Color.Lerp(UiKit.Muted, UiKit.Ink, 0.45f), false, TextAlignmentOptions.MidlineLeft); // revue 45 : gris trop pâle
-                    h.fontStyle = FontStyles.Italic;
-                    Local(h.rectTransform, -215, y + 14, 330, 20);
-                }
-                if (row > 0)
-                {
-                    Image sep = Img(panel, "notes_trait", "Trait");
-                    if (sep.sprite == null) sep.color = UiKit.Ink;
-                    sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.35f);
-                    Local(sep.rectTransform, 0, y - step * 0.5f, 760, sep.sprite != null ? 6 : 1);
-                }
-            }
-            void Choices(string[] names, int lit, Action<int> pick, params float[] widths)
-            {
-                float y = RowY(), x = -30f;
-                for (int i = 0; i < names.Length; i++)
-                {
-                    int k = i;
-                    float w = widths.Length > i ? widths[i] : 120f;
-                    Image b = Img(panel, i == lit ? "onglet_jaune" : "onglet_creme", names[i]);
-                    Local(b.rectTransform, x + w * 0.5f, y, w, 46);
-                    x += w + 10f;
-                    TextMeshProUGUI bt = Txt(b.transform, names[i], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = Vector4.zero; // revue 35 : la marge (0, 0, 6, 6) poussait les mots 3 px à gauche et 3 px en haut
-                    Clickable(b, () => { pick(k); Sfx.Play("clic"); Show(Page.Settings); });
-                }
-            }
-
-            // version anglaise (21 décembre) : la langue des textes ; la voix du Lecteur reste en français, sous-titrée en haut
-            Label("LANGUE", "la langue des textes");
-            Choices(new[] { "FRANÇAIS", "ENGLISH" }, LocBoot.Language == Deck.Rules.Loc.English ? 1 : 0, k => LocBoot.Set(k == 1 ? Deck.Rules.Loc.English : Deck.Rules.Loc.French), 150f, 150f);
-            row++;
-            // musique et bruitages (l'ambiance suit les bruitages) : dix crans, cernés d'encre ; plus de curseur VOIX (« zap les voix »)
-            string[] names = { "MUSIQUE", "BRUITAGES" };
-            int[] whichOf = { 0, 2 };
-            for (int i = 0; i < 2; i++, row++)
-            {
-                int which = whichOf[i];
-                Label(names[i], null);
-                float v = SoundSettings.Get(which), y = RowY();
-                int on = Mathf.RoundToInt(v * 10f);
-                for (int st = 1; st <= 10; st++)
-                {
-                    int stepN = st;
-                    Image cell = Img(panel, null, "Cran " + st);
-                    cell.color = st <= on ? UiKit.Red : new Color(0.86f, 0.82f, 0.72f);
-                    UiKit.InkOutline(cell.gameObject, 1.5f);
-                    float hgt = 16f + st * 2.2f;   // des crans qui montent, comme un vrai bouton de volume
-                    Local(cell.rectTransform, -6 + st * 30, y + (38f - hgt) * 0.5f - 4f, 22, hgt);
-                    Clickable(cell, () => { SoundSettings.Set(which, stepN / 10f); if (which == 2) Sfx.Play("clic"); Show(Page.Settings); });
-                }
-                TextMeshProUGUI pc = Txt(panel, on * 10 + " %", 15, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
-                Local(pc.rectTransform, 362, y, 80, 30);
-            }
-            Label("LE LECTEUR", "le narrateur, écrit en haut");
-            Choices(new[] { "JAMAIS", "PARFOIS", "SOUVENT" }, SoundSettings.ReaderFrequency, k => SoundSettings.ReaderFrequency = k);
-            row++;
-            // Salem guide le premier joueur : oui, non, tout redire (le même réglage que dans le menu Échap)
-            Label("CONSEILS DE SALEM", "les bulles du chat");
-            Choices(new[] { "OUI", "NON", "TOUT REDIRE" }, SalemGuide.Wanted ? 0 : 1, k => { if (k == 0) SalemGuide.Wanted = true; else if (k == 1) SalemGuide.Wanted = false; else SalemGuide.Restart(); }, 110f, 110f, 170f);
-            row++;
-            Label("CLAVIER EN COMBAT", "1 à 0 : une carte · E : fin du tour");
-            Choices(new[] { "OUI", "NON" }, CombatScreen.KeysOn ? 0 : 1, k => CombatScreen.KeysOn = k == 0);
-            row++;
-            bool full = Screen.fullScreenMode != FullScreenMode.Windowed;
-            Label("AFFICHAGE", "aussi Alt + Entrée");
-            Choices(new[] { "PLEIN ÉCRAN", "FENÊTRE" }, full ? 0 : 1, k =>
-            {
-                if (k == 0) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
-                else Screen.SetResolution(Mathf.RoundToInt(Display.main.systemWidth * 0.75f), Mathf.RoundToInt(Display.main.systemHeight * 0.75f), FullScreenMode.Windowed);
-            }, 160f, 140f);
-            row++;
-            // confort (21 décembre) : l'horloge du combat avance plus vite (Juice.AnimSpeed) ; les règles et les tours ne changent pas
-            Label("VITESSE DES ANIMATIONS", "en combat");
-            Choices(new[] { "NORMALE", "RAPIDE", "TRÈS RAPIDE" }, Juice.AnimSpeedLevel, k => Juice.AnimSpeedLevel = k, 132f, 104f, 154f); // revue PC 34 : NORMALE collé au bord à 120
-            row++;
-            Label("SECOUSSES", "l'écran tremble aux gros coups");
-            Choices(new[] { "OUI", "NON" }, Juice.ShakeOn ? 0 : 1, k => Juice.ShakeOn = k == 0);
-            row++;
-            // les effets sur l'image entière (24 décembre, ImageFx.cs) : on les voit changer aussitôt derrière la feuille
-            Label("EFFETS D'IMAGE", "lueurs, couleurs, grain du papier");
-            Choices(new[] { "PLEINS", "LÉGERS", "SANS" }, 2 - ImageFx.Level, k => ImageFx.Level = 2 - k);
-            row++;
-
-            // RETOUR et CRÉDITS côte à côte (21 décembre : crédits et licences avant Steam, TitleMenu.Credits.cs)
-            Image ret = Img(panel, "bouton_creme", "Retour");
-            Local(ret.rectTransform, -150, 330, 260, 66);
-            TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
-            Clickable(ret, Back);
-            Image cred = Img(panel, "bouton_creme", "Crédits");
-            Local(cred.rectTransform, 150, 330, 260, 66);
-            TextMeshProUGUI ct = Txt(cred.transform, "CRÉDITS", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(ct.rectTransform); ct.margin = new Vector4(10, 0, 16, 10);
-            Clickable(cred, () => { Sfx.Play("clic"); Show(Page.Credits); });
+            // trois pages de trois réglages, la même feuille que pendant la partie (SettingsDesk.cs, 24 décembre)
+            RectTransform panel = Sheet("Réglages", null, 960f, 540f, SettingsDesk.SdW, SettingsDesk.SdH);
+            SettingsDesk.Draw(panel, _art, () => Show(Page.Settings), Back, () => { Sfx.Play("clic"); Show(Page.Credits); });
         }
 
         // ------------------------------------------------------------------ actions
@@ -1252,7 +1146,15 @@ namespace Deck.UI
             _simPointer = new Vector2(-999, -999);
             Show(Page.Settings);
             yield return new WaitForSecondsRealtime(0.6f);
-            yield return Shot(Path.Combine(dir, "unity_reglages.png"));
+            for (int k = 0; k < SettingsDesk.PageCount; k++)
+            {
+                SettingsDesk.Page = k; Show(Page.Settings);
+                yield return new WaitForSecondsRealtime(0.6f);
+                bool ok = SettingsDesk.DebugMissing == "" && !SettingsDesk.DebugOverflow;
+                Debug.Log("[TITRE] réglages, page " + (k + 1) + " : images manquantes «" + SettingsDesk.DebugMissing + " », débordement " + SettingsDesk.DebugOverflow + (ok ? "" : " (ÉCHEC)"));
+                yield return Shot(Path.Combine(dir, k == 0 ? "unity_reglages.png" : "unity_reglages_" + (k + 1) + ".png"));
+            }
+            SettingsDesk.Page = 0;
             Show(Page.Title);
             yield return new WaitForSecondsRealtime(0.4f);
             if (!SalemGuide.TestOff)
