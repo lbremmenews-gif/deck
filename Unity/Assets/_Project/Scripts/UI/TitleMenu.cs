@@ -1307,6 +1307,12 @@ namespace Deck.UI
                 yield return Shot(Path.Combine(dir, "unity_collection_anges.png"));
                 yield return new WaitForSecondsRealtime(1.0f);
                 yield return Shot(Path.Combine(dir, "unity_collection_anges_fin.png"));
+                // rangés par lieu (24 décembre) : le Jardin et la Mer de Verre, puis tout en bas
+                Debug.Log("[TITRE] bestiaire : bandeaux manquants «" + _collection.DebugBestiaryMissing + " »" + (_collection.DebugBestiaryMissing == "" ? "" : " (ÉCHEC)"));
+                _collection.DebugCollectionWheel(1800f); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges_milieu.png"));
+                _collection.DebugCollectionWheel(100000f); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges_bas.png"));
                 foreach (int tab in new[] { 1, 2, 4, 5, 6, 7, 8, 10, 11, 12 })
                 {
                     _collection.ShowCollectionTab(tab);

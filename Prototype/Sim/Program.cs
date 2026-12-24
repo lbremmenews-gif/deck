@@ -44,6 +44,13 @@ namespace Deck.Sim
                     Console.WriteLine(string.Join("|", k.id, k.name, k.maxHp, k.innateName, k.innateText, k.mechanic, k.mechanicText, string.Join(",", k.cards.Where(c => c.rarity == "depart").Select(c => c.id))));
                 return 0;
             }
+            // « anges » : les anges de la Collection, rangés comme à l'écran (pour la maquette Docs/maquette-vfx/bestiaire.js)
+            if (args.Length > 0 && args[0] == "anges")
+            {
+                foreach (var f in Deck.Rules.Flow.ArcanaGame.CodexOf().foes)
+                    Console.WriteLine(string.Join("|", f.chapter, f.id, f.name, f.hp, f.boss ? "gardien" : f.elite ? "élite" : "", f.ruleName, f.rule));
+                return 0;
+            }
             // « lexique » : les mots du Lexique, un par ligne (pour la maquette Docs/maquette-vfx/lexique.js)
             if (args.Length > 0 && args[0] == "lexique")
             {

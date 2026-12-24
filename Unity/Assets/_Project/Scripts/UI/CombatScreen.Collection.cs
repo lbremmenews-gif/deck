@@ -446,34 +446,9 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ anges
 
-        private float DrawFoes(RectTransform c)
-        {
-            float y = 4f;
-            const float colW = 442f, cardW = 150f;
-            float cardH = cardW * 1.5625f, blockH = cardH + 40f;
-            foreach (var g in _codex.foes.GroupBy(f => f.chapter).OrderBy(g => g.Key == 0 ? 99 : g.Key))
-            {
-                var list = g.ToList();
-                string head = g.Key == 0 ? "Partie courte et renforts" : "Chapitre " + g.Key;
-                TextMeshProUGUI gt = Txt(c, "<b>" + head + "</b>   <i><color=#6f6559>" + list.Count + (list.Count > 1 ? " anges" : " ange") + "</color></i>", 25, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                PlaceTL(gt.rectTransform, 76, y, 600, 36);
-                float tw = gt.GetPreferredValues().x;
-                InkStroke(c, 76 + tw + 24f, y + 19f, 1768 - tw - 24f, 2, 0f);
-                y += 50f;
-                for (int i = 0; i < list.Count; i++)
-                {
-                    F.CodexFoeV f = list[i];
-                    float x = 76f + (i % 4) * colW, top = y + (i / 4) * blockH;
-                    FoeBlock(c, f, x, top, cardW, cardH, colW);
-                }
-                y += Mathf.CeilToInt(list.Count / 4f) * blockH + 20f;
-            }
-            return y;
-        }
-
         private void FoeBlock(RectTransform c, F.CodexFoeV f, float x, float top, float cardW, float cardH, float colW)
         {
-            string cardName = _art != null ? _art.MonsterCardName(f.id, 0, f.boss) : f.id;
+            string cardName = f.chapter == 0 ? "possede" : _art != null ? _art.MonsterCardName(f.id, 0, f.boss) : f.id; // « Parmi vous » : le possédé (Gabriel, avant)
             Texture2D flip = FlipNamed(cardName);
             float cx = x + cardW * 0.5f + 4f, cy = top + cardH * 0.5f + 6f;
             RectTransform card = flip != null
@@ -487,9 +462,9 @@ namespace Deck.UI
             TextMeshProUGUI n = Txt(c, f.name, 24, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
             PlaceTL(n.rectTransform, x + cardW + 22f, top + 4f, colW - cardW - 40f, 32f);
             n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 24;
-            TextMeshProUGUI hp = Txt(c, f.hp + " PV" + tag, 19, UiKit.Red, true, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI hp = Txt(c, f.hp > 1 ? f.hp + " PV" + tag : "une carte de héros", 19, UiKit.Red, true, TextAlignmentOptions.TopLeft);
             PlaceTL(hp.rectTransform, x + cardW + 22f, top + 38f, colW - cardW - 40f, 26f);
-            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName + "</b>. ") + f.rule, 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName.TrimEnd('.') + "</b>. ") + FoeRule(f), 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             r.textWrappingMode = TextWrappingModes.Normal;
             r.enableAutoSizing = true; r.fontSizeMin = 12; r.fontSizeMax = 18;
             PlaceTL(r.rectTransform, x + cardW + 22f, top + 68f, colW - cardW - 40f, cardH - 60f);
