@@ -6847,3 +6847,6 @@ Améliorer une carte	Улучшить карту
 POUR LE DERNIER COMBAT	ДЛЯ ПОСЛЕДНЕГО БОЯ
 SIX VISAGES	ШЕСТЬ ЛИЦ
 Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Он берёт голову одержимого героя и три карты из его даров.
+Tu peux encore jouer	Можно ещё играть
+Énergie : {0}. Cartes jouables : {1}.	Энергия: {0}. Можно сыграть карт: {1}.
+Quand toute la table a fini, les anges jouent.	Когда весь стол закончит, ходят ангелы.

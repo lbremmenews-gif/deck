@@ -9914,3 +9914,6 @@ version 	version
  puis 	 then 
 SIX VISAGES	SIX FACES
 Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	He takes the head of the possessed hero, and three cards made from that hero's gifts.
+Tu peux encore jouer	You can still play
+Énergie : {0}. Cartes jouables : {1}.	Energy: {0}. Playable cards: {1}.
+Quand toute la table a fini, les anges jouent.	When the whole table is done, the angels act.

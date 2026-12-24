@@ -6818,3 +6818,6 @@ Bulle 	Bolla
 POUR LE DERNIER COMBAT	PER L'ULTIMO COMBATTIMENTO
 SIX VISAGES	SEI VOLTI
 Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Prende la testa dell'eroe posseduto e tre carte fatte con i suoi doni.
+Tu peux encore jouer	Puoi ancora giocare
+Énergie : {0}. Cartes jouables : {1}.	Energia: {0}. Carte giocabili: {1}.
+Quand toute la table a fini, les anges jouent.	Quando tutto il tavolo ha finito, giocano gli angeli.

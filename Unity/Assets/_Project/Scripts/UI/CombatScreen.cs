@@ -357,6 +357,7 @@ namespace Deck.UI
             // dans le disque crème du milieu (41 % du dessin : 64 px), en se resserrant seul pour « 10/10 ».
             Image orb = Img(_hud, "orbe_energie", "Orbe d'énergie");
             Place(orb.rectTransform, 163, 890, 160, 160);
+            BuildSun(orb);   // les rayons tournent, le chiffre non (CombatScreen.Sun.cs)
             _energyT = Txt(orb.transform, "", 32, UiKit.Ink, true);
             Local(_energyT.rectTransform, 0, 0, 58, 44);
             _energyT.enableAutoSizing = true; _energyT.fontSizeMin = 12; _energyT.fontSizeMax = 32;
@@ -408,6 +409,7 @@ namespace Deck.UI
                 TextMeshProUGUI capT = Txt(cap, "E", 15, UiKit.Ink, true);
                 UiKit.Stretch(capT.rectTransform);
             }
+            TipOn(_endRt, EndTurnTip, true, 300f, 912f);   // ce qu'il me reste à jouer (CombatScreen.Sun.cs)
             BuildExhaustAndVeil();
         }
 
@@ -3047,6 +3049,7 @@ namespace Deck.UI
         private void TickHud(float now, float st)
         {
             if (_v == null || _endRt == null) return;
+            TickSun(now);
             // Le bouton de fin de tour pulse quand plus rien n'est jouable.
             bool idle = _v.phase == "Combat" && !_v.endedTurn && !_v.downed && _v.hand.All(c => !c.playable);
             float s = idle ? 1f + 0.045f * Mathf.Abs(Mathf.Sin(st * 3.2f)) : 1f;

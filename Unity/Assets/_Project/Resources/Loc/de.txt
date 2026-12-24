@@ -6869,3 +6869,6 @@ Le Poisson.	Fisch.
 Le Chien.	Hund.
 SIX VISAGES	SECHS GESICHTER
 Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Er nimmt den Kopf des besessenen Helden an und drei Karten aus dessen Gaben.
+Tu peux encore jouer	Du kannst noch spielen
+Énergie : {0}. Cartes jouables : {1}.	Energie: {0}. Spielbare Karten: {1}.
+Quand toute la table a fini, les anges jouent.	Wenn der ganze Tisch fertig ist, sind die Engel dran.
