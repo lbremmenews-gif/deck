@@ -7234,12 +7234,12 @@ Six heures. Une intrusion cette nuit.	Six o'clock. One break-in tonight.
 La Planche Ouija	The Ouija Board
 La Statue	The Statue
 La Garde de Nuit	The Night Shift
-Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	A spirit answers with a six-letter word, in French. Each of you knows part of it. Together, set the pointer on the right letter, in order. At the third mistake, it leaves.
-Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Two stone angels await you, one in each corridor. They advance whenever nobody is watching. Your eyes get tired: take turns, out loud.
-Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Each of you watches a single camera. Three mascots are prowling and want in. Say where they are, and close the right door. A closed door drains the battery.
-Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Your mouse pulls the pointer. Click a letter to whisper it to the others.
+Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	A spirit has a six-letter word in mind, in French. Each of you knows part of it: say it. At the third mistake, it leaves.
+Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Two stone angels, one in each corridor. They advance whenever nobody is watching. Your eyes get tired: take turns.
+Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Three mascots want in. Each of you has only one camera: say what you see. Closing a door drains the battery.
+Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Pull the pointer to the right letter. Click a letter to whisper it to the others.
 Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Hold the click to open your eyes. Your mouse picks the corridor. Right-click: warn the others.
-Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Click a door to close or open it. Click a mascot to dazzle it. Right-click: shout where it is.
+Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Click a door to close it, a mascot to dazzle it. Right-click: shout where it is.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	You know the whole word. Pull gently askew: nobody can feel which finger is cheating.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Say you're watching, and keep your eyes shut. Nobody can see yours.
 Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Shout the wrong door, or shout too late. They'll think you misread the screen.
@@ -7636,16 +7636,16 @@ Ces effets se règlent ou se coupent.	These effects can be adjusted or turned of
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	The Cursed Tape
-Regardez bien la bande : ensuite, le téléphone sonne et une voix vous interroge. Vos bandes ne sont pas toutes pareilles. Mettez-vous d'accord : la réponse la plus montrée compte.	Watch the tape closely: then the phone rings and a voice asks questions. Your tapes aren't all the same. Agree with each other: the most shown answer counts.
-Clique une réponse : toute la table la voit. Tu peux en changer tant que l'heure tourne.	Click an answer: the whole table sees it. You can change it while the clock is running.
+Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Watch the tape closely: a voice will question you. Your tapes aren't all the same. The most shown answer counts.
+Clique ta réponse : toute la table la voit, et tu peux en changer.	Click your answer: the whole table sees it, and you can change it.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Your tape is always the true one. Tell them about a different movie.
 L'Effet Mandela	The Mandela Effect
-Retenez ce salon. La lumière va s'éteindre, et un seul objet aura changé. Trouvez-le ensemble, trois fois. Attention : quelqu'un aura un faux souvenir, et il en sera sûr.	Memorize this lounge. The light goes out, and just one object will have changed. Find it together, three times. Careful: someone will have a false memory, and swear by it.
-Clique l'objet qui a changé. L'objet le plus montré est la réponse de la table.	Click the object that changed. The most shown object is the table's answer.
+Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorize this lounge. The light goes out three times: each time, one object changes. One of you will have a false memory.
+Clique l'objet qui a changé : le plus montré est la réponse de la table.	Click the object that changed: the most shown one is the table's answer.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	I'll tell you the real object. Better to defend someone else's false memory.
 Zone 51	Area 51
-Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous reculez. Un seul a les jumelles et voit bouger le garde : c'est à lui de crier. Elles changent de main à chaque fois.	Run to the hangar. If the light catches you running, you get sent back. Only one of you has the binoculars and sees the guard move: they must shout. The binoculars change hands every time.
-Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Hold the click to run. Let go: you hide behind a cardboard cactus. Right-click: shout "Stop!".
+Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Run to the hangar. If the light catches you running, you get sent back. Only one of you has the binoculars and sees the guard move: they must shout.
+Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Hold the click to run. Let go to hide. Right-click: shout "Stop!".
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	When you have the binoculars, keep quiet. And shout "Stop!" when there's nothing.
 {0} cartes améliorées chacun.	{0} upgraded cards each.
 {0} pièces par joueur arrivé, et un coffre.	{0} coins per player who makes it, and a chest.
@@ -7835,11 +7835,11 @@ IMAGE {0} SUR {1}	PICTURE {0} OF {1}
 {0} cartes améliorées	{0} upgraded cards
 Elle voulait juste parler à quelqu'un.	It only wanted someone to talk to.
 La Radio des Nombres	The Numbers Station
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	A child's voice recites a code. Each of you hears only two digits. Say them out loud, then type the code in order. A key only counts if two of you press it.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Hold the click on your dial to search for the voice. Click a key to press it. Right-click a key: shout that digit.
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	A child's voice recites a code. Each of you hears only two digits: say them. Every key needs two fingers.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Hold the click on your dial to search for the voice. Click a key to press it. Right-click a key: shout that digit.
 Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	You know the whole code. Press a wrong digit before the others do: nobody sees whose finger it was.
 Le Direct du Pape Reptilien	The Reptilian Pope Live
-Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	The Pope is speaking live, and his skin is slipping. Each of you watches one camera. If yours shows scales, shout, and click almost all together: that's proof. Clicking for nothing causes a scandal.
+Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	The Pope is speaking live, and his skin is slipping. Scales on your camera? Shout, and click almost all together. Clicking for nothing causes a scandal.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Left-click: go on air. Right-click: shout "Now!".
 Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Click: go on air. Right-click: shout "Now!".
 Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Shout when nothing is happening. And when your camera shows everything, say nothing.

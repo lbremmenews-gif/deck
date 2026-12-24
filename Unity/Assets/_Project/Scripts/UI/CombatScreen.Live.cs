@@ -118,30 +118,7 @@ namespace Deck.UI
             else if (a.id == "pape") PapeTeaser(world);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
-            bool told = !string.IsNullOrEmpty(a.whisper);
-            float x = 1214f, y = told ? 96f : 158f, w = 650f, h = told ? 860f : 736f, go = told ? 784f : 660f;
-            FairBox(_phase, x + 10, y + 14, w, h, new Color(0f, 0f, 0f, 0.4f), "Ombre du papier");
-            Image paper = FairBox(_phase, x, y, w, h, UiKit.Hex(0xf1ead7), "Consigne");
-            UiKit.InkOutline(paper.gameObject, 5f);
-            FairBox(_phase, x + 16, y + 16, w - 32, 4, UiKit.Ink); FairBox(_phase, x + 16, y + h - 20, w - 32, 4, UiKit.Ink);
-            TextMeshProUGUI title = FairTxt(_phase, a.title, x + 30, y + 34, w - 60, 84, 64, LiveRed);
-            Gothic(title, a.title); title.enableAutoSizing = true; title.fontSizeMin = 40f; title.fontSizeMax = 66f;
-            LiveFit(FairTxt(_phase, a.rule, x + 44, y + 130, w - 88, 200, 27, UiKit.Ink, false), 18f);
-            FairBox(_phase, x + 44, y + 346, w - 88, 3, UiKit.Ink);
-            FairTxt(_phase, "TA SOURIS", x + 44, y + 360, w - 88, 30, 20, LiveRed);
-            LiveFit(FairTxt(_phase, a.hand, x + 44, y + 392, w - 88, 112, 25, UiKit.Ink, false), 17f);
-            FairTxt(_phase, "SI VOUS RÉUSSISSEZ", x + 44, y + 516, w - 88, 30, 20, LiveRed);
-            LiveFit(FairTxt(_phase, a.prize, x + 44, y + 548, w - 88, 40, 27, UiKit.Ink), 15f, true);
-            if (told)
-            {
-                // à l'écran du possédé seulement
-                FairBox(_phase, x + 36, y + 604, w - 72, 116, UiKit.Hex(0x2a1016), "Murmure");
-                TextMeshProUGUI low = FairTxt(_phase, "« " + a.whisper + " »", x + 54, y + 610, w - 108, 104, 23, UiKit.Hex(0xf0a08c), false);
-                low.fontStyle = FontStyles.Italic; LiveFit(low, 15f);
-            }
-            DebugLiveReady = new Vector2(x + w * 0.5f, y + go);
-            if (!a.ready) KitButton(_phase, "bouton_rouge", "PRÊT", x + w * 0.5f, y + go, 360, 88, 36, UiKit.Cream, () => PlayFlow(FK.LiveReady));
-            else FairTxt(_phase, "On attend les autres…", x + 44, y + go - 28, w - 88, 56, 27, UiKit.Ink, false);
+            LiveBriefSheet(a);
         }
 
         // ------------------------------------------------------------------ la bande de la table
