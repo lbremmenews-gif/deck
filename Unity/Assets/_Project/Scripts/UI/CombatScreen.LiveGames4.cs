@@ -102,12 +102,12 @@ namespace Deck.UI
             RectTransform sofa = UiKit.Rect("Fauteuils", world); PlaceTL(sofa, 0, 0, StageW, StageH);
             var twin = new Image[Chairs]; var satAt = new float[Chairs]; var landed = new bool[Chairs];
             var thing = new Image[Things]; for (int i = 0; i < Things; i++) thing[i] = ChambreThing(world, i, i);
-            // le nom de la chose sous la souris
-            Image tagB = FairBox(world, 0, 0, 196, 40, LiveNight, "Nom de la chose"); UiKit.InkOutline(tagB.gameObject, 3f); TextMeshProUGUI tag = LiveFit(FairTxt(tagB.transform, "", 6, 0, 184, 40, 24, UiKit.Cream), 12f, true); tagB.gameObject.SetActive(false);
             // la patte de celui qui touche, dans son rond
             Image ring = ToyPiece(world, "mini_rond", 0, 0, 176, 176); if (ring != null) ring.enabled = false;
             var paw = new Dictionary<int, Image>();
             foreach (F.SeatV s in f.seats) { Image p = ToyPiece(world, "mini_ouija_patte_" + ArcanaAuthority.ToArcana(s.classId), 0, 0, 140, 184, 0.5f, 0.11f); if (p == null) continue; p.enabled = false; paw[s.player] = p; }
+            // le nom de la chose sous la souris, par-dessus la patte
+            Image tagB = FairBox(world, 0, 0, 196, 40, LiveNight, "Nom de la chose"); UiKit.InkOutline(tagB.gameObject, 3f); TextMeshProUGUI tag = LiveFit(FairTxt(tagB.transform, "", 6, 0, 184, 40, 24, UiKit.Cream), 12f, true); tagB.gameObject.SetActive(false);
             // la lumière vacille : tout est noir, sauf les yeux de ceux qui sont assis
             Image night = FairBox(world, -40, -40, StageW + 80, StageH + 80, new Color(0.03f, 0.015f, 0.03f, 0f), "Noir");
             var eye = new Image[Chairs * 2]; for (int i = 0; i < eye.Length; i++) { eye[i] = Img(world, "visee_point", "Œil dans le noir"); Place(eye[i].rectTransform, ChambreChairs[i / 2].x + (i % 2 == 0 ? -15f : 15f), ChambreChairs[i / 2].y - 250f, 20, 14); eye[i].enabled = false; }
@@ -138,7 +138,7 @@ namespace Deck.UI
                     else
                     {
                         LivePop(q.x, q.y - 80f, r.stampKind == 2 ? "TROP TARD !" : "FAUX !", hot); Sfx.Play("mini_chambre_faux", 0.8f); Sfx.Play("mini_chambre_double", 1f, 1f, 0.1f);
-                        wasAt = now; LiveText(was, "C'ÉTAIT " + F.LiveChambre.Words[Mathf.Clamp(r.stampWord, 0, Things - 1)] + "."); LiveText(whose, NameOf(r.stampFrom) + " l'entendait, et c'était pour " + NameOf(r.stampTo) + ".");
+                        wasAt = now; LiveText(was, "C'ÉTAIT " + F.LiveChambre.Words[Mathf.Clamp(r.stampWord, 0, Things - 1)] + "."); LiveText(whose, NameOf(r.stampFrom) + " l'entendait, et c'était pour " + MidName(NameOf(r.stampTo)) + ".");
                     }
                 }
                 // le rideau s'ouvre d'un pli par mot juste ; au dernier, en grand

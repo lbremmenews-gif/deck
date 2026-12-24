@@ -6733,7 +6733,7 @@ Il manque le {0}e chiffre.	Не хватает {0}-й цифры.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Блаженны тёплые, ибо у них есть грелка.»
 « Je ne rampe devant personne. Enfin, pas en public. »	«Я ни перед кем не ползаю. Ну, не на людях.»
 « Allez en paix, et laissez la lumière allumée. »	«Идите с миром, и не гасите свет.»
-Toi seul la vois.	Её видишь только ты.
+Personne d'autre ne la voit.	Её видишь только ты.
 PREUVE !	УЛИКА!
 SCANDALE !	СКАНДАЛ!
 Le monde entier a vu.	Это увидел весь мир.
@@ -6871,6 +6871,7 @@ TU LA VOIS	ТЫ ЕЁ ВИДИШЬ
 Clique pour la crier.	Нажми, чтобы крикнуть.
 BONNES PHOTOS : {0} / {1}	УДАЧНЫХ СНИМКОВ: {0} / {1}
 ON ÉCHANGE !	МЕНЯЕМСЯ!
+On échange !	Меняемся!
 À toi l'appareil. Tu ne vois plus rien.	Камера теперь у тебя. Ты больше ничего не видишь.
 Maintenant, tu la vois. Crie où elle est !	Теперь ты её видишь. Кричи, где она!
 ELLE EXISTE	ОНА СУЩЕСТВУЕТ
@@ -6917,6 +6918,8 @@ PRÊT DU MUSÉE	ИЗ МУЗЕЯ
 À rendre avant 1923	Вернуть до 1923 года
 À TOI LA TABLETTE	ТАБЛИЧКА У ТЕБЯ
 {0} A LA TABLETTE	ТАБЛИЧКА: {0}
+LE RAT A LA TABLETTE	ТАБЛИЧКА: КРЫСА
+LE SERPENT A LA TABLETTE	ТАБЛИЧКА: ЗМЕЯ
 Décris-le, ou dessine-le dans l'eau.	Опиши его или нарисуй на воде.
 Écoute, et tourne l'anneau.	Слушай и крути кольцо.
 TOI, TU VOIS	А ТЫ ВИДИШЬ

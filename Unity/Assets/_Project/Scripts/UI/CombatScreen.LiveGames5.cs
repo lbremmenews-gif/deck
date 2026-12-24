@@ -122,7 +122,7 @@ namespace Deck.UI
             // ce que j'ai pour moi : l'œil, ou l'appareil ; dessous, le compte
             Image pad = FairBox(top, 22, 80, 244, 124, UiKit.Hex(0xf1ead7), "Mon rôle"); UiKit.InkOutline(pad.gameObject, 4f);
             Image eye = ToyPiece(pad.transform, "mini_champ_temoin", 10, 4, 110, 88), cam = ToyPiece(pad.transform, "mini_champ_appareil", 10, 4, 110, 88);
-            TextMeshProUGUI role = LiveFit(FairTxt(pad.transform, "", 122, 6, 118, 78, 27, blue), 12f), todo = LiveFit(FairTxt(pad.transform, "", 6, 90, 232, 30, 21, UiKit.Ink, false), 12f, true);
+            TextMeshProUGUI role = LiveFit(FairTxt(pad.transform, "", 116, 6, 116, 78, 27, blue), 12f), todo = LiveFit(FairTxt(pad.transform, "", 6, 90, 232, 30, 21, UiKit.Ink, false), 12f, true);
             Image sumB = FairBox(top, 22, 214, 244, 40, LiveNight, "Compte"); UiKit.InkOutline(sumB.gameObject, 3f); TextMeshProUGUI sum = LiveFit(FairTxt(sumB.transform, "", 4, 0, 236, 40, 22, UiKit.Cream), 11f, true);
             // le nom de la cachette sous la souris
             Image tagB = FairBox(top, 0, 0, 270, 36, LiveNight, "Nom de la cachette"); UiKit.InkOutline(tagB.gameObject, 3f); TextMeshProUGUI tag = LiveFit(FairTxt(tagB.transform, "", 6, 0, 258, 36, 22, UiKit.Cream), 11f, true); tagB.gameObject.SetActive(false);
@@ -137,7 +137,7 @@ namespace Deck.UI
             // on échange : un carton au milieu, le temps que chacun comprenne ce qu'il a dans les mains
             Image swapB = FairBox(top, 560, 420, 800, 210, UiKit.Hex(0xf1ead7), "On échange"); UiKit.InkOutline(swapB.gameObject, 6f);
             Image swapE = ToyPiece(swapB.transform, "mini_champ_temoin", 30, 28, 190, 152), swapC = ToyPiece(swapB.transform, "mini_champ_appareil", 30, 28, 190, 152);
-            TextMeshProUGUI swapT = FairTxt(swapB.transform, "ON ÉCHANGE !", 240, 16, 540, 100, 66, LiveRed), swapS = LiveFit(FairTxt(swapB.transform, "", 240, 116, 540, 70, 27, UiKit.Ink, false), 15f); Gothic(swapT, "ON ÉCHANGE !"); LiveFit(swapT, 30f, true); swapB.gameObject.SetActive(false);
+            TextMeshProUGUI swapT = FairTxt(swapB.transform, "ON ÉCHANGE !", 240, 16, 540, 100, 66, LiveRed), swapS = LiveFit(FairTxt(swapB.transform, "", 240, 116, 548, 70, 24, UiKit.Ink, false), 15f); Gothic(swapT, "ON ÉCHANGE !"); LiveFit(swapT, 30f, true); swapB.gameObject.SetActive(false);
 
             bool first = true, wasShoot = false; float roleAt = -10f, photoAt = -10f, rustleAt = -10f, chargeAt = -1f, overAt = -1f;
             _mapAnim.Add((now, st) =>

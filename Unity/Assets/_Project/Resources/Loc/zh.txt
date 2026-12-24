@@ -6703,7 +6703,7 @@ Il manque le {0}e chiffre.	还差第{0}个数字。
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	“温吞的人有福了，因为他们有热水袋。”
 « Je ne rampe devant personne. Enfin, pas en public. »	“我不向任何人爬行。至少不当着人面。”
 « Allez en paix, et laissez la lumière allumée. »	“平安地去吧，灯别关。”
-Toi seul la vois.	只有你能看到。
+Personne d'autre ne la voit.	只有你能看到。
 PREUVE !	证据！
 SCANDALE !	丑闻！
 Le monde entier a vu.	全世界都看见了。
@@ -6841,6 +6841,7 @@ TU LA VOIS	你看得见它
 Clique pour la crier.	点击就能喊。
 BONNES PHOTOS : {0} / {1}	好照片：{0} / {1}
 ON ÉCHANGE !	交换！
+On échange !	交换！
 À toi l'appareil. Tu ne vois plus rien.	相机归你了。你什么都看不见了。
 Maintenant, tu la vois. Crie où elle est !	现在你看得见它了。喊出它在哪儿！
 ELLE EXISTE	它真的存在
@@ -6887,6 +6888,8 @@ PRÊT DU MUSÉE	博物馆借出
 À rendre avant 1923	1923年前归还
 À TOI LA TABLETTE	石板在你手里
 {0} A LA TABLETTE	石板在{0}手里
+LE RAT A LA TABLETTE	石板在老鼠手里
+LE SERPENT A LA TABLETTE	石板在蛇手里
 Décris-le, ou dessine-le dans l'eau.	说出来，或者画在水里。
 Écoute, et tourne l'anneau.	听着，转动圆环。
 TOI, TU VOIS	你看得见

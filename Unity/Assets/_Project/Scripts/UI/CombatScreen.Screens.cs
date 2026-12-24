@@ -99,10 +99,10 @@ namespace Deck.UI
             return t;
         }
 
-        /// <summary>« LE BAGAGE » devient « Le bagage » ; un titre déjà écrit en minuscules ne change pas.</summary>
+        /// <summary>« LE BAGAGE » devient « Le bagage » ; un titre déjà écrit en minuscules ne change pas, un nombre et son unité non plus (« -8 PV »).</summary>
         private static string Proper(string s)
         {
-            if (string.IsNullOrEmpty(s) || s != s.ToUpperInvariant() || s == s.ToLowerInvariant()) return s;
+            if (string.IsNullOrEmpty(s) || s != s.ToUpperInvariant() || s == s.ToLowerInvariant() || char.IsDigit(s[0]) || s.Length > 1 && (s[0] == '-' || s[0] == '+') && char.IsDigit(s[1])) return s;
             string low = s.ToLowerInvariant();
             return char.ToUpperInvariant(low[0]) + low.Substring(1);
         }

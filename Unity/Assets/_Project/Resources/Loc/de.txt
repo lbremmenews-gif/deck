@@ -6753,7 +6753,7 @@ Il manque le {0}e chiffre.	Die {0}. Ziffer fehlt.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	„Selig sind die Lauwarmen, denn sie haben eine Wärmflasche.“
 « Je ne rampe devant personne. Enfin, pas en public. »	„Ich krieche vor niemandem. Na ja, nicht in der Öffentlichkeit.“
 « Allez en paix, et laissez la lumière allumée. »	„Gehet hin in Frieden, und lasst das Licht an.“
-Toi seul la vois.	Nur du siehst das.
+Personne d'autre ne la voit.	Nur du siehst das.
 PREUVE !	BEWEIS!
 SCANDALE !	SKANDAL!
 Le monde entier a vu.	Die ganze Welt hat es gesehen.
@@ -6891,6 +6891,7 @@ TU LA VOIS	DU SIEHST ES
 Clique pour la crier.	Klick, um es zu rufen.
 BONNES PHOTOS : {0} / {1}	GUTE FOTOS: {0} / {1}
 ON ÉCHANGE !	WECHSEL!
+On échange !	Wechsel!
 À toi l'appareil. Tu ne vois plus rien.	Jetzt hast du die Kamera. Du siehst nichts mehr.
 Maintenant, tu la vois. Crie où elle est !	Jetzt siehst du es. Ruf, wo es ist!
 ELLE EXISTE	ES EXISTIERT
@@ -6937,6 +6938,8 @@ PRÊT DU MUSÉE	MUSEUMSLEIHGABE
 À rendre avant 1923	Zurück bis 1923
 À TOI LA TABLETTE	DU HAST DIE TAFEL
 {0} A LA TABLETTE	{0} HAT DIE TAFEL
+LE RAT A LA TABLETTE	RATTE HAT DIE TAFEL
+LE SERPENT A LA TABLETTE	SCHLANGE HAT DIE TAFEL
 Décris-le, ou dessine-le dans l'eau.	Beschreib es, oder mal es ins Wasser.
 Écoute, et tourne l'anneau.	Hör zu, und dreh den Ring.
 TOI, TU VOIS	DU SIEHST ES

@@ -222,7 +222,7 @@ namespace Deck.UI
             RectTransform tv = LiveMask(world, "Mon écran", 100, 120, 900, 556);
             RawImage calm = LiveDecor(tv, "mini_pape_cam_00", 900, 556, UiKit.Hex(0xe0b08a)), other = LiveDecor(tv, "mini_pape_cam_01", 900, 556, UiKit.Hex(0x5f9a4f)); other.enabled = false;
             Image lines = ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); FairBox(tv, 0, 500, 900, 56, night, "Fond du nom");
-            TextMeshProUGUI cam = FairTxt(tv, "", 26, 506, 390, 44, 27, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), only = FairTxt(tv, "Toi seul la vois.", 450, 506, 424, 44, 21, UiKit.Hex(0xb9d8bf), true, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI cam = FairTxt(tv, "", 26, 506, 390, 44, 27, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), only = FairTxt(tv, "Personne d'autre ne la voit.", 450, 506, 424, 44, 21, UiKit.Hex(0xb9d8bf), true, TextAlignmentOptions.MidlineRight);
             foreach (TextMeshProUGUI t in new[] { cam, only }) { t.enableAutoSizing = true; t.fontSizeMin = 14f; t.fontSizeMax = t.fontSize; t.textWrappingMode = TextWrappingModes.NoWrap; }
             // l'antenne : le balcon, ou ce que la table vient de montrer au monde
             RectTransform air = LiveMask(world, "À l'antenne", 1110, 150, 690, 426);

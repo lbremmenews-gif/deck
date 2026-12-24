@@ -6709,7 +6709,7 @@ Il manque le {0}e chiffre.	Manca la {0}ª cifra.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Beati i tiepidi, perché hanno la borsa dell'acqua calda.»
 « Je ne rampe devant personne. Enfin, pas en public. »	«Io non striscio davanti a nessuno. Cioè, non in pubblico.»
 « Allez en paix, et laissez la lumière allumée. »	«Andate in pace, e lasciate la luce accesa.»
-Toi seul la vois.	Solo tu la vedi.
+Personne d'autre ne la voit.	Solo tu la vedi.
 PREUVE !	PROVA!
 SCANDALE !	SCANDALO!
 Le monde entier a vu.	Il mondo intero ha visto.
@@ -6847,6 +6847,7 @@ TU LA VOIS	TU LA VEDI
 Clique pour la crier.	Clicca per gridarlo.
 BONNES PHOTOS : {0} / {1}	FOTO BUONE: {0} / {1}
 ON ÉCHANGE !	CAMBIO!
+On échange !	Cambio!
 À toi l'appareil. Tu ne vois plus rien.	La fotocamera è tua. Ora non vedi più niente.
 Maintenant, tu la vois. Crie où elle est !	Ora la vedi tu. Grida dov'è!
 ELLE EXISTE	ESISTE
@@ -6893,6 +6894,8 @@ PRÊT DU MUSÉE	PRESTITO DEL MUSEO
 À rendre avant 1923	Da restituire entro il 1923
 À TOI LA TABLETTE	HAI LA TAVOLETTA
 {0} A LA TABLETTE	{0} HA LA TAVOLETTA
+LE RAT A LA TABLETTE	IL RATTO HA LA TAVOLETTA
+LE SERPENT A LA TABLETTE	IL SERPENTE HA LA TAVOLETTA
 Décris-le, ou dessine-le dans l'eau.	Descrivilo, o disegnalo nell'acqua.
 Écoute, et tourne l'anneau.	Ascolta, e gira l'anello.
 TOI, TU VOIS	TU LO VEDI

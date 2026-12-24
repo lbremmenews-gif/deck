@@ -140,7 +140,7 @@ namespace Deck.UI
             RectTransform label = UiKit.Rect("Étiquette", slab); PlaceTL(label, 67, 256, 196, 72); LiveTurn(label, -2.9f);
             LiveFit(FairTxt(label, "PRÊT DU MUSÉE", 0, 0, 196, 34, 22, UiKit.Ink), 10f, true); LiveFit(FairTxt(label, "À rendre avant 1923", 0, 32, 196, 34, 20, LiveRed, false), 9f, true);
             Image card = FairBox(world, 58, 246, 336, 104, UiKit.Hex(0xf1ead7), "Carton de la tablette"); UiKit.InkOutline(card.gameObject, 4f);
-            Image who = ToyPiece(card.transform, "lien_rond_fond", 4, 10, 84, 84); TextMeshProUGUI whoT = LiveFit(FairTxt(card.transform, "", 96, 4, 234, 52, 25, UiKit.Ink), 11f, true), whoS = LiveFit(FairTxt(card.transform, "", 96, 52, 234, 48, 19, UiKit.Ink, false), 11f);
+            Image who = ToyPiece(card.transform, "lien_rond_fond", 4, 10, 84, 84); TextMeshProUGUI whoT = LiveFit(FairTxt(card.transform, "", 96, 4, 226, 52, 25, UiKit.Ink), 11f, true), whoS = LiveFit(FairTxt(card.transform, "", 96, 52, 226, 48, 19, UiKit.Ink, false), 11f);
             Image told = FairBox(world, 268, 372, 118, 30, LiveRed, "Le possédé voit"); UiKit.InkOutline(told.gameObject, 3f); LiveFit(FairTxt(told.transform, "TOI, TU VOIS", 2, 0, 114, 30, 15, UiKit.Cream), 7f, true);
             Image leftB = FairBox(world, 74, 772, 304, 24, UiKit.Ink, "Temps de la tablette"), left = FairBox(leftB.transform, 5, 5, 294, 14, UiKit.Ochre, "Reste"); left.rectTransform.pivot = new Vector2(0f, 0.5f); LivePut(left, 5f, 12f);
             foreach (Graphic hide in new Graphic[] { front, carved }) if (hide != null) hide.enabled = false; foreach (Image hide in new[] { card, told, leftB }) hide.gameObject.SetActive(false);   // tant que l'hôte n'a rien dit

@@ -7912,7 +7912,7 @@ Il manque le {0}e chiffre.	Digit {0} is missing.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	"Blessed are the lukewarm, for they have a hot-water bottle."
 « Je ne rampe devant personne. Enfin, pas en public. »	"I crawl before no one. Well, not in public."
 « Allez en paix, et laissez la lumière allumée. »	"Go in peace, and leave the light on."
-Toi seul la vois.	Only you can see it.
+Personne d'autre ne la voit.	Only you can see it.
 PREUVE !	PROOF!
 SCANDALE !	SCANDAL!
 Le monde entier a vu.	The whole world saw.
@@ -8050,6 +8050,7 @@ TU LA VOIS	YOU SEE IT
 Clique pour la crier.	Click to shout it.
 BONNES PHOTOS : {0} / {1}	GOOD PHOTOS: {0} / {1}
 ON ÉCHANGE !	SWITCH!
+On échange !	Switch!
 À toi l'appareil. Tu ne vois plus rien.	The camera is yours. You can't see a thing now.
 Maintenant, tu la vois. Crie où elle est !	Now you can see it. Shout where it is!
 ELLE EXISTE	IT EXISTS
@@ -8096,6 +8097,8 @@ PRÊT DU MUSÉE	MUSEUM LOAN
 À rendre avant 1923	Return by 1923
 À TOI LA TABLETTE	YOU HAVE THE TABLET
 {0} A LA TABLETTE	{0} HAS THE TABLET
+LE RAT A LA TABLETTE	THE RAT HAS THE TABLET
+LE SERPENT A LA TABLETTE	THE SNAKE HAS THE TABLET
 Décris-le, ou dessine-le dans l'eau.	Describe it, or draw it in the water.
 Écoute, et tourne l'anneau.	Listen, and turn the ring.
 TOI, TU VOIS	YOU CAN SEE
