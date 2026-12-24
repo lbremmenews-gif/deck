@@ -6184,7 +6184,7 @@ Personne n'entre, personne ne gagne rien.	Nessuno entra, nessuno guadagna niente
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Una cella libera. Se uno di voi entra, ognuno degli altri riceve {0} reliquie e {1} carte migliorate.
 Qui entre en prison ?	Chi entra in prigione?
 Il se bat depuis sa cellule, sans son jeu	Combatte dalla sua cella, senza il suo mazzo
-Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Combatti dalla tua cella. Niente ti raggiunge, e il tuo mazzo ti aspetta fuori.
+Rien ne t'atteint.\nTon jeu t'attend dehors.	Niente ti raggiunge.\nIl tuo mazzo ti aspetta fuori.
 Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Avete votato. Il tavolo è andato altrove. Qualcuno tiene la mappa al posto vostro.
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Non è la strada che avevate scelto. Uno di voi lo sapeva già.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	I vostri piedi hanno obbedito a qualcuno. Non a voi. Cercate chi non è sorpreso.

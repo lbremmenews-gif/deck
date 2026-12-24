@@ -41,14 +41,15 @@ montre ». Toute la table le voit, sur le même héros :
 - au début du combat, la cage lui tombe dessus (choc et bruit de ferraille) ; quand il joue une carte, les barreaux et le cadenas tremblent ;
 - en haut à gauche (combat) et dans la rangée des joueurs (carte), son portrait est derrière des barreaux.
 
-La pastille « En prison », sous la carte, et le survol de la pancarte rappellent la règle. Le prisonnier a en plus un bandeau au-dessus de sa main,
-au premier tour : rien ne l'atteint, et son jeu l'attend dehors.
+La pastille « En prison », sous la carte, et le survol de la pancarte rappellent la règle. Chez le prisonnier, elle est aussi écrite sous sa
+pastille au premier tour, jusqu'à sa première carte : « Rien ne t'atteint. Ton jeu t'attend dehors. » (Avant : un bandeau au-dessus de sa main,
+qu'une carte levée cachait.)
 
 ## Pour le code
 
 - Règles : `Rules/Flow/ArcanaGame.Prison.cs` (le vote, l'entrée, la clé, les robots, `PrisonOdds`), `Rules/Arcana/ArcanaPrison.cs` (le jeu de la
   cellule, les reliques), `HeroUnit.Cell` (`AliveHeroes` ne le compte pas), `GrandMap.PlaceCle` / `DropCle`. Vues : `SeatV.prison`, `HeroV.cell`.
-- Écran : `UI/CombatScreen.Prison.cs` (la cage, sa chute, ses secousses, la pancarte, les barreaux des portraits, le bandeau du premier tour) ;
+- Écran : `UI/CombatScreen.Prison.cs` (la cage, sa chute, ses secousses, la pancarte, les barreaux des portraits, le mot du premier tour) ;
   la place des barreaux de chaque héros est dans `CageBarsAt` ; le vote, le refus et la clé sont des lieux
   (`CombatScreen.MapScenes.cs`, `scene_lieu_prison`, `scene_lieu_cle`) ; l'entrée est un avis en vignettes, suivi des cartes améliorées.
 - Dessins (`Docs/maquette-vfx`) : `scenes/lieu_prison.js`, `scenes/lieu_cle.js`, les trois cartes dans `cardart.js` ; `case_cle`,
