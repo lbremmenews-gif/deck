@@ -231,10 +231,10 @@ def passager():
     # ---- le vaisseau : deux moteurs presque d'accord, l'air qui respire toutes les deux mesures
     f1, f2 = round(36.7 * T) / T, round(55.3 * T) / T; moteur = sum(np.sin(2 * np.pi * f * k * tt + k) / k ** 1.5 * (0.75 + 0.25 * np.sin(tour(q) + k)) for f, q in ((f1, 7), (f1 + 3 / T, 5), (f2, 9)) for k in (1, 2, 3, 4))
     air = filtre(bruit(T, 1980)[:n], 260, 1300) * (0.5 - 0.5 * np.cos(tour(16))) ** 2; tole = filtre(bruit(T, 1981)[:n], 45, 160)
-    for c, s in ((0, 1.0), (1, 0.94)): p.b[:n, c] += 0.06 * moteur * s + 0.02 * air + 0.055 * tole * (0.6 + 0.4 * np.sin(tour(3) + c))
+    for c, s in ((0, 1.0), (1, 0.94)): p.b[:n, c] += 0.024 * moteur * s + 0.02 * air + 0.022 * tole * (0.6 + 0.4 * np.sin(tour(3) + c))
     # le cœur, loin sous le plancher
     for m in range(bars):
-        for d, g in ((0, 0.34), (0.42, 0.2)): p.pose(m * 4 * b + d * b, env(glisse(64, 41, 0.3) * decay(0.3, 0.09), 0.006, 0.05), g)
+        for d, g in ((0, 0.2), (0.42, 0.12)): p.pose(m * 4 * b + d * b, env(glisse(64, 41, 0.3) * decay(0.3, 0.09), 0.006, 0.05), g)
     # la sonde : une note, et la coque qui la renvoie d'un bord à l'autre
     for m in range(1, bars, 4):
         for k in range(6): p.pose((m * 4 + 2 + 0.75 * k) * b, env(ton(1244 if m % 8 == 1 else 1109, 0.5, 0.16, (1, 0.1)), 0.01, 0.1), 0.05 * 0.62 ** k, 0.8 * (-1) ** k)
