@@ -159,8 +159,8 @@ namespace Deck.Rules.Tests
                 Lieu(m, CaseKind.Hotel, last.Hotels); Lieu(m, CaseKind.Gardien, last.Gardiens); Lieu(m, CaseKind.Coffre, last.Coffres);
                 Lieu(m, CaseKind.Secret, last.Secrets); Lieu(m, CaseKind.Piege, last.Pieges);
                 Assert.DoesNotContain(m.Cases, c => c.Kind == CaseKind.Hidden);
-                // il reste de quoi se battre avant Melchisédech
-                Assert.True(m.Cases.Count(c => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite) >= 8);
+                // il reste de quoi se battre avant Melchisédech (7 combats au dernier étage depuis qu'une case sur deux est un mystère, 24 décembre)
+                Assert.True(m.Cases.Count(c => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite) >= 7);
             }
             Assert.Equal(startsCount, starts.Count);   // toutes les cases du milieu sortent
         }
