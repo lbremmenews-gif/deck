@@ -1743,12 +1743,13 @@ namespace Deck.UI
             "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong",
             "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the",
             "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_rate", "mini_seau_colle", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude",
-            "mini_passager_oeuf", "mini_passager_bip", "mini_passager_ecran", "mini_passager_pas", "mini_passager_miaou", "mini_passager_crache", "mini_passager_attrape", "mini_passager_glisse", "mini_passager_ronron", "mini_passager_colle", "mini_passager_decolle", "mini_passager_conduit", "mini_passager_sas", "mini_passager_alarme", "mini_passager_depart" };
+            "mini_passager_oeuf", "mini_passager_bip", "mini_passager_ecran", "mini_passager_pas", "mini_passager_miaou", "mini_passager_crache", "mini_passager_attrape", "mini_passager_glisse", "mini_passager_ronron", "mini_passager_colle", "mini_passager_decolle", "mini_passager_conduit", "mini_passager_sas", "mini_passager_alarme", "mini_passager_depart",
+            "mini_cube_porte", "mini_cube_tremble", "mini_cube_roule", "mini_cube_oeil", "mini_cube_croix", "mini_cube_botte", "mini_cube_rien", "mini_cube_froid", "mini_cube_presse", "mini_cube_grille", "mini_cube_salle", "mini_cube_tour", "mini_cube_dehors" };
         private static readonly string[] MiniLangues = { "", "_en", "_es", "_it", "_de", "_ru", "_zh" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée), la fin et son compte rendu.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée, une croix sur une porte et une botte dans une autre), la fin et son compte rendu.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1777,12 +1778,13 @@ namespace Deck.UI
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_seau_heros_" + h); art.Add("mini_seau_plumes_" + h); }
             art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Junk).Select(i => "mini_seau_objet_" + i)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Shapes.Length).SelectMany(i => new[] { "mini_seau_forme_" + i, "mini_seau_cle_" + i }));
             art.AddRange(new[] { "salem_0", "salem_1", "salem_2", "salem_3", "salem_4", "panier_0", "panier_1", "chose_0", "chose_1", "chose_2", "chose_3", "oeuf", "navette", "flamme_0", "flamme_1", "bocal", "tache", "balai", "fleche", "anneau", "onde", "ombre", "yeux" }.Select(n => "mini_passager_" + n));
+            art.AddRange(new[] { "porte_0", "porte_1", "porte_2", "trappe_0", "trappe_1", "trappe_2", "oeil_0", "oeil_1", "oeil_2", "oeil_3", "piege_0", "piege_1", "piege_2", "forme_0", "forme_1", "case_0", "case_1", "jouet_0", "jouet_1", "botte", "miettes", "croix", "planches", "plaque", "plan" }.Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "morceaux_" + h)).Select(n => "mini_cube_" + n));
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager", "mini_cube", "mini_cube_salle", "mini_cube_dehors" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
             // la voix d'enfant dit les neuf chiffres dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
             missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
-            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
+            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager", "mini_cube" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -2127,6 +2129,43 @@ namespace Deck.UI
                     }
                     SendMouse(ship, false, false);
                     Check(watched && cried && (inside || blind), "j'ai vu la chose, je l'ai montrée, puis je suis rentré (câlin vu : " + hugged + ", j'en ai eu un : " + blind + ", Salem attrapé : " + caught + ", à bord : " + aboard + ", moi à bord : " + inside + ")");
+                }
+                else if (id == "cube")
+                {
+                    // clic droit sur la porte qui me fait de l'œil : ma croix s'y pose ; ma botte, lâchée sur une porte piégée, montre le piège ; un clic sur la bonne porte, même quand la salle a roulé, et mon médaillon y va
+                    bool crossed = false, thrown = false, picked = false, rolled = false, passed = false, mixed = false, lied = false, after = false; int said = -1; float since = 0f, again = 0f;
+                    for (float w = 0f; w < 4f && Screen.DebugLiveView != null && Screen.DebugLiveView.cube.phase < 1; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                    yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_cube_jeu.png", false);
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 66f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && game.LiveNow is Deck.Rules.Flow.LiveCube deck;)
+                    {
+                        var c = Screen.DebugLiveView.cube; float now = Time.realtimeSinceStartup; if (me >= c.picks.Count) { yield return null; continue; }
+                        if (c.phase == 2)
+                        {
+                            if (c.good && !passed) { passed = true; yield return new WaitForSecondsRealtime(0.75f); yield return Shot("../mini-jeux/unity_cube_passe.png", false); }
+                            else if (!c.good && !mixed) { mixed = true; yield return new WaitForSecondsRealtime(0.75f); yield return Shot("../mini-jeux/unity_cube_rate.png", false); }
+                            yield return null; continue;
+                        }
+                        if (c.phase != 1 || c.wink < 0) { yield return null; continue; }
+                        if (said != c.room)
+                        {
+                            said = c.room; since = now; int eye = c.wink; yield return new WaitForSecondsRealtime(0.4f); if (c.shifty && !lied) { lied = true; yield return Shot("../mini-jeux/unity_cube_mensonge.png", false); }
+                            yield return Click(Screen.DebugCubeDoor(eye), true); yield return new WaitForSecondsRealtime(0.35f); if (Screen.DebugLiveView == null) break; if (crossed) continue;
+                            crossed = true; Check(Screen.DebugLiveView.cube.marks.Any(m => m.seat == me && m.door == eye) && Screen.DebugLiveView.barks.Any(b => b.seat == me), "clic droit sur la porte qui me fait de l'œil : je le crie, et ma croix s'y pose"); yield return Shot("../mini-jeux/unity_cube_croix.png", false); continue;
+                        }
+                        if (!thrown && c.room >= 1 && c.turn == 0 && !c.soon && c.boots[me] > 0)
+                        {
+                            thrown = true; int bad = Enumerable.Range(0, Deck.Rules.Flow.LiveCube.Doors).First(d => d != deck.Safe && d != deck.Seal && c.sprung[d] < 0); Vector2 from = Screen.DebugCubeBoot, to = Screen.DebugCubeDoor(bad);
+                            SendMouse(from, false, false); yield return Frames(2); SendMouse(from, true, false); yield return new WaitForSecondsRealtime(0.12f); SendMouse(Vector2.Lerp(from, to, 0.5f), true, false); yield return Frames(3); yield return Shot("../mini-jeux/unity_cube_botte.png", false);
+                            SendMouse(to, true, false); yield return Frames(3); SendMouse(to, false, false); yield return new WaitForSecondsRealtime(1f); if (Screen.DebugLiveView == null) break;
+                            Check(Screen.DebugLiveView.cube.sprung[bad] >= 0 && Screen.DebugLiveView.cube.boots[me] == 0, "ma botte, prise dans sa boîte et lâchée sur une porte piégée : le piège se montre à tous"); yield return Shot("../mini-jeux/unity_cube_piege.png", false); continue;
+                        }
+                        if (c.turn != 0 && !rolled) { rolled = true; yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_cube_roule.png", false); yield return new WaitForSecondsRealtime(0.8f); continue; }
+                        if (c.room >= 2 && c.turn == 0 && now - since < 5.5f || now < again || c.picks[me] == deck.Safe) { yield return null; continue; }   // à partir de la troisième salle, on attend qu'elle ait roulé
+                        again = now + 0.6f; int turn = c.turn; yield return Click(Screen.DebugCubeDoor(deck.Safe)); yield return new WaitForSecondsRealtime(0.4f); if (Screen.DebugLiveView == null) break; bool there = Screen.DebugLiveView.cube.picks[me] == deck.Safe;
+                        if (there && !picked) { picked = true; yield return Shot("../mini-jeux/unity_cube_choix.png", false); } if (there && turn != 0 && !after) { after = true; yield return Shot("../mini-jeux/unity_cube_choix_roule.png", false); }
+                    }
+                    SendMouse(new Vector2(960f, 40f), false, false);
+                    Check(crossed && thrown && picked, "j'ai crié ma porte, lancé ma botte et choisi la bonne porte : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.cube.passed : 0) + " salles passées (salle qui roule vue : " + rolled + ", porte cliquée après : " + after + ", salle ratée : " + mixed + ", porte qui ment : " + lied + ")");
                 }
                 else
                 {

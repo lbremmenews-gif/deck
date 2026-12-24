@@ -43,7 +43,7 @@ window.ecrans10 = k => {
     if (m.room !== S.room) { S.room = m.room; S.ang = 0; S.turn = 0; S.sprung = [-1, -1, -1, -1, -1]; S.proved = false; S.flights = {}; }
     if (m.phase !== S.phase) {
       S.phase = m.phase; S.at = now; if (m.phase === 1 && v.t >= -3) snd(now + 0.25, 'mini_cube_oeil', 0.6); if (m.phase === 0 && m.room > 0) snd(now + 0.45, 'mini_cube_porte', 0.35);
-      if (m.phase === 2) { S.dir = m.good ? spot(m.safe, m.turn) : -1; snd(now, 'mini_cube_porte', 0.9); [0, 1, 2].filter(q => m.forms.includes(q)).forEach((q, i) => snd(now + 0.45 + 0.12 * i, 'mini_cube_' + PIEGE[q], 0.8)); if (m.forms.some(f => f >= 0)) shake(now + 0.45, m.good ? 8 : 20); snd(now + 1.6, m.good ? 'mini_cube_salle' : 'mini_cube_roule', 0.8); doPop(now + 0.55, CX, 330, m.good ? 'ON PASSE !' : 'REMÉLANGÉS !', m.good ? OCRE : HOT); S.formAt = now + 0.5; S.avant = S.forms; }
+      if (m.phase === 2) { S.dir = m.good ? spot(m.safe, m.turn) : -1; snd(now, 'mini_cube_porte', 0.9); [0, 1, 2].filter(q => m.forms.includes(q)).forEach((q, i) => snd(now + 0.45 + 0.12 * i, 'mini_cube_' + PIEGE[q], 0.8)); if (m.forms.some(f => f >= 0)) shake(now + 0.45, m.good ? 8 : 20); if (!m.good || m.passed < m.goal) snd(now + 1.6, m.good ? 'mini_cube_salle' : 'mini_cube_roule', 0.8); doPop(now + 0.55, CX, 330, m.good ? 'ON PASSE !' : 'REMÉLANGÉS !', m.good ? OCRE : HOT); S.formAt = now + 0.5; S.avant = S.forms; }
     }
     if (m.phase !== 2) S.forms = m.forms.slice(); if (m.soon && !S.soon) snd(now, 'mini_cube_tremble', 0.8); S.soon = m.soon; if (m.turn !== S.turn) { S.turn = m.turn; snd(now, 'mini_cube_roule', 1); S.rollAt = now; S.from = S.ang; }
     { const u = cl((now - S.rollAt) / 0.8, 0, 1); if (S.rollAt > 0 && u < 1) S.ang = lerp(S.from, S.turn, u < 0.8 ? 1.04 * douce(u / 0.8) : 1.04 - 0.04 * douce((u - 0.8) / 0.2)); else S.ang = m.turn; if (u >= 1 && S.cale !== S.rollAt) { S.cale = S.rollAt; if (S.rollAt > 0) shake(now, 14); } }
@@ -54,7 +54,7 @@ window.ecrans10 = k => {
     // ---- la caméra : on arrive, ou on s'en va par la porte
     const t = now - S.at, V = [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0]]; let ox = 0, oy = 0, ech = 1, tour = 0;
     if (m.phase === 0) { const u = 1 - Math.pow(1 - cl(t / 0.7, 0, 1), 3); if (m.room === 0) ech = lerp(0.9, 1, u); else if (S.dir === 0) ech = lerp(0.42, 1, u); else { const w = S.dir > 0 ? V[S.dir] : [0, -1]; ox = w[0] * 1700 * (1 - u); oy = w[1] * 1500 * (1 - u); } }
-    if (m.phase === 2 && t > 1.65) { const u = Math.pow(cl((t - 1.65) / 0.65, 0, 1), 2); if (S.dir === 0) ech = lerp(1, 4.6, u); else { const w = S.dir > 0 ? V[S.dir] : [0, -1]; ox = -w[0] * 1700 * u; oy = -w[1] * 1500 * u; if (S.dir < 0) tour = 0.5 * u; } }
+    if (m.phase === 2 && t > 1.65 && !(m.good && m.passed >= m.goal)) { const u = Math.pow(cl((t - 1.65) / 0.65, 0, 1), 2); if (S.dir === 0) ech = lerp(1, 4.6, u); else { const w = S.dir > 0 ? V[S.dir] : [0, -1]; ox = -w[0] * 1700 * u; oy = -w[1] * 1500 * u; if (S.dir < 0) tour = 0.5 * u; } }
     const etat = [0, 1, 2, 3, 4].map(d => m.phase === 2 && t > 0.1 ? d === m.safe ? 1 : d === m.seal ? 0 : 2 : m.sprung[d] >= 0 ? 2 : m.proved && d === m.safe ? 1 : 0), ouvre = m.phase === 2 ? cl((t - 0.1) / 0.3, 0, 1) : 1;
     world(now, () => {
       c.save(); c.translate(CX + ox + (m.soon ? 4 * Math.sin(now * 61) : 0), CY + oy + (m.soon ? 4 * Math.cos(now * 53) : 0)); c.scale(ech, ech); c.rotate(tour * Math.PI);

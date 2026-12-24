@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les événements en mini-jeux (demande de Loïc du 24 décembre 2026) : ce que les écrans ont en commun. La consigne, puis la scène : la main du
     /// joueur part vers l'hôte (LiveLink.Send), l'image de l'hôte revient quinze fois par seconde et l'écran glisse de l'une à l'autre.
-    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames9.cs.
+    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames10.cs.
     /// Règles : Rules/Flow/LiveGame.cs. Décors et pièces : Docs/maquette-vfx/minijeux.js (mêmes mesures). Notice : Docs/MINI_JEUX.md.
     /// </summary>
     public sealed partial class CombatScreen
@@ -88,6 +88,7 @@ namespace Deck.UI
                 case "machin": MaBuild(world, top, f); break;
                 case "seau": SeBuild(world, top, f); break;
                 case "passager": PaBuild(world, top, f); break;
+                case "cube": CuBuild(world, top, f); break;
                 default: GardeBuild(world, top, f); break;
             }
             LivePopBuild(top);
@@ -128,6 +129,7 @@ namespace Deck.UI
             else if (a.id == "machin") MaTeaser(world);
             else if (a.id == "seau") SeTeaser(world, f);
             else if (a.id == "passager") PaTeaser(world, f);
+            else if (a.id == "cube") CuTeaser(world, f);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             LiveBriefSheet(a);
@@ -387,6 +389,11 @@ namespace Deck.UI
                 big = l == 2 ? "DÉCOLLAGE" : l == 1 ? "PRESQUE TOUS À BORD" : "LA NAVETTE EST PARTIE";
                 small = l == 2 ? "Salem est à bord. Il a déjà pris votre place." : l == 1 ? "Il en manque toujours un. C'est souvent Salem." : "Dans l'espace, personne ne vous entend miauler.";
             }
+            else if (v.id == "cube")
+            {
+                big = l == 2 ? "VOUS ÊTES SORTIS" : l == 1 ? "PRESQUE DEHORS" : "ON VOUS REMÉLANGE";
+                small = l == 2 ? "Dehors, quelqu'un vous tient dans sa main." : l == 1 ? "On vous a tournés du mauvais côté." : "Quelqu'un s'amuse avec vous, et il n'est pas doué.";
+            }
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
@@ -421,6 +428,7 @@ namespace Deck.UI
                 if (wet > 0) Sfx.Play("mini_seau_plumes", 0.8f, 1f, 1.1f); if (l == 2) Sfx.Play("mini_seau_porte", 0.9f, 1f, 0.5f); if (l > 0) Sfx.Play("mini_seau_boude", 0.6f, 1f, 1.4f);
             }
             else if (v.id == "passager") { Sfx.Play("mini_passager_depart", 1f, 1f, 0.3f); if (v.passager.cat == 4) Sfx.Play("mini_passager_ronron", 0.7f, 1f, 1.7f); }
+            else if (v.id == "cube") { Sfx.Play("mini_cube_dehors", 0.9f, 1f, 0.05f); if (l < 2) { Sfx.Play("mini_cube_tour", 0.9f, 1f, 1.5f); Sfx.Play("mini_cube_tour", 0.9f, 1f, 2.3f); } }
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
             Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, 0.9f);
         }
