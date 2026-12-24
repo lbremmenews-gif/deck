@@ -36,7 +36,7 @@ namespace Deck.Rules.Flow
     public sealed class LiveSeau : LiveGame
     {
         public const int Locks = 3, Need = 1, Drop = 2, Throw = 10, Grab = 1000, Have = 5000, KeyKind = 100, Junk = 16;
-        public static float Seconds = 60f, Seconds3 = 48f, Fly = 0.55f, Penalty = 3f, GlueTime = 3f, ShowTime = 4f, LastChance = 8f;
+        public static float Seconds = 60f, Seconds3 = 48f, Fly = 0.55f, Penalty = 3f, GlueTime = 3f, Slack = 0.25f, ShowTime = 4f, LastChance = 8f;
         /// La baignoire : là où tombent les objets, et la limite au-delà de laquelle un objet lâché s'en va. Au-dessus de Line, on vise un joueur.
         public const float X0 = 520f, X1 = 1400f, Y0 = 640f, Y1 = 880f, EdgeX0 = 452f, EdgeX1 = 1468f, EdgeY0 = 580f, EdgeY1 = 936f, Line = 545f;
 
@@ -71,7 +71,7 @@ namespace Deck.Rules.Flow
         private List<Item>[] _tub = new List<Item>[0];
         private int[,] _lock = new int[0, 0];
         private int[] _open = new int[0], _hold = new int[0], _said = new int[0];
-        private float[] _glue = new float[0], _show = new float[0];
+        private float[] _glue = new float[0], _show = new float[0], _slip = new float[0];
         private readonly List<Flight> _flights = new List<Flight>();
         private int _ids, _serial, _stamp, _stampKind, _stampSeat = -1, _stampFrom = -1, _stampShape = -1;
         private float _lost, _cap = 1000f;
@@ -89,7 +89,7 @@ namespace Deck.Rules.Flow
 
         protected override void Setup()
         {
-            _tub = Enumerable.Range(0, N).Select(_ => new List<Item>()).ToArray(); _open = new int[N]; _hold = Enumerable.Repeat(-1, N).ToArray(); _said = Enumerable.Repeat(-1, N).ToArray(); _glue = new float[N]; _show = new float[N];
+            _tub = Enumerable.Range(0, N).Select(_ => new List<Item>()).ToArray(); _open = new int[N]; _hold = Enumerable.Repeat(-1, N).ToArray(); _said = Enumerable.Repeat(-1, N).ToArray(); _glue = new float[N]; _show = new float[N]; _slip = new float[N];
             _hand = Enumerable.Range(0, N).Select(_ => new Hand()).ToArray(); _lock = new int[N, Locks];
             // à chaque tour de cadenas, deux paires de formes qui se ressemblent : la bonne clé de l'un a l'air d'être celle de l'autre
             List<int> pairs = Enumerable.Range(0, Shapes.Length / 2).ToList(); R.Shuffle(pairs);
@@ -131,7 +131,7 @@ namespace Deck.Rules.Flow
             if (i.act >= Grab)
             {
                 Item k = Find(seat, i.act - Grab); if (k == null || _glue[seat] > 0f) return;
-                Let(seat); _hold[seat] = k.id; _tub[seat].Remove(k); _tub[seat].Add(k); return;   // ce qu'on prend passe sur le dessus
+                Let(seat); _hold[seat] = k.id; _slip[seat] = 0f; _tub[seat].Remove(k); _tub[seat].Add(k); return;   // ce qu'on prend passe sur le dessus
             }
             Item held = Find(seat, _hold[seat]); if (held == null) return;
             held.x = i.x; held.y = i.y; int to = i.act - Throw;
@@ -154,7 +154,8 @@ namespace Deck.Rules.Flow
             {
                 _glue[s] = Math.Max(0f, _glue[s] - dt); _show[s] = Math.Max(0f, _show[s] - dt);
                 Item k = Find(s, _hold[s]); if (k == null) continue;
-                if (In[s].held && _glue[s] <= 0f) { k.x = In[s].x; k.y = In[s].y; } else Let(s);
+                if (In[s].held && _glue[s] <= 0f) { k.x = In[s].x; k.y = In[s].y; _slip[s] = 0f; }
+                else if (_glue[s] > 0f || (_slip[s] += dt) > Slack) Let(s);   // la patte s'ouvre : l'ordre de lancer arrive juste après, souvent dans un autre message
             }
             foreach (Flight f in _flights.ToList())
             {
