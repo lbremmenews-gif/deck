@@ -6374,7 +6374,7 @@ Montez les {0} étages du Paradis.	Subid los {0} pisos del Paraíso.
 À chaque étage, trouvez la Porte et battez son gardien.	En cada piso, encontrad la Puerta y venced a su guardián.
 Tout en haut, battez Melchisédech, ou tombez tous.	Arriba del todo, venced a Melquisedec, o caed todos.
 Mais l'un de vous est possédé par lui, en secret.	Pero uno de vosotros está poseído por él, en secreto.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	Se sale del centro. Las casillas están ocultas, salvo los Carole Hotel.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Se sale del centro. Las casillas están ocultas, salvo el hotel y el Cónclave.
 À chaque pas, le Chef choisit où aller.	A cada paso, el Jefe elige adónde ir.
 À chaque pas, on vote une direction.	A cada paso, se vota una dirección.
 Chaque pas renforce les anges : ne traînez pas.	Cada paso refuerza a los ángeles: no os entretengáis.

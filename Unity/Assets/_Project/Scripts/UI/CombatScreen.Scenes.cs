@@ -216,6 +216,8 @@ namespace Deck.UI
 
         /// <summary>Le héros d'une réponse qui désigne un joueur (le bras, la couronne).</summary>
         private Dictionary<int, string> _sceneHero;
+        /// <summary>Le haut du récit et le bord gauche de la colonne : la bulle de Salem s'en écarte (CombatScreen.Guide.cs).</summary>
+        private float _sceneStoryTop = 400f, _sceneColLeft = 960f;
         /// <summary>Ce qui attend le joueur désigné : écrit une seule fois, au-dessus des cartes des héros.</summary>
         private string _sceneGroupTitle = "", _sceneGroupText = "";
 
@@ -266,6 +268,7 @@ namespace Deck.UI
             int storyLines = Mathf.Clamp(LinesOf(st, story, 23f, ColW - 110f), 1, 3), ruleLines = Mathf.Clamp(LinesOf(ru, rule, 23f, ColW - 56f), 0, 4);
             float storyH = StoryH[storyLines], ruleH = RuleH[ruleLines];
             ColumnPlan at = PlanColumn(shown.Count - heroes.Count, heroes.Count > 0, storyH, ruleH, ribbon, e.canSpoil);
+            _sceneStoryTop = at.story; _sceneColLeft = left;
 
             // le récit, glissé sous le ruban du titre
             if (story.Length > 0) Paper(papers, "scene_billet_recit_" + storyLines, "Récit", cx, at.story - 20f, ColW - 60f, storyH + 20f, plain);

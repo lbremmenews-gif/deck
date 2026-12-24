@@ -6365,7 +6365,7 @@ Montez les {0} étages du Paradis.	登上天堂的{0}层。
 À chaque étage, trouvez la Porte et battez son gardien.	在每一层找到门，击败它的守卫。
 Tout en haut, battez Melchisédech, ou tombez tous.	在最顶层击败麦基洗德，否则全体倒下。
 Mais l'un de vous est possédé par lui, en secret.	但你们中有一人暗中被他附身。
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	从中央出发。格子都是隐藏的，卡罗尔旅馆除外。
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	从中央出发。格子都是隐藏的，旅馆和秘密会议除外。
 À chaque pas, le Chef choisit où aller.	每一步由首领决定去哪里。
 À chaque pas, on vote une direction.	每一步都投票决定方向。
 Chaque pas renforce les anges : ne traînez pas.	每走一步天使都会变强：别磨蹭。

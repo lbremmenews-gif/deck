@@ -99,7 +99,7 @@ namespace Deck.Rules.Flow
                     P("Ton tour", turn),
                     P("Les anges", "Ils annoncent leur coup, puis frappent toute la table.\nChacun pare pour soi.\nL'Armure ne tient qu'un tour.\nPlus la table a marché, plus ils sont forts."),
                     P("Les Marques et les états", marks),
-                    P("Les étages", "On part du milieu. Les cases sont cachées, sauf les Carole Hotels.\nÀ chaque pas, " + (m.ChiefDecides ? "le Chef choisit où aller" : "on vote une direction") + ".\nChaque pas renforce les anges : ne traînez pas.\nTu peux dessiner sur la carte, au feutre."),
+                    P("Les étages", "On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.\nÀ chaque pas, " + (m.ChiefDecides ? "le Chef choisit où aller" : "on vote une direction") + ".\nChaque pas renforce les anges : ne traînez pas.\nTu peux dessiner sur la carte, au feutre."),
                     // un Chef par étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs)
                     // « Le Chef tranche » et « Je conteste ! » (13 décembre au soir, ArcanaGame.Tranche.cs)
                     m.ChiefPerFloor && m.Contest

@@ -7574,7 +7574,7 @@ Montez les {0} étages du Paradis.	Climb the {0} floors of Paradise.
 À chaque étage, trouvez la Porte et battez son gardien.	On each floor, find the Door and beat its guardian.
 Tout en haut, battez Melchisédech, ou tombez tous.	At the very top, beat Melchisédech, or all fall.
 Mais l'un de vous est possédé par lui, en secret.	But one of you is possessed by him, in secret.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	You start in the middle. The tiles are hidden, except the Carole Hotels.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	You start in the middle. The tiles are hidden, except the hotel and the Conclave.
 À chaque pas, le Chef choisit où aller.	At each step, the Chief chooses where to go.
 À chaque pas, on vote une direction.	At each step, you vote on a direction.
 Chaque pas renforce les anges : ne traînez pas.	Every step strengthens the angels: don't dawdle.

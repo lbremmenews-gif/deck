@@ -6415,7 +6415,7 @@ Montez les {0} étages du Paradis.	Steigt die {0} Stockwerke des Paradieses hina
 À chaque étage, trouvez la Porte et battez son gardien.	Findet auf jedem Stockwerk die Tür und besiegt ihren Wächter.
 Tout en haut, battez Melchisédech, ou tombez tous.	Ganz oben besiegt ihr Melchisedek, oder ihr fallt alle.
 Mais l'un de vous est possédé par lui, en secret.	Aber einer von euch ist heimlich von ihm besessen.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	Ihr startet in der Mitte. Die Felder sind verdeckt, außer den Carole Hotels.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Ihr startet in der Mitte. Die Felder sind verdeckt, außer dem Hotel und dem Konklave.
 À chaque pas, le Chef choisit où aller.	Bei jedem Schritt wählt der Anführer den Weg.
 À chaque pas, on vote une direction.	Bei jedem Schritt wird über die Richtung abgestimmt.
 Chaque pas renforce les anges : ne traînez pas.	Jeder Schritt stärkt die Engel: Trödelt nicht.

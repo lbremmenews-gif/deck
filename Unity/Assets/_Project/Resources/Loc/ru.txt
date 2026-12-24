@@ -6395,7 +6395,7 @@ Montez les {0} étages du Paradis.	Пройдите этажи Рая. Их {0}.
 À chaque étage, trouvez la Porte et battez son gardien.	На каждом этаже найдите Дверь и победите её стража.
 Tout en haut, battez Melchisédech, ou tombez tous.	На самом верху победите Мелхиседека или падите все.
 Mais l'un de vous est possédé par lui, en secret.	Но один из вас втайне одержим им.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	Начинаем с середины. Клетки скрыты, кроме Carole Hotel.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Начинаем с середины. Клетки скрыты, кроме отеля и Конклава.
 À chaque pas, le Chef choisit où aller.	На каждом шаге Вожак выбирает, куда идти.
 À chaque pas, on vote une direction.	На каждом шаге голосуют за направление.
 Chaque pas renforce les anges : ne traînez pas.	Каждый шаг усиливает ангелов: не мешкайте.

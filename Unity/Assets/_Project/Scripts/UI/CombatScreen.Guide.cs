@@ -229,6 +229,8 @@ namespace Deck.UI
             // les Backrooms : au mur, à gauche des portes (x 475), sous la colonne des PV
             if (vote && DebugBackroomsRoom) { var bt = tip.At(8f, 300f, false); bt.w = 455f; return bt; }
             // un événement ou un lieu de la carte à réponses (CombatScreen.Scenes.cs) : en haut à droite, le chat assis au bout du ruban du titre
+            // (trois réponses : la colonne monte et la bulle couvrait la fin du récit, revue 47 ; elle passe alors à gauche de la colonne)
+            if (vote && DebugSceneOn && DebugSceneObjets > 0 && !DebugChristOn && _sceneStoryTop < 270f) { var lt = tip.At(_sceneColLeft - 660f, 72f, false); lt.w = 630f; return lt; }
             if (vote && DebugSceneOn && DebugSceneObjets > 0) { var st = tip.At(1446f, 72f, false); st.w = 460f; return st; }
             // le compte rendu du Christ cosmique : au bas de la feuille de droite
             if (f != null && DebugChristOn) return tip.At(960f, 918f, true);
