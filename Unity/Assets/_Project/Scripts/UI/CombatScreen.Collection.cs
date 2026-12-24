@@ -586,7 +586,11 @@ namespace Deck.UI
                 PlaceTL(icon, x + colW * 0.5f - 60f - 10f, y, 120, 120);
                 Texture2D tex = it.relic ? RelicTex(it.id) : FioleTex(it.id);
                 if (tex != null) { var ri = icon.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false; }
-                else { Image p = icon.gameObject.AddComponent<Image>(); p.color = UiKit.Muted; }
+                else
+                {
+                    Image p = icon.gameObject.AddComponent<Image>(); p.color = UiKit.Muted;
+                    if (it.id.Length == 0) { TextMeshProUGUI q = Txt(icon, "?", 72, UiKit.Cream, true, TextAlignmentOptions.Center); q.raycastTarget = false; UiKit.Stretch(q.rectTransform); } // pas encore gagnée
+                }
                 TextMeshProUGUI n = Txt(c, it.name, 23, UiKit.Ink, true, TextAlignmentOptions.Top);
                 PlaceTL(n.rectTransform, x, y + 126f, colW - 20f, 32f);
                 n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 23;

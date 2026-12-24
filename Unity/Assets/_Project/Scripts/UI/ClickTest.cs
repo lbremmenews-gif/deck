@@ -1758,7 +1758,7 @@ namespace Deck.UI
             bool botsFo = _c.botsForOtherSeats; _c.botsForOtherSeats = false;   // les robots joueraient et sortiraient avant nous
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             var game = _c.Authority.Game; var run = game.Run;
-            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.MapInfo && v.phase != "Combat", 2000);   // les deux avis du départ (Taupe, Chef) se ferment ici : sinon celui du Chef recouvrait le résultat de la fête (PC, 24 décembre)
             // la fête tire 4 stands sur 20 : l'essai fixe les portes (0 tir, 1 train, 2 glaces, 3 queue) ; les quinze autres jeux sont vus à la fin
             int[] fixedFo = game.Fair.Fixed; game.Fair.Fixed = new[] { 0, 3, 4, 1 };
             game.ForceFair();
@@ -2328,7 +2328,7 @@ namespace Deck.UI
                     Check(want >= 2 && Screen.DebugSceneObjets == want, "« " + e.title + " » : ses " + want + " réponses sont des choses à cliquer dans le lieu (" + Screen.DebugSceneObjets + " à l'écran)");
                     Check(spec.objets.Where(o => o.option >= 0).All(o => Screen.DebugTargetStage("event:" + o.option).x > 0f), "« " + e.title + " » : chaque réponse est bien à l'écran");
                     // les choix à mi-hauteur, dans la moitié vide du décor, l'un sous l'autre (Loïc, 22 et 23 décembre) ; la chose reste dans le lieu, à gauche
-                    var mids = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("event:" + o.option)).ToList();
+                    var mids = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("event:" + o.option)).OrderBy(m => m.y).ToList();
                     bool apart = true; for (int k = 1; k < mids.Count; k++) if (mids[k].y - mids[k - 1].y < 120f) apart = false;
                     Check(mids.Count > 0 && apart && mids.All(m => Mathf.Abs(m.x - spec.colonne) < 5f && m.y > 250f && m.y < 850f), "« " + e.title + " » : les choix sont l'un sous l'autre, à mi-hauteur (" + string.Join(" ", mids) + ")");
                     var things = spec.objets.Where(o => o.option >= 0 && e.options.Any(x => x.index == o.option)).Select(o => Screen.DebugTargetStage("chose:" + o.option)).ToList();

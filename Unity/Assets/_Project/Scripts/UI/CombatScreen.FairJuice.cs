@@ -99,7 +99,7 @@ namespace Deck.UI
         private void FairJuiceBuild(RectTransform world)
         {
             var pops = new TextMeshProUGUI[FjPops];
-            for (int i = 0; i < FjPops; i++) { pops[i] = FairTxt(_phase, "", 0, 0, 420, 140, 58, UiKit.Cream); pops[i].raycastTarget = false; pops[i].rectTransform.pivot = new Vector2(0.5f, 0.5f); pops[i].outlineWidth = 0.22f; pops[i].outlineColor = new Color32(20, 12, 20, 255); }
+            for (int i = 0; i < FjPops; i++) { pops[i] = FairTxt(_phase, "", 0, 0, 420, 140, 58, UiKit.Cream); pops[i].raycastTarget = false; pops[i].textWrappingMode = TextWrappingModes.NoWrap; /* « 13 HEURES ?! » tient sur une ligne */ pops[i].rectTransform.pivot = new Vector2(0.5f, 0.5f); pops[i].outlineWidth = 0.22f; pops[i].outlineColor = new Color32(20, 12, 20, 255); }
             var teeth = new Image[FjTeeth];
             for (int i = 0; i < FjTeeth; i++) { teeth[i] = ToyPiece(_phase, "foire_dent", -400, 0, 40, 50); if (teeth[i] != null) teeth[i].enabled = false; }
             // la bulle du Diable : en haut à droite, sous la coiffe, une petite tête cornue qui parle

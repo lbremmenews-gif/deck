@@ -272,7 +272,7 @@ namespace Deck.Rules.Arcana
             c.Add(new VoteEvent { Id = "phalene", Name = "La Phalène", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, MishapPercent = 15,
                 Text = "Une phalène grande comme une armoire tourne autour de vous. Elle aime la lumière, et rien d'autre.",
                 Why = "La table choisit qui se sacrifie pour les autres. Honnête, il perd 8 PV et les autres s'améliorent. Possédé, il peut souffler la lanterne : tout le monde perd 6 PV, et un honnête la laisse aussi s'éteindre une fois sur sept.",
-                Options = { Opt("Désigner qui tient la lanterne", "Il attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.",
+                Options = { Opt("Désigner qui tient la lanterne", "Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.",
                     "La phalène se pose sur la lanterne et ne la quitte plus des yeux.", Ev(EvOp.LoseHpOne, 8), Ev(EvOp.UpgradeOthers, 2)) },
                 Spoiled = Opt("Souffler la lanterne", "Dans le noir, la phalène se pose sur tout le monde : chacun perd 6 PV.", "La lanterne s'éteint. Des ailes, partout.", Ev(EvOp.LoseHpAll, 6)) });
 

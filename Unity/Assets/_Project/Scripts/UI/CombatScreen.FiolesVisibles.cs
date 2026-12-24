@@ -546,7 +546,7 @@ namespace Deck.UI
             Local(face, 0f, 0f, 280f, 66f);
             if (_noteLeft) face.localScale = new Vector3(-1f, 1f, 1f);
             _noteHandX = _noteLeft ? 89f : -112f;
-            float textX = _noteLeft ? -35f : 37f, textW = _noteLeft ? 182f : 186f;
+            float textX = _noteLeft ? -35f : 31f, textW = _noteLeft ? 182f : 172f; // le mot du dessous touchait le bord droit du carton
             _noteHand = Img(face, "fiole_manicule", "Manicule");
             Local(_noteHand.rectTransform, _noteHandX, -1f, 60f, 28f);
             if (_noteLeft) _noteHand.rectTransform.localScale = new Vector3(-1f, 1f, 1f); // elle montre le mot, à sa gauche

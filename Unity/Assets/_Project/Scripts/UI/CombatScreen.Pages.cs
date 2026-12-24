@@ -109,7 +109,7 @@ namespace Deck.UI
                     F.PageEventV e = p.events[i];
                     float cx = 960f + (i - (p.events.Count - 1) * 0.5f) * 560f;
                     Image box = Img(_phase, null, "Événement " + e.name);
-                    box.color = new Color(1f, 1f, 1f, 0.35f); box.raycastTarget = false;
+                    box.color = UiKit.Hex(0xfaf4e4); box.raycastTarget = false; // plein : transparent, l'ombre d'encre du contour le rendait gris (24 décembre)
                     Place(box.rectTransform, cx, 575, 500, 400);
                     UiKit.InkOutline(box.gameObject, 3f);
                     TextMeshProUGUI k = Txt(_phase, "ÉVÉNEMENT", 20, UiKit.Red, true, TextAlignmentOptions.Center, 6);

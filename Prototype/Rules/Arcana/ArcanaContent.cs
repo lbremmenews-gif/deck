@@ -692,8 +692,8 @@ namespace Deck.Rules.Arcana
             // La Cène (refonte du possédé, 13 déc. : « certains événements doivent tirer parti du traître ») : seulement avec les trois yeux
             // (ArcanaRun.CanOffer). Comme le Guichet, chacun nomme quelqu'un en secret ; ici on lui tend son pain (ArcanaRun.ResolveBread).
             c.Add(new VoteEvent { Id = "cene", Name = "La Cène", Mode = VoteMode.Secret, Naming = true, Bread = true, Vocal = true, DiscussSeconds = 40,
-                Text = "Treize couverts, une nappe trop blanche. Au menu : « Que chacun nourrisse son prochain. »",
-                Rules = "En secret, chacun tend son pain à un autre, qui gagne " + c.Balance.CeneBread + " PV. Le possédé peut empoisonner le sien : il fait perdre "
+                Text = "Treize couverts. Au menu : « Que chacun nourrisse son prochain. »",
+                Rules = "Chacun tend son pain à un autre, qui gagne " + c.Balance.CeneBread + " PV. Le possédé peut empoisonner le sien, qui coûte alors "
                     + c.Balance.CenePoison + " PV. On saura qui l'a mangé, jamais qui l'a tendu.",
                 Why = "Un geste qui sert toujours la table, et que le possédé retourne en secret. Le pain empoisonné ne dit pas qui l'a tendu, mais chacun sait à qui il a donné "
                     + "le sien : on se demande des comptes, et si deux joueurs jurent avoir nourri celui qui n'a reçu qu'un pain, l'un des deux ment.",

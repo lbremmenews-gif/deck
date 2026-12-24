@@ -1392,7 +1392,7 @@ namespace Deck.UI
             if (_cardTextFont != null) body.font = _cardTextFont;
             _faceBody = body;
             if (parent != _hand) TipOnCard(root, text, meta != null && meta.kind == "pouvoir"); // la main a son propre survol (TickTips)
-            Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
+            Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 560) * 0.5f - 300, 318, 184); // s'arrête à y 540 (cette écriture tombe 7 px plus bas) : le médaillon commence à y 557, la dernière ligne passait dessous (La Porte, Cierge Noir, Bulle : 24 décembre)
             body.textWrappingMode = TextWrappingModes.Normal;
             // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
             body.enableAutoSizing = true; body.fontSizeMin = _cardTextFont != null ? 19 : 17; body.fontSizeMax = _cardTextFont != null ? 33 : 30;

@@ -494,11 +494,11 @@ namespace Deck.UI
                 for (int k = 0; k < 4 && _trainQ <= 2; k++)
                 {
                     int kind = _trainOpt[q][k]; float cx = 390f + k * 380f;
-                    Image card = FairBox(world, cx - 160, 320, 320, 500, new Color(0.13f, 0.08f, 0.15f, 1f), "Choix " + k);
+                    Image card = FairBox(world, cx - 160, 290, 320, 470, new Color(0.13f, 0.08f, 0.15f, 1f), "Choix " + k);
                     MakeClickable(card, () => TrainAnswer(kind));
                     HoverLift.Add(card, card.rectTransform, new Vector2(0f, 14f));
-                    ToyPiece(card.transform, "foire_spectre_" + kind, 10, 20, 300, 383);
-                    TextMeshProUGUI nm = FairTxt(card.transform, TrainNames[kind], 10, 420, 300, 60, 22, UiKit.Cream, false);
+                    ToyPiece(card.transform, "foire_spectre_" + kind, 10, 62, 300, 383);
+                    TextMeshProUGUI nm = FairTxt(card.transform, TrainNames[kind], 10, 12, 300, 44, 24, UiKit.Cream, false); // en haut : en bas, le wagon passait dessus (24 décembre)
                     nm.raycastTarget = false;
                 }
             }

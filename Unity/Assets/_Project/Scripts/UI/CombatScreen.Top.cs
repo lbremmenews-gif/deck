@@ -34,7 +34,7 @@ namespace Deck.UI
             Image heart = Img(_banner, "picto_coeur", "Coeur");
             Place(heart.rectTransform, 104, 32, 34, 34);
             _hpTopT = Txt(_banner, "", 25, TopRed, true, TextAlignmentOptions.MidlineLeft, 1);
-            PlaceTL(_hpTopT.rectTransform, 128, 8, 120, 48);
+            PlaceTL(_hpTopT.rectTransform, 128, 8, 106, 48); // s'arrête 13 px avant la pièce (son bord gauche est à x 247) : « 1411/1429 » la touchait (24 décembre)
             // « 1315/1315 » (Melchisédech, le héros révélé depuis le 19 décembre) : l'écriture rétrécit plutôt que de passer sur la pièce d'à côté
             _hpTopT.enableAutoSizing = true; _hpTopT.fontSizeMin = 14f; _hpTopT.fontSizeMax = 25f; _hpTopT.textWrappingMode = TextWrappingModes.NoWrap;
             Image coin = Img(_banner, "pastille_compte", "Pièce");
@@ -232,6 +232,9 @@ namespace Deck.UI
             float relicsLeft = DrawMyRelics(v);
             // la boîte du titre garde son bord gauche (790) et s'arrête avant les reliques : avec beaucoup de reliques, « PAS 0 · SALEM » passait dessous
             PlaceTL(_chapterT.rectTransform, 790f, 10f, Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
+            // pas la place pour le nom de l'étage : on ne l'écrit pas, plutôt que « LA … » (24 décembre) ; il se lit au-dessus de la carte
+            if (DebugTopAwake.Length > 0 && _chapterT.GetPreferredValues(_chapterT.text, 4000f, 44f).x > _chapterT.rectTransform.sizeDelta.x)
+                _chapterT.text = "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>";
             DrawOthers(v);
         }
 
@@ -339,13 +342,13 @@ namespace Deck.UI
         {
             if (rows.Count == 0 || _art == null || _art.Ui("voile_papier") == null) return;
             bool pockets = rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0);
-            float step = pockets ? 66f : 50f, right = 200f;
+            float step = pockets ? 66f : 50f, right = 244f; // le papier plein passe sous toute la vie (« 100/100 » finit à x 245) : sur un lieu sombre, sa fin ne se lisait pas (24 décembre)
             foreach (var r in rows)
             {
                 int n = r.seat.relics.Count;
                 float end = r.en >= 0 ? Mathf.Max(380f, 400f + n * 30f)
                           : r.hand >= 0 ? Mathf.Max(300f, 350f + n * 30f)
-                          : Mathf.Min(240f, Mathf.Max(200f, 86f + n * 30f)); // hors combat : la feuille du procès-verbal commence à x 280
+                          : 244f; // hors combat : la feuille du procès-verbal commence à x 280
                 right = Mathf.Max(right, end);
             }
             float bottom = 100f + (rows.Count - 1) * step + (pockets ? 44f : 22f);

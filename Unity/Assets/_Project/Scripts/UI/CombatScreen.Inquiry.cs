@@ -134,7 +134,7 @@ namespace Deck.UI
 
         private static string FicheHead(F.FicheV fi)
         {
-            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Combat n° " + fi.answer + " · piste de la Taupe";
+            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Piste du combat n° " + fi.answer;
             return "Nuit " + fi.night + " · " + fi.title;
         }
 
