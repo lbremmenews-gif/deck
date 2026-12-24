@@ -329,15 +329,17 @@ namespace Deck.UI
             _gridCellNow = cell; _gridOriginNow = GridOrigin(g, GridX0, GridY0, cell);
             string place = floors && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
             TextMeshProUGUI head = Txt(_phase, place, 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-            head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 34;
+            head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 44;
             head.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(head.rectTransform, GridX0, 84f, 560f, 44f);
+            PlaceTL(head.rectTransform, GridX0, 80f, 400f, 56f);
             Gothic(head, floors && !string.IsNullOrEmpty(g.floorName) ? g.floorName : "Le Paradis");
             string region = g.cases.Where(c => c.x == g.x && c.y == g.y).Select(c => GridRegionNames[Mathf.Clamp(c.region, 0, 6)]).FirstOrDefault() ?? "";
-            TextMeshProUGUI where = Txt(_phase, floors ? "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : Caps(region), 19, CountGrey, true, TextAlignmentOptions.MidlineRight, 4);
-            PlaceTL(where.rectTransform, GridX0 + 570f, 90f, GridSide - 570f, 32f);
             bool darkNote = f.possessed || (floors && g.seesAround);
-            if (darkNote)
+            DebugGridDarkNote = darkNote;
+            // (24 décembre, polissage) le pas, l'Éveil et l'étage sont déjà dans la barre du haut et sous le plateau : la ligne « Pas 5 · … » ne
+            // redit plus rien. À droite du nom du lieu, un seul mot : les cases sombres, ou le tribunal qui attend.
+            bool brief = floors && nightAt <= 0;
+            if (!brief && darkNote)
             {
                 // le possédé voit toute la carte, le Chef les cases autour : un mot dit ce que veulent dire les cases sombres (Loïc s'y est trompé sur une capture)
                 TextMeshProUGUI dark = Txt(_phase, "cases sombres : toi seul les vois", 14, CountGrey, false, TextAlignmentOptions.MidlineRight);
@@ -345,20 +347,25 @@ namespace Deck.UI
                 dark.enableAutoSizing = true; dark.fontSizeMin = 11; dark.fontSizeMax = 14;
                 dark.textWrappingMode = TextWrappingModes.NoWrap;
                 PlaceTL(dark.rectTransform, GridX0 + 556f, 134f, GridSide - 556f, 26f);
-                DebugGridDarkNote = true;
             }
-            else DebugGridDarkNote = false;
             // un tribunal à chaque fin d'étage (Loïc, 14 décembre) : juste après la Porte, avant de monter ; rien au dernier étage (derrière la Porte, Melchisédech)
             string trib = floors && g.tribunalEveryFloor ? (g.floor < g.floors - 1 ? "  ·  tribunal à la fin de l'étage" : "")
                 : floors ? (g.floor < g.tribunalFloor ? "  ·  tribunal à l'étage " + (g.tribunalFloor + 1) : "") : (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
             string status = "Pas " + g.steps + (nightAt <= 0 ? "" : "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + nightAt)) + trib;
             DebugGridStatus = status;
-            TextMeshProUGUI st = Txt(_phase, status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
+            string beside = darkNote ? "Cases sombres : toi seul les vois" : trib.Length > 0 ? "Tribunal à la fin de l'étage" : "Dernier étage";
+            if (brief && !darkNote && trib.Length > 0 && !g.tribunalEveryFloor) beside = "Tribunal à l'étage " + (g.tribunalFloor + 1);
+            TextMeshProUGUI st = Txt(_phase, brief ? beside : status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
             st.enableAutoSizing = true; st.fontSizeMin = 13; st.fontSizeMax = 20;
             st.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(st.rectTransform, GridX0, 132f, darkNote ? 544f : GridSide, 30f);
+            if (brief)
+            {
+                st.alignment = TextAlignmentOptions.MidlineRight; st.fontStyle = FontStyles.Italic;
+                PlaceTL(st.rectTransform, GridX0 + 410f, 94f, GridSide - 410f, 32f);
+            }
+            else PlaceTL(st.rectTransform, GridX0, 132f, darkNote ? 544f : GridSide, 30f);
             TipOnText(st.rectTransform, "La marche", nightAt <= 0
-                ? "Plus la table marche, plus les anges sont forts, et Melchisédech aussi."
+                ? (floors && trib.Length > 0 ? "Derrière la Porte, un tribunal, puis l'étage suivant. " : "") + "Plus la table marche, plus les anges sont forts, et Melchisédech aussi."
                 : floors
                 ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort."
                 : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, plus fort.");
@@ -366,8 +373,8 @@ namespace Deck.UI
             GridPips(_phase, GridX0 + GridSide + 14f, GridY0 - 30f, DebugGridNightAt >= 0 ? DebugGridNightAt : g.night, g.steps, nightOn);
             if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 28f, GridSide);
             else GridLegend(_phase, GridX0, GridY0 + GridSide + 38f, GridSide);
-            FeltPen(_phase, f, GridX0 + 40f, GridY0 - 32f); // couché au-dessus du plateau, à gauche des empreintes (elles commencent à x 375 au plus tôt)
-            if (DebugGridPips == 0) GridAwake(_phase, g, GridY0 - 30f); else DebugGridAwake = "";   // la Nuit forcée par un essai garde ses empreintes
+            FeltPen(_phase, f, GridX0 + 40f, GridY0 - 42f); // couché au-dessus du plateau, à gauche des empreintes (elles commencent à x 375 au plus tôt)
+            if (DebugGridPips == 0) GridAwake(_phase, g, GridY0 - 42f); else DebugGridAwake = "";   // la Nuit forcée par un essai garde ses empreintes
 
             // À droite : ce qu'il faut faire maintenant. Le titre s'écrit dans l'écriture gothique des cartes, comme au tribunal et au Conseil
             // (plain : le même en minuscules ; title, en capitales, reste ce que lisent les tests). subTip : la règle entière, au survol de la ligne.
@@ -395,9 +402,9 @@ namespace Deck.UI
                     }
                     // aux étages, seul le Chef voit les cases autour (décision de Loïc du 9 décembre) : chacun lit ce que ça change pour lui
                     sub = !floors ? "Chacun montre une direction. À égalité, le Chef tranche."
-                        : g.chief == me ? "Toi seul vois les cases autour : dis-le à la table. Chacun montre une direction ; à égalité, tu tranches."
+                        : g.chief == me ? "Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches."
                         : g.seesAround ? "Tu vois toute la carte : ne te trahis pas. Chacun montre une direction."
-                        : "Seul le Chef voit les cases autour. Chacun montre une direction ; la majorité l'emporte.";
+                        : "Seul le Chef voit les cases autour. La majorité l'emporte.";
                     break;
                 case F.FlowPhase.Election:
                     if (g.conclave)
@@ -417,7 +424,7 @@ namespace Deck.UI
                     break;
                 case F.FlowPhase.Lantern:
                     title = "LA BOULE DE VOYANCE"; plain = "La boule de voyance";
-                    sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Annonce à la table ce que tu veux : la vérité, ou autre chose."
+                    sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Dis la vérité, ou autre chose."
                         : g.ballReady ? "Tu es le Chef. Toi seul liras le chiffre, puis tu annonces ce que tu veux."
                         : GridAuthorName(f, g.chief, me) + " lit la boule. Lui seul voit le chiffre : écoutez ce qu'il annonce.";
                     break;
@@ -434,7 +441,7 @@ namespace Deck.UI
             TextMeshProUGUI tt = Txt(_phase, title, 38, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
             tt.enableAutoSizing = true; tt.fontSizeMin = 22; tt.fontSizeMax = 38;
             PlaceTL(tt.rectTransform, GridRx, 82f, 740f, 50f); // s'arrête avant l'« onglet sombre » du possédé (x 1708 à 1904, y 82 à 126)
-            if (!string.IsNullOrEmpty(plain)) { Gothic(tt, plain); tt.fontSizeMax = 42; }
+            if (!string.IsNullOrEmpty(plain)) { Gothic(tt, plain); tt.fontSizeMax = 46; }
             if (!string.IsNullOrEmpty(sub))
             {
                 TextMeshProUGUI sb = Txt(_phase, sub, 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
@@ -490,14 +497,13 @@ namespace Deck.UI
                 Local(sign.rectTransform, -86f, 0f, ink ? 44f : 40f, ink ? 44f : 40f);
                 bool chief = g.chief == s.player;
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 19;
-                // en prison : ce mot-là seul (la couronne dit déjà qui est le Chef)
-                string word = s.prison ? "en prison" : (chief ? "Chef" : "") + (chief && s.lostArm ? " · " : "") + (s.lostArm ? "sans bras" : "");
-                Local(nm.rectTransform, -6f, word.Length > 0 ? -10f : 0f, 112f, 26f);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 21;
+                string word = s.prison ? "en prison" : s.lostArm ? "sans bras" : ""; // la couronne dit « Chef » : le mot n'est plus écrit dessous
+                Local(nm.rectTransform, chief ? -6f : 10f, word.Length > 0 ? -11f : 0f, chief ? 112f : 144f, 28f);
                 if (word.Length > 0)
                 {
-                    TextMeshProUGUI tag = Txt(chip.transform, word, 14, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-                    Local(tag.rectTransform, -6f, 13f, 112f, 20f);
+                    TextMeshProUGUI tag = Txt(chip.transform, word, 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                    Local(tag.rectTransform, -6f, 14f, 112f, 22f);
                 }
                 if (chief)
                 {
@@ -672,19 +678,17 @@ namespace Deck.UI
             string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief;
             if (key != _ballRevealKey) { _ballRevealKey = key; _ballRevealAt = Now; DebugBallReveals++; Sfx.Play("vote_resultat", 0.7f, 1.25f); }
             GridBall(_phase, 1108f, 470f, 270f, false, g.lantern, false);
-            TextMeshProUGUI l1 = Txt(_phase, "La boule te le montre, à toi seul : la Porte est à " + g.lantern + " pas.", 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            l1.enableAutoSizing = true; l1.fontSizeMin = 15; l1.fontSizeMax = 21;
-            l1.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(l1.rectTransform, 1270f, 318f, 600f, 30f);
-            TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(l2.rectTransform, 1270f, 354f, 600f, 28f);
+            // le chiffre est écrit en grand dans la boule : la ligne qui le répétait est partie (24 décembre), les boutons ont pris sa place
+            TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            l2.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(l2.rectTransform, 1270f, 322f, 600f, 34f);
             // on ne peut pas être plus loin que d'un coin à l'autre : 12 pas sur une carte de 7 sur 7, 9 sur une de 6 sur 5
             int max = Mathf.Clamp(g.n + GridRows(g) - 2, 4, 16);
             for (int k = 1; k <= max; k++)
             {
                 int say = k;
                 int col = (k - 1) % 4, row = (k - 1) / 4;
-                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1339f + col * 150f, 420f + row * 58f, 140f, 50f, 24f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
+                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1339f + col * 150f, 396f + row * 64f, 140f, 56f, 28f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
                 DebugTarget("grid:say" + k, b.targetGraphic);
                 DebugBallSays++;
             }
@@ -693,11 +697,11 @@ namespace Deck.UI
             if (g.announceWaiting)
             {
                 int rows = (max + 3) / 4;
-                TextMeshProUGUI left = Txt(_phase, "", 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI left = Txt(_phase, "", 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 left.textWrappingMode = TextWrappingModes.NoWrap;
-                left.enableAutoSizing = true; left.fontSizeMin = 13; left.fontSizeMax = 19;
-                PlaceTL(left.rectTransform, 1270f, 420f + (rows - 1) * 58f + 34f, 600f, 26f);
-                BallCountdown(g, left, "Encore {0} s pour donner le nombre de pas, sinon " + TimeoutWho(f) + ".");
+                left.enableAutoSizing = true; left.fontSizeMin = 15; left.fontSizeMax = 21;
+                PlaceTL(left.rectTransform, 1270f, 396f + (rows - 1) * 64f + 36f, 600f, 28f);
+                BallCountdown(g, left, "Encore {0} s, sinon " + TimeoutWho(f) + ".");
             }
         }
 
@@ -1151,13 +1155,13 @@ namespace Deck.UI
                 Image ul = Img(_phase, "souligne_encre", "Trait sous le titre");
                 PlaceTL(ul.rectTransform, GridRx, 690f, 400f, 6f);
                 bool anyLive = rows.Any(x => !x.old);
-                string how = (anyLive ? "coche une annonce : ses cases s'allument" : "") + (anyLive && more > 0 ? "  ·  " : "") + (more > 0 ? "+ " + more + " plus ancienne" + (more > 1 ? "s" : "") : "");
+                string how = (anyLive ? "coche : ses cases s'allument" : "") + (anyLive && more > 0 ? "  ·  " : "") + (more > 0 ? "+ " + more + " plus ancienne" + (more > 1 ? "s" : "") : "");
                 if (how.Length > 0)
                 {
-                    TextMeshProUGUI hw = Txt(_phase, how, 15, CountGrey, false, TextAlignmentOptions.MidlineRight);
+                    TextMeshProUGUI hw = Txt(_phase, how, 17, CountGrey, false, TextAlignmentOptions.MidlineRight);
                     hw.fontStyle = FontStyles.Italic;
                     hw.textWrappingMode = TextWrappingModes.NoWrap;
-                    hw.enableAutoSizing = true; hw.fontSizeMin = 11; hw.fontSizeMax = 15;
+                    hw.enableAutoSizing = true; hw.fontSizeMin = 13; hw.fontSizeMax = 17;
                     PlaceTL(hw.rectTransform, GridRx + 450f, 664f, GridRw - 20f - 450f, 24f);
                 }
             }
@@ -1275,16 +1279,16 @@ namespace Deck.UI
                     {
                         // une goutte de cire rouge par sabotage qui lui reste, un rond vide barré par sabotage parti (les mêmes pour tous)
                         int total = Mathf.Max(g.sabLeft, 3 + F.ArcanaGame.BallSabotages);
-                        TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
+                        TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
                         sab.textWrappingMode = TextWrappingModes.NoWrap;
-                        PlaceTL(sab.rectTransform, GridRx, 966f, 250f, 28f);
-                        float sx = GridRx + Mathf.Min(250f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
+                        PlaceTL(sab.rectTransform, GridRx, 966f, 290f, 28f);
+                        float sx = GridRx + Mathf.Min(290f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
                         for (int k = 0; k < total; k++)
                         {
                             Image drop = Img(_phase, k < g.sabLeft ? "sabot_reste" : "sabot_parti", k < g.sabLeft ? "Sabotage qui lui reste" : "Sabotage parti");
                             Place(drop.rectTransform, sx + k * 30f, 980f, 26f, 26f);
                         }
-                        TextMeshProUGUI left = Txt(_phase, g.sabLeft == 0 ? "plus aucun" : "encore " + g.sabLeft, 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                        TextMeshProUGUI left = Txt(_phase, g.sabLeft == 0 ? "plus aucun" : "", 17, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                         left.fontStyle = FontStyles.Italic;
                         left.textWrappingMode = TextWrappingModes.NoWrap;
                         PlaceTL(left.rectTransform, sx + total * 30f + 6f, 966f, 260f, 28f);
@@ -1316,14 +1320,14 @@ namespace Deck.UI
             bool four = g.coups.Count > 3;
             bool eyes = f.eyesOn;
             string labText = pick == null && six
-                ? "TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine"
+                ? "TES POUVOIRS SUR LA CARTE"
                 : pick == null && eyes
                 ? "TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine"
                 : pick == null
                 ? (four ? "TES SABOTAGES  ·  choisis-en un, puis une case voisine  ·  la boule se trouble d'un clic" : "TES SABOTAGES  ·  une fois chacun  ·  choisis-en un, puis une case voisine")
                 : Caps(pick.name) + (eyes && pick.id == F.ArcanaGame.CoupDetour ? "  ·  où ira la table au prochain déplacement ?" : "  ·  clique une case cerclée de violet, ou sa direction");
-            TextMeshProUGUI lab = Txt(_phase, labText, 16, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
-            lab.enableAutoSizing = true; lab.fontSizeMin = 11; lab.fontSizeMax = 16;
+            TextMeshProUGUI lab = Txt(_phase, labText, 18, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
+            lab.enableAutoSizing = true; lab.fontSizeMin = 13; lab.fontSizeMax = 18;
             PlaceTL(lab.rectTransform, GridRx + 14f, top + 4f, w - 28f, 26f);
             DebugGridSixCoups = six;
             if (pick != null)
@@ -1364,7 +1368,7 @@ namespace Deck.UI
                 // Deux lignes par bouton, à la même taille pour les quatre : le nom, puis où il en est (capture du 9 décembre : « · fait »
                 // au bout du nom rapetissait un bouton sur deux, et un sabotage impossible ici ressemblait à un sabotage déjà fait).
                 string state = c.used ? (eyeC ? "déjà ouvert" : "fait") : ball && g.fog ? "déjà troublée" : ball ? (c.left > 1 ? "encore " + c.left + " fois" : "encore 1 fois")
-                    : aimed ? "vers " + GridDirThe[c.aim] + " au prochain départ" : doorC || detourC ? (ok ? "une fois par étage" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
+                    : aimed ? "vers " + GridDirThe[c.aim] + ", au départ" : doorC || detourC ? (ok ? "une fois par étage" : "pas maintenant") : !ok ? "aucune case voisine" : eyeC ? "une fois par étage" : "une fois";
                 string label = c.name + "\n<size=88%><i>" + state + "</i></size>";
                 Action act = !ok ? (Action)null : direct ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
                 Button b = KitButton(_phase, "bouton_sombre", label, bx, by, cw, bh, four ? 14f : 16f, UiKit.Cream, act);
@@ -1379,6 +1383,8 @@ namespace Deck.UI
                 {
                     bl.textWrappingMode = TextWrappingModes.Normal; bl.characterSpacing = 0f; bl.fontSize = four ? 13f : 15f;
                     bl.alignment = TextAlignmentOptions.MidlineLeft; bl.margin = new Vector4(58f, 0f, 14f, six ? 6f : 8f);
+                    // deux rangs de trois : la place d'écrire plus grand, un nom par ligne
+                    if (six) { bl.textWrappingMode = TextWrappingModes.NoWrap; bl.enableAutoSizing = true; bl.fontSizeMin = 13f; bl.fontSizeMax = 17f; bl.lineSpacing = -6f; }
                     DebugGridSeals++;
                 }
                 if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = ball && g.fog || aimed ? 0.8f : 0.5f; }
@@ -1420,10 +1426,10 @@ namespace Deck.UI
             // avec les yeux, « Fausser la Porte » n'existe plus (ArcanaGame.SabGone) : deux sabotages de cases, et la boule
             int total = Mathf.Max(left, 2 + F.ArcanaGame.BallSabotages);
             string why = "En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.";
-            TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
+            TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
             sab.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(sab.rectTransform, GridRx, y, 250f, 28f);
-            float sx = GridRx + Mathf.Min(250f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
+            PlaceTL(sab.rectTransform, GridRx, y, 290f, 28f);
+            float sx = GridRx + Mathf.Min(290f, sab.Measure("SABOTAGES DU POSSÉDÉ").x) + 22f;
             bool art = ink && _art.Ui("sabot_reste") != null;
             for (int k = 0; k < total; k++)
             {
@@ -1432,7 +1438,7 @@ namespace Deck.UI
                 if (!art) drop.color = k < left ? UiKit.Red : new Color(CountGrey.r, CountGrey.g, CountGrey.b, 0.45f);
                 Place(drop.rectTransform, sx + k * 30f, y + 14f, art ? 26f : 18f, art ? 26f : 18f);
             }
-            TextMeshProUGUI lt = Txt(_phase, left == 0 ? "plus aucun" : "encore " + left, 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI lt = Txt(_phase, left == 0 ? "plus aucun" : "", 17, CountGrey, false, TextAlignmentOptions.MidlineLeft);
             lt.fontStyle = FontStyles.Italic;
             lt.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(lt.rectTransform, sx + total * 30f + 6f, y, 260f, 28f);
@@ -1470,7 +1476,7 @@ namespace Deck.UI
         /// </summary>
         private void GridDoorLine(F.FlowView f, float y, float w)
         {
-            TextMeshProUGUI head = Txt(_phase, "LE POSSÉDÉ PEUT ENCORE", 15, f.doorMoveLeft || f.detourLeft ? UiKit.Red : CountGrey, true, TextAlignmentOptions.MidlineLeft, 2);
+            TextMeshProUGUI head = Txt(_phase, "LE POSSÉDÉ PEUT ENCORE", 17, f.doorMoveLeft || f.detourLeft ? UiKit.Red : CountGrey, true, TextAlignmentOptions.MidlineLeft, 2);
             head.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(head.rectTransform, GridRx, y, 330f, 28f);
             float x = GridRx + Mathf.Min(330f, head.preferredWidth) + 16f;
@@ -1485,10 +1491,10 @@ namespace Deck.UI
         {
             Image icon = Img(_phase, left ? sprite : spriteDone, name);
             if (icon.sprite != null) { icon.color = Color.white; Place(icon.rectTransform, x + 15f, y + 14f, 30f, 30f); x += 36f; } else icon.gameObject.SetActive(false);
-            TextMeshProUGUI t = Txt(_phase, left ? Caps(name) : "<s>" + Caps(name) + "</s>", 15, left ? UiKit.Red : CountGrey, true, TextAlignmentOptions.MidlineLeft, 1);
+            TextMeshProUGUI t = Txt(_phase, left ? Caps(name) : "<s>" + Caps(name) + "</s>", 17, left ? UiKit.Red : CountGrey, true, TextAlignmentOptions.MidlineLeft, 1);
             t.richText = true; t.textWrappingMode = TextWrappingModes.NoWrap;
             float tw = Mathf.Min(290f, t.preferredWidth + 4f);
-            t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
+            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 17;
             PlaceTL(t.rectTransform, x, y, tw, 28f);
             TipOnText(t.rectTransform, name, tip);
             return x + tw;
@@ -1798,13 +1804,13 @@ namespace Deck.UI
             int steps = Mathf.Max(0, g.totalSteps);
             Color red = UiKit.Hex(0xb8452f);
             Image eye = Img(parent, "picto_oeil", "Éveil");
-            if (eye.sprite != null) { Place(eye.rectTransform, 288f, y, 34f, 22f); eye.color = red; eye.raycastTarget = false; }
+            if (eye.sprite != null) { Place(eye.rectTransform, 286f, y, 38f, 25f); eye.color = red; eye.raycastTarget = false; }
             else eye.enabled = false;
-            TextMeshProUGUI lab = Txt(parent, "ÉVEIL DES ANGES", 12, CountGrey, true, TextAlignmentOptions.MidlineLeft, 1);
+            TextMeshProUGUI lab = Txt(parent, "ÉVEIL DES ANGES", 17, CountGrey, true, TextAlignmentOptions.MidlineLeft, 1);
             lab.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(lab.rectTransform, 312f, y - 9f, 150f, 18f);
+            PlaceTL(lab.rectTransform, 312f, y - 12f, 196f, 24f);
             lab.raycastTarget = false;
-            const float bx = 466f, bw = 246f, bh = 12f;
+            const float bx = 516f, bw = 210f, bh = 16f;
             Image track = GridBox(parent, new Color(0.11f, 0.10f, 0.14f, 0.22f), "Jauge de l'Éveil");
             PlaceTL(track.rectTransform, bx, y - bh * 0.5f, bw, bh);
             track.raycastTarget = false;
@@ -1823,9 +1829,9 @@ namespace Deck.UI
                 tick.raycastTarget = false;
             }
             string val = "+" + g.awake + " %";
-            TextMeshProUGUI num = Txt(parent, val, 19, red, true, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI num = Txt(parent, val, 22, red, true, TextAlignmentOptions.MidlineRight);
             num.textWrappingMode = TextWrappingModes.NoWrap;
-            PlaceTL(num.rectTransform, 718f, y - 14f, GridX0 + GridSide - 718f, 28f);
+            PlaceTL(num.rectTransform, 732f, y - 15f, GridX0 + GridSide - 732f, 30f);
             num.raycastTarget = false;
             // la bulle, sur toute la rangée
             Image hit = GridBox(parent, new Color(0f, 0f, 0f, 0f), "Bulle de l'Éveil");
@@ -1883,9 +1889,9 @@ namespace Deck.UI
                     pad = 38f; // la pastille de couleur (jusqu'à 24 px du bord) puis un vrai blanc avant le mot : il la touchait presque
                 }
                 // au dernier étage, la case dit les deux noms : le lieu (comme le titre de la carte) et celui qui garde sa Porte
-                string label = "ÉTAGE " + (i + 1) + "  ·  " + (cur ? Caps(g.floorName) + (last ? "  ·  MELCHISÉDECH" : "") : past ? "PASSÉ" : last ? "MELCHISÉDECH" : "?");
-                TextMeshProUGUI t = Txt(box.transform, label, cur ? 15 : 13, cur ? UiKit.Ink : past ? CountGrey : UiKit.Cream, cur || last, TextAlignmentOptions.Center, 1);
-                t.enableAutoSizing = true; t.fontSizeMin = 9; t.fontSizeMax = cur ? 15 : 13;
+                string label = last && !cur ? "MELCHISÉDECH" : "ÉTAGE " + (i + 1) + (cur ? "  ·  " + Caps(g.floorName) + (last ? "  ·  MELCHISÉDECH" : "") : past ? "  ·  PASSÉ" : "");
+                TextMeshProUGUI t = Txt(box.transform, label, cur ? 18 : 16, cur ? UiKit.Ink : past ? CountGrey : UiKit.Cream, cur || last, TextAlignmentOptions.Center, 1);
+                t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = cur ? 18 : 16;
                 t.textWrappingMode = TextWrappingModes.NoWrap;
                 if (cur) Local(t.rectTransform, (pad - 12f) * 0.5f, 0f, bw - pad - 12f, h - 8f);
                 else Local(t.rectTransform, 0f, 0f, bw - 12f, h - 8f);
