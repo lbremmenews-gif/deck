@@ -364,6 +364,7 @@ namespace Deck.UI
                     var costs = CombatScreen.DebugDeckShownCosts;
                     bool rising = true; for (int q = 1; q < costs.Count; q++) if (costs[q] < costs[q - 1]) rising = false;
                     Check(Screen.DebugDeckSortMode == 1 && Screen.DebugPopupTitle.StartsWith("Ton deck") && rising, "l'intercalaire COÛT range le deck par coût (" + string.Join(",", costs) + ")");
+                    Check(Screen.DebugStacks > 0 && Screen.DebugStacks <= costs.Count, "les cartes pareilles du deck se mettent en paquet (" + costs.Count + " cartes, " + Screen.DebugStacks + " paquets)");
                     yield return Shot("../tri/unity_deck_par_cout.png");
                     if (sortWas != 1) { yield return Click(new Vector2(sortWas == 0 ? 1564f : 1764f, 186f)); yield return new WaitForSecondsRealtime(0.3f); }
                     Check(Screen.DebugDeckSortMode == sortWas, "le rangement d'avant revient (" + Screen.DebugDeckSortMode + ")");
