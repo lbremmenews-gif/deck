@@ -44,6 +44,8 @@ namespace Deck.Rules.Flow
         public int BoisGold = 25, BoisHurt = 6;
         // La Chaîne Fantôme : toutes les chaînes libérées, les chaises suivent la table (ChaineFights combats, une par ange) ; la moitié, des pièces ; sinon on cherche la télécommande.
         public int ChaineFights = 3, ChaineHit = 12, ChaineGold = 25, ChaineHurt = 6;
+        // Pas Très Brillant : dehors, la table arrive sans bruit au prochain combat (les anges passent leur premier tour) ; la moitié des couloirs, des pièces ; sinon la soupe est brûlante.
+        public int TricycleFights = 1, TricycleGold = 25, TricycleHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -148,11 +150,15 @@ namespace Deck.Rules.Flow
             { "chaine", new LiveText { Title = "La Chaîne Fantôme",
                 Rule = "Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.",
                 Hand = "Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.",
-                Whisper = "Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe." } }
+                Whisper = "Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe." } },
+            { "tricycle", new LiveText { Title = "Pas Très Brillant",
+                Rule = "L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.",
+                Hand = "Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.",
+                Whisper = "Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -174,6 +180,7 @@ namespace Deck.Rules.Flow
                 case "cube": return "Le plan des alentours, et " + LiveK.CubeWin + " pièces chacun.";
                 case "bois": return "Une carte de chacun : +3 dégâts ou Armure.";
                 case "chaine": return "Une chaise sur chaque ange, pendant " + LiveK.ChaineFights + " combats.";
+                case "tricycle": return "Les anges passent un tour au prochain combat.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -241,6 +248,7 @@ namespace Deck.Rules.Flow
             else if (id == "cube") CubeEnd(r, lines, tiles);
             else if (id == "bois") BoisEnd(r, lines, tiles);
             else if (id == "chaine") ChaineEnd(r, lines, tiles);
+            else if (id == "tricycle") TricycleEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -776,6 +784,38 @@ namespace Deck.Rules.Flow
             // la patte la plus pressée : qui a appuyé le premier, avant que les autres soient là
             int Early(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Early).First();
             if (Early(worst) > 0) tiles.Add(PictureTile("mini_chaine_jus_0", "La patte la plus pressée", NameOf(worst), Early(worst) == 1 ? "Une fois trop tôt." : Early(worst) + " fois trop tôt."));
+        }
+
+        private void TricycleEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string ridden = r.N == 0 ? "Aucun couloir passé" : r.N + (r.N > 1 ? " couloirs passés" : " couloir passé"); int dinners = r.M & 7, bumps = r.M >> 3 & 15;
+            if (r.Level == 2)
+            {
+                Run.QuietFights = LiveK.TricycleFights;
+                lines.Add("Vous êtes dehors. Derrière vous, la soupe a gelé en pleine vague.");
+                lines.Add("Au prochain combat, vous arrivez en tricycle, sur la moquette : les anges passent leur premier tour.");
+                tiles.Add(PictureTile("mini_tricycle_tricycle", "La course", ridden, "Il manque deux pédales et une roue."));
+                tiles.Add(PictureTile("mini_tricycle_moquette", "Pour toute la table", "Sans un bruit", "Au prochain combat, les anges passent leur premier tour."));
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.TricycleGold);
+                lines.Add("La soupe vous porte jusqu'au hall. Chacun y repêche " + LiveK.TricycleGold + " pièces, un peu collantes.");
+                tiles.Add(PictureTile("mini_tricycle_tricycle", "La course", ridden, "La soupe a fait le reste du chemin."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.TricycleGold + " pièces", "Elles étaient au fond du bol."));
+            }
+            else
+            {
+                LiveHurt(LiveK.TricycleHurt);
+                lines.Add("La soupe vous rattrape. Elle est brûlante, et les jumelles ont sorti les cuillères : chacun perd " + LiveK.TricycleHurt + " PV.");
+                tiles.Add(PictureTile("mini_tricycle_tricycle", "La course", ridden, "La soupe allait plus vite."));
+                tiles.Add(PictureTile("mini_tricycle_bol", "Pour chacun", "-" + LiveK.TricycleHurt + " PV", "Il fallait souffler dessus."));
+            }
+            if (dinners > 0) tiles.Add(PictureTile("mini_tricycle_jumelles", "Chez les jumelles", dinners + (dinners > 1 ? " dîners" : " dîner"), "Elles ont gardé vos serviettes."));
+            if (bumps > 0) tiles.Add(PictureTile("mini_tricycle_chariot", "Dans le décor", bumps + (bumps > 1 ? " chocs" : " choc"), "Le personnel de l'hôtel a tout noté."));
+            // qui a crié le plus souvent le mauvais côté
+            int Lies(int s) => r.M >> (7 + 2 * s) & 3; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Lies).First();
+            if (Lies(worst) > 0) tiles.Add(PictureTile("mini_tricycle_lampe", "La voix la plus sûre d'elle", NameOf(worst), Lies(worst) == 1 ? "Une fois du mauvais côté." : Lies(worst) + " fois du mauvais côté."));
         }
 
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.

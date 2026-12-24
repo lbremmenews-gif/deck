@@ -114,6 +114,7 @@ namespace Deck.Rules.Tests
                     Assert.All(g.Run.Party, l => Assert.Equal("lourde", l.Deck.Single(c => c.Mention != null).Mention.Id));
                 }
                 if (level == 2 && id == "chaine") { Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); Assert.Equal((3, 12), (g.Run.ChairFights, g.Run.ChairHit)); }   // les chaises suivent la table
+                if (level == 2 && id == "tricycle") { Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); Assert.Equal(1, g.Run.QuietFights); }   // les anges n'entendent rien venir
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
@@ -1326,7 +1327,145 @@ namespace Deck.Rules.Tests
             }
         }
 
+        // ------------------------------------------------------------------ Pas Très Brillant
+
+        /// Le décompte est fini : le tricycle roule. rooms : les couloirs déjà passés, toujours du bon côté.
+        private static LiveTricycle Trike(int seats, int possessed, ulong seed, int rooms = 0)
+        {
+            var g = (LiveTricycle)LiveGame.Make("tricycle", seats, possessed, seed); while (g.T < 0f) g.Step(1f / 30f); while (g.Room < rooms) { int r = g.Room; Ride(g, -g.TwinsOf(r), () => g.Room > r); Run(g, LiveTricycle.BendTime + 0.1f); } return g;
+        }
+        private static int Who(LiveTricycle g, int job) => Enumerable.Range(0, g.N).First(s => g.CommandOf(s) == job);
+        /// Toute la table conduit bien, vers ce côté du couloir (-1 à gauche, 1 à droite), sans rien heurter, jusqu'à ce que until dise stop.
+        private static void Ride(LiveTricycle g, int side, System.Func<bool> until)
+        {
+            for (int k = 0; k < 900 && !g.Over && !until(); k++)
+            {
+                TricycleThingV t = g.Things.Where(o => !o.gone && o.kind != LiveTricycle.Cat && o.s > g.S - 0.3f && o.s - g.S < 7f).OrderBy(o => o.s).FirstOrDefault(); bool cat = g.Things.Any(o => o.kind == LiveTricycle.Cat && !o.gone && o.s > g.S && o.s - g.S < 5f);
+                float aim = t == null ? side * 0.55f : t.x < -0.1f ? 0.45f : t.x > 0.1f ? -0.45f : 0.68f * (g.X < 0f ? -1f : 1f);
+                for (int s = 0; s < g.N; s++)
+                {
+                    int job = g.CommandOf(s); bool pull = job == LiveTricycle.Left ? aim < g.X - 0.08f : job == LiveTricycle.Right && aim > g.X + 0.08f;
+                    g.Input(s, new LiveInput(960f, 540f, pull, job == LiveTricycle.Pedals && k % 8 == 0 ? LiveTricycle.Push : job == LiveTricycle.Lamp && cat && k % 15 == 0 ? LiveTricycle.Ring : -1));
+                }
+                g.Step(1f / 30f);
+            }
+        }
+
         [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Tricycle_une_commande_chacun_et_personne_ne_garde_la_sienne_apres_un_virage(int seats)
+        {
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                LiveTricycle g = Trike(seats, -1, seed); int[] has = null; int swaps = 0; int[] bots = Enumerable.Range(0, seats).ToArray();
+                while (!g.Over)
+                {
+                    int[] now = bots.Select(g.CommandOf).ToArray(); int n = g.ViewFor(0).tricycle.swaps; if (n != swaps && has != null) Assert.All(bots, s => Assert.NotEqual(has[s], now[s])); else if (has != null) Assert.Equal(has, now);
+                    has = now; swaps = n; Assert.Equal(seats == 3 ? new[] { 0, 1, 3 } : new[] { 0, 1, 2, 3 }, now.OrderBy(c => c)); g.Step(1f / 30f, bots);
+                }
+                Assert.True(swaps >= 2);
+            }
+        }
+
+        [Fact]
+        public void Tricycle_seule_la_lampe_montre_les_jumelles_et_le_possede_les_voit_toujours()
+        {
+            int lamp = 0, blind = 0, bad = 0; int[] bots = { 0, 1, 2, 3 };
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LiveTricycle g = Trike(4, 2, seed);
+                while (!g.Over)
+                {
+                    g.Step(1f / 30f, bots); if (g.Over || g.Room >= LiveTricycle.Rooms - 1) continue; bool near = LiveTricycle.Long[g.Room] - g.S < LiveTricycle.Seen && (g.Phase == LiveTricycle.Roll || g.Phase > LiveTricycle.Table);
+                    for (int s = 0; s < 4; s++)
+                    {
+                        TricycleV v = g.ViewFor(s).tricycle; Assert.Equal(g.CommandOf(s), v.mine); Assert.Equal(s == 2, v.bare); Assert.Equal(g.TwinsOf(g.Room), v.look); bool sees = near && (s == 2 || v.mine == LiveTricycle.Lamp);
+                        Assert.Equal(sees ? g.TwinsOf(g.Room) : 0, v.twins); if (sees && s == 2) bad++; else if (sees) lamp++; else blind++;
+                    }
+                }
+            }
+            Assert.True(lamp > 500 && bad > 500 && blind > 5000, lamp + " " + bad + " " + blind);
+        }
+
+        [Fact]
+        public void Tricycle_les_poignees_s_annulent_et_un_clic_tenu_pendant_l_echange_ne_compte_pas()
+        {
+            LiveTricycle g = Trike(4, -1, 7); int l = Who(g, LiveTricycle.Left), r = Who(g, LiveTricycle.Right); void Hold(int seat, bool on) => g.Input(seat, new LiveInput(960f, 540f, on));
+            Hold(l, true); Run(g, 0.4f); Assert.True(g.X < -0.1f); TricycleV v = g.ViewFor(r).tricycle; Assert.True(v.pullL && !v.pullR && v.lean < -0.8f); float x = g.X;
+            Hold(r, true); Run(g, 0.7f); v = g.ViewFor(l).tricycle; Assert.True(v.pullL && v.pullR); Assert.InRange(v.lean, -0.1f, 0.1f); Hold(l, false); Run(g, 0.4f); Assert.True(g.X > x);   // les deux à la fois : tout droit
+            // il tenait déjà le clic quand la gauche lui est arrivée : il faut lâcher d'abord
+            LiveTricycle w = Trike(4, -1, 7); int side = -w.TwinsOf(0); Ride(w, side, () => w.S > LiveTricycle.Long[0] - LiveTricycle.EndS - 0.6f);
+            for (int k = 0; k < 90 && w.Room == 0; k++) { for (int s = 0; s < 4; s++) if (w.CommandOf(s) == LiveTricycle.Pedals || w.CommandOf(s) == LiveTricycle.Lamp) w.Input(s, new LiveInput(960f, 540f, true)); w.Step(1f / 30f); }
+            Assert.Equal(1, w.Room); Run(w, LiveTricycle.BendTime + 0.3f); TricycleV after = w.ViewFor(0).tricycle; Assert.False(after.pullL); Assert.False(after.pullR);
+            for (int s = 0; s < 4; s++) w.Input(s, new LiveInput()); w.Step(1f / 30f); w.Input(Who(w, LiveTricycle.Left), new LiveInput(960f, 540f, true)); w.Step(1f / 30f); Assert.True(w.ViewFor(0).tricycle.pullL);
+        }
+
+        [Fact]
+        public void Tricycle_chez_les_jumelles_on_perd_du_temps_et_au_milieu_c_est_le_mur()
+        {
+            LiveTricycle good = Trike(4, -1, 9), bad = Trike(4, -1, 9), wall = Trike(4, -1, 9); int t = good.TwinsOf(0);
+            Ride(good, -t, () => good.Room == 1); Assert.Equal((LiveTricycle.Bend, 0, 0), (good.Phase, good.Tables, good.Bumps)); Run(good, LiveTricycle.BendTime + 0.1f); Assert.Equal(LiveTricycle.Roll, good.Phase);
+            Ride(bad, t, () => bad.Room == 1); TricycleV v = bad.ViewFor(0).tricycle; Assert.Equal((LiveTricycle.Table, 1, 1, 4, t), (bad.Phase, bad.Tables, bad.Bumps, v.hit, v.side)); Run(bad, LiveTricycle.TableTime - 0.2f); Assert.Equal(LiveTricycle.Table, bad.Phase); Run(bad, 0.4f); Assert.Equal((LiveTricycle.Roll, 1), (bad.Phase, bad.Room));   // le couloir compte quand même
+            Assert.True(good.Gap > bad.Gap + 3f, good.Gap + " " + bad.Gap);
+            Ride(wall, 0, () => wall.Phase == LiveTricycle.Wall); v = wall.ViewFor(0).tricycle; Assert.Equal((0, 3, 1), (wall.Room, v.hit, v.bumps)); Assert.Equal(2, v.swaps); Run(wall, LiveTricycle.WallTime + 0.1f); Assert.Equal((0, LiveTricycle.Roll), (wall.Room, wall.Phase)); Assert.True(wall.S < LiveTricycle.Long[0] - 3f);   // on recule, et les commandes ont changé
+        }
+
+        [Fact]
+        public void Tricycle_la_sonnette_reveille_Salem_et_ce_qu_on_heurte_ne_barre_plus_la_route()
+        {
+            int woken = 0, bumped = 0, carts = 0;
+            for (ulong seed = 1; seed <= 30; seed++)
+            {
+                LiveTricycle g = Trike(4, -1, seed, 2); TricycleThingV cat = g.Things.Single(o => o.kind == LiveTricycle.Cat); Ride(g, -g.TwinsOf(2), () => cat.s - g.S < 5.5f || g.Bumps > 0); if (g.Bumps > 0 || cat.gone) continue;
+                int lamp = Who(g, LiveTricycle.Lamp); int leaps = g.ViewFor(0).tricycle.leaps;
+                if (seed % 2 == 0) { int rings = g.ViewFor(0).tricycle.rings; g.Input((lamp + 1) % 4, new LiveInput(960f, 540f, false, LiveTricycle.Ring)); Assert.False(cat.gone); g.Input(lamp, new LiveInput(960f, 540f, false, LiveTricycle.Ring)); Assert.True(cat.gone); Assert.Equal((leaps + 1, rings + 1), (g.ViewFor(0).tricycle.leaps, g.ViewFor(0).tricycle.rings)); woken++; continue; }
+                for (int k = 0; k < 200 && g.Phase == LiveTricycle.Roll; k++) { for (int s = 0; s < 4; s++) g.Input(s, new LiveInput(960f, 540f, false, g.CommandOf(s) == LiveTricycle.Pedals && k % 6 == 0 ? LiveTricycle.Push : -1)); g.Step(1f / 30f); }
+                TricycleV v = g.ViewFor(0).tricycle; if (v.hit != LiveTricycle.Cat) { carts++; Assert.True(g.Phase == LiveTricycle.Stuck || g.Phase == LiveTricycle.Wall); continue; }
+                Assert.Equal((LiveTricycle.Stuck, 1), (g.Phase, g.Bumps)); Assert.True(cat.gone); float at = g.S; Run(g, LiveTricycle.StuckTime - 0.1f); Assert.Equal(at, g.S); Run(g, 1f); Assert.True(g.S > at); Assert.Equal(1, g.Bumps); bumped++;
+            }
+            Assert.True(woken >= 5 && bumped >= 5, woken + " " + bumped + " " + carts);
+        }
+
+        [Fact]
+        public void Tricycle_la_soupe_rattrape_qui_ne_pedale_pas_et_six_couloirs_menent_dehors()
+        {
+            LiveTricycle g = Trike(4, -1, 4); Run(g, 60f); Assert.True(g.Over); Assert.True(g.T < 40f, g.T.ToString()); Assert.Equal((0, 0), (g.Result.Level, g.Result.N)); Assert.Equal(0f, g.ViewFor(0).tricycle.gap);
+            foreach (int seats in new[] { 3, 4 }) { LiveTricycle w = Trike(seats, -1, 4, 5); Ride(w, 0, () => false); Assert.True(w.Over && w.Escaped); Assert.Equal((2, 6), (w.Result.Level, w.Result.N)); Assert.InRange(w.T, 30f, 50f); }
+        }
+
+        [Fact]
+        public void Tricycle_crier_un_cote_et_le_resultat_dit_qui_s_est_trompe()
+        {
+            LiveTricycle g = Trike(4, -1, 12); int t = g.TwinsOf(0); g.Input(1, new LiveInput(400f, 500f, false, t < 0 ? LiveTricycle.NotRight : LiveTricycle.NotLeft)); g.Input(3, new LiveInput(400f, 500f, false, t < 0 ? LiveTricycle.NotLeft : LiveTricycle.NotRight)); g.Step(1f / 30f);
+            LiveV v = g.ViewFor(0); Assert.Equal(t < 0 ? "PAS À DROITE !" : "PAS À GAUCHE !", v.barks.Single(b => b.seat == 1).text); Assert.Equal(t < 0 ? "PAS À GAUCHE !" : "PAS À DROITE !", v.barks.Single(b => b.seat == 3).text);
+            Ride(g, -t, () => g.Room == 1); Assert.Equal((1, 0), (g.LiesOf(1), g.LiesOf(3))); var levels = new HashSet<int>();
+            for (ulong seed = 1; seed <= 80; seed++)
+            {
+                int seats = 3 + (int)(seed % 2); LiveTricycle w = Trike(seats, (int)(seed % (ulong)seats), seed); LiveResult r = w.PlayOut(); levels.Add(r.Level); Assert.Equal((w.Escaped ? 6 : w.Room, w.Escaped ? 2 : w.Room >= LiveTricycle.Half ? 1 : 0), (r.N, r.Level));
+                Assert.Equal((System.Math.Min(7, w.Tables), System.Math.Min(15, w.Bumps - w.Tables)), (r.M & 7, r.M >> 3 & 15)); for (int s = 0; s < seats; s++) Assert.Equal(System.Math.Min(3, w.LiesOf(s)), r.M >> (7 + 2 * s) & 3);
+            }
+            Assert.Equal(new[] { 0, 1, 2 }, levels.OrderBy(x => x));
+        }
+
+        [Fact]
+        public void Tricycle_au_combat_suivant_les_anges_passent_leur_premier_tour()
+        {
+            ArcanaGame g = Open("tricycle", true); Ready(g); Assert.Equal(0, g.ViewFor(0).quiet); Assert.True(g.LiveEnd("2,6," + (1 | 3 << 3 | 2 << 11))); Assert.Equal(1, g.ViewFor(0).quiet);
+            NoticeV note = g.ViewFor(0).notice; Assert.Equal(5, note.tiles.Count); Assert.Equal((g.Run.Party[2].Name, "2 fois du mauvais côté."), (note.tiles.Last().big, note.tiles.Last().text)); Assert.Contains(note.tiles, t => t.big == "1 dîner"); Assert.Contains(note.tiles, t => t.big == "3 chocs");
+            foreach (string enc in g.Run.Catalog.Encounters.Keys.Where(k => !k.StartsWith("_")).ToList())
+            {
+                g.Run.QuietFights = 1; for (int s = 0; s < 4; s++) g.Run.Party[s].Hp = g.Run.MaxHpOf(s);
+                ArcanaCombat k = g.Run.StartCombat(enc); Assert.Equal(0, g.Run.QuietFights); List<ArcanaEvent> log = k.Drain(); Assert.Single(log, e => e.Kind == AEvent.Voice && e.Vfx == "tricycle");
+                Assert.All(k.AliveFoes, f => Assert.Equal(MoveOp.Wait, f.Intent.Op)); var first = k.AliveFoes.ToDictionary(f => f.Id, f => f.PatternIndex); Assert.All(first.Values, p => Assert.Equal(0, p));
+                foreach (HeroUnit h in k.Heroes.ToList()) k.EndTurn(h.Id); if (k.Over) continue; log = k.Drain(); Assert.Equal(2, k.Round);
+                Assert.DoesNotContain(log.TakeWhile(e => e.Kind != AEvent.RoundStarted), e => e.Kind == AEvent.Damaged && first.ContainsKey(e.Actor) && k.Heroes.Any(h => h.Id == e.Target)); Assert.Contains(k.AliveFoes, f => f.Intent.Op != MoveOp.Wait);
+            }
+            ArcanaCombat plain = g.Run.StartCombat("marge"); Assert.False(plain.Quiet); Assert.Contains(plain.AliveFoes, f => f.Intent.Op != MoveOp.Wait);
+        }
+
+        [Theory]
+        [InlineData("tricycle")]
         [InlineData("chaine")]
         [InlineData("bois")]
         [InlineData("cube")]

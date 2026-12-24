@@ -221,6 +221,7 @@ namespace Deck.Rules.Arcana
                 if (sanct > 0) GainArmor(MostWounded(), sanct, false);
             }
             TraitOnRoundStart();
+            if (Round == 1 && Quiet) Emit(AEvent.Voice, vfx: "tricycle", text: "Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.");
             if (Round == 1 && ChairHit > 0) ChairsFall();
             if (!CheckEnd() && Boss != null && Boss.Unit.Alive) BossBeginAnnounce();
         }
@@ -233,6 +234,10 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.Voice, amount: ChairHit, vfx: "chaises", text: "Les chaises vous ont suivis : une par ange." + (ChairsLeft > 1 ? " Elles reviendront " + ChairsLeft + " fois." : ChairsLeft == 1 ? " Elles reviendront une fois." : " C'était la dernière fois."));
             foreach (FoeUnit f in AliveFoes.ToList()) LoseHp(f, ChairHit, "chaise", "Une chaise tombe sur " + f.Name + " : " + ChairHit + ".");
         }
+
+        /// La table est arrivée sans bruit (mini-jeu « Pas Très Brillant », ArcanaRun.QuietFights) : au premier tour, aucun ange ne fait rien.
+        public bool Quiet;
+        private bool Surprised => Quiet && Round == 1;
 
         private static readonly Move Asleep = new Move { Op = MoveOp.Wait };
 
@@ -257,6 +262,10 @@ namespace Deck.Rules.Arcana
                 if (f.Intent.Op == MoveOp.Attack && (Is(f, Trait.Preference) || Is(f, Trait.Reflet)) && TraitTarget(f) >= 0) f.IntentTarget = TraitTarget(f);
                 if (f.Intent.Op == MoveOp.Attack && Is(f, Trait.Regard)) f.IntentTarget = -1;
                 PlanFinger(f);
+                if (Surprised && (!Is(f, Trait.Sommeil) || f.Awake))   // rien ce tour ; au suivant, il commence par son premier coup
+                {
+                    f.PatternIndex--; f.Intent = Asleep; f.Shape = Asleep; f.IntentTarget = -1; if (Is(f, Trait.CinqDoigts)) { f.Mode--; f.Flinch = true; }
+                }
                 string txt = f.Name + " : " + IntentText(f);
                 if (!IsHidden(f)) Emit(AEvent.IntentSet, actor: f.Id, target: f.IntentTarget, amount: IntentDamage(f), text: txt);
                 else

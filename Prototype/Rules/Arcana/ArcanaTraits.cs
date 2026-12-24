@@ -783,7 +783,7 @@ namespace Deck.Rules.Arcana
         {
             switch (m.Op)
             {
-                case MoveOp.Wait: return Is(f, Trait.Sommeil) ? "dort" : Is(f, Trait.CinqDoigts) ? "secoue ses doigts : son coup est annulé" : "ne fait rien";
+                case MoveOp.Wait: return Is(f, Trait.Sommeil) && !f.Awake ? "dort" : Surprised ? "n'a rien entendu venir : il ne fait rien ce tour" : Is(f, Trait.Sommeil) ? "dort" : Is(f, Trait.CinqDoigts) ? "secoue ses doigts : son coup est annulé" : "ne fait rien";
                 case MoveOp.Isolate: return "va fermer l'écluse devant " + who;
                 case MoveOp.Spotlight: return "va braquer sa lumière sur " + who + " (main montrée à tous, tous les coups pour lui)";
                 case MoveOp.Stamp: return "va tamponner une carte de " + who + " (+1 coût)";

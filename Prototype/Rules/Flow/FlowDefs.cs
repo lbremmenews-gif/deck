@@ -1034,6 +1034,7 @@ namespace Deck.Rules.Flow
         public OverV over = new OverV();
         // les indices
         public bool clues;                // la partie se joue avec les indices
+        public int quiet;                 // « Pas Très Brillant » : combats à venir où les anges passent leur premier tour (0 : aucun)
         public int chairs, chairHit;      // « La Chaîne Fantôme » : combats à venir où une chaise tombera sur chaque ange, et ses dégâts (0 : aucune)
         public int night;                 // numéro de la dernière Veillée
         public List<FicheV> fiches = new List<FicheV>();   // mon carnet : les fiches que la Taupe m'a glissées (à moi seul)
