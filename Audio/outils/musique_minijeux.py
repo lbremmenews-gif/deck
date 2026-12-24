@@ -9,6 +9,8 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
   mini_machin : le Machin. Le cœur d'une station polaire, à sept temps ; du vent, des verres frottés, et la boîte à musique d'une guirlande, avec une dent cassée.
   mini_seau : Seau. Une valse de salle de bains : des gouttes, une horloge, des cordes pincées, et la scie du mur, jouée à l'archet.
   mini_passager : le Passager en Trop. Le haut-parleur de la cantine joue une bossa d'ascenseur ; la bande s'arrête, le vaisseau respire, et quelqu'un la fredonne.
+  mini_cube : le Casse-Tête. Une machine qui respire ; ses crans ne tombent que sur les nombres premiers. Un piano de jouet joue neuf notes, rangées en trois
+              rangs de trois : à chaque tour, un rang ou une colonne tourne, comme sur le jouet, et l'air ne revient à sa place qu'à la fin.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -280,7 +282,55 @@ def passager():
     return salle(p.boucle(), 2.4, 0.7, 180, 5200, 1986, 0.34)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager}
+def cube():
+    b = 60 / 96; q = b / 4; tours = 12; p = Piste(tours * 8 * b); rng = np.random.default_rng(1997); deb = lambda k: k * 8 * b
+    premiers = [k for k in range(2, 32) if all(k % d for d in range(2, k))]   # 2 3 5 7 11 13 17 19 23 29 31
+    # trois tons, comme trois salles : la mineur, do mineur, fa dièse mineur, et retour
+    ton_ = lambda k: (0, 0, 0, 3, 3, 3, -3, -3, -3, 0, 0, 0)[k]
+    H = lambda f, d: f * 2 ** (d / 12)
+    def cran(k, g=1.0): return env(filtre(bruit(0.1, 400 + k), 1000, 6500) * decay(0.1, 0.006) + g * sum(a * ton(f * (1 + 0.02 * (k % 4)), 0.1, z, (1,)) for f, z, a in ((330, 0.03, 0.8), (720, 0.018, 0.5), (1500, 0.01, 0.3))), 0.001, 0.03)
+    def jouet(f, d=1.3): return env(ton(f, d, 0.34, (1, 0.12)) + 0.5 * ton(f * 2.76, d, 0.09, (1,)) + 0.22 * ton(f * 5.4, d, 0.035, (1,)) + 0.3 * np.pad(filtre(bruit(0.02, int(f)), 1200, 7000) * decay(0.02, 0.004), (0, int(d * SR) - int(0.02 * SR))), 0.001, 0.2)
+    def corde(f, d, tau=0.24): z = t(d); ph = 2 * np.pi * f * z; return env(np.tanh(1.2 * sum(a * np.sin(ph * k) * np.exp(-z / (tau / (0.6 + 0.4 * k))) for k, a in ((1, 0.8), (2, 0.75), (3, 0.5), (4, 0.3), (5, 0.18)))), 0.003, 0.05)
+    def cordes(f, d, g): z = t(d); return env(filtre(sum(np.sin(2 * np.pi * f * k * (1 + e) * z) / k for e in (-0.005, 0.0, 0.006) for k in range(1, 9)) * (0.6 + 0.4 * np.sin(2 * np.pi * 11.5 * z + g)), 300, 5200), d * 0.45, d * 0.3)
+    def claque(k): d = 1.6; return env(filtre(bruit(d, 440 + k), 90, 1400) * decay(d, 0.1) + 0.5 * sum(a * ton(f, d, z, (1,)) for f, z, a in ((148, 0.35, 1.0), (223, 0.28, 0.7), (391, 0.16, 0.45), (617, 0.1, 0.3))), 0.002, 0.4)
+    # ---- l'air : neuf notes, trois rangs de trois ; les gestes, puis les mêmes à l'envers
+    air = np.array([['A4', 'C5', 'E5'], ['D5', 'B4', 'G#4'], ['A4', 'E4', 'A5']])
+    def geste(m, g):
+        m = m.copy(); s = -1 if g < 0 else 1; k = abs(g) - 1
+        if k < 3: m[k] = np.roll(m[k], s)
+        else: m[:, k - 3] = np.roll(m[:, k - 3], s)
+        return m
+    gestes = [0, 1, 5, -3, 4, 2, 0, -2, -4, 3, -5, -1]; temps = (0, 1, 2, 4, 5, 6, 8, 9, 10); m = air
+    for k in range(tours):
+        if gestes[k]: m = geste(m, gestes[k])
+        z = deb(k); d = ton_(k); tard = 0.012 if k in (0, 11) else 0.026
+        for i, n in enumerate(m.ravel()):
+            x = z + temps[i] * b / 2 + rng.uniform(0, tard); p.pose(x, jouet(H(N[n], d)), 0.3 if i % 3 == 0 else 0.22, -0.35 + 0.35 * (i % 3))
+            if k >= 9 and i % 3 == 0: p.pose(x, jouet(H(N[n] * 2, d)), 0.09, 0.4)
+        # la mesure finit sur une question : deux notes à côté, une fois sur deux
+        if k % 2: p.pose(z + 6 * b, jouet(H(N['G#5'], d)), 0.13, 0.6); p.pose(z + 6.5 * b, jouet(H(N['A5'] if k == 11 else N['F5'], d)), 0.11, 0.65)
+        # la machine : un cran sur chaque nombre premier, un autre plus loin, et un creux grave sur les pas de la basse
+        for j, n in enumerate(premiers): p.pose(z + n * q, cran(j), 0.5 if n in (3, 11, 19) else 0.34, 0.55 * (-1) ** j); p.pose(z + n * q + 0.75 * b, filtre(cran(j + 5, 0.4), 1500, 6000), 0.06, -0.8 * (-1) ** j)
+        # la basse : elle marche sur 0, 7, 11, 16, 23, 27 ; elle se tait au premier tour et quand la salle roule
+        if k not in (0, 3, 6):
+            for n, f in ((0, 'A2'), (7, 'A2'), (11, 'C3'), (16, 'F2'), (23, 'E2'), (27, 'G#2')): p.pose(z + n * q, corde(H(N[f], d), 0.55), 0.42 if n in (0, 16) else 0.3, -0.05)
+        # elle respire : un tour pour inspirer, un tour pour souffler
+        n_ = int(8 * b * SR); so = filtre(bruit(8 * b, 460 + k), 260 if k % 2 else 420, 1100 if k % 2 else 1900) * np.sin(np.pi * np.linspace(0, 1, n_)) ** 2; p.pose(z, so, 0.32, 0.3 * (-1) ** k)
+        # le bourdon : une quinte un peu fausse
+        z_ = t(8 * b + 0.8); bo = sum(a * np.sin(2 * np.pi * H(f, d) * z_ + a) for f, a in ((110.0, 0.5), (110.7, 0.5), (164.6, 0.45), (165.5, 0.35), (220.3, 0.3), (329.0, 0.12))); p.pose(z, env(np.tanh(bo), 0.8, 0.8), 0.13)
+    # quand la salle change, tout roule : des crans de plus en plus serrés, une masse qui se cale, et la porte d'une autre salle qui claque, loin
+    for k in (3, 6, 9):
+        z = deb(k)
+        for j in range(12): p.pose(z - 1.6 * b * (1 - (j / 12) ** 0.7), cran(20 + j, 1.5), 0.16 + 0.025 * j, -0.7 + 1.4 * j / 11)
+        p.pose(z, claque(k), 0.75); p.pose(z, corde(H(N['A2'], ton_(k)), 1.2, 0.5), 0.45)
+    for x, k, pan in ((1.55, 11, -0.8), (4.8, 12, 0.8), (7.4, 13, -0.6), (10.3, 14, 0.7)): p.pose(deb(x), filtre(claque(k), 120, 900), 0.4, pan)
+    # les cordes : elles arrivent dans la troisième salle, montent d'un demi-ton par tour, et se taisent quand l'air retrouve sa place
+    for k, notes in ((6, ('F#5', 'C6')), (7, ('G5', 'C#6')), (8, ('G#5', 'D6')), (9, ('E5', 'A#5')), (10, ('E5', 'A5'))):
+        for i, n in enumerate(notes): p.pose(deb(k) + 0.3 * i, cordes(N[n], 8 * b, i), 0.035, -0.5 + i)
+    return salle(p.boucle(), 1.9, 0.5, 200, 5600, 1997, 0.3)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube}
 
 
 def ecrire(chemin, x, rms_db=-21.0):

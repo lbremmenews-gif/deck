@@ -3,7 +3,7 @@
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
 le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ ;
 l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
-le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop.
+le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -314,6 +314,43 @@ _c = lambda f, d: env(filtre(np.tanh(1.6 * sum(np.sin(2 * np.pi * f * k * (1 + e
 S['mini_passager_alarme'] = pose(1.15, [(0.0, _c(277, 0.46), 0.5), (0.5, _c(196, 0.5), 0.5)])
 # la navette s'en va : un allumage, un long souffle grave, et le vide
 S['mini_passager_depart'] = pose(3.6, [(0.0, env(filtre(bruit(0.05, 1190), 700, 6000) * decay(0.05, 0.01)), 0.8), (0.14, env(filtre(bruit(0.4, 1191), 90, 3500) * decay(0.4, 0.09)), 1.0), (0.14, env(filtre(bruit(3.1, 1192), 45, 900) * np.interp(np.linspace(0, 1, int(3.1 * SR)), [0, 0.12, 0.5, 1], [0.5, 1, 0.6, 0]), 0.05, 0.8), 0.95), (0.14, env(glisse(74, 128, 2.6, (1, 0.6, 0.4, 0.2)) * decay(2.6, 1.1), 0.1, 0.8), 0.4), (0.3, env(filtre(bruit(2.4, 1193), 2500, 9500) * decay(2.4, 0.7), 0.1, 0.8), 0.2)])
+
+# ---- lot 10 : le Casse-Tête (Cube). Un jouet de plastique, gros comme une maison
+# un cran du jouet : deux morceaux de plastique creux qui se cognent (k : lequel, g : la part de creux)
+_cran = lambda k, g=1.0, f=1.0: env(filtre(bruit(0.12, 1300 + k), 900, 6200) * decay(0.12, 0.007)) + g * sum(q * ton(h * f * (1 + 0.013 * (k % 5)), 0.12, a, (1,)) for h, a, q in ((310, 0.03, 0.9), (690, 0.02, 0.6), (1420, 0.012, 0.35)))
+_masse = lambda k, d=0.4, f=96: env(glisse(f, f * 0.45, d) * decay(d, d * 0.3)) + 0.6 * env(filtre(bruit(d, 1320 + k), 90, 1500) * decay(d, d * 0.12))
+# une porte s'ouvre : la roue fait trois crans, l'air siffle, la plaque rentre dans le mur
+S['mini_cube_porte'] = pose(1.0, [(0.0, _cran(1), 0.55), (0.09, _cran(2), 0.6), (0.18, _cran(3), 0.7), (0.24, env(filtre(bruit(0.4, 1330), 1500, 8800) * np.linspace(1, 0.1, int(0.4 * SR)), 0.01, 0.15), 0.3), (0.24, env(filtre(bruit(0.42, 1331), 120, 1100) * (0.7 + 0.3 * np.sin(2 * np.pi * 27 * t(0.42))), 0.03, 0.05), 0.7), (0.64, _masse(1, 0.3, 120), 0.9), (0.64, _cran(4, 1.4, 0.7), 0.6)])
+# la salle tremble : tous les crans jouent en même temps
+S['mini_cube_tremble'] = pose(0.75, [(0.045 * k + 0.006 * (k * 7 % 5), _cran(10 + k, 0.7, 0.8 + 0.05 * (k % 4)), 0.16 + 0.03 * k) for k in range(14)] + [(0.0, env(filtre(bruit(0.72, 1340), 50, 420) * np.linspace(0.2, 1, int(0.72 * SR)), 0.05, 0.08), 0.6)])
+# elle roule : de la pierre, puis quatre gros crans, et elle se cale
+S['mini_cube_roule'] = pose(1.25, [(0.0, env(filtre(bruit(0.8, 1345), 60, 700) * (0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(np.linspace(9, 22, int(0.8 * SR))) / SR)), 0.05, 0.1), 1.0), (0.0, env(glisse(88, 176, 0.8, (1, 0.5, 0.35, 0.2)), 0.08, 0.1), 0.35)]
+                                 + [(d, _cran(30 + k, 1.3, 0.62 + 0.07 * k), 0.75) for k, d in enumerate((0.12, 0.31, 0.48, 0.63))] + [(0.8, _masse(2, 0.42, 110), 1.0), (0.8, _cran(36, 1.6, 0.55), 0.9)])
+# une porte fait de l'œil : une paupière, une étincelle
+S['mini_cube_oeil'] = pose(0.6, [(0.0, env(filtre(glisse(900, 300, 0.05) + 0.6 * bruit(0.05, 1350), 300, 4000) * decay(0.05, 0.015)), 0.5), (0.06, cloche(1976, 0.5, 0.13), 0.42), (0.11, cloche(2637, 0.45, 0.12), 0.34)])
+# la croix : deux coups de pinceau
+S['mini_cube_croix'] = pose(0.4, [(d, env(filtre(bruit(0.13, 1355 + k), 1100, 7200) * np.linspace(0.4, 1, int(0.13 * SR)), 0.015, 0.03), 0.8) for k, d in enumerate((0.0, 0.17))])
+# la botte part : on souffle, elle tourne dans l'air
+S['mini_cube_botte'] = pose(0.65, [(0.0, env(gorge(0.16, [[0, 230], [1, 180]], [[0, 520], [1, 420]], [[0, 1200], [1, 1000]], 1360, 0.4), 0.01, 0.06), 0.55)] + [(0.05 + 0.13 * k, env(filtre(bruit(0.12, 1361 + k), 350, 2400) * np.sin(np.pi * np.linspace(0, 1, int(0.12 * SR))) ** 2), 0.55 - 0.08 * k) for k in range(4)])
+# elle retombe et rien ne bouge : elle rebondit deux fois, et un grillon s'étonne
+_gri = env(ton(4300, 0.045, None, (1, 0.3)) * np.sin(np.pi * np.linspace(0, 1, int(0.045 * SR))), 0.004, 0.01)
+S['mini_cube_rien'] = pose(1.75, [(d, _masse(5 + k, 0.2, 150 - 10 * k), g) for k, (d, g) in enumerate(((0.0, 1.0), (0.2, 0.55), (0.31, 0.3)))] + [(0.8 + 0.4 * j + 0.062 * k, _gri, 0.2 - 0.05 * j) for j in range(2) for k in range(4)])
+# le froid : un souffle qui descend, et la glace prend, de plus en plus vite
+S['mini_cube_froid'] = pose(1.5, [(0.0, env(filtre(bruit(0.7, 1370), 1600, 9500) * np.interp(np.linspace(0, 1, int(0.7 * SR)), [0, 0.15, 1], [0.1, 1, 0.1]), 0.01, 0.3), 0.6), (0.0, env(glisse(1500, 260, 0.6, (1, 0.4)) * decay(0.6, 0.3), 0.02, 0.2), 0.22)]
+                                + [(0.22 + 0.5 * (k / 15) ** 0.6, env(filtre(bruit(0.05, 1371 + k), 2600, 9800) * decay(0.05, 0.006)) + 0.5 * ton(2300 + 420 * (k * 5 % 7), 0.05, 0.012), 0.42) for k in range(15)] + [(0.76, cloche(2093, 0.7, 0.16) + cloche(2217, 0.7, 0.14), 0.4), (0.76, _cran(40, 0.6, 1.8), 0.7)])
+# la presse : deux plaques, et ce qui était au milieu
+S['mini_cube_presse'] = pose(1.45, [(0.0, env(filtre(glisse(70, 210, 0.2, (1, 0.6, 0.4)), 60, 1600), 0.02, 0.02), 0.6), (0.2, _masse(9, 0.5, 118), 1.0), (0.2, _tole(2, 1.4), 0.9), (0.2, _cran(41, 1.6, 0.6), 0.9)]
+                                 + [(0.42, env(glisse(150, 460, 0.5, (1, 0.5, 0.25)) * (0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(np.linspace(15, 5, int(0.5 * SR))) / SR)) * decay(0.5, 0.25), 0.01, 0.15), 0.5), (0.98, _cran(42, 1.2, 1.1), 0.5), (1.1, _cran(43, 1.1, 1.3), 0.34)])
+# la grille : trois fils qui passent, un silence, et neuf petits cubes par terre
+_fil = lambda f: env(glisse(f, f * 1.7, 0.16, (1, 0.7, 0.5, 0.4, 0.3)) * decay(0.16, 0.05), 0.002, 0.05) + 0.5 * env(filtre(bruit(0.16, int(f)), 3000, 9800) * decay(0.16, 0.03))
+S['mini_cube_grille'] = pose(1.6, [(d, _fil(f), 0.42) for d, f in ((0.0, 1300), (0.1, 1600), (0.2, 1950))] + [(0.62 + d, _cran(50 + k, 1.2, 0.9 + 0.11 * (k * 4 % 7)), 0.75 - 0.05 * k) for k, d in enumerate((0.0, 0.07, 0.11, 0.2, 0.25, 0.34, 0.41, 0.52, 0.66))])
+# on passe dans la salle suivante : un saut, l'air, et le sol
+S['mini_cube_salle'] = pose(1.05, [(0.0, env(filtre(bruit(0.62, 1380), 220, 2600) * np.sin(np.pi * np.linspace(0, 1, int(0.62 * SR)) ** 0.8) ** 2), 0.9), (0.0, env(glisse(130, 300, 0.5, (1, 0.35)), 0.1, 0.2), 0.22), (0.6, _masse(11, 0.3, 130), 0.75), (0.6, _cran(60, 1.2, 0.75), 0.55), (0.7, _cran(61, 1, 0.95), 0.3)])
+# des doigts énormes tournent le jouet : un quart de tour bien huilé, et le clac qu'on connaît tous
+S['mini_cube_tour'] = pose(1.2, [(0.0, env(filtre(bruit(0.5, 1385), 500, 3600) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(np.linspace(20, 34, int(0.5 * SR))) / SR)), 0.04, 0.05), 0.55)] + [(0.05 + 0.065 * k, _cran(62 + k, 0.7, 1.2), 0.24) for k in range(7)] + [(0.52, _cran(70, 2.0, 0.6), 1.0), (0.52, _masse(12, 0.3, 140), 0.8), (0.56, _cran(71, 1.5, 0.75), 0.6)])
+# dehors : tout s'éloigne d'un coup, le ciel s'ouvre, et ça sort en bouchons de champagne
+S['mini_cube_dehors'] = pose(2.9, [(0.0, env(filtre(bruit(0.75, 1390), 260, 5200) * np.linspace(0.1, 1, int(0.75 * SR)) ** 2, 0.05, 0.05), 0.6), (0.0, env(glisse(660, 110, 0.75, (1, 0.4)), 0.05, 0.1), 0.25), (0.75, _masse(13, 0.5, 120), 0.8)]
+                                 + [(0.78, env(sum(orgue(f, 1.9, faux=0.004) for f in (294, 370, 440, 587)), 0.12, 0.9), 0.13)] + [(0.95 + 0.17 * k, env(glisse(300 + 60 * k, 900 + 120 * k, 0.07) * decay(0.07, 0.03)) + 0.5 * env(filtre(bruit(0.07, 1391 + k), 600, 5000) * decay(0.07, 0.01)), 0.8) for k in range(4)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient

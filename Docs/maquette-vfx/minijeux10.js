@@ -130,10 +130,10 @@
     const haut = [[14, 36], [38, 10], [142, 10], [122, 36]], cote = [[124, 38], [144, 12], [144, 114], [124, 140]]; K.shape(c, r, haut, '#fffaf0', 8); K.shape(c, r, cote, '#d9c9a4', 8); P.forme(c, r, arrondi(12, 34, 126, 144, 16, 5), '#fdf4dc', '#e8d8b2', 9);
     [[30, 52], [108, 52], [30, 126], [108, 126]].forEach(q => K.blob(c, r, q[0], q[1], 8, 8, RED, 0)); [[60, 22], [104, 22]].forEach(q => K.blob(c, r, q[0], q[1], 8, 5, INK, 0)); [[134, 46], [134, 76], [134, 104]].forEach(q => K.blob(c, r, q[0], q[1], 4.5, 7, INK, 0));
   }
-  // 2 : en morceaux. Le médaillon coupé en neuf, remonté dans le désordre (150 x 150, im : 160 x 160)
+  // 2 : en morceaux. Le médaillon coupé en neuf et remonté presque juste (150 x 150, im : 160 x 160) : on reconnaît encore la tête, mais trois cubes ne sont pas à leur place
   function morceaux(c, r, im) {
-    const ordre = [5, 0, 7, 2, 4, 6, 1, 8, 3], tour = [1, 0, 2, 0, 3, 1, 0, 2, 0], q = 38, s = 160 / 3; ordre.forEach((o, i) => {
-      const x = 75 + (i % 3 - 1) * (q + 4), y = 75 + (Math.floor(i / 3) - 1) * (q + 4); c.save(); c.translate(x, y); c.rotate(tour[i] * PI / 2 + (i % 2 ? 0.07 : -0.06)); c.fillStyle = '#f7edd4'; c.fillRect(-q / 2, -q / 2, q, q); c.drawImage(im, (o % 3) * s + 5, Math.floor(o / 3) * s + 5, s - 10, s - 10, -q / 2, -q / 2, q, q); K.line(c, r, ferme([[-q / 2, -q / 2], [q / 2, -q / 2], [q / 2, q / 2], [-q / 2, q / 2]]), 5, INK, 0.5); c.restore();
+    const ordre = [0, 1, 5, 3, 4, 8, 6, 7, 2], tour = [0, 0, 1, 0, 0, 2, 0, 0, 3], q = 40, m = 18, s = (160 - 2 * m) / 3; ordre.forEach((o, i) => {
+      const x = 75 + (i % 3 - 1) * (q + 5), y = 75 + (Math.floor(i / 3) - 1) * (q + 5); c.save(); c.translate(x, y); c.rotate(tour[i] * PI / 2 + [-0.07, 0.03, 0.12, 0.05, -0.03, -0.1, -0.05, 0.06, 0.1][i]); c.fillStyle = '#f7edd4'; c.fillRect(-q / 2, -q / 2, q, q); c.drawImage(im, m + (o % 3) * s, m + Math.floor(o / 3) * s, s, s, -q / 2, -q / 2, q, q); K.line(c, r, ferme([[-q / 2, -q / 2], [q / 2, -q / 2], [q / 2, q / 2], [-q / 2, q / 2]]), 5, INK, 0.5); c.restore();
     });
   }
 
@@ -207,7 +207,7 @@
     const g = [].concat(arc(960, 330, 268, 268, PI + 0.62, TAU - 0.62, 20), arc(960, 20, 268, 268, 0.62, PI - 0.62, 20)); K.shape(c, r, g, '#fffaf0', 13); dedans(c, g, () => { K.blob(c, r, 960, 214, 82, 84, COBALT, 10); for (let i = 0; i < 22; i++) { const a = i * TAU / 22; alpha(c, 0.6, () => K.line(c, r, [pol(960, 214, 46, a), pol(960, 214, 74, a)], 5, '#9fc2f2', 0.3)); } K.blob(c, r, 960, 222, 36, 38, INK, 0); K.blob(c, r, 932, 184, 17, 15, '#ffffff', 0); }); K.line(c, r, ferme(g), 13, INK, 0.5);
     [-0.8, -0.4, 0, 0.4, 0.8].forEach(t => K.line(c, r, [[960 + t * 210, 62 + t * t * 62], [960 + t * 256, 10 + t * t * 44]], 10, INK, 0.4));
     // les paumes et les manches, derrière le jouet (posé à 960, 500)
-    [-1, 1].forEach(s => { c.save(); c.translate(960, 0); c.scale(s, 1); P.forme(c, r, lisse([[700, 1100], [560, 940], [470, 830], [520, 730], [640, 700], [800, 760], [960, 880], [1010, 1100]]), '#fffaf0', '#dcc9a0', 12); K.line(c, r, fil([[520, 742], [590, 812], [700, 900], [760, 1090]]), 8, '#cdb68a', 0.8); P.forme(c, r, lisse([[300, 330], [372, 300], [440, 340], [560, 560], [640, 720], [548, 812], [420, 760], [330, 640], [290, 470]]), PEAU, '#e3a57d', 12); P.oeil(c, r, 452, 640, 40, RED, 0.9, { lw: 7, dx: -0.3 }); c.restore(); });
+    [-1, 1].forEach(s => { c.save(); c.translate(960, 0); c.scale(s, 1); P.forme(c, r, lisse([[700, 1100], [560, 940], [470, 830], [520, 730], [640, 700], [800, 760], [960, 880], [1010, 1100]]), '#fffaf0', '#dcc9a0', 12); K.line(c, r, fil([[520, 742], [590, 812], [700, 900], [760, 1090]]), 8, '#cdb68a', 0.8); P.forme(c, r, lisse([[300, 330], [372, 300], [440, 340], [560, 560], [640, 720], [548, 812], [420, 760], [330, 640], [290, 470]]), PEAU, '#eab58e', 12); P.oeil(c, r, 536, 730, 40, RED, 0.9, { lw: 7, dx: -0.3 }); c.restore(); });
     P.lumiere(c, { ombre: '#4a3a5a', force: 0.05, haut: 0.02, bas: 0.06, feux: [{ x: 960, y: 260, r: 760, k: 1, c: '255,246,214', a: 0.2 }] }); P.matiere(c, { pigment: 0.26, grain: 0.42 }); L.vignette(c, 0.16, 960, 540, 900, 1400);
   }
 
