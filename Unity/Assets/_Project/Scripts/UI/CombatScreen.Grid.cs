@@ -1095,67 +1095,11 @@ namespace Deck.UI
         /// <summary>Pour le test : l'avis « La table a été détournée » montrait ses deux écriteaux (« 0>2 » : voulu au nord, partie au sud) ; vide sans lui.</summary>
         public string DebugDetourSigns = "";
 
-        /// <summary>
-        /// L'avis « La table a été détournée » : les écriteaux du vote, celui que la table voulait (raturé), une flèche, celui où elle est partie
-        /// (en rouge) ; dessous, les lignes de l'avis.
-        /// </summary>
-        private void GridDetourInfoZone(F.FlowView f, F.GridV g)
-        {
-            const float y = 386f, x1 = GridRx + 210f, x2 = GridRx + 640f;
-            GridDetourSign(g.detourWant, false, "LA TABLE VOULAIT", x1, y);
-            GridDetourSign(g.detourTook, true, "ELLE EST PARTIE", x2, y);
-            Image arrow = Img(_phase, "picto_fleche", "Détour");
-            if (arrow.sprite != null)
-            {
-                Place(arrow.rectTransform, (x1 + x2) * 0.5f, y, 56f, 56f);
-                arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f);   // le dessin pointe vers le haut
-                arrow.raycastTarget = false;
-            }
-            else arrow.gameObject.SetActive(false);
-            DebugDetourSigns = g.detourWant + ">" + g.detourTook;
-            TextMeshProUGUI t = Txt(_phase, string.Join("\n", g.lines), 23, UiKit.Ink, false, TextAlignmentOptions.Top);
-            t.textWrappingMode = TextWrappingModes.Normal;
-            t.paragraphSpacing = 22f;
-            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 23;
-            PlaceTL(t.rectTransform, GridRx, 446f, GridRw - 30f, 126f);
-            if (g.acked) { WaitLine(_phase, WaitFor(f), 612f, 1415f, 900f); return; }
-            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
-            DebugTarget("grid:ack", b.targetGraphic);
-        }
-
-        /// <summary>Un écriteau de direction (les mêmes que pendant le vote), son titre au-dessus : en rouge s'il est pris, raturé sinon.</summary>
-        private void GridDetourSign(int d, bool taken, string title, float cx, float cy)
-        {
-            if (d < 0 || d > 3) return;
-            const float h = 76f;
-            float w = d % 2 == 0 ? 230f : 280f;   // les proportions des dessins (400 × 132, 472 × 128)
-            TextMeshProUGUI cap = Txt(_phase, title, 18, taken ? UiKit.Red : CountGrey, true, TextAlignmentOptions.Center, 2);
-            Place(cap.rectTransform, cx, cy - h * 0.5f - 20f, 340f, 26f);
-            RectTransform box = UiKit.Rect("Écriteau " + GridDirNames[d], _phase);
-            Place(box, cx, cy, w, h);
-            foreach (string part in taken ? new[] { "panneau_dir_", "panneau_dir_rouge_" } : new[] { "panneau_dir_" })
-            {
-                Image plate = Img(box, part + d, "Papier");
-                if (plate.sprite == null) { plate.gameObject.SetActive(false); continue; }
-                Local(plate.rectTransform, 0f, 0f, w, h);
-                if (!taken) plate.color = new Color(1f, 1f, 1f, 0.7f);
-            }
-            TextMeshProUGUI lab = Txt(box, GridDirNames[d], 26, taken ? UiKit.Red : UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Local(lab.rectTransform, d == 1 ? -17f : d == 3 ? 17f : 0f, d == 0 ? 11f : d == 2 ? -11f : 0f, 160f, 36f);
-            if (taken) return;
-            Image cross = Img(box, "panneau_dir_barre_" + d, "Raturé");
-            if (cross.sprite == null) { cross.gameObject.SetActive(false); return; }
-            Local(cross.rectTransform, 0f, 0f, w, h);
-            cross.color = new Color(1f, 1f, 1f, 0.45f);   // pâle, sous le nom : on lit encore où elle voulait aller
-            lab.transform.SetAsLastSibling();
-        }
-
         private void GridInfoZone(F.FlowView f, F.GridV g, int me)
         {
             DebugChiefInfoRows = 0; DebugMoleInfoRows = 0;
             if (GridMoleInfo(g)) { GridMoleInfoZone(f, g); return; }
             if (GridChiefInfo(g)) { GridChiefInfoZone(f, g); return; }
-            if (g.detourTook >= 0) { GridDetourInfoZone(f, g); return; }
             // Le faux Christ cosmique a sa carte (une caricature dessinée, sans nom ni photo) : elle se pose à gauche du texte.
             float tx = GridRx, tw = GridRw - 30f;
             F.GridCaseV here = g.cases.FirstOrDefault(c => c.x == g.x && c.y == g.y);

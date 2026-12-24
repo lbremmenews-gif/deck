@@ -9919,3 +9919,5 @@ Tu peux encore jouer	You can still play
 Quand toute la table a fini, les anges jouent.	When the whole table is done, the angels act.
 ACCUEIL	HOME
 Ta partie est gardée : tu la reprendras à l'accueil.	Your game is saved: pick it up again from the home screen.
+SABOTAGE	SABOTAGE
+TROP DE PAS	TOO MANY STEPS

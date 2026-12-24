@@ -6827,3 +6827,5 @@ Quand toute la table a fini, les anges jouent.	Cuando toda la mesa termina, jueg
 ACCUEIL	INICIO
 Ta partie est gardée : tu la reprendras à l'accueil.	Tu partida está guardada: la retomarás en el inicio.
 SÛR ? CLIQUE ENCORE	¿SEGURO? HAZ CLIC OTRA VEZ
+SABOTAGE	SABOTAJE
+TROP DE PAS	DEMASIADOS PASOS

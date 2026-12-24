@@ -6853,3 +6853,5 @@ Quand toute la table a fini, les anges jouent.	Когда весь стол за
 ACCUEIL	В МЕНЮ
 Ta partie est gardée : tu la reprendras à l'accueil.	Игра сохранена: её можно продолжить из главного меню.
 SÛR ? CLIQUE ENCORE	ТОЧНО? НАЖМИ ЕЩЁ РАЗ
+SABOTAGE	САБОТАЖ
+TROP DE PAS	СЛИШКОМ МНОГО ШАГОВ

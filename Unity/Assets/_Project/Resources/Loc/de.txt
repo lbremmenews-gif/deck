@@ -6875,3 +6875,5 @@ Quand toute la table a fini, les anges jouent.	Wenn der ganze Tisch fertig ist, 
 ACCUEIL	STARTSEITE
 Ta partie est gardée : tu la reprendras à l'accueil.	Dein Spiel ist gespeichert: Du setzt es auf der Startseite fort.
 SÛR ? CLIQUE ENCORE	SICHER? NOCH MAL KLICKEN
+SABOTAGE	SABOTAGE
+TROP DE PAS	ZU VIELE SCHRITTE

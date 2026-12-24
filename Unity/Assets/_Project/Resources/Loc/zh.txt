@@ -6819,3 +6819,5 @@ Quand toute la table a fini, les anges jouent.	全桌都结束后，轮到天使
 ACCUEIL	主页
 Ta partie est gardée : tu la reprendras à l'accueil.	游戏已保存：可在主页继续。
 SÛR ? CLIQUE ENCORE	确定？再点一次
+SABOTAGE	破坏
+TROP DE PAS	步数太多

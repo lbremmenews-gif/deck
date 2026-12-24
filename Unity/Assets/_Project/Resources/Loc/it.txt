@@ -6824,3 +6824,5 @@ Quand toute la table a fini, les anges jouent.	Quando tutto il tavolo ha finito,
 ACCUEIL	HOME
 Ta partie est gardée : tu la reprendras à l'accueil.	La tua partita è salva: la riprenderai dalla home.
 SÛR ? CLIQUE ENCORE	SICURO? CLICCA ANCORA
+SABOTAGE	SABOTAGGIO
+TROP DE PAS	TROPPI PASSI
