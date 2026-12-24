@@ -8,6 +8,7 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
   mini_etables : la Porte des Étables. Une marche de désert : des tambours, un cor grave, une corde pincée, et des sabots de cheval en guise de caisse claire.
   mini_machin : le Machin. Le cœur d'une station polaire, à sept temps ; du vent, des verres frottés, et la boîte à musique d'une guirlande, avec une dent cassée.
   mini_seau : Seau. Une valse de salle de bains : des gouttes, une horloge, des cordes pincées, et la scie du mur, jouée à l'archet.
+  mini_passager : le Passager en Trop. Le haut-parleur de la cantine joue une bossa d'ascenseur ; la bande s'arrête, le vaisseau respire, et quelqu'un la fredonne.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -225,7 +226,61 @@ def seau():
     return salle(p.boucle(), 1.7, 0.5, 260, 7800, 145, 0.36)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau}
+def passager():
+    b = 60 / 96; bars = 32; T = bars * 4 * b; p = Piste(T); rng = np.random.default_rng(1979); n = int(T * SR); tt = np.arange(n) / SR; tour = lambda k: 2 * np.pi * k * tt / T   # k tours par boucle : tout se raccorde
+    # ---- le vaisseau : deux moteurs presque d'accord, l'air qui respire toutes les deux mesures
+    f1, f2 = round(36.7 * T) / T, round(55.3 * T) / T; moteur = sum(np.sin(2 * np.pi * f * k * tt + k) / k ** 1.5 * (0.75 + 0.25 * np.sin(tour(q) + k)) for f, q in ((f1, 7), (f1 + 3 / T, 5), (f2, 9)) for k in (1, 2, 3, 4))
+    air = filtre(bruit(T, 1980)[:n], 260, 1300) * (0.5 - 0.5 * np.cos(tour(16))) ** 2; tole = filtre(bruit(T, 1981)[:n], 45, 160)
+    for c, s in ((0, 1.0), (1, 0.94)): p.b[:n, c] += 0.06 * moteur * s + 0.02 * air + 0.055 * tole * (0.6 + 0.4 * np.sin(tour(3) + c))
+    # le cœur, loin sous le plancher
+    for m in range(bars):
+        for d, g in ((0, 0.34), (0.42, 0.2)): p.pose(m * 4 * b + d * b, env(glisse(64, 41, 0.3) * decay(0.3, 0.09), 0.006, 0.05), g)
+    # la sonde : une note, et la coque qui la renvoie d'un bord à l'autre
+    for m in range(1, bars, 4):
+        for k in range(6): p.pose((m * 4 + 2 + 0.75 * k) * b, env(ton(1244 if m % 8 == 1 else 1109, 0.5, 0.16, (1, 0.1)), 0.01, 0.1), 0.05 * 0.62 ** k, 0.8 * (-1) ** k)
+    # ---- le haut-parleur de la cantine : une bossa d'ascenseur, à l'orgue, enregistrée sur une bande fatiguée
+    h = np.zeros(int(T * SR) + 4 * SR)
+    def pose_h(t0, x, g): i = int(t0 * SR); m = min(len(x), len(h) - i); h[i:i + m] += x[:m] * g
+    def basse(f, d): return env(np.tanh(1.2 * ton(f, d, 0.4, (1, 0.5, 0.25, 0.1))), 0.006, 0.08)
+    def orgue(f, d): q = t(d); ph = 2 * np.pi * f * q + 0.09 * np.sin(2 * np.pi * 6.1 * q); return env(np.sin(ph) + 0.45 * np.sin(2 * ph) + 0.22 * np.sin(3 * ph) + 0.12 * np.sin(4 * ph), 0.02, 0.07)
+    bord = lambda k: env(filtre(bruit(0.05, 60 + k), 900, 4200) * decay(0.05, 0.007) + 0.8 * ton(870, 0.05, 0.012), 0.001, 0.01); oeufs = lambda k: env(filtre(bruit(0.07, 80 + k), 3000, 9500) * decay(0.07, 0.018), 0.012, 0.02)
+    ACC = [('D2', 'A2', 'F3 C4 E4'), ('D2', 'A2', 'F3 C4 E4'), ('G2', 'D2', 'F3 B3 E4'), ('G2', 'D2', 'F3 B3 E4'), ('C2', 'G2', 'E3 B3 D4'), ('C2', 'G2', 'E3 B3 D4'), ('A2', 'E2', 'G3 C#4 A#4'), ('A2', 'E2', 'G3 C#4 A#4'),
+           ('D2', 'A2', 'F3 C4 E4'), ('G2', 'D2', 'F3 B3 E4'), ('E2', 'B2', 'G3 B3 D4'), ('A2', 'E2', 'G3 C#4 A#3'), ('D2', 'A2', 'F3 A3 C4'), ('G2', 'D2', 'F3 G#3 B3'), ('C2', 'G2', 'E3 B3 D4'), ('C2', 'G2', 'E3 A3 D4')]
+    CHANT = [(None, .5), ('F5', .5), ('E5', .5), ('D5', .5), ('E5', 1), ('C5', 1), ('A4', 2.5), (None, .5), ('C5', .5), ('D5', .5), ('E5', 1.5), ('D5', .5), ('B4', 1), ('A4', 1), ('E5', 3), (None, 1),
+             (None, .5), ('G5', .5), ('E5', .5), ('D5', .5), ('E5', 1), ('B4', 1), ('D5', 2.5), (None, .5), ('B4', .5), ('C5', .5), ('C#5', 1.5), ('A#4', .5), ('G4', 1), ('A4', 1), ('E4', 3), (None, 1),
+             (None, .5), ('F5', .5), ('E5', .5), ('D5', .5), ('F5', 1), ('A5', 1), ('G5', 2.5), (None, .5), ('F5', .5), ('E5', .5), ('D5', 1.5), ('B4', .5), ('G4', 1), ('B4', 1), ('A#4', 1.5), ('C#5', .5), ('E5', 2),
+             ('D5', 1.5), ('C5', .5), ('A4', 1), ('F4', 1), ('G#4', 1.5), ('B4', .5), ('D5', 1), ('F5', 1), ('E5', 3.5), (None, 4.5)]
+    for tourne in range(2):
+        z0 = tourne * 16 * 4 * b
+        for m, (g, q, acc) in enumerate(ACC):
+            z = z0 + m * 4 * b; pose_h(z, basse(N[g], 0.8), 0.6); pose_h(z + 1.5 * b, basse(N[g], 0.35), 0.4); pose_h(z + 2 * b, basse(N[q], 0.8), 0.55); pose_h(z + 3.5 * b, basse(N[q], 0.3), 0.35)
+            for c, d in ((0, 1.2), (1.5, 0.35), (2.5, 1.0)) if m % 2 == 0 else ((0.5, 0.35), (1.5, 1.4), (3.5, 0.3)):
+                for k in acc.split(): pose_h(z + c * b, orgue(N[k], d * b), 0.085)
+            for c in ((0, 1.5, 3) if m % 2 == 0 else (1, 2.5)): pose_h(z + c * b, bord(m), 0.5)
+            for c in range(8): pose_h(z + c * b / 2, oeufs(c), 0.12 if c % 2 else 0.2)
+        x = z0
+        for nom, d in CHANT:
+            if nom: q = orgue(N[nom], d * b * 0.93) + 0.5 * orgue(N[nom] * 2, d * b * 0.93); pose_h(x, q, 0.17)
+            x += d * b
+    # la bande : elle pleure un peu ; à la mesure 13 elle ralentit et s'arrête, puis elle repart de travers, comme si quelqu'un était assis dessus
+    m = lambda k: k * 4 * b; pts = [(0, 1), (m(13), 1), (m(14.2), 0.5), (m(15), 0.0001), (m(23), 0.0001), (m(24), 0.7), (m(28), 0.74), (m(30.5), 1), (T, 1)]
+    v = np.interp(tt, [a for a, _ in pts], [q for _, q in pts]) * (1 + 0.006 * np.sin(tour(37)) + 0.004 * np.sin(tour(171))); lu = np.cumsum(v) / SR; lu += T - lu[-1]   # la dernière note lue est la fin du morceau : la première est la suivante
+    son = np.interp(lu * SR, np.arange(len(h)), h); son *= np.clip(np.interp(tt, [a for a, _ in pts], [min(1, 1.6 * q) for _, q in pts]), 0, 1); son = filtre(np.tanh(1.5 * son), 330, 3300); son += 0.012 * filtre(bruit(T, 1984)[:n], 700, 4200) * (0.35 + 0.65 * (v > 0.02))
+    p.b[:n, 0] += 0.2 * son; p.b[:n, 1] += 0.31 * son
+    # ---- quand la bossa se tait : des verres, une petite main qui court sur la tôle, et quelqu'un qui fredonne l'air, plus bas
+    def verre(f, d): q = t(d); return env((np.sin(2 * np.pi * f * q) + 0.35 * np.sin(2 * np.pi * f * 2.003 * q) + 0.12 * np.sin(2 * np.pi * f * 3.01 * q)) * (0.75 + 0.25 * np.sin(2 * np.pi * 4.3 * q)), 0.9, 1.6)
+    for k, (z, f, pan) in enumerate(((14.5, 'E5', -0.6), (15.5, 'F5', 0.5), (16.5, 'B4', -0.2), (18, 'A#5', 0.7), (19, 'E5', -0.7), (20, 'D#5', 0.3), (21.5, 'F5', -0.4), (22.5, 'G#4', 0.6))): p.pose(m(z), verre(N[f], 5.2), 0.06, pan)
+    for z, sens in ((17.25, 1), (21.0, -1), (25.5, 1)):
+        for k in range(18): p.pose(m(z) + 0.055 * k + rng.uniform(0, 0.012), env(filtre(bruit(0.05, 300 + k), 700, 3600) * decay(0.05, 0.008) + 0.3 * ton(560 + 37 * (k % 5), 0.05, 0.015), 0.001, 0.01), 0.1 * np.sin(np.pi * (k + 1) / 19), sens * (-0.9 + 1.8 * k / 17))
+    def fredonne(f, d): q = t(d); ph = 2 * np.pi * np.cumsum(f * (1 + 0.009 * np.sin(2 * np.pi * 4.8 * q) * np.clip(q / 0.4, 0, 1))) / SR; return env(filtre(sum(np.sin(ph * k) / k ** 1.3 for k in range(1, 8)), 90, 900), 0.08, 0.15)
+    x = m(17)
+    for nom, d in CHANT[:16]:
+        if nom: p.pose(x + rng.uniform(-0.02, 0.05), fredonne(N[nom] / 2, d * b * 0.95), 0.09, -0.15)
+        x += d * b * 1.25   # il traîne
+    return salle(p.boucle(), 2.4, 0.7, 180, 5200, 1986, 0.34)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager}
 
 
 def ecrire(chemin, x, rms_db=-21.0):

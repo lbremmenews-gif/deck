@@ -34,8 +34,8 @@ namespace Deck.Rules.Flow
     public static class Vaisseau
     {
         public const int Navette = 0, Sas = 1, Ecran = 16, Bleue = 17, Jaune = 18, Rouge = 19, Machines = 20;
-        public static readonly float[] X = { 150, 345, 480, 625, 960, 1295, 1440, 1295, 960, 625, 700, 845, 960, 1075, 960, 1220, 742, 1178, 1178, 742, 1690 };
-        public static readonly float[] Y = { 540, 540, 540, 285, 190, 285, 540, 795, 890, 795, 540, 540, 425, 540, 655, 540, 400, 400, 680, 680, 540 };
+        public static readonly float[] X = { 150, 345, 480, 625, 960, 1295, 1440, 1295, 960, 625, 700, 835, 960, 1085, 960, 1220, 742, 1178, 1178, 742, 1690 };
+        public static readonly float[] Y = { 540, 540, 540, 285, 190, 285, 540, 795, 890, 795, 540, 540, 415, 540, 665, 540, 400, 400, 680, 680, 540 };
         /// Deux par deux : les couloirs, puis les conduits.
         public static readonly int[] Halls = { 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 2, 2, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 11, 13, 15, 15, 6, 12, 4, 14, 8, 10, 16, 10, 19, 15, 17, 15, 18, 6, 20 };
         public static readonly int[] Ducts = { 17, 5, 18, 7, 19, 9, 20, 5, 20, 7 };

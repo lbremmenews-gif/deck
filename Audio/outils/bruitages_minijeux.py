@@ -3,7 +3,7 @@
 le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratte à la porte ; la bande, le téléphone et sa voix, le noir, le projecteur,
 le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ ;
 l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
-le canard, les cadenas et la colle de Seau.
+le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -271,6 +271,49 @@ S['mini_seau_porte'] = pose(3.4, [(0.17 * k, env(filtre(bruit(0.05, 1090 + k), 4
 # à moitié : la marionnette boude, deux notes de trombone bouché
 _wa = lambda f, d: env(filtre(np.tanh(2 * glisse(f, f * 0.93, d, (1, 0.8, 0.7, 0.5, 0.4, 0.3))) * (0.62 + 0.38 * np.sin(2 * np.pi * 4.6 * t(d) - 1.2)), 260, 1700), 0.04, 0.16)
 S['mini_seau_boude'] = pose(1.9, [(0.0, _wa(233, 0.5), 0.6), (0.55, _wa(185, 1.05), 0.62), (1.66, _bois(330), 0.6)])
+
+# ---- lot 9 : Le Passager en Trop
+# une gorge de chat : des harmoniques, et une bouche qui change de forme pendant le cri (hauteurs et formants donnés par points : [moment de 0 à 1, valeur])
+def gorge(d, haut, f1, f2, graine, souffle=0.12, tremble=0.0):
+    n = int(d * SR); u = np.linspace(0, 1, n); q = lambda pts: np.interp(u, [p[0] for p in pts], [p[1] for p in pts]); r = np.random.default_rng(graine)
+    h = q(haut) * (1 + 0.012 * np.interp(u, np.linspace(0, 1, 9), r.uniform(-1, 1, 9)) + tremble * np.sin(2 * np.pi * 27 * u * d)); ph = 2 * np.pi * np.cumsum(h) / SR
+    src = sum(np.sin(ph * k) * k ** -0.7 for k in range(1, 15)) + souffle * 6 * bruit(d, graine + 1)[:n]; T = int(0.04 * SR); w = np.hanning(T); fr = np.fft.rfftfreq(T, 1 / SR); out = np.zeros(n + T); src = np.pad(src, (0, T)); a, b = q(f1), q(f2)
+    for i in range(0, n, T // 4):
+        g = np.exp(-((fr - a[i]) / (0.22 * a[i])) ** 2) + 0.75 * np.exp(-((fr - b[i]) / (0.16 * b[i])) ** 2) + 0.3 * np.exp(-((fr - 3900) / 700) ** 2) + 0.03; out[i:i + T] += np.fft.irfft(np.fft.rfft(src[i:i + T] * w) * g, T) * 0.5
+    return out[:n] / max(1e-6, np.abs(out[:n]).max())
+_tole = lambda k, g=1.0: env(filtre(bruit(0.2, 1200 + k), 300, 5200) * decay(0.2, 0.02)) + g * sum(q * ton(f * (1 + 0.017 * (k % 4)), 0.2, a, (1,)) for f, a, q in ((236, 0.09, 0.8), (571, 0.06, 0.5), (1103, 0.035, 0.35), (1874, 0.02, 0.2)))
+# l'œuf s'ouvre : trois craquements, quelque chose de mouillé, et un petit rire
+S['mini_passager_oeuf'] = pose(1.9, [(d, env(filtre(bruit(0.06, 1100 + k), 1100, 8800) * decay(0.06, 0.009)) + 0.4 * ton(1500 + 330 * k, 0.06, 0.008), 0.75) for k, d in enumerate((0.0, 0.17, 0.29))]
+                                  + [(0.42, env(filtre(glisse(160, 330, 0.4, (1, 0.7, 0.5)) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 15 * t(0.4)))) + 0.7 * bruit(0.4, 1105), 180, 2400), 0.05, 0.1), 0.5)]
+                                  + [(0.98 + 0.13 * k, gorge(0.11, [[0, 760 + 90 * (k % 2)], [1, 610]], [[0, 700], [1, 520]], [[0, 1900], [1, 1500]], 1110 + k, 0.2), 0.42 - 0.05 * k) for k in range(5)])
+# le bip : deux notes très courtes, et la coque qui répond
+_b = env(ton(1244, 0.085, None, (1, 0.12)), 0.004, 0.05); _b2 = env(ton(1864, 0.05, None, (1, 0.1)), 0.003, 0.035)
+S['mini_passager_bip'] = pose(0.85, [(0.0, _b, 0.9), (0.055, _b2, 0.35)] + [(0.13 * k, filtre(_b, 500, 1700), 0.3 * 0.5 ** k) for k in range(1, 5)] + [(0.0, env(glisse(82, 60, 0.12) * decay(0.12, 0.05)), 0.4)])
+# l'écran s'allume : un ronflement, un sifflement, un clic
+S['mini_passager_ecran'] = pose(0.9, [(0.0, env(filtre(bruit(0.04, 1120), 900, 7000) * decay(0.04, 0.008)), 0.8), (0.02, env(ton(100, 0.8, 0.4, (1, 0.7, 0.5, 0.35, 0.2)), 0.02, 0.3), 0.3), (0.04, env(glisse(3100, 5200, 0.5) * decay(0.5, 0.2), 0.05, 0.2), 0.1), (0.1, _b, 0.35)])
+# un pas dans le couloir : la semelle, la grille
+S['mini_passager_pas'] = pose(0.3, [(0.0, env(glisse(170, 82, 0.09) * decay(0.09, 0.025)), 0.9), (0.0, _tole(1, 0.7), 0.35)])
+# Salem : il s'en va, il crache, il se laisse prendre, il file entre les pattes, il ronronne
+S['mini_passager_miaou'] = pose(0.75, [(0.0, env(gorge(0.62, [[0, 520], [0.25, 760], [0.6, 700], [1, 470]], [[0, 380], [0.3, 980], [0.7, 820], [1, 430]], [[0, 2500], [0.3, 1700], [0.7, 1250], [1, 900]], 1130), 0.03, 0.16), 0.9)])
+S['mini_passager_crache'] = pose(1.0, [(0.0, env(filtre(bruit(0.75, 1135), 2300, 9500) * np.interp(np.linspace(0, 1, int(0.75 * SR)), [0, 0.12, 0.5, 1], [0.1, 1, 0.7, 0]), 0.01, 0.2), 0.8), (0.02, env(gorge(0.5, [[0, 330], [0.3, 410], [1, 230]], [[0, 700], [1, 900]], [[0, 2200], [1, 1800]], 1136, 0.7, 0.05), 0.03, 0.2), 0.4)])
+S['mini_passager_attrape'] = pose(0.95, [(0.0, env(filtre(bruit(0.12, 1140), 300, 3600) * decay(0.12, 0.03)), 0.7), (0.05, env(gorge(0.34, [[0, 430], [0.35, 880], [1, 640]], [[0, 500], [0.4, 900], [1, 600]], [[0, 1700], [1, 2100]], 1141, 0.15, 0.03), 0.02, 0.1), 0.85), (0.45, cloche(1175, 0.45, 0.14), 0.22), (0.53, cloche(1568, 0.42, 0.14), 0.22)])
+S['mini_passager_glisse'] = pose(0.95, [(0.0, env(gorge(0.4, [[0, 620], [0.3, 1050], [1, 700]], [[0, 700], [1, 900]], [[0, 2300], [1, 1500]], 1145, 0.2), 0.01, 0.1), 0.7), (0.16, env(glisse(420, 1750, 0.32, (1, 0.25)), 0.02, 0.06), 0.4)] + [(0.45 + 0.06 * k, env(filtre(bruit(0.05, 1146 + k), 700, 5000) * decay(0.05, 0.01)), 0.5 - 0.06 * k) for k in range(6)])
+_r = t(2.2); _souf = 0.55 + 0.45 * np.sin(2 * np.pi * 0.9 * _r - 1.2); S['mini_passager_ronron'] = env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(25 + 3 * _souf) / SR)) * bruit(2.2, 1150), 60, 900) * _souf + 0.5 * filtre(np.sign(np.sin(2 * np.pi * np.cumsum(25 + 3 * _souf) / SR)), 40, 420) * _souf, 0.15, 0.5) * 0.6
+# la chose saute au visage : un claquement mouillé, puis quelqu'un parle dedans
+S['mini_passager_colle'] = pose(1.6, [(0.0, env(glisse(260, 900, 0.1, (1, 0.5)), 0.01, 0.02), 0.35), (0.1, env(filtre(bruit(0.16, 1160), 200, 4200) * decay(0.16, 0.03)), 1.0), (0.1, env(glisse(190, 66, 0.25) * decay(0.25, 0.07)), 0.9)]
+                                   + [(0.42 + 0.27 * k, env(filtre(gorge(0.22, [[0, 210 + 40 * k], [0.5, 270 + 40 * k], [1, 200]], [[0, 330], [1, 300]], [[0, 900], [1, 800]], 1161 + k, 0.1), 80, 700), 0.03, 0.06), 0.7) for k in range(4)])
+# on la décolle : elle s'étire, et POP ; elle est vexée
+S['mini_passager_decolle'] = pose(1.15, [(0.0, env(filtre(glisse(150, 520, 0.34, (1, 0.8, 0.6, 0.4)) * (0.45 + 0.55 * np.abs(np.sin(2 * np.pi * 24 * t(0.34)))), 200, 2800) * np.linspace(0.3, 1, int(0.34 * SR)), 0.03, 0.02), 0.5), (0.34, env(glisse(760, 190, 0.09) * decay(0.09, 0.03)), 1.0), (0.34, env(filtre(bruit(0.07, 1170), 500, 6000) * decay(0.07, 0.012)), 0.7)]
+                                     + [(0.5, env(gorge(0.42, [[0, 1150], [0.2, 1500], [1, 820]], [[0, 1200], [1, 900]], [[0, 2600], [1, 2000]], 1171, 0.15, 0.04), 0.01, 0.15), 0.4)])
+# des pattes dans un conduit : beaucoup de pattes
+S['mini_passager_conduit'] = pose(1.3, [(0.0, _tole(3, 1.2), 0.8)] + [(0.16 + 0.062 * k + 0.012 * (k % 3), filtre(_tole(4 + k), 250, 2600), 0.4 * (1 - k / 17)) for k in range(16)])
+# le sas : l'air s'échappe, la porte se cale
+S['mini_passager_sas'] = pose(1.0, [(0.0, env(filtre(bruit(0.55, 1180), 1400, 8500) * np.linspace(1, 0.2, int(0.55 * SR)), 0.01, 0.15), 0.42), (0.42, _tole(9, 1.3), 0.8), (0.42, env(glisse(120, 58, 0.25) * decay(0.25, 0.07)), 0.9)])
+# le départ approche : deux cornes, l'une un peu trop haute
+_c = lambda f, d: env(filtre(np.tanh(1.6 * sum(np.sin(2 * np.pi * f * k * (1 + e) * t(d)) / k for e in (-0.004, 0.005) for k in range(1, 8))), 160, 2400), 0.03, 0.09)
+S['mini_passager_alarme'] = pose(1.15, [(0.0, _c(277, 0.46), 0.5), (0.5, _c(196, 0.5), 0.5)])
+# la navette s'en va : un allumage, un long souffle grave, et le vide
+S['mini_passager_depart'] = pose(3.6, [(0.0, env(filtre(bruit(0.05, 1190), 700, 6000) * decay(0.05, 0.01)), 0.8), (0.14, env(filtre(bruit(0.4, 1191), 90, 3500) * decay(0.4, 0.09)), 1.0), (0.14, env(filtre(bruit(3.1, 1192), 45, 900) * np.interp(np.linspace(0, 1, int(3.1 * SR)), [0, 0.12, 0.5, 1], [0.5, 1, 0.6, 0]), 0.05, 0.8), 0.95), (0.14, env(glisse(74, 128, 2.6, (1, 0.6, 0.4, 0.2)) * decay(2.6, 1.1), 0.1, 0.8), 0.4), (0.3, env(filtre(bruit(2.4, 1193), 2500, 9500) * decay(2.4, 0.7), 0.1, 0.8), 0.2)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient
