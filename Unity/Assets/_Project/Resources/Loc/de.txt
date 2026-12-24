@@ -6792,7 +6792,7 @@ Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Der Vo
 Personne n'a vu la différence.	Niemand hat den Unterschied bemerkt.
 LE CAFÉ	DER KAFFEE
 LA TARTE	DER KUCHEN
-LA BÛCHE	DAS HOLZ
+LA BÛCHE	DER BAUMSTAMM
 LE DISQUE	DIE PLATTE
 LA CHOUETTE	DER UHU
 LA BAGUE	DER RING
@@ -6812,6 +6812,13 @@ Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Draußen sind fü
 Vous passez dessous, en rampant.	Ihr kriecht unten durch.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Eure Doppelgänger stehen auf. Sie sehen euch sehr ähnlich.
 Derrière, il y avait un autre rideau.	Dahinter war noch ein Vorhang.
+LE CAFÉ !	DER KAFFEE!
+LA TARTE !	DER KUCHEN!
+LA BÛCHE !	DER BAUMSTAMM!
+LE DISQUE !	DIE PLATTE!
+LA CHOUETTE !	DER UHU!
+LA BAGUE !	DER RING!
+LE MIROIR !	DER SPIEGEL!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

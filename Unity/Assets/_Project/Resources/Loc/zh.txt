@@ -6524,7 +6524,7 @@ Oui : c'était le chat.	对：是猫。
 Non : c'était le chat.	不对：是猫。
 Pas d'accord : c'était le chat.	意见不一：是猫。
 LA LAMPE	台灯
-LA LAMPE !	灯！
+LA LAMPE !	台灯！
 Oui : c'était la lampe.	对：是灯。
 Non : c'était la lampe.	不对：是灯。
 Pas d'accord : c'était la lampe.	意见不一：是灯。
@@ -6762,6 +6762,13 @@ Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	外面过了二�
 Vous passez dessous, en rampant.	你们从底下爬了过去。
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	你们的分身站了起来。他们长得很像你们。
 Derrière, il y avait un autre rideau.	后面还有一道帘子。
+LE CAFÉ !	咖啡！
+LA TARTE !	樱桃派！
+LA BÛCHE !	木头！
+LE DISQUE !	唱片！
+LA CHOUETTE !	标本！
+LA BAGUE !	戒指！
+LE MIROIR !	镜子！
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

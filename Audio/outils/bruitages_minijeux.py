@@ -138,8 +138,8 @@ S['mini_chambre_ouvre'] = pose(3.6, [(0.05 * k + 0.0009 * k * k, env(ton(1900 + 
 
 # les huit mots, dits à l'envers dans la langue du joueur : la voix est réverbérée d'abord, puis la bande est retournée (l'écho arrive avant le mot)
 CHOSES = {'fr': 'la lampe|le café|la tarte|la bûche|le disque|la chouette|la bague|le miroir', 'en': 'the lamp|the coffee|the pie|the log|the record|the barn owl|the ring|the mirror',
-          'es': 'la lámpara|el café|la tarta|el tronco|el disco|la lechuza|el anillo|el espejo', 'it': 'la lampada|il caffè|la torta|il ceppo|il disco|la civetta|l\'anello|lo specchio',
-          'de': 'die Lampe|der Kaffee|der Kuchen|das Holz|die Platte|der Uhu|der Ring|der Spiegel', 'ru': 'лампа|кофе|пирог|полено|пластинка|филин|кольцо|зеркало', 'zh': '台灯|咖啡|樱桃派|木头|唱片|标本|戒指|镜子'}
+          'es': 'la lámpara|el café|la tarta|el tronco|el disco|la lechuza|el anillo|el espejo', 'it': 'la lampada|il caffè|la torta|il tronco|il disco|la civetta|l\'anello|lo specchio',
+          'de': 'die Lampe|der Kaffee|der Kuchen|der Baumstamm|die Platte|der Uhu|der Ring|der Spiegel', 'ru': 'лампа|кофе|пирог|бревно|пластинка|филин|кольцо|зеркало', 'zh': '台灯|咖啡|樱桃派|木头|唱片|标本|戒指|镜子'}
 def envers(mot, langue, graine):
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, 'x.wav'); subprocess.run(['espeak-ng', '-v', {'zh': 'cmn', 'en': 'en-us'}.get(langue, langue) + '+m3', '-p', '30', '-s', '112', '-w', f, mot], check=True)

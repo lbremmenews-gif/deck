@@ -6772,7 +6772,7 @@ Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Зан
 Personne n'a vu la différence.	Никто не заметил разницы.
 LE CAFÉ	КОФЕ
 LA TARTE	ПИРОГ
-LA BÛCHE	ПОЛЕНО
+LA BÛCHE	БРЕВНО
 LE DISQUE	ПЛАСТИНКА
 LA CHOUETTE	ФИЛИН
 LA BAGUE	КОЛЬЦО
@@ -6792,6 +6792,13 @@ Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Снаружи п
 Vous passez dessous, en rampant.	Вы проползаете под ним.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Ваши двойники встают. Они очень на вас похожи.
 Derrière, il y avait un autre rideau.	За ним был ещё один занавес.
+LE CAFÉ !	КОФЕ!
+LA TARTE !	ПИРОГ!
+LA BÛCHE !	БРЕВНО!
+LE DISQUE !	ПЛАСТИНКА!
+LA CHOUETTE !	ФИЛИН!
+LA BAGUE !	КОЛЬЦО!
+LE MIROIR !	ЗЕРКАЛО!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

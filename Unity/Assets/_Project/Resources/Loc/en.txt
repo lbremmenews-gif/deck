@@ -7971,6 +7971,13 @@ Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Outside, twenty-f
 Vous passez dessous, en rampant.	You go under it, crawling.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Your doubles stand up. They look a lot like you.
 Derrière, il y avait un autre rideau.	Behind it, there was another curtain.
+LE CAFÉ !	THE COFFEE!
+LA TARTE !	THE PIE!
+LA BÛCHE !	THE LOG!
+LE DISQUE !	THE RECORD!
+LA CHOUETTE !	THE BARN OWL!
+LA BAGUE !	THE RING!
+LE MIROIR !	THE MIRROR!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

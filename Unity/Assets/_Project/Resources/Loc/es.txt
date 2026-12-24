@@ -6771,6 +6771,13 @@ Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Fuera han pasado 
 Vous passez dessous, en rampant.	Pasáis por debajo, a rastras.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Vuestros dobles se levantan. Se os parecen mucho.
 Derrière, il y avait un autre rideau.	Detrás había otro telón.
+LE CAFÉ !	¡EL CAFÉ!
+LA TARTE !	¡LA TARTA!
+LA BÛCHE !	¡EL TRONCO!
+LE DISQUE !	¡EL DISCO!
+LA CHOUETTE !	¡LA LECHUZA!
+LA BAGUE !	¡EL ANILLO!
+LE MIROIR !	¡EL ESPEJO!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

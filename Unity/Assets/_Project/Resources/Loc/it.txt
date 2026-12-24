@@ -6748,7 +6748,7 @@ Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Il sip
 Personne n'a vu la différence.	Nessuno ha notato la differenza.
 LE CAFÉ	IL CAFFÈ
 LA TARTE	LA TORTA
-LA BÛCHE	IL CEPPO
+LA BÛCHE	IL TRONCO
 LE DISQUE	IL DISCO
 LA CHOUETTE	LA CIVETTA
 LA BAGUE	L'ANELLO
@@ -6768,6 +6768,13 @@ Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Fuori sono passat
 Vous passez dessous, en rampant.	Ci passate sotto, strisciando.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	I vostri sosia si alzano. Vi somigliano molto.
 Derrière, il y avait un autre rideau.	Dietro c'era un altro sipario.
+LE CAFÉ !	IL CAFFÈ!
+LA TARTE !	LA TORTA!
+LA BÛCHE !	IL TRONCO!
+LE DISQUE !	IL DISCO!
+LA CHOUETTE !	LA CIVETTA!
+LA BAGUE !	L'ANELLO!
+LE MIROIR !	LO SPECCHIO!
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.
