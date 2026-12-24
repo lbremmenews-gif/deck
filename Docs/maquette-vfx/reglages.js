@@ -22,7 +22,7 @@ const b64 = f => 'data:image/' + (f.endsWith('.jpg') ? 'jpeg' : 'png') + ';base6
   await p.evaluate(async n => { await Promise.all(n.map(x => document.fonts.load('30px "' + x + '"', 'A中'))); }, Object.keys(F));
   await p.addScriptTag({ path: path.join(HERE, 'cards.js') });
   const files = await p.evaluate(async ({ ext, C, rows, pages, page, preview, names, said, lang }) => {
-    const T = s => said[s] || s;
+    const low = Object.fromEntries(Object.entries(said).map(q => [q[0].toUpperCase(), q[1]])), T = s => said[s] || (low[s] ? low[s].toUpperCase() : s); // comme Loc : « RETOUR » trouve « Retour »
     const K = window.inkKit, { INK, CREAM, RED, GREEN, BLUE, YELLOW } = K, im = {}, res = {};
     for (const k in ext) { const i = new Image(); i.src = ext[k]; await i.decode(); im[k] = i; }
     const mk = (name, w, h, s, fn) => { const c = document.createElement('canvas'); c.width = w * s; c.height = h * s; const x = c.getContext('2d'); x.scale(s, s); fn(x); res[name] = c; };
