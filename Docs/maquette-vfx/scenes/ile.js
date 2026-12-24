@@ -32,10 +32,10 @@ window.SCENES.ile = S => {
     P.forme(x, r, [[200, 350], [270, 290], [300, 290], [260, 352]], '#ece6dc', '#a8a0b8', 4);
     for (let k = 0; k < 6; k++) K.blob(x, r, 150 + k * 40, 358, 9, 7, '#ffd98a', 2);
     // la lumière : le soir violet, le soleil dans le dos de l'île, les deux lanternes du ponton
-    P.lumiere(x, { ombre: '#2a1650', force: 0.44, feux: [{ x: 520, y: 470, r: 640, k: 1 }, { x: 100, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 760, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 430, y: 880, r: 520, sy: 0.5, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
+    P.lumiere(x, { ombre: '#2a1650', force: 0.24, feux: [{ x: 520, y: 470, r: 640, k: 1 }, { x: 100, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 760, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 430, y: 880, r: 520, sy: 0.5, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'feuille');
-    P.vignette(x, 0.5, 760, 560, 700, 1350, '20,8,40');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '20,8,40');
   });
   S.halo(100, 640, 110, { min: 0.6, T: 2.2 }); S.halo(760, 640, 110, { min: 0.6, T: 2.7, phase: 1 });
   { const reflet = k => S.piece('reflet_' + k, 300, 500, 440, 200, (x, r) => { const rr = K.rnd(30 + k); x.fillStyle = 'rgba(255,226,150,0.6)'; for (let i = 0; i < 16; i++) { const t = rr(), w = 20 + t * 110; x.fillRect(520 - w / 2 + (rr() - 0.5) * 50, 510 + t * 180, w, 2 + t * 3); } }, { brut: 1 }); S.calque({ frames: [reflet(0), reflet(1), reflet(2)], durees: [0.5, 0.5, 0.5], alphaMin: 0.5, alphaT: 2 }); }

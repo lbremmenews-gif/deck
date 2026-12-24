@@ -27,10 +27,10 @@ window.SCENES.triangle = S => {
     x.save(); x.globalAlpha = 0.3; K.shape(x, r, [[64, 446], [196, 446], [214, 476], [50, 476]], '#7a2a22', 0); x.restore();
     P.forme(x, r, [[40, 400], [220, 400], [196, 440], [64, 440]], '#d8503c', '#8a2a22', 5); K.line(x, r, [[120, 400], [124, 330]], 4, C.WOOD, 0.2); K.shape(x, r, [[126, 334], [170, 348], [126, 362]], '#f3ecd8', 2.5);
     // la lumière : laiteuse, verte dans le triangle
-    P.lumiere(x, { ombre: '#0c2a3a', force: 0.42, feux: [{ x: 440, y: 640, r: 520, k: 1, c: '150,255,220', a: 0.2 }, { x: 440, y: 380, r: 520, k: 0.7 }, { x: 440, y: 940, r: 520, sy: 0.4, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
+    P.lumiere(x, { ombre: '#15394c', force: 0.24, feux: [{ x: 440, y: 640, r: 520, k: 1, c: '150,255,220', a: 0.2 }, { x: 440, y: 380, r: 520, k: 0.7 }, { x: 440, y: 940, r: 520, sy: 0.4, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'pierre', { fill: '#eef2f0' });
-    P.vignette(x, 0.5, 760, 560, 700, 1350, '4,20,30');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '4,20,30');
   });
   S.halo(440, 640, 260, { c: 'vert', min: 0.3, T: 4.4, sy: 0.6 });
   { const brume = k => S.piece('brume_' + k, 0, 360, 880, 160, (x, r) => { const rr = K.rnd(20 + k); x.filter = 'blur(14px)'; for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(240,250,240,0.5)'; x.beginPath(); x.ellipse(80 + rr() * 720, 420 + rr() * 50, 120 + rr() * 80, 18 + rr() * 10, 0, 0, Math.PI * 2); x.fill(); } }, { brut: 1 }); S.calque({ frames: [brume(0)], bx: 70, bobT: 31, alphaMin: 0.5, alphaT: 9 }); S.calque({ frames: [brume(1)], bx: -90, bobT: 43, alphaMin: 0.4, alphaT: 12, phase: 5 }); }

@@ -20,14 +20,14 @@ window.SCENES.couronnement = S => {
     P.forme(x, r, [[140, 800], [380, 800], [360, 740], [160, 740]], '#c2412b', '#7c2420', 5);
     [[140, 800], [380, 800], [160, 740], [360, 740]].forEach(q => { K.blob(x, r, q[0], q[1], 9, 9, '#f0c552', 2.5); K.line(x, r, [[q[0], q[1] + 8], [q[0], q[1] + 22]], 3, '#f0c552', 0.5); });
     // la lumière : un grand rai de soleil tombe sur le coussin, le reste de la salle est doux
-    P.lumiere(x, { ombre: '#3a2030', force: 0.42, flou: 30,
+    P.lumiere(x, { ombre: '#4c2a3f', force: 0.24, flou: 30,
       feux: [{ x: 260, y: 660, r: 360, k: 0.9, c: '255,230,150', a: 0.24 }, { x: 1690, y: 380, r: 600, k: 0.8 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }],
       formes: [c => P.poly(c, RAY, '#fff')] });
     P.rayon(x, RAY, '255,240,180', 0.2, 30);
     S.fiche(x);
     S.enseigne(x, r, 'parchemin');
     S.cartel(x, r);
-    P.vignette(x, 0.45, 960, 560, 720, 1350, '40,20,20');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '40,20,20');
   });
   const rai = S.piece('rai', -40, 200, 640, 880, (x, r) => { x.filter = 'blur(30px)'; P.poly(x, RAY, 'rgba(255,240,180,0.18)'); x.filter = 'none'; }, { brut: 1 });
   S.calque({ frames: [rai], alphaMin: 0.3, alphaT: 6 });

@@ -35,12 +35,12 @@ window.SCENES.photomaton = S => {
     P.forme(x, r, [[150, 530], [234, 530], [234, 586], [150, 586]], '#c6cbcf', '#8e969c', 4); K.shape(x, r, [[186, 542], [198, 542], [198, 574], [186, 574]], C.INK, 0);
     P.forme(x, r, [[140, 790], [244, 790], [244, 820], [140, 820]], '#3a4650', '#22282e', 4); for (let i = 0; i < 6; i++) K.line(x, r, [[150 + i * 16, 798], [150 + i * 16, 812]], 2, '#8e969c', 0.2);
     // la lumière : le couloir sombre, la cabine allumée, le néon du plafond
-    P.lumiere(x, { ombre: '#141824', force: 0.48, haut: 0.25,
+    P.lumiere(x, { ombre: '#2a334c', force: 0.24, haut: 0.25,
       feux: [{ x: 396, y: 600, r: 420, k: 0.9, c: '255,220,160', a: 0.25 }, { x: 640, y: -60, r: 700, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }],
       formes: [c => P.poly(c, [[OX0, OY0], [OX1, OY0], [OX1 + 260, 1080], [OX0 - 120, 1080]], 'rgba(255,255,255,0.45)')] });
     S.fiche(x);
     S.support(x, r, 'panneau', { fill: '#efe6cf' });
-    P.vignette(x, 0.45, 760, 560, 700, 1350, '12,14,24');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '12,14,24');
   });
   // le rideau, à moitié tiré sur la droite de l'ouverture (devant le flash)
   const rideau = S.piece('rideau', OX0 + 90, OY0 - 10, OX1 - OX0 - 70, OY1 - OY0 - 40, (x, r) => P.rideau(x, r, OX1, OX0 + 110, OY0, OY1 - 60, { c0: '#a33a2c', c1: '#5a1d22', plis: 4, drape: 0.25, embrasse: 0 }));

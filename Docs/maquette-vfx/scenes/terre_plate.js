@@ -28,11 +28,11 @@ window.SCENES.terre_plate = S => {
     P.ombre(x, 660, 868, 90, 12, 0.45);
     K.line(x, r, [[650, 650], [650, 860]], 8, C.INK, 0.2); K.blob(x, r, 650, 864, 60, 12, C.GREY, 3);
     // la lumière : le soir qui vient, le soleil de la fenêtre sur le parquet, les ampoules
-    P.lumiere(x, { ombre: '#3a2040', force: 0.4, flou: 20, feux: [{ x: 450, y: 420, r: 620, k: 0.9, c: '255,214,140', a: 0.16 }, { x: 580, y: 490, r: 260, k: 1 }, { x: 420, y: 760, r: 560, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }], formes: [c => P.poly(c, JOUR, '#fff')] });
+    P.lumiere(x, { ombre: '#45264c', force: 0.24, flou: 20, feux: [{ x: 450, y: 420, r: 620, k: 0.9, c: '255,214,140', a: 0.16 }, { x: 580, y: 490, r: 260, k: 1 }, { x: 420, y: 760, r: 560, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }], formes: [c => P.poly(c, JOUR, '#fff')] });
     P.rayon(x, JOUR, '255,226,150', 0.2, 20);
     S.fiche(x);
     S.support(x, r, 'fiche');
-    P.vignette(x, 0.45, 760, 560, 700, 1350, '30,14,30');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '30,14,30');
   });
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => S.halo(96 + i * 100, 296, 34, { c: 'or', min: 0.45, T: 1.6 + (i % 3) * 0.5, phase: i * 0.4 }));
   { const jour = S.piece('jour', 480, 400, 460, 690, (x, r) => { P.rayon(x, JOUR, '255,236,170', 0.22, 18); P.poussiere(x, r, 540, 440, 860, 1040, 40, '255,244,200', { min: 1, max: 3 }); }, { brut: 1 }); S.calque({ frames: [jour], alphaMin: 0.5, alphaT: 5 }); }

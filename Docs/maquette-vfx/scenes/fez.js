@@ -28,11 +28,11 @@ window.SCENES.fez = S => {
     S.text(x, 'ILS PORTENT TOUS', 252, 640, 13, '#f1e2c0', { rot: -Math.PI / 2, spacing: 1 }); S.text(x, 'LE MÊME CHAPEAU.', 269, 640, 13, '#f1e2c0', { rot: -Math.PI / 2, spacing: 1 });
     S.text(x, 'IL M\'ALLAIT BIEN.', 260, 870, 11, '#f3c9b8', { rot: -Math.PI / 2 });
     // la lumière : le soir tombe par le haut, la lune éclaire le portemanteau à contre-jour
-    P.lumiere(x, { ombre: '#2a1040', force: 0.42, haut: 0.2, feux: [{ x: 260, y: 600, r: 620, k: 1, c: '255,220,160', a: 0.14 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }, { x: 1300, y: 700, r: 700, sy: 0.4, k: 0.6 }] });
+    P.lumiere(x, { ombre: '#33154c', force: 0.24, haut: 0.2, feux: [{ x: 260, y: 600, r: 620, k: 1, c: '255,220,160', a: 0.14 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }, { x: 1300, y: 700, r: 700, sy: 0.4, k: 0.6 }] });
     S.fiche(x);
     S.enseigne(x, r, 'bois');
     S.cartel(x, r);
-    P.vignette(x, 0.5, 960, 560, 720, 1350, '24,8,30');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '24,8,30');
   });
   // le sable qui passe au ras du sol
   const sable = k => S.piece('sable_' + k, 0, 760, 1900, 300, (x, r) => { const rr = K.rnd(12 + k); x.strokeStyle = 'rgba(255,236,200,0.5)'; x.lineCap = 'round'; for (let i = 0; i < 26; i++) { const sx = rr() * 1800, sy = 780 + rr() * 260, l = 30 + rr() * 70; x.lineWidth = 1.5 + rr() * 2; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + l, sy - 3); x.stroke(); } }, { brut: 1 });

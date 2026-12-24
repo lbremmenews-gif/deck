@@ -40,10 +40,10 @@ window.SCENES.pigeons = S => {
       if (i === 2) { K.line(x, r, [[b[0], b[1] - 52], [b[0] - 4, b[1] - 90]], 2, C.INK, 0.2); K.blob(x, r, b[0] - 4, b[1] - 92, 4, 4, C.INK, 0); }
     });
     // la lumière : le soir, et la lampe du poteau sur l'écriteau
-    P.lumiere(x, { ombre: '#1c1440', force: 0.5, feux: [{ x: 716, y: 440, r: 460, k: 1, c: '255,214,140', a: 0.35 }, { x: 300, y: 700, r: 560, k: 0.7 }, { x: 400, y: 440, r: 420, k: 0.5 }, { x: 450, y: 880, r: 520, sy: 0.5, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
+    P.lumiere(x, { ombre: '#21174c', force: 0.24, feux: [{ x: 716, y: 440, r: 460, k: 1, c: '255,214,140', a: 0.35 }, { x: 300, y: 700, r: 560, k: 0.7 }, { x: 400, y: 440, r: 420, k: 0.5 }, { x: 450, y: 880, r: 520, sy: 0.5, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'feuille');
-    P.vignette(x, 0.5, 760, 560, 700, 1350, '10,6,30');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '10,6,30');
   });
   S.halo(716, 430, 150, { min: 0.6, T: 0.9 });
   // les yeux rouges : ils clignent, l'un fait « bip » (batterie pleine)

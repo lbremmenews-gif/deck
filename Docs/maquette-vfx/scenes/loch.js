@@ -30,11 +30,11 @@ window.SCENES.loch = S => {
     P.forme(x, r, [[236, 912], [664, 912], [650, 934], [250, 934]], '#5b3f2a', '#2c1c14', 3);
     K.line(x, r, [[330, 934], [344, 996]], 2.2, C.INK, 0.5); K.line(x, r, [[450, 934], [450, 998]], 2.2, C.INK, 0.5); K.line(x, r, [[570, 934], [556, 996]], 2.2, C.INK, 0.5);
     K.line(x, r, [[560, 880], [770, 990]], 8, '#c9a26a', 0.3); P.forme(x, r, [[760, 976], [810, 990], [800, 1030], [750, 1014]], '#c9a26a', '#8a6238', 4);
-    P.lumiere(x, { ombre: '#0c1c24', force: 0.42, flou: 40,
+    P.lumiere(x, { ombre: '#193b4c', force: 0.24, flou: 40,
       feux: [{ x: 440, y: 640, r: 560, sy: 0.5, k: 1 }, { x: 700, y: 300, r: 420, k: 0.9 }, { x: 150, y: 400, r: 220, k: 0.9 }, { x: 450, y: 950, r: 420, sy: 0.4, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'parchemin');
-    P.vignette(x, 0.5, 700, 560, 700, 1350, '6,16,22');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '6,16,22');
   });
   // la brume glisse sur l'eau
   const brume = k => S.piece('brume_' + k, 0, 520 + k * 90, 900, 150, (x, r) => { x.filter = 'blur(22px)'; const rr = K.rnd(30 + k); for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(232,238,220,' + (0.25 + rr() * 0.2) + ')'; x.beginPath(); x.ellipse(80 + rr() * 740, 590 + k * 90 + rr() * 30, 120 + rr() * 120, 18 + rr() * 14, 0, 0, 7); x.fill(); } x.filter = 'none'; }, { brut: 1 });

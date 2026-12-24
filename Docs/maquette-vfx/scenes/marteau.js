@@ -28,14 +28,14 @@ window.SCENES.marteau = S => {
     [[108, 900, 16], [392, 880, 13]].forEach(q => { P.forme(x, r, K.ellipsePts(q[0], q[1], q[2], q[2] * 0.5, 12), '#e8842c', '#a8521c', 3); });
     S.text(x, 'UN SEUL COUP', 250, 860, 18, '#f1e7cf', { rot: -0.05, spacing: 2 });
     // la lumière : le sous-bois dans l'ombre verte, trois rais de soleil qui tombent entre les troncs
-    P.lumiere(x, { ombre: '#06180e', force: 0.5, flou: 30, haut: 0.25,
+    P.lumiere(x, { ombre: '#154c2d', force: 0.24, flou: 30, haut: 0.25,
       feux: [{ x: 250, y: 700, r: 460, k: 0.9, c: '255,240,170', a: 0.16 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }, { x: 1100, y: 420, r: 700, k: 0.6 }],
       formes: RAYS.map(q => c => P.poly(c, q, 'rgba(255,255,255,0.8)')) });
     RAYS.forEach(q => P.rayon(x, q, '255,246,180', 0.14, 30));
     S.fiche(x);
     S.enseigne(x, r, 'bois');
     S.cartel(x, r);
-    P.vignette(x, 0.5, 960, 580, 720, 1350, '4,14,8');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '4,14,8');
   });
   // les rais de soleil respirent, le pollen passe dedans, une feuille tombe
   const rais = S.piece('rais', 0, 0, 1700, 1080, (x, r) => { x.filter = 'blur(30px)'; RAYS.forEach(q => P.poly(x, q, 'rgba(255,246,190,0.12)')); x.filter = 'none'; }, { brut: 1 });

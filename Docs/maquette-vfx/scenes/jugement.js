@@ -103,7 +103,7 @@ window.SCENES.jugement = S => {
     CIERGES.forEach(c => { P.ombre(x, c[0], c[1] + 2, 28, 6, 0.5); P.bougie(x, r, c[0], c[1], 104, 24, '#f6efdc'); });
     // ---- la lumière : la salle est sombre, sauf les rais des fenêtres, les cierges, la rosace
     const rais = FEN.map(cx => [[cx - 34, 230], [cx + 44, 230], [cx - 190, 1080], [cx - 340, 1080]]);
-    P.lumiere(x, { ombre: '#24122e', force: 0.64, haut: 0.45, bas: 0.2, flou: 30,
+    P.lumiere(x, { ombre: '#3b1d4c', force: 0.24, haut: 0.45, bas: 0.2, flou: 30,
       feux: [{ x: CIERGES[0][0], y: 480, r: 230, k: 0.8, c: '255,190,110', a: 0.3 }, { x: CIERGES[1][0], y: 480, r: 230, k: 0.8, c: '255,190,110', a: 0.3 },
         { x: ROSE[0], y: ROSE[1], r: 300, k: 0.7, c: '255,150,120', a: 0.2 }, { x: HOOD[0], y: 600, r: 280, k: 0.55 }, { x: 1040, y: 560, r: 640, sy: 0.6, k: 0.45 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }, { x: 1160, y: 960, r: 420, sy: 0.2, k: 0.8 }],
       formes: rais.map(p => c => P.poly(c, p, 'rgba(255,255,255,0.85)')) });

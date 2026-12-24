@@ -35,10 +35,10 @@ window.SCENES.mur_glace = S => {
     S.text(x, 'BORD DU MONDE', 700, 498, 20, C.RED, { spacing: 2 }); S.text(x, 'NE PAS NOURRIR', 700, 524, 13, C.INK, { spacing: 1 }); S.text(x, 'LES MANCHOTS', 700, 542, 13, C.INK, { spacing: 1 });
     K.line(x, r, [[700, 470], [700, 440], [740, 432]], 4, C.INK, 0.3); P.forme(x, r, [[728, 434], [752, 434], [756, 466], [724, 466]], '#ffe7a0', '#f0a840', 3);
     // la lumière : le soir polaire, bleu, et la lanterne
-    P.lumiere(x, { ombre: '#0a2452', force: 0.52, feux: [{ x: 740, y: 470, r: 420, k: 1, c: '255,200,120', a: 0.4 }, { x: 330, y: 640, r: 460, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }, { x: 450, y: 940, r: 520, sy: 0.4, k: 0.8 }] });
+    P.lumiere(x, { ombre: '#162c52', force: 0.24, feux: [{ x: 740, y: 470, r: 420, k: 1, c: '255,200,120', a: 0.4 }, { x: 330, y: 640, r: 460, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }, { x: 450, y: 940, r: 520, sy: 0.4, k: 0.8 }] });
     S.fiche(x);
     S.support(x, r, 'pierre', { fill: '#eef2f0' });
-    P.vignette(x, 0.5, 760, 560, 700, 1350, '4,16,44');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '4,16,44');
   });
   // l'échelle, posée contre le mur : escalader
   const ladder = S.piece('echelle', 90, 290, 260, 530, (x, r) => {

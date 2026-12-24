@@ -43,11 +43,11 @@ window.SCENES.finlande = S => {
     // des dépliants en éventail
     [[-0.3, '#d8402c'], [-0.1, '#3566b8'], [0.12, '#f2c63a']].forEach((q, i) => { x.save(); x.translate(460, 716); x.rotate(q[0]); P.forme(x, r, [[-22, -70], [22, -70], [22, 0], [-22, 0]], q[1], P.mix(q[1], '#1c1024', 0.3), 3); x.restore(); });
     // la lumière : une lampe d'agence, chaude
-    P.lumiere(x, { ombre: '#2a1408', force: 0.42, flou: 40,
+    P.lumiere(x, { ombre: '#4c2815', force: 0.24, flou: 40,
       feux: [{ x: 430, y: 480, r: 620, k: 1, c: '255,220,160', a: 0.12 }, { x: 690, y: 170, r: 300, k: 0.9 }, { x: 440, y: 860, r: 600, sy: 0.4, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
     S.support(x, r, 'panneau');
-    P.vignette(x, 0.45, 700, 560, 720, 1350, '24,10,4');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '24,10,4');
   });
   // la maquette du ferry, sur son socle : sa cheminée fume
   const ferry = S.piece('ferry', 70, 540, 340, 180, (x, r) => {

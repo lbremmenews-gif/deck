@@ -12,17 +12,17 @@ window.SCENES.atlantide = S => {
   const MARCHES = []; for (let k = 0; k < 12; k++) MARCHES.push([TX0 + 20 + k * 40, PY1 + k * 38]);
   S.decor((x, r) => {
     // au-dessus des pages : la pénombre du Livre, un peu de poussière
-    P.ciel(x, 0, PY0, [[0, '#2a1e1a'], [1, '#4a3628']]);
+    P.ciel(x, 0, PY0, [[0, '#c86a48'], [1, '#e8a860']]);
     P.poussiere(x, r, 0, 0, 1920, PY0, 80, '255,230,180', { min: 0.8, max: 2.4 });
     // l'eau : turquoise sous la surface, bleu nuit au fond ; la ville au loin, pâle dans l'eau
-    P.ciel(x, PY1, 1080, [[0, '#0e1e2c'], [0.08, '#2f8a96'], [0.45, '#1e5a78'], [1, '#0c2440']]);
+    P.ciel(x, PY1, 1080, [[0, '#2c6c80'], [0.08, '#4fc0bc'], [0.45, '#3490a8'], [1, '#22608c']]);
     x.save(); x.globalAlpha = 0.35;
     [[560, 760, 70, 160], [700, 720, 60, 200], [820, 780, 80, 140], [1000, 700, 90, 220], [1180, 760, 70, 160], [1400, 720, 100, 200], [1620, 770, 70, 150]].forEach(q => {
-      P.forme(x, r, [[q[0] - q[2] / 2, FOND], [q[0] - q[2] / 2, q[1]], [q[0], q[1] - 40], [q[0] + q[2] / 2, q[1]], [q[0] + q[2] / 2, FOND]], '#3f7a90', '#2a5a74', 3); });
+      P.forme(x, r, [[q[0] - q[2] / 2, FOND], [q[0] - q[2] / 2, q[1]], [q[0], q[1] - 40], [q[0] + q[2] / 2, q[1]], [q[0] + q[2] / 2, FOND]], '#8fd0d0', '#4f94ac', 4); });
     x.restore();
     // le fond de sable, des algues
-    P.forme(x, r, [[-10, FOND], [400, FOND - 12], [900, FOND + 6], [1930, FOND - 8], [1930, 1090], [-10, 1090]], '#c9b48a', '#7a6a4a', 5);
-    for (let i = 0; i < 16; i++) { const ax = 20 + r() * 860, ah = 50 + r() * 90; K.line(x, r, [[ax, FOND + 8], [ax + 12, FOND - ah * 0.4], [ax - 6, FOND - ah * 0.7], [ax + 8, FOND - ah]], 4, '#3a7a5a', 3); }
+    P.forme(x, r, [[-10, FOND], [400, FOND - 12], [900, FOND + 6], [1930, FOND - 8], [1930, 1090], [-10, 1090]], '#f0d898', '#c89c64', 6);
+    for (let i = 0; i < 16; i++) { const ax = 20 + r() * 860, ah = 50 + r() * 90; K.line(x, r, [[ax, FOND + 8], [ax + 12, FOND - ah * 0.4], [ax - 6, FOND - ah * 0.7], [ax + 8, FOND - ah]], 6, '#2f9a68', 3); }
     // la statue sans visage, à gauche, une main levée
     P.ombre(x, 96, FOND + 10, 70, 10, 0.4);
     P.forme(x, r, [[60, FOND], [70, 760], [96, 730], [124, 760], [134, FOND]], '#d8d2bc', '#8a8c88', 5);
@@ -39,6 +39,9 @@ window.SCENES.atlantide = S => {
     P.forme(x, r, [[690, 880], [790, 880], [800, 836], [680, 836]], '#9a6a44', '#5b3f2a', 5);
     [[710, 876], [736, 870], [764, 874], [724, 866], [752, 864]].forEach(q => K.blob(x, r, q[0], q[1], 10, 6, C.YELLOW, 2));
     K.line(x, r, [[690, 904], [790, 904]], 3, C.BRASS, 0.3);
+    // à droite, un poulpe installé dans une amphore, et deux poissons qui passent
+    P.ombre(x, 1740, FOND + 20, 130, 12, 0.35); P.forme(x, r, [[1690, FOND + 16], [1654, 860], [1662, 780], [1706, 742], [1776, 742], [1820, 780], [1828, 860], [1792, FOND + 16]], '#d8703f', '#9a4034', 7); K.line(x, r, [[1662, 806], [1820, 806]], 8, '#f8d058', 0.6); K.line(x, r, [[1660, 838], [1822, 838]], 5, '#f8d058', 0.6); P.forme(x, r, K.ellipsePts(1742, 676, 58, 76, 28), '#a86ac0', '#6c3c94', 6); P.forme(x, r, K.ellipsePts(1742, 744, 72, 14, 26), '#5a2440', '#5a2440', 5); [1720, 1764].forEach(q => { K.blob(x, r, q, 676, 14, 16, '#fbf6e2', 4); K.line(x, r, [[q - 7, 676], [q + 7, 676]], 6, C.INK, 0); }); [[1700, 742, 1640, 760, 1622, 720], [1782, 742, 1848, 764, 1866, 716], [1716, 744, 1690, 800, 1650, 808]].forEach(q => { K.line(x, r, [[q[0], q[1]], [q[2], q[3]], [q[4], q[5]]], 24, C.INK, 0.4); K.line(x, r, [[q[0], q[1]], [q[2], q[3]], [q[4], q[5]]], 14, '#a86ac0', 0.4); });
+    [[1660, 552, '#f8d058', 1], [1830, 520, '#e8633f', -1]].forEach(q => { P.forme(x, r, K.ellipsePts(q[0], q[1], 40, 22, 22), q[2], P.mix(q[2], '#5a2440', 0.3), 5); P.forme(x, r, [[q[0] - q[3] * 36, q[1]], [q[0] - q[3] * 66, q[1] - 20], [q[0] - q[3] * 62, q[1] + 20]], q[2], P.mix(q[2], '#5a2440', 0.3), 5); K.blob(x, r, q[0] + q[3] * 20, q[1] - 5, 4, 4, C.INK, 0); });
     // l'ombre de l'escalier sur le sable (l'escalier lui-même est la réponse « plonger », plus bas)
     P.ombre(x, 420, FOND + 6, 240, 14, 0.45, '#0a1a2a');
     // la surface de l'eau, entre les pages et la ville
@@ -53,13 +56,13 @@ window.SCENES.atlantide = S => {
     [0.33, 0.66].forEach(t => K.line(x, r, [[TX0 - 30 * (1 - t) + 0, 300 + (PY0 - 300) * t], [TX0 + 110 + (TX1 - TX0 - 110) * t, 300 + (PY0 - 300) * t]], 2.4, C.WOOD2, 0.5));
     K.ring(x, r, TX0 + 60, 336, 12, 9, 7, 5, C.BRASS, 2.5);
     // la lumière : la pénombre du Livre, la trappe qui verse sa lumière dans l'eau, l'or du coffre
-    P.lumiere(x, { ombre: '#06121e', force: 0.5, haut: 0.2,
+    P.lumiere(x, { ombre: '#143c58', force: 0.16, haut: 0.2,
       feux: [{ x: 225, y: 560, r: 420, k: 0.8, c: '200,250,255', a: 0.2 }, { x: 740, y: 870, r: 200, k: 0.8, c: '255,214,110', a: 0.45 }, { x: 1313, y: 560, r: 760, k: 0.7 }, { x: 680, y: 380, r: 300, k: 0.6 }],
       formes: [c => P.poly(c, [[TX0, PY1], [TX1, PY1], [620, 1080], [20, 1080]], 'rgba(255,255,255,0.5)')] });
     P.rayon(x, [[TX0, PY1], [TX1, PY1], [620, 1080], [20, 1080]], '200,250,255', 0.16, 18, [0, PY1, 0, 1080]);
     S.fiche(x);
     S.support(x, r, 'pierre', { fill: '#e6e2cc' });
-    P.vignette(x, 0.45, 760, 600, 700, 1350, '4,10,24');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '16,50,80');
   });
   // la lumière qui ondule sous la surface
   const ondes = k => S.piece('ondes_' + k, 0, EAU, 884, 200, (x, r) => { const rr = K.rnd(30 + k); x.strokeStyle = 'rgba(220,255,255,0.4)'; x.lineWidth = 2.5; for (let i = 0; i < 22; i++) { const px = rr() * 860, py = EAU + 14 + rr() * 170; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px + 14, py - 6, px + 30, py + 6, px + 50, py); x.stroke(); } }, { brut: 1 });

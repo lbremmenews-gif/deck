@@ -6,15 +6,15 @@ window.SCENES.fouille = S => {
   const CONE = [[250, 240], [270, 240], [560, 1100], [-40, 1100]];
   S.decor((x, r) => {
     // la Douane du Paradis, la nuit : des nuages sous la lune, des projecteurs qui fouillent le ciel au loin, une barrière, et le portique tout seul
-    P.ciel(x, 0, 700, [[0, '#0a1030'], [0.6, '#243a6a'], [1, '#5a6a94']]);
+    P.ciel(x, 0, 700, [[0, '#24347c'], [0.6, '#4f78bc'], [1, '#c0a8cc']]);
     P.etoiles(x, r, 160, 0, 0, 1920, 560);
     P.lune(x, r, 1500, 400, 40, { croissant: 0, fill: '#eef0e0' });
-    [[300, 600, 520, 110], [900, 650, 600, 90], [1600, 620, 560, 120]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3] * 1.3, '#3a4a7a', 3.5, { ventre: '10,16,50' }));
-    [[1250, 700, 380, 80], [600, 700, 420, 70], [1800, 700, 300, 90], [100, 700, 300, 80]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3] * 1.3, '#56689a', 4, { ventre: '16,24,70' }));
+    [[300, 600, 520, 110], [900, 650, 600, 90], [1600, 620, 560, 120]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3] * 1.3, '#7a8cc8', 4.5, { ventre: '60,60,130' }));
+    [[1250, 700, 380, 80], [600, 700, 420, 70], [1800, 700, 300, 90], [100, 700, 300, 80]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3] * 1.3, '#c4cce8', 5, { ventre: '90,90,160' }));
     // le sol : des dalles de pierre claire posées sur les nuages
-    P.dallage(x, r, 700, 1080, 960, { c0: '#aab0c0', c1: '#8088a0', n: 14, rows: 5, vy: 480, large: 3600, air: '10,14,40', airA: 0.45 });
+    P.dallage(x, r, 700, 1080, 960, { c0: '#f0ead8', c1: '#a8b4d0', n: 14, rows: 5, vy: 480, large: 3600, air: '60,70,140', airA: 0.2 });
     // la guérite et la barrière rayée, à droite
-    P.forme(x, r, [[1640, 520], [1790, 520], [1790, 706], [1640, 706]], '#7a8a9a', '#3a4658', 5); P.forme(x, r, [[1626, 500], [1804, 500], [1790, 524], [1640, 524]], '#c2412b', '#7c2420', 4); P.forme(x, r, [[1664, 550], [1766, 550], [1766, 620], [1664, 620]], '#f6e7a0', '#e0ac35', 3);
+    P.forme(x, r, [[1640, 520], [1790, 520], [1790, 706], [1640, 706]], '#e8b040', '#b87a34', 6); P.forme(x, r, [[1626, 500], [1804, 500], [1790, 524], [1640, 524]], '#c2412b', '#7c2420', 4); P.forme(x, r, [[1664, 550], [1766, 550], [1766, 620], [1664, 620]], '#f6e7a0', '#e0ac35', 3);
     K.line(x, r, [[1600, 706], [1600, 640]], 9, C.INK, 0.3); P.dans(x, r, [[1340, 640], [1606, 632], [1606, 652], [1340, 660]], 3.5, () => { for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#f3ecd8' : '#c2412b'; x.fillRect(1330 + i * 32, 620, 32, 50); } });
     S.bande(x, r, 'dalle', { fill: '#e6e2d0' });
     // le portique : deux montants de tôle, un linteau, « DOUANE »
@@ -28,13 +28,13 @@ window.SCENES.fouille = S => {
     x.save(); x.translate(400, 950); x.rotate(0.3); S.box(x, r, -22, -32, 22, 32, C.CREAM, 3); K.blob(x, r, 0, 0, 8, 8, C.RED, 2); x.restore();
     K.blob(x, r, 160, 990, 12, 8, C.RED, 2.5);
     // la lumière : la nuit bleue, le voyant du portique qui éclaire dessous, la guérite allumée
-    P.lumiere(x, { ombre: '#040824', force: 0.6, flou: 30,
+    P.lumiere(x, { ombre: '#1c2868', force: 0.22, flou: 30,
       feux: [{ x: 260, y: 700, r: 460, k: 0.85, c: '150,255,170', a: 0.14 }, { x: 1715, y: 590, r: 260, k: 0.9, c: '255,220,130', a: 0.3 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }, { x: 1500, y: 400, r: 460, k: 0.7 }],
       formes: [c => P.poly(c, CONE, 'rgba(255,255,255,0.7)')] });
     S.fiche(x);
     S.enseigne(x, r, 'pierre');
     S.cartel(x, r);
-    P.vignette(x, 0.55, 960, 560, 700, 1350, '2,4,20');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '24,30,90');
   });
   // deux projecteurs fouillent le ciel, au loin
   const proj = k => S.piece('projecteur_' + k, 560 + k * 480, 330, 240, 380, (x, r) => { const bx = 680 + k * 480; const g = x.createLinearGradient(0, 700, 0, 330); g.addColorStop(0, 'rgba(220,230,255,0.42)'); g.addColorStop(1, 'rgba(220,230,255,0)'); x.fillStyle = g; x.filter = 'blur(4px)'; x.beginPath(); x.moveTo(bx - 6, 700); x.lineTo(bx + 6, 700); x.lineTo(bx + 60, 340); x.lineTo(bx - 60, 340); x.closePath(); x.fill(); }, { brut: 1 });

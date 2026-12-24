@@ -7,30 +7,30 @@ window.SCENES.enlevement = S => {
   const BEAM = [[205, 420], [315, 420], [470, 980], [50, 980]];
   S.decor((x, r) => {
     // la nuit devient verte : un ciel d'encre, la campagne, une ferme au loin, et le rond d'herbe couchée sous la lumière
-    P.ciel(x, 0, 700, [[0, '#06141a'], [0.55, '#0f3a34'], [1, '#2f6a4a']]);
+    P.ciel(x, 0, 700, [[0, '#173a4c'], [0.55, '#2f7468'], [1, '#9cc46a']]);
     P.etoiles(x, r, 220, 0, 0, 1920, 600, '#dff6e0');
     P.lune(x, r, 1740, 170, 46, { fill: '#e6f6dc', nuit: '#0a2226', halo: '170,255,200' });
-    P.collines(x, r, 650, 90, [0.4, 0.8, 0.5, 0.9, 0.3, 0.6, 1, 0.5, 0.7], '#1c4a40', '#2a5a48', 3, 720);
+    P.collines(x, r, 650, 90, [0.4, 0.8, 0.5, 0.9, 0.3, 0.6, 1, 0.5, 0.7], '#4f8a5c', '#336a50', 5, 720);
     P.brume(x, 560, 700, '120,220,170', 0, 0.2);
     // la ferme et son éolienne, toutes petites
-    K.shape(x, r, [[1560, 640], [1560, 600], [1600, 574], [1640, 600], [1640, 640]], '#0a1a18', 3); x.fillStyle = '#f4c542'; x.fillRect(1590, 610, 12, 12);
+    K.shape(x, r, [[1560, 640], [1560, 600], [1600, 574], [1640, 600], [1640, 640]], '#c24a3c', 5); x.fillStyle = '#f4c542'; x.fillRect(1590, 610, 12, 12);
     K.line(x, r, [[1690, 642], [1690, 560]], 3, '#0a1a18', 0.5); [0, 1, 2, 3].forEach(k => K.line(x, r, [[1690, 560], [1690 + Math.cos(k * 1.57 + 0.4) * 22, 560 + Math.sin(k * 1.57 + 0.4) * 22]], 3, '#0a1a18', 0.3));
-    for (let i = 0; i < 9; i++) P.arbre(x, r, 560 + i * 120 + r() * 50, 664 + r() * 10, 40 + r() * 24, { fill: '#0c2420', bois: '#0c2420', lw: 0 });
-    P.forme(x, r, [[-10, 672], [500, 640], [1100, 668], [1930, 644], [1930, 1090], [-10, 1090]], '#2a5a3c', '#0a1e18', 6);
-    P.herbe(x, r, 0, 700, 1920, 1070, 170, '#06140e', 16);
+    for (let i = 0; i < 9; i++) P.arbre(x, r, 560 + i * 120 + r() * 50, 664 + r() * 10, 40 + r() * 24, { fill: '#2f7a54', bois: '#4a3428', lw: 4 });
+    P.forme(x, r, [[-10, 672], [500, 640], [1100, 668], [1930, 644], [1930, 1090], [-10, 1090]], '#7ab04c', '#2f6c48', 7);
+    P.herbe(x, r, 0, 700, 1920, 1070, 170, '#2a5a34', 16);
     S.bande(x, r, 'herbe', { fill: '#e2ecc2' });
     // le rond d'herbe couchée : trois cercles, comme dans les journaux
     [[176, 40, 4], [128, 28, 2.5], [76, 16, 2]].forEach((q, i) => P.forme(x, r, K.ellipsePts(260, 950, q[0], q[1], 30), i % 2 ? '#2a5a3c' : '#5a8a52', i % 2 ? '#1c4030' : '#3a6a40', q[2]));
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; K.line(x, r, [[260 + Math.cos(a) * 130, 950 + Math.sin(a) * 28], [260 + Math.cos(a + 0.25) * 172, 950 + Math.sin(a + 0.25) * 39]], 2, '#0c2418', 0.5); }
     // la lumière : tout est noir et vert, sauf sous la soucoupe
-    P.lumiere(x, { ombre: '#020c0c', force: 0.64, flou: 22,
+    P.lumiere(x, { ombre: '#103a40', force: 0.26, flou: 22,
       feux: [{ x: 260, y: 950, r: 420, sy: 0.4, k: 1, c: '150,255,170', a: 0.4 }, { x: 260, y: 400, r: 300, k: 0.8, c: '170,255,190', a: 0.2 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }, { x: 1740, y: 170, r: 400, k: 0.6 }],
       formes: [c => P.poly(c, BEAM, '#fff')] });
     P.rayon(x, BEAM, '150,255,170', 0.2, 22);
     S.fiche(x);
     S.enseigne(x, r, 'parchemin');
     S.cartel(x, r);
-    P.vignette(x, 0.55, 960, 560, 700, 1350, '0,8,6');
+    P.vignette(x, 0.24, 940, 580, 780, 1380, '10,50,40');
   });
   // la vache qui monte dans le rayon, tranquille, et redescend
   const vache = S.piece('vache', 200, 600, 130, 90, (x, r) => { x.translate(265, 650); x.rotate(-0.25);
