@@ -22,6 +22,16 @@ namespace Deck.UI
         public static readonly Color Muted = Hex(0x6f6559);
         public static readonly Color Danger = Red;
 
+        /// <summary>
+        /// Un voile clair (des rayons) posé sur un aplat. Le jeu mélange en espace linéaire : le même blanc à 0,15 y ressort deux fois plus
+        /// que sur une maquette. Rend l'opacité qui donne à l'écran le mélange « look » voulu sur cette couleur.
+        /// </summary>
+        public static Color Glow(Color under, float look)
+        {
+            float d = under.grayscale, lin = Mathf.GammaToLinearSpace(d);
+            return new Color(1f, 1f, 1f, (Mathf.GammaToLinearSpace(Mathf.Lerp(d, 1f, look)) - lin) / Mathf.Max(0.05f, 1f - lin));
+        }
+
         public static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
 
         /// <summary>Gros contour d'encre autour d'un aplat (le trait de la DA).</summary>

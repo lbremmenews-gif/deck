@@ -84,7 +84,7 @@ namespace Deck.UI
             Image flat = Img(clip, "__aucun", "Aplat"); flat.sprite = null; flat.color = hue; flat.raycastTarget = false; UiKit.Stretch(flat.rectTransform);
             Image rays = Img(clip, "notes_rayons", "Rayons"); rays.raycastTarget = false;
             if (rays.sprite == null) rays.enabled = false;
-            rays.color = new Color(1f, 1f, 1f, 0.13f);
+            rays.color = UiKit.Glow(hue, 0.13f);
             Local(rays.rectTransform, HpArtX - HpW * 0.5f, HpH * 0.02f, 2700f, 2700f); // les rayons partent de la carte du héros
             RectTransform spin = rays.rectTransform;
             _colAnims.Add(now => { if (spin == null) return false; spin.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(Time.unscaledTime * 8f) * 0.3f % 360f); return true; });

@@ -76,12 +76,12 @@ namespace Deck.UI
         /// </summary>
         private void FairChampionStage(F.FairV a)
         {
-            Color ink = UiKit.Ink, soft = new Color(ink.r, ink.g, ink.b, 0.78f);
+            Color ink = UiKit.Ink, soft = UiKit.Hex(0x4a4450);
             if (!_fairChampSeen) { _fairChampSeen = true; Sfx.Play("foire_gros_lot", 0.9f); }
             // l'allée reste ouverte et l'ardoise lisible : les portes n'étaient plus que quatre trous noirs, et l'ardoise était vide
             FairDoors(a, false);
             FairSlateRows(a);
-            FairBox(_phase, 0, 0, StageW, StageH, new Color(0.04f, 0.02f, 0.05f, 0.34f), "Ombre").raycastTarget = true;
+            FairBox(_phase, 0, 0, StageW, StageH, new Color(0.04f, 0.02f, 0.05f, 0.5f), "Ombre").raycastTarget = true;
             F.FairRowV row = a.rows.FirstOrDefault(r => r.player == a.champion);
             RectTransform head = FairTicket("foire_ticket", 960f - FcTitleW * 0.5f, FcTitleY, FcTitleW, FcTitleH, UiKit.Ochre, "Ticket du Champion");
             Gothic(FairLine(head, "Champion du festival", FcTitleW * 0.5f, 54f, 780f, 66f, 54f, ink, false), "Champion du festival");
