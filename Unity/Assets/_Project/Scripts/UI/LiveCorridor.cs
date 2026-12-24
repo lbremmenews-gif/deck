@@ -53,7 +53,7 @@ namespace Deck.UI
         public readonly Color32[] Tint = { new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255) };   // les murs : avant, ici, après
 
         private struct Wall { public bool across; public float at, a, b, u0, s, qa, qb; public int pic, room; }
-        private struct Span { public float from, to; public int wall; }
+        private struct Span { public float from, to; public int wall; }   // wall -1 : rien, le noir du bout
 
         private readonly Wall[] _wall = new Wall[16]; private int _walls;
         private readonly List<Span> _spans = new List<Span>();
@@ -98,7 +98,7 @@ namespace Deck.UI
             {
                 bool end = x >= Margin; if (end) x = Margin; int now = Hit(x); if (now == was && !end) continue;
                 float cut = x; if (now != was) { float lo = x - Step, hi = x; for (int k = 0; k < 9; k++) { float m = (lo + hi) * 0.5f; if (Hit(m) == was) lo = m; else hi = m; } cut = hi; }
-                if (was >= 0 && cut > x0) _spans.Add(new Span { from = x0, to = cut, wall = was }); x0 = cut; was = now; if (end) return;
+                if (cut > x0) _spans.Add(new Span { from = x0, to = cut, wall = was }); x0 = cut; was = now; if (end) return;
             }
         }
 
@@ -190,7 +190,7 @@ namespace Deck.UI
         {
             foreach (Span s in _spans)
             {
-                Wall w = _wall[s.wall]; float k = 1f / Wide[w.pic]; Slab(to[w.pic], w, s.from, s.to, 0f, High, 0f, 1f, k, 0f, Tint[w.room + 1], 1f); if (!Wax || w.room != 0 || w.pic == Lift) continue;
+                if (s.wall < 0) continue; Wall w = _wall[s.wall]; float k = 1f / Wide[w.pic]; Slab(to[w.pic], w, s.from, s.to, 0f, High, 0f, 1f, k, 0f, Tint[w.room + 1], 1f); if (!Wax || w.room != 0 || w.pic == Lift) continue;
                 float from = 0f; if (w.pic == EndWall) { float q = w.qa + w.qb * (s.from + s.to) * 0.5f, t = 1f / q, d = t - 2f / Math.Max(0.2f, Math.Abs(_cos)); from = d < 0.05f ? High : Eye * (t / d - 1f); }   // devant le mur du fond, le carrefour n'est pas ciré
                 if (from < 0.55f * High) Slab(to[w.pic], w, s.from, s.to, -from, -0.55f * High, from / High, 0.55f, k, 0f, new Color32(255, 255, 255, 255), 0.2f);
             }
@@ -202,7 +202,7 @@ namespace Deck.UI
             if (w <= 0f) return;
             foreach (Span s in _spans)
             {
-                Wall m = _wall[s.wall]; if (m.pic != pic || m.room != 0) continue; float a = Math.Max(s.from, Column(m, u, -1e9f)), b = Math.Min(s.to, Column(m, u + w, 1e9f)); if (a >= b) continue;
+                if (s.wall < 0) continue; Wall m = _wall[s.wall]; if (m.pic != pic || m.room != 0) continue; float a = Math.Max(s.from, Column(m, u, -1e9f)), b = Math.Min(s.to, Column(m, u + w, 1e9f)); if (a >= b) continue;
                 Slab(to, m, a, b, up, up + h, uv.y, uv.y + uv.height, uv.width / w, uv.x - u * uv.width / w, new Color32(255, 255, 255, 255), alpha);
             }
         }
@@ -248,8 +248,12 @@ namespace Deck.UI
             bool seen = false; float mid = cx - Margin, half = Math.Abs(w) * 0.5f, q = 1f / Math.Max(0.02f, depth - 0.03f), run = 1e9f, end = 0f;
             foreach (Span s in _spans)
             {
-                float a = Math.Max(s.from, mid - half), b = Math.Min(s.to, mid + half); if (a >= b) continue; Wall m = _wall[s.wall]; float qa = m.qa + m.qb * a, qb = m.qa + m.qb * b; if (qa >= q && qb >= q) continue;   // le mur passe devant
-                if (qa > q) a = (q - m.qa) / m.qb; if (qb > q) b = (q - m.qa) / m.qb; if (a >= b) continue;
+                float a = Math.Max(s.from, mid - half), b = Math.Min(s.to, mid + half); if (a >= b) continue;
+                if (s.wall >= 0)
+                {
+                    Wall m = _wall[s.wall]; float qa = m.qa + m.qb * a, qb = m.qa + m.qb * b; if (qa >= q && qb >= q) continue;   // le mur passe devant
+                    if (qa > q) a = (q - m.qa) / m.qb; if (qb > q) b = (q - m.qa) / m.qb; if (a >= b) continue;
+                }
                 if (run < 1e8f && a > end + 0.01f) { Slice(run, end); run = a; } else if (run > 1e8f) run = a; end = b; seen = true;
             }
             if (seen) Slice(run, end); return seen;
