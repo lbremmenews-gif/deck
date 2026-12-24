@@ -4,7 +4,8 @@ le cri de la statue, la neige de la télévision, le rideau de fer, ce qui gratt
 le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son alarme, le discours du Pape, la foule ; les mots à l'envers de la Chambre Rouge ; la vache et l'appareil photo du champ ;
 l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
 le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête ;
-la brindille, la caméra et la règle d'Au Coin du Bois ; la neige, les émissions et les chaises de la Chaîne Fantôme.
+la brindille, la caméra et la règle d'Au Coin du Bois ; la neige, les émissions et les chaises de la Chaîne Fantôme ;
+les roues, la sonnette, les jumelles et la soupe de Pas Très Brillant.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -449,6 +450,66 @@ _asp = t(1.15); S['mini_chaine_avale'] = pose(2.5, [(0.0, env(sum(filtre(bruit(1
                                   + [(0.18 + 0.94 * (1 - (1 - k / 11) ** 1.4), _bois(300 + 58 * k), 0.4 + 0.02 * k) for k in range(12)]
                                   + [(1.16, env(glisse(420, 95, 0.16, (1, 0.5, 0.2)) * decay(0.16, 0.09), 0.004, 0.04), 1.0), (1.36, env(glisse(300, 80, 0.14, (1, 0.5, 0.2)) * decay(0.14, 0.08), 0.004, 0.04), 0.7),
                                      (1.72, env(gorge(0.6, [[0, 92], [0.4, 116], [1, 70]], [[0, 480], [0.5, 620], [1, 420]], [[0, 1050], [0.5, 1180], [1, 900]], 1910, 0.3, 0.12), 0.02, 0.14), 0.95)])
+
+# ---- Pas Très Brillant : un tricycle, un hôtel, et une vague de soupe à la tomate
+_timbre = lambda f, d=0.5: env(ton(f, d, 0.16, (1, 0.35)) + 0.7 * ton(f * 1.262, d, 0.12, (1, 0.3)) + 0.35 * ton(f * 2.71, d, 0.05, (1,)), 0.001, 0.08)   # le petit chapeau d'une sonnette
+_glou = lambda f, d=0.12: env(glisse(f * 0.8, f * 2.1, d, (1, 0.35)) * np.sin(np.pi * np.linspace(0, 1, int(d * SR)) ** 0.7), 0.004, 0.03)   # une bulle épaisse qui remonte et crève
+_fourchette = lambda k, d=0.4: env(sum(a * ton(f * (1 + 0.031 * (k * 3 % 7)), d, q, (1,)) for f, q, a in ((2140, 0.11, 0.7), (3370, 0.09, 1.0), (5120, 0.05, 0.6), (7350, 0.025, 0.35))) + 0.8 * np.pad(filtre(bruit(0.012, 2400 + k), 2500, 11000), (0, int(d * SR) - int(0.012 * SR))), 0.0005, 0.06)
+# les roues, une demi-seconde à la fois (l'écran les enchaîne, les bords se recouvrent) : sourdes sur la moquette, creuses sur le parquet, une latte après l'autre
+_creux = lambda f, k: env(ton(f, 0.11, 0.022, (1, 0.6, 0.45, 0.2)) + 0.8 * np.pad(filtre(bruit(0.03, 2420 + k), 260, 3000) * decay(0.03, 0.007), (0, int(0.11 * SR) - int(0.03 * SR))), 0.001, 0.03)
+S['mini_tricycle_tapis'] = env(pose(0.62, [(0.0, filtre(bruit(0.62, 2415), 70, 420), 1.0), (0.0, filtre(bruit(0.62, 2416), 420, 1100) * (0.6 + 0.4 * np.sin(2 * np.pi * 6.4 * t(0.62))), 0.35), (0.27, _coin(1510, 0.16), 0.12)]), 0.12, 0.12)
+S['mini_tricycle_parquet'] = pose(0.62, [(0.0, env(filtre(bruit(0.62, 2417), 110, 900) * (0.7 + 0.3 * np.sin(2 * np.pi * 19 * t(0.62))) + 0.5 * filtre(bruit(0.62, 2418), 900, 2600) * (0.55 + 0.45 * np.sin(2 * np.pi * 31 * t(0.62))), 0.12, 0.12), 0.5)] + [(0.02 + 0.125 * i + d, _creux(f * (1 + 0.04 * (i * 3 % 4)), 2 * i + j), g) for i in range(4) for j, (d, f, g) in enumerate(((0.0, 214, 1.0), (0.034, 262, 0.7)))])
+# la pédale : le pignon, et un petit grincement de selle
+S['mini_tricycle_pedale'] = pose(0.26, [(0.0, _cran(100, 0.8, 1.25), 0.8), (0.055, _cran(101, 0.6, 1.5), 0.55), (0.0, _masse(70, 0.12, 170), 0.5), (0.03, env(filtre(np.sign(glisse(330, 410, 0.12, (1,))), 700, 2600) * (0.5 + 0.5 * np.sin(2 * np.pi * 37 * t(0.12))), 0.02, 0.04), 0.14)])
+# la sonnette : le pouce, deux fois
+S['mini_tricycle_sonnette'] = pose(1.15, [(x + 0.043 * k, _timbre(1865 * (1.0 if k % 2 else 1.012), 0.55), 0.42 - 0.03 * k) for x in (0.0, 0.31) for k in range(6)] + [(x + 0.02 * k, _cran(102 + k, 0.4, 2.0), 0.16) for x in (0.0, 0.31) for k in range(8)])
+# les pattes changent de commande : la pancarte se retourne, on se bouscule, chacun attrape la sienne
+S['mini_tricycle_change'] = pose(0.62, [(0.0, env(filtre(bruit(0.2, 2430), 700, 5200) * np.sin(np.pi * np.linspace(0, 1, int(0.2 * SR)) ** 0.8) ** 2, 0.02, 0.05), 0.6), (0.17, env(filtre(bruit(0.08, 2431), 280, 3800) * decay(0.08, 0.016)), 1.0), (0.17, _masse(71, 0.13, 210), 0.6)]
+                                          + [(0.22 + 0.055 * k, env(filtre(bruit(0.05, 2432 + k), 380, 2300) * decay(0.05, 0.012)), 0.45 - 0.07 * k) for k in range(4)] + [(0.2, cloche(988, 0.4, 0.12), 0.2)])
+# le virage : le caoutchouc qui crie, et tout ce qui se décroche un peu sur un vieux tricycle
+_v = t(0.55); S['mini_tricycle_virage'] = pose(0.85, [(0.0, env(filtre(np.tanh(2.4 * np.sin(2 * np.pi * np.cumsum(np.interp(_v, [0, 0.1, 0.45, 0.55], [760, 1130, 980, 820]) * (1 + 0.035 * np.sign(np.sin(2 * np.pi * 43 * _v)))) / SR)) + 0.5 * bruit(0.55, 2440), 620, 4200), 0.05, 0.14), 0.5)]
+                                          + [(0.05 + 0.07 * k + 0.02 * (k * 3 % 2), _cran(110 + k, 0.7, 1.3 + 0.1 * (k * 2 % 3)), 0.32) for k in range(6)] + [(0.52, _masse(72, 0.18, 130), 0.7), (0.5, _timbre(1865, 0.3), 0.12)])
+# on frotte le mur : la plinthe racle, et les boiseries défilent
+S['mini_tricycle_frotte'] = pose(0.42, [(0.0, env(filtre(bruit(0.42, 2445), 320, 3300) * (0.45 + 0.55 * np.sign(np.sin(2 * np.pi * 33 * t(0.42) + 2 * np.sin(2 * np.pi * 5 * t(0.42))))), 0.05, 0.1), 0.6)] + [(0.05 + 0.11 * k, _bois(300 + 40 * (k % 2)), 0.6) for k in range(3)])
+# BADABOUM : le chariot de ménage. La tôle, le seau, et toutes les savonnettes de l'étage
+S['mini_tricycle_boum'] = pose(1.75, [(0.0, _masse(73, 0.35, 125), 1.0), (0.0, _tole(41), 0.8), (0.11, _tole(43, 0.8), 0.6), (0.27, _tole(46, 0.9), 0.45), (0.3, env(ton(412, 0.7, 0.2, (1, 0.0, 0.5, 0.0, 0.3)) * (0.7 + 0.3 * np.sin(2 * np.pi * 8 * t(0.7)))), 0.28)]
+                                        + [(0.16 + 0.095 * k * (1 - 0.02 * k) + 0.03 * (k * 5 % 3), _bois(560 + 74 * (k * 4 % 7)), 0.62 - 0.042 * k) for k in range(13)] + [(0.34, env(filtre(bruit(0.5, 2450), 1700, 8000) * decay(0.5, 0.16), 0.02, 0.1), 0.2)])
+# DZING : la cloche du service d'étage tombe du plateau, et tourne sur son bord comme une pièce, de plus en plus vite
+_v = t(1.62); _bord = 0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(np.interp(_v, [0, 0.25, 1.35], [3.2, 5.5, 21])) / SR)
+S['mini_tricycle_cloche'] = pose(1.8, [(0.0, _fourchette(9, 0.3), 0.5), (0.0, env(sum(a * ton(f, 1.62, q, (1,)) for f, a, q in ((655, 0.8, 0.8), (1390, 0.8, 0.7), (2470, 0.55, 0.45), (3890, 0.3, 0.3))) * (1 - 0.7 * _bord) * np.interp(_v, [0, 1.2, 1.4, 1.62], [1, 0.62, 0.04, 0]), 0.001, 0.05), 0.75), (1.4, _cran(120, 1.2, 1.4), 0.5), (0.1, _fourchette(12), 0.2), (0.2, _fourchette(15), 0.16)])
+# MRAOU : Salem dormait. Le bond, le cri, les griffes sur le parquet, et ce qu'il en pense
+S['mini_tricycle_salem'] = pose(1.35, [(0.0, env(gorge(0.52, [[0, 430], [0.2, 880], [0.6, 760], [1, 390]], [[0, 420], [0.25, 1050], [0.7, 880], [1, 460]], [[0, 1900], [0.3, 1750], [1, 1050]], 2455, 0.16, 0.05), 0.015, 0.08), 1.0), (0.5, env(filtre(bruit(0.42, 2456), 2300, 9000) * np.sin(np.pi * np.linspace(0, 1, int(0.42 * SR)) ** 0.5), 0.02, 0.2), 0.34)]
+                                         + [(0.5 + 0.062 * k, env(filtre(bruit(0.025, 2457 + k), 1300, 7000) * decay(0.025, 0.005)), 0.5 - 0.04 * k) for k in range(9)])
+# AÏE, LE MUR : le mur, le ressort de la selle, le cadre du fondateur qui se balance à son clou
+S['mini_tricycle_mur'] = pose(1.7, [(0.0, _masse(74, 0.45, 110), 1.0), (0.0, env(filtre(bruit(0.16, 2470), 200, 3600) * decay(0.16, 0.035)), 0.9), (0.02, _tole(48, 0.7), 0.5), (0.06, _boing(172, 0.9), 0.5), (0.03, _timbre(1865, 0.4), 0.2)]
+                                       + [(0.5 + 0.2 * k, env(filtre(np.sign(glisse(210 + 40 * (k % 2), 260 + 40 * (k % 2), 0.13, (1,))), 500, 2100), 0.03, 0.05), 0.17 - 0.03 * k) for k in range(5)])
+# les jumelles : l'air dont on se moque dans toutes les cours de récréation, à deux voix qui ne tombent pas tout à fait ensemble
+def _duo(notes, graine):
+    x = np.zeros(int(2.7 * SR))
+    for v, (faux, retard) in enumerate(((1.0, 0.0), (1.026, 0.022))):
+        h = 0.0
+        for k, (f, d) in enumerate(notes):
+            y = env(gorge(d * 0.92, [[0, f * faux * 0.95], [0.16, f * faux * 1.01], [1, f * faux * (0.985 if k < 4 else 0.94)]], [[0, 300], [0.2, 640], [1, 560]], [[0, 1250], [0.25, 1450], [1, 1350]], graine + 10 * v + k, 0.2, 0.012), 0.03, 0.05 if k < 4 else 0.4)
+            i = int((h + retard) * SR); x[i:i + len(y)] += y; h += d
+    return x
+S['mini_tricycle_jumelles'] = pose(2.9, [(0.0, echo(filtre(_duo(((587.3, 0.25), (493.9, 0.25), (659.3, 0.3), (587.3, 0.25), (493.9, 0.95)), 2480), 260, 5200), 0.14, 3, 0.33)[:int(2.9 * SR)], 0.6)])
+# les couverts : quatre fourchettes, un couteau qu'on affûte, et une cuillère qui tape au bord de l'assiette
+S['mini_tricycle_couverts'] = pose(1.5, [(x, _fourchette(k), g) for k, (x, g) in enumerate(((0.0, 0.5), (0.09, 0.4), (0.16, 0.5), (0.31, 0.35)))] + [(0.46, env(filtre(bruit(0.34, 2508), 3200, 10500) * np.linspace(0.25, 1, int(0.34 * SR)) ** 2 + 0.25 * glisse(3100, 4700, 0.34, (1, 0.4)) * np.linspace(0, 1, int(0.34 * SR)), 0.03, 0.03), 0.42), (0.8, _fourchette(20, 0.6), 0.45), (1.0, _verre(1320, 0.3), 0.6), (1.16, _verre(1320, 0.3), 0.5)])
+# la soupe, tout près : elle clapote, elle glougloute, les vermicelles s'entrechoquent
+_v = t(1.75); S['mini_tricycle_soupe'] = env(pose(1.75, [(0.0, filtre(bruit(1.75, 2510), 90, 620) * (0.55 + 0.3 * np.sin(2 * np.pi * 1.15 * _v) + 0.15 * np.sin(2 * np.pi * 3.3 * _v)), 0.75), (0.0, filtre(bruit(1.75, 2511), 620, 2100) * (0.5 + 0.5 * np.sin(2 * np.pi * 1.15 * _v - 0.9)) ** 2, 0.3)]
+                                         + [(0.06 + 0.115 * k + 0.05 * (k * 5 % 3), _glou(118 + 34 * (k * 7 % 6), 0.1 + 0.015 * (k % 4)), 0.95 - 0.1 * (k * 3 % 4)) for k in range(14)] + [(0.1 + 0.19 * k + 0.04 * (k * 3 % 4), _bois(1150 + 130 * (k * 3 % 5)), 0.12) for k in range(8)]), 0.2, 0.3)
+# l'ascenseur : une petite cloche polie, les deux portes, et quelque chose qui pousse derrière
+S['mini_tricycle_ascenseur'] = pose(1.75, [(0.0, cloche(1174.7, 1.2, 0.42), 0.6), (0.3, env(filtre(bruit(0.75, 2515), 160, 1500) * (0.7 + 0.3 * np.sin(2 * np.pi * 14 * t(0.75))) * np.sin(np.pi * np.linspace(0, 1, int(0.75 * SR)) ** 0.7), 0.05, 0.1), 0.55), (0.3, env(glisse(74, 128, 0.75, (1, 0.7, 0.5, 0.3)), 0.1, 0.15), 0.3), (1.02, _tole(50, 0.5), 0.5), (1.02, _masse(75, 0.25, 120), 0.6), (0.7, env(filtre(bruit(1.0, 2516), 60, 480) * np.linspace(0, 1, SR) ** 2, 0.1, 0.03), 0.8)])
+# elle déborde : le souffle, la masse, et l'éclaboussure qui retombe en vermicelles
+_v = t(2.3); S['mini_tricycle_flot'] = pose(2.6, [(0.0, env(sum(filtre(bruit(2.3, 2520 + k), lo, hi) * np.exp(-((_v - c_) / l) ** 2) for k, (lo, hi, c_, l) in enumerate(((60, 260, 0.45, 0.55), (180, 900, 0.5, 0.42), (700, 3200, 0.55, 0.3), (2400, 8500, 0.62, 0.2), (150, 700, 1.35, 0.5)))), 0.05, 0.4), 0.85), (0.12, env(glisse(120, 44, 0.9, (1, 0.6, 0.35)) * decay(0.9, 0.35), 0.05, 0.2), 0.8)]
+                                         + [(0.75 + 0.085 * k + 0.03 * (k * 5 % 3), _glou(130 + 41 * (k * 5 % 7), 0.12), 0.85 - 0.04 * k) for k in range(15)] + [(0.7 + 0.06 * k + 0.03 * (k * 7 % 4), _bois(980 + 190 * (k * 5 % 6)), 0.32 - 0.012 * k) for k in range(20)])
+# la sortie : la barre de secours, les deux battants contre le mur, et le froid qui entre
+S['mini_tricycle_sortie'] = pose(1.5, [(0.0, _cran(125, 1.6, 0.7), 1.0), (0.05, _tole(52, 0.6), 0.6), (0.16, _masse(76, 0.35, 115), 1.0), (0.16, env(filtre(bruit(0.2, 2530), 180, 2600) * decay(0.2, 0.045)), 0.8), (0.23, _masse(77, 0.3, 135), 0.7), (0.2, env(filtre(bruit(1.25, 2531), 420, 3600) * np.sin(np.pi * np.linspace(0, 1, int(1.25 * SR)) ** 0.5) ** 2, 0.08, 0.5), 0.4)])
+# le vent de la montagne, qui siffle dans les cheminées de l'hôtel
+_v = t(3.4); _raf = 0.5 + 0.34 * np.sin(2 * np.pi * 0.42 * _v - 0.9) + 0.16 * np.sin(2 * np.pi * 1.13 * _v)
+S['mini_tricycle_vent'] = env(sum(filtre(bruit(3.4, 2535 + k), lo, hi) * np.clip(_raf, 0.05, 1) ** q * a for k, (lo, hi, a, q) in enumerate(((160, 480, 0.7, 1.0), (480, 1150, 0.9, 2.2), (1150, 2900, 0.7, 3.6)))) + 0.3 * np.sin(2 * np.pi * np.cumsum(560 + 330 * _raf + 9 * np.sin(2 * np.pi * 5 * _v)) / SR) * _raf ** 3, 0.5, 1.2)
+# la soupe gèle : un craquement qui court, de plus en plus haut, et un glaçon qui tinte
+S['mini_tricycle_gele'] = pose(1.9, [(1.15 * (k / 26) ** 0.62, env(filtre(bruit(0.03, 2540 + k), 1500 + 130 * k, 11000) * decay(0.03, 0.0035)) + 0.5 * env(ton(1250 + 118 * k, 0.03, 0.007, (1, 0.5))), 0.8 - 0.014 * k) for k in range(27)] + [(0.0, env(filtre(bruit(1.1, 2570), 3800, 10500) * np.linspace(0, 1, int(1.1 * SR)) ** 2, 0.05, 0.05), 0.12), (1.16, _verre(1568, 0.6), 0.7), (1.17, ton(3136, 0.7, 0.22, (1, 0.3)), 0.3), (1.3, _verre(2093, 0.5), 0.4)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient
