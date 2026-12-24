@@ -643,6 +643,7 @@ namespace Deck.UI
                 });
             }
             Sfx.Play("coup_ange");
+            StrikeSound(f.strike);
             DebugCollectionLast = "ange:" + f.id + ":" + f.strike + ":" + f.death;
         }
 

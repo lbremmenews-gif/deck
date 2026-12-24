@@ -569,6 +569,27 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Chaque_ange_a_son_coup()
+        {
+            // Loïc, 24 décembre : « l'épouvantail met des coups de main, il devrait mettre un truc particulier par rapport au fait que c'est
+            // un épouvantail » : un ange ajouté plus tard sans coup à lui (il retomberait sur la grande main) fait échouer cet essai.
+            var owners = new Dictionary<string, string>();
+            foreach (Foe f in ArcanaContent.Build().Foes.Values)
+            {
+                if (f.Id == ArcanaDuel.BodyFoe || f.Id == ArcanaDuel.ShadeFoe) continue;   // la Révélation en duel : ils frappent avec leurs cartes
+                Assert.True(FlowContent.HasOwnStrike(f.Id), f.Id + " n'a pas de coup à lui");
+                string s = FlowContent.StrikeOf(f.Id);
+                Assert.Contains(s, FlowContent.StrikeNames);
+                Assert.Equal(s, FlowContent.StrikeAllOf(f.Id));   // presque toute attaque d'ange frappe toute la table : c'est là qu'on doit voir son coup
+                if (f.Id == "scribe") { Assert.Equal(FlowContent.StrikeOf("gomme"), s); continue; }   // le Greffier du combat final, le même ange
+                Assert.False(owners.TryGetValue(s, out string other), s + " sert à la fois à " + f.Id + " et à " + other);
+                owners[s] = f.Id;
+            }
+            Assert.Equal("fourche", FlowContent.StrikeOf("epouvantail"));
+            Assert.Equal(FlowContent.StrikeNames.Length, FlowContent.StrikeNames.Distinct().Count());
+        }
+
+        [Fact]
         public void Le_Chien_et_le_Poisson_frappent_avec_leurs_propres_coups()
         {
             // retour de Loïc du 13 décembre : le Chien mordait avec la gueule bleue du Serpent ; le Poisson frappait avec la patte verte du Crapaud

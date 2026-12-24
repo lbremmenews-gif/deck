@@ -433,6 +433,7 @@ namespace Deck.UI
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             KeepFoeIntents(_v);
             _v = view;
+            PreloadStrikes();
             if (seatChanged) { _finaleUntil = -10f; _lastWasCombat = false; }
             // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
             int stampPhase = view != null && view.hasFlow && view.flow != null ? view.flow.phase : (int)Deck.Rules.Flow.FlowPhase.Combat;

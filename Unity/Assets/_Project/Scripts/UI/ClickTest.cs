@@ -209,6 +209,7 @@ namespace Deck.UI
                 if (lots.Contains("ENL")) { _parkPointer = true; yield return LotApercuEnlevement(me); _parkPointer = false; }
                 if (lots.Contains("I")) yield return LotIntentions(me);
                 if (lots.Contains("TR")) yield return LotTrophee(me);
+                if (lots.Contains("AN")) yield return LotCoupsDesAnges(me);
                 if (lots.Contains("BEAU")) yield return LotBeau(me);
                 if (lots.Contains("DEBUT")) yield return LotDebut(me);
                 if (lots.Contains("CU")) yield return LotCurseur(me);
@@ -1970,8 +1971,11 @@ namespace Deck.UI
                     if (four[slot] < 5) continue;
                     yield return FoireStart(seat, slot);
                     Check(Screen.DebugFairId == id, "la porte " + slot + " lance « " + id + " » (écran : " + Screen.DebugFairId + ")");
-                    yield return new WaitForSecondsRealtime(3.6f); yield return Shot("../foire/unity_foire_" + id + ".png");
+                    // la capture montre la bulle du Diable : elle ne doit pas couvrir l'endroit où l'on joue
                     Vector2 at = coup[id];
+                    yield return new WaitForSecondsRealtime(2.4f); Screen.DebugFairTaunt(); yield return new WaitForSecondsRealtime(1.2f);
+                    yield return Shot("../foire/unity_foire_" + id + ".png");
+                    Check(!Screen.DebugFairBubble.Contains(at), "« " + id + " » : la bulle du Diable (" + Screen.DebugFairBubble + ") laisse le jeu libre");
                     if (id == "cornes") { SendMouse(at, true, false); yield return new WaitForSecondsRealtime(0.5f); SendMouse(at, false, false); yield return new WaitForSecondsRealtime(0.35f); }
                     else if (id == "plateau" || id == "grandhuit") { SendMouse(at, false, false); yield return new WaitForSecondsRealtime(1.2f); }
                     else { yield return Click(at); yield return new WaitForSecondsRealtime(id == "chamboule" || id == "ballons" ? 0.4f : 0.25f); }
@@ -8229,6 +8233,39 @@ namespace Deck.UI
         {
             var fi = typeof(Deck.Rules.Flow.ArcanaGame).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             return fi != null ? (int)fi.GetValue(game) : -99;
+        }
+
+        /// <summary>
+        /// Lot AN (24 décembre, Loïc : « l'épouvantail met des coups de main ») : chaque ange a son coup à lui. Les planches se chargent, aucun coup
+        /// ne sert à deux anges, puis les coups propres se jouent un à un sur un héros : captures ArtDirection/coups-anges/unity_ange_*.
+        /// </summary>
+        private IEnumerator LotCoupsDesAnges(int me)
+        {
+            const string dir = "../coups-anges/";
+            _c.NewGame(31);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            _c.SelectSeat(me);
+            bool fight = _c.AdvanceUntil(me, v => v.phase == "Combat", 1500) && !View(me).over;
+            Check(fight, "lot AN : un combat commence");
+            if (!fight) yield break;
+            yield return BeauCalm(2.5f);
+            var foes = _c.Authority.Game.Cat.Foes.Keys.Where(Deck.Rules.Flow.FlowContent.HasOwnStrike).ToList();
+            var names = foes.Select(Deck.Rules.Flow.FlowContent.StrikeOf).Distinct().ToList();
+            Check(foes.Count >= 34 && names.Count >= foes.Count - 1, "lot AN : " + foes.Count + " anges, " + names.Count + " coups différents (les deux Greffiers partagent le leur)");
+            foreach (string n in names)
+            {
+                float t = Screen.DebugPlayStrike(n, 14);
+                Check(t > 0f, "lot AN : le coup « " + n + " » se joue sur un héros");
+                if (t <= 0f) continue;
+                float r0 = Time.realtimeSinceStartup;
+                while (Screen.DebugNow < t - 0.12f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                yield return Shot(dir + "unity_ange_" + n + "_1_elan.png", false);
+                while (Screen.DebugNow < t + 0.02f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                yield return Shot(dir + "unity_ange_" + n + "_2_impact.png", false);
+                while (Screen.DebugNow < t + 0.35f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+                yield return Shot(dir + "unity_ange_" + n + "_3_apres.png", false);
+                yield return new WaitForSecondsRealtime(1.0f);
+            }
         }
 
         private IEnumerator LotTranche(int me)
