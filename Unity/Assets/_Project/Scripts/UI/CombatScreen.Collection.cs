@@ -522,15 +522,15 @@ namespace Deck.UI
                 Image ph = Img(c, "carte_dos", "Dos"); Place(ph.rectTransform, cx, cy, cardW, cardH); card = ph.rectTransform;
             }
             string tag = f.boss ? "  ·  gardien" : f.elite ? "  ·  élite" : "";
-            TextMeshProUGUI n = Txt(c, f.name, 24, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
-            PlaceTL(n.rectTransform, x + cardW + 22f, top + 4f, colW - cardW - 40f, 32f);
-            n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 24;
-            TextMeshProUGUI hp = Txt(c, f.hp > 1 ? f.hp + " PV" + tag : "une carte de héros", 19, UiKit.Red, true, TextAlignmentOptions.TopLeft);
-            PlaceTL(hp.rectTransform, x + cardW + 22f, top + 38f, colW - cardW - 40f, 26f);
-            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName.TrimEnd('.') + "</b>. ") + FoeRule(f), 18, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI n = Txt(c, f.name, 28, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
+            PlaceTL(n.rectTransform, x + cardW + 28f, top + 6f, colW - cardW - 60f, 38f);
+            n.enableAutoSizing = true; n.fontSizeMin = 16; n.fontSizeMax = 28;
+            TextMeshProUGUI hp = Txt(c, f.hp > 1 ? f.hp + " PV" + tag : "une carte de héros", 21, UiKit.Red, true, TextAlignmentOptions.TopLeft);
+            PlaceTL(hp.rectTransform, x + cardW + 28f, top + 46f, colW - cardW - 60f, 30f);
+            TextMeshProUGUI r = Txt(c, (string.IsNullOrEmpty(f.ruleName) ? "" : "<b>" + f.ruleName.TrimEnd('.') + "</b>. ") + FoeRule(f), 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             r.textWrappingMode = TextWrappingModes.Normal;
-            r.enableAutoSizing = true; r.fontSizeMin = 12; r.fontSizeMax = 18;
-            PlaceTL(r.rectTransform, x + cardW + 22f, top + 68f, colW - cardW - 40f, cardH - 60f);
+            r.enableAutoSizing = true; r.fontSizeMin = 13; r.fontSizeMax = 21; r.lineSpacing = 6f;
+            PlaceTL(r.rectTransform, x + cardW + 28f, top + 86f, colW - cardW - 60f, cardH - 76f);
             Image hit = Img(c, "__aucun", "Clic " + f.name); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f);
             hit.canvasRenderer.cullTransparentMesh = false;
             Place(hit.rectTransform, cx, cy, cardW + 10f, cardH + 10f);
