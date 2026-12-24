@@ -104,7 +104,7 @@ namespace Deck.UI
                 Image door = ToyPiece(box, "enveloppe_porte", cx - 125f, 210f, 250f, 470f);
                 if (door == null) { door = Img(box, "__aucun", "Porte"); door.sprite = null; door.color = new Color(0.48f, 0.18f, 0.15f, 1f); PlaceTL(door.rectTransform, cx - 125f, 210f, 250f, 470f); }
                 door.name = "Porte de " + s.name;
-                if (dim) door.color = new Color(1f, 1f, 1f, 0.6f);
+                if (dim) door.color = new Color(0.62f, 0.58f, 0.62f, 1f);   // dans l'ombre, mais pleine : à demi transparente, le papier peint passait au travers
                 // la plaque de laiton : le signe du héros et le numéro de sa chambre (141 à 144 : la 145 est celle du Diable)
                 Image sign = Img(box, "signe_" + s.classId, "Signe");
                 sign.raycastTarget = false;
@@ -115,12 +115,12 @@ namespace Deck.UI
                 // le nom sur un carton, sur la moquette devant la porte (et, chez moi seul, ce que j'y ai glissé)
                 Image tag = Img(box, "carton_note", "Nom");
                 tag.raycastTarget = false;
-                Place(tag.rectTransform, cx, 706f, mine ? 320f : 250f, 42f);   // « nom · 100 pièces » tient sans toucher les bords
+                Place(tag.rectTransform, cx, 708f, mine ? 344f : 262f, 48f);   // « nom · 100 pièces » tient sans toucher les bords
                 if (tag.sprite == null) tag.color = UiKit.Cream;
-                TextMeshProUGUI nm = Txt(tag.rectTransform, mine ? s.name + "  ·  " + e.sentAmount + " pièces" : s.name, 19, picked || mine ? UiKit.Red : UiKit.Ink, picked || mine);
-                nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 19;
+                TextMeshProUGUI nm = Txt(tag.rectTransform, mine ? s.name + "  ·  " + e.sentAmount + " pièces" : s.name, 23, picked || mine ? UiKit.Red : UiKit.Ink, picked || mine);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 23;
                 nm.textWrappingMode = TextWrappingModes.NoWrap;
-                Local(nm.rectTransform, 0, -1, mine ? 292 : 226, 34);
+                Local(nm.rectTransform, 0, -1, mine ? 312 : 234, 38);
                 if (can)
                 {
                     MakeClickable(door, () => { _envPickSeat = seat; Sfx.Play("suite_porte", 0.25f, 1.25f); Redraw(); });
@@ -146,20 +146,13 @@ namespace Deck.UI
                 int amount = e.amounts[k], kk = k;
                 float px = 1040f + k * 170f;
                 bool afford = gold >= amount, picked = can && _envPickAmount == k;
-                if (picked)
-                {
-                    Image wash = Img(box, "lavis_jaune", "Somme choisie");
-                    wash.raycastTarget = false;
-                    if (wash.sprite != null) wash.color = Color.white; else wash.color = new Color(1f, 0.85f, 0.35f, 0.35f);
-                    Place(wash.rectTransform, px, 806f, 160f, 124f);
-                }
-                Image pile = ToyPiece(box, "enveloppe_pieces_" + amount, px - 70f, 752f - (picked ? 6f : 0f), 140f, 105f);
-                Image lab = Img(box, "carton_note", "Somme");
-                Place(lab.rectTransform, px, 878f, 150f, 36f);
+                Image pile = ToyPiece(box, "enveloppe_pieces_" + amount, px - 70f, 748f - (picked ? 12f : 0f), 140f, 105f);
+                Image lab = Img(box, picked ? "bouton_jaune" : "carton_note", "Somme");   // la somme choisie : la pile se lève, son carton devient jaune
+                Place(lab.rectTransform, px, 878f, 158f, picked ? 48f : 44f);
                 if (lab.sprite == null) lab.color = UiKit.Cream;
-                TextMeshProUGUI t = Txt(lab.rectTransform, amount + " pièces", 18, picked ? UiKit.Red : UiKit.Ink, picked);
+                TextMeshProUGUI t = Txt(lab.rectTransform, amount + " pièces", 21, UiKit.Ink, picked);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
-                Local(t.rectTransform, 0, -1, 136, 30);
+                Local(t.rectTransform, 0, picked ? -3 : -1, 138, 34);
                 if (!afford || !can)
                 {
                     if (pile != null) pile.color = new Color(1f, 1f, 1f, 0.4f);
@@ -176,12 +169,12 @@ namespace Deck.UI
 
             // ce que ça fait, en clair, sur un carton
             Image help = Img(box, "carton_aide", "Carton de l'enveloppe");
-            Place(help.rectTransform, 560f, 820f, 640f, 132f);
+            Place(help.rectTransform, 552f, 836f, 680f, 176f);
             if (help.sprite != null) help.color = Color.white;
-            TextMeshProUGUI what = Txt(help.rectTransform, EnvelopeExplain(f, e, gold), 20, UiKit.Ink, false);
+            TextMeshProUGUI what = Txt(help.rectTransform, EnvelopeExplain(f, e, gold), 25, UiKit.Ink, false);
             what.textWrappingMode = TextWrappingModes.Normal;
-            Local(what.rectTransform, 0, -2, 590, 110);
-            what.enableAutoSizing = true; what.fontSizeMin = 14; what.fontSizeMax = 20;
+            Local(what.rectTransform, 0, -2, 610, 142);
+            what.enableAutoSizing = true; what.fontSizeMin = 14; what.fontSizeMax = 25;
 
             // le bouton : un clic, l'enveloppe part
             bool go = can && _envPickSeat >= 0 && _envPickAmount >= 0 && _envPickAmount < e.amounts.Count && gold >= e.amounts[_envPickAmount];
@@ -193,17 +186,7 @@ namespace Deck.UI
             if (go) DebugTarget("enveloppe:glisser", send.targetGraphic);
 
             // le titre et la languette du retour (comme devant le Manchot, le Diable et Napoléon)
-            Image rib = Img(_phase, "ruban_titre", "Ruban");
-            Place(rib.rectTransform, 960, 132, 520, 84);
-            if (rib.sprite == null) rib.color = UiKit.Cream;
-            TextMeshProUGUI title = Txt(rib.rectTransform, "L'ENVELOPPE", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
-            Local(title.rectTransform, 0, -2, 440, 56);
-            title.enableAutoSizing = true; title.fontSizeMin = 18; title.fontSizeMax = 26;
-            Image back = Img(_phase, "languette_retour", "Retour");
-            Place(back.rectTransform, 85, 950, 190, 120);
-            if (back.sprite == null) back.color = UiKit.Red;
-            MakeClickable(back, HotelBack);
-            HoverLift.Add(back, back.rectTransform, new Vector2(8f, 0f));
+            Image back = HotelSign("L'enveloppe", 560f);
             DebugTarget("enveloppe:retour", back);
 
             // la glissade : de la main (le carton) jusqu'à la fente sous la porte, en rapetissant, puis elle passe dessous

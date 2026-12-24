@@ -256,17 +256,27 @@ namespace Deck.UI
             }
             if (decor == null) Workshop(hue, raysX);
             else if (!_bazar) PaperVeil(_phase, 0.965f, 66f); // 0,93 avant : sur le parchemin clair, le hall se lisait encore sous les cartes
+            HotelSign(title, ribbonW);
+        }
+
+        /// <summary>Le titre d'une page de l'hôtel sur son ruban ocre, dans l'écriture gothique, et la languette rouge du retour en bas à gauche.</summary>
+        private Image HotelSign(string title, float w)
+        {
             Image rib = Img(_phase, "ruban_titre", "Ruban");
-            Place(rib.rectTransform, 960, 132, ribbonW, 84);
-            if (rib.sprite == null) rib.color = UiKit.Cream;
-            TextMeshProUGUI t = Txt(rib.rectTransform, title, 32, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
-            Local(t.rectTransform, 0, -2, ribbonW - 140, 56);
-            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 32;
+            rib.raycastTarget = false;
+            rib.color = rib.sprite == null ? UiKit.Cream : UiKit.Hex(0xe0ac35);
+            Place(rib.rectTransform, 960f, 134f, w, 90f);
+            TextMeshProUGUI t = Txt(rib.rectTransform, title, 42, UiKit.Ink, true, TextAlignmentOptions.Center);
+            Gothic(t, title);
+            Local(t.rectTransform, 0f, 1f, w - 140f, 60f);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = 20; t.fontSizeMax = 42;
             Image back = Img(_phase, "languette_retour", "Retour");
-            Place(back.rectTransform, 95 - 10, 950, 190, 120);
+            Place(back.rectTransform, 85f, 950f, 190f, 120f);
             if (back.sprite == null) back.color = UiKit.Red;
             MakeClickable(back, HotelBack);
             HoverLift.Add(back, back.rectTransform, new Vector2(8f, 0f));
+            return back;
         }
 
         /// <summary>Captures : 0 la scène, 1 le comptoir, 2 l'amélioration (avec la première carte améliorable choisie).</summary>

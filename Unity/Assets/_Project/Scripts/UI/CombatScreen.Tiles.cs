@@ -65,33 +65,51 @@ namespace Deck.UI
             int cols = two ? (tiles.Count + 1) / 2 : tiles.Count;
             float gap = two ? 32f : cols >= 5 ? 28f : 48f;
             float w = Mathf.Min(two ? 390f : 400f, ((two ? 1560f : 1700f) - (cols - 1) * gap) / cols);   // sur deux rangées, la dernière vignette s'arrête avant la flèche « suite »
-            float h = two ? 350f : tiles.Any(t => (t.text ?? "").Length > 90) ? 610f : 530f;
+            float h = two ? 350f : tiles.Any(t => (t.text ?? "").Length > 90) ? TvTallestH : TvTallH;
             DebugTileText = 99f;
             for (int i = 0; i < tiles.Count; i++)
             {
                 int row = two ? i / cols : 0, inRow = two ? Mathf.Min(cols, tiles.Count - row * cols) : cols;
                 float cx = 960f + ((two ? i % cols : i) - (inRow - 1) * 0.5f) * (w + gap);
-                float cy = two ? 398f + row * (h + 34f) : 565f;
-                DrawTile(tiles[i], cx, cy, w, h, i % 2 == 0 ? -0.7f : 0.8f, two, 0.08f + i * 0.13f);
+                float cy = two ? 398f + row * (h + 34f) : TvTallY;
+                DrawTile(tiles[i], i, cx, cy, w, h, i % 2 == 0 ? -0.7f : 0.8f, two, 0.08f + i * 0.13f);
             }
             if (!two && !string.IsNullOrEmpty(n.sub)) ShoutBand(_noticeLayer, n.sub, "micro_ouvert", 960f, 246f, 640f, 54f, 24f); // la fin des Backrooms : on rallume
             DebugTiles = tiles.Count;
-            DebugNoticeSheet = new Rect(960f - (cols * (w + gap) - gap) * 0.5f, two ? 223f : 565f - h * 0.5f, cols * (w + gap) - gap, two ? 2f * h + 34f : h);
+            DebugNoticeSheet = new Rect(960f - (cols * (w + gap) - gap) * 0.5f, two ? 223f : TvTallY - h * 0.5f, cols * (w + gap) - gap, two ? 2f * h + 34f : h);
             NoticeSuite(seat, n.id);
             return true;
         }
 
-        private void DrawTile(F.TileV t, float cx, float cy, float w, float h, float tilt, bool small, float delay)
+        // 24 décembre (polir) : le dessin sur une plaque de couleur à rayons, à la couleur du héros qui reçoit ; le titre en gothique et des
+        // textes plus grands. Images avis_plaque et avis_plaque_basse (blanches, teintées ici) : Docs/maquette-vfx/vignettes.js lit ces mesures.
+        private const float TvPlateX = 14f, TvLowH = 164f, TvHighH = 316f, TvTallH = 590f, TvTallestH = 650f, TvTallY = 592f;
+        private static readonly Color[] TvPlates = { UiKit.Hex(0xe0a92e), UiKit.Hex(0x7a5aa6), UiKit.Hex(0x2b4f8f), UiKit.Hex(0xb23a26) };
+
+        /// <summary>La couleur de la plaque : le héros qui reçoit, sinon une couleur du jeu selon la place de la vignette.</summary>
+        private Color TilePlate(F.TileV t, int index)
+        {
+            string cls = t.player >= 0 && _noticeFlow != null && _noticeFlow.seats != null ? ClassOf(_noticeFlow, t.player) : "";
+            return cls.Length > 0 ? ClassInk(cls) : TvPlates[index % TvPlates.Length];
+        }
+
+        private void DrawTile(F.TileV t, int index, float cx, float cy, float w, float h, float tilt, bool small, float delay)
         {
             RectTransform paper = Ticket(_noticeLayer, "", "", "", cx, cy, w, h, tilt, null);
             paper.name = "Vignette " + t.big;
             float top = -h * 0.5f, inner = w - 56f;
-            // l'étiquette
-            TextMeshProUGUI tag = Txt(paper, Caps(t.tag), small ? 16 : 19, UiKit.Red, true, TextAlignmentOptions.Center, 4);
-            tag.enableAutoSizing = true; tag.fontSizeMin = 12; tag.fontSizeMax = small ? 16 : 19;
-            Local(tag.rectTransform, 0, top + (small ? 28f : 38f), inner, 28);
-            // le dessin
-            float ph = small ? 112f : 236f, py = top + (small ? 48f : 66f) + ph * 0.5f;
+            // la plaque de couleur, l'étiquette dessus, puis le dessin
+            float plateH = small ? TvLowH : TvHighH, plateY = top + TvPlateX;
+            Color hue = TilePlate(t, index);
+            Image plate = Img(paper, small ? "avis_plaque_basse" : "avis_plaque", "Plaque");
+            plate.color = hue;
+            Local(plate.rectTransform, 0, plateY + plateH * 0.5f, w - 2f * TvPlateX, plateH);
+            bool pale = hue.r * 0.3f + hue.g * 0.59f + hue.b * 0.11f > 0.5f;   // ocre : l'étiquette à l'encre
+            float tagMax = small ? 18f : 22f;
+            TextMeshProUGUI tag = Txt(paper, Caps(t.tag), tagMax, pale ? UiKit.Ink : UiKit.Cream, true, TextAlignmentOptions.Center, 4);
+            tag.enableAutoSizing = true; tag.fontSizeMin = 13; tag.fontSizeMax = tagMax;
+            Local(tag.rectTransform, 0, plateY + (small ? 24f : 34f), inner - (t.player >= 0 && t.kind != "heros" ? 84f : 0f), 30);
+            float ph = small ? 112f : 244f, py = plateY + (small ? 42f : 58f) + ph * 0.5f;
             TilePicture(paper, t, py, inner, ph);
             if (!string.IsNullOrEmpty(t.badge))
             {
@@ -101,13 +119,13 @@ namespace Deck.UI
                 Local(bd.rectTransform, ph * 0.36f, py + ph * 0.34f, ph * 0.38f, ph * 0.44f);
             }
             // le titre
-            float by = py + ph * 0.5f + (small ? 10f : 18f), bh = small ? 40f : 78f;
-            TextMeshProUGUI big = Txt(paper, t.big, small ? 24 : 33, UiKit.Ink, true, TextAlignmentOptions.Center);
+            float by = plateY + plateH + (small ? 6f : 14f), bh = small ? 48f : 84f;
+            TextMeshProUGUI big = Gothic(Txt(paper, t.big, small ? 31 : 42, UiKit.Ink, false, TextAlignmentOptions.Center), t.big);
             big.textWrappingMode = TextWrappingModes.Normal;
-            big.enableAutoSizing = true; big.fontSizeMin = 16; big.fontSizeMax = small ? 24 : 33;
+            big.enableAutoSizing = true; big.fontSizeMin = 18; big.fontSizeMax = small ? 31 : 42;
             Local(big.rectTransform, 0, by + bh * 0.5f, inner, bh);
-            float ty = by + bh + (small ? 6f : 12f);
-            // la jauge, ou un petit filet
+            float ty = by + bh + (small ? 4f : 10f);
+            // la jauge
             if (t.goal > 0)
             {
                 float bw = Mathf.Min(270f, inner), full = bw * Mathf.Clamp01(t.have / (float)t.goal);
@@ -118,20 +136,14 @@ namespace Deck.UI
                 Local(fill.rectTransform, (full - bw) * 0.5f, ty + 12f, full, 22f);
                 ty += 34f;
             }
-            else
-            {
-                Image line = Img(paper, "__aucun", "Filet"); line.sprite = null; line.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.7f);
-                Local(line.rectTransform, 0, ty, 64f, 3f);
-                ty += small ? 8f : 16f;
-            }
             string says = t.goal > 0 ? t.have + " dents sur " + t.goal + (string.IsNullOrEmpty(t.text) ? "" : "\n" + t.text) : t.text ?? "";
             if (says.Length > 0)
             {
                 float th = h * 0.5f - (small ? 16f : 26f) - ty;
-                TextMeshProUGUI tx = Txt(paper, KeepTogether(says), small ? 19 : 24, UiKit.Ink, false, TextAlignmentOptions.Top);
+                TextMeshProUGUI tx = Txt(paper, KeepTogether(says), small ? 21 : 26, UiKit.Ink, false, TextAlignmentOptions.Top);
                 tx.textWrappingMode = TextWrappingModes.Normal;
                 tx.lineSpacing = small ? 4f : 12f;
-                tx.enableAutoSizing = true; tx.fontSizeMin = 15; tx.fontSizeMax = small ? 19 : 24;
+                tx.enableAutoSizing = true; tx.fontSizeMin = 15; tx.fontSizeMax = small ? 21 : 26;
                 Local(tx.rectTransform, 0, ty + th * 0.5f, inner, th);
                 tx.ForceMeshUpdate();
                 DebugTileText = Mathf.Min(DebugTileText, tx.fontSize);
@@ -173,7 +185,7 @@ namespace Deck.UI
                 float s = h > 200f ? 56f : 40f;
                 Image sg = Img(paper, "signe_" + owner, "À " + owner);
                 if (sg.sprite == null) sg.enabled = false;
-                Local(sg.rectTransform, -w * 0.5f + s * 0.4f, -paper.sizeDelta.y * 0.5f + s * 0.5f + 12f, s, s);
+                Local(sg.rectTransform, -paper.sizeDelta.x * 0.5f + TvPlateX + 8f + s * 0.5f, -paper.sizeDelta.y * 0.5f + TvPlateX + 8f + s * 0.5f, s, s);
             }
         }
 

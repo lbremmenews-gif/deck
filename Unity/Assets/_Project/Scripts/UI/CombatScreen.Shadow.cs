@@ -277,16 +277,5 @@ namespace Deck.UI
                 y += 92f;
             }
         }
-
-        /// <summary>Un sceau de cire posé à gauche dans un bouton de sabotage (bande du bas de la carte). Rend faux si l'image manque.</summary>
-        private bool ShadowSealOn(Button b, int id, bool done, float bw)
-        {
-            Sprite sp = _art != null ? _art.Ui("ombre_sceau_" + id) : null;
-            if (sp == null || b == null) return false;
-            Image seal = Img(b.transform, "ombre_sceau_" + id, "Sceau");
-            seal.color = done ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
-            Local(seal.rectTransform, -bw * 0.5f + 30f, 3f, 46f, 46f);
-            return true;
-        }
     }
 }

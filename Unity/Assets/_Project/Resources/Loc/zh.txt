@@ -6842,3 +6842,9 @@ DONNER	给出
 CHANGER	更换
 Clique la porte.	点击这扇门。
 Reste caché : tu y joueras Melchisédech.	继续隐藏：到时你将扮演麦基洗德。
+Tes pouvoirs sur la carte	你在地图上的能力
+Où ira la table au prochain pas ?	全桌下一步去哪里？
+Sur quelle case ?	选哪个格子？
+Ce que le possédé peut encore faire	附身者还能做什么
+Sabotages	破坏行动
+cire rouge : pour toute la partie  ·  violette : à chaque étage	红蜡：整局有效  ·  紫蜡：每层一次

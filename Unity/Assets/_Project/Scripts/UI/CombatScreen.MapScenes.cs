@@ -172,6 +172,7 @@ namespace Deck.UI
 
         private bool MapInfoScene(F.FlowView f, F.GridV g)
         {
+            if (BriefStage(f, g)) return true;  // les deux pages de règles du début (CombatScreen.BriefStage.cs)
             if (CoupStage(f, g)) return true;   // Napoléon a vendu la couronne : la scène de théâtre (CombatScreen.CoupStage.cs)
             if (NewsStage(f, g)) return true;   // la Porte partie, la table détournée, les enveloppes, la Nuit (CombatScreen.NewsStage.cs)
             if (!MapScenes.TryGetValue(g.title, out string id)) return false;

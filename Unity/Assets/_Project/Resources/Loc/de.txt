@@ -6898,3 +6898,9 @@ DONNER	GEBEN
 CHANGER	ÄNDERN
 Clique la porte.	Klicke auf die Tür.
 Reste caché : tu y joueras Melchisédech.	Bleib verborgen: Dort spielst du Melchisedek.
+Tes pouvoirs sur la carte	Deine Kräfte auf der Karte
+Où ira la table au prochain pas ?	Wohin geht der Tisch als Nächstes?
+Sur quelle case ?	Auf welches Feld?
+Ce que le possédé peut encore faire	Was der Besessene noch kann
+Sabotages	Sabotagen
+cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: fürs ganze Spiel  ·  violett: auf jeder Etage

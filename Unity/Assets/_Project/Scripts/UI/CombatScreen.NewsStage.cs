@@ -41,7 +41,7 @@ namespace Deck.UI
                 DebugDetourSigns = g.detourWant + ">" + g.detourTook;
             }
             else if (art == "nouvelle_porte") NewsHop(pic.rectTransform);
-            TileDrop.Add(left, 0.12f);
+            if (StageFirst(g)) TileDrop.Add(left, 0.12f);
             NewsSheet(f, g, band, UiKit.Hex((int)ink));
             return true;
         }
@@ -84,10 +84,10 @@ namespace Deck.UI
         }
 
         /// <summary>Le titre en gothique sur le ruban ocre, sous la barre du haut.</summary>
-        private void NewsRibbon(string title, float w)
+        private void NewsRibbon(string title, float w, float y = CeRibY)
         {
             Image rib = Img(_phase, "ruban_titre", "Ruban"); rib.raycastTarget = false; rib.color = UiKit.Hex(0xe0ac35);
-            Place(rib.rectTransform, 960f, CeRibY, w, 104f);
+            Place(rib.rectTransform, 960f, y, w, 104f);
             TextMeshProUGUI head = Txt(rib.rectTransform, title, 48, UiKit.Ink, true, TextAlignmentOptions.Center);
             Gothic(head, title);
             Local(head.rectTransform, 0f, 3f, w - 180f, 66f);
