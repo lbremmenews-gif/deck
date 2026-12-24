@@ -322,6 +322,17 @@ namespace Deck.UI
         /// posé sur la toile du dessus, ne passe pas devant (capture de la pioche du 13 déc. : « 8 dégâts » sur une carte).</summary>
         public static bool ChainsHidden;
 
+        /// <summary>Une fenêtre s'ouvre ou se ferme : toute la toile du dessus s'efface dessous (« ENCHAÎNEMENT ×5 » passait sur le titre du menu Échap, 24 décembre).</summary>
+        public static void HideUnderWindow(bool hidden)
+        {
+            ChainsHidden = hidden;
+            if (!Ready) return;
+            var g = _layer.GetComponent<CanvasGroup>();
+            if (g == null) { if (!hidden) return; g = _layer.gameObject.AddComponent<CanvasGroup>(); g.interactable = false; g.blocksRaycasts = false; }
+            float a = hidden ? 0f : 1f;
+            if (g.alpha != a) g.alpha = a;
+        }
+
         private static void StampNow(string word, Color color, float size)
         {
             if (!Ready || !StampsOn) return;

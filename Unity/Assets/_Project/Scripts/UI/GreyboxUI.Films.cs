@@ -72,6 +72,8 @@ namespace Deck.UI
             // sur la grande carte, le premier étage (le Jardin) a déjà chapterOrder 1 : on regarde l'étage et les pas faits
             // (l'hôte d'une partie à 2 perdait l'intro quand sa cinématique finissait après le passage au Jardin, 11 déc.)
             bool started = v.hasFlow && v.flow != null && (v.flow.grid != null && v.flow.grid.on ? v.flow.grid.floor > 0 || v.flow.grid.totalSteps > 0 : v.flow.chapterOrder > 0);
+            // le rôle a déjà été montré aussi : sa cinématique ne repasse pas (24 décembre) ; le possédé relit son rôle, il l'accepte d'un clic
+            if (started && _cinema == CinemaState.NotPlayed) _cinema = CinemaState.Done;
             if (v.phase == "Combat" || started) return;
             if (FilmPlayer.Play(FilmNames.Intro(TableClasses(v)), AfterIntroFilm))
             {

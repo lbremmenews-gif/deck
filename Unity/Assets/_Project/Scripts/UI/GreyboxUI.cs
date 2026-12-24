@@ -530,7 +530,7 @@ namespace Deck.UI
             if (_cinema != CinemaState.NotPlayed || _view == null || _view.over || !Application.isPlaying) return;
             // l'intro d'abord (GreyboxUI.Films.cs) : elle part ici, et la cinématique attend qu'elle ait fini ou qu'on l'ait passée
             if (!_introFilmDone) TickFilms();
-            if (IntroHoldsTheStart) return;
+            if (IntroHoldsTheStart || _cinema != CinemaState.NotPlayed) return;   // partie déjà entamée : TickFilms a rangé la cinématique
             if (_art == null || _art.possession == null || _cinemaLayer == null) { _cinema = CinemaState.Done; return; }
             PlayCinematic(PossessionPlan.For(_view), 0f, true);
         }
