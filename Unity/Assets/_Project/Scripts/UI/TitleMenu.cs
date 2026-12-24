@@ -553,7 +553,6 @@ namespace Deck.UI
             // ni son nom, ni sa couleur de fond, ni son dessin, ni ce qui l'ouvre.
             if (!locked) SetLavis(cls); else if (_lavisA.texture == null) SetLavis("rat");
             HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
-            int gold = new FlowOptions().StartGold;
 
             // La fiche du héros, refaite le 20 décembre (Loïc : « des plus beaux menus… que le jeu sorte de son aspect beta, amateur ») :
             // une feuille du Livre punaisée à côté de la grande carte (Resources/Ui/fiche_heros, Docs/maquette-vfx/fiche.js), écrite à l'encre.
@@ -575,73 +574,18 @@ namespace Deck.UI
             _ficheInk = ink.gameObject.AddComponent<CanvasGroup>(); _ficheInk.blocksRaycasts = false; _ficheInk.interactable = false;
             TickHeroInk();
             float L = FX + 80f, TW = FW - 130f;   // après la marge rouge
-            string arc = hc != null && !string.IsNullOrEmpty(hc.Arcana) ? "  ·  ARCANE " + Caps(hc.Arcana).Replace(" · ", "  ·  ") : "";
-            TextMeshProUGUI over = Txt(ink, locked ? "FICHE DU HÉROS" : "FICHE DU HÉROS" + arc, 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
+            string arc = hc != null && !string.IsNullOrEmpty(hc.Arcana) ? "ARCANE " + Caps(hc.Arcana).Replace(" · ", "  ·  ") : "";
+            TextMeshProUGUI over = Txt(ink, locked || arc == "" ? "FICHE DU HÉROS" : arc, 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
             PlaceTL(over.rectTransform, L, FY + 42, TW, 28);
-            over.enableAutoSizing = true; over.fontSizeMin = 12; over.fontSizeMax = 16;
+            over.enableAutoSizing = true; over.fontSizeMin = 12; over.fontSizeMax = 17;
             TextMeshProUGUI name = Txt(ink, locked ? "???" : Caps(hc != null ? hc.Name : cls), 72, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-            PlaceTL(name.rectTransform, L - 4, FY + 74, TW, 92);
+            PlaceTL(name.rectTransform, L - 4, FY + (locked ? 74f : 66f), TW, 92);
             name.enableAutoSizing = true; name.fontSizeMin = 44; name.fontSizeMax = 72;
             DebugShownLocked = locked;
             if (locked) DrawLockedHero();
             else
             {
-            Color hpInk = UiKit.Hex(0xa8321f), goldInk = UiKit.Hex(0x8a5d12), soft = UiKit.Hex(0x3b342c);
-            Image heart = Img(ink, "picto_coeur", "Coeur"); Place(heart.rectTransform, L + 16, FY + 190, 34, 34);
-            TextMeshProUGUI hp = Txt(ink, hc != null ? hc.MaxHp + " PV" : "", 26, hpInk, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(hp.rectTransform, L + 42, FY + 171, 150, 40);
-            Image coin = Img(ink, "pastille_compte", "Pièce"); coin.color = UiKit.Ochre; Place(coin.rectTransform, L + 196, FY + 190, 30, 30);
-            TextMeshProUGUI g = Txt(ink, gold + " pièces", 26, goldInk, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(g.rectTransform, L + 220, FY + 171, 220, 40);
-            Image filet = Img(ink, "notes_filet", "Filet");
-            if (filet.sprite != null) Place(filet.rectTransform, FX + FW * 0.5f + 20f, FY + 232, FW - 140f, 16); else { filet.color = UiKit.Ink; Place(filet.rectTransform, FX + FW * 0.5f + 20f, FY + 232, FW - 140f, 2); }
-
-            // sa façon de jouer : une ligne par style (« La Pluie : … »), le nom en gras ; l'écriture rétrécit si les trois débordent
-            TextMeshProUGUI head = Txt(ink, "SA FAÇON DE JOUER", 17, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(head.rectTransform, L, FY + 256, TW, 28);
-            List<string> styles = HeroStyles(hc);
-            float top = FY + 290f, room = 186f, textW = TW - 30f; // jusqu'à FY 476 : le don remonte (revue PC 20, il frôlait le filet du bas)
-            var lines = new List<TextMeshProUGUI>();
-            foreach (string s in styles)
-            {
-                TextMeshProUGUI st = Txt(ink, s, 23, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                st.textWrappingMode = TextWrappingModes.Normal; st.lineSpacing = 4f;
-                lines.Add(st);
-            }
-            float size = 23f, total = 0f;
-            for (; size >= 16f; size -= 1f)
-            {
-                total = 0f;
-                foreach (TextMeshProUGUI st in lines) { st.fontSize = size; total += st.Measure(st.text, textW, 0f).y + 8f; }
-                if (total <= room) break;
-            }
-            float yy = top;
-            foreach (TextMeshProUGUI st in lines)
-            {
-                float hgt = st.Measure(st.text, textW, 0f).y;
-                PlaceTL(st.rectTransform, L + 30, yy, textW, hgt + 4f);
-                Image dot = Img(ink, "notes_puce", "Puce");
-                if (dot.sprite != null) Place(dot.rectTransform, L + 9, yy + size * 0.68f, 16, 16); else { dot.color = UiKit.Red; Place(dot.rectTransform, L + 9, yy + size * 0.68f, 8, 8); }
-                yy += hgt + 8f;
-            }
-            DebugHeroStyleSize = size; DebugHeroStyleLines = lines.Count;
-
-            // le don de naissance, dans un médaillon au soleil
-            Image sep = Img(ink, "notes_trait", "Trait");
-            if (sep.sprite == null) sep.color = UiKit.Ink;
-            sep.color = new Color(sep.color.r, sep.color.g, sep.color.b, 0.5f);
-            Place(sep.rectTransform, FX + FW * 0.5f + 20f, FY + 486, FW - 140f, sep.sprite != null ? 8 : 1);
-            Image medal = Img(ink, "fiche_medaillon", "Médaillon"); if (medal.sprite != null) { Place(medal.rectTransform, L + 56, FY + 566, 124, 124); _ficheMedal = medal.rectTransform; } else medal.enabled = false;
-            Image sign = Img(ink, "signe_" + cls, "Atout"); Place(sign.rectTransform, L + 56, FY + 566, 60, 60);
-            TextMeshProUGUI dh = Txt(ink, "DON DE NAISSANCE", 16, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(dh.rectTransform, L + 140, FY + 506, TW - 140, 26);
-            TextMeshProUGUI an = Txt(ink, hc != null ? hc.InnateName : "", 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(an.rectTransform, L + 140, FY + 530, TW - 140, 40);
-            TextMeshProUGUI at = Txt(ink, hc != null ? hc.InnateText : "", 21, soft, false, TextAlignmentOptions.TopLeft);
-            at.fontStyle = FontStyles.Italic;
-            at.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(at.rectTransform, L + 140, FY + 572, TW - 140, 70); // finit à FY 642, le filet du bas est à FY 665
-            at.enableAutoSizing = true; at.fontSizeMin = 14; at.fontSizeMax = 20; // trois lignes dans la fiche étroite de la table : il rétrécit plutôt que de déborder
+            HeroSheet(ink, hc, cls, FX, FY, FW); // PV, façons de jouer illustrées, don de naissance (TitleMenu.HeroSheet.cs)
 
             // La carte animée du héros, en très grand.
             _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
@@ -1209,11 +1153,11 @@ namespace Deck.UI
             // les deux autres fiches du héros (revue PC 20 : elles n'étaient jamais capturées)
             Pick("crapaud");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] fiche du Crapaud : façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] fiche du Crapaud : façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_personnage_crapaud.png"));
             Pick("serpent");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] fiche du Serpent : façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] fiche du Serpent : façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_personnage_serpent.png"));
             // le dé du hasard (Loïc, 20 décembre) : chaque tirage donne un autre héros jouable, et pas toujours le même
             {
@@ -1233,11 +1177,11 @@ namespace Deck.UI
             Profile.DebugSet("poisson", "chien");
             Pick("poisson");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_heros_poisson.png"));
             Pick("chien");
             yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " puces, écriture " + DebugHeroStyleSize);
+            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls + ", façon de jouer en " + DebugHeroStyleLines + " vignettes, écriture " + DebugHeroStyleSize + (DebugStyleMissing == "" ? "" : ", vignettes manquantes" + DebugStyleMissing + " (ÉCHEC)"));
             yield return Shot(Path.Combine(dir, "unity_heros_chien.png"));
             // la petite phrase du héros (polir, 20 décembre) : la bulle est en l'air à 0,6 s
             Debug.Log("[TITRE] phrase du Chien : « " + DebugQuip + " »" + (DebugQuip.Length > 0 ? "" : " (ÉCHEC)"));
