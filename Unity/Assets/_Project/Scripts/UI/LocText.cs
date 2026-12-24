@@ -38,6 +38,13 @@ namespace Deck.UI
             base.text = Typo.Keep(shown);
         }
 
+        /// <summary>Le même sur n'importe quel texte de l'écran : une phrase déjà traduite, à ne pas traduire une seconde fois
+        /// (« angels » contient « ange » : elle ressortait abîmée, et comptait parmi les textes manquants).</summary>
+        public static void PutShown(TMP_Text t, string shown)
+        {
+            if (t is LocText l) l.Put(shown, shown); else t.text = shown;
+        }
+
         /// <summary>Le texte réellement affiché (traduit).</summary>
         public string Shown => base.text;
 

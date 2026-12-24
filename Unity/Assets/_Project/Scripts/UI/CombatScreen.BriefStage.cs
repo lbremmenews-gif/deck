@@ -70,7 +70,8 @@ namespace Deck.UI
             int cut = line.IndexOf(". ");
             if (cut < 0) { cut = line.IndexOf('。'); if (cut == line.Length - 1) cut = -1; }
             string rich = dark ? "<b>" + line + "</b>" : cut < 0 ? line : "<b>" + line.Substring(0, cut + 1) + "</b>" + line.Substring(cut + 1);
-            TextMeshProUGUI t = Txt(box, rich, size, dark ? UiKit.Cream : UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI t = Txt(box, "", size, dark ? UiKit.Cream : UiKit.Ink, false, TextAlignmentOptions.Center);
+            LocText.PutShown(t, rich);
             t.richText = true; t.lineSpacing = 4f;
             float room = BfH - BfPicH - 44f;
             Local(t.rectTransform, 0f, BfH * 0.5f - 22f - room * 0.5f, w - 64f, room);

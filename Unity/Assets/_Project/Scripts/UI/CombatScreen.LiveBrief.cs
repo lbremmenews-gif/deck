@@ -82,7 +82,8 @@ namespace Deck.UI
 
         private void LbLine(string s, float x, float y, float h, float size)
         {
-            TextMeshProUGUI t = FairTxt(_phase, s.Trim(), x + 116, y + 2, LbW - 116 - 34, h - 4f, size, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI t = FairTxt(_phase, "", x + 116, y + 2, LbW - 116 - 34, h - 4f, size, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            LocText.PutShown(t, s.Trim()); // LbCut l'a déjà traduite
             LiveFit(t, 17f);
         }
 

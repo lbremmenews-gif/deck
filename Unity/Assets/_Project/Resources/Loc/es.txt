@@ -5888,6 +5888,11 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Garde le clic enfoncé pour courir.	Mantén el clic para correr.
+Lâche-le pour te cacher.	Suéltalo para esconderte.
+Clic droit : crier « Stop ! ».	Clic derecho: gritar «¡Alto!».
+Quand tu as les jumelles, tais-toi.	Cuando tengas los prismáticos, calla.
+Et crie « Stop ! » quand il n'y a rien.	Y grita «¡Alto!» cuando no pase nada.
 ARCANE XVII  ·  L'ÉTOILE	ARCANO XVII  ·  LA ESTRELLA
 ARCANE XI  ·  LA FORCE	ARCANO XI  ·  LA FUERZA
 ARCANE VII  ·  LE CHARIOT	ARCANO VII  ·  EL CARRO
