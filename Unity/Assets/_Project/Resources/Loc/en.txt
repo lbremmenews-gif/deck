@@ -2045,7 +2045,6 @@ Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la 
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the Door to move.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, the Door to move and the Revelation.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Everything comes back to you, as to the first Possessed: your three eyes, the Door to move.
-L'Œil qui piège : la case au {0} est piégée. Personne d'autre ne sait laquelle.	The Snaring Eye: the tile to the {0} is trapped. No one else knows which.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	On the map, only once: the Door goes far from here, to a never-seen tile. The announcements are worth nothing now, and the Chief must read the ball again. The table sees it, without knowing who.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. La table le voit, sans savoir qui.	On the map, only once: the Door goes far from here, to a never-seen tile. The announcements are worth nothing now, and a new Chief is elected. The table sees it, without knowing who.
 La Porte est partie à {0} d'ici. Toi seul sais où.	The Door has gone {0} from here. Only you know where.
@@ -2055,8 +2054,6 @@ Toutes les annonces d'avant ne valent plus rien. {0}	All the earlier announcemen
 Maintenant. L'Œil qui frappe sur {0} : les anges vont lui faire {1}, et {2} avec l'œil. Il n'a que {3} PV.	Now. The Striking Eye on {0}: the angels will deal them {1}, and {2} with the eye. They only have {3} HP.
 {0} n'a plus que {1} PV. L'Œil qui réveille lui en rendrait {2}.	{0} has only {1} HP. The Waking Eye would give back {2}.
 L'Œil qui frappe sur {0} ? Les anges vont lui faire {1} : avec l'œil, {2}.	The Striking Eye on {0}? The angels will deal them {1}: with the eye, {2}.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	The Snaring Eye on the tile to the {0}: that is the way the table will want to go. This mystery will be spoiled.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	The Snaring Eye on the tile to the {0}: that is the way the table will want to go. This combat will have one more major angel.
 Tes deux yeux de combat n'ont pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	Your two combat eyes have not been used yet on this floor. At the Door, they will close for nothing.
 Un de tes yeux de combat n'a pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	One of your combat eyes has not been used yet on this floor. At the Door, it will close for nothing.
 {0} yeux ouverts	{0} eyes open
@@ -2144,8 +2141,6 @@ Champion du festival : {0}. Le Diable lui parle à l'oreille.	Festival champion:
 {0} allume l'anneau du Diable.	{0} lights the Devil's ring.
 Pendant {0} déplacements, on ne vote plus : il choisit seul la route.	For {0} moves, no more voting: they alone choose the route.
 {0} déplacements	{0} moves
-L'anneau commande : la table part au {0}. Encore {1}.	The ring commands: the table heads {0}. Still {1}.
-L'anneau commande : la table part au {0}. L'anneau s'éteint.	The ring commands: the table heads {0}. The ring goes out.
 LE GROS LOT. {0} dents à vous tous : le Diable paie une carte Légendaire à chacun.	THE JACKPOT. {0} teeth among you all: the Devil pays everyone a Legendary card.
 +{0} pièces. Elles sont tièdes.	+{0} coins. They are lukewarm.
 {0}. Le bouchon a été mâché.	{0}. The cork has been chewed.
@@ -2347,7 +2342,6 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Ev
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	They swear the Door is {0} from here. They're right one time in two.
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Through the skylight, you alone saw it: the Door is {0} from here. It's certain.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	The ball is clouded: the next Chief will read it wrong by {0} steps.
-{0} : la case au {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: the tile to the {1} is sabotaged. No one knows which, nor by whom.
 Il lui reste {0} yeux à ouvrir à cet étage.	He has {0} eyes left to open on this floor.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	They have only {0} left. Only a new Possessed would get them all back.
 « {0} » ne sert qu'une fois par possédé : c'est fait.	"{0}" works only once per Possessed: it's done.
@@ -2447,7 +2441,6 @@ Fumée blanche : {0} reste Chef.	White smoke: {0} stays Chief.
 
 # ArcanaGame.Tranche.cs
 Je conteste !	I object!
-{0} tranche : la table part au {1}.	{0} decides: the table heads {1}.
 {0} conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	{0} objects: "I object!" The crystal ball is shown to the whole table.
 La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	The ball showed {0}: the Door {1} away. The Chief's announcement: {2}.
 Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas {1}.	Liar: {0} loses the seat of Chief. Another Chief is elected for the floor, and it won't be {1}.
@@ -6819,7 +6812,6 @@ générée par IA : Eleven Music (ElevenLabs) via Higgsfield ; la Foire et les B
 calculés par programme pour le jeu	computed by code for the game
 POLICES	FONTS
 Grenze et Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel) : SIL OFL 1.1	Grenze and Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel): SIL OFL 1.1
-DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)
 MOTEUR	ENGINE
 Unity 6 : TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)	Unity 6: TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)
 ÉMOJIS	EMOJIS
@@ -7098,6 +7090,148 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display and LXGW WenKai (OFL 1.1)
+{0} : {1} anges achevés.	{0}: {1} angels finished off.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	By raised paw. If it's the Possessed, they are delivered, the others receive a relic and Melchisédech secretly changes host. An innocent? They are cursed, and Melchisédech regains an eye.
+L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	The angel the Dog hunts. The Dog's blows and bites deal it +{0}. When it falls, the Dog draws {1} card and gains {2} energy.
+Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Change form, then {0} damage to the targeted angel. Draw {1}.
+pas depuis la prison	not from prison
+Bêta {0}	Beta {0}
+Assiette Volante	Flying Saucer
+Concert de Barreaux	Bar Concert
+Le Parloir	The Visiting Room
+TOUS tes alliés gagnent {0} Armure.	ALL your allies gain {0} Block.
+Il se bat depuis sa cellule avec les cartes de la prison. Rien ne l'atteint, ni ange ni allié. Il sort avec la clé, ou à l'étage suivant.	They fight from their cell with the prison's cards. Nothing reaches them, neither angel nor ally. They get out with the key, or on the next floor.
+En prison	In prison
+La prison de Guantanamen	The Prison of Guantanamen
+La Clé	The Key
+Celui qui y entre se bat depuis sa cellule, sans son jeu, jusqu'à la clé ou l'étage suivant. Chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Whoever goes in fights from their cell, without their deck, until the key or the next floor. Each of the others gets {0} relics and {1} upgraded cards.
+Refuser : personne n'est enfermé, personne ne gagne rien.	Refuse: no one is locked up, no one gains anything.
+La table refuse. La cellule reste vide, et la clé reste au clou.	The table refuses. The cell stays empty, and the key stays on its nail.
+{0} entre en prison.	{0} goes to prison.
+Il se bat depuis sa cellule, avec les cartes de la prison.	They fight from their cell, with the prison's cards.
+À {0} d'ici	{0} from here
+Elle est sur la carte. L'étage suivant le libère aussi.	It's on the map. The next floor frees them too.
+La clé est marquée sur la carte, à {0} d'ici.	The key is marked on the map, {0} from here.
+{0} sort de prison.	{0} gets out of prison.
+Elle pendait à un clou, bien en vue.	It was hanging on a nail, in plain sight.
+{0} sort de prison et retrouve son jeu, ses reliques et ses fioles.	{0} gets out of prison and recovers their deck, relics and vials.
+Pas depuis la prison.	Not from prison.
+CLÉ	KEY
+La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.	The prison key: by entering, the table frees the prisoner. But every step makes the angels stronger.
+Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.	They get out on the next floor, or when the table takes the key, marked on the map. In a tie, the Chief decides.
+Personne n'entre, personne ne gagne rien.	No one goes in, no one gains anything.
+Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	A free cell. If one of you goes in, each of the others gets {0} relics and {1} upgraded cards.
+Qui entre en prison ?	Who goes to prison?
+Il se bat depuis sa cellule, sans son jeu	They fight from their cell, without their deck
+Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	You fight from your cell. Nothing reaches you, and your deck is waiting outside.
+Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	You voted. The table went elsewhere. Someone is holding the map for you.
+Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	This is not the path you had chosen. One of you already knew.
+Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Your feet obeyed someone. Not you. Look for the one who isn't surprised.
+Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Once per floor, they open each of their three eyes, move the Door and divert the table.
+Il a aussi trois sabotages pour la partie.	They also have three sabotages for the game.
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Your three eyes, once per floor each: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. Also once per floor, you can move the Door, and divert the table: it goes where you want. The table sees the effect, never who. Unmasked, you cost Melchisédech an eye for the final fight; an innocent condemned gives it back.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the table to divert and the Revelation.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the table to divert.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, the table to divert and the Revelation.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner.	Everything comes back to you, as to the first Possessed: your three eyes, the table to divert.
+La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant.	The Door has already moved on this floor: you will move it on the next one.
+au nord	to the north
+à l'est	to the east
+au sud	to the south
+à l'ouest	to the west
+le nord	the north
+l'est	the east
+le sud	the south
+l'ouest	the west
+L'Œil qui piège : la case {0} est piégée. Personne d'autre ne sait laquelle.	The Snaring Eye: the tile {0} is trapped. No one else knows which.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	The Snaring Eye on the tile {0}: that is the way the table will want to go. This mystery will be spoiled.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	The Snaring Eye on the tile {0}: that is the way the table will want to go. This combat will have one more major angel.
+{0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: the tile {1} is sabotaged. No one knows which, nor by whom.
+Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	On the map, once per floor: the Door goes far from its place, to a never-seen tile.
+La table le voit, sans savoir qui.	The table sees it, without knowing who.
+En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	In the blink of an eye, the floor's Door went far from its place: the Possessed wanted it. Who is it? No one knows.
+Elle ne bougera plus.	It will not move again.
+Il ne pourra plus le faire avant l'étage suivant.	They can't do it again before the next floor.
+Il ne pourra plus le faire.	They can't do it again.
+Détourner la table	Divert the table
+détourner la table	divert the table
+table détournée	diverted table
+Sur la carte, une fois par étage : choisis une direction. Au prochain déplacement, la table y va, quel que soit le vote. Elle le verra à ce moment-là, sans savoir qui.	On the map, once per floor: choose a direction. On the next move, the table goes there, whatever the vote. It will see it then, without knowing who.
+La table a été détournée	The table was diverted
+Au prochain déplacement, la table partira {0}, quel que soit le vote. Vote comme si de rien n'était.	On the next move, the table will go {0}, whatever the vote. Vote as if nothing were wrong.
+La table partait déjà {0} : ton détour n'est pas dépensé.	The table was already going {0}: your detour isn't spent.
+Ton détour a marché.	Your detour worked.
+Tu pourras recommencer à l'étage suivant.	You can do it again on the next floor.
+La table partait {0}. Elle se retrouve {1}.	The table was going {0}. It ends up going {1}.
+La table est à un pas de la Porte. Déplace-la maintenant : tout ce qu'ils savent ne vaudra plus rien.	The table is one step from the Door. Move it now: everything they know will be worthless.
+La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois à cet étage.	The table is only 2 steps from the Door. Now is the time to move it: you'll do it only once on this floor.
+C'est décidé : la table partira {0}. Vote comme si de rien n'était.	It's decided: the table will go {0}. Vote as if nothing were wrong.
+La table est à {0} de la Porte. Détourne-la vers {1} : elle ira, quel que soit le vote.	The table is {0} from the Door. Divert it toward {1}: it will go, whatever the vote.
+Tu n'hérites pas des restes : trois yeux, tes sabotages, tout est à toi, comme au premier.	You don't inherit leftovers: three eyes, your sabotages, it's all yours, like the first.
+L'anneau commande : la table part {0}.	The ring commands: the table goes {0}.
+{0} tranche : la table part {1}.	{0} decides: the table goes {1}.
+{0} tranche : {1}.	{0} decides: {1}.
+Une fois par étage, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.	Once per floor, the Possessed sends the Door far away, to a never-seen tile. The announcements are worth nothing now and the Chief reads the ball again.
+Une fois par étage, le possédé choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Elle le voit en partant, sans savoir qui.	Once per floor, the Possessed secretly chooses where the table will go on the next move, whatever the vote. It sees it on leaving, without knowing who.
+AU BAS DE LA CARTE	AT THE BOTTOM OF THE MAP
+{0} sabotages	{0} sabotages
+un sabotage	one sabotage
+Détour vers {0}, et {1}.	Detour toward {0}, and {1}.
+Détour vers {0}.	Detour toward {0}.
+Un détour, et {0}.	A detour, and {0}.
+Encore un détour.	One detour left.
+Plus rien à cet étage.	Nothing left on this floor.
+Déjà déplacée à cet étage.	Already moved on this floor.
+Clique la porte, une fois par étage.	Click the door, once per floor.
+Pendant le vote, une fois par étage.	During the vote, once per floor.
+Elle change de case. Les annonces ne valent plus rien, et le Chef relit la boule.	It changes tiles. The announcements are worth nothing now, and the Chief reads the ball again.
+Elle change de case.	It changes tiles.
+LA TABLE VOULAIT	THE TABLE WANTED
+ELLE EST PARTIE	IT WENT
+TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	YOUR POWERS ON THE MAP  ·  the ball and the Door go with one click  ·  the others target a neighboring tile
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	YOUR POWERS ON THE MAP  ·  the Door goes with one click  ·  the others target a neighboring tile
+{0}  ·  où ira la table au prochain déplacement ?	{0}  ·  where will the table go on the next move?
+vers {0} au prochain départ	toward {0} on the next move
+C'est décidé : la table ira vers {0}.	It's decided: the table will go toward {0}.
+En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Besides their three eyes, the Possessed has three sabotages: spoil an event, unleash a major angel (once each), and cloud the ball {0} times. You never know which one is gone. A new Possessed gets them all back.
+LE POSSÉDÉ PEUT ENCORE	THE POSSESSED CAN STILL
+Le possédé l'a déjà fait.	The Possessed already did it.
+C'est le dernier étage : il ne pourra plus.	This is the last floor: they can't anymore.
+Il pourra recommencer à l'étage suivant.	They can do it again on the next floor.
+Le possédé peut encore le faire, une fois à cet étage.	The Possessed can still do it, once on this floor.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	During the direction vote, they send the Door far from its place, to a never-seen tile.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	They secretly choose where the table will go on the next move, whatever the vote. You'll see it on leaving, without knowing who.
+SANS HÉROS	NO HERO
+Elles vont dans n'importe quel deck.	They go in any deck.
+D'OÙ ELLES VIENNENT	WHERE THEY COME FROM
+<b>Les Atouts</b> : un pour chacun, derrière la Porte de chaque étage.	<b>Trumps</b>: one for each player, behind the Door of every floor.
+<b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>Rares</b>: they fall from the sky, on an Abduction day.
+<b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>Tokens</b>: they slip into your hand without asking.
+Atouts	Trumps
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	They can also move the Door and divert the table, once per floor.
+Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	Divert the table: choose where it will go on the next move, whatever the vote. Once per floor. Then vote like everyone else.
+SON	SOUND
+JEU	GAME
+IMAGE	PICTURE
+celle des lieux et des combats	for places and combats
+les coups, les cartes, l'ambiance	blows, cards, ambience
+le narrateur, écrit en haut de l'écran	the narrator, written at the top of the screen
+la vitesse des gestes en combat	how fast things move in combat
+ANIMATIONS	ANIMATIONS
+1 à 0 : une carte  ·  E : fin du tour	1 to 0: a card  ·  E: end turn
+Bêta 13 · décembre	Beta 13 · December
+Des parties plus courtes.	Shorter games.
+Moins de combats, plus d'événements.	Fewer combats, more events.
+En Ombre, le Hibou frappe bien plus fort.	In Shadow, the Owl hits much harder.
+Il frappe au hasard : l'ange visé est marqué.	It strikes at random: the targeted angel is marked.
+Ses cartes changent d'image en Ombre.	Its cards change pictures in Shadow.
+Le traître peut détourner la table.	The traitor can divert the table.
+Il déplace la Porte une fois par étage.	They move the Door once per floor.
+L'étage 2 est encore plus petit.	Floor 2 is even smaller.
+Le Péage est refait : un volontaire suffit.	The Toll is redone: one volunteer is enough.
+« Comment jouer » se lit en images.	"How to play" is now told in pictures.
+Le Lexique de la Collection aussi.	So is the Collection's Glossary.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	In Shadow, your cards strike very hard, at a random angel. Back in Light, the whole table shields itself.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Chiaroscuro: in Shadow, its cards strike very hard, at a random angel. The Long Night: keeps its Vigil cards, which grow every turn. The Shepherd: supports its allies and makes the angels confess.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Thirteen places set. On the menu: "Let each feed his neighbor."
@@ -7109,29 +7243,29 @@ Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres a
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} switches to Shadow: it strikes much harder, but the Shadow picks the angel.
 L'Ombre l'a tiré au hasard : la prochaine carte de {0} qui frappe un ange tombe sur lui. Puis elle en désigne un autre.	The Shadow picked it at random: the next card of {0} that strikes an angel lands on it. Then the Shadow picks another.
 Désigné	Shadowed
-{0} à l'ange désigné	{0} to the shadowed angel
-à l'ange désigné	to the shadowed angel
-l'ange désigné	the shadowed angel
+{0} à l'ange désigné	{0} to the targeted angel
+à l'ange désigné	to the targeted angel
+l'ange désigné	the targeted angel
 sur la cible	on the target
 sur lui	on it
-sur l'ange désigné	on the shadowed angel
-{0} dégâts à l'ange désigné	{0} damage to the shadowed angel
-{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} damage to the shadowed angel, +{1} per turn spent in your hand.
-{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} damage to the shadowed angel, +{1} per ally who has already ended their turn.
-{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} damage to the shadowed angel, +{1} per Confession on it.
-{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} damage to the shadowed angel, +{1} per card removed.
-{0} dégâts par Aveu sur l'ange désigné	{0} damage per Confession on the shadowed angel
+sur l'ange désigné	on the targeted angel
+{0} dégâts à l'ange désigné	{0} damage to the targeted angel
+{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} damage to the targeted angel, +{1} per turn spent in your hand.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} damage to the targeted angel, +{1} per ally who has already ended their turn.
+{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} damage to the targeted angel, +{1} per Confession on it.
+{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} damage to the targeted angel, +{1} per card removed.
+{0} dégâts par Aveu sur l'ange désigné	{0} damage per Confession on the targeted angel
 Il perd {0} Force ce tour.	It loses {0} Strength this turn.
-{0} dégâts à l'ange désigné et devient	{0} damage to the shadowed angel and becomes
-l'ange désigné et devient	the shadowed angel and becomes
-l'ange désigné. L'allié choisi devient	the shadowed angel. The chosen ally becomes
+{0} dégâts à l'ange désigné et devient	{0} damage to the targeted angel and becomes
+l'ange désigné et devient	the targeted angel and becomes
+l'ange désigné. L'allié choisi devient	the targeted angel. The chosen ally becomes
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	It strikes much harder: Attacks doubled, Block and heals turned into heavy damage. But the Shadow picks the angel, at random.
 deux fois	twice
 trois fois	three times
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal twice the damage. The Block and heals of its cards become three times their number in damage. But the Shadow picks the angel, at random.
 Forme du Hibou : ses Attaques font {0} les dégâts. L'Armure et les soins de ses cartes deviennent {1} leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal damage {0}. The Block and heals of its cards become damage, {1} their number. But the Shadow picks the angel, at random.
 Ange désigné	Shadowed angel
-ange désigné	shadowed angel
+ange désigné	targeted angel
 L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.	The Owl's Shadow picked it at random: the Owl's next card will land on it, then another angel will be picked.
 Tu pioches {0} cartes et reçois {1} énergie.	You draw {0} cards and get {1} energy.
 Tout le monde joue en même temps.	Everyone plays at the same time.
@@ -8074,7 +8208,6 @@ Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui ré
 La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. 	The table sees the effect, never who. An eye still closed at the Door is lost for the floor. 
 Tu portes Melchisédech. 	You carry Melchisédech. 
  se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	 reopens: Melchisédech can use it once more on this floor.
-L'Œil qui piège : la case au 	The Snaring Eye: the tile to the 
  est piégée. Personne d'autre ne sait laquelle.	 is trapped. No one else knows which.
  La table le voit, sans savoir qui.	 The table sees it, without knowing who.
 La Porte est partie à 	The Door has gone 
@@ -8090,7 +8223,6 @@ Maintenant. L'Œil qui frappe sur 	Now. The Striking Eye on
 L'Œil qui frappe sur 	The Striking Eye on 
  ? Les anges vont lui faire 	? The angels will deal them 
  : avec l'œil, 	: with the eye, 
-L'Œil qui piège sur la case au 	The Snaring Eye on the tile to the 
  : c'est par là que la table voudra passer. 	: that is the way the table will want to go. 
 Ce mystère sera gâché.	This mystery will be spoiled.
 Ce combat aura un ange majeur de plus.	This combat will have one more major angel.
@@ -8108,7 +8240,6 @@ Champion du festival : 	Festival champion:
  pièces. Le Diable hausse les épaules.	 coins. The Devil shrugs.
  allume l'anneau du Diable.	 lights the Devil's ring.
  déplacements, on ne vote plus : il choisit seul la route.	 moves, no more voting: they alone choose the route.
-L'anneau commande : la table part au 	The ring commands: the table heads 
  L'anneau s'éteint.	 The ring goes out.
 LE GROS LOT. 	THE JACKPOT. 
  pièces. Elles sont tièdes.	 coins. They are lukewarm.
@@ -8188,7 +8319,6 @@ Il jure que la Porte est à 	They swear the Door is
  d'ici. Il a raison une fois sur deux.	 from here. They're right one time in two.
 Par la lucarne, toi seul l'as vu : la Porte est à 	Through the skylight, you alone saw it: the Door is 
  d'ici. C'est sûr.	 from here. It's certain.
- : la case au 	: the tile to the 
  est sabotée. Personne ne sait laquelle, ni par qui.	 is sabotaged. No one knows which, nor by whom.
 Il lui reste 	He has 
  yeux à ouvrir à cet étage.	 eyes left to open on this floor.
@@ -8230,7 +8360,6 @@ La démocratie a un prix.	Democracy has a price.
 « Tous les animaux sont égaux ; certains sont Chefs. 	"All animals are equal; some are Chiefs. 
  pièces, et vous êtes Chef à vie : plus d'élection. Je vous donne mon bicorne. »	 coins, and you're Chief for life: no more elections. I'll give you my bicorne."
  pièces, et la couronne de l'étage est à vous. »	 coins, and the floor's crown is yours."
- tranche : la table part au 	 decides: the table heads 
  conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	 objects: "I object!" The crystal ball is shown to the whole table.
 La boule montrait à 	The ball showed 
  : la Porte à 	: the Door at 
@@ -9196,7 +9325,6 @@ Bulle 	Bubble
 l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	the Snaring Eye on the map. The table sees the effect, never who. Unmasking the Possessed makes him lose one for the final combat.
 Le possédé peut encore le faire, une seule fois. 	The Possessed can still do it, only once. 
 Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. 	The Possessed already did it. A new Possessed can do it again. 
-au 	to the 
 aux 	to the 
  charges. 	 charges. 
  charge. 	 charge. 

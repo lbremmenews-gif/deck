@@ -1695,7 +1695,6 @@ Tu portes Melchisédech. {0}	Llevas a Melquisedec. {0}
 {0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0} se vuelve a abrir: Melquisedec podrá usarlo otra vez en este piso.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Todo vuelve a ti, como al primer poseído: tus tres ojos, tus sabotajes, la Puerta por mover.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Todo vuelve a ti, como al primer poseído: tus tres ojos, la Puerta por mover.
-L'Œil qui piège : la case au {0} est piégée. Personne d'autre ne sait laquelle.	El Ojo que tiende trampas: la casilla al {0} tiene trampa. Nadie más sabe cuál.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	En el mapa, una sola vez: la Puerta se va lejos de aquí, a una casilla nunca vista. Los anuncios ya no valen nada, y el Jefe debe volver a leer la bola. La mesa lo ve, sin saber quién.
 La Porte est partie à {0} d'ici. Toi seul sais où.	La Puerta se ha ido a {0} de aquí. Solo tú sabes dónde.
 Toutes les annonces d'avant ne valent plus rien. {0}	Todos los anuncios anteriores ya no valen nada. {0}
@@ -1703,8 +1702,6 @@ Toutes les annonces d'avant ne valent plus rien. {0}	Todos los anuncios anterior
 Maintenant. L'Œil qui frappe sur {0} : les anges vont lui faire {1}, et {2} avec l'œil. Il n'a que {3} PV.	Ahora. El Ojo que golpea sobre {0}: los ángeles le van a hacer {1}, y {2} con el ojo. Solo tiene {3} PV.
 {0} n'a plus que {1} PV. L'Œil qui réveille lui en rendrait {2}.	A {0} solo le quedan {1} PV. El Ojo que despierta le devolvería {2}.
 L'Œil qui frappe sur {0} ? Les anges vont lui faire {1} : avec l'œil, {2}.	¿El Ojo que golpea sobre {0}? Los ángeles le van a hacer {1}: con el ojo, {2}.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	El Ojo que tiende trampas en la casilla al {0}: por ahí querrá pasar la mesa. Ese misterio se estropeará.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	El Ojo que tiende trampas en la casilla al {0}: por ahí querrá pasar la mesa. Ese combate tendrá un ángel mayor de más.
 Tes deux yeux de combat n'ont pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	Tus dos ojos de combate aún no han servido en este piso. En la Puerta, se cerrarán para nada.
 Un de tes yeux de combat n'a pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	Uno de tus ojos de combate aún no ha servido en este piso. En la Puerta, se cerrará para nada.
 {0} yeux ouverts	{0} ojos abiertos
@@ -1791,8 +1788,6 @@ Champion du festival : {0}. Le Diable lui parle à l'oreille.	Campeón del festi
 {0} allume l'anneau du Diable.	{0} enciende el anillo del Diablo.
 Pendant {0} déplacements, on ne vote plus : il choisit seul la route.	Durante {0} desplazamientos, ya no se vota: él solo elige la ruta.
 {0} déplacements	{0} desplazamientos
-L'anneau commande : la table part au {0}. Encore {1}.	El anillo manda: la mesa va al {0}. Quedan {1}.
-L'anneau commande : la table part au {0}. L'anneau s'éteint.	El anillo manda: la mesa va al {0}. El anillo se apaga.
 LE GROS LOT. {0} dents à vous tous : le Diable paie une carte Légendaire à chacun.	EL GORDO. {0} dientes entre todos: el Diablo paga una carta Legendaria a cada uno.
 +{0} pièces. Elles sont tièdes.	+{0} monedas. Están tibias.
 {0}. Le bouchon a été mâché.	{0}. El tapón está mordisqueado.
@@ -1973,7 +1968,6 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	To
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Jura que la Puerta está a {0} de aquí. Acierta una vez de cada dos.
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Por el tragaluz, solo tú lo has visto: la Puerta está a {0} de aquí. Es seguro.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	La bola está turbia: el próximo Jefe leerá mal por {0} pasos.
-{0} : la case au {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: la casilla al {1} está saboteada. Nadie sabe cuál, ni por quién.
 Il lui reste {0} yeux à ouvrir à cet étage.	Le quedan {0} ojos por abrir en este piso.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Solo le quedan {0}. Solo un nuevo poseído los recuperaría todos.
 « {0} » ne sert qu'une fois par possédé : c'est fait.	«{0}» solo sirve una vez por poseído: ya está hecho.
@@ -2068,7 +2062,6 @@ Fumée blanche : {0} reste Chef.	Fumata blanca: {0} sigue siendo Jefe.
 
 # ArcanaGame.Tranche.cs
 Je conteste !	¡Protesto!
-{0} tranche : la table part au {1}.	{0} decide: la mesa va al {1}.
 {0} conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	{0} protesta: «¡Protesto!» La bola de cristal se muestra a toda la mesa.
 La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	La bola mostraba a {0}: la Puerta a {1}. El anuncio del Jefe: {2}.
 Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas {1}.	Mentiroso: {0} pierde el puesto de Jefe. Se elige a otro Jefe para el piso, y no será {1}.
@@ -2884,6 +2877,7 @@ La prochaine Attaque d'un autre joueur que {0} sur lui est jouée deux fois.	El 
 Chacun de ses coups fait {0} dégâts de moins.	Cada uno de sus golpes hace {0} de daño menos.
 Chacun de ses coups fait {0} dégât de moins.	Cada uno de sus golpes hace {0} de daño menos.
 La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	La Presa de {0}: sus golpes y mordiscos le hacen +{1}, los de sus aliados +{2}. Cuando cae, él roba 1 carta y gana 1 de energía.
+La Proie de {0} : ses coups et ses morsures lui font +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	La Presa de {0}: sus golpes y mordiscos le hacen +{1}. Cuando cae, roba 1 carta y gana 1 de energía.
 Chacun de ses coups fait +{0} dégâts.	Cada uno de sus golpes hace +{0} de daño.
 Chacun de ses coups fait +{0} dégât.	Cada uno de sus golpes hace +{0} de daño.
 Ce tour-ci, les coups qu'il reçoit font double dégâts. Quelqu'un, à la table, l'a voulu.	Este turno, los golpes que recibe hacen el doble de daño. Alguien en la mesa lo ha querido.
@@ -3240,6 +3234,7 @@ Ma direction	Mi dirección
 À TOI :	TE TOCA:
 CLIQUE UNE DIRECTION	ELIGE UNA DIRECCIÓN
 TU MONTRES	TÚ SEÑALAS
+Tu peux encore changer.	Aún puedes cambiar.
 Tu peux aussi cliquer une case voisine, sur la carte.	También puedes hacer clic en una casilla vecina del mapa.
 Personne n'a encore montré de direction.	Nadie ha señalado aún una dirección.
 Aller {0}	Ir {0}
@@ -5637,7 +5632,6 @@ générée par IA : Eleven Music (ElevenLabs) via Higgsfield ; la Foire et les B
 calculés par programme pour le jeu	calculados por programa para el juego
 POLICES	TIPOGRAFÍAS
 Grenze et Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel) : SIL OFL 1.1	Grenze y Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel): SIL OFL 1.1
-DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)
 MOTEUR	MOTOR
 Unity 6 : TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)	Unity 6: TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)
 ÉMOJIS	EMOJIS
@@ -5893,6 +5887,148 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display y LXGW WenKai (OFL 1.1)
+{0} : {1} anges achevés.	{0}: {1} ángeles rematados.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	A pata alzada. Si es el poseído, queda liberado, los demás reciben una reliquia y Melquisedec cambia de huésped en secreto. ¿Un inocente? Queda maldito, y Melquisedec recupera un ojo.
+L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	El ángel que acecha el Perro. Los golpes y mordiscos del Perro le hacen +{0}. Cuando cae, roba {1} carta y gana {2} de energía.
+Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Cambia de forma; luego {0} de daño al ángel señalado. Roba {1}.
+pas depuis la prison	desde la prisión, no
+Bêta {0}	Beta {0}
+Assiette Volante	Platillo Volante
+Concert de Barreaux	Concierto de Barrotes
+Le Parloir	El Locutorio
+TOUS tes alliés gagnent {0} Armure.	TODOS tus aliados ganan {0} de Armadura.
+Il se bat depuis sa cellule avec les cartes de la prison. Rien ne l'atteint, ni ange ni allié. Il sort avec la clé, ou à l'étage suivant.	Lucha desde su celda con las cartas de la prisión. Nada le alcanza, ni ángel ni aliado. Sale con la llave, o en el piso siguiente.
+En prison	En prisión
+La prison de Guantanamen	La prisión de Guantanamén
+La Clé	La Llave
+Celui qui y entre se bat depuis sa cellule, sans son jeu, jusqu'à la clé ou l'étage suivant. Chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Quien entra lucha desde su celda, sin su mazo, hasta la llave o el piso siguiente. Cada uno de los demás recibe {0} reliquias y {1} cartas mejoradas.
+Refuser : personne n'est enfermé, personne ne gagne rien.	Rechazar: nadie queda encerrado, nadie gana nada.
+La table refuse. La cellule reste vide, et la clé reste au clou.	La mesa se niega. La celda queda vacía, y la llave, en su clavo.
+{0} entre en prison.	{0} entra en prisión.
+Il se bat depuis sa cellule, avec les cartes de la prison.	Lucha desde su celda, con las cartas de la prisión.
+À {0} d'ici	A {0} de aquí
+Elle est sur la carte. L'étage suivant le libère aussi.	Está en el mapa. El piso siguiente también le libera.
+La clé est marquée sur la carte, à {0} d'ici.	La llave está marcada en el mapa, a {0} de aquí.
+{0} sort de prison.	{0} sale de prisión.
+Elle pendait à un clou, bien en vue.	Colgaba de un clavo, bien a la vista.
+{0} sort de prison et retrouve son jeu, ses reliques et ses fioles.	{0} sale de prisión y recupera su mazo, sus reliquias y sus frascos.
+Pas depuis la prison.	Desde la prisión, no.
+CLÉ	LLAVE
+La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.	La llave de la prisión: al entrar, la mesa libera al prisionero. Pero cada paso hace más fuertes a los ángeles.
+Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.	Sale en el piso siguiente, o cuando la mesa coge la llave, marcada en el mapa. En caso de empate, decide el Jefe.
+Personne n'entre, personne ne gagne rien.	Nadie entra, nadie gana nada.
+Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Una celda libre. Si uno de vosotros entra, cada uno de los demás recibe {0} reliquias y {1} cartas mejoradas.
+Qui entre en prison ?	¿Quién entra en prisión?
+Il se bat depuis sa cellule, sans son jeu	Lucha desde su celda, sin su mazo
+Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Luchas desde tu celda. Nada te alcanza, y tu mazo te espera fuera.
+Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Votasteis. La mesa se fue a otra parte. Alguien sostiene el mapa por vosotros.
+Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Este no es el camino que habíais elegido. Uno de vosotros ya lo sabía.
+Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Vuestros pies obedecieron a alguien. No a vosotros. Buscad a quien no se sorprende.
+Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Una vez por piso, abre cada uno de sus tres ojos, mueve la Puerta y desvía la mesa.
+Il a aussi trois sabotages pour la partie.	También tiene tres sabotajes para la partida.
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Tus tres ojos, una vez por piso cada uno: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. También una vez por piso puedes mover la Puerta y desviar la mesa: va adonde tú quieras. La mesa ve el efecto, nunca quién. Si te desenmascaran, Melchisédech pierde un ojo para el combate final; un inocente condenado se lo devuelve.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar y la Revelación.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	Lo recuperas todo, como el primer poseído: tus tres ojos, la mesa por desviar y la Revelación.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner.	Lo recuperas todo, como el primer poseído: tus tres ojos, la mesa por desviar.
+La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant.	La Puerta ya se ha movido en este piso: la moverás en el siguiente.
+au nord	al norte
+à l'est	al este
+au sud	al sur
+à l'ouest	al oeste
+le nord	el norte
+l'est	el este
+le sud	el sur
+l'ouest	el oeste
+L'Œil qui piège : la case {0} est piégée. Personne d'autre ne sait laquelle.	El Ojo que tiende trampas: la casilla {0} tiene trampa. Nadie más sabe cuál.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	El Ojo que tiende trampas en la casilla {0}: por ahí querrá pasar la mesa. Ese misterio se estropeará.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	El Ojo que tiende trampas en la casilla {0}: por ahí querrá pasar la mesa. Ese combate tendrá un ángel mayor de más.
+{0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: la casilla {1} está saboteada. Nadie sabe cuál, ni por quién.
+Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	En el mapa, una vez por piso: la Puerta se va lejos de su sitio, a una casilla nunca vista.
+La table le voit, sans savoir qui.	La mesa lo ve, sin saber quién.
+En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	En un abrir y cerrar de ojos, la Puerta del piso se fue lejos de su sitio: el poseído lo quiso. ¿Quién es? Nadie lo sabe.
+Elle ne bougera plus.	Ya no se moverá.
+Il ne pourra plus le faire avant l'étage suivant.	No podrá volver a hacerlo hasta el piso siguiente.
+Il ne pourra plus le faire.	Ya no podrá volver a hacerlo.
+Détourner la table	Desviar la mesa
+détourner la table	desviar la mesa
+table détournée	mesa desviada
+Sur la carte, une fois par étage : choisis une direction. Au prochain déplacement, la table y va, quel que soit le vote. Elle le verra à ce moment-là, sans savoir qui.	En el mapa, una vez por piso: elige una dirección. En el próximo movimiento, la mesa va hacia allí, sea cual sea el voto. Lo verá en ese momento, sin saber quién.
+La table a été détournée	Han desviado la mesa
+Au prochain déplacement, la table partira {0}, quel que soit le vote. Vote comme si de rien n'était.	En el próximo movimiento, la mesa irá {0}, sea cual sea el voto. Vota como si nada.
+La table partait déjà {0} : ton détour n'est pas dépensé.	La mesa ya iba {0}: tu desvío no se gasta.
+Ton détour a marché.	Tu desvío ha funcionado.
+Tu pourras recommencer à l'étage suivant.	Podrás repetirlo en el piso siguiente.
+La table partait {0}. Elle se retrouve {1}.	La mesa iba {0}. Acaba yendo {1}.
+La table est à un pas de la Porte. Déplace-la maintenant : tout ce qu'ils savent ne vaudra plus rien.	La mesa está a un paso de la Puerta. Muévela ahora: todo lo que saben no valdrá nada.
+La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois à cet étage.	La mesa está a solo 2 pasos de la Puerta. Es el momento de moverla: solo lo harás una vez en este piso.
+C'est décidé : la table partira {0}. Vote comme si de rien n'était.	Está decidido: la mesa irá {0}. Vota como si nada.
+La table est à {0} de la Porte. Détourne-la vers {1} : elle ira, quel que soit le vote.	La mesa está a {0} de la Puerta. Desvíala hacia {1}: irá, sea cual sea el voto.
+Tu n'hérites pas des restes : trois yeux, tes sabotages, tout est à toi, comme au premier.	No heredas las sobras: tres ojos, tus sabotajes, todo es tuyo, como el primero.
+L'anneau commande : la table part {0}.	El anillo manda: la mesa va {0}.
+{0} tranche : la table part {1}.	{0} decide: la mesa va {1}.
+{0} tranche : {1}.	{0} decide: {1}.
+Une fois par étage, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.	Una vez por piso, el poseído manda la Puerta lejos, a una casilla nunca vista. Los anuncios ya no valen nada y el Jefe vuelve a leer la bola.
+Une fois par étage, le possédé choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Elle le voit en partant, sans savoir qui.	Una vez por piso, el poseído elige en secreto adónde irá la mesa en el próximo movimiento, sea cual sea el voto. Lo ve al partir, sin saber quién.
+AU BAS DE LA CARTE	AL PIE DEL MAPA
+{0} sabotages	{0} sabotajes
+un sabotage	un sabotaje
+Détour vers {0}, et {1}.	Desvío hacia {0}, y {1}.
+Détour vers {0}.	Desvío hacia {0}.
+Un détour, et {0}.	Un desvío, y {0}.
+Encore un détour.	Aún queda un desvío.
+Plus rien à cet étage.	Nada más en este piso.
+Déjà déplacée à cet étage.	Ya se ha movido en este piso.
+Clique la porte, une fois par étage.	Haz clic en la puerta, una vez por piso.
+Pendant le vote, une fois par étage.	Durante el voto, una vez por piso.
+Elle change de case. Les annonces ne valent plus rien, et le Chef relit la boule.	Cambia de casilla. Los anuncios ya no valen nada, y el Jefe vuelve a leer la bola.
+Elle change de case.	Cambia de casilla.
+LA TABLE VOULAIT	LA MESA QUERÍA
+ELLE EST PARTIE	HA IDO
+TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la bola y la Puerta, con un clic  ·  los demás apuntan a una casilla vecina
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la Puerta, con un clic  ·  los demás apuntan a una casilla vecina
+{0}  ·  où ira la table au prochain déplacement ?	{0}  ·  ¿adónde irá la mesa en el próximo movimiento?
+vers {0} au prochain départ	hacia {0} en la próxima salida
+C'est décidé : la table ira vers {0}.	Está decidido: la mesa irá hacia {0}.
+En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene tres sabotajes: estropear un evento, soltar un ángel mayor (una vez cada uno) y enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+LE POSSÉDÉ PEUT ENCORE	EL POSEÍDO AÚN PUEDE
+Le possédé l'a déjà fait.	El poseído ya lo ha hecho.
+C'est le dernier étage : il ne pourra plus.	Es el último piso: ya no podrá.
+Il pourra recommencer à l'étage suivant.	Podrá repetirlo en el piso siguiente.
+Le possédé peut encore le faire, une fois à cet étage.	El poseído aún puede hacerlo, una vez en este piso.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Durante el voto de dirección, manda la Puerta lejos de su sitio, a una casilla nunca vista.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	Elige en secreto adónde irá la mesa en el próximo movimiento, sea cual sea el voto. Lo veréis al partir, sin saber quién.
+SANS HÉROS	SIN HÉROE
+Elles vont dans n'importe quel deck.	Van en cualquier mazo.
+D'OÙ ELLES VIENNENT	DE DÓNDE VIENEN
+<b>Les Atouts</b> : un pour chacun, derrière la Porte de chaque étage.	<b>Los Triunfos</b>: uno para cada uno, tras la Puerta de cada piso.
+<b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>Las raras</b>: caen del cielo, un día de Abducción.
+<b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>Las fichas</b>: se cuelan en tu mano sin pedir permiso.
+Atouts	Triunfos
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	También puede mover la Puerta y desviar la mesa, una vez por piso.
+Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	Desviar la mesa: elige adónde irá en la próxima salida, sea cual sea el voto. Una vez por piso. Luego vota como todos.
+SON	SONIDO
+JEU	JUEGO
+IMAGE	IMAGEN
+celle des lieux et des combats	la de los lugares y los combates
+les coups, les cartes, l'ambiance	los golpes, las cartas, el ambiente
+le narrateur, écrit en haut de l'écran	el narrador, escrito en lo alto de la pantalla
+la vitesse des gestes en combat	la velocidad de los gestos en combate
+ANIMATIONS	ANIMACIONES
+1 à 0 : une carte  ·  E : fin du tour	1 a 0: una carta  ·  E: fin del turno
+Bêta 13 · décembre	Beta 13 · diciembre
+Des parties plus courtes.	Partidas más cortas.
+Moins de combats, plus d'événements.	Menos combates, más eventos.
+En Ombre, le Hibou frappe bien plus fort.	En Sombra, el Búho golpea mucho más fuerte.
+Il frappe au hasard : l'ange visé est marqué.	Golpea al azar: el ángel elegido queda señalado.
+Ses cartes changent d'image en Ombre.	Sus cartas cambian de imagen en Sombra.
+Le traître peut détourner la table.	El traidor puede desviar la mesa.
+Il déplace la Porte une fois par étage.	Mueve la Puerta una vez por piso.
+L'étage 2 est encore plus petit.	El piso 2 es aún más pequeño.
+Le Péage est refait : un volontaire suffit.	El Peaje está rehecho: basta un voluntario.
+« Comment jouer » se lit en images.	«Cómo jugar» se lee en imágenes.
+Le Lexique de la Collection aussi.	El Glosario de la Colección también.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	En Sombra, tus cartas golpean muy fuerte, a un ángel al azar. Al volver a la Luz, toda la mesa se protege.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Claroscuro: en Sombra, sus cartas golpean muy fuerte, a un ángel al azar. La Larga Noche: guarda sus cartas de Vigilia, que crecen cada turno. El Pastor: apoya a sus aliados y hace confesar a los ángeles.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Trece cubiertos. En el menú: «Que cada uno alimente a su prójimo.»
@@ -6066,10 +6202,12 @@ Décompte : 	Recuento:
 Au Carole Hotel, Napoléon vend la place de Chef à vie.	En el Carole Hotel, Napoleón vende el puesto de Jefe vitalicio.
 Un Conclave par étage peut le changer, sauf après Napoléon.	Un Cónclave por piso puede cambiarlo, salvo después de Napoleón.
 Tu pars avec des attaques et des armures simples. 	Empiezas con ataques y armaduras simples. 
+ La table le voit, sans savoir qui.	 La mesa lo ve, sin saber quién.
 Les annonces d'avant ne valent plus rien. 	Los anuncios anteriores ya no valen nada. 
 Un œil de Melchisédech se rouvre. 	Un ojo de Melquisedec se vuelve a abrir. 
 Pièce 	Moneda 
  PAS	 PASOS
+ Tu peux encore changer.	 Aún puedes cambiar.
 Éclat 	Estallido 
 Région 	Región 
 Héros 	Héroes 
@@ -6083,6 +6221,8 @@ PAS 	PASOS
  Force	 Fuerza
  Entaille	 Tajo
  Armure	 Armadura
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Los anuncios ya no valen nada, y el Jefe debe volver a leer la bola.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Los anuncios ya no valen nada, y se elige un nuevo Jefe.
 Page 	Página 
 Morsure 	Mordisco 
 Fiole 	Frasco 

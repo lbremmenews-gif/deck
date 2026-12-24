@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Deck.Rules.Arcana;
+using Deck.Rules.Flow;
+using Xunit;
+
+namespace Deck.Rules.Tests
+{
+    /// Espagnol, italien, allemand, russe et chinois (Loïc, 24 décembre). Une phrase absente d'une table s'affiche en anglais : ce n'est pas une erreur,
+    /// sauf pour les cartes, les reliques, les fioles, les événements et « Comment jouer ». Voir Docs/anglais/README.md.
+    [Collection("Langue")]
+    public class LanguesTests
+    {
+        private static readonly string Root = Find();
+        private static readonly Dictionary<string, List<(string Fr, string To)>> Tables = new[] { "es", "it", "de", "ru", "zh" }.ToDictionary(l => l, Read);
+
+        public static IEnumerable<object[]> All => Tables.Keys.Select(l => new object[] { l });
+
+        private static string Find()
+        {
+            for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "Unity/Assets/_Project/Resources/Loc/en.txt"))) return d.FullName;
+            throw new FileNotFoundException("Resources/Loc/en.txt");
+        }
+
+        private static string FileOf(string lang) => Path.Combine(Root, "Unity/Assets/_Project/Resources/Loc/" + lang + ".txt");
+
+        private static List<(string, string)> Read(string lang)
+            => File.ReadAllLines(FileOf(lang)).Where(l => l.Length > 0 && l[0] != '#').Select(l => { int t = l.IndexOf('\t'); return t < 0 ? (l, "") : (l.Substring(0, t), l.Substring(t + 1)); }).ToList();
+
+        private static void None(string lang, IEnumerable<string> bad)
+        {
+            var l = bad.Distinct().ToList();
+            Assert.True(l.Count == 0, l.Count + " à corriger dans Resources/Loc/" + lang + ".txt (mode d'emploi : Docs/anglais/README.md) :\n" + string.Join("\n", l.Take(40)));
+        }
+
+        [Fact]
+        public void Chaque_langue_du_jeu_a_sa_table()
+        {
+            Assert.Equal(Loc.Codes.Length, Loc.Names.Length);
+            foreach (string code in Loc.Codes.Where(c => c != Loc.French)) Assert.True(File.Exists(FileOf(code)), FileOf(code));
+        }
+
+        [Theory, MemberData(nameof(All))]
+        public void La_table_est_bien_formee(string lang)
+        {
+            var rows = Tables[lang];
+            Assert.True(rows.Count > 5000);
+            None(lang, rows.Where(r => r.To.Trim().Length == 0 && r.Fr != "Le " || r.To.Contains('\t')).Select(r => "vide : " + r.Fr));
+            None(lang, rows.GroupBy(r => r.Fr).Where(g => g.Count() > 1).Select(g => "en double : " + g.Key));
+            string Marks(string s) => string.Join(",", Regex.Matches(s, @"\{\w+\}|</?(?:b|i|size|color|font)\b").Select(m => m.Value).Distinct().OrderBy(x => x, StringComparer.Ordinal));
+            None(lang, rows.Where(r => Marks(r.Fr) != Marks(r.To)).Select(r => "trous ou balises : " + r.Fr + "  →  " + r.To));
+        }
+
+        /// Un « а » russe et un « a » latin se ressemblent, mais viennent de deux polices ; un caractère chinois absent de la police fait un carré vide.
+        [Theory, MemberData(nameof(All))]
+        public void Chaque_langue_a_son_alphabet(string lang)
+        {
+            bool Cyr(char c) => c >= '\u0400' && c < '\u0530';
+            bool Han(char c) => c >= '\u3400' && c < '\ua000';
+            var rows = Tables[lang];
+            if (lang != "ru") None(lang, rows.Where(r => r.To.Any(Cyr)).Select(r => r.To));
+            if (lang != "zh") None(lang, rows.Where(r => r.To.Any(Han)).Select(r => r.To));
+            if (lang == "ru") None(lang, rows.SelectMany(r => Regex.Matches(r.To.Replace("\\n", " "), @"\w+").Select(m => m.Value)).Where(w => w.Any(Cyr) && w.Any(c => char.IsLetter(c) && !Cyr(c))));
+            if (lang != "zh") return;
+            var font = new HashSet<char>(File.ReadAllText(Path.Combine(Root, "Tools/polices/chinois.txt")));
+            None(lang, rows.SelectMany(r => r.To.Where(c => c >= '\u3000' && !font.Contains(c))).Select(c => c + " : absent de la police, relancer Tools/polices/make_loc_fonts.py"));
+        }
+
+        [Theory, MemberData(nameof(All))]
+        public void Cartes_et_evenements_sont_traduits(string lang)
+        {
+            var texts = new List<string>();
+            ArcanaCatalog c = ArcanaContent.Build();
+            texts.AddRange(c.Cards.Values.SelectMany(x => new[] { x.Name, x.Text }).Concat(c.BossCards.Values.SelectMany(x => new[] { x.Name, x.Text })));
+            texts.AddRange(c.Relics.Values.SelectMany(x => new[] { x.Name, x.Text }).Concat(c.Fioles.Values.SelectMany(x => new[] { x.Name, x.Text })));
+            foreach (VoteEvent e in GridFlowTests.NewGame(1).Cat.Events.Values)
+            {
+                texts.AddRange(new[] { e.Name, e.Text, e.Rules, e.WhisperLoyal, e.WhisperPossessed });
+                foreach (VoteOption o in e.Options.Concat(e.Tiers).Concat(new[] { e.Extra, e.Spoiled, e.Success, e.Failure }).Where(o => o != null))
+                    texts.AddRange(new[] { o.Label, o.Text, o.Result });
+            }
+            foreach (var p in ArcanaGame.CodexOf().howTo) { texts.Add(p.title); texts.Add(p.text); }
+            Loc.Load(File.ReadAllText(FileOf(lang)), lang);
+            var said = texts.Where(s => !string.IsNullOrEmpty(s)).Distinct().Select(s => (Fr: s, To: Loc.TryT(s))).ToList();
+            None(lang, said.Where(x => x.To == null).Select(x => x.Fr));
+            // les mêmes cadres pour tous : au plus une fois et demie le français, sinon l'écriture rapetisse trop
+            None(lang, said.Where(x => x.Fr.Length > 40 && x.To.Length > x.Fr.Length * 1.5).Select(x => x.Fr + "  →  " + x.To));
+        }
+
+        [Theory]
+        [InlineData("es", "Le Rat joue Dard sur le Crapaud.", "La Rata juega")]
+        [InlineData("it", "Le couteau revient dans la main du Rat.", "del Ratto")]
+        [InlineData("de", "LE TRIBUNAL", "DAS TRIBUNAL")]
+        [InlineData("ru", "La table est à 2 pas de la Porte. Détourne-la vers l'est : elle ira, quel que soit le vote.", "2 шага.")]
+        [InlineData("zh", "12 <b>Armure</b>.", "<b>")]
+        public void Les_phrases_composees_se_traduisent(string lang, string fr, string part)
+        {
+            Loc.Load(File.ReadAllText(FileOf(lang)), lang);
+            Assert.Contains(part, Loc.TryT(fr) ?? "(rien)");
+        }
+
+        [Fact]
+        public void Sans_traduction_la_phrase_s_affiche_en_anglais()
+        {
+            const string only = "Zorglub mange {0} frites.\tZorglub eats {0} fries.";
+            Loc.Load(File.ReadAllText(FileOf("de")), "de", only);
+            Assert.Equal("Zorglub eats 12 fries.", Loc.TryT("Zorglub mange 12 frites."));
+            Assert.Equal("Kröte", Loc.TryT("Le Crapaud"));
+        }
+
+        /// Des mots tenus ensemble pour l'écran (espace insécable, nobr) se traduisent comme les autres.
+        [Fact]
+        public void Les_espaces_insecables_ne_genent_pas()
+        {
+            Loc.Load(File.ReadAllText(FileOf("es")), "es");
+            Assert.Equal(Loc.TryT("La table a été détournée"), Loc.TryT("La table a\u00A0été <nobr>détournée</nobr>"));
+        }
+    }
+}

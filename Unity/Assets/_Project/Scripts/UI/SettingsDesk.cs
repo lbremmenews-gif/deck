@@ -10,17 +10,19 @@ namespace Deck.UI
     /// Les réglages, refaits le 24 décembre : neuf lignes tassées sur une feuille sont devenues trois pages de trois réglages (Son, Jeu, Image),
     /// chacun avec sa vignette, son nom et ses choix en grand. La même feuille s'ouvre à l'accueil (TitleMenu) et pendant la partie (menu Échap,
     /// CombatScreen), qui n'avait jusqu'ici ni l'affichage, ni la vitesse, ni les secousses, ni les effets.
+    /// Quatrième page, LANGUE : les sept langues du jeu, chacune écrite dans sa langue (Loc.Codes, Loc.Names).
     /// Images : Resources/Ui/feuille_reglages et reglage_*. Maquette, mêmes mesures et mêmes textes (lus ici) : node Docs/maquette-vfx/reglages.js.
     /// </summary>
     public static class SettingsDesk
     {
         public const float SdW = 1240f, SdH = 800f;
         // depuis le milieu de la feuille, y vers le bas
-        private const float SdTitleY = -334f, SdTabY = -236f, SdTabW = 236f, SdTabH = 62f, SdLineY = -206f;
+        private const float SdTitleY = -334f, SdTabY = -236f, SdTabW = 226f, SdTabH = 62f, SdLineY = -206f;
         private const float SdRowY = -112f, SdRowStep = 136f, SdIconX = -498f, SdIcon = 100f, SdNameX = -422f, SdNameW = 440f;
         private const float SdChoiceX = 46f, SdChoiceW = 514f, SdChoiceH = 60f, SdGap = 14f, SdFootY = 316f;
 
-        private static readonly string[] Pages = { "SON", "JEU", "IMAGE" };
+        private static readonly string[] Pages = { "SON", "JEU", "IMAGE", "LANGUE" };
+        private const int LanguagePage = 3;
         // identifiant | nom | une ligne d'explication | choix (rien : un volume)
         private static readonly string[] Rows =
         {
@@ -59,7 +61,11 @@ namespace Deck.UI
                 if (f != null) t.font = f;
                 t.alignment = align; t.characterSpacing = spacing; t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.NoWrap;
                 Local(t.rectTransform, x, y, w, h);
-                if (t.Measure(s).x > w + 1f) DebugOverflow = true;
+                if (t.Measure(s).x > w + 1f)
+                {
+                    if (Deck.Rules.Loc.IsFrench) DebugOverflow = true;
+                    else { t.enableAutoSizing = true; t.fontSizeMin = size * 0.55f; t.fontSizeMax = size; } // un mot plus long que le français rapetisse un peu
+                }
                 return t;
             }
             void Press(Image im, Action a) { im.raycastTarget = true; var b = im.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(() => a()); }
@@ -69,8 +75,8 @@ namespace Deck.UI
             if (sheet.sprite == null) { Local(sheet.rectTransform, 0f, 0f, SdW, SdH); sheet.color = UiKit.Cream; UiKit.InkOutline(sheet.gameObject, 5f); }
             Word(panel, "RÉGLAGES", 42f, UiKit.Ink, true, TextAlignmentOptions.Center, 0f, SdTitleY, 700f, 60f, 6f);
 
-            // les trois pages : des intercalaires posés sur le trait, comme dans la Collection
-            Color[] hue = { UiKit.Red, UiKit.Green, UiKit.Blue };
+            // les pages : des intercalaires posés sur le trait, comme dans la Collection
+            Color[] hue = { UiKit.Red, UiKit.Green, UiKit.Blue, UiKit.Ochre };
             for (int pass = 0; pass < 2; pass++) // les fermés d'abord, le trait, puis l'ouvert
             {
                 for (int i = 0; i < Pages.Length; i++)
@@ -90,7 +96,8 @@ namespace Deck.UI
                 if (pass == 0) { Image line = Img(panel, art, null); line.color = UiKit.Ink; Local(line.rectTransform, 0f, SdLineY, SdW - 120f, 3f); }
             }
 
-            for (int r = 0; r < 3; r++)
+            if (_page == LanguagePage) Languages();
+            else for (int r = 0; r < 3; r++)
             {
                 string[] q = Rows[_page * 3 + r].Split('|');
                 string id = q[0];
@@ -112,7 +119,7 @@ namespace Deck.UI
                 // chaque choix a la largeur de son mot ; la rangée remplit toujours la même place quand il y en a trois
                 var widths = new float[names.Length];
                 float sum = 0f;
-                for (int k = 0; k < names.Length; k++) { widths[k] = Mathf.Max(120f, names[k].Length * 14f + 60f); sum += widths[k]; }
+                for (int k = 0; k < names.Length; k++) { widths[k] = Mathf.Max(120f, Deck.Rules.Loc.T(names[k]).Length * LetterW() + 60f); sum += widths[k]; }
                 float room = SdChoiceW - SdGap * (names.Length - 1), grow = sum > room || names.Length > 2 ? room / sum : 1f, bx = SdChoiceX;
                 for (int k = 0; k < names.Length; k++)
                 {
@@ -124,6 +131,27 @@ namespace Deck.UI
                     bx += w + SdGap;
                 }
             }
+
+            // deux colonnes de grands boutons ; la langue du jeu est en jaune ; le reste de la feuille suit aussitôt
+            void Languages()
+            {
+                const float w = 420f, h = 78f, gapX = 40f, stepY = 100f;
+                string[] codes = Deck.Rules.Loc.Codes;
+                for (int k = 0; k < codes.Length; k++)
+                {
+                    string code = codes[k];
+                    bool lit = code == LocBoot.Language, alone = k == codes.Length - 1 && k % 2 == 0;
+                    float x = alone ? 0f : (k % 2 == 0 ? -0.5f : 0.5f) * (w + gapX), y = SdLineY + 76f + k / 2 * stepY;
+                    Image b = Pic(panel, lit ? "onglet_jaune" : "onglet_creme", x, y, w, h);
+                    TextMeshProUGUI t = Word(b.transform, Deck.Rules.Loc.Names[k], 28f, UiKit.Ink, true, TextAlignmentOptions.Center, 0f, 0f, w - 30f, h - 16f, 1f);
+                    if (lit) continue;
+                    HoverLift.Add(b, t.rectTransform, new Vector2(0f, -2f));
+                    Press(b, () => { LocBoot.Set(code); Again("clic"); });
+                }
+            }
+
+            // la place d'une lettre dans un choix : un caractère chinois prend toute sa case
+            float LetterW() => LocBoot.Language == Deck.Rules.Loc.Chinese ? 20f : 14f;
 
             void Volume(int which, float y)
             {

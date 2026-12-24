@@ -1690,7 +1690,6 @@ Tu portes Melchisédech. {0}	麦基洗德在你体内。{0}
 {0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0}重新睁开：麦基洗德本层可以再用一次。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	一切都归你，与第一任附身者一样：三只眼睛、破坏手段、可移动的门。
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	一切都归你，与第一任附身者一样：三只眼睛、可移动的门。
-L'Œil qui piège : la case au {0} est piégée. Personne d'autre ne sait laquelle.	陷阱之眼：{0}方的格子被设下陷阱。其他人都不知道是哪格。
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	地图上，仅限一次：门移到远处一个没人见过的格子。之前的报数作废，首领必须重新解读水晶球。全桌看得到，但不知道是谁。
 La Porte est partie à {0} d'ici. Toi seul sais où.	门移到了距此{0}的地方。只有你知道在哪。
 Toutes les annonces d'avant ne valent plus rien. {0}	之前的所有报数全部作废。{0}
@@ -1698,8 +1697,6 @@ Toutes les annonces d'avant ne valent plus rien. {0}	之前的所有报数全部
 Maintenant. L'Œil qui frappe sur {0} : les anges vont lui faire {1}, et {2} avec l'œil. Il n'a que {3} PV.	就是现在。对{0}使用打击之眼：天使将造成{1}，加上眼睛就是{2}。他只剩{3}点生命。
 {0} n'a plus que {1} PV. L'Œil qui réveille lui en rendrait {2}.	{0}只剩{1}点生命。唤醒之眼能让其恢复{2}点。
 L'Œil qui frappe sur {0} ? Les anges vont lui faire {1} : avec l'œil, {2}.	对{0}使用打击之眼？天使将造成{1}：加上眼睛就是{2}。
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	对{0}方的格子使用陷阱之眼：全桌会想走那里。那处谜团将被毁。
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	对{0}方的格子使用陷阱之眼：全桌会想走那里。那场战斗会多一位大天使。
 Tes deux yeux de combat n'ont pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	你的两只战斗之眼本层还没用过。到了门前，它们会白白闭上。
 Un de tes yeux de combat n'a pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	你有一只战斗之眼本层还没用过。到了门前，它会白白闭上。
 {0} yeux ouverts	{0}只眼睛睁开
@@ -1786,8 +1783,6 @@ Champion du festival : {0}. Le Diable lui parle à l'oreille.	庆典冠军：{0}
 {0} allume l'anneau du Diable.	{0}点亮了魔鬼的戒指。
 Pendant {0} déplacements, on ne vote plus : il choisit seul la route.	接下来{0}次移动不再投票：由他独自选择路线。
 {0} déplacements	{0}次移动
-L'anneau commande : la table part au {0}. Encore {1}.	戒指下令：全桌前往{0}方。还剩{1}。
-L'anneau commande : la table part au {0}. L'anneau s'éteint.	戒指下令：全桌前往{0}方。戒指熄灭了。
 LE GROS LOT. {0} dents à vous tous : le Diable paie une carte Légendaire à chacun.	大奖。你们一共{0}颗牙：魔鬼付给每人一张传说牌。
 +{0} pièces. Elles sont tièdes.	+{0}枚金币。还是温热的。
 {0}. Le bouchon a été mâché.	{0}。瓶塞被嚼过。
@@ -1967,7 +1962,6 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	�
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	他发誓门距此{0}。他一半的时候是对的。
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	从天窗里，只有你看到了：门距此{0}。这是确切的。
 La boule est troublée : le prochain Chef lira faux de {0} pas.	水晶球被搅浑了：下一位首领会读错{0}步。
-{0} : la case au {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}：{1}方的格子被破坏了。没人知道是哪格，也不知道是谁干的。
 Il lui reste {0} yeux à ouvrir à cet étage.	他本层还剩{0}只眼睛可以睁开。
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	他只剩{0}个了。只有新的附身者才能全部找回。
 « {0} » ne sert qu'une fois par possédé : c'est fait.	“{0}”每名附身者只能用一次：已经用过了。
@@ -2061,7 +2055,6 @@ Fumée blanche : {0} remplace {1}.	白烟升起：{0}取代{1}。
 Fumée blanche : {0} reste Chef.	白烟升起：{0}继续担任首领。
 
 # ArcanaGame.Tranche.cs
-{0} tranche : la table part au {1}.	{0}裁决：全桌前往{1}方。
 {0} conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	{0}大喊：“我抗议！”水晶球向全桌公开。
 La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	水晶球给{0}看到的是：门距{1}。首领宣布的是：{2}。
 Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas {1}.	骗子：{0}失去首领之位。重新选举本层首领，且不能是{1}。
@@ -2875,6 +2868,7 @@ La prochaine Attaque d'un autre joueur que {0} sur lui est jouée deux fois.	除
 Chacun de ses coups fait {0} dégâts de moins.	其每次攻击伤害-{0}。
 Chacun de ses coups fait {0} dégât de moins.	其每次攻击伤害-{0}。
 La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	{0}的猎物：其攻击和撕咬伤害+{1}，盟友的+{2}。猎物倒下时，他抽1张牌并获得1点能量。
+La Proie de {0} : ses coups et ses morsures lui font +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	{0}的猎物：其攻击和撕咬对它+{1}。它倒下时，抽1张牌并获得1点能量。
 Chacun de ses coups fait +{0} dégâts.	其每次攻击伤害+{0}。
 Chacun de ses coups fait +{0} dégât.	其每次攻击伤害+{0}。
 Ce tour-ci, les coups qu'il reçoit font double dégâts. Quelqu'un, à la table, l'a voulu.	本回合，受到的攻击伤害翻倍。桌上有人希望如此。
@@ -3231,6 +3225,7 @@ Ma direction	我的方向
 À TOI :	轮到你：
 CLIQUE UNE DIRECTION	点击一个方向
 TU MONTRES	你指向
+Tu peux encore changer.	还可以更改。
 Tu peux aussi cliquer une case voisine, sur la carte.	你也可以点击地图上相邻的格子。
 Personne n'a encore montré de direction.	还没有人指出方向。
 Aller {0}	前往{0}
@@ -5626,7 +5621,6 @@ générée par IA : Eleven Music (ElevenLabs) via Higgsfield ; la Foire et les B
 calculés par programme pour le jeu	由程序为本游戏计算
 POLICES	字体
 Grenze et Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel) : SIL OFL 1.1	Grenze与Grenze Gotisch（The Grenze Project Authors）、UnifrakturCook（j. 'mach' wust, Peter Wiegel）：SIL OFL 1.1
-DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)	DejaVu Serif（Bitstream Vera, DejaVu）、Liberation Sans（OFL 1.1）
 MOTEUR	引擎
 Unity 6 : TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)	Unity 6：TextMesh Pro、Netcode for GameObjects、Unity Gaming Services（Relay, Lobby）
 ÉMOJIS	表情符号
@@ -5882,6 +5876,148 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif（Bitstream Vera, DejaVu）、Liberation Sans、Alegreya、Ruslan Display、LXGW WenKai（OFL 1.1）
+{0} : {1} anges achevés.	{0}：终结{1}位天使。
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	举爪表决。若是附身者，他得到解脱，其他人获得一件遗物，麦基洗德秘密更换宿主。若是无辜者，他受到诅咒，麦基洗德找回一只眼睛。
+L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	狗追踪的天使。狗的攻击和撕咬对它伤害+{0}。它倒下时，狗抽{1}张牌并获得{2}点能量。
+Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	切换形态，然后对指定天使造成{0}点伤害。抽{1}张牌。
+pas depuis la prison	狱中不行
+Bêta {0}	测试版{0}
+Assiette Volante	飞碟
+Concert de Barreaux	铁栏音乐会
+Le Parloir	探监室
+TOUS tes alliés gagnent {0} Armure.	你的所有盟友获得{0}点护甲。
+Il se bat depuis sa cellule avec les cartes de la prison. Rien ne l'atteint, ni ange ni allié. Il sort avec la clé, ou à l'étage suivant.	他在牢房里用监狱的牌战斗。天使和盟友都碰不到他。拿到钥匙或到下一层，他就能出来。
+En prison	狱中
+La prison de Guantanamen	关塔那阿门监狱
+La Clé	钥匙
+Celui qui y entre se bat depuis sa cellule, sans son jeu, jusqu'à la clé ou l'étage suivant. Chacun des autres reçoit {0} reliques et {1} cartes améliorées.	进去的人在牢房里战斗，不带自己的牌组，直到拿到钥匙或进入下一层。其他人每人获得{0}件遗物和{1}张已升级的牌。
+Refuser : personne n'est enfermé, personne ne gagne rien.	拒绝：没人被关，也没人得到任何东西。
+La table refuse. La cellule reste vide, et la clé reste au clou.	全桌拒绝。牢房空着，钥匙还挂在钉子上。
+{0} entre en prison.	{0}入狱。
+Il se bat depuis sa cellule, avec les cartes de la prison.	他在牢房里用监狱的牌战斗。
+À {0} d'ici	距此{0}
+Elle est sur la carte. L'étage suivant le libère aussi.	它在地图上。到下一层也能重获自由。
+La clé est marquée sur la carte, à {0} d'ici.	钥匙已标在地图上，距此{0}。
+{0} sort de prison.	{0}出狱了。
+Elle pendait à un clou, bien en vue.	它就挂在钉子上，一眼就能看到。
+{0} sort de prison et retrouve son jeu, ses reliques et ses fioles.	{0}出狱，取回自己的牌组、遗物和药瓶。
+Pas depuis la prison.	在狱中不行。
+CLÉ	钥匙
+La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.	监狱的钥匙：走进这一格，全桌就能释放囚犯。但每走一步，天使都会变强。
+Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.	到下一层，或全桌拿到地图上标出的钥匙时，他就能出来。平票时由首领决定。
+Personne n'entre, personne ne gagne rien.	没人进去，也没人得到任何东西。
+Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	一间空牢房。只要你们当中有一人进去，其他人每人获得{0}件遗物和{1}张已升级的牌。
+Qui entre en prison ?	谁去坐牢？
+Il se bat depuis sa cellule, sans son jeu	他在牢房里战斗，不带自己的牌组
+Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	你在牢房里战斗。什么都碰不到你，你的牌组在外面等你。
+Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	你们投了票。全桌却去了别处。有人替你们拿着地图。
+Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	这不是你们选的路。你们当中有一个早就知道。
+Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	你们的脚听了某人的话。不是你们的。找找谁一点也不惊讶。
+Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	每层一次，他可以睁开三只眼睛各一次、移动门、并让全桌改道。
+Il a aussi trois sabotages pour la partie.	整局游戏他还有三次破坏。
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	你的三只眼睛每层各用一次：战斗中的打击之眼和唤醒之眼，地图上的陷阱之眼。每层还可以各一次移动门、让全桌改道：去你想去的地方。全桌只看得到效果，看不到是谁。你若被揭穿，麦基洗德在最终战少一只眼；无辜者被定罪，则还给他一只。
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道，还有现身。
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道。
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	一切都还给你，和第一个附身者一样：三只眼睛、让全桌改道，还有现身。
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner.	一切都还给你，和第一个附身者一样：三只眼睛、让全桌改道。
+La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant.	本层的门已经移动过了：下一层你再移动它。
+au nord	向北
+à l'est	向东
+au sud	向南
+à l'ouest	向西
+le nord	北
+l'est	东
+le sud	南
+l'ouest	西
+L'Œil qui piège : la case {0} est piégée. Personne d'autre ne sait laquelle.	陷阱之眼：{0}的格子被设下陷阱。其他人都不知道是哪格。
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	对{0}的格子使用陷阱之眼：全桌会想走那里。那处谜团将被毁。
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	对{0}的格子使用陷阱之眼：全桌会想走那里。那场战斗会多一位大天使。
+{0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}：{1}的格子被破坏了。没人知道是哪格，也不知道是谁干的。
+Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	在地图上，每层一次：门离开原位，移到远处一个没人见过的格子。
+La table le voit, sans savoir qui.	全桌都看得到，但不知道是谁。
+En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	一眨眼，本层的门就离开原位去了远处：这是附身者的意思。他是谁？没人知道。
+Elle ne bougera plus.	它不会再动了。
+Il ne pourra plus le faire avant l'étage suivant.	到下一层之前，他不能再这么做了。
+Il ne pourra plus le faire.	他不能再这么做了。
+Détourner la table	让全桌改道
+détourner la table	让全桌改道
+table détournée	全桌改道
+Sur la carte, une fois par étage : choisis une direction. Au prochain déplacement, la table y va, quel que soit le vote. Elle le verra à ce moment-là, sans savoir qui.	在地图上，每层一次：选一个方向。下次移动时，不管怎么投票，全桌都会去那里。他们到时才会发现，但不知道是谁。
+La table a été détournée	全桌被改道了
+Au prochain déplacement, la table partira {0}, quel que soit le vote. Vote comme si de rien n'était.	下次移动时，不管怎么投票，全桌都会{0}走。投票时装作若无其事。
+La table partait déjà {0} : ton détour n'est pas dépensé.	全桌本来就要{0}走：你的改道没有用掉。
+Ton détour a marché.	你的改道成功了。
+Tu pourras recommencer à l'étage suivant.	到下一层你可以再来一次。
+La table partait {0}. Elle se retrouve {1}.	全桌本要{0}走。结果却{1}去了。
+La table est à un pas de la Porte. Déplace-la maintenant : tout ce qu'ils savent ne vaudra plus rien.	全桌离门只有一步。现在就移动它：他们知道的一切都会作废。
+La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois à cet étage.	全桌离门只剩2步。是时候移动它了：这一层你只能做一次。
+C'est décidé : la table partira {0}. Vote comme si de rien n'était.	就这么定了：全桌会{0}走。投票时装作若无其事。
+La table est à {0} de la Porte. Détourne-la vers {1} : elle ira, quel que soit le vote.	全桌离门{0}。让他们改道往{1}：不管怎么投票，他们都会去。
+Tu n'hérites pas des restes : trois yeux, tes sabotages, tout est à toi, comme au premier.	你继承的不是残羹剩饭：三只眼睛、你的破坏，全都归你，和第一个一样。
+L'anneau commande : la table part {0}.	戒指下令：全桌{0}走。
+{0} tranche : la table part {1}.	{0}拍板：全桌{1}走。
+{0} tranche : {1}.	{0}拍板：{1}。
+Une fois par étage, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.	每层一次，附身者把门送到远处一个没人见过的格子。之前的报数全部作废，首领重新看水晶球。
+Une fois par étage, le possédé choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Elle le voit en partant, sans savoir qui.	每层一次，附身者秘密决定全桌下次移动去哪里，不管怎么投票。出发时大家会发现，但不知道是谁。
+AU BAS DE LA CARTE	地图底部
+{0} sabotages	{0}次破坏
+un sabotage	1次破坏
+Détour vers {0}, et {1}.	改道往{0}，还有{1}。
+Détour vers {0}.	改道往{0}。
+Un détour, et {0}.	1次改道，还有{0}。
+Encore un détour.	还剩1次改道。
+Plus rien à cet étage.	本层已用完。
+Déjà déplacée à cet étage.	本层已移动过。
+Clique la porte, une fois par étage.	点击门，每层一次。
+Pendant le vote, une fois par étage.	投票时，每层一次。
+Elle change de case. Les annonces ne valent plus rien, et le Chef relit la boule.	它换到另一格。之前的报数全部作废，首领重新看水晶球。
+Elle change de case.	它换到另一格。
+LA TABLE VOULAIT	全桌想去
+ELLE EST PARTIE	实际去了
+TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  水晶球和门只需点击  ·  其他瞄准相邻格子
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  门只需点击  ·  其他瞄准相邻格子
+{0}  ·  où ira la table au prochain déplacement ?	{0}  ·  下次移动时全桌去哪里？
+vers {0} au prochain départ	下次出发往{0}
+C'est décidé : la table ira vers {0}.	就这么定了：全桌会往{0}走。
+En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	除了三只眼睛，附身者还有三种破坏：破坏事件、放出大天使（各一次），以及搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
+LE POSSÉDÉ PEUT ENCORE	附身者还可以
+Le possédé l'a déjà fait.	附身者已经做过了。
+C'est le dernier étage : il ne pourra plus.	这是最后一层：他不能再做了。
+Il pourra recommencer à l'étage suivant.	到下一层他可以再来一次。
+Le possédé peut encore le faire, une fois à cet étage.	附身者还可以这么做，本层一次。
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	在方向投票时，他把门送离原位，送到远处一个没人见过的格子。
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	他秘密决定全桌下次移动去哪里，不管怎么投票。你们出发时会发现，但不知道是谁。
+SANS HÉROS	无英雄
+Elles vont dans n'importe quel deck.	可以放进任何牌组。
+D'OÙ ELLES VIENNENT	它们从哪来
+<b>Les Atouts</b> : un pour chacun, derrière la Porte de chaque étage.	<b>王牌</b>：每层的门后，每人一张。
+<b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>稀有牌</b>：在绑架之日从天而降。
+<b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>衍生牌</b>：不请自来，溜进你的手牌。
+Atouts	王牌
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	他还可以移动门、让全桌改道，每层各一次。
+Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	让全桌改道：选择下次出发去哪里，不管怎么投票。每层一次。然后像大家一样投票。
+SON	声音
+JEU	游戏
+IMAGE	画面
+celle des lieux et des combats	地点与战斗的音乐
+les coups, les cartes, l'ambiance	打击、卡牌、环境音
+le narrateur, écrit en haut de l'écran	旁白，写在屏幕上方
+la vitesse des gestes en combat	战斗动作的速度
+ANIMATIONS	动画
+1 à 0 : une carte  ·  E : fin du tour	1到0：出牌  ·  E：结束回合
+Bêta 13 · décembre	测试版13 · 12月
+Des parties plus courtes.	每局更短。
+Moins de combats, plus d'événements.	战斗更少，事件更多。
+En Ombre, le Hibou frappe bien plus fort.	在暗影中，猫头鹰的攻击强得多。
+Il frappe au hasard : l'ange visé est marqué.	它随机攻击：被瞄准的天使会有标记。
+Ses cartes changent d'image en Ombre.	在暗影中，它的卡牌会换图。
+Le traître peut détourner la table.	叛徒可以让全桌改道。
+Il déplace la Porte une fois par étage.	他每层可移动一次门。
+L'étage 2 est encore plus petit.	第2层变得更小了。
+Le Péage est refait : un volontaire suffit.	过路费重做了：一个志愿者就够。
+« Comment jouer » se lit en images.	“玩法说明”改成了图画。
+Le Lexique de la Collection aussi.	收藏里的词汇表也是。
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	在暗影中，你的牌打得很重，但目标是随机天使。回到光明时，全桌得到保护。
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	明暗：暗影中，卡牌打得很重，但目标是随机天使。长夜：保留每回合成长的守夜牌。牧者：支援盟友，让天使忏悔。
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	十三副餐具。菜单上写着：“愿人人喂饱自己的邻人。”
@@ -5946,7 +6082,7 @@ Un bagage lance ton deck.	一件行李为你的牌组开个头。
 Après chaque combat, tu prends une carte parmi {0}.	每场战斗后，从{0}张牌中选一张。
 Les cartes d'un même style vont ensemble.	同一风格的牌相互配合。
 La vie est rare : seul le Carole Hotel soigne vraiment.	生命很珍贵：只有卡罗尔旅馆能真正治疗。
-Il voit toute la carte. On voit ses effets, jamais qui les fait.	他能看见整张地图。大家看得见效果，却看不见是谁干的。
+Il voit toute la carte. On voit ses effets, jamais qui les fait.	他能看到整张地图。你们看得到效果，看不到是谁干的。
 Trois yeux, une fois par étage : coups doublés, ange soigné, mystère gâché.	三只眼睛，每层一次：攻击翻倍、治疗天使、毁掉谜团。
 Il a quatre sabotages, et déplace la Porte une fois.	他有四种破坏手段，还能移动一次门。
 Dès l'étage 2, il peut se révéler.	从第2层起，他可以现身。
@@ -6055,10 +6191,12 @@ Décompte : 	计票：
 Au Carole Hotel, Napoléon vend la place de Chef à vie.	在卡罗尔旅馆，拿破仑出售终身首领之位。
 Un Conclave par étage peut le changer, sauf après Napoléon.	每层一次秘密会议可以更换他，拿破仑之后除外。
 Tu pars avec des attaques et des armures simples. 	你以简单的攻击牌和护甲牌开局。 
+ La table le voit, sans savoir qui.	 全桌都看得到，但不知道是谁。
 Les annonces d'avant ne valent plus rien. 	之前的报数全部作废。 
 Un œil de Melchisédech se rouvre. 	麦基洗德的一只眼睛重新睁开。 
 Pièce 	金币 
  PAS	 步
+ Tu peux encore changer.	 还可以更改。
 Éclat 	迸裂 
 Région 	区域 
 Héros 	英雄 
@@ -6072,6 +6210,8 @@ PAS 	步
  Force	 力量
  Entaille	 割伤
  Armure	 护甲
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	之前的报数全部作废，首领必须重新看水晶球。
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	之前的报数全部作废，并重新选出首领。
 Page 	书页 
 Morsure 	撕咬 
 Fiole 	药瓶 

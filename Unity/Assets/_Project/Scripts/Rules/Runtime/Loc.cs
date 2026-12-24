@@ -455,6 +455,7 @@ namespace Deck.Rules
         public static string T(string s)
         {
             if (_lang == French || string.IsNullOrEmpty(s) || !HasLetters(s)) return s;
+            s = Plain(s);
             lock (Gate)
             {
                 if (Cache.TryGetValue(s, out string hit)) return hit;
@@ -468,13 +469,24 @@ namespace Deck.Rules
         /// <summary>Traduction stricte : null si rien ne correspond (sert aux essais).</summary>
         public static string TryT(string s)
         {
-            lock (Gate) return Tidy(Translate(s, 0));
+            lock (Gate) return Tidy(Translate(Plain(s), 0));
+        }
+
+        /// Les espaces insécables et les &lt;nobr> (CombatScreen.KeepTogether) tiennent ensemble des mots français : la table ne les connaît pas.
+        private static string Plain(string s)
+        {
+            if (s == null) return null;
+            if (s.IndexOf('\u00A0') >= 0) s = s.Replace('\u00A0', ' ');
+            return s.IndexOf("nobr>", StringComparison.Ordinal) < 0 ? s : s.Replace("<nobr>", "").Replace("</nobr>", "");
         }
 
         private static readonly Regex WideGapRx = new Regex(@"(?<=[。，：！？；、”])((?:<[^<>]+>)*) +", RegexOptions.Compiled);
 
         /// Le chinois ne met pas d'espace après sa ponctuation.
-        private static string Tidy(string s) => s == null || !_speech.Cjk ? s : WideGapRx.Replace(s, "$1");
+        private static string Tidy(string s) => s == null || !_speech.Cjk ? s : WideGapRx.Replace(ThinStopRx.Replace(s, "。"), "$1");
+
+        /// Un point français resté après un mot chinois.
+        private static readonly Regex ThinStopRx = new Regex(@"(?<=[\u3400-\u9fff）”])\.(?!\w)", RegexOptions.Compiled);
 
         /// Plusieurs phrases à la suite : on prend à chaque fois la plus longue suite connue d'un bloc (un titre, puis tout un récit).
         private static string BySentences(string s, int depth)

@@ -470,3 +470,42 @@ vote du tribunal
 Œil droit
 Œil gauche
 Œil qui s'ouvre
+Panneau du Champion
+Filet du Champion
+Bande de la consigne
+Cadre large
+Détour
+Bord d'encre
+Tête de hibou
+Illustration d'avant
+Mur de l'étagère
+Page ouverte
+Fenêtre des rayons
+Carte de la bêta
+haut-parleur 
+Le héros en pyjama rayé lance son assiette entre deux barreaux ; un ange la prend en pleine auréole.
+Le héros en pyjama rayé frotte sa tasse contre les barreaux, l'air d'un grand chef d'orchestre.
+Deux combinés, une vitre : le héros en pyjama rayé chuchote un plan à un allié qui prend des notes.
+Grille de la cellule
+. La cible
+. Il
+Détourner la table|détourner la table|table détournée
+t,Brûlure,496,276,34,efe4c8
+t,4 pas !,1040,128,50,15131a
+t,Le Rat ?,556,140,40,15131a
+Carte Texte SDF
+Carte Texte Gras SDF
+Carte Titre SDF
+Lettrine SDF
+Fonts & Materials/{0}
+{0} SDF
+Police de secours absente : {0}
+musique|MUSIQUE|celle des lieux et des combats|
+bruitages|BRUITAGES|les coups, les cartes, l'ambiance|
+lecteur|LE LECTEUR|le narrateur, écrit en haut de l'écran|JAMAIS,PARFOIS,SOUVENT
+salem|CONSEILS DE SALEM|les bulles du chat|OUI,NON,TOUT REDIRE
+clavier|CLAVIER EN COMBAT|1 à 0 : une carte  ·  E : fin du tour|OUI,NON
+vitesse|ANIMATIONS|la vitesse des gestes en combat|NORMALE,RAPIDE,TRÈS RAPIDE
+affichage|AFFICHAGE|aussi Alt + Entrée|PLEIN ÉCRAN,FENÊTRE
+secousses|SECOUSSES|l'écran tremble aux gros coups|OUI,NON
+effets|EFFETS D'IMAGE|lueurs, couleurs, grain du papier|PLEINS,LÉGERS,SANS

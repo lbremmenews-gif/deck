@@ -1696,7 +1696,6 @@ Tu portes Melchisédech. {0}	Du trägst Melchisedek in dir. {0}
 {0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0} öffnet sich wieder: Melchisedek kann es auf diesem Stockwerk noch einmal nutzen.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Alles fällt dir zu, wie dem ersten Besessenen: deine drei Augen, deine Sabotagen, die Tür zum Versetzen.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Alles fällt dir zu, wie dem ersten Besessenen: deine drei Augen, die Tür zum Versetzen.
-L'Œil qui piège : la case au {0} est piégée. Personne d'autre ne sait laquelle.	Das Auge, das Fallen stellt: Das Feld im {0} ist eine Falle. Niemand sonst weiß, welches.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	Auf der Karte, nur einmal: Die Tür zieht weit fort, auf ein nie gesehenes Feld. Die Ansagen gelten nicht mehr, und der Anführer muss die Kugel neu lesen. Der Tisch sieht es, ohne zu wissen, wer es war.
 La Porte est partie à {0} d'ici. Toi seul sais où.	Die Tür ist fort. Entfernung: {0}. Nur du weißt, wohin.
 Toutes les annonces d'avant ne valent plus rien. {0}	Alle früheren Ansagen gelten nicht mehr. {0}
@@ -1704,8 +1703,6 @@ Toutes les annonces d'avant ne valent plus rien. {0}	Alle früheren Ansagen gelt
 Maintenant. L'Œil qui frappe sur {0} : les anges vont lui faire {1}, et {2} avec l'œil. Il n'a que {3} PV.	Jetzt. Das Auge, das schlägt, auf {0}: Die Engel verursachen dort {1}, mit dem Auge {2}. Es sind nur {3} LP übrig.
 {0} n'a plus que {1} PV. L'Œil qui réveille lui en rendrait {2}.	{0} hat nur noch {1} LP. Das Auge, das weckt, gäbe {2} zurück.
 L'Œil qui frappe sur {0} ? Les anges vont lui faire {1} : avec l'œil, {2}.	Das Auge, das schlägt, auf {0}? Die Engel verursachen dort {1}: mit dem Auge {2}.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	Das Auge, das Fallen stellt, auf das Feld im {0}: Da will der Tisch durch. Dieses Rätsel wird verdorben.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	Das Auge, das Fallen stellt, auf das Feld im {0}: Da will der Tisch durch. Dieser Kampf bekommt einen höheren Engel mehr.
 Tes deux yeux de combat n'ont pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	Deine beiden Kampfaugen sind auf diesem Stockwerk noch ungenutzt. An der Tür schließen sie sich umsonst.
 Un de tes yeux de combat n'a pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	Eines deiner Kampfaugen ist auf diesem Stockwerk noch ungenutzt. An der Tür schließt es sich umsonst.
 {0} yeux ouverts	{0} Augen offen
@@ -1792,8 +1789,6 @@ Champion du festival : {0}. Le Diable lui parle à l'oreille.	Champion des Feste
 {0} allume l'anneau du Diable.	{0} entzündet den Ring des Teufels.
 Pendant {0} déplacements, on ne vote plus : il choisit seul la route.	{0} Schritte lang wird nicht abgestimmt: Er wählt den Weg allein.
 {0} déplacements	{0} Schritte
-L'anneau commande : la table part au {0}. Encore {1}.	Der Ring befiehlt: Der Tisch geht nach {0}. Noch {1}.
-L'anneau commande : la table part au {0}. L'anneau s'éteint.	Der Ring befiehlt: Der Tisch geht nach {0}. Der Ring erlischt.
 LE GROS LOT. {0} dents à vous tous : le Diable paie une carte Légendaire à chacun.	DER HAUPTGEWINN. Zusammen {0} Zähne: Der Teufel zahlt jedem eine Legendäre Karte.
 +{0} pièces. Elles sont tièdes.	+{0} Münzen. Sie sind lauwarm.
 {0}. Le bouchon a été mâché.	{0}. Der Korken wurde angekaut.
@@ -1973,7 +1968,6 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Al
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Er schwört auf diese Entfernung zur Tür: {0}. Jedes zweite Mal hat er recht.
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Durch die Dachluke hast nur du es gesehen. Entfernung zur Tür: {0}. Das ist sicher.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	Die Kugel ist getrübt: Der nächste Anführer verliest sich um {0} Schritte.
-{0} : la case au {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: Das Feld im {1} ist sabotiert. Niemand weiß, welches, noch von wem.
 Il lui reste {0} yeux à ouvrir à cet étage.	Ihm bleiben auf diesem Stockwerk noch {0} Augen.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Ihm bleiben nur noch {0}. Nur ein neuer Besessener bekäme alle zurück.
 « {0} » ne sert qu'une fois par possédé : c'est fait.	„{0}“ geht nur einmal pro Besessenem: schon geschehen.
@@ -2069,7 +2063,6 @@ Fumée blanche : {0} reste Chef.	Weißer Rauch: {0} bleibt Anführer.
 
 # ArcanaGame.Tranche.cs
 Je conteste !	Einspruch!
-{0} tranche : la table part au {1}.	{0} entscheidet: Der Tisch geht nach {1}.
 {0} conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	{0} ruft: „Einspruch!“ Die Kristallkugel zeigt sich dem ganzen Tisch.
 La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	Die Kugel zeigte {0}: Tür in {1}. Ansage des Anführers: {2}.
 Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas {1}.	Lügner: {0} verliert den Posten. Ein anderer Anführer wird gewählt, und es wird nicht {1} sein.
@@ -2887,6 +2880,7 @@ La prochaine Attaque d'un autre joueur que {0} sur lui est jouée deux fois.	Der
 Chacun de ses coups fait {0} dégâts de moins.	Jeder seiner Schläge verursacht {0} Schaden weniger.
 Chacun de ses coups fait {0} dégât de moins.	Jeder seiner Schläge verursacht {0} Schaden weniger.
 La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Die Beute von {0}: eigene Schläge und Bisse +{1}, die der Verbündeten +{2}. Fällt sie, gibt es 1 Karte und 1 Energie.
+La Proie de {0} : ses coups et ses morsures lui font +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Die Beute von {0}: eigene Schläge und Bisse +{1}. Fällt sie, gibt es 1 Karte und 1 Energie.
 Chacun de ses coups fait +{0} dégâts.	Jeder seiner Schläge verursacht +{0} Schaden.
 Chacun de ses coups fait +{0} dégât.	Jeder seiner Schläge verursacht +{0} Schaden.
 Ce tour-ci, les coups qu'il reçoit font double dégâts. Quelqu'un, à la table, l'a voulu.	In diesem Zug verursachen Schläge gegen ihn doppelten Schaden. Jemand am Tisch wollte es so.
@@ -3243,6 +3237,7 @@ Ma direction	Meine Richtung
 À TOI :	DU BIST DRAN:
 CLIQUE UNE DIRECTION	KLICKE EINE RICHTUNG AN
 TU MONTRES	DU ZEIGST
+Tu peux encore changer.	Du kannst es noch ändern.
 Tu peux aussi cliquer une case voisine, sur la carte.	Du kannst auch ein Nachbarfeld auf der Karte anklicken.
 Personne n'a encore montré de direction.	Noch hat niemand eine Richtung gezeigt.
 Aller {0}	Gehen: {0}
@@ -5673,7 +5668,6 @@ générée par IA : Eleven Music (ElevenLabs) via Higgsfield ; la Foire et les B
 calculés par programme pour le jeu	per Programm für das Spiel berechnet
 POLICES	SCHRIFTEN
 Grenze et Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel) : SIL OFL 1.1	Grenze und Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel): SIL OFL 1.1
-DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)
 MOTEUR	ENGINE
 Unity 6 : TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)	Unity 6: TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)
 ÉMOJIS	EMOJIS
@@ -5934,6 +5928,148 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display und LXGW WenKai (OFL 1.1)
+{0} : {1} anges achevés.	{0}: {1} Engel erledigt.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	Per Pfotenzeichen. Ist es der Besessene, wird er befreit, die anderen erhalten ein Relikt, und Melchisedek wechselt heimlich den Wirt. Ein Unschuldiger? Er wird verflucht, und Melchisedek erhält ein Auge zurück.
+L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	Der Engel, den der Hund jagt. Schläge und Bisse des Hundes verursachen an ihm +{0}. Fällt er, zieht der Hund {1} Karte und erhält {2} Energie.
+Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Wechsle die Gestalt, dann {0} Schaden am anvisierten Engel. Ziehe {1}.
+pas depuis la prison	nicht aus dem Gefängnis
+Bêta {0}	Beta {0}
+Assiette Volante	Fliegende Untertasse
+Concert de Barreaux	Gitterkonzert
+Le Parloir	Der Besuchsraum
+TOUS tes alliés gagnent {0} Armure.	ALLE deine Verbündeten erhalten {0} Rüstung.
+Il se bat depuis sa cellule avec les cartes de la prison. Rien ne l'atteint, ni ange ni allié. Il sort avec la clé, ou à l'étage suivant.	Er kämpft aus seiner Zelle mit den Karten des Gefängnisses. Nichts erreicht ihn, weder Engel noch Verbündete. Er kommt mit dem Schlüssel frei oder im nächsten Stockwerk.
+En prison	Im Gefängnis
+La prison de Guantanamen	Das Gefängnis von Guantanamen
+La Clé	Der Schlüssel
+Celui qui y entre se bat depuis sa cellule, sans son jeu, jusqu'à la clé ou l'étage suivant. Chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Wer hineingeht, kämpft aus der Zelle, ohne sein Deck, bis zum Schlüssel oder zum nächsten Stockwerk. Alle anderen erhalten je {0} Relikte und {1} verbesserte Karten.
+Refuser : personne n'est enfermé, personne ne gagne rien.	Ablehnen: Niemand wird eingesperrt, niemand gewinnt etwas.
+La table refuse. La cellule reste vide, et la clé reste au clou.	Der Tisch lehnt ab. Die Zelle bleibt leer, und der Schlüssel bleibt am Nagel.
+{0} entre en prison.	{0} geht ins Gefängnis.
+Il se bat depuis sa cellule, avec les cartes de la prison.	Er kämpft aus seiner Zelle, mit den Karten des Gefängnisses.
+À {0} d'ici	Entfernung: {0}
+Elle est sur la carte. L'étage suivant le libère aussi.	Er ist auf der Karte. Das nächste Stockwerk befreit ihn auch.
+La clé est marquée sur la carte, à {0} d'ici.	Der Schlüssel ist auf der Karte markiert, Entfernung: {0}.
+{0} sort de prison.	{0} kommt aus dem Gefängnis frei.
+Elle pendait à un clou, bien en vue.	Er hing an einem Nagel, gut sichtbar.
+{0} sort de prison et retrouve son jeu, ses reliques et ses fioles.	{0} kommt aus dem Gefängnis frei und erhält Deck, Relikte und Phiolen zurück.
+Pas depuis la prison.	Nicht aus dem Gefängnis.
+CLÉ	SCHLÜSSEL
+La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.	Der Gefängnisschlüssel: Betritt der Tisch das Feld, ist der Gefangene frei. Aber jeder Schritt macht die Engel stärker.
+Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.	Er kommt im nächsten Stockwerk frei, oder wenn der Tisch den Schlüssel holt, der auf der Karte markiert ist. Bei Gleichstand entscheidet der Anführer.
+Personne n'entre, personne ne gagne rien.	Niemand geht hinein, niemand gewinnt etwas.
+Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Eine freie Zelle. Geht einer von euch hinein, erhalten alle anderen je {0} Relikte und {1} verbesserte Karten.
+Qui entre en prison ?	Wer geht ins Gefängnis?
+Il se bat depuis sa cellule, sans son jeu	Er kämpft aus seiner Zelle, ohne sein Deck
+Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Du kämpfst aus deiner Zelle. Nichts erreicht dich, und dein Deck wartet draußen.
+Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Ihr habt abgestimmt. Der Tisch ging woandershin. Jemand hält die Karte an eurer Stelle.
+Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Das ist nicht der Weg, den ihr gewählt habt. Einer von euch wusste es schon.
+Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Eure Füße haben jemandem gehorcht. Nicht euch. Sucht den, der nicht überrascht ist.
+Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Einmal pro Stockwerk öffnet er jedes seiner drei Augen, versetzt die Tür und lenkt den Tisch um.
+Il a aussi trois sabotages pour la partie.	Außerdem hat er drei Sabotagen für die ganze Partie.
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Deine drei Augen, jedes einmal pro Stockwerk: das Auge, das schlägt, und das Auge, das weckt, im Kampf, das Auge, das Fallen stellt, auf der Karte. Ebenfalls einmal pro Stockwerk kannst du die Tür versetzen und den Tisch umlenken: Er geht, wohin du willst. Der Tisch sieht die Wirkung, nie wer. Wirst du entlarvt, verliert Melchisédech ein Auge für den Endkampf; ein verurteilter Unschuldiger gibt es ihm zurück.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches und die Offenbarung.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, das Umlenken des Tisches und die Offenbarung.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, das Umlenken des Tisches.
+La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant.	Die Tür wurde in diesem Stockwerk schon versetzt: Im nächsten bist du dran.
+au nord	Richtung Norden
+à l'est	Richtung Osten
+au sud	Richtung Süden
+à l'ouest	Richtung Westen
+le nord	Norden
+l'est	Osten
+le sud	Süden
+l'ouest	Westen
+L'Œil qui piège : la case {0} est piégée. Personne d'autre ne sait laquelle.	Das Auge, das Fallen stellt: Das Feld {0} ist eine Falle. Niemand sonst weiß, welches.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	Das Auge, das Fallen stellt, auf das Feld {0}: Da will der Tisch durch. Dieses Rätsel wird verdorben.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	Das Auge, das Fallen stellt, auf das Feld {0}: Da will der Tisch durch. Dieser Kampf bekommt einen höheren Engel mehr.
+{0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: Das Feld {1} ist sabotiert. Niemand weiß, welches, noch von wem.
+Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	Auf der Karte, einmal pro Stockwerk: Die Tür wandert weit weg auf ein nie gesehenes Feld.
+La table le voit, sans savoir qui.	Der Tisch sieht es, ohne zu wissen, wer es war.
+En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	Im Handumdrehen ist die Tür des Stockwerks weit weg gewandert: Der Besessene wollte es so. Wer ist es? Niemand weiß es.
+Elle ne bougera plus.	Sie bewegt sich nicht mehr.
+Il ne pourra plus le faire avant l'étage suivant.	Vor dem nächsten Stockwerk kann er es nicht noch einmal.
+Il ne pourra plus le faire.	Er kann es nicht noch einmal.
+Détourner la table	Den Tisch umlenken
+détourner la table	den Tisch umlenken
+table détournée	umgelenkter Tisch
+Sur la carte, une fois par étage : choisis une direction. Au prochain déplacement, la table y va, quel que soit le vote. Elle le verra à ce moment-là, sans savoir qui.	Auf der Karte, einmal pro Stockwerk: Wähle eine Richtung. Beim nächsten Zug geht der Tisch dorthin, egal wie abgestimmt wird. Er sieht es erst dann, ohne zu wissen, wer es war.
+La table a été détournée	Der Tisch wurde umgelenkt
+Au prochain déplacement, la table partira {0}, quel que soit le vote. Vote comme si de rien n'était.	Beim nächsten Zug geht der Tisch {0}, egal wie abgestimmt wird. Stimm ab, als wäre nichts.
+La table partait déjà {0} : ton détour n'est pas dépensé.	Der Tisch ging schon {0}: Deine Umleitung ist nicht verbraucht.
+Ton détour a marché.	Deine Umleitung hat geklappt.
+Tu pourras recommencer à l'étage suivant.	Im nächsten Stockwerk kannst du es wieder tun.
+La table partait {0}. Elle se retrouve {1}.	Der Tisch wollte {0}. Er landet {1}.
+La table est à un pas de la Porte. Déplace-la maintenant : tout ce qu'ils savent ne vaudra plus rien.	Der Tisch ist einen Schritt von der Tür entfernt. Versetz sie jetzt: Alles, was sie wissen, gilt dann nichts mehr.
+La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois à cet étage.	Der Tisch ist nur noch 2 Schritte von der Tür entfernt. Jetzt ist der Moment, sie zu versetzen: Das geht nur einmal pro Stockwerk.
+C'est décidé : la table partira {0}. Vote comme si de rien n'était.	Es ist entschieden: Der Tisch geht {0}. Stimm ab, als wäre nichts.
+La table est à {0} de la Porte. Détourne-la vers {1} : elle ira, quel que soit le vote.	Abstand des Tisches zur Tür: {0}. Lenk ihn Richtung {1}: Er geht dorthin, egal wie abgestimmt wird.
+Tu n'hérites pas des restes : trois yeux, tes sabotages, tout est à toi, comme au premier.	Du erbst keine Reste: drei Augen, deine Sabotagen, alles gehört dir, wie dem Ersten.
+L'anneau commande : la table part {0}.	Der Ring befiehlt: Der Tisch geht {0}.
+{0} tranche : la table part {1}.	{0} entscheidet: Der Tisch geht {1}.
+{0} tranche : {1}.	{0} entscheidet: {1}.
+Une fois par étage, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.	Einmal pro Stockwerk schickt der Besessene die Tür weit weg auf ein nie gesehenes Feld. Die Ansagen gelten nichts mehr, und der Anführer liest die Kugel neu.
+Une fois par étage, le possédé choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Elle le voit en partant, sans savoir qui.	Einmal pro Stockwerk wählt der Besessene heimlich, wohin der Tisch beim nächsten Zug geht, egal wie abgestimmt wird. Man sieht es beim Aufbruch, ohne zu wissen, wer es war.
+AU BAS DE LA CARTE	UNTEN AUF DER KARTE
+{0} sabotages	{0} Sabotagen
+un sabotage	eine Sabotage
+Détour vers {0}, et {1}.	Umleitung Richtung {0}, und {1}.
+Détour vers {0}.	Umleitung Richtung {0}.
+Un détour, et {0}.	Eine Umleitung und {0}.
+Encore un détour.	Noch eine Umleitung.
+Plus rien à cet étage.	Nichts mehr in diesem Stockwerk.
+Déjà déplacée à cet étage.	In diesem Stockwerk schon versetzt.
+Clique la porte, une fois par étage.	Klick auf die Tür, einmal pro Stockwerk.
+Pendant le vote, une fois par étage.	Während der Abstimmung, einmal pro Stockwerk.
+Elle change de case. Les annonces ne valent plus rien, et le Chef relit la boule.	Sie wechselt das Feld. Die Ansagen gelten nichts mehr, und der Anführer liest die Kugel neu.
+Elle change de case.	Sie wechselt das Feld.
+LA TABLE VOULAIT	DER TISCH WOLLTE
+ELLE EST PARTIE	ER GING
+TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  Kugel und Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  die Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
+{0}  ·  où ira la table au prochain déplacement ?	{0}  ·  wohin geht der Tisch beim nächsten Zug?
+vers {0} au prochain départ	Richtung {0} beim nächsten Zug
+C'est décidé : la table ira vers {0}.	Es ist entschieden: Der Tisch geht Richtung {0}.
+En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Neben seinen drei Augen hat der Besessene drei Sabotagen: ein Ereignis verderben, einen höheren Engel loslassen (jede einmal) und die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
+LE POSSÉDÉ PEUT ENCORE	DER BESESSENE KANN NOCH
+Le possédé l'a déjà fait.	Der Besessene hat es schon getan.
+C'est le dernier étage : il ne pourra plus.	Es ist das letzte Stockwerk: Er kann es nicht mehr.
+Il pourra recommencer à l'étage suivant.	Im nächsten Stockwerk kann er es wieder tun.
+Le possédé peut encore le faire, une fois à cet étage.	Der Besessene kann es noch tun, einmal in diesem Stockwerk.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Während der Richtungswahl schickt er die Tür weit weg auf ein nie gesehenes Feld.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	Er wählt heimlich, wohin der Tisch beim nächsten Zug geht, egal wie abgestimmt wird. Ihr seht es beim Aufbruch, ohne zu wissen, wer es war.
+SANS HÉROS	OHNE HELD
+Elles vont dans n'importe quel deck.	Sie passen in jedes Deck.
+D'OÙ ELLES VIENNENT	WOHER SIE KOMMEN
+<b>Les Atouts</b> : un pour chacun, derrière la Porte de chaque étage.	<b>Die Trümpfe</b>: einer für jeden, hinter der Tür jedes Stockwerks.
+<b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>Die Seltenen</b>: Sie fallen vom Himmel, an einem Tag der Entführung.
+<b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>Die Marker</b>: Sie schleichen sich ungefragt auf deine Hand.
+Atouts	Trümpfe
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	Er kann auch die Tür versetzen und den Tisch umlenken, je einmal pro Stockwerk.
+Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	Den Tisch umlenken: Wähle, wohin er beim nächsten Zug geht, egal wie abgestimmt wird. Einmal pro Stockwerk. Dann stimm ab wie alle anderen.
+SON	TON
+JEU	SPIEL
+IMAGE	BILD
+celle des lieux et des combats	an den Orten und in den Kämpfen
+les coups, les cartes, l'ambiance	Schläge, Karten, Stimmung
+le narrateur, écrit en haut de l'écran	der Erzähler, oben auf dem Bildschirm
+la vitesse des gestes en combat	wie schnell sich im Kampf alles bewegt
+ANIMATIONS	ANIMATIONEN
+1 à 0 : une carte  ·  E : fin du tour	1 bis 0: eine Karte  ·  E: Zugende
+Bêta 13 · décembre	Beta 13 · Dezember
+Des parties plus courtes.	Kürzere Partien.
+Moins de combats, plus d'événements.	Weniger Kämpfe, mehr Ereignisse.
+En Ombre, le Hibou frappe bien plus fort.	Im Schatten schlägt die Eule viel härter zu.
+Il frappe au hasard : l'ange visé est marqué.	Sie schlägt zufällig zu: Das Ziel ist gekennzeichnet.
+Ses cartes changent d'image en Ombre.	Ihre Karten wechseln im Schatten das Bild.
+Le traître peut détourner la table.	Der Verräter kann den Tisch umlenken.
+Il déplace la Porte une fois par étage.	Einmal pro Stockwerk versetzt er die Tür.
+L'étage 2 est encore plus petit.	Stockwerk 2 ist noch kleiner.
+Le Péage est refait : un volontaire suffit.	Die Maut ist neu: Ein Freiwilliger genügt.
+« Comment jouer » se lit en images.	Die „Spielanleitung“ gibt es jetzt in Bildern.
+Le Lexique de la Collection aussi.	Das Glossar der Sammlung ebenso.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	Im Schatten schlagen deine Karten sehr hart zu, auf einen zufälligen Engel. Zurück im Licht schützt sich der ganze Tisch.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Helldunkel: Im Schatten schlagen ihre Karten sehr hart zu, auf einen zufälligen Engel. Die lange Nacht: behält Wache-Karten, die jeden Zug wachsen. Der Hirte: unterstützt Verbündete und bringt Engel zum Gestehen.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Dreizehn Gedecke. Auf der Karte: „Jeder speise seinen Nächsten.“
@@ -5945,29 +6081,29 @@ Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres a
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} wechselt in den Schatten: Die Schläge sind viel härter, aber der Schatten wählt den Engel.
 L'Ombre l'a tiré au hasard : la prochaine carte de {0} qui frappe un ange tombe sur lui. Puis elle en désigne un autre.	Der Schatten hat ihn zufällig gewählt: Die nächste Karte, mit der {0} einen Engel trifft, landet auf ihm. Dann wählt er einen anderen.
 Désigné	Beschattet
-{0} à l'ange désigné	{0} am beschatteten Engel
-à l'ange désigné	am beschatteten Engel
-l'ange désigné	den beschatteten Engel
+{0} à l'ange désigné	{0} am anvisierten Engel
+à l'ange désigné	am anvisierten Engel
+l'ange désigné	den anvisierten Engel
 sur la cible	auf dem Ziel
 sur lui	auf ihm
-sur l'ange désigné	auf dem beschatteten Engel
-{0} dégâts à l'ange désigné	{0} Schaden am beschatteten Engel
-{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} Schaden am beschatteten Engel, +{1} pro Zug auf deiner Hand.
-{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} Schaden am beschatteten Engel, +{1} pro Verbündetem, der seinen Zug schon beendet hat.
-{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} Schaden am beschatteten Engel, +{1} pro Geständnis auf ihm.
-{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} Schaden am beschatteten Engel, +{1} pro entfernter Karte.
-{0} dégâts par Aveu sur l'ange désigné	{0} Schaden pro Geständnis auf dem beschatteten Engel
+sur l'ange désigné	auf dem anvisierten Engel
+{0} dégâts à l'ange désigné	{0} Schaden am anvisierten Engel
+{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} Schaden am anvisierten Engel, +{1} pro Zug auf deiner Hand.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} Schaden am anvisierten Engel, +{1} pro Verbündetem, der seinen Zug schon beendet hat.
+{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} Schaden am anvisierten Engel, +{1} pro Geständnis auf ihm.
+{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} Schaden am anvisierten Engel, +{1} pro entfernter Karte.
+{0} dégâts par Aveu sur l'ange désigné	{0} Schaden pro Geständnis auf dem anvisierten Engel
 Il perd {0} Force ce tour.	Er verliert in diesem Zug {0} Stärke.
-{0} dégâts à l'ange désigné et devient	{0} Schaden am beschatteten Engel und wird
-l'ange désigné et devient	den beschatteten Engel und wird
-l'ange désigné. L'allié choisi devient	den beschatteten Engel. Der gewählte Verbündete wird
+{0} dégâts à l'ange désigné et devient	{0} Schaden am anvisierten Engel und wird
+l'ange désigné et devient	den anvisierten Engel und wird
+l'ange désigné. L'allié choisi devient	den anvisierten Engel. Der gewählte Verbündete wird
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Schläge sind viel härter: Angriffe verdoppelt, Rüstung und Heilung werden zu hohem Schaden. Aber der Schatten wählt den Engel, zufällig.
 deux fois	zweimal
 trois fois	dreimal
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Form der Eule: Ihre Angriffe machen doppelten Schaden. Rüstung und Heilung ihrer Karten werden zu Schaden, dreimal so viel wie ihre Zahl. Aber der Schatten wählt den Engel, zufällig.
 Forme du Hibou : ses Attaques font {0} les dégâts. L'Armure et les soins de ses cartes deviennent {1} leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Form der Eule: Schaden ihrer Angriffe: {0}. Rüstung und Heilung ihrer Karten werden zu Schaden: {1} ihre Zahl. Aber der Schatten wählt den Engel, zufällig.
 Ange désigné	Beschatteter Engel
-ange désigné	beschatteter Engel
+ange désigné	anvisierter Engel
 L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.	Der Schatten der Eule hat ihn zufällig gewählt: Die nächste Karte der Eule landet auf ihm, dann wird ein anderer Engel gewählt.
 Tu pioches {0} cartes et reçois {1} énergie.	Du ziehst {0} Karten und erhältst {1} Energie.
 Tout le monde joue en même temps.	Alle spielen gleichzeitig.
@@ -5998,7 +6134,7 @@ Un bagage lance ton deck.	Ein Gepäckstück bringt dein Deck in Schwung.
 Après chaque combat, tu prends une carte parmi {0}.	Nach jedem Kampf nimmst du eine von {0} Karten.
 Les cartes d'un même style vont ensemble.	Karten desselben Stils passen zusammen.
 La vie est rare : seul le Carole Hotel soigne vraiment.	Leben ist selten: Nur das Carole Hotel heilt wirklich.
-Il voit toute la carte. On voit ses effets, jamais qui les fait.	Er sieht die ganze Karte. Man sieht die Wirkung, nie den Urheber.
+Il voit toute la carte. On voit ses effets, jamais qui les fait.	Er sieht die ganze Karte. Man sieht seine Wirkung, nie den Täter.
 Trois yeux, une fois par étage : coups doublés, ange soigné, mystère gâché.	Drei Augen, einmal pro Stockwerk: doppelte Schläge, Engel geheilt, Geheimnis verdorben.
 Il a quatre sabotages, et déplace la Porte une fois.	Er hat vier Sabotagen und versetzt die Tür einmal.
 Dès l'étage 2, il peut se révéler.	Ab Stockwerk 2 kann er sich offenbaren.
@@ -6107,10 +6243,12 @@ Décompte : 	Auszählung:
 Au Carole Hotel, Napoléon vend la place de Chef à vie.	Im Carole Hotel verkauft Napoleon den Posten des Anführers auf Lebenszeit.
 Un Conclave par étage peut le changer, sauf après Napoléon.	Ein Konklave pro Stockwerk kann ihn ablösen, außer nach Napoleon.
 Tu pars avec des attaques et des armures simples. 	Du startest mit einfachen Angriffen und Rüstungen. 
+ La table le voit, sans savoir qui.	 Der Tisch sieht es, ohne zu wissen, wer es war.
 Les annonces d'avant ne valent plus rien. 	Frühere Ansagen gelten nicht mehr. 
 Un œil de Melchisédech se rouvre. 	Ein Auge Melchisedeks öffnet sich wieder. 
 Pièce 	Münze 
  PAS	 SCHRITTE
+ Tu peux encore changer.	 Du kannst es noch ändern.
 Éclat 	Splitter 
 Région 	Region 
 Héros 	Helden 
@@ -6124,6 +6262,8 @@ PAS 	SCHRITTE
  Force	 Stärke
  Entaille	 Schnitt
  Armure	 Rüstung
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Die Ansagen gelten nichts mehr, und der Anführer muss die Kugel neu lesen.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Die Ansagen gelten nichts mehr, und ein neuer Anführer wird gewählt.
 Page 	Seite 
 Morsure 	Biss 
 Fiole 	Phiole 
@@ -6140,3 +6280,9 @@ Bulle 	Blase
 # Phrases ajoutées
 Améliorer une carte	Eine Karte verbessern
 POUR LE DERNIER COMBAT	FÜR DEN LETZTEN KAMPF
+Le Rat.	Ratte.
+Le Crapaud.	Kröte.
+Le Hibou.	Eule.
+Le Serpent.	Schlange.
+Le Poisson.	Fisch.
+Le Chien.	Hund.

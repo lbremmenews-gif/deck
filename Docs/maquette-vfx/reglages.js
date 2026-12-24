@@ -1,24 +1,28 @@
 // Les réglages en trois pages (24 décembre) : la feuille, neuf vignettes, le haut-parleur.
 //   feuille_reglages 1320 x 880 : la feuille du Livre (1240 x 800 de papier, 40 px de marge pour l'ombre), même trait que feuille_avis (notes.js).
 //   reglage_<réglage> 200 x 200, montrées en 100 : fond rouge pour le Son, vert pour le Jeu, bleu pour l'Image ; reglage_hp et reglage_hp_coupe 112 x 112.
-//   node reglages.js <Resources/Ui | -> [maquette.png <page 0 à 2> <capture de l'accueil ou du combat>]
+//   node reglages.js <Resources/Ui | -> [maquette.png <page 0 à 3> <capture de l'accueil ou du combat> [en, es, it, de, ru ou zh : les mots traduits]]
+// La page 3 est LANGUE : les noms des langues sont lus dans Rules/Runtime/Loc.cs. Dit aussi les mots trop larges pour leur place.
 // Mesures (Sd…), noms, explications et choix : lus dans UI/SettingsDesk.cs.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project');
 const b64 = f => 'data:image/' + (f.endsWith('.jpg') ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64');
 (async () => {
-  const [outU, preview, pageArg = '0', shot] = process.argv.slice(2), C = {}, ext = { paper: b64(path.join(HERE, 'outils/papier.png')) };
+  const [outU, preview, pageArg = '0', shot, lang = 'fr'] = process.argv.slice(2), C = {}, ext = { paper: b64(path.join(HERE, 'outils/papier.png')) };
   if (!outU) { console.log('usage : node reglages.js <Resources/Ui | -> [maquette.png <page> <capture>]'); process.exit(1); }
   const cs = fs.readFileSync(path.join(UNITY, 'Scripts/UI/SettingsDesk.cs'), 'utf8'); for (const m of cs.matchAll(/\b(Sd\w+) = (-?[\d.]+)f/g)) C[m[1]] = +m[2];
   const rows = [...cs.slice(cs.indexOf('Rows =')).matchAll(/^\s+"([^"|]+)\|([^"|]*)\|([^"|]*)\|([^"]*)",$/gm)].map(m => m.slice(1, 5)), pages = [...(/Pages = \{ ([^}]*) \}/.exec(cs)[1]).matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  const names = [...(/Names = \{ ([^}]*) \}/.exec(fs.readFileSync(path.join(UNITY, 'Scripts/Rules/Runtime/Loc.cs'), 'utf8'))[1]).matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  const said = lang === 'fr' ? {} : Object.fromEntries(fs.readFileSync(path.join(UNITY, 'Resources/Loc/' + lang + '.txt'), 'utf8').split('\n').filter(l => l[0] !== '#' && l.includes('\t')).map(l => l.split('\t')));
   if (rows.length !== 9) throw new Error('réglages lus : ' + rows.length);
   if (preview) { ext.shot = b64(shot); for (const n of ['onglet_papier', 'notes_trait']) ext[n] = b64(path.join(UNITY, 'Resources/Ui/' + n + '.png')); for (const n of ['onglet_jaune', 'onglet_creme', 'bouton_creme']) ext[n] = b64(path.join(UNITY, 'Art/UI/' + n + '.png')); }
   const b = await chromium.launch({ args: ['--force-color-profile=srgb'] }), p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
-  const F = { Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
-  await p.setContent('<style>' + Object.entries(F).map(([k, f]) => `@font-face{font-family:"${k}";src:url(data:font/ttf;base64,${fs.readFileSync(path.join(UNITY, 'Art/Fonts', f)).toString('base64')})}`).join('') + '</style>');
-  await p.evaluate(async n => { await Promise.all(n.map(x => document.fonts.load('30px "' + x + '"'))); }, Object.keys(F));
+  const F = { Serif: 'Art/Fonts/DejaVuSerif.ttf', SerifB: 'Art/Fonts/DejaVuSerif-Bold.ttf', Zh: 'Resources/Loc/Polices/chinois.ttf' };
+  await p.setContent('<style>' + Object.entries(F).map(([k, f]) => `@font-face{font-family:"${k}";src:url(data:font/ttf;base64,${fs.readFileSync(path.join(UNITY, f)).toString('base64')})}`).join('') + '</style>');
+  await p.evaluate(async n => { await Promise.all(n.map(x => document.fonts.load('30px "' + x + '"', 'A中'))); }, Object.keys(F));
   await p.addScriptTag({ path: path.join(HERE, 'cards.js') });
-  const files = await p.evaluate(async ({ ext, C, rows, pages, page, preview }) => {
+  const files = await p.evaluate(async ({ ext, C, rows, pages, page, preview, names, said, lang }) => {
+    const T = s => said[s] || s;
     const K = window.inkKit, { INK, CREAM, RED, GREEN, BLUE, YELLOW } = K, im = {}, res = {};
     for (const k in ext) { const i = new Image(); i.src = ext[k]; await i.decode(); im[k] = i; }
     const mk = (name, w, h, s, fn) => { const c = document.createElement('canvas'); c.width = w * s; c.height = h * s; const x = c.getContext('2d'); x.scale(s, s); fn(x); res[name] = c; };
@@ -49,24 +53,25 @@ const b64 = f => 'data:image/' + (f.endsWith('.jpg') ? 'jpeg' : 'png') + ';base6
     hp('reglage_hp', false); hp('reglage_hp_coupe', true);
     if (preview) mk('apercu', 1920, 1080, 1, x => {
       x.drawImage(im.shot, 0, 0, 1920, 1080); x.textBaseline = 'middle';
-      const font = (s, b) => x.font = s + 'px "' + (b ? 'SerifB' : 'Serif') + '"', txt = (s, px, py, sz, col, bold, al, sp = 0, it) => { font(sz, bold); if (it) x.font = 'italic ' + x.font; x.letterSpacing = (sp * sz / 100) + 'px'; x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(s, px, py); const w = x.measureText(s).width; x.letterSpacing = '0px'; return w; };
+      const font = (s, b) => x.font = s + 'px "' + (b ? 'SerifB' : 'Serif') + '", Zh', txt = (s, px, py, sz, col, bold, al, sp = 0, it) => { font(sz, bold); if (it) x.font = 'italic ' + x.font; x.letterSpacing = (sp * sz / 100) + 'px'; x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(s, px, py); const w = x.measureText(s).width; x.letterSpacing = '0px'; return w; };
       const X = 960, Y = 540, pic = (i, cx, cy, w, h) => x.drawImage(i, X + cx - w / 2, Y + cy - h / 2, w, h); pic(res.feuille_reglages, 0, 0, W + 80, H + 80);
-      txt('RÉGLAGES', X, Y + C.SdTitleY, 42, INK, 1, 'center', 6);
+      txt(T('RÉGLAGES'), X, Y + C.SdTitleY, 42, INK, 1, 'center', 6);
       const tint = (img, col) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const y = c.getContext('2d'); y.drawImage(img, 0, 0); y.globalCompositeOperation = 'multiply'; y.fillStyle = col; y.fillRect(0, 0, c.width, c.height); y.globalCompositeOperation = 'destination-in'; y.drawImage(img, 0, 0); return c; };
       const slice = (img, SX, SY, w0, h0, bd) => { const d = bd / 2, w = img.width, h = img.height, sx = [0, bd, w - bd, w], sy = [0, bd, h - bd, h], dx = [SX, SX + d, SX + w0 - d, SX + w0], dy = [SY, SY + d, SY + h0 - d, SY + h0]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) x.drawImage(img, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]); };
-      const tab = i => { const on = i === page, cx = X + (i - 1) * (C.SdTabW - 8), h = on ? C.SdTabH + 10 : C.SdTabH - 4, bot = Y + C.SdLineY + (on ? 5 : 1); slice(on ? im.onglet_papier : tint(im.onglet_papier, 'rgb(224,212,186)'), cx - C.SdTabW / 2, bot - h, C.SdTabW, h, 40); if (on) { x.fillStyle = [R, V, B][i]; x.fillRect(cx - (C.SdTabW - 34) / 2, bot - h + 9, C.SdTabW - 34, 6); } txt(pages[i], cx, bot - h / 2 + (on ? 4 : 0), 26, on ? INK : '#453d33', on, 'center', 4); };
-      [0, 1, 2].filter(i => i !== page).forEach(tab); x.fillStyle = INK; x.fillRect(X - (W - 120) / 2, Y + C.SdLineY - 1.5, W - 120, 3); tab(page);
-      for (let r = 0; r < 3; r++) {
-        const [id, name, hint, ch] = rows[page * 3 + r], y = C.SdRowY + r * C.SdRowStep; if (r) { x.globalAlpha = 0.35; pic(im.notes_trait, 0, y - C.SdRowStep / 2, W - 130, 6); x.globalAlpha = 1; }
-        pic(res['reglage_' + id], C.SdIconX, y, C.SdIcon, C.SdIcon); txt(name, X + C.SdNameX, Y + y - 17, 28, INK, 1, 'left', 2); const hw = txt(hint, X + C.SdNameX, Y + y + 21, 20, '#4f463b', 0, 'left', 0, 1); if (hw > C.SdNameW) console.log('trop long', hint);
+      const tab = i => { const on = i === page, cx = X + (i - (pages.length - 1) / 2) * (C.SdTabW - 8), h = on ? C.SdTabH + 10 : C.SdTabH - 4, bot = Y + C.SdLineY + (on ? 5 : 1); slice(on ? im.onglet_papier : tint(im.onglet_papier, 'rgb(224,212,186)'), cx - C.SdTabW / 2, bot - h, C.SdTabW, h, 40); if (on) { x.fillStyle = [R, V, B, '#e0ac35'][i]; x.fillRect(cx - (C.SdTabW - 34) / 2, bot - h + 9, C.SdTabW - 34, 6); } if (txt(T(pages[i]), cx, bot - h / 2 + (on ? 4 : 0), 26, on ? INK : '#453d33', on, 'center', 4) > C.SdTabW - 24) console.log('onglet trop large', T(pages[i])); };
+      pages.map((_, i) => i).filter(i => i !== page).forEach(tab); x.fillStyle = INK; x.fillRect(X - (W - 120) / 2, Y + C.SdLineY - 1.5, W - 120, 3); tab(page);
+      if (page === 3) names.forEach((n, k) => { const alone = k === names.length - 1 && k % 2 === 0, w = 420, cx = alone ? 0 : (k % 2 ? 0.5 : -0.5) * (w + 40), y = C.SdLineY + 76 + (k >> 1) * 100; pic(k === ['fr', 'en', 'es', 'it', 'de', 'ru', 'zh'].indexOf(lang) ? im.onglet_jaune : im.onglet_creme, cx, y, w, 78); txt(n, X + cx, Y + y, 28, INK, 1, 'center', 1); });
+      else for (let r = 0; r < 3; r++) {
+        const [id, name, hint, ch] = rows[page * 3 + r].map((q, i) => i && i < 3 ? T(q) : q), y = C.SdRowY + r * C.SdRowStep; if (r) { x.globalAlpha = 0.35; pic(im.notes_trait, 0, y - C.SdRowStep / 2, W - 130, 6); x.globalAlpha = 1; }
+        pic(res['reglage_' + id], C.SdIconX, y, C.SdIcon, C.SdIcon); if (txt(name, X + C.SdNameX, Y + y - 17, 28, INK, 1, 'left', 2) > C.SdNameW) console.log('nom trop long', name); const hw = txt(hint, X + C.SdNameX, Y + y + 21, 20, '#4f463b', 0, 'left', 0, 1); if (hw > C.SdNameW) console.log('trop long', hint);
         if (!ch) { const on = id === 'musique' ? 7 : 4; pic(res.reglage_hp, C.SdChoiceX + 26, y, 56, 56); for (let s = 1; s <= 10; s++) { const h = 20 + s * 3.4, cx = X + C.SdChoiceX + 50 + s * 36, cy = Y + y + (54 - h) / 2; x.fillStyle = INK; x.fillRect(cx - 15, cy - h / 2 - 2, 30, h + 4); x.fillStyle = s <= on ? R : '#dbd1b8'; x.fillRect(cx - 13, cy - h / 2, 26, h); } txt(on * 10 + ' %', X + C.SdChoiceX + C.SdChoiceW, Y + y, 20, '#4f463b', 0, 'right'); continue; }
-        const ns = ch.split(','), ws = ns.map(n => Math.max(120, n.length * 14 + 60)), sum = ws.reduce((a, q) => a + q, 0), room = C.SdChoiceW - C.SdGap * (ns.length - 1), g = sum > room || ns.length > 2 ? room / sum : 1; let bx = C.SdChoiceX;
+        const ns = ch.split(',').map(T), ws = ns.map(n => Math.max(120, n.length * (lang === 'zh' ? 20 : 14) + 60)), sum = ws.reduce((a, q) => a + q, 0), room = C.SdChoiceW - C.SdGap * (ns.length - 1), g = sum > room || ns.length > 2 ? room / sum : 1; let bx = C.SdChoiceX;
         ns.forEach((n, k) => { const w = ws[k] * g; pic(k === 0 ? im.onglet_jaune : im.onglet_creme, bx + w / 2, y, w, C.SdChoiceH); const tw = txt(n, X + bx + w / 2, Y + y, 17, INK, 1, 'center', 1); if (tw > w - 14) console.log('choix trop large', n); bx += w + C.SdGap; });
       }
-      [['RETOUR', -160], ['CRÉDITS', 160]].forEach(q => { pic(im.bouton_creme, q[1], C.SdFootY, 280, 76); txt(q[0], X + q[1] - 3, Y + C.SdFootY - 5, 24, INK, 1, 'center', 3); });
+      [['RETOUR', -160], ['CRÉDITS', 160]].forEach(q => { pic(im.bouton_creme, q[1], C.SdFootY, 280, 76); txt(T(q[0]), X + q[1] - 3, Y + C.SdFootY - 5, 24, INK, 1, 'center', 3); });
     });
     return Object.fromEntries(Object.entries(res).map(([k, c]) => [k, c.toDataURL('image/png')]));
-  }, { ext, C, rows, pages, page: +pageArg, preview: !!preview });
+  }, { ext, C, rows, pages, page: +pageArg, preview: !!preview, names, said, lang });
   await b.close();
   for (const k in files) {
     const buf = Buffer.from(files[k].split(',')[1], 'base64');

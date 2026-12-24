@@ -11,12 +11,13 @@ namespace Deck.Rules.Tests
 {
     /// La version anglaise (Loïc, 21 décembre) : le jeu reste écrit en français, Loc traduit à l'affichage avec Resources/Loc/en.txt.
     /// Pour les phrases nées en cours de partie : `dotnet run --project Prototype/AuthorityCheck -- anglais 6`.
+    [Collection("Langue")]   // Loc ne porte qu'une table à la fois : pas en même temps que LanguesTests
     public class AnglaisTests
     {
         private static readonly string Table = Find();
         private static readonly List<(string Fr, string En)> Rows = Read();
 
-        public AnglaisTests() { Assert.NotEmpty(Rows); }   // la table est lue avant le premier essai
+        public AnglaisTests() { Assert.NotEmpty(Rows); Loc.Load(File.ReadAllText(Table)); }
 
         private static string Find()
         {

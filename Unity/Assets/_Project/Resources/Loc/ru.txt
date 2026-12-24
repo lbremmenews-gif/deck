@@ -1700,7 +1700,6 @@ Tu portes Melchisédech. {0}	Ты носишь Мелхиседека. {0}
 {0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0} снова открывается: Мелхиседек сможет использовать его ещё раз на этом этаже.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Всё переходит к тебе, как к первому одержимому: три глаза, саботажи и Дверь, которую можно передвинуть.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Всё переходит к тебе, как к первому одержимому: три глаза и Дверь, которую можно передвинуть.
-L'Œil qui piège : la case au {0} est piégée. Personne d'autre ne sait laquelle.	Око, что ставит ловушки: на клетке ({0}) ловушка. Больше никто не знает, на какой.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	На карте, один раз: Дверь уходит далеко отсюда, на невиданную клетку. Объявления обесценены, и Вожак должен снова прочесть шар. Стол это видит, но не знает, кто это сделал.
 La Porte est partie à {0} d'ici. Toi seul sais où.	Дверь ушла. Расстояние отсюда: {0}. Только ты знаешь куда.
 Toutes les annonces d'avant ne valent plus rien. {0}	Все прежние объявления больше ничего не стоят. {0}
@@ -1708,8 +1707,6 @@ Toutes les annonces d'avant ne valent plus rien. {0}	Все прежние об�
 Maintenant. L'Œil qui frappe sur {0} : les anges vont lui faire {1}, et {2} avec l'œil. Il n'a que {3} PV.	Сейчас. Око, что бьёт. Цель: {0}. Ангелы нанесут {1}, а с оком {2}. Осталось всего {3} ОЗ.
 {0} n'a plus que {1} PV. L'Œil qui réveille lui en rendrait {2}.	{0}: осталось всего {1} ОЗ. Око, что пробуждает, вернёт {2}.
 L'Œil qui frappe sur {0} ? Les anges vont lui faire {1} : avec l'œil, {2}.	Око, что бьёт? Цель: {0}. Ангелы нанесут {1}, а с оком {2}.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	Око, что ставит ловушки, на клетку ({0}): стол захочет пройти там. Эта тайна будет испорчена.
-L'Œil qui piège sur la case au {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	Око, что ставит ловушки, на клетку ({0}): стол захочет пройти там. В том бою будет лишний старший ангел.
 Tes deux yeux de combat n'ont pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	Два твоих боевых глаза на этом этаже ещё не служили. У Двери они закроются впустую.
 Un de tes yeux de combat n'a pas encore servi à cet étage. À la Porte, ils se refermeront pour rien.	Один из твоих боевых глаз на этом этаже ещё не служил. У Двери он закроется впустую.
 {0} yeux ouverts	открыто глаз: {0}
@@ -1797,8 +1794,6 @@ Champion du festival : {0}. Le Diable lui parle à l'oreille.	Чемпион п�
 {0} allume l'anneau du Diable.	{0} зажигает кольцо Дьявола.
 Pendant {0} déplacements, on ne vote plus : il choisit seul la route.	Переходов без голосования: {0}. Путь выбирает он один.
 {0} déplacements	{0} [переход|перехода|переходов]
-L'anneau commande : la table part au {0}. Encore {1}.	Кольцо велит, стол идёт на {0}. Осталось: {1}.
-L'anneau commande : la table part au {0}. L'anneau s'éteint.	Кольцо велит, стол идёт на {0}. Кольцо гаснет.
 LE GROS LOT. {0} dents à vous tous : le Diable paie une carte Légendaire à chacun.	ГЛАВНЫЙ ПРИЗ. Зубов на всех: {0}. Дьявол платит каждому по Легендарной карте.
 +{0} pièces. Elles sont tièdes.	+{0} монет. Они тёплые.
 {0}. Le bouchon a été mâché.	{0}. Пробку кто-то жевал.
@@ -1978,7 +1973,6 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	В
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Он клянётся, что до Двери отсюда {0}. Он прав через раз.
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	В слуховое окно увидел только ты: до Двери отсюда {0}. Это точно.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	Шар помутнел: следующий Вожак ошибётся на {0} [шаг|шага|шагов].
-{0} : la case au {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: клетка ({1}) испорчена. Никто не знает, какая и кем.
 Il lui reste {0} yeux à ouvrir à cet étage.	На этом этаже ему осталось открыть глаз: {0}.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Осталось всего {0}. Лишь новый одержимый вернул бы себе все.
 « {0} » ne sert qu'une fois par possédé : c'est fait.	«{0}» можно использовать один раз за одержимого: уже сделано.
@@ -2074,7 +2068,6 @@ Fumée blanche : {0} remplace {1}.	Белый дым: новый Вожак {0},
 Fumée blanche : {0} reste Chef.	Белый дым: {0} остаётся Вожаком.
 
 # ArcanaGame.Tranche.cs
-{0} tranche : la table part au {1}.	{0} решает: стол идёт на {1}.
 {0} conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	{0}: «Протестую!» Хрустальный шар виден всему столу.
 La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	Что показал шар ({0}): до Двери {1}. Объявил Вожак: {2}.
 Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas {1}.	Лжец: {0} больше не Вожак. Выбираем другого Вожака этажа, но не этого: {1}.
@@ -2897,6 +2890,7 @@ La prochaine Attaque d'un autre joueur que {0} sur lui est jouée deux fois.	С�
 Chacun de ses coups fait {0} dégâts de moins.	Каждый его удар наносит на {0} урона меньше.
 Chacun de ses coups fait {0} dégât de moins.	Каждый его удар наносит на {0} урона меньше.
 La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Добыча. Охотник: {0}. Его удары и укусы наносят +{1}, у союзников +{2}. Когда она падёт, он берёт 1 карту и получает 1 энергии.
+La Proie de {0} : ses coups et ses morsures lui font +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Добыча. Охотник: {0}. Его удары и укусы наносят +{1}. Когда она падает, он берёт 1 карту и получает 1 энергию.
 Chacun de ses coups fait +{0} dégâts.	Каждый его удар наносит +{0} урона.
 Chacun de ses coups fait +{0} dégât.	Каждый его удар наносит +{0} урона.
 Ce tour-ci, les coups qu'il reçoit font double dégâts. Quelqu'un, à la table, l'a voulu.	В этот ход удары по нему наносят двойной урон. Кто-то за столом этого захотел.
@@ -3258,6 +3252,7 @@ Ma direction	Моё направление
 À TOI :	ТВОЯ ОЧЕРЕДЬ:
 CLIQUE UNE DIRECTION	ВЫБЕРИ НАПРАВЛЕНИЕ
 TU MONTRES	ТЫ УКАЗЫВАЕШЬ
+Tu peux encore changer.	Ещё можно передумать.
 Tu peux aussi cliquer une case voisine, sur la carte.	Можно нажать и на соседнюю клетку карты.
 Personne n'a encore montré de direction.	Никто пока не указал направление.
 Aller {0}	Идти: {0}
@@ -5659,7 +5654,6 @@ générée par IA : Eleven Music (ElevenLabs) via Higgsfield ; la Foire et les B
 calculés par programme pour le jeu	рассчитаны программой для игры
 POLICES	ШРИФТЫ
 Grenze et Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel) : SIL OFL 1.1	Grenze и Grenze Gotisch (The Grenze Project Authors), UnifrakturCook (j. 'mach' wust, Peter Wiegel): SIL OFL 1.1
-DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans (OFL 1.1)
 MOTEUR	ДВИЖОК
 Unity 6 : TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)	Unity 6: TextMesh Pro, Netcode for GameObjects, Unity Gaming Services (Relay, Lobby)
 ÉMOJIS	ЭМОДЗИ
@@ -5915,6 +5909,148 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display и LXGW WenKai (OFL 1.1)
+{0} : {1} anges achevés.	{0}: добито ангелов {1}.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	Голосование лапами. Если это одержимый, он освобождён, остальные получают реликвию, а Мелхиседек тайно меняет хозяина. Невиновный? Он проклят, и Мелхиседек возвращает себе око.
+L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	Ангел, которого выслеживает Пёс. Удары и укусы Пса наносят ему +{0}. Когда добыча падает, Пёс берёт {1} [карту|карты|карт] и получает {2} энергии.
+Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Смени облик, затем {0} урона намеченному ангелу. Возьми карт: {1}.
+pas depuis la prison	не из тюрьмы
+Bêta {0}	Бета {0}
+Assiette Volante	Летающая тарелка
+Concert de Barreaux	Концерт на решётке
+Le Parloir	Комната свиданий
+TOUS tes alliés gagnent {0} Armure.	ВСЕ твои союзники получают {0} Брони.
+Il se bat depuis sa cellule avec les cartes de la prison. Rien ne l'atteint, ni ange ni allié. Il sort avec la clé, ou à l'étage suivant.	Он сражается из камеры картами тюрьмы. Его никто не достанет, ни ангел, ни союзник. Он выйдет с ключом или на следующем этаже.
+En prison	В тюрьме
+La prison de Guantanamen	Тюрьма Гуантанаминь
+La Clé	Ключ
+Celui qui y entre se bat depuis sa cellule, sans son jeu, jusqu'à la clé ou l'étage suivant. Chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Кто войдёт, сражается из камеры, без своей колоды, до ключа или следующего этажа. Каждый из остальных получает реликвий: {0}, улучшенных карт: {1}.
+Refuser : personne n'est enfermé, personne ne gagne rien.	Отказаться: никого не запирают, никто ничего не получает.
+La table refuse. La cellule reste vide, et la clé reste au clou.	Стол отказывается. Камера остаётся пустой, а ключ — на гвозде.
+{0} entre en prison.	{0} садится в тюрьму.
+Il se bat depuis sa cellule, avec les cartes de la prison.	Он сражается из камеры картами тюрьмы.
+À {0} d'ici	Отсюда {0}
+Elle est sur la carte. L'étage suivant le libère aussi.	Он на карте. Следующий этаж тоже освободит узника.
+La clé est marquée sur la carte, à {0} d'ici.	Ключ отмечен на карте, отсюда {0}.
+{0} sort de prison.	{0} выходит из тюрьмы.
+Elle pendait à un clou, bien en vue.	Он висел на гвозде, на самом виду.
+{0} sort de prison et retrouve son jeu, ses reliques et ses fioles.	{0} выходит из тюрьмы и возвращает себе колоду, реликвии и флаконы.
+Pas depuis la prison.	Не из тюрьмы.
+CLÉ	КЛЮЧ
+La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.	Ключ от тюрьмы: войдя сюда, стол освобождает узника. Но каждый шаг делает ангелов сильнее.
+Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.	Он выйдет на следующем этаже или когда стол возьмёт ключ, отмеченный на карте. При равенстве решает Вожак.
+Personne n'entre, personne ne gagne rien.	Никто не входит, никто ничего не получает.
+Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Свободная камера. Если один из вас войдёт, каждый из остальных получит реликвий: {0}, улучшенных карт: {1}.
+Qui entre en prison ?	Кто сядет в тюрьму?
+Il se bat depuis sa cellule, sans son jeu	Он сражается из камеры, без своей колоды
+Tu te bats depuis ta cellule. Rien ne t'atteint, et ton jeu t'attend dehors.	Ты сражаешься из камеры. Тебя никто не достанет, а твоя колода ждёт снаружи.
+Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre place.	Вы проголосовали. Стол ушёл в другую сторону. Кто-то держит карту вместо вас.
+Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Это не тот путь, что вы выбрали. Один из вас уже знал об этом.
+Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Ваши ноги кого-то послушались. Не вас. Ищите того, кто не удивлён.
+Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Раз за этаж он открывает каждый из трёх глаз, двигает Дверь и сбивает стол с пути.
+Il a aussi trois sabotages pour la partie.	Ещё у него три саботажа на всю партию.
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Три твоих глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою, Око, что ставит ловушки, на карте. И тоже раз за этаж можно передвинуть Дверь и сбить стол с пути: он пойдёт туда, куда хочешь ты. Стол видит эффект, но не кто. Если тебя раскроют, Мелхиседек потеряет одно око к последнему бою; осуждённый невиновный вернёт его.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути и Откровение.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, возможность сбить стол с пути и Откровение.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner.	К тебе возвращается всё, как к первому одержимому: три глаза, возможность сбить стол с пути.
+La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant.	На этом этаже Дверь уже двигалась: передвинешь её на следующем.
+au nord	на север
+à l'est	на восток
+au sud	на юг
+à l'ouest	на запад
+le nord	север
+l'est	восток
+le sud	юг
+l'ouest	запад
+L'Œil qui piège : la case {0} est piégée. Personne d'autre ne sait laquelle.	Око, что ставит ловушки: на клетке {0} отсюда ловушка. Больше никто не знает, на какой.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce mystère sera gâché.	Око, что ставит ловушки, на клетку {0} отсюда: стол захочет пройти там. Эта тайна будет испорчена.
+L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce combat aura un ange majeur de plus.	Око, что ставит ловушки, на клетку {0} отсюда: стол захочет пройти там. В том бою будет лишний старший ангел.
+{0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: саботаж на клетке {1} отсюда. Никто не знает, на какой и чей.
+Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	На карте, раз за этаж: Дверь уходит далеко от своего места, на невиданную клетку.
+La table le voit, sans savoir qui.	Стол это видит, но не знает кто.
+En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	В мгновение ока Дверь этажа ушла далеко от своего места: так захотел одержимый. Кто это? Никто не знает.
+Elle ne bougera plus.	Больше она не сдвинется.
+Il ne pourra plus le faire avant l'étage suivant.	До следующего этажа он больше не сможет этого сделать.
+Il ne pourra plus le faire.	Больше он не сможет этого сделать.
+Détourner la table	Сбить стол с пути
+détourner la table	сбить стол с пути
+table détournée	стол сбит с пути
+Sur la carte, une fois par étage : choisis une direction. Au prochain déplacement, la table y va, quel que soit le vote. Elle le verra à ce moment-là, sans savoir qui.	На карте, раз за этаж: выбери направление. В следующий ход стол пойдёт туда, как бы ни проголосовали. Он увидит это лишь тогда и не узнает кто.
+La table a été détournée	Стол сбили с пути
+Au prochain déplacement, la table partira {0}, quel que soit le vote. Vote comme si de rien n'était.	В следующий ход стол пойдёт {0}, как бы ни проголосовали. Голосуй как ни в чём не бывало.
+La table partait déjà {0} : ton détour n'est pas dépensé.	Стол и так шёл {0}: твоя уловка не потрачена.
+Ton détour a marché.	Твоя уловка сработала.
+Tu pourras recommencer à l'étage suivant.	На следующем этаже сможешь повторить.
+La table partait {0}. Elle se retrouve {1}.	Стол шёл {0}. А попал {1}.
+La table est à un pas de la Porte. Déplace-la maintenant : tout ce qu'ils savent ne vaudra plus rien.	Стол в одном шаге от Двери. Передвинь её сейчас: всё, что они знают, обесценится.
+La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois à cet étage.	Стол всего в 2 шагах от Двери. Самое время её передвинуть: на этом этаже это можно лишь раз.
+C'est décidé : la table partira {0}. Vote comme si de rien n'était.	Решено: стол пойдёт {0}. Голосуй как ни в чём не бывало.
+La table est à {0} de la Porte. Détourne-la vers {1} : elle ira, quel que soit le vote.	От стола до Двери {0}. Сбей его на {1}: он пойдёт, как бы ни проголосовали.
+Tu n'hérites pas des restes : trois yeux, tes sabotages, tout est à toi, comme au premier.	Тебе достались не объедки: три глаза, саботажи, всё твоё, как у первого.
+L'anneau commande : la table part {0}.	Кольцо велит: стол идёт {0}.
+{0} tranche : la table part {1}.	{0} решает: стол идёт {1}.
+{0} tranche : {1}.	{0} решает: {1}.
+Une fois par étage, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.	Раз за этаж одержимый отсылает Дверь далеко, на невиданную клетку. Прежние слова не в счёт, и Вожак заново смотрит в шар.
+Une fois par étage, le possédé choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Elle le voit en partant, sans savoir qui.	Раз за этаж одержимый тайно выбирает, куда стол пойдёт в следующий ход, как бы ни проголосовали. Стол видит это, уходя, но не знает кто.
+AU BAS DE LA CARTE	ВНИЗУ КАРТЫ
+{0} sabotages	{0} [саботаж|саботажа|саботажей]
+un sabotage	один саботаж
+Détour vers {0}, et {1}.	Обход на {0} и ещё {1}.
+Détour vers {0}.	Обход на {0}.
+Un détour, et {0}.	Один обход и ещё {0}.
+Encore un détour.	Остался один обход.
+Plus rien à cet étage.	На этом этаже больше ничего.
+Déjà déplacée à cet étage.	На этом этаже уже сдвинута.
+Clique la porte, une fois par étage.	Нажми на дверь, раз за этаж.
+Pendant le vote, une fois par étage.	Во время голосования, раз за этаж.
+Elle change de case. Les annonces ne valent plus rien, et le Chef relit la boule.	Она меняет клетку. Прежние слова не в счёт, и Вожак заново смотрит в шар.
+Elle change de case.	Она меняет клетку.
+LA TABLE VOULAIT	СТОЛ ХОТЕЛ
+ELLE EST PARTIE	А ПОШЁЛ
+TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  шар и Дверь одним кликом  ·  остальные метят в соседнюю клетку
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  Дверь одним кликом  ·  остальные метят в соседнюю клетку
+{0}  ·  où ira la table au prochain déplacement ?	{0}  ·  куда стол пойдёт в следующий ход?
+vers {0} au prochain départ	на {0} в следующий ход
+C'est décidé : la table ira vers {0}.	Решено: стол пойдёт на {0}.
+En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Кроме трёх глаз, у одержимого три саботажа: испортить событие, выпустить старшего ангела (по разу каждый) и помутить шар (раз: {0}). Никогда не известно, какой израсходован. Новый одержимый получает все заново.
+LE POSSÉDÉ PEUT ENCORE	ОДЕРЖИМЫЙ ЕЩЁ МОЖЕТ
+Le possédé l'a déjà fait.	Одержимый уже сделал это.
+C'est le dernier étage : il ne pourra plus.	Это последний этаж: больше он не сможет.
+Il pourra recommencer à l'étage suivant.	На следующем этаже он сможет повторить.
+Le possédé peut encore le faire, une fois à cet étage.	Одержимый ещё может это сделать, один раз на этом этаже.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Во время голосования о направлении он отсылает Дверь далеко от её места, на невиданную клетку.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	Он тайно выбирает, куда стол пойдёт в следующий ход, как бы ни проголосовали. Вы увидите это, уходя, но не узнаете кто.
+SANS HÉROS	БЕЗ ГЕРОЯ
+Elles vont dans n'importe quel deck.	Они подходят любой колоде.
+D'OÙ ELLES VIENNENT	ОТКУДА ОНИ БЕРУТСЯ
+<b>Les Atouts</b> : un pour chacun, derrière la Porte de chaque étage.	<b>Козыри</b>: по одному каждому, за Дверью каждого этажа.
+<b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>Редкие</b>: падают с неба в день Похищения.
+<b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>Жетоны</b>: лезут тебе в руку без спроса.
+Atouts	Козыри
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	Ещё он может передвинуть Дверь и сбить стол с пути, раз за этаж.
+Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	Сбить стол с пути: выбери, куда он пойдёт в следующий ход, как бы ни проголосовали. Раз за этаж. Потом голосуй как все.
+SON	ЗВУК
+JEU	ИГРА
+IMAGE	КАРТИНКА
+celle des lieux et des combats	в местах и в боях
+les coups, les cartes, l'ambiance	удары, карты, атмосфера
+le narrateur, écrit en haut de l'écran	рассказчик, текст вверху экрана
+la vitesse des gestes en combat	скорость движений в бою
+ANIMATIONS	АНИМАЦИЯ
+1 à 0 : une carte  ·  E : fin du tour	1–0: карта  ·  E: конец хода
+Bêta 13 · décembre	Бета 13 · декабрь
+Des parties plus courtes.	Партии стали короче.
+Moins de combats, plus d'événements.	Меньше боёв, больше событий.
+En Ombre, le Hibou frappe bien plus fort.	В Тени Сова бьёт гораздо сильнее.
+Il frappe au hasard : l'ange visé est marqué.	Она бьёт наугад: выбранный ангел отмечен.
+Ses cartes changent d'image en Ombre.	В Тени картинки на её картах меняются.
+Le traître peut détourner la table.	Предатель может сбить стол с пути.
+Il déplace la Porte une fois par étage.	Раз за этаж он двигает Дверь.
+L'étage 2 est encore plus petit.	Этаж 2 стал ещё меньше.
+Le Péage est refait : un volontaire suffit.	Пошлина переделана: хватит одного добровольца.
+« Comment jouer » se lit en images.	«Как играть» теперь в картинках.
+Le Lexique de la Collection aussi.	Словарь в Коллекции тоже.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	В Тени твои карты бьют очень сильно, но по случайному ангелу. По возвращении в Свет защищается весь стол.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Светотень: в Тени её карты бьют очень сильно, но по случайному ангелу. Долгая ночь: хранит карты с Бдением, растущие каждый ход. Пастырь: поддерживает союзников и вытягивает Признания из ангелов.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Стол на тринадцать. В меню: «Да накормит каждый ближнего своего».
@@ -5979,7 +6115,7 @@ Un bagage lance ton deck.	Багаж задаёт начало твоей кол
 Après chaque combat, tu prends une carte parmi {0}.	После каждого боя бери одну карту. На выбор: {0}.
 Les cartes d'un même style vont ensemble.	Карты одного стиля сочетаются.
 La vie est rare : seul le Carole Hotel soigne vraiment.	Здоровье редкость: по-настоящему лечит только Carole Hotel.
-Il voit toute la carte. On voit ses effets, jamais qui les fait.	Он видит всю карту. Видно его дела, но не кто их творит.
+Il voit toute la carte. On voit ses effets, jamais qui les fait.	Он видит всю карту. Видно, что он делает, но не видно кто.
 Trois yeux, une fois par étage : coups doublés, ange soigné, mystère gâché.	Три глаза, раз за этаж: удары вдвое, ангел вылечен, тайна испорчена.
 Il a quatre sabotages, et déplace la Porte une fois.	У него четыре саботажа, и один раз он двигает Дверь.
 Dès l'étage 2, il peut se révéler.	С этажа 2 он может раскрыться.
@@ -6069,7 +6205,7 @@ Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le
 {0}\\nUn joueur ne répond plus ? Confie son siège au robot :	{0}\\nИгрок не отвечает? Отдай его место роботу:
 Un joueur ne répond plus ? Confie son siège au robot :	Игрок не отвечает? Отдай его место роботу:
 Une partie t'attend dans le Livre : clique sur l'œil pour la reprendre.	В Книге тебя ждёт партия: нажми на глаз, чтобы продолжить.
-EFFETS D'IMAGE	ЭФФЕКТЫ ИЗОБРАЖЕНИЯ
+EFFETS D'IMAGE	ЭФФЕКТЫ
 lueurs, couleurs, grain du papier	свечение, цвета, зерно бумаги
 LÉGERS	ЛЁГКИЕ
 PLEINS	ПОЛНЫЕ
@@ -6088,10 +6224,12 @@ Décompte : 	Подсчёт:
 Au Carole Hotel, Napoléon vend la place de Chef à vie.	В Carole Hotel Наполеон продаёт место пожизненного Вожака.
 Un Conclave par étage peut le changer, sauf après Napoléon.	Один Конклав на этаж может его сменить, но не после Наполеона.
 Tu pars avec des attaques et des armures simples. 	Ты начинаешь с простых атак и брони. 
+ La table le voit, sans savoir qui.	 Стол это видит, но не знает кто.
 Les annonces d'avant ne valent plus rien. 	Прежние объявления больше ничего не стоят. 
 Un œil de Melchisédech se rouvre. 	Глаз Мелхиседека снова открывается. 
 Pièce 	Монета 
  PAS	 ШАГОВ
+ Tu peux encore changer.	 Ещё можно передумать.
 Éclat 	Взрыв 
 Région 	Область 
 Héros 	Герои 
@@ -6105,6 +6243,8 @@ PAS 	ШАГОВ
  Force	 Сила
  Entaille	 Порез
  Armure	 Броня
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Прежние слова не в счёт, и Вожаку надо заново смотреть в шар.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Прежние слова не в счёт, и выбирают нового Вожака.
 Page 	Страница 
 Morsure 	Укус 
 Fiole 	Флакон 
