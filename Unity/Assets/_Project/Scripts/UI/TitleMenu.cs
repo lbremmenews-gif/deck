@@ -736,12 +736,12 @@ namespace Deck.UI
         {
             // la même feuille que les notes de mise à jour (Sheet, TitleMenu.Notes.cs) ; refaite le 20 décembre (Loïc : « des plus beaux menus,
             // de la qualité de vie ») : une ligne par réglage, le nom à gauche, ses choix à droite, un filet entre les lignes
-            RectTransform panel = Sheet("Réglages", "feuille_avis", 960f, 540f, 900f, 700f);
+            RectTransform panel = Sheet("Réglages", "feuille_avis", 960f, 540f, 900f, 780f);
             TextMeshProUGUI title = Txt(panel, "RÉGLAGES", 36, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-            Local(title.rectTransform, 0, -286, 600, 50);
+            Local(title.rectTransform, 0, -326, 600, 50);
             Image rule = Img(panel, "notes_filet", "Filet");
-            if (rule.sprite != null) Local(rule.rectTransform, 0, -240, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -240, 760, 3); }
-            float y0 = -184f, step = 56f; // 56 (et non 70) : les lignes VITESSE DES ANIMATIONS et SECOUSSES tiennent au-dessus de RETOUR
+            if (rule.sprite != null) Local(rule.rectTransform, 0, -280, 760, 14); else { rule.color = UiKit.Ink; Local(rule.rectTransform, 0, -280, 760, 3); }
+            float y0 = -224f, step = 56f; // 9 lignes au-dessus de RETOUR (24 décembre : feuille de 780 pour EFFETS D'IMAGE)
             int row = 0;
             float RowY() => y0 + step * row;
             void Label(string name, string hint)
@@ -825,14 +825,18 @@ namespace Deck.UI
             Label("SECOUSSES", "l'écran tremble aux gros coups");
             Choices(new[] { "OUI", "NON" }, Juice.ShakeOn ? 0 : 1, k => Juice.ShakeOn = k == 0);
             row++;
+            // les effets sur l'image entière (24 décembre, ImageFx.cs) : on les voit changer aussitôt derrière la feuille
+            Label("EFFETS D'IMAGE", "lueurs, couleurs, grain du papier");
+            Choices(new[] { "PLEINS", "LÉGERS", "SANS" }, 2 - ImageFx.Level, k => ImageFx.Level = 2 - k);
+            row++;
 
             // RETOUR et CRÉDITS côte à côte (21 décembre : crédits et licences avant Steam, TitleMenu.Credits.cs)
             Image ret = Img(panel, "bouton_creme", "Retour");
-            Local(ret.rectTransform, -150, 290, 260, 66);
+            Local(ret.rectTransform, -150, 330, 260, 66);
             TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
             Clickable(ret, Back);
             Image cred = Img(panel, "bouton_creme", "Crédits");
-            Local(cred.rectTransform, 150, 290, 260, 66);
+            Local(cred.rectTransform, 150, 330, 260, 66);
             TextMeshProUGUI ct = Txt(cred.transform, "CRÉDITS", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(ct.rectTransform); ct.margin = new Vector4(10, 0, 16, 10);
             Clickable(cred, () => { Sfx.Play("clic"); Show(Page.Credits); });
         }

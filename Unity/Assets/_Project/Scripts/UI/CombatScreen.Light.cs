@@ -52,8 +52,24 @@ namespace Deck.UI
             DebugLightReady = true;
         }
 
+        /// <summary>Dit à ImageFx où l'on est (combat, lieu d'événement, Backrooms, combat final) et si mon héros est à terre (couleurs éteintes).</summary>
+        private void TellImageFx()
+        {
+            if (_v == null || !Application.isPlaying) return;
+            bool fight = _v.phase == "Combat" && !OverScreen && _stepLayer == null;
+            if (fight)
+            {
+                bool down = false;
+                foreach (UnitW uw in _unitsById.Values) if (uw.mine) { down = uw.dead; break; }
+                ImageFx.Here(_fusedClass.Length > 0 ? ImageFx.Place.Paradise : ImageFx.Place.Combat, down ? 0.55f : 0f);
+            }
+            else if (Flow != null && (Deck.Rules.Flow.FlowPhase)Flow.phase == Deck.Rules.Flow.FlowPhase.Event)
+                ImageFx.Here(DebugBackroomsRoom ? ImageFx.Place.Backrooms : ImageFx.Place.Scene);
+        }
+
         private void TickLight(float now, float dt)
         {
+            TellImageFx();
             if (!_lightTried) BuildLight();
             if (_shade == null) return;
             bool allowed = !OverScreen && _stepLayer == null && !_colOpen && (LightForce || !TestArgs);
