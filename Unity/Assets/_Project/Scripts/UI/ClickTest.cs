@@ -6085,7 +6085,8 @@ namespace Deck.UI
                         {
                             int si = pv.flow.combat.hand.FindIndex(c => !string.IsNullOrEmpty(c.shadowText));
                             var sc = pv.flow.combat.hand[si];
-                            yield return new WaitForSecondsRealtime(0.3f);
+                            // revue 46 : la Main qui tombe sur le chemin, le Souffle et les coups déjà joués passaient encore sur les captures
+                            Settle(); yield return new WaitForSecondsRealtime(7f); Settle(); yield return new WaitForSecondsRealtime(0.3f);
                             // Loïc, 14 décembre : le texte de la carte change en Ombre (plus de ligne ajoutée dessous), et un halo d'ombre
                             // entoure la carte du Hibou tant qu'il est en Ombre
                             Check(!string.IsNullOrEmpty(sc.shadowFull) && Screen.DebugShadowFaces > 0 && sc.shadowFull.Contains("dégâts à"),

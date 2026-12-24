@@ -76,7 +76,11 @@ namespace Deck.UI
             Place(bg.rectTransform, 960, 884, 640, 36);
             UiKit.InkOutline(bg.gameObject, 2f);
             TextMeshProUGUI t = Txt(bg.rectTransform, s, 17, UiKit.Red, true, TextAlignmentOptions.Center);
-            UiKit.Stretch(t.rectTransform);
+            // le papier suit sa phrase, avec de l'air de chaque côté
+            float w = Mathf.Clamp(t.Measure(s).x + 48f, 400f, 860f);
+            Place(bg.rectTransform, 960, 884, w, 36);
+            Local(t.rectTransform, 0, 0, w - 32f, 34f);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
             t.raycastTarget = false;
         }
@@ -251,13 +255,15 @@ namespace Deck.UI
             Dashes(w * 0.5f, -hh * 0.5f, w * 0.5f, hh * 0.5f);
             Image tag = Img(box, "__aucun", "Étiquette"); tag.sprite = null; tag.color = UiKit.Cream; tag.raycastTarget = false;
             // pas plus large que la carte : l'étiquette ne passe pas sur la carte voisine
-            Local(tag.rectTransform, 0, -hh * 0.5f - 24f, uw.w + 8f, 34f);
+            Local(tag.rectTransform, 0, -hh * 0.5f - 32f, uw.w + 8f, 50f);
             tag.rectTransform.localEulerAngles = new Vector3(0, 0, -1.5f);
             UiKit.InkOutline(tag.gameObject, 2f);
             TextMeshProUGUI t = Txt(tag.rectTransform, "visé par la Main : couvrez-le", 15, UiKit.Red, true, TextAlignmentOptions.Center);
             UiKit.Stretch(t.rectTransform);
-            t.margin = new Vector4(4, 0, 4, 0);
-            t.enableAutoSizing = true; t.fontSizeMin = 9; t.fontSizeMax = 15;
+            // sur deux lignes : sur une seule, la phrase était minuscule et sortait du papier
+            t.margin = new Vector4(8, 2, 8, 2);
+            t.textWrappingMode = TextWrappingModes.Normal; t.lineSpacing = -14f;
+            t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
             t.raycastTarget = false;
         }
     }

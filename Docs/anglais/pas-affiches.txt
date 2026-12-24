@@ -562,3 +562,10 @@ Pour ma bête
 Papier sous le tampon
 Mur de l'atelier
 Établi
+Fond du cadran
+Étiquette de la consigne
+Affiche de l'étage
+Rideau, hors du cadre
+Tapis de jeu
+<b><color=#f0c04a>{0}</color></b> {1}s
+Papier des coups attendus
