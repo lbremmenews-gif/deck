@@ -22,7 +22,8 @@ namespace Deck.UI
         {
             { "ouija", ("MG", 0x5a3b7a) }, { "statue", ("TMD", 0x2b4f8f) }, { "garde", ("GD", 0x2f6b45) }, { "cassette", ("G", 0xb23a28) },
             { "mandela", ("G", 0x2f7d78) }, { "zone51", ("TND", 0x6b3f86) }, { "radio", ("TGD", 0xa5652a) }, { "pape", ("GD", 0xa8324a) },
-            { "chambre", ("GD", 0x8f1f2b) }, { "champ", ("GG", 0x55702c) }, { "etables", ("TTD", 0x1f6290) }, { "machin", ("GG", 0xb4552d) }
+            { "chambre", ("GD", 0x8f1f2b) }, { "champ", ("GG", 0x55702c) }, { "etables", ("TTD", 0x1f6290) }, { "machin", ("GG", 0xb4552d) },
+            { "seau", ("TND", 0xa8431f) }
         };
 
         /// <summary>Les phrases d'une consigne, traduites d'abord : la table des langues ne connaît que le texte entier.</summary>

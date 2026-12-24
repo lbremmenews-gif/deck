@@ -122,8 +122,8 @@ namespace Deck.Rules.Flow
                 Hand = "Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.",
                 Whisper = "Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit." } },
             { "seau", new LiveText { Title = "Seau",
-                Rule = "Un seau de colle et de plumes pend sur chacun. Toi seul vois la forme de ta serrure, et ta clé est dans la baignoire d'un autre ! Fouillez, criez, lancez-vous les clés avant la fin.",
-                Hand = "Clic tenu : tu prends un objet. Lâche-le hors de la baignoire, il s'en va ; lâche une clé sur un joueur, il la reçoit. Clic droit : tu cries ta forme, ou celle d'une clé.",
+                Rule = "Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.",
+                Hand = "Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.",
                 Whisper = "Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous." } }
         };
 
@@ -156,7 +156,7 @@ namespace Deck.Rules.Flow
             if (!Opt.Live || N < LiveK.MinPlayers || LiveK.Odds <= 0 || Grid.Steps < LiveK.FirstStep || _liveFloor == Grid.Floor) return false;
             var rng = new Rng(_seed * 1237UL + (ulong)Grid.Floor * 7717UL + (ulong)Grid.Steps * 131UL + 11UL);
             if (rng.Next(LiveK.Odds) != 0) return false;
-            List<string> pool = LiveGame.Ids.Where(id => LivePlayed.All(k => k.Key != id)).ToList();
+            List<string> pool = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0 && LivePlayed.All(k => k.Key != id)).ToList();
             if (pool.Count == 0) return false;
             List<string> fresh = pool.Where(id => Fresh("mini_" + id)).ToList();
             if (fresh.Count > 0) pool = fresh;
