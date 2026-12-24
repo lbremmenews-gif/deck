@@ -221,6 +221,8 @@ namespace Deck.UI
             }
         }
 
+        private static readonly Color StoryGrey = UiKit.Hex(0x4a4138); // le récit, en italique : assez foncé pour se lire sur le papier
+
         /// <summary>
         /// Sous le titre d'un vote qui désigne quelqu'un : le récit en gris et en italique, un petit filet rouge, puis la règle bien droite. Les deux
         /// se suivaient dans le même pavé en italique (Loïc, 21 décembre : « tous les textes c'est tout collé, tout serré »).
@@ -231,7 +233,7 @@ namespace Deck.UI
             bool both = !string.IsNullOrEmpty(story) && !string.IsNullOrEmpty(rule);
             TextMeshProUGUI Line(string s, bool italic)
             {
-                TextMeshProUGUI t = Txt(_phase, KeepTogether(s), 22, italic ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.Top);
+                TextMeshProUGUI t = Txt(_phase, KeepTogether(s), 22, italic ? StoryGrey : UiKit.Ink, false, TextAlignmentOptions.Top);
                 if (italic) t.fontStyle = FontStyles.Italic;
                 t.textWrappingMode = TextWrappingModes.Normal;
                 return t;

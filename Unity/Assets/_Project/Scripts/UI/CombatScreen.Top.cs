@@ -347,6 +347,8 @@ namespace Deck.UI
             // La Cène et les lieux où l'on désigne un héros ont déjà leur feuille claire peinte dans le décor, sous cette colonne :
             // le voile par-dessus débordait sur le ciel (24 décembre)
             if (Flow != null && (F.FlowPhase)Flow.phase == F.FlowPhase.Event && Flow.evt != null && SceneOf(Flow.evt.id)?.layout == "heros") return;
+            // le duel de la Révélation : le Livre a sa feuille peinte, et le voile effaçait la bulle du premier héros vu en face (revue 46)
+            if (Flow != null && (F.FlowPhase)Flow.phase == F.FlowPhase.Combat && Flow.combat != null && Flow.combat.duel) return;
             bool pockets = rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0);
             float step = pockets ? 66f : 50f, right = 244f; // le papier plein passe sous toute la vie (« 100/100 » finit à x 245) : sur un lieu sombre, sa fin ne se lisait pas (24 décembre)
             foreach (var r in rows)
