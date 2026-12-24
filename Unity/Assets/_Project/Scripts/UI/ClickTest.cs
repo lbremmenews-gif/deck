@@ -6275,6 +6275,7 @@ namespace Deck.UI
                             Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             Screen.DebugHover(pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0));
                             yield return new WaitForSecondsRealtime(0.8f);
+                            Check(!Screen.DebugSealCovered(), "le sceau du Hibou et le portrait du héros choisi par l'ange ne se cachent pas");
                             yield return Shot(LotODir + "unity_ange_designe_plusieurs.png");
                             Screen.DebugHover(-1);
                         }

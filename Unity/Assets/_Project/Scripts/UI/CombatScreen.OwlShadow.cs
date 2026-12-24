@@ -8,7 +8,7 @@ namespace Deck.UI
     /// <summary>
     /// Le Hibou en Ombre, à l'écran (Loïc, 24 décembre : « il faut qu'il fasse beaucoup plus de dommages […] la contrepartie, c'est que ses
     /// coups sont aléatoires, mais que c'est marqué sur les monstres […] et que la DA des cartes affectées soit changée aussi »).
-    /// - L'ange désigné (FoeV.shadowBy) : sa carte prend le bord d'encre violet de l'Ombre et un sceau à tête de hibou dans son coin.
+    /// - L'ange désigné (FoeV.shadowBy) : sa carte prend le bord d'encre violet de l'Ombre et un sceau à tête de hibou dans son coin haut droit.
     /// - Une carte qui tombera sur lui (CardV.fallsOn), survolée ou tenue : l'ange s'allume et le sceau gonfle, comme une cible qu'on vise.
     /// - Chaque carte que l'Ombre réécrit prend sa deuxième image, Resources/CardArt/&lt;id&gt;_ombre ; le changement se fait en fondu.
     /// </summary>
@@ -20,6 +20,18 @@ namespace Deck.UI
         /// <summary>Pour le test : l'ange (id) qui porte le sceau de l'Ombre au dernier dessin (-1 : aucun), et l'image d'Ombre posée en dernier.</summary>
         public int DebugDesignated = -1;
         public string DebugShadowArt = "";
+
+        /// <summary>Pour le test : vrai si le portrait du héros qu'un ange a choisi passe sur le sceau de l'Ombre.</summary>
+        public bool DebugSealCovered()
+        {
+            foreach (UnitW uw in _unitsById.Values)
+            {
+                if (uw.body == null) continue;
+                Transform seal = uw.body.Find("Ange désigné/Sceau"), bond = uw.body.Find("Lien");
+                if (seal != null && bond != null && StageRectOf((RectTransform)seal).Overlaps(StageRectOf((RectTransform)bond))) return true;
+            }
+            return false;
+        }
 
         /// <summary>L'ange sur qui tombera la carte survolée ou tenue, ou -1.</summary>
         public int ShadowFocus()
@@ -57,10 +69,12 @@ namespace Deck.UI
             rim.raycastTarget = false;
             rim.enabled = rim.sprite != null;
             Local(rim.rectTransform, 0f, 0f, uw.w * 460f / 384f, uw.h * 680f / 600f);
-            // le sceau : à cheval sur le coin haut gauche, loin de la bulle d'intention (au-dessus, au milieu) et de la barre de vie (dessous)
+            // le sceau : à cheval sur le coin haut droit, loin de la bulle d'intention (au-dessus, au milieu) et de la barre de vie (dessous).
+            // Le coin haut gauche est pris par le portrait du héros qu'un ange a choisi (CombatScreen.Bonds.cs) : il cachait la tête de
+            // hibou (revue 47, La Voix et le Crapaud). Le sceau gonfle au survol : il rentre assez pour ne pas passer sur la carte voisine.
             RectTransform s = UiKit.Rect("Sceau", mark);
             float size = Mathf.Min(SealSize, uw.w * 0.46f);
-            Local(s, -uw.w * 0.5f + size * 0.34f, -uw.h * 0.5f + size * 0.36f, size, size);
+            Local(s, uw.w * 0.5f - size * 0.4f, -uw.h * 0.5f + size * 0.36f, size, size);
             Image pic = Img(s, "designe_sceau", "Tête de hibou");
             UiKit.Stretch(pic.rectTransform);
             TipOnText(s, "Ange désigné", "L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.");
