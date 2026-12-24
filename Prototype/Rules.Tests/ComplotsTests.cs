@@ -107,7 +107,8 @@ namespace Deck.Rules.Tests
             int total = 0, games = 0;
             // 16 parties et un seuil à 0,7 par partie (avant : 10 parties, au moins 1 par partie, tombé à 0,9 quand le Chef d'étage a décalé
             // les tirages au hasard) : une partie perdue tôt n'en voit qu'un.
-            for (ulong seed = 1; seed <= 16; seed++)
+            // 24 décembre : étage 2 plus petit, une case libre sur deux est un mystère ; 24 parties et 0,5 par partie.
+            for (ulong seed = 1; seed <= 24; seed++)
             {
                 // le Jugement vit sans le tribunal de fin d'étage (qui le remplace depuis le 14 décembre)
                 FlowOptions o = FlowOptions.GrandMap(); o.Map.TribunalEveryFloor = false;
@@ -124,7 +125,7 @@ namespace Deck.Rules.Tests
                 Assert.DoesNotContain(g.Grid.K.TribunalFloor, floors);
                 total += floors.Count; games++;
             }
-            Assert.True(total * 10 >= games * 7, "Le Jugement n'est sorti que " + total + " fois en " + games + " parties.");
+            Assert.True(total * 10 >= games * 5, "Le Jugement n'est sorti que " + total + " fois en " + games + " parties.");
         }
 
         [Fact]

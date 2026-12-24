@@ -42,7 +42,8 @@ namespace Deck.Rules.Tests
             for (ulong seed = 300; seed < 318; seed++)
             {
                 ArcanaGame g = Play(seed, new List<string>(recent));
-                Assert.Empty(g.EventsShown.Intersect(recent));
+                // jamais un événement des deux ou trois parties d'avant ; plus loin, seulement quand la table a tout vu
+                Assert.Empty(g.EventsShown.Intersect(recent.Skip(System.Math.Max(0, recent.Count - 12))));
                 Assert.Equal(g.EventsShown.Count, g.EventsShown.Distinct().Count());
                 seen.AddRange(g.EventsShown);
                 recent = ArcanaGame.Remember(recent, g.EventsShown);

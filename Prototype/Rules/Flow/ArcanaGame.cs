@@ -435,6 +435,8 @@ namespace Deck.Rules.Flow
 
         /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
         public const int EventMemory = 30;
+        /// Tous déjà vus : on tire parmi ceux-là, les plus anciens de la mémoire.
+        public const int OldestEvents = 6;
         /// La mémoire de l'hôte après une partie : l'ancienne, plus les événements de cette partie (les plus récents à la fin), coupée à « keep ».
         public static List<string> Remember(IEnumerable<string> before, IEnumerable<string> shown, int keep = EventMemory)
         {
@@ -1111,9 +1113,10 @@ namespace Deck.Rules.Flow
             {
                 List<string> pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && Run.CanOffer(Cat.Events[id])).ToList(); }
-                // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus, tous
+                // d'une partie à l'autre : d'abord ceux que cette table n'a pas vus aux parties d'avant ; quand il n'en reste plus (une partie a deux
+                // fois plus de mystères depuis le 24 décembre), les OldestEvents vus il y a le plus longtemps (la mémoire va du plus ancien au plus récent)
                 List<string> fresh = pool.Where(Fresh).ToList();
-                if (fresh.Count > 0) pool = fresh;
+                pool = fresh.Count > 0 ? fresh : pool.OrderBy(id => Opt.RecentEvents.IndexOf(id)).Take(OldestEvents).ToList();
                 // les événements d'une Page du Livre que cette table n'a pas encore vus passent d'abord (PagePercent) : on vient de les gagner
                 if (Run.Pages > 0 && PagePercent > 0)
                 {
