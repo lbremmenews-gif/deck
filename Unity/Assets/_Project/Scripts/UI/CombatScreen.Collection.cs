@@ -131,9 +131,9 @@ namespace Deck.UI
                     ShowCollectionTab(next);
                     return;
                 }
-                if (_colTab == 0)
+                if (ColIsBook)
                 {
-                    // « Comment jouer » : une page à la fois (CombatScreen.HowTo.cs)
+                    // « Comment jouer » et le Lexique : une page à la fois (CombatScreen.HowTo.cs)
                     if (kb.downArrowKey.wasPressedThisFrame || kb.pageDownKey.wasPressedThisFrame) { HowToGo(_htPage + 1); return; }
                     if (kb.upArrowKey.wasPressedThisFrame || kb.pageUpKey.wasPressedThisFrame) { HowToGo(_htPage - 1); return; }
                 }
@@ -674,33 +674,6 @@ namespace Deck.UI
             if (hit == null) return false;
             hit.GetComponent<Button>()?.onClick.Invoke();
             return true;
-        }
-
-        // ------------------------------------------------------------------ lexique
-
-        private float DrawLexicon(RectTransform c)
-        {
-            var ks = _codex.keywords;
-            int half = (ks.Count + 1) / 2;
-            float[] ys = { 10f, 10f };
-            for (int i = 0; i < ks.Count; i++)
-            {
-                int col = i < half ? 0 : 1;
-                float x = 76f + col * 900f;
-                F.KeywordV kw = ks[i];
-                TextMeshProUGUI t = Txt(c, "<b>" + kw.name + "</b>  " + kw.text, 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                float th = t.GetPreferredValues(t.text, 840f, 0f).y + 6f;
-                PlaceTL(t.rectTransform, x + (kw.classId.Length > 0 ? 18f : 0f), ys[col], 840f, th);
-                if (kw.classId.Length > 0)
-                {
-                    Image dot = Img(c, "__aucun", "Classe"); dot.sprite = null; dot.color = ClassInk(kw.classId);
-                    PlaceTL(dot.rectTransform, x, ys[col] + 6f, 6f, Mathf.Min(th - 8f, 22f));
-                }
-                ys[col] += th + 14f;
-                DebugCollectionCards++;
-            }
-            return Mathf.Max(ys[0], ys[1]);
         }
     }
 }

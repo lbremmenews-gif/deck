@@ -69,11 +69,15 @@ namespace Deck.UI
             ("Flèches", "Feuilleter la Collection"), ("Espace 2 s", "Passer une cinématique"),
         };
 
-        /// <summary>Ouvre une page de « Comment jouer » (0 à 8 : les règles ; 9 : les touches).</summary>
+        /// <summary>« Comment jouer » et le Lexique (CombatScreen.Lexicon.cs) se lisent une page à la fois ; les autres onglets défilent.</summary>
+        private bool ColIsBook => _colTab == 0 || _colTab == 10;
+
+        /// <summary>Ouvre une page de « Comment jouer » (0 à 8 : les règles ; 9 : les touches) ou du Lexique.</summary>
         public void HowToGo(int page)
         {
-            page = Mathf.Clamp(page, 0, Mathf.Max(0, DebugHowToCount - 1));
-            if (!_colOpen || _colTab != 0 || page == _htPage) return;
+            if (!_colOpen || !ColIsBook) return;
+            page = Mathf.Clamp(page, 0, Mathf.Max(0, (_colTab == 0 ? DebugHowToCount : DebugLexiconCount) - 1));
+            if (page == _htPage) return;
             _htPage = page;
             Sfx.Varied("onglet", 0.6f, 0.05f);
             DrawCollection();
@@ -82,7 +86,7 @@ namespace Deck.UI
         /// <summary>La molette tourne les pages, une à la fois (un coup de molette envoie plusieurs crans).</summary>
         private bool HowToWheel(float px)
         {
-            if (_colTab != 0) return false;
+            if (!ColIsBook) return false;
             if (Time.unscaledTime - _htWheelAt < 0.16f) return true;
             _htWheelAt = Time.unscaledTime;
             HowToGo(_htPage + (px > 0f ? 1 : -1));
@@ -96,19 +100,30 @@ namespace Deck.UI
             _htPage = Mathf.Clamp(_htPage, 0, rules);
             for (int i = 0; i <= rules; i++) HowToRow(c, i, i < rules ? _codex.howTo[i].title : "Les touches");
 
+            RectTransform page = HowToPaper(c);
+            if (_htPage < rules) HowToRules(page, _codex.howTo[_htPage]); else HowToTouches(page);
+            HowToInkIn(page);
+            DebugCollectionLast = "comment_jouer:" + _codex.howTo.Count;
+            return 820f; // tout tient dans la vue : rien à faire défiler
+        }
+
+        /// <summary>La feuille de droite, où s'ouvre une page.</summary>
+        private RectTransform HowToPaper(RectTransform c)
+        {
             RectTransform page = UiKit.Rect("Page ouverte", c);
             PlaceTL(page, HtPageX, HtPageY, HtPageW, HtPageH);
             Image paper = Img(page, "aide_page", "Papier");
             if (paper.sprite != null) Local(paper.rectTransform, 0, 0, HtPageW + 60f, HtPageH + 60f);
             else { paper.color = UiKit.Cream; UiKit.Stretch(paper.rectTransform); UiKit.InkOutline(paper.gameObject, 4f); }
+            return page;
+        }
 
-            if (_htPage < rules) HowToRules(page, _codex.howTo[_htPage]); else HowToTouches(page);
-
+        /// <summary>Les lignes de la page (_htRows) s'encrent l'une après l'autre.</summary>
+        private void HowToInkIn(RectTransform page)
+        {
             float t0 = Time.unscaledTime;
             HowToInk(0f);
             _colAnims.Add(now => { if (page == null) return false; float t = Time.unscaledTime - t0; HowToInk(t); return t < 1.2f; });
-            DebugCollectionLast = "comment_jouer:" + _codex.howTo.Count;
-            return 820f; // tout tient dans la vue : rien à faire défiler
         }
 
         private void HowToInk(float t)

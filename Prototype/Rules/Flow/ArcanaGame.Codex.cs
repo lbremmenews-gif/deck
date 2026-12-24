@@ -190,7 +190,8 @@ namespace Deck.Rules.Flow
                 });
             }
             v.foes = v.foes.OrderBy(f => f.chapter == 0 ? 99 : f.chapter).ThenBy(f => f.boss).ThenBy(f => f.elite).ThenBy(f => f.name, StringComparer.Ordinal).ToList();
-            v.keywords = Opt.Eyes ? FlowGlossary.All.Where(k => k.id != "dime").ToList() : FlowGlossary.All;   // avec les yeux, la Dîme n'existe plus
+            // la Dîme n'existe plus avec les yeux, ni dans la Collection du menu (elle y restait) ; « Je conteste ! » n'est expliqué que dans une partie qui l'a (retiré par Loïc le 18 décembre)
+            v.keywords = FlowGlossary.All.Where(k => (k.id != "dime" || (Opt.Grid && !Opt.Eyes)) && (k.id != "je_conteste" || (Opt.Map != null && Opt.Map.Contest))).ToList();
             v.howTo = HowTo(Cat.Balance, Opt.Grid || HowToGrandMap, !Opt.Grid || Opt.Eyes);
             return v;
         }

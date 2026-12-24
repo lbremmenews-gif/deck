@@ -29,6 +29,12 @@ namespace Deck.Sim
                 for (int i = 0; i < pages.Count; i++) Console.WriteLine((i + 1) + ". " + pages[i].title.ToUpperInvariant() + "\n" + pages[i].text + "\n");
                 return 0;
             }
+            // « lexique » : les mots du Lexique, un par ligne (pour la maquette Docs/maquette-vfx/lexique.js)
+            if (args.Length > 0 && args[0] == "lexique")
+            {
+                foreach (var k in Deck.Rules.Flow.ArcanaGame.CodexOf().keywords) Console.WriteLine(k.id + "|" + k.name + "|" + k.text);
+                return 0;
+            }
             string mode = args.Length > 0 ? args[0] : "partie";
             int players = args.Length > 1 ? int.Parse(args[1]) : 4;
             int games = args.Length > 2 ? int.Parse(args[2]) : 500;
