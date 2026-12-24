@@ -20,7 +20,7 @@ namespace Deck.UI
     {
         private const float HtListX = 76f, HtListW = 396f, HtRowY = 24f, HtRowStep = 83f, HtRowH = 70f;     // repère : la vue de la Collection (son haut est à y 196 de l'écran)
         private const float HtPageX = 500f, HtPageY = 16f, HtPageW = 1344f, HtPageH = 838f, HtBandW = 1284f, HtBandH = 330f, HtPad = 30f;
-        private const float HtTitleY = 420f, HtLinesY = 468f, HtLinesH = 336f;
+        private const float HtTitleY = 420f, HtLinesY = 468f, HtLinesH = 336f, HtHeadH = 112f;
 
         private int _htPage;
         private float _htWheelAt;
@@ -154,6 +154,15 @@ namespace Deck.UI
             Local(t.rectTransform, 40f, -1f, HtListW - 108f, 40f);
         }
 
+        /// <summary>Le haut d'une page sans image : un bandeau de couleur à rayons, le titre en crème (celui des réglages, bandeau_reglages).</summary>
+        private void HowToBand(RectTransform page, string title, int hue)
+        {
+            Image band = Img(page, "bandeau_reglages", "Bandeau"); band.color = UiKit.Hex(hue); band.raycastTarget = false;
+            HtAt(band.rectTransform, HtPageW * 0.5f, HtHeadH * 0.5f, HtPageW + 8f, HtHeadH + 8f);
+            TextMeshProUGUI t = HowToTitle(page, title, HtHeadH * 0.5f + 2f);
+            t.color = UiKit.Cream;
+        }
+
         private TextMeshProUGUI HowToTitle(RectTransform page, string title, float y)
         {
             TextMeshProUGUI t = Txt(page, title, 54, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
@@ -214,10 +223,7 @@ namespace Deck.UI
         /// <summary>La page des touches : huit touches dessinées, sur deux colonnes, et ce qu'elles font.</summary>
         private void HowToTouches(RectTransform page)
         {
-            HowToTitle(page, "Les touches", 84f);
-            Image rule = Img(page, "notes_filet", "Filet");
-            if (rule.sprite == null) rule.color = UiKit.Ink;
-            HtAt(rule.rectTransform, HtPageW * 0.5f, 140f, HtPageW - 2f * HtPad, rule.sprite != null ? 18f : 3f);
+            HowToBand(page, "Les touches", 0x2b4f8f);
             for (int i = 0; i < HowToKeys.Length; i++)
             {
                 float cx = HtPad + 20f + (i % 2) * 640f, y = 226f + (i / 2) * 136f;
