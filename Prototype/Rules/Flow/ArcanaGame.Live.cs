@@ -36,6 +36,8 @@ namespace Deck.Rules.Flow
         public int MachinGold = 25, MachinHurt = 6;
         // Seau : tout le monde libre, ou tous sauf un, chacun accroche sa meilleure carte à sa main (Marquée) ; la moitié des cadenas, des pièces ; sinon la colle s'arrache.
         public int SeauGold = 25, SeauHurt = 6;
+        // Le Passager en Trop : Salem et tout l'équipage dans la navette (ou tous sauf un), il s'endort sur la meilleure carte de chacun (Veilleuse) ; l'un ou l'autre, des pièces ; ni l'un ni l'autre, des PV.
+        public int PassagerGold = 25, PassagerHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -124,11 +126,15 @@ namespace Deck.Rules.Flow
             { "seau", new LiveText { Title = "Seau",
                 Rule = "Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.",
                 Hand = "Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.",
-                Whisper = "Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous." } }
+                Whisper = "Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous." } },
+            { "passager", new LiveText { Title = "Le Passager en Trop",
+                Rule = "De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.",
+                Hand = "Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.",
+                Whisper = "Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -146,6 +152,7 @@ namespace Deck.Rules.Flow
                 case "etables": return "Une carte venue d'ailleurs, chacun.";
                 case "machin": return "Une carte de départ de chacun devient une carte rare.";
                 case "seau": return "La meilleure carte de chacun commence en main.";
+                case "passager": return "Une carte de chacun ne quitte plus sa main.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -209,6 +216,7 @@ namespace Deck.Rules.Flow
             else if (id == "etables") EtablesEnd(r, lines, tiles);
             else if (id == "machin") MachinEnd(r, lines, tiles);
             else if (id == "seau") SeauEnd(r, lines, tiles);
+            else if (id == "passager") PassagerEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -612,6 +620,40 @@ namespace Deck.Rules.Flow
                 lines.Add("Les seaux se renversent. La colle s'arrache d'un coup : chacun perd " + LiveK.SeauHurt + " PV.");
                 tiles.Add(PictureTile("mini_seau_seau_1", "Les seaux", open, "Des plumes partout. De loin, on dirait des anges."));
                 tiles.Add(PictureTile("mini_seau_plume_0", "Pour chacun", "-" + LiveK.SeauHurt + " PV", "La colle s'arrache d'un coup."));
+            }
+        }
+
+        private void PassagerEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            bool cat = (r.M & 256) == 0; string hugs = r.N == 0 ? "Aucun câlin" : r.N + (r.N > 1 ? " câlins" : " câlin");
+            if (r.Level == 2)
+            {
+                lines.Add("Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.");
+                tiles.Add(PictureTile("mini_passager_salem_0", "Salem", "À bord", "Il ne dit pas merci. Il ronronne."));
+                Mention kept = Cat.Mentions["veilleuse"];
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst best = BestCard(i, c => c.Mention == null && ArcanaRun.MentionFits(c.Def, kept)); if (best == null) continue;
+                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(best), kept.Id);
+                    lines.Add(NameOf(i) + " : « " + best.Def.Name + " » restera en main d'un tour à l'autre.");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Veilleuse : reste en main d'un tour à l'autre." });
+                }
+                for (int i = 0; i < N; i++) if ((r.M >> i & 1) == 1) lines.Add(NameOf(i) + " rentre à pied. Dans l'espace, c'est long.");
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.PassagerGold);
+                lines.Add(cat ? "Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : " + LiveK.PassagerGold + " pièces chacun." : "La navette part sans Salem. Il y avait une caisse à bord : " + LiveK.PassagerGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_passager_salem_" + (cat ? 0 : 2), "Salem", cat ? "À bord" : "Resté là-haut", cat ? "Il ne dit pas merci. Il ronronne." : "Il vous regarde partir. Il s'en souviendra."));
+                tiles.Add(PictureTile("mini_passager_chose_0", "La chose", hugs, "Au visage, et sans demander."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.PassagerGold + " pièces", cat ? "C'est pour le taxi." : "La caisse de bord."));
+            }
+            else
+            {
+                LiveHurt(LiveK.PassagerHurt);
+                lines.Add("La navette part sans vous. La chose est très affectueuse : chacun perd " + LiveK.PassagerHurt + " PV.");
+                tiles.Add(PictureTile("mini_passager_chose_0", "La chose", hugs, "Au visage, et sans demander."));
+                tiles.Add(PictureTile("mini_passager_oeuf", "Pour chacun", "-" + LiveK.PassagerHurt + " PV", "Demain, pas d'œuf au petit déjeuner."));
             }
         }
 
