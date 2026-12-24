@@ -56,6 +56,8 @@ namespace Deck.UI
             /// <summary>Mode local : « Partie complète » ou « Partie courte » (vide : pas de bouton).</summary>
             public string GameLength = "";
             public string Subtitle = "";
+            /// <summary>En ligne : le code de la table, montré et copiable dans le menu Échap (un ami coupé, ou une partie reprise avec un nouveau code).</summary>
+            public string TableCode = "";
             /// <summary>En ligne, chez l'hôte seulement : les autres joueurs présents, pour le bouton « le robot joue pour lui » du menu.</summary>
             public List<string> HostNames = new List<string>();
             public List<bool> HostAuto = new List<bool>();

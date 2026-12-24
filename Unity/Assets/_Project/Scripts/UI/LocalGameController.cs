@@ -122,12 +122,13 @@ namespace Deck.UI
             if (shots == null && GameLaunch.Requested) { fullGame = GameLaunch.FullGame; botsForOtherSeats = true; } // venu de l'ecran de demarrage
             if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
             // Captures et essais automatiques : robots d'un seul coup, comme ils ont été écrits (le lot « alliés » du test au clic remet le rythme).
-            if (shots != null || SoloTest.DirFromArgs() != null || ClickTest.DirFromArgs() != null) BotPace = 0f;
+            if (shots != null || SoloTest.DirFromArgs() != null || ClickTest.DirFromArgs() != null || ResumeTest.DirFromArgs() != null) BotPace = 0f;
             if (_ui == null) Init();
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
             else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
             else if (ClickTest.DirFromArgs() != null) gameObject.AddComponent<ClickTest>().Run(this, ClickTest.DirFromArgs());
             else if (WatchTest.DirFromArgs() != null) gameObject.AddComponent<WatchTest>().Run(this, WatchTest.DirFromArgs()); // regarder un vrai combat, rythme normal
+            else if (ResumeTest.DirFromArgs() != null) gameObject.AddComponent<ResumeTest>().Run(this, ResumeTest.DirFromArgs()); // la sauvegarde : quitter, relancer, reprendre
             else if (FairLaunch.Requested) StartCoroutine(OpenFair()); // « -foire » : essayer la fête foraine tout de suite (Loïc, 21 décembre)
         }
 
@@ -180,7 +181,9 @@ namespace Deck.UI
         private float _saveAt;
         private bool _saveDeleted;
         /// <summary>Une vraie partie solo, lancée depuis l'accueil (pas un essai, pas une capture) : elle se sauvegarde.</summary>
-        private bool SoloSaves => Application.isPlaying && GameLaunch.Requested && PlayShots.DirFromArgs() == null && GameSave.Enabled;
+        private bool SoloSaves => Application.isPlaying && GameLaunch.Requested && PlayShots.DirFromArgs() == null && GameSave.Enabled && !DebugNoSave;
+        /// <summary>Fin de l'essai de la sauvegarde (ResumeTest) : plus rien ne s'écrit.</summary>
+        public bool DebugNoSave { get; set; }
 
         /// <summary>Toutes les 3 secondes, si la partie a bougé : la sauvegarde est réécrite. À la fin de la partie, elle est effacée.</summary>
         private void SoloAutosave()
@@ -218,6 +221,7 @@ namespace Deck.UI
             foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();
             _seat = j.localSeat >= 0 && j.localSeat < _authority.Players.Count ? j.localSeat : 0;
             _savedSteps = _authority.Journal.Count; _saveDeleted = false;
+            ResumeTest.ResumedSteps = _authority.Journal.Count; ResumeTest.ResumedPrint = _authority.Fingerprint();
             Debug.Log("[SAUVEGARDE] partie reprise : " + j.steps.Count + " gestes rejoués, siège " + _seat);
             RunBots();
             _ui.SetStatus("Partie reprise.", false);

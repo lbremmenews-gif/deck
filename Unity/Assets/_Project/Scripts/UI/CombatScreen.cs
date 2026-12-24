@@ -3184,13 +3184,16 @@ namespace Deck.UI
             }
             else
             {
-                TextMeshProUGUI t = Txt(panel, "Partie en ligne.", 21, UiKit.Ink, false);
+                // le code reste à portée de main pendant la partie : un ami coupé le retape, et une partie reprise en a un nouveau
+                string code = _seats.TableCode ?? "";
+                string head = code.Length > 0 ? "Partie en ligne · code <color=#c2412b><b>" + code + "</b></color>" : "Partie en ligne.";
+                TextMeshProUGUI t = Txt(panel, head, 21, UiKit.Ink, false);
                 Local(t.rectTransform, 0, 205, 560, 60);
                 // Chez l'hôte : un ami ne répond plus ? Le robot joue pour lui, et il reprend la main dès qu'il rejoue.
                 int nh = Mathf.Min(_seats.HostNames.Count, 3);
                 if (nh > 0)
                 {
-                    t.text = "Partie en ligne. Un joueur ne répond plus ?\nConfie son siège au robot, il le reprendra en rejouant :";
+                    t.text = head + "\nUn joueur ne répond plus ? Confie son siège au robot :";
                     t.fontSize = 19;
                     Local(t.rectTransform, 0, 200, 700, 56);
                     for (int k = 0; k < nh; k++)
@@ -3201,6 +3204,18 @@ namespace Deck.UI
                         Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 224, 54, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
                         Center(hb, (k - (nh - 1) * 0.5f) * 236f, 268f);
                     }
+                }
+                if (code.Length > 0)
+                {
+                    // au bout de la ligne du code (deux lignes de texte chez l'hôte : le code est sur la première)
+                    Button cp = null;
+                    cp = KitButton(panel, "onglet_creme", "COPIER", 0, 0, 104, 34, 13, UiKit.Ink, () =>
+                    {
+                        GUIUtility.systemCopyBuffer = code;
+                        TextMeshProUGUI ct = cp != null ? cp.GetComponentInChildren<TextMeshProUGUI>() : null;
+                        if (ct != null) ct.text = "COPIÉ";
+                    });
+                    Center(cp, 250f, nh > 0 ? 187f : 205f);
                 }
             }
             // confort (21 décembre) : les règles à portée de main pendant la partie (« Comment jouer » de la Collection), à côté de COLLECTION
