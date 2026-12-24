@@ -6880,6 +6880,118 @@ Décris-le, ou dessine-le dans l'eau.	Descrivilo, o disegnalo nell'acqua.
 TOI, TU VOIS	TU LO VEDI
 ENGAGÉ !	AGGANCIATO!
 RATÉ !	SBAGLIATO!
+Le Machin	Il Coso
+Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	Un oggetto è intrappolato nel ghiaccio. Vedete tutti lo stesso, tranne la copia: lei vede altro, e non lo sa! Descrivetelo senza nominarlo, poi pungete il sangue che non è d'accordo.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Clicca una riga della scheda: la dici a tutti, due volte per oggetto. Clicca un piattino di sangue per accusarlo, anche il tuo.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Tu sai chi è la copia. Fai pungere qualcun altro. Ma se la trovano, una bugia si vede.
+Une carte de départ de chacun devient une carte rare.	Una carta iniziale di ognuno diventa una carta rara.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Le copie sono in barattolo. Imitano ancora: una carta iniziale di ognuno diventa rara.
+En bocal	In barattolo
+EN BOCAL	IN BARATTOLO
+EN BOCAL : {0} SUR {1}	IN BARATTOLO: {0} SU {1}
+Aucune copie trouvée	Nessuna copia trovata
+{0} copies trouvées	{0} copie trovate
+{0} copie trouvée	{0} copia trovata
+Elles font semblant d'être des cornichons.	Fanno finta di essere cetriolini.
+{0} : « {1} » devient « {2} ».	{0}: «{1}» diventa «{2}».
+Avant, c'était « {0} ».	Prima era «{0}».
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Una sola copia è in barattolo. Rende {0} monete a testa: le aveva inghiottite.
+Les autres courent encore dans la station.	Le altre corrono ancora per la stazione.
+La copie les avait avalées.	La copia le aveva inghiottite.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Nessuna copia è in barattolo. Di notte qualcuno morde: ognuno perde {0} PV.
+Le bocal est vide. Ou bien il imite un bocal vide.	Il barattolo è vuoto. O imita un barattolo vuoto.
+La nuit, quelqu'un mord.	Di notte, qualcuno morde.
+TU VOIS : {0}	TU VEDI: {0}
+LES AUTRES	GLI ALTRI
+LA COPIE	LA COPIA
+LA COPIE : {0}	LA COPIA: {0}
+TOI, TU SAIS	TU LO SAI
+ON PIQUE !	SI PUNGE!
+ENCORE 2 À DIRE	ANCORA 2 DA DIRE
+ENCORE 1 À DIRE	ANCORA 1 DA DIRE
+TU AS TOUT DIT	HAI DETTO TUTTO
+PERSONNE ?	NESSUNO?
+ÇA BOUGE !	SI MUOVE!
+SANG NORMAL !	SANGUE NORMALE!
+C'EST {0} !	È {0}!
+C'EST MOI !	SONO IO!
+IL EN RESTE	NE RESTANO
+LUMIÈRES ÉTEINTES	LUCI SPENTE
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	La tempesta si ferma. Fuori, un pupazzo di neve vi saluta. Nessuno l'ha fatto.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	Una copia è in barattolo. Le altre bevono un altro tè con voi.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Nessuna copia è in barattolo. E qualcuno respira proprio dietro di voi.
+UN BEIGNET	UNA CIAMBELLA
+UN PNEU	UNO PNEUMATICO
+UN SAUCISSON	UN SALAME
+UN TECKEL	UN BASSOTTO
+UN CACTUS	UN CACTUS
+UN HÉRISSON	UN RICCIO
+UN PARAPLUIE	UN OMBRELLO
+UNE CHAUVE-SOURIS	UN PIPISTRELLO
+UN FANTÔME	UN FANTASMA
+UN DRAP	UN LENZUOLO
+UNE PIZZA	UNA PIZZA
+UNE HORLOGE	UN OROLOGIO
+UNE PIEUVRE	UN POLPO
+UN LUSTRE	UN LAMPADARIO
+UNE SOUCOUPE	UN DISCO VOLANTE
+UN CHAPEAU	UN CAPPELLO
+UN ACCORDÉON	UNA FISARMONICA
+UN RADIATEUR	UN TERMOSIFONE
+ÇA SE MANGE	SI MANGIA
+C'EST SUCRÉ	È DOLCE
+ÇA ROULE	ROTOLA
+ÇA SE GONFLE	SI GONFIA
+C'EST ROND	È ROTONDO
+IL Y A UN TROU AU MILIEU	HA UN BUCO IN MEZZO
+ÇA SE COUPE EN RONDELLES	SI TAGLIA A FETTE
+ÇA PEND À UNE FICELLE	PENDE DA UNO SPAGO
+ÇA ABOIE	ABBAIA
+ÇA COURT APRÈS LA BALLE	RINCORRE LA PALLA
+C'EST TOUT EN LONGUEUR	È LUNGO LUNGO
+ÇA SENT FORT	HA UN ODORE FORTE
+ÇA VIT DANS UN POT	VIVE IN UN VASO
+ÇA FAIT DES FLEURS	FA I FIORI
+ÇA MANGE DES LIMACES	MANGIA LE LUMACHE
+ÇA SE MET EN BOULE	SI APPALLOTTOLA
+ÇA PIQUE	PUNGE
+ÇA NE SE CARESSE PAS	NON SI ACCAREZZA
+ÇA SERT QUAND IL PLEUT	SERVE QUANDO PIOVE
+ÇA S'OUBLIE DANS LE TRAIN	SI DIMENTICA SUL TRENO
+ÇA VOLE	VOLA
+ÇA DORT LA TÊTE EN BAS	DORME A TESTA IN GIÙ
+C'EST NOIR	È NERO
+ÇA S'OUVRE EN GRAND	SI SPALANCA
+ÇA FAIT PEUR	FA PAURA
+ÇA TRAVERSE LES MURS	ATTRAVERSA I MURI
+ÇA SE REPASSE	SI STIRA
+ÇA VA SUR UN LIT	VA SUL LETTO
+C'EST BLANC	È BIANCO
+ÇA FLOTTE AU VENT	SVOLAZZA AL VENTO
+ÇA SORT DU FOUR	ESCE DAL FORNO
+ÇA SE PARTAGE	SI DIVIDE
+ÇA FAIT TIC-TAC	FA TIC TAC
+ÇA DONNE L'HEURE	DICE L'ORA
+C'EST ROND ET PLAT	È ROTONDO E PIATTO
+ÇA FAIT QUATRE QUARTS	HA QUATTRO QUARTI
+ÇA VIT DANS L'EAU	VIVE IN ACQUA
+ÇA CRACHE DE L'ENCRE	SPRUZZA INCHIOSTRO
+ÇA PEND AU PLAFOND	PENDE DAL SOFFITTO
+ÇA S'ALLUME LE SOIR	SI ACCENDE LA SERA
+ÇA A PLEIN DE BRAS	HA TANTE BRACCIA
+ÇA PREND DE LA PLACE	OCCUPA SPAZIO
+ÇA VIENT DU CIEL	VIENE DAL CIELO
+ÇA ENLÈVE LES VACHES	RAPISCE LE MUCCHE
+ÇA SE MET SUR LA TÊTE	SI METTE IN TESTA
+ÇA CACHE LES OREILLES	COPRE LE ORECCHIE
+IL Y A UN REBORD	HA UN BORDO
+ÇA S'ENVOLE	VOLA VIA
+ÇA JOUE DE LA MUSIQUE	FA MUSICA
+ÇA S'ÉTIRE	SI ALLUNGA
+ÇA CHAUFFE	SCALDA
+IL Y A DE L'EAU DEDANS	C'È ACQUA DENTRO
+C'EST PLEIN DE PLIS	È PIENO DI PIEGHE
+C'EST LOURD	È PESANTE
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

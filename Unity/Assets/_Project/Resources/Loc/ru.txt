@@ -6904,6 +6904,118 @@ Décris-le, ou dessine-le dans l'eau.	Опиши его или нарисуй н
 TOI, TU VOIS	А ТЫ ВИДИШЬ
 ENGAGÉ !	ЕСТЬ!
 RATÉ !	МИМО!
+Le Machin	Нечто этакое
+Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	Во льду застрял предмет. Все видят одно и то же, кроме копии: она видит другое и сама этого не знает! Опишите его, не называя, а потом уколите кровь, которая не согласна.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Нажми на строку в листке, и её услышат все: дважды на каждый предмет. Нажми на блюдце с кровью, чтобы обвинить его, можно и своё.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Ты знаешь, кто копия. Пусть уколют кого-то другого. Но если её найдут, ложь станет видна.
+Une carte de départ de chacun devient une carte rare.	Одна начальная карта каждого становится редкой.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Копии сидят в банках. Они всё ещё подражают: одна начальная карта каждого становится редкой.
+En bocal	В банке
+EN BOCAL	В БАНКЕ
+EN BOCAL : {0} SUR {1}	В БАНКАХ: {0} ИЗ {1}
+Aucune copie trouvée	Копий не найдено
+{0} copies trouvées	Найдено копий: {0}
+{0} copie trouvée	Найдено копий: {0}
+Elles font semblant d'être des cornichons.	Они притворяются огурчиками.
+{0} : « {1} » devient « {2} ».	{0}: «{1}» становится «{2}».
+Avant, c'était « {0} ».	Раньше это была «{0}».
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	В банке только одна копия. Она возвращает каждому {0} монет: она их проглотила.
+Les autres courent encore dans la station.	Остальные ещё бегают по станции.
+La copie les avait avalées.	Копия их проглотила.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Ни одной копии в банке. Ночью кто-то кусается: каждый теряет {0} ОЗ.
+Le bocal est vide. Ou bien il imite un bocal vide.	Банка пуста. Или притворяется пустой.
+La nuit, quelqu'un mord.	Ночью кто-то кусается.
+TU VOIS : {0}	ТЫ ВИДИШЬ: {0}
+LES AUTRES	ОСТАЛЬНЫЕ
+LA COPIE	КОПИЯ
+LA COPIE : {0}	КОПИЯ: {0}
+TOI, TU SAIS	ТЫ ЗНАЕШЬ
+ON PIQUE !	КОЛЕМ!
+ENCORE 2 À DIRE	СКАЖИ ЕЩЁ 2
+ENCORE 1 À DIRE	СКАЖИ ЕЩЁ 1
+TU AS TOUT DIT	ВСЁ СКАЗАНО
+PERSONNE ?	НИКОГО?
+ÇA BOUGE !	ОНО ШЕВЕЛИТСЯ!
+SANG NORMAL !	КРОВЬ КАК КРОВЬ!
+C'EST {0} !	ЭТО {0}!
+C'EST MOI !	ЭТО Я!
+IL EN RESTE	ОСТАЛИСЬ ЕЩЁ
+LUMIÈRES ÉTEINTES	СВЕТ ПОГАС
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	Буря стихает. Снаружи вам машет снеговик. Никто его не лепил.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	Одна копия в банке. Остальные пьют с вами ещё по чашке чая.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Ни одной копии в банке. И кто-то дышит прямо у вас за спиной.
+UN BEIGNET	ПОНЧИК
+UN PNEU	ШИНА
+UN SAUCISSON	КОЛБАСА
+UN TECKEL	ТАКСА
+UN CACTUS	КАКТУС
+UN HÉRISSON	ЁЖ
+UN PARAPLUIE	ЗОНТ
+UNE CHAUVE-SOURIS	ЛЕТУЧАЯ МЫШЬ
+UN FANTÔME	ПРИВИДЕНИЕ
+UN DRAP	ПРОСТЫНЯ
+UNE PIZZA	ПИЦЦА
+UNE HORLOGE	ЧАСЫ
+UNE PIEUVRE	ОСЬМИНОГ
+UN LUSTRE	ЛЮСТРА
+UNE SOUCOUPE	ТАРЕЛКА
+UN CHAPEAU	ШЛЯПА
+UN ACCORDÉON	АККОРДЕОН
+UN RADIATEUR	РАДИАТОР
+ÇA SE MANGE	ЭТО ЕДЯТ
+C'EST SUCRÉ	ЭТО СЛАДКОЕ
+ÇA ROULE	ЭТО КАТИТСЯ
+ÇA SE GONFLE	ЭТО НАКАЧИВАЮТ
+C'EST ROND	ЭТО КРУГЛОЕ
+IL Y A UN TROU AU MILIEU	ПОСЕРЕДИНЕ ДЫРКА
+ÇA SE COUPE EN RONDELLES	ЭТО РЕЖУТ КРУЖОЧКАМИ
+ÇA PEND À UNE FICELLE	ВИСИТ НА ВЕРЁВОЧКЕ
+ÇA ABOIE	ЭТО ЛАЕТ
+ÇA COURT APRÈS LA BALLE	БЕГАЕТ ЗА МЯЧИКОМ
+C'EST TOUT EN LONGUEUR	ЭТО ДЛИННОЕ
+ÇA SENT FORT	ЭТО СИЛЬНО ПАХНЕТ
+ÇA VIT DANS UN POT	ЖИВЁТ В ГОРШКЕ
+ÇA FAIT DES FLEURS	ЭТО ЦВЕТЁТ
+ÇA MANGE DES LIMACES	ЕСТ СЛИЗНЯКОВ
+ÇA SE MET EN BOULE	СВОРАЧИВАЕТСЯ КЛУБКОМ
+ÇA PIQUE	ЭТО КОЛЕТСЯ
+ÇA NE SE CARESSE PAS	ЭТО НЕ ГЛАДЯТ
+ÇA SERT QUAND IL PLEUT	НУЖНО В ДОЖДЬ
+ÇA S'OUBLIE DANS LE TRAIN	ЭТО ЗАБЫВАЮТ В ПОЕЗДЕ
+ÇA VOLE	ЭТО ЛЕТАЕТ
+ÇA DORT LA TÊTE EN BAS	СПИТ ВНИЗ ГОЛОВОЙ
+C'EST NOIR	ЭТО ЧЁРНОЕ
+ÇA S'OUVRE EN GRAND	ШИРОКО РАСКРЫВАЕТСЯ
+ÇA FAIT PEUR	ЭТО СТРАШНОЕ
+ÇA TRAVERSE LES MURS	ПРОХОДИТ СКВОЗЬ СТЕНЫ
+ÇA SE REPASSE	ЭТО ГЛАДЯТ УТЮГОМ
+ÇA VA SUR UN LIT	КЛАДУТ НА КРОВАТЬ
+C'EST BLANC	ЭТО БЕЛОЕ
+ÇA FLOTTE AU VENT	РАЗВЕВАЕТСЯ НА ВЕТРУ
+ÇA SORT DU FOUR	ДОСТАЮТ ИЗ ПЕЧИ
+ÇA SE PARTAGE	ЭТИМ ДЕЛЯТСЯ
+ÇA FAIT TIC-TAC	ЭТО ТИКАЕТ
+ÇA DONNE L'HEURE	ПОКАЗЫВАЕТ ВРЕМЯ
+C'EST ROND ET PLAT	КРУГЛОЕ И ПЛОСКОЕ
+ÇA FAIT QUATRE QUARTS	В НЁМ ЧЕТЫРЕ ЧЕТВЕРТИ
+ÇA VIT DANS L'EAU	ЖИВЁТ В ВОДЕ
+ÇA CRACHE DE L'ENCRE	ПЛЮЁТСЯ ЧЕРНИЛАМИ
+ÇA PEND AU PLAFOND	ВИСИТ ПОД ПОТОЛКОМ
+ÇA S'ALLUME LE SOIR	ЗАЖИГАЕТСЯ ВЕЧЕРОМ
+ÇA A PLEIN DE BRAS	У ЭТОГО МНОГО РУК
+ÇA PREND DE LA PLACE	ЗАНИМАЕТ МНОГО МЕСТА
+ÇA VIENT DU CIEL	ПРИЛЕТЕЛО С НЕБА
+ÇA ENLÈVE LES VACHES	ПОХИЩАЕТ КОРОВ
+ÇA SE MET SUR LA TÊTE	НОСЯТ НА ГОЛОВЕ
+ÇA CACHE LES OREILLES	ПРЯЧЕТ УШИ
+IL Y A UN REBORD	ЕСТЬ КРАЯ
+ÇA S'ENVOLE	МОЖЕТ УЛЕТЕТЬ
+ÇA JOUE DE LA MUSIQUE	ИГРАЕТ МУЗЫКУ
+ÇA S'ÉTIRE	ЭТО РАСТЯГИВАЕТСЯ
+ÇA CHAUFFE	ЭТО ГРЕЕТ
+IL Y A DE L'EAU DEDANS	ВНУТРИ ВОДА
+C'EST PLEIN DE PLIS	СПЛОШНЫЕ СКЛАДКИ
+C'EST LOURD	ЭТО ТЯЖЁЛОЕ
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

@@ -132,7 +132,7 @@ namespace Deck.UI
             var dish = new Image[all]; Sprite bloody = FSp("mini_machin_coupelle"), dry = FSp("mini_machin_coupelle_vide"); for (int s = 0; s < all; s++) dish[s] = ToyPiece(world, "mini_machin_coupelle", Cx(s) - 140f, MaDish - 68f, 280, 150);
             var token = new Image[all]; var tokenOn = new int[all]; var tokenAt = new Vector2[all]; var tokenA = new float[all];
             for (int s = 0; s < all; s++) { token[s] = ToyPiece(world, Face(s), 0, 0, 74, 74); tokenOn[s] = -1; tokenAt[s] = new Vector2(Cx(s), 1000f); if (token[s] != null) token[s].enabled = false; }
-            Image puff = ToyPiece(world, "mini_machin_vapeur", 0, 0, 220, 220, 0.5f, 0.8f), wire = ToyPiece(world, "mini_machin_aiguille", 0, 0, 120, 340, 0.5f, 0.04f); if (puff != null) puff.enabled = false; if (wire != null) wire.enabled = false;
+            Image puff = ToyPiece(world, "mini_machin_vapeur", 0, 0, 220, 220, 0.5f, 0.8f), wire = ToyPiece(world, "mini_machin_aiguille", 0, 0, 120, 340, 0.5f, 0.96f); if (puff != null) puff.enabled = false; if (wire != null) wire.enabled = false;
             // le sang : son masque est le médaillon de celui qu'il copie, tenu par deux bouts de ruban
             Image beast = ToyPiece(world, "mini_machin_sang_1", 0, 0, 300, 300), mask = null; Sprite[] pose = { FSp("mini_machin_sang_0"), FSp("mini_machin_sang_1"), FSp("mini_machin_sang") };
             RectTransform face = UiKit.Rect("Masque", beast != null ? beast.transform : world); PlaceTL(face, 117, 70, 74, 74); LiveTurn(face, -9f); if (all > 0) mask = ToyPiece(face, Face(0), 0, 0, 74, 74);

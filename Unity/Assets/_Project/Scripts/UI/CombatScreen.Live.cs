@@ -276,7 +276,7 @@ namespace Deck.UI
             _mapAnim.Add((now, st) =>
             {
                 if (t == null || _lv == null) return;
-                bool on = !_lv.over && (_liveT >= 0f || cy < 340f || cy > 700f);
+                bool on = !_lv.over && (_liveT >= 0f || cy < 340f || cy > 700f) && (_liveT < 0f || _lv.left > 0f);
                 if (chip.gameObject.activeSelf != on) { chip.gameObject.SetActive(on); t.enabled = on; }
                 if (!on) return;
                 int left = Mathf.CeilToInt(_lv.left);

@@ -8083,6 +8083,118 @@ Décris-le, ou dessine-le dans l'eau.	Describe it, or draw it in the water.
 TOI, TU VOIS	YOU CAN SEE
 ENGAGÉ !	LOCKED!
 RATÉ !	WRONG!
+Le Machin	The Thingy
+Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	An object is trapped in the ice. You all see the same one, except the copy: it sees something else, and doesn't know it! Describe it without naming it, then prick the blood that disagrees.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Click a line on the form to say it to everyone, twice per object. Click a dish of blood to accuse it, even your own.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	You know who the copy is. Get someone else pricked. But if the copy is found, a lie will show.
+Une carte de départ de chacun devient une carte rare.	One starting card of each player becomes a rare card.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	The copies are in jars. They're still imitating: one starting card of each player becomes rare.
+En bocal	In a jar
+EN BOCAL	IN A JAR
+EN BOCAL : {0} SUR {1}	IN JARS: {0} OF {1}
+Aucune copie trouvée	No copy found
+{0} copies trouvées	{0} copies found
+{0} copie trouvée	{0} copy found
+Elles font semblant d'être des cornichons.	They're pretending to be pickles.
+{0} : « {1} » devient « {2} ».	{0}: "{1}" becomes "{2}".
+Avant, c'était « {0} ».	It used to be "{0}".
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Only one copy is in a jar. It gives {0} coins back to each of you: it had swallowed them.
+Les autres courent encore dans la station.	The others are still running around the station.
+La copie les avait avalées.	The copy had swallowed them.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	No copy is in a jar. At night, someone bites: each of you loses {0} HP.
+Le bocal est vide. Ou bien il imite un bocal vide.	The jar is empty. Or it's imitating an empty jar.
+La nuit, quelqu'un mord.	At night, someone bites.
+TU VOIS : {0}	YOU SEE: {0}
+LES AUTRES	THE OTHERS
+LA COPIE	THE COPY
+LA COPIE : {0}	THE COPY: {0}
+TOI, TU SAIS	YOU KNOW
+ON PIQUE !	WE PRICK!
+ENCORE 2 À DIRE	2 LEFT TO SAY
+ENCORE 1 À DIRE	1 LEFT TO SAY
+TU AS TOUT DIT	YOU'VE SAID IT ALL
+PERSONNE ?	NOBODY?
+ÇA BOUGE !	IT MOVES!
+SANG NORMAL !	NORMAL BLOOD!
+C'EST {0} !	IT'S {0}!
+C'EST MOI !	IT'S ME!
+IL EN RESTE	SOME ARE LEFT
+LUMIÈRES ÉTEINTES	LIGHTS OUT
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	The storm stops. Outside, a snowman is waving at you. Nobody made it.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	One copy is in a jar. The others are having more tea with you.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	No copy is in a jar. And someone is breathing right behind you.
+UN BEIGNET	A DOUGHNUT
+UN PNEU	A TIRE
+UN SAUCISSON	A SALAMI
+UN TECKEL	A DACHSHUND
+UN CACTUS	A CACTUS
+UN HÉRISSON	A HEDGEHOG
+UN PARAPLUIE	AN UMBRELLA
+UNE CHAUVE-SOURIS	A BAT
+UN FANTÔME	A GHOST
+UN DRAP	A BEDSHEET
+UNE PIZZA	A PIZZA
+UNE HORLOGE	A CLOCK
+UNE PIEUVRE	AN OCTOPUS
+UN LUSTRE	A CHANDELIER
+UNE SOUCOUPE	A SAUCER
+UN CHAPEAU	A HAT
+UN ACCORDÉON	AN ACCORDION
+UN RADIATEUR	A RADIATOR
+ÇA SE MANGE	YOU CAN EAT IT
+C'EST SUCRÉ	IT'S SWEET
+ÇA ROULE	IT ROLLS
+ÇA SE GONFLE	YOU PUMP IT UP
+C'EST ROND	IT'S ROUND
+IL Y A UN TROU AU MILIEU	THERE'S A HOLE IN THE MIDDLE
+ÇA SE COUPE EN RONDELLES	YOU CUT IT IN SLICES
+ÇA PEND À UNE FICELLE	IT HANGS FROM A STRING
+ÇA ABOIE	IT BARKS
+ÇA COURT APRÈS LA BALLE	IT CHASES THE BALL
+C'EST TOUT EN LONGUEUR	IT'S VERY LONG
+ÇA SENT FORT	IT SMELLS STRONG
+ÇA VIT DANS UN POT	IT LIVES IN A POT
+ÇA FAIT DES FLEURS	IT GROWS FLOWERS
+ÇA MANGE DES LIMACES	IT EATS SLUGS
+ÇA SE MET EN BOULE	IT ROLLS INTO A BALL
+ÇA PIQUE	IT PRICKLES
+ÇA NE SE CARESSE PAS	YOU DON'T PET IT
+ÇA SERT QUAND IL PLEUT	IT HELPS WHEN IT RAINS
+ÇA S'OUBLIE DANS LE TRAIN	IT GETS LEFT ON THE TRAIN
+ÇA VOLE	IT FLIES
+ÇA DORT LA TÊTE EN BAS	IT SLEEPS UPSIDE DOWN
+C'EST NOIR	IT'S BLACK
+ÇA S'OUVRE EN GRAND	IT OPENS WIDE
+ÇA FAIT PEUR	IT'S SCARY
+ÇA TRAVERSE LES MURS	IT GOES THROUGH WALLS
+ÇA SE REPASSE	YOU IRON IT
+ÇA VA SUR UN LIT	IT GOES ON A BED
+C'EST BLANC	IT'S WHITE
+ÇA FLOTTE AU VENT	IT FLOATS IN THE WIND
+ÇA SORT DU FOUR	IT COMES OUT OF THE OVEN
+ÇA SE PARTAGE	YOU SHARE IT
+ÇA FAIT TIC-TAC	IT GOES TICK-TOCK
+ÇA DONNE L'HEURE	IT TELLS THE TIME
+C'EST ROND ET PLAT	IT'S ROUND AND FLAT
+ÇA FAIT QUATRE QUARTS	IT HAS FOUR QUARTERS
+ÇA VIT DANS L'EAU	IT LIVES IN WATER
+ÇA CRACHE DE L'ENCRE	IT SQUIRTS INK
+ÇA PEND AU PLAFOND	IT HANGS FROM THE CEILING
+ÇA S'ALLUME LE SOIR	IT LIGHTS UP AT NIGHT
+ÇA A PLEIN DE BRAS	IT HAS LOTS OF ARMS
+ÇA PREND DE LA PLACE	IT TAKES UP SPACE
+ÇA VIENT DU CIEL	IT COMES FROM THE SKY
+ÇA ENLÈVE LES VACHES	IT ABDUCTS COWS
+ÇA SE MET SUR LA TÊTE	IT GOES ON YOUR HEAD
+ÇA CACHE LES OREILLES	IT HIDES YOUR EARS
+IL Y A UN REBORD	IT HAS A RIM
+ÇA S'ENVOLE	IT FLIES AWAY
+ÇA JOUE DE LA MUSIQUE	IT PLAYS MUSIC
+ÇA S'ÉTIRE	IT STRETCHES
+ÇA CHAUFFE	IT HEATS
+IL Y A DE L'EAU DEDANS	THERE'S WATER INSIDE
+C'EST PLEIN DE PLIS	IT'S FULL OF FOLDS
+C'EST LOURD	IT'S HEAVY
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

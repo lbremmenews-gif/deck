@@ -6924,6 +6924,118 @@ Décris-le, ou dessine-le dans l'eau.	Beschreib es, oder mal es ins Wasser.
 TOI, TU VOIS	DU SIEHST ES
 ENGAGÉ !	EINGERASTET!
 RATÉ !	FALSCH!
+Le Machin	Das Dings
+Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	Im Eis steckt ein Ding. Ihr seht alle dasselbe, nur die Kopie nicht: Sie sieht etwas anderes und weiß es nicht! Beschreibt es, ohne es zu nennen, und stecht dann das Blut, das nicht einverstanden ist.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Klicke eine Zeile auf dem Blatt an: Alle hören sie, zweimal pro Ding. Klicke eine Blutschale an, um sie zu beschuldigen, auch deine eigene.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Du weißt, wer die Kopie ist. Lass ein anderes Blut stechen. Aber wird sie gefunden, fällt jede Lüge auf.
+Une carte de départ de chacun devient une carte rare.	Eine Startkarte von jedem wird zu einer seltenen Karte.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Die Kopien sind im Glas. Sie ahmen weiter nach: Eine Startkarte von jedem wird selten.
+En bocal	Im Glas
+EN BOCAL	IM GLAS
+EN BOCAL : {0} SUR {1}	IM GLAS: {0} VON {1}
+Aucune copie trouvée	Keine Kopie gefunden
+{0} copies trouvées	{0} Kopien gefunden
+{0} copie trouvée	{0} Kopie gefunden
+Elles font semblant d'être des cornichons.	Sie tun so, als wären sie Essiggurken.
+{0} : « {1} » devient « {2} ».	{0}: Aus „{1}“ wird „{2}“.
+Avant, c'était « {0} ».	Vorher war es „{0}“.
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Nur eine Kopie ist im Glas. Sie gibt jedem {0} Münzen zurück: Sie hatte sie verschluckt.
+Les autres courent encore dans la station.	Die anderen laufen noch durch die Station.
+La copie les avait avalées.	Die Kopie hatte sie verschluckt.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Keine Kopie ist im Glas. Nachts beißt jemand: Jeder verliert {0} LP.
+Le bocal est vide. Ou bien il imite un bocal vide.	Das Glas ist leer. Oder es ahmt ein leeres Glas nach.
+La nuit, quelqu'un mord.	Nachts beißt jemand.
+TU VOIS : {0}	DU SIEHST: {0}
+LES AUTRES	DIE ANDEREN
+LA COPIE	DIE KOPIE
+LA COPIE : {0}	DIE KOPIE: {0}
+TOI, TU SAIS	DU WEISST ES
+ON PIQUE !	JETZT WIRD GESTOCHEN!
+ENCORE 2 À DIRE	NOCH 2 ZU SAGEN
+ENCORE 1 À DIRE	NOCH 1 ZU SAGEN
+TU AS TOUT DIT	ALLES GESAGT
+PERSONNE ?	NIEMAND?
+ÇA BOUGE !	ES BEWEGT SICH!
+SANG NORMAL !	NORMALES BLUT!
+C'EST {0} !	ES IST {0}!
+C'EST MOI !	ICH BIN'S!
+IL EN RESTE	ES SIND NOCH WELCHE DA
+LUMIÈRES ÉTEINTES	LICHT AUS
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	Der Sturm legt sich. Draußen winkt euch ein Schneemann zu. Niemand hat ihn gebaut.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	Eine Kopie ist im Glas. Die anderen trinken noch einen Tee mit euch.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Keine Kopie ist im Glas. Und jemand atmet direkt hinter euch.
+UN BEIGNET	EIN DONUT
+UN PNEU	EIN REIFEN
+UN SAUCISSON	EINE SALAMI
+UN TECKEL	EIN DACKEL
+UN CACTUS	EIN KAKTUS
+UN HÉRISSON	EIN IGEL
+UN PARAPLUIE	EIN REGENSCHIRM
+UNE CHAUVE-SOURIS	EINE FLEDERMAUS
+UN FANTÔME	EIN GESPENST
+UN DRAP	EIN BETTLAKEN
+UNE PIZZA	EINE PIZZA
+UNE HORLOGE	EINE UHR
+UNE PIEUVRE	EIN OKTOPUS
+UN LUSTRE	EIN KRONLEUCHTER
+UNE SOUCOUPE	EINE UNTERTASSE
+UN CHAPEAU	EIN HUT
+UN ACCORDÉON	EIN AKKORDEON
+UN RADIATEUR	EIN HEIZKÖRPER
+ÇA SE MANGE	MAN KANN ES ESSEN
+C'EST SUCRÉ	ES IST SÜSS
+ÇA ROULE	ES ROLLT
+ÇA SE GONFLE	MAN PUMPT ES AUF
+C'EST ROND	ES IST RUND
+IL Y A UN TROU AU MILIEU	IN DER MITTE IST EIN LOCH
+ÇA SE COUPE EN RONDELLES	MAN SCHNEIDET ES IN SCHEIBEN
+ÇA PEND À UNE FICELLE	ES HÄNGT AN EINER SCHNUR
+ÇA ABOIE	ES BELLT
+ÇA COURT APRÈS LA BALLE	ES RENNT DEM BALL NACH
+C'EST TOUT EN LONGUEUR	ES IST SEHR LANG
+ÇA SENT FORT	ES RIECHT STRENG
+ÇA VIT DANS UN POT	ES LEBT IN EINEM TOPF
+ÇA FAIT DES FLEURS	ES BEKOMMT BLÜTEN
+ÇA MANGE DES LIMACES	ES FRISST SCHNECKEN
+ÇA SE MET EN BOULE	ES ROLLT SICH EIN
+ÇA PIQUE	ES PIEKST
+ÇA NE SE CARESSE PAS	MAN STREICHELT ES NICHT
+ÇA SERT QUAND IL PLEUT	MAN BRAUCHT ES BEI REGEN
+ÇA S'OUBLIE DANS LE TRAIN	MAN VERGISST ES IM ZUG
+ÇA VOLE	ES FLIEGT
+ÇA DORT LA TÊTE EN BAS	ES SCHLÄFT KOPFÜBER
+C'EST NOIR	ES IST SCHWARZ
+ÇA S'OUVRE EN GRAND	ES GEHT WEIT AUF
+ÇA FAIT PEUR	ES MACHT ANGST
+ÇA TRAVERSE LES MURS	ES GEHT DURCH WÄNDE
+ÇA SE REPASSE	MAN BÜGELT ES
+ÇA VA SUR UN LIT	ES GEHÖRT AUFS BETT
+C'EST BLANC	ES IST WEISS
+ÇA FLOTTE AU VENT	ES FLATTERT IM WIND
+ÇA SORT DU FOUR	ES KOMMT AUS DEM OFEN
+ÇA SE PARTAGE	MAN TEILT ES
+ÇA FAIT TIC-TAC	ES MACHT TICKTACK
+ÇA DONNE L'HEURE	ES ZEIGT DIE UHRZEIT
+C'EST ROND ET PLAT	ES IST RUND UND FLACH
+ÇA FAIT QUATRE QUARTS	ES HAT VIER VIERTEL
+ÇA VIT DANS L'EAU	ES LEBT IM WASSER
+ÇA CRACHE DE L'ENCRE	ES SPUCKT TINTE
+ÇA PEND AU PLAFOND	ES HÄNGT AN DER DECKE
+ÇA S'ALLUME LE SOIR	ABENDS GEHT ES AN
+ÇA A PLEIN DE BRAS	ES HAT VIELE ARME
+ÇA PREND DE LA PLACE	ES BRAUCHT PLATZ
+ÇA VIENT DU CIEL	ES KOMMT VOM HIMMEL
+ÇA ENLÈVE LES VACHES	ES ENTFÜHRT KÜHE
+ÇA SE MET SUR LA TÊTE	MAN SETZT ES AUF
+ÇA CACHE LES OREILLES	ES VERSTECKT DIE OHREN
+IL Y A UN REBORD	ES HAT EINEN RAND
+ÇA S'ENVOLE	ES FLIEGT WEG
+ÇA JOUE DE LA MUSIQUE	ES MACHT MUSIK
+ÇA S'ÉTIRE	ES LÄSST SICH ZIEHEN
+ÇA CHAUFFE	ES HEIZT
+IL Y A DE L'EAU DEDANS	ES IST WASSER DRIN
+C'EST PLEIN DE PLIS	ES IST VOLLER FALTEN
+C'EST LOURD	ES IST SCHWER
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

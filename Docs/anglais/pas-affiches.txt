@@ -596,3 +596,7 @@ Lueur du dessin
 Carton de la tablette
 Le possédé voit
 Temps de la tablette
+Bloc de glace
+Petit bloc
+Ligne visée
+Le possédé sait

@@ -79,7 +79,7 @@ window.ecrans7 = k => {
       if (G.hit) creature(now, e.w, G.cible, m.marks.length - 1, m.rounds);
       if (over && fin === 1) { /* dehors, la tempête continue ; la trappe bat */ }
     });
-    if (fin === 0) { const a = wo < 0.15 ? 0 : wo < 0.3 ? 0.9 : wo < 0.42 ? 0.25 : 0.93; box(0, 0, 1920, 984, 'rgba(8,5,16,' + a + ')'); [[330, 300, 0, 1], [1540, 236, 1, 1.35], [960, 330, 2, 1.7], [1240, 800, 0, 2.05], [520, 640, 1, 2.3]].forEach(q => { const u = cl((wo - q[3]) / 0.16, 0, 1); if (u > 0) { const cligne = Math.sin(now * 1.7 + q[3] * 9) > 0.96 ? 0.1 : 1; c.save(); c.translate(q[0], q[1]); c.scale(1, u * cligne); c.drawImage(I['mini_machin_yeux_' + q[2]], -150, -80); c.restore(); } }); }
+    if (fin === 0) { const a = wo < 0.15 ? 0 : wo < 0.3 ? 0.9 : wo < 0.42 ? 0.25 : 0.93; box(0, 0, 1920, 984, 'rgba(8,5,16,' + a + ')'); [[330, 300, 0, 1], [1540, 236, 1, 1.35], [960, 330, 2, 1.7], [1240, 660, 0, 2.05], [470, 620, 1, 2.3]].forEach(q => { const u = cl((wo - q[3]) / 0.16, 0, 1); if (u > 0) { const cligne = Math.sin(now * 1.7 + q[3] * 9) > 0.96 ? 0.1 : 1; c.save(); c.translate(q[0], q[1]); c.scale(1, u * cligne); c.drawImage(I['mini_machin_yeux_' + q[2]], -150, -80); c.restore(); } }); }
     pop(now); if (m.phase === 0) timer(1790, 122, v, now);
     // la main du joueur : elle va cliquer ce que le robot clique
     if (!over && G.curs) { const q = G.curs; c.drawImage(I.visee_point, q.x - 20, q.y - 20, 40, 40); }

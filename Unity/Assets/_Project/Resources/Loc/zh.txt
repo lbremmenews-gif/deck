@@ -6874,6 +6874,118 @@ Décris-le, ou dessine-le dans l'eau.	说出来，或者画在水里。
 TOI, TU VOIS	你看得见
 ENGAGÉ !	锁定！
 RATÉ !	错了！
+Le Machin	怪东西
+Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	冰里冻着一件东西。你们看到的都一样，只有复制体不同：它看到的是别的，自己却不知道！描述它，但别说出名字，然后扎那份不同意的血。
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	点击表格上的一行，大家都会听到，每件东西可以说两次。点击一碟血来指控它，自己的也行。
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	你知道谁是复制体。让大家去扎别人。但如果它被找到，谎话就会露馅。
+Une carte de départ de chacun devient une carte rare.	每人的一张初始牌变成一张稀有牌。
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	复制体都进了罐子。它们还在模仿：每人的一张初始牌变成稀有牌。
+En bocal	进了罐子
+EN BOCAL	进了罐子
+EN BOCAL : {0} SUR {1}	进罐：{0}/{1}
+Aucune copie trouvée	一个复制体也没找到
+{0} copies trouvées	找到{0}个复制体
+{0} copie trouvée	找到{0}个复制体
+Elles font semblant d'être des cornichons.	它们假装自己是酸黄瓜。
+{0} : « {1} » devient « {2} ».	{0}：“{1}”变成“{2}”。
+Avant, c'était « {0} ».	它以前是“{0}”。
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	只有一个复制体进了罐子。它还给每人{0}枚金币：都是它吞下去的。
+Les autres courent encore dans la station.	其余的还在站里乱跑。
+La copie les avait avalées.	都是复制体吞下去的。
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	没有一个复制体进罐子。夜里有谁在咬人：每人失去{0}点生命。
+Le bocal est vide. Ou bien il imite un bocal vide.	罐子是空的。或者，它在模仿一个空罐子。
+La nuit, quelqu'un mord.	夜里，有谁在咬人。
+TU VOIS : {0}	你看到：{0}
+LES AUTRES	其他人
+LA COPIE	复制体
+LA COPIE : {0}	复制体：{0}
+TOI, TU SAIS	只有你知道
+ON PIQUE !	开扎！
+ENCORE 2 À DIRE	还能说2句
+ENCORE 1 À DIRE	还能说1句
+TU AS TOUT DIT	你都说完了
+PERSONNE ?	没有人？
+ÇA BOUGE !	它动了！
+SANG NORMAL !	普通的血！
+C'EST {0} !	是{0}！
+C'EST MOI !	是我！
+IL EN RESTE	还有剩的
+LUMIÈRES ÉTEINTES	灯灭了
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	暴风雪停了。外面有个雪人在向你们招手。没有谁堆过它。
+Une copie est en bocal. Les autres reprennent du thé avec vous.	一个复制体进了罐子。其余的正和你们一起续茶。
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	没有一个复制体进罐子。而且，有谁正在你们背后呼吸。
+UN BEIGNET	甜甜圈
+UN PNEU	轮胎
+UN SAUCISSON	香肠
+UN TECKEL	腊肠狗
+UN CACTUS	仙人掌
+UN HÉRISSON	刺猬
+UN PARAPLUIE	雨伞
+UNE CHAUVE-SOURIS	蝙蝠
+UN FANTÔME	幽灵
+UN DRAP	床单
+UNE PIZZA	披萨
+UNE HORLOGE	时钟
+UNE PIEUVRE	章鱼
+UN LUSTRE	吊灯
+UNE SOUCOUPE	飞碟
+UN CHAPEAU	帽子
+UN ACCORDÉON	手风琴
+UN RADIATEUR	暖气片
+ÇA SE MANGE	可以吃
+C'EST SUCRÉ	是甜的
+ÇA ROULE	会滚
+ÇA SE GONFLE	要打气
+C'EST ROND	是圆的
+IL Y A UN TROU AU MILIEU	中间有个洞
+ÇA SE COUPE EN RONDELLES	要切成片
+ÇA PEND À UNE FICELLE	挂在绳子上
+ÇA ABOIE	会汪汪叫
+ÇA COURT APRÈS LA BALLE	会追着球跑
+C'EST TOUT EN LONGUEUR	是长长的
+ÇA SENT FORT	味道很重
+ÇA VIT DANS UN POT	住在花盆里
+ÇA FAIT DES FLEURS	会开花
+ÇA MANGE DES LIMACES	爱吃虫子
+ÇA SE MET EN BOULE	会缩成一团
+ÇA PIQUE	会扎手
+ÇA NE SE CARESSE PAS	不能摸
+ÇA SERT QUAND IL PLEUT	下雨天用
+ÇA S'OUBLIE DANS LE TRAIN	常常忘在火车上
+ÇA VOLE	会飞
+ÇA DORT LA TÊTE EN BAS	倒挂着睡觉
+C'EST NOIR	是黑的
+ÇA S'OUVRE EN GRAND	能张得很大
+ÇA FAIT PEUR	很吓人
+ÇA TRAVERSE LES MURS	能穿墙
+ÇA SE REPASSE	可以熨平
+ÇA VA SUR UN LIT	铺在床上
+C'EST BLANC	是白的
+ÇA FLOTTE AU VENT	随风飘
+ÇA SORT DU FOUR	刚出炉的
+ÇA SE PARTAGE	大家分着吃
+ÇA FAIT TIC-TAC	滴答响
+ÇA DONNE L'HEURE	告诉你几点了
+C'EST ROND ET PLAT	又圆又平
+ÇA FAIT QUATRE QUARTS	能分成四等份
+ÇA VIT DANS L'EAU	住在水里
+ÇA CRACHE DE L'ENCRE	会喷墨水
+ÇA PEND AU PLAFOND	挂在天花板上
+ÇA S'ALLUME LE SOIR	晚上会亮
+ÇA A PLEIN DE BRAS	有好多只手
+ÇA PREND DE LA PLACE	很占地方
+ÇA VIENT DU CIEL	从天上来
+ÇA ENLÈVE LES VACHES	会把牛带走
+ÇA SE MET SUR LA TÊTE	戴在头上
+ÇA CACHE LES OREILLES	能遮住耳朵
+IL Y A UN REBORD	边上有一圈
+ÇA S'ENVOLE	会飞走
+ÇA JOUE DE LA MUSIQUE	能奏音乐
+ÇA S'ÉTIRE	能拉长
+ÇA CHAUFFE	会发热
+IL Y A DE L'EAU DEDANS	里面有水
+C'EST PLEIN DE PLIS	全是褶子
+C'EST LOURD	很重
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

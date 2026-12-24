@@ -6883,6 +6883,118 @@ Décris-le, ou dessine-le dans l'eau.	Descríbelo, o dibújalo en el agua.
 TOI, TU VOIS	TÚ LO VES
 ENGAGÉ !	¡FIJADO!
 RATÉ !	¡MAL!
+Le Machin	La Cosita
+Un objet est pris dans la glace. Vous voyez tous le même, sauf la copie : elle voit autre chose, et elle ne le sait pas ! Décrivez-le sans le nommer, puis piquez le sang qui n'est pas d'accord.	Hay un objeto atrapado en el hielo. Todos veis el mismo, menos la copia: ella ve otra cosa, ¡y no lo sabe! Describidlo sin nombrarlo y pinchad la sangre que no está de acuerdo.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Haz clic en una línea de la ficha: se lo dices a todos, dos veces por objeto. Haz clic en un platillo de sangre para acusarlo, aunque sea el tuyo.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Tú sabes quién es la copia. Haz que pinchen otra sangre. Pero si la encuentran, una mentira se nota.
+Une carte de départ de chacun devient une carte rare.	Una carta inicial de cada uno se convierte en una carta rara.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Las copias están en tarros. Siguen imitando: una carta inicial de cada uno se vuelve rara.
+En bocal	En un tarro
+EN BOCAL	EN UN TARRO
+EN BOCAL : {0} SUR {1}	EN TARROS: {0} DE {1}
+Aucune copie trouvée	Ninguna copia encontrada
+{0} copies trouvées	{0} copias encontradas
+{0} copie trouvée	{0} copia encontrada
+Elles font semblant d'être des cornichons.	Se hacen pasar por pepinillos.
+{0} : « {1} » devient « {2} ».	{0}: «{1}» se convierte en «{2}».
+Avant, c'était « {0} ».	Antes era «{0}».
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Solo hay una copia en un tarro. Le devuelve {0} monedas a cada uno: se las había tragado.
+Les autres courent encore dans la station.	Las demás siguen sueltas por la estación.
+La copie les avait avalées.	La copia se las había tragado.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	No hay ninguna copia en un tarro. De noche, alguien muerde: cada uno pierde {0} PV.
+Le bocal est vide. Ou bien il imite un bocal vide.	El tarro está vacío. O imita a un tarro vacío.
+La nuit, quelqu'un mord.	De noche, alguien muerde.
+TU VOIS : {0}	TÚ VES: {0}
+LES AUTRES	LOS DEMÁS
+LA COPIE	LA COPIA
+LA COPIE : {0}	LA COPIA: {0}
+TOI, TU SAIS	TÚ LO SABES
+ON PIQUE !	¡A PINCHAR!
+ENCORE 2 À DIRE	TE QUEDAN 2
+ENCORE 1 À DIRE	TE QUEDA 1
+TU AS TOUT DIT	YA LO HAS DICHO TODO
+PERSONNE ?	¿NADIE?
+ÇA BOUGE !	¡SE MUEVE!
+SANG NORMAL !	¡SANGRE NORMAL!
+C'EST {0} !	¡ES {0}!
+C'EST MOI !	¡SOY YO!
+IL EN RESTE	QUEDAN MÁS
+LUMIÈRES ÉTEINTES	SE FUE LA LUZ
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	La tormenta amaina. Fuera, un muñeco de nieve os saluda. Nadie lo ha hecho.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	Una copia está en un tarro. Las demás se toman otro té con vosotros.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	No hay ninguna copia en un tarro. Y alguien respira justo detrás de vosotros.
+UN BEIGNET	UN DÓNUT
+UN PNEU	UN NEUMÁTICO
+UN SAUCISSON	UN SALCHICHÓN
+UN TECKEL	UN PERRO SALCHICHA
+UN CACTUS	UN CACTUS
+UN HÉRISSON	UN ERIZO
+UN PARAPLUIE	UN PARAGUAS
+UNE CHAUVE-SOURIS	UN MURCIÉLAGO
+UN FANTÔME	UN FANTASMA
+UN DRAP	UNA SÁBANA
+UNE PIZZA	UNA PIZZA
+UNE HORLOGE	UN RELOJ
+UNE PIEUVRE	UN PULPO
+UN LUSTRE	UNA LÁMPARA DE ARAÑA
+UNE SOUCOUPE	UN PLATILLO
+UN CHAPEAU	UN SOMBRERO
+UN ACCORDÉON	UN ACORDEÓN
+UN RADIATEUR	UN RADIADOR
+ÇA SE MANGE	SE COME
+C'EST SUCRÉ	ES DULCE
+ÇA ROULE	RUEDA
+ÇA SE GONFLE	SE INFLA
+C'EST ROND	ES REDONDO
+IL Y A UN TROU AU MILIEU	TIENE UN AGUJERO EN MEDIO
+ÇA SE COUPE EN RONDELLES	SE CORTA EN RODAJAS
+ÇA PEND À UNE FICELLE	CUELGA DE UN CORDEL
+ÇA ABOIE	LADRA
+ÇA COURT APRÈS LA BALLE	CORRE TRAS LA PELOTA
+C'EST TOUT EN LONGUEUR	ES MUY ALARGADO
+ÇA SENT FORT	HUELE FUERTE
+ÇA VIT DANS UN POT	VIVE EN UNA MACETA
+ÇA FAIT DES FLEURS	DA FLORES
+ÇA MANGE DES LIMACES	COME BABOSAS
+ÇA SE MET EN BOULE	SE HACE UNA BOLA
+ÇA PIQUE	PINCHA
+ÇA NE SE CARESSE PAS	NO SE ACARICIA
+ÇA SERT QUAND IL PLEUT	SIRVE CUANDO LLUEVE
+ÇA S'OUBLIE DANS LE TRAIN	SE OLVIDA EN EL TREN
+ÇA VOLE	VUELA
+ÇA DORT LA TÊTE EN BAS	DUERME CABEZA ABAJO
+C'EST NOIR	ES NEGRO
+ÇA S'OUVRE EN GRAND	SE ABRE DEL TODO
+ÇA FAIT PEUR	DA MIEDO
+ÇA TRAVERSE LES MURS	ATRAVIESA PAREDES
+ÇA SE REPASSE	SE PLANCHA
+ÇA VA SUR UN LIT	VA EN LA CAMA
+C'EST BLANC	ES BLANCO
+ÇA FLOTTE AU VENT	ONDEA AL VIENTO
+ÇA SORT DU FOUR	SALE DEL HORNO
+ÇA SE PARTAGE	SE COMPARTE
+ÇA FAIT TIC-TAC	HACE TICTAC
+ÇA DONNE L'HEURE	DA LA HORA
+C'EST ROND ET PLAT	ES REDONDO Y PLANO
+ÇA FAIT QUATRE QUARTS	TIENE CUATRO CUARTOS
+ÇA VIT DANS L'EAU	VIVE EN EL AGUA
+ÇA CRACHE DE L'ENCRE	ESCUPE TINTA
+ÇA PEND AU PLAFOND	CUELGA DEL TECHO
+ÇA S'ALLUME LE SOIR	SE ENCIENDE DE NOCHE
+ÇA A PLEIN DE BRAS	TIENE MUCHOS BRAZOS
+ÇA PREND DE LA PLACE	OCUPA MUCHO SITIO
+ÇA VIENT DU CIEL	VIENE DEL CIELO
+ÇA ENLÈVE LES VACHES	SE LLEVA A LAS VACAS
+ÇA SE MET SUR LA TÊTE	SE PONE EN LA CABEZA
+ÇA CACHE LES OREILLES	TAPA LAS OREJAS
+IL Y A UN REBORD	TIENE UN REBORDE
+ÇA S'ENVOLE	SALE VOLANDO
+ÇA JOUE DE LA MUSIQUE	TOCA MÚSICA
+ÇA S'ÉTIRE	SE ESTIRA
+ÇA CHAUFFE	CALIENTA
+IL Y A DE L'EAU DEDANS	TIENE AGUA DENTRO
+C'EST PLEIN DE PLIS	ESTÁ LLENO DE PLIEGUES
+C'EST LOURD	PESA MUCHO
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.
