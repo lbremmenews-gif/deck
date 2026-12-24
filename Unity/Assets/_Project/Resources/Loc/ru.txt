@@ -6451,7 +6451,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпустишь — спрячешься за картонным кактусом. Правая кнопка: крикнуть «Стой!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.
 {0} cartes améliorées chacun.	Каждому по {0} [улучшенной карте|улучшенные карты|улучшенных карт].
-{0} pièces par personne arrivée, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
+{0} pièces par joueur arrivé, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
 {0} bonnes réponses	{0} [верный ответ|верных ответа|верных ответов]
 {0} bonne réponse	{0} [верный ответ|верных ответа|верных ответов]
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	Голос вешает трубку, слегка обидевшись. Каждый улучшает {0} [карту|карты|карт].
@@ -6487,10 +6487,10 @@ Les gardes tirent du gros sel.	Охранники палят солью.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Каждый получает {0} [монету|монеты|монет] с маленькой зелёной головой.
 Le butin	Добыча
 Le hangar	Ангар
-{0} par personne arrivée.	{0} за каждого, кто добежал.
+{0} par joueur arrivé.	{0} за каждого, кто добежал.
 Combien de puits ?	Сколько было колодцев?
 De quelle couleur étaient les puits ?	Какого цвета были колодцы?
-Combien de échelles ?	Сколько было лестниц?
+Combien d'échelles ?	Сколько было лестниц?
 De quelle couleur étaient les échelles ?	Какого цвета были лестницы?
 Combien de chaises ?	Сколько было стульев?
 De quelle couleur étaient les chaises ?	Какого цвета были стулья?
@@ -6505,6 +6505,7 @@ De quelle couleur étaient les portes ?	Какого цвета были две�
 Combien de clés ?	Сколько было ключей?
 De quelle couleur étaient les clés ?	Какого цвета были ключи?
 Combien de {0} ?	Сколько: {0}?
+Combien d'{0} ?	Сколько: {0}?
 De quelle couleur étaient les {0} ?	Какого цвета были: {0}?
 échelles	лестницы
 clés	ключи
@@ -6634,6 +6635,110 @@ Elle est améliorée.	Она улучшена.
 CAMÉRA {0} : {1}	КАМЕРА {0}: {1}
 IMAGE {0} SUR {1}	КАДР {0} ИЗ {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	Внутри {0}: всех вас им было не остановить.
+{0} cartes améliorées	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
+Elle voulait juste parler à quelqu'un.	Ему просто хотелось с кем-то поговорить.
+La Radio des Nombres	Номерная радиостанция
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Детский голос читает код. Каждый слышит только две цифры. Назовите их вслух и наберите код по порядку. Клавиша считается, только если её нажали двое.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Удерживай кнопку на своей шкале, чтобы найти голос. Нажми на клавишу, чтобы прижать её пальцем. Правая кнопка на клавише: выкрикнуть эту цифру.
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Ты знаешь весь код. Нажми раньше других неверную цифру: никто не увидит, чей это был палец.
+Le Direct du Pape Reptilien	Папа-рептилоид в прямом эфире
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	Папа говорит в прямом эфире, и его кожа сползает. Каждый следит за одной камерой. Если на твоей видна чешуя, кричи, и жмите почти все вместе: это улика. Нажать зря — это скандал.
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Левая кнопка: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Клик: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Кричи, когда ничего не происходит. А когда твоя камера показывает всё, молчи.
+{0} cartes de départ oubliées chacun.	Каждый забывает {0} [начальную карту|начальные карты|начальных карт].
+{0} pièces chacun, et {1} de plus pour le scoop.	{0} [монета|монеты|монет] каждому, и ещё {1} за сенсацию.
+{0} chiffres sur {1}	{0} из {1} цифр
+{0} chiffre sur {1}	{0} из {1} цифр
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	Дверь открывается, и вы просыпаетесь. Каждый забыл {0} [начальную карту|начальные карты|начальных карт].
+Elle s'est ouverte	Она открылась
+Derrière, il y avait la même pièce, et la même radio.	За ней была та же комната и то же радио.
+Elle est oubliée.	Она забыта.
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	Голос умолк раньше времени. Каждый находит {0} [монету|монеты|монет] в ящике радио.
+La voix s'est tue avant la fin.	Голос умолк раньше времени.
+Elles étaient dans le tiroir de la radio.	Они лежали в ящике радио.
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	Теперь голос читает ваши имена. Каждый теряет {0} ОЗ.
+La voix récite vos noms, maintenant.	Теперь голос читает ваши имена.
+Vous aviez déjà entendu cette voix.	Вы уже слышали этот голос.
+Aucune preuve	Ни одной улики
+{0} preuves	{0} [улика|улики|улик]
+{0} preuve	{0} [улика|улики|улик]
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	Три скандала: толпа злится. Каждый теряет {0} ОЗ.
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	Мир ничего не увидел, и толпа злится. Каждый теряет {0} ОЗ.
+À l'antenne	В эфире
+Le monde entier a regardé un vieux monsieur lire.	Весь мир смотрел, как читает старичок.
+La foule lance ses chaises pliantes.	Толпа бросает складные стулья.
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	Весь мир увидел чешую. Каждый получает {0} [монету|монеты|монет].
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Снимки мутные, но продаются. Каждый получает {0} [монету|монеты|монет].
+Le Vatican parle d'un problème d'éclairage.	Ватикан говорит о проблеме с освещением.
+Les experts y voient une serviette mouillée.	Эксперты видят там мокрое полотенце.
+Toutes les télés ont payé.	Заплатили все телеканалы.
+{0} a le scoop : {1} pièces de plus.	{0} получает сенсацию: ещё {1} [монета|монеты|монет].
+Le scoop	Сенсация
+{0} cliquait avant tout le monde.	{0} жмёт раньше всех.
+MAINTENANT !	СЕЙЧАС!
+LA PORTE S'OUVRE	ДВЕРЬ ОТКРЫВАЕТСЯ
+TROIS ALARMES	ТРИ ТРЕВОГИ
+LA VOIX SE TAIT	ГОЛОС УМОЛКАЕТ
+Derrière, il y a la même pièce, et la même radio.	За ней та же комната и то же радио.
+Le clavier ne répond plus.	Клавиатура больше не отвечает.
+Le code est resté incomplet.	Код так и остался неполным.
+ANTENNE COUPÉE	ЭФИР ПРЕРВАН
+LE MONDE A VU	МИР УВИДЕЛ
+L'IMAGE ÉTAIT FLOUE	КАРТИНКА БЫЛА МУТНОЙ
+IL A FINI SON DISCOURS	ОН ДОЧИТАЛ РЕЧЬ
+La moitié du monde y croit déjà.	Полмира уже верит.
+Trois scandales, et la foule se lève.	Три скандала, и толпа встаёт.
+Personne n'a rien remarqué.	Никто ничего не заметил.
+KCHHH…	КШШШ…
+Clic droit sur une touche : crier ce chiffre.	Правая кнопка на клавише: выкрикнуть эту цифру.
+ALARME !	ТРЕВОГА!
+Dis tes deux chiffres aux autres, avec leur place.	Назови остальным свои две цифры и их места.
+Ne bouge plus : la voix parle.	Замри: голос говорит.
+Tu chauffes : l'œil vert se ferme.	Теплее: зелёный глаз закрывается.
+Garde le clic sur le cadran, et cherche la voix.	Удерживай кнопку на шкале и ищи голос.
+Le clavier est bloqué.	Клавиатура заблокирована.
+Il manque le 1er chiffre.	Не хватает 1-й цифры.
+Il manque le {0}e chiffre.	Не хватает {0}-й цифры.
+« Mes frères, mes sœurs, gardons notre sang-froid. »	«Братья, сёстры, сохраним хладнокровие.»
+« On dit des choses sur moi. Cela glisse sur ma peau. »	«Обо мне говорят разное. С моей кожи всё соскальзывает.»
+« Aimez-vous les uns les autres. Surtout les mouches. »	«Любите друг друга. Особенно мух.»
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	«Здесь прохладно. Ни у кого нет греющей лампы?»
+« Je n'ai pas changé. J'ai seulement mué. »	«Я не изменился. Я только перелинял.»
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	«Не ищите блох. Я их съел.»
+« Le Malin a la langue fourchue. La mienne est au repos. »	«У Лукавого раздвоенный язык. Мой сейчас отдыхает.»
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Блаженны тёплые, ибо у них есть грелка.»
+« Je ne rampe devant personne. Enfin, pas en public. »	«Я ни перед кем не ползаю. Ну, не на людях.»
+« Allez en paix, et laissez la lumière allumée. »	«Идите с миром, и не гасите свет.»
+Personne d'autre ne voit cette image.	Этого больше никто не видит.
+PREUVE !	УЛИКА!
+SCANDALE !	СКАНДАЛ!
+Le monde entier a vu.	Это увидел весь мир.
+Le monde entier a vu un vieux monsieur lire.	Весь мир увидел, как читает старичок.
+Il faut {0} clics presque ensemble.	Нужно {0} [нажатие|нажатия|нажатий] почти одновременно.
+CAMÉRA 1 : L'ŒIL	КАМЕРА 1: ГЛАЗ
+CAMÉRA 2 : LA MAIN	КАМЕРА 2: РУКА
+CAMÉRA 3 : LA BOUCHE	КАМЕРА 3: РОТ
+CAMÉRA 4 : LA MITRE	КАМЕРА 4: МИТРА
+UN !	ОДИН!
+DEUX !	ДВА!
+TROIS !	ТРИ!
+QUATRE !	ЧЕТЫРЕ!
+CINQ	ПЯТЬ
+CINQ !	ПЯТЬ!
+SIX	ШЕСТЬ
+SIX !	ШЕСТЬ!
+SEPT	СЕМЬ
+SEPT !	СЕМЬ!
+HUIT	ВОСЕМЬ
+HUIT !	ВОСЕМЬ!
+NEUF	ДЕВЯТЬ
+NEUF !	ДЕВЯТЬ!
+{0} oublie « {1} » et « {2} ».	{0} забывает «{1}» и «{2}».
+{0} oublie « {1} ».	{0} забывает «{1}».
+Elle est oubliée, avec « {0} ».	Она забыта вместе с картой «{0}».
+Elle est oubliée deux fois.	Она забыта дважды.
+{0} oublie deux fois « {1} ».	{0} дважды забывает «{1}».
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

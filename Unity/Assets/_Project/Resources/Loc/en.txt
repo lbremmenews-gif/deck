@@ -7630,7 +7630,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Hold the click to run. Let go: you hide behind a cardboard cactus. Right-click: shout "Stop!".
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	When you have the binoculars, keep quiet. And shout "Stop!" when there's nothing.
 {0} cartes améliorées chacun.	{0} upgraded cards each.
-{0} pièces par personne arrivée, et un coffre.	{0} coins per person who makes it, and a chest.
+{0} pièces par joueur arrivé, et un coffre.	{0} coins per player who makes it, and a chest.
 {0} bonnes réponses	{0} right answers
 {0} bonne réponse	{0} right answer
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	The voice hangs up, a bit offended. Everyone upgrades {0} cards.
@@ -7666,10 +7666,10 @@ Les gardes tirent du gros sel.	The guards fire rock salt.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Everyone gets {0} coins, stamped with a little green head.
 Le butin	The loot
 Le hangar	The hangar
-{0} par personne arrivée.	{0} per person who made it.
+{0} par joueur arrivé.	{0} per player who made it.
 Combien de puits ?	How many wells?
 De quelle couleur étaient les puits ?	What color were the wells?
-Combien de échelles ?	How many ladders?
+Combien d'échelles ?	How many ladders?
 De quelle couleur étaient les échelles ?	What color were the ladders?
 Combien de chaises ?	How many chairs?
 De quelle couleur étaient les chaises ?	What color were the chairs?
@@ -7684,6 +7684,7 @@ De quelle couleur étaient les portes ?	What color were the doors?
 Combien de clés ?	How many keys?
 De quelle couleur étaient les clés ?	What color were the keys?
 Combien de {0} ?	How many {0}?
+Combien d'{0} ?	How many {0}?
 De quelle couleur étaient les {0} ?	What color were the {0}?
 échelles	ladders
 clés	keys
@@ -7813,6 +7814,110 @@ Elle est améliorée.	It is upgraded.
 CAMÉRA {0} : {1}	CAMERA {0}: {1}
 IMAGE {0} SUR {1}	PICTURE {0} OF {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} got in: they couldn't stop all of you.
+{0} cartes améliorées	{0} upgraded cards
+Elle voulait juste parler à quelqu'un.	It only wanted someone to talk to.
+La Radio des Nombres	The Numbers Station
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	A child's voice recites a code. Each of you hears only two digits. Say them out loud, then type the code in order. A key only counts if two of you press it.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Hold the click on your dial to search for the voice. Click a key to press it. Right-click a key: shout that digit.
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	You know the whole code. Press a wrong digit before the others do: nobody sees whose finger it was.
+Le Direct du Pape Reptilien	The Reptilian Pope Live
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	The Pope is speaking live, and his skin is slipping. Each of you watches one camera. If yours shows scales, shout, and click almost all together: that's proof. Clicking for nothing causes a scandal.
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Left-click: go on air. Right-click: shout "Now!".
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Click: go on air. Right-click: shout "Now!".
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Shout when nothing is happening. And when your camera shows everything, say nothing.
+{0} cartes de départ oubliées chacun.	{0} starting cards forgotten each.
+{0} pièces chacun, et {1} de plus pour le scoop.	{0} coins each, and {1} more for the scoop.
+{0} chiffres sur {1}	{0} digits out of {1}
+{0} chiffre sur {1}	{0} digit out of {1}
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	The door opens, and you wake up. Everyone has forgotten {0} starting cards.
+Elle s'est ouverte	It opened
+Derrière, il y avait la même pièce, et la même radio.	Behind it was the same room, and the same radio.
+Elle est oubliée.	It is forgotten.
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	The voice went silent before the end. Everyone finds {0} coins in the radio's drawer.
+La voix s'est tue avant la fin.	The voice went silent before the end.
+Elles étaient dans le tiroir de la radio.	They were in the radio's drawer.
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	Now the voice recites your names. Everyone loses {0} HP.
+La voix récite vos noms, maintenant.	Now the voice recites your names.
+Vous aviez déjà entendu cette voix.	You had heard that voice before.
+Aucune preuve	No proof
+{0} preuves	{0} proofs
+{0} preuve	{0} proof
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	Three scandals: the crowd is furious. Everyone loses {0} HP.
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	The world saw nothing, and the crowd is furious. Everyone loses {0} HP.
+À l'antenne	On air
+Le monde entier a regardé un vieux monsieur lire.	The whole world watched an old man read.
+La foule lance ses chaises pliantes.	The crowd throws its folding chairs.
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	The whole world saw the scales. Everyone receives {0} coins.
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	The pictures are blurry, but they sell. Everyone receives {0} coins.
+Le Vatican parle d'un problème d'éclairage.	The Vatican blames the lighting.
+Les experts y voient une serviette mouillée.	The experts see a wet towel.
+Toutes les télés ont payé.	Every TV channel paid.
+{0} a le scoop : {1} pièces de plus.	{0} gets the scoop: {1} more coins.
+Le scoop	The scoop
+{0} cliquait avant tout le monde.	{0} clicked before everyone else.
+MAINTENANT !	NOW!
+LA PORTE S'OUVRE	THE DOOR OPENS
+TROIS ALARMES	THREE ALARMS
+LA VOIX SE TAIT	THE VOICE GOES SILENT
+Derrière, il y a la même pièce, et la même radio.	Behind it is the same room, and the same radio.
+Le clavier ne répond plus.	The keypad no longer responds.
+Le code est resté incomplet.	The code was left unfinished.
+ANTENNE COUPÉE	OFF THE AIR
+LE MONDE A VU	THE WORLD SAW
+L'IMAGE ÉTAIT FLOUE	THE PICTURE WAS BLURRY
+IL A FINI SON DISCOURS	HE FINISHED HIS SPEECH
+La moitié du monde y croit déjà.	Half the world already believes it.
+Trois scandales, et la foule se lève.	Three scandals, and the crowd rises.
+Personne n'a rien remarqué.	Nobody noticed anything.
+KCHHH…	KSSHHH…
+Clic droit sur une touche : crier ce chiffre.	Right-click a key: shout that digit.
+ALARME !	ALARM!
+Dis tes deux chiffres aux autres, avec leur place.	Tell the others your two digits, and their places.
+Ne bouge plus : la voix parle.	Don't move: the voice is speaking.
+Tu chauffes : l'œil vert se ferme.	Getting warmer: the green eye is closing.
+Garde le clic sur le cadran, et cherche la voix.	Hold the click on the dial, and search for the voice.
+Le clavier est bloqué.	The keypad is locked.
+Il manque le 1er chiffre.	Digit 1 is missing.
+Il manque le {0}e chiffre.	Digit {0} is missing.
+« Mes frères, mes sœurs, gardons notre sang-froid. »	"Brothers, sisters, let us stay cold-blooded."
+« On dit des choses sur moi. Cela glisse sur ma peau. »	"People say things about me. It slides right off my skin."
+« Aimez-vous les uns les autres. Surtout les mouches. »	"Love one another. Especially the flies."
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	"It's a little chilly in here. Does anyone have a heat lamp?"
+« Je n'ai pas changé. J'ai seulement mué. »	"I haven't changed. I've only shed."
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	"Don't go looking for bugs. I ate them."
+« Le Malin a la langue fourchue. La mienne est au repos. »	"The Evil One has a forked tongue. Mine is resting."
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	"Blessed are the lukewarm, for they have a hot-water bottle."
+« Je ne rampe devant personne. Enfin, pas en public. »	"I crawl before no one. Well, not in public."
+« Allez en paix, et laissez la lumière allumée. »	"Go in peace, and leave the light on."
+Personne d'autre ne voit cette image.	No one else sees this picture.
+PREUVE !	PROOF!
+SCANDALE !	SCANDAL!
+Le monde entier a vu.	The whole world saw.
+Le monde entier a vu un vieux monsieur lire.	The whole world saw an old man reading.
+Il faut {0} clics presque ensemble.	It takes {0} clicks almost together.
+CAMÉRA 1 : L'ŒIL	CAMERA 1: THE EYE
+CAMÉRA 2 : LA MAIN	CAMERA 2: THE HAND
+CAMÉRA 3 : LA BOUCHE	CAMERA 3: THE MOUTH
+CAMÉRA 4 : LA MITRE	CAMERA 4: THE MITRE
+UN !	ONE!
+DEUX !	TWO!
+TROIS !	THREE!
+QUATRE !	FOUR!
+CINQ	FIVE
+CINQ !	FIVE!
+SIX	SIX
+SIX !	SIX!
+SEPT	SEVEN
+SEPT !	SEVEN!
+HUIT	EIGHT
+HUIT !	EIGHT!
+NEUF	NINE
+NEUF !	NINE!
+{0} oublie « {1} » et « {2} ».	{0} forgets "{1}" and "{2}".
+{0} oublie « {1} ».	{0} forgets "{1}".
+Elle est oubliée, avec « {0} ».	It is forgotten, along with "{0}".
+Elle est oubliée deux fois.	It is forgotten twice.
+{0} oublie deux fois « {1} ».	{0} forgets "{1}" twice.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

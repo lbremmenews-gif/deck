@@ -79,10 +79,10 @@ namespace Deck.UI
             Image dim = FairBox(tv, 0, 0, 900, 556, new Color(0.03f, 0.05f, 0.05f, 0f), "Écran sombre");
             Image lines = ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556);
             Image bar = FairBox(tv, 0, 0, 900, 44, new Color(1f, 1f, 1f, 0.35f), "La bande saute");
-            TextMeshProUGUI osd = FairTxt(tv, "", 30, 16, 460, 44, 30, green, true, TextAlignmentOptions.MidlineLeft), num = FairTxt(tv, "", 560, 16, 310, 44, 30, green, true, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI osd = LiveFit(FairTxt(tv, "", 30, 16, 460, 44, 30, green, true, TextAlignmentOptions.MidlineLeft), 17f, true), num = LiveFit(FairTxt(tv, "", 530, 16, 340, 44, 30, green, true, TextAlignmentOptions.MidlineRight), 17f, true);
             osd.outlineWidth = num.outlineWidth = 0.2f; osd.outlineColor = num.outlineColor = new Color32(8, 13, 13, 255);   // il se lit aussi sur une image claire
             Image tellBack = FairBox(tv, 0, 486, 900, 70, new Color(0.03f, 0.05f, 0.05f, 0.8f), "Fond de la ligne");
-            TextMeshProUGUI tell = FairTxt(tv, "", 20, 490, 860, 62, 34, UiKit.Cream);
+            TextMeshProUGUI tell = LiveFit(FairTxt(tv, "", 20, 490, 860, 62, 34, UiKit.Cream), 17f, true); tellBack.enabled = false;
             TextMeshProUGUI ask = FairTxt(tv, "", 60, 170, 780, 190, 76, UiKit.Cream); Gothic(ask, "Combien ?"); ask.enableAutoSizing = true; ask.fontSizeMin = 40f; ask.fontSizeMax = 78f; ask.text = "";
             // les cinq lampes du poste : une par question
             var lamps = new Image[F.LiveCassette.Shots];
@@ -105,7 +105,7 @@ namespace Deck.UI
             var tokens = f.seats.OrderBy(s => s.player).ToDictionary(s => s.player, s => LiveToken(world, s, 40f));
             Image phone0 = ToyPiece(world, "mini_cassette_telephone", 1536, 452, 340, 300, 0.5f, 0.92f), phone1 = ToyPiece(world, "mini_cassette_telephone_1", 1536, 452, 340, 300, 0.5f, 0.92f);
             if (phone1 != null) phone1.enabled = false;
-            TextMeshProUGUI dring = FairTxt(world, "DRING !", 1458, 376, 340, 80, 58, UiKit.Ochre); dring.enabled = false; dring.outlineWidth = 0.22f; dring.outlineColor = new Color32(29, 26, 35, 255);
+            TextMeshProUGUI dring = LiveFit(FairTxt(world, "DRING !", 1458, 376, 340, 80, 58, UiKit.Ochre), 30f, true); dring.enabled = false; dring.outlineWidth = 0.22f; dring.outlineColor = new Color32(29, 26, 35, 255);
 
             int seen = -9, count = -1; float ringAt = -10f; var items = new List<Image>(); var home = new List<Vector2>(); bool hopped = false;
             _mapAnim.Add((now, st) =>
@@ -131,7 +131,9 @@ namespace Deck.UI
                 // la neige : toute la bande quand elle est brouillée, un voile entre deux images et pendant les questions
                 float cut = tape ? Mathf.Clamp01(1f - k.u / 0.09f) : 0f;
                 snow.color = new Color(1f, 1f, 1f, tape && k.snow ? 1f : tape ? cut : reply ? 0f : 0.16f);
-                int frame = Mathf.FloorToInt(now * 24f); snow.uvRect = new Rect((frame * 7 % 13) / 13f, (frame * 5 % 11) / 11f, frame % 2 == 0 ? 0.9f : -0.9f, frame % 3 == 0 ? 0.9f : -0.9f);
+                // un morceau de la neige, jamais au-delà de son bord : Unity y étire la dernière colonne en longues rayures (vu sur le PC le 24 décembre)
+                int frame = Mathf.FloorToInt(now * 24f); float sx = (frame * 7 % 13) / 13f * 0.3f, sy = (frame * 5 % 11) / 11f * 0.3f; bool rx = frame % 2 == 1, ry = frame % 3 != 0;
+                snow.uvRect = new Rect(rx ? sx + 0.7f : sx, ry ? sy + 0.7f : sy, rx ? -0.7f : 0.7f, ry ? -0.7f : 0.7f);
                 dim.color = new Color(0.03f, 0.05f, 0.05f, tape || reply ? 0f : 0.62f);
                 bool hop = tape && k.hop; float kick = hop ? 12f * Mathf.Sin(now * 61f) * (Mathf.Sin(now * 7f) > 0.2f ? 1f : 0.15f) : 0f;
                 LivePut(shot, 450f + kick, 278f + (hop ? 9f * Mathf.Sin(now * 43f) : 0f));
@@ -231,18 +233,18 @@ namespace Deck.UI
             Image night = FairBox(world, -40, -40, StageW + 80, StageH + 80, new Color(0.02f, 0.015f, 0.04f, 0f), "Le noir");
             var eyes = new List<Image>(); var eyeAt = new[] { new Vector2(936, 232), new Vector2(986, 232), new Vector2(1758, 640), new Vector2(1794, 640), new Vector2(218, 700), new Vector2(246, 700), new Vector2(1362, 470), new Vector2(1386, 470) };
             foreach (Vector2 e in eyeAt) { Image d = Img(world, "visee_point", "Regard"); d.color = UiKit.Ochre; Place(d.rectTransform, e.x, e.y, 15, 19); d.enabled = false; eyes.Add(d); }
-            TextMeshProUGUI hush = FairTxt(world, "", 460, 470, 1000, 100, 60, UiKit.Cream);
+            TextMeshProUGUI hush = LiveFit(FairTxt(world, "", 460, 470, 1000, 100, 60, UiKit.Cream), 34f, true);
             // en haut à gauche : ce qu'il faut faire, et le temps qui reste
             Image head = FairBox(top, 32, 72, 590, 84, new Color(0.05f, 0.04f, 0.07f, 0.88f), "Consigne du moment");
             TextMeshProUGUI what = FairTxt(top, "", 48, 74, 558, 52, 34, UiKit.Cream);
-            what.enableAutoSizing = true; what.fontSizeMin = 20f; what.fontSizeMax = 36f;
+            LiveFit(what, 18f, true);
             Image timeB = FairBox(top, 48, 130, 558, 16, UiKit.Ink), timeF = FairBox(timeB.transform, 3, 3, 552, 10, UiKit.Ochre); timeF.rectTransform.pivot = new Vector2(0f, 0.5f);
             // les trois salons, en haut à droite : retrouvé, raté, à venir
             var rooms = new Image[F.LiveMandela.Rounds];
             for (int i = 0; i < rooms.Length; i++) { Image rim = Img(top, "visee_point", "Salon " + i); rim.color = UiKit.Ink; Place(rim.rectTransform, 1724 + i * 62, 106, 48, 48); rooms[i] = Img(top, "visee_point", "Lampe " + i); rooms[i].color = UiKit.Hex(0x4a4252); Place(rooms[i].rectTransform, 1724 + i * 62, 106, 36, 36); }
             // la réponse, sur un papier, du côté où l'objet n'est pas
             Image paper = FairBox(top, 560, 780, 800, 176, UiKit.Hex(0xf1ead7), "Réponse"); UiKit.InkOutline(paper.gameObject, 5f);
-            TextMeshProUGUI ans = FairTxt(paper.transform, "", 24, 10, 752, 74, 52, LiveRed), was = FairTxt(paper.transform, "", 24, 82, 752, 40, 28, UiKit.Ink, false), who = FairTxt(paper.transform, "", 24, 122, 752, 40, 26, LiveRed);
+            TextMeshProUGUI ans = FairTxt(paper.transform, "", 24, 10, 752, 74, 52, LiveRed), was = LiveFit(FairTxt(paper.transform, "", 24, 82, 752, 40, 28, UiKit.Ink, false), 18f, true), who = LiveFit(FairTxt(paper.transform, "", 24, 122, 752, 40, 26, LiveRed), 16f, true);
             Gothic(ans, "C'était"); ans.enableAutoSizing = true; ans.fontSizeMin = 30f; ans.fontSizeMax = 54f; ans.text = ""; paper.gameObject.SetActive(false);
 
             string shown = ""; var popAt = new float[F.LiveMandela.Things]; var pick = new int[8]; var pickAt = new float[8]; for (int i = 0; i < 8; i++) pick[i] = -1;
@@ -372,9 +374,9 @@ namespace Deck.UI
             var run = new List<ZoneRunner>(); for (int i = 0; i < seats.Count; i++) run.Add(ZoneMake(world, seats[i], Mathf.Min(3, i + skip)));
             // les jumelles : l'image du garde pour celui qui les a, son nom pour les autres
             Image see0 = ToyPiece(top, "mini_zone51_jumelles_0", 470, 78, 504, 288), see1 = ToyPiece(top, "mini_zone51_jumelles_1", 470, 78, 504, 288);
-            Image tellB = FairBox(top, 470, 372, 504, 56, new Color(0.05f, 0.04f, 0.07f, 0.88f), "Fond"); TextMeshProUGUI tell = FairTxt(top, "", 480, 374, 484, 52, 30, UiKit.Cream); tell.enableAutoSizing = true; tell.fontSizeMin = 18f; tell.fontSizeMax = 32f;
+            Image tellB = FairBox(top, 470, 372, 504, 56, new Color(0.05f, 0.04f, 0.07f, 0.88f), "Fond"); TextMeshProUGUI tell = FairTxt(top, "", 480, 374, 484, 52, 30, UiKit.Cream); LiveFit(tell, 16f, true); tellB.enabled = false;
             Image homeB = FairBox(top, 1372, 88, 342, 68, new Color(0.05f, 0.04f, 0.07f, 0.88f), "Au hangar"); TextMeshProUGUI home = FairTxt(top, "", 1382, 90, 322, 64, 28, UiKit.Cream); home.textWrappingMode = TextWrappingModes.NoWrap; home.enableAutoSizing = true; home.fontSizeMin = 16f; home.fontSizeMax = 28f;
-            Image cryB = FairBox(top, 700, 938, 520, 40, new Color(0.05f, 0.04f, 0.07f, 0.85f)); TextMeshProUGUI cry = FairTxt(top, "", 705, 938, 510, 40, 23, UiKit.Cream);
+            Image cryB = FairBox(top, 660, 938, 600, 40, new Color(0.05f, 0.04f, 0.07f, 0.85f), "Aide"); TextMeshProUGUI cry = LiveFit(FairTxt(top, "", 670, 938, 580, 40, 23, UiKit.Cream), 14f, true); cryB.enabled = false;
             LiveTimer(top, 1790, 122);
             float stepAt = 0f, warnAt = -10f; bool warned = false; int myWas = -1;
 

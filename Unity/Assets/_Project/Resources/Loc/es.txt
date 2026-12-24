@@ -6430,7 +6430,7 @@ Courez jusqu'au hangar. Si la lumière vous prend en train de courir, vous recul
 Garde le clic enfoncé pour courir. Lâche-le : tu te caches derrière un cactus en carton. Clic droit : crier « Stop ! ».	Mantén el clic para correr. Suéltalo: te escondes tras un cactus de cartón. Clic derecho: gritar «¡Alto!».
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Cuando tengas los prismáticos, calla. Y grita «¡Alto!» cuando no pase nada.
 {0} cartes améliorées chacun.	{0} cartas mejoradas cada uno.
-{0} pièces par personne arrivée, et un coffre.	{0} monedas por cada persona que llegue, y un cofre.
+{0} pièces par joueur arrivé, et un coffre.	{0} monedas por cada jugador que llegue, y un cofre.
 {0} bonnes réponses	{0} respuestas correctas
 {0} bonne réponse	{0} respuesta correcta
 La voix raccroche, un peu vexée. Chacun améliore {0} cartes.	La voz cuelga, un poco ofendida. Cada uno mejora {0} cartas.
@@ -6466,10 +6466,10 @@ Les gardes tirent du gros sel.	Los guardias disparan sal gorda.
 Chacun reçoit {0} pièces, frappées d'une petite tête verte.	Cada uno recibe {0} monedas con una cabecita verde acuñada.
 Le butin	El botín
 Le hangar	El hangar
-{0} par personne arrivée.	{0} por cada persona que llegó.
+{0} par joueur arrivé.	{0} por cada jugador que llegó.
 Combien de puits ?	¿Cuántos pozos?
 De quelle couleur étaient les puits ?	¿De qué color eran los pozos?
-Combien de échelles ?	¿Cuántas escaleras?
+Combien d'échelles ?	¿Cuántas escaleras?
 De quelle couleur étaient les échelles ?	¿De qué color eran las escaleras?
 Combien de chaises ?	¿Cuántas sillas?
 De quelle couleur étaient les chaises ?	¿De qué color eran las sillas?
@@ -6484,6 +6484,7 @@ De quelle couleur étaient les portes ?	¿De qué color eran las puertas?
 Combien de clés ?	¿Cuántas llaves?
 De quelle couleur étaient les clés ?	¿De qué color eran las llaves?
 Combien de {0} ?	¿Cuántas {0}?
+Combien d'{0} ?	¿Cuántas {0}?
 De quelle couleur étaient les {0} ?	¿De qué color eran: {0}?
 échelles	escaleras
 clés	llaves
@@ -6613,6 +6614,110 @@ Elle est améliorée.	Está mejorada.
 CAMÉRA {0} : {1}	CÁMARA {0}: {1}
 IMAGE {0} SUR {1}	IMAGEN {0} DE {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} han entrado: no podían pararos a todos.
+{0} cartes améliorées	{0} cartas mejoradas
+Elle voulait juste parler à quelqu'un.	Solo quería hablar con alguien.
+La Radio des Nombres	La Radio de los Números
+Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres. Dites-les tout haut, puis tapez le code dans l'ordre. Une touche ne compte que si deux d'entre vous appuient dessus.	Una voz de niño recita un código. Cada uno oye solo dos cifras. Decidlas en voz alta y teclead el código en orden. Una tecla solo cuenta si la pulsáis entre dos.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer dessus. Clic droit sur une touche : crier ce chiffre.	Mantén el clic sobre tu dial para buscar la voz. Haz clic en una tecla para pulsarla. Clic derecho en una tecla: gritar esa cifra.
+Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Tú conoces el código entero. Pulsa antes que los demás una cifra falsa: nadie ve de quién es el dedo.
+Le Direct du Pape Reptilien	El Directo del Papa Reptiliano
+Le Pape parle en direct, et sa peau glisse. Chacun surveille une caméra. Si la tienne montre une écaille, crie, et cliquez presque tous ensemble : c'est une preuve. Cliquer pour rien fait scandale.	El Papa habla en directo y se le resbala la piel. Cada uno vigila una cámara. Si la tuya muestra una escama, grita y haced clic casi todos a la vez: es una prueba. Un clic por nada es un escándalo.
+Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic izquierdo: salir en antena. Clic derecho: gritar «¡Ahora!».
+Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic: salir en antena. Clic derecho: gritar «¡Ahora!».
+Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Grita cuando no pase nada. Y cuando tu cámara lo muestre todo, no digas nada.
+{0} cartes de départ oubliées chacun.	{0} cartas iniciales olvidadas para cada uno.
+{0} pièces chacun, et {1} de plus pour le scoop.	{0} monedas para cada uno, y {1} más por la exclusiva.
+{0} chiffres sur {1}	{0} cifras de {1}
+{0} chiffre sur {1}	{0} cifra de {1}
+La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	La puerta se abre, y os despertáis. Cada uno ha olvidado {0} cartas iniciales.
+Elle s'est ouverte	Se ha abierto
+Derrière, il y avait la même pièce, et la même radio.	Detrás estaba la misma habitación, y la misma radio.
+Elle est oubliée.	Queda olvidada.
+La voix s'est tue avant la fin. Chacun trouve {0} pièces dans le tiroir de la radio.	La voz calló antes del final. Cada uno encuentra {0} monedas en el cajón de la radio.
+La voix s'est tue avant la fin.	La voz calló antes del final.
+Elles étaient dans le tiroir de la radio.	Estaban en el cajón de la radio.
+La voix récite vos noms, maintenant. Chacun perd {0} PV.	Ahora la voz recita vuestros nombres. Cada uno pierde {0} PV.
+La voix récite vos noms, maintenant.	Ahora la voz recita vuestros nombres.
+Vous aviez déjà entendu cette voix.	Ya habíais oído esa voz.
+Aucune preuve	Ninguna prueba
+{0} preuves	{0} pruebas
+{0} preuve	{0} prueba
+Trois scandales : la foule se fâche. Chacun perd {0} PV.	Tres escándalos: la multitud se enfada. Cada uno pierde {0} PV.
+Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	El mundo no ha visto nada, y la multitud se enfada. Cada uno pierde {0} PV.
+À l'antenne	En antena
+Le monde entier a regardé un vieux monsieur lire.	El mundo entero ha mirado leer a un señor mayor.
+La foule lance ses chaises pliantes.	La multitud lanza sus sillas plegables.
+Le monde entier a vu les écailles. Chacun reçoit {0} pièces.	El mundo entero ha visto las escamas. Cada uno recibe {0} monedas.
+Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Las imágenes están borrosas, pero se venden. Cada uno recibe {0} monedas.
+Le Vatican parle d'un problème d'éclairage.	El Vaticano habla de un problema de iluminación.
+Les experts y voient une serviette mouillée.	Los expertos ven una toalla mojada.
+Toutes les télés ont payé.	Todas las teles han pagado.
+{0} a le scoop : {1} pièces de plus.	{0} consigue la exclusiva: {1} monedas más.
+Le scoop	La exclusiva
+{0} cliquait avant tout le monde.	{0} hacía clic antes que nadie.
+MAINTENANT !	¡AHORA!
+LA PORTE S'OUVRE	LA PUERTA SE ABRE
+TROIS ALARMES	TRES ALARMAS
+LA VOIX SE TAIT	LA VOZ SE CALLA
+Derrière, il y a la même pièce, et la même radio.	Detrás está la misma habitación, y la misma radio.
+Le clavier ne répond plus.	El teclado ya no responde.
+Le code est resté incomplet.	El código se quedó incompleto.
+ANTENNE COUPÉE	EMISIÓN CORTADA
+LE MONDE A VU	EL MUNDO LO HA VISTO
+L'IMAGE ÉTAIT FLOUE	LA IMAGEN ERA BORROSA
+IL A FINI SON DISCOURS	HA TERMINADO SU DISCURSO
+La moitié du monde y croit déjà.	Medio mundo ya se lo cree.
+Trois scandales, et la foule se lève.	Tres escándalos, y la multitud se levanta.
+Personne n'a rien remarqué.	Nadie ha notado nada.
+KCHHH…	KSSSH…
+Clic droit sur une touche : crier ce chiffre.	Clic derecho en una tecla: gritar esa cifra.
+ALARME !	¡ALARMA!
+Dis tes deux chiffres aux autres, avec leur place.	Di tus dos cifras a los demás, con su lugar.
+Ne bouge plus : la voix parle.	No te muevas: la voz está hablando.
+Tu chauffes : l'œil vert se ferme.	Caliente, caliente: el ojo verde se cierra.
+Garde le clic sur le cadran, et cherche la voix.	Mantén el clic en el dial, y busca la voz.
+Le clavier est bloqué.	El teclado está bloqueado.
+Il manque le 1er chiffre.	Falta la 1.ª cifra.
+Il manque le {0}e chiffre.	Falta la {0}.ª cifra.
+« Mes frères, mes sœurs, gardons notre sang-froid. »	«Hermanos, hermanas, conservemos la sangre fría.»
+« On dit des choses sur moi. Cela glisse sur ma peau. »	«Se dicen cosas de mí. Me resbalan por la piel.»
+« Aimez-vous les uns les autres. Surtout les mouches. »	«Amaos los unos a los otros. Sobre todo a las moscas.»
+« Il fait un peu frais, ici. Quelqu'un a une lampe chauffante ? »	«Hace un poco de fresco, aquí. ¿Alguien tiene una lámpara de calor?»
+« Je n'ai pas changé. J'ai seulement mué. »	«No he cambiado. Solo he mudado de piel.»
+« Ne cherchez pas la petite bête. Je l'ai mangée. »	«No le busquéis tres pies al gato. Me lo he comido.»
+« Le Malin a la langue fourchue. La mienne est au repos. »	«El Maligno tiene la lengua bífida. La mía está descansando.»
+« Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Bienaventurados los tibios, porque tienen una bolsa de agua caliente.»
+« Je ne rampe devant personne. Enfin, pas en public. »	«Yo no me arrastro ante nadie. Bueno, en público no.»
+« Allez en paix, et laissez la lumière allumée. »	«Id en paz, y dejad la luz encendida.»
+Personne d'autre ne voit cette image.	Nadie más ve esta imagen.
+PREUVE !	¡PRUEBA!
+SCANDALE !	¡ESCÁNDALO!
+Le monde entier a vu.	El mundo entero lo ha visto.
+Le monde entier a vu un vieux monsieur lire.	El mundo entero ha visto leer a un señor mayor.
+Il faut {0} clics presque ensemble.	Hacen falta {0} clics casi a la vez.
+CAMÉRA 1 : L'ŒIL	CÁMARA 1: EL OJO
+CAMÉRA 2 : LA MAIN	CÁMARA 2: LA MANO
+CAMÉRA 3 : LA BOUCHE	CÁMARA 3: LA BOCA
+CAMÉRA 4 : LA MITRE	CÁMARA 4: LA MITRA
+UN !	¡UNO!
+DEUX !	¡DOS!
+TROIS !	¡TRES!
+QUATRE !	¡CUATRO!
+CINQ	CINCO
+CINQ !	¡CINCO!
+SIX	SEIS
+SIX !	¡SEIS!
+SEPT	SIETE
+SEPT !	¡SIETE!
+HUIT	OCHO
+HUIT !	¡OCHO!
+NEUF	NUEVE
+NEUF !	¡NUEVE!
+{0} oublie « {1} » et « {2} ».	{0} olvida «{1}» y «{2}».
+{0} oublie « {1} ».	{0} olvida «{1}».
+Elle est oubliée, avec « {0} ».	Queda olvidada, junto con «{0}».
+Elle est oubliée deux fois.	Queda olvidada dos veces.
+{0} oublie deux fois « {1} ».	{0} olvida dos veces «{1}».
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.
