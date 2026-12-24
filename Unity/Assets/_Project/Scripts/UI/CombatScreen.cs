@@ -502,7 +502,7 @@ namespace Deck.UI
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();
             }
-            if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
+            if (_lastWasCombat && !combat && Now >= _finaleUntil) { Juice.ClearStamps(); Juice.StampsOn = false; } // combat fini sans dernier coup à montrer : ses mots ne restent pas
             if (combat && !_lastWasCombat && animate && !seatChanged) InkOpen(); // la tache d'encre qui ouvre le combat (CombatScreen.InkOpen.cs)
             if (combat && !_lastWasCombat) _cageDrop = animate && !seatChanged; // un combat commence : la cage du prisonnier tombe (CombatScreen.Prison.cs)
             UpdateTurnBanner(view, animate && !seatChanged); // « Tour 3 » à l'encre au début de chaque tour (CombatScreen.TurnBanner.cs)

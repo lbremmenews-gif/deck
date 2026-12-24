@@ -75,7 +75,7 @@ namespace Deck.UI
         private MouseButton? _held;
 
         private bool _grownShot;
-        private bool _aimedShot;   // la capture « carte grossie » est faite (une fois par essai)
+        private bool _aimedShot, _manyShot;   // la capture « carte grossie » est faite (une fois par essai)
 
         private void SendMouse(Vector2 stage, bool left, bool right)
         {
@@ -6131,6 +6131,17 @@ namespace Deck.UI
                             }
                             Screen.DebugHover(-1);
                             shadowShot = true;
+                        }
+                        // le même, avec plusieurs anges debout (la première capture se joue souvent contre la Main de Dieu, seule en face)
+                        if (!_manyShot && pv.flow?.combat != null && pv.flow.combat.foes.Count(x => x.alive) >= 2 && pv.flow.combat.hand.Any(c => c.fallsOn >= 0))
+                        {
+                            _manyShot = true;
+                            Settle(); Screen.DebugCalm(); yield return new WaitForSecondsRealtime(3f); Settle(); Screen.DebugCalm(); yield return new WaitForSecondsRealtime(1f);
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Screen.DebugHover(pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0));
+                            yield return new WaitForSecondsRealtime(0.8f);
+                            yield return Shot(LotODir + "unity_ange_designe_plusieurs.png");
+                            Screen.DebugHover(-1);
                         }
                         if (!_c.StepAll()) break;
                         yield return null; yield return null;
