@@ -156,13 +156,6 @@ namespace Deck.UI
 
         private float _myRelicsLeft = 1740f;
 
-        /// <summary>Les reliques d'un autre joueur, en petites pastilles au bout de sa ligne.</summary>
-        private void OtherRelics(F.SeatV s, float x0, float y)
-        {
-            if (s == null) return;
-            for (int k = 0; k < s.relics.Count; k++) RelicIcon(_others, s.relics[k], x0 + k * 30f, y, 26f);
-        }
-
         // ------------------------------------------------------------------ événement : la règle, gâcher
 
         /// <summary>« La règle » : un encadré sous le texte d'ambiance. Rend le y sous l'encadré.</summary>
