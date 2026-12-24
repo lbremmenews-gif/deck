@@ -8219,6 +8219,49 @@ Aux Frontières du Champ : photographiez-la vite.	The Hay-Files: get it on film,
 La Porte des Étables : des signes à décrire.	The Stablegate: odd signs to describe.
 Le Machin : l'un de vous est une copie.	The Thingy: one of you is a copy.
 Quatre mini-jeux de plus, à toute la table.	Four more mini-games for the whole table.
+Seau	Seesaw
+Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	A bucket of glue and feathers hangs over each of you. You only see your own lock, and its key is in someone else's bathtub. Shout your shape, dig around, and throw each other the keys in time.
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Hold the click on an object to pick it up. Drop keys on a player, and everything else outside the tub. Right-click to shout your shape; on a key, to shout that you have it.
+Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	You see every lock. Hide their keys under the ducks. But after a wrong key, the real shape shows up for everyone.
+La meilleure carte de chacun commence en main.	Each player's best card starts in hand.
+LE CŒUR	THE HEART
+LA FRAISE	THE STRAWBERRY
+LA LUNE	THE MOON
+LE CROISSANT	THE CROISSANT
+L'ÉTOILE	THE STAR
+L'ÉTOILE DE MER	THE STARFISH
+LE BONBON	THE CANDY
+L'OS	THE BONE
+LE NŒUD PAPILLON	THE BOW TIE
+LE GANT	THE GLOVE
+LE CACTUS	THE CACTUS
+IL ME FAUT {0} !	I NEED {0}!
+J'AI {0} !	I'VE GOT {0}!
+L'ÉTOILE !	THE STAR!
+LIBRE !	FREE!
+-3 S	-3 S
+TA PATTE COLLE !	YOUR PAW IS STUCK!
+LIBRES	FREE
+À MOITIÉ LIBRES	HALF FREE
+DES PLUMES PARTOUT	FEATHERS EVERYWHERE
+La marionnette boude. Elle avait prévu d'autres seaux.	The puppet is sulking. It had more buckets planned.
+La moitié des cadenas a sauté. Les seaux, eux, sont tombés.	Half the locks popped open. The buckets came down anyway.
+De loin, on dirait des anges.	From afar, you'd pass for angels.
+La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.	The door opens, and you keep the chains: each of you chains a card to your hand.
+Les cadenas	The locks
+{0} cadenas ouverts	{0} locks opened
+{0} cadenas ouvert	{0} lock opened
+Aucun cadenas ouvert	No lock opened
+{0} : « {1} » sera toujours en main au début d'un combat.	{0}: "{1}" will always be in hand at the start of a combat.
+Marquée : en main au début de chaque combat.	Marked: in hand at the start of every combat.
+{0} reçoit quand même son seau. Les plumes, ça tient chaud.	{0} gets the bucket anyway. At least feathers keep you warm.
+La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	Half the locks popped open. The puppet pays for the mop: {0} coins each.
+Les autres seaux se sont renversés.	The other buckets tipped over.
+C'est pour la serpillière.	That's for the mop.
+Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	The buckets tip over. The glue comes off in one go: everyone loses {0} HP.
+Les seaux	The buckets
+Des plumes partout. De loin, on dirait des anges.	Feathers everywhere. From afar, you'd pass for angels.
+La colle s'arrache d'un coup.	The glue comes off in one go.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

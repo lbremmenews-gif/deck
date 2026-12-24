@@ -7016,6 +7016,51 @@ Aux Frontières du Champ : photographiez-la vite.	I Fieno-Files: fotografatela, 
 La Porte des Étables : des signes à décrire.	La Porta delle Stalle: segni da descrivere.
 Le Machin : l'un de vous est une copie.	Il Coso: uno di voi è una copia.
 Quatre mini-jeux de plus, à toute la table.	Altri quattro minigiochi, per tutto il tavolo.
+Seau	L'Enigma del Secchio
+Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Un secchio di colla e piume pende sopra ognuno. Vedi solo la tua serratura, e la sua chiave è nella vasca di un altro. Gridate la vostra forma, frugate e lanciatevi le chiavi in tempo.
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Tieni premuto il clic su un oggetto per prenderlo. Lascia le chiavi su un giocatore, e tutto il resto fuori dalla vasca. Clic destro: gridi la tua forma; su una chiave, gridi che ce l'hai.
+Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Tu vedi tutte le serrature. Nascondi le loro chiavi sotto le paperelle. Ma dopo una chiave sbagliata, la vera forma appare a tutti.
+La meilleure carte de chacun commence en main.	La carta migliore di ognuno parte in mano.
+LE CŒUR	IL CUORE
+LA FRAISE	LA FRAGOLA
+LA LUNE	LA LUNA
+LE CROISSANT	IL CORNETTO
+L'ÉTOILE	LA STELLA
+L'ÉTOILE DE MER	LA STELLA MARINA
+LE POISSON	IL PESCE
+LE BONBON	LA CARAMELLA
+L'OS	L'OSSO
+LE NŒUD PAPILLON	IL PAPILLON
+LE GANT	IL GUANTO
+LE CACTUS	IL CACTUS
+IL ME FAUT {0} !	MI SERVE {0}!
+J'AI {0} !	HO {0}!
+L'ÉTOILE !	LA STELLA!
+TOI	TU
+LIBRE !	LIBERTÀ!
+-3 S	-3 S
+TA PATTE COLLE !	LA TUA ZAMPA È INCOLLATA!
+LIBRES	LIBERTÀ
+À MOITIÉ LIBRES	LIBERTÀ A METÀ
+DES PLUMES PARTOUT	PIUME DAPPERTUTTO
+La marionnette boude. Elle avait prévu d'autres seaux.	La marionetta tiene il broncio. Aveva preparato altri secchi.
+La moitié des cadenas a sauté. Les seaux, eux, sont tombés.	Metà dei lucchetti è saltata. I secchi, invece, sono caduti.
+De loin, on dirait des anges.	Da lontano sembrate angeli.
+La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.	La porta si apre, e vi tenete le catene: ognuno incatena una carta alla propria mano.
+Les cadenas	I lucchetti
+{0} cadenas ouverts	{0} lucchetti aperti
+{0} cadenas ouvert	{0} lucchetto aperto
+Aucun cadenas ouvert	Nessun lucchetto aperto
+{0} : « {1} » sera toujours en main au début d'un combat.	{0}: «{1}» sarà sempre in mano all'inizio di un combattimento.
+Marquée : en main au début de chaque combat.	Segnata: in mano all'inizio di ogni combattimento.
+{0} reçoit quand même son seau. Les plumes, ça tient chaud.	{0} riceve comunque il suo secchio. Le piume tengono caldo.
+La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	Metà dei lucchetti è saltata. La marionetta paga lo straccio: {0} monete a testa.
+Les autres seaux se sont renversés.	Gli altri secchi si sono rovesciati.
+C'est pour la serpillière.	È per lo straccio.
+Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	I secchi si rovesciano. La colla si strappa in un colpo: ognuno perde {0} PV.
+Les seaux	I secchi
+Des plumes partout. De loin, on dirait des anges.	Piume dappertutto. Da lontano sembrate angeli.
+La colle s'arrache d'un coup.	La colla si strappa in un colpo.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

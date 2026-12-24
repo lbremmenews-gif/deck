@@ -7019,6 +7019,51 @@ Aux Frontières du Champ : photographiez-la vite.	Expediente Heno: fotografiadla
 La Porte des Étables : des signes à décrire.	La Puerta de los Establos: signos que describir.
 Le Machin : l'un de vous est une copie.	La Cosita: uno de vosotros es una copia.
 Quatre mini-jeux de plus, à toute la table.	Cuatro minijuegos más, para toda la mesa.
+Seau	El Juego del Cubo
+Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Un cubo de pegamento y plumas cuelga sobre cada uno. Solo ves tu cerradura, y su llave está en la bañera de otro. Gritad vuestra forma, rebuscad y lanzaos las llaves a tiempo.
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Mantén el clic sobre un objeto para cogerlo. Suelta las llaves sobre un jugador, y todo lo demás fuera de la bañera. Clic derecho: gritas tu forma; sobre una llave, gritas que la tienes.
+Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Tú ves todas las cerraduras. Esconde sus llaves debajo de los patos. Pero tras una llave equivocada, la forma verdadera aparece para todos.
+La meilleure carte de chacun commence en main.	La mejor carta de cada uno empieza en la mano.
+LE CŒUR	EL CORAZÓN
+LA FRAISE	LA FRESA
+LA LUNE	LA LUNA
+LE CROISSANT	EL CRUASÁN
+L'ÉTOILE	LA ESTRELLA
+L'ÉTOILE DE MER	LA ESTRELLA DE MAR
+LE POISSON	EL PEZ
+LE BONBON	EL CARAMELO
+L'OS	EL HUESO
+LE NŒUD PAPILLON	LA PAJARITA
+LE GANT	EL GUANTE
+LE CACTUS	EL CACTUS
+IL ME FAUT {0} !	¡NECESITO {0}!
+J'AI {0} !	¡TENGO {0}!
+L'ÉTOILE !	¡LA ESTRELLA!
+TOI	TÚ
+LIBRE !	¡LIBRE!
+-3 S	-3 S
+TA PATTE COLLE !	¡TU PATA ESTÁ PEGADA!
+LIBRES	LIBRES
+À MOITIÉ LIBRES	MEDIO LIBRES
+DES PLUMES PARTOUT	PLUMAS POR TODAS PARTES
+La marionnette boude. Elle avait prévu d'autres seaux.	La marioneta está de morros. Tenía previstos más cubos.
+La moitié des cadenas a sauté. Les seaux, eux, sont tombés.	La mitad de los candados ha saltado. Los cubos, en cambio, han caído.
+De loin, on dirait des anges.	De lejos parecéis ángeles.
+La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.	La puerta se abre y os quedáis con las cadenas: cada uno encadena una carta a su mano.
+Les cadenas	Los candados
+{0} cadenas ouverts	{0} candados abiertos
+{0} cadenas ouvert	{0} candado abierto
+Aucun cadenas ouvert	Ningún candado abierto
+{0} : « {1} » sera toujours en main au début d'un combat.	{0}: «{1}» estará siempre en la mano al principio del combate.
+Marquée : en main au début de chaque combat.	Marcada: en la mano al principio de cada combate.
+{0} reçoit quand même son seau. Les plumes, ça tient chaud.	{0} recibe su cubo de todos modos. Las plumas abrigan.
+La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	La mitad de los candados ha saltado. La marioneta paga la fregona: {0} monedas cada uno.
+Les autres seaux se sont renversés.	Los demás cubos se han volcado.
+C'est pour la serpillière.	Es para la fregona.
+Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Los cubos se vuelcan. El pegamento se arranca de un tirón: cada uno pierde {0} PV.
+Les seaux	Los cubos
+Des plumes partout. De loin, on dirait des anges.	Plumas por todas partes. De lejos parecéis ángeles.
+La colle s'arrache d'un coup.	El pegamento se arranca de un tirón.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

@@ -4,7 +4,7 @@ window.ecrans8 = k => {
   const { c, I, G, seat, tr, HEROES, NAMES, FPS, box, obox, piece, txt, snd, shake, isNew, doPop, pop, timer, world, cl, lerp, toward, INK, CREAM, OCRE, RED, HOT } = k;
   const TAU = Math.PI * 2, DEG = Math.PI / 180, N = 4, douce = u => u * u * (3 - 2 * u), saute = u => { const s = 1.70158, v = u - 1; return v * v * ((s + 1) * v + s) + 1; };
   const PORTE = N === 3 ? 1240 : 985, CLE = 100, BAS = 474, HEROS = 0.8, LIGNE = 545, CREME = '#f1ead7';
-  const FORMES = ['LE CŒUR', 'LA FRAISE', 'LA LUNE', 'LE CROISSANT', "L'ÉTOILE", "L'ÉTOILE DE MER", 'LE POISSON', 'LE BONBON', "L'OS", 'LE NŒUD PAPILLON', 'LA MAIN', 'LE CACTUS'];
+  const FORMES = ['LE CŒUR', 'LA FRAISE', 'LA LUNE', 'LE CROISSANT', "L'ÉTOILE", "L'ÉTOILE DE MER", 'LE POISSON', 'LE BONBON', "L'OS", 'LE NŒUD PAPILLON', 'LE GANT', 'LE CACTUS'];
   const LARG = [176, 236, 150, 216, 160, 156, 112, 196, 176, 156, 210, 206, 206, 240, 180, 120], HAUT = [156, 120, 180, 116, 112, 116, 226, 126, 196, 106, 160, 140, 150, 106, 124, 120];
   const cxs = s => (s + 0.5) * 1920 / N, lx = s => cxs(s) + 101, taille = g => g >= CLE ? [178, 88] : [LARG[g], HAUT[g]], image = g => g >= CLE ? 'mini_seau_cle_' + (g - CLE) : 'mini_seau_objet_' + g;
   // une image posée par son milieu

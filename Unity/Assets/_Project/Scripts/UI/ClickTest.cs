@@ -1741,12 +1741,13 @@ namespace Deck.UI
             "mini_chambre_vacille", "mini_chambre_double", "mini_chambre_rideau", "mini_chambre_juste", "mini_chambre_faux", "mini_chambre_crampe", "mini_chambre_ouvre",
             "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange",
             "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong",
-            "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the" };
+            "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the",
+            "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_rate", "mini_seau_colle", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude" };
         private static readonly string[] MiniLangues = { "", "_en", "_es", "_it", "_de", "_ru", "_zh" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé), la fin et son compte rendu.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée), la fin et son compte rendu.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1771,12 +1772,15 @@ namespace Deck.UI
             art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_etables_bosse_" + h); art.Add("lien_rond_" + h); }
             art.AddRange(new[] { "fenetre", "bonhomme", "bloc", "glace", "cube", "cube_glace", "pince", "chaine", "etiquette", "coupelle", "coupelle_vide", "aiguille", "vapeur", "sang_0", "sang_1", "sang", "yeux_0", "yeux_1", "yeux_2", "bocal", "bocal_plein", "fiche", "coche", "papier" }.Select(n => "mini_machin_" + n)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveMachin.Things.Length).Select(i => "mini_machin_objet_" + i));
+            art.AddRange(new[] { "anse", "bord", "cadenas_0", "cadenas_1", "chaine", "coulee", "noeud", "petit_0", "petit_1", "plume_0", "plume_1", "plume_2", "porte_0", "porte_1", "robinet", "seau_0", "seau_1", "serrure", "verrou", "marionnette_0", "marionnette_1", "marionnette_2", "marionnette_3" }.Select(n => "mini_seau_" + n));
+            foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_seau_heros_" + h); art.Add("mini_seau_plumes_" + h); }
+            art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Junk).Select(i => "mini_seau_objet_" + i)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Shapes.Length).SelectMany(i => new[] { "mini_seau_forme_" + i, "mini_seau_cle_" + i }));
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
             // la voix d'enfant dit les neuf chiffres dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
             missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
-            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
+            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -2058,6 +2062,42 @@ namespace Deck.UI
                         Check(me < Screen.DebugLiveView.machin.votes.Count && Screen.DebugLiveView.machin.votes[me] == who, "un clic sur une coupelle : j'accuse ce sang, et mon médaillon s'y pose"); yield return Shot("../mini-jeux/unity_machin_accuse.png", false);
                     }
                     Check(spoke && blamed && marks > 0, "j'ai parlé, puis accusé : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.machin.found : 0) + " copies trouvées (aiguille vue : " + needle + ", sang qui bondit vu : " + jumped + ", sang normal vu : " + calm + ")");
+                }
+                else if (id == "seau")
+                {
+                    // clic droit : je crie ma forme ; clic tenu : une clé qu'un autre attend sort de ma baignoire et vole jusqu'à son cadenas ; une fausse : ma patte colle ; le reste part par-dessus bord
+                    bool cried = false, opened = false, wrong = false, cleared = false; int all = _c.Authority.Players.Count(); float cell = 1920f / all;
+                    yield return Shot("../mini-jeux/unity_seau_jeu.png", false);
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 58f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveSeau bath && !bath.Over;)
+                    {
+                        var s = Screen.DebugLiveView.seau; var tub = s.tub;
+                        if (!cried && bath.Shape(me) >= 0)
+                        {
+                            int want = bath.Shape(me); yield return Click(new Vector2(1740f, 780f), true); yield return new WaitForSecondsRealtime(0.25f); if (Screen.DebugLiveView == null) break;
+                            cried = true; Check(Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LiveSeau.Wants(want)), "un clic droit : je crie la forme de ma serrure (" + Deck.Rules.Flow.LiveSeau.Shapes[want] + ")"); yield return Shot("../mini-jeux/unity_seau_crie.png", false); continue;
+                        }
+                        if (me < s.glue.Count && s.glue[me] > 0f) { yield return null; continue; }
+                        // du dessus vers le fond : une clé à découvert que quelqu'un attend, puis (une fois) une clé que personne n'attend, sinon n'importe quel objet du dessus
+                        int item = -1, to = -1; bool bad = false;
+                        for (int k = tub.Count - 5; k >= 0 && item < 0; k -= 5)
+                        {
+                            int shape = tub[k + 1] - Deck.Rules.Flow.LiveSeau.KeyKind; if (shape < 0 || Deck.Rules.Flow.LiveSeau.Top(tub, tub[k + 2], tub[k + 3]) != tub[k]) continue;
+                            for (int p = 0; p < all && item < 0; p++) if (p != me && bath.Shape(p) == shape) { item = k; to = p; }
+                            if (item < 0 && opened && !wrong) for (int p = 0; p < all && item < 0; p++) if (p != me && bath.Shape(p) >= 0 && bath.Shape(p) != shape) { item = k; to = p; bad = true; }
+                        }
+                        for (int k = tub.Count - 5; k >= 0 && item < 0; k -= 5) if (tub[k + 1] < Deck.Rules.Flow.LiveSeau.KeyKind && Deck.Rules.Flow.LiveSeau.Top(tub, tub[k + 2], tub[k + 3]) == tub[k]) item = k;
+                        if (item < 0) { yield return null; continue; }
+                        int num = tub[item], n = tub.Count; var at = new Vector2(tub[item + 2], tub[item + 3]); Vector2 goal = to >= 0 ? new Vector2((to + 0.5f) * cell, 400f) : new Vector2(at.x < 960f ? 300f : 1620f, 800f);
+                        SendMouse(at, false, false); yield return Frames(2); SendMouse(at, true, false); yield return new WaitForSecondsRealtime(0.2f); if (Screen.DebugLiveView == null) break; bool held = Screen.DebugLiveView.seau.hold == num;
+                        SendMouse(Vector2.Lerp(at, goal, 0.6f), true, false); yield return Frames(2); SendMouse(goal, true, false); yield return new WaitForSecondsRealtime(0.12f); if (to >= 0 && (bad || !opened)) yield return Shot("../mini-jeux/unity_seau_vise.png", false);
+                        int had = bath.Opened; SendMouse(goal, false, false); yield return new WaitForSecondsRealtime(0.25f); if (Screen.DebugLiveView == null) break;
+                        if (to < 0) { if (!cleared) { cleared = true; Check(held && !Screen.DebugLiveView.seau.tub.Where((v, i) => i % 5 == 0).Contains(num), "clic tenu : un objet suit ma patte, et lâché dehors il s'en va"); } continue; }
+                        bool flew = Screen.DebugLiveView.seau.flights.Any(v => v.from == me && v.to == to); if (bad || !opened) yield return Shot("../mini-jeux/unity_seau_vole.png", false); yield return new WaitForSecondsRealtime(0.5f); if (Screen.DebugLiveView == null) break;
+                        if (bad) { wrong = true; Check(Screen.DebugLiveView.seau.glue[me] > 0f && Screen.DebugLiveView.seau.lost > 0f, "une mauvaise clé : trois secondes de moins, et ma patte colle"); yield return Shot("../mini-jeux/unity_seau_rate.png", false); }
+                        else if (!opened && bath.Opened > had) { opened = true; Check(held && flew, "une clé lâchée au-dessus d'un joueur vole jusqu'à lui, et son cadenas s'ouvre"); yield return Shot("../mini-jeux/unity_seau_ouvre.png", false); }
+                    }
+                    SendMouse(new Vector2(1740f, 780f), false, false);
+                    Check(cried && opened, "j'ai crié, puis ouvert un cadenas : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.opened : 0) + " cadenas ouverts, " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.freed : 0) + " joueurs libres (mauvaise clé vue : " + wrong + ")");
                 }
                 else
                 {

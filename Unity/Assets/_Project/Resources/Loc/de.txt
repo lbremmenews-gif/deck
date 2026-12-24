@@ -7060,6 +7060,51 @@ Aux Frontières du Champ : photographiez-la vite.	Die Akte Muh: Fotografiert es,
 La Porte des Étables : des signes à décrire.	Das Stallentor: Zeichen zum Beschreiben.
 Le Machin : l'un de vous est une copie.	Das Dings: Jemand von euch ist eine Kopie.
 Quatre mini-jeux de plus, à toute la table.	Vier neue Minispiele für den ganzen Tisch.
+Seau	Im Eimer
+Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Über jedem hängt ein Eimer voll Kleister und Federn. Du siehst nur dein Schloss, und der Schlüssel liegt in einer anderen Wanne. Ruft eure Form, wühlt, und werft euch rechtzeitig die Schlüssel zu.
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Halte die Maustaste auf einem Ding gedrückt, um es zu nehmen. Lass Schlüssel auf einem Spieler los, alles andere außerhalb der Wanne. Rechtsklick: Du rufst deine Form; auf einem Schlüssel rufst du, dass du ihn hast.
+Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Du siehst alle Schlösser. Versteck ihre Schlüssel unter den Enten. Aber nach einem falschen Schlüssel sehen alle die wahre Form.
+La meilleure carte de chacun commence en main.	Die beste Karte von jedem startet auf der Hand.
+LE CŒUR	DAS HERZ
+LA FRAISE	DIE ERDBEERE
+LA LUNE	DER MOND
+LE CROISSANT	DAS CROISSANT
+L'ÉTOILE	DER STERN
+L'ÉTOILE DE MER	DER SEESTERN
+LE POISSON	DER FISCH
+LE BONBON	DAS BONBON
+L'OS	DER KNOCHEN
+LE NŒUD PAPILLON	DIE FLIEGE
+LE GANT	DER HANDSCHUH
+LE CACTUS	DER KAKTUS
+IL ME FAUT {0} !	MEIN SCHLOSS: {0}!
+J'AI {0} !	ICH HABE: {0}!
+L'ÉTOILE !	DER STERN!
+TOI	DU
+LIBRE !	FREI!
+-3 S	-3 S
+TA PATTE COLLE !	DEINE PFOTE KLEBT!
+LIBRES	FREI
+À MOITIÉ LIBRES	HALB FREI
+DES PLUMES PARTOUT	ÜBERALL FEDERN
+La marionnette boude. Elle avait prévu d'autres seaux.	Die Marionette schmollt. Sie hatte noch mehr Eimer geplant.
+La moitié des cadenas a sauté. Les seaux, eux, sont tombés.	Die Hälfte der Schlösser ist auf. Die Eimer kamen trotzdem runter.
+De loin, on dirait des anges.	Von Weitem seht ihr aus wie Engel.
+La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.	Die Tür geht auf, und ihr behaltet die Ketten: Jeder kettet eine Karte an seine Hand.
+Les cadenas	Die Schlösser
+{0} cadenas ouverts	{0} Schlösser offen
+{0} cadenas ouvert	{0} Schloss offen
+Aucun cadenas ouvert	Kein Schloss offen
+{0} : « {1} » sera toujours en main au début d'un combat.	{0}: „{1}“ ist zu Kampfbeginn immer auf der Hand.
+Marquée : en main au début de chaque combat.	Gezinkt: zu Beginn jedes Kampfes auf der Hand.
+{0} reçoit quand même son seau. Les plumes, ça tient chaud.	{0} bekommt den Eimer trotzdem ab. Federn halten warm.
+La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	Die Hälfte der Schlösser ist auf. Die Marionette zahlt den Wischmopp: je {0} Münzen.
+Les autres seaux se sont renversés.	Die anderen Eimer sind umgekippt.
+C'est pour la serpillière.	Das ist für den Wischmopp.
+Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Die Eimer kippen um. Der Kleister geht nur mit einem Ruck ab: Jeder verliert {0} LP.
+Les seaux	Die Eimer
+Des plumes partout. De loin, on dirait des anges.	Überall Federn. Von Weitem seht ihr aus wie Engel.
+La colle s'arrache d'un coup.	Der Kleister geht nur mit einem Ruck ab.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

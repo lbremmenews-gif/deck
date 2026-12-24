@@ -94,12 +94,17 @@ namespace Deck.Rules.Tests
                     Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player));
                     Assert.All(g.Run.Party, l => Assert.Equal(Rarity.Rare, l.Deck.Last().Def.Rarity)); Assert.All(note.tiles.Where(t => t.kind == "carte"), t => Assert.Contains("Avant, c'était", t.text));
                 }
+                if (level == 2 && id == "seau")   // la meilleure carte de chacun devient « Marquée » : rien n'entre dans le jeu, rien n'en sort
+                {
+                    Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player));
+                    Assert.All(g.Run.Party, l => Assert.Equal("marquee", l.Deck.Single(c => c.Mention != null).Mention.Id));
+                }
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -800,7 +805,77 @@ namespace Deck.Rules.Tests
             }
         }
 
+        // ------------------------------------------------------------------ Seau
+
+        private static LiveSeau Bucket(int seats, int possessed, ulong seed) { var g = (LiveSeau)LiveGame.Make("seau", seats, possessed, seed); while (g.T < 0f) g.Step(1f / 30f); return g; }
+        /// Prend la clé de cette forme dans la baignoire de ce joueur, et la lance.
+        private static void Key(LiveSeau g, int from, int shape, int to)
+        {
+            int id = g.KeysOf(from).First(k => k.Value == shape).Key;
+            g.Input(from, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(from, new LiveInput(900, 400, true, LiveSeau.Throw + to)); g.Step(1f / 30f);
+        }
+
         [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Seau_chacun_ne_voit_que_sa_serrure_et_sa_cle_est_chez_deux_autres(int seats)
+        {
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                LiveSeau g = Bucket(seats, 1, seed);
+                for (int p = 0; p < seats; p++)
+                {
+                    int want = g.Shape(p); Assert.InRange(want, 0, LiveSeau.Shapes.Length - 1);
+                    Assert.DoesNotContain(g.KeysOf(p), k => k.Value == want); Assert.Equal(2, Enumerable.Range(0, seats).Count(o => g.KeysOf(o).Any(k => k.Value == want)));
+                    SeauV v = g.ViewFor(p).seau; Assert.Equal(Enumerable.Range(0, seats).Select(o => o == p || p == 1 ? g.Shape(o) : -1), v.shapes);   // le possédé voit toutes les serrures
+                    Assert.Equal(g.CountOf(p) * 5, v.tub.Count);
+                }
+            }
+        }
+
+        [Fact]
+        public void Seau_la_bonne_cle_ouvre_la_mauvaise_coute_trois_secondes_et_montre_la_vraie_forme()
+        {
+            LiveSeau g = Bucket(4, -1, 3); int want = g.Shape(0), from = Enumerable.Range(1, 3).First(o => g.KeysOf(o).Any(k => k.Value == want));
+            Key(g, from, want, 0); Run(g, 1f); SeauV v = g.ViewFor(2).seau; Assert.Equal((1, 1, 0, from), (g.Opened, v.stampKind, v.stampSeat, v.stampFrom)); Assert.Equal(0f, g.Lost); Assert.Equal(-1, v.shapes[0]);
+            int next = g.Shape(0), other = Enumerable.Range(1, 3).First(o => g.KeysOf(o).Any(k => k.Value != next && k.Value != want)), wrong = g.KeysOf(other).First(k => k.Value != next && k.Value != want).Value; float left = g.Length;
+            Key(g, other, wrong, 0); Run(g, 0.7f); v = g.ViewFor(other == 2 ? 3 : 2).seau;
+            Assert.Equal((1, 0, next), (g.Opened, v.stampKind, v.stampShape)); Assert.Equal(next, v.shapes[0]); Assert.Equal(left - LiveSeau.Penalty, g.Length, 3); Assert.True(v.glue[other] > 2f);
+            int junk = g.KeysOf(other).First().Key; g.Input(other, new LiveInput(900, 700, true, LiveSeau.Grab + junk)); g.Step(1f / 30f); Assert.Equal(-1, g.ViewFor(other).seau.hold);   // sa patte colle : il ne prend rien
+            Run(g, 5f); Assert.Contains(g.KeysOf(other), k => k.Value == wrong); Assert.Equal(-1, g.ViewFor(other == 2 ? 3 : 2).seau.shapes[0]);   // la clé est revenue, et la vraie forme s'est cachée
+        }
+
+        /// L'écran dit « le doigt est levé », et l'ordre de lancer n'arrive que dans le message suivant : la clé doit partir quand même.
+        [Fact]
+        public void Seau_lacher_puis_lancer_dans_deux_messages_lance_quand_meme()
+        {
+            LiveSeau g = Bucket(4, -1, 9); int id = g.KeysOf(2).First().Key; int n = g.CountOf(2);
+            g.Input(2, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(2, new LiveInput(900, 400, true)); g.Step(1f / 30f);
+            g.Input(2, new LiveInput(900, 400, false)); g.Step(0.1f); Assert.Equal(id, g.ViewFor(2).seau.hold);
+            g.Input(2, new LiveInput(900, 400, false, LiveSeau.Throw + 0)); g.Step(1f / 30f); Assert.Equal((-1, n - 1), (g.ViewFor(2).seau.hold, g.CountOf(2))); Assert.Single(g.ViewFor(1).seau.flights);
+            // et sans ordre du tout, elle finit par tomber : elle reste dans la baignoire
+            id = g.KeysOf(1).First().Key; n = g.CountOf(1); g.Input(1, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(1, new LiveInput(900, 100, false)); g.Step(0.5f); Assert.Equal((-1, n), (g.ViewFor(1).seau.hold, g.CountOf(1)));
+        }
+
+        [Fact]
+        public void Seau_un_canard_lache_dehors_s_en_va_et_une_cle_reste()
+        {
+            LiveSeau g = Bucket(4, -1, 4); List<int> tub = g.ViewFor(0).seau.tub; int duck = Enumerable.Range(0, tub.Count / 5).First(k => tub[k * 5 + 1] < LiveSeau.KeyKind), n = g.CountOf(0);
+            void Out(int id) { g.Input(0, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(0, new LiveInput(200, 800, true, LiveSeau.Drop)); g.Step(1f / 30f); }
+            Out(tub[duck * 5]); Assert.Equal(n - 1, g.CountOf(0)); Out(g.KeysOf(0).First().Key); Assert.Equal(n - 1, g.CountOf(0));
+        }
+
+        [Fact]
+        public void Seau_trois_libres_sur_quatre_c_est_gagne_et_il_reste_huit_secondes_pour_le_dernier()
+        {
+            LiveSeau g = Bucket(4, -1, 6);
+            for (int s = 0; s < 3; s++) for (int k = 0; k < LiveSeau.Locks; k++) { int want = g.Shape(s); Key(g, Enumerable.Range(0, 4).First(o => o != s && g.KeysOf(o).Any(x => x.Value == want)), want, s); Run(g, 0.7f); }
+            Assert.Equal((3, 9), (g.Freed, g.Opened)); Assert.False(g.Over); Assert.InRange(g.Length - g.T, 6f, LiveSeau.LastChance);
+            Run(g, 9f); Assert.True(g.Over); Assert.Equal((2, 9, 8), (g.Result.Level, g.Result.N, g.Result.M));   // 8 : le quatrième siège est resté sous son seau
+        }
+
+        [Theory]
+        [InlineData("seau")]
         [InlineData("machin")]
         [InlineData("etables")]
         [InlineData("champ")]

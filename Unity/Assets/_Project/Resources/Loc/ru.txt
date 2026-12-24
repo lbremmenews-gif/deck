@@ -7040,6 +7040,51 @@ Aux Frontières du Champ : photographiez-la vite.	Скотные материа�
 La Porte des Étables : des signes à décrire.	Звериные врата: опишите странные знаки.
 Le Machin : l'un de vous est une copie.	Нечто этакое: один из вас копия.
 Quatre mini-jeux de plus, à toute la table.	Ещё четыре мини-игры для всего стола.
+Seau	Ведро: игра на выживание
+Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Над каждым висит ведро с клеем и перьями. Ты видишь только свой замок, а ключ от него в чужой ванне. Кричите свою форму, ройтесь и бросайте друг другу ключи, пока не поздно.
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Удерживай кнопку на предмете, чтобы взять его. Ключи отпускай на игрока, а всё остальное мимо ванны. Правая кнопка: крикнуть свою форму; на ключе: крикнуть, что он у тебя.
+Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Ты видишь все замки. Прячь чужие ключи под утками. Но после неверного ключа настоящую форму увидят все.
+La meilleure carte de chacun commence en main.	Лучшая карта каждого начинает бой в руке.
+LE CŒUR	СЕРДЦЕ
+LA FRAISE	КЛУБНИКА
+LA LUNE	ЛУНА
+LE CROISSANT	КРУАССАН
+L'ÉTOILE	ЗВЕЗДА
+L'ÉTOILE DE MER	МОРСКАЯ ЗВЕЗДА
+LE POISSON	РЫБА
+LE BONBON	КОНФЕТА
+L'OS	КОСТЬ
+LE NŒUD PAPILLON	БАБОЧКА
+LE GANT	ПЕРЧАТКА
+LE CACTUS	КАКТУС
+IL ME FAUT {0} !	МОЙ ЗАМОК: {0}!
+J'AI {0} !	У МЕНЯ {0}!
+L'ÉTOILE !	ЗВЕЗДА!
+TOI	ТЫ
+LIBRE !	СВОБОДА!
+-3 S	-3 С
+TA PATTE COLLE !	ЛАПА ПРИЛИПЛА!
+LIBRES	СВОБОДА
+À MOITIÉ LIBRES	СВОБОДА НАПОЛОВИНУ
+DES PLUMES PARTOUT	ПЕРЬЯ ПОВСЮДУ
+La marionnette boude. Elle avait prévu d'autres seaux.	Марионетка дуется. Она приготовила ещё вёдра.
+La moitié des cadenas a sauté. Les seaux, eux, sont tombés.	Половина замков открыта. Но вёдра всё равно опрокинулись.
+De loin, on dirait des anges.	Издалека вы похожи на ангелов.
+La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.	Дверь открывается, а цепи вы оставляете себе: каждый приковывает карту к своей руке.
+Les cadenas	Замки
+{0} cadenas ouverts	Открыто замков: {0}
+{0} cadenas ouvert	Открыто замков: {0}
+Aucun cadenas ouvert	Ни один замок не открыт
+{0} : « {1} » sera toujours en main au début d'un combat.	{0}: «{1}» всегда будет в руке в начале боя.
+Marquée : en main au début de chaque combat.	Краплёная: в руке в начале каждого боя.
+{0} reçoit quand même son seau. Les plumes, ça tient chaud.	{0} всё равно получает своё ведро. Зато перья греют.
+La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	Половина замков открыта. Марионетка платит за швабру: по {0} [монета|монеты|монет] каждому.
+Les autres seaux se sont renversés.	Остальные вёдра опрокинулись.
+C'est pour la serpillière.	Это на швабру.
+Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Вёдра опрокидываются. Клей отдирается одним рывком: каждый теряет {0} ОЗ.
+Les seaux	Вёдра
+Des plumes partout. De loin, on dirait des anges.	Повсюду перья. Издалека вы похожи на ангелов.
+La colle s'arrache d'un coup.	Клей отдирается одним рывком.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

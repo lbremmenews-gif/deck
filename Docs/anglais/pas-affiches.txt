@@ -622,3 +622,8 @@ Cadre du paysage
 Bandeau de l'étage
 Coche prêt
 t,Le Rat ?,556,134,40,15131a
+Bloc à gauche de la feuille
+Récompense
+Poste visé
+Ma baignoire
+En l'air

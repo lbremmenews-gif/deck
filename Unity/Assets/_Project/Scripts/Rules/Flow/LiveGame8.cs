@@ -41,7 +41,7 @@ namespace Deck.Rules.Flow
         public const float X0 = 520f, X1 = 1400f, Y0 = 640f, Y1 = 880f, EdgeX0 = 452f, EdgeX1 = 1468f, EdgeY0 = 580f, EdgeY1 = 936f, Line = 545f;
 
         /// Deux par deux, elles se ressemblent : on se trompe quand on va trop vite.
-        public static readonly string[] Shapes = { "LE CŒUR", "LA FRAISE", "LA LUNE", "LE CROISSANT", "L'ÉTOILE", "L'ÉTOILE DE MER", "LE POISSON", "LE BONBON", "L'OS", "LE NŒUD PAPILLON", "LA MAIN", "LE CACTUS" };
+        public static readonly string[] Shapes = { "LE CŒUR", "LA FRAISE", "LA LUNE", "LE CROISSANT", "L'ÉTOILE", "L'ÉTOILE DE MER", "LE POISSON", "LE BONBON", "L'OS", "LE NŒUD PAPILLON", "LE GANT", "LE CACTUS" };
         public static string Wants(int shape) => "IL ME FAUT " + Shapes[shape] + " !";
         public static string Has(int shape) => "J'AI " + Shapes[shape] + " !";
 

@@ -7010,6 +7010,51 @@ Aux Frontières du Champ : photographiez-la vite.	牛档案：快把它拍下来
 La Porte des Étables : des signes à décrire.	牲际之门：描述那些怪符号。
 Le Machin : l'un de vous est une copie.	怪东西：你们当中有一个是复制体。
 Quatre mini-jeux de plus, à toute la table.	新增四个全桌一起玩的小游戏。
+Seau	水桶惊魂
+Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	每人头上都吊着一桶胶水和羽毛。你只看得见自己的锁，钥匙在别人的浴缸里。喊出你的形状，翻找，赶在结束前把钥匙扔给对方。
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	在物品上按住左键可以拿起它。把钥匙放到玩家身上，其他东西丢到浴缸外面。右键：喊出你的形状；点在钥匙上，就喊你有这把。
+Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	你能看见所有的锁。把他们的钥匙藏到鸭子下面。但扔错一把钥匙后，真正的形状会给所有人看到。
+La meilleure carte de chacun commence en main.	每人最好的一张牌开局必在手中。
+LE CŒUR	爱心
+LA FRAISE	草莓
+LA LUNE	月亮
+LE CROISSANT	牛角包
+L'ÉTOILE	星星
+L'ÉTOILE DE MER	海星
+LE POISSON	鱼
+LE BONBON	糖果
+L'OS	骨头
+LE NŒUD PAPILLON	领结
+LE GANT	手套
+LE CACTUS	仙人掌
+IL ME FAUT {0} !	我要{0}！
+J'AI {0} !	我有{0}！
+L'ÉTOILE !	星星！
+TOI	你
+LIBRE !	自由了！
+-3 S	-3秒
+TA PATTE COLLE !	你的爪子粘住了！
+LIBRES	自由了
+À MOITIÉ LIBRES	只自由了一半
+DES PLUMES PARTOUT	到处都是羽毛
+La marionnette boude. Elle avait prévu d'autres seaux.	木偶在生闷气。它还准备了别的桶。
+La moitié des cadenas a sauté. Les seaux, eux, sont tombés.	一半的锁打开了。可桶还是翻了下来。
+De loin, on dirait des anges.	远远看去，就像一群天使。
+La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.	门开了，锁链归你们：每人把一张牌拴在自己手上。
+Les cadenas	挂锁
+{0} cadenas ouverts	打开了{0}把锁
+{0} cadenas ouvert	打开了{0}把锁
+Aucun cadenas ouvert	一把锁也没打开
+{0} : « {1} » sera toujours en main au début d'un combat.	{0}：“{1}”战斗开始时必在手中。
+Marquée : en main au début de chaque combat.	做记号：每场战斗开始时必在手中。
+{0} reçoit quand même son seau. Les plumes, ça tient chaud.	{0}还是挨了一桶。至少羽毛挺暖和。
+La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	一半的锁打开了。木偶赔了拖把钱：每人{0}枚金币。
+Les autres seaux se sont renversés.	其余的桶都翻了。
+C'est pour la serpillière.	这是拖把钱。
+Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	桶翻了。胶水只能一把撕下来：每人失去{0}点生命。
+Les seaux	水桶
+Des plumes partout. De loin, on dirait des anges.	到处都是羽毛。远远看去，就像一群天使。
+La colle s'arrache d'un coup.	胶水只能一把撕下来。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。
