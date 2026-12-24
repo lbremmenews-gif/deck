@@ -298,6 +298,9 @@ namespace Deck.UI
             UiKit.Stretch(t.rectTransform);
             t.margin = new Vector4(10f, 0f, 16f, 10f); // les boutons du kit portent leur ombre en bas à droite
             t.name = "Libellé";
+            // un mot plus long que le français rapetisse un peu, plutôt que de toucher le bord
+            float room = im.rectTransform.sizeDelta.x - 26f;
+            if (!Deck.Rules.Loc.IsFrench && room > 40f && t.Measure(label).x > room) { t.enableAutoSizing = true; t.fontSizeMin = size * 0.55f; t.fontSizeMax = size; t.textWrappingMode = TextWrappingModes.NoWrap; }
             return b;
         }
 

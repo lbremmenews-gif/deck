@@ -4136,7 +4136,7 @@ Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se cliq
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Schon gut, ich schweige. Falls du es dir anders überlegst: Esc, dann SALEMS TIPPS.
 CONSEILS DE SALEM	SALEMS TIPPS
 NON	NEIN
-TOUT REDIRE	ALLES WIEDERHOLEN
+TOUT REDIRE	ALLES NOCHMAL
 
 # CombatScreen.Hand.cs
  est enfermé	 ist eingesperrt
@@ -5929,6 +5929,11 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+1 à 0	1 bis 0
+Clic droit	Rechtsklick
+Le bazar de Salem	Salems Basar
+L'enquête et le tribunal	Die Ermittlung und das Tribunal
+PASSER	PASSEN
 Garde le clic enfoncé pour courir.	Halt die Maustaste gedrückt, um zu rennen.
 Lâche-le pour te cacher.	Lass sie los, um dich zu verstecken.
 Clic droit : crier « Stop ! ».	Rechtsklick: „Stopp!“ rufen.
@@ -6456,7 +6461,7 @@ Regarde bien ta table.	Sieh dir deinen Tisch gut an.
 Un joueur le tient : le possédé. Ses cartes sont dans l'onglet à son nom.	Ein Spieler führt ihn: der Besessene. Seine Karten stehen im Reiter mit seinem Namen.
 À chaque tour, un doigt et son coup : le Pouce écrase, l'Index enferme un héros. Blessez-la assez : un doigt replié ne revient plus.	Jeden Zug ein Finger und sein Schlag: Der Daumen zerquetscht, der Zeigefinger sperrt einen Helden ein. Verwundet sie genug: Ein eingeklappter Finger kommt nicht zurück.
 une carte de héros	eine Heldenkarte
-SON DON	SEINE GABE
+SON DON	GABE
 SES CARTES DE DÉPART	STARTKARTEN
 SA CARTE DE DÉPART	STARTKARTE
 Le possédé le prend en main et joue ces cartes contre vous.	Der Besessene übernimmt ihn und spielt diese Karten gegen euch.

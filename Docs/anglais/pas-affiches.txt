@@ -624,3 +624,7 @@ Cadre du paysage
 Bandeau de l'étage
 Coche prêt
 t,Le Rat ?,556,134,40,15131a
+Couleur du dessin
+Bloc à gauche de la feuille
+Mesure de fluidité
+Rythme des images

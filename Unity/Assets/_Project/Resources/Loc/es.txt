@@ -4122,7 +4122,7 @@ Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se cliq
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Entendido, me callo. Si cambias de idea: Esc y luego CONSEJOS DE SALEM.
 CONSEILS DE SALEM	CONSEJOS DE SALEM
 NON	NO
-TOUT REDIRE	REPETIRLO TODO
+TOUT REDIRE	REPETIR TODO
 
 # CombatScreen.Hand.cs
  est enfermé	 está encerrado
@@ -5888,6 +5888,11 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+1 à 0	1 a 0
+Clic droit	Clic derecho
+Le bazar de Salem	El bazar de Salem
+L'enquête et le tribunal	La investigación y el tribunal
+PASSER	PASAR
 Garde le clic enfoncé pour courir.	Mantén el clic para correr.
 Lâche-le pour te cacher.	Suéltalo para esconderte.
 Clic droit : crier « Stop ! ».	Clic derecho: gritar «¡Alto!».

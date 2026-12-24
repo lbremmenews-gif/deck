@@ -3224,7 +3224,7 @@ Autres	Прочие
 Page fermée	Закрытая страница
 à gagner	ещё не получено
 Trait de classe	Черта класса
-SA FAÇON DE JOUER	КАК ИМ ИГРАТЬ
+SA FAÇON DE JOUER	КАК ИГРАТЬ
 Trophées	Трофеи
 Partie courte et renforts	Короткая партия и подкрепления
   ·  gardien	  ·  страж
@@ -4142,7 +4142,7 @@ Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se cliq
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Ясно, молчу. Передумаешь: Esc, затем СОВЕТЫ САЛЕМА.
 CONSEILS DE SALEM	СОВЕТЫ САЛЕМА
 NON	НЕТ
-TOUT REDIRE	ПОВТОРИТЬ ВСЁ
+TOUT REDIRE	С НАЧАЛА
 
 # CombatScreen.Hand.cs
  est enfermé	 взаперти
@@ -5893,7 +5893,7 @@ VITESSE DES ANIMATIONS	СКОРОСТЬ АНИМАЦИЙ
 en combat	в бою
 NORMALE	ОБЫЧНАЯ
 RAPIDE	БЫСТРАЯ
-TRÈS RAPIDE	ОЧЕНЬ БЫСТРАЯ
+TRÈS RAPIDE	ТУРБО
 SECOUSSES	ТРЯСКА
 l'écran tremble aux gros coups	экран дрожит от сильных ударов
 Au hasard	Наугад
@@ -5910,6 +5910,11 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+1 à 0	1 – 0
+Clic droit	ПКМ
+Le bazar de Salem	Базар Салема
+L'enquête et le tribunal	Расследование и трибунал
+PASSER	ДАЛЬШЕ
 Garde le clic enfoncé pour courir.	Удерживай кнопку, чтобы бежать.
 Lâche-le pour te cacher.	Отпусти, чтобы спрятаться.
 Clic droit : crier « Stop ! ».	Правая кнопка: крикнуть «Стой!».
@@ -6436,7 +6441,7 @@ Regarde bien ta table.	Приглядись к своему столу.
 Un joueur le tient : le possédé. Ses cartes sont dans l'onglet à son nom.	Им управляет игрок: одержимый. Его карты во вкладке с его именем.
 À chaque tour, un doigt et son coup : le Pouce écrase, l'Index enferme un héros. Blessez-la assez : un doigt replié ne revient plus.	Каждый ход один палец и его удар: Большой давит, Указательный запирает героя. Раньте её достаточно: загнутый палец не вернётся.
 une carte de héros	карта героя
-SON DON	ЕГО ДАР
+SON DON	ДАР
 SES CARTES DE DÉPART	НАЧАЛЬНЫЕ КАРТЫ
 SA CARTE DE DÉPART	НАЧАЛЬНАЯ КАРТА
 Le possédé le prend en main et joue ces cartes contre vous.	Одержимый берёт его в руки и играет этими картами против вас.
