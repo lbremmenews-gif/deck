@@ -5884,6 +5884,13 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+NOUVELLE PAGE  ·  {0}	NUOVA PAGINA  ·  {0}
+Souvenirs du Rat.	Souvenir del Ratto.
+Souvenirs du Crapaud.	Souvenir del Rospo.
+Souvenirs du Hibou.	Souvenir del Gufo.
+Souvenirs du Poisson.	Souvenir del Pesce.
+Souvenirs du Chien.	Souvenir del Cane.
+Souvenirs du Serpent.	Souvenir del Serpente.
 L'anneau commande : {0}. Encore {1}.	L'anello comanda: {0}. Ancora {1}.
 {0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} diventa la Preda del Cane: i suoi colpi e i suoi morsi gli fanno +2.
 Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Partita online · codice <color=#c2412b><b>{0}</b></color>

@@ -5928,6 +5928,13 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+NOUVELLE PAGE  ·  {0}	NEUE SEITE  ·  {0}
+Souvenirs du Rat.	Andenken der Ratte.
+Souvenirs du Crapaud.	Andenken der Kröte.
+Souvenirs du Hibou.	Andenken der Eule.
+Souvenirs du Poisson.	Andenken des Fischs.
+Souvenirs du Chien.	Andenken des Hundes.
+Souvenirs du Serpent.	Andenken der Schlange.
 L'anneau commande : {0}. Encore {1}.	Der Ring befiehlt: {0}. Noch {1}.
 {0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} wird zur Beute des Hundes: Schläge und Bisse verursachen +2.
 Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Online-Spiel · Code <color=#c2412b><b>{0}</b></color>

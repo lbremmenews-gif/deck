@@ -7090,6 +7090,13 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+NOUVELLE PAGE  ·  {0}	NEW PAGE  ·  {0}
+Souvenirs du Rat.	Keepsakes of the Rat.
+Souvenirs du Crapaud.	Keepsakes of the Toad.
+Souvenirs du Hibou.	Keepsakes of the Owl.
+Souvenirs du Poisson.	Keepsakes of the Fish.
+Souvenirs du Chien.	Keepsakes of the Dog.
+Souvenirs du Serpent.	Keepsakes of the Snake.
 L'anneau commande : {0}. Encore {1}.	The ring commands: {0}. {1} left.
 {0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} becomes the Dog's Prey: its blows and bites deal it +2.
 Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Online game · code <color=#c2412b><b>{0}</b></color>

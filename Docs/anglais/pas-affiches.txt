@@ -545,3 +545,5 @@ un joueur arrive : la case reste à sa place et garde tout (texte « {0} »)
 Fiche du stand
 Écrit sur l'étiquette
 Croix sur les yeux
+Fond de l'avis
+Place de {0}

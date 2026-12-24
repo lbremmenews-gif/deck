@@ -5887,6 +5887,13 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+NOUVELLE PAGE  ·  {0}	PÁGINA NUEVA  ·  {0}
+Souvenirs du Rat.	Recuerdos de la Rata.
+Souvenirs du Crapaud.	Recuerdos del Sapo.
+Souvenirs du Hibou.	Recuerdos del Búho.
+Souvenirs du Poisson.	Recuerdos del Pez.
+Souvenirs du Chien.	Recuerdos del Perro.
+Souvenirs du Serpent.	Recuerdos de la Serpiente.
 L'anneau commande : {0}. Encore {1}.	El anillo manda: {0}. Quedan {1}.
 {0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} es ahora la Presa del Perro: sus golpes y mordiscos le hacen +2.
 Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Partida en línea · código <color=#c2412b><b>{0}</b></color>

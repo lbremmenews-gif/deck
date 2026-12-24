@@ -5909,6 +5909,13 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+NOUVELLE PAGE  ·  {0}	НОВАЯ СТРАНИЦА  ·  {0}
+Souvenirs du Rat.	Сувениры Крысы.
+Souvenirs du Crapaud.	Сувениры Жабы.
+Souvenirs du Hibou.	Сувениры Совы.
+Souvenirs du Poisson.	Сувениры Рыбы.
+Souvenirs du Chien.	Сувениры Пса.
+Souvenirs du Serpent.	Сувениры Змеи.
 L'anneau commande : {0}. Encore {1}.	Кольцо велит: {0}. Осталось: {1}.
 {0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} теперь Добыча Пса: его удары и укусы наносят +2.
 Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Сетевая партия · код <color=#c2412b><b>{0}</b></color>
