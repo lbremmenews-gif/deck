@@ -4115,7 +4115,7 @@ Vers l'ouest	Verso ovest
 # CombatScreen.Guide.cs
 Ne plus m'aider	Non aiutarmi più
 Compris	Capito
-dans l'ONGLET SOMBRE	nella LINGUETTA SCURA
+dans l'ONGLET SOMBRE	nella SCHEDA SCURA
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Qui si indica un giocatore. Discutete, poi clicca la sua carta. La tua non si clicca.
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Intesi, sto zitto. Se cambi idea: Esc, poi CONSIGLI DI SALEM.
 CONSEILS DE SALEM	CONSIGLI DI SALEM
@@ -7172,3 +7172,4 @@ I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
+Onglet sombre	Scheda scura

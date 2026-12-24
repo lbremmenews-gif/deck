@@ -4108,7 +4108,7 @@ Vers l'ouest	往西
 # CombatScreen.Guide.cs
 Ne plus m'aider	不用再帮我
 Compris	明白了
-dans l'ONGLET SOMBRE	在深色标签里
+dans l'ONGLET SOMBRE	在暗色标签页里
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	在这里要指定一名玩家。先讨论，再点击其卡。不能点自己的。
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	好，我闭嘴。如果你改主意了：Esc，然后“塞勒姆的建议”。
 CONSEILS DE SALEM	塞勒姆的建议
@@ -7167,3 +7167,4 @@ I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
+Onglet sombre	暗色标签页

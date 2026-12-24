@@ -4137,7 +4137,7 @@ Vers l'ouest	На запад
 # CombatScreen.Guide.cs
 Ne plus m'aider	Больше не помогай
 Compris	Понятно
-dans l'ONGLET SOMBRE	в ТЁМНОЙ ЗАКЛАДКЕ
+dans l'ONGLET SOMBRE	в ТЁМНОЙ ВКЛАДКЕ
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Здесь выбирают игрока. Обсудите и нажмите на его карту. На свою нельзя.
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Ясно, молчу. Передумаешь: Esc, затем СОВЕТЫ САЛЕМА.
 CONSEILS DE SALEM	СОВЕТЫ САЛЕМА
@@ -7201,3 +7201,4 @@ I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}
 IV · {0}	IV · {0}
+Onglet sombre	Тёмная вкладка

@@ -229,9 +229,10 @@ namespace Deck.UI
             // La Cène : une fois le pain empoisonné, le bouton le dit (et un clic le rend bon)
             string label = e.id == "cene" && on ? "Pain empoisonné. Clique pour le garder bon." : string.IsNullOrEmpty(e.spoilLabel) ? (Flow != null && Flow.eyesOn ? "Si on me désigne, je gâche" : "Si on me désigne, je gâche (1 Dîme)") : e.spoilLabel;
             TextMeshProUGUI t = Txt(b.rectTransform, label, 19, UiKit.Cream, false, TextAlignmentOptions.Center);
-            t.margin = Vector4.zero;
             UiKit.Stretch(t.rectTransform);
             t.fontStyle = FontStyles.Italic;
+            TrimFit(t, 19f);
+            t.margin = new Vector4(12f, 0f, 12f, 0f);   // aux Backrooms, la phrase sortait du bouton des deux côtés (24 décembre)
             MakeClickable(b, () => PlayFlow(FK.Spoil, on ? 0 : 1));
             DebugTarget("spoil", b);
             HoverLift.Add(b, b.rectTransform, new Vector2(0f, -3f));
