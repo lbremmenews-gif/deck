@@ -91,6 +91,9 @@ namespace Deck.Rules.Arcana
         public int CombatRewards;
         /// Le nombre de combats déjà lancés dans cette partie (le premier est adouci : Balance.FirstFightHp / FirstFightDamage).
         public int Fights;
+        /// « La Chaîne Fantôme » (mini-jeu, LiveGame12.cs) : les chaises sorties de la télé suivent la table. Pendant ChairFights combats encore, au premier
+        /// tour, une chaise tombe sur chaque ange : ChairHit dégâts. Public.
+        public int ChairFights, ChairHit;
         /// Au combat final : pour chaque siège, l'identifiant du héros dans le combat, ou
         /// ArcanaCombat.BossPlayerId pour celui qui tient Melchisédech.
         public int[] FinalSeats;
@@ -157,6 +160,7 @@ namespace Deck.Rules.Arcana
             if (Fights == 0 && !enc.Boss) { k.EaseHpPercent = b.FirstFightHp; k.EaseDamagePercent = b.FirstFightDamage; }
             Fights++;
             if (Steps >= 0) { int w = Walked >= 0 ? Walked : Steps * 3; k.AwakeHpPercent = AwakeHpAt(b, w); k.AwakeDamagePercent = AwakeDamageAt(b, w); }
+            if (ChairFights > 0) { ChairFights--; k.ChairHit = ChairHit; k.ChairsLeft = ChairFights; }
             _wagered = Wager;
             if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }
             Objective = null;

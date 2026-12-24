@@ -268,7 +268,9 @@ namespace Deck.Rules.Flow
             // Chien et Poisson (retour de Loïc du 13 décembre : le Chien mordait avec la gueule du Serpent, le Poisson frappait avec la patte du Crapaud)
             "patte", "morsure", "nageoire", "bulle", "vague",
             // les cartes de l'ovni (retour de la bêta 9 : « les cartes aliens n'ont pas d'animations »)
-            "rayon", "tracteur", "signal", "sonde", "implant" };
+            "rayon", "tracteur", "signal", "sonde", "implant",
+            // les chaises sorties de la télé (mini-jeu « La Chaîne Fantôme »)
+            "chaise" };
 
         private static readonly Dictionary<string, string> Hits = new Dictionary<string, string>
         {
@@ -313,6 +315,7 @@ namespace Deck.Rules.Flow
                 case "rayon_laser": return "rayon";
                 case "rayon_tracteur": return "tracteur";
                 case "sonde": return "sonde";
+                case "chaise": return "chaise";
                 default: return null;
             }
         }

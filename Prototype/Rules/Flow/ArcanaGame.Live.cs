@@ -42,6 +42,8 @@ namespace Deck.Rules.Flow
         public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
         // Au Coin du Bois : assez de film, la Maîtresse note une carte de chacun, et elle a la main lourde (mention « Lourde » : +3) ; la moitié, des pièces ; sinon des lignes à copier.
         public int BoisGold = 25, BoisHurt = 6;
+        // La Chaîne Fantôme : toutes les chaînes libérées, les chaises suivent la table (ChaineFights combats, une par ange) ; la moitié, des pièces ; sinon on cherche la télécommande.
+        public int ChaineFights = 3, ChaineHit = 12, ChaineGold = 25, ChaineHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -142,11 +144,15 @@ namespace Deck.Rules.Flow
             { "bois", new LiveText { Title = "Au Coin du Bois",
                 Rule = "Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.",
                 Hand = "Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.",
-                Whisper = "Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne." } }
+                Whisper = "Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne." } },
+            { "chaine", new LiveText { Title = "La Chaîne Fantôme",
+                Rule = "Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.",
+                Hand = "Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.",
+                Whisper = "Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -167,6 +173,7 @@ namespace Deck.Rules.Flow
                 case "passager": return "Une carte de chacun ne quitte plus sa main.";
                 case "cube": return "Le plan des alentours, et " + LiveK.CubeWin + " pièces chacun.";
                 case "bois": return "Une carte de chacun : +3 dégâts ou Armure.";
+                case "chaine": return "Une chaise sur chaque ange, pendant " + LiveK.ChaineFights + " combats.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -233,6 +240,7 @@ namespace Deck.Rules.Flow
             else if (id == "passager") PassagerEnd(r, lines, tiles);
             else if (id == "cube") CubeEnd(r, lines, tiles);
             else if (id == "bois") BoisEnd(r, lines, tiles);
+            else if (id == "chaine") ChaineEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -739,6 +747,37 @@ namespace Deck.Rules.Flow
             if (Times(worst) > 0) tiles.Add(PictureTile("mini_bois_bonnet", "Le bonnet d'âne", NameOf(worst), Times(worst) == 1 ? "Une fois au coin." : Times(worst) + " fois au coin."));
         }
 
+        private void ChaineEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string freed = r.N == 0 ? "Aucune chaîne libérée" : r.N + (r.N > 1 ? " chaînes libérées" : " chaîne libérée"); int chairs = r.M >> 12;
+            if (r.Level == 2)
+            {
+                Run.ChairFights = LiveK.ChaineFights; Run.ChairHit = LiveK.ChaineHit;
+                lines.Add("Toutes les chaînes remarchent. Les chaises ont pris goût au voyage : elles vous suivent.");
+                lines.Add("Pendant " + LiveK.ChaineFights + " combats, une chaise tombe sur chaque ange : " + LiveK.ChaineHit + " dégâts.");
+                tiles.Add(PictureTile("mini_chaine_linge", "La télé", freed, "Il n'y a rien à voir, mais c'est net."));
+                tiles.Add(PictureTile("mini_chaine_chaise", "Pour toute la table", "Les chaises vous suivent", LiveK.ChaineFights + " combats : " + LiveK.ChaineHit + " dégâts à chaque ange."));
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.ChaineGold);
+                lines.Add("Une chaîne sur deux remarche, et c'est de la publicité. Chacun trouve " + LiveK.ChaineGold + " pièces dans le canapé.");
+                tiles.Add(PictureTile("mini_chaine_linge", "La télé", freed, "Surtout de la publicité."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.ChaineGold + " pièces", "Elles étaient dans le canapé."));
+            }
+            else
+            {
+                LiveHurt(LiveK.ChaineHurt);
+                lines.Add("Les fantômes gardent la télé, et la télécommande. Chacun perd " + LiveK.ChaineHurt + " PV à la chercher.");
+                tiles.Add(PictureTile("mini_chaine_linge", "La télé", freed, "Ils regardent la neige. Ils adorent."));
+                tiles.Add(PictureTile("mini_chaine_telecommande", "Pour chacun", "-" + LiveK.ChaineHurt + " PV", "Elle était sous un meuble. Vous aussi."));
+            }
+            if (chairs > 0 && r.Level < 2) tiles.Add(PictureTile("mini_chaine_chaise", "Tombées de la télé", chairs + (chairs > 1 ? " chaises" : " chaise"), chairs > 1 ? "Elles se sont empilées toutes seules." : "Elle est montée sur la table toute seule."));
+            // la patte la plus pressée : qui a appuyé le premier, avant que les autres soient là
+            int Early(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Early).First();
+            if (Early(worst) > 0) tiles.Add(PictureTile("mini_chaine_jus_0", "La patte la plus pressée", NameOf(worst), Early(worst) == 1 ? "Une fois trop tôt." : Early(worst) + " fois trop tôt."));
+        }
+
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.
         private CardInst BestCard(int seat, Func<CardInst, bool> also = null)
         {
@@ -751,6 +790,7 @@ namespace Deck.Rules.Flow
 
         private void FillLive(FlowView v, int seat)
         {
+            v.chairs = Run.ChairFights; v.chairHit = Run.ChairHit;
             LiveInfoV l = v.live;
             l.on = Phase == FlowPhase.Live && LiveId.Length > 0;
             if (!l.on) return;

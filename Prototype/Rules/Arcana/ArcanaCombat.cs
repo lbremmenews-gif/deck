@@ -221,7 +221,17 @@ namespace Deck.Rules.Arcana
                 if (sanct > 0) GainArmor(MostWounded(), sanct, false);
             }
             TraitOnRoundStart();
+            if (Round == 1 && ChairHit > 0) ChairsFall();
             if (!CheckEnd() && Boss != null && Boss.Unit.Alive) BossBeginAnnounce();
+        }
+
+        /// Les chaises de la télé (mini-jeu « La Chaîne Fantôme », ArcanaRun.ChairFights) : au premier tour, une par ange. ChairHit : 0, aucune.
+        public int ChairHit, ChairsLeft;
+
+        private void ChairsFall()
+        {
+            Emit(AEvent.Voice, amount: ChairHit, vfx: "chaises", text: "Les chaises vous ont suivis : une par ange." + (ChairsLeft > 1 ? " Elles reviendront " + ChairsLeft + " fois." : ChairsLeft == 1 ? " Elles reviendront une fois." : " C'était la dernière fois."));
+            foreach (FoeUnit f in AliveFoes.ToList()) LoseHp(f, ChairHit, "chaise", "Une chaise tombe sur " + f.Name + " : " + ChairHit + ".");
         }
 
         private static readonly Move Asleep = new Move { Op = MoveOp.Wait };

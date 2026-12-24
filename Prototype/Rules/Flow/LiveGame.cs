@@ -62,6 +62,7 @@ namespace Deck.Rules.Flow
         public PassagerV passager = new PassagerV();
         public CubeV cube = new CubeV();
         public BoisV bois = new BoisV();
+        public ChaineV chaine = new ChaineV();
     }
 
     /// Le résultat : c'est tout ce que la partie retient. level : 2 réussi, 1 à moitié, 0 raté ; n et m : deux nombres pour le compte rendu.
@@ -82,9 +83,9 @@ namespace Deck.Rules.Flow
     public abstract class LiveGame
     {
         public const float Countdown = 3f, StepMax = 1f / 30f, BarkSeconds = 3f;
-        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois" };
+        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine" };
         /// Pas encore d'écran dans Unity : jamais tirés au sort en partie, mais les robots y jouent.
-        public static readonly string[] Drafts = { };
+        public static readonly string[] Drafts = { "chaine" };
 
         public string Id = "";
         public int Serial, N, Possessed = -1;
@@ -134,6 +135,7 @@ namespace Deck.Rules.Flow
                 case "passager": return new LivePassager();
                 case "cube": return new LiveCube();
                 case "bois": return new LiveBois();
+                case "chaine": return new LiveChaine();
                 default: return new LiveGarde();
             }
         }

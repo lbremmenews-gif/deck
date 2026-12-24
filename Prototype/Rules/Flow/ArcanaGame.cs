@@ -739,6 +739,8 @@ namespace Deck.Rules.Flow
             // le Rayon Tracteur sur l'ange soulevé, la Sonde sur l'allié sondé, le Membre Neuf sur celui qui le reçoit.
             if (e.Kind == AEvent.Weakened && e.Vfx == "rayon_tracteur" || e.Kind == AEvent.Probed) fe.hit = FlowContent.HitOfKey(e.Vfx) ?? "";
             else if (e.Kind == AEvent.CardPlayed && e.Card == "implant") fe.hit = "implant";
+            // une chaise de la télé tombe toute seule : personne ne l'a lancée
+            else if (e.Kind == AEvent.Damaged && e.Vfx == "chaise") fe.hit = FlowContent.HitOfKey(e.Vfx) ?? "";
             if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor >= 0 && e.Target >= 0 && k.Foe(e.Target) != null)
             {
                 HeroUnit hu = k.Hero(e.Actor);
