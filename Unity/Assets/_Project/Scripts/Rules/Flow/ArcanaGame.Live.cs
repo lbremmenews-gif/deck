@@ -30,6 +30,8 @@ namespace Deck.Rules.Flow
         public int ChambreGold = 25, ChambreHurt = 6;
         // Aux Frontières du Champ : assez de bonnes photos, une piste lue à toute la table et des pièces ; un peu plus de la moitié, des pièces ; sinon des PV.
         public int ChampWin = 40, ChampGold = 25, ChampHurt = 6;
+        // La Porte des Étables : toute l'adresse, une carte de la soucoupe chacun ; un peu plus de la moitié, des pièces ; sinon la porte est fermée de l'autre côté.
+        public int EtablesGold = 25, EtablesHurt = 6;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -106,9 +108,15 @@ namespace Deck.Rules.Flow
             { "champ", new LiveText { Title = "Aux Frontières du Champ",
                 Rule = "Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit. L'autre moitié a l'appareil photo, et ne voit rien. Criez où elle est ! Ensuite, on échange.",
                 Hand = "Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.",
-                Whisper = "Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule." } }
+                Whisper = "Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule." } },
+            { "etables", new LiveText { Title = "La Porte des Étables",
+                Rule = "Un seul a la tablette, et voit le signe à trouver. Qu'il le décrive, ou le dessine dans l'eau ! Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.",
+                Hand = "Avec la tablette : clic tenu, tu dessines dans l'eau ; clic droit sur un signe, « Non ! ». Sinon : clic tenu sur un signe, tu le pousses ; clic droit, « Répète ! ».",
+                Whisper = "Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble." } }
         };
 
+        /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -123,6 +131,7 @@ namespace Deck.Rules.Flow
                 case "pape": return LiveK.PapeGold * 2 + " pièces chacun, et " + LiveK.PapeScoop + " de plus pour le scoop.";
                 case "chambre": return "Chacun reçoit le double de sa meilleure carte.";
                 case "champ": return "Une piste pour toute la table, et " + LiveK.ChampWin + " pièces chacun.";
+                case "etables": return "Une carte venue d'ailleurs, chacun.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -183,6 +192,7 @@ namespace Deck.Rules.Flow
             else if (id == "pape") PapeEnd(r, lines, tiles);
             else if (id == "chambre") ChambreEnd(r, lines, tiles);
             else if (id == "champ") ChampEnd(r, lines, tiles);
+            else if (id == "etables") EtablesEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -489,6 +499,38 @@ namespace Deck.Rules.Flow
                 lines.Add("Version officielle : c'était un ballon-sonde. Chacun perd " + LiveK.ChampHurt + " PV.");
                 tiles.Add(PictureTile("mini_champ_photo_5", "Le dossier", good, "Version officielle : un ballon-sonde."));
                 tiles.Add(PictureTile("mini_champ_vache_1", "Pour chacun", "-" + LiveK.ChampHurt + " PV", "La vache n'aime pas les flashs."));
+            }
+        }
+
+        private void EtablesEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string good = r.N == 0 ? "Aucun signe engagé" : r.N + (r.N > 1 ? " signes engagés" : " signe engagé");
+            if (r.Level == 2)
+            {
+                lines.Add("La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.");
+                tiles.Add(PictureTile("mini_etables_etable", "De l'autre côté", "Une étable", "Une soucoupe y est garée depuis 1947."));
+                // les cartes de la soucoupe, une différente chacun ; sauf « Le Membre Neuf », qui va avec un membre qu'on n'a pas perdu
+                List<ArcanaCard> saucer = Cat.Cards.Values.Where(c => c.Archetype == "ovni" && c.Id != "implant").OrderBy(c => c.Id, StringComparer.Ordinal).ToList(); Rng.Shuffle(saucer);
+                for (int i = 0; i < N && saucer.Count > 0; i++)
+                {
+                    ArcanaCard d = saucer[i % saucer.Count]; Run.Party[i].Deck.Add(new CardInst { Def = d });
+                    lines.Add(NameOf(i) + " reçoit « " + d.Name + " ».");
+                    tiles.Add(new TileV { kind = "carte", id = d.Id, player = i, tag = NameOf(i), big = d.Name, text = "Elle était dans la soucoupe." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.EtablesGold);
+                lines.Add("L'adresse était presque bonne. Vous sortez par une machine à laver, avec " + LiveK.EtablesGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_etables_hublot", "De l'autre côté", "La buanderie", good + ". Vous sortez par une machine à laver."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.EtablesGold + " pièces", "Elles tournaient avec les chaussettes."));
+            }
+            else
+            {
+                LiveHurt(LiveK.EtablesHurt);
+                lines.Add("La porte était fermée de l'autre côté. Bong. Chacun perd " + LiveK.EtablesHurt + " PV.");
+                tiles.Add(PictureTile("mini_etables_iris", "L'adresse", good, "La porte était fermée de l'autre côté."));
+                tiles.Add(PictureTile("mini_etables_bosse", "Pour chacun", "-" + LiveK.EtablesHurt + " PV", "Bong. Bong. Bong. Bong."));
             }
         }
 

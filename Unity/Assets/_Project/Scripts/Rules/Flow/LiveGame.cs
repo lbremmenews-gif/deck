@@ -56,6 +56,7 @@ namespace Deck.Rules.Flow
         public PapeV pape = new PapeV();
         public ChambreV chambre = new ChambreV();
         public ChampV champ = new ChampV();
+        public EtablesV etables = new EtablesV();
     }
 
     /// Le résultat : c'est tout ce que la partie retient. level : 2 réussi, 1 à moitié, 0 raté ; n et m : deux nombres pour le compte rendu.
@@ -76,7 +77,7 @@ namespace Deck.Rules.Flow
     public abstract class LiveGame
     {
         public const float Countdown = 3f, StepMax = 1f / 30f, BarkSeconds = 3f;
-        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ" };
+        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables" };
 
         public string Id = "";
         public int Serial, N, Possessed = -1;
@@ -120,6 +121,7 @@ namespace Deck.Rules.Flow
                 case "pape": return new LivePape();
                 case "chambre": return new LiveChambre();
                 case "champ": return new LiveChamp();
+                case "etables": return new LiveEtables();
                 default: return new LiveGarde();
             }
         }
