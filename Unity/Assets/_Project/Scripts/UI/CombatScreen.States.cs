@@ -50,6 +50,7 @@ namespace Deck.UI
 
         private bool _stateAnimate;
         private readonly Dictionary<int, Dictionary<string, int>> _stateSeen = new Dictionary<int, Dictionary<string, int>>();
+        private bool _designateSaid;   // « DÉSIGNÉ » déjà écrit sur un ange pendant ce combat
 
         private string StatePicto(string id)
         {
@@ -204,6 +205,8 @@ namespace Deck.UI
                     if (had && s.amount <= old) continue;
                     if (grown == null) grown = new HashSet<string>();
                     grown.Add(s.id);
+                    // l'Ombre du Hibou désigne un autre ange après chaque carte : le mot s'écrit une fois par combat, ensuite le sceau qui se pose suffit
+                    if (s.id == "designe") { if (_designateSaid) continue; _designateSaid = true; }
                     int diff = had ? s.amount - old : s.amount;
                     // l'Œil qui frappe : son chiffre est un pourcentage (100 = double dégâts), le mot dit « VISÉ ×2 » et pas « +100 VISÉ » (capture du PC, 13 décembre)
                     string word = s.id == "mauvais_oeil" ? StateLabel(s) + (s.amount == 100 ? " ×2" : s.amount > 0 ? " +" + s.amount + " %" : "") : (diff > 0 ? "+" + diff + " " : "") + StateLabel(s);
@@ -275,6 +278,7 @@ namespace Deck.UI
         private void ForgetStates()
         {
             _stateSeen.Clear();
+            _designateSaid = false;
             Juice.ClearChainSlots();
         }
 
