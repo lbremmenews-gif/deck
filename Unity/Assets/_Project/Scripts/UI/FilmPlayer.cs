@@ -85,6 +85,7 @@ namespace Deck.UI
         /// <summary>Coupe tout de suite, sans fondu ni rappel (nouvelle partie, retour au titre).</summary>
         public static void Stop() { if (_instance != null) _instance.Teardown(); }
 
+        /// <summary>Le son des films suit les curseurs. 0,55 et 0,8 sont une échelle fixe (pas les volumes de départ) : avec ceux-ci, le film sort à 0,27.</summary>
         private static float Volume => Mathf.Clamp01(0.5f * Mathf.Max(MusicPlayer.Volume / 0.55f, Sfx.Volume / 0.8f));
 
         private static bool ReadSwitches()

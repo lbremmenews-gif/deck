@@ -17,6 +17,13 @@ namespace Deck.UI
         /// <summary>Les volumes enregistrés avant que le jeu ait des oreilles (11 décembre) ont été réglés sans rien entendre : remis par défaut une fois.</summary>
         private const string EarsKey = "son_oreilles_v1";
 
+        /// <summary>
+        /// Volumes au premier lancement : 30 % et 40 %, soit presque deux fois moins qu'avant le 24 décembre (0,55 et 0,8), que les
+        /// bêta-testeurs trouvaient trop forts. Rien n'est enregistré tant que le joueur ne touche pas aux curseurs : ceux qui n'y ont
+        /// jamais touché reçoivent donc ces valeurs aussi, et les autres gardent leur réglage.
+        /// </summary>
+        public const float MusicDefault = 0.3f, SfxDefault = 0.4f;
+
         public static void Load()
         {
             if (PlayerPrefs.GetInt(EarsKey, 0) == 0)
@@ -25,9 +32,9 @@ namespace Deck.UI
                 PlayerPrefs.SetInt(EarsKey, 1);
                 PlayerPrefs.Save();
             }
-            MusicPlayer.Volume = PlayerPrefs.GetFloat(MusicKey, MusicPlayer.Volume);
+            MusicPlayer.Volume = PlayerPrefs.GetFloat(MusicKey, MusicDefault);
             Narrator.Volume = PlayerPrefs.GetFloat(VoiceKey, Narrator.Volume);
-            Sfx.Volume = PlayerPrefs.GetFloat(SfxKey, Sfx.Volume);
+            Sfx.Volume = PlayerPrefs.GetFloat(SfxKey, SfxDefault);
         }
 
         public static float Get(int which) => which == 0 ? MusicPlayer.Volume : which == 1 ? Narrator.Volume : Sfx.Volume;
