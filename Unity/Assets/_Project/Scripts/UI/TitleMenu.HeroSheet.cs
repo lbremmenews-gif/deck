@@ -90,7 +90,7 @@ namespace Deck.UI
             for (float size = HsLine; size >= 14f; size -= 1f)
             {
                 line.fontSize = size;
-                h = line.GetPreferredValues(said, w, 0f).y;
+                h = line.Measure(said, w, 0f).y;
                 DebugHeroStyleSize = Mathf.Min(DebugHeroStyleSize, size);
                 if (head + h <= room) break;
             }

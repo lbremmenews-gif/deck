@@ -5877,6 +5877,19 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+ARCANE XVII  ·  L'ÉTOILE	奥秘XVII  ·  星星
+ARCANE XI  ·  LA FORCE	奥秘XI  ·  力量
+ARCANE VII  ·  LE CHARIOT	奥秘VII  ·  战车
+ARCANE 0  ·  LE MAT	奥秘0  ·  愚者
+ARCANE V  ·  LE PAPE	奥秘V  ·  教皇
+ARCANE I  ·  LE BATELEUR	奥秘I  ·  魔术师
+ARCANE {0}  ·  {1}	奥秘{0}  ·  {1}
+au Rat	给老鼠
+au Crapaud	给蟾蜍
+au Hibou	给猫头鹰
+au Poisson	给鱼
+au Chien	给狗
+au Serpent	给蛇
 question {0} / 3	第{0} / 3题
 À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	战斗结束时，鼹鼠会用它代替真线索。给谁？
 Une seule par étage. Tu peux changer jusqu'à la fin du combat.	每层只有一条。战斗结束前都可以更改。

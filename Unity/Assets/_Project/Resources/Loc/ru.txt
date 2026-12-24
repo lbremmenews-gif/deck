@@ -5910,6 +5910,19 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+ARCANE XVII  ·  L'ÉTOILE	АРКАН XVII  ·  ЗВЕЗДА
+ARCANE XI  ·  LA FORCE	АРКАН XI  ·  СИЛА
+ARCANE VII  ·  LE CHARIOT	АРКАН VII  ·  КОЛЕСНИЦА
+ARCANE 0  ·  LE MAT	АРКАН 0  ·  ДУРАК
+ARCANE V  ·  LE PAPE	АРКАН V  ·  ПАПА
+ARCANE I  ·  LE BATELEUR	АРКАН I  ·  МАГ
+ARCANE {0}  ·  {1}	АРКАН {0}  ·  {1}
+au Rat	Крыса
+au Crapaud	Жаба
+au Hibou	Сова
+au Poisson	Рыба
+au Chien	Пёс
+au Serpent	Змея
 question {0} / 3	вопрос {0} / 3
 À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	В конце боя Крот передаст её вместо настоящей. Кому?
 Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Только одна на этаж. Можно передумать до конца боя.
