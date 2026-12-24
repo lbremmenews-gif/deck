@@ -6287,7 +6287,7 @@ le narrateur, écrit en haut de l'écran	旁白，写在屏幕上方
 la vitesse des gestes en combat	战斗动作的速度
 ANIMATIONS	动画
 1 à 0 : une carte  ·  E : fin du tour	1到0：出牌  ·  E：结束回合
-Bêta 13 · décembre	测试版13 · 12月
+Bêta 13 · 24 décembre	测试版13 · 12月24日
 Des parties plus courtes.	每局更短。
 Moins de combats, plus d'événements.	战斗更少，事件更多。
 En Ombre, le Hibou frappe bien plus fort.	在暗影中，猫头鹰的攻击强得多。

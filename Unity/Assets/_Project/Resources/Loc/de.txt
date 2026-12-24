@@ -6337,7 +6337,7 @@ le narrateur, écrit en haut de l'écran	der Erzähler, oben auf dem Bildschirm
 la vitesse des gestes en combat	wie schnell sich im Kampf alles bewegt
 ANIMATIONS	ANIMATIONEN
 1 à 0 : une carte  ·  E : fin du tour	1 bis 0: eine Karte  ·  E: Zugende
-Bêta 13 · décembre	Beta 13 · Dezember
+Bêta 13 · 24 décembre	Beta 13 · 24. Dezember
 Des parties plus courtes.	Kürzere Partien.
 Moins de combats, plus d'événements.	Weniger Kämpfe, mehr Ereignisse.
 En Ombre, le Hibou frappe bien plus fort.	Im Schatten schlägt die Eule viel härter zu.

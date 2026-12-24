@@ -407,6 +407,8 @@ namespace Deck.UI
                     float bs = standing >= 5 ? Mathf.Min(1f, (uw.w + 6f) / bw) : 1f;
                     // plus de trois intentions : la bulle rétrécit pour rester au-dessus de lui (640 s'il est seul en face, 440 sinon)
                     if (intents.Count > 3) bs = Mathf.Min(bs, (standing <= 1 ? 640f : 440f) / bw);
+                    // le duel vu par le révélé : les « ? » des trois héros restent sous les étiquettes des joueurs (bas de la troisième : y 274)
+                    if (f.combat.duel && foe.id >= 0 && _v != null && _v.playerId == f.combat.duelRogue) bs *= 0.66f;
                     uw.bubble.localScale = new Vector3(bs, bs, 1f);
                 }
                 // Sous la barre de vie : d'abord sa règle propre (le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au

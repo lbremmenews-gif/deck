@@ -7496,7 +7496,7 @@ le narrateur, écrit en haut de l'écran	the narrator, written at the top of the
 la vitesse des gestes en combat	how fast things move in combat
 ANIMATIONS	ANIMATIONS
 1 à 0 : une carte  ·  E : fin du tour	1 to 0: a card  ·  E: end turn
-Bêta 13 · décembre	Beta 13 · December
+Bêta 13 · 24 décembre	Beta 13 · December 24
 Des parties plus courtes.	Shorter games.
 Moins de combats, plus d'événements.	Fewer combats, more events.
 En Ombre, le Hibou frappe bien plus fort.	In Shadow, the Owl hits much harder.

@@ -6293,7 +6293,7 @@ le narrateur, écrit en haut de l'écran	il narratore, scritto in cima allo sche
 la vitesse des gestes en combat	la velocità dei gesti in combattimento
 ANIMATIONS	ANIMAZIONI
 1 à 0 : une carte  ·  E : fin du tour	da 1 a 0: una carta  ·  E: fine turno
-Bêta 13 · décembre	Beta 13 · dicembre
+Bêta 13 · 24 décembre	Beta 13 · 24 dicembre
 Des parties plus courtes.	Partite più corte.
 Moins de combats, plus d'événements.	Meno combattimenti, più eventi.
 En Ombre, le Hibou frappe bien plus fort.	In Ombra, il Gufo colpisce molto più forte.

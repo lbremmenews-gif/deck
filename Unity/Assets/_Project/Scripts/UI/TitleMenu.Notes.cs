@@ -42,7 +42,7 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
-            new Release("beta-13", "13", "Bêta 13 · décembre", "hibou",
+            new Release("beta-13", "13", "Bêta 13 · 24 décembre", "hibou",
                 "Des parties plus courtes.", "Moins de combats, plus d'événements.",
                 new Section("LES HÉROS", "picto_main",
                     "En Ombre, le Hibou frappe bien plus fort.",

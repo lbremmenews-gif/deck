@@ -6317,7 +6317,7 @@ le narrateur, écrit en haut de l'écran	рассказчик, текст вве
 la vitesse des gestes en combat	скорость движений в бою
 ANIMATIONS	АНИМАЦИЯ
 1 à 0 : une carte  ·  E : fin du tour	1–0: карта  ·  E: конец хода
-Bêta 13 · décembre	Бета 13 · декабрь
+Bêta 13 · 24 décembre	Бета 13 · 24 декабря
 Des parties plus courtes.	Партии стали короче.
 Moins de combats, plus d'événements.	Меньше боёв, больше событий.
 En Ombre, le Hibou frappe bien plus fort.	В Тени Сова бьёт гораздо сильнее.
