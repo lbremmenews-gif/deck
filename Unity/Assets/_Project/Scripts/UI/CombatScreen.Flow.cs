@@ -395,11 +395,12 @@ namespace Deck.UI
                         IntentTip(row, foe, intents[i], left - gapOut * 0.5f, x0 + gapOut * 0.5f);
                         x0 += gapOut;
                     }
-                    // le cadre dessiné s'élargit avec la bulle : ses bords prennent leur part (revue 43 : cinq cartes, le premier feu et le dernier 9 dessus)
-                    float bw = Mathf.Max(148f, total + 36f + (intents.Count > 3 ? total * 0.12f : 0f));
+                    // plus de trois cartes : un peu d'air avant les bords du cadre (revue 43 : cinq cartes, le premier feu et le dernier 9 dessus)
+                    float bw = Mathf.Max(148f, total + (intents.Count > 3 ? 60f : 36f));
                     Local(row, 0, -8, bw, 90);
                     ((Image)uw.bubble.GetComponent<Image>()).sprite = _art != null ? _art.Ui(bw > 150f ? "bulle_intention_large" : "bulle_intention") : null;
                     uw.bubble.sizeDelta = new Vector2(bw, 112f);
+                    WideBubble(uw.bubble, bw);
                     // à 5 ou 6 anges (cartes serrées, écart de 12) : la bulle rétrécit pour tenir dans la largeur de sa carte + 6 px,
                     // les bulles voisines gardent au moins 6 px entre elles (revue PC 26 : « rien ne se touche »)
                     int standing = f.combat.foes.Count(x => x.alive);
@@ -594,15 +595,15 @@ namespace Deck.UI
                 float cx = first != null ? first.center.x : 1510f;
                 float top = first != null ? first.center.y - first.h * 0.5f : 366f;
                 float fw = first != null ? first.w : 212f;
-                RectTransform box = alone ? PaperPanel(_finalRt, cx, top - 50f, 460, 50) : PaperPanel(_finalRt, cx, top - 46f, fw + 14f, 68);
+                RectTransform box = alone ? PaperPanel(_finalRt, cx, top - 50f, 460, 50) : PaperPanel(_finalRt, cx, top - 32f, fw + 14f, 38); // une seule ligne : à deux, le haut touchait les reliques du troisième joueur (24 décembre)
                 box.name = "Il joue";
                 string who = rogue ? "LA TABLE" : c.duelRogue >= 0 ? Caps(SeatName(c.duelRogue)) : "LE RÉVÉLÉ";
-                string text = who + (alone ? " JOUE…" : "\nJOUE…");
-                TextMeshProUGUI t = Txt(box, text, alone ? 28 : 20, UiKit.Red, true, TextAlignmentOptions.Center, alone ? 8 : 4);
+                string text = who + " JOUE…";
+                TextMeshProUGUI t = Txt(box, text, alone ? 28 : 20, UiKit.Red, true, TextAlignmentOptions.Center, alone ? 8 : 2);
                 t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = alone ? 28 : 20;
-                if (!alone) t.lineSpacing = -10f;
-                UiKit.Stretch(t.rectTransform, 12f);
-                DebugDuelPanel = text.Replace("\n", " ");
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                UiKit.Stretch(t.rectTransform, alone ? 12f : 6f);
+                DebugDuelPanel = text;
             }
             else if (rogue)
             {
@@ -627,6 +628,38 @@ namespace Deck.UI
                 DebugDuelPanel = capText;
                 DebugDuelCapRight = capRight;
             }
+        }
+
+        /// <summary>
+        /// Une bulle bien plus large que son dessin (cinq cartes de Melchisédech) : étirée d'un bloc, ses bords devenaient deux gros traits noirs
+        /// (revue PC 45). Ici cinq morceaux du même dessin : les deux bords et la pointe gardent leur taille, seules les lignes droites s'allongent.
+        /// </summary>
+        private void WideBubble(RectTransform bubble, float w)
+        {
+            DestroyChildren(bubble, "Cadre large");
+            Image im = bubble.GetComponent<Image>();
+            Sprite sp = im.sprite;
+            im.enabled = w <= 300f || sp == null;
+            if (im.enabled) return;
+            RectTransform frame = UiKit.Rect("Cadre large", bubble);
+            UiKit.Stretch(frame);
+            frame.SetAsFirstSibling();
+            Rect r = sp.textureRect; Texture tex = sp.texture;
+            float k = 112f / r.height, edge = 16f, tailL = 90f, tailR = 132f, all = r.width;   // en points du dessin (220 × 116)
+            float side = (w - (edge * 2f + tailR - tailL) * k) * 0.5f, x = -w * 0.5f;
+            void Part(float from, float to, float width)
+            {
+                RawImage p = UiKit.Rect("Morceau", frame).gameObject.AddComponent<RawImage>();
+                p.texture = tex; p.raycastTarget = false; p.color = im.color;
+                p.uvRect = new Rect((r.x + from) / tex.width, r.y / tex.height, (to - from) / tex.width, r.height / tex.height);
+                Local(p.rectTransform, x + width * 0.5f, 0f, width + 0.6f, 112f);   // un demi-point de recouvrement : pas de fil clair entre deux morceaux
+                x += width;
+            }
+            Part(0f, edge, edge * k);
+            Part(edge, tailL, side);
+            Part(tailL, tailR, (tailR - tailL) * k);
+            Part(tailR, all - edge, side);
+            Part(all - edge, all, edge * k);
         }
 
         // ------------------------------------------------------------------ comptes rendus

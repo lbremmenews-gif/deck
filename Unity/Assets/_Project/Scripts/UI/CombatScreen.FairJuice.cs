@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,6 +30,30 @@ namespace Deck.UI
         private static readonly string[] FjHit = { "Pas mal…", "Hm.", "Chance.", "Tu triches ?", "Ne t'habitue pas.", "Bon. D'accord." };
         private static readonly string[] FjCombo = { "Il est en feu !", "Arrête, tu me ruines !", "QUI T'A APPRIS ÇA ?", "Je vais devoir tricher.", "Insolent !" };
         private static readonly string[] FjLate = { "Plus vite.", "Le temps file. Comme ta vie.", "Tic. Tac.", "Je m'ennuie." };
+
+        /// <summary>Où le Diable parle, stand par stand (x, y, largeur) : jamais sur une cible, un reflet ou une carte à retourner.
+        /// Sans ligne ici, la bulle se pose en haut à droite, sur le mur.</summary>
+        private static readonly Dictionary<string, Vector3> FjPlaces = new Dictionary<string, Vector3>
+        {
+            { "tir", new Vector3(1120f, 96f, 540f) },         // au-dessus du panneau des yeux
+            { "tape", new Vector3(1410f, 236f, 460f) },       // à droite des trous
+            { "glaces", new Vector3(60f, 890f, 560f) },       // au sol, sous les miroirs
+            { "peche", new Vector3(580f, 236f, 540f) },       // sur le carrelage, entre le rideau et le robinet
+            { "chamboule", new Vector3(1290f, 142f, 560f) },  // au-dessus de la tringle
+            { "ballons", new Vector3(1285f, 68f, 400f) },     // au-dessus du liège : les ballons montent depuis le comptoir
+            { "plateau", new Vector3(1290f, 128f, 560f) },    // au plafond du couloir
+            { "grandhuit", new Vector3(1290f, 128f, 560f) },  // dans le noir, au-dessus de la voie
+            { "cartes", new Vector3(1410f, 236f, 460f) },     // à droite des cartes, au-dessus de la boule
+            { "erreurs", new Vector3(60f, 890f, 560f) },      // sous les deux chambres
+            { "cornes", new Vector3(1330f, 188f, 560f) }      // au-dessus des têtes
+        };
+        private static readonly Vector3 FjPlace = new Vector3(1290f, 236f, 560f);
+        private const float FjBubbleH = 74f;
+        private Vector3 FairBubbleAt() => FjPlaces.TryGetValue(_fairId ?? "", out Vector3 at) ? at : FjPlace;
+
+        /// <summary>Tests : le Diable parle tout de suite (sa plus longue moquerie) ; la place de sa bulle à l'écran.</summary>
+        public void DebugFairTaunt() => FairTaunt(new[] { FjMiss[2] }, true);
+        public Rect DebugFairBubble { get { Vector3 b = FairBubbleAt(); return new Rect(b.x, b.y, b.z, FjBubbleH); } }
 
         private void FairJuiceReset()
         {
@@ -99,13 +124,14 @@ namespace Deck.UI
         private void FairJuiceBuild(RectTransform world)
         {
             var pops = new TextMeshProUGUI[FjPops];
-            for (int i = 0; i < FjPops; i++) { pops[i] = FairTxt(_phase, "", 0, 0, 420, 140, 58, UiKit.Cream); pops[i].raycastTarget = false; pops[i].rectTransform.pivot = new Vector2(0.5f, 0.5f); pops[i].outlineWidth = 0.22f; pops[i].outlineColor = new Color32(20, 12, 20, 255); }
+            for (int i = 0; i < FjPops; i++) { pops[i] = FairTxt(_phase, "", 0, 0, 420, 140, 58, UiKit.Cream); pops[i].raycastTarget = false; pops[i].textWrappingMode = TextWrappingModes.NoWrap; /* « 13 HEURES ?! » tient sur une ligne */ pops[i].rectTransform.pivot = new Vector2(0.5f, 0.5f); pops[i].outlineWidth = 0.22f; pops[i].outlineColor = new Color32(20, 12, 20, 255); }
             var teeth = new Image[FjTeeth];
             for (int i = 0; i < FjTeeth; i++) { teeth[i] = ToyPiece(_phase, "foire_dent", -400, 0, 40, 50); if (teeth[i] != null) teeth[i].enabled = false; }
-            // la bulle du Diable : en haut à droite, sous la coiffe, une petite tête cornue qui parle
-            Image bubble = FairBox(_phase, 1290, 236, 560, 74, new Color(0.07f, 0.04f, 0.08f, 0.9f), "Bulle du Diable");
-            Image horn = FairBox(_phase, 1290, 236, 8, 74, UiKit.Red, "Bord de la bulle");
-            TextMeshProUGUI say = FairTxt(_phase, "", 1312, 238, 530, 70, 28, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
+            // la bulle du Diable, à la place libre de ce stand (FjPlaces)
+            Vector3 place = FairBubbleAt();
+            Image bubble = FairBox(_phase, place.x, place.y, place.z, FjBubbleH, new Color(0.07f, 0.04f, 0.08f, 0.9f), "Bulle du Diable");
+            Image horn = FairBox(_phase, place.x, place.y, 8, FjBubbleH, UiKit.Red, "Bord de la bulle");
+            TextMeshProUGUI say = FairTxt(_phase, "", place.x + 22f, place.y + 2f, place.z - 30f, FjBubbleH - 4f, 28, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
             say.fontStyle = FontStyles.Italic;
             if (_fjSayAt < -5f && _fjSay.Length == 0) { _fjSay = FjStart[_fairRng.Next(FjStart.Length)]; _fjSayAt = _fairT0 - 0.6f; _fjSayLock = _fairT0 + 3f; }
             float t0 = _fairT0, lateAt = t0 + 14f;

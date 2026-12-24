@@ -146,8 +146,8 @@
   // Le lieu est en pleine lumière et rien ne le couvre : ses choses à choisir sont dans le décor, à gauche. Une colonne de papier se tient dans la
   // moitié vide, à mi-hauteur : le titre, le récit, une plaque par réponse, la règle, le vocal. Aucune image en double : la chose est dans le lieu.
   // Les mêmes mesures que le jeu (CombatScreen.Scenes.cs, SceneColumn) : changer les deux ensemble.
-  const COL = { cx: 1250, w: 580, haut: 74, bas: 1010, titre: 76, recit: { 1: 56, 2: 84 }, plaque: 140, basse: 104, pas: 16, air: 24, vocal: 75, gage: 38,
-    regle: { 0: 58, 1: 96, 2: 124, 3: 150, 4: 176 }, groupe: 344, tete: 86, hw: 128, hh: 200, hg: 12 };
+  const COL = { cx: 1250, w: 580, haut: 74, bas: 1010, titre: 76, recit: { 1: 56, 2: 92 }, plaque: 140, basse: 104, pas: 16, air: 24, vocal: 75, gage: 38,
+    regle: { 0: 58, 1: 96, 2: 126, 3: 162, 4: 188 }, groupe: 344, tete: 86, hw: 128, hh: 200, hg: 12 };
   const TEINTES = { bleu: ['#28508f', '#1d3d73'], rouge: ['#c2412b', '#9c3122'], vert: ['#4f7f55', '#3a6342'], ocre: ['#e0ab35', '#c48c22'], nuit: ['#3a2f4a', '#292136'] };
   const ORDRE = ['bleu', 'rouge', 'vert', 'ocre'], ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const PM = 16, PZ = 1.5;   // la marge de l'ombre autour d'un papier, et la finesse du dessin
@@ -290,8 +290,10 @@
     const nl = regle ? Math.min(4, lignes(regle, 23, COL.w - 56)) : 0, ph = heros && ordinaires ? COL.basse : COL.plaque, rh = COL.regle[nl];
     const choix = ordinaires * ph + (heros ? COL.groupe : 0) + (ordinaires + (heros ? 1 : 0) - 1) * COL.pas;
     const total = COL.titre + hr + COL.air + choix + COL.air + rh + (vocal ? 14 + COL.vocal : 0);
-    let y = COL.haut + Math.max(0, (COL.bas - COL.haut - total) / 2); const o = { nl, ph, rh, nr, hr, titre: y + COL.titre / 2, recit: y + COL.titre }; y += COL.titre + hr + COL.air;
-    o.choix = y; y += choix + COL.air; o.regle = y; y += rh; o.vocal = y + 14 + COL.vocal / 2; o.bas = y + (vocal ? 14 + COL.vocal : 0); return o;
+    // une colonne très pleine se resserre au lieu de descendre
+    const air = COL.air - Math.min(16, Math.max(0, (total - (COL.bas - COL.haut)) / 2)), tout = total - (COL.air - air) * 2;
+    let y = COL.haut + Math.max(0, (COL.bas - COL.haut - tout) / 2); const o = { nl, ph, rh, nr, hr, titre: y + COL.titre / 2, recit: y + COL.titre }; y += COL.titre + hr + air;
+    o.choix = y; y += choix + air; o.regle = y; y += rh; o.vocal = y + 14 + COL.vocal / 2; o.bas = y + (vocal ? 14 + COL.vocal : 0); return o;
   }
   function mockChoix(x, spec, canv, ev, t) {
     const vis = spec.objets.map(o => ({ o, opt: o.option === -9 ? ev.extra : ev.options[o.option] })).filter(v => v.opt), g = ev.groupe, r = K.rnd(9);

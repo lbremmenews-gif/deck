@@ -45,6 +45,17 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// Partie reprise d'une sauvegarde où ce joueur a déjà joué : il a vu l'intro et lu son rôle, le jeu reprend là où il était
+        /// (24 décembre : l'intro puis la cinématique du rôle repassaient avant de rendre la main).
+        /// </summary>
+        public void StartAlreadySeen(int seat)
+        {
+            _introFilmDone = true;
+            _cinema = CinemaState.Done;
+            _revealSeen.Add(seat);
+        }
+
+        /// <summary>
         /// À chaque image : l'intro part au début de la partie, AVANT la cinématique qui désigne le possédé (demande de Loïc du 12 décembre :
         /// « après la sélection des personnages la cinématique se lance, puis la cinématique qui choisit le traître, puis le jeu commence »).
         /// Avant, c'était l'inverse : la possession, le rôle à lire, puis l'intro. Une fois par partie et par écran.

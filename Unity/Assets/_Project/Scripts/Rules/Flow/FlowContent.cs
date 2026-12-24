@@ -189,26 +189,33 @@ namespace Deck.Rules.Flow
         };
 
         /// Les coups du Paradis : ce qu'on voit quand un ange frappe (dessins : Docs/maquette-vfx/strikes.js, planches Resources/Strikes/coup_<nom>.png).
-        /// Dix-sept planches : main, machoire, rayon, glaive, trompette, plumes, roue, corde, calice, faux, fleche, tampon, gomme, etoile, vague, poing, doigt.
+        /// Un ange, un coup (Loïc, 24 décembre : « l'épouvantail met des coups de main, il devrait mettre un truc particulier par rapport au fait
+        /// que c'est un épouvantail ») : chaque coup sort de la carte de l'ange, aucun ne sert à deux anges (essai Chaque_ange_a_son_coup).
+        /// Les dessins : strikes.js (les dix-sept premiers) et strikesanges.js (les dix-neuf du 24 décembre).
         private static readonly Dictionary<string, string> Strikes = new Dictionary<string, string>
         {
-            { "rongeur", "machoire" }, { "hurleur", "trompette" }, { "larve", "trompette" }, { "epouvantail", "main" }, { "moissonneur", "faux" },
-            { "pendu", "roue" }, { "lune", "rayon" }, { "delta", "rayon" }, { "ombre", "etoile" }, { "eclusier", "vague" }, { "luminaire", "rayon" },
-            { "le_pendu", "corde" }, { "la_lune", "rayon" }, { "jardinier", "faux" }, { "raccrocheur", "corde" }, { "piquet", "main" },
-            { "amoureux", "fleche" }, { "vivant", "glaive" }, { "reflet", "main" }, { "harpe", "corde" }, { "braise", "etoile" }, { "guetteur", "rayon" },
-            { "seraphin", "plumes" }, { "gomme", "gomme" }, { "scribe", "gomme" }, { "guichetier", "tampon" }, { "tamponneur", "tampon" }, { "oeil", "rayon" },
-            { "papesse", "main" }, { "justice", "glaive" }, { "convive", "calice" }, { "blanc", "gomme" }, { "tablee", "machoire" }, { "diable", "calice" },
-            { "main_dieu", "main" }
+            // I · L'Échelle
+            { "rongeur", "machoire" }, { "hurleur", "trompette" }, { "larve", "note" }, { "epouvantail", "fourche" }, { "moissonneur", "faux" },
+            { "pendu", "roue" }, { "lune", "mille_yeux" },
+            // II · Le Firmament
+            { "delta", "aplomb" }, { "ombre", "etoile" }, { "eclusier", "vague" }, { "luminaire", "projecteur" }, { "le_pendu", "corde" }, { "la_lune", "croissant" },
+            // III · Le Jardin
+            { "jardinier", "cisailles" }, { "raccrocheur", "fruit" }, { "piquet", "ecriteau" }, { "amoureux", "fleche" }, { "vivant", "epee_feu" },
+            // IV · La Mer de Verre
+            { "reflet", "miroir" }, { "harpe", "harpe" }, { "braise", "verre" }, { "guetteur", "compte" }, { "seraphin", "plumes" },
+            // V · La Cité aux Douze Portes (le scribe du combat final est le même Greffier)
+            { "gomme", "rature" }, { "scribe", "rature" }, { "guichetier", "rideau" }, { "tamponneur", "tampon" }, { "oeil", "rayon" }, { "papesse", "livre" }, { "justice", "glaive" },
+            // VI · Salem, et la Main
+            { "convive", "couverts" }, { "blanc", "gomme" }, { "tablee", "cloche" }, { "diable", "calice" }, { "main_dieu", "main" }
         };
 
-        /// Quand l'ange frappe toute la table : le même coup sur chacun, sauf ceux qui ont un geste à part.
-        private static readonly Dictionary<string, string> StrikesAll = new Dictionary<string, string>
-        {
-            { "lune", "trompette" }, { "la_lune", "etoile" }, { "eclusier", "vague" }
-        };
+        /// Quand l'ange frappe toute la table : le même coup sur chacun, sauf ceux qui ont un geste à part (personne pour l'instant : comme
+        /// un ange frappe presque toujours toute la table, un geste à part ici remplace son coup à lui).
+        private static readonly Dictionary<string, string> StrikesAll = new Dictionary<string, string>();
 
         /// Les noms de tous les coups dessinés (une planche chacun).
-        public static readonly string[] StrikeNames = { "main", "machoire", "rayon", "glaive", "trompette", "plumes", "roue", "corde", "calice", "faux", "fleche", "tampon", "gomme", "etoile", "vague", "poing", "doigt" };
+        public static readonly string[] StrikeNames = { "main", "machoire", "rayon", "glaive", "trompette", "plumes", "roue", "corde", "calice", "faux", "fleche", "tampon", "gomme", "etoile", "vague", "poing", "doigt",
+            "fourche", "note", "cisailles", "mille_yeux", "aplomb", "compte", "projecteur", "croissant", "verre", "fruit", "harpe", "ecriteau", "miroir", "livre", "epee_feu", "rature", "rideau", "couverts", "cloche" };
         /// « poing » : le coup de la Main de Dieu quand elle a replié tous ses doigts (foes[i].strike le dit tout seul).
         /// « doigt » : un seul doigt qui s'abat. C'est le coup du Pouce et de l'Auriculaire (foes[i].strike le dit quand finger vaut 0 ou 4),
         /// et il se joue aussi sur le héros que l'Index enferme (effet « enferme »).
@@ -218,6 +225,9 @@ namespace Deck.Rules.Flow
             string s;
             return foeId != null && Strikes.TryGetValue(foeId, out s) ? s : "main";
         }
+
+        /// Cet ange a-t-il un coup choisi pour lui ? (Le corps du révélé et les ombres du duel ne frappent pas avec une planche d'ange.)
+        public static bool HasOwnStrike(string foeId) => foeId != null && Strikes.ContainsKey(foeId);
 
         public static string StrikeAllOf(string foeId)
         {

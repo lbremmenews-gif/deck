@@ -134,7 +134,7 @@ namespace Deck.UI
 
         private static string FicheHead(F.FicheV fi)
         {
-            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Combat n° " + fi.answer + " · piste de la Taupe";
+            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Piste du combat n° " + fi.answer;
             return "Nuit " + fi.night + " · " + fi.title;
         }
 
@@ -358,7 +358,7 @@ namespace Deck.UI
                 TextMeshProUGUI nm = Txt(_popup, ClueName(f, s.player, me), 30, UiKit.Ink, true, TextAlignmentOptions.Center);
                 Place(nm.rectTransform, cx, cy + ch * 0.5f + 34f, 230f, 40f);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 16; nm.fontSizeMax = 30;
-                string sub = s.player == me ? "(toi)" : "";
+                string sub = ""; // le nom dit déjà « Toi »
                 if (s.pinnedBy > 0)
                 {
                     sub = Plural(s.pinnedBy, "soupçon");

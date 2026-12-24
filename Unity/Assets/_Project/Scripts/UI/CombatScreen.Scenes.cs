@@ -188,7 +188,7 @@ namespace Deck.UI
         // Les mêmes mesures que la maquette (Docs/maquette-vfx/scenekit.js, COL) : changer les deux ensemble.
         private const float ColW = 580f, ColTop = 74f, ColBottom = 1010f, TitleH = 76f, PlateH = 140f, LowPlateH = 104f, PlateGap = 16f, ColAir = 24f,
             VocalH = 75f, SpoilH = 38f, HeroesH = 344f, HeroesTop = 86f, HeroW = 128f, HeroH = 200f, HeroGap = 12f, PaperEdge = 16f, PlateBand = 130f;
-        private static readonly float[] StoryH = { 56f, 56f, 84f }, RuleH = { 58f, 96f, 124f, 150f, 176f };
+        private static readonly float[] StoryH = { 56f, 56f, 92f }, RuleH = { 58f, 96f, 126f, 162f, 188f };
         private static readonly string[] PlateTints = { "bleu", "rouge", "vert", "ocre" }, LowTints = { "bleu", "ocre" }, PlateNumbers = { "I", "II", "III", "IV", "V", "VI" };
         private static readonly Color SceneSoft = UiKit.Hex(0x4a4038), SceneGold = UiKit.Hex(0xe8c25a), SceneEffectInk = UiKit.Hex(0x2f2822), SceneRust = UiKit.Hex(0x8a3a2a);
 
@@ -201,10 +201,12 @@ namespace Deck.UI
             var c = new ColumnPlan { plateH = heroes && plates > 0 ? LowPlateH : PlateH };
             float choices = plates * c.plateH + (heroes ? HeroesH : 0f) + (plates + (heroes ? 1 : 0) - 1) * PlateGap;
             float total = TitleH + storyH + ColAir + choices + ColAir + ruleH + (vocal ? 14f + VocalH : 0f) + (spoil ? 12f + SpoilH : 0f);
+            float air = ColAir - Mathf.Clamp((total - (ColBottom - ColTop)) * 0.5f, 0f, 16f); // une colonne très pleine se resserre au lieu de descendre
+            total -= (ColAir - air) * 2f;
             float y = ColTop + Mathf.Max(0f, (ColBottom - ColTop - total) * 0.5f);
             c.title = y; y += TitleH;
-            c.story = y; y += storyH + ColAir;
-            c.choices = y; y += choices + ColAir;
+            c.story = y; y += storyH + air;
+            c.choices = y; y += choices + air;
             c.rule = y; y += ruleH;
             if (vocal) { c.vocal = y + 14f; y += 14f + VocalH; }
             if (spoil) { c.spoil = y + 12f; y += 12f + SpoilH; }
@@ -267,7 +269,7 @@ namespace Deck.UI
 
             // le récit, glissé sous le ruban du titre
             if (story.Length > 0) Paper(papers, "scene_billet_recit_" + storyLines, "Récit", cx, at.story - 20f, ColW - 60f, storyH + 20f, plain);
-            Place(st.rectTransform, cx, at.story + storyH * 0.5f + 1f, ColW - 110f, storyH - 12f);
+            Place(st.rectTransform, cx, at.story + storyH * 0.5f - 6f, ColW - 110f, storyH - 12f); // l'écriture des cartes tombe 7 px sous son milieu : la 2e ligne touchait le cadre (24 décembre)
             st.transform.SetAsLastSibling();
             Image rib = Img(papers, "ruban_titre", "Ruban");
             rib.raycastTarget = false; rib.color = UiKit.Hex(0xe8573f);
@@ -338,11 +340,11 @@ namespace Deck.UI
             bool alone = effect.Length == 0 || label.ToLowerInvariant().Contains(effect.ToLowerInvariant());
             float tw = ColW - PlateBand - 12f - 34f, tx = PlateBand + (ColW - PlateBand - 12f) * 0.5f - ColW * 0.5f;
             TextMeshProUGUI tl = SceneText(holder, label, 36f, 20f, ink, true, false);
-            Local(tl.rectTransform, tx, alone ? 0f : (low ? 34f : 38f) - h * 0.5f, tw, 46f);
+            Local(tl.rectTransform, tx, alone ? 0f : (low ? 32f : 33f) - h * 0.5f, tw, 46f);
             if (!alone)
             {
                 TextMeshProUGUI te = SceneText(holder, KeepTogether(char.ToUpperInvariant(effect[0]) + effect.Substring(1)), 23f, 14f, soft, false, true);
-                Local(te.rectTransform, tx, (low ? 72f : 92f) - h * 0.5f, tw, low ? 40f : 70f);
+                Local(te.rectTransform, tx, (low ? 71f : 89f) - h * 0.5f, tw, low ? 38f : 66f); // un peu au-dessus du milieu : l'écriture des cartes tombe bas, la 2e ligne frôlait le cadre (24 décembre)
             }
             if (open && !c.extra) ChoiceVoices(f, e, idx, holder, ColW * 0.5f - 34f, -h * 0.5f + 2f, 44f, false);
             if (c.mine) ChoiceStamp(holder, ColW * 0.5f - 96f, h * 0.5f + 2f, 168f);

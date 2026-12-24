@@ -80,8 +80,8 @@ out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; g
       const age = +(opt.choc || 0);
       pass(finP, src, null, W, H, u => {
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, c); gl.uniform1i(u('halo'), 1);
-        gl.uniform4f(u('A'), m.halo, m.saturation, m.contraste, m.vignette); gl.uniform4f(u('B'), m.papier, m.grain, m.teinte, age > 0 ? 2 + 7 * (1 - age) : 0); gl.uniform4f(u('C'), +(opt.fusain || 0), m.aquarelle, 0, 0);
-        gl.uniform4f(u('shock'), +(opt.x || .7), +(opt.y || .55), 0.04 + age * .8, age > 0 ? .024 * (1 - age) : 0);
+        gl.uniform4f(u('A'), m.halo, m.saturation, m.contraste, m.vignette); gl.uniform4f(u('B'), m.papier, m.grain, m.teinte, age > 0 ? 1.5 + 5 * (1 - age) : 0); gl.uniform4f(u('C'), +(opt.fusain || 0), m.aquarelle, 0, 0);
+        gl.uniform4f(u('shock'), +(opt.x || .7), +(opt.y || .55), 0.04 + age * .8, age > 0 ? .017 * (1 - age) : 0);
         gl.uniform3f(u('shadowT'), ...m.ombres); gl.uniform3f(u('lightT'), ...m.lumieres); gl.uniform1f(u('force'), +(opt.force || 1)); gl.uniform1f(u('seed'), 3);
       });
       return cv.toDataURL('image/png');

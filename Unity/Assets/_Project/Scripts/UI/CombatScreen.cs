@@ -433,6 +433,7 @@ namespace Deck.UI
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             KeepFoeIntents(_v);
             _v = view;
+            PreloadStrikes();
             if (seatChanged) { _finaleUntil = -10f; _lastWasCombat = false; }
             // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
             int stampPhase = view != null && view.hasFlow && view.flow != null ? view.flow.phase : (int)Deck.Rules.Flow.FlowPhase.Combat;
@@ -1392,7 +1393,7 @@ namespace Deck.UI
             if (_cardTextFont != null) body.font = _cardTextFont;
             _faceBody = body;
             if (parent != _hand) TipOnCard(root, text, meta != null && meta.kind == "pouvoir"); // la main a son propre survol (TickTips)
-            Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
+            Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 560) * 0.5f - 300, 318, 184); // s'arrête à y 540 (cette écriture tombe 7 px plus bas) : le médaillon commence à y 557, la dernière ligne passait dessous (La Porte, Cierge Noir, Bulle : 24 décembre)
             body.textWrappingMode = TextWrappingModes.Normal;
             // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
             body.enableAutoSizing = true; body.fontSizeMin = _cardTextFont != null ? 19 : 17; body.fontSizeMax = _cardTextFont != null ? 33 : 30;
@@ -2851,7 +2852,8 @@ namespace Deck.UI
             uw.actOff = off; uw.actScale = s; uw.halo = halo;
             uw.shownCenter = uw.center + off;
             uw.shownScale = s;
-            Transform want = now < uw.liftUntil ? _focusLayer : _units;
+            // une carte de ma main que je lis ou que je tiens reste devant : l'ange qu'un allié frappe à ce moment-là cachait son nom (24 décembre)
+            Transform want = now < uw.liftUntil && _hover == null && _aimCard == null && _drag == null ? _focusLayer : _units;
             if (uw.root.parent != want) uw.root.SetParent(want, false);
             Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
             uw.root.localScale = Vector3.one;

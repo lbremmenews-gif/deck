@@ -362,6 +362,9 @@
 
   window.strikeNames = Object.keys(S);
   window.strikeInfo = INFO;
+  // Boîte à outils des coups, pour strikesanges.js (un coup propre à chaque ange) : il ajoute les siens dans la même table.
+  window.strikeKit = { at: at, fade: fade, key: key, star: star, dust: dust, cracks: cracks, splat: splat, streaks: streaks, feather: feather, CX: CX, CY: CY, CT: CT, CB: CB, ASH: ASH,
+    add: (name, info, fn) => { S[name] = fn; INFO[name] = info; window.strikeNames.push(name); } };
   window.strikeSize = [640, 800]; window.strikeFrames = 16; window.strikeImpact = 5;
   window.drawStrike = function (ctx, name, f, seed) { const fn = S[name]; if (!fn) return false; ctx.save(); fn(ctx, f, K.rnd((seed || 23) + (f % 3) * 17)); ctx.restore(); return true; };
 })();

@@ -1,7 +1,7 @@
 {
-  "livre":     { "halo": 0.80, "aquarelle": 0.90, "saturation": 1.12, "contraste": 0.12, "vignette": 0.12, "papier": 0.060, "grain": 0.020, "teinte": 0.10, "ombres": [0.53, 0.48, 0.47], "lumieres": [1.00, 0.985, 0.94] },
-  "combat":    { "halo": 0.80, "aquarelle": 0.70, "saturation": 1.10, "contraste": 0.14, "vignette": 0.04, "papier": 0.060, "grain": 0.020, "teinte": 0.10, "ombres": [0.52, 0.48, 0.50], "lumieres": [1.00, 0.985, 0.95] },
-  "lieu":      { "halo": 1.10, "aquarelle": 0.70, "saturation": 1.12, "contraste": 0.12, "vignette": 0.00, "papier": 0.045, "grain": 0.020, "teinte": 0.08, "ombres": [0.51, 0.48, 0.50], "lumieres": [1.00, 0.99, 0.96] },
+  "livre":     { "halo": 1.10, "aquarelle": 1.20, "saturation": 1.18, "contraste": 0.16, "vignette": 0.12, "papier": 0.070, "grain": 0.020, "teinte": 0.22, "ombres": [0.54, 0.47, 0.47], "lumieres": [1.00, 0.98, 0.92] },
+  "combat":    { "halo": 1.20, "aquarelle": 1.20, "saturation": 1.20, "contraste": 0.28, "vignette": 0.04, "papier": 0.070, "grain": 0.020, "teinte": 0.28, "ombres": [0.54, 0.47, 0.51], "lumieres": [1.00, 0.975, 0.91] },
+  "lieu":      { "halo": 1.30, "aquarelle": 1.00, "saturation": 1.18, "contraste": 0.20, "vignette": 0.00, "papier": 0.055, "grain": 0.020, "teinte": 0.18, "ombres": [0.53, 0.47, 0.50], "lumieres": [1.00, 0.985, 0.93] },
   "backrooms": { "halo": 1.10, "aquarelle": 0.70, "saturation": 1.06, "contraste": 0.10, "vignette": 0.06, "papier": 0.045, "grain": 0.045, "teinte": 0.45, "ombres": [0.52, 0.54, 0.40], "lumieres": [1.00, 0.985, 0.86] },
-  "paradis":   { "halo": 1.20, "aquarelle": 1.10, "saturation": 1.14, "contraste": 0.16, "vignette": 0.10, "papier": 0.060, "grain": 0.026, "teinte": 0.20, "ombres": [0.56, 0.46, 0.49], "lumieres": [1.00, 0.97, 0.90] }
+  "paradis":   { "halo": 1.30, "aquarelle": 1.30, "saturation": 1.20, "contraste": 0.28, "vignette": 0.10, "papier": 0.070, "grain": 0.026, "teinte": 0.32, "ombres": [0.56, 0.46, 0.49], "lumieres": [1.00, 0.97, 0.90] }
 }

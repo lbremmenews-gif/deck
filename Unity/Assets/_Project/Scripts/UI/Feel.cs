@@ -14,6 +14,9 @@ namespace Deck.UI
         /// <summary>Même forme que CombatScreen.TryUnitRect : centre et taille d'une unité, en coordonnées de scène.</summary>
         public delegate bool UnitRect(int id, out Vector2 center, out Vector2 size);
 
+        /// <summary>Le dernier « GROS COUP » ou « ÉNORME » écrit, en temps réel.</summary>
+        private static float _bigWordAt = -10f;
+
         /// <summary>Après un combat : qui a fait quoi (à montrer sur l'écran des souvenirs). Vidé au combat suivant.</summary>
         public static readonly List<string> Recap = new List<string>();
 
@@ -165,7 +168,9 @@ namespace Deck.UI
                         Vector2 at = hasTarget ? new Vector2(c.x, c.y - size.y * 0.5f - 40f) : new Vector2(960f, 300f);
                         Juice.After(delay, () =>
                         {
-                            Juice.Word(giant ? "ÉNORME" : "GROS COUP", at, UiKit.Ochre, giant ? 64f : 46f);
+                            // un coup sur tous les anges : un seul mot, les autres se posaient sur les nombres (24 décembre)
+                            bool again = Time.unscaledTime - _bigWordAt < 0.6f;
+                            if (!again) { _bigWordAt = Time.unscaledTime; Juice.Word(giant ? "ÉNORME" : "GROS COUP", at, UiKit.Ochre, giant ? 64f : 46f); }
                             Juice.HitStop(giant ? 0.14f : 0.09f);
                             Juice.Shake(giant ? 20f : 13f, giant ? 0.5f : 0.35f);
                             Juice.Flash(UiKit.Cream, giant ? 0.45f : 0.3f, 0.2f);

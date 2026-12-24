@@ -274,6 +274,9 @@ namespace Deck.UI
             if (!_fairChampSeen) { _fairChampSeen = true; Sfx.Play("foire_gros_lot", 0.9f); }
             FairBox(_phase, 0, 0, StageW, StageH, new Color(0.04f, 0.02f, 0.05f, 0.72f), "Ombre").raycastTarget = true;
             F.FairRowV row = a.rows.FirstOrDefault(r => r.player == a.champion);
+            // un panneau plein sous le titre : l'enseigne de la fête (x 805 à 1055, y 165 à 260) se lisait à travers (24 décembre)
+            FairBox(_phase, 500, 134, 920, 146, new Color(0.07f, 0.04f, 0.08f, 1f), "Panneau du Champion").raycastTarget = false;
+            FairBox(_phase, 500, 134, 920, 6, UiKit.Ochre, "Filet du Champion").raycastTarget = false;
             FairTxt(_phase, "CHAMPION DU FESTIVAL", 360, 150, 1200, 70, 54, UiKit.Ochre);
             FairTxt(_phase, SeatName(a.champion) + (row != null ? " · " + row.total + " points" : ""), 360, 226, 1200, 50, 34, cream, false);
             bool pact = Now - _fairPactAt < FairPactSecs + 1f;
@@ -289,9 +292,11 @@ namespace Deck.UI
                     // au repos : il se balance ; pacte signé : il grossit, tourne et descend vers le bas de l'écran (la patte du Champion)
                     if (u < 0f || u > FairPactSecs + 1f) { rrt.localEulerAngles = new Vector3(0, 0, 5f * Mathf.Sin(st * 1.7f)); rrt.localScale = Vector3.one; return; }
                     float k = Mathf.Clamp01(u / FairPactSecs), e = k * k * (3f - 2f * k);
-                    rrt.localScale = Vector3.one * (1f + 0.9f * Mathf.Sin(e * Mathf.PI));
+                    // il tourne autour de son milieu : autour du haut, il remontait sur le nom et les points du Champion (24 décembre)
+                    float size = 1f + 0.9f * Mathf.Sin(e * Mathf.PI), turn = 2f * Mathf.PI * e, arm = 125.5f * size;
+                    rrt.localScale = Vector3.one * size;
                     rrt.localEulerAngles = new Vector3(0, 0, 360f * e);
-                    rrt.anchoredPosition = new Vector2(960f, -(282f + 330f * e));
+                    rrt.anchoredPosition = new Vector2(960f - arm * Mathf.Sin(turn), -(407.5f + 330f * e + 30f * Mathf.Sin(e * Mathf.PI)) + arm * Mathf.Cos(turn));
                 });
             }
             if (!a.iChoose)
@@ -350,8 +355,8 @@ namespace Deck.UI
         {
             int m = Mathf.Clamp(a.lastMedal, 0, 3);
             RectTransform box = UiKit.Rect("Résultat du stand", _phase);
-            PlaceTL(box, 660, 96, 600, 150);
-            FairBox(box, 0, 0, 600, 150, new Color(0.07f, 0.04f, 0.08f, 0.95f));
+            PlaceTL(box, 660, 96, 600, 172); // plein et jusqu'à y 268 : l'enseigne de la fête finit à y 260 et se lisait à travers (24 décembre)
+            FairBox(box, 0, 0, 600, 172, new Color(0.07f, 0.04f, 0.08f, 1f));
             FairBox(box, 0, 0, 600, 6, m >= 1 ? UiKit.Ochre : UiKit.Red);
             ToyPiece(box, "foire_medaille_" + m, 24, 12, 104, 123);
             string name = a.lastStand < a.names.Length ? a.names[a.lastStand] : "";

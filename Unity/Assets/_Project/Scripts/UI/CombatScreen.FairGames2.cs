@@ -880,7 +880,7 @@ namespace Deck.UI
                         if (_ptGlasses <= 0) FairSend(0);
                     }
                     if (t > PlatTime) { Sfx.Play("foire_cloche", 0.8f); if (_ptGlasses == 5) FairJackpot(960f, 400f, "SERVI. SANS UNE GOUTTE."); FairSend(_ptGlasses * 20); }
-                    if (tt >= _ptGustAt && tt - dt < _ptGustAt) { FairPop(960f - _ptGustDir * 420f, 300f, "pousse !", UiKit.Red); Sfx.Play("foire_vent", 0.5f); }
+                    if (tt >= _ptGustAt && tt - dt < _ptGustAt) { FairPop(960f - _ptGustDir * 420f, 470f, "pousse !", UiKit.Red); Sfx.Play("foire_vent", 0.5f); }
                 }
                 // on avance dans le couloir : le décor grandit doucement, la tête balance au pas
                 float walk = Mathf.Min(1f, tt / PlatTime), bob = t >= 0f ? Mathf.Abs(Mathf.Sin(tt * 4.2f)) * 10f : 0f;

@@ -244,6 +244,7 @@ namespace Deck.UI
             Place(t.rectTransform, 1310, 192, 860, 70);
             t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
             Gothic(t, title);
+            // un compte rendu court : tout descend un peu, le titre frôlait le filet du haut de la feuille (24 décembre)
             float y = 254f;
             if (!string.IsNullOrEmpty(text))
             {
@@ -255,6 +256,7 @@ namespace Deck.UI
                 if (airy > 0f) b.paragraphSpacing = 60f;
                 else if (b.Measure(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
                 float th = Mathf.Min(b.Measure(text, 780f, 0f).y, room);
+                if (airy >= 400f && th < room - 130f) { Place(t.rectTransform, 1310, 218, 860, 70); y += 26f; }
                 PlaceTL(b.rectTransform, 920, y, 780, th + 6f);
                 if (th >= room) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
                 y += th;
