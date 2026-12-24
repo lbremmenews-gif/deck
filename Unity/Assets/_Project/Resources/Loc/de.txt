@@ -7105,6 +7105,49 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Die 
 Les seaux	Die Eimer
 Des plumes partout. De loin, on dirait des anges.	Überall Federn. Von Weitem seht ihr aus wie Engel.
 La colle s'arrache d'un coup.	Der Kleister geht nur mit einem Ruck ab.
+Le Passager en Trop	Ein Passagier zu viel
+De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Aus dem Frühstücksei ist ein Ding geschlüpft, das ins Gesicht springt. Am grünen Bildschirm sieht es ein Spieler und warnt die anderen. Treibt den Kater Salem in die Enge, dann alle mit ihm zurück zum Shuttle.
+Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Klicke eine Stelle im Schiff an, und du gehst hin. Lauf über Salem, um ihn zu nehmen, und über einen Freund, um ihn vom Ding zu befreien. Rechtsklick: Du zeigst allen am Tisch eine Stelle.
+Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Du siehst das Ding immer. Es rührt dich nie an, und es läuft dorthin, wo du rufst.
+Une carte de chacun ne quitte plus sa main.	Je eine Karte bleibt für immer auf der Hand.
+Aucun câlin	Keine Umarmung
+{0} câlins	{0} Umarmungen
+{0} câlin	{0} Umarmung
+Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Salem ist gerettet. Er schläft auf je einer Karte von euch ein, und die rührt sich nicht mehr.
+À bord	An Bord
+Il ne dit pas merci. Il ronronne.	Er bedankt sich nicht. Er schnurrt.
+{0} : « {1} » restera en main d'un tour à l'autre.	{0}: „{1}“ bleibt von Zug zu Zug auf der Hand.
+Veilleuse : reste en main d'un tour à l'autre.	Nachtlicht: Bleibt von Zug zu Zug auf der Hand.
+{0} rentre à pied. Dans l'espace, c'est long.	{0} geht zu Fuß nach Hause. Im Weltraum dauert das.
+Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem ist gerettet, aber es sind nicht alle an Bord. Er zahlt das Taxi nach Hause: {0} Münzen für jeden.
+La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	Das Shuttle fliegt ohne Salem ab. An Bord war eine Kasse: {0} Münzen für jeden.
+Resté là-haut	Noch da oben
+Il vous regarde partir. Il s'en souviendra.	Er sieht euch wegfliegen. Das merkt er sich.
+La chose	Das Ding
+Au visage, et sans demander.	Mitten ins Gesicht, ohne zu fragen.
+C'est pour le taxi.	Das ist fürs Taxi.
+La caisse de bord.	Die Bordkasse.
+La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	Das Shuttle fliegt ohne euch ab. Das Ding ist sehr anhänglich: Jeder verliert {0} LP.
+Demain, pas d'œuf au petit déjeuner.	Morgen gibt es keine Eier zum Frühstück.
+BLOQUE ICI !	HIER ZUMACHEN!
+SALEM EST LÀ !	SALEM IST HIER!
+DÉCOLLAGE	WIR HEBEN AB
+PRESQUE TOUS À BORD	FAST ALLE AN BORD
+LA NAVETTE EST PARTIE	DAS SHUTTLE IST WEG
+Salem est à bord. Il a déjà pris votre place.	Salem ist an Bord. Er sitzt schon auf eurem Platz.
+Il en manque toujours un. C'est souvent Salem.	Einer fehlt immer. Meistens ist es Salem.
+Dans l'espace, personne ne vous entend miauler.	Im Weltraum hört euch niemand miauen.
+CÂLIN !	UMARMUNG!
+IL A FILÉ !	ER IST WEG!
+ATTRAPÉ !	ERWISCHT!
+SALEM EST À BORD !	SALEM IST AN BORD!
+Tu ne vois plus rien. Un ami doit te toucher.	Du siehst nichts mehr. Ein Freund muss dich berühren.
+Tu es à bord. On attend les autres.	Du bist an Bord. Wir warten auf die anderen.
+Salem est à bord : rentre à la navette !	Salem ist an Bord: Zurück zum Shuttle!
+Tu tiens Salem : à la navette, vite !	Du hast Salem: Schnell zum Shuttle!
+Reste là : sans toi, personne ne voit la chose.	Bleib hier: Ohne dich sieht niemand das Ding.
+Salem fuit : il faut boucher toutes ses issues.	Salem haut ab: Versperrt ihm alle Auswege.
+DÉPART : {0}	ABFLUG: {0}
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

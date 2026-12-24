@@ -92,7 +92,7 @@ namespace Deck.UI
 
         private PaMark PaArrow(Transform world, string hero)
         {
-            var m = new PaMark { wave = ToyPiece(world, "mini_passager_onde", 0, 0, 160, 160), root = UiKit.Rect("Endroit montré", world) }; PlaceTL(m.root, 0, 0, 78, 128); m.root.pivot = new Vector2(0.5f, 0f); m.veil = m.root.gameObject.AddComponent<CanvasGroup>(); m.veil.blocksRaycasts = false; m.veil.interactable = false;
+            var m = new PaMark { wave = ToyPiece(world, "mini_passager_onde", 0, 0, 160, 160), root = UiKit.Rect("Fleche", world) }; PlaceTL(m.root, 0, 0, 78, 128); m.root.pivot = new Vector2(0.5f, 0f); m.veil = m.root.gameObject.AddComponent<CanvasGroup>(); m.veil.blocksRaycasts = false; m.veil.interactable = false;
             m.arrow = ToyPiece(m.root, "mini_passager_fleche", 0, 44, 78, 84); ToyPiece(m.root, "lien_rond_" + hero, 12, 0, 54, 54); m.root.gameObject.SetActive(false); LiveShow(m.wave, 0f); return m;
         }
 
@@ -184,7 +184,8 @@ namespace Deck.UI
                 {
                     PaPawn p = pawn[s]; int k = seats[s].player, state = m.state[k]; Vector2 to = state == 2 ? PaSeats[s % 4] : new Vector2(Mathf.Lerp(o.xs[k], m.xs[k], _lvK), Mathf.Lerp(o.ys[k], m.ys[k], _lvK)) + PaAside[s % 4];
                     if (!p.set) { p.set = true; p.x = to.x; p.y = to.y; } float dx = (to.x - p.x) * slide, dy = (to.y - p.y) * slide, gap = Mathf.Sqrt(dx * dx + dy * dy); p.x += dx; p.y += dy; p.walks = gap > 36f * Time.unscaledDeltaTime;
-                    if (p.state == 1 && state != 1 && !over) Sfx.Play("mini_passager_decolle", 0.8f); if (p.state >= 0 && p.state != 2 && state == 2) Sfx.Play("mini_passager_sas", 0.55f); p.state = state;
+                    if (p.state == 1 && state != 1 && !over) { Sfx.Play("mini_passager_decolle", 0.8f); Sfx.Play("mini_passager_conduit", 0.5f, 1f, 0.35f); }   // et elle repart dans les murs
+                    if (p.state >= 0 && p.state != 2 && state == 2) Sfx.Play("mini_passager_sas", 0.55f); p.state = state;
                     if (s == me && p.walks && play && (walked += gap) > 74f) { walked = 0f; Sfx.Play("mini_passager_pas", 0.16f, 0.9f + 0.2f * Mathf.Repeat(now * 7f, 1f)); }
                     PaPose(p, now, p.x + (state == 2 ? away : 0f), p.y, state == 2 ? 0.8f : 1f, p.walks && state != 2, state == 2, m.hug[k], now - p.hugAt);
                 }
@@ -208,7 +209,7 @@ namespace Deck.UI
                 if (play)
                 {
                     int tip = mode == 1 ? 0 : m.cat == 4 ? mode == 2 ? 1 : 2 : m.carrier == mine ? 3 : post ? 4 : 5; hint.color = tip == 0 ? UiKit.Hex(0xf2b8a6) : tip == 2 || tip == 3 ? UiKit.Hex(0xf6d98b) : tip == 4 ? UiKit.Hex(0xbfe8c6) : UiKit.Cream;
-                    LiveText(said, tip == 0 ? "Tu ne vois plus rien. Un ami doit te toucher." : tip == 1 ? "Tu es à bord. On attend les autres." : tip == 2 ? "Salem est à bord : rentre à la navette !" : tip == 3 ? "Tu tiens Salem : à la navette, vite !" : tip == 4 ? "Reste là : devant l'écran, toi seul vois la chose." : "Salem fuit : il faut boucher toutes ses issues.");
+                    LiveText(said, tip == 0 ? "Tu ne vois plus rien. Un ami doit te toucher." : tip == 1 ? "Tu es à bord. On attend les autres." : tip == 2 ? "Salem est à bord : rentre à la navette !" : tip == 3 ? "Tu tiens Salem : à la navette, vite !" : tip == 4 ? "Reste là : sans toi, personne ne voit la chose." : "Salem fuit : il faut boucher toutes ses issues.");
                 }
                 bool soon = play && m.leave > 0f; if (leave.gameObject.activeSelf != soon) leave.gameObject.SetActive(soon); if (!soon) return;
                 int n = Mathf.CeilToInt(m.leave); if (n != sec) { sec = n; count.text = "DÉPART : " + n; } leave.transform.localScale = Vector3.one * (1f + 0.08f * Mathf.Clamp01(1f - (n - m.leave) / 0.3f));

@@ -1742,12 +1742,13 @@ namespace Deck.UI
             "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange",
             "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong",
             "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the",
-            "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_rate", "mini_seau_colle", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude" };
+            "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_rate", "mini_seau_colle", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude",
+            "mini_passager_oeuf", "mini_passager_bip", "mini_passager_ecran", "mini_passager_pas", "mini_passager_miaou", "mini_passager_crache", "mini_passager_attrape", "mini_passager_glisse", "mini_passager_ronron", "mini_passager_colle", "mini_passager_decolle", "mini_passager_conduit", "mini_passager_sas", "mini_passager_alarme", "mini_passager_depart" };
         private static readonly string[] MiniLangues = { "", "_en", "_es", "_it", "_de", "_ru", "_zh" };
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée), la fin et son compte rendu.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée), la fin et son compte rendu.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1775,12 +1776,13 @@ namespace Deck.UI
             art.AddRange(new[] { "anse", "bord", "cadenas_0", "cadenas_1", "chaine", "coulee", "noeud", "petit_0", "petit_1", "plume_0", "plume_1", "plume_2", "porte_0", "porte_1", "robinet", "seau_0", "seau_1", "serrure", "verrou", "marionnette_0", "marionnette_1", "marionnette_2", "marionnette_3" }.Select(n => "mini_seau_" + n));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_seau_heros_" + h); art.Add("mini_seau_plumes_" + h); }
             art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Junk).Select(i => "mini_seau_objet_" + i)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Shapes.Length).SelectMany(i => new[] { "mini_seau_forme_" + i, "mini_seau_cle_" + i }));
+            art.AddRange(new[] { "salem_0", "salem_1", "salem_2", "salem_3", "salem_4", "panier_0", "panier_1", "chose_0", "chose_1", "chose_2", "chose_3", "oeuf", "navette", "flamme_0", "flamme_1", "bocal", "tache", "balai", "fleche", "anneau", "onde", "ombre", "yeux" }.Select(n => "mini_passager_" + n));
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager" }.Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
             // la voix d'enfant dit les neuf chiffres dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
             missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
-            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
+            missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -2098,6 +2100,33 @@ namespace Deck.UI
                     }
                     SendMouse(new Vector2(1740f, 780f), false, false);
                     Check(cried && opened, "j'ai crié, puis ouvert un cadenas : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.opened : 0) + " cadenas ouverts, " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.freed : 0) + " joueurs libres (mauvaise clé vue : " + wrong + ")");
+                }
+                else if (id == "passager")
+                {
+                    // un clic : mon bocal va jusqu'à l'écran de la salle verte, et là je vois la chose ; clic droit : je la montre à tous ; clic tenu sur la navette : je rentre
+                    var post = new Vector2(Deck.Rules.Flow.Vaisseau.X[Deck.Rules.Flow.Vaisseau.Ecran], Deck.Rules.Flow.Vaisseau.Y[Deck.Rules.Flow.Vaisseau.Ecran]); var ship = new Vector2(150f, 540f);
+                    bool watched = false, cried = false, hugged = false, blind = false, caught = false, aboard = false, home = false, inside = false; float again = 0f;
+                    yield return Shot("../mini-jeux/unity_passager_jeu.png", false);
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 62f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && game.LiveNow is Deck.Rules.Flow.LivePassager deck;)
+                    {
+                        var p = Screen.DebugLiveView.passager; float now = Time.realtimeSinceStartup; if (me >= p.state.Count) { yield return null; continue; }
+                        if (!blind && p.state[me] == 1) { blind = true; yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_passager_moi.png", false); continue; }
+                        if (!hugged && p.state[me] != 1 && p.state.Contains(1)) { hugged = true; yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_passager_calin.png", false); continue; }
+                        if (!caught && p.cat == 3) { caught = true; yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_passager_attrape.png", false); continue; }
+                        if (!aboard && p.cat == 4) { aboard = true; yield return new WaitForSecondsRealtime(0.6f); yield return Shot("../mini-jeux/unity_passager_a_bord.png", false); continue; }
+                        if (!home && (aboard || Screen.DebugLiveView.left < 8f)) { home = true; SendMouse(ship, true, false); yield return null; continue; }   // le bouton reste enfoncé : mon bocal suit
+                        if (home) { SendMouse(ship, true, false); inside |= p.state[me] == 2; yield return null; continue; }
+                        if (!watched && !deck.AtScreen(me) && p.state[me] == 0 && now > again) { again = now + 4f; yield return Click(post); continue; }
+                        if (!watched && deck.AtScreen(me) && p.blipX > 0f) { watched = true; Check(p.screen, "un clic sur la salle verte : mon bocal y va, et la tache de la chose est à l'écran"); yield return Shot("../mini-jeux/unity_passager_ecran.png", false); continue; }
+                        if (watched && !cried && deck.AtScreen(me) && p.blipX > 0f)
+                        {
+                            yield return Click(new Vector2(p.blipX, p.blipY), true); yield return new WaitForSecondsRealtime(0.3f); if (Screen.DebugLiveView == null) break; cried = true;
+                            Check(Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LivePassager.Cries[1]) && Screen.DebugLiveView.passager.marks.Any(m => m.seat == me), "un clic droit : je crie « ELLE EST LÀ ! », et la flèche se pose pour toute la table"); yield return Shot("../mini-jeux/unity_passager_crie.png", false); continue;
+                        }
+                        yield return null;
+                    }
+                    SendMouse(ship, false, false);
+                    Check(watched && cried && (inside || blind), "j'ai vu la chose, je l'ai montrée, puis je suis rentré (câlin vu : " + hugged + ", j'en ai eu un : " + blind + ", Salem attrapé : " + caught + ", à bord : " + aboard + ", moi à bord : " + inside + ")");
                 }
                 else
                 {

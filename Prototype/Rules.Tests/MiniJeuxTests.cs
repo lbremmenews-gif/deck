@@ -99,6 +99,11 @@ namespace Deck.Rules.Tests
                     Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player));
                     Assert.All(g.Run.Party, l => Assert.Equal("marquee", l.Deck.Single(c => c.Mention != null).Mention.Id));
                 }
+                if (level == 2 && id == "passager")   // « Veilleuse » sur la meilleure carte de chacun ; Count dit qui est rentré : tout le monde
+                {
+                    Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player));
+                    Assert.All(g.Run.Party, l => Assert.Equal("veilleuse", l.Deck.Single(c => c.Mention != null).Mention.Id));
+                }
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
@@ -874,7 +879,96 @@ namespace Deck.Rules.Tests
             Run(g, 9f); Assert.True(g.Over); Assert.Equal((2, 9, 8), (g.Result.Level, g.Result.N, g.Result.M));   // 8 : le quatrième siège est resté sous son seau
         }
 
+        // ------------------------------------------------------------------ Le Passager en Trop
+
+        private static LivePassager Ship(int seats, int possessed, ulong seed) { var g = (LivePassager)LiveGame.Make("passager", seats, possessed, seed); while (g.T < 0f) g.Step(1f / 30f); return g; }
+        private static LiveInput To(int node, int act = -1) => new LiveInput(Vaisseau.X[node], Vaisseau.Y[node], true, act);
+        private static int Hugged(LivePassager g) => g.ViewFor(0).passager.state.IndexOf(1);
+        private static int WaitHug(LivePassager g, float seconds = 40f) { for (float t = 0f; t < seconds && !g.Over && Hugged(g) < 0; t += 1f / 30f) g.Step(1f / 30f); return Hugged(g); }
+
+        [Fact]
+        public void Passager_tout_le_vaisseau_se_visite_et_la_chose_n_entre_pas_dans_la_navette()
+        {
+            for (int a = 0; a < Vaisseau.Count; a++) for (int b = 0; b < Vaisseau.Count; b++) Assert.True(Vaisseau.Far(a, b) < 3000f, a + " vers " + b);
+            Assert.True(Vaisseau.Far(6, Vaisseau.Navette, true) > 1e5f);
+            foreach (int to in new[] { Vaisseau.Navette, Vaisseau.Machines, Vaisseau.Rouge, 4, 8 })
+            {
+                LivePassager g = Ship(4, -1, 2); for (float t = 0f; t < 9f && g.PlaceOf(1).To(to) > 1f; t += 1f / 30f) { g.Input(1, To(to)); g.Step(1f / 30f); }
+                Assert.True(g.PlaceOf(1).To(to) < 1f || g.Hugs > 0, "le carrefour " + to);
+            }
+        }
+
+        [Fact]
+        public void Passager_la_chose_ne_se_voit_que_devant_l_ecran_et_son_bip_s_entend_partout()
+        {
+            LivePassager g = Ship(4, 2, 5); PassagerV v = g.ViewFor(0).passager; Assert.False(v.screen); Assert.True(g.ViewFor(2).passager.screen);   // le possédé la voit d'où il est
+            g.Input(0, To(Vaisseau.Ecran, LivePassager.Go)); Run(g, 2.6f); v = g.ViewFor(0).passager; PassagerV other = g.ViewFor(1).passager;
+            Assert.True(g.AtScreen(0)); Assert.True(v.screen && !other.screen); Assert.True(v.blip > 0 && v.blip == other.blip); Assert.Equal(v.near, other.near);
+            Assert.True(v.blipX > 0f); Assert.Equal((0f, 0f), (other.blipX, other.blipY)); Assert.False(other.foe);
+        }
+
+        [Fact]
+        public void Passager_elle_serre_sept_secondes_et_un_ami_la_decolle()
+        {
+            int helped = 0;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                LivePassager g = Ship(4, -1, seed); int who = WaitHug(g); Assert.True(who >= 0); PassagerV v = g.ViewFor((who + 1) % 4).passager;
+                Assert.Equal(1, v.hugs); Assert.True(v.foe); Assert.Equal(v.xs[who], v.foeX, 1); Assert.InRange(v.hug[who], LivePassager.HugTime - 0.1f, LivePassager.HugTime);   // sur un visage, tout le monde la voit
+                float x = v.xs[who]; g.Input(who, To(Vaisseau.Navette, LivePassager.Go)); Run(g, 0.5f); if (Hugged(g) == who) Assert.Equal(x, g.ViewFor(0).passager.xs[who], 1);   // on ne marche plus
+                g = Ship(4, -1, seed); who = WaitHug(g); int near = Enumerable.Range(0, 4).Where(s => s != who).OrderBy(s => g.PlaceOf(s).To(g.PlaceOf(who))).First(); float at = g.T;
+                while (Hugged(g) == who) { g.Input(near, new LiveInput(g.PlaceOf(who).Px, g.PlaceOf(who).Py, true)); g.Step(1f / 30f); } if (g.T - at < 3f) helped++;
+            }
+            Assert.Equal(6, helped);
+        }
+
+        [Fact]
+        public void Passager_elle_ne_touche_jamais_le_possede_et_elle_va_ou_il_crie()
+        {
+            // un joueur en haut, un autre en bas, le dernier à l'abri : sans rien dire, elle prend celui qui est de son côté ; si le possédé crie, l'autre
+            int called = 0, alone = 0;
+            for (ulong seed = 1; seed <= 12; seed++) foreach (bool shout in new[] { true, false })
+            {
+                LivePassager g = Ship(4, 1, seed); bool up = g.FoeY < 540f; int near = up ? 3 : 2, far = up ? 2 : 3, first = -1; int Post(int seat) => seat == 0 ? Vaisseau.Navette : seat == 3 ? 3 : 9; float next = 3.4f;
+                while (!g.Over && g.T < 30f)
+                {
+                    foreach (int s in new[] { 0, 2, 3 }) g.Input(s, To(Post(s)));
+                    if (shout && g.T >= next) { next += 2f; g.Input(1, To(Post(far), LivePassager.Mark)); } g.Step(1f / 30f);
+                    PassagerV v = g.ViewFor(0).passager; Assert.NotEqual(1, v.state[1]); if (first < 0) first = v.state.IndexOf(1);
+                }
+                if (first == far && shout) called++; if (first == near && !shout) alone++;
+            }
+            Assert.True(called >= 11, "elle va où il crie : " + called + " sur 12"); Assert.True(alone >= 11, "sans rien dire, au plus près : " + alone + " sur 12");
+        }
+
+        [Fact]
+        public void Passager_salem_file_devant_un_joueur_seul_et_se_prend_a_plusieurs()
+        {
+            int alone = 0, together = 0;
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                LivePassager g = Ship(4, 0, seed); for (float t = 0f; t < 20f && g.Caught == 0; t += 1f / 30f) { g.Input(0, new LiveInput(g.CatX, g.CatY, true)); g.Step(1f / 30f); }   // un possédé, pour que la chose ne le gêne pas
+                if (g.Caught > 0) alone++; g = Ship(4, -1, seed); g.PlayOut(); if (g.Caught > 0) together++;
+            }
+            Assert.True(alone <= 5, "seul, en vingt secondes : " + alone + " sur 20"); Assert.True(together >= 18, "ensemble : " + together + " sur 20");
+        }
+
+        [Fact]
+        public void Passager_salem_a_bord_il_reste_dix_secondes_et_le_resultat_dit_qui_est_reste()
+        {
+            int seen = 0; int[] bots = { 0, 1, 2, 3 };
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LivePassager g = Ship(4, -1, seed); while (!g.Over && !g.CatAboard) g.Step(1f / 30f, bots); if (g.Over) continue; seen++;
+                PassagerV v = g.ViewFor(0).passager; Assert.Equal(4, v.cat); Assert.InRange(v.leave, 0f, LivePassager.Leave); float end = g.Length; Assert.True(end - g.T <= LivePassager.Leave + 0.05f);
+                for (int s = 0; s < 4; s++) if (!g.Aboard(s)) g.Input(s, To(Vaisseau.Machines, LivePassager.Go)); while (!g.Over) g.Step(1f / 30f);   // les autres repartent au fond
+                int left = Enumerable.Range(0, 4).Count(s => !g.Aboard(s)); Assert.Equal(0, g.Result.M & 256); Assert.Equal(left, Enumerable.Range(0, 4).Count(s => (g.Result.M >> s & 1) == 1)); Assert.Equal(left <= 1 ? 2 : 1, g.Result.Level);
+            }
+            Assert.True(seen >= 9, "Salem à bord : " + seen + " sur 12");
+        }
+
         [Theory]
+        [InlineData("passager")]
         [InlineData("seau")]
         [InlineData("machin")]
         [InlineData("etables")]

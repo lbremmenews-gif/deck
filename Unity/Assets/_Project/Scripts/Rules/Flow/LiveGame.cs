@@ -82,7 +82,7 @@ namespace Deck.Rules.Flow
         public const float Countdown = 3f, StepMax = 1f / 30f, BarkSeconds = 3f;
         public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin", "seau", "passager" };
         /// Pas encore d'écran dans Unity : jamais tirés au sort en partie, mais les robots y jouent.
-        public static readonly string[] Drafts = { "passager" };
+        public static readonly string[] Drafts = { };
 
         public string Id = "";
         public int Serial, N, Possessed = -1;

@@ -75,7 +75,7 @@ window.ecrans9 = k => {
     });
     if (!over && v.t >= 0) {
       if (m.state[seat] === 1) conseil('Tu ne vois plus rien. Un ami doit te toucher.', '#f2b8a6'); else if (m.cat === 4) conseil(m.state[seat] === 2 ? 'Tu es à bord. On attend les autres.' : 'Salem est à bord : rentre à la navette !', m.state[seat] === 2 ? CREAM : '#f6d98b'); else if (m.carrier === seat) conseil('Tu tiens Salem : à la navette, vite !', '#f6d98b');
-      else if (poste) conseil("Reste là : devant l'écran, toi seul vois la chose.", '#bfe8c6'); else conseil('Salem fuit : il faut boucher toutes ses issues.');
+      else if (poste) conseil("Reste là : sans toi, personne ne voit la chose.", '#bfe8c6'); else conseil('Salem fuit : il faut boucher toutes ses issues.');
       if (m.leave > 0) { const n = Math.ceil(m.leave), bat = 1 + 0.08 * cl(1 - (n - m.leave) / 0.3, 0, 1); c.save(); c.translate(150, 348); c.scale(bat, bat); obox(-118, -34, 236, 68, RED, 6); txt('DÉPART : ' + n, -114, -33, 228, 68, 38, CREAM, { one: 1 }); c.restore(); }
     }
     pop(now); if (v.t >= 0 || over) timer(150, 150, v, now);

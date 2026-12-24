@@ -7061,6 +7061,49 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	I se
 Les seaux	I secchi
 Des plumes partout. De loin, on dirait des anges.	Piume dappertutto. Da lontano sembrate angeli.
 La colle s'arrache d'un coup.	La colla si strappa in un colpo.
+Le Passager en Trop	Un Passeggero di Troppo
+De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Dall'uovo della colazione è uscita una cosa che salta in faccia. Davanti allo schermo verde, un giocatore la vede e avvisa gli altri. Mettete all'angolo il gatto Salem, poi tornate tutti alla navetta con lui.
+Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Clicca un punto della nave e ci vai. Passa su Salem per prenderlo, e su un amico per staccargli la cosa. Clic destro: mostri un punto a tutto il tavolo.
+Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Tu vedi sempre la cosa. Non ti tocca mai, e va dove gridi tu.
+Une carte de chacun ne quitte plus sa main.	Una carta di ognuno non lascia più la mano.
+Aucun câlin	Nessun abbraccio
+{0} câlins	{0} abbracci
+{0} câlin	{0} abbraccio
+Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Salem è salvo. Si addormenta su una carta di ognuno, e quella non si muove più.
+À bord	A bordo
+Il ne dit pas merci. Il ronronne.	Non dice grazie. Fa le fusa.
+{0} : « {1} » restera en main d'un tour à l'autre.	{0}: «{1}» resterà in mano da un turno all'altro.
+Veilleuse : reste en main d'un tour à l'autre.	Nottambula: resta in mano da un turno all'altro.
+{0} rentre à pied. Dans l'espace, c'est long.	{0} torna a piedi. Nello spazio, ci vuole un bel po'.
+Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem è salvo, ma non siete tutti a bordo. Paga il taxi del ritorno: {0} monete a testa.
+La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	La navetta parte senza Salem. C'era una cassa a bordo: {0} monete a testa.
+Resté là-haut	Rimasto lassù
+Il vous regarde partir. Il s'en souviendra.	Vi guarda partire. Se ne ricorderà.
+La chose	La cosa
+Au visage, et sans demander.	Dritto in faccia, e senza chiedere.
+C'est pour le taxi.	È per il taxi.
+La caisse de bord.	La cassa di bordo.
+La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	La navetta parte senza di voi. La cosa è molto affettuosa: ognuno perde {0} PV.
+Demain, pas d'œuf au petit déjeuner.	Domani, niente uova a colazione.
+BLOQUE ICI !	BLOCCA QUI!
+SALEM EST LÀ !	SALEM È QUI!
+DÉCOLLAGE	DECOLLO
+PRESQUE TOUS À BORD	QUASI TUTTI A BORDO
+LA NAVETTE EST PARTIE	LA NAVETTA È PARTITA
+Salem est à bord. Il a déjà pris votre place.	Salem è a bordo. Ha già preso il vostro posto.
+Il en manque toujours un. C'est souvent Salem.	Ne manca sempre uno. Di solito è Salem.
+Dans l'espace, personne ne vous entend miauler.	Nello spazio, nessuno vi sente miagolare.
+CÂLIN !	ABBRACCIO!
+IL A FILÉ !	È SCAPPATO!
+ATTRAPÉ !	PRESO!
+SALEM EST À BORD !	SALEM È A BORDO!
+Tu ne vois plus rien. Un ami doit te toucher.	Non vedi più niente. Un amico deve toccarti.
+Tu es à bord. On attend les autres.	Sei a bordo. Aspettiamo gli altri.
+Salem est à bord : rentre à la navette !	Salem è a bordo: torna alla navetta!
+Tu tiens Salem : à la navette, vite !	Hai Salem: alla navetta, presto!
+Reste là : sans toi, personne ne voit la chose.	Resta qui: senza di te, nessuno vede la cosa.
+Salem fuit : il faut boucher toutes ses issues.	Salem scappa: bisogna chiudergli tutte le uscite.
+DÉPART : {0}	PARTENZA: {0}
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

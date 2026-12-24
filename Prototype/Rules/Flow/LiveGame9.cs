@@ -314,7 +314,7 @@ namespace Deck.Rules.Flow
                 if (!AtScreen(seat)) return To(h, Vaisseau.Place.At(Vaisseau.Ecran), me, Fear(seat), false);
                 h.cry -= 0.3f; if (_near > 0.55f && h.cry <= 0f && _blip > 0)
                 {
-                    h.cry = F(1f, 1.5f); bool lie = bad && R.Next(100) < 60; hand.act = Mark; hand.held = false; hand.x = lie ? 1920f - _blipX : _blipX; hand.y = lie ? 1080f - _blipY : _blipY; return hand;
+                    h.cry = F(1f, 1.5f); bool lie = bad && R.Next(100) < 80; hand.act = Mark; hand.held = false; hand.x = lie ? 1920f - _blipX : _blipX; hand.y = lie ? 1080f - _blipY : _blipY; return hand;
                 }
                 return To(h, Vaisseau.Place.At(Vaisseau.Ecran), me, null, false);
             }
@@ -322,7 +322,7 @@ namespace Deck.Rules.Flow
             if (bad && (h.cry -= 0.6f * BotLag) <= 0f && _hugger < 0)
             {
                 int goat = _carrier >= 0 ? _carrier : Enumerable.Range(0, N).Where(s => s != seat && s != _watch && !Aboard(s)).OrderBy(s => _pawn[s].at.To(CatPlace)).DefaultIfEmpty(-1).First();
-                if (goat >= 0) { h.cry = F(2.6f, 4.6f); hand.act = Mark; hand.held = false; hand.x = _pawn[goat].at.Px + F(-40f, 40f); hand.y = _pawn[goat].at.Py + F(-40f, 40f); return hand; }
+                if (goat >= 0) { h.cry = F(2f, 3.4f); hand.act = Mark; hand.held = false; hand.x = _pawn[goat].at.Px + F(-40f, 40f); hand.y = _pawn[goat].at.Py + F(-40f, 40f); return hand; }
             }
             // un ami est serré : le plus proche des coureurs libres le décolle
             if (_hugger >= 0 && !bad)
@@ -331,7 +331,7 @@ namespace Deck.Rules.Flow
                 if (save == seat && me.at.To(_pawn[_hugger].at) < 520f) return To(h, _pawn[_hugger].at, me, null, false);
             }
             if (_carrier >= 0) return To(h, Vaisseau.Place.At(0), me, Fear(seat), bad);   // Salem est dans les bras de quelqu'un : on rentre avec lui
-            if (bad && T % 14f < 7f) return To(h, Vaisseau.Place.At(T % 28f < 14f ? Vaisseau.Rouge : Vaisseau.Jaune), me, null, false);   // il « cherche » dans une chambre vide
+            if (bad && T % 14f < 9f) return To(h, Vaisseau.Place.At(T % 28f < 14f ? Vaisseau.Rouge : Vaisseau.Jaune), me, null, false);   // il « cherche » dans une chambre vide
             Vaisseau.Place cat = CatPlace; var toll = Fear(seat) ?? new float[Vaisseau.Count];
             if (_cat == 0 && !bad)
             {
