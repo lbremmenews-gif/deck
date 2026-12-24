@@ -135,7 +135,11 @@
   // l'ombre, le dégradé du papier et le ruban restent calés dessus, pour qu'un nouvel export ressemble aux 37 décors
   // du jeu, qui ont été retouchés à la main le 12 décembre (voir le README).
   const FICHE = { x0: -16, vu: 12, y0: 58, x1: 494, y1: 280 };
+  // 24 décembre : les autres joueurs ont chacun leur étiquette de papier (CombatScreen.Others.cs), plus étroite que cette feuille : elle dépassait,
+  // vide, entre les étiquettes et l'enseigne (revue 46). Elle ne se peint plus ; AVEC_FICHE la remet.
+  const AVEC_FICHE = false;
   function fiche(x, r) {
+    if (!AVEC_FICHE) return;
     const { x0, vu, y0, x1, y1 } = FICHE;
     drop(x, vu, y0, x1, y1, 0.5, 12);
     K.shape(x, r, [[x0, y0 + 2], [x1, y0], [x1 - 2, y1], [x0 + 2, y1 - 2]], paperFill(x, vu, y0, x1, y1, '#f1e8d2'), 5);

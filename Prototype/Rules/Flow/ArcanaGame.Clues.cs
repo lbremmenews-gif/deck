@@ -63,6 +63,8 @@ namespace Deck.Rules.Flow
         /// Pour les tests : les miettes d'un siège (jamais envoyées à un joueur).
         public int CrumbsOf(int seat) => seat >= 0 && seat < _led.Length ? _led[seat].Crumbs : 0;
         private string NameOf(int seat) => seat >= 0 && seat < N ? Run.Party[seat].Name : "?";
+        /// « Le Rat » au milieu d'une phrase : « le Rat ». Les pseudos ne bougent pas.
+        private static string MidName(string name) => name != null && name.StartsWith("Le ") ? "le " + name.Substring(3) : name;
 
         // ================= Les miettes et le registre =================
 

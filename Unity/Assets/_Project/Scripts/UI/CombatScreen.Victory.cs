@@ -317,7 +317,7 @@ namespace Deck.UI
             }
 
             // ------------------------------------------------------------------ la Taupe, sa bulle et son billet
-            const float MoleX = 420f, MoleY = 884f, BX = 530f, BY = 786f, BW = 980f, BH = 200f;
+            const float MoleX = 420f, MoleY = 891f, BX = 530f, BY = 786f, BW = 980f, BH = 200f;
             BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, MoleX, MoleY, 150f, 234f, 3f);
             PvBox("taupe", MoleX - 82f, MoleY - 124f, 164f, 248f);
             RectTransform bubble = UiKit.Rect("Bulle de la Taupe", _phase);

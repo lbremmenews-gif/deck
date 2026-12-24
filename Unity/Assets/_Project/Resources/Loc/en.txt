@@ -7091,6 +7091,19 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+ARCANE XVII  ·  L'ÉTOILE	ARCANUM XVII  ·  THE STAR
+ARCANE XI  ·  LA FORCE	ARCANUM XI  ·  STRENGTH
+ARCANE VII  ·  LE CHARIOT	ARCANUM VII  ·  THE CHARIOT
+ARCANE 0  ·  LE MAT	ARCANUM 0  ·  THE FOOL
+ARCANE V  ·  LE PAPE	ARCANUM V  ·  THE HIEROPHANT
+ARCANE I  ·  LE BATELEUR	ARCANUM I  ·  THE MAGICIAN
+ARCANE {0}  ·  {1}	ARCANUM {0}  ·  {1}
+au Rat	to the Rat
+au Crapaud	to the Toad
+au Hibou	to the Owl
+au Poisson	to the Fish
+au Chien	to the Dog
+au Serpent	to the Snake
 question {0} / 3	question {0} / 3
 À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	At the end of the combat, the Mole will deliver it instead of the true one. To whom?
 Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Only one per floor. You can change until the end of the combat.

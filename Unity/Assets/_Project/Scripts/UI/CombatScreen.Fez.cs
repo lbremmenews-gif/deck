@@ -168,6 +168,7 @@ namespace Deck.UI
             {
                 _bicorneTop = BicorneBadge(_banner, 44, 32, 52, false);
                 _bicorneTop.name = "Mon bicorne";
+                Place(_bicorneTop.rectTransform, 47, 13, 44, 44);   // plus petit et plus haut que sur les autres écussons : on reconnaît encore son héros
                 DebugBicorneBadges--;   // celle-ci est posée d'avance, cachée
             }
             if (life && !_bicorneTop.gameObject.activeSelf) DebugBicorneBadges++;

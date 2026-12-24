@@ -43,6 +43,8 @@ namespace Deck.UI
             public CanvasGroup cg;
             public int n, damage, hero;
             public float bumpAt, touchedAt, x, top, size;
+            public Rect area;    // la place qu'il occupe (scène, y vers le bas)
+            public float away;   // 0 = là, 1 = effacé parce qu'on lit dessous
         }
 
         private static readonly List<Item> Items = new List<Item>();
@@ -323,6 +325,26 @@ namespace Deck.UI
         /// posé sur la toile du dessus, ne passe pas devant (capture de la pioche du 13 déc. : « 8 dégâts » sur une carte).</summary>
         public static bool ChainsHidden;
 
+        // Ce que le joueur est en train de lire : la carte levée et les bulles ouvertes.
+        private static Rect _readCard, _readTips;
+
+        /// <summary>L'écran de combat dit à chaque image ce que le joueur lit (la carte levée, ses bulles ; vides si rien). Un compteur
+        /// « ×N / dégâts » qui tombe dessus s'efface le temps de la lecture : posé sur la toile du dessus, il passait devant le texte de la
+        /// carte et devant sa bulle (captures du Hibou en Ombre, 24 décembre).</summary>
+        public static void ChainsUnder(Rect card, Rect tips) { _readCard = card; _readTips = tips; }
+
+        /// <summary>Pour le test : les compteurs encore visibles devant la carte levée ou ses bulles, et ceux qui se sont effacés.</summary>
+        public static int DebugChainsOverReading
+        {
+            get { int n = 0; foreach (ChainW c in Chains.Values) if (c.rt != null && c.cg.alpha > 0.02f && Reading(c)) n++; return n; }
+        }
+        public static int DebugChainsAway
+        {
+            get { int n = 0; foreach (ChainW c in Chains.Values) if (c.rt != null && c.away > 0.98f) n++; return n; }
+        }
+
+        private static bool Reading(ChainW c) => c.area.Overlaps(_readCard) || c.area.Overlaps(_readTips);
+
         /// <summary>Une fenêtre s'ouvre ou se ferme : toute la toile du dessus s'efface dessous (« ENCHAÎNEMENT ×5 » passait sur le titre du menu Échap, 24 décembre).</summary>
         public static void HideUnderWindow(bool hidden)
         {
@@ -574,6 +596,7 @@ namespace Deck.UI
             float room = bottom - top - (c.paper != null ? 6f : 0f);
             if (k > 0f && size * k > room) size = Mathf.Max(18f, room / k);
             c.text.fontSize = size;
+            c.area = new Rect(x - 78f, top, 156f, size * k);
             if (c.paper != null)
             {
                 float w = 0f;
@@ -582,6 +605,8 @@ namespace Deck.UI
                 c.paper.enabled = w > 0f;
                 c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size);
                 c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 26f, 64f), size * (k - 0.08f) + 12f);
+                Vector2 billet = c.paper.rectTransform.sizeDelta;
+                c.area = new Rect(x - billet.x * 0.5f, top, billet.x, billet.y);
             }
             if (k > 0f) { DebugChainBottom = Mathf.Max(DebugChainBottom, top + size * k); DebugChainMinSize = Mathf.Min(DebugChainMinSize, size); }
         }
@@ -631,7 +656,8 @@ namespace Deck.UI
                 int frame = Mathf.FloorToInt((r - c.bumpAt) * 12f);
                 float sc = frame == 0 ? 1.5f : frame == 1 ? 1.2f : frame == 2 ? 1.06f : 1f;
                 c.rt.localScale = new Vector3(sc, sc, 1f);
-                c.cg.alpha = ChainsHidden ? 0f : 1f - Mathf.Clamp01((r - c.touchedAt - 5f) / 0.5f);
+                c.away = Mathf.MoveTowards(c.away, Reading(c) ? 1f : 0f, Application.isPlaying ? Time.unscaledDeltaTime * 8f : 1f);
+                c.cg.alpha = ChainsHidden ? 0f : (1f - Mathf.Clamp01((r - c.touchedAt - 5f) / 0.5f)) * (1f - c.away);
             }
 
             if (_flash != null)

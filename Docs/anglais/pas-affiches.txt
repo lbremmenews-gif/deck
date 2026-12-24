@@ -577,3 +577,10 @@ Mâchoire du haut
 Mâchoire du bas
 Étiquette de {0}
 Ombre de carte
+ARCANE {0}
+Billet du code
+Bouton REPRENDRE
+Ma carte
+Menu de pause
+Rayons du talon
+Feuille {0}

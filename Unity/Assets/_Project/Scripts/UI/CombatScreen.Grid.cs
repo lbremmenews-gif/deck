@@ -529,7 +529,7 @@ namespace Deck.UI
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 21;
                 string word = s.prison ? "en prison" : s.lostArm ? "sans bras" : ""; // la couronne dit « Chef » : le mot n'est plus écrit dessous
-                Local(nm.rectTransform, (chief ? -6f : 10f) + bars * 0.5f, word.Length > 0 ? -11f : 0f, (chief ? 112f : 144f) - bars, 28f);
+                Local(nm.rectTransform, (chief ? -9f : 10f) + bars * 0.5f, word.Length > 0 ? -11f : 0f, (chief ? 106f : 144f) - bars, 28f);
                 if (word.Length > 0)
                 {
                     TextMeshProUGUI tag = Txt(chip.transform, word, 16, CountGrey, false, TextAlignmentOptions.MidlineLeft);
@@ -538,7 +538,7 @@ namespace Deck.UI
                 if (chief)
                 {
                     Image crown = Img(chip.transform, "picto_couronne", "Chef");
-                    Local(crown.rectTransform, 64f, 0f, 28f, 28f);
+                    Local(crown.rectTransform, 67f, 0f, 27f, 27f); // de l'air entre le nom et la couronne
                     // un Chef vient d'être élu : la couronne tombe sur son nom, son billet s'éclaire un instant (même si l'écran se redessine entre-temps)
                     float since = Now - _gridCrownAt;
                     if (since >= 0f && since < CrownPop)
