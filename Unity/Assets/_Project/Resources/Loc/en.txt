@@ -7090,6 +7090,31 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	YOUR POWERS ON THE MAP
+vers le nord, au départ	north, on the next move
+vers l'est, au départ	east, on the next move
+vers le sud, au départ	south, on the next move
+vers l'ouest, au départ	west, on the next move
+Cases sombres : toi seul les vois	Dark tiles: only you see them
+{0} carte de base sort de ton deck	{0} basic card leaves your deck
+{0} cartes de base sortent de ton deck	{0} basic cards leave your deck
+carte de base sort	basic card leaves
+cartes de base sortent	basic cards leave
+bord de la carte	edge of the map
+Ta direction	Your direction
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Click a sign, or a neighboring tile on the map. You can change until everyone has answered.
+Tribunal à la fin de l'étage	Trial at the end of the floor
+Tribunal à l'étage {0}	Trial on floor {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Behind the Door, a trial, then the next floor. The more the table walks, the stronger the angels get, and Melchisédech too.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	You alone see the tiles around: tell the table. On a tie, you decide.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Only the Chief sees the tiles around. The majority wins.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	You alone see this number. Tell the truth, or something else.
+coche : ses cases s'allument	tick: its tiles light up
+coche : ses cases s'allument  ·  + {0} plus anciennes	tick: its tiles light up  ·  + {0} older
+coche : ses cases s'allument  ·  + {0} plus ancienne	tick: its tiles light up  ·  + {0} older
+Un souvenir rare, tout de suite.	A rare keepsake, right away.
+Une relique, pour toute la partie.	A relic, for the whole game.
+en prison	in prison
 Des événements se jouent en mini-jeux.	Some events play as mini-games.
 À l'essai : la prison de Guantanamen.	On trial: Guantanamen prison.
 Le jeu se lit en sept langues.	The game now reads in seven languages.

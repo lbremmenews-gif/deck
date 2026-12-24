@@ -5887,6 +5887,31 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	TUS PODERES EN EL MAPA
+vers le nord, au départ	al norte, en la próxima salida
+vers l'est, au départ	al este, en la próxima salida
+vers le sud, au départ	al sur, en la próxima salida
+vers l'ouest, au départ	al oeste, en la próxima salida
+Cases sombres : toi seul les vois	Casillas oscuras: solo las ves tú
+{0} carte de base sort de ton deck	{0} carta básica sale de tu mazo
+{0} cartes de base sortent de ton deck	{0} cartas básicas salen de tu mazo
+carte de base sort	carta básica sale
+cartes de base sortent	cartas básicas salen
+bord de la carte	borde del mapa
+Ta direction	Tu dirección
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Haz clic en un letrero o en una casilla vecina del mapa. Puedes cambiar mientras no hayan respondido todos.
+Tribunal à la fin de l'étage	Tribunal al final del piso
+Tribunal à l'étage {0}	Tribunal en el piso {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Tras la Puerta, un tribunal, y luego el piso siguiente. Cuanto más camina la mesa, más fuertes son los ángeles, y también Melquisedec.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Solo tú ves las casillas de alrededor: díselo a la mesa. Si hay empate, decides tú.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Solo el Jefe ve las casillas de alrededor. Gana la mayoría.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Solo tú ves este número. Di la verdad, u otra cosa.
+coche : ses cases s'allument	marca: sus casillas se iluminan
+coche : ses cases s'allument  ·  + {0} plus anciennes	marca: sus casillas se iluminan  ·  + {0} más antiguas
+coche : ses cases s'allument  ·  + {0} plus ancienne	marca: sus casillas se iluminan  ·  + {0} más antigua
+Un souvenir rare, tout de suite.	Un recuerdo raro, ahora mismo.
+Une relique, pour toute la partie.	Una reliquia, para toda la partida.
+en prison	en prisión
 Des événements se jouent en mini-jeux.	Algunos eventos se juegan como minijuegos.
 À l'essai : la prison de Guantanamen.	A prueba: la prisión de Guantanamén.
 Le jeu se lit en sept langues.	El juego se lee en siete idiomas.
@@ -6142,7 +6167,7 @@ Elle change de case.	Cambia de casilla.
 LA TABLE VOULAIT	LA MESA QUERÍA
 ELLE EST PARTIE	HA IDO
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la bola y la Puerta, con un clic  ·  los demás apuntan a una casilla vecina
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la Puerta, con un clic  ·  los demás apuntan a una casilla vecina
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	TUS PODERES EN EL MAPA  ·  la Puerta se va con un clic  ·  los demás apuntan a una casilla vecina
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  ¿adónde irá la mesa en el próximo movimiento?
 vers {0} au prochain départ	hacia {0} en la próxima salida
 C'est décidé : la table ira vers {0}.	Está decidido: la mesa irá hacia {0}.

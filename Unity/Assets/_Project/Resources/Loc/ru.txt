@@ -5909,6 +5909,31 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+TES POUVOIRS SUR LA CARTE	ТВОИ СИЛЫ НА КАРТЕ
+vers le nord, au départ	на север, в следующий ход
+vers l'est, au départ	на восток, в следующий ход
+vers le sud, au départ	на юг, в следующий ход
+vers l'ouest, au départ	на запад, в следующий ход
+Cases sombres : toi seul les vois	Тёмные клетки видишь только ты
+{0} carte de base sort de ton deck	{0} базовая карта покидает колоду
+{0} cartes de base sortent de ton deck	Базовых карт покидает колоду: {0}
+carte de base sort	базовая карта уходит
+cartes de base sortent	базовые карты уходят
+bord de la carte	край карты
+Ta direction	Твоё направление
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Нажми на табличку или на соседнюю клетку карты. Можно передумать, пока не ответили все.
+Tribunal à la fin de l'étage	Трибунал в конце этажа
+Tribunal à l'étage {0}	Трибунал на этаже {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	За Дверью трибунал, потом следующий этаж. Чем дольше идёт стол, тем сильнее ангелы, да и Мелхиседек тоже.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Только ты видишь клетки вокруг: скажи столу. При равенстве решаешь ты.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Клетки вокруг видит только Вожак. Побеждает большинство.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Это число видишь только ты. Скажи правду или что-нибудь ещё.
+coche : ses cases s'allument	отметь: его клетки загорятся
+coche : ses cases s'allument  ·  + {0} plus anciennes	отметь: его клетки загорятся  ·  + старых: {0}
+coche : ses cases s'allument  ·  + {0} plus ancienne	отметь: его клетки загорятся  ·  + старых: {0}
+Un souvenir rare, tout de suite.	Редкий сувенир, прямо сейчас.
+Une relique, pour toute la partie.	Реликвия на всю партию.
+en prison	в тюрьме
 Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
 À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанаминь.
 Le jeu se lit en sept langues.	Игра доступна на семи языках.
@@ -6164,7 +6189,7 @@ Elle change de case.	Она меняет клетку.
 LA TABLE VOULAIT	СТОЛ ХОТЕЛ
 ELLE EST PARTIE	А ПОШЁЛ
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  шар и Дверь одним кликом  ·  остальные метят в соседнюю клетку
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  Дверь одним кликом  ·  остальные метят в соседнюю клетку
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	ТВОИ СИЛЫ НА КАРТЕ  ·  Дверь уходит одним нажатием  ·  остальные целятся в соседнюю клетку
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  куда стол пойдёт в следующий ход?
 vers {0} au prochain départ	на {0} в следующий ход
 C'est décidé : la table ira vers {0}.	Решено: стол пойдёт на {0}.
