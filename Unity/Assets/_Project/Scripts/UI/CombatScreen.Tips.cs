@@ -111,9 +111,10 @@ namespace Deck.UI
                 key = h; area = StageRectOf(h.root); card = true;
                 get = () =>
                 {
-                    var l = new List<KW>(Glossary.For(h.data.text ?? ""));
                     // Son coût a changé : la première bulle dit pourquoi (tampon « REFUSÉ », Étiquette…).
                     Deck.Rules.Flow.CardV m = FlowCard(h.data.instanceId);
+                    // en Ombre, les bulles expliquent le texte écrit sur la carte (« ange désigné »), pas celui de la Lumière
+                    var l = new List<KW>(Glossary.For(m != null && !string.IsNullOrEmpty(m.shadowFull) ? m.shadowFull : h.data.text ?? ""));
                     if (m != null && m.kind == "pouvoir") l.Insert(0, PowerTip);
                     if (m != null && m.baseCost >= 0 && !string.IsNullOrEmpty(m.costWhy))
                         l.Insert(0, new KW { id = "cout", name = "Coûte " + h.data.cost + " au lieu de " + m.baseCost, text = m.costWhy });

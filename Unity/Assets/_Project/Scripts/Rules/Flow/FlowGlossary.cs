@@ -36,11 +36,13 @@ namespace Deck.Rules.Flow
             l.Add(new Entry { V = new KeywordV { id = id, name = name, text = text, suit = suit, classId = cls }, Words = words.Split('|'), AnyCase = anyCase });
         }
 
+        /// 200 : « deux fois », 300 : « trois fois » ; un réglage qui ne tombe pas juste s'écrit en pourcentage.
+        private static string Times(int percent) => percent == 200 ? "deux fois" : percent == 300 ? "trois fois" : "à " + percent + " %";
+
         private static List<Entry> Build()
         {
             Balance b = new Balance();
             var l = new List<Entry>();
-            int shadow = b.ShadowPercent - 100;
             // ----- Les mots écrits sur les cartes -----
             Add(l, "mue", "Mue", "Jouée, la carte quitte le combat. Elle revient au suivant.", "Mue|Mues|Muée|Muées|Mué|Mués|Muer");
             Add(l, "veille", "Veille", "La carte reste en main à la fin du tour.", "Veille");
@@ -83,7 +85,8 @@ namespace Deck.Rules.Flow
             // ----- Le Hibou -----
             // (Les cierges, le Souffle et la Flamme sont retirés depuis la refonte du 10 décembre : La Longue Nuit les a remplacés.)
             Add(l, "deja_vu", "Déjà-vu", "Perdu dans les Backrooms. Pendant " + b.BackroomsDejaVuFights + " combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.", "Déjà-vu");
-            Add(l, "ombre", "Ombre", "Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +" + shadow + " %.", "Ombre", -1, "hibou");
+            Add(l, "ombre", "Ombre", "Forme du Hibou : ses Attaques font " + Times(b.ShadowAttackPercent) + " les dégâts. L'Armure et les soins de ses cartes deviennent " + Times(b.ShadowPercent) + " leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.", "Ombre", -1, "hibou");
+            Add(l, "designe", "Ange désigné", "L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.", "ange désigné", -1, "hibou");
             Add(l, "lumiere", "Lumière", "C'est la forme de départ du Hibou. Quand il y revient, chaque héros gagne " + b.DawnArmorPerCard + " Armure par carte jouée en Ombre.", "Lumière", -1, "hibou");
             // ----- Le Poisson et le Chien (héros à débloquer) : leurs mots ont une bulle, leurs cartes restent courtes -----
             Add(l, "glissant", "Glissant", "Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont les deux prochains. Il reste d'un tour à l'autre (" + b.SlipMax + " au plus).", "Glissant|Glissants", -1, "poisson");
@@ -91,7 +94,7 @@ namespace Deck.Rules.Flow
             Add(l, "repeche", "Repêcher", "Reprendre en main la carte la plus chère de ta défausse.", "Repêche|repêche|Repêches|repêches|repêchée|repêchées", -1, "poisson");
             Add(l, "mordre", "Mordre", "Le Chien mord pour " + b.DogBite + " dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.", "Mords|mords|morsures", -1, "chien");
             Add(l, "croc", "Croc", "+1 dégât par Croc à chaque morsure du Chien, pour le combat" + (b.FangMax > 0 ? ", jusqu'à +" + b.FangMax : "") + ".", "Croc", -1, "chien");
-            Add(l, "proie", "Proie", "L'ange que traque le Chien. Les coups et morsures du Chien lui font +" + b.PreyBonus + ". Quand elle tombe, il pioche " + b.PreyKillDraw + " cartes et gagne " + b.PreyKillEnergy + " énergie.", "Proie", -1, "chien");
+            Add(l, "proie", "Proie", "L'ange que traque le Chien. Les coups et morsures du Chien lui font +" + b.PreyBonus + ". Quand elle tombe, il pioche " + b.PreyKillDraw + (b.PreyKillDraw > 1 ? " cartes" : " carte") + " et gagne " + b.PreyKillEnergy + " énergie.", "Proie", -1, "chien");
             // ----- Le possédé -----
             Add(l, "voix", "Voix", "Un coup en douce du possédé en combat. Personne ne voit d'où il vient.", "Voix");
             Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.", "Dîme");
@@ -101,7 +104,8 @@ namespace Deck.Rules.Flow
             Add(l, "oeil_frappe", "L'Œil qui frappe", "En combat : ce tour-ci, les anges font à un héros " + (b.EvilEyePercent == 100 ? "double dégâts" : "+" + b.EvilEyePercent + " % de dégâts") + ".", "Œil qui frappe");
             Add(l, "oeil_reveil", "L'Œil qui réveille", "En combat, un ange blessé regagne " + (b.WakePercent == 50 ? "la moitié" : b.WakePercent + " %") + " des PV qu'il a perdus.", "Œil qui réveille");
             Add(l, "oeil_piege", "L'Œil qui piège", "Sur la carte, un mystère voisin (ou le Trésor) est gâché. Personne ne sait lequel.", "Œil qui piège");
-            Add(l, "deplacer_porte", "Déplacer la Porte", "Une seule fois, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
+            Add(l, "deplacer_porte", "Déplacer la Porte", "Une fois par étage, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.", "Déplacer la Porte|déplacer la Porte|déplace la Porte");
+            Add(l, "detourner_table", "Détourner la table", "Une fois par étage, le possédé choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Elle le voit en partant, sans savoir qui.", "Détourner la table|détourner la table|table détournée");
             // ----- Le Chef de l'étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs) -----
             Add(l, "chef_etage", "Chef de l'étage", "Il est élu jusqu'à la Porte. Lui seul voit les cases autour et lit la boule ; il donne le nombre de pas. S'il est possédé, il peut mentir.", "Chef de l'étage");
             Add(l, "conclave", "Conclave", "Une case de la carte, visible de tous tant que personne n'a acheté la place à Napoléon. On y revote pour le Chef ; en cas d'égalité, le Chef actuel garde sa place.", "Conclave");

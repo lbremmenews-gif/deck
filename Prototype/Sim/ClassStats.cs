@@ -9,7 +9,7 @@ namespace Deck.Sim
     // pour répondre à « le Crapaud est trop fort » (Loïc, 18 décembre : « il a trop d'armure et de dommage tous les tours »).
     public static class ClassStats
     {
-        private sealed class S { public long Fights, Rounds, Damage, Armor, Forge, ForgeFights, Cuirasse, Swords, SwordDmg, Hurt, Incoming, BiteDmg, Bites, Fang, FangMax; public List<int> First = new List<int>(); public List<int> PerFight = new List<int>(); public long[] BDmg = new long[5], BArm = new long[5], BN = new long[5]; }
+        private sealed class S { public long Fights, Rounds, Damage, Armor, Forge, ForgeFights, Cuirasse, Swords, SwordDmg, Hurt, Incoming, BiteDmg, Bites, Fang, FangMax; public List<int> First = new List<int>(); public List<int> PerFight = new List<int>(); public long[] BDmg = new long[5], BArm = new long[5], BN = new long[5], FDmg = new long[2], FN = new long[2]; }
         // tranches de tours : 1-3, 4-6, 7-9, 10-13, 14+
         private static int Bucket(int round) => round <= 3 ? 0 : round <= 6 ? 1 : round <= 9 ? 2 : round <= 13 ? 3 : 4;
         private static readonly string[] BNames = { "tours 1-3", "4-6", "7-9", "10-13", "14+" };
@@ -51,6 +51,16 @@ namespace Deck.Sim
                     else if (rd > 0 && e.Kind == AEvent.Damaged && e.Actor == h.Id && foeIds.Contains(e.Target)) bd[Bucket(rd)] += e.Amount;
                     else if (rd > 0 && e.Kind == AEvent.ArmorGained && e.Target == h.Id) ba[Bucket(rd)] += e.Amount;
                 }
+                // le Hibou : ses dégâts selon la forme où il finit chaque tour (0 Lumière, 1 Ombre)
+                var fd = new long[2]; var fn = new long[2]; long turnDmg = 0; int form0 = 0, turns = 0;
+                foreach (ArcanaEvent e in k.Log)
+                {
+                    if (e.Kind == AEvent.RoundStarted) { if (turns++ > 0) { fd[form0] += turnDmg; fn[form0]++; } turnDmg = 0; }
+                    else if (e.Actor == h.Id && e.Vfx == "forme_ombre") form0 = 1;
+                    else if (e.Actor == h.Id && e.Vfx == "forme_lumiere") form0 = 0;
+                    else if (e.Kind == AEvent.Damaged && e.Actor == h.Id && foeIds.Contains(e.Target)) turnDmg += e.Amount;
+                }
+                if (turns > 0) { fd[form0] += turnDmg; fn[form0]++; }
                 // le Chien : ses morsures (données en dehors de ses cartes comprises) et le Croc gagné
                 int biteDmg = 0, bites = 0;
                 foreach (ArcanaEvent e in k.Log)
@@ -68,6 +78,7 @@ namespace Deck.Sim
                 foreach (string key in new[] { h.Class.Id, h.Class.Id + " / " + StyleOf(h), h.Class.Id + (fight <= 3 ? " @ combats 1-3" : fight <= 8 ? " @ combats 4-8" : " @ combats 9+"), fight == 1 && k.Round >= 8 ? h.Class.Id + " / " + StyleOf(h) + " @ 1er combat long (8 tours ou plus)" : null }.Where(x => x != null))
                 {
                     S s = Get(key);
+                    foreach (int form in new[] { 0, 1 }) { s.FDmg[form] += fd[form]; s.FN[form] += fn[form]; }
                     s.Fights++; s.Rounds += k.Round; s.Damage += dmg; s.Armor += arm; s.PerFight.Add(dmg);
                     if (h.Forge > 0) { s.Forge += h.Forge; s.ForgeFights++; }
                     if (h.CuirasseGiven) s.Cuirasse++;
@@ -92,6 +103,7 @@ namespace Deck.Sim
                     (s.Swords > 0 ? " ; L'Épée : " + (s.Swords / (double)Math.Max(1, s.Rounds)).ToString("0.00") + " par tour, " + (s.SwordDmg / Math.Max(1, s.Swords)) + " dégâts par coup, " + (100 * s.SwordDmg / Math.Max(1, s.Damage)) + " % de ses dégâts" : "") +
                     (s.Bites > 0 ? " ; morsures : " + (s.Bites / (double)Math.Max(1, s.Rounds)).ToString("0.0") + " par tour, " + (s.BiteDmg / (double)s.Bites).ToString("0.0") + " dégâts chacune, " + (100 * s.BiteDmg / Math.Max(1, s.Damage)) + " % de ses dégâts ; Croc final " + (s.Fang / (double)s.Fights).ToString("0.0") + " (max " + s.FangMax + ")" : "") +
                     (s.First.Count > 0 ? " ; 1er combat : " + (int)s.First.Average() + " dégâts (90 % " + Pct(s.First, 90) + ")" : "") + " (" + s.Fights + " combats)");
+                if (kv.Value.FN[1] > 0) Console.WriteLine("        selon la forme en fin de tour : Lumière " + (kv.Value.FDmg[0] / (double)Math.Max(1, kv.Value.FN[0])).ToString("0.0") + " dégâts/tour (" + kv.Value.FN[0] + " tours), Ombre " + (kv.Value.FDmg[1] / (double)kv.Value.FN[1]).ToString("0.0") + " (" + kv.Value.FN[1] + " tours)");
                 if (!kv.Key.Contains("@")) Console.WriteLine("        selon le tour (dégâts / Armure par tour) : " + string.Join(" ; ", Enumerable.Range(0, 5).Where(b => s.BN[b] >= 30).Select(b => BNames[b] + " : " + (s.BDmg[b] / (double)s.BN[b]).ToString("0") + " / " + (s.BArm[b] / (double)s.BN[b]).ToString("0"))));
             }
         }

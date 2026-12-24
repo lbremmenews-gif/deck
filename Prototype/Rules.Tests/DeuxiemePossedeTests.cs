@@ -55,14 +55,14 @@ namespace Deck.Rules.Tests
                 int first = g.Run.Possessed;
                 // le premier a tout dépensé
                 for (int i = 0; i < ArcanaRun.EyeCount; i++) g.Run.EyeUsed[i] = true;
-                g.Run.DoorMoveUsed = true;
+                g.Run.DoorMoveUsed = true; g.Run.DetourUsed = true;
                 Judge(g, first);
                 int next = g.Run.Possessed;
                 Assert.NotEqual(first, next);
-                Assert.False(g.Run.DoorMoveUsed);
+                Assert.False(g.Run.DetourUsed);
                 Assert.All(Enumerable.Range(0, ArcanaRun.EyeCount), i => Assert.True(g.Run.EyeReady(i)));
                 Assert.Equal(2, g.Run.EyesKept);                              // le démasquage coûte un œil au combat final, rien au nouveau possédé
-                Assert.Equal(5, g.SabotagesLeft);
+                Assert.Equal(4, g.SabotagesLeft);
                 Assert.True(g.ViewFor(next).plantsLeft >= 1);                 // une fausse piste à glisser tout de suite
                 Assert.Contains(g.Drain(), e => e.kind == "yeux" && e.vis == 1 && e.forPlayer == next && e.key == "yeux_rendus");
                 Assert.All(Enumerable.Range(0, 4), p => Assert.Empty(g.ViewFor(p).fiches));

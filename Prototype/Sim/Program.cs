@@ -29,6 +29,40 @@ namespace Deck.Sim
                 for (int i = 0; i < pages.Count; i++) Console.WriteLine((i + 1) + ". " + pages[i].title.ToUpperInvariant() + "\n" + pages[i].text + "\n");
                 return 0;
             }
+            // « objets » : les reliques et les fioles de la Collection, une par ligne (pour la maquette Docs/maquette-vfx/etageres.js)
+            if (args.Length > 0 && args[0] == "objets")
+            {
+                var col = Deck.Rules.Flow.ArcanaGame.CodexOf();
+                foreach (var r in col.relics.Where(r => !r.trophy)) Console.WriteLine("relique|" + r.id + "|" + r.name + "|" + r.text);
+                foreach (var f in col.fioles) Console.WriteLine("fiole|" + f.id + "|" + f.name + "|" + f.text);
+                return 0;
+            }
+            // « heros » : l'en-tête de chaque héros de la Collection (pour la maquette Docs/maquette-vfx/pageheros.js)
+            if (args.Length > 0 && args[0] == "heros")
+            {
+                foreach (var k in Deck.Rules.Flow.ArcanaGame.CodexOf().classes)
+                    Console.WriteLine(string.Join("|", k.id, k.name, k.maxHp, k.innateName, k.innateText, k.mechanic, k.mechanicText, string.Join(",", k.cards.Where(c => c.rarity == "depart").Select(c => c.id))));
+                return 0;
+            }
+            // « anges » : les anges de la Collection, rangés comme à l'écran (pour la maquette Docs/maquette-vfx/bestiaire.js)
+            if (args.Length > 0 && args[0] == "anges")
+            {
+                foreach (var f in Deck.Rules.Flow.ArcanaGame.CodexOf().foes)
+                    Console.WriteLine(string.Join("|", f.chapter, f.id, f.name, f.hp, f.boss ? "gardien" : f.elite ? "élite" : "", f.ruleName, f.rule));
+                return 0;
+            }
+            // « pour-tous » : les cartes sans héros (pour la maquette Docs/maquette-vfx/onglets.js)
+            if (args.Length > 0 && args[0] == "pour-tous")
+            {
+                foreach (var k in Deck.Rules.Flow.ArcanaGame.CodexOf().neutral) Console.WriteLine(string.Join("|", k.rarity, k.id, k.name, k.cost, k.page, k.text));
+                return 0;
+            }
+            // « lexique » : les mots du Lexique, un par ligne (pour la maquette Docs/maquette-vfx/lexique.js)
+            if (args.Length > 0 && args[0] == "lexique")
+            {
+                foreach (var k in Deck.Rules.Flow.ArcanaGame.CodexOf().keywords) Console.WriteLine(k.id + "|" + k.name + "|" + k.text);
+                return 0;
+            }
             string mode = args.Length > 0 ? args[0] : "partie";
             int players = args.Length > 1 ? int.Parse(args[1]) : 4;
             int games = args.Length > 2 ? int.Parse(args[2]) : 500;

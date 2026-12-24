@@ -149,6 +149,7 @@ namespace Deck.Rules.Tests
                 // une ligne de plus : la Porte de l'étage a changé de place (GrandMap.PactDoor)
                 Assert.Equal(1, g.DevilDoorMoves);
                 Assert.Equal(ArcanaGame.PactLines.Concat(new[] { ArcanaGame.PactDoorLine, ArcanaGame.ChiefAfterDoor(true) }), g.ViewFor(witness).grid.lines);
+                Assert.False(g.ViewFor(witness).doorMoveLeft);   // la Porte a eu son déplacement de l'étage : l'acheteur ne la bouge pas encore (Loïc, 24 décembre)
                 // chacun dit « vu », et la table repart
                 for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
                 Assert.NotEqual(FlowPhase.MapInfo, g.Phase);

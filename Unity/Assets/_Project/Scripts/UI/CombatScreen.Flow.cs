@@ -330,7 +330,7 @@ namespace Deck.UI
 
         private void FlowFoes(F.FlowView f)
         {
-            DebugGobbleMarks = 0; DebugGobbleAt = -1f; DebugGageMarks = 0; DebugGageAt = -1f;
+            DebugGobbleMarks = 0; DebugGobbleAt = -1f; DebugGageMarks = 0; DebugGageAt = -1f; DebugDesignated = -1;
             DebugIntentTips = 0; DebugIntentNoHelp = 0; DebugIntentSeen = 0; DebugIntentPictos.Clear();
             foreach (F.FoeV foe in f.combat.foes)
             {
@@ -471,6 +471,7 @@ namespace Deck.UI
                 }
                 FoeStates(uw, foe, foeBarY + 14f + ruleH + (ruleH > 0f ? 3f : 2f));
                 HandPose(uw, foe);
+                DesignatedMark(uw, foe);
                 if (foe.playedBySomeone && f.combat.bossPlayer >= 0)
                     uw.nameT.text = Caps(foe.name) + "\n<size=12>TENU PAR " + Caps(SeatName(f.combat.bossPlayer)) + "</size>";
             }

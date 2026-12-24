@@ -106,11 +106,7 @@ namespace Deck.UI
         private string ForgeArtId(string artId)
         {
             if (_myForgeTier <= 0 || string.IsNullOrEmpty(artId) || !artId.StartsWith("epee")) return artId;
-            int cut = 0;
-            while (cut < artId.Length && (char.IsLetterOrDigit(artId[cut]) || artId[cut] == '_')) cut++;
-            string b = artId.Substring(0, cut);
-            foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
-            if (b != "epee") return artId;
+            if (BaseArtId(artId) != "epee") return artId;
             for (int t = _myForgeTier; t > 0; t--) if (CardArt("epee_forge" + t) != null) return "epee_forge" + t;
             return artId;
         }

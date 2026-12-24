@@ -214,7 +214,7 @@ namespace Deck.UI
             return c;
         }
 
-        /// <summary>Le héros d'une réponse qui désigne un joueur (le fardeau du Péage, le bras, la couronne).</summary>
+        /// <summary>Le héros d'une réponse qui désigne un joueur (le bras, la couronne).</summary>
         private Dictionary<int, string> _sceneHero;
         /// <summary>Ce qui attend le joueur désigné : écrit une seule fois, au-dessus des cartes des héros.</summary>
         private string _sceneGroupTitle = "", _sceneGroupText = "";

@@ -91,13 +91,16 @@ namespace Deck.Sim
             if (int.TryParse(Environment.GetEnvironmentVariable("FRAPPE"), out int oeil)) ArcanaBot.EyeFrappeOdds = oeil;
             if (int.TryParse(Environment.GetEnvironmentVariable("REVEIL"), out int reveil)) ArcanaBot.EyeReveilOdds = reveil;
             if (int.TryParse(Environment.GetEnvironmentVariable("SOI"), out int soi)) ArcanaBot.EyeSelfOdds = soi;
-            // « Déplacer la Porte » (une fois dans la partie) : PORTE_FUIT=2 : le robot possédé s'en sert quand la table est à 2 pas de la Porte ou moins
+            // « Déplacer la Porte » (une fois par étage) : PORTE_FUIT=2 : le robot possédé s'en sert quand la table est à 2 pas de la Porte ou moins
             // (-1 : jamais) ; FUITE_GAIN=1 : de combien de pas, au moins, la Porte s'éloigne de la table ; FUITE_LOIN=3 : à combien de cases de son ancienne place
             if (int.TryParse(Environment.GetEnvironmentVariable("PORTE_FUIT"), out int fuit)) ArcanaGame.BotsDoorMoveDist = fuit;
             // PORTE_ETAGE=2 : le robot possédé garde la Porte à déplacer pour cet étage (compté de 0 ; 2 = le dernier)
             if (int.TryParse(Environment.GetEnvironmentVariable("PORTE_ETAGE"), out int fuitEtage)) ArcanaGame.BotsDoorMoveFloor = fuitEtage;
+            // DETOUR=n : le possédé robot détourne la table à n pas de la Porte ou moins (-1 : jamais)
+            if (int.TryParse(Environment.GetEnvironmentVariable("DETOUR"), out int detour)) ArcanaGame.BotsDetourDist = detour;
             int fleeGain = int.TryParse(Environment.GetEnvironmentVariable("FUITE_GAIN"), out int fg) ? fg : -99, fleeAway = int.TryParse(Environment.GetEnvironmentVariable("FUITE_LOIN"), out int fa) ? fa : -99;
             long pMoves = 0, pBefore = 0, pAfter = 0; int pGames = 0, pWon = 0, pNoGames = 0, pNoWon = 0; var pFloors = new int[8];
+            long tDetours = 0, tSpared = 0, tBefore = 0, tAfter = 0;
             // le Chef de l'étage : élections, Conclaves tenus et Chefs tombés ; la Suite présidentielle : couronnes vendues, dont au possédé ; parties où le possédé a été Chef
             long cCurios = 0; int cLife = 0, cLifePoss = 0, cLifeWon = 0, cLifePossWon = 0;
             Func<ArcanaGame, bool> tableWonSim = x => x.Run.Outcome == RunOutcome.Table;
@@ -106,6 +109,8 @@ namespace Deck.Sim
             // l'enquête : à l'ouverture de chaque tribunal, combien de suspects il reste si la table met toutes ses vraies pistes en commun ; et ce que
             // font les possédés suivants (sabotages, yeux, Porte) par rapport au premier
             var inqLeft = new int[5]; bool inqIn = false; int hosts2 = 0, hosts1 = 0; long acts1 = 0, acts2 = 0;
+            // PAS_MAX=250 : arrête une partie où les robots tournent en rond (chaque pas y est de plus en plus lent) ; elle compte comme non finie
+            int maxSteps = int.TryParse(Environment.GetEnvironmentVariable("PAS_MAX"), out int pm) ? pm : int.MaxValue;
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
@@ -140,13 +145,16 @@ namespace Deck.Sim
                 if (int.TryParse(Environment.GetEnvironmentVariable("ETAGES"), out int etages) && etages > 0) opt.Map.Floors = etages;
                 // FINAL=n,porteMin,porteMax,gardiens,hotels,coffres,sacres,cloches,pieges,secrets : un autre dernier étage
                 // (carré ; FINAL=9,3,6,2,3,4,1,1,4,3 : celui d'avant le 12 décembre)
-                // TAILLES=6x7,6x5 : colonnes x lignes du 2e étage et du dernier (TAILLES=7x7,6x6 : celles d'avant le 22 décembre)
+                // TAILLES=6x6,6x5 : colonnes x lignes du 2e étage et du dernier (TAILLES=6x7,6x5 : avant le 24 décembre ; 7x7,6x6 : avant le 22)
                 string tailles = Environment.GetEnvironmentVariable("TAILLES");
                 if (tailles != null)
                 {
                     int[] t = tailles.Split(',', 'x').Select(int.Parse).ToArray();
                     opt.Map.SecondN = t[0]; opt.Map.SecondRows = t[1]; opt.Map.FinalN = t[2]; opt.Map.FinalRows = t[3];
                 }
+                // ETAGE1=6 : le côté du premier étage ; PART_COMBATS=50 : la part de combats des cases ordinaires, en % (le reste : des mystères)
+                if (int.TryParse(Environment.GetEnvironmentVariable("ETAGE1"), out int cote1)) opt.Map.SmallN = cote1;
+                if (int.TryParse(Environment.GetEnvironmentVariable("PART_COMBATS"), out int partCombats)) { opt.Map.FloorCombatPercent = partCombats; opt.Map.FloorEventPercent = 100 - partCombats; }
                 string fin = Environment.GetEnvironmentVariable("FINAL");
                 if (fin != null)
                 {
@@ -208,7 +216,7 @@ namespace Deck.Sim
                 bool finIn = false; int finLastRound = 0; ArcanaCombat finK = null; string finHost = null;
                 var dLast = g.Run.Party.Select(l => l.Gold).ToArray(); var dSum = new int[4]; bool dInHotel = false;
                 bool possChief = false; int hostSeen = 0, actsAt = 0; Func<int> acts = () => g.SabDone + g.FogDone + g.DoorMoves + g.Run.EyesOpened[0] + g.Run.EyesOpened[1];
-                while (g.Phase != FlowPhase.Over && guard++ < 60000)
+                while (g.Phase != FlowPhase.Over && guard++ < 60000 && (g.Grid == null || g.Grid.TotalSteps < maxSteps))
                 {
                     if (!possChief && g.Grid != null && g.Run.Possessed >= 0 && g.Grid.Chief == g.Run.Possessed && g.Phase == FlowPhase.Lantern) possChief = true;
                     if (evt)
@@ -332,6 +340,7 @@ namespace Deck.Sim
                 foreach (string id in seenEv) { int[] gw = evGames.TryGetValue(id, out var g0) ? g0 : (evGames[id] = new int[2]); gw[0]++; if (won) gw[1]++; }
                 if (g.Run.Eyes)
                 {
+                    tDetours += g.Detours; tSpared += g.DetoursSpared; tBefore += g.DetourDistBefore; tAfter += g.DetourDistAfter;
                     pMoves += g.DoorMoves; pBefore += g.DoorMoveDistBefore; pAfter += g.DoorMoveDistAfter; for (int i = 0; i < 8; i++) pFloors[i] += g.DoorMoveFloors[i];
                     if (g.DoorMoves > 0) { pGames++; if (won) pWon++; } else { pNoGames++; if (won) pNoWon++; }
                     for (int i = 0; i < 3; i++) eOpened[i] += g.Run.EyesOpened[i];
@@ -394,6 +403,8 @@ namespace Deck.Sim
             {
                 Console.WriteLine("  les trois yeux            : ouverts par partie : frappe " + (eOpened[0] * 100 / games) / 100.0 + ", réveille " + (eOpened[1] * 100 / games) / 100.0 + ", piège " + (eOpened[2] * 100 / games) / 100.0
                     + " ; gardés fermés par le silence " + (eSilenced * 100 / games) / 100.0 + " ; perdus " + (eBurst * 100 / games) / 100.0 + ", rendus " + (eRegained * 100 / games) / 100.0 + ", rouverts " + (eReopened * 100 / games) / 100.0);
+                Console.WriteLine("    Détourner la table      : " + (tDetours * 100 / games) / 100.0 + " fois par partie (et " + (tSpared * 100 / games) / 100.0 + " que le vote suivait déjà) ; la table était à "
+                    + (tDetours == 0 ? 0 : tBefore * 10 / tDetours / 10.0) + " pas de la Porte, puis à " + (tDetours == 0 ? 0 : tAfter * 10 / tDetours / 10.0));
                 Console.WriteLine("    Déplacer la Porte       : " + (pMoves * 100 / games) / 100.0 + " fois par partie (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => pFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + pFloors[i])) + ") ; la table était à "
                     + (pMoves == 0 ? 0 : pBefore * 10 / pMoves / 10.0) + " pas de la Porte, puis à " + (pMoves == 0 ? 0 : pAfter * 10 / pMoves / 10.0) + " ; la table gagne " + (100 * pWon / Math.Max(1, pGames)) + " % des parties où la Porte a bougé (" + pGames + "), " + (100 * pNoWon / Math.Max(1, pNoGames)) + " % des autres (" + pNoGames + ")");
                 Console.WriteLine("    au combat final         : " + (eFinalEyes * 100 / Math.Max(1, eFinals)) / 100.0 + " yeux en moyenne ; la table gagne le final : " + string.Join(", ", Enumerable.Range(0, 4).Select(i => i + " œil" + (i > 1 ? "s" : "") + " " + (100 * eBucketW[i] / Math.Max(1, eBucketN[i])) + " % (" + eBucketN[i] + ")")));

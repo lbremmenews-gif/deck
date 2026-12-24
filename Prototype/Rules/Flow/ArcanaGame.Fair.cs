@@ -257,10 +257,10 @@ namespace Deck.Rules.Flow
         {
             int p = it.player;
             if (it.Kind != IntentKind.MapMove || p != RingHolder || it.a < 0 || it.a > 3 || Grid.Toward(it.a) == null) return false;
-            MapCase c = Grid.Move(Enumerable.Repeat(it.a, N).ToArray());
+            MapCase c = March(Enumerable.Repeat(it.a, N).ToArray());
             RingLeft--; RingRoutes++;
-            Say("carte", "L'anneau commande : la table part au " + DirNames[it.a] + "." + (RingLeft > 0 ? " Encore " + RingLeft + "." : " L'anneau s'éteint."), 0, -1, "chef_tranche");
-            EnterCase(c);
+            Say("carte", "L'anneau commande : " + (Detoured ? DirThe(it.a) : "la table part " + DirAt(it.a)) + "." + (RingLeft > 0 ? " Encore " + RingLeft + "." : " L'anneau s'éteint."), 0, -1, "chef_tranche");
+            Arrive(c);
             return true;
         }
 

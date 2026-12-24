@@ -204,6 +204,8 @@
       // rendu d'un lieu de la carte), « nu » (rien : pour les fenêtres des cartes de choix). o.y1 : un lieu de compte rendu seul, toujours à droite.
       support: (x, r, kind, o) => { aSupport = !(o && o.y1); if (peint !== 'info' && aSupport) return;
         if (o && o.y1 || peint === 'info') support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {})); },
+      // ce qu'on peint : « jeu », « nu » ou « info » (le même lieu une fois l'affaire réglée : la barrière du Péage est levée)
+      vue: () => peint,
       layout: v => { spec.layout = v; },
       // où se tient la colonne des choix quand la place habituelle couvrirait une chose du lieu : son milieu
       colonne: cx => { spec.colonne = cx; },
@@ -328,7 +330,8 @@
     for (let i = 0; i < 4; i++) box(x, r, L + COL.w - 142 + i * 30, pied - 9, L + COL.w - 118 + i * 30, pied + 9, i < 1 ? '#c2412b' : null, 2.2);
     if (ev.vocal) { const c = q.vocal; K.shape(x, r, [[X - 235, c - 36], [X + 235, c - 36], [X + 215, c], [X + 235, c + 37], [X - 235, c + 37], [X - 215, c]], RED, 5); text(x, 'VOCAL OUVERT', X - 40, c + 1, 23, CREAM, { spacing: 5 }); text(x, '0:' + String(ev.secs || 30).padStart(2, '0'), X + 160, c + 1, 23, CREAM); }
     // la vie des autres, telle que le jeu la pose (OthersVeil) : seulement pour voir ce qu'elle couvre
-    if (window.__voile) { x.save(); x.globalAlpha = 0.94; x.drawImage(window.__voile, -36, 52, 296, 224); x.restore(); [['crapaud', 76], ['hibou', 66], ['serpent', 88]].forEach((v, i) => { const yy = 100 + i * 66; if (window.__signes[v[0]]) x.drawImage(window.__signes[v[0]], 16, yy - 20, 40, 40); box(x, r, 64, yy - 8, 174, yy + 8, RED, 2); text(x, v[1] + '/' + v[1], 180, yy, 16, INK, { align: 'left' }); }); }
+    // (les lieux de la carte n'ont pas la colonne des PV)
+    if (window.__voile && spec.id.indexOf('lieu_') !== 0) { x.save(); x.globalAlpha = 0.94; x.drawImage(window.__voile, -36, 52, 296, 224); x.restore(); [['crapaud', 76], ['hibou', 66], ['serpent', 88]].forEach((v, i) => { const yy = 100 + i * 66; if (window.__signes[v[0]]) x.drawImage(window.__signes[v[0]], 16, yy - 20, 40, 40); box(x, r, 64, yy - 8, 174, yy + 8, RED, 2); text(x, v[1] + '/' + v[1], 180, yy, 16, INK, { align: 'left' }); }); }
   }
   function mock(spec, decor, canv, ev, t) {
     ev = ev || { name: spec.id, text: '', rules: '', options: [], mode: 'Secret' };

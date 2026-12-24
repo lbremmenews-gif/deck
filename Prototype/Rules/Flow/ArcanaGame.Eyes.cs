@@ -18,9 +18,12 @@ namespace Deck.Rules.Flow
     //   - le Murmure : une bulle rouge que le possédé seul lit, qui lui souffle le bon œil au bon moment (SecretV.whisper) ;
     //   - un nouvel étage : les yeux se rouvrent (un œil qui n'a pas servi avant la Porte est perdu pour cet étage) ;
     //   - derrière la Porte d'un étage : un Atout pour chacun (le Conseil n'existe plus) ;
-    //   - « Déplacer la Porte », une fois dans la partie (Loïc, 13 décembre au soir : « je veux que le traître ait la possibilité une fois
+    //   - « Déplacer la Porte », une fois par étage pour toute la table, même si le possédé change (Loïc, 24 décembre) ; au départ (Loïc, 13 décembre au soir : « je veux que le traître ait la possibilité une fois
     //     de changer l'emplacement de la porte dans la game aussi ») : d'un clic, pendant le vote de direction, la Porte de l'étage part
     //     loin (GrandMap.FleeDoor). Toute la table le voit, jamais qui ; les annonces tombent et le Chef relit la boule (sans Chef par étage : on élit).
+    //   - « Détourner la table », une fois par étage (Loïc, 24 décembre : « quand il active, c'est lui qui décide où va aller le groupe sur le
+    //     prochain tour. En haut, en bas, à gauche ») : pendant le vote de direction, le possédé choisit en secret une direction. Tout le monde
+    //     vote comme d'habitude, lui aussi, et la table part où il a dit. L'avis ne sort qu'à ce moment-là, sans dire qui.
     // ===================================================================================================
 
     /// Un œil de Melchisédech : pour la page noire du possédé (SecretV.eyes) et pour toute la table (FlowView.eyes, sans ready ni a).
@@ -55,10 +58,10 @@ namespace Deck.Rules.Flow
 
         /// Les règles du possédé, en une page (sa page noire, la Collection).
         public string EyesRules() =>
-            "Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
-            + "La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. "
-            + "Si tu es démasqué, Melchisédech aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. "
-            + "Une fois, tu peux déplacer la Porte.";
+            "Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
+            + "Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. "
+            + "La table voit l'effet, jamais qui. "
+            + "Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.";
 
         private bool EyesOn => Run.Eyes;
         /// Pour les mesures : yeux de combat gardés fermés par le silence.
@@ -141,7 +144,8 @@ namespace Deck.Rules.Flow
         private void TellNewHost(int seat)
         {
             if (!EyesOn || seat < 0) return;
-            Say("yeux", "Tout te revient, comme au premier possédé : tes trois yeux" + (EyesSab ? ", tes sabotages" : "") + ", la Porte à déplacer" + (N >= 3 ? " et la Révélation" : "") + ".", 1, seat, "yeux_rendus");
+            Say("yeux", "Tout te revient, comme au premier possédé : tes trois yeux" + (EyesSab ? ", tes sabotages" : "") + ", la table à détourner" + (N >= 3 ? " et la Révélation" : "") + "."
+                + (Run.DoorMoveUsed ? " La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant." : ""), 1, seat, "yeux_rendus");
         }
 
         /// Un nouvel étage : les trois yeux se rouvrent, et toute la table le sait.
@@ -181,35 +185,38 @@ namespace Deck.Rules.Flow
             if (!ok) return false;
             c.ByEye = true;   // la table lira « l'Œil qui piège » en y entrant, pas un des sabotages de la partie
             Run.OpenEye(ArcanaRun.EyePiege); SabDone++;
-            Say("sabotage", "L'Œil qui piège : la case au " + DirNames[dir] + " est piégée. Personne d'autre ne sait laquelle.", 1, p, "sabotage");
+            Say("sabotage", "L'Œil qui piège : la case " + DirAt(dir) + " est piégée. Personne d'autre ne sait laquelle.", 1, p, "sabotage");
             Say("yeux", "L'Œil qui piège s'est ouvert : une case voisine est piégée. Personne ne sait laquelle, ni qui l'a voulu.", 0, -1, "oeil_piege");
             Narrate("oeil_piege");
             Omen();
             return true;
         }
 
-        /// L'Œil qui piège dans la vue du possédé (GridV.coups, id 0), puis « Déplacer la Porte » (id CoupDoor).
+        /// L'Œil qui piège dans la vue du possédé (GridV.coups, id 0), les sabotages, « Détourner la table » (id CoupDetour), puis « Déplacer la
+        /// Porte » (id CoupDoor).
         private void EyeCoups(GridV g)
         {
             List<int> dirs = PiegeDirs();
             bool used = !Run.EyeReady(ArcanaRun.EyePiege);
             g.coups.Add(new GridCoupV { id = CoupSpoil, name = ArcanaRun.EyeNames[ArcanaRun.EyePiege], text = EyeText(ArcanaRun.EyePiege), cost = 0, used = used, can = dirs.Count > 0, dirs = dirs, left = used ? 0 : 1 });
-            if (EyesSab) SabCoups(g, SabEyesBase);   // les quatre sabotages de la partie, s'ils restent avec les yeux
-            if (!_gInFinal) g.coups.Add(DoorMoveCoupV());
+            if (EyesSab) SabCoups(g, SabEyesBase);   // les sabotages de la partie, s'ils restent avec les yeux
+            if (_gInFinal) return;
+            g.coups.Add(DetourCoupV());
+            g.coups.Add(DoorMoveCoupV());
         }
 
-        // ---------------------------------------------------------------- Déplacer la Porte (une fois par possédé)
+        // ---------------------------------------------------------------- Déplacer la Porte (une fois par étage)
 
         /// Le coup « Déplacer la Porte » (IntentKind.Coup, a = CoupDoor, sans case : b est ignoré), et son id dans la page noire et le Murmure.
         public const int CoupDoor = 4, DoorMoveId = 3;
         public const string DoorMoveName = "Déplacer la Porte";
-        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. "
+        public static string DoorMoveText(bool chiefPerFloor = true) => "Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue. "
             + (chiefPerFloor ? "Les annonces ne valent plus rien, et le Chef doit relire la boule." : "Les annonces ne valent plus rien, et on élit un nouveau Chef.") + " La table le voit, sans savoir qui.";
         /// Pour le simulateur : Portes déplacées par le possédé, distance de la table à la Porte juste avant et juste après (sommes), par étage.
         public int DoorMoves, DoorMoveDistBefore, DoorMoveDistAfter;
         public readonly int[] DoorMoveFloors = new int[8];
 
-        /// Le possédé peut déplacer la Porte maintenant : pendant le vote de direction, s'il ne l'a pas encore fait depuis qu'il est possédé.
+        /// Le possédé peut déplacer la Porte maintenant : pendant le vote de direction, si elle n'a pas déjà été déplacée à cet étage (par lui, par le possédé d'avant, ou par un pacte).
         private bool DoorMoveCan() => EyesOn && Grid != null && Grid.Door != null && !_gInFinal && Phase == FlowPhase.GrandMap && Run.Possessed >= 0 && !Run.DoorMoveUsed && Grid.CanFleeDoor;
 
         private bool DoorMoveCoup(int p)
@@ -223,9 +230,9 @@ namespace Deck.Rules.Flow
             Say("sabotage", "La Porte est partie à " + Pas(Grid.DoorDistance) + " d'ici. Toi seul sais où.", 1, p, "sabotage");
             Info("La Porte a changé de place", new[]
             {
-                "En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
+                "En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
                 "Toutes les annonces d'avant ne valent plus rien. " + DoorChiefLine,
-                "Il ne pourra plus le faire, sauf si Melchisédech change d'âme."
+                LastFloor ? "Elle ne bougera plus." : "Il ne pourra plus le faire avant l'étage suivant."
             }, "porte_deplacee");
             return true;
         }
@@ -235,6 +242,91 @@ namespace Deck.Rules.Flow
         {
             id = CoupDoor, name = DoorMoveName, text = DoorMoveText(ChiefPerFloor), cost = 0, used = Run.DoorMoveUsed, can = DoorMoveCan(), left = Run.DoorMoveUsed ? 0 : 1, direct = true
         };
+
+        // ---------------------------------------------------------------- Détourner la table (une fois par étage)
+
+        /// Le coup « Détourner la table » (IntentKind.Coup, a = CoupDetour, b = la direction), et son id dans la page noire et le Murmure.
+        public const int CoupDetour = 5, DetourId = 4;
+        public const string DetourName = "Détourner la table";
+        public const string DetourText = "Sur la carte, une fois par étage : choisis une direction. Au prochain déplacement, la table y va, quel que soit le vote. Elle le verra à ce moment-là, sans savoir qui.";
+        public const string DetourTitle = "La table a été détournée";
+        /// La direction choisie en secret (-1 : aucune), la case d'où elle vaut, et le possédé qui l'a choisie.
+        private int _detourDir = -1, _detourHost = -1;
+        private MapCase _detourFrom;
+        /// Le dernier déplacement a-t-il été détourné ? (le vote voulait aller ailleurs)
+        public bool Detoured { get; private set; }
+        /// Pour le simulateur : tables détournées, détours que le vote suivait déjà, distance à la Porte avant et après (sommes), par étage.
+        public int Detours, DetoursSpared, DetourDistBefore, DetourDistAfter;
+        public readonly int[] DetourFloors = new int[8];
+
+        /// Le détour en attente ; il tombe tout seul si la table a changé de case autrement, ou si Melchisédech a changé d'âme.
+        private int DetourDir => _detourDir >= 0 && EyesOn && !_gInFinal && Grid != null && Grid.Pos == _detourFrom && _detourHost == Run.Possessions && !Run.DetourUsed ? _detourDir : -1;
+
+        private bool DetourCan() => EyesOn && Grid != null && !_gInFinal && Phase == FlowPhase.GrandMap && Run.Possessed >= 0 && !Run.DetourUsed;
+
+        /// Les directions qu'il peut choisir (pas celle qu'il a déjà choisie).
+        private List<int> DetourDirs()
+        {
+            var l = new List<int>();
+            if (!DetourCan()) return l;
+            int now = DetourDir;
+            for (int d = 0; d < 4; d++) if (d != now && Grid.Toward(d) != null) l.Add(d);
+            return l;
+        }
+
+        /// Il choisit, ou change d'avis. Rien ne se voit : la table ne le saura qu'en partant.
+        private bool DetourCoup(int p, int dir)
+        {
+            if (!GridOn || p != Run.Possessed || !DetourDirs().Contains(dir)) return false;
+            _detourDir = dir; _detourFrom = Grid.Pos; _detourHost = Run.Possessions;
+            Say("sabotage", "Au prochain déplacement, la table partira " + DirAt(dir) + ", quel que soit le vote. Vote comme si de rien n'était.", 1, p, "sabotage");
+            return true;
+        }
+
+        /// La table part (vote, anneau du Diable ou Chef qui tranche) : le vote est compté, puis le détour l'emporte s'il y en a un. Un détour que
+        /// le vote suivait déjà n'est pas dépensé : la table n'en sait rien.
+        private MapCase March(int[] votes)
+        {
+            int dir = DetourDir, before = Grid.Door != null ? Grid.DoorDistance : 0;
+            _detourDir = -1; Detoured = false;
+            MapCase c = Grid.Move(votes, dir);
+            if (dir < 0) return c;
+            int want = Grid.Wanted;
+            if (want == dir)
+            {
+                DetoursSpared++;
+                Say("sabotage", "La table partait déjà " + DirAt(dir) + " : ton détour n'est pas dépensé.", 1, Run.Possessed, "sabotage");
+                return c;
+            }
+            Run.DetourUsed = true; Detoured = true;
+            Detours++; DetourDistBefore += before; DetourDistAfter += Grid.DoorDistance; DetourFloors[Math.Min(7, Grid.Floor)]++;
+            Say("sabotage", "Ton détour a marché. " + (LastFloor ? "" : "Tu pourras recommencer à l'étage suivant."), 1, Run.Possessed, "sabotage");
+            return c;
+        }
+
+        /// La case où la table arrive par un détour : elle s'ouvre quand chacun a lu l'avis (GridResume).
+        private MapCase _detourCase;
+
+        /// La table a marché (March) : si elle a été détournée, toute la table le lit d'abord ; puis la case s'ouvre.
+        private void Arrive(MapCase c)
+        {
+            if (!Detoured) { EnterCase(c); return; }
+            DropAnnounce();
+            _detourCase = c;
+            Info(DetourTitle, new[]
+            {
+                "La table partait " + DirAt(Grid.Wanted) + ". Elle se retrouve " + DirAt(Grid.Took) + ".",
+                "Le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
+                LastFloor ? "Il ne pourra plus le faire." : "Il ne pourra plus le faire avant l'étage suivant."
+            }, "table_detournee");
+        }
+
+        /// « Détourner la table » dans la vue du possédé : il vise une case voisine, comme l'Œil qui piège.
+        private GridCoupV DetourCoupV()
+        {
+            List<int> dirs = DetourDirs();
+            return new GridCoupV { id = CoupDetour, name = DetourName, text = DetourText, cost = 0, used = Run.DetourUsed, can = dirs.Count > 0, dirs = dirs, left = Run.DetourUsed ? 0 : 1, aim = DetourDir };
+        }
 
         // ---------------------------------------------------------------- le trésor de la Porte
 
@@ -276,6 +368,7 @@ namespace Deck.Rules.Flow
             v.dime = 0; v.dimeMax = 0;   // plus de Dîme : la jauge publique disparaît
             for (int id = 0; id < ArcanaRun.EyeCount; id++) v.eyes.Add(EyeOf(id));
             v.doorMoveLeft = GridOn && !Run.DoorMoveUsed;
+            v.detourLeft = GridOn && !Run.DetourUsed;
         }
 
         /// La page noire du possédé : les trois yeux (ce qu'il peut ouvrir maintenant) et le Murmure.
@@ -298,10 +391,15 @@ namespace Deck.Rules.Flow
                 s.eyes.Add(e);
             }
             if (GridOn) s.doorMove = new EyeV { id = DoorMoveId, name = DoorMoveName, text = DoorMoveText(ChiefPerFloor), combat = false, used = Run.DoorMoveUsed, ready = DoorMoveCan(), a = CoupDoor };
+            if (GridOn)
+            {
+                s.detour = new EyeV { id = DetourId, name = DetourName, text = DetourText, combat = false, used = Run.DetourUsed, ready = DetourDirs().Count > 0, a = CoupDetour };
+                s.detourDir = DetourDir;
+            }
             s.eyeReady = s.eyes.Any(x => x.ready);
             Whisper(s, k, canAct ? me : null);
-            // le bouton rougeoie aussi quand le Murmure souffle de déplacer la Porte (pas tout le temps : elle est toujours possible sur la carte)
-            if (s.whisperEye == DoorMoveId) s.eyeReady = true;
+            // le bouton rougeoie aussi quand le Murmure souffle de déplacer la Porte ou de détourner la table (pas tout le temps : c'est toujours possible sur la carte)
+            if (s.whisperEye == DoorMoveId || s.whisperEye == DetourId) s.eyeReady = true;
         }
 
         /// Le Murmure : ce que Melchisédech souffle au possédé, et à lui seul. Le bon œil au bon moment, sinon un rappel.
@@ -343,13 +441,26 @@ namespace Deck.Rules.Flow
             }
             if (k == null && Grid != null && GridPhase)
             {
-                // la table touche presque la Porte : c'est le moment de la déplacer (une fois dans la partie)
+                // la table touche presque la Porte : c'est le moment de la déplacer (une fois par étage)
                 int near = Grid.DoorDistance;
                 if (s.doorMove.ready && near <= 2)
                 {
-                    s.whisper = near <= 1 ? "La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien."
-                        : "La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois.";
+                    s.whisper = near <= 1 ? "La table est à un pas de la Porte. Déplace-la maintenant : tout ce qu'ils savent ne vaudra plus rien."
+                        : "La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois à cet étage.";
                     s.whisperEye = DoorMoveId; s.whisperTarget = -1;
+                    return;
+                }
+                // la Porte a déjà bougé : il reste à emmener la table ailleurs, au plus loin d'elle
+                if (s.detourDir >= 0)
+                {
+                    s.whisper = "C'est décidé : la table partira " + DirAt(s.detourDir) + ". Vote comme si de rien n'était.";
+                    return;
+                }
+                if (s.detour.ready && near <= 2)
+                {
+                    int away = DetourDirs().OrderByDescending(x => GrandMap.Dist(Grid.Toward(x), Grid.Door)).ThenBy(x => x).First();
+                    s.whisper = "La table est à " + Pas(near) + " de la Porte. Détourne-la vers " + DirThe(away) + " : elle ira, quel que soit le vote.";
+                    s.whisperEye = DetourId; s.whisperTarget = away;
                     return;
                 }
                 List<int> dirs = PiegeDirs();
@@ -358,7 +469,7 @@ namespace Deck.Rules.Flow
                     // la case qui mène le plus droit à la Porte : c'est là que la table voudra aller
                     int d = dirs.OrderBy(x => GrandMap.Dist(Grid.Toward(x), Grid.Door)).ThenBy(x => x).First();
                     MapCase c = Grid.Toward(d);
-                    s.whisper = "L'Œil qui piège sur la case au " + DirNames[d] + " : c'est par là que la table voudra passer. " + (Grid.CanSpoil(c) ? "Ce mystère sera gâché." : "Ce combat aura un ange majeur de plus.");
+                    s.whisper = "L'Œil qui piège sur la case " + DirAt(d) + " : c'est par là que la table voudra passer. " + (Grid.CanSpoil(c) ? "Ce mystère sera gâché." : "Ce combat aura un ange majeur de plus.");
                     s.whisperEye = ArcanaRun.EyePiege; s.whisperTarget = d;
                     return;
                 }
@@ -367,8 +478,8 @@ namespace Deck.Rules.Flow
                     s.whisper = (idle == 2 ? "Tes deux yeux de combat n'ont pas encore servi" : "Un de tes yeux de combat n'a pas encore servi") + " à cet étage. À la Porte, ils se refermeront pour rien.";
             }
             // le nouveau possédé, tant qu'il n'a rien touché : il doit savoir que tout lui revient
-            if (s.whisper == "" && Run.Possessions > 1 && !_gInFinal && !Run.DoorMoveUsed && !Run.EyeUsed.Any(u => u))
-                s.whisper = "Tu n'hérites pas des restes : trois yeux, la Porte, tout est à toi, comme au premier.";
+            if (s.whisper == "" && Run.Possessions > 1 && !_gInFinal && !Run.DetourUsed && !Run.EyeUsed.Any(u => u))
+                s.whisper = "Tu n'hérites pas des restes : trois yeux, tes sabotages, tout est à toi, comme au premier.";
         }
 
         /// Pour l'écran de fin : « 7 yeux ouverts, un perdu ».
