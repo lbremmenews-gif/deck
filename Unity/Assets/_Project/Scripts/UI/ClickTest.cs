@@ -977,11 +977,11 @@ namespace Deck.UI
             if (Screen.DebugPopupOpen)
             {
                 _c.Ui.SkipCinematic(); for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); } yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../interface-v2/unity_menu_echap.png"); // le carton « NE PAS DÉRANGER »
-                yield return Click(new Vector2(960f, 540f + 80f));
+                yield return Click(Screen.DebugMenuCollection);
                 yield return new WaitForSecondsRealtime(0.6f);
                 if (!Screen.CollectionOpen)
                 {
-                    Debug.Log("[CLIC] (le clic sur COLLECTION n'a rien ouvert ; sous la souris : " + HitsAt(new Vector2(960f, 620f)) + ")");
+                    Debug.Log("[CLIC] (le clic sur COLLECTION n'a rien ouvert ; sous la souris : " + HitsAt(Screen.DebugMenuCollection) + ")");
                     Screen.DebugPressMenu("COLLECTION");
                     yield return new WaitForSecondsRealtime(0.6f);
                 }

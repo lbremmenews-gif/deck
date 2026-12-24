@@ -18,6 +18,10 @@ namespace Deck.UI
         public event Action<PlayerIntent> IntentChosen;
         public event Action<int> SeatChosen;
         public event Action NewGameRequested;
+        /// <summary>Retour à l'accueil depuis le menu de pause d'une partie seul (CombatScreen.Pause.cs).</summary>
+        public event Action HomeRequested;
+        /// <summary>Vrai si la partie se sauvegarde toute seule (partie seul lancée de l'accueil).</summary>
+        public Func<bool> SavesItself;
         public event Action BotsToggled;
         public event Action LengthToggled;
         public event Action<int> ReaderFrequencyChanged;
@@ -159,6 +163,8 @@ namespace Deck.UI
                 _combat.IntentChosen += i => IntentChosen?.Invoke(i);
                 _combat.SeatChosen += s => SeatChosen?.Invoke(s);
                 _combat.NewGameRequested += () => NewGameRequested?.Invoke();
+                _combat.HomeRequested += () => HomeRequested?.Invoke();
+                _combat.SavesItself = () => SavesItself != null && SavesItself();
                 _combat.BotsToggled += () => BotsToggled?.Invoke();
                 _combat.LengthToggled += () => LengthToggled?.Invoke();
                 _combat.ReaderFrequencyChanged += f => ReaderFrequencyChanged?.Invoke(f);
@@ -500,7 +506,7 @@ namespace Deck.UI
         {
             ResetForNewGame();
             _view = null;
-            IntentChosen = null; SeatChosen = null; NewGameRequested = null; BotsToggled = null; LengthToggled = null; ReaderFrequencyChanged = null; CinematicFinished = null;
+            IntentChosen = null; SeatChosen = null; NewGameRequested = null; HomeRequested = null; SavesItself = null; BotsToggled = null; LengthToggled = null; ReaderFrequencyChanged = null; CinematicFinished = null;
             Juice.ClearStamps(); Juice.ClearChains();
             if (_root != null) { _root.gameObject.SetActive(false); Destroy(_root.gameObject); }
             if (_paper != null) { _paper.SetActive(false); Destroy(_paper); }

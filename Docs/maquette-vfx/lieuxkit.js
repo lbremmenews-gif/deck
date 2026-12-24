@@ -45,8 +45,6 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('D:table_carte', 1920, 1080, x => L.tableCarte(x, img, { toys: 1 }));
     mk('jouet_flamme', 26, 44, x => L.flame(x, 1805, 0, 0));
     mk('jouet_punaise', 28, 28, x => L.pin(x, 1810, 13, 13));
-    // --- le menu Échap
-    mk('menu_carton', 760, 960, x => L.menuCarton(x, img));
     // --- le tribunal : la salle du petit-déjeuner
     mk('jouet_balancier', 40, 96, x => L.pendulum(x, 1903, 20, 16));
     mk('jouet_marteau', 200, 130, x => L.gavel(x, 1909, 0, 0));

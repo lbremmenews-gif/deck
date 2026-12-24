@@ -6821,3 +6821,6 @@ Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Pre
 Tu peux encore jouer	Puoi ancora giocare
 Énergie : {0}. Cartes jouables : {1}.	Energia: {0}. Carte giocabili: {1}.
 Quand toute la table a fini, les anges jouent.	Quando tutto il tavolo ha finito, giocano gli angeli.
+ACCUEIL	HOME
+Ta partie est gardée : tu la reprendras à l'accueil.	La tua partita è salva: la riprenderai dalla home.
+SÛR ? CLIQUE ENCORE	SICURO? CLICCA ANCORA

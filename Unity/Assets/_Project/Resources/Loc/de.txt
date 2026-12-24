@@ -6872,3 +6872,6 @@ Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Er 
 Tu peux encore jouer	Du kannst noch spielen
 Énergie : {0}. Cartes jouables : {1}.	Energie: {0}. Spielbare Karten: {1}.
 Quand toute la table a fini, les anges jouent.	Wenn der ganze Tisch fertig ist, sind die Engel dran.
+ACCUEIL	STARTSEITE
+Ta partie est gardée : tu la reprendras à l'accueil.	Dein Spiel ist gespeichert: Du setzt es auf der Startseite fort.
+SÛR ? CLIQUE ENCORE	SICHER? NOCH MAL KLICKEN

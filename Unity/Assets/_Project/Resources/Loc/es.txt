@@ -6824,3 +6824,6 @@ Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	Tom
 Tu peux encore jouer	Aún puedes jugar
 Énergie : {0}. Cartes jouables : {1}.	Energía: {0}. Cartas jugables: {1}.
 Quand toute la table a fini, les anges jouent.	Cuando toda la mesa termina, juegan los ángeles.
+ACCUEIL	INICIO
+Ta partie est gardée : tu la reprendras à l'accueil.	Tu partida está guardada: la retomarás en el inicio.
+SÛR ? CLIQUE ENCORE	¿SEGURO? HAZ CLIC OTRA VEZ

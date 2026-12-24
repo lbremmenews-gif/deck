@@ -6850,3 +6850,6 @@ Il prend la tête du héros possédé, et trois cartes faites avec ses dons.	О�
 Tu peux encore jouer	Можно ещё играть
 Énergie : {0}. Cartes jouables : {1}.	Энергия: {0}. Можно сыграть карт: {1}.
 Quand toute la table a fini, les anges jouent.	Когда весь стол закончит, ходят ангелы.
+ACCUEIL	В МЕНЮ
+Ta partie est gardée : tu la reprendras à l'accueil.	Игра сохранена: её можно продолжить из главного меню.
+SÛR ? CLIQUE ENCORE	ТОЧНО? НАЖМИ ЕЩЁ РАЗ
