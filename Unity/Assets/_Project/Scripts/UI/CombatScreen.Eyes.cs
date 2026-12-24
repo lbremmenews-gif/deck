@@ -116,10 +116,10 @@ namespace Deck.UI
             DebugShadowEyeStates = string.Join(",", states);
             ShadowDoorRow(panel, f, s, lx, lw, row0 + 3f * rowStep);
 
-            // dessous, deux rappels côte à côte : les quatre sabotages (ils se jouent au bas de la carte) et la fausse piste
+            // dessous, deux rappels côte à côte : ce qui se joue au bas de la carte (le détour, les sabotages) et la fausse piste
             bool sabs = f.grid != null && f.grid.on && f.grid.sabotagesLeft >= 0;
             if (sabs || f.clues) ShadowRule(panel, lx, 298f, lw);
-            if (sabs) ShadowNote(panel, "TES SABOTAGES", f.grid.sabotagesLeft > 0 ? "Encore " + f.grid.sabotagesLeft + ", au bas de la carte." : "Tous partis.", lx, 310f);
+            if (sabs) ShadowNote(panel, "AU BAS DE LA CARTE", ShadowMapLine(f, s), lx, 310f);
             if (f.clues) ShadowNote(panel, "TA FAUSSE PISTE", PlantLine(f), sabs ? lx + 320f : lx, 310f);
             PlantButton(panel, f, H * 0.5f - 58f);
 
@@ -182,6 +182,17 @@ namespace Deck.UI
             ShadowText(panel, text, 17, UiKit.Cream, x, y + 24f, 300f, 26f, TextAlignmentOptions.MidlineLeft);
         }
 
+        /// <summary>« AU BAS DE LA CARTE » : ce qu'il lui reste à y jouer, le détour (ou la direction déjà choisie) et les sabotages.</summary>
+        private static string ShadowMapLine(F.FlowView f, F.SecretV s)
+        {
+            int n = f.grid.sabotagesLeft;
+            string sab = n > 1 ? n + " sabotages" : n == 1 ? "un sabotage" : "";
+            bool detour = s.detour != null && s.detour.id >= 0 && !s.detour.used;
+            if (detour && s.detourDir >= 0 && s.detourDir < 4) return "Détour vers " + GridDirThe[s.detourDir] + (n > 0 ? ", et " + sab + "." : ".");
+            if (detour) return n > 0 ? "Un détour, et " + sab + "." : "Encore un détour.";
+            return n > 0 ? "Encore " + sab + "." : "Plus rien à cet étage.";
+        }
+
         /// <summary>Un temps de la Révélation : un dessin, deux ou trois mots, une phrase dessous.</summary>
         private void ShadowStep(RectTransform panel, string sprite, string title, string text, float cx, float y)
         {
@@ -200,7 +211,7 @@ namespace Deck.UI
         public string DebugShadowDoorState = "";
 
         /// <summary>
-        /// « Déplacer la Porte » (13 décembre au soir) : le 4e rang de la page noire (ce n'est pas un œil, et il ne sert qu'une fois par possédé).
+        /// « Déplacer la Porte » (13 décembre au soir) : le 4e rang de la page noire (ce n'est pas un œil ; une fois par étage).
         /// Une porte entrouverte qui luit quand il est possible, l'anneau rouge quand le Murmure le souffle ; un clic sur la porte la fait partir,
         /// comme le bouton du bas de la carte.
         /// </summary>
@@ -214,8 +225,8 @@ namespace Deck.UI
             bool whispered = st == "pret" && s.whisperEye == d.id;
             Image icon = ShadowPower(panel, d.used ? "porte_faite" : "porte_prete", 100f, st == "reserve", whispered, d.name,
                 st == "fait" ? "DÉJÀ FAIT" : st == "pret" ? "PRÊT" : "EN RÉSERVE", st == "pret" ? UiKit.Ochre : ShadowDim,
-                st == "fait" ? "Une seule fois dans la partie." : st == "pret" ? "Clique la porte, une fois dans la partie." : "Pendant le vote, une fois dans la partie.",
-                "Elle part loin. Les annonces ne valent plus rien, et " + (f.grid != null && f.grid.chiefPerFloor ? "le Chef relit la boule." : "on élit un nouveau Chef."),
+                st == "fait" ? "Déjà déplacée à cet étage." : st == "pret" ? "Clique la porte, une fois par étage." : "Pendant le vote, une fois par étage.",
+                "Elle change de case. Les annonces ne valent plus rien, et " + (f.grid != null && f.grid.chiefPerFloor ? "le Chef relit la boule." : "on élit un nouveau Chef."),
                 d.used, lx, lw, cy);
             if (whispered) DebugShadowWhisperEye = d.id;
             if (st == "pret" && icon != null && d.a >= 0)
