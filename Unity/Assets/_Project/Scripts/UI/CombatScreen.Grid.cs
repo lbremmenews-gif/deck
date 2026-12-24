@@ -720,7 +720,8 @@ namespace Deck.UI
             {
                 int say = k;
                 int col = (k - 1) % 4, row = (k - 1) / 4;
-                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1335f + col * 146f, 386f + row * 64f, 136f, 56f, 28f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
+                Button b = KitButton(_phase, k == g.lantern ? "bouton_jaune" : "bouton_creme", k.ToString(), 1335f + col * 146f, 386f + row * 64f, 136f, 56f, 28f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
+                ReachOnHover(b.targetGraphic, g, g.x, g.y, k);   // le vrai nombre est en jaune ; la souris allume les cases que chaque annonce désigne
                 DebugTarget("grid:say" + k, b.targetGraphic);
                 DebugBallSays++;
             }
@@ -1117,6 +1118,7 @@ namespace Deck.UI
                 if (!a.old)
                 {
                     MakeClickable(row, () => { if (!_gridChecked.Remove(k)) _gridChecked.Add(k); Redraw(); });
+                    if (!on) ReachOnHover(row, g, a.x, a.y, a.val);
                     DebugTarget("grid:ann" + i, row);
                 }
                 DebugGridAnnounces++;
