@@ -30,7 +30,7 @@ namespace Deck.UI
         {
             Directory.CreateDirectory(dir);
             yield return new WaitForSecondsRealtime(1.2f);
-            if (_hasBook)
+            if (_hasBook && _current == Page.Cover)   // après ACCUEIL, le Livre peut être déjà ouvert
             {
                 ResumeTest.Say("Livre fermé, la couverture dit « " + (_coverHint != null ? _coverHint.text : "") + " »", _current == Page.Cover && _coverHint != null && _coverHint.text == CoverHintSaved);
                 yield return Shot(Path.Combine(dir, "unity_reprise_couverture.png"));
