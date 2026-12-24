@@ -396,10 +396,13 @@ namespace Deck.UI
             var cg = strip.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             if (sound != null) Sfx.Play(sound, 0.7f);
-            float start = Now;
+            float start = Now, last = Now;
             _fezAnim.Add(now =>
             {
                 if (strip == null) return false;
+                // une page ouverte (menu, réglages, pioche, carte, Collection) : la bande passait par-dessus son titre ; elle s'efface et attend
+                if (_popupOpen || _colOpen) { cg.alpha = 0f; start += Mathf.Max(0f, now - last); last = now; return true; }
+                last = now;
                 float k = now - start;
                 cg.alpha = k < 0.3f ? k / 0.3f : k > seconds - 0.5f ? Mathf.Clamp01(1f - (k - seconds + 0.5f) / 0.5f) : 1f;
                 if (k > seconds) { Destroy(strip.gameObject); return false; }
