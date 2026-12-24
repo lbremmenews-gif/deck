@@ -137,6 +137,8 @@ namespace Deck.Sim
                 // CURIOS=0 : pas de Curiosités à la place des Conclaves (19 décembre) ; SUITE_VIE=0 : Napoléon vend la place pour l'étage seulement
                 // la prison de Guantanamen : PRISON=0 sans elle ; CLE=3 : les robots ne vont à la clé qu'à 3 pas ou moins (-1 : jamais)
                 if (Environment.GetEnvironmentVariable("PRISON") == "0") opt.Prison = false;
+                // MINIJEUX=0 : sans les événements en mini-jeux (24 décembre)
+                if (Environment.GetEnvironmentVariable("MINIJEUX") == "0") opt.Live = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("CLE"), out int cleDist)) ArcanaGame.BotsCleDist = cleDist;
                 if (int.TryParse(Environment.GetEnvironmentVariable("CURIOS"), out int curios)) opt.Map.Curios = curios;
                 if (fleeGain != -99) opt.Map.FleeGain = fleeGain;

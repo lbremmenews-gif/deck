@@ -26,6 +26,8 @@ joueurs au moins (`LiveRules`, `Rules/Flow/ArcanaGame.Live.cs`). Le tirage est �
 | `pape` Le Direct du Pape Reptilien | une caméra chacun sur un morceau du Pape ; quand sa peau glisse, un seul le voit ; clic droit = crier « Maintenant ! », clic = passer à l'antenne ; toute la table sauf un doit cliquer avant que l'écaille disparaisse ; deux clics pour rien = un scandale | 4 preuves sur 6 : 60 pièces, et 25 de plus au plus rapide | 2 ou 3 : 30 pièces, et le scoop | -6 PV (moins de 2 preuves, ou trois scandales et trop peu de preuves) |
 
 Avec un possédé, des robots réussissent entre un quart et deux tiers du temps à quatre ; sans possédé, 87 à 100 % (`Sim minijeux 500`).
+Ils ne rendent la partie ni plus facile ni plus dure : sur 600 parties de robots avec et sans eux, même étage atteint (1,75), même pas où la table meurt
+(25 et 26), autant de combats (8,6 et 8,7), dix pièces de plus en arrivant à l'hôtel (`Sim cartejeu 300`, et `MINIJEUX=0` pour les retirer).
 
 ## Comment ça marche
 
