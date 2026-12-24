@@ -308,6 +308,7 @@ namespace Deck.UI
         private const float QuietY = 842f, QuietHigh = 44f, QuietZ = 0.5f, QuietRoll = 0.9f;   // le milieu de la moquette, sa largeur ; la taille du tricycle ; en combien de temps elle se déroule
         /// <summary>Pour l'essai : l'instant où le tricycle passe sous le nez des anges.</summary>
         public float DebugTricycleAt = -10f;
+        public bool DebugQuietRide => _fx != null && _fx.Find("Moquette") != null;
 
         /// <summary>
         /// La table arrive sans bruit (ArcanaCombat.Quiet) : un rouleau de moquette se déroule en bas de la page, les héros passent dessus en tricycle, tout doucement devant

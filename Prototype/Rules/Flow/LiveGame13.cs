@@ -51,6 +51,8 @@ namespace Deck.Rules.Flow
         public static int Half = 3;
         /// Seconds : la soupe est arrivée à la sortie bien avant. Back : son retard au départ ; Late : quand elle arrive à la sortie ; Far : jamais plus loin derrière.
         public static float Seconds = 62f, Back = 13f, Late = 56f, Far = 17f;
+        /// Le temps de comprendre qui tient quoi : dans le premier couloir, la soupe ne nous avale pas avant Mercy secondes ; elle reste à Close derrière.
+        public static float Mercy = 20f, Close = 2.5f;
         public static float Top = 3.5f, Kick = 0.5f, Alone = 3.1f, Aside = 1.25f, BendTime = 0.9f, TableTime = 3.2f, WallTime = 1.4f, StuckTime = 0.9f, Reach = 7.5f, Seen = 14f;
         /// Où commence et où finit un couloir ; à quel point il faut être sur le côté pour prendre le virage ; jusqu'où va la roue ; la moitié du tricycle.
         public const float StartS = 1.6f, EndS = 1.3f, Side = 0.28f, Edge = 0.84f, Wide = 0.16f;
@@ -135,6 +137,7 @@ namespace Deck.Rules.Flow
             for (int s = 0; s < N; s++) if (!In[s].held) _stale[s] = false;
             // la soupe : lente d'abord, puis de plus en plus vite ; jamais trop loin derrière
             float all = Total(Rooms, 0f), pace = (all + Back) / Late; _soup = Math.Max(_soup + pace * (0.72f + 0.56f * Math.Min(1f, T / Late)) * dt, Total(_room, _s) - Far);
+            if (_room == 0 && T < Mercy) _soup = Math.Min(_soup, Total(_room, _s) - Close);
             if (Gap <= 0f) { Finish(); return; }
             float want = (Pulled(Right) ? 1f : 0f) - (Pulled(Left) ? 1f : 0f); _lean += (want - _lean) * Math.Min(1f, dt * 9f); _rub = 0;
             if (_phase == Wall) { float p = P; _s = p < 0.16f ? Long[_room] - EndS + (EndS + 0.5f) * p / 0.16f : Long[_room] + 0.5f - 4.2f * Smooth((p - 0.16f) / 0.84f); }

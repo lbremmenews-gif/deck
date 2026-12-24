@@ -1430,7 +1430,8 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Tricycle_la_soupe_rattrape_qui_ne_pedale_pas_et_six_couloirs_menent_dehors()
         {
-            LiveTricycle g = Trike(4, -1, 4); Run(g, 60f); Assert.True(g.Over); Assert.True(g.T < 40f, g.T.ToString()); Assert.Equal((0, 0), (g.Result.Level, g.Result.N)); Assert.Equal(0f, g.ViewFor(0).tricycle.gap);
+            LiveTricycle g = Trike(4, -1, 4); Run(g, 60f); Assert.True(g.Over); Assert.InRange(g.T, LiveTricycle.Mercy, 40f); Assert.Equal((0, 0), (g.Result.Level, g.Result.N));   // mais pas avant qu'on ait eu le temps de comprendre qui tient quoi
+            Assert.Equal(0f, g.ViewFor(0).tricycle.gap);
             foreach (int seats in new[] { 3, 4 }) { LiveTricycle w = Trike(seats, -1, 4, 5); Ride(w, 0, () => false); Assert.True(w.Over && w.Escaped); Assert.Equal((2, 6), (w.Result.Level, w.Result.N)); Assert.InRange(w.T, 30f, 50f); }
         }
 

@@ -79,7 +79,7 @@ namespace Deck.Rules.Arcana
                     title = "Voix";
                     return "Une voix sans auteur va se faire entendre : un mauvais tour, sur un héros ou sur un ange. Personne ne sait d'où elle vient.";
                 case MoveOp.Wait:
-                    if (Is(f, Trait.Sommeil)) { title = "Sommeil"; return name + " dort. Il ne fera rien tant que personne ne le touche."; }
+                    if (Is(f, Trait.Sommeil) && !(f.Awake && Surprised)) { title = "Sommeil"; return name + " dort. Il ne fera rien tant que personne ne le touche."; }
                     if (Surprised) { title = "Surprise"; return name + " n'a rien entendu venir : ce tour, il ne fera rien."; }
                     if (hand) { title = "Coup annulé"; return name + " secoue ses doigts : son coup de ce tour est annulé."; }
                     title = "Repos";
