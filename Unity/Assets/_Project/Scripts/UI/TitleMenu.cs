@@ -751,7 +751,7 @@ namespace Deck.UI
                 Local(l.rectTransform, -215, y - (hint != null ? 9 : 0), 330, 30);
                 if (hint != null)
                 {
-                    TextMeshProUGUI h = Txt(panel, hint, 14, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+                    TextMeshProUGUI h = Txt(panel, hint, 15, Color.Lerp(UiKit.Muted, UiKit.Ink, 0.45f), false, TextAlignmentOptions.MidlineLeft); // revue 45 : gris trop pâle
                     h.fontStyle = FontStyles.Italic;
                     Local(h.rectTransform, -215, y + 14, 330, 20);
                 }
