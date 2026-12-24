@@ -246,15 +246,19 @@ namespace Deck.UI
         private void LivePopBuild(RectTransform top)
         {
             TextMeshProUGUI t = FairTxt(top, "", 0, 0, 700, 160, 110, UiKit.Cream);
+            t.textWrappingMode = TextWrappingModes.NoWrap; // « SCANDALE ! » se coupait en « SCANDAL / E ! » (revue 46)
             t.outlineWidth = 0.22f; t.outlineColor = new Color32(29, 26, 35, 255);
+            float wide = 1f; // un mot long près d'un bord se réduit pour rester entier à l'écran
             _mapAnim.Add((now, st) =>
             {
                 if (t == null) return;
                 float u = (now - _livePopAt) / 0.9f; bool on = u >= 0f && u < 1f;
                 t.enabled = on; if (!on) return;
-                t.text = _livePopText; t.color = new Color(_livePopColor.r, _livePopColor.g, _livePopColor.b, 1f - Mathf.Clamp01((u - 0.6f) / 0.4f));
-                LivePut(t, Mathf.Clamp(_livePopX, 240f, 1680f), _livePopY - 90f * u);
-                t.transform.localScale = Vector3.one * (u < 0.15f ? 0.5f + 0.7f * u / 0.15f : 1.2f - 0.2f * Mathf.Clamp01((u - 0.15f) / 0.2f));
+                if (t.text != _livePopText) { t.text = _livePopText; wide = t.Measure(_livePopText).x * 1.2f; }
+                float px = Mathf.Clamp(_livePopX, 240f, 1680f), pop = Mathf.Min(1f, (2f * Mathf.Min(px, 1920f - px) - 40f) / Mathf.Max(1f, wide));
+                t.color = new Color(_livePopColor.r, _livePopColor.g, _livePopColor.b, 1f - Mathf.Clamp01((u - 0.6f) / 0.4f));
+                LivePut(t, px, _livePopY - 90f * u);
+                t.transform.localScale = Vector3.one * pop * (u < 0.15f ? 0.5f + 0.7f * u / 0.15f : 1.2f - 0.2f * Mathf.Clamp01((u - 0.15f) / 0.2f));
             });
         }
 

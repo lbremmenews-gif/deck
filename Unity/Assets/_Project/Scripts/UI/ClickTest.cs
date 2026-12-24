@@ -1897,15 +1897,17 @@ namespace Deck.UI
                 }
                 else if (id == "pape")
                 {
-                    // un clic : mon ampoule s'allume ; clic droit : « MAINTENANT ! » (crié pour rien : la table peut y gagner un scandale)
-                    var button = new Vector2(960f, 850f);
+                    // un clic : mon ampoule s'allume ; clic droit : « MAINTENANT ! ». On attend une vraie écaille : crié pour rien, les robots suivaient,
+                    // et trois scandales finissaient la partie avant la première preuve (revue 46)
+                    var button = new Vector2(960f, 850f); int stamp = Screen.DebugLiveView != null ? Screen.DebugLiveView.pape.stamp : 0;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 25f && game.LiveNow is Deck.Rules.Flow.LivePape wait && !wait.Over && wait.SlipSeat < 0;) yield return null;
                     yield return Click(button); yield return new WaitForSecondsRealtime(0.25f);
                     Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.pape.lit.Count && Screen.DebugLiveView.pape.lit[me] >= 0f, "un clic : je passe à l'antenne, et mon ampoule s'allume");
                     yield return Shot("../mini-jeux/unity_pape_bouton.png", false);
                     yield return Click(button, true); yield return new WaitForSecondsRealtime(0.25f);
                     Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LivePape.Now), "clic droit : je crie « MAINTENANT ! »");
                     // ensuite je joue bien : ma caméra montre l'écaille, je crie et je clique ; une autre la montre, je clique
-                    bool slip = false, lure = false, proofShot = false, scandalShot = false; int proofs = 0, stamp = Screen.DebugLiveView != null ? Screen.DebugLiveView.pape.stamp : 0, tried = -1;
+                    bool slip = false, lure = false, proofShot = false, scandalShot = false; int proofs = 0, tried = -1;
                     for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 70f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LivePape pape && !pape.Over;)
                     {
                         var p = Screen.DebugLiveView.pape; proofs = pape.Proofs;
@@ -6865,6 +6867,21 @@ namespace Deck.UI
             Check(Screen.DebugArrivalsDone > done0 && hu != null && Screen.DebugFiolePos(hu.slot).x >= 0f,
                 "lot FI : un clic sur la fiche, et elle file dans sa poche (poche " + (hu != null ? hu.slot.ToString() : "?") + ", " + (hu != null ? Screen.DebugFiolePos(hu.slot).ToString() : "") + ")");
             yield return Shot(dir + "unity_fiole_dans_sa_poche.png");
+            // la fiche d'une fiole rare, puis d'une louche : le tirage n'en donne pas à coup sûr, on les fait arriver pour l'image
+            var flasks = Deck.Rules.Arcana.ArcanaContent.Build().Fioles;
+            foreach (bool louche in new[] { false, true })
+            {
+                string id = flasks.Where(k => louche ? k.Value.Louche : k.Value.Rare && !k.Value.Louche).Select(k => k.Key).FirstOrDefault();
+                string kind = louche ? "louche" : "rare";
+                if (id == null) { Check(false, "lot FI : une fiole " + kind + " existe"); continue; }
+                Screen.DebugFioleArrival(id, 0);
+                for (float w = 0f; Screen.DebugArriving != id && w < 8f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                yield return new WaitForSecondsRealtime(0.9f);
+                Check(Screen.DebugArriving == id, "lot FI : la fiche d'une fiole " + kind + " (« " + Screen.DebugArriving + " »)");
+                yield return Shot(dir + "unity_fiole_nouvelle_" + kind + ".png");
+                Screen.DebugSkipArrival();
+                for (float w = 0f; Screen.DebugArriving != "" && w < 5f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            }
             _c.botsForOtherSeats = bots; _c.fullGame = full;
         }
 
@@ -8578,6 +8595,7 @@ namespace Deck.UI
             Check(nb != null, "lot CF : une case voisine d'un Conclave");
             if (nb == null) { restore(); yield break; }
             nb.Done = true; nb.Seen = true; game.Grid.Pos = nb;
+            foreach (int far in new[] { 5, 4, 3 }) game.Grid.Announce(chief, far); // plusieurs annonces : la liste raccourcie sous l'élection se voit sur l'image
             foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapMove, into));
             yield return new WaitForSecondsRealtime(0.6f);
             var ge = View(loyal).flow;
@@ -8592,6 +8610,8 @@ namespace Deck.UI
             int T = _c.Authority.Players.First(p => p != chief && p != loyal);
             yield return Click(Screen.DebugTargetStage("grid:elect" + T));
             yield return new WaitForSecondsRealtime(0.4f);
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
+            yield return Shot(dir + "unity_conclave_mon_vote.png");
             foreach (int p in _c.Authority.Players.Where(p => p != loyal))
                 _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.Elect, p == chief ? -1 : p == T ? chief : T));
             _c.SelectSeat(loyal); yield return new WaitForSecondsRealtime(1.0f);   // l'écran suit (l'avis « Le Conclave » passe par-dessus la carte)
