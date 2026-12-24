@@ -7172,3 +7172,9 @@ L'Échelle	天梯
 Le Firmament	苍穹
 Le Jardin	花园
 La Mer de Verre	玻璃海
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

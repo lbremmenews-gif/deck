@@ -7180,3 +7180,9 @@ L'Échelle	La Escalera
 Le Firmament	El Firmamento
 Le Jardin	El Jardín
 La Mer de Verre	El Mar de Cristal
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

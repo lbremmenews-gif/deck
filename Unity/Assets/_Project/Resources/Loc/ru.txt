@@ -7206,3 +7206,9 @@ L'Échelle	Лестница
 Le Firmament	Твердь
 Le Jardin	Сад
 La Mer de Verre	Стеклянное море
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

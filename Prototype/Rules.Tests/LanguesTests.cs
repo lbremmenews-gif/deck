@@ -176,6 +176,7 @@ namespace Deck.Rules.Tests
         [InlineData("+1 AVEU", "+1 CONFESSION")]
         [InlineData("touche 3", "key 3")]
         [InlineData("I · L'ÉCHELLE", "I · THE LADDER")]
+        [InlineData("I  ·  L'ÉCHELLE", "I  ·  THE LADDER")]
         [InlineData("24 décembre", "December 24")]
         [InlineData("QUELQUE CHOSE D'HORRIBLE VA SE PASSER", "SOMETHING HORRIBLE IS ABOUT TO HAPPEN")]
         [InlineData("3 cartes de base retirées", "3 basic cards removed")]
