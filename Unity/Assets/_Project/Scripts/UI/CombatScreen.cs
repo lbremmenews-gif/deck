@@ -617,7 +617,7 @@ namespace Deck.UI
             _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : back ? "REPRENDRE MON TOUR" : "EN ATTENTE");
             _endT.color = canEnd || back ? UiKit.Ink : UiKit.Muted;
             if (_endCap != null) _endCap.SetActive(!back);   // E ne reprend pas le tour : pas d'étiquette
-            JailBanner(canEnd ? jailCage : -1);
+            JailBanner(!canEnd ? null : jailCage >= 0 ? JailWords(jailCage) : CellWords(v));
             }
 
             // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.

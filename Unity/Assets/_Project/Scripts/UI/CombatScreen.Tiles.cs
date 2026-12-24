@@ -21,7 +21,7 @@ namespace Deck.UI
         public float DebugTileText;
 
         /// <summary>Le lieu derrière les vignettes, assombri. Sans lieu : la nuit et une lueur.</summary>
-        private static readonly Dictionary<string, string> TileDecors = new Dictionary<string, string> { { "La Fête foraine", "foire_allee" } };
+        private static readonly Dictionary<string, string> TileDecors = new Dictionary<string, string> { { "La Fête foraine", "foire_allee" }, { F.ArcanaGame.PrisonName, "scene_lieu_prison" } };
 
         /// <summary>Tests : montre cet avis tout de suite, par-dessus l'écran du moment.</summary>
         public void DebugShowNotice(F.NoticeV n)

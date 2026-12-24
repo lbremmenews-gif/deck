@@ -21,7 +21,7 @@ namespace Deck.Rules.Flow
     {
         public const string PrisonPlace = "prison", PrisonName = "La prison de Guantanamen", CleName = "La Clé";
         public const int PrisonUpgrades = 2, PrisonRelics = 2;
-        /// Tant qu'elle n'est pas sortie, un mystère sur PrisonOdds est la prison.
+        /// Tant qu'elle n'est pas sortie, un mystère sur PrisonOdds est la prison (0 : jamais, pour les essais au clic écrits sur des graines d'avant).
         public static int PrisonOdds = 2;
         /// Réglage des robots : ils vont chercher la clé quand elle est à ce nombre de pas, ou moins.
         public static int BotsCleDist = 6;
@@ -31,7 +31,7 @@ namespace Deck.Rules.Flow
 
         /// Le siège du prisonnier (-1 : la prison est vide).
         public int Prisoner => Run.Prisoner;
-        private bool PrisonDue => Opt.Prison && !_gPrisonDone && N >= 3 && Prisoner < 0 && Grid.CanPlaceCle;
+        private bool PrisonDue => Opt.Prison && PrisonOdds > 0 && !_gPrisonDone && N >= 3 && Prisoner < 0 && Grid.CanPlaceCle;
 
         public static string PrisonText => "Celui qui y entre se bat depuis sa cellule, sans son jeu, jusqu'à la clé ou l'étage suivant. Chacun des autres reçoit "
             + PrisonRelics + " reliques et " + PrisonUpgrades + " cartes améliorées.";

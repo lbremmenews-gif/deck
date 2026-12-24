@@ -130,6 +130,8 @@ namespace Deck.UI
                 case "chapitre": Sfx.Play("etape"); break;
                 case "delivrance": Sfx.Play("heros_releve"); break;
                 case "tresor": Sfx.Play("or"); break;   // La Carte au trésor : le coffre est trouvé
+                case "prison": Sfx.Play("chaine"); break;        // la prison de Guantanamen se ferme
+                case "prison_ouvre": Sfx.Play("cles"); break;
             }
         }
 

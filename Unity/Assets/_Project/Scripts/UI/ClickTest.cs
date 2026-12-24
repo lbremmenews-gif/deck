@@ -48,7 +48,7 @@ namespace Deck.UI
                 // les lots écrits sur des graines précises retrouvent leurs cartes. Le lot RV vérifie les vrais réglages de son côté.
                 ArcanaAuthority.OldFloors = true;
                 Deck.Rules.Flow.ArcanaGame.LongueVueOdds = 4; Deck.Rules.Flow.ArcanaGame.TollOdds = 3; Deck.Rules.Flow.ArcanaGame.TollPerFloor = 0;
-                Deck.Rules.Flow.ArcanaGame.ComplotPercent = 0;
+                Deck.Rules.Flow.ArcanaGame.ComplotPercent = 0; Deck.Rules.Flow.ArcanaGame.PrisonOdds = 0;   // la prison : seulement au lot PRI
                 if (c.Authority != null && c.Authority.Game != null) c.Authority.Game.Cat.Balance.FoeDamagePercent = 100; // la partie déjà ouverte par la scène
             }
             Debug.Log("[CLIC] coups des anges : " + (ArcanaAuthority.SoftBlows ? "ceux d'avant le 19 décembre (100 %)" : "ceux du vrai jeu"));
@@ -199,6 +199,7 @@ namespace Deck.UI
                 if (lots.Contains("Q")) yield return LotFamiliers(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("Y")) { _parkPointer = true; yield return LotLieuxCarte(me); _parkPointer = false; }
+                if (lots.Contains("PRI")) { _parkPointer = true; yield return LotPrison(me); _parkPointer = false; }
                 if (lots.Contains("W")) yield return LotVictoire(me);
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
@@ -3084,6 +3085,124 @@ namespace Deck.UI
             Check(seen.Any(x => x.StartsWith("info:")), "lot Y : la partie croise au moins un compte rendu");
             Check(clicked, "lot Y : un vrai clic dans un lieu");
             Deck.Authority.ArcanaAuthority.GrandMapMode = false; _c.fullGame = full;
+        }
+
+        /// <summary>
+        /// Lot PRI, la prison de Guantanamen (Loïc, 24 décembre ; règle : Rules/Flow/ArcanaGame.Prison.cs), en trois parties : le vote dans son lieu
+        /// (un vrai clic sur un boulet), l'entrée en prison en vignettes, les cartes améliorées, la clé et « en prison » sur la carte, l'endroit de
+        /// la clé ; un combat vu du prisonnier, puis d'un allié ; le refus. Captures : ArtDirection/prison/.
+        /// Sur demande seulement (-deck-click-lots PRI).
+        /// </summary>
+        private IEnumerator LotPrison(int me)
+        {
+            const string dir = "../prison/", Name = Deck.Rules.Flow.ArcanaGame.PrisonName;
+            const int PlacePh = (int)Deck.Rules.Flow.FlowPhase.Place, InfoPh = (int)Deck.Rules.Flow.FlowPhase.MapInfo, MovePh = (int)Deck.Rules.Flow.FlowPhase.GrandMap;
+            var away = new Vector2(1400f, 1060f);   // la souris loin des réponses : aucun survol sur les captures
+            bool grand0 = ArcanaAuthority.GrandMapMode, bots0 = _c.botsForOtherSeats, timer0 = ArcanaAuthority.BallTimer, sab0 = Deck.Rules.Flow.ArcanaGame.BotsSabotage;
+            int odds0 = Deck.Rules.Flow.ArcanaGame.PrisonOdds, dist0 = Deck.Rules.Flow.ArcanaGame.BotsCleDist;
+            System.Action restore = () =>
+            {
+                ArcanaAuthority.GrandMapMode = grand0; _c.botsForOtherSeats = bots0; ArcanaAuthority.BallTimer = timer0; Deck.Rules.Flow.ArcanaGame.BotsSabotage = sab0;
+                Deck.Rules.Flow.ArcanaGame.PrisonOdds = odds0; Deck.Rules.Flow.ArcanaGame.BotsCleDist = dist0; CombatScreen.UpgradesForce = false; _c.SelectSeat(me);
+            };
+            // le premier mystère est la prison, et les robots laissent la clé où elle est
+            ArcanaAuthority.GrandMapMode = true; ArcanaAuthority.BallTimer = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = false;
+            Deck.Rules.Flow.ArcanaGame.PrisonOdds = 1; Deck.Rules.Flow.ArcanaGame.BotsCleDist = -1; _c.botsForOtherSeats = false;
+
+            var missing = new[] { "case_cle", "prison_barreaux" }.Where(n => Resources.Load<Sprite>("Ui/" + n) == null)
+                .Concat(Deck.Rules.Arcana.ArcanaContent.PrisonDeck.Distinct().Where(n => Resources.Load<Texture2D>("CardArt/" + n) == null)).ToList();
+            Check(missing.Count == 0, "lot PRI : la case de la clé, la grille et les trois cartes de la cellule se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
+
+            System.Func<int, bool> reach = first =>
+            {
+                for (int seed = first; seed < first + 30; seed++)
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    if (_c.AdvanceUntil(me, v => v.over || (v.hasFlow && v.flow.phase == PlacePh && v.flow.grid.placeId == Deck.Rules.Flow.ArcanaGame.PrisonPlace), 6000) && !View(me).over) return true;
+                }
+                return false;
+            };
+            System.Action<int, bool> vote = (answer, all) =>
+            {
+                foreach (int p in _c.Authority.Players)
+                    if (all || p != me) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.PlaceVote, answer));
+            };
+
+            // 1. le vote, l'entrée en prison, la carte, la clé
+            bool at = reach(31);
+            Check(at, "lot PRI : un mystère ouvre « " + Name + " »");
+            if (!at) { restore(); yield break; }
+            var game = _c.Authority.Game;
+            int cell = _c.Authority.Players.First(p => p != me && p != game.Run.Possessed);
+            _c.SelectSeat(me); yield return BeauCalm(1.2f);
+            var slots = Enumerable.Range(0, 10).Where(k => Screen.DebugTargetStage("event:" + k).x > 0f).ToList();
+            Check(Screen.DebugMapSceneId == "lieu_prison" && slots.Count == _c.Authority.Players.Count + 1, "lot PRI : le vote se fait dans son lieu, un boulet par joueur et la clé pour refuser (« " + Screen.DebugMapSceneId + " », " + slots.Count + " choses à cliquer)");
+            yield return Move(away); yield return Shot(dir + "unity_prison_vote.png");
+            yield return Click(Screen.DebugTargetStage("event:" + cell)); yield return new WaitForSecondsRealtime(0.6f);
+            Check(View(me).flow.grid.votes[me] == cell, "lot PRI : un clic sur un boulet vote (" + View(me).flow.grid.votes[me] + ")");
+            yield return Move(away); yield return Shot(dir + "unity_prison_choisi.png");
+            vote(cell, false);
+            _c.SelectSeat(me); yield return new WaitForSecondsRealtime(1.6f);
+            Check(game.Prisoner == cell && Screen.DebugTiles == 8 && Screen.DebugTileText >= 16f, "lot PRI : l'entrée en prison en 8 vignettes (" + Screen.DebugTiles + ", écriture " + Screen.DebugTileText.ToString("0") + ")");
+            yield return Move(away); yield return Shot(dir + "unity_prison_entree.png");
+            CombatScreen.UpgradesForce = true;
+            for (float w = 0f; Screen.DebugUpgradeTitle == "" && w < 5f; w += 0.2f) { if (Screen.DebugNoticeOpen) Screen.DebugReadNotice(); yield return new WaitForSecondsRealtime(0.2f); }
+            yield return new WaitForSecondsRealtime(3.6f);   // les six cartes se retournent l'une après l'autre
+            Check(Screen.DebugUpgradeTitle == Name && Screen.DebugChanges == 6, "lot PRI : puis les 6 cartes améliorées (« " + Screen.DebugUpgradeTitle + " », " + Screen.DebugChanges + ")");
+            yield return Shot(dir + "unity_prison_ameliorations.png");
+            CombatScreen.UpgradesForce = false;
+            bool walk = _c.AdvanceUntil(me, v => v.over || (v.hasFlow && v.flow.phase == MovePh), 1500) && !View(me).over && game.Prisoner == cell;
+            _c.SelectSeat(me); yield return BeauCalm(1.2f);
+            var g = View(me).flow;
+            Check(walk && g.grid.cases.Count(c => c.kind == (int)Deck.Rules.Flow.CaseKind.Cle) == 1 && g.seats.Count(s => s.prison) == 1, "lot PRI : la clé est sur la carte de tous et le prisonnier porte « en prison »");
+            yield return Move(away); yield return Shot(dir + "unity_prison_carte.png");
+            // la table est posée à côté de la clé, puis tout le monde vote d'y entrer
+            var cle = game.Grid.Cle;
+            int into = cle == null ? -1 : Enumerable.Range(0, 4).FirstOrDefault(d => { var n = game.Grid.At(cle.X - Deck.Rules.Flow.GrandMap.Dx[d], cle.Y - Deck.Rules.Flow.GrandMap.Dy[d]); return n != null && n != game.Grid.Door; });
+            if (walk && cle != null)
+            {
+                var from = game.Grid.At(cle.X - Deck.Rules.Flow.GrandMap.Dx[into], cle.Y - Deck.Rules.Flow.GrandMap.Dy[into]);
+                from.Done = true; from.Seen = true; game.Grid.Pos = from;
+                foreach (int p in _c.Authority.Players) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapMove, into));
+                _c.SelectSeat(me); yield return BeauCalm(2.2f);
+                Check(game.Prisoner < 0 && View(me).flow.phase == InfoPh && Screen.DebugMapSceneId == "lieu_cle", "lot PRI : la clé libère le prisonnier, dans son lieu (« " + Screen.DebugMapSceneId + " », prisonnier " + game.Prisoner + ")");
+                yield return Move(away); yield return Shot(dir + "unity_prison_cle.png");
+            }
+
+            // 2. un combat, vu de la cellule puis d'un allié
+            bool fight = false;
+            for (int first = 131; first < 431 && !fight; first += 100)
+            {
+                if (!reach(first)) continue;
+                game = _c.Authority.Game;
+                cell = _c.Authority.Players.First(p => p != me && p != game.Run.Possessed);
+                vote(cell, true);
+                fight = _c.AdvanceUntil(cell, v => v.over || game.Prisoner < 0 || (v.phase == "Combat" && v.hand.Count > 0 && !v.endedTurn), 6000) && !View(cell).over && game.Prisoner == cell;
+            }
+            Check(fight, "lot PRI : un combat commence avec un joueur en prison");
+            if (fight)
+            {
+                _c.SelectSeat(cell); yield return BeauCalm(2.6f);
+                var mine = View(cell); int unit = mine.flow.combat.myHero;
+                Check(mine.hand.All(c => Deck.Rules.Arcana.ArcanaContent.PrisonDeck.Contains(c.cardId)) && mine.hand.Any(c => c.playable) && Screen.DebugCellHero == unit,
+                    "lot PRI : le prisonnier a les cartes de la prison en main, derrière sa grille (" + string.Join(", ", mine.hand.Select(c => c.cardId)) + ")");
+                yield return Move(away); yield return Shot(dir + "unity_prison_combat_cellule.png");
+                _c.SelectSeat(me); yield return BeauCalm(1.6f);
+                Check(Screen.DebugCellHero == unit && View(me).hand.All(c => !c.validTargets.Contains(unit)), "lot PRI : un allié voit la grille et aucune de ses cartes ne peut viser le prisonnier");
+                yield return Move(away); yield return Shot(dir + "unity_prison_combat_allie.png");
+            }
+
+            // 3. la table refuse
+            if (reach(531))
+            {
+                vote(_c.Authority.Players.Count, true);
+                _c.SelectSeat(me); yield return BeauCalm(1.6f);
+                Check(_c.Authority.Game.Prisoner < 0 && View(me).flow.phase == InfoPh && Screen.DebugMapSceneId == "lieu_prison", "lot PRI : la table refuse, la cellule reste vide (« " + Screen.DebugMapSceneId + " »)");
+                yield return Move(away); yield return Shot(dir + "unity_prison_refus.png");
+            }
+            else Check(false, "lot PRI : une troisième prison, pour le refus");
+            restore();
         }
 
         private IEnumerator LotGrandeCarte(int me)

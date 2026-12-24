@@ -523,7 +523,8 @@ namespace Deck.Rules.Flow
         {
             CombatV c = v.combat;
             int p = v.player;
-            List<HeroV> alive = c.heroes.Where(h => h.alive).ToList();
+            // le prisonnier de Guantanamen n'est la cible de personne, ni ange ni allié
+            List<HeroV> alive = c.heroes.Where(h => h.alive && !h.cell).ToList();
             if (c.iAmBoss)
             {
                 if (!c.announcing) return null;
@@ -559,7 +560,8 @@ namespace Deck.Rules.Flow
                 foreach (IntentV it in f.intents)
                 {
                     if (it.kind == "attaque_tous") incoming += it.value * it.hits;
-                    else if (it.kind == "attaque" && (taunt ? me.taunt : it.target == me.id)) incoming += it.value * it.hits;
+                    // le prisonnier ne risque rien : il compte les coups qui attendent les autres
+                    else if (it.kind == "attaque" && (me.cell || (taunt ? me.taunt : it.target == me.id))) incoming += it.value * it.hits;
                     else if (it.kind == "inconnu") incoming += 3;
                 }
             int need = incoming - me.armor;
@@ -572,7 +574,12 @@ namespace Deck.Rules.Flow
                 int target = -1;
                 if (card.aim == 1) target = foes.OrderBy(f => f.hp + f.armor).First().id;
                 // un héros derrière sa porte (ou de l'autre côté de l'écluse) ne reçoit rien de ses alliés : le viser était refusé sans fin
-                else if (card.aim == 2) target = alive.Where(h => h.id == me.id || !h.sealedOff).OrderBy(h => h.hp * 100 / System.Math.Max(1, h.maxHp)).First().id;
+                else if (card.aim == 2)
+                {
+                    HeroV o = alive.Where(h => h.id == me.id || !h.sealedOff).OrderBy(h => h.hp * 100 / System.Math.Max(1, h.maxHp)).FirstOrDefault();
+                    if (o == null) continue;
+                    target = o.id;
+                }
                 else if (card.aim == 3)
                 {
                     HeroV o = alive.Where(h => h.id != me.id && !h.sealedOff).OrderBy(h => h.hp).FirstOrDefault();

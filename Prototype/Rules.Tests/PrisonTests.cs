@@ -230,6 +230,30 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Le_robot_de_secours_joue_avec_un_prisonnier_et_ne_le_vise_jamais()
+        {
+            ArcanaGame g = AtPrison(4);
+            VoteAll(g, 2);
+            Assert.True(GridFlowTests.Play(g, 4, x => x.Phase == FlowPhase.Combat || x.Prisoner < 0));
+            Assert.Equal(2, g.Prisoner);
+            int cell = g.ViewFor(2).combat.myHero, played = 0;
+            var rng = new Rng(9);
+            for (int t = 0; t < 600 && g.Phase == FlowPhase.Combat; t++)
+                for (int s = 0; s < 4 && g.Phase == FlowPhase.Combat; s++)
+                {
+                    FlowIntent it = FlowBot.Act(g.ViewFor(s), rng);
+                    if (it == null) continue;
+                    bool card = it.Kind == IntentKind.PlayCard;
+                    if (card || it.Kind == IntentKind.UseFiole) Assert.NotEqual(cell, it.b);
+                    bool ok = g.Apply(it);
+                    if (s == 2) { Assert.True(ok); if (card) played++; }
+                    else if (!ok) g.Apply(FlowIntent.Of(s, IntentKind.EndTurn));
+                }
+            Assert.NotEqual(FlowPhase.Combat, g.Phase);
+            Assert.True(played > 0);
+        }
+
+        [Fact]
         public void Si_les_autres_tombent_le_combat_est_perdu()
         {
             ArcanaRun run = Run(0);

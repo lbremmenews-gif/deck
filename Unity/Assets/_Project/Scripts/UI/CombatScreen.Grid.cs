@@ -103,6 +103,7 @@ namespace Deck.UI
                 case 17: return "Le Trésor";
                 case 18: return "Le Conclave";
                 case 19: return "La Fête foraine du Diable";
+                case 20: return "La Clé";
                 default: return "Face cachée";
             }
         }
@@ -130,6 +131,7 @@ namespace Deck.UI
                 case 17: return "TRÉSOR";
                 case 18: return "CONCLAVE";
                 case 19: return "FÊTE FORAINE";
+                case 20: return "CLÉ";
                 default: return "";
             }
         }
@@ -157,6 +159,7 @@ namespace Deck.UI
                 case 17: return "case_tresor";
                 case 18: return "case_conclave";
                 case 19: return "case_foire";
+                case 20: return "case_cle";
                 default: return "";
             }
         }
@@ -193,6 +196,7 @@ namespace Deck.UI
                 case 18: return "Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.";
                 case 19: return "La Fête foraine du Diable : des mini-jeux, et des dents à gagner puis à échanger. Elle est loin : chaque pas rend les anges plus forts.";
                 case 17: return "Le Trésor : chacun y gagne " + F.ArcanaGame.TresorHeal + " PV et une carte améliorée, et la table une relique. Mais chaque pas rend les anges plus forts.";
+                case 20: return "La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -266,7 +270,7 @@ namespace Deck.UI
             sb.Append('|').Append(g.announces.Count).Append(':');
             foreach (F.GridAnnounceV a in g.announces) sb.Append(a.old ? 'o' : 'n');
             sb.Append('|').Append(g.facts.Count).Append('|').Append(g.lines.Count).Append('|').Append(g.options.Count).Append('|');
-            foreach (F.SeatV s in f.seats) sb.Append(s.ready ? '1' : '0');
+            foreach (F.SeatV s in f.seats) sb.Append(s.ready ? '1' : '0').Append(s.prison ? 'p' : '-');
             sb.Append('|').Append(g.cases.Count(c => c.kind != 0)).Append('/').Append(g.cases.Count(c => c.done)).Append('|');
             foreach (F.GridCoupV c in g.coups) { sb.Append(c.can ? '1' : '0').Append(c.used ? 'u' : '-').Append(c.left); foreach (int d in c.dirs) sb.Append(d); sb.Append(','); }
             sb.Append('|').Append(g.cases.Count(c => c.rigged)).Append('/').Append(g.cases.Count(c => c.trap));
@@ -486,10 +490,12 @@ namespace Deck.UI
                 bool chief = g.chief == s.player;
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 19;
-                Local(nm.rectTransform, -6f, chief || s.lostArm ? -10f : 0f, 112f, 26f);
-                if (chief || s.lostArm)
+                // en prison : ce mot-là seul (la couronne dit déjà qui est le Chef)
+                string word = s.prison ? "en prison" : (chief ? "Chef" : "") + (chief && s.lostArm ? " · " : "") + (s.lostArm ? "sans bras" : "");
+                Local(nm.rectTransform, -6f, word.Length > 0 ? -10f : 0f, 112f, 26f);
+                if (word.Length > 0)
                 {
-                    TextMeshProUGUI tag = Txt(chip.transform, (chief ? "Chef" : "") + (chief && s.lostArm ? " · " : "") + (s.lostArm ? "sans bras" : ""), 14, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                    TextMeshProUGUI tag = Txt(chip.transform, word, 14, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                     Local(tag.rectTransform, -6f, 13f, 112f, 20f);
                 }
                 if (chief)
