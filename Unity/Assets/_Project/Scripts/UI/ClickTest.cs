@@ -1893,15 +1893,17 @@ namespace Deck.UI
                 }
                 else if (id == "pape")
                 {
-                    // un clic : mon ampoule s'allume ; clic droit : « MAINTENANT ! » (crié pour rien : la table peut y gagner un scandale)
-                    var button = new Vector2(960f, 850f);
+                    // un clic : mon ampoule s'allume ; clic droit : « MAINTENANT ! ». On attend une vraie écaille : crié pour rien, les robots suivaient,
+                    // et trois scandales finissaient la partie avant la première preuve (revue 46)
+                    var button = new Vector2(960f, 850f); int stamp = Screen.DebugLiveView != null ? Screen.DebugLiveView.pape.stamp : 0;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 25f && game.LiveNow is Deck.Rules.Flow.LivePape wait && !wait.Over && wait.SlipSeat < 0;) yield return null;
                     yield return Click(button); yield return new WaitForSecondsRealtime(0.25f);
                     Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.pape.lit.Count && Screen.DebugLiveView.pape.lit[me] >= 0f, "un clic : je passe à l'antenne, et mon ampoule s'allume");
                     yield return Shot("../mini-jeux/unity_pape_bouton.png", false);
                     yield return Click(button, true); yield return new WaitForSecondsRealtime(0.25f);
                     Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LivePape.Now), "clic droit : je crie « MAINTENANT ! »");
                     // ensuite je joue bien : ma caméra montre l'écaille, je crie et je clique ; une autre la montre, je clique
-                    bool slip = false, lure = false, proofShot = false, scandalShot = false; int proofs = 0, stamp = Screen.DebugLiveView != null ? Screen.DebugLiveView.pape.stamp : 0, tried = -1;
+                    bool slip = false, lure = false, proofShot = false, scandalShot = false; int proofs = 0, tried = -1;
                     for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 70f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LivePape pape && !pape.Over;)
                     {
                         var p = Screen.DebugLiveView.pape; proofs = pape.Proofs;

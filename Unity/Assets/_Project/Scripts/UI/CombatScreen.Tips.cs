@@ -133,6 +133,8 @@ namespace Deck.UI
                     // la scène du pas ou la pancarte d'étage passe devant (au-dessus de la couche des bulles) : la bulle d'une case dessous
                     // se dessinait derrière, et son bas dépassait sous la feuille (PC, bêta n° 3 : « qu'il y a dessous. », « Carole Hotels. »)
                     if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
+                    // de même pour un compte rendu plein écran : la bulle d'une case de la carte restait posée sur ses papiers (revue 46, la Planche Ouija)
+                    if (NoticeOpen && !z.rt.IsChildOf(_noticeLayer)) continue;
                     Rect r = StageRectOf(z.rt);
                     if (!r.Contains(m)) continue;
                     key = z; area = r; get = z.get; card = z.card; wide = z.w > 0f ? z.w : TipW; under = z.floor;
