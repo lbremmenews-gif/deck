@@ -5888,6 +5888,19 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+ARCANE XVII  ·  L'ÉTOILE	ARCANO XVII  ·  LA ESTRELLA
+ARCANE XI  ·  LA FORCE	ARCANO XI  ·  LA FUERZA
+ARCANE VII  ·  LE CHARIOT	ARCANO VII  ·  EL CARRO
+ARCANE 0  ·  LE MAT	ARCANO 0  ·  EL LOCO
+ARCANE V  ·  LE PAPE	ARCANO V  ·  EL PAPA
+ARCANE I  ·  LE BATELEUR	ARCANO I  ·  EL MAGO
+ARCANE {0}  ·  {1}	ARCANO {0}  ·  {1}
+au Rat	a la Rata
+au Crapaud	al Sapo
+au Hibou	al Búho
+au Poisson	al Pez
+au Chien	al Perro
+au Serpent	a la Serpiente
 question {0} / 3	pregunta {0} / 3
 À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Al final del combate, el Topo la entregará en lugar de la verdadera. ¿A quién?
 Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Solo una por piso. Puedes cambiar hasta el final del combate.
