@@ -35,7 +35,7 @@ namespace Deck.UI
             _heroFlat.color = _heroHue;
             _heroRays.enabled = _heroRays.sprite != null;
             Color glow = UiKit.Glow(_heroHue, HeroRaysAlpha);
-            _heroRays.color = new Color(1f, 0.97f, 0.88f, glow.a * _heroHue.a / HeroFlatAlpha);
+            _heroRays.color = new Color(glow.r, glow.g, glow.b, glow.a * _heroHue.a / HeroFlatAlpha);
             _heroRays.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(Time.unscaledTime * 8f) * 0.15f % 360f); // par à-coups, comme les affiches
         }
     }
