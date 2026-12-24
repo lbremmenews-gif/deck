@@ -530,3 +530,11 @@ Papier dessous
 \n<size=70%>LIT LA CONSIGNE</size>
 Affiche de fin
 choix:carte{0}
+C'était
+Consigne du moment
+Fond de la ligne
+Image de la bande
+La bande saute
+Le noir
+Réponse
+Écran sombre

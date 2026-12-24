@@ -62,7 +62,7 @@ namespace Deck.Rules.Tests
             foreach (int level in new[] { 0, 1, 2 })
             {
                 ArcanaGame g = Open(id, true); Ready(g);
-                int cards = g.Run.Party.Sum(l => l.Deck.Count), n = id == "garde" ? (level == 0 ? 3 : 2 - level) : level == 2 ? 6 : level == 1 ? 4 : 2;
+                int cards = g.Run.Party.Sum(l => l.Deck.Count), n = Count(id, level);
                 Assert.True(g.LiveEnd(level + "," + n + ",5"));
                 NoticeV note = g.ViewFor(0).notice;
                 Assert.InRange(note.tiles.Count, 1, 6);
@@ -72,9 +72,14 @@ namespace Deck.Rules.Tests
                 if (level == 1) Assert.All(g.Run.Party, l => Assert.True(l.Gold > 100));
                 if (level == 2 && id == "ouija") Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count));
                 if (level == 2 && id == "statue") Assert.Equal(FlowPhase.Event, g.Phase);   // le coffre de reliques
-                if (level == 2 && id == "garde") Assert.All(g.Run.Party, l => Assert.Equal(150, l.Gold));
+                if (level == 2 && (id == "garde" || id == "mandela")) Assert.All(g.Run.Party, l => Assert.Equal(150, l.Gold));
+                if (level == 2 && id == "cassette") Assert.All(g.Run.Party, l => Assert.True(l.Deck.Count(c => c.Up) >= 2));
+                if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
+
+        private static int Count(string id, int level) =>
+            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -230,6 +235,110 @@ namespace Deck.Rules.Tests
                 Assert.True(clean >= 90, id + " à " + seats + " : " + clean);
                 Assert.InRange(dirty, 24, clean - 20);
             }
+        }
+
+        // ------------------------------------------------------------------ la Cassette Maudite
+
+        [Fact]
+        public void Cassette_une_bande_brouillee_une_bande_fausse_par_image_et_le_possede_a_la_vraie()
+        {
+            var g = (LiveCassette)LiveGame.Make("cassette", 4, 2, 11);
+            Run(g, LiveGame.Countdown + 0.1f);
+            for (int s = 0; s < LiveCassette.Shots; s++)
+            {
+                List<CassetteV> all = Enumerable.Range(0, 4).Select(p => g.ViewFor(p).cassette).ToList();
+                Assert.All(all, c => Assert.Equal(s, c.shot));
+                Assert.False(all[2].snow || all[2].hop);
+                Assert.InRange(all.Count(c => c.snow), 0, 1); Assert.InRange(all.Count(c => c.hop), 0, 1);
+                foreach (CassetteV c in all.Where(c => c.hop)) Assert.True(c.count != all[2].count ^ c.color != all[2].color);    // un seul détail est faux
+                foreach (CassetteV c in all.Where(c => !c.hop && !c.snow)) Assert.Equal((all[2].motif, all[2].count, all[2].color), (c.motif, c.count, c.color));
+                Assert.All(all.Where(c => c.snow), c => Assert.Equal(0, c.motif + c.count + c.color));   // celui qui a de la neige ne reçoit rien
+                Run(g, LiveCassette.ShotTime);
+            }
+        }
+
+        [Fact]
+        public void Cassette_la_reponse_la_plus_montree_compte_une_egalite_ne_vaut_rien()
+        {
+            foreach (bool tie in new[] { false, true })
+            {
+                var g = (LiveCassette)LiveGame.Make("cassette", 4, -1, 3);
+                while (g.AskedShot < 0) g.Step(1f / 30f);
+                int good = g.Truth(g.AskedShot), bad = (good + 1) % 4;
+                g.Input(0, new LiveInput(0, 0, false, good)); g.Input(1, new LiveInput(0, 0, false, good)); g.Input(2, new LiveInput(0, 0, false, bad)); g.Input(3, new LiveInput(0, 0, false, tie ? bad : good));
+                Assert.Equal(-1, g.ViewFor(0).cassette.answer);        // la bonne réponse ne part pas avant la fin du vote
+                while (g.ViewFor(0).cassette.phase == 2) g.Step(1f / 30f);
+                Assert.Equal(tie ? 0 : 1, g.ViewFor(0).cassette.good); Assert.Equal(good, g.ViewFor(0).cassette.answer);
+            }
+        }
+
+        // ------------------------------------------------------------------ l'Effet Mandela
+
+        [Fact]
+        public void Mandela_un_seul_objet_change_et_le_faux_souvenir_en_montre_un_autre()
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                var g = (LiveMandela)LiveGame.Make("mandela", 4, 1, seed);
+                for (int r = 0; r < LiveMandela.Rounds; r++)
+                {
+                    while (g.Phase != 0 || g.T < 0f) g.Step(1f / 30f);
+                    string[] before = Enumerable.Range(0, 4).Select(p => g.ViewFor(p).mandela.room).ToArray();
+                    Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(-1, g.ViewFor(p).mandela.fooled));   // rien ne le dit avant la réponse
+                    int changed = g.Changed, fool = g.Fool, wrong = g.FalseThing;
+                    Assert.NotEqual(1, fool);
+                    while (g.Phase != 2) g.Step(1f / 30f);
+                    for (int p = 0; p < 4; p++)
+                    {
+                        string now = g.ViewFor(p).mandela.room;
+                        int[] diff = Enumerable.Range(0, LiveMandela.Things).Where(i => now[i] != before[p][i]).ToArray();
+                        Assert.Equal(p == fool ? wrong : changed, Assert.Single(diff));
+                    }
+                    for (int p = 0; p < 4; p++) g.Input(p, new LiveInput(0, 0, false, changed));
+                    while (g.Phase == 2) g.Step(1f / 30f);
+                    Assert.Equal(fool, g.ViewFor(0).mandela.fooled);
+                    while (!g.Over && g.Phase == 3) g.Step(1f / 30f);
+                }
+                Assert.Equal(2, g.Result.Level);
+            }
+        }
+
+        // ------------------------------------------------------------------ Zone 51
+
+        [Fact]
+        public void Zone_51_courir_sous_la_lumiere_fait_reculer_et_seul_le_guetteur_la_voit_venir()
+        {
+            var g = (LiveZone)LiveGame.Make("zone51", 4, -1, 4);
+            bool warned = false; float before = 0f;
+            for (int k = 0; k < 2000 && !g.Light; k++)
+            {
+                for (int p = 0; p < 4; p++) g.Input(p, new LiveInput(0, 0, p != 3));
+                g.Step(1f / 30f);
+                List<ZoneV> all = Enumerable.Range(0, 4).Select(p => g.ViewFor(p).zone).ToList();
+                Assert.All(Enumerable.Range(0, 4).Where(p => p != all[0].watcher), p => Assert.False(all[p].warn));
+                warned |= all[0].watcher >= 0 && all[all[0].watcher].warn; before = g.At(0);
+            }
+            Assert.True(warned); Assert.True(before > 15f); Assert.Equal(0f, g.At(3));
+            Run(g, 0.6f, p => new LiveInput(0, 0, p != 3));
+            Assert.True(g.At(0) < before - 10f);
+            Assert.Equal(2, g.ViewFor(0).zone.state[0]); Assert.Equal(0, g.ViewFor(0).zone.state[3]);
+        }
+
+        [Fact]
+        public void Les_jeux_du_lot_2_se_gagnent_sans_possede_et_se_disputent_avec()
+        {
+            foreach (string id in new[] { "cassette", "mandela", "zone51" })
+                foreach (int seats in new[] { 3, 4 })
+                {
+                    int clean = 0, dirty = 0, half = 0;
+                    for (int i = 0; i < 80; i++)
+                    {
+                        if (LiveGame.Make(id, seats, -1, (ulong)i + 1).PlayOut().Level == 2) clean++;
+                        int l = LiveGame.Make(id, seats, i % seats, (ulong)i + 1).PlayOut().Level; if (l == 2) dirty++; if (l > 0) half++;
+                    }
+                    Assert.True(clean >= 60, id + " à " + seats + " sans possédé : " + clean + " sur 80");
+                    Assert.InRange(dirty, 10, 66); Assert.True(half >= 40, id + " à " + seats + " avec possédé : " + half + " sur 80");
+                }
         }
     }
 }
