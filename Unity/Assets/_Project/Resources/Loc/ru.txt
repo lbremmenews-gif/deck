@@ -5910,6 +5910,10 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+question {0} / 3	вопрос {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	В конце боя Крот передаст её вместо настоящей. Кому?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Только одна на этаж. Можно передумать до конца боя.
+LA CARTE	КАРТА
 {0} attaque	{0} [атака|атаки|атак]
 {0} attaques	{0} [атака|атаки|атак]
 {0} parade	{0} [защита|защиты|защит]

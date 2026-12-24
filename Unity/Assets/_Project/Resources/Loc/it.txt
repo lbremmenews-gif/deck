@@ -5885,6 +5885,10 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+question {0} / 3	domanda {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Alla fine del combattimento, la Talpa la consegnerà al posto di quella vera. A chi?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Una sola per piano. Puoi cambiare fino alla fine del combattimento.
+LA CARTE	LA MAPPA
 {0} attaque	{0} [attacco|attacchi]
 {0} attaques	{0} [attacco|attacchi]
 {0} parade	{0} [parata|parate]

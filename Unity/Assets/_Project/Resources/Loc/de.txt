@@ -5929,6 +5929,10 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+question {0} / 3	Frage {0} / 3
+À la fin du combat, la Taupe la remettra à la place de la vraie. À qui ?	Am Ende des Kampfes übergibt der Maulwurf sie statt der echten. An wen?
+Une seule par étage. Tu peux changer jusqu'à la fin du combat.	Nur eine pro Stockwerk. Du kannst bis zum Ende des Kampfes wechseln.
+LA CARTE	DIE LANDKARTE
 {0} attaque	{0} [Angriff|Angriffe]
 {0} attaques	{0} [Angriff|Angriffe]
 {0} parade	{0} [Parade|Paraden]
