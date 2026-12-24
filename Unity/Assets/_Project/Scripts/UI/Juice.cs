@@ -38,6 +38,7 @@ namespace Deck.UI
         private sealed class ChainW
         {
             public RectTransform rt;
+            public Image paper;
             public TextMeshProUGUI text;
             public CanvasGroup cg;
             public int n, damage, hero;
@@ -501,11 +502,22 @@ namespace Deck.UI
                 rt.pivot = new Vector2(0.5f, 1f); // le texte part du haut et grossit vers le bas : il ne remonte jamais sur les états du héros
                 var cg = rt.gameObject.AddComponent<CanvasGroup>();
                 cg.blocksRaycasts = false; cg.interactable = false;
+                // un petit billet dessous (24 décembre) : écrits à même le décor, l'ocre et le rouge des grands enchaînements ne se lisaient pas
+                Image paper = null;
+                Sprite billet = Resources.Load<Sprite>("Ui/billet_papier");
+                if (billet != null)
+                {
+                    var pgo = new GameObject("Billet", typeof(RectTransform));
+                    pgo.transform.SetParent(rt, false);
+                    paper = pgo.AddComponent<Image>();
+                    paper.sprite = billet; paper.type = Image.Type.Sliced; paper.pixelsPerUnitMultiplier = 2.4f; paper.raycastTarget = false;
+                    paper.rectTransform.anchorMin = paper.rectTransform.anchorMax = paper.rectTransform.pivot = new Vector2(0.5f, 1f);
+                }
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
                 t.alignment = TextAlignmentOptions.Top;
                 t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
-                if (t.font != null && t.fontSharedMaterial != null) { try { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } catch (System.NullReferenceException) { } } // en ligne, la police peut ne pas avoir encore son matériau
-                c = new ChainW { rt = rt, text = t, cg = cg };
+                if (paper == null && t.font != null && t.fontSharedMaterial != null) { try { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } catch (System.NullReferenceException) { } } // en ligne, la police peut ne pas avoir encore son matériau
+                c = new ChainW { rt = rt, paper = paper, text = t, cg = cg };
                 Chains[heroId] = c;
             }
             c.hero = heroId; c.x = under.x; c.top = under.y - 48f;
@@ -516,8 +528,9 @@ namespace Deck.UI
             c.size = c.n >= 8 ? 58f : c.n >= 5 ? 50f : 40f;
             string s = c.n >= 2 ? "×" + c.n : "";
             if (c.damage > 0) s += (s.Length > 0 ? "\n" : "") + "<size=62%>" + c.damage + " dégâts</size>";
-            c.text.text = s; c.text.color = col;
-            if (c.text.fontSharedMaterial != null) c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
+            c.text.text = s; c.text.color = c.paper == null ? col : c.n >= 8 ? UiKit.Cream : UiKit.Ink;
+            if (c.paper != null) c.paper.color = c.n >= 8 ? UiKit.Hex(0xe8573f) : c.n >= 5 ? UiKit.Hex(0xf0c04a) : Color.white;
+            else if (c.text.fontSharedMaterial != null) c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
             FitChain(c);
         }
 
@@ -546,9 +559,18 @@ namespace Deck.UI
             // hauteur d'encre : « ×N » seul 1,05 fois la taille ; avec la ligne des dégâts 1,6 fois ; les dégâts seuls 0,73 fois
             float size = c.size > 0f ? c.size : 40f;
             float k = c.n >= 2 ? (c.damage > 0 ? 1.6f : 1.05f) : (c.damage > 0 ? 0.73f : 0f);
-            float room = bottom - top;
+            float room = bottom - top - (c.paper != null ? 6f : 0f);
             if (k > 0f && size * k > room) size = Mathf.Max(18f, room / k);
             c.text.fontSize = size;
+            if (c.paper != null)
+            {
+                float w = 0f;
+                try { if (k > 0f && c.text.font != null) w = c.text.Measure(c.text.text).x; } catch (System.Exception) { }   // (police pas prête chez un invité)
+                if (w > 156f) { c.text.fontSize = size = Mathf.Max(16f, size * 156f / w); w = 156f; }   // le billet ne touche pas celui du voisin
+                c.paper.enabled = w > 0f;
+                c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size);
+                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 26f, 64f), size * (k - 0.08f) + 12f);
+            }
             if (k > 0f) { DebugChainBottom = Mathf.Max(DebugChainBottom, top + size * k); DebugChainMinSize = Mathf.Min(DebugChainMinSize, size); }
         }
 

@@ -127,10 +127,7 @@ namespace Deck.UI
             DebugNoticeSceneId = "";
             int id = n.id;
             DebugContestCard = true; DebugContestBall = c.ball; DebugContestStamp = c.lied ? "MENTEUR" : "VRAI"; DebugContestStamped = false;
-            Image veil = Img(_noticeLayer, "__aucun", "Voile"); veil.sprite = null;
-            veil.color = ReportNight;
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
+            NoticeStage(n.title);
             Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, 92, 780, 84);
             rib.color = UiKit.Hex(0xe8573f);
@@ -208,10 +205,6 @@ namespace Deck.UI
             string verdict = n.lines != null && n.lines.Count >= 3 ? n.lines[2] : "";
             if (verdict.Length > 0) ReportVerdict(verdict, 840f);
             DebugNoticeSheet = new Rect(300f, 140f, 1320f, 760f);
-            Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
-            wordBack.color = ReportNight;
-            Place(wordBack.rectTransform, 1846, 1028, 170, 34);
-            wordBack.raycastTarget = false;
             SuiteTab(_noticeLayer, "suite", () => { _noticeSeen[seat] = id; ClearNotice(); });
             return true;
         }

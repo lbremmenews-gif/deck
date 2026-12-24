@@ -26,7 +26,7 @@ namespace Deck.UI
             UiKit.Stretch(flat.rectTransform);
             Image rays = Img(clip, "notes_rayons", "Rayons"); rays.raycastTarget = false;
             rays.enabled = rays.sprite != null;
-            rays.color = new Color(1f, 1f, 1f, EpRays);
+            rays.color = UiKit.Glow(flat.color, EpRays);
             Local(rays.rectTransform, 0f, EpH * 0.6f, 3000f, 3000f);
             rays.gameObject.AddComponent<StepSpin>();
             Image frame = Img(box, "fin_affiche", "Cadre"); frame.raycastTarget = false; UiKit.Stretch(frame.rectTransform);

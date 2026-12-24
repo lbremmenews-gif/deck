@@ -64,7 +64,7 @@ namespace Deck.UI
             if (!_rewardIntroDone && !r.done)
             {
                 // en mode enquête : le procès-verbal du combat et la piste glissée, à la place du simple ruban
-                if (DrawVictoryReport(f, r, () => { _rewardIntroDone = true; Redraw(); })) return;
+                if (DrawVictoryReport(f, r, () => { _rewardIntroDone = true; if (_v != null) DrawOthers(_v); Redraw(); })) return;
                 string line = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
                 string bledLine = BledLine(f, r, v.playerId);
                 if (bledLine.Length > 0) line += "\n" + bledLine;
@@ -336,7 +336,7 @@ namespace Deck.UI
         }
 
         /// <summary>Captures : passe le ruban de fin (combat gagné ou partie finie).</summary>
-        public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; _finaleUntil = -10f; Redraw(); } // saute aussi l'attente du dernier coup (CombatScreen.Finale.cs)
+        public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; _finaleUntil = -10f; if (_v != null) DrawOthers(_v); Redraw(); } // saute aussi l'attente du dernier coup (CombatScreen.Finale.cs)
 
         /// <summary>Essai en ligne : le bouton QUITTER de la feuille de fin.</summary>
         public void DebugQuitAtEnd() => QuitToTitle();

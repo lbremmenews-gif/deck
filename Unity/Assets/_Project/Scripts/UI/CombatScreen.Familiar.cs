@@ -62,7 +62,7 @@ namespace Deck.UI
             float bottom = -1f;
             foreach (FamW fw in _familiars.Values)
                 if (fw != null && fw.heroId == heroId && fw.labels != null)
-                    bottom = Mathf.Max(bottom, fw.home.y + fw.size * 0.5f + 34f + fw.lift + 17f + 10f);
+                    bottom = Mathf.Max(bottom, fw.home.y + fw.size * 0.5f + 40f + fw.lift + 18f + 10f);
             return bottom;
         }
         /// <summary>Apparitions prévues par le lot en cours (héros → heure) : le nouveau familier est posé, caché, jusqu'à cette heure.</summary>
@@ -188,19 +188,19 @@ namespace Deck.UI
             fw.labels = lab;
             Local(lab, 0, 0, fw.size, fw.size + 60f);
             // sous la ligne des barres de PV des héros (elles passent juste sous les pieds du familier), pas dessus
-            float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 34f + fw.lift;
+            float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 40f + fw.lift;
             Image bg = Img(lab, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Ink; Local(bg.rectTransform, 0, y, barW + 4f, 12f);
             Image back = Img(lab, "__aucun", "Vide"); back.sprite = null; back.color = UiKit.Cream; Local(back.rectTransform, 0, y, barW, 8f);
             float r = Mathf.Clamp01(shown / (float)Mathf.Max(1, q.maxHp));
             Image fill = Img(lab, "__aucun", "Plein"); fill.sprite = null; fill.color = UiKit.Red; Local(fill.rectTransform, -barW * (1f - r) * 0.5f, y, barW * r, 8f);
-            TextMeshProUGUI hp = Txt(lab, shown + "/" + q.maxHp, 12, UiKit.Ink, true, TextAlignmentOptions.Center);
+            TextMeshProUGUI hp = Txt(lab, shown + "/" + q.maxHp, 14, UiKit.Ink, true, TextAlignmentOptions.Center);
             hp.outlineWidth = 0.2f; hp.outlineColor = UiKit.Cream;
             hp.alignment = TextAlignmentOptions.Left;
             Local(hp.rectTransform, barW * 0.5f + 8f + 30f, y, 60f, 16f);
             string bite = "Morsure " + q.bite + (q.burn > 0 ? " · Brûlure " + q.burn : "") + (q.all ? " · tous" : "");
-            TextMeshProUGUI b = Txt(lab, bite, 13, UiKit.Ink, true, TextAlignmentOptions.Center);
+            TextMeshProUGUI b = Txt(lab, bite, 15, UiKit.Ink, true, TextAlignmentOptions.Center);
             b.outlineWidth = 0.2f; b.outlineColor = UiKit.Cream;
-            Local(b.rectTransform, 0, y + 17f, fw.size + 60f, 18f);
+            Local(b.rectTransform, 0, y + 18f, fw.size + 70f, 20f);
             TipOnWord(b.rectTransform, "morsure_familier");
             foreach (Graphic g in lab.GetComponentsInChildren<Graphic>()) if (g != b) g.raycastTarget = false;
         }

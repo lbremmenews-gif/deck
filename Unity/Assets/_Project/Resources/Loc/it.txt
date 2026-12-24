@@ -377,8 +377,8 @@ La Brûlure ronge {0} : {1}.	La Bruciatura rode {0}: {1}.
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1: {0} (le Parate costano 1 in più in questo turno).
  sur {0}	 su {0}
 {0} joue {1}.	{0} gioca {1}.
-Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} è giocata due volte.
-Bis : {0} est jouée deux fois.	Bis: {0} è giocata due volte.
+Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} si gioca due volte.
+Bis : {0} est jouée deux fois.	Bis: {0} si gioca due volte.
 {0} gagne un pouvoir : {1}.	{0} ottiene un potere: {1}.
 {0} est rodée : elle est améliorée pour le reste de la partie.	{0} è rodata: resta migliorata per il resto della partita.
 {0} passe dans la main de {1}.	{0} passa nella mano di {1}.
@@ -1337,7 +1337,7 @@ La Couleuvre	La Biscia
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 PV. Morde l'angelo più ferito: 7 danni e 2 Bruciature, e la sua preda è Indebolita.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} evoca {1} ({2} PV, Morso {3}).
 {0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} è nutrito: +{1} PV: +{2} Morso ({3} PV, Morso {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} è nutrito: +{1} PV ({2} PV, Morso {3}).
+{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} ha mangiato: +{1} PV ({2} PV, Morso {3}).
 {0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} è nutrito, +{1} Morso ({2} PV, Morso {3}).
 {0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} è nutrito: +{1} Morso ({2} PV, Morso {3}).
 {0} est nourri ({1} PV, Morsure {2}).	{0} è nutrito ({1} PV, Morso {2}).
@@ -5884,6 +5884,117 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	Il Ratto {0}, reso {1}
+Le Crapaud {0}, rendu {1}	Il Rospo {0}, reso {1}
+Le Hibou {0}, rendu {1}	Il Gufo {0}, reso {1}
+Le Poisson {0}, rendu {1}	Il Pesce {0}, reso {1}
+Le Chien {0}, rendu {1}	Il Cane {0}, reso {1}
+Le Serpent {0}, rendu {1}	Il Serpente {0}, reso {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Scegli la tua reliquia. Se due giocatori vogliono la stessa, decide la sorte.
+{0} / {1} ont choisi	{0} / {1} hanno scelto
+Sang versé	Sangue versato
+POUR LE RAT	PER IL RATTO
+POUR LE CRAPAUD	PER IL ROSPO
+POUR LE HIBOU	PER IL GUFO
+POUR LE POISSON	PER IL PESCE
+POUR LE CHIEN	PER IL CANE
+POUR LE SERPENT	PER IL SERPENTE
+NOUVELLE PAGE  ·  {0}	NUOVA PAGINA  ·  {0}
+Souvenirs du Rat.	Souvenir del Ratto.
+Souvenirs du Crapaud.	Souvenir del Rospo.
+Souvenirs du Hibou.	Souvenir del Gufo.
+Souvenirs du Poisson.	Souvenir del Pesce.
+Souvenirs du Chien.	Souvenir del Cane.
+Souvenirs du Serpent.	Souvenir del Serpente.
+L'anneau commande : {0}. Encore {1}.	L'anello comanda: {0}. Ancora {1}.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} diventa la Preda del Cane: i suoi colpi e i suoi morsi gli fanno +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Partita online · codice <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	Il Ratto, allo scoperto
+Le Crapaud, révélé	Il Rospo, allo scoperto
+Le Hibou, révélé	Il Gufo, allo scoperto
+Le Poisson, révélé	Il Pesce, allo scoperto
+Le Chien, révélé	Il Cane, allo scoperto
+Le Serpent, révélé	Il Serpente, allo scoperto
+Tu reçois {0}.	Ricevi {0}.
+Va avec : {0}.	Va con: {0}.
+{0} tombe.	{0} cade.
+{0} joue Prendre sur Soi sur {1}.	{0} gioca Prendere su di Sé su {1}.
+{0} perd {1} PV (blessure).	{0} perde {1} PV (ferita).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} occhi aperti, uno perso, {2} liberazione prima.
+CHOISIS UNE PORTE ET UNE SOMME	SCEGLI UNA PORTA E UNA SOMMA
+L'anneau commande : la table part {0}. Encore {1}.	L'anello comanda: il tavolo va {0}. Ancora {1}.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	L'anello comanda: il tavolo va {0}. L'anello si spegne.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	La Preda del Cane è caduta: pesca {0} e guadagna {1} energia.
+Payer	Pagare
+Tu as 1 pièce	Hai 1 moneta
+{0} reçoit {1} pièces.	{0} riceve {1} monete.
+Encore {0}.	Ancora {0}.
+BATTERIE	BATTERIA
+INVITER	INVITARE
+PUBLIQUE	PUBBLICO
+MINUIT	MEZZANOTTE
+{0} H	ORE {0}
+LECTURE	PLAY
+sorti	uscito
+avant	prima
+{0} dents	{0} denti
+{0} dent	{0} dente
+{0} DENTS	{0} DENTI
+{0} DENT	{0} DENTE
+{0} pièce	{0} moneta
+Des pièces	Monete
+Essai offert	Prova gratis
+clique pour revenir	clicca per tornare
+Le premier essai est offert.	Il primo tentativo è gratis.
+offert, une fois	gratis, una volta
+cartes, fioles, repos	carte, fiale, riposo
+Les cartes	Le carte
+Le reste	Il resto
+{0}. Elle rejoint ton deck.	{0}. Si unisce al tuo mazzo.
+{0} cartes ou moins	{0} carte o meno
+Ton deck est léger	Il tuo mazzo è leggero
+Personne ne sait qui l'a fait.	Nessuno sa chi è stato.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	Sceglie in segreto dove andrà il tavolo al prossimo spostamento, qualunque sia il voto.
+Vous le verrez en partant, sans savoir qui.	Lo vedrete partendo, senza sapere chi.
+Le possédé l'a voulu.	L'ha voluto il posseduto.
+L'anneau commande : {0}. L'anneau s'éteint.	L'anello comanda: {0}. L'anello si spegne.
+Partie en ligne · code <b>{0}</b>	Partita online · codice <b>{0}</b>
+De ta classe, déjà améliorée.	Della tua classe, già migliorata.
+tes dents sont rachetées	i tuoi denti vengono ricomprati
+Il te reste {0} revanches. Le meilleur score compte.	Ti restano {0} rivincite. Conta il punteggio migliore.
+Il te reste une revanche. Le meilleur score compte.	Ti resta una rivincita. Conta il punteggio migliore.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Accendilo sulla mappa. Scegli da solo le prossime {0} strade.
+PRENDRE L'ANNEAU	PRENDERE L'ANELLO
+CODE DE LA TABLE	CODICE DEL TAVOLO
+Un robot	Un robot
+lit la fin de la partie…	legge la fine della partita…
+choisit son héros…	sceglie il suo eroe…
+{0}, prêt	{0}, pronto
+TES POUVOIRS SUR LA CARTE	I TUOI POTERI SULLA MAPPA
+vers le nord, au départ	a nord, alla partenza
+vers l'est, au départ	a est, alla partenza
+vers le sud, au départ	a sud, alla partenza
+vers l'ouest, au départ	a ovest, alla partenza
+Cases sombres : toi seul les vois	Caselle scure: le vedi solo tu
+{0} carte de base sort de ton deck	{0} carta base esce dal tuo mazzo
+{0} cartes de base sortent de ton deck	{0} carte base escono dal tuo mazzo
+carte de base sort	carta base esce
+cartes de base sortent	carte base escono
+bord de la carte	bordo della mappa
+Ta direction	La tua direzione
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Clicca un cartello, o una casella vicina sulla mappa. Puoi cambiare finché non hanno risposto tutti.
+Tribunal à la fin de l'étage	Tribunale alla fine del piano
+Tribunal à l'étage {0}	Tribunale al piano {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Dietro la Porta, un tribunale, poi il piano successivo. Più il tavolo cammina, più gli angeli sono forti, e anche Melchisedec.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Solo tu vedi le caselle intorno: dillo al tavolo. In parità, decidi tu.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Solo il Capo vede le caselle intorno. Vince la maggioranza.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Solo tu vedi questa cifra. Di' la verità, o altro.
+coche : ses cases s'allument	spunta: le sue caselle si illuminano
+coche : ses cases s'allument  ·  + {0} plus anciennes	spunta: le sue caselle si illuminano  ·  + {0} più vecchie
+coche : ses cases s'allument  ·  + {0} plus ancienne	spunta: le sue caselle si illuminano  ·  + {0} più vecchia
+Un souvenir rare, tout de suite.	Un ricordo raro, subito.
+Une relique, pour toute la partie.	Una reliquia, per tutta la partita.
+en prison	in prigione
 Des événements se jouent en mini-jeux.	Alcuni eventi si giocano come minigiochi.
 À l'essai : la prison de Guantanamen.	In prova: la prigione di Guantanamen.
 Le jeu se lit en sept langues.	Il gioco si legge in sette lingue.
@@ -6674,8 +6785,8 @@ PAS 	PASSI
  Force	 Forza
  Entaille	 Taglio
  Armure	 Armatura
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	Gli annunci non valgono più niente, e il Capo deve rileggere la sfera.
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	Gli annunci non valgono più niente, e si elegge un nuovo Capo.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Gli annunci non valgono più nulla, e il Capo deve rileggere la sfera.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Gli annunci non valgono più nulla, e si elegge un nuovo Capo.
 Page 	Pagina 
 Morsure 	Morso 
 Fiole 	Fiala 

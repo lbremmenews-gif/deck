@@ -368,9 +368,10 @@ namespace Deck.UI
             // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
             // Dans un mini-jeu, la bande du bas montre déjà toute la table.
             // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
-            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair || (F.FlowPhase)f.phase == F.FlowPhase.Live
-                // le hall du Carole Hotel : les héros sont là, en grand, leur vie dessous ; la colonne la redisait par-dessus le mur (24 décembre)
-                || ((F.FlowPhase)f.phase == F.FlowPhase.Hotel && _hotelView == 0)))
+            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair || (F.FlowPhase)f.phase == F.FlowPhase.Live || _pageShow > 0 || VictoryReportUp(f) || TreasureUp(f) || (F.FlowPhase)f.phase == F.FlowPhase.Tribunal || (F.FlowPhase)f.phase == F.FlowPhase.Bag
+                // le hall du Carole Hotel : les héros sont là, en grand, leur vie dessous ; la colonne la redisait par-dessus le mur (24 décembre) ;
+                // au bazar et à l'atelier, elle posait un carré clair sur le décor
+                || (F.FlowPhase)f.phase == F.FlowPhase.Hotel))
             {
                 if (_othersSig != "grille") { UiKit.Clear(_others); _otherLife.Clear(); _otherRows.Clear(); _othersSig = "grille"; }
                 return;
@@ -399,7 +400,7 @@ namespace Deck.UI
             var sb = new StringBuilder();
             foreach (var r in rows)
             {
-                sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive);
+                sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive).Append(r.seat.prison ? "prison" : "");
                 foreach (F.RelicV rl in r.seat.relics) sb.Append(rl.id).Append(',');
                 foreach (F.FioleV fv in r.seat.fioles) sb.Append(fv.id).Append(';');
                 sb.Append(r.seat.fioleSlots);
@@ -414,6 +415,7 @@ namespace Deck.UI
             UiKit.Clear(_others);
             _otherLife.Clear();
             _otherRows.Clear();
+            DebugCellBadges = 0;
             OthersVeil(rows.Select(q => (q.hand, q.en, q.seat)).ToList());
             for (int i = 0; i < rows.Count; i++)
             {
@@ -423,7 +425,9 @@ namespace Deck.UI
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
-                HatBadge(_others, r.cls, 36, y, 40, false);
+                // en prison : des barreaux sur l'écusson, sans le chapeau gagné (il l'attend dehors, comme sur sa carte)
+                if (r.seat.prison) { CellBadge(_others, 36, y, 46, false); DebugCellBadges++; }
+                else HatBadge(_others, r.cls, 36, y, 40, false);
                 // épingles de soupçon sur le portrait ; clic droit : j'épingle (ou retire) le mien
                 PinsOn(_others, f, r.seat.player, 52f, y - 14f, 18f);
                 if (f != null && f.clues) { int pl = r.seat.player; RightClick(sign, () => TogglePin(pl)); }

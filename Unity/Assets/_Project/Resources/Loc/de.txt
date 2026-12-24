@@ -5928,6 +5928,117 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	Ratte {0}, zurück {1}
+Le Crapaud {0}, rendu {1}	Kröte {0}, zurück {1}
+Le Hibou {0}, rendu {1}	Eule {0}, zurück {1}
+Le Poisson {0}, rendu {1}	Fisch {0}, zurück {1}
+Le Chien {0}, rendu {1}	Hund {0}, zurück {1}
+Le Serpent {0}, rendu {1}	Schlange {0}, zurück {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Wähle dein Relikt. Wollen zwei Spieler dasselbe, entscheidet das Los.
+{0} / {1} ont choisi	{0} / {1} haben gewählt
+Sang versé	Vergossenes Blut
+POUR LE RAT	FÜR DIE RATTE
+POUR LE CRAPAUD	FÜR DIE KRÖTE
+POUR LE HIBOU	FÜR DIE EULE
+POUR LE POISSON	FÜR DEN FISCH
+POUR LE CHIEN	FÜR DEN HUND
+POUR LE SERPENT	FÜR DIE SCHLANGE
+NOUVELLE PAGE  ·  {0}	NEUE SEITE  ·  {0}
+Souvenirs du Rat.	Andenken der Ratte.
+Souvenirs du Crapaud.	Andenken der Kröte.
+Souvenirs du Hibou.	Andenken der Eule.
+Souvenirs du Poisson.	Andenken des Fischs.
+Souvenirs du Chien.	Andenken des Hundes.
+Souvenirs du Serpent.	Andenken der Schlange.
+L'anneau commande : {0}. Encore {1}.	Der Ring befiehlt: {0}. Noch {1}.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} wird zur Beute des Hundes: Schläge und Bisse verursachen +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Online-Spiel · Code <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	Ratte, enthüllt
+Le Crapaud, révélé	Kröte, enthüllt
+Le Hibou, révélé	Eule, enthüllt
+Le Poisson, révélé	Fisch, enthüllt
+Le Chien, révélé	Hund, enthüllt
+Le Serpent, révélé	Schlange, enthüllt
+Tu reçois {0}.	Du erhältst {0}.
+Va avec : {0}.	Passt zu: {0}.
+{0} tombe.	{0} fällt.
+{0} joue Prendre sur Soi sur {1}.	{0} spielt Auf sich nehmen auf {1}.
+{0} perd {1} PV (blessure).	{0} verliert {1} LP (Wunde).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} Augen offen, eines verloren, {2} Erlösung davor.
+CHOISIS UNE PORTE ET UNE SOMME	WÄHLE EINE TÜR UND EINEN BETRAG
+L'anneau commande : la table part {0}. Encore {1}.	Der Ring befiehlt: Der Tisch geht {0}. Noch {1}.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	Der Ring befiehlt: Der Tisch geht {0}. Der Ring erlischt.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	Die Beute des Hundes ist gefallen: Er zieht {0} und erhält {1} Energie.
+Payer	Zahlen
+Tu as 1 pièce	Du hast 1 Münze
+{0} reçoit {1} pièces.	{0} erhält {1} Münzen.
+Encore {0}.	Noch {0}.
+BATTERIE	BATTERIE
+INVITER	EINLADEN
+PUBLIQUE	ÖFFENTLICH
+MINUIT	MITTERNACHT
+{0} H	{0} UHR
+LECTURE	PLAY
+sorti	raus
+avant	vorher
+{0} dents	{0} Zähne
+{0} dent	{0} Zahn
+{0} DENTS	{0} ZÄHNE
+{0} DENT	{0} ZAHN
+{0} pièce	{0} Münze
+Des pièces	Münzen
+Essai offert	Freiversuch
+clique pour revenir	klicken: zurück
+Le premier essai est offert.	Der erste Versuch ist gratis.
+offert, une fois	geschenkt, einmal
+cartes, fioles, repos	Karten, Phiolen, Ruhe
+Les cartes	Die Karten
+Le reste	Der Rest
+{0}. Elle rejoint ton deck.	{0}. Sie kommt in dein Deck.
+{0} cartes ou moins	{0} Karten oder weniger
+Ton deck est léger	Dein Deck ist schlank
+Personne ne sait qui l'a fait.	Niemand weiß, wer es war.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	Er wählt heimlich, wohin der Tisch als Nächstes geht, egal wie abgestimmt wird.
+Vous le verrez en partant, sans savoir qui.	Ihr merkt es beim Aufbruch, ohne zu wissen, wer.
+Le possédé l'a voulu.	Der Besessene wollte es so.
+L'anneau commande : {0}. L'anneau s'éteint.	Der Ring befiehlt: {0}. Der Ring erlischt.
+Partie en ligne · code <b>{0}</b>	Online-Spiel · Code <b>{0}</b>
+De ta classe, déjà améliorée.	Aus deiner Klasse, schon verbessert.
+tes dents sont rachetées	deine Zähne werden zurückgekauft
+Il te reste {0} revanches. Le meilleur score compte.	Du hast noch {0} Revanchen. Die beste Punktzahl zählt.
+Il te reste une revanche. Le meilleur score compte.	Du hast noch eine Revanche. Die beste Punktzahl zählt.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Zünde ihn auf der Karte an. Du wählst allein die nächsten {0} Wege.
+PRENDRE L'ANNEAU	DEN RING NEHMEN
+CODE DE LA TABLE	TISCH-CODE
+Un robot	Ein Roboter
+lit la fin de la partie…	liest noch das Spielende…
+choisit son héros…	wählt den Helden…
+{0}, prêt	{0}, bereit
+TES POUVOIRS SUR LA CARTE	DEINE KRÄFTE AUF DER KARTE
+vers le nord, au départ	nach Norden, beim nächsten Zug
+vers l'est, au départ	nach Osten, beim nächsten Zug
+vers le sud, au départ	nach Süden, beim nächsten Zug
+vers l'ouest, au départ	nach Westen, beim nächsten Zug
+Cases sombres : toi seul les vois	Dunkle Felder: Nur du siehst sie
+{0} carte de base sort de ton deck	{0} Grundkarte verlässt dein Deck
+{0} cartes de base sortent de ton deck	{0} Grundkarten verlassen dein Deck
+carte de base sort	Grundkarte verlässt
+cartes de base sortent	Grundkarten verlassen
+bord de la carte	Kartenrand
+Ta direction	Deine Richtung
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Klicke auf ein Schild oder ein Nachbarfeld auf der Karte. Du kannst wechseln, bis alle geantwortet haben.
+Tribunal à la fin de l'étage	Tribunal am Ende des Stockwerks
+Tribunal à l'étage {0}	Tribunal im Stockwerk {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Hinter der Tür ein Tribunal, dann das nächste Stockwerk. Je weiter der Tisch läuft, desto stärker werden die Engel, und Melchisedek auch.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Nur du siehst die Felder ringsum: Sag es dem Tisch. Bei Gleichstand entscheidest du.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Nur der Anführer sieht die Felder ringsum. Die Mehrheit gewinnt.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Nur du siehst diese Zahl. Sag die Wahrheit, oder etwas anderes.
+coche : ses cases s'allument	anhaken: die Felder leuchten auf
+coche : ses cases s'allument  ·  + {0} plus anciennes	anhaken: die Felder leuchten auf  ·  + {0} ältere
+coche : ses cases s'allument  ·  + {0} plus ancienne	anhaken: die Felder leuchten auf  ·  + {0} ältere
+Un souvenir rare, tout de suite.	Ein seltenes Andenken, sofort.
+Une relique, pour toute la partie.	Ein Relikt, für das ganze Spiel.
+en prison	im Gefängnis
 Des événements se jouent en mini-jeux.	Manche Ereignisse sind jetzt Minispiele.
 À l'essai : la prison de Guantanamen.	Auf Probe: das Gefängnis von Guantanamen.
 Le jeu se lit en sept langues.	Das Spiel gibt es in sieben Sprachen.
@@ -6087,7 +6198,7 @@ DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display
 {0} : {1} anges achevés.	{0}: {1} Engel erledigt.
 À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	Per Pfotenzeichen. Ist es der Besessene, wird er befreit, die anderen erhalten ein Relikt, und Melchisedek wechselt heimlich den Wirt. Ein Unschuldiger? Er wird verflucht, und Melchisedek erhält ein Auge zurück.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	Der Engel, den der Hund jagt. Schläge und Bisse des Hundes verursachen an ihm +{0}. Fällt er, zieht der Hund {1} Karte und erhält {2} Energie.
-Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Wechsle die Gestalt, dann {0} Schaden am anvisierten Engel. Ziehe {1}.
+Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Wechsle die Gestalt, dann {0} Schaden am beschatteten Engel. Ziehe {1}.
 pas depuis la prison	nicht aus dem Gefängnis
 Bêta {0}	Beta {0}
 Assiette Volante	Fliegende Untertasse
@@ -6183,7 +6294,7 @@ Elle change de case.	Sie wechselt das Feld.
 LA TABLE VOULAIT	DER TISCH WOLLTE
 ELLE EST PARTIE	ER GING
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  Kugel und Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  die Tür per Klick  ·  die anderen zielen auf ein Nachbarfeld
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	DEINE KRÄFTE AUF DER KARTE  ·  die Tür geht mit einem Klick  ·  die anderen zielen auf ein Nachbarfeld
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  wohin geht der Tisch beim nächsten Zug?
 vers {0} au prochain départ	Richtung {0} beim nächsten Zug
 C'est décidé : la table ira vers {0}.	Es ist entschieden: Der Tisch geht Richtung {0}.
@@ -6193,7 +6304,7 @@ Le possédé l'a déjà fait.	Der Besessene hat es schon getan.
 C'est le dernier étage : il ne pourra plus.	Es ist das letzte Stockwerk: Er kann es nicht mehr.
 Il pourra recommencer à l'étage suivant.	Im nächsten Stockwerk kann er es wieder tun.
 Le possédé peut encore le faire, une fois à cet étage.	Der Besessene kann es noch tun, einmal in diesem Stockwerk.
-Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Während der Richtungswahl schickt er die Tür weit weg auf ein nie gesehenes Feld.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	Während der Richtungswahl schickt er die Tür weit weg, auf ein nie gesehenes Feld.
 Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	Er wählt heimlich, wohin der Tisch beim nächsten Zug geht, egal wie abgestimmt wird. Ihr seht es beim Aufbruch, ohne zu wissen, wer es war.
 SANS HÉROS	OHNE HELD
 Elles vont dans n'importe quel deck.	Sie passen in jedes Deck.
@@ -6202,7 +6313,7 @@ D'OÙ ELLES VIENNENT	WOHER SIE KOMMEN
 <b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>Die Seltenen</b>: Sie fallen vom Himmel, an einem Tag der Entführung.
 <b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>Die Marker</b>: Sie schleichen sich ungefragt auf deine Hand.
 Atouts	Trümpfe
-Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	Er kann auch die Tür versetzen und den Tisch umlenken, je einmal pro Stockwerk.
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	Er kann auch die Tür versetzen und den Tisch umleiten, einmal pro Stockwerk.
 Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	Den Tisch umlenken: Wähle, wohin er beim nächsten Zug geht, egal wie abgestimmt wird. Einmal pro Stockwerk. Dann stimm ab wie alle anderen.
 SON	TON
 JEU	SPIEL
@@ -6236,29 +6347,29 @@ Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres a
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} wechselt in den Schatten: Die Schläge sind viel härter, aber der Schatten wählt den Engel.
 L'Ombre l'a tiré au hasard : la prochaine carte de {0} qui frappe un ange tombe sur lui. Puis elle en désigne un autre.	Der Schatten hat ihn zufällig gewählt: Die nächste Karte, mit der {0} einen Engel trifft, landet auf ihm. Dann wählt er einen anderen.
 Désigné	Beschattet
-{0} à l'ange désigné	{0} am anvisierten Engel
-à l'ange désigné	am anvisierten Engel
-l'ange désigné	den anvisierten Engel
+{0} à l'ange désigné	{0} am beschatteten Engel
+à l'ange désigné	am beschatteten Engel
+l'ange désigné	den beschatteten Engel
 sur la cible	auf dem Ziel
 sur lui	auf ihm
-sur l'ange désigné	auf dem anvisierten Engel
-{0} dégâts à l'ange désigné	{0} Schaden am anvisierten Engel
-{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} Schaden am anvisierten Engel, +{1} pro Zug auf deiner Hand.
-{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} Schaden am anvisierten Engel, +{1} pro Verbündetem, der seinen Zug schon beendet hat.
-{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} Schaden am anvisierten Engel, +{1} pro Geständnis auf ihm.
-{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} Schaden am anvisierten Engel, +{1} pro entfernter Karte.
-{0} dégâts par Aveu sur l'ange désigné	{0} Schaden pro Geständnis auf dem anvisierten Engel
+sur l'ange désigné	auf dem beschatteten Engel
+{0} dégâts à l'ange désigné	{0} Schaden am beschatteten Engel
+{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} Schaden am beschatteten Engel, +{1} pro Zug auf deiner Hand.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} Schaden am beschatteten Engel, +{1} pro Verbündetem, der seinen Zug schon beendet hat.
+{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} Schaden am beschatteten Engel, +{1} pro Geständnis auf ihm.
+{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} Schaden am beschatteten Engel, +{1} pro entfernter Karte.
+{0} dégâts par Aveu sur l'ange désigné	{0} Schaden pro Geständnis auf dem beschatteten Engel
 Il perd {0} Force ce tour.	Er verliert in diesem Zug {0} Stärke.
-{0} dégâts à l'ange désigné et devient	{0} Schaden am anvisierten Engel und wird
-l'ange désigné et devient	den anvisierten Engel und wird
-l'ange désigné. L'allié choisi devient	den anvisierten Engel. Der gewählte Verbündete wird
+{0} dégâts à l'ange désigné et devient	{0} Schaden am beschatteten Engel und wird
+l'ange désigné et devient	den beschatteten Engel und wird
+l'ange désigné. L'allié choisi devient	den beschatteten Engel. Der gewählte Verbündete wird
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Schläge sind viel härter: Angriffe verdoppelt, Rüstung und Heilung werden zu hohem Schaden. Aber der Schatten wählt den Engel, zufällig.
 deux fois	zweimal
 trois fois	dreimal
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Form der Eule: Ihre Angriffe machen doppelten Schaden. Rüstung und Heilung ihrer Karten werden zu Schaden, dreimal so viel wie ihre Zahl. Aber der Schatten wählt den Engel, zufällig.
 Forme du Hibou : ses Attaques font {0} les dégâts. L'Armure et les soins de ses cartes deviennent {1} leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Form der Eule: Schaden ihrer Angriffe: {0}. Rüstung und Heilung ihrer Karten werden zu Schaden: {1} ihre Zahl. Aber der Schatten wählt den Engel, zufällig.
 Ange désigné	Beschatteter Engel
-ange désigné	anvisierter Engel
+ange désigné	beschatteter Engel
 L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.	Der Schatten der Eule hat ihn zufällig gewählt: Die nächste Karte der Eule landet auf ihm, dann wird ein anderer Engel gewählt.
 Tu pioches {0} cartes et reçois {1} énergie.	Du ziehst {0} Karten und erhältst {1} Energie.
 Tout le monde joue en même temps.	Alle spielen gleichzeitig.
@@ -6718,8 +6829,8 @@ PAS 	SCHRITTE
  Force	 Stärke
  Entaille	 Schnitt
  Armure	 Rüstung
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	Die Ansagen gelten nichts mehr, und der Anführer muss die Kugel neu lesen.
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	Die Ansagen gelten nichts mehr, und ein neuer Anführer wird gewählt.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	Die Ansagen sind wertlos, und der Anführer muss die Kugel neu lesen.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	Die Ansagen sind wertlos, und ein neuer Anführer wird gewählt.
 Page 	Seite 
 Morsure 	Biss 
 Fiole 	Phiole 

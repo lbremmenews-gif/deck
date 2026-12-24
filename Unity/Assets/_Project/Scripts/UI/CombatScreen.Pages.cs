@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -49,56 +50,52 @@ namespace Deck.UI
             DebugPageShown = p.number; DebugPageTitle = p.title; DebugPageItems = 0;
             if (!_pageSung) { _pageSung = true; DebugPageScreens++; Sfx.Play("feuilles"); Sfx.Play("butin", 0.6f); }
 
-            PaperBack(_phase);
-            TextMeshProUGUI head = Txt(_phase, "UNE PAGE DU LIVRE S'OUVRE", 26, UiKit.Red, true, TextAlignmentOptions.Center, 7);
-            Place(head.rectTransform, 960, 112, 1200, 36);
-            TextMeshProUGUI t = Txt(_phase, "PAGE " + p.roman + "  ·  " + Caps(p.title), 58, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
-            t.enableAutoSizing = true; t.fontSizeMin = 32; t.fontSizeMax = 58;
-            Place(t.rectTransform, 960, 176, 1500, 76);
-            TextMeshProUGUI lore = Txt(_phase, p.lore, 27, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (_v != null && _othersSig != "grille") DrawOthers(_v);   // dessinée avant la page : la colonne des vies s'efface du rideau
+            // la scène des avis, sous la barre du jeu : bleue pour des cartes, sauge pour des reliques, violette pour des événements
+            Stage(_phase, p.kind == "cartes" ? 0 : p.kind == "reliques" ? 1 : 2, 590f, 52f);
+            Image rib = Img(_phase, "ruban_titre", "Ruban"); rib.raycastTarget = false; rib.color = UiKit.Hex(0xe8573f);
+            Place(rib.rectTransform, 960, 198, 640, 78);
+            TextMeshProUGUI head = Txt(rib.rectTransform, "NOUVELLE PAGE  ·  " + p.roman, 30, UiKit.Cream, true, TextAlignmentOptions.Center, 4);
+            Local(head.rectTransform, 0, -2, 500, 56); head.enableAutoSizing = true; head.fontSizeMin = 18; head.fontSizeMax = 30;
+            TextMeshProUGUI t = Gothic(Txt(_phase, p.title, 68, UiKit.Cream, false, TextAlignmentOptions.Center), p.title);
+            t.textWrappingMode = TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMin = 36; t.fontSizeMax = 68;
+            Place(t.rectTransform, 960, 284, 1300, 84);
+            TextMeshProUGUI lore = Txt(_phase, KeepTogether(p.lore), 25, UiKit.Cream, false, TextAlignmentOptions.Center);
             lore.fontStyle = FontStyles.Italic;
             lore.textWrappingMode = TextWrappingModes.Normal;
-            lore.enableAutoSizing = true; lore.fontSizeMin = 18; lore.fontSizeMax = 27;
-            Place(lore.rectTransform, 960, 252, 1300, 70);
-            InkStroke(_phase, 760, 304, 400, 3, 0.4f);
+            lore.enableAutoSizing = true; lore.fontSizeMin = 17; lore.fontSizeMax = 25;
+            Place(lore.rectTransform, 960, 348, 1360, 40);
 
             if (p.kind == "cartes")
             {
-                // trois vraies faces, côte à côte (de y 360 à 790)
-                const float w = 276f;
+                // trois vraies faces, côte à côte (de y 385 à 795)
+                const float w = 262f;
                 float s = w / FaceW;
                 for (int i = 0; i < p.cards.Count; i++)
                 {
                     F.CardV c = p.cards[i];
-                    float cx = 960f + (i - (p.cards.Count - 1) * 0.5f) * 330f;
-                    RectTransform face = BuildFace(_phase, "Carte " + c.name, c.classId, FlowType(c.kind), c.glyph, c.name, c.text, c.cost, out Image frame, out _, out _, c.id, c);
-                    Place(face, cx, 575, FaceW, FaceH);
+                    RectTransform holder = UiKit.Rect("Place de " + c.name, _phase);
+                    Place(holder, 960f + (i - (p.cards.Count - 1) * 0.5f) * 330f, PgY, FaceW, FaceH);
+                    RectTransform face = BuildFace(holder, "Carte " + c.name, c.classId, FlowType(c.kind), c.glyph, c.name, c.text, c.cost, out Image frame, out _, out _, c.id, c);
+                    Local(face, 0f, 0f, FaceW, FaceH);
                     face.localScale = new Vector3(s, s, 1f);
-                    HoverLift.Add(frame, face, new Vector2(0f, -8f));
+                    HoverLift.Add(frame, face, new Vector2(0f, 8f));
+                    TileDrop.Add(holder, 0.15f + i * 0.16f, true);
                     DebugPageItems++;
                 }
-                TextMeshProUGUI who = Txt(_phase, "Souvenirs " + OfName(HeroName(p.classId)), 24, UiKit.Muted, false, TextAlignmentOptions.Center);
-                who.fontStyle = FontStyles.Italic;
-                Place(who.rectTransform, 960, 820, 900, 34);
             }
             else if (p.kind == "reliques")
             {
                 for (int i = 0; i < p.relics.Count; i++)
                 {
                     F.RelicV r = p.relics[i];
-                    float cx = 960f + (i - (p.relics.Count - 1) * 0.5f) * 440f;
-                    RectTransform icon = UiKit.Rect("Relique " + r.name, _phase);
-                    Place(icon, cx, 440, 170, 170);
+                    RectTransform sheet = PageSheet("Relique " + r.name, i, p.relics.Count, 430f, 380f);
                     Texture2D tex = RelicTex(r.id);
+                    RectTransform icon = UiKit.Rect("Dessin", sheet);
+                    Local(icon, 0f, -94f, 168f, 168f);
                     if (tex != null) { var ri = icon.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false; }
-                    else { Image ph = icon.gameObject.AddComponent<Image>(); ph.color = UiKit.Muted; }
-                    TextMeshProUGUI n = Txt(_phase, r.name, 30, UiKit.Ink, true, TextAlignmentOptions.Center);
-                    n.enableAutoSizing = true; n.fontSizeMin = 18; n.fontSizeMax = 30;
-                    Place(n.rectTransform, cx, 560, 400, 44);
-                    TextMeshProUGUI tx = Txt(_phase, r.text, 23, UiKit.Ink, false, TextAlignmentOptions.Top);
-                    tx.textWrappingMode = TextWrappingModes.Normal;
-                    tx.enableAutoSizing = true; tx.fontSizeMin = 15; tx.fontSizeMax = 23;
-                    Place(tx.rectTransform, cx, 680, 380, 170);
+                    else { Image ph = icon.gameObject.AddComponent<Image>(); ph.color = UiKit.Muted; ph.raycastTarget = false; }
+                    PageWords(sheet, r.name, r.text, 32f, 116f, 336f, 120f);
                     DebugPageItems++;
                 }
             }
@@ -107,29 +104,67 @@ namespace Deck.UI
                 for (int i = 0; i < p.events.Count; i++)
                 {
                     F.PageEventV e = p.events[i];
-                    float cx = 960f + (i - (p.events.Count - 1) * 0.5f) * 560f;
-                    Image box = Img(_phase, null, "Événement " + e.name);
-                    box.color = UiKit.Hex(0xfaf4e4); box.raycastTarget = false; // plein : transparent, l'ombre d'encre du contour le rendait gris (24 décembre)
-                    Place(box.rectTransform, cx, 575, 500, 400);
-                    UiKit.InkOutline(box.gameObject, 3f);
-                    TextMeshProUGUI k = Txt(_phase, "ÉVÉNEMENT", 20, UiKit.Red, true, TextAlignmentOptions.Center, 6);
-                    Place(k.rectTransform, cx, 410, 460, 30);
-                    TextMeshProUGUI n = Txt(_phase, e.name, 36, UiKit.Ink, true, TextAlignmentOptions.Center);
-                    n.enableAutoSizing = true; n.fontSizeMin = 20; n.fontSizeMax = 36;
-                    Place(n.rectTransform, cx, 458, 460, 52);
-                    TextMeshProUGUI tx = Txt(_phase, e.text, 24, UiKit.Ink, false, TextAlignmentOptions.Top);
-                    tx.textWrappingMode = TextWrappingModes.Normal;
-                    tx.enableAutoSizing = true; tx.fontSizeMin = 15; tx.fontSizeMax = 24;
-                    Place(tx.rectTransform, cx, 630, 440, 250);
+                    RectTransform sheet = PageSheet("Événement " + e.name, i, p.events.Count, 640f, 580f);
+                    PageWindow(sheet, e.id);
+                    PageWords(sheet, e.name, e.text, 78f, 147f, 510f, 84f);
                     DebugPageItems++;
                 }
             }
 
-            TextMeshProUGUI play = Txt(_phase, "Dans le jeu dès la prochaine partie.", 28, UiKit.Ochre, true, TextAlignmentOptions.Center);
-            Place(play.rectTransform, 960, 880, 900, 40);
-            Button go = KitButton(_phase, "bouton_creme", "CONTINUER", 960, 966, 300, 76, 30, UiKit.Ink, () => { _pageShow = 0; Redraw(); });
+            string note = p.kind == "cartes" ? "Souvenirs " + OfName(HeroName(p.classId)) + ". Dans le jeu dès la prochaine partie." : "Dans le jeu dès la prochaine partie.";
+            TextMeshProUGUI play = Txt(_phase, note, 25, UiKit.Cream, true, TextAlignmentOptions.Center);
+            Place(play.rectTransform, 960, 846, 1300, 38);
+            Button go = KitButton(_phase, "bouton_jaune", "CONTINUER", 960, 936, 320, 80, 31, UiKit.Ink, () => { _pageShow = 0; Redraw(); });
             DebugTarget("page:continuer", go.targetGraphic);
             return true;
+        }
+
+        private const float PgY = 592f, PgH = 410f;   // le milieu et la hauteur des feuilles
+
+        /// <summary>Une feuille crème de la page (une relique, un événement) ; elle se pose à son tour.</summary>
+        private RectTransform PageSheet(string name, int i, int count, float step, float w)
+        {
+            RectTransform sheet = Ticket(_phase, "", "", "", 960f + (i - (count - 1) * 0.5f) * step, PgY, w, PgH, i % 2 == 0 ? -0.6f : 0.7f, null);
+            sheet.name = name;
+            TileDrop.Add(sheet, 0.15f + i * 0.16f);
+            return sheet;
+        }
+
+        /// <summary>Le nom en gothique et la phrase, sous le dessin ; y compté depuis le milieu de la feuille.</summary>
+        private void PageWords(RectTransform sheet, string name, string text, float nameY, float textY, float w, float h)
+        {
+            TextMeshProUGUI n = Gothic(Txt(sheet, name, 38, UiKit.Ink, false, TextAlignmentOptions.Center), name);
+            n.textWrappingMode = TextWrappingModes.NoWrap; n.enableAutoSizing = true; n.fontSizeMin = 22; n.fontSizeMax = 38;
+            Local(n.rectTransform, 0f, nameY, w, 50f);
+            TextMeshProUGUI t = Txt(sheet, KeepTogether(text), 23, UiKit.Hex(0x4a4038), false, TextAlignmentOptions.Center);
+            t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 23;
+            Local(t.rectTransform, 0f, textY, w, h);
+        }
+
+        /// <summary>Une fenêtre sur le lieu de l'événement, avec ses pièces ; le coin montré, dans l'image de 1920 x 1080 (x, y).</summary>
+        private static readonly Dictionary<string, Vector2> PageViews = new Dictionary<string, Vector2>
+        {
+            { "laverie", new Vector2(0f, 400f) }, { "photomaton", new Vector2(60f, 268f) }, { "atlantide", new Vector2(30f, 290f) },
+            { "phalene", new Vector2(20f, 420f) }, { "cercle", new Vector2(40f, 440f) }, { "page_blanche", new Vector2(40f, 420f) }
+        };
+
+        private void PageWindow(RectTransform sheet, string id)
+        {
+            const float w = 532f, h = 224f, seen = 900f, k = w / seen;
+            Image edge = Img(sheet, "__aucun", "Cadre"); edge.sprite = null; edge.color = UiKit.Ink; edge.raycastTarget = false;
+            Local(edge.rectTransform, 0f, -70f, w + 10f, h + 10f);
+            RectTransform clip = UiKit.Rect("Fenêtre", sheet); Local(clip, 0f, -70f, w, h);
+            clip.gameObject.AddComponent<RectMask2D>();
+            RectTransform world = UiKit.Rect("Lieu", clip);
+            Vector2 at = PageViews.TryGetValue(id ?? "", out Vector2 v) ? v : new Vector2(0f, 330f);
+            PlaceTL(world, -at.x * k, -at.y * k, StageW, StageH);
+            world.pivot = new Vector2(0f, 1f); world.anchoredPosition = new Vector2(-at.x * k, at.y * k);
+            world.localScale = new Vector3(k, k, 1f);
+            SceneSpec s = SceneOf(id);
+            if (s == null || !SceneBack(world, s.Info)) return;
+            SceneStillLayers(world, s, false);
+            SceneStillPieces(world, s, false);
+            SceneStillLayers(world, s, true);
         }
 
         // « Souvenirs du Crapaud », « Souvenirs de la Chouette », « Souvenirs de Salem » (revue19 : « de Le Crapaud »)

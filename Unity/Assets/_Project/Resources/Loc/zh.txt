@@ -2083,7 +2083,7 @@ Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.	�
 Objectif réussi. La Dîme te revient.	目标达成。什一税归你。
 Le coffre	宝箱
 Un coffre. Une relique pour chacun : dites laquelle vous voulez.	一只宝箱。每人一件遗物：说说你们想要哪件。
-Les insignes	至尊徽记
+Les insignes	徽记
 Le gardien tombé laisse ses insignes. Chacun en choisit un, l'un après l'autre.	倒下的守护者留下了徽记。每人依次选一件。
 Rien à sa taille dans le coffre.	宝箱里没有合适的东西。
 Décompte :	计票：
@@ -4327,8 +4327,8 @@ PAS POUR TOI	不是给你的
 Peu importe	随便
 Ton choix : peu importe	你的选择：随便
 Tu n'as pas encore choisi	你还没有选择
-L'insigne	至尊徽记
-Choisis ton insigne.	选择你的至尊徽记。
+L'insigne	徽记
+Choisis ton insigne.	选择你的徽记。
 Qui choisit	谁在选择
 Tout le monde regarde.	所有人都在看。
 {0}   ·   {1} / {2} ont choisi	{0}   ·   {1} / {2}已选择
@@ -4583,7 +4583,7 @@ Attention : la piste elle-même peut être fausse. Vérifiez sur le procès-verb
 au {0}	给{0}
 aux {0}	给{0}
 à la {0}	给{0}
-toi {0}, rendu {1}	你{0}，返还{1}
+toi {0}, rendu {1}	你 {0}，返还{1}
 {0} {1}, rendu {2}	{0} {1}，返还{2}
 Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	自己的牌所流的血：{0}。至于天使的攻击，从不返还。
 COMBAT N° {0}	第{0}场战斗
@@ -5876,6 +5876,119 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	老鼠 {0}，返还{1}
+Le Crapaud {0}, rendu {1}	蟾蜍 {0}，返还{1}
+Le Hibou {0}, rendu {1}	猫头鹰 {0}，返还{1}
+Le Poisson {0}, rendu {1}	鱼 {0}，返还{1}
+Le Chien {0}, rendu {1}	狗 {0}，返还{1}
+Le Serpent {0}, rendu {1}	蛇 {0}，返还{1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	选择你的遗物。如果两名玩家想要同一件，由运气决定。
+{0} / {1} ont choisi	{0} / {1}人已选择
+Sang versé	流出的血
+POUR LE RAT	给老鼠
+POUR LE CRAPAUD	给蟾蜍
+POUR LE HIBOU	给猫头鹰
+POUR LE POISSON	给鱼
+POUR LE CHIEN	给狗
+POUR LE SERPENT	给蛇
+NOUVELLE PAGE  ·  {0}	新的一页  ·  {0}
+Souvenirs du Rat.	老鼠的纪念品。
+Souvenirs du Crapaud.	蟾蜍的纪念品。
+Souvenirs du Hibou.	猫头鹰的纪念品。
+Souvenirs du Poisson.	鱼的纪念品。
+Souvenirs du Chien.	狗的纪念品。
+Souvenirs du Serpent.	蛇的纪念品。
+L'anneau commande : {0}. Encore {1}.	戒指下令：{0}。还剩{1}次。
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0}成为狗的猎物：狗的攻击和撕咬对其伤害+2。
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	联机游戏 · 代码<color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	老鼠，已现身
+Le Crapaud, révélé	蟾蜍，已现身
+Le Hibou, révélé	猫头鹰，已现身
+Le Poisson, révélé	鱼，已现身
+Le Chien, révélé	狗，已现身
+Le Serpent, révélé	蛇，已现身
+Tu reçois {0}.	你获得{0}。
+Va avec : {0}.	搭配：{0}。
+{0} tombe.	{0}倒下了。
+Déjà-vu : {0} est jouée deux fois.	既视感：{0}打出两次。
+Bis : {0} est jouée deux fois.	再来一次：{0}打出两次。
+{0} joue Prendre sur Soi sur {1}.	{0}对{1}打出一肩承担。
+{0} perd {1} PV (blessure).	{0}失去{1}点生命（伤口）。
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}：睁开{1}只眼，失去一只，在他之前有{2}次解救。
+CHOISIS UNE PORTE ET UNE SOMME	选择一扇门和金额
+L'anneau commande : la table part {0}. Encore {1}.	戒指下令：全桌{0}走。还剩{1}次。
+L'anneau commande : la table part {0}. L'anneau s'éteint.	戒指下令：全桌{0}走。戒指熄灭了。
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	狗的猎物倒下了：他抽{0}张牌并获得{1}点能量。
+Payer	付钱
+Tu as 1 pièce	你有1枚金币
+{0} reçoit {1} pièces.	{0}获得{1}枚金币。
+Encore {0}.	还剩{0}次。
+BATTERIE	电池
+INVITER	邀请
+PUBLIQUE	公开
+MINUIT	午夜
+{0} H	{0}点
+LECTURE	播放
+sorti	已离开
+avant	之前
+{0} dents	{0}颗牙
+{0} dent	{0}颗牙
+{0} DENTS	{0}颗牙
+{0} DENT	{0}颗牙
+{0} pièce	{0}枚金币
+Des pièces	金币
+Essai offert	免费试玩
+clique pour revenir	点击返回
+Le premier essai est offert.	第一次免费。
+offert, une fois	免费，一次
+cartes, fioles, repos	卡牌、药瓶、休息
+Les cartes	卡牌
+Le reste	其他
+{0}. Elle rejoint ton deck.	{0}。加入你的牌组。
+{0} cartes ou moins	不超过{0}张牌
+Ton deck est léger	你的牌组已经很轻
+Personne ne sait qui l'a fait.	没人知道是谁干的。
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	不管投票结果如何，他暗中决定全桌下一步去哪。
+Vous le verrez en partant, sans savoir qui.	出发时你们会发现，但不知道是谁。
+Le possédé l'a voulu.	是附身者想要的。
+L'anneau commande : {0}. L'anneau s'éteint.	戒指下令：{0}。戒指熄灭了。
+Partie en ligne · code <b>{0}</b>	联机游戏 · 代码<b>{0}</b>
+De ta classe, déjà améliorée.	你职业的牌，已升级。
+tes dents sont rachetées	你的牙齿会被回收
+Il te reste {0} revanches. Le meilleur score compte.	你还能再战{0}次。取最高分。
+Il te reste une revanche. Le meilleur score compte.	你还能再战一次。取最高分。
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	在地图上点亮它。接下来的{0}条路由你一人决定。
+PRENDRE L'ANNEAU	拿走戒指
+CODE DE LA TABLE	桌子代码
+Un robot	机器人
+lit la fin de la partie…	正在看结局……
+choisit son héros…	正在选择英雄……
+{0}, prêt	{0}，已就绪
+TES POUVOIRS SUR LA CARTE	你在地图上的能力
+vers le nord, au départ	下次出发时往北
+vers l'est, au départ	下次出发时往东
+vers le sud, au départ	下次出发时往南
+vers l'ouest, au départ	下次出发时往西
+Cases sombres : toi seul les vois	暗色格子：只有你看得见
+{0} carte de base sort de ton deck	{0}张基础牌离开你的牌组
+{0} cartes de base sortent de ton deck	{0}张基础牌离开你的牌组
+carte de base sort	张基础牌离开
+cartes de base sortent	张基础牌离开
+bord de la carte	地图边缘
+Ta direction	你的方向
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	点击路牌，或地图上相邻的格子。在所有人回答之前都可以改。
+Tribunal à la fin de l'étage	本层结束时审判
+Tribunal à l'étage {0}	第{0}层审判
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	门后是审判，然后是下一层。全桌走得越久，天使就越强，麦基洗德也一样。
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	只有你能看到周围的格子：告诉大家。平票时由你决定。
+Seul le Chef voit les cases autour. La majorité l'emporte.	只有首领能看到周围的格子。少数服从多数。
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	只有你能看到这个数字。说真话，或者说点别的。
+coche : ses cases s'allument	勾选：它的格子会亮起
+coche : ses cases s'allument  ·  + {0} plus anciennes	勾选：它的格子会亮起  ·  + {0}条更早的
+coche : ses cases s'allument  ·  + {0} plus ancienne	勾选：它的格子会亮起  ·  + {0}条更早的
+Un souvenir rare, tout de suite.	立刻获得一个稀有纪念品。
+Une relique, pour toute la partie.	一件遗物，整局有效。
+en prison	在监狱里
 Des événements se jouent en mini-jeux.	部分事件变成了小游戏。
 À l'essai : la prison de Guantanamen.	试行：关塔那阿门监狱。
 Le jeu se lit en sept langues.	游戏现有七种语言。
@@ -6131,7 +6244,7 @@ Elle change de case.	它换到另一格。
 LA TABLE VOULAIT	全桌想去
 ELLE EST PARTIE	实际去了
 TES POUVOIRS SUR LA CARTE  ·  la boule et la Porte partent d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  水晶球和门只需点击  ·  其他瞄准相邻格子
-TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	你在地图上的力量  ·  门只需点击  ·  其他瞄准相邻格子
+TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent une case voisine	你在地图上的能力  ·  门：点一下就走  ·  其他的要选一个相邻格子
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  下次移动时全桌去哪里？
 vers {0} au prochain départ	下次出发往{0}
 C'est décidé : la table ira vers {0}.	就这么定了：全桌会往{0}走。
@@ -6141,7 +6254,7 @@ Le possédé l'a déjà fait.	附身者已经做过了。
 C'est le dernier étage : il ne pourra plus.	这是最后一层：他不能再做了。
 Il pourra recommencer à l'étage suivant.	到下一层他可以再来一次。
 Le possédé peut encore le faire, une fois à cet étage.	附身者还可以这么做，本层一次。
-Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	在方向投票时，他把门送离原位，送到远处一个没人见过的格子。
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	投票选方向时，他把门送到远处一个从未见过的格子。
 Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	他秘密决定全桌下次移动去哪里，不管怎么投票。你们出发时会发现，但不知道是谁。
 SANS HÉROS	无英雄
 Elles vont dans n'importe quel deck.	可以放进任何牌组。
@@ -6150,7 +6263,7 @@ D'OÙ ELLES VIENNENT	它们从哪来
 <b>Les rares</b> : elles tombent du ciel, un jour d'Enlèvement.	<b>稀有牌</b>：在绑架之日从天而降。
 <b>Les jetons</b> : ils se glissent dans ta main sans demander.	<b>衍生牌</b>：不请自来，溜进你的手牌。
 Atouts	王牌
-Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	他还可以移动门、让全桌改道，每层各一次。
+Il peut aussi déplacer la Porte et détourner la table, une fois par étage.	他还可以移动门、让全桌改道，每层一次。
 Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde.	让全桌改道：选择下次出发去哪里，不管怎么投票。每层一次。然后像大家一样投票。
 SON	声音
 JEU	游戏
@@ -6667,7 +6780,7 @@ PAS 	步
  Entaille	 割伤
  Armure	 护甲
 Les annonces ne valent plus rien, et le Chef doit relire la boule.	之前的报数全部作废，首领必须重新看水晶球。
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	之前的报数全部作废，并重新选出首领。
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	之前的报数全部作废，并选出新首领。
 Page 	书页 
 Morsure 	撕咬 
 Fiole 	药瓶 

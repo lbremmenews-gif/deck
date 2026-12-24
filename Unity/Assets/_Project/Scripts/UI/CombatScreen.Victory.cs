@@ -14,7 +14,8 @@ namespace Deck.UI
     /// (Art/UI/pv_feuille) avec le tampon du combat, une ligne par joueur avec le signe de sa bête, un nombre et une barre de couleur par
     /// mesure (la barre se lit contre la plus grande valeur de la colonne : le jeu compare, il ne désigne personne), ma ligne surlignée,
     /// une colonne à part pour le billet de la Taupe (il ne se pose plus sur un nom), et la Taupe qui dit quoi faire.
-    /// Maquette et images : Docs/maquette-vfx/victoire.js (mêmes positions, repère de la scène 1920 x 1080).
+    /// Le 24 décembre (« trop austère ») : posé sur la scène de théâtre, le rideau s'ouvre dessus ; la vie de chacun est sur sa ligne.
+    /// Images : Docs/maquette-vfx/victoire.js.
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -106,6 +107,25 @@ namespace Deck.UI
             return "Sang versé par ses propres cartes : " + string.Join("  ·  ", parts) + (parts.Count <= 2 ? ". Les coups des anges, eux, ne sont jamais rendus." : ".");
         }
 
+        /// <summary>Sous le nom d'un joueur : sa barre de vie, ses PV, et la pastille verte s'il a déjà passé à la suite.</summary>
+        private void PvLife(RectTransform line, F.SeatV seat, float x, float y)
+        {
+            RectTransform bar = UiKit.Rect("Vie", line);
+            PlaceTL(bar, x, y - 9f, 110f, 18f);
+            Image bg = PvImg(bar, "barre_fine_fond", "Fond", UiKit.Cream); UiKit.Stretch(bg.rectTransform);
+            Image fill = PvImg(bar, "barre_fine_plein", "Plein", UiKit.Red); UiKit.Stretch(fill.rectTransform);
+            fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(seat.hp / (float)Mathf.Max(1, seat.maxHp)), 1f);
+            Image edge = Img(bar, "barre_fine_contour", "Contour"); UiKit.Stretch(edge.rectTransform);
+            if (edge.sprite == null) edge.enabled = false;
+            TextMeshProUGUI t = Txt(line, seat.hp + "/" + seat.maxHp, 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(t.rectTransform, x + 118f, y - 13f, 86f, 26f);
+            t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 18;
+            if (seat.ready && seat.hp > 0) Place(Img(line, "pastille_pret", "A fini").rectTransform, x - 18f, y + 6f, 24f, 24f);
+        }
+
+        /// <summary>Le procès-verbal est à l'écran (ou va s'y poser) : la colonne des vies, à gauche, laisse la place au rideau.</summary>
+        private bool VictoryReportUp(F.FlowView f) => f != null && (F.FlowPhase)f.phase == F.FlowPhase.Reward && f.reward != null && !f.reward.done && !_rewardIntroDone && f.clues && f.reports.Count > 0;
+
         /// <summary>
         /// Premier écran de Victoire, en mode enquête : le procès-verbal du combat, puis le billet de la Taupe qui vole de sa carte vers la
         /// colonne « piste » de celui qui le reçoit. Si c'est moi, la Taupe me lit ma piste.
@@ -115,54 +135,50 @@ namespace Deck.UI
             if (f == null || !f.clues || f.reports.Count == 0 || _v == null) return false;
             F.FightReportV rep = f.reports[f.reports.Count - 1];
             int me = _v.playerId;
+            const float RibY = 206f;
             if (_pvNumber != rep.number) { _pvNumber = rep.number; _pvShownAt = Now; }
-            float t0 = _pvShownAt;
+            float t0 = _pvShownAt + 0.4f;   // les lignes arrivent quand le rideau est presque ouvert
             DebugPvShown = true; DebugVictorySheet = true; DebugVictoryBoxes.Clear();
 
-            PaperBack(_phase);
-            TitleRibbon("VICTOIRE", 120, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
-            PvBox("ruban", 640, 82, 640, 76);
+            if (_othersSig != "grille") DrawOthers(_v);   // sa ligne donne à chacun sa vie : la colonne s'efface du rideau
+            Stage(_phase, 1, RibY, 52f);   // la scène des comptes rendus, en sauge (CombatScreen.NoticeStage.cs)
+            TitleRibbon("VICTOIRE", RibY, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
+            PvBox("ruban", 640, RibY - 38f, 640, 76);
 
             // à gauche du ruban : la vie de la table ; à droite : les pièces gagnées
             int hp = f.seats.Sum(s => Mathf.Max(0, s.hp)), hpMax = f.seats.Sum(s => s.maxHp);
             Image heart = Img(_phase, "picto_coeur", "Vie de la table");
-            Place(heart.rectTransform, 408, 122, 36, 36);
+            Place(heart.rectTransform, 346, RibY, 44, 44);
             heart.raycastTarget = true;
             const string lifeTip = "Les PV de tous les héros réunis. La vie perdue ne revient qu'au Carole Hotel, par une fiole ou un événement. Exception : la moitié des PV coûtés par tes propres cartes revient si le combat est gagné.";
             TipOnText(heart.rectTransform, "La vie de la table", lifeTip);
-            TextMeshProUGUI life = Txt(_phase, hp + " / " + hpMax, 26, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(life.rectTransform, 434, 94, 190, 34);
-            life.enableAutoSizing = true; life.fontSizeMin = 16; life.fontSizeMax = 26;
-            TextMeshProUGUI lifeSub = Txt(_phase, "vie de la table", 16, PvGrey, false, TextAlignmentOptions.MidlineLeft);
-            lifeSub.fontStyle = FontStyles.Italic;
-            PlaceTL(lifeSub.rectTransform, 434, 126, 190, 24);
-            PvBox("vie", 390, 94, 234, 56);
+            TextMeshProUGUI life = Txt(_phase, hp + " / " + hpMax, 34, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(life.rectTransform, 382, RibY - 38f, 236, 44);
+            life.enableAutoSizing = true; life.fontSizeMin = 18; life.fontSizeMax = 34;
+            TextMeshProUGUI lifeSub = Txt(_phase, "vie de la table", 20, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(lifeSub.rectTransform, 382, RibY + 8f, 236, 28);
+            lifeSub.enableAutoSizing = true; lifeSub.fontSizeMin = 13; lifeSub.fontSizeMax = 20;
+            PvBox("vie", 324, RibY - 38f, 294, 74);
             if (r.goldGained > 0)
             {
                 Image coin = Img(_phase, "pastille_compte", "Pièce");
-                Place(coin.rectTransform, 1349, 122, 30, 30);
+                Place(coin.rectTransform, 1346, RibY, 40, 40);
                 coin.color = UiKit.Ochre;
-                TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 25, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-                PlaceTL(g.rectTransform, 1376, 105, 260, 34);
-                PvBox("pieces", 1334, 105, 302, 34);
+                TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 32, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 3);
+                PlaceTL(g.rectTransform, 1380, RibY - 22f, 262, 44);
+                g.enableAutoSizing = true; g.fontSizeMin = 18; g.fontSizeMax = 32;
+                PvBox("pieces", 1326, RibY - 22f, 316, 44);
             }
             string bled = BledLine(f, r, me);
             DebugVictoryBled = bled;
-            TextMeshProUGUI flavour = Txt(_phase, bled.Length > 0 ? bled : "Les anges retombent en papier. La vie perdue ne revient qu'au Carole Hotel.", 21, UiKit.Ink, false, TextAlignmentOptions.Center);
-            flavour.textWrappingMode = TextWrappingModes.NoWrap;
-            flavour.fontStyle = FontStyles.Italic;
-            flavour.enableAutoSizing = true; flavour.fontSizeMin = 15; flavour.fontSizeMax = 21;
-            Place(flavour.rectTransform, 960, 188, 1400, 30);
-            float said = Mathf.Min(1400f, flavour.Measure(flavour.text, 4000f, 30f).x + 8f);   // le texte, pas la boîte où il se centre
-            PvBox("phrase", 960f - said * 0.5f, 173, said, 30);
 
             // ------------------------------------------------------------------ la feuille
             List<PvCol> cols = PvColumns(rep);
             int nc = cols.Count, nr = rep.rows.Count;
             DebugReportCols = nc; DebugVictoryRows = nr;
-            const float SX = 280f, SY = 220f, FW = 1360f, RowH = 58f;
-            float FH = 520f + (nr - 4) * RowH;
-            Image shade = Img(_phase, "__aucun", "Ombre de la feuille"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.18f);
+            const float SX = 280f, SY = 262f, FW = 1360f, RowH = 70f;
+            float FH = 185f + nr * RowH + (bled.Length > 0 ? 38f : 0f);
+            Image shade = Img(_phase, "__aucun", "Ombre de la feuille"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.38f);
             PlaceTL(shade.rectTransform, SX + 16f, SY + 18f, FW - 14f, FH - 14f);
             Image sheet = PvImg(_phase, "pv_feuille", "Procès-verbal", PvSheet);
             PlaceTL(sheet.rectTransform, SX, SY, FW, FH);
@@ -170,53 +186,51 @@ namespace Deck.UI
             sheet.raycastTarget = true;   // la feuille arrête les clics : rien ne se joue dessous
             PvBox("feuille", SX, SY, FW, FH);
 
-            TextMeshProUGUI head = Txt(_phase, "Procès-verbal", 40, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(head.rectTransform, SX + 56f, SY + 36f, 520f, 52f);
-            TextMeshProUGUI sub = Txt(_phase, "ce que chacun a fait pendant ce combat", 20, PvGrey, false, TextAlignmentOptions.MidlineLeft);
-            sub.fontStyle = FontStyles.Italic;
-            PlaceTL(sub.rectTransform, SX + 60f, SY + 86f, 700f, 28f);
-            // le tampon rouge du combat, un peu de travers, entièrement dans la feuille
+            // au-dessus des noms : le titre et le tampon rouge du combat, un peu de travers
+            TextMeshProUGUI head = Txt(_phase, "Procès-verbal", 36, UiKit.Ink, true, TextAlignmentOptions.Center);
+            Place(head.rectTransform, SX + 184f, SY + 56f, 284f, 50f);
+            head.enableAutoSizing = true; head.fontSizeMin = 20; head.fontSizeMax = 36;
             Image stamp = PvImg(_phase, "pv_tampon", "Tampon du combat", new Color(0, 0, 0, 0));
-            Place(stamp.rectTransform, SX + FW - 190f, SY + 70f, 250f, 80f);
-            stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 4f);
-            TextMeshProUGUI st = Txt(stamp.rectTransform, "COMBAT N° " + rep.number, 24, UiKit.Red, true, TextAlignmentOptions.Center, 3);
-            Local(st.rectTransform, 0, 0, 220f, 50f);
-            st.enableAutoSizing = true; st.fontSizeMin = 14; st.fontSizeMax = 24;
-            PvBox("tampon", SX + FW - 320f, SY + 26f, 260f, 88f);
+            Place(stamp.rectTransform, SX + 184f, SY + 108f, 200f, 52f);
+            stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 3f);
+            TextMeshProUGUI st = Txt(stamp.rectTransform, "COMBAT N° " + rep.number, 20, UiKit.Red, true, TextAlignmentOptions.Center, 2);
+            Local(st.rectTransform, 0, 0, 176f, 34f);
+            st.enableAutoSizing = true; st.fontSizeMin = 12; st.fontSizeMax = 20;
+            PvBox("tampon", SX + 78f, SY + 76f, 212f, 64f);
 
             // les colonnes : picto, mot, précision ; puis la colonne du billet
             const float nameW = 300f, pisteW = 120f;
             float x0 = SX + 30f, colW = (FW - 60f - nameW - pisteW) / nc;
-            float barW = Mathf.Min(110f, colW - 66f);
-            float headY = SY + 152f, row0 = SY + 262f;
+            float barW = Mathf.Min(92f, colW - 80f);
+            float headY = SY + 54f, row0 = SY + 192f;
             float px = x0 + nameW + colW * nc + pisteW * 0.5f;
             for (int c = 0; c < nc; c++)
             {
                 PvCol col = cols[c];
                 float cx = x0 + nameW + colW * (c + 0.5f);
                 Image ic = Img(_phase, col.icon, "Colonne " + col.label);
-                Place(ic.rectTransform, cx, headY, 40f, 40f);
+                Place(ic.rectTransform, cx, headY, 44f, 44f);
                 ic.raycastTarget = true;
                 TipOnText(ic.rectTransform, col.title, col.tip);
-                TextMeshProUGUI hl = Txt(_phase, col.label, 17, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-                Place(hl.rectTransform, cx, headY + 32f, colW - 6f, 24f);
-                hl.enableAutoSizing = true; hl.fontSizeMin = 11; hl.fontSizeMax = 17;
+                TextMeshProUGUI hl = Txt(_phase, col.label, 20, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+                Place(hl.rectTransform, cx, headY + 38f, colW - 6f, 28f);
+                hl.enableAutoSizing = true; hl.fontSizeMin = 12; hl.fontSizeMax = 20;
                 if (!string.IsNullOrEmpty(col.sub))
                 {
-                    TextMeshProUGUI hs = Txt(_phase, col.sub, 15, PvGrey, false, TextAlignmentOptions.Center);
+                    TextMeshProUGUI hs = Txt(_phase, col.sub, 17, PvGrey, false, TextAlignmentOptions.Center);
                     hs.fontStyle = FontStyles.Italic;
-                    Place(hs.rectTransform, cx, headY + 53f, colW - 4f, 22f);
-                    hs.enableAutoSizing = true; hs.fontSizeMin = 10; hs.fontSizeMax = 15;
+                    Place(hs.rectTransform, cx, headY + 63f, colW - 4f, 24f);
+                    hs.enableAutoSizing = true; hs.fontSizeMin = 12; hs.fontSizeMax = 17;
                 }
             }
             Image pi = PvImg(_phase, "pv_billet", "Colonne piste", TicketPaper);
             Place(pi.rectTransform, px, headY, 50f, 35f);
-            TextMeshProUGUI ph = Txt(_phase, "PISTE", 17, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Place(ph.rectTransform, px, headY + 32f, pisteW - 6f, 24f);
-            TextMeshProUGUI ps = Txt(_phase, "de la Taupe", 15, PvGrey, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI ph = Txt(_phase, "PISTE", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            Place(ph.rectTransform, px, headY + 38f, pisteW - 6f, 28f);
+            TextMeshProUGUI ps = Txt(_phase, "de la Taupe", 17, PvGrey, false, TextAlignmentOptions.Center);
             ps.fontStyle = FontStyles.Italic;
-            Place(ps.rectTransform, px, headY + 53f, pisteW - 4f, 22f);
-            InkStroke(_phase, x0 + 6f, headY + 74f, FW - 72f, 3f, 0f);
+            Place(ps.rectTransform, px, headY + 63f, pisteW - 4f, 24f);
+            InkStroke(_phase, x0 + 6f, headY + 90f, FW - 72f, 3f, 0f);
 
             // les lignes : signe de la bête, nom, puis pour chaque mesure le nombre et sa barre
             int[] maxs = new int[nc];
@@ -246,22 +260,24 @@ namespace Deck.UI
                 if (!string.IsNullOrEmpty(cls))
                 {
                     Image sign = Img(line, "signe_" + cls, "Signe");
-                    Place(sign.rectTransform, x0 + 46f, ry, 48f, 48f);
+                    Place(sign.rectTransform, x0 + 46f, ry, 54f, 54f);
                 }
-                TextMeshProUGUI nm = Txt(line, ClueName(f, row.player, me), 27, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                nm.enableAutoSizing = true; nm.fontSizeMin = 15; nm.fontSizeMax = 27;
-                PlaceTL(nm.rectTransform, x0 + 84f, ry - 20f, nameW - 92f, 40f);
+                TextMeshProUGUI nm = Txt(line, ClueName(f, row.player, me), 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 15; nm.fontSizeMax = 28;
+                PlaceTL(nm.rectTransform, x0 + 86f, ry - 32f, nameW - 96f, 38f);
+                F.SeatV seat = f.seats.FirstOrDefault(q => q.player == row.player);
+                if (seat != null) PvLife(line, seat, x0 + 86f, ry + 17f);
                 for (int c = 0; c < nc; c++)
                 {
                     float cx = x0 + nameW + colW * (c + 0.5f);
                     int v = PvValue(row, cols[c].stat);
-                    float left = cx - (barW + 62f) * 0.5f;   // le nombre (56 de large) puis 6 d'écart puis la barre : le tout centré dans la colonne
-                    TextMeshProUGUI vt = Txt(line, v.ToString(), 28, UiKit.Ink, true, TextAlignmentOptions.MidlineRight);
-                    PlaceTL(vt.rectTransform, left, ry - 20f, 56f, 40f);
-                    vt.enableAutoSizing = true; vt.fontSizeMin = 16; vt.fontSizeMax = 28;
+                    float left = cx - (barW + 76f) * 0.5f;   // le nombre (70 de large) puis 6 d'écart puis la barre : le tout centré dans la colonne
+                    TextMeshProUGUI vt = Txt(line, v.ToString(), 33, UiKit.Ink, true, TextAlignmentOptions.MidlineRight);
+                    PlaceTL(vt.rectTransform, left, ry - 23f, 70f, 46f);
+                    vt.enableAutoSizing = true; vt.fontSizeMin = 18; vt.fontSizeMax = 33;
                     numbers.Add((vt, v, i));
                     Image rail = Img(line, "__aucun", "Rail"); rail.sprite = null; rail.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.25f);
-                    PlaceTL(rail.rectTransform, left + 62f, ry - 1f, barW, 2f);
+                    PlaceTL(rail.rectTransform, left + 76f, ry - 1f, barW, 2f);
                     if (v > 0)
                     {
                         float w = Mathf.Max(8f, barW * v / maxs[c]);
@@ -270,8 +286,8 @@ namespace Deck.UI
                         RectTransform brt = bar.rectTransform;
                         brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f);
                         brt.pivot = new Vector2(0f, 0.5f);          // elle pousse depuis la gauche
-                        brt.sizeDelta = new Vector2(w, 14f);
-                        brt.anchoredPosition = new Vector2(left + 62f, -ry);
+                        brt.sizeDelta = new Vector2(w, 18f);
+                        brt.anchoredPosition = new Vector2(left + 76f, -ry);
                         bars.Add((brt, w, i));
                         int st0 = cols[c].stat;
                         if ((st0 == 0 || st0 == 1 || st0 == 6) && v == maxs[c] && rep.rows.Count(x => PvValue(x, st0) == v) == 1)
@@ -279,7 +295,7 @@ namespace Deck.UI
                             Image cr = Img(line, "picto_couronne", "Couronne du meilleur");
                             if (cr.sprite != null)
                             {
-                                Place(cr.rectTransform, left + 62f + w - 10f, ry - 17f, 18f, 18f);
+                                Place(cr.rectTransform, left + 76f + w - 10f, ry - 22f, 24f, 24f);
                                 cr.rectTransform.localScale = Vector3.zero;
                                 crowns.Add(cr.rectTransform);
                             }
@@ -295,6 +311,14 @@ namespace Deck.UI
                 if (row.player == rep.holder) noteY = ry;
             }
 
+            if (bled.Length > 0)
+            {
+                TextMeshProUGUI bl = Txt(_phase, bled, 20, PvGrey, false, TextAlignmentOptions.Center);
+                bl.fontStyle = FontStyles.Italic;
+                bl.enableAutoSizing = true; bl.fontSizeMin = 14; bl.fontSizeMax = 20;
+                Place(bl.rectTransform, SX + FW * 0.5f, SY + FH - 46f, FW - 90f, 30f);
+            }
+
             // ------------------------------------------------------------------ la Taupe, sa bulle et son billet
             const float MoleX = 420f, MoleY = 884f, BX = 530f, BY = 786f, BW = 980f, BH = 200f;
             BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, MoleX, MoleY, 150f, 234f, 3f);
@@ -302,7 +326,7 @@ namespace Deck.UI
             RectTransform bubble = UiKit.Rect("Bulle de la Taupe", _phase);
             UiKit.Stretch(bubble);
             CanvasGroup bubbleCg = bubble.gameObject.AddComponent<CanvasGroup>();
-            Image bsh = Img(bubble, "__aucun", "Ombre de la bulle"); bsh.sprite = null; bsh.color = new Color(0.114f, 0.102f, 0.137f, 0.16f);
+            Image bsh = Img(bubble, "__aucun", "Ombre de la bulle"); bsh.sprite = null; bsh.color = new Color(0.114f, 0.102f, 0.137f, 0.38f);
             PlaceTL(bsh.rectTransform, BX + 48f, BY + 16f, BW - 48f, BH - 16f);
             Image bub = PvImg(bubble, "pv_bulle", "Bulle", PvSheet);
             PlaceTL(bub.rectTransform, BX, BY, BW, BH);
@@ -397,7 +421,7 @@ namespace Deck.UI
                     if (b.rt == null) continue;
                     float u = Mathf.Clamp01((t - 0.3f - b.row * 0.12f) / 0.5f);
                     float e = 1f - (1f - u) * (1f - u);
-                    b.rt.sizeDelta = new Vector2(Mathf.Max(0.01f, b.w * e), 14f);
+                    b.rt.sizeDelta = new Vector2(Mathf.Max(0.01f, b.w * e), 18f);
                 }
                 foreach (RectTransform cr in crowns)
                 {
@@ -420,7 +444,8 @@ namespace Deck.UI
             });
             if (note != null) At(t0 + flyAt, () => Sfx.Play("onglet", 0.7f, 1.2f));
 
-            SuiteTab(_phase, "suite", next, false, false);
+            SuiteTab(_phase, "suite", next);
+            StageOpens(_phase, 1, 52f, _pvShownAt);
             PvBox("suite", 1740f, 890f, 190f, 152f);
             return true;
         }

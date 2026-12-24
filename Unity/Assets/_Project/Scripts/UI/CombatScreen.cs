@@ -326,7 +326,7 @@ namespace Deck.UI
                 // (avant : encre sur rouge, illisible). Le texte a sa propre boîte, plus haute que la barre : rien n'est rogné.
                 bg.color = new Color(0.27f, 0.25f, 0.3f, 1f);
                 label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
-                label.fontSize = h * 0.8f;
+                label.fontSize = Mathf.Max(h * 0.72f, 12.8f);
                 label.rectTransform.offsetMin = new Vector2(0f, -6f); label.rectTransform.offsetMax = new Vector2(0f, 6f);
             }
             return bar;
@@ -401,7 +401,7 @@ namespace Deck.UI
             {
                 RectTransform cap = UiKit.Rect("Touche E", _endRt);
                 cap.anchorMin = cap.anchorMax = new Vector2(1f, 1f); cap.pivot = new Vector2(0.5f, 0.5f);
-                cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(-16f, 21f);   // revue12 : posée au-dessus du coin, elle cachait le « 1 » de « FIN DU TOUR 1 »
+                cap.sizeDelta = new Vector2(26f, 26f); cap.anchoredPosition = new Vector2(20f, -38f);   // à droite du bouton : au-dessus du coin (revue 45), elle cachait l'état d'un ange
                 Image capBg = cap.gameObject.AddComponent<Image>(); capBg.color = UiKit.Cream; capBg.raycastTarget = false;
                 UiKit.InkOutline(cap.gameObject, 2f);
                 _endCap = cap.gameObject;
@@ -503,6 +503,7 @@ namespace Deck.UI
             }
             if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
             if (combat && !_lastWasCombat && animate && !seatChanged) InkOpen(); // la tache d'encre qui ouvre le combat (CombatScreen.InkOpen.cs)
+            if (combat && !_lastWasCombat) _cageDrop = animate && !seatChanged; // un combat commence : la cage du prisonnier tombe (CombatScreen.Prison.cs)
             UpdateTurnBanner(view, animate && !seatChanged); // « Tour 3 » à l'encre au début de chaque tour (CombatScreen.TurnBanner.cs)
             _lastWasCombat = combat;
             if (combat) _finaleCalmUntil = -10f;
@@ -736,6 +737,7 @@ namespace Deck.UI
             public string death = "";
             public bool dyingPending;
             public float enterAt = -10f; // l'ange se retourne comme une carte de tarot à son arrivée (TickFocus)
+            public CageW cage; // en prison : la cage autour de sa carte (CombatScreen.Prison.cs)
         }
 
         private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();
@@ -769,6 +771,7 @@ namespace Deck.UI
             string demonBefore = _demonClass;
             SyncDemon(v); // la Révélation : la carte du révélé prend sa forme démoniaque
             SyncFused(v); // le combat final : Melchisédech porte l'animal du possédé
+            SyncCells(v); // la prison de Guantanamen : la carte du prisonnier est dans sa cellule (CombatScreen.Prison.cs)
             // les anges qui laissent la place au révélé ne meurent pas : pas de cendre (elle couvrait la carte démoniaque, capture du 9 décembre)
             bool revealSwap = demonBefore.Length == 0 && _demonClass.Length > 0;
             var seen = new HashSet<int>();
@@ -864,6 +867,7 @@ namespace Deck.UI
                 }
                 else DestroyNow(uw.root.gameObject);
             }
+            if (_cells.Count == 0) ReleasePrisonSheets();
         }
 
         private UnitW EnsureUnit(UnitView u, string kind, float w, float h, float cx, float cy)
@@ -878,6 +882,8 @@ namespace Deck.UI
             if (robot >= 0) key += ":robot" + robot;
             string demon = DemonFor(u, kind);
             if (demon.Length > 0) key += ":demon:" + demon;
+            string cell = kind == "h" && _cells.TryGetValue(u.id, out string cellClass) ? cellClass : "";
+            if (cell.Length > 0) key += ":prison";
             // la Révélation en duel : chez le révélé, l'ombre d'un héros loyal porte la carte de ce héros (CombatScreen.Revelation.cs)
             string shade = ShadeClassFor(u, kind);
             if (shade.Length > 0) key += ":ombre:" + shade;
@@ -937,8 +943,11 @@ namespace Deck.UI
                 uw.card = cr.gameObject.AddComponent<RawImage>();
                 uw.card.raycastTarget = false;
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
-                Texture2D bv = bicorneOn && flip != null ? BicorneVariant(flip) : null;
-                if (bv != null) { flip = bv; DebugBicorneCards++; }
+                // en prison, le pyjama rayé passe avant tout : le chapeau gagné et le bras de fer-blanc l'attendent dehors
+                Texture2D pv = cell.Length > 0 && flip != null ? PrisonSheet(cell) : null;
+                Texture2D bv = pv == null && bicorneOn && flip != null ? BicorneVariant(flip) : null;
+                if (pv != null) flip = pv;
+                else if (bv != null) { flip = bv; DebugBicorneCards++; }
                 else if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
                 else if (robot >= 0 && flip != null) { Texture2D rv = RobotVariant(flip, robot); if (rv != null) { flip = rv; DebugRobotCards++; } }
                 else if (fused.Length > 0) { Texture2D fv = FusedSheet(fused); if (fv != null) { flip = fv; DebugFusedSheet = fv.name; } }
@@ -964,8 +973,8 @@ namespace Deck.UI
             }
 
             // Barre de vie sous les pieds, nom en petit dessous, états encore dessous (comme les jeux du genre).
-            float barW = uw.creature ? w + 10f : w * 0.82f, barH = uw.creature ? 16f : 20f;
-            float barY = h * 0.5f + (uw.creature ? 14f : 26f); // le haut de la barre a y 706
+            float barW = uw.creature ? w + 10f : w * 0.82f, barH = uw.creature ? 16f : 28f; // 28 (20 avant le 24 décembre) : le haut des chiffres sortait de la barre
+            float barY = h * 0.5f + (uw.creature ? 14f : 30f); // le haut de la barre reste a y 706 : les repères (GageMark, GobbleMark, StartHpMark) y sont posés
             Bar(uw.root, 0, barY, barW, barH, out uw.fill, out uw.hpT, true);
             uw.trail = Img(uw.fill.transform.parent, "__aucun", "Traînée");
             uw.trail.sprite = null;
@@ -977,7 +986,7 @@ namespace Deck.UI
             Local(uw.nameT.rectTransform, 0, barY + barH * 0.5f + 14f, w + 120f, 24f);
             uw.nameT.gameObject.SetActive(false); // plus de nom sous la carte : le nom est sur la carte
             uw.status = UiKit.Rect("États", uw.root);
-            Local(uw.status, 0, barY + 34f, w, 30f); // etats a y 750
+            Local(uw.status, 0, barY + (uw.creature ? 34f : 30f), w, 30f); // etats a y 750
             if (uw.hero)
             {
                 uw.pastille = Img(uw.body, "pastille_attente", "Pastille du tour");
@@ -2904,6 +2913,7 @@ namespace Deck.UI
             if (sk >= 0f && sk < 0.2f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f * 2.1f) * 5f * (1f - sk / 0.2f); // 0,2 s, sans grossir
             uw.body.localEulerAngles = new Vector3(0, 0, boil + shake * 0.25f);
             uw.body.anchoredPosition = new Vector2(uw.actOff.x + shake, -uw.actOff.y); // seul le corps de la carte bouge : barre et nombres restent en place
+            if (uw.cage != null) TickCage(uw, now, boil); // en prison : la cage ne bouge pas, c'est lui qui bouge derrière (CombatScreen.Prison.cs)
             TickHeroFall(uw, now);
             // Barre de vie : elle rattrape la valeur par à-coups.
             // Elle tombe vite ; la traînée ocre reste un quart de seconde puis fond.

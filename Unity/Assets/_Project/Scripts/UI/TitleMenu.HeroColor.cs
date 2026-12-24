@@ -12,7 +12,7 @@ namespace Deck.UI
     {
         private Image _heroFlat, _heroRays;
         private Color _heroHue = Color.clear, _heroHueTo = Color.clear;
-        private const float HeroFlatAlpha = 0.72f, HeroRaysAlpha = 0.2f;
+        private const float HeroFlatAlpha = 0.85f, HeroRaysAlpha = 0.2f;
 
         private void HeroBackdrop(string cls, bool locked)
         {
@@ -34,7 +34,8 @@ namespace Deck.UI
             _heroHue = Color.Lerp(_heroHue, _heroHueTo, 1f - Mathf.Exp(-7f * dt));
             _heroFlat.color = _heroHue;
             _heroRays.enabled = _heroRays.sprite != null;
-            _heroRays.color = new Color(1f, 0.97f, 0.88f, HeroRaysAlpha * _heroHue.a / HeroFlatAlpha);
+            Color glow = UiKit.Glow(_heroHue, HeroRaysAlpha);
+            _heroRays.color = new Color(1f, 0.97f, 0.88f, glow.a * _heroHue.a / HeroFlatAlpha);
             _heroRays.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(Time.unscaledTime * 8f) * 0.15f % 360f); // par à-coups, comme les affiches
         }
     }

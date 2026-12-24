@@ -202,6 +202,37 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>
+        /// La couleur propre à chaque sorte de case (24 décembre) : on lit la carte d'un coup d'œil, et elle n'est plus d'une seule teinte par étage.
+        /// Rouge : ce qui frappe fort. Cobalt : un événement. Ocre : ce qui se ramasse. Le combat ordinaire garde la couleur de l'étage.
+        /// </summary>
+        private static bool GridKindHue(int k, out Color hue)
+        {
+            switch (k)
+            {
+                case 3: case 8: case 14: hue = UiKit.Hex(0xb03426); return true;             // élite, Gardien, Porte
+                case 4: hue = UiKit.Hex(0x2f56a0); return true;                              // événement
+                case 5: hue = UiKit.Hex(0x8fa3b5); return true;                              // nuée
+                case 6: case 10: case 11: case 13: case 17: case 20: hue = UiKit.Hex(0xd0921f); return true; // coffre, Sacre, Cloche, Christ, Trésor, clé
+                case 9: hue = UiKit.Hex(0xa58fd0); return true;                              // zone secrète
+                case 12: hue = UiKit.Hex(0x8e2f3f); return true;                             // autel
+                case 15: hue = UiKit.Hex(0x8a5a34); return true;                             // le Bras droit
+                case 16: hue = UiKit.Hex(0x3f8f8a); return true;                             // la Repousse
+                case 18: hue = UiKit.Hex(0x7f9a55); return true;                             // Conclave
+                case 19: hue = UiKit.Hex(0xb84a7a); return true;                             // fête foraine
+                default: hue = UiKit.Hex(0xd9a08c); return false;                            // combat, départ, hôtel, face cachée
+            }
+        }
+
+        /// <summary>Le fond d'une case : sombre tant que la table ne la voit pas, claire ensuite, grise une fois traversée ; toujours à la couleur de sa sorte.</summary>
+        private static Color GridCaseColor(F.GridCaseV c, Color region)
+        {
+            bool own = GridKindHue(c.kind, out Color hue);
+            if (c.kind == 0 || !c.seen) return own ? Color.Lerp(GridBack, hue, 0.62f) : Color.Lerp(GridBack, region, 0.4f);
+            if (c.kind == 1 || c.kind == 7) return c.done ? GridDonePaper : GridSeenPaper;    // le départ et l'hôtel restent en papier
+            return Color.Lerp(c.done ? GridDonePaper : GridSeenPaper, hue, c.done ? 0.14f : own ? 0.46f : 0.34f);
+        }
+
         private Image GridBox(Transform parent, Color c, string name)
         {
             Image im = Img(parent, "__aucun", name);
@@ -471,7 +502,7 @@ namespace Deck.UI
                 case F.FlowPhase.Place: GridPlaceZone(f, g, me); break;
                 default: GridInfoZone(f, g, me); break;
             }
-            GridSaid(f, g, me);
+            if (!chiefInfo) GridSaid(f, g, me);   // les avis du début : rien n'a encore été dit
             // l'anneau du Diable après les annonces : leurs lignes cliquables couvrent toute la largeur et prenaient le clic du bouton ALLUMER (PC, 19 décembre)
             if (phase == F.FlowPhase.GrandMap) GridRing(f, g, me);
             GridBottom(f, g, me);
@@ -495,6 +526,7 @@ namespace Deck.UI
                 if (!ink) UiKit.InkOutline(chip.gameObject, 2f);
                 Image sign = Img(chip.transform, "signe_" + s.classId, "Signe");
                 Local(sign.rectTransform, -86f, 0f, ink ? 44f : 40f, ink ? 44f : 40f);
+                if (s.prison) CellBadge(chip.transform, -86f, 0f, ink ? 50f : 46f, true);
                 bool chief = g.chief == s.player;
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 21;
@@ -962,6 +994,9 @@ namespace Deck.UI
         /// <summary>La case du Christ cosmique où sa flûte a déjà joué (une fois par arrivée, pas à chaque redessin).</summary>
         private string _christTune = "";
 
+        /// <summary>La hauteur du bouton CONTINUER des deux avis du début : ils ont toute la page (rien n'a encore été dit sur la Porte).</summary>
+        private const float InfoButtonY = 736f;
+
         /// <summary>L'avis « Le Chef de l'étage » (ArcanaGame.ChiefRules), lu par toute la table avant la toute première élection.</summary>
         private static bool GridChiefInfo(F.GridV g) => g.title == "Le Chef de l'étage" && g.lines.Count == F.ArcanaGame.ChiefRules.Length;
 
@@ -978,24 +1013,28 @@ namespace Deck.UI
         /// </summary>
         private void GridMoleInfoZone(F.FlowView f, F.GridV g)
         {
-            const float top = 196f, step = 130f, cardW = 210f, cardH = 328f;
-            BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, GridRx + 124f, top + 184f, cardW, cardH, -2f);
-            float tx = GridRx + 262f, tw = GridRw - 282f;
+            const float top = 208f, step = 146f, cardW = 262f, cardH = 409f;
+            // la Taupe debout sur le sol ocre des candidats
+            Image ground = Img(_phase, "sol_chef", "Sol ocre"); ground.raycastTarget = false;
+            if (ground.sprite == null) ground.enabled = false;
+            Place(ground.rectTransform, GridRx + 154f, top + 392f, 330f, 120f);
+            BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, GridRx + 154f, top + 200f, cardW, cardH, -2f);
+            float tx = GridRx + 350f, tw = GridRw - 372f;
             DebugMoleInfoRows = 0; DebugMoleInfoSize = 99f;
             for (int i = 0; i < g.lines.Count && i < 3; i++)
             {
                 bool warn = i == 1;
-                TextMeshProUGUI t = Txt(_phase, warn ? "<b>" + g.lines[i] + "</b>" : g.lines[i], 25, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI t = Txt(_phase, warn ? "<b>" + g.lines[i] + "</b>" : g.lines[i], 28, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.Normal;
-                t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 25;
+                t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 28;
                 t.lineSpacing = 2f;
                 PlaceTL(t.rectTransform, tx, top + i * step, tw, step - 14f);
                 t.ForceMeshUpdate();
                 DebugMoleInfoSize = Mathf.Min(DebugMoleInfoSize, t.fontSize);
                 DebugMoleInfoRows++;
             }
-            if (g.acked) { WaitLine(_phase, WaitFor(f), 612f, 1415f, 900f); return; }
-            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
+            if (g.acked) { WaitLine(_phase, WaitFor(f), InfoButtonY, 1415f, 900f); return; }
+            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, InfoButtonY, 320f, 74f, 27f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
         }
 
@@ -1007,38 +1046,46 @@ namespace Deck.UI
         /// L'avis « Le Chef de l'étage » (demande de Loïc du 13 décembre au soir : « expliquons bien au début du jeu qu'on va élire un chef, que c'est
         /// pour tout l'étage […] explique bien aussi que seul le chef peut voir les cases alentour et donner le nombre de pas »). Quatre lignes
         /// numérotées sur la page de droite, chacune avec son dessin (la couronne, la boule, l'œil du possédé, la chapelle du Conclave), la première
-        /// phrase en gras ; la troisième (le possédé peut mentir) en rouge. CONTINUER dessous, au-dessus de « Ce qui a été dit sur la Porte » (y 658).
+        /// phrase en gras ; la troisième (le possédé peut mentir) en rouge. CONTINUER dessous.
         /// </summary>
         private void GridChiefInfoZone(F.FlowView f, F.GridV g)
         {
             string[] icons = { "picto_couronne", "picto_boule", "picto_oeil", "case_conclave" };
             // 19 décembre : plus de Conclave ; la quatrième ligne parle de Napoléon, qui vend la place pour toute la partie : son bicorne
             if (g.lines.Count > 3 && g.lines[3].Contains("Napoléon")) icons[3] = "bicorne";
-            const float top = 176f, step = 98f, iconX = GridRx + 34f;
-            float tx = GridRx + 78f, tw = GridRw - 98f;
+            const float top = 158f, step = 128f, iconX = GridRx + 52f;
+            // chaque dessin sur une case de la carte, à sa couleur (24 décembre)
+            Color[] hues = { UiKit.Hex(0x4f76b8), UiKit.Hex(0x8a72bd), UiKit.Hex(0xc9574a), UiKit.Hex(0x7f9f6a) };
+            Sprite tile = _art != null ? _art.Ui("case_tuile") : null;
+            float tx = GridRx + 128f, tw = GridRw - 150f;
             DebugChiefInfoRows = 0; DebugChiefInfoSize = 99f;
             for (int i = 0; i < g.lines.Count && i < 4; i++)
             {
                 float cy = top + i * step + step * 0.5f - 6f;
+                if (tile != null)
+                {
+                    Image back = Img(_phase, "case_tuile", "Case " + (i + 1)); back.raycastTarget = false; back.color = hues[i];
+                    Place(back.rectTransform, iconX, cy, 98f, 98f);
+                }
                 Image ic = Img(_phase, icons[i], "Dessin " + (i + 1));
                 if (ic.sprite == null) ic.enabled = false;
-                Place(ic.rectTransform, iconX, cy, 56f, 56f);
+                Place(ic.rectTransform, iconX, cy, 64f, 64f);
                 ic.raycastTarget = false;
                 string line = g.lines[i];
                 bool warn = i == 2;
                 int cut = line.IndexOf(". ");
                 string rich = warn ? "<b>" + line + "</b>" : cut > 0 ? "<b>" + line.Substring(0, cut + 1) + "</b>" + line.Substring(cut + 1) : "<b>" + line + "</b>";
-                TextMeshProUGUI t = Txt(_phase, rich, 21, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI t = Txt(_phase, rich, 25, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.Normal;
-                t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 21;
+                t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 25;
                 t.lineSpacing = 2f;
                 PlaceTL(t.rectTransform, tx, top + i * step, tw, step - 12f);
                 t.ForceMeshUpdate();
                 DebugChiefInfoSize = Mathf.Min(DebugChiefInfoSize, t.fontSize);
                 DebugChiefInfoRows++;
             }
-            if (g.acked) { WaitLine(_phase, WaitFor(f), 612f, 1415f, 900f); return; }
-            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
+            if (g.acked) { WaitLine(_phase, WaitFor(f), InfoButtonY, 1415f, 900f); return; }
+            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, InfoButtonY, 320f, 74f, 27f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
         }
 
@@ -1565,7 +1612,7 @@ namespace Deck.UI
                 float cx = x0 + (c.x + 0.5f) * cell, cy = y0 + (c.y + 0.5f) * cell;
                 Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
                 // face cachée pour la table (le possédé, lui, voit quand même ce qu'il y a dessous : c.kind != 0 et c.seen faux)
-                Image bg = GridBox(parent, c.kind == 0 || !c.seen ? Color.Lerp(GridBack, region, 0.4f) : c.done ? GridDonePaper : GridSeenPaper, "Case " + c.x + "," + c.y);
+                Image bg = GridBox(parent, GridCaseColor(c, region), "Case " + c.x + "," + c.y);
                 if (intro) bg.sprite = tile;
                 Place(bg.rectTransform, cx, cy, s, s);
                 backs[c.x + c.y * n] = bg;
@@ -1613,7 +1660,7 @@ namespace Deck.UI
                     else if (c.done) ic.color = new Color(1f, 1f, 1f, 0.45f);
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
                     if (c.rigged) DebugGridRigged++;
-                    TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
+                    TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xffb09a) : UiKit.Hex(0x8e1f14)) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = Mathf.Min(12f * k, 17f); // sur la carte de 5, les mots restent sobres et ne touchent pas les bords
                     Local(lab.rectTransform, 0f, s * 0.5f - 19f * k - (intro ? 5f : 0f), s - 12f * k, 16f * k);
                 }

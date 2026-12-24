@@ -92,6 +92,7 @@ namespace Deck.Rules
             public string AnchorUp;
             public string Target;
             public int Holes;
+            public bool Pointed;     // la phrase entière, avec son point
             public int Rank;
             public int Fixed;        // nombre de lettres fixes : les modèles les plus précis passent d'abord
             private Regex _rx, _rxUp, _rxLong;
@@ -427,7 +428,7 @@ namespace Deck.Rules
                 if (part.Length > anchor.Length) anchor = part;
                 foreach (char c in part) if (char.IsLetter(c)) letters++;
             }
-            var tpl = new Template { Source = rx.ToString(), Anchor = anchor, AnchorUp = anchor.ToUpperInvariant(), Target = target, Holes = holes, Fixed = letters };
+            var tpl = new Template { Source = rx.ToString(), Anchor = anchor, AnchorUp = anchor.ToUpperInvariant(), Target = target, Holes = holes, Fixed = letters, Pointed = fr[fr.Length - 1] == '.' };
             Templates.Add(tpl);
         }
 
@@ -553,8 +554,25 @@ namespace Deck.Rules
             string counted = MatchNumbered(s);
             if (counted != null) return counted;
 
-            // « Le Rat+ » : la carte améliorée. « Phrase. » : la phrase sans son point.
+            // Une liste de noms de la table (« Cape et Babiole, Ventre Dur ») passe avant les modèles, qui la couperaient au milieu d'un nom.
+            string names = KnownList(s);
+            if (names != null) return names;
+
+            // Dans un trou de modèle, « toi 6, rendu 3  ·  Le Crapaud 2, rendu 0 » : chacun pour soi, avant qu'un modèle n'avale le voisin.
+            if (depth > 0 && !tags && s.IndexOf("  ·  ", StringComparison.Ordinal) > 0)
+            {
+                string each = Join(s.Split(new[] { "  ·  " }, StringSplitOptions.None), "  ·  ", depth);
+                if (each != null) return each;
+            }
+
             char end = s[s.Length - 1];
+            // Une phrase de la table qui porte son point passe avant la même coupée de son point.
+            if (end == '.' && !tags && _index != null && s.IndexOf(". ", StringComparison.Ordinal) < 0)
+            {
+                string pointed = TryList(_index.For(s).FindAll(t => t.Pointed), s, depth, false);
+                if (pointed != null) return pointed;
+            }
+            // « Le Rat+ » : la carte améliorée. « Phrase. » : la phrase sans son point.
             if ((end == '+' || end == '.' && s.IndexOf(". ", StringComparison.Ordinal) < 0) && s.Length > 2)
             {
                 string body = s.Substring(0, s.Length - 1).TrimEnd();
@@ -656,6 +674,19 @@ namespace Deck.Rules
         {
             string r = AuxRx.Replace(DesRx.Replace(AuRx.Replace(DuRx.Replace(s, "de Le "), "à Le "), "de Les "), "à Les ");
             return r == s ? null : r;
+        }
+
+        private static string KnownList(string s)
+        {
+            if (s.IndexOf(", ", StringComparison.Ordinal) < 0) return null;
+            string[] parts = s.Split(new[] { ", " }, StringSplitOptions.None);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                bool plus = parts[i].EndsWith("+", StringComparison.Ordinal);
+                if (!Exact.TryGetValue(plus ? parts[i].Substring(0, parts[i].Length - 1) : parts[i], out string t)) return null;
+                parts[i] = plus ? t + "+" : t;
+            }
+            return string.Join(_speech.Comma, parts);
         }
 
         private static string Join(string[] parts, string sep, int depth)

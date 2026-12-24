@@ -486,7 +486,8 @@ haut-parleur
 Le héros en pyjama rayé lance son assiette entre deux barreaux ; un ange la prend en pleine auréole.
 Le héros en pyjama rayé frotte sa tasse contre les barreaux, l'air d'un grand chef d'orchestre.
 Deux combinés, une vitre : le héros en pyjama rayé chuchote un plan à un allié qui prend des notes.
-Grille de la cellule
+Cage de la prison
+Bâti
 . La cible
 . Il
 Détourner la table|détourner la table|table détournée
@@ -544,3 +545,19 @@ Bloqué
 Mon écran
 Fond du nom
 Fond du sous-titre
+Petite case {0},{1}
+Ticket du Champion
+Le Diable parle au Champion
+un joueur arrive : la case reste à sa place et garde tout (texte « {0} »)
+Fiche du stand
+Écrit sur l'étiquette
+Croix sur les yeux
+Fond de l'avis
+Place de {0}
+Rideau qui s'ouvre
+Mur du trésor
+Rayons d'or
+Pour ma bête
+Papier sous le tampon
+Mur de l'atelier
+Établi

@@ -28,6 +28,8 @@ Si le point 2 montre un texte que personne ne lit (nom d'objet Unity, journal), 
 `dotnet run --project Docs/outils/langue -- tout` les ajoute tous d'un coup, après relecture de la liste.
 Pendant une vraie partie, le jeu écrit aussi ce qui lui a manqué dans `langue_manquants.txt`, dans son dossier de données (la langue, puis le texte).
 
+Ce que l'outil ne voit pas : un mot seul sans accent (« INVITER »), et une phrase qu'un modèle trop vague traduit à moitié. Pour les attraper, afficher les phrases en chinois et chercher celles où il reste des lettres latines. Le remède est toujours le même : la phrase exacte dans les six tables.
+
 ## Dans le code
 
 - Mesurer un texte : `texte.Measure("français")`, jamais `GetPreferredValues("français")`, sinon la place est celle du français.

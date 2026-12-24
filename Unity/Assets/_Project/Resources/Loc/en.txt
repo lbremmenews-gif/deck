@@ -5176,8 +5176,8 @@ Peu importe	Doesn't matter
 PEU IMPORTE	DOESN'T MATTER
 Ton choix : peu importe	Your choice: doesn't matter
 Tu n'as pas encore choisi	You haven't chosen yet
-L'insigne	The badge
-Choisis ton insigne.	Choose your badge.
+L'insigne	The insignia
+Choisis ton insigne.	Choose your insignia.
 Qui choisit	Who chooses
 Tout le monde regarde.	Everyone is watching.
 Ton choix : {0}	Your choice: {0}
@@ -7090,6 +7090,114 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Le Rat {0}, rendu {1}	The Rat {0}, returned {1}
+Le Crapaud {0}, rendu {1}	The Toad {0}, returned {1}
+Le Hibou {0}, rendu {1}	The Owl {0}, returned {1}
+Le Poisson {0}, rendu {1}	The Fish {0}, returned {1}
+Le Chien {0}, rendu {1}	The Dog {0}, returned {1}
+Le Serpent {0}, rendu {1}	The Snake {0}, returned {1}
+Choisis ta relique. Si deux joueurs veulent la même, le sort décide.	Choose your relic. If two players want the same one, chance decides.
+{0} / {1} ont choisi	{0} / {1} have chosen
+Sang versé	Blood spilled
+POUR LE RAT	FOR THE RAT
+POUR LE CRAPAUD	FOR THE TOAD
+POUR LE HIBOU	FOR THE OWL
+POUR LE POISSON	FOR THE FISH
+POUR LE CHIEN	FOR THE DOG
+POUR LE SERPENT	FOR THE SNAKE
+NOUVELLE PAGE  ·  {0}	NEW PAGE  ·  {0}
+Souvenirs du Rat.	Keepsakes of the Rat.
+Souvenirs du Crapaud.	Keepsakes of the Toad.
+Souvenirs du Hibou.	Keepsakes of the Owl.
+Souvenirs du Poisson.	Keepsakes of the Fish.
+Souvenirs du Chien.	Keepsakes of the Dog.
+Souvenirs du Serpent.	Keepsakes of the Snake.
+L'anneau commande : {0}. Encore {1}.	The ring commands: {0}. {1} left.
+{0} devient la Proie du Chien : ses coups et ses morsures lui font +2.	{0} becomes the Dog's Prey: its blows and bites deal it +2.
+Partie en ligne · code <color=#c2412b><b>{0}</b></color>	Online game · code <color=#c2412b><b>{0}</b></color>
+Le Rat, révélé	The Rat, revealed
+Le Crapaud, révélé	The Toad, revealed
+Le Hibou, révélé	The Owl, revealed
+Le Poisson, révélé	The Fish, revealed
+Le Chien, révélé	The Dog, revealed
+Le Serpent, révélé	The Snake, revealed
+Tu reçois {0}.	You receive {0}.
+{0} joue Prendre sur Soi sur {1}.	{0} plays Take It Upon Yourself on {1}.
+{0} perd {1} PV (blessure).	{0} loses {1} HP (wound).
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} eyes open, one lost, {2} deliverance before them.
+L'anneau commande : la table part {0}. Encore {1}.	The ring commands: the table goes {0}. {1} left.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	The ring commands: the table goes {0}. The ring goes out.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	The Dog's Prey has fallen: it draws {0} and gains {1} energy.
+Payer	Pay
+Tu as 1 pièce	You have 1 coin
+{0} reçoit {1} pièces.	{0} receives {1} coins.
+Encore {0}.	{0} left.
+BATTERIE	BATTERY
+INVITER	INVITE
+PUBLIQUE	PUBLIC
+MINUIT	MIDNIGHT
+{0} H	{0} AM
+LECTURE	PLAY
+sorti	out
+avant	before
+{0} dents	{0} teeth
+{0} dent	{0} tooth
+{0} DENTS	{0} TEETH
+{0} DENT	{0} TOOTH
+{0} pièce	{0} coin
+Des pièces	Coins
+Essai offert	Free try
+clique pour revenir	click to go back
+Le premier essai est offert.	The first try is free.
+offert, une fois	free, once
+cartes, fioles, repos	cards, vials, rest
+Les cartes	The cards
+Le reste	The rest
+{0}. Elle rejoint ton deck.	{0}. It joins your deck.
+{0} cartes ou moins	{0} cards or fewer
+Ton deck est léger	Your deck is light
+Personne ne sait qui l'a fait.	Nobody knows who did it.
+Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote.	They secretly choose where the table goes on the next move, whatever the vote.
+Vous le verrez en partant, sans savoir qui.	You'll see it on leaving, without knowing who.
+Le possédé l'a voulu.	The Possessed wanted it.
+L'anneau commande : {0}. L'anneau s'éteint.	The ring commands: {0}. The ring goes out.
+Partie en ligne · code <b>{0}</b>	Online game · code <b>{0}</b>
+De ta classe, déjà améliorée.	From your class, already upgraded.
+tes dents sont rachetées	your teeth are bought back
+Il te reste {0} revanches. Le meilleur score compte.	You have {0} rematches left. The best score counts.
+Il te reste une revanche. Le meilleur score compte.	You have one rematch left. The best score counts.
+Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Light it on the map. You alone choose the next {0} routes.
+PRENDRE L'ANNEAU	TAKE THE RING
+CODE DE LA TABLE	TABLE CODE
+Un robot	A robot
+lit la fin de la partie…	is reading the end of the game…
+choisit son héros…	is choosing a hero…
+{0}, prêt	{0}, ready
+TES POUVOIRS SUR LA CARTE	YOUR POWERS ON THE MAP
+vers le nord, au départ	north, on the next move
+vers l'est, au départ	east, on the next move
+vers le sud, au départ	south, on the next move
+vers l'ouest, au départ	west, on the next move
+Cases sombres : toi seul les vois	Dark tiles: only you see them
+{0} carte de base sort de ton deck	{0} basic card leaves your deck
+{0} cartes de base sortent de ton deck	{0} basic cards leave your deck
+carte de base sort	basic card leaves
+cartes de base sortent	basic cards leave
+bord de la carte	edge of the map
+Ta direction	Your direction
+Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Click a sign, or a neighboring tile on the map. You can change until everyone has answered.
+Tribunal à la fin de l'étage	Trial at the end of the floor
+Tribunal à l'étage {0}	Trial on floor {0}
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Behind the Door, a trial, then the next floor. The more the table walks, the stronger the angels get, and Melchisédech too.
+Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	You alone see the tiles around: tell the table. On a tie, you decide.
+Seul le Chef voit les cases autour. La majorité l'emporte.	Only the Chief sees the tiles around. The majority wins.
+Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	You alone see this number. Tell the truth, or something else.
+coche : ses cases s'allument	tick: its tiles light up
+coche : ses cases s'allument  ·  + {0} plus anciennes	tick: its tiles light up  ·  + {0} older
+coche : ses cases s'allument  ·  + {0} plus ancienne	tick: its tiles light up  ·  + {0} older
+Un souvenir rare, tout de suite.	A rare keepsake, right away.
+Une relique, pour toute la partie.	A relic, for the whole game.
+en prison	in prison
 Des événements se jouent en mini-jeux.	Some events play as mini-games.
 À l'essai : la prison de Guantanamen.	On trial: Guantanamen prison.
 Le jeu se lit en sept langues.	The game now reads in seven languages.
@@ -7249,7 +7357,7 @@ DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display
 {0} : {1} anges achevés.	{0}: {1} angels finished off.
 À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	By raised paw. If it's the Possessed, they are delivered, the others receive a relic and Melchisédech secretly changes host. An innocent? They are cursed, and Melchisédech regains an eye.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	The angel the Dog hunts. The Dog's blows and bites deal it +{0}. When it falls, the Dog draws {1} card and gains {2} energy.
-Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Change form, then {0} damage to the targeted angel. Draw {1}.
+Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Change form, then {0} damage to the shadowed angel. Draw {1}.
 pas depuis la prison	not from prison
 Bêta {0}	Beta {0}
 Assiette Volante	Flying Saucer
@@ -7355,7 +7463,7 @@ Le possédé l'a déjà fait.	The Possessed already did it.
 C'est le dernier étage : il ne pourra plus.	This is the last floor: they can't anymore.
 Il pourra recommencer à l'étage suivant.	They can do it again on the next floor.
 Le possédé peut encore le faire, une fois à cet étage.	The Possessed can still do it, once on this floor.
-Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	During the direction vote, they send the Door far from its place, to a never-seen tile.
+Pendant le vote de direction, il envoie la Porte loin de sa place, sur une case jamais vue.	During the direction vote, they send the Door far from its place, to a tile never seen.
 Il choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Vous le verrez en partant, sans savoir qui.	They secretly choose where the table will go on the next move, whatever the vote. You'll see it on leaving, without knowing who.
 SANS HÉROS	NO HERO
 Elles vont dans n'importe quel deck.	They go in any deck.
@@ -7398,29 +7506,29 @@ Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres a
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} switches to Shadow: it strikes much harder, but the Shadow picks the angel.
 L'Ombre l'a tiré au hasard : la prochaine carte de {0} qui frappe un ange tombe sur lui. Puis elle en désigne un autre.	The Shadow picked it at random: the next card of {0} that strikes an angel lands on it. Then the Shadow picks another.
 Désigné	Shadowed
-{0} à l'ange désigné	{0} to the targeted angel
-à l'ange désigné	to the targeted angel
-l'ange désigné	the targeted angel
+{0} à l'ange désigné	{0} to the shadowed angel
+à l'ange désigné	to the shadowed angel
+l'ange désigné	the shadowed angel
 sur la cible	on the target
 sur lui	on it
-sur l'ange désigné	on the targeted angel
-{0} dégâts à l'ange désigné	{0} damage to the targeted angel
-{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} damage to the targeted angel, +{1} per turn spent in your hand.
-{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} damage to the targeted angel, +{1} per ally who has already ended their turn.
-{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} damage to the targeted angel, +{1} per Confession on it.
-{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} damage to the targeted angel, +{1} per card removed.
-{0} dégâts par Aveu sur l'ange désigné	{0} damage per Confession on the targeted angel
+sur l'ange désigné	on the shadowed angel
+{0} dégâts à l'ange désigné	{0} damage to the shadowed angel
+{0} dégâts à l'ange désigné, +{1} par tour passé dans ta main.	{0} damage to the shadowed angel, +{1} per turn spent in your hand.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà fini son tour.	{0} damage to the shadowed angel, +{1} per ally who has already ended their turn.
+{0} dégâts à l'ange désigné, +{1} par Aveu sur lui.	{0} damage to the shadowed angel, +{1} per Confession on it.
+{0} dégâts à l'ange désigné, +{1} par carte retirée.	{0} damage to the shadowed angel, +{1} per card removed.
+{0} dégâts par Aveu sur l'ange désigné	{0} damage per Confession on the shadowed angel
 Il perd {0} Force ce tour.	It loses {0} Strength this turn.
-{0} dégâts à l'ange désigné et devient	{0} damage to the targeted angel and becomes
-l'ange désigné et devient	the targeted angel and becomes
-l'ange désigné. L'allié choisi devient	the targeted angel. The chosen ally becomes
+{0} dégâts à l'ange désigné et devient	{0} damage to the shadowed angel and becomes
+l'ange désigné et devient	the shadowed angel and becomes
+l'ange désigné. L'allié choisi devient	the shadowed angel. The chosen ally becomes
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	It strikes much harder: Attacks doubled, Block and heals turned into heavy damage. But the Shadow picks the angel, at random.
 deux fois	twice
 trois fois	three times
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal twice the damage. The Block and heals of its cards become three times their number in damage. But the Shadow picks the angel, at random.
 Forme du Hibou : ses Attaques font {0} les dégâts. L'Armure et les soins de ses cartes deviennent {1} leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal damage {0}. The Block and heals of its cards become damage, {1} their number. But the Shadow picks the angel, at random.
 Ange désigné	Shadowed angel
-ange désigné	targeted angel
+ange désigné	shadowed angel
 L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.	The Owl's Shadow picked it at random: the Owl's next card will land on it, then another angel will be picked.
 Tu pioches {0} cartes et reçois {1} énergie.	You draw {0} cards and get {1} energy.
 Tout le monde joue en même temps.	Everyone plays at the same time.
@@ -8881,7 +8989,7 @@ Tu le sais, toi : c'est la bonne. 	You know it: it's the right one.
 Au bout d'une ficelle rouge : « 	On the end of a red string: "
 1 point par Bouchée avalée, gardé toute la partie (	1 point per Mouthful swallowed, kept all game (
  utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	 uses, the card upgrades itself for the game. The counter is in the corner of its picture.
- Mention du bazar de Salem, pour toute la partie.	 Mention from Salem's bazaar, for the whole game.
+ Mention du bazar de Salem, pour toute la partie.	 Stamp from Salem's bazaar, for the whole game.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand.
  : « La Cuirasse » arrive alors dans sa main.	: "The Cuirass" then arrives in their hand.
  À Forge 	 At Forge 
@@ -9568,8 +9676,8 @@ Tout te revient, comme au premier possédé : tes trois yeux	Everything comes ba
 , la Porte à déplacer	, the Door to move
  et la Révélation	 and the Revelation
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. 	On the map, only once: the Door goes far from here, to a never-seen tile. 
-Les annonces ne valent plus rien, et le Chef doit relire la boule.	The announcements are worth nothing now, and the Chief must read the ball again.
-Les annonces ne valent plus rien, et on élit un nouveau Chef.	The announcements are worth nothing now, and a new Chief is elected.
+Les annonces ne valent plus rien, et le Chef doit relire la boule.	The announcements are worthless, and the Chief must read the ball again.
+Les annonces ne valent plus rien, et on élit un nouveau Chef.	The announcements are worthless, and a new Chief is elected.
  perdus	 lost
  allume l'anneau de commandement du Diable : on ne vote plus, il choisit seul la route, 	 lights the Devil's ring of command: no more voting, they alone choose the route, 
  fois.	 times.
