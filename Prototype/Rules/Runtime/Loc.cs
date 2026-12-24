@@ -869,7 +869,7 @@ namespace Deck.Rules
                 if (tpl.Fixed < 12 && (v.IndexOf(" : ", StringComparison.Ordinal) >= 0 || v.IndexOf(". ", StringComparison.Ordinal) >= 0)) return null;
                 values[i] = HasLetters(v) ? Translate(v, depth + 1) ?? (Contract(v) is string c ? Translate(c, depth + 1) : null) : v;
                 if (values[i] != null) continue;
-                if (!NameLike(v) || tpl.Fixed <= 3 && tpl.Holes == 1) return null;
+                if (!NameLike(v) || tpl.Fixed <= 3 && tpl.Holes == 1 && tpl.Anchor.IndexOf('(') < 0) return null;   // « LOÏC (TOI) » : la parenthèse suffit
                 values[i] = v;
             }
             return Fill(tpl.Target, values);
@@ -893,6 +893,8 @@ namespace Deck.Rules
         private static string Fallback(string s)
         {
             if (Array.IndexOf(Names, s) >= 0) return s;
+            // un nom de joueur au-dessus d'une phrase connue : la phrase est traduite, le nom reste
+            if (s.IndexOf('\n') >= 0) return string.Join("\n", s.Split('\n').Select(l => HasLetters(l) ? Translate(l, 1) ?? Fallback(l) : l));
             if (Missing.Count < 5000) Missing.Add(s);
             if (Pieces.Count == 0) return s;
             if (_sortedPieces == null)

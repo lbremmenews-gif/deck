@@ -5887,6 +5887,152 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Des événements se jouent en mini-jeux.	Algunos eventos se juegan como minijuegos.
+À l'essai : la prison de Guantanamen.	A prueba: la prisión de Guantanamén.
+Le jeu se lit en sept langues.	El juego se lee en siete idiomas.
+Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Pisos superados: {0}    ·    Liberaciones: {1}    ·    Errores del tribunal: {2}
+Clique la carte\nà améliorer.	Haz clic en la carta\nque quieres mejorar.
+Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Una sola, invita el Topo.\nVerás el resultado antes de confirmar.
+Six heures. Une intrusion cette nuit.	Las seis. Una intrusión esta noche.
+La Planche Ouija	La Tabla Ouija
+La Statue	La Estatua
+La Garde de Nuit	La Guardia Nocturna
+Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Un espíritu responde con una palabra de seis letras, en francés. Cada uno conoce una parte. Poned entre todos la gota en la letra correcta, en orden. Al tercer error, se va.
+Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Dos ángeles de piedra os esperan, uno en cada pasillo. Avanzan en cuanto nadie los mira. Vuestros ojos se cansan: turnaos en voz alta.
+Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Cada uno vigila una sola cámara. Tres mascotas merodean y quieren entrar. Decid dónde están y cerrad la puerta correcta. Una puerta cerrada gasta la batería.
+Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Tu ratón tira de la gota. Haz clic en una letra para soplársela a los demás.
+Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Mantén el clic para abrir los ojos. Tu ratón elige el pasillo. Clic derecho: avisar a los demás.
+Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Haz clic en una puerta para cerrarla o abrirla. Haz clic en una mascota para deslumbrarla. Clic derecho: gritar dónde está.
+Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tú conoces toda la palabra. Tira suavemente hacia otro lado: nadie nota qué dedo hace trampa.
+Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di que estás mirando y ten los ojos cerrados. Nadie ve los tuyos.
+Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Grita la puerta equivocada, o grita demasiado tarde. Creerán que viste mal.
+Une carte rare chacun.	Una carta rara cada uno.
+Un coffre de reliques.	Un cofre de reliquias.
+{0} pièces et une fiole chacun.	{0} monedas y un frasco cada uno.
+Le mot est complet. L'esprit tient parole : chacun reçoit une carte rare.	La palabra está completa. El espíritu cumple: cada uno recibe una carta rara.
+Le mot est complet	La palabra está completa
+La planche	La tabla
+L'esprit tient parole.	El espíritu cumple su palabra.
+Elle rejoint son jeu.	Se une a su mazo.
+L'esprit n'a dit que {0}. Il laisse {1} pièces à chacun.	El espíritu solo dijo {0}. Deja {1} monedas a cada uno.
+{0} lettre sur 6	{0} letra de 6
+{0} lettres sur 6	{0} letras de 6
+L'esprit est parti avant la fin.	El espíritu se fue antes del final.
+Il les a oubliées sur la table.	Las olvidó sobre la mesa.
+L'esprit se fâche : chacun perd {0} PV.	El espíritu se enfada: cada uno pierde {0} PV.
+L'esprit se fâche.	El espíritu se enfada.
+La dernière bougie s'est éteinte.	La última vela se apagó.
+Un doigt a tiré à l'envers pendant {0} secondes.	Un dedo tiró al revés durante {0} segundos.
+La goutte a senti	La gota sintió
+{0} secondes à l'envers	{0} segundos al revés
+Un doigt tirait contre les autres.	Un dedo tiraba contra los demás.
+Les deux statues sont restées loin. Elles gardaient un coffre.	Las dos estatuas se quedaron lejos. Guardaban un cofre.
+Les statues	Las estatuas
+Elles sont restées loin	Se quedaron lejos
+Elles gardaient un coffre.	Guardaban un cofre.
+Vous avez tenu, mais elles étaient tout près. Chacun ramasse {0} pièces en fuyant.	Aguantasteis, pero estaban muy cerca. Cada uno recoge {0} monedas al huir.
+Elles étaient tout près	Estaban muy cerca
+Vous avez tenu jusqu'au bout.	Aguantasteis hasta el final.
+Elles étaient tombées du socle.	Se habían caído del pedestal.
+de droite	de la derecha
+de gauche	de la izquierda
+La statue {0} vous a touchés : chacun perd {1} PV.	La estatua {0} os tocó: cada uno pierde {1} PV.
+Celle de droite	La de la derecha
+Celle de gauche	La de la izquierda
+Personne ne la regardait.	Nadie la miraba.
+Sa main est froide.	Su mano está fría.
+Personne n'est entré	Nadie entró
+Une intrusion	Una intrusión
+{0} intrusions	{0} intrusiones
+Six heures. Personne n'est entré.	Las seis. Nadie entró.
+C'est la troisième intrusion : la garde s'arrête là.	Es la tercera intrusión: la guardia termina aquí.
+Six heures. {0} cette nuit.	Las seis. {0} esta noche.
+Les mascottes sont rentrées dormir.	Las mascotas se fueron a dormir.
+Elles voulaient juste jouer.	Solo querían jugar.
+Il fallait fermer la porte.	Había que cerrar la puerta.
+La Taupe paie la garde : {0} pièces chacun.	El Topo paga la guardia: {0} monedas cada uno.
+La paie	La paga
+La Taupe compte deux fois.	El Topo cuenta dos veces.
+{0} reçoit une fiole : {1}.	{0} recibe un frasco: {1}.
+En prime	Además
+Une fiole chacun	Un frasco cada uno
+Sauf ceux qui ont les poches pleines.	Salvo los que tienen los bolsillos llenos.
+Trouvées dans la buanderie.	Encontrados en la lavandería.
+Qui gouverne le monde ?	¿Quién gobierna el mundo?
+Qui te surveille depuis le toit ?	¿Quién te vigila desde el tejado?
+Comment on t'appelle, là-haut ?	¿Cómo te llaman allá arriba?
+Que font-ils au sous-sol ?	¿Qué hacen en el sótano?
+Qu'y a-t-il sur ton visage ?	¿Qué tienes en la cara?
+Par quoi a-t-on remplacé les stars ?	¿Por qué cambiaron a las estrellas?
+Qui es-tu vraiment ?	¿Quién eres en realidad?
+Qu'y a-t-il dans l'eau du robinet ?	¿Qué hay en el agua del grifo?
+Qui te regarde te brosser les dents ?	¿Quién te mira cuando te cepillas los dientes?
+Qui écrit les discours du Pape ?	¿Quién escribe los discursos del Papa?
+« LEZARD »	«LEZARD»: LAGARTO
+« PIGEON »	«PIGEON»: PALOMA
+« MOUTON »	«MOUTON»: BORREGO
+« RITUEL »	«RITUEL»: RITUAL
+« MASQUE »	«MASQUE»: MÁSCARA
+« CLONES »	«CLONES»
+« COBAYE »	«COBAYE»: COBAYA
+« POISON »	«POISON»: VENENO
+« MIROIR »	«MIROIR»: ESPEJO
+« ROBOTS »	«ROBOTS»
+JE FERME À GAUCHE !	¡CIERRO LOS OJOS, IZQUIERDA!
+JE FERME À DROITE !	¡CIERRO LOS OJOS, DERECHA!
+JE PRENDS LA GAUCHE !	¡YO LA IZQUIERDA!
+JE PRENDS LA DROITE !	¡YO LA DERECHA!
+LE HALL	EL VESTÍBULO
+L'ESCALIER	LA ESCALERA
+LA BUANDERIE	LA LAVANDERÍA
+LE BAZAR	EL BAZAR
+{0} : ELLE EST LÀ !	{0}: ¡ESTÁ AQUÍ!
+PORTE GAUCHE !	¡PUERTA IZQUIERDA!
+PORTE DROITE !	¡PUERTA DERECHA!
+TA SOURIS	TU RATÓN
+SI VOUS RÉUSSISSEZ	SI LO LOGRÁIS
+On attend les autres…	Esperando a los demás…
+<size=70%>EST PRÊT</size>	<size=70%>PREPARADO</size>
+<size=70%>LIT LA CONSIGNE</size>	<size=70%>LEYENDO LAS REGLAS</size>
+{0} (TOI)	{0} (TÚ)
+L'ESPRIT S'EN VA	EL ESPÍRITU SE VA
+L'esprit a répondu. Il tient parole.	El espíritu respondió. Cumple su palabra.
+La dernière bougie vient de s'éteindre.	La última vela acaba de apagarse.
+Il n'a pas eu le temps de finir son mot.	No tuvo tiempo de acabar su palabra.
+ELLE VOUS A TOUCHÉS	OS HA TOCADO
+VOUS AVEZ TENU	HABÉIS AGUANTADO
+Personne ne regardait à droite.	Nadie miraba a la derecha.
+Personne ne regardait à gauche.	Nadie miraba a la izquierda.
+Elles n'ont presque pas bougé.	Casi no se movieron.
+Elles étaient tout près.	Estaban muy cerca.
+TROIS INTRUSIONS	TRES INTRUSIONES
+SIX HEURES	LAS SEIS
+Personne n'est entré cette nuit.	Nadie entró esta noche.
+La garde s'arrête là.	La guardia termina aquí.
+Une mascotte est entrée cette nuit.	Una mascota entró esta noche.
+Deux mascottes sont entrées cette nuit.	Dos mascotas entraron esta noche.
+C'est ta lettre : clique-la pour la souffler.	Es tu letra: haz clic en ella para soplarla.
+Quelqu'un d'autre connaît cette lettre. Écoute.	Otra persona conoce esta letra. Escucha.
+COULOIR\nDE GAUCHE	PASILLO\nIZQUIERDO
+COULOIR\nDE DROITE	PASILLO\nDERECHO
+Tes yeux piquent trop. Laisse-les se reposer.	Te pican demasiado los ojos. Déjalos descansar.
+Garde le clic enfoncé pour ouvrir les yeux.	Mantén el clic para abrir los ojos.
+Clic droit : « Je ferme ! »	Clic derecho: «¡Cierro los ojos!»
+Clic droit : « Je prends la gauche ! »	Clic derecho: «¡Yo la izquierda!»
+Clic droit : « Je prends la droite ! »	Clic derecho: «¡Yo la derecha!»
+PLUS DE BATTERIE	SIN BATERÍA
+ELLE EST LÀ !	¡ESTÁ AQUÍ!
+FLASH PRÊT	FLASH LISTO
+FLASH : {0} S	FLASH: {0} S
+INTRUSIONS : {0} / {1}	INTRUSIONES: {0} / {1}
+On gratte à une porte…	Algo araña una puerta…
+CHASSÉE !	¡AHUYENTADA!
+PAR OÙ ELLES ARRIVENT	POR DÓNDE LLEGAN
+VOUS	VOSOTROS
+FERMÉE	CERRADA
+OUVERTE	ABIERTA
+Ta pioche	Tu pila de robo
+Rangée par nom, pas dans l'ordre du tirage.	Ordenada por nombre, no en el orden de robo.
 Il te manque {0}	Te faltan {0}
 pour une carte de ton deck	para una carta de tu mazo
 Survole un article pour savoir ce qu'il fait.	Pasa el ratón por un artículo para saber qué hace.
@@ -6038,9 +6184,6 @@ L'étage 2 est encore plus petit.	El piso 2 es aún más pequeño.
 Le Péage est refait : un volontaire suffit.	El Peaje está rehecho: basta un voluntario.
 « Comment jouer » se lit en images.	«Cómo jugar» se lee en imágenes.
 Le Lexique de la Collection aussi.	El Glosario de la Colección también.
-Le jeu se lit en sept langues.	El juego se lee en siete idiomas.
-Des événements se jouent en mini-jeux.	Algunos eventos son minijuegos.
-À l'essai : la prison de Guantanamen.	A prueba: la prisión de Guantanamén.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	En Sombra, tus cartas golpean muy fuerte, a un ángel al azar. Al volver a la Luz, toda la mesa se protege.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Claroscuro: en Sombra, sus cartas golpean muy fuerte, a un ángel al azar. La Larga Noche: guarda sus cartas de Vigilia, que crecen cada turno. El Pastor: apoya a sus aliados y hace confesar a los ángeles.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Trece cubiertos. En el menú: «Que cada uno alimente a su prójimo.»

@@ -70,6 +70,24 @@ namespace Deck.Rules.Tests
             None(lang, rows.SelectMany(r => r.To.Where(c => c >= '\u3000' && !font.Contains(c))).Select(c => c + " : absent de la police, relancer Tools/polices/make_loc_fonts.py"));
         }
 
+        /// Un nom de joueur que la table ne connaît pas ne doit pas laisser en français la phrase écrite avec lui.
+        [Theory, MemberData(nameof(All))]
+        public void Un_nom_de_joueur_n_empeche_pas_de_traduire(string lang)
+        {
+            Loc.Load(File.ReadAllText(FileOf(lang)), lang);
+            Loc.SetLanguage(lang);
+            try
+            {
+                foreach (string s in new[] { "ANNA (TOI)\n<size=70%>EST PRÊT</size>", "ANNA\n<size=70%>LIT LA CONSIGNE</size>" })
+                {
+                    string t = Loc.T(s);
+                    Assert.StartsWith("ANNA", t);
+                    Assert.False(t.Contains("TOI") || t.Contains("PRÊT") || t.Contains("CONSIGNE"), t);
+                }
+            }
+            finally { Loc.SetLanguage(Loc.French); Loc.Clear(); }
+        }
+
         [Theory, MemberData(nameof(All))]
         public void Cartes_et_evenements_sont_traduits(string lang)
         {

@@ -5909,6 +5909,152 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
+À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанаминь.
+Le jeu se lit en sept langues.	Игра доступна на семи языках.
+Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Пройдено этажей: {0}    ·    Избавлений: {1}    ·    Ошибок трибунала: {2}
+Clique la carte\nà améliorer.	Нажми на карту,\nкоторую улучшаешь.
+Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Одна, за счёт Крота.\nРезультат увидишь до подтверждения.
+Six heures. Une intrusion cette nuit.	Шесть часов. За ночь: одно вторжение.
+La Planche Ouija	Доска Уиджа
+La Statue	Статуя
+La Garde de Nuit	Ночная смена
+Un esprit répond par un mot de six lettres. Chacun de vous en connaît une partie. Posez tous la goutte sur la bonne lettre, dans l'ordre. À la troisième erreur, il s'en va.	Дух отвечает словом из шести букв, по-французски. Каждый знает его часть. Вместе ставьте указатель на верную букву, по порядку. После третьей ошибки он уходит.
+Deux anges de pierre vous attendent, un dans chaque couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous à voix haute.	Вас ждут два каменных ангела, по одному в каждом коридоре. Они идут, как только никто не смотрит. Глаза устают: сменяйте друг друга вслух.
+Chacun surveille une seule caméra. Trois mascottes rôdent et veulent entrer. Dites où elles sont, et fermez la bonne porte. Une porte fermée vide la batterie.	Каждый следит за одной камерой. Три маскота бродят и хотят войти. Говорите, где они, и закрывайте нужную дверь. Закрытая дверь сажает батарею.
+Ta souris tire la goutte. Clique une lettre pour la souffler aux autres.	Твоя мышь тянет указатель. Нажми на букву, чтобы подсказать её другим.
+Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Удерживай кнопку, чтобы открыть глаза. Мышь выбирает коридор. Правая кнопка: предупредить других.
+Clique une porte pour la fermer ou l'ouvrir. Clique une mascotte pour l'éblouir. Clic droit : crier où elle est.	Нажми на дверь, чтобы закрыть или открыть её. Нажми на маскота, чтобы ослепить его. Правая кнопка: крикнуть, где он.
+Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Ты знаешь всё слово. Тяни чуть вбок: никто не почувствует, чей палец жульничает.
+Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Скажи, что смотришь, и держи глаза закрытыми. Твоих никто не видит.
+Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Крикни не ту дверь или крикни слишком поздно. Подумают, что ты не разглядел.
+Une carte rare chacun.	По редкой карте каждому.
+Un coffre de reliques.	Сундук с реликвиями.
+{0} pièces et une fiole chacun.	Каждому {0} монет и флакон.
+Le mot est complet. L'esprit tient parole : chacun reçoit une carte rare.	Слово собрано. Дух держит слово: каждый получает редкую карту.
+Le mot est complet	Слово собрано
+La planche	Доска
+L'esprit tient parole.	Дух держит слово.
+Elle rejoint son jeu.	Она попадает в колоду.
+L'esprit n'a dit que {0}. Il laisse {1} pièces à chacun.	Дух успел сказать только это: {0}. Каждому он оставляет {1} монет.
+{0} lettre sur 6	{0} буква из 6
+{0} lettres sur 6	{0} [буква|буквы|букв] из 6
+L'esprit est parti avant la fin.	Дух ушёл, не договорив.
+Il les a oubliées sur la table.	Он забыл их на столе.
+L'esprit se fâche : chacun perd {0} PV.	Дух злится: каждый теряет {0} ОЗ.
+L'esprit se fâche.	Дух злится.
+La dernière bougie s'est éteinte.	Последняя свеча погасла.
+Un doigt a tiré à l'envers pendant {0} secondes.	Чей-то палец тянул в другую сторону {0} [секунду|секунды|секунд].
+La goutte a senti	Указатель почуял
+{0} secondes à l'envers	{0} [секунда|секунды|секунд] не туда
+Un doigt tirait contre les autres.	Один палец тянул против остальных.
+Les deux statues sont restées loin. Elles gardaient un coffre.	Обе статуи остались далеко. Они стерегли сундук.
+Les statues	Статуи
+Elles sont restées loin	Они остались далеко
+Elles gardaient un coffre.	Они стерегли сундук.
+Vous avez tenu, mais elles étaient tout près. Chacun ramasse {0} pièces en fuyant.	Вы продержались, но они были совсем рядом. Убегая, каждый подбирает {0} монет.
+Elles étaient tout près	Они были совсем рядом
+Vous avez tenu jusqu'au bout.	Вы продержались до конца.
+Elles étaient tombées du socle.	Они упали с постамента.
+de droite	справа
+de gauche	слева
+La statue {0} vous a touchés : chacun perd {1} PV.	Статуя {0} коснулась вас: каждый теряет {1} ОЗ.
+Celle de droite	Та, что справа
+Celle de gauche	Та, что слева
+Personne ne la regardait.	На неё никто не смотрел.
+Sa main est froide.	Рука у неё холодная.
+Personne n'est entré	Никто не вошёл
+Une intrusion	Одно вторжение
+{0} intrusions	{0} [вторжение|вторжения|вторжений]
+Six heures. Personne n'est entré.	Шесть часов. Никто не вошёл.
+C'est la troisième intrusion : la garde s'arrête là.	Это третье вторжение: смена окончена.
+Six heures. {0} cette nuit.	Шесть часов. За ночь: {0}.
+Les mascottes sont rentrées dormir.	Маскоты ушли спать.
+Elles voulaient juste jouer.	Они просто хотели поиграть.
+Il fallait fermer la porte.	Надо было закрыть дверь.
+La Taupe paie la garde : {0} pièces chacun.	Крот платит за смену: по {0} монет каждому.
+La paie	Получка
+La Taupe compte deux fois.	Крот пересчитывает дважды.
+{0} reçoit une fiole : {1}.	{0} получает флакон: {1}.
+En prime	В придачу
+Une fiole chacun	По флакону каждому
+Sauf ceux qui ont les poches pleines.	Кроме тех, у кого полные карманы.
+Trouvées dans la buanderie.	Нашлись в прачечной.
+Qui gouverne le monde ?	Кто правит миром?
+Qui te surveille depuis le toit ?	Кто следит за тобой с крыши?
+Comment on t'appelle, là-haut ?	Как тебя зовут там, наверху?
+Que font-ils au sous-sol ?	Что они делают в подвале?
+Qu'y a-t-il sur ton visage ?	Что у тебя на лице?
+Par quoi a-t-on remplacé les stars ?	Кем подменили звёзд?
+Qui es-tu vraiment ?	Кто ты на самом деле?
+Qu'y a-t-il dans l'eau du robinet ?	Что в водопроводной воде?
+Qui te regarde te brosser les dents ?	Кто смотрит, как ты чистишь зубы?
+Qui écrit les discours du Pape ?	Кто пишет речи Папе?
+« LEZARD »	«LEZARD»: ЯЩЕРИЦА
+« PIGEON »	«PIGEON»: ГОЛУБЬ
+« MOUTON »	«MOUTON»: БАРАН
+« RITUEL »	«RITUEL»: РИТУАЛ
+« MASQUE »	«MASQUE»: МАСКА
+« CLONES »	«CLONES»: КЛОНЫ
+« COBAYE »	«COBAYE»: ПОДОПЫТНЫЙ
+« POISON »	«POISON»: ЯД
+« MIROIR »	«MIROIR»: ЗЕРКАЛО
+« ROBOTS »	«ROBOTS»: РОБОТЫ
+JE FERME À GAUCHE !	ЗАКРЫВАЮ ГЛАЗА СЛЕВА!
+JE FERME À DROITE !	ЗАКРЫВАЮ ГЛАЗА СПРАВА!
+JE PRENDS LA GAUCHE !	Я БЕРУ ЛЕВУЮ!
+JE PRENDS LA DROITE !	Я БЕРУ ПРАВУЮ!
+LE HALL	ХОЛЛ
+L'ESCALIER	ЛЕСТНИЦА
+LA BUANDERIE	ПРАЧЕЧНАЯ
+LE BAZAR	БАЗАР
+{0} : ELLE EST LÀ !	{0}: ОН ЗДЕСЬ!
+PORTE GAUCHE !	ЛЕВАЯ ДВЕРЬ!
+PORTE DROITE !	ПРАВАЯ ДВЕРЬ!
+TA SOURIS	ТВОЯ МЫШЬ
+SI VOUS RÉUSSISSEZ	ЕСЛИ СПРАВИТЕСЬ
+On attend les autres…	Ждём остальных…
+<size=70%>EST PRÊT</size>	<size=70%>ГОТОВ</size>
+<size=70%>LIT LA CONSIGNE</size>	<size=70%>ЧИТАЕТ ПРАВИЛА</size>
+{0} (TOI)	{0} (ТЫ)
+L'ESPRIT S'EN VA	ДУХ УХОДИТ
+L'esprit a répondu. Il tient parole.	Дух ответил. Он держит слово.
+La dernière bougie vient de s'éteindre.	Последняя свеча только что погасла.
+Il n'a pas eu le temps de finir son mot.	Он не успел закончить слово.
+ELLE VOUS A TOUCHÉS	ОНА ВАС КОСНУЛАСЬ
+VOUS AVEZ TENU	ВЫ ПРОДЕРЖАЛИСЬ
+Personne ne regardait à droite.	Направо никто не смотрел.
+Personne ne regardait à gauche.	Налево никто не смотрел.
+Elles n'ont presque pas bougé.	Они почти не сдвинулись.
+Elles étaient tout près.	Они были совсем рядом.
+TROIS INTRUSIONS	ТРИ ВТОРЖЕНИЯ
+SIX HEURES	ШЕСТЬ ЧАСОВ
+Personne n'est entré cette nuit.	Этой ночью никто не вошёл.
+La garde s'arrête là.	Смена окончена.
+Une mascotte est entrée cette nuit.	Этой ночью вошёл один маскот.
+Deux mascottes sont entrées cette nuit.	Этой ночью вошли два маскота.
+C'est ta lettre : clique-la pour la souffler.	Это твоя буква: нажми на неё, чтобы подсказать.
+Quelqu'un d'autre connaît cette lettre. Écoute.	Эту букву знает кто-то другой. Слушай.
+COULOIR\nDE GAUCHE	ЛЕВЫЙ\nКОРИДОР
+COULOIR\nDE DROITE	ПРАВЫЙ\nКОРИДОР
+Tes yeux piquent trop. Laisse-les se reposer.	Глаза слишком щиплет. Дай им отдохнуть.
+Garde le clic enfoncé pour ouvrir les yeux.	Удерживай кнопку, чтобы открыть глаза.
+Clic droit : « Je ferme ! »	Правая кнопка: «Закрываю глаза!»
+Clic droit : « Je prends la gauche ! »	Правая кнопка: «Я беру левую!»
+Clic droit : « Je prends la droite ! »	Правая кнопка: «Я беру правую!»
+PLUS DE BATTERIE	БАТАРЕЯ СЕЛА
+ELLE EST LÀ !	ОН ЗДЕСЬ!
+FLASH PRÊT	ВСПЫШКА ГОТОВА
+FLASH : {0} S	ВСПЫШКА: {0} С
+INTRUSIONS : {0} / {1}	ВТОРЖЕНИЯ: {0} / {1}
+On gratte à une porte…	Кто-то скребётся в дверь…
+CHASSÉE !	ПРОГНАН!
+PAR OÙ ELLES ARRIVENT	ОТКУДА ОНИ ИДУТ
+VOUS	ВЫ
+FERMÉE	ЗАКРЫТА
+OUVERTE	ОТКРЫТА
+Ta pioche	Твоя стопка добора
+Rangée par nom, pas dans l'ordre du tirage.	По названию, а не в порядке добора.
 Il te manque {0}	Тебе не хватает: {0}
 pour une carte de ton deck	для карты из твоей колоды
 Survole un article pour savoir ce qu'il fait.	Наведи на товар, чтобы узнать, что он делает.
@@ -6060,9 +6206,6 @@ L'étage 2 est encore plus petit.	Этаж 2 стал ещё меньше.
 Le Péage est refait : un volontaire suffit.	Пошлина переделана: хватит одного добровольца.
 « Comment jouer » se lit en images.	«Как играть» теперь в картинках.
 Le Lexique de la Collection aussi.	Словарь в Коллекции тоже.
-Le jeu se lit en sept langues.	Игра доступна на семи языках.
-Des événements se jouent en mini-jeux.	Некоторые события стали мини-играми.
-À l'essai : la prison de Guantanamen.	На пробу: тюрьма Гуантанаминь.
 En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revenant en Lumière, toute la table se protège.	В Тени твои карты бьют очень сильно, но по случайному ангелу. По возвращении в Свет защищается весь стол.
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Светотень: в Тени её карты бьют очень сильно, но по случайному ангелу. Долгая ночь: хранит карты с Бдением, растущие каждый ход. Пастырь: поддерживает союзников и вытягивает Признания из ангелов.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Стол на тринадцать. В меню: «Да накормит каждый ближнего своего».
