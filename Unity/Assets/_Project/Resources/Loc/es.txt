@@ -6712,7 +6712,7 @@ Il manque le {0}e chiffre.	Falta la {0}.ª cifra.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Bienaventurados los tibios, porque tienen una bolsa de agua caliente.»
 « Je ne rampe devant personne. Enfin, pas en public. »	«Yo no me arrastro ante nadie. Bueno, en público no.»
 « Allez en paix, et laissez la lumière allumée. »	«Id en paz, y dejad la luz encendida.»
-Toi seul la vois.	Solo tú la ves.
+Personne d'autre ne la voit.	Solo tú la ves.
 PREUVE !	¡PRUEBA!
 SCANDALE !	¡ESCÁNDALO!
 Le monde entier a vu.	El mundo entero lo ha visto.
@@ -6850,6 +6850,7 @@ TU LA VOIS	TÚ LA VES
 Clique pour la crier.	Haz clic para gritarlo.
 BONNES PHOTOS : {0} / {1}	FOTOS BUENAS: {0} / {1}
 ON ÉCHANGE !	¡CAMBIO!
+On échange !	¡Cambio!
 À toi l'appareil. Tu ne vois plus rien.	La cámara es tuya. Ya no ves nada.
 Maintenant, tu la vois. Crie où elle est !	Ahora la ves tú. ¡Grita dónde está!
 ELLE EXISTE	EXISTE
@@ -6896,6 +6897,8 @@ PRÊT DU MUSÉE	PRÉSTAMO DEL MUSEO
 À rendre avant 1923	Devolver antes de 1923
 À TOI LA TABLETTE	TIENES LA TABLILLA
 {0} A LA TABLETTE	{0} TIENE LA TABLILLA
+LE RAT A LA TABLETTE	LA RATA TIENE LA TABLILLA
+LE SERPENT A LA TABLETTE	LA SERPIENTE TIENE LA TABLILLA
 Décris-le, ou dessine-le dans l'eau.	Descríbelo, o dibújalo en el agua.
 Écoute, et tourne l'anneau.	Escucha, y gira el anillo.
 TOI, TU VOIS	TÚ LO VES
