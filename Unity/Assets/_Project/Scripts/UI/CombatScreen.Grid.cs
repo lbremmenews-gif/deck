@@ -202,6 +202,37 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>
+        /// La couleur propre à chaque sorte de case (24 décembre) : on lit la carte d'un coup d'œil, et elle n'est plus d'une seule teinte par étage.
+        /// Rouge : ce qui frappe fort. Cobalt : un événement. Ocre : ce qui se ramasse. Le combat ordinaire garde la couleur de l'étage.
+        /// </summary>
+        private static bool GridKindHue(int k, out Color hue)
+        {
+            switch (k)
+            {
+                case 3: case 8: case 14: hue = UiKit.Hex(0xb03426); return true;             // élite, Gardien, Porte
+                case 4: hue = UiKit.Hex(0x2f56a0); return true;                              // événement
+                case 5: hue = UiKit.Hex(0x8fa3b5); return true;                              // nuée
+                case 6: case 10: case 11: case 13: case 17: case 20: hue = UiKit.Hex(0xd0921f); return true; // coffre, Sacre, Cloche, Christ, Trésor, clé
+                case 9: hue = UiKit.Hex(0xa58fd0); return true;                              // zone secrète
+                case 12: hue = UiKit.Hex(0x8e2f3f); return true;                             // autel
+                case 15: hue = UiKit.Hex(0x8a5a34); return true;                             // le Bras droit
+                case 16: hue = UiKit.Hex(0x3f8f8a); return true;                             // la Repousse
+                case 18: hue = UiKit.Hex(0x7f9a55); return true;                             // Conclave
+                case 19: hue = UiKit.Hex(0xb84a7a); return true;                             // fête foraine
+                default: hue = UiKit.Hex(0xd9a08c); return false;                            // combat, départ, hôtel, face cachée
+            }
+        }
+
+        /// <summary>Le fond d'une case : sombre tant que la table ne la voit pas, claire ensuite, grise une fois traversée ; toujours à la couleur de sa sorte.</summary>
+        private static Color GridCaseColor(F.GridCaseV c, Color region)
+        {
+            bool own = GridKindHue(c.kind, out Color hue);
+            if (c.kind == 0 || !c.seen) return own ? Color.Lerp(GridBack, hue, 0.62f) : Color.Lerp(GridBack, region, 0.4f);
+            if (c.kind == 1 || c.kind == 7) return c.done ? GridDonePaper : GridSeenPaper;    // le départ et l'hôtel restent en papier
+            return Color.Lerp(c.done ? GridDonePaper : GridSeenPaper, hue, c.done ? 0.14f : own ? 0.46f : 0.34f);
+        }
+
         private Image GridBox(Transform parent, Color c, string name)
         {
             Image im = Img(parent, "__aucun", name);
@@ -1565,7 +1596,7 @@ namespace Deck.UI
                 float cx = x0 + (c.x + 0.5f) * cell, cy = y0 + (c.y + 0.5f) * cell;
                 Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
                 // face cachée pour la table (le possédé, lui, voit quand même ce qu'il y a dessous : c.kind != 0 et c.seen faux)
-                Image bg = GridBox(parent, c.kind == 0 || !c.seen ? Color.Lerp(GridBack, region, 0.4f) : c.done ? GridDonePaper : GridSeenPaper, "Case " + c.x + "," + c.y);
+                Image bg = GridBox(parent, GridCaseColor(c, region), "Case " + c.x + "," + c.y);
                 if (intro) bg.sprite = tile;
                 Place(bg.rectTransform, cx, cy, s, s);
                 backs[c.x + c.y * n] = bg;
@@ -1613,7 +1644,7 @@ namespace Deck.UI
                     else if (c.done) ic.color = new Color(1f, 1f, 1f, 0.45f);
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
                     if (c.rigged) DebugGridRigged++;
-                    TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
+                    TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xffb09a) : UiKit.Hex(0x8e1f14)) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = Mathf.Min(12f * k, 17f); // sur la carte de 5, les mots restent sobres et ne touchent pas les bords
                     Local(lab.rectTransform, 0f, s * 0.5f - 19f * k - (intro ? 5f : 0f), s - 12f * k, 16f * k);
                 }
