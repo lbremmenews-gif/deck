@@ -6,7 +6,7 @@ window.SCENES.finlande = S => {
   S.layout('objets'); S.sansFiche();
   S.decor((x, r) => {
     // le mur : un papier peint orangé à rayures, une plinthe
-    P.mur(x, r, 0, 0, 1920, 760, { c0: '#e0b878', c1: '#a8743e', clair: '#f0d09a', sombre: '#7a4e28' });
+    P.mur(x, r, 0, 0, 1920, 760, { c0: '#f0b86c', c1: '#d88850', clair: '#f0d09a', sombre: '#7a4e28' });
     for (let i = 0; i < 30; i++) { x.save(); x.globalAlpha = 0.14; x.fillStyle = '#7a3a1c'; x.fillRect(i * 66, 0, 24, 760); x.restore(); }
     // la carte du Nord : la mer, la Norvège et la Suède, et un trou à la place de la Finlande
     S.drop(x, 90, 318, 572, 564, 0.45, 12);
@@ -35,13 +35,17 @@ window.SCENES.finlande = S => {
     S.text(x, 'LA FINLANDE', 691, 108, 28, C.RED, { max: 300, spacing: 1 }); S.text(x, "N'EXISTE PAS", 691, 148, 28, C.RED, { max: 300, spacing: 1 });
     S.text(x, 'Départs tous les jours.', 691, 206, 17, C.INK, { italic: 1, max: 300 }); S.text(x, 'Retours garantis.', 691, 236, 17, C.INK, { italic: 1, max: 300 });
     // le sol et le comptoir
-    P.dallage(x, r, 760, 1080, 440, { c0: '#d8c4a0', c1: '#6a4a38', n: 16, rows: 4 });
+    P.dallage(x, r, 760, 1080, 440, { c0: '#f6e4bc', c1: '#a8503c', n: 16, rows: 4 });
     P.ombre(x, 450, 1010, 470, 22, 0.5);
-    P.forme(x, r, [[20, 742], [870, 742], [870, 1000], [20, 1000]], '#a06a3a', '#4a2c18', 6);
+    P.forme(x, r, [[20, 742], [870, 742], [870, 1000], [20, 1000]], '#d08c50', '#8a5038', 7);
     P.forme(x, r, [[0, 716], [884, 716], [884, 748], [0, 748]], '#d8a868', '#8a5a30', 5);
     [[60, 780, 400, 970], [460, 780, 830, 970]].forEach(q => S.box(x, r, q[0], q[1], q[2], q[3], null, 2.5));
     // des dépliants en éventail
     [[-0.3, '#d8402c'], [-0.1, '#3566b8'], [0.12, '#f2c63a']].forEach((q, i) => { x.save(); x.translate(460, 716); x.rotate(q[0]); P.forme(x, r, [[-22, -70], [22, -70], [22, 0], [-22, 0]], q[1], P.mix(q[1], '#1c1024', 0.3), 3); x.restore(); });
+    // à droite, les valises de ceux qui ne sont jamais partis, et la plante de l'agence
+    P.ombre(x, 1744, 990, 200, 18, 0.5); P.forme(x, r, [[1812, 980], [1800, 860], [1912, 860], [1900, 980]], '#3a78b8', '#24508c', 7); [[-1.9, 230], [-1.45, 260], [-1.0, 220], [-2.35, 200], [-0.62, 160]].forEach(q => { const a = 1856, b = 866, c = Math.cos(q[0]), d = Math.sin(q[0]), l = q[1]; P.forme(x, r, [[a, b], [a + c * l * 0.4 - d * 28, b + d * l * 0.5 + c * 28], [a + c * l, b + d * l], [a + c * l * 0.4 + d * 28, b + d * l * 0.5 - c * 28]], '#4fa868', '#2c7054', 6); K.line(x, r, [[a, b], [a + c * l * 0.9, b + d * l * 0.9]], 3.5, C.INK, 0.4); });
+    [[1580, 860, 1790, 984, '#d8483c'], [1600, 756, 1776, 858, '#e8b040'], [1618, 678, 1756, 754, '#4f9a90']].forEach((q, i) => { P.forme(x, r, [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]], q[4], P.mix(q[4], '#3a1838', 0.4), 7); const m = (q[0] + q[2]) / 2; K.line(x, r, [[m - 26, q[1]], [m - 22, q[1] - 15], [m + 22, q[1] - 15], [m + 26, q[1]]], i === 2 ? 7 : 0.01, C.INK, 0.3); [0.2, 0.8].forEach(t => K.line(x, r, [[q[0] + (q[2] - q[0]) * t, q[1] + 3], [q[0] + (q[2] - q[0]) * t, q[3] - 3]], 6, '#fbf0d8', 0.3)); }); K.blob(x, r, 1660, 924, 19, 19, '#fbf0d8', 4); K.shape(x, r, [[1702, 896], [1738, 890], [1744, 920], [1706, 926]], '#8cc8e0', 4);
+    P.forme(x, r, [[1590, 150], [1890, 146], [1892, 420], [1592, 424]], '#f0dcb0', '#c89a64', 7); P.dans(x, r, [[1614, 172], [1866, 168], [1868, 398], [1616, 402]], 5, () => { P.ciel(x, 160, 410, [[0, '#7ac8e0'], [0.6, '#d8f0d8'], [0.601, '#3f98b8'], [1, '#2c6c9c']], 1600, 1880); P.forme(x, r, [[1660, 330], [1820, 324], [1798, 364], [1680, 368]], '#d8483c', '#8a2834', 5); P.forme(x, r, [[1690, 328], [1690, 292], [1790, 290], [1790, 324]], '#fbf6ec', '#d0c0c0', 5); P.forme(x, r, [[1726, 292], [1728, 256], [1756, 256], [1758, 290]], '#e8b040', '#b87a34', 5); }); K.line(x, r, [[1741, 170], [1741, 400]], 7, C.INK, 0.4);
     // la lumière : une lampe d'agence, chaude
     P.lumiere(x, { ombre: '#4c2815', force: 0.24, flou: 40,
       feux: [{ x: 430, y: 480, r: 620, k: 1, c: '255,220,160', a: 0.12 }, { x: 690, y: 170, r: 300, k: 0.9 }, { x: 440, y: 860, r: 600, sy: 0.4, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });

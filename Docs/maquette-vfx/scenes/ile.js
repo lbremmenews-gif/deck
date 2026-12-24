@@ -13,7 +13,7 @@ window.SCENES.ile = S => {
     // (le petit nuage de gauche est retiré : la feuille des PV n'en laissait voir que le ventre, au-dessus de l'avion)
     [[1500, 200, 520, 90], [900, 130, 380, 60]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#f6b48a', 3, { ventre: '120,60,120', ventreA: 0.6 }));
     // la mer
-    P.forme(x, r, [[-10, 500], [1930, 500], [1930, 1090], [-10, 1090]], '#3f8aa0', '#0c2a4a', 5);
+    P.forme(x, r, [[-10, 500], [1930, 500], [1930, 1090], [-10, 1090]], '#4fa8bc', '#24589c', 6);
     x.save(); x.globalCompositeOperation = 'screen'; for (let i = 0; i < 46; i++) { const t = i / 46, wy = 506 + t * t * 520, w = 30 + t * 220 * (0.5 + r()); x.globalAlpha = 0.5 * (1 - t * 0.6); x.fillStyle = '#ffdf9a'; x.fillRect(520 - w / 2 + (r() - 0.5) * 60 * t, wy, w, 2 + t * 4); } x.restore();
     for (let i = 0; i < 22; i++) { const wx = r() * 1900, wy = 540 + r() * 480; K.line(x, r, [[wx, wy], [wx + 26, wy - 6], [wx + 52, wy]], 2, '#bfe6ea', 0.5); }
     // l'île, à contre-jour : son temple à rayures, ses palmiers, ses caméras
@@ -31,6 +31,9 @@ window.SCENES.ile = S => {
     P.forme(x, r, [[40, 360], [420, 330], [470, 350], [420, 380], [60, 392]], '#fbf8f0', '#b9b0c8', 5);
     P.forme(x, r, [[200, 350], [270, 290], [300, 290], [260, 352]], '#ece6dc', '#a8a0b8', 4);
     for (let k = 0; k < 6; k++) K.blob(x, r, 150 + k * 40, 358, 9, 7, '#ffd98a', 2);
+    // à droite, le yacht : toutes ses fenêtres sont allumées, tous ses rideaux tirés
+    P.ombre(x, 1740, 742, 210, 16, 0.4, '#0c2a4a'); P.forme(x, r, [[1556, 640], [1930, 620], [1930, 736], [1626, 744], [1580, 700]], '#fbf6ec', '#c0a8c8', 8); K.line(x, r, [[1580, 690], [1930, 680]], 11, '#d8483c', 0.5); P.forme(x, r, [[1640, 636], [1666, 560], [1930, 548], [1930, 622]], '#f6ead8', '#c8acc0', 7); P.forme(x, r, [[1716, 556], [1736, 496], [1930, 488], [1930, 548]], '#f6ead8', '#c8acc0', 7);
+    [1690, 1746, 1802, 1858].forEach(q => { P.forme(x, r, [[q, 582], [q + 36, 580], [q + 36, 612], [q, 614]], '#f8d058', '#f0a040', 4.5); K.line(x, r, [[q + 18, 582], [q + 18, 612]], 3.5, C.INK, 0.2); }); [1764, 1822, 1880].forEach(q => P.forme(x, r, [[q, 510], [q + 34, 508], [q + 34, 534], [q, 536]], '#f8d058', '#f0a040', 4.5)); K.line(x, r, [[1822, 490], [1822, 414]], 7, C.INK, 0.3); K.shape(x, r, [[1826, 416], [1890, 430], [1826, 448]], '#5a4a9c', 4.5); [[1600, 760], [1700, 778], [1820, 764]].forEach(q => K.line(x, r, [[q[0], q[1]], [q[0] + 40, q[1] - 6], [q[0] + 84, q[1]]], 4, '#fbe49a', 0.6));
     // la lumière : le soir violet, le soleil dans le dos de l'île, les deux lanternes du ponton
     P.lumiere(x, { ombre: '#2a1650', force: 0.24, feux: [{ x: 520, y: 470, r: 640, k: 1 }, { x: 100, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 760, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 430, y: 880, r: 520, sy: 0.5, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);

@@ -34,6 +34,10 @@ window.SCENES.mur_glace = S => {
     P.forme(x, r, [[560, 470], [840, 470], [840, 560], [560, 560]], '#f7efd8', '#d9c9a0', 5);
     S.text(x, 'BORD DU MONDE', 700, 498, 20, C.RED, { spacing: 2 }); S.text(x, 'NE PAS NOURRIR', 700, 524, 13, C.INK, { spacing: 1 }); S.text(x, 'LES MANCHOTS', 700, 542, 13, C.INK, { spacing: 1 });
     K.line(x, r, [[700, 470], [700, 440], [740, 432]], 4, C.INK, 0.3); P.forme(x, r, [[728, 434], [752, 434], [756, 466], [724, 466]], '#ffe7a0', '#f0a840', 3);
+    // à droite, l'igloo du manchot, sa cheminée qui fume et sa boîte aux lettres
+    P.ombre(x, 1744, 846, 210, 16, 0.35, '#2a5a96'); P.forme(x, r, [[1786, 580], [1786, 512], [1820, 512], [1820, 592]], '#d8483c', '#8a2834', 6); [[1804, 480, 15], [1822, 446, 20], [1808, 402, 25]].forEach(q => K.blob(x, r, q[0], q[1], q[2], q[2] * 0.8, '#f4faff', 4));
+    P.dans(x, r, [[1566, 846], [1574, 744], [1616, 652], [1690, 592], [1760, 578], [1832, 598], [1898, 660], [1926, 740], [1932, 846]], 8, () => { P.ciel(x, 570, 850, [[0, '#ffffff'], [1, '#a8d0ec']], 1550, 1940); [630, 690, 750, 806].forEach((y, j) => { K.line(x, r, [[1550, y], [1940, y]], 4, '#4f8cbc', 0.8); for (let k = 0; k < 6; k++) K.line(x, r, [[1580 + k * 68 + (j % 2) * 34, y], [1580 + k * 68 + (j % 2) * 34, y + 58]], 4, '#4f8cbc', 0.6); }); });
+    P.forme(x, r, P.archePts(1700, 850, 130, 140, 0), '#e4f4fc', '#8cbce0', 7); P.forme(x, r, P.archePts(1700, 850, 90, 108, 0), '#28508c', '#1c3464', 5); K.blob(x, r, 1684, 800, 6, 8, '#f8d058', 0); K.blob(x, r, 1712, 800, 6, 8, '#f8d058', 0);
     // la lumière : le soir polaire, bleu, et la lanterne
     P.lumiere(x, { ombre: '#162c52', force: 0.24, feux: [{ x: 740, y: 470, r: 420, k: 1, c: '255,200,120', a: 0.4 }, { x: 330, y: 640, r: 460, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }, { x: 450, y: 940, r: 520, sy: 0.4, k: 0.8 }] });
     S.fiche(x);

@@ -8,18 +8,18 @@ window.SCENES.photomaton = S => {
   const OX0 = 284, OX1 = 506, OY0 = 396, OY1 = 864;   // l'ouverture de la cabine
   S.decor((x, r) => {
     // le couloir : carreaux de métro biseautés couleur crème, une frise vert bouteille, des affiches arrachées
-    P.ciel(x, 0, 770, [[0, '#cfc6ac'], [1, '#e7dfc6']]);
+    P.ciel(x, 0, 770, [[0, '#f0cc80'], [1, '#fbe8b8']]);
     for (let yy = 0; yy < 770; yy += 34) for (let xx = (yy / 34) % 2 ? -36 : 0; xx < 1920; xx += 72) { x.save(); x.globalAlpha = 0.22; K.shape(x, r, [[xx + 3, yy + 3], [xx + 69, yy + 3], [xx + 69, yy + 31], [xx + 3, yy + 31]], null, 1.4); x.globalAlpha = 0.18; x.fillStyle = '#ffffff'; x.fillRect(xx + 6, yy + 5, 58, 5); x.restore(); }
-    P.forme(x, r, [[-10, 584], [1930, 584], [1930, 620], [-10, 620]], '#2f5a48', '#1f4034', 3);
-    P.forme(x, r, [[-10, 300], [1930, 300], [1930, 316], [-10, 316]], '#2f5a48', '#1f4034', 2.5);
+    P.forme(x, r, [[-10, 584], [1930, 584], [1930, 620], [-10, 620]], '#2f9a78', '#1f6c5c', 5);
+    P.forme(x, r, [[-10, 300], [1930, 300], [1930, 316], [-10, 316]], '#2f9a78', '#1f6c5c', 4);
     // la plaque de la station, à droite de la cabine
     P.forme(x, r, [[620, 330], [860, 330], [860, 376], [620, 376]], '#1f3c78', '#16305e', 4); S.text(x, 'PORTE DES LIMBES', 740, 354, 17, C.CREAM, { spacing: 2, max: 220 });
     // le sol : petits carreaux gris, l'air du couloir
-    P.dallage(x, r, 770, 1080, 420, { c0: '#a8a69c', c1: '#8a887e', n: 22, rows: 6, vy: 520, large: 3000, air: '30,30,36', airA: 0.4, joints: 0.4 });
+    P.dallage(x, r, 770, 1080, 420, { c0: '#f0dcb0', c1: '#4f9a8c', n: 22, rows: 6, vy: 520, large: 3000, air: '40,60,80', airA: 0.12, joints: 0.4 });
     // la cabine : le toit et son enseigne, le flanc dans l'ombre, la façade de tôle, l'ouverture éclairée
     P.ombre(x, 340, 920, 300, 26, 0.55);
-    P.forme(x, r, [[520, 372], [600, 340], [600, 880], [520, 912]], '#4a5c6a', '#2c3a46', 5);
-    P.forme(x, r, [[96, 372], [520, 372], [520, 912], [96, 912]], '#7e93a2', '#53687a', 6, [96, 0, 520, 0]);
+    P.forme(x, r, [[520, 372], [600, 340], [600, 880], [520, 912]], '#2c5a9c', '#1c3c74', 6);
+    P.forme(x, r, [[96, 372], [520, 372], [520, 912], [96, 912]], '#5a9ad8', '#346cac', 7, [96, 0, 520, 0]);
     P.forme(x, r, [[86, 300], [530, 300], [530, 376], [86, 376]], '#c2412b', '#8a2a1e', 6);
     P.forme(x, r, [[530, 300], [610, 272], [610, 344], [530, 376]], '#8a2a1e', '#5a1a14', 5);
     S.text(x, 'PHOTOS', 308, 340, 40, C.YELLOW, { spacing: 10 });
@@ -34,6 +34,9 @@ window.SCENES.photomaton = S => {
     S.text(x, '4 POSES', 192, 440, 18, C.INK, { spacing: 2 }); S.text(x, '30 pièces', 192, 474, 16, C.RED, { italic: 1 });
     P.forme(x, r, [[150, 530], [234, 530], [234, 586], [150, 586]], '#c6cbcf', '#8e969c', 4); K.shape(x, r, [[186, 542], [198, 542], [198, 574], [186, 574]], C.INK, 0);
     P.forme(x, r, [[140, 790], [244, 790], [244, 820], [140, 820]], '#3a4650', '#22282e', 4); for (let i = 0; i < 6; i++) K.line(x, r, [[150 + i * 16, 798], [150 + i * 16, 812]], 2, '#8e969c', 0.2);
+    // à droite, le banc du quai et l'affiche : un œil qui attend le prochain train
+    S.drop(x, 1590, 366, 1850, 560, 0.35, 8); P.forme(x, r, [[1590, 356], [1850, 352], [1850, 566], [1590, 570]], '#f8d058', '#e09040', 7); K.rays(x, r, 1720, 460, 52, 74, 96, 14, '#d8483c', '#d8483c', 3); K.almond(x, r, 1720, 460, 50, 28, C.CREAM, 0, 0, 1); K.blob(x, r, 1720, 460, 20, 20, '#3a78b8', 4); K.blob(x, r, 1720, 460, 8, 8, C.INK, 0);
+    P.ombre(x, 1720, 906, 200, 16, 0.45); [1600, 1840].forEach(q => K.line(x, r, [[q, 780], [q, 900]], 14, C.INK, 0.3)); [[1558, 1650], [1674, 1766], [1790, 1882]].forEach(q => { P.forme(x, r, [[q[0], 660], [q[1], 660], [q[1] + 4, 776], [q[0] - 4, 776]], '#e8633f', '#a83c34', 6); P.forme(x, r, [[q[0] - 8, 770], [q[1] + 8, 770], [q[1] + 10, 800], [q[0] - 10, 800]], '#f08a5c', '#b8483c', 6); });
     // la lumière : le couloir sombre, la cabine allumée, le néon du plafond
     P.lumiere(x, { ombre: '#2a334c', force: 0.24, haut: 0.25,
       feux: [{ x: 396, y: 600, r: 420, k: 0.9, c: '255,220,160', a: 0.25 }, { x: 640, y: -60, r: 700, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }],

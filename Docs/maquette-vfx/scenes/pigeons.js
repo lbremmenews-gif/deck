@@ -8,7 +8,7 @@ window.SCENES.pigeons = S => {
   S.sansFiche();
   S.decor((x, r) => {
     // la sortie de la ville, le soir : les toits à contre-jour, des fenêtres allumées, le poteau et sa lampe
-    P.ciel(x, 0, 770, [[0, '#3f4478'], [0.5, '#b87a8a'], [0.85, '#f6c58a'], [1, '#fbe6b0']]);
+    P.ciel(x, 0, 770, [[0, '#4c48a0'], [0.5, '#d8708c'], [0.85, '#fbb46c'], [1, '#fbe49c']]);
     P.lueur(x, 300, 740, 620, '255,214,140', 0.5);
     // (le petit nuage de gauche est retiré : la feuille des PV lui coupait le haut, et les pigeons sont juste dessous)
     [[1500, 220, 460, 80], [900, 150, 320, 50]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#e6a08a', 3, { ventre: '90,60,120', ventreA: 0.6 }));
@@ -17,7 +17,7 @@ window.SCENES.pigeons = S => {
     [[130, 660], [520, 650], [690, 640]].forEach(q => { K.line(x, r, [[q[0], q[1]], [q[0], q[1] - 50]], 2, '#2a2238', 0.2); K.line(x, r, [[q[0] - 12, q[1] - 40], [q[0] + 12, q[1] - 40]], 2, '#2a2238', 0.2); K.line(x, r, [[q[0] - 8, q[1] - 30], [q[0] + 8, q[1] - 30]], 2, '#2a2238', 0.2); });
     P.brume(x, 640, 780, '250,200,150', 0, 0.35);
     // la rue : du bitume, une flaque qui renvoie le ciel
-    P.forme(x, r, [[-10, 760], [1930, 760], [1930, 1090], [-10, 1090]], '#8a7f7a', '#2a2430', 6);
+    P.forme(x, r, [[-10, 760], [1930, 760], [1930, 1090], [-10, 1090]], '#a08ab0', '#54407c', 7);
     for (let i = 0; i < 8; i++) K.shape(x, r, [[i * 260 + 40, 900], [i * 260 + 160, 900], [i * 260 + 150, 914], [i * 260 + 30, 914]], '#e6dcc0', 0);
     x.save(); x.globalAlpha = 0.7; P.forme(x, r, K.ellipsePts(470, 1010, 190, 26, 24), '#f6c58a', '#7a6a9a', 2.5); x.restore();
     // le poteau, son transformateur, sa lampe, ses fils
@@ -33,12 +33,16 @@ window.SCENES.pigeons = S => {
     S.text(x, 'NE PAS NOURRIR LES CAMÉRAS.', 380, 648, 18, C.INK, { spacing: 1, max: 500 });
     // les pigeons sur le fil
     birds.forEach((b, i) => {
-      P.forme(x, r, K.ellipsePts(b[0], b[1] - 26, 34, 26, 18), '#a8b0ba', '#5a6270', 4); K.blob(x, r, b[0] + 26, b[1] - 50, 15, 14, '#8f97a0', 4);
+      P.forme(x, r, K.ellipsePts(b[0], b[1] - 26, 34, 26, 18), '#b8c4e0', '#6c78a8', 5); K.blob(x, r, b[0] + 26, b[1] - 50, 15, 14, '#8f97a0', 4);
       x.save(); x.globalAlpha = 0.5; K.line(x, r, [[b[0] - 22, b[1] - 30], [b[0] + 6, b[1] - 20]], 3, '#3a4050', 1); x.restore();
       K.shape(x, r, [[b[0] + 40, b[1] - 50], [b[0] + 52, b[1] - 46], [b[0] + 40, b[1] - 42]], C.ORANGE, 2);
       K.line(x, r, [[b[0] - 6, b[1] - 2], [b[0] - 6, b[1] + 6]], 2, C.ORANGE, 0.2);
       if (i === 2) { K.line(x, r, [[b[0], b[1] - 52], [b[0] - 4, b[1] - 90]], 2, C.INK, 0.2); K.blob(x, r, b[0] - 4, b[1] - 92, 4, 4, C.INK, 0); }
     });
+    // à droite, le château d'eau et sa caméra, qui tourne la tête comme les autres
+    [[1620, 1650], [1836, 1806], [1728, 1728]].forEach(q => { K.line(x, r, [[q[0], 780], [q[1], 460]], 17, C.INK, 0.4); K.line(x, r, [[q[0], 776], [q[1], 460]], 9, '#8a6cb0', 0.4); }); [560, 670].forEach(y => K.line(x, r, [[1632, y], [1822, y]], 9, C.INK, 0.4)); K.line(x, r, [[1640, 660], [1818, 566]], 6, C.INK, 0.4); K.line(x, r, [[1816, 660], [1640, 566]], 6, C.INK, 0.4);
+    P.forme(x, r, [[1604, 460], [1604, 316], [1852, 316], [1852, 460]], '#e8633f', '#9a3848', 7); P.forme(x, r, [[1584, 320], [1728, 226], [1872, 320]], '#5a4a9c', '#3a2c70', 7); P.forme(x, r, [[1590, 454], [1866, 454], [1866, 476], [1590, 476]], '#5a4a9c', '#3a2c70', 5); [1664, 1728, 1792].forEach(q => K.line(x, r, [[q, 322], [q, 452]], 4, C.INK, 0.4));
+    K.line(x, r, [[1728, 230], [1728, 184]], 8, C.INK, 0.3); P.forme(x, r, [[1676, 152], [1758, 144], [1764, 186], [1682, 194]], '#e4e0ec', '#a098b8', 6); K.blob(x, r, 1674, 174, 15, 19, C.INK, 4); K.blob(x, r, 1670, 172, 7, 9, C.RED, 0);
     // la lumière : le soir, et la lampe du poteau sur l'écriteau
     P.lumiere(x, { ombre: '#21174c', force: 0.24, feux: [{ x: 716, y: 440, r: 460, k: 1, c: '255,214,140', a: 0.35 }, { x: 300, y: 700, r: 560, k: 0.7 }, { x: 400, y: 440, r: 420, k: 0.5 }, { x: 450, y: 880, r: 520, sy: 0.5, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
     S.fiche(x);
