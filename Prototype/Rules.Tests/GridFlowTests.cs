@@ -502,30 +502,34 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Au_Peage_on_paie_tous_ou_l_un_porte_le_fardeau_sinon_on_se_bat()
+        public void Au_Peage_on_paie_tous_ou_un_volontaire_porte_le_fardeau_sinon_on_se_bat()
         {
-            // payer
+            // payer : pas de combat, pas d'écran à refermer à quatre, seulement un avis
             ArcanaGame g = AtToll(81);
             foreach (HeroLoadout l in g.Run.Party) l.Gold = 40;
+            g.Run.Party[2].Gold = 3;   // il donne tout ce qu'il a, et rien ne dit que c'était lui
             Assert.Equal("peage", g.ViewFor(0).grid.placeId);
-            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, 1)));
-            Assert.Equal(FlowPhase.MapInfo, g.Phase);
-            Assert.All(g.Run.Party, l => Assert.Equal(40 - ArcanaGame.TollGold, l.Gold));
-            // quelqu'un n'a pas de quoi : on se bat
-            g = AtToll(82);
-            foreach (HeroLoadout l in g.Run.Party) l.Gold = 40;
-            g.Run.Party[2].Gold = 3;
-            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, 1)));
-            Assert.Equal(FlowPhase.Combat, g.Phase);
-            // le fardeau : seulement si celui qui le porte l'a voté lui-même
+            Assert.Equal(3, g.ViewFor(0).grid.options.Count);
+            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, ArcanaGame.TollPay)));
+            Assert.NotEqual(FlowPhase.Combat, g.Phase);
+            Assert.NotEqual(FlowPhase.Place, g.Phase);
+            Assert.NotEqual(FlowPhase.MapInfo, g.Phase);
+            Assert.Equal("Le Péage", g.ViewFor(0).notice.title);
+            Assert.Equal(new[] { 15, 15, 0, 15 }, g.Run.Party.Select(l => l.Gold).ToArray());
+            // le fardeau : le premier volontaire règle l'affaire, sans attendre les autres
             g = AtToll(83);
-            int before = g.Run.Party[1].Deck.Count;
-            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, 2 + 1)));
-            Assert.Equal(FlowPhase.MapInfo, g.Phase);
-            Assert.Equal(before + ArcanaGame.TollCurses, g.Run.Party[1].Deck.Count);
+            int[] before = g.Run.Party.Select(l => l.Deck.Count).ToArray();
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.PlaceVote, ArcanaGame.TollFight)));
+            Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.PlaceVote, ArcanaGame.TollBear)));
+            Assert.NotEqual(FlowPhase.Combat, g.Phase);
+            Assert.NotEqual(FlowPhase.Place, g.Phase);
+            Assert.Equal(new[] { before[0], before[1] + ArcanaGame.TollCurses, before[2], before[3] }, g.Run.Party.Select(l => l.Deck.Count).ToArray());
+            Assert.Contains(g.Run.Party[1].Name, g.ViewFor(0).notice.lines[0]);
+            // sinon on se bat ; à égalité, la voix du Chef l'emporte
             g = AtToll(84);
-            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, s2 == 1 ? 0 : 2 + 1)));
-            Assert.Equal(FlowPhase.Combat, g.Phase);   // les trois autres ne peuvent pas le lui imposer
+            int chief = g.Grid.Chief;
+            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, s2 == chief || s2 == (chief + 1) % 4 ? ArcanaGame.TollFight : ArcanaGame.TollPay)));
+            Assert.Equal(FlowPhase.Combat, g.Phase);
         }
 
         /// Une partie arrêtée devant un Péage (on rejoue des graines jusqu'à en croiser un).

@@ -725,8 +725,9 @@ namespace Deck.Rules.Flow
             int p = it.player;
             if (it.Kind != IntentKind.PlaceVote || it.a < 0 || it.a >= _gOptions.Count) return false;
             _gVotes[p] = it.a;
+            if (_gPlace == "peage" && it.a == TollBear) { _gPlace = ""; TollCarried(p); return true; }   // un seul volontaire suffit : on n'attend plus personne
             if (_gVotes.Any(v => v == -2)) return true;
-            if (_gPlace == "christ") { _lastPlaceVotes = (int[])_gVotes.Clone(); _gPlace = ""; ResolveChrist(); return true; }
+            if (_gPlace == "christ") { _gPlace = ""; ResolveChrist(); return true; }
             var tally = new int[_gOptions.Count];
             foreach (int v in _gVotes) tally[v]++;
             int max = tally.Max();
@@ -736,7 +737,6 @@ namespace Deck.Rules.Flow
             int win = tied.Count == 1 ? tied[0] : byChief ? _gVotes[chief] : tied[Rng.Next(tied.Count)];
             if (tied.Count > 1) { Say("vote", byChief ? "Égalité. Le Chef tranche : " + NameOf(chief) + "." : "Égalité. Le sort décide."); Narrate("vote_egalite"); }
             string place = _gPlace;
-            _lastPlaceVotes = (int[])_gVotes.Clone();
             _gPlace = "";
             switch (place)
             {
@@ -781,26 +781,13 @@ namespace Deck.Rules.Flow
                     }
                     break;
                 case "peage":
+                    if (win == TollPay)
                     {
-                        bool pay = win == 1 && Run.Party.All(l => l.Gold >= TollGold);
-                        int bearer = win >= 2 && _lastPlaceVotes[win - 2] == win ? win - 2 : -1;   // personne ne porte le fardeau sans l'avoir voté lui-même
-                        if (pay)
-                        {
-                            foreach (HeroLoadout l in Run.Party) l.Gold -= TollGold;
-                            Info("Le Péage", new[] { "Chacun paie " + TollGold + " pièces. Les anges s'écartent.", "Pas de combat, donc pas de cartes." }, "peage_paye");
-                        }
-                        else if (bearer >= 0 && Cat.Cards.TryGetValue(TollCurse, out ArcanaCard curse))
-                        {
-                            for (int i = 0; i < TollCurses; i++) Run.Party[bearer].Deck.Add(new CardInst { Def = curse });
-                            Info("Le Péage", new[] { NameOf(bearer) + " prend le fardeau : " + TollCurses + " « " + curse.Name + " » dans son jeu.", "Les anges s'écartent. Pas de combat, donc pas de cartes." }, "peage_fardeau");
-                        }
-                        else
-                        {
-                            if (win != 0) Say("lieu", win == 1 ? "Quelqu'un n'a pas de quoi payer. Les anges referment le passage." : "Personne ne porte le fardeau contre son gré. Les anges referment le passage.", 0, -1, "peage_refuse");
-                            GridFight(Grid.Pos, NodeKind.Combat, "x");
-                        }
-                        break;
+                        foreach (HeroLoadout l in Run.Party) l.Gold -= Math.Min(l.Gold, TollGold);   // on ne dit pas qui avait moins : les bourses sont secrètes
+                        TollOpen("Chacun a payé. L'ange lève le bras.", "peage_paye");
                     }
+                    else GridFight(Grid.Pos, NodeKind.Combat, "x");
+                    break;
                 default:
                     GridResume();
                     break;
@@ -819,13 +806,28 @@ namespace Deck.Rules.Flow
         private readonly List<int> _gTolls = new List<int>();
         private int TollsOn(int floor) => _gTolls.Count(f => f == floor);
         public const string TollCurse = "stigmate";
-        private int[] _lastPlaceVotes = new int[0];
 
-        private void StartToll()
+        // Loïc, 24 décembre : « refaire l'événement du péage, il est vraiment trop long ». Trois réponses au lieu de six, plus de paiement refusé
+        // (qui a moins de TollGold donne tout ce qu'il a), le premier volontaire règle l'affaire sans attendre les autres, et plus d'écran où
+        // chacun doit cliquer CONTINUER : un avis, et la table est déjà repartie.
+        public const int TollFight = 0, TollPay = 1, TollBear = 2;
+
+        private void StartToll() => StartPlace("peage", "Le Péage", "Un ange barre la route. Il veut " + TollGold + " pièces de chacun, ou un volontaire pour son fardeau. Sinon, on se bat.",
+            new[] { "Se battre", "Payer " + TollGold + " pièces chacun", "Porter le fardeau" });
+
+        private void TollCarried(int bearer)
         {
-            var opts = new List<string> { "Combattre", "Payer " + TollGold + " pièces chacun" };
-            for (int i = 0; i < N; i++) opts.Add("Le fardeau pour " + NameOf(i));
-            StartPlace("peage", "Le Péage", "Des anges barrent la case. Le passage coûte " + TollGold + " pièces chacun, ou " + TollCurses + " cartes mortes à un volontaire. Sinon, on se bat.", opts);
+            CardInst Curse() => new CardInst { Def = Cat.Cards[TollCurse] };
+            for (int i = 0; i < TollCurses; i++) Run.Party[bearer].Deck.Add(Curse());
+            TollOpen(NameOf(bearer) + " porte le fardeau : " + TollCurses + " cartes « " + Cat.Cards[TollCurse].Name + " » dans son jeu.", "peage_fardeau");
+        }
+
+        private void TollOpen(string line, string key)
+        {
+            Notice("Le Péage", new[] { line });
+            Say("lieu", "Le Péage", 0, -1, key);
+            Narrate(key);
+            GridResume();
         }
 
         // ---------------------------------------------------------------- la Révélation

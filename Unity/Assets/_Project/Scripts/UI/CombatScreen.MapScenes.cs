@@ -61,7 +61,7 @@ namespace Deck.UI
         {
             switch (place)
             {
-                case "peage": return "Personne ne porte le fardeau sans avoir voté pour lui-même. À égalité, le Chef tranche.";
+                case "peage": return "Un seul volontaire suffit. À égalité, le Chef tranche.";
                 case "sacre": return "La couronne va à celui qui a le plus de voix. À égalité, le Chef tranche.";
                 case "bras": return "À égalité, le Chef tranche.";
                 default: return "À égalité, le Chef tranche.";
@@ -77,10 +77,9 @@ namespace Deck.UI
             switch (place)
             {
                 case "peage":
-                    if (index == 0) return (o, "Les anges attaquent.");
-                    if (index == 1) return (o, "Ni combat, ni carte à gagner.");
-                    // « Le fardeau pour Le Rat » : son nom en gros, ce que porte le sac dessous
-                    return (After(o, "pour "), "Porte le fardeau : " + F.ArcanaGame.TollCurses + " cartes mortes dans son jeu.");
+                    if (index == F.ArcanaGame.TollFight) return (o, "Il y a des cartes à gagner.");
+                    if (index == F.ArcanaGame.TollPay) return ("Payer", "Chacun donne " + F.ArcanaGame.TollGold + " pièces, ou sa bourse entière.");
+                    return (o, "Toi seul : " + F.ArcanaGame.TollCurses + " cartes mortes dans ton jeu.");
                 case "sacre":
                     return (o, "Porte la couronne.");
                 case "bras":
@@ -95,7 +94,7 @@ namespace Deck.UI
         {
             switch (place)
             {
-                case "peage": return "Des anges barrent la case.";
+                case "peage": return "Un ange barre la route.";
                 case "sacre": return "Une couronne, une seule. Elle hésite.";
                 case "bras": return "Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et " + F.ArcanaGame.BrasUpgrades + " cartes améliorées.";
                 default: return text;
@@ -107,7 +106,6 @@ namespace Deck.UI
         {
             switch (place)
             {
-                case "peage": return ("L'un de vous porte le fardeau", F.ArcanaGame.TollCurses + " cartes mortes dans son jeu");
                 case "sacre": return ("Qui portera la couronne ?", "Il gagne " + F.ArcanaGame.SacreMaxHp + " PV max, un soin complet, " + F.ArcanaGame.SacreUpgrades + " cartes améliorées et un paquet de cartes");
                 case "bras": return ("L'un de vous donne son bras", "Il n'a plus d'énergie un tour sur deux");
                 default: return ("", "");
@@ -151,7 +149,7 @@ namespace Deck.UI
             // une réponse qui désigne un joueur est la carte de son héros ; ce qui l'attend se lit une fois, au-dessus
             (_sceneGroupTitle, _sceneGroupText) = PlaceGroup(g.placeId);
             _sceneHero = new Dictionary<int, string>();
-            int firstHero = g.placeId == "peage" ? 2 : g.placeId == "sacre" || g.placeId == "bras" ? 0 : -1;
+            int firstHero = g.placeId == "sacre" || g.placeId == "bras" ? 0 : -1;
             if (firstHero >= 0)
                 foreach (var kv in send)
                     if (kv.Key != 9 && kv.Value >= firstHero) _sceneHero[kv.Key] = ClassOf(f, kv.Value - firstHero);
