@@ -8360,15 +8360,10 @@ Au Coin du Bois	The Corner of the Woods
 Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Film the Teacher: only the one holding the camera can see her. Crack! She's behind someone: shout their name, and they turn around. She's nowhere? Then she's behind you.
 Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Move the mouse to keep the Teacher in your frame. Click a friend to throw them the camera; without it, click to turn around. Right-click a friend: shout that she's behind them.
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	You can always see her. Film right next to her, or shout the wrong name. In the corner, nobody suspects you.
-Ta carte la plus chère coûte 1 de moins.	Your most expensive card costs 1 less.
 DERRIÈRE TOI !	BEHIND YOU!
-Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	She saw herself in the film. She put herself in the corner, and now she's handing out stamps.
 La Maîtresse	The Teacher
 Au coin	In the corner
 Elle n'aime pas du tout son profil.	She doesn't like her profile one bit.
-{0} n'a pas de carte chère. À la place : {1} pièces.	{0} has no expensive card. Instead: {1} coins.
-{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: "{1}" costs 1 less, forever.
-Mention « Vive » : elle coûte 1 de moins.	"Lively" stamp: it costs 1 less.
 Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	The film stops halfway. She left her box of gold stars behind: {0} coins each.
 Le film	The film
 {0} seconde filmée	{0} second filmed
@@ -8410,6 +8405,10 @@ LE RAT	THE RAT
 LE SERPENT	THE SNAKE
 LE RAT, {0}	THE RAT, {0}
 LE SERPENT, {0}	THE SNAKE, {0}
+Une carte de chacun : +3 dégâts ou Armure.	One card each: +3 damage or Block.
+Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	She saw herself in the film, and off to the corner she goes. She grades one card each, with a heavy hand.
+{0} : « {1} » fait 3 de plus, pour toujours.	{0}: "{1}" does 3 more, forever.
+Lourde : +3 dégâts ou Armure.	Heavy: +3 damage or Block.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

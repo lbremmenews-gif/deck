@@ -7153,15 +7153,10 @@ Au Coin du Bois	林中面壁
 Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	拍下女老师：只有拿着摄像机的人看得见她。咔嚓！她在某人背后：喊他的名字，他就会转身。哪里都没有她？那她就在你背后。
 Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	移动鼠标，让女老师留在画面里。点击一位朋友，把摄像机扔给他；手里没有摄像机时，点击就转身。右键点击一位朋友：喊她在他背后。
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	你一直看得见她。故意拍偏，或者喊错名字。站在角落里，没人会怀疑你。
-Ta carte la plus chère coûte 1 de moins.	你最贵的牌费用-1。
 DERRIÈRE TOI !	在你背后！
-Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	她在影片里看见了自己。她自己去面壁了，还给大家盖印章。
 La Maîtresse	女老师
 Au coin	面壁中
 Elle n'aime pas du tout son profil.	她一点也不喜欢自己的侧脸。
-{0} n'a pas de carte chère. À la place : {1} pièces.	{0}没有贵的牌。改拿{1}枚金币。
-{0} : « {1} » coûte 1 de moins, pour toujours.	{0}：“{1}”费用-1，永远有效。
-Mention « Vive » : elle coûte 1 de moins.	印章“轻快”：费用-1。
 Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	影片放到一半就断了。她落下了一盒小红花：每人{0}枚金币。
 Le film	影片
 {0} seconde filmée	拍到{0}秒
@@ -7204,6 +7199,10 @@ LE RAT	老鼠
 LE SERPENT	蛇
 LE RAT, {0}	老鼠，{0}
 LE SERPENT, {0}	蛇，{0}
+Une carte de chacun : +3 dégâts ou Armure.	每人一张牌：伤害或护甲+3。
+Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	她在影片里看见了自己，跑去面壁了。她给每人的一张牌打了分：下手很重。
+{0} : « {1} » fait 3 de plus, pour toujours.	{0}：“{1}”数值+3，永远有效。
+Lourde : +3 dégâts ou Armure.	沉重：伤害或护甲+3。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

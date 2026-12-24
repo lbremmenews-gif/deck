@@ -220,10 +220,10 @@ namespace Deck.Rules.Flow
 
         public static float BotLag = 1f, BotSpeed = 760f, BotSweep = 1150f, BotLost = 1.5f; public static int BotObey = 92, BotDoubt = 15, BotReflex = 40, BotJump = 5, BotNice = 35, BotMeddle = 25, BotSave = 55, BotGrudge = 2;
         private sealed class Hand { public float x = 960f, y = 430f, lost, react, turnAt = -1f, throwAt = -1f, press, since = -1f; public int side = 1, crack = -1, claws = -1, heard, mode, jump = -1; }
-        private Hand[] _hand = new Hand[0]; private int[] _fault = new int[0]; private float _seen; private int _lastCaller = -1;
+        private Hand[] _hand = new Hand[0]; private int[] _fault = new int[0]; private float _seen;
 
         /// Quelqu'un s'est retourné pour rien : la faute de celui qui l'a crié.
-        private void Blame(int seat) { BoisCallV c = _calls.LastOrDefault(k => k.to == seat && T - k.at < 2.4f); if (c != null) _fault[c.seat]++; _lastCaller = c == null ? -1 : c.seat; }
+        private void Blame(int seat) { BoisCallV c = _calls.LastOrDefault(k => k.to == seat && T - k.at < 2.4f); if (c != null) _fault[c.seat]++; }
 
         /// Un robot suit la Maîtresse dans son cadre et crie le nom de celui derrière qui elle s'arrête. S'il ne la trouve plus, il lance la caméra et se retourne.
         /// Sans caméra, il se retourne quand celui qui filme crie son nom, et parfois quand il voit les doigts. Le possédé filme à côté, se tait, ou crie un autre nom.

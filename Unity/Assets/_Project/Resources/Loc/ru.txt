@@ -7183,15 +7183,10 @@ Au Coin du Bois	В лесном углу
 Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Снимайте Учительницу: её видит только тот, у кого камера. Хрусть! Она у кого-то за спиной: крикни имя, и он обернётся. Её нигде нет? Значит, она за спиной у тебя.
 Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Двигай мышью, чтобы держать Учительницу в кадре. Нажми на друга, чтобы бросить ему камеру; без камеры нажми, чтобы обернуться. Правая кнопка на друге: крикнуть, что она у него за спиной.
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Ты видишь её всегда. Снимай мимо или крикни не то имя. В углу тебя никто не заподозрит.
-Ta carte la plus chère coûte 1 de moins.	Твоя самая дорогая карта стоит на 1 меньше.
 DERRIÈRE TOI !	СЗАДИ!
-Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Она увидела себя на плёнке. Сама встала в угол и раздаёт штампы.
 La Maîtresse	Учительница
 Au coin	В углу
 Elle n'aime pas du tout son profil.	Ей совсем не нравится свой профиль.
-{0} n'a pas de carte chère. À la place : {1} pièces.	{0}: дорогих карт нет. Вместо этого {1} [монета|монеты|монет].
-{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: «{1}» стоит на 1 меньше, навсегда.
-Mention « Vive » : elle coûte 1 de moins.	Штамп «Быстрая»: стоит на 1 меньше.
 Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Плёнка обрывается на середине. Она забыла коробку со звёздочками: по {0} [монета|монеты|монет] каждому.
 Le film	Плёнка
 {0} seconde filmée	Снята {0} секунда
@@ -7234,6 +7229,10 @@ LE RAT	КРЫСА
 LE SERPENT	ЗМЕЯ
 LE RAT, {0}	КРЫСА, {0}
 LE SERPENT, {0}	ЗМЕЯ, {0}
+Une carte de chacun : +3 dégâts ou Armure.	По одной карте: +3 урона или Брони.
+Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	Она увидела себя на плёнке и ушла в угол. Каждому оценила по карте: рука у неё тяжёлая.
+{0} : « {1} » fait 3 de plus, pour toujours.	{0}: «{1}» даёт на 3 больше, навсегда.
+Lourde : +3 dégâts ou Armure.	Тяжёлая: +3 урона или Брони.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

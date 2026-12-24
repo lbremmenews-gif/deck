@@ -7162,15 +7162,10 @@ Au Coin du Bois	El Rincón del Bosque
 Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmad a la Maestra: solo la ve quien tiene la cámara. ¡Crac! Está detrás de alguien: grita su nombre, y se da la vuelta. ¿No está en ninguna parte? Es que está detrás de ti.
 Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Mueve el ratón para mantener a la Maestra en tu encuadre. Haz clic en un amigo para lanzarle la cámara; sin cámara, haz clic para darte la vuelta. Clic derecho en un amigo: gritar que está detrás de él.
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tú la ves siempre. Filma al lado, o grita otro nombre. En el rincón, nadie sospecha de ti.
-Ta carte la plus chère coûte 1 de moins.	Tu carta más cara cuesta 1 menos.
 DERRIÈRE TOI !	¡DETRÁS DE TI!
-Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Se ha visto en la película. Se ha castigado ella sola en el rincón, y ahora reparte sellos.
 La Maîtresse	La Maestra
 Au coin	En el rincón
 Elle n'aime pas du tout son profil.	No le gusta nada su perfil.
-{0} n'a pas de carte chère. À la place : {1} pièces.	{0} no tiene ninguna carta cara. En su lugar: {1} monedas.
-{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: «{1}» cuesta 1 menos, para siempre.
-Mention « Vive » : elle coûte 1 de moins.	Sello «Veloz»: cuesta 1 menos.
 Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	La película se corta a la mitad. Se ha dejado su caja de estrellitas: {0} monedas cada uno.
 Le film	La película
 {0} seconde filmée	{0} segundo filmado
@@ -7213,6 +7208,10 @@ LE RAT	LA RATA
 LE SERPENT	LA SERPIENTE
 LE RAT, {0}	LA RATA, {0}
 LE SERPENT, {0}	LA SERPIENTE, {0}
+Une carte de chacun : +3 dégâts ou Armure.	Una carta de cada uno: +3 de daño o Armadura.
+Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	Se ha visto en la película, y se va al rincón. Pone nota a una carta de cada uno: tiene la mano pesada.
+{0} : « {1} » fait 3 de plus, pour toujours.	{0}: «{1}» hace 3 más, para siempre.
+Lourde : +3 dégâts ou Armure.	Pesada: +3 de daño o Armadura.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.

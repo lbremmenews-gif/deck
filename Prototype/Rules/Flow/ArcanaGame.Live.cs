@@ -40,7 +40,7 @@ namespace Deck.Rules.Flow
         public int PassagerGold = 25, PassagerHurt = 6;
         // Le Casse-Tête : quatre salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
         public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
-        // Au Coin du Bois : assez de film, la Maîtresse donne une mention à la carte la plus chère de chacun (Vive : 1 de moins) ; la moitié, des pièces ; sinon des lignes à copier.
+        // Au Coin du Bois : assez de film, la Maîtresse note une carte de chacun, et elle a la main lourde (mention « Lourde » : +3) ; la moitié, des pièces ; sinon des lignes à copier.
         public int BoisGold = 25, BoisHurt = 6;
     }
 
@@ -166,7 +166,7 @@ namespace Deck.Rules.Flow
                 case "seau": return "La meilleure carte de chacun commence en main.";
                 case "passager": return "Une carte de chacun ne quitte plus sa main.";
                 case "cube": return "Le plan des alentours, et " + LiveK.CubeWin + " pièces chacun.";
-                case "bois": return "Ta carte la plus chère coûte 1 de moins.";
+                case "bois": return "Une carte de chacun : +3 dégâts ou Armure.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -709,16 +709,15 @@ namespace Deck.Rules.Flow
             string film = r.N + (r.N > 1 ? " secondes filmées" : " seconde filmée");
             if (r.Level == 2)
             {
-                lines.Add("Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.");
+                lines.Add("Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.");
                 tiles.Add(PictureTile("mini_bois_punie", "La Maîtresse", "Au coin", "Elle n'aime pas du tout son profil."));
-                Mention quick = Cat.Mentions["vive"];
+                Mention heavy = Cat.Mentions["lourde"];
                 for (int i = 0; i < N; i++)
                 {
-                    CardInst dear = DearCard(i, quick);
-                    if (dear == null) { Run.Party[i].Gold += LiveK.BoisGold; lines.Add(NameOf(i) + " n'a pas de carte chère. À la place : " + LiveK.BoisGold + " pièces."); continue; }
-                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(dear), quick.Id);
-                    lines.Add(NameOf(i) + " : « " + dear.Def.Name + " » coûte 1 de moins, pour toujours.");
-                    tiles.Add(new TileV { kind = "carte", id = dear.Def.Id, player = i, tag = NameOf(i), big = dear.Def.Name, text = "Mention « Vive » : elle coûte 1 de moins." });
+                    CardInst best = BestCard(i, c => c.Mention == null && ArcanaRun.MentionFits(c.Def, heavy)); if (best == null) continue;
+                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(best), heavy.Id);
+                    lines.Add(NameOf(i) + " : « " + best.Def.Name + " » fait 3 de plus, pour toujours.");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Lourde : +3 dégâts ou Armure." });
                 }
             }
             else if (r.Level == 1)
@@ -738,15 +737,6 @@ namespace Deck.Rules.Flow
             // le bonnet d'âne : qui y est allé le plus souvent
             int Times(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Times).First();
             if (Times(worst) > 0) tiles.Add(PictureTile("mini_bois_bonnet", "Le bonnet d'âne", NameOf(worst), Times(worst) == 1 ? "Une fois au coin." : Times(worst) + " fois au coin."));
-        }
-
-        /// La carte la plus chère d'un joueur qui peut recevoir cette mention ; entre les égales, la meilleure.
-        private CardInst DearCard(int seat, Mention m)
-        {
-            bool Fits(CardInst c) => c.Mention == null && ArcanaRun.MentionFits(c.Def, m) && ArcanaCombat.PrintedCost(c) >= 2;
-            int top = Run.Party[seat].Deck.Where(Fits).Select(ArcanaCombat.PrintedCost).DefaultIfEmpty(0).Max();
-            for (int cost = top; cost >= 2; cost--) { CardInst c = BestCard(seat, k => Fits(k) && ArcanaCombat.PrintedCost(k) == cost); if (c != null) return c; }
-            return null;
         }
 
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.

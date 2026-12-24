@@ -7159,15 +7159,10 @@ Au Coin du Bois	L'Angolo del Bosco
 Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmate la Maestra: la vede solo chi tiene la videocamera. Crac! È dietro a qualcuno: grida il suo nome, e lui si volta. Non è da nessuna parte? Allora è dietro di te.
 Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Muovi il mouse per tenere la Maestra nell'inquadratura. Clicca un amico per lanciargli la videocamera; senza, clicca per voltarti. Clic destro su un amico: gridare che lei è dietro di lui.
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tu la vedi sempre. Filma di fianco, o grida il nome sbagliato. Nell'angolo nessuno sospetta di te.
-Ta carte la plus chère coûte 1 de moins.	La tua carta più cara costa 1 in meno.
 DERRIÈRE TOI !	DIETRO DI TE!
-Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Si è vista nel filmato. Si è messa nell'angolo da sola, e ora distribuisce timbri.
 La Maîtresse	La Maestra
 Au coin	Nell'angolo
 Elle n'aime pas du tout son profil.	Il suo profilo non le piace per niente.
-{0} n'a pas de carte chère. À la place : {1} pièces.	{0} non ha carte care. Al loro posto: {1} monete.
-{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: «{1}» costa 1 in meno, per sempre.
-Mention « Vive » : elle coûte 1 de moins.	Timbro «Vivace»: costa 1 in meno.
 Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Il filmato si ferma a metà. Ha dimenticato la sua scatola di stelline: {0} monete a testa.
 Le film	Il filmato
 {0} seconde filmée	{0} secondo filmato
@@ -7210,6 +7205,10 @@ LE RAT	IL RATTO
 LE SERPENT	IL SERPENTE
 LE RAT, {0}	IL RATTO, {0}
 LE SERPENT, {0}	IL SERPENTE, {0}
+Une carte de chacun : +3 dégâts ou Armure.	Una carta di ognuno: +3 danni o Armatura.
+Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	Si è vista nel filmato, e fila nell'angolo. Dà un voto a una carta di ognuno: ha la mano pesante.
+{0} : « {1} » fait 3 de plus, pour toujours.	{0}: «{1}» fa 3 in più, per sempre.
+Lourde : +3 dégâts ou Armure.	Pesante: +3 danni o Armatura.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

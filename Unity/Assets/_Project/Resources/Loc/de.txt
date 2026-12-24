@@ -7203,15 +7203,10 @@ Au Coin du Bois	Ab in die Waldecke
 Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmt die Lehrerin: Nur wer die Kamera hält, sieht sie. Knacks! Sie steht hinter jemandem: Ruf den Namen, dann dreht er sich um. Sie ist nirgends? Dann steht sie hinter dir.
 Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Bewege die Maus, um die Lehrerin im Bild zu halten. Klicke einen Freund an, um ihm die Kamera zuzuwerfen; ohne Kamera klicke, um dich umzudrehen. Rechtsklick auf einen Freund: rufen, dass sie hinter ihm steht.
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Du siehst sie immer. Film daneben, oder ruf den falschen Namen. In der Ecke verdächtigt dich niemand.
-Ta carte la plus chère coûte 1 de moins.	Deine teuerste Karte kostet 1 weniger.
 DERRIÈRE TOI !	HINTER DIR!
-Elle s'est vue dans le film. Elle s'est mise au coin toute seule, et distribue les mentions.	Sie hat sich im Film gesehen. Jetzt steht sie freiwillig in der Ecke und verteilt Stempel.
 La Maîtresse	Die Lehrerin
 Au coin	In der Ecke
 Elle n'aime pas du tout son profil.	Ihr Profil gefällt ihr überhaupt nicht.
-{0} n'a pas de carte chère. À la place : {1} pièces.	{0} hat keine teure Karte. Stattdessen: {1} Münzen.
-{0} : « {1} » coûte 1 de moins, pour toujours.	{0}: „{1}“ kostet 1 weniger, für immer.
-Mention « Vive » : elle coûte 1 de moins.	Stempel „Flink“: Sie kostet 1 weniger.
 Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Der Film reißt in der Mitte ab. Sie hat ihre Schachtel Fleißsternchen vergessen: je {0} Münzen.
 Le film	Der Film
 {0} seconde filmée	{0} Sekunde gefilmt
@@ -7254,6 +7249,10 @@ LE RAT	RATTE
 LE SERPENT	SCHLANGE
 LE RAT, {0}	RATTE, {0}
 LE SERPENT, {0}	SCHLANGE, {0}
+Une carte de chacun : +3 dégâts ou Armure.	Je eine Karte: +3 Schaden oder Rüstung.
+Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.	Sie hat sich im Film gesehen und geht in die Ecke. Sie benotet je eine Karte: mit schwerer Hand.
+{0} : « {1} » fait 3 de plus, pour toujours.	{0}: „{1}“ macht 3 mehr, für immer.
+Lourde : +3 dégâts ou Armure.	Schwer: +3 Schaden oder Rüstung.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.
