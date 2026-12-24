@@ -6541,8 +6541,8 @@ LE CHAT !	猫！
 Oui : c'était le chat.	对：是猫。
 Non : c'était le chat.	不对：是猫。
 Pas d'accord : c'était le chat.	意见不一：是猫。
-LA LAMPE	灯
-LA LAMPE !	灯！
+LA LAMPE	台灯
+LA LAMPE !	台灯！
 Oui : c'était la lampe.	对：是灯。
 Non : c'était la lampe.	不对：是灯。
 Pas d'accord : c'était la lampe.	意见不一：是灯。
@@ -6732,6 +6732,284 @@ NEUF !	九！
 Elle est oubliée, avec « {0} ».	它和“{0}”一起被遗忘了。
 Elle est oubliée deux fois.	这张牌被遗忘了两次。
 {0} oublie deux fois « {1} ».	{0}忘掉了两张“{1}”。
+La Chambre Rouge	红房间
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	你会收到一个倒着的词：把它正过来。它是给别人的：告诉他，由他去碰那样东西。每错一次，就有一个分身坐下；坐满四个就结束。
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	点击一样东西就是碰它。右键点一样东西：把这个词告诉等着它的人。
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	把你的词念错，或者碰错东西。房间永远会指出两个可疑的人。
+Chacun reçoit le double de sa meilleure carte.	每人得到自己最好那张牌的分身。
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	帘子拉开了。你们的分身临走时，给你们留下了一点东西。
+{0} reçoit le double de « {1} ».	{0}得到“{1}”的分身。
+Le rideau	帘子
+Il s'est ouvert	拉开了
+{0} mots justes. Aucun double assis.	{0}个词说对了。没有分身坐下。
+{0} mots justes. Un double assis.	{0}个词说对了。坐下了一个分身。
+{0} mots justes. {1} doubles assis.	{0}个词说对了。坐下了{1}个分身。
+La même, déjà améliorée.	同一张，已经升级了。
+La même, exactement.	一模一样的一张。
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	你们从帘子底下爬过去。每人在帘子边捡到{0}枚金币。
+Les fauteuils	扶手椅
+Aucun double assis	没有分身坐下
+Un double assis	坐下了一个分身
+{0} doubles assis	坐下了{0}个分身
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0}个词说对了。帘子升到一半就停了。
+Elles étaient dans les plis du rideau.	它们藏在帘子里。
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	你们的分身替你们出去了一会儿。每人失去{0}点生命。
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	帘子落下了。后面还有一道。每人失去{0}点生命。
+{0} mots justes.	{0}个词说对了。
+{0} mot juste.	{0}个词说对了。
+Personne n'a vu la différence.	没人看出区别。
+LE CAFÉ	咖啡
+LA TARTE	樱桃派
+LA BÛCHE	木头
+LE DISQUE	唱片
+LA CHOUETTE	标本
+LA BAGUE	戒指
+LE MIROIR	镜子
+Clic droit sur la chose : lui dire ce mot.	右键点那样东西：把词告诉他。
+C'ÉTAIT {0}.	答案是{0}。
+{0} l'entendait, et c'était pour {1}.	听到的是{0}，要告诉的是{1}。
+TROP TARD !	太晚了！
+Personne ne te parlait : ta main s'endort.	没人在跟你说话：你的手麻了。
+On a un mot pour toi. Écoute !	有一个词是给你的。听！
+La pièce se tait un instant.	房间安静了一会儿。
+LE RIDEAU S'OUVRE	帘子拉开了
+LE RIDEAU HÉSITE	帘子犹豫了
+ILS SONT QUATRE	他们有四个
+LE RIDEAU RETOMBE	帘子落下了
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	外面过了二十五分钟。也可能是二十五年。
+Vous passez dessous, en rampant.	你们从底下爬了过去。
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	你们的分身站了起来。他们长得很像你们。
+Derrière, il y avait un autre rideau.	后面还有一道帘子。
+LE CAFÉ !	咖啡！
+LA TARTE !	樱桃派！
+LA BÛCHE !	木头！
+LE DISQUE !	唱片！
+LA CHOUETTE !	标本！
+LA BAGUE !	戒指！
+LE MIROIR !	镜子！
+Aux Frontières du Champ	牛档案
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	这片田里藏着一个没有角也没有耳朵的东西。一半人看得见它：快喊出它在哪儿。另一半人拿着相机，什么都看不见；然后互相交换。
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	看得见它：点击它的藏身处，把地点喊出来。拿着相机：点击一个藏身处，给它拍照。
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	看得见它的时候，指别的地方。拿着相机的时候，把胶卷浪费掉。
+Une piste pour toute la table, et {0} pièces chacun.	全桌得到一条线索，每人{0}枚金币。
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	它真的存在。鼹鼠买下了你们的照片：每人得到{0}枚金币。
+Le dossier	档案
+Aucune bonne photo	没有一张好照片
+{0} bonne photo	{0}张好照片
+{0} bonnes photos	{0}张好照片
+Elle marche debout, et elle n'a pas un poil.	它直立行走，身上一根毛也没有。
+La Taupe achète vos photos.	鼹鼠买下了你们的照片。
+Au dos d'une photo, il y a une piste pour toute la table.	一张照片的背面，有一条给全桌的线索。
+Au dos d'une photo	照片背面
+Une piste pour tous	给大家的线索
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	照片都糊了，但还是有人买。每人得到{0}枚金币。
+On voit une forme. Ou un doigt sur l'objectif.	能看出一个影子。也可能是镜头上的手指。
+Un journal les a prises pour sa une.	一家报纸把它们登上了头版。
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	官方说法：那是气象气球。每人失去{0}点生命。
+Version officielle : un ballon-sonde.	官方说法：气象气球。
+La vache n'aime pas les flashs.	这头牛不喜欢闪光灯。
+Le dossier est refermé. Il sentait la vache.	档案合上了。闻起来有股牛味。
+LA GRANGE	谷仓
+LA GRANGE !	谷仓！
+LE SILO	筒仓
+LE SILO !	筒仓！
+LA CABANE	茅房
+LA CABANE !	茅房！
+LA MEULE	草垛
+LA MEULE !	草垛！
+LA VACHE DE GAUCHE	左边的牛
+LA VACHE DE GAUCHE !	左边的牛！
+LE PUITS	水井
+LE PUITS !	水井！
+LES ÉPOUVANTAILS	稻草人
+LES ÉPOUVANTAILS !	稻草人！
+LA VACHE DU MILIEU	中间的牛
+LA VACHE DU MILIEU !	中间的牛！
+LE CAMION	卡车
+LE CAMION !	卡车！
+LA VACHE DE DROITE	右边的牛
+LA VACHE DE DROITE !	右边的牛！
+RIEN !	什么都没有！
+LA VOILÀ !	就是它！
+UN CERF !	一头鹿！
+UN OURS !	一头熊！
+UN LAPIN !	一只兔子！
+UNE VACHE !	一头牛！
+TU AS L'APPAREIL	相机在你手里
+TU LA VOIS	你看得见它
+Écoute, puis clique.	先听，再点。
+Clique pour la crier.	点击就能喊。
+BONNES PHOTOS : {0} / {1}	好照片：{0} / {1}
+ON ÉCHANGE !	交换！
+À toi l'appareil. Tu ne vois plus rien.	相机归你了。你什么都看不见了。
+Maintenant, tu la vois. Crie où elle est !	现在你看得见它了。喊出它在哪儿！
+ELLE EXISTE	它真的存在
+PHOTO FLOUE	照片糊了
+C'ÉTAIT UNE VACHE	那是一头牛
+Le possédé n'est pas celui qui a {0}.	附身者不是{0}的那个人。
+Le possédé est l'un des deux qui ont {0}.	附身者是{0}的两人之一。
+La Porte des Étables	牲际之门
+PORTE DES ÉT··LES	·际之门
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	只有一个人拿着石板：由他说出符号，或者画在水里。其他人在圆环上找到它，把它推到最上面。地址拼全，大门就会打开。
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	拿着石板：按住左键来画。没拿石板：按住左键推一个符号。点右键：拿着石板喊“不对！”，没拿喊“再说一遍！”。
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	你始终看得见石板。描述别的符号，或者去推那个长得像的。
+Une carte venue d'ailleurs, chacun.	每人一张来自别处的牌。
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	大门打开了。那一边是一间牲口棚，里面停着一架飞碟。
+De l'autre côté	门的那一边
+DE L'AUTRE CÔTÉ	门的那一边
+Il y a une étable. Et une soucoupe garée dedans.	有一间牲口棚。里面停着一架飞碟。
+Une étable	一间牲口棚
+Une soucoupe y est garée depuis 1947.	一架飞碟从1947年起就停在那里。
+Elle était dans la soucoupe.	它原本在飞碟里。
+Aucun signe engagé	一个符号也没锁定
+{0} signes engagés	锁定了{0}个符号
+{0} signe engagé	锁定了{0}个符号
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	地址差一点就对了。你们从一台洗衣机里钻出来，每人带着{0}枚金币。
+{0}. Vous sortez par une machine à laver.	{0}。你们从一台洗衣机里钻出来。
+Elles tournaient avec les chaussettes.	它们在里面和袜子一起转。
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	大门从那一边关上了。咚。每人失去{0}点生命。
+La porte était fermée de l'autre côté.	大门从那一边关上了。
+Bong. Bong. Bong. Bong.	咚。咚。咚。咚。
+NON !	不对！
+RÉPÈTE !	再说一遍！
+MAUVAISE ADRESSE	地址错了
+PORTE FERMÉE	大门紧闭
+Vous sortez par une machine à laver. Tout est propre.	你们从一台洗衣机里钻出来。一切都干干净净。
+Quelqu'un l'avait fermée de l'autre côté.	有人从那一边把门关上了。
+ESSUYEZ VOS PATTES	请擦爪子
+OBJETS TROUVÉS	失物招领
+L'ADRESSE	地址
+L'adresse	地址
+La buanderie	洗衣房
+Dessine ici	在这里画
+C'ÉTAIT	本来是
+PRÊT DU MUSÉE	博物馆借出
+À rendre avant 1923	1923年前归还
+À TOI LA TABLETTE	石板在你手里
+{0} A LA TABLETTE	石板在{0}手里
+Décris-le, ou dessine-le dans l'eau.	说出来，或者画在水里。
+Écoute, et tourne l'anneau.	听着，转动圆环。
+TOI, TU VOIS	你看得见
+ENGAGÉ !	锁定！
+RATÉ !	错了！
+Le Machin	怪东西
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	你们看到的冰里的东西都一样，只有复制体不同：它自己却不知道。描述它，但别说出名字。然后扎那份不同意的血。
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	点击表格上的一行，大家都会听到，每件东西可以说两次。点击一碟血来指控它，自己的也行。
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	你知道谁是复制体。让大家去扎别人。但如果它被找到，谎话就会露馅。
+Une carte de départ de chacun devient une carte rare.	每人的一张初始牌变成一张稀有牌。
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	复制体都进了罐子。它们还在模仿：每人的一张初始牌变成稀有牌。
+En bocal	进了罐子
+EN BOCAL	进了罐子
+EN BOCAL : {0} SUR {1}	进罐：{0}/{1}
+Aucune copie trouvée	一个复制体也没找到
+{0} copies trouvées	找到{0}个复制体
+{0} copie trouvée	找到{0}个复制体
+Elles font semblant d'être des cornichons.	它们假装自己是酸黄瓜。
+{0} : « {1} » devient « {2} ».	{0}：“{1}”变成“{2}”。
+Avant, c'était « {0} ».	它以前是“{0}”。
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	只有一个复制体进了罐子。它还给每人{0}枚金币：都是它吞下去的。
+Les autres courent encore dans la station.	其余的还在站里乱跑。
+La copie les avait avalées.	都是复制体吞下去的。
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	没有一个复制体进罐子。夜里有谁在咬人：每人失去{0}点生命。
+Le bocal est vide. Ou bien il imite un bocal vide.	罐子是空的。或者，它在模仿一个空罐子。
+La nuit, quelqu'un mord.	夜里，有谁在咬人。
+TU VOIS : {0}	你看到：{0}
+LES AUTRES	其他人
+LA COPIE	复制体
+LA COPIE : {0}	复制体：{0}
+TOI, TU SAIS	只有你知道
+ON PIQUE !	开扎！
+ENCORE 2 À DIRE	还能说2句
+ENCORE 1 À DIRE	还能说1句
+TU AS TOUT DIT	你都说完了
+PERSONNE ?	没有人？
+ÇA BOUGE !	它动了！
+SANG NORMAL !	普通的血！
+C'EST {0} !	是{0}！
+C'EST MOI !	是我！
+IL EN RESTE	还有剩的
+LUMIÈRES ÉTEINTES	灯灭了
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	暴风雪停了。外面有个雪人在向你们招手。没有谁堆过它。
+Une copie est en bocal. Les autres reprennent du thé avec vous.	一个复制体进了罐子。其余的正和你们一起续茶。
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	没有一个复制体进罐子。而且，有谁正在你们背后呼吸。
+UN BEIGNET	甜甜圈
+UN PNEU	轮胎
+UN SAUCISSON	香肠
+UN TECKEL	腊肠狗
+UN CACTUS	仙人掌
+UN HÉRISSON	刺猬
+UN PARAPLUIE	雨伞
+UNE CHAUVE-SOURIS	蝙蝠
+UN FANTÔME	幽灵
+UN DRAP	床单
+UNE PIZZA	披萨
+UNE HORLOGE	时钟
+UNE PIEUVRE	章鱼
+UN LUSTRE	吊灯
+UNE SOUCOUPE	飞碟
+UN CHAPEAU	帽子
+UN ACCORDÉON	手风琴
+UN RADIATEUR	暖气片
+ÇA SE MANGE	可以吃
+C'EST SUCRÉ	是甜的
+ÇA ROULE	会滚
+ÇA SE GONFLE	要打气
+C'EST ROND	是圆的
+IL Y A UN TROU AU MILIEU	中间有个洞
+ÇA SE COUPE EN RONDELLES	要切成片
+ÇA PEND À UNE FICELLE	挂在绳子上
+ÇA ABOIE	会汪汪叫
+ÇA COURT APRÈS LA BALLE	会追着球跑
+C'EST TOUT EN LONGUEUR	是长长的
+ÇA SENT FORT	味道很重
+ÇA VIT DANS UN POT	住在花盆里
+ÇA FAIT DES FLEURS	会开花
+ÇA MANGE DES LIMACES	爱吃虫子
+ÇA SE MET EN BOULE	会缩成一团
+ÇA PIQUE	会扎手
+ÇA NE SE CARESSE PAS	不能摸
+ÇA SERT QUAND IL PLEUT	下雨天用
+ÇA S'OUBLIE DANS LE TRAIN	常常忘在火车上
+ÇA VOLE	会飞
+ÇA DORT LA TÊTE EN BAS	倒挂着睡觉
+C'EST NOIR	是黑的
+ÇA S'OUVRE EN GRAND	能张得很大
+ÇA FAIT PEUR	很吓人
+ÇA TRAVERSE LES MURS	能穿墙
+ÇA SE REPASSE	可以熨平
+ÇA VA SUR UN LIT	铺在床上
+C'EST BLANC	是白的
+ÇA FLOTTE AU VENT	随风飘
+ÇA SORT DU FOUR	刚出炉的
+ÇA SE PARTAGE	大家分着吃
+ÇA FAIT TIC-TAC	滴答响
+ÇA DONNE L'HEURE	告诉你几点了
+C'EST ROND ET PLAT	又圆又平
+ÇA FAIT QUATRE QUARTS	能分成四等份
+ÇA VIT DANS L'EAU	住在水里
+ÇA CRACHE DE L'ENCRE	会喷墨水
+ÇA PEND AU PLAFOND	挂在天花板上
+ÇA S'ALLUME LE SOIR	晚上会亮
+ÇA A PLEIN DE BRAS	有好多只手
+ÇA PREND DE LA PLACE	很占地方
+ÇA VIENT DU CIEL	从天上来
+ÇA ENLÈVE LES VACHES	会把牛带走
+ÇA SE MET SUR LA TÊTE	戴在头上
+ÇA CACHE LES OREILLES	能遮住耳朵
+IL Y A UN REBORD	边上有一圈
+ÇA S'ENVOLE	会飞走
+ÇA JOUE DE LA MUSIQUE	能奏音乐
+ÇA S'ÉTIRE	能拉长
+ÇA CHAUFFE	会发热
+IL Y A DE L'EAU DEDANS	里面有水
+C'EST PLEIN DE PLIS	全是褶子
+C'EST LOURD	很重
+LES MINI-JEUX	小游戏
+La Chambre Rouge : ici, on parle à l'envers.	红房间：这里说话都是倒着的。
+Aux Frontières du Champ : photographiez-la vite.	牛档案：快把它拍下来。
+La Porte des Étables : des signes à décrire.	牲际之门：描述那些怪符号。
+Le Machin : l'un de vous est une copie.	怪东西：你们当中有一个是复制体。
+Quatre mini-jeux de plus, à toute la table.	新增四个全桌一起玩的小游戏。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

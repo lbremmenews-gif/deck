@@ -178,7 +178,7 @@ namespace Deck.Rules.Flow
     public sealed class LivePape : LiveGame
     {
         public const int Shots = 6, MaxScandals = 3, NeedWin = 4, NeedHalf = 2, Press = 0, SayNow = 1;
-        public static float FirstWindow = 2.7f, LastWindow = 2.1f, DecoyTime = 1.2f, Together = 0.9f, Cool = 1.6f, Rest = 1.3f, LineTime = 5.2f;
+        public static float FirstWindow = 2.7f, LastWindow = 2.1f, DecoyTime = 1.2f, Together = 0.9f, Cool = 1.6f, Rest = 1.3f, Quarrel = 4f, LineTime = 5.2f;
         public const string Now = "MAINTENANT !";
 
         private sealed class Moment { public float At, For; public int Seat, What; public bool Shown; }
@@ -244,7 +244,8 @@ namespace Deck.Rules.Flow
             List<int> wrong = Enumerable.Range(0, N).Where(p => T - _press[p] < Together && _press[p] > _calmUntil).ToList();
             if (wrong.Count < Math.Min(2, N)) return;
             _scandals++; if (_lastCry >= 0) _lies[_lastCry]++;
-            OnAir(0, _cam[wrong[0]], -1);
+            // et le temps de se disputer : un menteur ne peut pas enchaîner trois scandales avant que la table ait compris qui crie pour rien
+            OnAir(0, _cam[wrong[0]], -1); _calmUntil = T + Quarrel;
             if (_scandals >= MaxScandals) Finish();
         }
 

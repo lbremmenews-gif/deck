@@ -6762,6 +6762,284 @@ NEUF !	ДЕВЯТЬ!
 Elle est oubliée, avec « {0} ».	Она забыта вместе с картой «{0}».
 Elle est oubliée deux fois.	Она забыта дважды.
 {0} oublie deux fois « {1} ».	{0} дважды забывает «{1}».
+La Chambre Rouge	Красная комната
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	К тебе приходит слово задом наперёд: переверни его. Оно для другого: скажи ему, и он коснётся предмета. За каждую ошибку садится двойник; на четвёртом всё кончено.
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Нажми на предмет, чтобы коснуться его. Правая кнопка на предмете: сказать это слово тому, кто его ждёт.
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Прочти слово неверно или коснись не того. Комната всегда покажет двух подозреваемых.
+Chacun reçoit le double de sa meilleure carte.	Каждый получает двойника своей лучшей карты.
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	Занавес открывается. Уходя, двойники кое-что вам оставляют.
+{0} reçoit le double de « {1} ».	{0} получает двойника карты «{1}».
+Le rideau	Занавес
+Il s'est ouvert	Открылся
+{0} mots justes. Aucun double assis.	Верных слов: {0}. Ни одного двойника.
+{0} mots justes. Un double assis.	Верных слов: {0}. Сел один двойник.
+{0} mots justes. {1} doubles assis.	Верных слов: {0}. Двойников в креслах: {1}.
+La même, déjà améliorée.	Та же самая, уже улучшенная.
+La même, exactement.	Точно такая же.
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Вы проползаете под занавесом. Каждый подбирает в складках {0} [монету|монеты|монет].
+Les fauteuils	Кресла
+Aucun double assis	Ни одного двойника
+Un double assis	Сел один двойник
+{0} doubles assis	Двойников: {0}
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	Верных слов: {0}. Занавес застрял на полпути.
+Elles étaient dans les plis du rideau.	Они лежали в складках занавеса.
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Двойники ненадолго выходят вместо вас. Каждый теряет {0} ОЗ.
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Занавес падает. За ним был ещё один. Каждый теряет {0} ОЗ.
+{0} mots justes.	Верных слов: {0}.
+{0} mot juste.	Верных слов: {0}.
+Personne n'a vu la différence.	Никто не заметил разницы.
+LE CAFÉ	КОФЕ
+LA TARTE	ПИРОГ
+LA BÛCHE	БРЕВНО
+LE DISQUE	ПЛАСТИНКА
+LA CHOUETTE	ФИЛИН
+LA BAGUE	КОЛЬЦО
+LE MIROIR	ЗЕРКАЛО
+Clic droit sur la chose : lui dire ce mot.	Правая кнопка на предмете: сказать ему слово.
+C'ÉTAIT {0}.	ЭТО {0}.
+{0} l'entendait, et c'était pour {1}.	{0} слышит слово, {1} его ждёт.
+TROP TARD !	ПОЗДНО!
+Personne ne te parlait : ta main s'endort.	С тобой никто не говорил: рука немеет.
+On a un mot pour toi. Écoute !	Для тебя есть слово. Слушай!
+La pièce se tait un instant.	Комната на миг замолкает.
+LE RIDEAU S'OUVRE	ЗАНАВЕС ОТКРЫВАЕТСЯ
+LE RIDEAU HÉSITE	ЗАНАВЕС КОЛЕБЛЕТСЯ
+ILS SONT QUATRE	ИХ ЧЕТВЕРО
+LE RIDEAU RETOMBE	ЗАНАВЕС ПАДАЕТ
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Снаружи прошло двадцать пять минут. Или двадцать пять лет.
+Vous passez dessous, en rampant.	Вы проползаете под ним.
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Ваши двойники встают. Они очень на вас похожи.
+Derrière, il y avait un autre rideau.	За ним был ещё один занавес.
+LE CAFÉ !	КОФЕ!
+LA TARTE !	ПИРОГ!
+LA BÛCHE !	БРЕВНО!
+LE DISQUE !	ПЛАСТИНКА!
+LA CHOUETTE !	ФИЛИН!
+LA BAGUE !	КОЛЬЦО!
+LE MIROIR !	ЗЕРКАЛО!
+Aux Frontières du Champ	Скотные материалы
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	На этом поле прячется тварь без рогов и без ушей. Половина стола её видит: кричите, где она. У другой половины камера, и она не видит ничего; потом меняетесь.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	Видишь её: нажми на её укрытие, чтобы крикнуть. Камера у тебя: нажми на укрытие, чтобы снять его.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Когда видишь её, показывай другое укрытие. Когда камера у тебя, трать плёнку зря.
+Une piste pour toute la table, et {0} pièces chacun.	Зацепка для всего стола и по {0} монет каждому.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Она существует. Крот покупает ваши снимки: каждый получает {0} монет.
+Le dossier	Дело
+Aucune bonne photo	Ни одного удачного снимка
+{0} bonne photo	Удачных снимков: {0}
+{0} bonnes photos	Удачных снимков: {0}
+Elle marche debout, et elle n'a pas un poil.	Она ходит прямо, и на ней ни шерстинки.
+La Taupe achète vos photos.	Крот покупает ваши снимки.
+Au dos d'une photo, il y a une piste pour toute la table.	На обороте одного снимка есть зацепка для всего стола.
+Au dos d'une photo	На обороте снимка
+Une piste pour tous	Зацепка для всех
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Снимки смазанные, но их покупают. Каждый получает {0} монет.
+On voit une forme. Ou un doigt sur l'objectif.	Виден какой-то силуэт. Или палец на объективе.
+Un journal les a prises pour sa une.	Газета взяла их на первую полосу.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Официальная версия: это был метеозонд. Каждый теряет {0} ОЗ.
+Version officielle : un ballon-sonde.	Официальная версия: метеозонд.
+La vache n'aime pas les flashs.	Корова не любит вспышек.
+Le dossier est refermé. Il sentait la vache.	Дело закрыто. Оно пахло коровой.
+LA GRANGE	АМБАР
+LA GRANGE !	АМБАР!
+LE SILO	СИЛОСНАЯ БАШНЯ
+LE SILO !	СИЛОСНАЯ БАШНЯ!
+LA CABANE	БУДКА
+LA CABANE !	БУДКА!
+LA MEULE	СТОГ СЕНА
+LA MEULE !	СТОГ СЕНА!
+LA VACHE DE GAUCHE	ЛЕВАЯ КОРОВА
+LA VACHE DE GAUCHE !	ЛЕВАЯ КОРОВА!
+LE PUITS	КОЛОДЕЦ
+LE PUITS !	КОЛОДЕЦ!
+LES ÉPOUVANTAILS	ПУГАЛА
+LES ÉPOUVANTAILS !	ПУГАЛА!
+LA VACHE DU MILIEU	СРЕДНЯЯ КОРОВА
+LA VACHE DU MILIEU !	СРЕДНЯЯ КОРОВА!
+LE CAMION	ГРУЗОВИК
+LE CAMION !	ГРУЗОВИК!
+LA VACHE DE DROITE	ПРАВАЯ КОРОВА
+LA VACHE DE DROITE !	ПРАВАЯ КОРОВА!
+RIEN !	ПУСТО!
+LA VOILÀ !	ВОТ ОНА!
+UN CERF !	ОЛЕНЬ!
+UN OURS !	МЕДВЕДЬ!
+UN LAPIN !	КРОЛИК!
+UNE VACHE !	КОРОВА!
+TU AS L'APPAREIL	КАМЕРА У ТЕБЯ
+TU LA VOIS	ТЫ ЕЁ ВИДИШЬ
+Écoute, puis clique.	Слушай, потом жми.
+Clique pour la crier.	Нажми, чтобы крикнуть.
+BONNES PHOTOS : {0} / {1}	УДАЧНЫХ СНИМКОВ: {0} / {1}
+ON ÉCHANGE !	МЕНЯЕМСЯ!
+À toi l'appareil. Tu ne vois plus rien.	Камера теперь у тебя. Ты больше ничего не видишь.
+Maintenant, tu la vois. Crie où elle est !	Теперь ты её видишь. Кричи, где она!
+ELLE EXISTE	ОНА СУЩЕСТВУЕТ
+PHOTO FLOUE	СМАЗАННЫЙ СНИМОК
+C'ÉTAIT UNE VACHE	ЭТО БЫЛА КОРОВА
+Le possédé n'est pas celui qui a {0}.	Одержимый — не тот, кто {0}.
+Le possédé est l'un des deux qui ont {0}.	Одержимый — один из двоих, кто {0}.
+La Porte des Étables	Звериные врата
+PORTE DES ÉT··LES	ЗВ···НЫЕ ВРАТА
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Табличка только у одного: он описывает знак или рисует его на воде. Остальные ищут знак на кольце и толкают его наверх. Весь адрес набран, и врата открываются.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	С табличкой: удерживай кнопку, чтобы рисовать. Без неё: удерживай кнопку на знаке, чтобы толкать его. Правая кнопка: крикнуть «Нет!» с табличкой, «Повтори!» без неё.
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Ты всегда видишь табличку. Опиши другой знак или толкай тот, что на него похож.
+Une carte venue d'ailleurs, chacun.	Каждому по карте не из этих мест.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	Врата открываются. По ту сторону хлев, а в нём припаркована тарелка.
+De l'autre côté	По ту сторону
+DE L'AUTRE CÔTÉ	ПО ТУ СТОРОНУ
+Il y a une étable. Et une soucoupe garée dedans.	Там хлев. А в нём припаркована тарелка.
+Une étable	Хлев
+Une soucoupe y est garée depuis 1947.	Тарелка стоит там с 1947 года.
+Elle était dans la soucoupe.	Она лежала в тарелке.
+Aucun signe engagé	Не набрано ни одного знака
+{0} signes engagés	Набрано знаков: {0}
+{0} signe engagé	Набрано знаков: {0}
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	Адрес был почти верный. Вы вылезаете из стиральной машины, и у каждого {0} монет.
+{0}. Vous sortez par une machine à laver.	{0}. Вы вылезаете из стиральной машины.
+Elles tournaient avec les chaussettes.	Они крутились вместе с носками.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	Врата были закрыты с той стороны. Бонг. Каждый теряет {0} ОЗ.
+La porte était fermée de l'autre côté.	Врата были закрыты с той стороны.
+Bong. Bong. Bong. Bong.	Бонг. Бонг. Бонг. Бонг.
+NON !	НЕТ!
+RÉPÈTE !	ПОВТОРИ!
+MAUVAISE ADRESSE	НЕ ТОТ АДРЕС
+PORTE FERMÉE	ВРАТА ЗАКРЫТЫ
+Vous sortez par une machine à laver. Tout est propre.	Вы вылезаете из стиральной машины. Всё чистое.
+Quelqu'un l'avait fermée de l'autre côté.	Кто-то закрыл их с той стороны.
+ESSUYEZ VOS PATTES	ВЫТИРАЙТЕ ЛАПЫ
+OBJETS TROUVÉS	БЮРО НАХОДОК
+L'ADRESSE	АДРЕС
+L'adresse	Адрес
+La buanderie	Прачечная
+Dessine ici	Рисуй здесь
+C'ÉTAIT	ЭТО БЫЛ
+PRÊT DU MUSÉE	ИЗ МУЗЕЯ
+À rendre avant 1923	Вернуть до 1923 года
+À TOI LA TABLETTE	ТАБЛИЧКА У ТЕБЯ
+{0} A LA TABLETTE	ТАБЛИЧКА: {0}
+Décris-le, ou dessine-le dans l'eau.	Опиши его или нарисуй на воде.
+Écoute, et tourne l'anneau.	Слушай и крути кольцо.
+TOI, TU VOIS	А ТЫ ВИДИШЬ
+ENGAGÉ !	ЕСТЬ!
+RATÉ !	МИМО!
+Le Machin	Нечто этакое
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Во льду все видят один и тот же предмет, кроме копии: она этого не знает. Опишите его, не называя. Потом уколите кровь, которая не согласна.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Нажми на строку в листке, и её услышат все: дважды на каждый предмет. Нажми на блюдце с кровью, чтобы обвинить его, можно и своё.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Ты знаешь, кто копия. Пусть уколют кого-то другого. Но если её найдут, ложь станет видна.
+Une carte de départ de chacun devient une carte rare.	Одна начальная карта каждого становится редкой.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Копии сидят в банках. Они всё ещё подражают: одна начальная карта каждого становится редкой.
+En bocal	В банке
+EN BOCAL	В БАНКЕ
+EN BOCAL : {0} SUR {1}	В БАНКАХ: {0} ИЗ {1}
+Aucune copie trouvée	Копий не найдено
+{0} copies trouvées	Найдено копий: {0}
+{0} copie trouvée	Найдено копий: {0}
+Elles font semblant d'être des cornichons.	Они притворяются огурчиками.
+{0} : « {1} » devient « {2} ».	{0}: карта «{1}» становится картой «{2}».
+Avant, c'était « {0} ».	Раньше это была карта «{0}».
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	В банке только одна копия. Она возвращает каждому {0} монет: она их проглотила.
+Les autres courent encore dans la station.	Остальные ещё бегают по станции.
+La copie les avait avalées.	Копия их проглотила.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Ни одной копии в банке. Ночью кто-то кусается: каждый теряет {0} ОЗ.
+Le bocal est vide. Ou bien il imite un bocal vide.	Банка пуста. Или притворяется пустой.
+La nuit, quelqu'un mord.	Ночью кто-то кусается.
+TU VOIS : {0}	ТЫ ВИДИШЬ: {0}
+LES AUTRES	ОСТАЛЬНЫЕ
+LA COPIE	КОПИЯ
+LA COPIE : {0}	КОПИЯ: {0}
+TOI, TU SAIS	ТЫ ЗНАЕШЬ
+ON PIQUE !	КОЛЕМ!
+ENCORE 2 À DIRE	СКАЖИ ЕЩЁ 2
+ENCORE 1 À DIRE	СКАЖИ ЕЩЁ 1
+TU AS TOUT DIT	ВСЁ СКАЗАНО
+PERSONNE ?	НИКОГО?
+ÇA BOUGE !	ОНО ШЕВЕЛИТСЯ!
+SANG NORMAL !	КРОВЬ КАК КРОВЬ!
+C'EST {0} !	ЭТО {0}!
+C'EST MOI !	ЭТО Я!
+IL EN RESTE	ОСТАЛИСЬ ЕЩЁ
+LUMIÈRES ÉTEINTES	СВЕТ ПОГАС
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	Буря стихает. Снаружи вам машет снеговик. Никто его не лепил.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	Одна копия в банке. Остальные пьют с вами ещё по чашке чая.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Ни одной копии в банке. И кто-то дышит прямо у вас за спиной.
+UN BEIGNET	ПОНЧИК
+UN PNEU	ШИНА
+UN SAUCISSON	КОЛБАСА
+UN TECKEL	ТАКСА
+UN CACTUS	КАКТУС
+UN HÉRISSON	ЁЖ
+UN PARAPLUIE	ЗОНТ
+UNE CHAUVE-SOURIS	ЛЕТУЧАЯ МЫШЬ
+UN FANTÔME	ПРИВИДЕНИЕ
+UN DRAP	ПРОСТЫНЯ
+UNE PIZZA	ПИЦЦА
+UNE HORLOGE	ЧАСЫ
+UNE PIEUVRE	ОСЬМИНОГ
+UN LUSTRE	ЛЮСТРА
+UNE SOUCOUPE	ТАРЕЛКА
+UN CHAPEAU	ШЛЯПА
+UN ACCORDÉON	АККОРДЕОН
+UN RADIATEUR	РАДИАТОР
+ÇA SE MANGE	ЭТО ЕДЯТ
+C'EST SUCRÉ	ЭТО СЛАДКОЕ
+ÇA ROULE	ЭТО КАТИТСЯ
+ÇA SE GONFLE	ЭТО НАКАЧИВАЮТ
+C'EST ROND	ЭТО КРУГЛОЕ
+IL Y A UN TROU AU MILIEU	ПОСЕРЕДИНЕ ДЫРКА
+ÇA SE COUPE EN RONDELLES	ЭТО РЕЖУТ КРУЖОЧКАМИ
+ÇA PEND À UNE FICELLE	ВИСИТ НА ВЕРЁВОЧКЕ
+ÇA ABOIE	ЭТО ЛАЕТ
+ÇA COURT APRÈS LA BALLE	БЕГАЕТ ЗА МЯЧИКОМ
+C'EST TOUT EN LONGUEUR	ЭТО ДЛИННОЕ
+ÇA SENT FORT	ЭТО СИЛЬНО ПАХНЕТ
+ÇA VIT DANS UN POT	ЖИВЁТ В ГОРШКЕ
+ÇA FAIT DES FLEURS	ЭТО ЦВЕТЁТ
+ÇA MANGE DES LIMACES	ЕСТ СЛИЗНЯКОВ
+ÇA SE MET EN BOULE	СВОРАЧИВАЕТСЯ КЛУБКОМ
+ÇA PIQUE	ЭТО КОЛЕТСЯ
+ÇA NE SE CARESSE PAS	ЭТО НЕ ГЛАДЯТ
+ÇA SERT QUAND IL PLEUT	НУЖНО В ДОЖДЬ
+ÇA S'OUBLIE DANS LE TRAIN	ЭТО ЗАБЫВАЮТ В ПОЕЗДЕ
+ÇA VOLE	ЭТО ЛЕТАЕТ
+ÇA DORT LA TÊTE EN BAS	СПИТ ВНИЗ ГОЛОВОЙ
+C'EST NOIR	ЭТО ЧЁРНОЕ
+ÇA S'OUVRE EN GRAND	ШИРОКО РАСКРЫВАЕТСЯ
+ÇA FAIT PEUR	ЭТО СТРАШНОЕ
+ÇA TRAVERSE LES MURS	ПРОХОДИТ СКВОЗЬ СТЕНЫ
+ÇA SE REPASSE	ЭТО ГЛАДЯТ УТЮГОМ
+ÇA VA SUR UN LIT	КЛАДУТ НА КРОВАТЬ
+C'EST BLANC	ЭТО БЕЛОЕ
+ÇA FLOTTE AU VENT	РАЗВЕВАЕТСЯ НА ВЕТРУ
+ÇA SORT DU FOUR	ДОСТАЮТ ИЗ ПЕЧИ
+ÇA SE PARTAGE	ЭТИМ ДЕЛЯТСЯ
+ÇA FAIT TIC-TAC	ЭТО ТИКАЕТ
+ÇA DONNE L'HEURE	ПОКАЗЫВАЕТ ВРЕМЯ
+C'EST ROND ET PLAT	КРУГЛОЕ И ПЛОСКОЕ
+ÇA FAIT QUATRE QUARTS	В НЁМ ЧЕТЫРЕ ЧЕТВЕРТИ
+ÇA VIT DANS L'EAU	ЖИВЁТ В ВОДЕ
+ÇA CRACHE DE L'ENCRE	ПЛЮЁТСЯ ЧЕРНИЛАМИ
+ÇA PEND AU PLAFOND	ВИСИТ ПОД ПОТОЛКОМ
+ÇA S'ALLUME LE SOIR	ЗАЖИГАЕТСЯ ВЕЧЕРОМ
+ÇA A PLEIN DE BRAS	У ЭТОГО МНОГО РУК
+ÇA PREND DE LA PLACE	ЗАНИМАЕТ МНОГО МЕСТА
+ÇA VIENT DU CIEL	ПРИЛЕТЕЛО С НЕБА
+ÇA ENLÈVE LES VACHES	ПОХИЩАЕТ КОРОВ
+ÇA SE MET SUR LA TÊTE	НОСЯТ НА ГОЛОВЕ
+ÇA CACHE LES OREILLES	ПРЯЧЕТ УШИ
+IL Y A UN REBORD	ЕСТЬ КРАЯ
+ÇA S'ENVOLE	МОЖЕТ УЛЕТЕТЬ
+ÇA JOUE DE LA MUSIQUE	ИГРАЕТ МУЗЫКУ
+ÇA S'ÉTIRE	ЭТО РАСТЯГИВАЕТСЯ
+ÇA CHAUFFE	ЭТО ГРЕЕТ
+IL Y A DE L'EAU DEDANS	ВНУТРИ ВОДА
+C'EST PLEIN DE PLIS	СПЛОШНЫЕ СКЛАДКИ
+C'EST LOURD	ЭТО ТЯЖЁЛОЕ
+LES MINI-JEUX	МИНИ-ИГРЫ
+La Chambre Rouge : ici, on parle à l'envers.	Красная комната: здесь говорят задом наперёд.
+Aux Frontières du Champ : photographiez-la vite.	Скотные материалы: снимите её, да поскорее.
+La Porte des Étables : des signes à décrire.	Звериные врата: опишите странные знаки.
+Le Machin : l'un de vous est une copie.	Нечто этакое: один из вас копия.
+Quatre mini-jeux de plus, à toute la table.	Ещё четыре мини-игры для всего стола.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

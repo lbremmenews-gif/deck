@@ -577,6 +577,29 @@ Mâchoire du haut
 Mâchoire du bas
 Étiquette de {0}
 Ombre de carte
+Fauteuils
+Carton du mot
+Temps du mot
+Reste
+Nom de la chose
+Noir
+Œil dans le noir
+Compte
+On me parle
+Le mot perdu
+Mon rôle
+Nom de la cachette
+On échange
+Dans l'eau
+Jauge, bord
+Lueur du dessin
+Carton de la tablette
+Le possédé voit
+Temps de la tablette
+Bloc de glace
+Petit bloc
+Ligne visée
+Le possédé sait
 ARCANE {0}
 Billet du code
 Bouton REPRENDRE

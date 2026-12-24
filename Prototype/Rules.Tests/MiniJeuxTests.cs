@@ -82,12 +82,24 @@ namespace Deck.Rules.Tests
                 }
                 if (level == 2 && id == "radio") { Assert.Equal(cards - 8, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); }
                 if (level == 2 && id == "pape") Assert.All(g.Run.Party, l => Assert.Equal(160, l.Gold));   // « 5 » : aucun siège n'a le scoop
+                if (level == 2 && id == "chambre") { Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player)); }
+                if (level == 2 && id == "champ") Assert.All(g.Run.Party, l => Assert.Equal(155, l.Gold));   // aucun combat encore joué : la Taupe n'a rien à dire, elle paie
+                if (level == 2 && id == "etables")   // une carte de la soucoupe chacun, jamais deux fois la même
+                {
+                    Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player));
+                    var won = g.Run.Party.Select(l => l.Deck.Last().Def).ToList(); Assert.All(won, c => Assert.Equal("ovni", c.Archetype)); Assert.Equal(4, won.Select(c => c.Id).Distinct().Count()); Assert.DoesNotContain(won, c => c.Id == "implant");
+                }
+                if (level == 2 && id == "machin")   // une carte de départ s'en va, une carte rare prend sa place : le jeu ne grossit pas
+                {
+                    Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player));
+                    Assert.All(g.Run.Party, l => Assert.Equal(Rarity.Rare, l.Deck.Last().Def.Rarity)); Assert.All(note.tiles.Where(t => t.kind == "carte"), t => Assert.Contains("Avant, c'était", t.text));
+                }
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -442,7 +454,357 @@ namespace Deck.Rules.Tests
             Assert.Contains(g.ViewFor(0).notice.tiles, t => t.kind == "heros" && t.player == 1);
         }
 
+        // ------------------------------------------------------------------ la Chambre Rouge
+
+        private static LiveInput Touch(int thing) => new LiveInput(960, 760, false, thing);
+
+        /// Fait avancer la pièce jusqu'à ce qu'un mot soit en l'air et que la lumière soit allumée, sans que personne ne bouge.
+        private static LiveChambre.Order Word(LiveChambre g)
+        {
+            for (int k = 0; k < 600 && !g.Over && (g.Orders.Count == 0 || g.Dark); k++) g.Step(1f / 30f);
+            Assert.False(g.Over); return g.Orders[0];
+        }
+
+        [Fact]
+        public void Chambre_chacun_entend_un_mot_pour_un_autre_et_jamais_le_sien()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5); int heard = 0;
+            Run(g, LiveGame.Countdown - 0.1f); Assert.Empty(g.Orders); Assert.False(g.Dark);   // rien pendant le décompte, et la lumière est allumée
+            for (int k = 0; k < 900 && !g.Over; k++)
+            {
+                g.Step(1f / 30f); Assert.InRange(g.Orders.Count, 0, 3);
+                for (int p = 0; p < 4; p++)
+                {
+                    ChambreV v = g.ViewFor(p).chambre; Assert.Equal(8, v.slots.Distinct().Count());
+                    LiveChambre.Order read = g.Orders.FirstOrDefault(o => o.From == p), told = g.Orders.FirstOrDefault(o => o.To == p);
+                    if (read == null) Assert.Equal((-1, -1), (v.word, v.to)); else { heard++; Assert.Equal((read.Thing, read.To), (v.word, v.to)); Assert.NotEqual(p, v.to); }
+                    Assert.Equal(told != null, v.mine > 0f);   // on sait qu'on a un mot pour moi, jamais lequel : la vue ne le porte pas
+                }
+            }
+            Assert.True(heard > 0);
+        }
+
+        [Fact]
+        public void Chambre_le_bon_objet_compte_le_mauvais_fait_asseoir_le_double_de_celui_qui_touche()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5);
+            LiveChambre.Order o = Word(g); int other = Enumerable.Range(0, 4).First(p => g.Orders.All(x => x.To != p));
+            g.Input(other, Touch(o.Thing)); g.Step(1f / 30f);
+            Assert.Equal((0, 0), (g.Done, g.Doubles)); Assert.True(g.ViewFor(other).chambre.cramp > 0.9f);   // ce n'était pas pour lui : sa main s'endort, rien d'autre
+            o = Word(g); g.Input(o.To, Touch(o.Thing)); g.Step(1f / 30f);
+            Assert.Equal((1, 0), (g.Done, g.Doubles)); ChambreV v = g.ViewFor(o.From).chambre; Assert.Equal((1, 1, o.To), (v.stamp, v.stampKind, v.stampTo));
+            o = Word(g); g.Input(o.To, Touch((o.Thing + 1) % LiveChambre.Things)); g.Step(1f / 30f); v = g.ViewFor(0).chambre;
+            Assert.Equal((1, 1), (g.Done, g.Doubles)); Assert.Equal(new[] { o.To }, v.doubles);
+            Assert.Equal((0, o.Thing, o.From, o.To), (v.stampKind, v.stampWord, v.stampFrom, v.stampTo));   // la pièce dit le mot, et les deux suspects
+        }
+
+        [Fact]
+        public void Chambre_le_silence_aussi_fait_asseoir_un_double_et_le_quatrieme_arrete_tout()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5); Run(g, 60f);
+            Assert.True(g.Over); Assert.True(g.T < g.Length); Assert.Equal(LiveChambre.Chairs, g.Doubles); Assert.Equal(0, g.Result.Level);
+        }
+
+        [Fact]
+        public void Chambre_la_lumiere_vacille_et_chaque_chose_a_change_de_place()
+        {
+            var g = (LiveChambre)LiveGame.Make("chambre", 4, -1, 5); int[] before = g.ViewFor(0).chambre.slots.ToArray();
+            for (int k = 0; k < 900 && !g.Dark; k++) { g.Step(1f / 30f); if (g.Orders.Count > 0 && !g.Dark) { LiveChambre.Order o = g.Orders[0]; g.Input(o.To, Touch(o.Thing)); } }
+            Assert.True(g.Dark); int[] after = g.ViewFor(0).chambre.slots.ToArray(); Assert.All(Enumerable.Range(0, 8), i => Assert.NotEqual(before[i], after[i]));
+            int done = g.Done, sat = g.Doubles; for (int p = 0; p < 4; p++) g.Input(p, Touch(0)); g.Step(1f / 30f); Assert.Equal((done, sat), (g.Done, g.Doubles));   // dans le noir, on ne touche à rien
+        }
+
+        [Fact]
+        public void Chambre_chacun_repart_avec_le_double_de_sa_meilleure_carte()
+        {
+            ArcanaGame g = Open("chambre", true); Ready(g);
+            ArcanaCatalog cat = ArcanaContent.Build();
+            foreach (HeroLoadout l in g.Run.Party) l.Deck.Add(new CardInst { Def = cat.Cards.Values.First(c => c.Rarity == Rarity.Legendaire && c.ClassId == l.ClassId), Up = true });
+            string[] best = g.Run.Party.Select(l => l.Deck.Last().Def.Id).ToArray(); int[] had = g.Run.Party.Select(l => l.Deck.Count).ToArray();
+            g.LiveEnd("2,12,1");
+            for (int i = 0; i < 4; i++) { HeroLoadout l = g.Run.Party[i]; Assert.Equal(had[i] + 1, l.Deck.Count); Assert.Equal((best[i], true), (l.Deck.Last().Def.Id, l.Deck.Last().Up)); }
+        }
+
+        // ------------------------------------------------------------------ Aux Frontières du Champ
+
+        private static LiveInput Spot(int place) => new LiveInput(960, 700, false, place);
+        private static int[] Shooters(LiveChamp g) => Enumerable.Range(0, g.N).Where(g.Shooter).ToArray();
+
+        /// Fait avancer la nuit jusqu'à ce que les trois formes dépassent, sans que personne ne bouge.
+        private static int Creature(LiveChamp g)
+        {
+            for (int k = 0; k < 900 && !g.Over; k++)
+            {
+                if (g.SheIsAt >= 0 && Enumerable.Range(0, g.N).Where(p => !g.Shooter(p)).All(p => g.ViewFor(p).champ.shapes.Count == 3)) return g.SheIsAt;
+                g.Step(1f / 30f);
+            }
+            Assert.Fail("rien ne dépasse dans le champ"); return -1;
+        }
+
         [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Champ_ceux_qui_voient_n_ont_pas_l_appareil_et_les_roles_changent(int seats)
+        {
+            int fooled = 0; bool held = false;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                int bad = (int)seed % seats; var g = (LiveChamp)LiveGame.Make("champ", seats, bad, seed); var shot = new HashSet<int>();
+                for (int k = 0; k < 2400 && !g.Over; k++)
+                {
+                    g.Step(1f / 30f); int[] who = Shooters(g); Assert.Equal(seats == 3 ? 1 : 2, who.Length); shot.UnionWith(who);
+                    Assert.NotEqual(bad, g.Fooled);   // le possédé voit toujours juste : s'il se trompe, c'est qu'il ment
+                    for (int p = 0; p < seats; p++)
+                    {
+                        ChampV v = g.ViewFor(p).champ; Assert.Equal(who.Contains(p) ? '1' : '0', v.roles[p]);
+                        if (who.Contains(p)) { Assert.Empty(v.shapes); continue; }   // l'appareil en main, on ne voit rien, et la vue n'en dit rien
+                        ShapeV she = v.shapes.FirstOrDefault(x => x.kind == LiveChamp.She); if (she == null || g.SheIsAt < 0) continue;
+                        if (p == g.Fooled) { fooled++; Assert.NotEqual(g.SheIsAt, she.place); } else { held = true; Assert.Equal(g.SheIsAt, she.place); }
+                    }
+                }
+                Assert.Equal(seats, shot.Count);      // chacun a eu l'appareil
+            }
+            Assert.True(held); Assert.True(seats == 3 ? fooled >= 0 : fooled > 0);
+        }
+
+        [Fact]
+        public void Champ_la_bonne_cachette_fait_une_bonne_photo_et_ses_traces_se_montrent_a_tous()
+        {
+            var g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5); int at = Creature(g); int[] who = Shooters(g); int sees = Enumerable.Range(0, 4).First(p => !who.Contains(p));
+            g.Input(sees, Spot(at)); g.Step(1f / 30f);
+            Assert.Equal((0, LiveChamp.Film), (g.Good, g.FilmLeft)); Assert.Equal(LiveChamp.Shouts[at], g.ViewFor(who[0]).barks.Single().text);   // un témoin crie, il ne photographie pas
+            int empty = Enumerable.Range(0, LiveChamp.Places).First(k => g.ViewFor(sees).champ.shapes.All(x => x.place != k));
+            g.Input(who[0], Spot(empty)); g.Step(1f / 30f); Assert.Equal((0, 0), (g.Good, g.ViewFor(sees).champ.photos.Last().kind));      // rien derrière : une photo de perdue
+            g.Input(who[0], Spot(at)); g.Step(1f / 30f); Assert.Equal((0, LiveChamp.Film - 1), (g.Good, g.FilmLeft)); Assert.True(g.ViewFor(who[0]).champ.flash > 0.9f);   // son flash se recharge
+            g.Input(who[1], Spot(at)); g.Step(1f / 30f); Assert.Equal((1, LiveChamp.Film - 2), (g.Good, g.FilmLeft));
+            for (int p = 0; p < 4; p++) { ChampV v = g.ViewFor(p).champ; Assert.Equal((at, LiveChamp.She, who[1]), (v.prints, v.photos.Last().kind, v.photos.Last().seat)); Assert.Empty(v.shapes); }
+        }
+
+        [Fact]
+        public void Champ_sept_bonnes_photos_et_c_est_gagne_la_pellicule_finie_et_c_est_perdu()
+        {
+            var g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5);
+            Run(g, 80f, p => g.Shooter(p) && g.SheIsAt >= 0 ? Spot(g.SheIsAt) : new LiveInput());
+            Assert.Equal((2, 7), (g.Result.Level, g.Good)); Assert.True(g.T < g.Length);
+            g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5);
+            Run(g, 80f, p => g.Shooter(p) && g.SheIsAt < 0 ? Spot(0) : new LiveInput());
+            Assert.Equal((0, 0), (g.Result.Level, g.FilmLeft)); Assert.True(g.T < g.Length);
+        }
+
+        [Fact]
+        public void Champ_la_piste_gagnee_se_lit_en_entier_sur_sa_vignette()
+        {
+            int read = 0;
+            for (ulong seed = 1; seed <= 4 && read < 2; seed++)
+            {
+                var g = new ArcanaGame(ArcanaContent.Build(), seed, FlowOptions.GrandMap()); foreach (string c in new[] { "crapaud", "rat", "hibou", "serpent" }) g.AddPlayer(c, c);
+                g.Start(); g.AutoBags(); var rng = new Rng(seed * 29);
+                for (int step = 0; step < 80000 && g.Phase != FlowPhase.Over && (g.ViewFor(0).reports.Count < 2 || g.Phase != FlowPhase.GrandMap); step++)
+                {
+                    bool any = false;
+                    for (int p = 0; p < 4; p++) if (g.BotStep(p, rng)) any = true; else { FlowIntent it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; }
+                    if (!any) g.AutoBoss();
+                    g.Drain();
+                }
+                if (g.Phase != FlowPhase.GrandMap) continue;
+                g.LiveHeld = true; int before = g.ViewFor(0).publicPistes.Count; g.ForceLive("champ"); Ready(g); Assert.True(g.LiveEnd("2,7,1"));
+                FlowView v = g.ViewFor(0); TileV t = v.notice.tiles.Last(); if (v.publicPistes.Count == before) { Assert.NotEqual("piste", t.kind); continue; }
+                read++; FicheV clue = v.publicPistes.Last();
+                Assert.Equal(("piste", "Combat n° " + clue.answer), (t.kind, t.big)); Assert.StartsWith("Le possédé ", t.text); Assert.True(t.text.Length <= 100, t.text);
+                Assert.Equal(clue.text, t.big + " : l" + t.text.Substring(1));   // le même fait que celui des fiches, le combat en titre
+            }
+            Assert.True(read > 0);
+        }
+
+        // ------------------------------------------------------------------ La Porte des Étables
+
+        private static LiveInput Pushing(int slot, bool now) => new LiveInput(960, 200, true, now ? slot : -1);
+
+        /// Attend que la tablette soit dans des mains, et dit lesquelles.
+        private static int Handed(LiveEtables g) { for (int k = 0; k < 240 && g.Teller < 0 && !g.Over; k++) g.Step(1f / 30f); return g.Teller; }
+
+        /// Joue un tour entier : ceux qui n'ont pas la tablette poussent la case que « where » donne. Rend le numéro de la tablette jouée.
+        private static void Turn(LiveEtables g, System.Func<LiveEtables, int> where)
+        {
+            int teller = Handed(g), slot = where(g), before = g.ViewFor(0).etables.stamp; bool first = true;
+            for (int k = 0; k < 600 && g.ViewFor(0).etables.stamp == before && !g.Over; k++, first = false)
+            {
+                for (int p = 0; p < g.N; p++) g.Input(p, p == teller || slot < 0 ? new LiveInput() : Pushing(slot, first));
+                g.Step(1f / 30f);
+            }
+        }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Etables_seul_celui_qui_a_la_tablette_voit_le_signe_et_chacun_l_a_son_tour(int seats)
+        {
+            for (ulong seed = 1; seed <= 10; seed++)
+            {
+                int bad = (int)seed % seats; var g = (LiveEtables)LiveGame.Make("etables", seats, bad, seed); var held = new HashSet<int>(); int turns = 0, last = -1;
+                for (int k = 0; k < 1700 && !g.Over; k++)
+                {
+                    g.Step(1f / 30f); int teller = g.Teller;
+                    for (int p = 0; p < seats; p++)
+                    {
+                        EtablesV v = g.ViewFor(p).etables; Assert.Equal(teller, v.teller); Assert.Equal(12, v.ring.Distinct().Count());
+                        Assert.Equal(teller >= 0 && (p == teller || p == bad) ? g.Sign : -1, v.sign);
+                    }
+                    if (teller >= 0 && teller != last) { last = teller; held.Add(teller); turns++; Assert.Contains(g.Sign, g.ViewFor(0).etables.ring); }
+                }
+                Assert.Equal(seats, held.Count); Assert.True(turns >= 4);
+                List<int> ring = g.ViewFor(0).etables.ring;   // quatre familles de trois signes, et deux voisins ne se ressemblent jamais
+                Assert.All(ring.GroupBy(LiveEtables.Family), f => Assert.Equal(3, f.Count())); Assert.All(Enumerable.Range(0, 12), i => Assert.NotEqual(LiveEtables.Family(ring[i]), LiveEtables.Family(ring[(i + 1) % 12])));
+            }
+        }
+
+        [Fact]
+        public void Etables_le_bon_signe_en_haut_s_engage_et_six_ouvrent_la_porte()
+        {
+            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3);
+            Turn(g, x => x.SignSlot); EtablesV v = g.ViewFor(1).etables; Assert.Equal((1, 1, 6), (g.Good, v.stampKind, v.need)); Assert.Equal(v.stampTrue, v.address.Single());
+            // un signe engagé ne se pousse plus
+            int used = v.ring.IndexOf(v.address[0]); Handed(g);
+            for (int k = 0; k < 30; k++) { for (int p = 0; p < 4; p++) g.Input(p, p == g.Teller ? new LiveInput() : Pushing(used, k == 0)); g.Step(1f / 30f); }
+            Assert.All(g.ViewFor(0).etables.hands, h => Assert.Equal(-1, h));
+            for (int k = 0; k < 5; k++) Turn(g, x => x.SignSlot);
+            Assert.True(g.Over); Assert.Equal((2, 6, 0), (g.Result.Level, g.Good, g.Misses)); Assert.True(g.T < g.Length);
+        }
+
+        [Fact]
+        public void Etables_un_signe_faux_montre_le_vrai_et_personne_ne_pousse_c_est_trop_tard()
+        {
+            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int sign = -1;
+            Turn(g, x => { sign = x.Sign; return (x.SignSlot + 1) % 12; }); EtablesV v = g.ViewFor(2).etables;
+            Assert.Equal((0, 0, sign), (g.Good, v.stampKind, v.stampTrue)); Assert.NotEqual(sign, v.stampSign); Assert.Empty(v.address); Assert.Equal(1, g.Misses);
+            Turn(g, x => { sign = x.Sign; return -1; }); v = g.ViewFor(2).etables;
+            Assert.Equal((2, sign, 2), (v.stampKind, v.stampTrue, g.Misses));
+            Run(g, 80f, p => new LiveInput()); Assert.Equal(0, g.Result.Level);
+        }
+
+        [Fact]
+        public void Etables_non_barre_une_case_et_seul_celui_qui_a_la_tablette_le_dit()
+        {
+            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int teller = Handed(g), other = (teller + 1) % 4;
+            g.Input(other, new LiveInput(960, 200, false, LiveEtables.Shout + 1 + 5)); g.Step(1f / 30f); Assert.Equal(-1, g.ViewFor(0).etables.cross); Assert.Empty(g.ViewFor(0).barks);
+            g.Input(other, new LiveInput(960, 200, false, LiveEtables.Shout)); g.Step(1f / 30f); Assert.Equal(LiveEtables.Again, g.ViewFor(0).barks.Single().text);
+            g.Input(teller, new LiveInput(960, 200, false, LiveEtables.Shout + 1 + 5)); g.Step(1f / 30f);
+            Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(5, g.ViewFor(p).etables.cross)); Assert.Contains(g.ViewFor(0).barks, b => b.seat == teller && b.text == LiveEtables.No);
+        }
+
+        [Fact]
+        public void Etables_le_dessin_se_voit_partout_puis_l_eau_l_oublie()
+        {
+            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int teller = Handed(g);
+            for (int k = 0; k < 12; k++) { g.Input(teller, new LiveInput(860 + 15 * k, 532, true)); g.Input((teller + 1) % 4, new LiveInput(960, 532 + 9 * k, true)); g.Step(1f / 30f); }
+            for (int p = 0; p < 4; p++) { List<int> ink = g.ViewFor(p).etables.ink; Assert.Equal(12 * 3, ink.Count); Assert.True(ink[0] < 0); Assert.All(Enumerable.Range(1, 11), i => Assert.True(ink[3 * i] > 0)); }   // un seul trait, celui de la tablette
+            Run(g, LiveEtables.InkLife + 0.2f, p => new LiveInput()); Assert.Empty(g.ViewFor(0).etables.ink);
+        }
+
+        [Fact]
+        public void Etables_les_robots_lisent_un_dessin_fait_a_la_main()
+        {
+            int good = 0, all = 0; var r = new Rng(77);
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                var g = (LiveEtables)LiveGame.Make("etables", 4, -1, seed); g.Step(1f / 30f); List<int> ring = g.ViewFor(0).etables.ring;
+                for (int slot = 0; slot < 12; slot++)
+                {
+                    float size = 1.6f + r.Next(20) * 0.1f, turn = (r.Next(21) - 10) * 0.012f, c = (float)System.Math.Cos(turn), q = (float)System.Math.Sin(turn);
+                    List<float[]> drawn = LiveSigns.Strokes(ring[slot]).Select(s => s.Select((_, i) => { float x = s[i & ~1] - 50f, y = s[i | 1] - 50f; return (i % 2 == 0 ? x * c - y * q : x * q + y * c) * size + 900f + r.Next(7) - 3; }).ToArray()).ToList();
+                    all++; if (g.Read(drawn)[0] == slot) good++;
+                }
+            }
+            Assert.True(good >= all * 0.93, good + " sur " + all);
+        }
+
+        // ------------------------------------------------------------------ Le Machin
+
+        /// Attend que l'aiguille ou le sang en soit à cette phase.
+        private static void Until(LiveMachin g, int phase) { for (int k = 0; k < 900 && (g.Round < 0 || g.Phase != phase) && !g.Over; k++) g.Step(1f / 30f); Assert.Equal(phase, g.Phase); }
+        private static void Say(LiveGame g, int seat, int act) { g.Input(seat, new LiveInput(960, 500, false, act)); g.Step(1f / 30f); }
+
+        [Fact]
+        public void Machin_chaque_paire_a_deux_lignes_a_elle_deux_a_l_autre_et_deux_pour_les_deux()
+        {
+            Assert.Equal(LiveMachin.Things.Length * 3, LiveMachin.Facts.Length); Assert.Equal(LiveMachin.Facts.Length, LiveMachin.Facts.Distinct().Count());
+            for (int thing = 0; thing < LiveMachin.Things.Length; thing++)
+            {
+                int[] ok = Enumerable.Range(0, LiveMachin.Facts.Length).Where(f => LiveMachin.True(f, thing)).ToArray(), twin = Enumerable.Range(0, LiveMachin.Facts.Length).Where(f => LiveMachin.True(f, thing ^ 1)).ToArray();
+                Assert.Equal(4, ok.Length); Assert.Equal(2, ok.Intersect(twin).Count()); Assert.All(ok.Intersect(twin), f => Assert.True(LiveMachin.Both(f)));
+            }
+        }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Machin_tous_voient_le_meme_objet_sauf_la_copie_et_seul_le_possede_le_sait(int seats)
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                int bad = (int)seed % seats; var g = (LiveMachin)LiveGame.Make("machin", seats, bad, seed); var shown = new HashSet<int>(); int rounds = 0;
+                for (int k = 0; k < 2400 && !g.Over; k++)
+                {
+                    g.Step(1f / 30f); if (g.Round < 0) continue;
+                    if (shown.Add(g.Round * 100 + g.Thing / 2)) rounds++;
+                    for (int p = 0; p < seats; p++)
+                    {
+                        MachinV v = g.ViewFor(p).machin; Assert.Equal(p == g.Copy ? g.Thing ^ 1 : g.Thing, v.mine);
+                        Assert.Equal(p == bad ? (g.Copy, v.mine ^ 1) : (-1, -1), (v.copy, v.other));   // personne n'accuse, donc personne ne trouve : le secret tient jusqu'au bout
+                        Assert.Equal(6, v.facts.Distinct().Count()); Assert.All(v.facts, f => Assert.Equal(g.Thing / 2, f / 6)); Assert.Equal(g.ViewFor(0).machin.facts, v.facts);
+                    }
+                }
+                Assert.True(g.Over); Assert.Equal(g.Rounds, rounds); Assert.Equal(g.Rounds, shown.Select(x => x % 100).Distinct().Count());   // jamais deux fois la même paire
+                Assert.Equal((0, 0, g.Rounds), (g.Result.Level, g.Result.N, g.Result.M));
+            }
+        }
+
+        [Fact]
+        public void Machin_deux_lignes_chacun_jamais_la_meme_et_la_table_les_lit()
+        {
+            var g = (LiveMachin)LiveGame.Make("machin", 4, -1, 5); Until(g, 0);
+            Say(g, 2, 4); Assert.Equal(LiveMachin.Facts[g.Form[4]], g.ViewFor(0).barks.Single().text); Assert.Equal(2, g.ViewFor(0).barks.Single().seat);
+            Say(g, 2, 4); Say(g, 2, 1); Say(g, 2, 0); Say(g, 1, 4);
+            Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(new[] { 24, 21, 14 }, g.ViewFor(p).machin.said));
+        }
+
+        [Fact]
+        public void Machin_l_aiguille_part_des_que_tous_accusent_et_le_sang_de_la_copie_bondit()
+        {
+            var g = (LiveMachin)LiveGame.Make("machin", 4, -1, 5);
+            for (int round = 0; round < 3; round++)
+            {
+                Until(g, 0); int copy = g.Copy; float at = g.T; for (int p = 0; p < 4; p++) Say(g, p, LiveMachin.Blame + copy);
+                Assert.Equal(copy, g.ViewFor(1).machin.votes[copy]);   // on peut accuser son propre sang
+                Until(g, 1); Assert.InRange(g.T - at, LiveMachin.Calm, LiveMachin.Calm + 0.4f); MachinV v = g.ViewFor((copy + 1) % 4).machin; Assert.Equal((copy, false, -1), (v.target, v.hit, v.copy));
+                Until(g, 2); for (int p = 0; p < 4; p++) { v = g.ViewFor(p).machin; Assert.Equal((copy, true, copy, v.mine ^ 1), (v.target, v.hit, v.copy, v.other)); }   // trouvée : tout le monde voit les deux objets
+                Assert.Equal(new string('1', round + 1), v.marks);
+            }
+            Run(g, 5f, p => new LiveInput()); Assert.True(g.Over); Assert.Equal((2, 3, 0), (g.Result.Level, g.Result.N, g.Result.M)); Assert.True(g.T < g.Length * 0.5f);
+        }
+
+        [Fact]
+        public void Machin_un_sang_pique_par_erreur_ne_dit_rien_a_personne()
+        {
+            var g = (LiveMachin)LiveGame.Make("machin", 4, 3, 5); Until(g, 0); int wrong = (g.Copy + 1) % 4; for (int p = 0; p < 4; p++) Say(g, p, LiveMachin.Blame + wrong);
+            Until(g, 2); for (int p = 0; p < 3; p++) { MachinV v = g.ViewFor(p).machin; Assert.Equal((wrong, false, -1, -1, "0"), (v.target, v.hit, v.copy, v.other, v.marks)); }
+        }
+
+        [Fact]
+        public void Machin_a_trois_une_egalite_attire_l_aiguille_vers_la_copie()
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                var g = (LiveMachin)LiveGame.Make("machin", 3, -1, seed); Until(g, 0); for (int p = 0; p < 3; p++) Say(g, p, LiveMachin.Blame + (p + 1) % 3);
+                Until(g, 1); Assert.True(g.ViewFor(0).machin.tie); Assert.Equal(g.Copy, g.Target);
+            }
+        }
+
+        [Theory]
+        [InlineData("machin")]
+        [InlineData("etables")]
+        [InlineData("champ")]
+        [InlineData("chambre")]
         [InlineData("cassette")]
         [InlineData("mandela")]
         [InlineData("zone51")]

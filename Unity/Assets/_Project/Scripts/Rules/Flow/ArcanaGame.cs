@@ -1951,7 +1951,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Event: return _ev != null && _ev.Id == BackroomsId ? "backrooms" : _evSecret ? "zone_secrete" : "evenement";   // les Backrooms : le bourdonnement des néons, pas de musique
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
                 case FlowPhase.Fair: return "foire";
-                case FlowPhase.Live: return "zone_secrete";
+                case FlowPhase.Live: return Array.IndexOf(LiveMusic, LiveId) >= 0 ? "mini_" + LiveId : "zone_secrete";
                 case FlowPhase.Trial: case FlowPhase.Council: return "evenement";
                 case FlowPhase.Tribunal: return "tribunal";
                 case FlowPhase.Over: return Run.Outcome == RunOutcome.Table ? "fin_restes" : "fin_melchisedech";

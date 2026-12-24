@@ -6738,6 +6738,284 @@ NEUF !	NOVE!
 Elle est oubliée, avec « {0} ».	È dimenticata, insieme a «{0}».
 Elle est oubliée deux fois.	È dimenticata due volte.
 {0} oublie deux fois « {1} ».	{0} dimentica due volte «{1}».
+La Chambre Rouge	La Stanza Rossa
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	Ti arriva una parola al contrario: rimettila dritta. È per un altro: digliela, e toccherà l'oggetto. A ogni errore si siede un sosia; al quarto, è finita.
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Clicca un oggetto per toccarlo. Clic destro su un oggetto: dire quella parola a chi l'aspetta.
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Leggi male la tua parola, o tocca la cosa sbagliata. La stanza mostrerà sempre due sospetti.
+Chacun reçoit le double de sa meilleure carte.	Ognuno riceve un sosia della sua carta migliore.
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	Il sipario si apre. I vostri sosia vi lasciano qualcosa andando via.
+{0} reçoit le double de « {1} ».	{0} riceve un sosia di «{1}».
+Le rideau	Il sipario
+Il s'est ouvert	Si è aperto
+{0} mots justes. Aucun double assis.	{0} parole giuste. Nessun sosia seduto.
+{0} mots justes. Un double assis.	{0} parole giuste. Un sosia seduto.
+{0} mots justes. {1} doubles assis.	{0} parole giuste. {1} sosia seduti.
+La même, déjà améliorée.	La stessa, già migliorata.
+La même, exactement.	Esattamente la stessa.
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Passate strisciando sotto il sipario. Ognuno raccoglie {0} monete tra le pieghe.
+Les fauteuils	Le poltrone
+Aucun double assis	Nessun sosia seduto
+Un double assis	Un sosia seduto
+{0} doubles assis	{0} sosia seduti
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} parole giuste. Il sipario si è fermato a mezza altezza.
+Elles étaient dans les plis du rideau.	Erano tra le pieghe del sipario.
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	I vostri sosia escono al posto vostro per un po'. Ognuno perde {0} PV.
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Il sipario ricade. Dietro ce n'era un altro. Ognuno perde {0} PV.
+{0} mots justes.	{0} parole giuste.
+{0} mot juste.	{0} parola giusta.
+Personne n'a vu la différence.	Nessuno ha notato la differenza.
+LE CAFÉ	IL CAFFÈ
+LA TARTE	LA TORTA
+LA BÛCHE	IL TRONCO
+LE DISQUE	IL DISCO
+LA CHOUETTE	LA CIVETTA
+LA BAGUE	L'ANELLO
+LE MIROIR	LO SPECCHIO
+Clic droit sur la chose : lui dire ce mot.	Clic destro sulla cosa: dirgli quella parola.
+C'ÉTAIT {0}.	ERA {0}.
+{0} l'entendait, et c'était pour {1}.	{0} la sentiva, ed era per {1}.
+TROP TARD !	TROPPO TARDI!
+Personne ne te parlait : ta main s'endort.	Nessuno ti parlava: ti si addormenta la mano.
+On a un mot pour toi. Écoute !	C'è una parola per te. Ascolta!
+La pièce se tait un instant.	La stanza tace un istante.
+LE RIDEAU S'OUVRE	IL SIPARIO SI APRE
+LE RIDEAU HÉSITE	IL SIPARIO ESITA
+ILS SONT QUATRE	SONO IN QUATTRO
+LE RIDEAU RETOMBE	IL SIPARIO RICADE
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Fuori sono passati venticinque minuti. O venticinque anni.
+Vous passez dessous, en rampant.	Ci passate sotto, strisciando.
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	I vostri sosia si alzano. Vi somigliano molto.
+Derrière, il y avait un autre rideau.	Dietro c'era un altro sipario.
+LE CAFÉ !	IL CAFFÈ!
+LA TARTE !	LA TORTA!
+LA BÛCHE !	IL TRONCO!
+LE DISQUE !	IL DISCO!
+LA CHOUETTE !	LA CIVETTA!
+LA BAGUE !	L'ANELLO!
+LE MIROIR !	LO SPECCHIO!
+Aux Frontières du Champ	I Fieno-Files
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Una cosa senza corna né orecchie si nasconde in questo campo. Metà del tavolo la vede: gridate dov'è. L'altra metà ha la fotocamera e non vede niente; poi ci si scambia.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	La vedi: clicca il suo nascondiglio per gridarlo. Hai la fotocamera: clicca un nascondiglio per fotografarlo.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Quando la vedi, indica un altro nascondiglio. Quando hai la fotocamera, spreca il rullino.
+Une piste pour toute la table, et {0} pièces chacun.	Una pista per tutto il tavolo, e {0} monete a testa.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Esiste. La Talpa compra le vostre foto: ognuno riceve {0} monete.
+Le dossier	Il fascicolo
+Aucune bonne photo	Nessuna foto buona
+{0} bonne photo	{0} foto buona
+{0} bonnes photos	{0} foto buone
+Elle marche debout, et elle n'a pas un poil.	Cammina dritta, e non ha nemmeno un pelo.
+La Taupe achète vos photos.	La Talpa compra le vostre foto.
+Au dos d'une photo, il y a une piste pour toute la table.	Sul retro di una foto c'è una pista per tutto il tavolo.
+Au dos d'une photo	Sul retro di una foto
+Une piste pour tous	Una pista per tutti
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Le foto sono sfocate, ma si vendono. Ognuno riceve {0} monete.
+On voit une forme. Ou un doigt sur l'objectif.	Si vede una sagoma. O un dito sull'obiettivo.
+Un journal les a prises pour sa une.	Un giornale le ha volute in prima pagina.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Versione ufficiale: era un pallone sonda. Ognuno perde {0} PV.
+Version officielle : un ballon-sonde.	Versione ufficiale: un pallone sonda.
+La vache n'aime pas les flashs.	Alla mucca non piacciono i flash.
+Le dossier est refermé. Il sentait la vache.	Il fascicolo è chiuso. Sapeva di mucca.
+LA GRANGE	IL FIENILE
+LA GRANGE !	IL FIENILE!
+LE SILO	IL SILO
+LE SILO !	IL SILO!
+LA CABANE	LA LATRINA
+LA CABANE !	LA LATRINA!
+LA MEULE	IL PAGLIAIO
+LA MEULE !	IL PAGLIAIO!
+LA VACHE DE GAUCHE	LA MUCCA A SINISTRA
+LA VACHE DE GAUCHE !	LA MUCCA A SINISTRA!
+LE PUITS	IL POZZO
+LE PUITS !	IL POZZO!
+LES ÉPOUVANTAILS	GLI SPAVENTAPASSERI
+LES ÉPOUVANTAILS !	GLI SPAVENTAPASSERI!
+LA VACHE DU MILIEU	LA MUCCA AL CENTRO
+LA VACHE DU MILIEU !	LA MUCCA AL CENTRO!
+LE CAMION	IL FURGONE
+LE CAMION !	IL FURGONE!
+LA VACHE DE DROITE	LA MUCCA A DESTRA
+LA VACHE DE DROITE !	LA MUCCA A DESTRA!
+RIEN !	NIENTE!
+LA VOILÀ !	ECCOLA!
+UN CERF !	UN CERVO!
+UN OURS !	UN ORSO!
+UN LAPIN !	UN CONIGLIO!
+UNE VACHE !	UNA MUCCA!
+TU AS L'APPAREIL	HAI LA FOTOCAMERA
+TU LA VOIS	TU LA VEDI
+Écoute, puis clique.	Ascolta, poi clicca.
+Clique pour la crier.	Clicca per gridarlo.
+BONNES PHOTOS : {0} / {1}	FOTO BUONE: {0} / {1}
+ON ÉCHANGE !	CAMBIO!
+À toi l'appareil. Tu ne vois plus rien.	La fotocamera è tua. Ora non vedi più niente.
+Maintenant, tu la vois. Crie où elle est !	Ora la vedi tu. Grida dov'è!
+ELLE EXISTE	ESISTE
+PHOTO FLOUE	FOTO SFOCATA
+C'ÉTAIT UNE VACHE	ERA UNA MUCCA
+Le possédé n'est pas celui qui a {0}.	Il posseduto non è chi ha {0}.
+Le possédé est l'un des deux qui ont {0}.	Il posseduto è uno dei due che hanno {0}.
+La Porte des Étables	La Porta delle Stalle
+PORTE DES ÉT··LES	PORTA DELLE ST·LLE
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Uno solo ha la tavoletta: descrive il segno, o lo disegna nell'acqua. Gli altri lo cercano sull'anello e lo spingono in cima. Con tutto l'indirizzo, la porta si apre.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Con la tavoletta, tieni premuto il clic per disegnare. Senza, tieni premuto il clic su un segno per spingerlo. Clic destro: gridare «No!» con la tavoletta, «Ripeti!» senza.
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Tu vedi sempre la tavoletta. Descrivi un altro segno, o spingi quello che gli somiglia.
+Une carte venue d'ailleurs, chacun.	Una carta venuta da altrove, a testa.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	La porta si apre. Dall'altra parte c'è una stalla, con un disco volante parcheggiato dentro.
+De l'autre côté	Dall'altra parte
+DE L'AUTRE CÔTÉ	DALL'ALTRA PARTE
+Il y a une étable. Et une soucoupe garée dedans.	C'è una stalla. E un disco volante parcheggiato dentro.
+Une étable	Una stalla
+Une soucoupe y est garée depuis 1947.	C'è un disco volante parcheggiato lì dal 1947.
+Elle était dans la soucoupe.	Era nel disco volante.
+Aucun signe engagé	Nessun segno agganciato
+{0} signes engagés	{0} segni agganciati
+{0} signe engagé	{0} segno agganciato
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	L'indirizzo era quasi giusto. Uscite da una lavatrice, con {0} monete a testa.
+{0}. Vous sortez par une machine à laver.	{0}. Uscite da una lavatrice.
+Elles tournaient avec les chaussettes.	Giravano insieme ai calzini.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	La porta era chiusa dall'altra parte. Bong. Ognuno perde {0} PV.
+La porte était fermée de l'autre côté.	La porta era chiusa dall'altra parte.
+Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
+NON !	NO!
+RÉPÈTE !	RIPETI!
+MAUVAISE ADRESSE	INDIRIZZO SBAGLIATO
+PORTE FERMÉE	PORTA CHIUSA
+Vous sortez par une machine à laver. Tout est propre.	Uscite da una lavatrice. È tutto pulito.
+Quelqu'un l'avait fermée de l'autre côté.	Qualcuno l'aveva chiusa dall'altra parte.
+ESSUYEZ VOS PATTES	PULITEVI LE ZAMPE
+OBJETS TROUVÉS	OGGETTI SMARRITI
+L'ADRESSE	L'INDIRIZZO
+L'adresse	L'indirizzo
+La buanderie	La lavanderia
+Dessine ici	Disegna qui
+C'ÉTAIT	ERA
+PRÊT DU MUSÉE	PRESTITO DEL MUSEO
+À rendre avant 1923	Da restituire entro il 1923
+À TOI LA TABLETTE	HAI LA TAVOLETTA
+{0} A LA TABLETTE	{0} HA LA TAVOLETTA
+Décris-le, ou dessine-le dans l'eau.	Descrivilo, o disegnalo nell'acqua.
+Écoute, et tourne l'anneau.	Ascolta, e gira l'anello.
+TOI, TU VOIS	TU LO VEDI
+ENGAGÉ !	AGGANCIATO!
+RATÉ !	SBAGLIATO!
+Le Machin	Il Coso
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Vedete tutti lo stesso oggetto nel ghiaccio, tranne la copia: lei non lo sa. Descrivetelo senza nominarlo. Poi pungete il sangue che non è d'accordo.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Clicca una riga della scheda: la dici a tutti, due volte per oggetto. Clicca un piattino di sangue per accusarlo, anche il tuo.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Tu sai chi è la copia. Fai pungere qualcun altro. Ma se la trovano, una bugia si vede.
+Une carte de départ de chacun devient une carte rare.	Una carta iniziale di ognuno diventa una carta rara.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Le copie sono in barattolo. Imitano ancora: una carta iniziale di ognuno diventa rara.
+En bocal	In barattolo
+EN BOCAL	IN BARATTOLO
+EN BOCAL : {0} SUR {1}	IN BARATTOLO: {0} SU {1}
+Aucune copie trouvée	Nessuna copia trovata
+{0} copies trouvées	{0} copie trovate
+{0} copie trouvée	{0} copia trovata
+Elles font semblant d'être des cornichons.	Fanno finta di essere cetriolini.
+{0} : « {1} » devient « {2} ».	{0}: «{1}» diventa «{2}».
+Avant, c'était « {0} ».	Prima era «{0}».
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Una sola copia è in barattolo. Rende {0} monete a testa: le aveva inghiottite.
+Les autres courent encore dans la station.	Le altre corrono ancora per la stazione.
+La copie les avait avalées.	La copia le aveva inghiottite.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Nessuna copia è in barattolo. Di notte qualcuno morde: ognuno perde {0} PV.
+Le bocal est vide. Ou bien il imite un bocal vide.	Il barattolo è vuoto. O imita un barattolo vuoto.
+La nuit, quelqu'un mord.	Di notte, qualcuno morde.
+TU VOIS : {0}	TU VEDI: {0}
+LES AUTRES	GLI ALTRI
+LA COPIE	LA COPIA
+LA COPIE : {0}	LA COPIA: {0}
+TOI, TU SAIS	TU LO SAI
+ON PIQUE !	SI PUNGE!
+ENCORE 2 À DIRE	ANCORA 2 DA DIRE
+ENCORE 1 À DIRE	ANCORA 1 DA DIRE
+TU AS TOUT DIT	HAI DETTO TUTTO
+PERSONNE ?	NESSUNO?
+ÇA BOUGE !	SI MUOVE!
+SANG NORMAL !	SANGUE NORMALE!
+C'EST {0} !	È {0}!
+C'EST MOI !	SONO IO!
+IL EN RESTE	NE RESTANO
+LUMIÈRES ÉTEINTES	LUCI SPENTE
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	La tempesta si ferma. Fuori, un pupazzo di neve vi saluta. Nessuno l'ha fatto.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	Una copia è in barattolo. Le altre bevono un altro tè con voi.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Nessuna copia è in barattolo. E qualcuno respira proprio dietro di voi.
+UN BEIGNET	UNA CIAMBELLA
+UN PNEU	UNO PNEUMATICO
+UN SAUCISSON	UN SALAME
+UN TECKEL	UN BASSOTTO
+UN CACTUS	UN CACTUS
+UN HÉRISSON	UN RICCIO
+UN PARAPLUIE	UN OMBRELLO
+UNE CHAUVE-SOURIS	UN PIPISTRELLO
+UN FANTÔME	UN FANTASMA
+UN DRAP	UN LENZUOLO
+UNE PIZZA	UNA PIZZA
+UNE HORLOGE	UN OROLOGIO
+UNE PIEUVRE	UN POLPO
+UN LUSTRE	UN LAMPADARIO
+UNE SOUCOUPE	UN DISCO VOLANTE
+UN CHAPEAU	UN CAPPELLO
+UN ACCORDÉON	UNA FISARMONICA
+UN RADIATEUR	UN TERMOSIFONE
+ÇA SE MANGE	SI MANGIA
+C'EST SUCRÉ	È DOLCE
+ÇA ROULE	ROTOLA
+ÇA SE GONFLE	SI GONFIA
+C'EST ROND	È ROTONDO
+IL Y A UN TROU AU MILIEU	HA UN BUCO IN MEZZO
+ÇA SE COUPE EN RONDELLES	SI TAGLIA A FETTE
+ÇA PEND À UNE FICELLE	PENDE DA UNO SPAGO
+ÇA ABOIE	ABBAIA
+ÇA COURT APRÈS LA BALLE	RINCORRE LA PALLA
+C'EST TOUT EN LONGUEUR	È LUNGO LUNGO
+ÇA SENT FORT	HA UN ODORE FORTE
+ÇA VIT DANS UN POT	VIVE IN UN VASO
+ÇA FAIT DES FLEURS	FA I FIORI
+ÇA MANGE DES LIMACES	MANGIA LE LUMACHE
+ÇA SE MET EN BOULE	SI APPALLOTTOLA
+ÇA PIQUE	PUNGE
+ÇA NE SE CARESSE PAS	NON SI ACCAREZZA
+ÇA SERT QUAND IL PLEUT	SERVE QUANDO PIOVE
+ÇA S'OUBLIE DANS LE TRAIN	SI DIMENTICA SUL TRENO
+ÇA VOLE	VOLA
+ÇA DORT LA TÊTE EN BAS	DORME A TESTA IN GIÙ
+C'EST NOIR	È NERO
+ÇA S'OUVRE EN GRAND	SI SPALANCA
+ÇA FAIT PEUR	FA PAURA
+ÇA TRAVERSE LES MURS	ATTRAVERSA I MURI
+ÇA SE REPASSE	SI STIRA
+ÇA VA SUR UN LIT	VA SUL LETTO
+C'EST BLANC	È BIANCO
+ÇA FLOTTE AU VENT	SVOLAZZA AL VENTO
+ÇA SORT DU FOUR	ESCE DAL FORNO
+ÇA SE PARTAGE	SI DIVIDE
+ÇA FAIT TIC-TAC	FA TIC TAC
+ÇA DONNE L'HEURE	DICE L'ORA
+C'EST ROND ET PLAT	È ROTONDO E PIATTO
+ÇA FAIT QUATRE QUARTS	HA QUATTRO QUARTI
+ÇA VIT DANS L'EAU	VIVE IN ACQUA
+ÇA CRACHE DE L'ENCRE	SPRUZZA INCHIOSTRO
+ÇA PEND AU PLAFOND	PENDE DAL SOFFITTO
+ÇA S'ALLUME LE SOIR	SI ACCENDE LA SERA
+ÇA A PLEIN DE BRAS	HA TANTE BRACCIA
+ÇA PREND DE LA PLACE	OCCUPA SPAZIO
+ÇA VIENT DU CIEL	VIENE DAL CIELO
+ÇA ENLÈVE LES VACHES	RAPISCE LE MUCCHE
+ÇA SE MET SUR LA TÊTE	SI METTE IN TESTA
+ÇA CACHE LES OREILLES	COPRE LE ORECCHIE
+IL Y A UN REBORD	HA UN BORDO
+ÇA S'ENVOLE	VOLA VIA
+ÇA JOUE DE LA MUSIQUE	FA MUSICA
+ÇA S'ÉTIRE	SI ALLUNGA
+ÇA CHAUFFE	SCALDA
+IL Y A DE L'EAU DEDANS	C'È ACQUA DENTRO
+C'EST PLEIN DE PLIS	È PIENO DI PIEGHE
+C'EST LOURD	È PESANTE
+LES MINI-JEUX	I MINIGIOCHI
+La Chambre Rouge : ici, on parle à l'envers.	La Stanza Rossa: qui si parla al contrario.
+Aux Frontières du Champ : photographiez-la vite.	I Fieno-Files: fotografatela, presto.
+La Porte des Étables : des signes à décrire.	La Porta delle Stalle: segni da descrivere.
+Le Machin : l'un de vous est une copie.	Il Coso: uno di voi è una copia.
+Quatre mini-jeux de plus, à toute la table.	Altri quattro minigiochi, per tutto il tavolo.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

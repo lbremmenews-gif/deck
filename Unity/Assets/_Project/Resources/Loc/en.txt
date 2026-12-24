@@ -7941,6 +7941,284 @@ NEUF !	NINE!
 Elle est oubliée, avec « {0} ».	It is forgotten, along with "{0}".
 Elle est oubliée deux fois.	It is forgotten twice.
 {0} oublie deux fois « {1} ».	{0} forgets "{1}" twice.
+La Chambre Rouge	The Red Room
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	A word reaches you backwards: turn it around. It is for someone else: tell them, and they touch the object. With each mistake, a double sits down; at the fourth, it's over.
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Click an object to touch it. Right-click an object: say that word to the one waiting for it.
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Misread your word, or touch the wrong thing. The room will always show two suspects.
+Chacun reçoit le double de sa meilleure carte.	Each of you gets a double of your best card.
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	The curtain opens. Your doubles leave you something on their way out.
+{0} reçoit le double de « {1} ».	{0} gets a double of "{1}".
+Le rideau	The curtain
+Il s'est ouvert	It opened
+{0} mots justes. Aucun double assis.	{0} right words. No double sat down.
+{0} mots justes. Un double assis.	{0} right words. One double sat down.
+{0} mots justes. {1} doubles assis.	{0} right words. {1} doubles sat down.
+La même, déjà améliorée.	The same one, already upgraded.
+La même, exactement.	The very same one.
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	You crawl under the curtain. Each of you picks up {0} coins from the folds.
+Les fauteuils	The armchairs
+Aucun double assis	No double sat down
+Un double assis	One double sat down
+{0} doubles assis	{0} doubles sat down
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} right words. The curtain stopped halfway up.
+Elles étaient dans les plis du rideau.	They were in the folds of the curtain.
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Your doubles go out in your place for a while. Each of you loses {0} HP.
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	The curtain falls. There was another one behind it. Each of you loses {0} HP.
+{0} mots justes.	{0} right words.
+{0} mot juste.	{0} right word.
+Personne n'a vu la différence.	Nobody noticed the difference.
+LE CAFÉ	THE COFFEE
+LA TARTE	THE PIE
+LA BÛCHE	THE LOG
+LE DISQUE	THE RECORD
+LA CHOUETTE	THE BARN OWL
+LA BAGUE	THE RING
+LE MIROIR	THE MIRROR
+Clic droit sur la chose : lui dire ce mot.	Right-click the object: tell them that word.
+C'ÉTAIT {0}.	IT WAS {0}.
+{0} l'entendait, et c'était pour {1}.	{0} heard it, and it was for {1}.
+TROP TARD !	TOO LATE!
+Personne ne te parlait : ta main s'endort.	Nobody was talking to you: your hand falls asleep.
+On a un mot pour toi. Écoute !	Someone has a word for you. Listen!
+La pièce se tait un instant.	The room goes quiet for a moment.
+LE RIDEAU S'OUVRE	THE CURTAIN OPENS
+LE RIDEAU HÉSITE	THE CURTAIN HESITATES
+ILS SONT QUATRE	THERE ARE FOUR OF THEM
+LE RIDEAU RETOMBE	THE CURTAIN FALLS
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Outside, twenty-five minutes went by. Or twenty-five years.
+Vous passez dessous, en rampant.	You go under it, crawling.
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Your doubles stand up. They look a lot like you.
+Derrière, il y avait un autre rideau.	Behind it, there was another curtain.
+LE CAFÉ !	THE COFFEE!
+LA TARTE !	THE PIE!
+LA BÛCHE !	THE LOG!
+LE DISQUE !	THE RECORD!
+LA CHOUETTE !	THE BARN OWL!
+LA BAGUE !	THE RING!
+LE MIROIR !	THE MIRROR!
+Aux Frontières du Champ	The Hay-Files
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Something with no horns and no ears is hiding in this field. Half the table can see it: shout where it is. The other half has the camera and sees nothing; then you switch.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	You see it: click its hiding place to shout it out. You have the camera: click a hiding place to photograph it.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	When you see it, point to another hiding place. When you have the camera, waste the film.
+Une piste pour toute la table, et {0} pièces chacun.	A lead for the whole table, and {0} coins each.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	It exists. The Mole buys your photos: each of you gets {0} coins.
+Le dossier	The file
+Aucune bonne photo	Not one good photo
+{0} bonne photo	{0} good photo
+{0} bonnes photos	{0} good photos
+Elle marche debout, et elle n'a pas un poil.	It walks upright, and there isn't a hair on it.
+La Taupe achète vos photos.	The Mole buys your photos.
+Au dos d'une photo, il y a une piste pour toute la table.	On the back of a photo, there is a lead for the whole table.
+Au dos d'une photo	On the back of a photo
+Une piste pour tous	A lead for everyone
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	The photos are blurry, but they sell. Each of you gets {0} coins.
+On voit une forme. Ou un doigt sur l'objectif.	You can make out a shape. Or a finger on the lens.
+Un journal les a prises pour sa une.	A newspaper took them for its front page.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Official version: it was a weather balloon. Each of you loses {0} HP.
+Version officielle : un ballon-sonde.	Official version: a weather balloon.
+La vache n'aime pas les flashs.	The cow doesn't like flashes.
+Le dossier est refermé. Il sentait la vache.	The file is closed. It smelled of cow.
+LA GRANGE	THE BARN
+LA GRANGE !	THE BARN!
+LE SILO	THE SILO
+LE SILO !	THE SILO!
+LA CABANE	THE OUTHOUSE
+LA CABANE !	THE OUTHOUSE!
+LA MEULE	THE HAYSTACK
+LA MEULE !	THE HAYSTACK!
+LA VACHE DE GAUCHE	THE LEFT COW
+LA VACHE DE GAUCHE !	THE LEFT COW!
+LE PUITS	THE WELL
+LE PUITS !	THE WELL!
+LES ÉPOUVANTAILS	THE SCARECROWS
+LES ÉPOUVANTAILS !	THE SCARECROWS!
+LA VACHE DU MILIEU	THE MIDDLE COW
+LA VACHE DU MILIEU !	THE MIDDLE COW!
+LE CAMION	THE TRUCK
+LE CAMION !	THE TRUCK!
+LA VACHE DE DROITE	THE RIGHT COW
+LA VACHE DE DROITE !	THE RIGHT COW!
+RIEN !	NOTHING!
+LA VOILÀ !	THERE IT IS!
+UN CERF !	A DEER!
+UN OURS !	A BEAR!
+UN LAPIN !	A RABBIT!
+UNE VACHE !	A COW!
+TU AS L'APPAREIL	YOU HAVE THE CAMERA
+TU LA VOIS	YOU SEE IT
+Écoute, puis clique.	Listen, then click.
+Clique pour la crier.	Click to shout it.
+BONNES PHOTOS : {0} / {1}	GOOD PHOTOS: {0} / {1}
+ON ÉCHANGE !	SWITCH!
+À toi l'appareil. Tu ne vois plus rien.	The camera is yours. You can't see a thing now.
+Maintenant, tu la vois. Crie où elle est !	Now you can see it. Shout where it is!
+ELLE EXISTE	IT EXISTS
+PHOTO FLOUE	BLURRY PHOTO
+C'ÉTAIT UNE VACHE	IT WAS A COW
+Le possédé n'est pas celui qui a {0}.	The Possessed is not the one who {0}.
+Le possédé est l'un des deux qui ont {0}.	The Possessed is one of the two who {0}.
+La Porte des Étables	The Stablegate
+PORTE DES ÉT··LES	THE STA···GATE
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Only one of you has the tablet: describe the sign, or draw it in the water. The others look for it on the ring and push it to the top. Get the whole address, and the gate opens.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	With the tablet, hold the click to draw. Without it, hold the click on a sign to push it. Right-click: shout "No!" with the tablet, "Say it again!" without it.
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	You always see the tablet. Describe a different sign, or push the one that looks like it.
+Une carte venue d'ailleurs, chacun.	A card from elsewhere, for each of you.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	The gate opens. On the other side there is a stable, with a saucer parked inside.
+De l'autre côté	On the other side
+DE L'AUTRE CÔTÉ	ON THE OTHER SIDE
+Il y a une étable. Et une soucoupe garée dedans.	There is a stable. And a saucer parked inside.
+Une étable	A stable
+Une soucoupe y est garée depuis 1947.	A saucer has been parked there since 1947.
+Elle était dans la soucoupe.	It was in the saucer.
+Aucun signe engagé	No sign locked
+{0} signes engagés	{0} signs locked
+{0} signe engagé	{0} sign locked
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	The address was almost right. You come out of a washing machine, with {0} coins each.
+{0}. Vous sortez par une machine à laver.	{0}. You come out of a washing machine.
+Elles tournaient avec les chaussettes.	They were spinning with the socks.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	The gate was shut on the other side. Bong. Each of you loses {0} HP.
+La porte était fermée de l'autre côté.	The gate was shut on the other side.
+Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
+NON !	NO!
+RÉPÈTE !	SAY IT AGAIN!
+MAUVAISE ADRESSE	WRONG ADDRESS
+PORTE FERMÉE	GATE SHUT
+Vous sortez par une machine à laver. Tout est propre.	You come out of a washing machine. Everything is clean.
+Quelqu'un l'avait fermée de l'autre côté.	Someone had shut it from the other side.
+ESSUYEZ VOS PATTES	WIPE YOUR PAWS
+OBJETS TROUVÉS	LOST PROPERTY
+L'ADRESSE	THE ADDRESS
+L'adresse	The address
+La buanderie	The laundry
+Dessine ici	Draw here
+C'ÉTAIT	IT WAS
+PRÊT DU MUSÉE	MUSEUM LOAN
+À rendre avant 1923	Return by 1923
+À TOI LA TABLETTE	YOU HAVE THE TABLET
+{0} A LA TABLETTE	{0} HAS THE TABLET
+Décris-le, ou dessine-le dans l'eau.	Describe it, or draw it in the water.
+Écoute, et tourne l'anneau.	Listen, and turn the ring.
+TOI, TU VOIS	YOU CAN SEE
+ENGAGÉ !	LOCKED!
+RATÉ !	WRONG!
+Le Machin	The Thingy
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	You all see the same object in the ice, except the copy: it doesn't know it. Describe it without naming it. Then prick the blood that disagrees.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Click a line on the form to say it to everyone, twice per object. Click a dish of blood to accuse it, even your own.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	You know who the copy is. Get someone else pricked. But if the copy is found, a lie will show.
+Une carte de départ de chacun devient une carte rare.	One starting card of each player becomes a rare card.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	The copies are in jars. They're still imitating: one starting card of each player becomes rare.
+En bocal	In a jar
+EN BOCAL	IN A JAR
+EN BOCAL : {0} SUR {1}	IN JARS: {0} OF {1}
+Aucune copie trouvée	No copy found
+{0} copies trouvées	{0} copies found
+{0} copie trouvée	{0} copy found
+Elles font semblant d'être des cornichons.	They're pretending to be pickles.
+{0} : « {1} » devient « {2} ».	{0}: "{1}" becomes "{2}".
+Avant, c'était « {0} ».	It used to be "{0}".
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Only one copy is in a jar. It gives {0} coins back to each of you: it had swallowed them.
+Les autres courent encore dans la station.	The others are still running around the station.
+La copie les avait avalées.	The copy had swallowed them.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	No copy is in a jar. At night, someone bites: each of you loses {0} HP.
+Le bocal est vide. Ou bien il imite un bocal vide.	The jar is empty. Or it's imitating an empty jar.
+La nuit, quelqu'un mord.	At night, someone bites.
+TU VOIS : {0}	YOU SEE: {0}
+LES AUTRES	THE OTHERS
+LA COPIE	THE COPY
+LA COPIE : {0}	THE COPY: {0}
+TOI, TU SAIS	YOU KNOW
+ON PIQUE !	WE PRICK!
+ENCORE 2 À DIRE	2 LEFT TO SAY
+ENCORE 1 À DIRE	1 LEFT TO SAY
+TU AS TOUT DIT	YOU'VE SAID IT ALL
+PERSONNE ?	NOBODY?
+ÇA BOUGE !	IT MOVES!
+SANG NORMAL !	NORMAL BLOOD!
+C'EST {0} !	IT'S {0}!
+C'EST MOI !	IT'S ME!
+IL EN RESTE	SOME ARE LEFT
+LUMIÈRES ÉTEINTES	LIGHTS OUT
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	The storm stops. Outside, a snowman is waving at you. Nobody made it.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	One copy is in a jar. The others are having more tea with you.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	No copy is in a jar. And someone is breathing right behind you.
+UN BEIGNET	A DOUGHNUT
+UN PNEU	A TIRE
+UN SAUCISSON	A SALAMI
+UN TECKEL	A DACHSHUND
+UN CACTUS	A CACTUS
+UN HÉRISSON	A HEDGEHOG
+UN PARAPLUIE	AN UMBRELLA
+UNE CHAUVE-SOURIS	A BAT
+UN FANTÔME	A GHOST
+UN DRAP	A BEDSHEET
+UNE PIZZA	A PIZZA
+UNE HORLOGE	A CLOCK
+UNE PIEUVRE	AN OCTOPUS
+UN LUSTRE	A CHANDELIER
+UNE SOUCOUPE	A SAUCER
+UN CHAPEAU	A HAT
+UN ACCORDÉON	AN ACCORDION
+UN RADIATEUR	A RADIATOR
+ÇA SE MANGE	YOU CAN EAT IT
+C'EST SUCRÉ	IT'S SWEET
+ÇA ROULE	IT ROLLS
+ÇA SE GONFLE	YOU PUMP IT UP
+C'EST ROND	IT'S ROUND
+IL Y A UN TROU AU MILIEU	THERE'S A HOLE IN THE MIDDLE
+ÇA SE COUPE EN RONDELLES	YOU CUT IT IN SLICES
+ÇA PEND À UNE FICELLE	IT HANGS FROM A STRING
+ÇA ABOIE	IT BARKS
+ÇA COURT APRÈS LA BALLE	IT CHASES THE BALL
+C'EST TOUT EN LONGUEUR	IT'S VERY LONG
+ÇA SENT FORT	IT SMELLS STRONG
+ÇA VIT DANS UN POT	IT LIVES IN A POT
+ÇA FAIT DES FLEURS	IT GROWS FLOWERS
+ÇA MANGE DES LIMACES	IT EATS SLUGS
+ÇA SE MET EN BOULE	IT ROLLS INTO A BALL
+ÇA PIQUE	IT PRICKLES
+ÇA NE SE CARESSE PAS	YOU DON'T PET IT
+ÇA SERT QUAND IL PLEUT	IT HELPS WHEN IT RAINS
+ÇA S'OUBLIE DANS LE TRAIN	IT GETS LEFT ON THE TRAIN
+ÇA VOLE	IT FLIES
+ÇA DORT LA TÊTE EN BAS	IT SLEEPS UPSIDE DOWN
+C'EST NOIR	IT'S BLACK
+ÇA S'OUVRE EN GRAND	IT OPENS WIDE
+ÇA FAIT PEUR	IT'S SCARY
+ÇA TRAVERSE LES MURS	IT GOES THROUGH WALLS
+ÇA SE REPASSE	YOU IRON IT
+ÇA VA SUR UN LIT	IT GOES ON A BED
+C'EST BLANC	IT'S WHITE
+ÇA FLOTTE AU VENT	IT FLOATS IN THE WIND
+ÇA SORT DU FOUR	IT COMES OUT OF THE OVEN
+ÇA SE PARTAGE	YOU SHARE IT
+ÇA FAIT TIC-TAC	IT GOES TICK-TOCK
+ÇA DONNE L'HEURE	IT TELLS THE TIME
+C'EST ROND ET PLAT	IT'S ROUND AND FLAT
+ÇA FAIT QUATRE QUARTS	IT HAS FOUR QUARTERS
+ÇA VIT DANS L'EAU	IT LIVES IN WATER
+ÇA CRACHE DE L'ENCRE	IT SQUIRTS INK
+ÇA PEND AU PLAFOND	IT HANGS FROM THE CEILING
+ÇA S'ALLUME LE SOIR	IT LIGHTS UP AT NIGHT
+ÇA A PLEIN DE BRAS	IT HAS LOTS OF ARMS
+ÇA PREND DE LA PLACE	IT TAKES UP SPACE
+ÇA VIENT DU CIEL	IT COMES FROM THE SKY
+ÇA ENLÈVE LES VACHES	IT ABDUCTS COWS
+ÇA SE MET SUR LA TÊTE	IT GOES ON YOUR HEAD
+ÇA CACHE LES OREILLES	IT HIDES YOUR EARS
+IL Y A UN REBORD	IT HAS A RIM
+ÇA S'ENVOLE	IT FLIES AWAY
+ÇA JOUE DE LA MUSIQUE	IT PLAYS MUSIC
+ÇA S'ÉTIRE	IT STRETCHES
+ÇA CHAUFFE	IT HEATS
+IL Y A DE L'EAU DEDANS	THERE'S WATER INSIDE
+C'EST PLEIN DE PLIS	IT'S FULL OF FOLDS
+C'EST LOURD	IT'S HEAVY
+LES MINI-JEUX	THE MINI-GAMES
+La Chambre Rouge : ici, on parle à l'envers.	The Red Room: in here, they speak backwards.
+Aux Frontières du Champ : photographiez-la vite.	The Hay-Files: get it on film, quick.
+La Porte des Étables : des signes à décrire.	The Stablegate: odd signs to describe.
+Le Machin : l'un de vous est une copie.	The Thingy: one of you is a copy.
+Quatre mini-jeux de plus, à toute la table.	Four more mini-games for the whole table.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

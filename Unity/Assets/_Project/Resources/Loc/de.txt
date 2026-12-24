@@ -6782,6 +6782,284 @@ NEUF !	NEUN!
 Elle est oubliée, avec « {0} ».	Sie ist vergessen, zusammen mit „{0}“.
 Elle est oubliée deux fois.	Sie ist zweimal vergessen.
 {0} oublie deux fois « {1} ».	{0} vergisst zweimal „{1}“.
+La Chambre Rouge	Der Rote Raum
+Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	Bei dir kommt ein Wort rückwärts an: Dreh es um. Es ist für jemand anderen: Sag es weiter, dann berührt er den Gegenstand. Bei jedem Fehler setzt sich ein Doppelgänger; beim vierten ist Schluss.
+Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Klicke einen Gegenstand an, um ihn zu berühren. Rechtsklick auf einen Gegenstand: dieses Wort dem sagen, der darauf wartet.
+Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Lies dein Wort falsch, oder greif daneben. Der Raum zeigt immer zwei Verdächtige.
+Chacun reçoit le double de sa meilleure carte.	Jeder bekommt ein Doppel seiner besten Karte.
+Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	Der Vorhang öffnet sich. Eure Doppelgänger lassen euch beim Gehen etwas da.
+{0} reçoit le double de « {1} ».	{0} bekommt ein Doppel von „{1}“.
+Le rideau	Der Vorhang
+Il s'est ouvert	Er ging auf
+{0} mots justes. Aucun double assis.	{0} richtige Wörter. Kein Doppelgänger sitzt.
+{0} mots justes. Un double assis.	{0} richtige Wörter. Ein Doppelgänger sitzt.
+{0} mots justes. {1} doubles assis.	{0} richtige Wörter. {1} Doppelgänger sitzen.
+La même, déjà améliorée.	Dieselbe, schon verbessert.
+La même, exactement.	Ganz genau dieselbe.
+Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Ihr kriecht unter dem Vorhang durch. Jeder sammelt {0} Münzen aus den Falten.
+Les fauteuils	Die Sessel
+Aucun double assis	Kein Doppelgänger sitzt
+Un double assis	Ein Doppelgänger sitzt
+{0} doubles assis	{0} Doppelgänger sitzen
+{0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} richtige Wörter. Der Vorhang blieb auf halber Höhe stehen.
+Elles étaient dans les plis du rideau.	Sie steckten in den Falten des Vorhangs.
+Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Eure Doppelgänger gehen eine Weile für euch hinaus. Jeder verliert {0} LP.
+Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Der Vorhang fällt. Dahinter war noch einer. Jeder verliert {0} LP.
+{0} mots justes.	{0} richtige Wörter.
+{0} mot juste.	{0} richtiges Wort.
+Personne n'a vu la différence.	Niemand hat den Unterschied bemerkt.
+LE CAFÉ	DER KAFFEE
+LA TARTE	DER KUCHEN
+LA BÛCHE	DER BAUMSTAMM
+LE DISQUE	DIE PLATTE
+LA CHOUETTE	DER UHU
+LA BAGUE	DER RING
+LE MIROIR	DER SPIEGEL
+Clic droit sur la chose : lui dire ce mot.	Rechtsklick auf das Ding: ihm das Wort sagen.
+C'ÉTAIT {0}.	ES WAR {0}.
+{0} l'entendait, et c'était pour {1}.	{0} hat es gehört, und es war für {1}.
+TROP TARD !	ZU SPÄT!
+Personne ne te parlait : ta main s'endort.	Niemand sprach mit dir: Deine Hand schläft ein.
+On a un mot pour toi. Écoute !	Jemand hat ein Wort für dich. Hör zu!
+La pièce se tait un instant.	Der Raum schweigt einen Augenblick.
+LE RIDEAU S'OUVRE	DER VORHANG GEHT AUF
+LE RIDEAU HÉSITE	DER VORHANG ZÖGERT
+ILS SONT QUATRE	SIE SIND ZU VIERT
+LE RIDEAU RETOMBE	DER VORHANG FÄLLT
+Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Draußen sind fünfundzwanzig Minuten vergangen. Oder fünfundzwanzig Jahre.
+Vous passez dessous, en rampant.	Ihr kriecht unten durch.
+Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Eure Doppelgänger stehen auf. Sie sehen euch sehr ähnlich.
+Derrière, il y avait un autre rideau.	Dahinter war noch ein Vorhang.
+LE CAFÉ !	DER KAFFEE!
+LA TARTE !	DER KUCHEN!
+LA BÛCHE !	DER BAUMSTAMM!
+LE DISQUE !	DIE PLATTE!
+LA CHOUETTE !	DER UHU!
+LA BAGUE !	DER RING!
+LE MIROIR !	DER SPIEGEL!
+Aux Frontières du Champ	Die Akte Muh
+Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Etwas ohne Hörner und ohne Ohren versteckt sich auf diesem Feld. Die Hälfte des Tisches sieht es: Ruft, wo es ist. Die andere Hälfte hat die Kamera und sieht nichts; danach wird gewechselt.
+Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	Du siehst es: Klicke sein Versteck an, um es zu rufen. Du hast die Kamera: Klicke ein Versteck an, um es zu fotografieren.
+Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Wenn du es siehst, zeig auf ein anderes Versteck. Wenn du die Kamera hast, verschwende den Film.
+Une piste pour toute la table, et {0} pièces chacun.	Eine Spur für den ganzen Tisch, und je {0} Münzen.
+Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Es existiert. Der Maulwurf kauft eure Fotos: Jeder bekommt {0} Münzen.
+Le dossier	Die Akte
+Aucune bonne photo	Kein gutes Foto
+{0} bonne photo	{0} gutes Foto
+{0} bonnes photos	{0} gute Fotos
+Elle marche debout, et elle n'a pas un poil.	Es geht aufrecht, und es hat kein bisschen Fell.
+La Taupe achète vos photos.	Der Maulwurf kauft eure Fotos.
+Au dos d'une photo, il y a une piste pour toute la table.	Auf der Rückseite eines Fotos steht eine Spur für den ganzen Tisch.
+Au dos d'une photo	Hinten auf einem Foto
+Une piste pour tous	Eine Spur für alle
+Les photos sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Die Fotos sind unscharf, aber sie verkaufen sich. Jeder bekommt {0} Münzen.
+On voit une forme. Ou un doigt sur l'objectif.	Man erkennt eine Gestalt. Oder einen Finger auf dem Objektiv.
+Un journal les a prises pour sa une.	Eine Zeitung nahm sie für die Titelseite.
+Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Offizielle Version: Es war ein Wetterballon. Jeder verliert {0} LP.
+Version officielle : un ballon-sonde.	Offizielle Version: ein Wetterballon.
+La vache n'aime pas les flashs.	Die Kuh mag kein Blitzlicht.
+Le dossier est refermé. Il sentait la vache.	Die Akte ist geschlossen. Sie roch nach Kuh.
+LA GRANGE	DIE SCHEUNE
+LA GRANGE !	DIE SCHEUNE!
+LE SILO	DAS SILO
+LE SILO !	DAS SILO!
+LA CABANE	DAS KLOHÄUSCHEN
+LA CABANE !	DAS KLOHÄUSCHEN!
+LA MEULE	DER HEUHAUFEN
+LA MEULE !	DER HEUHAUFEN!
+LA VACHE DE GAUCHE	DIE LINKE KUH
+LA VACHE DE GAUCHE !	DIE LINKE KUH!
+LE PUITS	DER BRUNNEN
+LE PUITS !	DER BRUNNEN!
+LES ÉPOUVANTAILS	DIE VOGELSCHEUCHEN
+LES ÉPOUVANTAILS !	DIE VOGELSCHEUCHEN!
+LA VACHE DU MILIEU	DIE MITTLERE KUH
+LA VACHE DU MILIEU !	DIE MITTLERE KUH!
+LE CAMION	DER LASTER
+LE CAMION !	DER LASTER!
+LA VACHE DE DROITE	DIE RECHTE KUH
+LA VACHE DE DROITE !	DIE RECHTE KUH!
+RIEN !	NICHTS!
+LA VOILÀ !	DA IST ES!
+UN CERF !	EIN HIRSCH!
+UN OURS !	EIN BÄR!
+UN LAPIN !	EIN KANINCHEN!
+UNE VACHE !	EINE KUH!
+TU AS L'APPAREIL	DU HAST DIE KAMERA
+TU LA VOIS	DU SIEHST ES
+Écoute, puis clique.	Hör zu, dann klick.
+Clique pour la crier.	Klick, um es zu rufen.
+BONNES PHOTOS : {0} / {1}	GUTE FOTOS: {0} / {1}
+ON ÉCHANGE !	WECHSEL!
+À toi l'appareil. Tu ne vois plus rien.	Jetzt hast du die Kamera. Du siehst nichts mehr.
+Maintenant, tu la vois. Crie où elle est !	Jetzt siehst du es. Ruf, wo es ist!
+ELLE EXISTE	ES EXISTIERT
+PHOTO FLOUE	UNSCHARFES FOTO
+C'ÉTAIT UNE VACHE	ES WAR EINE KUH
+Le possédé n'est pas celui qui a {0}.	Der Besessene ist nicht der, der {0} hat.
+Le possédé est l'un des deux qui ont {0}.	Der Besessene ist einer der beiden, die {0} haben.
+La Porte des Étables	Das Stallentor
+PORTE DES ÉT··LES	ST···ENTOR
+Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Nur einer hat die Tafel: Er beschreibt das Zeichen oder malt es ins Wasser. Die anderen suchen es auf dem Ring und schieben es nach oben. Steht die ganze Adresse, geht das Tor auf.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Mit der Tafel: Halte die Maustaste gedrückt, um zu malen. Ohne sie: Halte die Maustaste auf einem Zeichen gedrückt, um es zu schieben. Rechtsklick: „Nein!“ mit der Tafel, „Noch mal!“ ohne sie.
+Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Du siehst die Tafel immer. Beschreib ein anderes Zeichen, oder schieb das, das ihm ähnelt.
+Une carte venue d'ailleurs, chacun.	Für jeden eine Karte von anderswo.
+La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	Das Tor geht auf. Auf der anderen Seite ist ein Stall, und darin parkt eine Untertasse.
+De l'autre côté	Auf der anderen Seite
+DE L'AUTRE CÔTÉ	AUF DER ANDEREN SEITE
+Il y a une étable. Et une soucoupe garée dedans.	Da ist ein Stall. Und darin parkt eine Untertasse.
+Une étable	Ein Stall
+Une soucoupe y est garée depuis 1947.	Eine Untertasse parkt dort seit 1947.
+Elle était dans la soucoupe.	Sie lag in der Untertasse.
+Aucun signe engagé	Kein Zeichen eingerastet
+{0} signes engagés	{0} Zeichen eingerastet
+{0} signe engagé	{0} Zeichen eingerastet
+L'adresse était presque bonne. Vous sortez par une machine à laver, avec {0} pièces chacun.	Die Adresse stimmte fast. Ihr kommt aus einer Waschmaschine, mit je {0} Münzen.
+{0}. Vous sortez par une machine à laver.	{0}. Ihr kommt aus einer Waschmaschine.
+Elles tournaient avec les chaussettes.	Sie drehten sich mit den Socken.
+La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	Das Tor war auf der anderen Seite zu. Bong. Jeder verliert {0} LP.
+La porte était fermée de l'autre côté.	Das Tor war auf der anderen Seite zu.
+Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
+NON !	NEIN!
+RÉPÈTE !	NOCH MAL!
+MAUVAISE ADRESSE	FALSCHE ADRESSE
+PORTE FERMÉE	TOR ZU
+Vous sortez par une machine à laver. Tout est propre.	Ihr kommt aus einer Waschmaschine. Alles ist sauber.
+Quelqu'un l'avait fermée de l'autre côté.	Jemand hatte es von der anderen Seite zugemacht.
+ESSUYEZ VOS PATTES	PFOTEN ABPUTZEN
+OBJETS TROUVÉS	FUNDBÜRO
+L'ADRESSE	DIE ADRESSE
+L'adresse	Die Adresse
+La buanderie	Die Waschküche
+Dessine ici	Mal hier
+C'ÉTAIT	ES WAR
+PRÊT DU MUSÉE	MUSEUMSLEIHGABE
+À rendre avant 1923	Zurück bis 1923
+À TOI LA TABLETTE	DU HAST DIE TAFEL
+{0} A LA TABLETTE	{0} HAT DIE TAFEL
+Décris-le, ou dessine-le dans l'eau.	Beschreib es, oder mal es ins Wasser.
+Écoute, et tourne l'anneau.	Hör zu, und dreh den Ring.
+TOI, TU VOIS	DU SIEHST ES
+ENGAGÉ !	EINGERASTET!
+RATÉ !	FALSCH!
+Le Machin	Das Dings
+Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Ihr seht alle denselben Gegenstand im Eis, nur die Kopie nicht: Sie weiß es nicht. Beschreibt ihn, ohne ihn zu nennen. Stecht dann das Blut, das nicht einverstanden ist.
+Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Klicke eine Zeile auf dem Blatt an: Alle hören sie, zweimal pro Ding. Klicke eine Blutschale an, um sie zu beschuldigen, auch deine eigene.
+Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Du weißt, wer die Kopie ist. Lass ein anderes Blut stechen. Aber wird sie gefunden, fällt jede Lüge auf.
+Une carte de départ de chacun devient une carte rare.	Eine Startkarte von jedem wird zu einer seltenen Karte.
+Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Die Kopien sind im Glas. Sie ahmen weiter nach: Eine Startkarte von jedem wird selten.
+En bocal	Im Glas
+EN BOCAL	IM GLAS
+EN BOCAL : {0} SUR {1}	IM GLAS: {0} VON {1}
+Aucune copie trouvée	Keine Kopie gefunden
+{0} copies trouvées	{0} Kopien gefunden
+{0} copie trouvée	{0} Kopie gefunden
+Elles font semblant d'être des cornichons.	Sie tun so, als wären sie Essiggurken.
+{0} : « {1} » devient « {2} ».	{0}: Aus „{1}“ wird „{2}“.
+Avant, c'était « {0} ».	Vorher war es „{0}“.
+Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Nur eine Kopie ist im Glas. Sie gibt jedem {0} Münzen zurück: Sie hatte sie verschluckt.
+Les autres courent encore dans la station.	Die anderen laufen noch durch die Station.
+La copie les avait avalées.	Die Kopie hatte sie verschluckt.
+Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Keine Kopie ist im Glas. Nachts beißt jemand: Jeder verliert {0} LP.
+Le bocal est vide. Ou bien il imite un bocal vide.	Das Glas ist leer. Oder es ahmt ein leeres Glas nach.
+La nuit, quelqu'un mord.	Nachts beißt jemand.
+TU VOIS : {0}	DU SIEHST: {0}
+LES AUTRES	DIE ANDEREN
+LA COPIE	DIE KOPIE
+LA COPIE : {0}	DIE KOPIE: {0}
+TOI, TU SAIS	DU WEISST ES
+ON PIQUE !	JETZT WIRD GESTOCHEN!
+ENCORE 2 À DIRE	NOCH 2 ZU SAGEN
+ENCORE 1 À DIRE	NOCH 1 ZU SAGEN
+TU AS TOUT DIT	ALLES GESAGT
+PERSONNE ?	NIEMAND?
+ÇA BOUGE !	ES BEWEGT SICH!
+SANG NORMAL !	NORMALES BLUT!
+C'EST {0} !	ES IST {0}!
+C'EST MOI !	ICH BIN'S!
+IL EN RESTE	ES SIND NOCH WELCHE DA
+LUMIÈRES ÉTEINTES	LICHT AUS
+La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	Der Sturm legt sich. Draußen winkt euch ein Schneemann zu. Niemand hat ihn gebaut.
+Une copie est en bocal. Les autres reprennent du thé avec vous.	Eine Kopie ist im Glas. Die anderen trinken noch einen Tee mit euch.
+Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Keine Kopie ist im Glas. Und jemand atmet direkt hinter euch.
+UN BEIGNET	EIN DONUT
+UN PNEU	EIN REIFEN
+UN SAUCISSON	EINE SALAMI
+UN TECKEL	EIN DACKEL
+UN CACTUS	EIN KAKTUS
+UN HÉRISSON	EIN IGEL
+UN PARAPLUIE	EIN REGENSCHIRM
+UNE CHAUVE-SOURIS	EINE FLEDERMAUS
+UN FANTÔME	EIN GESPENST
+UN DRAP	EIN BETTLAKEN
+UNE PIZZA	EINE PIZZA
+UNE HORLOGE	EINE UHR
+UNE PIEUVRE	EIN OKTOPUS
+UN LUSTRE	EIN KRONLEUCHTER
+UNE SOUCOUPE	EINE UNTERTASSE
+UN CHAPEAU	EIN HUT
+UN ACCORDÉON	EIN AKKORDEON
+UN RADIATEUR	EIN HEIZKÖRPER
+ÇA SE MANGE	MAN KANN ES ESSEN
+C'EST SUCRÉ	ES IST SÜSS
+ÇA ROULE	ES ROLLT
+ÇA SE GONFLE	MAN PUMPT ES AUF
+C'EST ROND	ES IST RUND
+IL Y A UN TROU AU MILIEU	IN DER MITTE IST EIN LOCH
+ÇA SE COUPE EN RONDELLES	MAN SCHNEIDET ES IN SCHEIBEN
+ÇA PEND À UNE FICELLE	ES HÄNGT AN EINER SCHNUR
+ÇA ABOIE	ES BELLT
+ÇA COURT APRÈS LA BALLE	ES RENNT DEM BALL NACH
+C'EST TOUT EN LONGUEUR	ES IST SEHR LANG
+ÇA SENT FORT	ES RIECHT STRENG
+ÇA VIT DANS UN POT	ES LEBT IN EINEM TOPF
+ÇA FAIT DES FLEURS	ES BEKOMMT BLÜTEN
+ÇA MANGE DES LIMACES	ES FRISST SCHNECKEN
+ÇA SE MET EN BOULE	ES ROLLT SICH EIN
+ÇA PIQUE	ES PIEKST
+ÇA NE SE CARESSE PAS	MAN STREICHELT ES NICHT
+ÇA SERT QUAND IL PLEUT	MAN BRAUCHT ES BEI REGEN
+ÇA S'OUBLIE DANS LE TRAIN	MAN VERGISST ES IM ZUG
+ÇA VOLE	ES FLIEGT
+ÇA DORT LA TÊTE EN BAS	ES SCHLÄFT KOPFÜBER
+C'EST NOIR	ES IST SCHWARZ
+ÇA S'OUVRE EN GRAND	ES GEHT WEIT AUF
+ÇA FAIT PEUR	ES MACHT ANGST
+ÇA TRAVERSE LES MURS	ES GEHT DURCH WÄNDE
+ÇA SE REPASSE	MAN BÜGELT ES
+ÇA VA SUR UN LIT	ES GEHÖRT AUFS BETT
+C'EST BLANC	ES IST WEISS
+ÇA FLOTTE AU VENT	ES FLATTERT IM WIND
+ÇA SORT DU FOUR	ES KOMMT AUS DEM OFEN
+ÇA SE PARTAGE	MAN TEILT ES
+ÇA FAIT TIC-TAC	ES MACHT TICKTACK
+ÇA DONNE L'HEURE	ES ZEIGT DIE UHRZEIT
+C'EST ROND ET PLAT	ES IST RUND UND FLACH
+ÇA FAIT QUATRE QUARTS	ES HAT VIER VIERTEL
+ÇA VIT DANS L'EAU	ES LEBT IM WASSER
+ÇA CRACHE DE L'ENCRE	ES SPUCKT TINTE
+ÇA PEND AU PLAFOND	ES HÄNGT AN DER DECKE
+ÇA S'ALLUME LE SOIR	ABENDS GEHT ES AN
+ÇA A PLEIN DE BRAS	ES HAT VIELE ARME
+ÇA PREND DE LA PLACE	ES BRAUCHT PLATZ
+ÇA VIENT DU CIEL	ES KOMMT VOM HIMMEL
+ÇA ENLÈVE LES VACHES	ES ENTFÜHRT KÜHE
+ÇA SE MET SUR LA TÊTE	MAN SETZT ES AUF
+ÇA CACHE LES OREILLES	ES VERSTECKT DIE OHREN
+IL Y A UN REBORD	ES HAT EINEN RAND
+ÇA S'ENVOLE	ES FLIEGT WEG
+ÇA JOUE DE LA MUSIQUE	ES MACHT MUSIK
+ÇA S'ÉTIRE	ES LÄSST SICH ZIEHEN
+ÇA CHAUFFE	ES HEIZT
+IL Y A DE L'EAU DEDANS	ES IST WASSER DRIN
+C'EST PLEIN DE PLIS	ES IST VOLLER FALTEN
+C'EST LOURD	ES IST SCHWER
+LES MINI-JEUX	DIE MINISPIELE
+La Chambre Rouge : ici, on parle à l'envers.	Der Rote Raum: Hier spricht man rückwärts.
+Aux Frontières du Champ : photographiez-la vite.	Die Akte Muh: Fotografiert es, schnell.
+La Porte des Étables : des signes à décrire.	Das Stallentor: Zeichen zum Beschreiben.
+Le Machin : l'un de vous est une copie.	Das Dings: Jemand von euch ist eine Kopie.
+Quatre mini-jeux de plus, à toute la table.	Vier neue Minispiele für den ganzen Tisch.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

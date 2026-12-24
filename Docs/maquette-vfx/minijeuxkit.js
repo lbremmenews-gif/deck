@@ -12,12 +12,14 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); });
   await p.setContent('<html><head><style>' + css + '</style></head><body></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'foire.js', 'minijeux.js', 'minijeux2.js', 'minijeux3.js', 'minijeux4.js', 'minijeux5.js', 'signes.js', 'minijeux6.js', 'minijeux7.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   const papier = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'outils/papier.png')).toString('base64');
   // les pattes des héros (foire_patte_*) : à la séance, elles sortent de l'ombre, le bras s'efface
   const pattes = {}; for (const h of ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien']) pattes[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Resources/Ui/foire_patte_' + h + '.png')).toString('base64');
   // ONLY=cassette : seulement les images dont le nom contient ce mot (plus rapide pendant qu'on dessine)
-  const files = await p.evaluate(async ([papier, pattes, only]) => {
+  // les cartes des héros : dans la Chambre Rouge, leurs doubles s'assoient
+  const heros = {}; for (const h in pattes) heros[h] = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Art/Placeholders/carte_' + h + '.png')).toString('base64');
+  const files = await p.evaluate(async ([papier, pattes, heros, only]) => {
     { const im = new Image(); im.src = papier; await im.decode(); window.foirePapier = im; window.peinture.setPapier(im); }
     const K = window.inkKit, M = window.minijeux, res = {};
     const mk = (name, w, h, fn) => { if (only && !name.includes(only)) return; const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); res[name] = name.startsWith('D:') ? c.toDataURL('image/jpeg', 0.92) : c.toDataURL('image/png'); };
@@ -69,8 +71,31 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     for (let cam = 0; cam < 4; cam++) for (let e = 0; e < 4; e++) mk('D:mini_pape_cam_' + cam + e, 900, 556, x => M.gros(x, K.rnd(9050 + cam), cam, e));
     for (let k = 0; k < 2; k++) { mk('mini_pape_bouton_' + k, 320, 260, x => M.bouton2(x, K.rnd(9061), k)); mk('mini_pape_ampoule_' + k, 120, 160, x => M.ampoule(x, K.rnd(9062), k)); mk('mini_pape_voyant_' + k, 100, 100, x => M.voyant(x, K.rnd(9063), k)); mk('mini_pape_oeil_' + k, 460, 340, x => M.petitPoste(x, K.rnd(9064), k)); }
     mk('mini_pape_chaise', 340, 340, x => M.chaise(x, K.rnd(9065)));
+    // la Chambre Rouge : la pièce, ce qu'il y a derrière le rideau, les huit choses, les doubles
+    mk('D:mini_chambre', 1920, 1080, x => M.chambre(x, K.rnd(9101))); mk('D:mini_chambre_foret', 760, 976, x => M.foret(x, K.rnd(9102))); mk('mini_chambre_pan', 400, 1000, x => M.pan(x, K.rnd(9103))); mk('mini_chambre_carton', 1040, 380, x => M.carton(x, K.rnd(9104))); mk('mini_chambre_fauteuil', 300, 300, x => M.fauteuilSeul(x, K.rnd(9105))); mk('mini_rond', 240, 240, x => M.rond(x, K.rnd(9106)));
+    M.CHOSES.forEach((n, k) => mk('mini_chambre_' + n, 300, 300, x => M.choseRouge(x, K.rnd(9110 + k), k)));
+    for (const h in heros) { const im = new Image(); im.src = heros[h]; await im.decode(); mk('mini_chambre_double_' + h, 360, 540, x => M.double(x, K.rnd(9120), im, h)); }
+    // Aux Frontières du Champ : le champ, dix cachettes à part, quatre formes, six photos
+    mk('D:mini_champ', 1920, 1080, x => M.champ(x, K.rnd(9201))); M.CACHES.forEach((f, k) => mk('mini_champ_' + M.CHAMP.noms[k], M.CHAMP.places[k][2], M.CHAMP.places[k][3], x => f(x, K.rnd(9210 + k))));
+    for (let k = 1; k < 5; k++) mk('mini_champ_forme_' + k, 300, 420, x => M.forme(x, K.rnd(9230 + k), k)); for (let k = 0; k < 6; k++) mk('mini_champ_photo_' + k, 176, 200, x => M.photo(x, K.rnd(9240 + k), k));
+    mk('mini_champ_pince', 36, 60, x => M.pince(x, K.rnd(9250))); mk('mini_champ_traces', 320, 150, x => M.traces(x, K.rnd(9251))); mk('mini_champ_viseur', 320, 240, x => M.viseur(x, K.rnd(9252))); mk('mini_champ_appareil', 150, 120, x => M.appareil(x, K.rnd(9253))); mk('mini_champ_temoin', 150, 120, x => M.temoin(x, K.rnd(9254))); mk('mini_champ_rayon', 300, 930, x => M.rayon(x)); mk('mini_lueur', 256, 256, x => M.lueur(x));
+    // la Porte des Étables : le décor, la porte en morceaux, les signes (blancs, le jeu les teinte), la tablette, les trois fins
+    mk('D:mini_etables', 1920, 1080, x => M.etables(x, K.rnd(9301))); mk('mini_etables_cadre', 960, 960, x => M.cadre(x, K.rnd(9302))); mk('mini_etables_anneau', 824, 824, x => M.anneau(x, K.rnd(9303))); mk('mini_etables_eau', 540, 540, x => M.eau(x, K.rnd(9304))); mk('mini_etables_onde', 540, 540, x => M.onde(x, K.rnd(9305)));
+    mk('mini_etables_socle', 620, 170, x => M.socle(x, K.rnd(9306))); for (let k = 0; k < 2; k++) { mk('mini_etables_chevron_' + k, 110, 96, x => M.chevron(x, K.rnd(9307), k)); mk('mini_etables_machoire_' + k, 210, 140, x => M.machoire(x, K.rnd(9308), k)); }
+    for (let k = 0; k <= 40; k++) mk('mini_etables_signe_' + k, 160, 160, x => M.signe(x, K.rnd(9320 + k), k, 160, '#ffffff', 11)); mk('mini_etables_case', 132, 132, x => M.caseCraie(x, K.rnd(9309)));
+    mk('mini_etables_tablette', 330, 400, x => M.tablette(x, K.rnd(9310), false)); mk('mini_etables_tablette_dos', 330, 400, x => M.tablette(x, K.rnd(9311), true)); mk('mini_etables_vague', 900, 900, x => M.vague(x, K.rnd(9312)));
+    mk('mini_etables_etable', 540, 540, x => M.etable(x, K.rnd(9313))); mk('mini_etables_lessive', 540, 540, x => M.lessive(x, K.rnd(9314))); mk('mini_etables_joint', 540, 540, x => M.joint(x, K.rnd(9315))); mk('mini_etables_hublot', 540, 540, x => { M.lessive(x, K.rnd(9314)); M.joint(x, K.rnd(9315)); });
+    [['iris', 0], ['iris_1', 0.33], ['iris_2', 0.66]].forEach(q => mk('mini_etables_' + q[0], 540, 540, x => M.irisPorte(x, K.rnd(9316), q[1]))); mk('mini_etables_bosse', 300, 300, x => M.tole(x, K.rnd(9317))); for (const h in heros) mk('mini_etables_bosse_' + h, 190, 190, x => M.bosse(x, K.rnd(9318), h));
+    // le Machin : la station, la fenêtre et ce qu'on y voit, le bloc de glace en deux couches, la table, les dix-huit objets
+    mk('D:mini_machin', 1920, 1080, x => M.machin(x, K.rnd(9401))); mk('D:mini_machin_dehors', 712, 480, x => { M.dehors(x, K.rnd(9402), 0, 0, 712, 480, true); }); mk('mini_machin_fenetre', 752, 528, x => M.cadreFenetre(x, K.rnd(9403))); mk('mini_machin_bonhomme', 240, 340, x => M.bonhomme(x, K.rnd(9404)));
+    mk('mini_machin_bloc', 470, 440, x => M.blocFond(x, K.rnd(9405))); mk('mini_machin_glace', 470, 440, x => M.blocDevant(x, K.rnd(9406))); mk('mini_machin_cube', 320, 320, x => M.cube(x, K.rnd(9405), false)); mk('mini_machin_cube_glace', 320, 320, x => M.cube(x, K.rnd(9406), true));
+    mk('mini_machin_pince', 190, 170, x => M.pinceGlace(x, K.rnd(9407))); mk('mini_machin_chaine', 40, 480, x => M.chaine(x, K.rnd(9408))); mk('mini_machin_etiquette', 500, 84, x => M.etiquette(x, K.rnd(9409)));
+    mk('mini_machin_coupelle', 280, 150, x => M.coupelle(x, K.rnd(9410), true)); mk('mini_machin_coupelle_vide', 280, 150, x => M.coupelle(x, K.rnd(9410), false)); mk('mini_machin_aiguille', 120, 340, x => M.aiguille(x, K.rnd(9411))); mk('mini_machin_vapeur', 220, 220, x => M.vapeur(x, K.rnd(9412)));
+    for (let k = 0; k < 3; k++) { mk('mini_machin_sang' + (k === 2 ? '' : '_' + k), 300, 300, x => M.sang(x, K.rnd(9413), k)); mk('mini_machin_yeux_' + k, 300, 160, x => M.yeuxNoirs(x, K.rnd(9416 + k), k)); }
+    mk('mini_machin_bocal', 150, 190, x => M.bocal(x, K.rnd(9420), false)); mk('mini_machin_bocal_plein', 150, 190, x => M.bocal(x, K.rnd(9420), true)); mk('mini_machin_fiche', 510, 490, x => M.ficheMachin(x, K.rnd(9421))); mk('mini_machin_coche', 70, 60, x => M.coche(x, K.rnd(9422))); mk('mini_machin_papier', 440, 56, x => M.papierDit(x, K.rnd(9423)));
+    for (let k = 0; k < 18; k++) mk('mini_machin_objet_' + k, 300, 300, x => M.objetGele(x, K.rnd(9430 + k), k));
     return res;
-  }, [papier, pattes, process.env.ONLY || '']);
+  }, [papier, pattes, heros, process.env.ONLY || '']);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };
   let n = 0; for (const k in files) { const dec = k.startsWith('D:'), dir = dec ? outD : outU, file = path.join(dir, k.replace('D:', '') + (dec ? '.jpg' : '.png')); fs.writeFileSync(file, Buffer.from(files[k].split(',')[1], 'base64')); if (!dry) meta(file, dec ? path.join(outD, 'backrooms_piece.jpg.meta') : path.join(outU, 'cle_chambre.png.meta'), !dec); n++; }
   console.log(n, 'images'); await b.close();
