@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Deck.Authority;
 using TMPro;
@@ -9,13 +10,16 @@ namespace Deck.UI
     /// <summary>
     /// « Quelque chose d'horrible va se passer » (demande de Loïc du 9 décembre) : quand le possédé active un sabotage hors combat,
     /// toute la table lit cette phrase. Ni qui, ni quoi, ni où. Les règles envoient l'événement public « menace »
-    /// (ArcanaGame.Map.cs, Omen) ; ici, un bandeau sombre traverse l'écran trois secondes, deux yeux s'ouvrent à ses bouts,
-    /// et les lettres s'écartent lentement. Il ne prend aucun clic : le vote continue dessous.
+    /// (ArcanaGame.Map.cs, Omen) ; ici, depuis le 24 décembre, une gueule pleine de dents s'ouvre en travers de
+    /// l'écran, la phrase est dedans, deux yeux s'ouvrent au fond, et trois secondes après elle se referme d'un coup sec (Resources/Ui/gueule_machoire,
+    /// Docs/maquette-vfx/gueule.js). Elle ne prend aucun clic : le vote continue dessous.
     /// </summary>
     public sealed partial class CombatScreen
     {
         private RectTransform _omenLayer;
         private const float OmenLife = 2.9f, OmenFade = 0.35f;
+        // la gueule : son milieu, la hauteur d'une mâchoire et de sa gencive, l'écart entre le milieu et la gencive quand elle est ouverte, puis ce qu'elle dit
+        private const float OmY = 520f, OmJawH = 200f, OmGum = 112f, OmOpen = 138f, OmLineY = -20f, OmSubY = 40f, OmEyeX = 780f;
 
         /// <summary>Pour le test : nombre de bandeaux joués, la phrase du dernier, et s'il est encore à l'écran.</summary>
         public int DebugOmens;
@@ -59,31 +63,59 @@ namespace Deck.UI
             Image veil = GridBox(layer, new Color(0.114f, 0.102f, 0.137f, 0.42f), "Voile");
             PlaceTL(veil.rectTransform, -400f, 66f, StageW + 800f, StageH + 400f);
 
-            // le bandeau : une bande d'encre d'un bord à l'autre, deux filets rouges
-            const float cy = 520f, bh = 150f;
+            // la gueule : le noir du fond, et une mâchoire en haut, la même retournée en bas
             RectTransform band = UiKit.Rect("Bandeau", layer);
-            Place(band, StageW * 0.5f, cy, StageW + 800f, bh);
-            Image ink = GridBox(band, new Color(0.114f, 0.102f, 0.137f, 0.96f), "Encre");
-            Local(ink.rectTransform, 0f, 0f, StageW + 800f, bh);
-            Image top = GridBox(band, UiKit.Red, "Filet du haut");
-            Local(top.rectTransform, 0f, -bh * 0.5f + 8f, StageW + 800f, 4f);
-            Image bottom = GridBox(band, UiKit.Red, "Filet du bas");
-            Local(bottom.rectTransform, 0f, bh * 0.5f - 8f, StageW + 800f, 4f);
+            Place(band, StageW * 0.5f, OmY, StageW + 800f, OmOpen * 2f);
+            Image ink = GridBox(band, UiKit.Hex(0x17111a), "Fond de la gueule");
+            Local(ink.rectTransform, 0f, 0f, StageW + 800f, OmOpen * 2f + 20f);
+            bool teeth = _art != null && _art.Ui("gueule_machoire") != null;
+            RectTransform upper = UiKit.Rect("Mâchoire du haut", band), lower = UiKit.Rect("Mâchoire du bas", band);
+            foreach (RectTransform jaw in new[] { upper, lower })
+            {
+                bool up = jaw == upper;
+                Local(jaw, 0f, 0f, StageW, OmJawH);
+                if (!teeth)
+                {
+                    Image edge = GridBox(jaw, UiKit.Red, "Filet");   // sans l'image : deux filets rouges, comme avant
+                    Local(edge.rectTransform, 0f, up ? OmGum - OmJawH * 0.5f : OmJawH * 0.5f - OmGum, StageW + 800f, 4f);
+                    continue;
+                }
+                // écran plus large que 16/9 : la mâchoire continue en miroir de chaque côté
+                for (int side = -1; side <= 1; side++)
+                {
+                    Image j = Img(jaw, "gueule_machoire", "Dents"); j.raycastTarget = false;
+                    Local(j.rectTransform, side * StageW, 0f, StageW, OmJawH);
+                    j.rectTransform.localScale = new Vector3((side == 0 ? 1f : -1f) * (up ? 1f : -1f), up ? 1f : -1f, 1f);
+                }
+            }
+            // l'écart entre les deux gencives : de 0 (fermée) à 1 (ouverte)
+            Action<float> gape = k =>
+            {
+                float reach = Mathf.LerpUnclamped(OmGum * 0.36f, OmOpen, k);
+                Local(upper, 0f, -reach - OmGum + OmJawH * 0.5f, StageW, OmJawH);
+                Local(lower, 0f, reach + OmGum - OmJawH * 0.5f, StageW, OmJawH);
+                Local(ink.rectTransform, 0f, 0f, StageW + 800f, reach * 2f + 20f);
+            };
 
             // la phrase, en capitales, sans son point : les lettres s'écartent lentement
-            string caps = Caps(said.TrimEnd('.', ' '));
+            string plain = said.TrimEnd('.', ' ');
             // taille fixe (pas d'ajustement automatique : il ferait rapetisser les lettres pendant qu'elles s'écartent)
-            TextMeshProUGUI line = Txt(band, caps, 46, UiKit.Cream, true, TextAlignmentOptions.Center, 4);
+            TextMeshProUGUI line = Txt(band, Caps(plain), 66, UiKit.Cream, true, TextAlignmentOptions.Center, 4);
             line.textWrappingMode = TextWrappingModes.NoWrap;
-            Local(line.rectTransform, 0f, string.IsNullOrEmpty(rest) ? 0f : -14f, 1380f, 80f);
+            Local(line.rectTransform, 0f, string.IsNullOrEmpty(rest) ? 0f : OmLineY, 1400f, 96f);
+            Gothic(line, plain);
+            line.enableAutoSizing = false;
+            float wide = line.Measure(line.text).x * 1.12f;   // la place des lettres qui s'écartent
+            if (wide > 1400f) line.fontSize *= 1400f / wide;
             // dessous, petit : combien de sabotages il lui reste pour la partie (jamais lesquels)
             TextMeshProUGUI sub = null;
             if (!string.IsNullOrEmpty(rest))
             {
-                sub = Txt(band, rest, 22, UiKit.Cream, false, TextAlignmentOptions.Center);
+                sub = Txt(band, rest, 24, UiKit.Cream, false, TextAlignmentOptions.Center);
                 sub.fontStyle = FontStyles.Italic;
                 sub.textWrappingMode = TextWrappingModes.NoWrap;
-                Local(sub.rectTransform, 0f, 40f, 1300f, 32f);
+                Local(sub.rectTransform, 0f, OmSubY, 1300f, 36f);
+                sub.enableAutoSizing = true; sub.fontSizeMin = 14; sub.fontSizeMax = 24;
             }
 
             // deux yeux aux bouts du bandeau : ils s'ouvrent après la phrase
@@ -92,12 +124,13 @@ namespace Deck.UI
             {
                 Image eye = Img(band, "picto_oeil", "Œil");
                 if (eye.sprite == null) { eye.enabled = false; continue; }
-                Local(eye.rectTransform, side * 760f, 0f, 104f, 68f);
+                Local(eye.rectTransform, side * OmEyeX, 0f, 104f, 68f);
                 eye.rectTransform.localScale = new Vector3(1f, 0f, 1f);
                 eyes.Add(eye.rectTransform);
             }
 
             float start = Now;
+            bool shut = false;
             Sfx.Play("murmure", 0.9f, 0.7f);
             Sfx.Play("malus", 0.45f, 0.6f);
             _fezAnim.Add(now =>
@@ -111,15 +144,20 @@ namespace Deck.UI
                     return false;
                 }
                 cg.alpha = t < OmenLife ? Mathf.Clamp01(t / 0.18f) : Mathf.Clamp01(1f - (t - OmenLife) / OmenFade);
-                // le bandeau s'ouvre comme une fente, puis ne bouge plus
-                float open = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / 0.28f), 3f);
-                band.localScale = new Vector3(1f, Mathf.Lerp(0.08f, 1f, open), 1f);
+                // la gueule s'ouvre d'un coup, dépasse un peu, respire ; à la fin, elle claque
+                float shutAt = OmenLife - 0.16f, open = Mathf.Clamp01(t / 0.3f);
+                float k = 1f - Mathf.Pow(1f - open, 3f) + 0.12f * Mathf.Sin(open * Mathf.PI);
+                if (open >= 1f) k += 0.02f * Mathf.Sin(Mathf.Floor((t - 0.3f) * 8f) / 8f * 3f);
+                float bite = Mathf.Clamp01((t - shutAt) / 0.12f);
+                gape(Mathf.Lerp(k, 0f, bite * bite));
+                if (bite >= 1f && !shut) { shut = true; Sfx.Play("morsure", 0.7f, 0.75f); }
                 // la phrase arrive juste après, puis ses lettres s'écartent lentement jusqu'à la fin
-                line.alpha = Mathf.Clamp01((t - 0.16f) / 0.3f);
-                if (sub != null) sub.alpha = Mathf.Clamp01((t - 0.7f) / 0.3f) * 0.85f;
+                float said01 = 1f - Mathf.Clamp01((t - shutAt) / 0.06f);
+                line.alpha = Mathf.Clamp01((t - 0.16f) / 0.3f) * said01;
+                if (sub != null) sub.alpha = Mathf.Clamp01((t - 0.7f) / 0.3f) * 0.85f * said01;
                 line.characterSpacing = Mathf.Lerp(4f, 11f, Mathf.Clamp01(t / OmenLife));
                 // les yeux s'ouvrent à la demi-seconde
-                float lid = Mathf.Clamp01((t - 0.5f) / 0.22f);
+                float lid = Mathf.Clamp01((t - 0.5f) / 0.22f) * said01;
                 foreach (RectTransform e in eyes) if (e != null) e.localScale = new Vector3(1f, lid, 1f);
                 return true;
             });
