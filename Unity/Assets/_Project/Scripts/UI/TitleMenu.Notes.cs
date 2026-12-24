@@ -48,6 +48,7 @@ namespace Deck.UI
                     "Les coups touchent dès que tu joues ta carte.",
                     "L'Armure descend coup par coup.",
                     "Les chiffres des cartes changent en direct.",
+                    "Chaque ange a son coup à lui.",
                     "Une flèche montre qui reçoit ta fiole.").Pic("flechette"),
                 new Section("LES HÉROS", "picto_main",
                     "En Ombre, le Hibou vise l'ange qu'il veut.",
