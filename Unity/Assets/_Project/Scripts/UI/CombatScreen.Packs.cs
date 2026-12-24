@@ -13,6 +13,8 @@ namespace Deck.UI
     /// pas le sentiment de construire un deck »). Après un combat, trois paquets côte à côte : le nom du style, l'étiquette « TON STYLE »,
     /// la phrase du style, ses cartes (elles grossissent au survol) et un bouton PRENDRE. La ligne du ruban dit combien de cartes entrent
     /// et combien de cartes de base sortent. (La ligne de la Maîtrise dessous est retirée : Loïc, 11 décembre, « personne n'aime ça ».)
+    /// Refait le 24 décembre (polissage) : le bilan des dégâts, déjà lu sur la feuille d'avant, ne reste plus au-dessus des paquets ; chaque
+    /// paquet est une grande feuille à bandeau de couleur (l'ocre pour « ton style »), et les textes ont enfin la place de respirer.
     /// Un souvenir seul (partie complète, événements) garde l'écran d'avant : la carte choisie s'ajoute au deck.
     /// Vue : RewardV.packs, packSize, packRemove, took, gone (Docs/COMBAT.md, « Construire son deck »).
     /// </summary>
@@ -24,14 +26,10 @@ namespace Deck.UI
 
         private static string Plural(int n, string one, string many) => n + " " + (n > 1 ? many : one);
 
-        /// <summary>Le ruban au-dessus des paquets ou des souvenirs.</summary>
-        private void RewardRibbon(F.RewardV r, float dy, bool packs)
+        /// <summary>Le titre de l'écran et ce qui entre et sort du deck, en une ligne.</summary>
+        private void RewardRibbon(F.RewardV r, bool packs)
         {
-            Image rib = Img(_phase, "ruban_titre", "Ruban souvenir");
-            Place(rib.rectTransform, 960, 426 + dy, packs ? 760 : 600, 84);   // 84 : la phrase tient dans le ruban sans toucher son bord
-            if (rib.sprite == null) rib.color = UiKit.Cream;
-            TextMeshProUGUI rt = Txt(rib.rectTransform, packs ? "CHOISIS UN PAQUET" : "UN SOUVENIR REVIENT", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
-            Local(rt.rectTransform, 0, -15, packs ? 620 : 460, 32);
+            TitleRibbon(packs ? "CHOISIS UN PAQUET" : "UN SOUVENIR REVIENT", 134, 820, 76, UiKit.Ochre, UiKit.Ink, 40);
             string sub = "Choisis une carte à ajouter à ton deck";
             if (packs)
             {
@@ -43,9 +41,9 @@ namespace Deck.UI
                 else if (r.packRemove > 0) sub += ", " + (r.packRemove > 1 ? r.packRemove + " cartes de base en sortent" : "une carte de base en sort");
             }
             DebugPackLine = sub;
-            TextMeshProUGUI rs = Txt(rib.rectTransform, sub, 17, UiKit.Ink, false);
-            Local(rs.rectTransform, 0, 9, packs ? 620 : 460, 20); // 9 : la phrase ne touche plus le bas du ruban (capture du 8 décembre, 20 h)
-            rs.enableAutoSizing = true; rs.fontSizeMin = 12; rs.fontSizeMax = 16;
+            TextMeshProUGUI rs = Txt(_phase, sub + ".", 24, UiKit.Ink, false);
+            Place(rs.rectTransform, 960, 202, 1360, 36);
+            rs.enableAutoSizing = true; rs.fontSizeMin = 17; rs.fontSizeMax = 24; rs.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         /// <summary>Tests : combien de paquets portent une ligne « Va avec ton deck », et la première.</summary>
@@ -74,81 +72,95 @@ namespace Deck.UI
         /// <summary>Tests : la largeur d'une colonne de paquet (600 à trois ; moins au-delà, pour tenir dans l'écran).</summary>
         public float DebugPackColumn;
 
-        /// <summary>Trois paquets côte à côte. dy : la rangée des fioles trouvées pousse le tout vers le bas.</summary>
-        private void DrawPacks(F.RewardV r, float dy)
+        // la feuille d'un paquet : sa hauteur, puis ce qu'elle porte, depuis son bord haut
+        private const float PkTop = 304f, PkH = 590f, PkBand = 74f, PkText = 113f, PkCards = 152f, PkCardW = 178f, PkCardGap = 8f, PkLinks = 460f, PkButton = 538f;
+        private static readonly Color[] PkHues = { UiKit.Hex(0x2b4f8f), UiKit.Hex(0xb63c28), UiKit.Hex(0x4f7d55), UiKit.Hex(0x5b4a86) };
+
+        /// <summary>Les paquets côte à côte, une feuille chacun.</summary>
+        private void DrawPacks(F.RewardV r)
         {
-            // Avec la rangée des fioles trouvées, le bloc des paquets ne descend que de 32 (il reste de la place sous les fioles) :
-            // cela laisse une ligne sous les cartes pour « Va avec ton deck : … » sans toucher le bouton PASSER.
-            dy = Mathf.Max(0f, dy - 20f);
             DebugPackLinks = 0; DebugPackLinkLine = "";
-            RewardRibbon(r, dy, true);
+            RewardRibbon(r, true);
             int n = r.packs.Count;
             DebugPacks = n; DebugPackCards = 0;
             // Trois paquets : colonnes de 600. Une relique « un paquet de plus » en donne quatre ou plus (retour de Loïc, 10 déc. :
             // « ça dépassait de l'écran, on ne voyait rien ») : les colonnes se resserrent pour tenir entre x 60 et 1860, et tout ce
-            // qu'elles portent (nom, phrase, cartes, bouton) rétrécit avec elles. À trois ou moins, rien ne change.
+            // qu'elles portent (nom, phrase, cartes, bouton) rétrécit avec elles.
             float colStep = Mathf.Min(600f, 1800f / Mathf.Max(1, n));
-            float inner = colStep - 30f, k = inner / 570f;
-            float cardW = Mathf.Min(164f, (inner - 24f) / 3f);
+            float sheetW = colStep - 16f, inner = sheetW - 34f;
+            float cardW = Mathf.Min(PkCardW, (inner - 2f * PkCardGap) / 3f);
             float cardScale = cardW / FaceW, cardH = FaceH * cardScale;
             DebugPackColumn = colStep;
+            // toutes les feuilles d'abord, les cartes ensuite : l'éclat d'une carte rare passe sous les cartes mais reste devant sa feuille
+            int hue = 0;
+            for (int i = 0; i < n; i++)
+            {
+                Color c = r.packs[i].mine ? UiKit.Ochre : PkHues[hue++ % PkHues.Length];
+                PackSheet(r.packs[i], 960f + (i - (n - 1) * 0.5f) * colStep, sheetW, inner, c);
+            }
             var arrivals = new List<(RectTransform, float, string, string)>();
             for (int i = 0; i < n; i++)
             {
                 F.PackV p = r.packs[i];
                 float cx = 960f + (i - (n - 1) * 0.5f) * colStep;
-                // le nom du paquet, et « TON STYLE » à côté s'il continue ce que le joueur a commencé
-                TextMeshProUGUI name = Txt(_phase, Caps(p.name), 26, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-                Place(name.rectTransform, cx, 508 + dy, (p.mine ? 330f : 520f) * k, 34);
-                name.enableAutoSizing = true; name.fontSizeMin = 16; name.fontSizeMax = 26;
-                name.raycastTarget = false;
-                if (p.mine)
-                {
-                    name.alignment = TextAlignmentOptions.MidlineRight;
-                    Place(name.rectTransform, cx - 95f * k, 508 + dy, 330f * k, 34);
-                    Image tag = Img(_phase, "__aucun", "Ton style"); tag.sprite = null; tag.color = UiKit.Ochre;
-                    Place(tag.rectTransform, cx + 165f * k, 508 + dy, 150f * Mathf.Max(k, 0.8f), 28);
-                    tag.rectTransform.localEulerAngles = new Vector3(0, 0, -2f);
-                    UiKit.InkOutline(tag.gameObject, 2f);
-                    TextMeshProUGUI tt = Txt(tag.rectTransform, "TON STYLE", 16, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-                    UiKit.Stretch(tt.rectTransform);
-                    tt.raycastTarget = false;
-                }
-                TextMeshProUGUI text = Txt(_phase, p.text ?? "", 16, UiKit.Ink, false, TextAlignmentOptions.Top);
-                Place(text.rectTransform, cx, 550 + dy, 540f * k, 40);
-                text.textWrappingMode = TextWrappingModes.Normal;
-                text.enableAutoSizing = true; text.fontSizeMin = 11; text.fontSizeMax = 16;
-                text.raycastTarget = false;
                 // ses cartes, côte à côte ; au survol, une carte grossit et passe devant
                 int m = p.cards.Count;
-                float step = m <= 3 ? cardW + 12f : (inner - 30f - cardW) / Mathf.Max(1, m - 1);
+                float step = m <= 3 ? cardW + PkCardGap : (inner - cardW) / Mathf.Max(1, m - 1);
                 for (int c = 0; c < m; c++)
                 {
                     F.CardV o = p.cards[c];
                     RectTransform face = BuildFace(_phase, "Paquet " + i + " carte " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id, o);
-                    Place(face, cx + (c - (m - 1) * 0.5f) * step, 574f + cardH * 0.5f + dy, FaceW, FaceH);
+                    Place(face, cx + (c - (m - 1) * 0.5f) * step, PkTop + PkCards + PkCardW * FaceH / FaceW * 0.5f, FaceW, FaceH);
                     face.localScale = new Vector3(cardScale, cardScale, 1f);
                     arrivals.Add((face, cardScale, o.rarity, o.id + "#" + i + "#" + c));
                     _hoverables.Add((face, cardScale, glow));
                     DebugPackCards++;
                 }
-                // « Va avec ton deck : … » : les cartes que j'ai déjà et qui vont avec celles de ce paquet (calculé par les règles)
-                string gw = PackGoesWith(p);
-                if (gw.Length > 0)
-                {
-                    DebugPackLinks++; if (DebugPackLinkLine.Length == 0) DebugPackLinkLine = gw;
-                    TextMeshProUGUI gl = Txt(_phase, gw, 15, UiKit.Green, true, TextAlignmentOptions.Center);
-                    gl.fontStyle = FontStyles.Italic | FontStyles.Bold;
-                    gl.enableAutoSizing = true; gl.fontSizeMin = 10; gl.fontSizeMax = 15;
-                    gl.raycastTarget = false;
-                    Place(gl.rectTransform, cx, 574f + cardH + 15f + dy, inner - 22f, 20);
-                }
                 int idx = i;
                 // « Le Tri » : si ce paquet demande de choisir les cartes qui sortent, « PRENDRE » ouvre l'écran du Tri (CombatScreen.Tri.cs)
-                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, 574f + cardH + 54f + dy, Mathf.Min(250f, inner - 20f), 50, 21, UiKit.Ink, () => TakePackClicked(p));
+                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, PkTop + PkButton, Mathf.Min(280f, inner - 20f), 62, 25, UiKit.Ink, () => TakePackClicked(p));
                 DebugTarget("reward:" + idx, take.targetGraphic);
             }
             ArriveCards("paquets|" + string.Join(",", r.packs.Select(p => p.id + ":" + string.Join("+", p.cards.Select(c => c.id)))), arrivals);
+        }
+
+        /// <summary>La feuille d'un paquet : le bandeau et son nom, la phrase du style, « Va avec ton deck », et le tampon « TON STYLE ».</summary>
+        private void PackSheet(F.PackV p, float cx, float w, float inner, Color hue)
+        {
+            Image sheet = Img(_phase, "paquet_feuille", "Paquet " + p.name);
+            if (sheet.sprite == null) sheet.color = UiKit.Cream;
+            sheet.raycastTarget = false;
+            Place(sheet.rectTransform, cx, PkTop + PkH * 0.5f, w, PkH);
+            Image band = Img(sheet.rectTransform, "paquet_bandeau", "Bandeau"); band.color = hue; band.raycastTarget = false;
+            Local(band.rectTransform, 0f, (PkBand - PkH) * 0.5f, w, PkBand);
+            TextMeshProUGUI name = Txt(band.rectTransform, Caps(p.name), 30, p.mine ? UiKit.Ink : UiKit.Cream, true, TextAlignmentOptions.Center, 5);
+            Local(name.rectTransform, 0f, 1f, inner - 30f, 44f);
+            name.enableAutoSizing = true; name.fontSizeMin = 18; name.fontSizeMax = 30; name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.raycastTarget = false;
+            TextMeshProUGUI text = Txt(sheet.rectTransform, p.text ?? "", 20, UiKit.Ink, false, TextAlignmentOptions.Center);
+            Local(text.rectTransform, 0f, PkText - PkH * 0.5f, inner - 10f, 60f);
+            text.textWrappingMode = TextWrappingModes.Normal; text.lineSpacing = 4f;
+            text.enableAutoSizing = true; text.fontSizeMin = 14; text.fontSizeMax = 20;
+            text.raycastTarget = false;
+            if (p.mine)
+            {
+                // un petit écriteau posé à cheval sur le haut du bandeau
+                Image tag = Img(sheet.rectTransform, "__aucun", "Ton style"); tag.sprite = null; tag.color = UiKit.Cream; tag.raycastTarget = false;
+                Local(tag.rectTransform, 0f, -PkH * 0.5f - 7f, 158f, 32f);
+                UiKit.InkOutline(tag.gameObject, 2.5f);
+                TextMeshProUGUI tt = Txt(tag.rectTransform, "TON STYLE", 18, UiKit.Red, true, TextAlignmentOptions.Center, 3);
+                UiKit.Stretch(tt.rectTransform);
+                tt.raycastTarget = false;
+            }
+            // « Va avec ton deck : … » : les cartes que j'ai déjà et qui vont avec celles de ce paquet (calculé par les règles)
+            string gw = PackGoesWith(p);
+            if (gw.Length == 0) return;
+            DebugPackLinks++; if (DebugPackLinkLine.Length == 0) DebugPackLinkLine = gw;
+            TextMeshProUGUI gl = Txt(sheet.rectTransform, gw, 19, UiKit.Hex(0x2f6b45), true, TextAlignmentOptions.Center);
+            Local(gl.rectTransform, 0f, PkLinks - PkH * 0.5f + 8f, inner - 20f, 54f);
+            gl.textWrappingMode = TextWrappingModes.Normal;
+            gl.enableAutoSizing = true; gl.fontSizeMin = 13; gl.fontSizeMax = 19;
+            gl.raycastTarget = false;
         }
 
         /// <summary>Après le choix : ce qui est entré et ce qui est sorti du deck.</summary>

@@ -76,18 +76,21 @@ namespace Deck.UI
             else if (DrawTri(v, f, r)) return;
             PaperVeil(_phase);
             BookMargins(_phase); // les récompenses aussi sont une page du livre
-            TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
+            // pendant le choix, le ruban dit quoi faire (RewardRibbon) et le bilan des dégâts, déjà lu sur le procès-verbal, laisse la place aux
+            // cartes ; il revient quand on attend les autres
+            if (r.done) TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
+            float coinX = r.done ? 1349f : 1440f;
             if (r.goldGained > 0)
             {
                 Image coin = Img(_phase, "pastille_compte", "Pièce");
-                Place(coin.rectTransform, 1349, 133, 30, 30);
+                Place(coin.rectTransform, coinX, 133, 30, 30);
                 coin.color = UiKit.Ochre;
                 TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 25, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-                PlaceTL(g.rectTransform, 1376, 116, 300, 34);
+                PlaceTL(g.rectTransform, coinX + 27f, 116, 300, 34);
             }
-            if (_rewardShownAt < 0f) { _rewardShownAt = Now; if (r.goldGained > 0) FlyCoins(1349f, 133f, r.goldGained); }   // les pièces gagnées filent au compteur
-            DrawRecap(f);
-            DrawFiolesFound(f);
+            if (_rewardShownAt < 0f) { _rewardShownAt = Now; if (r.goldGained > 0) FlyCoins(coinX, 133f, r.goldGained); }   // les pièces gagnées filent au compteur
+            if (r.done) DrawRecap(f);
+            DrawFiolesFound(f, r.done ? 392f : 246f);
             float dy = FiolesFoundRow; // la rangée des fioles trouvées pousse le reste vers le bas
 
             DebugPacks = 0;
@@ -100,21 +103,21 @@ namespace Deck.UI
                 return;
             }
             bool packs = r.packSize > 1 && r.packs.Count > 0;
-            if (packs) DrawPacks(r, dy);
+            if (packs) DrawPacks(r);
             else
             {
                 // un souvenir seul par offre (partie complète, événements) : la carte choisie s'ajoute au deck
-                RewardRibbon(r, dy, false);
+                RewardRibbon(r, false);
                 DebugSouvenirLinks = 0; DebugSouvenirLinkLine = "";
                 int n = r.offers.Count;
                 var arrivals = new List<(RectTransform, float, string, string)>();
-                float cardW = 264f, cy = 712f + dy * 0.75f;
-                float scale = cardW / FaceW;
+                const float cardW = 340f, cy = 574f; // de y 308 à 840 : presque deux fois l'ancienne surface (264 de large, sous le bilan)
+                float scale = cardW / FaceW, step = Mathf.Min(420f, 1640f / Mathf.Max(1, n));
                 for (int i = 0; i < n; i++)
                 {
                     F.CardV o = r.offers[i];
                     RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id, o);
-                    float x = 960f + (i - (n - 1) * 0.5f) * 360f;
+                    float x = 960f + (i - (n - 1) * 0.5f) * step;
                     Place(face, x, cy, FaceW, FaceH);
                     face.localScale = new Vector3(scale, scale, 1f);
                     int idx = i;
@@ -122,14 +125,14 @@ namespace Deck.UI
                     DebugTarget("reward:" + idx, frame);
                     arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                     _hoverables.Add((face, scale, glow));
-                    SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 12f);
+                    SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 26f);
                 }
                 ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             }
             KitButton(_phase, "bouton_creme", "PASSER", 1620, 995, 240, 70, 26, UiKit.Ink, () => PlayFlow(FK.SkipReward));
             string hint = r.hidden ? "Personne ne voit ton choix."
-                : packs ? "Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes."
-                : "Les autres choisissent en même temps. Personne ne voit ta carte.";
+                : packs ? "La table voit quel paquet tu prends, pas ses cartes."
+                : "Personne ne voit ta carte.";
             TextMeshProUGUI note = Txt(_phase, hint, 20, UiKit.Ink, false);
             Place(note.rectTransform, 960, 998, 1000, 32);
             _bottomNotes.Add(note);
@@ -141,7 +144,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Souvenir seul (partie complète, événements) : sous la carte, « Va avec : A, B. » comme sous les paquets (trois noms au plus,
-        /// une ligne de 18 px entre le bas de la carte et la phrase du bas, même avec la rangée des fioles).
+        /// une ligne de 28 px sous la carte).
         /// </summary>
         private void SouvenirGoesWith(F.CardV o, float x, float y)
         {
@@ -151,11 +154,10 @@ namespace Deck.UI
             var names = g.Substring(k + 1).TrimEnd('.', ' ').Split(',').Select(n => n.Trim()).Where(n => n.Length > 0).Distinct().ToList();
             if (names.Count == 0) return;
             string line = "Va avec : " + string.Join(", ", names.Take(3)) + (names.Count > 3 ? "…" : ".");
-            TextMeshProUGUI gl = Txt(_phase, line, 15, UiKit.Green, true, TextAlignmentOptions.Center);
-            gl.fontStyle = FontStyles.Italic | FontStyles.Bold;
-            gl.enableAutoSizing = true; gl.fontSizeMin = 10; gl.fontSizeMax = 15;
+            TextMeshProUGUI gl = Txt(_phase, line, 20, UiKit.Hex(0x2f6b45), true, TextAlignmentOptions.Center);
+            gl.enableAutoSizing = true; gl.fontSizeMin = 14; gl.fontSizeMax = 20;
             gl.raycastTarget = false;
-            Place(gl.rectTransform, x, y, 340, 18);
+            Place(gl.rectTransform, x, y, 390, 28);
             if (DebugSouvenirLinks++ == 0) DebugSouvenirLinkLine = line;
         }
 
