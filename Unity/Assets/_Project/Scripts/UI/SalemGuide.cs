@@ -17,7 +17,7 @@ namespace Deck.UI
     public static class SalemGuide
     {
         public const string OnKey = "salem_guide", SeenKey = "salem_vus";
-        public const float W = 720f, MinH = 196f;
+        public const float W = 720f, MinH = 196f, LogeW = 124f, LogeSill = 0.6f;
 
         private static bool _argsRead, _testOff;
         private static HashSet<string> _seen;
@@ -214,7 +214,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Pose la bulle de Salem dans « parent » (une couche qui couvre la toile, enfants ancrés en haut à gauche) et rend sa racine.
-        /// Le chat est assis à gauche, la feuille de papier à droite : « SALEM », le texte, « NE PLUS M'AIDER » et « COMPRIS ».
+        /// Le chat est assis à gauche, la feuille de papier à droite : son nom, le texte, « NE PLUS M'AIDER » et « COMPRIS ».
         /// </summary>
         public static RectTransform Build(Transform parent, GreyboxArt art, Tip tip, Action onOk, Action onOff, out float height)
         {
@@ -224,31 +224,20 @@ namespace Deck.UI
             root.pivot = new Vector2(0f, 1f);
 
             float bw = tip.w > 0f ? tip.w : W;
-            const float paperX = 74f, pad = 22f, textX = paperX + 64f;
-            float textW = bw - textX - pad;
-            TextMeshProUGUI body = Label(root, art, tip.text ?? "", 21f, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            const float paperX = LogeW - 20f, pad = 24f, textX = LogeW + 22f;
+            float textW = bw - textX - pad, size = bw < 600f ? 21f : 22f;
+            TextMeshProUGUI body = Label(root, art, tip.text ?? "", size, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 4f;
             float th = body.Measure(tip.text ?? "", textW, 0f).y;
-            float h = Mathf.Max(MinH, 16f + 28f + 8f + th + 14f + 50f + 16f);
+            float h = Mathf.Max(MinH, 12f + 36f + 4f + th + 12f + 50f + 16f);
             height = h;
             root.sizeDelta = new Vector2(bw, h);
 
-            Image shadow = Box(root, "Ombre", new Color(0f, 0f, 0f, 0.22f)); TL(shadow.rectTransform, paperX + 6f, 6f, bw - paperX, h);
-            Image ink = Box(root, "Bord", UiKit.Ink); TL(ink.rectTransform, paperX, 0f, bw - paperX, h);
-            ink.raycastTarget = true; // un clic sur la bulle ne traverse pas vers l'écran dessous
-            Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
-            Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
-            BilletLook(art, shadow, ink, paper, stripe, paperX, bw - paperX, h);
-
-            TextMeshProUGUI name = Label(root, art, "SALEM", 20f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
-            name.characterSpacing = 6f;
-            TL(name.rectTransform, textX, 14f, 200f, 28f);
-            TextMeshProUGUI role = Label(root, art, "le chat du Carole Hotel", 16f, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
-            TL(role.rectTransform, bw - pad - 260f, 14f, 260f, 28f);
-            Image rule = Box(root, "Filet", UiKit.Ink); TL(rule.rectTransform, textX, 44f, textW, 2f);
+            Paper(root, art, paperX, bw - paperX, h);
+            NameTag(root, art, textX, 11f, 34f, 30f);
             body.transform.SetAsLastSibling();
-            TL(body.rectTransform, textX, 52f, textW, th + 4f);
+            TL(body.rectTransform, textX, 51f, textW, th + 4f);
 
             // en bas : couper le guide (à gauche, discret), et « compris » (à droite)
             float by = h - 16f - 50f;
@@ -274,11 +263,12 @@ namespace Deck.UI
             if (kit != null) okT.margin = new Vector4(8f, 0f, 14f, 8f); // les boutons du kit portent leur ombre en bas à droite
             Click(ok, onOk);
 
-            // Salem, assis sur le bord gauche de la feuille (le jouet du bazar : 140 x 224, la queue pend à droite)
+            // Salem dans sa loge, une affiche ocre à rayons collée au bord de la feuille (le jouet du bazar : 140 x 224, la queue pend à droite)
+            Loge(root, art, "salem_loge", LogeW, h);
             Sprite cat = art != null ? art.Ui("jouet_salem") : null;
             Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
             salem.sprite = cat;
-            TL(salem.rectTransform, 0f, h - 182f - 6f, cat != null ? 114f : 70f, cat != null ? 182f : 90f);
+            TL(salem.rectTransform, 5f, (h + 8f) * LogeSill - 3f - 118f / 224f * 182f + 3f, cat != null ? 114f : 70f, cat != null ? 182f : 90f);   // assis sur le comptoir, la queue pend devant
             CatParts(salem, art);
             return root;
         }
@@ -296,21 +286,13 @@ namespace Deck.UI
             root.pivot = new Vector2(0f, 1f);
             float bw = tip.w > 0f ? tip.w : 1400f;
             const float h = StripH;
-            float paperX = tip.catIn ? 0f : 58f;
+            float logeW = tip.catIn ? 58f : 82f, paperX = logeW - 14f;
             height = h;
             root.sizeDelta = new Vector2(bw, h);
 
-            Image shadow = Box(root, "Ombre", new Color(0f, 0f, 0f, 0.22f)); TL(shadow.rectTransform, paperX + 6f, 6f, bw - paperX, h);
-            Image ink = Box(root, "Bord", UiKit.Ink); TL(ink.rectTransform, paperX, 0f, bw - paperX, h);
-            ink.raycastTarget = true; // un clic sur la bande ne traverse pas vers l'écran dessous
-            Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
-            Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
-            BilletLook(art, shadow, ink, paper, stripe, paperX, bw - paperX, h);
-
-            float nameX = paperX + (tip.catIn ? 70f : 30f), textX = nameX + 96f;
-            TextMeshProUGUI name = Label(root, art, "SALEM", 18f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
-            name.characterSpacing = 5f;
-            TL(name.rectTransform, nameX, 0f, 92f, h);
+            Paper(root, art, paperX, bw - paperX, h);
+            float nameX = logeW + 18f, textX = nameX + 92f;
+            NameTag(root, art, nameX, 0f, h - 4f, 28f);
 
             float okX = bw - 14f - 150f, right = okX;
             if (onOff != null)
@@ -333,18 +315,19 @@ namespace Deck.UI
             Click(ok, onOk);
 
             // le texte : deux lignes au plus, il rapetisse un peu plutôt que de déborder
-            TextMeshProUGUI body = Label(root, art, tip.text ?? "", 18f, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI body = Label(root, art, tip.text ?? "", 21f, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.overflowMode = TextOverflowModes.Truncate;
-            body.enableAutoSizing = true; body.fontSizeMin = 13f; body.fontSizeMax = 18f;
+            body.enableAutoSizing = true; body.fontSizeMin = 13f; body.fontSizeMax = 21f;
             TL(body.rectTransform, textX, 6f, right - 14f - textX, h - 12f);
 
-            // Salem, assis sur le coin gauche de la bande : il dépasse au-dessus (70 x 112) ; ou dedans, en petit (36 x 58), après le liseré
+            // Salem devant sa petite affiche ocre : il dépasse au-dessus de la bande (70 x 112) ; ou il tient dedans, en petit (36 x 58)
+            Loge(root, art, "salem_loge_bande", logeW, h);
             Sprite cat = art != null ? art.Ui("jouet_salem") : null;
             Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
             salem.sprite = cat;
-            if (tip.catIn) TL(salem.rectTransform, paperX + 20f, 4f, cat != null ? 36f : 30f, cat != null ? 58f : 40f);
-            else TL(salem.rectTransform, 0f, h - 112f - 4f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
+            if (tip.catIn) TL(salem.rectTransform, 13f, 4f, cat != null ? 36f : 30f, cat != null ? 58f : 40f);
+            else TL(salem.rectTransform, 11f, h - 112f - 5f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
             CatParts(salem, art);
             return root;
         }
@@ -438,19 +421,35 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>Polir (21 décembre) : la bulle de Salem prend le billet de papier dessiné (billet_papier, neuf tranches) comme les bulles
-        /// des mots-clés, au lieu de l'aplat crème cerné d'un trait noir ; le liseré rouge devient un trait fin dans la marge.
-        /// Le bord reste là, transparent, pour arrêter les clics. Sans le dessin : l'ancien aplat.</summary>
-        private static void BilletLook(GreyboxArt art, Image shadow, Image ink, Image paper, Image stripe, float x, float w, float h)
+        /// <summary>La feuille de la bulle : le billet de papier dessiné (billet_papier, neuf tranches), ou un aplat crème cerné d'encre sans lui.
+        /// Le bord, transparent sous le billet, arrête les clics : ils ne traversent pas vers l'écran dessous.</summary>
+        private static void Paper(Transform root, GreyboxArt art, float x, float w, float h)
         {
             Sprite billet = art != null ? art.Ui("billet_papier") : null;
-            if (billet == null) return;
-            shadow.enabled = false;
-            ink.color = new Color(0f, 0f, 0f, 0f);
-            paper.sprite = billet; paper.type = Image.Type.Sliced; paper.color = Color.white;
+            Image ink = Box(root, "Bord", billet != null ? new Color(0f, 0f, 0f, 0f) : UiKit.Ink); TL(ink.rectTransform, x, 0f, w, h);
+            ink.raycastTarget = true;
+            Image paper = Box(root, "Papier", billet != null ? Color.white : UiKit.Cream);
+            if (billet == null) { TL(paper.rectTransform, x + 3f, 3f, w - 6f, h - 6f); return; }
+            paper.sprite = billet; paper.type = Image.Type.Sliced;
             TL(paper.rectTransform, x - 8f, -8f, w + 16f, h + 18f);
-            stripe.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, 0.85f);
-            TL(stripe.rectTransform, x + 10f, 16f, 4f, h - 32f);
+        }
+
+        /// <summary>L'affiche ocre à rayons derrière le chat, à gauche de la feuille.</summary>
+        private static void Loge(Transform root, GreyboxArt art, string sprite, float w, float h)
+        {
+            Sprite s = art != null ? art.Ui(sprite) : null;
+            Image loge = Box(root, "Loge", s != null ? Color.white : UiKit.Ochre);
+            loge.sprite = s;
+            TL(loge.rectTransform, 0f, -3f, w, h + 8f);
+        }
+
+        /// <summary>« Salem » en rouge, dans l'écriture gothique des cartes.</summary>
+        private static void NameTag(Transform root, GreyboxArt art, float x, float y, float h, float size)
+        {
+            TextMeshProUGUI name = Label(root, art, "Salem", size, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
+            TMP_FontAsset gothic = CombatScreen.TitleFont();
+            if (gothic != null) { name.font = gothic; name.fontStyle = FontStyles.Normal; }
+            TL(name.rectTransform, x, y, 200f, h);
         }
 
         private static Image Box(Transform parent, string name, Color c)

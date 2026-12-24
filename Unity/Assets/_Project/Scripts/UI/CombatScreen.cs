@@ -1453,6 +1453,9 @@ namespace Deck.UI
         private static bool _cardFontsLoaded;
         public static bool DebugCardFonts => _cardTitleFont != null && _cardTextFont != null && _cardTextBoldFont != null && _cardInitialFont != null;
 
+        /// <summary>L'écriture gothique des titres de carte, pour les écrans qui ne sont pas ici (null sans elle).</summary>
+        public static TMP_FontAsset TitleFont() { LoadCardFonts(); return _cardTitleFont; }
+
         private static void LoadCardFonts()
         {
             if (_cardFontsLoaded) return;
