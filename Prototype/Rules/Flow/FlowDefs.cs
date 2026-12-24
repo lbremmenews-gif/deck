@@ -175,9 +175,10 @@ namespace Deck.Rules.Flow
         /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, sur la grande carte) : à la place des objectifs, de la Dîme,
         /// des Voix et du Conseil (ArcanaGame.Eyes.cs, Arcana/ArcanaEyes.cs). Faux : le possédé d'avant.
         public bool Eyes;
-        /// Avec les trois yeux, les quatre sabotages de la carte d'avant restent aussi (Loïc, 13 décembre au soir : « il y a toujours les 4 sabotages
-        /// du traître hein ? ») : Gâter, Lâcher un ange majeur, Fausser la Porte et Troubler la boule, chacun pour toute la partie, en plus de l'Œil
-        /// qui piège et de « Déplacer la Porte ». Leurs ids dans GridV.coups : ArcanaGame.SabEyesBase + 0 à 3. Faux : les yeux seuls.
+        /// Avec les trois yeux, les sabotages de la carte d'avant restent aussi (Loïc, 13 décembre au soir : « il y a toujours les 4 sabotages
+        /// du traître hein ? ») : Gâter, Lâcher un ange majeur et Troubler la boule, chacun pour toute la partie, en plus de l'Œil qui piège, de
+        /// « Déplacer la Porte » et de « Détourner la table ». Leurs ids dans GridV.coups : ArcanaGame.SabEyesBase + 0, 1 et 3. Le 2 (« Fausser la
+        /// Porte ») est parti le 24 décembre : il faisait bouger la Porte une deuxième fois dans l'étage. Faux : les yeux seuls.
         public bool EyesSabotages;
         /// Le doute : aucune vraie piste n'écarte jamais un certain loyal, tiré au sort pour chaque possédé. L'enquête finit donc à deux suspects,
         /// jamais sur un seul nom (bêta-testeurs, 21 décembre : « trop facile de trouver qui est le traître avec les indices »). ArcanaGame.Inquiry.cs.
@@ -728,10 +729,15 @@ namespace Deck.Rules.Flow
         public string whisper = "";       // le Murmure : la bulle rouge (vide : rien à souffler)
         public int whisperEye = -1;       // l'œil soufflé (ArcanaRun.Eye*), -1 : un simple rappel
         public int whisperTarget = -1;    // en combat : l'id du héros ou de l'ange soufflé ; sur la carte : la direction (l'Œil qui piège) ; -1 sinon
-        // « Déplacer la Porte », une fois par possédé, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
-        // id = ArcanaGame.DoorMoveId (3), combat faux, used (déjà fait dans la partie), ready (possible maintenant), a = ArcanaGame.CoupDoor
+        // « Déplacer la Porte », une fois par étage, sur la carte (whisperEye = ArcanaGame.DoorMoveId quand le Murmure le souffle).
+        // id = ArcanaGame.DoorMoveId (3), combat faux, used (déjà fait à cet étage, par lui ou par le possédé d'avant), ready (possible maintenant), a = ArcanaGame.CoupDoor
         // (IntentKind.Coup, sans case à viser). Rempli seulement avec eyesOn.
         public EyeV doorMove = new EyeV { id = -1 };
+        // « Détourner la table », une fois par étage, sur la carte (whisperEye = ArcanaGame.DetourId quand le Murmure le souffle, whisperTarget
+        // = la direction). id = ArcanaGame.DetourId (4), a = ArcanaGame.CoupDetour (IntentKind.Coup, b = la direction). detourDir : la direction déjà
+        // choisie pour le prochain déplacement (-1 : aucune).
+        public EyeV detour = new EyeV { id = -1 };
+        public int detourDir = -1;
     }
 
     [Serializable]
@@ -983,7 +989,8 @@ namespace Deck.Rules.Flow
         public int dimeMax;
         public bool eyesOn;               // les trois yeux de Melchisédech sont en jeu (pas de Dîme : dime et dimeMax restent à 0)
         public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, absents du combat final
-        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte, une fois par possédé (public, comme les yeux)
+        public bool doorMoveLeft;         // les trois yeux : le possédé peut encore déplacer la Porte à cet étage (public, comme les yeux)
+        public bool detourLeft;           // les trois yeux : il peut encore détourner la table à cet étage (public ; reste vrai tant que le détour choisi n'a pas eu lieu)
         public bool possessed;            // toi, maintenant
         public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;

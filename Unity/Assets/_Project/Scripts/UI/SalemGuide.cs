@@ -142,6 +142,7 @@ namespace Deck.UI
             // le possédé, chaque chose à son heure (retour de Loïc du 11 déc. : « Salem n'aide pas assez le traître », la Dîme et les objectifs)
             // les trois yeux de Melchisédech (refonte du possédé, 13 décembre) : plus de sabotages ni de Dîme
             Map("possede_oeil_piege", "L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage."),
+            Map("possede_detour", "Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde."),
             Map("possede_final_yeux", "Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main."),
             Fight("possede_yeux", "Un œil peut s'ouvrir : clique-le dans l'ONGLET SOMBRE, puis vise. La table verra l'effet, jamais que c'est toi."),
             Map("possede_sabotage", "Tes sabotages, au bas de la carte, une fois chacun : clique-en un, puis une case voisine."),

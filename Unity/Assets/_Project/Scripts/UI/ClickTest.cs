@@ -7797,7 +7797,7 @@ namespace Deck.UI
             _parkPointer = true;
 
             // 0) les dessins
-            string[] sprites = { "porte_prete", "porte_faite", "porte_barre", "porte_barre_faite", "oeil_pret", "oeil_ferme", "oeil_perdu", "oeil_vise", "oeil_puce", "oeil_murmure", "oeil_barre_ouvert", "oeil_barre_ferme", "oeil_barre_perdu", "etat_mauvais_oeil", "oeil_ciel_rouge", "oeil_ciel_or" };
+            string[] sprites = { "porte_prete", "porte_faite", "porte_barre", "porte_barre_faite", "detour_barre", "detour_barre_fait", "oeil_pret", "oeil_ferme", "oeil_perdu", "oeil_vise", "oeil_puce", "oeil_murmure", "oeil_barre_ouvert", "oeil_barre_ferme", "oeil_barre_perdu", "etat_mauvais_oeil", "oeil_ciel_rouge", "oeil_ciel_or" };
             var noSprite = sprites.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             Check(noSprite.Count == 0, "lot YX : les " + sprites.Length + " dessins des yeux se chargent" + (noSprite.Count > 0 ? " (manquent : " + string.Join(", ", noSprite) + ")" : ""));
             var noArt = new[] { "oeil_frappe", "oeil_reveil", "oeil_piege" }.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
@@ -7825,8 +7825,9 @@ namespace Deck.UI
             var doorCoup = coups.FirstOrDefault(c => c.id == Deck.Rules.Flow.ArcanaGame.CoupDoor);
             Check(doorCoup != null && doorCoup.direct && doorCoup.can && !doorCoup.used && Screen.DebugGridDoorButton.StartsWith("pret"),
                 "lot YX : au bas de la carte, « Déplacer la Porte » part d'un clic et se clique (bouton « " + Screen.DebugGridDoorButton + " »)");
-            // depuis le 13 décembre au soir, les quatre sabotages de la carte sont remis à côté des yeux (FlowOptions.EyesSabotages) : six coups
-            int wantCoups = coups.Any(c => c.id >= Deck.Rules.Flow.ArcanaGame.SabEyesBase) ? 6 : 2;
+            // les sabotages de la carte sont remis à côté des yeux (FlowOptions.EyesSabotages), sans « Fausser la Porte » depuis le 24 décembre : six coups
+            // avec l'Œil qui piège, le détour et la Porte
+            int wantCoups = coups.Any(c => c.id >= Deck.Rules.Flow.ArcanaGame.SabEyesBase) ? 6 : 3;
             Check(trap != null && coups.Count == wantCoups && coups[0] == trap && coups[coups.Count - 1] == doorCoup && trap.name == "L'Œil qui piège",
                 "lot YX : au bas de la carte, " + wantCoups + " coups, l'Œil qui piège en premier, la Porte en dernier (« " + (trap != null ? trap.name : "aucun") + " », " + coups.Count + " coups)");
             Vector2 at = trap != null ? Screen.DebugTargetStage("grid:coup" + trap.id) : new Vector2(-999f, -999f);
@@ -7854,7 +7855,7 @@ namespace Deck.UI
 
             int other = _c.Authority.Players.First(p => p != poss);
 
-            // 2 bis) « Déplacer la Porte », une fois dans la partie : la table à 2 pas de la Porte, le Murmure le souffle ; un clic, la Porte part loin,
+            // 2 bis) « Déplacer la Porte », une fois par étage : la table à 2 pas de la Porte, le Murmure le souffle ; un clic, la Porte part loin,
             // toute la table lit l'avis (jamais qui), on élit un nouveau Chef ; la ligne du bas et la petite porte du haut sont barrées pour tous
             {
                 var game = _c.Authority.Game; var m = game.Grid;
@@ -7883,7 +7884,7 @@ namespace Deck.UI
                 var oldDoor = m.Door; int d0 = m.DoorDistance;
                 Vector2 dAt = Screen.DebugTargetStage("grid:coup" + Deck.Rules.Flow.ArcanaGame.CoupDoor);
                 if (dAt.x > -900f) { yield return Click(dAt); yield return new WaitForSecondsRealtime(0.8f); }
-                Check(game.Run.DoorMoveUsed && m.Door != oldDoor && m.DoorDistance > d0, "lot YX : un clic sur « Déplacer la Porte » la fait partir plus loin (bouton à " + dAt + ", " + d0 + " pas → " + m.DoorDistance + ")");
+                Check(game.Run.DoorMoveUsed && m.Door != oldDoor && m.DoorDistance >= d0, "lot YX : un clic sur « Déplacer la Porte » la fait partir ailleurs, jamais plus près (bouton à " + dAt + ", " + d0 + " pas → " + m.DoorDistance + ")");
                 var gi = View(other).flow;
                 Check(gi.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && gi.grid.title == "La Porte a changé de place" && gi.grid.lines.Count == 3
                     && gi.grid.lines.All(l => l.IndexOf(game.Run.Party[poss].Name, System.StringComparison.Ordinal) < 0),
@@ -7919,6 +7920,55 @@ namespace Deck.UI
                 SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot(dir + "unity_yeux_03f_porte_faite_vue_par_un_autre.png");
                 _c.SelectSeat(poss); yield return BeauCalm(0.6f);
+            }
+
+            // 2 ter) « Détourner la table » (Loïc, 24 décembre), une fois par étage : le possédé choisit une direction au bas de la carte, toute la table
+            // vote ailleurs, elle part quand même où il a voulu ; l'avis montre les deux écriteaux, jamais qui l'a fait
+            {
+                var game = _c.Authority.Game; var m = game.Grid;
+                int detourId = Deck.Rules.Flow.ArcanaGame.CoupDetour;
+                var dc = View(poss).flow.grid.coups.FirstOrDefault(c => c.id == detourId);
+                Check(dc != null && dc.can && !dc.used && dc.dirs.Count > 1 && Screen.DebugGridDetourButton.StartsWith("pret") && Screen.DebugTopDetour == "encore",
+                    "lot YX : au bas de la carte, « Détourner la table » se clique (bouton « " + Screen.DebugGridDetourButton + " », barre du haut « " + Screen.DebugTopDetour + " »)");
+                int went = dc != null && dc.dirs.Count > 1 ? dc.dirs[0] : -1, wanted = went >= 0 ? dc.dirs[1] : -1;
+                Vector2 dAt = Screen.DebugTargetStage("grid:coup" + detourId);
+                if (went >= 0 && dAt.x > -900f)
+                {
+                    yield return Click(dAt); yield return new WaitForSecondsRealtime(0.6f);
+                    SendMouse(new Vector2(1400f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot(dir + "unity_yeux_03i_detour_choix.png");
+                    Vector2 sAt = Screen.DebugTargetStage("grid:sab" + went);
+                    if (sAt.x > -900f) { yield return Click(sAt); yield return new WaitForSecondsRealtime(0.6f); }
+                    Check(Screen.DebugGridDetourButton.StartsWith("vise" + went) && View(poss).flow.secret.detourDir == went,
+                        "lot YX : la direction choisie se lit sur le bouton (« " + Screen.DebugGridDetourButton + " », voulu " + went + ")");
+                    SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot(dir + "unity_yeux_03j_detour_choisi.png");
+                    var fo = View(other).flow;
+                    Check(fo.detourLeft && fo.grid.coups.Count == 0 && fo.grid.detourTook < 0 && fo.secret.detourDir < 0, "lot YX : avant le départ, un autre joueur ne sait rien du détour");
+                    // la case d'arrivée est tenue pour déjà traversée : la table revient au vote juste après l'avis
+                    var dest = m.Toward(went); bool wasDone = dest.Done; dest.Done = true;
+                    _c.SelectSeat(other);
+                    foreach (int p in _c.Authority.Players) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.MapMove, wanted));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    var gi = View(other).flow;
+                    Check(m.Pos == dest && game.Run.DetourUsed && gi.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && gi.grid.title == Deck.Rules.Flow.ArcanaGame.DetourTitle
+                        && gi.grid.lines.All(l => l.IndexOf(game.Run.Party[poss].Name, System.StringComparison.Ordinal) < 0),
+                        "lot YX : la table vote " + wanted + " et part " + went + " ; toute la table lit « " + gi.grid.title + " », sans le nom du possédé");
+                    _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugDetourSigns == wanted + ">" + went, "lot YX : l'avis montre l'écriteau voulu et celui où la table est partie (« " + Screen.DebugDetourSigns + " »)");
+                    SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot(dir + "unity_yeux_03k_table_detournee_avis.png");
+                    bool again = _c.AdvanceUntil(poss, v => v.over || (v.hasFlow && v.flow.phase == Move), 3000) && !View(poss).over;
+                    dest.Done = wasDone;
+                    Check(again, "lot YX : après l'avis du détour, la table revient au vote de direction (phase " + View(poss).flow.phase + ")");
+                    _c.SelectSeat(other); yield return BeauCalm(1.0f);
+                    Check(Screen.DebugGridDetourLine == "fait" && Screen.DebugTopDetour == "fait", "lot YX : pour la table, le détour est barré en bas et en haut (« " + Screen.DebugGridDetourLine + " », « " + Screen.DebugTopDetour + " »)");
+                    SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot(dir + "unity_yeux_03l_detour_fait_vu_par_un_autre.png");
+                    _c.SelectSeat(poss); yield return BeauCalm(1.0f);
+                    Check(Screen.DebugGridDetourButton == "fait", "lot YX : le bouton du détour dit « fait » (« " + Screen.DebugGridDetourButton + " »)");
+                }
+                else Check(false, "lot YX : le bouton « Détourner la table » se trouve à l'écran (" + dAt + ")");
             }
 
             // 3) La Cène, dans son lieu ; le possédé empoisonne son pain
@@ -8281,7 +8331,7 @@ namespace Deck.UI
             Deck.Authority.ArcanaAuthority.GrandMapMode = true; Deck.Authority.ArcanaAuthority.BallTimer = false;
             // Loïc, 18 décembre : « Le Chef tranche » et « Je conteste ! » sont retirés du jeu ; ce lot garde leurs écrans à l'essai, avec l'enveloppe et les six coups
             Deck.Authority.ArcanaAuthority.OldChiefRules = true;
-            Deck.Authority.ArcanaAuthority.EyesMode = true;   // les six coups du possédé : les trois yeux et les quatre sabotages
+            Deck.Authority.ArcanaAuthority.EyesMode = true;   // les six coups du possédé : les trois yeux, trois sabotages, le détour et la Porte
             var missingArt = TrancheUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             if (Resources.Load<Texture2D>("Decors/enveloppe_couloir") == null) missingArt.Add("Decors/enveloppe_couloir");
             Check(missingArt.Count == 0, "lot TC : les 7 dessins de l'enveloppe se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
@@ -8356,7 +8406,7 @@ namespace Deck.UI
             yield return Shot(dir + "unity_conteste_menteur.png");
             Screen.DebugDismissNotice(); yield return null;
 
-            // 4. les six coups du possédé (l'Œil qui piège, les quatre sabotages, Déplacer la Porte) et les gouttes des sabotages pour la table
+            // 4. les six coups du possédé (l'Œil qui piège, trois sabotages, le détour, Déplacer la Porte) et les gouttes des sabotages pour la table
             bool back = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Move, 1500) && !View(me).over;
             if (back && poss >= 0)
             {

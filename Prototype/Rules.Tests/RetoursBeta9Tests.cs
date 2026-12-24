@@ -288,7 +288,7 @@ namespace Deck.Rules.Tests
             Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, sb + ArcanaGame.CoupElite, dirs[1])));
             Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, dirs[1])));   // l'Œil qui piège ne lâche plus d'ange
             Assert.Equal(CaseKind.Combat, b.Kind);
-            Assert.Equal(4, g.SabotagesLeft);
+            Assert.Equal(3, g.SabotagesLeft);
             GridCoupV eye = g.ViewFor(poss).grid.coups[0];
             Assert.DoesNotContain("ange majeur", eye.text);
             Assert.DoesNotContain(dirs[1], eye.dirs);
@@ -305,7 +305,7 @@ namespace Deck.Rules.Tests
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
             GridFlowTests.Play(g, 51, x => x.Phase == FlowPhase.GrandMap);
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.SabEyesBase + ArcanaGame.CoupBall)));
-            Assert.Equal(4, g.SabotagesLeft);
+            Assert.Equal(3, g.SabotagesLeft);
             g.Drain();
             g.Run.SetPossessed(loyal);
             int steps = g.Grid.Steps;
