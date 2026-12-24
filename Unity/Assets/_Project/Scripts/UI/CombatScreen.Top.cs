@@ -398,7 +398,7 @@ namespace Deck.UI
             var sb = new StringBuilder();
             foreach (var r in rows)
             {
-                sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive);
+                sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive).Append(r.seat.prison ? "prison" : "");
                 foreach (F.RelicV rl in r.seat.relics) sb.Append(rl.id).Append(',');
                 foreach (F.FioleV fv in r.seat.fioles) sb.Append(fv.id).Append(';');
                 sb.Append(r.seat.fioleSlots);
@@ -413,6 +413,7 @@ namespace Deck.UI
             UiKit.Clear(_others);
             _otherLife.Clear();
             _otherRows.Clear();
+            DebugCellBadges = 0;
             OthersVeil(rows.Select(q => (q.hand, q.en, q.seat)).ToList());
             for (int i = 0; i < rows.Count; i++)
             {
@@ -422,7 +423,9 @@ namespace Deck.UI
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
-                HatBadge(_others, r.cls, 36, y, 40, false);
+                // en prison : des barreaux sur l'écusson, sans le chapeau gagné (il l'attend dehors, comme sur sa carte)
+                if (r.seat.prison) { CellBadge(_others, 36, y, 46, false); DebugCellBadges++; }
+                else HatBadge(_others, r.cls, 36, y, 40, false);
                 // épingles de soupçon sur le portrait ; clic droit : j'épingle (ou retire) le mien
                 PinsOn(_others, f, r.seat.player, 52f, y - 14f, 18f);
                 if (f != null && f.clues) { int pl = r.seat.player; RightClick(sign, () => TogglePin(pl)); }

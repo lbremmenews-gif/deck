@@ -307,8 +307,9 @@ namespace Deck.UI
                     DebugTornCards++;
                 }
 
-                // Le Hibou : en Ombre, portrait assombri et plumes noires ; en Lumière, plumes blanches.
-                if (cls == "hibou")
+                // Le Hibou : en Ombre, portrait assombri et plumes noires ; en Lumière, plumes blanches. (En prison, ses plumes et ses cierges
+                // l'attendent dehors avec son jeu : la pancarte de la cage prend leur place.)
+                if (cls == "hibou" && !h.cell)
                 {
                     if (uw.card != null && h.alive) uw.card.color = h.shadow ? new Color(0.58f, 0.55f, 0.62f, 1f) : Color.white;
                     for (int i = 0; i < 3; i++)

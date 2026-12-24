@@ -3109,9 +3109,10 @@ namespace Deck.UI
             ArcanaAuthority.GrandMapMode = true; ArcanaAuthority.BallTimer = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = false;
             Deck.Rules.Flow.ArcanaGame.PrisonOdds = 1; Deck.Rules.Flow.ArcanaGame.BotsCleDist = -1; _c.botsForOtherSeats = false;
 
-            var missing = new[] { "case_cle", "prison_barreaux" }.Where(n => Resources.Load<Sprite>("Ui/" + n) == null)
-                .Concat(Deck.Rules.Arcana.ArcanaContent.PrisonDeck.Distinct().Where(n => Resources.Load<Texture2D>("CardArt/" + n) == null)).ToList();
-            Check(missing.Count == 0, "lot PRI : la case de la clé, la grille et les trois cartes de la cellule se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
+            var missing = new[] { "case_cle", "prison_cage", "prison_barre", "prison_cadenas", "prison_pancarte", "prison_grille" }.Where(n => Resources.Load<Sprite>("Ui/" + n) == null)
+                .Concat(Deck.Rules.Arcana.ArcanaContent.PrisonDeck.Distinct().Where(n => Resources.Load<Texture2D>("CardArt/" + n) == null))
+                .Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(n => "flip_" + n + "_prison").Where(n => Resources.Load<Texture2D>("CardFlips/" + n) == null)).ToList();
+            Check(missing.Count == 0, "lot PRI : la case de la clé, la cage, les six prisonniers et les trois cartes de la cellule se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
 
             System.Func<int, bool> reach = first =>
             {
@@ -3186,11 +3187,24 @@ namespace Deck.UI
                 _c.SelectSeat(cell); yield return BeauCalm(2.6f);
                 var mine = View(cell); int unit = mine.flow.combat.myHero;
                 Check(mine.hand.All(c => Deck.Rules.Arcana.ArcanaContent.PrisonDeck.Contains(c.cardId)) && mine.hand.Any(c => c.playable) && Screen.DebugCellHero == unit,
-                    "lot PRI : le prisonnier a les cartes de la prison en main, derrière sa grille (" + string.Join(", ", mine.hand.Select(c => c.cardId)) + ")");
+                    "lot PRI : le prisonnier a les cartes de la prison en main, dans sa cage (" + string.Join(", ", mine.hand.Select(c => c.cardId)) + ")");
+                string sheet = "flip_" + mine.flow.combat.heroes.First(h => h.id == unit).classId.ToLowerInvariant() + "_prison";
+                Check(Screen.DebugPrisonSheet == sheet && Screen.DebugCageBars >= 4 && Screen.DebugCageSign == "EN PRISON",
+                    "lot PRI : sa carte est en pyjama rayé, derrière des barreaux, sous la pancarte (« " + Screen.DebugPrisonSheet + " », " + Screen.DebugCageBars + " barreaux, « " + Screen.DebugCageSign + " »)");
                 yield return Move(away); yield return Shot(dir + "unity_prison_combat_cellule.png");
                 _c.SelectSeat(me); yield return BeauCalm(1.6f);
-                Check(Screen.DebugCellHero == unit && View(me).hand.All(c => !c.validTargets.Contains(unit)), "lot PRI : un allié voit la grille et aucune de ses cartes ne peut viser le prisonnier");
+                Check(Screen.DebugCellHero == unit && Screen.DebugPrisonSheet == sheet && Screen.DebugCellBadges == 1 && View(me).hand.All(c => !c.validTargets.Contains(unit)),
+                    "lot PRI : un allié voit la cage, les barreaux sur l'écusson, et aucune de ses cartes ne peut viser le prisonnier (« " + Screen.DebugPrisonSheet + " », " + Screen.DebugCellBadges + " écusson)");
                 yield return Move(away); yield return Shot(dir + "unity_prison_combat_allie.png");
+                // la cage tombe (au début d'un vrai combat ; ici, à la demande), puis le prisonnier lance une assiette : les barreaux tremblent chez son allié
+                Screen.DebugDropCage(); yield return new WaitForSecondsRealtime(0.2f);
+                yield return Shot(dir + "unity_prison_cage_tombe.png", false);
+                yield return new WaitForSecondsRealtime(1.2f);
+                int rattles = Screen.DebugCageRattles;
+                bool thrown = DuelAttack(cell, out string plate);
+                for (float w = 0f; Screen.DebugCageRattles == rattles && w < 4f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                Check(thrown && Screen.DebugCageRattles > rattles, "lot PRI : le prisonnier joue « " + plate + " », ses barreaux tremblent chez son allié (" + (Screen.DebugCageRattles - rattles) + ")");
+                yield return new WaitForSecondsRealtime(Deck.Vfx.CardFlipbook.HitTime); yield return Shot(dir + "unity_prison_barreaux_tremblent.png", false);
             }
 
             // 3. la table refuse
