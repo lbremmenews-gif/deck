@@ -142,7 +142,7 @@ namespace Deck.UI
             _animEnd = now; _lastHitAt = now; _strikesUntil = now; _foeFree = now;
             foreach (UnitW uw in _dying) if (uw != null && uw.root != null) DestroyNow(uw.root.gameObject);
             _dying.Clear();
-            foreach (Fx f in _fxList) if (f.life > 0f) f.life = 0.01f; // chaque effet finit à sa prochaine image, comme d'habitude (matières rendues)
+            foreach (Fx f in _fxList) if (f.life < 1000f) f.life = 0.01f; // (les familiers et les états animés restent) chaque effet finit à sa prochaine image, comme d'habitude (matières rendues)
         }
         /// <summary>Pour le test : anges tombés en plein combat (pas au dernier coup).</summary>
         public int DebugFellMidFight;
