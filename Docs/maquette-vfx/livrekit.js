@@ -72,7 +72,7 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     // le tribunal et les événements où l'on nomme un joueur : la grande carte sur la page de gauche (x 107 à 417), les quatre cartes
     // à désigner debout sur le sol ocre de la page de droite (x 525 à 1535, pieds à y 721, noms jusqu'à y 766)
     const vote = { margins: [1911], gutter: 470, gutterW: 60 }, solVote = x => sol(486, 1574, 652, 792, 3303, [700]);
-    ecran('salle_tribunal', vote, solVote, x => L.salleTribunal(x, B));
+    // (salle_tribunal est faite par tribunal.js depuis le 24 décembre)
     ecran('page_vote', vote, solVote, x => L.livreLecteur(x, CN.paperImg, { toys: 1, book: 1, single: 1 }));
     // le livre des événements : la double page de l'intro (carte de l'événement à gauche, les choix à droite)
     ecran('livre_lecteur', { margins: [30, 1911], gutter: 884, gutterW: 60 }, null, x => L.livreLecteur(x, CN.paperImg, B));

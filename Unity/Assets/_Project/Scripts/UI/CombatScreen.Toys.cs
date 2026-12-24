@@ -316,27 +316,21 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// Les jouets du tribunal (décor Resources/Decors/salle_tribunal, Docs/maquette-vfx/lieux.js, salleTribunal) : le balancier de la pendule,
-        /// le marteau qui frappe son billot, la tasse sur sa soucoupe, l'applique. Posés sur le décor, à des places que rien d'autre n'occupe.
+        /// Les jouets du tribunal (décor Resources/Decors/salle_tribunal, Docs/maquette-vfx/tribunal.js) : le balancier de l'horloge,
+        /// le marteau qui frappe son billot, la tasse du greffier. Le décor dessine l'horloge, le pupitre et la table autour des places écrites ici.
         /// </summary>
         private void TribunalToys()
         {
-            Image bob = ToyPiece(_phase, "jouet_balancier", 1536, 206, 40, 96, 0.5f, 2f / 96f);
+            Image bob = ToyPiece(_phase, "jouet_balancier", 1716, 206, 40, 96, 0.5f, 2f / 96f);
             if (bob != null)
             {
                 ToyAnim(bob.rectTransform, null, "pendule", ToyMove.Pendulum);
-                ToyZone(_phase, "pendule", 1556, 198, 104, 244, "tictac", 0.6f);
+                ToyZone(_phase, "pendule", 1736, 198, 104, 244, "tictac", 0.6f);
             }
             Image gavel = ToyPiece(_phase, "jouet_marteau", 180, 850, 200, 130, 0.1f, 108f / 130f);
             if (gavel != null) { ToyHit(gavel, "marteau", "marteau", 0.8f, null, 0.14f); ToyAnim(gavel.rectTransform, null, "marteau", ToyMove.Strike); }
             Image cup = ToyPiece(_phase, "jouet_tasse", 1680, 836, 120, 100, 0.5f, 0.92f);
             if (cup != null) { ToyHit(cup, "tasse", "tasse", 0.6f); ToyAnim(cup.rectTransform, null, "tasse", ToyMove.Squash, 0.5f); }
-            Image halo = ToyPiece(_phase, "jouet_halo", 1760f - 150f, 256f - 150f, 300, 300);
-            if (halo != null)
-            {
-                ToyAnim(halo.rectTransform, halo, "applique_salle", ToyMove.Glow);
-                ToyZone(_phase, "applique_salle", 1760, 268, 64, 84, "neon", 0.3f);
-            }
         }
 
         /// <summary>

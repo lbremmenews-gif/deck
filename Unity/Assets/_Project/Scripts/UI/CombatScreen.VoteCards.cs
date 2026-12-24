@@ -72,7 +72,7 @@ namespace Deck.UI
                     var cg = card.gameObject.AddComponent<CanvasGroup>();
                     cg.alpha = 0.45f;
                 }
-                TextMeshProUGUI under = Txt(_phase, s.player == me ? "toi" : s.name, 21, s.player == me ? CountGrey : UiKit.Ink, s.player != me, TextAlignmentOptions.Center);
+                TextMeshProUGUI under = Txt(_phase, s.player == me ? "toi" : s.name, 21, s.player == me ? TrSoft : UiKit.Ink, s.player != me, TextAlignmentOptions.Center);
                 if (s.player == me) under.fontStyle = FontStyles.Italic;
                 Place(under.rectTransform, cx, VoteCardY + VoteCardH * 0.5f + 30f, 250, 30);
                 under.enableAutoSizing = true; under.fontSizeMin = 13; under.fontSizeMax = 21;
@@ -113,7 +113,7 @@ namespace Deck.UI
             Place(door, BlankX, VoteCardY, 230, 270);
             door.localEulerAngles = new Vector3(0, 0, -0.8f);
             Image shade = Img(door, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.18f); Local(shade.rectTransform, 6, 7, 230, 270);
-            Image bg = Img(door, "__aucun", "Porte"); bg.sprite = null; bg.color = chosen ? UiKit.Hex(0xd9cfb8) : UiKit.Hex(0xcfc6b0); Local(bg.rectTransform, 0, 0, 230, 270);
+            Image bg = Img(door, "__aucun", "Porte"); bg.sprite = null; bg.color = chosen ? UiKit.Hex(0xd9cfb8) : UiKit.Hex(0xefe4c8); Local(bg.rectTransform, 0, 0, 230, 270);
             bg.raycastTarget = true;
             void Edge(float x, float y, float w, float h) { Image e = Img(door, "__aucun", "Bord"); e.sprite = null; e.color = UiKit.Ink; Local(e.rectTransform, x, y, w, h); }
             Edge(0, -135, 230, 5); Edge(0, 135, 230, 5); Edge(-115, 0, 5, 270); Edge(115, 0, 5, 270);
@@ -181,26 +181,38 @@ namespace Deck.UI
         {
             int me = v.playerId;
             F.TribunalV tr = f.tribunal;
+            if (_othersSig != "grille") DrawOthers(v);   // la colonne des vies laisse la place à la balance
             PaperBack(_phase);
-            // La salle du petit-déjeuner (9 déc., identité des écrans hors combat) : le mur, la pendule, l'avis punaisé où s'écrit le titre,
-            // la nappe où sont posées les cartes. Sans l'image (Resources/Decors/salle_tribunal), le papier nu reste.
+            // La salle d'audience (24 décembre, « trop austère ») : le mur rouge, la balance et l'horloge, la barre des accusés sous les cartes, le
+            // pupitre de la Taupe, la table du greffier. Maquette : Docs/maquette-vfx/tribunal.js. Sans l'image, le papier nu reste.
             bool room = SceneBack(_phase, "salle_tribunal");
             if (room) TribunalToys();
             BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 262, 560, 310, 484, 1.2f);
-            ClueTitle(_phase, "Le tribunal", "Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.", "", "");
-            BallotLine(tr.votedCount, f.playerCount, 286f);
+            const string ask = "Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.";
+            if (room)
+            {
+                TextMeshProUGUI t = Gothic(Txt(_phase, "Le tribunal", 66, UiKit.Cream, false, TextAlignmentOptions.Center), "Le tribunal");
+                t.textWrappingMode = TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMin = 34; t.fontSizeMax = 66;
+                Place(t.rectTransform, 960, 124, 1000, 80);
+                // (entre la balance et l'horloge : x 460 à 1460)
+                TextMeshProUGUI sub = Txt(_phase, KeepTogether(ask), 25, UiKit.Cream, false, TextAlignmentOptions.Center);
+                sub.textWrappingMode = TextWrappingModes.Normal; sub.enableAutoSizing = true; sub.fontSizeMin = 16; sub.fontSizeMax = 25; sub.lineSpacing = 6;
+                Place(sub.rectTransform, 960, 210, 800, 78);
+            }
+            else ClueTitle(_phase, "Le tribunal", ask, "", "");
+            BallotLine(tr.votedCount, f.playerCount, room ? 296f : 286f, room ? UiKit.Hex(0xf0c04a) : (Color?)null);
             var cand = tr.candidates.ToDictionary(o => o.index, o => o.allowed);
             VoteCards(f, me, "tribunal", p => cand.TryGetValue(p, out bool a) && a, tr.myVote, p => PlayFlow(FK.Accuse, p),
                 "Fiche blanche", "tu n'accuses personne", null, true, room ? ArrivedAt(F.FlowPhase.Tribunal.ToString()) : -1f);
             // sous les cartes : ce que valent les pistes (écrit avant sur l'écran des dépositions, retiré le 22 décembre)
-            if (F.FlowOptions.GrandMap().Doubt && f.clues) Ticket(_phase, "Toujours deux suspects", F.ArcanaGame.DoubtLine, "", 1030f, 890f, 520f, 116f, -0.6f, null);
+            if (F.FlowOptions.GrandMap().Doubt && f.clues) Ticket(_phase, "Toujours deux suspects", F.ArcanaGame.DoubtLine, "", 1030f, room ? 957f : 890f, 520f, 116f, -0.6f, null);
             DebugClueScreen = "tribunal_vote";
         }
 
         /// <summary>Le compte des bulletins, en petit sous le titre : « Bulletins : 2 / 4 » et de petits billets.</summary>
-        private void BallotLine(int voted, int total, float y)
+        private void BallotLine(int voted, int total, float y, Color? ink = null)
         {
-            TextMeshProUGUI t = Txt(_phase, "Bulletins : " + voted + " / " + total, 20, CountGrey, true, TextAlignmentOptions.Center, 2);
+            TextMeshProUGUI t = Txt(_phase, "Bulletins : " + voted + " / " + total, 20, ink ?? CountGrey, true, TextAlignmentOptions.Center, 2);
             Place(t.rectTransform, 960 - 50, y, 300, 30);
             for (int i = 0; i < total; i++)
             {
