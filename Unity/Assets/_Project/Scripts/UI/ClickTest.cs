@@ -5735,9 +5735,13 @@ namespace Deck.UI
                             // entoure la carte du Hibou tant qu'il est en Ombre
                             Check(!string.IsNullOrEmpty(sc.shadowFull) && Screen.DebugShadowFaces > 0 && sc.shadowFull.Contains("dégâts à"),
                                 "une carte du Hibou en Ombre : son texte est réécrit à sa place (« " + sc.text + " » devient « " + sc.shadowFull + " »)");
-                            // Loïc, 22 décembre : une carte qui fait des dégâts « à un ange » en Ombre laisse choisir l'ange, plus un héros
-                            Check(pv.flow.combat.hand.Where(c => (c.shadowText ?? "").Contains("à un ange")).All(c => c.aim == 1),
-                                "en Ombre, chaque carte qui frappe « un ange » demande de viser un ange");
+                            // Loïc, 24 décembre : en Ombre, ses coups tombent au hasard, mais l'ange est désigné d'avance et marqué à l'écran
+                            var named = pv.flow.combat.hand.Where(c => (c.shadowFull ?? "").Contains("ange désigné")).ToList();
+                            int struck = pv.flow.combat.foes.Where(x => x.alive && x.shadowBy >= 0).Select(x => x.id).DefaultIfEmpty(-1).First();
+                            Check(named.All(c => c.fallsOn == struck && c.aim != 1), "en Ombre, chaque carte qui frappe « l'ange désigné » tombe sur lui sans qu'on vise (" + named.Count + " carte(s), ange " + struck + ")");
+                            Check(struck >= 0 && Screen.DebugDesignated == struck, "l'ange désigné porte le sceau du Hibou à l'écran (ange " + struck + ", sceau sur " + Screen.DebugDesignated + ")");
+                            // et l'illustration des cartes que l'Ombre change passe à sa version d'Ombre
+                            Check(Screen.DebugShadowArt.EndsWith("_ombre"), "une carte changée par l'Ombre prend son image d'Ombre (« " + Screen.DebugShadowArt + " »)");
                             bool inShadow = pv.flow.combat.heroes.Any(h => h.id == pv.flow.combat.myHero && h.shadow);
                             if (inShadow)
                             {
@@ -5753,6 +5757,15 @@ namespace Deck.UI
                             Screen.DebugHover(si);
                             yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot(LotODir + "unity_texte_ombre.png");
+                            // la carte survolée allume l'ange sur qui elle tombera
+                            int fi = pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0);
+                            if (fi >= 0)
+                            {
+                                Screen.DebugHover(fi);
+                                yield return new WaitForSecondsRealtime(0.8f);
+                                Check(Screen.ShadowFocus() == struck, "la carte survolée allume l'ange désigné (" + Screen.ShadowFocus() + ")");
+                                yield return Shot(LotODir + "unity_ange_designe.png");
+                            }
                             Screen.DebugHover(-1);
                             shadowShot = true;
                         }

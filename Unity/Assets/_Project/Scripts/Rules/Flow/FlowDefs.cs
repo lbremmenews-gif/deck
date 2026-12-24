@@ -245,11 +245,12 @@ namespace Deck.Rules.Flow
         public int baseCost = -1;   // en main : le coût écrit sur la carte ; -1 hors de la main
         public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (tampon REFUSÉ, Étiquette…), vide sinon
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
-        public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
+        public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 15 dégâts à l'ange désigné. »), à écrire en violet sous le texte ; vide sinon
         public string textBase = "";    // en main : le texte sans ce que la carte a gagné depuis qu'elle y est (tours en main, Forge, Armure…) ; vide si rien n'a changé. L'écran compare avec « text » : vert si le chiffre a monté, rouge s'il a baissé
         public List<AimedV> aimed = new List<AimedV>(); // en main : le texte pour chaque ange qui en change les chiffres (Entailles, Proie, règle de l'ange), à montrer pendant la visée
         public string shadowBase = "";  // pareil pour shadowFull (Hibou en Ombre)
-        public string shadowFull = "";  // main du Hibou en Ombre : le texte entier de la carte tel qu'elle agit (« 7 dégâts à un ange. » à la place de « Un héros gagne 7 Armure. »), à écrire à la place du texte ; vide sinon
+        public string shadowFull = "";  // main du Hibou en Ombre : le texte entier de la carte tel qu'elle agit (« 21 dégâts à l'ange désigné. » à la place de « Un héros gagne 7 Armure. »), à écrire à la place du texte ; vide sinon
+        public int fallsOn = -1;        // main du Hibou en Ombre : l'ange (id d'unité) sur qui cette carte tombera, tiré d'avance ; -1 : elle ne tombe pas sur l'ange désigné
         public int cost;
         public bool playable;
         public int aim;            // 0 aucune, 1 ennemi, 2 allié, 3 un autre héros
@@ -465,6 +466,7 @@ namespace Deck.Rules.Flow
         public string rule = "";
         public string ruleState = "";
         public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
+        public int shadowBy = -1;                     // héros dont l'Ombre désigne cet ange (id d'unité) : sa prochaine carte tombera sur lui ; -1 : aucun
         public string heroClass = "";                 // la Révélation en duel : cet ennemi est un héros (foeId « revele » ou « ombre_heros »), sa classe ; vide sinon
         public int heroPlayer = -1;                   // et le siège de ce joueur (-1 sinon)
         public string link = "";                      // le dessin du héros que sa règle désigne : coeur (son préféré), miroir (son modèle), regard, echo ; vide : personne

@@ -321,9 +321,10 @@ namespace Deck.Rules.Tests
         public void Les_robots_jouent_au_manchot_et_la_partie_va_au_bout()
         {
             int pulls = 0, games = 0;
-            // Une partie sur deux environ passe par un hôtel avec de quoi miser : on joue jusqu'à 16 parties, et on s'arrête dès qu'un robot a tiré
-            // (6 parties seulement ne suffisaient plus : leur tirage dépend de tout l'équilibre, et il a changé le 11 décembre).
-            for (ulong seed = 1; seed <= 16 && (pulls == 0 || games < 6); seed++)
+            // Une partie sur deux environ passe par un hôtel avec de quoi miser : on joue jusqu'à 48 parties, et on s'arrête dès qu'un robot a tiré
+            // (6 parties seulement ne suffisaient plus : leur tirage dépend de tout l'équilibre, et il a changé le 11 décembre ;
+            // 16 ne suffisaient plus le 24, avec le Hibou en Ombre plus fort, alors que 320 parties en montrent autant qu'avant : 43 contre 49).
+            for (ulong seed = 1; seed <= 48 && (pulls == 0 || games < 6); seed++)
             {
                 ArcanaGame g = GridFlowTests.NewGame(seed, null, 4, true, softBlows: true);   // coups d'avant le 19 décembre : les robots arrivent à l'hôtel
                 GridFlowTests.Play(g, seed);

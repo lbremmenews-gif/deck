@@ -90,7 +90,7 @@ namespace Deck.Rules.Arcana
             if (h.HeldBy >= 0 && h.HeldBy != h.Id && Hero(h.HeldBy) != null) Put(l, "main_tenue", "Main tenue", 0, false, "Ce tour, le coup qui le ferait tomber va à " + Hero(h.HeldBy).Name + ".");
             if (h.BurnOnHit > 0) Put(l, "brulure_coups", "Coups brûlants", h.BurnOnHit, false, "Ce tour, chacune de ses attaques pose " + h.BurnOnHit + " Brûlure" + (h.BurnOnHit > 1 ? "s" : "") + ".");
             if (h.EchoNext > 0) Put(l, "bis", "Bis", h.EchoNext, false, h.EchoNext > 1 ? "Ses " + h.EchoNext + " prochaines cartes sont jouées deux fois." : "Sa prochaine carte est jouée deux fois.");
-            if (h.Shadow) Put(l, "ombre", "En Ombre", 0, false, "L'Armure et les soins de ses cartes deviennent des dégâts, jusqu'à ce qu'il revienne en Lumière.");
+            if (h.Shadow) Put(l, "ombre", "En Ombre", 0, false, "Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.");
             if (h.EnergyNext > 0) Put(l, "energie", "Élan", h.EnergyNext, false, "Il aura " + h.EnergyNext + " énergie de plus au prochain tour.");
             if (h.DrawNext > 0) Put(l, "pioche", "Main pleine", h.DrawNext, false, "Il piochera " + h.DrawNext + " carte" + (h.DrawNext > 1 ? "s" : "") + " de plus au prochain tour.");
             if (h.KeptArmor > 0) Put(l, "armure_gardee", "Armure gardée", h.KeptArmor, false, h.KeptArmor + " Armure gardée du tour d'avant (" + h.KeptArmorBy + ").");
