@@ -1,0 +1,27 @@
+# prise|première image utile|dernière+1 (images de la prise d'origine)
+rat2|48|150
+crapaud2|24|132
+hibou2|16|146
+serpent2|42|150
+lune|34|120
+paquet|0|94
+enclume|4|92
+manchot2|40|134
+crimea|4|142
+crimeb|26|140
+tribunal2|8|92
+accuse2|34|130
+verdict3|0|56
+duel2|34|168
+fin2|54|130
+fin2|194|244
+evt_reptiliens|0|82
+evt_loch|0|82
+soucoupe|16|118
+tricycle|120|330
+zone51|44|136
+pape|8|98
+cube|60|160
+bois|8|100
+passager|4|94
+seau|2|88

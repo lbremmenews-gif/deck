@@ -20,6 +20,9 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.116.1" />
     <Compile Include="*.cs" /><None Include="durees.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="$(S)/UI/*.cs" Exclude="$(S)/UI/SteamService.cs;$(S)/UI/LocArt.cs" Link="ui/%(Filename)%(Extension)" />
+    <!-- SORTIE=1 (compile.sh) : le menu de la version de sortie, sans « CODES DE TRICHE » (TitleMenu.CheatMenu à faux, comme le jeu le prévoit). -->
+    <Compile Remove="$(S)/UI/TitleMenu.Cheats.cs" Condition="'$(SORTIE)' == '1'" />
+    <Compile Include="obj/sortie/TitleMenu.Cheats.cs" Condition="'$(SORTIE)' == '1'" />
     <Compile Include="$(S)/Authority/*.cs" Link="authority/%(Filename)%(Extension)" />
     <Compile Include="$(S)/Rules/**/*.cs" Link="rules/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="$(S)/Vfx/*.cs" Link="vfx/%(Filename)%(Extension)" />

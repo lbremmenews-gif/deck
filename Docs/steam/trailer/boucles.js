@@ -2,6 +2,7 @@
 //   node atelier.js boucles                                   la liste, avec les durées
 //   MUET=1 node atelier.js boucle <nom> <dossier> <part> <parts>          les images
 //   MUET=1 node atelier.js bplanche <nom> <nombre d'images> [colonnes] [largeur]
+//   LENT=1.5 PRISES=~/film/lent devant : la version ralentie (prises : camera-du-nuage/lent.sh)
 (function () {
   const TR = window.TR, CN = window.CN, C = CN.col, G = CN.G, E = CN.E, D = TR.D, { clamp, lerp, seg, kf, hash } = CN, { suit } = TR; const LG = 1170, HT = 500, HB = 1920 * HT / LG; // HB : hauteur gardée dans l'image de 1080
   const B = TR.boucles = {};
@@ -40,11 +41,22 @@
   // ================================================================ 9. Et si c'était toi ? Du noir au noir : boucle parfaite
   B['9-toi'] = [film(198, 206, { y: 130 })];
 
-  TR.bduree = nom => B[nom].reduce((s, m) => s + m.n, 0); const cv = CN.canvas(1920, 1080);
+  // ================================================================ LA VERSION RALENTIE (demande de Loïc du 25 décembre au soir) : les mêmes scènes, une fois et demie plus lentes
+  // et plus longues, avec de vraies images de plus (prises tournées au ralenti) ; plus aucun passage accéléré. Les durées et les instants restent en images d'origine.
+  if (window.LENT) {
+    B['2-combats'] = [jeu('rat2', 50, 95, { y: 104, coups: [[11, 12], [36, 20], [61, 24]] }), jeu('crapaud2', 30, 95, { y: 104, coups: [[28, 24], [43, 14]] }), jeu('hibou2', 22, 115, { y: 104, coups: [[9, 16], [49, 18], [99, 22]] }), jeu('serpent2', 46, 95, { y: 104, coups: [[10, 18], [60, 18]] }), jeu('lune', 38, 76, { y: 104, coups: [[18, 20], [43, 10]] })];
+    B['3-deck'] = [jeu('paquet', 2, 90, { y: 6, coups: [[24, 8]] }), jeu('enclume', 6, 78, { y: 120, py: 590, pz: 1.1, coups: [[8, 10], [20, 12]] }), jeu('manchot2', 44, 88, { y: 60, coups: [[26, 14]] })];
+    B['4-traitre'] = [film(115.08, 117.96, { y: 0 }), jeu('crimea', 8, 42, { y: 0, coups: [[11, 14], [32, 8]] }), jeu('crimea', 50, 82, { y: 60, coups: [[48, 10], [57, 10], [66, 12], [80, 26]] }), jeu('crimeb', 32, 98, { y: 60, coups: [[-2, 26], [48, 16]] })];
+    B['5-tribunal'] = [film(126, 131, { y: 130 }), jeu('tribunal2', 12, 78, { y: 96, py: 520, pz: 1.04 }), film(136.48, 139, { y: 16 }), jeu('accuse2', 40, 88, { y: 215, coups: [[40, 8]] }), jeu('verdict3', 0, 55, { y: 140, coups: [[0, 30]] })];
+    B['6-boss'] = [film(163.96, 166, { y: 60 }), film(168, 170, { y: 60 }), jeu('duel2', 36, 114, { y: 130, coups: [[7, 16], [81, 12], [106, 14]] }), film(182.8, 185.9, { y: 20 }), jeu('fin2', 56, 72, { y: 130, coups: [[9, 16], [30, 18], [51, 22]] }), film(193, 194, { y: 130 }), jeu('fin2', 196, 46, { y: 130, coups: [[17, 26]] })];
+    B['7-paradis-derange'] = [film(85, 90, { y: 30 }), film(90.3, 93.9, { y: 90 }), jeu('evt_reptiliens', 3, 72, { y: 56, coups: [[3, 12]] }), jeu('evt_loch', 3, 72, { y: 56, coups: [[3, 12]] }), jeu('soucoupe', 20, 94, { y: 100 })];
+    B['8-mini-jeux'] = [jeu('tricycle_net', 132, 96, { y: 60, coups: [[39, 8]] }), jeu('tricycle_net', 260, 60, { y: 200, coups: [[18, 16]] }), jeu('zone51', 48, 76, { y: 230, coups: [[16, 10]] }), jeu('pape', 14, 72, { y: 60, coups: [[17, 12]] }), jeu('cube', 66, 84, { y: 130, coups: [[8, 10]] }), jeu('bois', 16, 72, { y: 130, coups: [[14, 14]] }), jeu('passager', 8, 70, { y: 130, coups: [[10, 10]] }), jeu('seau', 6, 70, { y: 130, coups: [[10, 10]] })];
+  }
+  const VL = window.LENT || 1; TR.bduree = nom => Math.round(B[nom].reduce((s, m) => s + m.n, 0) * VL); const cv = CN.canvas(1920, 1080);
   TR.brend = async (nom, f) => {
-    let g = f % TR.bduree(nom), i = 0; while (g >= B[nom][i].n) g -= B[nom][i++].n; const m = B[nom][i]; const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none'; x.fillStyle = '#0d0b10'; x.fillRect(0, 0, 1920, 1080); G.ctx = x; G.u = 1; G.lwk = 1; G.amp = 2; G.step = 17; G.boil = 0; G.t = f / 60;
+    let g = (f % TR.bduree(nom)) / VL, i = 0; while (g >= B[nom][i].n) g -= B[nom][i++].n; const m = B[nom][i]; const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none'; x.fillStyle = '#0d0b10'; x.fillRect(0, 0, 1920, 1080); G.ctx = x; G.u = 1; G.lwk = 1; G.amp = 2; G.step = 17; G.boil = 0; G.t = f / 60;
     if (m.film !== undefined) { const F = m.film * 25 + g * (m.v || 1), r = TR.a(F); if (r) { const [p, q] = r; if (p.prises) await Promise.all(p.prises(q).map(k => TR.charge(TR.url(k[0], k[1])))); p.dessine(x, q); } }
-    else if (m.jeu) { const n = Math.max(0, Math.round(typeof m.pts === 'number' ? m.pts + g : suit(m.pts, g))); await TR.charge(TR.url(m.jeu, n)); let sx = 0, sy = 0, k = 1; (m.coups || []).forEach(([f0, amp]) => { const s = TR.sec(g - f0, amp, 12, f0 + 3); sx += s[0]; sy += s[1]; k = Math.max(k, 1 + 0.018 * TR.choc(g - f0, 10) * amp / 10); }); TR.jeu(x, m.jeu, n, { z: k, sx, sy }); }
+    else if (m.jeu) { const n = Math.max(0, TR.ronde(typeof m.pts === 'number' ? m.pts + g : suit(m.pts, g))); await TR.charge(TR.url(m.jeu, n)); let sx = 0, sy = 0, k = 1; (m.coups || []).forEach(([f0, amp]) => { const s = TR.sec(g - f0, amp, 12, f0 + 3); sx += s[0]; sy += s[1]; k = Math.max(k, 1 + 0.018 * TR.choc(g - f0, 10) * amp / 10); }); TR.jeu(x, m.jeu, n, { x: m.px, y: m.py, z: k * (m.pz || 1), sx, sy }); }
     else m.dessine(x, g);
     const o = CN.canvas(LG, HT), y = o.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(cv, 0, clamp(m.y || 0, 0, 1080 - HB), 1920, HB, 0, 0, LG, HT); return o;
   };

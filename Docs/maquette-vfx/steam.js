@@ -1,12 +1,21 @@
 // Images de la page Steam (21 décembre) : capsules, bibliothèque, icônes, dans la DA du Livre.
 // Tout est dessiné ici avec les cartes de cards.js (tarot en aplats) sur la page du Livre (ciel en dégradé, papier, marge rouge),
-// l'échelle qui monte vers l'œil de Melchisédech, et le logo imprimé du jeu (Resources/Ui/logo_titre.png).
+// l'échelle qui monte vers l'œil de Melchisedec, et le logo imprimé du jeu (Resources/Ui/logo_titre.png).
 // Règles de Steam : sur les capsules, rien d'autre que le titre ; le héros de bibliothèque, aucun texte ; le logo de bibliothèque sur fond transparent.
-//   node steam.js <dossier de sortie>
+//   node steam.js <dossier de sortie>          LANGUE=en (es, it, de, ru, zh) : le nom des cartes dans cette langue, pris dans les mots peints du jeu
+//                                              (Docs/outils/langue/peints/mots.txt de ce dépôt, ou d'un autre : DEPOT=/chemin)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project');
 const b64 = (f, mime) => 'data:' + mime + ';base64,' + fs.readFileSync(f).toString('base64');
 const ONLY = process.argv[3] ? process.argv[3].split(',') : null;
+const LANG = process.env.LANGUE || 'fr';
+// { 'L E   R A T': 'T H E   R A T', … } : cards.js écrit les noms avec une espace entre les lettres
+function noms() {
+  const f = path.join(process.env.DEPOT || path.resolve(HERE, '../..'), 'Docs/outils/langue/peints/mots.txt'), k = ['fr', 'en', 'es', 'it', 'de', 'ru', 'zh'].indexOf(LANG), o = {};
+  for (const c of fs.readFileSync(f, 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('\t')))
+    if (c[0].length > 2 && !c[0].includes('|') && c[k] && c[k] !== '=') o[c[0].split('').join(' ')] = c[k].replace(/\^[\d.]+$/, '').split('').join(' ');
+  return o;
+}
 
 // Chaque image : taille finale, sur-échantillonnage, et la composition.
 // cards : [nom, x, y, hauteur, rotation en degrés] (x, y = centre de la carte, en fraction de la largeur / hauteur)
@@ -16,7 +25,7 @@ const JOBS = {
   capsule_petite_462x174: { w: 462, h: 174, logo: [0.5, 0.5, 0.96], eye: null, ladder: false, cards: [], faint: true },
   capsule_principale_1232x706: { w: 1232, h: 706, logo: [0.5, 0.43, 0.6], eye: [0.5, 0.17, 0.155], ladder: true, string: 2, clouds: [[0.3, 0.2, 0.8], [0.72, 0.27, 0.65]],
     angels: [['roue', 0.1, 0.3, 0.44, -12], ['gabriel', 0.9, 0.3, 0.44, 12]],
-    cards: [['rat', 0.23, 0.81, 0.42, -8], ['crapaud', 0.41, 0.83, 0.42, -3], ['hibou', 0.59, 0.83, 0.42, 3], ['serpent', 0.77, 0.81, 0.42, 8]] },
+    cards: [['rat', 0.23, 0.79, 0.42, -8], ['crapaud', 0.41, 0.8, 0.42, -3], ['hibou', 0.59, 0.8, 0.42, 3], ['serpent', 0.77, 0.79, 0.42, 8]] },
   capsule_verticale_748x896: { w: 748, h: 896, logo: [0.5, 0.1, 0.9], eye: [0.5, 0.36, 0.135], ladder: true, string: 3, clouds: [[0.17, 0.3, 0.7], [0.84, 0.42, 0.6]],
     cards: [['rat', 0.2, 0.66, 0.28, -8], ['crapaud', 0.8, 0.66, 0.28, 8], ['hibou', 0.31, 0.87, 0.28, -4], ['serpent', 0.69, 0.87, 0.28, 4]] },
   bibliotheque_capsule_600x900: { w: 600, h: 900, logo: [0.5, 0.1, 0.92], eye: [0.5, 0.36, 0.15], ladder: true, string: 0, clouds: [[0.18, 0.28, 0.6], [0.83, 0.44, 0.5]],
@@ -43,6 +52,14 @@ const JOBS = {
   await p.setContent('<html><head><style>' + css + '</style></head><body></body></html>');
   await p.evaluate(async () => { await document.fonts.load('bold 40px "DejaVu Serif"'); await document.fonts.ready; });
   await p.addScriptTag({ path: path.join(HERE, 'cards.js') });
+  if (LANG !== 'fr') await p.evaluate(noms => {
+    const P = CanvasRenderingContext2D.prototype, ecrit = P.fillText;
+    P.fillText = function (s, x, y) {
+      const n = noms[String(s).replace(/\u200a/g, ' ')]; if (!n) return ecrit.apply(this, arguments);
+      const t = s.includes('\u200a') ? n.split('').map((q, i) => i % 2 ? '\u200a' : q).join('') : n;   // les héros : des espaces fines
+      const w = this.measureText(t).width; this.save(); this.translate(x, y); if (w > 404) this.scale(404 / w, 404 / w); ecrit.call(this, t, 0, 0); this.restore();
+    };
+  }, noms());
   const imgs = { papier: b64(path.join(HERE, 'outils/papier.png'), 'image/png'), logo: b64(path.join(UNITY, 'Resources/Ui/logo_titre.png'), 'image/png') };
   await p.evaluate(async imgs => {
     const im = {}; for (const k in imgs) { const i = new Image(); i.src = imgs[k]; await i.decode(); im[k] = i; } window.IM = im;
@@ -78,7 +95,7 @@ const JOBS = {
       pts.push([cx + n * 26 * s + 6 * s, cy]); pts.push([cx - n * 26 * s - 6 * s, cy]);
       K.shape(x, r, pts, CREAM, 4.2 * s);
     }
-    // l'œil de Melchisédech : soleil d'or et de rouge, anneau bleu, amande crème, iris rouge fendu
+    // l'œil de Melchisedec : soleil d'or et de rouge, anneau bleu, amande crème, iris rouge fendu
     function eye(x, r, cx, cy, R) {
       const s = R / 100;
       K.rays(x, r, cx, cy, 98 * s, J_ICON ? 158 * s : 168 * s, J_ICON ? 132 * s : 138 * s, 24, YELLOW, RED, 4 * s);

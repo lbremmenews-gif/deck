@@ -6,7 +6,7 @@ public static partial class Plans
     /// <summary>« VISÉ ×2 » s'écrit en français dans les autres langues (mot composé, absent des tables) : corrigé ici en mémoire, à corriger dans le jeu.</summary>
     static void Corrige() { if (Film.O("langue") != "en") return; R.Lit<Dictionary<string, string>>(typeof(Deck.Rules.Loc), "Exact")["VISÉ ×2"] = "TARGETED ×2"; R.Lit<Dictionary<string, string>>(typeof(Deck.Rules.Loc), "Cache").Clear(); }
     static void Cadrage() { Corrige(); if (Film.O("souris") != null) { var q = Film.O("souris").Split('/').Select(float.Parse).ToArray(); Film.Souris = new Vector2(q[0], 1080 - q[1]); } if (Film.O("cadre") == null) return; var z = Film.O("cadre").Split('/').Select(float.Parse).ToArray(); Cadre.Coupe(z[0], z[1], z[2], z.Length > 3 ? z[3] : 0); }
-    static IEnumerator Jusque(int image) { while (Film.Index < image) yield return null; }
+    static IEnumerator Jusque(int image) { while (Film.Ici < image) yield return null; }
     static IEnumerator Tranquille(float sec) { float fin = Film.T + sec; while (Film.T < fin) { SansBandeau(); yield return null; } }
     /// <summary>La pancarte du nouvel étage arrive en même temps que le verdict : pour ce plan, elle attend dehors.</summary>
     static IEnumerator SansPancarte(float sec) { float fin = Film.T + sec; while (Film.T < fin) { var l = R.Lit<RectTransform>(R.E, "_stepLayer"); if (l != null) l.gameObject.SetActive(false); yield return null; } }
@@ -17,7 +17,7 @@ public static partial class Plans
     {
         foreach (string pas in partition.Split(',').Where(x => x.Length > 0))
         {
-            if (pas[0] == '@') { int but = int.Parse(pas.Substring(1)); if (Film.Index > but) Console.WriteLine("! en retard de " + (Film.Index - but) + " images sur " + pas); while (Film.Index < but) { SansBandeau(); yield return null; } continue; }
+            if (pas[0] == '@') { int but = int.Parse(pas.Substring(1)); if (Film.Ici > but) Console.WriteLine("! en retard de " + (Film.Ici - but) + " images sur " + pas); while (Film.Ici < but) { SansBandeau(); yield return null; } continue; }
             if (pas == "tous") R.C.StepAll(); else if (pas == "autres") R.C.StepOthers(R.Moi); else if (pas[0] == 'z') { var z = pas.Substring(1).Split('/').Select(float.Parse).ToArray(); if (z.Length > 3) Cadre.Vers(z[0], z[1], z[2], z[3]); else Cadre.Coupe(z[0], z[1], z[2]); } else Console.WriteLine("! pas inconnu : " + pas);
         }
     }

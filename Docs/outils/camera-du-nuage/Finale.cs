@@ -8,7 +8,7 @@ public static class Finale
     static float Noise(float x, float y) { float ix = MathF.Floor(x), iy = MathF.Floor(y), fx = x - ix, fy = y - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); float a = Hash(ix, iy) + (Hash(ix + 1, iy) - Hash(ix, iy)) * fx, b = Hash(ix, iy + 1) + (Hash(ix + 1, iy + 1) - Hash(ix, iy + 1)) * fx; return a + (b - a) * fy; }
     static void Prepare(int nw, int nh)
     {
-        W = nw; H = nh; brut = new float[W * H * 4]; A = new float[w * h * 4]; B = new float[w * h * 4]; quart = new float[(W / 4) * (H / 4) * 4]; dent = new float[W * H]; bord = new float[W * H]; bruit = new float[W * H + 65536]; halo = new float[(W + 8) * 4]; sortie = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Opaque, Srgb)); petit = SKSurface.Create(new SKImageInfo(W / 4, H / 4, SKColorType.RgbaF16, SKAlphaType.Premul, Lin));
+        W = nw; H = nh; brut = new float[W * H * 4]; A = new float[w * h * 4]; B = new float[w * h * 4]; quart = new float[(W / 4) * (H / 4) * 4]; dent = new float[W * H + 8]; bord = new float[W * H + 8]; bruit = new float[W * H + 65536]; halo = new float[(W + 8) * 4]; sortie = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Opaque, Srgb)); petit = SKSurface.Create(new SKImageInfo(W / 4, H / 4, SKColorType.RgbaF16, SKAlphaType.Premul, Lin));
         var alea = new System.Random(7); for (int i = 0; i < bruit.Length; i++) bruit[i] = (float)alea.NextDouble() - 0.5f;
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { float px = (x + 0.5f) * 1920f / W, py = 1080f - (y + 0.5f) * 1080f / H, u = px / 1920f, v = py / 1080f; dent[y * W + x] = S(0.62f, 0.95f, Noise(px * 0.55f, py * 0.55f) * 0.6f + Noise(px * 0.13f, py * 0.9f) * 0.4f); float dx = (u - 0.5f) * 1.9f, dy = (v - 0.5f) * 2f; bord[y * W + x] = S(0.75f, 1.45f, MathF.Sqrt(dx * dx + dy * dy)); }
         courbe = new byte[16385]; for (int i = 0; i <= 16384; i++) { float g = i / 16384f, l = g * g; float s = l <= 0.0031308f ? l * 12.92f : 1.055f * MathF.Pow(l, 1 / 2.4f) - 0.055f; courbe[i] = (byte)(Math.Clamp(s, 0, 1) * 255 + 0.5f); } // de la racine de la lumière à l'octet sRVB
@@ -48,13 +48,13 @@ public static class Finale
                     zr[x] += (0.80f - zr[x]) * q; zg[x] += (0.24f - zg[x]) * q; zb[x] += (0.16f - zb[x]) * q; zr[x] += (0.15f - zr[x]) * s; zg[x] += (0.29f - zg[x]) * s; zb[x] += (0.62f - zb[x]) * s;
                 }
             }
-            for (int x = 0; x + V.Count <= W; x += V.Count)
+            for (int x = 0; x < W; x += V.Count) // les tableaux débordent de 8 : une largeur qui n'est pas un multiple de 8 est traitée jusqu'au bord
             {
                 V r = new V(zr, x), g = new V(zg, x), l = new V(zb, x), lu = new V(ha, x); if (c.x != 0f) { V q = new V(c.x); r += (lu * new V(1.02f) - r) * q; g += (lu - g) * q; l += (lu * new V(0.96f) - l) * q; }
                 V d = new V(dent, li + x) * new V(b.x) * (un - St(0.70f, 0.95f, lu)), gr = new V(bruit, li + x + graine) * new V(b.y), v = new V(bord, li + x) * new V(a.w); r = (r + d + gr) * (un - v * new V(0.8f)); g = (g + d * new V(0.95f) + gr) * (un - v); l = (l + d * new V(0.85f) + gr) * (un - v * new V(1.25f));
                 r = Vector.Min(un, Vector.Max(zero, r)); g = Vector.Min(un, Vector.Max(zero, g)); l = Vector.Min(un, Vector.Max(zero, l)); if (c.z < 0.999f) { V q = new V(c.z), rr = new V(R, x), rg = new V(G, x), rb = new V(L, x); r = Vector.SquareRoot(Vector.Max(zero, rr + (r * r - rr) * q)); g = Vector.SquareRoot(Vector.Max(zero, rg + (g * g - rg) * q)); l = Vector.SquareRoot(Vector.Max(zero, rb + (l * l - rb) * q)); } r.CopyTo(zr, x); g.CopyTo(zg, x); l.CopyTo(zb, x);
             }
-            byte* o1 = sortieP + y * sortie.RowBytes; for (int x = 0; x < W; x++) { o1[x * 4] = courbe[(int)(Math.Min(1f, zr[x]) * 16384f)]; o1[x * 4 + 1] = courbe[(int)(Math.Min(1f, zg[x]) * 16384f)]; o1[x * 4 + 2] = courbe[(int)(Math.Min(1f, zb[x]) * 16384f)]; o1[x * 4 + 3] = 255; }
+            byte* o1 = sortieP + y * sortie.RowBytes; for (int x = 0; x < W; x++) { o1[x * 4] = courbe[(int)(Math.Clamp(zr[x], 0f, 1f) * 16384f)]; o1[x * 4 + 1] = courbe[(int)(Math.Clamp(zg[x], 0f, 1f) * 16384f)]; o1[x * 4 + 2] = courbe[(int)(Math.Clamp(zb[x], 0f, 1f) * 16384f)]; o1[x * 4 + 3] = 255; }
         }
         return sortie;
     }

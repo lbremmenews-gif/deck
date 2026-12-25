@@ -9,6 +9,6 @@ for n in $noms; do for l in ${LANGUES:-en fr}; do
   e="-framerate 60 -i $d/%05d.jpg -an"; c="scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p"; t="-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv"
   ffmpeg -y -loglevel error $e -vf "$c" -c:v libx264 -preset slow -crf ${CRF:-25} -profile:v high $t -movflags +faststart "$S/$s/$n.mp4" &
   ffmpeg -y -loglevel error $e -vf "$c" -c:v libvpx-vp9 -crf ${CRF_WEBM:-44} -b:v 0 -row-mt 1 -cpu-used 4 $t "$S/$s/$n.webm" &
-  ffmpeg -y -loglevel error $e -vf "fps=15,scale=540:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -loop 0 "$S/gif/$g.gif" &
+  ffmpeg -y -loglevel error $e -vf "fps=${IPS_GIF:-15},scale=540:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=${COULEURS_GIF:-96}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -loop 0 "$S/gif/$g.gif" &
   wait; echo "$n $s : $(ls "$d" | wc -l) images, mp4 $(du -k "$S/$s/$n.mp4" | cut -f1) Ko, webm $(du -k "$S/$s/$n.webm" | cut -f1) Ko, gif $(du -k "$S/gif/$g.gif" | cut -f1) Ko"
 done; done

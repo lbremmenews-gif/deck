@@ -31,13 +31,19 @@ public static class Plateau
             }
     }
     public static LocalGameController Jeu; public static Camera Cam;
-    /// <summary>Ouvre la scène de la partie avec une graine donnée.</summary>
-    public static LocalGameController Partie(int seed, bool robots, Action<LocalGameController> avant = null)
+    static void Scene()
     {
         Depart(RuntimeInitializeLoadType.SubsystemRegistration); Depart(RuntimeInitializeLoadType.BeforeSceneLoad);
         var c = new GameObject("Caméra"); Cam = c.AddComponent<Camera>(); Cam.orthographic = true; Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = new Color(0.11f, 0.10f, 0.12f); c.transform.position = new Vector3(0, 0, -10); c.tag = "MainCamera"; Camera.main = Cam;
         if (UnityEngine.Object.FindFirstObjectByType<AudioListener>() == null) c.AddComponent<AudioListener>();
         var es = new GameObject("EventSystem"); es.AddComponent<UnityEngine.EventSystems.EventSystem>(); es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+    }
+    /// <summary>Le menu principal, comme au lancement du jeu (lancer avec « -deck-film » : ni page Discord, ni notes de mise à jour).</summary>
+    public static TitleMenu Accueil() { Scene(); var g = new GameObject("Accueil"); GreyboxArt art = Art(g); var t = g.AddComponent<TitleMenu>(); t.Build(Cam, art); Depart(RuntimeInitializeLoadType.AfterSceneLoad); return t; }
+    /// <summary>Ouvre la scène de la partie avec une graine donnée.</summary>
+    public static LocalGameController Partie(int seed, bool robots, Action<LocalGameController> avant = null)
+    {
+        Scene();
         var g = new GameObject("Partie locale"); g.SetActive(false); Jeu = g.AddComponent<LocalGameController>(); Jeu.uiCamera = Cam; Jeu.art = Art(g); Jeu.seed = seed; Jeu.botsForOtherSeats = robots; Jeu.fullGame = true; avant?.Invoke(Jeu); g.SetActive(true);
         Depart(RuntimeInitializeLoadType.AfterSceneLoad); return Jeu;
     }

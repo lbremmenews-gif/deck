@@ -4,9 +4,11 @@
   const TR = window.TR = { B: 25, IPS: 60, W: 1920, H: 1080, plans: [], fr: window.LANGUE === 'fr' };
   const L = TR.L = (en, fr) => TR.fr ? fr : en;
   // ---------------------------------------------------------------- les prises du jeu (images 1080p rangées par la caméra du nuage)
-  const imgs = {}; TR.url = (prise, n) => 'http://prises.local/' + prise + '/' + window.LANGUE + '/' + String(n).padStart(5, '0') + '.jpg';
+  // LENT=1.5 : les prises tournées au ralenti (une image et demie par image d'origine) ; les numéros des plans restent ceux des prises d'origine, même entre deux images
+  const V = window.LENT || 0; TR.ronde = V ? x => x : Math.round;
+  const imgs = {}; TR.url = (prise, n) => 'http://prises.local/' + prise + '/' + window.LANGUE + '/' + String(V ? Math.round(n * V) : n).padStart(5, '0') + '.jpg';
   TR.retouches = {}; // prise -> fonction (image, numéro) qui retouche ses images (mots peints dans un décor)
-  TR.charge = async u => { if (imgs[u]) return; const i = new Image(); i.src = u; try { await i.decode(); const fn = TR.retouches[u.split('/')[3]]; imgs[u] = fn ? fn(i, parseInt(u.split('/')[5])) : i; } catch (e) { imgs[u] = null; console.log('LOG manque ' + u); } const k = Object.keys(imgs); if (k.length > 24) delete imgs[k[0]]; };
+  TR.charge = async u => { if (imgs[u]) return; const i = new Image(); i.src = u; try { await i.decode(); const fn = TR.retouches[u.split('/')[3]]; imgs[u] = fn ? fn(i, parseInt(u.split('/')[5]) / (V || 1)) : i; } catch (e) { imgs[u] = null; console.log('LOG manque ' + u); } const k = Object.keys(imgs); if (k.length > 24) delete imgs[k[0]]; };
   // o : x, y (point de la prise au centre), z (grossissement), r (rotation), sx, sy (secousse)
   TR.jeu = (c, prise, n, o) => { o = o || {}; const i = imgs[TR.url(prise, n)]; if (!i) { c.fillStyle = '#402'; c.fillRect(0, 0, 1920, 1080); c.fillStyle = '#fff'; c.font = '60px sans-serif'; c.fillText(prise + ' ' + n, 100, 200); return; } const z = o.z || 1; c.save(); c.translate(960 + (o.sx || 0), 540 + (o.sy || 0)); if (o.r) c.rotate(o.r); c.scale(z, z); c.translate(-(o.x === undefined ? 960 : o.x), -(o.y === undefined ? 540 : o.y)); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, 1920, 1080); c.restore(); };
   // ---------------------------------------------------------------- le film : une liste de plans [début, fin] en temps
