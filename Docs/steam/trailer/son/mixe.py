@@ -25,7 +25,7 @@ PRISES = os.path.join(os.environ.get('PRISES') or os.path.expanduser('~/film/pri
 CARTE = os.path.join(ICI, '..', 'carte.json')
 SR = 48000
 TEMPS = 60 / 144            # un temps, en secondes
-N = 4_360_000               # 90,833 s, soit 5 450 images
+N = 4_440_000               # 92,5 s, soit 5 550 images
 F = np.float32
 
 # ====================================================================================================== outils
@@ -575,7 +575,7 @@ def roucoule(h, d, o, g, p, q):
 #   182  retour de 4 temps en arrière : l'apogée de B s'arrête 4 temps trop tôt pour le film
 #   210  le titre : la boîte à musique du début revient, seule
 MONTAGE = [(0, 6, 0, 32.5, 4.5), (6, 14, 8, 32.5, 4.5), (14, 18, 16, 21.5, -0.6), (18, 74, 16, 21.5, -0.6), (74, 110, 44, 21.5, -0.6), (110, 142, 80, 28.5, 2.0), (142, 150, 112, 24.0, 0.0),
-           (150, 166, 144, 28.5, 2.5), (166, 182, 160, 26.0, -0.4), (182, 198, 172, 25.5, -0.2), (198, 206, 192, 28.0, 4.5), (206, 210, 200, 24.5, 0.0), (210, 218, 0, 32.5, 6.0)]
+           (150, 166, 144, 28.5, 2.5), (166, 182, 160, 26.0, -0.4), (182, 198, 172, 25.5, -0.2), (198, 206, 192, 28.0, 4.5), (206, 210, 200, 24.5, 0.0), (210, 222, 0, 32.5, 6.0)]
 def musique():
     x, sr = sf.read(MUSIQUE + 'b.wav', dtype='float64', always_2d=True); x = signal.resample_poly(x, 160, 147, axis=0); x = np.concatenate([x, np.zeros((SR * 4, 2))])
     m = (x[:, :1] + x[:, 1:]) / 2; c = (x[:, :1] - x[:, 1:]) / 2; c = signal.sosfiltfilt(_sos('high', 95, 2), c, axis=0); x = np.concatenate([m + c, m - c], 1)      # sous 95 Hz, tout au centre
@@ -641,7 +641,7 @@ def ri(t60, retard, graine, bas=120, premiers=()):
 
 # ====================================================================================================== le moteur
 # Le film est coupé en époques : dans chacune, sons et réverbération s'arrêtent net à la fin. Les trous entre deux époques sont les silences voulus.
-EPOQUES = [(0, 13.80), (14, 109.86), (110, 131.66), (132.28, 141.87), (142, 165.87), (166, 198), (198, 205.95), (206, 218)]
+EPOQUES = [(0, 13.80), (14, 109.86), (110, 131.66), (132.28, 141.87), (142, 165.87), (166, 198), (198, 205.95), (206, 222)]
 DEJA_PLACES = ('souffle', 'volets', 'glisse', 'siffle', 'crayon', 'pas', 'langue', 'jet')            # ces sons se déplacent eux-mêmes
 BAISSE = {'jeu:gros_coup': 2.5, 'porte': 0.8, 'langue': 0.8, 'jeu:mini_bois_bouh': 2.0, 'jeu:coup_de_grace': 3.0, 'jeu:carnage': 1.5, 'jeu:manchot_cagnotte': 2.0, 'jeu:marteau': 2.0, 'tampon': 2.0, 'lame': 1.5, 'claque': 2.0, 'enclume': 3.0}      # dB retirés à la musique autour du coup, sauf « baisse= »
 RETARD_MOT = 14.0                                                            # ms : un mot écrit au temps t n'apparaît qu'à l'image suivante (17 ms) et touche la page une image plus tard
@@ -702,8 +702,8 @@ def ralenti(bus, a, b, vitesse, coupure=3200):
 # (temps, dB) : la main sur le bouton de la musique, en plus des niveaux du montage. 93 à 94 : le Crapaud voit le code, la musique passe dans la machine. 97 à 98 : l'enveloppe, plus un bruit.
 # 198 : une seconde de vide, le tic-tac n'arrive qu'à 199. 210 : la boîte à musique revient sous le titre.
 NIVEAUX = [(0, 0), (13.9, 0), (13.95, 1.0), (17.9, 1.0), (18, 2.6), (26, 2.6), (34, 2.2), (36, 1.5), (46, 1.5), (50, 0), (92.86, 0), (93.15, -4), (93.94, -4), (93.95, 0), (96.93, 0), (96.96, -80), (97.955, -80), (97.96, 0), (110, 0), (118, 1), (121, 3), (131.4, 3), (131.66, -80), (133.98, -80), (133.99, 0),
-           (182.1, 0), (182.5, -8), (185.0, -8), (185.87, 0), (197.99, 0), (198, -80), (198.96, -80), (198.965, 0), (204, 0), (205.4, -3), (205.95, -4), (205.96, 1.5), (209.9, 1.5), (210, 0), (216.6, 0), (218, -12)]
-NIVEAUX_BRUITAGES = [(0, 0), (17.9, 0), (18.1, -1.2), (26, -1.2), (33.5, -0.8), (34, 0), (218, 0)]                                                   # les deux premiers portraits : la musique y est plus douce, les bruitages lui laissent la place
+           (182.1, 0), (182.5, -8), (185.0, -8), (185.87, 0), (197.99, 0), (198, -80), (198.96, -80), (198.965, 0), (204, 0), (205.4, -3), (205.95, -4), (205.96, 1.5), (209.9, 1.5), (210, 0), (220.6, 0), (222, -12)]
+NIVEAUX_BRUITAGES = [(0, 0), (17.9, 0), (18.1, -1.2), (26, -1.2), (33.5, -0.8), (34, 0), (222, 0)]                                                   # les deux premiers portraits : la musique y est plus douce, les bruitages lui laissent la place
 EAUX = [[(92.8, 19000), (92.88, 19000), (93.25, 520), (93.8, 620), (93.95, 6000), (94, 19000), (94.1, 19000)],                                         # passe-bas : dans la machine
         [(181.9, 19000), (182.12, 19000), (182.42, 420), (184.4, 300), (185.4, 700), (185.87, 5200), (186, 19000), (186.2, 19000)]]                     # passe-bas : sous l'eau quand l'œil s'ouvre
 def musique_mixee(baisses):
@@ -761,14 +761,14 @@ def fabrique():
 SECTIONS = [(0, 6, "le noir, l'œil"), (6, 13.8, 'le bonneteau'), (14, 16, 'la lumière'), (16, 18, 'le jeu'), (18, 26, 'le Rat'), (26, 34, 'le Crapaud'), (34, 42, 'le Hibou'), (42, 50, 'le Serpent'), (50, 58, 'les combats'), (58, 68, 'le deck'), (68, 85, 'les mini-jeux'), (85, 90, 'les Backrooms'),
             (90, 92.8, 'les pilules'), (93.1, 94, 'le code'), (94, 96.9, "l'île"), (97.2, 97.9, "l'enveloppe"), (98, 103, 'les complots'), (103, 106, 'la soucoupe'), (106, 109.8, 'la main de Dieu'), (110, 115, 'la gueule noire'), (115, 118, 'la marque'), (118, 122, 'le sabotage'), (122, 126, 'le Serpent tombe'),
             (126, 131.6, 'le duel'), (131.66, 132.28, 'silence'), (132.28, 134, '...WHAT?'), (134, 141.8, 'le tribunal'), (142, 144, 'INNOCENT'), (144, 148, 'le malaise'), (148, 150, 'ALORS QUI ?'), (150, 152.5, 'on rembobine'), (152.5, 163, 'les trois indices'), (163, 165.8, 'SURPRISE'), (166, 182, "l'apogée"),
-            (182.4, 185, "l'œil de Melchisédech"), (186, 196, 'trois contre un'), (196, 198, 'le coup final'), (198, 198.9, 'silence'), (199, 202, 'le tic-tac'), (202, 205.9, 'toi'), (206, 208, 'le titre'), (208, 213, 'les héros'), (213, 218, "l'appel")]
+            (182.4, 185, "l'œil de Melchisédech"), (186, 196, 'trois contre un'), (196, 198, 'le coup final'), (198, 198.9, 'silence'), (199, 202, 'le tic-tac'), (202, 205.9, 'toi'), (206, 208, 'le titre'), (208, 213, 'les héros'), (213, 215, 'la date'), (215, 222, "l'appel")]
 def mesure(mus, bru):
     """Écrit mesures.txt : sonie de chaque passage, calage de la musique sur les temps, calage de chaque bruitage dans le fichier final."""
     y = mus + bru; L = [f'Sonie intégrée {sonie_integree(y):.2f} LUFS ; crête vraie {20 * np.log10(pic_vrai(y)):.2f} dBTP ; {len(y)} échantillons ; en mono, la sonie perd {sonie_integree(y) - sonie_integree(np.repeat(y.mean(1)[:, None], 2, 1)):.1f} dB', '', 'temps du film    total  musique  bruitages (LUFS)']
     cu = [np.concatenate([[0], np.cumsum((pondere(x.astype(np.float64)) ** 2).sum(1))]) for x in (y, mus, bru)]
     for a, b, nom in SECTIONS: i, j = ech(s_(a)), min(N, ech(s_(b))); L.append(f'{a:6g} - {b:<6g}' + ' '.join(f'{-0.691 + 10 * np.log10((c[j] - c[i]) / (j - i) + 1e-10):8.1f}' for c in cu) + f'   {nom}')
     e = (ph(mus.astype(np.float64), 40, 2) ** 2).sum(1); e = e[:N // 24 * 24].reshape(-1, 24).mean(1); d = 10 * np.log10(np.convolve(e, np.ones(6) / 6, 'same') + 1e-8); nov = np.zeros(len(d)); nov[4:-4] = np.clip(d[8:] - d[:-8], 0, 12); L += ['', 'écart de la musique avec la grille des temps (ms) :']
-    for a, b in ((1, 6), (7, 14), (15, 18), (19, 50), (50, 74), (75, 92), (98, 110), (111, 131), (134, 142), (150, 166), (167, 182), (186, 198), (199, 205), (211, 217)): p = np.convolve(sum(nov[int(round(s_(t) * 2000)) - 80:int(round(s_(t) * 2000)) + 81] for t in range(a, b)), np.ones(3) / 3, 'same'); L.append(f'   temps {a} à {b} : {(np.argmax(p) - 80) / 2:+.1f}')
+    for a, b in ((1, 6), (7, 14), (15, 18), (19, 50), (50, 74), (75, 92), (98, 110), (111, 131), (134, 142), (150, 166), (167, 182), (186, 198), (199, 205), (211, 221)): p = np.convolve(sum(nov[int(round(s_(t) * 2000)) - 80:int(round(s_(t) * 2000)) + 81] for t in range(a, b)), np.ones(3) / 3, 'same'); L.append(f'   temps {a} à {b} : {(np.argmax(p) - 80) / 2:+.1f}')
     b = ph(bru.mean(1).astype(np.float64), 300, 2); W = 960; R = []; mous = ('bourdon', 'vent', 'haleine', 'projo', 'choeur', 'souffle', 'aspire', 'montee', 'tinte', 'etincelle', 'braam', 'hulule', 'crayon', 'jet', 'code', 'moteur', 'roucoule', 'glou')          # sons sans attaque, ou notes tenues : le calcul n'y voit rien
     for t, typ, force, p, q, h, du, o, _ in [(v.t, v.type, v.force, v.p, v.q, v.h, v.d, v.o, 0) for v in lire()] + [(t, 'jeu:' + n, f, p, p, h, s_(fin - t + .25), {}, 0) for t, n, f, h, p, _, fin in sons_du_jeu()]:
         if typ in mous or o.get('fin') or o.get('envers'): continue

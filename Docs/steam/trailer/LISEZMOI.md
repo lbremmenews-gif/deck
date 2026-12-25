@@ -1,6 +1,6 @@
 # L'atelier du trailer Steam
 
-Le trailer de 90,8 s et les neuf petites vidéos de la page, en code : 1920 x 1080, 60 images par seconde, 144 temps par minute. **Un temps = 25 images**, toutes les durées des scripts sont en temps.
+Le trailer de 92,5 s et les neuf petites vidéos de la page, en code : 1920 x 1080, 60 images par seconde, 144 temps par minute. **Un temps = 25 images**, toutes les durées des scripts sont en temps.
 Trois matières : le vrai jeu filmé par la caméra du nuage (`Docs/outils/camera-du-nuage`), des plans dessinés en code dans le trait du jeu, une bande-son montée par un script.
 
 ## Les fichiers
@@ -9,8 +9,8 @@ Trois matières : le vrai jeu filmé par la caméra du nuage (`Docs/outils/camer
 - `base.js` : le temps, les prises du jeu, les lettres. `plan.js`, `dessins.js`, `heros.js`, `melchi.js` : l'œil, les yeux, le fil, les quatre héros, Melchisédech.
 - `actes1.js`, `actes2.js`, `actes3.js` : le montage, dans l'ordre. `gags.js`, `neufs.js` : tricycle, Backrooms, pilules, île, soucoupe. `decors.js` : découpe les décors du jeu dans `pieces/`.
 - `boucles.js` : les petites vidéos de la page.
-- `rendre.sh`, `refaire.sh`, `encoder.sh`, `boucles.sh` : images, morceaux à refaire, fichier final, petites vidéos.
-- `apercu.py` : la page web privée qui montre le trailer et la description avec ses petites vidéos à leur place (`python apercu.py <dossier steam du projet> <sortie>`).
+- `rendre.sh`, `refaire.sh`, `encoder.sh`, `recoller.sh`, `boucles.sh` : images, morceaux à refaire, fichier final, fichier final dont seule la fin a changé, petites vidéos.
+- `apercu.py` : la page web qui montre le trailer et la description avec ses petites vidéos à leur place (`python apercu.py <dossier steam du projet> <sortie>`).
 - `son/` : `mixe.py`, `evenements.tsv`, `NOTES.md`.
 
 Tous les textes sont écrits en deux langues au même endroit : `L('anglais', 'français')`.
@@ -24,7 +24,7 @@ Les deux musiques et les prises déjà tournées ne sont pas dans le dépôt : e
 1. Regarder : `LANGUE=fr node atelier.js temps "18.5,21.6,30" 3 640` → `out/planche.jpg`.
 2. Si une scène filmée a changé de place ou de vitesse : `./carte.sh`, puis `python son/mixe.py --mesure`. Les sons écrits à la main se déplacent dans `son/evenements.tsv`.
 3. `./rendre.sh en` et `./rendre.sh fr` (environ 4 minutes par langue sur quatre cœurs), ou seulement les morceaux touchés : `./refaire.sh "en fr" "68-76 186-190"`.
-4. `./encoder.sh fr trailer-fr.mp4`.
+4. `./encoder.sh fr trailer-fr.mp4`, environ 10 minutes. Si seule la fin a changé : `./recoller.sh fr ancien.mp4 5150 trailer-fr.mp4` garde l'ancien fichier jusqu'à l'image 5150 (une image clé) et n'encode que la suite, en 40 secondes.
 5. `./boucles.sh` : les petites vidéos en MP4, WebM et GIF, dans les deux langues.
 
 ## Règles suivies

@@ -1,4 +1,4 @@
-"""apercu.py : l'aperçu privé de la page Steam, en une page web (le trailer, puis la description avec ses neuf petites vidéos à leur place, en français ou en anglais).
+"""apercu.py : l'aperçu de la page Steam, en une page web (le trailer, puis la description avec ses neuf petites vidéos à leur place, en français ou en anglais).
 
     python apercu.py <dossier steam> <sortie>
 
@@ -74,6 +74,7 @@ section{margin-top:64px}section:first-child{margin-top:0}
 section video{aspect-ratio:1170/500}
 h2{font:600 clamp(27px,4vw,36px)/1.1 Titre,Georgia,serif;margin:22px 0 10px;color:var(--or);text-wrap:balance}
 section p{margin:0 0 14px;text-wrap:pretty}
+.bande .date{margin-top:14px;font:600 clamp(24px,3.2vw,32px)/1.15 Titre,Georgia,serif;color:var(--rouge2)}
 ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 li{position:relative;padding-left:26px}
 li::before{content:"";position:absolute;left:3px;top:.55em;width:11px;height:11px;background:var(--rouge);transform:rotate(45deg)}
@@ -82,10 +83,10 @@ footer{background:var(--rouge2);padding:22px 16px;font-size:16px}footer p{max-wi
 <header class="haut"><div>
 <div class="barre"><h1>La page Steam de Melchisedec</h1><div class="langue" role="group" aria-label="Langue de la page"><button id="fr" type="button" aria-pressed="true">En français</button><button id="en" type="button" aria-pressed="false">En anglais</button></div></div>
 <video id="film" controls playsinline preload="none" poster="i/titre.fr.jpg" src="v/trailer-fr.mp4" aria-label="Le trailer de Melchisedec"></video>
-<div class="bande"><p id="courte"></p></div>
+<div class="bande"><p id="courte"></p><p id="date" class="date"></p></div>
 </div></header>
 <main id="page"></main>
-<footer><p>Aperçu privé, rien n’est publié. Les petites vidéos sont muettes et tournent en boucle, dans une colonne de 780 pixels comme sur Steam. Le trailer est allégé ici ; les fichiers en pleine qualité sont dans le dossier Steam du projet.</p></footer>
+<footer><p>Aperçu de la future page Steam, qui n’est pas encore en ligne. Les petites vidéos sont muettes et tournent en boucle, dans une colonne de 780 pixels comme sur Steam. Le trailer est allégé ici.</p></footer>
 <script>
 {
 const D=@@DATA@@;
@@ -96,7 +97,7 @@ const seule={'1-oeil':1,'9-toi':1};
 const montre=l=>{
   for(const b of ['fr','en'])$(b).setAttribute('aria-pressed',b===l);
   const d=D[l],film=$('film'),src='v/trailer-'+l+'.mp4';if(film.getAttribute('src')!==src){film.pause();film.poster='i/titre.'+l+'.jpg';film.src=src}
-  $('courte').textContent=d.courte;$('courte').lang=l;$('page').lang=l;vue.disconnect();
+  $('courte').textContent=d.courte;$('courte').lang=l;$('date').textContent=l==='fr'?'Disponible au 1er trimestre 2027':'Coming Q1 2027';$('date').lang=l;$('page').lang=l;vue.disconnect();
   $('page').replaceChildren(...d.s.map(s=>{const e=fait('section'),v=fait('video'),k=seule[s.v]?s.v+'.en':s.v+'.'+l;v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.controls=calme;v.poster='i/'+k+'.jpg';v.dataset.src='v/'+k+'.mp4';v.setAttribute('aria-label',s.h);e.append(v,fait('h2',s.h));for(const b of s.b){if(b.p)e.append(fait('p',b.p));else{const u=fait('ul');u.append(...b.l.map(x=>fait('li',x)));e.append(u)}}vue.observe(v);return e}))
 };
 for(const b of ['fr','en'])$(b).addEventListener('click',()=>montre(b));

@@ -1,4 +1,4 @@
-# Bande-son du trailer (version 2, 218 temps, 90,833 s)
+# Bande-son du trailer (version 3, 222 temps, 92,5 s)
 
 `python mixe.py` refait les trois WAV, à l'identique (avec `--mesure` : réécrit aussi `mesures.txt`, environ 45 s).
 `evenements.tsv` : les sons écrits à la main, un par ligne, à retoucher librement. Les autres viennent du vrai jeu : `mixe.py` les lit dans `carte.json` et dans les listes des prises.

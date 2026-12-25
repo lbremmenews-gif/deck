@@ -631,7 +631,17 @@ temps	type	force	pano	hauteur	duree	options	quoi
 207.44	souffle	-13	-0.6>0.6	0	0.6	avant=0.3;centre=1800	la ligne de genre
 212.4	souffle	-12	0.1>0.4	2	0.7	avant=0.4;centre=1500	le bonnet s'envole
 212.98	volets	-3	-0.6>0.6	1	0.4		le ruban se retourne
-213	tampon	3	0	-2		rouge=1;gros=0.4;salle=0.25	« WISHLIST NOW »
-213	choc	1	0	0	1.8	taille=0.7;note=La1;clair=0.4;gravats=0;salle=0.35	.
-215.2	oeil_cligne	-12	0	2	0.24		.
-217.4	regard	-9	0	0	0.3		l'œil nous regarde
+213	tampon	0.5	-0.35	1			« COMING »
+213.5	tampon	4	0.2	-3		rouge=1;gros=0.6;salle=0.3	« Q1 2027 »
+213.5	choc	2	0	0	1.8	taille=0.8;note=La1;clair=0.4;gravats=0;salle=0.35	.
+214.98	volets	-5	-0.6>0.6	3	0.35		le second ruban leur tombe dessus
+215.16	tampon	2	0	-1		gros=0.3;salle=0.25	« WISHLIST NOW »
+215.26	couic	-11	-0.69	1			le Rat rentre la tête
+215.4	coassement	-10	-0.23	4	0.4		.
+217.84	regard	-13	-0.23	-3			les trois autres se retournent vers le Hibou
+218	regard	-13	-0.69	5			.
+218.16	regard	-13	0.71	2			.
+218.72	regard	-12	0.23	-5			il cherche un complice
+219.52	regard	-12	0.23	-2			.
+220.5	regard	-9	0	0	0.3		l'œil nous regarde
+220.96	oeil_cligne	-9	0	2	0.35		et cligne
