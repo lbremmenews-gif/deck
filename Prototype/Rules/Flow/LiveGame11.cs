@@ -49,7 +49,7 @@ namespace Deck.Rules.Flow
         public const int Sits = 0, Turned = 1, Dizzy = 2, Corner = 3;                    // ce que fait un joueur
         public const float FrameW = 560f, FrameH = 420f, EdgeX = 320f, WalkY = 392f, LoomY = 462f, PlaceY = 700f, Blind = 125f;
         public static float Seconds = 60f, Film4 = 26f, Film3 = 23f, Fine = 3f, Paws = 9f, Drop = 4f, FlyTime = 0.55f, FrameSpeed = 1700f;
-        public static float Patience = 3.7f, Haste = 0.7f, Breath = 0.9f, TurnTime = 1.4f, DizzyTime = 5f, CornerTime = 7f, Letters = 36f, Shy = 8f, Again = 0.5f;
+        public static float Patience = 3.7f, Haste = 0.7f, Breath = 0.9f, TurnTime = 1.4f, DizzyTime = 5f, CornerTime = 7f, Letters = 36f, Shy = 8f, Again = 0.35f;
         public static float Dash = 560f, Rush = 620f, Run = 900f, PeekMin = 0.5f, PeekMax = 1f; public static int HolderTaste = 60, DizzyTaste = 250;
 
         /// Où est assis ce joueur ; les arbres sont entre les places.
