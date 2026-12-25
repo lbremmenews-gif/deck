@@ -89,7 +89,7 @@ namespace Deck.UI
             return "Une seule fois, tu combats la table seul, avec ton propre deck" + (pool > 0 ? " et " + pool + " PV" : "") + "."
                 + "\n\nSi tu gagnes, la partie est à toi."
                 + "\n\nSi tu perds, tu reviens avec ton jeu du premier jour, "
-                + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous.";
+                + (stake.Length > 0 ? stake + ", " : "") + "et Melchisedec entre dans l'un de vous.";
         }
 
         /// <summary>Le texte du bouton : « SE RÉVÉLER », et la réserve de PV qu'il aurait s'il se révélait maintenant (duel du 12 décembre).</summary>

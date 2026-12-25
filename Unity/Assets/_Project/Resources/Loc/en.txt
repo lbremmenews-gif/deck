@@ -91,7 +91,7 @@ Tu n'accuses personne.	You accuse no one.
 Attaque	Attack
 Parade	Parry
 Pouvoir	Power
-Melchisédech	Melchisédech
+Melchisedec	Melchisedec
 Malédiction	Curse
 elle vient d'une autre version du jeu ({0})	it comes from another version of the game ({0})
 la relecture s'est arrêtée ({0})	the replay stopped ({0})
@@ -542,8 +542,8 @@ Le 	The
 DÉLIVRÉ	DELIVERED
 C'était la bonne âme.	It was the right soul.
 Il revient avec son jeu du premier jour.	They come back with their first-day deck.
-Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	But Melchisédech does not leave. He has entered one of you four. No one knows who.
-Mais Melchisédech est entré dans l'un de vous quatre. Personne ne sait qui.	But Melchisédech has entered one of you four. No one knows who.
+Mais Melchisedec ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	But Melchisedec does not leave. He has entered one of you four. No one knows who.
+Mais Melchisedec est entré dans l'un de vous quatre. Personne ne sait qui.	But Melchisedec has entered one of you four. No one knows who.
 INNOCENT	INNOCENT
 Ce n'était pas la bonne âme.	It was not the right soul.
 37,2. Sang chaud. Les serveurs en smoking, déçus, lui reprennent sa coupe.	98.9. Warm blood. The waiters in tuxedos, disappointed, take back their glass.
@@ -1088,15 +1088,15 @@ Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	The 
 Une Voix de plus	One more Voice
 Au prochain combat, tu as une Voix de plus.	Next combat, you have one more Voice.
 Sceau de Chair	Seal of Flesh
-Au combat final, Melchisédech a 10 % de PV en plus.	In the final combat, Melchisédech has 10% more HP.
+Au combat final, Melchisedec a 10 % de PV en plus.	In the final combat, Melchisedec has 10% more HP.
 Sceau de Colère	Seal of Wrath
-Au combat final, Melchisédech commence avec +1 Force.	In the final combat, Melchisédech starts with +1 Strength.
+Au combat final, Melchisedec commence avec +1 Force.	In the final combat, Melchisedec starts with +1 Strength.
 Sceau de Hâte	Seal of Haste
 Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	In the final combat, you draw 1 more card per turn and have 1 more energy on the first turn.
 Sceau du Trône	Seal of the Throne
-Au combat final, Le Greffier se tient à côté de Melchisédech.	In the final combat, the Clerk stands beside Melchisédech.
+Au combat final, Le Greffier se tient à côté de Melchisedec.	In the final combat, the Clerk stands beside Melchisedec.
 Sceau du Silence	Seal of Silence
-Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent pas.	In the final combat, the first 4 Marks laid on Melchisédech do not take.
+Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	In the final combat, the first 4 Marks laid on Melchisedec do not take.
 La Chute	The Fall
 Qu'un autre que toi tombe à terre pendant ce combat.	Someone other than you falls during this combat.
 La Lenteur	Slowness
@@ -1189,7 +1189,7 @@ Personne ne reçoit rien.	No one receives anything.
 Il ouvre. Des mites, un cintre : le reliquaire est vide.	They open it. Moths, a hanger: the reliquary is empty.
 Le Couronnement	The Coronation
 Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu'une tête.	On a cushion, something too beautiful for you. It wants only one head.
-Une relique insigne pour un seul. Donnée au possédé, elle est perdue pour la table et rend Melchisédech plus solide au combat final.	A distinguished relic for one player. Given to the Possessed, it is lost to the table and makes Melchisédech sturdier in the final combat.
+Une relique insigne pour un seul. Donnée au possédé, elle est perdue pour la table et rend Melchisedec plus solide au combat final.	A distinguished relic for one player. Given to the Possessed, it is lost to the table and makes Melchisedec sturdier in the final combat.
 Désigner qui la reçoit	Choose who receives it
 Il choisit une relique insigne parmi trois.	They choose a distinguished relic out of three.
 Il la prend. Elle était à sa taille.	They take it. It was their size.
@@ -1265,7 +1265,7 @@ Le Fez	The Fez
 Un fez rouge sur un portemanteau. « Ne se rend pas. » Griffé dessous : « IL M'ALLAIT BIEN. »	A red fez on a coat rack. "Not returnable." Scratched underneath: "IT SUITED ME."
 Il ne tombe pas sur tes yeux. Enfin quelque chose à ta taille.	It doesn't fall over your eyes. Finally something your size.
 Il te va. Garde-le pour le jour où tu changeras d'habits.	It suits you. Keep it for the day you change clothes.
-Une seule fois par partie. La table coiffe un joueur, qui garde le fez jusqu'au bout. Rien ne se passe sur le moment, quel que soit son camp. Au combat final, le fez sert le camp de celui qui le porte : s'il est à la table, toute la table est aidée ; s'il tient Melchisédech, c'est Melchisédech qui est aidé. Comme la possession peut changer de tête au tribunal, le porteur devient l'enjeu de toute la fin de partie.	Only once per game. The table crowns a player, who keeps the fez to the end. Nothing happens right away, whatever their side. In the final combat, the fez serves the side of whoever wears it: if they are at the table, the whole table is helped; if they hold Melchisédech, Melchisédech is helped. Since the possession can change heads at the trial, the wearer becomes the stake of the whole endgame.
+Une seule fois par partie. La table coiffe un joueur, qui garde le fez jusqu'au bout. Rien ne se passe sur le moment, quel que soit son camp. Au combat final, le fez sert le camp de celui qui le porte : s'il est à la table, toute la table est aidée ; s'il tient Melchisedec, c'est Melchisedec qui est aidé. Comme la possession peut changer de tête au tribunal, le porteur devient l'enjeu de toute la fin de partie.	Only once per game. The table crowns a player, who keeps the fez to the end. Nothing happens right away, whatever their side. In the final combat, the fez serves the side of whoever wears it: if they are at the table, the whole table is helped; if they hold Melchisedec, Melchisedec is helped. Since the possession can change heads at the trial, the wearer becomes the stake of the whole endgame.
 Désigner qui porte le fez	Choose who wears the fez
 Le désigné le garde jusqu'au combat final : le fez aide alors son camp.	The chosen one keeps it until the final combat: the fez then helps their side.
 Il le coiffe. Il lui va très bien. C'est ce qui inquiète.	They put it on. It suits them very well. That is what is worrying.
@@ -1277,8 +1277,8 @@ Toutes ses cartes sont montrées à la table.	All their cards are shown to the t
 Le portique sonne. Tout est étalé par terre.	The gate beeps. Everything is spread out on the floor.
 Le Jugement	The Judgment
 Cent bancs vides. Le juge est une robe sans personne dedans. Il lui faut un nom.	A hundred empty benches. The judge is a robe with no one inside. It needs a name.
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	By raised paw. If it's the Possessed, they are delivered, the others receive a relic and Melchisédech secretly changes host. An innocent? They are cursed, and the Tithe rises.
-La délibération demandée par Loïc. Juger juste rapporte gros (trois reliques) mais remet la possession en jeu ; juger faux maudit un innocent et nourrit Melchisédech. Le possédé pousse vers un innocent sans en avoir l'air.	The deliberation. Judging right pays big (three relics) but puts the possession back in play; judging wrong curses an innocent and feeds Melchisédech. The Possessed pushes toward an innocent without seeming to.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	By raised paw. If it's the Possessed, they are delivered, the others receive a relic and Melchisedec secretly changes host. An innocent? They are cursed, and the Tithe rises.
+La délibération demandée par Loïc. Juger juste rapporte gros (trois reliques) mais remet la possession en jeu ; juger faux maudit un innocent et nourrit Melchisedec. Le possédé pousse vers un innocent sans en avoir l'air.	The deliberation. Judging right pays big (three relics) but puts the possession back in play; judging wrong curses an innocent and feeds Melchisedec. The Possessed pushes toward an innocent without seeming to.
 Désigner qui l'on juge	Choose who is judged
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et la Dîme monte.	The Possessed is delivered and the others receive a relic. An innocent receives Disgrace, and the Tithe rises.
 Le Karaoké du King	The King's Karaoke
@@ -1418,7 +1418,7 @@ S'il l'emporte, chaque signataire gagne 10 PV et améliore une carte.	If it wins
 De profil, la carte-pizza est un peu ronde. Le président pleure.	In profile, the pizza map is a little round. The president cries.
 La Pyramide à l'Œil	The Pyramid with the Eye
 Une pyramide en carton. « Rejoignez la société la plus secrète du monde. Horaires au dos. »	A cardboard pyramid. "Join the most secret society in the world. Opening hours on the back."
-De l'argent facile contre un cadeau à Melchisédech. Le possédé signe volontiers, mais un loyal fauché aussi : le compte ne dit rien de plus.	Easy money in exchange for a gift to Melchisédech. The Possessed signs gladly, but so might a broke loyal player: the count says nothing more.
+De l'argent facile contre un cadeau à Melchisedec. Le possédé signe volontiers, mais un loyal fauché aussi : le compte ne dit rien de plus.	Easy money in exchange for a gift to Melchisedec. The Possessed signs gladly, but so might a broke loyal player: the count says nothing more.
 Signer	Sign
 Tu gagnes 40 pièces. La Dîme monte de 1.	You gain 40 coins. The Tithe rises by 1.
 Refuser	Refuse
@@ -1482,7 +1482,7 @@ Chacun perd 4 PV et améliore deux cartes.	Each loses 4 HP and upgrades two card
 Mardi passe. L'abri fera une très belle cave.	Tuesday passes. The shelter will make a lovely cellar.
 Le Chapeau d'Alu	The Tinfoil Hat
 Le vendeur en porte trois : « Avec ça, plus rien n'entre dans votre tête. »	The seller wears three: "With this, nothing gets into your head anymore."
-Un petit choix personnel, pour rire. Le chapeau ne protège évidemment pas de Melchisédech.	A small personal choice, for fun. The hat obviously does not protect against Melchisédech.
+Un petit choix personnel, pour rire. Le chapeau ne protège évidemment pas de Melchisedec.	A small personal choice, for fun. The hat obviously does not protect against Melchisedec.
 Le mettre	Put it on
 Tu as 1 énergie de plus au premier tour de tes 2 prochains combats.	You have 1 more energy on the first turn of your next 2 combats.
 Le revendre	Sell it
@@ -1609,9 +1609,9 @@ Dans son deck : {0}, et un « Membre fantôme ».	In their deck: {0}, and a "Pha
 L'Œil qui frappe	The Striking Eye
 L'Œil qui réveille	The Waking Eye
 L'Œil qui piège	The Snaring Eye
-Melchisédech n'avait déjà plus d'yeux à perdre.	Melchisédech had no more eyes to lose.
-Melchisédech sourit : il avait déjà tous ses yeux ouverts.	Melchisédech smiles: he already had all his eyes open.
-Un œil de Melchisédech a voulu s'ouvrir. Le silence l'a gardé fermé.	One of Melchisédech's eyes tried to open. The silence kept it shut.
+Melchisedec n'avait déjà plus d'yeux à perdre.	Melchisedec had no more eyes to lose.
+Melchisedec sourit : il avait déjà tous ses yeux ouverts.	Melchisedec smiles: he already had all his eyes open.
+Un œil de Melchisedec a voulu s'ouvrir. Le silence l'a gardé fermé.	One of Melchisedec's eyes tried to open. The silence kept it shut.
 Ton œil ne s'est pas ouvert : le silence l'a gardé fermé. Il est perdu pour cet étage.	Your eye did not open: the silence kept it shut. It is lost for this floor.
 L'œil s'est ouvert. Personne ne sait que c'était toi.	The eye opened. No one knows it was you.
 double dégâts	double damage
@@ -1621,9 +1621,9 @@ Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la
 On ne tue pas ce qui a encore les yeux ouverts.	You do not kill what still has its eyes open.
 Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.	After the heroes' turn, a major angel comes to fight at your side. It's free, only once.
 Le dernier piège. Vous étiez déjà dedans.	The last trap. You were already in it.
-Melchisédech perd un œil : il n'aura pas {0} au combat final.	Melchisédech loses an eye: he won't have {0} in the final combat.
-Melchisédech rit : {0} lui revient pour le combat final.	Melchisédech laughs: {0} returns to him for the final combat.
-Melchisédech rit : {0} se rouvre.	Melchisédech laughs: {0} reopens.
+Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec loses an eye: he won't have {0} in the final combat.
+Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec laughs: {0} returns to him for the final combat.
+Melchisedec rit : {0} se rouvre.	Melchisedec laughs: {0} reopens.
 {0} % de dégâts en plus	{0}% more damage
 {0} tourne les yeux vers {1}.	{0} turns its eyes toward {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	The Striking Eye opens on {0}: this turn, the angels deal them {1}. Someone at this table wanted it.
@@ -1660,14 +1660,14 @@ Une Bouchée arrive dans la main de {0}.	A Mouthful arrives in the hand of {0}.
 {0} prend le coup à la place de {1} : {2}.	{0} takes the blow in place of {1}: {2}.
 
 # ArcanaFinal.cs
-Les roues du Trône tournent : Melchisédech gagne 1 énergie par tour.	The wheels of the Throne turn: Melchisédech gains 1 energy per turn.
-Melchisédech choisit ce qu'il va faire.	Melchisédech chooses what he will do.
-Melchisédech pose une carte face cachée.	Melchisédech lays a card face down.
-Melchisédech a parlé. À la table de jouer.	Melchisédech has spoken. The table's turn to play.
+Les roues du Trône tournent : Melchisedec gagne 1 énergie par tour.	The wheels of the Throne turn: Melchisedec gains 1 energy per turn.
+Melchisedec choisit ce qu'il va faire.	Melchisedec chooses what he will do.
+Melchisedec pose une carte face cachée.	Melchisedec lays a card face down.
+Melchisedec a parlé. À la table de jouer.	Melchisedec has spoken. The table's turn to play.
 ne rapportera rien (aucune carte avant elle)	will bring nothing (no card before it)
-Melchisédech annonce « {0} » : {1}.	Melchisédech announces "{0}": {1}.
+Melchisedec annonce « {0} » : {1}.	Melchisedec announces "{0}": {1}.
 Face cachée : {0}	Face down: {0}
-Melchisédech : « {0} ».	Melchisédech: "{0}".
+Melchisedec : « {0} ».	Melchisedec: "{0}".
 va rejouer « {0} »	will replay "{0}"
 
 # ArcanaFioles.cs
@@ -1816,7 +1816,7 @@ Le sac est pour toi seul. La corde brûle les deux.	The bag is for you alone. Th
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée, {4} carte louche.	{0}: {1} damage, {2} given to the others, {3} energy left over, {4} shady card.
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée.	{0}: {1} damage, {2} given to the others, {3} energy left over.
 {0} pièces pour chacun	{0} coins each
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisédech se rouvre. Chacun verra la patte de son voisin de gauche.	A church poor box. Each secretly slips in 0 to {0} loaves ({1} coins per loaf). At {2} loaves or more, everyone gains {3} HP and the most generous gets a voucher for the Mole. Otherwise, all is lost and an eye of Melchisédech reopens. Each will see the paw of their left-hand neighbor.
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	A church poor box. Each secretly slips in 0 to {0} loaves ({1} coins per loaf). At {2} loaves or more, everyone gains {3} HP and the most generous gets a voucher for the Mole. Otherwise, all is lost and an eye of Melchisedec reopens. Each will see the paw of their left-hand neighbor.
 Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	A church poor box. Each secretly slips in 0 to {0} loaves ({1} coins per loaf). At {2} loaves or more, everyone gains {3} HP and the most generous gets a voucher for the Mole. Otherwise, all is lost and the Tithe rises. Each will see the paw of their left-hand neighbor.
 Si les deux tiennent, chacun à la table gagne {0} pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes {1} pièces et vous perdez {2} PV tous les deux. La table ne saura pas qui a lâché.	If both hold, everyone at the table gains {0} coins and both get a voucher. If you let go, you gain {1} coins and you both lose {2} HP. The table won't know who let go.
 {0} Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, {1}. Avec la Cendre, {2}. On verra les jetons, pas qui a posé lequel.	{0} Name two envoys. Each draws two tokens in secret and lays one. With the Bread, {1}. With the Ash, {2}. Everyone will see the tokens, not who laid which.
@@ -1827,14 +1827,14 @@ Dans le tronc : {0} pain (il en fallait {1}).	In the poor box: {0} loaf (it need
 Le pain est partagé : chacun récupère {0} PV.	The bread is shared: each recovers {0} HP.
 Le plus généreux : {0}. Un bon pour la Taupe.	The most generous: {0}. A voucher for the Mole.
 Les plus généreux : {0}. Un bon pour la Taupe.	The most generous: {0}. A voucher for the Mole.
-Pas assez. Le tronc garde tout, et un œil de Melchisédech se rouvre.	Not enough. The poor box keeps everything, and an eye of Melchisédech reopens.
+Pas assez. Le tronc garde tout, et un œil de Melchisedec se rouvre.	Not enough. The poor box keeps everything, and an eye of Melchisedec reopens.
 Pas assez. Le tronc garde tout, et la Dîme monte d'un cran.	Not enough. The poor box keeps everything, and the Tithe rises a notch.
 À patte levée. {0}. {1} et {2} y vont.	Show of paws. {0}. {1} and {2} go.
 À patte levée. {0}. {1} et {2} descendent.	Show of paws. {0}. {1} and {2} go down.
 Dans le sac, tu tires : {0} et {1}.	In the bag, you draw: {0} and {1}.
 {0} et {1} sont descendus.	{0} and {1} went down.
 La corde a tenu. Le sac remonte : {0} pièces pour chacun, et un bon pour chacun des deux.	The rope held. The bag comes up: {0} coins each, and a voucher for each of the two.
-Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisédech se rouvre.	Both let go. The bag stayed at the bottom, and an eye of Melchisédech reopens.
+Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisedec se rouvre.	Both let go. The bag stayed at the bottom, and an eye of Melchisedec reopens.
 Les deux ont lâché. Le sac est resté au fond, et la Dîme monte d'un cran.	Both let go. The bag stayed at the bottom, and the Tithe rises a notch.
 La corde a lâché d'un côté : pas de sac pour la table, et les pattes brûlées pour les deux ({0} PV).	The rope gave way on one side: no bag for the table, and burned paws for both ({0} HP).
 Tu as lâché. Le sac est à toi : {0} pièces.	You let go. The bag is yours: {0} coins.
@@ -1868,8 +1868,8 @@ Le possédé	The Possessed
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, gâcher un mystère. Il a aussi quatre sabotages et déplace la Porte une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.	They see the whole map. Their three eyes each serve once per floor: double the blows on a hero, heal an angel, spoil a mystery. They also have four sabotages and move the Door once. You see the effect, never who. From floor 2, they can reveal themselves.
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une seule fois, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.	They see the whole map. Their three eyes each serve once per floor: double the blows on a hero, heal an angel, trap a tile. Only once, they move the Door. You see the effect, never who. From the 2nd floor, they can reveal themselves.
 L'enquête, le tribunal et la fin	The inquiry, the trial and the end
-Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin. Battez-le, ou tombez tous.	After a combat, the Mole gives a lead; once per floor, the Possessed replaces it with a false one. True ones leave 2 suspects. At each Door, the trial votes: unmasked, they cost Melchisédech an eye, whom they play at the end. Beat him, or all fall.
-Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisédech : il joue comme les autres, et il travaille en secret à faire tomber la table.	You climb to Paradise to undo it, one heaven after another. But one of you is possessed by Melchisédech: they play like the others, and work in secret to bring the table down.
+Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin. Battez-le, ou tombez tous.	After a combat, the Mole gives a lead; once per floor, the Possessed replaces it with a false one. True ones leave 2 suspects. At each Door, the trial votes: unmasked, they cost Melchisedec an eye, whom they play at the end. Beat him, or all fall.
+Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisedec : il joue comme les autres, et il travaille en secret à faire tomber la table.	You climb to Paradise to undo it, one heaven after another. But one of you is possessed by Melchisedec: they play like the others, and work in secret to bring the table down.
 Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant.	They announce their blow above their head, then they strike the whole table. Each blocks for themselves. Block only lasts one turn: it drops back to zero at the start of the next turn.
 Entre deux combats	Between two combats
 Les événements	The events
@@ -1878,9 +1878,9 @@ Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'
 L'enquête	The inquiry
 Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste à un seul joueur, vraie sauf si le possédé l'a échangée. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier.	After each combat, a report tells everyone what each one did, and the Mole slips a lead to only one player, true unless the Possessed swapped it. It states a fact, never a name: up to you to find who in the report. Note who you rule out, pin your suspicion. At night, one more lead: that one can lie, the Possessed can falsify it.
 Le Conseil, le tribunal et la fin	The Council, the trial and the end
-Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent.	After each guardian, the Council: elect a Chief, vote on who gets the Trumps, pin a suspect. A single trial, halfway through the game: the table votes to deliver the one it believes possessed. In the last combat, the Possessed plays Melchisédech: the table wins if it beats him, he wins if all heroes fall.
+Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	After each guardian, the Council: elect a Chief, vote on who gets the Trumps, pin a suspect. A single trial, halfway through the game: the table votes to deliver the one it believes possessed. In the last combat, the Possessed plays Melchisedec: the table wins if it beats him, he wins if all heroes fall.
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	You draw {0} cards and receive {1} energy. Everyone plays at the same time: talk to each other, that's where combos are born. What you don't play goes to the discard pile.
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Climb the {0} floors of Paradise: on each, find the Door and defeat its guardian. At the very top, Melchisédech. But one of you is possessed by him, and works in secret to bring you down.
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Climb the {0} floors of Paradise: on each, find the Door and defeat its guardian. At the very top, Melchisedec. But one of you is possessed by him, and works in secret to bring you down.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	The tiles are hidden and you start from the middle. You only see the tiles you crossed and the Carole Hotels. At each step, the Chief chooses where to go, and the angels grow stronger: don't dawdle. Draw on it with the marker.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	The tiles are hidden and you start from the middle. You only see the tiles you crossed and the Carole Hotels. At each step, a direction is voted on, and the angels grow stronger: don't dawdle. Draw on it with the marker.
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	One Chief per floor: pick someone you trust. Only they see around and read the ball. They give the number of steps, the true one or another, and choose the direction. Once per floor, "I object!" shows the ball: if they lied, they fall; otherwise, you lose {0} HP.
@@ -1896,8 +1896,8 @@ Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After the first combat, you receive a pack of {0} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule deux fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {0} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball twice. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat for {0} coins.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball {0} [time|times]. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat {1} coins.
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes: if unmasked, the Possessed costs Melchisédech an eye. At the last Door, they play Melchisédech: beat him, or all fall.
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisédech: beat him, or all fall.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes: if unmasked, the Possessed costs Melchisedec an eye. At the last Door, they play Melchisedec: beat him, or all fall.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisedec: beat him, or all fall.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	You start with simple attacks and Block. After each combat, you choose one card among three: it's added to your deck, with no limit. Cards of the same style go together: that's how a deck gets strong. The path is voted. At the Carole Hotel, you heal and buy. You carry up to {0} vials.
 
 # ArcanaGame.Council.cs
@@ -1969,24 +1969,24 @@ Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscr
 
 # ArcanaGame.Devil.cs
 Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Last night, at the Carole Hotel, someone pushed open door 145 and signed the Devil's contract.
-Il a payé pour porter Melchisédech. L'ancien possédé est délivré.	They paid to carry Melchisédech. The former Possessed is delivered.
+Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	They paid to carry Melchisedec. The former Possessed is delivered.
 Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	No one knows who signed, nor who was delivered. The Mole's old records are worth nothing now: they're burned.
 La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	The floor's Door has moved: the earlier announcements are worthless now.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	"Not tonight. My quill is still smoking. Come back next time."
-Tu signes. Melchisédech entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	You sign. Melchisédech enters you. When you leave the hotel, the table will know someone signed: never who.
+Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	You sign. Melchisedec enters you. When you leave the hotel, the table will know someone signed: never who.
 Le pacte	The pact
-C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	You're the one who signed. Melchisédech is in you: you see the whole map, and the Door's new location.
-C'est toi qui as signé. Melchisédech est en toi : sers-le sans te montrer.	You're the one who signed. Melchisédech is in you: serve him without showing yourself.
+C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	You're the one who signed. Melchisedec is in you: you see the whole map, and the Door's new location.
+C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	You're the one who signed. Melchisedec is in you: serve him without showing yourself.
 LA CHAMBRE 145	ROOM 145
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	"Deal's done. I take nothing back, I give nothing back."
-Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Psst… The Devil sold your seat: Melchisédech has left you. You keep your deck, your relics and your vials. Your share is {0} coins.
+Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Psst… The Devil sold your seat: Melchisedec has left you. You keep your deck, your relics and your vials. Your share is {0} coins.
 C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	It was your seat he sold. You are delivered, and your share was waiting under your door: {0} coins.
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: 1 seat bought from the Devil, that of {1}.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: {1} seats sold by the Devil, the last one to them.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	"Your seat, I sold it. Here's your share: {0} coins. You're free. Well, like them."
 « Toi, tu es déjà à lui. Ta place est à vendre : {0} pièces. Le premier qui les pose la prend. »	"You, you're already his. Your seat is for sale: {0} coins. The first to put them down takes it."
 « Pssst… Je vends une place : celle du possédé. {0} pièces, pas une de moins. Essaie le Manchot. »	"Psst… I'm selling a seat: the Possessed's. {0} coins, not one less. Try the One-Armed Bandit."
-« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisédech t'habitera. Personne ne le saura. »	"Psst… I'm selling a seat: the Possessed's. {0} coins. Sign, and Melchisédech will dwell in you. No one will know."
+« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	"Psst… I'm selling a seat: the Possessed's. {0} coins. Sign, and Melchisedec will dwell in you. No one will know."
 
 # ArcanaGame.Envelope.cs
 Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	At the Carole Hotel, envelopes slid under doors. The coins arrived at once.
@@ -1999,35 +1999,35 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	On the map: a neighboring mystery (or the Treasure) is spoiled, the table loses HP there. It sees nothing.
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	On the map: a neighboring tile is trapped. It hides one more major angel in combat, or a spoiled mystery (or Treasure). The table sees nothing.
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). 	If they were really possessed, their secret purse loses 1 Tithe (good for the table). If they were innocent, the Possessed's purse gains 1 Tithe (good for Melchisédech). 
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	If they were really possessed, their secret purse loses 1 Tithe (good for the table). If they were innocent, the Possessed's purse gains 1 Tithe (good for Melchisedec). 
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	and the table only reads "Someone paid the Tithe", exactly as for an ordinary purchase by the Possessed. So the penalty points at no one.
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	and the table does not know why. So the penalty points at no one.
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	Possessed, they can find it "empty": it costs them 1 Tithe, and since
 Possédé, il peut le trouver « vide », et comme	Possessed, they can find it "empty", and since
-chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech	each signature raises the Tithe by 1, which serves Melchisédech
-si quelqu'un signe, un œil de Melchisédech se rouvre	if someone signs, an eye of Melchisédech reopens
+chaque signature fait monter la Dîme de 1, ce qui sert Melchisedec	each signature raises the Tithe by 1, which serves Melchisedec
+si quelqu'un signe, un œil de Melchisedec se rouvre	if someone signs, an eye of Melchisedec reopens
 Lâcher coûte de la Dîme au possédé, et un honnête	Letting go costs the Possessed Tithe, and an honest player
 Le possédé peut lâcher exprès, et un honnête	The Possessed can let go on purpose, and an honest player
  (1 Dîme)	 (1 Tithe)
 La Dîme monte de 1.	The Tithe rises by 1.
-Un œil de Melchisédech se rouvre.	An eye of Melchisédech reopens.
+Un œil de Melchisedec se rouvre.	An eye of Melchisedec reopens.
 la Dîme monte de 1	the Tithe rises by 1
-un œil de Melchisédech se rouvre	an eye of Melchisédech reopens
+un œil de Melchisedec se rouvre	an eye of Melchisedec reopens
 Opprobre, et la Dîme monte.	Disgrace, and the Tithe rises.
-Opprobre, et Melchisédech retrouve un œil.	Disgrace, and Melchisédech gets an eye back.
+Opprobre, et Melchisedec retrouve un œil.	Disgrace, and Melchisedec gets an eye back.
 Un innocent ? Il est maudit, et la Dîme monte.	An innocent? They are cursed, and the Tithe rises.
-Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	An innocent? They are cursed, and Melchisédech gets an eye back.
+Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	An innocent? They are cursed, and Melchisedec gets an eye back.
 et la Dîme monte.	and the Tithe rises.
-et un œil de Melchisédech se rouvre.	and an eye of Melchisédech reopens.
+et un œil de Melchisedec se rouvre.	and an eye of Melchisedec reopens.
 la Dîme monte	the Tithe rises
 Dîme	Tithe
-Nouvel étage : Melchisédech rouvre ses trois yeux.	New floor: Melchisédech reopens his three eyes.
+Nouvel étage : Melchisedec rouvre ses trois yeux.	New floor: Melchisedec reopens his three eyes.
 Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.	Your eyes reopen. An eye unused before the Door will be lost for this floor.
 L'Œil qui piège s'est ouvert : une case voisine est piégée. Personne ne sait laquelle, ni qui l'a voulu.	The Snaring Eye has opened: a neighboring tile is trapped. No one knows which, nor who wanted it.
 Déplacer la Porte	Move the Door
 La Porte a changé de place	The Door has moved
 En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	In the blink of an eye, the floor's Door has gone far away: the Possessed wanted it. Who is it? No one knows.
-Il ne pourra plus le faire, sauf si Melchisédech change d'âme.	They won't be able to do it again, unless Melchisédech changes souls.
+Il ne pourra plus le faire, sauf si Melchisedec change d'âme.	They won't be able to do it again, unless Melchisedec changes souls.
 Derrière la Porte, sur une marche, il y a un Atout pour chacun.	Behind the Door, on a step, there's a Trump for everyone.
 La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien.	The table is one step from the Door. Move it now: it will go far away, and everything they know will be worthless.
 La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois.	The table is only 2 steps from the Door. It's time to move it: you'll only do it once.
@@ -2038,9 +2038,9 @@ En combat : ce tour-ci, les anges font double dégâts au héros choisi. La tabl
 En combat : ce tour-ci, les anges font {0} % de dégâts en plus au héros choisi. La table le voit, sans savoir qui l'a voulu.	In combat: this turn, the angels deal {0}% more damage to the chosen hero. The table sees it, without knowing who wanted it.
 En combat : un ange au choix regagne la moitié de la vie qu'il a perdue.	In combat: an angel of your choice regains half of the life it lost.
 En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	In combat: an angel of your choice regains {0}% of the life it lost.
-Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisédech aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Your three eyes, each once per floor: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. The table sees the effect, never who. An eye still closed at the Door is lost for the floor. If you're unmasked, Melchisédech will have one less eye in the final combat; if an innocent is condemned, he gets it back. Once, you can move the Door.
-Tu portes Melchisédech. {0}	You carry Melchisédech. {0}
-{0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0} reopens: Melchisédech can use it once more on this floor.
+Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Your three eyes, each once per floor: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. The table sees the effect, never who. An eye still closed at the Door is lost for the floor. If you're unmasked, Melchisedec will have one less eye in the final combat; if an innocent is condemned, he gets it back. Once, you can move the Door.
+Tu portes Melchisedec. {0}	You carry Melchisedec. {0}
+{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0} reopens: Melchisedec can use it once more on this floor.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the Door to move and the Revelation.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the Door to move.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, the Door to move and the Revelation.
@@ -2199,7 +2199,7 @@ La Porte de l'étage est tombée. Avant de monter, le tribunal.	The floor's Door
 Le Gardien parle	The Guardian speaks
 C'est sûr, et noté sur la carte.	It's certain, and noted on the map.
 La Nuit tombe	Night falls
-Vous avez fait trop de pas : Melchisédech vient à vous.	You took too many steps: Melchisédech comes to you.
+Vous avez fait trop de pas : Melchisedec vient à vous.	You took too many steps: Melchisedec comes to you.
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	You took too many steps: the Door's guardian comes to you.
 Une élection : la Dîme monte de 1.	An election: the Tithe rises by 1.
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	New Possessed: they get all their sabotages back, each once.
@@ -2228,7 +2228,7 @@ La Repousse	The Regrowth
 Son bras repousse. Il retrouve toute son énergie.	Their arm grows back. They regain all their energy.
 Une source tiède. Personne n'a rien à y faire repousser.	A lukewarm spring. No one has anything to grow back.
 Elle est là. Derrière, la Terre.	There it is. Behind it, the Earth.
-Devant, Melchisédech.	Ahead, Melchisédech.
+Devant, Melchisedec.	Ahead, Melchisedec.
 La Porte de l'étage	The floor's Door
 Elle est là.	There it is.
 Devant, quelqu'un vous attend.	Ahead, someone is waiting for you.
@@ -2243,10 +2243,10 @@ Les anges s'écartent. Pas de combat, donc pas de cartes.	The angels step aside.
 Quelqu'un n'a pas de quoi payer. Les anges referment le passage.	Someone can't pay. The angels close the passage again.
 Personne ne porte le fardeau contre son gré. Les anges referment le passage.	No one carries the burden against their will. The angels close the passage again.
 Combattre	Fight
-Melchisédech revient en toi. Tu as mangé, encore.	Melchisédech returns into you. You have eaten, again.
-Melchisédech est entré en toi. Tu as mangé.	Melchisédech has entered you. You have eaten.
-Melchisédech est entré dans une autre âme. Ce n'est pas toi.	Melchisédech has entered another soul. It is not you.
-Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.	But Melchisédech remains: he has entered one of you. No one knows who.
+Melchisedec revient en toi. Tu as mangé, encore.	Melchisedec returns into you. You have eaten, again.
+Melchisedec est entré en toi. Tu as mangé.	Melchisedec has entered you. You have eaten.
+Melchisedec est entré dans une autre âme. Ce n'est pas toi.	Melchisedec has entered another soul. It is not you.
+Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.	But Melchisedec remains: he has entered one of you. No one knows who.
 La Porte est plus au nord que cette case.	The Door is further north than this tile.
 La Porte est plus au sud que cette case.	The Door is further south than this tile.
 La Porte est sur la même ligne que cette case.	The Door is on the same row as this tile.
@@ -2260,12 +2260,12 @@ Gâter	Spoil
 Lâcher un ange majeur	Release a major angel
 Fausser la Porte	Rig the Door
 Troubler la boule	Cloud the ball
-Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.	A neighboring event (or the Treasure) becomes a Priest's Altar: the table loses HP there, Melchisédech grows stronger. It sees nothing.
+Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	A neighboring event (or the Treasure) becomes a Priest's Altar: the table loses HP there, Melchisedec grows stronger. It sees nothing.
 Une case voisine devient un mini-boss. La table ne voit rien.	A neighboring tile becomes a mini-boss. The table sees nothing.
 Si la table entre sur cette case voisine, la Porte saute ailleurs.	If the table steps onto this neighboring tile, the Door jumps elsewhere.
 La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois.	The next ball read by someone other than you lies by 2 steps. You can do it twice.
 Quelque chose d'horrible va se passer.	Something horrible is about to happen.
-Melchisédech a ouvert tous ses yeux à cet étage.	Melchisédech has opened all his eyes on this floor.
+Melchisedec a ouvert tous ses yeux à cet étage.	Melchisedec has opened all his eyes on this floor.
 Il lui reste un œil à ouvrir à cet étage.	He has one eye left to open on this floor.
 C'était son dernier sabotage : il n'en a plus aucun.	That was their last sabotage: they have none left.
 C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant.	That was the Snaring Eye: it will only reopen on the next floor.
@@ -2273,11 +2273,11 @@ La Carte au trésor	The Treasure Map
 Chaque pas rend les anges plus forts.	Each step makes the angels stronger.
 Le Pain rompu	The Broken Bread
 Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	A broken loaf, still warm. One of you has already eaten here.
-Melchisédech n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisédech has opened no eye on this floor: the bread gives him nothing back.
+Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec has opened no eye on this floor: the bread gives him nothing back.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	The Possessed had not yet sabotaged any tile: the bread gives them nothing back.
 Tu regagnes {0} PV.	You regain {0} HP.
 Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Everyone chooses for themselves, in secret. The believer swears a distance to the table, true one time in two. Everyone will know how many believed, never who.
-Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.	Paradise has {0} floors. Each has its guarded Door. At the very top, Melchisédech.
+Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Paradise has {0} floors. Each has its guarded Door. At the very top, Melchisedec.
 Étage {0} sur {1} : {2}.	Floor {0} out of {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Before the floor's Door: {0}. The Night fed it: +{1}% HP.
 Devant la Porte de l'étage : {0}.	Before the floor's Door: {0}.
@@ -2302,17 +2302,17 @@ Le bras de {0}	The arm of {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	A chopping block. Whoever gives their arm has no energy every other turn. In exchange, everyone receives a relic and {0} upgraded cards.
 La cloche sonne : la Porte a bougé de {0} cases.	The bell rings: the Door has moved {0} tiles.
 Les annonces d'avant ne valent plus rien. {0}	The earlier announcements are worthless now. {0}
-Chacun perd {0} PV. Melchisédech aura {1} % de PV en plus au combat final.	Each loses {0} HP. Melchisédech will have {1}% more HP in the final combat.
+Chacun perd {0} PV. Melchisedec aura {1} % de PV en plus au combat final.	Each loses {0} HP. Melchisedec will have {1}% more HP in the final combat.
 Le possédé avait gâté cette case. {0}	The Possessed had spoiled this tile. {0}
 Un coffre ! Chacun gagne {0} PV, et la table reçoit une relique.	A chest! Everyone gains {0} HP, and the table receives a relic.
 Une source tiède. {0} y plonge l'épaule.	A lukewarm spring. {0} dips their shoulder in.
 Ton objectif secret : {0}. {1}	Your secret objective: {0}. {1}
-Les Autels et la Nuit : Melchisédech a {0} % de PV en plus.	The Altars and the Night: Melchisédech has {0}% more HP.
-Les AutelsLa Nuit : Melchisédech a {0} % de PV en plus.	The AltarsThe Night: Melchisédech has {0}% more HP.
-Les Autels : Melchisédech a {0} % de PV en plus.	The Altars: Melchisédech has {0}% more HP.
- et la Nuit : Melchisédech a {0} % de PV en plus.	 and the Night: Melchisédech has {0}% more HP.
-La Nuit : Melchisédech a {0} % de PV en plus.	The Night: Melchisédech has {0}% more HP.
- : Melchisédech a {0} % de PV en plus.	: Melchisédech has {0}% more HP.
+Les Autels et la Nuit : Melchisedec a {0} % de PV en plus.	The Altars and the Night: Melchisedec has {0}% more HP.
+Les AutelsLa Nuit : Melchisedec a {0} % de PV en plus.	The AltarsThe Night: Melchisedec has {0}% more HP.
+Les Autels : Melchisedec a {0} % de PV en plus.	The Altars: Melchisedec has {0}% more HP.
+ et la Nuit : Melchisedec a {0} % de PV en plus.	 and the Night: Melchisedec has {0}% more HP.
+La Nuit : Melchisedec a {0} % de PV en plus.	The Night: Melchisedec has {0}% more HP.
+ : Melchisedec a {0} % de PV en plus.	: Melchisedec has {0}% more HP.
 Égalité. Le Chef tranche : {0}.	A tie. The Chief decides: {0}.
 {0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} wears the crown: +{1} max HP, a full heal and a pack of cards.
 La table fouille la malle : un paquet de cartes pour chacun.	The table rummages through the trunk: a pack of cards for each.
@@ -2349,7 +2349,7 @@ Un parchemin avec une croix rouge, à {0} d'ici. Elle est marquée sur la carte 
 Là-bas, chacun gagnera {0} PV et une carte améliorée, et la table une relique.	There, everyone will gain {0} HP and an upgraded card, and the table a relic.
 {0} se rouvre : tu peux t'en servir encore une fois à cet étage.	{0} reopens: you can use it once more on this floor.
 Tu retrouves un sabotage : {0}.	You get back a sabotage: {0}.
-Un œil de Melchisédech se rouvre. {0}	An eye of Melchisédech reopens. {0}
+Un œil de Melchisedec se rouvre. {0}	An eye of Melchisedec reopens. {0}
 Le possédé vient de retrouver un sabotage déjà usé. {0}	The Possessed has just got back a sabotage already used. {0}
 
 # ArcanaGame.Slot.cs
@@ -2424,7 +2424,7 @@ Pour chaque vainqueur	For each victor
 Un œil en moins	One eye less
 Mais…	But…
 Il est encore là	He's still here
-Melchisédech est entré dans l'un de vous.	Melchisédech has entered one of you.
+Melchisedec est entré dans l'un de vous.	Melchisedec has entered one of you.
 La Taupe	The Mole
 Fiches brûlées	Records burned
 Elles parlaient de l'ancien possédé.	They spoke of the former Possessed.
@@ -2490,14 +2490,14 @@ Le Carole Hotel. La Taupe a gardé vos chambres.	The Carole Hotel. The Mole kept
 Le Carole Hotel. Une chambre, une soupe, un comptoir.	The Carole Hotel. A room, a soup, a counter.
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	The trial. Everyone slips a ballot under the door: a name, or nothing.
 Pas de majorité. Personne n'est condamné.	No majority. No one is condemned.
-Mais Melchisédech ne part pas. Il est entré dans une autre âme.	But Melchisédech does not leave. He has entered another soul.
+Mais Melchisedec ne part pas. Il est entré dans une autre âme.	But Melchisedec does not leave. He has entered another soul.
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	You are delivered. You remember everything he did with your paws.
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Deliverance. The table breathes, heals, and each of the others receives a powerful relic.
-Mais Melchisédech est entré dans une autre âme.	But Melchisédech has entered another soul.
+Mais Melchisedec est entré dans une autre âme.	But Melchisedec has entered another soul.
 La Dîme monte.	The Tithe rises.
 Les fiches de la Taupe	The Mole's records
 Les fiches de la Taupe ne valent plus rien : on les brûle.	The Mole's records are worthless now: they get burned.
-Melchisédech tombe. Le Paradis se referme comme un livre.	Melchisédech falls. Paradise closes like a book.
+Melchisedec tombe. Le Paradis se referme comme un livre.	Melchisedec falls. Paradise closes like a book.
 Les Restes sont tombés. Le pain est servi.	The Remnants have fallen. The bread is served.
 LA MAIN	THE HAND
 DÉPART	START
@@ -2561,7 +2561,7 @@ La Taupe compte au toucher. {0}. Fiches blanches : {1}.	The Mole counts by touch
 La Taupe compte au toucher. {0}.	The Mole counts by touch. {0}.
 La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	The Mole counts by touch. No name. Blank ballots: {0}.
 La Taupe compte au toucher. Aucun nom.	The Mole counts by touch. No name.
-{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0} carried Melchisédech: they are delivered. The table breathes and heals.
+{0} portait Melchisedec : il est délivré. La table souffle et se soigne.	{0} carried Melchisedec: they are delivered. The table breathes and heals.
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} had eaten nothing, and receives Disgrace. {1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} had eaten nothing, and receives Disgrace, and the Tithe rises.
 Fiches blanches : {0}.	Blank ballots: {0}.
@@ -2570,12 +2570,12 @@ Tu paies : {0}.	You pay: {0}.
 Mention « {0} »	Stamp "{0}"
 La Taupe te garde ta chambre : tu gagnes {0} PV, une fois par passage.	The Mole keeps your room for you: you gain {0} HP, once per visit.
 Ne garde que {0} cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.	Keep only {0} cards of your deck, the ones you choose. The others are forgotten for good.
-Melchisédech tombe et lâche {0}. Le Paradis se referme comme un livre.	Melchisédech falls and drops {0}. Paradise closes like a book.
-Les Restes sont tombés. {0} portait Melchisédech, et s'assoit à table. Le pain est servi.	The Remnants have fallen. {0} carried Melchisédech, and sits down at the table. The bread is served.
+Melchisedec tombe et lâche {0}. Le Paradis se referme comme un livre.	Melchisedec falls and drops {0}. Paradise closes like a book.
+Les Restes sont tombés. {0} portait Melchisedec, et s'assoit à table. Le pain est servi.	The Remnants have fallen. {0} carried Melchisedec, and sits down at the table. The bread is served.
 Tu le sais, toi : c'est la bonne. {0}	You know it: it's the right one. {0}
 
 # ArcanaGueule.cs
-Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	Gulp: if the angel has a third of its life or less left, the Snake swallows it whole and receives a Mouthful. A guardian or Melchisédech is too big: the Snake tears a Mouthful from it, only one per turn.
+Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	Gulp: if the angel has a third of its life or less left, the Snake swallows it whole and receives a Mouthful. A guardian or Melchisedec is too big: the Snake tears a Mouthful from it, only one per turn.
 La peau repousse : quand le Serpent n'a plus rien à piocher (pioche et défausse vides), ses cartes Muées reviennent dans sa défausse. Les jetons et les pouvoirs ne reviennent pas.	The skin grows back: when the Snake has nothing left to draw (draw and discard piles empty), its Molted cards come back to its discard pile. Tokens and powers do not come back.
 Ventre : 1 point par Bouchée avalée, gardé toute la partie (12 au plus). Crochet et Le Boa frappent plus fort avec lui.	Belly: 1 point per Mouthful swallowed, kept all game (12 at most). Hook and The Boa hit harder with it.
 Bouchée	Mouthful
@@ -3036,11 +3036,11 @@ Bulles	Bubbles
 Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	The Bubbles: they burst at the start of its next turn, harder than a blow. The Eel: it becomes Slippery, and the next angel blow misses. The Fishing: it replays the best cards of its discard pile.
 Respiration	Breathing
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	At the end of its turn, each unspent energy becomes a bubble of 5 on a random angel.
-Il se débloque quand les héros battent Melchisédech.	Unlocked when the heroes beat Melchisédech.
+Il se débloque quand les héros battent Melchisedec.	Unlocked when the heroes beat Melchisedec.
 Croc	Fang
 La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	The Pack: it bites when an ally attacks, and its Fang grows. The Hunt: it picks a Prey; every blow hurts it more. The Guard Dog: it stands in front of its allies and bites whoever touches them.
 Bon Chien	Good Dog
-Il se débloque quand le possédé gagne avec Melchisédech.	Unlocked when the Possessed wins with Melchisédech.
+Il se débloque quand le possédé gagne avec Melchisedec.	Unlocked when the Possessed wins with Melchisedec.
 Les Bulles	The Bubbles
 Souffle des bulles : elles éclatent au début de ton prochain tour, en plus gros.	Blow bubbles: they burst at the start of your next turn, bigger.
 Deviens Glissant : le prochain coup d'ange passe à côté.	Become Slippery: the next angel blow misses.
@@ -3418,13 +3418,13 @@ coûte {0} énergie au lieu de {1}	costs {0} energy instead of {1}
 {0} au lieu de {1}	{0} instead of {1}
 
 # ArcanaRun.cs
-Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle.	Melchisédech has lost his three eyes. He fights blind.
-Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	Melchisédech opens his three eyes one last time: they are in his hand from the first turn.
+Melchisedec a perdu ses trois yeux. Il se bat à l'aveugle.	Melchisedec has lost his three eyes. He fights blind.
+Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	Melchisedec opens his three eyes one last time: they are in his hand from the first turn.
  et 	 and 
-Melchisédech n'a plus aucun œil.	Melchisédech has no eye left.
+Melchisedec n'a plus aucun œil.	Melchisedec has no eye left.
 Un seul œil dans sa main, dès le premier tour.	Only one eye in his hand, from the first turn.
-Melchisédech ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisédech opens one last time the only eye he has left: {0}, in his hand from the first turn.
-Melchisédech ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisédech opens one last time the two eyes he has left: {0}, in his hand from the first turn.
+Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec opens one last time the only eye he has left: {0}, in his hand from the first turn.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec opens one last time the two eyes he has left: {0}, in his hand from the first turn.
 Ses trois yeux dans sa main, dès le premier tour.	His three eyes in his hand, from the first turn.
 Deux yeux dans sa main, dès le premier tour.	Two eyes in his hand, from the first turn.
 Règne de {0} combats sans être démasqué : +{1} % de PV.	Reign of {0} combats without being unmasked: +{1}% HP.
@@ -3867,7 +3867,7 @@ Chien	Dog
 Collection	Collection
 Flèches : feuilleter   ·   Échap : refermer	Arrows: leaf through   ·   Esc: close
 Cartes que tout le monde peut trouver, et les malédictions.	Cards anyone can find, and the curses.
-Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main.	The cards Melchisédech plays in the last combat, when the Possessed takes him in hand.
+Les cartes que Melchisedec joue au dernier combat, quand le possédé le prend en main.	The cards Melchisedec plays in the last combat, when the Possessed takes him in hand.
 Une relique à gagner.	A relic to earn.
 Flèche : encore à voir	Arrow: more to see
 Raccourcis	Shortcuts
@@ -4048,13 +4048,13 @@ TU ES DÉLIVRÉ	YOU ARE DELIVERED
 TA PLACE EST À VENDRE	YOUR SEAT IS FOR SALE
 PAS CE SOIR	NOT TONIGHT
 VRAIMENT ? CLIQUE ENCORE	REALLY? CLICK AGAIN
-Melchisédech est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	Melchisédech is in you: you are the Possessed. The table will know a pact was signed, never by whom.
+Melchisedec est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	Melchisedec is in you: you are the Possessed. The table will know a pact was signed, never by whom.
 Quelqu'un a déjà signé à ce passage. Un seul contrat à la fois : reviens au prochain hôtel.	Someone already signed on this visit. Only one contract at a time: come back at the next hotel.
 IL TE MANQUE {0} PIÈCES	YOU'RE MISSING {0} COINS
 IL TE MANQUE {0} PIÈCE	YOU'RE MISSING {0} COIN
 SIGNER  ·  {0}	SIGN  ·  {0}
-Ta place est vendue : Melchisédech est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	Your seat is sold: Melchisédech has left you. Your share, {0} coins, is in your purse.
-C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisédech sort de toi, et tu touches {1} pièces.	It's your seat he's selling. If someone puts down {0} coins, Melchisédech leaves you, and you get {1} coins.
+Ta place est vendue : Melchisedec est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	Your seat is sold: Melchisedec has left you. Your share, {0} coins, is in your purse.
+C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisedec sort de toi, et tu touches {1} pièces.	It's your seat he's selling. If someone puts down {0} coins, Melchisedec leaves you, and you get {1} coins.
 Signe, et tu deviens le possédé : l'ancien est délivré et reçoit {0} pièces. La table saura qu'un pacte a été signé, jamais par qui.	Sign, and you become the Possessed: the former one is delivered and receives {0} coins. The table will know a pact was signed, never by whom.
 
 # CombatScreen.Door.cs
@@ -4095,7 +4095,7 @@ Les autres choisissent en même temps. La table voit quel paquet tu prends, pas 
 Les autres choisissent en même temps. Personne ne voit ta carte.	The others choose at the same time. No one sees your card.
 dégâts	damage
 LES RESTES L'EMPORTENT	THE REMNANTS PREVAIL
-MELCHISÉDECH L'EMPORTE	MELCHISÉDECH PREVAILS
+MELCHISEDEC L'EMPORTE	MELCHISEDEC PREVAILS
 L'ordonné	The Ordained
 Meilleur tour	Best turn
 REJOUER	PLAY AGAIN
@@ -4156,7 +4156,7 @@ LE MURMURE	THE WHISPER
 Rien à te souffler pour l'instant.	Nothing to whisper to you for now.
 CE QUE SAIT LA TABLE	WHAT THE TABLE KNOWS
 En combat, elle voit l'œil s'ouvrir, jamais qui l'a voulu.	In combat, it sees the eye open, never who wanted it.
-Si elle te démasque, Melchisédech perd un œil.	If it unmasks you, Melchisédech loses an eye.
+Si elle te démasque, Melchisedec perd un œil.	If it unmasks you, Melchisedec loses an eye.
 LA RÉVÉLATION	THE REVELATION
 le bouton rouge, en combat	the red button, in combat
 à l'étage suivant	on the next floor
@@ -4166,7 +4166,7 @@ Toi contre la table, une seule fois, avec ton propre deck.	You against the table
 Si tu gagnes	If you win
 La partie est à toi.	The game is yours.
 Si tu perds	If you lose
-Tu reprends ton premier deck, et Melchisédech change d'hôte.	You get your first deck back, and Melchisédech changes host.
+Tu reprends ton premier deck, et Melchisedec change d'hôte.	You get your first deck back, and Melchisedec changes host.
 LE DERNIER COMBAT	THE LAST COMBAT
 DÉJÀ FAIT	ALREADY DONE
 Une seule fois dans la partie.	Only once per game.
@@ -4529,14 +4529,14 @@ FIN DU TOUR	END TURN
 À TERRE	DOWN
 REPRENDRE MON TOUR	TAKE BACK MY TURN
 EN ATTENTE	WAITING
-Bonus de Melchisédech	Melchisédech's bonuses
+Bonus de Melchisedec	Melchisedec's bonuses
 Tes bonus	Your bonuses
 Tu t'es révélé.	You revealed yourself.
-Tu tiens Melchisédech.	You hold Melchisédech.
+Tu tiens Melchisedec.	You hold Melchisedec.
 Les Restes jouent. Ils voient ce que tu as annoncé.	The Remnants play. They see what you announced.
-Consigne de Melchisédech	Melchisédech's instruction
+Consigne de Melchisedec	Melchisedec's instruction
 Il choisit	He chooses
-MELCHISÉDECH	MELCHISÉDECH
+MELCHISEDEC	MELCHISEDEC
 Révélation en duel	Revelation duel
 Il joue	They play
 LA TABLE	THE TABLE
@@ -4655,7 +4655,7 @@ FÊTE FORAINE	FUNFAIR
 On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.	You heal here: it's almost the only place to regain life. You can also upgrade and remove cards.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.	A hard combat. Once beaten, the Guardian tells the true distance to the floor's Door.
 La Porte de l'étage, gardée par un sous-boss.	The floor's Door, guarded by a sub-boss.
-La dernière Porte : Melchisédech et le combat final.	The last Door: Melchisédech and the final combat.
+La dernière Porte : Melchisedec et le combat final.	The last Door: Melchisedec and the final combat.
 La table est partie d'ici.	The table left from here.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	A combat against angels. After the victory, everyone chooses a pack of cards.
 Un combat plus dur, mieux payé.	A harder combat, better paid.
@@ -4667,8 +4667,8 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 Un événement rare, qu'on ne trouve qu'ici.	A rare event, found only here.
 Une couronne, une seule : la table choisit qui la porte.	A crown, just one: the table chooses who wears it.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	If it rings, the Door moves and everything announced before is worth nothing.
-Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	A trap: everyone loses HP and Melchisédech grows stronger for the final combat.
-Melchisédech la garde. Y entrer lance le combat final.	Melchisédech guards it. Entering starts the final combat.
+Un piège : chacun y perd des PV et Melchisedec se renforce pour le combat final.	A trap: everyone loses HP and Melchisedec grows stronger for the final combat.
+Melchisedec la garde. Y entrer lance le combat final.	Melchisedec guards it. Entering starts the final combat.
 La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.	The table can give the arm of one of its own here, for a relic and upgraded cards.
 Une source tiède : le bras donné y repousse.	A warm spring: the given arm grows back here.
 Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.	The Conclave: the floor's Chief is voted again here. On a tie, the current Chief keeps their seat.
@@ -4680,7 +4680,7 @@ Le Paradis	Paradise
 cases sombres : toi seul les vois	dark tiles: only you see them
   ·  tribunal à la fin de l'étage	  ·  trial at the end of the floor
 La marche	The march
-Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	The more the table walks, the stronger the angels get, and Melchisédech too.
+Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	The more the table walks, the stronger the angels get, and Melchisedec too.
 OÙ ALLER ?	WHERE TO?
 Où aller ?	Where to?
 Tu tranches seul : clique une direction.	You decide alone: click a direction.
@@ -4793,7 +4793,7 @@ Pas {0}  ·  la Nuit est tombée{1}	Step {0}  ·  Night has fallen{1}
 Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Step {0}  ·  Night falls in {1} [step|steps]{2}
 Pas {0}  ·  la Nuit tombe au pas {1}	Step {0}  ·  Night falls at step {1}
 Plus la table marche, plus les anges sont forts. Au pas {0} de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	The more the table walks, the stronger the angels get. At step {0} of the floor, Night falls: the Door's guardian comes to you, stronger.
-Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisédech vient à vous, plus fort.	The more the table walks, the stronger the angels get. At step {0}, Night falls: Melchisédech comes to you, stronger.
+Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisedec vient à vous, plus fort.	The more the table walks, the stronger the angels get. At step {0}, Night falls: Melchisedec comes to you, stronger.
 Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	Your ring commands: click a direction, the table leaves at once. No more voting. {0} [use|uses] left.
 L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	The Devil's ring commands: {0} chooses the direction alone, {1} more [time|times]. Tell them what you think.
 Le Chef choisit seul où va la table. S'il est trop lent ({0} s après son annonce), la table élit un autre Chef. « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd {1} PV.	The Chief alone chooses where the table goes. If they're too slow ({0} s after their announcement), the table elects another Chief. "I object!", once per floor: the ball is shown to everyone. If they lied, the Chief falls; otherwise, the objector loses {1} HP.
@@ -4854,14 +4854,14 @@ Vers le {0}	Toward the {0}
 Chaque pas sur la carte réveille les anges, pour toute la partie. Après {0} pas, leur vie et leurs coups atteignent {1} de leur force de départ. Plus la table tarde à trouver la Porte, plus les combats sont durs.	Each step on the map wakes the angels, for the whole game. After {0} steps, their life and blows reach {1} of their starting strength. The longer the table takes to find the Door, the harder the combats.
 On voit de loin : {0}.	Seen from afar: {0}.
 Étage {0}	Floor {0}
-ÉTAGE {0}  ·  {1}  ·  MELCHISÉDECH	FLOOR {0}  ·  {1}  ·  MELCHISÉDECH
+ÉTAGE {0}  ·  {1}  ·  MELCHISEDEC	FLOOR {0}  ·  {1}  ·  MELCHISEDEC
 ÉTAGE {0}  ·  {1}	FLOOR {0}  ·  {1}
 ÉTAGE {0}  ·  PASSÉ	FLOOR {0}  ·  PASSED
-ÉTAGE {0}  ·  MELCHISÉDECH	FLOOR {0}  ·  MELCHISÉDECH
+ÉTAGE {0}  ·  MELCHISEDEC	FLOOR {0}  ·  MELCHISEDEC
 ÉTAGE {0}  ·  ?	FLOOR {0}  · ?
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	Paradise has {0} floors. On each, a Door guarded by a sub-boss. At the very top, Melchisédech. You are here.
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	Paradise has {0} floors. On each, a Door guarded by a sub-boss. At the very top, Melchisédech. This one is behind you.
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech.	Paradise has {0} floors. On each, a Door guarded by a sub-boss. At the very top, Melchisédech.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Vous êtes ici.	Paradise has {0} floors. On each, a Door guarded by a sub-boss. At the very top, Melchisedec. You are here.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Celui-ci est derrière vous.	Paradise has {0} floors. On each, a Door guarded by a sub-boss. At the very top, Melchisedec. This one is behind you.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec.	Paradise has {0} floors. On each, a Door guarded by a sub-boss. At the very top, Melchisedec.
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  FLOOR {1} OF {2}
 LE PARADIS  ·  PAS {0}	PARADISE  ·  STEP {0}
 
@@ -4908,10 +4908,10 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	A hedge trimmed to the inch. Everything is the same height.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Glass as far as the eye can see. Below, your reflections move a beat late.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Counters, stamps, a queue. Take a number.
-Une table immense, déjà mise. Melchisédech garde la dernière Porte.	An immense table, already set. Melchisédech guards the last Door.
+Une table immense, déjà mise. Melchisedec garde la dernière Porte.	An immense table, already set. Melchisedec guards the last Door.
 Nouvel étage	New floor
 DERNIER ÉTAGE	LAST FLOOR
-Melchisédech garde la Porte de cet étage.	Melchisédech guards this floor's Door.
+Melchisedec garde la Porte de cet étage.	Melchisedec guards this floor's Door.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Find the floor's Door. A sub-boss guards it.
 Le pas	The step
 Vers le nord	Toward the north
@@ -5192,10 +5192,10 @@ Le possédé se révèle	The Possessed reveals themselves
 SÛR ? RECLIQUE	SURE? CLICK AGAIN
 pas de carte démoniaque	no demonic card
 , révélé	, revealed
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisédech entre dans l'un de vous.	Only once, you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {1}, and Melchisédech enters one of you.
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	Only once, you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisédech enters one of you.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisédech entre dans l'un de vous.	Only once, you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {0}, and Melchisédech enters one of you.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	Only once, you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisédech enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {1}, and Melchisedec enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {0}, and Melchisedec enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
 SE RÉVÉLER  <size=80%>· {0} PV</size>	REVEAL YOURSELF  <size=80%>· {0} HP</size>
 RÉVÉLER : ÉTAGE {0}	REVEAL: FLOOR {0}
 Se révéler : à l'étage {0}	Reveal yourself: on floor {0}
@@ -5256,13 +5256,13 @@ Réussi sans te trahir : ta Dîme monte de 1.	Done without giving yourself away:
 Tu en reçois un au début de chaque combat. Réussis-le sans te trahir, et ta Dîme monte de 1.	You get one at the start of each combat. Do it without giving yourself away, and your Tithe rises by 1.
 TA DÎME	YOUR TITHE
 Pièces	Coins
-Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	It rises by 1 each time a Chief is elected, when a Council doesn't put you under watch, and with each secret objective done. Spend 1 to trap a Trump at the Council, or to spoil an event if they name you. What you keep makes Melchisédech stronger in the last combat.
-Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	It rises when you complete your secret objective. Spend it at the shadow shop, outside combat. What you keep makes Melchisédech stronger in the last combat.
+Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	It rises by 1 each time a Chief is elected, when a Council doesn't put you under watch, and with each secret objective done. Spend 1 to trap a Trump at the Council, or to spoil an event if they name you. What you keep makes Melchisedec stronger in the last combat.
+Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	It rises when you complete your secret objective. Spend it at the shadow shop, outside combat. What you keep makes Melchisedec stronger in the last combat.
 <color=#c2412b><b><cspace=0.04em>POUR LE DERNIER COMBAT</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>FOR THE LAST COMBAT</cspace></b></color>
 <color=#c2412b><b><cspace=0.04em>TES SCEAUX</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>YOUR SEALS</cspace></b></color>
 <color=#c2412b><b><cspace=0.04em>ACHATS EN ATTENTE</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>PENDING PURCHASES</cspace></b></color>
 <color=#c2412b><b><cspace=0.04em>TA FAUSSE PISTE</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>YOUR FALSE LEAD</cspace></b></color>
-<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisédech plus fort à la fin.</color></i>	<i><color=#b9ac8f>Stay hidden. Each combat passed without being unmasked makes Melchisédech stronger at the end.</color></i>
+<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisedec plus fort à la fin.</color></i>	<i><color=#b9ac8f>Stay hidden. Each combat passed without being unmasked makes Melchisedec stronger at the end.</color></i>
 au bas de la carte, pendant le vote de direction	at the bottom of the map, during the direction vote
 Fait	Done
 FAIT	DONE
@@ -5359,7 +5359,7 @@ Coûte {0} au lieu de {1}	Costs {0} instead of {1}
 
 # CombatScreen.Top.cs
 Ma classe	My class
-Les yeux de Melchisédech	Melchisédech's eyes
+Les yeux de Melchisedec	Melchisedec's eyes
 Carte (C)	Map (C)
 Deck (D)	Deck (D)
 Nombre de cartes	Number of cards
@@ -5379,7 +5379,7 @@ Cartes muées	Molted cards
 Cet œil est perdu, car le possédé a été démasqué.	This eye is lost, because the Possessed was unmasked.
 Déjà ouvert à cet étage. Il se rouvre à l'étage suivant.	Already open on this floor. It reopens on the next floor.
 Pas encore ouvert à cet étage.	Not open yet on this floor.
- Melchisédech ne l'aura pas au combat final.	 Melchisédech won't have it in the final combat.
+ Melchisedec ne l'aura pas au combat final.	 Melchisedec won't have it in the final combat.
 Cartes en main	Cards in hand
 A fini	Done
 {0} Il peut encore déplacer la Porte, une seule fois.	{0} They can still move the Door, only once.
@@ -5389,7 +5389,7 @@ Pièces : {0}	Coins: {0}
 Ton deck (D) : {0} cartes	Your deck (D): {0} cards
 ÉVEIL +{0} %	AWAKENING +{0}%
 PAS {0}  ·  <color=#E8735A>{1}</color>  ·  {2}	STEP {0}  ·  <color=#E8735A>{1}</color>  ·  {2}
-Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	Melchisédech has three eyes. Each opens once per floor: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. The table sees the effect, never who. Unmasking the Possessed makes him lose one for the final combat.
+Melchisedec a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	Melchisedec has three eyes. Each opens once per floor: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. The table sees the effect, never who. Unmasking the Possessed makes him lose one for the final combat.
 Le possédé peut encore le faire, une seule fois. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. Personne ne sait qui l'a fait.	The Possessed can still do it, only once. During the direction vote, the Door goes far from here, to a never-seen tile. The announcements are worth nothing now, and the Chief must read the ball again. No one knows who did it.
 Le possédé peut encore le faire, une seule fois. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	The Possessed can still do it, only once. During the direction vote, the Door goes far from here, to a never-seen tile. The announcements are worth nothing now, and a new Chief is elected. No one knows who did it.
 Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. Personne ne sait qui l'a fait.	The Possessed already did it. A new Possessed can do it again. During the direction vote, the Door goes far from here, to a never-seen tile. The announcements are worth nothing now, and the Chief must read the ball again. No one knows who did it.
@@ -5424,8 +5424,8 @@ chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin)	each of your vic
 Gagné sur {0}, au combat de la Révélation. Chacun des vainqueurs en garde un bout.	Won from {0}, in the Revelation combat. Each of the victors keeps a piece.
 
 # CombatScreen.Unlock.cs
-Les Restes ont fait tomber Melchisédech.\nDans les décombres du Paradis,\nun bocal est resté debout.	The Remnants brought down Melchisédech.\nIn the rubble of Paradise,\none jar remained standing.
-Melchisédech a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Melchisédech won. The bread is served.\nUnder the table, someone was waiting for the leftovers.
+Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout.	The Remnants brought down Melchisedec.\nIn the rubble of Paradise,\none jar remained standing.
+Melchisedec a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Melchisedec won. The bread is served.\nUnder the table, someone was waiting for the leftovers.
 Il souffle des bulles qui éclatent au tour suivant,\nglisse entre les coups\net repêche ses meilleures cartes.	It blows bubbles that burst the next turn,\nslips between blows\nand fishes out its best cards.
 Il mord l'ange que ses alliés attaquent,\ntraque une Proie\net encaisse les coups à la place des autres.	It bites the angel its allies attack,\nhunts a Prey\nand takes the blows for the others.
 NOUVEAU HÉROS	NEW HERO
@@ -5476,7 +5476,7 @@ COMBAT N° {0}	COMBAT NO. {0}
 La Taupe a glissé une piste {0}.	The Mole slipped a lead {0}.
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	Whom does Melchisédech inhabit? Drop your ballot on a name, or leave it blank. Secret vote.
+Qui Melchisedec habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	Whom does Melchisedec inhabit? Drop your ballot on a name, or leave it blank. Secret vote.
 tu n'accuses personne	you accuse no one
 Toujours deux suspects	Always two suspects
 tu ne nommes personne	you name no one
@@ -5526,7 +5526,7 @@ Le journal révèle qui était le traître.	The log reveals who the traitor was.
 Choix secret envoyé. En attente des autres…	Secret choice sent. Waiting for the others…
 Le camp	The camp
 La nuit tombe sur le campement. Que fais-tu ?	Night falls on the camp. What do you do?
-Désignez celui que Melchisédech habite.	Name the one Melchisédech inhabits.
+Désignez celui que Melchisedec habite.	Name the one Melchisedec inhabits.
 Vote secret envoyé. En attente des autres…	Secret vote sent. Waiting for the others…
 En attente…	Waiting…
 Choix fait. En attente des autres joueurs…	Choice made. Waiting for the other players…
@@ -5684,7 +5684,7 @@ Familier	Familiar
 Il se tient aux pieds du Serpent. En fin de tour, il mord l'ange le plus blessé. Il prend les coups à la place du Serpent. Un seul à la fois : le nouveau garde la Morsure de l'ancien.	It stands at the Snake's feet. At end of turn, it bites the most wounded angel. It takes the blows in the Snake's place. Only one at a time: the new one keeps the old one's Bite.
 Les dégâts du familier quand il mord, pour tout le combat.	The familiar's damage when it bites, for the whole combat.
 Gober	Gulp
-Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : il donne seulement une Bouchée, une par tour.	An angel at a third of its life or less is swallowed: it falls, and the Snake receives a Mouthful. A guardian or Melchisédech is too big: it only gives a Mouthful, one per turn.
+Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : il donne seulement une Bouchée, une par tour.	An angel at a third of its life or less is swallowed: it falls, and the Snake receives a Mouthful. A guardian or Melchisedec is too big: it only gives a Mouthful, one per turn.
 Une carte à 0 énergie : elle donne +1 énergie et +1 Ventre, et ton familier gagne 2 Morsure.	A 0-energy card: it gives +1 energy and +1 Belly, and your familiar gains 2 Bite.
 Rodage	Break-In
 Une carte à 0 énergie : elle fait 4 dégâts, puis quitte le combat.	A 0-energy card: it deals 4 damage, then leaves the combat.
@@ -5695,7 +5695,7 @@ Reprendre en main la carte la plus chère de ta défausse.	Take the most expensi
 Mordre	Bite
 +1 dégât par Croc à chaque morsure du Chien, pour le combat.	+1 damage per Fang with each of the Dog's bites, for the combat.
 Un coup en douce du possédé en combat. Personne ne voit d'où il vient.	A sneaky blow from the Possessed in combat. No one sees where it comes from.
-Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.	What the Possessed amasses as long as they are not unmasked. The more they keep, the stronger Melchisédech is in the last combat.
+Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisedec est fort au dernier combat.	What the Possessed amasses as long as they are not unmasked. The more they keep, the stronger Melchisedec is in the last combat.
 Les trois yeux	The three eyes
 Œil qui frappe	Striking Eye
 Œil qui réveille	Waking Eye
@@ -5725,7 +5725,7 @@ Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont 
 Le Chien mord pour {0} dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.	The Dog bites for {0} damage, +1 per Fang (Strength and Marks count). It automatically bites the target of each ally's first Attack.
 +1 dégât par Croc à chaque morsure du Chien, pour le combat, jusqu'à +{0}.	+1 damage per Fang on each of the Dog's bites, for the combat, up to +{0}.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} cartes et gagne {2} énergie.	The angel the Dog hunts. The Dog's blows and bites deal it +{0}. When it falls, the Dog draws {1} cards and gains {2} energy.
-Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisédech en aura un de moins au combat final.	These are three powers of the Possessed, each usable once per floor. The table sees the effect, never who. If they're unmasked, Melchisédech will have one less in the final combat.
+Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisedec en aura un de moins au combat final.	These are three powers of the Possessed, each usable once per floor. The table sees the effect, never who. If they're unmasked, Melchisedec will have one less in the final combat.
 En combat : ce tour-ci, les anges font à un héros double dégâts.	In combat: this turn, the angels deal a hero double damage.
 En combat : ce tour-ci, les anges font à un héros +{0} % de dégâts.	In combat: this turn, the angels deal a hero +{0}% damage.
 En combat, un ange blessé regagne la moitié des PV qu'il a perdus.	In combat, a wounded angel regains half of the HP it lost.
@@ -5819,13 +5819,13 @@ toujours, 	forever,
 toujours,\n	forever,\n
 Personne d'autre ne le sait.	No one else knows.
 Fais tomber la table sans te faire prendre au tribunal.	Bring the table down without getting caught at the trial.
-Au combat final, c'est toi qui tiendras Melchisédech.	In the final combat, you will hold Melchisédech.
-Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisédech te prête.	Your secret tab opens at the top right: everything Melchisédech lends you.
+Au combat final, c'est toi qui tiendras Melchisedec.	In the final combat, you will hold Melchisedec.
+Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisedec te prête.	Your secret tab opens at the top right: everything Melchisedec lends you.
 J'accepte	I accept
 j'accepte	i accept
 
 # GreyboxUI.cs
-Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.	Fate has fallen on you. You are a priest forever, after the order of Melchisédech.
+Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisedec.	Fate has fallen on you. You are a priest forever, after the order of Melchisedec.
 Sièges	Seats
 État	State
 <b>Journal</b>  <size=16><color=#6f6559>(ce que ce siège a le droit de voir)</color></size>	<b>Log</b>  <size=16><color=#6f6559>(what this seat is allowed to see)</color></size>
@@ -5954,7 +5954,7 @@ Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par
 Le gardien est vaincu. L'étage suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.	The guardian is beaten. The next floor is open. I won't congratulate you. It would slow you down.
 Bien. Un étage de moins. Ne comptez pas ceux qui restent. Ça gâche.	Good. One floor less. Don't count the ones that remain. It spoils things.
 Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.	Here we are. Three against one. You finally know who it was. Some will say they suspected it. They're lying.
-Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	Melchisédech. He had bread brought in. It's the least he could do, given how long you took to climb.
+Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	Melchisedec. He had bread brought in. It's the least he could do, given how long you took to climb.
 Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.	Last page. One of you is sitting on the other side of the table. They look more comfortable there.
 Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	I won't wish you luck. It isn't written.
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	He's losing his temper. It's a sign you were doing something right. It won't last.
@@ -6289,7 +6289,7 @@ Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau.	Two dead 
 Ah. Enfin. Je commençais à trouver le temps long.	Ah. At last. I was beginning to find it long.
 Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table.	Take a good look at this beast. You fed it, healed it, followed it. It was eating at the other table.
 Le masque tombe. Dessous, il y a des cornes. Il y en a toujours.	The mask falls. Underneath, there are horns. There always are.
-Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.	Beaten. Delivered. Don't hug too soon: Melchisédech hasn't left. He changed chairs.
+Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisedec n'est pas parti. Il a changé de chaise.	Beaten. Delivered. Don't hug too soon: Melchisedec hasn't left. He changed chairs.
 Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.	One beast saved, another taken. I won't say which. It would be less fun.
 Un œil s'ouvre au plafond. Il a choisi quelqu'un. Il ne dira pas qui le lui a demandé.	An eye opens on the ceiling. It has chosen someone. It won't say who asked it to.
 Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été entendu.	Someone wished for one of you to be hurt. The wish was heard.
@@ -6408,7 +6408,6 @@ L'hôte a fermé la table (ou Internet a coupé).	The host closed the table (or 
 Action refusée	Action refused
 Accueil et salon	Home and lobby
 Table	Table
-MELCHISEDEC	MELCHISEDEC
 <i>Jusqu'à 4 joueurs. L'un d'eux est possédé.</i>	<i>Up to 4 players. One of them is possessed.</i>
 CRÉER UNE PARTIE EN LIGNE	CREATE AN ONLINE GAME
 <color=#6f6559>ou rejoindre avec le code d'un ami :</color>	<color=#6f6559>or join with a friend's code:</color>
@@ -6436,7 +6435,7 @@ l'onglet du possédé	the Possessed's tab
 les voix du possédé	the Possessed's voices
 Tu paies	You pay
 une ligne privée du possédé	a private line from the Possessed
-la main de Melchisédech	Melchisédech's hand
+la main de Melchisedec	Melchisedec's hand
 QUITTER LE JEU	QUIT GAME
 Impossible de créer la partie : {0}	Could not create the game: {0}
 Connexion à la partie {0}…	Connecting to game {0}…
@@ -6681,11 +6680,11 @@ Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des ro
 Choisis un bagage : trois cartes pour ton deck, ou une relique.	Choose a suitcase: three cards for your deck, or a relic.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. You're the Possessed. Make the table lose without showing yourself. Your powers: the DARK TAB, top right.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	The Snaring Eye, at the bottom of the map: click it, then a neighboring mystery. The table sees nothing. You can do it once per floor.
-Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Last floor. At the Door, you'll play Melchisédech, with the eyes he has left in hand.
+Dernier étage. À la Porte, tu joueras Melchisedec, avec les yeux qui lui restent en main.	Last floor. At the Door, you'll play Melchisedec, with the eyes he has left in hand.
 Un œil peut s'ouvrir : clique-le dans l'ONGLET SOMBRE, puis vise. La table verra l'effet, jamais que c'est toi.	An eye can open: click it in the DARK TAB, then aim. The table will see the effect, never that it's you.
 Tes sabotages, au bas de la carte, une fois chacun : clique-en un, puis une case voisine.	Your sabotages, at the bottom of the map, once each: click one, then a neighboring tile.
-Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisédech plus solide.	Your Tithe went up. Keep it: in the final combat, each point makes Melchisédech sturdier.
-Dernier étage. À la Porte, tu joueras Melchisédech, plus fort si tu es resté caché.	Last floor. At the Door, you'll play Melchisédech, stronger if you stayed hidden.
+Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisedec plus solide.	Your Tithe went up. Keep it: in the final combat, each point makes Melchisedec sturdier.
+Dernier étage. À la Porte, tu joueras Melchisedec, plus fort si tu es resté caché.	Last floor. At the Door, you'll play Melchisedec, stronger if you stayed hidden.
 Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ONGLET SOMBRE.	Your secret objective: {objectif}. Done, your Tithe rises by 1. Reminder in the DARK TAB.
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	You can reveal yourself, only once: two clicks on the red button. You fight the table alone. Win, and you win everything.
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	For 1 Tithe, trap a Trump in secret: whoever plays it will hurt the whole table. Once per Council.
@@ -6702,7 +6701,7 @@ Le chiffre d'une carte est son prix en énergie ; ton énergie est dans le solei
 Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour.	Above the angels: the blow they're preparing. Parry with Block: it only lasts one turn.
 Plus d'énergie ? Clique FIN DU TOUR, à droite.	Out of energy? Click END TURN, on the right.
 Un mot, une pastille, un ange t'échappe ? Laisse ta souris dessus.	A word, a badge, an angel escapes you? Leave your mouse on it.
-Te voilà Melchisédech. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	You are Melchisédech now. Lay your cards on the heroes: they fall after their turn. Bring them all down.
+Te voilà Melchisedec. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	You are Melchisedec now. Lay your cards on the heroes: they fall after their turn. Bring them all down.
 Bien joué. Choisis un paquet de cartes. Le style marqué « ton style » rend ton deck plus fort.	Well played. Choose a pack of cards. The style marked "your style" makes your deck stronger.
 Une carte à gagner. Prends celle qui va avec ton deck, ou rien.	A card to win. Take the one that goes with your deck, or nothing.
 Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	An event. Talk it over, then click your choice. The Possessed votes too.
@@ -6755,7 +6754,7 @@ maintiens clic ou Espace pour passer	hold click or Space to skip
 Première page	First page
 Finir une partie.	Finish a game.
 Les Restes l'emportent	The Remnants prevail
-Battre Melchisédech avec la table.	Beat Melchisédech with the table.
+Battre Melchisedec avec la table.	Beat Melchisedec with the table.
 Le pain est servi	The bread is served
 Gagner en étant le possédé.	Win as the Possessed.
 Délivrance	Deliverance
@@ -6788,9 +6787,9 @@ Tout débloquer	Unlock everything
 TOUT EST DÉBLOQUÉ	EVERYTHING IS UNLOCKED
 TOUT DÉBLOQUER	UNLOCK EVERYTHING
 LE POISSON	THE FISH
-se gagne en battant Melchisédech	won by beating Melchisédech
+se gagne en battant Melchisedec	won by beating Melchisedec
 LE CHIEN	THE DOG
-se gagne quand Melchisédech l'emporte	won when Melchisédech prevails
+se gagne quand Melchisedec l'emporte	won when Melchisedec prevails
 LES PAGES DU LIVRE	THE PAGES OF THE BOOK
 En ligne, les Pages s'ouvrent pour toute la table.	Online, the Pages open for the whole table.
 Tout remettre	Reset everything
@@ -6823,7 +6822,7 @@ CRÉDITS	CREDITS
 # TitleMenu.Notes.cs
 NOTES DE MISE À JOUR	PATCH NOTES
 Bêta 12 · 24 décembre	Beta 12 · December 24
-Melchisédech est bien plus fort.	Melchisédech is much stronger.
+Melchisedec est bien plus fort.	Melchisedec is much stronger.
 Plus de vie, plus d'énergie, plus de cartes.	More life, more energy, more cards.
 Les coups touchent dès que tu joues ta carte.	Blows land as soon as you play your card.
 L'Armure descend coup par coup.	Block goes down blow by blow.
@@ -6857,7 +6856,7 @@ Chaque victoire ouvre une page du Livre.	Each victory opens a page of the Book.
 De nouvelles cartes, reliques et événements.	New cards, relics and events.
 Le Crapaud est plus fort : épée, Forge, Armure.	The Toad is stronger: sword, Forge, Block.
 Ton tour fini se reprend tant qu'un autre joue.	Take back your finished turn while someone still plays.
-Melchisédech montre toutes ses cartes posées.	Melchisédech shows all the cards he has laid.
+Melchisedec montre toutes ses cartes posées.	Melchisedec shows all the cards he has laid.
 Nouvelle musique quand un combat est gagné.	New music when a combat is won.
 Nouveau possédé : tous ses pouvoirs reviennent.	New Possessed: all their powers come back.
 Les pistes laissent toujours deux suspects.	Leads always leave two suspects.
@@ -6881,7 +6880,7 @@ Réglages refaits : plein écran, clavier.	Settings redone: full screen, keyboar
 Des phrases complètes, sans mots qui manquent.	Complete sentences, with no missing words.
 Bêta 8 · 19 décembre	Beta 8 · December 19
 Les anges frappent deux fois plus fort.	The angels hit twice as hard.
-Melchisédech, lui, ne change pas.	Melchisédech doesn't change.
+Melchisedec, lui, ne change pas.	Melchisedec doesn't change.
 Le héros qui se révèle a plus de 1000 PV.	The hero who reveals themselves has over 1000 HP.
 La vie du haut suit celle des cartes.	The life at the top follows the cards' life.
 Le révélé voit toujours ses fioles.	The revealed one always sees their vials.
@@ -6905,7 +6904,7 @@ Une carte qui grossit en main écrit son chiffre du moment, en vert.	A card that
 Bêta 7 bis · 19 décembre	Beta 7 bis · December 19
 Plus aucun flash blanc pendant les combats.	No more white flashes during combats.
 Demandé quatre fois. C'est fait.	Asked four times. Done.
-Melchisédech ne pose plus de carte face cachée.	Melchisédech no longer plays cards face down.
+Melchisedec ne pose plus de carte face cachée.	Melchisedec no longer plays cards face down.
 Les cartes du Hibou changent.	The Owl's cards change.
 Le Crapaud forge moins vite, et sa Cuirasse protège moins.	The Toad forges more slowly, and its Cuirass protects less.
 Les Roues du Trône ont leur animation.	The Wheels of the Throne have their animation.
@@ -6919,7 +6918,7 @@ Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.	Fixe
 Bêta 7 · 18 décembre	Beta 7 · December 18
 Un tribunal à la fin de chaque étage.	A trial at the end of each floor.
 Et des anges plus durs : la table doit se battre.	And tougher angels: the table must fight.
-Il suit les trois yeux de Melchisédech.	They follow Melchisédech's three eyes.
+Il suit les trois yeux de Melchisedec.	They follow Melchisedec's three eyes.
 Il peut déplacer la Porte, une fois dans la partie.	They can move the Door, once per game.
 Un nouvel événement : La Cène.	A new event: The Last Supper.
 LE CHEF	THE CHIEF
@@ -6941,17 +6940,17 @@ L'élection du Chef est refaite.	The Chief's election is redone.
 « Le Grand Oubli » au bazar de Salem : ne garde que vingt cartes.	"The Great Forgetting" at Salem's bazaar: keep only twenty cards.
 La mention « Marquée » : la carte est toujours dans ta main de départ.	The "Marked" stamp: the card is always in your starting hand.
 Le jeu pèse moins lourd.	The game weighs less.
-Deux musiques neuves : la Révélation et Melchisédech.	Two new tracks: the Revelation and Melchisédech.
+Deux musiques neuves : la Révélation et Melchisedec.	Two new tracks: the Revelation and Melchisedec.
 Bêta 5 · 12 décembre	Beta 5 · December 12
 Le héros révélé se bat avec son propre deck.	The revealed hero fights with their own deck.
-Et Melchisédech joue les cartes du héros qui le tient.	And Melchisédech plays the cards of the hero who holds him.
+Et Melchisedec joue les cartes du héros qui le tient.	And Melchisedec plays the cards of the hero who holds him.
 Le combat final est plus dur.	The final combat is harder.
 Les intentions des anges s'expliquent au survol.	The angels' intents are explained on hover.
 Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue ».	A trophy for whoever beats the revealed Possessed: "The Devil by the Tail".
 Le dernier étage est deux fois plus petit.	The last floor is half the size.
 Un film à chaque passage d'étage.	A film at each floor change.
 Tous les lieux d'événements sont repeints.	All event places are repainted.
-Un film quand Melchisédech gagne.	A film when Melchisédech wins.
+Un film quand Melchisedec gagne.	A film when Melchisedec wins.
 Le menu, la page noire du possédé et le bazar sont refaits.	The menu, the Possessed's black page and the bazaar are redone.
 Bêta 4 · 11 décembre	Beta 4 · December 11
 Le deck n'a plus de limite.	The deck has no limit anymore.
@@ -7114,7 +7113,7 @@ Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton cho
 Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Its {0} cards enter your deck, {1} basic cards leave it.
 Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Its {0} cards enter your deck, one basic card leaves it.
 Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Only once, you fight the table alone, with your own deck and {0} HP.
-Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	If you lose, you come back with your first-day deck, each of your victors gains "{0}" ({1}, until the end), and Melchisédech enters one of you.
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisedec entre dans l'un de vous.	If you lose, you come back with your first-day deck, each of your victors gains "{0}" ({1}, until the end), and Melchisedec enters one of you.
 attaque le premier qui jouera une carte pour {0} x{1}	attacks the first to play a card for {0} x{1}
 {0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} halves its Mark "{1}" ({2} less).
 {0} coupe en deux sa Marque « {1} ».	{0} halves its Mark "{1}".
@@ -7288,7 +7287,7 @@ Ta direction	Your direction
 Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Click a sign, or a neighboring tile on the map. You can change until everyone has answered.
 Tribunal à la fin de l'étage	Trial at the end of the floor
 Tribunal à l'étage {0}	Trial on floor {0}
-Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Behind the Door, a trial, then the next floor. The more the table walks, the stronger the angels get, and Melchisédech too.
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	Behind the Door, a trial, then the next floor. The more the table walks, the stronger the angels get, and Melchisedec too.
 Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	You alone see the tiles around: tell the table. On a tie, you decide.
 Seul le Chef voit les cases autour. La majorité l'emporte.	Only the Chief sees the tiles around. The majority wins.
 Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	You alone see this number. Tell the truth, or something else.
@@ -7455,7 +7454,7 @@ Il te restera {0}.	You'll have {0} left.
 CRÉER	CREATE
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display and LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: {1} angels finished off.
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	By raised paw. If it's the Possessed, they are delivered, the others receive a relic and Melchisédech secretly changes host. An innocent? They are cursed, and Melchisédech regains an eye.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	By raised paw. If it's the Possessed, they are delivered, the others receive a relic and Melchisedec secretly changes host. An innocent? They are cursed, and Melchisedec regains an eye.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	The angel the Dog hunts. The Dog's blows and bites deal it +{0}. When it falls, the Dog draws {1} card and gains {2} energy.
 Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Change form, then {0} damage to the shadowed angel. Draw {1}.
 pas depuis la prison	not from prison
@@ -7493,7 +7492,7 @@ Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Thi
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Your feet obeyed someone. Not you. Look for the one who isn't surprised.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Once per floor, they open each of their three eyes, move the Door and divert the table.
 Il a aussi quatre sabotages pour la partie.	They also have four sabotages for the game.
-Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Your three eyes, once per floor each: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. Also once per floor, you can move the Door, and divert the table: it goes where you want. The table sees the effect, never who. Unmasked, you cost Melchisédech an eye for the final fight; an innocent condemned gives it back.
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisedec pour le combat final ; un innocent condamné le lui rend.	Your three eyes, once per floor each: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. Also once per floor, you can move the Door, and divert the table: it goes where you want. The table sees the effect, never who. Unmasked, you cost Melchisedec an eye for the final fight; an innocent condemned gives it back.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the table to divert and the Revelation.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the table to divert.
 Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, the table to divert and the Revelation.
@@ -7642,7 +7641,7 @@ Le Gage : l'ange tombe dès qu'il lui reste peu de PV.	Pledge: the angel falls a
 Pastille rouge : malus. Pastille verte : bonus.	Red badge: penalty. Green badge: bonus.
 Montez les {0} étages du Paradis.	Climb the {0} floors of Paradise.
 À chaque étage, trouvez la Porte et battez son gardien.	On each floor, find the Door and beat its guardian.
-Tout en haut, battez Melchisédech, ou tombez tous.	At the very top, beat Melchisédech, or all fall.
+Tout en haut, battez Melchisedec, ou tombez tous.	At the very top, beat Melchisedec, or all fall.
 Mais l'un de vous est possédé par lui, en secret.	But one of you is possessed by him, in secret.
 On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	You start in the middle. The tiles are hidden, except the hotel and the Conclave.
 À chaque pas, le Chef choisit où aller.	At each step, the Chief chooses where to go.
@@ -7668,7 +7667,7 @@ Après un combat, la Taupe donne une piste.	After a fight, the Mole gives a lead
 Une fois par étage, le possédé la remplace par une fausse.	Once per floor, the Possessed swaps it for a false one.
 Les vraies pistes laissent toujours 2 suspects.	True leads always leave 2 suspects.
 À chaque Porte, le tribunal vote.	At every Door, the trial votes.
-Démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin.	Unmasked, they cost Melchisédech an eye, and play him at the end.
+Démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin.	Unmasked, they cost Melchisedec an eye, and play him at the end.
 Un ange barre la route. Il veut {0} pièces de chacun, ou un volontaire pour son fardeau. Sinon, on se bat.	An angel blocks the way. It wants {0} coins from each of you, or a volunteer for its burden. Otherwise, you fight.
 Un ange barre la route.	An angel blocks the way.
 Se battre	Fight
@@ -8332,12 +8331,12 @@ Toi seul le vois.	Only you see it.
 {0} pains	{0} loaves
 Efface toutes les Marques des anges.	Erase all the angels' Marks.
 Si je retrouve quelqu'un, j'ai tout bu avant	If I find someone, I drank it all first
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisédech se rouvre.	In secret. If no one takes an envelope, each gets a true lead and upgrades a card. If only one takes, you keep the card. Otherwise, all is lost, and an eye of Melchisédech reopens.
-Le carnet passe à la broyeuse. Un œil de Melchisédech se rouvre.	The notebook goes through the shredder. An eye of Melchisédech reopens.
-et un œil de Melchisédech se rouvre	and an eye of Melchisédech reopens
+En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	In secret. If no one takes an envelope, each gets a true lead and upgrades a card. If only one takes, you keep the card. Otherwise, all is lost, and an eye of Melchisedec reopens.
+Le carnet passe à la broyeuse. Un œil de Melchisedec se rouvre.	The notebook goes through the shredder. An eye of Melchisedec reopens.
+et un œil de Melchisedec se rouvre	and an eye of Melchisedec reopens
 au est	east
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} blows a bubble of {1} over {2}: it will burst at the start of its next turn.
-Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisédech retrouve un œil.	The Possessed is delivered and the others receive a relic. An innocent receives Disgrace, and Melchisédech gets an eye back.
+Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	The Possessed is delivered and the others receive a relic. An innocent receives Disgrace, and Melchisedec gets an eye back.
 Réchauffer le thermomètre	Warm up the thermometer
 La partie sauvegardée ne peut pas reprendre : {0}. Voici une nouvelle table.	The saved game can't be resumed: {0}. Here is a new table.
 Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).	Game resumed. Give your friends the new code: {code} (it's in the Esc menu too).
@@ -8581,7 +8580,7 @@ Dans son deck : 	In their deck:
  confisque « 	 confiscates "
  bâillonne 	 gags 
  % de dégâts en plus	% more damage
-Melchisédech rit : 	Melchisédech laughs: 
+Melchisedec rit : 	Melchisedec laughs: 
  tourne les yeux vers 	 turns its eyes toward 
 L'Œil qui frappe s'ouvre sur 	The Striking Eye opens on 
  : ce tour-ci, les anges lui font 	: this turn, the angels deal them 
@@ -8602,9 +8601,9 @@ Une Bouchée arrive dans la main de 	A Mouthful arrives in the hand of
  avale une Bouchée : Ventre 	 swallows a Mouthful: Belly 
  prend le coup à la place de 	 takes the blow in place of 
  PV restants).	 HP left).
-Melchisédech annonce « 	Melchisédech announces "
+Melchisedec annonce « 	Melchisedec announces "
 Face cachée : 	Face down: 
-Melchisédech : « 	Melchisédech: "
+Melchisedec : « 	Melchisedec: "
 va rejouer « 	will replay "
  fait boire 	 makes 
  débouche 	 uncorks 
@@ -8848,7 +8847,7 @@ coûte 	costs
  % de PV.	% HP.
 les deux yeux qui lui restent	the two eyes it has left
 le seul œil qui lui reste	the only eye it has left
-Melchisédech ouvre une dernière fois 	Melchisédech opens one last time 
+Melchisedec ouvre une dernière fois 	Melchisedec opens one last time 
 , dans sa main dès le premier tour.	, in his hand from the first turn.
 Règne de 	Reign of 
  sans être démasqué : +	 without being unmasked: +
@@ -9041,7 +9040,7 @@ Le plus généreux : 	The most generous:
 Les plus généreux : 	The most generous: 
 . Un bon pour la Taupe.	. A voucher for the Mole.
 Pas assez. Le tronc garde tout, et 	Not enough. The poor box keeps everything, and 
-un œil de Melchisédech se rouvre.	an eye of Melchisédech reopens.
+un œil de Melchisedec se rouvre.	an eye of Melchisedec reopens.
 la Dîme monte d'un cran.	the Tithe rises a notch.
 À patte levée. 	Show of paws. 
  y vont.	 go.
@@ -9075,7 +9074,7 @@ Après 	After
 Tu pioches 	You draw 
  cartes et reçois 	 cards and receive 
 Montez les 	Climb the 
- étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	 floors of Paradise: on each, find the Door and defeat its guardian. At the very top, Melchisédech. But one of you is possessed by him, and works in secret to bring you down.
+ étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	 floors of Paradise: on each, find the Door and defeat its guardian. At the very top, Melchisedec. But one of you is possessed by him, and works in secret to bring you down.
 le Chef choisit où aller	the Chief chooses where to go
 on vote une direction	a direction is voted on
 , et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	, and the angels grow stronger: don't dawdle. Draw on it with the marker.
@@ -9093,7 +9092,7 @@ chacun des 	each of the
  premiers combats	 first combats
 le premier combat	the first combat
  Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	 Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
-, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisédech: beat him, or all fall.
+, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisedec: beat him, or all fall.
 depuis le dernier Conseil	since the last Council
 dans le chapitre	in the chapter
 . Il touche 	. They get 
@@ -9144,7 +9143,7 @@ C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta p
  pièces. Le premier qui les pose la prend. »	 coins. The first to put them down takes it."
 « Pssst… Je vends une place : celle du possédé. 	"Psst… I'm selling a seat: the Possessed's. 
  pièces, pas une de moins. Essaie le Manchot. »	 coins, not one less. Try the One-Armed Bandit."
- pièces. Signe, et Melchisédech t'habitera. Personne ne le saura. »	 coins. Sign, and Melchisédech will dwell in you. No one will know."
+ pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	 coins. Sign, and Melchisedec will dwell in you. No one will know."
 Ton enveloppe glisse sous la porte 	Your envelope slips under the door 
 , chez 	, to 
  pièces, déjà dans sa bourse. Personne ne saura de qui.	 coins, already in their purse. No one will know from whom.
@@ -9153,8 +9152,8 @@ Ton enveloppe glisse sous la porte 	Your envelope slips under the door
  de la vie qu'il a perdue.	 of the life it lost.
 Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. 	Your three eyes, each once per floor: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. 
 La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. 	The table sees the effect, never who. An eye still closed at the Door is lost for the floor. 
-Tu portes Melchisédech. 	You carry Melchisédech. 
- se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	 reopens: Melchisédech can use it once more on this floor.
+Tu portes Melchisedec. 	You carry Melchisedec. 
+ se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	 reopens: Melchisedec can use it once more on this floor.
  est piégée. Personne d'autre ne sait laquelle.	 is trapped. No one else knows which.
  La table le voit, sans savoir qui.	 The table sees it, without knowing who.
 La Porte est partie à 	The Door has gone 
@@ -9241,7 +9240,7 @@ Ton objectif secret : 	Your secret objective:
 Les Autels	The Altars
  et la Nuit	 and the Night
 La Nuit	The Night
- : Melchisédech a 	: Melchisédech has 
+ : Melchisedec a 	: Melchisedec has 
 Égalité. Le Chef tranche : 	A tie. The Chief decides: 
 La table fouille la malle : 	The table rummages through the trunk: 
 un paquet de cartes pour chacun.	a pack of cards for each.
@@ -9272,7 +9271,7 @@ Il lui reste 	He has
 Il ne lui en reste que 	They have only 
  se rouvre : tu peux t'en servir encore une fois à cet étage.	 reopens: you can use it once more on this floor.
 Tu retrouves un sabotage : 	You get back a sabotage: 
-Un œil de Melchisédech se rouvre. 	An eye of Melchisédech reopens. 
+Un œil de Melchisedec se rouvre. 	An eye of Melchisedec reopens. 
 Le possédé vient de retrouver un sabotage déjà usé. 	The Possessed has just got back a sabotage already used. 
 Un lézard était caché dans la machine. Quelqu'un l'y avait glissé. Il te mord la patte : 	A lizard was hidden in the machine. Someone had slipped it in. It bites your paw: 
 Quelqu'un avait glissé un lézard dans le Manchot. Il mord 	Someone had slipped a lizard into the One-Armed Bandit. It bites 
@@ -9364,10 +9363,10 @@ Tu paies : 	You pay:
 Mention « 	Mention "
 Ne garde que 	Keep only 
  cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.	 cards of your deck, the ones you choose. The others are forgotten for good.
-Melchisédech tombe et lâche 	Melchisédech falls and drops 
+Melchisedec tombe et lâche 	Melchisedec falls and drops 
 Le Paradis se referme comme un livre.	Paradise closes like a book.
 Les Restes sont tombés. 	The Remnants have fallen. 
- portait Melchisédech, et s'assoit à table. Le pain est servi.	 carried Melchisédech, and sits down at the table. The bread is served.
+ portait Melchisedec, et s'assoit à table. Le pain est servi.	 carried Melchisedec, and sits down at the table. The bread is served.
 Tu le sais, toi : c'est la bonne. 	You know it: it's the right one. 
 Au bout d'une ficelle rouge : « 	On the end of a red string: "
 1 point par Bouchée avalée, gardé toute la partie (	1 point per Mouthful swallowed, kept all game (
@@ -9551,8 +9550,8 @@ IL TE MANQUE 	YOU'RE MISSING
  pièces, est dans ta bourse.	 coins, are in your purse.
 C'est ta place qu'il vend. Si quelqu'un pose 	It's your seat he's selling. If someone puts down 
 SIGNER  ·  	SIGN  ·  
-Ta place est vendue : Melchisédech est sorti de toi. Ta part, 	Your seat is sold: Melchisédech has left you. Your share, 
- pièces, Melchisédech sort de toi, et tu touches 	 coins, Melchisédech leaves you, and you get 
+Ta place est vendue : Melchisedec est sorti de toi. Ta part, 	Your seat is sold: Melchisedec has left you. Your share, 
+ pièces, Melchisedec sort de toi, et tu touches 	 coins, Melchisedec leaves you, and you get 
 Signe, et tu deviens le possédé : l'ancien est délivré et reçoit 	Sign, and you become the Possessed: the former one is delivered and receives 
  pièces. La table saura qu'un pacte a été signé, jamais par qui.	 coins. The table will know a pact was signed, never by whom.
  · sous ta porte	 · under your door
@@ -9679,7 +9678,7 @@ la Nuit tombe dans 	Night falls in
 la Nuit tombe au pas 	Night falls at step 
 Plus la table marche, plus les anges sont forts. Au pas 	The more the table walks, the stronger the angels get. At step 
  de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	 of the floor, Night falls: the Door's guardian comes to you, stronger.
-, la Nuit tombe : Melchisédech vient à vous, plus fort.	, Night falls: Melchisédech comes to you, stronger.
+, la Nuit tombe : Melchisedec vient à vous, plus fort.	, Night falls: Melchisedec comes to you, stronger.
 L'anneau du Diable commande : 	The Devil's ring commands: 
  choisit seul la direction, encore 	 chooses the direction alone, still 
  fois. Dites-lui ce que vous en pensez.	 times. Tell them what you think.
@@ -9720,9 +9719,9 @@ Le possédé ne l'a pas encore fait. 	The Possessed hasn't done it yet.
  La table, elle, croit voir : 	 The table believes it sees: 
 La Porte est ici. Toi seul le sais. 	The Door is here. Only you know it. 
 Vers le 	Toward the 
-  ·  MELCHISÉDECH	  ·  MELCHISÉDECH
+  ·  MELCHISEDEC	  ·  MELCHISEDEC
 PASSÉ	PASSED
- étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech.	 floors. On each, a Door guarded by a sub-boss. At the very top, Melchisédech.
+ étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec.	 floors. On each, a Door guarded by a sub-boss. At the very top, Melchisedec.
  Vous êtes ici.	 You are here.
  Celui-ci est derrière vous.	 This one is behind you.
 Région 	Region 
@@ -9787,7 +9786,7 @@ Va avec ton deck : 	Goes with your deck:
 Ton choix : 	Your choice: 
  ont choisi	 have chosen
 Compte rendu : 	Account: 
-et Melchisédech entre dans l'un de vous.	and Melchisédech enters one of you.
+et Melchisedec entre dans l'un de vous.	and Melchisedec enters one of you.
 SE RÉVÉLER  <size=80%>· 	REVEAL YOURSELF  <size=80%>· 
  PV</size>	 HP</size>
 RÉVÉLER : ÉTAGE 	REVEAL: FLOOR 
@@ -9819,7 +9818,7 @@ Ta place de Chef est vendue. Ton parachute doré, 	Your Chief's seat is sold. Yo
  pièces : tu deviens Chef de l'étage, jusqu'à la Porte. L'ancien Chef touche 	 coins: you become the floor's Chief, up to the Door. The former Chief gets 
  pièces. La table saura que c'est toi.	 coins. The table will know it's you.
 PAS 	STEP 
-Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, 	Melchisédech has three eyes. Each opens once per floor: the Striking Eye and the Waking Eye in combat, 
+Melchisedec a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, 	Melchisedec has three eyes. Each opens once per floor: the Striking Eye and the Waking Eye in combat, 
 Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. 	During the direction vote, the Door goes far from here, to a never-seen tile. 
  » entre dans ton jeu. Choisis 	" enters your deck. Choose 
  cartes qui en sortent	 cards that leave it
@@ -9910,7 +9909,7 @@ Le Trou l'a mordu : il perd 	The Hole bit them: they lose
  fouille 	 searches 
 , qui n'a rien qu'on puisse confisquer.	, who has nothing worth confiscating.
 , qui aura 1 énergie de moins au début du prochain combat.	, who will have 1 less energy at the start of the next combat.
-Melchisédech perd un œil : il n'aura pas 	Melchisédech loses an eye: he won't have 
+Melchisedec perd un œil : il n'aura pas 	Melchisedec loses an eye: he won't have 
  lui revient pour le combat final.	 returns to him for the final combat.
  se rouvre.	 reopens.
  regagne 	 regains 
@@ -10034,7 +10033,7 @@ Après chaque combat, tu reçois un paquet de 	After each combat, you receive a 
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule 	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball 
  fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place 	 times. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat 
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage 	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor 
-, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	, the trial votes: if unmasked, the Possessed costs Melchisédech an eye. At the last Door, they play Melchisédech: beat him, or all fall.
+, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	, the trial votes: if unmasked, the Possessed costs Melchisedec an eye. At the last Door, they play Melchisedec: beat him, or all fall.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à 	You start with simple attacks and Block. After each combat, you choose one card among three: it's added to your deck, with no limit. Cards of the same style go together: that's how a deck gets strong. The path is voted. At the Carole Hotel, you heal and buy. You carry up to 
  fioles.	 vials.
  pour 	 for 
@@ -10045,14 +10044,14 @@ Un Atout est une carte sans classe, plus forte. À patte levée, chacun choisit 
 Il ne peut prendre ni Malédiction ni souvenir interdit, et un deck garde au moins 	They can't take a Curse or a forbidden keepsake, and a deck keeps at least 
  cartes.	 cards.
 En cas d'égalité, l'épingle du Chef l'emporte. Si le possédé n'est pas celui qu'on surveille, il touche 	On a tie, the Chief's pin wins. If the Possessed isn't the one being watched, they get 
-Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de 	Psst… The Devil sold your seat: Melchisédech has left you. You keep your deck, your relics and your vials. Your share is 
+Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de 	Psst… The Devil sold your seat: Melchisedec has left you. You keep your deck, your relics and your vials. Your share is 
 « Ta place, je l'ai vendue. Voici ta part : 	"Your seat, I sold it. Here's your share: 
  pièces. Tu es libre. Enfin, comme eux. »	 coins. You're free. Well, like them."
 Une enveloppe vient de glisser sous ta porte : +	An envelope just slid under your door: +
  pièces dans ta bourse, sans nom.	 coins in your purse, no name.
 En combat : ce tour-ci, les anges font 	In combat: this turn, the angels deal 
 En combat : un ange au choix regagne 	In combat: an angel of your choice regains 
-Si tu es démasqué, Melchisédech aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. 	If you're unmasked, Melchisédech will have one less eye in the final combat; if an innocent is condemned, he gets it back. 
+Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. 	If you're unmasked, Melchisedec will have one less eye in the final combat; if an innocent is condemned, he gets it back. 
 Une fois, tu peux déplacer la Porte.	Once, you can move the Door.
 Tout te revient, comme au premier possédé : tes trois yeux	Everything comes back to you, like the first Possessed: your three eyes
 , tes sabotages	, your sabotages
@@ -10072,7 +10071,7 @@ Pendant 	For
  points. 	 points. 
 La Taupe a remis ta fausse piste à 	The Mole delivered your false lead to 
 Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. 	Everyone chooses for themselves, in secret. The believer swears a distance to the table, true one time in two. 
- étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.	 floors. Each has its guarded Door. At the very top, Melchisédech.
+ étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	 floors. Each has its guarded Door. At the very top, Melchisedec.
  sur 	 out of 
  pas	 steps
 Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. 	This tile was falsified: the Door jumped elsewhere. Earlier announcements are worth nothing now. 
@@ -10081,7 +10080,7 @@ Une seule couronne. Celui qui la porte gagne 	A single crown. Whoever wears it g
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et 	A chopping block. Whoever gives their arm has no energy every other turn. In exchange, everyone receives a relic and 
  cartes améliorées.	 upgraded cards.
  cases.	 tiles.
- PV. Melchisédech aura 	 HP. Melchisédech will have 
+ PV. Melchisedec aura 	 HP. Melchisedec will have 
  % de PV en plus au combat final.	% more HP in the final combat.
 Un coffre ! Chacun gagne 	A chest! Everyone gains 
  PV, et la table reçoit une relique.	 HP, and the table receives a relic.
@@ -10119,7 +10118,7 @@ Ils se retrouvent et boivent : 	They meet again and drink:
  reste Chef.	 stays Chief.
  perd 	 loses 
  revient avec ces cartes dans son jeu.	 comes back with these cards in their deck.
- portait Melchisédech : il est délivré. La table souffle et se soigne.	 carried Melchisédech: they are delivered. The table breathes and heals.
+ portait Melchisedec : il est délivré. La table souffle et se soigne.	 carried Melchisedec: they are delivered. The table breathes and heals.
 La Taupe te garde ta chambre : tu gagnes 	The Mole keeps your room for you: you gain 
  PV, une fois par passage.	 HP, once per visit.
  % de dégâts en moins. Le chiffre donne le nombre de tours.	% less damage. The number gives the number of turns.
@@ -10134,7 +10133,7 @@ L'ange que traque le Chien. Les coups et morsures du Chien lui font +	The angel 
 . Quand elle tombe, il pioche 	. When it falls, it draws 
  cartes et gagne 	 cards and gains 
 Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. 	These are three powers of the Possessed, each usable once per floor. The table sees the effect, never who. 
-S'il est démasqué, Melchisédech en aura un de moins au combat final.	If they're unmasked, Melchisédech will have one less in the final combat.
+S'il est démasqué, Melchisedec en aura un de moins au combat final.	If they're unmasked, Melchisedec will have one less in the final combat.
 En combat, un ange blessé regagne 	In combat, a wounded angel regains 
 Au Carole Hotel, Napoléon vend la place de Chef de l'étage : 	At the Carole Hotel, Napoleon sells the floor Chief's seat: 
  pièces. La table saura qui l'a achetée, et le Chef déchu touche 	 coins. The table will know who bought it, and the deposed Chief gets 
@@ -10297,7 +10296,7 @@ MES POUVOIRS	MY POWERS
 DONNER	GIVE
 CHANGER	CHANGE
 Clique la porte.	Click the door.
-Reste caché : tu y joueras Melchisédech.	Stay hidden: you will play Melchisédech there.
+Reste caché : tu y joueras Melchisedec.	Stay hidden: you will play Melchisedec there.
 Tes pouvoirs sur la carte	Your powers on the map
 Où ira la table au prochain pas ?	Where will the table go next?
 Sur quelle case ?	On which tile?

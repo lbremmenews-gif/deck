@@ -34,7 +34,7 @@ namespace Deck.UI
             { "Les Jardiniers", "ch3_a" }, { "Le Verger", "ch3_b" }, { "L'Allée des Noms", "ch3_c" }, { "L'Amoureux", "ch3_elite" }, { "Le Vivant", "ch3_boss" },
             { "La Main de Dieu", "main" }, { "Les Reflets", "ch4_a" }, { "Les Harpes", "ch4_b" }, { "Les Braises", "ch4_c" }, { "La Vigie", "ch4_elite" }, { "Le Séraphin", "ch4_boss" },
             { "Le Guichet", "ch5_a" }, { "Les Silos", "ch5_b" }, { "Le Greffe", "ch5_c" }, { "La Papesse", "ch5_elite" }, { "La Justice", "ch5_boss" },
-            { "La Table Mise", "ch6_a" }, { "La Page Blanche", "ch6_b" }, { "Les Vêtements Vides", "ch6_c" }, { "La Tablée", "ch6_elite" }, { "Melchisédech", "ch6_boss" },
+            { "La Table Mise", "ch6_a" }, { "La Page Blanche", "ch6_b" }, { "Les Vêtements Vides", "ch6_c" }, { "La Tablée", "ch6_elite" }, { "Melchisedec", "ch6_boss" },
         };
 
         /// <summary>Tests (lot FD) : impose ce fond au combat à l'écran, quel qu'il soit ; vide : le fond du combat.</summary>

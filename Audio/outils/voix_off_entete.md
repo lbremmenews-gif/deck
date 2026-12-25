@@ -11,7 +11,7 @@ Le monde du jeu est un Livre. Quelqu'un le lit à voix haute : **le Lecteur**. C
 - Il est **pince-sans-rire** : ton plat, phrases courtes, jamais de point d'exclamation. Il ne crie pas, il constate.
 - Il **vouvoie la table** et parle des héros à la troisième personne (« Le Crapaud hésite »), comme on lit un texte.
 - Il se moque des joueurs, jamais du jeu, jamais de la foi. Ses rares compliments lui coûtent.
-- Il n'est **ni Dieu, ni un ange, ni Melchisédech**. La Voix s'est tue (c'est le Silence) : lui n'est qu'un lecteur de service. Qui l'a mis là, et pour qui il lit, on ne le dit jamais.
+- Il n'est **ni Dieu, ni un ange, ni Melchisedec**. La Voix s'est tue (c'est le Silence) : lui n'est qu'un lecteur de service. Qui l'a mis là, et pour qui il lit, on ne le dit jamais.
 - L'inspiration donnée par Loïc est un *principe* (un narrateur qui commente et se moque). Aucune réplique, aucun nom et aucune situation d'un autre jeu n'est repris. La voix est une voix de synthèse, elle n'imite aucun comédien.
 
 ## 2. Ce qu'il ne fait jamais
@@ -38,7 +38,7 @@ Loïc a demandé une voix qui intervient de temps en temps. Les réglages propos
 | Par tour de combat | une réplique au plus | Sinon il fatigue. |
 | Option du joueur | Voix off : souvent, parfois, jamais | « Parfois » divise les chances par deux. |
 
-Chaque réplique s'affiche aussi en **sous-titre**, dans la marge de la page, en écriture penchée. Le sous-titre de Melchisédech peut changer d'orthographe d'une fois à l'autre, comme dans le reste du jeu.
+Chaque réplique s'affiche aussi en **sous-titre**, dans la marge de la page, en écriture penchée. Le nom s'écrit « Melchisedec », comme le titre du jeu, dans toutes les langues ; la voix dit « Melkisédek ».
 
 ## 4. Les fichiers
 

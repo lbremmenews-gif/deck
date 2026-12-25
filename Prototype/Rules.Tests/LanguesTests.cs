@@ -66,7 +66,7 @@ namespace Deck.Rules.Tests
         {
             "Le Rat joue Dard sur Chérubin Jardinier.", "Loïc joue Pénitence Partagée+ sur Le Crapaud.", "La Brûlure ronge Le Blanc : 7 (3 parés).", "Le Hibou se renforce (+7).",
             "Un héros t'a glissé Braise+.", "La Couleuvre prend le coup à la place de Loïc : 7 (12 PV restants).", "Le Reflet de Loïc est soulevé du sol : il perd son prochain coup.",
-            "Déjà-vu : Pénitence Partagée+ est jouée deux fois.", "Melchisédech : « La Peau du Poisson ».", "Le Guichetier défausse La Colle à Hosties+.",
+            "Déjà-vu : Pénitence Partagée+ est jouée deux fois.", "Melchisedec : « La Peau du Poisson ».", "Le Guichetier défausse La Colle à Hosties+.",
             "Loïc et Le Hibou échangent leurs PV : Loïc en a 7, Le Hibou en a 9.", "Un héros est Affaibli (2).", "Loïc empoche le Gage de Le Blanc.",
             "Un héros ferme la porte : ce tour, ses alliés ne peuvent rien jouer sur lui.", "La Sonde montre la main de Loïc : Le Rat, Le Crapaud.",
             "La Taupe regarde par-dessus l'épaule de Le Blanc : sa main se joue à découvert jusqu'à la fin du combat.",
@@ -215,6 +215,29 @@ namespace Deck.Rules.Tests
             Loc.Load(File.ReadAllText(FileOf("de")), "de", only);
             Assert.Equal("Zorglub eats 12 fries.", Loc.TryT("Zorglub mange 12 frites."));
             Assert.Equal("Kröte", Loc.TryT("Le Crapaud"));
+        }
+
+        /// Loïc, 25 décembre : « On garde le nom du jeu partout ». Le boss s'écrit comme le titre, en français et dans les six langues.
+        /// Les commentaires, les noms de fichiers et la diction de la voix (« Melkisédek ») ne comptent pas : le joueur ne les lit pas.
+        [Fact]
+        public void Le_boss_porte_le_nom_du_jeu_partout()
+        {
+            var old = new Regex("Melchis[ée]de(?:ch|k)|Melqu?isedec|Мелхиседек|麦基洗德", RegexOptions.IgnoreCase);
+            var bad = new List<string>();
+            void Look(string file, IEnumerable<string> lines) => bad.AddRange(lines.Where(l => old.IsMatch(l)).Select(l => file + " : " + l.Trim()));
+            foreach (string f in Loc.Codes.Where(c => c != Loc.French).Select(c => "Unity/Assets/_Project/Resources/Loc/" + c + ".txt")
+                .Concat(new[] { "Docs/anglais/pas-affiches.txt", "Docs/outils/langue/peints/mots.txt", "Docs/COMMENT_JOUER.txt" }))
+                Look(f, File.ReadAllLines(Path.Combine(Root, f)));
+            foreach (string f in new[] { "Audio/voix_off.json", "Unity/Assets/_Project/Resources/Audio/voix_off.json" })
+                Look(f, File.ReadAllLines(Path.Combine(Root, f)).Where(l => l.Contains("\"texte\"")));
+            var said = new Regex("Melchisédech", RegexOptions.IgnoreCase);
+            var code = new Regex(@"(\$?@""(?:[^""]|"""")*""|\$?""(?:\\.|[^""\\\n])*""|'(?:\\.|[^'\\\n])')|//[^\n]*|/\*[\s\S]*?\*/");
+            foreach (string f in new[] { "Unity/Assets/_Project/Scripts", "Prototype/Rules" }.SelectMany(d => Directory.GetFiles(Path.Combine(Root, d), "*.cs", SearchOption.AllDirectories)))
+            {
+                string all = File.ReadAllText(f);
+                if (said.IsMatch(all)) bad.AddRange(code.Replace(all, "$1").Split('\n').Where(l => said.IsMatch(l)).Select(l => Path.GetFileName(f) + " : " + l.Trim()));
+            }
+            Assert.True(bad.Count == 0, bad.Count + " fois l'ancien nom du boss : il s'écrit « Melchisedec », comme le titre du jeu, dans toutes les langues.\n" + string.Join("\n", bad.Take(40)));
         }
 
         /// Des mots tenus ensemble pour l'écran (espace insécable, nobr) se traduisent comme les autres.

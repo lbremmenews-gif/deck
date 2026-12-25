@@ -198,7 +198,7 @@ namespace Deck.UI
             bool room = SceneBack(_phase, "salle_tribunal");
             if (room) TribunalToys();
             BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 262, 560, 310, 484, 1.2f);
-            const string ask = "Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.";
+            const string ask = "Qui Melchisedec habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.";
             if (room)
             {
                 TextMeshProUGUI t = Gothic(Txt(_phase, "Le tribunal", 66, UiKit.Cream, false, TextAlignmentOptions.Center), "Le tribunal");

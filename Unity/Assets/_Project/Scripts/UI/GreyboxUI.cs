@@ -26,7 +26,7 @@ namespace Deck.UI
         public event Action LengthToggled;
         public event Action<int> ReaderFrequencyChanged;
 
-        public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
+        public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisedec.";
 
         private RectTransform _root, _seatBar, _state, _actions, _logBox, _overlay, _fxLayer, _cinemaLayer;
         private RectTransform _top;

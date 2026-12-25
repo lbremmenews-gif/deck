@@ -177,8 +177,8 @@ namespace Deck.UI
             TextMeshProUGUI dn = Txt(panel, s.dime.ToString(), 54, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
             Local(dn.rectTransform, lx + 108f + 40f, 134f, 80f, 64f);
             string dimeText = grid
-                ? "Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat."
-                : "Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisédech plus fort au dernier combat.";
+                ? "Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisedec plus fort au dernier combat."
+                : "Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisedec plus fort au dernier combat.";
             ShadowText(panel, dimeText, 15, UiKit.Cream, lx + 190f, 88f, lw - 190f, 92f);
 
             ShadowRule(panel, lx, 196f, lw);
@@ -192,7 +192,7 @@ namespace Deck.UI
                 low.Add("<color=#c2412b><b><cspace=0.04em>TA FAUSSE PISTE</cspace></b></color>");
                 low.Add(PlantLine(f));
             }
-            if (low.Count == 0) low.Add("<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisédech plus fort à la fin.</color></i>");
+            if (low.Count == 0) low.Add("<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisedec plus fort à la fin.</color></i>");
             ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 214f, lw, f.clues && f.plantsLeft > 0 ? 128f : 176f);
             PlantButton(panel, f, H * 0.5f - 62f);
 

@@ -60,8 +60,8 @@ namespace Deck.Rules.Flow
             Tiles(
                 HeroTile(was, "Délivré", "Il revient avec son jeu du premier jour."),
                 trophy == null ? null : RelicTile(trophy, "Pour chaque vainqueur"),
-                EyesOn && burst >= 0 ? PictureTile("oeil_perdu", "Melchisédech", "Un œil en moins", "Il n'aura pas " + ArcanaRun.EyeNames[burst] + " au combat final.") : null,
-                PictureTile("oeil_pret", "Mais…", "Il est encore là", "Melchisédech est entré dans l'un de vous."),
+                EyesOn && burst >= 0 ? PictureTile("oeil_perdu", "Melchisedec", "Un œil en moins", "Il n'aura pas " + ArcanaRun.EyeNames[burst] + " au combat final.") : null,
+                PictureTile("oeil_pret", "Mais…", "Il est encore là", "Melchisedec est entré dans l'un de vous."),
                 burnt ? PictureTile("fiche_mention", "La Taupe", "Fiches brûlées", "Elles parlaient de l'ancien possédé.") : null);
         }
 

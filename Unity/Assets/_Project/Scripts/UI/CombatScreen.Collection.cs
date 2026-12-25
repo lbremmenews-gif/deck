@@ -18,7 +18,7 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private static readonly string[] ColTabs = { "Comment jouer", "Rat", "Crapaud", "Hibou", "Serpent", "Pour tous", "Melchisédech", "Reliques", "Fioles", "Anges", "Lexique", "Poisson", "Chien" };
+        private static readonly string[] ColTabs = { "Comment jouer", "Rat", "Crapaud", "Hibou", "Serpent", "Pour tous", "Melchisedec", "Reliques", "Fioles", "Anges", "Lexique", "Poisson", "Chien" };
         private static readonly string[] ColClass = { "", "rat", "crapaud", "hibou", "serpent", "", "", "", "", "", "", "poisson", "chien" };
         // L'ordre à l'écran. Les numéros d'onglet ne bougent pas (les essais les connaissent) : le Poisson (11) et le Chien (12)
         // se rangent après le Serpent, et seulement une fois débloqués par ce joueur.
@@ -414,7 +414,7 @@ namespace Deck.UI
                 case "atout": return pl ? "Atouts" : "Atout";
                 case "jeton": return "Jetons";
                 case "malediction": return pl ? "Malédictions" : "Malédiction";
-                case "boss": return "Melchisédech";
+                case "boss": return "Melchisedec";
                 default: return string.IsNullOrEmpty(r) ? "Autres" : char.ToUpperInvariant(r[0]) + r.Substring(1);
             }
         }

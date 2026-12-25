@@ -441,8 +441,8 @@ Le
 DÉLIVRÉ	ОСВОБОЖДЁН
 C'était la bonne âme.	Это была та самая душа.
 Il revient avec son jeu du premier jour.	Он возвращается с колодой первого дня.
-Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	Но Мелхиседек не уходит. Он вошёл в одного из вас четверых. Никто не знает, в кого.
-Mais Melchisédech est entré dans l'un de vous quatre. Personne ne sait qui.	Но Мелхиседек вошёл в одного из вас четверых. Никто не знает, в кого.
+Mais Melchisedec ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	Но Melchisedec не уходит. Он вошёл в одного из вас четверых. Никто не знает, в кого.
+Mais Melchisedec est entré dans l'un de vous quatre. Personne ne sait qui.	Но Melchisedec вошёл в одного из вас четверых. Никто не знает, в кого.
 INNOCENT	НЕВИНОВЕН
 Ce n'était pas la bonne âme.	Это была не та душа.
 37,2. Sang chaud. Les serveurs en smoking, déçus, lui reprennent sa coupe.	37,2. Кровь тёплая. Разочарованные официанты в смокингах забирают бокал.
@@ -863,15 +863,15 @@ Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	У �
 Une Voix de plus	Ещё один Голос
 Au prochain combat, tu as une Voix de plus.	В следующем бою у тебя на один Голос больше.
 Sceau de Chair	Печать Плоти
-Au combat final, Melchisédech a 10 % de PV en plus.	В последнем бою у Мелхиседека на 10 % больше ОЗ.
+Au combat final, Melchisedec a 10 % de PV en plus.	В последнем бою у Melchisedec на 10 % больше ОЗ.
 Sceau de Colère	Печать Гнева
-Au combat final, Melchisédech commence avec +1 Force.	В последнем бою Мелхиседек начинает с +1 Силы.
+Au combat final, Melchisedec commence avec +1 Force.	В последнем бою Melchisedec начинает с +1 Силы.
 Sceau de Hâte	Печать Спешки
 Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	В последнем бою ты берёшь на 1 карту больше за ход и имеешь на 1 энергию больше в первый ход.
 Sceau du Trône	Печать Престола
-Au combat final, Le Greffier se tient à côté de Melchisédech.	В последнем бою рядом с Мелхиседеком стоит Писарь.
+Au combat final, Le Greffier se tient à côté de Melchisedec.	В последнем бою рядом с Melchisedec стоит Писарь.
 Sceau du Silence	Печать Молчания
-Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent pas.	В последнем бою первые 4 Метки на Мелхиседеке не держатся.
+Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	В последнем бою первые 4 Метки на Melchisedec не держатся.
 La Chute	Падение
 Qu'un autre que toi tombe à terre pendant ce combat.	Пусть в этом бою упадёт кто-нибудь, кроме тебя.
 La Lenteur	Медлительность
@@ -1025,7 +1025,7 @@ Toutes ses cartes sont montrées à la table.	Все его карты пока�
 Le portique sonne. Tout est étalé par terre.	Рамка звенит. Всё разложено на полу.
 Le Jugement	Суд
 Cent bancs vides. Le juge est une robe sans personne dedans. Il lui faut un nom.	Сто пустых скамей. Судья — это мантия, в которой никого нет. Ему нужно имя.
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	Голосование лапами. Если это одержимый, он освобождён, остальные получают реликвию, а Мелхиседек тайно меняет хозяина. Невиновный? Он проклят, и Десятина растёт.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	Голосование лапами. Если это одержимый, он освобождён, остальные получают реликвию, а Melchisedec тайно меняет хозяина. Невиновный? Он проклят, и Десятина растёт.
 Désigner qui l'on juge	Выбрать, кого судить
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et la Dîme monte.	Одержимый освобождён, остальные получают реликвию. Невиновный получает Позор, и Десятина растёт.
 Le Karaoké du King	Караоке Короля
@@ -1313,9 +1313,9 @@ Dans son deck : {0}, et un « Membre fantôme ».	В его колоде: {0} и
 # ArcanaEyes.cs
 L'Œil qui frappe	Око, что бьёт
 L'Œil qui réveille	Око, что пробуждает
-Melchisédech n'avait déjà plus d'yeux à perdre.	Мелхиседеку уже нечего было терять: глаз не осталось.
-Melchisédech sourit : il avait déjà tous ses yeux ouverts.	Мелхиседек улыбается: все его глаза уже были открыты.
-Un œil de Melchisédech a voulu s'ouvrir. Le silence l'a gardé fermé.	Глаз Мелхиседека хотел открыться. Тишина удержала его закрытым.
+Melchisedec n'avait déjà plus d'yeux à perdre.	У Melchisedec уже не осталось глаз, терять нечего.
+Melchisedec sourit : il avait déjà tous ses yeux ouverts.	Melchisedec улыбается: все его глаза уже были открыты.
+Un œil de Melchisedec a voulu s'ouvrir. Le silence l'a gardé fermé.	Глаз Melchisedec хотел открыться. Тишина удержала его закрытым.
 Ton œil ne s'est pas ouvert : le silence l'a gardé fermé. Il est perdu pour cet étage.	Твой глаз не открылся: тишина удержала его. Для этого этажа он потерян.
 L'œil s'est ouvert. Personne ne sait que c'était toi.	Глаз открылся. Никто не знает, что это был ты.
 double dégâts	двойной урон
@@ -1325,8 +1325,8 @@ Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la
 On ne tue pas ce qui a encore les yeux ouverts.	Нельзя убить то, у чего ещё открыты глаза.
 Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.	После хода героев старший ангел приходит сражаться на твоей стороне. Бесплатно, один раз.
 Le dernier piège. Vous étiez déjà dedans.	Последняя ловушка. Вы уже были в ней.
-Melchisédech perd un œil : il n'aura pas {0} au combat final.	Мелхиседек теряет глаз: в последнем бою у него не будет: {0}.
-Melchisédech rit : {0} lui revient pour le combat final.	Мелхиседек смеётся: {0} вернётся к нему в последнем бою.
+Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec теряет глаз: в последнем бою у него не будет: {0}.
+Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec смеётся: {0} вернётся к нему в последнем бою.
 {0} % de dégâts en plus	+{0} % урона
 {0} tourne les yeux vers {1}.	{0} обращает взор. Цель: {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что бьёт. Цель: {0}. В этот ход удары ангелов по цели: {1}. Кто-то за этим столом этого хотел.
@@ -1358,13 +1358,13 @@ Une Bouchée arrive dans la main de {0}.	Кусок попадает в руку
 {0} prend le coup à la place de {1} : {2}.	{0} принимает удар на себя. Под защитой: {1}. Урон: {2}.
 
 # ArcanaFinal.cs
-Les roues du Trône tournent : Melchisédech gagne 1 énergie par tour.	Колёса Престола вращаются: Мелхиседек получает 1 энергию каждый ход.
-Melchisédech choisit ce qu'il va faire.	Мелхиседек выбирает, что сделает.
-Melchisédech pose une carte face cachée.	Мелхиседек кладёт карту рубашкой вверх.
-Melchisédech a parlé. À la table de jouer.	Мелхиседек сказал своё слово. Очередь стола.
+Les roues du Trône tournent : Melchisedec gagne 1 énergie par tour.	Колёса Престола вращаются: Melchisedec получает 1 энергию каждый ход.
+Melchisedec choisit ce qu'il va faire.	Melchisedec выбирает, что сделает.
+Melchisedec pose une carte face cachée.	Melchisedec кладёт карту рубашкой вверх.
+Melchisedec a parlé. À la table de jouer.	Melchisedec сказал своё слово. Очередь стола.
 ne rapportera rien (aucune carte avant elle)	ничего не даст (перед ней нет карт)
-Melchisédech annonce « {0} » : {1}.	Мелхиседек объявляет «{0}»: {1}.
-Melchisédech : « {0} ».	Мелхиседек: «{0}».
+Melchisedec annonce « {0} » : {1}.	Melchisedec объявляет «{0}»: {1}.
+Melchisedec : « {0} ».	Melchisedec: «{0}».
 va rejouer « {0} »	сыграет «{0}» ещё раз
 
 # ArcanaFioles.cs
@@ -1487,7 +1487,7 @@ Le sac est pour toi seul. La corde brûle les deux.	Мешок только тв
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée, {4} carte louche.	{0}: урон {1}, отдано другим {2}, осталось энергии {3}, подозрительных карт {4}.
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée.	{0}: урон {1}, отдано другим {2}, осталось энергии {3}.
 {0} pièces pour chacun	каждому {0} [монета|монеты|монет]
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisédech se rouvre. Chacun verra la patte de son voisin de gauche.	Церковный ящик. Каждый тайно кладёт от 0 до {0} хлебов (хлеб стоит {1} [монету|монеты|монет]). Если хлебов {2} или больше, каждый получает {3} ОЗ, а самый щедрый — талон для Крота. Иначе всё потеряно, и глаз Мелхиседека снова открывается. Каждый увидит лапу соседа слева.
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	Церковный ящик. Каждый тайно кладёт от 0 до {0} хлебов (хлеб стоит {1} [монету|монеты|монет]). Если хлебов {2} или больше, каждый получает {3} ОЗ, а самый щедрый — талон для Крота. Иначе всё потеряно, и глаз Melchisedec снова открывается. Каждый увидит лапу соседа слева.
 Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	Церковный ящик. Каждый тайно кладёт от 0 до {0} хлебов (хлеб стоит {1} [монету|монеты|монет]). Если хлебов {2} или больше, каждый получает {3} ОЗ, а самый щедрый — талон для Крота. Иначе всё потеряно, и Десятина растёт. Каждый увидит лапу соседа слева.
 Si les deux tiennent, chacun à la table gagne {0} pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes {1} pièces et vous perdez {2} PV tous les deux. La table ne saura pas qui a lâché.	Если держат оба, каждый за столом получает {0} [монету|монеты|монет], а эти двое — по талону. Если отпустишь, получишь {1} [монету|монеты|монет], и вы оба потеряете {2} ОЗ. Стол не узнает, кто отпустил.
 {0} Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, {1}. Avec la Cendre, {2}. On verra les jetons, pas qui a posé lequel.	{0} Выберите двух посланников. Каждый тайно тянет два жетона и кладёт один. С Хлебом: {1}. С Пеплом: {2}. Жетоны увидят все, но не кто какой положил.
@@ -1498,14 +1498,14 @@ Dans le tronc : {0} pain (il en fallait {1}).	В ящике хлебов: {0} (�
 Le pain est partagé : chacun récupère {0} PV.	Хлеб разделён: каждый восстанавливает {0} ОЗ.
 Le plus généreux : {0}. Un bon pour la Taupe.	Самый щедрый: {0}. Талон для Крота.
 Les plus généreux : {0}. Un bon pour la Taupe.	Самые щедрые: {0}. Талон для Крота.
-Pas assez. Le tronc garde tout, et un œil de Melchisédech se rouvre.	Мало. Ящик забирает всё, и глаз Мелхиседека снова открывается.
+Pas assez. Le tronc garde tout, et un œil de Melchisedec se rouvre.	Мало. Ящик забирает всё, и глаз Melchisedec снова открывается.
 Pas assez. Le tronc garde tout, et la Dîme monte d'un cran.	Мало. Ящик забирает всё, и Десятина растёт на деление.
 À patte levée. {0}. {1} et {2} y vont.	Голосование лапами. {0}. {1} и {2} идут туда.
 À patte levée. {0}. {1} et {2} descendent.	Голосование лапами. {0}. {1} и {2} спускаются.
 Dans le sac, tu tires : {0} et {1}.	Из мешка ты достаёшь: {0} и {1}.
 {0} et {1} sont descendus.	{0} и {1} спустились.
 La corde a tenu. Le sac remonte : {0} pièces pour chacun, et un bon pour chacun des deux.	Верёвка выдержала. Мешок поднят: каждому по {0} [монету|монеты|монет], и по талону двоим.
-Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisédech se rouvre.	Отпустили оба. Мешок остался на дне, и глаз Мелхиседека снова открывается.
+Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisedec se rouvre.	Отпустили оба. Мешок остался на дне, и глаз Melchisedec снова открывается.
 Les deux ont lâché. Le sac est resté au fond, et la Dîme monte d'un cran.	Отпустили оба. Мешок остался на дне, и Десятина растёт на деление.
 La corde a lâché d'un côté : pas de sac pour la table, et les pattes brûlées pour les deux ({0} PV).	С одной стороны верёвку отпустили: стол без мешка, у обоих обожжены лапы ({0} ОЗ).
 Tu as lâché. Le sac est à toi : {0} pièces.	Ты отпустил. Мешок твой: {0} [монета|монеты|монет].
@@ -1538,8 +1538,8 @@ Le possédé	Одержимый
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, gâcher un mystère. Il a aussi quatre sabotages et déplace la Porte une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.	Он видит всю карту. Его три глаза работают раз за этаж: удвоить удары по герою, вылечить ангела, испортить тайну. Ещё у него четыре саботажа, и один раз он двигает Дверь. Виден эффект, но не кто. С этажа 2 он может раскрыться.
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une seule fois, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.	Он видит всю карту. Его три глаза работают раз за этаж: удвоить удары по герою, вылечить ангела, поставить ловушку на клетку. Один-единственный раз он двигает Дверь. Виден эффект, но не кто. Со 2-го этажа он может раскрыться.
 L'enquête, le tribunal et la fin	Расследование, трибунал и финал
-Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin. Battez-le, ou tombez tous.	После боя Крот даёт зацепку; раз за этаж одержимый подменяет её ложной. Верные оставляют 2 подозреваемых. У каждой Двери голосует трибунал: разоблачённый стоит глаза Мелхиседеку, за которого он играет в конце. Победите его или падите все.
-Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisédech : il joue comme les autres, et il travaille en secret à faire tomber la table.	Вы поднимаетесь в Рай, чтобы разрушить его, небо за небом. Но один из вас одержим Мелхиседеком: он играет, как все, и втайне старается погубить стол.
+Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin. Battez-le, ou tombez tous.	После боя Крот даёт зацепку; раз за этаж одержимый подменяет её ложной. Верные оставляют 2 подозреваемых. У каждой Двери голосует трибунал: разоблачённый стоит глаза самому Melchisedec, за которого он играет в конце. Победите его или падите все.
+Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisedec : il joue comme les autres, et il travaille en secret à faire tomber la table.	Вы поднимаетесь в Рай, чтобы разрушить его, небо за небом. Но в одном из вас живёт Melchisedec: этот игрок ведёт себя, как все, и втайне старается погубить стол.
 Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant.	Они объявляют удар над головой, затем бьют весь стол. Каждый защищает себя сам. Броня держится один ход: в начале следующего она падает до нуля.
 Entre deux combats	Между боями
 Les événements	События
@@ -1548,9 +1548,9 @@ Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'
 L'enquête	Расследование
 Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste à un seul joueur, vraie sauf si le possédé l'a échangée. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier.	После каждого боя протокол сообщает всем, кто что делал, а Крот даёт зацепку одному игроку. Она верна, если одержимый её не подменил. В ней факт, но не имя: найди виновника по протоколу. Отмечай, кого исключил, прикалывай подозрение. Ночью ещё одна зацепка: эта может лгать, одержимый может её подделать.
 Le Conseil, le tribunal et la fin	Совет, трибунал и финал
-Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent.	После каждого стража — Совет: выбирают Вожака, голосуют, кому Козыри, отмечают подозреваемого. Один трибунал в середине партии: стол голосует, кого освободить как одержимого. В последнем бою одержимый играет за Мелхиседека: стол побеждает, если одолеет его; он — если падут все герои.
+Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	После каждого стража — Совет: выбирают Вожака, голосуют, кому Козыри, отмечают подозреваемого. Один трибунал в середине партии: стол голосует, кого освободить как одержимого. В последнем бою одержимый играет за Melchisedec: стол побеждает, если одолеет его; он — если падут все герои.
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	Ты берёшь {0} [карту|карты|карт] и получаешь {1} энергии. Все играют одновременно: говорите друг с другом, так рождаются комбо. Несыгранное уходит в сброс.
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Поднимитесь по этажам Рая (их {0}): на каждом найдите Дверь и победите её стража. На самом верху Мелхиседек. Но один из вас одержим им и втайне готовит вашу гибель.
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Поднимитесь по этажам Рая (их {0}): на каждом найдите Дверь и победите её стража. На самом верху Melchisedec. Но один из вас одержим им и втайне готовит вашу гибель.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Клетки скрыты, начинаем с середины. Видны лишь пройденные клетки и отели Carole. На каждом шаге Вожак выбирает путь, а ангелы крепнут: не мешкайте. Рисуй по карте фломастером.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Клетки скрыты, начинаем с середины. Видны лишь пройденные клетки и отели Carole. На каждом шаге голосуют за направление, а ангелы крепнут: не мешкайте. Рисуй по карте фломастером.
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	Один Вожак на этаж: выберите того, кому доверяете. Только он видит вокруг и читает шар. Он называет число шагов, верное или другое, и выбирает путь. Раз за этаж «Протестую!» показывает шар: солгал — свергнут; нет — ты теряешь {0} ОЗ.
@@ -1564,8 +1564,8 @@ Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis
 Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	Ты начинаешь с простых атак и защиты. После каждого из первых {0} боёв получаешь пачку карт: {1}; потом выбираешь по одной карте. Карты одного стиля работают вместе. Жизнь редка: по-настоящему лечит только Carole Hotel.
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	Ты начинаешь с простых атак и защиты. После первого боя получаешь пачку карт: {0}; потом выбираешь по одной карте. Карты одного стиля работают вместе. Жизнь редка: по-настоящему лечит только Carole Hotel.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	Он видит всю карту. Если он Вожак, может лгать о шаре. У него три саботажа клеток, и он может помутить шар (раз: {0}). Со 2-го этажа он может раскрыться. Дьявол из 145-го продаёт его место за {1} [монету|монеты|монет].
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	После боя Крот даёт зацепку; раз за этаж одержимый подменяет её ложной. На этаже {0} голосует трибунал: разоблачённый стоит Мелхиседеку глаза. У последней Двери он играет за Мелхиседека: победите его или падите все.
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	После боя Крот даёт зацепку; раз за этаж одержимый подменяет её ложной. На этаже {0} трибунал голосует, кого стол считает одержимым и освободит. У последней Двери он играет за Мелхиседека: победите его или падите все.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	После боя Крот даёт зацепку; раз за этаж одержимый подменяет её ложной. На этаже {0} голосует трибунал: разоблачённый стоит глаза самому Melchisedec. У последней Двери он играет за Melchisedec: победите его или падите все.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	После боя Крот даёт зацепку; раз за этаж одержимый подменяет её ложной. На этаже {0} трибунал голосует, кого стол считает одержимым и освободит. У последней Двери он играет за Melchisedec: победите его или падите все.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	Ты начинаешь с простых атак и защиты. После каждого боя выбираешь карту из трёх: она идёт в колоду, без ограничений. Карты одного стиля работают вместе: так колода становится сильной. Путь выбирают голосованием. В Carole Hotel лечатся и покупают. Флаконов можно нести до {0}.
 
 # ArcanaGame.Council.cs
@@ -1629,23 +1629,23 @@ Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscr
 
 # ArcanaGame.Devil.cs
 Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Этой ночью в Carole Hotel кто-то толкнул дверь 145 и подписал договор с Дьяволом.
-Il a payé pour porter Melchisédech. L'ancien possédé est délivré.	Он заплатил, чтобы носить Мелхиседека. Прежний одержимый освобождён.
+Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	Он заплатил, чтобы носить в себе Melchisedec. Прежний одержимый освобождён.
 Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	Никто не знает, кто подписал и кто освобождён. Старые досье Крота больше ничего не стоят: их сжигают.
 La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	Дверь этажа сменила место: прежние объявления больше ничего не стоят.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	«Не сегодня. Моё перо ещё дымится. Приходи в следующий раз.»
-Tu signes. Melchisédech entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Ты подписываешь. Мелхиседек входит в тебя. Покидая отель, стол узнает, что кто-то подписал, но не кто.
+Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Ты подписываешь. Melchisedec входит в тебя. Покидая отель, стол узнает, что кто-то подписал, но не кто.
 Le pacte	Договор
-C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Это ты подписал. Мелхиседек в тебе: ты видишь всю карту и новое место Двери.
-C'est toi qui as signé. Melchisédech est en toi : sers-le sans te montrer.	Это ты подписал. Мелхиседек в тебе: служи ему, не выдавая себя.
+C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Это ты подписал. Melchisedec в тебе: ты видишь всю карту и новое место Двери.
+C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	Это ты подписал. Melchisedec в тебе: служи ему, не выдавая себя.
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	«По рукам. Ничего не принимаю назад, ничего не возвращаю.»
-Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Пссс… Дьявол продал твоё место: Мелхиседек вышел из тебя. Колода, реликвии и флаконы остаются у тебя. Твоя доля: {0} [монета|монеты|монет].
+Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Пссс… Дьявол продал твоё место: Melchisedec вышел из тебя. Колода, реликвии и флаконы остаются у тебя. Твоя доля: {0} [монета|монеты|монет].
 C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	Он продал именно твоё место. Ты свободен, а твоя доля ждала под дверью: {0} [монета|монеты|монет].
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: куплено у Дьявола 1 место. Чьё: {1}.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: мест продано Дьяволом {1}, последнее ему.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	«Твоё место я продал. Вот твоя доля: {0} [монета|монеты|монет]. Ты свободен. Ну, как и они.»
 « Toi, tu es déjà à lui. Ta place est à vendre : {0} pièces. Le premier qui les pose la prend. »	«Ты и так уже его. Твоё место продаётся: {0} [монета|монеты|монет]. Кто первым выложит, тот и возьмёт.»
 « Pssst… Je vends une place : celle du possédé. {0} pièces, pas une de moins. Essaie le Manchot. »	«Пссс… Продаю место: место одержимого. {0} [монета|монеты|монет], и ни монетой меньше. Попробуй Однорукого.»
-« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisédech t'habitera. Personne ne le saura. »	«Пссс… Продаю место: место одержимого. {0} [монета|монеты|монет]. Подпиши, и Мелхиседек поселится в тебе. Никто не узнает.»
+« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	«Пссс… Продаю место: место одержимого. {0} [монета|монеты|монет]. Подпиши, и Melchisedec поселится в тебе. Никто не узнает.»
 
 # ArcanaGame.Envelope.cs
 Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	В Carole Hotel под двери подсунули конверты. Монеты дошли сразу.
@@ -1658,33 +1658,33 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	На карте: соседняя тайна (или Сокровище) испорчена, стол теряет там ОЗ. Он ничего не видит.
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	На карте: на соседней клетке ловушка. В ней лишний старший ангел в бою или испорченная тайна (или Сокровище). Стол ничего не видит.
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). 	Если он правда одержим, его тайный кошель теряет 1 Десятину (хорошо для стола). Если невиновен, кошель одержимого получает 1 Десятину (хорошо для Мелхиседека).
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Если он правда одержим, его тайный кошель теряет 1 Десятину (хорошо для стола). Если невиновен, кошель одержимого получает 1 Десятину (хорошо для Melchisedec).
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	и стол читает лишь «Кто-то заплатил Десятину», точно как при обычной покупке одержимого. Так что штраф никого не выдаёт.
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	и стол не знает почему. Так что штраф никого не выдаёт.
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	Одержимый может найти его «пустым»: это стоит ему 1 Десятину, и поскольку
 Possédé, il peut le trouver « vide », et comme	Одержимый может найти его «пустым», и поскольку
-chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech	каждая подпись повышает Десятину на 1, а это на руку Мелхиседеку
-si quelqu'un signe, un œil de Melchisédech se rouvre	если кто-то подпишет, глаз Мелхиседека снова откроется
+chaque signature fait monter la Dîme de 1, ce qui sert Melchisedec	каждая подпись повышает Десятину на 1, а это на руку самому Melchisedec
+si quelqu'un signe, un œil de Melchisedec se rouvre	если кто-то подпишет, глаз Melchisedec снова откроется
 Lâcher coûte de la Dîme au possédé, et un honnête	Отпустить стоит одержимому Десятины, а честный
 Le possédé peut lâcher exprès, et un honnête	Одержимый может отпустить нарочно, а честный
  (1 Dîme)	 (1 Десятина)
-Un œil de Melchisédech se rouvre.	Глаз Мелхиседека снова открывается.
+Un œil de Melchisedec se rouvre.	Глаз Melchisedec снова открывается.
 la Dîme monte de 1	Десятина растёт на 1
-un œil de Melchisédech se rouvre	глаз Мелхиседека снова открывается
-Opprobre, et Melchisédech retrouve un œil.	Позор, и Мелхиседек возвращает себе глаз.
+un œil de Melchisedec se rouvre	глаз Melchisedec снова открывается
+Opprobre, et Melchisedec retrouve un œil.	Позор, и Melchisedec возвращает себе глаз.
 Un innocent ? Il est maudit, et la Dîme monte.	Невиновный? Он проклят, и Десятина растёт.
-Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	Невиновный? Он проклят, и Мелхиседек возвращает себе глаз.
+Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	Невиновный? Он проклят, и Melchisedec возвращает себе глаз.
 et la Dîme monte.	и Десятина растёт.
-et un œil de Melchisédech se rouvre.	и глаз Мелхиседека снова открывается.
+et un œil de Melchisedec se rouvre.	и глаз Melchisedec снова открывается.
 la Dîme monte	Десятина растёт
 Dîme	Десятина
-Nouvel étage : Melchisédech rouvre ses trois yeux.	Новый этаж: Мелхиседек снова открывает три глаза.
+Nouvel étage : Melchisedec rouvre ses trois yeux.	Новый этаж: Melchisedec снова открывает три глаза.
 Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.	Твои глаза снова открываются. Глаз, не использованный до Двери, для этого этажа потерян.
 L'Œil qui piège s'est ouvert : une case voisine est piégée. Personne ne sait laquelle, ni qui l'a voulu.	Открылось Око, что ставит ловушки: на соседней клетке ловушка. Никто не знает, на какой и кто этого хотел.
 Déplacer la Porte	Передвинуть Дверь
 La Porte a changé de place	Дверь сменила место
 En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	В мгновение ока Дверь этажа ушла далеко отсюда: так захотел одержимый. Кто это? Никто не знает.
-Il ne pourra plus le faire, sauf si Melchisédech change d'âme.	Больше он так не сможет, разве что Мелхиседек сменит душу.
+Il ne pourra plus le faire, sauf si Melchisedec change d'âme.	Больше он так не сможет, разве что Melchisedec сменит душу.
 Derrière la Porte, sur une marche, il y a un Atout pour chacun.	За Дверью, на ступеньке, лежит по Козырю каждому.
 La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien.	Стол в шаге от Двери. Передвинь её сейчас: она уйдёт далеко, и всё, что они знают, обесценится.
 La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois.	Стол всего в 2 шагах от Двери. Пора её передвинуть: это можно сделать лишь раз.
@@ -1695,9 +1695,9 @@ En combat : ce tour-ci, les anges font double dégâts au héros choisi. La tabl
 En combat : ce tour-ci, les anges font {0} % de dégâts en plus au héros choisi. La table le voit, sans savoir qui l'a voulu.	В бою: в этот ход ангелы наносят выбранному герою на {0} % больше урона. Стол это видит, но не знает, кто этого хотел.
 En combat : un ange au choix regagne la moitié de la vie qu'il a perdue.	В бою: ангел по выбору восстанавливает половину потерянной жизни.
 En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	В бою: ангел по выбору восстанавливает {0} % потерянной жизни.
-Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisédech aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Твои три глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою; Око, что ставит ловушки, на карте. Стол видит эффект, но не кто. Глаз, оставшийся закрытым у Двери, для этажа потерян. Если тебя разоблачат, у Мелхиседека в последнем бою будет на глаз меньше; если осудят невиновного, он его вернёт. Один раз можно передвинуть Дверь.
-Tu portes Melchisédech. {0}	Ты носишь Мелхиседека. {0}
-{0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0} снова открывается: Мелхиседек сможет использовать его ещё раз на этом этаже.
+Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Твои три глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою; Око, что ставит ловушки, на карте. Стол видит эффект, но не кто. Глаз, оставшийся закрытым у Двери, для этажа потерян. Если тебя разоблачат, у Melchisedec в последнем бою будет на глаз меньше; если осудят невиновного, он его вернёт. Один раз можно передвинуть Дверь.
+Tu portes Melchisedec. {0}	Ты носишь в себе Melchisedec. {0}
+{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0} снова открывается: Melchisedec сможет использовать его ещё раз на этом этаже.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Всё переходит к тебе, как к первому одержимому: три глаза, саботажи и Дверь, которую можно передвинуть.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Всё переходит к тебе, как к первому одержимому: три глаза и Дверь, которую можно передвинуть.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	На карте, один раз: Дверь уходит далеко отсюда, на невиданную клетку. Объявления обесценены, и Вожак должен снова прочесть шар. Стол это видит, но не знает, кто это сделал.
@@ -1846,7 +1846,7 @@ Salem	Салем
 La Porte de l'étage est tombée. Avant de monter, le tribunal.	Дверь этажа пала. Прежде чем подняться — трибунал.
 Le Gardien parle	Страж говорит
 C'est sûr, et noté sur la carte.	Это точно и отмечено на карте.
-Vous avez fait trop de pas : Melchisédech vient à vous.	Вы сделали слишком много шагов: Мелхиседек идёт к вам сам.
+Vous avez fait trop de pas : Melchisedec vient à vous.	Вы сделали слишком много шагов: Melchisedec идёт к вам сам.
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	Вы сделали слишком много шагов: страж Двери идёт к вам сам.
 Une élection : la Dîme monte de 1.	Выборы: Десятина растёт на 1.
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	Новый одержимый: все его саботажи снова доступны, каждый по разу.
@@ -1872,7 +1872,7 @@ Le Trésor	Сокровище
 La Repousse	Отрастание
 Son bras repousse. Il retrouve toute son énergie.	Его рука отрастает. Вся энергия возвращается.
 Une source tiède. Personne n'a rien à y faire repousser.	Тёплый источник. Отращивать никому нечего.
-Devant, Melchisédech.	Впереди Мелхиседек.
+Devant, Melchisedec.	Впереди Melchisedec.
 La Porte de l'étage	Дверь этажа
 Devant, quelqu'un vous attend.	Впереди вас кто-то ждёт.
 La nuée	Облако
@@ -1885,10 +1885,10 @@ Les anges s'écartent. Pas de combat, donc pas de cartes.	Ангелы расс�
 Quelqu'un n'a pas de quoi payer. Les anges referment le passage.	Кому-то нечем платить. Ангелы закрывают проход.
 Personne ne porte le fardeau contre son gré. Les anges referment le passage.	Никто не несёт бремя против воли. Ангелы закрывают проход.
 Combattre	Сразиться
-Melchisédech revient en toi. Tu as mangé, encore.	Мелхиседек возвращается в тебя. Ты снова ел.
-Melchisédech est entré en toi. Tu as mangé.	Мелхиседек вошёл в тебя. Ты ел.
-Melchisédech est entré dans une autre âme. Ce n'est pas toi.	Мелхиседек вошёл в другую душу. Это не ты.
-Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.	Но Мелхиседек остаётся: он вошёл в одного из вас. Никто не знает, в кого.
+Melchisedec revient en toi. Tu as mangé, encore.	Melchisedec возвращается в тебя. Ты снова ел.
+Melchisedec est entré en toi. Tu as mangé.	Melchisedec вошёл в тебя. Ты ел.
+Melchisedec est entré dans une autre âme. Ce n'est pas toi.	Melchisedec вошёл в другую душу. Это не ты.
+Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.	Но Melchisedec остаётся: он вошёл в одного из вас. Никто не знает, в кого.
 La Porte est plus au nord que cette case.	Дверь севернее этой клетки.
 La Porte est plus au sud que cette case.	Дверь южнее этой клетки.
 La Porte est sur la même ligne que cette case.	Дверь в одной строке с этой клеткой.
@@ -1902,12 +1902,12 @@ Gâter	Испортить
 Lâcher un ange majeur	Выпустить старшего ангела
 Fausser la Porte	Подделать Дверь
 Troubler la boule	Помутить шар
-Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.	Соседнее событие (или Сокровище) становится Алтарём Священника: стол теряет там ОЗ, Мелхиседек крепнет. Стол ничего не видит.
+Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Соседнее событие (или Сокровище) становится Алтарём Священника: стол теряет там ОЗ, Melchisedec крепнет. Стол ничего не видит.
 Une case voisine devient un mini-boss. La table ne voit rien.	Соседняя клетка становится мини-боссом. Стол ничего не видит.
 Si la table entre sur cette case voisine, la Porte saute ailleurs.	Если стол войдёт на эту соседнюю клетку, Дверь перескочит в другое место.
 La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois.	Следующий шар, который прочтёт другой, солжёт на 2 шага. Так можно сделать дважды.
 Quelque chose d'horrible va se passer.	Сейчас случится нечто ужасное.
-Melchisédech a ouvert tous ses yeux à cet étage.	Мелхиседек открыл все глаза на этом этаже.
+Melchisedec a ouvert tous ses yeux à cet étage.	Melchisedec открыл все глаза на этом этаже.
 Il lui reste un œil à ouvrir à cet étage.	На этом этаже ему осталось открыть один глаз.
 C'était son dernier sabotage : il n'en a plus aucun.	Это был его последний саботаж: больше нет.
 C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant.	Это было Око, что ставит ловушки: оно откроется лишь на следующем этаже.
@@ -1915,11 +1915,11 @@ La Carte au trésor	Карта сокровищ
 Chaque pas rend les anges plus forts.	Каждый шаг делает ангелов сильнее.
 Le Pain rompu	Преломлённый хлеб
 Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Преломлённый хлеб, ещё тёплый. Один из вас здесь уже ел.
-Melchisédech n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Мелхиседек не открывал глаз на этом этаже: хлеб ему ничего не возвращает.
+Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec не открывал глаз на этом этаже: хлеб ему ничего не возвращает.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	Одержимый ещё не портил клеток: хлеб ему ничего не возвращает.
 Tu regagnes {0} PV.	Ты восстанавливаешь {0} ОЗ.
 Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Каждый тайно выбирает для себя. Если кто-то верит, он клянётся столу в расстоянии, верном через раз. Узнают, сколько поверило, но не кто.
-Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.	Этажей в Раю: {0}. На каждом своя Дверь под охраной. На самом верху Мелхиседек.
+Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Этажей в Раю: {0}. На каждом своя Дверь под охраной. На самом верху Melchisedec.
 Étage {0} sur {1} : {2}.	Этаж {0} из {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Перед Дверью этажа: {0}. Ночь его накормила: +{1} % ОЗ.
 Le Gardien tombé dit vrai : la Porte est à {0} d'ici.	Павший страж говорит правду: до Двери отсюда {0}.
@@ -1941,17 +1941,17 @@ Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} ca
 Le bras de {0}	Рука: {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Плаха. Отдавший руку остаётся без энергии через ход. Взамен каждый получает реликвию и улучшенные карты: {0}.
 La cloche sonne : la Porte a bougé de {0} cases.	Колокол звонит: Дверь сдвинулась на {0} [клетку|клетки|клеток].
-Chacun perd {0} PV. Melchisédech aura {1} % de PV en plus au combat final.	Каждый теряет {0} ОЗ. У Мелхиседека в последнем бою будет на {1} % больше ОЗ.
+Chacun perd {0} PV. Melchisedec aura {1} % de PV en plus au combat final.	Каждый теряет {0} ОЗ. У Melchisedec в последнем бою будет на {1} % больше ОЗ.
 Le possédé avait gâté cette case. {0}	Одержимый испортил эту клетку. {0}
 Un coffre ! Chacun gagne {0} PV, et la table reçoit une relique.	Сундук! Каждый получает {0} ОЗ, а стол — реликвию.
 Une source tiède. {0} y plonge l'épaule.	Тёплый источник. {0} погружает плечо.
 Ton objectif secret : {0}. {1}	Твоя тайная цель: {0}. {1}
-Les Autels et la Nuit : Melchisédech a {0} % de PV en plus.	Алтари и Ночь: у Мелхиседека на {0} % больше ОЗ.
-Les AutelsLa Nuit : Melchisédech a {0} % de PV en plus.	Алтари, Ночь: у Мелхиседека на {0} % больше ОЗ.
-Les Autels : Melchisédech a {0} % de PV en plus.	Алтари: у Мелхиседека на {0} % больше ОЗ.
- et la Nuit : Melchisédech a {0} % de PV en plus.	 и Ночь: у Мелхиседека на {0} % больше ОЗ.
-La Nuit : Melchisédech a {0} % de PV en plus.	Ночь: у Мелхиседека на {0} % больше ОЗ.
- : Melchisédech a {0} % de PV en plus.	: у Мелхиседека на {0} % больше ОЗ.
+Les Autels et la Nuit : Melchisedec a {0} % de PV en plus.	Алтари и Ночь: у Melchisedec на {0} % больше ОЗ.
+Les AutelsLa Nuit : Melchisedec a {0} % de PV en plus.	Алтари, Ночь: у Melchisedec на {0} % больше ОЗ.
+Les Autels : Melchisedec a {0} % de PV en plus.	Алтари: у Melchisedec на {0} % больше ОЗ.
+ et la Nuit : Melchisedec a {0} % de PV en plus.	 и Ночь: у Melchisedec на {0} % больше ОЗ.
+La Nuit : Melchisedec a {0} % de PV en plus.	Ночь: у Melchisedec на {0} % больше ОЗ.
+ : Melchisedec a {0} % de PV en plus.	: у Melchisedec на {0} % больше ОЗ.
 {0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} надевает корону: +{1} макс. ОЗ, полное лечение и пачка карт.
 La table fouille la malle : une carte pour chacun, au choix.	Стол обыскивает сундук: каждому по карте на выбор.
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0} отдаёт руку: через ход не будет энергии. Скрытая клетка отращивает руки.
@@ -2053,7 +2053,7 @@ Pour chaque vainqueur	Каждому победителю
 Un œil en moins	На глаз меньше
 Mais…	Но…
 Il est encore là	Он всё ещё здесь
-Melchisédech est entré dans l'un de vous.	Мелхиседек вошёл в одного из вас.
+Melchisedec est entré dans l'un de vous.	Melchisedec вошёл в одного из вас.
 La Taupe	Крот
 Fiches brûlées	Досье сожжены
 Elles parlaient de l'ancien possédé.	Они говорили о прежнем одержимом.
@@ -2108,13 +2108,13 @@ Une Malédiction dans son deck.	Проклятие в колоде.
 Vous pouvez rallumer vos micros.	Можете снова включить микрофоны.
 Le Carole Hotel. La Taupe a gardé vos chambres.	Carole Hotel. Крот придержал ваши номера.
 Le Carole Hotel. Une chambre, une soupe, un comptoir.	Carole Hotel. Номер, суп, прилавок.
-Mais Melchisédech ne part pas. Il est entré dans une autre âme.	Но Мелхиседек не уходит. Он вошёл в другую душу.
+Mais Melchisedec ne part pas. Il est entré dans une autre âme.	Но Melchisedec не уходит. Он вошёл в другую душу.
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Ты освобождён. Ты помнишь всё, что он делал твоими лапами.
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Избавление. Стол переводит дух и лечится, а каждый из остальных получает могучую реликвию.
-Mais Melchisédech est entré dans une autre âme.	Но Мелхиседек вошёл в другую душу.
+Mais Melchisedec est entré dans une autre âme.	Но Melchisedec вошёл в другую душу.
 Les fiches de la Taupe	Досье Крота
 Les fiches de la Taupe ne valent plus rien : on les brûle.	Досье Крота больше ничего не стоят: их сжигают.
-Melchisédech tombe. Le Paradis se referme comme un livre.	Мелхиседек падает. Рай закрывается, как книга.
+Melchisedec tombe. Le Paradis se referme comme un livre.	Melchisedec падает. Рай закрывается, как книга.
 LA MAIN	РУКА
 COMBAT	БОЙ
 LE TRÔNE	ПРЕСТОЛ
@@ -2166,19 +2166,19 @@ Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	�
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	Трибунал. Каждый просовывает под дверь листок: имя или ничего. {0}
 La Taupe compte au toucher. {0}. Fiches blanches : {1}.	Крот считает на ощупь. {0}. Пустых бюллетеней: {1}.
 La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	Крот считает на ощупь. Ни одного имени. Пустых бюллетеней: {0}.
-{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0}: внутри сидел Мелхиседек. Теперь душа свободна. Стол переводит дух и лечится.
+{0} portait Melchisedec : il est délivré. La table souffle et se soigne.	{0}: внутри сидел Melchisedec. Теперь душа свободна. Стол переводит дух и лечится.
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} ничего не ел и получает Позор. {1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} ничего не ел и получает Позор, и Десятина растёт.
 {0} tend « {1} » à {2}.	{0} протягивает «{1}». Получает: {2}.
 Mention « {0} »	Штамп «{0}»
 La Taupe te garde ta chambre : tu gagnes {0} PV, une fois par passage.	Крот держит для тебя номер: получаешь {0} ОЗ, раз за визит.
 Ne garde que {0} cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.	Оставь в колоде лишь {0} [карту|карты|карт] по своему выбору. Остальные забыты навсегда.
-Melchisédech tombe et lâche {0}. Le Paradis se referme comme un livre.	Мелхиседек падает и выпускает из рук: {0}. Рай закрывается, как книга.
-Les Restes sont tombés. {0} portait Melchisédech, et s'assoit à table. Le pain est servi.	Останки пали. {0}: в нём был Мелхиседек, и он садится за стол. Хлеб подан.
+Melchisedec tombe et lâche {0}. Le Paradis se referme comme un livre.	Melchisedec падает и выпускает из рук: {0}. Рай закрывается, как книга.
+Les Restes sont tombés. {0} portait Melchisedec, et s'assoit à table. Le pain est servi.	Останки пали. {0}: в нём был Melchisedec, и он садится за стол. Хлеб подан.
 Tu le sais, toi : c'est la bonne. {0}	Ты-то знаешь: это верный выбор. {0}
 
 # ArcanaGueule.cs
-Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	Проглотить: если у ангела осталась треть жизни или меньше, Змея глотает его целиком и получает Кусок. Страж или Мелхиседек слишком велик: Змея отрывает от него Кусок, один за ход.
+Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	Проглотить: если у ангела осталась треть жизни или меньше, Змея глотает его целиком и получает Кусок. Страж или Melchisedec слишком велик: Змея отрывает от него Кусок, один за ход.
 La peau repousse : quand le Serpent n'a plus rien à piocher (pioche et défausse vides), ses cartes Muées reviennent dans sa défausse. Les jetons et les pouvoirs ne reviennent pas.	Кожа отрастает: когда Змее больше нечего брать (стопка и сброс пусты), её сброшенные Линькой карты возвращаются в сброс. Жетоны и силы не возвращаются.
 Bouchée	Кусок
 Avale-la : +1 énergie, +1 Ventre, et ton familier gagne 2 Morsure. Mue.	Проглоти его: +1 энергия, +1 Брюхо, и твой фамильяр получает 2 Укуса. Линька.
@@ -2515,11 +2515,11 @@ Bulles	Пузыри
 Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	Пузыри: лопаются в начале его следующего хода, сильнее удара. Угорь: он становится Скользким, и следующий удар ангела проходит мимо. Рыбалка: он снова играет лучшие карты из сброса.
 Respiration	Дыхание
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	В конце его хода каждая неистраченная энергия становится пузырём на 5 над случайным ангелом.
-Il se débloque quand les héros battent Melchisédech.	Открывается, когда герои побеждают Мелхиседека.
+Il se débloque quand les héros battent Melchisedec.	Открывается, когда герои побеждают Melchisedec.
 Croc	Клык
 La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	Стая: он кусает, когда атакует союзник, и его Клык растёт. Охота: он выбирает Добычу; каждый удар по ней больнее. Сторожевой пёс: он заслоняет союзников и кусает тех, кто их тронет.
 Bon Chien	Хороший пёс
-Il se débloque quand le possédé gagne avec Melchisédech.	Открывается, когда одержимый побеждает с Мелхиседеком.
+Il se débloque quand le possédé gagne avec Melchisedec.	Открывается, когда одержимый побеждает вместе с Melchisedec.
 Les Bulles	Пузыри
 Souffle des bulles : elles éclatent au début de ton prochain tour, en plus gros.	Пускай пузыри: они лопаются в начале следующего хода, и сильнее.
 Deviens Glissant : le prochain coup d'ange passe à côté.	Стань Скользким: следующий удар ангела пройдёт мимо.
@@ -2823,13 +2823,13 @@ coûte {0} énergie au lieu de {1}	стоит {0} энергии вместо {1
 {0} au lieu de {1}	{0} вместо {1}
 
 # ArcanaRun.cs
-Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle.	Мелхиседек лишился всех трёх глаз. Он сражается вслепую.
-Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	Мелхиседек в последний раз открывает все три глаза: они у него в руке с первого хода.
+Melchisedec a perdu ses trois yeux. Il se bat à l'aveugle.	Melchisedec лишился всех трёх глаз. Он сражается вслепую.
+Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	Melchisedec в последний раз открывает все три глаза: они у него в руке с первого хода.
  et 	 и 
-Melchisédech n'a plus aucun œil.	У Мелхиседека не осталось ни одного глаза.
+Melchisedec n'a plus aucun œil.	У Melchisedec не осталось ни одного глаза.
 Un seul œil dans sa main, dès le premier tour.	Один глаз у него в руке, с первого хода.
-Melchisédech ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Мелхиседек в последний раз открывает единственный оставшийся глаз: {0}, он в руке с первого хода.
-Melchisédech ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Мелхиседек в последний раз открывает два оставшихся глаза: {0}, они в руке с первого хода.
+Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec в последний раз открывает единственный оставшийся глаз: {0}, он в руке с первого хода.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec в последний раз открывает два оставшихся глаза: {0}, они в руке с первого хода.
 Ses trois yeux dans sa main, dès le premier tour.	Все три глаза у него в руке, с первого хода.
 Deux yeux dans sa main, dès le premier tour.	Два глаза у него в руке, с первого хода.
 Règne de {0} combats sans être démasqué : +{1} % de PV.	Правление без разоблачения, боёв: {0}. +{1} % ОЗ.
@@ -3196,7 +3196,7 @@ Chien	Пёс
 Collection	Коллекция
 Flèches : feuilleter   ·   Échap : refermer	Стрелки: листать   ·   Esc: закрыть
 Cartes que tout le monde peut trouver, et les malédictions.	Карты, которые может найти каждый, и проклятия.
-Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main.	Карты, которыми Мелхиседек играет в последнем бою, когда им управляет одержимый.
+Les cartes que Melchisedec joue au dernier combat, quand le possédé le prend en main.	Карты, которыми Melchisedec играет в последнем бою, когда им управляет одержимый.
 Une relique à gagner.	Реликвия, которую ещё предстоит получить.
 Flèche : encore à voir	Стрелка: ещё не видели
 Raccourcis	Горячие клавиши
@@ -3359,13 +3359,13 @@ C'EST SIGNÉ	ПОДПИСАНО
 TU ES DÉLIVRÉ	ТЫ НА СВОБОДЕ
 PAS CE SOIR	НЕ СЕГОДНЯ
 VRAIMENT ? CLIQUE ENCORE	ТОЧНО? НАЖМИ ЕЩЁ РАЗ
-Melchisédech est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	Мелхиседек в тебе: одержимый теперь ты. Стол узнает, что договор подписан, но не узнает кем.
+Melchisedec est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	Melchisedec в тебе: одержимый теперь ты. Стол узнает, что договор подписан, но не узнает кем.
 Quelqu'un a déjà signé à ce passage. Un seul contrat à la fois : reviens au prochain hôtel.	В этот заход уже кто-то подписал. Один контракт за раз: приходи в следующий отель.
 IL TE MANQUE {0} PIÈCES	НЕ ХВАТАЕТ МОНЕТ: {0}
 IL TE MANQUE {0} PIÈCE	НЕ ХВАТАЕТ МОНЕТ: {0}
 SIGNER  ·  {0}	ПОДПИСАТЬ  ·  {0}
-Ta place est vendue : Melchisédech est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	Твоё место продано: Мелхиседек вышел из тебя. Твоя доля, {0} [монета|монеты|монет], уже в кошельке.
-C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisédech sort de toi, et tu touches {1} pièces.	Он продаёт твоё место. Если кто-то выложит {0} [монету|монеты|монет], Мелхиседек выйдет из тебя, а ты получишь {1}.
+Ta place est vendue : Melchisedec est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	Твоё место продано: Melchisedec вышел из тебя. Твоя доля, {0} [монета|монеты|монет], уже в кошельке.
+C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisedec sort de toi, et tu touches {1} pièces.	Он продаёт твоё место. Если кто-то выложит {0} [монету|монеты|монет], Melchisedec выйдет из тебя, а ты получишь {1}.
 Signe, et tu deviens le possédé : l'ancien est délivré et reçoit {0} pièces. La table saura qu'un pacte a été signé, jamais par qui.	Подпиши, и станешь одержимым: прежний освободится и получит {0} [монету|монеты|монет]. Стол узнает, что договор подписан, но не узнает кем.
 
 # CombatScreen.Door.cs
@@ -3401,7 +3401,7 @@ Personne ne voit ton choix.	Твой выбор никто не видит.
 Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes.	Остальные выбирают одновременно. Стол видит, какой набор ты берёшь, но не его карты.
 Les autres choisissent en même temps. Personne ne voit ta carte.	Остальные выбирают одновременно. Твою карту никто не видит.
 dégâts	урон
-MELCHISÉDECH L'EMPORTE	МЕЛХИСЕДЕК ПОБЕЖДАЕТ
+MELCHISEDEC L'EMPORTE	MELCHISEDEC ПОБЕЖДАЕТ
 L'ordonné	Рукоположенный
 Meilleur tour	Лучший ход
 REJOUER	СЫГРАТЬ СНОВА
@@ -3455,7 +3455,7 @@ TA FAUSSE PISTE	ТВОЯ ЛОЖНАЯ ЗАЦЕПКА
 Rien à te souffler pour l'instant.	Пока нечего тебе нашептать.
 CE QUE SAIT LA TABLE	ЧТО ЗНАЕТ СТОЛ
 En combat, elle voit l'œil s'ouvrir, jamais qui l'a voulu.	В бою он видит, как открывается глаз, но не знает, кто этого захотел.
-Si elle te démasque, Melchisédech perd un œil.	Если тебя разоблачат, Мелхиседек потеряет глаз.
+Si elle te démasque, Melchisedec perd un œil.	Если тебя разоблачат, Melchisedec потеряет глаз.
 LA RÉVÉLATION	РАСКРЫТИЕ
 le bouton rouge, en combat	красная кнопка, в бою
 à l'étage suivant	на следующем этаже
@@ -3465,7 +3465,7 @@ Toi contre la table, une seule fois, avec ton propre deck.	Ты против с�
 Si tu gagnes	Если победишь
 La partie est à toi.	Партия твоя.
 Si tu perds	Если проиграешь
-Tu reprends ton premier deck, et Melchisédech change d'hôte.	Ты возвращаешься к первой колоде, а Мелхиседек меняет носителя.
+Tu reprends ton premier deck, et Melchisedec change d'hôte.	Ты возвращаешься к первой колоде, а Melchisedec меняет носителя.
 LE DERNIER COMBAT	ПОСЛЕДНИЙ БОЙ
 DÉJÀ FAIT	УЖЕ СДЕЛАНО
 Une seule fois dans la partie.	Только раз за партию.
@@ -3800,11 +3800,11 @@ LES RESTES JOUENT	ХОДЯТ ОСТАНКИ
 ATTENDS…	ЖДИ…
 À TERRE	БЕЗ СИЛ
 REPRENDRE MON TOUR	ВЕРНУТЬСЯ К ХОДУ
-Bonus de Melchisédech	Бонусы Мелхиседека
+Bonus de Melchisedec	Бонусы Melchisedec
 Tes bonus	Твои бонусы
-Tu tiens Melchisédech.	Ты управляешь Мелхиседеком.
+Tu tiens Melchisedec.	Melchisedec в твоих руках.
 Les Restes jouent. Ils voient ce que tu as annoncé.	Ходят Останки. Они видят, что ты объявил.
-Consigne de Melchisédech	Подсказка Мелхиседеку
+Consigne de Melchisedec	Подсказка для Melchisedec
 Il choisit	Выбирает
 Révélation en duel	Раскрытие на дуэли
 Il joue	Ходит
@@ -3904,7 +3904,7 @@ TRÉSOR	СОКРОВИЩЕ
 On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.	Здесь лечатся: это почти единственное место, где можно вернуть здоровье. А ещё улучшать и убирать карты.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.	Тяжёлый бой. Побеждённый Страж называет настоящее расстояние до Двери этажа.
 La Porte de l'étage, gardée par un sous-boss.	Дверь этажа, которую охраняет мини-босс.
-La dernière Porte : Melchisédech et le combat final.	Последняя Дверь: Мелхиседек и финальный бой.
+La dernière Porte : Melchisedec et le combat final.	Последняя Дверь: Melchisedec и финальный бой.
 La table est partie d'ici.	Отсюда стол отправился в путь.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Бой с ангелами. После победы каждый выбирает набор карт.
 Un combat plus dur, mieux payé.	Бой потяжелее, и платят лучше.
@@ -3916,8 +3916,8 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 Un événement rare, qu'on ne trouve qu'ici.	Редкое событие, которое бывает только здесь.
 Une couronne, une seule : la table choisit qui la porte.	Корона, всего одна: стол выбирает, кто её носит.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	Если он зазвонит, Дверь сдвинется, и всё сказанное раньше потеряет силу.
-Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	Ловушка: каждый теряет ОЗ, а Мелхиседек крепнет к финальному бою.
-Melchisédech la garde. Y entrer lance le combat final.	Её стережёт Мелхиседек. Войти в неё значит начать финальный бой.
+Un piège : chacun y perd des PV et Melchisedec se renforce pour le combat final.	Ловушка: каждый теряет ОЗ, а Melchisedec крепнет к финальному бою.
+Melchisedec la garde. Y entrer lance le combat final.	Её стережёт Melchisedec. Войти в неё значит начать финальный бой.
 La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.	Здесь стол может отдать руку одного из своих в обмен на реликвию и улучшенные карты.
 Une source tiède : le bras donné y repousse.	Тёплый источник: отданная рука здесь отрастает.
 Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.	Конклав: здесь заново выбирают Вожака этажа. При ничьей прежний остаётся.
@@ -3929,7 +3929,7 @@ Le Paradis	Рай
 cases sombres : toi seul les vois	тёмные клетки: только тебе
   ·  tribunal à la fin de l'étage	  ·  трибунал в конце этажа
 La marche	Поход
-Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Чем дольше идёт стол, тем сильнее ангелы, да и Мелхиседек тоже.
+Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	Чем дольше идёт стол, тем сильнее ангелы, да и Melchisedec тоже.
 Où aller ?	Куда идти?
 Tu tranches seul : clique une direction.	Решаешь только ты: нажми на направление.
 Le Chef choisit seul la direction. Pousse-le où tu veux, sans te trahir.	Направление выбирает только Вожак. Подталкивай его куда хочешь, но не выдай себя.
@@ -4026,7 +4026,7 @@ Pas {0}  ·  la Nuit est tombée{1}	Шаг {0}  ·  наступила Ночь{
 Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Шаг {0}  ·  до Ночи осталось шагов: {1}{2}
 Pas {0}  ·  la Nuit tombe au pas {1}	Шаг {0}  ·  Ночь наступит на шаге {1}
 Plus la table marche, plus les anges sont forts. Au pas {0} de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	Чем дольше идёт стол, тем сильнее ангелы. На шаге {0} этажа наступает Ночь: страж Двери сам приходит к вам, и он сильнее.
-Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisédech vient à vous, plus fort.	Чем дольше идёт стол, тем сильнее ангелы. На шаге {0} наступает Ночь: Мелхиседек сам приходит к вам, и он сильнее.
+Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisedec vient à vous, plus fort.	Чем дольше идёт стол, тем сильнее ангелы. На шаге {0} наступает Ночь: Melchisedec сам приходит к вам, и он сильнее.
 Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	Твоё кольцо командует: нажми на направление, и стол идёт сразу. Без голосования, осталось раз: {0}.
 L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	Кольцо Дьявола командует: направление выбирает только {0}, осталось раз: {1}. Скажите, что вы об этом думаете.
 Le Chef choisit seul où va la table. S'il est trop lent ({0} s après son annonce), la table élit un autre Chef. « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd {1} PV.	Куда идёт стол, выбирает только Вожак. Если он медлит ({0} с после своих слов), стол выбирает другого. «Протестую!», раз за этаж: шар виден всем. Если Вожак солгал, он свергнут; иначе протестующий теряет {1} ОЗ.
@@ -4076,8 +4076,8 @@ On voit de loin : {0}.	Издалека видно: {0}.
 ÉTAGE {0}  ·  {1}	ЭТАЖ {0}  ·  {1}
 ÉTAGE {0}  ·  PASSÉ	ЭТАЖ {0}  ·  ПРОЙДЕН
 ÉTAGE {0}  ·  ?	ЭТАЖ {0}  ·  ?
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	В Раю этажей: {0}. На каждом Дверь под охраной мини-босса. На самом верху Мелхиседек. Вы здесь.
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	В Раю этажей: {0}. На каждом Дверь под охраной мини-босса. На самом верху Мелхиседек. Этот уже позади.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Vous êtes ici.	В Раю этажей: {0}. На каждом Дверь под охраной мини-босса. На самом верху Melchisedec. Вы здесь.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Celui-ci est derrière vous.	В Раю этажей: {0}. На каждом Дверь под охраной мини-босса. На самом верху Melchisedec. Этот уже позади.
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  ЭТАЖ {1} ИЗ {2}
 
 # CombatScreen.GridDraw.cs
@@ -4120,9 +4120,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Изгородь, подстриженная по линейке. Всё одной высоты.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Стекло до самого горизонта. Под ним ваши отражения отстают на одно движение.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Окошки, штампы, очередь. Возьмите номерок.
-Une table immense, déjà mise. Melchisédech garde la dernière Porte.	Огромный стол, уже накрытый. Мелхиседек стережёт последнюю Дверь.
+Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Огромный стол, уже накрытый. Melchisedec стережёт последнюю Дверь.
 DERNIER ÉTAGE	ПОСЛЕДНИЙ ЭТАЖ
-Melchisédech garde la Porte de cet étage.	Дверь этого этажа стережёт Мелхиседек.
+Melchisedec garde la Porte de cet étage.	Дверь этого этажа стережёт Melchisedec.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Найдите Дверь этажа. Её охраняет мини-босс.
 Le pas	Шаг
 Vers le nord	На север
@@ -4373,10 +4373,10 @@ Se révéler (plus tard)	Раскрыться (позже)
 SÛR ? RECLIQUE	ТОЧНО? НАЖМИ СНОВА
 pas de carte démoniaque	нет демонической карты
 , révélé	, маска сброшена
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisédech entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой и {0} ОЗ.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, {1}, а Мелхиседек войдёт в одного из вас.
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой и {0} ОЗ.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, а Мелхиседек войдёт в одного из вас.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisédech entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, {0}, а Мелхиседек войдёт в одного из вас.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, а Мелхиседек войдёт в одного из вас.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisedec entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой и {0} ОЗ.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, {1}, а Melchisedec войдёт в одного из вас.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой и {0} ОЗ.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, а Melchisedec войдёт в одного из вас.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, {0}, а Melchisedec войдёт в одного из вас.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой.\n\nПобедишь, и партия твоя.\n\nПроиграешь, и вернёшься с колодой первого дня, а Melchisedec войдёт в одного из вас.
 SE RÉVÉLER  <size=80%>· {0} PV</size>	РАСКРЫТЬСЯ  <size=80%>· {0} ОЗ</size>
 RÉVÉLER : ÉTAGE {0}	РАСКРЫТЬСЯ: ЭТАЖ {0}
 Se révéler : à l'étage {0}	Раскрыться: на этаже {0}
@@ -4430,11 +4430,11 @@ Réussi sans te trahir : ta Dîme monte de 1.	Удалось, и ты себя �
 Tu en reçois un au début de chaque combat. Réussis-le sans te trahir, et ta Dîme monte de 1.	Одну получаешь в начале каждого боя. Выполни её, не выдав себя, и Десятина вырастет на 1.
 TA DÎME	ТВОЯ ДЕСЯТИНА
 Pièces	Монеты
-Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	Она растёт на 1 при каждых выборах Вожака, когда Совет не ставит тебя под надзор, и за каждую выполненную тайную цель. Потрать 1, чтобы поставить ловушку в Козырь на Совете или испортить событие, если выберут тебя. Что сбережёшь, усилит Мелхиседека в последнем бою.
-Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	Она растёт, когда ты выполняешь тайную цель. Трать её в теневой лавке, вне боя. Что сбережёшь, усилит Мелхиседека в последнем бою.
+Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	Она растёт на 1 при каждых выборах Вожака, когда Совет не ставит тебя под надзор, и за каждую выполненную тайную цель. Потрать 1, чтобы поставить ловушку в Козырь на Совете или испортить событие, если выберут тебя. Что сбережёшь, усилит Melchisedec в последнем бою.
+Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	Она растёт, когда ты выполняешь тайную цель. Трать её в теневой лавке, вне боя. Что сбережёшь, усилит Melchisedec в последнем бою.
 <color=#c2412b><b><cspace=0.04em>TES SCEAUX</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>ТВОИ ПЕЧАТИ</cspace></b></color>
 <color=#c2412b><b><cspace=0.04em>ACHATS EN ATTENTE</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>ПОКУПКИ В ОЖИДАНИИ</cspace></b></color>
-<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisédech plus fort à la fin.</color></i>	<i><color=#b9ac8f>Не выдавай себя. Каждый бой без разоблачения делает Мелхиседека сильнее в конце.</color></i>
+<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisedec plus fort à la fin.</color></i>	<i><color=#b9ac8f>Не выдавай себя. Каждый бой без разоблачения делает Melchisedec сильнее в конце.</color></i>
 au bas de la carte, pendant le vote de direction	внизу карты, во время голосования о направлении
 FAIT	ГОТОВО
 DÉJÀ TROUBLÉE	УЖЕ ЗАМУТНЕНО
@@ -4516,7 +4516,7 @@ Coûte {0} au lieu de {1}	Стоит {0} вместо {1}
 
 # CombatScreen.Top.cs
 Ma classe	Мой класс
-Les yeux de Melchisédech	Глаза Мелхиседека
+Les yeux de Melchisedec	Глаза Melchisedec
 Carte (C)	Карта (C)
 Deck (D)	Колода (D)
 Nombre de cartes	Число карт
@@ -4534,7 +4534,7 @@ Toutes tes cartes, pour toute la partie. Clic ou touche D pour les voir.	Все 
 Cartes muées	Слинявшие карты
 Cet œil est perdu, car le possédé a été démasqué.	Этот глаз потерян: одержимого разоблачили.
 Pas encore ouvert à cet étage.	На этом этаже ещё не открывался.
- Melchisédech ne l'aura pas au combat final.	 В финальном бою Мелхиседек его не получит.
+ Melchisedec ne l'aura pas au combat final.	 В финальном бою Melchisedec его не получит.
 Cartes en main	Карты в руке
 A fini	Закончил
 {0} Il peut encore déplacer la Porte, une seule fois.	{0} Он ещё может передвинуть Дверь, только раз.
@@ -4542,7 +4542,7 @@ A fini	Закончил
 Ton deck (D) : {0} cartes	Твоя колода (D), карт: {0}
 ÉVEIL +{0} %	ПРОБУЖДЕНИЕ +{0} %
 PAS {0}  ·  <color=#E8735A>{1}</color>  ·  {2}	ШАГ {0}  ·  <color=#E8735A>{1}</color>  ·  {2}
-Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	У Мелхиседека три глаза. Каждый открывается раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою; Око, что ставит ловушки, на карте. Стол видит действие, но не знает кто. Если разоблачить одержимого, одного глаза в финальном бою не будет.
+Melchisedec a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	У Melchisedec три глаза. Каждый открывается раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою; Око, что ставит ловушки, на карте. Стол видит действие, но не знает кто. Если разоблачить одержимого, одного глаза в финальном бою не будет.
 Le possédé peut encore le faire, une seule fois. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	Одержимый ещё может это сделать, только раз. Во время голосования о направлении Дверь уходит далеко отсюда, на невиданную клетку. Прежние слова не в счёт, и выбирают нового Вожака. Никто не знает, кто это сделал.
 Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	Одержимый это уже сделал. Новый одержимый сможет сделать это снова. Во время голосования о направлении Дверь уходит далеко отсюда, на невиданную клетку. Прежние слова не в счёт, и выбирают нового Вожака. Никто не знает, кто это сделал.
 
@@ -4572,8 +4572,8 @@ chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin)	каждый т�
 Gagné sur {0}, au combat de la Révélation. Chacun des vainqueurs en garde un bout.	Добыто в бою Раскрытия. Побеждён: {0}. Каждый победитель хранит кусочек.
 
 # CombatScreen.Unlock.cs
-Les Restes ont fait tomber Melchisédech.\nDans les décombres du Paradis,\nun bocal est resté debout.	Останки свергли Мелхиседека.\nСреди обломков Рая\nуцелел один аквариум.
-Melchisédech a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Мелхиседек победил. Хлеб подан.\nПод столом кто-то ждал объедков.
+Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout.	Останки свергли Melchisedec.\nСреди обломков Рая\nуцелел один аквариум.
+Melchisedec a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Melchisedec победил. Хлеб подан.\nПод столом кто-то ждал объедков.
 Il souffle des bulles qui éclatent au tour suivant,\nglisse entre les coups\net repêche ses meilleures cartes.	Он пускает пузыри, что лопаются через ход,\nускользает от ударов\nи вылавливает лучшие карты.
 Il mord l'ange que ses alliés attaquent,\ntraque une Proie\net encaisse les coups à la place des autres.	Он кусает ангела, которого бьют союзники,\nвыслеживает Добычу\nи принимает удары вместо других.
 NOUVEAU HÉROS	НОВЫЙ ГЕРОЙ
@@ -4621,7 +4621,7 @@ COMBAT N° {0}	БОЙ № {0}
 La Taupe a glissé une piste {0}.	Крот подсунул зацепку. Получатель: {0}.
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	В ком живёт Мелхиседек? Положи бюллетень на имя или оставь его пустым. Тайное голосование.
+Qui Melchisedec habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	В ком живёт Melchisedec? Положи бюллетень на имя или оставь его пустым. Тайное голосование.
 tu n'accuses personne	ты никого не обвиняешь
 Toujours deux suspects	Всё ещё двое подозреваемых
 tu ne nommes personne	ты никого не называешь
@@ -4664,7 +4664,7 @@ Le journal révèle qui était le traître.	Журнал раскрывает, �
 Choix secret envoyé. En attente des autres…	Тайный выбор отправлен. Ждём остальных…
 Le camp	Лагерь
 La nuit tombe sur le campement. Que fais-tu ?	На лагерь опускается ночь. Что делаешь?
-Désignez celui que Melchisédech habite.	Укажите, в ком живёт Мелхиседек.
+Désignez celui que Melchisedec habite.	Укажите, в ком живёт Melchisedec.
 Vote secret envoyé. En attente des autres…	Тайный голос отправлен. Ждём остальных…
 En attente…	Ожидание…
 Choix fait. En attente des autres joueurs…	Выбор сделан. Ждём остальных игроков…
@@ -4812,7 +4812,7 @@ Marque du Hibou. Chaque tour, ta première carte sur cet ange te donne 1 Armure 
 Marque du Rat. Il ne baisse pas. Dès que les PV de l'ange descendent à son Gage, il tombe.	Метка Крысы. Не убывает. Как только ОЗ ангела опускаются до его Залога, он падает.
 Il se tient aux pieds du Serpent. En fin de tour, il mord l'ange le plus blessé. Il prend les coups à la place du Serpent. Un seul à la fois : le nouveau garde la Morsure de l'ancien.	Он сидит у ног Змеи. В конце хода кусает самого раненого ангела. Принимает удары вместо Змеи. Только один за раз: новый сохраняет Укус прежнего.
 Les dégâts du familier quand il mord, pour tout le combat.	Урон фамильяра при укусе, на весь бой.
-Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : il donne seulement une Bouchée, une par tour.	Ангел, у которого осталась треть здоровья или меньше, проглочен: он падает, а Змея получает Кусок. Страж или Мелхиседек слишком велики: дают только Кусок, один за ход.
+Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : il donne seulement une Bouchée, une par tour.	Ангел, у которого осталась треть здоровья или меньше, проглочен: он падает, а Змея получает Кусок. Страж или Melchisedec слишком велики: дают только Кусок, один за ход.
 Une carte à 0 énergie : elle donne +1 énergie et +1 Ventre, et ton familier gagne 2 Morsure.	Карта за 0 энергии: даёт +1 энергию и +1 Брюхо, а фамильяр получает 2 Укуса.
 Rodage	Обкатка
 Une carte à 0 énergie : elle fait 4 dégâts, puis quitte le combat.	Карта за 0 энергии: наносит 4 урона, затем покидает бой.
@@ -4823,7 +4823,7 @@ Reprendre en main la carte la plus chère de ta défausse.	Вернуть в р�
 Mordre	Укусить
 +1 dégât par Croc à chaque morsure du Chien, pour le combat.	+1 урон за каждый Клык при каждом укусе Пса, на весь бой.
 Un coup en douce du possédé en combat. Personne ne voit d'où il vient.	Подлость одержимого в бою. Никто не видит, откуда она.
-Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.	То, что одержимый копит, пока его не разоблачили. Чем больше сбережёт, тем сильнее Мелхиседек в последнем бою.
+Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisedec est fort au dernier combat.	То, что одержимый копит, пока его не разоблачили. Чем больше сбережёт, тем сильнее Melchisedec в последнем бою.
 Les trois yeux	Три глаза
 Œil qui frappe	Око, что бьёт
 Œil qui réveille	Око, что пробуждает
@@ -4852,7 +4852,7 @@ Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont 
 Le Chien mord pour {0} dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.	Пёс кусает на {0} урона, +1 за каждый Клык (Сила и Метки учитываются). Он сам кусает цель первой Атаки каждого союзника.
 +1 dégât par Croc à chaque morsure du Chien, pour le combat, jusqu'à +{0}.	+1 урон за каждый Клык при каждом укусе Пса, на весь бой, до +{0}.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} cartes et gagne {2} énergie.	Ангел, которого выслеживает Пёс. Удары и укусы Пса наносят ему +{0}. Когда добыча падает, Пёс берёт {1} [карту|карты|карт] и получает {2} энергии.
-Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisédech en aura un de moins au combat final.	Это три силы одержимого, каждая раз за этаж. Стол видит действие, но не знает кто. Если его разоблачат, в финальном бою у Мелхиседека будет на одну меньше.
+Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisedec en aura un de moins au combat final.	Это три силы одержимого, каждая раз за этаж. Стол видит действие, но не знает кто. Если его разоблачат, в финальном бою у Melchisedec будет на одну меньше.
 En combat : ce tour-ci, les anges font à un héros double dégâts.	В бою: в этот ход ангелы наносят одному герою двойной урон.
 En combat : ce tour-ci, les anges font à un héros +{0} % de dégâts.	В бою: в этот ход ангелы наносят одному герою на {0} % больше урона.
 En combat, un ange blessé regagne la moitié des PV qu'il a perdus.	В бою раненый ангел возвращает половину потерянных ОЗ.
@@ -4898,13 +4898,13 @@ toujours, 	вовек,
 toujours,\n	вовек,\n
 Personne d'autre ne le sait.	Больше никто не знает.
 Fais tomber la table sans te faire prendre au tribunal.	Погуби стол и не попадись на трибунале.
-Au combat final, c'est toi qui tiendras Melchisédech.	В финальном бою Мелхиседеком будешь управлять ты.
-Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisédech te prête.	Твоя тайная вкладка открывается справа вверху: всё, что одолжил тебе Мелхиседек.
+Au combat final, c'est toi qui tiendras Melchisedec.	В финальном бою управлять Melchisedec будешь ты.
+Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisedec te prête.	Твоя тайная вкладка открывается справа вверху: всё, что одолжил тебе Melchisedec.
 J'accepte	Я согласен
 j'accepte	я согласен
 
 # GreyboxUI.cs
-Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.	Жребий пал на тебя. Ты священник вовек по чину Мелхиседека.
+Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisedec.	Жребий пал на тебя. Ты священник вовек по чину Melchisedec.
 Sièges	Места
 État	Состояние
 <b>Journal</b>  <size=16><color=#6f6559>(ce que ce siège a le droit de voir)</color></size>	<b>Журнал</b>  <size=16><color=#6f6559>(то, что этому месту можно видеть)</color></size>
@@ -5025,7 +5025,7 @@ Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par
 Le gardien est vaincu. L'étage suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.	Страж побеждён. Следующий этаж открыт. Поздравлять не буду. Это бы вас задержало.
 Bien. Un étage de moins. Ne comptez pas ceux qui restent. Ça gâche.	Хорошо. Одним этажом меньше. Не считайте оставшиеся. Портит впечатление.
 Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.	Вот и всё. Трое против одного. Наконец вы знаете, кто это был. Кто-то скажет, что догадывался. Он врёт.
-Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	Мелхиседек. Он велел принести хлеба. Меньшее, что можно сделать, учитывая, сколько вы поднимались.
+Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	Melchisedec. Он велел принести хлеба. Меньшее, что можно сделать, учитывая, сколько вы поднимались.
 Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.	Последняя страница. Один из вас сидит по другую сторону стола. Похоже, он устроился лучше.
 Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	Удачи не желаю. Этого тут не написано.
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	Он разошёлся. Значит, вы что-то делали правильно. Это ненадолго.
@@ -5359,7 +5359,7 @@ Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau.	Две м
 Ah. Enfin. Je commençais à trouver le temps long.	А. Наконец-то. Я уже начал скучать.
 Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table.	Посмотрите на этого зверя. Вы его кормили, лечили, шли за ним. А ел он за другим столом.
 Le masque tombe. Dessous, il y a des cornes. Il y en a toujours.	Маска падает. Под ней рога. Они всегда там.
-Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.	Побеждён. Освобождён. Не спешите обниматься: Мелхиседек не ушёл. Он пересел.
+Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisedec n'est pas parti. Il a changé de chaise.	Побеждён. Освобождён. Не спешите обниматься: Melchisedec не ушёл. Он пересел.
 Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.	Один зверь спасён, другой захвачен. Не скажу какой. Было бы не так смешно.
 Un œil s'ouvre au plafond. Il a choisi quelqu'un. Il ne dira pas qui le lui a demandé.	На потолке открывается глаз. Он кого-то выбрал. Кто об этом попросил, не скажет.
 Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été entendu.	Кто-то пожелал, чтобы одному из вас стало больно. Желание услышано.
@@ -5491,7 +5491,7 @@ l'onglet du possédé	вкладка одержимого
 les voix du possédé	голоса одержимого
 Tu paies	Ты платишь
 une ligne privée du possédé	личная строка одержимого
-la main de Melchisédech	рука Мелхиседека
+la main de Melchisedec	рука Melchisedec
 QUITTER LE JEU	ВЫЙТИ ИЗ ИГРЫ
 Impossible de créer la partie : {0}	Не удалось создать партию: {0}
 Connexion à la partie {0}…	Подключение к партии {0}…
@@ -5537,11 +5537,11 @@ Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des ro
 Choisis un bagage : trois cartes pour ton deck, ou une relique.	Выбери багаж: три карты в колоду или реликвия.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Тсс. Одержимый — это ты. Заставь стол проиграть и не выдай себя. Твои силы: ТЁМНАЯ ВКЛАДКА, справа вверху.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	Око, что ставит ловушки, внизу карты: нажми на него, потом на соседнюю тайну. Стол ничего не видит. Можно раз за этаж.
-Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Последний этаж. У Двери ты сыграешь за Мелхиседека, с оставшимися у него глазами в руке.
+Dernier étage. À la Porte, tu joueras Melchisedec, avec les yeux qui lui restent en main.	Последний этаж. У Двери ты сыграешь за Melchisedec, с оставшимися у него глазами в руке.
 Un œil peut s'ouvrir : clique-le dans l'ONGLET SOMBRE, puis vise. La table verra l'effet, jamais que c'est toi.	Глаз может открыться: нажми на него в ТЁМНОЙ ВКЛАДКЕ и целься. Стол увидит действие, но не узнает, что это ты.
 Tes sabotages, au bas de la carte, une fois chacun : clique-en un, puis une case voisine.	Твои саботажи внизу карты, каждый один раз: нажми на один, потом на соседнюю клетку.
-Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisédech plus solide.	Твоя Десятина выросла. Береги её: в финальном бою каждая единица делает Мелхиседека крепче.
-Dernier étage. À la Porte, tu joueras Melchisédech, plus fort si tu es resté caché.	Последний этаж. У Двери ты сыграешь за Мелхиседека: он сильнее, если тебя не раскрыли.
+Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisedec plus solide.	Твоя Десятина выросла. Береги её: в финальном бою каждая единица делает Melchisedec крепче.
+Dernier étage. À la Porte, tu joueras Melchisedec, plus fort si tu es resté caché.	Последний этаж. У Двери ты сыграешь за Melchisedec: он сильнее, если тебя не раскрыли.
 Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ONGLET SOMBRE.	Твоя тайная цель: {objectif}. Выполнишь, и Десятина вырастет на 1. Напоминание в ТЁМНОЙ ВКЛАДКЕ.
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	Ты можешь раскрыться, только раз: два клика по красной кнопке. Бьёшься со столом в одиночку. Победишь, и всё твоё.
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	За 1 Десятину тайно поставь ловушку в Козырь: кто его сыграет, навредит всему столу. Раз за Совет.
@@ -5557,7 +5557,7 @@ Le chiffre d'une carte est son prix en énergie ; ton énergie est dans le solei
 Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour.	Над ангелами: удар, который они готовят. Прикройся Бронёй: она держится лишь один ход.
 Plus d'énergie ? Clique FIN DU TOUR, à droite.	Кончилась энергия? Нажми КОНЕЦ ХОДА, справа.
 Un mot, une pastille, un ange t'échappe ? Laisse ta souris dessus.	Непонятно слово, значок, ангел? Задержи на нём мышь.
-Te voilà Melchisédech. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	Теперь ты Мелхиседек. Клади карты на героев: они сработают после их хода. Погуби всех.
+Te voilà Melchisedec. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	Теперь ты Melchisedec. Клади карты на героев: они сработают после их хода. Погуби всех.
 Bien joué. Choisis un paquet de cartes. Le style marqué « ton style » rend ton deck plus fort.	Хорошо сыграно. Выбери набор карт. Стиль с пометкой «твой стиль» усилит колоду.
 Une carte à gagner. Prends celle qui va avec ton deck, ou rien.	Можно получить карту. Возьми ту, что подходит колоде, или ничего.
 Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Событие. Обсудите, потом нажми на свой выбор. Одержимый тоже голосует.
@@ -5607,7 +5607,7 @@ maintiens clic ou Espace pour passer	удерживай клик или Проб
 Première page	Первая страница
 Finir une partie.	Закончить партию.
 Les Restes l'emportent	Останки побеждают
-Battre Melchisédech avec la table.	Победить Мелхиседека вместе со столом.
+Battre Melchisedec avec la table.	Победить Melchisedec вместе со столом.
 Gagner en étant le possédé.	Победить, будучи одержимым.
 Démasquer le possédé au tribunal.	Разоблачить одержимого на трибунале.
 Le bocal	Аквариум
@@ -5632,8 +5632,8 @@ version {0}	версия {0}
 # TitleMenu.Cheats.cs
 TOUT EST DÉBLOQUÉ	ВСЁ ОТКРЫТО
 TOUT DÉBLOQUER	ОТКРЫТЬ ВСЁ
-se gagne en battant Melchisédech	даётся за победу над Мелхиседеком
-se gagne quand Melchisédech l'emporte	даётся, когда побеждает Мелхиседек
+se gagne en battant Melchisedec	даётся за победу над Melchisedec
+se gagne quand Melchisedec l'emporte	даётся, когда побеждает Melchisedec
 LES PAGES DU LIVRE	СТРАНИЦЫ КНИГИ
 En ligne, les Pages s'ouvrent pour toute la table.	В сети Страницы открываются для всего стола.
 TOUT REMETTRE	ВЕРНУТЬ ВСЁ
@@ -5662,7 +5662,7 @@ Licences complètes : dossier Licences, à côté du jeu (StreamingAssets).	По
 CRÉDITS	АВТОРЫ
 
 # TitleMenu.Notes.cs
-Melchisédech est bien plus fort.	Мелхиседек стал намного сильнее.
+Melchisedec est bien plus fort.	Melchisedec стал намного сильнее.
 Plus de vie, plus d'énergie, plus de cartes.	Больше здоровья, энергии и карт.
 Les coups touchent dès que tu joues ta carte.	Удары попадают, как только сыграна карта.
 L'Armure descend coup par coup.	Броня убывает удар за ударом.
@@ -5695,7 +5695,7 @@ Chaque victoire ouvre une page du Livre.	Каждая победа открыв�
 De nouvelles cartes, reliques et événements.	Новые карты, реликвии и события.
 Le Crapaud est plus fort : épée, Forge, Armure.	Жаба сильнее: меч, Кузница, Броня.
 Ton tour fini se reprend tant qu'un autre joue.	Конец хода можно отменить, пока играет другой.
-Melchisédech montre toutes ses cartes posées.	Мелхиседек показывает все выложенные карты.
+Melchisedec montre toutes ses cartes posées.	Melchisedec показывает все выложенные карты.
 Nouvelle musique quand un combat est gagné.	Новая музыка после победы в бою.
 Nouveau possédé : tous ses pouvoirs reviennent.	Новый одержимый: все силы возвращаются.
 Les pistes laissent toujours deux suspects.	Зацепки всегда оставляют двоих подозреваемых.
@@ -5717,7 +5717,7 @@ Un dé HASARD pour choisir son héros.	Кубик СЛУЧАЙ для выбор
 Réglages refaits : plein écran, clavier.	Новые настройки: полный экран, клавиатура.
 Des phrases complètes, sans mots qui manquent.	Полные фразы, без пропавших слов.
 Les anges frappent deux fois plus fort.	Ангелы бьют вдвое сильнее.
-Melchisédech, lui, ne change pas.	Мелхиседек остался прежним.
+Melchisedec, lui, ne change pas.	Melchisedec остался прежним.
 Le héros qui se révèle a plus de 1000 PV.	У раскрывшегося героя больше 1000 ОЗ.
 La vie du haut suit celle des cartes.	Здоровье сверху совпадает с картами.
 Le révélé voit toujours ses fioles.	Раскрытый всегда видит свои флаконы.
@@ -5741,7 +5741,7 @@ Une carte qui grossit en main écrit son chiffre du moment, en vert.	Карта,
 Bêta 7 bis · 19 décembre	Бета 7б · 19 декабря
 Plus aucun flash blanc pendant les combats.	Больше никаких белых вспышек в боях.
 Demandé quatre fois. C'est fait.	Просили четыре раза. Сделано.
-Melchisédech ne pose plus de carte face cachée.	Мелхиседек больше не кладёт карты рубашкой вверх.
+Melchisedec ne pose plus de carte face cachée.	Melchisedec больше не кладёт карты рубашкой вверх.
 Les cartes du Hibou changent.	Карты Совы изменились.
 Le Crapaud forge moins vite, et sa Cuirasse protège moins.	Жаба куёт медленнее, а её Кираса защищает хуже.
 Les Roues du Trône ont leur animation.	У Колёс Престола своя анимация.
@@ -5754,7 +5754,7 @@ Les héros débloqués rejoignent la rangée du menu.	Открытые геро�
 Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.	Исправлено: нечитаемая цена карт, неверное здоровье сверху, энергия 0/3.
 Un tribunal à la fin de chaque étage.	Трибунал в конце каждого этажа.
 Et des anges plus durs : la table doit se battre.	И ангелы крепче: столу придётся драться.
-Il suit les trois yeux de Melchisédech.	Он следует за тремя глазами Мелхиседека.
+Il suit les trois yeux de Melchisedec.	Он следует за тремя глазами Melchisedec.
 Il peut déplacer la Porte, une fois dans la partie.	Он может передвинуть Дверь, раз за партию.
 Un nouvel événement : La Cène.	Новое событие: Тайная вечеря.
 Le Chef est élu pour tout l'étage.	Вожака избирают на весь этаж.
@@ -5774,16 +5774,16 @@ L'élection du Chef est refaite.	Выборы Вожака переделаны.
 « Le Grand Oubli » au bazar de Salem : ne garde que vingt cartes.	«Великое забвение» на базаре Салема: оставь только двадцать карт.
 La mention « Marquée » : la carte est toujours dans ta main de départ.	Штамп «Краплёная»: карта всегда в твоей начальной руке.
 Le jeu pèse moins lourd.	Игра занимает меньше места.
-Deux musiques neuves : la Révélation et Melchisédech.	Две новые мелодии: Раскрытие и Мелхиседек.
+Deux musiques neuves : la Révélation et Melchisedec.	Две новые мелодии: Раскрытие и Melchisedec.
 Le héros révélé se bat avec son propre deck.	Раскрытый герой бьётся своей колодой.
-Et Melchisédech joue les cartes du héros qui le tient.	А Мелхиседек играет картами героя, который им управляет.
+Et Melchisedec joue les cartes du héros qui le tient.	А Melchisedec играет картами героя, который им управляет.
 Le combat final est plus dur.	Финальный бой стал труднее.
 Les intentions des anges s'expliquent au survol.	Намерения ангелов объясняются при наведении.
 Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue ».	Трофей за победу над раскрытым одержимым: «Чёрт за хвост».
 Le dernier étage est deux fois plus petit.	Последний этаж вдвое меньше.
 Un film à chaque passage d'étage.	Фильм при каждом переходе на новый этаж.
 Tous les lieux d'événements sont repeints.	Все места событий перерисованы.
-Un film quand Melchisédech gagne.	Фильм, когда побеждает Мелхиседек.
+Un film quand Melchisedec gagne.	Фильм, когда побеждает Melchisedec.
 Le menu, la page noire du possédé et le bazar sont refaits.	Меню, чёрная страница одержимого и базар переделаны.
 Le deck n'a plus de limite.	У колоды больше нет предела.
 Plus aucune carte de base remplacée d'office.	Базовые карты больше не заменяются принудительно.
@@ -5908,6 +5908,7 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Melchisedec	Melchisedec
 Flamme {0}	Пламя {0}
 Le Soupçon : {0}	Подозрение. {0}
 {0} pour personne.	{0}: никто.
@@ -5935,7 +5936,7 @@ Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton cho
 Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Карты набора ({0}) входят в твою колоду, уходит базовых карт: {1}.
 Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Карты набора ({0}) входят в твою колоду, одна базовая карта уходит.
 Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой и {0} ОЗ.
-Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	Проиграешь, и вернёшься с колодой первого дня, каждый твой победитель получит «{0}» ({1}, до самого конца), а Мелхиседек войдёт в одного из вас.
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisedec entre dans l'un de vous.	Проиграешь, и вернёшься с колодой первого дня, каждый твой победитель получит «{0}» ({1}, до самого конца), а Melchisedec войдёт в одного из вас.
 GROS LOT ! Une carte Légendaire pour chacun : {0}.	ГЛАВНЫЙ ПРИЗ! Каждому по Легендарной карте: {0}.
 attaque le premier qui jouera une carte pour {0} x{1}	атакует первого, кто сыграет карту: {0} x{1}
 {0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} уменьшает вдвое свою Метку «{1}» (−{2}).
@@ -6124,7 +6125,7 @@ Ta direction	Твоё направление
 Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Нажми на табличку или на соседнюю клетку карты. Можно передумать, пока не ответили все.
 Tribunal à la fin de l'étage	Трибунал в конце этажа
 Tribunal à l'étage {0}	Трибунал на этаже {0}
-Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	За Дверью трибунал, потом следующий этаж. Чем дольше идёт стол, тем сильнее ангелы, да и Мелхиседек тоже.
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	За Дверью трибунал, потом следующий этаж. Чем дольше идёт стол, тем сильнее ангелы, да и Melchisedec тоже.
 Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Только ты видишь клетки вокруг: скажи столу. При равенстве решаешь ты.
 Seul le Chef voit les cases autour. La majorité l'emporte.	Клетки вокруг видит только Вожак. Побеждает большинство.
 Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Это число видишь только ты. Скажи правду или что-нибудь ещё.
@@ -6291,7 +6292,7 @@ Il te restera {0}.	У тебя останется {0}.
 CRÉER	СОЗДАТЬ
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display и LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: добито ангелов {1}.
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	Голосование лапами. Если это одержимый, он освобождён, остальные получают реликвию, а Мелхиседек тайно меняет хозяина. Невиновный? Он проклят, и Мелхиседек возвращает себе око.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	Голосование лапами. Если это одержимый, он освобождён, остальные получают реликвию, а Melchisedec тайно меняет хозяина. Невиновный? Он проклят, и Melchisedec возвращает себе глаз.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	Ангел, которого выслеживает Пёс. Удары и укусы Пса наносят ему +{0}. Когда добыча падает, Пёс берёт {1} [карту|карты|карт] и получает {2} энергии.
 Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Смени облик, затем {0} урона намеченному ангелу. Возьми карт: {1}.
 pas depuis la prison	не из тюрьмы
@@ -6329,7 +6330,7 @@ Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Э�
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Ваши ноги кого-то послушались. Не вас. Ищите того, кто не удивлён.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Раз за этаж он открывает каждый из трёх глаз, двигает Дверь и сбивает стол с пути.
 Il a aussi quatre sabotages pour la partie.	Ещё у него четыре саботажа на всю партию.
-Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Три твоих глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою, Око, что ставит ловушки, на карте. И тоже раз за этаж можно передвинуть Дверь и сбить стол с пути: он пойдёт туда, куда хочешь ты. Стол видит эффект, но не кто. Если тебя раскроют, Мелхиседек потеряет одно око к последнему бою; осуждённый невиновный вернёт его.
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisedec pour le combat final ; un innocent condamné le lui rend.	Три твоих глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою, Око, что ставит ловушки, на карте. И тоже раз за этаж можно передвинуть Дверь и сбить стол с пути: он пойдёт туда, куда хочешь ты. Стол видит эффект, но не кто. Если тебя раскроют, Melchisedec потеряет один глаз к последнему бою; осуждённый невиновный вернёт его.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути и Откровение.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути.
 Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, возможность сбить стол с пути и Откровение.
@@ -6478,7 +6479,7 @@ Le Gage : l'ange tombe dès qu'il lui reste peu de PV.	Залог: ангел п
 Pastille rouge : malus. Pastille verte : bonus.	Красный значок: штраф. Зелёный значок: бонус.
 Montez les {0} étages du Paradis.	Пройдите этажи Рая. Их {0}.
 À chaque étage, trouvez la Porte et battez son gardien.	На каждом этаже найдите Дверь и победите её стража.
-Tout en haut, battez Melchisédech, ou tombez tous.	На самом верху победите Мелхиседека или падите все.
+Tout en haut, battez Melchisedec, ou tombez tous.	На самом верху победите Melchisedec или падите все.
 Mais l'un de vous est possédé par lui, en secret.	Но один из вас втайне одержим им.
 On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Начинаем с середины. Клетки скрыты, кроме отеля и Конклава.
 À chaque pas, le Chef choisit où aller.	На каждом шаге Вожак выбирает, куда идти.
@@ -6504,7 +6505,7 @@ Après un combat, la Taupe donne une piste.	После боя Крот даёт 
 Une fois par étage, le possédé la remplace par une fausse.	Раз за этаж одержимый подменяет её ложной.
 Les vraies pistes laissent toujours 2 suspects.	Верные зацепки всегда оставляют 2 подозреваемых.
 À chaque Porte, le tribunal vote.	У каждой Двери голосует трибунал.
-Démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin.	Разоблачённый, он стоит Мелхиседеку глаза. В конце он за него играет.
+Démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin.	Разоблачённый, он стоит глаза самому Melchisedec. В конце он за него играет.
 Un ange barre la route. Il veut {0} pièces de chacun, ou un volontaire pour son fardeau. Sinon, on se bat.	Ангел преградил путь. Ему нужно по {0} [монете|монеты|монет] с каждого или доброволец для его бремени. Иначе бой.
 Un ange barre la route.	Ангел преградил путь.
 Se battre	Драться
@@ -7159,10 +7160,10 @@ Toi seul le vois.	Это видишь только ты.
 {0} pains	{0} [хлеб|хлеба|хлебов]
 Efface toutes les Marques des anges.	Стирает все Метки ангелов.
 Si je retrouve quelqu'un, j'ai tout bu avant	Если кого-то найду, к тому времени всё выпью
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisédech se rouvre.	Тайно. Если никто не возьмёт конверт, каждый получит верную зацепку и улучшит карту. Если возьмёт только один, карта остаётся. Иначе всё потеряно, и глаз Мелхиседека снова откроется.
+En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	Тайно. Если никто не возьмёт конверт, каждый получит верную зацепку и улучшит карту. Если возьмёт только один, карта остаётся. Иначе всё потеряно, и глаз Melchisedec снова откроется.
 au est	на востоке
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} пускает пузырь ({1}). Цель: {2}. Он лопнет в начале следующего хода.
-Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisédech retrouve un œil.	Одержимый избавлен, остальные получают реликвию. Невиновный получает Позор, а Мелхиседек возвращает себе глаз.
+Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	Одержимый избавлен, остальные получают реликвию. Невиновный получает Позор, а Melchisedec возвращает себе глаз.
 Réchauffer le thermomètre	Подогреть градусник
 La partie sauvegardée ne peut pas reprendre : {0}. Voici une nouvelle table.	Сохранённую партию не продолжить: {0}. Вот новый стол.
 Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).	Партия продолжена. Дай друзьям новый код: {code} (он есть и в меню Esc).
@@ -7190,7 +7191,7 @@ Un Conclave par étage peut le changer, sauf après Napoléon.	Один Конк
 Tu pars avec des attaques et des armures simples. 	Ты начинаешь с простых атак и брони. 
  La table le voit, sans savoir qui.	 Стол это видит, но не знает кто.
 Les annonces d'avant ne valent plus rien. 	Прежние объявления больше ничего не стоят. 
-Un œil de Melchisédech se rouvre. 	Глаз Мелхиседека снова открывается. 
+Un œil de Melchisedec se rouvre. 	Глаз Melchisedec снова открывается. 
 Pièce 	Монета 
  PAS	 ШАГОВ
  Tu peux encore changer.	 Ещё можно передумать.
@@ -7246,7 +7247,7 @@ MES POUVOIRS	МОИ СИЛЫ
 DONNER	ОТДАТЬ
 CHANGER	СМЕНИТЬ
 Clique la porte.	Нажми на дверь.
-Reste caché : tu y joueras Melchisédech.	Оставайся в тени: там ты сыграешь за Мелхиседека.
+Reste caché : tu y joueras Melchisedec.	Оставайся в тени: там ты сыграешь за Melchisedec.
 Tes pouvoirs sur la carte	Твои силы на карте
 Où ira la table au prochain pas ?	Куда стол пойдёт дальше?
 Sur quelle case ?	На какую клетку?

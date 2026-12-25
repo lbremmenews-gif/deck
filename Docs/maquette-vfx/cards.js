@@ -862,7 +862,7 @@
   function melchisedech(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, TAU = Math.PI * 2;
     const sway = 0.03 * osc(P, 1) * live, lift = 46 * P.act, breathe = 3 * osc(P, 1, 1) * live;
-    card(ctx, 131, null, 'MELCHISEDECH', '#f1e7cf', r => {
+    card(ctx, 131, null, 'MELCHISEDEC', '#f1e7cf', r => {
       // les deux roues d'yeux, derrière : lentes au repos, folles quand il agit
       [[128, 262, 1], [384, 262, -1]].forEach((w, wi) => {
         // un œil par seconde : au bout de la boucle, chaque œil a pris la place de son voisin ; huit rayons, pour qu'eux aussi se retrouvent

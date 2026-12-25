@@ -59,8 +59,8 @@ namespace Deck.Rules.Arcana
                 SetPossessed(next);
                 o.NewPossessed = next;
                 if (Fez >= 0 && Fez == next) { o.WhisperTo = Fez; o.Whisper = b.FezMovedLine; }
-                o.Lines.Add("Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.");
-                o.Short.Add("Mais Melchisédech est entré dans l'un de vous quatre. Personne ne sait qui.");
+                o.Lines.Add("Mais Melchisedec ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.");
+                o.Short.Add("Mais Melchisedec est entré dans l'un de vous quatre. Personne ne sait qui.");
                 return;
             }
             o.Spoiled = true;

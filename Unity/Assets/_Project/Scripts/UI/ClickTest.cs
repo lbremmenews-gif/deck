@@ -240,7 +240,7 @@ namespace Deck.UI
             Check(missing.Count == 0, "les " + Deck.Rules.Flow.FlowContent.StrikeNames.Length + " planches de coups se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             var bossIds = Deck.Rules.Arcana.ArcanaContent.Build().BossDeck.Distinct().ToList();
             var bossMissing = bossIds.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
-            Check(bossMissing.Count == 0, "les " + bossIds.Count + " cartes de Melchisédech ont leur image" + (bossMissing.Count > 0 ? " (manquent : " + string.Join(", ", bossMissing) + ")" : ""));
+            Check(bossMissing.Count == 0, "les " + bossIds.Count + " cartes de Melchisedec ont leur image" + (bossMissing.Count > 0 ? " (manquent : " + string.Join(", ", bossMissing) + ")" : ""));
             var fioleIds = Deck.Rules.Arcana.ArcanaContent.Build().Fioles.Keys.ToList();
             var fioleMissing = fioleIds.Where(id => Resources.Load<Texture2D>("Fioles/" + id) == null).ToList();
             Check(fioleMissing.Count == 0, "les " + fioleIds.Count + " fioles ont leur image" + (fioleMissing.Count > 0 ? " (manquent : " + string.Join(", ", fioleMissing) + ")" : ""));
@@ -2266,8 +2266,8 @@ namespace Deck.UI
                 { "unity_avis_revelation.png", N("La Révélation",
                     T("heros", "", other, "Délivré", "Le Crapaud", "Il revient avec son jeu du premier jour."),
                     T("relique", "diable_par_la_queue", -1, "Pour chaque vainqueur", "Le Diable par la Queue", "+1 énergie à chaque tour."),
-                    T("image", "oeil_perdu", -1, "Melchisédech", "Un œil en moins", "Il n'aura pas L'Œil qui réveille au combat final."),
-                    T("image", "oeil_pret", -1, "Mais…", "Il est encore là", "Melchisédech est entré dans l'un de vous."),
+                    T("image", "oeil_perdu", -1, "Melchisedec", "Un œil en moins", "Il n'aura pas L'Œil qui réveille au combat final."),
+                    T("image", "oeil_pret", -1, "Mais…", "Il est encore là", "Melchisedec est entré dans l'un de vous."),
                     T("image", "fiche_mention", -1, "La Taupe", "Fiches brûlées", "Elles parlaient de l'ancien possédé.")) },
                 { "unity_avis_porte.png", N("Derrière la Porte",
                     T("carte", "atout_braise", 0, "Le Rat", "La Braise", "7 dégâts à TOUS les anges, puis elle passe à l'allié choisi. Chacun peut la jouer une fois par tour. En fin de tour, celui qui la tient perd 7 PV."),
@@ -4126,7 +4126,7 @@ namespace Deck.UI
                         while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 4f) yield return null;
                         int ln = View(me).flow.grid.n, lr = CombatScreen.GridRows(View(me).flow.grid);
                         if (View(me).flow.grid.tribunalEveryFloor)
-                            Check(!Screen.DebugGridStatus.Contains("tribunal"), "au dernier étage, plus de tribunal annoncé : derrière la Porte, Melchisédech (« " + Screen.DebugGridStatus + " »)");
+                            Check(!Screen.DebugGridStatus.Contains("tribunal"), "au dernier étage, plus de tribunal annoncé : derrière la Porte, Melchisedec (« " + Screen.DebugGridStatus + " »)");
                         Check(ln == 6 && lr == 5 && Screen.DebugGridCases == 30 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est le plus petit : carte de " + ln + " x " + lr + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
                         // la table part du milieu (l'une des deux cases du milieu de la ligne du milieu), et sa case est bien dessinée sur le plateau
                         { var gv = View(me).flow.grid; int sx = gv.trail.Count > 0 ? gv.trail[0] % ln : -1, sy = gv.trail.Count > 0 ? gv.trail[0] / ln : -1; Check(sx >= 2 && sx <= 3 && sy == 2, "le dernier étage part du milieu de la carte (case " + sx + ", " + sy + ")"); }
@@ -4566,7 +4566,7 @@ namespace Deck.UI
             yield return RvSafe("combat, flashs, Dîme, récompense", RvCombat(me, dir));
             yield return RvSafe("énergie 0/4", RvEnergie(me, dir));
             yield return RvSafe("Diable au dernier étage", RvDiable(me, dir));
-            yield return RvSafe("Melchisédech tenu par le possédé", RvBoss(dir));
+            yield return RvSafe("Melchisedec tenu par le possédé", RvBoss(dir));
             _c.botsForOtherSeats = bots; ArcanaAuthority.GrandMapMode = grand; ArcanaAuthority.EyesMode = eyes; _c.fullGame = full; _parkPointer = park;
             ArcanaAuthority.OldFloors = oldFloors; Deck.Rules.Flow.ArcanaGame.LongueVueOdds = lv; Deck.Rules.Flow.ArcanaGame.TollOdds = to; Deck.Rules.Flow.ArcanaGame.TollPerFloor = tf; Deck.Rules.Flow.ArcanaGame.ComplotPercent = cp;
             FilmPlayer.Stop();
@@ -4725,7 +4725,7 @@ namespace Deck.UI
                     if (pass == 0 && cls != "serpent") continue;
                     ready = _c.AdvanceUntil(poss, v => { RvKeepUp(true); return v.over || (_c.Authority.Game.Final && v.phase == "Combat" && v.hasFlow && v.flow.combat != null && v.flow.combat.iAmBoss && v.flow.combat.bossHand.Count > 0); }, 12000)
                             && !View(poss).over && _c.Authority.Game.Final;
-                    Debug.Log("[CLIC] RV : combat final, graine " + seed + ", possédé " + cls + (ready ? " : il tient Melchisédech" : " : pas de combat final"));
+                    Debug.Log("[CLIC] RV : combat final, graine " + seed + ", possédé " + cls + (ready ? " : il tient Melchisedec" : " : pas de combat final"));
                     if (ready) break;
                     if (pass == 0 && seed > 24) break;
                 }
@@ -4737,7 +4737,7 @@ namespace Deck.UI
             var cb = View(poss).flow.combat;
             // RV 7. « sous melchisedec ça me propose encore de cacher mes cartes, je veux pas de ça »
             var hidden = OnScreen("face cachée");
-            Check(hidden.Count == 0, "RV 7 : en tenant Melchisédech, rien ne propose de poser une carte face cachée (" + hidden.Count + (hidden.Count > 0 ? " : " + string.Join(" | ", hidden.Take(3)) : "") + ")");
+            Check(hidden.Count == 0, "RV 7 : en tenant Melchisedec, rien ne propose de poser une carte face cachée (" + hidden.Count + (hidden.Count > 0 ? " : " + string.Join(" | ", hidden.Take(3)) : "") + ")");
             // RV 8. « au boss final ça parle de carte en face cachée dans les conseils de Salem »
             SalemGuide.Tip tip = SalemGuide.Get("melchisedech");
             Check(tip != null && tip.text.IndexOf("cach", System.StringComparison.OrdinalIgnoreCase) < 0, "RV 8 : la bulle de Salem au combat final ne parle plus de carte cachée (« " + (tip != null ? tip.text : "absente") + " »)");
@@ -4749,9 +4749,9 @@ namespace Deck.UI
             // RV 3 (suite). la vie du haut du possédé est celle de la carte de Melchisédech qu'il tient
             var boss = cb.foes.FirstOrDefault(q => q.playedBySomeone);
             string topText = boss != null ? Screen.DebugTopHp + "/" + boss.maxHp : "?";
-            Check(boss != null && Screen.DebugTopHp == Screen.DebugShownHp(boss.id, boss.hp), "RV 3 : en tenant Melchisédech, la vie du haut est celle de sa carte (" + topText + " en haut, " + (boss != null ? boss.hp + "/" + boss.maxHp : "?") + " sur la carte)");
+            Check(boss != null && Screen.DebugTopHp == Screen.DebugShownHp(boss.id, boss.hp), "RV 3 : en tenant Melchisedec, la vie du haut est celle de sa carte (" + topText + " en haut, " + (boss != null ? boss.hp + "/" + boss.maxHp : "?") + " sur la carte)");
             // RV 10. « le serpent est décentré au niveau du col » : la carte à regarder
-            Debug.Log("[CLIC] RV 10 : Melchisédech porté par " + cls + " (capture unity_revue_melchisedech_" + cls + ".png)");
+            Debug.Log("[CLIC] RV 10 : Melchisedec porté par " + cls + " (capture unity_revue_melchisedech_" + cls + ".png)");
             yield return Shot(dir + "unity_revue_melchisedech_" + cls + ".png");
             foreach (string d in OnScreen("dîme")) Check(false, "RV 4 : le combat final ne parle pas de la Dîme (« " + d + " »)");
         }
@@ -4801,7 +4801,7 @@ namespace Deck.UI
             SendMouse(new Vector2(960f, 620f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             yield return Shot(dir + "unity_fioles_final_table.png");
             foreach (string id in new[] { "vinaigre", "colle_a_hosties", "eau_benite" })
-                yield return FioleInDuel(loyal, id, "la table contre Melchisédech", dir + "unity_fioles_final_" + id + ".png");
+                yield return FioleInDuel(loyal, id, "la table contre Melchisedec", dir + "unity_fioles_final_" + id + ".png");
             _c.fullGame = full;
         }
 
@@ -5250,7 +5250,7 @@ namespace Deck.UI
         /// <summary>Une fin de partie et son film. way : 0 vu en entier, 1 passé au clic tenu deux secondes, 2 passé à Échap tenu.</summary>
         private IEnumerator EndFilm(int me, string where, int[] seeds, bool atFinal, bool lose, int way)
         {
-            string tag = (lose ? "Défaite (" : "Fin (") + where + ")", prefix = lose ? "defaite_" : "fin_", head = lose ? "MELCHISÉDECH L'EMPORTE" : "LES RESTES L'EMPORTENT";
+            string tag = (lose ? "Défaite (" : "Fin (") + where + ")", prefix = lose ? "defaite_" : "fin_", head = lose ? "MELCHISEDEC L'EMPORTE" : "LES RESTES L'EMPORTENT";
             bool ready = false;
             foreach (int seed in seeds)
             {
@@ -8610,7 +8610,7 @@ namespace Deck.UI
             Vector2 powers = Screen.DebugTargetStage("pouvoirs");
             if (powers.x > -900f) { yield return Click(powers); yield return new WaitForSecondsRealtime(0.5f); }
             Vector2 wake = Screen.DebugTargetStage("pouvoir_" + (int)Deck.Rules.Arcana.ShadowOp.OeilReveil);
-            if (wake.x < -900f) { Check(false, "lot YX : « Les yeux de Melchisédech » propose l'Œil qui réveille (bouton POUVOIRS à " + powers + ")"); Screen.DebugClosePopup(); }
+            if (wake.x < -900f) { Check(false, "lot YX : « Les yeux de Melchisedec » propose l'Œil qui réveille (bouton POUVOIRS à " + powers + ")"); Screen.DebugClosePopup(); }
             else
             {
                 yield return Shot(dir + "unity_yeux_12_feuille_des_yeux.png");
@@ -9187,7 +9187,7 @@ namespace Deck.UI
                 for (float w = 0f; w < 11f && (w < 3f || FilmPlayer.Playing || _c.Ui.CinematicPlaying); w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else if (_c.Ui.CinematicPlaying) _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
                 Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
                 var posed = _c.Authority.Game.Combat.Boss.Committed;
-                Check(posed.Count > 0, "lot R9 : Melchisédech a posé des cartes (" + posed.Count + ")");
+                Check(posed.Count > 0, "lot R9 : Melchisedec a posé des cartes (" + posed.Count + ")");
                 for (int i = 0; posed.Count > 0 && posed.Count < 5; i++) posed.Add(posed[i]);
                 _c.SelectSeat(loyal); yield return new WaitForSecondsRealtime(0.8f);
                 int shown = View(loyal).flow.combat.foes.Where(x => x.alive).Sum(x => x.intents.Count);

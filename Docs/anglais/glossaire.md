@@ -77,7 +77,7 @@ Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [к�
 | le Livre | el Libro | il Libro | das Buch | Книга | 圣书 |
 | le Lecteur | el Lector | il Lettore | der Vorleser | Чтец | 朗读者 |
 | boule de voyance | bola de cristal | sfera di cristallo | Kristallkugel | хрустальный шар | 水晶球 |
-| Melchisédech | Melquisedec | Melchisedec | Melchisedek | Мелхиседек | 麦基洗德 |
+| Melchisedec | = | = | = | = | = |
 | Paradis | Paraíso | Paradiso | Paradies | Рай | 天堂 |
 | Forge | Forja | Forgia | Schmiede | Кузница | 锻造 |
 | étourdi/Sonné | Aturdido | Stordito | Betäubt | Оглушён | 眩晕 |

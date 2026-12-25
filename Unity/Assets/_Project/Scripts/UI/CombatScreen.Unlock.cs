@@ -52,8 +52,8 @@ namespace Deck.UI
         }
 
         private static string UnlockStory(string id) => id == "poisson"
-            ? "Les Restes ont fait tomber Melchisédech.\nDans les décombres du Paradis,\nun bocal est resté debout."
-            : "Melchisédech a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.";
+            ? "Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout."
+            : "Melchisedec a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.";
 
         private static string UnlockPitch(string id) => id == "poisson"
             ? "Il souffle des bulles qui éclatent au tour suivant,\nglisse entre les coups\net repêche ses meilleures cartes."

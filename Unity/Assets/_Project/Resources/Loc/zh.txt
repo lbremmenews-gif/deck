@@ -437,8 +437,8 @@ Le
 DÉLIVRÉ	解脱
 C'était la bonne âme.	就是这个灵魂。
 Il revient avec son jeu du premier jour.	他带着第一天的牌组回来了。
-Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	但麦基洗德没有离开。他进入了你们四人之一。没人知道是谁。
-Mais Melchisédech est entré dans l'un de vous quatre. Personne ne sait qui.	但麦基洗德进入了你们四人之一。没人知道是谁。
+Mais Melchisedec ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	但Melchisedec没有离开。他进入了你们四人之一。没人知道是谁。
+Mais Melchisedec est entré dans l'un de vous quatre. Personne ne sait qui.	但Melchisedec进入了你们四人之一。没人知道是谁。
 INNOCENT	无辜
 Ce n'était pas la bonne âme.	不是这个灵魂。
 37,2. Sang chaud. Les serveurs en smoking, déçus, lui reprennent sa coupe.	37.2度。热血的。穿礼服的侍者们失望地收回了酒杯。
@@ -854,15 +854,15 @@ Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	下�
 Une Voix de plus	多一个声音
 Au prochain combat, tu as une Voix de plus.	下一场战斗，你多一个声音。
 Sceau de Chair	血肉之印
-Au combat final, Melchisédech a 10 % de PV en plus.	最终战中，麦基洗德生命+10%。
+Au combat final, Melchisedec a 10 % de PV en plus.	最终战中，Melchisedec生命+10%。
 Sceau de Colère	愤怒之印
-Au combat final, Melchisédech commence avec +1 Force.	最终战中，麦基洗德以+1力量开场。
+Au combat final, Melchisedec commence avec +1 Force.	最终战中，Melchisedec以+1力量开场。
 Sceau de Hâte	疾速之印
 Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	最终战中，你每回合多抽1张牌，且第一回合多1点能量。
 Sceau du Trône	宝座之印
-Au combat final, Le Greffier se tient à côté de Melchisédech.	最终战中，书记官站在麦基洗德身旁。
+Au combat final, Le Greffier se tient à côté de Melchisedec.	最终战中，书记官站在Melchisedec身旁。
 Sceau du Silence	沉默之印
-Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent pas.	最终战中，施加在麦基洗德身上的前4层印记无效。
+Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	最终战中，施加在Melchisedec身上的前4层印记无效。
 La Chute	坠落
 Qu'un autre que toi tombe à terre pendant ce combat.	让你以外的人在本场战斗中倒下。
 La Lenteur	拖延
@@ -1016,7 +1016,7 @@ Toutes ses cartes sont montrées à la table.	他的所有牌展示给全桌。
 Le portique sonne. Tout est étalé par terre.	安检门响了。东西摊了一地。
 Le Jugement	审判日
 Cent bancs vides. Le juge est une robe sans personne dedans. Il lui faut un nom.	一百条空长椅。法官只是一件没有人的长袍。他需要一个名字。
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	举爪表决。若是附身者，他得到解脱，其他人获得一件遗物，麦基洗德秘密更换宿主。若是无辜者，他受到诅咒，什一税上升。
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	举爪表决。若是附身者，他得到解脱，其他人获得一件遗物，Melchisedec秘密更换宿主。若是无辜者，他受到诅咒，什一税上升。
 Désigner qui l'on juge	选出受审者
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et la Dîme monte.	附身者解脱，其他人获得一件遗物。无辜者则背上耻辱，什一税上升。
 Le Karaoké du King	猫王卡拉OK
@@ -1304,9 +1304,9 @@ Dans son deck : {0}, et un « Membre fantôme ».	牌组中加入：{0}，以及
 # ArcanaEyes.cs
 L'Œil qui frappe	打击之眼
 L'Œil qui réveille	唤醒之眼
-Melchisédech n'avait déjà plus d'yeux à perdre.	麦基洗德已经没有眼睛可以失去了。
-Melchisédech sourit : il avait déjà tous ses yeux ouverts.	麦基洗德笑了：他的眼睛早已全部睁开。
-Un œil de Melchisédech a voulu s'ouvrir. Le silence l'a gardé fermé.	麦基洗德的一只眼睛想要睁开。寂静让它紧闭。
+Melchisedec n'avait déjà plus d'yeux à perdre.	Melchisedec已经没有眼睛可以失去了。
+Melchisedec sourit : il avait déjà tous ses yeux ouverts.	Melchisedec笑了：他的眼睛早已全部睁开。
+Un œil de Melchisedec a voulu s'ouvrir. Le silence l'a gardé fermé.	Melchisedec的一只眼睛想要睁开。寂静让它紧闭。
 Ton œil ne s'est pas ouvert : le silence l'a gardé fermé. Il est perdu pour cet étage.	你的眼睛没有睁开：寂静让它紧闭。本层你已失去它。
 L'œil s'est ouvert. Personne ne sait que c'était toi.	眼睛睁开了。没有人知道是你。
 double dégâts	双倍伤害
@@ -1316,8 +1316,8 @@ Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la
 On ne tue pas ce qui a encore les yeux ouverts.	还睁着眼的东西，是杀不死的。
 Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.	英雄回合之后，一位大天使前来与你并肩作战。免费，仅限一次。
 Le dernier piège. Vous étiez déjà dedans.	最后的陷阱。你们早就在里面了。
-Melchisédech perd un œil : il n'aura pas {0} au combat final.	麦基洗德失去一只眼睛：最终战中他将没有{0}。
-Melchisédech rit : {0} lui revient pour le combat final.	麦基洗德大笑：{0}在最终战回到他身上。
+Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec失去一只眼睛：最终战中他将没有{0}。
+Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec大笑：{0}在最终战回到他身上。
 {0} % de dégâts en plus	伤害增加{0}%
 {0} tourne les yeux vers {1}.	{0}把目光转向{1}。
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	打击之眼在{0}上方睁开：本回合天使对其{1}。这张桌上，有人希望如此。
@@ -1349,13 +1349,13 @@ Une Bouchée arrive dans la main de {0}.	“一口”进入{0}的手牌。
 {0} prend le coup à la place de {1} : {2}.	{0}替{1}挡下攻击：{2}。
 
 # ArcanaFinal.cs
-Les roues du Trône tournent : Melchisédech gagne 1 énergie par tour.	宝座的轮子转动：麦基洗德每回合多获得1点能量。
-Melchisédech choisit ce qu'il va faire.	麦基洗德正在选择行动。
-Melchisédech pose une carte face cachée.	麦基洗德面朝下放了一张牌。
-Melchisédech a parlé. À la table de jouer.	麦基洗德已经发话。轮到全桌行动。
+Les roues du Trône tournent : Melchisedec gagne 1 énergie par tour.	宝座的轮子转动：Melchisedec每回合多获得1点能量。
+Melchisedec choisit ce qu'il va faire.	Melchisedec正在选择行动。
+Melchisedec pose une carte face cachée.	Melchisedec面朝下放了一张牌。
+Melchisedec a parlé. À la table de jouer.	Melchisedec已经发话。轮到全桌行动。
 ne rapportera rien (aucune carte avant elle)	不会有效果（之前没有打出牌）
-Melchisédech annonce « {0} » : {1}.	麦基洗德宣告“{0}”：{1}。
-Melchisédech : « {0} ».	麦基洗德：“{0}”。
+Melchisedec annonce « {0} » : {1}.	Melchisedec宣告“{0}”：{1}。
+Melchisedec : « {0} ».	Melchisedec：“{0}”。
 va rejouer « {0} »	将再次打出“{0}”
 
 # ArcanaFioles.cs
@@ -1478,7 +1478,7 @@ Le sac est pour toi seul. La corde brûle les deux.	袋子归你一个人。绳�
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée, {4} carte louche.	{0}：伤害{1}，给他人{2}，剩余能量{3}，可疑牌{4}张。
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée.	{0}：伤害{1}，给他人{2}，剩余能量{3}。
 {0} pièces pour chacun	每人{0}枚金币
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisédech se rouvre. Chacun verra la patte de son voisin de gauche.	教堂的奉献箱。每人秘密投入0到{0}个面包（每个{1}枚金币）。达到{2}个，每人获得{3}点生命，最慷慨者得到一张鼹鼠的券。否则全部落空，麦基洗德的一只眼睛重新睁开。每人会看到左边邻居的爪子。
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	教堂的奉献箱。每人秘密投入0到{0}个面包（每个{1}枚金币）。达到{2}个，每人获得{3}点生命，最慷慨者得到一张鼹鼠的券。否则全部落空，Melchisedec的一只眼睛重新睁开。每人会看到左边邻居的爪子。
 Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	教堂的奉献箱。每人秘密投入0到{0}个面包（每个{1}枚金币）。达到{2}个，每人获得{3}点生命，最慷慨者得到一张鼹鼠的券。否则全部落空，什一税上升。每人会看到左边邻居的爪子。
 Si les deux tiennent, chacun à la table gagne {0} pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes {1} pièces et vous perdez {2} PV tous les deux. La table ne saura pas qui a lâché.	若两人都拉住，全桌每人获得{0}枚金币，两人各得一张券。若你松手，你获得{1}枚金币，但两人各失去{2}点生命。全桌不会知道是谁松的手。
 {0} Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, {1}. Avec la Cendre, {2}. On verra les jetons, pas qui a posé lequel.	{0}选出两名使者。两人各秘密抽两枚标记，放下一枚。面包：{1}。灰烬：{2}。会公布标记，不公布谁放了哪枚。
@@ -1489,14 +1489,14 @@ Dans le tronc : {0} pain (il en fallait {1}).	奉献箱里：{0}个面包（需�
 Le pain est partagé : chacun récupère {0} PV.	面包分着吃：每人恢复{0}点生命。
 Le plus généreux : {0}. Un bon pour la Taupe.	最慷慨者：{0}。得到一张鼹鼠的券。
 Les plus généreux : {0}. Un bon pour la Taupe.	最慷慨者：{0}。各得一张鼹鼠的券。
-Pas assez. Le tronc garde tout, et un œil de Melchisédech se rouvre.	不够。奉献箱全部留下，麦基洗德的一只眼睛重新睁开。
+Pas assez. Le tronc garde tout, et un œil de Melchisedec se rouvre.	不够。奉献箱全部留下，Melchisedec的一只眼睛重新睁开。
 Pas assez. Le tronc garde tout, et la Dîme monte d'un cran.	不够。奉献箱全部留下，什一税上升一格。
 À patte levée. {0}. {1} et {2} y vont.	举爪表决。{0}。{1}和{2}前去。
 À patte levée. {0}. {1} et {2} descendent.	举爪表决。{0}。{1}和{2}下去。
 Dans le sac, tu tires : {0} et {1}.	你从袋子里抽到：{0}和{1}。
 {0} et {1} sont descendus.	{0}和{1}下去了。
 La corde a tenu. Le sac remonte : {0} pièces pour chacun, et un bon pour chacun des deux.	绳子没断。袋子上来了：每人{0}枚金币，两人各得一张券。
-Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisédech se rouvre.	两人都松了手。袋子留在井底，麦基洗德的一只眼睛重新睁开。
+Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisedec se rouvre.	两人都松了手。袋子留在井底，Melchisedec的一只眼睛重新睁开。
 Les deux ont lâché. Le sac est resté au fond, et la Dîme monte d'un cran.	两人都松了手。袋子留在井底，什一税上升一格。
 La corde a lâché d'un côté : pas de sac pour la table, et les pattes brûlées pour les deux ({0} PV).	绳子一头松了：全桌得不到袋子，两人的爪子都被烫伤（{0}点生命）。
 Tu as lâché. Le sac est à toi : {0} pièces.	你松了手。袋子归你：{0}枚金币。
@@ -1529,8 +1529,8 @@ Le possédé	附身者
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, gâcher un mystère. Il a aussi quatre sabotages et déplace la Porte une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.	他能看到整张地图。他的三只眼睛每层各用一次：使对某英雄的攻击翻倍、治疗天使、毁掉一处谜团。他还有四种破坏手段，并可移动一次门。只看得到效果，看不到是谁。从第2层起，他可以现身。
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une seule fois, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.	他能看到整张地图。他的三只眼睛每层各用一次：使对某英雄的攻击翻倍、治疗天使、在格子上设陷阱。他只能移动一次门。只看得到效果，看不到是谁。从第2层起，他可以现身。
 L'enquête, le tribunal et la fin	调查、审判与结局
-Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin. Battez-le, ou tombez tous.	战斗后，鼹鼠给出一条线索；每层一次，附身者可换成假的。真线索会把嫌疑人缩小到2名。每到一扇门，审判投票：附身者若被揭穿，麦基洗德失去一只眼睛，而最后正是由他操控麦基洗德。击败他，否则全员倒下。
-Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisédech : il joue comme les autres, et il travaille en secret à faire tomber la table.	你们登上天堂，要一重天一重天地拆掉它。但你们中有一人被麦基洗德附身：他像其他人一样玩，却暗中要让全桌覆灭。
+Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin. Battez-le, ou tombez tous.	战斗后，鼹鼠给出一条线索；每层一次，附身者可换成假的。真线索会把嫌疑人缩小到2名。每到一扇门，审判投票：附身者若被揭穿，Melchisedec失去一只眼睛，而最后正是由他操控Melchisedec。击败他，否则全员倒下。
+Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisedec : il joue comme les autres, et il travaille en secret à faire tomber la table.	你们登上天堂，要一重天一重天地拆掉它。但你们中有一人被Melchisedec附身：他像其他人一样玩，却暗中要让全桌覆灭。
 Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant.	它们在头顶预告攻击，然后打全桌。各自防守。护甲只维持一回合：下回合开始时归零。
 Entre deux combats	两场战斗之间
 Les événements	事件
@@ -1539,9 +1539,9 @@ Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'
 L'enquête	调查
 Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste à un seul joueur, vraie sauf si le possédé l'a échangée. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier.	每场战斗后，笔录会告诉所有人每人做了什么，鼹鼠再把一条线索塞给一名玩家，除非被附身者调包，否则是真的。线索只说事实，不提名字：由你在笔录里找出是谁。记下你排除的人，钉上你的怀疑对象。夜里还有一条线索：这条可能撒谎，附身者可以伪造它。
 Le Conseil, le tribunal et la fin	议会、审判与结局
-Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent.	每位守卫之后召开议会：选举首领，投票决定王牌归谁，标出嫌疑人。整局只有一次审判，在中途：全桌投票解救他们认为的附身者。最后一战，附身者操控麦基洗德：全桌击败他则获胜；若所有英雄倒下，则他获胜。
+Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	每位守卫之后召开议会：选举首领，投票决定王牌归谁，标出嫌疑人。整局只有一次审判，在中途：全桌投票解救他们认为的附身者。最后一战，附身者操控Melchisedec：全桌击败他则获胜；若所有英雄倒下，则他获胜。
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	你抽{0}张牌并获得{1}点能量。所有人同时行动：多交流，连击就是这么来的。没打出的牌进入弃牌堆。
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	爬上天堂的{0}层：在每一层找到门，击败守卫。最顶上是麦基洗德。但你们中有一人被他附身，正在暗中害你们。
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	爬上天堂的{0}层：在每一层找到门，击败守卫。最顶上是Melchisedec。但你们中有一人被他附身，正在暗中害你们。
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	格子是隐藏的，从中间出发。只能看到走过的格子和Carole Hotel。每走一步，由首领选择去向，天使也会变强：别磨蹭。你可以用马克笔在上面画。
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	格子是隐藏的，从中间出发。只能看到走过的格子和Carole Hotel。每走一步，大家投票决定方向，天使也会变强：别磨蹭。你可以用马克笔在上面画。
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	每层一名首领：选个信得过的人。只有他能看到周围并解读水晶球。他报出步数，真假由他，并选择方向。每层一次，“我抗议！”会公开水晶球：若他撒谎，就下台；否则你失去{0}点生命。
@@ -1555,8 +1555,8 @@ Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis
 Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	你从简单的攻击和护甲牌开始。前{0}场战斗后各获得一包{1}张牌；之后每次选一张牌。同一流派的牌互相配合。生命很稀缺：只有Carole Hotel真正能疗伤。
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	你从简单的攻击和护甲牌开始。第一场战斗后获得一包{0}张牌；之后每次选一张牌。同一流派的牌互相配合。生命很稀缺：只有Carole Hotel真正能疗伤。
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	他能看到整张地图。若他是首领，可以谎报水晶球。他有三种格子破坏手段，并可搅浑水晶球{0}次。从第2层起，他可以现身。145号房的魔鬼以{1}枚金币出售他的位置。
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	战斗后，鼹鼠塞来一条线索；每层一次，附身者可换成假的。在第{0}层，审判投票：附身者若被揭穿，麦基洗德失去一只眼睛。在最后一扇门，他操控麦基洗德：击败他，否则全员倒下。
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	战斗后，鼹鼠塞来一条线索；每层一次，附身者可换成假的。在第{0}层，审判投票解救全桌认为的附身者。在最后一扇门，他操控麦基洗德：击败他，否则全员倒下。
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	战斗后，鼹鼠塞来一条线索；每层一次，附身者可换成假的。在第{0}层，审判投票：附身者若被揭穿，Melchisedec失去一只眼睛。在最后一扇门，他操控Melchisedec：击败他，否则全员倒下。
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	战斗后，鼹鼠塞来一条线索；每层一次，附身者可换成假的。在第{0}层，审判投票解救全桌认为的附身者。在最后一扇门，他操控Melchisedec：击败他，否则全员倒下。
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	你从简单的攻击和护甲牌开始。每场战斗后从三张牌中选一张加入牌组，数量不限。同一流派的牌互相配合：牌组就是这样变强的。路线由投票决定。在Carole Hotel可以疗伤和购物。你最多携带{0}瓶药。
 
 # ArcanaGame.Council.cs
@@ -1619,23 +1619,23 @@ Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscr
 
 # ArcanaGame.Devil.cs
 Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	今晚在Carole Hotel，有人推开了145号房门，签下了魔鬼的契约。
-Il a payé pour porter Melchisédech. L'ancien possédé est délivré.	他付钱请麦基洗德上身。原来的附身者得到解脱。
+Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	他付钱请Melchisedec上身。原来的附身者得到解脱。
 Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	没人知道谁签了字，也没人知道谁得到解脱。鼹鼠的旧档案已毫无价值：全部烧掉。
 La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	本层的门换了位置：之前的报数全部作废。
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	“今晚不行。我的笔还在冒烟。下次路过再来吧。”
-Tu signes. Melchisédech entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	你签了字。麦基洗德进入你的身体。离开酒店时，全桌会知道有人签了字，但不知道是谁。
+Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	你签了字。Melchisedec进入你的身体。离开酒店时，全桌会知道有人签了字，但不知道是谁。
 Le pacte	契约
-C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	签字的是你。麦基洗德在你体内：你能看到整张地图，以及门的新位置。
-C'est toi qui as signé. Melchisédech est en toi : sers-le sans te montrer.	签字的是你。麦基洗德在你体内：侍奉他，别露出马脚。
+C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	签字的是你。Melchisedec在你体内：你能看到整张地图，以及门的新位置。
+C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	签字的是你。Melchisedec在你体内：侍奉他，别露出马脚。
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	“成交。概不退货，概不退款。”
-Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	嘘……魔鬼卖掉了你的位置：麦基洗德已离开你的身体。你保留牌组、遗物和药瓶。你的分成是{0}枚金币。
+Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	嘘……魔鬼卖掉了你的位置：Melchisedec已离开你的身体。你保留牌组、遗物和药瓶。你的分成是{0}枚金币。
 C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	他卖掉的正是你的位置。你解脱了，分成已塞在你门下：{0}枚金币。
 {0} : 1 place achetée au Diable, celle de {1}.	{0}：从魔鬼那里买了1个位置，原属{1}。
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}：魔鬼共卖出{1}个位置，最后一个归他。
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	“你的位置，我卖掉了。这是你的分成：{0}枚金币。你自由了。嗯，和他们一样自由。”
 « Toi, tu es déjà à lui. Ta place est à vendre : {0} pièces. Le premier qui les pose la prend. »	“你已经是他的了。你的位置正在出售：{0}枚金币。谁先掏钱就归谁。”
 « Pssst… Je vends une place : celle du possédé. {0} pièces, pas une de moins. Essaie le Manchot. »	“嘘……我卖一个位置：附身者的位置。{0}枚金币，一枚都不能少。去试试独臂机吧。”
-« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisédech t'habitera. Personne ne le saura. »	“嘘……我卖一个位置：附身者的位置。{0}枚金币。签字吧，麦基洗德就会住进你体内。没人会知道。”
+« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	“嘘……我卖一个位置：附身者的位置。{0}枚金币。签字吧，Melchisedec就会住进你体内。没人会知道。”
 
 # ArcanaGame.Envelope.cs
 Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	在Carole Hotel，有信封从门缝下塞了进来。金币立刻到账。
@@ -1648,33 +1648,33 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	地图上：相邻的一处谜团（或宝藏）被毁，全桌会在那里失去生命。他们看不出来。
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	地图上：相邻的一格被设下陷阱。战斗格会多一位大天使，谜团（或宝藏）则被毁。全桌看不出来。
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). 	若他真是附身者，他的秘密钱袋失去1点什一税（对全桌有利）。若他是无辜的，附身者的钱袋获得1点什一税（对麦基洗德有利）。
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	若他真是附身者，他的秘密钱袋失去1点什一税（对全桌有利）。若他是无辜的，附身者的钱袋获得1点什一税（对Melchisedec有利）。
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	而全桌只会看到“有人付了什一税”，与附身者的普通购买完全一样。因此减益不会指向任何人。
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	而全桌不知道原因。因此减益不会指向任何人。
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	附身者可以声称它是“空的”：花费1点什一税，而且因为
 Possédé, il peut le trouver « vide », et comme	附身者可以声称它是“空的”，而且因为
-chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech	每个签名使什一税上升1，这对麦基洗德有利
-si quelqu'un signe, un œil de Melchisédech se rouvre	若有人签名，麦基洗德的一只眼睛重新睁开
+chaque signature fait monter la Dîme de 1, ce qui sert Melchisedec	每个签名使什一税上升1，这对Melchisedec有利
+si quelqu'un signe, un œil de Melchisedec se rouvre	若有人签名，Melchisedec的一只眼睛重新睁开
 Lâcher coûte de la Dîme au possédé, et un honnête	附身者松手要花费什一税，而老实人
 Le possédé peut lâcher exprès, et un honnête	附身者可以故意松手，而老实人
  (1 Dîme)	（1点什一税）
-Un œil de Melchisédech se rouvre.	麦基洗德的一只眼睛重新睁开。
+Un œil de Melchisedec se rouvre.	Melchisedec的一只眼睛重新睁开。
 la Dîme monte de 1	什一税上升1
-un œil de Melchisédech se rouvre	麦基洗德的一只眼睛重新睁开
-Opprobre, et Melchisédech retrouve un œil.	耻辱，而麦基洗德找回一只眼睛。
+un œil de Melchisedec se rouvre	Melchisedec的一只眼睛重新睁开
+Opprobre, et Melchisedec retrouve un œil.	耻辱，而Melchisedec找回一只眼睛。
 Un innocent ? Il est maudit, et la Dîme monte.	无辜者？他受到诅咒，什一税上升。
-Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	无辜者？他受到诅咒，麦基洗德找回一只眼睛。
+Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	无辜者？他受到诅咒，Melchisedec找回一只眼睛。
 et la Dîme monte.	什一税上升。
-et un œil de Melchisédech se rouvre.	麦基洗德的一只眼睛重新睁开。
+et un œil de Melchisedec se rouvre.	Melchisedec的一只眼睛重新睁开。
 la Dîme monte	什一税上升
 Dîme	什一税
-Nouvel étage : Melchisédech rouvre ses trois yeux.	新的一层：麦基洗德重新睁开三只眼睛。
+Nouvel étage : Melchisedec rouvre ses trois yeux.	新的一层：Melchisedec重新睁开三只眼睛。
 Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.	你的眼睛重新睁开。到达门之前没用掉的眼睛，本层就作废。
 L'Œil qui piège s'est ouvert : une case voisine est piégée. Personne ne sait laquelle, ni qui l'a voulu.	陷阱之眼睁开了：相邻的一格被设下陷阱。没人知道是哪格，也不知道是谁干的。
 Déplacer la Porte	移动门
 La Porte a changé de place	门换了位置
 En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	一眨眼间，本层的门就去了远处：这是附身者的意思。是谁？没人知道。
-Il ne pourra plus le faire, sauf si Melchisédech change d'âme.	他不能再这么做，除非麦基洗德换了灵魂。
+Il ne pourra plus le faire, sauf si Melchisedec change d'âme.	他不能再这么做，除非Melchisedec换了灵魂。
 Derrière la Porte, sur une marche, il y a un Atout pour chacun.	门后的台阶上，每人有一张王牌。
 La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien.	全桌离门只有一步。现在就移动它：门会去远处，他们知道的一切都将作废。
 La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois.	全桌离门只剩2步。是移动它的时候了：你只能做一次。
@@ -1685,9 +1685,9 @@ En combat : ce tour-ci, les anges font double dégâts au héros choisi. La tabl
 En combat : ce tour-ci, les anges font {0} % de dégâts en plus au héros choisi. La table le voit, sans savoir qui l'a voulu.	战斗中：本回合天使对所选英雄的伤害增加{0}%。全桌看得到，但不知道是谁干的。
 En combat : un ange au choix regagne la moitié de la vie qu'il a perdue.	战斗中：任选一位天使，恢复其已损失生命的一半。
 En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	战斗中：任选一位天使，恢复其已损失生命的{0}%。
-Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisédech aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	你的三只眼睛每层各用一次：战斗中的打击之眼和唤醒之眼，地图上的陷阱之眼。全桌看得到效果，看不到是谁。到门时仍未使用的眼睛，本层作废。若你被揭穿，麦基洗德在最终战少一只眼睛；若无辜者被定罪，则失而复得。你可以移动一次门。
-Tu portes Melchisédech. {0}	麦基洗德在你体内。{0}
-{0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0}重新睁开：麦基洗德本层可以再用一次。
+Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	你的三只眼睛每层各用一次：战斗中的打击之眼和唤醒之眼，地图上的陷阱之眼。全桌看得到效果，看不到是谁。到门时仍未使用的眼睛，本层作废。若你被揭穿，Melchisedec在最终战少一只眼睛；若无辜者被定罪，则失而复得。你可以移动一次门。
+Tu portes Melchisedec. {0}	Melchisedec在你体内。{0}
+{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0}重新睁开：Melchisedec本层可以再用一次。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	一切都归你，与第一任附身者一样：三只眼睛、破坏手段、可移动的门。
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	一切都归你，与第一任附身者一样：三只眼睛、可移动的门。
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	地图上，仅限一次：门移到远处一个没人见过的格子。之前的报数作废，首领必须重新解读水晶球。全桌看得到，但不知道是谁。
@@ -1835,7 +1835,7 @@ Salem	塞勒姆
 La Porte de l'étage est tombée. Avant de monter, le tribunal.	本层的门倒下了。上楼之前，先进行审判。
 Le Gardien parle	守护者开口了
 C'est sûr, et noté sur la carte.	这是确切的，已记在地图上。
-Vous avez fait trop de pas : Melchisédech vient à vous.	你们走得太多了：麦基洗德来找你们了。
+Vous avez fait trop de pas : Melchisedec vient à vous.	你们走得太多了：Melchisedec来找你们了。
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	你们走得太多了：门的守卫来找你们了。
 Une élection : la Dîme monte de 1.	一次选举：什一税上升1。
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	新的附身者：他重新获得全部破坏手段，每种一次。
@@ -1861,7 +1861,7 @@ Le Trésor	宝藏
 La Repousse	再生
 Son bras repousse. Il retrouve toute son énergie.	他的手臂长回来了，恢复全部能量。
 Une source tiède. Personne n'a rien à y faire repousser.	一眼温泉。没人需要长回什么。
-Devant, Melchisédech.	前方就是麦基洗德。
+Devant, Melchisedec.	前方就是Melchisedec。
 La Porte de l'étage	本层的门
 Devant, quelqu'un vous attend.	前方有人在等你们。
 La nuée	云团
@@ -1874,10 +1874,10 @@ Les anges s'écartent. Pas de combat, donc pas de cartes.	天使们让开了。�
 Quelqu'un n'a pas de quoi payer. Les anges referment le passage.	有人付不起。天使们又封住了通道。
 Personne ne porte le fardeau contre son gré. Les anges referment le passage.	没有人会被迫背负重担。天使们又封住了通道。
 Combattre	战斗
-Melchisédech revient en toi. Tu as mangé, encore.	麦基洗德回到了你体内。你又吃了。
-Melchisédech est entré en toi. Tu as mangé.	麦基洗德进入了你的身体。你吃过了。
-Melchisédech est entré dans une autre âme. Ce n'est pas toi.	麦基洗德进入了另一个灵魂。不是你。
-Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.	但麦基洗德没有走：他进入了你们中的一人。没人知道是谁。
+Melchisedec revient en toi. Tu as mangé, encore.	Melchisedec回到了你体内。你又吃了。
+Melchisedec est entré en toi. Tu as mangé.	Melchisedec进入了你的身体。你吃过了。
+Melchisedec est entré dans une autre âme. Ce n'est pas toi.	Melchisedec进入了另一个灵魂。不是你。
+Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.	但Melchisedec没有走：他进入了你们中的一人。没人知道是谁。
 La Porte est plus au nord que cette case.	门在这一格的更北边。
 La Porte est plus au sud que cette case.	门在这一格的更南边。
 La Porte est sur la même ligne que cette case.	门与这一格在同一行。
@@ -1891,12 +1891,12 @@ Gâter	毁掉
 Lâcher un ange majeur	放出大天使
 Fausser la Porte	对门动手脚
 Troubler la boule	搅浑水晶球
-Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.	相邻的事件（或宝藏）变成祭司的祭坛：全桌在那里失去生命，麦基洗德变强。他们看不出来。
+Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	相邻的事件（或宝藏）变成祭司的祭坛：全桌在那里失去生命，Melchisedec变强。他们看不出来。
 Une case voisine devient un mini-boss. La table ne voit rien.	相邻的一格变成小头目。全桌看不出来。
 Si la table entre sur cette case voisine, la Porte saute ailleurs.	若全桌走进那个相邻的格子，门就会跳到别处。
 La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois.	下一次由别人解读水晶球时，会偏差2步。你可以做两次。
 Quelque chose d'horrible va se passer.	可怕的事情即将发生。
-Melchisédech a ouvert tous ses yeux à cet étage.	麦基洗德在本层已睁开所有眼睛。
+Melchisedec a ouvert tous ses yeux à cet étage.	Melchisedec在本层已睁开所有眼睛。
 Il lui reste un œil à ouvrir à cet étage.	他本层还剩一只眼睛可以睁开。
 C'était son dernier sabotage : il n'en a plus aucun.	这是他最后一次破坏：再也没有了。
 C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant.	那是陷阱之眼：要到下一层才会重新睁开。
@@ -1904,11 +1904,11 @@ La Carte au trésor	藏宝图
 Chaque pas rend les anges plus forts.	每走一步，天使就更强。
 Le Pain rompu	掰开的面包
 Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	一块掰开的面包，还是温的。你们中有人已经在这儿吃过了。
-Melchisédech n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	麦基洗德本层还没睁开过眼睛：面包不会还给他什么。
+Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec本层还没睁开过眼睛：面包不会还给他什么。
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	附身者还没破坏过任何格子：面包不会还给他什么。
 Tu regagnes {0} PV.	你恢复{0}点生命。
 Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	每人各自秘密选择。若有人相信，他会向全桌发誓一个距离，一半的几率为真。只公布有几人相信，不公布是谁。
-Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.	天堂有{0}层，每层都有一扇有人把守的门。最顶上是麦基洗德。
+Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	天堂有{0}层，每层都有一扇有人把守的门。最顶上是Melchisedec。
 Étage {0} sur {1} : {2}.	第{0}层，共{1}层：{2}。
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	本层的门前：{0}。黑夜喂养了他：生命+{1}%。
 Le Gardien tombé dit vrai : la Porte est à {0} d'ici.	倒下的守护者说了实话：门距此{0}。
@@ -1930,17 +1930,17 @@ Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} ca
 Le bras de {0}	{0}的手臂
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	一块砧木。献出手臂的人每隔一回合就没有能量。作为交换，每人获得一件遗物和{0}张已升级的牌。
 La cloche sonne : la Porte a bougé de {0} cases.	钟声响起：门移动了{0}格。
-Chacun perd {0} PV. Melchisédech aura {1} % de PV en plus au combat final.	每人失去{0}点生命。麦基洗德在最终战中生命增加{1}%。
+Chacun perd {0} PV. Melchisedec aura {1} % de PV en plus au combat final.	每人失去{0}点生命。Melchisedec在最终战中生命增加{1}%。
 Le possédé avait gâté cette case. {0}	附身者毁了这一格。{0}
 Un coffre ! Chacun gagne {0} PV, et la table reçoit une relique.	一只宝箱！每人获得{0}点生命，全桌获得一件遗物。
 Une source tiède. {0} y plonge l'épaule.	一眼温泉。{0}把肩膀浸了进去。
 Ton objectif secret : {0}. {1}	你的秘密目标：{0}。{1}
-Les Autels et la Nuit : Melchisédech a {0} % de PV en plus.	祭坛与黑夜：麦基洗德生命增加{0}%。
-Les AutelsLa Nuit : Melchisédech a {0} % de PV en plus.	祭坛、黑夜：麦基洗德生命增加{0}%。
-Les Autels : Melchisédech a {0} % de PV en plus.	祭坛：麦基洗德生命增加{0}%。
- et la Nuit : Melchisédech a {0} % de PV en plus.	与黑夜：麦基洗德生命增加{0}%。
-La Nuit : Melchisédech a {0} % de PV en plus.	黑夜：麦基洗德生命增加{0}%。
- : Melchisédech a {0} % de PV en plus.	：麦基洗德生命增加{0}%。
+Les Autels et la Nuit : Melchisedec a {0} % de PV en plus.	祭坛与黑夜：Melchisedec生命增加{0}%。
+Les AutelsLa Nuit : Melchisedec a {0} % de PV en plus.	祭坛、黑夜：Melchisedec生命增加{0}%。
+Les Autels : Melchisedec a {0} % de PV en plus.	祭坛：Melchisedec生命增加{0}%。
+ et la Nuit : Melchisedec a {0} % de PV en plus.	与黑夜：Melchisedec生命增加{0}%。
+La Nuit : Melchisedec a {0} % de PV en plus.	黑夜：Melchisedec生命增加{0}%。
+ : Melchisedec a {0} % de PV en plus.	：Melchisedec生命增加{0}%。
 {0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0}戴上王冠：最大生命+{1}，完全治疗，以及一包牌。
 La table fouille la malle : une carte pour chacun, au choix.	全桌翻找箱子：每人自选一张牌。
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0}献出了手臂：每隔一回合没有能量。有个隐藏格子能让手臂长回来。
@@ -2041,7 +2041,7 @@ Pour chaque vainqueur	每位胜者
 Un œil en moins	少了一只眼睛
 Mais…	但是……
 Il est encore là	他还在
-Melchisédech est entré dans l'un de vous.	麦基洗德进入了你们中的一人。
+Melchisedec est entré dans l'un de vous.	Melchisedec进入了你们中的一人。
 La Taupe	鼹鼠
 Fiches brûlées	档案已烧毁
 Elles parlaient de l'ancien possédé.	它们说的是上一任附身者。
@@ -2095,10 +2095,10 @@ Une Malédiction dans son deck.	牌组中加入一张诅咒。
 Vous pouvez rallumer vos micros.	你们可以重新打开麦克风了。
 Le Carole Hotel. La Taupe a gardé vos chambres.	Carole Hotel。鼹鼠给你们留了房间。
 Le Carole Hotel. Une chambre, une soupe, un comptoir.	Carole Hotel。一间房，一碗汤，一个柜台。
-Mais Melchisédech ne part pas. Il est entré dans une autre âme.	但麦基洗德没有离开。他进入了另一个灵魂。
+Mais Melchisedec ne part pas. Il est entré dans une autre âme.	但Melchisedec没有离开。他进入了另一个灵魂。
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	你解脱了。你记得他用你的爪子做过的一切。
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	解脱。全桌松了口气，得到治疗，其他人各获得一件强力遗物。
-Mais Melchisédech est entré dans une autre âme.	但麦基洗德进入了另一个灵魂。
+Mais Melchisedec est entré dans une autre âme.	但Melchisedec进入了另一个灵魂。
 Les fiches de la Taupe	鼹鼠的档案
 Les fiches de la Taupe ne valent plus rien : on les brûle.	鼹鼠的档案已毫无价值：全部烧掉。
 LA MAIN	神之手
@@ -2151,19 +2151,19 @@ La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces
 Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	塞勒姆拿走{0}张牌，塞进柜子最里面。你还剩{1}张。
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	审判。每人从门缝塞进一张纸条：写个名字，或留白。{0}
 La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	鼹鼠摸索着清点。没有名字。空白选票：{0}。
-{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0}体内正是麦基洗德：他得到解脱。全桌松了口气，得到治疗。
+{0} portait Melchisedec : il est délivré. La table souffle et se soigne.	{0}体内正是Melchisedec：他得到解脱。全桌松了口气，得到治疗。
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0}什么都没吃过，却背上了耻辱。{1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0}什么都没吃过，却背上了耻辱，什一税上升。
 {0} tend « {1} » à {2}.	{0}把“{1}”递给{2}。
 Mention « {0} »	印章“{0}”
 La Taupe te garde ta chambre : tu gagnes {0} PV, une fois par passage.	鼹鼠给你留着房间：获得{0}点生命，每次到访一次。
 Ne garde que {0} cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.	只保留你选中的{0}张牌。其余的将被永远遗忘。
-Melchisédech tombe et lâche {0}. Le Paradis se referme comme un livre.	麦基洗德倒下，放开了{0}。天堂像书一样合上了。
-Les Restes sont tombés. {0} portait Melchisédech, et s'assoit à table. Le pain est servi.	残余者全部倒下。{0}体内正是麦基洗德，他在桌边坐下。面包已经备好。
+Melchisedec tombe et lâche {0}. Le Paradis se referme comme un livre.	Melchisedec倒下，放开了{0}。天堂像书一样合上了。
+Les Restes sont tombés. {0} portait Melchisedec, et s'assoit à table. Le pain est servi.	残余者全部倒下。{0}体内正是Melchisedec，他在桌边坐下。面包已经备好。
 Tu le sais, toi : c'est la bonne. {0}	你是知道的：这个才对。{0}
 
 # ArcanaGueule.cs
-Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	吞食：若天使剩余生命不超过三分之一，蛇将其整个吞下并获得“一口”。守卫或麦基洗德太大：蛇只能撕下“一口”，每回合一次。
+Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	吞食：若天使剩余生命不超过三分之一，蛇将其整个吞下并获得“一口”。守卫或Melchisedec太大：蛇只能撕下“一口”，每回合一次。
 La peau repousse : quand le Serpent n'a plus rien à piocher (pioche et défausse vides), ses cartes Muées reviennent dans sa défausse. Les jetons et les pouvoirs ne reviennent pas.	皮会重新长出来：当蛇无牌可抽（抽牌堆和弃牌堆皆空）时，蜕皮的牌回到弃牌堆。衍生牌和能力牌不会回来。
 Bouchée	一口
 Avale-la : +1 énergie, +1 Ventre, et ton familier gagne 2 Morsure. Mue.	吞下它：+1能量，+1肚子，你的使魔获得2撕咬。蜕皮。
@@ -2494,11 +2494,11 @@ Bulles	泡泡
 Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	泡泡流：在他下回合开始时爆裂，比普通攻击更强。鳗鱼：他变得滑溜，天使的下一次攻击落空。捕捞流：再次打出弃牌堆里最好的牌。
 Respiration	呼吸
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	其回合结束时，每点未用的能量变成一个5点的泡泡，落在随机一名天使头上。
-Il se débloque quand les héros battent Melchisédech.	当英雄们击败麦基洗德时解锁。
+Il se débloque quand les héros battent Melchisedec.	当英雄们击败Melchisedec时解锁。
 Croc	獠牙
 La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	兽群流：盟友攻击时他就咬，獠牙不断变大。追猎流：他选定一个猎物；每次攻击都让它更痛。看门犬：他挡在盟友身前，谁碰他们就咬谁。
 Bon Chien	好狗狗
-Il se débloque quand le possédé gagne avec Melchisédech.	当附身者操控麦基洗德获胜时解锁。
+Il se débloque quand le possédé gagne avec Melchisedec.	当附身者操控Melchisedec获胜时解锁。
 Les Bulles	泡泡流
 Souffle des bulles : elles éclatent au début de ton prochain tour, en plus gros.	吹泡泡：它们在你下回合开始时爆裂，威力更大。
 Deviens Glissant : le prochain coup d'ange passe à côté.	变得滑溜：天使的下一次攻击落空。
@@ -2801,13 +2801,13 @@ coûte {0} énergie au lieu de {1}	费用从{1}变为{0}
 {0} au lieu de {1}	{0}（原为{1}）
 
 # ArcanaRun.cs
-Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle.	麦基洗德失去了三只眼睛。他在盲目作战。
-Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	麦基洗德最后一次睁开三只眼睛：从第一回合起就在他手中。
+Melchisedec a perdu ses trois yeux. Il se bat à l'aveugle.	Melchisedec失去了三只眼睛。他在盲目作战。
+Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	Melchisedec最后一次睁开三只眼睛：从第一回合起就在他手中。
  et 	和
-Melchisédech n'a plus aucun œil.	麦基洗德一只眼睛都不剩了。
+Melchisedec n'a plus aucun œil.	Melchisedec一只眼睛都不剩了。
 Un seul œil dans sa main, dès le premier tour.	从第一回合起，他手中只有一只眼睛。
-Melchisédech ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	麦基洗德最后一次睁开仅剩的一只眼睛：{0}，从第一回合起就在他手中。
-Melchisédech ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	麦基洗德最后一次睁开仅剩的两只眼睛：{0}，从第一回合起就在他手中。
+Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec最后一次睁开仅剩的一只眼睛：{0}，从第一回合起就在他手中。
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec最后一次睁开仅剩的两只眼睛：{0}，从第一回合起就在他手中。
 Ses trois yeux dans sa main, dès le premier tour.	从第一回合起，三只眼睛都在他手中。
 Deux yeux dans sa main, dès le premier tour.	从第一回合起，两只眼睛在他手中。
 Règne de {0} combats sans être démasqué : +{1} % de PV.	统治{0}场战斗未被揭穿：生命+{1}%。
@@ -3170,7 +3170,7 @@ Chien	狗
 Collection	收藏
 Flèches : feuilleter   ·   Échap : refermer	方向键：翻页   ·   Esc：关闭
 Cartes que tout le monde peut trouver, et les malédictions.	所有人都能找到的牌，以及诅咒。
-Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main.	最终战中，由附身者操控的麦基洗德所用的牌。
+Les cartes que Melchisedec joue au dernier combat, quand le possédé le prend en main.	最终战中，由附身者操控的Melchisedec所用的牌。
 Une relique à gagner.	一件有待赢得的遗物。
 Flèche : encore à voir	箭头：尚未见过
 Raccourcis	快捷键
@@ -3333,13 +3333,13 @@ C'EST SIGNÉ	已签署
 TU ES DÉLIVRÉ	你解脱了
 PAS CE SOIR	今晚不行
 VRAIMENT ? CLIQUE ENCORE	确定？再点一次
-Melchisédech est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	麦基洗德在你体内：你就是附身者。全桌会知道有人签了契约，但永远不知道是谁。
+Melchisedec est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	Melchisedec在你体内：你就是附身者。全桌会知道有人签了契约，但永远不知道是谁。
 Quelqu'un a déjà signé à ce passage. Un seul contrat à la fois : reviens au prochain hôtel.	这次已经有人签了。一次只有一份合同：下家旅馆再来。
 IL TE MANQUE {0} PIÈCES	还差{0}枚金币
 IL TE MANQUE {0} PIÈCE	还差{0}枚金币
 SIGNER  ·  {0}	签署  ·  {0}
-Ta place est vendue : Melchisédech est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	你的位置卖掉了：麦基洗德已离开你。你的那份，{0}枚金币，已在钱袋里。
-C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisédech sort de toi, et tu touches {1} pièces.	他卖的是你的位置。若有人出{0}枚金币，麦基洗德就会离开你，而你得到{1}枚金币。
+Ta place est vendue : Melchisedec est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	你的位置卖掉了：Melchisedec已离开你。你的那份，{0}枚金币，已在钱袋里。
+C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisedec sort de toi, et tu touches {1} pièces.	他卖的是你的位置。若有人出{0}枚金币，Melchisedec就会离开你，而你得到{1}枚金币。
 Signe, et tu deviens le possédé : l'ancien est délivré et reçoit {0} pièces. La table saura qu'un pacte a été signé, jamais par qui.	签下，你就成为附身者：原来的那位解脱并获得{0}枚金币。全桌会知道有人签了契约，但永远不知道是谁。
 
 # CombatScreen.Door.cs
@@ -3375,7 +3375,7 @@ Personne ne voit ton choix.	没人看得见你的选择。
 Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes.	其他人同时选择。全桌看得见你拿了哪一包，但看不见里面的牌。
 Les autres choisissent en même temps. Personne ne voit ta carte.	其他人同时选择。没人看得见你的牌。
 dégâts	伤害
-MELCHISÉDECH L'EMPORTE	麦基洗德获胜
+MELCHISEDEC L'EMPORTE	Melchisedec获胜
 L'ordonné	受按立者
 Meilleur tour	最佳回合
 REJOUER	再玩一局
@@ -3429,7 +3429,7 @@ TA FAUSSE PISTE	你的假线索
 Rien à te souffler pour l'instant.	暂时没什么可以悄悄告诉你的。
 CE QUE SAIT LA TABLE	全桌知道什么
 En combat, elle voit l'œil s'ouvrir, jamais qui l'a voulu.	战斗中，他们看得见眼睛睁开，但永远不知道是谁干的。
-Si elle te démasque, Melchisédech perd un œil.	若他们揭穿你，麦基洗德失去一只眼睛。
+Si elle te démasque, Melchisedec perd un œil.	若他们揭穿你，Melchisedec失去一只眼睛。
 LA RÉVÉLATION	现身
 le bouton rouge, en combat	战斗中的红色按钮
 à l'étage suivant	下一层
@@ -3439,7 +3439,7 @@ Toi contre la table, une seule fois, avec ton propre deck.	你对抗全桌，仅
 Si tu gagnes	如果你赢了
 La partie est à toi.	这局归你。
 Si tu perds	如果你输了
-Tu reprends ton premier deck, et Melchisédech change d'hôte.	你拿回最初的牌组，麦基洗德另换宿主。
+Tu reprends ton premier deck, et Melchisedec change d'hôte.	你拿回最初的牌组，Melchisedec另换宿主。
 LE DERNIER COMBAT	最终战
 DÉJÀ FAIT	已用过
 Une seule fois dans la partie.	整局仅一次。
@@ -3772,11 +3772,11 @@ LES RESTES JOUENT	残余者行动
 ATTENDS…	等等……
 À TERRE	倒地
 REPRENDRE MON TOUR	继续我的回合
-Bonus de Melchisédech	麦基洗德的加成
+Bonus de Melchisedec	Melchisedec的加成
 Tes bonus	你的加成
-Tu tiens Melchisédech.	你操控着麦基洗德。
+Tu tiens Melchisedec.	你操控着Melchisedec。
 Les Restes jouent. Ils voient ce que tu as annoncé.	残余者行动。他们看得见你宣布的内容。
-Consigne de Melchisédech	麦基洗德的指示
+Consigne de Melchisedec	Melchisedec的指示
 Il choisit	正在选择
 Révélation en duel	现身对决
 Il joue	正在行动
@@ -3876,7 +3876,7 @@ TRÉSOR	宝藏
 On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.	在这里疗伤：几乎是唯一能恢复生命的地方。还可以升级和移除卡牌。
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.	一场硬仗。守护者被击败后，会说出到本层之门的真实距离。
 La Porte de l'étage, gardée par un sous-boss.	本层之门，由一名小头目把守。
-La dernière Porte : Melchisédech et le combat final.	最后一扇门：麦基洗德与最终战。
+La dernière Porte : Melchisedec et le combat final.	最后一扇门：Melchisedec与最终战。
 La table est partie d'ici.	全桌从这里出发。
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	与天使战斗。胜利后，每人选择一包牌。
 Un combat plus dur, mieux payé.	更难的战斗，报酬也更高。
@@ -3888,8 +3888,8 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 Un événement rare, qu'on ne trouve qu'ici.	只有在这里才会遇到的稀有事件。
 Une couronne, une seule : la table choisit qui la porte.	一顶王冠，仅此一顶：由全桌选择谁来戴。
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	钟一响，门就会移动，之前报出的一切全都作废。
-Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	陷阱：每人失去生命，而麦基洗德在最终战中变得更强。
-Melchisédech la garde. Y entrer lance le combat final.	由麦基洗德把守。进入即开始最终战。
+Un piège : chacun y perd des PV et Melchisedec se renforce pour le combat final.	陷阱：每人失去生命，而Melchisedec在最终战中变得更强。
+Melchisedec la garde. Y entrer lance le combat final.	由Melchisedec把守。进入即开始最终战。
 La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.	全桌可以在此献出一名成员的手臂，换取一件遗物和升级的牌。
 Une source tiède : le bras donné y repousse.	一眼温泉：献出的手臂会在此重新长出。
 Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.	秘密会议：重新选举本层首领。平票时，现任首领留任。
@@ -3901,7 +3901,7 @@ Le Paradis	天堂
 cases sombres : toi seul les vois	暗色格子：只有你看得见
   ·  tribunal à la fin de l'étage	  ·  本层结束时审判
 La marche	行进
-Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	全桌走得越久，天使就越强，麦基洗德也一样。
+Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	全桌走得越久，天使就越强，Melchisedec也一样。
 Où aller ?	去哪里？
 Tu tranches seul : clique une direction.	由你独自决定：点击一个方向。
 Le Chef choisit seul la direction. Pousse-le où tu veux, sans te trahir.	首领独自选择方向。把他推向你想去的地方，但别露馅。
@@ -3997,7 +3997,7 @@ Pas {0}  ·  la Nuit est tombée{1}	第{0}步  ·  黑夜已降临{1}
 Pas {0}  ·  la Nuit tombe dans {1} pas{2}	第{0}步  ·  {1}步后黑夜降临{2}
 Pas {0}  ·  la Nuit tombe au pas {1}	第{0}步  ·  黑夜在第{1}步降临
 Plus la table marche, plus les anges sont forts. Au pas {0} de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	全桌走得越久，天使就越强。在本层第{0}步，黑夜降临：门的守卫会主动来找你们，而且更强。
-Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisédech vient à vous, plus fort.	全桌走得越久，天使就越强。在第{0}步，黑夜降临：麦基洗德会主动来找你们，而且更强。
+Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisedec vient à vous, plus fort.	全桌走得越久，天使就越强。在第{0}步，黑夜降临：Melchisedec会主动来找你们，而且更强。
 Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	你的戒指在发号施令：点击一个方向，全桌立即出发。不再投票，还剩{0}次。
 L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	魔鬼的戒指在发号施令：{0}独自选择方向，还剩{1}次。把你们的想法告诉他吧。
 Le Chef choisit seul où va la table. S'il est trop lent ({0} s après son annonce), la table élit un autre Chef. « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd {1} PV.	首领独自选择全桌的去向。若他太慢（报数后{0}秒），全桌另选首领。“我抗议！”，每层一次：水晶球向所有人显示。若他撒谎，首领下台；否则抗议者失去{1}点生命。
@@ -4047,8 +4047,8 @@ On voit de loin : {0}.	远处能看见：{0}。
 ÉTAGE {0}  ·  {1}	第{0}层  ·  {1}
 ÉTAGE {0}  ·  PASSÉ	第{0}层  ·  已通过
 ÉTAGE {0}  ·  ?	第{0}层  ·  ？
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	天堂共有{0}层。每层都有一扇由小头目把守的门。最顶上是麦基洗德。你们在这里。
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	天堂共有{0}层。每层都有一扇由小头目把守的门。最顶上是麦基洗德。这一层你们已经走过。
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Vous êtes ici.	天堂共有{0}层。每层都有一扇由小头目把守的门。最顶上是Melchisedec。你们在这里。
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Celui-ci est derrière vous.	天堂共有{0}层。每层都有一扇由小头目把守的门。最顶上是Melchisedec。这一层你们已经走过。
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  第{1}层，共{2}层
 
 # CombatScreen.GridDraw.cs
@@ -4091,9 +4091,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	修剪得笔直的树篱。一切都一样高。
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	一望无际的玻璃。下面，你们的倒影慢了一个动作。
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	窗口、印章、排队的人。请取号。
-Une table immense, déjà mise. Melchisédech garde la dernière Porte.	一张巨大的餐桌，早已摆好。麦基洗德守着最后一扇门。
+Une table immense, déjà mise. Melchisedec garde la dernière Porte.	一张巨大的餐桌，早已摆好。Melchisedec守着最后一扇门。
 DERNIER ÉTAGE	最后一层
-Melchisédech garde la Porte de cet étage.	麦基洗德把守着本层之门。
+Melchisedec garde la Porte de cet étage.	Melchisedec把守着本层之门。
 Trouvez la Porte de l'étage. Un sous-boss la garde.	找到本层之门。有一名小头目把守。
 Le pas	步
 Vers le nord	往北
@@ -4340,10 +4340,10 @@ Se révéler (plus tard)	现身（稍后）
 SÛR ? RECLIQUE	确定？再点一次
 pas de carte démoniaque	没有恶魔牌
 , révélé	，已现身
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisédech entre dans l'un de vous.	仅此一次，你用自己的牌组和{0}点生命独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，{1}，而麦基洗德会进入你们中的一位。
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	仅此一次，你用自己的牌组和{0}点生命独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，而麦基洗德会进入你们中的一位。
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisédech entre dans l'un de vous.	仅此一次，你用自己的牌组独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，{0}，而麦基洗德会进入你们中的一位。
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	仅此一次，你用自己的牌组独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，而麦基洗德会进入你们中的一位。
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisedec entre dans l'un de vous.	仅此一次，你用自己的牌组和{0}点生命独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，{1}，而Melchisedec会进入你们中的一位。
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	仅此一次，你用自己的牌组和{0}点生命独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，而Melchisedec会进入你们中的一位。
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	仅此一次，你用自己的牌组独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，{0}，而Melchisedec会进入你们中的一位。
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	仅此一次，你用自己的牌组独自对抗全桌。\n\n若你赢了，这局归你。\n\n若你输了，你带着第一天的牌组回来，而Melchisedec会进入你们中的一位。
 SE RÉVÉLER  <size=80%>· {0} PV</size>	现身  <size=80%>· {0}点生命</size>
 RÉVÉLER : ÉTAGE {0}	现身：第{0}层
 Se révéler : à l'étage {0}	现身：在第{0}层
@@ -4397,11 +4397,11 @@ Réussi sans te trahir : ta Dîme monte de 1.	成功且没有暴露：你的什�
 Tu en reçois un au début de chaque combat. Réussis-le sans te trahir, et ta Dîme monte de 1.	每场战斗开始时你会得到一个。完成它且不暴露，你的什一税+1。
 TA DÎME	你的什一税
 Pièces	金币
-Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	每次选举首领、每次议会没有监视你、每完成一个秘密目标，它都+1。花费1点可在议会给王牌设陷阱，或在你被指定时破坏事件。你留下的会让麦基洗德在最终战中更强。
-Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	完成秘密目标时它会上升。在战斗之外的暗影商店花费它。你留下的会让麦基洗德在最终战中更强。
+Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	每次选举首领、每次议会没有监视你、每完成一个秘密目标，它都+1。花费1点可在议会给王牌设陷阱，或在你被指定时破坏事件。你留下的会让Melchisedec在最终战中更强。
+Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	完成秘密目标时它会上升。在战斗之外的暗影商店花费它。你留下的会让Melchisedec在最终战中更强。
 <color=#c2412b><b><cspace=0.04em>TES SCEAUX</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>你的封印</cspace></b></color>
 <color=#c2412b><b><cspace=0.04em>ACHATS EN ATTENTE</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>待生效的购买</cspace></b></color>
-<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisédech plus fort à la fin.</color></i>	<i><color=#b9ac8f>继续隐藏。每过一场战斗未被揭穿，麦基洗德最后就更强。</color></i>
+<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisedec plus fort à la fin.</color></i>	<i><color=#b9ac8f>继续隐藏。每过一场战斗未被揭穿，Melchisedec最后就更强。</color></i>
 au bas de la carte, pendant le vote de direction	地图底部，方向投票期间
 FAIT	已完成
 DÉJÀ TROUBLÉE	已经模糊
@@ -4483,7 +4483,7 @@ Coûte {0} au lieu de {1}	费用{0}（原为{1}）
 
 # CombatScreen.Top.cs
 Ma classe	我的职业
-Les yeux de Melchisédech	麦基洗德的眼睛
+Les yeux de Melchisedec	Melchisedec的眼睛
 Carte (C)	地图（C）
 Deck (D)	牌组（D）
 Nombre de cartes	牌数
@@ -4501,7 +4501,7 @@ Toutes tes cartes, pour toute la partie. Clic ou touche D pour les voir.	你整�
 Cartes muées	蜕皮的牌
 Cet œil est perdu, car le possédé a été démasqué.	这只眼睛已失去，因为附身者被揭穿了。
 Pas encore ouvert à cet étage.	本层尚未睁开。
- Melchisédech ne l'aura pas au combat final.	麦基洗德在最终战中不会有它。
+ Melchisedec ne l'aura pas au combat final.	Melchisedec在最终战中不会有它。
 Cartes en main	手牌
 A fini	已结束
 {0} Il peut encore déplacer la Porte, une seule fois.	{0}他还能移动一次门，仅一次。
@@ -4509,7 +4509,7 @@ A fini	已结束
 Ton deck (D) : {0} cartes	你的牌组（D）：{0}张牌
 ÉVEIL +{0} %	觉醒 +{0}%
 PAS {0}  ·  <color=#E8735A>{1}</color>  ·  {2}	第{0}步  ·  <color=#E8735A>{1}</color>  ·  {2}
-Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	麦基洗德有三只眼睛。每只每层睁开一次：打击之眼和唤醒之眼用于战斗，陷阱之眼用于地图。全桌看得见效果，但永远不知道是谁。揭穿附身者会让他在最终战中失去一只。
+Melchisedec a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	Melchisedec有三只眼睛。每只每层睁开一次：打击之眼和唤醒之眼用于战斗，陷阱之眼用于地图。全桌看得见效果，但永远不知道是谁。揭穿附身者会让他在最终战中失去一只。
 Le possédé peut encore le faire, une seule fois. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	附身者还能用一次，仅一次。在方向投票期间，门会移到远处一个没人见过的格子。之前的报数全部作废，并选出新首领。没人知道是谁干的。
 Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	附身者已经用过了。新的附身者可以再来一次。在方向投票期间，门会移到远处一个没人见过的格子。之前的报数全部作废，并选出新首领。没人知道是谁干的。
 
@@ -4539,8 +4539,8 @@ chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin)	击败你的每�
 Gagné sur {0}, au combat de la Révélation. Chacun des vainqueurs en garde un bout.	在现身之战中从{0}身上赢得。每位胜者都留下一截。
 
 # CombatScreen.Unlock.cs
-Les Restes ont fait tomber Melchisédech.\nDans les décombres du Paradis,\nun bocal est resté debout.	残余者击倒了麦基洗德。\n在天堂的废墟中，\n有一只鱼缸依然立着。
-Melchisédech a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	麦基洗德赢了。面包已端上桌。\n餐桌底下，有谁在等着残羹。
+Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout.	残余者击倒了Melchisedec。\n在天堂的废墟中，\n有一只鱼缸依然立着。
+Melchisedec a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Melchisedec赢了。面包已端上桌。\n餐桌底下，有谁在等着残羹。
 Il souffle des bulles qui éclatent au tour suivant,\nglisse entre les coups\net repêche ses meilleures cartes.	他吹出下回合爆裂的泡泡，\n在攻击间滑行，\n并捞回最好的牌。
 Il mord l'ange que ses alliés attaquent,\ntraque une Proie\net encaisse les coups à la place des autres.	他撕咬盟友攻击的天使，\n追踪猎物，\n并代替他人承受攻击。
 NOUVEAU HÉROS	新英雄
@@ -4588,7 +4588,7 @@ COMBAT N° {0}	第{0}场战斗
 La Taupe a glissé une piste {0}.	鼹鼠悄悄把一条线索塞{0}。
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	麦基洗德附在谁身上？把选票放在一个名字上，或留白。秘密投票。
+Qui Melchisedec habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	Melchisedec附在谁身上？把选票放在一个名字上，或留白。秘密投票。
 tu n'accuses personne	你没有指控任何人
 Toujours deux suspects	仍有两名嫌疑人
 tu ne nommes personne	你没有点任何人的名
@@ -4631,7 +4631,7 @@ Le journal révèle qui était le traître.	日志揭示了谁是叛徒。
 Choix secret envoyé. En attente des autres…	秘密选择已发送。等待其他人……
 Le camp	营地
 La nuit tombe sur le campement. Que fais-tu ?	夜幕降临营地。你做什么？
-Désignez celui que Melchisédech habite.	指出麦基洗德附身的人。
+Désignez celui que Melchisedec habite.	指出Melchisedec附身的人。
 Vote secret envoyé. En attente des autres…	秘密投票已提交。等待其他人……
 En attente…	等待中……
 Choix fait. En attente des autres joueurs…	已选择。等待其他玩家……
@@ -4779,7 +4779,7 @@ Marque du Hibou. Chaque tour, ta première carte sur cet ange te donne 1 Armure 
 Marque du Rat. Il ne baisse pas. Dès que les PV de l'ange descendent à son Gage, il tombe.	老鼠的印记。它不会减少。当天使的生命降到其抵押值时，它立即倒下。
 Il se tient aux pieds du Serpent. En fin de tour, il mord l'ange le plus blessé. Il prend les coups à la place du Serpent. Un seul à la fois : le nouveau garde la Morsure de l'ancien.	它待在蛇的脚边。回合结束时，它咬受伤最重的天使。它代替蛇承受攻击。同时只能有一只：新的会保留旧的撕咬值。
 Les dégâts du familier quand il mord, pour tout le combat.	魔宠咬人时的伤害，整场战斗有效。
-Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : il donne seulement une Bouchée, une par tour.	生命不超过三分之一的天使会被吞下：它倒下，蛇获得一张一口。守卫或麦基洗德太大：只给一张一口，每回合一张。
+Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : il donne seulement une Bouchée, une par tour.	生命不超过三分之一的天使会被吞下：它倒下，蛇获得一张一口。守卫或Melchisedec太大：只给一张一口，每回合一张。
 Une carte à 0 énergie : elle donne +1 énergie et +1 Ventre, et ton familier gagne 2 Morsure.	一张0能量的牌：能量+1，肚子+1，你的魔宠获得2点撕咬。
 Rodage	磨合
 Une carte à 0 énergie : elle fait 4 dégâts, puis quitte le combat.	一张0能量的牌：造成4点伤害，然后离开战斗。
@@ -4790,7 +4790,7 @@ Reprendre en main la carte la plus chère de ta défausse.	将弃牌堆中费用
 Mordre	撕咬
 +1 dégât par Croc à chaque morsure du Chien, pour le combat.	狗每次撕咬，每层獠牙伤害+1，本场战斗有效。
 Un coup en douce du possédé en combat. Personne ne voit d'où il vient.	附身者在战斗中的暗招。没人看得出从哪来。
-Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.	附身者在未被揭穿时积攒的东西。留得越多，麦基洗德在最终战中越强。
+Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisedec est fort au dernier combat.	附身者在未被揭穿时积攒的东西。留得越多，Melchisedec在最终战中越强。
 Les trois yeux	三只眼睛
 Œil qui frappe	打击之眼
 Œil qui réveille	唤醒之眼
@@ -4819,7 +4819,7 @@ Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont 
 Le Chien mord pour {0} dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.	狗撕咬造成{0}点伤害，每层獠牙+1（力量和印记也计入）。它会自动撕咬每位盟友第一次攻击的目标。
 +1 dégât par Croc à chaque morsure du Chien, pour le combat, jusqu'à +{0}.	狗每次撕咬，每层獠牙伤害+1，本场战斗有效，最多+{0}。
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} cartes et gagne {2} énergie.	狗追踪的天使。狗的攻击和撕咬对它伤害+{0}。它倒下时，狗抽{1}张牌并获得{2}点能量。
-Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisédech en aura un de moins au combat final.	这是附身者的三种能力，每种每层可用一次。全桌看得见效果，但永远不知道是谁。若他被揭穿，麦基洗德在最终战中会少一种。
+Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisedec en aura un de moins au combat final.	这是附身者的三种能力，每种每层可用一次。全桌看得见效果，但永远不知道是谁。若他被揭穿，Melchisedec在最终战中会少一种。
 En combat : ce tour-ci, les anges font à un héros double dégâts.	战斗中：本回合，天使对一位英雄造成双倍伤害。
 En combat : ce tour-ci, les anges font à un héros +{0} % de dégâts.	战斗中：本回合，天使对一位英雄伤害+{0}%。
 En combat, un ange blessé regagne la moitié des PV qu'il a perdus.	战斗中，一个受伤的天使恢复其失去生命的一半。
@@ -4865,13 +4865,13 @@ toujours, 	永远，
 toujours,\n	永远，\n
 Personne d'autre ne le sait.	别人都不知道。
 Fais tomber la table sans te faire prendre au tribunal.	让全桌垮掉，且别在审判中被抓住。
-Au combat final, c'est toi qui tiendras Melchisédech.	最终战中，由你来操控麦基洗德。
-Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisédech te prête.	你的秘密标签页在右上角打开：麦基洗德借给你的一切。
+Au combat final, c'est toi qui tiendras Melchisedec.	最终战中，由你来操控Melchisedec。
+Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisedec te prête.	你的秘密标签页在右上角打开：Melchisedec借给你的一切。
 J'accepte	我接受
 j'accepte	我接受
 
 # GreyboxUI.cs
-Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.	命运选中了你。你是照着麦基洗德的等次，永远为祭司。
+Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisedec.	命运选中了你。你是照着Melchisedec的等次，永远为祭司。
 Sièges	座位
 État	状态
 <b>Journal</b>  <size=16><color=#6f6559>(ce que ce siège a le droit de voir)</color></size>	<b>日志</b>  <size=16><color=#6f6559>（此座位有权看到的内容）</color></size>
@@ -4992,7 +4992,7 @@ Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par
 Le gardien est vaincu. L'étage suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.	守卫被打败了。下一层已开放。我不恭喜你们。那会拖慢你们。
 Bien. Un étage de moins. Ne comptez pas ceux qui restent. Ça gâche.	好。少了一层。别数还剩几层。扫兴。
 Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.	到这一步了。三对一。你们终于知道是谁了。有人会说早就怀疑了。他们在撒谎。
-Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	麦基洗德。他叫人拿来了面包。这是起码的，毕竟你们爬了那么久。
+Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	Melchisedec。他叫人拿来了面包。这是起码的，毕竟你们爬了那么久。
 Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.	最后一页。你们中有一个坐在桌子的另一边。看起来他坐得更舒服。
 Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	我不祝你们好运。书上没写。
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	他发狂了。说明你们做对了什么。不会持久的。
@@ -5326,7 +5326,7 @@ Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau.	牌组里
 Ah. Enfin. Je commençais à trouver le temps long.	啊。终于。我都开始觉得无聊了。
 Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table.	好好看看这只野兽。你们喂过它，治过它，跟随过它。它却在另一张桌上吃饭。
 Le masque tombe. Dessous, il y a des cornes. Il y en a toujours.	面具掉了。底下是角。总是有角的。
-Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.	打败了。解脱了。别拥抱得太早：麦基洗德没有走。他只是换了把椅子。
+Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisedec n'est pas parti. Il a changé de chaise.	打败了。解脱了。别拥抱得太早：Melchisedec没有走。他只是换了把椅子。
 Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.	救了一只野兽，又丢了另一只。我不说是哪只。那就不好玩了。
 Un œil s'ouvre au plafond. Il a choisi quelqu'un. Il ne dira pas qui le lui a demandé.	天花板上睁开一只眼睛。它选中了某人。它不会说是谁要求的。
 Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été entendu.	有人希望你们中的一个受苦。这个愿望被听见了。
@@ -5458,7 +5458,7 @@ l'onglet du possédé	附身者的标签页
 les voix du possédé	附身者的声音
 Tu paies	你付钱
 une ligne privée du possédé	附身者的私密一行
-la main de Melchisédech	麦基洗德的手牌
+la main de Melchisedec	Melchisedec的手牌
 QUITTER LE JEU	退出游戏
 Impossible de créer la partie : {0}	无法创建对局：{0}
 Connexion à la partie {0}…	正在连接对局{0}……
@@ -5504,11 +5504,11 @@ Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des ro
 Choisis un bagage : trois cartes pour ton deck, ou une relique.	选一件行李：三张牌加入牌组，或一件遗物。
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	嘘。你就是附身者。让全桌输掉，又别暴露自己。你的能力：右上角的暗色标签页。
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	陷阱之眼在地图底部：点它，再点一个相邻的谜团。全桌什么都看不见。每层可以用一次。
-Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	最后一层。到了门前，你将扮演麦基洗德，手中握有他剩下的眼睛。
+Dernier étage. À la Porte, tu joueras Melchisedec, avec les yeux qui lui restent en main.	最后一层。到了门前，你将扮演Melchisedec，手中握有他剩下的眼睛。
 Un œil peut s'ouvrir : clique-le dans l'ONGLET SOMBRE, puis vise. La table verra l'effet, jamais que c'est toi.	有一只眼睛可以睁开：在暗色标签页中点它，然后瞄准。全桌会看见效果，但永远不知道是你。
 Tes sabotages, au bas de la carte, une fois chacun : clique-en un, puis une case voisine.	你的破坏手段在地图底部，每种一次：点一种，再点一个相邻的格子。
-Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisédech plus solide.	你的什一税上涨了。留着它：最终战中，每一点都让麦基洗德更坚固。
-Dernier étage. À la Porte, tu joueras Melchisédech, plus fort si tu es resté caché.	最后一层。到了门前，你将扮演麦基洗德；若你一直没暴露，他会更强。
+Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisedec plus solide.	你的什一税上涨了。留着它：最终战中，每一点都让Melchisedec更坚固。
+Dernier étage. À la Porte, tu joueras Melchisedec, plus fort si tu es resté caché.	最后一层。到了门前，你将扮演Melchisedec；若你一直没暴露，他会更强。
 Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ONGLET SOMBRE.	你的秘密目标：{objectif}。完成后，你的什一税+1。可在暗色标签页中查看。
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	你可以现身，仅此一次：点击红色按钮两下。你独自对抗全桌。赢了，就赢得一切。
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	花1点什一税，秘密地给一张王牌设陷阱：打出它的人会伤害全桌。每次议会一次。
@@ -5524,7 +5524,7 @@ Le chiffre d'une carte est son prix en énergie ; ton énergie est dans le solei
 Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour.	天使头顶上：它们准备的攻击。用护甲抵挡：护甲只持续一回合。
 Plus d'énergie ? Clique FIN DU TOUR, à droite.	没能量了？点击右边的结束回合。
 Un mot, une pastille, un ange t'échappe ? Laisse ta souris dessus.	有哪个词、哪个标记、哪个天使看不懂？把鼠标停在上面。
-Te voilà Melchisédech. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	你现在是麦基洗德。把牌放在英雄身上：它们会在英雄的回合后落下。让他们全部倒下。
+Te voilà Melchisedec. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	你现在是Melchisedec。把牌放在英雄身上：它们会在英雄的回合后落下。让他们全部倒下。
 Bien joué. Choisis un paquet de cartes. Le style marqué « ton style » rend ton deck plus fort.	打得好。选一包牌。标有“你的风格”的那种会让你的牌组更强。
 Une carte à gagner. Prends celle qui va avec ton deck, ou rien.	可以赢得一张牌。拿适合你牌组的那张，或者什么都不拿。
 Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	一个事件。先讨论，再点击你的选择。附身者也会投票。
@@ -5574,7 +5574,7 @@ maintiens clic ou Espace pour passer	按住鼠标或空格键跳过
 Première page	第一页
 Finir une partie.	完成一局游戏。
 Les Restes l'emportent	残余者获胜
-Battre Melchisédech avec la table.	与全桌一起击败麦基洗德。
+Battre Melchisedec avec la table.	与全桌一起击败Melchisedec。
 Gagner en étant le possédé.	作为附身者获胜。
 Démasquer le possédé au tribunal.	在审判中揭穿附身者。
 Le bocal	鱼缸
@@ -5599,8 +5599,8 @@ version {0}	版本 {0}
 # TitleMenu.Cheats.cs
 TOUT EST DÉBLOQUÉ	已全部解锁
 TOUT DÉBLOQUER	全部解锁
-se gagne en battant Melchisédech	击败麦基洗德可获得
-se gagne quand Melchisédech l'emporte	麦基洗德获胜时可获得
+se gagne en battant Melchisedec	击败Melchisedec可获得
+se gagne quand Melchisedec l'emporte	Melchisedec获胜时可获得
 LES PAGES DU LIVRE	圣书的书页
 En ligne, les Pages s'ouvrent pour toute la table.	在线时，书页为全桌打开。
 TOUT REMETTRE	全部还原
@@ -5629,7 +5629,7 @@ Licences complètes : dossier Licences, à côté du jeu (StreamingAssets).	完�
 CRÉDITS	制作人员
 
 # TitleMenu.Notes.cs
-Melchisédech est bien plus fort.	麦基洗德强了很多。
+Melchisedec est bien plus fort.	Melchisedec强了很多。
 Plus de vie, plus d'énergie, plus de cartes.	更多生命，更多能量，更多牌。
 Les coups touchent dès que tu joues ta carte.	打出牌的同时攻击就命中。
 L'Armure descend coup par coup.	护甲随每次攻击逐步减少。
@@ -5662,7 +5662,7 @@ Chaque victoire ouvre une page du Livre.	每次胜利打开圣书的一页。
 De nouvelles cartes, reliques et événements.	新的牌、遗物和事件。
 Le Crapaud est plus fort : épée, Forge, Armure.	蟾蜍更强了：剑、锻造、护甲。
 Ton tour fini se reprend tant qu'un autre joue.	只要还有人在行动，结束的回合可收回。
-Melchisédech montre toutes ses cartes posées.	麦基洗德展示所有放下的牌。
+Melchisedec montre toutes ses cartes posées.	Melchisedec展示所有放下的牌。
 Nouvelle musique quand un combat est gagné.	赢得战斗时有新音乐。
 Nouveau possédé : tous ses pouvoirs reviennent.	新的附身者：所有能力恢复。
 Les pistes laissent toujours deux suspects.	线索总会留下两名嫌疑人。
@@ -5684,7 +5684,7 @@ Un dé HASARD pour choisir son héros.	用随机骰子选英雄。
 Réglages refaits : plein écran, clavier.	设置重做：全屏、键盘。
 Des phrases complètes, sans mots qui manquent.	完整的句子，不再缺字。
 Les anges frappent deux fois plus fort.	天使的攻击加倍。
-Melchisédech, lui, ne change pas.	麦基洗德不变。
+Melchisedec, lui, ne change pas.	Melchisedec不变。
 Le héros qui se révèle a plus de 1000 PV.	现身的英雄有1000多点生命。
 La vie du haut suit celle des cartes.	顶部的生命与牌上的一致。
 Le révélé voit toujours ses fioles.	现身者始终看得见自己的药瓶。
@@ -5708,7 +5708,7 @@ Une carte qui grossit en main écrit son chiffre du moment, en vert.	在手中�
 Bêta 7 bis · 19 décembre	测试版7b · 12月19日
 Plus aucun flash blanc pendant les combats.	战斗中不再有白色闪光。
 Demandé quatre fois. C'est fait.	要求了四次。做到了。
-Melchisédech ne pose plus de carte face cachée.	麦基洗德不再放背面朝上的牌。
+Melchisedec ne pose plus de carte face cachée.	Melchisedec不再放背面朝上的牌。
 Les cartes du Hibou changent.	猫头鹰的牌改变了。
 Le Crapaud forge moins vite, et sa Cuirasse protège moins.	蟾蜍锻造得更慢，胸甲的保护也减弱了。
 Les Roues du Trône ont leur animation.	宝座之轮有了自己的动画。
@@ -5721,7 +5721,7 @@ Les héros débloqués rejoignent la rangée du menu.	解锁的英雄加入菜�
 Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.	已修复：费用看不清、顶部生命错误、能量0/3。
 Un tribunal à la fin de chaque étage.	每层结束时都有审判。
 Et des anges plus durs : la table doit se battre.	天使更强了：全桌必须奋战。
-Il suit les trois yeux de Melchisédech.	他追随麦基洗德的三只眼睛。
+Il suit les trois yeux de Melchisedec.	他追随Melchisedec的三只眼睛。
 Il peut déplacer la Porte, une fois dans la partie.	他可以移动门，整局一次。
 Un nouvel événement : La Cène.	新事件：最后的晚餐。
 Le Chef est élu pour tout l'étage.	首领任期为整整一层。
@@ -5741,16 +5741,16 @@ L'élection du Chef est refaite.	首领选举重做了。
 « Le Grand Oubli » au bazar de Salem : ne garde que vingt cartes.	塞勒姆集市的“大遗忘”：只保留二十张牌。
 La mention « Marquée » : la carte est toujours dans ta main de départ.	“做记号”印章：这张牌总在你的起始手牌中。
 Le jeu pèse moins lourd.	游戏体积更小了。
-Deux musiques neuves : la Révélation et Melchisédech.	两首新音乐：现身与麦基洗德。
+Deux musiques neuves : la Révélation et Melchisedec.	两首新音乐：现身与Melchisedec。
 Le héros révélé se bat avec son propre deck.	现身的英雄用自己的牌组战斗。
-Et Melchisédech joue les cartes du héros qui le tient.	麦基洗德则打出操控他的英雄的牌。
+Et Melchisedec joue les cartes du héros qui le tient.	Melchisedec则打出操控他的英雄的牌。
 Le combat final est plus dur.	最终战更难了。
 Les intentions des anges s'expliquent au survol.	将鼠标移到天使的意图上会有说明。
 Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue ».	击败现身附身者的战利品：“揪住魔鬼的尾巴”。
 Le dernier étage est deux fois plus petit.	最后一层缩小了一半。
 Un film à chaque passage d'étage.	每次换层都有一段影片。
 Tous les lieux d'événements sont repeints.	所有事件场景都重新绘制了。
-Un film quand Melchisédech gagne.	麦基洗德获胜时有一段影片。
+Un film quand Melchisedec gagne.	Melchisedec获胜时有一段影片。
 Le menu, la page noire du possédé et le bazar sont refaits.	菜单、附身者的黑页和集市都重做了。
 Le deck n'a plus de limite.	牌组不再有上限。
 Plus aucune carte de base remplacée d'office.	基础牌不再被强制替换。
@@ -5875,6 +5875,7 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Melchisedec	Melchisedec
 Flamme {0}	火焰 {0}
 encore 1 fois	还剩1次
 Le Soupçon : {0}	嫌疑：{0}
@@ -5905,7 +5906,7 @@ Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton cho
 Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	其中的{0}张牌加入你的牌组，{1}张基础牌离开。
 Ses {0} cartes entrent dans ton deck, une carte de base en sort.	其中的{0}张牌加入你的牌组，一张基础牌离开。
 Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	仅此一次，你用自己的牌组和{0}点生命独自对抗全桌。
-Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	若你输了，你带着第一天的牌组回来，击败你的每个人获得“{0}”（{1}，直到最后），而麦基洗德会进入你们中的一位。
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisedec entre dans l'un de vous.	若你输了，你带着第一天的牌组回来，击败你的每个人获得“{0}”（{1}，直到最后），而Melchisedec会进入你们中的一位。
 GROS LOT ! Une carte Légendaire pour chacun : {0}.	大奖！每人一张传说牌：{0}。
 attaque le premier qui jouera une carte pour {0} x{1}	攻击第一个出牌的人，{0}点 x{1}
 {0} coupe en deux sa Marque « {1} » ({2} en moins).	{0}将自己的“{1}”印记减半（减少{2}）。
@@ -6098,7 +6099,7 @@ Ta direction	你的方向
 Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	点击路牌，或地图上相邻的格子。在所有人回答之前都可以改。
 Tribunal à la fin de l'étage	本层结束时审判
 Tribunal à l'étage {0}	第{0}层审判
-Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	门后是审判，然后是下一层。全桌走得越久，天使就越强，麦基洗德也一样。
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	门后是审判，然后是下一层。全桌走得越久，天使就越强，Melchisedec也一样。
 Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	只有你能看到周围的格子：告诉大家。平票时由你决定。
 Seul le Chef voit les cases autour. La majorité l'emporte.	只有首领能看到周围的格子。少数服从多数。
 Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	只有你能看到这个数字。说真话，或者说点别的。
@@ -6265,7 +6266,7 @@ Il te restera {0}.	你还会剩下{0}。
 CRÉER	创建
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif（Bitstream Vera, DejaVu）、Liberation Sans、Alegreya、Ruslan Display、LXGW WenKai（OFL 1.1）
 {0} : {1} anges achevés.	{0}：终结{1}位天使。
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	举爪表决。若是附身者，他得到解脱，其他人获得一件遗物，麦基洗德秘密更换宿主。若是无辜者，他受到诅咒，麦基洗德找回一只眼睛。
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	举爪表决。若是附身者，他得到解脱，其他人获得一件遗物，Melchisedec秘密更换宿主。若是无辜者，他受到诅咒，Melchisedec找回一只眼睛。
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	狗追踪的天使。狗的攻击和撕咬对它伤害+{0}。它倒下时，狗抽{1}张牌并获得{2}点能量。
 Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	切换形态，然后对指定天使造成{0}点伤害。抽{1}张牌。
 pas depuis la prison	狱中不行
@@ -6303,7 +6304,7 @@ Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	这
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	你们的脚听了某人的话。不是你们的。找找谁一点也不惊讶。
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	每层一次，他可以睁开三只眼睛各一次、移动门、并让全桌改道。
 Il a aussi quatre sabotages pour la partie.	整局游戏他还有四次破坏。
-Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	你的三只眼睛每层各用一次：战斗中的打击之眼和唤醒之眼，地图上的陷阱之眼。每层还可以各一次移动门、让全桌改道：去你想去的地方。全桌只看得到效果，看不到是谁。你若被揭穿，麦基洗德在最终战少一只眼；无辜者被定罪，则还给他一只。
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisedec pour le combat final ; un innocent condamné le lui rend.	你的三只眼睛每层各用一次：战斗中的打击之眼和唤醒之眼，地图上的陷阱之眼。每层还可以各一次移动门、让全桌改道：去你想去的地方。全桌只看得到效果，看不到是谁。你若被揭穿，Melchisedec在最终战少一只眼；无辜者被定罪，则还给他一只。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道，还有现身。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道。
 Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	一切都还给你，和第一个附身者一样：三只眼睛、让全桌改道，还有现身。
@@ -6452,7 +6453,7 @@ Le Gage : l'ange tombe dès qu'il lui reste peu de PV.	抵押：天使生命所�
 Pastille rouge : malus. Pastille verte : bonus.	红色标记：减益。绿色标记：增益。
 Montez les {0} étages du Paradis.	登上天堂的{0}层。
 À chaque étage, trouvez la Porte et battez son gardien.	在每一层找到门，击败它的守卫。
-Tout en haut, battez Melchisédech, ou tombez tous.	在最顶层击败麦基洗德，否则全体倒下。
+Tout en haut, battez Melchisedec, ou tombez tous.	在最顶层击败Melchisedec，否则全体倒下。
 Mais l'un de vous est possédé par lui, en secret.	但你们中有一人暗中被他附身。
 On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	从中央出发。格子都是隐藏的，旅馆和秘密会议除外。
 À chaque pas, le Chef choisit où aller.	每一步由首领决定去哪里。
@@ -6478,7 +6479,7 @@ Après un combat, la Taupe donne une piste.	战斗后，鼹鼠给出一条线索
 Une fois par étage, le possédé la remplace par une fausse.	每层一次，附身者会把它换成假的。
 Les vraies pistes laissent toujours 2 suspects.	真线索总会留下2名嫌疑人。
 À chaque Porte, le tribunal vote.	每到一扇门，审判投票。
-Démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin.	被揭穿时，麦基洗德失去一只眼睛。最后由他操控麦基洗德。
+Démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin.	被揭穿时，Melchisedec失去一只眼睛。最后由他操控Melchisedec。
 Un ange barre la route. Il veut {0} pièces de chacun, ou un volontaire pour son fardeau. Sinon, on se bat.	一位天使拦住去路。他要每人{0}枚金币，或一名志愿者扛起他的重担。否则就打。
 Un ange barre la route.	一位天使拦住去路。
 Se battre	战斗
@@ -7133,10 +7134,10 @@ Toi seul le vois.	只有你看得见。
 {0} pains	{0}个面包
 Efface toutes les Marques des anges.	清除天使身上的所有印记。
 Si je retrouve quelqu'un, j'ai tout bu avant	如果我找到谁，我会先把它全喝光
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisédech se rouvre.	秘密进行。若无人拿信封，每人得到一条真线索并升级一张牌。若只有一人拿，则保留那张牌。否则全部作废，麦基洗德的一只眼睛重新睁开。
+En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	秘密进行。若无人拿信封，每人得到一条真线索并升级一张牌。若只有一人拿，则保留那张牌。否则全部作废，Melchisedec的一只眼睛重新睁开。
 au est	在东方
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0}向{2}吹出一个{1}点的泡泡：它会在其下回合开始时爆裂。
-Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisédech retrouve un œil.	附身者获得解脱，其他人各得一件遗物。若是无辜者，则得到耻辱，麦基洗德找回一只眼睛。
+Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	附身者获得解脱，其他人各得一件遗物。若是无辜者，则得到耻辱，Melchisedec找回一只眼睛。
 Réchauffer le thermomètre	给体温计加热
 La partie sauvegardée ne peut pas reprendre : {0}. Voici une nouvelle table.	存档无法继续：{0}。为你新开了一桌。
 Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).	对局已恢复。把新代码给你的朋友：{code}（Esc菜单里也有）。
@@ -7164,7 +7165,7 @@ Un Conclave par étage peut le changer, sauf après Napoléon.	每层一次秘�
 Tu pars avec des attaques et des armures simples. 	你以简单的攻击牌和护甲牌开局。 
  La table le voit, sans savoir qui.	 全桌都看得到，但不知道是谁。
 Les annonces d'avant ne valent plus rien. 	之前的报数全部作废。 
-Un œil de Melchisédech se rouvre. 	麦基洗德的一只眼睛重新睁开。 
+Un œil de Melchisedec se rouvre. 	Melchisedec的一只眼睛重新睁开。 
 Pièce 	金币 
  PAS	 步
  Tu peux encore changer.	 还可以更改。
@@ -7216,7 +7217,7 @@ MES POUVOIRS	我的能力
 DONNER	给出
 CHANGER	更换
 Clique la porte.	点击这扇门。
-Reste caché : tu y joueras Melchisédech.	继续隐藏：到时你将扮演麦基洗德。
+Reste caché : tu y joueras Melchisedec.	继续隐藏：到时你将扮演Melchisedec。
 Tes pouvoirs sur la carte	你在地图上的能力
 Où ira la table au prochain pas ?	全桌下一步去哪里？
 Sur quelle case ?	选哪个格子？

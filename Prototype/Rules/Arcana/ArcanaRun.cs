@@ -276,10 +276,10 @@ namespace Deck.Rules.Arcana
                 bl.BaseHp = b.EyesFinalHp;
                 bl.EyeCards.AddRange(FinalEyeCards());
                 int n = bl.EyeCards.Count;
-                bl.Notes.Add(n == 0 ? "Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle."
-                    : n == EyeCount ? "Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour."
-                    : "Melchisédech ouvre une dernière fois " + (n == 1 ? "le seul œil qui lui reste" : "les deux yeux qui lui restent") + " : " + string.Join(" et ", bl.EyeCards.Select(id => Catalog.BossCards[id].Name)) + ", dans sa main dès le premier tour.");
-                bl.Short.Add(n == 0 ? "Melchisédech n'a plus aucun œil." : n == 1 ? "Un seul œil dans sa main, dès le premier tour."
+                bl.Notes.Add(n == 0 ? "Melchisedec a perdu ses trois yeux. Il se bat à l'aveugle."
+                    : n == EyeCount ? "Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour."
+                    : "Melchisedec ouvre une dernière fois " + (n == 1 ? "le seul œil qui lui reste" : "les deux yeux qui lui restent") + " : " + string.Join(" et ", bl.EyeCards.Select(id => Catalog.BossCards[id].Name)) + ", dans sa main dès le premier tour.");
+                bl.Short.Add(n == 0 ? "Melchisedec n'a plus aucun œil." : n == 1 ? "Un seul œil dans sa main, dès le premier tour."
                     : (n == EyeCount ? "Ses trois yeux" : "Deux yeux") + " dans sa main, dès le premier tour.");
             }
             if (reign > 0)

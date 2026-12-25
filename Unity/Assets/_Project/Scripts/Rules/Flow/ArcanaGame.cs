@@ -141,7 +141,7 @@ namespace Deck.Rules.Flow
             foreach (HeroLoadout l in Run.Party) l.Gold = Opt.StartGold;
             Run.Eyes = Opt.Eyes && Opt.Grid;   // les trois yeux de Melchisédech (ArcanaGame.Eyes.cs)
             if (ForcedPossessed >= 0 && ForcedPossessed < N) Run.SetPossessed(ForcedPossessed); else Run.PickPossessed();
-            Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
+            Say("possession", "Melchisedec est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             for (int i = 0; i < N; i++)
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");
             Jingle("jingle_possession");
@@ -1611,16 +1611,16 @@ namespace Deck.Rules.Flow
             }
             else if (r.WasPossessed)
             {
-                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech : il est délivré. La table souffle et se soigne.");
+                lines.Add(Run.Party[r.Accused].Name + " portait Melchisedec : il est délivré. La table souffle et se soigne.");
                 foreach (KeyValuePair<int, string> kv in r.Relics)
                     if (Cat.Relics.TryGetValue(kv.Value, out Relic gift)) lines.Add(Run.Party[kv.Key].Name + " reçoit « " + gift.Name + " ». " + gift.Text);
                 foreach (KeyValuePair<int, int> kv in r.Gold) lines.Add(Run.Party[kv.Key].Name + " ne trouve rien à sa taille : " + kv.Value + " pièces à la place.");
                 if (EyesOn) lines.Add(ArcanaRun.BurstLine(Run.LastBurst));
-                lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
+                lines.Add("Mais Melchisedec ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
                 Deliverance(before);
-                if (Run.Possessed >= 0) Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
+                if (Run.Possessed >= 0) Say("possession", "Melchisedec est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
                 TellNewHost(Run.Possessed);
             }
             else
@@ -1654,7 +1654,7 @@ namespace Deck.Rules.Flow
                 c.gifts.Sort((a, b) => a.player.CompareTo(b.player));
                 c.rest.Add("Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.");
                 if (EyesOn) c.rest.Add(ArcanaRun.BurstLine(Run.LastBurst));
-                c.rest.Add("Mais Melchisédech est entré dans une autre âme.");
+                c.rest.Add("Mais Melchisedec est entré dans une autre âme.");
             }
             else
             {
@@ -1681,7 +1681,7 @@ namespace Deck.Rules.Flow
                     HeroUnit h = Combat.Hero(Run.FinalSeats != null ? Run.FinalSeats[i] : i);
                     if (h != null) Run.Party[i].Hp = Math.Max(0, h.Hp);
                 }
-            Say("fin", table ? "Melchisédech tombe. Le Paradis se referme comme un livre." : "Les Restes sont tombés. Le pain est servi.", 0, -1, table ? "fin_restes" : "fin_melchisedech");
+            Say("fin", table ? "Melchisedec tombe. Le Paradis se referme comme un livre." : "Les Restes sont tombés. Le pain est servi.", 0, -1, table ? "fin_restes" : "fin_melchisedech");
             Narrate(table ? "fin_restes" : "fin_melchisedech");
         }
 
@@ -2173,8 +2173,8 @@ namespace Deck.Rules.Flow
                     winner = table ? "restes" : "melchisedech",
                     title = table ? "IL RESTE TOUJOURS UN RESTE" : "PRÊTRE POUR TOUJOURS",
                     text = table
-                        ? (Run.Possessed >= 0 ? "Melchisédech tombe et lâche " + (who.StartsWith("Le ") ? "le " + who.Substring(3) : who) + ". " : "Melchisédech tombe. ") + "Le Paradis se referme comme un livre."   // pas d'accord sur le nom : ce peut être un pseudo
-                        : "Les Restes sont tombés. " + who + " portait Melchisédech, et s'assoit à table. Le pain est servi.",
+                        ? (Run.Possessed >= 0 ? "Melchisedec tombe et lâche " + (who.StartsWith("Le ") ? "le " + who.Substring(3) : who) + ". " : "Melchisedec tombe. ") + "Le Paradis se referme comme un livre."   // pas d'accord sur le nom : ce peut être un pseudo
+                        : "Les Restes sont tombés. " + who + " portait Melchisedec, et s'assoit à table. Le pain est servi.",
                     possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
                 };

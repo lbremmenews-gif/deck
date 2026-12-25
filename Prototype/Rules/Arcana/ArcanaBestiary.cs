@@ -175,7 +175,7 @@ namespace Deck.Rules.Arcana
                 RuleName = "Son propre deck", Rule = "Il joue ses cartes à lui, après votre tour. Vos coups passent par son Armure." });
             c.Add(new Foe { Unstoppable = true, Id = ArcanaDuel.ShadeFoe, Name = "Un héros", Hp = 1, Text = "Celui que tu as trahi.", Pattern = { M(MoveOp.Wait) },
                 RuleName = "Une ombre", Rule = "Ce que tu lui fais, le vrai héros le prend, à travers ses défenses." });
-            c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisédech", Hp = 1200, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
+            c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisedec", Hp = 1200, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
                 Pattern = { M(MoveOp.Attack, 38), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 19), M(MoveOp.Shadow), M(MoveOp.Attack, 21, 2), M(MoveOp.Strengthen, 4) },
                 EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 25), M(MoveOp.Attack, 50), M(MoveOp.Shadow), M(MoveOp.Attack, 25, 2) } });
             // L'escorte de Melchisédech au combat final : un Greffier d'avant, qui gomme sans rayer (le combat final a ses propres règles).
@@ -189,7 +189,7 @@ namespace Deck.Rules.Arcana
             Meet(c, "soupcon", "L'Écho", "Un puits au milieu du champ. On y a crié, ça répond encore.", "ombre", "rongeur", "rongeur");
             { Encounter o = Meet(c, "pendu", "L'Ophanim", "Un cercle parfait dans les blés, vu du dessus.", "pendu", "larve"); o.Elite = true; o.Chest = true; }
             Meet(c, "lune", "Gabriel", "Le haut de l'échelle : la tour foudroyée, deux robes vides qui tombent.", "lune", "ombre"); c.Encounters["lune"].Boss = true; c.Encounters["lune"].Insigne = true;
-            Meet(c, "diable", "Melchisédech", "La salle du Trône, vue de dos. Une table mise.", "diable", "scribe").Boss = true;
+            Meet(c, "diable", "Melchisedec", "La salle du Trône, vue de dos. Une table mise.", "diable", "scribe").Boss = true;
             {
                 Encounter m = Meet(c, "main_de_dieu", "La Main de Dieu", "La carte du chemin, vue de tout près : vos pions renversés, les traits de crayon, et la main qui descend du haut de la page.", "main_dieu");
                 m.Elite = true; m.Chest = true;
@@ -231,7 +231,7 @@ namespace Deck.Rules.Arcana
             Ch(c, 6, "b", "La Page Blanche", "blanc", "braise", "reflet").Backdrop = "Presque plus rien : des traits de construction au crayon, une gomme, des pelures.";
             Ch(c, 6, "c", "Les Vêtements Vides", "blanc", "convive", "oeil").Backdrop = "Un vestiaire sans murs : des habits de prêtre trop grands sur des cintres, des chaussures d'enfant.";
             Ch(c, 6, "elite", "La Tablée", "tablee", "convive").Backdrop = "Le bout de la table : du pain, du vin, des dessins au crayon de couleur sur le pied de la table.";
-            Ch(c, 6, "boss", "Melchisédech", "diable", "scribe").Backdrop = "La salle du Trône. On ne le voit que de dos. À sa droite, un siège vide.";
+            Ch(c, 6, "boss", "Melchisedec", "diable", "scribe").Backdrop = "La salle du Trône. On ne le voit que de dos. À sa droite, un siège vide.";
         }
 
         private const int ShortHp = 110, ShortDamage = 35;

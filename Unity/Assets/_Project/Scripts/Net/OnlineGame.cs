@@ -899,7 +899,7 @@ namespace Deck.Net
             if (f.secret != null && (f.secret.active || f.secret.objectiveName.Length > 0 || f.secret.shop.Count > 0 || f.secret.seals.Count > 0)) why = "l'onglet du possédé";
             else if (v.powers.Count > 0 || v.traitorCharges > 0 || v.canUsePower) why = "les voix du possédé";
             else if (fresh.Any(l => (l.kind == "possession" && l.key == "possession_traitre") || l.kind == "objectif" || (l.kind == "dime" && l.text.StartsWith("Tu paies")))) why = "une ligne privée du possédé";
-            else if (f.combat != null && f.combat.bossHand.Count > 0) why = "la main de Melchisédech";
+            else if (f.combat != null && f.combat.bossHand.Count > 0) why = "la main de Melchisedec";
             if (why != null && !_autoLeakSeen) Debug.Log("[AUTOTEST] FUITE : un loyal reçoit " + why);
             _autoLeakSeen |= why != null;
         }

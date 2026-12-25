@@ -439,8 +439,8 @@ Le 	El
 DÉLIVRÉ	LIBERADO
 C'était la bonne âme.	Era el alma correcta.
 Il revient avec son jeu du premier jour.	Vuelve con su mazo del primer día.
-Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	Pero Melquisedec no se va. Ha entrado en uno de vosotros cuatro. Nadie sabe en quién.
-Mais Melchisédech est entré dans l'un de vous quatre. Personne ne sait qui.	Pero Melquisedec ha entrado en uno de vosotros cuatro. Nadie sabe en quién.
+Mais Melchisedec ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.	Pero Melchisedec no se va. Ha entrado en uno de vosotros cuatro. Nadie sabe en quién.
+Mais Melchisedec est entré dans l'un de vous quatre. Personne ne sait qui.	Pero Melchisedec ha entrado en uno de vosotros cuatro. Nadie sabe en quién.
 INNOCENT	INOCENTE
 Ce n'était pas la bonne âme.	No era el alma correcta.
 37,2. Sang chaud. Les serveurs en smoking, déçus, lui reprennent sa coupe.	37,2. Sangre caliente. Los camareros de esmoquin, decepcionados, le quitan la copa.
@@ -856,15 +856,15 @@ Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	El p
 Une Voix de plus	Una Voz más
 Au prochain combat, tu as une Voix de plus.	En el próximo combate, tienes una Voz más.
 Sceau de Chair	Sello de Carne
-Au combat final, Melchisédech a 10 % de PV en plus.	En el combate final, Melquisedec tiene un 10 % más de PV.
+Au combat final, Melchisedec a 10 % de PV en plus.	En el combate final, Melchisedec tiene un 10 % más de PV.
 Sceau de Colère	Sello de Ira
-Au combat final, Melchisédech commence avec +1 Force.	En el combate final, Melquisedec empieza con +1 de Fuerza.
+Au combat final, Melchisedec commence avec +1 Force.	En el combate final, Melchisedec empieza con +1 de Fuerza.
 Sceau de Hâte	Sello de Prisa
 Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	En el combate final, robas 1 carta más por turno y tienes 1 de energía más en el primer turno.
 Sceau du Trône	Sello del Trono
-Au combat final, Le Greffier se tient à côté de Melchisédech.	En el combate final, El Escribano está junto a Melquisedec.
+Au combat final, Le Greffier se tient à côté de Melchisedec.	En el combate final, El Escribano está junto a Melchisedec.
 Sceau du Silence	Sello del Silencio
-Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent pas.	En el combate final, las 4 primeras Marcas puestas en Melquisedec no surten efecto.
+Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	En el combate final, las 4 primeras Marcas puestas en Melchisedec no surten efecto.
 La Chute	La Caída
 Qu'un autre que toi tombe à terre pendant ce combat.	Que alguien que no seas tú caiga al suelo en este combate.
 La Lenteur	La Lentitud
@@ -1019,7 +1019,7 @@ Toutes ses cartes sont montrées à la table.	Todas sus cartas se muestran a la 
 Le portique sonne. Tout est étalé par terre.	El arco pita. Todo queda esparcido por el suelo.
 Le Jugement	El Juicio
 Cent bancs vides. Le juge est une robe sans personne dedans. Il lui faut un nom.	Cien bancos vacíos. El juez es una toga sin nadie dentro. Necesita un nombre.
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	A pata alzada. Si es el poseído, queda liberado, los demás reciben una reliquia y Melquisedec cambia de huésped en secreto. ¿Un inocente? Queda maldito, y el Diezmo sube.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.	A pata alzada. Si es el poseído, queda liberado, los demás reciben una reliquia y Melchisedec cambia de huésped en secreto. ¿Un inocente? Queda maldito, y el Diezmo sube.
 Désigner qui l'on juge	Elegir a quién se juzga
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et la Dîme monte.	El poseído queda liberado y los demás reciben una reliquia. Un inocente recibe el Oprobio, y el Diezmo sube.
 Le Karaoké du King	El Karaoke del Rey
@@ -1307,9 +1307,9 @@ Dans son deck : {0}, et un « Membre fantôme ».	En su mazo: {0}, y un «Miembr
 # ArcanaEyes.cs
 L'Œil qui frappe	El Ojo que golpea
 L'Œil qui réveille	El Ojo que despierta
-Melchisédech n'avait déjà plus d'yeux à perdre.	A Melquisedec ya no le quedaban ojos que perder.
-Melchisédech sourit : il avait déjà tous ses yeux ouverts.	Melquisedec sonríe: ya tenía todos los ojos abiertos.
-Un œil de Melchisédech a voulu s'ouvrir. Le silence l'a gardé fermé.	Un ojo de Melquisedec quiso abrirse. El silencio lo mantuvo cerrado.
+Melchisedec n'avait déjà plus d'yeux à perdre.	A Melchisedec ya no le quedaban ojos que perder.
+Melchisedec sourit : il avait déjà tous ses yeux ouverts.	Melchisedec sonríe: ya tenía todos los ojos abiertos.
+Un œil de Melchisedec a voulu s'ouvrir. Le silence l'a gardé fermé.	Un ojo de Melchisedec quiso abrirse. El silencio lo mantuvo cerrado.
 Ton œil ne s'est pas ouvert : le silence l'a gardé fermé. Il est perdu pour cet étage.	Tu ojo no se ha abierto: el silencio lo mantuvo cerrado. Está perdido para este piso.
 L'œil s'est ouvert. Personne ne sait que c'était toi.	El ojo se ha abierto. Nadie sabe que fuiste tú.
 double dégâts	doble de daño
@@ -1319,8 +1319,8 @@ Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la
 On ne tue pas ce qui a encore les yeux ouverts.	No se mata lo que aún tiene los ojos abiertos.
 Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.	Tras el turno de los héroes, un ángel mayor viene a luchar a tu lado. Es gratis, una sola vez.
 Le dernier piège. Vous étiez déjà dedans.	La última trampa. Ya estabais dentro.
-Melchisédech perd un œil : il n'aura pas {0} au combat final.	Melquisedec pierde un ojo: no tendrá {0} en el combate final.
-Melchisédech rit : {0} lui revient pour le combat final.	Melquisedec ríe: {0} vuelve a él para el combate final.
+Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec pierde un ojo: no tendrá {0} en el combate final.
+Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec ríe: {0} vuelve a él para el combate final.
 {0} % de dégâts en plus	{0} % más de daño
 {0} tourne les yeux vers {1}.	{0} vuelve los ojos hacia {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	El Ojo que golpea se abre sobre {0}: este turno, los ángeles le hacen {1}. Alguien, en esta mesa, lo quiso.
@@ -1353,13 +1353,13 @@ Une Bouchée arrive dans la main de {0}.	Un Bocado llega a la mano de {0}.
 {0} prend le coup à la place de {1} : {2}.	{0} recibe el golpe en lugar de {1}: {2}.
 
 # ArcanaFinal.cs
-Les roues du Trône tournent : Melchisédech gagne 1 énergie par tour.	Las ruedas del Trono giran: Melquisedec gana 1 de energía por turno.
-Melchisédech choisit ce qu'il va faire.	Melquisedec elige lo que va a hacer.
-Melchisédech pose une carte face cachée.	Melquisedec pone una carta boca abajo.
-Melchisédech a parlé. À la table de jouer.	Melquisedec ha hablado. Le toca jugar a la mesa.
+Les roues du Trône tournent : Melchisedec gagne 1 énergie par tour.	Las ruedas del Trono giran: Melchisedec gana 1 de energía por turno.
+Melchisedec choisit ce qu'il va faire.	Melchisedec elige lo que va a hacer.
+Melchisedec pose une carte face cachée.	Melchisedec pone una carta boca abajo.
+Melchisedec a parlé. À la table de jouer.	Melchisedec ha hablado. Le toca jugar a la mesa.
 ne rapportera rien (aucune carte avant elle)	no dará nada (ninguna carta antes)
-Melchisédech annonce « {0} » : {1}.	Melquisedec anuncia «{0}»: {1}.
-Melchisédech : « {0} ».	Melquisedec: «{0}».
+Melchisedec annonce « {0} » : {1}.	Melchisedec anuncia «{0}»: {1}.
+Melchisedec : « {0} ».	Melchisedec: «{0}».
 va rejouer « {0} »	repetirá «{0}»
 
 # ArcanaFioles.cs
@@ -1483,7 +1483,7 @@ Le sac est pour toi seul. La corde brûle les deux.	El saco es solo para ti. La 
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée, {4} carte louche.	{0}: {1} de daño, {2} dados a los demás, {3} de energía sin usar, {4} carta sospechosa.
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée.	{0}: {1} de daño, {2} dados a los demás, {3} de energía sin usar.
 {0} pièces pour chacun	{0} monedas para cada uno
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisédech se rouvre. Chacun verra la patte de son voisin de gauche.	Un cepillo de iglesia. Cada uno mete en secreto de 0 a {0} panes ({1} monedas por pan). Con {2} panes o más, cada uno gana {3} PV y el más generoso recibe un vale para el Topo. Si no, se pierde todo y un ojo de Melquisedec se vuelve a abrir. Cada uno verá la pata de su vecino de la izquierda.
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	Un cepillo de iglesia. Cada uno mete en secreto de 0 a {0} panes ({1} monedas por pan). Con {2} panes o más, cada uno gana {3} PV y el más generoso recibe un vale para el Topo. Si no, se pierde todo y un ojo de Melchisedec se vuelve a abrir. Cada uno verá la pata de su vecino de la izquierda.
 Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	Un cepillo de iglesia. Cada uno mete en secreto de 0 a {0} panes ({1} monedas por pan). Con {2} panes o más, cada uno gana {3} PV y el más generoso recibe un vale para el Topo. Si no, se pierde todo y el Diezmo sube. Cada uno verá la pata de su vecino de la izquierda.
 Si les deux tiennent, chacun à la table gagne {0} pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes {1} pièces et vous perdez {2} PV tous les deux. La table ne saura pas qui a lâché.	Si los dos aguantan, cada uno en la mesa gana {0} monedas y los dos reciben un vale. Si sueltas, ganas {1} monedas y perdéis {2} PV los dos. La mesa no sabrá quién soltó.
 {0} Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, {1}. Avec la Cendre, {2}. On verra les jetons, pas qui a posé lequel.	{0} Elegid a dos enviados. Cada uno saca dos fichas en secreto y pone una. Con el Pan, {1}. Con la Ceniza, {2}. Se verán las fichas, no quién puso cuál.
@@ -1494,14 +1494,14 @@ Dans le tronc : {0} pain (il en fallait {1}).	En el cepillo: {0} pan (hacían fa
 Le pain est partagé : chacun récupère {0} PV.	El pan se reparte: cada uno recupera {0} PV.
 Le plus généreux : {0}. Un bon pour la Taupe.	El más generoso: {0}. Un vale para el Topo.
 Les plus généreux : {0}. Un bon pour la Taupe.	Los más generosos: {0}. Un vale para el Topo.
-Pas assez. Le tronc garde tout, et un œil de Melchisédech se rouvre.	No es suficiente. El cepillo se lo queda todo, y un ojo de Melquisedec se vuelve a abrir.
+Pas assez. Le tronc garde tout, et un œil de Melchisedec se rouvre.	No es suficiente. El cepillo se lo queda todo, y un ojo de Melchisedec se vuelve a abrir.
 Pas assez. Le tronc garde tout, et la Dîme monte d'un cran.	No es suficiente. El cepillo se lo queda todo, y el Diezmo sube un punto.
 À patte levée. {0}. {1} et {2} y vont.	A pata alzada. {0}. {1} y {2} van allí.
 À patte levée. {0}. {1} et {2} descendent.	A pata alzada. {0}. {1} y {2} bajan.
 Dans le sac, tu tires : {0} et {1}.	Del saco sacas: {0} y {1}.
 {0} et {1} sont descendus.	{0} y {1} han bajado.
 La corde a tenu. Le sac remonte : {0} pièces pour chacun, et un bon pour chacun des deux.	La cuerda aguantó. El saco sube: {0} monedas para cada uno, y un vale para cada uno de los dos.
-Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisédech se rouvre.	Los dos han soltado. El saco se quedó en el fondo, y un ojo de Melquisedec se vuelve a abrir.
+Les deux ont lâché. Le sac est resté au fond, et un œil de Melchisedec se rouvre.	Los dos han soltado. El saco se quedó en el fondo, y un ojo de Melchisedec se vuelve a abrir.
 Les deux ont lâché. Le sac est resté au fond, et la Dîme monte d'un cran.	Los dos han soltado. El saco se quedó en el fondo, y el Diezmo sube un punto.
 La corde a lâché d'un côté : pas de sac pour la table, et les pattes brûlées pour les deux ({0} PV).	La cuerda se soltó por un lado: no hay saco para la mesa, y las patas quemadas para los dos ({0} PV).
 Tu as lâché. Le sac est à toi : {0} pièces.	Has soltado. El saco es tuyo: {0} monedas.
@@ -1534,8 +1534,8 @@ Le possédé	El poseído
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, gâcher un mystère. Il a aussi quatre sabotages et déplace la Porte une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.	Ve todo el mapa. Sus tres ojos sirven una vez por piso: doblar los golpes sobre un héroe, curar a un ángel, estropear un misterio. También tiene cuatro sabotajes y mueve la Puerta una vez. Se ve el efecto, nunca quién. Desde el piso 2, puede revelarse.
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une seule fois, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.	Ve todo el mapa. Sus tres ojos sirven una vez por piso: doblar los golpes sobre un héroe, curar a un ángel, poner una trampa en una casilla. Una sola vez, mueve la Puerta. Se ve el efecto, nunca quién. Desde el 2.º piso, puede revelarse.
 L'enquête, le tribunal et la fin	La investigación, el tribunal y el final
-Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin. Battez-le, ou tombez tous.	Tras un combate, el Topo da una pista; una vez por piso, el poseído la cambia por una falsa. Las verdaderas dejan 2 sospechosos. En cada Puerta, el tribunal vota: desenmascarado, le cuesta un ojo a Melquisedec, al que interpreta al final. Vencedlo, o caed todos.
-Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisédech : il joue comme les autres, et il travaille en secret à faire tomber la table.	Subís al Paraíso para deshacerlo, un cielo tras otro. Pero uno de vosotros está poseído por Melquisedec: juega como los demás, y trabaja en secreto para hacer caer a la mesa.
+Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin. Battez-le, ou tombez tous.	Tras un combate, el Topo da una pista; una vez por piso, el poseído la cambia por una falsa. Las verdaderas dejan 2 sospechosos. En cada Puerta, el tribunal vota: desenmascarado, le cuesta un ojo a Melchisedec, al que interpreta al final. Vencedlo, o caed todos.
+Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisedec : il joue comme les autres, et il travaille en secret à faire tomber la table.	Subís al Paraíso para deshacerlo, un cielo tras otro. Pero uno de vosotros está poseído por Melchisedec: juega como los demás, y trabaja en secreto para hacer caer a la mesa.
 Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant.	Anuncian su golpe encima de la cabeza y luego pegan a toda la mesa. Cada uno se cubre solo. La Armadura solo dura un turno: vuelve a cero al principio del turno siguiente.
 Entre deux combats	Entre dos combates
 Les événements	Los eventos
@@ -1544,9 +1544,9 @@ Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'
 L'enquête	La investigación
 Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste à un seul joueur, vraie sauf si le possédé l'a échangée. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier.	Tras cada combate, un acta dice a todos lo que hizo cada uno, y el Topo pasa una pista a un solo jugador, verdadera salvo que el poseído la haya cambiado. Dice un hecho, nunca un nombre: te toca a ti encontrar quién en el acta. Anota a quién descartas, clava tu sospecha. De noche, una pista más: esa puede mentir, el poseído puede falsificarla.
 Le Conseil, le tribunal et la fin	El Consejo, el tribunal y el final
-Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent.	Tras cada guardián, el Consejo: se elige un Jefe, se vota a quién van los Triunfos, se señala a un sospechoso. Un solo tribunal, a mitad de la partida: la mesa vota para liberar a quien cree poseído. En el último combate, el poseído interpreta a Melquisedec: la mesa gana si lo vence; él, si caen todos los héroes.
+Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	Tras cada guardián, el Consejo: se elige un Jefe, se vota a quién van los Triunfos, se señala a un sospechoso. Un solo tribunal, a mitad de la partida: la mesa vota para liberar a quien cree poseído. En el último combate, el poseído interpreta a Melchisedec: la mesa gana si lo vence; él, si caen todos los héroes.
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	Robas {0} cartas y recibes {1} de energía. Todos juegan a la vez: hablad, así nacen los combos. Lo que no juegas va al descarte.
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Subid los {0} pisos del Paraíso: en cada uno, encontrad la Puerta y venced a su guardián. Arriba del todo, Melquisedec. Pero uno de vosotros está poseído por él, y trabaja en secreto para perderos.
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Subid los {0} pisos del Paraíso: en cada uno, encontrad la Puerta y venced a su guardián. Arriba del todo, Melchisedec. Pero uno de vosotros está poseído por él, y trabaja en secreto para perderos.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Las casillas están ocultas y se sale del centro. Solo se ven las casillas recorridas y los Carole Hotel. A cada paso, el Jefe elige adónde ir, y los ángeles se refuerzan: no os entretengáis. Dibuja encima con rotulador.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Las casillas están ocultas y se sale del centro. Solo se ven las casillas recorridas y los Carole Hotel. A cada paso, se vota una dirección, y los ángeles se refuerzan: no os entretengáis. Dibuja encima con rotulador.
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	Un Jefe por piso: elegid a alguien de confianza. Solo él ve alrededor y lee la bola. Da el número de pasos, el verdadero u otro, y elige la dirección. Una vez por piso, «¡Protesto!» muestra la bola: si mintió, cae; si no, pierdes {0} PV.
@@ -1560,8 +1560,8 @@ Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis
 Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	Empiezas con ataques y armaduras sencillos. Tras cada uno de los {0} primeros combates, recibes un paquete de {1} cartas; después, eliges una carta. Las cartas del mismo estilo van juntas. La vida es escasa: solo el Carole Hotel cura de verdad.
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	Empiezas con ataques y armaduras sencillos. Tras el primer combate, recibes un paquete de {0} cartas; después, eliges una carta. Las cartas del mismo estilo van juntas. La vida es escasa: solo el Carole Hotel cura de verdad.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	Ve todo el mapa. Si es Jefe, puede mentir sobre la bola. Tiene tres sabotajes de casillas y puede enturbiar la bola {0} [vez|veces]. Desde el 2.º piso, puede revelarse. El Diablo de la 145 vende su puesto por {1} monedas.
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	Tras un combate, el Topo pasa una pista; una vez por piso, el poseído la cambia por una falsa. En el piso {0}, el tribunal vota: si lo desenmascaran, el poseído le cuesta un ojo a Melquisedec. En la última Puerta, interpreta a Melquisedec: vencedlo, o caed todos.
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	Tras un combate, el Topo pasa una pista; una vez por piso, el poseído la cambia por una falsa. En el piso {0}, el tribunal vota para liberar a quien la mesa cree poseído. En la última Puerta, interpreta a Melquisedec: vencedlo, o caed todos.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	Tras un combate, el Topo pasa una pista; una vez por piso, el poseído la cambia por una falsa. En el piso {0}, el tribunal vota: si lo desenmascaran, el poseído le cuesta un ojo a Melchisedec. En la última Puerta, interpreta a Melchisedec: vencedlo, o caed todos.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	Tras un combate, el Topo pasa una pista; una vez por piso, el poseído la cambia por una falsa. En el piso {0}, el tribunal vota para liberar a quien la mesa cree poseído. En la última Puerta, interpreta a Melchisedec: vencedlo, o caed todos.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	Empiezas con ataques y armaduras sencillos. Tras cada combate, eliges una carta entre tres: se añade a tu mazo, sin límite. Las cartas del mismo estilo van juntas: así se hace fuerte un mazo. El camino se vota. En el Carole Hotel, uno se cura y compra. Llevas hasta {0} frascos.
 
 # ArcanaGame.Council.cs
@@ -1624,23 +1624,23 @@ Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscr
 
 # ArcanaGame.Devil.cs
 Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Esta noche, en el Carole Hotel, alguien empujó la puerta 145 y firmó el contrato del Diablo.
-Il a payé pour porter Melchisédech. L'ancien possédé est délivré.	Ha pagado por llevar a Melquisedec. El antiguo poseído queda liberado.
+Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	Ha pagado por llevar a Melchisedec. El antiguo poseído queda liberado.
 Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	Nadie sabe quién firmó, ni quién quedó liberado. Las viejas fichas del Topo ya no valen nada: se queman.
 La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	La Puerta del piso ha cambiado de sitio: los anuncios anteriores ya no valen nada.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	«Esta noche no. Mi pluma aún humea. Vuelve la próxima vez.»
-Tu signes. Melchisédech entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Firmas. Melquisedec entra en ti. Al dejar el hotel, la mesa sabrá que alguien ha firmado: nunca quién.
+Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Firmas. Melchisedec entra en ti. Al dejar el hotel, la mesa sabrá que alguien ha firmado: nunca quién.
 Le pacte	El pacto
-C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Fuiste tú quien firmó. Melquisedec está en ti: ves todo el mapa, y el nuevo sitio de la Puerta.
-C'est toi qui as signé. Melchisédech est en toi : sers-le sans te montrer.	Fuiste tú quien firmó. Melquisedec está en ti: sírvelo sin mostrarte.
+C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Fuiste tú quien firmó. Melchisedec está en ti: ves todo el mapa, y el nuevo sitio de la Puerta.
+C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	Fuiste tú quien firmó. Melchisedec está en ti: sírvelo sin mostrarte.
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	«Trato hecho. No recojo nada, no devuelvo nada.»
-Pssst… Le Diable a vendu ta place : Melchisédech est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Pssst… El Diablo ha vendido tu puesto: Melquisedec ha salido de ti. Conservas tu mazo, tus reliquias y tus frascos. Tu parte es de {0} monedas.
+Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Pssst… El Diablo ha vendido tu puesto: Melchisedec ha salido de ti. Conservas tu mazo, tus reliquias y tus frascos. Tu parte es de {0} monedas.
 C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	Es tu puesto el que ha vendido. Quedas liberado, y tu parte te esperaba bajo la puerta: {0} monedas.
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: 1 puesto comprado al Diablo, el de {1}.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: {1} puestos vendidos por el Diablo, el último para él.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	«Tu puesto, lo he vendido. Aquí tienes tu parte: {0} monedas. Eres libre. Bueno, como ellos.»
 « Toi, tu es déjà à lui. Ta place est à vendre : {0} pièces. Le premier qui les pose la prend. »	«Tú ya eres suyo. Tu puesto está en venta: {0} monedas. El primero que las ponga se lo queda.»
 « Pssst… Je vends une place : celle du possédé. {0} pièces, pas une de moins. Essaie le Manchot. »	«Pssst… Vendo un puesto: el del poseído. {0} monedas, ni una menos. Prueba con el Manco.»
-« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisédech t'habitera. Personne ne le saura. »	«Pssst… Vendo un puesto: el del poseído. {0} monedas. Firma, y Melquisedec vivirá en ti. Nadie lo sabrá.»
+« Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	«Pssst… Vendo un puesto: el del poseído. {0} monedas. Firma, y Melchisedec vivirá en ti. Nadie lo sabrá.»
 
 # ArcanaGame.Envelope.cs
 Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	En el Carole Hotel, unos sobres se han deslizado bajo las puertas. Las monedas han llegado enseguida.
@@ -1653,33 +1653,33 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	En el mapa: un misterio vecino (o el Tesoro) se estropea, la mesa pierde PV en él. Ella no ve nada.
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	En el mapa: una casilla vecina tiene trampa. Esconde un ángel mayor de más en el combate, o un misterio (o el Tesoro) estropeado. La mesa no ve nada.
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). 	Si de verdad era el poseído, su bolsa secreta pierde 1 de Diezmo (bueno para la mesa). Si era inocente, la bolsa del poseído gana 1 de Diezmo (bueno para Melquisedec).
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Si de verdad era el poseído, su bolsa secreta pierde 1 de Diezmo (bueno para la mesa). Si era inocente, la bolsa del poseído gana 1 de Diezmo (bueno para Melchisedec).
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	y la mesa solo lee «Alguien ha pagado el Diezmo», igual que en una compra normal del poseído. La pérdida no señala, pues, a nadie.
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	y la mesa no sabe por qué. La pérdida no señala, pues, a nadie.
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	Poseído, puede encontrarlo «vacío»: le cuesta 1 de Diezmo, y como
 Possédé, il peut le trouver « vide », et comme	Poseído, puede encontrarlo «vacío», y como
-chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech	cada firma hace subir 1 el Diezmo, lo que sirve a Melquisedec
-si quelqu'un signe, un œil de Melchisédech se rouvre	si alguien firma, un ojo de Melquisedec se vuelve a abrir
+chaque signature fait monter la Dîme de 1, ce qui sert Melchisedec	cada firma hace subir 1 el Diezmo, lo que sirve a Melchisedec
+si quelqu'un signe, un œil de Melchisedec se rouvre	si alguien firma, un ojo de Melchisedec se vuelve a abrir
 Lâcher coûte de la Dîme au possédé, et un honnête	Soltar le cuesta Diezmo al poseído, y un honrado
 Le possédé peut lâcher exprès, et un honnête	El poseído puede soltar a propósito, y un honrado
  (1 Dîme)	 (1 de Diezmo)
-Un œil de Melchisédech se rouvre.	Un ojo de Melquisedec se vuelve a abrir.
+Un œil de Melchisedec se rouvre.	Un ojo de Melchisedec se vuelve a abrir.
 la Dîme monte de 1	el Diezmo sube 1
-un œil de Melchisédech se rouvre	un ojo de Melquisedec se vuelve a abrir
-Opprobre, et Melchisédech retrouve un œil.	Oprobio, y Melquisedec recupera un ojo.
+un œil de Melchisedec se rouvre	un ojo de Melchisedec se vuelve a abrir
+Opprobre, et Melchisedec retrouve un œil.	Oprobio, y Melchisedec recupera un ojo.
 Un innocent ? Il est maudit, et la Dîme monte.	¿Un inocente? Queda maldito, y el Diezmo sube.
-Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	¿Un inocente? Queda maldito, y Melquisedec recupera un ojo.
+Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	¿Un inocente? Queda maldito, y Melchisedec recupera un ojo.
 et la Dîme monte.	y el Diezmo sube.
-et un œil de Melchisédech se rouvre.	y un ojo de Melquisedec se vuelve a abrir.
+et un œil de Melchisedec se rouvre.	y un ojo de Melchisedec se vuelve a abrir.
 la Dîme monte	el Diezmo sube
 Dîme	Diezmo
-Nouvel étage : Melchisédech rouvre ses trois yeux.	Piso nuevo: Melquisedec vuelve a abrir sus tres ojos.
+Nouvel étage : Melchisedec rouvre ses trois yeux.	Piso nuevo: Melchisedec vuelve a abrir sus tres ojos.
 Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.	Tus ojos se vuelven a abrir. Un ojo que no se use antes de la Puerta se perderá para este piso.
 L'Œil qui piège s'est ouvert : une case voisine est piégée. Personne ne sait laquelle, ni qui l'a voulu.	El Ojo que tiende trampas se ha abierto: una casilla vecina tiene trampa. Nadie sabe cuál, ni quién lo quiso.
 Déplacer la Porte	Mover la Puerta
 La Porte a changé de place	La Puerta ha cambiado de sitio
 En un clin d'œil, la Porte de l'étage est partie loin d'ici : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	En un abrir y cerrar de ojos, la Puerta del piso se ha ido lejos de aquí: el poseído lo quiso. ¿Quién es? Nadie lo sabe.
-Il ne pourra plus le faire, sauf si Melchisédech change d'âme.	No podrá volver a hacerlo, salvo si Melquisedec cambia de alma.
+Il ne pourra plus le faire, sauf si Melchisedec change d'âme.	No podrá volver a hacerlo, salvo si Melchisedec cambia de alma.
 Derrière la Porte, sur une marche, il y a un Atout pour chacun.	Detrás de la Puerta, en un peldaño, hay un Triunfo para cada uno.
 La table est à un pas de la Porte. Déplace-la maintenant : elle partira loin, et tout ce qu'ils savent ne vaudra plus rien.	La mesa está a un paso de la Puerta. Muévela ahora: se irá lejos, y todo lo que saben ya no valdrá nada.
 La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois.	La mesa está a solo 2 pasos de la Puerta. Es el momento de moverla: solo lo harás una vez.
@@ -1690,9 +1690,9 @@ En combat : ce tour-ci, les anges font double dégâts au héros choisi. La tabl
 En combat : ce tour-ci, les anges font {0} % de dégâts en plus au héros choisi. La table le voit, sans savoir qui l'a voulu.	En combate: este turno, los ángeles hacen un {0} % más de daño al héroe elegido. La mesa lo ve, sin saber quién lo quiso.
 En combat : un ange au choix regagne la moitié de la vie qu'il a perdue.	En combate: un ángel a elegir recupera la mitad de la vida que ha perdido.
 En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	En combate: un ángel a elegir recupera el {0} % de la vida que ha perdido.
-Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisédech aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Tus tres ojos, cada uno una vez por piso: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. La mesa ve el efecto, nunca quién. Un ojo sin usar al llegar a la Puerta se pierde para el piso. Si te desenmascaran, Melquisedec tendrá un ojo menos en el combate final; si condenan a un inocente, lo recupera. Una vez, puedes mover la Puerta.
-Tu portes Melchisédech. {0}	Llevas a Melquisedec. {0}
-{0} se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.	{0} se vuelve a abrir: Melquisedec podrá usarlo otra vez en este piso.
+Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Tus tres ojos, cada uno una vez por piso: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. La mesa ve el efecto, nunca quién. Un ojo sin usar al llegar a la Puerta se pierde para el piso. Si te desenmascaran, Melchisedec tendrá un ojo menos en el combate final; si condenan a un inocente, lo recupera. Una vez, puedes mover la Puerta.
+Tu portes Melchisedec. {0}	Llevas a Melchisedec. {0}
+{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0} se vuelve a abrir: Melchisedec podrá usarlo otra vez en este piso.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Todo vuelve a ti, como al primer poseído: tus tres ojos, tus sabotajes, la Puerta por mover.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Todo vuelve a ti, como al primer poseído: tus tres ojos, la Puerta por mover.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	En el mapa, una sola vez: la Puerta se va lejos de aquí, a una casilla nunca vista. Los anuncios ya no valen nada, y el Jefe debe volver a leer la bola. La mesa lo ve, sin saber quién.
@@ -1840,7 +1840,7 @@ Salem	Salem
 La Porte de l'étage est tombée. Avant de monter, le tribunal.	La Puerta del piso ha caído. Antes de subir, el tribunal.
 Le Gardien parle	El Guardián habla
 C'est sûr, et noté sur la carte.	Es seguro, y queda apuntado en el mapa.
-Vous avez fait trop de pas : Melchisédech vient à vous.	Habéis dado demasiados pasos: Melquisedec viene a vosotros.
+Vous avez fait trop de pas : Melchisedec vient à vous.	Habéis dado demasiados pasos: Melchisedec viene a vosotros.
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	Habéis dado demasiados pasos: el guardián de la Puerta viene a vosotros.
 Une élection : la Dîme monte de 1.	Una elección: el Diezmo sube 1.
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	Nuevo poseído: recupera todos sus sabotajes, cada uno una vez.
@@ -1866,7 +1866,7 @@ Le Trésor	El Tesoro
 La Repousse	El Rebrote
 Son bras repousse. Il retrouve toute son énergie.	Su brazo vuelve a crecer. Recupera toda su energía.
 Une source tiède. Personne n'a rien à y faire repousser.	Una fuente tibia. Nadie tiene nada que hacer crecer.
-Devant, Melchisédech.	Delante, Melquisedec.
+Devant, Melchisedec.	Delante, Melchisedec.
 La Porte de l'étage	La Puerta del piso
 Devant, quelqu'un vous attend.	Delante, alguien os espera.
 La nuée	La nube
@@ -1879,10 +1879,10 @@ Les anges s'écartent. Pas de combat, donc pas de cartes.	Los ángeles se aparta
 Quelqu'un n'a pas de quoi payer. Les anges referment le passage.	Alguien no tiene con qué pagar. Los ángeles cierran el paso.
 Personne ne porte le fardeau contre son gré. Les anges referment le passage.	Nadie carga con el fardo contra su voluntad. Los ángeles cierran el paso.
 Combattre	Combatir
-Melchisédech revient en toi. Tu as mangé, encore.	Melquisedec vuelve a ti. Has comido, otra vez.
-Melchisédech est entré en toi. Tu as mangé.	Melquisedec ha entrado en ti. Has comido.
-Melchisédech est entré dans une autre âme. Ce n'est pas toi.	Melquisedec ha entrado en otra alma. No eres tú.
-Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.	Pero Melquisedec se queda: ha entrado en uno de vosotros. Nadie sabe en quién.
+Melchisedec revient en toi. Tu as mangé, encore.	Melchisedec vuelve a ti. Has comido, otra vez.
+Melchisedec est entré en toi. Tu as mangé.	Melchisedec ha entrado en ti. Has comido.
+Melchisedec est entré dans une autre âme. Ce n'est pas toi.	Melchisedec ha entrado en otra alma. No eres tú.
+Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.	Pero Melchisedec se queda: ha entrado en uno de vosotros. Nadie sabe en quién.
 La Porte est plus au nord que cette case.	La Puerta está más al norte que esta casilla.
 La Porte est plus au sud que cette case.	La Puerta está más al sur que esta casilla.
 La Porte est sur la même ligne que cette case.	La Puerta está en la misma fila que esta casilla.
@@ -1896,12 +1896,12 @@ Gâter	Estropear
 Lâcher un ange majeur	Soltar un ángel mayor
 Fausser la Porte	Falsear la Puerta
 Troubler la boule	Enturbiar la bola
-Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.	Un evento vecino (o el Tesoro) se convierte en un Altar del Sacerdote: la mesa pierde PV en él, Melquisedec se refuerza. Ella no ve nada.
+Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Un evento vecino (o el Tesoro) se convierte en un Altar del Sacerdote: la mesa pierde PV en él, Melchisedec se refuerza. Ella no ve nada.
 Une case voisine devient un mini-boss. La table ne voit rien.	Una casilla vecina se convierte en un miniboss. La mesa no ve nada.
 Si la table entre sur cette case voisine, la Porte saute ailleurs.	Si la mesa entra en esa casilla vecina, la Puerta salta a otra parte.
 La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois.	La próxima bola que lea otro que no seas tú mentirá en 2 pasos. Puedes hacerlo dos veces.
 Quelque chose d'horrible va se passer.	Algo horrible va a pasar.
-Melchisédech a ouvert tous ses yeux à cet étage.	Melquisedec ha abierto todos sus ojos en este piso.
+Melchisedec a ouvert tous ses yeux à cet étage.	Melchisedec ha abierto todos sus ojos en este piso.
 Il lui reste un œil à ouvrir à cet étage.	Le queda un ojo por abrir en este piso.
 C'était son dernier sabotage : il n'en a plus aucun.	Era su último sabotaje: ya no le queda ninguno.
 C'était l'Œil qui piège : il ne se rouvrira qu'à l'étage suivant.	Era el Ojo que tiende trampas: no se abrirá de nuevo hasta el piso siguiente.
@@ -1909,11 +1909,11 @@ La Carte au trésor	El Mapa del Tesoro
 Chaque pas rend les anges plus forts.	Cada paso hace más fuertes a los ángeles.
 Le Pain rompu	El Pan Partido
 Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Un pan partido, aún tibio. Uno de vosotros ya ha comido aquí.
-Melchisédech n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melquisedec no ha abierto ningún ojo en este piso: el pan no le devuelve nada.
+Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec no ha abierto ningún ojo en este piso: el pan no le devuelve nada.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	El poseído aún no había saboteado ninguna casilla: el pan no le devuelve nada.
 Tu regagnes {0} PV.	Recuperas {0} PV.
 Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Cada uno elige para sí, en secreto. Quien cree hace jurar una distancia a la mesa, cierta una vez de cada dos. Se sabrá cuántos creyeron, nunca quién.
-Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.	El Paraíso tiene {0} pisos. Cada uno tiene su Puerta vigilada. Arriba del todo, Melquisedec.
+Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	El Paraíso tiene {0} pisos. Cada uno tiene su Puerta vigilada. Arriba del todo, Melchisedec.
 Étage {0} sur {1} : {2}.	Piso {0} de {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Ante la Puerta del piso: {0}. La Noche lo ha alimentado: +{1} % de PV.
 Le Gardien tombé dit vrai : la Porte est à {0} d'ici.	El Guardián caído dice la verdad: la Puerta está a {0} de aquí.
@@ -1936,17 +1936,17 @@ Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} ca
 Le bras de {0}	El brazo de {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Un tajo. Quien da su brazo se queda sin energía un turno de cada dos. A cambio, cada uno recibe una reliquia y {0} cartas mejoradas.
 La cloche sonne : la Porte a bougé de {0} cases.	Suena la campana: la Puerta se ha movido {0} casillas.
-Chacun perd {0} PV. Melchisédech aura {1} % de PV en plus au combat final.	Cada uno pierde {0} PV. Melquisedec tendrá un {1} % más de PV en el combate final.
+Chacun perd {0} PV. Melchisedec aura {1} % de PV en plus au combat final.	Cada uno pierde {0} PV. Melchisedec tendrá un {1} % más de PV en el combate final.
 Le possédé avait gâté cette case. {0}	El poseído había estropeado esta casilla. {0}
 Un coffre ! Chacun gagne {0} PV, et la table reçoit une relique.	¡Un cofre! Cada uno gana {0} PV, y la mesa recibe una reliquia.
 Une source tiède. {0} y plonge l'épaule.	Una fuente tibia. {0} mete el hombro.
 Ton objectif secret : {0}. {1}	Tu objetivo secreto: {0}. {1}
-Les Autels et la Nuit : Melchisédech a {0} % de PV en plus.	Los Altares y la Noche: Melquisedec tiene un {0} % más de PV.
-Les AutelsLa Nuit : Melchisédech a {0} % de PV en plus.	Los Altares, la Noche: Melquisedec tiene un {0} % más de PV.
-Les Autels : Melchisédech a {0} % de PV en plus.	Los Altares: Melquisedec tiene un {0} % más de PV.
- et la Nuit : Melchisédech a {0} % de PV en plus.	 y la Noche: Melquisedec tiene un {0} % más de PV.
-La Nuit : Melchisédech a {0} % de PV en plus.	La Noche: Melquisedec tiene un {0} % más de PV.
- : Melchisédech a {0} % de PV en plus.	: Melquisedec tiene un {0} % más de PV.
+Les Autels et la Nuit : Melchisedec a {0} % de PV en plus.	Los Altares y la Noche: Melchisedec tiene un {0} % más de PV.
+Les AutelsLa Nuit : Melchisedec a {0} % de PV en plus.	Los Altares, la Noche: Melchisedec tiene un {0} % más de PV.
+Les Autels : Melchisedec a {0} % de PV en plus.	Los Altares: Melchisedec tiene un {0} % más de PV.
+ et la Nuit : Melchisedec a {0} % de PV en plus.	 y la Noche: Melchisedec tiene un {0} % más de PV.
+La Nuit : Melchisedec a {0} % de PV en plus.	La Noche: Melchisedec tiene un {0} % más de PV.
+ : Melchisedec a {0} % de PV en plus.	: Melchisedec tiene un {0} % más de PV.
 {0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} lleva la corona: +{1} PV máx., una cura completa y un paquete de cartas.
 La table fouille la malle : une carte pour chacun, au choix.	La mesa registra el baúl: una carta para cada uno, a elegir.
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0} da su brazo: se quedará sin energía un turno de cada dos. Una casilla oculta hace crecer los brazos.
@@ -2047,7 +2047,7 @@ Pour chaque vainqueur	Para cada vencedor
 Un œil en moins	Un ojo menos
 Mais…	Pero…
 Il est encore là	Sigue ahí
-Melchisédech est entré dans l'un de vous.	Melquisedec ha entrado en uno de vosotros.
+Melchisedec est entré dans l'un de vous.	Melchisedec ha entrado en uno de vosotros.
 La Taupe	El Topo
 Fiches brûlées	Fichas quemadas
 Elles parlaient de l'ancien possédé.	Hablaban del antiguo poseído.
@@ -2103,10 +2103,10 @@ Une Malédiction dans son deck.	Una Maldición en su mazo.
 Vous pouvez rallumer vos micros.	Podéis volver a encender los micros.
 Le Carole Hotel. La Taupe a gardé vos chambres.	El Carole Hotel. El Topo os ha guardado las habitaciones.
 Le Carole Hotel. Une chambre, une soupe, un comptoir.	El Carole Hotel. Una habitación, una sopa, un mostrador.
-Mais Melchisédech ne part pas. Il est entré dans une autre âme.	Pero Melquisedec no se va. Ha entrado en otra alma.
+Mais Melchisedec ne part pas. Il est entré dans une autre âme.	Pero Melchisedec no se va. Ha entrado en otra alma.
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Quedas liberado. Recuerdas todo lo que hizo con tus patas.
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Liberación. La mesa respira, se cura, y cada uno de los demás recibe una reliquia poderosa.
-Mais Melchisédech est entré dans une autre âme.	Pero Melquisedec ha entrado en otra alma.
+Mais Melchisedec est entré dans une autre âme.	Pero Melchisedec ha entrado en otra alma.
 Les fiches de la Taupe	Las fichas del Topo
 Les fiches de la Taupe ne valent plus rien : on les brûle.	Las fichas del Topo ya no valen nada: se queman.
 LA MAIN	LA MANO
@@ -2159,19 +2159,19 @@ La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces
 Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Salem toma {0} cartas y las guarda al fondo de su armario. Te quedan {1}.
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	El tribunal. Cada uno desliza una papeleta bajo la puerta: un nombre, o nada. {0}
 La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	El Topo cuenta al tacto. Ningún nombre. Papeletas en blanco: {0}.
-{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0} llevaba dentro a Melquisedec: su alma queda libre. La mesa respira y se cura.
+{0} portait Melchisedec : il est délivré. La table souffle et se soigne.	{0} llevaba dentro a Melchisedec: su alma queda libre. La mesa respira y se cura.
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} no había comido nada, y recibe el Oprobio. {1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} no había comido nada, y recibe el Oprobio, y el Diezmo sube.
 {0} tend « {1} » à {2}.	{0} le ofrece «{1}» a {2}.
 Mention « {0} »	Sello «{0}»
 La Taupe te garde ta chambre : tu gagnes {0} PV, une fois par passage.	El Topo te guarda la habitación: ganas {0} PV, una vez por visita.
 Ne garde que {0} cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.	Conserva solo {0} cartas de tu mazo, las que elijas. Las demás se olvidan para siempre.
-Melchisédech tombe et lâche {0}. Le Paradis se referme comme un livre.	Melquisedec cae y suelta a {0}. El Paraíso se cierra como un libro.
-Les Restes sont tombés. {0} portait Melchisédech, et s'assoit à table. Le pain est servi.	Los Restos han caído. {0} llevaba a Melquisedec, y se sienta a la mesa. El pan está servido.
+Melchisedec tombe et lâche {0}. Le Paradis se referme comme un livre.	Melchisedec cae y suelta a {0}. El Paraíso se cierra como un libro.
+Les Restes sont tombés. {0} portait Melchisedec, et s'assoit à table. Le pain est servi.	Los Restos han caído. {0} llevaba a Melchisedec, y se sienta a la mesa. El pan está servido.
 Tu le sais, toi : c'est la bonne. {0}	Tú sí lo sabes: es el bueno. {0}
 
 # ArcanaGueule.cs
-Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	Engullir: si al ángel le queda un tercio de su vida o menos, la Serpiente se lo traga entero y recibe un Bocado. Un guardián o Melquisedec es demasiado grande: la Serpiente le arranca un Bocado, solo uno por turno.
+Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	Engullir: si al ángel le queda un tercio de su vida o menos, la Serpiente se lo traga entero y recibe un Bocado. Un guardián o Melchisedec es demasiado grande: la Serpiente le arranca un Bocado, solo uno por turno.
 La peau repousse : quand le Serpent n'a plus rien à piocher (pioche et défausse vides), ses cartes Muées reviennent dans sa défausse. Les jetons et les pouvoirs ne reviennent pas.	La piel vuelve a crecer: cuando la Serpiente ya no tiene nada que robar (mazo de robo y descarte vacíos), sus cartas Mudadas vuelven a su descarte. Las fichas y los poderes no vuelven.
 Bouchée	Bocado
 Avale-la : +1 énergie, +1 Ventre, et ton familier gagne 2 Morsure. Mue.	Trágatelo: +1 de energía, +1 Vientre, y tu familiar gana 2 Mordisco. Muda.
@@ -2503,11 +2503,11 @@ Bulles	Burbujas
 Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	Las Burbujas: estallan al principio de su próximo turno, más fuerte que un golpe. La Anguila: se vuelve Resbaladizo, y el próximo golpe de ángel falla. La Pesca: vuelve a jugar las mejores cartas de su descarte.
 Respiration	Respiración
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	Al final de su turno, cada energía sin gastar se convierte en una burbuja de 5 sobre un ángel al azar.
-Il se débloque quand les héros battent Melchisédech.	Se desbloquea cuando los héroes vencen a Melquisedec.
+Il se débloque quand les héros battent Melchisedec.	Se desbloquea cuando los héroes vencen a Melchisedec.
 Croc	Colmillo
 La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	La Manada: muerde cuando un aliado ataca, y su Colmillo crece. La Caza: elige una Presa; cada golpe le duele más. El Perro Guardián: se pone delante de sus aliados y muerde a quien los toca.
 Bon Chien	Buen Perro
-Il se débloque quand le possédé gagne avec Melchisédech.	Se desbloquea cuando el poseído gana con Melquisedec.
+Il se débloque quand le possédé gagne avec Melchisedec.	Se desbloquea cuando el poseído gana con Melchisedec.
 Les Bulles	Las Burbujas
 Souffle des bulles : elles éclatent au début de ton prochain tour, en plus gros.	Sopla burbujas: estallan al principio de tu próximo turno, más grandes.
 Deviens Glissant : le prochain coup d'ange passe à côté.	Vuélvete Resbaladizo: el próximo golpe de ángel falla.
@@ -2810,13 +2810,13 @@ coûte {0} énergie au lieu de {1}	cuesta {0} de energía en lugar de {1}
 {0} au lieu de {1}	{0} en lugar de {1}
 
 # ArcanaRun.cs
-Melchisédech a perdu ses trois yeux. Il se bat à l'aveugle.	Melquisedec ha perdido sus tres ojos. Lucha a ciegas.
-Melchisédech ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	Melquisedec abre por última vez sus tres ojos: están en su mano desde el primer turno.
+Melchisedec a perdu ses trois yeux. Il se bat à l'aveugle.	Melchisedec ha perdido sus tres ojos. Lucha a ciegas.
+Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès le premier tour.	Melchisedec abre por última vez sus tres ojos: están en su mano desde el primer turno.
  et 	 y 
-Melchisédech n'a plus aucun œil.	A Melquisedec ya no le queda ningún ojo.
+Melchisedec n'a plus aucun œil.	A Melchisedec ya no le queda ningún ojo.
 Un seul œil dans sa main, dès le premier tour.	Un solo ojo en su mano, desde el primer turno.
-Melchisédech ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melquisedec abre por última vez el único ojo que le queda: {0}, en su mano desde el primer turno.
-Melchisédech ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melquisedec abre por última vez los dos ojos que le quedan: {0}, en su mano desde el primer turno.
+Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec abre por última vez el único ojo que le queda: {0}, en su mano desde el primer turno.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec abre por última vez los dos ojos que le quedan: {0}, en su mano desde el primer turno.
 Ses trois yeux dans sa main, dès le premier tour.	Sus tres ojos en su mano, desde el primer turno.
 Deux yeux dans sa main, dès le premier tour.	Dos ojos en su mano, desde el primer turno.
 Règne de {0} combats sans être démasqué : +{1} % de PV.	Reinado de {0} combates sin ser desenmascarado: +{1} % de PV.
@@ -3179,7 +3179,7 @@ Chien	Perro
 Collection	Colección
 Flèches : feuilleter   ·   Échap : refermer	Flechas: hojear   ·   Esc: cerrar
 Cartes que tout le monde peut trouver, et les malédictions.	Cartas que todo el mundo puede encontrar, y las maldiciones.
-Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main.	Las cartas que Melquisedec juega en el último combate, cuando el poseído lo controla.
+Les cartes que Melchisedec joue au dernier combat, quand le possédé le prend en main.	Las cartas que Melchisedec juega en el último combate, cuando el poseído lo controla.
 Une relique à gagner.	Una reliquia por ganar.
 Flèche : encore à voir	Flecha: por ver
 Raccourcis	Atajos
@@ -3342,13 +3342,13 @@ C'EST SIGNÉ	FIRMADO
 TU ES DÉLIVRÉ	ERES LIBRE
 PAS CE SOIR	ESTA NOCHE NO
 VRAIMENT ? CLIQUE ENCORE	¿SEGURO? OTRO CLIC
-Melchisédech est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	Melquisedec está en ti: eres el poseído. La mesa sabrá que se firmó un pacto, nunca quién.
+Melchisedec est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.	Melchisedec está en ti: eres el poseído. La mesa sabrá que se firmó un pacto, nunca quién.
 Quelqu'un a déjà signé à ce passage. Un seul contrat à la fois : reviens au prochain hôtel.	Alguien ya ha firmado en esta visita. Un solo contrato a la vez: vuelve en el próximo hotel.
 IL TE MANQUE {0} PIÈCES	TE FALTAN {0} MONEDAS
 IL TE MANQUE {0} PIÈCE	TE FALTA {0} MONEDA
 SIGNER  ·  {0}	FIRMAR  ·  {0}
-Ta place est vendue : Melchisédech est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	Tu puesto está vendido: Melquisedec ha salido de ti. Tu parte, {0} monedas, está en tu bolsa.
-C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisédech sort de toi, et tu touches {1} pièces.	Lo que vende es tu puesto. Si alguien pone {0} monedas, Melquisedec sale de ti y tú cobras {1} monedas.
+Ta place est vendue : Melchisedec est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	Tu puesto está vendido: Melchisedec ha salido de ti. Tu parte, {0} monedas, está en tu bolsa.
+C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisedec sort de toi, et tu touches {1} pièces.	Lo que vende es tu puesto. Si alguien pone {0} monedas, Melchisedec sale de ti y tú cobras {1} monedas.
 Signe, et tu deviens le possédé : l'ancien est délivré et reçoit {0} pièces. La table saura qu'un pacte a été signé, jamais par qui.	Firma y te conviertes en el poseído: el anterior queda libre y recibe {0} monedas. La mesa sabrá que se firmó un pacto, nunca quién.
 
 # CombatScreen.Door.cs
@@ -3384,7 +3384,7 @@ Personne ne voit ton choix.	Nadie ve tu elección.
 Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes.	Los demás eligen al mismo tiempo. La mesa ve qué paquete eliges, no sus cartas.
 Les autres choisissent en même temps. Personne ne voit ta carte.	Los demás eligen al mismo tiempo. Nadie ve tu carta.
 dégâts	daño
-MELCHISÉDECH L'EMPORTE	MELQUISEDEC VENCE
+MELCHISEDEC L'EMPORTE	MELCHISEDEC VENCE
 L'ordonné	El ordenado
 Meilleur tour	Mejor turno
 REJOUER	VOLVER A JUGAR
@@ -3438,7 +3438,7 @@ TA FAUSSE PISTE	TU PISTA FALSA
 Rien à te souffler pour l'instant.	Nada que susurrarte por ahora.
 CE QUE SAIT LA TABLE	LO QUE SABE LA MESA
 En combat, elle voit l'œil s'ouvrir, jamais qui l'a voulu.	En combate, ve que el ojo se abre, nunca quién lo ha querido.
-Si elle te démasque, Melchisédech perd un œil.	Si te desenmascara, Melquisedec pierde un ojo.
+Si elle te démasque, Melchisedec perd un œil.	Si te desenmascara, Melchisedec pierde un ojo.
 le bouton rouge, en combat	el botón rojo, en combate
 à l'étage suivant	en el piso siguiente
 en combat, à partir du 2e étage	en combate, a partir del 2.º piso
@@ -3447,7 +3447,7 @@ Toi contre la table, une seule fois, avec ton propre deck.	Tú contra la mesa, u
 Si tu gagnes	Si ganas
 La partie est à toi.	La partida es tuya.
 Si tu perds	Si pierdes
-Tu reprends ton premier deck, et Melchisédech change d'hôte.	Recuperas tu primer mazo, y Melquisedec cambia de huésped.
+Tu reprends ton premier deck, et Melchisedec change d'hôte.	Recuperas tu primer mazo, y Melchisedec cambia de huésped.
 LE DERNIER COMBAT	EL ÚLTIMO COMBATE
 DÉJÀ FAIT	YA HECHO
 Une seule fois dans la partie.	Una sola vez en la partida.
@@ -3780,11 +3780,11 @@ LES RESTES JOUENT	JUEGAN LOS RESTOS
 ATTENDS…	ESPERA…
 À TERRE	EN EL SUELO
 REPRENDRE MON TOUR	RETOMAR MI TURNO
-Bonus de Melchisédech	Bonificaciones de Melquisedec
+Bonus de Melchisedec	Bonificaciones de Melchisedec
 Tes bonus	Tus bonificaciones
-Tu tiens Melchisédech.	Controlas a Melquisedec.
+Tu tiens Melchisedec.	Controlas a Melchisedec.
 Les Restes jouent. Ils voient ce que tu as annoncé.	Juegan los Restos. Ven lo que has anunciado.
-Consigne de Melchisédech	Consigna de Melquisedec
+Consigne de Melchisedec	Consigna de Melchisedec
 Il choisit	Elige
 Révélation en duel	Revelación en duelo
 Il joue	Juega
@@ -3884,7 +3884,7 @@ TRÉSOR	TESORO
 On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.	Aquí uno se cura: es casi el único sitio donde recuperar vida. También se pueden mejorar y quitar cartas.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.	Un combate duro. Una vez vencido, el Guardián dice la verdadera distancia hasta la Puerta del piso.
 La Porte de l'étage, gardée par un sous-boss.	La Puerta del piso, guardada por un miniboss.
-La dernière Porte : Melchisédech et le combat final.	La última Puerta: Melquisedec y el combate final.
+La dernière Porte : Melchisedec et le combat final.	La última Puerta: Melchisedec y el combate final.
 La table est partie d'ici.	La mesa salió de aquí.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Un combate contra ángeles. Tras la victoria, cada uno elige un paquete de cartas.
 Un combat plus dur, mieux payé.	Un combate más duro, mejor pagado.
@@ -3896,8 +3896,8 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 Un événement rare, qu'on ne trouve qu'ici.	Un evento raro, que solo se encuentra aquí.
 Une couronne, une seule : la table choisit qui la porte.	Una corona, solo una: la mesa elige quién la lleva.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	Si suena, la Puerta se mueve y todo lo anunciado antes deja de valer.
-Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	Una trampa: cada uno pierde PV y Melquisedec se refuerza para el combate final.
-Melchisédech la garde. Y entrer lance le combat final.	La guarda Melquisedec. Entrar ahí inicia el combate final.
+Un piège : chacun y perd des PV et Melchisedec se renforce pour le combat final.	Una trampa: cada uno pierde PV y Melchisedec se refuerza para el combate final.
+Melchisedec la garde. Y entrer lance le combat final.	La guarda Melchisedec. Entrar ahí inicia el combate final.
 La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.	La mesa puede dar aquí el brazo de uno de los suyos, a cambio de una reliquia y cartas mejoradas.
 Une source tiède : le bras donné y repousse.	Una fuente tibia: el brazo dado vuelve a crecer en ella.
 Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.	El Cónclave: se vuelve a votar al Jefe del piso. En caso de empate, el Jefe actual conserva su puesto.
@@ -3909,7 +3909,7 @@ Le Paradis	El Paraíso
 cases sombres : toi seul les vois	casillas oscuras: solo las ves tú
   ·  tribunal à la fin de l'étage	  ·  tribunal al final del piso
 La marche	La marcha
-Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Cuanto más camina la mesa, más fuertes son los ángeles, y también Melquisedec.
+Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	Cuanto más camina la mesa, más fuertes son los ángeles, y también Melchisedec.
 Où aller ?	¿Adónde ir?
 Tu tranches seul : clique une direction.	Decides tú solo: haz clic en una dirección.
 Le Chef choisit seul la direction. Pousse-le où tu veux, sans te trahir.	El Jefe elige solo la dirección. Empújalo adonde quieras, sin delatarte.
@@ -4006,7 +4006,7 @@ Pas {0}  ·  la Nuit est tombée{1}	Paso {0}  ·  ha caído la Noche{1}
 Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Paso {0}  ·  la Noche cae dentro de {1} [paso|pasos]{2}
 Pas {0}  ·  la Nuit tombe au pas {1}	Paso {0}  ·  la Noche cae en el paso {1}
 Plus la table marche, plus les anges sont forts. Au pas {0} de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	Cuanto más camina la mesa, más fuertes son los ángeles. En el paso {0} del piso cae la Noche: el guardián de la Puerta viene a por vosotros, más fuerte.
-Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisédech vient à vous, plus fort.	Cuanto más camina la mesa, más fuertes son los ángeles. En el paso {0} cae la Noche: Melquisedec viene a por vosotros, más fuerte.
+Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisedec vient à vous, plus fort.	Cuanto más camina la mesa, más fuertes son los ángeles. En el paso {0} cae la Noche: Melchisedec viene a por vosotros, más fuerte.
 Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	Tu anillo manda: haz clic en una dirección y la mesa sale enseguida. Ya no se vota, {0} [vez|veces] más.
 L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	Manda el anillo del Diablo: {0} elige sin nadie más la dirección, {1} [vez|veces] más. Decidle lo que pensáis.
 Le Chef choisit seul où va la table. S'il est trop lent ({0} s après son annonce), la table élit un autre Chef. « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd {1} PV.	El Jefe elige solo adónde va la mesa. Si tarda demasiado ({0} s tras su anuncio), la mesa elige a otro Jefe. «¡Protesto!», una vez por piso: la bola se muestra a todos. Si mintió, el Jefe cae; si no, quien protesta pierde {1} PV.
@@ -4056,8 +4056,8 @@ On voit de loin : {0}.	De lejos se ve: {0}.
 ÉTAGE {0}  ·  {1}	PISO {0}  ·  {1}
 ÉTAGE {0}  ·  PASSÉ	PISO {0}  ·  SUPERADO
 ÉTAGE {0}  ·  ?	PISO {0}  ·  ?
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un miniboss. Arriba del todo, Melquisedec. Estáis aquí.
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un miniboss. Arriba del todo, Melquisedec. Este ya lo habéis dejado atrás.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Vous êtes ici.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un miniboss. Arriba del todo, Melchisedec. Estáis aquí.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Celui-ci est derrière vous.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un miniboss. Arriba del todo, Melchisedec. Este ya lo habéis dejado atrás.
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  PISO {1} DE {2}
 
 # CombatScreen.GridDraw.cs
@@ -4100,9 +4100,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Un seto cortado a cordel. Todo está a la misma altura.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Cristal hasta donde alcanza la vista. Debajo, vuestros reflejos llevan un gesto de retraso.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Ventanillas, sellos, una cola. Tomad número.
-Une table immense, déjà mise. Melchisédech garde la dernière Porte.	Una mesa inmensa, ya puesta. Melquisedec guarda la última Puerta.
+Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Una mesa inmensa, ya puesta. Melchisedec guarda la última Puerta.
 DERNIER ÉTAGE	ÚLTIMO PISO
-Melchisédech garde la Porte de cet étage.	Melquisedec guarda la Puerta de este piso.
+Melchisedec garde la Porte de cet étage.	Melchisedec guarda la Puerta de este piso.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Encontrad la Puerta del piso. La guarda un miniboss.
 Le pas	El paso
 Vers le nord	Hacia el norte
@@ -4350,10 +4350,10 @@ Se révéler (plus tard)	Revelarse (más tarde)
 SÛR ? RECLIQUE	¿SEGURO? OTRO CLIC
 pas de carte démoniaque	no hay carta demoníaca
 , révélé	, revelado
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisédech entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo y {0} PV.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, {1}, y Melquisedec entra en uno de vosotros.
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo y {0} PV.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, y Melquisedec entra en uno de vosotros.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisédech entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, {0}, y Melquisedec entra en uno de vosotros.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, y Melquisedec entra en uno de vosotros.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisedec entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo y {0} PV.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, {1}, y Melchisedec entra en uno de vosotros.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo y {0} PV.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, y Melchisedec entra en uno de vosotros.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, {0}, y Melchisedec entra en uno de vosotros.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo.\n\nSi ganas, la partida es tuya.\n\nSi pierdes, vuelves con tu mazo del primer día, y Melchisedec entra en uno de vosotros.
 SE RÉVÉLER  <size=80%>· {0} PV</size>	REVELARSE  <size=80%>· {0} PV</size>
 RÉVÉLER : ÉTAGE {0}	REVELARSE: PISO {0}
 Se révéler : à l'étage {0}	Revelarse: en el piso {0}
@@ -4407,11 +4407,11 @@ Réussi sans te trahir : ta Dîme monte de 1.	Logrado sin delatarte: tu Diezmo s
 Tu en reçois un au début de chaque combat. Réussis-le sans te trahir, et ta Dîme monte de 1.	Recibes uno al principio de cada combate. Lógralo sin delatarte y tu Diezmo sube 1.
 TA DÎME	TU DIEZMO
 Pièces	Monedas
-Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	Sube 1 con cada elección de un Jefe, cuando un Consejo no te pone bajo vigilancia, y con cada objetivo secreto logrado. Gasta 1 para poner una trampa en un Triunfo del Consejo, o para estropear un evento si te señalan. Lo que guardas hace más fuerte a Melquisedec en el último combate.
-Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisédech plus fort au dernier combat.	Sube cuando logras tu objetivo secreto. Gástalo en la tienda de la sombra, fuera de combate. Lo que guardas hace más fuerte a Melquisedec en el último combate.
+Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	Sube 1 con cada elección de un Jefe, cuando un Consejo no te pone bajo vigilancia, y con cada objetivo secreto logrado. Gasta 1 para poner una trampa en un Triunfo del Consejo, o para estropear un evento si te señalan. Lo que guardas hace más fuerte a Melchisedec en el último combate.
+Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisedec plus fort au dernier combat.	Sube cuando logras tu objetivo secreto. Gástalo en la tienda de la sombra, fuera de combate. Lo que guardas hace más fuerte a Melchisedec en el último combate.
 <color=#c2412b><b><cspace=0.04em>TES SCEAUX</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>TUS SELLOS</cspace></b></color>
 <color=#c2412b><b><cspace=0.04em>ACHATS EN ATTENTE</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>COMPRAS PENDIENTES</cspace></b></color>
-<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisédech plus fort à la fin.</color></i>	<i><color=#b9ac8f>Sigue oculto. Cada combate sin ser desenmascarado hace más fuerte a Melquisedec al final.</color></i>
+<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisedec plus fort à la fin.</color></i>	<i><color=#b9ac8f>Sigue oculto. Cada combate sin ser desenmascarado hace más fuerte a Melchisedec al final.</color></i>
 au bas de la carte, pendant le vote de direction	abajo del mapa, durante el voto de dirección
 FAIT	HECHO
 DÉJÀ TROUBLÉE	YA ENTURBIADA
@@ -4493,7 +4493,7 @@ Coûte {0} au lieu de {1}	Cuesta {0} en lugar de {1}
 
 # CombatScreen.Top.cs
 Ma classe	Mi clase
-Les yeux de Melchisédech	Los ojos de Melquisedec
+Les yeux de Melchisedec	Los ojos de Melchisedec
 Carte (C)	Mapa (C)
 Deck (D)	Mazo (D)
 Nombre de cartes	Número de cartas
@@ -4511,7 +4511,7 @@ Toutes tes cartes, pour toute la partie. Clic ou touche D pour les voir.	Todas t
 Cartes muées	Cartas mudadas
 Cet œil est perdu, car le possédé a été démasqué.	Este ojo está perdido, porque el poseído fue desenmascarado.
 Pas encore ouvert à cet étage.	Aún no abierto en este piso.
- Melchisédech ne l'aura pas au combat final.	 Melquisedec no lo tendrá en el combate final.
+ Melchisedec ne l'aura pas au combat final.	 Melchisedec no lo tendrá en el combate final.
 Cartes en main	Cartas en la mano
 A fini	Ha terminado
 {0} Il peut encore déplacer la Porte, une seule fois.	{0} Aún puede mover la Puerta, una sola vez.
@@ -4519,7 +4519,7 @@ A fini	Ha terminado
 Ton deck (D) : {0} cartes	Tu mazo (D): {0} cartas
 ÉVEIL +{0} %	DESPERTAR +{0} %
 PAS {0}  ·  <color=#E8735A>{1}</color>  ·  {2}	PASO {0}  ·  <color=#E8735A>{1}</color>  ·  {2}
-Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	Melquisedec tiene tres ojos. Cada uno se abre una vez por piso: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. La mesa ve el efecto, nunca quién. Desenmascarar al poseído le quita uno para el combate final.
+Melchisedec a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.	Melchisedec tiene tres ojos. Cada uno se abre una vez por piso: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. La mesa ve el efecto, nunca quién. Desenmascarar al poseído le quita uno para el combate final.
 Le possédé peut encore le faire, une seule fois. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	El poseído aún puede hacerlo, una sola vez. Durante el voto de dirección, la Puerta se va lejos de aquí, a una casilla nunca vista. Los anuncios ya no valen nada, y se elige a un nuevo Jefe. Nadie sabe quién lo hizo.
 Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. Pendant le vote de direction, la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	El poseído ya lo ha hecho. Un nuevo poseído podrá volver a hacerlo. Durante el voto de dirección, la Puerta se va lejos de aquí, a una casilla nunca vista. Los anuncios ya no valen nada, y se elige a un nuevo Jefe. Nadie sabe quién lo hizo.
 
@@ -4549,8 +4549,8 @@ chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin)	cada uno de tus 
 Gagné sur {0}, au combat de la Révélation. Chacun des vainqueurs en garde un bout.	Ganado a costa de {0}, en el combate de la Revelación. Cada uno de los vencedores se queda un trozo.
 
 # CombatScreen.Unlock.cs
-Les Restes ont fait tomber Melchisédech.\nDans les décombres du Paradis,\nun bocal est resté debout.	Los Restos han hecho caer a Melquisedec.\nEntre los escombros del Paraíso,\nuna pecera ha quedado en pie.
-Melchisédech a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Melquisedec ha ganado. El pan está servido.\nBajo la mesa, alguien esperaba las sobras.
+Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout.	Los Restos han hecho caer a Melchisedec.\nEntre los escombros del Paraíso,\nuna pecera ha quedado en pie.
+Melchisedec a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Melchisedec ha ganado. El pan está servido.\nBajo la mesa, alguien esperaba las sobras.
 Il souffle des bulles qui éclatent au tour suivant,\nglisse entre les coups\net repêche ses meilleures cartes.	Sopla burbujas que estallan al turno siguiente,\nse escurre entre los golpes\ny repesca sus mejores cartas.
 Il mord l'ange que ses alliés attaquent,\ntraque une Proie\net encaisse les coups à la place des autres.	Muerde al ángel que atacan sus aliados,\nacecha a una Presa\ny recibe los golpes en lugar de los demás.
 NOUVEAU HÉROS	NUEVO HÉROE
@@ -4598,7 +4598,7 @@ COMBAT N° {0}	COMBATE N.º {0}
 La Taupe a glissé une piste {0}.	El Topo ha pasado una pista {0}.
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	¿En quién habita Melquisedec? Pon tu papeleta sobre un nombre, o déjala en blanco. Voto secreto.
+Qui Melchisedec habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	¿En quién habita Melchisedec? Pon tu papeleta sobre un nombre, o déjala en blanco. Voto secreto.
 tu n'accuses personne	no acusas a nadie
 Toujours deux suspects	Siguen dos sospechosos
 tu ne nommes personne	no nombras a nadie
@@ -4641,7 +4641,7 @@ Le journal révèle qui était le traître.	El registro revela quién era el tra
 Choix secret envoyé. En attente des autres…	Elección secreta enviada. Esperando a los demás…
 Le camp	El campamento
 La nuit tombe sur le campement. Que fais-tu ?	La noche cae sobre el campamento. ¿Qué haces?
-Désignez celui que Melchisédech habite.	Señalad a aquel en quien habita Melquisedec.
+Désignez celui que Melchisedec habite.	Señalad a aquel en quien habita Melchisedec.
 Vote secret envoyé. En attente des autres…	Voto secreto enviado. Esperando a los demás…
 En attente…	Esperando…
 Choix fait. En attente des autres joueurs…	Elección hecha. Esperando a los demás jugadores…
@@ -4789,7 +4789,7 @@ Marque du Hibou. Chaque tour, ta première carte sur cet ange te donne 1 Armure 
 Marque du Rat. Il ne baisse pas. Dès que les PV de l'ange descendent à son Gage, il tombe.	Marca de la Rata. No baja. En cuanto los PV del ángel bajan hasta su Prenda, cae.
 Il se tient aux pieds du Serpent. En fin de tour, il mord l'ange le plus blessé. Il prend les coups à la place du Serpent. Un seul à la fois : le nouveau garde la Morsure de l'ancien.	Se queda a los pies de la Serpiente. Al final del turno, muerde al ángel más herido. Recibe los golpes en lugar de la Serpiente. Solo uno a la vez: el nuevo conserva el Mordisco del antiguo.
 Les dégâts du familier quand il mord, pour tout le combat.	El daño del familiar cuando muerde, para todo el combate.
-Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : il donne seulement une Bouchée, une par tour.	Un ángel a un tercio de su vida o menos es engullido: cae, y la Serpiente recibe un Bocado. Un guardián o Melquisedec es demasiado grande: solo da un Bocado, uno por turno.
+Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : il donne seulement une Bouchée, une par tour.	Un ángel a un tercio de su vida o menos es engullido: cae, y la Serpiente recibe un Bocado. Un guardián o Melchisedec es demasiado grande: solo da un Bocado, uno por turno.
 Une carte à 0 énergie : elle donne +1 énergie et +1 Ventre, et ton familier gagne 2 Morsure.	Una carta de 0 de energía: da +1 de energía y +1 de Vientre, y tu familiar gana 2 de Mordisco.
 Rodage	Rodaje
 Une carte à 0 énergie : elle fait 4 dégâts, puis quitte le combat.	Una carta de 0 de energía: hace 4 de daño y luego sale del combate.
@@ -4800,7 +4800,7 @@ Reprendre en main la carte la plus chère de ta défausse.	Devolver a la mano la
 Mordre	Morder
 +1 dégât par Croc à chaque morsure du Chien, pour le combat.	+1 de daño por Colmillo en cada mordisco del Perro, para el combate.
 Un coup en douce du possédé en combat. Personne ne voit d'où il vient.	Una jugarreta del poseído en combate. Nadie ve de dónde viene.
-Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.	Lo que el poseído acumula mientras no lo desenmascaren. Cuanto más guarda, más fuerte es Melquisedec en el último combate.
+Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisedec est fort au dernier combat.	Lo que el poseído acumula mientras no lo desenmascaren. Cuanto más guarda, más fuerte es Melchisedec en el último combate.
 Les trois yeux	Los tres ojos
 Œil qui frappe	Ojo que golpea
 Œil qui réveille	Ojo que despierta
@@ -4829,7 +4829,7 @@ Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont 
 Le Chien mord pour {0} dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.	El Perro muerde por {0} de daño, +1 por Colmillo (cuentan Fuerza y Marcas). Muerde por su cuenta al objetivo del primer Ataque de cada aliado.
 +1 dégât par Croc à chaque morsure du Chien, pour le combat, jusqu'à +{0}.	+1 de daño por Colmillo en cada mordisco del Perro, para el combate, hasta +{0}.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} cartes et gagne {2} énergie.	El ángel que acecha el Perro. Los golpes y mordiscos del Perro le hacen +{0}. Cuando cae, roba {1} cartas y gana {2} de energía.
-Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisédech en aura un de moins au combat final.	Son tres poderes del poseído, cada uno utilizable una vez por piso. La mesa ve el efecto, nunca quién. Si lo desenmascaran, Melquisedec tendrá uno menos en el combate final.
+Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisedec en aura un de moins au combat final.	Son tres poderes del poseído, cada uno utilizable una vez por piso. La mesa ve el efecto, nunca quién. Si lo desenmascaran, Melchisedec tendrá uno menos en el combate final.
 En combat : ce tour-ci, les anges font à un héros double dégâts.	En combate: este turno, los ángeles hacen el doble de daño a un héroe.
 En combat : ce tour-ci, les anges font à un héros +{0} % de dégâts.	En combate: este turno, los ángeles hacen a un héroe un +{0} % de daño.
 En combat, un ange blessé regagne la moitié des PV qu'il a perdus.	En combate, un ángel herido recupera la mitad de los PV que ha perdido.
@@ -4876,13 +4876,13 @@ toujours, 	para siempre,
 toujours,\n	para siempre,\n
 Personne d'autre ne le sait.	Nadie más lo sabe.
 Fais tomber la table sans te faire prendre au tribunal.	Haz caer la mesa sin que te pillen en el tribunal.
-Au combat final, c'est toi qui tiendras Melchisédech.	En el combate final, serás tú quien maneje a Melquisedec.
-Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisédech te prête.	Tu pestaña secreta se abre arriba a la derecha: todo lo que Melquisedec te presta.
+Au combat final, c'est toi qui tiendras Melchisedec.	En el combate final, serás tú quien maneje a Melchisedec.
+Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisedec te prête.	Tu pestaña secreta se abre arriba a la derecha: todo lo que Melchisedec te presta.
 J'accepte	Acepto
 j'accepte	acepto
 
 # GreyboxUI.cs
-Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.	La suerte ha caído sobre ti. Tú eres sacerdote para siempre, según el orden de Melquisedec.
+Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisedec.	La suerte ha caído sobre ti. Tú eres sacerdote para siempre, según el orden de Melchisedec.
 Sièges	Asientos
 État	Estado
 <b>Journal</b>  <size=16><color=#6f6559>(ce que ce siège a le droit de voir)</color></size>	<b>Registro</b>  <size=16><color=#6f6559>(lo que este asiento tiene derecho a ver)</color></size>
@@ -5003,7 +5003,7 @@ Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par
 Le gardien est vaincu. L'étage suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.	El guardián ha sido vencido. El piso siguiente está abierto. No os felicito. Os retrasaría.
 Bien. Un étage de moins. Ne comptez pas ceux qui restent. Ça gâche.	Bien. Un piso menos. No contéis los que quedan. Lo estropea.
 Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.	Ya estamos. Tres contra uno. Por fin sabéis quién era. Algunos dirán que lo sospechaban. Mienten.
-Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	Melquisedec. Ha mandado traer pan. Es lo mínimo, visto lo que habéis tardado en subir.
+Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.	Melchisedec. Ha mandado traer pan. Es lo mínimo, visto lo que habéis tardado en subir.
 Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.	Última página. Uno de vosotros está sentado al otro lado de la mesa. Parece mejor instalado.
 Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	No os deseo buena suerte. No está escrito.
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	Se está enfureciendo. Es señal de que hacíais algo bien. No va a durar.
@@ -5337,7 +5337,7 @@ Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau.	Dos carta
 Ah. Enfin. Je commençais à trouver le temps long.	Ah. Por fin. Empezaba a hacérseme largo.
 Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table.	Mirad bien a esta bestia. La habéis alimentado, curado, seguido. Comía en la otra mesa.
 Le masque tombe. Dessous, il y a des cornes. Il y en a toujours.	Cae la máscara. Debajo hay cuernos. Siempre los hay.
-Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.	Vencido. Liberado. No os abracéis demasiado pronto: Melquisedec no se ha ido. Ha cambiado de silla.
+Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisedec n'est pas parti. Il a changé de chaise.	Vencido. Liberado. No os abracéis demasiado pronto: Melchisedec no se ha ido. Ha cambiado de silla.
 Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.	Una bestia salvada, otra atrapada. No diré cuál. Tendría menos gracia.
 Un œil s'ouvre au plafond. Il a choisi quelqu'un. Il ne dira pas qui le lui a demandé.	Un ojo se abre en el techo. Ha elegido a alguien. No dirá quién se lo pidió.
 Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été entendu.	Alguien ha deseado que le doliera a uno de vosotros. El deseo ha sido escuchado.
@@ -5469,7 +5469,7 @@ l'onglet du possédé	la pestaña del poseído
 les voix du possédé	las voces del poseído
 Tu paies	Pagas
 une ligne privée du possédé	una línea privada del poseído
-la main de Melchisédech	la mano de Melquisedec
+la main de Melchisedec	la mano de Melchisedec
 QUITTER LE JEU	SALIR DEL JUEGO
 Impossible de créer la partie : {0}	No se puede crear la partida: {0}
 Connexion à la partie {0}…	Conectando a la partida {0}…
@@ -5515,11 +5515,11 @@ Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des ro
 Choisis un bagage : trois cartes pour ton deck, ou une relique.	Elige un equipaje: tres cartas para tu mazo o una reliquia.
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	Psst. El poseído eres tú. Haz perder a la mesa sin que se note. Tus poderes: la PESTAÑA OSCURA, arriba a la derecha.
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	El Ojo que tiende trampas, al pie del mapa: haz clic en él y luego en un misterio vecino. La mesa no ve nada. Puedes hacerlo una vez por piso.
-Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main.	Último piso. En la Puerta, jugarás como Melquisedec, con los ojos que le queden en la mano.
+Dernier étage. À la Porte, tu joueras Melchisedec, avec les yeux qui lui restent en main.	Último piso. En la Puerta, jugarás como Melchisedec, con los ojos que le queden en la mano.
 Un œil peut s'ouvrir : clique-le dans l'ONGLET SOMBRE, puis vise. La table verra l'effet, jamais que c'est toi.	Se puede abrir un ojo: haz clic en él en la PESTAÑA OSCURA y apunta. La mesa verá el efecto, nunca que eres tú.
 Tes sabotages, au bas de la carte, une fois chacun : clique-en un, puis une case voisine.	Tus sabotajes, al pie del mapa, una vez cada uno: haz clic en uno y luego en una casilla vecina.
-Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisédech plus solide.	Tu Diezmo ha subido. Guárdalo: en el combate final, cada punto hace más resistente a Melquisedec.
-Dernier étage. À la Porte, tu joueras Melchisédech, plus fort si tu es resté caché.	Último piso. En la Puerta, jugarás como Melquisedec, más fuerte si has seguido oculto.
+Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisedec plus solide.	Tu Diezmo ha subido. Guárdalo: en el combate final, cada punto hace más resistente a Melchisedec.
+Dernier étage. À la Porte, tu joueras Melchisedec, plus fort si tu es resté caché.	Último piso. En la Puerta, jugarás como Melchisedec, más fuerte si has seguido oculto.
 Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ONGLET SOMBRE.	Tu objetivo secreto: {objectif}. Si lo logras, tu Diezmo sube 1. Lo tienes en la PESTAÑA OSCURA.
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	Puedes revelarte, una sola vez: dos clics en el botón rojo. Luchas contra la mesa sin ayuda. Gana, y lo ganas todo.
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	Por 1 de Diezmo, pon una trampa en un Triunfo en secreto: quien lo juegue hará daño a toda la mesa. Una vez por Consejo.
@@ -5535,7 +5535,7 @@ Le chiffre d'une carte est son prix en énergie ; ton énergie est dans le solei
 Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour.	Sobre los ángeles: el golpe que preparan. Páralo con Armadura: solo dura un turno.
 Plus d'énergie ? Clique FIN DU TOUR, à droite.	¿Sin energía? Haz clic en FIN DEL TURNO, a la derecha.
 Un mot, une pastille, un ange t'échappe ? Laisse ta souris dessus.	¿No entiendes una palabra, una ficha, un ángel? Deja el ratón encima.
-Te voilà Melchisédech. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	Ya eres Melquisedec. Pon tus cartas sobre los héroes: caen después de su turno. Haz que caigan todos.
+Te voilà Melchisedec. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	Ya eres Melchisedec. Pon tus cartas sobre los héroes: caen después de su turno. Haz que caigan todos.
 Bien joué. Choisis un paquet de cartes. Le style marqué « ton style » rend ton deck plus fort.	Bien jugado. Elige un paquete de cartas. El estilo marcado «tu estilo» hace más fuerte tu mazo.
 Une carte à gagner. Prends celle qui va avec ton deck, ou rien.	Una carta que ganar. Llévate la que vaya con tu mazo, o nada.
 Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Un evento. Hablad, y luego haz clic en tu elección. El poseído también vota.
@@ -5585,7 +5585,7 @@ maintiens clic ou Espace pour passer	mantén pulsado clic o Espacio para saltar
 Première page	Primera página
 Finir une partie.	Terminar una partida.
 Les Restes l'emportent	Los Restos se imponen
-Battre Melchisédech avec la table.	Vencer a Melquisedec con la mesa.
+Battre Melchisedec avec la table.	Vencer a Melchisedec con la mesa.
 Gagner en étant le possédé.	Ganar siendo el poseído.
 Démasquer le possédé au tribunal.	Desenmascarar al poseído en el tribunal.
 Le bocal	La pecera
@@ -5610,8 +5610,8 @@ version {0}	versión {0}
 # TitleMenu.Cheats.cs
 TOUT EST DÉBLOQUÉ	TODO ESTÁ DESBLOQUEADO
 TOUT DÉBLOQUER	DESBLOQUEAR TODO
-se gagne en battant Melchisédech	se gana venciendo a Melquisedec
-se gagne quand Melchisédech l'emporte	se gana cuando Melquisedec se impone
+se gagne en battant Melchisedec	se gana venciendo a Melchisedec
+se gagne quand Melchisedec l'emporte	se gana cuando Melchisedec se impone
 LES PAGES DU LIVRE	LAS PÁGINAS DEL LIBRO
 En ligne, les Pages s'ouvrent pour toute la table.	En línea, las Páginas se abren para toda la mesa.
 TOUT REMETTRE	RESTABLECER TODO
@@ -5640,7 +5640,7 @@ Licences complètes : dossier Licences, à côté du jeu (StreamingAssets).	Lice
 CRÉDITS	CRÉDITOS
 
 # TitleMenu.Notes.cs
-Melchisédech est bien plus fort.	Melquisedec es mucho más fuerte.
+Melchisedec est bien plus fort.	Melchisedec es mucho más fuerte.
 Plus de vie, plus d'énergie, plus de cartes.	Más vida, más energía, más cartas.
 Les coups touchent dès que tu joues ta carte.	Los golpes llegan en cuanto juegas tu carta.
 L'Armure descend coup par coup.	La Armadura baja golpe a golpe.
@@ -5673,7 +5673,7 @@ Chaque victoire ouvre une page du Livre.	Cada victoria abre una página del Libr
 De nouvelles cartes, reliques et événements.	Nuevas cartas, reliquias y eventos.
 Le Crapaud est plus fort : épée, Forge, Armure.	El Sapo es más fuerte: espada, Forja, Armadura.
 Ton tour fini se reprend tant qu'un autre joue.	Tu turno acabado se recupera mientras otro juegue.
-Melchisédech montre toutes ses cartes posées.	Melquisedec muestra todas sus cartas puestas.
+Melchisedec montre toutes ses cartes posées.	Melchisedec muestra todas sus cartas puestas.
 Nouvelle musique quand un combat est gagné.	Nueva música al ganar un combate.
 Nouveau possédé : tous ses pouvoirs reviennent.	Nuevo poseído: recupera todos sus poderes.
 Les pistes laissent toujours deux suspects.	Las pistas dejan siempre dos sospechosos.
@@ -5695,7 +5695,7 @@ Un dé HASARD pour choisir son héros.	Un dado AZAR para elegir héroe.
 Réglages refaits : plein écran, clavier.	Ajustes rehechos: pantalla completa, teclado.
 Des phrases complètes, sans mots qui manquent.	Frases completas, sin palabras que faltan.
 Les anges frappent deux fois plus fort.	Los ángeles golpean el doble de fuerte.
-Melchisédech, lui, ne change pas.	Melquisedec no cambia.
+Melchisedec, lui, ne change pas.	Melchisedec no cambia.
 Le héros qui se révèle a plus de 1000 PV.	El héroe que se revela tiene más de 1000 PV.
 La vie du haut suit celle des cartes.	La vida de arriba sigue la de las cartas.
 Le révélé voit toujours ses fioles.	El revelado siempre ve sus frascos.
@@ -5719,7 +5719,7 @@ Une carte qui grossit en main écrit son chiffre du moment, en vert.	Una carta q
 Bêta 7 bis · 19 décembre	Beta 7 bis · 19 de diciembre
 Plus aucun flash blanc pendant les combats.	Ningún destello blanco más durante los combates.
 Demandé quatre fois. C'est fait.	Pedido cuatro veces. Hecho.
-Melchisédech ne pose plus de carte face cachée.	Melquisedec ya no pone cartas boca abajo.
+Melchisedec ne pose plus de carte face cachée.	Melchisedec ya no pone cartas boca abajo.
 Les cartes du Hibou changent.	Las cartas del Búho cambian.
 Le Crapaud forge moins vite, et sa Cuirasse protège moins.	El Sapo forja más despacio, y su Coraza protege menos.
 Les Roues du Trône ont leur animation.	Las Ruedas del Trono tienen su animación.
@@ -5732,7 +5732,7 @@ Les héros débloqués rejoignent la rangée du menu.	Los héroes desbloqueados 
 Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.	Corregido: coste de las cartas ilegible, vida de arriba errónea, energía a 0/3.
 Un tribunal à la fin de chaque étage.	Un tribunal al final de cada piso.
 Et des anges plus durs : la table doit se battre.	Y ángeles más duros: la mesa tiene que pelear.
-Il suit les trois yeux de Melchisédech.	Sigue los tres ojos de Melquisedec.
+Il suit les trois yeux de Melchisedec.	Sigue los tres ojos de Melchisedec.
 Il peut déplacer la Porte, une fois dans la partie.	Puede mover la Puerta, una vez en la partida.
 Un nouvel événement : La Cène.	Un nuevo evento: La Última Cena.
 Le Chef est élu pour tout l'étage.	El Jefe es elegido para todo el piso.
@@ -5752,16 +5752,16 @@ L'élection du Chef est refaite.	La elección del Jefe se ha rehecho.
 « Le Grand Oubli » au bazar de Salem : ne garde que vingt cartes.	«El Gran Olvido» en el bazar de Salem: conserva solo veinte cartas.
 La mention « Marquée » : la carte est toujours dans ta main de départ.	El sello «Marcada»: la carta está siempre en tu mano inicial.
 Le jeu pèse moins lourd.	El juego pesa menos.
-Deux musiques neuves : la Révélation et Melchisédech.	Dos músicas nuevas: la Revelación y Melquisedec.
+Deux musiques neuves : la Révélation et Melchisedec.	Dos músicas nuevas: la Revelación y Melchisedec.
 Le héros révélé se bat avec son propre deck.	El héroe revelado lucha con su propio mazo.
-Et Melchisédech joue les cartes du héros qui le tient.	Y Melquisedec juega las cartas del héroe que lo maneja.
+Et Melchisedec joue les cartes du héros qui le tient.	Y Melchisedec juega las cartas del héroe que lo maneja.
 Le combat final est plus dur.	El combate final es más duro.
 Les intentions des anges s'expliquent au survol.	Las intenciones de los ángeles se explican al pasar el ratón.
 Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue ».	Un trofeo para quien venza al poseído revelado: «El Diablo por la Cola».
 Le dernier étage est deux fois plus petit.	El último piso es la mitad de grande.
 Un film à chaque passage d'étage.	Una película en cada paso de piso.
 Tous les lieux d'événements sont repeints.	Todos los lugares de los eventos se han repintado.
-Un film quand Melchisédech gagne.	Una película cuando gana Melquisedec.
+Un film quand Melchisedec gagne.	Una película cuando gana Melchisedec.
 Le menu, la page noire du possédé et le bazar sont refaits.	El menú, la página negra del poseído y el bazar se han rehecho.
 Le deck n'a plus de limite.	El mazo ya no tiene límite.
 Plus aucune carte de base remplacée d'office.	Ninguna carta básica se sustituye ya por la fuerza.
@@ -5886,6 +5886,7 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Melchisedec	Melchisedec
 Flamme {0}	Llama {0}
 Le Soupçon : {0}	La Sospecha: {0}
 {0} pour personne.	{0} por nadie.
@@ -5915,7 +5916,7 @@ Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton cho
 Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Sus {0} cartas entran en tu mazo y salen {1} cartas básicas.
 Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Sus {0} cartas entran en tu mazo y sale una carta básica.
 Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo y {0} PV.
-Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	Si pierdes, vuelves con tu mazo del primer día, cada uno de tus vencedores gana «{0}» ({1}, hasta el final), y Melquisedec entra en uno de vosotros.
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisedec entre dans l'un de vous.	Si pierdes, vuelves con tu mazo del primer día, cada uno de tus vencedores gana «{0}» ({1}, hasta el final), y Melchisedec entra en uno de vosotros.
 GROS LOT ! Une carte Légendaire pour chacun : {0}.	¡EL GORDO! Una carta Legendaria para cada uno: {0}.
 attaque le premier qui jouera une carte pour {0} x{1}	ataca al primero que juegue una carta: {0} x{1}
 {0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} corta por la mitad su Marca «{1}» ({2} menos).
@@ -6106,7 +6107,7 @@ Ta direction	Tu dirección
 Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.	Haz clic en un letrero o en una casilla vecina del mapa. Puedes cambiar mientras no hayan respondido todos.
 Tribunal à la fin de l'étage	Tribunal al final del piso
 Tribunal à l'étage {0}	Tribunal en el piso {0}
-Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Tras la Puerta, un tribunal, y luego el piso siguiente. Cuanto más camina la mesa, más fuertes son los ángeles, y también Melquisedec.
+Derrière la Porte, un tribunal, puis l'étage suivant. Plus la table marche, plus les anges sont forts, et Melchisedec aussi.	Tras la Puerta, un tribunal, y luego el piso siguiente. Cuanto más camina la mesa, más fuertes son los ángeles, y también Melchisedec.
 Toi seul vois les cases autour : dis-le à la table. À égalité, tu tranches.	Solo tú ves las casillas de alrededor: díselo a la mesa. Si hay empate, decides tú.
 Seul le Chef voit les cases autour. La majorité l'emporte.	Solo el Jefe ve las casillas de alrededor. Gana la mayoría.
 Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Solo tú ves este número. Di la verdad, u otra cosa.
@@ -6273,7 +6274,7 @@ Il te restera {0}.	Te quedarán {0}.
 CRÉER	CREAR
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display y LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: {1} ángeles rematados.
-À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et Melchisédech retrouve un œil.	A pata alzada. Si es el poseído, queda liberado, los demás reciben una reliquia y Melquisedec cambia de huésped en secreto. ¿Un inocente? Queda maldito, y Melquisedec recupera un ojo.
+À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	A pata alzada. Si es el poseído, queda liberado, los demás reciben una reliquia y Melchisedec cambia de huésped en secreto. ¿Un inocente? Queda maldito, y Melchisedec recupera un ojo.
 L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	El ángel que acecha el Perro. Los golpes y mordiscos del Perro le hacen +{0}. Cuando cae, roba {1} carta y gana {2} de energía.
 Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Cambia de forma; luego {0} de daño al ángel señalado. Roba {1}.
 pas depuis la prison	desde la prisión, no
@@ -6311,7 +6312,7 @@ Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Est
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Vuestros pies obedecieron a alguien. No a vosotros. Buscad a quien no se sorprende.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Una vez por piso, abre cada uno de sus tres ojos, mueve la Puerta y desvía la mesa.
 Il a aussi quatre sabotages pour la partie.	También tiene cuatro sabotajes para la partida.
-Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Tus tres ojos, una vez por piso cada uno: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. También una vez por piso puedes mover la Puerta y desviar la mesa: va adonde tú quieras. La mesa ve el efecto, nunca quién. Si te desenmascaran, Melchisédech pierde un ojo para el combate final; un inocente condenado se lo devuelve.
+Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisedec pour le combat final ; un innocent condamné le lui rend.	Tus tres ojos, una vez por piso cada uno: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. También una vez por piso puedes mover la Puerta y desviar la mesa: va adonde tú quieras. La mesa ve el efecto, nunca quién. Si te desenmascaran, Melchisedec pierde un ojo para el combate final; un inocente condenado se lo devuelve.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar y la Revelación.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar.
 Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	Lo recuperas todo, como el primer poseído: tus tres ojos, la mesa por desviar y la Revelación.
@@ -6460,7 +6461,7 @@ Le Gage : l'ange tombe dès qu'il lui reste peu de PV.	La Prenda: el ángel cae 
 Pastille rouge : malus. Pastille verte : bonus.	Ficha roja: penalización. Ficha verde: bonificación.
 Montez les {0} étages du Paradis.	Subid los {0} pisos del Paraíso.
 À chaque étage, trouvez la Porte et battez son gardien.	En cada piso, encontrad la Puerta y venced a su guardián.
-Tout en haut, battez Melchisédech, ou tombez tous.	Arriba del todo, venced a Melquisedec, o caed todos.
+Tout en haut, battez Melchisedec, ou tombez tous.	Arriba del todo, venced a Melchisedec, o caed todos.
 Mais l'un de vous est possédé par lui, en secret.	Pero uno de vosotros está poseído por él, en secreto.
 On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Se sale del centro. Las casillas están ocultas, salvo el hotel y el Cónclave.
 À chaque pas, le Chef choisit où aller.	A cada paso, el Jefe elige adónde ir.
@@ -6486,7 +6487,7 @@ Après un combat, la Taupe donne une piste.	Tras un combate, el Topo da una pist
 Une fois par étage, le possédé la remplace par une fausse.	Una vez por piso, el poseído la cambia por una falsa.
 Les vraies pistes laissent toujours 2 suspects.	Las pistas verdaderas dejan siempre 2 sospechosos.
 À chaque Porte, le tribunal vote.	En cada Puerta, el tribunal vota.
-Démasqué, il coûte un œil à Melchisédech, qu'il joue à la fin.	Desenmascarado, le cuesta un ojo a Melquisedec, a quien maneja al final.
+Démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin.	Desenmascarado, le cuesta un ojo a Melchisedec, a quien maneja al final.
 Un ange barre la route. Il veut {0} pièces de chacun, ou un volontaire pour son fardeau. Sinon, on se bat.	Un ángel cierra el paso. Quiere {0} monedas de cada uno, o un voluntario para su fardo. Si no, se lucha.
 Un ange barre la route.	Un ángel cierra el paso.
 Se battre	Luchar
@@ -7141,10 +7142,10 @@ Toi seul le vois.	Solo tú lo ves.
 {0} pains	{0} panes
 Efface toutes les Marques des anges.	Borra todas las Marcas de los ángeles.
 Si je retrouve quelqu'un, j'ai tout bu avant	Si encuentro a alguien, me lo habré bebido todo antes
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisédech se rouvre.	En secreto. Si nadie toma un sobre, cada uno recibe una pista verdadera y mejora una carta. Si solo uno lo toma, se conserva la carta. Si no, todo se pierde, y un ojo de Melquisedec se vuelve a abrir.
+En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	En secreto. Si nadie toma un sobre, cada uno recibe una pista verdadera y mejora una carta. Si solo uno lo toma, se conserva la carta. Si no, todo se pierde, y un ojo de Melchisedec se vuelve a abrir.
 au est	al este
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} sopla una burbuja de {1} sobre {2}: estallará al principio de su próximo turno.
-Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisédech retrouve un œil.	El poseído es liberado y los demás reciben una reliquia. Un inocente recibe el Oprobio, y Melquisedec recupera un ojo.
+Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	El poseído es liberado y los demás reciben una reliquia. Un inocente recibe el Oprobio, y Melchisedec recupera un ojo.
 Réchauffer le thermomètre	Calentar el termómetro
 La partie sauvegardée ne peut pas reprendre : {0}. Voici une nouvelle table.	La partida guardada no puede reanudarse: {0}. Aquí tienes una mesa nueva.
 Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).	Partida reanudada. Da el nuevo código a tus amigos: {code} (también está en el menú Esc).
@@ -7172,7 +7173,7 @@ Un Conclave par étage peut le changer, sauf après Napoléon.	Un Cónclave por 
 Tu pars avec des attaques et des armures simples. 	Empiezas con ataques y armaduras simples. 
  La table le voit, sans savoir qui.	 La mesa lo ve, sin saber quién.
 Les annonces d'avant ne valent plus rien. 	Los anuncios anteriores ya no valen nada. 
-Un œil de Melchisédech se rouvre. 	Un ojo de Melquisedec se vuelve a abrir. 
+Un œil de Melchisedec se rouvre. 	Un ojo de Melchisedec se vuelve a abrir. 
 Pièce 	Moneda 
  PAS	 PASOS
  Tu peux encore changer.	 Aún puedes cambiar.
@@ -7223,7 +7224,7 @@ MES POUVOIRS	MIS PODERES
 DONNER	DAR
 CHANGER	CAMBIAR
 Clique la porte.	Haz clic en la puerta.
-Reste caché : tu y joueras Melchisédech.	Sigue oculto: allí jugarás como Melquisedec.
+Reste caché : tu y joueras Melchisedec.	Sigue oculto: allí jugarás como Melchisedec.
 Tes pouvoirs sur la carte	Tus poderes en el mapa
 Où ira la table au prochain pas ?	¿Adónde irá la mesa ahora?
 Sur quelle case ?	¿En qué casilla?

@@ -143,11 +143,11 @@ namespace Deck.UI
             // les trois yeux de Melchisédech (refonte du possédé, 13 décembre) : plus de sabotages ni de Dîme
             Map("possede_oeil_piege", "L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage."),
             Map("possede_detour", "Détourner la table : choisis où elle ira au prochain départ, quel que soit le vote. Une fois par étage. Puis vote comme tout le monde."),
-            Map("possede_final_yeux", "Dernier étage. À la Porte, tu joueras Melchisédech, avec les yeux qui lui restent en main."),
+            Map("possede_final_yeux", "Dernier étage. À la Porte, tu joueras Melchisedec, avec les yeux qui lui restent en main."),
             Fight("possede_yeux", "Un œil peut s'ouvrir : clique-le dans l'ONGLET SOMBRE, puis vise. La table verra l'effet, jamais que c'est toi."),
             Map("possede_sabotage", "Tes sabotages, au bas de la carte, une fois chacun : clique-en un, puis une case voisine."),
-            Map("possede_dime", "Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisédech plus solide."),
-            Map("possede_final", "Dernier étage. À la Porte, tu joueras Melchisédech, plus fort si tu es resté caché."),
+            Map("possede_dime", "Ta Dîme a monté. Garde-la : au combat final, chaque point rend Melchisedec plus solide."),
+            Map("possede_final", "Dernier étage. À la Porte, tu joueras Melchisedec, plus fort si tu es resté caché."),
             // {objectif} : remplacé par le nom de l'objectif du combat (CombatScreen.GuidePlace)
             Fight("possede_objectif", "Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ONGLET SOMBRE."),
             // dès le deuxième étage (règle de la Révélation). À droite des reliques des autres (cinq, x 533), avant les bulles des anges (x 1208)
@@ -172,7 +172,7 @@ namespace Deck.UI
             Fight("combat_anges", "Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour."),
             Fight("combat_fin", "Plus d'énergie ? Clique FIN DU TOUR, à droite."),
             Fight("combat_mots", "Un mot, une pastille, un ange t'échappe ? Laisse ta souris dessus."),
-            new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisédech. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
+            new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisedec. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
 
             // les paquets et le souvenir : l'écran est plein (ruban VICTOIRE, bilan des héros, cartes, PRENDRE). Une bande basse, sous les
             // boutons PRENDRE (y 935), à gauche de PASSER (x 1500) et au-dessus de la ligne du Lecteur (y 1012) : plus rien n'est couvert.

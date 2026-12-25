@@ -54,7 +54,7 @@ namespace Deck.UI
 
         private float DrawBossCards(RectTransform c)
         {
-            RectTransform banner = Poster(c, LocArt.Of(HowToCard("melchisedech")), UiKit.Hex(0x3b2d52), "Melchisédech", null);
+            RectTransform banner = Poster(c, LocArt.Of(HowToCard("melchisedech")), UiKit.Hex(0x3b2d52), "Melchisedec", null);
             PosterText(banner, "LE DERNIER COMBAT", "Le possédé le prend en main et joue ces cartes contre vous.", 108f, 25f, 66f, false, HpTextX, HpBossW);
             PosterText(banner, "SIX VISAGES", "Il prend la tête du héros possédé, et trois cartes faites avec ses dons.", 222f, 25f, 100f, false, HpTextX, HpBossW);
             // ses six têtes en éventail : une petite image par hôte (Docs/maquette-vfx/visages.js), les planches animées pèseraient trop lourd ici

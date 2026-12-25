@@ -645,7 +645,7 @@ namespace Deck.Authority
                 case "attaque": return "Attaque";
                 case "parade": return "Parade";
                 case "pouvoir": return "Pouvoir";
-                case "boss": return "Melchisédech";
+                case "boss": return "Melchisedec";
                 default: return "Malédiction";
             }
         }

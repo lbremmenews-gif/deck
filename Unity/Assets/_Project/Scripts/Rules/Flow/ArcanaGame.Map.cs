@@ -215,7 +215,7 @@ namespace Deck.Rules.Flow
             _gBrasFloor = k.BrasOneIn <= 0 ? -1 : k.BrasOneIn == 1 ? 0 : Rng.Next(k.BrasOneIn) == 0 ? Rng.Next(Math.Max(1, k.Floors - 1)) : -1;
             ResetChapterTally();
             _fights = 0;
-            Say("carte", "Le Paradis a " + k.Floors + " étages. Chacun a sa Porte gardée. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
+            Say("carte", "Le Paradis a " + k.Floors + " étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.", 0, -1, "grande_carte");
             Say("carte", "Tu sais où sont les Portes. Tu connais chaque case. Emmène-les ailleurs.", 1, Run.Possessed, "grande_carte_traitre");
             Narrate("grande_carte");
             OpenFloor(0, 0, 0, -1, 0);
@@ -325,7 +325,7 @@ namespace Deck.Rules.Flow
                 if (LastFloor)
                 {
                     _gToFinal = true;
-                    Info("La Nuit tombe", new[] { "Vous avez fait trop de pas : Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                    Info("La Nuit tombe", new[] { "Vous avez fait trop de pas : Melchisedec vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
                 }
                 else
                 {
@@ -598,7 +598,7 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < N; i++) Hurt(i, Grid.K.TrapDamage);
                         // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les Autels d'origine
                         // (plusieurs par étage) ressemblaient à « Gâter » : la table lit maintenant lequel des deux elle a trouvé.
-                        Info("L'Autel du Prêtre", new[] { "Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech aura " + Grid.K.BossHpPerTrap + " % de PV en plus au combat final.",
+                        Info("L'Autel du Prêtre", new[] { "Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisedec aura " + Grid.K.BossHpPerTrap + " % de PV en plus au combat final.",
                             c.Sabotaged ? "Le possédé avait gâté cette case. " + SabSpent(CoupSpoil, c.ByEye) : "Cet autel était là avant vous : ce n'est pas un sabotage du possédé." }, "autel_pretre");
                         break;
                     }
@@ -630,7 +630,7 @@ namespace Deck.Rules.Flow
                         break;
                     }
                 case CaseKind.Porte:
-                    if (LastFloor) { _gToFinal = true; Info("La Porte", new[] { "Elle est là. Derrière, la Terre.", "Devant, Melchisédech." }, "porte_trouvee"); }
+                    if (LastFloor) { _gToFinal = true; Info("La Porte", new[] { "Elle est là. Derrière, la Terre.", "Devant, Melchisedec." }, "porte_trouvee"); }
                     else { _gToDoor = true; Info("La Porte de l'étage", new[] { "Elle est là.", "Devant, quelqu'un vous attend." }, "porte_etage"); }
                     break;
                 case CaseKind.Nuee:
@@ -719,7 +719,7 @@ namespace Deck.Rules.Flow
                 // les pas, les Autels et la Nuit ont nourri Melchisédech
                 FoeUnit u = k.Boss != null ? k.Boss.Unit : k.Foes.FirstOrDefault();
                 if (u != null) { u.MaxHp = u.MaxHp * (100 + bonus) / 100; u.Hp = u.MaxHp; }
-                Say("final", (Grid.BossBonusHp > 0 ? "Les Autels" : "") + (Grid.BossBonusHp > 0 && Grid.NightFallen ? " et la Nuit" : Grid.NightFallen ? "La Nuit" : "") + " : Melchisédech a " + bonus + " % de PV en plus.", 0, -1, "final_bonus");
+                Say("final", (Grid.BossBonusHp > 0 ? "Les Autels" : "") + (Grid.BossBonusHp > 0 && Grid.NightFallen ? " et la Nuit" : Grid.NightFallen ? "La Nuit" : "") + " : Melchisedec a " + bonus + " % de PV en plus.", 0, -1, "final_bonus");
             }
         }
 
@@ -959,13 +959,13 @@ namespace Deck.Rules.Flow
             // le nouveau possédé retrouve tous ses sabotages (Loïc, 20 décembre) : SabSync, au premier coup d'œil sur eux ; et le reste (NewHost)
             bool burnt = InquiryNewHost(-1);
             for (int i = 0; i < N; i++)
-                Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+                Say("possession", i == next ? (i == was ? "Melchisedec revient en toi. Tu as mangé, encore." : "Melchisedec est entré en toi. Tu as mangé.") : "Melchisedec est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
             TellNewHost(next);
             Jingle("jingle_verdict");
             var told = new List<string> { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour." };
             if (EyesOn) told.Add(ArcanaRun.BurstLine(burst));
             if (trophy.Count > 0) told.Add("Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « " + tr.Name + " ». " + tr.Text);
-            told.Add("Mais Melchisédech reste : il est entré dans l'un de vous. Personne ne sait qui.");
+            told.Add("Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.");
             if (burnt) told.Add(FichesBurnt);
             Notice("La Révélation", told.ToArray());
             RevelationTiles(was, burst, trophy.Count > 0 ? tr : null, burnt);
@@ -1116,7 +1116,7 @@ namespace Deck.Rules.Flow
             Deliverance(was);
             if (InquiryNewHost(-1)) Say("piste", FichesBurnt, 0, -1, "fiches_brulees");
             for (int i = 0; i < N; i++)
-                Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+                Say("possession", i == next ? (i == was ? "Melchisedec revient en toi. Tu as mangé, encore." : "Melchisedec est entré en toi. Tu as mangé.") : "Melchisedec est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
             TellNewHost(next);
             Jingle("jingle_verdict");
         }
@@ -1128,7 +1128,7 @@ namespace Deck.Rules.Flow
         private bool EyesSab => EyesOn && Opt.EyesSabotages;
         private static readonly string[] SabTexts =
         {
-            "Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.",
+            "Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.",
             "Une case voisine devient un mini-boss. La table ne voit rien.",
             "Si la table entre sur cette case voisine, la Porte saute ailleurs.",
             "La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois."
@@ -1209,7 +1209,7 @@ namespace Deck.Rules.Flow
         private string SabLeftLine(bool sabotage = false)
         {
             int n = EyesOn && sabotage ? SabotagesLeft : SabLeft;
-            if (EyesOn && !sabotage) return n <= 0 ? "Melchisédech a ouvert tous ses yeux à cet étage." : n == 1 ? "Il lui reste un œil à ouvrir à cet étage." : "Il lui reste " + n + " yeux à ouvrir à cet étage.";
+            if (EyesOn && !sabotage) return n <= 0 ? "Melchisedec a ouvert tous ses yeux à cet étage." : n == 1 ? "Il lui reste un œil à ouvrir à cet étage." : "Il lui reste " + n + " yeux à ouvrir à cet étage.";
             return n <= 0 ? "C'était son dernier sabotage : il n'en a plus aucun." : "Il ne lui en reste que " + n + ". Seul un nouveau possédé les retrouverait tous.";
         }
         /// Une ligne pour le compte rendu d'une case sabotée : lequel c'était, et qu'il ne reviendra pas.
@@ -1245,8 +1245,8 @@ namespace Deck.Rules.Flow
             }
             // le compte des sabotages est public : la table sait donc s'il en a retrouvé un (pas lequel)
             Info("Le Pain rompu", new[] { "Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.",
-                back1 ? (EyesOn ? "Un œil de Melchisédech se rouvre. " : "Le possédé vient de retrouver un sabotage déjà usé. ") + SabLeftLine()
-                    : EyesOn ? "Melchisédech n'a ouvert aucun œil à cet étage : le pain ne lui rend rien." : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
+                back1 ? (EyesOn ? "Un œil de Melchisedec se rouvre. " : "Le possédé vient de retrouver un sabotage déjà usé. ") + SabLeftLine()
+                    : EyesOn ? "Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien." : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
         }
 
         // ---------------------------------------------------------------- la vue

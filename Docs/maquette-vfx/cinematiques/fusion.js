@@ -208,7 +208,7 @@
     c.fillStyle = CREAM; c.fillRect(0, 0, 512, 800);
     c.fillStyle = o.sky || SKY; c.fillRect(40, 96, 432, 592);
     c.save(); c.beginPath(); c.rect(40, 96, 432, 592); c.clip(); Fu.figure(animal, P, o.crownOut || o.eyeOut ? Object.assign({}, o, { noCrown: o.crownOut || o.noCrown, noEye: o.eyeOut || o.noEye }) : o); c.restore();
-    Fu.frame(o.name === undefined ? 'MELCHISEDECH' : o.name);
+    Fu.frame(o.name === undefined ? 'MELCHISEDEC' : o.name);
     // l'œil et la couronne peuvent sortir du cadre (film de fusion)
     if (o.eyeOut && !o.noEye) Fu.figure(animal, P, Object.assign({}, o, { only: 'eye', inside: null }));
     if (o.crownOut && !o.noCrown) Fu.figure(animal, P, Object.assign({}, o, { only: 'crown', inside: null }));

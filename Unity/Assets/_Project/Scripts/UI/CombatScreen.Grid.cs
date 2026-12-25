@@ -173,7 +173,7 @@ namespace Deck.UI
                 {
                     case 7: return "On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.";
                     case 8: return "Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.";
-                    case 14: return g.floor < g.floors - 1 ? "La Porte de l'étage, gardée par un sous-boss." : "La dernière Porte : Melchisédech et le combat final.";
+                    case 14: return g.floor < g.floors - 1 ? "La Porte de l'étage, gardée par un sous-boss." : "La dernière Porte : Melchisedec et le combat final.";
                     case 0: return (g.seesAround ? "Case face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. " : "Case face cachée. Seul le Chef voit les cases autour. ") + GridFarSight();
                 }
             switch (k)
@@ -189,9 +189,9 @@ namespace Deck.UI
                 case 9: return "Un événement rare, qu'on ne trouve qu'ici.";
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
-                case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
+                case 12: return "Un piège : chacun y perd des PV et Melchisedec se renforce pour le combat final.";
                 case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.";
-                case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
+                case 14: return "Melchisedec la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
                 case 18: return "Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.";
@@ -398,10 +398,10 @@ namespace Deck.UI
             }
             else PlaceTL(st.rectTransform, GridX0, band ? 146f : 132f, darkNote ? 544f : GridSide, 30f);
             TipOnText(st.rectTransform, "La marche", nightAt <= 0
-                ? (floors && trib.Length > 0 ? "Derrière la Porte, un tribunal, puis l'étage suivant. " : "") + "Plus la table marche, plus les anges sont forts, et Melchisédech aussi."
+                ? (floors && trib.Length > 0 ? "Derrière la Porte, un tribunal, puis l'étage suivant. " : "") + "Plus la table marche, plus les anges sont forts, et Melchisedec aussi."
                 : floors
                 ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort."
-                : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, plus fort.");
+                : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisedec vient à vous, plus fort.");
             GridBoard(_phase, v, f, GridX0, GridY0, cell, phase == F.FlowPhase.GrandMap);
             GridPips(_phase, GridX0 + GridSide + 14f, GridY0 - 30f, DebugGridNightAt >= 0 ? DebugGridNightAt : g.night, g.steps, nightOn);
             if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 28f, GridSide);
@@ -1619,13 +1619,13 @@ namespace Deck.UI
                     pad = 38f; // la pastille de couleur (jusqu'à 24 px du bord) puis un vrai blanc avant le mot : il la touchait presque
                 }
                 // au dernier étage, la case dit les deux noms : le lieu (comme le titre de la carte) et celui qui garde sa Porte
-                string label = last && !cur ? "MELCHISÉDECH" : "ÉTAGE " + (i + 1) + (cur ? "  ·  " + Caps(g.floorName) + (last ? "  ·  MELCHISÉDECH" : "") : past ? "  ·  PASSÉ" : "");
+                string label = last && !cur ? "MELCHISEDEC" : "ÉTAGE " + (i + 1) + (cur ? "  ·  " + Caps(g.floorName) + (last ? "  ·  MELCHISEDEC" : "") : past ? "  ·  PASSÉ" : "");
                 TextMeshProUGUI t = Txt(box.transform, label, cur ? 18 : 16, cur ? UiKit.Ink : past ? CountGrey : UiKit.Cream, cur || last, TextAlignmentOptions.Center, 1);
                 t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = cur ? 18 : 16;
                 t.textWrappingMode = TextWrappingModes.NoWrap;
                 if (cur) Local(t.rectTransform, (pad - 12f) * 0.5f, 0f, bw - pad - 12f, h - 8f);
                 else Local(t.rectTransform, 0f, 0f, bw - 12f, h - 8f);
-                TipOnText(box.rectTransform, "Les étages", "Le Paradis a " + n + " étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech."
+                TipOnText(box.rectTransform, "Les étages", "Le Paradis a " + n + " étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec."
                     + (cur ? " Vous êtes ici." : past ? " Celui-ci est derrière vous." : ""));
                 DebugGridFloorBoxes++;
                 x += bw + gap;

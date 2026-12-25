@@ -380,8 +380,8 @@ namespace Deck.Sim
             if (finFights > 0)
             {
                 int fw = finByHost.Values.Sum(x => x[1]), fl = finFights - fw;
-                Console.WriteLine("    le combat final         : la table y entre à " + (finHpIn / finFights) + " % de ses PV, au pas " + (finSteps * 10 / finFights) / 10.0 + ", avec " + (finDeckIn / finFights) / 10.0 + " cartes et " + (finRelicsIn / finFights) / 10.0 + " reliques par héros ; Melchisédech a " + (finBossHp / finFights) + " PV");
-                Console.WriteLine("    quand la table gagne    : en " + (fw == 0 ? 0 : finRoundsWon * 10 / fw / 10.0) + " manches, elle en sort à " + (fw == 0 ? 0 : finHpOut / fw) + " % de ses PV, " + (fw == 0 ? 0 : finDown * 100 / fw / 100.0) + " héros à terre ; quand elle perd : en " + (fl == 0 ? 0 : finRoundsLost * 10 / fl / 10.0) + " manches, il reste " + (fl == 0 ? 0 : finBossLeft / fl) + " % de ses PV à Melchisédech");
+                Console.WriteLine("    le combat final         : la table y entre à " + (finHpIn / finFights) + " % de ses PV, au pas " + (finSteps * 10 / finFights) / 10.0 + ", avec " + (finDeckIn / finFights) / 10.0 + " cartes et " + (finRelicsIn / finFights) / 10.0 + " reliques par héros ; Melchisedec a " + (finBossHp / finFights) + " PV");
+                Console.WriteLine("    quand la table gagne    : en " + (fw == 0 ? 0 : finRoundsWon * 10 / fw / 10.0) + " manches, elle en sort à " + (fw == 0 ? 0 : finHpOut / fw) + " % de ses PV, " + (fw == 0 ? 0 : finDown * 100 / fw / 100.0) + " héros à terre ; quand elle perd : en " + (fl == 0 ? 0 : finRoundsLost * 10 / fl / 10.0) + " manches, il reste " + (fl == 0 ? 0 : finBossLeft / fl) + " % de ses PV à Melchisedec");
                 Console.WriteLine("    selon l'hôte            : " + string.Join(", ", finByHost.Select(x => x.Key + " " + (100 * x.Value[1] / Math.Max(1, x.Value[0])) + " % (" + x.Value[0] + ")")));
             }
             Console.WriteLine("  table morte en chemin     : " + pc(dead) + (deadAt.Count > 0 ? " (au pas " + (deadAt.Sum() / deadAt.Count) + " en moyenne)" : ""));

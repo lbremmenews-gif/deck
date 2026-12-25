@@ -453,7 +453,7 @@ namespace Deck.Sim
             if (tribunals > 0) Console.WriteLine("  tribunaux : " + tribunals + "   possédé démasqué : " + exorcisms + "   innocent condamné : " + wrong);
             if (finals > 0)
             {
-                Console.WriteLine("  combat final (Melchisédech tenu par le possédé) : joué " + finals + "   gagné par la table " + Pct(finalsWon, finals) + "   tours " + (finalRounds / (double)finals).ToString("0.0")
+                Console.WriteLine("  combat final (Melchisedec tenu par le possédé) : joué " + finals + "   gagné par la table " + Pct(finalsWon, finals) + "   tours " + (finalRounds / (double)finals).ToString("0.0")
                     + "   Dîme moyenne " + (dimeTotal / (double)finals).ToString("0.0") + "   Sceaux " + (sealsTotal / (double)finals).ToString("0.0"));
                 Console.WriteLine("  objectifs secrets réussis : " + Pct(objDone, objTried) + "   « Pour toujours » : " + covenant + " finales, gagnées par la table " + Pct(covenantWon, covenant));
                 if (!brief) foreach (KeyValuePair<int, int[]> kv in byReign) Console.WriteLine("    règne " + kv.Key / 10 + ", sceaux " + kv.Key % 10 + " : " + kv.Value[0].ToString().PadLeft(4) + " finales, table " + Pct(kv.Value[1], kv.Value[0]));

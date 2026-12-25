@@ -695,7 +695,7 @@
    "id": "combat_final",
    "priorite": 3,
    "chance": 100,
-   "quand": "Début du combat final : le possédé joue Melchisédech, à trois contre un.",
+   "quand": "Début du combat final : le possédé joue Melchisedec, à trois contre un.",
    "repliques": [
     {
      "id": "combat_final_1",
@@ -706,7 +706,7 @@
     },
     {
      "id": "combat_final_2",
-     "texte": "Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.",
+     "texte": "Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.",
      "diction": "Melkisédek. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.",
      "malaise": false,
      "table_de_quatre": false
@@ -731,7 +731,7 @@
    "id": "gardien_emballe",
    "priorite": 2,
    "chance": 100,
-   "quand": "Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisédech).",
+   "quand": "Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisedec).",
    "repliques": [
     {
      "id": "gardien_emballe_1",
@@ -2545,7 +2545,7 @@
    "id": "fin_restes",
    "priorite": 3,
    "chance": 100,
-   "quand": "Les alliés battent Melchisédech.",
+   "quand": "Les alliés battent Melchisedec.",
    "repliques": [
     {
      "id": "fin_restes_1",
@@ -4049,13 +4049,13 @@
    "id": "revelation_vaincue",
    "priorite": 4,
    "chance": 100,
-   "quand": "La Révélation : la table a vaincu le possédé révélé. Il est délivré, mais Melchisédech entre en secret dans l'un des joueurs. Sous-titre seul.",
+   "quand": "La Révélation : la table a vaincu le possédé révélé. Il est délivré, mais Melchisedec entre en secret dans l'un des joueurs. Sous-titre seul.",
    "sous_titre_seul": true,
    "repliques": [
     {
      "id": "revelation_vaincue_1",
-     "texte": "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.",
-     "diction": "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.",
+     "texte": "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisedec n'est pas parti. Il a changé de chaise.",
+     "diction": "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melkisédek n'est pas parti. Il a changé de chaise.",
      "malaise": false,
      "table_de_quatre": false
     },

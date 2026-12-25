@@ -82,7 +82,7 @@ namespace Deck.UI
                 case "attaque": return "Attaque";
                 case "parade": return "Parade";
                 case "pouvoir": return "Pouvoir";
-                case "boss": return "Melchisédech";
+                case "boss": return "Melchisedec";
                 default: return "Malédiction";
             }
         }
@@ -519,7 +519,7 @@ namespace Deck.UI
                     // d'avant (jusqu'à 540 x 190) passait sous le ruban des annonces et touchait les cartes (capture du 12 décembre).
                     string notes = string.Join("\n", c.bossNotes.Take(6).Select(x => "• " + x));
                     RectTransform box = PaperPanel(_finalRt, 150, 304, 240, 40);
-                    box.name = "Bonus de Melchisédech";
+                    box.name = "Bonus de Melchisedec";
                     TextMeshProUGUI t = Txt(box, "TES BONUS  ·  " + c.bossNotes.Count, 16, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
                     Local(t.rectTransform, 0, 0, 230, 34);
                     t.raycastTarget = true;
@@ -529,13 +529,13 @@ namespace Deck.UI
                 // mes cartes, je veux pas de ça ») : la règle est éteinte (Balance.BossHiddenPerTurn = 0), tout ce qu'il pose se voit.
                 DebugFaceDownButton = "";
                 // la Révélation : c'est sa propre forme démoniaque qu'il tient, pas Melchisédech
-                string holds = InRevelation(f) ? "Tu t'es révélé." : "Tu tiens Melchisédech.";
+                string holds = InRevelation(f) ? "Tu t'es révélé." : "Tu tiens Melchisedec.";
                 // La consigne tient sur une bandelette de papier : écrite à même le décor, elle passait sur les rayons dorés et le rideau
                 // rouge du dernier combat. Elle se cache tant que le Lecteur parle en haut (TickFez) : sa bande (x 550 à 1550) la couvrait
                 // à moitié, on ne lisait plus que « J'ai parlé ». au bout (captures du 12 décembre).
                 string capText = c.announcing ? holds + " Pose tes cartes sur les Restes, puis « J'ai parlé »." : "Les Restes jouent. Ils voient ce que tu as annoncé.";
                 RectTransform capBox = PaperPanel(_finalRt, 1300f, 112f, 800f, 40f);
-                capBox.name = "Consigne de Melchisédech";
+                capBox.name = "Consigne de Melchisedec";
                 capBox.GetComponent<Image>().raycastTarget = false;
                 TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false);
                 cap.fontStyle = FontStyles.Italic;
@@ -565,7 +565,7 @@ namespace Deck.UI
                 float fw = chooser != null ? chooser.w : 212f;
                 RectTransform box = alone ? PaperPanel(_finalRt, cx, top - 50f, 460, 50) : PaperPanel(_finalRt, cx, top - 46f, fw + 14f, 68);
                 box.name = "Il choisit";
-                string who = InRevelation(f) && f.grid.revealer >= 0 ? Caps(SeatName(f.grid.revealer)) : "MELCHISÉDECH";
+                string who = InRevelation(f) && f.grid.revealer >= 0 ? Caps(SeatName(f.grid.revealer)) : "MELCHISEDEC";
                 TextMeshProUGUI t = Txt(box, who + (alone ? " CHOISIT…" : "\nCHOISIT…"), alone ? 28 : 20, UiKit.Red, true, TextAlignmentOptions.Center, alone ? 8 : 4);
                 t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = alone ? 28 : 20; // un nom de joueur long tient dans le panneau
                 if (!alone) t.lineSpacing = -10f;
@@ -1080,7 +1080,7 @@ namespace Deck.UI
             bool restes = o.winner == "restes";
             RectTransform panel = PaperPanel(_phase, 960, 560, 1300, 720);
             panel.name = "Fin";
-            TextMeshProUGUI w = Txt(panel, restes ? "LES RESTES L'EMPORTENT" : "MELCHISÉDECH L'EMPORTE", 22, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 10);
+            TextMeshProUGUI w = Txt(panel, restes ? "LES RESTES L'EMPORTENT" : "MELCHISEDEC L'EMPORTE", 22, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 10);
             Local(w.rectTransform, 0, -300, 1200, 36);
             TextMeshProUGUI t = Txt(panel, Caps(o.title), 44, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
             Local(t.rectTransform, 0, -240, 1200, 70);

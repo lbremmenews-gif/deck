@@ -89,7 +89,7 @@ namespace Deck.Rules.Arcana
         /// Le combat final : les héros (sans le possédé) contre Melchisédech, tenu par le possédé.
         public void StartFinal(BossLoadout bl)
         {
-            Encounter = new Encounter { Id = "final", Name = "Melchisédech", Boss = true, Chapter = bl.TierHpPercent > 100 ? 6 : 0, HpPercent = bl.TierHpPercent, DamagePercent = bl.TierDamagePercent };
+            Encounter = new Encounter { Id = "final", Name = "Melchisedec", Boss = true, Chapter = bl.TierHpPercent > 100 ? 6 : 0, HpPercent = bl.TierHpPercent, DamagePercent = bl.TierDamagePercent };
             int hp = FinalBossHp(B, Heroes.Count, bl);
             FoeUnit unit = AddFoe("diable", hp);
             unit.Force += bl.Force;
@@ -136,7 +136,7 @@ namespace Deck.Rules.Arcana
                 s.EnergyMax++;
                 for (int i = 0; i < B.ThroneCards; i++) s.Draw.Add(Catalog.BossCards[B.ThroneCard]);
                 ShuffleBoss(s.Draw);
-                Emit(AEvent.Buffed, target: s.Unit.Id, amount: 1, vfx: "trone", text: "Les roues du Trône tournent : Melchisédech gagne 1 énergie par tour.");
+                Emit(AEvent.Buffed, target: s.Unit.Id, amount: 1, vfx: "trone", text: "Les roues du Trône tournent : Melchisedec gagne 1 énergie par tour.");
             }
             s.Energy = s.EnergyMax + (Round == 1 ? s.FirstTurnEnergy : 0);
             s.HiddenLeft = B.BossHiddenPerTurn;
@@ -154,7 +154,7 @@ namespace Deck.Rules.Arcana
                 s.Draw.RemoveAt(s.Draw.Count - 1);
             }
             s.Announcing = true;
-            Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisédech choisit ce qu'il va faire.");
+            Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisedec choisit ce qu'il va faire.");
         }
 
         public string BossCardText(BossCard c, bool live = true)
@@ -191,12 +191,12 @@ namespace Deck.Rules.Arcana
             if (c.Move.Op == MoveOp.Glare && Hero(target) is HeroUnit eyed) eyed.EvilEyeRound = Round;
             var play = new BossPlay { Card = c, Target = target, Hidden = hidden };
             s.Committed.Add(play);
-            string txt = "Melchisédech annonce « " + c.Name + " » : " + PlayText(play) + ".";
+            string txt = "Melchisedec annonce « " + c.Name + " » : " + PlayText(play) + ".";
             int dmg = BossPlayHit(play);
             if (!hidden) Emit(AEvent.IntentSet, actor: s.Unit.Id, target: target, amount: dmg, card: c.Id, vfx: c.Vfx, text: txt);
             else
             {
-                Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisédech pose une carte face cachée.");
+                Emit(AEvent.IntentSet, actor: s.Unit.Id, text: "Melchisedec pose une carte face cachée.");
                 foreach (HeroUnit h in AliveHeroes.Where(x => x.Has(PassiveKind.RevealIntents)))
                     Emit(AEvent.IntentSet, actor: s.Unit.Id, target: target, amount: dmg, card: c.Id, text: "Toi seul le vois. " + txt, vis: Visibility.Private, forPlayer: h.Id);
                 Emit(AEvent.IntentSet, actor: s.Unit.Id, target: target, amount: dmg, card: c.Id, text: "Face cachée : " + txt, vis: Visibility.Private, forPlayer: BossPlayerId);
@@ -214,7 +214,7 @@ namespace Deck.Rules.Arcana
             s.Hand.Clear();
             s.Hand.AddRange(kept);
             s.Announcing = false;
-            Emit(AEvent.TurnEnded, actor: s.Unit.Id, text: "Melchisédech a parlé. À la table de jouer.");
+            Emit(AEvent.TurnEnded, actor: s.Unit.Id, text: "Melchisedec a parlé. À la table de jouer.");
             return true;
         }
 
@@ -225,7 +225,7 @@ namespace Deck.Rules.Arcana
             foreach (BossPlay p in s.Committed.ToList())
             {
                 if (Over || !s.Unit.Alive) break;
-                Emit(AEvent.CardPlayed, actor: s.Unit.Id, target: p.Target, card: p.Card.Id, vfx: p.Card.Vfx, text: "Melchisédech : « " + p.Card.Name + " ».");
+                Emit(AEvent.CardPlayed, actor: s.Unit.Id, target: p.Target, card: p.Card.Id, vfx: p.Card.Vfx, text: "Melchisedec : « " + p.Card.Name + " ».");
                 DoMove(s.Unit, p.Card.Move, p.Target);
                 if (p.Card.Move.Op != MoveOp.Fetch && p.Card.Move.Op != MoveOp.Glare) _bossLast = p;
                 (p.Card.Exhaust ? s.Exhausted : s.Discard).Add(p.Card);

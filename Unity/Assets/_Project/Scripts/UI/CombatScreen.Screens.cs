@@ -115,7 +115,7 @@ namespace Deck.UI
             return low;
         }
 
-        private static readonly string[] ProperNames = { "Salem", "Carole Hotel", "Melchisédech", "Napoléon", "Dieu", "Paradis" };
+        private static readonly string[] ProperNames = { "Salem", "Carole Hotel", "Melchisedec", "Napoléon", "Dieu", "Paradis" };
 
         /// <summary>
         /// Un décor de lieu, posé exactement sur la scène (1920 x 1080, sans le débord du papier) : Art/Decors ou Resources/Decors/nom.png.
