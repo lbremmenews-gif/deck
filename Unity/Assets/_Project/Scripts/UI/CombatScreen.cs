@@ -949,6 +949,7 @@ namespace Deck.UI
                 uw.card = cr.gameObject.AddComponent<RawImage>();
                 uw.card.raycastTarget = false;
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
+                if (flip == null) still = LocArt.Of(still);
                 // en prison, le pyjama rayé passe avant tout : le chapeau gagné et le bras de fer-blanc l'attendent dehors
                 Texture2D pv = cell.Length > 0 && flip != null ? PrisonSheet(cell) : null;
                 Texture2D bv = pv == null && bicorneOn && flip != null ? BicorneVariant(flip) : null;

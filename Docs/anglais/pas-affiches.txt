@@ -673,3 +673,6 @@ Yeux {0}
 Rond pour passer
 Triche {0}
 Lignes {0}
+planche absente
+copie impossible
+la copie ne ressemble pas à l'image

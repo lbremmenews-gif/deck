@@ -295,6 +295,7 @@ namespace Deck.UI
             PlayerPrefs.SetString("langue", Loc.Lang);
             PlayerPrefs.Save();
             LocText.RefreshAll();
+            LocArt.Refresh();
         }
 
         /// <summary>Les textes restés en français pendant une partie dans une autre langue, pour compléter la table (fichier à côté des réglages).</summary>

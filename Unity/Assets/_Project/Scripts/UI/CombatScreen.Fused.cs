@@ -15,7 +15,7 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private string _fusedClass = "";
-        private static readonly Dictionary<string, Texture2D> FusedSheets = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Texture2D> FusedSheets = LocArt.Cache<string, Texture2D>();
         /// <summary>Pour les tests : la planche fusionnée posée sur Melchisédech (vide sinon).</summary>
         public string DebugFusedSheet = "";
 
@@ -36,7 +36,7 @@ namespace Deck.UI
         private static Texture2D FusedSheet(string cls)
         {
             if (string.IsNullOrEmpty(cls)) return null;
-            if (!FusedSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = Resources.Load<Texture2D>("CardFlips/flip_melchisedech_" + cls); FusedSheets[cls] = t; }
+            if (!FusedSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = LocArt.Load("CardFlips/flip_melchisedech_" + cls); FusedSheets[cls] = t; }
             return t;
         }
     }

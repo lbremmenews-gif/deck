@@ -532,7 +532,7 @@ namespace Deck.UI
             if (sun.sprite == null || pupil.sprite == null) { sun.enabled = false; pupil.enabled = false; } else _notePupil = pupil.rectTransform;
             _noteBlinkAt = Time.unscaledTime + 2.5f;
 
-            Texture2D tex = NoteCard(rel.Card);
+            Texture2D tex = LocArt.Of(NoteCard(rel.Card));
             if (tex != null)
             {
                 RectTransform holder = UiKit.Rect("Carte de la bêta", panel); N(holder, 286, 418, 296, 463);
@@ -627,7 +627,7 @@ namespace Deck.UI
                 box.localEulerAngles = new Vector3(0f, 0f, turn);
                 Image hit = box.gameObject.AddComponent<Image>(); hit.color = new Color(1f, 1f, 1f, 0f);
                 Clickable(hit, () => NoteGo(idx));
-                RawImage card = Raw(box, "Carte", NoteCard(ReleaseNotes.All[i].Card)); Stretch(card.rectTransform);
+                RawImage card = Raw(box, "Carte", LocArt.Of(NoteCard(ReleaseNotes.All[i].Card))); Stretch(card.rectTransform);
                 Image tag = Img(box, cur ? "notes_etiquette_rouge" : "notes_etiquette", "Numéro"); Local(tag.rectTransform, 0, 34, 84, 32);
                 if (tag.sprite == null) tag.color = cur ? UiKit.Red : UiKit.Cream;
                 TextMeshProUGUI num = Txt(tag.rectTransform, ReleaseNotes.All[i].Tab, 17, cur ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center);

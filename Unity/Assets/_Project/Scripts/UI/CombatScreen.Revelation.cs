@@ -30,7 +30,7 @@ namespace Deck.UI
         private float _revealArmedAt = -10f;
         private const float RevealArm = 4f;
         private string _demonClass = "";
-        private static readonly Dictionary<string, Texture2D> DemonSheets = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Texture2D> DemonSheets = LocArt.Cache<string, Texture2D>();
 
         /// <summary>Pour le test : le bouton est-il à l'écran, son texte, les clics reçus, les bandeaux joués, la planche démoniaque posée.</summary>
         public bool DebugRevealButton => _revealBtn != null;
@@ -266,7 +266,7 @@ namespace Deck.UI
         private static Texture2D DemonSheet(string cls)
         {
             if (string.IsNullOrEmpty(cls)) return null;
-            if (!DemonSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = Resources.Load<Texture2D>("CardFlips/flip_" + cls + "_demon"); DemonSheets[cls] = t; }
+            if (!DemonSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = LocArt.Load("CardFlips/flip_" + cls + "_demon"); DemonSheets[cls] = t; }
             return t;
         }
     }

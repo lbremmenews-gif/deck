@@ -97,6 +97,7 @@ namespace Deck.UI
             Texture2D still = _art.Card(pose);
             if (still == null) return;
             Texture2D flip = _art.FlipFor(still);
+            if (flip == null) still = LocArt.Of(still);
             if (uw.mat != null)
             {
                 uw.mat.mainTexture = flip != null ? flip : still;

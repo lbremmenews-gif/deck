@@ -1268,7 +1268,7 @@ namespace Deck.UI
             // Deux anges minuscules y grimpent, un barreau à la fois.
             for (int i = 0; i < 2; i++)
             {
-                Texture2D tex = _art != null ? _art.Card(i == 0 ? "cherubin" : "seraphin") : null;
+                Texture2D tex = _art != null ? LocArt.Of(_art.Card(i == 0 ? "cherubin" : "seraphin")) : null;
                 RectTransform a = UiKit.Rect("Ange qui grimpe", decor);
                 var ri = a.gameObject.AddComponent<RawImage>();
                 ri.texture = tex; ri.raycastTarget = false;

@@ -15,7 +15,7 @@ namespace Deck.UI
     /// On trace sur la carte, on efface, on vote une étape ; au combat on survole une carte ; à l'hôtel on ouvre le comptoir,
     /// on achète, Échap, on améliore une carte, on repart. Le journal note OK ou ÉCHEC pour chaque geste, puis le jeu se ferme.
     /// </summary>
-    public sealed class ClickTest : MonoBehaviour
+    public sealed partial class ClickTest : MonoBehaviour
     {
         private LocalGameController _c;
         private string _dir;
@@ -228,6 +228,7 @@ namespace Deck.UI
                 if (lots.Contains("R9")) yield return LotRetours9(me);
                 if (lots.Contains("RV")) yield return LotRevue(me);
                 if (lots.Contains("FR")) yield return LotFiolesRevele(me);
+                if (lots.Contains("MP")) yield return LotMotsPeints();
                 SoundReport();
                 Debug.Log("[CLIC] vie du haut : " + Screen.DebugTopResync + " rattrapage(s) de la barre, " + Screen.DebugOthersResync + " de la colonne des autres (lignes « [VIE] » du journal)");
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");

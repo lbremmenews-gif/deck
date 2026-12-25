@@ -4096,7 +4096,7 @@ Les autres choisissent en même temps. Personne ne voit ta carte.	The others cho
 dégâts	damage
 LES RESTES L'EMPORTENT	THE REMNANTS PREVAIL
 MELCHISÉDECH L'EMPORTE	MELCHISÉDECH PREVAILS
-L'ordonné	The orderly
+L'ordonné	The Ordained
 Meilleur tour	Best turn
 REJOUER	PLAY AGAIN
 QUITTER	QUIT

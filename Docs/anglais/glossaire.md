@@ -1,5 +1,6 @@
 # Glossaire des langues (français | es | it | de | ru | zh)
 Tutoiement partout (tú, tu, du, ты, 你). Phrases courtes, humour noir. Héros en allemand et en russe sans article, invariables : jamais de nom de joueur décliné, verbe au présent.
+En espagnol, en italien et en russe, un héros peut être féminin (La Rata) ou masculin (El Sapo), et un joueur porte n'importe quel nom : quand le sujet change, choisir une tournure qui ne s'accorde pas. En espagnol, jamais « coger » (vulgaire en Amérique) : tomar, llevarse, robar.
 Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [карта|карты|карт] ».
 
 | Français | es | it | de | ru | zh |
@@ -45,6 +46,10 @@ Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [к�
 | gardien (de la Porte) | guardián | guardiano | Wächter | страж | 守卫 |
 | Basilic | Basilisco | Basilisco | Basilisk | Василиск | 蛇怪 |
 | tribunal | tribunal | tribunale | Tribunal | трибунал | 审判 |
+| bulletin (de vote) | papeleta | scheda | Stimmzettel | бюллетень | 选票 |
+| voter blanc | votar en blanco | votare scheda bianca | sich enthalten | воздержаться | 投空白票 |
+| visé | en el punto de mira | nel mirino | im Visier | на мушке | 被瞄准 |
+| pas (sur la carte) | paso | passo | Schritt | шаг | 步 |
 | Conseil | Consejo | Consiglio | Rat | Совет | 议会 |
 | Conclave | Cónclave | Conclave | Konklave | Конклав | 秘密会议 |
 | Atouts | Triunfos | Briscole | Trümpfe | Козыри | 王牌 |

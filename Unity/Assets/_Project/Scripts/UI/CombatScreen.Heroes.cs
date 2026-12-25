@@ -24,7 +24,7 @@ namespace Deck.UI
 
         /// <summary>Forge à partir de laquelle l'épée passe à la taille 1, 2, 3, 4.</summary>
         public static readonly int[] ForgeSteps = { 1, 6, 12, 20 };
-        private static readonly System.Collections.Generic.Dictionary<int, Texture2D> ForgeSheets = new System.Collections.Generic.Dictionary<int, Texture2D>();
+        private static readonly System.Collections.Generic.Dictionary<int, Texture2D> ForgeSheets = LocArt.Cache<int, Texture2D>();
         private readonly System.Collections.Generic.Dictionary<int, int> _forgeShown = new System.Collections.Generic.Dictionary<int, int>();
         /// <summary>Pour le test : taille d'épée affichée sur la carte du Crapaud (0 à 4, -1 s'il n'y a pas de Crapaud simple à l'écran).</summary>
         public int DebugForgeTier = -1;
@@ -45,7 +45,7 @@ namespace Deck.UI
         private Texture2D ForgeSheet(int tier)
         {
             if (tier <= 0) return FlipNamed("crapaud");
-            if (!ForgeSheets.TryGetValue(tier, out Texture2D t) || t == null) { t = Resources.Load<Texture2D>("CardFlips/flip_crapaud_forge" + tier); ForgeSheets[tier] = t; }
+            if (!ForgeSheets.TryGetValue(tier, out Texture2D t) || t == null) { t = LocArt.Load("CardFlips/flip_crapaud_forge" + tier); ForgeSheets[tier] = t; }
             return t;
         }
 
@@ -59,7 +59,7 @@ namespace Deck.UI
             // une carte encore à l'écran porte une de ces planches (écran de défaite, par exemple) : on attend qu'elle soit partie
             foreach (UnitW u in _unitsById.Values)
                 if (u.card != null && u.card.texture != null && u.card.texture.name.StartsWith("flip_crapaud_forge")) return;
-            foreach (Texture2D t in ForgeSheets.Values) if (t != null) Resources.UnloadAsset(t);
+            foreach (Texture2D t in ForgeSheets.Values) LocArt.Free(t);
             ForgeSheets.Clear();
         }
 

@@ -11,6 +11,7 @@ Le jeu reste écrit en français, partout dans le code. La traduction est ajout�
 - **L'affichage** : `UI/LocText.cs`. `.text` rend toujours le français ; l'écran montre la langue choisie. Le code et les essais au clic n'y voient donc rien.
 - **Le choix** : Réglages, page LANGUE. Au premier lancement, la langue de l'ordinateur (l'anglais si le jeu ne la parle pas).
   `-deck-en`, `-deck-es`, `-deck-it`, `-deck-de`, `-deck-ru`, `-deck-zh` forcent une langue ; les autres arguments `-deck-…` forcent le français.
+- **Les mots peints dans les images** : `Resources/Peints`, posés par `UI/LocArt.cs`. Mode d'emploi : [Docs/outils/langue/peints/LISEZMOI.md](../outils/langue/peints/LISEZMOI.md).
 - **Les polices** : le russe et le chinois ont les leurs, accrochées par `UI/LocFonts.cs` derrière celles du jeu (`Resources/Loc/Polices`, fabriquées par `Tools/polices/make_loc_fonts.py`).
 
 ## J'ai écrit un nouveau texte en français
@@ -19,7 +20,7 @@ Le jeu reste écrit en français, partout dans le code. La traduction est ajout�
 2. Voir ce qui manque dans le code (quelques secondes) : `dotnet run --project Docs/outils/langue`, et `-- es` pour l'espagnol, etc.
 3. Voir ce qui manque en jouant (des robots font 6 parties, environ une minute) : `dotnet run -c Release --project Prototype/AuthorityCheck -- anglais 6`,
    et `-- langue es 6` pour une autre langue.
-4. `dotnet test Prototype/Rules.Tests --filter "AnglaisTests|LanguesTests"`
+4. `dotnet test Prototype/Rules.Tests --filter "AnglaisTests|LanguesTests|MotsPeintsTests"`
 
 Les cartes, reliques, fioles, événements et « Comment jouer » doivent être traduits partout : l'essai le vérifie. Pour le reste, l'anglais dépanne.
 Si l'essai dit qu'un caractère chinois manque à la police, relancer `Tools/polices/make_loc_fonts.py`.
@@ -29,6 +30,18 @@ Si le point 2 montre un texte que personne ne lit (nom d'objet Unity, journal), 
 Pendant une vraie partie, le jeu écrit aussi ce qui lui a manqué dans `langue_manquants.txt`, dans son dossier de données (la langue, puis le texte).
 
 Ce que l'outil ne voit pas : un mot seul sans accent (« INVITER »), et une phrase qu'un modèle trop vague traduit à moitié. Pour les attraper, afficher les phrases en chinois et chercher celles où il reste des lettres latines. Le remède est toujours le même : la phrase exacte dans les six tables.
+
+## Comment une phrase trouve sa traduction
+
+Le moteur essaie dans cet ordre et s'arrête au premier succès. Inutile donc d'écrire une ligne pour chaque cas.
+
+1. La ligne exacte, en majuscules ou non : « QUITTER » trouve « Quitter ».
+2. La même avec d'autres nombres : « Inflige 12 dégâts. » trouve « Inflige 6 dégâts. ». Si le mot change avec le nombre : `[step|steps]`.
+3. Une phrase à trous, la plus précise d'abord : `{0} joue {1} sur {2}.` Chaque trou est traduit à part. Un trou ne passe jamais à la ligne suivante, sauf si la ligne de la table contient `\n`.
+4. Une phrase écrite avec ses balises passe avant la même sans elles : `<b>à {0} pas</b>…`. C'est le moyen de changer l'ordre des mots autour d'un gras ou d'une couleur.
+5. Des morceaux : ligne par ligne, phrase par phrase, puis de chaque côté de « , », « : », « · », « et ». La ponctuation suit la langue : « DIEU ! » n'a besoin que de « DIEU ».
+6. Rien ne va : un mot inconnu passe pour le nom d'un joueur et reste tel quel. C'est ainsi qu'un « Sinon, » français restait devant une phrase traduite. Le remède : la phrase entière dans la table.
+7. La ligne anglaise, puis le français.
 
 ## Dans le code
 
@@ -59,9 +72,11 @@ Les cinq autres langues : [glossaire.md](glossaire.md).
 | Conseil | Council | Atouts | Trumps |
 | Fiole | Vial | Relique | Relic |
 | piste | lead | fiche | record |
+| bulletin (de vote) | ballot | voter blanc | to abstain |
+| visé | targeted | pas (sur la carte) | step |
 | Taupe | Mole | Manchot | One-Armed Bandit |
 | le Lecteur | the Reader | le Livre | the Book |
 
 ## Pas traduit
 
-La voix du Lecteur (en français, sous-titrée) et les mots dessinés dans les images.
+La voix du Lecteur (en français, sous-titrée) et le mot à épeler sur la planche Ouija.

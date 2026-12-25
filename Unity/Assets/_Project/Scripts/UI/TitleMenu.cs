@@ -373,7 +373,7 @@ namespace Deck.UI
             if (_art == null) return false;
             if (i == 0)
             {
-                Texture2D[] heroes = { _art.rat, _art.crapaud, _art.hibou, _art.serpent };
+                Texture2D[] heroes = { LocArt.Of(_art.rat), LocArt.Of(_art.crapaud), LocArt.Of(_art.hibou), LocArt.Of(_art.serpent) };
                 foreach (Texture2D t in heroes) if (t == null) return false;
                 float[] rot = { 16f, 5f, -5f, -16f }, dx = { -84f, -29f, 29f, 84f }, dy = { 44f, 30f, 30f, 44f };
                 for (int k = 0; k < 4; k++)
@@ -446,7 +446,7 @@ namespace Deck.UI
             }
             Image eye = Img(pic, "picto_oeil", "Œil"); Local(eye.rectTransform, b.x, b.y - 38, 46, 30);
             // le petit héros qui grimpe de chapitre en chapitre quand on survole le panneau (polir, 21 décembre)
-            Texture2D hero = _art != null ? (_cls == "crapaud" ? _art.crapaud : _cls == "hibou" ? _art.hibou : _cls == "serpent" ? _art.serpent : _art.rat) : null;
+            Texture2D hero = _art != null ? LocArt.Of(_cls == "crapaud" ? _art.crapaud : _cls == "hibou" ? _art.hibou : _cls == "serpent" ? _art.serpent : _art.rat) : null;
             if (hero != null)
             {
                 RectTransform tok = UiKit.Rect("Petit héros qui monte", pic);

@@ -50,7 +50,7 @@ namespace Deck.UI
                 RectTransform still = UiKit.Rect("Carte", card);
                 still.anchorMin = Vector2.zero; still.anchorMax = Vector2.one; still.offsetMin = still.offsetMax = Vector2.zero;
                 var ri = still.gameObject.AddComponent<RawImage>();
-                ri.texture = _art != null ? _art.possede : null;
+                ri.texture = _art != null ? LocArt.Of(_art.possede) : null;
                 ri.raycastTarget = false;
             }
 

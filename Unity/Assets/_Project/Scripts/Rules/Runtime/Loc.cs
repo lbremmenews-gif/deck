@@ -26,7 +26,7 @@ namespace Deck.Rules
         /// Les petits mots et la ponctuation que le code colle entre deux morceaux traduits.
         private sealed class Speech
         {
-            public string And = " and ", Open = "\"", Close = "\"", Colon = ": ", Semi = "; ", Comma = ", ", Stop = ".", Shout = "{0}!", Ask = "{0}?";
+            public string And = " and ", Open = "\"", Close = "\"", Colon = ": ", Semi = "; ", Comma = ", ", Stop = ".", Shout = "{0}!", Ask = "{0}?", Between = ", ";
             public string[] Articles = new string[0];   // au milieu d'une phrase, l'article d'un nom perd sa majuscule
             public string[] Joined = new string[0];     // « de El » → « del » : avant, après, avant, après…
             public bool Cjk, KeepCase;                  // pas d'espace entre les mots ; les noms gardent leur majuscule
@@ -39,7 +39,7 @@ namespace Deck.Rules
             [Italian] = new Speech { And = " e ", Open = "«", Close = "»", Articles = new[] { "Il ", "Lo ", "La ", "L'", "I ", "Gli ", "Le " }, Joined = ItalianJoined() },
             [German] = new Speech { And = " und ", Open = "„", Close = "“", KeepCase = true },
             [Russian] = new Speech { And = " и ", Open = "«", Close = "»" },
-            [Chinese] = new Speech { And = "和", Open = "“", Close = "”", Colon = "：", Semi = "；", Comma = "，", Stop = "。", Shout = "{0}！", Ask = "{0}？", Cjk = true, KeepCase = true },
+            [Chinese] = new Speech { And = "和", Open = "“", Close = "”", Colon = "：", Semi = "；", Comma = "，", Between = "、", Stop = "。", Shout = "{0}！", Ask = "{0}？", Cjk = true, KeepCase = true },
         };
 
         /// « di il Rospo » → « del Rospo », « a la Civetta » → « alla Civetta »…
@@ -738,7 +738,8 @@ namespace Deck.Rules
             // Une longue liste : « Aile Repliée, Aube+, Miracle ».
             if (s.IndexOf(", ", StringComparison.Ordinal) != s.LastIndexOf(", ", StringComparison.Ordinal))
             {
-                string items = Join(s.Split(new[] { ", " }, StringSplitOptions.None), _speech.Comma, depth);
+                string[] parts = s.Split(new[] { ", " }, StringSplitOptions.None);
+                string items = Join(parts, Array.TrueForAll(parts, Capitalized) ? _speech.Between : _speech.Comma, depth);
                 if (items != null) return items;
             }
             if (s.IndexOf(" ; ", StringComparison.Ordinal) > 0)
@@ -757,7 +758,7 @@ namespace Deck.Rules
                     bool named = !_loose || sep == ", " || sep == " et ";   // « Loïc : blanc » : le nom d'un joueur reste tel quel
                     string ta = Translate(left, depth + 1), a = ta ?? (named && NameLike(left) ? left : null);
                     string tb = a == null ? null : Translate(right, depth + 1), b = a == null ? null : tb ?? (named && NameLike(right) ? right : null);
-                    if (a != null && b != null && (ta != null || tb != null) && (a != left || b != right || !named || !HasLetters(left) || !HasLetters(right))) return a + (sep == " et " ? _speech.And : sep == " : " ? _speech.Colon : sep == " ; " ? _speech.Semi : sep == ", " ? _speech.Comma : sep) + b;
+                    if (a != null && b != null && (ta != null || tb != null) && (a != left || b != right || !named || !HasLetters(left) || !HasLetters(right))) return a + (sep == " et " ? _speech.And : sep == " : " ? _speech.Colon : sep == " ; " ? _speech.Semi : sep == ", " ? Listed(left, right) ? _speech.Between : _speech.Comma : sep) + b;
                 }
             }
 
@@ -805,14 +806,20 @@ namespace Deck.Rules
         {
             if (s.IndexOf(", ", StringComparison.Ordinal) < 0) return null;
             string[] parts = s.Split(new[] { ", " }, StringSplitOptions.None);
+            string sep = parts.Length > 2 ? Array.TrueForAll(parts, Capitalized) ? _speech.Between : _speech.Comma : Listed(parts[0], parts[1]) ? _speech.Between : _speech.Comma;
             for (int i = 0; i < parts.Length; i++)
             {
                 bool plus = parts[i].EndsWith("+", StringComparison.Ordinal);
                 if (!Exact.TryGetValue(plus ? parts[i].Substring(0, parts[i].Length - 1) : parts[i], out string t)) return null;
                 parts[i] = plus ? t + "+" : t;
             }
-            return string.Join(_speech.Comma, parts);
+            return string.Join(sep, parts);
         }
+
+        /// Une liste de noms (« Le Rat, Loïc et Zorglub »), pas une phrase (« Sinon, personne n'a rien ») : le chinois ne met pas la même virgule.
+        private static bool Listed(string left, string right) => Capitalized(left) && Capitalized(right) && (ArticleRx.IsMatch(left) || ArticleRx.IsMatch(right) || NameLike(left) && !Exact.ContainsKey(left));
+        private static bool Capitalized(string s) => s.Length > 0 && char.IsUpper(s[0]);
+        private static readonly Regex ArticleRx = new Regex(@"^(?:Le|La|Les) |^L'", RegexOptions.Compiled);
 
         private static readonly Regex VoteRx = new Regex(@", (?=\d+ pour « )", RegexOptions.Compiled);
 
