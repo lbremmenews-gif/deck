@@ -950,7 +950,7 @@ Il ouvre. Ça sent le renfermé et la fête.	Он открывает. Пахне
 Vide	Пусто
 Personne ne reçoit rien.	Никто ничего не получает.
 Il ouvre. Des mites, un cintre : le reliquaire est vide.	Он открывает. Моль, вешалка: реликварий пуст.
-Le Couronnement	Коронация
+Le Couronnement	Корона
 Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu'une tête.	На подушке лежит нечто слишком красивое для вас. Ему нужна только одна голова.
 Désigner qui la reçoit	Выбрать, кто получит
 Il choisit une relique insigne parmi trois.	Он выбирает одну великую реликвию из трёх.
@@ -1081,10 +1081,10 @@ Un chasseur parti à contresens dévale la pente	Охотник, пошедши�
 {0} chasseurs partis à contresens dévalent la pente	Охотников, пошедших не туда и скатившихся по склону: {0}
 Le guide jure que le dahu a les pattes plus courtes d'un côté : « Faut tous tourner dans le même sens. »	Проводник клянётся, что у даху с одной стороны лапы короче: «Надо всем идти в одну сторону.»
 Chacun choisit son sens en secret. Le sens le plus nombreux gagne son choix ; les autres perdent 6 PV. À deux contre deux, il ne se passe rien. On lira le compte, jamais qui.	Каждый тайно выбирает сторону. Большинство получает своё; остальные теряют 6 ОЗ. Двое на двое — ничего не происходит. Объявят счёт, но не имена.
-Par la gauche	Слева
+Par la gauche	Влево
 S'il l'emporte, chaque chasseur de ce côté améliore deux cartes.	Если победит, каждый охотник этой стороны улучшает две карты.
 Pris à revers, le dahu tombe dans le sac. Il connaît de très bons coups.	Застигнутый с тыла, даху падает в мешок. Он знает отличные приёмы.
-Par la droite	Справа
+Par la droite	Вправо
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	Если победит, каждый охотник этой стороны получает 8 ОЗ и 20 монет.
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	Даху сдаётся сам. У него есть травяной чай, и он выкупает у вас мешок.
 La Pilule	Таблетка
@@ -1444,7 +1444,7 @@ De l'encre fraîche : cette nuit, le possédé a retouché une fiche. Une des pi
 Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ?	Кто сильнее всех бил ангелов с последней ночи в Carole?
 Qui a le plus donné aux autres (armure, soins) ?	Кто больше всех дал другим (броня, лечение)?
 Qui a laissé le plus d'énergie sur la table ?	Кто оставил больше всего энергии на столе?
-Qui a laissé le plus de PV aux anges ?	Кто оставил ангелам больше всего ОЗ?
+Qui a laissé le plus de PV aux anges ?	У кого ангелы отняли больше всего ОЗ?
 Le Tronc	Ящик для пожертвований
 L'Établi	Верстак
 La Question de la Taupe	Вопрос Крота
@@ -1850,8 +1850,8 @@ Vous avez fait trop de pas : Melchisedec vient à vous.	Вы сделали сл
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	Вы сделали слишком много шагов: страж Двери идёт к вам сам.
 Une élection : la Dîme monte de 1.	Выборы: Десятина растёт на 1.
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	Новый одержимый: все его саботажи снова доступны, каждый по разу.
-Case faussée	Подделанная клетка
-Le possédé avait faussé cette case : la Porte a sauté ailleurs.	Одержимый подделал эту клетку: Дверь перескочила в другое место.
+Case faussée	Клетка с подвохом
+Le possédé avait faussé cette case : la Porte a sauté ailleurs.	Одержимый подготовил здесь подвох: Дверь перескочила в другое место.
 Les annonces d'avant ne valent plus rien.	Прежние объявления больше ничего не стоят.
 Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	На этой клетке ждал старший ангел: его выпустил одержимый.
 Un ange majeur	Старший ангел
@@ -1900,7 +1900,7 @@ joueur	игрок
 Il ne jure rien, cette fois.	На этот раз он ни в чём не клянётся.
 Gâter	Испортить
 Lâcher un ange majeur	Выпустить ангела
-Fausser la Porte	Подделать Дверь
+Fausser la Porte	Сбить Дверь с места
 Troubler la boule	Помутить шар
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Соседнее событие (или Сокровище) становится Алтарём Священника: стол теряет там ОЗ, Melchisedec крепнет. Стол ничего не видит.
 Une case voisine devient un mini-boss. La table ne voit rien.	Соседняя клетка становится мини-боссом. Стол ничего не видит.
@@ -1936,7 +1936,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	У него было время
 {0} On élit un autre Chef. {1} ne vote pas cette fois.	{0} Выбираем другого Вожака. {1} на этот раз не голосует.
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Только для тебя: до Двери {0}. Скажи столу, что хочешь.
 {0} annonce : la Porte est à {1}.	{0} объявляет: до Двери {1}.
-Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Эта клетка была подделана: Дверь перескочила в другое место. Прежние объявления больше ничего не стоят. {0}
+Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Эта клетка была с подвохом: Дверь перескочила в другое место. Прежние объявления больше ничего не стоят. {0}
 Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Корона одна. Кто её наденет, получит {0} макс. ОЗ, полное лечение, улучшенные карты ({1}) и пачку карт.
 Le bras de {0}	Рука: {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Плаха. Отдавший руку остаётся без энергии через ход. Взамен каждый получает реликвию и улучшенные карты: {0}.
@@ -2131,7 +2131,7 @@ La table inflige {0}.	Стол наносит {0}.
 {0} : {1} cartes dans le même tour.	{0}: карт за один ход {1}.
 {0} anges achevés.	Добито ангелов: {0}.
 {0} ange achevé.	Добито ангелов: {0}.
-{0} PV laissés aux anges.	Осталось ангелам: {0} ОЗ.
+{0} PV laissés aux anges.	Отнято ангелами: {0} ОЗ.
 La table : {0} dégâts en un seul tour.	Стол: {0} урона за один ход.
 {0} : {1}, place achetée au Diable.	{0}: {1}, место куплено у Дьявола.
 {0} : {1}, {2} délivrances avant lui.	{0}: {1}, избавлений до него: {2}.
@@ -2405,7 +2405,7 @@ Gros Poumons	Большие лёгкие
 Chacune de tes bulles vaut {p} de plus pendant tout le combat.	Весь бой каждый твой пузырь сильнее на {p}.
 Bulle Géante	Гигантский пузырь
 Souffle une bulle de {0} : elle éclatera sur TOUS les anges.	Пусти пузырь на {0}: он лопнет над ВСЕМИ ангелами.
-Marée Montante	Прилив
+Marée Montante	Вода прибывает
 Au début de ton tour, souffle une bulle de {p} sur un ange au hasard.	В начале своего хода пусти пузырь на {p} над случайным ангелом.
 XVII · L'Étoile	XVII · Звезда
 Pendant tout le combat, tes bulles éclatent deux fois.	Весь бой твои пузыри лопаются дважды.
@@ -2465,7 +2465,7 @@ Les Dents Longues	Длинные зубы
 Au début de ton tour, gagne {p} Croc.	В начале хода получи {p} Клык.
 Redevenir Loup	Снова стать волком
 À l'Affût	В засаде
-À l'Œil	На халяву
+À l'Œil	Не спуская глаз
 Mordiller	Покусывать
 Mords la cible {0} fois.	Укуси цель {0} [раз|раза|раз].
 Pas Bouger !	Сидеть!
@@ -2599,7 +2599,7 @@ Faux-Fuyant	Увёртка
 Coin de Pêche	Рыбное место
 Repêche la carte la plus chère de ta défausse : elle coûte 0 ce tour. Mue.	Вылови самую дорогую карту из сброса: в этот ход она стоит 0. Линька.
 Poisson d'Avril	Первоапрельская шутка
-Croc-en-Jambe	Подножка
+Croc-en-Jambe	Цап за ногу
 {0} dégâts. Mords la cible. Affaibli 1.	{0} урона. Укуси цель. Ослаблен 1.
 Battue	Облава
 {0} dégâts à TOUS les anges, le double sur ta Proie.	{0} урона ВСЕМ ангелам, вдвое больше по твоей Добыче.
@@ -2738,7 +2738,7 @@ La Coquille d'Œuf	Яичная скорлупа
 Au début de chaque tour, gagne 3 Armure.	В начале каждого хода получи 3 Брони.
 La Mouche du Coche	Назойливая муха
 Chaque fois qu'une de tes cartes te donne de l'Armure, un ennemi au hasard subit 3 dégâts.	Каждый раз, когда твоя карта даёт тебе Броню, случайный враг получает 3 урона.
-Le Dé Pipé	Краплёная кость
+Le Dé Pipé	Шулерская кость
 Au début de chaque combat, reçois 2 Babioles en main.	В начале каждого боя получи в руку 2 Безделушки.
 La Patte de Lapin	Кроличья лапка
 Tes Babioles font 2 dégâts de plus.	Твои Безделушки наносят на 2 урона больше.
@@ -2863,7 +2863,7 @@ Isolé	Изолирован
 Au prochain tour, il sera séparé de ses alliés.	В следующий ход будет отрезан от союзников.
 Engourdi	Онемение
 Main courte	Короткая рука
-Cuirasse	Панцирь
+Cuirasse	Кираса
 Forge	Кузница
 Le prochain coup d'ange sur lui passe à côté.	Следующий удар ангела по нему пройдёт мимо.
 Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.	В этот ход принимает удары ангелов вместо союзника, которого защищает.
@@ -3108,7 +3108,7 @@ Bagage {0} carte {1}	Багаж {0} карта {1}
 
 # CombatScreen.Changes.cs
 Son jeu ne change pas.	Колода не меняется.
-Laissée dans la nuée.	Осталась в туче.
+Laissée dans la nuée.	Осталась в облаке.
 Une carte morte.	Мёртвая карта.
 Nouvelle carte.	Новая карта.
 Améliorée.	Улучшена.
@@ -3551,8 +3551,8 @@ CRAAAC !	ХРУСЬ!
 TROP LENT	СЛИШКОМ МЕДЛЕННО
 C'ÉTAIT TOI !	ЭТО БЫЛО ТВОЁ ОТРАЖЕНИЕ!
 Bouge. Lequel n'est pas toi ?	Двигайся. Кто из них не ты?
-{0} balles	Пуль: {0}
-{0} balle	Пуль: {0}
+{0} balles	Попыток: {0}
+{0} balle	Попыток: {0}
 miroir {0} / 5	зеркало {0} / 5
 Qui venait juste après le spectre {0} ?	Кто ехал сразу за призраком {0}?
 
@@ -4000,10 +4000,10 @@ LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE, UNE FOIS	ОДЕРЖИМЫЙ ЕЩЁ 
 <s>LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE</s>   <i><size=90%>c'est fait</size></i>	<s>ОДЕРЖИМЫЙ ЕЩЁ МОЖЕТ ПЕРЕДВИНУТЬ ДВЕРЬ</s>   <i><size=90%>уже сделано</size></i>
 Plateau	Доска
 Région	Область
-FAUSSÉE	ПОДДЕЛАНА
+FAUSSÉE	С ПОДВОХОМ
  La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous.	 Стол ещё не видит эту клетку: что под ней, знаешь только ты.
  Tu la vois parce que tu es le Chef : le reste de la table, non. Dis-leur ce que tu veux.	 Ты видишь её, потому что ты Вожак; остальной стол не видит. Скажи им что хочешь.
- Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Ты подменяешь эту клетку: если стол войдёт, Дверь перескочит в другое место карты.
+ Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Эта клетка теперь с подвохом: если стол войдёт, Дверь перескочит в другое место карты.
 ICI	ТУТ
 Éveil	Пробуждение
 ÉVEIL DES ANGES	ПРОБУЖДЕНИЕ
@@ -4058,13 +4058,13 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	отметь соо�
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Шаг {0}  ·  {1}: до Двери {2} [шаг|шага|шагов]{3}
 La Longue-Vue : {0}	Подзорная труба: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Отметь сообщение: клетки на этом расстоянии загорятся. Отметь два, чтобы сопоставить.\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	У одержимого три саботажа клеток, по разу каждый (испортить событие, выпустить старшего ангела, подделать Дверь), и он может помутить шар, раз: {0}. Никогда не известно, какой израсходован. Новый одержимый получает все заново.
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	У одержимого три саботажа клеток, по разу каждый (испортить событие, выпустить старшего ангела, сбить Дверь с места), и он может помутить шар, раз: {0}. Никогда не известно, какой израсходован. Новый одержимый получает все заново.
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	ОДЕРЖИМЫЙ  ·  САБОТАЖЕЙ НА ПАРТИЮ: {0}
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	ОДЕРЖИМЫЙ  ·  САБОТАЖЕЙ НА ПАРТИЮ: {0}
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  нажми на клетку в фиолетовой рамке или на её направление
 encore {0} fois	ещё {0} [раз|раза|раз]
  C'est gratuit. Il te reste {0} fois.	 Это бесплатно. Осталось раз: {0}.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Кроме трёх глаз, у одержимого четыре саботажа: испортить событие, выпустить старшего ангела, подделать Дверь (по разу каждый) и помутить шар (раз: {0}). Никогда не известно, какой израсходован. Новый одержимый получает все заново.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Кроме трёх глаз, у одержимого четыре саботажа: испортить событие, выпустить старшего ангела, сбить Дверь с места (по разу каждый) и помутить шар (раз: {0}). Никогда не известно, какой израсходован. Новый одержимый получает все заново.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	Одержимый этого ещё не сделал. Один-единственный раз, во время голосования о направлении, он отправляет Дверь далеко отсюда, на невиданную клетку. Прежние слова не в счёт, и выбирают нового Вожака. Никто не знает, кто это сделал.
 {0} (traversée)	{0} (пройдено)
  La table, elle, croit voir : {0}.	 А столу кажется, что здесь: {0}.
@@ -4616,7 +4616,7 @@ aux {0}	{0}
 à la {0}	{0}
 toi {0}, rendu {1}	ты {0}, возврат {1}
 {0} {1}, rendu {2}	{0} {1}, возврат {2}
-Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Кровь, пролитая собственными картами: {0}. А вот удары ангелов не возвращаются никогда.
+Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Кровь, пролитая собственными картами: {0}. А вот отнятое ангелами не возвращается никогда.
 COMBAT N° {0}	БОЙ № {0}
 La Taupe a glissé une piste {0}.	Крот подсунул зацепку. Получатель: {0}.
 
@@ -4775,7 +4775,7 @@ Il ne se passe rien.	Ничего не происходит.
 Murmure	Шёпот
 Grippe	Грипп
 Parjure	Лжесвидетельство
-Faux pas	Оступь
+Faux pas	Ложный шаг
 Maléfice	Порча
 Un ange gagne de l'Armure.	Ангел получает Броню.
 Une Marque d'un ange s'efface : il faudra le marquer à nouveau.	Одна Метка ангела исчезает: придётся метить его заново.
@@ -5910,7 +5910,7 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 # Textes du 24 décembre
 PV PERDUS	ПОТЕРИ
 {0} est Chef.	{0} становится Вожаком.
-{0} : {1} PV laissés aux anges.	{0}: ангелам осталось {1} ОЗ.
+{0} : {1} PV laissés aux anges.	{0}: ангелы отняли {1} ОЗ.
 {0} : {1} dégâts en tout.	{0}: всего урона {1}.
 Un souvenir te revient	К тебе вернулось воспоминание
 {0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0} пускает пузырь ({1}) над всеми ангелами. Он лопнет в начале следующего хода.
@@ -5924,7 +5924,7 @@ Prêtre pour toujours	Священник вовек
 Quelle carte oublier ?	Какую карту забыть?
 Une amélioration offerte	Улучшение в подарок
 Combat	Бой
-Nuée	Туча
+Nuée	Облако
 DÉPART	СТАРТ
 ENCHAÎNEMENT ×5	СЕРИЯ ×5
 Change de forme, puis {0} dégâts à TOUS les anges.	Смени облик, затем {0} урона ВСЕМ ангелам.
@@ -5979,7 +5979,7 @@ dégâts d'un seul geste	урона одним движением
 cartes dans le même tour	карт за один ход
 anges achevés	ангелов добито
 ange achevé	ангел добит
-PV laissés aux anges	ОЗ оставлено ангелам
+PV laissés aux anges	ОЗ отнято ангелами
 place achetée au Diable, celle de {0}	место, купленное у Дьявола. Чьё: {0}
 places vendues par le Diable, la dernière à lui	мест продал Дьявол, последнее ему
 Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Ты священник вовек\nпо чину Melchisedec.

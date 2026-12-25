@@ -168,7 +168,7 @@ Il éclaire un héros : sa prochaine main est montrée à tous, et il prend les 
 Le Pendu	El Colgado
 Élite. Pendu par un pied à un clou du ciel, à la place d'une étoile. Il a dit ce qu'il a vu.	Élite. Colgado por un pie de un clavo del cielo, en el lugar de una estrella. Dijo lo que vio.
 Tête en bas	Cabeza abajo
-Aux tours pairs, la moitié de chaque coup revient à celui qui frappe. Aux tours impairs, il prend moitié plus.	En los turnos pares, la mitad de cada golpe vuelve a quien golpea. En los impares, recibe la mitad más.
+Aux tours pairs, la moitié de chaque coup revient à celui qui frappe. Aux tours impairs, il prend moitié plus.	En los turnos pares, la mitad de cada golpe vuelve a quien golpea. En los impares, recibe un 50 % más de daño.
 Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.	Boss. Nunca enseña la misma cara. Solo el Búho ve lo que prepara.
 Lune noire	Luna negra
 Un tour sur trois, seules les Marques la blessent. Ses intentions sont cachées.	Un turno de cada tres, solo las Marcas la hieren. Sus intenciones están ocultas.
@@ -187,10 +187,10 @@ Un tour, les Attaques coûtent 1 de plus ; le tour suivant, ce sont les Parades.
 L'Amoureux	El Enamorado
 Élite. L'archer vise encore l'endroit où se tenaient trois personnages.	Élite. El arquero sigue apuntando adonde estaban tres personajes.
 Le Préféré	El Preferido
-Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.	Se prenda del héroe que más lo hirió el turno anterior: lo golpea un 50 % más fuerte, y ese héroe solo le hace la mitad.
+Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.	Se prenda del héroe que más lo hirió el turno anterior: lo golpea un 50 % más fuerte, y ese héroe solo le hace la mitad de daño.
 Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.	Boss. Cuatro caras, una espada de fuego que gira. Mantiene cerrado el Jardín.
 Quatre Faces	Cuatro Caras
-Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.	Cambia de cara cada turno. El León hiere a quien lo golpea, el Buey se acoraza, el Águila ignora los golpes de menos de 9, la Mancha recibe la mitad más.
+Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.	Cambia de cara cada turno. El León hiere a quien lo golpea, el Buey se acoraza, el Águila ignora los golpes de menos de 9, la Mancha recibe un 50 % más de daño.
 Le Reflet	El Reflejo
 Plus grand que vous, et debout. Il suit avec un léger retard.	Más grande que tú, y de pie. Te sigue con un leve retraso.
 Votre image	Vuestra imagen
@@ -943,7 +943,7 @@ Il ouvre. Ça sent le renfermé et la fête.	Abre. Huele a cerrado y a fiesta.
 Vide	Vacío
 Personne ne reçoit rien.	Nadie recibe nada.
 Il ouvre. Des mites, un cintre : le reliquaire est vide.	Abre. Polillas, una percha: el relicario está vacío.
-Le Couronnement	La Coronación
+Le Couronnement	La Corona
 Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu'une tête.	Sobre un cojín, algo demasiado bello para vosotros. Solo quiere una cabeza.
 Désigner qui la reçoit	Elegir quién la recibe
 Il choisit une relique insigne parmi trois.	Elige una reliquia insigne entre tres.
@@ -1439,7 +1439,7 @@ De l'encre fraîche : cette nuit, le possédé a retouché une fiche. Une des pi
 Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ?	¿Quién ha golpeado más fuerte a los ángeles desde la última noche en el Carole?
 Qui a le plus donné aux autres (armure, soins) ?	¿Quién ha dado más a los demás (armadura, curas)?
 Qui a laissé le plus d'énergie sur la table ?	¿Quién ha dejado más energía sobre la mesa?
-Qui a laissé le plus de PV aux anges ?	¿Quién ha dejado más PV a los ángeles?
+Qui a laissé le plus de PV aux anges ?	¿Quién ha perdido más PV a manos de los ángeles?
 Le Tronc	El Cepillo
 Le Garde-Manger	La Despensa
 L'Établi	El Banco de Trabajo
@@ -1844,8 +1844,8 @@ Vous avez fait trop de pas : Melchisedec vient à vous.	Habéis dado demasiados 
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	Habéis dado demasiados pasos: el guardián de la Puerta viene a vosotros.
 Une élection : la Dîme monte de 1.	Una elección: el Diezmo sube 1.
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	Nuevo poseído: recupera todos sus sabotajes, cada uno una vez.
-Case faussée	Casilla falseada
-Le possédé avait faussé cette case : la Porte a sauté ailleurs.	El poseído había falseado esta casilla: la Puerta ha saltado a otra parte.
+Case faussée	Casilla trucada
+Le possédé avait faussé cette case : la Porte a sauté ailleurs.	El poseído había trucado esta casilla: la Puerta ha saltado a otra parte.
 Les annonces d'avant ne valent plus rien.	Los anuncios anteriores ya no valen nada.
 Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Un ángel mayor esperaba en esta casilla: el poseído lo había soltado ahí.
 Un ange majeur	Un ángel mayor
@@ -1894,7 +1894,7 @@ joueur	jugador
 Il ne jure rien, cette fois.	Esta vez no jura nada.
 Gâter	Estropear
 Lâcher un ange majeur	Soltar un ángel mayor
-Fausser la Porte	Falsear la Puerta
+Fausser la Porte	Trucar la Puerta
 Troubler la boule	Enturbiar la bola
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Un evento vecino (o el Tesoro) se convierte en un Altar del Sacerdote: la mesa pierde PV en él, Melchisedec se refuerza. Ella no ve nada.
 Une case voisine devient un mini-boss. La table ne voit rien.	Una casilla vecina se convierte en un miniboss. La mesa no ve nada.
@@ -1912,7 +1912,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Un pan partido, 
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec no ha abierto ningún ojo en este piso: el pan no le devuelve nada.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	El poseído aún no había saboteado ninguna casilla: el pan no le devuelve nada.
 Tu regagnes {0} PV.	Recuperas {0} PV.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Cada uno elige para sí, en secreto. Quien cree hace jurar una distancia a la mesa, cierta una vez de cada dos. Se sabrá cuántos creyeron, nunca quién.
+Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Cada uno elige para sí, en secreto. Si alguien cree en él, le jura a la mesa una distancia, cierta una vez de cada dos. Se sabrá cuántos creyeron, nunca quién.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	El Paraíso tiene {0} pisos. Cada uno tiene su Puerta vigilada. Arriba del todo, Melchisedec.
 Étage {0} sur {1} : {2}.	Piso {0} de {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Ante la Puerta del piso: {0}. La Noche lo ha alimentado: +{1} % de PV.
@@ -1931,7 +1931,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	Ha tenido tiempo de prepararse:
 {0} On élit un autre Chef. {1} ne vote pas cette fois.	{0} Se elige a otro Jefe. {1} no vota esta vez.
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Solo para ti: la Puerta está a {0}. Di lo que quieras a la mesa.
 {0} annonce : la Porte est à {1}.	{0} anuncia: la Puerta está a {1}.
-Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Esta casilla estaba falseada: la Puerta ha saltado a otra parte. Los anuncios anteriores ya no valen nada. {0}
+Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Esta casilla estaba trucada: la Puerta ha saltado a otra parte. Los anuncios anteriores ya no valen nada. {0}
 Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Una sola corona. Quien la lleva gana {0} PV máx., una cura completa, {1} cartas mejoradas y un paquete de cartas.
 Le bras de {0}	El brazo de {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Un tajo. Quien da su brazo se queda sin energía un turno de cada dos. A cambio, cada uno recibe una reliquia y {0} cartas mejoradas.
@@ -2088,7 +2088,7 @@ LE DERNIER MOT	LA ÚLTIMA PALABRA
 LE PAILLASSON	EL FELPUDO
 LES YEUX	LOS OJOS
 Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.	Apuesta ganada: los recuerdos son más raros, y cada uno cobra un extra.
-Objectif réussi. La Dîme te revient.	Objetivo cumplido. El Diezmo vuelve a ti.
+Objectif réussi. La Dîme te revient.	Objetivo cumplido. El Diezmo es tuyo.
 Le coffre	El cofre
 Un coffre. Une relique pour chacun : dites laquelle vous voulez.	Un cofre. Una reliquia para cada uno: decid cuál queréis.
 Les insignes	Las insignias
@@ -2125,7 +2125,7 @@ La table inflige {0}.	La mesa inflige {0}.
 {0} : {1} cartes dans le même tour.	{0}: {1} cartas en el mismo turno.
 {0} anges achevés.	{0} ángeles rematados.
 {0} ange achevé.	{0} ángel rematado.
-{0} PV laissés aux anges.	{0} PV dejados a los ángeles.
+{0} PV laissés aux anges.	{0} PV perdidos a manos de los ángeles.
 La table : {0} dégâts en un seul tour.	La mesa: {0} de daño en un solo turno.
 {0} : {1}, place achetée au Diable.	{0}: {1}, puesto comprado al Diablo.
 {0} : {1}, {2} délivrances avant lui.	{0}: {1}, {2} liberaciones antes de él.
@@ -2217,7 +2217,7 @@ Coup annulé	Golpe anulado
 Repos	Descanso
 Écluse	Esclusa
 Projecteur	Foco
-Tampon	Tampón
+Tampon	Sello
 L'Index	El Índice
 Coup	Golpe
 Coup caché	Golpe oculto
@@ -2377,7 +2377,7 @@ Une bulle de {0} flotte au-dessus de lui : elle éclatera sur lui à la fin de s
 La Proie de {0} : chacun de ses coups lui fait +{1} dégâts.	La Presa de {0}: cada uno de sus golpes le hace +{1} de daño.
 
 # ArcanaNewHeroes.cs
-Coup de Nageoire	Aletazo
+Coup de Nageoire	Golpe de Aleta
 {0} dégâts. Souffle une bulle de {1} sur la cible.	{0} de daño. Sopla una burbuja de {1} sobre el objetivo.
 Plongeon	Zambullida
 Souffle une bulle de {0} sur un ange : elle éclate au début de ton prochain tour.	Sopla una burbuja de {0} sobre un ángel: estalla al principio de tu próximo turno.
@@ -2454,7 +2454,7 @@ Les Dents Longues	Los Dientes Largos
 Au début de ton tour, gagne {p} Croc.	Al principio de tu turno, gana {p} Colmillo.
 Redevenir Loup	Volver a Ser Lobo
 À l'Affût	Al Acecho
-À l'Œil	Por la Cara
+À l'Œil	Ojo Avizor
 Mordiller	Mordisquear
 Mords la cible {0} fois.	Muerde al objetivo {0} [vez|veces].
 Pas Bouger !	¡Quieto!
@@ -2587,7 +2587,7 @@ Faux-Fuyant	Escapatoria
 Coin de Pêche	Rincón de Pesca
 Repêche la carte la plus chère de ta défausse : elle coûte 0 ce tour. Mue.	Repesca la carta más cara de tu descarte: cuesta 0 este turno. Muda.
 Poisson d'Avril	Inocente, Inocente
-Croc-en-Jambe	Zancadilla
+Croc-en-Jambe	Mordisco al Tobillo
 {0} dégâts. Mords la cible. Affaibli 1.	{0} de daño. Muerde al objetivo. Debilitado 1.
 Battue	Batida
 {0} dégâts à TOUS les anges, le double sur ta Proie.	{0} de daño a TODOS los ángeles, el doble a tu Presa.
@@ -2950,7 +2950,7 @@ La prise cède : {0} est libre, et il peut jouer.	La garra cede: {0} queda libre
 Une corde manque : chaque héros a 1 énergie de moins.	Falta una cuerda: cada héroe tiene 1 de energía menos.
 Tous ses yeux sont fermés	Todos sus ojos están cerrados
 À l'envers : la moitié de chaque coup vous revient	Del revés: la mitad de cada golpe os vuelve
-À l'endroit : il prend moitié plus	Del derecho: recibe la mitad más
+À l'endroit : il prend moitié plus	Del derecho: recibe un 50 % más de daño
 Lune noire : les Attaques ne lui font rien	Luna negra: los Ataques no le hacen nada
 Pleine lune (lune noire au prochain tour)	Luna llena (luna nueva en el próximo turno)
 Pleine lune	Luna llena
@@ -2958,7 +2958,7 @@ Les Attaques coûtent 1 de plus	Los Ataques cuestan 1 más
 Les Parades coûtent 1 de plus	Las Defensas cuestan 1 más
 Face du Lion : il blesse celui qui le frappe	Cara del León: hiere a quien lo golpea
 Face du Bœuf : il s'est cuirassé	Cara del Buey: se ha acorazado
-La Tache : il prend moitié plus	La Mancha: recibe la mitad más
+La Tache : il prend moitié plus	La Mancha: recibe un 50 % más de daño
 Il n'a plus de modèle	Ya no tiene modelo
 Réveillé	Despierto
 Dort	Duerme
@@ -3533,8 +3533,8 @@ CRAAAC !	¡CRAAAC!
 TROP LENT	DEMASIADO LENTO
 C'ÉTAIT TOI !	¡ERAS TÚ!
 Bouge. Lequel n'est pas toi ?	Muévete. ¿Cuál no eres tú?
-{0} balles	{0} balas
-{0} balle	{0} bala
+{0} balles	{0} tiros
+{0} balle	{0} tiro
 miroir {0} / 5	espejo {0} / 5
 Qui venait juste après le spectre {0} ?	¿Quién iba justo detrás del espectro {0}?
 
@@ -3980,10 +3980,10 @@ LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE, UNE FOIS	EL POSEÍDO AÚN PUEDE MOV
 <s>LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE</s>   <i><size=90%>c'est fait</size></i>	<s>EL POSEÍDO AÚN PUEDE MOVER LA PUERTA</s>   <i><size=90%>ya lo hizo</size></i>
 Plateau	Tablero
 Région	Región
-FAUSSÉE	FALSEADA
+FAUSSÉE	TRUCADA
  La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous.	 La mesa aún no ve esta casilla: solo tú sabes lo que hay debajo.
  Tu la vois parce que tu es le Chef : le reste de la table, non. Dis-leur ce que tu veux.	 La ves porque eres el Jefe; el resto de la mesa, no. Diles lo que quieras.
- Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Has falseado esta casilla: si la mesa entra en ella, la Puerta salta a otra parte del mapa.
+ Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Has trucado esta casilla: si la mesa entra en ella, la Puerta salta a otra parte del mapa.
 ICI	AQUÍ
 Éveil	Despertar
 ÉVEIL DES ANGES	DESPERTAR
@@ -4038,13 +4038,13 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	marca un anuncio: su
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Paso {0}  ·  {1}: la Puerta está a {2} [paso|pasos]{3}
 La Longue-Vue : {0}	El Catalejo: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Marca un anuncio: las casillas a esa distancia se iluminan. Marca dos para cruzarlos.\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	El poseído tiene tres sabotajes de casillas, una vez cada uno (estropear un evento, soltar un ángel mayor, falsear la Puerta), y puede enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	El poseído tiene tres sabotajes de casillas, una vez cada uno (estropear un evento, soltar un ángel mayor, trucar la Puerta), y puede enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	EL POSEÍDO  ·  QUEDAN {0} SABOTAJES EN LA PARTIDA
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	EL POSEÍDO  ·  QUEDA {0} SABOTAJE EN LA PARTIDA
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  haz clic en una casilla rodeada de violeta, o en su dirección
 encore {0} fois	{0} [vez|veces] más
  C'est gratuit. Il te reste {0} fois.	 Es gratis. Usos restantes: {0}.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor, falsear la Puerta (una vez cada uno) y enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor, trucar la Puerta (una vez cada uno) y enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	El poseído aún no lo ha hecho. Una sola vez, durante el voto de dirección, envía la Puerta lejos de aquí, a una casilla nunca vista. Los anuncios ya no valen nada, y se elige a un nuevo Jefe. Nadie sabe quién lo hizo.
 {0} (traversée)	{0} (recorrida)
  La table, elle, croit voir : {0}.	 La mesa, en cambio, cree ver: {0}.
@@ -4593,7 +4593,7 @@ aux {0}	a {0}
 à la {0}	a {0}
 toi {0}, rendu {1}	tú {0}, devuelto {1}
 {0} {1}, rendu {2}	{0} {1}, devuelto {2}
-Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Sangre derramada por sus propias cartas: {0}. Los golpes de los ángeles, esos, nunca se devuelven.
+Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Sangre derramada por sus propias cartas: {0}. Lo que quitan los ángeles nunca se devuelve.
 COMBAT N° {0}	COMBATE N.º {0}
 La Taupe a glissé une piste {0}.	El Topo ha pasado una pista {0}.
 
@@ -4819,7 +4819,7 @@ Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	
 1 point par Bouchée avalée, gardé toute la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	1 punto por cada Bocado tragado, conservado toda la partida (máximo {0}). Colmillazo y La Boa golpean más fuerte con él.
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	Tras {0} usos, la carta se mejora sola para toda la partida. El contador está en la esquina de su imagen.
 {0} Mention du bazar de Salem, pour toute la partie.	{0} Sello del bazar de Salem, para toda la partida.
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	«Forja 3»: La Espada gana 3 de daño para el combate. Si no la tienes, llega a tu mano. La Forja no pasa de {0}: entonces «La Coraza» llega a su mano.
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	«Forja 3»: La Espada gana 3 de daño para el combate. Si no la tienes, llega a tu mano. La Forja no pasa de {0}: entonces «La Coraza» llega a tu mano.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	«Forja 3»: La Espada gana 3 de daño para el combate. Si no la tienes, llega a tu mano. Con Forja {0}, se pone la coraza. La Forja no pasa de {1}.
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	La espada del Sapo cuesta 2 de energía y hace {0} de daño. Se queda en la mano, y cada Forja la refuerza.
 Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	Sin salida en los Backrooms. Durante {0} combates, cada turno, su primera carta se juega dos veces, y el primer golpe de ángel recibido también.
@@ -5888,7 +5888,7 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 # Textes du 24 décembre
 PV PERDUS	PÉRDIDA
 {0} est Chef.	{0} es el Jefe.
-{0} : {1} PV laissés aux anges.	{0}: {1} PV dejados a los ángeles.
+{0} : {1} PV laissés aux anges.	{0}: {1} PV perdidos a manos de los ángeles.
 {0} : {1} dégâts en tout.	{0}: {1} de daño en total.
 {0} subit {1} ({2} parés).	{0} recibe {1} ({2} [bloqueado|bloqueados]).
 {0} frappe {1} : {2} ({3} parés).	{0} golpea a {1}: {2} ({3} [bloqueado|bloqueados]).
@@ -5904,7 +5904,7 @@ Prêtre pour toujours	Sacerdote para siempre
 Quelle carte oublier ?	¿Qué carta olvidar?
 Une amélioration offerte	Una mejora gratis
 Combat	Combate
-Nuée	Enjambre
+Nuée	Nube
 DÉPART	SALIDA
 ENCHAÎNEMENT ×5	CADENA ×5
 Change de forme, puis {0} dégâts à TOUS les anges.	Cambia de forma, luego {0} de daño a TODOS los ángeles.
@@ -5959,7 +5959,7 @@ dégâts d'un seul geste	de daño de un solo gesto
 cartes dans le même tour	cartas en el mismo turno
 anges achevés	ángeles rematados
 ange achevé	ángel rematado
-PV laissés aux anges	PV dejados a los ángeles
+PV laissés aux anges	PV perdidos a manos de los ángeles
 place achetée au Diable, celle de {0}	puesto comprado al Diablo, el de {0}
 places vendues par le Diable, la dernière à lui	puestos vendidos por el Diablo, el último para él
 Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Tú eres sacerdote para siempre,\nsegún el orden de Melchisedec.

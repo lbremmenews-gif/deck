@@ -98,11 +98,21 @@ Les cinq autres langues : [glossaire.md](glossaire.md).
 | la Révélation | the Revelation | le révélé | the revealed one |
 | robot | bot | Pari | Wager |
 | bocal du Poisson | fishbowl | un pain (Pain, le jeton) | a loaf (Bread) |
+| Rodage | Practice | l'Auriculaire | the Pinky |
+| nuée | cloud | épreuve (mini-jeu) | challenge ; « trial » est le tribunal |
+| tenir Melchisedec | to control him | fausser (la Porte, une case) | to rig |
 
 - **Un héros** se dit « they » : « They gain 3 Block. » Seules la présentation des classes et les lignes « The Rat ends its turn » gardent « it », et le Lecteur dit « he ».
 - **Encore 3 tours** : « 3 more turns » ou « 3 left », jamais « still 3 ». **Une fois sur deux** : « half the time ».
 - **Maintiens le clic** : « Hold the mouse button ». **Clic droit** : « Right-click ».
 - **Le tribunal vote** : « the table holds a trial » ; un procès ne vote pas.
+- **Chacun** : « Everyone gains 20 coins ». « Each » vient après la quantité (« 20 coins each ») ou devant un nom (« each hero »), jamais seul en tête de phrase.
+- **Moitié plus fort** : « 50% harder », « 50% more damage » ; « à moitié » : « half damage ». **Le prochain coup d'ange** : « the next blow from an angel ».
+- **Les annonces ne valent plus rien** : « are then worth nothing » quand on explique la règle, « are worthless now » quand cela vient d'arriver.
+- **Le possessif** : « The Rat's hand », jamais « the hand of The Rat ». « of » reste quand le trou peut recevoir le nom d'un ange ou d'une relique, parfois long : « An eye of Gabriel of the Thousand Eyes closes ».
+- **Montrer une direction** : « pick a direction ». **Les fioles** n'ont pas de « The » : « The Rat drinks Candle Syrup. » Seules « The Mole's Herbal Tea » et « The Fathers' Liqueur » le gardent.
+- **PV laissés aux anges** : ceux que le héros a perdus, « HP lost to the angels ». Une première traduction disait l'inverse : relire une phrase courte avec le code sous les yeux.
+- **Les noms courts trompent** : lire la règle et l'image de la carte avant de traduire. « À l'Œil » (le Chien) veut dire surveiller, pas gratuit ; « Crochet » (le Serpent) est une dent, « Venom Fang » ; « Croc-en-Jambe » (le Chien) mord, « Croche-Patte » (le Rat) fait trébucher ; « Provocation » se dit « Taunt ». Deux cartes ne portent jamais le même nom dans une langue.
 
 ## Pas traduit
 
