@@ -3392,7 +3392,7 @@ dégâts	Schaden
 MELCHISÉDECH L'EMPORTE	MELCHISEDEK SIEGT
 L'ordonné	Der Geweihte
 Meilleur tour	Bester Zug
-REJOUER	NOCH MAL SPIELEN
+REJOUER	NOCH EINMAL
 QUITTER	BEENDEN
 Les anges retombent en papier.   +{0} pièces.	Die Engel fallen als Papier herab.   +{0} Münzen.
 Va avec : {0}…	Passt zu: {0} …
@@ -3430,12 +3430,12 @@ TES TROIS YEUX	DEINE DREI AUGEN
 chacun une fois par étage	jedes einmal pro Stockwerk
 PERDU	VERLOREN
 Il manquera au dernier combat.	Es wird im letzten Kampf fehlen.
-Il se rouvre à l'étage suivant.	Es öffnet sich im nächsten Stockwerk wieder.
+Il se rouvre à l'étage suivant.	Im nächsten Stockwerk wieder offen.
 PRÊT	BEREIT
 Clique-le pour viser.	Klicke darauf, um zu zielen.
 Au bas de la carte.	Unten auf der Karte.
 EN RÉSERVE	IN RESERVE
-Sur la carte, pendant le vote.	Auf der Karte, während der Abstimmung.
+Sur la carte, pendant le vote.	Auf der Karte, bei der Abstimmung.
 En combat, mais pas maintenant.	Im Kampf, aber nicht jetzt.
 Au prochain combat.	Im nächsten Kampf.
 TES SABOTAGES	DEINE SABOTAGEN
@@ -3804,7 +3804,7 @@ Bulletin secret.	Geheimer Stimmzettel.
 Désignez un joueur, à main levée.	Bestimmt einen Spieler, offen per Handzeichen.
 Il faut l'unanimité. Le vote est secret.	Es braucht Einstimmigkeit. Die Abstimmung ist geheim.
 Écris un nom en secret, ou rien à déclarer.	Schreib heimlich einen Namen oder nichts zu melden.
-VOCAL OUVERT	SPRACHCHAT OFFEN
+VOCAL OUVERT	SPRACHCHAT AN
 BULLETIN EN PLUS	ZUSÄTZLICHER STIMMZETTEL
 Chambre	Zimmer
 QUELLE CARTE ?	WELCHE KARTE?
@@ -3843,7 +3843,7 @@ Tu es prêt. {0}	Du bist bereit. {0}
 LE POSSÉDÉ ÉTAIT\n<size=30>{0}</size>	DER BESESSENE WAR\n<size=30>{0}</size>
 Chapitres franchis : {0}    ·    Exorcismes : {1}    ·    Erreurs du tribunal : {2}	Geschaffte Kapitel: {0}    ·    Exorzismen: {1}    ·    Irrtümer des Tribunals: {2}
 Étape {0}	Etappe {0}
-Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Offene Abstimmung: Jeder sieht die Stimmen. Bei Gleichstand entscheidet das Los.   Stimmen: {0} / {1}
+Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Offene Abstimmung. Bei Gleichstand entscheidet das Los.   Stimmen: {0} / {1}
 Main levée {0}	Handzeichen {0}
 
 # CombatScreen.FlyDeck.cs
@@ -3860,7 +3860,7 @@ OUBLIÉE	VERGESSEN
 GARDÉE	BEHALTEN
 clique-la pour l'oublier	klicken, um sie zu vergessen
 clique-la pour la garder	klicken, um sie zu behalten
-ton deck a {0} cartes ou moins	dein Deck hat {0} Karten oder weniger
+ton deck a {0} cartes ou moins	Deck: höchstens {0} Karten
 tu gardes {0} cartes	du behältst {0} Karten
 {0} Ton deck n'a pas plus de {1} cartes.	{0} Dein Deck hat nicht mehr als {1} Karten.
 {0} Salem a déjà choisi {1} cartes pour toi : tu changes ce que tu veux avant de payer.	{0} Salem hat schon {1} Karten für dich gewählt: Ändere vor dem Bezahlen, was du willst.
@@ -4002,7 +4002,7 @@ FAUSSÉE	GEFÄLSCHT
 Ici	Hier
 ICI	HIER
 Éveil	Erwachen
-ÉVEIL DES ANGES	ERWACHEN DER ENGEL
+ÉVEIL DES ANGES	ENGELERWACHEN
 Jauge de l'Éveil	Leiste des Erwachens
 L'Éveil des anges	Das Erwachen der Engel
 les Gardiens	die Wächter
@@ -4085,9 +4085,9 @@ Le feutre	Der Filzstift
 # CombatScreen.GridElect.cs
 A voté	Hat abgestimmt
 Réfléchit encore	Überlegt noch
-Chef sortant · ne vote pas	Scheidender Anführer · stimmt nicht ab
+Chef sortant · ne vote pas	Ex-Anführer · stimmt nicht
 Chef en place	Amtierender Anführer
-Tu es le Chef en place : vote pour un autre, ou blanc.	Du bist der amtierende Anführer: Stimm für einen anderen oder enthalte dich.
+Tu es le Chef en place : vote pour un autre, ou blanc.	Du bist der Anführer: Stimm für einen anderen oder gar nicht.
 Clique la carte de ton Chef : celle du Chef en place pour le garder.	Klicke auf die Karte deines Anführers: die des amtierenden, um ihn zu behalten.
 Clique la carte de celui que tu veux pour Chef.	Klicke auf die Karte dessen, den du als Anführer willst.
 Tout le monde a voté.	Alle haben abgestimmt.
@@ -4341,7 +4341,7 @@ Une 	Eine
 Insigne	Erhaben
 Mes reliques	Meine Relikte
 Pari tenu	Wette angenommen
-PARI TENU	WETTE ANGENOMMEN
+PARI TENU	GEWETTET
 La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.	Der Tisch hat die Wette angenommen: Die Engel schlagen härter zu, und die Andenken sind besser, wenn er diesen Kampf gewinnt.
 La règle	Die Regel
 Gâcher	Verderben
@@ -4374,7 +4374,7 @@ Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi 
 Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisédech entre dans l'un de vous.	Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck.\n\nGewinnst du, gehört das Spiel dir.\n\nVerlierst du, kehrst du mit deinem Deck vom ersten Tag zurück, {0}, und Melchisedek fährt in einen von euch.
 Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous.	Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck.\n\nGewinnst du, gehört das Spiel dir.\n\nVerlierst du, kehrst du mit deinem Deck vom ersten Tag zurück, und Melchisedek fährt in einen von euch.
 SE RÉVÉLER  <size=80%>· {0} PV</size>	SICH OFFENBAREN  <size=80%>· {0} LP</size>
-RÉVÉLER : ÉTAGE {0}	OFFENBAREN: STOCKWERK {0}
+RÉVÉLER : ÉTAGE {0}	OFFENBAREN: STOCK {0}
 Se révéler : à l'étage {0}	Sich offenbaren: im Stockwerk {0}
 Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'allume en combat : une seule fois, tu combats la table seul, avec ton propre deck.	Du kannst den Tisch noch nicht verlassen. Ab Stockwerk {0} leuchtet dieser Knopf im Kampf auf: Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck.
 
@@ -4398,7 +4398,7 @@ Vocal ouvert	Sprachchat offen
 c'est toi	das bist du
 Ta porte	Deine Tür
 TA PORTE	DEINE TÜR
-Ta porte est prise. Attends les autres, sans un mot.	Deine Tür ist gewählt. Warte auf die anderen, ohne ein Wort.
+Ta porte est prise. Attends les autres, sans un mot.	Deine Tür steht fest. Warte, ohne ein Wort.
 Clique une porte. Personne ne voit laquelle.	Klicke auf eine Tür. Niemand sieht, auf welche.
  Le désigné	 Der Bestimmte
  La désignée	 Die Bestimmte
@@ -4623,7 +4623,7 @@ La Taupe a glissé une piste {0}.	Der Maulwurf hat eine Spur zugesteckt: {0}.
 
 # CombatScreen.VoteCards.cs
 Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	In wem wohnt Melchisedek? Leg deine Akte auf einen Namen oder gib sie leer ab. Geheime Wahl.
-tu n'accuses personne	du beschuldigst niemanden
+tu n'accuses personne	niemand angeklagt
 Toujours deux suspects	Immer noch zwei Verdächtige
 tu ne nommes personne	du nennst niemanden
 Personne ne saura à qui tu as tendu ton pain.	Niemand wird erfahren, wem du dein Brot gereicht hast.
@@ -5850,7 +5850,7 @@ Oublier	Vergessen
 SÛR ?	SICHER?
 
 # TitleMenu.Table.cs
-Ton nom	Dein Name
+Ton nom	Name
 écris ton nom	schreib deinen Namen
 TABLE	TISCH
 COPIER	KOPIEREN
@@ -5929,6 +5929,9 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+vendu	verkauft
+offert	gratis
+FEUTRE	FILZSTIFT
 1 à 0	1 bis 0
 Clic droit	Rechtsklick
 Le bazar de Salem	Salems Basar

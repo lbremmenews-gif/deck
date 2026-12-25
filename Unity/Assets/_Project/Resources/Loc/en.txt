@@ -4550,7 +4550,7 @@ Bulletin secret.	Secret ballot.
 Désignez un joueur, à main levée.	Name a player, by show of hands.
 Il faut l'unanimité. Le vote est secret.	It takes unanimity. The vote is secret.
 Écris un nom en secret, ou rien à déclarer.	Write a name in secret, or nothing to declare.
-VOCAL OUVERT	VOICE CHAT OPEN
+VOCAL OUVERT	VOICE CHAT ON
 BULLETIN EN PLUS	EXTRA BALLOT
 Chambre	Room
 QUELLE CARTE ?	WHICH CARD?
@@ -4597,7 +4597,7 @@ Tu es prêt. {0}	You're ready. {0}
 LE POSSÉDÉ ÉTAIT\n<size=30>{0}</size>	THE POSSESSED WAS\n<size=30>{0}</size>
 Chapitres franchis : {0}    ·    Exorcismes : {1}    ·    Erreurs du tribunal : {2}	Chapters crossed: {0}    ·    Exorcisms: {1}    ·    Trial mistakes: {2}
 Étape {0}	Step {0}
-Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Show-of-hands vote: everyone sees the votes. On a tie, fate decides.   Votes: {0} / {1}
+Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Show of hands: everyone sees the votes. On a tie, fate decides.   Votes: {0} / {1}
 Main levée {0}	Show of hands {0}
 
 # CombatScreen.FlyDeck.cs
@@ -4878,7 +4878,7 @@ FEUTRE	MARKER
 # CombatScreen.GridElect.cs
 A voté	Voted
 Réfléchit encore	Still thinking
-Chef sortant · ne vote pas	Outgoing Chief · doesn't vote
+Chef sortant · ne vote pas	Ex-Chief · doesn't vote
 Chef en place	Chief in office
 Tu es le Chef en place : vote pour un autre, ou blanc.	You are the Chief in office: vote for someone else, or abstain.
 Clique la carte de ton Chef : celle du Chef en place pour le garder.	Click your Chief's card: the current Chief's to keep them.
@@ -7091,6 +7091,8 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+vendu	sold
+offert	free
 1 à 0	1 to 0
 Clic droit	Right click
 Le bazar de Salem	Salem's bazaar

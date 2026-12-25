@@ -3121,7 +3121,7 @@ Tes deux jetons. Lequel remontes-tu ?	I tuoi due gettoni. Quale riporti su?
 Les autres regardent. Ils ne sauront pas ce que tu avais en main.	Gli altri guardano. Non sapranno cosa avevi in mano.
 Lune	Luna
 Tout le monde dort. La Taupe répond à voix basse, à toi seul.	Dormono tutti. La Talpa risponde a bassa voce, solo a te.
-MICROS COUPÉS	MICROFONI SPENTI
+MICROS COUPÉS	MICROFONI MUTI
 pas encore de combat gagné	ancora nessun combattimento vinto
 déjà demandée cette nuit	già chiesta stanotte
 gratuite · choisis le combat ci-dessous	gratis · scegli il combattimento qui sotto
@@ -3303,7 +3303,7 @@ cet Atout	questa Briscola
 le Chef : on ne lui prend rien, on ne lui donne rien	il Capo: non gli si prende niente, non gli si dà niente
 Choisie	Scelta
 Tu es le Chef. Clique la carte à prendre, puis celui qui la reçoit. Ou ne prends rien.	Sei il Capo. Clicca la carta da prendere, poi chi la riceve. Oppure non prendere niente.
-ne rien prendre	non prendere niente
+ne rien prendre	niente, grazie
 Main à découvert	Mano scoperta
 la table voit ta main	il tavolo vede la tua mano
 tu n'épingles personne	non appunti nessuno
@@ -3833,7 +3833,7 @@ Tu es prêt. {0}	Sei pronto. {0}
 LE POSSÉDÉ ÉTAIT\n<size=30>{0}</size>	IL POSSEDUTO ERA\n<size=30>{0}</size>
 Chapitres franchis : {0}    ·    Exorcismes : {1}    ·    Erreurs du tribunal : {2}	Capitoli superati: {0}    ·    Esorcismi: {1}    ·    Errori del tribunale: {2}
 Étape {0}	Tappa {0}
-Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Voto per alzata di mano: ognuno vede i voti. In caso di parità, decide la sorte.   Voti: {0} / {1}
+Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Voto per alzata di mano. In caso di parità, decide la sorte.   Voti: {0} / {1}
 Main levée {0}	Mano alzata {0}
 
 # CombatScreen.FlyDeck.cs
@@ -3986,7 +3986,7 @@ FAUSSÉE	FALSATA
  Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Hai falsato questa casella: se il tavolo ci entra, la Porta salta altrove sulla mappa.
 ICI	QUI
 Éveil	Risveglio
-ÉVEIL DES ANGES	RISVEGLIO DEGLI ANGELI
+ÉVEIL DES ANGES	RISVEGLIO ANGELI
 Jauge de l'Éveil	Barra del Risveglio
 L'Éveil des anges	Il Risveglio degli angeli
 les Gardiens	i Guardiani
@@ -4069,15 +4069,15 @@ Le feutre	Il pennarello
 # CombatScreen.GridElect.cs
 A voté	Ha votato
 Réfléchit encore	Ci pensa ancora
-Chef sortant · ne vote pas	Capo uscente · non vota
+Chef sortant · ne vote pas	Ex Capo · non vota
 Chef en place	Capo in carica
 Tu es le Chef en place : vote pour un autre, ou blanc.	Sei il Capo in carica: vota per un altro, o scheda bianca.
 Clique la carte de ton Chef : celle du Chef en place pour le garder.	Clicca la carta del tuo Capo: quella del Capo in carica per tenerlo.
 Clique la carte de celui que tu veux pour Chef.	Clicca la carta di chi vuoi come Capo.
 Tout le monde a voté.	Hanno votato tutti.
 Bulletin blanc	Scheda bianca
-<u>tu votes blanc</u>	<u>voti scheda bianca</u>
-<u>voter blanc</u>	<u>votare scheda bianca</u>
+<u>tu votes blanc</u>	<u>voti bianco</u>
+<u>voter blanc</u>	<u>vota bianco</u>
 Vote blanc	Voto bianco
 Bulletin plié	Scheda piegata
 Voter pour {0}	Vota per {0}
@@ -4089,8 +4089,8 @@ Rose des vents	Rosa dei venti
 Clique une branche de la rose, ou une case voisine sur la carte.	Clicca una punta della rosa, o una casella vicina sulla mappa.
 Mon vote	Il mio voto
 mon vote	il mio voto
-<u>Tu votes blanc</u>	<u>Voti scheda bianca</u>
-<u>Voter blanc</u>	<u>Votare scheda bianca</u>
+<u>Tu votes blanc</u>	<u>Voti bianco</u>
+<u>Voter blanc</u>	<u>Vota bianco</u>
 Tu montres le {0}. Tu peux encore changer.	Indichi {0}. Puoi ancora cambiare.
 Clique un sceau pour voter. {0} votes sur {1}.	Clicca un sigillo per votare. {0} voti su {1}.
 
@@ -4160,7 +4160,7 @@ cartes, mentions, fioles, une nuit de plus	carte, timbri, fiale, una notte in pi
 Prix	Prezzo
 QUELLE CARTE OUBLIER ?	QUALE CARTA DIMENTICARE?
 mention 	timbro 
-OUBLIER	DIMENTICARE
+OUBLIER	SCORDARE
 Étiquette grise : il te manque des pièces.	Etichetta grigia: ti mancano monete.
 Survole un article pour le lire en grand. Clique pour acheter.	Passa sopra un articolo per leggerlo in grande. Clicca per comprare.
 Sur une carte qui coûte 2 ou plus.	Su una carta che costa 2 o più.
@@ -4321,7 +4321,7 @@ Un 	Un
 Une 	Una 
 Insigne	Insigne
 Mes reliques	Le mie reliquie
-PARI TENU	SCOMMESSA ACCETTATA
+PARI TENU	SCOMMESSO
 La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.	Il tavolo ha accettato la Scommessa: gli angeli colpiscono più forte, e i souvenir sono migliori se vince questo combattimento.
 La règle	La regola
 Gâcher	Rovinare
@@ -4376,7 +4376,7 @@ Grande carte	Grande mappa
 Mon bulletin	La mia scheda
 c'est toi	sei tu
 TA PORTE	LA TUA PORTA
-Ta porte est prise. Attends les autres, sans un mot.	La tua porta è presa. Aspetta gli altri, senza una parola.
+Ta porte est prise. Attends les autres, sans un mot.	La tua porta è scelta. Aspetta in silenzio.
 Clique une porte. Personne ne voit laquelle.	Clicca una porta. Nessuno vede quale.
  Le désigné	 Il designato
  La désignée	 La designata
@@ -4593,7 +4593,7 @@ aux {0}	a {0}
 toi {0}, rendu {1}	tu {0}, reso {1}
 {0} {1}, rendu {2}	{0} {1}, reso {2}
 Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Sangue versato dalle proprie carte: {0}. I colpi degli angeli, quelli, non vengono mai resi.
-COMBAT N° {0}	COMBATTIMENTO N. {0}
+COMBAT N° {0}	SCONTRO N. {0}
 La Taupe a glissé une piste {0}.	La Talpa ha passato una pista {0}.
 
 # CombatScreen.VoteCards.cs
@@ -5807,7 +5807,7 @@ REPRENDRE	RIPRENDI
 SÛR ?	SICURO?
 
 # TitleMenu.Table.cs
-Ton nom	Il tuo nome
+Ton nom	Nome
 écris ton nom	scrivi il tuo nome
 TABLE	TAVOLO
 COPIER	COPIA
@@ -5885,6 +5885,9 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+vendu	venduto
+offert	offerto
+FEUTRE	PENNARELLO
 1 à 0	1 a 0
 Clic droit	Clic destro
 Le bazar de Salem	Il bazar di Salem

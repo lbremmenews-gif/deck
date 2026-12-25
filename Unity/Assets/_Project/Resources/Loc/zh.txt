@@ -5877,6 +5877,9 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+vendu	已售
+offert	免费
+FEUTRE	记号笔
 1 à 0	1到0
 Clic droit	右键
 Le bazar de Salem	塞勒姆的集市

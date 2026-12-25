@@ -3426,7 +3426,7 @@ TES TROIS YEUX	TUS TRES OJOS
 chacun une fois par étage	cada uno una vez por piso
 PERDU	PERDIDO
 Il manquera au dernier combat.	Faltará en el último combate.
-Il se rouvre à l'étage suivant.	Se vuelve a abrir en el piso siguiente.
+Il se rouvre à l'étage suivant.	Vuelve a abrirse en el próximo piso.
 PRÊT	LISTO
 Clique-le pour viser.	Haz clic para apuntar.
 Au bas de la carte.	Abajo del mapa.
@@ -3835,7 +3835,7 @@ Tu es prêt. {0}	Todo listo. {0}
 LE POSSÉDÉ ÉTAIT\n<size=30>{0}</size>	EL POSEÍDO ERA\n<size=30>{0}</size>
 Chapitres franchis : {0}    ·    Exorcismes : {1}    ·    Erreurs du tribunal : {2}	Capítulos superados: {0}    ·    Exorcismos: {1}    ·    Errores del tribunal: {2}
 Étape {0}	Etapa {0}
-Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Voto a mano alzada: cada uno ve los votos. En caso de empate, decide la suerte.   Votos: {0} / {1}
+Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Voto a mano alzada. Si hay empate, decide la suerte.   Votos: {0} / {1}
 Main levée {0}	Mano alzada {0}
 
 # CombatScreen.FlyDeck.cs
@@ -3988,7 +3988,7 @@ FAUSSÉE	FALSEADA
  Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Has falseado esta casilla: si la mesa entra en ella, la Puerta salta a otra parte del mapa.
 ICI	AQUÍ
 Éveil	Despertar
-ÉVEIL DES ANGES	DESPERTAR DE LOS ÁNGELES
+ÉVEIL DES ANGES	DESPERTAR
 Jauge de l'Éveil	Barra del Despertar
 L'Éveil des anges	El Despertar de los ángeles
 les Gardiens	los Guardianes
@@ -4071,7 +4071,7 @@ Le feutre	El rotulador
 # CombatScreen.GridElect.cs
 A voté	Ha votado
 Réfléchit encore	Aún lo piensa
-Chef sortant · ne vote pas	Jefe saliente · no vota
+Chef sortant · ne vote pas	Ex Jefe · no vota
 Chef en place	Jefe actual
 Tu es le Chef en place : vote pour un autre, ou blanc.	Eres el Jefe actual: vota por otro, o en blanco.
 Clique la carte de ton Chef : celle du Chef en place pour le garder.	Haz clic en la carta de tu Jefe: la del actual para conservarlo.
@@ -4324,7 +4324,7 @@ Un 	Un
 Une 	Una 
 Insigne	Insigne
 Mes reliques	Mis reliquias
-PARI TENU	APUESTA ACEPTADA
+PARI TENU	APOSTADO
 La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.	La mesa ha aceptado la Apuesta: los ángeles golpean más fuerte, y los recuerdos son mejores si gana este combate.
 La règle	La regla
 Gâcher	Estropear
@@ -4379,7 +4379,7 @@ Grande carte	Gran mapa
 Mon bulletin	Mi papeleta
 c'est toi	eres tú
 TA PORTE	TU PUERTA
-Ta porte est prise. Attends les autres, sans un mot.	Tu puerta está elegida. Espera a los demás, sin decir palabra.
+Ta porte est prise. Attends les autres, sans un mot.	Tu puerta está elegida. Espera en silencio.
 Clique une porte. Personne ne voit laquelle.	Haz clic en una puerta. Nadie ve cuál.
  Le désigné	 El señalado
  La désignée	 La señalada
@@ -5888,6 +5888,9 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+vendu	vendido
+offert	gratis
+FEUTRE	ROTULADOR
 1 à 0	1 a 0
 Clic droit	Clic derecho
 Le bazar de Salem	El bazar de Salem
@@ -6175,7 +6178,7 @@ INTRUSIONS : {0} / {1}	INTRUSIONES: {0} / {1}
 On gratte à une porte…	Algo araña una puerta…
 CHASSÉE !	¡AHUYENTADA!
 PAR OÙ ELLES ARRIVENT	POR DÓNDE LLEGAN
-VOUS	VOSOTROS
+VOUS	AQUÍ
 FERMÉE	CERRADA
 OUVERTE	ABIERTA
 Ta pioche	Tu pila de robo

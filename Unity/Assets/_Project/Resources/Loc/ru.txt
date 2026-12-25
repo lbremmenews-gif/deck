@@ -3140,7 +3140,7 @@ Tes deux jetons. Lequel remontes-tu ?	Два твоих жетона. Какой
 Les autres regardent. Ils ne sauront pas ce que tu avais en main.	Остальные смотрят. Они не узнают, что было у тебя в руке.
 Lune	Луна
 Tout le monde dort. La Taupe répond à voix basse, à toi seul.	Все спят. Крот отвечает шёпотом, только тебе.
-MICROS COUPÉS	МИКРОФОНЫ ВЫКЛЮЧЕНЫ
+MICROS COUPÉS	МИКРОФОНЫ ВЫКЛ.
 pas encore de combat gagné	выигранных боёв пока нет
 déjà demandée cette nuit	уже спрошено этой ночью
 gratuite · choisis le combat ci-dessous	бесплатно · выбери бой ниже
@@ -3443,7 +3443,7 @@ TES TROIS YEUX	ТВОИ ТРИ ГЛАЗА
 chacun une fois par étage	каждый раз за этаж
 PERDU	ПОТЕРЯН
 Il manquera au dernier combat.	Его не будет в последнем бою.
-Il se rouvre à l'étage suivant.	Снова откроется на следующем этаже.
+Il se rouvre à l'étage suivant.	Откроется на следующем этаже.
 PRÊT	ГОТОВ
 Clique-le pour viser.	Нажми, чтобы прицелиться.
 Au bas de la carte.	Внизу карты.
@@ -3816,7 +3816,7 @@ Bulletin secret.	Тайный бюллетень.
 Désignez un joueur, à main levée.	Выберите игрока, открытым голосованием.
 Il faut l'unanimité. Le vote est secret.	Нужно единогласие. Голосование тайное.
 Écris un nom en secret, ou rien à déclarer.	Тайно напиши имя или «нечего заявить».
-VOCAL OUVERT	ГОЛОСОВОЙ ЧАТ ОТКРЫТ
+VOCAL OUVERT	ГОЛОС ВКЛЮЧЁН
 BULLETIN EN PLUS	ЛИШНИЙ БЮЛЛЕТЕНЬ
 Chambre	Комната
 QUELLE CARTE ?	КАКУЮ КАРТУ?
@@ -3855,7 +3855,7 @@ Tu es prêt. {0}	Готово. {0}
 LE POSSÉDÉ ÉTAIT\n<size=30>{0}</size>	ОДЕРЖИМЫМ БЫЛ ИГРОК\n<size=30>{0}</size>
 Chapitres franchis : {0}    ·    Exorcismes : {1}    ·    Erreurs du tribunal : {2}	Пройдено глав: {0}    ·    Экзорцизмов: {1}    ·    Ошибок трибунала: {2}
 Étape {0}	Этап {0}
-Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Открытое голосование: голоса видны всем. При ничьей решает жребий.   Голоса: {0} / {1}
+Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Открытое голосование. При ничьей решает жребий.   Голоса: {0} / {1}
 Main levée {0}	Поднятая рука {0}
 
 # CombatScreen.FlyDeck.cs
@@ -3870,7 +3870,7 @@ OUBLIÉE	ЗАБЫТА
 GARDÉE	ОСТАВЛЕНА
 clique-la pour l'oublier	нажми, чтобы забыть
 clique-la pour la garder	нажми, чтобы оставить
-ton deck a {0} cartes ou moins	в твоей колоде не больше карт, чем {0}
+ton deck a {0} cartes ou moins	в колоде не больше {0} карт
 tu gardes {0} cartes	ты оставляешь карт: {0}
 {0} Ton deck n'a pas plus de {1} cartes.	{0} В твоей колоде не больше карт, чем {1}.
 {0} Salem a déjà choisi {1} cartes pour toi : tu changes ce que tu veux avant de payer.	{0} Салем уже выбрал для тебя карт: {1}. До оплаты можешь менять что угодно.
@@ -3928,7 +3928,7 @@ De source sûre	Из надёжного источника
 Toi seul l'as vu	Видно только тебе
 LE PARADIS	РАЙ
 Le Paradis	Рай
-cases sombres : toi seul les vois	тёмные клетки видишь только ты
+cases sombres : toi seul les vois	тёмные клетки: только тебе
   ·  tribunal à la fin de l'étage	  ·  трибунал в конце этажа
 La marche	Поход
 Plus la table marche, plus les anges sont forts, et Melchisédech aussi.	Чем дольше идёт стол, тем сильнее ангелы, да и Мелхиседек тоже.
@@ -4008,7 +4008,7 @@ FAUSSÉE	ПОДДЕЛАНА
  Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Ты подменяешь эту клетку: если стол войдёт, Дверь перескочит в другое место карты.
 ICI	ЗДЕСЬ
 Éveil	Пробуждение
-ÉVEIL DES ANGES	ПРОБУЖДЕНИЕ АНГЕЛОВ
+ÉVEIL DES ANGES	ПРОБУЖДЕНИЕ
 Jauge de l'Éveil	Шкала Пробуждения
 L'Éveil des anges	Пробуждение ангелов
 les Gardiens	Стражи
@@ -4091,14 +4091,14 @@ Le feutre	Фломастер
 # CombatScreen.GridElect.cs
 A voté	Голос отдан
 Réfléchit encore	Ещё думает
-Chef sortant · ne vote pas	Прежний Вожак · не голосует
+Chef sortant · ne vote pas	Экс-Вожак · без голоса
 Chef en place	Нынешний Вожак
 Tu es le Chef en place : vote pour un autre, ou blanc.	Ты нынешний Вожак: голосуй за другого или воздержись.
 Clique la carte de ton Chef : celle du Chef en place pour le garder.	Нажми на карту своего Вожака: на карту нынешнего, чтобы его оставить.
 Clique la carte de celui que tu veux pour Chef.	Нажми на карту того, кого хочешь видеть Вожаком.
 Tout le monde a voté.	Проголосовали все.
 Bulletin blanc	Пустой бюллетень
-<u>tu votes blanc</u>	<u>ты воздерживаешься</u>
+<u>tu votes blanc</u>	<u>ты воздержался</u>
 <u>voter blanc</u>	<u>воздержаться</u>
 Vote blanc	Воздержание
 Bulletin plié	Сложенный бюллетень
@@ -4111,7 +4111,7 @@ Rose des vents	Роза ветров
 Clique une branche de la rose, ou une case voisine sur la carte.	Нажми на луч розы ветров или на соседнюю клетку карты.
 Mon vote	Мой голос
 mon vote	мой голос
-<u>Tu votes blanc</u>	<u>Ты воздерживаешься</u>
+<u>Tu votes blanc</u>	<u>Ты воздержался</u>
 <u>Voter blanc</u>	<u>Воздержаться</u>
 Tu montres le {0}. Tu peux encore changer.	Ты указываешь на {0}. Ещё можно передумать.
 Clique un sceau pour voter. {0} votes sur {1}.	Нажми на печать, чтобы проголосовать. Голосов: {0} из {1}.
@@ -4347,7 +4347,7 @@ Un 	Это
 Une 	Это 
 Insigne	Великая
 Mes reliques	Мои реликвии
-PARI TENU	ПАРИ ПРИНЯТО
+PARI TENU	ПАРИ ЕСТЬ
 La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.	Стол принял Пари: ангелы бьют сильнее, но сувениры будут лучше, если он выиграет этот бой.
 La règle	Правило
 Gâcher	Испортить
@@ -5835,8 +5835,8 @@ SÛR ?	ТОЧНО?
 Ton nom	Твоё имя
 écris ton nom	напиши своё имя
 TABLE	СТОЛ
-COPIER	КОПИРОВАТЬ
-COPIÉ	СКОПИРОВАНО
+COPIER	КОПИЯ
+COPIÉ	ГОТОВО
 lit la fin…	читает концовку…
 choisit…	выбирает…
 réfléchit	думает
@@ -5910,6 +5910,9 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+vendu	продано
+offert	даром
+FEUTRE	МАРКЕР
 1 à 0	1 – 0
 Clic droit	ПКМ
 Le bazar de Salem	Базар Салема

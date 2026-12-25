@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 /// Relève toutes les phrases du jeu telles qu'elles seront affichées : « "Tu as " + n + " PV" » devient « Tu as {0} PV ».
 /// Les choix « n > 1 ? "s" : "" » donnent une phrase par cas.
 /// Usage, depuis la racine du dépôt : dotnet run --project Docs/outils/langue
+/// Avec « -- place es » : les textes qui n'ont pas la place (Place.cs).
 /// Écrit les phrases françaises qui n'ont pas encore d'anglais dans Resources/Loc/en.txt (rien : tout est traduit).
 /// Les noms d'objets, journaux et descriptions de dessins, jamais lus par un joueur, sont dans Docs/anglais/pas-affiches.txt ;
 /// « -- tout » les ajoute d'office à ce fichier (à ne faire qu'après avoir relu la liste).
@@ -26,6 +27,7 @@ internal static class Phrases
         string lang = a.FirstOrDefault(x => x.Length == 2) ?? "en";   // « es », « it », « de », « ru », « zh » : une autre table que l'anglaise
         const string Scripts = "Unity/Assets/_Project/Scripts", Hidden = "Docs/anglais/pas-affiches.txt";
         if (!Directory.Exists(Scripts)) { Console.WriteLine("À lancer depuis la racine du dépôt."); return; }
+        if (a.Contains("place")) { Place.Run(lang, Scripts, Samples, a.Contains("tout")); return; }
         var seen = new Dictionary<string, (List<string> parts, string at)>();
         foreach (string f in Directory.EnumerateFiles(Scripts, "*.cs", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal))
         {
@@ -63,6 +65,9 @@ internal static class Phrases
         foreach (var m in missing) Console.WriteLine(m.At + "\t" + m.Fr);
         Console.WriteLine(seen.Count + " phrases dans le code, " + missing.Count + " sans traduction (" + lang + ").");
     }
+
+    /// Toutes les formes d'un texte écrit en clair dans le code, un nombre dans chaque trou.
+    private static IEnumerable<string> Samples(ExpressionSyntax e) => !HasText(e) ? Enumerable.Empty<string>() : Cases(e).Select(v => string.Concat(Merge(v).Select(p => p.Lit ?? "12")));
 
     private static bool Try(string fr, string hole) => Deck.Rules.Loc.TryT(Hole.Replace(fr, hole)) != null;
 
