@@ -1,0 +1,20 @@
+// L'essai au clic du jeu (UI/ClickTest.cs) sans Unity : sa souris et son clavier à lui, l'heure avance image par image, une photo à chaque capture.
+//   nuage Clic --parle -deck-click-test <dossier> -deck-click-lots MJ [-deck-mj sacre,borgne]      (à lancer par clic.sh)
+using System; using System.Collections; using System.Collections.Generic; using System.Linq; using UnityEngine; using UnityEngine.InputSystem; using Deck.UI;
+public static partial class Plans
+{
+    public static IEnumerator Clic()
+    {
+        // la souris de la caméra ne sert pas : l'essai branche la sienne
+        Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current); Moteur.EachFrame.Add(InputSystem.Flush);
+        GameLaunch.Solo(false, SoloTest.SoloClass);   // comme le jeu exporté lancé avec -deck-click-test (Net/OnlineGame.cs)
+        Plateau.Partie(Graine, true);
+        float max = Film.N("max", 3600), dit = 0f; var montre = System.Diagnostics.Stopwatch.StartNew();
+        while (!Application.Fini && Time.unscaledTime < max)
+        {
+            yield return null;
+            if (Time.unscaledTime > dit + 30f) { dit = Time.unscaledTime; Console.WriteLine("[HEURE] " + dit.ToString("0") + " s jouées en " + montre.Elapsed.TotalSeconds.ToString("0") + " s"); }
+        }
+        Console.WriteLine(Application.Fini ? "essai fini" : "! essai coupé à " + max + " s");
+    }
+}

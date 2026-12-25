@@ -42,6 +42,13 @@ namespace Deck.UI
             if (f != null) AbductionShow(f, seat, limb, _v != null ? _v.playerId : -1);
         }
 
+        /// <summary>Une nouvelle partie commence sur le même écran : la scène de la partie d'avant ne reste pas par-dessus, à prendre les clics.</summary>
+        public void ForgetAbduction()
+        {
+            if (_abductLayer != null) Destroy(_abductLayer.gameObject);   // son animation voit que son calque n'est plus là, et s'arrête
+            _abductLayer = null;
+        }
+
         private static string AbductionLimb(string cls, int limb)
         {
             if (cls == "serpent") return "le bout de la queue en fer-blanc";

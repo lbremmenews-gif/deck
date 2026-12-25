@@ -524,6 +524,7 @@ namespace Deck.UI
             _lastPhase = null;
             _revealSeen.Clear();
             _lastLogCount = -1;
+            if (_combat != null) _combat.ForgetAbduction();
             FilmsForNewGame();
         }
 
