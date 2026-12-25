@@ -7376,6 +7376,43 @@ Surprise	Überraschung
 n'a rien entendu venir : il ne fait rien ce tour	hat euch nicht kommen hören: tut in diesem Zug nichts
 Le tricycle de l'hôtel	Das Dreirad des Hotels
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	Im nächsten Kampf hören euch die Engel nicht kommen: Sie setzen ihren ersten Zug aus.
+Le Trésor du Borgne	Der Schatz des Einäugigen
+Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.	Du hältst deine Stücke der Schatzkarte verkehrt herum: Nur die anderen sehen sie. Nur eins setzt das halbe Bild fort: Ruft, wer welches Stück spielen soll. Bei jedem Fehler bricht eine Bodenplatte weg.
+Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.	Klicke eins deiner Stücke an, um es zu spielen. Rechtsklick auf ein fremdes Stück: rufen, dass es gespielt werden soll.
+Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu.	Du siehst auch deine eigenen. Ruf das Stück, das dem richtigen ähnelt: Man wird glauben, du hast dich verguckt.
+La case du Trésor, et {0} pièces chacun.	Das Schatzfeld und je {0} Münzen.
+JOUE LE {0} !	SPIEL DIE {0}!
+FAUSSE NOTE !	FALSCHER TON!
+Merci ! Mais le trésor est sur une autre case.	Danke! Aber der Schatz ist auf einem anderen Feld.
+LA PORTE EST OUVERTE	DIE TÜR IST OFFEN
+Le Borgne avait tout prévu, sauf de remplir les coffres.	Der Einäugige hatte an alles gedacht, nur nicht daran, die Truhen zu füllen.
+PRESQUE !	FAST!
+La carte est trempée. On y devine encore une croix.	Die Schatzkarte ist klatschnass. Ein Kreuz ist noch zu erkennen.
+PLOUF !	PLATSCH!
+L'orgue joue encore, mais en bulles.	Die Orgel spielt weiter, aber in Blasen.
+« Merci ! Mais le trésor est sur une autre case » : à {0} d'ici, marqué sur la carte de tous.	„Danke! Aber der Schatz ist auf einem anderen Feld.“ Entfernung: {0}, auf allen Karten markiert.
+La carte a des trous, mais on devine le trésor : à {0} d'ici, marqué sur la carte de tous.	Die Schatzkarte hat Löcher, aber der Schatz ist zu erahnen. Entfernung: {0}, auf allen Karten markiert.
+« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà.	„Danke! Aber der Schatz ist auf einem anderen Feld.“ Ihr wusstet schon, auf welchem.
+Sous la pancarte, chacun ramasse {0} pièces.	Unter dem Schild sammeln alle je {0} Münzen auf.
+Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	Das Kreuz kanntet ihr schon. Beim Hinausgehen sammeln alle je {0} Münzen auf.
+Le sol s'est écroulé avant la fin : chacun perd {0} PV.	Der Boden ist vor dem Ende eingestürzt: Alle verlieren {0} LP.
+La marée est montée avant la fin : chacun perd {0} PV.	Die Flut kam vor dem Ende: Alle verlieren {0} LP.
+{0} fois, un mauvais morceau a été joué parce qu'on l'avait crié.	{0}-mal wurde ein falsches Stück gespielt, weil es jemand gerufen hatte.
+C'était écrit sur la pancarte.	Es stand auf dem Schild.
+Il manque des morceaux, mais on devine.	Es fehlen Stücke, aber man ahnt es.
+Là-bas	Dort
++{0} PV chacun	Je +{0} LP
+Une carte améliorée chacun, et une relique pour la table.	Je eine verbesserte Karte, und ein Relikt für den Tisch.
+Le Borgne ne les a pas vues tomber.	Der Einäugige hat sie nicht fallen sehen.
+Aucun morceau posé	Kein Stück gelegt
+{0} morceaux posés sur {1}	{0} von {1} Stücken gelegt
+{0} morceau posé sur {1}	{0} von {1} Stücken gelegt
+Le reste est au fond de l'eau.	Der Rest liegt auf dem Grund.
+Il n'y avait plus de sol.	Es war kein Boden mehr da.
+Il fallait savoir nager.	Schwimmen müsste man können.
+Les cris	Die Rufe
+{0} mauvais conseils	{0} schlechte Ratschläge
+Le perroquet n'y est pour rien.	Der Papagei kann nichts dafür.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

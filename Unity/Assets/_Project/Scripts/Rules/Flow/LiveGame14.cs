@@ -67,6 +67,8 @@ namespace Deck.Rules.Flow
         private int _placed, _floor, _bad, _lies, _seat = -1, _slot, _id, _serial, _knock, _knocks, _joke, _allTo = -1, _allSlot; private float _allAt, _knockAt; private bool _pushed; private Piece _last = new Piece();
 
         public override float Length => Seconds;
+        /// Gagné : on passe la porte et on lit la pancarte, il en faut le temps.
+        protected override float EndTime => _placed >= Goal ? 4.8f : EndSeconds;
         /// Combien de joueurs doivent montrer le même morceau pour qu'il parte tout seul : tous les autres.
         public int Need => Math.Max(1, N - 1);
         /// Pour les essais et les robots.
@@ -195,7 +197,7 @@ namespace Deck.Rules.Flow
 
         // ------------------------------------------------------------------ les robots
 
-        public static float BotLag = 1.25f; public static int BotFooled = 20, BotAlone = 40, BadNice = 30, BadLie = 45;
+        public static float BotLag = 1.25f; public static int BotFooled = 20, BotAlone = 40, BadNice = 20, BadLie = 55;
         private sealed class Mind { public float x = 960f, y = 940f, say = -1f, act = -1f; public int step = -1, to = -1, slot, mood, lies, seen; public bool doubt; public readonly HashSet<int> burnt = new HashSet<int>(); }
         private Mind[] _mind = new Mind[0];
 

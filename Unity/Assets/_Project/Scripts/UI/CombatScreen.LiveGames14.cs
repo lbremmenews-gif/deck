@@ -197,12 +197,12 @@ namespace Deck.UI
                 if (LiveNew(0, m.good))
                 {
                     int cell = m.cells[Mathf.Min(m.good + F.LiveBorgne.Given - 1, m.cells.Count - 1)]; landing = m.good + F.LiveBorgne.Given - 1; landAt = now + BgFly; Launch(now, m, from, new Vector2(F.LiveBorgne.CellX(cell), F.LiveBorgne.CellY(cell)), true); bornAt[from] = now + 0.6f; Sfx.Play("mini_borgne_vole", 0.6f);
-                    int n = m.good; At(now + BgFly, () => { if (world == null) return; BgChord(cave, Now, n, true); Sfx.Play("mini_borgne_accord_" + Mathf.Clamp(n - 1, 0, 8), 0.95f); if (n < m.goal) Sfx.Play("mini_borgne_meule", 0.7f, 1f, 0.12f); });
+                    int n = m.good; At(now + BgFly, () => { if (world == null) return; BgChord(cave, Now, n, true); Sfx.Play("mini_borgne_accord_" + Mathf.Clamp(n - 1, 0, 8), 0.7f); if (n < m.goal) Sfx.Play("mini_borgne_meule", 0.7f, 1f, 0.12f); });
                 }
                 if (LiveNew(1, m.bad))
                 {
                     Launch(now, m, from, lit, false); awayTo[from] = now + 1.02f; stunAt[from / BgSlots] = now + 0.35f; Sfx.Play("mini_borgne_vole", 0.6f); int n = m.bad, near = Enumerable.Range(0, BgSlabs).Where(i => goneAt[i] == float.MaxValue).OrderBy(i => Mathf.Abs((i + 0.5f) * BgSlabW - px[from / BgSlots])).DefaultIfEmpty(-1).First(); if (near >= 0) goneAt[near] = now + 0.62f;
-                    At(now + 0.3f, () => { if (world == null) return; BgChord(cave, Now, n * 5, false); Sfx.Play("mini_borgne_faux", 0.95f); LivePop(960f, 590f, "FAUSSE NOTE !", BgHot); Sfx.Play("mini_borgne_dalle", 0.95f, 1f, 0.3f); }); At(now + 0.62f, () => { if (world != null) LiveShake(16f); });
+                    At(now + 0.3f, () => { if (world == null) return; BgChord(cave, Now, n * 5, false); Sfx.Play("mini_borgne_faux", 0.62f); LivePop(960f, 590f, "FAUSSE NOTE !", BgHot); Sfx.Play("mini_borgne_dalle", 0.95f, 1f, 0.3f); }); At(now + 0.62f, () => { if (world != null) LiveShake(16f); });
                 }
                 if (LiveNew(2, m.knock)) { cave.peckAt = now; cave.pecks = m.knocks; cave.pecked = 0; }
                 for (int k = 0; k < held; k++) if (ids[k] != m.hands[k].id) { ids[k] = m.hands[k].id; if (first) continue; if (k == from && now < landAt + 0.3f) bornAt[k] = now + 0.6f; else { swapAt[k] = now + 0.35f; Sfx.Play("mini_borgne_papier", 0.45f, 1.1f, 0.35f); } }
@@ -284,7 +284,7 @@ namespace Deck.UI
                     BgWave(sea, now, Mathf.Lerp(tide, 606f, up), 40f); BgWave(foam, now + 3f, Mathf.Lerp(1000f, 672f, up), -34f); if (!dropped && t > (fell ? 0.75f : 0.05f)) { dropped = true; Sfx.Play("mini_borgne_plouf", 1f); LiveShake(fell ? 22f : 8f); }
                     for (int s = 0; s < all; s++) { float u = (t - 0.86f - 0.09f * s) / 0.5f; LiveShow(splash[s], fell && u >= 0f && u < 1f ? 1f - u : 0f); if (splash[s] == null || u < 0f || u >= 1f) continue; LivePut(splash[s], px[s], 880f - 90f * EtSmooth(u)); splash[s].transform.localScale = Vector3.one * (0.5f + 1.1f * u); } return;
                 }
-                if (t > BgFly + 0.12f && !chord) { chord = true; for (int i = 0; i < BgKeys; i++) cave.keyAt[i] = now + 0.02f * i; for (int i = 0; i < cave.puffAt.Length; i++) cave.puffAt[i] = now + 0.05f * i; Sfx.Play("mini_borgne_porte", 1f); LiveShake(8f); }
+                if (t > BgFly + 0.12f && !chord) { chord = true; for (int i = 0; i < BgKeys; i++) cave.keyAt[i] = now + 0.02f * i; for (int i = 0; i < cave.puffAt.Length; i++) cave.puffAt[i] = now + 0.05f * i; Sfx.Play("mini_borgne_porte", 0.85f); LiveShake(8f); }
                 BgBit cross = map[map.Length - 1]; bool on = chord && m.map.Count == map.Length; if (cross.root.gameObject.activeSelf != on) cross.root.gameObject.SetActive(on); if (on) { BgDress(cross, m.map[map.Length - 1], false); LivePut(cross.root, F.LiveBorgne.CellX(m.cells[map.Length - 1]), F.LiveBorgne.CellY(m.cells[map.Length - 1])); cross.root.localScale = Vector3.one * (BgOnMap * SeBounce((t - BgFly - 0.12f) / 0.25f)); }
                 // on entre par la porte : elle grandit jusqu'à remplir l'écran, et ne vient au milieu que lorsque la grotte est assez grande pour en couvrir le bord droit
                 float go = Mathf.Clamp01((t - 1.1f) / 0.45f), z = 1f + 6f * go * go; if (go > 0f && go < 1f) { Vector2 d = new Vector2(BgDoor.x - 960f, BgDoor.y + 20f - 540f); float aside = 1f - Mathf.Clamp01((z - 1f) * (StageW - BgDoor.x) / d.x); world.localScale = Vector3.one * z; world.anchoredPosition = new Vector2(960f + d.x * (aside - z), -540f - d.y * (aside - z)); }
@@ -297,7 +297,7 @@ namespace Deck.UI
         /// <summary>L'eau : une bande de vagues qui se répète, et le bleu du fond dessous.</summary>
         private RectTransform BgSea(RectTransform stage)
         {
-            RectTransform sea = CuPoint("Eau", stage); for (int i = 0; i < 6; i++) ToyPiece(sea, Bg("eau"), 480f * i, -30f, 481, 200); FairBox(sea, -480f, 168f, 2900f, 500f, BgDeep, "Fond de l'eau"); return sea;
+            RectTransform sea = CuPoint("Eau", stage); for (int i = 0; i < 6; i++) ToyPiece(sea, Bg("eau"), 480f * i, -30f, 481, 200); FairBox(sea, -480f, 168f, 2900f, 500f, BgDeep, "Fond"); return sea;
         }
 
         private static void BgWave(RectTransform sea, float now, float y, float speed) => LivePut(sea, -480f + Mathf.Repeat(now * speed, 480f), y + 4f * Mathf.Sin(now * 1.3f));

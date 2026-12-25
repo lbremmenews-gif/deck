@@ -87,7 +87,7 @@ namespace Deck.Rules.Flow
         public const float Countdown = 3f, StepMax = 1f / 30f, BarkSeconds = 3f;
         public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle", "borgne" };
         /// Pas encore d'écran dans Unity : jamais tirés au sort en partie, mais les robots y jouent.
-        public static readonly string[] Drafts = { "borgne" };
+        public static readonly string[] Drafts = { };
 
         public string Id = "";
         public int Serial, N, Possessed = -1;
@@ -97,8 +97,10 @@ namespace Deck.Rules.Flow
         public bool Over { get; protected set; }
         /// Le jeu est fini depuis assez longtemps pour que tout le monde ait vu la dernière image : l'hôte peut rendre le résultat.
         public const float EndSeconds = 3f;
+        /// Un jeu dont la fin raconte quelque chose peut demander un peu plus.
+        protected virtual float EndTime => EndSeconds;
         public float OverFor { get; private set; }
-        public bool Closed => Over && OverFor >= EndSeconds;
+        public bool Closed => Over && OverFor >= EndTime;
         protected Rng R;
         protected LiveInput[] In;
         protected readonly List<LiveBarkV> Barks = new List<LiveBarkV>();

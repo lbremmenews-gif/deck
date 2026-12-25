@@ -226,6 +226,7 @@ namespace Deck.Rules.Tests
             for (ulong seed = 41; seed <= 52; seed++)
             {
                 ArcanaGame g = ChefTests.WithChief(seed);
+                g.LiveK.Share = 100; g.LiveK.FirstStep = 0;   // même quand tous les autres mystères se jouent en mini-jeu, elle garde sa case
                 EnterCurio(g);
                 Assert.Equal(FlowPhase.Event, g.Phase);
                 Assert.Contains(g.EventId, ArcanaGame.CurioIds);

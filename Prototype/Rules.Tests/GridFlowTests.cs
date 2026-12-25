@@ -853,7 +853,8 @@ namespace Deck.Rules.Tests
             Assert.Equal(-1, g.ViewFor(0).grid.lostArm);
         }
 
-        /// Une partie arrêtée sur « La Carte au trésor » (on rejoue des graines jusqu'à en croiser une).
+        /// Une partie arrêtée sur « La Carte au trésor » (on rejoue des graines jusqu'à en croiser une). Sans mini-jeux : Le Trésor du Borgne marque la même case,
+        /// et l'avis à lire devient rare.
         private static ArcanaGame AtTreasureMap(ulong seed)
         {
             ArcanaGame.BotsSabotage = false;
@@ -861,7 +862,7 @@ namespace Deck.Rules.Tests
             {
                 for (ulong k = 0; k < 60; k++)
                 {
-                    ArcanaGame g = NewGame(seed * 100 + k);
+                    FlowOptions opt = FlowOptions.GrandMap(); opt.Live = false; ArcanaGame g = NewGame(seed * 100 + k, opt);
                     if (Play(g, seed, x => x.Phase == FlowPhase.MapInfo && x.TreasureMaps == 1)) return g;
                 }
             }

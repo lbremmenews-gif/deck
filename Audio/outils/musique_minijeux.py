@@ -17,6 +17,8 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
               toutes les deux mesures, et l'air continue, joué par la météo, les escargots, le téléachat et l'avis de recherche ; à la fin, on la fredonne.
   mini_tricycle : Pas Très Brillant. Quatre couloirs. Sur la moquette, le tricycle roule en sourdine et un basson fredonne le début du « Dies irae » (un chant
               du treizième siècle, à tout le monde) ; sur le parquet, derrière le mur, l'orchestre de la salle de bal en a fait un fox-trot.
+  mini_borgne : le Trésor du Borgne. Une chanson de marins à six temps, jouée par un petit accordéon enroué ; elle commence par les notes que l'orgue du
+              Borgne monte une à une. Des os font la caisse claire, un équipage la fredonne, le perroquet la siffle de travers, et la mer respire dessous.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -543,7 +545,91 @@ def tricycle():
     return salle(p.boucle(), 1.4, 0.36, 260, 5200, 237, 0.2)
 
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube, 'mini_bois': bois, 'mini_chaine': chaine, 'mini_tricycle': tricycle}
+def borgne():
+    """Quarante mesures à six temps. Tout tient sur ré : les accords de l'orgue (bruitages_minijeux.py) tombent n'importe quand, et ils doivent tomber juste."""
+    n = 60 / 96 / 3; mes = 6 * n; bars = 40; p = Piste(bars * mes); rng = np.random.default_rng(1985); m = lambda k: k * mes
+    faux = lambda c=7: 2 ** (rng.uniform(-c, c) / 1200)
+    def accordeon(f, d, g=1.0):   # deux anches qui ne s'accordent pas tout à fait, et le soufflet qui pousse
+        z = t(d); x = sum(a * np.sin(2 * np.pi * f * k * (1 + e) * z + 0.7 * k) for e in (-0.0032, 0.0034) for k, a in ((1, 0.8), (2, 0.6), (3, 0.52), (4, 0.36), (5, 0.3), (6, 0.2), (7, 0.16), (8, 0.1), (10, 0.06)))
+        return g * env(filtre(np.tanh(0.7 * x), 210, 4600) * (0.72 + 0.28 * np.sin(np.pi * np.linspace(0, 1, len(z)) ** 0.8)), 0.022, 0.06)
+    def flutiau(f, d):   # un petit flûtiau de fer-blanc : la note arrive par en dessous
+        z = t(d); ph = 2 * np.pi * np.cumsum(f * (1 - 0.06 * np.exp(-z / 0.018)) * (1 + 0.005 * np.sin(2 * np.pi * 5.6 * z) * np.clip(z / 0.25, 0, 1))) / SR
+        return env(np.sin(ph) + 0.16 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph) + 0.22 * filtre(bruit(d, 3020 + int(f) % 50), f * 0.8, min(11000, f * 3.2)), 0.018, 0.06)
+    def corde(f, d=0.9, tau=0.4): z = t(d); h = f * (1 + 0.018 * np.exp(-z / 0.014)); ph = 2 * np.pi * np.cumsum(h) / SR; return env(sum(a * np.sin(k * ph) * np.exp(-z / (tau / (0.55 + 0.45 * k))) for k, a in ((1, 0.62), (2, 0.72), (3, 0.46), (4, 0.34), (5, 0.22), (6, 0.13))) + 0.3 * np.pad(filtre(bruit(0.02, int(f * 7)), 900, 5200) * decay(0.02, 0.004), (0, len(z) - int(0.02 * SR))), 0.002, 0.08)
+    def os_(f, k): return env(ton(f, 0.16, 0.026, (1, 0.0, 0.42, 0.0, 0.2)) + 0.7 * np.pad(filtre(bruit(0.02, 3070 + k), 1400, 7800) * decay(0.02, 0.004), (0, int(0.16 * SR) - int(0.02 * SR))), 0.0008, 0.03)
+    def tambour(k, f=128): d = 0.34; return env(glisse(f, f * 0.72, d) * decay(d, 0.085) + 0.5 * filtre(bruit(d, 3090 + k), 180, 1300) * decay(d, 0.03), 0.002, 0.06)
+    def equipage(f, d, k):   # l'équipage : des voix graves, bouche fermée puis « ho »
+        o = np.zeros(int(d * SR)); z = t(d)
+        for j in range(5):
+            h = f * 2 ** ((j - 2) * 7 / 1200) * (1 + 0.007 * np.sin(2 * np.pi * (4.7 + 0.3 * j) * z + j)) * (1 - 0.05 * np.exp(-z / (0.05 + 0.01 * j))); ph = 2 * np.pi * np.cumsum(h) / SR; src = sum(np.sin(i * ph) / i ** 0.9 for i in range(1, 16))
+            o += (filtre(src, 330, 640) + 0.5 * filtre(src, 690, 980) + 0.35 * filtre(src, 120, 330) + 0.05 * filtre(src, 2300, 2900)) * np.clip((z - 0.012 * j) / 0.05, 0, 1)
+        return env(0.4 * o, 0.05, 0.12)
+    def perroquet(f, d, k):   # il siffle entre deux noix : la hauteur vise à côté, et ça râpe
+        z = t(d); h = f * (1 + 0.05 * np.sin(np.pi * z / d) - 0.09 * np.exp(-z / 0.03)); ph = 2 * np.pi * np.cumsum(h) / SR; return env((np.sin(ph) + 0.35 * np.sin(2 * ph)) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 46 * z + k))) + 0.2 * filtre(bruit(d, 3110 + k), f, min(11000, 3 * f)), 0.01, 0.05)
+    goutte = lambda f: env(glisse(f * 0.74, f * 1.5, 0.08) * decay(0.08, 0.026), 0.002, 0.02)
+    def vague(d, k): z = np.linspace(0, 1, int(d * SR)); b_ = np.sin(np.pi * z ** 0.75) ** 2; return env(0.8 * filtre(bruit(d, 3130 + 3 * k), 220, 900) * b_ + 0.7 * filtre(bruit(d, 3131 + 3 * k), 700, 3600) * b_ ** 2.4, 0.4, 0.8)
+    # ---- l'air : ré mi fa sol la si bémol… les mêmes marches que l'orgue, mais en dansant
+    A = [[('D4', 2), ('E4', 1), ('F4', 2), ('G4', 1)], [('A4', 3), ('A4', 2), ('A#4', 1)], [('G4', 2), ('A4', 1), ('G4', 2), ('E4', 1)], [('F4', 3), ('D4', 2), ('D4', 1)],
+         [('D4', 2), ('E4', 1), ('F4', 2), ('G4', 1)], [('A4', 2), ('C5', 1), ('A4', 2), ('F4', 1)], [('G4', 2), ('F4', 1), ('E4', 2), ('C#4', 1)], [('D4', 5), (None, 1)]]
+    B = [[('C5', 3), ('A4', 2), ('C5', 1)], [('A#4', 2), ('A4', 1), ('G4', 3)], [('A#4', 3), ('G4', 2), ('A#4', 1)], [('A4', 2), ('G4', 1), ('F4', 3)],
+         [('C5', 3), ('A4', 2), ('C5', 1)], [('D5', 2), ('C5', 1), ('A#4', 2), ('G4', 1)], [('A4', 2), ('G4', 1), ('E4', 2), ('C#4', 1)], [('D4', 5), (None, 1)]]
+    hA = ['D3 A3 D4 F4', 'D3 A3 D4 F4', 'D3 G3 C4 E4', 'D3 A3 D4 F4', 'D3 A3 D4 F4', 'D3 A3 C4 F4', 'D3 G3 A#3 E4', 'D3 A3 D4 F4']; hB = ['F3 A3 C4 F4', 'E3 G3 C4 E4', 'G3 A#3 D4 G4', 'D3 A3 D4 F4', 'F3 A3 C4 F4', 'G3 A#3 D4 F4', 'E3 G3 A3 C#4', 'D3 A3 D4 F4']
+    octave = lambda q, o: 2 ** o * N[q]
+    def air(theme, k0, son, g, pan, o=0, tenue=0.93, saute=0.0):
+        for k, bar in enumerate(theme):
+            x = m(k0 + k)
+            for q, l in bar:
+                if q is not None and rng.random() >= saute: p.pose(x + rng.uniform(0, 0.012), son(octave(q, o) * faux(), max(0.1, l * n * tenue)), g * (1.0 if x == m(k0 + k) else 0.88), pan)
+                x += l * n
+    def cordes(h, k0, g=0.2):   # la corde pincée : la basse sur un, l'accord sur trois et six
+        for k, ac in enumerate(h):
+            a_, b_, c_, d_ = (N[q] for q in ac.split()); y = m(k0 + k)
+            for i, (f, v) in enumerate(((a_, 1.0), (c_, 0.5), (d_, 0.62), (b_, 0.85), (c_, 0.5), (d_, 0.62))): p.pose(y + i * n + rng.uniform(0, 0.007), corde(f * faux(4), 0.8, 0.42 if i % 3 == 0 else 0.26), g * v, -0.42 + 0.14 * (i % 3))
+    def os_barre(k, fort=1.0):   # clac, clac-clac : deux fémurs
+        for i, (f, v) in enumerate(((930, 1.0), (None, 0), (1180, 0.5), (1010, 0.75), (1180, 0.45), (1180, 0.55))):
+            if f: p.pose(m(k) + i * n + rng.uniform(0, 0.005), os_(f * faux(20), 6 * k + i), 0.19 * v * fort, 0.42)
+    def tambours(k, g=0.7):
+        p.pose(m(k), tambour(k), g, 0.0); p.pose(m(k) + 3 * n, tambour(k + 50, 146), g * 0.6, 0.1)
+        if k % 2: p.pose(m(k) + 5 * n, tambour(k + 90, 150), g * 0.4, 0.1)
+    # ---- 1 à 8 : l'accordéon tout seul, une corde, les os qui se réveillent
+    air(A, 0, accordeon, 0.15, 0.1); cordes(hA, 0, 0.17)
+    for k in range(2, 8): os_barre(k, 0.8 if k < 4 else 1.0)
+    # ---- 9 à 16 : le flûtiau prend l'air, l'accordéon tient la porte
+    air(A, 8, flutiau, 0.115, 0.35, 1); cordes(hA, 8, 0.19)
+    for k in range(8, 16):
+        os_barre(k); tambours(k, 0.66)
+        for q in hA[k - 8].split()[1:]:
+            for i in (2, 5): p.pose(m(k) + i * n, accordeon(N[q] * faux(), 0.75 * n, 0.8), 0.098, -0.3)
+    # ---- 17 à 24 : le refrain, tout le monde
+    air(B, 16, flutiau, 0.1, 0.35, 1); air(B, 16, accordeon, 0.15, 0.08); cordes(hB, 16, 0.2)
+    for k in range(16, 24):
+        os_barre(k, 1.15); tambours(k, 0.76); a_ = hB[k - 16].split(); f = N[a_[0]]
+        p.pose(m(k), equipage(f, 2.7 * n, k), 0.17, -0.25); p.pose(m(k) + 3 * n, equipage(N[a_[1]] if k % 2 else f, 2.5 * n, k), 0.14, -0.25)
+    # ---- 25 à 32 : l'équipage fredonne l'air, une octave plus bas, à pas de loup
+    air(A, 24, lambda f, d: equipage(f, d, 0), 0.21, -0.12, -1, 0.97); cordes(hA, 24, 0.15)
+    for k in range(24, 32):
+        os_barre(k, 0.65)
+        if k % 2 == 0: tambours(k, 0.5)
+    air(A[4:7], 28, accordeon, 0.07, 0.4, 1, 0.6)
+    # ---- 33 à 40 : il n'y a plus que la mer, des gouttes, l'orgue au fond qui rêve, et le perroquet, qui se trompe
+    for k, (h, l) in enumerate((('D3 A3 D4', 2), ('D3 A#3 F4', 2), ('D3 G3 E4', 2), ('C#3 A3 E4', 1.9))):
+        for q in h.split():
+            z = t(l * mes); f = N[q] * faux(4); ph = 2 * np.pi * f * z; p.pose(m(32 + 2 * k), env((np.sin(ph) + 0.34 * np.sin(2 * ph) + 0.4 * np.sin(3 * ph) + 0.14 * np.sin(5 * ph)) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.4 * z)), 0.5, 0.7), 0.042, 0.55)
+    x = m(33)
+    for j, (q, l) in enumerate((('D5', 2), ('E5', 1), ('F5', 2), ('G5', 1), ('A5', 2.4), ('G#5', 1.6), (None, 6), ('D5', 2), ('E5', 1), ('F5', 1.6), ('F#5', 1.4), (None, 3), ('A5', 1), ('A5', 1), ('D6', 3))):
+        if q: p.pose(x, perroquet(N[q] * faux(16), l * n * 0.86, j), 0.1, -0.55)
+        x += l * n
+    for k in range(32, 40):
+        if k % 2 == 0: p.pose(m(k), os_(690, 400 + k), 0.13, 0.42); p.pose(m(k) + 5 * n, os_(820, 420 + k), 0.09, 0.42)
+        p.pose(m(k), corde(N['D3'] if k % 2 == 0 else N['A3'], 1.3, 0.55), 0.16, -0.2)
+    for j in range(12): p.pose(m(38) + j * n, os_((930, 1010, 1180)[j % 3], 440 + j), 0.05 + 0.011 * j, 0.42 - 0.05 * j)
+    # ---- d'un bout à l'autre : la mer, et ce qui tombe du plafond
+    for k in range(8): p.pose(m(5 * k) + 0.4 * (k % 3), vague(6.6, k), 0.085 if k < 6 else 0.12, 0.7 * np.sin(1.9 * k))
+    for k in range(30): x = rng.uniform(0, m(bars)); p.pose(x, goutte(rng.choice((880, 990, 1175, 1320, 1480, 1760))), rng.uniform(0.03, 0.085) * (1.5 if x > m(32) else 1.0), rng.uniform(-0.8, 0.8))
+    return salle(p.boucle(), 1.5, 0.4, 240, 4600, 241, 0.24)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube, 'mini_bois': bois, 'mini_chaine': chaine, 'mini_tricycle': tricycle, 'mini_borgne': borgne}
 
 
 def ecrire(chemin, x, rms_db=-21.0):

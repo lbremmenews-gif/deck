@@ -7356,6 +7356,43 @@ Surprise	Врасплох
 n'a rien entendu venir : il ne fait rien ce tour	вас не слышит: в этот ход ничего не делает
 Le tricycle de l'hôtel	Велосипед из отеля
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	В следующем бою ангелы не услышат, как вы подъедете: они пропустят свой первый ход.
+Le Trésor du Borgne	Сокровище Одноглазого
+Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.	Свои куски карты сокровищ ты держишь наоборот: их видят только остальные. Только один продолжает разрезанный рисунок: крикните, кому какой играть. За каждую ошибку рушится плита пола.
+Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.	Нажми на свой кусок, чтобы сыграть его. Правая кнопка на чужом куске: крикнуть, чтобы его сыграли.
+Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu.	Ты видишь и свои. Крикни тот, что похож на верный: подумают, что ты не разглядел.
+La case du Trésor, et {0} pièces chacun.	Клетка Сокровища и по {0} [монете|монеты|монет] каждому.
+JOUE LE {0} !	ИГРАЙ НОМЕР {0}!
+FAUSSE NOTE !	ФАЛЬШИВАЯ НОТА!
+Merci ! Mais le trésor est sur une autre case.	Спасибо! Но сокровище на другой клетке.
+LA PORTE EST OUVERTE	ДВЕРЬ ОТКРЫТА
+Le Borgne avait tout prévu, sauf de remplir les coffres.	Одноглазый предусмотрел всё, только сундуки не наполнил.
+PRESQUE !	ПОЧТИ!
+La carte est trempée. On y devine encore une croix.	Карта насквозь мокрая. Но крест ещё можно разглядеть.
+PLOUF !	ПЛЮХ!
+L'orgue joue encore, mais en bulles.	Орган ещё играет, только пузырями.
+« Merci ! Mais le trésor est sur une autre case » : à {0} d'ici, marqué sur la carte de tous.	«Спасибо! Но сокровище на другой клетке»: отсюда {0}, отмечено на карте у всех.
+La carte a des trous, mais on devine le trésor : à {0} d'ici, marqué sur la carte de tous.	В карте дыры, но сокровище угадывается: отсюда {0}, отмечено на карте у всех.
+« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà.	«Спасибо! Но сокровище на другой клетке». Вы уже знали, на какой.
+Sous la pancarte, chacun ramasse {0} pièces.	Под табличкой каждый подбирает {0} [монету|монеты|монет].
+Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	Крест вы уже знали. На выходе каждый подбирает {0} [монету|монеты|монет].
+Le sol s'est écroulé avant la fin : chacun perd {0} PV.	Пол рухнул раньше времени: каждый теряет {0} ОЗ.
+La marée est montée avant la fin : chacun perd {0} PV.	Прилив пришёл раньше времени: каждый теряет {0} ОЗ.
+{0} fois, un mauvais morceau a été joué parce qu'on l'avait crié.	Неверных кусков, сыгранных по чужому крику: {0}.
+C'était écrit sur la pancarte.	Так было написано на табличке.
+Il manque des morceaux, mais on devine.	Кусков не хватает, но догадаться можно.
+Là-bas	Там
++{0} PV chacun	+{0} ОЗ каждому
+Une carte améliorée chacun, et une relique pour la table.	Каждому улучшенная карта, а столу реликвия.
+Le Borgne ne les a pas vues tomber.	Одноглазый не видел, как они упали.
+Aucun morceau posé	Ни одного куска
+{0} morceaux posés sur {1}	Кусков на месте: {0} из {1}
+{0} morceau posé sur {1}	Кусков на месте: {0} из {1}
+Le reste est au fond de l'eau.	Остальное на дне.
+Il n'y avait plus de sol.	Пола больше не осталось.
+Il fallait savoir nager.	Надо было уметь плавать.
+Les cris	Крики
+{0} mauvais conseils	Дурных советов: {0}
+Le perroquet n'y est pour rien.	Попугай тут ни при чём.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

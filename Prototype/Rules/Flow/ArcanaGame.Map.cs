@@ -541,10 +541,10 @@ namespace Deck.Rules.Flow
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
+                    // une Curiosité (l'ancienne case d'un Conclave) : un des six événements neufs, pas encore vu dans cette partie. Elle garde sa case : le compte se rattrape au mystère suivant
+                    if (c.Curio && StartCurio()) { }
                     // un événement sur deux se joue (LiveRules.Share, ArcanaGame.Live.cs) : les Backrooms quand c'est leur partie, sinon un mini-jeu
-                    if (MysteryPlays()) { if (BackroomsNow) StartBackrooms(); else StartLiveDraw(); }
-                    // une Curiosité (l'ancienne case d'un Conclave) : un des six événements neufs, pas encore vu dans cette partie
-                    else if (c.Curio && StartCurio()) { }
+                    else if (MysteryPlays()) { if (BackroomsNow) StartBackrooms(); else StartLiveDraw(); }
                     // (le Jugement ne prend plus la place d'un mystère : il siège après la case du 2e pas, voir GridResume)
                     else if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }

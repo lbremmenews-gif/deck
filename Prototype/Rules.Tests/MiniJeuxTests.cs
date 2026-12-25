@@ -69,7 +69,7 @@ namespace Deck.Rules.Tests
                 Assert.All(note.tiles, t => { Assert.True(t.big.Length <= ArcanaGame.TileBigMax, t.big); Assert.True(t.text.Length <= ArcanaGame.TileTextMax, t.text); });
                 Assert.All(note.lines, t => Assert.True(t.Length <= 105, t));
                 if (level == 0) { Assert.All(g.Run.Party, l => Assert.True(l.Hp < 40)); Assert.All(g.Run.Party, l => Assert.True(l.Gold == 100)); }
-                if (level == 1) Assert.All(g.Run.Party, l => Assert.True(l.Gold > 100));
+                if (level == 1 && id != "borgne") Assert.All(g.Run.Party, l => Assert.True(l.Gold > 100));
                 if (level == 2 && id == "ouija") Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count));
                 if (level == 2 && id == "statue") Assert.Equal(FlowPhase.Event, g.Phase);   // le coffre de reliques
                 if (level == 2 && (id == "garde" || id == "mandela")) Assert.All(g.Run.Party, l => Assert.Equal(150, l.Gold));
@@ -115,12 +115,13 @@ namespace Deck.Rules.Tests
                 }
                 if (level == 2 && id == "chaine") { Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); Assert.Equal((3, 12), (g.Run.ChairFights, g.Run.ChairHit)); }   // les chaises suivent la table
                 if (level == 2 && id == "tricycle") { Assert.Equal(cards, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); Assert.Equal(1, g.Run.QuietFights); }   // les anges n'entendent rien venir
+                if (level > 0 && id == "borgne") { Assert.NotNull(g.Grid.Quest); Assert.Equal(1, g.TreasureMaps); Assert.All(g.Run.Party, l => Assert.Equal(level == 2 ? 140 : 100, l.Gold)); }   // la croix ; les pièces, seulement si la porte s'est ouverte
                 if (level == 2 && id == "zone51") { Assert.All(g.Run.Party, l => Assert.Equal(140, l.Gold)); Assert.Equal(FlowPhase.Event, g.Phase); }
             }
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : id == "borgne" ? 3 + 3 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -1510,7 +1511,141 @@ namespace Deck.Rules.Tests
             ArcanaCombat plain = g.Run.StartCombat("marge"); Assert.False(plain.Quiet); Assert.Contains(plain.AliveFoes, f => f.Intent.Op != MoveOp.Wait);
         }
 
+        // ------------------------------------------------------------------ Le Trésor du Borgne
+
+        /// Le décompte est fini : on cherche. placed : les morceaux déjà posés, par ceux qui les tiennent.
+        private static LiveBorgne Pirate(int seats, int possessed, ulong seed, int placed = 0)
+        {
+            var g = (LiveBorgne)LiveGame.Make("borgne", seats, possessed, seed, 1, new[] { "Le Rat", "Le Crapaud", "Le Hibou", "Le Serpent" }.Take(seats)); while (g.T < 0f) g.Step(1f / 30f); while (g.Placed < placed) Right(g); return g;
+        }
+        private static void Right(LiveBorgne g) { Assert.True(g.Find(g.Placed + 1, false, out int seat, out int slot)); g.Input(seat, new LiveInput(0f, 0f, false, LiveBorgne.Play + slot)); g.Step(1f / 30f); }
+        /// Un morceau qui n'est pas le bon, dans cette main.
+        private static int WrongSlot(LiveBorgne g, int seat) { g.Find(g.Placed + 1, false, out int s, out int l); return s == seat && l == 0 ? 1 : 0; }
+
         [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Borgne_un_seul_morceau_continue_le_dessin_coupe_et_son_faux_jumeau_est_chez_un_autre(int seats)
+        {
+            int twins = 0; int[] bots = Enumerable.Range(0, seats).ToArray();
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                LiveBorgne g = Pirate(seats, 0, seed); int seen = -1;
+                while (!g.Over)
+                {
+                    BorgneV v = g.ViewFor(0).borgne;   // le possédé voit tout
+                    if (v.placed != seen)
+                    {
+                        seen = v.placed; Assert.Equal(v.map.Count + 1, v.cells.Count); Assert.Equal(v.cells.Count, v.cells.Distinct().Count()); Assert.Equal(3 * seats, v.hands.Count); Assert.Equal(v.hands.Count, v.hands.Select(b => b.id).Distinct().Count());
+                        for (int k = 0; k + 1 < v.map.Count; k++) { Assert.Equal(v.map[k].b, v.map[k + 1].a); Assert.Equal((v.map[k].outb + 2) % 4, v.map[k + 1].ina); }
+                        for (int k = 0; k < v.map.Count; k++) { int from = v.cells[k], to = v.cells[k + 1], w = v.map[k].outb; Assert.Equal(from + new[] { -1, -4, 1, 4 }[w], to); if (w == 0 || w == 2) Assert.Equal(from / 4, to / 4); }
+                        BorgneBitV end = v.map.Last(); var fits = Enumerable.Range(0, v.hands.Count).Where(k => v.hands[k].a == end.b && v.hands[k].ina == (end.outb + 2) % 4).ToList(); int right = Assert.Single(fits);
+                        Assert.True(g.Find(g.Placed + 1, false, out int seat, out int slot)); Assert.Equal(right, 3 * seat + slot);
+                        var same = Enumerable.Range(0, v.hands.Count).Where(k => k != right && (v.hands[k].a >> 1 == end.b >> 1 || v.hands[k].b >> 1 == end.b >> 1)).ToList(); Assert.True(same.Count <= 1);
+                        if (same.Count == 1) { twins++; Assert.Equal(end.b ^ 1, v.hands[same[0]].a); Assert.NotEqual(right / 3, same[0] / 3); }
+                    }
+                    g.Step(1f / 30f, bots);
+                }
+            }
+            Assert.True(twins > 150, twins + " faux jumeaux");
+        }
+
+        [Fact]
+        public void Borgne_chacun_ne_voit_que_le_dos_des_siens_sauf_le_possede()
+        {
+            for (ulong seed = 1; seed <= 10; seed++)
+            {
+                LiveBorgne g = Pirate(4, 2, seed);
+                for (int s = 0; s < 4; s++)
+                {
+                    BorgneV v = g.ViewFor(s).borgne; Assert.Equal(s == 2, v.bare); Assert.Equal((LiveBorgne.Goal, LiveBorgne.Floors), (v.goal, v.floor));
+                    for (int k = 0; k < 12; k++) { BorgneBitV b = v.hands[k]; bool hidden = k / 3 == s && s != 2; Assert.Equal(hidden, b.back); if (hidden) Assert.Equal((-1, -1, 0), (b.a, b.b, b.joke)); else Assert.True(b.joke > 0 || b.a >= 0); Assert.Equal(g.ViewFor(2).borgne.hands[k].id, b.id); }
+                }
+            }
+        }
+
+        [Fact]
+        public void Borgne_le_bon_ouvre_la_porte_d_un_cran_et_un_mauvais_fait_tomber_une_dalle()
+        {
+            LiveBorgne g = Pirate(4, -1, 6); Assert.True(g.Find(1, false, out int seat, out int slot)); List<int> Ids() => g.ViewFor(0).borgne.hands.Select(b => b.id).ToList(); List<int> was = Ids();
+            g.Input((seat + 1) % 4, new LiveInput(0f, 0f, false, LiveBorgne.Show + 3 * seat + slot)); Assert.Single(g.ViewFor(0).borgne.shows); Assert.Single(g.ViewFor(0).barks);
+            Right(g); BorgneV v = g.ViewFor(0).borgne; Assert.Equal((1, 0, seat, slot, false), (g.Placed, v.bad, v.seat, v.slot, v.pushed)); Assert.Empty(v.shows); Assert.Empty(g.ViewFor(0).barks);
+            var fresh = Enumerable.Range(0, 12).Where(k => was[k] != v.hands[k].id).ToList(); Assert.Equal(2, fresh.Count); Assert.Contains(3 * seat + slot, fresh); Assert.Contains(fresh, k => k / 3 != seat);   // deux neufs : un à sa place, un chez un autre
+            // le mauvais revient dans la main, et celui qui l'a joué est sonné
+            int bad = WrongSlot(g, 1); was = Ids(); g.Input(1, new LiveInput(0f, 0f, false, bad)); g.Step(1f / 30f); v = g.ViewFor(0).borgne; Assert.Equal((1, 1, LiveBorgne.Floors - 1), (g.Placed, v.bad, g.Floor)); Assert.Equal(was, Ids()); Assert.True(g.Stunned(1)); Assert.True(v.stuns[1] > 0.9f); Assert.Equal(1, g.WrongOf(1));
+            g.Input(1, new LiveInput(0f, 0f, false, bad)); g.Step(1f / 30f); Assert.Equal(LiveBorgne.Floors - 1, g.Floor);   // sonné : ses clics ne comptent pas
+            Run(g, LiveBorgne.Stun + 0.1f); Assert.False(g.Stunned(1)); int left = g.Floor; for (int k = 0; k < left; k++) { g.Input(k % 4, new LiveInput(0f, 0f, false, WrongSlot(g, k % 4))); g.Step(1f / 30f); }
+            Assert.True(g.Over); Assert.Equal((0, 1, 1), (g.Result.Level, g.Result.N, g.Result.M >> 16 & 1)); g.Step(2.9f); Assert.False(g.Closed); g.Step(0.2f); Assert.True(g.Closed);
+        }
+
+        [Fact]
+        public void Borgne_ce_que_tous_les_autres_montrent_part_tout_seul()
+        {
+            foreach (bool good in new[] { true, false })
+            {
+                LiveBorgne g = Pirate(4, -1, 11); g.Find(1, false, out int seat, out int slot); if (!good) slot = WrongSlot(g, seat); int act = LiveBorgne.Show + 3 * seat + slot; int[] others = Enumerable.Range(0, 4).Where(s => s != seat).ToArray();
+                g.Input(seat, new LiveInput(0f, 0f, false, act)); g.Step(1f / 30f); Assert.Empty(g.ViewFor(0).borgne.shows);   // on ne montre pas les siens
+                g.Input(others[0], new LiveInput(0f, 0f, false, act)); g.Input(others[1], new LiveInput(0f, 0f, false, act)); Run(g, LiveBorgne.Push + 0.2f); Assert.Equal((0, LiveBorgne.Floors), (g.Placed, g.Floor));   // à deux sur trois, c'est encore à lui de décider
+                Assert.Equal(new[] { "Le Rat", "Le Crapaud", "Le Hibou", "Le Serpent" }[seat].ToUpperInvariant() + ", JOUE LE " + (slot + 1) + " !", g.ViewFor(0).barks[0].text);
+                g.Input(others[2], new LiveInput(0f, 0f, false, act)); Run(g, LiveBorgne.Push + 0.2f); BorgneV v = g.ViewFor(0).borgne; Assert.True(v.pushed); Assert.Equal((good ? 1 : 0, good ? LiveBorgne.Floors : LiveBorgne.Floors - 1), (g.Placed, g.Floor)); Assert.Equal(0, g.WrongOf(seat)); Assert.Equal(good ? 0 : 3, g.Result.M >> 12 & 15);
+            }
+        }
+
+        [Fact]
+        public void Borgne_chacun_ne_montre_qu_un_morceau_et_pas_longtemps()
+        {
+            LiveBorgne g = Pirate(4, -1, 3); g.Input(0, new LiveInput(0f, 0f, false, LiveBorgne.Show + 3 * 1 + 2)); g.Step(1f / 30f); Run(g, 1.2f); g.Input(0, new LiveInput(0f, 0f, false, LiveBorgne.Show + 3 * 3 + 1)); g.Step(1f / 30f);
+            BorgneShowV one = Assert.Single(g.ViewFor(2).borgne.shows); Assert.Equal((0, 3, 1), (one.seat, one.to, one.slot)); Run(g, LiveBorgne.ShowTime + 0.1f); Assert.Empty(g.ViewFor(2).borgne.shows);
+        }
+
+        [Fact]
+        public void Borgne_le_perroquet_tape_le_numero_du_bon_morceau()
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LiveBorgne g = Pirate(4, -1, seed, (int)(seed % 5)); Assert.True(g.Find(g.Placed + 1, false, out _, out int slot)); int knock = g.ViewFor(0).borgne.knock; Run(g, LiveBorgne.KnockAfter - 0.2f); Assert.Equal(knock, g.ViewFor(0).borgne.knock);
+                Run(g, 0.4f); Assert.Equal((knock + 1, slot + 1), (g.ViewFor(0).borgne.knock, g.ViewFor(0).borgne.knocks)); Run(g, LiveBorgne.KnockEvery); Assert.Equal((knock + 2, slot + 1), (g.ViewFor(0).borgne.knock, g.ViewFor(0).borgne.knocks));
+            }
+        }
+
+        [Fact]
+        public void Borgne_tout_le_monde_a_un_morceau_a_jouer_et_la_porte_laisse_lire_la_pancarte()
+        {
+            foreach (int seats in new[] { 3, 4 }) for (ulong seed = 1; seed <= 60; seed++)
+            {
+                LiveBorgne g = Pirate(seats, -1, seed); var by = new int[seats]; while (!g.Over) { g.Find(g.Placed + 1, false, out int seat, out _); by[seat]++; Right(g); }
+                Assert.All(by, k => Assert.InRange(k, 1, 5)); Assert.Equal((2, 9, 0), (g.Result.Level, g.Result.N, g.Result.M)); BorgneV v = g.ViewFor(0).borgne; Assert.Equal(12, v.map.Count); Assert.Equal(-1, v.map.Last().b); g.Step(4.5f); Assert.False(g.Closed); g.Step(0.5f); Assert.True(g.Closed);
+            }
+        }
+
+        [Fact]
+        public void Borgne_la_croix_marque_la_case_du_Tresor_sur_la_carte_de_tous()
+        {
+            ArcanaGame g = Open("borgne", true); Ready(g); Assert.Null(g.Grid.Quest); Assert.True(g.LiveEnd("2,9," + (2 << 12))); MapCase t = g.Grid.Quest; Assert.Equal(CaseKind.Tresor, t.Kind);
+            Assert.All(Enumerable.Range(0, 4), s => { GridV v = g.ViewFor(s).grid; Assert.Equal((t.X, t.Y, false), (v.questX, v.questY, v.questDone)); });
+            NoticeV note = g.ViewFor(0).notice; string far = GrandMap.Dist(t, g.Grid.Pos) + " pas d'ici"; Assert.Contains(note.tiles, x => x.tag == "Le Trésor" && x.big == "À " + far); Assert.StartsWith("« Merci ! Mais le trésor est sur une autre case » : à " + far, note.lines[0]); Assert.Equal("2 mauvais conseils", note.tiles.Last().big);
+            // la case est déjà connue : des pièces à la place
+            foreach (int level in new[] { 1, 2 }) { ArcanaGame w = Open("borgne", true); Ready(w); MapCase old = w.Grid.PlaceTresor(); Assert.True(w.LiveEnd(level + ",6,0")); Assert.Same(old, w.Grid.Quest); Assert.Equal(0, w.TreasureMaps); Assert.All(w.Run.Party, l => Assert.Equal(level == 2 ? 160 : 120, l.Gold)); }
+        }
+
+        /// La Carte au trésor ne se lit plus quand elle s'est jouée, et le Borgne ne vient que s'il reste une case où mettre sa croix.
+        [Fact]
+        public void Borgne_n_ouvre_sa_grotte_que_si_la_croix_a_sa_place()
+        {
+            int met = 0;
+            for (ulong seed = 1; seed <= 24; seed++)
+            {
+                int serial = 0; Whole(seed, null, 4, g =>
+                {
+                    if (g.Phase != FlowPhase.Live || g.EventsPlayed == serial) return false; serial = g.EventsPlayed; if (g.ViewFor(0).live.id != "borgne") return false;
+                    met++; Assert.True(g.Grid.CanPlaceTresor); return true;
+                });
+            }
+            Assert.InRange(met, 6, 20);
+        }
+
+        [Theory]
+        [InlineData("borgne")]
         [InlineData("tricycle")]
         [InlineData("chaine")]
         [InlineData("bois")]

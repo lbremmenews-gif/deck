@@ -2283,7 +2283,7 @@ Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Before the
 Devant la Porte de l'étage : {0}.	Before the floor's Door: {0}.
 Le Gardien tombé dit vrai : la Porte est à {0} d'ici.	The fallen Guardian tells the truth: the Door is {0} from here.
 Il a eu le temps de se préparer : +{0} % de PV.	He had time to prepare: +{0}% HP.
-{0} pas	{0} steps
+{0} pas	{0} [step|steps]
 {0}. {1} est Chef.	{0}. {1} is Chief.
 {0} se penche sur la boule de voyance.	{0} leans over the crystal ball.
 {0} n'a pas choisi la direction à temps.	{0} did not choose the direction in time.
@@ -8531,6 +8531,43 @@ Surprise	Surprise
 n'a rien entendu venir : il ne fait rien ce tour	didn't hear you coming: does nothing this turn
 Le tricycle de l'hôtel	The hotel tricycle
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	Next combat, the angels won't hear you coming: they skip their first turn.
+Le Trésor du Borgne	One-Eye's Treasure
+Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.	You hold your map pieces backwards: only the others can see them. Only one completes the cut drawing: shout to its holder which one to play. With every mistake, a floor slab collapses.
+Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.	Click one of your pieces to play it. Right-click a friend's piece: shout at them to play it.
+Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu.	You can see your own too. Shout the one that looks like the right one: they'll think you misread it.
+La case du Trésor, et {0} pièces chacun.	The Treasure tile, and {0} coins each.
+JOUE LE {0} !	PLAY NUMBER {0}!
+FAUSSE NOTE !	WRONG NOTE!
+Merci ! Mais le trésor est sur une autre case.	Thank you! But the treasure is on another tile.
+LA PORTE EST OUVERTE	THE DOOR IS OPEN
+Le Borgne avait tout prévu, sauf de remplir les coffres.	One-Eye had thought of everything, except filling the chests.
+PRESQUE !	ALMOST!
+La carte est trempée. On y devine encore une croix.	The map is soaked. You can still make out a cross.
+PLOUF !	SPLASH!
+L'orgue joue encore, mais en bulles.	The organ is still playing, but in bubbles.
+« Merci ! Mais le trésor est sur une autre case » : à {0} d'ici, marqué sur la carte de tous.	“Thank you! But the treasure is on another tile”: {0} from here, marked on everyone's map.
+La carte a des trous, mais on devine le trésor : à {0} d'ici, marqué sur la carte de tous.	The map has holes, but you can guess where the treasure is: {0} from here, marked on everyone's map.
+« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà.	“Thank you! But the treasure is on another tile.” You already knew which one.
+Sous la pancarte, chacun ramasse {0} pièces.	Under the sign, everyone picks up {0} coins.
+Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	You already knew the cross. Everyone picks up {0} coins on the way out.
+Le sol s'est écroulé avant la fin : chacun perd {0} PV.	The floor collapsed before the end: everyone loses {0} HP.
+La marée est montée avant la fin : chacun perd {0} PV.	The tide came in before the end: everyone loses {0} HP.
+{0} fois, un mauvais morceau a été joué parce qu'on l'avait crié.	{0} times, a wrong piece was played because someone had shouted for it.
+C'était écrit sur la pancarte.	It was written on the sign.
+Il manque des morceaux, mais on devine.	Some pieces are missing, but you can guess.
+Là-bas	Over there
++{0} PV chacun	+{0} HP each
+Une carte améliorée chacun, et une relique pour la table.	An upgraded card each, and a relic for the table.
+Le Borgne ne les a pas vues tomber.	One-Eye didn't see them fall.
+Aucun morceau posé	No pieces placed
+{0} morceaux posés sur {1}	{0} of {1} pieces placed
+{0} morceau posé sur {1}	{0} of {1} pieces placed
+Le reste est au fond de l'eau.	The rest is at the bottom of the water.
+Il n'y avait plus de sol.	There was no floor left.
+Il fallait savoir nager.	You had to know how to swim.
+Les cris	The shouts
+{0} mauvais conseils	{0} bad tips
+Le perroquet n'y est pour rien.	The parrot had nothing to do with it.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.
