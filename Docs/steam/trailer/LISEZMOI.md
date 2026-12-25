@@ -10,6 +10,7 @@ Trois matières : le vrai jeu filmé par la caméra du nuage (`Docs/outils/camer
 - `actes1.js`, `actes2.js`, `actes3.js` : le montage, dans l'ordre. `gags.js`, `neufs.js` : tricycle, Backrooms, pilules, île, soucoupe. `decors.js` : découpe les décors du jeu dans `pieces/`.
 - `boucles.js` : les petites vidéos de la page.
 - `rendre.sh`, `refaire.sh`, `encoder.sh`, `boucles.sh` : images, morceaux à refaire, fichier final, petites vidéos.
+- `apercu.py` : la page web privée qui montre le trailer et la description avec ses petites vidéos à leur place (`python apercu.py <dossier steam du projet> <sortie>`).
 - `son/` : `mixe.py`, `evenements.tsv`, `NOTES.md`.
 
 Tous les textes sont écrits en deux langues au même endroit : `L('anglais', 'français')`.
@@ -18,7 +19,7 @@ Tous les textes sont écrits en deux langues au même endroit : `L('anglais', 'f
 
 Il faut Node avec Playwright, Python avec numpy et scipy, ffmpeg, et les prises du jeu.
 Chemins par défaut, à changer par variables d'environnement : prises dans `~/film/prises` (`PRISES`), musiques dans `~/film/mus` (`MUSIQUE`), images dans `~/rendu` (`RENDU`).
-Les deux musiques et les prises déjà tournées ne sont pas dans le dépôt : elles sont dans les fichiers du projet, `steam/trailer/atelier/`. Sans elles, retourner les prises avec `Docs/outils/camera-du-nuage/tournage.sh` (listes `prises*.txt`, environ 8 minutes par prise).
+Les deux musiques et les prises déjà tournées ne sont pas dans le dépôt : elles sont dans les fichiers du projet, `steam/trailer/atelier/`. Le script `deballer.sh` qui les accompagne les remet en place. Sans elles, retourner les prises avec `Docs/outils/camera-du-nuage/tournage.sh` (listes `prises*.txt`, environ 8 minutes par prise).
 
 1. Regarder : `LANGUE=fr node atelier.js temps "18.5,21.6,30" 3 640` → `out/planche.jpg`.
 2. Si une scène filmée a changé de place ou de vitesse : `./carte.sh`, puis `python son/mixe.py --mesure`. Les sons écrits à la main se déplacent dans `son/evenements.tsv`.
