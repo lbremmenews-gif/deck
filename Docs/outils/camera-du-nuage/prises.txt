@@ -1,0 +1,37 @@
+# LES PRISES DU TRAILER, dans l'ordre du film : prise|première image|dernière image|plan et options   (60 images par seconde ; un temps de musique = 25 images)
+# Le jeu filmé : e2fe9339 (langues de la bêta 14 comprises). Les cinq derniers mini-jeux (tricycle, cube, bois, passager, seau) et les événements ont été tournés avec 6f5854b9.
+jardin|0|122|Jeu --rencontre ch3_boss --heros rat --propre --pouvoirs "BabioleAoe=1" --main "babiole,babiole,trois_gobelets+,final+" --energie 6 --pv 300,120,120 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@5,tous,@12,babiole:0,@30,trois_gobelets+:0,@50,tous,@66,babiole:1,@82,final+:0" --apres 1
+rat2|50|206|Jeu --rencontre ch1_b --heros rat --pouvoirs "BabioleAoe=1" --main "babiole,babiole,babiole,trois_gobelets+,petard+,final+" --pv 120,56,120 --energie 6 --pause 0 --vite 0.45 --avant 0.1 --pas-carte 6 --joue "z1120/610/1.2,@10,babiole:1,@35,babiole:0,@60,babiole:2,@85,trois_gobelets+:1,@110,petard+:1,@130,z1240/470/1.45,@135,final+:1" --apres 2
+crapaud2|2|166|Jeu --rencontre ch3_a --heros crapaud --pouvoirs "SwordTwice=1,SwordAoe=1" --main "gifle+,epee,epee,bond+" --forge 68 --pv 150 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "z1080/610/1.2,@5,gifle+:1,@33,epee:1,@60,z1240/470/1.45" --apres 3
+hibou2|2|184|Jeu --rencontre ch5_elite --heros hibou --ombre 1 --main "serres+,cierge_noir,serres+" --pv 200,54 --energie 8 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "z1080/610/1.2,@5,cierge_noir:0,@45,serres+:1,@78,z1240/470/1.45,@95,serres+:0" --apres 1.2
+serpent2|2|172|Jeu --rencontre ch6_a --heros serpent --main "boa+,deluge+,braise+" --pv 47 --energie 7 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "z1080/610/1.2,@5,braise+:1,@30,boa+:1,@55,z1240/470/1.45,@80,deluge+:1" --apres 2.2
+lune|2|124|Jeu --rencontre ch2_boss --heros serpent --main "boa+,braise+,deluge+" --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,tous,@20,boa+:0,@50,tous,@75,tous,@100,tous" --apres 0.6
+seraphin|18|112|Jeu --rencontre ch4_boss --heros hibou --ombre 1 --main "serres+,cierge_noir,ombre_portee+" --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "z1240/470/1.45,@5,cierge_noir:0,@12,autres,@25,ombre_portee+:0,@50,serres+:0,@60,autres" --apres 0.8
+justice|26|120|Jeu --rencontre ch5_boss --heros crapaud --main "epee,bond+,gifle+" --forge 68 --pv 150,60 --energie 6 --pouvoirs "SwordTwice=1" --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "z1240/470/1.45,@5,autres,@15,epee:0,@50,autres" --apres 1.2
+paquet|358|452|Paquets --cadre 1010/490/1.35
+enclume|10|102|Enclume --sec 1.6 --cadre 960/500/1.4
+manchot2|136|270|Manchot --sec 6 --cadre 949/612/2.1
+tricycle|1880|2210|live --id tricycle --robot 1 --sec 60
+zone51|108|246|Live --id zone51 --sec 9 --cadre 760/640/1.5
+pape|842|940|Live --id pape --sec 17 --cadre 960/500/1.12
+cube|400|560|live --id cube --robot 1 --sec 40
+bois|1700|1840|live --id bois --robot 1 --sec 40
+passager|215|335|live --id passager --robot 1 --sec 20
+seau|1215|1305|live --id seau --robot 1 --sec 40
+evt_lune|20|65|evt --id lune
+evt_loch|20|65|evt --id loch
+evt_reptiliens|20|65|evt --id reptiliens
+evt_pyramides|20|65|evt --id pyramides
+evt_pigeons|20|65|evt --id pigeons
+soucoupe|204|322|Evt --id enlevement
+main2|96|236|Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond,gifle --joue anges --apres 7 --cadre 730/500/1.75
+gueule2|6|206|Gueule --sec 3.3 --cadre 960/520/1.65
+crimea|20|196|Jeu --sabotages 1 --propre --rencontre ch1_boss --heros serpent --main "boa+,braise+,deluge+" --energie 9 --pv 400,200 --pause 0 --avant 0.05 --pas-carte 6 --souris 1915/5 --joue "z740/560/2.2,@5,autres,@70,z860/560/1.2,anges" --apres 4
+crimeb|120|290|Jeu --sabotages 1 --propre --rencontre ch1_boss --heros serpent --main "boa+,braise+,deluge+" --energie 9 --pv 400,200 --pause 0 --avant 0.05 --pas-carte 6 --souris 1915/5 --joue "z740/560/2.2,@5,autres,@70,pv3=4,z860/560/1.2,anges" --apres 4
+tribunal2|0|100|Verdict --sec 2 --avant 2.2 --entre 0.35 --dehors 1
+accuse2|88|230|Verdict --sec 2 --avant 2.2 --entre 0.35 --dehors 1 --cadre 1060/450/1.55
+verdict3|236|292|Verdict --sec 3 --avant 2.2 --entre 0.35 --dehors 1 --cadre 1370/360/2.38
+revele|14|230|Revele
+duel2|240|480|Revele --propre --souris 1915/5 --cadre 960/560/1.25 --joue "@270,tous,@295,tous,@320,tous,@345,tous,@370,tous,@395,tous,@420,tous,@445,tous,@470,tous" --apres 1
+fin2|6|330|Fin --long 1 --propre --souris 1915/5 --cadre 960/560/1.25 --joue "@8,tous,@33,tous,@58,tous,@83,tous,@108,tous,@133,tous,@158,tous,@183,tous,@208,tous,@233,tous,@258,tous,@283,tous" --apres 1
+fin3|6|330|Fin --long 1 --propre --souris 1915/5 --cadre 1240/520/1.55 --joue "@8,tous,@33,tous,@58,tous,@83,tous,@108,tous,@133,tous,@158,tous,@183,tous,@208,tous,@233,tous,@258,tous,@283,tous" --apres 1

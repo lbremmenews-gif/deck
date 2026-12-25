@@ -31,6 +31,8 @@ public static class Film
     static void Bouton(bool on) => bas = on; public static void Branche() => Moteur.EachFrame.Add(() => Mouse.current.leftButton.Set(bas));
     public static IEnumerator Clic() { Bouton(true); yield return null; yield return null; yield return null; Bouton(false); yield return null; }
     public static IEnumerator Prend() { Bouton(true); yield return null; } public static IEnumerator Lache() { Bouton(false); yield return null; }
+    /// <summary>Pose la souris (repère des captures) et tient ou lâche le bouton, d'un coup.</summary>
+    public static void Pose(Vector2 p, bool tenu) { Souris = new Vector2(p.x, 1080 - p.y); Bouton(tenu); } public static float T => Images / Ips;
     public static string Bilan() => Images + " images jouées, " + Peintes + " peintes (" + (Peintes > 0 ? peint.ElapsedMilliseconds / Peintes : 0) + " ms chacune), " + Moteur.Errors + " erreurs du jeu";
 }
 /// <summary>Le cadrage : quel morceau de l'écran du jeu on montre, en plein cadre. Des coupes franches, et des secousses de caméra au choc.</summary>

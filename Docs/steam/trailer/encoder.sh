@@ -1,0 +1,4 @@
+#!/bin/bash
+# encoder.sh <en|fr> <sortie.mp4> [crf] : H.264 1080p à 60 images par seconde, son AAC à 320 kb/s, prêt pour Steam. PRESET : vitesse de x264.
+l=$1; out=$2; q=${3:-15}; cd "$(dirname "$0")"
+ffmpeg -y -loglevel error -framerate 60 -i "${RENDU:-$HOME/rendu}/$l/%05d.jpg" -i son/trailer.wav -map 0:v -map 1:a -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset ${PRESET:-slow} -crf $q -profile:v high -level 4.2 -g 120 -bf 3 -maxrate 40M -bufsize 60M -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 320k -ar 48000 -movflags +faststart -shortest "$out" && ffprobe -v error -show_entries format=duration,size,bit_rate:stream=codec_name,width,height,r_frame_rate,nb_frames -of compact "$out"

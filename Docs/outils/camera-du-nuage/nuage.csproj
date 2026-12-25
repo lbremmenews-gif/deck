@@ -12,7 +12,7 @@
     <MaxErrors>9000</MaxErrors>
     <TieredPGO>true</TieredPGO>
     <DefineConstants>UNITY_STANDALONE_WIN;UNITY_6000_3_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_64;NUAGE</DefineConstants>
-    <Depot>/home/user/jeu</Depot>
+    <Depot Condition="'$(Depot)' == ''">$(MSBuildProjectDirectory)/../../..</Depot>
     <S>$(Depot)/Unity/Assets/_Project/Scripts</S>
   </PropertyGroup>
   <ItemGroup>

@@ -1,0 +1,637 @@
+# LES SONS DU TRAILER, dans l'ordre du film. Une ligne = un son. Colonnes séparées par des tabulations.
+# temps    : en temps du film (1 temps = 25 images = 0,41667 s). C'est là que tombe l'ATTAQUE du son (ou son sommet pour souffle, ailes ; sa FIN pour aspire, montee ; la butée pour volets).
+# type     : un son de la palette de mixe.py, ou « jeu:nom » pour un bruitage du jeu.
+# force    : en dB, à sonie égale : deux sons de même force semblent aussi forts. Le volume de tous les bruitages d'un coup est VOLUME_BRUITAGES, dans mixe.py.
+# pano     : -1 gauche, 0 centre, 1 droite ; « a>b » = le son va de a à b.
+# hauteur  : en demi-tons (0 = normale).        duree : en temps (vide = durée du son).
+# options  : propres à chaque son, séparées par des points-virgules. Partout : salle=, piece= (réverbération), baisse= (dB retirés à la musique), pb=, ph= (filtres, Hz), dt= (ms de décalage).
+# Les quatre places du film ont chacune leur note et leur côté, du début à la fin : La (-0,6), Do (-0,2), Mi (0,2), Fa (0,6).
+temps	type	force	pano	hauteur	duree	options	quoi
+# ---------------------------------------------------------------- OUVERTURE : le noir, l'œil, le fil
+0	bourdon	-15	0	0	13.78	note=La1;entre=2.2;depuis=0.25;de=0.30;a=1.0;sort=0.03;air=0.35	la nuit respire, et monte jusqu'à la lumière
+0	sourd	-6	0	-3		salle=0.5	le noir se pose
+0	oeil_ouvre	-2	0	0	0.45	salle=0.35	l'œil s'ouvre
+0.72	regard	-8	-0.45	0			il regarde à gauche
+1.32	oeil_cligne	-7	0	0	0.24		il cligne
+1.48	regard	-8	0.45	1			à droite
+2.16	regard	-7	0	-4			en bas
+3	souffle	-6	0	0	0.66	avant=0.72;centre=800;corps=1.1	il file vers le haut
+3	pop	-4	-0.6	0		note=La4	première paire d'yeux
+3.25	pop	-4	-0.2	0		note=Do5	deuxième
+3.5	pop	-3.5	0.2	0		note=Mi5	troisième
+3.75	pop	-3	0.6	0		note=Fa5	quatrième
+4	fil	-2	-0.6	0		note=La2	le fil rouge se pose sur la première
+4.5	fil	-1.5	-0.2	0		note=Do3	saute à la deuxième
+5	fil	-1	0.2	0		note=Mi3	à la troisième
+5.5	fil	-0.5	0.6	0		note=Fa3	à la quatrième
+6	fil	4	0.2	0	3	note=Mi2;gros=1;baisse=3	revient : choisie
+6	choc	3	0.1	0	2.6	taille=0.8;clair=0.5;gravats=0;salle=0.28	le sort tombe
+6	oeil_ouvre	-4	0	-5	0.8	humide=0.3;grave=1.6;salle=0.2	l'œil grogne de plaisir
+# ---------------------------------------------------------------- LE BONNETEAU : la paire élue tinte tout bas à chaque fois qu'elle bouge
+7.3	tampon	-1	-0.1	-2		salle=0.10	« ONE OF THEM »
+7.32	oeil_ferme	-3	0	0	0.3	fin=1	l'œil se ferme
+7.5	glisse	-8	0.2>0.6	-2	1	vif=0.15	échange 1
+7.5	tinte	-19	0.2>0.6	0		ecart=0.09	l'élue bouge
+8.5	tampon	4	0.1	1		rouge=1;salle=0.12	« IS LYING TO YOU. »
+8.5	glisse	-7.5	-0.6>0.6	-1	0.95	vif=0.25	échange 2
+8.55	tinte	-18.5	0.6>-0.6	0		ecart=0.09	l'élue bouge
+9.45	glisse	-7	-0.6>-0.2	0	0.85	vif=0.4	échange 3
+9.45	tinte	-18	-0.6>-0.2	0		ecart=0.09	l'élue bouge
+10.3	glisse	-6.5	-0.2>0.6	1	0.75	vif=0.55	échange 4
+10.3	tinte	-17	-0.2>0.6	0		ecart=0.09	l'élue bouge
+11.05	glisse	-6	0.2>0.6	3	0.65	vif=0.75	échange 5
+11.05	tinte	-16	0.6>0.2	0		ecart=0.08	l'élue bouge
+11.7	glisse	-5	-0.2>0.2	5	0.6	vif=1	échange 6
+11.7	tinte	-14	0.2>-0.2	0		ecart=0.08	l'élue s'arrête à la place du Crapaud
+11.75	tampon	4	0	-1		gros=0.3	« FIND OUT WHO. »
+12	tic	-9	-0.3	0			l'horloge s'emballe
+12.5	tic	-8.5	0.3	0
+12.79	oeil_cligne	-9	0.2	0	0.16		.
+12.8	oeil_cligne	-9	-0.6	5	0.16		les quatre clignent
+12.81	oeil_cligne	-9	-0.2	2	0.16		.
+12.82	oeil_cligne	-9	0.6	-2	0.16		.
+12.875	tic	-8	-0.3	1
+13.16	tic	-7	0.3	1
+13.38	tic	-6	-0.3	2
+13.54	tic	-5	0.3	2
+13.66	tic	-4	-0.3	3
+13.75	tic	-3	0.3	3
+13.8	montee	4	0	0	1.8	note=La2;octaves=1;bat=26;pente=2.4	la montée vers la lumière
+13.8	aspire	1	0	0	0.8		l'air est avalé, puis plus rien
+# ---------------------------------------------------------------- 14 : LUMIÈRE. Quatre animaux se regardent, puis une vraie manche du jeu
+14	choc	9	0	0	2.2	taille=1.3;abime=la;poids=0.9;gravats=0.6;baisse=2.5;salle=0.35;tenue=0.45	énorme choc
+14	cymbale	0	0	0			l'éclat de la lumière
+14	braam	0	0	0	2.2	note=La1	la foire se réveille
+14.12	tampon	3	-0.4	1			« 4-PLAYER »
+14.37	tampon	3	0	-1			« CO-OP »
+14.96	regard	-10	0.25	0			ils se jettent des regards
+14.62	tampon	5	0.4	-3		rouge=1;gros=0.4	« DECKBUILDER »
+15.44	regard	-10	-0.25	-4			.
+15.72	regard	-10	0.7	2			.
+16	souffle	-3	-0.7>0.5	1	0.5	avant=0.85;centre=1600	.
+17.96	souffle	-1	0.8>-0.2	3	0.42	avant=0.9;centre=1900	.
+# ---------------------------------------------------------------- LE RAT
+18	souffle	-4	-0.8>0.3	3	0.5	avant=0.8;centre=1200;corps=1	il entre
+18.24	tampon	-6	0.35	4			« THE »
+18.24	couteau	0	0.15	0	0.84	tours=2	le couteau tourne en l'air
+18.36	tampon	6.2	0.35	0		gros=0.7;baisse=2	« RAT »
+18.36	choc	-1	0.3	3	0.8	taille=0.45;gravats=0;salle=0.12	.
+18.64	tampon	2.8	-0.35	3			« STEALS. »
+19.04	tampon	3.8	0	1			« CHEATS. »
+19.08	etincelle	-3	-0.3	0		note=La6	clin d'œil
+19.12	couic	-5	-0.35	0			le Rat ricane
+19.44	tampon	6.2	0.35	-1		rouge=1	« SMELLS. »
+20.92	souffle	-3	0.2>0	3	0.3	avant=0.6;centre=1900	il arme et lance
+21.42	souffle	4	0.15>0	0	0.72	avant=0.86;centre=2700;corps=0.9;air=0.6;pente=3	le couteau fonce sur nous
+21.5	lame	5	0	0		coupe=0.8;baisse=2.5	la lame emplit l'écran
+22.76	souffle	-6	0>0.8	2	0.4	avant=0.5;centre=1700	la devise s'en va
+23.5	couic	-9	-0.45	3			il s'amuse
+24	choc	3	0.2	2	1.2	taille=0.6;gravats=0.5;baisse=2;salle=0.15	CARNAGE
+25	choc	4.5	0.1	0	1.4	taille=0.7;gravats=0.8;baisse=2.5;salle=0.18	le dernier couteau
+25.4	couic	-7	-0.45	1			le Rat ricane
+25.62	couic	-9	-0.45	4			.
+25.98	aspire	-3	0	2	0.55		l'air est avalé avant la coupe
+# ---------------------------------------------------------------- LE CRAPAUD
+26	souffle	-4	0.8>-0.3	-3	0.6	avant=0.8;centre=900;corps=1	il entre
+26.24	tampon	-6	-0.5	2			« THE »
+26.36	tampon	6.2	-0.45	-4		gros=0.8;baisse=2	« TOAD »
+26.36	choc	-0.5	-0.4	0	0.9	taille=0.55;gravats=0.2;salle=0.12	.
+26.64	tampon	3.8	-0.3	1			« BIG SWORD. »
+26.74	coassement	3.5	0.35	0	0.62	ombre=0.35	« crr-ôak », quand le goitre est plein (dessous, la voix du démon)
+27.2	epee_sort	-1	0.5	-2	0.56		l'épée sort
+27.14	tampon	6	0.3	-2		rouge=1	« BIG HEART. »
+28.3	tinte	-15	0.35	0			le motif du traître, dans un souffle : personne ne le remarque
+29.42	souffle	4	0.8>-0.2	-5	0.56	avant=0.8;centre=700;corps=1.5;pente=2.8	le grand coup d'épée
+29.52	lame	4	0.1	-5		coupe=1	.
+29.52	choc	5	0	0	1.2	taille=0.7;gravats=0.5;baisse=2.5;salle=0.15	.
+30.76	souffle	-6	0>0.8	-1	0.4	avant=0.5;centre=1500	la devise s'en va
+31	choc	6	0.1	-1	1.8	taille=1;gravats=1;baisse=3;salle=0.2	il broie tout le monde
+31.2	lame	0	0.2	-4	1.2	coupe=0.3	les coups continuent
+31.4	lame	-1	0.4	-2	1	coupe=0.3	.
+31.6	lame	1	0.6	-3	1.4	coupe=0.4	.
+33	coassement	-3	-0.4	-2	0.8	ombre=0.3	le Crapaud, content de lui
+33.98	aspire	-3	0	0	0.55		.
+# ---------------------------------------------------------------- LE HIBOU
+34	souffle	-4	0>0	-4	0.6	avant=0.8;centre=800;corps=1.1	il monte
+34.24	tampon	-6	-0.6	3			« THE »
+34.36	tampon	5.5	0.5	-1		gros=0.7;baisse=2	« OWL »
+34.36	choc	-1	0.4	2	0.9	taille=0.5;gravats=0;salle=0.15	.
+34.64	tampon	3	-0.3	0			« PRAYS FOR YOU. »
+34.66	ailes	3	0	0	0.48		les ailes s'ouvrent
+35.24	regard	-5	-0.35	0			l'œil roule d'un côté
+35.14	tampon	5	0.3	-3		rouge=1	« OR AGAINST YOU. »
+35.72	regard	-5	0.35	0			puis de l'autre
+36.9	hulule	-1	0	0	1.6	note=Mi3;salle=0.35	il ferme les yeux, le noir se fait
+37.9	aspire	1	0	-3	0.7		.
+38	choc	5	0	0	1.6	taille=0.8;gravats=0.6;baisse=2.5;salle=0.2	la nuit frappe
+39.08	souffle	-6	0>0.8	-2	0.4	avant=0.5;centre=1400	la devise s'en va
+39	choc	4	0.2	-2	1.6	taille=0.8;gravats=0.8;baisse=2.5;salle=0.2	.
+41	choc	6	0.1	-1	1.8	taille=0.95;gravats=1;baisse=3;salle=0.2	.
+41.44	hulule	-5	-0.4	3	0.8	note=Mi3;salle=0.3	le Hibou, au loin
+41.98	aspire	-3	0	4	0.55		.
+# ---------------------------------------------------------------- LE SERPENT
+42	siffle	1	-0.75>-0.1	0	1.5		il se faufile
+42.24	tampon	-6	0.35	4			« THE »
+42.36	tampon	5.5	0.45	1		gros=0.6;baisse=2	« SNAKE »
+42.36	choc	-1	0.4	3	0.8	taille=0.45;gravats=0;salle=0.12	.
+42.64	tampon	3	-0.35	2			trois mots
+43.04	tampon	3	0	0			.
+43.44	tampon	5	0.35	-2		rouge=1	.
+44.7	machoire	-2	-0.1	4	0.6	craque=5	la gueule s'ouvre
+45.46	flamme	4	-0.3>0.4	0	0.58	fin=1	la flamme
+45.52	choc	5	0	2	1.2	taille=0.65;gravats=0.4;baisse=2.5;salle=0.15	.
+46.96	souffle	-6	0>0.8	1	0.4	avant=0.5;centre=1600	la devise s'en va
+47	choc	5	0.2	0	1.6	taille=0.85;gravats=0.8;baisse=2.5;salle=0.18	.
+48.2	siffle	-6	-0.5>-0.2	2	0.8		le Serpent
+48.96	choc	4	0.1	1	1.4	taille=0.75;gravats=0.7;baisse=2.5;salle=0.18	.
+49.96	montee	0	0	0	1.7	note=La2;bat=24;pente=2.4	la montée vers la mêlée
+# ---------------------------------------------------------------- LES COMBATS
+50	souffle	-2	-0.8>0.3	0	0.7	avant=0.85;centre=1500	.
+50	choc	3	0	0	1.4	taille=0.7;gravats=0.4;baisse=2;salle=0.18	tous ensemble
+50.98	tampon	3.5	-0.35	1			« 4 PLAYERS. »
+52	choc	3	0.3	-3	1.6	taille=0.9;clair=0.6;gravats=1;salle=0.2	le serpent géant s'écrase
+52.46	tampon	5	0.35	-2		rouge=1;gros=0.5	« 1 TRAITOR. »
+54	souffle	-4	0.7>-0.3	2	0.5	avant=0.8;centre=1800	.
+55.48	choc	3	0.4	1	1.2	taille=0.8;gravats=0.6;salle=0.15	énorme
+56	souffle	-5	-0.6>0.4	3	0.4	avant=0.85;centre=2000	.
+56.48	choc	4	0.1	-2	1.8	taille=0.9;gravats=0.8;baisse=2;salle=0.2	.
+# ---------------------------------------------------------------- LES ORDRES ABSURDES
+58	souffle	-3	-0.7>0.5	0	0.6	avant=0.85;centre=1700	.
+58.16	tampon	3.5	-0.35	1			deux mots par plan
+58.41	tampon	3	0.35	-2		rouge=0.6	.
+58.72	etincelle	-6	0.1	-2		note=Mi6;poudre=9	des rayons
+61	souffle	-5	0.7>-0.4	3	0.45	avant=0.85;centre=1900	.
+61.04	tampon	2.5	0.3	3			.
+61.54	tampon	3	-0.3	0		rouge=0.6	.
+62	enclume	5	0	0		baisse=2.5	l'enclume
+64	souffle	-5	-0.7>0.4	1	0.45	avant=0.85;centre=1500	.
+64	jeu:manchot_roues	-7	0	0	3.7	debut=1.58	les rouleaux tournent
+64.04	tampon	1.5	-0.3	2			.
+64.54	tampon	3	0.3	-1		rouge=0.6	.
+65.98	aspire	1	0	2	0.42		le souffle retenu avant le jackpot
+66	cymbale	0	0	2			JACKPOT
+# ---------------------------------------------------------------- 68 à 85 : LES MINI-JEUX, joués (pédales, parquet, virage, jumelles : les sons du jeu viennent de la prise)
+68	souffle	-5	0.7>-0.4	2	0.45	avant=0.85;centre=2000	.
+68.16	tampon	2.5	-0.35	0			« SURVIVE »
+68.41	tampon	3	0.35	-3		rouge=0.6	« THE MINI-GAMES. »
+69.5	jeu:mini_tricycle_sonnette	-7	-0.2	0			la sonnette du guidon
+71	sourd	-3	0	3		salle=0.3	elles sont là
+71.04	jeu:mini_tricycle_cloche	-6	0	-2			« DINNER'S READY! »
+72.6	souffle	-9	-0.5>0.5	4	0.5	avant=0.6;centre=1500	demi-tour
+73.16	tampon	2.5	-0.35	2			« OUTRUN »
+73.41	tampon	3	0.35	-2		rouge=0.6	« THE SOUP. »
+73.98	choc	5	0	1	1.6	taille=0.8;gravats=0;baisse=3;salle=0.15	la vague de soupe
+73.96	jeu:mini_tricycle_flot	2	0	0	1.02	debut=0.45	elle déferle
+74.1	jeu:splash	-2	0.2	-3			.
+75.3	coassement	-7	0.3	5	0.5		ouf
+76	souffle	-5	-0.7>0.4	0	0.45	avant=0.85;centre=1600	.
+76.04	tampon	1.5	-0.35	2			.
+76.54	tampon	3	0.35	-2		rouge=0.6	.
+78	sourd	0	0	2		salle=0.1	le projecteur s'allume
+80	souffle	-5	0.7>-0.4	3	0.45	avant=0.85;centre=1900	.
+80.04	tampon	3	0.3	1			.
+80.29	tampon	3	-0.3	-1		rouge=0.6	.
+81	cymbale	-5	0.4	3	1.0		la preuve éclate
+83	choc	2	0	3	0.6	taille=0.5;gravats=0.3;baisse=2	le cube
+83	jeu:mini_cube_presse	-1	0	3	0.9	debut=0.12	.
+83.3	souffle	-1	-0.6>0.6	-2	0.8	avant=0.5;centre=900;corps=1.3	la pièce bascule
+84	choc	2	0	1	0.6	taille=0.5;gravats=0;baisse=2	le bois
+84.12	jeu:mini_bois_bouh	3	0	0	0.85		« BOO! »
+84.98	aspire	0	0	3	0.4		.
+# ---------------------------------------------------------------- 85 à 90 : LES BACKROOMS. Des portes qui claquent, des pieds qui courent, la chose, et le demi-tour
+85	porte	-2	-0.35	1		ouvre=1	le Rat sort
+85	jeu:neon	-13	0	0	1.6		les néons
+85.16	pas	-6.5	-0.35>0.35	5	0.8	cadence=11.8;poids=0.8	il file
+85.2	porte	-3.5	0.7	0		ouvre=1	le Crapaud sort
+85.16	tampon	2.5	-0.35	2			« GET »
+85.36	pas	-5.5	0.7>0	-3	1.0	cadence=5.3;poids=2	il saute
+85.52	porte	-1	-0.35	0			clac
+85.66	tampon	3	0.35	-2		rouge=0.6	« LOST. »
+85.72	porte	-1.5	0.7	2			clac
+86.08	porte	-0.5	0.35	-2			clac
+86.12	porte	-4.5	-0.7	2		ouvre=1	.
+86.44	porte	-0.5	0	1			clac
+86.48	jeu:mini_chambre_vacille	-5.5	0	0	0.6		la lumière a un hoquet
+86.32	pas	-3.5	-0.8>0.95	3	1.66	cadence=23;poids=1.1	quatre paires de pieds
+86.68	porte	-2	-0.7	-1			clac
+86.6	pas	-1	-1>0.9	-2	1.36	cadence=8.8;poids=4.5	la chose, derrière
+86.95	rugit	-4.5	-0.6>0.3	-3	1.0	salle=0.2	elle les a vus
+87.6	couic	-5	0.7	3			le Rat panique
+87.96	lame	-6.5	0.8	4	0.8	coupe=0.3	des armes
+88	rugit	-2.5	0.8>-0.6	9	1.0		la chose, à son tour, a peur
+87.96	pas	-1.5	0.95>-0.9	1	1.9	cadence=10;poids=3	elle détale
+88.12	pas	-3	1>-0.8	4	1.8	cadence=23;poids=1.1	et eux après
+88.7	rugit	-7	-0.5>-0.9	11	0.8		elle est déjà loin
+88.9	lame	-8	0.2	5	0.7	coupe=0.3	.
+89.3	coassement	-6	-0.1>-0.7	2	0.5		et ils lui courent après
+89.96	souffle	-4	0.6>-0.4	2	0.4	avant=0.9;centre=1800	.
+# ---------------------------------------------------------------- 90 à 94 : LES PILULES
+90	souffle	-5	-0.7>0.4	1	0.45	avant=0.85;centre=1700	.
+90.16	pop	-1	-0.75	0		note=Mi5	la rouge
+90.16	tampon	2.5	-0.35	1			« PICK »
+90.56	pop	-1	0.75	0		note=La5	la bleue
+90.41	tampon	3	0.35	-1		rouge=0.6	« A PILL. »
+91.04	coassement	0	0	3	0.6		le Crapaud
+91.28	regard	-5	0>-0.6	2			laquelle ?
+91.52	regard	-5	-0.6>0.6	0			.
+91.88	langue	5	0>-0.75	0			la rouge
+92.16	langue	5	0>0.75	2			et la bleue
+92.42	glou	3	0	0			avalées
+92.56	glou	1	0	-3			.
+92.64	etincelle	-1	-0.45	0		note=Mi5;poudre=2	un œil rouge
+92.72	etincelle	-1	0.45	0		note=Re#5;poudre=2	un œil bleu
+92.88	code	1	0	0	1.1		tout devient du code
+92.92	souffle	-2	0	-6	0.6	avant=0.4;centre=700;corps=1.4	.
+93.4	regard	-6	0	-7		salle=0.3	.
+# ---------------------------------------------------------------- 94 à 98 : L'ÎLE. Le jet, les noms qu'on noircit, trop de caméras, l'enveloppe ; puis plus un bruit
+94	souffle	-4	-0.7>0.5	0	0.5	avant=0.85;centre=1500	.
+94.16	tampon	2.5	-0.35	0			« ASK »
+94.41	tampon	3	0.35	-3		rouge=0.6	« NO QUESTIONS. »
+94.72	jet	2	-0.95>0.95	0	3.4		le jet passe
+95.08	jeu:livre_ouvre	-1	0	-1			le registre
+94.5	moteur	-8	-0.8	0	0.36		une caméra
+94.7	moteur	-8	0.8	2	0.36		.
+94.9	moteur	-8	-0.6	4	0.36		.
+95.06	moteur	-8	0.6	3	0.36		.
+95.22	moteur	-8	-0.9	1	0.36		.
+95.38	moteur	-8	0.9	-1	0.36		.
+95.36	crayon	-1.5	-0.3	-5	0.14	fin=0;pb=5200	un nom noirci
+95.476	crayon	-1.35	0.3	-4	0.14	fin=0;pb=5200	.
+95.592	crayon	-1.2	-0.3	-6	0.14	fin=0;pb=5200	.
+95.708	crayon	-1.05	0.3	-3	0.14	fin=0;pb=5200	.
+95.824	crayon	-0.9	-0.3	-5	0.14	fin=0;pb=5200	.
+95.94	crayon	-0.75	0.3	-4	0.14	fin=0;pb=5200	.
+96.056	crayon	-0.6	-0.3	-6	0.14	fin=0;pb=5200	.
+96.172	crayon	-0.45	0.3	-4	0.14	fin=0;pb=5200	.
+96.288	crayon	-0.3	-0.3	-5	0.14	fin=0;pb=5200	.
+96.404	crayon	-0.15	0.3	-7	0.14	fin=0;pb=5200	.
+96.26	moteur	-4	-0.8	3	0.22		toutes se tournent vers nous
+96.308	moteur	-4	0.8	5	0.22		.
+96.356	moteur	-4	-0.6	7	0.22		.
+96.404	moteur	-4	0.6	6	0.22		.
+96.452	moteur	-4	-0.9	4	0.22		.
+96.5	moteur	-4	0.9	2	0.22		.
+96.42	jeu:bip	-5	-0.5	0			les voyants rouges
+96.6	jeu:bip	-5	0.5	2			.
+96.78	souffle	-1	0.8>0	-2	0.5	avant=0.7;centre=1300	elle vole
+96.96	choc	6	0	0	1.8	taille=0.8;gravats=0;clair=0.4;salle=0.35;baisse=0	l'enveloppe
+96.96	claque	4	0	-4		baisse=0;salle=0.2	.
+97.24	jeu:mini_photo	-7	-0.8	0	0.3		clic
+97.36	jeu:mini_photo	-7	0.7	1	0.3		clic
+97.44	jeu:mini_photo	-7	-0.5	-1	0.3		clic
+97.6	jeu:mini_photo	-7	0.9	2	0.3		clic
+97.98	aspire	1	0	0	0.5		.
+# ---------------------------------------------------------------- 98 à 103 : LES COMPLOTS, un par temps, un mot chacun, et un temps de plus pour lire
+98.04	tampon	5	-0.45	1		gros=0.4;baisse=1	« EVERY »
+98.04	radio	-5	0.3	0			la Lune
+98.54	tampon	5	-0.15	0		gros=0.4;baisse=1	« CONSPIRACY »
+99.04	goutte	-4	0.3	-5			le loch
+99.1	rugit	-8	-0.2	-7	0.8	pb=420;salle=0.4	quelque chose, dessous
+99.04	tampon	5	0.2	-1		gros=0.4;baisse=1	« IS »
+100.06	siffle	-3	0.4>-0.4	2	0.7		les reptiliens
+99.54	tampon	7	0.45	-4		rouge=1;gros=0.8;baisse=1.5	« TRUE. »
+100	choc	1	0	2	0.6	taille=0.5;gravats=0;baisse=1.5	.
+101	choc	2	0	0	0.6	taille=0.5;gravats=0.3;baisse=1.5	les pyramides
+101.04	jeu:mini_pierre	-1	-0.3	0	0.8		.
+101.4	jeu:bip	-7	0.1	7			le maçon à antennes
+102	choc	3	0	4	0.6	taille=0.5;gravats=0;baisse=1.5	les pigeons
+102.06	roucoule	-4	-0.4	0			un pigeon, avec des piles
+102.5	ailes	-4	-0.3>0.7	4	0.6		.
+102.42	roucoule	-6	-0.5	2			un autre
+102.7	jeu:bip	-9	0.5	0			batterie pleine
+# ---------------------------------------------------------------- 103 à 110 : LA SOUCOUPE, LA MAIN DE DIEU
+103	souffle	-5	0.7>-0.4	2	0.45	avant=0.85;centre=2000	.
+103.04	tampon	2.5	0.35	0			« GET »
+103.2	jeu:ovni	-4.5	0.5>-0.1	0			la soucoupe
+103.29	tampon	3	-0.35	-3		rouge=0.6	« ABDUCTED. »
+104.4	jeu:mini_champ_meuh	-2	0.1	0			meuh
+105.1	coassement	-4	0	6	1.0	ombre=0.2;salle=0.3	le Crapaud, de plus en plus haut
+105.88	pop	-2	0	0		note=La5;salle=0.3	avalé
+106	souffle	-5	-0.7>0.4	1	0.45	avant=0.85;centre=1700	.
+106.04	tampon	3	-0.35	0			.
+106.54	tampon	3.5	0.35	-3		rouge=0.7	.
+106.92	souffle	4	0	-8	1.1	avant=0.92;centre=520;corps=1.8;pente=3	une ombre tombe
+107	choc	9	0	-1	2.2	taille=1.2;gravats=1;baisse=4;salle=0.25	l'énorme pouce s'abat
+107.02	fracas	6	0	-3	1.4	verre=0.15	ça écrase
+109.86	montee	2	0	0	1.1	note=La2;bat=30;pente=2.6	.
+109.86	aspire	2	0	0	0.6		.
+# ---------------------------------------------------------------- 110 : LA GUEULE NOIRE. Tout s'arrête. Elle parle le temps d'être lue, puis elle claque
+110	choc	9	0	0	3.4	taille=1.6;clair=0.6;abime=la;poids=1.0;gravats=0.3;salle=0.4;baisse=5;tenue=2.0	tout s'arrête
+110	braam	3	0	0	3	note=La1;clair=0.6;salle=0.5	.
+110.02	machoire	1	0	-4	1	craque=9;salle=0.2	elle s'ouvre
+110.2	bourdon	-17	0	0	15.8	note=La1;entre=1.5;sort=0.4;air=0.5;de=1;a=1.3	le fond de la gorge
+111.1	regard	-9	-0.8	-3	0.3		deux petits yeux s'ouvrent aux coins de la gueule
+111.16	regard	-9	0.8	-5	0.3		.
+111	sourd	-2	0	-3		salle=0.4	le cœur
+111.3	sourd	-7	0	-5		salle=0.4	.
+112	sourd	-1	0	-3		salle=0.4	.
+112.2	haleine	-12	0	0	3.4		elle respire
+112.3	sourd	-6	0	-5		salle=0.4	.
+113	sourd	0	0	-3		salle=0.4	.
+113.3	sourd	-5	0	-5		salle=0.4	.
+114	sourd	1	0	-3		salle=0.4	.
+114.3	sourd	-4	0	-5		salle=0.4	.
+114.7	haleine	-8	0	0	1.2	inspire=1	elle prend son élan
+114.76	machoire	6	0	-3	0.8	craque=14;baisse=3	elle claque
+115	choc	7	0	-2	1.6	taille=1;gravats=0.2;clair=0.4;baisse=3;salle=0.35	.
+# ---------------------------------------------------------------- 115 à 126 : LE TRAÎTRE. Un pinceau, une carte, un ami
+115.12	tampon	2.5	0	-2		salle=0.35	« BECAUSE ONE OF YOU »
+115.84	crayon	-6	-0.15>0.15	-9	0.52	fin=1;pb=2600;salle=0.15	le pinceau : la paupière du haut
+116.1	goutte	-9	-0.05	-6		salle=0.3	ça goutte
+116.4	crayon	-6	0.15>-0.15	-10	0.44	fin=1;pb=2400;salle=0.15	la paupière du bas
+116.7	goutte	-8	0.05	-4		salle=0.3	.
+117	crayon	-6	0	-7	0.44	fin=1;pb=2800;salle=0.15	la pupille
+117.1	oeil_ouvre	0	0	-4	0.5	grave=1.3;humide=0.8;salle=0.25	l'œil peint s'ouvre
+117.12	tinte	-9	0	0		salle=0.4	le motif du traître
+117.24	regard	-7	-0.2	-3			il regarde
+117.48	regard	-7	0.2	-3			.
+117.98	oeil_ferme	-4	0	-4	0.3	fin=1;grave=1.3	il se ferme
+118.2	oeil_ouvre	2	0	-3	0.4	grave=1.3	dans le jeu, l'œil s'ouvre
+118.24	choc	3	0	1	1.6	taille=0.7;gravats=0.2;baisse=2;salle=0.35	.
+119.52	tampon	3	0	1	0.6	rouge=1;salle=0.25	« TARGETED ×2 »
+119.98	souffle	-3	0.7>-0.4	0	0.5	avant=0.85;centre=1300	.
+120.4	tampon	2.5	-0.35	0		salle=0.3	« WORKS »
+120.96	tampon	4.5	0.25	-3		rouge=1;salle=0.3	« FOR THE BOSS. »
+120.7	souffle	-2	0.9>-0.5	4	0.4	avant=0.8;centre=2300	des yeux par dizaines
+121.06	souffle	-1.5	0.9>-0.2	3	0.4	avant=0.8;centre=2100	.
+121.42	souffle	-1	0.9>0.2	2	0.4	avant=0.8;centre=1900	.
+122.04	choc	7	0.3	-1	2.4	taille=1.1;gravats=0.6;clair=0.6;baisse=4;salle=0.35	le Serpent tombe
+122.04	jeu:heros_tombe	4	0.3	0			.
+122.1	fracas	1	0.2	2	1.2	verre=0.6	.
+123.2	sourd	-1	0	-4		salle=0.45	plus de couleurs
+124.2	sourd	-3	0	-6		salle=0.45	.
+125.86	montee	2	0	0	1.7	note=La2;bat=28;pente=2.4	.
+# ---------------------------------------------------------------- 126 : LE DUEL : quatre bandes, quatre cordes
+126	claque	4	-0.5	1		baisse=3;salle=0.25;dt=14	le Rat
+126	twang	2	-0.4	0	4.6	note=La2;salle=0.3	.
+126	vent	-13	0	0	5.66		le vent du désert
+126.1	souffle	-3	-0.9>0.1	2	0.5	avant=0.35;centre=1500	la bande traverse l'écran
+126.48	claque	3	0.5	-2		baisse=3;salle=0.25;dt=14	le Crapaud
+126.48	twang	2.5	0.4	0	4.6	note=Do3;salle=0.3	.
+126.58	souffle	-3	0.9>-0.1	0	0.5	avant=0.35;centre=1300	.
+127	claque	4	-0.4	0		baisse=3;salle=0.25;dt=14	le Hibou
+127	twang	3	-0.25	0	4.6	note=Mi3;salle=0.3	.
+127.1	souffle	-3	-0.9>0.1	1	0.5	avant=0.35;centre=1400	.
+127.48	claque	5	0.4	-1		baisse=3;salle=0.25;dt=14	le Serpent
+127.48	twang	4	0.25	0	9.5	note=Fa3;salle=0.3	.
+127.58	souffle	-2	0.9>-0.1	-1	0.5	avant=0.35;centre=1200	.
+127.96	regard	-5	-.1>.6	5			le Rat regarde
+128.2	regard	-5	.1>-.6	-4			le Crapaud
+128.44	regard	-5	-.1>.6	0			le Hibou
+128.68	regard	-5	.1>-.6	2			le Serpent
+128.96	regard	-5	.6>-.6	6			puis de l'autre côté
+129.2	regard	-5	-.6>.6	-4			le Crapaud
+129.44	regard	-5	.6>-.6	0			le Hibou
+129.68	regard	-4	-.6>.1	2			le Serpent : tous droit devant
+130	tampon	1.5	0.45	3			« NOT ME. »
+130.48	tampon	2	0.45	-4			le Crapaud : « NOT ME. »
+131	tampon	3	0.45	0			le Hibou : « NOT ME. »
+131.46	regard	-1	-0.25	5			tous baissent les yeux vers le Serpent
+131.5	regard	-1	0	1			.
+131.54	regard	-1	0.2	-4			.
+# le silence : 131,66 à 132,28, absolu
+132.28	tampon	-3	0.5	7	0.4	piece=0.12;salle=0;ph=160	le Serpent : « ...WHAT? »
+132.5	grillon	-17	-0.7	0	1.5		un grillon
+132.5	regard	-13	-0.3	4			le Serpent détourne les yeux
+132.8	tinte	-8	-0.2	0		salle=0.5	le Crapaud nous regarde
+133.84	goutte	-5	-0.1	0			la goutte de sueur du Serpent
+# ---------------------------------------------------------------- LE TRIBUNAL
+134	choc	5	0	0	2.6	taille=1;clair=0.6;gravats=0.2;baisse=3;salle=0.5	la salle du tribunal
+134	tic	-6	-0.5	0			l'horloge du procès
+134.08	tampon	1	-0.2	-1		salle=0.25	un mot
+135	tic	-6	0.5	-2			
+135.3	jeu:carte_jouee	-4	-0.35	0			le Rat est posé sur le banc
+135.74	jeu:carte_jouee	-4	-0.07	1			le Crapaud
+136	tic	-6	-0.5	0			
+136.14	jeu:carte_jouee	-3	0.2	2			le Hibou
+136.42	jeu:carte_jouee	-3	0.5	3			le Serpent
+136.5	souffle	-3	-0.9>-0.4	4	0.3	avant=0.35;centre=1700	un bras jaillit : le Rat
+136.56	tampon	2	0.2	1		salle=0.25	un mot
+136.6	claque	1	-0.5	3		baisse=1;salle=0.15	son doigt sur le Serpent
+136.9	souffle	-3	0.9>0.45	1	0.3	avant=0.35;centre=1500	le bras du Crapaud
+137	claque	2	0.5	0		baisse=1;salle=0.15	.
+137	tic	-5.5	0.5	-2			
+137.38	ailes	-3	0.6>0.2	0	0.35		l'aile du Hibou
+137.48	claque	3	0.2	-2		baisse=2;salle=0.15	.
+137.76	glisse	-6	0.1>0.4	3	0.25		sa queue monte
+138	pop	0	0.4	0		note=Do5	elle montre le Crapaud
+138	tic	-5	-0.5	0			
+138.12	tinte	-12	0.45	0		salle=0.5	(c'était lui)
+138.2	coassement	-9	0.6	2			le Crapaud retire sa main
+139	tic	-5	0.5	-2			
+139.08	tampon	3	-0.1	-2		salle=0.25	un mot
+140	tic	-4	-0.5	0			
+140.5	tic	-4	0.5	-2			
+140.76	tampon	1	0.5	2	0.4	salle=0.15	le bulletin tombe sur le Serpent
+141	tic	-3.5	-0.5	0			
+141.33	tic	-3	0.5	-2			
+141.56	jeu:vote	-6	0.4	2			deuxième bulletin
+141.58	tic	-2.5	-0.5	1			
+141.75	tic	-2	0.5	0			
+141.86	montee	3	0	0	1.8	note=La2;bat=24;pente=2.6	.
+141.86	souffle	2	0	-5	0.4	avant=0.95;centre=700;corps=1.6;pente=2.6	le tampon tombe de derrière nous
+# ---------------------------------------------------------------- 142 : INNOCENT
+142	tampon	10	0	-4	1	gros=1;rouge=1;salle=0.3;baisse=4	« INNOCENT »
+142	choc	8	0	0	2.4	taille=1.5;abime=la;poids=0.8;gravats=0.6;salle=0.25;tenue=0.5	.
+142	braam	-1	0	0	2.4	note=La1;clair=0.5;salle=0.3	.
+143.5	bourdon	-25	0	0	6.4	note=La1;entre=2;sort=0.5;air=0.8	le malaise
+144.18	oeil_cligne	-9	-0.3	2	0.2		il cligne
+144.44	grillon	-17	0.7	0	1.0		un grillon
+145	tampon	-4	0.45	3	0.4	salle=0.15	« TOLD »
+145.25	tampon	-2	0.45	0	0.4	salle=0.15	« YOU. »
+147.1	siffle	-12	-0.3	-3	0.8		il soupire
+148	sourd	-1	0	0		salle=0.35	noir
+148	tampon	1	0	-2		salle=0.4	« THEN WHO? »
+148	tic	-13	0	-2
+148.5	tic	-12	0	-4
+148.54	regard	-10	0	2			les yeux se tournent
+149	tic	-11	0	-2
+149.02	regard	-9	0	-1			vers lui
+149.12	oeil_ferme	-7	-0.2	0	0.12	fin=1	il ferme les yeux
+149.16	tinte	-15	-0.2	0			c'est lui
+149.5	tic	-10	0	-4
+149.94	aspire	-3	0	0	0.6		.
+# ---------------------------------------------------------------- 150 : ON REMBOBINE (la bande est faite du vrai son du film, à l'envers)
+150.04	tampon	2	0	2			« LOOK AGAIN. »
+152.44	souffle	2	0	-2	0.62	avant=0.85;centre=1100;corps=1.2	on plonge dans l'image
+152.5	sourd	-2	0	0		salle=0.3	.
+152.5	projo	-13	0	0	10.4		le souvenir qu'on repasse
+152.62	tampon	-2	-0.1	5	0.3		1
+152.86	crayon	-3	0.2	0	0.34	fin=1	premier cercle
+152.98	glisse	-6	0.2>0.6	-3	0.383	vif=0.35;pb=1800	le bonneteau, revu
+152.98	tinte	-12	0.2>0.6	0		ecart=0.10	cette fois on l'entend
+153.363	glisse	-6	-0.6>0.6	-2	0.364	vif=0.45;pb=1800	.
+153.363	tinte	-11.5	0.6>-0.6	0		ecart=0.10	.
+153.728	glisse	-6	-0.6>-0.2	-2	0.326	vif=0.5;pb=1800	.
+153.728	tinte	-11	-0.6>-0.2	0		ecart=0.10	.
+154.053	glisse	-6	-0.2>0.6	-1	0.288	vif=0.6;pb=1800	.
+154.053	tinte	-10	-0.2>0.6	0		ecart=0.10	.
+154.341	glisse	-6	0.2>0.6	0	0.249	vif=0.7;pb=1800	.
+154.341	tinte	-9	0.6>0.2	0		ecart=0.10	.
+154.59	glisse	-6	-0.2>0.2	1	0.23	vif=0.8;pb=1800	.
+154.59	tinte	-7	0.2>-0.2	0		ecart=0.10	.
+154.98	choc	3	-0.15	0	1.8	taille=0.8;clair=0.5;gravats=0;baisse=2;salle=0.4	la lumière : c'est lui
+156	sourd	-4	0	2		salle=0.3	.
+156.96	souffle	-2	0>-0.9	-1	0.5	avant=0.6;centre=1100	on pousse les mots
+157.52	tampon	-2	-0.7	3	0.3		2
+157.72	crayon	-3	-0.15	-1	0.68	fin=1	deuxième cercle
+157.76	tinte	-8	-0.15	0		salle=0.4	les cornes
+159.5	sourd	-4	0	0		salle=0.3	.
+160.94	tampon	-2	0.65	1	0.3		3
+161.1	crayon	-3	0	0	0.72	fin=1	troisième cercle
+161.2	tinte	-7	0	0		salle=0.4	encore lui
+163	sourd	-3	0	2		salle=0.3	.
+163.5	volets	-3	-0.1>-0.7	-2	0.5		les bandes s'écartent
+163.5	volets	-3	0.1>0.7	0	0.5		.
+163.98	sourd	1	0	-2		salle=0.5	il est seul
+164.04	tinte	-5	0	0		salle=0.6	.
+164.2	tampon	3	0	-2		rouge=1;salle=0.2	« SURPRISE. »
+164.5	dents	-1	0	0	0.6	combien=17	le sourire s'ouvre
+165	coassement	-1	0	-6	0.9	ombre=0.9;salle=0.3	il gonfle
+165.02	choc	3	0	-3	1.2	taille=0.7;gravats=0.2;baisse=2;salle=0.3	le vert vire au rouge
+165.87	rugit	1	0	-4	1.6	envers=1	les cornes poussent
+165.87	montee	5	0	0	1.7	note=La2;bat=30;pente=2.2	.
+165.87	aspire	2	0	0	0.7		.
+# ---------------------------------------------------------------- 166 : L'APOGÉE
+166	choc	10	0	0	2.6	taille=1.5;note=Re1;abime=re;poids=1;gravats=1;baisse=3;salle=0.35;tenue=0.6	la carte éclate
+166	fracas	6	0	0	2.6	eclats=70;verre=0.5	.
+166	braam	3	0	0	2.4	note=Re1;clair=1.2	.
+168.24	choc	6	0	-2	1.8	taille=1.1;gravats=1;baisse=3;salle=0.25	le démon atterrit
+168.3	rugit	3	0	0	2.2	salle=0.4	.
+169.04	epee_sort	0	0.4	-5	0.48	fin=1	l'épée se lève
+170	machoire	4	0	-3	1.2	craque=18;baisse=2	les mâchoires
+170.88	regard	-1	-0.8	-3	0.3		deux petits yeux s'ouvrent aux coins de la gueule
+170.94	regard	-1	0.8	-5	0.3		.
+171.4	coassement	7	0	-7	1	ombre=0.2;salle=0.3;baisse=2	le Crapaud rit
+171.85	coassement	3.5	0	-9	1	ombre=0.2;salle=0.3	.
+172.3	coassement	5	0	-11	1.2	ombre=0.9;salle=0.3	.
+173.76	machoire	-1	0	2	0.6	craque=6	la gueule se referme sur la coupe
+174.14	tampon	2.5	-0.3	0			« YOUR BEST »
+174.7	tampon	4	0.3	-3		rouge=1	« FRIEND »
+176	choc	4	0.2	-1	1.4	taille=0.8;note=Re1;gravats=0.8;baisse=2.5;salle=0.2	trois coups d'épée
+177	choc	4.5	0.3	-3	1.4	taille=0.85;note=Re1;gravats=0.8;baisse=2.5;salle=0.2	.
+178	fil	5.5	-0.6	0	2	note=La2;baisse=1.5	les fils l'attrapent
+178.5	fil	4.5	0.6	0	2	note=Re3	.
+179	fil	5.5	-0.3	0	2	note=Fa3;baisse=1.5	.
+179.98	tension	4	0	0	1.95	note=Re2;monte=2;fin=1	il tire
+180	choc	8	0	0	2	taille=1.1;note=La1;gravats=0.8;baisse=3;salle=0.25	ça cède
+180	fil	3	0.2	0	2.4	note=Re2;gros=1	.
+# ---------------------------------------------------------------- 182 : MELCHISÉDECH OUVRE L'ŒIL (la musique plonge sous l'eau)
+182	choc	5	0	0	3	taille=1.2;note=La1;clair=0.7;gravats=0;salle=0.35	.
+182.7	choeur	-9	0	0	3.2	notes=Re2+La2+Re3+Fa3;monte=0.35;ouvert=0.5;salle=0.4	un chœur sous la terre
+182.96	oeil_ouvre	-2	0	-7	1.1	grave=1.4;salle=0.3	l'œil immense
+183	gong	-2	0	0	8	salle=0.25	le gong
+183.6	regard	-7	-0.3	-9	0.4	salle=0.3	il regarde
+184.08	regard	-7	0.3	-8	0.4	salle=0.3	.
+184.4	dents	-6	-0.25	2	0.4	combien=15	dans le noir, le sourire du Crapaud
+184.4	tinte	-8	-0.25	0			.
+185.87	montee	6	0	0	2.2	note=Re2;bat=30;pente=2.0	.
+185.87	aspire	2	0	0	0.7		.
+182.48	tampon	3.5	-0.3	1		salle=0.2	« IS NOW »
+182.98	tampon	6	0.1	-4	0.8	rouge=1;gros=0.8;baisse=2;salle=0.2	« THE BOSS. »
+# ---------------------------------------------------------------- 186 : TROIS CONTRE UN
+186	choc	7	-0.3	0	2.4	taille=1.1;note=La1;gravats=0.4;baisse=2.5;salle=0.2	.
+186	volets	2	-0.2>-0.75	2	0.3	dt=14	le Rat
+186.06	couic	-3	-0.75	0			chacun son cri
+186.2	volets	2	0>0.25	-1	0.3	dt=14	le Hibou
+186.28	hulule	-2	0.25	3	0.7	note=Mi3;salle=0.2	.
+186.24	tampon	4	0	1			« THREE »
+186.4	volets	2	0.3>0.75	1	0.3	dt=14	le Serpent
+186.46	siffle	-3	0.75	0	0.7		.
+186.74	tampon	5	0	-3		rouge=1;gros=0.4	« AGAINST ONE »
+187	volets	4	-0.25	-5	0.4	dt=14	le démon, tombé d'en haut
+187.08	rugit	1	-0.25	0	1.4		et la réponse
+188.16	choc	6	0.2	0	1.6	taille=0.9;note=La1;gravats=0.8;baisse=2.5;salle=0.2	il en écrase un
+189	choc	5	0	-1	1.4	taille=0.8;note=La1;gravats=0.7;baisse=2.5;salle=0.2	.
+189.64	souffle	-5	0>0.8	0	0.4	avant=0.5;centre=1500	la devise s'en va
+190	choc	8	0.1	0	2	taille=1.2;note=La1;gravats=1;baisse=3;salle=0.25	CARNAGE
+190.52	souffle	0	-0.7>0.3	0	0.45	avant=0.7;centre=1500	la charge
+190.58	couic	-2	-0.3>0.3	2			
+190.86	couteau	1.5	-0.2>0.6	5	0.5	tours=2;rattrape=0;fin=0	les couteaux
+191.0	couteau	0.5	-0.4>0.4	2	0.5	tours=2;rattrape=0;fin=0	.
+191.5	lame	3	0.35	3	1	coupe=0.4	.
+191.6	lame	0	0.45	5	1	coupe=0.3	.
+191.7	lame	1	0.3	1	1	coupe=0.4	.
+192	choc	5	0.3	2	1.4	taille=0.8;note=La1;gravats=1;baisse=2.5;salle=0.15	.
+192.44	choc	4	0.1	0	1.2	taille=0.7;note=La1;gravats=0.8;baisse=2;salle=0.15	.
+193.08	ailes	5.5	0.3>-0.2	-2	0.6		les ailes
+193.12	hulule	1.5	0	5	0.7	note=Mi3;salle=0.2;baisse=1.5	le Hibou charge
+194.48	choc	7	0.2	0	1.6	taille=1;note=La1;gravats=1;baisse=3;salle=0.2	« ENORMOUS »
+195.02	siffle	3	-0.7>0	0	0.6	baisse=1.5	le Serpent charge
+195.96	flamme	6	-0.5>0.4	0	0.66	fin=1;baisse=1.5	la flamme
+196	choc	7	0	0	1.8	taille=0.9;note=La1;gravats=0.6;baisse=2.5;salle=0.2	l'œil prend tout
+196	oeil_ouvre	5	0	-7	1.0	grave=1.6;humide=0.8	l'œil emplit l'écran
+196	tambour	1	0.3	3
+196.125	tambour	1	-0.4	2
+196.25	tambour	1.5	0.4	4
+196.375	tambour	2	-0.4	2
+196.5	tambour	2.5	0.4	5
+196.625	tambour	3	-0.4	3
+196.75	tambour	3.5	0.4	6
+196.875	tambour	4	0	7
+197	lame	7	-0.3	0	1.6	coupe=1;baisse=2.5	le couteau
+197	choc	7	-0.2	2	1.6	taille=0.9;note=La1;gravats=0.4;baisse=2.5	.
+197	couic	0	-0.5	2			.
+197.32	lame	7	0.3	-3	1.6	coupe=1;baisse=2.5	la plume
+197.32	choc	7.5	0.2	0	1.6	taille=1;note=La1;gravats=0.5;baisse=2.5	.
+197.32	hulule	0	0.5	7	0.5	note=Mi3;salle=0.2	.
+197.64	lame	8	0	-6	1.6	coupe=1;baisse=3	le croc
+197.64	choc	9	0	-2	2	taille=1.4;note=Re1;gravats=1;baisse=3.5	.
+197.64	siffle	2	0	3	0.4		.
+197.66	fracas	6	0	0	1.0	eclats=60;verre=0.6	l'œil vole en morceaux
+198	aspire	4	0	0	0.5	sec=1	.
+# ---------------------------------------------------------------- 198 : COUPÉ NET. Seul le tic-tac.
+198.1	pop	-9	-0.6	0		note=La4	une paire d'yeux
+198.3	pop	-9	-0.2	0		note=Do5	.
+198.5	pop	-9	0.2	0		note=Mi5	.
+198.7	pop	-9	0.6	0		note=Fa5	.
+199	oeil_ouvre	-5	0	0	0.4	salle=0.3	l'œil
+199	tic	-6	0.25	-2
+199.5	fil	-7.5	-0.2	0		note=Do3	le fil hésite
+200	tic	-6	-0.25	0
+200	fil	-7.5	0.6	0		note=Fa3	.
+200.5	fil	-7.5	-0.6	0		note=La2	.
+201	tic	-6	0.25	-2
+201	fil	-7.5	0.2	0		note=Mi3	.
+201.5	tic	-5	-0.25	0
+201.95	oeil_ferme	-8	-0.6	5	0.2	fin=1	tous ferment les yeux
+201.96	oeil_ferme	-8	-0.2	2	0.2	fin=1	.
+201.97	oeil_ferme	-8	0.2	0	0.2	fin=1	.
+201.98	oeil_ferme	-8	0.6	-2	0.2	fin=1	.
+202	tic	-4	0.25	-2
+202.02	souffle	3	0	-4	0.46	avant=0.5;centre=900;corps=1.6;pente=2.6	l'œil fonce sur nous
+202.1	sourd	1	0	-1		salle=0.3	.
+202.56	oeil_ouvre	2	0	-6	0.5	grave=1.5	la pupille s'ouvre
+202.36	tampon	3	0	0		salle=0.15	« THIS TIME, »
+203	tic	-4	-0.25	0
+202.96	tampon	7	0	-4	0.8	rouge=1;gros=1;salle=0.2	« IT'S YOU. »
+204	tic	-4	0.25	-2
+205	tic	-4	-0.25	0
+205.95	oeil_ferme	4	0	-3	0.2	fin=1;grave=1.4	l'œil se ferme sur nous
+# ---------------------------------------------------------------- 206 : LE TITRE
+206	choc	8	0	0	3	taille=1.7;note=Re1;abime=re;poids=0.5;gravats=0.4;salle=0.35;baisse=2;tenue=0.8	le coup final
+206	braam	2	0	0	3	note=Re1;clair=0.9;salle=0.35	.
+206	cymbale	-2	0	-2		salle=0.3	.
+206.4	oeil_ouvre	-9	0	3	0.3		le petit œil du titre
+207	pop	1	-0.69	0		note=La4;salle=0.3	le Rat
+207.04	couic	-8	-0.69	0			.
+207.24	pop	1	-0.23	0		note=Re5;salle=0.3	le Crapaud
+207.28	coassement	-7	-0.23	3	0.6		.
+207.48	pop	1.5	0.23	0		note=Mi5;salle=0.3	le Hibou
+207.52	hulule	-8	0.23	5	0.7	note=Mi3	.
+207.72	pop	2	0.71	0		note=La5;salle=0.3	le Serpent
+207.76	siffle	-9	0.71	0	0.8		.
+210.96	fil	-3	0.23	0	2	note=Mi3;salle=0.3	le fil tombe sur le Hibou
+211.24	rugit	-6	0.23	2	0.9	salle=0.3	il devient démon
+211.24	tinte	-7	0.23	0		salle=0.5	cette fois, c'est lui
+211.24	sourd	-5	0.1	2		salle=0.3	.
+211.84	regard	-13	-0.69	5			les autres regardent
+212	regard	-13	-0.23	-3			.
+212.16	regard	-13	0.71	2			.
+207.44	souffle	-13	-0.6>0.6	0	0.6	avant=0.3;centre=1800	la ligne de genre
+212.4	souffle	-12	0.1>0.4	2	0.7	avant=0.4;centre=1500	le bonnet s'envole
+212.98	volets	-3	-0.6>0.6	1	0.4		le ruban se retourne
+213	tampon	3	0	-2		rouge=1;gros=0.4;salle=0.25	« WISHLIST NOW »
+213	choc	1	0	0	1.8	taille=0.7;note=La1;clair=0.4;gravats=0;salle=0.35	.
+215.2	oeil_cligne	-12	0	2	0.24		.
+217.4	regard	-9	0	0	0.3		l'œil nous regarde

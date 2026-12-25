@@ -16,7 +16,7 @@ public static class R
     /// <summary>Avance la vraie partie (robots) jusqu'au vote de la grande carte, après « pas » pas : reliques, fioles, pièces, deck, tout est vrai.</summary>
     public static bool Avance(int pas = 6, int max = 20000) { bool ok = C.AdvanceUntil(Moi, v => v.hasFlow && v.flow.phase == (int)FlowPhase.GrandMap && v.flow.grid.totalSteps >= pas, max); Accepte(); return ok; }
     static void GameSaveOff() { }
-    public static void Accepte() { foreach (int p in C.Authority.Players) C.Ui.MarkRevealSeen(p); C.DebugNoSave = true; if (FilmPlayer.Playing) FilmPlayer.Stop(); C.Ui.SkipCinematic(); if (C.Ui.Entracte != null) C.Ui.Entracte.Skip(); E?.DebugDismissNotice(); E?.DebugCloseMemory(); GuideOff(); if (E != null && E.DebugAbductionOpen) FermeEnlevement(); }
+    public static void Accepte() { foreach (int p in C.Authority.Players) C.Ui.MarkRevealSeen(p); C.DebugNoSave = true; if (FilmPlayer.Playing) FilmPlayer.Stop(); C.Ui.SkipCinematic(); if (C.Ui.Entracte != null) C.Ui.Entracte.Skip(); E?.DebugDismissNotice(); E?.DebugCloseMemory(); GuideOff(); if (Film.O("lecteur") == null) { Narrator.Subtitles = false; Narrator.Hide(); } if (E != null && E.DebugAbductionOpen) FermeEnlevement(); }
     static void FermeEnlevement() { Console.WriteLine("! soucoupe à l'écran"); }
     /// <summary>Salem, qui explique tout au nouveau joueur, se tait (comme après « NE PLUS M'AIDER »).</summary>
     static void GuideOff() { PlayerPrefs.SetInt("salem_guide", 0); }

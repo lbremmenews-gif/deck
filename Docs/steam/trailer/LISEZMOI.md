@@ -1,0 +1,34 @@
+# L'atelier du trailer Steam
+
+Le trailer de 90,8 s et les neuf petites vidéos de la page, en code : 1920 x 1080, 60 images par seconde, 144 temps par minute. **Un temps = 25 images**, toutes les durées des scripts sont en temps.
+Trois matières : le vrai jeu filmé par la caméra du nuage (`Docs/outils/camera-du-nuage`), des plans dessinés en code dans le trait du jeu, une bande-son montée par un script.
+
+## Les fichiers
+
+- `atelier.js` : ouvre un Chromium (Playwright), charge le moteur des cinématiques du dépôt puis les fichiers ci-dessous, sort des images. Ses commandes sont en tête du fichier.
+- `base.js` : le temps, les prises du jeu, les lettres. `plan.js`, `dessins.js`, `heros.js`, `melchi.js` : l'œil, les yeux, le fil, les quatre héros, Melchisédech.
+- `actes1.js`, `actes2.js`, `actes3.js` : le montage, dans l'ordre. `gags.js`, `neufs.js` : tricycle, Backrooms, pilules, île, soucoupe. `decors.js` : découpe les décors du jeu dans `pieces/`.
+- `boucles.js` : les petites vidéos de la page.
+- `rendre.sh`, `refaire.sh`, `encoder.sh`, `boucles.sh` : images, morceaux à refaire, fichier final, petites vidéos.
+- `son/` : `mixe.py`, `evenements.tsv`, `NOTES.md`.
+
+Tous les textes sont écrits en deux langues au même endroit : `L('anglais', 'français')`.
+
+## Refaire
+
+Il faut Node avec Playwright, Python avec numpy et scipy, ffmpeg, et les prises du jeu.
+Chemins par défaut, à changer par variables d'environnement : prises dans `~/film/prises` (`PRISES`), musiques dans `~/film/mus` (`MUSIQUE`), images dans `~/rendu` (`RENDU`).
+Les deux musiques et les prises déjà tournées ne sont pas dans le dépôt : elles sont dans les fichiers du projet, `steam/trailer/atelier/`. Sans elles, retourner les prises avec `Docs/outils/camera-du-nuage/tournage.sh` (listes `prises*.txt`, environ 8 minutes par prise).
+
+1. Regarder : `LANGUE=fr node atelier.js temps "18.5,21.6,30" 3 640` → `out/planche.jpg`.
+2. Si une scène filmée a changé de place ou de vitesse : `./carte.sh`, puis `python son/mixe.py --mesure`. Les sons écrits à la main se déplacent dans `son/evenements.tsv`.
+3. `./rendre.sh en` et `./rendre.sh fr` (environ 4 minutes par langue sur quatre cœurs), ou seulement les morceaux touchés : `./refaire.sh "en fr" "68-76 186-190"`.
+4. `./encoder.sh fr trailer-fr.mp4`.
+5. `./boucles.sh` : les petites vidéos en MP4, WebM et GIF, dans les deux langues.
+
+## Règles suivies
+
+- Pas d'image fixe zoomée, pas d'éclair blanc plein écran, pas de voix, lisible sans le son.
+- Tout ce qui ressemble au jeu EST le jeu : son code, ses règles, filmé image par image sans Unity. Les plans dessinés ne se font jamais passer pour lui. Deux retouches seulement : en anglais, les panneaux encore peints en français dans les décors sont repeints (`neufs.js`) ; la phrase de la gueule qui révèle le possédé est écrite plus grande (`actes3.js`).
+- Un texte reste à l'écran au moins 0,3 s + 0,045 s par lettre, à partir de son premier mot (retour de Loïc du 25 décembre : quelques textes passaient trop vite).
+- Les trois indices sont vraiment dans l'image dès le premier passage.

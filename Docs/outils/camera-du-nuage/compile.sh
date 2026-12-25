@@ -1,4 +1,4 @@
 #!/bin/bash
-# compile la caméra du nuage ; erreurs triées dans /tmp/err.txt
-cd /home/user/nuage && dotnet build -c Release -v q --nologo > /tmp/b1.txt 2>&1; grep -oE "[A-Za-z.0-9_]+\.cs\([0-9]+,[0-9]+\): error CS[0-9]+: .*" /tmp/b1.txt | sed 's/ \[\/.*//' | sort -u > /tmp/err.txt; n=$(wc -l < /tmp/err.txt); echo "$n erreurs"; head -${1:-25} /tmp/err.txt | cut -c1-330
+# compile.sh : compile la caméra du nuage avec le code du jeu de ce dépôt (autre dépôt : DEPOT=/chemin/du/depot). Les erreurs triées sont dans /tmp/err.txt.
+cd "$(dirname "$0")" && dotnet build -c Release -v q --nologo ${DEPOT:+-p:Depot="$DEPOT"} > /tmp/b1.txt 2>&1; grep -oE "[A-Za-z.0-9_]+\.cs\([0-9]+,[0-9]+\): error CS[0-9]+: .*" /tmp/b1.txt | sed 's/ \[\/.*//' | sort -u > /tmp/err.txt; n=$(wc -l < /tmp/err.txt); echo "$n erreurs"; head -${1:-25} /tmp/err.txt | cut -c1-330
 [ "$n" = 0 ]
