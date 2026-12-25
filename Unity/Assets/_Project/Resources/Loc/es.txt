@@ -3082,7 +3082,7 @@ carte de base retirée	carta básica retirada
 cartes de base retirées	cartas básicas retiradas
 carte améliorée	carta mejorada
 cartes améliorées	cartas mejoradas
-PRENDRE	COGER
+PRENDRE	TOMAR
 Tu as pris « {0} ».	Has tomado «{0}».
 Bagage {0} carte {1}	Equipaje {0} carta {1}
 
@@ -6085,7 +6085,7 @@ tes dents sont rachetées	te compran los dientes
 Il te reste {0} revanches. Le meilleur score compte.	Te quedan {0} revanchas. Cuenta la mejor puntuación.
 Il te reste une revanche. Le meilleur score compte.	Te queda una revancha. Cuenta la mejor puntuación.
 Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Enciéndelo en el mapa. Eliges tú solo las {0} rutas siguientes.
-PRENDRE L'ANNEAU	COGER EL ANILLO
+PRENDRE L'ANNEAU	TOMAR EL ANILLO
 CODE DE LA TABLE	CÓDIGO DE LA MESA
 Un robot	Un robot
 lit la fin de la partie…	lee el final de la partida…
