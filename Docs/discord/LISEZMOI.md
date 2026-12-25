@@ -57,7 +57,7 @@ Remplir `LIENS` dans `textes.py`, puis `construire messages` : les boutons appar
 
 ## Choix faits, et pourquoi
 
-- **Une langue, un coin.** À l'arrivée, Discord demande la langue (on peut en prendre plusieurs) et donne le rôle qui ouvre le coin. Sans rôle, le coin est invisible. Chacun voit une vingtaine de salons, pas quatre-vingts.
+- **Une langue, un coin.** À l'arrivée, Discord demande les langues et donne les rôles qui ouvrent les coins. Sans rôle, le coin est invisible. On peut en cocher plusieurs, à l'arrivée comme plus tard (« Salons et rôles », en haut de la liste) ; Loïc l'a redemandé le 25 décembre parce que rien ne le disait, donc la question, les réponses et les pages d'accueil le disent en toutes lettres. Pas de bouton vers cette page : son adresse ne marche pas sur téléphone, `<id:customize>` si. Chacun voit une vingtaine de salons, pas quatre-vingts.
 - **Trouver une table** se fait dans un forum, avec des étiquettes (maintenant, 2 places, débutants bienvenus, complet…). Les posts s'archivent après un jour sans réponse. On s'assoit ensuite à une des quatre tables vocales, limitées à quatre places.
 - **Salons communs en anglais**, parce que les sept langues s'y croisent. On peut y écrire dans la sienne.
 - **Pas de `@everyone`** pour les membres, vérification moyenne (e-mail vérifié et cinq minutes d'attente), images contrôlées par Discord, quatre filtres automatiques dont les alertes arrivent dans `journal`.

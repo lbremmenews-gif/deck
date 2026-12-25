@@ -13,7 +13,7 @@ LANGUES = ['fr', 'en', 'es', 'it', 'de', 'ru', 'zh']
 COINS = {
     'fr': dict(
         drapeau='🇫🇷', nom='Français', categorie='🇫🇷 FRANÇAIS',
-        choix='Discuter et trouver des tables de 4 en français',
+        choix='Discuter et trouver des tables de 4 en français. Coche aussi tes autres langues.',
         accueil='📖・bienvenue', chat='💬・discussion', lfg='🃏・trouver-une-table', salon='🛋️ Le Salon',
         tables=['🐀 Table du Rat', '🐸 Table du Crapaud', '🦉 Table du Hibou', '🐍 Table du Serpent'], creer='➕ Créer une table', table='🃏 Table $#',
         sujet_accueil='Le coin français : par où commencer.', sujet_chat='Pour parler du jeu, et du reste.',
@@ -25,10 +25,10 @@ COINS = {
               "Tu construis ton deck, tu frappes des anges couverts d’yeux, tu votes, et tu te trompes de coupable.",
         bloc2="### Par où commencer\nTrouver trois joueurs : {lfg}\nJouer à voix haute : {t1} {t2} {t3} {t4}\n-# Quatre tables, quatre chaises par table.[[ Toutes prises ? Entre dans {creer} : une nouvelle table s’ouvre et t’y emmène.]]\n"
               "Parler sans jouer : {salon}\nÉcrire : {chat}",
+        autres="### Tu parles une autre langue ?\nOuvre <id:customize> et coche-la aussi : son coin s’ouvre à côté de celui-ci, et tu trouves des tables dans les deux. Tu changes quand tu veux.",
         bloc3="### On nous demande souvent\n**Quand sort le jeu ?** Au premier trimestre 2027, sur PC, avec Steam.\n"
               "**Faut-il être quatre ?** C’est mieux. Des robots prennent les chaises vides.\n"
               "**Et le vocal ?** Le jeu n’en a pas : on se parle ici, à table. C’est là que tout se décide.\n"
-              "**Je parle plusieurs langues.** Ajoute-les dans <id:customize>, d’autres coins s’ouvriront.\n"
               "**Il me manque des salons.** Ouvre <id:browse> et coche tout ton coin.\n"
               "**J’ai trouvé un bug.** Raconte-le dans {bugs}, en français si tu veux.",
         bloc4="-# Les règles de la maison tiennent en sept lignes : {regles}",
@@ -38,13 +38,14 @@ COINS = {
                   "**3. À quatre, asseyez-vous.** Prenez une table vocale libre : {t1} {t2} {t3} {t4}. Il y a quatre chaises, pas une de plus.[[ Toutes prises ? {creer} en ouvre une nouvelle, qui disparaît une fois vide.]]\n"
                   "**4. L’hôte crée la partie en ligne** et donne le code dans la discussion de la table. Les autres collent le code dans le jeu.\n"
                   "**5. C’est plein ?** Mets l’étiquette « complet ».\n\n"
+                  "🌐 Tu joues aussi dans une autre langue ? Coche-la dans <id:customize> : ses tables s’ajoutent aux tiennes.\n"
                   "🔔 Pour savoir quand une table s’ouvre : appui long (ou clic droit) sur ce salon, puis Notifications.\n"
                   "🎙️ Pas de micro ? Écris-le dans le titre. Tu auras l’air suspect, c’est normal.\n"
                   "-# Tout le monde doit avoir la même version du jeu. Elle est écrite dans le menu.",
-        ouvre="Choisis le français : ton coin s’ouvre, pour discuter et pour jouer à quatre."),
+        ouvre="Coche le français, et toutes les autres langues que tu parles : chacune ouvre son coin, pour discuter et pour jouer à quatre."),
     'en': dict(
         drapeau='🇬🇧', nom='English', categorie='🇬🇧 ENGLISH',
-        choix='Chat and find tables of 4 in English',
+        choix='Chat and find tables of 4 in English. Tick your other languages too.',
         accueil='📖・welcome', chat='💬・chat', lfg='🃏・find-a-table', salon='🛋️ The Lounge',
         tables=['🐀 The Rat’s Table', '🐸 The Toad’s Table', '🦉 The Owl’s Table', '🐍 The Snake’s Table'], creer='➕ Create a table', table='🃏 Table $#',
         sujet_accueil='The English corner: where to start.', sujet_chat='Talk about the game, and everything else.',
@@ -56,10 +57,10 @@ COINS = {
               "You build your deck, you strike angels covered in eyes, you vote, and you blame the wrong one.",
         bloc2="### Where to start\nFind three players: {lfg}\nPlay out loud: {t1} {t2} {t3} {t4}\n-# Four tables, four chairs each.[[ All taken? Step into {creer}: a new table opens and takes you there.]]\n"
               "Talk without playing: {salon}\nWrite: {chat}",
+        autres="### Do you speak another language?\nOpen <id:customize> and tick it too: its corner opens next to this one, and you find tables in both. Change it whenever you like.",
         bloc3="### People often ask\n**When is it out?** First quarter of 2027, on PC, through Steam.\n"
               "**Do we have to be four?** It’s better. Bots take the empty chairs.\n"
               "**What about voice?** The game has none of its own: you talk here, at the table. That’s where everything is decided.\n"
-              "**I speak several languages.** Add them in <id:customize> and more corners will open.\n"
               "**Some channels are missing.** Open <id:browse> and tick your whole corner.\n"
               "**I found a bug.** Tell us in {bugs}.",
         bloc4="-# The house rules fit in seven lines: {regles}",
@@ -69,13 +70,14 @@ COINS = {
                   "**3. Once you are four, sit down.** Take a free voice table: {t1} {t2} {t3} {t4}. There are four chairs, not one more.[[ All taken? {creer} opens a new one. It vanishes once empty.]]\n"
                   "**4. The host creates the online game** and gives the code in the table’s chat. The others paste the code in the game.\n"
                   "**5. Full?** Add the “full” tag.\n\n"
+                  "🌐 Do you also play in another language? Tick it in <id:customize>: its tables join yours.\n"
                   "🔔 To know when a table opens: long-press (or right-click) this channel, then Notifications.\n"
                   "🎙️ No microphone? Say so in the title. You will look suspicious. That’s normal.\n"
                   "-# Everyone needs the same version of the game. It is written in the menu.",
-        ouvre="Pick English: your corner opens, to chat and to play in fours."),
+        ouvre="Tick English, and every other language you speak: each one opens its own corner, to chat and to play in fours."),
     'es': dict(
         drapeau='🇪🇸', nom='Español', categorie='🇪🇸 ESPAÑOL',
-        choix='Charlar y encontrar mesas de 4 en español',
+        choix='Charlar y encontrar mesas de 4 en español. Marca también tus otros idiomas.',
         accueil='📖・bienvenida', chat='💬・charla', lfg='🃏・buscar-mesa', salon='🛋️ El Salón',
         tables=['🐀 Mesa de la Rata', '🐸 Mesa del Sapo', '🦉 Mesa del Búho', '🐍 Mesa de la Serpiente'], creer='➕ Crear una mesa', table='🃏 Mesa $#',
         sujet_accueil='El rincón en español: por dónde empezar.', sujet_chat='Para hablar del juego, y de lo demás.',
@@ -87,10 +89,10 @@ COINS = {
               "Construyes tu mazo, golpeas a ángeles cubiertos de ojos, votas y acusas a quien no era.",
         bloc2="### Por dónde empezar\nEncontrar a tres jugadores: {lfg}\nJugar en voz alta: {t1} {t2} {t3} {t4}\n-# Cuatro mesas, cuatro sillas por mesa.[[ ¿Todas ocupadas? Entra en {creer}: se abre una mesa nueva y te lleva a ella.]]\n"
               "Hablar sin jugar: {salon}\nEscribir: {chat}",
+        autres="### ¿Hablas otro idioma?\nAbre <id:customize> y márcalo también: su rincón se abre junto a este y encuentras mesas en los dos. Cámbialo cuando quieras.",
         bloc3="### Nos preguntan a menudo\n**¿Cuándo sale el juego?** En el primer trimestre de 2027, en PC, con Steam.\n"
               "**¿Hay que ser cuatro?** Es mejor. Los bots ocupan las sillas vacías.\n"
               "**¿Y el chat de voz?** El juego no tiene: se habla aquí, en la mesa. Ahí se decide todo.\n"
-              "**Hablo varios idiomas.** Añádelos en <id:customize> y se abrirán más rincones.\n"
               "**Me faltan canales.** Abre <id:browse> y marca todo tu rincón.\n"
               "**He encontrado un error.** Cuéntalo en {bugs}, en español si quieres.",
         bloc4="-# Las normas de la casa caben en siete líneas: {regles}",
@@ -100,13 +102,14 @@ COINS = {
                   "**3. Con cuatro jugadores, a sentarse.** En una mesa de voz libre: {t1} {t2} {t3} {t4}. Hay cuatro sillas, ni una más.[[ ¿Todas ocupadas? {creer} abre otra, que desaparece al quedarse vacía.]]\n"
                   "**4. El anfitrión crea la partida en línea** y da el código en el chat de la mesa. Los demás pegan el código en el juego.\n"
                   "**5. ¿Mesa llena?** Pon la etiqueta «completo».\n\n"
+                  "🌐 ¿También juegas en otro idioma? Márcalo en <id:customize>: sus mesas se suman a las tuyas.\n"
                   "🔔 Para saber cuándo se abre una mesa: mantén pulsado este canal (o clic derecho) y entra en Notificaciones.\n"
                   "🎙️ ¿Sin micrófono? Dilo en el título. Levantarás sospechas. Es normal.\n"
                   "-# Todos necesitan la misma versión del juego. Está escrita en el menú.",
-        ouvre="Elige español: se abre tu rincón, para charlar y para jugar de cuatro en cuatro."),
+        ouvre="Marca español y todos los demás idiomas que hables: cada uno abre su rincón, para charlar y para jugar de cuatro en cuatro."),
     'it': dict(
         drapeau='🇮🇹', nom='Italiano', categorie='🇮🇹 ITALIANO',
-        choix='Chiacchierare e trovare tavoli da 4 in italiano',
+        choix='Chiacchierare e trovare tavoli da 4 in italiano. Spunta anche le altre lingue che parli.',
         accueil='📖・benvenuti', chat='💬・chiacchiere', lfg='🃏・cerca-un-tavolo', salon='🛋️ Il Salotto',
         tables=['🐀 Tavolo del Ratto', '🐸 Tavolo del Rospo', '🦉 Tavolo del Gufo', '🐍 Tavolo del Serpente'], creer='➕ Crea un tavolo', table='🃏 Tavolo $#',
         sujet_accueil='L’angolo italiano: da dove iniziare.', sujet_chat='Per parlare del gioco, e di tutto il resto.',
@@ -118,10 +121,10 @@ COINS = {
               "Costruisci il tuo mazzo, colpisci angeli coperti di occhi, voti, e accusi chi non c’entra niente.",
         bloc2="### Da dove iniziare\nTrovare tre giocatori: {lfg}\nGiocare ad alta voce: {t1} {t2} {t3} {t4}\n-# Quattro tavoli, quattro sedie per tavolo.[[ Tutti occupati? Entra in {creer}: si apre un nuovo tavolo e ti ci porta.]]\n"
               "Parlare senza giocare: {salon}\nScrivere: {chat}",
+        autres="### Parli un’altra lingua?\nApri <id:customize> e spunta anche quella: il suo angolo si apre accanto a questo e trovi tavoli in entrambi. Cambi quando vuoi.",
         bloc3="### Ce lo chiedono spesso\n**Quando esce il gioco?** Nel primo trimestre del 2027, su PC, con Steam.\n"
               "**Bisogna essere in quattro?** È meglio. I bot occupano le sedie vuote.\n"
               "**E la chat vocale?** Il gioco non ne ha una: si parla qui, al tavolo. È lì che si decide tutto.\n"
-              "**Parlo più lingue.** Aggiungile in <id:customize> e si apriranno altri angoli.\n"
               "**Mi mancano dei canali.** Apri <id:browse> e spunta tutto il tuo angolo.\n"
               "**Ho trovato un bug.** Raccontalo in {bugs}, in italiano se vuoi.",
         bloc4="-# Le regole della casa stanno in sette righe: {regles}",
@@ -131,13 +134,14 @@ COINS = {
                   "**3. In quattro, sedetevi.** Prendete un tavolo vocale libero: {t1} {t2} {t3} {t4}. Ci sono quattro sedie, non una di più.[[ Tutti occupati? {creer} ne apre un altro, che sparisce quando è vuoto.]]\n"
                   "**4. L’host crea la partita online** e dà il codice nella chat del tavolo. Gli altri incollano il codice nel gioco.\n"
                   "**5. È pieno?** Metti l’etichetta “al completo”.\n\n"
+                  "🌐 Giochi anche in un’altra lingua? Spuntala in <id:customize>: i suoi tavoli si aggiungono ai tuoi.\n"
                   "🔔 Per sapere quando si apre un tavolo: tieni premuto questo canale (o clic destro), poi Notifiche.\n"
                   "🎙️ Niente microfono? Scrivilo nel titolo. Desterai sospetti. È normale.\n"
                   "-# Tutti devono avere la stessa versione del gioco. È scritta nel menu.",
-        ouvre="Scegli l’italiano: si apre il tuo angolo, per chiacchierare e per giocare in quattro."),
+        ouvre="Spunta l’italiano e tutte le altre lingue che parli: ognuna apre il suo angolo, per chiacchierare e per giocare in quattro."),
     'de': dict(
         drapeau='🇩🇪', nom='Deutsch', categorie='🇩🇪 DEUTSCH',
-        choix='Reden und Vierertische finden, auf Deutsch',
+        choix='Reden und Vierertische finden, auf Deutsch. Hake auch deine anderen Sprachen an.',
         accueil='📖・willkommen', chat='💬・plauderecke', lfg='🃏・tisch-finden', salon='🛋️ Der Salon',
         tables=['🐀 Rattentisch', '🐸 Krötentisch', '🦉 Eulentisch', '🐍 Schlangentisch'], creer='➕ Tisch erstellen', table='🃏 Tisch $#',
         sujet_accueil='Die deutsche Ecke: wo du anfängst.', sujet_chat='Zum Reden über das Spiel und alles andere.',
@@ -149,10 +153,10 @@ COINS = {
               "Du baust dein Deck, triffst Engel voller Augen, stimmst ab und beschuldigst den Falschen.",
         bloc2="### Wo du anfängst\nDrei Mitspieler finden: {lfg}\nMit Stimme spielen: {t1} {t2} {t3} {t4}\n-# Vier Tische, vier Stühle pro Tisch.[[ Alle besetzt? Geh in {creer}: Ein neuer Tisch öffnet sich, und du sitzt schon dran.]]\n"
               "Reden, ohne zu spielen: {salon}\nSchreiben: {chat}",
+        autres="### Sprichst du noch eine Sprache?\nÖffne <id:customize> und hake sie auch an: Ihre Ecke öffnet sich neben dieser, und du findest Tische in beiden. Ändern kannst du das jederzeit.",
         bloc3="### Oft gefragt\n**Wann erscheint das Spiel?** Im ersten Quartal 2027, auf dem PC, über Steam.\n"
               "**Müssen wir zu viert sein?** Besser ist es. Bots nehmen die leeren Stühle.\n"
               "**Und der Sprachchat?** Das Spiel hat keinen eigenen: Geredet wird hier, am Tisch. Dort entscheidet sich alles.\n"
-              "**Ich spreche mehrere Sprachen.** Füge sie in <id:customize> hinzu, dann öffnen sich weitere Ecken.\n"
               "**Mir fehlen Kanäle.** Öffne <id:browse> und hake deine ganze Ecke an.\n"
               "**Ich habe einen Bug gefunden.** Erzähl davon in {bugs}, gern auf Deutsch.",
         bloc4="-# Die Hausregeln passen in sieben Zeilen: {regles}",
@@ -162,13 +166,14 @@ COINS = {
                   "**3. Zu viert? Setzt euch.** Nehmt einen freien Sprachtisch: {t1} {t2} {t3} {t4}. Es gibt vier Stühle, keinen mehr.[[ Alle besetzt? {creer} öffnet einen neuen. Er verschwindet, sobald er leer ist.]]\n"
                   "**4. Der Host erstellt das Online-Spiel** und schreibt den Code in den Chat des Tisches. Die anderen fügen den Code im Spiel ein.\n"
                   "**5. Voll?** Setz das Tag „voll“.\n\n"
+                  "🌐 Du spielst auch in einer anderen Sprache? Hake sie in <id:customize> an: Ihre Tische kommen zu deinen dazu.\n"
                   "🔔 Du willst wissen, wann ein Tisch aufgeht: Halte diesen Kanal gedrückt (oder Rechtsklick), dann Benachrichtigungen.\n"
                   "🎙️ Kein Mikrofon? Schreib es in den Titel. Das wirkt verdächtig. Das ist normal.\n"
                   "-# Alle brauchen dieselbe Version des Spiels. Sie steht im Menü.",
-        ouvre="Wähle Deutsch: Deine Ecke öffnet sich, zum Reden und zum Spielen zu viert."),
+        ouvre="Hake Deutsch an und jede andere Sprache, die du sprichst: Jede öffnet ihre eigene Ecke, zum Reden und zum Spielen zu viert."),
     'ru': dict(
         drapeau='🇷🇺', nom='Русский', categorie='🇷🇺 РУССКИЙ',
-        choix='Общаться и находить столы на четверых на русском',
+        choix='Общаться и находить столы на четверых на русском. Отметь и другие свои языки.',
         accueil='📖・добро-пожаловать', chat='💬・общение', lfg='🃏・найти-стол', salon='🛋️ Гостиная',
         tables=['🐀 Стол Крысы', '🐸 Стол Жабы', '🦉 Стол Совы', '🐍 Стол Змеи'], creer='➕ Создать стол', table='🃏 Стол $#',
         sujet_accueil='Русский уголок: с чего начать.', sujet_chat='Здесь говорят об игре и обо всём остальном.',
@@ -180,10 +185,10 @@ COINS = {
               "Ты собираешь колоду, бьёшь ангелов, покрытых глазами, голосуешь и обвиняешь не того.",
         bloc2="### С чего начать\nНайти троих игроков: {lfg}\nИграть вслух: {t1} {t2} {t3} {t4}\n-# Четыре стола, по четыре стула.[[ Все заняты? Зайди в {creer}: откроется новый стол, и ты сразу окажешься за ним.]]\n"
               "Поговорить без игры: {salon}\nПисать: {chat}",
+        autres="### Говоришь ещё на одном языке?\nОткрой <id:customize> и отметь и его: рядом откроется его уголок, и столы найдутся в обоих. Менять можно когда угодно.",
         bloc3="### Нас часто спрашивают\n**Когда выйдет игра?** В первом квартале 2027 года, на ПК, в Steam.\n"
               "**Обязательно играть вчетвером?** Так лучше. Пустые стулья займут боты.\n"
               "**А голосовой чат?** В самой игре его нет: разговаривают здесь, за столом. Там всё и решается.\n"
-              "**Я говорю на нескольких языках.** Добавь их в <id:customize>, и откроются другие уголки.\n"
               "**Не хватает каналов.** Открой <id:browse> и отметь весь свой уголок.\n"
               "**Нашлась ошибка.** Расскажи о ней в {bugs}, можно по-русски.",
         bloc4="-# Правила дома умещаются в семь строк: {regles}",
@@ -193,13 +198,14 @@ COINS = {
                   "**3. Вас четверо? Садитесь.** Займите свободный голосовой стол: {t1} {t2} {t3} {t4}. Стульев четыре, ни одним больше.[[ Все заняты? {creer} откроет новый. Он исчезнет, когда опустеет.]]\n"
                   "**4. Хост создаёт сетевую партию** и пишет код в чат стола. Остальные вставляют код в игре.\n"
                   "**5. Всё занято?** Поставь метку «стол полон».\n\n"
+                  "🌐 Играешь и на другом языке? Отметь его в <id:customize>: его столы добавятся к твоим.\n"
                   "🔔 Чтобы узнавать о новых столах: нажми и удерживай этот канал (или правый клик), затем «Уведомления».\n"
                   "🎙️ Нет микрофона? Напиши об этом в заголовке. Будешь выглядеть подозрительно. Это нормально.\n"
                   "-# У всех должна быть одна и та же версия игры. Она указана в меню.",
-        ouvre="Выбери русский: откроется твой уголок, чтобы общаться и играть вчетвером."),
+        ouvre="Отметь русский и все остальные языки, на которых говоришь: каждый открывает свой уголок, чтобы общаться и играть вчетвером."),
     'zh': dict(
         drapeau='🇨🇳', nom='中文', categorie='🇨🇳 中文',
-        choix='用中文聊天，找人凑齐四人桌',
+        choix='用中文聊天，找人凑齐四人桌。你会说的其他语言也请勾选。',
         accueil='📖・欢迎', chat='💬・闲聊', lfg='🃏・组队开桌', salon='🛋️ 休息室',
         tables=['🐀 老鼠桌', '🐸 蟾蜍桌', '🦉 猫头鹰桌', '🐍 蛇桌'], creer='➕ 创建新桌', table='🃏 $#号桌',
         sujet_accueil='中文角落：从这里开始。', sujet_chat='聊游戏，也聊别的。',
@@ -210,10 +216,10 @@ COINS = {
               "你组建牌组，攻击满身是眼睛的天使，投票，然后怪错人。",
         bloc2="### 从哪里开始\n找三个玩家：{lfg}\n开麦玩：{t1} {t2} {t3} {t4}\n-# 四张桌子，每桌四把椅子。[[都坐满了？进入 {creer}：会开出一张新桌子，直接把你带过去。]]\n"
               "只聊天不玩：{salon}\n打字：{chat}",
+        autres="### 你还会说别的语言吗？\n打开 <id:customize>，把它也勾上：它的角落会在旁边打开，两边的桌子你都能找到。随时可以改。",
         bloc3="### 常见问题\n**游戏什么时候发售？** 2027年第一季度，PC 平台，Steam 发售。\n"
               "**一定要四个人吗？** 最好是。空椅子由机器人来坐。\n"
               "**有语音吗？** 游戏本身没有语音：大家在这里的桌子上说话。一切都在那里决定。\n"
-              "**我会说几种语言。** 在 <id:customize> 里添加，别的角落就会打开。\n"
               "**我少了几个频道。** 打开 <id:browse>，勾选你的整个角落。\n"
               "**我发现了一个错误。** 在 {bugs} 告诉我们，写中文就行。",
         bloc4="-# 酒店守则只有七行：{regles}",
@@ -223,10 +229,11 @@ COINS = {
                   "**3. 四个人到齐，就坐下。** 找一张空的语音桌：{t1} {t2} {t3} {t4}。四把椅子，一把也不多。[[都坐满了？{creer} 会开一张新桌，人走光就消失。]]\n"
                   "**4. 房主创建在线对局**，把代码发在这张桌子的聊天里。其他人在游戏里粘贴代码。\n"
                   "**5. 坐满了？** 加上“已满”标签。\n\n"
+                  "🌐 也用别的语言玩？在 <id:customize> 里勾上它：那边的桌子也会加进你的列表。\n"
                   "🔔 想知道什么时候有人开桌：长按（或右键点击）这个频道，打开通知设置。\n"
                   "🎙️ 没有麦克风？写在标题里。你会看起来很可疑。这很正常。\n"
                   "-# 所有人的游戏版本必须相同。版本号写在菜单里。",
-        ouvre="选择中文：你的角落就会打开，可以聊天，也可以四人开桌。"),
+        ouvre="勾选中文，也勾选你会说的其他语言：每种语言都会打开自己的角落，可以聊天，也可以四人开桌。"),
 }
 # les emojis des huit étiquettes d'une table, dans l'ordre ci-dessus
 ETIQUETTES_TABLE = ['⚡', '📅', '1️⃣', '2️⃣', '3️⃣', '🐣', '🔇', '🔒']
@@ -289,7 +296,8 @@ REGLES_PIED = "-# Discord’s own rules apply here too: [Terms](https://discord.
 # ---------------------------------------------------------------- la page d'accueil, commune
 ACCUEIL_1 = ("# Welcome to the Carole Hotel\n**Four climb to Heaven. One of them is lying.**\n"
              "Melchisedec is a card game for four, with a traitor at the table. Four beasts climb to Heaven to tear it down. One of them is possessed, and smiles like the others.")
-ACCUEIL_2 = "### 1. Open your corner: <id:customize>\n" + '\n'.join(COINS[l]['drapeau'] + ' ' + COINS[l]['ouvre'] for l in LANGUES)
+ACCUEIL_2 = ("### 1. Pick your languages, one or several: <id:customize>\n" + '\n'.join(COINS[l]['drapeau'] + ' ' + COINS[l]['ouvre'] for l in LANGUES)
+             + "\n-# Already here? It works at any time: <id:customize>, at the top of the channel list. · Déjà là ? C’est au même endroit, quand tu veux.")
 ACCUEIL_3 = ("### 2. Look around\n{annonces} the big news\n{coulisses} the game, before everyone else\n{bonjour} in any language\n{strategie} {theories} {creations} {divers} the rest of the hotel\n"
              "{bugs} {idees} {aide} write in your language, we read all seven")
 ACCUEIL_4 = "### 3. The essentials\n🗓️ First quarter of 2027\n💻 PC, on Steam\n👥 Four players. Bots take the empty chairs.\n🔊 No voice chat in the game: you talk here, at the voice tables."
@@ -367,7 +375,7 @@ IDEES_ETIQUETTES = [('cards', '🃏', False), ('heroes', '🐀', False), ('angel
 
 # ---------------------------------------------------------------- les questions posées à l'arrivée
 QUESTIONS = dict(
-    langue="Langue · Language · Idioma · Lingua · Sprache · Язык · 语言",
+    langue="Which languages do you speak? Tick them all. · Quelles langues parles-tu ? Coche-les toutes.",
     bete="Which beast are you? · Quelle bête es-tu ?",
     reveil="When should Salem wake you up? · Quand Salem doit-il te réveiller ?")
 BETES = [('rat', 'The Rat', 'Jester. Steals, gambles, chains the blows.'), ('toad', 'The Toad', 'Warrior. A crown, some armour, and a sword far too big.'),
@@ -393,5 +401,6 @@ EQUIPE_2 = ("### Avoir de l’aide\nClic droit sur un membre, puis Rôles : {mod
             "### Suivre les bugs et les idées\nOuvre un post dans {bugs} ou {idees} et change son étiquette : « fixed », « planned », « done »…\n"
             "### Ce que Salem surveille tout seul\nLes insultes racistes ou sexuelles, le spam, les liens d’invitation vers d’autres serveurs et les fausses offres de Nitro. Ce qu’il bloque s’affiche dans {journal}.\n"
             "[[### Les tables en plus\nEntrer dans {creer_fr} ouvre une table de quatre, qui s’efface quand elle est vide ; pareil dans chaque langue. C’est le travail du bot Auto Voice Channels : gratuit sous 100 membres, offert un an au-delà, puis 18 $ par an. Si tu ne payes pas, rien n’est effacé, il s’arrête.\n]]"
+            "### Quelqu’un parle plusieurs langues ?\nQu’il ouvre <id:customize>, tout en haut de la liste, et coche les autres. Ça marche à l’arrivée comme après.\n"
             "### Moins de salons dans ta liste\nEn haut de la liste, <id:browse> : décoche les langues que tu ne lis pas. Ça ne change rien pour les autres.\n"
             "### Voir le serveur comme un nouveau\nSur ordinateur : Paramètres du serveur, « Intégration », puis « Aperçu » en haut. Discord te montre les questions d’arrivée comme un nouveau joueur les voit.")

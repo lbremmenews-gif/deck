@@ -293,7 +293,7 @@ class Chantier:
         # chaque coin : l'accueil avec sa bannière, et le mode d'emploi des tables, épinglé dans le forum
         for l in T.LANGUES:
             c = T.COINS[l]
-            self.poster('accueil_' + l, 'accueil_' + l, blocs(boite(image(f'melchisedec-{l}.jpg', c['nom']), texte(f(c['bloc1'], l)), trait(), texte(f(c['bloc2'], l)), trait(), texte(f(c['bloc3'], l)), texte(f(c['bloc4'], l)),
+            self.poster('accueil_' + l, 'accueil_' + l, blocs(boite(image(f'melchisedec-{l}.jpg', c['nom']), texte(f(c['bloc1'], l)), trait(), texte(f(c['bloc2'], l)), trait(), texte(f(c['autres'], l)), trait(), texte(f(c['bloc3'], l)), texte(f(c['bloc4'], l)),
                                                                     couleur=0xe0ac35)), [(f'melchisedec-{l}.jpg', (IMAGES, f'banniere-{l}-1600x560.jpg'))])
             self.afficher('lfg_' + l, 'lfg_' + l, c['lfg_titre'], f(c['lfg_texte'], l), c['etiquettes'][5], [('quatre-paires-d-yeux.png', (IMAGES, 'salem-banniere-1360x480.png'))])
         # les salons communs
@@ -305,14 +305,15 @@ class Chantier:
     def questions(self):
         s, r, em, n = self.e['salons'], self.e['roles'], self.e['emojis'], [int(time.time() * 1000) << 12]
         la = self.d('GET', self.g + '/onboarding').get('prompts', [])   # les réponses déjà données par les membres tiennent à ces numéros : on les garde
-        deja = {**{p['title']: p['id'] for p in la}, **{i: o['id'] for p in la for o in p['options'] for i in o['role_ids'][:1]}}
+        reponses = [(q, o) for q in la for o in q['options'] if o['role_ids']]   # une réponse se reconnaît au rôle qu'elle donne, une question à une de ses réponses
+        deja = {**{o['role_ids'][0]: o['id'] for q, o in reponses}, **{'question_' + o['role_ids'][0]: q['id'] for q, o in reponses}}
         def numero(quoi):
             n[0] += 1; return deja.get(quoi, str(n[0]))
         def option(titre, desc, role, salons=(), unicode=None, perso=None):
             return dict(id=numero(r[role]), title=titre, description=desc, role_ids=[r[role]], channel_ids=list(salons), emoji_id=em.get(perso) if perso else None, emoji_name=perso or unicode, emoji_animated=False)
         coin = lambda l: [s[x['cle']] for c in P.PLAN if c['cle'] == 'coin_' + l for x in (c, *c['salons'])]   # la rubrique aussi : sans elle, une table ouverte plus tard n'apparaît pas dans la liste des gens
         emo = dict(rat='rat', toad='toad', owl='owl', snake='snake', suspect='possessed')
-        q = lambda titre, options, seul, oblige: dict(id=numero(titre), type=0, title=titre, options=options, single_select=seul, required=oblige, in_onboarding=True)
+        q = lambda titre, options, seul, oblige: dict(id=numero('question_' + options[0]['role_ids'][0]), type=0, title=titre, options=options, single_select=seul, required=oblige, in_onboarding=True)
         c = dict(prompts=[q(T.QUESTIONS['langue'], [option(T.COINS[l]['nom'], T.COINS[l]['choix'], 'langue_' + l, coin(l), unicode=T.COINS[l]['drapeau']) for l in T.LANGUES], False, True),
                           q(T.QUESTIONS['bete'], [option(t, d, k, perso=emo[k]) for k, t, d in T.BETES], True, False),
                           q(T.QUESTIONS['reveil'], [option(t, d, k, unicode=e) for k, e, t, d in T.REVEILS], False, False)],
@@ -401,7 +402,7 @@ def verifier():
         for k in cats:
             dedans = sorted((c for c in salons if c.get('parent_id') == k['id'] and v[c['id']]), key=lambda c: (c['type'] == 2, c['position']))
             if dedans: print(k['name']); [print('   ', c['name'], '' if v[c['id']] & (P.BIT['CONNECT'] if c['type'] == 2 else P.BIT['SEND_MESSAGES']) else '(lecture)', f"[{c['user_limit']} places]" if c.get('user_limit') else '') for c in dedans]
-    montre('un nouveau qui n’a rien choisi', []); montre('un nouveau qui a choisi le français', ['langue_fr']); montre('un testeur', ['beta']); montre('un modérateur', ['mod'])
+    montre('un nouveau qui n’a rien choisi', []); montre('un nouveau qui a choisi le français', ['langue_fr']); montre('un nouveau qui a coché le français et l’anglais', ['langue_fr', 'langue_en']); montre('un testeur', ['beta']); montre('un modérateur', ['mod'])
     if 'tables' in e['roles']: montre('le bot des tables', ['tables'])
     else: print('\nle bot des tables n’est pas encore sur le serveur')
     q = d('GET', g + '/onboarding'); print('\nquestions :', q['enabled'], [(p['title'], [(o['title'], len(o['role_ids']), len(o['channel_ids'])) for o in p['options']]) for p in q['prompts']], len(q['default_channel_ids']))
