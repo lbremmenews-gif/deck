@@ -34,6 +34,7 @@ namespace Deck.UI
         private float _livePopAt = -10f, _livePopX, _livePopY;
         private string _livePopText = "";
         private float _livePopRoom = 1880f; // la largeur où le mot doit tenir (l'écran de télé du Pape : 620)
+        private Vector2 _liveClock;         // le centre de la pastille du temps ; loin de l'écran quand le jeu n'en a pas
         private Color _livePopColor;
 
         /// <summary>Tests : le clic droit, le jeu à l'écran, et ce qui y a été dessiné.</summary>
@@ -82,6 +83,7 @@ namespace Deck.UI
             _mapAnim.Add((now, st) => LiveTick(now, world));
             RectTransform top = UiKit.Rect("Par-dessus", _phase);
             PlaceTL(top, 0, 0, StageW, StageH);
+            _liveClock = new Vector2(-9999f, -9999f);
             switch (a.id)
             {
                 case "ouija": OuijaBuild(world, top, f); break;
@@ -281,7 +283,14 @@ namespace Deck.UI
                 t.color = _livePopColor.g > 0.5f ? UiKit.Ink : UiKit.Cream;   // encre sur l'ocre, crème sur le rouge
                 veil.alpha = 1f - Mathf.Clamp01((u - 0.75f) / 0.25f);
                 float fit = Mathf.Min(1f, _livePopRoom / (wide * 1.05f)), half = wide * fit * 0.55f + 20f; // la place donnée au mot (l'écran de télé du Pape : 620)
-                LivePut(box, Mathf.Clamp(_livePopX, half, 1920f - half), Mathf.Max(150f, _livePopY - 60f * u));
+                float x = Mathf.Clamp(_livePopX, half, 1920f - half), tall = 64f * fit + 38f, clear = wide * fit * 0.5f + 70f;
+                // un mot plus long dans une autre langue (« SBAGLIATO! » pour « RATÉ ! ») ne passe pas sur l'heure : le ruban s'écarte du côté où il est déjà
+                if (_livePopY > _liveClock.y - tall && Mathf.Max(150f, _livePopY - 45f) < _liveClock.y + tall && Mathf.Abs(x - _liveClock.x) < clear)
+                {
+                    float aside = x < _liveClock.x ? _liveClock.x - clear : _liveClock.x + clear;
+                    if (aside >= half && aside <= 1920f - half) x = aside;
+                }
+                LivePut(box, x, Mathf.Max(150f, _livePopY - 60f * u));
                 box.localScale = Vector3.one * fit * (u < 0.12f ? 0.5f + 0.65f * u / 0.12f : 1.15f - 0.15f * Mathf.Clamp01((u - 0.12f) / 0.15f));
             });
         }
@@ -290,7 +299,7 @@ namespace Deck.UI
         private void LiveTimer(RectTransform top, float cx, float cy)
         {
             Image chip = FairBox(top, cx - 62, cy - 38, 124, 76, LiveNight, "Temps");
-            UiKit.InkOutline(chip.gameObject, 3f);
+            UiKit.InkOutline(chip.gameObject, 3f); _liveClock = new Vector2(cx, cy);
             TextMeshProUGUI t = FairTxt(top, "", cx - 62, cy - 38, 124, 76, 48, UiKit.Cream);
             int shown = -1;
             _mapAnim.Add((now, st) =>

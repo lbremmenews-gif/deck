@@ -3,8 +3,9 @@
 #   ./clic.sh mj MJ                            les vingt mini-jeux
 #   ./clic.sh deux MJ -deck-mj sacre,borgne    ces deux-là
 #   ./clic.sh tout                             l'essai complet, comme « -deck-click-test » sur le PC
+#   ./clic.sh tout_de -deck-de                 le même en allemand ; textes restés en français : $CLIC/<nom>/reglages/langue_manquants.txt
 # Journal : $CLIC/<nom>.log ; photos : $CLIC/<nom>/photos (CLIC=/tmp/clic-du-nuage si rien n'est dit). Autre version du jeu : DEPOT=/autre/depot.
-# Rend 0 si tout est bon. Plusieurs essais à la fois : sous des noms différents, deux ou trois au plus (2 à 4 Go de mémoire chacun).
+# Rend 0 si tout est bon. Plusieurs essais à la fois : sous des noms différents ; un lot prend 2 à 4 Go de mémoire, l'essai complet 5 à 8.
 ICI=$(cd "$(dirname "$0")" && pwd); RACINE=$(cd "$ICI/../../.." && pwd); export DEPOT=$(cd "${DEPOT:-$RACINE}" && pwd) CLIC=${CLIC:-/tmp/clic-du-nuage}
 nom=$1; shift
 [[ $nom =~ ^[A-Za-z0-9_-]+$ && $nom != atelier ]] || { echo "clic.sh <nom> [lots] [options] : un nom simple, en lettres et chiffres"; exit 2; }

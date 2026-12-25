@@ -15,10 +15,15 @@ contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc ch
   copie : la caméra elle-même n'est pas touchée.
 - Une autre langue : `./clic.sh mots_en MP -deck-en` (les mots peints dans les images ; aussi `-deck-es`, `-deck-it`, `-deck-de`, `-deck-ru`, `-deck-zh`).
   La planche à regarder : `/tmp/clic-du-nuage/mots_en/photos/langues/unity_mots_en.png`.
+- Tous les lots se jouent dans une autre langue avec la même option. À la fin, `/tmp/clic-du-nuage/<nom>/reglages/langue_manquants.txt` donne les textes
+  restés en français, et `langue_serres_de.txt` ceux qu'il a fallu rapetisser. À ne pas compter : les lignes de l'essai lui-même (« Partie courte (graine 3) »,
+  « +5 EPINES » sans accent) et ce que seul l'ancien jeu à chapitres affiche (le Conseil, la Dîme).
 - `compile.sh` fait cette copie et la compile avec le jeu ; `adapte.py` y ajoute ce que les essais demandent en plus (souris et clavier virtuels, photos,
   volume qui sort, réseau) ; `Plans.Clic.cs` lance le jeu comme le fait le jeu exporté.
 
-Vitesse : un mini-jeu prend une vingtaine de secondes, un lot de une à trois minutes. Deux ou trois essais à la fois, pas plus (2 à 4 Go de mémoire chacun).
+Vitesse : un mini-jeu prend une vingtaine de secondes, un lot de une à trois minutes. La mémoire monte avec le nombre de lots : 2 à 4 Go pour un lot, 5 à 8 Go
+pour l'essai complet ou une longue liste. Avec 16 Go, deux longs essais à la fois au plus ; au-delà, Linux en arrête un sans rien dire dans le journal. Le lot ENL
+n'est pas un essai : il enregistre un film, image par image. Le laisser de côté.
 
 ## L'essai en ligne, à deux ou à quatre
 
