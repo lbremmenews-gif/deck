@@ -19,7 +19,7 @@
     <PackageReference Include="SkiaSharp" Version="3.116.1" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.116.1" />
     <Compile Include="*.cs" /><None Include="durees.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Compile Include="$(S)/UI/*.cs" Exclude="$(S)/UI/SteamService.cs" Link="ui/%(Filename)%(Extension)" />
+    <Compile Include="$(S)/UI/*.cs" Exclude="$(S)/UI/SteamService.cs;$(S)/UI/LocArt.cs" Link="ui/%(Filename)%(Extension)" />
     <Compile Include="$(S)/Authority/*.cs" Link="authority/%(Filename)%(Extension)" />
     <Compile Include="$(S)/Rules/**/*.cs" Link="rules/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="$(S)/Vfx/*.cs" Link="vfx/%(Filename)%(Extension)" />

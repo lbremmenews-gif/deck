@@ -8,7 +8,7 @@
   const trait = (c, pts, lw, col, taper) => { // trait d'encre plein et délié
     c.fillStyle = col || INK; c.beginPath(); const n = pts.length, up = [], dn = []; for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, u = i / (n - 1), k = lw * 0.5 * (taper === 0 ? 1 : Math.pow(Math.sin(Math.PI * clamp(u, 0.02, 0.98)), taper || 0.5)); up.push([pts[i][0] - dy / l * k, pts[i][1] + dx / l * k]); dn.push([pts[i][0] + dy / l * k, pts[i][1] - dx / l * k]); }
     up.concat(dn.reverse()).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); }; D.trait = trait;
-  // ---------------------------------------------------------------- le grand œil de Melchisédech, gravé
+  // ---------------------------------------------------------------- le grand œil de Melchisedec, gravé
   // s : 1 = plein écran. o : open 0..1.1, lx, ly (regard -1..1), fente (largeur de la pupille), iris (couleur), rayons 0..1, cils (longueur, 1 par défaut), rot
   D.oeil = function (c, x, y, s, o) {
     o = o || {}; const op = o.open === undefined ? 1 : o.open, w = 700, hU = 330 * op, hL = 262 * op, R = 268 * (o.gros || 1); c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale(s, s); G.ctx = c;
@@ -35,7 +35,7 @@
     c.restore(); G.ctx = c;
   };
   // ---------------------------------------------------------------- une paire d'yeux dans le noir (les quatre sont identiques)
-  // o : open 0..1, lx, ly, rouge 0..1 (le regard de Melchisédech), k (taille), sq (écrasement), filé [dx, dy] (traînée)
+  // o : open 0..1, lx, ly, rouge 0..1 (le regard de Melchisedec), k (taille), sq (écrasement), filé [dx, dy] (traînée)
   D.yeux = function (c, x, y, o) {
     o = o || {}; const k = o.k === undefined ? 1 : o.k; if (k <= 0) return; const op = o.open === undefined ? 1 : o.open, r = o.rouge || 0; c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale(k * (1 + (o.sq || 0)), k * (1 - (o.sq || 0)));
     [-1, 1].forEach(s => { const X = s * 47, rx = 37, ry = 45 * op; if (op < 0.12) { c.strokeStyle = C.CREAM; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(X - 30, 0); c.quadraticCurveTo(X, 14, X + 30, 0); c.stroke(); return; }

@@ -516,7 +516,7 @@ temps	type	force	pano	hauteur	duree	options	quoi
 179.98	tension	4	0	0	1.95	note=Re2;monte=2;fin=1	il tire
 180	choc	8	0	0	2	taille=1.1;note=La1;gravats=0.8;baisse=3;salle=0.25	ça cède
 180	fil	3	0.2	0	2.4	note=Re2;gros=1	.
-# ---------------------------------------------------------------- 182 : MELCHISÉDECH OUVRE L'ŒIL (la musique plonge sous l'eau)
+# ---------------------------------------------------------------- 182 : MELCHISEDEC OUVRE L'ŒIL (la musique plonge sous l'eau)
 182	choc	5	0	0	3	taille=1.2;note=La1;clair=0.7;gravats=0;salle=0.35	.
 182.7	choeur	-9	0	0	3.2	notes=Re2+La2+Re3+Fa3;monte=0.35;ouvert=0.5;salle=0.4	un chœur sous la terre
 182.96	oeil_ouvre	-2	0	-7	1.1	grave=1.4;salle=0.3	l'œil immense

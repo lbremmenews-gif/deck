@@ -13,9 +13,12 @@ Ce n'est pas une capture de Unity : le dire quand on s'en sert.
 - `tourne.sh <plan> <nom> [options]` : tourne le plan en 1920 x 1080 à 60 images par seconde (quatre caméras en parallèle, environ 5 images par seconde en tout),
   avec la liste des sons joués par le jeu (`.sons.tsv` : image, seconde, son, volume, hauteur, retard, genre, fichier) et les repères (`.reperes.tsv`).
 - `prise.sh`, `tournage.sh`, `prises.txt` : les prises du trailer Steam, rangées image par image en anglais et en français pour `Docs/steam/trailer`.
+- `refilmer.sh <prise> <langue> <a-b>` : retourne seulement quelques images d'une prise, quand un mot a changé dans le jeu.
+- `locart.py` : les mots peints dans les images (`UI/LocArt.cs`) se copient avec la carte graphique ; `compile.sh` en écrit une version pour Skia (`LocArt.cs`, hors du dépôt).
 - `Plans*.cs` : les plans. `Regie.cs` : met une vraie partie dans l'état voulu (combat, main, vies, possédé). `Cadre` (dans `Programme.cs`) : cadrages, coupes, secousses.
 
 Options utiles : `--langue en`, `--cadre x/y/zoom`, `--souris x/y` (la range hors du plan), `--propre` (sans les bandeaux de papier du haut),
+`--cherche mot` (dit à quelles images et à quel endroit ce mot est écrit à l'écran ; les mots peints dans les images n'y sont pas),
 `--robot 1` (dans un mini-jeu, le robot du jeu tient la souris), `--joue "…"` (la partition : `@n` attend l'image n, `carte:cible`, `tous`, `autres`, `anges`, `zx/y/zoom`).
 Exemple sans rien écrire : `dotnet bin/Release/net8.0/nuage.dll Jeu --rencontre ch3_boss --heros crapaud --main epee,langue --joue epee:0 --forge 80 --pv 260`.
 

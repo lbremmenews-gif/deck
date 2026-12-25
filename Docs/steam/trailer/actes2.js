@@ -27,11 +27,9 @@
   // ================================================================ ACTE 3 (110 à 126) : quelqu'un, à cette table…
   // la mâchoire du jeu : elle s'ouvre, dit sa phrase le temps de la lire (un battement de cœur par temps), et claque
   // dans la prise, la phrase s'écarte jusqu'à sortir du cadre : on l'efface (une bande de noir voisine par-dessus) et on la repose, plus petite et tenue plus longtemps
-  // en anglais, on corrige aussi la liste de la carte (« à 1 steps », « to the pas 3 » : traduction oubliée dans le jeu)
   TR.retouches.gueule2 = (img, n) => {
     const cv = CN.canvas(1920, 1080), x = cv.getContext('2d'); x.drawImage(img, 0, 0);
     if (n > 16 && n < 170) { x.drawImage(img, 0, 420, 1920, 62, 0, 484, 1920, 62); x.drawImage(img, 0, 420, 1920, 62, 0, 546, 1920, 62); }
-    if (!TR.fr) [[857, 3, 5, 176], [916, 4, 4, 174], [975, 1, 3, 0], [1035, 2, 2, 0]].forEach(q => { if (n < q[3]) return; const y = q[0]; TR.efface(x, img, 1086, y - 23, 548, 47, y + 26, y + 26, 8); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1319'; x.font = '37px SerifB'; x.fillText(q[1] + (q[1] > 1 ? ' steps' : ' step'), 1096, y + 12); x.fillStyle = '#62544a'; x.font = 'italic 31px "DejaVu Serif"'; x.fillText('The Toad, step ' + q[2], 1290, y + 11); });
     return cv; };
   scene(110, 115, 'gueule2', [[0, 17], [13, 30], [114, 167], [115, 174], [119, 178], [125, 178]], { coups: [[0, 18], [25, 7], [50, 8], [75, 9], [100, 10], [119, 24]] });
   TR.calque({ a: 110, b: 115, dessine: (c, q) => { const f = q.f; if (f >= 115) return; c.save(); c.globalAlpha = seg(f, -2, 3); TR.lettres(L('Something horrible is about to happen', "Quelque chose d'horrible va se passer"), 960, 547, L(92, 92), { police: 'MelTexte', trait: 0, col: '#f1e4c2', esp: 1 + f * 0.07 }); c.restore(); } });

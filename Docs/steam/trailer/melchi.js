@@ -1,4 +1,4 @@
-// Melchisédech en gros plan, gravé comme les héros : la chevelure noire, la couronne, les deux roues d'yeux, l'œil de l'ouverture.
+// Melchisedec en gros plan, gravé comme les héros : la chevelure noire, la couronne, les deux roues d'yeux, l'œil de l'ouverture.
 (function () {
   const TR = window.TR, CN = window.CN, C = CN.col, E = CN.E, D = TR.D, H = TR.H, INK = C.INK, { clamp, lerp, seg, TAU, hash, mixc } = CN;
   const rond = (x, y, r, n) => { const o = []; n = n || 48; for (let i = 0; i < n; i++) o.push([x + Math.cos(i / n * TAU) * r, y + Math.sin(i / n * TAU) * r]); return o; };

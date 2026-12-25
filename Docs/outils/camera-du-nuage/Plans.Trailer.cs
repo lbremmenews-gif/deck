@@ -42,7 +42,7 @@ public static partial class Plans
         foreach (string q in (Film.O("passe") ?? "").Split(',').Where(x => x.Length > 0)) { Vector2 s = R.E.DebugTargetStage("grid:coup" + q); if (s.x > -900) { yield return Film.Va(s.x, s.y, 0.16f); yield return 0.12f; } }
         yield return R.Clique(at, 0.2f); yield return Tranquille(Film.N("vise", 0.45f)); Vector2 dir = coup.dirs.Count > 0 ? R.E.DebugTargetStage("grid:sab" + coup.dirs[(int)Film.N("dir", 0)]) : new Vector2(-1000, 0); if (dir.x > -900) yield return R.Clique(dir, 0.22f); yield return Tranquille(Film.N("sec", 3)); Film.Tourne = false;
     }
-    /// <summary>La page noire du possédé : les trois yeux de Melchisédech.</summary>
+    /// <summary>La page noire du possédé : les trois yeux de Melchisedec.</summary>
     public static IEnumerator PageNoire()
     {
         yield return Jusqua("crapaud", Carrefour, 30000, 1); R.C.botsForOtherSeats = false; R.C.SelectSeat(1); yield return Tranquille(6f); Cadrage(); Film.Souris = new Vector2(1700, 1080 - 200); Film.Tourne = true; yield return 0.05f; yield return R.Clique(new Vector2(Film.N("mx", 1806), Film.N("my", 104)), 0.18f); yield return Tranquille(Film.N("sec", 3)); Film.Tourne = false;

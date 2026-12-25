@@ -1,9 +1,9 @@
 #!/bin/bash
 # boucles.sh [nom…] : les petites vidéos de la page Steam (boucles.js), sans texte ajouté, 1170 x 500 à 60 images par seconde.
 # Pour chacune : MP4 et WebM (Steam accepte les deux ; moins de 5 Mo chacune, moins de 15 Mo par page), et un GIF de 540 px de large (Discord, réseaux).
-# Les deux boucles sans aucun mot (1-oeil et 9-toi) ne sont faites qu'une fois. SORTIE : le dossier d'arrivée. GARDE=1 : ne redessine pas les images déjà là.
+# Les deux boucles sans aucun mot (1-oeil et 9-toi) ne sont faites qu'une fois. LANGUES="fr" : une seule langue. SORTIE : le dossier d'arrivée. GARDE=1 : ne redessine pas les images déjà là.
 cd "$(dirname "$0")"; R=${RENDU:-$HOME/rendu}/boucles; S=${SORTIE:-$HOME/rendu/petites-videos}; noms=${*:-$(node atelier.js boucles | cut -d' ' -f1)}
-for n in $noms; do for l in en fr; do
+for n in $noms; do for l in ${LANGUES:-en fr}; do
   s=$l; g=$n-$l; case $n in 1-oeil|9-toi) [ $l = fr ] && continue; s=sans-texte; g=$n;; esac; d=$R/$n.$l; mkdir -p "$S/$s" "$S/gif"
   if [ -z "$GARDE" ] || [ ! -d "$d" ]; then rm -rf "$d"; for i in 0 1 2 3; do MUET=1 LANGUE=$l node atelier.js boucle $n "$d" $i 4 > /dev/null & done; wait; fi
   e="-framerate 60 -i $d/%05d.jpg -an"; c="scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p"; t="-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv"

@@ -26,7 +26,7 @@ def final(l1, l2, out):
     for dx,dy,c in ((2,2,(239,228,200)),(0,0,RED)): d.text((960+dx,710+dy), l2, font=g, fill=c, anchor='mm')
     im.save(out, quality=95)
 lang=sys.argv[1]; o='/home/user/trailer/'+lang+'_'
-T={'fr':["Quatre montent au Paradis.","L'un d'eux ment.","Construisez votre deck.","Démasquez le possédé.","Reposez-vous au Carole Hotel.","Affrontez Melchisédech."],
-   'en':["Four climb to Heaven.","One of them is lying.","Build your deck.","Unmask the Possessed.","Rest at the Carole Hotel.","Face Melchisédech."]}[lang]
+T={'fr':["Quatre montent au Paradis.","L'un d'eux ment.","Construisez votre deck.","Démasquez le possédé.","Reposez-vous au Carole Hotel.","Affrontez Melchisedec."],
+   'en':["Four climb to Heaven.","One of them is lying.","Build your deck.","Unmask the Possessed.","Rest at the Carole Hotel.","Face Melchisedec."]}[lang]
 for i,t in enumerate(T): carton(t, o+'c%d.jpg'%(i+1))
 final(*({'fr':("Bientôt sur Steam","Ajoutez-le à votre liste de souhaits"),'en':("Coming soon to Steam","Add it to your wishlist")}[lang]), o+'fin.jpg')

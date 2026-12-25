@@ -18,7 +18,7 @@ def videos():
     for n, q in AFFICHES.items():
         for l in ('en',) if n in ('1-oeil', '9-toi') else ('en', 'fr'):
             f = f"{STEAM}/petites-videos/{'sans-texte' if n in ('1-oeil', '9-toi') else l}/{n}.mp4"; shutil.copy(f, f'{SORTIE}/v/{n}.{l}.mp4')
-            d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True, check=True).stdout); ffmpeg('-ss', str(q * d), '-i', f, '-frames:v', '1', '-q:v', '4', f'{SORTIE}/i/{n}.{l}.jpg')
+            d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True, check=True).stdout); ffmpeg('-ss', str(q * d), '-i', f, '-frames:v', '1', '-vf', 'scale=in_range=tv:out_range=pc:in_color_matrix=bt709:out_color_matrix=bt601', '-pix_fmt', 'yuvj420p', '-q:v', '3', f'{SORTIE}/i/{n}.{l}.jpg')
     for l in ('en', 'fr'):
         ffmpeg('-i', f'{STEAM}/trailer/vignette-{l.upper()}-1920x1080.jpg', '-vf', 'scale=1280:720', '-q:v', '4', f'{SORTIE}/i/titre.{l}.jpg')
         ffmpeg('-i', f'{STEAM}/trailer/melchisedec-trailer-{l.upper()}.mp4', '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-maxrate', '2600k', '-bufsize', '7800k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', f'{SORTIE}/v/trailer-{l}.mp4')

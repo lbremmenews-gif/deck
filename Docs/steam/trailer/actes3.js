@@ -1,4 +1,4 @@
-// ACTES 5 À 8 : on rembobine, les trois indices, le Crapaud se révèle, Melchisédech, puis l'œil se tourne vers le spectateur.
+// ACTES 5 À 8 : on rembobine, les trois indices, le Crapaud se révèle, Melchisedec, puis l'œil se tourne vers le spectateur.
 (function () {
   const TR = window.TR, CN = window.CN, C = CN.col, G = CN.G, E = CN.E, D = TR.D, H = TR.H, L = TR.L, INK = C.INK, { clamp, lerp, seg, kf, hash, TAU, mixc } = CN; const { scene, devise, slam, pose, COUL, ORDRE, PX } = TR;
   // un vrai film du jeu, redessiné en grand : v = { x, y, z } point du film au centre et grossissement
@@ -51,7 +51,7 @@
   scene(174, 178, 'duel2', [[0, 40], [20, 60], [42, 110], [99, 167]], { coups: [[3, 16], [49, 12], [74, 14]] });
   TR.calque({ a: 174, b: 178, dessine: (c, q) => devise(c, L(['YOUR BEST', 'FRIEND…'], ['TON MEILLEUR', 'AMI…']), 945, q.f, 4, 14, 150) });
   TR.plan({ a: 178, b: 182, nom: 'film fusion', dessine: (c, q) => { const f = q.f; if (f < 37) { const t = lerp(3.95, 5.05, f / 37); film(c, 'fusion', t, { x: kf(t, [[3.95, 620], [5.05, 1150]]), y: 380, z: 1.6 }); } else if (f < 72) { const t = lerp(6.42, 7.3, (f - 37) / 35), [sx, sy] = TR.sec(f - 37, 16, 12, 6); film(c, 'fusion', t, { x: kf(t, [[6.42, 1105], [7.3, 1078]]), y: 520, z: 2.05, sx, sy }); } else { const t = lerp(7.75, 8.62, (f - 72) / 28); film(c, 'fusion', t, { x: kf(t, [[7.75, 1090], [8.62, 1240]]), y: kf(t, [[7.75, 420], [8.62, 470]]), z: 1.45 }); } } });
-  // 182 à 186 : Melchisédech ouvre l'œil ; dans l'ombre des cheveux, le sourire du Crapaud
+  // 182 à 186 : Melchisedec ouvre l'œil ; dans l'ombre des cheveux, le sourire du Crapaud
   TR.fond = (c, f) => { D.rayons(c, 960, 480, 22, '#241a24', D.NOIR, f * 0.005, 2400); D.halo(c, 960, 520, 1000, C.RED, 0.3); };
   // le sourire à dents, dans le noir : g 0..1
   TR.sourire = (c, x, y, w, g, col) => { if (g <= 0) return; c.save(); c.translate(x, y); const n = 15, W = w * Math.min(1, g), P = u => [lerp(-W, W, u), 84 * Math.sin(Math.PI * u) * (w / 230)], Q = u => { const p = P(u); return [p[0], p[1] + 62 * Math.sin(Math.PI * u) * g * (w / 230)]; }; const h = [], b2 = []; for (let i = 0; i <= 24; i++) { h.push(P(i / 24)); b2.push(Q(i / 24)); } c.fillStyle = '#2a0c10'; c.strokeStyle = C.CREAM; c.lineWidth = 9; c.lineJoin = 'round'; c.beginPath(); h.concat(b2.reverse()).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); c.stroke(); c.save(); c.clip(); c.fillStyle = C.CREAM; for (let i = 0; i < n; i++) { const a = P(i / n), d = P((i + 1) / n), m = Q((i + 0.5) / n); c.beginPath(); c.moveTo(a[0], a[1] - 3); c.lineTo(d[0], d[1] - 3); c.lineTo(m[0], m[1] + 4); c.closePath(); c.fill(); } c.restore(); c.restore(); };
