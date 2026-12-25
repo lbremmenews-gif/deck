@@ -694,7 +694,7 @@ Fais une Copie de chaque carte de ta main. Mue.	Make a Copy of each card in your
 Le Roi des Rats	The Rat King
 Pendant tout le combat, tes cartes à 0 énergie sont jouées deux fois.	For the whole combat, your 0-energy cards are played twice.
 Croche-Patte	Trip-Up
-{0} dégâts. Affaibli 1.	{0} damage. Weak 1.
+{0} dégâts. Affaibli 1.	{0} damage. Weakened 1.
 Fléchette	Dart
 {0} dégâts. Pioche 1.	{0} damage. Draw 1.
 Coup Fourré	Dirty Trick
@@ -1894,7 +1894,7 @@ Tu pars avec des attaques et des armures simples. Après chaque combat, tu reço
 Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis une carte parmi {0} après chaque combat. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. A suitcase kicks off your deck, then one card out of {0} after each combat. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After each of the {0} first combats, you receive a pack of {1} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After the first combat, you receive a pack of {0} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
-Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule deux fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {0} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball Two times. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat {0} coins.
+Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule deux fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {0} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball twice. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat for {0} coins.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball {0} times. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat {1} coins.
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes: if unmasked, the Possessed costs Melchisédech an eye. At the last Door, they play Melchisédech: beat him, or all fall.
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisédech: beat him, or all fall.
@@ -6716,7 +6716,7 @@ Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut 
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	A trial: you win vouchers to question the Mole about the Possessed. Read the rule.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	The Wake: the Mole answers in secret, in your notebook. A lead can lie.
 OUVRIR LE TABLEAU	OPEN THE BOARD
-Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	The trial. Open your investigation board, up there: your records and your suspicions.
+Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	The trial. Open your inquiry board, up there: your records and your suspicions.
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	The vote. Click the card of the one you think is possessed, or the blank record.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	The Council: you review the combat, elect a Chief and give out Trumps. Vote by clicking.
 Bulle de Salem	Salem's bubble
@@ -6845,7 +6845,7 @@ Une carte améliorée se montre, avant et après.	An upgraded card is shown, bef
 Une carte gagnée s'ajoute toujours au deck.	A card you win is always added to the deck.
 Les anges ont moins de vie. Le Chien est calmé.	The angels have less life. The Dog has calmed down.
 Charité Aveugle soigne enfin, et dit qui.	Blind Charity finally heals, and says whom.
-Carapace Tranchante dit combien d'Entailles.	Sharp Carapace says how many Gashes.
+Carapace Tranchante dit combien d'Entailles.	Edged Shell says how many Gashes.
 LE POSSÉDÉ	THE POSSESSED
 La Taupe peut remettre une fausse piste.	The Mole can deliver a false lead.
 Plus de dépositions : le tribunal vote.	No more testimonies: the trial votes.

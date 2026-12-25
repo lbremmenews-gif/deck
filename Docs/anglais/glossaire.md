@@ -41,6 +41,9 @@ Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [к�
 | étage | piso | piano | Stockwerk | этаж | 层 |
 | case | casilla | casella | Feld | клетка | 格子 |
 | Chef | Jefe | Capo | Anführer | Вожак | 首领 |
+| boss, sous-boss (jamais le mot du Chef) | boss, miniboss | boss, mini-boss | Boss, Zwischenboss | босс, мини-босс | 头目, 小头目 |
+| gardien (de la Porte) | guardián | guardiano | Wächter | страж | 守卫 |
+| Basilic | Basilisco | Basilisco | Basilisk | Василиск | 蛇怪 |
 | tribunal | tribunal | tribunale | Tribunal | трибунал | 审判 |
 | Conseil | Consejo | Consiglio | Rat | Совет | 议会 |
 | Conclave | Cónclave | Conclave | Konklave | Конклав | 秘密会议 |

@@ -628,3 +628,4 @@ Couleur du dessin
 Bloc à gauche de la feuille
 Mesure de fluidité
 Rythme des images
+LocFit arrêté : {0}

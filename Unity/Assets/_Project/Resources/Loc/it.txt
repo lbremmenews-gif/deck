@@ -3883,7 +3883,7 @@ REPOUSSE	RICRESCITA
 TRÉSOR	TESORO
 On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.	Qui ci si cura: è quasi l'unico posto dove recuperare vita. Si possono anche migliorare e togliere carte.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.	Un combattimento duro. Una volta sconfitto, il Guardiano dice la vera distanza dalla Porta del piano.
-La Porte de l'étage, gardée par un sous-boss.	La Porta del piano, sorvegliata da un sotto-boss.
+La Porte de l'étage, gardée par un sous-boss.	La Porta del piano, sorvegliata da un mini-boss.
 La dernière Porte : Melchisédech et le combat final.	L'ultima Porta: Melchisedec e il combattimento finale.
 La table est partie d'ici.	Il tavolo è partito da qui.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Un combattimento contro degli angeli. Dopo la vittoria, ognuno sceglie un pacchetto di carte.
@@ -4056,8 +4056,8 @@ On voit de loin : {0}.	Da lontano si vede: {0}.
 ÉTAGE {0}  ·  {1}	PIANO {0}  ·  {1}
 ÉTAGE {0}  ·  PASSÉ	PIANO {0}  ·  SUPERATO
 ÉTAGE {0}  ·  ?	PIANO {0}  ·  ?
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	Il Paradiso ha {0} piani. A ognuno, una Porta sorvegliata da un sotto-boss. In cima, Melchisedec. Voi siete qui.
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	Il Paradiso ha {0} piani. A ognuno, una Porta sorvegliata da un sotto-boss. In cima, Melchisedec. Questo è alle vostre spalle.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	Il Paradiso ha {0} piani. A ognuno, una Porta sorvegliata da un mini-boss. In cima, Melchisedec. Voi siete qui.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	Il Paradiso ha {0} piani. A ognuno, una Porta sorvegliata da un mini-boss. In cima, Melchisedec. Questo è alle vostre spalle.
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  PIANO {1} DI {2}
 
 # CombatScreen.GridDraw.cs
@@ -4103,7 +4103,7 @@ Des guichets, des tampons, une file d'attente. Prenez un numéro.	Sportelli, tim
 Une table immense, déjà mise. Melchisédech garde la dernière Porte.	Una tavola immensa, già apparecchiata. Melchisedec sorveglia l'ultima Porta.
 DERNIER ÉTAGE	ULTIMO PIANO
 Melchisédech garde la Porte de cet étage.	Melchisedec sorveglia la Porta di questo piano.
-Trouvez la Porte de l'étage. Un sous-boss la garde.	Trovate la Porta del piano. La sorveglia un sotto-boss.
+Trouvez la Porte de l'étage. Un sous-boss la garde.	Trovate la Porta del piano. La sorveglia un mini-boss.
 Le pas	Il passo
 Vers le nord	Verso nord
 Vers l'est	Verso est

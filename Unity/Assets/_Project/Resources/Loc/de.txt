@@ -2956,7 +2956,7 @@ Une corde manque : chaque héros a 1 énergie de moins.	Eine Saite fehlt: Jeder 
 Tous ses yeux sont fermés	Alle Augen geschlossen
 À l'envers : la moitié de chaque coup vous revient	Kopfüber: Die Hälfte jedes Schlags kommt zu euch zurück
 À l'endroit : il prend moitié plus	Aufrecht: erleidet die Hälfte mehr
-Lune noire : les Attaques ne lui font rien	Neumond: Angriffe richten nichts aus
+Lune noire : les Attaques ne lui font rien	Schwarzmond: Angriffe richten nichts aus
 Pleine lune (lune noire au prochain tour)	Vollmond (Neumond im nächsten Zug)
 Pleine lune	Vollmond
 Les Attaques coûtent 1 de plus	Angriffe kosten 1 mehr
@@ -3897,7 +3897,7 @@ REPOUSSE	NACHWACHSEN
 TRÉSOR	SCHATZ
 On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.	Hier heilt man sich: fast der einzige Ort, um Leben zurückzugewinnen. Man kann hier auch Karten verbessern und entfernen.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.	Ein harter Kampf. Einmal besiegt, nennt der Wächter die wahre Entfernung bis zur Tür des Stockwerks.
-La Porte de l'étage, gardée par un sous-boss.	Die Tür des Stockwerks, bewacht von einem Unterboss.
+La Porte de l'étage, gardée par un sous-boss.	Die Tür des Stockwerks, bewacht von einem Zwischenboss.
 La dernière Porte : Melchisédech et le combat final.	Die letzte Tür: Melchisedek und der Endkampf.
 La table est partie d'ici.	Von hier ist der Tisch aufgebrochen.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Ein Kampf gegen Engel. Nach dem Sieg wählt jeder ein Kartenpaket.
@@ -4072,8 +4072,8 @@ On voit de loin : {0}.	Von Weitem sieht man: {0}.
 ÉTAGE {0}  ·  {1}	STOCKWERK {0}  ·  {1}
 ÉTAGE {0}  ·  PASSÉ	STOCKWERK {0}  ·  GESCHAFFT
 ÉTAGE {0}  ·  ?	STOCKWERK {0}  ·  ?
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	Das Paradies hat {0} Stockwerke. In jedem eine Tür, bewacht von einem Unterboss. Ganz oben Melchisedek. Ihr seid hier.
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	Das Paradies hat {0} Stockwerke. In jedem eine Tür, bewacht von einem Unterboss. Ganz oben Melchisedek. Dieses liegt hinter euch.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	Das Paradies hat {0} Stockwerke. In jedem eine Tür, bewacht von einem Zwischenboss. Ganz oben Melchisedek. Ihr seid hier.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	Das Paradies hat {0} Stockwerke. In jedem eine Tür, bewacht von einem Zwischenboss. Ganz oben Melchisedek. Dieses liegt hinter euch.
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  STOCKWERK {1} VON {2}
 
 # CombatScreen.GridDraw.cs
@@ -4119,7 +4119,7 @@ Des guichets, des tampons, une file d'attente. Prenez un numéro.	Schalter, Stem
 Une table immense, déjà mise. Melchisédech garde la dernière Porte.	Ein riesiger Tisch, schon gedeckt. Melchisedek bewacht die letzte Tür.
 DERNIER ÉTAGE	LETZTES STOCKWERK
 Melchisédech garde la Porte de cet étage.	Melchisedek bewacht die Tür dieses Stockwerks.
-Trouvez la Porte de l'étage. Un sous-boss la garde.	Findet die Tür des Stockwerks. Ein Unterboss bewacht sie.
+Trouvez la Porte de l'étage. Un sous-boss la garde.	Findet die Tür des Stockwerks. Ein Zwischenboss bewacht sie.
 Le pas	Der Schritt
 Vers le nord	Nach Norden
 Vers l'est	Nach Osten
@@ -5796,7 +5796,7 @@ Le héros révélé se bat avec son propre deck.	Der offenbarte Held kämpft mit
 Et Melchisédech joue les cartes du héros qui le tient.	Und Melchisedek spielt die Karten des Helden, der ihn führt.
 Le combat final est plus dur.	Der Endkampf ist härter.
 Les intentions des anges s'expliquent au survol.	Die Absichten der Engel werden beim Darüberfahren erklärt.
-Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue ».	Eine Trophäe für den Sieg über den offenbarten Besessenen: „Der Teufel am Schwanz gepackt“.
+Un trophée pour celui qui bat le possédé révélé : « Le Diable par la Queue ».	Eine Trophäe für den Sieg über den enthüllten Besessenen: „Der Teufel am Schwanz gepackt“.
 Le dernier étage est deux fois plus petit.	Das letzte Stockwerk ist nur noch halb so groß.
 Un film à chaque passage d'étage.	Ein Film bei jedem Stockwerkswechsel.
 Tous les lieux d'événements sont repeints.	Alle Schauplätze der Ereignisse sind neu gemalt.

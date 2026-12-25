@@ -70,7 +70,7 @@ Robot : action refusée.	机器人：操作被拒绝。
 Carte du chapitre	章节地图
 Combat final	最终战
 Souvenirs	纪念品
-Carole Hotel	卡罗尔旅馆
+Carole Hotel	Carole Hotel
 Le tribunal	审判
 Le Bagage	行李
 La carte	地图
@@ -146,7 +146,7 @@ L'Ophanim	座天使
 Élite. Des roues dans des roues, couvertes d'yeux, posées dans un champ.	精英。轮中有轮，布满眼睛，停在田野上。
 La Roue tourne	轮子在转
 À chaque tour, la table ne peut jouer que 3 cartes par héros debout, tous joueurs confondus.	每回合，全桌合计只能按每位存活英雄3张来出牌。
-Boss. L'annonciateur. Il vous a vus venir.	首领级。报信者。他早看见你们来了。
+Boss. L'annonciateur. Il vous a vus venir.	头目级。报信者。他早看见你们来了。
 Mille Yeux	千眼
 Tant qu'un œil est ouvert, aucun coup ne fait plus de 10. Chaque coup ferme un œil ; tous se rouvrent à chaque tour.	只要有一只眼睁着，每次攻击最多造成10点。每次攻击闭上一只眼；每回合全部重新睁开。
 Le Delta	三角
@@ -169,7 +169,7 @@ Le Pendu	倒吊人
 Élite. Pendu par un pied à un clou du ciel, à la place d'une étoile. Il a dit ce qu'il a vu.	精英。一只脚挂在天上的钉子上，占了一颗星的位置。他说出了他所见的。
 Tête en bas	倒挂
 Aux tours pairs, la moitié de chaque coup revient à celui qui frappe. Aux tours impairs, il prend moitié plus.	偶数回合，每次攻击的一半返还攻击者。奇数回合，他多受一半伤害。
-Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.	首领级。她从不露出同一张脸。只有猫头鹰看得见她在准备什么。
+Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.	头目级。她从不露出同一张脸。只有猫头鹰看得见她在准备什么。
 Lune noire	黑月
 Un tour sur trois, seules les Marques la blessent. Ses intentions sont cachées.	每三回合中有一回合，只有印记能伤到她。意图隐藏。
 Chérubin Jardinier	园丁智天使
@@ -188,7 +188,7 @@ L'Amoureux	恋人
 Élite. L'archer vise encore l'endroit où se tenaient trois personnages.	精英。弓箭手仍瞄着三个人曾站立的地方。
 Le Préféré	心上人
 Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.	他爱上了上回合伤他最重的英雄：对其攻击增加一半，而该英雄只能对他造成一半伤害。
-Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.	首领级。四张脸，一把旋转的火剑。他让乐园大门紧闭。
+Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.	头目级。四张脸，一把旋转的火剑。他让乐园大门紧闭。
 Quatre Faces	四面
 Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.	每回合换一张脸。狮面反伤攻击者，牛面披上护甲，鹰面无视9点以下的攻击，污面多受一半伤害。
 Le Reflet	倒影
@@ -206,7 +206,7 @@ Le Guetteur	瞭望者
 Un Delta de la Vigie, posé sur le verre comme une mouette, tourné vers le bas.	瞭望台的三角，像海鸥一样停在玻璃上，脸朝下。
 Silence. On vous voit.	安静。有人在看你们。
 Au-delà de 3 cartes dans le tour, chaque carte coûte 1 PV à celui qui la joue, pour chaque Guetteur debout.	本回合超过3张后，每张牌按存活的瞭望者数量，每名让出牌者失去1点生命。
-Boss. Six ailes : deux sur les yeux, deux sur les pieds, deux pour vous. Une braise à la main.	首领级。六只翅膀：两只遮眼，两只遮脚，两只留给你们。手里一块炭火。
+Boss. Six ailes : deux sur les yeux, deux sur les pieds, deux pour vous. Une braise à la main.	头目级。六只翅膀：两只遮眼，两只遮脚，两只留给你们。手里一块炭火。
 Ton péché est expié	你的罪已赎
 Il tend des Braises : il faut 1 énergie pour en éteindre une. Gardée en main, elle brûle toute la table, et on voit qui l'a gardée.	他递来炭火：花1点能量可熄灭一块。留在手里会烧伤全桌，而且大家看得见是谁留的。
 Le Greffier	书记官
@@ -229,7 +229,7 @@ La Papesse	女教皇
 Élite. Une robe vide assise, le Livre de Vie ouvert à votre page.	精英。一件坐着的空袍，生命册翻到你们那一页。
 Le Livre de Vie	生命册
 Ses coups gagnent +1 par carte épuisée par la table dans ce combat (8 au plus). Elle raye aussi vos cartes.	本场战斗全桌每耗尽一张牌，她的攻击+1（最多8）。她也会划掉你们的牌。
-Boss. L'Accusateur, à son pupitre : une balance, une épée, votre dossier.	首领级。控告者站在讲台前：一架天平，一把剑，你们的卷宗。
+Boss. L'Accusateur, à son pupitre : une balance, une épée, votre dossier.	头目级。控告者站在讲台前：一架天平，一把剑，你们的卷宗。
 La Balance	天平
 En fin de tour, il fait 2 dégâts à chaque héros par carte d'écart entre celui qui en a joué le plus et celui qui en a joué le moins.	回合结束时，出牌最多者与最少者每相差1张，便对每位英雄造成2点伤害。
 Le Convive	同席者
@@ -246,7 +246,7 @@ La Tablée	满席
 On se pousse	挤一挤
 Chaque Voix sans auteur lui donne 2 Force. À chaque tiers de ses PV perdu, un Convive se lève de table.	每个无名之声给予其2点力量。每失去三分之一生命，就有一名同席者起身。
 La Main de Dieu	上帝之手
-Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.	小首领。那只推着你们棋子前行的手。它不再指路了。
+Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.	小头目。那只推着你们棋子前行的手。它不再指路了。
 Cinq Doigts	五指
 Un doigt par tour : le Pouce écrase le plus solide, l'Index enferme un héros, le Majeur balaie la table, l'Annulaire la protège, l'Auriculaire pique le plus fragile. Chaque cinquième de ses PV perdu replie un doigt : son coup ne revient plus. Au dernier, le poing frappe toute la table. Un héros enfermé ne joue plus de cartes et ne reçoit plus de coups, jusqu'à ce que la table blesse assez la Main (deux tours au plus).	每回合一根手指：拇指碾压最强壮者，食指关住一位英雄，中指横扫全桌，无名指保护自己，小指刺向最脆弱者。每失去五分之一生命便收起一根手指，那招不再出现。最后一根时，拳头砸向全桌。被关住的英雄不能出牌，也不会受击，直到全桌把手伤得够重（最多两回合）。
 Le possédé révélé	现形的附身者
@@ -257,7 +257,7 @@ Un héros	一位英雄
 Celui que tu as trahi.	被你背叛的那个。
 Une ombre	一个影子
 Ce que tu lui fais, le vrai héros le prend, à travers ses défenses.	你对它做的一切，真正的英雄都会承受，无视防御。
-Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.	最终首领。撒冷王，无父无母、无始无终的祭司。
+Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.	最终头目。撒冷王，无父无母、无始无终的祭司。
 Le Parvis	前庭
 Le Chœur	唱诗班
 Le Greffe	书记处
@@ -426,7 +426,7 @@ Ce qui était écrit sur {0} change de ligne : ses Marques sautent sur {1}.	写�
 {0} n'a pas de blessure de ce combat à refermer.	{0}没有本场战斗的伤口需要愈合。
 Le Sceau du Silence avale la Marque ({0}). Encore {1}.	沉默之印吞掉了印记（{0}）。还剩{1}。
 Les Marques de {0} sont effacées.	{0}的印记被清除。
-Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	总攻：当所有存活英雄都标记过同一名天使，它失去{0}%生命（首领为{1}%），眩晕一回合，每位英雄抽{2}张牌并获得{3}点能量。之后需要重新标记。
+Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	总攻：当所有存活英雄都标记过同一名天使，它失去{0}%生命（头目为{1}%），眩晕一回合，每位英雄抽{2}张牌并获得{3}点能量。之后需要重新标记。
 ASSAUT GÉNÉRAL sur {0} : {1} dégâts. Chaque héros pioche {2} carte et gagne {3} énergie.	对{0}发动总攻：{1}点伤害。每位英雄抽{2}张牌并获得{3}点能量。
 
 # ArcanaComplots.cs
@@ -738,8 +738,8 @@ Les Restes	残羹
 Chaque carte que tu Mues donne +{p} Morsure à ton familier.	你每使一张牌蜕皮，使魔的撕咬+{p}。
 Donner de Soi	舍己
 Perds 3 PV. Ton familier gagne {1} PV et mord tout de suite.	失去3点生命。你的使魔获得{1}点生命并立即撕咬。
-Le Basilic	石化蜥蜴
-Invoque un Basilic, qui Affaiblit ce qu'il mord. Mue.	召唤一只石化蜥蜴，被它咬中者陷入虚弱。蜕皮。
+Le Basilic	蛇怪
+Invoque un Basilic, qui Affaiblit ce qu'il mord. Mue.	召唤一条蛇怪，被它咬中者陷入虚弱。蜕皮。
 Ravaler	咽回去
 Avale ton familier : tu récupères ses PV, et c'est une Bouchée avalée. Mue.	吞下你的使魔：回复其生命，并算作吞食了一口。蜕皮。
 La Nichée	一窝
@@ -788,7 +788,7 @@ Ce tour, un allié ne peut pas tomber : le coup qui l'aurait fait tomber est pou
 La Cloche	钟
 TOUS les joueurs piochent {0} cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue.	所有玩家抽{0}张牌。直到你的下回合，敌人的每次攻击都击中所有英雄。蜕皮。
 Neuf Heures	九点整
-La cible perd la moitié de ses PV (un quart pour un boss). Une carte de ton deck, au hasard, est perdue pour la partie. Mue.	目标失去一半生命（首领为四分之一）。你的牌组中随机一张牌整局丢失。蜕皮。
+La cible perd la moitié de ses PV (un quart pour un boss). Une carte de ton deck, au hasard, est perdue pour la partie. Mue.	目标失去一半生命（头目为四分之一）。你的牌组中随机一张牌整局丢失。蜕皮。
 Rayon Laser	激光
 TOUS les anges perdent {0} PV. L'Armure n'arrête pas le rayon.	所有天使失去{0}点生命。护甲挡不住光束。
 Rayon Tracteur	牵引光束
@@ -850,7 +850,7 @@ Au prochain combat, chaque ange frappe plus fort (+1 Force).	下一场战斗，�
 Appeler un Choriste	召来唱诗者
 Au prochain combat, un Choriste de plus attend la table.	下一场战斗，多一名唱诗者等着全桌。
 Sacrer le gardien	祝圣守卫
-Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	下一个精英或首领生命+20%，并以25点护甲开场。
+Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	下一个精英或头目生命+20%，并以25点护甲开场。
 Une Voix de plus	多一个声音
 Au prochain combat, tu as une Voix de plus.	下一场战斗，你多一个声音。
 Sceau de Chair	血肉之印
@@ -866,7 +866,7 @@ Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent 
 La Chute	坠落
 Qu'un autre que toi tombe à terre pendant ce combat.	让你以外的人在本场战斗中倒下。
 La Lenteur	拖延
-Que ce combat dure au moins 7 tours (9 contre un élite ou un boss).	让本场战斗持续至少7回合（精英或首领为9）。
+Que ce combat dure au moins 7 tours (9 contre un élite ou un boss).	让本场战斗持续至少7回合（精英或头目为9）。
 La Sourdine	弱音器
 Qu'aucun Assaut général n'éclate pendant ce combat.	让本场战斗中不发生任何总攻。
 La Saignée	放血
@@ -949,10 +949,10 @@ Il la prend. Elle était à sa taille.	他拿走了。尺寸正合适。
 L'Offrande	献金
 Un tronc, une enveloppe chacun. « Donnez, ou gardez. Personne ne regarde. »	一只奉献箱，每人一个信封。“给，或留着。没人看。”
 Donner	给
-Si tous donnent, chacun reçoit un souvenir de boss et 15 PV.	若所有人都给，每人获得一件首领纪念品和15点生命。
+Si tous donnent, chacun reçoit un souvenir de boss et 15 PV.	若所有人都给，每人获得一件头目纪念品和15点生命。
 Garder	留着
 Tu gagnes 25 pièces. Chaque enveloppe gardée baisse le gain de tous.	你获得25枚金币。每留下一个信封，大家的收益就降低。
-Chacun reçoit un souvenir de boss et 15 PV.	每人获得一件首领纪念品和15点生命。
+Chacun reçoit un souvenir de boss et 15 PV.	每人获得一件头目纪念品和15点生命。
 Le tronc rend plus qu'il n'a reçu.	奉献箱还回来的比收到的多。
 Une enveloppe manque	少了一个信封
 Chacun améliore une carte.	每人升级一张牌。
@@ -981,7 +981,7 @@ Chacun choisit pour soi, en secret. On saura combien, jamais qui.	每人各自�
 L'enveloppe	信封
 Tu lis une piste vraie sur le possédé, pour toi seul.	你独自读到一条关于附身者的真线索。
 La malle	箱子
-Tu choisis un souvenir de boss.	你选择一件首领纪念品。
+Tu choisis un souvenir de boss.	你选择一件头目纪念品。
 Le Trou de Serrure	锁孔
 Derrière la porte, des voix parlent de vous. La serrure est à hauteur d'un seul œil.	门后有声音在议论你们。锁孔只够一只眼睛看。
 Désignez qui écoute. Il reçoit une piste vraie pour lui seul (il peut mentir). Chacun des autres retire une carte de base et en améliore une.	选出偷听的人。他独得一条真线索（可以撒谎）。其他每人移除一张基础牌并升级一张牌。
@@ -1159,7 +1159,7 @@ Ton vote compte comme « Respirer à fond », mais chacun perd 6 PV.	你的票�
 La poussière retombe un peu plus grise que prévu.	落下的粉末比预想的灰了一点。
 Le Studio Lunaire	登月摄影棚
 Un hangar, une Lune en papier alu, un drapeau qui flotte sans vent. « Une seule prise ! »	一座机库，锡纸做的月球，一面无风自飘的旗。“只拍一条！”
-Désignez l'astronaute. Si la prise est bonne, il reçoit un souvenir de boss et les autres 25 pièces chacun. Si elle rate (exprès s'il est possédé, ou une fois sur sept), personne n'a rien.	选出宇航员。若拍摄成功，他获得一件首领纪念品，其他人各得25枚金币。若失败（附身者可故意，或七分之一概率），谁也没有收获。
+Désignez l'astronaute. Si la prise est bonne, il reçoit un souvenir de boss et les autres 25 pièces chacun. Si elle rate (exprès s'il est possédé, ou une fois sur sept), personne n'a rien.	选出宇航员。若拍摄成功，他获得一件头目纪念品，其他人各得25枚金币。若失败（附身者可故意，或七分之一概率），谁也没有收获。
 Désigner l'astronaute	选出宇航员
 Un petit pas pour lui. La prise est bonne.	他的一小步。拍摄成功。
 Rater la prise	搞砸拍摄
@@ -1177,7 +1177,7 @@ Tu retires deux cartes de base.	你移除两张基础牌。
 Mettre des lunettes noires	戴上墨镜
 Le Chantier des Pyramides	金字塔工地
 Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »	一座快完工的金字塔，飞碟形的吊车。“还差塔尖。三位志愿者？”
-En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	秘密进行。若有3名搬运者（三人局为2名），每人获得一件首领纪念品，不论是否搬运。否则谁也没有。只公布人数，不公布是谁。
+En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	秘密进行。若有3名搬运者（三人局为2名），每人获得一件头目纪念品，不论是否搬运。否则谁也没有。只公布人数，不公布是谁。
 La pointe est posée. Le contremaître vous paie en souvenirs.	塔尖装上了。工头用纪念品付工钱。
 Ça s'écroule	塌了
 La pointe roule jusqu'en bas. « On la finira dans quatre mille ans. »	塔尖一路滚到底。“四千年后再完工吧。”
@@ -1214,7 +1214,7 @@ Le canot part par là.	小艇往那边去。
 La bouée n° 3	3号浮标
 Le Trésor des Templiers	圣殿骑士的宝藏
 Une crypte, un code peint en rouge, une seule pelle. Le guide vend des tee-shirts.	一座地穴，红漆写的密码，只有一把铲子。导游在卖T恤。
-Désignez qui creuse. S'il trouve, chacun reçoit un souvenir de boss. Il ne trouve rien s'il est possédé et le veut, ou une fois sur sept.	选出挖掘的人。若挖到，每人获得一件首领纪念品。若他是附身者并且愿意，或七分之一概率，会一无所获。
+Désignez qui creuse. S'il trouve, chacun reçoit un souvenir de boss. Il ne trouve rien s'il est possédé et le veut, ou une fois sur sept.	选出挖掘的人。若挖到，每人获得一件头目纪念品。若他是附身者并且愿意，或七分之一概率，会一无所获。
 Désigner qui creuse	选出挖掘的人
 Un coffre ! Des cartes, et une carte postale « Bons baisers de la crypte ».	一只宝箱！里面有卡牌，还有一张明信片：“来自地穴的问候”。
 Rien	一无所获
@@ -1539,9 +1539,9 @@ Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'
 L'enquête	调查
 Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste à un seul joueur, vraie sauf si le possédé l'a échangée. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier.	每场战斗后，笔录会告诉所有人每人做了什么，鼹鼠再把一条线索塞给一名玩家，除非被附身者调包，否则是真的。线索只说事实，不提名字：由你在笔录里找出是谁。记下你排除的人，钉上你的怀疑对象。夜里还有一条线索：这条可能撒谎，附身者可以伪造它。
 Le Conseil, le tribunal et la fin	议会、审判与结局
-Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent.	每位守护者之后召开议会：选举首领，投票决定王牌归谁，标出嫌疑人。整局只有一次审判，在中途：全桌投票解救他们认为的附身者。最后一战，附身者操控麦基洗德：全桌击败他则获胜；若所有英雄倒下，则他获胜。
+Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent.	每位守卫之后召开议会：选举首领，投票决定王牌归谁，标出嫌疑人。整局只有一次审判，在中途：全桌投票解救他们认为的附身者。最后一战，附身者操控麦基洗德：全桌击败他则获胜；若所有英雄倒下，则他获胜。
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	你抽{0}张牌并获得{1}点能量。所有人同时行动：多交流，连击就是这么来的。没打出的牌进入弃牌堆。
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	爬上天堂的{0}层：在每一层找到门，击败守护者。最顶上是麦基洗德。但你们中有一人被他附身，正在暗中害你们。
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisédech. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	爬上天堂的{0}层：在每一层找到门，击败守卫。最顶上是麦基洗德。但你们中有一人被他附身，正在暗中害你们。
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	格子是隐藏的，从中间出发。只能看到走过的格子和Carole Hotel。每走一步，由首领选择去向，天使也会变强：别磨蹭。你可以用马克笔在上面画。
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	格子是隐藏的，从中间出发。只能看到走过的格子和Carole Hotel。每走一步，大家投票决定方向，天使也会变强：别磨蹭。你可以用马克笔在上面画。
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	每层一名首领：选个信得过的人。只有他能看到周围并解读水晶球。他报出步数，真假由他，并选择方向。每层一次，“我抗议！”会公开水晶球：若他撒谎，就下台；否则你失去{0}点生命。
@@ -1560,8 +1560,8 @@ Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé 
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	你从简单的攻击和护甲牌开始。每场战斗后从三张牌中选一张加入牌组，数量不限。同一流派的牌互相配合：牌组就是这样变强的。路线由投票决定。在Carole Hotel可以疗伤和购物。你最多携带{0}瓶药。
 
 # ArcanaGame.Council.cs
-Le Conseil. Le gardien est tombé : on s'assoit dessus, et on règle les comptes de la route.	议会。守护者倒下了：我们坐在它身上，清算这一路的账。
-Le Conseil. Le gardien est tombé : on s'assoit dessus, et on règle les comptes du chapitre.	议会。守护者倒下了：我们坐在它身上，清算这一章的账。
+Le Conseil. Le gardien est tombé : on s'assoit dessus, et on règle les comptes de la route.	议会。守卫倒下了：我们坐在它身上，清算这一路的账。
+Le Conseil. Le gardien est tombé : on s'assoit dessus, et on règle les comptes du chapitre.	议会。守卫倒下了：我们坐在它身上，清算这一章的账。
 LA MAIN LOURDE	重手
 Personne ne se détache.	没有人突出。
 LA BONNE ÂME	善心人
@@ -1580,9 +1580,9 @@ Le Chef	首领
 Les Atouts	王牌
 La Réquisition	征用
 Le Soupçon	嫌疑
-Le gardien est tombé. On s'assoit dessus, et on compte : qui a frappé, qui a aidé, qui a regardé.	守护者倒下了。我们坐在它身上算账：谁出手，谁帮忙，谁旁观。
+Le gardien est tombé. On s'assoit dessus, et on compte : qui a frappé, qui a aidé, qui a regardé.	守卫倒下了。我们坐在它身上算账：谁出手，谁帮忙，谁旁观。
 Il faut quelqu'un pour trancher quand la table n'est pas d'accord.	全桌意见不一时，得有人拍板。
-Dans ce que le gardien laisse, il y a des cartes qui ne sont à personne.	守护者留下的东西里，有些不属于任何人的牌。
+Dans ce que le gardien laisse, il y a des cartes qui ne sont à personne.	守卫留下的东西里，有些不属于任何人的牌。
 Les decks sont ouverts sur la table. Le Chef regarde, et se sert pour un autre.	牌组都摊在桌上。首领看了看，替别人拿一张。
 Avant de se lever, chacun regarde quelqu'un.	起身前，每人都看着某个人。
 Souvenir interdit	禁忌纪念品
@@ -1836,7 +1836,7 @@ La Porte de l'étage est tombée. Avant de monter, le tribunal.	本层的门倒�
 Le Gardien parle	守护者开口了
 C'est sûr, et noté sur la carte.	这是确切的，已记在地图上。
 Vous avez fait trop de pas : Melchisédech vient à vous.	你们走得太多了：麦基洗德来找你们了。
-Vous avez fait trop de pas : le gardien de la Porte vient à vous.	你们走得太多了：门的守护者来找你们了。
+Vous avez fait trop de pas : le gardien de la Porte vient à vous.	你们走得太多了：门的守卫来找你们了。
 Une élection : la Dîme monte de 1.	一次选举：什一税上升1。
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	新的附身者：他重新获得全部破坏手段，每种一次。
 Case faussée	被动手脚的格子
@@ -1892,7 +1892,7 @@ Lâcher un ange majeur	放出大天使
 Fausser la Porte	对门动手脚
 Troubler la boule	搅浑水晶球
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.	相邻的事件（或宝藏）变成祭司的祭坛：全桌在那里失去生命，麦基洗德变强。他们看不出来。
-Une case voisine devient un mini-boss. La table ne voit rien.	相邻的一格变成小首领。全桌看不出来。
+Une case voisine devient un mini-boss. La table ne voit rien.	相邻的一格变成小头目。全桌看不出来。
 Si la table entre sur cette case voisine, la Porte saute ailleurs.	若全桌走进那个相邻的格子，门就会跳到别处。
 La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois.	下一次由别人解读水晶球时，会偏差2步。你可以做两次。
 Quelque chose d'horrible va se passer.	可怕的事情即将发生。
@@ -2084,7 +2084,7 @@ Objectif réussi. La Dîme te revient.	目标达成。什一税归你。
 Le coffre	宝箱
 Un coffre. Une relique pour chacun : dites laquelle vous voulez.	一只宝箱。每人一件遗物：说说你们想要哪件。
 Les insignes	徽记
-Le gardien tombé laisse ses insignes. Chacun en choisit un, l'un après l'autre.	倒下的守护者留下了徽记。每人依次选一件。
+Le gardien tombé laisse ses insignes. Chacun en choisit un, l'un après l'autre.	倒下的守卫留下了徽记。每人依次选一件。
 Rien à sa taille dans le coffre.	宝箱里没有合适的东西。
 Décompte :	计票：
 Le coffre s'ouvre. Chacun dit quelle relique il veut.	宝箱打开了。每人说出想要哪件遗物。
@@ -2163,7 +2163,7 @@ Les Restes sont tombés. {0} portait Melchisédech, et s'assoit à table. Le pai
 Tu le sais, toi : c'est la bonne. {0}	你是知道的：这个才对。{0}
 
 # ArcanaGueule.cs
-Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	吞食：若天使剩余生命不超过三分之一，蛇将其整个吞下并获得“一口”。守护者或麦基洗德太大：蛇只能撕下“一口”，每回合一次。
+Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.	吞食：若天使剩余生命不超过三分之一，蛇将其整个吞下并获得“一口”。守卫或麦基洗德太大：蛇只能撕下“一口”，每回合一次。
 La peau repousse : quand le Serpent n'a plus rien à piocher (pioche et défausse vides), ses cartes Muées reviennent dans sa défausse. Les jetons et les pouvoirs ne reviennent pas.	皮会重新长出来：当蛇无牌可抽（抽牌堆和弃牌堆皆空）时，蜕皮的牌回到弃牌堆。衍生牌和能力牌不会回来。
 Bouchée	一口
 Avale-la : +1 énergie, +1 Ventre, et ton familier gagne 2 Morsure. Mue.	吞下它：+1能量，+1肚子，你的使魔获得2撕咬。蜕皮。
@@ -2589,7 +2589,7 @@ Gueule-de-Loup	狼口
 Le Dé à Coudre	顶针
 Le Parapluie Retourné	翻面的雨伞
 Au début de chaque combat, deviens Glissant 1.	每场战斗开始时，获得滑溜1。
-Le Thermomètre à Mercure	水银温度计
+Le Thermomètre à Mercure	水银体温计
 Le Château du Bocal	鱼缸城堡
 La Médaille du Collier	项圈牌
 Au début de chaque combat, gagne 2 Croc.	每场战斗开始时，获得2点獠牙。
@@ -2689,7 +2689,7 @@ Au premier tour de chaque combat, pioche 2 cartes de plus.	每场战斗的第一
 La Plume Tombée	落羽
 Au premier tour de chaque combat, gagne 1 énergie.	每场战斗的第一回合，获得1点能量。
 La Fiole de Larmes	泪瓶
-Au Carole Hotel, récupère 12 PV de plus.	在卡罗尔旅馆，多恢复12点生命。
+Au Carole Hotel, récupère 12 PV de plus.	在Carole Hotel，多恢复12点生命。
 La Rotule du Portier	门房的膝盖骨
 L'Ongle Incarné	嵌甲
 Au début de chaque combat, pose 1 de ta Marque sur chaque ennemi.	每场战斗开始时，对每个敌人施加1层你的印记。
@@ -3389,7 +3389,7 @@ ENCHAÎNEMENT  ×{0}	连击  ×{0}
 Chapitres franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	通过章节：{0}    ·    解救：{1}    ·    审判失误：{2}
 
 # CombatScreen.Envelope.cs
-Le courrier du Carole Hotel	卡罗尔旅馆的信件
+Le courrier du Carole Hotel	Carole Hotel的信件
 Enveloppe reçue	收到信封
 Le couloir des chambres	客房走廊
 Nom	名字
@@ -3983,7 +3983,7 @@ ICI	这里
 Jauge de l'Éveil	觉醒量表
 L'Éveil des anges	天使的觉醒
 les Gardiens	守护者
-les Carole Hotels	卡罗尔旅馆
+les Carole Hotels	Carole Hotel
 le Christ cosmique	宇宙基督
 Tout le reste se découvre en marchant.	其余的一切要走过才知道。
 C ou Échap pour refermer	按C或Esc关闭
@@ -4493,10 +4493,10 @@ Autres joueurs	其他玩家
 Ta vie	你的生命
 Tes PV pour toute la partie. Ils remontent rarement : peu de cartes soignent, et un combat gagné ne rend rien. À 0, tu tombes.	你整局的生命。它很少回升：能治疗的牌很少，赢得战斗也不会恢复。降到0，你就倒下。
 pièces	金币
-Gagnées en combat. Elles se dépensent au Carole Hotel, au bazar de Salem.	在战斗中赢得。可在卡罗尔旅馆的塞勒姆集市花费。
+Gagnées en combat. Elles se dépensent au Carole Hotel, au bazar de Salem.	在战斗中赢得。可在Carole Hotel的塞勒姆集市花费。
 étape	阶段
 L'étape	阶段
-Le genre de l'étape en cours : combat, Carole Hotel, événement…	当前阶段的类型：战斗、卡罗尔旅馆、事件……
+Le genre de l'étape en cours : combat, Carole Hotel, événement…	当前阶段的类型：战斗、Carole Hotel、事件……
 La carte (C)	地图（C）
 Revoir la carte de l'étage : où vous êtes, ce qui est déjà tracé. Clic ou touche C.	重新查看本层地图：你们在哪里，已画了什么。点击或按C键。
 Toutes tes cartes, pour toute la partie. Clic ou touche D pour les voir.	你整局的所有牌。点击或按D键查看。
@@ -4566,10 +4566,10 @@ A couvert	掩护了
 le héros visé	被瞄准的英雄
 L'Armure, les soins et les Gardes donnés au héros que la Main de Dieu visait seul.	给予被上帝之手单独瞄准的英雄的护甲、治疗和守护。
 Vie de la table	全桌生命
-Les PV de tous les héros réunis. La vie perdue ne revient qu'au Carole Hotel, par une fiole ou un événement. Exception : la moitié des PV coûtés par tes propres cartes revient si le combat est gagné.	所有英雄的生命总和。失去的生命只能在卡罗尔旅馆、通过药瓶或事件恢复。例外：若战斗胜利，你自己的牌所消耗的生命会恢复一半。
+Les PV de tous les héros réunis. La vie perdue ne revient qu'au Carole Hotel, par une fiole ou un événement. Exception : la moitié des PV coûtés par tes propres cartes revient si le combat est gagné.	所有英雄的生命总和。失去的生命只能在Carole Hotel、通过药瓶或事件恢复。例外：若战斗胜利，你自己的牌所消耗的生命会恢复一半。
 La vie de la table	全桌的生命
 vie de la table	全桌生命
-Les anges retombent en papier. La vie perdue ne revient qu'au Carole Hotel.	天使化作纸片飘落。失去的生命只能在卡罗尔旅馆恢复。
+Les anges retombent en papier. La vie perdue ne revient qu'au Carole Hotel.	天使化作纸片飘落。失去的生命只能在Carole Hotel恢复。
 ce que chacun a fait pendant ce combat	每个人在这场战斗中做了什么
 PISTE	线索
 de la Taupe	来自鼹鼠
@@ -4806,7 +4806,7 @@ Une case de la carte, visible de tous tant que personne n'a acheté la place à 
 Suite présidentielle	总统套房
 Chef à vie	终身首领
 Celui qui a payé Napoléon. Il porte son bicorne et reste Chef jusqu'à la fin de la partie : il n'y a plus d'élection. S'il tarde, la boule parle à sa place, et dit vrai.	付钱给拿破仑的人。他戴着双角帽，一直当首领到本局结束：不再有选举。他若拖延，水晶球会替他说话，而且说的是真话。
-Au Carole Hotel, glisse des pièces sous la porte d'un autre. La table saura qui a reçu combien, jamais de qui.	在卡罗尔旅馆，把金币从别人的门缝塞进去。全桌会知道谁收到多少，但永远不知道是谁给的。
+Au Carole Hotel, glisse des pièces sous la porte d'un autre. La table saura qui a reçu combien, jamais de qui.	在Carole Hotel，把金币从别人的门缝塞进去。全桌会知道谁收到多少，但永远不知道是谁给的。
 Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	其攻击伤害减少{0}%。数字表示持续的回合数。
 1 point par Bouchée avalée, gardé toute la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	每吞下一口得1点，整局保留（上限{0}）。毒牙和巨蟒会因此打得更重。
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	使用{0}次后，这张牌会自动升级，整局有效。计数器在图画的角上。
@@ -4826,7 +4826,7 @@ En combat : ce tour-ci, les anges font à un héros double dégâts.	战斗中�
 En combat : ce tour-ci, les anges font à un héros +{0} % de dégâts.	战斗中：本回合，天使对一位英雄伤害+{0}%。
 En combat, un ange blessé regagne la moitié des PV qu'il a perdus.	战斗中，一个受伤的天使恢复其失去生命的一半。
 En combat, un ange blessé regagne {0} % des PV qu'il a perdus.	战斗中，一个受伤的天使恢复其失去生命的{0}%。
-Au Carole Hotel, Napoléon vend la place de Chef de l'étage : {0} pièces. La table saura qui l'a achetée, et le Chef déchu touche {1} pièces.	在卡罗尔旅馆，拿破仑出售本层首领之位：{0}枚金币。全桌会知道是谁买的，被废的首领得到{1}枚金币。
+Au Carole Hotel, Napoléon vend la place de Chef de l'étage : {0} pièces. La table saura qui l'a achetée, et le Chef déchu touche {1} pièces.	在Carole Hotel，拿破仑出售本层首领之位：{0}枚金币。全桌会知道是谁买的，被废的首领得到{1}枚金币。
 Une fois par étage : la boule s'affiche pour tous. Si le Chef a menti, il perd sa place ; sinon, celui qui conteste perd {0} PV.	每层一次：水晶球向所有人展示。若首领撒了谎，他失去位置；否则，抗议者失去{0}点生命。
 
 # GameAuthority.cs
@@ -4974,7 +4974,7 @@ Celui-ci est plus gros que les autres. Je le précise au cas où votre plan sera
 Une élite. Le mot veut dire qu'elle est meilleure que vous. Ce n'est pas un grand compliment.	精英。这个词的意思是它比你们强。算不上什么恭维。
 Je vous conseille de vous parler, cette fois. Je sais. Je demande beaucoup.	我建议你们这次互相说说话。我知道。我要求太高了。
 Ah. Ce passage-là. J'aime bien ce passage. Il est court.	啊。这一段。我喜欢这一段。很短。
-Un boss. C'est le moment où l'on découvre qui a construit son deck, et qui a ramassé des cartes parce qu'elles étaient jolies.	首领。现在就能看出，谁在认真组牌，谁只是因为牌好看才捡的。
+Un boss. C'est le moment où l'on découvre qui a construit son deck, et qui a ramassé des cartes parce qu'elles étaient jolies.	头目。现在就能看出，谁在认真组牌，谁只是因为牌好看才捡的。
 Respirez. Comptez vos cartes. Comptez-vous. Vous êtes toujours quatre. Profitez-en.	深呼吸。数数你们的牌。数数你们自己。还是四个。好好珍惜。
 Voici quelqu'un d'important. Tenez-vous droits. Enfin, comme vous pouvez.	来了位重要人物。站直了。好吧，尽你们所能。
 Je vais lire lentement. Ce passage est généralement le dernier.	我会慢慢读。这一段通常是最后一段。
@@ -5167,7 +5167,7 @@ Démasqué. Félicitations. Il tousse, il est délivré, et le sort retombe déj
 Bravo. Vous aviez raison. Ça vous arrive. Ne changez rien, surtout. Vous ne saviez pas ce que vous faisiez.	了不起。你们对了。偶尔也会有的。千万别改变什么。你们当时根本不知道自己在做什么。
 Il est délivré. C'est donc le seul d'entre vous dont on soit sûr. Les trois autres, en revanche.	他解脱了。所以他是你们当中唯一可以确定的人。至于另外三个嘛。
 Trouvé. Et aussitôt remplacé. C'est un poste, voyez-vous. Il est toujours pourvu.	找到了。并且马上被替补。你们看，这是个职位。从来不会空缺。
-Le Carole Hotel. Les draps sont propres. Je n'ai pas dit qu'ils étaient à vous.	卡罗尔旅馆。床单是干净的。我没说那是你们的。
+Le Carole Hotel. Les draps sont propres. Je n'ai pas dit qu'ils étaient à vous.	Carole Hotel。床单是干净的。我没说那是你们的。
 Un hôtel. Enfin un endroit où personne ne veut vous ranger. On veut seulement vous faire payer.	旅馆。终于有个地方，没人想把你们收拾整齐。只想让你们付钱。
 Vous avez une chambre. Ne lisez pas le numéro. Ne demandez pas pourquoi. Dormez.	你们有一间房。别看房号。别问为什么。睡吧。
 Le Carole. Trois étoiles. Deux sont tombées. La troisième hésite.	卡罗尔。三颗星。掉了两颗。第三颗还在犹豫。
@@ -5358,7 +5358,7 @@ Fumée blanche. Une couronne tombe, une autre se pose. Personne ne la ramasse av
 Le Chef est tombé. Demandez-vous qui l'a poussé, et pourquoi si vite.	首领下台了。问问自己，是谁推了他，又为什么这么急。
 La boule attendait. Le Chef aussi, semble-t-il. On en prend un autre.	水晶球在等。看来首领也在等。换一个吧。
 Trop lent. Ici, celui qui hésite ne reste pas Chef bien longtemps.	太慢了。在这里，犹豫的人当不了多久首领。
-Un bicorne s'achète, au Carole Hotel. Celui qui le porte a payé cher. Demandez-lui pourquoi.	在卡罗尔旅馆，双角帽是可以买的。戴着它的人花了大价钱。问问他为什么。
+Un bicorne s'achète, au Carole Hotel. Celui qui le porte a payé cher. Demandez-lui pourquoi.	在Carole Hotel，双角帽是可以买的。戴着它的人花了大价钱。问问他为什么。
 Coup d'État. Le cochon a encaissé. Vous, vous avez un Chef à vie, et une question.	政变。那头猪收了钱。而你们有了一位终身首领，和一个疑问。
 On ne paie pas si cher pour lire une boule. Sauf si l'on tient beaucoup à ce qu'elle dit.	没人会花这么多钱去看一个水晶球。除非非常在乎它说什么。
 Le Chef à vie se tait. La boule, elle, n'a pas appris à mentir.	终身首领沉默不语。水晶球可没学过撒谎。
@@ -5481,7 +5481,7 @@ Tour de passe-passe	戏法
 {0} est améliorée.	{0}已升级。
 
 # RunMap.cs
-Boss	首领
+Boss	头目
  ou 	或
 Pas de chemin à choisir.	没有要选的路。
 Ce chemin n'existe pas.	这条路不存在。
@@ -5502,7 +5502,7 @@ Choix : {0}.	选择：{0}。
 la malédiction {0} rejoint ton deck	诅咒{0}加入你的牌组
 
 # SalemGuide.cs
-Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	我是塞勒姆，卡罗尔旅馆的猫。想试试就点单人游戏：其他座位由机器人代打。
+Je suis Salem, le chat du Carole Hotel. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges.	我是塞勒姆，Carole Hotel的猫。想试试就点单人游戏：其他座位由机器人代打。
 Choisis un bagage : trois cartes pour ton deck, ou une relique.	选一件行李：三张牌加入牌组，或一件遗物。
 Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite.	嘘。你就是附身者。让全桌输掉，又别暴露自己。你的能力：右上角的暗色标签页。
 L'Œil qui piège, au bas de la carte : clique-le, puis un mystère voisin. La table ne voit rien. Tu peux le faire une fois par étage.	陷阱之眼在地图底部：点它，再点一个相邻的谜团。全桌什么都看不见。每层可以用一次。
@@ -5521,7 +5521,7 @@ On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que 
 Te voilà Chef. Clique la boule : elle dit à combien de pas est la Porte. Puis annonce un chiffre. Le vrai, de préférence.	你成了首领。点击水晶球：它会告诉你离门还有多少步。然后报一个数。最好是真的。
 Le Chef va annoncer à combien de pas est la Porte. Rien ne l'oblige à dire vrai.	首领将报出离门还有多少步。没有什么强迫他说真话。
 Trouvez la Porte. À chaque pas, on vote : clique une case à côté de l'épingle rouge.	找到门。每走一步都要投票：点击红色图钉旁边的一个格子。
-Les cœurs, ce sont les Carole Hotel : on s'y soigne, et la vie est rare. Garde le clic enfoncé pour dessiner sur la carte.	爱心就是卡罗尔旅馆：在那里可以治疗，而生命很稀缺。按住鼠标可以在地图上画画。
+Les cœurs, ce sont les Carole Hotel : on s'y soigne, et la vie est rare. Garde le clic enfoncé pour dessiner sur la carte.	爱心就是Carole Hotel：在那里可以治疗，而生命很稀缺。按住鼠标可以在地图上画画。
 Le chiffre d'une carte est son prix en énergie ; ton énergie est dans le soleil. Clique une carte, puis un ange.	牌上的数字是它的能量费用；你的能量在太阳里。点击一张牌，再点击一个天使。
 Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour.	天使头顶上：它们准备的攻击。用护甲抵挡：护甲只持续一回合。
 Plus d'énergie ? Clique FIN DU TOUR, à droite.	没能量了？点击右边的结束回合。
@@ -5530,7 +5530,7 @@ Te voilà Melchisédech. Pose tes cartes sur les héros : elles tombent après l
 Bien joué. Choisis un paquet de cartes. Le style marqué « ton style » rend ton deck plus fort.	打得好。选一包牌。标有“你的风格”的那种会让你的牌组更强。
 Une carte à gagner. Prends celle qui va avec ton deck, ou rien.	可以赢得一张牌。拿适合你牌组的那张，或者什么都不拿。
 Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	一个事件。先讨论，再点击你的选择。附身者也会投票。
-Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	卡罗尔旅馆：你的伤治好了。我在塞勒姆集市卖东西。要离开，点击右下角的红色箭头。
+Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	Carole Hotel：你的伤治好了。我在塞勒姆集市卖东西。要离开，点击右下角的红色箭头。
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	我右边：独臂机，一台老虎机。点它可以押上你的金币。
 Porte 145 : le Diable y vend la place du possédé, très cher.	145号门：魔鬼在那里出售附身者的位置，非常贵。
 Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	每次十枚金币，每次入住十五次机会。三只眼睛赢得奖池。三只蜥蜴，它就咬人。
@@ -5542,7 +5542,7 @@ Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçon
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	投票。点击你认为被附身的人的牌，或空白档案。
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	议会：总结战况，选出首领，分发王牌。点击投票。
 Bulle de Salem	塞勒姆的气泡
-le chat du Carole Hotel	卡罗尔旅馆的猫
+le chat du Carole Hotel	Carole Hotel的猫
 
 # Shadows.cs
 Siphon	虹吸
@@ -5717,7 +5717,7 @@ Les Roues du Trône ont leur animation.	宝座之轮有了自己的动画。
 Le héros révélé a ses propres coups.	现身的英雄有自己的招式。
 La direction se vote de nouveau. « Je conteste ! » est retiré.	方向重新由投票决定。“我抗议！”已移除。
 Les Conclaves se voient de toute la table.	秘密会议全桌可见。
-Le Diable de la 145 attend à chaque étage du Carole Hotel.	145号房的魔鬼在每一层的卡罗尔旅馆等候。
+Le Diable de la 145 attend à chaque étage du Carole Hotel.	145号房的魔鬼在每一层的Carole Hotel等候。
 Les textes des événements sont plus courts.	事件文本更短了。
 Les héros débloqués rejoignent la rangée du menu.	解锁的英雄加入菜单行列。
 Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.	已修复：费用看不清、顶部生命错误、能量0/3。
@@ -6389,7 +6389,7 @@ Tu pars avec des attaques et des armures simples.	你以简单的攻击牌和护
 Un bagage lance ton deck.	一件行李为你的牌组开个头。
 Après chaque combat, tu prends une carte parmi {0}.	每场战斗后，从{0}张牌中选一张。
 Les cartes d'un même style vont ensemble.	同一风格的牌相互配合。
-La vie est rare : seul le Carole Hotel soigne vraiment.	生命很珍贵：只有卡罗尔旅馆能真正治疗。
+La vie est rare : seul le Carole Hotel soigne vraiment.	生命很珍贵：只有Carole Hotel能真正治疗。
 Il voit toute la carte. On voit ses effets, jamais qui les fait.	他能看到整张地图。你们看得到效果，看不到是谁干的。
 Trois yeux, une fois par étage : coups doublés, ange soigné, mystère gâché.	三只眼睛，每层一次：攻击翻倍、治疗天使、毁掉谜团。
 Il a quatre sabotages, et déplace la Porte une fois.	他有四种破坏手段，还能移动一次门。
@@ -7057,7 +7057,7 @@ En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et a
 au est	在东方
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0}向{2}吹出一个{1}点的泡泡：它会在其下回合开始时爆裂。
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisédech retrouve un œil.	附身者获得解脱，其他人各得一件遗物。若是无辜者，则得到耻辱，麦基洗德找回一只眼睛。
-Réchauffer le thermomètre	给温度计加热
+Réchauffer le thermomètre	给体温计加热
 La partie sauvegardée ne peut pas reprendre : {0}. Voici une nouvelle table.	存档无法继续：{0}。为你新开了一桌。
 Partie reprise. Donne le nouveau code à tes amis : {code} (il est aussi dans le menu Échap).	对局已恢复。把新代码给你的朋友：{code}（Esc菜单里也有）。
 {0}\\nUn joueur ne répond plus ? Confie son siège au robot :	{0}\\n有玩家没反应了？把座位交给机器人：
@@ -7079,7 +7079,7 @@ Toi seul le vois. 	只有你看得见。
  Brûlure	 灼烧
 Décompte : 	计票： 
  pièces	 金币
-Au Carole Hotel, Napoléon vend la place de Chef à vie.	在卡罗尔旅馆，拿破仑出售终身首领之位。
+Au Carole Hotel, Napoléon vend la place de Chef à vie.	在Carole Hotel，拿破仑出售终身首领之位。
 Un Conclave par étage peut le changer, sauf après Napoléon.	每层一次秘密会议可以更换他，拿破仑之后除外。
 Tu pars avec des attaques et des armures simples. 	你以简单的攻击牌和护甲牌开局。 
  La table le voit, sans savoir qui.	 全桌都看得到，但不知道是谁。

@@ -34,7 +34,9 @@ Ce que l'outil ne voit pas : un mot seul sans accent (« INVITER »), et une phr
 
 - Mesurer un texte : `texte.Measure("français")`, jamais `GetPreferredValues("français")`, sinon la place est celle du français.
 - Un `TextMeshProUGUI` fabriqué par Unity (l'invite d'un champ à remplir) ne se traduit pas seul : `ph.text = Loc.T("écris ton nom")`.
-- Un mot dans un bouton étroit : lui laisser rapetisser l'écriture (`enableAutoSizing`), l'allemand et le russe sont plus longs.
+- Une traduction plus longue que sa boîte rapetisse toute seule, juste avant d'être dessinée, jamais sous 60 % (`LocFit`, dans `UI/LocText.cs`). Le français ne bouge jamais. Pour tout couper : `LocFit.On = false`.
+- Pendant une vraie partie, le jeu écrit les textes les plus serrés dans `langue_serres_xx.txt`, à côté de `langue_manquants.txt` (la taille gardée, puis le texte). Sous 75 %, mieux vaut raccourcir la traduction.
+- Voir la place sans ouvrir Unity : `dotnet run --project Docs/outils/langue -- place de` (`place de tout` montre aussi les textes dont la boîte n'a pas pu être lue).
 
 ## Le ton
 

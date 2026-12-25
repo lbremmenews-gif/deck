@@ -146,7 +146,7 @@ L'Ophanim	El Ofanim
 Élite. Des roues dans des roues, couvertes d'yeux, posées dans un champ.	Élite. Ruedas dentro de ruedas, cubiertas de ojos, posadas en un campo.
 La Roue tourne	La Rueda gira
 À chaque tour, la table ne peut jouer que 3 cartes par héros debout, tous joueurs confondus.	Cada turno, la mesa solo puede jugar 3 cartas por héroe en pie, entre todos los jugadores.
-Boss. L'annonciateur. Il vous a vus venir.	Jefe. El anunciador. Os ha visto venir.
+Boss. L'annonciateur. Il vous a vus venir.	Boss. El anunciador. Os ha visto venir.
 Mille Yeux	Mil Ojos
 Tant qu'un œil est ouvert, aucun coup ne fait plus de 10. Chaque coup ferme un œil ; tous se rouvrent à chaque tour.	Mientras haya un ojo abierto, ningún golpe hace más de 10. Cada golpe cierra un ojo; todos se reabren cada turno.
 Le Delta	El Delta
@@ -169,7 +169,7 @@ Le Pendu	El Colgado
 Élite. Pendu par un pied à un clou du ciel, à la place d'une étoile. Il a dit ce qu'il a vu.	Élite. Colgado por un pie de un clavo del cielo, en el lugar de una estrella. Dijo lo que vio.
 Tête en bas	Cabeza abajo
 Aux tours pairs, la moitié de chaque coup revient à celui qui frappe. Aux tours impairs, il prend moitié plus.	En los turnos pares, la mitad de cada golpe vuelve a quien golpea. En los impares, recibe la mitad más.
-Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.	Jefe. Nunca enseña la misma cara. Solo el Búho ve lo que prepara.
+Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.	Boss. Nunca enseña la misma cara. Solo el Búho ve lo que prepara.
 Lune noire	Luna negra
 Un tour sur trois, seules les Marques la blessent. Ses intentions sont cachées.	Un turno de cada tres, solo las Marcas la hieren. Sus intenciones están ocultas.
 Chérubin Jardinier	Querubín Jardinero
@@ -188,7 +188,7 @@ L'Amoureux	El Enamorado
 Élite. L'archer vise encore l'endroit où se tenaient trois personnages.	Élite. El arquero sigue apuntando adonde estaban tres personajes.
 Le Préféré	El Preferido
 Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.	Se prenda del héroe que más lo hirió el turno anterior: lo golpea con la mitad más de fuerza, y ese héroe solo le hace la mitad.
-Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.	Jefe. Cuatro caras, una espada de fuego que gira. Mantiene cerrado el Jardín.
+Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.	Boss. Cuatro caras, una espada de fuego que gira. Mantiene cerrado el Jardín.
 Quatre Faces	Cuatro Caras
 Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.	Cambia de cara cada turno. El León hiere a quien lo golpea, el Buey se acoraza, el Águila ignora los golpes de menos de 9, la Mancha recibe la mitad más.
 Le Reflet	El Reflejo
@@ -206,7 +206,7 @@ Le Guetteur	El Vigía
 Un Delta de la Vigie, posé sur le verre comme une mouette, tourné vers le bas.	Un Delta de la Atalaya, posado en el cristal como una gaviota, mirando hacia abajo.
 Silence. On vous voit.	Silencio. Os ven.
 Au-delà de 3 cartes dans le tour, chaque carte coûte 1 PV à celui qui la joue, pour chaque Guetteur debout.	A partir de la cuarta carta del turno, cada carta cuesta 1 PV a quien la juega, por cada Vigía en pie.
-Boss. Six ailes : deux sur les yeux, deux sur les pieds, deux pour vous. Une braise à la main.	Jefe. Seis alas: dos sobre los ojos, dos sobre los pies, dos para vosotros. Una brasa en la mano.
+Boss. Six ailes : deux sur les yeux, deux sur les pieds, deux pour vous. Une braise à la main.	Boss. Seis alas: dos sobre los ojos, dos sobre los pies, dos para vosotros. Una brasa en la mano.
 Ton péché est expié	Tu pecado está expiado
 Il tend des Braises : il faut 1 énergie pour en éteindre une. Gardée en main, elle brûle toute la table, et on voit qui l'a gardée.	Reparte Brasas: apagar una cuesta 1 de energía. Si se queda en la mano, quema a toda la mesa, y se ve quién la guardó.
 Le Greffier	El Escribano
@@ -229,7 +229,7 @@ La Papesse	La Papisa
 Élite. Une robe vide assise, le Livre de Vie ouvert à votre page.	Élite. Una túnica vacía sentada, el Libro de la Vida abierto por vuestra página.
 Le Livre de Vie	El Libro de la Vida
 Ses coups gagnent +1 par carte épuisée par la table dans ce combat (8 au plus). Elle raye aussi vos cartes.	Sus golpes ganan +1 por cada carta agotada por la mesa en este combate (8 como máximo). También tacha vuestras cartas.
-Boss. L'Accusateur, à son pupitre : une balance, une épée, votre dossier.	Jefe. El Acusador, en su atril: una balanza, una espada, vuestro expediente.
+Boss. L'Accusateur, à son pupitre : une balance, une épée, votre dossier.	Boss. El Acusador, en su atril: una balanza, una espada, vuestro expediente.
 La Balance	La Balanza
 En fin de tour, il fait 2 dégâts à chaque héros par carte d'écart entre celui qui en a joué le plus et celui qui en a joué le moins.	Al final del turno, hace 2 de daño a cada héroe por cada carta de diferencia entre quien más ha jugado y quien menos.
 Le Convive	El Comensal
@@ -246,7 +246,7 @@ La Tablée	Los Comensales
 On se pousse	Hagan sitio
 Chaque Voix sans auteur lui donne 2 Force. À chaque tiers de ses PV perdu, un Convive se lève de table.	Cada Voz sin autor le da 2 de Fuerza. Por cada tercio de sus PV perdido, un Comensal se levanta de la mesa.
 La Main de Dieu	La Mano de Dios
-Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.	Subjefe. La mano que empujaba vuestras fichas por el camino. Ya no va a mostrar más la ruta.
+Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.	Miniboss. La mano que empujaba vuestras fichas por el camino. Ya no va a mostrar más la ruta.
 Cinq Doigts	Cinco Dedos
 Un doigt par tour : le Pouce écrase le plus solide, l'Index enferme un héros, le Majeur balaie la table, l'Annulaire la protège, l'Auriculaire pique le plus fragile. Chaque cinquième de ses PV perdu replie un doigt : son coup ne revient plus. Au dernier, le poing frappe toute la table. Un héros enfermé ne joue plus de cartes et ne reçoit plus de coups, jusqu'à ce que la table blesse assez la Main (deux tours au plus).	Un dedo por turno: el Pulgar aplasta al más resistente, el Índice encierra a un héroe, el Corazón barre la mesa, el Anular la protege, el Meñique pincha al más frágil. Cada quinta parte de sus PV perdida dobla un dedo: su golpe no vuelve. Con el último, el puño golpea a toda la mesa. Un héroe encerrado no juega cartas ni recibe golpes hasta que la mesa hiera bastante a la Mano (dos turnos como máximo).
 Le possédé révélé	El poseído revelado
@@ -257,7 +257,7 @@ Un héros	Un héroe
 Celui que tu as trahi.	Aquel al que traicionaste.
 Une ombre	Una sombra
 Ce que tu lui fais, le vrai héros le prend, à travers ses défenses.	Lo que le hagas, lo recibe el héroe de verdad, a través de sus defensas.
-Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.	Jefe final. Rey de Salem, sacerdote sin padre ni madre, sin principio ni fin.
+Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.	Boss final. Rey de Salem, sacerdote sin padre ni madre, sin principio ni fin.
 Le Parvis	El Atrio
 Le Chœur	El Coro
 Le Greffe	La Escribanía
@@ -428,7 +428,7 @@ Ce qui était écrit sur {0} change de ligne : ses Marques sautent sur {1}.	Lo q
 {0} n'a pas de blessure de ce combat à refermer.	{0} no tiene heridas de este combate que cerrar.
 Le Sceau du Silence avale la Marque ({0}). Encore {1}.	El Sello del Silencio se traga la Marca ({0}). Quedan {1}.
 Les Marques de {0} sont effacées.	Las Marcas de {0} se borran.
-Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	Asalto general: en cuanto un ángel ha sido marcado por todos los héroes en pie, pierde el {0} % de sus PV ({1} % si es un jefe), queda aturdido un turno, y cada héroe roba {2} carta y gana {3} de energía. Después hay que marcarlo de nuevo.
+Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	Asalto general: en cuanto un ángel ha sido marcado por todos los héroes en pie, pierde el {0} % de sus PV ({1} % si es un boss), queda aturdido un turno, y cada héroe roba {2} carta y gana {3} de energía. Después hay que marcarlo de nuevo.
 ASSAUT GÉNÉRAL sur {0} : {1} dégâts. Chaque héros pioche {2} carte et gagne {3} énergie.	ASALTO GENERAL contra {0}: {1} de daño. Cada héroe roba {2} carta y gana {3} de energía.
 
 # ArcanaComplots.cs
@@ -790,7 +790,7 @@ Ce tour, un allié ne peut pas tomber : le coup qui l'aurait fait tomber est pou
 La Cloche	La Campana
 TOUS les joueurs piochent {0} cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue.	TODOS los jugadores roban {0} cartas. Hasta tu próximo turno, cada ataque enemigo golpea a todos los héroes. Muda.
 Neuf Heures	Las Nueve en Punto
-La cible perd la moitié de ses PV (un quart pour un boss). Une carte de ton deck, au hasard, est perdue pour la partie. Mue.	El objetivo pierde la mitad de sus PV (un cuarto si es un jefe). Una carta al azar de tu mazo se pierde para toda la partida. Muda.
+La cible perd la moitié de ses PV (un quart pour un boss). Une carte de ton deck, au hasard, est perdue pour la partie. Mue.	El objetivo pierde la mitad de sus PV (un cuarto si es un boss). Una carta al azar de tu mazo se pierde para toda la partida. Muda.
 Rayon Laser	Rayo Láser
 TOUS les anges perdent {0} PV. L'Armure n'arrête pas le rayon.	TODOS los ángeles pierden {0} PV. La Armadura no detiene el rayo.
 Rayon Tracteur	Rayo Tractor
@@ -852,7 +852,7 @@ Au prochain combat, chaque ange frappe plus fort (+1 Force).	En el próximo comb
 Appeler un Choriste	Llamar a un Corista
 Au prochain combat, un Choriste de plus attend la table.	En el próximo combate, un Corista más espera a la mesa.
 Sacrer le gardien	Consagrar al guardián
-Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	El próximo élite o jefe tiene un 20 % más de PV y empieza con 25 de Armadura.
+Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	El próximo élite o boss tiene un 20 % más de PV y empieza con 25 de Armadura.
 Une Voix de plus	Una Voz más
 Au prochain combat, tu as une Voix de plus.	En el próximo combate, tienes una Voz más.
 Sceau de Chair	Sello de Carne
@@ -868,7 +868,7 @@ Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent 
 La Chute	La Caída
 Qu'un autre que toi tombe à terre pendant ce combat.	Que alguien que no seas tú caiga al suelo en este combate.
 La Lenteur	La Lentitud
-Que ce combat dure au moins 7 tours (9 contre un élite ou un boss).	Que este combate dure al menos 7 turnos (9 contra un élite o un jefe).
+Que ce combat dure au moins 7 tours (9 contre un élite ou un boss).	Que este combate dure al menos 7 turnos (9 contra un élite o un boss).
 La Sourdine	La Sordina
 Qu'aucun Assaut général n'éclate pendant ce combat.	Que ningún Asalto general estalle en este combate.
 La Saignée	La Sangría
@@ -951,10 +951,10 @@ Il la prend. Elle était à sa taille.	La toma. Era de su talla.
 L'Offrande	La Ofrenda
 Un tronc, une enveloppe chacun. « Donnez, ou gardez. Personne ne regarde. »	Un cepillo, un sobre para cada uno. «Dad o guardad. Nadie mira.»
 Donner	Dar
-Si tous donnent, chacun reçoit un souvenir de boss et 15 PV.	Si todos dan, cada uno recibe un recuerdo de jefe y 15 PV.
+Si tous donnent, chacun reçoit un souvenir de boss et 15 PV.	Si todos dan, cada uno recibe un recuerdo de boss y 15 PV.
 Garder	Guardar
 Tu gagnes 25 pièces. Chaque enveloppe gardée baisse le gain de tous.	Ganas 25 monedas. Cada sobre guardado baja la ganancia de todos.
-Chacun reçoit un souvenir de boss et 15 PV.	Cada uno recibe un recuerdo de jefe y 15 PV.
+Chacun reçoit un souvenir de boss et 15 PV.	Cada uno recibe un recuerdo de boss y 15 PV.
 Le tronc rend plus qu'il n'a reçu.	El cepillo devuelve más de lo que recibió.
 Une enveloppe manque	Falta un sobre
 Chacun améliore une carte.	Cada uno mejora una carta.
@@ -983,7 +983,7 @@ Chacun choisit pour soi, en secret. On saura combien, jamais qui.	Cada uno elige
 L'enveloppe	El sobre
 Tu lis une piste vraie sur le possédé, pour toi seul.	Lees una pista verdadera sobre el poseído, solo para ti.
 La malle	El baúl
-Tu choisis un souvenir de boss.	Eliges un recuerdo de jefe.
+Tu choisis un souvenir de boss.	Eliges un recuerdo de boss.
 Le Trou de Serrure	El Ojo de la Cerradura
 Derrière la porte, des voix parlent de vous. La serrure est à hauteur d'un seul œil.	Tras la puerta, unas voces hablan de vosotros. La cerradura está a la altura de un solo ojo.
 Désignez qui écoute. Il reçoit une piste vraie pour lui seul (il peut mentir). Chacun des autres retire une carte de base et en améliore une.	Elegid quién escucha. Recibe una pista verdadera solo para él (puede mentir). Cada uno de los demás quita una carta básica y mejora otra.
@@ -1162,7 +1162,7 @@ Ton vote compte comme « Respirer à fond », mais chacun perd 6 PV.	Tu voto cue
 La poussière retombe un peu plus grise que prévu.	El polvo cae un poco más gris de lo previsto.
 Le Studio Lunaire	El Estudio Lunar
 Un hangar, une Lune en papier alu, un drapeau qui flotte sans vent. « Une seule prise ! »	Un hangar, una Luna de papel de aluminio, una bandera que ondea sin viento. «¡Una sola toma!»
-Désignez l'astronaute. Si la prise est bonne, il reçoit un souvenir de boss et les autres 25 pièces chacun. Si elle rate (exprès s'il est possédé, ou une fois sur sept), personne n'a rien.	Elegid al astronauta. Si la toma es buena, recibe un recuerdo de jefe y los demás 25 monedas cada uno. Si falla (a propósito si es el poseído, o una vez de cada siete), nadie recibe nada.
+Désignez l'astronaute. Si la prise est bonne, il reçoit un souvenir de boss et les autres 25 pièces chacun. Si elle rate (exprès s'il est possédé, ou une fois sur sept), personne n'a rien.	Elegid al astronauta. Si la toma es buena, recibe un recuerdo de boss y los demás 25 monedas cada uno. Si falla (a propósito si es el poseído, o una vez de cada siete), nadie recibe nada.
 Désigner l'astronaute	Elegir al astronauta
 Un petit pas pour lui. La prise est bonne.	Un pequeño paso para él. La toma es buena.
 Rater la prise	Estropear la toma
@@ -1180,7 +1180,7 @@ Tu retires deux cartes de base.	Quitas dos cartas básicas.
 Mettre des lunettes noires	Ponerse gafas oscuras
 Le Chantier des Pyramides	La Obra de las Pirámides
 Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »	Una pirámide casi terminada, grúas en forma de platillo. «Falta la punta. ¿Tres voluntarios?»
-En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	En secreto. Si hay 3 porteadores (2 si sois tres), cada uno recibe un recuerdo de jefe, porteador o no. Si no, nadie recibe nada. Se sabrá cuántos, nunca quién.
+En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	En secreto. Si hay 3 porteadores (2 si sois tres), cada uno recibe un recuerdo de boss, porteador o no. Si no, nadie recibe nada. Se sabrá cuántos, nunca quién.
 La pointe est posée. Le contremaître vous paie en souvenirs.	La punta está puesta. El capataz os paga en recuerdos.
 Ça s'écroule	Se derrumba
 La pointe roule jusqu'en bas. « On la finira dans quatre mille ans. »	La punta rueda hasta abajo. «La terminaremos dentro de cuatro mil años.»
@@ -1217,7 +1217,7 @@ Le canot part par là.	El bote va por ahí.
 La bouée n° 3	La boya n.º 3
 Le Trésor des Templiers	El Tesoro de los Templarios
 Une crypte, un code peint en rouge, une seule pelle. Le guide vend des tee-shirts.	Una cripta, un código pintado en rojo, una sola pala. El guía vende camisetas.
-Désignez qui creuse. S'il trouve, chacun reçoit un souvenir de boss. Il ne trouve rien s'il est possédé et le veut, ou une fois sur sept.	Elegid quién cava. Si encuentra algo, cada uno recibe un recuerdo de jefe. No encuentra nada si es el poseído y quiere, o una vez de cada siete.
+Désignez qui creuse. S'il trouve, chacun reçoit un souvenir de boss. Il ne trouve rien s'il est possédé et le veut, ou une fois sur sept.	Elegid quién cava. Si encuentra algo, cada uno recibe un recuerdo de boss. No encuentra nada si es el poseído y quiere, o una vez de cada siete.
 Désigner qui creuse	Elegir quién cava
 Un coffre ! Des cartes, et une carte postale « Bons baisers de la crypte ».	¡Un cofre! Cartas, y una postal: «Recuerdos desde la cripta».
 Rien	Nada
@@ -1897,7 +1897,7 @@ Lâcher un ange majeur	Soltar un ángel mayor
 Fausser la Porte	Falsear la Puerta
 Troubler la boule	Enturbiar la bola
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisédech se renforce. Elle ne voit rien.	Un evento vecino (o el Tesoro) se convierte en un Altar del Sacerdote: la mesa pierde PV en él, Melquisedec se refuerza. Ella no ve nada.
-Une case voisine devient un mini-boss. La table ne voit rien.	Una casilla vecina se convierte en un minijefe. La mesa no ve nada.
+Une case voisine devient un mini-boss. La table ne voit rien.	Una casilla vecina se convierte en un miniboss. La mesa no ve nada.
 Si la table entre sur cette case voisine, la Porte saute ailleurs.	Si la mesa entra en esa casilla vecina, la Puerta salta a otra parte.
 La prochaine boule lue par un autre que toi ment de 2 pas. Tu peux le faire deux fois.	La próxima bola que lea otro que no seas tú mentirá en 2 pasos. Puedes hacerlo dos veces.
 Quelque chose d'horrible va se passer.	Algo horrible va a pasar.
@@ -2953,7 +2953,7 @@ Une corde manque : chaque héros a 1 énergie de moins.	Falta una cuerda: cada h
 Tous ses yeux sont fermés	Todos sus ojos están cerrados
 À l'envers : la moitié de chaque coup vous revient	Del revés: la mitad de cada golpe os vuelve
 À l'endroit : il prend moitié plus	Del derecho: recibe la mitad más
-Lune noire : les Attaques ne lui font rien	Luna nueva: los Ataques no le hacen nada
+Lune noire : les Attaques ne lui font rien	Luna negra: los Ataques no le hacen nada
 Pleine lune (lune noire au prochain tour)	Luna llena (luna nueva en el próximo turno)
 Pleine lune	Luna llena
 Les Attaques coûtent 1 de plus	Los Ataques cuestan 1 más
@@ -3885,7 +3885,7 @@ REPOUSSE	REBROTE
 TRÉSOR	TESORO
 On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer et retirer des cartes.	Aquí uno se cura: es casi el único sitio donde recuperar vida. También se pueden mejorar y quitar cartas.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.	Un combate duro. Una vez vencido, el Guardián dice la verdadera distancia hasta la Puerta del piso.
-La Porte de l'étage, gardée par un sous-boss.	La Puerta del piso, guardada por un subjefe.
+La Porte de l'étage, gardée par un sous-boss.	La Puerta del piso, guardada por un miniboss.
 La dernière Porte : Melchisédech et le combat final.	La última Puerta: Melquisedec y el combate final.
 La table est partie d'ici.	La mesa salió de aquí.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Un combate contra ángeles. Tras la victoria, cada uno elige un paquete de cartas.
@@ -4058,8 +4058,8 @@ On voit de loin : {0}.	De lejos se ve: {0}.
 ÉTAGE {0}  ·  {1}	PISO {0}  ·  {1}
 ÉTAGE {0}  ·  PASSÉ	PISO {0}  ·  SUPERADO
 ÉTAGE {0}  ·  ?	PISO {0}  ·  ?
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un subjefe. Arriba del todo, Melquisedec. Estáis aquí.
-Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un subjefe. Arriba del todo, Melquisedec. Este ya lo habéis dejado atrás.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Vous êtes ici.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un miniboss. Arriba del todo, Melquisedec. Estáis aquí.
+Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisédech. Celui-ci est derrière vous.	El Paraíso tiene {0} pisos. En cada uno, una Puerta guardada por un miniboss. Arriba del todo, Melquisedec. Este ya lo habéis dejado atrás.
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  PISO {1} DE {2}
 
 # CombatScreen.GridDraw.cs
@@ -4105,7 +4105,7 @@ Des guichets, des tampons, une file d'attente. Prenez un numéro.	Ventanillas, s
 Une table immense, déjà mise. Melchisédech garde la dernière Porte.	Una mesa inmensa, ya puesta. Melquisedec guarda la última Puerta.
 DERNIER ÉTAGE	ÚLTIMO PISO
 Melchisédech garde la Porte de cet étage.	Melquisedec guarda la Puerta de este piso.
-Trouvez la Porte de l'étage. Un sous-boss la garde.	Encontrad la Puerta del piso. La guarda un subjefe.
+Trouvez la Porte de l'étage. Un sous-boss la garde.	Encontrad la Puerta del piso. La guarda un miniboss.
 Le pas	El paso
 Vers le nord	Hacia el norte
 Vers l'est	Hacia el este
@@ -4985,7 +4985,7 @@ Celui-ci est plus gros que les autres. Je le précise au cas où votre plan sera
 Une élite. Le mot veut dire qu'elle est meilleure que vous. Ce n'est pas un grand compliment.	Una élite. La palabra significa que es mejor que vosotros. No es un gran cumplido.
 Je vous conseille de vous parler, cette fois. Je sais. Je demande beaucoup.	Os aconsejo que habléis entre vosotros, esta vez. Lo sé. Pido mucho.
 Ah. Ce passage-là. J'aime bien ce passage. Il est court.	Ah. Este pasaje. Me gusta este pasaje. Es corto.
-Un boss. C'est le moment où l'on découvre qui a construit son deck, et qui a ramassé des cartes parce qu'elles étaient jolies.	Un jefe. Es el momento en que se descubre quién construyó su mazo y quién recogió cartas porque eran bonitas.
+Un boss. C'est le moment où l'on découvre qui a construit son deck, et qui a ramassé des cartes parce qu'elles étaient jolies.	Un boss. Es el momento en que se descubre quién construyó su mazo y quién recogió cartas porque eran bonitas.
 Respirez. Comptez vos cartes. Comptez-vous. Vous êtes toujours quatre. Profitez-en.	Respirad. Contad vuestras cartas. Contaos. Seguís siendo cuatro. Aprovechad.
 Voici quelqu'un d'important. Tenez-vous droits. Enfin, comme vous pouvez.	Aquí llega alguien importante. Poneos derechos. Bueno, como podáis.
 Je vais lire lentement. Ce passage est généralement le dernier.	Voy a leer despacio. Este pasaje suele ser el último.
@@ -5492,7 +5492,7 @@ Tour de passe-passe	Pasapasa
 {0} est améliorée.	{0} ha mejorado.
 
 # RunMap.cs
-Boss	Jefe
+Boss	Boss
  ou 	 o 
 Pas de chemin à choisir.	No hay camino que elegir.
 Ce chemin n'existe pas.	Ese camino no existe.
