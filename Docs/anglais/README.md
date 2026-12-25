@@ -14,6 +14,9 @@ Le jeu reste écrit en français, partout dans le code. La traduction est ajout�
 - **Les mots peints dans les images** : `Resources/Peints`, posés par `UI/LocArt.cs`. Mode d'emploi : [Docs/outils/langue/peints/LISEZMOI.md](../outils/langue/peints/LISEZMOI.md).
 - **Les mots écrits dans les films** : les films sont les mêmes dans toutes les langues. `UI/FilmWords.cs` pose le mot traduit par-dessus, à la même place et au même instant : la pancarte du nouvel étage
   (films `passage_*`) et celle de la Porte qui change de place (films `porte_*`). Pour couper : `FilmWords.Off = true`. Ses pièces (`Resources/Ui/film_*.png`) viennent de `Docs/maquette-vfx/cinematiques/cartouche.js`.
+  Les noms qui bougent avec les cartes (« LE RAT », « GABRIEL », « À VENDRE » et « VENDU »…, films `fusion_*`, `fin_*`, `defaite_*`, `revelation_*`, `coup_d_etat_*`, `intro_*`) sont récrits image par image :
+  `UI/FilmLabels.cs` recouvre les lettres françaises avec le fond du film, écrit le mot traduit, et repose le film là où quelque chose passe devant. Leur place et leur dessin (`Resources/Films`) viennent de
+  `Docs/maquette-vfx/cinematiques/noms.js`, à relancer quand un de ces films bouge autrement (`PARTS=4 node noms.js fin`, un quart d'heure pour toutes les familles), ou quand un nom change dans `mots.txt` (`node noms.js mots`, dix secondes). Essai : `MotsDesFilmsTests`. Le nom du boss reste « MELCHISEDEC ».
 - **Les polices** : le russe et le chinois ont les leurs, accrochées par `UI/LocFonts.cs` derrière celles du jeu (`Resources/Loc/Polices`, fabriquées par `Tools/polices/make_loc_fonts.py`).
 
 ## J'ai écrit un nouveau texte en français

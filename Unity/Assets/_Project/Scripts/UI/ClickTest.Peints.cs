@@ -14,7 +14,7 @@ namespace Deck.UI
         /// Lot MP, les mots peints dans les images (LocArt, 25 décembre). « -deck-click-lots MP » : en français, le jeu reçoit ses images d'origine.
         /// Avec « -deck-en », « -deck-zh »… en plus : une image de chaque sorte est relue sur la carte graphique. Là où il y avait un mot français,
         /// exactement le morceau de Resources/Peints ; partout ailleurs, l'image du jeu. Puis la langue change et revient, une image à l'écran.
-        /// Planche à regarder : ArtDirection/langues/unity_mots_&lt;langue&gt;.png.
+        /// Planche à regarder : ArtDirection/langues/unity_mots_&lt;langue&gt;.png. Avec « -deck-films » en plus, les mots posés sur les films.
         /// </summary>
         private IEnumerator LotMotsPeints()
         {
@@ -107,6 +107,27 @@ namespace Deck.UI
             Check(live.texture != null && left >= full, "lot MP : après le ménage, aucune image de l'écran n'a perdu son dessin (" + left + " sur " + full + ")");
             Destroy(go);
             yield return Shot("../langues/unity_apres_" + lang + ".png");
+            yield return MotsDesFilms(lang);
+        }
+
+        /// <summary>
+        /// Les films gardent leurs mots français : le jeu pose les siens par-dessus (FilmWords pour le cartouche d'un étage, FilmLabels pour les noms
+        /// qui bougent avec les cartes). Trois films, une image de chacun : ArtDirection/langues/unity_film_&lt;film&gt;_&lt;langue&gt;.png.
+        /// </summary>
+        private IEnumerator MotsDesFilms(string lang)
+        {
+            if (!FilmPlayer.Enabled) { Debug.Log("[CLIC] lot MP : films non essayés (ajouter « -deck-films »)"); yield break; }
+            foreach ((string film, float at) in new[] { ("coup_d_etat_rat", 2.5f), ("fusion_serpent-crapaud-rat-hibou_rat", 1.2f), ("passage_serpent-crapaud-rat-hibou_2_1", 8.6f) })
+            {
+                FilmPlayer.Stop();
+                bool started = FilmPlayer.Play(film, null);
+                float t0 = Time.realtimeSinceStartup;
+                while (FilmPlayer.Playing && FilmPlayer.DebugTime < at && Time.realtimeSinceStartup - t0 < at + 8f) yield return null;
+                string said = FilmWords.DebugShown;
+                Check(started && said.Length > 0, "lot MP : le film « " + film + " » porte ses mots en « " + lang + " » (« " + said + " », à " + FilmPlayer.DebugTime.ToString("0.0") + " s)");
+                yield return Shot("../langues/unity_film_" + film.Split('_')[0] + "_" + lang + ".png");
+            }
+            FilmPlayer.Stop();
         }
 
         /// <summary>Un morceau d'image tel que la carte graphique le montre. Sa place se compte en haut à gauche, dans un dessin de la taille « of ».</summary>

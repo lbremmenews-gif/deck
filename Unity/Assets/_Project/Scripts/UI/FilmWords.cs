@@ -10,8 +10,9 @@ namespace Deck.UI
     /// Les mots écrits dans les films, dans la langue du jeu (25 décembre). Les 462 films sont les mêmes pour tout le monde, avec leurs mots
     /// français : les refaire dans chaque langue pèserait trop lourd. Le cartouche du nouvel étage (films « passage ») et celui de la Porte qui
     /// change de place (films « porte ») tiennent toujours au même endroit de l'écran : dans une autre langue, le même se pose par-dessus, au
-    /// même instant, avec ses mots traduits. En français, rien ne se pose.
-    /// Ses pièces viennent de Docs/maquette-vfx/cinematiques/cartouche.js, ses mesures et ses instants de passage.js et de porte.js.
+    /// même instant, avec ses mots traduits. Les noms qui bougent avec les cartes, eux, sont récrits image par image (FilmLabels).
+    /// En français, rien ne se pose.
+    /// Les pièces du cartouche viennent de Docs/maquette-vfx/cinematiques/cartouche.js, ses mesures et ses instants de passage.js et de porte.js.
     /// </summary>
     public sealed class FilmWords
     {
@@ -30,6 +31,7 @@ namespace Deck.UI
         private TextMeshProUGUI _words;
         private float _title, _out, _end, _wink, _late, _step;
         private string _said;
+        private FilmLabels _names;   // les noms qui bougent avec les cartes, quand le film n'a pas de cartouche
 
         private FilmWords() { }
 
@@ -42,7 +44,11 @@ namespace Deck.UI
             string french = null; int floor = 0, place = 0;
             if (part[0] == "porte") french = "LA PORTE A CHANGÉ DE PLACE";
             else if (part[0] == "passage" && part.Length == 4 && int.TryParse(part[2], out floor) && int.TryParse(part[3], out place) && place > 0 && place < Places.Length) french = Places[place];
-            if (french == null) return null;
+            if (french == null)
+            {
+                FilmLabels names = FilmLabels.For(screen, film);
+                return names == null ? null : new FilmWords { _names = names };
+            }
             string said = Loc.T(french);
             if (said == french) return null;
             var w = new FilmWords { _screen = screen, _said = said };
@@ -112,6 +118,7 @@ namespace Deck.UI
         /// <summary>L'image du film à cet instant (en secondes) : les mots font ce que font ceux du film dessous.</summary>
         public void At(double time)
         {
+            if (_names != null) { _names.At(time); DebugShown = _names.Shown; return; }
             if (_page == null) return;
             float t = (float)time, k = Back((t - _title) / Pop);
             bool on = k > 0.01f;
@@ -131,6 +138,8 @@ namespace Deck.UI
         public void Remove()
         {
             DebugShown = "";
+            _names?.Remove();
+            _names = null;
             if (_page != null) UnityEngine.Object.Destroy(_page.gameObject);
             _page = null;
         }

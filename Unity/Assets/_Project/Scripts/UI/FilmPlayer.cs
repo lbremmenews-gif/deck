@@ -49,6 +49,8 @@ namespace Deck.UI
         /// <summary>Pour les essais et le journal : le dernier film lancé, et combien depuis le démarrage.</summary>
         public static string LastStarted { get; private set; } = "";
         public static int Started { get; private set; }
+        /// <summary>Pour les essais : où en est le film à l'écran, en secondes.</summary>
+        public static float DebugTime => Playing ? (float)_instance._vp.time : 0f;
 
         public static string Folder => Path.Combine(Application.streamingAssetsPath, "Cinematiques");
         public static string PathOf(string name) => Path.Combine(Folder, name + ".mp4");
