@@ -1760,7 +1760,7 @@ namespace Deck.UI
         private IEnumerator LotMiniJeux(int me)
         {
             bool grand = Deck.Authority.ArcanaAuthority.GrandMapMode, live = LocalGameController.LiveRealTime; Deck.Authority.ArcanaAuthority.GrandMapMode = true;
-            _c.NewGame(43);
+            _c.NewGame(LocalGameController.SeedFromArgs() ?? 43);   // « -deck-seed 5 » : un autre possédé, un autre tirage
             bool bots = _c.botsForOtherSeats; _c.botsForOtherSeats = true;
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             var game = _c.Authority.Game;
@@ -1803,6 +1803,7 @@ namespace Deck.UI
             // « -deck-mj etables,machin » : ces mini-jeux seulement, pour des essais courts (24 décembre : le PC chauffe)
             string[] mjArgs = System.Environment.GetCommandLineArgs(); int mjAt = System.Array.IndexOf(mjArgs, "-deck-mj");
             var mjOnly = mjAt >= 0 && mjAt + 1 < mjArgs.Length ? mjArgs[mjAt + 1].Split(',') : null;
+            bool waited = false;
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
                 if (mjOnly != null && !mjOnly.Contains(id)) continue;
@@ -1811,9 +1812,20 @@ namespace Deck.UI
                 var l0 = View(me).flow.live;
                 Check(Screen.DebugLiveId == id && l0.stage == 0 && !l0.ready, l0.title + " : la consigne est à l'écran (étape " + l0.stage + ")");
                 yield return Shot("../mini-jeux/unity_" + id + "_consigne.png");
-                yield return Click(Screen.DebugLiveReady); yield return new WaitForSecondsRealtime(0.6f);
+                if (!waited)
+                {
+                    // la première fois, les robots me font attendre et je lis le menu : quand le jeu part, plus rien ne le couvre
+                    waited = true; _c.botsForOtherSeats = false;
+                    yield return Click(Screen.DebugLiveReady); yield return new WaitForSecondsRealtime(0.3f);
+                    Screen.DebugMenu(true); yield return Frames(3); bool reading = Screen.DebugPopupOpen && game.LiveNow == null;
+                    _c.botsForOtherSeats = true; _c.StepOthers(me); yield return Frames(3);
+                    Check(reading && game.LiveNow != null && !Screen.DebugPopupOpen, "je lisais le menu en attendant les autres : le jeu part, et la fenêtre se referme");
+                }
+                else yield return Click(Screen.DebugLiveReady);
+                yield return new WaitForSecondsRealtime(0.6f);
                 Check(game.LiveNow != null, "PRÊT, et les robots aussi : le jeu part");
                 if (game.LiveNow == null) continue;
+                if (View(me).isTraitor) Check(!Screen.DebugSecretTab, "je suis le possédé : mon signet se retire, l'horloge et les conseils se lisent");
                 yield return Shot("../mini-jeux/unity_" + id + "_decompte.png", false);
                 while (game.LiveNow != null && game.LiveNow.T < 0.4f) yield return null;
                 int sent = Screen.DebugLiveSent, cries = Screen.DebugLiveBubbles;
@@ -2019,7 +2031,8 @@ namespace Deck.UI
                         }
                         yield return null;
                     }
-                    Check(cried && took, "j'ai crié, puis photographié : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.champ.good : 0) + " bonnes photos (échange vu : " + swapped + ", traces vues : " + traces + ")");
+                    bool early = !swapped && Screen.DebugLiveView != null && Screen.DebugLiveView.champ.good >= Screen.DebugLiveView.champ.need;   // les robots ont parfois leurs sept photos avant l'échange : je n'ai jamais l'appareil
+                    Check(cried && (took || early), "j'ai crié, puis photographié : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.champ.good : 0) + " bonnes photos (échange vu : " + swapped + ", traces vues : " + traces + (early ? ", gagné avant l'échange" : "") + ")");
                 }
                 else if (id == "etables")
                 {
@@ -2113,13 +2126,13 @@ namespace Deck.UI
                         SendMouse(at, false, false); yield return Frames(2); SendMouse(at, true, false); yield return new WaitForSecondsRealtime(0.2f); if (Screen.DebugLiveView == null) break; bool held = Screen.DebugLiveView.seau.hold == num;
                         SendMouse(Vector2.Lerp(at, goal, 0.6f), true, false); yield return Frames(2); SendMouse(goal, true, false); yield return new WaitForSecondsRealtime(0.12f); if (to >= 0 && (bad || !opened)) yield return Shot("../mini-jeux/unity_seau_vise.png", false);
                         int had = bath.Opened; SendMouse(goal, false, false); yield return new WaitForSecondsRealtime(0.25f); if (Screen.DebugLiveView == null) break;
-                        if (to < 0) { if (!cleared) { cleared = true; Check(held && !Screen.DebugLiveView.seau.tub.Where((v, i) => i % 5 == 0).Contains(num), "clic tenu : un objet suit ma patte, et lâché dehors il s'en va"); } continue; }
+                        if (to < 0) { if (!cleared && held) { cleared = true; Check(held && !Screen.DebugLiveView.seau.tub.Where((v, i) => i % 5 == 0).Contains(num), "clic tenu : un objet suit ma patte, et lâché dehors il s'en va"); } continue; }
                         bool flew = Screen.DebugLiveView.seau.flights.Any(v => v.from == me && v.to == to); if (bad || !opened) yield return Shot("../mini-jeux/unity_seau_vole.png", false); yield return new WaitForSecondsRealtime(0.5f); if (Screen.DebugLiveView == null) break;
                         if (bad) { wrong = true; Check(Screen.DebugLiveView.seau.glue[me] > 0f && Screen.DebugLiveView.seau.lost > 0f, "une mauvaise clé : trois secondes de moins, et ma patte colle"); yield return Shot("../mini-jeux/unity_seau_rate.png", false); }
                         else if (!opened && bath.Opened > had) { opened = true; Check(held && flew, "une clé lâchée au-dessus d'un joueur vole jusqu'à lui, et son cadenas s'ouvre"); yield return Shot("../mini-jeux/unity_seau_ouvre.png", false); }
                     }
                     SendMouse(new Vector2(1740f, 780f), false, false);
-                    Check(cried && opened, "j'ai crié, puis ouvert un cadenas : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.opened : 0) + " cadenas ouverts, " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.freed : 0) + " joueurs libres (mauvaise clé vue : " + wrong + ")");
+                    Check(cried && opened && cleared, "j'ai crié, jeté un objet, puis ouvert un cadenas : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.opened : 0) + " cadenas ouverts, " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.freed : 0) + " joueurs libres (mauvaise clé vue : " + wrong + ", objet jeté : " + cleared + ")");
                 }
                 else if (id == "passager")
                 {
@@ -2145,7 +2158,7 @@ namespace Deck.UI
                         }
                         yield return null;
                     }
-                    SendMouse(ship, false, false);
+                    SendMouse(ship, false, false); if (Screen.DebugLiveView != null && me < Screen.DebugLiveView.passager.state.Count) inside |= Screen.DebugLiveView.passager.state[me] == 2;   // rentré le dernier : la partie finit au même instant
                     Check(watched && cried && (inside || blind), "j'ai vu la chose, je l'ai montrée, puis je suis rentré (câlin vu : " + hugged + ", j'en ai eu un : " + blind + ", Salem attrapé : " + caught + ", à bord : " + aboard + ", moi à bord : " + inside + ")");
                 }
                 else if (id == "cube")
@@ -2207,11 +2220,11 @@ namespace Deck.UI
                         if (b.holder == me)
                         {
                             empty = now;
-                            if (b.selfie || mine && blind || tossed && now - again > 3f)
+                            if (b.selfie || mine && blind || tossed && cried && now - again > 3f)
                             {
                                 // neuf secondes dans mes pattes : elle filme mon nez ; ou elle est dans mon dos : je la lance, et je me retourne
                                 if (b.selfie && !nosy) { nosy = true; yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../mini-jeux/unity_bois_nez.png", false); }
-                                if (friend < 0) { yield return null; continue; } yield return Click(Screen.DebugBoisSeat(friend)); if (!tossed) yield return Shot("../mini-jeux/unity_bois_lance.png", false); yield return new WaitForSecondsRealtime(0.15f);
+                                if (friend < 0) { yield return null; continue; } yield return Click(Screen.DebugBoisSeat(friend)); if (!tossed) yield return Shot("../mini-jeux/unity_bois_lance.png", false); yield return new WaitForSecondsRealtime(0.4f);   // un clic trop près du lancer ne me retourne pas (LiveBois.Again)
                                 if (Screen.DebugLiveView == null) break; if (!tossed) { tossed = Screen.DebugLiveView.bois.holder != me; Check(tossed, "un clic sur un ami : la caméra part vers lui"); } again = Time.realtimeSinceStartup; continue;
                             }
                             if (mine) { blind = true; SendMouse(Screen.DebugBoisSeat(me), false, false); yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../mini-jeux/unity_bois_dos.png", false); continue; }   // dans mon propre dos : de la neige, et un point d'interrogation
@@ -2225,7 +2238,7 @@ namespace Deck.UI
                             continue;
                         }
                         SendMouse(new Vector2(960f, 330f), false, false);
-                        if (pose == sits && !alone && !mine && b.holder >= 0)
+                        if (pose == sits && !alone && wood.Target != me && b.holder >= 0)
                         {
                             alone = true; yield return Click(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(0.55f); if (Screen.DebugLiveView == null) break;
                             Check(Screen.DebugLiveView.bois.poses[me] == back && !Screen.DebugLiveView.bois.behind, "un clic sans caméra : je me retourne, et il n'y a qu'un champignon"); yield return Shot("../mini-jeux/unity_bois_personne.png", false); continue;
@@ -2233,8 +2246,9 @@ namespace Deck.UI
                         if (pose == Deck.Rules.Flow.LiveBois.Dizzy && !dizzy) { dizzy = true; yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_bois_tournis.png", false); continue; }
                         if (mine && pose == sits && !boo)
                         {
-                            boo = true; yield return Click(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(0.4f); if (Screen.DebugLiveView == null) break;
-                            Check(Screen.DebugLiveView.bois.behind && Screen.DebugLiveView.bois.scaredBy == me, "elle était derrière moi : je me retourne à temps, et elle s'enfuit"); yield return Shot("../mini-jeux/unity_bois_bouh.png", false); continue;
+                            yield return Click(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(0.4f); if (Screen.DebugLiveView == null) break;
+                            if (Screen.DebugLiveView.bois.poses[me] == corner) continue;   // trop tard, elle m'a envoyé au coin pendant mon clic : à la prochaine fois
+                            boo = true; Check(Screen.DebugLiveView.bois.behind && Screen.DebugLiveView.bois.scaredBy == me, "elle était derrière moi : je me retourne à temps, et elle s'enfuit"); yield return Shot("../mini-jeux/unity_bois_bouh.png", false); continue;
                         }
                         if (mine && b.claws > 0.55f && !clawed) { clawed = true; yield return Shot("../mini-jeux/unity_bois_doigts.png", false); }
                         // les robots ne me la lancent pas ? j'en prie celui qui la tient

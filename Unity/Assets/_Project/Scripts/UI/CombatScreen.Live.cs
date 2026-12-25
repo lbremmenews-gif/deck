@@ -26,7 +26,7 @@ namespace Deck.UI
         private float _lvK, _liveT;            // où l'on en est entre les deux, et le temps du jeu qui va avec
         private int _liveAct = -1;             // le geste à envoyer avec la prochaine main
         private float _liveSentAt = -10f;
-        private bool _liveHeldSent, _liveRight, _liveEndSeen;
+        private bool _liveHeldSent, _liveRight, _liveEndSeen, _liveStarted;
         private int _liveCount = -1;
         private readonly int[] _liveOld = new int[8];       // les compteurs déjà vus (une lettre gravée, une porte fermée…) : chacun ne sonne qu'une fois
         private readonly Dictionary<int, int> _liveBarkSeen = new Dictionary<int, int>();
@@ -58,10 +58,17 @@ namespace Deck.UI
             F.LiveInfoV a = f.live;
             if (a.serial != _liveSeen)
             {
-                _liveSeen = a.serial; _lv = _lvOld = null; _liveT = -F.LiveGame.Countdown; _liveAct = -1; _liveSentAt = -10f; _liveHeldSent = false; _liveEndSeen = false; _liveCount = -1;
+                _liveSeen = a.serial; _lv = _lvOld = null; _liveT = -F.LiveGame.Countdown; _liveAct = -1; _liveSentAt = -10f; _liveHeldSent = _liveEndSeen = _liveStarted = false; _liveCount = -1;
                 for (int i = 0; i < _liveOld.Length; i++) _liveOld[i] = -1;
                 _liveBarkSeen.Clear(); _liveShakeAt = _livePopAt = -10f; _liveScareAt = -100f; _liveLid = 0f; _liveSaidOpen = false; _liveOpened = false; _livePlanSig = "";
                 Sfx.Play("mini_entree", 0.8f);
+            }
+            if (a.stage == 1 && !_liveStarted)
+            {
+                // on lisait son deck ou la carte en attendant les autres : le jeu part, la fenêtre se referme, elle le couvrirait
+                _liveStarted = true;
+                if (_popupOpen) ClosePopup();
+                if (_colOpen) CloseCollection();
             }
             // tout ce qui est « le monde » tremble ensemble ; la bande de la table et le temps ne bougent pas
             RectTransform world = UiKit.Rect("Monde du mini-jeu", _phase);
@@ -207,6 +214,7 @@ namespace Deck.UI
             var mouse = UnityEngine.InputSystem.Mouse.current;
             _liveRight = DebugFairMouse.HasValue ? DebugLiveRight : mouse != null && mouse.rightButton.wasPressedThisFrame;
             DebugLiveRight = false;
+            if (_popupOpen || _colOpen) _fairClick = _fairHeld = _liveRight = false;   // le menu est ouvert par-dessus : ses clics ne traversent pas
             // l'image de l'hôte : on glisse de l'avant-dernière à la dernière
             F.LiveV last = LiveLink.View;
             if (last != null && last.serial == _liveSeen)

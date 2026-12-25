@@ -192,9 +192,13 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ onglet sombre (le possédé seulement)
 
+        /// <summary>Pour l'essai au clic : le signet du possédé est à l'écran.</summary>
+        public bool DebugSecretTab => _secretTab != null;
+
         private void SyncSecretTab(F.FlowView f)
         {
-            bool on = f != null && f.secret != null && f.secret.active;
+            // il se retire pendant qu'un mini-jeu se joue : l'horloge et les conseils ont besoin du coin, et sa page couvrirait le jeu
+            bool on = f != null && f.secret != null && f.secret.active && !((F.FlowPhase)f.phase == F.FlowPhase.Live && f.live != null && f.live.stage == 1);
             if (!on)
             {
                 if (_secretTab != null) { DestroyNow(_secretTab.gameObject); _secretTab = null; }

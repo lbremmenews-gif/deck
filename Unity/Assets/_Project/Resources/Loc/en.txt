@@ -8281,7 +8281,7 @@ Aucun câlin	No hugs
 Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Salem is safe. He falls asleep on one card of each player, and it stays put.
 À bord	On board
 Il ne dit pas merci. Il ronronne.	He doesn't say thank you. He purrs.
-{0} : « {1} » restera en main d'un tour à l'autre.	{0}: “{1}” will stay in hand from one turn to the next.
+{0} : « {1} » restera en main d'un tour à l'autre.	{0}: "{1}" will stay in hand from one turn to the next.
 Veilleuse : reste en main d'un tour à l'autre.	Watchful: stays in hand from one turn to the next.
 {0} rentre à pied. Dans l'espace, c'est long.	{0} walks home. In space, that takes a while.
 Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem is safe, but you didn't all make it aboard. He pays for the taxi home: {0} coins each.
@@ -8416,7 +8416,7 @@ Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle 
 Lourde : +3 dégâts ou Armure.	Heavy: +3 damage or Block.
 La Chaîne Fantôme	The Ghost Channel
 Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	Each channel has its ghost: you only see it when it moves, right next to your paw. Found it? Shout: nearly every paw has to be on it. Press at the same time: a single paw scares it away.
-Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Move the mouse to slide your paw over the glass. Click the ghost, at the same time as the others. Right-click: shout “Here!” where your paw is.
+Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Move the mouse to slide your paw over the glass. Click the ghost, at the same time as the others. Right-click: shout "Here!" where your paw is.
 Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	You see them everywhere, even standing still. Press too early, or shout far from them: in the snow, everyone gets it wrong.
 Une chaise sur chaque ange, pendant {0} combats.	A chair on every angel, for {0} combats.
 Aucune chaîne libérée	No channel freed
@@ -8462,7 +8462,7 @@ TROP TÔT !	TOO EARLY!
 CE N'ÉTAIT QU'UNE CHAISE !	IT WAS JUST A CHAIR!
 Tu as pris le jus : ta patte ne calme plus la neige.	You got a shock: your paw can't calm the snow for now.
 Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	Something's moving! A ghost, or a chair? Look closely.
-Il est là ! Clic droit pour crier « Ici ! », et suis-le.	There it is! Right-click to shout “Here!”, and follow it.
+Il est là ! Clic droit pour crier « Ici ! », et suis-le.	There it is! Right-click to shout "Here!", and follow it.
 Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Channel {0} of {1}: there are two of them. Pick the same one!
 Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Channel {0} of {1}: {2} paws on it, together.
 FIN DES PROGRAMMES	END OF TRANSMISSION
@@ -8545,9 +8545,9 @@ PRESQUE !	ALMOST!
 La carte est trempée. On y devine encore une croix.	The map is soaked. You can still make out a cross.
 PLOUF !	SPLASH!
 L'orgue joue encore, mais en bulles.	The organ is still playing, but in bubbles.
-« Merci ! Mais le trésor est sur une autre case » : à {0} d'ici, marqué sur la carte de tous.	“Thank you! But the treasure is on another tile”: {0} from here, marked on everyone's map.
+« Merci ! Mais le trésor est sur une autre case » : à {0} d'ici, marqué sur la carte de tous.	"Thank you! But the treasure is on another tile": {0} from here, marked on everyone's map.
 La carte a des trous, mais on devine le trésor : à {0} d'ici, marqué sur la carte de tous.	The map has holes, but you can guess where the treasure is: {0} from here, marked on everyone's map.
-« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà.	“Thank you! But the treasure is on another tile.” You already knew which one.
+« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà.	"Thank you! But the treasure is on another tile." You already knew which one.
 Sous la pancarte, chacun ramasse {0} pièces.	Under the sign, everyone picks up {0} coins.
 Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	You already knew the cross. Everyone picks up {0} coins on the way out.
 Le sol s'est écroulé avant la fin : chacun perd {0} PV.	The floor collapsed before the end: everyone loses {0} HP.

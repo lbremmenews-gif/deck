@@ -7030,7 +7030,7 @@ Le Machin : l'un de vous est une copie.	La Cosita: uno de vosotros es una copia.
 Quatre mini-jeux de plus, à toute la table.	Cuatro minijuegos más, para toda la mesa.
 Seau	El Juego del Cubo
 Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Un cubo de pegamento y plumas cuelga sobre cada uno. Solo ves tu cerradura, y su llave está en la bañera de otro. Gritad vuestra forma, rebuscad y lanzaos las llaves a tiempo.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Mantén el clic sobre un objeto para cogerlo. Suelta las llaves sobre un jugador, y todo lo demás fuera de la bañera. Clic derecho: gritas tu forma; sobre una llave, gritas que la tienes.
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Mantén el clic sobre un objeto para agarrarlo. Suelta las llaves sobre un jugador, y todo lo demás fuera de la bañera. Clic derecho: gritas tu forma; sobre una llave, gritas que la tienes.
 Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Tú ves todas las cerraduras. Esconde sus llaves debajo de los patos. Pero tras una llave equivocada, la forma verdadera aparece para todos.
 La meilleure carte de chacun commence en main.	La mejor carta de cada uno empieza en la mano.
 LE CŒUR	EL CORAZÓN
@@ -7075,7 +7075,7 @@ Des plumes partout. De loin, on dirait des anges.	Plumas por todas partes. De le
 La colle s'arrache d'un coup.	El pegamento se arranca de un tirón.
 Le Passager en Trop	Un Pasajero de Más
 De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Del huevo del desayuno ha salido una cosa que salta a la cara. Ante la pantalla verde, un jugador la ve y avisa a los demás. Acorralad al gato Salem y volved todos a la lanzadera con él.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Haz clic en un punto de la nave y vas allí. Pasa sobre Salem para cogerlo, y sobre un amigo para despegarle la cosa. Clic derecho: muestras un punto a toda la mesa.
+Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Haz clic en un punto de la nave y vas allí. Pasa sobre Salem para llevártelo, y sobre un amigo para despegarle la cosa. Clic derecho: muestras un punto a toda la mesa.
 Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Tú siempre ves la cosa. Nunca te toca, y va adonde tú gritas.
 Une carte de chacun ne quitte plus sa main.	Una carta de cada uno ya no deja su mano.
 Aucun câlin	Ningún abrazo
@@ -7118,7 +7118,7 @@ Salem fuit : il faut boucher toutes ses issues.	Salem huye: hay que cerrarle tod
 DÉPART : {0}	SALIDA: {0}
 Le Casse-Tête	El Rompecabezas
 Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una puerta con trampa te guiña el ojo: grita cuál es. Cada uno ve la suya: la que nadie nombra es la buena. Pasad cuatro salas, y cuidado con las puertas que mienten.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Haz clic en una puerta para ir a ella. Coge tu bota y suéltala sobre una puerta: si hay una trampa, se ve enseguida. Clic derecho en una puerta: gritar que tiene trampa.
+Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Haz clic en una puerta para ir a ella. Toma tu bota y suéltala sobre una puerta: si hay una trampa, se ve enseguida. Clic derecho en una puerta: gritar que tiene trampa.
 Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Tú conoces la puerta buena. Pon tu cruz en ella: creerán que una puerta te ha mentido.
 Le plan des alentours, et {0} pièces chacun.	El plano de los alrededores, y {0} monedas cada uno.
 PIÈGE EN FACE !	¡TRAMPA DE FRENTE!
@@ -7226,7 +7226,7 @@ Une chaise sur chaque ange, pendant {0} combats.	Una silla sobre cada ángel, du
 Aucune chaîne libérée	Ningún canal liberado
 {0} chaînes libérées	{0} canales liberados
 {0} chaîne libérée	{0} canal liberado
-Toutes les chaînes remarchent. Les chaises ont pris goût au voyage : elles vous suivent.	Todos los canales vuelven a funcionar. Las sillas le han cogido gusto a viajar: os siguen.
+Toutes les chaînes remarchent. Les chaises ont pris goût au voyage : elles vous suivent.	Todos los canales vuelven a funcionar. Las sillas le han tomado el gusto a viajar: os siguen.
 Pendant {0} combats, une chaise tombe sur chaque ange : {1} dégâts.	Durante {0} combates, una silla cae sobre cada ángel: {1} de daño.
 La télé	La tele
 Il n'y a rien à voir, mais c'est net.	No hay nada que ver, pero se ve nítido.
